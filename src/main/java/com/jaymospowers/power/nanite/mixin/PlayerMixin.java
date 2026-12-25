@@ -59,15 +59,60 @@ public abstract class PlayerMixin {
 			this.nanotech$wasSwarm = true;
 			now = new Vec3(now.x * 0.5, 0.0, now.z * 0.5);
 		}
-		if (player.isLocalPlayer()) {
+		final com.jaymospowers.power.nanite.unbound.Unbound.Live unbound = com.jaymospowers.power.nanite.unbound.Unbound.live(player);
+		if (player.isLocalPlayer() && unbound == null && SwarmRules.clientLatticeRide.test(player)) {
+			// riding the Lattice: your own game moved you along it
+			player.resetFallDistance();
+			ci.cancel();
+			return;
+		}
+		if (player.isLocalPlayer() && unbound == null) {
 			// (this skips the game's own moving, and the check for bars and fences with it: a swarm streams through them too)
 			com.jaymospowers.power.nanite.form.SlipRules.clientTick(player, input);
 		}
-		final Vec3 motion = SwarmRules.motion(player, ClimbRules.input(player), now);
+		Vec3 motion = unbound == null ? SwarmRules.motion(player, ClimbRules.input(player), now)
+			: com.jaymospowers.power.nanite.unbound.Unbound.motion(player, unbound, ClimbRules.input(player), now);
+		if (unbound != null) {
+			motion = this.nanotech$seep(player, unbound, motion);
+		}
 		player.setDeltaMovement(motion);
 		player.move(MoverType.SELF, motion);
 		player.resetFallDistance();
 		ci.cancel();
+	}
+
+	/**
+	 * The Unbound seeps through blocks (pick u7): in one already, or pushed against one a moment, it goes on through, slowly.
+	 * Never through what nothing can break, and never in a dive (a wall stops that).
+	 */
+	@Unique
+	private Vec3 nanotech$seep(final Player player, final com.jaymospowers.power.nanite.unbound.Unbound.Live unbound, final Vec3 motion) {
+		final boolean inside = com.jaymospowers.power.nanite.unbound.Unbound.blocked(player, Vec3.ZERO);
+		// (pushed straight at it: skimming along a floor or a wall doesn't count)
+		final double x = Math.abs(motion.x), y = Math.abs(motion.y), z = Math.abs(motion.z);
+		final Vec3 mostly = x >= y && x >= z ? new Vec3(motion.x, 0.0, 0.0) : y >= z ? new Vec3(0.0, motion.y, 0.0) : new Vec3(0.0, 0.0, motion.z);
+		final boolean pushed = unbound.mode() != com.jaymospowers.power.nanite.unbound.Unbound.DIVING
+			&& com.jaymospowers.power.nanite.unbound.Unbound.blocked(player, mostly);
+		this.nanotech$pushing = pushed || inside ? this.nanotech$pushing + 1 : 0;
+		final boolean through = (inside || this.nanotech$pushing > com.jaymospowers.power.nanite.unbound.Unbound.PRESS);
+		Vec3 way = motion;
+		if (through && way.length() > com.jaymospowers.power.nanite.unbound.Unbound.SEEP) {
+			way = way.normalize().scale(com.jaymospowers.power.nanite.unbound.Unbound.SEEP);
+		}
+		player.noPhysics = through && com.jaymospowers.power.nanite.unbound.Unbound.seeps(player, way);
+		return way;
+	}
+
+	/** Pushing at a wall as The Unbound for this long (ticks). */
+	@Unique
+	private int nanotech$pushing;
+
+	/** The world lets The Unbound be inside a block (the game sets this back every tick, and would put them back outside). */
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void nanotech$unboundInBlocks(final CallbackInfo ci) {
+		if ((Object) this instanceof ServerPlayer player && com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			player.noPhysics = true;
+		}
 	}
 
 	/**
@@ -91,26 +136,44 @@ public abstract class PlayerMixin {
 	}
 
 	/**
-	 * The grapple arm reels you in its own way (see GrappleRules): straight toward the spot it grabbed, quick
-	 * and then easing off at the end. Nothing pulls you down while it does, so there's no fall damage from it.
+	 * The grapple arm moves you its own way (see GrappleRules): reeling you in straight toward the spot it grabbed, quick
+	 * and then easing off at the end, or holding you on its strand as you swing, and letting you fly on with your speed when
+	 * you let go. It catches you while it holds, so there's no fall damage from it (a fall counts from where you let go).
 	 */
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void nanotech$grappleReel(final Vec3 input, final CallbackInfo ci) {
 		final Player player = (Player) (Object) this;
-		final Vec3 motion = GrappleRules.travel(player);
+		if (GrappleRules.grappling(player)) {
+			player.resetFallDistance();
+		}
+		final Vec3 motion = GrappleRules.travel(player, input);
 		if (motion == null) {
 			return;
 		}
 		player.setDeltaMovement(motion);
 		player.move(MoverType.SELF, motion);
-		player.resetFallDistance();
+		if (GrappleRules.grappling(player)) {
+			player.resetFallDistance(); // (let go of, and flying on with the swing's speed, it counts)
+		}
 		ci.cancel();
 	}
 
-	/** Crouch sinks you on thrusters: it shouldn't also crouch you down (that's the game's sneaking pose and smaller box). */
+	/** The strand catches you while it holds, even on a tick you moved the normal way (standing, or just grabbed). */
+	@Inject(method = "travel", at = @At("TAIL"))
+	private void nanotech$grappleCatches(final Vec3 input, final CallbackInfo ci) {
+		final Player player = (Player) (Object) this;
+		if (GrappleRules.grappling(player)) {
+			player.resetFallDistance();
+		}
+	}
+
+	/**
+	 * Crouch sinks you on thrusters, and lets out strand as you hang from the grapple arm: it shouldn't also crouch you down
+	 * (that's the game's sneaking pose and smaller box).
+	 */
 	@WrapOperation(method = "getDesiredPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z"))
 	private boolean nanotech$thrustNoCrouch(final Player self, final Operation<Boolean> original) {
-		return original.call(self) && !ThrustRules.flying(self);
+		return original.call(self) && !ThrustRules.flying(self) && !(GrappleRules.grappling(self) && !self.onGround());
 	}
 
 	/** Behind a shield wall you stand still (you can still look around); so does a body spelling something out. */
@@ -120,9 +183,15 @@ public abstract class PlayerMixin {
 		return state.form() == NanoForm.WALL && state.feature(NanoFeatures.WALL) || state.form() == NanoForm.SAY ? Vec3.ZERO : input;
 	}
 
-	/** Crouch sinks the swarm; it shouldn't also stop it at edges the way sneaking does. */
+	/**
+	 * Crouch sinks the swarm; it shouldn't also stop it at edges the way sneaking does. On the building platform, its
+	 * edges hold you as sneaking would, crouched or not.
+	 */
 	@ModifyReturnValue(method = "isStayingOnGroundSurface", at = @At("RETURN"))
 	private boolean nanotech$swarmDoesntSneak(final boolean original) {
+		if (NanoAttachments.get((Player) (Object) this).form() == NanoForm.PLATFORM) {
+			return true;
+		}
 		return original && !SwarmRules.flying((Player) (Object) this) && !ThrustRules.flying((Player) (Object) this);
 	}
 
@@ -172,10 +241,25 @@ public abstract class PlayerMixin {
 	private ItemStack nanotech$bladeSword = ItemStack.EMPTY;
 	@Unique
 	private int nanotech$bladeTick = -1;
+	/** What the hand is hitting right now (during Player.attack): an axe inside takes over a hit on one that's blocking. */
+	@Unique
+	private net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity nanotech$hitting;
+
+	@Inject(method = "attack", at = @At("HEAD"))
+	private void nanotech$startHit(final net.minecraft.world.entity.Entity target, final CallbackInfo ci) {
+		this.nanotech$hitting = target;
+		this.nanotech$bladeTick = -1;
+	}
+
+	@Inject(method = "attack", at = @At("RETURN"))
+	private void nanotech$endHit(final net.minecraft.world.entity.Entity target, final CallbackInfo ci) {
+		this.nanotech$hitting = null;
+		this.nanotech$bladeTick = -1;
+	}
 
 	/**
 	 * A hit with the blade counts as a hit with the nano hand: where tools have to be earned, the best sword you carry
-	 * (its enchantments work: Sharpness, Fire Aspect, Looting and so on), with the suit's hand enchantments switched on, on
+	 * or have inside your nanites (its enchantments work: Sharpness, Fire Aspect, Looting and so on), with the suit's hand enchantments switched on, on
 	 * top (they work wherever: free or not). It's a copy, so the hit can't use up or empty anything in your hands; the
 	 * real sword takes the wear (see below). While a superhero landing hurts what's around you, the hits count as made
 	 * with the landing's enchantments instead (Breach, see SuitEnchants.strike).
@@ -193,9 +277,13 @@ public abstract class PlayerMixin {
 		if (this.nanotech$bladeTick != player.tickCount) {
 			this.nanotech$bladeTick = player.tickCount;
 			final boolean nano = player.getMainHandItem().isEmpty() && NanoTools.active(player);
-			final ItemStack sword = nano && com.jaymospowers.power.nanite.form.EnergyRules.fair(player) ? NanoTools.carriedSword(player) : ItemStack.EMPTY;
+			final boolean fair = com.jaymospowers.power.nanite.form.EnergyRules.fair(player);
+			// an axe inside takes over a hit on something blocking with a shield: the axe knocks the shield down
+			final ItemStack axe = nano && this.nanotech$hitting instanceof net.minecraft.world.entity.LivingEntity target && target.isBlocking()
+				? NanoTools.insideAxe(player) : ItemStack.EMPTY;
+			final ItemStack sword = !axe.isEmpty() ? axe : nano && fair ? NanoTools.carriedSword(player) : ItemStack.EMPTY;
 			final ItemStack hand = nano ? com.jaymospowers.power.nanite.form.SuitEnchants.hand(player, sword) : null;
-			this.nanotech$bladeSword = sword;
+			this.nanotech$bladeSword = fair ? sword : ItemStack.EMPTY;
 			this.nanotech$bladeCopy = hand != null ? hand : ItemStack.EMPTY;
 		}
 		return this.nanotech$bladeCopy.isEmpty() ? original : this.nanotech$bladeCopy;
@@ -213,8 +301,13 @@ public abstract class PlayerMixin {
 		final Operation<Void> original) {
 		if (weapon == this.nanotech$bladeCopy && !weapon.isEmpty()) {
 			final Player player = (Player) (Object) this;
-			if (!this.nanotech$bladeSword.isEmpty() && !com.jaymospowers.power.nanite.form.SuitEnchants.spares(player, player.getRandom())) {
+			if (!this.nanotech$bladeSword.isEmpty() && !com.jaymospowers.power.nanite.form.SuitEnchants.spares(player, player.getRandom(), this.nanotech$bladeSword)) {
+				final boolean inside = com.jaymospowers.power.nanite.form.Inside.of(player).holds(this.nanotech$bladeSword);
 				original.call(this.nanotech$bladeSword, target, attacker);
+				if (inside) {
+					com.jaymospowers.power.nanite.server.InsideServer.touched(player); // (worn inside your nanites: saved and sent)
+					this.nanotech$bladeTick = -1; // (and the blade looks again: the sword inside is a fresh copy now)
+				}
 			}
 			return;
 		}
@@ -277,5 +370,13 @@ public abstract class PlayerMixin {
 	private float nanotech$stiffen(float damage, net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float original) {
 		return (Object) this instanceof ServerPlayer player
 			? com.jaymospowers.power.nanite.server.SuitSkin.hit(player, source, damage) : damage;
+	}
+
+	/** Dying with nanites in you where no body is left to keep your things: into a Nanite Cocoon instead of spilling (see CocoonServer). */
+	@WrapOperation(method = "dropEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;dropAll()V"))
+	private void nanotech$cocoon(final net.minecraft.world.entity.player.Inventory inventory, final Operation<Void> original) {
+		if (!((Object) this instanceof ServerPlayer player) || !com.jaymospowers.power.nanite.server.CocoonServer.gather(player)) {
+			original.call(inventory);
+		}
 	}
 }

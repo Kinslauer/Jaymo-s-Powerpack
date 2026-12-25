@@ -4,6 +4,10 @@
     "minecraft:leather_helmet",
     "minecraft:leather_chestplate",
     "minecraft:leather_leggings",
-    "minecraft:leather_boots"
+    "minecraft:leather_boots",
+    "jaymoskitchen:goat_fur_helmet",
+    "jaymoskitchen:goat_fur_chestplate",
+    "jaymoskitchen:goat_fur_leggings",
+    "jaymoskitchen:goat_fur_boots"
   ]
 }

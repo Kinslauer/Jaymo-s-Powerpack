@@ -72,6 +72,7 @@ public final class FishingRealClient {
     }
 
     public static void init() {
+        HoldMyItems.init();
         // (Andy, 2026-12-13) attack with a live fish hung by the tail is TailHoldClient's: a click shakes it, a hold kills it
         ClientTickEvents.END_CLIENT_TICK.register(FishingRealClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
@@ -88,6 +89,17 @@ public final class FishingRealClient {
                 TrophyPlaqueRenderer::new);
         // the tackle bench's screen, and what is fitted to a rod
         net.minecraft.client.gui.screens.MenuScreens.register(com.jaymospowers.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
+        // Tinkers' rod: whether its limb makes it a sea rod, and whether it can take lava
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (!stack.is(slimeknights.tconstruct.tools.TinkerTools.fishingRod.get()) || com.jaymospowers.tinkering.ToolStats.materials(stack).isEmpty()) {
+                return;
+            }
+            lines.add(Component.translatable(com.jaymospowers.fishing.LavaFishing.seaRod(stack) ? "tooltip.jaymospowers.fishing.rod_sea"
+                    : "tooltip.jaymospowers.fishing.rod_plain").withStyle(net.minecraft.ChatFormatting.GRAY));
+            if (com.jaymospowers.fishing.LavaFishing.heatProof(stack)) {
+                lines.add(Component.translatable("tooltip.jaymospowers.fishing.rod_heatproof").withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+        });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             com.jaymospowers.fishing.FishTackle.Fit fit = com.jaymospowers.fishing.FishTackle.fit(stack);
             int at = Math.min(1, lines.size());
@@ -176,6 +188,11 @@ public final class FishingRealClient {
     private static FishFight fight(Player player) {
         FishFight state = player.getAttached(FishingReal.FIGHTING);
         return state == null ? FishFight.NONE : state;
+    }
+
+    /** {@code player} has a fish on. */
+    static boolean fighting(Player player) {
+        return fight(player).fighting();
     }
 
     /** Each tick while fighting a fish, tell the server whether the player is reeling (holding use, or scrolled), and creak. */

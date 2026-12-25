@@ -189,7 +189,19 @@ public final class Theft {
 		 * Writing in blood on a realm's walls or ground where its people see (Kitchen's {@code BloodWriting}, Andy's pick
 		 * 2026-12-17): its guards take it for the forbidden arts, a small crime.
 		 */
-		BLOOD_WRITING(Weight.LIGHT, "blood_writing");
+		BLOOD_WRITING(Weight.LIGHT, "blood_writing"),
+		/**
+		 * A realm's wall battered by a player's engine or ram while not at war with it (Andy's walled-city pick s4,
+		 * 2026-12-22): its guards come for them and their standing drops ({@link WallCrimes}).
+		 */
+		WALLS(Weight.MEDIUM, "wall_breaking"),
+		/**
+		 * A player's blasts wrecking a realm's buildings (Andy's destruction pick b1, {@link Strikes}): weighed by how much
+		 * broke, so the weight given beside it counts, not this one.
+		 */
+		WRECKING(Weight.MEDIUM, "wrecking"),
+		/** A picture sprayed on as graffiti where a realm's law holds (Andy's Immersive Paintings pick i3, {@link ImmersiveArt}). */
+		GRAFFITI(Weight.LIGHT, "vandal");
 
 		final Weight weight;
 		final String cry;
@@ -525,6 +537,8 @@ public final class Theft {
 			return;
 		}
 		commit(player, level, f, Crime.BURGLARY, pos, owner != null ? Weight.HEAVY : null, false);
+		// (whoever of the house sees it holds it against them)
+		Foes.homeRobbed(level, player, pos);
 	}
 
 	private static void broke(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
@@ -549,6 +563,29 @@ public final class Theft {
 		}
 		Faction owner = Factions.storageOwner(level.getServer(), pos);
 		Faction f = owner != null ? owner : lawAt(level, pos);
+		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
+		return true;
+	}
+
+	/**
+	 * {@code player} helped run a log into the door, gate or trapdoor at {@code pos} until it broke ({@link LogCarry}): breaking
+	 * in, wherever a realm's law holds (a home, its storehouse, its gate), unless they're at war with it (Andy's pick n3).
+	 * Their own door, or a homestead's they may break, is no crime. True if it was one.
+	 */
+	public static boolean rammed(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+		Crime crime = blockCrime(player, level, pos, state, level.getBlockEntity(pos));
+		Faction owner = Factions.storageOwner(level.getServer(), pos);
+		Faction f = owner != null ? owner : lawAt(level, pos);
+		if (crime == null) {
+			if (f == null || f.fallen() || f.type() == FactionType.BARBARIAN || exempt(player, f) || Placed.byPlayer(player, level, pos, state)
+				|| Homesteads.mayBreak(player, level, pos, state, level.getBlockEntity(pos))) {
+				return false;
+			}
+			crime = Crime.BURGLARY;
+		}
+		if (f == null) {
+			return false;
+		}
 		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
 		return true;
 	}
@@ -737,6 +774,13 @@ public final class Theft {
 	static List<LivingEntity> crimeWitnesses(ServerLevel level, Faction f, ServerPlayer player) {
 		List<LivingEntity> out = witnesses(level, f, player);
 		out.removeIf(e -> e instanceof Villager v && Bearings.shields(v, player));
+		if (out.isEmpty() && !Blessings.unseen(player)) {
+			// (nobody's eyes, but a trapped home's Sentry Eye had them in sight)
+			LivingEntity told = HomeTraps.saw(level, f, player);
+			if (told != null && !(told instanceof Villager v && Bearings.shields(v, player))) {
+				out.add(told);
+			}
+		}
 		return out;
 	}
 
@@ -908,6 +952,7 @@ public final class Theft {
 		if (w == Weight.HEAVY) {
 			// word of it goes down the King's Roads to the towns beyond
 			CrimeWord.road(level, player, f, cry);
+			PlayerStory.add(player, PlayerStory.Kind.OUTLAW, cry, f);
 		}
 		// (0.7.125) a price on their head (or their mask's)
 		Bounties.crimeBy(player, level, f, w == Weight.HEAVY, cry);

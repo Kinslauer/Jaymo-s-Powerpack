@@ -38,7 +38,7 @@ public final class PowerCommand {
 								throw UNKNOWN.create();
 							}
 							Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "targets");
-							players.forEach(p -> OneHolder.bypassed(() -> Powers.set(p, power)));
+							players.forEach(p -> OneHolder.bypassed(() -> HeavyBlood.bypassed(() -> Powers.set(p, power))));
 							c.getSource().sendSuccess(() -> Component.translatable("commands.jaymospowers.set", power.name(), players.size()), true);
 							return players.size();
 						}))))
@@ -54,7 +54,7 @@ public final class PowerCommand {
 				.then(Commands.argument("targets", EntityArgument.players())
 					.executes(c -> {
 						Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "targets");
-						players.forEach(Powers::awaken);
+						players.forEach(p -> HeavyBlood.bypassed(() -> Powers.awaken(p)));
 						return players.size();
 					})))
 			.then(Commands.literal("level")

@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "": {
+      "fabric:type": "tconstruct:material_block",
+      "model": "tconstruct:block/storage/fake",
+      "material": "all"
+    }
+  }
+}

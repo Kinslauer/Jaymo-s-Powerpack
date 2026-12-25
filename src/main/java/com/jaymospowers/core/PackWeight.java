@@ -3,7 +3,6 @@ package com.jaymospowers.core;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.baubles.Baubles;
-import com.jaymospowers.combat.Armed;
 import com.jaymospowers.compat.ToolBeltCompat;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -171,7 +170,11 @@ public final class PackWeight {
 		if (backpack != null) {
 			kg += stackKilograms(backpack);
 		}
-		Entity held = Carry.held(player);
+		for (ItemStack own : com.jaymospowers.backpack.StrongRow.held(player)) {
+			kg += stackKilograms(own);
+		}
+		// (someone with the Solmeri's Gravitas feels nothing of what's in their arms)
+		Entity held = com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player) ? null : Carry.held(player);
 		if (held != null && !CarryBlock.is(held)) {
 			kg += (float)ThrowWeight.kilograms(held) * CARRIED_SHARE;
 		} else if (held != null) {
@@ -304,7 +307,7 @@ public final class PackWeight {
 				default -> LOOSE_PLATE;
 			};
 		}
-		Armed.Kind armed = Armed.kind(stack);
+		com.jaymospowers.gear.WeaponKind.Carry armed = com.jaymospowers.gear.WeaponKind.carry(stack);
 		if (armed != null) {
 			return switch (armed) {
 				case TWO_HAND -> TWO_HAND_KG;

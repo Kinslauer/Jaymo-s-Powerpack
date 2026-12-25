@@ -3,7 +3,6 @@ package com.jaymospowers.tinkering.smithing;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
-import com.jaymospowers.tinkering.Trait;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -74,11 +73,6 @@ public final class Edges {
 	/** The item that gives {@code edge} (for JEI). */
 	public static Item giver(String edge) {
 		return COLD.equals(edge) ? PodGrades.partFor(2) : PodFuel.CINDER_EMBER;
-	}
-
-	/** The trait an edge is. */
-	public static Trait trait(String edge) {
-		return COLD.equals(edge) ? Trait.COLD_EDGE : Trait.HOT_EDGE;
 	}
 
 	/**

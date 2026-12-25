@@ -140,7 +140,7 @@ public final class DownedLie {
 	 */
 	public static boolean offersRoll(Player player, LivingEntity body) {
 		if (!Downed.isDowned(body) || BodyPlan.of(body) != BodyPlan.HUMANOID || Malfunction.is(body) || Carry.isCarried(body)
-			|| body.hasAttached(PROPPED) || MobExecutions.pinned(body) || body.isInWater()) {
+			|| body.hasAttached(PROPPED) || body.isInWater()) {
 			return false;
 		}
 		if (body instanceof ServerPlayer lying) {

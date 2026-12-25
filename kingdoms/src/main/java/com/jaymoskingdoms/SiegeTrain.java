@@ -206,7 +206,8 @@ final class SiegeTrain {
 				}
 				continue;
 			}
-			BlockPos goal = home ? from == null ? null : from.seat() : target;
+			// (walled-city pick s1) before a city wall, they batter the stretch of it the party has made its front
+			BlockPos goal = home ? from == null ? null : from.seat() : target == null ? null : CitySieges.engineGoal(party, target);
 			haul.quiet = !home && party.lull;
 			if (engine instanceof CoveredRam && !home && party.phase == WarParties.Phase.SIEGE) {
 				// (siege-war-ram) at the siege its rammers take it to the gate (Sappers#drive)

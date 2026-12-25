@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "jaymoskingdoms"
+      ]
+    }
+  ],
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:handgonne_barrel",
+  "cost": 3,
+  "result": {
+    "item": "jaymospowers:handgonne_barrel",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

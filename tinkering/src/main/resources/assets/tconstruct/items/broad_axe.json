@@ -1,0 +1,159 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/broad_axe/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "back",
+              "index": 2
+            },
+            {
+              "name": "binding",
+              "index": 3
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:broad_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              315
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              5,
+              -5,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/broad_axe/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "back",
+              "index": 2
+            },
+            {
+              "name": "binding",
+              "index": 3
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:broad_axe_broken",
+            "tconstruct:broad_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              315
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              5,
+              -5,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/broad_axe",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "back",
+          "index": 2
+        },
+        {
+          "name": "binding",
+          "index": 3
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -2,
+        2
+      ],
+      "modifier_maps": [
+        "tconstruct:broad_axe"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          315
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          5,
+          -5,
+          0
+        ]
+      }
+    }
+  }
+}

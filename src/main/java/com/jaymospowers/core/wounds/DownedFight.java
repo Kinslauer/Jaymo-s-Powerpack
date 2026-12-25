@@ -1,9 +1,6 @@
 package com.jaymospowers.core.wounds;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.AttackTells;
-import com.jaymospowers.combat.Bash;
-import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.core.Dismember;
 import java.util.ArrayList;
@@ -69,7 +66,7 @@ public final class DownedFight {
 	public static final int KNEEL_TICKS = 14;
 	/** A ranger's picks when it first sees you, if it could get up: get up, kneel (the rest lie back and draw). Bleeding, it kneels this often. */
 	static final float GET_UP_CHANCE = 0.3F, KNEEL_CHANCE = 0.35F, BLEEDING_KNEEL_CHANCE = 0.5F;
-	/** A green ranger (not {@link GuardStances#veteran}) keeps its bow going down this often; the rest let it fall. */
+	/** A green ranger (not {@link #veteran}) keeps its bow going down this often; the rest let it fall. */
 	static final float GREEN_KEEP = 0.5F;
 	/** Arrow speed (bow, crossbow) and spread lying back and kneeling (vanilla's skeleton: 1.6 and 14 - 4 x difficulty). */
 	static final float BOW_SPEED = 1.6F, CROSSBOW_SPEED = 2.4F, SPREAD_BACK = 9.0F, SPREAD_KNEEL = 4.0F;
@@ -174,11 +171,11 @@ public final class DownedFight {
 
 	/**
 	 * Going down, whether ranger {@code entity} keeps hold of its bow (Andy, 2026-12-06: "some less experienced bow users
-	 * still drop their weapons too"): a seasoned one always ({@link GuardStances#veteran}: armoured or hardy), a green one
+	 * still drop their weapons too"): a seasoned one always ({@link #veteran}: armoured or hardy), a green one
 	 * {@link #GREEN_KEEP} of the time. False for anyone without a bow.
 	 */
 	public static boolean keepsBow(LivingEntity entity) {
-		return ranger(entity) && (entity instanceof Mob mob && GuardStances.veteran(mob) || entity.getRandom().nextFloat() < GREEN_KEEP);
+		return ranger(entity) && (entity instanceof Mob mob && veteran(mob) || entity.getRandom().nextFloat() < GREEN_KEEP);
 	}
 
 	/** Whether {@code entity} is a ranger: a bow or crossbow in a hand. */
@@ -405,11 +402,9 @@ public final class DownedFight {
 				}
 				rise(level, mob, foe);
 				if (s.option == Option.MID) {
-					Bash.npcKick(level, mob, foe);
 				} else {
 					int windup = s.option == Option.LOW ? LOW_WINDUP : SPRING_WINDUP;
 					RISING.put(mob, new Rising(foe, s.option, now + windup));
-					AttackTells.tell(level, mob, s.option == Option.SPRING, windup);
 				}
 				return true;
 			}
@@ -509,7 +504,6 @@ public final class DownedFight {
 		if (now >= s.next && square && dist <= KICK_REACH) {
 			set(mob, Act.KICK, now);
 			s.kicked = false;
-			AttackTells.tell(level, mob, false, KICK_WINDUP);
 		}
 		return true;
 	}
@@ -568,7 +562,6 @@ public final class DownedFight {
 	/** The low kick (at the shins: it can sweep you) or the spring kick (it throws you back; blocked, it's left wide open). */
 	private static void risingKick(ServerLevel level, Mob mob, LivingEntity foe, boolean spring) {
 		turnTo(mob, foe, 180.0F);
-		Bash.pose(mob, Bash.KICK);
 		if (!foe.isAlive() || foe.level() != level || mob.distanceTo(foe) > RISE_REACH + 0.5) {
 			return;
 		}
@@ -658,5 +651,11 @@ public final class DownedFight {
 		mob.yBodyRot = yaw;
 		mob.yBodyRotO = yaw;
 		return Math.abs(off) <= SQUARE;
+	}
+
+	/** A seasoned fighter: armed, and armoured or hardy. */
+	static boolean veteran(Mob mob) {
+		return !mob.getMainHandItem().isEmpty() && (mob.getArmorValue() >= 8
+			|| mob.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) && mob.getMaxHealth() >= 30.0F);
 	}
 }

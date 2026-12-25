@@ -179,7 +179,7 @@ public final class HairStyling {
 		}
 		if (tool == CUT) {
 			// the cut hair is the cutter's to keep
-			ItemStack lock = Hair.lockOf(who.getUUID(), who.getName().getString());
+			ItemStack lock = Hair.lockOf(who.getUUID(), CharacterNames.nameOf(who).getString());
 			if (!styler.getInventory().add(lock)) {
 				styler.drop(lock, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}

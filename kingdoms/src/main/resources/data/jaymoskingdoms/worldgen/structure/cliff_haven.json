@@ -1,0 +1,19 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/cliff_haven",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "parts": [
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_0_0", "ground": 14, "dx": -38, "dz": -41},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_1_0", "ground": 14, "dx": 10, "dz": -41},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_2_0", "ground": 14, "dx": 48, "dz": -41},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_0_1", "ground": 14, "dx": -38, "dz": 7},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_1_1", "ground": 14, "dx": 10, "dz": 7},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_2_1", "ground": 14, "dx": 48, "dz": 7},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_0_2", "ground": 14, "dx": -38, "dz": 48},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_1_2", "ground": 14, "dx": 10, "dz": 48},
+    {"template": "jaymoskingdoms:download/cliff_haven/cliff_haven_2_2", "ground": 14, "dx": 48, "dz": 48}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:storage_blocks/nickel"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:storage_blocks/nickel",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_nickel"
+  },
+  "temperature": 950,
+  "time": 194
+}

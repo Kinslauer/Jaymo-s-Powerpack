@@ -40,8 +40,8 @@ final class EaselPainting {
 	static final int TICKS_PER_BLOCK = 100;
 	static final int HOLD_GRACE = 8;
 	static final double REACH = 4.5;
-	/** The sizes to pick from: width, height. */
-	static final int[][] SIZES = {{1, 1}, {1, 2}, {2, 1}, {2, 2}};
+	/** The sizes to pick from: width, height (bigger canvases while Immersive Paintings is loaded: {@link ImmersiveArt#SIZES}). */
+	static final int[][] SIZES = ImmersiveArt.LOADED ? ImmersiveArt.SIZES : new int[][] {{1, 1}, {1, 2}, {2, 1}, {2, 2}};
 	/** My picks for how often a rank's work comes out better: Journeyman fine; Master fine, masterwork. */
 	static final float JOURNEYMAN_FINE = 0.3F, MASTER_FINE = 0.4F, MASTER_MASTER = 0.1F;
 
@@ -156,6 +156,10 @@ final class EaselPainting {
 	private static void finish(ServerLevel level, ServerPlayer player, Work w) {
 		int width = SIZES[w.size][0], height = SIZES[w.size][1];
 		RandomSource random = level.getRandom();
+		if (ImmersiveArt.LOADED) {
+			canvas(level, player, w, width, height, random);
+			return;
+		}
 		Holder<PaintingVariant> variant = picture(level, random, width, height);
 		if (variant == null || dyes(player) < width * height) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.easel.dyes", width * height).withStyle(ChatFormatting.RED));
@@ -165,7 +169,7 @@ final class EaselPainting {
 		player.getMainHandItem().shrink(1);
 		Artworks.Grade grade = grade(random, Careers.of(player).rank(Careers.Job.PAINTER.key), variant);
 		Faction f = Theft.lawAt(level, w.easel);
-		Artworks.Work work = new Artworks.Work(player.getUUID(), player.getName().getString(), grade.ordinal(), level.getGameTime() / 24000L,
+		Artworks.Work work = new Artworks.Work(player.getUUID(), CharacterNames.nameOf(player).getString(), grade.ordinal(), level.getGameTime() / 24000L,
 			f == null ? -1 : f.id(), false);
 		ItemStack stack = Artworks.stack(variant, work);
 		Component title = Artworks.title(stack);
@@ -174,6 +178,30 @@ final class EaselPainting {
 		}
 		level.playSound(null, w.easel, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.8F, 1.0F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.easel.done", title, Artworks.gradeName(grade)).withStyle(ChatFormatting.GOLD));
+	}
+
+	/**
+	 * (Andy's Immersive Paintings pick i1) With Immersive Paintings loaded the easel stretches a canvas instead: signed and
+	 * graded the same, blank until its painter hangs it and puts a picture of their own on it ({@link ImmersiveArt}).
+	 */
+	private static void canvas(ServerLevel level, ServerPlayer player, Work w, int width, int height, RandomSource random) {
+		if (dyes(player) < width * height) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.easel.dyes", width * height).withStyle(ChatFormatting.RED));
+			return;
+		}
+		useDyes(player, width * height);
+		player.getMainHandItem().shrink(1);
+		Artworks.Grade grade = grade(random, Careers.of(player).rank(Careers.Job.PAINTER.key), null);
+		Faction f = Theft.lawAt(level, w.easel);
+		Artworks.Work work = new Artworks.Work(player.getUUID(), CharacterNames.nameOf(player).getString(), grade.ordinal(), level.getGameTime() / 24000L,
+			f == null ? -1 : f.id(), false);
+		ItemStack stack = ImmersiveArt.canvas(player, width, height, work);
+		if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		level.playSound(null, w.easel, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.8F, 1.0F);
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.easel.canvas_done", width, height, Artworks.gradeName(grade))
+			.withStyle(ChatFormatting.GOLD));
 	}
 
 	/** A picture exactly {@code w} by {@code h}, at random among ours. */
@@ -190,9 +218,9 @@ final class EaselPainting {
 		return fits.isEmpty() ? null : fits.get(random.nextInt(fits.size()));
 	}
 
-	/** The grade by Painter rank (a mob portrait is always a sketch). */
-	static Artworks.Grade grade(RandomSource random, int rank, Holder<PaintingVariant> variant) {
-		if (Artworks.isMob(variant) || rank <= Careers.APPRENTICE) {
+	/** The grade by Painter rank (a mob portrait is always a sketch; no picture yet: a canvas). */
+	static Artworks.Grade grade(RandomSource random, int rank, @Nullable Holder<PaintingVariant> variant) {
+		if (variant != null && Artworks.isMob(variant) || rank <= Careers.APPRENTICE) {
 			return Artworks.Grade.SKETCH;
 		}
 		float r = random.nextFloat();

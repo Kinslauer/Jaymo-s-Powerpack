@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * (0.18.56, SevTech picks: star-metal) The Starlit trait's second half. The first, a quicker swing, is in {@link ToolStats}. A
+ * (0.18.56, SevTech picks: star-metal) The Starlit trait's second half. The first, a quicker swing, is in its modifier's data. A
  * Starlit tool swung in the air (at something, or at a block) lets its holder come down without the fall's damage: the landing
  * is soft for {@link #GUARD_TICKS} after the swing. Only while the tool is whole, and never in the creative sense of "free":
  * the guard is spent by the first fall it softens.
@@ -63,8 +63,7 @@ public final class Starlit {
 		if (stack.isEmpty() || ToolStats.isBroken(stack)) {
 			return false;
 		}
-		ToolStats.Stats stats = ToolStats.stats(stack);
-		return stats != null && stats.level(Trait.STARLIT) > 0;
+		return Trait.STARLIT.level(stack) > 0;
 	}
 
 	private static void swung(Player player) {

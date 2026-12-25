@@ -46,13 +46,26 @@ public final class NanoAttachments {
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all())
 	);
 
+	/**
+	 * Overcharged: struck by lightning with a rod inside you, your energy went past its ceiling (see server.LightningRodServer).
+	 * Sent to everyone (the sparks over your cubes), not kept when you log out.
+	 */
+	public static final AttachmentType<Boolean> OVERCHARGED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "overcharged"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
+	);
+
+	public static boolean overcharged(final Player player) {
+		return Boolean.TRUE.equals(player.getAttached(OVERCHARGED));
+	}
+
 	public static float energy(final Player player) {
 		final Float energy = player.getAttached(ENERGY);
 		return energy != null ? energy : EnergyRules.MAX;
 	}
 
 	public static void setEnergy(final Player player, final float energy) {
-		final float clamped = Math.max(0.0F, Math.min(EnergyRules.MAX, energy));
+		final float clamped = Math.max(0.0F, Math.min(EnergyRules.top(player), energy));
 		if (Math.abs(clamped - energy(player)) > 1.0E-4F || player.getAttached(ENERGY) == null) {
 			player.setAttached(ENERGY, clamped);
 		}
@@ -64,10 +77,61 @@ public final class NanoAttachments {
 		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
 	);
 
+	/** On the overworld: every Nanite Cocoon in the world, by its owner's id (see server.CocoonServer). */
+	public static final AttachmentType<java.util.Map<String, java.util.List<net.minecraft.core.GlobalPos>>> COCOONS_WORLD = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons_world"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+			net.minecraft.core.GlobalPos.CODEC.listOf()))
+	);
+	/**
+	 * Where you came into each world (by the world's id): in the Nether that's the portal back, which the scan points to as
+	 * home there (see server HomeServer). Kept when you log out, and after dying.
+	 */
+	public static final AttachmentType<java.util.Map<String, net.minecraft.core.BlockPos>> WAY_BACK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "way_back"),
+		builder -> builder
+			.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, net.minecraft.core.BlockPos.CODEC))
+			.copyOnDeath()
+	);
+
+	/**
+	 * What your nanites pick up, leave and eat (see pickup PickupFilter): kept, and sent to you alone (the pickup screen
+	 * shows it).
+	 */
+	public static final AttachmentType<com.jaymospowers.power.nanite.pickup.PickupFilter> PICKUP = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "pickup"),
+		builder -> builder
+			.persistent(com.jaymospowers.power.nanite.pickup.PickupFilter.CODEC)
+			.copyOnDeath()
+			.syncWith(com.jaymospowers.power.nanite.pickup.PickupFilter.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+
+	/**
+	 * Sharing energy: on the player giving it, the entity id of the one taking it (see ShareRules). Synced so everyone sees
+	 * the stream of cubes between the two; not saved (it stops when you leave).
+	 */
+	public static final AttachmentType<Integer> SHARING = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "sharing"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/** The entity id of the one this player is sharing energy with, or 0. */
+	public static int sharing(final net.minecraft.world.entity.Entity player) {
+		return player.getAttachedOrElse(SHARING, 0);
+	}
+
+	/** Your own Nanite Cocoons: a copy of the world's list, for your energy and your own game (the scan, the beams over them). */
+	public static final AttachmentType<java.util.List<net.minecraft.core.GlobalPos>> COCOONS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "cocoons"),
+		builder -> builder
+			.copyOnDeath()
+			.syncWith(net.minecraft.core.GlobalPos.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(8)), AttachmentSyncPredicate.targetOnly())
+	);
+
 	/** On the overworld: the powers switched off for everyone in this world (see WorldPowers), kept with the world. */
-	public static final AttachmentType<Integer> WORLD_OFF = AttachmentRegistry.create(
+	public static final AttachmentType<Long> WORLD_OFF = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_off"),
-		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
+		builder -> builder.initializer(() -> 0L).persistent(com.mojang.serialization.Codec.LONG)
 	);
 
 	/**
@@ -95,6 +159,43 @@ public final class NanoAttachments {
 				.syncWith(net.minecraft.world.item.enchantment.Enchantment.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
 					AttachmentSyncPredicate.all())
 		);
+
+	/**
+	 * What the nanites have grown from what they were fed (see {@link Upgrades}, packed), kept through death, and synced to
+	 * everyone (the light in your cubes is your energy's share of what they can hold).
+	 */
+	public static final AttachmentType<Integer> UPGRADES = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "upgrades"),
+		builder -> builder
+			.persistent(com.mojang.serialization.Codec.INT)
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/** What the nanites have taken in (see {@link Inside}): kept with them, through death too; only its owner's game is told it all. */
+	public static final AttachmentType<Inside> INSIDE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "inside"),
+		builder -> builder
+			.persistent(Inside.CODEC)
+			.copyOnDeath()
+			.syncWith(Inside.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+	);
+	/** How it looks to everyone (see {@link InsideLook}): worked out from INSIDE, never saved. */
+	public static final AttachmentType<InsideLook> INSIDE_LOOK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "inside_look"),
+		builder -> builder.syncWith(InsideLook.STREAM_CODEC, AttachmentSyncPredicate.all())
+	);
+
+	/**
+	 * How the suit looks beside its colors (see Looks: plate style, chest light, eyes, wings, cape, pattern, companion), as
+	 * its owner picked: sent and synced as the colors are.
+	 */
+	public static final AttachmentType<Integer> LOOKS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_looks"),
+		builder -> builder
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
 
 	/**
 	 * The suit's colors (see SuitColors), as its owner picked them on the powers screen: sent by their game on joining
@@ -285,5 +386,18 @@ public final class NanoAttachments {
 
 	public static void set(final Player player, final NanoState state) {
 		player.setAttached(STATE, state);
+	}
+
+	/**
+	 * Riding the Lattice as the scout swarm (see LatticeRideRules): the world says so, and both sides let you through Lattice
+	 * while it does. Sent to you alone, not kept when you log out.
+	 */
+	public static final AttachmentType<Boolean> LATTICE_RIDE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "lattice_ride"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
+	);
+
+	public static boolean latticeRiding(final Player player) {
+		return Boolean.TRUE.equals(player.getAttached(LATTICE_RIDE));
 	}
 }

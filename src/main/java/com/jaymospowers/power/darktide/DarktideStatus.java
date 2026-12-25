@@ -72,9 +72,6 @@ public final class DarktideStatus {
 
 	/** Stuns {@code target} for {@code ticks} (or keeps a longer stun). */
 	public static void stun(LivingEntity target, int ticks) {
-		if (com.jaymospowers.combat.Stances.immovable(target)) {
-			return;
-		}
 		// a boss shrugs off its first stuns (Kingdoms' legendary resistances)
 		if (!stunned(target) && com.jaymospowers.compat.KingdomsCompat.shrugs(target)) {
 			return;
@@ -87,7 +84,6 @@ public final class DarktideStatus {
 		if (now == null) {
 			STUNNED.add(target);
 			// ((0.21.22) a stun shakes a shield loose: Kingdoms' armoured ogres)
-			com.jaymospowers.combat.Shields.stunned(target);
 		}
 		target.setAttached(DarktideState.STUN, until);
 		if (target instanceof Mob mob) {

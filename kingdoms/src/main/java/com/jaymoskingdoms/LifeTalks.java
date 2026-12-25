@@ -219,7 +219,7 @@ public final class LifeTalks {
 	}
 
 	private static Component thingName(TalkThreads.Thread t) {
-		return Component.translatable(KEY + "lost.thing." + thing(t), t.who.getName());
+		return Component.translatable(KEY + "lost.thing." + thing(t), CharacterNames.nameOf(t.who));
 	}
 
 	private static TalkThreads.@Nullable Step lost(TalkThreads.Thread t, ServerPlayer player, ServerLevel level) {

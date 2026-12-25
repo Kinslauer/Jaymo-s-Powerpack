@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"pattern": [
+		" G ",
+		"GCG",
+		" G "
+	],
+	"key": {
+		"G": "minecraft:glass",
+		"C": "jaymosnanites:shardling_crystal"
+	},
+	"result": {
+		"id": "jaymosnanites:shard_glass",
+		"count": 4
+	}
+}

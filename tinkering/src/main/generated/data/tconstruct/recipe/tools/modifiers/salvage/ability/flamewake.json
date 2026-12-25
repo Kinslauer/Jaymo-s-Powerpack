@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:flamewake",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      "#tconstruct:modifiable/armor/boots",
+      "#tconstruct:modifiable/durability"
+    ]
+  }
+}

@@ -18,12 +18,20 @@ abstract class ValorFlightMixin {
 
 	@Inject(method = "getMaximumFlyingTicks", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$valorWings(Entity entity, CallbackInfoReturnable<Integer> cir) {
-		if (entity == this.player && ValorWings.flying(this.player)) {
+		if (entity == this.player && (ValorWings.flying(this.player) || com.jaymoskingdoms.GravitasPlayers.flying(this.player))) {
 			cir.setReturnValue(Integer.MAX_VALUE);
 		}
 		// (Andy, 2026-11-01) nor hovering on Thessaly's mana wings
 		if (entity == this.player && com.jaymoskingdoms.spirits.ThessalyWings.spread(com.jaymoskingdoms.spirits.Spirits.state(this.player))) {
 			cir.setReturnValue(Integer.MAX_VALUE);
+		}
+	}
+
+	/** Cruising or at sonic speed on Solmeri flight ({@code SolmeriFlight}), far faster than a player may move: not moving wrongly. */
+	@Inject(method = "shouldCheckPlayerMovement", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$solmeriCruise(boolean isFallFlying, CallbackInfoReturnable<Boolean> cir) {
+		if (com.jaymoskingdoms.GravitasPlayers.flying(this.player) && com.jaymoskingdoms.SolmeriFlight.throttle(this.player) > 0.0F) {
+			cir.setReturnValue(false);
 		}
 	}
 }

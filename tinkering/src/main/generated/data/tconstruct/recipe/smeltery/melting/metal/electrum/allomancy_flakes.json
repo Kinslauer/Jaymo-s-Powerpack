@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "allomancy:electrum_flakes"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "allomancy:electrum_flakes",
+  "result": {
+    "amount": 30,
+    "tag": "c:molten_electrum"
+  },
+  "temperature": 760,
+  "time": 34
+}

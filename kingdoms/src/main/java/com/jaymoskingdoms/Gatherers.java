@@ -85,7 +85,7 @@ public final class Gatherers {
 	/** Sleep's catch-up ({@link Nights}): a gatherer's ticks an item, the most at once, and a sapling's ticks a stage. */
 	static final int MINER_TICKS_PER_ITEM = 50, WOOD_TICKS_PER_LOG = 40, CATCH_UP_MOST = 256, SAPLING_TICKS_PER_STAGE = 5000;
 
-	private static final int IDLE = 0, DIG = 1, FELL = 2, DELIVER = 3;
+	private static final int IDLE = 0, DIG = 1, FELL = 2, DELIVER = 3, HAUL = 4;
 
 	// ---- what they carry, and getting about -------------------------------------------------------------------------
 
@@ -124,7 +124,7 @@ public final class Gatherers {
 		void unload(ServerLevel level, Faction f, Worker folk) {
 			BlockPos depot = Builders.depot(f);
 			for (ItemStack stack : this.items) {
-				ItemStack left = Storage.put(level, f, stack);
+				ItemStack left = Storage.put(level, f, SolmereConquests.share(level, f, stack));
 				if (!left.isEmpty()) {
 					Block.popResource(level, depot, left);
 				}
@@ -197,6 +197,9 @@ public final class Gatherers {
 		@Nullable Direction notch;
 		boolean backCut, warned;
 		int rounding;
+		/** The tree he's felled, lying whole, and his carrying it home ({@link LogHauls}). */
+		@Nullable FallingTree felledTree;
+		LogHauls.@Nullable Haul haul;
 	}
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
@@ -386,6 +389,19 @@ public final class Gatherers {
 		switch (job.phase) {
 			case DIG -> dig(level, folk, job, now);
 			case FELL -> fell(level, folk, job, now);
+			case HAUL -> {
+				LogHauls.Haul haul = job.haul;
+				if (haul != null && LogHauls.going(haul)) {
+					return;
+				}
+				job.haul = null;
+				if (haul != null && haul.end() == LogHauls.End.HOME && !job.bag.isEmpty()) {
+					// (sawn up by the stores: straight in)
+					job.bag.unload(level, f, folk);
+				}
+				job.phase = IDLE;
+				folk.setTask("idle");
+			}
 			case DELIVER -> {
 				folk.setTask("delivering");
 				if (walk(folk, job.trip, Builders.depot(f), DEPOT_REACH, WALK_SPEED, now)) {
@@ -770,8 +786,12 @@ public final class Gatherers {
 				job.actAt = now + WARN_TICKS;
 				return;
 			}
-			int logs = Trees.chop(level, base, folk.mob(), new ItemStack(Items.IRON_AXE), d -> job.bag.add(folk, d), side);
+			// (it comes down whole, to be carried home: LogHauls)
+			int logs = Trees.chop(level, base, folk.mob(), new ItemStack(Items.IRON_AXE), null, side);
 			folk.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			if (logs > 0) {
+				job.felledTree = LogHauls.felled(level, base, folk.mob());
+			}
 			if (logs == 0) {
 				if (!job.backCut && job.notch != null && Felling.share(level, base) >= NOTCH_SHARE) {
 					job.backCut = true;
@@ -803,6 +823,16 @@ public final class Gatherers {
 			level.playSound(null, base, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
 		}
 		folk.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		FallingTree felled = job.felledTree;
+		job.felledTree = null;
+		Faction f = Factions.get(level.getServer(), folk.factionId());
+		if (felled != null && felled.isAlive() && f != null) {
+			// (Andy's log-carry pick n1) the tree home whole, on his shoulder, with a neighbour, or dragged; sawn up by the stores
+			job.haul = LogHauls.haul(level, folk.mob(), felled, () -> Builders.depot(f), d -> job.bag.add(folk, d));
+			job.phase = HAUL;
+			folk.setTask("carrying a log home");
+			return;
+		}
 		job.phase = IDLE;
 	}
 

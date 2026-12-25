@@ -23,6 +23,9 @@ abstract class McaBabyMixin {
 	@Inject(method = "createItem", at = @At("RETURN"))
 	private static void jaymoskingdoms$babyBlood(Entity mother, Entity father, long seed, CallbackInfoReturnable<ItemStack> cir) {
 		Heritage.Kind kind = VillagerHeritage.babyBlood(mother, father);
+		if (com.jaymoskingdoms.SolmeriKin.golden(kind, mother, father)) {
+			CustomData.update(DataComponentsMCA.BABY_NBT, cir.getReturnValue(), tag -> tag.putBoolean(com.jaymoskingdoms.SolmeriKin.SAVE_GOLD, true));
+		}
 		if (kind != null) {
 			CustomData.update(DataComponentsMCA.BABY_NBT, cir.getReturnValue(), tag -> {
 				tag.putString(VillagerHeritage.SAVE_KEY, kind.key());

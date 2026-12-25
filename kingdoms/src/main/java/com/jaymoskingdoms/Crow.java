@@ -263,9 +263,10 @@ public final class Crow extends Parrot {
 		if (!below.is(BlockTags.PARROTS_SPAWNABLE_ON) && !below.is(BlockTags.SAND) && !below.is(Blocks.GRAVEL)) {
 			return false;
 		}
+		// (FarBiomes: as a chunk is made its spawns are rolled too, and these points are past the chunks it may read)
 		for (int i = 0; i < 8; i++) {
 			double a = i * Math.PI / 4.0;
-			if (crowLand(level.getBiome(pos.offset((int) Math.round(Math.cos(a) * SHORE_LAND), 0, (int) Math.round(Math.sin(a) * SHORE_LAND))))) {
+			if (crowLand(FarBiomes.at(level, pos.offset((int) Math.round(Math.cos(a) * SHORE_LAND), 0, (int) Math.round(Math.sin(a) * SHORE_LAND))))) {
 				return true;
 			}
 		}

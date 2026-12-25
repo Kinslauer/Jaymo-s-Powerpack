@@ -225,8 +225,8 @@ public final class BackLegsLook {
 		final int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(player, partial);
 		final float energy = Math.max(0.35F, com.jaymospowers.client.power.nanite.NanoLook.energy(player));
 		final int colors = SuitColors.of(player);
-		final int plates = SuitColors.plateTint(SuitColors.plates(colors));
-		final int lights = SuitColors.lightColor(SuitColors.lights(colors));
+		final int plates = SuitColors.platePaint(colors, com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(player)));
+		final int lights = SuitColors.lightPaint(colors, com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(player)));
 		final Sink sink = new Sink(eye, mine, light, solids, glows);
 		final boolean bursting = now - legs.burstAt < BURST_TIME;
 		if (!hidden && bursting && legs.hadLast) {

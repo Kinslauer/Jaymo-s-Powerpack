@@ -222,7 +222,7 @@ public final class Camps {
 			PirateCoves.clear();
 			Pirates.clear();
 			SkyPirates.clear();
-			WarDrums.clear();
+			CampRacket.clear();
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> Raids.loaded(entity));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -448,6 +448,10 @@ public final class Camps {
 				return;
 			}
 		}
+		// (walled-city pick k1) now and then a band pitches a siege camp before a walled city
+		if (SiegeCamps.trySpawn(server, level)) {
+			return;
+		}
 		// (structure plan, track 2) a bandit camp beside a trade road, near someone travelling it
 		BanditCamps.trySpawn(server, level);
 	}
@@ -665,6 +669,11 @@ public final class Camps {
 	/** {@code days}' growth: what the camp takes in by its own hands, and (as it ages) another raider. */
 	static void grow(ServerLevel level, Faction camp, int days) {
 		MinecraftServer server = level.getServer();
+		// (its side's coin pays for it: with an empty strongbox it grows at a third the pace)
+		days = Sides.growth(server, camp.id(), days);
+		if (days <= 0) {
+			return;
+		}
 		if (IllagerSites.is(server, camp.id())) {
 			// (a held place's people bring in their own, and are made up again at their posts)
 			IllagerSites.grow(level, camp, days);
@@ -790,6 +799,11 @@ public final class Camps {
 			// (0.7.433) a tribe's king, killed by one with a sworn captain to crown: the seat is theirs, the camp stands
 			return;
 		}
+		clearCamp(level, chief, campId, source.getEntity() instanceof ServerPlayer p ? p : null);
+	}
+
+	/** A live handover also breaks the camp, without awarding a slain chief's trophies. */
+	static void clearCamp(ServerLevel level, LivingEntity chief, int campId, @Nullable ServerPlayer killer) {
 		MinecraftServer server = level.getServer();
 		Faction camp = Factions.get(server, campId);
 		if (camp == null || camp.fallen() || camp.type() != FactionType.BARBARIAN) {
@@ -799,7 +813,6 @@ public final class Camps {
 		boolean pirates = pirate(server, camp.id()), sky = SkyPirates.KIND.equals(kind(server, camp.id()));
 		String site = IllagerSites.clearedKey(server, camp.id());
 		String cleared = site != null ? site : sky ? "sky_cove" : pirates ? "pirate_cove" : orcs ? "orc_camp" : goblins ? "goblin_village" : illagers ? "illager_camp" : "camp";
-		ServerPlayer killer = source.getEntity() instanceof ServerPlayer p ? p : null;
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms." + cleared + ".cleared",
 			camp.name(),
 			killer == null ? Component.translatable("message.jaymoskingdoms.someone") : killer.getDisplayName()).withStyle(ChatFormatting.GOLD));
@@ -864,6 +877,7 @@ public final class Camps {
 				Relations.set(server, camp.id(), other.id(), Relation.NEUTRAL);
 			}
 		}
+		OutpostRule.campFell(level, camp, killer);
 		CampData data = data(server, camp.id());
 		BlockPos center = data != null ? data.center() : camp.seat();
 		List<Long> rot = new ArrayList<>();

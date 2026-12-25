@@ -105,7 +105,7 @@ final class ResonancePicks {
 				return true;
 			}
 			// straight out of a parry (the special cancel) the gauge starts half full
-			SHRIEKING.put(player.getUUID(), player.level().getGameTime() - com.jaymospowers.combat.Tempo.skip(player, FULL_TICKS));
+			SHRIEKING.put(player.getUUID(), player.level().getGameTime() - 0);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.7F, 1.5F);
 			return true;
 		}

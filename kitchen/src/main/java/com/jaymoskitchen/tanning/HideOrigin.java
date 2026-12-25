@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,6 +49,12 @@ public final class HideOrigin {
 			RUG_ANIMALS.put(naturalist, "naturalist:" + naturalist);
 		}
 	}
+
+	/** Kingdoms' deer breeds, whose hides are deer hides like any other (one rug, one trait). */
+	private static final Identifier DEER = Identifier.fromNamespaceAndPath("naturalist", "deer");
+	private static final Set<Identifier> DEER_BREEDS = Set.of(Identifier.fromNamespaceAndPath("jaymoskingdoms", "fallow_deer"),
+		Identifier.fromNamespaceAndPath("jaymoskingdoms", "whitetail_deer"), Identifier.fromNamespaceAndPath("jaymoskingdoms", "forest_reindeer"),
+		Identifier.fromNamespaceAndPath("jaymoskingdoms", "musk_deer"));
 
 	private HideOrigin() {
 	}
@@ -97,7 +104,8 @@ public final class HideOrigin {
 	/** Stamps a fresh hide (or the leather an animal drops) with the animal it came off. */
 	public static ItemStack stamp(ItemStack stack, @Nullable EntityType<?> animal) {
 		if (animal != null && HIDE_OF != null && carriers().contains(stack.getItem())) {
-			stack.set(HIDE_OF, BuiltInRegistries.ENTITY_TYPE.getKey(animal));
+			Identifier of = BuiltInRegistries.ENTITY_TYPE.getKey(animal);
+			stack.set(HIDE_OF, DEER_BREEDS.contains(of) && FabricLoader.getInstance().isModLoaded("naturalist") ? DEER : of);
 		}
 		return stack;
 	}

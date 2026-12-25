@@ -44,6 +44,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * (0.7.449) "Accuse them of theft" ({@link com.jaymoskingdoms.Crooks#ACCUSE_ANSWER}) shows only after you've found you were robbed.
  * (0.7.555) On one of Powers' Z Fighter characters ({@link com.jaymoskingdoms.ZFighterFolk#keeps}) only their own menu, training,
  * a chat (and for a pilot or patrolman a joke and a story).
+ * (Andy 2026-12-25) "I was taken" ({@link com.jaymoskingdoms.TakenHome#ANSWER}) shows only where you've an escape to tell.
  * (0.7.20) To a foreigner ({@link Languages}) a menu offers only what needs no words ({@link Languages#simpleDialogue}).
  */
 @Mixin(Question.class)
@@ -72,6 +73,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !Rulers.is(villager) && !Audiences.canAsk(villager)) {
 			// (0.7.138) only a ruler holds court; (0.7.184) a guard takes you to them
 			cir.getReturnValue().remove(Rulers.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TakenHome.offered(player, villager)) {
+			// (Andy 2026-12-25) "I was taken" only to a guard, ruler or lord at home with an escape still to tell
+			cir.getReturnValue().remove(com.jaymoskingdoms.TakenHome.ANSWER);
 		}
 		if ("main".equals(name) && com.jaymoskingdoms.Withholding.refused(player, villager)) {
 			// (Andy's refusal picks n2) they've said no today: not asked again by mistake, only pressed
@@ -111,6 +116,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.FarPlaces.offers(player, villager)) {
+			// only a priest is asked the way to the island cathedral, and only a mage or scholar sold the way to Ernmore
+			cir.getReturnValue().remove(com.jaymoskingdoms.FarPlaces.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.ShipRounds.canAsk(villager)) {
 			// only someone aboard a crewed ship is asked where she is bound
@@ -298,9 +307,13 @@ abstract class McaAnswersMixin {
 			cir.getReturnValue().removeAll(List.of(Rulers.ANSWER, com.jaymoskingdoms.Pedlars.WARES_ANSWER, com.jaymoskingdoms.Pedlars.TRIBUTE_ANSWER,
 				com.jaymoskingdoms.SwornCaptains.SPY_ANSWER, com.jaymoskingdoms.SwornCaptains.RAID_ANSWER));
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.SolmeriKin.canAsk(player, villager)) {
+			// only husband or wife, one of the Solmeri, is asked where the two of you live
+			cir.getReturnValue().remove(com.jaymoskingdoms.SolmeriKin.WHERE);
+		}
 		if ("main".equals(name) && com.jaymoskingdoms.ZFighterFolk.is(villager)) {
 			// (0.7.555) Andy: "no reason to tell rumors or hug them": their own menu, training, a chat
-			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(villager, answer));
+			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(player, villager, answer));
 		}
 		if ("main".equals(name)) {
 			// (Andy 2026-12-09) the answers to what's open between you ("Who let you in?"), only while it's open

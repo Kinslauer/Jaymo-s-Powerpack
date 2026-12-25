@@ -35,13 +35,19 @@ import org.jspecify.annotations.Nullable;
 public final class SiegeTower extends SiegeEngine {
 	/** Its height to the top of its platform, and its width (blocks). */
 	public static final float HEIGHT = 6.0F, WIDTH = 2.8F;
+	/**
+	 * (walled-city pick s1) The great tower's height: a war party's, pushed against a city wall ({@link CitySieges}), whose
+	 * parapet stands up to seventeen blocks over the land outside it; where it stands lower, those on top drop down onto it.
+	 * Built the same way, only taller; no plans for it are sold.
+	 */
+	public static final float GREAT_HEIGHT = 16.0F;
 
 	/** Its posts, its floors and braces, its lower skin, its upper skin, its platform, its inner ladder, its iron. */
 	static final List<Part> PARTS = List.of(new Part(SiegeEngines.LOGS), new Part(SiegeEngines.LOGS), new Part(SiegeEngines.PLANKS),
 		new Part(SiegeEngines.PLANKS), new Part(SiegeEngines.LOGS), new Part(SiegeEngines.ROPE), new Part(SiegeEngines.IRON));
 	public static final int PARTS_DRAWN = PARTS.size();
 
-	public static EntityType<SiegeTower> TYPE;
+	public static EntityType<SiegeTower> TYPE, GREAT_TYPE;
 
 	/** (siege-war-escalade) A war party's: set against the wall where it's to go up ({@link Escalade}). */
 	boolean warPlaced;
@@ -58,6 +64,18 @@ public final class SiegeTower extends SiegeEngine {
 			.clientTrackingRange(12)
 			.updateInterval(5)
 			.build(key));
+		ResourceKey<EntityType<?>> great = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("great_siege_tower"));
+		GREAT_TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, great, EntityType.Builder.<SiegeTower>of(SiegeTower::new, MobCategory.MISC)
+			.noLootTable()
+			.sized(WIDTH, GREAT_HEIGHT)
+			.clientTrackingRange(16)
+			.updateInterval(5)
+			.build(great));
+	}
+
+	/** Its height to the top of its platform (blocks): {@link #HEIGHT}, or a great tower's {@link #GREAT_HEIGHT}. */
+	public float height() {
+		return this.getType().getDimensions().height();
 	}
 
 	/** Takes {@code who} up the ladder inside to its top, or (from its top) down behind it. True if they went. */
@@ -66,11 +84,11 @@ public final class SiegeTower extends SiegeEngine {
 			return false;
 		}
 		Vec3 to;
-		if (who.getY() >= this.getY() + HEIGHT - 0.5) {
+		if (who.getY() >= this.getY() + this.height() - 0.5) {
 			Vec3 back = new Vec3(0.0, 0.0, -(WIDTH * 0.5 + 0.6)).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
 			to = this.position().add(back);
 		} else {
-			to = this.position().add(0.0, HEIGHT, 0.0);
+			to = this.position().add(0.0, this.height(), 0.0);
 			AABB room = who.getDimensions(who.getPose()).makeBoundingBox(to);
 			if (!this.level().noCollision(who, room)) {
 				return false;
@@ -79,7 +97,7 @@ public final class SiegeTower extends SiegeEngine {
 		who.stopRiding();
 		who.teleportTo(to.x, to.y, to.z);
 		who.resetFallDistance();
-		this.level().playSound(null, this.getX(), this.getY() + HEIGHT * 0.5, this.getZ(), SoundEvents.LADDER_STEP, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		this.level().playSound(null, this.getX(), this.getY() + this.height() * 0.5, this.getZ(), SoundEvents.LADDER_STEP, SoundSource.NEUTRAL, 1.0F, 0.8F);
 		return true;
 	}
 
@@ -167,7 +185,7 @@ public final class SiegeTower extends SiegeEngine {
 
 	@Override
 	public Vec3 muzzle(float yaw, float lay) {
-		return this.position().add(0.0, HEIGHT, 0.0);
+		return this.position().add(0.0, this.height(), 0.0);
 	}
 
 	@Override
@@ -196,14 +214,14 @@ public final class SiegeTower extends SiegeEngine {
 
 	/** Who stands on its top (for a war party's use: they go over from here). */
 	public List<LivingEntity> onTop() {
-		AABB top = new AABB(this.getX() - WIDTH * 0.5, this.getY() + HEIGHT - 0.1, this.getZ() - WIDTH * 0.5, this.getX() + WIDTH * 0.5,
-			this.getY() + HEIGHT + 2.0, this.getZ() + WIDTH * 0.5);
+		AABB top = new AABB(this.getX() - WIDTH * 0.5, this.getY() + this.height() - 0.1, this.getZ() - WIDTH * 0.5, this.getX() + WIDTH * 0.5,
+			this.getY() + this.height() + 2.0, this.getZ() + WIDTH * 0.5);
 		return this.level().getEntitiesOfClass(LivingEntity.class, top, LivingEntity::isAlive);
 	}
 
 	/** The block in front of its top, where its platform meets the wall. */
 	public BlockPos frontOfTop() {
-		Vec3 front = this.position().add(new Vec3(0.0, HEIGHT + 0.5, WIDTH * 0.5 + 0.5).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
+		Vec3 front = this.position().add(new Vec3(0.0, this.height() + 0.5, WIDTH * 0.5 + 0.5).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
 		return BlockPos.containing(front);
 	}
 }

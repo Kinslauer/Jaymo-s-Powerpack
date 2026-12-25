@@ -1,0 +1,96 @@
+{
+  "items": {
+    "minecraft:brush": {
+      "minecraft:feather": 1,
+      "minecraft:copper_ingot": 1,
+      "minecraft:stick": 1
+    },
+    "minecraft:diamond_axe": {
+      "minecraft:diamond": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:diamond_boots": {
+      "minecraft:diamond": 4
+    },
+    "minecraft:diamond_chestplate": {
+      "minecraft:diamond": 8
+    },
+    "minecraft:diamond_helmet": {
+      "minecraft:diamond": 5
+    },
+    "minecraft:diamond_hoe": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 2
+    },
+    "minecraft:diamond_leggings": {
+      "minecraft:diamond": 7
+    },
+    "minecraft:diamond_nautilus_armor": {
+      "minecraft:diamond": 7
+    },
+    "minecraft:diamond_pickaxe": {
+      "minecraft:diamond": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:diamond_shovel": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:diamond_spear": {
+      "minecraft:diamond": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:diamond_sword": {
+      "minecraft:diamond": 2,
+      "minecraft:stick": 1
+    },
+    "minecraft:stone_axe": {
+      "minecraft:cobblestone": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:stone_hoe": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 2
+    },
+    "minecraft:stone_pickaxe": {
+      "minecraft:cobblestone": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:stone_shovel": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:stone_spear": {
+      "minecraft:cobblestone": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:stone_sword": {
+      "minecraft:cobblestone": 2,
+      "minecraft:stick": 1
+    },
+    "minecraft:wooden_axe": {
+      "minecraft:oak_planks": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:wooden_hoe": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 2
+    },
+    "minecraft:wooden_pickaxe": {
+      "minecraft:oak_planks": 3,
+      "minecraft:stick": 2
+    },
+    "minecraft:wooden_shovel": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:wooden_spear": {
+      "minecraft:oak_planks": 1,
+      "minecraft:stick": 2
+    },
+    "minecraft:wooden_sword": {
+      "minecraft:oak_planks": 2,
+      "minecraft:stick": 1
+    }
+  }
+}

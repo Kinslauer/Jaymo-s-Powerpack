@@ -91,6 +91,14 @@ final class RulersDesk {
 				near.add(t);
 			}
 		}
+		// ((walled-city pick c4) a realm at war may turn on a free city in reach too)
+		if (!Wars.warsOf(server, f.id()).isEmpty()) {
+			for (Faction t : Factions.all(server)) {
+				if (t.id() != f.id() && FreeCities.free(server, t.id()) && Raids.horizontal(f.seat(), t.seat()) <= Envoys.RANGE * Envoys.RANGE) {
+					near.add(t);
+				}
+			}
+		}
 		near.sort(Comparator.comparingDouble(t -> Raids.horizontal(f.seat(), t.seat())));
 		List<Faction> out = new ArrayList<>(near.subList(0, Math.min(ROWS_MOST, near.size())));
 		// the enemy at the head of each of its wars, so peace can always be made from here
@@ -230,6 +238,9 @@ final class RulersDesk {
 
 	/** Sends an envoy to {@code t}; the status line it leaves. */
 	private static String sendEnvoy(ServerPlayer p, MinecraftServer server, Faction f, Faction t, Kind kind) {
+		if (SolmereConquests.held(server, f.id()) || SolmereConquests.held(server, t.id())) {
+			return "gui.jaymoskingdoms.desk.solmeri";
+		}
 		if (Envoys.odds(server, t, f, kind) == -1) {
 			return "gui.jaymoskingdoms.desk.envoy_closed";
 		}

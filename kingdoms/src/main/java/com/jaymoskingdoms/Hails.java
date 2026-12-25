@@ -294,7 +294,23 @@ public final class Hails {
 		 * (Andy's Villager Legion pick r1) a recruiting hall's recruiter: hire a squad of the town's levy ({@link RecruitingHalls}).
 		 * The first act of the third word ({@link Offer#last}, {@link #lastBit}). Last again.
 		 */
-		RECRUIT_SQUAD(Topic.KNOW);
+		RECRUIT_SQUAD(Topic.KNOW),
+		/**
+		 * (Andy's log-carry pick n2) to a grown townsperson, holding a log or standing by one: take the other end
+		 * ({@link LogHauls#askHand}). Last again.
+		 */
+		GIVE_HAND(Topic.FRIENDLY),
+		/**
+		 * (Andy's foes picks h1, c2, h3) to one who's backed down from you or whom you spared: offer a truce ({@link Truces#offer});
+		 * to one who knew someone lately dead: ask where and when they're buried ({@link Funerals#ask}); to one fond of you after a
+		 * truce or a fight side by side: ask them to come with you ({@link Truces#join}).
+		 */
+		OFFER_TRUCE(Topic.CALM), ASK_BURIAL(Topic.KNOW), ASK_JOIN(Topic.FRIENDLY),
+		/**
+		 * (Andy 2026-12-25) got loose of a camp's chains: tell a guard, ruler or lord at home what happened ({@link TakenHome#tell}).
+		 * Last again.
+		 */
+		TELL_TAKEN(Topic.KNOW);
 		// (the 65th act to the 128th ride in Offer#more: hiBit; the 129th and on in Offer#last: lastBit)
 
 		public final Topic topic;
@@ -558,10 +574,15 @@ public final class Hails {
 
 	/**
 	 * The acts past the 128th ({@link Act#lastBit}s) {@code player} can say to {@code who} just now: a recruiter's squad for
-	 * hire ({@link RecruitingHalls}).
+	 * hire ({@link RecruitingHalls}), a hand with a log ({@link LogHauls}).
 	 */
 	static long last(ServerPlayer player, LivingEntity who) {
-		return RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L;
+		return (RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L)
+			| (LogHauls.handOffered(player, who) || SnowHands.offered(player, who) ? Act.GIVE_HAND.lastBit() : 0L)
+			| (Truces.offered(player, who) ? Act.OFFER_TRUCE.lastBit() : 0L)
+			| (Funerals.offered(player, who) ? Act.ASK_BURIAL.lastBit() : 0L)
+			| (Truces.joinOffered(player, who) ? Act.ASK_JOIN.lastBit() : 0L)
+			| (TakenHome.offered(player, who) ? Act.TELL_TAKEN.lastBit() : 0L);
 	}
 
 	/** The third word of {@link #sayable}'s answer: the acts past the 128th, where it has them (0 where it gives only two words). */
@@ -872,6 +893,12 @@ public final class Hails {
 
 	// ---- tension ---------------------------------------------------------------------------------------------------
 
+	/** How on edge {@code who} is with {@code player} just now, 0 to {@link #MOST} ({@link #SQUARE}: squaring up). */
+	static float tension(LivingEntity who, ServerPlayer player) {
+		Mood m = mood(who, player, false);
+		return m == null ? 0.0F : level(m, who, player.level().getGameTime());
+	}
+
 	private static @Nullable Mood mood(LivingEntity who, ServerPlayer player, boolean make) {
 		Map<UUID, Mood> moods = make ? MOODS.computeIfAbsent(who.getUUID(), k -> new HashMap<>()) : MOODS.get(who.getUUID());
 		if (moods == null) {
@@ -1106,6 +1133,8 @@ public final class Hails {
 			// (a shout, heard far off by anyone, the camp too: CallForHelp)
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you.help." + random.nextInt(YOU_LINES)), Speech.RED, CallForHelp.SHOUT_HEARD);
 			CallForHelp.shouted(player);
+			// (a quiet raid's signal to go in: CampRaids)
+			CampRaids.signal(player);
 			return;
 		}
 		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;
@@ -1113,7 +1142,9 @@ public final class Hails {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
 			// (a hand you hold already: the act lets go, and you say so)
 			// (Sit to a pet told to sit already: you tell it to get up)
-			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
+			// (Give me a hand, with a ball of snow in your arms: it isn't a log you mean)
+			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go"
+				: act == Act.GIVE_HAND && SnowHands.offered(player, who) ? "give_hand.snow" : AnimalHails.said(who, act);
 			int line = random.nextInt(YOU_LINES);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + line), color, SPEECH_RANGE);
 			// (Andy, 2026-12-12: "can you make talk/ hail options that make you emote actually do the emote?") a wave or a
@@ -1261,6 +1292,10 @@ public final class Hails {
 			return;
 		}
 		mob.getLookControl().setLookAt(player);
+		if (Foes.answer(level, player, mob, act)) {
+			// (a foe who came to have it out with you: this was your answer)
+			return;
+		}
 		switch (act) {
 			case GREET -> greet(level, player, mob);
 			case COMPLIMENT -> compliment(level, player, mob);
@@ -1323,6 +1358,15 @@ public final class Hails {
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case RECRUIT_SQUAD -> RecruitingHalls.ask(level, player, mob);
+			case GIVE_HAND -> {
+				if (!SnowHands.ask(level, player, mob)) {
+					LogHauls.askHand(level, player, mob);
+				}
+			}
+			case OFFER_TRUCE -> Truces.offer(level, player, mob);
+			case ASK_BURIAL -> Funerals.ask(level, player, mob);
+			case ASK_JOIN -> Truces.join(level, player, mob);
+			case TELL_TAKEN -> TakenHome.tell(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
@@ -1374,7 +1418,7 @@ public final class Hails {
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
-		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD);
+		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD, Act.GIVE_HAND, Act.OFFER_TRUCE, Act.ASK_BURIAL, Act.ASK_JOIN, Act.TELL_TAKEN);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
@@ -1521,6 +1565,8 @@ public final class Hails {
 		}
 		// (Andy's pick A12) a neighbour a friend asked you to say hello to
 		FriendAsks.greeted(player, mob);
+		// (one fond of you may let slip a habit of a foe of yours they're close to)
+		FoeHabits.gossip(level, player, mob);
 		// (Andy's pick E5) and they take in how you look
 		Likes.lookedAt(level, player, mob);
 		long now = level.getGameTime();
@@ -1699,6 +1745,8 @@ public final class Hails {
 				Retaliation.letGo(player, level, mob);
 			}
 			calm(mob);
+			// (a grudge they hold eases a little for it)
+			Foes.eased(mob, player, Foes.DEFUSED);
 			say(level, player, mob, "defuse.ok." + level.getRandom().nextInt(LINES), Speech.WHITE);
 		} else {
 			set(m, tension + 0.5F, now);

@@ -7,7 +7,6 @@ import com.jaymospowers.power.zfighter.pod.PodParts;
 import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
 import com.jaymospowers.tinkering.Tinkering;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.smithing.Edges;
 import com.jaymospowers.tinkering.smithing.Smithing;
 import java.util.ArrayList;
@@ -53,11 +52,11 @@ public final class BackHomeJei implements IModPlugin {
 
 	@Override
 	public void registerRecipes(IRecipeRegistration registration) {
-		ItemStack hot = ToolPartItem.of(PartType.PICK_HEAD, TinkerMaterial.IRON, 1);
+		ItemStack hot = PartType.PICK_HEAD.of(TinkerMaterial.IRON, 1);
 		hot.set(Smithing.HEATED_AT, 0L);
 		List<SimpleCategory.Recipe> quench = new ArrayList<>();
 		for (String edge : Edges.all()) {
-			ItemStack edged = ToolPartItem.of(PartType.PICK_HEAD, TinkerMaterial.IRON, 1);
+			ItemStack edged = PartType.PICK_HEAD.of(TinkerMaterial.IRON, 1);
 			edged.set(Edges.EDGE, edge);
 			List<Component> notes = List.of(Component.translatable("jei.jaymospowers.quench_edge.how"),
 				Component.translatable("jei.jaymospowers.quench_edge." + edge), Component.translatable("jei.jaymospowers.quench_edge.once"));

@@ -150,7 +150,7 @@ public final class Bakers {
 
 	/** Whether {@code f} would take on a baker: it has a mill, and Kitchen's flour. */
 	static boolean wanted(ServerLevel level, Faction f) {
-		return KitchenCompat.item("flour") != null && Mills.farming(level, f) && Mills.any(level, f);
+		return KitchenCompat.item("flour") != null && Mills.working(level, f) && Mills.any(level, f);
 	}
 
 	static @Nullable Villager baker(ServerLevel level, Faction f) {
@@ -183,7 +183,7 @@ public final class Bakers {
 			return;
 		}
 		for (Faction f : Factions.all(server)) {
-			if (!Mills.farming(level, f) || !level.isPositionEntityTicking(f.seat())) {
+			if (!Mills.working(level, f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			Villager v = baker(level, f);

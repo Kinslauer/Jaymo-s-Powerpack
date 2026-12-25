@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:nuggets/aluminum"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:casting_table",
+  "cast": "#tconstruct:casts/multi_use/nugget",
+  "cooling_time": 16,
+  "fluid": {
+    "amount": 10,
+    "tag": "c:molten_aluminum"
+  },
+  "result": {
+    "tag": "c:nuggets/aluminum"
+  }
+}

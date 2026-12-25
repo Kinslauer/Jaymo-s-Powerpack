@@ -422,7 +422,7 @@ public final class RigOctoArms {
 		if (target instanceof ServerPlayer other && com.jaymospowers.core.TeamTime.allied(player, other) || player.isAlliedTo(target)) {
 			return false;
 		}
-		return com.jaymospowers.combat.StrayBlows.fighting(player, target) || target instanceof Enemy;
+		return com.jaymospowers.core.damage.Foes.fighting(player, target) || target instanceof Enemy;
 	}
 
 	/** The creature under {@code player}'s crosshair within the arms' reach, or null. */
@@ -515,7 +515,7 @@ public final class RigOctoArms {
 				state.tugPulls = 0;
 				state.tugTarget = -1;
 			}
-		} else if (!(target instanceof Player) || com.jaymospowers.combat.StrayBlows.fighting(player, target)) {
+		} else if (!(target instanceof Player) || com.jaymospowers.core.damage.Foes.fighting(player, target)) {
 			// nothing in its hands: dragged closer (a big beast barely moves)
 			final Vec3 toward = player.position().subtract(target.position());
 			final double dist = toward.length();

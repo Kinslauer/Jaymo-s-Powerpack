@@ -35,6 +35,12 @@ and dragon/aetherion/hide_*.png, marks_*.png: Aetherion
   kingdoms/art/aetherion.bbmodel and kingdoms/tools/gen_aetherion_geo.py: idle, walk, fly, glide, landing, sitting,
   crashed, bite, Cataclysm and tail sweep; drawn at 1.25 size, hatchlings at the usual 0.35 of that.
 
+aether_dragon.png (textures/entity/), geckolib/models/entity/aether_dragon.geo.json and
+geckolib/animations/entity/aether_dragon.animation.json: the Aether Dragon
+  From the Aether Dragon mod by hp12138 (CurseForge "Aether Dragon", 1.5.3), its listing dedicated to the public domain;
+  it credits Aether bedrock mobs (Modrinth, CC0-1.0). Model, skin and animations used as they came, renamed; no code.
+  kingdoms/art/aether_dragon.bbmodel (from kingdoms/tools/gen_aether_dragon.py), -CREDITS.md and -LICENSE.txt beside it.
+
 clockwork_golem.png, clockwork_golem_1.png (bbmodels/clockwork_golem.json), and textures/item/clockwork_golem.png:
 the clockwork golem
   "Mech Golem" by octopusstudio, https://blockbenchworkshop.com/model/octopusstudio/mech-golem
@@ -186,3 +192,19 @@ wither.png, wither_glow.png, wither_pale.png (bbmodels/wither.json, wither_armor
   Our own model, skin and animations, made from nothing by tools/gen_wither.py (editable: kingdoms/art/wither.bbmodel).
   Wither: Reincarnated (All Rights Reserved) gave ideas only; nothing of its art. The half-health shield draws vanilla's
   own wither_armor swirl.
+
+golem_gear_*.png (bbmodels/golem_gear_*.json): the town golems' armour and arms
+  Put together by kingdoms/tools/gen_golem_gear.py from models and textures the pack already has, sized up onto an iron
+  golem's bones; nothing in them is repainted (each sheet is its pieces' own textures, stacked):
+  - noble, paranoid, reveler, and parts of tyrant, warlord, noble_tyrant and haven: our own heraldry armour
+    (kingdoms/tools/gen_heraldry_armour.py); tyrant's plate and noble_tyrant's cape: our own vigil plate
+    (kingdoms/tools/gen_fortress_knight.py).
+  - warlord, purist, the reveler's hammer and the shoulder gun: Frontier Armaments by cleannrooster, MIT
+    (licenses/frontier-armaments-MIT.txt).
+  - faith, noble_tyrant, haven: eanncrod's Reverent Warplate, Kintsugi Armour and Primal Visage (Blockbench Workshop,
+    CC BY 4.0), credited above. Changes: scaled, parts left out, other pieces added.
+  - the battleaxes and the glaive: JMB's Better Weapons by jmb19905, MIT (licenses/jmb-better-weapons-MIT.txt).
+  - the chapel hammer: Marium's Soulslike Weaponry by MariumBacchus, CC0 (licenses/soulslike-weaponry).
+  - the longswords, claymores and shields: Jaymo's Powers' own. The swords are painted in the colours of Spartan
+    Weaponry's sprites (Apache 2.0, licences in Jaymo's Powers).
+  The lanterns, chains, bells, keg, bark, moss and stones are drawn with the game's own textures, none copied here.

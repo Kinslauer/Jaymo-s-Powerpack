@@ -1,7 +1,6 @@
 package com.jaymospowers.client.gear;
 
 import com.jaymospowers.client.JaymosPowersClient;
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.gear.GearNet;
 import com.jaymospowers.gear.GearPicks;
 import com.jaymospowers.gear.shield.ShieldMoves;
@@ -66,7 +65,7 @@ public final class GearClient {
 				ClientPlayNetworking.send(new GearNet.Key(player.isShiftKeyDown() ? GearNet.BELT_CYCLE : GearNet.BELT_THROW));
 			}
 		}
-		boolean shield = open && !player.isSpectator() && Guard.raised(player) && !Guard.weaponGuard(player.getUseItem());
+		boolean shield = open && !player.isSpectator() && false && !false;
 		boolean attack = minecraft.options.keyAttack.isDown();
 		boolean sprint = com.jaymospowers.client.Running.held(minecraft);
 		if (shield) {

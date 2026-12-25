@@ -48,6 +48,10 @@ public final class PlayerFrame {
 	public record Slam(float power, float radius, long receivedNanos, boolean soft) {
 	}
 
+	/** An arrow slipping through: where it went in (the world) and which way it was going. */
+	public record Part(double x, double y, double z, float dirX, float dirY, float dirZ, long receivedNanos) {
+	}
+
 	/** How long the normal body stays drawn while absorbed nanites flow in over it (seconds). */
 	public static final float ABSORB_COVER = 1.3F;
 
@@ -80,10 +84,18 @@ public final class PlayerFrame {
 	public volatile @Nullable Slam pendingSlam;
 	/** The landing to show this pass. */
 	public @Nullable Slam newSlam;
+	/** An arrow that slipped through and hasn't been shown yet (set from the network, or by your own game as it sees it). */
+	public volatile @Nullable Part pendingPart;
+	/** The arrow to part round this pass. */
+	public @Nullable Part newPart;
 	/** This player is drawn as nanite cubes at all. */
 	public boolean cubes;
 	/** Nanites were just absorbed: the cubes flow in from the hand (this pass starts that). */
 	public boolean absorbStarting;
+	/** Wild nanites in them: the strain's colour (their cubes and light take it instead of amethyst), or -1. */
+	public int wild = -1;
+	/** Where they went in (WildNanites' parts), while {@link #wild}. */
+	private int wildEntry;
 	/** While nanites flow in, the normal body is drawn too, until the cubes have covered it. */
 	public boolean vanillaToo;
 	public boolean dying;
@@ -118,6 +130,10 @@ public final class PlayerFrame {
 	/** A decoy's cubes coming back from where it was (from the world), and this pass's, once taken up. */
 	@Nullable Back pendingBack;
 	public @Nullable Back newBack;
+	/** Suited up, the suit's colors (SuitColors, packed) and its look (Looks, packed): what the forms are made of then. */
+	public boolean suited;
+	public int suitColors;
+	public int looks;
 	/** The kinetic charge this pass (the cube cloud's light turns brighter and violet with it). */
 	public com.jaymospowers.client.power.nanite.look.KineticLook.Charge kinetic = com.jaymospowers.client.power.nanite.look.KineticLook.Charge.NONE;
 	/** A step up or off an edge that just happened and hasn't been poured yet (the body flows over it). */
@@ -181,6 +197,10 @@ public final class PlayerFrame {
 		final Boolean cubesData = ((FabricRenderState) state).getData(CloudRegistry.CUBES);
 		this.cubes = cubesData != null && cubesData;
 		this.absorbStarting = false;
+		final Integer strain = ((FabricRenderState) state).getData(CloudRegistry.WILD);
+		this.wild = strain != null ? strain : -1;
+		final Integer entry = ((FabricRenderState) state).getData(CloudRegistry.WILD_ENTRY);
+		this.wildEntry = entry != null ? entry : com.jaymospowers.power.nanite.wild.WildNanites.BODY;
 		// (a decoy only becomes cubes once its world has said what it is: that's no absorbing)
 		final DecoyLook decoyNow = ((FabricRenderState) state).getData(CloudRegistry.DECOY);
 		final boolean isDecoy = decoyNow != null && decoyNow.decoy();
@@ -220,6 +240,15 @@ public final class PlayerFrame {
 			}
 		}
 
+		// And for an arrow slipping through.
+		final Part part = this.pendingPart;
+		if (part != null) {
+			this.pendingPart = null;
+			if (System.nanoTime() - part.receivedNanos() < 500_000_000L) {
+				this.newPart = part;
+			}
+		}
+
 		// The decoy: see-through while it's out; a decoy itself fills in as it sets off; its cubes coming back.
 		final DecoyLook decoy = ((FabricRenderState) state).getData(CloudRegistry.DECOY);
 		this.thinned = decoy != null && decoy.thin() && nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN;
@@ -253,8 +282,13 @@ public final class PlayerFrame {
 		}
 		this.gaps = !this.gui && (nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || nanoState.form() == com.jaymospowers.power.nanite.form.NanoForm.SWARM)
 			&& !this.dying ? ((FabricRenderState) state).getData(CloudRegistry.GAPS) : null;
+		final Integer colorsNow = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
+		final Integer looksNow = ((FabricRenderState) state).getData(CloudRegistry.LOOKS);
+		this.suited = nanoState.suited();
+		this.suitColors = colorsNow != null ? colorsNow : 0;
+		this.looks = looksNow != null ? looksNow : 0;
 		this.cloudMode = this.cloud != null || !nanoState.form().bodyShaped() || this.newHit != null || this.dying
-			|| this.newSplat != null || this.newSlam != null || this.absorbStarting || this.blending || this.decoyLook()
+			|| this.newSplat != null || this.newSlam != null || this.newPart != null || this.absorbStarting || this.blending || this.decoyLook()
 			|| this.newStep != null || this.gaps != null;
 		final boolean canGlow = !state.isInvisible && nanoState.form().bodyShaped() && !this.dying && !this.blending
 			&& state.distanceToCameraSq < 96.0 * 96.0;
@@ -265,14 +299,19 @@ public final class PlayerFrame {
 			: BodyGlow.NONE;
 		if (nanoState.suited()) {
 			// suited up, the light between the cubes is the suit's lights' color
-			final Integer colors = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
-			this.glow = this.glow.withTint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(colors != null ? colors : 0)));
+			this.glow = this.glow.withTint(com.jaymospowers.power.nanite.form.SuitColors.lightPaint(this.suitColors, com.jaymospowers.power.nanite.form.Looks.style(this.looks)));
+		}
+		if (this.wild >= 0) {
+			this.glow = this.glow.withTint(this.wild);
 		}
 		// no energy bar: the light is the gauge (dimmer as the pool runs down, stuttering when it's nearly out)
 		final Float energyNow = ((FabricRenderState) state).getData(CloudRegistry.ENERGY);
 		this.energy = energyNow != null ? energyNow : 1.0F;
 		this.energyLight = BodyGlow.energyLight(this.energy, state.ageInTicks / 20.0F, this.entityId);
 		this.glow = this.glow.withEnergy(this.energyLight);
+		if (canGlow) {
+			this.glow = this.glow.molten(com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(this.entityId));
+		}
 		if (com.jaymospowers.client.power.nanite.look.NaniteTail.takeFuse(this.entityId)) {
 			// two legs back out of the tail or the six legs: the body settles as cubes into seamless skin, as after any change
 			this.cloudEndTicks = state.ageInTicks;
@@ -299,7 +338,7 @@ public final class PlayerFrame {
 		}
 		final boolean slipping = BodyGlow.slipping(this.energy, state.ageInTicks, this.entityId);
 		final boolean changingSkin = ((FabricRenderState) state).getData(CloudRegistry.MIMIC) != null;
-		if (slipping || changingSkin || nanoState.suited()) {
+		if (slipping || changingSkin || nanoState.suited() || com.jaymospowers.client.power.nanite.look.LavaShellLook.up(this.entityId)) {
 			return; // the cubes show as they always have
 		}
 		final float sinceCloud = Float.isNaN(this.cloudEndTicks) || state.ageInTicks < this.cloudEndTicks ? Float.MAX_VALUE
@@ -397,7 +436,7 @@ public final class PlayerFrame {
 			this.cloud = null;
 		}
 		if (this.cloud == null) {
-			if (this.nano.form().bodyShaped() && this.newHit == null && !this.dying && this.newSplat == null && this.newSlam == null && !this.absorbStarting
+			if (this.nano.form().bodyShaped() && this.newHit == null && !this.dying && this.newSplat == null && this.newSlam == null && this.newPart == null && !this.absorbStarting
 				&& !this.blending && !this.decoyLook() && this.newStep == null && this.gaps == null) {
 				return null;
 			}
@@ -406,6 +445,7 @@ public final class PlayerFrame {
 				this.newHit = null;
 				this.newSplat = null;
 				this.newSlam = null;
+				this.newPart = null;
 				return null;
 			}
 			this.cloudLayers = layersNow;
@@ -427,6 +467,7 @@ public final class PlayerFrame {
 		this.newHit = null;
 		this.newSplat = null;
 		this.newSlam = null;
+		this.newPart = null;
 		this.newBack = null;
 		this.absorbStarting = false;
 		// Not drawn for a while (out of view, or your own body while in first person): catch up, so a
@@ -458,6 +499,44 @@ public final class PlayerFrame {
 		final float forwardZ = Mth.cos(yaw);
 		// a little in front of the hand, where the nanites are held when used
 		return new float[] {rightX * 0.37F + forwardX * 0.45F, 0.95F - this.crouchDrop, rightZ * 0.37F + forwardZ * 0.45F};
+	}
+
+	/** Where absorbed nanites stream in from: the hand that held them, or where a wild swarm went in. */
+	public float[] absorbFrom() {
+		if (this.wild < 0) {
+			return this.rightHand();
+		}
+		final float side; // (to their right)
+		final float up;
+		switch (this.wildEntry) {
+			case com.jaymospowers.power.nanite.wild.WildNanites.HEAD -> {
+				side = 0.0F;
+				up = 1.7F;
+			}
+			case com.jaymospowers.power.nanite.wild.WildNanites.RIGHT_ARM -> {
+				side = 0.4F;
+				up = 1.1F;
+			}
+			case com.jaymospowers.power.nanite.wild.WildNanites.LEFT_ARM -> {
+				side = -0.4F;
+				up = 1.1F;
+			}
+			case com.jaymospowers.power.nanite.wild.WildNanites.RIGHT_LEG -> {
+				side = 0.15F;
+				up = 0.4F;
+			}
+			case com.jaymospowers.power.nanite.wild.WildNanites.LEFT_LEG -> {
+				side = -0.15F;
+				up = 0.4F;
+			}
+			default -> {
+				side = 0.0F;
+				up = 1.15F;
+			}
+		}
+		final float yaw = this.bodyYaw * Mth.DEG_TO_RAD;
+		final float forward = 0.35F;
+		return new float[] {-Mth.cos(yaw) * side - Mth.sin(yaw) * forward, up - this.crouchDrop, -Mth.sin(yaw) * side + Mth.cos(yaw) * forward};
 	}
 
 	/** The top of the first solid thing under the player's feet (within a few blocks), relative to the feet. */

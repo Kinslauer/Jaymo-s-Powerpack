@@ -1,0 +1,49 @@
+{
+	"name": "Carry Overhead",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 40,
+		"stopTick": 42,
+		"degrees": true,
+		"moves": [
+			{
+				"tick": 0,
+				"easing": "inOutSine",
+				"rightArm": {
+					"pitch": -130,
+					"roll": -8
+				},
+				"leftArm": {
+					"pitch": -130,
+					"roll": 8
+				}
+			},
+			{
+				"tick": 20,
+				"easing": "inOutSine",
+				"rightArm": {
+					"pitch": -126,
+					"roll": -8
+				},
+				"leftArm": {
+					"pitch": -126,
+					"roll": 8
+				}
+			},
+			{
+				"tick": 40,
+				"easing": "inOutSine",
+				"rightArm": {
+					"pitch": -130,
+					"roll": -8
+				},
+				"leftArm": {
+					"pitch": -130,
+					"roll": 8
+				}
+			}
+		],
+		"isLoop": true,
+		"returnTick": 1
+	}
+}

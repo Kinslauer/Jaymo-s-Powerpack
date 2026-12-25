@@ -1,7 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
 import com.mojang.math.Transformation;
@@ -397,7 +396,6 @@ public final class ZFighterTrialBeats {
 			friend.sendOverlayMessage(Component.translatable("talk.jaymospowers.zfighter.says", player.getDisplayName(), line));
 		}
 		if (fierce) {
-			Tempo.riposteReady(friend, SHOUT_TICKS);
 		} else {
 			friend.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, SHOUT_TICKS, 0));
 		}

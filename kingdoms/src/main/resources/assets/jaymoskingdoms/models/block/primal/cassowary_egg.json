@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/primal/template_cassowary_egg",
+  "textures": {
+    "egg": "jaymoskingdoms:block/primal/cassowary_egg"
+  }
+}

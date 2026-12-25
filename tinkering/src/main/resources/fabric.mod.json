@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymostinkering",
+	"version": "${version}",
+	"name": "Jaymo's Tinkering",
+	"description": "A Fabric port of Tinkers' Construct and its library Mantle, both by SlimeKnights (Tinkers' Construct was started by mDiyo), made for Jaymo's Powers. Not made or supported by SlimeKnights; report problems to Jaymo's Powerpack, not to them.",
+	"authors": ["Jaymo's Powerpack contributors"],
+	"contributors": ["mDiyo", "Slime Knights: mDiyo, fuj1n, Sunstrike, progwml6, pillbox, alexbegt, KnightMiner (Tinkers' Construct and Mantle)"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.jaymostinkering.JaymosTinkering"],
+		"client": ["com.jaymostinkering.client.JaymosTinkeringClient"],
+		"jei_mod_plugin": ["slimeknights.mantle.plugin.jei.JEIPlugin", "slimeknights.tconstruct.plugin.jei.JEIPlugin"]
+	},
+	"mixins": [
+		"jaymostinkering.mixins.json",
+		{ "config": "jaymostinkering.client.mixins.json", "environment": "client" }
+	],
+	"accessWidener": "jaymostinkering.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"custom": {
+		"loom:injected_interfaces": {
+			"net/minecraft/world/item/ItemStack": ["com/jaymostinkering/neo/common/MutableDataComponentHolder", "com/jaymostinkering/neo/common/extensions/IItemStackExtension"],
+			"net/minecraft/world/effect/MobEffect": ["com/jaymostinkering/neo/common/extensions/IMobEffectExtension"],
+			"net/minecraft/world/effect/MobEffectInstance": ["com/jaymostinkering/neo/common/extensions/IMobEffectInstanceExtension"],
+			"net/minecraft/world/entity/Entity": ["com/jaymostinkering/neo/attachment/IAttachmentHolder"],
+			"net/minecraft/world/level/block/entity/BlockEntity": ["com/jaymostinkering/neo/attachment/IAttachmentHolder"],
+			"net/minecraft/world/level/Level": ["com/jaymostinkering/neo/common/extensions/ILevelExtension"]
+		}
+	},
+	"suggests": {
+		"jei": "*"
+	}
+}

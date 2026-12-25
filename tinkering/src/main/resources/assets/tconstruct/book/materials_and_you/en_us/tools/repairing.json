@@ -1,0 +1,50 @@
+{
+  "title": "Repairing",
+  "grid_size": "small",
+  "grid": [
+    [
+      {
+        "item": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:materials": [
+            "tconstruct:ui_render#head",
+            "tconstruct:ui_render#handle",
+            "tconstruct:ui_render#extra"
+          ],
+          "tconstruct:display": {},
+          "minecraft:damage": 70,
+          "tconstruct:tool_stats": {
+            "tconstruct:durability": 100
+          }
+        }
+      },
+      {
+        "item": "tconstruct:repair_kit",
+        "components": {
+          "tconstruct:material": "tconstruct:ui_render#head",
+          "tconstruct:display": {}
+        }
+      }
+    ]
+  ],
+  "result": {
+    "item": "tconstruct:pickaxe",
+    "components": {
+      "tconstruct:materials": [
+        "tconstruct:ui_render#head",
+        "tconstruct:ui_render#handle",
+        "tconstruct:ui_render#extra"
+      ],
+      "tconstruct:display": {},
+      "minecraft:damage": 10,
+      "tconstruct:tool_stats": {
+        "tconstruct:durability": 100
+      }
+    }
+  },
+  "description": [
+    {
+      "text": "To repair tools, simply place the tool in the Tinker Station or Tinker Anvil with the material of the head. Alternatively, you can use repair kits, which work both in crafting tables and when right clicking the tool directly!"
+    }
+  ]
+}

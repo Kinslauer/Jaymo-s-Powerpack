@@ -1,0 +1,307 @@
+package com.jaymospowers.fight;
+
+import com.jaymospowers.JaymosPowers;
+import com.mojang.authlib.GameProfile;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The guard (Andy's pick h3, 2026-12-25: "A block happens only if the blade really hits the raised weapon or shield"): what
+ * each stance stops and what comes round it, the parry at its start, and the guard bash.
+ */
+public final class GuardTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	private static ServerPlayer fighter(final GameTestHelper helper, final Vec3 at, final float yaw, final ItemStack weapon) {
+		return ready(helper, someone(helper), at, yaw, weapon);
+	}
+
+	/** A body in the world to guard and be struck (a fake player isn't in it, so nothing finds one to hit). */
+	private static LivingEntity dummy(final GameTestHelper helper) {
+		final LivingEntity dummy = helper.spawn(EntityTypes.MANNEQUIN, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+		return dummy;
+	}
+
+	private static void stand(final GameTestHelper helper, final LivingEntity body, final Vec3 at, final float yaw, final ItemStack weapon) {
+		final Vec3 pos = helper.absoluteVec(at);
+		body.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
+		body.setYHeadRot(yaw);
+		body.yBodyRot = yaw;
+		body.yBodyRotO = yaw;
+		body.setOnGround(true);
+		body.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		body.setHealth(body.getMaxHealth());
+		body.setDeltaMovement(Vec3.ZERO);
+	}
+
+	private static ServerPlayer someone(final GameTestHelper helper) {
+		final UUID id = UUID.randomUUID();
+		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "guard" + id.toString().substring(0, 8)));
+		player.setGameMode(GameType.SURVIVAL);
+		return player;
+	}
+
+	/** Stands {@code player} at {@code at} facing {@code yaw} with {@code weapon}, whole and in combat mode. */
+	private static ServerPlayer ready(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final float yaw, final ItemStack weapon) {
+		final Vec3 pos = helper.absoluteVec(at);
+		player.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
+		player.setYHeadRot(yaw);
+		player.yBodyRot = yaw;
+		player.yBodyRotO = yaw;
+		player.setOnGround(true);
+		player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		player.setAttached(FightMode.MODE, true);
+		player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0);
+		player.setHealth(player.getMaxHealth());
+		player.setDeltaMovement(Vec3.ZERO);
+		player.tickCount = 100;
+		return player;
+	}
+
+	private static void floor(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+	}
+
+	private static void run(final GameTestHelper helper, final int ticks, final LivingEntity... fighters) {
+		for (int t = 0; t < ticks; t++) {
+			for (final LivingEntity fighter : fighters) {
+				fighter.tickCount++;
+			}
+			Swing.tickAll(helper.getLevel().getServer());
+		}
+	}
+
+	/** Lets everything down, so the next bout starts clean. */
+	private static void done(final GameTestHelper helper, final LivingEntity... fighters) {
+		for (final LivingEntity fighter : fighters) {
+			Guard.hold(fighter, false, GuardStance.MIDDLE);
+			fighter.removeAttached(FightMode.MODE);
+		}
+		run(helper, 60, fighters);
+	}
+
+	private static ItemStack stack(final Style style) {
+		return switch (style) {
+			case SWORD -> new ItemStack(Items.IRON_SWORD);
+			case AXE -> new ItemStack(Items.IRON_AXE);
+			case MACE -> new ItemStack(Items.MACE);
+			case SPEAR -> new ItemStack(Items.IRON_SPEAR);
+			case GREATSWORD -> new ItemStack(com.jaymospowers.gear.Greatsword.ITEM);
+			case DAGGER -> armory("iron_dagger");
+			case RAPIER -> armory("iron_rapier");
+			case HAMMER -> armory("copper_forge_hammer");
+			case STAFF -> armory("iron_quarterstaff");
+			case POLEARM -> armory("iron_glaive");
+		};
+	}
+
+	private static ItemStack armory(final String id) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id)));
+	}
+
+	/** Every weapon's guard in every stance against every style's strokes; what's stopped is written to the log as a table. */
+	@GameTest
+	public void theGuardStopsWhatMeetsIt(final GameTestHelper helper) {
+		floor(helper);
+		final Map<GuardStance, int[]> tally = new EnumMap<>(GuardStance.class);
+		final StringBuilder table = new StringBuilder();
+		final ServerPlayer a = someone(helper);
+		final LivingEntity b = dummy(helper);
+		for (final Style mine : Style.values()) {
+			for (final GuardStance stance : GuardStance.values()) {
+				if (!stance.fits(mine)) {
+					continue;
+				}
+				final StringBuilder row = new StringBuilder();
+				for (final Style theirs : Style.values()) {
+					row.append(' ');
+					for (final Move move : theirs.moves) {
+						ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(theirs));
+						stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(mine));
+						Guard.hold(b, true, stance);
+						run(helper, 20, a, b);
+						Swing.press(a);
+						final Swing swing = Swing.of(a);
+						swing.begin(move);
+						run(helper, move.duration(), a, b);
+						final boolean met = swing.recoil;
+						final boolean cut = !swing.struck.isEmpty() && !met;
+						row.append(met ? '#' : cut ? 'x' : '.');
+						final int[] t = tally.computeIfAbsent(stance, s -> new int[3]);
+						t[met ? 0 : cut ? 1 : 2]++;
+						done(helper, a, b);
+					}
+				}
+				table.append(String.format("%n[guard-table] %-10s %-7s%s", mine, stance, row));
+			}
+		}
+		final int[] middle = tally.get(GuardStance.MIDDLE), low = tally.get(GuardStance.LOW), high = tally.get(GuardStance.HIGH);
+		// (stopped, cut, missed) the middle guard is the one to trust; the high and low ones leave the other half of you open
+		check(helper, middle[0] >= 9 * middle[1], "the middle guard stops nearly all that comes: %s stopped, %s cut%s", middle[0], middle[1], table);
+		check(helper, low[1] > 0 && high[1] > 0 && low[0] > low[1] / 2 && high[0] > high[1], "the high and low guards stop some and let some by: %s/%s, %s/%s%s",
+			high[0], high[1], low[0], low[1], table);
+		helper.succeed();
+	}
+
+	/** Swings {@code move} of {@code weapon}'s at a sword held in {@code stance}: whether it was met. */
+	private static boolean met(final GameTestHelper helper, final ServerPlayer a, final LivingEntity b, final Style weapon, final int move, final GuardStance stance) {
+		ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(weapon));
+		stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+		Guard.hold(b, true, stance);
+		run(helper, 20, a, b);
+		Swing.press(a);
+		final Swing swing = Swing.of(a);
+		swing.begin(weapon.moves[move]);
+		run(helper, weapon.moves[move].duration(), a, b);
+		final boolean met = swing.recoil;
+		check(helper, met == (b.getHealth() == b.getMaxHealth()), "a blow met does no harm, one that isn't does: %s, %s", met, b.getHealth());
+		done(helper, a, b);
+		return met;
+	}
+
+	@GameTest
+	public void aChopFindsTheHeadUnlessItsGuarded(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer a = someone(helper);
+		final LivingEntity b = dummy(helper);
+		check(helper, met(helper, a, b, Style.SWORD, 2, GuardStance.HIGH), "the high guard stops a chop");
+		check(helper, met(helper, a, b, Style.SWORD, 2, GuardStance.HANGING), "the hanging guard stops a chop");
+		check(helper, !met(helper, a, b, Style.SWORD, 2, GuardStance.LOW), "a chop lands over the low guard");
+		helper.succeed();
+	}
+
+	/** Whether {@code type}, striking as its own kind does, is met by a sword held in {@code stance}. */
+	private static boolean stops(final GameTestHelper helper, final LivingEntity b, final EntityType<? extends Mob> type, final GuardStance stance, final double z) {
+		stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+		final Mob foe = helper.spawn(type, new Vec3(4.5, 1.0, z), EntitySpawnReason.MOB_SUMMONED);
+		foe.setNoAi(true);
+		if (foe instanceof net.minecraft.world.entity.monster.zombie.Zombie zombie) {
+			zombie.setBaby(false);
+		}
+		Guard.hold(b, true, stance);
+		run(helper, 20, b);
+		final float whole = b.getHealth();
+		b.hurtServer((ServerLevel) b.level(), b.damageSources().mobAttack(foe), 3.0F);
+		final boolean met = b.getHealth() == whole;
+		foe.discard();
+		done(helper, b);
+		run(helper, 5, b);
+		return met;
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aPlainMobsBlowComesAtItsOwnHeight(final GameTestHelper helper) {
+		floor(helper);
+		final LivingEntity b = dummy(helper);
+		check(helper, stops(helper, b, EntityTypes.ZOMBIE, GuardStance.MIDDLE, 2.8), "the middle guard stops a zombie's arms");
+		check(helper, !stops(helper, b, EntityTypes.ZOMBIE, GuardStance.LOW, 2.8), "a zombie's arms come over the low guard");
+		check(helper, stops(helper, b, EntityTypes.SPIDER, GuardStance.LOW, 2.6), "the low guard stops a spider's bite");
+		final LivingEntity c = dummy(helper);
+		check(helper, !stops(helper, c, EntityTypes.SPIDER, GuardStance.HIGH, 2.6), "a spider bites under the high guard");
+		final LivingEntity d = dummy(helper);
+		check(helper, stops(helper, d, EntityTypes.IRON_GOLEM, GuardStance.HIGH, 2.4), "the high guard stops a golem's fist");
+		check(helper, !stops(helper, d, EntityTypes.ZOMBIE, GuardStance.MIDDLE, 5.4), "a blow from behind lands");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBlowMetAsTheGuardComesUpIsParried(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer a = someone(helper);
+		final LivingEntity b = dummy(helper);
+		ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(Style.SWORD));
+		stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+		Swing.press(a);
+		final Swing swing = Swing.of(a);
+		run(helper, 4, a, b);
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		final Guard guard = Guard.up(b);
+		check(helper, guard != null && guard.fresh, "the guard comes up fresh");
+		run(helper, 8, a, b);
+		check(helper, swing.recoil && guard.parried && Guard.riposte(b) > 1.0F, "a blow met in the first ticks is parried, and the answer hits harder: %s %s",
+			swing.recoil, guard.parried);
+		check(helper, Guard.riposte(b) == 1.0F, "one answer to a parry");
+		done(helper, a, b);
+		// mashing: let down and up again at once, nothing parried
+		stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+		run(helper, 20, b);
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 3, b);
+		Guard.hold(b, false, GuardStance.MIDDLE);
+		run(helper, 2, b);
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 1, b);
+		check(helper, Guard.up(b) != null && !Guard.up(b).fresh, "a guard mashed up can't parry");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void attackWithTheGuardUpShoves(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer a = ready(helper, someone(helper), new Vec3(4.5, 1.0, 2.5), 0.0F, stack(Style.GREATSWORD));
+		final LivingEntity b = dummy(helper);
+		stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 2, a, b);
+		Swing.press(a);
+		check(helper, !Swing.busy(a) && Guard.guards(a), "with the guard up a click isn't a stroke");
+		run(helper, GuardStance.BASH_LANDS, a, b);
+		check(helper, b.getDeltaMovement().z > 0.3 && b.getHealth() == b.getMaxHealth(), "the bash shoves and doesn't wound: %s", b.getDeltaMovement());
+		run(helper, 10, a, b);
+		Swing.press(a);
+		check(helper, Swing.busy(a), "with the bash spent a click is a stroke out of the guard");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anArrowIsTurnedOnlyByTheBlade(final GameTestHelper helper) {
+		floor(helper);
+		for (final boolean low : new boolean[] {false, true}) {
+			final LivingEntity b = dummy(helper);
+			stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+			Guard.hold(b, true, GuardStance.MIDDLE);
+			run(helper, 20, b);
+			final Arrow arrow = helper.spawn(EntityTypes.ARROW, new Vec3(4.5, low ? 1.3 : 2.2, 3.7), EntitySpawnReason.MOB_SUMMONED);
+			arrow.setDeltaMovement(0.0, 0.0, helper.absoluteVec(new Vec3(0, 0, 1)).z > helper.absoluteVec(Vec3.ZERO).z ? 2.0 : -2.0);
+			b.hurtServer((ServerLevel) b.level(), b.damageSources().arrow(arrow, null), 3.0F);
+			final boolean met = b.getHealth() == b.getMaxHealth();
+			arrow.discard();
+			done(helper, b);
+			b.discard();
+			check(helper, met != low, "an arrow at the chest meets the blade, one at the shins doesn't: low %s, met %s", low, met);
+		}
+		helper.succeed();
+	}
+}

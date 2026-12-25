@@ -515,6 +515,8 @@ public final class Captains {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			String id = idOf(entity);
 			if (id == null) {
+				// (one of a side that's short of stores carries poorer kit)
+				Sides.kit(entity, level);
 				// (0.7.614, Rivals) a monster that may rise as a captain from the land
 				Rivals.loaded(entity, level);
 				return;
@@ -756,6 +758,13 @@ public final class Captains {
 		Long last = risen.get(tribe);
 		int ladder = Rivals.ladder(server);
 		if (standing.size() >= ladder || last != null && now - last < RISE_GAP) {
+			return;
+		}
+		if (last != null && !Sides.hires(server, tribe)) {
+			// (its strongbox is empty: nobody new takes its pay today)
+			Map<String, Long> waited = new HashMap<>(risen);
+			waited.put(tribe, now);
+			level.setAttached(RISEN, Map.copyOf(waited));
 			return;
 		}
 		List<Faction> camps = Rivals.camps(server, tribe);

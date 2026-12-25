@@ -445,7 +445,7 @@ public final class Treaties {
 
 	/** {@code ally} is bound by aid to {@code principal}'s side of {@code war}: it marches if free, else sends coin. */
 	private static void joinWar(MinecraftServer server, War war, int principal, Faction ally) {
-		if (principal < 0 || ally.fallen() || ally.id() == principal) {
+		if (principal < 0 || ally.fallen() || ally.id() == principal || SolmereConquests.busy(server, ally.id())) {
 			return;
 		}
 		int foeId = Wars.otherSide(war, principal);

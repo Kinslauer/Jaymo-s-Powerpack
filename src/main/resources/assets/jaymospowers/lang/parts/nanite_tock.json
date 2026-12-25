@@ -65,5 +65,10 @@
   "talk.jaymospowers.tinkerer.tock.take": "Take it",
   "talk.jaymospowers.tinkerer.tock.turn_down": "Not yet",
   "talk.jaymospowers.tinkerer.tock.declined": "\"No? Hm. Most people grab. You'd be amazed how many grab. ...I like you better for it. Leave it with me a few days.\"",
-  "talk.jaymospowers.tinkerer.tock.keeping": "\"I'm keeping it warm for you. A few days. It wants to be sure of you, and frankly so do I.\""
+  "talk.jaymospowers.tinkerer.tock.keeping": "\"I'm keeping it warm for you. A few days. It wants to be sure of you, and frankly so do I.\"",
+  "talk.jaymospowers.tinkerer.wild": "Ask him to settle your wild nanites",
+  "talk.jaymospowers.tinkerer.wild.not_yet": "\"Wild ones. Out of a star, by the look of that pulse.\" He keeps the bench between you. \"I don't let just anyone near my chamber with those in them. Prove yourself to me first.\"",
+  "talk.jaymospowers.tinkerer.wild.no_chamber": "\"I can settle them, but not with my bare hands. Set an empty Nanite Chamber down here and I'll coax them through it.\"",
+  "talk.jaymospowers.tinkerer.wild.settled": "He puts your hand on the chamber's glass and mutters to it. The swarm pours out of you, thrashes, goes quiet, and pours back in. \"There. Tame. They'll answer to you now, not to the sky.\"",
+  "talk.jaymospowers.tinkerer.wild.gone": "\"Settle what? There's nothing wild in you now.\""
 }

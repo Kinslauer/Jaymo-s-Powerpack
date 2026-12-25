@@ -163,7 +163,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		ApeSmashClient.tick(minecraft, player);
 		// the guard: the guard key (F) held, bare-handed (Andy, 2026-11-28: blocking and the counters on F; right click held
 		// on someone downed is still the revive)
-		boolean guard = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null && !player.isSpectator()
+		boolean guard = com.jaymospowers.client.fight.GuardKeyClient.down() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& player.getMainHandItem().isEmpty();
 		ZFighterGammaClient.guardTick(minecraft, guard);
 		if (guard != guardWasUp) {
@@ -173,11 +173,11 @@ public final class ZFighterPowerClient implements PowerClient {
 		// the hold combo: left mouse held, bare-handed, not at a block (that's digging). In combat mode his
 		// moves are its 4-hit string's instead (ZFighterCombo#clashSwing), so it holds off
 		boolean attack = minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& !com.jaymospowers.client.combat.FightingClient.active()
+			&& !com.jaymospowers.client.fight.FightModeClient.active()
 			&& player.getMainHandItem().isEmpty() && !guard && !RaceHoldClient.holding() && !ZFighterLineage.ape(player)
 			&& !(ZFighterLineage.of(player) == ZFighterLineage.VERDANT && RaceHoldClient.yielded(player))
 			// (0.17.7) left-click held on someone downed is the execution's
-			&& !com.jaymospowers.client.finisher.FinisherClient.aimingAtHelpless(minecraft);
+			&& !false;
 		attackHeld = attack ? attackHeld + 1 : 0;
 		boolean combo = comboOn ? attack
 			: attackHeld >= COMBO_HOLD_TICKS && (minecraft.hitResult == null || minecraft.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK);

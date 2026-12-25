@@ -100,8 +100,7 @@ public final class NightLocks {
 		if (level.getGameTime() % EVERY != 0L) {
 			return;
 		}
-		long t = Royals.timeOfDay(level);
-		boolean night = t >= LOCK_FROM && t < UNLOCK_AT;
+		boolean night = night(level);
 		for (Faction f : Factions.all(server)) {
 			if (f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
 				continue;
@@ -112,6 +111,12 @@ public final class NightLocks {
 				unlock(level, f);
 			}
 		}
+	}
+
+	/** The hours homes and shops are locked. */
+	static boolean night(ServerLevel level) {
+		long t = Royals.timeOfDay(level);
+		return t >= LOCK_FROM && t < UNLOCK_AT;
 	}
 
 	private static int levelFor(Faction f, boolean shop) {
@@ -156,6 +161,9 @@ public final class NightLocks {
 			Locks.put(level, anchor, new Locks.Fitted(key, Locks.kind(key), levelFor(f, c.shop()), f.id(), true, true));
 			mine.add(anchor.asLong());
 			changed = true;
+			if (state.getBlock() instanceof DoorBlock) {
+				HomeTraps.behind(level, f, anchor, c.house(), c.shop());
+			}
 			it.remove();
 		}
 		if (changed) {

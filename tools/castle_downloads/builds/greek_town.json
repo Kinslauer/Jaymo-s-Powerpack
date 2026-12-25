@@ -1,0 +1,45 @@
+{
+ "area": "area/gtown",
+ "origin": [
+  -60,
+  45,
+  180
+ ],
+ "box": [
+  -41,
+  350,
+  192,
+  512
+ ],
+ "bottom": 48,
+ "top": 180,
+ "ground": 64,
+ "blend": 20,
+ "id": "superfort:town/",
+ "chunk_entities": [
+  "chunks/gtown"
+ ],
+ "name": "greek_town",
+ "out": "out/greek_town",
+ "folk_every": 2,
+ "folk_trades": [
+  "farmer",
+  "none",
+  "mason",
+  "none",
+  "cleric",
+  "librarian",
+  "shepherd",
+  "none",
+  "fletcher",
+  "toolsmith"
+ ],
+ "seat": [
+  184,
+  224,
+  77,
+  100,
+  251,
+  294
+ ]
+}

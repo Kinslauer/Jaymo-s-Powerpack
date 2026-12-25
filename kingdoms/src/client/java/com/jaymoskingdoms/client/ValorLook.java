@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.Gravitas;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.Valor;
@@ -54,6 +55,8 @@ public final class ValorLook {
 	static final float BARE = 0.38F, ARMOURED = 1.08F;
 	/** The King's lines' beat: how fast, how deep; their least brightness (a dark soul colour still shows). */
 	static final float BEAT_SPEED = 0.15F, BEAT = 0.25F, GLOW_FLOOR = 0.75F;
+	/** The Solmeri's ruler's lines, and the light their plates catch. */
+	static final int SOLMERI_LINES = 0xFFFFD98A, GLINT = 0xFFC9A86A;
 	/** A Hunter's coated eyes. */
 	static final int HUNTER_EYES = 0xFFFFB030;
 	/** Each look's wrist-mark colour (iron, stone, scale, ash, haze, lacquer, concrete). */
@@ -62,14 +65,33 @@ public final class ValorLook {
 	/** On a render state: the coating up right now. */
 	public static final RenderStateDataKey<Coat> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:valor_coat");
 
-	/** A coating up: its look, rank, bent (-1 before Tempered), origin, whether King's, its soul colour, how far its plates have grown in (0-1). */
-	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow) {
+	/**
+	 * A coating up: its look, rank, bent (-1 before Tempered), origin, whether King's, its soul colour, how far its plates have grown in
+	 * (0-1). A Solmeri's {@link Gravitas} is one too: its {@code shape} (-1: a Valor), its reach the rank, its ruler's lines the
+	 * King's, and whether the plates {@code glint} now; a lodestone's ({@code lode}) has dark red bands through its gold (Andy's pick,
+	 * 2026-12-24).
+	 */
+	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow, int shape, boolean glint, boolean lode) {
 		Identifier coat() {
-			return texture(look, "_" + rank);
+			return this.gravitas() ? solmeri((lode ? "lode_" : "") + rank) : texture(look, "_" + rank);
 		}
 
 		Identifier veins() {
-			return texture(look, "_veins_" + rank);
+			return this.gravitas() ? solmeri((lode ? "lode_" : "") + "veins_" + rank) : texture(look, "_veins_" + rank);
+		}
+
+		boolean gravitas() {
+			return shape >= 0;
+		}
+
+		/** The lines' colour now (0: none lit). */
+		int glow(float age) {
+			return kings ? ValorLook.glow(soul, age) : 0;
+		}
+
+		/** The plates' rims' colour now (0: none lit): the lines', or a glint's. */
+		int rims(float age) {
+			return kings ? this.glow(age) : glint ? GLINT : 0;
 		}
 
 		@Nullable Identifier bentMark() {
@@ -91,6 +113,11 @@ public final class ValorLook {
 	static Identifier texture(int look, String suffix) {
 		Valor.Look kind = Valor.Look.values()[Mth.clamp(look, 0, Valor.Look.values().length - 1)];
 		return TEXTURES.computeIfAbsent(kind.artKey() + suffix, k -> JaymosKingdoms.id("textures/entity/valor/" + k + ".png"));
+	}
+
+	/** One of the Solmeri's coats. */
+	private static Identifier solmeri(String suffix) {
+		return TEXTURES.computeIfAbsent("solmeri_" + suffix, k -> JaymosKingdoms.id("textures/entity/valor/" + k + ".png"));
 	}
 
 	static void register() {
@@ -117,12 +144,19 @@ public final class ValorLook {
 		int bits = Valor.state(entity);
 		Valor.Data data = Valor.of(entity);
 		boolean up = (bits & (Valor.REINFORCED | Valor.ARMED | Valor.KINGS)) != 0 && !entity.isInvisible() && data != null;
-		float grow = ValorPlates.grow(entity, up);
+		Gravitas.Data gravitas = up ? null : Gravitas.of(entity);
+		int shows = gravitas == null || entity.isInvisible() ? 0 : entity.getAttachedOrElse(Gravitas.STATE, 0);
+		int left = (shows & Gravitas.UP) == 0 ? -1 : Gravitas.left(entity);
+		float grow = ValorPlates.grow(entity, up || left >= 0);
+		if (left >= 0) {
+			return new Coat(0, left, -1, -1, (shows & Gravitas.RULES) != 0, SOLMERI_LINES, grow, gravitas.kind().ordinal(), (shows & Gravitas.GLINTS) != 0,
+				Gravitas.lodestone(entity));
+		}
 		if (!up) {
 			return null;
 		}
 		return new Coat(data.look(), Mth.clamp(data.rank(), 0, 4), data.rank() >= Valor.TEMPERED ? data.bent() : -1, data.origin(),
-			(bits & Valor.KINGS) != 0, data.soulColor(), grow);
+			(bits & Valor.KINGS) != 0, data.soulColor(), grow, -1, false, false);
 	}
 
 	/** The King's lines' colour now: the soul colour, lifted so a dark one still glows, beating. */
@@ -225,12 +259,12 @@ public final class ValorLook {
 			}
 			if (coat.kings()) {
 				collector.order(3).submitModel(model, state, poseStack, RenderTypes.eyes(coat.veins()), lightCoords, OverlayTexture.NO_OVERLAY,
-					glow(coat.soul(), state.ageInTicks), null, state.outlineColor);
+					coat.glow(state.ageInTicks), null, state.outlineColor);
 			}
 			// the raised plates, over the arms as the body has them posed now (BioForms' way)
 			HumanoidModel<?> wearer = this.wearer.get();
 			float out = armoured ? ValorPlates.OUT_ARMOURED : ValorPlates.OUT_BARE;
-			int glow = coat.kings() ? glow(coat.soul(), state.ageInTicks) : 0;
+			int glow = coat.rims(state.ageInTicks);
 			if (wearer.rightArm.visible) {
 				ValorPlates.submit(poseStack, collector, lightCoords, wearer.rightArm, true, slim, coat, out, glow);
 			}
@@ -273,10 +307,10 @@ public final class ValorLook {
 			collector.order(2).submitModelPart(part, poseStack, RenderTypes.entityTranslucent(bent), light, OverlayTexture.NO_OVERLAY, null,
 				BENT_TINT[Mth.clamp(coat.look(), 0, BENT_TINT.length - 1)]);
 		}
-		int glow = coat.kings() ? glow(coat.soul(), player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)) : 0;
+		float age = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		if (coat.kings()) {
-			collector.order(3).submitModelPart(part, poseStack, RenderTypes.eyes(coat.veins()), light, OverlayTexture.NO_OVERLAY, null, glow);
+			collector.order(3).submitModelPart(part, poseStack, RenderTypes.eyes(coat.veins()), light, OverlayTexture.NO_OVERLAY, null, coat.glow(age));
 		}
-		ValorPlates.submit(poseStack, collector, light, arm, arm == source.rightArm, slim, coat, ValorPlates.OUT_BARE, glow);
+		ValorPlates.submit(poseStack, collector, light, arm, arm == source.rightArm, slim, coat, ValorPlates.OUT_BARE, coat.rims(age));
 	}
 }

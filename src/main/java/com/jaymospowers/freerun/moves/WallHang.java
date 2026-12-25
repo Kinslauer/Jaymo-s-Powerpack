@@ -1,6 +1,5 @@
 package com.jaymospowers.freerun.moves;
 
-import com.jaymospowers.combat.Bash;
 import com.jaymospowers.freerun.Freerun;
 import com.jaymospowers.power.web.WebWallRun;
 import com.jaymospowers.stamina.Feathers;
@@ -14,7 +13,7 @@ import net.minecraft.sounds.SoundSource;
 
 /**
  * The wall hang (Andy's movement picks, 2026-12-14): on a wall run or a cling, or just off one, drawing a bow or
- * crossbow, or readying a spear or trident ({@link Bash#drawing}), holds you on the wall for up to {@link #TICKS} so
+ * crossbow, or readying a spear or trident ({@link Freerun#drawing}), holds you on the wall for up to {@link #TICKS} so
  * you can aim. Each wall face once till you land; it costs {@link #COST} feathers. Letting go of the draw, Sneak or
  * Jump (a kick off it, with Freerunner 2) ends it.
  * <p>The client holds the body ({@code FreerunClient}); here it checks the wall, pays and stops the fall.
@@ -44,7 +43,7 @@ public final class WallHang {
 	static void hung(ServerPlayer player, int face) {
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
-		if (face < 0 || face > 3 || last != null && now - last < GAP_TICKS || player.onGround() || !Bash.drawing(player) || !Freerun.canMove(player)) {
+		if (face < 0 || face > 3 || last != null && now - last < GAP_TICKS || player.onGround() || !com.jaymospowers.freerun.Freerun.drawing(player) || !Freerun.canMove(player)) {
 			return;
 		}
 		Direction side = Direction.from2DDataValue(face);

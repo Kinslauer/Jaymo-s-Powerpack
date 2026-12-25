@@ -219,7 +219,7 @@ final class ZFighterBattleRoyale {
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
 			if (player != null && player.isAlive() && player.level() == level && !player.isSpectator()
 				&& player.distanceToSqr(Vec3.atCenterOf(center)) <= ZFighterTournaments.NEAR * ZFighterTournaments.NEAR) {
-				r.fighters.add(new Fighter(player.getUUID(), player.getName(), true));
+				r.fighters.add(new Fighter(player.getUUID(), com.jaymospowers.core.Names.of(player), true));
 				bodies.add(player);
 			}
 		}

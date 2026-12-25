@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,6 +27,9 @@ public final class FormRules {
 		final NanoState state = NanoAttachments.get(player);
 		if (state.form() == NanoForm.MOB && state.mob().isPresent()) {
 			return state.mob().get().dimensions();
+		}
+		if (state.form() == NanoForm.SWARM) {
+			return com.jaymospowers.power.nanite.unbound.Unbound.dimensions(player, state.form().dimensions()); // (The Unbound's far bigger)
 		}
 		final EntityDimensions custom = state.form().dimensions();
 		return custom != null ? custom : original;
@@ -47,7 +51,7 @@ public final class FormRules {
 			return false; // the glider gesture is switched off on this computer: only its key opens it (see the GLIDE request)
 		}
 		if (!state.feature(NanoFeatures.GLIDER) || NanoArms.legsForm(state.form()) || state.form() == NanoForm.SWARM || state.form() == NanoForm.WALL || state.form() == NanoForm.BRIDGE
-			|| state.form() == NanoForm.SAY || state.form() == NanoForm.MOB) {
+			|| state.form() == NanoForm.SAY || state.form() == NanoForm.MOB || state.form() == NanoForm.PLATFORM) {
 			return false;
 		}
 		return !player.onGround()
@@ -56,7 +60,29 @@ public final class FormRules {
 			&& !player.hasEffect(MobEffects.LEVITATION)
 			// Starting needs a real fall, with room under you to glide (a hop down a hill or out of a tree isn't one); once
 			// gliding, keep going (the game resets fall distance to 1 while gliding). Its own key opens it anywhere in the air.
-			&& (player.isFallFlying() || state.form() == NanoForm.GLIDER || player.fallDistance > 1.0 && airBelow(player));
+			// With an elytra inside, it opens anywhere in the air, the way a worn one does.
+			&& (player.isFallFlying() || state.form() == NanoForm.GLIDER || player.fallDistance > 1.0 && airBelow(player) || !elytraInside(player).isEmpty());
+	}
+
+	/**
+	 * The elytra inside your nanites, if there's one that still flies (EMPTY if not): with it, the glider flies the way
+	 * an elytra does (see server.ElytraServer).
+	 */
+	public static ItemStack elytraInside(final LivingEntity entity) {
+		if (!(entity instanceof Player player)) {
+			return ItemStack.EMPTY;
+		}
+		final ItemStack elytra = Inside.of(player).get(InsideKind.ELYTRA);
+		return elytra.isEmpty() || elytra.isDamageableItem() && elytra.nextDamageWillBreak() ? ItemStack.EMPTY : elytra;
+	}
+
+	/** Gliding on the elytra inside you, so a press of sprint can push you along (see server.ElytraServer)? */
+	public static boolean elytraBoostable(final Player player) {
+		if (!player.isFallFlying() || player.onGround() || hasRealGlider(player)) {
+			return false;
+		}
+		final NanoState state = NanoAttachments.get(player);
+		return state.absorbed() && !state.chilled() && state.form() == NanoForm.GLIDER && !elytraInside(player).isEmpty();
 	}
 
 	/** How much open air (blocks) the glider needs under you to open by itself. */
@@ -178,7 +204,8 @@ public final class FormRules {
 	/** Mobs ignore a disguised player they haven't noticed, and can't pick out a swarm at all. */
 	public static boolean hiddenFromMobs(final Player player) {
 		final NanoState state = NanoAttachments.get(player);
-		return state.form() == NanoForm.BLOCK && state.hidden() || state.form() == NanoForm.SWARM && state.feature(NanoFeatures.SWARM);
+		return state.form() == NanoForm.BLOCK && state.hidden() || state.form() == NanoForm.SWARM && state.feature(NanoFeatures.SWARM)
+			&& !com.jaymospowers.power.nanite.unbound.Unbound.on(player); // (nobody misses The Unbound)
 	}
 
 	/** Hostile mobs close enough that can currently see this player. */

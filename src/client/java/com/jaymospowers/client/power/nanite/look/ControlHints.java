@@ -116,7 +116,11 @@ public final class ControlHints {
 				}
 			}
 			case GLIDER -> {
-				title.append(Txt.s("hint.title.glider", "Glider"));
+				final boolean elytra = !com.jaymospowers.power.nanite.form.FormRules.elytraInside(player).isEmpty();
+				title.append(elytra ? Txt.s("hint.title.glider_elytra", "Glider (elytra)") : Txt.s("hint.title.glider", "Glider"));
+				if (elytra) {
+					lines.add(new Line(key(keys.keySprint), Txt.s("hint.does.boost", "boost")));
+				}
 				lines.add(new Line(Txt.s("hint.keys.look_down_up", "Look down / up"), Txt.s("hint.does.dive_float", "dive / float")));
 				if (com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 					final String start = starter(com.jaymospowers.power.nanite.form.Gestures.THRUST, jump, NanoInput.THRUST_KEY);
@@ -146,6 +150,28 @@ public final class ControlHints {
 				}
 			}
 			case SWARM -> {
+				final boolean unbound = com.jaymospowers.power.nanite.unbound.Unbound.on(player);
+				final String ultimate = key(com.jaymospowers.client.JaymosPowersClient.ultimateKey());
+				if (unbound) {
+					title.append(Txt.s("hint.title.unbound", "The Unbound"));
+					lines.add(new Line(key(keys.keyAttack), Txt.s("hint.does.unbound.stream", "stream cubes")));
+					lines.add(new Line(key(keys.keyUse), Txt.s("hint.does.unbound.dive", "dive (tap), spear (hold)")));
+					lines.add(new Line(ultimate, Txt.s("hint.does.unbound.split", "split in three / join")));
+					lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.unbound.end", "end it")));
+					break;
+				}
+				if (LatticeRide.riding()) {
+					title.append(Txt.s("hint.title.lattice", "Riding the Lattice"));
+					lines.add(new Line(Txt.s("hint.keys.look", "Look"), Txt.s("hint.does.lattice_way", "which way at a fork")));
+					lines.add(new Line(crouch, Txt.s("hint.does.lattice_off", "off the Lattice")));
+					break;
+				}
+				if (com.jaymospowers.power.nanite.form.LatticeRideRules.touching(player, 0.25) != null) {
+					lines.add(new Line(jump, Txt.s("hint.does.lattice_ride", "ride the Lattice")));
+				}
+				if (com.jaymospowers.power.nanite.unbound.Unbound.opened(player) && com.jaymospowers.power.nanite.unbound.Unbound.rest(player) <= 0L) {
+					lines.add(new Line(key(keys.keyDown) + " + " + ultimate, Txt.s("hint.does.unbound", "go Unbound")));
+				}
 				title.append(Txt.s("hint.title.scout_swarm", "Scout swarm"));
 				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down", "up / down")));
 				lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.pull_back_together", "pull back together")));
@@ -166,6 +192,9 @@ public final class ControlHints {
 				title.append(Txt.s("hint.title.boat", "Boat"));
 				lines.add(new Line(jump, Txt.s("hint.does.get_out_and_swim", "get out and swim")));
 				lines.add(new Line(crouch, Txt.s("hint.does.dive_under_and_swim", "dive under and swim")));
+				if (player.isVehicle()) {
+					lines.add(new Line(Txt.s("hint.keys.movement", "Movement keys"), Txt.s("hint.does.you_steer", "you steer for you both")));
+				}
 			}
 			case MOB -> {
 				title.append(Txt.s("hint.title.mob_copy", "Mob copy"));
@@ -178,13 +207,30 @@ public final class ControlHints {
 				title.append(Txt.s("hint.title.bridge", "Bridge"));
 				lines.add(new Line(Txt.s("hint.keys.walk_across", "Walk across"), Txt.s("hint.does.it_pulls_in_behind_you", "it pulls in behind you")));
 			}
+			case PLATFORM -> {
+				title.append(Txt.s("hint.title.platform", "Building platform"));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.platform_up", "raise it (a block a second)")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.platform_down", "lower it")));
+				lines.add(new Line(Txt.s("hint.keys.direction_twice", "A direction twice"), Txt.s("hint.does.platform_slide", "slide it a block")));
+				lines.add(new Line(Txt.s("hint.keys.twice", "%s twice", jump), Txt.s("hint.does.platform_in", "take it in")));
+			}
 			case GRAPPLE -> {
 				title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
-				lines.add(new Line(Txt.s("hint.keys.or", "%s or %s", jump, crouch), Txt.s("hint.does.let_go", "let go")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.reel_in", "pull yourself in")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.let_out", "let out more strand")));
+				lines.add(new Line(Txt.s("hint.keys.movement", "Movement keys"), Txt.s("hint.does.swing", "swing")));
+				lines.add(new Line(NanoInput.grappleLatched() ? key(keys.keyUse) : Txt.s("hint.keys.let_go_of", "Let go of %s", key(keys.keyUse)),
+					Txt.s("hint.does.let_go", "let go")));
 			}
 			default -> {
+				if (NanoInput.grappleGrip()) {
+					// a mob in the grapple arm's grip
+					title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
+					lines.add(new Line(NanoInput.grappleLatched() ? key(keys.keyUse) : Txt.s("hint.keys.let_go_of", "Let go of %s", key(keys.keyUse)),
+						Txt.s("hint.does.let_go", "let go")));
+				}
 				if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player)) {
-					var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+					var guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 					if (state.feature(NanoFeatures.WALL)) lines.add(new Line(guard == null ? "F" : key(guard), Txt.s("hint.arm_shield", "arm shield")));
 					lines.add(new Line(key(keys.keyUse), Txt.s("hint.dart", "wrist dart")));
 				}
@@ -247,6 +293,22 @@ public final class ControlHints {
 				title.append(Txt.s("hint.title.enchanted_book", "Enchanted book"));
 			}
 			lines.add(0, book);
+		}
+		// sharing energy, empty-handed: giving now (how to stop), or crouched at a friend with nanites (how to start)
+		if (state.absorbed() && !NanoInput.SUIT_KEY.isUnbound() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
+			final String how = Txt.s("wheel.inside.gesture", "crouch + %s", key(NanoInput.SUIT_KEY));
+			Line share = null;
+			if (NanoAttachments.sharing(player) != 0) {
+				share = new Line(how, Txt.s("hint.does.share_stop", "stop sharing energy"));
+			} else if (player.isShiftKeyDown() && ShareStream.aimed(player) instanceof net.minecraft.world.entity.player.Player friend) {
+				share = new Line(how, Txt.s("hint.does.share", "share your energy with %s", com.jaymospowers.core.Names.of(friend).getString()));
+			}
+			if (share != null) {
+				if (title.isEmpty()) {
+					title.append(Txt.s("hint.title.share", "Suit to suit"));
+				}
+				lines.add(0, share);
+			}
 		}
 		if (own && lines.isEmpty() && !NanoSettings.wheelUsed && !NanoInput.WHEEL_KEY.isUnbound()) {
 			// new to the powers: where to find them all (until the wheel's been opened once)

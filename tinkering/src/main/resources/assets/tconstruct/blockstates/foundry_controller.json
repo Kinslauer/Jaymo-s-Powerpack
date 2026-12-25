@@ -1,0 +1,157 @@
+{
+  "variants": {
+    "in_structure=false,facing=north": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/foundry/controller/foundry_unformed",
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=south": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/foundry/controller/foundry_unformed",
+      "y": 180,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=west": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/foundry/controller/foundry_unformed",
+      "y": 270,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=east": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/foundry/controller/foundry_unformed",
+      "y": 90,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=false,facing=north": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_inactive",
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=false,facing=south": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_inactive",
+      "y": 180,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=false,facing=west": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_inactive",
+      "y": 270,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=false,facing=east": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_inactive",
+      "y": 90,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=true,facing=north": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_active",
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=true,facing=south": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_active",
+      "y": 180,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=true,facing=west": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_active",
+      "y": 270,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,active=true,facing=east": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/foundry/controller/foundry_active",
+      "y": 90,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    }
+  }
+}

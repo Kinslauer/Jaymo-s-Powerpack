@@ -250,11 +250,18 @@ final class TableTalkScreen extends Screen {
 		if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
 		}
+		// (Andy 2026-12-25: mistaken clicks) a list only just up, or just turned, takes no click yet
+		if (TalkList.over(event.x(), event.y()) && !TalkList.settled(this.openedAt)) {
+			return true;
+		}
 		return choose(this.pointed);
 	}
 
 	/** Picks row {@code row} of the list (or the last row's Leave it or Back, {@link TreeWheel#HUB}), by click or number key. */
 	private boolean choose(int row) {
+		if (row == TalkList.MORE) {
+			return TalkList.more();
+		}
 		if (row == TreeWheel.HUB) {
 			this.pickedAt = net.minecraft.util.Util.getMillis();
 			this.keyed = row;
@@ -347,8 +354,10 @@ final class TableTalkScreen extends Screen {
 			Component line = answer(q, now(q));
 			int w = Math.min(W, this.font.width(line) + 16);
 			int top = TalkList.top() - 16 - TalkList.GAP;
-			Ui.panel(graphics, this.width / 2 - w / 2, top, w, 16, TreeWheel.REPLY);
-			Ui.line(graphics, this.font, line, this.width / 2 - w / 2 + 8, top + 4, w - 16, Ui.TEXT);
+			// (over the list, its right edge on the list's: Andy's pick t1, the list on the right)
+			int tx = Math.max(2, TalkList.right() - w);
+			Ui.panel(graphics, tx, top, w, 16, TreeWheel.REPLY);
+			Ui.line(graphics, this.font, line, tx + 8, top + 4, w - 16, Ui.TEXT);
 		}
 	}
 

@@ -1,0 +1,25 @@
+{
+  "variants":
+  {
+    "section=base":
+    {
+      "model": "jaymoskitchen:block/soul_stalk_base"
+    },
+    "section=middle":
+    {
+      "model": "jaymoskitchen:block/soul_stalk"
+    },
+    "section=middle_sprout":
+    {
+      "model": "jaymoskitchen:block/soul_stalk_sprouts"
+    },
+    "section=top":
+    {
+      "model": "jaymoskitchen:block/soul_stalk_top"
+    },
+    "section=bud":
+    {
+      "model": "jaymoskitchen:block/soul_stalk_bud"
+    }
+  }
+}

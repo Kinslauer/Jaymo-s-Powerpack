@@ -40,6 +40,10 @@ import net.minecraft.network.chat.Component;
  *
  * <p>Andy (2026-12-17, pick l2): the wheel is a numbered list low in the middle ({@link TalkList}), Leave its last row, a
  * number key picking a row as a click does; their words (without MCA, this screen's own box) at the top.
+ *
+ * <p>Andy (2026-12-25, picks q1 and r1): "Say that again?" is the last row before Leave: they say their words again, every
+ * line of them, and the answers come back once you've read them. An answer that turns them down (refuse, decline, deny)
+ * is shown in red ({@link #refusal}).
  */
 final class TalkScreen extends Screen {
 	private static final boolean MCA = FabricLoader.getInstance().isModLoaded("mca");
@@ -58,7 +62,7 @@ final class TalkScreen extends Screen {
 	/** The type box, shown once their line is out and read. */
 	private final List<AbstractWidget> column = new ArrayList<>();
 	/** Most rows in the list at once (Leave's number key is then 0); where the shown ones start; the row pointed at; when the list came up and a pick was made (ms). */
-	static final int PER_RING = 9, MORE = -3;
+	static final int PER_RING = TalkList.PER_PAGE + 1, MORE = -3;
 	private int from;
 	private int pointed = TreeWheel.NONE, keyed = TreeWheel.NONE;
 	private List<Integer> spokes = List.of();
@@ -133,9 +137,30 @@ final class TalkScreen extends Screen {
 		}
 	}
 
+	/** Say that again: the row after the answers (a spoke number past theirs). */
+	private int again() {
+		return this.ask.options().size();
+	}
+
+	/**
+	 * (Andy's pick q1, 2026-12-25) Whether answer {@code spoke} turns them down: its words' key says refuse, decline, deny,
+	 * reject or spurn (or "never" as a whole word of it), as the tax collector's "Turn the collector away" does. Shown in red.
+	 */
+	private boolean refusal(int spoke) {
+		if (spoke < 0 || spoke >= this.ask.options().size()
+			|| !(this.ask.options().get(spoke).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc)) {
+			return false;
+		}
+		String key = tc.getKey().toLowerCase(java.util.Locale.ROOT);
+		return REFUSAL.matcher(key).find();
+	}
+
+	private static final java.util.regex.Pattern REFUSAL = java.util.regex.Pattern.compile("(refuse|decline|deny|reject|spurn)|\\.never(\\.|$)");
+
 	/** The spokes shown now: the answers from {@link #from}, with More... to the rest when they don't all fit. */
 	private List<Integer> shown() {
-		int n = this.ask.options().size();
+		// (Andy's pick r1) the answers, then Say that again
+		int n = this.ask.options().size() + 1;
 		List<Integer> out = new ArrayList<>();
 		if (n <= PER_RING) {
 			for (int i = 0; i < n; i++) {
@@ -152,7 +177,9 @@ final class TalkScreen extends Screen {
 	}
 
 	private Component labelOf(int spoke) {
-		return spoke == MORE ? Component.translatable("gui.jaymoskingdoms.talk.more") : this.ask.options().get(spoke);
+		return spoke == MORE ? Component.translatable("gui.jaymoskingdoms.talk.more")
+			: spoke == again() ? Component.translatable("dialogue.main." + com.jaymoskingdoms.Replies.answer(com.jaymoskingdoms.Replies.AGAIN))
+			: this.ask.options().get(spoke);
 	}
 
 	/** Whether the answers show: their line is all out and you've clicked on it. */
@@ -202,11 +229,18 @@ final class TalkScreen extends Screen {
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
 		}
+		// (Andy 2026-12-25: mistaken clicks) a list only just up, or just turned, takes no click yet
+		if (TalkList.over(event.x(), event.y()) && !TalkList.settled(this.openedAt)) {
+			return true;
+		}
 		return choose(this.pointed);
 	}
 
 	/** Picks row {@code row} of the list (or Leave, {@link TreeWheel#HUB}), by click or number key. */
 	private boolean choose(int row) {
+		if (row == TalkList.MORE) {
+			return TalkList.more();
+		}
 		if (row == TreeWheel.HUB) {
 			// (Leave, in the middle: the talk ends, unanswered)
 			onClose();
@@ -219,19 +253,61 @@ final class TalkScreen extends Screen {
 		int spoke = this.spokes.get(row);
 		if (spoke == MORE) {
 			this.from += PER_RING - 1;
-			if (this.from >= this.ask.options().size()) {
+			if (this.from >= this.ask.options().size() + 1) {
 				this.from = 0;
 			}
 			this.openedAt = net.minecraft.util.Util.getMillis();
 			click(1.35F);
 			return true;
 		}
+		this.pickedAt = net.minecraft.util.Util.getMillis();
+		if (spoke == again()) {
+			sayAgain();
+			return true;
+		}
 		if (!this.ask.enabled().get(spoke)) {
 			return true;
 		}
-		this.pickedAt = net.minecraft.util.Util.getMillis();
 		pick(spoke);
 		return true;
+	}
+
+	/**
+	 * (Andy's picks r1, r2) Say that again: you ask (in words of your own, a new way each time), and they say every line of
+	 * theirs again, word for word; the answers come back once you've read them. Nothing goes to the server: the question
+	 * still waits on your answer.
+	 */
+	/** When Say that again was last picked on a question screen (game time), for the sigh on the next. */
+	private static long againAt = Long.MIN_VALUE;
+	private static int againId = -1;
+
+	private void sayAgain() {
+		// (Andy's pick r2) asked again within a short while, a sharp one sighs first ("I said...")
+		Minecraft mc = Minecraft.getInstance();
+		long now = mc.level == null ? 0L : mc.level.getGameTime();
+		boolean row = againId == this.ask.entityId() && now >= againAt && now - againAt <= com.jaymoskingdoms.Replies.AGAIN_ROW;
+		againAt = now;
+		againId = this.ask.entityId();
+		List<Component> lines = new ArrayList<>(this.ask.lines());
+		if (row && !lines.isEmpty() && mc.level != null && mc.level.getEntity(this.ask.entityId()) instanceof net.minecraft.world.entity.LivingEntity who
+			&& "sharp".equals(com.jaymoskingdoms.RefusalHints.toneOf(who))) {
+			lines.set(0, Component.translatable(com.jaymoskingdoms.Replies.AGAIN_SIGH + (int) Math.floorMod(now, 2L),
+				com.jaymoskingdoms.Replies.unwrapAgain(lines.get(0))));
+		}
+		if (MCA) {
+			Minecraft minecraft = mc;
+			Component mine = TalkWheel.line(com.jaymoskingdoms.Replies.answer(com.jaymoskingdoms.Replies.AGAIN));
+			DialogueCinematic.mine(mine != null ? mine : labelOf(again()));
+			DialogueCinematic.cue(minecraft, this.ask.entityId(), Speaker.PLAYER);
+			// (their turn once your line has had its moment)
+			DialogueCinematic.cue(minecraft, this.ask.entityId(), Speaker.VILLAGER);
+			DialogueCinematic.saidAll(this.ask.entityId(), lines);
+		} else {
+			this.line.set(lines.getFirst(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
+			this.rest.clear();
+			this.rest.addAll(lines.subList(1, lines.size()));
+		}
+		this.from = 0;
 	}
 
 	/** Back from More...'s next answers to the first (right click, Backspace). */
@@ -319,6 +395,9 @@ final class TalkScreen extends Screen {
 		// (none, as MCA's: the world and the one you're talking to stay in view)
 	}
 
+	/** Whether the list was up last frame. */
+	private boolean listUp;
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		boolean up = answersUp();
@@ -326,11 +405,16 @@ final class TalkScreen extends Screen {
 			w.visible = up;
 		}
 		this.pointed = TreeWheel.NONE;
+		if (up && !this.listUp) {
+			// (back after their line: a list just up again, Andy 2026-12-25, takes no click for a moment, TalkList#settled)
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		this.listUp = up;
 		if (up) {
 			list(graphics, mouseX, mouseY);
 			if (this.box != null) {
-				// (the type box over the list, in the middle)
-				this.box.setPosition((this.width - this.box.getWidth()) / 2, TalkList.top() - TalkList.GAP - IllagerTalkScreen.BUTTON_H);
+				// (the type box over the list, its right edge on the list's: Andy's pick t1, the list on the right)
+				this.box.setPosition(Math.max(2, TalkList.right() - this.box.getWidth()), TalkList.top() - TalkList.GAP - IllagerTalkScreen.BUTTON_H);
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -351,7 +435,9 @@ final class TalkScreen extends Screen {
 		}
 		List<TalkList.Entry> entries = new ArrayList<>();
 		for (int spoke : now) {
-			entries.add(new TalkList.Entry(labelOf(spoke).getString(), 0, spoke == MORE, spoke != MORE && !this.ask.enabled().get(spoke)));
+			boolean answer = spoke != MORE && spoke != again();
+			entries.add(new TalkList.Entry(labelOf(spoke).getString(), refusal(spoke) ? TreeWheel.NO : 0, spoke == MORE,
+				answer && !this.ask.enabled().get(spoke)));
 		}
 		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
 		this.pointed = TalkList.draw(graphics, this.font, this.width, this.height, entries, Component.translatable("gui.jaymoskingdoms.talk.leave"),

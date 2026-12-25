@@ -37,7 +37,8 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/): the Jaki Versatile Structures ship files (GPL v3); the
   Mo' Creatures models, animations and textures (GPL v3); the Loot Goblins textures, model, loot and ported code
   (LGPL v3); the HYG star data (CC BY-SA 4.0) and constellation lines (CC BY 4.0); the code ported from Saint's
-  Dragons, Stormborn Tomb and the ideas from Runic Races and RPG Lore (MIT); polyjo's Dead Traveler (CC BY 4.0).
+  Dragons, Stormborn Tomb and the ideas from Runic Races and RPG Lore (MIT); polyjo's Dead Traveler (CC BY 4.0);
+  Conczin's Immersive Pillagers undead illagers, sounds, item art, reinforced chest and notes (GPL v3, licenses/immersive-pillagers).
 - Jaymo's Powers (src/main/resources/licenses/): the ported code and sprites of Iron's Simple Blood and Enchanting
   System Overhaul (MIT); the skull crush's cubes and craters, ported from Prosto_Chelovechic's Player: voxel damage
   (MIT, LICENSE_player_voxel_damage); the Darkened Chapel's building, from Tada_no_ahiru's Church of Sin (MIT); the claymore and
@@ -52,6 +53,12 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - Jaymo's Kitchen (kitchen/src/main/java/com/jaymoskitchen/handicap/, LICENSE_limb_by_limb): a mob's handicaps on lost
   limbs (half speed on one leg, a crawl on none, a bow only in two hands), ported from sh4de0's Limb by Limb (LGPL v3
   only). Each ported file names what was changed; the code that calls it is our own.
+- Jaymo's Kitchen (LICENSE_cold_sweat): the goat fur and hoglin hide armour shapes
+  (kitchen/src/client/java/com/jaymoskitchen/client/climate/coldsweat/), the soul stalk and its wild clumps
+  (kitchen/src/main/java/com/jaymoskitchen/climate/coldsweat/), the soulspring lamp
+  (kitchen/src/main/java/com/jaymoskitchen/climate/SoulspringLamp.java) and the art listed in
+  kitchen/src/main/resources/assets/jaymoskitchen/textures/COLD_SWEAT.txt, ported from Mikul's Cold Sweat (GPL v3) in an
+  unofficial port made with his blessing. Each ported file names what was changed; the code that calls it is our own.
 - Jaymo's Kitchen (kitchen/src/main/resources/LICENSE_*): the Rats model, animations, textures and sounds and the
   rat trap model (LGPL v3); the Horse Power parts (LGPL v3); the Farmer's Delight and Nifty Carts parts (MIT); the
   ragdoll physics (kitchen/src/main/java/com/jaymoskitchen/ragdoll/physics/) and the measured mob rigs
@@ -59,6 +66,9 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   (kitchen/src/client/java/com/jaymoskitchen/client/ragdoll/LimbSplitter.java) and the reading of model part names
   when measuring a body in play (kitchen/src/main/java/com/jaymoskitchen/ragdoll/ModelMeasure.java), ported from Frostfleee's Ragdoll
   Deaths and Frostfleee Library Modules (MIT, LICENSE_ragdoll_deaths).
+- Jaymo's Kitchen (kitchen/src/main/java/com/jaymoskitchen/snow/, kitchen/src/client/java/com/jaymoskitchen/client/snow/
+  and their art, animations and sounds): the snowballs, snowmen, snow angels and snow coats, ported from Anteryo Mods'
+  Snownanigans (MIT, LICENSE_snownanigans).
 - Jaymo's Kitchen (kitchen/src/client/java/com/jaymoskitchen/client/gore/torn/, LICENSE_limb_by_limb): the torn stumps,
   necks and severed ends (the torn mesh, the reading of a model's boxes and their texture, the gore tiles of
   kitchen/src/main/resources/assets/jaymoskitchen/textures/entity/gore/torn.png) and the spine a torn-off head pulls out
@@ -76,6 +86,10 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   the Sun Herald, the Void Sovereign and its void wraiths (code, models, animations, textures), the Ruined Capital and
   the three sanctums, their blocks and items (art in kingdoms/art/<boss>/); the Frost, Tide and Magma Titans and their
   shrines; the Titan armour model and skins; and the trade cities' templates, blocks and art.
+- Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/cold-sweat/): the chameleon, its goals, model, animations and
+  molt armour shapes (kingdoms/src/main/java/com/jaymoskingdoms/chameleon/, kingdoms/src/client/java/com/jaymoskingdoms/client/chameleon/)
+  and the art, animations and sounds listed in its NOTICE.txt, ported from Mikul's Cold Sweat (GPL v3) in an unofficial port
+  made with his blessing. Each ported file names what was changed.
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/spirit-of-fight/): the hammer and axe sets' animations
   (converted to Player Animation Library clips) and their swing and impact sounds, from SolarMoon's Spirit of Fight (GPL v3).
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/future-wear/): the future's people's clothes, from
@@ -91,6 +105,11 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - The flintlock gun models (art/guns/, CC BY 4.0, makers in art/guns/CREDITS.md), and the blunderbuss and musketoon
   models from cleannrooster's Frontier Armaments (MIT, src/main/resources/licenses/LICENSE_frontier_armaments and
   kingdoms/src/main/resources/licenses/frontier-armaments-MIT.txt).
+- Jaymo's Tinkering (tinkering/): the whole mod, its code, art and data, is a port of SlimeKnights' Tinkers' Construct
+  and its library Mantle (MIT; Tinkers' Construct was started by mDiyo), ported with mDiyo's blessing. The port and
+  everything added to it is under the MIT licence in tinkering/LICENSE; the originals' notices are
+  tinkering/LICENSE_tconstruct and tinkering/LICENSE_mantle, and both ship in its jar. It is not made or supported by
+  SlimeKnights.
 - "Combo Clash" by HanHoYoung (all rights reserved): the modpack includes its unmodified jar, which its licence allows
   in a free modpack that credits it. Nothing of it is copied into our mods; they only talk to it while it is installed.
 - "The Ancient Towns" by Shinnyx (all rights reserved): the modpack includes its unmodified jar, which its page allows

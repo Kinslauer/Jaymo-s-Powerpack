@@ -1,0 +1,29 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#superfort:has_structure/hill_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 20,
+  "parts": [
+    {"template": "superfort:castle/greek_castle_0_0", "ground": 24, "dx": -65, "dz": -80},
+    {"template": "superfort:castle/greek_castle_1_0", "ground": 24, "dx": -17, "dz": -80},
+    {"template": "superfort:castle/greek_castle_2_0", "ground": 24, "dx": 31, "dz": -80},
+    {"template": "superfort:castle/greek_castle_3_0", "ground": 24, "dx": 72, "dz": -80},
+    {"template": "superfort:castle/greek_castle_0_1", "ground": 24, "dx": -65, "dz": -32},
+    {"template": "superfort:castle/greek_castle_1_1", "ground": 24, "dx": -17, "dz": -32},
+    {"template": "superfort:castle/greek_castle_2_1", "ground": 24, "dx": 31, "dz": -32},
+    {"template": "superfort:castle/greek_castle_3_1", "ground": 24, "dx": 72, "dz": -32},
+    {"template": "superfort:castle/greek_castle_0_2", "ground": 24, "dx": -65, "dz": 16},
+    {"template": "superfort:castle/greek_castle_1_2", "ground": 24, "dx": -17, "dz": 16, "seat": [-19, 5, -21, 21, 28, 22]},
+    {"template": "superfort:castle/greek_castle_2_2", "ground": 24, "dx": 31, "dz": 16},
+    {"template": "superfort:castle/greek_castle_3_2", "ground": 24, "dx": 72, "dz": 16},
+    {"template": "superfort:castle/greek_castle_0_3", "ground": 24, "dx": -65, "dz": 64},
+    {"template": "superfort:castle/greek_castle_1_3", "ground": 24, "dx": -17, "dz": 64},
+    {"template": "superfort:castle/greek_castle_2_3", "ground": 24, "dx": 31, "dz": 64},
+    {"template": "superfort:castle/greek_castle_3_3", "ground": 24, "dx": 72, "dz": 64},
+    {"template": "superfort:castle/greek_castle_1_4", "ground": 24, "dx": -17, "dz": 96},
+    {"template": "superfort:castle/greek_castle_2_4", "ground": 24, "dx": 31, "dz": 96}
+  ]
+}

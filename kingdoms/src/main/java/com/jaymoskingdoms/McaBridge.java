@@ -342,10 +342,10 @@ final class McaBridge {
 		}
 	}
 
-	/** {@code mob} (an MCA villager) goes by {@code name}. */
+	/** {@code mob} (an MCA villager) goes by {@code name}. (MCA's own {@code setName} only writes it in the family tree: what they're called is the custom name, which writes both.) */
 	static void rename(PathfinderMob mob, String name) {
 		if (mob instanceof VillagerEntityMCA v && !name.isBlank()) {
-			v.setName(name.strip());
+			v.setCustomName(Component.literal(name.strip()));
 		}
 	}
 
@@ -357,7 +357,7 @@ final class McaBridge {
 			v.randomizeHair();
 			String name = Names.pickCitizenName(v.getGenetics().getGender(), v);
 			if (name != null && !name.isBlank()) {
-				v.setName(name.strip());
+				v.setCustomName(Component.literal(name.strip()));
 			}
 		}
 	}
@@ -713,6 +713,18 @@ final class McaBridge {
 			}
 			v.setPersistenceRequired();
 			Uniforms.fit(v);
+		}
+	}
+
+	/** {@link FrontierCast#ready}: {@code villager} takes up a guard's trade, in a guard's dress or ({@code plain}) the clothes they have on. */
+	static void fighter(LivingEntity villager, boolean plain) {
+		if (villager instanceof VillagerEntityMCA v) {
+			String clothes = v.getClothes();
+			toGuard(v);
+			if (plain) {
+				// (MCA dresses anyone who changes trade)
+				v.setClothes(clothes);
+			}
 		}
 	}
 
@@ -1260,6 +1272,55 @@ final class McaBridge {
 		FamilyTree.get(level).remove(villager.getUUID());
 		Uniforms.fit(villager);
 		return villager;
+	}
+
+	/** {@link ZFighterFolk#solmeri}. */
+	static @Nullable PathfinderMob solmeri(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(child ? AgeState.CHILD.toAge() : 0)
+			.withGender(female ? Gender.FEMALE : Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.SOLMERI_TAG);
+		villager.setPersistenceRequired();
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		if (child) {
+			villager.toggleAgeLockedAtCurrentAge();
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		return villager;
+	}
+
+	/** {@link SolmeriKin#move}: one of the Solmeri lives as any villager does, with their husband or wife. */
+	static void leaveSolmere(LivingEntity e) {
+		if (e instanceof VillagerEntityMCA villager) {
+			worker(villager).discharge();
+		}
+	}
+
+	/** {@link SolmeriKin#move}: and is back in Powers' hands, on Solmere. */
+	static void backToSolmere(LivingEntity e) {
+		if (e instanceof VillagerEntityMCA villager) {
+			worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		}
+	}
+
+	/** {@link ZFighterFolk#solmeriStanding}. */
+	static void solmeriStanding(LivingEntity e, boolean child) {
+		if (e instanceof VillagerEntityMCA villager) {
+			if (!child && villager.isBaby()) {
+				if (villager.isAgeLocked()) {
+					villager.toggleAgeLockedAtCurrentAge();
+				}
+				villager.setAge(0);
+			}
+			Uniforms.fit(villager);
+		}
 	}
 
 	/**
@@ -2053,6 +2114,7 @@ final class McaBridge {
 		}
 		met(villager, player);
 		memory.remember(told);
+		PlayerStory.tellStart(villager, player);
 		if (StoryTalk.shipmate((ServerLevel) villager.level(), player, villager) || StoryTalk.swornFellow(player, villager)) {
 			Introductions.learn(player, villager);
 		}
@@ -2085,7 +2147,7 @@ final class McaBridge {
 	/** (0.7.431) {@code e}, one of MCA's villagers, goes by {@code name} from now on. False if it's no MCA villager. */
 	static boolean rename(net.minecraft.world.entity.Entity e, String name) {
 		if (e instanceof VillagerEntityMCA villager) {
-			villager.setName(name);
+			villager.setCustomName(Component.literal(name));
 			return true;
 		}
 		return false;
@@ -2623,6 +2685,10 @@ final class McaBridge {
 		}
 		if (e.role() < 0 && CallToArms.called(villager)) {
 			// a townsperson called to arms takes a guard's trade for the day, not a place on the town's roll of guards
+			return false;
+		}
+		if (e.role() < 0 && FrontierCast.is(villager)) {
+			// a hunter, raider, bailiff or hired blade passing through the town isn't one of its guards
 			return false;
 		}
 		if (Hermits.is(e)) {

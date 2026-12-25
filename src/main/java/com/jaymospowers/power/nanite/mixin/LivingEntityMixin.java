@@ -40,6 +40,35 @@ public abstract class LivingEntityMixin {
 	@Shadow
 	protected abstract double getEffectiveGravity();
 
+	/**
+	 * Dying: what was formed from inside your nanites goes back in before anything is dropped or put on your body, and the
+	 * box that was inside goes where the rest went (see InsideServer.dying).
+	 */
+	@WrapOperation(method = "dropAllDeathLoot",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropEquipment(Lnet/minecraft/server/level/ServerLevel;)V"))
+	private void nanotech$insideDying(final LivingEntity self, final net.minecraft.server.level.ServerLevel level, final Operation<Void> original) {
+		if (!(self instanceof ServerPlayer player)) {
+			original.call(self, level);
+			return;
+		}
+		com.jaymospowers.power.nanite.server.InsideServer.dying(player);
+		original.call(self, level);
+		com.jaymospowers.power.nanite.server.InsideServer.dropped(player);
+	}
+
+	/**
+	 * A hit with the empty hand knocks a shield down the way its weapon would (the game only asks the item really in the
+	 * hand): the axe inside, taking over a hit on something blocking (see PlayerMixin.nanotech$bladeWeapon).
+	 */
+	@ModifyReturnValue(method = "getSecondsToDisableBlocking", at = @At("RETURN"))
+	private float nanotech$bladeKnocksShields(final float original) {
+		if (original > 0.0F || !((Object) this instanceof Player player) || !player.getMainHandItem().isEmpty()) {
+			return original;
+		}
+		final net.minecraft.world.item.component.Weapon weapon = player.getWeaponItem().get(net.minecraft.core.component.DataComponents.WEAPON);
+		return weapon != null ? weapon.disableBlockingForSeconds() : original;
+	}
+
 	/** A nanite body flows up steps and ledges instead of stopping at them (see FlowRules). */
 	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
 	private float nanotech$flowStep(final float original) {
@@ -93,11 +122,14 @@ public abstract class LivingEntityMixin {
 	@Unique
 	private Vec3 nanotech$lastFlight = Vec3.ZERO;
 
-	/** Gliding with no elytra means the nanite glider: use its own, gentler flight instead of the elytra dive. */
+	/**
+	 * Gliding with no elytra means the nanite glider: use its own, gentler flight instead of the elytra dive (with an elytra
+	 * inside your nanites, the elytra's own flight).
+	 */
 	@Inject(method = "updateFallFlyingMovement", at = @At("HEAD"), cancellable = true)
 	private void nanotech$gliderFlight(final Vec3 movement, final CallbackInfoReturnable<Vec3> cir) {
 		this.nanotech$lastFlight = movement;
-		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player)) {
+		if ((Object) this instanceof Player player && !FormRules.hasRealGlider(player) && FormRules.elytraInside(player).isEmpty()) {
 			cir.setReturnValue(FormRules.glide(player, movement));
 		}
 	}
@@ -115,7 +147,7 @@ public abstract class LivingEntityMixin {
 		if (lost > 0.15) {
 			NanoServer.onWallCrash(player, lost * 20.0, this.nanotech$lastFlight);
 		}
-		if (NanoAttachments.get(player).feature(NanoFeatures.CUSHION) && !com.jaymospowers.power.nanite.form.EnergyRules.fair(player)) {
+		if (NanoAttachments.get(player).feature(NanoFeatures.CUSHION) && !NanoAttachments.get(player).chilled() && !com.jaymospowers.power.nanite.form.EnergyRules.fair(player)) {
 			ci.cancel(); // free here (where powers cost energy, the crash is paid for: see below)
 		}
 	}
@@ -156,7 +188,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
 	private void nanotech$swarmNoJump(final CallbackInfo ci) {
 		if ((Object) this instanceof Player player && (SwarmRules.flying(player) || ThrustRules.flying(player) || com.jaymospowers.power.nanite.form.GrappleRules.grappling(player)
-			|| NanoAttachments.get(player).form() == NanoForm.WALL
+			|| NanoAttachments.get(player).form() == NanoForm.WALL || NanoAttachments.get(player).form() == NanoForm.PLATFORM
 			|| NanoAttachments.get(player).form() == NanoForm.SAY)) {
 			ci.cancel();
 		}
@@ -240,6 +272,7 @@ public abstract class LivingEntityMixin {
 		if (blocked > 0 && (Object) this instanceof ServerPlayer player
 			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
 			com.jaymospowers.power.nanite.server.NanoServer.shieldHit(player, source, blocked);
+			com.jaymospowers.power.nanite.server.NaniteDeeds.held(player, blocked);
 		}
 		return blocked;
 	}

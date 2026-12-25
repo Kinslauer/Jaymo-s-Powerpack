@@ -42,6 +42,10 @@ public final class ChronoTimeStopClient {
 	private static int ticksLeft;
 	private static int age;
 	private static int flash;
+	/** A film stopped this clock ({@link #film}): nobody here is the Chrono and nobody is held, the screen is the Chrono's own. */
+	private static boolean filmed;
+	/** Who holds a film's clock: no entity has this id. */
+	private static final int FILM_OWNER = Integer.MAX_VALUE;
 
 	private ChronoTimeStopClient() {
 	}
@@ -53,6 +57,7 @@ public final class ChronoTimeStopClient {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			owner = -1;
 			ticksLeft = age = flash = 0;
+			filmed = false;
 		});
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, JaymosPowers.id("chrono_time_stop"), (graphics, delta) -> render(graphics));
 	}
@@ -62,10 +67,34 @@ public final class ChronoTimeStopClient {
 		return owner >= 0;
 	}
 
+	/** Whether {@code player} is the Chrono who stopped time (on this client). */
+	static boolean isOwner(net.minecraft.world.entity.player.Player player) {
+		return active() && player.getId() == owner;
+	}
+
 	/** Whether the local player is held by a stopped world: anyone but the Chrono who stopped it. */
 	public static boolean held() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return active() && player != null && player.getId() != owner && !player.isSpectator();
+		return active() && !filmed && player != null && player.getId() != owner && !player.isSpectator();
+	}
+
+	/**
+	 * A film's Time Stop on this screen (Kingdoms' teaser, whose Chrono is an actor and not a player): the look and the
+	 * sound of a stop from the bell to the chime, as the Chrono who stopped it sees and hears it. The film holds its own
+	 * world still; this is only what Time Stop adds to that. {@code stopped} false lets it go (nothing, if no film holds it).
+	 */
+	public static void film(boolean stopped) {
+		if (stopped) {
+			if (!active()) {
+				age = 0;
+				play(SoundEvents.BELL_RESONATE, 0.9F, 0.5F);
+			}
+			owner = FILM_OWNER;
+			ticksLeft = Integer.MAX_VALUE / 2;
+			filmed = true;
+		} else if (filmed && active()) {
+			release();
+		}
 	}
 
 	private static void accept(ChronoTimeStopSync sync) {
@@ -74,6 +103,7 @@ public final class ChronoTimeStopClient {
 				age = 0;
 				play(SoundEvents.BELL_RESONATE, 0.9F, 0.5F);
 			}
+			filmed = false;
 			owner = sync.owner();
 			ticksLeft = sync.ticksLeft();
 		} else if (active()) {
@@ -84,6 +114,7 @@ public final class ChronoTimeStopClient {
 	private static void release() {
 		owner = -1;
 		ticksLeft = 0;
+		filmed = false;
 		flash = FLASH;
 		play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 0.8F);
 	}

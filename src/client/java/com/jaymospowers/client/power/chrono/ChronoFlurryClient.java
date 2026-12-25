@@ -30,7 +30,7 @@ public final class ChronoFlurryClient {
 		boolean down = overclocked && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& ChronoFlurry.inHand(player) && !Boolean.TRUE.equals(player.getAttached(ChronoFlow.ON)) && (hit == null || hit.getType() != HitResult.Type.BLOCK)
 			// in combat mode the flurry is its string's blows, and a hold makes a held blow (ChronoClash)
-			&& !com.jaymospowers.client.combat.FightingClient.active();
+			&& !com.jaymospowers.client.fight.FightModeClient.active();
 		held = down ? held + 1 : 0;
 		send(held >= ChronoFlurry.HOLD_TICKS);
 	}

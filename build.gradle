@@ -61,8 +61,8 @@ def packMods = [
 	[dep: "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2", cf: [1033985, 9269545]],
 	[dep: "maven.modrinth:architectury-api:22.0.5+fabric", cf: [419699, 9111314]],
 	[dep: "maven.modrinth:cloth-config:26.3.159+fabric", cf: [348521, 8952993]],
-	// Better Combat (animated weapon swings and combos; its fallback rules cover Balkon's weapons by name) and its library
-	[dep: "maven.modrinth:better-combat:8Vyq1h9a", cf: [639842, 8906536]],
+	// Player Animation Library (body animations: the fight's clips, Spell Engine's casts). Better Combat left on 2026-12-25
+	// (Andy: the fight is rebuilt from the ground up on our own core, see removedIdsFromProfile)
 	[dep: "maven.modrinth:player-animation-library:xJ30QmpE", cf: [1283899, 9080979]],
 	// Butterfingers 0.8.7 (mod id vectorbots, jar vector-bots-0.8.7-fabric-26.3.jar; by VECTOR, custom EULA): a modpack may
 	// include it if it credits "VECTOR" and links curseforge.com/minecraft/mc-mods/butterfingers. Never reuploaded or
@@ -597,6 +597,16 @@ def packMods = [
 	// MC Hub KKP 0.22.2 (by XERRON_77; all rights reserved, shipped unchanged: curseforge.com/minecraft/mc-mods/mc-hub-kkp):
 	// the library and F6 settings screen Hold Drop to Throw KKP needs.
 	[dep: "curse.maven:mc-hub-kkp-1804700:9964261", cf: [1804700, 9964261]],
+	// Ember's Atlas (Ember's Modding License v2.0, TysonTheEmber; a pack may only download it from Modrinth or CurseForge,
+	// never ship or change its jar, so it stays out of packModsNoCf): the pack's map (Andy, 2026-12-23: "Build it"), in place
+	// of Xaero's. Its minimap only in creative or with the brass eyepiece, its world map on N, Cast Out empties both
+	// (compat.EmbersAtlasRules, Kingdoms' Unmapped, KeyConflicts). Client and server. 1.2.1 for 26.3 (Fabric API only).
+	[dep: "maven.modrinth:embers-atlas:9CxTgUnl", cf: [1815809, 10538706]],
+	// Hold My Items 6.0.1 for 26.3 (all rights reserved, by its authors on Modrinth and CurseForge: a pack may include it
+	// only by downloading it from those pages, never change or carry its jar, so it stays out of packModsNoCf; credit
+	// them). Runs Actually 3D Stuff's fishing rod (client/PackResourcePacks), Andy, 2026-12-23: "Both mods, on for the plain
+	// rod only": Jaymo's Powers switches it on just for that rod (client/fishing/HoldMyItems). Client-only, needs Fabric API.
+	[dep: "maven.modrinth:hold-my-items:oPZbBEqa", cf: [1127359, 10298913]],
 ]
 // on Modrinth, but CurseForge has no file matching the version we use (checked 2026-11-04), so the CurseForge manifest
 // can't list them: the CurseForge import zip carries the jars themselves (overrides/mods), and they're in modpack/mods
@@ -611,6 +621,11 @@ def packModsNoCf = [
 	// modrinth.com/datapack/tidal-towns): driftwood raft villages out on the deep ocean. Jaymo's Kingdoms makes each a
 	// Tideborn haven moored to the sea's trade (TidalTowns). Data only (structures), server-side worldgen. No CurseForge id looked up.
 	[dep: "maven.modrinth:tidal-towns:ahvrY85Y", cf: null],
+	// Castle Shift 0.3.0 (LGPL-3.0, by ksoichiro; shipped unchanged: modrinth.com/mod/castle-shift): small stone castles
+	// joined from 52 parts, so no two are quite alike. By itself about as common as villages; Jaymo's Kingdoms keeps one
+	// in six of its sites (PlacementReasons) and puts bandits or a lord in each (MapHolds). Server-side worldgen, needs
+	// only Fabric API. No CurseForge id looked up.
+	[dep: "maven.modrinth:castle-shift:ourVt02U", cf: null],
 	// Villages Unbound 1.0.1+mod (all rights reserved; by HardWater and ATi, the team behind Epic Structures: Villages;
 	// "feel free to add to any modpack"; linked unchanged: modrinth.com/datapack/villages-unbound): villages in biomes vanilla
 	// has none, each built in its biome's style from vanilla blocks (jungle, Nether, frozen ocean, mushroom island and old
@@ -717,6 +732,12 @@ def packModsNoCf = [
 	// recipes + JEI + loot) and limits Wither Armor retaliation to every 3rd hit (WitherThirdHitMixin); Jaymo's Kingdoms
 	// wires the sets into factions, Steam Town guards and armourer stalls (ImmersiveArmorsCompat). Needs Fabric API.
 	[dep: "maven.modrinth:immersive-armors:tHoXDaqe", cf: null],
+	// Immersive Paintings 0.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000; curseforge.com/minecraft/mc-mods/immersive-paintings,
+	// modrinth.com/mod/immersive-paintings; shipped untouched): players upload their own pictures and hang them with frames
+	// and depth, plus graffiti. Andy's picks (2026-12-23): Jaymo's Kingdoms switches its 25 bundled pictures off (outside
+	// artists' work, not its author's to give), takes its painting recipes away so our easel stretches the canvases, and ties
+	// them into the art trade, theft and guards (ImmersiveArt, mixin/paintings). Needs Fabric API and fzzy-config (above).
+	[dep: "maven.modrinth:immersive-paintings:KzGBa3Tc", cf: null],
 	// --- Sensible MC picks (Andy, 2026-11-16, docs/checklists/Sensible MC pick-list.md): performance ---
 	// Entity Culling (tr7zw's protective licence, tr7zw; shipped unchanged): skips drawing entities and block entities
 	// that can't be seen. Client-only. 1.12.1 for 26.3.
@@ -921,8 +942,8 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:passive-shield:ih2WFeUv", cf: null],
 	// --- Sensible MC picks: map and HUD ---
 	// (Xaero's Minimap and Xaero's World Map left, 2026-12-14. Andy: "remove xaeros, we will use our map for now and no in
-	// game minimap till antique atlas or embers". The character menu's Map page and the journal's map page are the map
-	// now. Their hooks in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
+	// game minimap till antique atlas or embers". Ember's Atlas took their place on 2026-12-23 (in packMods). Their hooks
+	// in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
 	// AppleSkin (Unlicense, squeek502): shows saturation and what a food restores. Client and server. 3.0.10+mc26.3 for
 	// 26.3.
 	[dep: "maven.modrinth:appleskin:PHjDtQay", cf: null],
@@ -1128,6 +1149,64 @@ def planeshiftJar = files("ports/planeshift/dist/planeshift-1.1.1-jaymo.1.jar")
 // Supplementaries and Quark blocks the pack doesn't have, so ports/integrated-villages rebuilds its data for 26.3 with
 // every building in vanilla blocks (PORT.md, build_port.py). Data only; needs Integrated API (packModsNoCf).
 def integratedVillagesJar = files("ports/integrated-villages/dist/integrated_villages-1.4.0+jaymo.26.3.jar")
+// Superfort (GPL-3.0, by superyahoomama: the Greco-Roman Castle map, curseforge.com/minecraft/worlds/greco-roman-castle):
+// the white hill castle and its town, cut from the map as structures Jaymo's Kingdoms places and founds. A jar of its own
+// because of its licence (ports/superfort/PORT.md, build_port.py). Data only.
+def superfortJar = files("ports/superfort/dist/superfort-1.0.0+jaymo.26.3.jar")
+// Ancient Remnants (Obscuria Modding License, by Obscuria; github.com/ObscuriaLithium/ancient-remnants): monoliths and
+// monuments with Elderhearts that grant blessings, research scraps and the codex. Its newest build is 26.1.x, so
+// ports/ancient-remnants is its 1.3.1 source ported to 26.3 Fabric (changes in ports/ancient-remnants/PORT.md). The
+// licence forbids publishing a changed version without the author's written OK; Obscuria gave it (Discord, 2026-12-22)
+// for shipping it inside this pack only, under its own name and with Obscuria credited, so the port never goes up on its
+// own. Kingdoms' remnants/AncientRemnantsCompat wakes the Aether Giants at its monoliths. Needs Forge Config API Port
+// and YACL (both above). Client and server.
+def ancientRemnantsProps = new Properties()
+file("ports/ancient-remnants/gradle.properties").withInputStream { ancientRemnantsProps.load(it) }
+tasks.register("buildAncientRemnants", GradleBuild) {
+	dir = file("ports/ancient-remnants")
+	tasks = ["build"]
+}
+def ancientRemnantsLibs = file(file("E:/").exists() ? "E:/ancient-remnants-port-build/libs" : "ports/ancient-remnants/build/libs")
+def ancientRemnantsJar = fileTree(ancientRemnantsLibs) { include "ancient-remnants-${ancientRemnantsProps.mod_version}.jar" }.builtBy("buildAncientRemnants")
+// Jaymo's Tinkering (MIT; tinkering/, its own Gradle project): Tinkers' Construct 3 and Mantle, by SlimeKnights (Tinkers'
+// Construct was started by mDiyo), ported to 26.3 Fabric (changes in tinkering/PORT.md). Powers needs it: its tables,
+// smeltery, tools and materials are what our forging, crude tools and weapon heads work on, so Powers is compiled against
+// it (built first) and it ships as an override like Kitchen.
+def tinkeringProps = new Properties()
+file("tinkering/gradle.properties").withInputStream { tinkeringProps.load(it) }
+tasks.register("buildTinkering", GradleBuild) {
+	dir = file("tinkering")
+	tasks = ["jar"]
+}
+def tinkeringLibs = file(file("E:/").exists() ? "E:/jaymos-tinkering-build/${rootDir.name.replace(' ', '-')}/libs" : "tinkering/build/libs")
+def tinkeringJar = fileTree(tinkeringLibs) { include "jaymos-tinkering-${tinkeringProps.version}.jar" }.builtBy("buildTinkering")
+// Immersive Aircraft (GPL-3.0-only, by Conczin/Luke100000; github.com/Luke100000/ImmersiveAircraft): steam and wind
+// aircraft built from parts. Its newest build is 26.2, so ports/immersive-aircraft is its 1.7.0 source ported to 26.3
+// Fabric under its own name and with Conczin credited (changes in ports/immersive-aircraft/PORT.md; Andy has Conczin's OK
+// to port his mods, 2026-12-23). How the pack plays it (no biplane, iron parts from Tinkers, coke, bombs, where it flies)
+// is in Kingdoms' aircraft/AircraftCompat and Powers' Uncraftable and ToolBuilds. Client and server.
+def immersiveAircraftProps = new Properties()
+file("ports/immersive-aircraft/gradle.properties").withInputStream { immersiveAircraftProps.load(it) }
+tasks.register("buildImmersiveAircraft", GradleBuild) {
+	dir = file("ports/immersive-aircraft")
+	tasks = ["build"]
+}
+def immersiveAircraftLibs = file(file("E:/").exists() ? "E:/immersive-aircraft-port-build/libs" : "ports/immersive-aircraft/build/libs")
+def immersiveAircraftJar = fileTree(immersiveAircraftLibs) { include "immersive-aircraft-${immersiveAircraftProps.mod_version}.jar" }.builtBy("buildImmersiveAircraft")
+// Immersive Machinery (GPL-3.0, by Conczin/Luke100000; github.com/Luke100000/ImmersiveMachinery): the tunnel digger,
+// bamboo bee, redstone sheep and copperfin, built on Immersive Aircraft. Its newest build is 26.2, so
+// ports/immersive-machinery is its 0.2.3 source ported to 26.3 Fabric under its own name, Conczin credited, compiled
+// against our Immersive Aircraft port (built first). Changes in ports/immersive-machinery/PORT.md, sound credits in its
+// licences.txt. How the pack plays it is in Kingdoms' MachineryCompat and Powers' ToolBuilds and CaveIns. Client and server.
+def immersiveMachineryProps = new Properties()
+file("ports/immersive-machinery/gradle.properties").withInputStream { immersiveMachineryProps.load(it) }
+tasks.register("buildImmersiveMachinery", GradleBuild) {
+	dependsOn "buildImmersiveAircraft"
+	dir = file("ports/immersive-machinery")
+	tasks = ["build"]
+}
+def immersiveMachineryLibs = file(file("E:/").exists() ? "E:/immersive-machinery-port-build/libs" : "ports/immersive-machinery/build/libs")
+def immersiveMachineryJar = fileTree(immersiveMachineryLibs) { include "immersive-machinery-${immersiveMachineryProps.mod_version}.jar" }.builtBy("buildImmersiveMachinery")
 def tempestraProps = new Properties()
 file("ports/tempestra/gradle.properties").withInputStream { tempestraProps.load(it) }
 tasks.register("buildTempestra", GradleBuild) {
@@ -1187,6 +1266,8 @@ def packResourcePacks = [
 	// (Havens patch 8) Better Horses (by CanineGray; CC BY-NC 4.0, shipped unchanged, credit to its author): redrawn
 	// donkeys and mules through Entity Model Features. Same story as Fresh Animations: fetched from Modrinth by
 	// client/PackResourcePacks until its CurseForge file id is added here, [cf: [<project>, <file>], file: "Better Horses v4.3 1.21.11.zip"].
+	// Actually 3D Stuff (by Arch1vways; MIT, shipped unchanged, credit to its author): 3D held items, and the fishing rod whose
+	// line swings through Hold My Items. Fetched from Modrinth by client/PackResourcePacks the same way.
 ]
 // shader packs, client-only: the CurseForge import downloads them into shaderpacks/ by id, and Jaymo's Powers chooses
 // and switches on Complementary Unbound in Iris once per install (client/ShaderPreset).
@@ -1224,8 +1305,9 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // 2026-11-25, it broke the caves and the climate map); Peterwolf's Forest Fire (Andy, 2026-11-30: none of it was used,
 // and it got in the way of the title screen); Turbo for Distant Horizons (2026-12-01: its far land from the world's noise
 // came out as flat sheets and walls); Xaero's Minimap and Xaero's World Map (2026-12-14, Andy: "remove xaeros", until a
-// 26.3 build of Antique Atlas or Ember's Atlas)
-def removedIdsFromProfile = ["xaerominimap", "xaeroworldmap", "tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
+// 26.3 build of Antique Atlas or Ember's Atlas); Better Combat (2026-12-25, Andy: the fight is rebuilt from the ground up,
+// "Drop it, keep the animation library")
+def removedIdsFromProfile = ["bettercombat", "xaerominimap", "xaeroworldmap", "tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
 	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire", "dhturbo", "seedrenderer"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's
@@ -1276,15 +1358,15 @@ dependencies {
 
 	// the rest of the modpack, loaded in the dev game only (fabric-api is already on the classpath)
 	localRuntime kitchenJar
+	// Tinkers' Construct, ported (tinkering/): required (fabric.mod.json); package tinkering is built on it
+	implementation tinkeringJar
 	localRuntime mcaJar
 	// compiled against (for its corpses); required at runtime since 0.8 (fabric.mod.json), touched only via power/web/KitchenCompat
 	compileOnly kitchenJar
 	// (0.21.13) compiled against to draw skin-deep looks on MCA's own body and face; touched only via client/McaSkin (behind McaLooks)
 	compileOnly mcaJar
-	// compiled against to read Better Combat's attack swings while flying; touched only via client/power/wind/PalAccess
+	// compiled against to read the body's animation layers while flying; touched only via client/power/wind/PalAccess
 	compileOnly "maven.modrinth:player-animation-library:xJ30QmpE"
-	// compiled against to make its swings hit bodies, not boxes; touched only via client/compat/mixin/LimbSwingMixin
-	compileOnly "maven.modrinth:better-combat:8Vyq1h9a"
 	// compiled against to pause Fresh Animations' player animations under our poses; touched only via client/EmfAccess
 	compileOnly "maven.modrinth:entity-model-features:vF6qLXsA"
 	compileOnly "maven.modrinth:entitytexturefeatures:OOEycXyN"
@@ -1339,15 +1421,20 @@ tasks.register("modpackMods", Sync) {
 	from configurations.serverOnlyJars
 	from tasks.named("jar")
 	from kitchenShipJar
+	from tinkeringJar
 	from mcaJar
 	from kingdomsJar
 	from trmtJar
 	from dwJar
 	from tempestraJar
+	from ancientRemnantsJar
+	from immersiveAircraftJar
+	from immersiveMachineryJar
 	from yungsJar
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
+	from superfortJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(packDir, "mods")
@@ -1369,9 +1456,10 @@ dependencies {
 }
 tasks.register("checkPackMods") {
 	// (Planeshift ships patched from ports/planeshift, not from a maven: One Dimension needs it)
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(planeshiftJar)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(superfortJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
+	def own = ["src", "kingdoms/src", "kitchen/src", "tinkering/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
+		"ports/ancient-remnants/fabric/src", "ports/immersive-aircraft/fabric/src", "ports/immersive-machinery/fabric/src",
 		"ports/yungs/api/src", "ports/yungs/betterdungeons/src", "ports/yungs/betteroceanmonuments/src", "ports/yungs/yungsextras/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
@@ -1492,16 +1580,21 @@ tasks.register("curseforgePack", Zip) {
 		from configurations.packOverrideJars
 		from tasks.named("jar")
 		from kitchenShipJar
+		from tinkeringJar
 		from mcaJar
 		from kingdomsJar
 		from trmtJar
 		from dwJar
 		from tempestraJar
+		from ancientRemnantsJar
+		from immersiveAircraftJar
+		from immersiveMachineryJar
 		from yungsJar
 	from yungsJar
 		from lukiJar
 		from planeshiftJar
 		from integratedVillagesJar
+		from superfortJar
 	from integratedVillagesJar
 		from taczOverhaulJar
 	from taczOverhaulJar
@@ -1518,7 +1611,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1548,8 +1641,8 @@ tasks.register("packwizList") {
 		fetched(configurations.packJars, null)
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
-		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + tinkeringJar.files + mcaJar.files + kingdomsJar.files +
+			trmtJar.files + dwJar.files + tempestraJar.files + ancientRemnantsJar.files + immersiveAircraftJar.files + immersiveMachineryJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files + superfortJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1588,15 +1681,20 @@ tasks.register("serverMods", Sync) {
 	from configurations.serverOnlyJars
 	from tasks.named("jar")
 	from kitchenShipJar
+	from tinkeringJar
 	from mcaJar
 	from kingdomsJar
 	from trmtJar
 	from dwJar
 	from tempestraJar
+	from ancientRemnantsJar
+	from immersiveAircraftJar
+	from immersiveMachineryJar
 	from yungsJar
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
+	from superfortJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(serverDir, "mods")
@@ -1610,20 +1708,25 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildYungs", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildTinkering", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildAncientRemnants", "buildImmersiveAircraft", "buildImmersiveMachinery", "buildYungs", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
 		kitchenShipJar.files.each { wanted << [jar: it, prefix: "jaymos-kitchen-"] }
+		tinkeringJar.files.each { wanted << [jar: it, prefix: "jaymos-tinkering-"] }
 		mcaJar.files.each { wanted << [jar: it, prefix: "mca-fabric-"] }
 		kingdomsJar.files.each { wanted << [jar: it, prefix: "jaymos-kingdoms-"] }
 		trmtJar.files.each { wanted << [jar: it, prefix: "trmt-"] }
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
+		ancientRemnantsJar.files.each { wanted << [jar: it, prefix: "ancient-remnants-"] }
+		immersiveAircraftJar.files.each { wanted << [jar: it, prefix: "immersive-aircraft-"] }
+		immersiveMachineryJar.files.each { wanted << [jar: it, prefix: "immersive-machinery-"] }
 		yungsJar.files.each { wanted << [jar: it, prefix: it.name.substring(0, it.name.indexOf('-') + 1)] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
 		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }
 		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
+		superfortJar.files.each { wanted << [jar: it, prefix: "superfort-"] }
 		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
@@ -1732,8 +1835,10 @@ def langParts = file("src/main/resources/assets/jaymospowers/lang/parts")
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	def sharedVersion = project.shared_version
+	inputs.property "shared_version", sharedVersion
 	inputs.dir langParts
-	filesMatching("fabric.mod.json") { expand "version": version }
+	filesMatching("fabric.mod.json") { expand "version": version, "shared_version": sharedVersion }
 	exclude "assets/jaymospowers/lang/parts/**"
 	doLast {
 		def merged = new TreeMap()
@@ -1797,6 +1902,10 @@ dependencies {
 	gametestMods "maven.modrinth:tacz-refabricated-unofficial-port:3BP2Kc1r"
 	gametestMods "maven.modrinth:forge-config-api-port:JpKvrr9J"
 	gametestMods taczOverhaulJar
+	// (SwingShots films first person as the pack draws it, on the First-person Model's body)
+	if (System.getenv("SWING_SHOTS") != null) {
+		gametestMods "maven.modrinth:first-person-model:Z05WZTy2"
+	}
 	// (so a test run loads the YUNG's port: its mixins and worldgen data fail the start if 26.3 changed under them)
 	gametestMods yungsJar
 }

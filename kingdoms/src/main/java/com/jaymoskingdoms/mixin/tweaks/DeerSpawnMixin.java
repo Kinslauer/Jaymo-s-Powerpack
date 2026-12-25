@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * (0.7.608, 0.7.633) Fewer deer, in whole herds, none in the Nether ({@link ShyDeer#mayGraze}, Naturalist's deer), and
+ * (0.7.608, 0.7.633) Fewer deer, in whole herds, none in the Nether ({@link ShyDeer#mayGraze}, Naturalist's deer and Primal's breeds), and
  * every shy deer only out in the wild, away from people and their places and round no home they've been scared off
  * ({@link ShyDeer#wild}). Only deer spawning on their own (naturally or with a new chunk); spawn eggs, spawners and
  * commands are untouched.
@@ -24,6 +24,6 @@ abstract class DeerSpawnMixin {
 		if (!ok || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION || !ShyDeer.shy(type)) {
 			return ok;
 		}
-		return (!ShyDeer.isDeer(type) || ShyDeer.mayGraze(level, reason, pos)) && ShyDeer.wild(level, reason, pos);
+		return (!ShyDeer.herds(type) || ShyDeer.mayGraze(level, reason, pos)) && ShyDeer.wild(level, reason, pos);
 	}
 }

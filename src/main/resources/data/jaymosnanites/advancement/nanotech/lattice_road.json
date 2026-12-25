@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/the_nest",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:lattice"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.lattice_road"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.lattice_road.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

@@ -1,0 +1,22 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:armors/leggings/lead"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "ingredient": "#c:armors/leggings/lead",
+  "result": {
+    "amount": 630,
+    "tag": "c:molten_lead",
+    "unit_size": 10
+  },
+  "temperature": 330,
+  "time": 115
+}

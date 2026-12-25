@@ -548,7 +548,7 @@ public final class FightPit {
 		if (level.getServer().getPlayerList().getPlayer(fighter) instanceof ServerPlayer p) {
 			return Identities.shownName(p);
 		}
-		return level.getEntity(fighter) instanceof LivingEntity e ? e.getName() : Component.literal("?");
+		return level.getEntity(fighter) instanceof LivingEntity e ? CharacterNames.nameOf(e) : Component.literal("?");
 	}
 
 	// ---- the clock -----------------------------------------------------------------------------------------------------
@@ -1251,6 +1251,7 @@ public final class FightPit {
 			if (i == winner) {
 				// (0.7.419) a road deed: a bout won in the pit
 				Deeds.done(p, "pit.won");
+				PlayerStory.add(p, PlayerStory.Kind.PIT, "", null);
 				int beatenWins = bout.stats[1 - i].wins();
 				int purse = PURSE + PURSE_PER_WIN * beatenWins;
 				GreatWars.owe(server, p.getUUID(), purse);

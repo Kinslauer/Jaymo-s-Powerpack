@@ -181,7 +181,10 @@ public final class HavenGates {
 			return;
 		}
 		Faction f = Havens.at(level, player.blockPosition());
-		if (f == null || Havens.sky(level.getServer(), f) || player.distanceToSqr(Vec3.atCenterOf(f.seat())) > GATE_RANGE * GATE_RANGE || admitted(level, player, f)) {
+		// (the Divine-born's city of mages asks after deeds, not blood)
+		boolean mages = f != null && FarRealms.mages(level, f);
+		if (f == null || !mages && Havens.sky(level.getServer(), f) || player.distanceToSqr(Vec3.atCenterOf(f.seat())) > GATE_RANGE * GATE_RANGE * (mages ? 4.0 : 1.0)
+			|| (mages ? FarRealms.clean(player) || Crowns.rules(level.getServer(), f, player.getUUID()) : admitted(level, player, f))) {
 			STOPPED.remove(player.getUUID());
 			return;
 		}
@@ -203,7 +206,7 @@ public final class HavenGates {
 		if (stop == null) {
 			g.getNavigation().moveTo(player, 1.1);
 			g.getLookControl().setLookAt(player, 30.0F, 30.0F);
-			say(level, g, player, "halt", HALT_LINES);
+			say(level, g, player, mages ? "stained" : "halt", HALT_LINES);
 			STOPPED.put(player.getUUID(), new Stop(f.id(), 1, now));
 			return;
 		}

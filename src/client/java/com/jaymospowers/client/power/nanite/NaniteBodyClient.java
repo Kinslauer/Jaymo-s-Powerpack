@@ -48,11 +48,23 @@ import net.minecraft.network.chat.Component;
  *   /nano emote <picture>        the same with a picture (heart, smile, star, or your own face)
  */
 public class NaniteBodyClient implements ClientModInitializer {
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static net.minecraft.client.renderer.entity.layers.RenderLayer naniteLayer(final net.minecraft.client.renderer.entity.LivingEntityRenderer living) {
+		return new com.jaymospowers.client.power.nanite.look.NaniteMobLayer(living);
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static net.minecraft.client.renderer.entity.layers.RenderLayer swallowedLayer(final net.minecraft.client.renderer.entity.SlimeRenderer slime) {
+		return new com.jaymospowers.client.power.nanite.look.SwallowedLook((net.minecraft.client.renderer.entity.RenderLayerParent) slime);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		com.jaymospowers.client.power.nanite.cloud.CloudCapture.register();
 		FormRules.clientHasPowers = NanoInput::worldHasMod;
+		com.jaymospowers.power.nanite.form.SwarmRules.clientLatticeRide = com.jaymospowers.client.power.nanite.look.LatticeRide::travel;
 		ClimbRules.clientInput = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
+		RubberShapesClient.register();
 		NanoSettings.load();
 		// Tock: a scan pulse asked for in chat, or a tip card on a power the first time it's useful
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.TockOrder.TYPE, (payload, context) -> {
@@ -79,8 +91,34 @@ public class NaniteBodyClient implements ClientModInitializer {
 				}
 			}
 		});
+		// a nanite spider's strand (see StrandLook)
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Strand.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.StrandLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SwarmFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.SwarmShotLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.InsideFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.TakeLook.receive(payload));
+		// where home is, with each scan, and what's after you, for the visor's threat arrows
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Home.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.ScanPulse.home(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Threats.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.ThreatArrows.receive(payload.ids()));
+		// drops coming to you, and junk eaten
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Pull.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.PullLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.JunkAte.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.pickup.PickupScreen.ate(payload));
+		// the grapple arm on a mob: what each player's arm has hold of (see GrappleLook)
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.YankArm.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.GrappleLook.yank(payload.playerId(), payload.entityId(), payload.start()));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Firework.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.FireworkLook.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.UpgradeFx.TYPE, (payload, context) -> com.jaymospowers.client.power.nanite.look.UpgradeLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
+		// an arrow slipping through someone (ArrowRules): the hole in their cubes. Your own game sees an arrow reach someone the
+		// moment it does, so the hole opens right then, not when the world says so
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.ArrowThrough.TYPE, (payload, context) ->
+			CloudRegistry.part(payload.entityId(), payload.arrowId(), payload.x(), payload.y(), payload.z(), payload.dirX(), payload.dirY(), payload.dirZ()));
+		com.jaymospowers.power.nanite.form.ArrowRules.clientParted = (player, arrow, at) -> {
+			final net.minecraft.world.phys.Vec3 way = arrow.getDeltaMovement();
+			CloudRegistry.part(player.getId(), arrow.getId(), at.x, at.y, at.z, (float) way.x, (float) way.y, (float) way.z);
+		};
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.LavaShell.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Blast.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.KineticLook.blast(payload.entityId(), payload.power(), payload.reach(), payload.spread(), payload.flame()));
 		// the powers this world has switched off for everyone (forgotten on leaving it)
@@ -95,10 +133,24 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.seed.MassSwarms.clear();
 			com.jaymospowers.client.power.nanite.look.Dust.clear();
 			com.jaymospowers.client.power.nanite.look.GrabLook.clear();
+			com.jaymospowers.client.power.nanite.look.GrappleLook.forgetYanks();
 			com.jaymospowers.client.power.nanite.look.SoakLook.clear();
 			com.jaymospowers.client.power.nanite.look.SuitSealClient.clear();
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
+			com.jaymospowers.client.power.nanite.look.StrandLook.clear();
+			com.jaymospowers.client.power.nanite.look.HorizonMarks.clear();
+			com.jaymospowers.client.power.nanite.look.ThreatArrows.clear();
+			com.jaymospowers.client.power.nanite.look.PullLook.clear();
+			com.jaymospowers.client.power.nanite.pickup.PickupScreen.clear();
+			com.jaymospowers.client.power.nanite.look.ScanPulse.clear();
+			com.jaymospowers.client.power.nanite.look.SuitHud.forgetBiome();
+			com.jaymospowers.client.power.nanite.look.FootstepLook.clear();
+			com.jaymospowers.client.power.nanite.look.UpgradeLook.clear();
+			com.jaymospowers.client.power.nanite.look.TakeLook.clear();
+			com.jaymospowers.client.power.nanite.look.FireworkLook.clear();
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.clear();
+			com.jaymospowers.client.power.nanite.look.SwarmShotLook.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
 			com.jaymospowers.power.nanite.form.WorldPowers.setFlags(0);
 		});
@@ -128,6 +180,16 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.SoftLanding.TYPE, (payload, context) ->
 			CloudRegistry.softLanding(payload.entityId(), payload.power()));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			com.jaymospowers.client.power.nanite.look.NaniteMobTells.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.SheepWool.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.FootstepLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.UpgradeLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.TakeLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.FireworkLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.OverchargeLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.ChillLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.SwarmShotLook.tick(minecraft);
 			FormClock.tick(minecraft);
 			NanoInput.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.FlowLook.tick(minecraft);
@@ -135,7 +197,11 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.seed.SeedClient.tick(minecraft);
 			com.jaymospowers.client.power.nanite.seed.SeedLook.tick(minecraft);
 			LoopSounds.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.SkyView.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.VisorZoom.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.LavaSense.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.ScanPulse.tick(minecraft);
+			com.jaymospowers.client.power.nanite.look.CocoonLook.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.GrabLook.tick(minecraft);
 		});
 
@@ -152,15 +218,24 @@ public class NaniteBodyClient implements ClientModInitializer {
 		for (net.minecraft.client.KeyMapping key : NanoInput.GESTURE_KEYS) {
 			net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(key);
 		}
-		// on joining, tell the world which gestures are on (it checks the bridge's and the wall climber's itself) and the suit's colors
+		// on joining, tell the world which gestures are on (it checks the bridge's and the wall climber's itself) and the suit's colors and look
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
 			(handler, sender, client) -> client.execute(() -> {
 				NanoInput.sendGestures();
 				NanoInput.sendSuitColors();
+				NanoInput.sendLooks();
+				if (NanoSettings.threats) {
+					NanoInput.sendThreats();
+				}
 				KeyClash.check(client); // keys shared with another mod: said once, the first world each time
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.HorizonMarks.register();
+		com.jaymospowers.client.power.nanite.look.LavaSense.register();
+		com.jaymospowers.client.power.nanite.look.ChillLook.register();
+		com.jaymospowers.client.power.nanite.look.LavaShellLook.register();
+		com.jaymospowers.client.power.nanite.look.NaniteMobTells.register();
 		com.jaymospowers.client.power.nanite.look.SuitSealClient.init();
 		com.jaymospowers.client.power.nanite.look.BackUnitLook.init();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
@@ -176,6 +251,34 @@ public class NaniteBodyClient implements ClientModInitializer {
 					lines.add(Txt.t("tooltip.nanites.enchantments", "Suit enchantments:").withStyle(ChatFormatting.DARK_PURPLE));
 					lines.addAll(com.jaymospowers.power.nanite.form.SuitEnchants.describe(enchantments, com.jaymospowers.power.nanite.form.SuitEnchants.offOn(stack)));
 				}
+				// what they've grown by being fed (Upgrades), each track once
+				final int grown = stack.getOrDefault(com.jaymospowers.power.nanite.item.NanoItems.UPGRADES, 0);
+				if (grown != 0) {
+					lines.add(Component.empty());
+					lines.add(Txt.t("tooltip.nanites.grown", "Grown:").withStyle(ChatFormatting.DARK_PURPLE));
+					for (com.jaymospowers.power.nanite.form.Upgrades.Track track : com.jaymospowers.power.nanite.form.Upgrades.Track.values()) {
+						final int level = com.jaymospowers.power.nanite.form.Upgrades.level(grown, track);
+						if (level > 0) {
+							lines.add(Component.literal(" ").append(com.jaymospowers.power.nanite.server.UpgradeServer.name(track))
+								.append(" " + com.jaymospowers.power.nanite.server.UpgradeServer.roman(level)).withStyle(ChatFormatting.GRAY));
+						}
+					}
+				}
+				// what's inside them (they carry it along, see InsideServer.out)
+				final java.util.List<net.minecraft.world.item.ItemStack> carried = com.jaymospowers.power.nanite.server.InsideServer.carried(stack);
+				if (!carried.isEmpty()) {
+					lines.add(Component.empty());
+					lines.add(Txt.t("tooltip.nanites.inside", "Inside them:").withStyle(ChatFormatting.DARK_PURPLE));
+					for (net.minecraft.world.item.ItemStack one : carried) {
+						lines.add(Component.literal(" ").append(one.getHoverName()).withStyle(ChatFormatting.GRAY));
+					}
+				}
+			} else if (com.jaymospowers.power.nanite.server.InsideHand.is(stack)) {
+				lines.add(Math.min(1, lines.size()), Txt.t("tooltip.formed", "Printed by nanites: put away or dropped, it goes back inside")
+					.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+			} else if (stack.is(com.jaymospowers.power.nanite.item.NanoItems.SWARM_HEART)) {
+				lines.add(Txt.t("tooltip.swarm_heart.what", "What's left of a nest's heart").withStyle(ChatFormatting.GRAY));
+				lines.add(Txt.t("tooltip.swarm_heart.use", "Feeds one thing your nanites have grown from III to IV").withStyle(ChatFormatting.GRAY));
 			}
 		});
 		// the thrusters' jets, drawn on every player (and mannequin) the game draws
@@ -183,8 +286,20 @@ public class NaniteBodyClient implements ClientModInitializer {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new com.jaymospowers.client.power.nanite.look.ThrustJets(jetParent(avatar)));
 				helper.register(com.jaymospowers.client.power.nanite.look.NaniteArmor.layer(jetParent(avatar), context));
+				helper.register(new com.jaymospowers.client.power.nanite.look.NaniteCape(jetParent(avatar)));
+				helper.register(new com.jaymospowers.client.power.nanite.look.NaniteCompanion(jetParent(avatar)));
+				helper.register(new com.jaymospowers.client.power.nanite.look.WildSuitLook.Layer(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrappleStrand(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrabStrand(jetParent(avatar)));
+				// what's inside you, sheathed on your body
+				helper.register(new com.jaymospowers.client.power.nanite.look.InsideOnBody(jetParent(avatar)));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> living) {
+				// nanite mobs' loose cubes, on every other kind of creature
+				helper.register(naniteLayer(living));
+				if (renderer instanceof net.minecraft.client.renderer.entity.SlimeRenderer slime) {
+					// what a nanite slime has swallowed, in its jelly
+					helper.register(swallowedLayer(slime));
+				}
 			}
 		});
 		// the grapple arm's strand in first person (your arm is out of sight, so it's drawn out in the world)
@@ -204,8 +319,22 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.SeedLook::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.MassSwarms::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.Dust::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.StrandLook::draw);
+		// footsteps of light: wild nanites' strains and the Tinkerer's suit (Andy's nanite mob picks f4, f5)
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FootstepLook::draw);
+		// swarm shots flying out, stinging and streaming back
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.SwarmShotLook::draw);
+		// nanites growing a level: what they ate, over the player's head
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.UpgradeLook::draw);
+		// a thing breaking into cubes and going in, or printing out of your hand
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.TakeLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.FireworkLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.PullLook::draw);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.ShareStream::draw);
+		com.jaymospowers.client.power.nanite.look.ReachLook.init();
 		com.jaymospowers.client.power.nanite.seed.SeedClient.init();
 		com.jaymospowers.client.power.nanite.gadget.GadgetClient.init();
+		com.jaymospowers.client.power.nanite.unbound.UnboundClient.init();
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
 			ClientCommands.literal("nano")
@@ -290,7 +419,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 
 	private static int power(final CommandContext<FabricClientCommandSource> ctx, final boolean on) {
 		final String name = StringArgumentType.getString(ctx, "name");
-		final int bit = NanoFeatures.byName(name);
+		final long bit = NanoFeatures.byName(name);
 		if (bit == 0) {
 			ctx.getSource().sendError(Txt.t("command.no_power", "No power called \"%s\". Try: all, %s", name, String.join(", ", NanoFeatures.NAMES)));
 			return 0;
@@ -379,6 +508,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 				.withStyle(ChatFormatting.WHITE)
 				.withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(PowerGuide.energy())))));
 		}
+		context.getSource().sendFeedback(Txt.t("help.cold", "Cold: a snowball or powder snow chills your nanites a moment (point at this for more).")
+			.withStyle(ChatFormatting.WHITE)
+			.withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(PowerGuide.cold())))));
 		net.minecraft.network.chat.MutableComponent line = null;
 		String lineText = "";
 		// two share a line only if they fit across the chat (in letters, and in width: Chinese characters are wider)

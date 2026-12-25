@@ -61,7 +61,7 @@ public final class WebShieldClient {
 
 	/** A fresh press of the guard key (F), empty main hand, webbed fists on, no shield yet, not a counter: ask for the shield. */
 	private static void tick(Minecraft minecraft) {
-		boolean down = com.jaymospowers.client.combat.GuardKeyClient.down();
+		boolean down = com.jaymospowers.client.fight.GuardKeyClient.down();
 		boolean pressed = down && !useWasDown;
 		useWasDown = down;
 		LocalPlayer player = minecraft.player;

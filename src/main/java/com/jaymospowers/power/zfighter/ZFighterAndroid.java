@@ -456,6 +456,11 @@ public final class ZFighterAndroid {
 			ZFighterNpcs.ask(player, scientist, Component.translatable(com.jaymospowers.power.nanite.TockGift.ask(player)),
 				java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
 		});
+		// (Andy's nanite mob pick f7) wild nanites in you: he settles them in a Nanite Chamber, if he trusts you
+		ZFighterNpcs.Option settle = com.jaymospowers.power.nanite.wild.WildNanites.wild(player)
+			? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.wild", true, () -> ZFighterNpcs.ask(player, scientist,
+				Component.translatable(settleWild(player, scientist)), java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))))
+			: null;
 		// (Mythos k6, Andy 2026-12-09) he fits anyone's bronze owl with the owl's eye or the bronze horn, for his fee (Kingdoms' BronzeOwls)
 		ZFighterNpcs.Option owl = Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "hasOwlNear",
 			new Class<?>[] {ServerPlayer.class}, false, player)) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.owl", true, () -> {
@@ -496,6 +501,9 @@ public final class ZFighterAndroid {
 			if (gadgets != null) {
 				road.add(gadgets);
 			}
+			if (settle != null) {
+				road.add(settle);
+			}
 			road.add(tock);
 			road.add(octo);
 			if (mend != null) {
@@ -532,6 +540,9 @@ public final class ZFighterAndroid {
 			bare.addAll(keepsake);
 			if (gadgets != null) {
 				bare.add(gadgets);
+			}
+			if (settle != null) {
+				bare.add(settle);
 			}
 			bare.add(tock);
 			bare.add(octo);
@@ -577,6 +588,9 @@ public final class ZFighterAndroid {
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.pod", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.pod." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+		if (settle != null) {
+			options.add(settle);
+		}
 		options.add(tock);
 		options.add(octo);
 		if (mend != null) {
@@ -592,6 +606,55 @@ public final class ZFighterAndroid {
 			Component.translatable("talk.jaymospowers.tinkerer.turned." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 		ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.greet." + Math.min(stage, DONE)), options);
+	}
+
+	/** How near (blocks) a Nanite Chamber has to be, to him or to you, for him to settle wild nanites in it. */
+	static final int SETTLE_REACH = 8;
+
+	/**
+	 * (Andy's nanite mob pick f7) Asked to settle the wild nanites in {@code player}: he needs to trust them first, and a
+	 * Nanite Chamber near (his design: set one down by him if there's none); then he settles them in it, there and then.
+	 * Returns what he says (a lang key).
+	 */
+	static String settleWild(ServerPlayer player, net.minecraft.world.entity.LivingEntity scientist) {
+		if (!com.jaymospowers.power.nanite.wild.WildNanites.wild(player)) {
+			return "talk.jaymospowers.tinkerer.wild.gone";
+		}
+		if (!com.jaymospowers.power.nanite.wild.WildNanites.tinkererTrusts(player, scientist)) {
+			return "talk.jaymospowers.tinkerer.wild.not_yet";
+		}
+		net.minecraft.core.BlockPos chamber = chamberNear(player.level(), scientist.blockPosition());
+		if (chamber == null) {
+			chamber = chamberNear(player.level(), player.blockPosition());
+		}
+		if (chamber == null) {
+			return "talk.jaymospowers.tinkerer.wild.no_chamber";
+		}
+		com.jaymospowers.power.nanite.wild.WildNanites.settle(player, chamber);
+		return "talk.jaymospowers.tinkerer.wild.settled";
+	}
+
+	/** The nearest empty Nanite Chamber within {@link #SETTLE_REACH} of {@code at}, in loaded land, or null. */
+	static net.minecraft.core.BlockPos chamberNear(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos at) {
+		net.minecraft.core.BlockPos best = null;
+		double nearest = Double.MAX_VALUE;
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(at.offset(-SETTLE_REACH, -3, -SETTLE_REACH),
+			at.offset(SETTLE_REACH, 3, SETTLE_REACH))) {
+			if (!level.isLoaded(pos)) {
+				continue;
+			}
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+			if (!state.is(com.jaymospowers.power.nanite.chamber.Chambers.CHAMBER_BLOCK)
+				|| state.getValue(com.jaymospowers.power.nanite.chamber.NaniteChamberBlock.FULL)) {
+				continue; // (one with someone's swarm in it is taken)
+			}
+			double distance = pos.distSqr(at);
+			if (distance < nearest) {
+				nearest = distance;
+				best = pos.immutable();
+			}
+		}
+		return best;
 	}
 
 	/**

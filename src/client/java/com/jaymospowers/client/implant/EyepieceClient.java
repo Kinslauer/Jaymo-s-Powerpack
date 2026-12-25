@@ -40,6 +40,6 @@ public final class EyepieceClient {
 		if (entity instanceof Enemy) {
 			return MONSTER;
 		}
-		return entity instanceof Mob && Boolean.TRUE.equals(entity.getAttached(com.jaymospowers.combat.CombatStance.MODE)) ? FIGHTING : 0;
+		return entity instanceof Mob && Boolean.TRUE.equals(entity.getAttached(com.jaymospowers.fight.FightMode.MODE)) ? FIGHTING : 0;
 	}
 }

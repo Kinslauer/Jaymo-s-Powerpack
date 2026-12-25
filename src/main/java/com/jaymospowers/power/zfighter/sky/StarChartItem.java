@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.sky;
 
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -51,7 +52,11 @@ public class StarChartItem extends Item {
 		if (level.isClientSide() || !(player instanceof ServerPlayer server)) {
 			return InteractionResult.SUCCESS;
 		}
-		boolean fresh = Charts.mark(server, world);
+		// (Solmere says it its own way)
+		boolean fresh = world != ZFighterSpace.SOLMERE && Charts.mark(server, world);
+		if (world == ZFighterSpace.SOLMERE) {
+			Solmere.chart(server);
+		}
 		ServerPlayNetworking.send(server, new Sky.Page(world));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.0F);
 		if (fresh) {

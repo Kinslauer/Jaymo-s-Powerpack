@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/invar"
+            },
+            {
+              "type": "mantle:tag_filled",
+              "tag": "c:ingots/nickel"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:material_fluid",
+  "fluid": {
+    "amount": 90,
+    "fluid": "#c:molten_invar"
+  },
+  "output": "tconstruct:invar",
+  "temperature": 900
+}

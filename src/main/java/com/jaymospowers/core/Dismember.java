@@ -29,6 +29,7 @@ import com.jaymospowers.core.wounds.Downed;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -227,6 +228,12 @@ public final class Dismember {
 	/** Weapons that cut (besides swords and axes, and anything named like a blade). */
 	public static final TagKey<net.minecraft.world.item.Item> SEVERING = TagKey.create(Registries.ITEM, JaymosPowers.id("severing"));
 	public static final ResourceKey<DamageType> DECAPITATION = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("decapitation"));
+	/**
+	 * Andy (2026-12-23): "add a sound effect to a decapitation, like a crushing gourd and ripping paper". Played where a head
+	 * of flesh comes off ({@code sounds/gore/decapitation_1..4}, made by {@code tools/gen_decapitation_sounds.py}); not for
+	 * bone or metal heads, nor for the quiet pieces of a body a blast tears apart.
+	 */
+	public static final SoundEvent DECAPITATION_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("gore.decapitation"));
 
 	private static final String[] BLADE_WORDS = {"sword", "katana", "knife", "dagger", "cleaver", "glaive", "machete", "saber", "sabre",
 		"ninjato", "scythe", "kunai", "halberd", "blade", "claymore", "hatchet", "war_axe", "battleaxe", "battle_axe", "scimitar", "rapier",
@@ -289,7 +296,6 @@ public final class Dismember {
 		Prosthetics.init();
 		Fractures.init();
 		HangingLimbs.init();
-		com.jaymospowers.combat.HitShare.init();
 		BladeBlood.init();
 		// (gore 6) the vaporization
 		Vaporize.init();
@@ -445,7 +451,7 @@ public final class Dismember {
 	/** Whether {@code stack} cuts: swords, axes (not pickaxes), and anything with a blade in its name. */
 	public static boolean blade(ItemStack stack) {
 		// (Andy's Kingdom Come pick m4) a waster is never a blade, even a blunted steel one
-		if (stack.isEmpty() || com.jaymospowers.combat.Wasters.is(stack)) {
+		if (stack.isEmpty() || com.jaymospowers.core.wounds.Wasters.is(stack)) {
 			return false;
 		}
 		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
@@ -668,8 +674,7 @@ public final class Dismember {
 		if (attacker == null || taken < CLEAVE_DAMAGE || (missing(target) & other) != 0) {
 			return;
 		}
-		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(attacker.getMainHandItem());
-		if (kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
+		if (!cleaves(attacker.getMainHandItem())) {
 			return;
 		}
 		float chance = zombie(target) ? ZOMBIE_CLEAVE_CHANCE : CLEAVE_CHANCE;
@@ -688,8 +693,7 @@ public final class Dismember {
 			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target) {
 			return false;
 		}
-		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
-		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
+		return cleaves(striker.getMainHandItem());
 	}
 
 	/** Set while {@link #cutAlongSwing} cuts: the halving or split goes ahead without its weapon, aim or chance. */
@@ -749,8 +753,7 @@ public final class Dismember {
 			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target) {
 			return false;
 		}
-		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
-		if (!alongSwing && kind != com.jaymospowers.core.finisher.Finishers.Kind.AXE && kind != com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD) {
+		if (!alongSwing && !cleaves(striker.getMainHandItem())) {
 			return false;
 		}
 		if (alongSwing) {
@@ -869,8 +872,7 @@ public final class Dismember {
 			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target) {
 			return false;
 		}
-		com.jaymospowers.core.finisher.Finishers.Kind kind = com.jaymospowers.core.finisher.Finishers.kind(striker.getMainHandItem());
-		return kind == com.jaymospowers.core.finisher.Finishers.Kind.AXE || kind == com.jaymospowers.core.finisher.Finishers.Kind.GREATSWORD;
+		return cleaves(striker.getMainHandItem());
 	}
 
 	/**
@@ -1228,10 +1230,10 @@ public final class Dismember {
 			&& (source.getDirectEntity() == attacker || cutting != null && cutting.target == target);
 	}
 
-	/** Daggers, knives and other short blades (Better Combat's dagger and claw kinds, {@link com.jaymospowers.combat.WeaponKind}). */
+	/** Daggers, knives and other short blades (Better Combat's dagger and claw kinds, {@link com.jaymospowers.gear.WeaponKind}). */
 	public static boolean shortBlade(ItemStack stack) {
-		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
-		return kind == com.jaymospowers.combat.WeaponKind.DAGGER || kind == com.jaymospowers.combat.WeaponKind.CLAW;
+		com.jaymospowers.gear.WeaponKind kind = com.jaymospowers.gear.WeaponKind.of(stack);
+		return kind == com.jaymospowers.gear.WeaponKind.DAGGER || kind == com.jaymospowers.gear.WeaponKind.CLAW;
 	}
 
 	/**
@@ -1274,10 +1276,6 @@ public final class Dismember {
 		float chance = BlastGore.crushedNow(target) ? BlastGore.CRUSH_SEVER : !cut ? 0.0F
 			: shortBlade(weapon) ? (part == HEAD ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_SHORT_LIMB_CHANCE)
 			: part == HEAD ? LETHAL_HEAD_CHANCE : LETHAL_LIMB_CHANCE;
-		if (part == HEAD && blade(weapon)) {
-			// (Andy's g6, 2026-12-17) a blade's killing blow at the head over its guard takes the head more often
-			chance *= com.jaymospowers.combat.OpenLines.headOff(attacker, target);
-		}
 		float guard = armourGuard(target, part);
 		if (target.getRandom().nextFloat() < chance * guard) {
 			return part;
@@ -1306,8 +1304,7 @@ public final class Dismember {
 		ItemStack weapon = attacker.getMainHandItem();
 		float guard = armourGuard(target, HEAD);
 		if (blade(weapon)) {
-			// (Andy's g6, 2026-12-17: more often over the guard, com.jaymospowers.combat.OpenLines)
-			float chance = (shortBlade(weapon) ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_HEAD_CHANCE) * com.jaymospowers.combat.OpenLines.headOff(attacker, target);
+			float chance = (shortBlade(weapon) ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_HEAD_CHANCE);
 			return target.getRandom().nextFloat() < chance * guard && sever(target, HEAD, attacker);
 		}
 		return Fractures.blunt(weapon) && target.getRandom().nextFloat() < guard && crushSkull(target, attacker);
@@ -1763,7 +1760,7 @@ public final class Dismember {
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean frosted = blast == null && laserCut == LASER_FROST;
-		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.combat.FireSear.searsStump(target, by));
+		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.core.damage.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
 			// (the jolt, cry and crack on each client)
@@ -1807,7 +1804,7 @@ public final class Dismember {
 			} else if (seared) {
 				// a hot blade's cut: the stump flares and is seared shut, no blood (FireSear)
 				Vec3 at = stump(target, part);
-				com.jaymospowers.combat.FireSear.flare(level, at, 6.0F, 0.15);
+				com.jaymospowers.core.damage.FireSear.flare(level, at, 6.0F, 0.15);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.8F);
 			} else if (quiet) {
@@ -1822,6 +1819,11 @@ public final class Dismember {
 			}
 			if (target.isAlive() && BladeBlood.bleeds(target) && !seared) {
 				startBeating(level, target, part);
+			}
+			if (part == HEAD && !quiet && BladeBlood.bleeds(target) && !target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
+				// the neck gives: a gourd caving in and a wet rip
+				Vec3 at = stump(target, HEAD);
+				level.playSound(null, at.x, at.y, at.z, DECAPITATION_SOUND, SoundSource.HOSTILE, 1.0F, 0.9F + target.getRandom().nextFloat() * 0.2F);
 			}
 			if (!quiet) {
 				// Limb by Limb's tear on each client (Kitchen): the body jolts away with a cry and a crack, bits of flesh burst out
@@ -2413,5 +2415,11 @@ public final class Dismember {
 		Vec3 turned = v.yRot(yaw * Mth.DEG_TO_RAD).xRot(pitch * Mth.DEG_TO_RAD);
 		projectile.setDeltaMovement(turned);
 		projectile.syncVelocity = true;
+	}
+
+	/** A weapon heavy enough to cleave a body: an axe or a greatsword. */
+	static boolean cleaves(ItemStack stack) {
+		com.jaymospowers.gear.WeaponKind kind = com.jaymospowers.gear.WeaponKind.of(stack);
+		return kind == com.jaymospowers.gear.WeaponKind.AXE || kind == com.jaymospowers.gear.WeaponKind.GREATSWORD;
 	}
 }

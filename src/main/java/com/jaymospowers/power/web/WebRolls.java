@@ -1,7 +1,6 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.stamina.Dodge;
 import com.jaymospowers.stamina.Feathers;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -25,11 +24,11 @@ public final class WebRolls {
 
 	/** Whether {@code player} has the feathers for a counter. */
 	static boolean has(ServerPlayer player) {
-		return Feathers.canSpend(player, Dodge.POWER_COST);
+		return Feathers.canSpend(player, 6);
 	}
 
 	/** A counter spends them. */
 	static void spend(ServerPlayer player) {
-		Feathers.spend(player, Dodge.POWER_COST);
+		Feathers.spend(player, 6);
 	}
 }

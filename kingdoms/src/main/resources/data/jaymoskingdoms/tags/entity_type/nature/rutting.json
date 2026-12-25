@@ -36,6 +36,9 @@
   {
    "id": "alexsmobs:moose",
    "required": false
-  }
+  },
+  "jaymoskingdoms:fallow_deer",
+  "jaymoskingdoms:whitetail_deer",
+  "jaymoskingdoms:forest_reindeer"
  ]
 }

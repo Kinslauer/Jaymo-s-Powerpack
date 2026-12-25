@@ -1,6 +1,5 @@
 package com.jaymospowers.power.nanite.server;
 
-import com.jaymospowers.combat.GuardKey;
 import com.jaymospowers.power.nanite.form.*;
 import com.jaymospowers.power.nanite.gadget.ThrownTrackerDart;
 import com.jaymospowers.rig.Rig;
@@ -39,7 +38,7 @@ public final class SuitSkin {
 	}
 
 	public static boolean guard(Player player) {
-		return GuardKey.held(player) && canGuard(player);
+		return player.isBlocking() && canGuard(player);
 	}
 
 	public static boolean blocking(Player player) {
@@ -49,7 +48,7 @@ public final class SuitSkin {
 	}
 
 	static void fire(ServerPlayer player) {
-		if (!ready(player) || GuardKey.held(player)) return;
+		if (!ready(player) || player.isBlocking()) return;
 		SuitSkin skin = player.getAttachedOrCreate(REPAIRS);
 		if (player.tickCount < skin.nextShot || !NanoServer.spend(player, 5)) return;
 		skin.nextShot = player.tickCount + 8;
@@ -108,6 +107,25 @@ public final class SuitSkin {
 		if (!EnergyRules.affords(player, 5)) player.setAttached(SKIN, (skin(player) & ~31) | THIN | 1);
 	}
 
+	/**
+	 * Every plate shaken off at once (someone's Unbound close by): they lie loose until it's past, then crawl back as a torn
+	 * piece does. Called again while they're off, it only keeps them from starting back.
+	 */
+	public static void scatter(ServerPlayer player) {
+		SuitSkin skin = player.getAttachedOrCreate(REPAIRS);
+		if ((skin(player) & 31) != 0) {
+			skin.remaining = LOOSE_TICKS;
+			return;
+		}
+		int plates = NanoAttachments.get(player).suited() ? SuitRules.built(player) : 0;
+		if (plates == 0) return;
+		player.setAttached(SKIN, (skin(player) & ~(plates << 5)) | plates);
+		skin.loose = player.position().add(player.getLookAngle().multiply(1, 0, 1).scale(1.2));
+		skin.remaining = LOOSE_TICKS;
+		player.setAttached(LOOSE, new Loose(skin.loose.x, skin.loose.y, skin.loose.z, player.level().getGameTime()));
+		cubes(player, player.position().add(0, 1, 0), 30);
+	}
+
 	private static void cubes(ServerPlayer player, Vec3 at, int count) {
 		((ServerLevel) player.level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.AMETHYST_SHARD),
 			at.x, at.y + 0.1, at.z, count, 0.16, 0.08, 0.16, 0.01);
@@ -155,7 +173,7 @@ public final class SuitSkin {
 			if ((flags & dent) == 0 || repairs.mend[i] > 0 && --repairs.mend[i] > 0) continue;
 			if (EnergyRules.affords(player, 2) && NanoServer.spend(player, 2)) flags &= ~dent;
 		}
-		if ((flags & 31) != 0 && repairs.loose == null) {
+		if ((flags & 31) != 0 && repairs.loose == null && !com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
 			if (EnergyRules.affords(player, 5) && NanoServer.spend(player, 5)) flags &= ~(31 | THIN);
 			else flags = (flags & ~31) | THIN | 1;
 		}

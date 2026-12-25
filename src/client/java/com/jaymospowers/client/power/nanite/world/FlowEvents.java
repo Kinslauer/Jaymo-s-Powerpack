@@ -90,9 +90,9 @@ public final class FlowEvents {
 			if (body && SlipRules.canSlip(player)) {
 				final boolean sinking = player.isShiftKeyDown();
 				if (SlipRules.touching(level, player.getBoundingBox().inflate(0.35, 0.05, 0.35), true) != null
-					|| sinking && SlipRules.touching(level, player.getBoundingBox().expandTowards(0.0, -0.3, 0.0), true) != null) {
+					|| sinking && SlipRules.touching(level, player.getBoundingBox().expandTowards(0.0, -0.3, 0.0), true, SlipRules.GAP_Y) != null) {
 					track.gaps = GapMap.around(player, sinking && SlipRules.touching(level, player.getBoundingBox().expandTowards(0.0, -0.3, 0.0)
-						.deflate(0.05, 0.0, 0.05), true) != null && player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-3);
+						.deflate(0.05, 0.0, 0.05), true, SlipRules.GAP_Y) != null && player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-3);
 				}
 			}
 		}

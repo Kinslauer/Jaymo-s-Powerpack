@@ -1,0 +1,15 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": "minecraft:dragon_breath"
+    }
+  ],
+  "result": "tconstruct:redirected",
+  "tools": {
+    "fabric:type": "tconstruct:tool_hook",
+    "hook": "tconstruct:rebalanced_trait",
+    "tag": "tconstruct:modifiable/ammo"
+  }
+}

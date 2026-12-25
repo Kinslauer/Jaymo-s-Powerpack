@@ -2,7 +2,6 @@ package com.jaymoskingdoms;
 
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -255,15 +254,12 @@ public final class WeaponNeeds {
 
 	// ---- what it's made of -----------------------------------------------------------------------------------------
 
-	private static @Nullable DataComponentType<?> toolMaterials;
-	private static boolean lookedForToolMaterials;
-
 	/**
 	 * What {@code stack} is made of: a Tinkers-built weapon's head (its first part), the catalogue's metal ({@link Arsenal}), a
 	 * steel blade's mark, else the metal in its id; iron when nothing says.
 	 */
 	public static Metal metal(ItemStack stack) {
-		String head = tinkersHead(stack);
+		String head = Tinkered.head(stack);
 		if (head != null) {
 			return ofMaterial(head);
 		}
@@ -320,25 +316,12 @@ public final class WeaponNeeds {
 	/** A Tinkers head material as a metal: the late alloys ask as diamond, the last ones as netherite. */
 	static Metal ofMaterial(String material) {
 		return switch (material) {
-			case "cobalt", "slimesteel", "silver_steel", "pale_alloy", "glimmer", "star_metal" -> Metal.DIAMOND;
-			case "manyullyn", "hepatizon", "queen_slime", "void_shard", "null_iron", "ember_dragon_bone", "rime_dragon_bone",
+			case "cobalt", "ardite", "alumite", "steeleaf", "slimesteel", "silver_steel", "pale_alloy", "glimmer", "star_metal" -> Metal.DIAMOND;
+			case "manyullyn", "hepatizon", "queens_slime", "ancient", "knightslime", "nicrosil", "fiery", "knightmetal", "void_shard", "null_iron", "ember_dragon_bone", "rime_dragon_bone",
 				"venom_dragon_bone", "storm_dragon_bone", "deep_tooth" -> Metal.NETHERITE;
 			case "rose_gold" -> Metal.GOLD;
 			default -> ofWords(material);
 		};
-	}
-
-	/** A Tinkers-built weapon's head material (Powers' {@code jaymospowers:tool_materials}, its first part), or null. */
-	private static @Nullable String tinkersHead(ItemStack stack) {
-		if (!lookedForToolMaterials) {
-			lookedForToolMaterials = true;
-			toolMaterials = BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "tool_materials")).orElse(null);
-		}
-		if (toolMaterials == null) {
-			return null;
-		}
-		Object materials = stack.get(toolMaterials);
-		return materials instanceof List<?> list && !list.isEmpty() && list.get(0) instanceof String head ? head : null;
 	}
 
 	// ---- its needs -------------------------------------------------------------------------------------------------

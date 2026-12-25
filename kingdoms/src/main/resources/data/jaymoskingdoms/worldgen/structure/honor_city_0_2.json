@@ -1,0 +1,919 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/honor_city",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "over_sea": 1,
+  "sure": true,
+  "grid": [
+    0,
+    2,
+    5
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_0",
+      "ground": 13,
+      "dx": -214,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_0",
+      "ground": 13,
+      "dx": -166,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_0",
+      "ground": 13,
+      "dx": -118,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_0",
+      "ground": 13,
+      "dx": -70,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_0",
+      "ground": 13,
+      "dx": -22,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_0",
+      "ground": 13,
+      "dx": 26,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_0",
+      "ground": 13,
+      "dx": 74,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_0",
+      "ground": 13,
+      "dx": 122,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_0",
+      "ground": 13,
+      "dx": 170,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_0",
+      "ground": 13,
+      "dx": 264,
+      "dz": -381
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_1",
+      "ground": 13,
+      "dx": -214,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_1",
+      "ground": 13,
+      "dx": -166,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_1",
+      "ground": 13,
+      "dx": -118,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_1",
+      "ground": 13,
+      "dx": -70,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_1",
+      "ground": 13,
+      "dx": -22,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_1",
+      "ground": 13,
+      "dx": 26,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_1",
+      "ground": 13,
+      "dx": 74,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_1",
+      "ground": 13,
+      "dx": 122,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_1",
+      "ground": 13,
+      "dx": 170,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_1",
+      "ground": 13,
+      "dx": 264,
+      "dz": -333
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_2",
+      "ground": 13,
+      "dx": -262,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_2",
+      "ground": 13,
+      "dx": -214,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_2",
+      "ground": 13,
+      "dx": -166,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_2",
+      "ground": 13,
+      "dx": -118,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_2",
+      "ground": 13,
+      "dx": -70,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_2",
+      "ground": 13,
+      "dx": -22,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_2",
+      "ground": 13,
+      "dx": 26,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_2",
+      "ground": 13,
+      "dx": 74,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_2",
+      "ground": 13,
+      "dx": 122,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_2",
+      "ground": 13,
+      "dx": 218,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_2",
+      "ground": 13,
+      "dx": 264,
+      "dz": -285
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_3",
+      "ground": 13,
+      "dx": -262,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_3",
+      "ground": 13,
+      "dx": -214,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_3",
+      "ground": 13,
+      "dx": -166,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_3",
+      "ground": 13,
+      "dx": -118,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_3",
+      "ground": 13,
+      "dx": -70,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_3",
+      "ground": 13,
+      "dx": -22,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_3",
+      "ground": 13,
+      "dx": 26,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_3",
+      "ground": 13,
+      "dx": 74,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_3",
+      "ground": 13,
+      "dx": 122,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_3",
+      "ground": 13,
+      "dx": 170,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_3",
+      "ground": 13,
+      "dx": 218,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_3",
+      "ground": 13,
+      "dx": 264,
+      "dz": -237
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_4",
+      "ground": 13,
+      "dx": -262,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_4",
+      "ground": 13,
+      "dx": -214,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_4",
+      "ground": 13,
+      "dx": -166,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_4",
+      "ground": 13,
+      "dx": -118,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_4",
+      "ground": 13,
+      "dx": -70,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_4",
+      "ground": 13,
+      "dx": -22,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_4",
+      "ground": 13,
+      "dx": 26,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_4",
+      "ground": 13,
+      "dx": 74,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_4",
+      "ground": 13,
+      "dx": 122,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_4",
+      "ground": 13,
+      "dx": 170,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_4",
+      "ground": 13,
+      "dx": 264,
+      "dz": -189
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_5",
+      "ground": 13,
+      "dx": -262,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_5",
+      "ground": 13,
+      "dx": -214,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_5",
+      "ground": 13,
+      "dx": -166,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_5",
+      "ground": 13,
+      "dx": -118,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_5",
+      "ground": 13,
+      "dx": -70,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_5",
+      "ground": 13,
+      "dx": -22,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_5",
+      "ground": 13,
+      "dx": 26,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_5",
+      "ground": 13,
+      "dx": 74,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_5",
+      "ground": 13,
+      "dx": 122,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_5",
+      "ground": 13,
+      "dx": 170,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_5",
+      "ground": 13,
+      "dx": 218,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_5",
+      "ground": 13,
+      "dx": 264,
+      "dz": -141
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_6",
+      "ground": 13,
+      "dx": -214,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_6",
+      "ground": 13,
+      "dx": -166,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_6",
+      "ground": 13,
+      "dx": -118,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_6",
+      "ground": 13,
+      "dx": -70,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_6",
+      "ground": 13,
+      "dx": -22,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_6",
+      "ground": 13,
+      "dx": 26,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_6",
+      "ground": 13,
+      "dx": 74,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_6",
+      "ground": 13,
+      "dx": 122,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_6",
+      "ground": 13,
+      "dx": 170,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_6",
+      "ground": 13,
+      "dx": 218,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_11_6",
+      "ground": 13,
+      "dx": 264,
+      "dz": -93
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_7",
+      "ground": 13,
+      "dx": -262,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_7",
+      "ground": 13,
+      "dx": -214,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_7",
+      "ground": 13,
+      "dx": -166,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_7",
+      "ground": 13,
+      "dx": -118,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_7",
+      "ground": 13,
+      "dx": -70,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_7",
+      "ground": 13,
+      "dx": -22,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_7",
+      "ground": 13,
+      "dx": 26,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_7",
+      "ground": 13,
+      "dx": 74,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_7",
+      "ground": 13,
+      "dx": 122,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_7",
+      "ground": 13,
+      "dx": 170,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_7",
+      "ground": 13,
+      "dx": 218,
+      "dz": -45
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_8",
+      "ground": 13,
+      "dx": -262,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_8",
+      "ground": 13,
+      "dx": -214,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_8",
+      "ground": 13,
+      "dx": -166,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_8",
+      "ground": 13,
+      "dx": -118,
+      "dz": 3,
+      "seat": [
+        -110,
+        4,
+        17,
+        -97,
+        12,
+        25
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_8",
+      "ground": 13,
+      "dx": -70,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_8",
+      "ground": 13,
+      "dx": -22,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_8",
+      "ground": 13,
+      "dx": 26,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_8",
+      "ground": 13,
+      "dx": 74,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_8",
+      "ground": 13,
+      "dx": 122,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_8",
+      "ground": 13,
+      "dx": 170,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_8",
+      "ground": 13,
+      "dx": 218,
+      "dz": 3
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_9",
+      "ground": 13,
+      "dx": -262,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_9",
+      "ground": 13,
+      "dx": -214,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_9",
+      "ground": 13,
+      "dx": -166,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_9",
+      "ground": 13,
+      "dx": -118,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_9",
+      "ground": 13,
+      "dx": -70,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_9",
+      "ground": 13,
+      "dx": -22,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_9",
+      "ground": 13,
+      "dx": 26,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_9",
+      "ground": 13,
+      "dx": 74,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_9",
+      "ground": 13,
+      "dx": 122,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_9_9",
+      "ground": 13,
+      "dx": 170,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_10_9",
+      "ground": 13,
+      "dx": 218,
+      "dz": 51
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_0_10",
+      "ground": 13,
+      "dx": -262,
+      "dz": 99
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_10",
+      "ground": 13,
+      "dx": -214,
+      "dz": 99
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_10",
+      "ground": 13,
+      "dx": -166,
+      "dz": 99
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_8_10",
+      "ground": 13,
+      "dx": 122,
+      "dz": 99
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_11",
+      "ground": 13,
+      "dx": -118,
+      "dz": 147
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_11",
+      "ground": 13,
+      "dx": -70,
+      "dz": 147
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_11",
+      "ground": 13,
+      "dx": -22,
+      "dz": 147
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_11",
+      "ground": 13,
+      "dx": 26,
+      "dz": 147
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_11",
+      "ground": 13,
+      "dx": 74,
+      "dz": 147
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_12",
+      "ground": 13,
+      "dx": -118,
+      "dz": 195
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_12",
+      "ground": 13,
+      "dx": -70,
+      "dz": 195
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_12",
+      "ground": 13,
+      "dx": -22,
+      "dz": 195
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_12",
+      "ground": 13,
+      "dx": 26,
+      "dz": 195
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_12",
+      "ground": 13,
+      "dx": 74,
+      "dz": 195
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_13",
+      "ground": 13,
+      "dx": -118,
+      "dz": 243
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_13",
+      "ground": 13,
+      "dx": -70,
+      "dz": 243
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_13",
+      "ground": 13,
+      "dx": -22,
+      "dz": 243
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_13",
+      "ground": 13,
+      "dx": 26,
+      "dz": 243
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_13",
+      "ground": 13,
+      "dx": 74,
+      "dz": 243
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_14",
+      "ground": 13,
+      "dx": -214,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_14",
+      "ground": 13,
+      "dx": -166,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_14",
+      "ground": 13,
+      "dx": -118,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_14",
+      "ground": 13,
+      "dx": -70,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_14",
+      "ground": 13,
+      "dx": -22,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_14",
+      "ground": 13,
+      "dx": 26,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_14",
+      "ground": 13,
+      "dx": 74,
+      "dz": 291
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_15",
+      "ground": 13,
+      "dx": -214,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_15",
+      "ground": 13,
+      "dx": -166,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_15",
+      "ground": 13,
+      "dx": -118,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_15",
+      "ground": 13,
+      "dx": -70,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_15",
+      "ground": 13,
+      "dx": -22,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_15",
+      "ground": 13,
+      "dx": 26,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_7_15",
+      "ground": 13,
+      "dx": 74,
+      "dz": 339
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_1_16",
+      "ground": 13,
+      "dx": -214,
+      "dz": 384
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_2_16",
+      "ground": 13,
+      "dx": -166,
+      "dz": 384
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_3_16",
+      "ground": 13,
+      "dx": -118,
+      "dz": 384
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_4_16",
+      "ground": 13,
+      "dx": -70,
+      "dz": 384
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_5_16",
+      "ground": 13,
+      "dx": -22,
+      "dz": 384
+    },
+    {
+      "template": "jaymoskingdoms:download/honor_city/honor_city_6_16",
+      "ground": 13,
+      "dx": 26,
+      "dz": 384
+    }
+  ]
+}

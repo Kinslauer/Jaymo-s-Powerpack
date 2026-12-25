@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/ice_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/netherite_ice_staff"
+  }
+}

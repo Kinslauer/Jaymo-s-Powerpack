@@ -114,7 +114,6 @@ public final class XenoMinds {
 
 	/** Starts the private cooldown {@code name} of {@code player} for {@code ticks}. */
 	public static void cool(ServerPlayer player, String name, int ticks) {
-		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		NEXT.put(player.getUUID() + "/" + name, player.level().getGameTime() + ticks);
 	}
 

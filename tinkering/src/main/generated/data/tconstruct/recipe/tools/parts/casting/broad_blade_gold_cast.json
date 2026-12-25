@@ -1,0 +1,6 @@
+{
+  "type": "tconstruct:table_material_casting",
+  "cast": "#tconstruct:casts/multi_use/broad_blade",
+  "item_cost": 8,
+  "result": "tconstruct:broad_blade"
+}

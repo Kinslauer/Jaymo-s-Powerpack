@@ -91,7 +91,7 @@ public final class ArsenalPowerClient implements PowerClient {
 				return;
 			}
 			Summoned summoned = Summoned.of(stack);
-			if (summoned == null || minecraft.level == null) {
+			if (summoned == null || minecraft.level == null || com.jaymospowers.power.nanite.server.InsideHand.is(stack)) {
 				return;
 			}
 			long left = Math.max(0, summoned.expires() - minecraft.level.getGameTime());
@@ -151,9 +151,9 @@ public final class ArsenalPowerClient implements PowerClient {
 			wingHeld = -1;
 			return;
 		}
-		net.minecraft.client.KeyMapping key = com.jaymospowers.client.combat.GuardKeyClient.key();
+		net.minecraft.client.KeyMapping key = com.jaymospowers.client.fight.GuardKeyClient.key();
 		// (out of combat mode F only swaps hands: GuardKeyClient#down)
-		if (key == null || !com.jaymospowers.client.combat.GuardKeyClient.down()) {
+		if (key == null || !com.jaymospowers.client.fight.GuardKeyClient.down()) {
 			wingHeld = -1;
 			return;
 		}
@@ -211,14 +211,14 @@ public final class ArsenalPowerClient implements PowerClient {
 		Inventory inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			Summoned s = Summoned.of(inventory.getItem(slot));
-			if (s != null && s.ownedBy(player.getUUID())) {
+			if (s != null && s.ownedBy(player.getUUID()) && !com.jaymospowers.power.nanite.server.InsideHand.is(inventory.getItem(slot))) {
 				batches.add(s.batch());
 				soonest = Math.min(soonest, s.expires() - now);
 			}
 		}
 		ItemStack carried = player.containerMenu.getCarried();
 		Summoned s = Summoned.of(carried);
-		if (s != null && s.ownedBy(player.getUUID())) {
+		if (s != null && s.ownedBy(player.getUUID()) && !com.jaymospowers.power.nanite.server.InsideHand.is(carried)) {
 			batches.add(s.batch());
 			soonest = Math.min(soonest, s.expires() - now);
 		}

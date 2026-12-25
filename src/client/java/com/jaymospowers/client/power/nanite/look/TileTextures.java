@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.client.power.nanite.NanoSettings;
+import com.jaymospowers.power.nanite.form.Looks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
@@ -74,41 +75,96 @@ public final class TileTextures {
 		}
 	}
 
-	private static final Map<Identifier, Optional<Tiles>> CACHE = new HashMap<>();
+	private static final Map<Styled, Optional<Tiles>> CACHE = new HashMap<>();
 	private static final List<Identifier> REGISTERED = new ArrayList<>();
-	private static @Nullable Tiles white;
+	private static final Map<Integer, Tiles> WHITE = new HashMap<>();
 	private static int made;
+
+	/** A picture, and the style of the suit's plates its tiles are shaded in (0: the usual, everything else's too). */
+	private record Styled(Identifier source, int style) {
+	}
+
+	/** The styles with tiles of their own (Looks.HEAVY, SCALES, SYMBIOTE); 0 for the rest. */
+	private static int shaded(final int style) {
+		return style == Looks.HEAVY || style == Looks.SCALES || style == Looks.SYMBIOTE ? style : 0;
+	}
 
 	/** The tiled copy of a picture (made the first time it's asked for), or null if the detail is off or it can't be read. */
 	public static @Nullable Tiles of(final @Nullable Identifier source) {
+		return of(source, 0);
+	}
+
+	/** The tiled copy of a picture, its tiles shaded in this style of the suit's plates. */
+	public static @Nullable Tiles of(final @Nullable Identifier source, final int style) {
 		if (source == null || !NanoSettings.detail) {
 			return null;
 		}
-		final Optional<Tiles> known = CACHE.get(source);
+		final Styled key = new Styled(source, shaded(style));
+		final Optional<Tiles> known = CACHE.get(key);
 		if (known != null) {
 			return known.orElse(null);
 		}
 		Optional<Tiles> built = Optional.empty();
 		try {
-			built = Optional.ofNullable(build(source));
+			built = Optional.ofNullable(build(source, key.style()));
 		} catch (RuntimeException e) {
 			NaniteBody.LOG.warn("Couldn't make the cube detail for {}: {}", source, e.toString());
 		}
-		CACHE.put(source, built);
+		CACHE.put(key, built);
 		return built.orElse(null);
 	}
 
 	/** A single plain tile (light gray-white) for cubes that are given their color directly (block disguise, absorbing). */
 	public static @Nullable Tiles white() {
+		return white(0);
+	}
+
+	/** The plain tile, shaded in this style of the suit's plates. */
+	public static @Nullable Tiles white(final int style) {
 		if (!NanoSettings.detail) {
 			return null;
 		}
-		if (white == null) {
-			final Identifier id = Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tiles/plain");
-			register(id, 1, 1, new int[] {0xFFE6E6E6});
-			white = new Tiles(id, 1, 1);
+		final int shaded = shaded(style);
+		Tiles tiles = WHITE.get(shaded);
+		if (tiles == null) {
+			final Identifier id = Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, shaded == 0 ? "tiles/plain" : "tiles/plain_" + shaded);
+			register(id, 1, 1, new int[] {0xFFE6E6E6}, shaded);
+			tiles = new Tiles(id, 1, 1);
+			WHITE.put(shaded, tiles);
 		}
-		return white;
+		return tiles;
+	}
+
+	/** How bright each spot of a tile is in a style of the suit's plates. */
+	private static float[] shades(final int style) {
+		if (style == 0) {
+			return SHADE;
+		}
+		final float[] out = new float[TILE * TILE];
+		final float mid = (TILE - 1) * 0.5F;
+		for (int y = 0; y < TILE; y++) {
+			for (int x = 0; x < TILE; x++) {
+				final float f;
+				if (style == Looks.HEAVY) {
+					// deep machined edges, two spots wide, round a plate (the top and left sides catch the light)
+					final int fromEdge = Math.min(Math.min(x, y), Math.min(TILE - 1 - x, TILE - 1 - y));
+					final boolean lit = fromEdge == x || fromEdge == y;
+					f = fromEdge == 0 ? lit ? 1.45F : 0.36F : fromEdge == 1 ? lit ? 1.16F : 0.58F : 0.94F - (y - 2) * 0.012F;
+				} else if (style == Looks.SCALES) {
+					// a scale, rounded at the bottom: lit at the top, a dark rim along its curve, and the next scale's shadow
+					// in the corners below it
+					final float u = (x - mid) / (mid + 0.5F);
+					final float v = (y + 0.5F) / TILE;
+					final float edge = 0.55F + 0.45F * (float) Math.sqrt(Math.max(0.0F, 1.0F - u * u));
+					f = v > edge ? 0.42F : edge - v < 0.16F ? 0.62F : 1.38F - 0.55F * v - 0.2F * Math.abs(u);
+				} else {
+					// a symbiote's: smooth and glossy, a sheen along the top, the faintest of edges, the rest even
+					f = y == 0 ? 1.55F : y == 1 ? 1.25F : y == TILE - 1 ? 0.86F : 1.06F - (y - 2) * 0.01F;
+				}
+				out[y * TILE + x] = f;
+			}
+		}
+		return out;
 	}
 
 	/** Forget every tiled copy (leaving a world, or the detail switched off). */
@@ -122,20 +178,21 @@ public final class TileTextures {
 		}
 		REGISTERED.clear();
 		CACHE.clear();
-		white = null;
+		WHITE.clear();
 	}
 
-	private static @Nullable Tiles build(final Identifier source) {
+	private static @Nullable Tiles build(final Identifier source, final int style) {
 		final Pixels.Image image = Pixels.read(source);
 		if (image == null || image.width() > MAX_SOURCE || image.height() > MAX_SOURCE) {
 			return null;
 		}
 		final Identifier id = Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tiles/" + (made++));
-		register(id, image.width(), image.height(), image.argb());
+		register(id, image.width(), image.height(), image.argb(), style);
 		return new Tiles(id, image.width(), image.height());
 	}
 
-	private static void register(final Identifier id, final int width, final int height, final int[] source) {
+	private static void register(final Identifier id, final int width, final int height, final int[] source, final int style) {
+		final float[] shade = shades(style);
 		final int[][] levels = new int[LEVELS][];
 		final int w0 = width * TILE;
 		final int h0 = height * TILE;
@@ -151,7 +208,7 @@ public final class TileTextures {
 				for (int y = 0; y < TILE; y++) {
 					final int row = (ty * TILE + y) * w0 + tx * TILE;
 					for (int x = 0; x < TILE; x++) {
-						full[row + x] = scale(color, SHADE[y * TILE + x]);
+						full[row + x] = scale(color, shade[y * TILE + x]);
 					}
 				}
 			}

@@ -73,7 +73,13 @@ public final class TalkBusy {
 		 * Hiding from danger, standing still where they hid. Andy's pick c5 (2026-12-19): non-fighters don't stand watching for
 		 * danger, they hide ({@link Panics}).
 		 */
-		HIDING;
+		HIDING,
+		/**
+		 * Off to the town's fire, or at it ({@link FireAlarm}). Andy (2026-12-23, b1): those with the fire alarm were told of
+		 * as "hiding" as they ran to it, and anyone near danger who wasn't hiding as well; the one now says the fire, the
+		 * other {@link #WARY}.
+		 */
+		FIRE;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -154,7 +160,15 @@ public final class TalkBusy {
 		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v) || Panics.hiding(v)) {
 			return running(v) ? Why.DANGER : Why.HIDING;
 		}
-		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v) ? Why.HIDING : null;
+		if (McaCompat.family(v, player) || player.getUUID().equals(McaCompat.following(v))) {
+			return null;
+		}
+		if (FireAlarm.alarmed(v)) {
+			// (b1) off to the fire, not hiding; a child sent clear of it is running
+			return v.isBaby() ? Why.DANGER : Why.FIRE;
+		}
+		// (b1) danger about but not hiding from it: watching for it, not "hiding" in plain sight
+		return Emergencies.in(v) ? Why.WARY : null;
 	}
 
 	/** {@code v} is on its way somewhere (a path it's walking), not standing still. */

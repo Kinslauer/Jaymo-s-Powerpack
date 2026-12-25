@@ -294,6 +294,14 @@ public final class CallToArms {
 		return n;
 	}
 
+	/**
+	 * (Andy's camp raid picks r2, r3) {@code v} answers {@code player}'s raid on a camp as the levy answers a call to arms:
+	 * {@code town}'s, for {@code realm}, gathering at {@code at}; false if they can't or won't.
+	 */
+	static boolean raise(ServerLevel level, Villager v, ServerPlayer player, Faction town, Faction realm, BlockPos at) {
+		return answers(level, v) && !Commandments.refusesCommand(v, player, "follow") && muster(level, v, player, town, realm, at, level.getGameTime());
+	}
+
 	private static boolean sameTown(MinecraftServer server, ServerLevel level, Villager v, Faction town) {
 		Faction here = Factions.at(server, level, v.blockPosition());
 		return here != null && here.id() == town.id();

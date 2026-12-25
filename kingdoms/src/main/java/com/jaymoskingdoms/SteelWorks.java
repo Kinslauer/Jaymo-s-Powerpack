@@ -61,7 +61,7 @@ final class SteelWorks {
 			return;
 		}
 		for (Faction f : Factions.all(server, FactionType.KINGDOM)) {
-			if (f.fallen() || has(level, f) || !level.isPositionEntityTicking(f.seat()) || !SteelRealms.richestSteel(server, f)) {
+			if (f.fallen() || FarRealms.finished(server, f) || has(level, f) || !level.isPositionEntityTicking(f.seat()) || !SteelRealms.richestSteel(server, f)) {
 				continue;
 			}
 			raise(level, f);
@@ -106,7 +106,7 @@ final class SteelWorks {
 		return false;
 	}
 
-	/** Raises the works beside {@code realm}'s town (see the class note). False if the book can't be read. */
+	/** Raises the works beside {@code realm}'s town (see the class note). False if the book can't be read or no land is clear for it. */
 	static boolean raise(ServerLevel level, Faction realm) {
 		MinecraftServer server = level.getServer();
 		Blueprint bp = Library.whole(server, BOOK);
@@ -117,6 +117,10 @@ final class SteelWorks {
 		bp = Library.banners(server, realm, bp);
 		int half = Math.max(bp.width(), bp.depth()) / 2 + GrandSeats.SITE_MARGIN;
 		Castle.Site site = Castle.site(level, realm.seat(), half, half + NEAR, half + FAR, 0.0);
+		if (site == null) {
+			// (nowhere clear of what stands there: looked for again later)
+			return false;
+		}
 		// (its entrance is north in the blueprint: turned to face the way the site's gate does, toward the seat)
 		Rotation turn = switch (site.facing()) {
 			case EAST -> Rotation.CLOCKWISE_90;
@@ -129,16 +133,20 @@ final class SteelWorks {
 		BlockPos corner = new BlockPos(site.center().getX() - w / 2, site.floor(), site.center().getZ() - d / 2);
 		BoundingBox box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + w - 1, corner.getY() + bp.height() - 1,
 			corner.getZ() + d - 1);
-		GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
 		List<BlockPos> chests = new ArrayList<>();
-		for (Blueprint.Placement pl : bp.blocks()) {
-			BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), bp.width(), bp.depth(), turn));
-			level.setBlock(at, pl.state().rotate(turn), Block.UPDATE_CLIENTS);
-			if (pl.state().is(Blocks.CHEST)) {
-				chests.add(at);
+		Blueprint plan = bp;
+		// (water a block is laid in goes, not pushed up into the works: StillWater)
+		StillWater.hold(() -> {
+			GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
+			for (Blueprint.Placement pl : plan.blocks()) {
+				BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), plan.width(), plan.depth(), turn));
+				level.setBlock(at, pl.state().rotate(turn), Block.UPDATE_CLIENTS);
+				if (pl.state().is(Blocks.CHEST)) {
+					chests.add(at);
+				}
 			}
-		}
-		GrandSeats.footing(level, box, site.floor());
+			GrandSeats.footing(level, box, site.floor());
+		});
 		Holds.guard(server, realm.id(), box);
 		// the strongbox: the chest highest in the works, then nearest its middle
 		BlockPos middle = box.getCenter();

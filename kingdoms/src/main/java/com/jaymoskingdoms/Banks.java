@@ -210,7 +210,7 @@ public final class Banks {
 				Faction realm = Factions.get(server, Integer.parseInt(id));
 				ServerPlayer kin = server.getPlayerList().getPlayer(heir);
 				if (kin != null && realm != null) {
-					kin.sendSystemMessage(Component.translatable("bank.jaymoskingdoms.inherited", player.getName(), Money.text(realm, left), realm.name())
+					kin.sendSystemMessage(Component.translatable("bank.jaymoskingdoms.inherited", CharacterNames.nameOf(player), Money.text(realm, left), realm.name())
 						.withStyle(ChatFormatting.GOLD));
 				}
 			}
@@ -624,7 +624,7 @@ public final class Banks {
 		}
 		put(server, realm, v.withBalance(player.getUUID(), 0L));
 		ItemStack note = LetterOfCredit.make(new LetterOfCredit.Note(realm.id(), realm.seat(), realm.name(), player.getUUID(),
-			player.getName().getString(), amount, server.overworld().getGameTime()));
+			CharacterNames.nameOf(player).getString(), amount, server.overworld().getGameTime()));
 		player.getInventory().placeItemBackInInventory(note, net.minecraft.util.Prediction.SERVER_ONLY);
 		tell(player, "letter_drawn", Money.text(town, amount), realm.name());
 	}

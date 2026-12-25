@@ -1,0 +1,27 @@
+{
+	"name": "Lift Overhead",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 10,
+		"stopTick": 11,
+		"degrees": true,
+		"moves": [
+			{ "tick": 0, "easing": "linear",
+				"rightArm": { "pitch": -35, "roll": -12, "bend": 15 },
+				"leftArm": { "pitch": -35, "roll": 12, "bend": 15 },
+				"torso": { "pitch": 30 } },
+			{ "tick": 4, "easing": "inOutQuad",
+				"rightArm": { "pitch": -70, "roll": -10, "bend": 25 },
+				"leftArm": { "pitch": -70, "roll": 10, "bend": 25 },
+				"torso": { "pitch": 14 } },
+			{ "tick": 8, "easing": "outCubic",
+				"rightArm": { "pitch": -134, "roll": -8, "bend": 4 },
+				"leftArm": { "pitch": -134, "roll": 8, "bend": 4 },
+				"torso": { "pitch": -3 } },
+			{ "tick": 10, "easing": "inOutSine",
+				"rightArm": { "pitch": -130, "roll": -8, "bend": 0 },
+				"leftArm": { "pitch": -130, "roll": 8, "bend": 0 },
+				"torso": { "pitch": 0 } }
+		]
+	}
+}

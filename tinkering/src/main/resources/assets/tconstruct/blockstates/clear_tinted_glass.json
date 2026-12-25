@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": {
+      "fabric:type": "mantle:connected",
+      "model": "tconstruct:block/clear_tinted_glass",
+      "connection": {
+        "textures": {
+          "all": "cornerless_full"
+        }
+      }
+    }
+  }
+}

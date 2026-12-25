@@ -140,6 +140,8 @@ public final class Lineage {
 		Heritage.Kind blood = VillagerHeritage.of(child);
 		// (0.7.214) and their variants: each body keeps its own look
 		HeritageVariants.Variant wasVariant = HeritageVariants.of(player), childVariant = HeritageVariants.of(child);
+		Gravitas.Data gold = Gravitas.of(child);
+		Boolean goldLode = child.getAttached(Gravitas.LODESTONE);
 		Vec3 to = child.position();
 		float yaw = child.getYRot(), pitch = child.getXRot();
 		long elderSince = level.getGameTime() - CourtWizards.ELDER_DAYS * CourtWizards.DAY_TICKS;
@@ -162,6 +164,8 @@ public final class Lineage {
 		Elders.start(parent, player);
 		// (0.7.361) Valor is personal: it stays with the elder, and the child must wake their own
 		Valor.leaveWith(player, parent);
+		// and so are the golden arms: the elder keeps theirs, the child has what they were born with
+		GravitasPlayers.handOver(player, parent, gold, goldLode);
 		level.sendParticles(ParticleTypes.SOUL, parent.getX(), parent.getY() + 1.0, parent.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
 		player.stopRiding();
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, pitch, false);

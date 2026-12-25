@@ -1,0 +1,20 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": true,
+  "inputs": [
+    {
+      "ingredient": {
+        "fabric:type": "fabric:difference",
+        "base": "#minecraft:skulls",
+        "subtracted": "minecraft:dragon_head"
+      }
+    }
+  ],
+  "level": 1,
+  "result": "tconstruct:recapitated",
+  "tools": {
+    "fabric:type": "fabric:difference",
+    "base": "#tconstruct:modifiable/bonus_slots",
+    "subtracted": "#tconstruct:modifiable/skulls"
+  }
+}

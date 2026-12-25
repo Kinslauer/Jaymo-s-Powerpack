@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.8.124) Andy: no craftable diamond weapons. Vanilla's and Armory's recipes are switched off in data
- * (tools/tinkering_assets.py, tools/armory_assets.py); another mod's data pack may load after ours and win, so its
+ * (data/minecraft/recipe, tools/armory_assets.py); another mod's data pack may load after ours and win, so its
  * recipes are dropped by id as the recipe map is built ({@code mixin/UncraftableRecipeMixin}). Ids of mods that aren't
  * loaded simply never match.
  */
@@ -52,6 +52,11 @@ public final class Uncraftable {
 	 * ({@code power/chrono/future/FutureFlashlights}).
 	 */
 	static final Set<String> FUTURE_ONLY = Set.of("illuminated:flashlight");
+	/**
+	 * Andy (Immersive Aircraft picks, 2026-12-23): the biplane is cut, "too modern for the pack". Its bamboo hopper recipe
+	 * took two biplanes; Jaymo's Kingdoms gives the hopper one of its own (jaymoskingdoms:aircraft/bamboo_hopper).
+	 */
+	static final Set<String> AIRCRAFT_CUT = Set.of("immersive_aircraft:biplane", "immersive_aircraft:bamboo_hopper");
 
 	/**
 	 * (RPG Series) Rogues &amp; Warriors' and Archers' stone, iron and golden weapons are forged from heads
@@ -116,7 +121,10 @@ public final class Uncraftable {
 	static final List<String> PREFIXES = List.of("tacz:gun/", "tacz:ammo/", "tacz:attachments/", "tacz:misc/",
 		// (0.20.85) Andy: "chemical X should not be acquirable": Mutant Monsters' four brewing recipes for it (the
 		// only way to get it; it's in no loot table), so no mob can be turned into a mutant
-		"mutantmonsters:brewing/");
+		"mutantmonsters:brewing/",
+		// Andy (Tinkers' picks): every metal melts except netherite. Ancient debris and its scrap still do, into the molten
+		// debris manyullyn is alloyed with
+		"tconstruct:smeltery/melting/metal/netherite/", "tconstruct:smeltery/alloys/molten_netherite");
 	static final Set<String> TACZ = Set.of("tacz:attachment_workbench", "tacz:ammo_workbench", "tacz:iron_ammo_box",
 		"tacz:gold_ammo_box", "tacz:diamond_ammo_box", "tacz:statue", "tacz:target", "tacz:target_minecart",
 		"tacz:gun_smith_table");
@@ -130,7 +138,7 @@ public final class Uncraftable {
 		return recipe.value().getType() == RecipeType.CRAFTING && (path.endsWith("_planks") || path.contains("_planks_from_"));
 	}
 
-	/** What a grid recipe makes, or null for any other recipe (Tool Station builds drop the grid recipes of what they make). */
+	/** What a grid recipe makes, or null for any other recipe (Tinker Station builds drop the grid recipes of what they make). */
 	static @Nullable String result(Recipe<?> recipe) {
 		net.minecraft.world.item.ItemStackTemplate result = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped
 			? ((com.jaymospowers.tinkering.mixin.GridShapedResultAccessor)shaped).jaymospowers$result()
@@ -151,7 +159,7 @@ public final class Uncraftable {
 		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))) {
 			return false;
 		}
-		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
+		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !AIRCRAFT_CUT.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
 			&& !com.jaymospowers.compat.ButterfingersFuture.factionOnly(id);
 	}
 }

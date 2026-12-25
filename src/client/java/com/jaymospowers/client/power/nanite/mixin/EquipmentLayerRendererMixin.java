@@ -108,9 +108,16 @@ public abstract class EquipmentLayerRendererMixin {
 		}
 		// a nanite suit's lights sit a hair proud of its plates, so their cubes cover the plates' ones at the same spot
 		final float size = uvMapping != null ? TRIM_SIZE : com.jaymospowers.client.power.nanite.look.NaniteArmor.isLights(texture) ? LIGHTS_SIZE : 1.0F;
+		// the suit's own flat pieces (any style but the layered plates, which are the Rig's): shaded in their style and lying close
+		// over you, shaped by it (see SuitFit)
+		final boolean lights = com.jaymospowers.client.power.nanite.look.NaniteArmor.isLights(texture);
+		final Integer looks = com.jaymospowers.client.power.nanite.look.NaniteArmor.isNanite(texture)
+			? ((net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState) avatar).getData(CloudRegistry.LOOKS) : null;
+		final int style = com.jaymospowers.power.nanite.form.Looks.style(looks != null ? looks : 0);
+		final float press = style == com.jaymospowers.power.nanite.form.Looks.LAYERED ? 1.0F : com.jaymospowers.client.power.nanite.voxel.SuitFit.press(style);
 		// Plain armor gets the machined look too (trims and enchantment shine stay as they are).
 		final TileTextures.Tiles tiles = texture != null && !avatar.isInvisible && renderType == RenderTypes.armorCutoutNoCull(texture)
-			? TileTextures.of(texture) : null;
+			? TileTextures.of(texture, lights ? 0 : style) : null;
 		final RenderType drawType = tiles != null ? RenderTypes.armorCutoutNoCull(tiles.id()) : renderType;
 		if (inForm) {
 			frame.addLayer(new Layer(
@@ -124,7 +131,7 @@ public abstract class EquipmentLayerRendererMixin {
 		VoxelSubmit.submitModel(
 			collector, model, state, poseStack, renderType, drawType, light, overlay, color, uvMapping, outlineColor, avatar.ageInTicks,
 			size * com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
-			tiles, frame.glow, false, frame.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
+			tiles, frame.glow, false, frame.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq), null, press
 		);
 	}
 }

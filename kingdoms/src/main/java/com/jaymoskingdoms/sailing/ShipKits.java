@@ -273,7 +273,7 @@ public final class ShipKits {
 	 */
 	static @org.jspecify.annotations.Nullable List<BlockPos> room(ServerLevel level, List<BlockPos> cells, int keel, BlockPos water, Direction bow) {
 		BlockPos.MutableBlockPos top = water.mutable();
-		while (level.getFluidState(top.above()).is(FluidTags.WATER) && top.getY() < level.getMaxY()) {
+		while (LavaSea.sea(level.getFluidState(top.above())) && top.getY() < level.getMaxY()) {
 			top.move(Direction.UP);
 		}
 		// her stern a block beyond where you look, her bow away from you
@@ -290,7 +290,7 @@ public final class ShipKits {
 				return null;
 			}
 			BlockState there = level.getBlockState(at);
-			if (!(there.isAir() || there.canBeReplaced() || there.is(Blocks.WATER))) {
+			if (!(there.isAir() || there.canBeReplaced() || there.is(Blocks.WATER) || there.is(Blocks.LAVA))) {
 				return null;
 			}
 			where.add(at);
@@ -353,9 +353,11 @@ public final class ShipKits {
 			if (level.getBlockState(p).getBlock() instanceof ShipFrameBlock) {
 				left++;
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
-				if (seen.add(q.asLong()) && Ship.part(level.getBlockState(q))) {
+			for (int i = 0; i < Ship.AROUND.length; i++) {
+				BlockPos q = p.offset(Ship.AROUND[i]);
+				BlockState there = level.getBlockState(q);
+				if (!seen.contains(q.asLong()) && Ship.part(there) && (i < Ship.FACES || Ship.cornerPart(level, q, there))) {
+					seen.add(q.asLong());
 					open.add(q);
 				}
 			}
@@ -383,7 +385,7 @@ public final class ShipKits {
 		for (long cell : hull.enclosed) {
 			BlockPos at = pos.offset(BlockPos.of(cell));
 			BlockState there = level.getBlockState(at);
-			if (there.is(Blocks.WATER) || there.canBeReplaced() && !there.getFluidState().isEmpty()) {
+			if (there.is(Blocks.WATER) || there.is(Blocks.LAVA) || there.canBeReplaced() && !there.getFluidState().isEmpty()) {
 				level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
@@ -405,7 +407,7 @@ public final class ShipKits {
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-			if (hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
+			if (hit.getType() != HitResult.Type.BLOCK || !LavaSea.sea(level.getFluidState(hit.getBlockPos()))) {
 				if (player instanceof ServerPlayer p) {
 					p.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.kit_on_water"));
 				}

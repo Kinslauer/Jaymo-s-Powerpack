@@ -1,0 +1,179 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/hill_palace",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 16,
+  "quarter": [
+    1,
+    0
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_0",
+      "ground": 18,
+      "dx": -30,
+      "dz": -108
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_0",
+      "ground": 18,
+      "dx": 18,
+      "dz": -108
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_4_0",
+      "ground": 18,
+      "dx": 66,
+      "dz": -108
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_0_1",
+      "ground": 18,
+      "dx": -126,
+      "dz": -60
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_1_1",
+      "ground": 18,
+      "dx": -78,
+      "dz": -60
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_1",
+      "ground": 18,
+      "dx": -30,
+      "dz": -60
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_1",
+      "ground": 18,
+      "dx": 18,
+      "dz": -60
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_4_1",
+      "ground": 18,
+      "dx": 66,
+      "dz": -60
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_0_2",
+      "ground": 18,
+      "dx": -126,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_1_2",
+      "ground": 18,
+      "dx": -78,
+      "dz": -12,
+      "seat": [
+        -86,
+        -2,
+        -32,
+        -51,
+        21,
+        5
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_2",
+      "ground": 18,
+      "dx": -30,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_2",
+      "ground": 18,
+      "dx": 18,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_4_2",
+      "ground": 18,
+      "dx": 66,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_5_2",
+      "ground": 18,
+      "dx": 114,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_0_3",
+      "ground": 18,
+      "dx": -126,
+      "dz": 36
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_1_3",
+      "ground": 18,
+      "dx": -78,
+      "dz": 36
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_3",
+      "ground": 18,
+      "dx": -30,
+      "dz": 36
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_3",
+      "ground": 18,
+      "dx": 18,
+      "dz": 36
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_4_3",
+      "ground": 18,
+      "dx": 66,
+      "dz": 36
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_0_4",
+      "ground": 18,
+      "dx": -126,
+      "dz": 84
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_1_4",
+      "ground": 18,
+      "dx": -78,
+      "dz": 84
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_4",
+      "ground": 18,
+      "dx": -30,
+      "dz": 84
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_4",
+      "ground": 18,
+      "dx": 18,
+      "dz": 84
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_4_4",
+      "ground": 18,
+      "dx": 66,
+      "dz": 84
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_2_5",
+      "ground": 18,
+      "dx": -30,
+      "dz": 120
+    },
+    {
+      "template": "jaymoskingdoms:download/hill_palace/hill_palace_3_5",
+      "ground": 18,
+      "dx": 18,
+      "dz": 120
+    }
+  ]
+}

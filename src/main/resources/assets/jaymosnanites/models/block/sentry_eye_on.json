@@ -1,0 +1,12 @@
+{
+	"parent": "minecraft:block/cube",
+	"textures": {
+		"particle": "jaymosnanites:block/sentry_eye_side",
+		"north": "jaymosnanites:block/sentry_eye_front_on",
+		"south": "jaymosnanites:block/sentry_eye_back",
+		"east": "jaymosnanites:block/sentry_eye_side",
+		"west": "jaymosnanites:block/sentry_eye_side",
+		"up": "jaymosnanites:block/sentry_eye_side",
+		"down": "jaymosnanites:block/sentry_eye_side"
+	}
+}

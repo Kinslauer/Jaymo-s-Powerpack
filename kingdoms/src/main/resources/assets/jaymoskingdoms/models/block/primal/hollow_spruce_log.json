@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/spruce_log",
+    "down": "minecraft:block/spruce_log_top",
+    "up": "minecraft:block/spruce_log_top",
+    "north": "jaymoskingdoms:block/primal/hollow_log/spruce",
+    "east": "minecraft:block/spruce_log",
+    "south": "minecraft:block/spruce_log",
+    "west": "minecraft:block/spruce_log"
+  }
+}

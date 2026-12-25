@@ -274,11 +274,13 @@ public final class Audiences {
 			say(level, guard, "away", f, null);
 			return;
 		}
-		if (ruler.isSleeping()) {
+		// (a vampire court keeps its own hours for its own kind: CastleCourts)
+		boolean kin = CastleCourts.refuge(player);
+		if (ruler.isSleeping() && !kin) {
 			say(level, guard, "asleep", f, ruler);
 			return;
 		}
-		if (!Royals.daytime(level)) {
+		if (!Royals.daytime(level) && !kin) {
 			// (Andy's pick n1, 2026-12-22: court by day only, nothing after dusk)
 			say(level, guard, "night", f, ruler);
 			return;

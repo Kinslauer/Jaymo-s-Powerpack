@@ -542,7 +542,6 @@ public final class ThrownRocks {
 		if (hurt && rock.crit) {
 			// the pack's crit cue at the hit: the ring, the flash, the thrower's camera punch
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, ball.getX(), ball.getY(), ball.getZ(), 12, 0.15, 0.15, 0.15, 0.3);
-			com.jaymospowers.combat.CritCue.cue(level, ball.position(), source.getEntity() instanceof ServerPlayer thrower ? thrower : null);
 		}
 		float headChance = rock.stealth ? STEALTH_HEAD_CHANCE : HEAD_CHANCE;
 		if (hurt && unsuspecting && victim.isAlive() && !Downed.passedOut(victim)

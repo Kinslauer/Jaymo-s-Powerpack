@@ -1,6 +1,5 @@
 package com.jaymospowers.rig;
 
-import com.jaymospowers.compat.BetterCombatWeapons;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -79,11 +78,8 @@ public final class RigOctoWield {
 		if (!wields(weapon)) {
 			return base;
 		}
-		double reach = BetterCombatWeapons.reach(player, weapon);
-		if (reach <= 0.0) {
-			AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
-			reach = range != null ? range.effectiveMaxRange(player) : HAND_REACH;
-		}
+		AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
+		double reach = range != null ? range.effectiveMaxRange(player) : HAND_REACH;
 		return base + Math.max(0.0, reach - HAND_REACH);
 	}
 

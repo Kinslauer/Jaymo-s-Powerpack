@@ -153,7 +153,7 @@ public final class HeritageMoves {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Charge.TYPE, Charge.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), payload.on(), () -> hold(context.player(), payload.on())));
+		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> hold(context.player(), payload.on()));
 		ServerTickEvents.END_SERVER_TICK.register(HeritageMoves::serverTick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LIVE.clear();
@@ -205,7 +205,7 @@ public final class HeritageMoves {
 		}
 		live.on = true;
 		// straight out of a parry (the special cancel) the charge starts half built
-		live.since = now - com.jaymospowers.combat.Tempo.skip(player, CHARGE_TICKS);
+		live.since = now - 0;
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 			blood(player) == STORM ? SoundEvents.TRIDENT_THUNDER.value() : blood(player) == SYLVAN ? SoundEvents.AZALEA_LEAVES_BREAK : SoundEvents.BEACON_ACTIVATE,
 			SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -243,7 +243,7 @@ public final class HeritageMoves {
 		live.on = true;
 		live.auto = true;
 		live.heard = now;
-		live.since = now - com.jaymospowers.combat.Tempo.skip(player, CHARGE_TICKS);
+		live.since = now - 0;
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 			blood == STORM ? SoundEvents.TRIDENT_THUNDER.value() : SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.4F, 1.6F);
 		return true;

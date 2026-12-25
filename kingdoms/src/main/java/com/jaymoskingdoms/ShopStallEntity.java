@@ -83,7 +83,7 @@ public class ShopStallEntity extends BlockEntity {
 
 	void rent(Player p, long paidTo) {
 		this.holder = p.getUUID();
-		this.holderName = p.getName().getString();
+		this.holderName = CharacterNames.nameOf(p).getString();
 		this.paidTo = paidTo;
 		this.changed();
 	}

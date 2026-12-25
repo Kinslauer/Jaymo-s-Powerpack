@@ -37,6 +37,9 @@ These buildings are copied from the mods below under their own licences, with th
 - **Taverns & Adventurers 0.5.0** by YourLocalHyper (MIT), https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers: Adventurers' tavern, tier 1, Adventurers' tavern, tier 2, Adventurers' tavern, tier 3, Adventurers' tavern, tier 4, Adventurers' tavern, tier 5, Adventurers' tavern, tier 6, Adventurers' tavern, tier 7, Adventurers' tavern, tier 8.
   Changed: saved as plain structure files, air and structure voids left out, block contents (chests, signs) left out. The guild's own blocks swapped for ours: spoils barrels for barrels, the expedition board for Jaymo's Kingdoms' bounty board, player heads for skeleton skulls; the room signs left out; a street entrance marked in front of the main door.
   Licence text: library-licences/taverns_adventurers.txt.
+- **Castillo de Manzanares el Real** by MrPeponGOLD (MIT), https://www.curseforge.com/minecraft/worlds/castillo-manzanares-el-real: Castle of Manzanares.
+  Changed: saved as plain structure files, air and structure voids left out, block contents (chests, signs) left out. The castle cut out of its map (tools/castle_downloads), its blocks brought up to the game's current names, and a street entrance marked before the gate.
+  Licence text: library-licences/manzanares.txt.
 
 ## Read from mods already in the pack (not copied)
 

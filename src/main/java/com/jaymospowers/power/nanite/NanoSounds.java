@@ -90,6 +90,65 @@ public final class NanoSounds {
 	public static final SoundEvent ENERGY_LOW = register("energy_low");
 	/** A power ending because the energy ran out. */
 	public static final SoundEvent ENERGY_OUT = register("energy_out");
+	/** The Nanite Swarm (mob.NaniteSwarm): its hum, a hit scattering it, its end, and its bite. */
+	public static final SoundEvent NANITE_SWARM_AMBIENT = register("nanite_swarm.ambient");
+	public static final SoundEvent NANITE_SWARM_HURT = register("nanite_swarm.hurt");
+	public static final SoundEvent NANITE_SWARM_DEATH = register("nanite_swarm.death");
+	public static final SoundEvent NANITE_SWARM_STING = register("nanite_swarm.sting");
+
+	/** A nanite nest's creatures (nest.NestMobs) and its spire dimming. */
+	public static final SoundEvent SHARDLING_AMBIENT = register("shardling_ambient");
+	public static final SoundEvent SHARDLING_CHARGE = register("shardling_charge");
+	public static final SoundEvent SHARDLING_VOLLEY = register("shardling_volley");
+	public static final SoundEvent SHARDLING_HURT = register("shardling_hurt");
+	public static final SoundEvent SHARDLING_DEATH = register("shardling_death");
+	public static final SoundEvent SHARD_HIT = register("shard_hit");
+	public static final SoundEvent SENTRY_HUM = register("sentry_hum");
+	public static final SoundEvent SENTRY_ALARM = register("sentry_alarm");
+	public static final SoundEvent SENTRY_HURT = register("sentry_hurt");
+	public static final SoundEvent SENTRY_DEATH = register("sentry_death");
+	public static final SoundEvent STORM_SENTRY_CHARGE = register("storm_sentry_charge");
+	public static final SoundEvent LURKER_AMBIENT = register("lurker_ambient");
+	public static final SoundEvent LURKER_OPEN = register("lurker_open");
+	public static final SoundEvent LURKER_CLOSE = register("lurker_close");
+	public static final SoundEvent LURKER_BITE = register("lurker_bite");
+	public static final SoundEvent LURKER_HURT = register("lurker_hurt");
+	public static final SoundEvent LURKER_HURT_CLOSED = register("lurker_hurt_closed");
+	public static final SoundEvent LURKER_DEATH = register("lurker_death");
+	public static final SoundEvent LATTICE_CHARGE = register("lattice_charge");
+	public static final SoundEvent LATTICE_FADE = register("lattice_fade");
+	public static final SoundEvent LATTICE_CRACKLE = register("lattice_crackle");
+	/** An old nest's gentle creatures. */
+	public static final SoundEvent GLIMMER_CHIME = register("glimmer_chime");
+	public static final SoundEvent GLIMMER_HURT = register("glimmer_hurt");
+	public static final SoundEvent GLIMMER_DEATH = register("glimmer_death");
+	public static final SoundEvent TUMBLER_CLACK = register("tumbler_clack");
+	public static final SoundEvent TUMBLER_HURT = register("tumbler_hurt");
+	public static final SoundEvent TUMBLER_DEATH = register("tumbler_death");
+	/** A Sentry Eye seeing something it watches for, and losing sight of it. */
+	public static final SoundEvent SENTRY_EYE_ON = register("sentry_eye_on");
+	public static final SoundEvent SENTRY_EYE_OFF = register("sentry_eye_off");
+	/** A Moss Trap snapping open, and settling back down. */
+	public static final SoundEvent MOSS_TRAP_SNAP = register("moss_trap_snap");
+	public static final SoundEvent MOSS_TRAP_RESET = register("moss_trap_reset");
+
+	// taking things in and out
+	public static final SoundEvent INSIDE_IN = register("inside_in");
+	public static final SoundEvent INSIDE_OUT = register("inside_out");
+
+	// The Unbound (Nanotech Body's hive swarm)
+	public static final SoundEvent UNBOUND_RISE = register("unbound_rise");
+	public static final SoundEvent UNBOUND_ROAR = register("unbound_roar");
+	public static final SoundEvent UNBOUND_HURT = register("unbound_hurt");
+	public static final SoundEvent UNBOUND_DEATH = register("unbound_death");
+	public static final SoundEvent UNBOUND_STREAM = register("unbound_stream");
+	public static final SoundEvent UNBOUND_DIVE = register("unbound_dive");
+	public static final SoundEvent UNBOUND_SPLIT = register("unbound_split");
+	public static final SoundEvent UNBOUND_JOIN = register("unbound_join");
+	public static final SoundEvent UNBOUND_AMBIENT = register("unbound_ambient");
+	public static final SoundEvent UNBOUND_LANCE = register("unbound_lance");
+	public static final SoundEvent UNBOUND_LANCE_CHARGE = register("unbound_lance_charge");
+	public static final SoundEvent UNBOUND_SHAKEN = register("unbound_shaken");
 
 	public static void init() {
 		// the fields above register themselves when this class loads

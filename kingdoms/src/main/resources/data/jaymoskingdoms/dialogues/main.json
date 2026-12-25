@@ -10,6 +10,14 @@
       ]
     },
     {
+      "name": "jaymoskingdoms_solmere_where",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
       "name": "jaymoskingdoms_blood",
       "results": [
         {
@@ -27,6 +35,14 @@
     },
     {
       "name": "jaymoskingdoms_name",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_taken_home",
       "results": [
         {
           "actions": {}
@@ -83,6 +99,14 @@
     },
     {
       "name": "jaymoskingdoms_gift",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_far_places",
       "results": [
         {
           "actions": {}
@@ -387,6 +411,70 @@
     },
     {
       "name": "jaymoskingdoms_q_swear",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_habit",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_kinhabit",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_coin",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_stores",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_kin",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_why",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_purse",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_q_debt",
       "results": [
         {
           "actions": {}

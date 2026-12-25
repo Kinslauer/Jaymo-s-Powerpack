@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#f#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:stick",
+    "f": "minecraft:feather"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:eagle_nest"
+  }
+}

@@ -1254,6 +1254,22 @@
    "buried": 2
   },
   {
+   "id": "manzanares",
+   "name": "Castle of Manzanares",
+   "source": "jaymoskingdoms:download/manzanares/manzanares_0_0",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "MrPeponGOLD",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/worlds/castillo-manzanares-el-real",
+   "from": "Castillo de Manzanares el Real",
+   "castle": true,
+   "buried": 2
+  },
+  {
    "id": "tt_tudor_butcher_and_armorer_1",
    "name": "Tudor butcher and armorer",
    "source": "kaisyn:village/exclusives/tudor/houses/tudor_butcher_and_armorer_1",

@@ -33,7 +33,9 @@ import org.jspecify.annotations.Nullable;
  * water holes, crossings, the year's moves, grazing, hunters following), {@link HuntWays} (birds over a kill, the bigger
  * one taking it, foxes and owls at their small prey, prey freezing, pens raided), {@link WildYear} (the rut, spring young
  * and their mothers, bears' dens, the summer birds, frogs, seeds carried) and {@link WildSigns} (a storm felt coming,
- * the dawn chorus and night calls, the woods gone quiet round a hunter). Everything only happens near a player
+ * the dawn chorus and night calls, the woods gone quiet round a hunter);
+ * and Primal's ways for beasts we have (Andy, 2026-12-23): {@link BearWays}, {@link LionPride}, {@link SnakeWays},
+ * {@link SharkWays} and {@link WalrusWays}, with {@link Postures} for how they hold themselves. Everything only happens near a player
  * ({@link #NEAR}), so nothing far off costs anything. Nothing about any animal's own body or art is changed.
  */
 public final class Nature {
@@ -44,10 +46,11 @@ public final class Nature {
 		CARRION_BIRDS = tag("carrion_birds"), GRAZERS = tag("grazers"), HERD_HUNTERS = tag("herd_hunters"), PEN_RAIDERS = tag("pen_raiders"),
 		SMALL_PREY = tag("small_prey"), FOX_PREY = tag("fox_prey"), OWLS = tag("owls"), OWL_PREY = tag("owl_prey"), RUTTING = tag("rutting"),
 		FIERCE_MOTHERS = tag("fierce_mothers"), SHY_MOTHERS = tag("shy_mothers"), SEASONAL_MOVERS = tag("seasonal_movers"),
-		SUMMER_BIRDS = tag("summer_birds"), BERRY_EATERS = tag("berry_eaters"), CHORUS = tag("chorus"), NIGHT_CALLERS = tag("night_callers");
+		SUMMER_BIRDS = tag("summer_birds"), BERRY_EATERS = tag("berry_eaters"), CHORUS = tag("chorus"), NIGHT_CALLERS = tag("night_callers"),
+		HONEY_EATERS = tag("honey_eaters"), LIONS = tag("lions"), SNAKES = tag("snakes"), SHARKS = tag("sharks"), WALRUSES = tag("walruses");
 	private static final List<TagKey<EntityType<?>>> ALL = List.of(BEARS, DENNING, FISH_DIVERS, CARRION_BIRDS, GRAZERS, HERD_HUNTERS,
 		PEN_RAIDERS, SMALL_PREY, FOX_PREY, OWLS, OWL_PREY, RUTTING, FIERCE_MOTHERS, SHY_MOTHERS, SEASONAL_MOVERS, SUMMER_BIRDS, BERRY_EATERS,
-		CHORUS, NIGHT_CALLERS);
+		CHORUS, NIGHT_CALLERS, HONEY_EATERS, LIONS, SNAKES, SHARKS, WALRUSES);
 	private static final Map<TagKey<EntityType<?>>, Set<Mob>> TRACKED = new HashMap<>();
 
 	private Nature() {
@@ -82,6 +85,13 @@ public final class Nature {
 		HuntWays.register();
 		WildYear.register();
 		WildSigns.register();
+		Postures.register();
+		Trips.register();
+		BearWays.register();
+		LionPride.register();
+		SnakeWays.register();
+		SharkWays.register();
+		WalrusWays.register();
 	}
 
 	static boolean is(Entity e, TagKey<EntityType<?>> t) {
@@ -111,15 +121,20 @@ public final class Nature {
 		return name.equals(season(level));
 	}
 
+	/** Whether {@code m} is a wild beast that hunts herds, or a bear. */
+	public static boolean hunter(Mob m) {
+		return (is(m, HERD_HUNTERS) || is(m, BEARS)) && m.isAlive() && wild(m);
+	}
+
 	/** One of the wild's own: not someone's pet, not leashed, ridden, carried or named. */
 	static boolean wild(Mob m) {
-		return !(m instanceof TamableAnimal t && t.isTame()) && !m.isLeashed() && !m.isPassenger() && !m.isVehicle() && !m.hasCustomName()
+		return !(m instanceof TamableAnimal t && t.isTame()) && !com.jaymoskingdoms.primal.EagleBond.sits(m) && !m.isLeashed() && !m.isPassenger() && !m.isVehicle() && !m.hasCustomName()
 			&& !m.isNoAi();
 	}
 
 	/** Grown, wild and with nothing else on its mind. */
 	static boolean free(Mob m) {
-		return m.isAlive() && wild(m) && !m.isBaby() && m.getTarget() == null && !DeathRoll.held(m);
+		return m.isAlive() && wild(m) && !m.isBaby() && m.getTarget() == null && !DeathRoll.held(m) && !Postures.held(m);
 	}
 
 	/** {@code by} strikes {@code on} itself (for animals with no attack of their own). */

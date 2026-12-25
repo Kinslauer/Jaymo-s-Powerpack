@@ -127,6 +127,15 @@ final class PigeonPost {
 		if (letter == null) {
 			return;
 		}
+		if (FoeLetters.out(owner, letter.to(), words(letter))) {
+			// (for someone on their People page: it finds them, and comes home with nothing; their answer comes by the post)
+			held.shrink(1);
+			bird.toward = owner.getUUID();
+			bird.carried = ItemStack.EMPTY;
+			bird.homeward = true;
+			bird.depart();
+			return;
+		}
 		if (PowersCompat.letterOut(owner, letter.to(), words(letter))) {
 			// (one of Powers' people takes it, such as a Verdant-born fighter's foster mother: off it goes, and home again empty)
 			held.shrink(1);

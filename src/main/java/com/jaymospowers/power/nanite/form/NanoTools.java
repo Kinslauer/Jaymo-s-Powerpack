@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * (the blade part is an attribute boost the world side adds while your hand is empty, see NanoServer).
  *
  * How good they are depends on whether powers cost energy (see EnergyRules.fair). Where they do (survival), the
- * hand copies the best tool you carry for the job, enchantments and all, and that tool wears down as if you'd used
+ * hand copies the best tool you carry (or have inside your nanites, see Inside) for the job, enchantments and all, and that tool wears down as if you'd used
  * it (never past its last use: one about to break isn't picked); with nothing better along, the nanites make a
  * stone-level tool of their own, which never wears. The blade copies the best sword you carry the same way (a stone
  * sword's with none). Where powers are free (creative, or a world with costs switched off), the hand works as well as
@@ -78,7 +78,7 @@ public final class NanoTools {
 
 	/** Would an empty hand be a nano tool right now (whatever's in the hand)? */
 	public static boolean on(final Player player) {
-		if (player.isSpectator()) {
+		if (player.isSpectator() || com.jaymospowers.power.nanite.unbound.Unbound.shaken(player)) {
 			return false;
 		}
 		final NanoState state = NanoAttachments.get(player);
@@ -131,9 +131,7 @@ public final class NanoTools {
 		ItemStack best = ItemStack.EMPTY;
 		float bestSpeed = stoneSpeed(state);
 		boolean bestDrops = stoneDrops(state);
-		final Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
-			final ItemStack stack = inventory.getItem(slot);
+		for (ItemStack stack : candidates(player)) {
 			if (stack.isEmpty() || stack.isDamageableItem() && stack.nextDamageWillBreak()) {
 				continue;
 			}
@@ -160,10 +158,10 @@ public final class NanoTools {
 		ItemStack best = ItemStack.EMPTY;
 		double bestDamage = Double.NEGATIVE_INFINITY;
 		double bestSpeed = Double.NEGATIVE_INFINITY;
-		final Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
-			final ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty() || !stack.is(ItemTags.SWORDS) || stack.isDamageableItem() && stack.nextDamageWillBreak()) {
+		// (one of the pack's blades inside counts too, tagged a sword or not: a thing goes in as its kind)
+		final ItemStack within = Inside.of(player).get(InsideKind.SWORD);
+		for (ItemStack stack : candidates(player)) {
+			if (stack.isEmpty() || !stack.is(ItemTags.SWORDS) && stack != within || stack.isDamageableItem() && stack.nextDamageWillBreak()) {
 				continue;
 			}
 			final double damage = added(stack, true);
@@ -175,6 +173,34 @@ public final class NanoTools {
 			}
 		}
 		return best;
+	}
+
+	/** The axe inside your nanites, if there's one there that isn't about to break (EMPTY if not). */
+	public static ItemStack insideAxe(final Player player) {
+		final ItemStack axe = InsideLook.of(player).out(InsideKind.AXE) ? ItemStack.EMPTY : Inside.of(player).get(InsideKind.AXE);
+		return axe.isEmpty() || axe.isDamageableItem() && axe.nextDamageWillBreak() ? ItemStack.EMPTY : axe;
+	}
+
+	/**
+	 * What the hand can copy from, in order: what's inside your nanites and not out (the very stacks, so wear lands on
+	 * them), then the main inventory.
+	 */
+	private static java.util.List<ItemStack> candidates(final Player player) {
+		final java.util.List<ItemStack> list = new java.util.ArrayList<>(Inventory.INVENTORY_SIZE + InsideKind.COUNT);
+		final Inside inside = Inside.of(player);
+		if (inside != Inside.EMPTY) {
+			final InsideLook look = InsideLook.of(player);
+			for (InsideKind kind : InsideKind.values()) {
+				if (!look.out(kind)) {
+					list.add(inside.get(kind));
+				}
+			}
+		}
+		final Inventory inventory = player.getInventory();
+		for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+			list.add(inventory.getItem(slot));
+		}
+		return list;
 	}
 
 	/** The blade's damage on top of a fist's 1, for this player. */

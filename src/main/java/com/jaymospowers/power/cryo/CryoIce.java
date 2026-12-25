@@ -144,7 +144,7 @@ public final class CryoIce {
 			for (Map.Entry<Long, Placed> entry : level.getValue().entrySet()) {
 				Placed placed = entry.getValue();
 				BlockPos at = BlockPos.of(entry.getKey());
-				if (com.jaymospowers.core.Loaded.made(world, at) && !world.getBlockState(at).is(placed.ice)) {
+				if (com.jaymospowers.core.Loaded.made(world, at) && !still(world.getBlockState(at), placed)) {
 					// broken, blown up or built over: no longer ours, so forget it without touching what's there
 					done.add(entry.getKey());
 					continue;
@@ -169,16 +169,21 @@ public final class CryoIce {
 		}
 	}
 
+	/** Whether {@code now} is still what we placed: snow trodden into a track or pressed into an angel is, too. */
+	private static boolean still(BlockState now, Placed placed) {
+		return now.is(placed.ice) || placed.ice == Blocks.SNOW && com.jaymospowers.compat.KitchenSnow.packed(now);
+	}
+
 	/** Back to what it was, if it's still our ice (a block broken or built over stays as it is). */
 	private static void melt(ServerLevel level, BlockPos pos, Placed placed, boolean show) {
-		if (!level.getBlockState(pos).is(placed.ice)) {
+		if (!still(level.getBlockState(pos), placed)) {
 			return;
 		}
 		level.setBlockAndUpdate(pos, placed.restore);
 		if (show) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, placed.ice.defaultBlockState()), pos.getX() + 0.5, pos.getY() + 0.5,
 				pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
-			level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.3F, 1.4F);
+			level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, placed.ice == Blocks.SNOW ? SoundEvents.SNOW_BREAK : SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.3F, 1.4F);
 		}
 	}
 }

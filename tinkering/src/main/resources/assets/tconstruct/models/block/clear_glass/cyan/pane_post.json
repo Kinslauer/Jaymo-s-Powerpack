@@ -1,0 +1,44 @@
+{
+  "parent": "tconstruct:block/template/pane/post",
+  "textures": {
+    "edge": "tconstruct:block/clear_stained_glass_top",
+    "pane": "tconstruct:block/clear_stained_glass",
+    "edge_tinted": "tconstruct:block/tinted/clear_stained_glass_top_4c7f99"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge_tinted",
+          "cullface": "down"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#edge_tinted",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

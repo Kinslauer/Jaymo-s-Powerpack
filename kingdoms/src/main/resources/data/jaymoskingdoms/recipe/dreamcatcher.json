@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "ACA",
+    "FFF"
+  ],
+  "key": {
+    "A": "#jaymoskingdoms:deer_antlers",
+    "C": "minecraft:cobweb",
+    "F": "minecraft:feather"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:dreamcatcher"
+  }
+}

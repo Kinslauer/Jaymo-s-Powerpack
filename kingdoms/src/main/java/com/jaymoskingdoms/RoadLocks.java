@@ -68,7 +68,10 @@ public final class RoadLocks {
 	static final Set<Start> OPEN = Collections.unmodifiableSet(EnumSet.of(Start.VILLAGE, Start.ROCK_BOTTOM, Start.BANISHED, Start.SHIPWRECK,
 		Start.FATE, Start.SWORN, Start.VERDANT, Start.DEMON, Start.LAB, Start.WRITTEN,
 		// (Andy 2026-12-12, "list=open") the Vile soul's card: its harder-life tick is what opens it (Flaws#VILE)
-		Start.VILE_SOUL));
+		Start.VILE_SOUL,
+		// (Andy 2026-12-24) of another blood: the Solmeri are on its page from the first life (Heritage#FROM_THE_START), the
+		// others as they wake
+		Start.BLOODLINE));
 
 	/**
 	 * (0.7.501, Andy: "Biobuilt start and heritage should be locked ... only unlocked after meeting the tinkerer or becoming an
@@ -151,6 +154,8 @@ public final class RoadLocks {
 			|| is(p, Question.RAISED, "farmers") && is(p, Question.YOUTH, "sprig"), WILD_DEED);
 		// (sworn is open to all now, OPEN: its deed still earns its advancement)
 		lock(Start.SWORN, p -> is(p, Question.RAISED, "soldiers"), RAIDER_DEED);
+		// (Andy 2026-12-24: "Add a new start when you find it, Honor City Squire") only by standing in the city
+		lock(Start.HONOR_SQUIRE, p -> false, HonorCity.FOUND_DEED);
 		lock(Start.SENTENCED, p -> is(p, Question.RAISED, "outlaws"), "cells.held");
 		lock(Start.NOBODIES, p -> false, "orders.taken");
 		lock(Start.BURNED, p -> false, "fire.doused");
@@ -164,7 +169,8 @@ public final class RoadLocks {
 		lock(Start.GREENSKIN, p -> false, RaisedPeoples.peopleDeeds());
 		// born in a haven: meeting one of a haven's blood (the card asks for your own: RaisedPeoples#havenOpen)
 		lock(Start.HAVEN, p -> false, RaisedPeoples.havenDeeds());
-		// (Andy 2026-12-11, round 3 "cards") of another blood: any blood of its page woken (BloodWakes); no secret past
+		// (Andy 2026-12-11, round 3 "cards") of another blood: any blood of its page woken (BloodWakes); no secret past. Open to all
+		// now (OPEN): its deed still earns its advancement
 		lock(Start.BLOODLINE, p -> false, BloodWakes.BLOOD_DEED);
 		// (0.7.501) the Bio-built's own road opens with their blood: the Mad Tinkerer met, or an android made; no secret past
 		lock(Start.CAST_OUT, p -> false, BIOBUILT_DEED);

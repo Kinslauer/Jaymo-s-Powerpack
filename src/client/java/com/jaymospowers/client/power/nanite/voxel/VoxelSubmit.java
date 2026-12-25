@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.nanite.voxel;
 
+import com.jaymospowers.client.power.nanite.NanoLook;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.jaymospowers.client.power.nanite.look.BodyGlow;
@@ -80,6 +81,33 @@ public final class VoxelSubmit {
 		final VoxelLevels.Detail detail,
 		final @Nullable MimicSweep sweep
 	) {
+		submitModel(collector, model, state, poseStack, vanillaType, drawType, light, overlay, color, uvMapping, outlineColor, time, sizeMultiplier, tiles,
+			glow, cores, detail, sweep, 1.0F);
+	}
+
+	/** @param press how much of a puffed-out box's grow its cubes keep (1: all of it; the suit's flat pieces less, see SuitFit.press) */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public static void submitModel(
+		final OrderedSubmitNodeCollector collector,
+		final Model model,
+		final Object state,
+		final PoseStack poseStack,
+		final RenderType vanillaType,
+		final RenderType drawType,
+		final int light,
+		final int overlay,
+		final int color,
+		final @Nullable UvMapping uvMapping,
+		final int outlineColor,
+		final float time,
+		final float sizeMultiplier,
+		final TileTextures.@Nullable Tiles tiles,
+		final BodyGlow glow,
+		final boolean cores,
+		final VoxelLevels.Detail detail,
+		final @Nullable MimicSweep sweep,
+		final float press
+	) {
 		final float halfU = tiles != null ? tiles.halfU() : 0.0F;
 		final float halfV = tiles != null ? tiles.halfV() : 0.0F;
 		final VoxelRenderer.Tool tool = tool(model, state);
@@ -92,7 +120,7 @@ public final class VoxelSubmit {
 		final float loosePower = thrust != null ? thrust.power() : 0.0F;
 		if (!vanillaType.isOutline()) {
 			collector.submitCustomGeometry(poseStack, drawType, (pose, buffer) -> {
-				model.setupAnim(state);
+				NanoLook.pose(model, state);
 				VoxelStretch.begin(model, state);
 				SuitRenderer.begin(suit, pose);
 				VoxelRenderer.nozzles = nozzles;
@@ -103,7 +131,9 @@ public final class VoxelSubmit {
 				}
 				MimicSweep.active = sweep;
 				SlipView.active = SlipView.of(state, pose);
+				VoxelRenderer.press = press;
 				VoxelRenderer.renderModel(model.root(), pose, wrap(buffer, uvMapping), light, overlay, color, time, sizeMultiplier, halfU, halfV, detail, tool);
+				VoxelRenderer.press = 1.0F;
 				SlipView.active = null;
 				MimicSweep.active = null;
 				VoxelRenderer.nozzles = null;
@@ -114,7 +144,7 @@ public final class VoxelSubmit {
 			if (sweep != null && sweep.newSide) {
 				// the band of light along the line the change has reached
 				collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-					model.setupAnim(state);
+					NanoLook.pose(model, state);
 					VoxelStretch.begin(model, state);
 					MimicSweep.renderBand(model.root(), pose, buffer, sweep, detail);
 					VoxelStretch.end();
@@ -124,25 +154,27 @@ public final class VoxelSubmit {
 				// a nanite armor piece: its lines of light
 				if (com.jaymospowers.client.power.nanite.NanoSettings.glow) {
 					collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-						model.setupAnim(state);
+						NanoLook.pose(model, state);
 						VoxelStretch.begin(model, state);
+						VoxelRenderer.press = press;
 						SuitRenderer.renderGlow(model.root(), pose, buffer, suit, detail, time);
+						VoxelRenderer.press = 1.0F;
 						VoxelStretch.end();
 					});
 				}
 			} else if (suit != null) {
 				// suited up: the mask and gauntlets (plain tiles, given their colors), then their light
-				final TileTextures.Tiles plain = TileTextures.white();
+				final TileTextures.Tiles plain = TileTextures.white(suit.style());
 				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(plain != null ? plain.id() : com.jaymospowers.client.power.nanite.cloud.CloudDraw.WHITE),
 					(pose, buffer) -> {
-						model.setupAnim(state);
+						NanoLook.pose(model, state);
 						VoxelStretch.begin(model, state);
 						SuitRenderer.renderPlates(model.root(), pose, buffer, light, overlay, suit, detail, plain != null);
 						VoxelStretch.end();
 					});
 				if (com.jaymospowers.client.power.nanite.NanoSettings.glow) {
 					collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-						model.setupAnim(state);
+						NanoLook.pose(model, state);
 						VoxelStretch.begin(model, state);
 						SuitRenderer.renderGlow(model.root(), pose, buffer, suit, detail, time);
 						VoxelStretch.end();
@@ -151,7 +183,7 @@ public final class VoxelSubmit {
 			}
 			if (glow.any()) {
 				collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-					model.setupAnim(state);
+					NanoLook.pose(model, state);
 					VoxelStretch.begin(model, state);
 					VoxelRenderer.renderGlow(model.root(), pose, buffer, glow, time, sizeMultiplier, cores, detail, tool);
 					VoxelStretch.end();
@@ -163,7 +195,7 @@ public final class VoxelSubmit {
 			final RenderType outlineType = vanillaType.isOutline() ? vanillaType : drawType.outline().orElse(null);
 			if (outlineType != null) {
 				collector.submitCustomGeometry(poseStack, outlineType, (pose, buffer) -> {
-					model.setupAnim(state);
+					NanoLook.pose(model, state);
 					VoxelStretch.begin(model, state);
 					VoxelRenderer.renderModel(
 						model.root(), pose, wrap(buffer, uvMapping), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, outlineColor, time, sizeMultiplier,

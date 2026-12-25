@@ -529,6 +529,11 @@ def main():
     marks = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(marks)
     marks.run(sys.argv[1])
+    # what the fishing rod shows in a hand: no line on it, as the client hangs one from its tip
+    spec = importlib.util.spec_from_file_location("gen_rod_lines", os.path.join(ROOT, "tools", "gen_rod_lines.py"))
+    rods = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rods)
+    rods.main()
 
 
 if __name__ == "__main__":

@@ -521,7 +521,6 @@ public final class Mortality {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> unheld(handler.player));
 		// (0.21.7) a body left for dead is dead as far as mobs can tell: none finishes it off. Nor one rising turned: a
 		// skeleton kept executing a body in the black of a mid-turn death, and each death began that black again
-		MobExecutions.SPARE.add((mob, victim) -> victim instanceof Player player && (waking(player) || justWoke(player)));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WAKES.clear();
 			WOKE.clear();

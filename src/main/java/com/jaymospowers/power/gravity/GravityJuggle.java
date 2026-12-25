@@ -1,6 +1,5 @@
 package com.jaymospowers.power.gravity;
 
-import com.jaymospowers.combat.HitStreak;
 import com.jaymospowers.core.Powers;
 import java.util.HashMap;
 import java.util.Map;
@@ -45,13 +44,13 @@ public final class GravityJuggle {
 	/** Whether {@code player} has struck {@code target} while holding it, with the streak still running. */
 	static boolean struck(ServerPlayer player, LivingEntity target) {
 		Struck struck = STRUCK.get(player.getUUID());
-		return struck != null && struck.target() == target.getId() && player.level().getGameTime() - struck.at() <= HitStreak.LAPSE_TICKS
-			&& HitStreak.count(player) > 0;
+		return struck != null && struck.target() == target.getId() && player.level().getGameTime() - struck.at() <= 100
+			&& 0 > 0;
 	}
 
 	/** The slam's damage for {@code player}'s streak just now. */
 	static float damage(ServerPlayer player) {
-		return Math.min(MOST, LEAST + PER_BLOW * HitStreak.count(player));
+		return Math.min(MOST, LEAST + PER_BLOW * 0);
 	}
 
 	static void spent(ServerPlayer player) {

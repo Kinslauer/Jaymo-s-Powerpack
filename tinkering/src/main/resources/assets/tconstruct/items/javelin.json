@@ -1,0 +1,211 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1.75
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/javelin/throwing",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "grip",
+              "index": 3
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "guard",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:javelin"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              5,
+              -5,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/javelin/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "grip",
+              "index": 3
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "guard",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:javelin"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              5,
+              -5,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/javelin/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "grip",
+              "index": 3
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "guard",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -2,
+            2
+          ],
+          "modifier_maps": [
+            "tconstruct:javelin_broken",
+            "tconstruct:javelin"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              5,
+              -5,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/javelin",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "grip",
+          "index": 3
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "guard",
+          "index": 2
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -2,
+        2
+      ],
+      "modifier_maps": [
+        "tconstruct:javelin"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          5,
+          -5,
+          0
+        ]
+      }
+    }
+  }
+}

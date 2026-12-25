@@ -70,6 +70,24 @@ public final class Uniforms {
 		return ids("zfighter/" + kind);
 	}
 
+	/** The Solmeri's uniform, by {@link #solmeri}: ordinary men and women, warriors, the ruler, and the children. */
+	private static final List<List<String>> SOLMERI = List.of(solmeriCuts("folk_m", 4), solmeriCuts("folk_f", 4), solmeriCuts("warrior_m", 2),
+		solmeriCuts("warrior_f", 2), ids("solmeri/ruler_m", 1), ids("solmeri/ruler_f", 1), solmeriCuts("child", 2));
+
+	/** One of the Solmeri's outfits by standing (0 ordinary, 1 a warrior, 2 the ruler, 3 a child). */
+	static List<String> solmeri(int standing, boolean female) {
+		return standing == 3 ? SOLMERI.getLast() : SOLMERI.get(standing * 2 + (female ? 1 : 0));
+	}
+
+	/** The three cuts of the one uniform: the long coat, the flying suit and the old court dress. */
+	private static List<String> solmeriCuts(String who, int each) {
+		List<String> out = new ArrayList<>();
+		for (String cut : List.of("coat", "suit", "court")) {
+			out.addAll(ids("solmeri/" + who + "_" + cut, each));
+		}
+		return List.copyOf(out);
+	}
+
 	/**
 	 * The Cordon's ash robes for a rank ({@link CordonMen}): its old body's robes, the black band of the blindfolded on the
 	 * hat layer over their eyes (drawn by {@code kingdoms/tools/gen_cordon_outfits.py}).
@@ -121,6 +139,13 @@ public final class Uniforms {
 		villager.setClothes(POOR.get(villager.getRandom().nextInt(POOR.size())));
 	}
 
+	/** {@code mob} (if MCA's) wears the {@code which}th of the plain wools, or any of them if that is below 0. */
+	static void wool(net.minecraft.world.entity.Mob mob, int which) {
+		if (mob instanceof VillagerEntityMCA v) {
+			v.setClothes(POOR.get(which < 0 ? v.getRandom().nextInt(POOR.size()) : which % POOR.size()));
+		}
+	}
+
 	/** {@code clothes} are one of ours. */
 	static boolean ours(@Nullable String clothes) {
 		return clothes != null && clothes.startsWith(PREFIX);
@@ -134,6 +159,14 @@ public final class Uniforms {
 
 	/** What {@code villager} may wear, or nothing for anyone who isn't one of our named characters (MCA dresses them). */
 	public static List<String> outfits(VillagerEntityMCA villager) {
+		if (CameDown.isPlain(villager)) {
+			// one of the Solmeri who went to work on a farm: in the clothes he has on
+			return List.of(villager.getClothes());
+		}
+		if (villager.entityTags().contains(ZFighterFolk.SOLMERI_TAG)) {
+			// one of the Solmeri: the one uniform, for their standing (their children wear it too, without its bronze)
+			return solmeri(ZFighterFolk.solmeriStanding(villager), villager.getGenetics().getGender() == Gender.FEMALE);
+		}
 		if (villager.isBaby()) {
 			return List.of();
 		}
@@ -147,6 +180,10 @@ public final class Uniforms {
 		if (unlit != null) {
 			// one of the Unlit, in their rank's robes and bone mask
 			return unlit;
+		}
+		if (FrontierCast.plain(villager)) {
+			// a hunter, raider or hired blade: a guard by trade, in their own clothes
+			return List.of(villager.getClothes());
 		}
 		List<String> road = RoadTraders.outfits(villager);
 		if (road != null) {

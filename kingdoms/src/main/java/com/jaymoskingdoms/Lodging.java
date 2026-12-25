@@ -79,7 +79,7 @@ final class Lodging {
 			say(level, player, v, "cold");
 			return;
 		}
-		if (McaCompat.home(v).isPresent() && McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= HOST_HEARTS) {
+		if (McaCompat.home(v).isPresent() && McaCompat.isMca(v) && (McaCompat.heartsOf(v, player) >= HOST_HEARTS || WoreTheRope.kin(v, player))) {
 			give(level, player, v);
 			say(level, player, v, "host");
 			return;
@@ -109,6 +109,11 @@ final class Lodging {
 	static boolean opens(ServerPlayer player, long key) {
 		Leave l = valid(player);
 		return l != null && key != 0L && l.doorKey == key;
+	}
+
+	/** {@code player} has paid {@code v} for a bed: theirs till morning. */
+	static void guest(ServerLevel level, ServerPlayer player, Villager v) {
+		give(level, player, v);
 	}
 
 	private static void give(ServerLevel level, ServerPlayer player, Villager v) {

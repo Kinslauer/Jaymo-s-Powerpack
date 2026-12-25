@@ -263,6 +263,11 @@ public final class ZFighterInvasions {
 		return current != null;
 	}
 
+	/** Whether the invasion on now, if one is, is of the kingdom at {@code seat}. */
+	public static boolean at(BlockPos seat) {
+		return current != null && current.seat.equals(seat);
+	}
+
 	// ---------------------------------------------------------------- landing
 
 	/** An army of a random theme lands round this kingdom. False if one is already on. */
@@ -457,7 +462,7 @@ public final class ZFighterInvasions {
 			Defender defender = inv.defenders.get(player.getUUID());
 			if (inside) {
 				if (defender == null) {
-					defender = new Defender(player.getName());
+					defender = new Defender(com.jaymospowers.core.Names.of(player));
 					inv.defenders.put(player.getUUID(), defender);
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_joined", inv.kingdom).withStyle(ChatFormatting.GOLD));
 					for (Component line : rewards(inv)) {

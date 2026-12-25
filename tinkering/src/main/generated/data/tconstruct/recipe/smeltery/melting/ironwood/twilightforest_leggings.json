@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "twilightforest:ironwood_leggings"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:damageable_melting",
+  "byproducts": [
+    {
+      "amount": 70,
+      "tag": "c:molten_gold",
+      "unit_size": 10
+    }
+  ],
+  "ingredient": "twilightforest:ironwood_leggings",
+  "result": {
+    "amount": 630,
+    "tag": "c:molten_iron",
+    "unit_size": 10
+  },
+  "temperature": 800,
+  "time": 159
+}

@@ -1,7 +1,7 @@
 package com.jaymospowers.core.reader;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.BladeBlood;
 import com.jaymospowers.core.BlastGore;
 import com.jaymospowers.core.wounds.BodyPlan;

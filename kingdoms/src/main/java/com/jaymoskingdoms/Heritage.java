@@ -303,7 +303,12 @@ public final class Heritage {
 		// (IllagerBlood). Earned: never offered on the first page; the road makes you one and they pass to your children.
 		// Appended last: ordinals are in packets and life stories.
 		HORNKIN(true, 0, Items.GOAT_HORN, Stats.Stat.MIGHT, Stats.Stat.ENDURANCE),
-		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE);
+		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE),
+		// (Andy, 2026-12-24) the Solmeri, who left for a heavier world: golden arms from birth ({@link Gravitas}, whose gifts and
+		// flaws are the blood's). Earned: it wakes in whoever takes their throne ({@link GravitasPlayers#wake}), who may then pass it to
+		// their children; but anyone may be born to it from their first life (Andy, 2026-12-24: "make it accessible from the start",
+		// {@link #FROM_THE_START}). Appended last: ordinals are in packets and life stories.
+		SOLMERI(true, 0, Items.GOLD_INGOT, Stats.Stat.MIGHT, Stats.Stat.GRIT);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;
@@ -416,6 +421,12 @@ public final class Heritage {
 	public static final AttachmentType<Integer> LOOK = AttachmentRegistry.create(JaymosKingdoms.id("heritage_look"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	public static final int LOOK_WET = 1, LOOK_UNSEEN = 2;
+	/**
+	 * How much of the early weakness of the Warrior-born and the Solmeri is left ({@link #green}), in hundredths, for their own
+	 * client: a Solmeri's flight goes slower with it ({@link SolmeriFlight#top}). Not saved.
+	 */
+	public static final AttachmentType<Integer> GREEN = AttachmentRegistry.create(JaymosKingdoms.id("heritage_green"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	/** (0.7.80) A Tideborn's ticks left wet. Saved. */
 	static final AttachmentType<Integer> WET = AttachmentRegistry.create(JaymosKingdoms.id("heritage_wet"), builder -> builder.persistent(Codec.INT));
 
@@ -726,6 +737,11 @@ public final class Heritage {
 		IllagerBlood.attributes(player, kind);
 		// a born orc's bigger body
 		RaisedPeoples.attributes(player, kind);
+		// a Solmeri's golden hands, and (born to the blood, never won at a throne) whether they are a lodestone
+		if (kind == Kind.SOLMERI) {
+			GravitasPlayers.born(player, 0);
+			Gravitas.settleLodestone(player);
+		}
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes
@@ -807,6 +823,9 @@ public final class Heritage {
 			} else if (kind == Kind.DEEPBORN) {
 				Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_sun", inSun(player) ? -DEEP_SUN_WEAK : 0.0,
 					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			} else if (kind == Kind.SOLMERI) {
+				// weak at first, as the Warrior-born, and growing out of it with the level
+				green(player, kind);
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(player, server.getTickCount());
@@ -877,14 +896,27 @@ public final class Heritage {
 		return player.isInWaterOrRain() || player.getAttachedOrElse(WET, 0) > 0;
 	}
 
+	/** What is left of {@code player}'s early weakness, 1 (none grown) to 0, as their client has it too ({@link #GREEN}). */
+	public static double greenLeft(Player player) {
+		return player.getAttachedOrElse(GREEN, 0) / 100.0;
+	}
+
 	/** How much of a Warrior-born's early weakness is left, 1 (none grown) to 0 (character level {@link #WARRIOR_GROWN_LEVEL}). */
 	static double greenness(ServerPlayer player) {
 		return Math.clamp(1.0 - Stats.characterLevel(Skills.of(player)) / (double)WARRIOR_GROWN_LEVEL, 0.0, 1.0);
 	}
 
-	/** A Warrior-born's early weakness, as it stands now (taken off everyone else). */
+	/**
+	 * A Warrior-born's early weakness, as it stands now (taken off everyone else). (Andy, 2026-12-24: "all Solmeri start
+	 * relatively weaker. like Warriorborn") one born Solmeri has the same, and Powers' Gravitas moves read it off this
+	 * modifier ({@code GravitasKit#strength}) so they grow with the level too.
+	 */
 	private static void green(ServerPlayer player, @Nullable Kind kind) {
-		double left = kind == Kind.WARRIORBORN ? greenness(player) : 0.0;
+		double left = kind == Kind.WARRIORBORN || kind == Kind.SOLMERI ? greenness(player) : 0.0;
+		int hundredths = (int)Math.round(left * 100.0);
+		if (player.getAttachedOrElse(GREEN, 0) != hundredths) {
+			player.setAttached(GREEN, hundredths);
+		}
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_green", -WARRIOR_GREEN_DAMAGE * left, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		// whole hearts, so the bar doesn't flicker by halves as they grow
 		Skills.modifier(player, Attributes.MAX_HEALTH, "heritage_green_health", -2.0 * Math.ceil(WARRIOR_GREEN_HEALTH / 2.0 * left),
@@ -1225,8 +1257,22 @@ public final class Heritage {
 
 	// ---- (0.7.106) earned heritages ------------------------------------------------------------------------------
 
-	/** Whether {@code player} has woken earned heritage {@code kind} (any heritage that isn't earned is always open). */
+	/** (Andy, 2026-12-24) The earned bloods anyone may be born to from their first life, woken or not. */
+	static final java.util.Set<Kind> FROM_THE_START = java.util.Set.of(Kind.SOLMERI);
+
+	/**
+	 * Whether {@code player} may be born to {@code kind}: any heritage that isn't earned, one open {@link #FROM_THE_START}, or an
+	 * earned one they have woken ({@link #woken}).
+	 */
 	public static boolean unlocked(Player player, Kind kind) {
+		return FROM_THE_START.contains(kind) || woken(player, kind);
+	}
+
+	/**
+	 * Whether {@code player} has woken earned heritage {@code kind} (one that isn't earned always counts). A blood open
+	 * {@link #FROM_THE_START} counts only once its deed is done, not for having been born to it.
+	 */
+	public static boolean woken(Player player, Kind kind) {
 		if (kind.brood) {
 			// (0.7.292) a goblin's or an orc's blood is never a player's
 			return false;
@@ -1235,7 +1281,7 @@ public final class Heritage {
 			return true;
 		}
 		// (0.7.501) a blood a player already has is theirs (a Bio-built from before it was earned keeps it)
-		if (kind == of(player)) {
+		if (kind == of(player) && !FROM_THE_START.contains(kind)) {
 			return true;
 		}
 		List<String> keys = player.getAttached(UNLOCKED);
@@ -1276,7 +1322,7 @@ public final class Heritage {
 	 * a toast the next time they respawn after a death ({@link #showWoken}).
 	 */
 	static void unlock(ServerPlayer player, Kind kind) {
-		if (!kind.earned || kind.brood || unlocked(player, kind)) {
+		if (!kind.earned || kind.brood || woken(player, kind)) {
 			return;
 		}
 		List<String> keys = new ArrayList<>(player.getAttachedOrElse(UNLOCKED, List.of()));

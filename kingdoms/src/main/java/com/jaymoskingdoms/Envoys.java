@@ -523,6 +523,10 @@ final class Envoys {
 
 	/** {@code from} sends an envoy to {@code to} with {@code kind}; null if it can't now (too many on the road, or one already). */
 	static @Nullable Mission dispatch(MinecraftServer server, Faction from, Faction to, Kind kind, boolean renew, @Nullable UUID sender) {
+		if (SolmereConquests.held(server, from.id()) || SolmereConquests.held(server, to.id())) {
+			// (a realm the Solmeri sit over treats with nobody)
+			return null;
+		}
 		if (book(server).missions().size() >= MISSIONS_MOST || outgoing(server, from.id()) != null || between(server, from.id(), to.id()) != null) {
 			return null;
 		}
@@ -858,6 +862,10 @@ final class Envoys {
 	/** The mission is answered: signed or refused, and the envoy turns for home. */
 	private static void answer(ServerLevel level, Mission m, @Nullable Villager v, Faction from, Faction to, Kind kind, boolean sign, String reason) {
 		MinecraftServer server = level.getServer();
+		if (SolmereConquests.held(server, from.id()) || SolmereConquests.held(server, to.id())) {
+			// (taken by the Solmeri while the envoy was on the road)
+			sign = false;
+		}
 		if (sign) {
 			Treaties.sign(server, from, to, kind, from.id());
 		}

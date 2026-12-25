@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #FIGHT}: follow, and go for whatever you strike or whatever strikes you.
  * <li>{@link #FREE}: as you were (MCA's "go about your day").
  * </ul>
+ * An iron golem you built takes them too ({@link GolemOrders}).
  * Only those who can fight do: MCA gives a guard, an archer or a hired blade the wits for it; a child never is sent at
  * anything. The order is saved on the villager; needs MCA.
  */
@@ -146,7 +147,40 @@ public final class Followers {
 			// (Night's Blood) a vampire's thrall, and their fledgling by night
 			|| Servants.ownedBy(villager, player) || Fledglings.heeds(villager, player)
 			// (Villager Legion pick r2) a townsperson who answered your call to arms, for the day
-			|| CallToArms.calledBy(villager, player);
+			|| CallToArms.calledBy(villager, player)
+			// (Andy's camp raid pick l2) the men a realm sent with you against a camp
+			|| CampRaids.ledBy(villager, player);
+	}
+
+	/**
+	 * Whether {@code e} goes where {@code player} goes and may climb into the back of their nanite boat (Jaymo's Powers'
+	 * {@code BoatRide}): a villager following them, or theirs under no order to stay put; not down, bound or in a fight.
+	 */
+	public static boolean ridesAlong(Entity e, ServerPlayer player) {
+		if (!e.isAlive() || Downed.isDowned(e)) {
+			return false;
+		}
+		if (!(e instanceof Villager v)) {
+			return e instanceof net.minecraft.world.entity.Mob m && Quips.companion(m, player);
+		}
+		if (Captives.bound(v) || Comrades.target(v) != null) {
+			return false;
+		}
+		Order order = v.getAttached(ORDER);
+		if (order != null && (order.kind() != FOLLOW && order.kind() != FIGHT && order.kind() != FREE)) {
+			return false;
+		}
+		return player.getUUID().equals(McaCompat.following(v)) || order != null && order.kind() == FIGHT && order.by().equals(player.getUUID())
+			|| Company.ownedBy(v, player) || RivalParties.hiredBy(v, player) || Loans.borrowedBy(v, player);
+	}
+
+	/** How near (blocks) a companion stands to lend their arms to what {@code player} lifts. */
+	private static final double LIFT_REACH = 4.0;
+
+	/** How many of {@code player}'s companions, and townsfolk they asked ({@link SnowHands}), stand by to help them lift something. */
+	public static int lifters(net.minecraft.world.entity.player.Player player) {
+		return player instanceof ServerPlayer owner ? owner.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			owner.getBoundingBox().inflate(LIFT_REACH), e -> e != owner && (ridesAlong(e, owner) || SnowHands.lends(e, owner))).size() : 0;
 	}
 
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */
@@ -166,6 +200,16 @@ public final class Followers {
 		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
 		ServerLevel level = player.level();
 		List<Villager> asked = new ArrayList<>();
+		if (target >= 0 && level.getEntity(target) instanceof net.minecraft.world.entity.animal.golem.IronGolem golem) {
+			double reach = Presence.reach(player, ONE_RANGE);
+			if (golem.distanceToSqr(player) <= reach * reach && GolemOrders.give(player, golem, kind)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.taken_one", golem.getDisplayName(),
+					Component.translatable("gui.jaymoskingdoms.followers.order." + kind)).withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
+		// (your golems near take it with the rest)
+		List<net.minecraft.world.entity.animal.golem.IronGolem> golems = target >= 0 ? List.of() : GolemOrders.giveAll(player, kind, Presence.reach(player, ALL_RANGE));
 		if (target >= 0) {
 			if (level.getEntity(target) instanceof Villager v && v.distanceToSqr(player) <= Presence.reach(player, ONE_RANGE) * Presence.reach(player, ONE_RANGE)) {
 				if (!takesOrders(v, player)) {
@@ -177,7 +221,7 @@ public final class Followers {
 		} else {
 			asked.addAll(level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(Presence.reach(player, ALL_RANGE)), v -> takesOrders(v, player) && Company.heeds(v, player)));
 		}
-		int taken = 0;
+		int taken = golems.size();
 		for (Villager v : asked) {
 			if ((kind == FOLLOW || kind == FIGHT) && Commandments.refusesCommand(v, player, "follow")) {
 				continue;
@@ -220,7 +264,7 @@ public final class Followers {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.none").withStyle(ChatFormatting.GRAY));
 		} else if (taken > 0) {
 			player.sendOverlayMessage(Component.translatable(taken == 1 ? "message.jaymoskingdoms.followers.taken_one" : "message.jaymoskingdoms.followers.taken",
-				asked.size() == 1 ? asked.getFirst().getDisplayName() : Component.literal(Integer.toString(taken)),
+				asked.size() == 1 && golems.isEmpty() ? asked.getFirst().getDisplayName() : asked.isEmpty() && golems.size() == 1 ? golems.getFirst().getDisplayName() : Component.literal(Integer.toString(taken)),
 				Component.translatable("gui.jaymoskingdoms.followers.order." + kind)).withStyle(ChatFormatting.GOLD));
 		}
 	}

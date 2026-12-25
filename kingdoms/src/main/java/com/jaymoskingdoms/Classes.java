@@ -706,7 +706,7 @@ public final class Classes {
 			case WARLOCK -> List.of(new ItemStack(Warlocks.SEAL), new ItemStack(Arcana.SCROLL_ARCANE), new ItemStack(Items.LEATHER_CHESTPLATE),
 				new ItemStack(Items.BOOK), new ItemStack(Items.AMETHYST_SHARD));
 			// (s6: "an iron hatchet ... and the dagger") the crafters keep the dagger and carry a hatchet too
-			case TINKERER -> List.of(any(1, "jaymospowers:tool_station", "minecraft:crafting_table"), any(1, "jaymospowers:iron_dagger", "minecraft:iron_pickaxe"),
+			case TINKERER -> List.of(any(1, "tconstruct:tinker_station", "minecraft:crafting_table"), any(1, "jaymospowers:iron_dagger", "minecraft:iron_pickaxe"),
 				any(1, "jaymospowers:iron_hatchet", "minecraft:iron_axe"), new ItemStack(Items.GOLDEN_BOOTS), new ItemStack(Items.SHIELD), new ItemStack(Items.REDSTONE));
 			case ARTIFICER -> List.of(any(1, "jaymospowers:iron_dagger", "minecraft:iron_sword"), any(1, "jaymospowers:iron_hatchet", "minecraft:iron_axe"),
 				new ItemStack(Items.AMETHYST_SHARD, 8), new ItemStack(Items.GLASS_BOTTLE, 6),

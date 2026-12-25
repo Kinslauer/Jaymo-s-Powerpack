@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/restoration_staff_shape_plain",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/wooden_restoration_staff"
+  }
+}

@@ -1,7 +1,6 @@
 package com.jaymospowers.armory;
 
-import com.jaymospowers.combat.Shields;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.freerun.Freerun;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -32,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Staff block:</b> a quarterstaff held up (right mouse) blocks blows from the front like a shield, over a
  * narrower arc, wearing the staff. A wind sorcerer's right mouse stays the Staff Vault.</li>
  * </ul>
- * All of it rides on the item itself, so a weapon forged at the Tool Station does the same.
+ * All of it rides on the item itself, so a weapon forged at the Tinker Station does the same.
  */
 public final class ArmoryHits {
 	/** Chance a hit stuns: cudgels, flanged maces; and for how long (ticks). */
@@ -67,7 +66,7 @@ public final class ArmoryHits {
 			if (WeaponKind.of(held) == WeaponKind.MACE && entity.isAlive()) {
 				entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MACE_SLOW_TICKS, MACE_SLOW_LEVEL), attacker);
 			}
-			if (Shields.hooks(held) && entity.isAlive() && dragsDown(entity)) {
+			if (hooks(held) && entity.isAlive() && dragsDown(entity)) {
 				Vec3 v = entity.getDeltaMovement();
 				entity.setDeltaMovement(v.x, -HOOK_DRAG_DOWN, v.z);
 				entity.syncVelocity = true;
@@ -103,5 +102,12 @@ public final class ArmoryHits {
 		Identifier id = BuiltInRegistries.ITEM.getKey(held.getItem());
 		return id.getNamespace().equals("jaymospowers") && id.getPath().endsWith("_glaive")
 			|| id.getNamespace().equals("weaponmod") && id.getPath().startsWith("halberd");
+	}
+
+	/** A hooked blade (a scythe, a billhook, a gutting hook): it drags what it strikes down out of the air. */
+	static boolean hooks(ItemStack weapon) {
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().toLowerCase(java.util.Locale.ROOT);
+		return path.contains("scythe") || path.contains("billhook") || path.contains("bill_hook") || path.equals("bill") || path.endsWith("_bill")
+			|| path.contains("gutting_hook");
 	}
 }

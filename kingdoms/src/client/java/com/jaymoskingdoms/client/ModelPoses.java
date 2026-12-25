@@ -13,10 +13,12 @@ public final class ModelPoses {
 
 	/** After {@code model.setupAnim(state)}: the pulls, swings and reshapes over it, in order. */
 	public static void after(Model<?> model, Object state) {
+		GolemGearModel.pose(model, state);
 		PullerPose.apply(model, state);
 		PickpocketPose.apply(model, state);
 		BioAbsorbPose.apply(model, state);
 		TreePushPose.apply(model, state);
+		LogCarryPose.apply(model, state);
 		BloodGrabPose.apply(model, state);
 		RubberEngulf.apply(model, state);
 		// (0.7.457) Andy: "still having a problem with the way the character is drawn on the start path screen". A Bio-built's
@@ -36,6 +38,7 @@ public final class ModelPoses {
 		TavernDancePose.apply(model, state);
 		CaptivePose.apply(model, state);
 		PastimePose.apply(model, state);
+		com.jaymoskingdoms.client.sailing.DeckPose.apply(model, state);
 		FeignPose.apply(model, state);
 		WaryPose.apply(model, state);
 		WatchPose.apply(model, state);

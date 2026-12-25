@@ -25,7 +25,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
  * <p>
  * <b>Dragon bone</b>, one item a breath: ember (fire), rime (frost), venom (acid) and storm. Each is a Tinkering material
  * of its own ({@link TinkerMaterial#EMBER_DRAGON_BONE} and the rest), shaped at the Part Builder like bone, and keeps
- * the breath as its trait ({@link TraitEffects}).
+ * the breath as its trait ({@link Trait}).
  * <p>
  * <b>Dragon hide</b> makes the dragonhide round shield: a round shield like the Armory's ({@link #SHIELD_DURABILITY}),
  * that cannot burn and, while it is raised, lets no fire of any kind through, from any side, and puts its holder out.
@@ -41,10 +41,10 @@ public final class GreatParts {
 	}
 
 	public static void init() {
-		EMBER_BONE = bone("ember_dragon_bone", TinkerMaterial.EMBER_DRAGON_BONE);
-		RIME_BONE = bone("rime_dragon_bone", TinkerMaterial.RIME_DRAGON_BONE);
-		VENOM_BONE = bone("venom_dragon_bone", TinkerMaterial.VENOM_DRAGON_BONE);
-		STORM_BONE = bone("storm_dragon_bone", TinkerMaterial.STORM_DRAGON_BONE);
+		EMBER_BONE = bone("ember_dragon_bone");
+		RIME_BONE = bone("rime_dragon_bone");
+		VENOM_BONE = bone("venom_dragon_bone");
+		STORM_BONE = bone("storm_dragon_bone");
 		HIDE = item("dragon_hide", new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id("dragonhide_round_shield"));
 		SHIELD = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).durability(SHIELD_DURABILITY).rarity(Rarity.RARE)
@@ -64,10 +64,8 @@ public final class GreatParts {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(GreatParts::shrugOff);
 	}
 
-	private static Item bone(String id, TinkerMaterial material) {
-		Item item = item(id, new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
-		TinkerMaterial.own(material, 1, item);
-		return item;
+	private static Item bone(String id) {
+		return item(id, new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
 	}
 
 	private static Item item(String id, Item.Properties properties) {

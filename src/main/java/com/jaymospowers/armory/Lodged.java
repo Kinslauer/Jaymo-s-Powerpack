@@ -1,7 +1,6 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.BodyPart;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -99,7 +98,7 @@ public final class Lodged {
 	public static final int HEAD = 0, ARM = 1, LEG = 2, TRUNK = 3;
 	/** Words in an item's name that make a thrown weapon bite and stay in (besides the axes). */
 	static final String[] BITING_WORDS = {"dagger", "knife", "kunai", "hatchet", "cleaver", "tomahawk", "throwing_axe", "throwing_star",
-		"shuriken", "sickle", "claw_hammer"};
+		"shuriken", "sickle", "claw_hammer", "throwing_stick"};
 	/** Words for a point or an edge in a weapon's name, for those {@code Dismember.blade} doesn't know by tag (unless it's blunt). */
 	static final String[] POINT_WORDS = {"spear", "javelin", "pike", "lance", "trident", "harpoon", "dart", "glaive", "halberd", "scythe",
 		"sword", "blade", "katana", "rapier", "sabre", "saber", "scimitar", "machete", "dirk", "stiletto", "tanto", "shiv"};
@@ -378,6 +377,10 @@ public final class Lodged {
 	 * (an armour stand).
 	 */
 	public static boolean stickThrown(Entity thrown, LivingEntity body, ItemStack weapon, Vec3 hit, Vec3 way) {
+		if (thrown.isRemoved()) {
+			// (something took it as it struck: a throwing stick stakes a vampire, Jaymo's Kingdoms' Stakes)
+			return true;
+		}
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || !biting(weapon) || weapon.is(ItemTags.ARROWS)
 			|| body instanceof net.minecraft.world.entity.decoration.ArmorStand
 			|| body instanceof Player player && (player.isCreative() || player.isSpectator()) || stuck(body).size() >= MOST) {
@@ -546,34 +549,4 @@ public final class Lodged {
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, mob.getX(), mob.getY(0.6), mob.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
 	}
 
-	/**
-	 * A finisher's killing stroke landed: the blade may stay in the body, left standing in it where it falls, until
-	 * {@code player} takes it.
-	 */
-	public static void killingStroke(ServerLevel level, ServerPlayer player, LivingEntity body, Finishers.Kind kind) {
-		float chance = switch (kind) {
-			case SWORD -> RUN_THROUGH;
-			case IMPALE -> STAB_THROUGH;
-			case AXE -> EXECUTIONER;
-			default -> 0.0F;
-		};
-		ItemStack weapon = player.getMainHandItem();
-		if (chance <= 0.0F || weapon.isEmpty() || player.isCreative()) {
-			return;
-		}
-		int kills = player.getAttachedOrElse(KILLS, 0);
-		player.setAttached(KILLS, kills + 1);
-		if (level.getRandom().nextFloat() >= chance / (1.0F + kills / (float) EXPERIENCE)) {
-			return;
-		}
-		ThrownWeapon stuck = new ThrownWeapon(level, player, weapon.copy());
-		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		stuck.pickup = AbstractArrow.Pickup.ALLOWED;
-		stuck.spent();
-		stuck.setPos(body.getX(), body.getY() + body.getBbHeight() * 0.5 + 0.6, body.getZ());
-		stuck.setDeltaMovement(0.0, -1.0, 0.0);
-		level.addFreshEntity(stuck);
-		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.9F, 0.6F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.lodged.stuck", weapon.getHoverName()).withStyle(ChatFormatting.GRAY));
-	}
 }

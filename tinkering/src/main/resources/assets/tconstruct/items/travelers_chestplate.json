@@ -1,0 +1,49 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/travelers/chestplate_broken",
+          "parts": [
+            {
+              "name": "cuirass",
+              "index": 1
+            },
+            {
+              "name": "metal",
+              "index": 0
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:travelers/vest_broken",
+            "tconstruct:travelers/vest",
+            "tconstruct:armor/chestplate"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/travelers_chestplate",
+      "parts": [
+        {
+          "name": "cuirass",
+          "index": 1
+        },
+        {
+          "name": "metal",
+          "index": 0
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:travelers/vest",
+        "tconstruct:armor/chestplate"
+      ]
+    }
+  }
+}

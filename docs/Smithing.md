@@ -11,7 +11,7 @@ Code: `tinkering/smithing/` (server) and `client/tinkering/smithing/`. Tuning nu
 - Hot metal goes cold `HotMetal.COOL_TICKS` (60 s) after it leaves the fire: a Hot Ingot turns back into its ingot.
 - Carrying anything hot with no tongs in either hand sets you alight. With tongs, they lose 1 durability every 2 s.
   Fire Resistance, creative and Emberborn (bare hands) are spared.
-- Tongs: wooden (crafted: planks and sticks), iron and steel (forged: Tongs Jaws at the Tool Station).
+- Tongs: wooden (crafted: planks and sticks), iron and steel (forged: Tongs Jaws at the Tinker Station).
 
 ## The Smithing Anvil
 - Sneak-use a smithing hammer on a vanilla anvil to turn it into a Smithing Anvil.
@@ -21,7 +21,7 @@ Code: `tinkering/smithing/` (server) and `client/tinkering/smithing/`. Tuning nu
   zones shrink and the arrow speeds up each blow; harder metals (steel) shrink them faster. A dagger takes 3 blows, a
   claymore 8.
 - If the metal goes cold before you finish, take the blank back to the hearth; the blows struck so far stay on it.
-- Hammers: copper (its head casts, so there is always a first hammer) and steel, both forged at the Tool Station.
+- Hammers: copper (its head casts, so there is always a first hammer) and steel, both forged at the Tinker Station.
 
 ## Grades
 | Grade | Durability | Attack | Attack speed | Mining speed | Armour |
@@ -34,7 +34,7 @@ Code: `tinkering/smithing/` (server) and `client/tinkering/smithing/`. Tuning nu
 
 Average score per blow (perfect 1, good 0.6, miss 0): 0.9 Perfect, 0.72 Expert, 0.45 Well, below that Poor. An
 all-perfect forging rolls Masterwork 15% of the time (gold name, glint). The head's grade carries onto the tool made
-from it at the Tool Station.
+from it at the Tinker Station.
 
 ## Wider smithing (code: `Wear`, `GradedLoot`, `Provenance`, `ArmourForging`, `SmithingWider`)
 - **Broken, not gone.** A graded weapon, tool or armour piece that would break stays at its last point of durability
@@ -54,7 +54,7 @@ from it at the Tool Station.
   the perfect zone by `Provenance.JOURNEYMAN_BONUS` (1.0) / `MASTER_BONUS` (2.0). Each finished forging counts as one
   "forge" order for a smith's job in a town (Kingdoms: `Careers`, "Hammer out N pieces at a smithing anvil").
 - **Armour.** Iron, gold and copper helmets, chestplates, leggings and boots are hammered for 5/8/7/4 ingots (blows
-  scale with ingots). Their grid recipes are switched off (`tools/tinkering_assets.py` `OFF_ARMOUR`); diamond and
+  scale with ingots). Their grid recipes are switched off in `data/minecraft/recipe`; diamond and
   chainmail armour stay loot-only. No steel armour exists in the pack yet.
 
 ## Finishing, casting and blueprints
@@ -63,8 +63,8 @@ Code: `Finishing` (entry point, polish, hone), `CastRules`, `Quenching`, `SmithT
 
 ### Hammer-only heads and casting
 - Claymore, broadsword, longsword, katana, ninjato, war scythe, glaive and halberd heads, and metal Broad Blades and Large Plates,
-  can no longer be cast: no cast is made from them and nothing pours into their casts (`Melting.tableResult` runs through
-  `CastRules.adjust`). Tooltip: "Too long to cast; hammer it on a Smithing Anvil". Stone ones are still shaped at the Part Builder.
+  can no longer be cast: no cast is made from them and nothing pours into their casts (Tinkers' casting asks
+  `CastRules`). Tooltip: "Too long to cast; hammer it on a Smithing Anvil". Stone ones are still shaped at the Part Builder.
   Every other metal head can be cast or hammered.
 - The katana and ninjato blades are hammered only from **folded steel** (`FoldedSteel`, `WeaponParts.Kind.folded()`): Folded Steel Ingots come
   from Kingdoms' `BlossomSteel` (Mohknee's iron sand, bloom, six folds). They heat, hammer and melt as steel (steel hammer, iron
@@ -74,7 +74,7 @@ Code: `Finishing` (entry point, polish, hone), `CastRules`, `Quenching`, `SmithT
   it are one grade lower (a cast of a Well head pours Poor heads). Graded heads don't stack with ungraded ones.
 
 ### Quenching
-- A freshly hammered head is hot (`HEATED_AT`) and the Tool Station refuses it ("Quench it first").
+- A freshly hammered head is hot (`HEATED_AT`) and the Tinker Station refuses it ("Quench it first").
 - Use a hot item on a water cauldron (loses one level), on a water source block, or aim at a water source and use it: hiss and
   steam, the heat is gone. A Hot Ingot dipped becomes a plain ingot; a forging blank loses its heat (reheat it to carry on).
 - Our twist: a graded head left to cool in air (60 s, in your pack or on the anvil) comes out one grade lower.
@@ -93,7 +93,7 @@ Code: `Finishing` (entry point, polish, hone), `CastRules`, `Quenching`, `SmithT
   piece is taken off. It drops itself when mined.
 
 ### Tiers
-- Metals with a forging difficulty of 1.25 or more (steel, slimesteel) need an iron Smithing Anvil and a steel Smithing Hammer
+- Metals with a forging difficulty of 1.25 or more (steel, slimesteel and the like) need an iron Smithing Anvil and a steel Smithing Hammer
   in the main hand.
 
 ### Blueprints and the Drafting Table
@@ -127,7 +127,7 @@ Code: `Finishing` (entry point, polish, hone), `CastRules`, `Quenching`, `SmithT
   lingering potion slot, and the result. Shift-click the result to make up to 16 sets.
 - Flint + stick + feather: 4 arrows. An **iron or steel nugget** for the head: 4 iron or steel arrows
   (`TieredArrowItem.Tier`: 2.6 and 3.2 base damage, a vanilla arrow's is 2). Any Tinkers arrow head, shaft or fletching
-  (flint, stick and feather stand in for the rest) makes a Tinkers arrow, 4 at a time, as at the Tool Station.
+  (flint, stick and feather stand in for the rest) makes a Tinkers arrow, 4 at a time, as at the Tinker Station.
 - A **lingering potion** in the potion slot turns the arrows of a flint-stick-feather set into **lingering arrows** (4), or
   dips up to 8 plain arrows put in the head slot (the bottle comes back). A lingering arrow hits like a tipped arrow and
   bursts into a small cloud of its potion where it lands (`LingeringArrow`: radius 1.75, 10 s); the arrow is spent.

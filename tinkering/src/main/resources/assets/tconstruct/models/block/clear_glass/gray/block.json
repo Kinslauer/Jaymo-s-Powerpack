@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "tconstruct:block/clear_stained_glass",
+    "down_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "particle": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "up_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "north_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "south_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "west_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c",
+    "east_tinted": "tconstruct:block/tinted/clear_stained_glass_4c4c4c"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down_tinted",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up_tinted",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north_tinted",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south_tinted",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west_tinted",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east_tinted",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

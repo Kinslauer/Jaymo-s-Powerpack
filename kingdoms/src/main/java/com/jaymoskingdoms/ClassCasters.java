@@ -41,7 +41,7 @@ public final class ClassCasters {
 			"hold", "suggestion", "geas", "counterspell", "dispel", "grease", "find_magic", "identify", "whispers", "blight",
 			"glass_shards", "glass_spires", "glass_skin", "molten_glass", "fire_ring", "fire_pillars", "fire_lance", "black_flame")));
 		BORN.put(PlayerClass.CLERIC, Set.of("dispel", "identify", "create_food", "purify_food"));
-		BORN.put(PlayerClass.DRUID, Set.of("speak_animals", "control_weather", "plant_growth", "moonbeam", GreenReturn.SPELL));
+		BORN.put(PlayerClass.DRUID, Set.of("speak_animals", "control_weather", "plant_growth", "moonbeam", GreenReturn.SPELL, BeastSwarm.SPELL));
 	}
 
 	private ClassCasters() {

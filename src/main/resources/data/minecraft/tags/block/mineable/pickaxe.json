@@ -1,12 +1,5 @@
 {
   "values": [
-    "jaymospowers:seared_bricks",
-    "jaymospowers:seared_glass",
-    "jaymospowers:smeltery_controller",
-    "jaymospowers:seared_drain",
-    "jaymospowers:seared_faucet",
-    "jaymospowers:casting_table",
-    "jaymospowers:casting_basin",
     "jaymospowers:silver_ore",
     "jaymospowers:deepslate_silver_ore",
     "jaymospowers:raw_silver_block",
@@ -17,7 +10,6 @@
     "jaymospowers:dead_rig",
     "jaymospowers:fallen_rig",
     "jaymospowers:forge_hearth",
-    "jaymospowers:steel_block",
     "jaymospowers:holystone",
     "jaymospowers:mossy_holystone",
     "jaymospowers:holystone_bricks",
@@ -119,7 +111,6 @@
     "jaymospowers:faded_holystone_pillar",
     "jaymospowers:faded_holystone_keystone",
     "jaymospowers:altar",
-    "jaymospowers:tool_forge",
     "jaymospowers:ward_stone",
     "jaymospowers:crucible",
     "jaymospowers:alembic",
@@ -149,7 +140,6 @@
     "jaymospowers:updraft_vent",
     "jaymospowers:heart_crystal_ore",
     "jaymospowers:heart_crystal_ore_deepslate",
-    "jaymospowers:cobalt_ore",
     "jaymospowers:eden_mossy_stone",
     "jaymospowers:gravilite_block",
     "jaymospowers:gravilite_lantern",
@@ -162,14 +152,6 @@
     "jaymospowers:nether_sulphur_ore",
     "jaymospowers:saltpetre_ore",
     "jaymospowers:sandstone_saltpetre_ore",
-    "jaymospowers:seared_tank",
-    "jaymospowers:seared_melter",
-    "jaymospowers:seared_channel",
-    "jaymospowers:scorched_bricks",
-    "jaymospowers:scorched_glass",
-    "jaymospowers:foundry_controller",
-    "jaymospowers:scorched_drain",
-    "jaymospowers:scorched_alloyer",
     "jaymospowers:tin_ore",
     "jaymospowers:deepslate_tin_ore",
     "jaymospowers:raw_tin_block",
@@ -288,6 +270,8 @@
     "jaymospowers:smouldering_ground",
     "jaymosnanites:nanite_digger",
     "jaymospowers:verglas_block",
-    "jaymosnanites:nanite_chamber"
+    "jaymosnanites:nanite_chamber",
+    "jaymosnanites:sentry_eye",
+    "jaymosnanites:cube_cache"
   ]
 }

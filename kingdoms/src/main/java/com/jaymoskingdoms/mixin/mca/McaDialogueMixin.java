@@ -195,6 +195,14 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.FarPlaces.ANSWER.equals(answer) && Languages.understands(player, villager)
+			&& com.jaymoskingdoms.FarPlaces.offers(player, villager)) {
+			// a far place: the way to the island cathedral asked, or the way to Ernmore sold
+			villager.sendChatMessage(com.jaymoskingdoms.FarPlaces.answer(player, villager), player);
+			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.HavenGates.VOUCH_ANSWER.equals(answer) && Languages.understands(player, villager)
 			&& com.jaymoskingdoms.HavenGates.offers(player, villager)) {
 			// (0.7.438) asked to vouch for a human at their haven's gate: a token, if they think well enough of you
@@ -327,6 +335,14 @@ abstract class McaDialogueMixin {
 				Tails.explain(player, villager);
 			}
 			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.TakenHome.ANSWER.equals(answer)) {
+			// (Andy 2026-12-25) you tell them you were taken: they hear you out on the talk screen (TakenHome)
+			if (!com.jaymoskingdoms.TakenHome.tellInTalk(player, villager)) {
+				villager.getInteractions().stopInteracting();
+			}
 			ci.cancel();
 			return;
 		}
@@ -659,6 +675,13 @@ abstract class McaDialogueMixin {
 				villager.sendChatMessage(Introductions.askName(player, villager), player);
 			}
 			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.SolmeriKin.WHERE.equals(answer)) {
+			// a Solmeri husband or wife: home with you, or back to Solmere
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.SolmeriKin.move(player, villager);
 			ci.cancel();
 			return;
 		}

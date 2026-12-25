@@ -82,7 +82,7 @@ public final class ZFighterAirSlam {
 
 	/** How far a catch in the air reaches: a grapple's, and a lunge more. */
 	static double reach(LivingEntity foe) {
-		return com.jaymospowers.combat.Seize.RANGE + CATCH_EXTRA + foe.getBbWidth() * 0.5;
+		return 2.0 + CATCH_EXTRA + foe.getBbWidth() * 0.5;
 	}
 
 	public static boolean diving(ServerPlayer player) {
@@ -199,7 +199,6 @@ public final class ZFighterAirSlam {
 			ZFighterPower.Live live = ZFighterPower.live(player);
 			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.4, at.z, 24, 0.6, 0.4, 0.6, 0.25);
 			ZFighterSenses.impactFrame(level, at);
-			com.jaymospowers.combat.Flourish.add(player, 18 + chases * 6);
 			live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + 8.0F);
 			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
 		}

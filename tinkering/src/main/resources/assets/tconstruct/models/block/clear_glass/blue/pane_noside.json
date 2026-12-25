@@ -1,0 +1,33 @@
+{
+  "parent": "tconstruct:block/template/pane/noside",
+  "textures": {
+    "pane": "tconstruct:block/clear_stained_glass",
+    "pane_tinted": "tconstruct:block/tinted/clear_stained_glass_334cb2",
+    "particle": "tconstruct:block/tinted/clear_stained_glass_334cb2"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            0,
+            7,
+            16
+          ],
+          "texture": "#pane_tinted"
+        }
+      }
+    }
+  ]
+}

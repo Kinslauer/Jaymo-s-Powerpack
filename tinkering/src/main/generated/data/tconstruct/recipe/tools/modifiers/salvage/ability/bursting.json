@@ -1,0 +1,14 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:bursting",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      "#tconstruct:modifiable/armor/chestplate",
+      "#tconstruct:modifiable/shields"
+    ]
+  }
+}

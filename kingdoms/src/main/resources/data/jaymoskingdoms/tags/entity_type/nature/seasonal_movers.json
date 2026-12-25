@@ -24,6 +24,7 @@
   {
    "id": "naturalist:zebra",
    "required": false
-  }
+  },
+  "jaymoskingdoms:forest_reindeer"
  ]
 }

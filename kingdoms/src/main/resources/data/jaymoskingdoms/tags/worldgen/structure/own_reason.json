@@ -184,6 +184,30 @@
     {
       "id": "structures:end_ship",
       "required": false
+    },
+    {
+      "id": "castleshift:castle",
+      "required": false
+    },
+    {
+      "id": "superfort:hill_castle",
+      "required": false
+    },
+    {
+      "id": "superfort:hill_town_nw",
+      "required": false
+    },
+    {
+      "id": "superfort:hill_town_ne",
+      "required": false
+    },
+    {
+      "id": "superfort:hill_town_sw",
+      "required": false
+    },
+    {
+      "id": "superfort:hill_town_se",
+      "required": false
     }
   ]
 }

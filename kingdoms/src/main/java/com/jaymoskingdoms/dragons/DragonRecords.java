@@ -132,7 +132,7 @@ public final class DragonRecords {
 		}
 		for (Heritage.Kind kind : Heritage.Kind.values()) {
 			// (0.7.490) not the Hollow: dying once to the undead is no deed a dragon heeds
-			if (kind.earned && kind != Heritage.Kind.HOLLOW && Heritage.unlocked(player, kind)) {
+			if (kind.earned && kind != Heritage.Kind.HOLLOW && Heritage.woken(player, kind)) {
 				return true;
 			}
 		}

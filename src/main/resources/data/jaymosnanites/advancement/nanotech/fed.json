@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:diamond"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.fed"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.fed.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

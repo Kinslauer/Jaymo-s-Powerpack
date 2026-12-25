@@ -1,0 +1,35 @@
+{
+ "area": "area/va_agn",
+ "origin": [
+  -230,
+  -64,
+  -485
+ ],
+ "box": [
+  -190,
+  220,
+  -446,
+  -32
+ ],
+ "bottom": 1,
+ "top": 254,
+ "ground": 4,
+ "id": "jaymoskingdoms:download/agnoia/",
+ "name": "agnoia",
+ "out": "out/agnoia",
+ "chunk_entities": [
+  "/tmp/svz/va_agn/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "sea": 3,
+ "land": true,
+ "island": 300,
+ "not_built": "bedrock|blue_stained_glass|cyan_terracotta|stone|dirt|grass_block",
+ "swap": {
+  "bedrock": "stone",
+  "blue_stained_glass": "air"
+ },
+ "hollow": true,
+ "shell": 2
+}

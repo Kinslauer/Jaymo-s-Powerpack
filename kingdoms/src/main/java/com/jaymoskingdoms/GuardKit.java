@@ -138,7 +138,7 @@ public final class GuardKit {
 	/** A kit's places: the four armour slots, the hands, then the harness. */
 	private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	private static final ArmorType[] TYPES = {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS};
-	private static final int MAINHAND = 4, OFFHAND = 5, HARNESS = 6, SIZE = HARNESS + Harness.SLOTS;
+	static final int MAINHAND = 4, OFFHAND = 5, HARNESS = 6, SIZE = HARNESS + Harness.SLOTS;
 
 	/** Tin ingots by the common tag (Jaymo's Powers makes them; no code dependency). */
 	private static final TagKey<Item> TIN_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/tin"));
@@ -385,11 +385,11 @@ public final class GuardKit {
 		if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR || !(villager instanceof Mob m) || !(villager.level() instanceof ServerLevel level)) {
 			return stack;
 		}
-		ItemStack order = FantasyArmorCompat.issue(villager, slot);
+		Faction f = serves(villager);
+		ItemStack order = f != null && FarRealms.issued(level, f, villager, index(slot)) != null ? null : FantasyArmorCompat.issue(villager, slot);
 		if (order != null) {
 			return order;
 		}
-		Faction f = serves(villager);
 		Kit kit = villager.getAttached(KIT);
 		if (f == null) {
 			return stack;
@@ -632,6 +632,12 @@ public final class GuardKit {
 		List<ItemStack> out = new ArrayList<>(Collections.nCopies(SIZE, ItemStack.EMPTY));
 		for (int i = 0; i < SIZE; i++) {
 			ItemStack held = keep ? had.piece(i) : ItemStack.EMPTY;
+			// (a few realms arm their own from a store of theirs: FarRealms. A gunner keeps his gun, and archers their own kit)
+			ItemStack fixed = c.is(ARCH) || c.is(GUN) && (i == MAINHAND || i == OFFHAND) ? null : FarRealms.issued(c.level(), c.f(), m, i);
+			if (fixed != null) {
+				out.set(i, i >= HARNESS && Harness.wasTaken(m, Harness.Slot.values()[i - HARNESS]) ? ItemStack.EMPTY : fixed);
+				continue;
+			}
 			if (i < ARMOUR.length) {
 				ItemStack piece = marked(c, choose(c, armour(c, i, given[i]), held, given[i], spoils, leather(c, i, given[i])));
 				// (no gold helm on a guard, kept or taken from the spoils: HeraldryWear.helmFinish)

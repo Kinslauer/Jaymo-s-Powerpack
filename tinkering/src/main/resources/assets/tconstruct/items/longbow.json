@@ -1,0 +1,561 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/pulling_1",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/1",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -3.0,
+              -4.0
+            ],
+            "large_offset": [
+              -2.0,
+              -2.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 0.6
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/pulling_2",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/2",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -2.0,
+              -3.0
+            ],
+            "large_offset": [
+              0.0,
+              0.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 1,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/pulling_3",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/3",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -1.0,
+              -2.0
+            ],
+            "large_offset": [
+              1.0,
+              1.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/blocking",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.05
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/blocking_1",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/1",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -3.0,
+              -4.0
+            ],
+            "large_offset": [
+              -2.0,
+              -2.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 0.6
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/blocking_2",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/2",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -2.0,
+              -3.0
+            ],
+            "large_offset": [
+              0.0,
+              0.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2,
+          "tconstruct:charge": 1.0
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/blocking_3",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/3",
+            "tconstruct:longbow"
+          ],
+          "ammo": {
+            "flip": true,
+            "left": true,
+            "small_offset": [
+              -1.0,
+              -2.0
+            ],
+            "large_offset": [
+              1.0,
+              1.0
+            ],
+            "component": "tconstruct:drawback_ammo"
+          },
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/longbow/broken",
+          "parts": [
+            {
+              "name": "limb_bottom",
+              "index": 0
+            },
+            {
+              "name": "limb_top",
+              "index": 1
+            },
+            {
+              "name": "bowstring",
+              "index": 3
+            },
+            {
+              "name": "grip",
+              "index": 2
+            }
+          ],
+          "large": true,
+          "large_offset": [
+            -7,
+            9
+          ],
+          "modifier_maps": [
+            "tconstruct:longbow/broken",
+            "tconstruct:longbow"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              180
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              4,
+              -4,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/longbow",
+      "parts": [
+        {
+          "name": "limb_bottom",
+          "index": 0
+        },
+        {
+          "name": "limb_top",
+          "index": 1
+        },
+        {
+          "name": "bowstring",
+          "index": 3
+        },
+        {
+          "name": "grip",
+          "index": 2
+        }
+      ],
+      "large": true,
+      "large_offset": [
+        -7,
+        9
+      ],
+      "modifier_maps": [
+        "tconstruct:longbow"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          180
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          4,
+          -4,
+          0
+        ]
+      }
+    }
+  }
+}

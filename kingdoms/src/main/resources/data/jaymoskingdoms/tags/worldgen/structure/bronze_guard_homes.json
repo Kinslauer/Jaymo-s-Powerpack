@@ -1,0 +1,36 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:stronghold",
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid",
+    "minecraft:trail_ruins",
+    "minecraft:trial_chambers",
+    "minecraft:ancient_city",
+    "minecraft:ocean_ruin_warm",
+    {
+      "id": "#jaymoskingdoms:old_cities",
+      "required": false
+    },
+    {
+      "id": "#jaymoskingdoms:deep_towns",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stormborn_tomb",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:portal_ruins_forest",
+      "required": false
+    },
+    {
+      "id": "graveyard:ruins",
+      "required": false
+    },
+    {
+      "id": "graveyard:crypt",
+      "required": false
+    }
+  ]
+}

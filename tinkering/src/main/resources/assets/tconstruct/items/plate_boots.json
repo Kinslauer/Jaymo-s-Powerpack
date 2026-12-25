@@ -1,0 +1,49 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/armor/plate/boots_broken",
+          "parts": [
+            {
+              "name": "plating",
+              "index": 0
+            },
+            {
+              "name": "maille",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:plate/boots_broken",
+            "tconstruct:plate/boots",
+            "tconstruct:armor/boots"
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/plate_boots",
+      "parts": [
+        {
+          "name": "plating",
+          "index": 0
+        },
+        {
+          "name": "maille",
+          "index": 1
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:plate/boots",
+        "tconstruct:armor/boots"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 270,
+      "tag": "c:molten_bronze"
+    },
+    {
+      "amount": 250,
+      "tag": "c:molten_ash"
+    }
+  ],
+  "result": {
+    "amount": 360,
+    "tag": "c:molten_ash_bronze"
+  },
+  "temperature": 1100
+}

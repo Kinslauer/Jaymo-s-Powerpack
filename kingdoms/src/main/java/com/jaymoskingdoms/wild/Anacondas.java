@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.wild;
 
+import com.jaymoskingdoms.FarBiomes;
 import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -180,7 +181,7 @@ public final class Anacondas {
 		for (int ring = RIVER_REACH / 2; ring <= RIVER_REACH; ring += RIVER_REACH / 2) {
 			for (int dx = -1; dx <= 1; dx++) {
 				for (int dz = -1; dz <= 1; dz++) {
-					if ((dx != 0 || dz != 0) && jungle(level.getBiome(pos.offset(dx * ring, 0, dz * ring)))) {
+					if ((dx != 0 || dz != 0) && jungle(FarBiomes.at(level, pos.offset(dx * ring, 0, dz * ring)))) {
 						return true;
 					}
 				}

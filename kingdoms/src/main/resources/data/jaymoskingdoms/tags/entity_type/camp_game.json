@@ -26,6 +26,10 @@
     {
       "id": "cubeanimals:reindeer",
       "required": false
-    }
+    },
+    "jaymoskingdoms:fallow_deer",
+    "jaymoskingdoms:whitetail_deer",
+    "jaymoskingdoms:forest_reindeer",
+    "jaymoskingdoms:musk_deer"
   ]
 }

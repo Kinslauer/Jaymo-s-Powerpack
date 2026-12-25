@@ -231,13 +231,10 @@ public final class Wounds {
 		Revival.register();
 		Limbo.register();
 		// (0.19.20) hostiles walk up and finish a downed player off, filmed for them
-		MobExecutions.register();
 		// (0.15.82) up from the downed, but battered
 		Battered.register();
 		// (0.18.71) tripped by a bolas: a leg broken, face down on the ground a while
 		Tripped.register();
-		// (0.15.98) finishing the downed off, one move for each kind of weapon
-		com.jaymospowers.core.finisher.Finishers.register();
 		Pain.register();
 		// (survival picks) a night's sleep heals every part
 		PartStrain.register();
@@ -778,8 +775,8 @@ public final class Wounds {
 	 */
 	public static float takeHit(LivingEntity victim, DamageSource source, float amount, float vanilla) {
 		// (Andy's Kingdom Come pick m4) a waster's blow bruises: a share of it, never the last of the health
-		if (amount > EPS && com.jaymospowers.combat.Wasters.blow(source)) {
-			float soft = com.jaymospowers.combat.Wasters.soften(victim, amount);
+		if (amount > EPS && Wasters.blow(source)) {
+			float soft = Wasters.soften(victim, amount);
 			vanilla += amount - soft;
 			amount = soft;
 		}
@@ -869,13 +866,13 @@ public final class Wounds {
 		float loss = hit.loss();
 		BodyPart landed = hit.landed();
 		Entity by = source.getEntity();
-		if (com.jaymospowers.combat.Wasters.blow(source)) {
+		if (Wasters.blow(source)) {
 			// (Andy's Kingdom Come pick m4) a waster's blow: a bruise where it landed and feathers knocked out, never a cut,
 			// a bleed, a break or a lost limb
 			if (!blocked && victim.isAlive()) {
 				WoundMarks.onHit(victim, plan, source, landed, loss);
 				com.jaymospowers.core.HitReactions.onHit(victim, source, landed, loss);
-				com.jaymospowers.combat.Wasters.landed(victim);
+				Wasters.landed(victim);
 			}
 			return;
 		}
@@ -923,6 +920,11 @@ public final class Wounds {
 			Disarms.onHit(victim, source, landed, loss);
 		}
 		if (victim.isAlive() && blacked(victim, was, points, plan)) {
+			if (com.jaymospowers.compat.KitchenSnow.ball(source.getDirectEntity())) {
+				// (snow never kills, however big the ball or bare the head: they keep a little)
+				settle(victim);
+				return;
+			}
 			// (survival picks) only a blow that landed on the head and blacked it out kills outright, and not from full health
 			int head = plan.index(BodyPart.HEAD);
 			boolean headKill = landed == BodyPart.HEAD && head >= 0 && was[head] > EPS && points[head] <= EPS && !hit.full();

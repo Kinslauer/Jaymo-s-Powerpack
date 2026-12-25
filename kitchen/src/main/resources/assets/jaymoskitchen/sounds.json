@@ -659,5 +659,39 @@
         "name": "minecraft:note/bd"
       }
     ]
+  },
+  "snow_crunch": {
+    "subtitle": "subtitles.jaymoskitchen.snow_crunch",
+    "sounds": [
+      "jaymoskitchen:snow/crunch_1",
+      "jaymoskitchen:snow/crunch_2",
+      "jaymoskitchen:snow/crunch_3",
+      "jaymoskitchen:snow/crunch_4",
+      "jaymoskitchen:snow/crunch_5",
+      "jaymoskitchen:snow/crunch_6"
+    ]
+  },
+  "snow_crunch_loud": {
+    "subtitle": "subtitles.jaymoskitchen.snow_crunch",
+    "sounds": [
+      "jaymoskitchen:snow/crunch_loud_1",
+      "jaymoskitchen:snow/crunch_loud_2",
+      "jaymoskitchen:snow/crunch_loud_3",
+      "jaymoskitchen:snow/crunch_loud_4",
+      "jaymoskitchen:snow/crunch_loud_5",
+      "jaymoskitchen:snow/crunch_loud_6"
+    ]
+  },
+  "soulspring_lamp.on": {
+    "sounds": [
+      "jaymoskitchen:cold_sweat/soulspring_lamp_on"
+    ],
+    "subtitle": "subtitles.jaymoskitchen.soulspring_lamp.on"
+  },
+  "soulspring_lamp.off": {
+    "sounds": [
+      "jaymoskitchen:cold_sweat/soulspring_lamp_off"
+    ],
+    "subtitle": "subtitles.jaymoskitchen.soulspring_lamp.off"
   }
 }

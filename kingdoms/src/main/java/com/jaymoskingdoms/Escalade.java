@@ -27,6 +27,11 @@ import org.jspecify.annotations.Nullable;
  * besieges as well as through its gate: {@link #LADDER_MEN} of its guards each carry a {@link SiegeLadder} and stand it
  * against the seat's wall in a wave, and two more push a {@link SiegeTower}, carried in parts, up to the wall and put it up
  * there. In each wave after that its soldiers go up them one at a time onto the wall. In memory, as the parties are.
+ *
+ * <p>(walled-city pick s1) Against a city wall the world raised ({@link CitySieges}) any realm's party brings ladders,
+ * {@link CitySieges#LADDER_MEN} of them, long enough for most of its stretches ({@link SiegeLadder#MOST}), and stands them
+ * against the party's front; a great war's tower there is a great tower ({@link SiegeTower#GREAT_TYPE}), as high as the
+ * wall. A front whose face stands taller than a ladder over the land outside (on a steep hillside) takes none.
  */
 final class Escalade {
 	/** Guards who carry a ladder each. */
@@ -94,7 +99,14 @@ final class Escalade {
 
 	/** At the muster of a great war's party on {@code goal}: its ladder men, and a tower in parts with its two to push it. */
 	static void muster(ServerLevel level, WarParties.Party party, Faction from, BlockPos goal, BlockPos muster, boolean great) {
-		if (!great || party.home != null || !from.type().isRealm() || from.treasury() < SiegeTrain.ENGINE_TREASURY) {
+		if (party.home != null || !from.type().isRealm()) {
+			return;
+		}
+		// (walled-city pick s1) against a city known to stand behind a wall, any realm's party brings ladders
+		Faction target = party.target >= 0 ? Factions.get(level.getServer(), party.target) : null;
+		boolean walled = target != null && CitySieges.walledKnown(level.getServer(), target);
+		great &= from.treasury() >= SiegeTrain.ENGINE_TREASURY;
+		if (!great && !walled) {
 			return;
 		}
 		List<PathfinderMob> guards = new ArrayList<>();
@@ -105,12 +117,12 @@ final class Escalade {
 			}
 		}
 		State st = new State();
-		for (int i = 0; i < LADDER_MEN && !guards.isEmpty() && free(party, st) > SiegeTrain.MARCHERS_KEPT; i++) {
+		for (int i = 0; i < (walled ? CitySieges.LADDER_MEN : LADDER_MEN) && !guards.isEmpty() && free(party, st) > SiegeTrain.MARCHERS_KEPT; i++) {
 			PathfinderMob m = guards.removeLast();
 			st.men.add(new Man(m.getUUID(), m.getItemBySlot(EquipmentSlot.OFFHAND).copy()));
 			m.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SiegeLadder.ITEM));
 		}
-		if (guards.size() >= SiegeTrain.CREW && free(party, st) - SiegeTrain.CREW >= SiegeTrain.MARCHERS_KEPT) {
+		if (great && guards.size() >= SiegeTrain.CREW && free(party, st) - SiegeTrain.CREW >= SiegeTrain.MARCHERS_KEPT) {
 			double dx = muster.getX() - goal.getX(), dz = muster.getZ() - goal.getZ();
 			double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
 			// (behind the rest of the train)
@@ -118,7 +130,8 @@ final class Escalade {
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				BlockPos.containing(muster.getX() + dx / len * behind, muster.getY(), muster.getZ() + dz / len * behind));
 			if (level.getFluidState(at).isEmpty() && level.getFluidState(at.below()).isEmpty()) {
-				SiegeTower tower = new SiegeTower(SiegeTower.TYPE, level);
+				// (walled-city pick s1) a great tower, as high as a city wall, against a city the world walled
+				SiegeTower tower = new SiegeTower(target != null && CityGates.known(target) ? SiegeTower.GREAT_TYPE : SiegeTower.TYPE, level);
 				tower.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) (Mth.atan2(dx, -dz) * Mth.RAD_TO_DEG), 0.0F);
 				tower.setDown(null);
 				tower.haul = new Haul();
@@ -129,6 +142,50 @@ final class Escalade {
 				party.engines.add(tower.getUUID());
 				st.tower = tower.getUUID();
 			}
+		}
+		if (!st.men.isEmpty() || st.tower != null) {
+			party.escalade = st;
+		}
+	}
+
+	/**
+	 * (walled-city pick s1) {@code party}'s siege of a walled city begins ({@link CitySieges}): ladders handed out from the
+	 * baggage to {@link CitySieges#LADDER_MEN} of its guards, if it didn't know of the wall at its muster, and a tower it
+	 * brought but hasn't put up taken apart and put together again as a great tower, as high as the city wall.
+	 */
+	static void forCity(ServerLevel level, WarParties.Party party, Faction from, CitySieges.Front front) {
+		if (!from.type().isRealm()) {
+			return;
+		}
+		State st = party.escalade != null ? party.escalade : new State();
+		List<PathfinderMob> guards = new ArrayList<>();
+		for (UUID id : party.soldiers) {
+			if (level.getEntity(id) instanceof PathfinderMob m && m instanceof Worker w && w.role() == Folk.GUARD && !party.crew.contains(id)
+				&& !party.holders.contains(id) && !m.isPassenger() && !m.entityTags().contains(WarParties.CASTER_TAG) && !sapper(party, id)
+				&& !ladderMan(st, id)) {
+				guards.add(m);
+			}
+		}
+		for (int i = st.men.size(); i < CitySieges.LADDER_MEN && !guards.isEmpty() && free(party, st) > SiegeTrain.MARCHERS_KEPT; i++) {
+			PathfinderMob m = guards.removeLast();
+			st.men.add(new Man(m.getUUID(), m.getItemBySlot(EquipmentSlot.OFFHAND).copy()));
+			m.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(SiegeLadder.ITEM));
+		}
+		if (front.wall != null && st.tower != null && level.getEntity(st.tower) instanceof SiegeTower t && t.getType() == SiegeTower.TYPE && !t.warPlaced
+			&& t.haul != null) {
+			SiegeTower great = new SiegeTower(SiegeTower.GREAT_TYPE, level);
+			great.snapTo(t.getX(), t.getY(), t.getZ(), t.getYRot(), 0.0F);
+			great.setDown(null);
+			great.haul = t.haul;
+			level.addFreshEntity(great);
+			int at = party.engines.indexOf(t.getUUID());
+			if (at >= 0) {
+				party.engines.set(at, great.getUUID());
+			} else {
+				party.engines.add(great.getUUID());
+			}
+			st.tower = great.getUUID();
+			t.discard();
 		}
 		if (!st.men.isEmpty() || st.tower != null) {
 			party.escalade = st;
@@ -209,7 +266,14 @@ final class Escalade {
 				return;
 			}
 			man.lookAt = now + LOOK_EVERY;
-			Foot f = foot(level, target.id(), goal, m.blockPosition(), m.position(), LADDER_LOW, SiegeLadder.MOST - 1, false);
+			// (walled-city pick s1) before a city wall, the ladders go up its front: he goes there first
+			BlockPos front = CitySieges.scaleAt(party);
+			if (front != null && m.distanceToSqr(Vec3.atBottomCenterOf(front)) > CitySieges.LADDER_NEAR * CitySieges.LADDER_NEAR) {
+				m.getNavigation().moveTo(front.getX() + 0.5, front.getY(), front.getZ() + 0.5, WarParties.MARCH_SPEED);
+				return;
+			}
+			Foot f = front != null ? foot(level, target.id(), goal, front, m.position(), CitySieges.LADDER_LOW, SiegeLadder.MOST - 1, null)
+				: foot(level, target.id(), goal, m.blockPosition(), m.position(), LADDER_LOW, SiegeLadder.MOST - 1, null);
 			if (f == null) {
 				// nothing near: on toward the seat
 				m.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, WarParties.MARCH_SPEED);
@@ -246,17 +310,23 @@ final class Escalade {
 			if (crew.isEmpty()) {
 				return;
 			}
-			if (st.towerAt == null || !room(level, st.towerAt)) {
+			if (st.towerAt == null || !room(level, st.towerAt, t.getType())) {
 				st.towerAt = null;
 				t.haul.to = null;
 				if (now < st.towerLook) {
 					return;
 				}
 				st.towerLook = now + LOOK_EVERY;
-				Foot f = foot(level, target.id(), goal, t.blockPosition(), t.position(), TOWER_LOW, TOWER_HIGH, true);
+				// (walled-city pick s1) a great tower goes to the front of a city wall, and meets only a wall as high as itself
+				BlockPos front = CitySieges.scaleAt(party);
+				boolean tall = t.getType() == SiegeTower.GREAT_TYPE;
+				Foot f = front != null && t.distanceToSqr(Vec3.atBottomCenterOf(front)) > SEARCH * SEARCH ? null
+					: foot(level, target.id(), goal, front != null ? front : t.blockPosition(), t.position(), tall ? CitySieges.TOWER_LOW : TOWER_LOW,
+						tall ? CitySieges.TOWER_HIGH : TOWER_HIGH, t.getType());
 				if (f == null) {
-					// nothing near: on toward the seat
-					Vec3 on = new Vec3(goal.getX() + 0.5, t.getY(), goal.getZ() + 0.5);
+					// nothing near: on toward the seat (the front, at a city wall)
+					BlockPos to = front != null ? front : goal;
+					Vec3 on = new Vec3(to.getX() + 0.5, t.getY(), to.getZ() + 0.5);
 					t.haul.to = on;
 					SiegeTrain.push(t, crew, on);
 					return;
@@ -295,7 +365,8 @@ final class Escalade {
 		// those on its top go over onto the wall
 		for (LivingEntity on : t.onTop()) {
 			if (on instanceof PathfinderMob m && party.soldiers.contains(m.getUUID())) {
-				over(level, m, t.frontOfTop());
+				// (a great tower stands over the lower stretches of a city wall: they drop down onto it)
+				over(level, m, t.frontOfTop(), t.getType() == SiegeTower.GREAT_TYPE ? -8 : -2);
 			}
 		}
 		Vec3 back = t.position().add(new Vec3(0.0, 0.0, -(SiegeTower.WIDTH * 0.5 + 0.6)).yRot(-t.getYRot() * Mth.DEG_TO_RAD));
@@ -381,8 +452,8 @@ final class Escalade {
 	}
 
 	/** Off a tower's top onto the wall in front of it, where there's footing near its height. */
-	private static void over(ServerLevel level, PathfinderMob m, BlockPos front) {
-		for (int dy = 1; dy >= -2; dy--) {
+	private static void over(ServerLevel level, PathfinderMob m, BlockPos front, int lowest) {
+		for (int dy = 1; dy >= lowest; dy--) {
 			BlockPos at = front.above(dy);
 			BlockPos under = at.below();
 			if (level.getBlockState(under).isFaceSturdy(level, under, Direction.UP) && up(level, m, at)) {
@@ -398,8 +469,8 @@ final class Escalade {
 	}
 
 	/** A tower would fit standing at {@code at}. */
-	private static boolean room(ServerLevel level, Vec3 at) {
-		AABB box = SiegeTower.TYPE.getDimensions().makeBoundingBox(at);
+	private static boolean room(ServerLevel level, Vec3 at, net.minecraft.world.entity.EntityType<?> type) {
+		AABB box = type.getDimensions().makeBoundingBox(at);
 		BlockPos under = BlockPos.containing(at).below();
 		return level.noCollision(box) && level.getBlockState(under).isFaceSturdy(level, under, Direction.UP);
 	}
@@ -407,9 +478,11 @@ final class Escalade {
 	/**
 	 * The nearest spot to {@code from} (within {@link #SEARCH} of {@code around}) at the foot of a wall on the {@code target}
 	 * realm's land, facing out from its seat at {@code goal}, between {@code low} and {@code high} blocks high, that a
-	 * ladder fits against or (with {@code tower}) a tower has room before; or null.
+	 * ladder fits against or (with {@code tower}, its type) a tower has room before; or null.
 	 */
-	private static @Nullable Foot foot(ServerLevel level, int target, BlockPos goal, BlockPos around, Vec3 from, int low, int high, boolean tower) {
+	private static @Nullable Foot foot(ServerLevel level, int target, BlockPos goal, BlockPos around, Vec3 from, int low, int high,
+		net.minecraft.world.entity.@Nullable EntityType<?> tower) {
+		Faction whose = Factions.get(level.getServer(), target);
 		Foot best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(around.offset(-SEARCH, -SEARCH_HEIGHT, -SEARCH), around.offset(SEARCH, SEARCH_HEIGHT, SEARCH))) {
@@ -438,11 +511,12 @@ final class Escalade {
 				if (h < low || h > high) {
 					continue;
 				}
-				if (tower ? !room(level, centre(new Foot(p, face))) : SiegeLadder.fit(level, p, face) == null) {
+				if (tower != null ? !room(level, centre(new Foot(p, face)), tower) : SiegeLadder.fit(level, p, face) == null) {
 					continue;
 				}
 				Faction there = Factions.at(level.getServer(), level, wall);
-				if (there == null || there.id() != target) {
+				// (walled-city picks) a city's wall is its own, though it stands past the land it claims
+				if ((there == null || there.id() != target) && !(there == null && whose != null && CitySieges.wallOf(level, whose, wall))) {
 					continue;
 				}
 				best = new Foot(p.immutable(), face);

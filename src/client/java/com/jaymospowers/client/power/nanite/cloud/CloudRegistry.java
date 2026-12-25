@@ -16,12 +16,26 @@ public final class CloudRegistry {
 	private CloudRegistry() {
 	}
 
+	/** What's inside this player, to show on their body (InsideOnBody); null for nothing. */
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.InsideOnBody.Drawn> INSIDE =
+		RenderStateDataKey.create(() -> "jaymosnanites inside");
 	/** The player's form, copied onto the render state when the game gathers what to draw. */
 	public static final RenderStateDataKey<NanoState> NANO = RenderStateDataKey.create(() -> "jaymosnanites form");
 	/** The hurt flash and which way the last hit came from. */
 	public static final RenderStateDataKey<PlayerFrame.Hit> HIT = RenderStateDataKey.create(() -> "jaymosnanites hit");
 	/** Whether this player is made of nanites (absorbed them, or the world doesn't have the mod at all). */
 	public static final RenderStateDataKey<Boolean> CUBES = RenderStateDataKey.create(() -> "jaymosnanites cubes");
+	/** A nanite mob (its entity id; see NaniteMobLayer). */
+	public static final RenderStateDataKey<Integer> NANITE_MOB = RenderStateDataKey.create(() -> "jaymosnanites nanite mob");
+	/** Wild nanites in it: their strain's colour (see wild.WildStrain), which its glints pulse up to from black. */
+	public static final RenderStateDataKey<Integer> WILD = RenderStateDataKey.create(() -> "jaymosnanites wild");
+	/** Where wild nanites went into this player (WildNanites' parts): their cubes stream out from there. */
+	public static final RenderStateDataKey<Integer> WILD_ENTRY = RenderStateDataKey.create(() -> "jaymosnanites wild entry");
+	/** A nanite sheep's wool, the color of the ground under it (see SheepWool); none for the game's own. */
+	public static final RenderStateDataKey<Integer> WOOL = RenderStateDataKey.create(() -> "jaymosnanites nanite wool");
+	/** What a nanite slime has swallowed, ready to draw (see SwallowedLook). */
+	public static final RenderStateDataKey<java.util.List<net.minecraft.client.renderer.item.ItemStackRenderState>> SWALLOWED =
+		RenderStateDataKey.create(() -> "jaymosnanites swallowed");
 	/** Clinging to a wall: which wall, and how far along the climb (for the pose and the strands). */
 	/** A barrage under way: its clock (ticks), so both arms pound away (BarrageLook). */
 	public static final RenderStateDataKey<Float> BARRAGE = RenderStateDataKey.create(() -> "jaymosnanites barrage");
@@ -36,6 +50,12 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<Integer> NANITE_ARMOR = RenderStateDataKey.create(() -> "jaymosnanites nanite armor");
 	/** Suited up: which nanite pieces carry suit enchantments (bits from SuitRules.bit), so they shimmer. */
 	public static final RenderStateDataKey<Integer> SUIT_GLINT = RenderStateDataKey.create(() -> "jaymosnanites suit glint");
+	/** How the suit looks beside its colors (Looks, packed). */
+	public static final RenderStateDataKey<Integer> LOOKS = RenderStateDataKey.create(() -> "jaymosnanites suit looks");
+	/** The suit's cape and its floating companion, if they're out (see NaniteCape, NaniteCompanion). */
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.NaniteCape.Drawn> CAPE = RenderStateDataKey.create(() -> "jaymosnanites cape");
+	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.NaniteCompanion.Drawn> COMPANION =
+		RenderStateDataKey.create(() -> "jaymosnanites companion");
 	/** The suit's colors (SuitColors, packed: plates and lights). */
 	public static final RenderStateDataKey<Integer> SUIT_COLORS = RenderStateDataKey.create(() -> "jaymosnanites suit colors");
 	/** Just soaked an enchanted book in: how bright the suit's violet flash is (0 to 1). */
@@ -48,6 +68,8 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.ThrustLook.Pose> THRUST = RenderStateDataKey.create(() -> "jaymosnanites thrust");
 	/** The grapple arm: how far out it is and what it's reaching for. */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.GrappleLook.Pose> GRAPPLE = RenderStateDataKey.create(() -> "jaymosnanites grapple");
+	/** Hanging from the grapple arm's strand: how the whole body leans along it (see GrappleLook.lean). */
+	public static final RenderStateDataKey<org.joml.Vector3f> LEAN = RenderStateDataKey.create(() -> "jaymosnanites lean");
 	/** The nano tool's other hand: the arm darting out for what a dug block dropped, and the drop it's carrying back. */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.GrabLook.Pose> GRAB = RenderStateDataKey.create(() -> "jaymosnanites grab");
 	/** A mob copy: the copied mob, gathered to be drawn in the player's place once the change has finished. */
@@ -108,6 +130,23 @@ public final class CloudRegistry {
 	/** A wall-crash splat arrived from the world; it plays the next time that player is drawn. */
 	public static void splat(final int entityId, final float speed, final float dirX, final float dirZ) {
 		FRAMES.computeIfAbsent(entityId, PlayerFrame::new).pendingSplat = new PlayerFrame.Splat(speed, dirX, dirZ, System.nanoTime());
+	}
+
+	/** The arrows lately shown slipping through someone (player and arrow), so each shows once, whichever side says so first. */
+	private static final java.util.Set<Long> PARTED = java.util.Collections.newSetFromMap(new java.util.LinkedHashMap<>(64, 0.75F, false) {
+		@Override
+		protected boolean removeEldestEntry(final java.util.Map.Entry<Long, Boolean> eldest) {
+			return this.size() > 64;
+		}
+	});
+
+	/** An arrow slipped through this player's body: the cubes part round it the next time they're drawn. */
+	public static void part(final int entityId, final int arrowId, final double x, final double y, final double z, final float dirX, final float dirY,
+		final float dirZ) {
+		if (!PARTED.add(((long) entityId << 32) | (arrowId & 0xFFFFFFFFL))) {
+			return; // (already showing)
+		}
+		FRAMES.computeIfAbsent(entityId, PlayerFrame::new).pendingPart = new PlayerFrame.Part(x, y, z, dirX, dirY, dirZ, System.nanoTime());
 	}
 
 	/** A superhero landing arrived from the world: it plays the next time that player is drawn (and the pose starts now). */

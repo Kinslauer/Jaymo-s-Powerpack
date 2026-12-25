@@ -1,0 +1,21 @@
+{
+  "type": "tconstruct:swappable_modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "ingredient": "minecraft:bamboo"
+    },
+    {
+      "ingredient": "tconstruct:pattern"
+    },
+    {
+      "ingredient": "minecraft:bamboo"
+    }
+  ],
+  "result": "tconstruct:embellishment",
+  "tools": "#tconstruct:modifiable/embellishment/wood",
+  "value": {
+    "type": "tconstruct:material",
+    "material": "tconstruct:bamboo"
+  }
+}

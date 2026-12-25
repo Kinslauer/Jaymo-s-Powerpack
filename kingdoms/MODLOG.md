@@ -29042,3 +29042,1991 @@ Not tested in game: only built by the PR checks.
 - A refusal is still shown by gesture to a player who doesn't share the tongue (`RefusalHints` reads our lines too).
 - Still MCA's: the text on the player's own answer buttons.
 - Built; not played.
+
+## 0.24.40 (2026-12-22): frontier road parleys, warrant-hunters, tavern specialists, patrol triage and haven work orders (#3964)
+
+- **Road shakedowns, gate checkpoints and Purist patrols (`RoadParleys`):** road bandits and starving camp stragglers who outnumber a lone traveller hail them in speech bubbles before swinging (`AskHails`), letting you toss coin or rations for safe passage, bluff them down when heavily geared or accompanied, or draw steel. Guards at strict realm gates and havens halt outsiders arriving masked, bare-bladed, carrying contraband or stolen goods, or hauling a body on a shoulder (waving board-warrant catches straight to the hall and taking bribes only where corruption fits). Roving patrols in Purist and Faith-creed lands confront outsiders of non-human blood, open sorcerers, and bearers of metal or Rig limbs unless vouched for by a local companion, a pass, or proper humility.
+- **Warrant-hunters and border mancatchers (`Manhunters`):** carrying a high bounty near strict realms draws pairs of armed warrant-hunters who hail you to yield in irons or pay them to lose your trail for four days, and bind and shoulder-carry you toward the cells if they put you down. Along hostile camp borders, opportunist mancatchers prowl aftermath sites for downed travellers, staunch bleeding cuts, and carry them overland toward camp with a mid-march window to pay ransom, slice the bindings with a hidden edge, or be freed by an ambush: struck, they leave the captive lying and don't lift them again till the fight is over.
+- **Tavern specialists, bar brawls, short contracts and road banter (`TavernLife`, `Adventurers`):** taverns seat unique specialists between lives (a disgraced watch veteran, a fugitive field surgeon, a ruined caravan scout, an indebted smith's apprentice) who join your company once you settle their personal trouble. Rowdy patrons heckle prosthetics, blood or strangers — buy a round for the room to win hearts and hear road rumours, trade barbs, or fight a non-lethal bare-handed brawl under the tavern roof-truce (broken only if someone draws steel). Mercenary captains take one-to-three-day contracts to escort you on the road or march out to guard your home, and companions trade paced remarks on wounds, big threats, dark weather and hostile borders.
+- **Patrol field triage, shopkeeper memory and home delegations (`Frontierfolk`):** passing friendly guards, road traders and clerics bind bleeding cuts and get downed travellers back on their feet once danger clears, while bandaging wounded strangers yourself earns lasting gratitude and a thank-you pouch next time you meet. Shopkeepers give closing-time warnings at dusk (escalating to trespass), bar cutpockets from their counters until restitution is paid, and let high-reputation regulars haggle on bulk crates. Settling a house or homestead near a realm or camp draws tax collectors, faith inspectors or tribute raiders to your door. Refuse a collector twice, turn the clergy away with blood or metal they despise, or strike either, and the realm wants you for a day, with a charge to answer and the escort on you there and then.
+- **Camp occupation shifts and standing haven work orders (`OutpostRule`, `Camps`):** bringing down a hostile camp's leader or handing one over alive offers a hail choice to claim and garrison the ground as a forward outpost (holding off a remnant counter-attack), hand it over to an allied realm's garrison for a conquest bounty, or leave it burned as remnants scatter into road ambushes. Winning a rival seat through war lets an eligible lord accept the crown by hail and muster a garrison when the town is loaded. Hired company folk at your home or supply chests can be given an ordered priority queue of chores (tending and replanting crops, hauling drops, cooking raw stores, mending worn gear at an anvil, and standing perimeter watch; they reap what you planted, your homestead and unowned ground outside a town, never a town's or another player's fields) by sneak-talking to them or sneak-using a supply chest or home lectern.
+- **The people of these encounters (`FrontierCast`):** raiders, hunters, bailiffs, garrisons and hired blades fight as MCA guards do, stand together, and answer whoever strikes them. When their part is over, or a restart cuts it short, they walk off and are gone once nobody is looking.
+- Built; not played in a live client or server session.
+
+## 0.24.41 (2026-12-22): city walls - capitals ringed with a stone wall when the world is made (#3966)
+
+- **City walls** (`CityWalls`, `CityWallPlan`, `ChunkGeneratorCityWallsMixin`): every castle town (seat compound) and every big
+  Epic town now gets a ring wall when its chunks are generated. Small Epic towns stay open (a ring would have to be about 96 blocks across on
+  average, or it is not built). The ring follows the town's edge, 8 blocks out from the outermost buildings, smoothed so it bends
+  gently.
+- The wall is 12 high above its own foot, 4-5 thick, with a crenellated wall walk lit by lanterns and a covered gallery inside
+  it with arrow slits and torches. Towers 16 high stand every ~24 blocks with a stair inside, doors to the town, the wall walk
+  and the gallery. Hatches with ladders drop from the walk into the gallery midway between towers.
+- 2, 3 or 4 gatehouses by the town's size, on the compass sides facing best (dry, level): a passage with a raised portcullis,
+  hanging lanterns, a guard room above with murder holes (closed trapdoors), a roofed parapet, and stairwells up to the walk
+  and the gallery. A causeway crosses the ditch.
+- Outside the wall a dry ditch, or a moat (berm, water, bank) where the ring passes near a lake, river or the sea.
+- Stone by the land (the same palettes as our other builds), weathered with mossy and cracked blocks; poor towns mix in cobble
+  and get timber parapets on their towers, rich ones get hoardings. Wealth is guessed from the town's size; castle towns
+  are richer.
+- Town buildings the ring would cut or that sit beyond the 8-chunk structure reach are left out of the town.
+- The wall is hidden from everything that reads a town's buildings, so courts, homes and builders never treat it as a house.
+  The old arc-by-arc wall building (`WalledTowns`) and the enclosure plan skip a town that already has a ring.
+- King's Roads (`Roads`) now leave and enter a ringed town through the gate facing the other end.
+- `tools/city_walls/WallWalk.java`: lays rings round made-up towns on hills, a slope, steep hills and a lake, places every block
+  and walks it like a player; 100 rings, every tower roof and floor, all wall walk and gallery, and the land outside every gate
+  reached.
+- Built; not played. Not checked in game: the look, the mixin at world gen, and the time it adds to chunk generation.
+
+## 0.24.42 (2026-12-22): NPC blows come from their real swing (#3965)
+
+- **Swings picked by where they go**: a trained fighter picks a swing that goes at the gap in your guard; a skilled duellist one that starts on the side its weapon ended on (the old left-right flip, now a habit of duellists); anyone else throws the combo's next swing from wherever it starts (`MobCombat.aimed`). A heavy swing is only swapped for another heavy one.
+- **Held wind-up**: a fighter draws its swing back to where it starts and holds it there until the blow, a heavy blow drawn further back (`PalMobAnimator`; `MobSwing` carries the wind-up and whether it's heavy).
+- Monsters that know their weapon swing from all its angles (its offered swings too); green ones keep their basic two.
+- Built; not played.
+
+## 0.24.43 (2026-12-22): city gates - walled cities shut at night, manned towers, a watch on the walls (#3969)
+
+- **Gates** (`CityGates`): a walled city's gates stand open by day and shut at dusk, and the moment a siege of the city
+  starts. Shut, the portcullis comes down at the passage's outer end and heavy plank doors close behind it; the chains and
+  doors are heard from the guard room. By night a player on foot at a gate is let through, and it shuts again behind them;
+  never while the city is besieged. A shutting leaf never closes on someone standing in it.
+- **Manned wall**: every tower roof becomes one of the realm's archers' posts, so it takes on archers for them
+  (`WalledTowns.post`, `WallArchers`) and a prosperous realm sets its bolt throwers there (`WallEngines`). Each gate's guard
+  room is the first post a standing guard takes, facing out of the gate. One town guard in three walks the wall walk as
+  the watch, a stop halfway along each stretch between towers (`GuardBeats`, `CityWallPlan.rampart`).
+- **Engine yard**: a wealthy realm keeps a trebuchet on open ground behind the wall beside a gate, crewed by one of its
+  archers. While the city is besieged it throws at the besiegers' engines outside the wall (`SiegeEngine` wall aim,
+  `CityGates.enemyEngine`). It goes if the realm grows poorer. Bolt throwers no longer count the trebuchet toward their
+  number.
+- **Fix to the walls**: arrow slits in the gallery and the towers were two blocks high, so a person could climb out
+  through them (the walk-through found a way out of a lake town with every gate shut). They are one block high now, at
+  the eyes of someone stood in the gallery.
+- `tools/city_walls/WallWalk.java` now also checks every tower post, guard room and watch stop can be reached, and shuts
+  every gate to check nothing outside can be: 240 rings pass.
+- Built; not played. Not checked in game: guards taking the guard rooms and the wall walk (their way up is the gatehouse
+  and tower stairs), the trebuchet finding open ground, and the sounds.
+
+## 0.24.44 (2026-12-22): carrying felled logs: on the shoulder, between two or more, dragged, heaved, swung and rammed into doors (#3967)
+
+- **Taking hold (`LogCarry`, `LogCarryClient`):** hold right click (0.8 s, a bar fills under the crosshair) on a lying log with nothing in your main hand: a fallen tree, one already settled into blocks (it wakes), or one the Felled mod brought down (it becomes ours). Every log counts, branches too, and its leaves shake off as it's lifted. Your off hand is put away while you hold it and comes back after (also if you die or log out holding it). One log at a time.
+- **Alone:** everyone shoulders 2 logs; Might 20, 40 and 60, a Strength effect, Packhorse, a Z Fighter and a big form or big body each add one, never more than 5. It goes on your right shoulder, sticking out ahead and behind, or (tap right click) across your arms at the waist. Heavier than that, you take its nearer end and drag it slowly: walking backwards with both hands on it, or (tap right click) forward with it over your shoulder. A dragged log scrapes along, bumps up a block, no higher, and stops at a wall.
+- **In twos and more:** any size. Take hold of a log someone already holds and you take the end you're nearer (or where you stand along it): both lift it onto a shoulder, each end following its carrier. Pull more than 1.5 blocks further apart (or closer) than its length and whoever pulled away loses grip; the other is left dragging it, or carrying it if it's light enough. A third and fourth can take hold along the middle, and every extra pair of hands makes it go quicker (pairs 80% pace for a short log down to half for the biggest, +8% each helper).
+- **Moving with it:** no sprinting; no jumping unless you're strong (Might 60) or an ape or giant (you still step up a block). It swings round with you and knocks people aside as it turns or meets them (a blow if it's moving fast). It won't pass through walls: a long one stops you at a doorway until you turn it lengthways. Carrying and dragging spend wind (Kitchen's stamina), dragging most, a pair sharing it: winded alone you set it down, winded dragging it won't budge for a moment, winded in a pair your end drops.
+- **Setting it down, heaving, swinging:** tap left click to set it down: it's lowered onto whatever is under it and lies there (across a gap too, as a bridge), turning to blocks after 30 s as any fallen tree does. Hold right click to charge a heave and let go to throw it ahead (further the stronger you are): it strikes whoever it lands on. The strong (Might 60), apes and giants hold left click to swing it in a wide sweep that strikes everyone it passes through; the strong swing once and it falls from their hands (Andy's pick), apes and giants keep hold and swing again. Not strong enough, holding left click sets it down.
+- **A ram:** two or more carrying a log run it into a door, gate or trapdoor and it breaks in a few blows (wood 3, iron 6). Breaking in is a crime where a realm's law holds (`Theft.rammed`: burglary), unless you're at war with its owners.
+- **Drawn:** every screen draws a carried log in its carriers' hands as they move, frame by frame; carriers' poses (both hands up on the shoulder, forearms under it, hauling it backwards, leaning into a drag over the shoulder, swinging) in third person and with your bare hands on it in first person (`LogCarryPose`, `LogCarryFirstPersonMixin`). A new loading hint (446) tells you how.
+- **Fixed:** the Eternal Starlight portal ruins' vine processor (`portal_ruins_vines`) used the old block state form 26.3 no longer reads, so a bare Kingdoms server couldn't load its worldgen.
+- **Game tests:** Kingdoms now has its own game tests (`gradlew runGametest` in kingdoms/, with Powers and Kitchen built first): `LogCarryTests` (shoulder, drag, Strength and giants, two from the ends and a pair pulled apart, set down with the off hand back, heave, one at a time, a weak swing sets it down).
+- Built; game tests run on a bare server; not played in a live client or server session (the poses, first-person hands and the feel of the paces are untested by eye).
+
+## 0.24.45 (2026-12-22): folk carry felled logs: woodcutters and lumberjacks bring trees home whole, and "Give me a hand" (#3971)
+
+- **Home whole (`LogHauls`, `Gatherers`, `Lumberjacks`):** a town's woodcutter and a farmstead's lumberjack no longer break the tree they fell straight into an armful. It comes down whole and lies there (it doesn't fall on them). Once the stump's out and the sapling is in, they take it up by the same limits as players: on the shoulder at its middle if it's light enough for them, else by the end nearer home. They carry it home, to the town's stores or the lumberjack's woodpile, then set it down and saw it up (strokes and sawing sounds, longer for a bigger tree) into the logs they always brought. The town's woodcutter puts them straight in the stores; the lumberjack stacks his pile, the rest going in the chests. Leaves shake off as it's lifted, so their bag no longer gets the leaves' saplings and sticks; they still bring the stump's sticks and plant a sapling where the tree stood.
+- **Too long for one:** they ask the nearest free grown neighbour within 24 blocks (a villager at leisure, or an idle worker of the same realm; not a guard) to take its other end, and wait up to 15 s for them. Two of them carry it between them; the lead stops for the helper if they fall behind. With no one to help, they drag it, forward over the shoulder.
+- **Stuck:** if they get no nearer for 20 s, or lose hold of it more than 3 times, they saw it up where it lies and take the armful home as before. They do the same with a tree caught leaning. Attacked, they drop it.
+- **Strength:** woodcutters (a town's or a lumberjack), guards and builders carry as Might 40 (4 logs alone); other grown folk carry as Might 20 (3); children can't take hold.
+- **"Give me a hand" (hail, `Hails.Act.GIVE_HAND`):** offered to a grown townsperson when you hold a log, or stand within 6 blocks of one lying there that's long enough for two. A companion always helps. One who likes you (10 MCA hearts) and isn't busy helps for nothing. Anyone else wants a coin (a bit, into their purse); with no coin, they won't. They go to the log's far end, take hold once you have it, and follow your lead, keeping its length behind you, until you set it down. Then they let go too.
+- **A ram is a player's:** folk carrying a log home walk round a shut door; only a log with a player among its carriers breaks doors in.
+- A hauler's or helper's own doings wait while they carry (`Workers.step`, the folk's step, `VillagerWorkMixin`). Their main hand is emptied for the log and given back after.
+- **Game tests:** `LogHaulTests`: folk carry by their trade; a woodcutter carries his log home and saws it up there; a long log gets a neighbour on its other end; a hailed hand takes the far end and lets go when you set it down. All 12 Kingdoms game tests pass.
+- Built and game-tested on a bare server. Not played: how folk walk with a log through real towns and woods, and how pairs keep together round corners, are untested by eye.
+
+## 0.24.46 (2026-12-22): realm walls - every NPC kingdom and fief walls itself; walled cities fill in, then ring out (#3970)
+
+- **NPC realms wall themselves** (`WalledTowns`): the rings player realms raise as they grow now go up round every NPC
+  kingdom and fief too, an arc at a time and only while no player is near. A kingdom's wall is stone; a fief's is stone if
+  its kingdom is prosperous or better, else a log palisade in the land's wood. The first ring goes up as soon as the realm's
+  seat is loaded; later rings as it grows (the same folk and buildings a player realm needs). NPC masons quarry their own
+  stone: nothing is taken from their stores. Their builders build only inside the newest ring, as a player realm's do.
+- **Walled cities fill in first** (`WalledTowns.plannable`, `Planner`): a castle town or big Epic town the world ringed with
+  a city wall (`CityWalls`) builds only inside it. Once its builders find no room left there, it raises its first ring
+  outside the city wall and ditch (up to 176 blocks out, `REALM_MOST_RINGED`), and the city wall stays as its inner wall.
+  No gates are cut in the city wall for it; its own gates stand.
+- Built; not played. Not checked in game: NPC rings going up round towns that already stand (arcs skip anything built,
+  so a crowded town's ring can have gaps), and how soon a walled city counts as full.
+
+## 0.24.47 (2026-12-22): city sieges - the wall, then the streets, then the keep (#3972)
+
+- **A front** (`CitySieges`): a war party besieging a city the world walled takes one stretch between two towers for its
+  front: of those near the way it came, the one whose face stands least high over the land outside. It rallies before it
+  and camps behind.
+- **Engines batter the front** (`SiegeTrain`, `Bombardment`): every engine of the train throws at the front while the
+  wall stands. Each shot that lands near it, and each keg the keg man sets under its foot, counts; after 18 the stretch has
+  come down, a third at a time, to a gap one can walk through (`CityWallPlan.breach`).
+- **The ditch filled** (`CityWallPlan.assault`): soldiers waiting before the front heap earth there, a column each: the
+  ditch filled up out of any moat, and a ramp on over the bank where the land outside lies low.
+- **The ram takes the gate** (`Sappers`, `CoveredRam`): the rammers take the covered ram (a log, for a poor realm) to the
+  gate nearest the front, the portcullis first, then the doors behind it. Each comes down whole after 8 blows (doors 5) of
+  the covered ram, or once a log has beaten through a block of it. A broken gate stands open (`CityGates.broken`).
+- **Ladders and the great tower** (`Escalade`, `SiegeTower`): against a city wall any realm's party brings 4 ladders and
+  stands them against the front; ladders now reach 18 rungs (walls up to 17 high). A great war's tower there is a great
+  siege tower, 16 blocks high; where the wall's lower, those on top drop down onto it.
+- **Wall, streets, keep** (`Sieges`, `WarParties`): the wall is the attackers' once the front is down, the gate is down,
+  or 3 of them are up on the wall or inside it; those inside then throw the nearest gate open, and the next waves go in
+  for the seat. The keep falls once 2 of them stand within 20 blocks of the seat. A walled city holds out 7 waves, not 5,
+  and is sacked only once its keep has fallen: a party short of the keep after its last wave is beaten off. A realm
+  walled with its own rings (`WalledTowns`) holds out 7 waves by the same rule (its wall is taken once 3 are inside it).
+- A war party on the march stops at a city wall (not 16 blocks from the seat) and plants its banner there.
+- Checked outside the game (`tools/city_walls/WallWalk.java`, 240 rings on four kinds of land, a siege on each side of
+  each): every one of 918 fronts, once filled and breached, can be walked into from where the party rallies, with the
+  gates shut. 37 of them (on steep hillsides) stand too tall for a ladder or the great tower; there the breach and the
+  gate still serve, and the ladder men find nothing to climb.
+- Built; not played. Not checked in game: soldiers' pathing into and through the breach, the covered ram's way down the
+  gate passage to the doors, the great tower's look and its men dropping onto the wall, and how fast the front comes down.
+  Breaches and broken gates stay as they are after the siege for now; the builders mending them come next.
+
+## 0.24.48 (2026-12-22): city sieges - posterns and sallies, breaches mended, battering a wall is a crime (#3973)
+
+- **Posterns** (`CityWallPlan`, `CityWalls`): between each two gates of a city wall, the tower nearest midway gets a small
+  door out through its outer face at its ground floor, and a plank footbridge straight out over the ditch (over a moat's
+  water) that steps a block at a time down or up to the land past the bank. A tower whose bridge would run into a lake or
+  not meet the land within 24 blocks gets none, and the next tower along is tried. The door is barred with planks
+  (`CityGates`) and opened only for a sally.
+- **Sallies** (`CitySallies`): while a walled city is besieged and its wall still stands, every two to four minutes (the first within a minute or so) the
+  besiegers' engine nearest a postern, if it's within 48 blocks of the bridge's end, draws a sally: up to 3 of the city's
+  fighting folk from near that postern go out over the bridge, set the engine alight and hack at it until it's wrecked
+  (8 blows), then come back in and the postern is barred again. They turn back after 80 seconds out, or if the wall falls.
+- **Builders mend the breaches** (`CityMending`): when a siege of a walled city ends, what it broke there, the earth heaped
+  in the ditch and a gate the ram broke go into the realm's books (kept over a restart; a broken gate stays open till
+  hung again). By day up to 3 of its builders dig the earth out, then lay the wall back from the bottom up from a
+  scaffold they raise against its inner face, then hang the gate again; the scaffold comes down when they're done. Each
+  block of masonry takes a wall stone from the realm's stores (timber takes a plank). An NPC realm's masons quarry what
+  its stores lack; a player's realm's builders wait for stone. Until it's mended, the breach is a way in. Whatever no
+  builder has come to after 3 days is put right as its land loads, where no player is within 48 blocks.
+- **Battering a wall is a crime** (`WallCrimes`, `Theft.Crime.WALLS`): a shot from your engine (or one your company works)
+  or a blow of your ram that lands on a realm's wall or land while you're not at war with it is a crime against it, cried
+  "They're breaking the wall!": its guards come for you and your standing drops. Seen by its people near you or on the
+  wall within 32 blocks, and found out later if nobody saw. Counted once per 10 seconds per realm.
+- **Shut against an enemy** (`CityGates`): while a player at war with the realm is within 48 blocks of its wall (or
+  inside it), its gates stay shut and nobody is let through by night: they have to get through the wall to take the seat,
+  as before by banner. A city taken this way keeps its wall, and its builders mend it.
+- Checked outside the game (`tools/city_walls/WallWalk.java`, seeds 1-60 on four kinds of land): all 706 posterns lead out
+  over their bridges to the land, and with every gate shut and every postern barred the town is closed in. Built; not
+  played. Not checked in game: the sally's way out through the tower and over the bridge, the builders' climb and pace,
+  and how often a crime is cried at a long engine shot.
+
+## 0.24.49 (2026-12-22): siege camps before walled cities (#3974)
+
+- **A band besieges a city** (`SiegeCamps`): now and then (a 3% chance at each minute's camp check, so about every half
+  hour of play near one) a band of road bandits pitches a siege camp before a walled city that a player is within 224
+  blocks of, out of their sight: its palisade, punji stakes and tents, 37 to 43 blocks out from the wall with its gate
+  toward it, on wild ground only (never over fields, roads, fences or houses, and clear of the ditch and bank). One siege
+  camp per city at a time, and only while no war party is besieging it.
+- **Its engines**: inside the palisade, on the wall's side, two mangonels worked by two of its bandits each. They throw at
+  the city's guards and archers or a player in reach, else at the stretch of wall walk before them, all day. Engines
+  aren't saved, so whenever the camp is loaded and nobody is within 48 blocks of an engine's spot, one it has lost is put
+  back, while it has the bandits to work it. A crewman who falls is replaced from the camp.
+- **Breaking it up**: kill its chief (the camp's cleared) and the siege is over. Its engines are left standing unmanned for
+  anyone to take, and what its stones broke of the wall goes into the city's books for its builders to mend, as after a
+  war's siege (`CityMending`).
+- **Choosing a side**: for the city, wreck the engines or take the camp. With the band: a siege camp spares outlaws as a
+  barbarian camp does (`Barbarians.sparingCamp`), and one it spares can take over one of its engines (`SiegeTakeover`)
+  to shell the wall themselves. That's still a crime against the city if you're not at war with it.
+- **A war party's camp** (`Sieges.begin`): a war party besieging a walled city now pitches its camp too: a campfire, three
+  tents in its realm's colour (wool over a fence pole) beside and behind it, and a line of punji stakes before it toward
+  the wall with a way through the middle. Nothing is levelled or knocked down to fit it. It is struck when the siege
+  ends. If the server restarts mid-siege, that camp is left standing.
+- Built; not played. Not checked in game: whether the bandits stay at their engines under the city's archers, how often
+  the stones reach the wall walk from 30 blocks out, and how the camp looks on steep ground.
+
+## 0.24.50 (2026-12-22): fallen walled cities become ruins (#3975)
+
+- **A fallen city falls to ruin** (`FallenCities`): once a realm whose seat stands inside a city wall has fallen (its
+  ruler slain with no heir, or its last people gone), the next time the city is loaded with nobody within 96 blocks of
+  its wall, three stretches of the wall come down top to bottom, spread round the ring like a siege's breaches (a little
+  rubble left lying in the gaps), every gate's portcullis and doors are broken off, and the fallen realm gives up its land.
+- **Who moves in**: half the time a band of outlaws takes the old seat as its camp: its chief in the throne room, six
+  bandits through the hall and the streets, the old stores theirs. Otherwise the city's dead rise through its streets:
+  eight revenants and ghouls that keep near where they rose and don't burn in the sun. On Peaceful nobody moves in.
+- **Clearing it**: kill the band's chief, or every one of the dead. Nothing of the city rots when the band's camp is
+  cleared (as with a camp in an old ruin).
+- **Resettled**: once it's cleared and nobody is within 96 blocks of the wall, the nearest standing kingdom within 600
+  blocks takes it as a fiefdom seated in the old keep (a lord, five guards, archers for its posts, a builder crew, the
+  old stores), announced: "The people of ... come back to the fallen walls of ... and raise their banner there". Its
+  builders then mend the breaches and hang the gates again, as after a siege (`CityMending`). If nobody clears it, after
+  7 days that kingdom drives the band or the dead out itself, out of anyone's sight, and resettles it the same way.
+- Only cities ringed by a world-generated city wall (`CityWalls`): a player's realm walled arc by arc isn't one.
+- Built; not played. Not checked in game: how the band spreads through the streets, and whether the dead stay inside the
+  wall.
+
+## 0.24.51 (2026-12-22): free walled cities (#3976)
+
+- **Free cities** (`FreeCities`): now and then (one time in four) a walled town that would become a kingdom's capital
+  (an Epic town far from any realm, ringed by its city wall) stays a free city instead, as long as no other free city
+  stands within 1600 blocks, so there are a few in every land. It has its own ruler, guards, archers, wall and gates as a
+  capital does, but answers to no crown: it stirs no rivalries, declares no wars, sends no envoys and takes no side in
+  great wars, and no kingdom picks it as a rival.
+- **Any realm at war may try to take it**: once a day, the nearest kingdom within 1000 blocks that is at war with anyone
+  and has at least 1.25 times the city's army may (a 15% chance) declare on it as well. Its war parties then march on it
+  and besiege its wall like any other. A player's realm at war can declare on a free city in reach from its ruler's desk.
+- **Taken**: when its seat is taken the war ends with the city a vassal of the taker, as for any seat, and it's no longer
+  free. If it falls into ruin, it's a fallen city like any other.
+- Built; not played. Not checked in game: how often a free city turns up while exploring, and how a war on one plays out.
+
+## 0.24.52 (2026-12-22): Chunky gives way while your land loads anywhere in view (#3977)
+
+- **Chunky pauses for you again**: the world's pre-generation now pauses whenever any chunk inside a player's view (their view distance, held to the server's, less the outermost ring) hasn't loaded yet, and carries on 5 s after everyone's land is in. It used to look only 2 chunks round each player, land that's always loaded by the time you walk onto it, so on the fresh Deck world (2026-12-22) it never paused once while Andy crossed new land (the Deck log has no "Paused Chunky" line all session, and 37 "standing on air" lines where his ground hadn't arrived yet).
+- `PregenPacing.waiting(player)` reads the player's own `ChunkTrackingView` (the chunks the server sends them); the "Paused Chunky" log line is written once per pause, not every second while the task drains.
+- Built; not played.
+
+## 0.24.53 (2026-12-22): Wild nanites wake the Swarm heritage (#3979)
+
+- Anyone who dies with wild nanites in them (out of a falling star, Jaymo's Powers) wakes the Swarm heritage, as a Tinkerer
+  with the Mad Tinkerer's nanites does. Swarms.died, PowersCompat.wildNanites (Powers' NaniteBody.wild).
+- Built; not played.
+
+## 0.24.54 (2026-12-22): the crouch ring: who could spot you and where from, and a bigger stealth eye (#3981)
+
+- **A ring round the crosshair** in the low crouch (Shift + scroll down) or prone, not in a plain sneak: one arc for each monster, golem or person who fights within 40 blocks that has you in view with a clear line, pointing their way (ahead at the top, behind at the bottom), up to 8. Dim grey: could spot you. White filling to amber: noticing you. Red: spotted you. Broken amber: searching. The nearer they are the longer the arc (a sliver at 40 blocks, an eighth of the ring at 4), with a small notch outside when they're 4 or more blocks above you, inside when below. Your own followers, hands and pets that haven't noticed you have no arc, nor do peaceful animals, nor a stalking beast you can't feel.
+- **Kneel and it gets stronger**: soft (60%) while you move, full strength once you stop (on one knee, or lying still prone), and then a line comes up under the crosshair: Hidden, Could spot you, Noticing you (with a bar filling), Spotted!, Searching. Hiding itself is unchanged. On your feet, the ring comes up for 3 s each time someone starts noticing you or spots you.
+- **A bigger eye at the top** (half as big again), shown the whole time you're in the low crouch or prone, with words under it ("Hidden", "2 could spot you", "1 noticing you", "Spotted!", "Searching for you"), how many blocks your noise carries, and the light on you as a word (Dark, Dim, Lit, Bright). When you're spotted it says why for 2 s: "Your light gave you away", "They heard you", "They looked up", "They know your face".
+- **What's helping and what isn't**: a row of icons under the eye, only those that count just now. Green: crouched, still, in cover, rain or mist, dark. Red: a light in hand, sprinting, a known face, lit up.
+- **The odds of a lift**: set to pick a pocket, "Lift · 10% they feel it" by the crosshair, the very chance that's rolled (it rises with each lift, Stealth lowers it; "they won't feel it" asleep or helpless).
+- **Settings** (H menu, Settings, HUD): Stealth ring On/Off, Stealth ring size (Small, Normal, Large), Stealth eye size (Normal, Large, Largest). The ring follows Colour-blind colours and Blow warning size, and a red arc blinks only with Flashes on Full. It's held in under the eye on a big GUI scale.
+- `StealthRing` + `StealthHudSettings` (client, new), `SensesClient`, `KingdomsSettings`; `Senses.couldSpot` / `WATCHING` / `Meter.ways`, `Noticers.MOST` 8, `Pickpocket.Odds`, `PowersCompat.prone`, `WolfStalkers.stalkerKind`; 7 new icons in `stealth_meter.png` (`gen_items.py`). The idea is KenshiCraft's (all rights reserved): no code or art of its is used. Game tests: `CrouchOverlayTests`.
+- Built, game tests pass; not played. The look was only checked in a drawn mock-up of the layout, not in the game.
+
+## 0.24.55 (2026-12-22): Looters cut open nanite cocoons (#3988)
+
+- New: a player who dies with nanites in them leaves their things in a cocoon, and looters come for it as they would for the body. Bodies come first. Then one looter kneels at the cocoon and saws at it for about 30 seconds, so there's time to chase them off, and it slowly knits shut again if you do.
+- New: once it's open they take the best three things, marked as yours so you can hunt them down for them as before, and the rest is left lying there.
+- New: a cocoon left where nobody is can be cut open unseen by the nearest camp or speakeasy, after 10 minutes. Each one is only risked once.
+- Classes: Looters, PowersCompat. Built and game tested (LooterCocoonTests: a looter walks up, cuts for at least 30 seconds, keeps a sword marked as the owner's and leaves the dirt). Not played, and the unseen robbery wasn't tested.
+
+## 0.24.56 (2026-12-22): Storm bolts find a lightning rod inside a nanite host (#3990)
+
+- New: lightning from Kingdoms' own storms and hurricanes is drawn to a player with a lightning rod inside their nanites, within 48 blocks, out under the sky. It goes to them before any rod on a roof. Without Powers, nothing changes.
+- Classes: Storms, Hurricanes, PowersCompat. Built, not played.
+
+## 0.24.57 (2026-12-23): Companions ride in your nanite boat (#3995)
+
+- Someone who goes along with you (following you, told to fight at your side, in your company, hired, lent to you, or an old companion) climbs
+  into the back of your nanite boat by themselves when you float beside them, and jumps out at a foe close by. Not anyone told to hold, stand,
+  patrol or clear, and not anyone down, bound or fighting.
+- Technical: new `Followers.ridesAlong`, called by Powers' `BoatRide`. A game test covers who may (`BoatCompanionTests`). Not played.
+
+## 0.24.58 (2026-12-23): Some homes are trapped against thieves (#3997)
+
+- Once a nanite nest has taken root in your world, a few houses and shops in fiefdoms and kingdoms keep a trap by a chest: about one house door in
+  seven and one shop door in four.
+- **Moss Trap.** A square of purple moss in the floor before the chest. At night it snaps on anyone who isn't welcome there and wakes the house. Sneak
+  over it, or dig it up. The household, their guests and the town's friends walk over it safely.
+- **Sentry Eye.** Set in the wall across from the chest, watching for people. A theft it sees counts as seen by the household, even if they're asleep.
+  Stay out of its sight, block its view, or right-click it to watch for something else.
+- You can spot a Moss Trap the way you spot a tripwire, and a Tinkerer with Dismantle can take either one apart.
+- Technical: new `HomeTraps`, run once for each door as `NightLocks` first locks it. `Theft.crimeWitnesses` asks it when nobody saw. One game test
+  covers laying them; not seen in a game yet.
+
+## 0.24.59 (2026-12-23): foes for every NPC - grudges, rivals, burials, habits, side coin and wars, truces (#4000)
+
+- **People ledger** (`PeopleLedger`): a person gets a short world record the first time a player really deals with them: learns their name, anything they remember first-hand (trades, gifts, blows, robbery, crimes they saw), fights you, or fights beside you. Hearsay doesn't count. At most 10,000 people; the least memorable go first, and rivals, captains, truces, an NPC who killed a player and that killer's family are never dropped. Only rivals, captains and people in a truce are moved on once a day while unloaded.
+- **Journal People page**: each person you know says how they bear toward you (fond, easy, wary, resentful, wants revenge, wants you dead), where and when you last dealt with them, your fights, your last dealings worded from your side, and for foes and rivals their byname, how often they came back or got away, a limp or scar from you, a truce, and the habits of theirs you know.
+- **Foes** (`Foes`): anyone you wrong keeps a grudge. Insults, blows, downing, robbing, tying up, jailing, hurting their pet, friend or kin, robbing their home and breaking your word add to it; greetings, gifts, help, apologies and talking them down take it away. Past a breaking point set by temperament they become a foe in three steps: resentful (fists), vengeful (a blade, and a bow if they carry one), murderous (they finish you if they down you). The hotheaded walk up and start it, the proud send a challenge letter the crier also reads out, the spiteful wait until you're alone at night or downed, the timid and greedy pay for a blade. Most stop and say it first: Greet, Defuse, Beg pardon or Stand down on the hail wheel can make them back off, and drawing a weapon starts it. Kin and friends nearby may join. A foe who strikes first in front of a guard is taken for assault.
+- A foe who only saw your mask blames the mask, until someone sees you take it off. Kin and friends of someone you killed hear of it within hours or days and may become foes at once.
+- **Rivals**: someone who beats you, or gets away from you twice (or once after you questioned them, you both bled, you wounded them three times, you broke a truce, or they lost a friend in the fight) becomes a rival with a byname. Each time they return, up to three times, they have more health, better arms and the answer to what beat them, and a limp or scar. Now and then a rival only stares, says a line and walks off. An outlaw or camp fighter who beats you as a foe rises onto their side's ladder; townsfolk stay personal foes.
+- **Burials** (`Funerals`): someone in the ledger who dies with family left is buried one to three days later, at the town's graves or the camp's own ground. The crier and the boards say when, and a kinsman tells you on the hail wheel (Ask about the burial). Stand by within 8 blocks for 20 seconds with no weapon in hand and every mourner thinks better of you; watching from a distance is noticed; attacking it is held against you by all of them. A mourner who knows you killed them may come for you afterwards.
+- **Habits** (`FoeHabits`): foes, rivals, captains and anyone with a price on their head keep two habits (a tavern on set evenings, a road at dusk, a visit to kin, a haunt). See them at one twice, question one of their side or kin, hear it from a friend of theirs who likes you, or take their wanted notice, and it goes on the People page. Strike them at one and they drop it for another.
+- **Side coin and stores** (`Sides`): each goblin and orc tribe, barbarian warband, illager host and pirate crew keeps a real chest of copper bits at one camp and a real barrel of bread and arrows at one, each with two more guards. Only captains and one in four of its people know which. Short of stores, its fighters carry stone instead of iron and less armour, and half its raids and hunting bands stay home; an empty strongbox grows its camps and fills its ladder at a third the pace; a side beaten in the field is short for four days. Empty, break or burn either and it moves to another camp and the side's grudge on you rises. Every other day a loaded cart with two riders takes the road between a side's camps and can be robbed.
+- **Questioning**: fear decides what they say. It builds from being held, earlier hurts, threats, your stare, a shot past their head and watching their own fall; cowards fold early, half the dutiful and brave never do, and each gives up one or two big secrets. New questions: when their boss can be caught, where their side keeps its coin and its stores, who their kin are, why they ride with them, and where a kinsman who is your foe can be found. The proud and spiteful may lie about a camp, a strongbox or a boss's habit, and their friends wait there for three days (Interrogation sees through it). Before letting them go you can take their purse or a five-day debt, and one scared enough leaves their side for good and may take a kinsman or friend along.
+- **Side standings and wars** (`SideWars`): every pair of sides (realms, tribes, warbands, illager hosts, pirate crews, the Hollow, the Unlit) has a standing from friendly to blood feud that moves with clashes, named deaths, broken truces and trade. Two sides at blood feud with camps within 700 blocks go to war for a camp, to drive the other out, or for ground. Heat rises with each fight and dead captain and cools daily; truces are called and broken; it ends when one side wins three fights, breaks, makes peace or burns out, and the loser's camp is sacked. Battles near a player are fought as field battles, the rest are settled unseen, and all of it is on the post. Near a war you can meet its ambush bands. Kill a side's captains and its war falters, and the other side and its people warm to you.
+- **Truces** (`Truces`): offer one on the hail wheel to a foe who backed off or lies downed. It lasts three to seven days or until you strike them, which everyone who sees it holds against you. While it holds they don't come for you and now and then send word of a hunting band, a war, a paid blade or a captain's habit. Kept to the end, half their grudge is gone, and a villager who has come round to you can be asked to join you.
+- **What you missed**: back in a town after three days away, a villager says there's a sheet on the board; use the board for a sheet of the deaths, rises, new rivals, desertions and sacked camps among people you know.
+- **Letters to foes** (`FoeLetters`): post or send by pigeon a letter addressed to someone on your People page. Copper bits in your off hand go with it and buy the grudge down (4 bits a point; the proud send it back), threatening words cow the timid and anger the rest, anything else asks for peace. They answer by post.
+- Not built as picked: speakeasy rings have one den and no camps, so they keep no strongbox or stores; a won war sacks the loser's camp rather than taking it off the map; lie traps are forgotten if the server restarts; only villagers can join you.
+- Game tests (`PeopleLedgerTests`, `FoeTests`): ledger size and speed, grudge steps, rivals, coin and peace letters, broken truces, side books saving, slow hiring, starting standings, fear thresholds, the news sheet.
+- Built; game tests pass; not played.
+
+## 0.24.60 (2026-12-23): Ancient Remnants' monoliths wake the Aether Giants (#4003)
+
+- **Ancient Remnants is in the pack** (Obscuria's mod, ported to 26.3 with Obscuria's permission). Its monoliths now take the place of ours: while it is loaded no new monolith of ours rises, and the ones already standing in a world stay, with their Giants.
+- **Giants wake at its monoliths.** Coming near one of its monoliths wakes an Aether Giant of the biome's element, as ours do. It rises from the ground under the floating monolith. Its monuments wake none.
+- **The Giant guards the Elderheart.** A monolith's Elderheart grants no blessing while its Giant lives ("Its Giant still stands guard"). Monument Elderhearts are unchanged.
+- **Its monolith blocks break only to a diamond-tier or better Tinkers tool**, like ours. Loose ground, plants, logs and leaves round them break as normal.
+- Classes: `remnants/AncientRemnantsCompat` (`ground`, `at`, `guarded`, `protects`), `remnants/Monoliths` (`tick`, `breaking`), new `mixin/remnants/ElderheartGuardMixin` (`jaymoskingdoms.remnants.mixins.json`). `docs/remnants.md` updated.
+- Compiled; not played. The guard and the block rule were not seen in game.
+
+## 0.24.61 (2026-12-23): The Cast Out road empties Ember's Atlas too (#4002)
+
+- **Cast Out road**: while your own kind are still turning you away, a hidden Unmapped effect is kept on you, and the rules Jaymo's Powers writes for Ember's Atlas take its minimap, world map and markers away while it holds (Unmapped). Our own maps go blank as before (CastOutMap).
+- Realms aren't on Ember's Atlas's map yet; they stay on the journal's map page and the character menu's Map page.
+- Build not run here; the PR checks compile it. Not played.
+
+## 0.24.62 (2026-12-23): NPC street life - townsfolk react to you, feel the weather, make scenes, have inner lives, play festival games (#4004)
+
+Andy (2026-12-22): "an extensive addition to NPC actions, talk, behavior ... work with existing systems, and rival the AAA
+interactions seen in games like GTA6". Everything below is said in bubbles (never chat), in the speaker's temper (soft,
+plain, hard, and a child's own lines), 833 new lines in all; nothing opens the talk box by itself; no new hail acts.
+
+- **They read what you do** (`StreetSense`): walk at someone's heels and they ask what you want, then by temper hurry
+  off, square up or call a guard's eye onto you (a friend just asks you to walk beside them). Stand nose to nose and
+  they ask for room. Hop about and children laugh, elders have a word. Gallop through a street and people leap aside
+  and shout; a guard tells you to walk the horse. Burn in front of people and the bold run over and beat the flames
+  out, the rest shout what to do, the spiteful enjoy it. Drop something and walk off: an honest soul runs it back to
+  you, a greedy one pockets it and hands it over sheepishly if you come and stare. Hold a drawn bow or levelled
+  crossbow on someone: hands up, the timid bolt, a guard orders it lowered, and holding it frightens the street as a
+  swing does (`ArmedFright`). Walk about badly hurt and the kind ask after you, a friend presses bread on you. Eat in
+  front of a child or the hungry and they say so. Stand on a table, workbench or bed and you're told to get down (its
+  owner takes it personally). Stand in one spot for minutes and someone asks if you're waiting; at night a guard asks
+  your business. People who like you nod as you pass.
+- **The weather is felt** (`WeatherLife`): first drops of rain or snow turn faces up and get a remark; thunder close by
+  starts the timid and the children, the brave shrug; the weather-wise warn you a couple of minutes before rain; after
+  rain children jump in puddles; with snow about children have snowball fights (puffs of snow, no entities, nobody
+  hurt), dare you to throw, and a thrown snowball joins you in and is liked; at midday in hot lands people rest in the
+  shade; in the cold their breath shows.
+- **Things happen in the street** (`StreetScenes`, one at a time a town, three in the world): a busker plays a real
+  tune on note sounds to a gathered ring (drop a coin at their feet for thanks by name and a flourish; listen through
+  and pay nothing and the sharp ones say so); a hen gets loose and its owner chases it (use it to catch it for eggs
+  and thanks, kill it and you've an enemy); with a real town trouble (`TownTroubles`) someone stands up and speaks on
+  it in three beats, then asks where you stand as a hail question (side with them and they tell you what needs doing
+  through `LifeTalks`' trouble talk, hush them, or stay out); after dark a drunk weaves home singing, takes you for
+  someone else and lets slip what the town says of you (`Deeds.gossip`) before a guard sends them home; tradespeople at
+  their work call their own trade's wares to you by name.
+- **Inner lives** (`InnerLives`, four more talks through `SmallTalk.open` and `TalkThreads`): everyone has a name day
+  each year (wish them well, or give what's in your hand as a present, worth more that day; friends wish them well in
+  the street); in the early morning they tell last night's dream, drawn from their life (the storm in the night, an
+  empty belly, the town's dead, you, or the old ones); why they're in today's mood (mourning, festival, rain they love
+  or hate, glad of you); and once warm to you, the one thing they want from life. Your answer moves their spirits and
+  how they bear toward you. The high-spirited whistle as they walk; the low sigh.
+- **Festival games** (`FestivalGames`): an afternoon footrace round a post and back (stand on the line at "Run!" to be
+  in; win the purse and the town's good opinion), and a raffle sold in passing talk, up to three tickets, drawn at dusk
+  at the square (be there to win).
+- Shared helper `StreetFolk` (who's free, holding someone off their rounds via `Routines.idle`, cooldowns, voiced
+  lines). `Festivals.excuse`, `SmallTalk.open` hooks. Lang parts street-sense, weather-life, street-scenes, inner-lives,
+  festival-games. Game tests `StreetLifeTests`.
+- Cost: each system looks at a player every 10 to 100 ticks with one box query, nothing with nobody near; scenes, races
+  and snowball fights tick only while they last and are capped.
+- Built and compiled; not played. Untested in play: every timing and range, how the scenes sit with MCA's own schedules,
+  the footrace's runners on rough ground, and whether the reactions come too often or too seldom.
+
+## 0.24.63 (2026-12-23): stealth ring only when crouched low, kneeling or prone (#4007)
+
+- **Stealth ring**: (Andy 2026-12-23: "it should only be when you crouch, kneel or prone, not sneak, not walk") the ring round the crosshair now shows only in Powers' low crouch (soft while you move, full on one knee) or prone. It no longer pops up for three seconds when someone starts noticing you while you stand, walk or sneak; the eye at the top still tells you that.
+- `StealthRing` (alert timer gone), `SensesClient` (no longer raises it).
+- Built; not played.
+
+## 0.24.64 (2026-12-23): no world-tier weapon for skeletons risen from rotted zombies (#4008)
+
+- `MonsterGear.dress` gives a skeleton tagged `jaymoskitchen.risen_bones` (Kitchen's skeletons risen from rotted zombies) armour as any monster, but no weapon or shield, so it fights unarmed until it finds one (Andy, 2026-12-23).
+- Built; not played.
+
+## 0.24.65 (2026-12-23): Hail wheel clicks no longer punch; skills only in combat mode (#4006)
+
+- **Hail wheel**: a left click on the hail wheel is the wheel's alone again. Jaymo's Powers reads left clicks before vanilla's attack, and since a swing at someone living puts combat mode on, picking on the wheel while looking at the person put combat mode on and threw a punch (the wheel then vanished, as it only stands out of combat mode). The wheel now reads the click first, in its own phase ahead of Powers' fight, the spirits' jab and the sun glance (HailsClient.PICK_PHASE); a click it takes, or the key held from one, goes nowhere else. HailPickMixin still stands in front of Better Combat.
+- **Skills only in combat mode** (Andy: "skills should not be accessible outside combat mode, sometimes i switch to my 1 slot item and it throws the whirlwind"): out of combat mode nothing casts from the skill bar: not the number keys, not right click (the "first skill on right click" setting was casting the big axe's Whirlwind on right click outside combat mode), and not a bar key bound of its own. A cast still going when combat mode ends is called off. Without Jaymo's Powers there's no combat mode and the bar works as before (CombatBar.shut, SkillBarShutMixin on Spell Engine's SpellHotbar.handleSlotsInternal).
+- Built; not played.
+
+## 0.24.66 (2026-12-23): told names over heads, never usernames (#4011)
+
+- **"Call me The Guard" shows over their head**: one who kept their name but told you what to call them (What do I call you?: "The Guard", "The Smith", a made-up name) now wears that name over their head, to you alone, until you learn their real one. Before, an unmet villager's name tag was simply hidden (IntroNameTagMixin, Withholding.standIn).
+- **No player usernames anywhere**: Andy, "no mention of player names. only ever the custom, randomized if they default". Every line, label and record that named a player through the account name now uses their character name (the one picked in MCA's creator, or the random one given for keeping the username; a costume's while masked): court charges and cheers, errand callers, chiefs, oaths, ship greetings, road keepers, two strangers, bank inheritance letters, letters of credit, heirloom blades, shadow names, guild ledger authors, life-aim pages, cafe boards, stall holders, paintings, hair locks, blood bottles, firsts, breakouts, mourning, hunters' marks, mage-school reads, fight pits, contracts, scrying, recollections, the people ledger (CharacterNames.nameOf / plainName).
+- Kingdoms hands Powers and Kitchen the character name too (PowersCompat), so unmasking a player's corpse names who they are and a dead player's body is "<character>'s corpse".
+- Commands and the server log still use account names. Built; not played.
+
+## 0.24.67 (2026-12-23): Hiders turn out for fires, nobody crouches in the open, busy means busy (#4014)
+
+Andy: "anyone busy should not sit inactive like this, he is hiding in plain sight, and could easily fight the fire instead".
+- **A fire beats hiding** (f1, f2): a grown villager hiding from bloodshed who hears the fire alarm lets go of the fright and is turned out to the fire, even while the fighting goes on. Once the fire's out they go back into hiding if a quiet minute hasn't passed since the last blood, or back to their day. Nobody is sent to hide while the alarm rings, and one off at a fire is never the one to peek out for the all-clear (Panics).
+- **No crouching in plain sight** (h1): with home too far or cut off, the nearest roofed building with a door now counts out to 48 blocks (was 16), looked for ring by ring from where they stand, skipping chunks not loaded. With none, they no longer crouch behind a bush in the open: they run away from the danger on their feet, and whenever whoever drew the blood (or the spot it happened) can see them again, they move on. Hiding indoors is as it was (h2).
+- **Busy reasons that stood idle** (b1), each checked:
+  - "busy (hiding)" was shown for anyone with the fire alarm, running to the fire, and for anyone merely near danger. The first now says **busy (fighting the fire)** (new lines in `lang/parts/busy-fire.json`, a fire bubble); the second **busy (watching for danger)**, a reason that had lines but was never given.
+  - Gravediggers kept digging, and a ruler's bearers kept carrying, after they were called to a fire: each tick the duty walked them back. They now set it down, as the town's other bearers and mourners already did.
+  - Fighting, running from danger, talking, tending, seeing to the dead, prisoners, looting and late: all end on a give-up time or need them moving; nothing else found idle.
+- Built; not played.
+
+## 0.24.68 (2026-12-23): goblin racket and orc drummers - goblins keep up a din while there's a fight, and orc camps and war bands have drummers (#4005)
+
+- Andy (2026-12-23): "more of the goblins should call at a time, and they go as long as there is conflict, as a type of
+  auditory deterrent. Orc camps keep drummers as well, and they will play as they march and attack, and the whole time a camp
+  is threatened as well. they fight back only when directly threatened, with double axes"; answers on the questions page.
+- **The goblins' racket**: once a goblin village's horn has gone, three or four goblins (those farthest from the fight) keep
+  up a din of pots and pans, hand-drums, rattles, crooked horns and yelling while a foe is on its ground and for 10 s after.
+  Heard 96 blocks. Loose animals within 20 blocks bolt; timid villagers and hired hands who aren't brave back away. A goblin
+  raiding band does the same from when it is first seen until its raid ends. Four new 4 s clips, played in overlapping waves.
+- **Orc drummers**: a new job, "Orc Drummer of <camp>". Every orc camp has two (new camps from the start by the war drums,
+  standing camps at their next day's growth). An orc war band takes one, two if it is 10 or more; a barbarian band takes a
+  drummer the same way. Each has a drum drawn at the waist and a bone in each hand.
+- **The beat** is played stroke by stroke by living drummers, so it changes pace: slow on the march, quicker once the band
+  is on the town, steady for a camp on alert (its drummers go to the two big drums by the fire) and faster with a foe within
+  16 blocks. A band with no drummer left is silent: the old marching bar that played from nobody is gone.
+- **Heart**: the drummer's own within 16 blocks hit 1.5 harder and are passed over when a band breaks and runs.
+- **Fighting back**: a drummer goes for no one until struck or until a foe is within 4 blocks. Then it takes out two axes, or
+  (about half of them) one Rogues double axe, and fights until left alone for 5 s.
+- The drum is boxes skinned with the game's own block textures (no painted art).
+- Classes: `Drummers`, `CampRacket` (new), `Orcs.DRUMMER`, `OrcCamps`, `CampAlarm`, `Raids`, `WarDrums`, client `WaistDrum`.
+- Built; not played, and the sounds were checked by level, not by ear.
+
+## 0.24.69 (2026-12-23): layered camp horns - longer calls, answers from the camp, and warbands that sound off as they come into sight (#4005)
+
+- Andy (2026-12-23): "All the encampment blares should be layered and longer, the orcs the longest, playing the drums as they
+  crest the hill"; answers on the Camp horn questions page.
+- **Longer, layered alarms**: goblin camps 8 s, barbarian camps 11 s, orc camps 15 s (were about 3 s). Each builds up: drums
+  or one horn first, then more horns, chants and a war-cry. Four versions each. Made again by `tools/gen_camp_alarm_sounds.py`,
+  with the long tusk-horns, war horns and drums of the teaser's opening.
+- **The camp answers**: one or two others, clear of the fighting and well apart, raise a horn and take the call up from where
+  they stand.
+- **Cut short**: kill (or down) the one blowing and the call stops; anyone already answering carries on, and the camp is still
+  roused. The blower now stands and blows for the whole call.
+- **Heard farther**: orc alarms carry 144 blocks; barbarian and goblin ones stay at 96.
+- **Warbands coming into sight**: the first time a player has a clear line (within 96 blocks) to a raiding band on the march,
+  its call goes up once: orcs 9 s of drums and horns, barbarians 6 s, goblins 4 s. The orc and barbarian marching drum carries
+  on after it. New sounds have subtitles.
+- Classes: `CampCalls` (new: the sounds, lengths and reach), `CampAlarm`, `WarDrums.crest`, `Raids`.
+- Built; not played, and the sounds were checked by level, not by ear.
+
+## 0.24.70 (2026-12-23): NPC wind-ups at the same longer pace (#4015)
+
+- **NPC blows wind up twice as long**: (Andy's pick 2026-12-23, to go with the players' slower, visible swings) every NPC blow with something in hand (a weapon, a tool, a bow swipe) now takes twice as long to come down, up to the red swing's cap, so a fight stays even. Bare fists keep their own quick pace. Recovery after a blow is unchanged. Red (unblockable) swings keep their own long wind-up, and a blow at something small enough to squash still comes down at once.
+- `MobCombat` (`slowed`, `WINDUP_SCALE`).
+- Built; not played.
+
+## 0.24.71 (2026-12-23): anglers' rods and the swinging line (#4016)
+
+- A villager holding a fishing rod has its line hanging and swinging from the tip (Powers' or Kitchen's `RodSwing`), and none
+  while their own line is out. Hold My Items leaves your hands alone on a log, a fallen tree, a spell or a swallow.
+- `client/RodHands`, `client/CastPose`. Built; not played.
+
+## 0.24.72 (2026-12-23): Traveller's journal map page shows Ember's Atlas's map (#4017)
+
+- **Journal**: with Ember's Atlas installed, the journal's map page draws its map (in your chosen style, Antique by default, with its markers and what's about) in the page's map box, the way it showed Xaero's minimap before, with where you stand beside it. The +/- buttons and the mouse wheel zoom it through Ember's Atlas's four steps, and "World map" opens Ember's Atlas's world map. It's everyone's, like the world map: only the Cast Out road (no world map allowed) leaves the page bare. Your HUD minimap settings aren't changed by it.
+- HudZones gets reserveRail (same in all three copies), so the top-left rail can sit under Ember's Atlas's minimap.
+- `client/{EmbersJournalMap,JournalScreen}`, `client/hud/HudZones`; compiled against Ember's Atlas 1.2.1 (compileOnly).
+- Built; not played.
+
+## 0.24.73 (2026-12-23): fight to safety - runners turn on whoever corners them, acolytes stop running scared (#4018)
+
+- **Why the acolytes ran**: MCA sends any guard under a quarter of its health running six blocks from whatever hurt it, never striking back, and our own fall-back rules (BreakOff) never saw it. That panic is gone (`McaGuardPanicMixin`): when a fighter falls back is BreakOff's alone (a third of its health, bold a quarter, timid a half).
+- **Fight to safety** (`FightToSafety`): anyone grown who runs (townsfolk in a fright or MCA's panic, one running for help, one scared off by a brutal kill, a fighter falling back) turns on a foe within 3 blocks that's after them when they're caught (struck again on the run) or their way is shut (nowhere left to run, or the foe stands across the way). They strike with what's in hand, each blow that lands shoves the foe back, and they run on once it's 4.5 blocks off or reeling. One short line as they turn ("Get back!", "Out of my way!"...), Jade shows "Fighting their way out".
+- They fight free of monsters, beasts, anyone armed, and anyone who struck them and drew blood. Someone roughing them up with bare fists, or a guard arresting them, is still begged, and children never turn: they run on and beg if caught. Never a creeper.
+- **The Unlit** hold their own crypt to the last (no falling back or fleeing there); out on a procession they fall back like any fighter. The natural dead and the sect still fight each other, as before.
+- Built; not played.
+
+## 0.24.74 (2026-12-23): castle sites never cut a building, a hill or the sea (#4022)
+
+- **Castles raised beside a capital never cut anything** (Andy, 2026-12-23: woke in a trench beside Selcrest with its seat sliced in half, water pooled against the walls and dripping off). Cause: the pattern books' Lost Castle (116 across) was raised beside Selcrest on the best-scoring spot, and nothing stopped that spot from overlapping the town's seat or standing out on the sea. Its builders cleared the whole square from the floor up through the seat building, a buried room and the hill, and laying its footing into the sea made Flowing Fluids push the sea water up into the castle.
+- `SiteGround.unfit` turns a seat site down if its clearing (plus 9 round it) would cut any structure piece the world made (houses, towers, buried rooms, ruins; streets and terrain pieces are open ground), a building a realm holds (`Holds`), or a city wall's ring. It also turns a site down if water stands at or over its floor, if more than 4% of it is water, if more than 2% of its ground is built on, or if the ground under its trees rises more than 8 over the floor. `Castle.site` tries spots best score first and takes the first that cuts nothing. For grand castles and pattern-book castles (`GrandSeats.raise`, `Library.raise`) that is the only choice: with none, the castle isn't raised and the town's own largest building is the seat, as before. Citadels, keeps, watchtowers and steel works may stand by water or dug into a hill if nothing better is in reach, and look further out (96, a keep up to 640), but never cut a building either: a town does with fewer watchtowers, and steel works wait. The log lists why spots were refused ("No spot N across by ... would stand without cutting anything: {...}").
+- `GrandSeats.bank`: land cut away round a castle's clearing is banked back a block out for every block up (8 out), so no sheer wall of earth is left. It only takes the land's own ground, plants and snow, and a column stops at anything built.
+- `StillWater` holds Flowing Fluids' displacement off (its public `isManeuveringFluids` flag, read by reflection) while a seat is raised (`Castle.build`, `GrandSeats.raise`, `Library.raise`, `SteelWorks.raise`), so water a block is laid in is replaced as in the plain game, not pushed up into the castle. This also takes away the 8 s server stall the footing caused.
+- Game tests `SeatSiteTests` (8): level ground takes a seat; water over the floor, a site half on the sea, a paved yard and a knoll 8 high turn it down; a tree doesn't; a seat that must stand somewhere takes the waterside but never built ground; the bank's slope, with a plank post and the ground under it left standing; streets and terrain count as open ground.
+- Built; not played. Worlds already made keep their cut seats and spilled water.
+
+## 0.24.75 (2026-12-23): ships' helms at the stern, and Towns and Towers' ships sail (#4024)
+
+- **The helm is where the captain stands**: on every boat we rig (Moog's, Towns and Towers', Tidal Towns') the helm now
+  goes at her stern, on the highest open deck with clear sky over it, facing her bow. Which end is her bow is read from
+  her shape: what reaches out past her hull, where she's broader, where she's raised, where a rudder trails
+  (`SeaSites.lay`, `helmSpot`). Before, it went near whichever end had deck and could face backwards.
+- **Old helms move once**: a helm the old rule set, on a boat nobody has cast off, moves to her stern when she next loads
+  (`SeaSites.restern`, kept in `helms_astern`). The trader's raft keeps her own.
+- **The pillager ship sails**: 374 blocks of her sails and spars touched the rest of her only at a corner, so they stayed
+  in the world when she cast off and held her still. A block touching a hull at an edge or a corner now goes with her,
+  never the ground, the sea bed or leaves (`Ship.AROUND`, `Ship.cornerPart`; Ship's Plans and build kits join the same
+  way). A ship may be 10,000 blocks (was 7,000); she is 7,099. A dock touching your own ship only at a corner goes too.
+- **Every boat in a Towns and Towers ship village has a helm** (`TownsTowersShips`), and each casts off with her own piece
+  only, also when you set a helm on her yourself.
+- Game tests: `ShipHelmTests`, `ShipJoinTests`. Built; not played.
+
+## 0.24.76 (2026-12-23): No kingdoms on small islands (#4023)
+
+- **No island kingdoms** (Andy, 12-23: "I dont want to keep seeing these island kingdoms"; his picks k1-k4): no new kingdom is founded on an island under about 500 blocks across. Kingdoms were founded wherever an Epic town or castle compound stood, and nothing looked whether that was an island. Now each way one is founded does: a town a player walks up to, towns woken in the background, a town looked for or raised for a life story, castle compounds, high citadels and crown castles, and walled capitals that rise near a player. A town passed over for it sends the search on to the next one. Bigger islands count as mainland. Kingdoms that stand already are left as they are, and so are a crown a player claims themselves and an operator's commands.
+- **What counts**: dry ground with the sea all round within 384 blocks (the test the start search uses), and less than 500 blocks across. Read from the land's shape, so nothing loads.
+- **Villages on them are free**: they side with no kingdom, and live by the sea as raft towns do: a mooring where merchantmen and traders call, their own fishing smack, and their goods sent out by skiff. Only villages found from now on.
+- **Castles on them are fiefs** of the nearest mainland kingdom with room for one, up to 1,100 blocks off (as far as merchantmen sail), and send their tribute over by skiff. With none in reach a castle compound is a free village, and a high citadel waits.
+- `Isles`, `seas/Offshore` (`narrow`), `KingdomEvents`, `EpicTowns`, `TownWakes`, `StoryGround`, `SeatCompounds`, `HighCitadels`, `HearthVillages`, `VillageStyles`, `Villages`; trade in `TradeRoutes`, `Caravans`, `Navies`, `ShipRounds`, `Fishers`. Game test `IslesTests` checks what counts as a small island.
+- Built; not played.
+
+## 0.24.77 (2026-12-23): Every new world starts on a continent (#4025)
+
+- **Home continent** (Andy, 12-23, whose world was 3% land with its one kingdom on an islet): the land is continental on average, about a quarter of the world, but the lift that was meant to put land round the world's centre was too weak where the land noise ran low. Of 200 seeds, 18 had under 5% land within 3,000 blocks of the centre, some none at all. Now a home continent about 6,000 blocks across always stands there, with a coast of its own bends, bays and capes, joined to whatever land lies beside it. In the same 200 seeds the least land within 3,000 blocks is now 43% (half have over 72%), and the middle seed's land share of the whole 24,000 blocks goes from 25% to 27%.
+- Needs a new world: in a world already made, new chunks near the centre won't match the old ones.
+- `tools/gen_continents.py` (`HOME_LAND`, `HOME_HEIGHT`, `HOME_COAST`), `continents/shape`.
+- Measured from seeds with the game's own generator; not played.
+
+## 0.24.78 (2026-12-23): the pillager ship has her guns and crew, and every crew lives aboard (#4026)
+
+- **Towns and Towers' pillager ship is armed**: the first four mock cannon on each side become real ship's cannon with
+  powder and round shot behind them, their ports open (`TownsTowersShips.guns`). Her pillagers are a camp of their own once
+  the Borderlands open, at least 11 hands with those she came with, and she puts to sea as a rover like Moog's long ship
+  (`SeaSites.PILLAGER_SHIP`, `IllagerSites`, `PillagerShips`). The log now says why a ship couldn't put to sea.
+- **Life aboard every crewed ship** (`ShipLife`): the captain keeps the wheel and gunners their guns; a lookout at the bow
+  calls ships and land with their bearing; hands haul at the masts when she sets sail or comes about. Off duty they lean on
+  the rail, sit, swab, mend and talk in pairs (48 talks: the voyage, the weather, a fight, food). They eat together at
+  breakfast and supper, and sleep below at night but for a watch of two. A fight ends all of it at once.
+- **The same at anchor** (`MooredLife`): the illagers on a pillager ship that hasn't sailed do as much on their own feet.
+- **Crews use the whole ship**: stairs, ladders, cabins, the hold and decks under her sails can be walked, and a gunner
+  stands beside the powder barrel behind his gun (`Fleet.stations`, `Deck`), so long ships' guns are served.
+- **Seen on them** (`DeckPose`, `DeckStance`): poses for each job, and illagers aboard stand and stride instead of sitting
+  as if mounted, with Fresh Animations too. That pack keeps its own illager arms, so there their jobs show by what they
+  hold, how they lean, sit or lie, and their swings.
+- Lines are in `lang/parts/ship-life.json`. Game tests: `ShipLifeTests`, `DeckTests`. Built; not played.
+
+## 0.24.79 (2026-12-23): Kingdoms on Ember's Atlas's map, as on Xaero's (#4019)
+
+- **Map**: the realms show on Ember's Atlas as they did on Xaero's (Andy: "make the existing few kingdoms show on map like xaero's did"). Each realm's seat is a waypoint named for the realm (with its holder in brackets when another holds it), in the holder's colour, in its own "Realms" group; they're cleared and put back when the realms or the world change. Each realm's border is drawn in the holder's colour on the minimap (into its terrain, so it turns with it) and on the world map. Overworld only; the Cast Out road hides them with the maps.
+- `client/EmbersRealms` (fed by `XaeroRealms`), `client/mixin/embersatlas/{EmbersMinimapRealmsMixin,EmbersWorldMapRealmsMixin}` (optional mixin config, hooked where Ember's Atlas draws slime chunks).
+- Cost: borders are worked out once per realm change; a few quads per visible border edge when the minimap terrain redraws and each world map frame.
+- Built; not played.
+
+## 0.24.80 (2026-12-23): /maxworld and /knowledge - test the world at max world tier (#4020)
+
+- **/maxworld** (ops, or a single player world's owner, as /unlockall; Andy: "i want to test what the world becomes at max world tier ... remove every restriction"): the world's own tier goes to Legend, so everyone (and anyone who joins while it's on) has Legend open and stands in it, and foes near them take it. Whatever a tier holds back is open. Deeds, great foes and Knowledge are left as they are (Andy's pick).
+- While it's on the world counts as fully aged (`MaxWorld.aged`): zombie hordes begun and at full age strength, horde days and Doomsday omens without waiting their days (Doomsday still needs its Super Blood Moon).
+- Saved on the world through restarts. **/maxworld undo** puts the world's tier and each player's tier and opened tier back (`max_world_before` on the player; someone away gets theirs back on their next join). Deeds and Knowledge gained meanwhile stay.
+- **/knowledge** shows your Knowledge level; **/knowledge <0-5> [player]** sets it (bosses below counted slain, above not, with the level chime; `Knowledge.set`). Same permission.
+- `MaxWorld`, hooks in `WorldTiers` (join), `ZombieHordes.day`, `HordeDays`, `Doomsday`; game test `MaxWorldTests`. Built; not played.
+
+## 0.24.81 (2026-12-23): A villager helping with a log takes the last step to it (#4029)
+
+- Someone coming to take the other end of a log could stop just out of reach (a path counts as walked a block short of where it goes) and stand there until the one waiting gave up and dragged it alone. Now they step straight to the end once their path is done (`LogHauls.helpTick`).
+- Checked with the Kingdoms game tests; not played.
+
+## 0.24.82 (2026-12-23): salvage - town smiths take a stack apart for coppers (#4031)
+
+- **Town smiths take things apart** (Andy's Salvage Workbench picks): sneak and use an armourer, weaponsmith or toolsmith with anything Deconstruct takes apart. The smith takes the whole stack apart for a few copper bits (2, and one more for every 16 in the stack) and keeps a cut. You get back 72% of what went in, less wear: more than an untrained hand (half), less than a seasoned Tinkerer or a Salvager. Enchantments go onto a plain book from your pack. Named, enchanted or found-quality pieces ask first. Worn-out metal gear still melts down, and found gear is still reforged; other gear Deconstruct doesn't know still goes for an emerald.
+- Classes: SmithTakesApart (new), GearSalvage. Game tests: SmithTakesApartTests (2). Needs Powers. Built and game-tested; not played.
+
+## 0.24.83 (2026-12-23): server crash when villagers ran from a fight (#4032)
+
+- **Fixed a crash**: a villager running for safety near a zombie or another mob with no attack target in its brain could stop
+  the server ("Unregistered memory fetched: minecraft:attack_target"). It now looks at those mobs' ordinary target only
+  (`FightToSafety#after`).
+- The same mistake fixed in the vigilante trials' master (`VigilanteTrials#masters`), only met without MCA.
+- Game test: `FightToSafetyTests`.
+
+## 0.24.84 (2026-12-23): server crashes from beavers, crows and anacondas (#4034)
+
+- **Beavers**: any beaver stopped the server within seconds of loading ("Can't find attribute minecraft:tempt_range"): it
+  follows a player holding logs, but was built without the range it notices them from. It now has an animal's usual 10
+  blocks (`Beaver#createAttributes`).
+- **Crows** on a new river bank or beach stopped the server ("Requested chunk unavailable during world generation"): their
+  spawn rule looks for crow land 32 blocks off, past the chunks it may read while one is being made. It now asks the world's
+  biome source there (`FarBiomes#at`, as `TavernLodges` did); where crows spawn is unchanged.
+- **Anacondas** (Alex's Mobs) in a new river had the same fault (`Anacondas#jungleNear`), fixed the same way.
+- Game tests: `TemptRangeTests` (every Kingdoms and Powers mob that follows held food has the range) and `ShoreSpawnTests`.
+
+## 0.24.85 (2026-12-23): eight castles and towns from downloaded maps, and ships that sail lava (#4033)
+
+- **Manzanares** is one more castle a new kingdom can be given as its seat, in plains, hills and savanna, and it is in the mason's pattern books. A square stone castle with four round towers and two courts.
+- **The port city**, rare, on coasts: a walled harbour town with a church, a lighthouse and a gate to the mainland. It's founded as a ready-made capital the way the crown castles are (or as a near kingdom's fief), its court in the town hall, and four market stalls players can rent stand on its square.
+- **The white hill castle**, rare, in hills and mountains, a ready-made capital; and **the old columned town**, rarer still, the whole of it with its windmills and fields, a capital round its great hall. Both are superyahoomama's, GPL-3.0, so they come in a jar of their own (`superfort`).
+- **The cathedral**, rare, alone in the countryside: an altar of the Truth, clerics, and beds for them.
+- **The cliff haven**, rare, on sea cliffs: pirates live in it as in a cove, with their ship off it.
+- **Netherwind**, rare, in the Nether: a nine-towered keep with twelve wither skeletons, four blazes, a fortress knight and bastion-grade loot.
+- **The piglin castle**, rare, on the Nether's lava sea: piglins and brutes inside, and seven crimson ships out on the lava round it, three with guns. Wear gold and the crews leave you be (the brutes never do). A ship sunk stays sunk.
+- **Ships sail lava** if their hull is crimson or warped. Any other hull won't cast off on it, and says why. Shot that misses goes into the lava with a splash of it.
+- **Castle Shift's castles** (the mod is new in the pack) stand about a sixth as often as it would place them, with bandits in them, or a lord where a near kingdom has room for one more fief.
+- Rare means one try every 80 chunks, as for the crown castles (the old town every 128). All that belong to a kingdom can be seized. They come only in land nobody has been to yet.
+- For us: `MapBuilds` (structure type `map_build`, placement `quarter`), `MapHolds`, `nether/NetherHolds`, `LavaRovers`, `sailing/LavaSea`, `HighCitadels.Kind`; cut with `tools/castle_downloads`; credits in `MAP-BUILDS-CREDITS.md`.
+- Built; not played. How often each finds a fitting site, how the edges meet the ground, and the ships on lava are all still to be seen. Lava may show inside an open hold below the waterline.
+
+## 0.24.86 (2026-12-23): pillagers on a ship at anchor get to their work (#4033)
+
+- A pillager standing one block from where he was wanted (her bow, her rail, a barrel to sit on) never set off for it, and stood about till he gave up. Now he walks the last block.
+
+## 0.24.87 (2026-12-23): The Long Defence in one take - the lore film restaged as the two-minute version, hero to hero down the line (#4027)
+
+- Andy (2026-12-23), of the drawn one-take film: "can you do an in game render for both now?"; his answers on the
+  questions page: "Replace it with the one-take version: hero to hero down the line, clearings spread through the wood,
+  then the chase, about two minutes", "Staged: the same shots and timing as the drawn films, acted by the game's real
+  models, animations and effects", "In the game the film stays wordless". Carried over from his notes on the drawn film:
+  "the skirmishes should be spread furhter apart in the forest", "the soldiers should stomp on the fires instead of
+  everyone doing the same animation", the Quiet One in "the white symbiote ... it's supposed to adapt to the armor he
+  is in, and become the cape at rest", and "brighter" (strong moonlight, the firelight taking over).
+- **One take, 1 min 57 s** (was 57 s in cuts). The camera leaves the Keep's wall, comes down the road to the ford where
+  the line holds, and goes up the road through the wood from one of the four to the next, each in a clearing of their
+  own 13 to 17 blocks from the last: Ambrose's day, Thessaly's wall of light, Grimsby's blade, Varro's fire. At the
+  road's end the sorcerer raises the dead under black flame; Varro's marked orc turns on them; the line comes up, holds
+  and opens a road. The white comes up over the fifth, who runs that road, slings himself from two trees and comes down
+  on the sorcerer. The dead drop. The camera goes back the way it came, past soldiers stamping out the fires, to the
+  four walking home, who fade, and the last figure on the road. Every shot is from the same side of the line.
+- **A real set, on your screen only**: the Keep, the road and its torches, the ford and its stream, and the wood are
+  blocks laid over the land where the film plays (they were floating boxes), with the burning trees in real fire. The
+  film waits in the dark (3 s at the most) until they are drawn. The world's own land is back when the film ends or is
+  skipped; the server never hears of any of it. As before, anything somebody built on that ground is left standing, so
+  open country suits the film best.
+- **A bright, clear night**: strong blue moonlight, a moonlit haze that turns to firelit smoke where the wood burns,
+  and warm firelight on whoever stands by a fire. The film clears rain for its length. Shader packs light the world
+  themselves and take none of this.
+- **Stamping the fires out**: 18 new ways of doing it (what the legs do, and what the arms do meanwhile), so no two
+  soldiers match; a spent man stands with his hands on his knees or an arm across his brow.
+- **The fifth's white**: where Jaymo's Powers is loaded, his suit is its white symbiote laid over whatever he wears
+  (with Fantasy Armor, the Redeemer's plate shows through it in white). At work it throws out cords; at rest it hangs
+  as his cape. Made in code from the two mods' own textures; nothing was painted.
+- **Gone from the film**: the relay of blows down the line, the pairs back to back, each hero's own cut-away shot, the
+  sorcerer's guards and the stakes. The imps stay.
+- **Shields**: 11 of the film's 25 shields break (it was 23), 6 of them at the ford (it was 17): one shield in three
+  of the line's and the host's can be broken at all. A broken one throws its splinters and two slivers as thin as a
+  stick, which are gone two and a half seconds later (it threw three boards that lay where they fell for the rest of
+  the film). Andy, of the first capture: "wooden signs seem to be dropping everywhere".
+- **Low-end mode**: every other recorded particle, half the fire, smoke and spark allowance, and no extra light from
+  the fires.
+- A game that had recorded the old film for itself no longer plays that recording in place of the new one. The player
+  is kept from harm through the opening wait as well as the film.
+- Commands are as they were: `/kingdom film long_defence [players]` (op), and in creative `/kingdomfilm play
+  long_defence` and `/kingdomfilm record long_defence`.
+- **Cost**: the camera is worked out from the tick alone. The shipped recording is 436 KB (was 3.4 MB): 173 figures
+  (was 122), 20,227 particles over the whole film, 972 in its busiest second and 81 in its busiest tick (was 245,926,
+  7,127 and 372). Effects that aren't recorded are capped each tick at 36 black flames, 10 sparks and 8 smoke plumes.
+  Laying the set is done once, before the first frame.
+- Classes: client `LongDefenceTake` (new: the script), `LongDefenceSet` (new: the ground, wood and Keep),
+  `FilmCamera` (new), `FilmNightAirMixin` (new), `LoreFilmClient` (the old film's staging taken out), `FilmTape`
+  (version 2), `FilmGear`, `FantasyArmourLayer`, `DarkNights`; `LoreFilms` (length), `FilmActor` (drawn from 144
+  blocks), `Moves`; `tools/humanoid_moves.py` and the three animation files it writes.
+- Played nine times in a dev game in the cloud (software drawing, 1280x720). The shipped recording was staged with
+  the game slowed to a tenth of its speed (so the capture of it is smooth), then replayed at normal speed in low-end
+  mode, where it keeps real time (118 s); an earlier staging at normal speed kept real time too, and its shots matched
+  the drawn film at 16 moments (the camera and the timing have not changed since). The Second Defence was played from
+  its recording as well. Not tested: under a shader pack, by ear (the
+  cloud has no sound), on a kingdom's seat, in multiplayer, in the full pack, or on a real graphics card.
+
+## 0.24.88 (2026-12-23): The Reason teaser in the game, part 1 - the frozen field: two hosts, a stopped clock, one knight walking through it (#4035)
+
+- Andy (2026-12-23), of the drawn teaser: "this. was. incredible. can you do an in game render for both now?". His
+  answers on the questions pages: "Staged: the same shots and timing as the drawn films, acted by the game's real
+  models, animations and effects"; the teaser plays "Only by a command, for recording. Players don't run into it", "In
+  parts, each merged so you can watch it: the frozen field's opening and ending first"; for where: "Both: it plays
+  where I stand, and a second command finds a fitting place and takes me there"; "About 300: the front ranks as thick
+  as I drew them, thinner behind, and the orcs still coming over the hill"; "The film's own actor bodies, as in The
+  Long Defence, wearing the pack's real harness, helms, weapons and shields"; "Always a clear dawn on my screen,
+  whatever the world's own time and weather". From his notes on the drawn film: "Have him remove the plume helmet
+  sheate the sword, and drop the shield. The glyphs should follow him as he moves".
+- **`/kingdom film teaser [players]`** (op) plays it where you stand, on the world's own ground, facing the way you
+  face: the blue lion's men come from behind you, the orcs from ahead. 36 seconds, no words, no voice. Until the
+  middle parts exist it plays the opening and then the ending. No book and nobody in the world plays it.
+- **`/kingdom film place teaser`** (op) looks for open ground for it and takes you there, facing east so the sun comes
+  up behind the orcs. It plays nothing: look the place over, then run the first command. It reads the land as the
+  world would make it, out to 1,536 blocks, without loading any of it: dry, level within 3 blocks where the lines
+  fight, no forest, swamp, shore or realm's land. It can't see what was built or has grown there, and the film leaves
+  anything on its ground standing, so it looks for bare country first (grassland, a snowfield, desert) and takes country
+  where scattered trees grow (a savanna, a mountain meadow) only when it finds none, saying so. In either it prefers
+  a place whose far end rises 5 blocks or more (the orcs' hill).
+- **The opening** (26 s): the orcs come over the far end at a march, drums and horns going; both hosts break into a
+  run; ten knights ride in with couched lances, one of them over the front rank; arrows fill the air. A step before
+  the lines meet, time stops, with Time Stop's own look and sound from Jaymo's Powers when it is loaded: the drums and
+  horns cut dead, every man, horse and arrow hangs where it was, the front ranks caught in the middle of their blows.
+  One knight walks out between the lines with the glyphs about him, lifts off his plumed helm, sheathes his sword and
+  lets his shield fall, and walks down the gap to a farmer with a hoe. White.
+- **The ending** (10 s): out of the white he walks clear of the last of them; time starts; every arrow comes down
+  (one that lands on a man kills him, the rest stand in the turf); the lines meet, the horse comes down among the
+  orcs; Notus passes low overhead at its true size with a rider; black; the title and "what's yours".
+- **Who is in it**: 236 on foot in the two lines (thick in front, thinner behind) with the orcs' warlord and the
+  farmer, 40 more orcs on the march with 5 drummers wearing the game's waist drums, 3 horn blowers and 4 bearers, 10
+  knights on destriers and coursers of the pack's own breeds, 12 standards, 335 arrows. The men wear the pack's mail,
+  tabards with the lion, helms, plate and lion shields; the orcs their own gear and red shields. Low-end mode: 130
+  in the lines, 27 on the march and half of the arrows.
+- **The harness bends**: the pack's worn pieces are laid on the film's actors bone by bone, cut at the elbow, knee and
+  waist so a sleeve or a greave follows the arm or the leg (`FilmHarnessLayer`).
+- **On the land as it lies**: every figure stands on the ground under it, steps and banks included, under the crowns
+  of trees. The knight's close shots, his shield and what the camera looks at keep their heights by the ground under
+  his feet (within 4 blocks of him, easing to the land's own by 10), so a bank beside him doesn't leave the camera
+  looking up at his belt.
+- **Skipping** (hold sneak, or the Skip Film key) goes to the title's last second from anywhere, the stopped clock
+  included: the clock is started again and Time Stop's look taken off as it goes.
+- **Always a clear dawn**, on your screen only, whatever the world's hour and weather. Shader packs light the world
+  themselves and take none of the film's own light.
+- **Different from the drawn film**, each because of how the game works: the camera never changes its field of view
+  (a rule for every film here), so the drawn film's long-lens close shots of the knight are seen from about two
+  blocks, head to waist; standards are the game's banners and their cloth doesn't move in the wind; the knight's helm
+  has no glowing eye slit; without a rise at the far end the orcs come across the flat.
+- **Cost**: staging reads the ground once (about 11,000 columns) and makes the cast, before the first frame. While
+  the hosts run and after time starts, each tick sets about 300 figures' places and gaits and the arrows' places;
+  while the clock is stopped, only the knight and his shield. Each frame: the camera from its table and two ground
+  readings, and each actor's harness (4 to 12 baked pieces, turned into the actor's measure once and kept). Particles:
+  turf at most 6 a tick (120 a second) while the lines run and for a second and a half as they meet, blood where a man
+  falls; low-end mode shows every other one. Nothing runs when no film is playing, and the server only sends the one
+  packet that starts it.
+- For filming: `-Djaymoskingdoms.filmSlow=N` on a dev client plays any film N times slower by its own clock, so a
+  slow machine can capture every frame (the game's `/tick rate` can't slow the stopped part: a frozen game ticks at
+  full speed).
+- Classes: client `films/TeaserField` (new: the script), `TeaserKnight` (new: the knight's walk and his shield's
+  track, written by `tools/bake_teaser_knight.py` from the drawn film), `FilmHarnessLayer` (new), `FilmArrow` (new),
+  `FilmCamera`, `FilmActorRenderer`, `FilmGear`, `LoreFilmClient`, `WaistDrum`, mixins `FilmNoFiltersMixin`,
+  `FilmSlowClockMixin` (new); `films/FilmFields` (new: the finder), `LoreFilms`, `FilmActor`, `Moves`, mixin
+  `FilmFreeActorMixin` (new); `tools/teaser_moves.py` (new) and the film actor's model and animation files.
+- Played in a dev game in the cloud (Kingdoms, Powers and Kitchen, software drawing, no sound): on the flat test world
+  and on normal land, on open plains the second command chose 576 blocks from where it was asked (its first pick,
+  before it learned to look for bare country, was a savanna with trees all over the field). To the title card each
+  time; in low-end mode; skipped from inside the stopped clock, which left the world running and nothing of the film
+  behind.
+- Not tested: under a shader pack, on a real graphics card, by ear, with a second player, in the full pack, on a field
+  with a hill at its far end (none was within the search on the test world) and among trees.
+
+## 0.24.89 (2026-12-23): Immersive Paintings in the art trade - easel canvases for your own pictures, sold, stolen and fenced like any work; graffiti is vandalism (#4037)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods, and picked on the picks page: Immersive
+  Paintings (GPL-3.0-only, by Conczin / Luke100000) ships unchanged, tied into the art trade. Its picks: "Only at our
+  easel: using it with a blank canvas and dyes opens his upload screen, and painting it takes the time and dyes it takes
+  now" (i1); "A player's upload is a signed work like a painter's, so it sells, can be stolen and can be fenced" (i2);
+  "Keep. Graffiti on a realm's walls is vandalism: a crime, and guards scrub it off" (i3); his 25 bundled pictures
+  "Switch them off. They aren't Conczin's to give" (i4); frames and depth "Keep" (i5); his server settings as they are:
+  anyone can upload, everyone sees everyone's pictures, unsafe pictures blurred (i6).
+- **The easel** (i1): his painting and glowing painting are no longer crafted. With his mod loaded, our easel stretches
+  a canvas instead of painting a random picture: the same hold-use, 5 seconds and one dye a block, and the same grade
+  by Painter rank, now in sizes up to 4x4 (sneak and use the easel to pick). A glow ink sac in the pack makes it a
+  glowing canvas. Hung, the canvas opens his screen as usual; only its painter can put a picture on it, only their own
+  upload, and only one that fits the canvas. Then the picture is set for good (frame, material and depth can still be
+  changed). His screen opens once the canvas is hung rather than at the easel itself, because his screen works on a
+  hung picture.
+- **Works of art** (i2): the canvas carries the painter's signed work, so the tooltip shows its grade and painter, it
+  sells to nobles (who hang it on the walls round their seat), and on a realm's wall it can't be knocked off or
+  changed: sneak and hold use to lift it, the same theft, stolen mark, masterwork cry, swap and fence as a vanilla work.
+  Sneaking at one of his pictures no longer opens his screen.
+- **Taken down** (i5): any of his pictures comes down as itself, with its work, picture, frame, material and depth,
+  and goes back up the same.
+- **Graffiti** (i3): spraying a picture on where a realm's law holds is vandalism (`Theft.Crime.GRAFFITI`, light, cried
+  as vandalism). Seen or not, the nearest free guard of that realm walks over and scrubs it off: four seconds of
+  brushing and splashes, and it is gone. Creative players and those who may take the realm's things aren't charged.
+- **Bundled pictures off** (i4): set in his config at start and before every data pack load (by reflection).
+- Cost: nothing per tick unless graffiti is waiting on a realm's wall; then every half second, for each one loaded, a
+  look for guards within 24 blocks and a path. The waiting list only holds loaded graffiti.
+- Classes: `ImmersiveArt` (new), `ImmersiveLink` (new: the only class that uses his), `Artworks` (canvas component, works
+  on any hung picture), `EaselPainting`, `PaintingTheft`, `ArtDealing`, `Painters`, `Theft`, `Commandments`, `Echoes`,
+  client `ProvenanceTooltips`; mixins `paintings/ImmersivePaintingItemMixin`, `PaintingEditPayloadMixin`,
+  `ImmersivePaintingEntityMixin` (optional, only with his mod); recipe overrides for his painting and glowing painting.
+- Built; not played. Not checked in a running game: the mixins applying, his screen refusing a picture with our
+  message, nobles hanging a canvas, guards scrubbing graffiti, his bundled pictures being gone.
+
+## 0.24.90 (2026-12-23): the tower of light, and Solmere's beasts (#4038)
+
+- **The tower of light** (Silveran666's, with their permission) stands on its own small island in Solmere's sea, with its floating platforms and the great seal over it.
+- **Solmere's wild islands** have our own beasts: grizzlies, wild boar, muskoxen, great goats, pegasi, trolls, gorgons and peak harpies. Every one born there has twice the health of its kind at home and hits half again as hard. No monster comes out of the dark in the homeland.
+- For us: `MapBuilds` (`where: set`, placement `fixed`), `wild/SolmereBeasts`, `tools/castle_downloads/cut_tower.py`; the game tests' server now has the pack's own worlds in it (`EveryWorldMixin`), and `SolmereTests` reads this one.
+- Game tests pass; not played.
+
+## 0.24.91 (2026-12-24): town golems in 3D armour and arms (#4039)
+
+- **Nine sets, one for each kind of town** (Andy's picks of 2026-12-23, after Late Game Golems: its idea only), over the painted dress golems already wear:
+  - noble: steel with gold trim, a plumed or eagle-crested helm, longsword or glaive, a tall shield in the realm's colour;
+  - tyrant: black spiked plate with hanging chains, a headsman's axe or great blade;
+  - warlord: red plate over half the chest, horns, an axe in each fist;
+  - paranoid: blued plate, a tall shield on each arm, a watch lantern over the shoulder;
+  - reveler: bronze plate, bells on the belt, a keg on the back, a big copper mallet;
+  - purist: white plate, glaive or longsword, a small square shield;
+  - noble tyrant: black and gold plate, crown, red cape, a greatsword it plants before it and rests its hands on when it stands idle;
+  - a realm of the Faith: gilded plate, chapel hammer, prayer lantern;
+  - haven: bark and moss, antlers, a wooden shield, a lantern on a branch.
+- **Earned in steps**: a poor town's golems are bare. A prosperous realm's (or one behind its first walls) wear some of it, a wealthy one's the whole set. A haven's wear one piece for each work it has raised (fields, workshop, mine, dock, mill). The smiths fit one piece at a time for 3 iron out of the storehouse, once nothing needs mending. Under a new kind of ruler they work the suit over.
+- **It counts**: a full suit takes a third off a blow, and the weapons come to about a quarter more harm. Great blades sweep, twin axes strike twice, glaives reach further, the mallet sends foes flying, the hammer slows them, the headsman's axe bites the badly hurt, the haven's branch lights up whoever it strikes.
+- **Shields** come up against arrows and heavy blows from the front (arrows stopped, heavy blows halved), then rest for four seconds (two, with a shield on each arm).
+- **Pieces fall away** at three quarters, half and a quarter of its health. The smiths patch the golem, then fit new ones.
+- **Shoulder gun** on about one golem in three of a wealthy warlord's or tyrant's town: a ball every five seconds at foes out of arm's reach. It breaks no blocks and spares the townsfolk.
+- **Lanterns** light the street round the golem (with LambDynamicLights).
+- **The earth Sorcerer's golem** has mossy stones grown over it. Its looks only.
+- **Orders for an iron golem you built**: look at it and press the Orders key (comma), as for your followers: follow, fight, hold, stand, patrol, clear, go free. It answers to whoever built it; one built before this takes the first who orders it. It wears no gear, and a town's golems take no orders.
+- Cost: one attachment look-up a golem a tick, no scans outside the smiths' own; 430 to 830 faces a full set, its small things left out past 48 blocks (16 in low-end mode).
+- Classes: GolemGear, GolemOrders, SmithMending, Followers, GolemLivery (key), GunBall, GolemGearLayer, GolemGearModel, FollowersScreen; mixins GolemGearMixin, GolemBuiltMixin, LdlGolemLanternMixin; `kingdoms/tools/gen_golem_gear.py`; tests GolemGearTests.
+- Needs the Command skill, as orders to followers do.
+- Built, and the sets checked in a rendered preview; not seen in game. Fresh Animations' golem pose, the lantern light and the raised shield are the ones to look at.
+
+## 0.24.92 (2026-12-24): Immersive Aircraft joins the pack - steam town gyrodynes, airships, hoppers and warships, with no biplane (#4041)
+
+- Andy (2026-12-23) has Conczin's leave to port all five of his Immersive mods. Immersive Aircraft (GPL-3.0-only, by
+  Conczin / Luke100000) has no 26.3 build yet, so the pack ships its 1.7.0 source ported to 26.3 under its own name and
+  with Conczin credited (ports/immersive-aircraft, PORT.md lists every change). Everything the pack changes sits in
+  Jaymo's Kingdoms (AircraftCompat) and Jaymo's Powers, so his own jar can take over once he releases for 26.3.
+- **No biplane** ("Cut: too modern for the pack"): it has no recipe, isn't in the creative tab (whose icon is now the
+  gyrodyne), and nobody sells it. The bamboo hopper, which took two biplanes, takes two propellers instead.
+- **Gyrodyne at steam town tier**, with the rest: steam town aeronauts sell the gyrodyne (18 emeralds' worth), the
+  quadrocopter, a builder's hover (24), the bamboo hopper (28) and the airship (32), one of each a day. The cargo
+  airship and the warship are built.
+- **The bamboo hopper by the water**: fishermen in towns by the sea or a river, and on island and raft havens, sell it too
+  (32), since it lands on water.
+- **Iron parts from Tinkers or the steam towns**: the hull, propeller, bomb bay, hull plating, landing gear, industrial
+  gears, steel boiler and sturdy pipes are forged at the Tool Station (see Jaymo's Powers) or bought from a steam town's
+  tinkers (5 to 16). The wood, copper and cloth parts (boiler, engine, sail, gyroscopes, engines' upgrades) stay on the
+  grid.
+- **Coke is the best fuel**: coal coke runs an engine for 3,200 ticks (twice coal), a block of it 32,000. Steam town
+  engineers already sell both.
+- **Bombs break blocks**, as the ships' bomb hatches do.
+- **Where they fly**: the Overworld, the Nether, the Cloud Sea and the Aether. Every other dimension (deep space, the
+  Moon, the End...) refuses them: "there's no air to fly on".
+- **HUD**: the electronic gyroscope's HUD is drawn only while flying, not while standing on the ground or floating.
+- **Keys**: his defaults that clashed with the pack's are moved: leave the aircraft on U (was R, a power's first ability),
+  boost on N (was B, a power's fourth ability), mouse steering on P (was `, combat mode and the backpack) and look
+  around on J (was Left Alt, the dodge). His keys only count for the key clash window while you're aboard one of his
+  aircraft, and his flight controls share the walking keys on purpose. Switching seats is still Ctrl + 1-9.
+- Not played: built and checked against the 26.3 jar only. The aircraft flying, their HUD, the keys and the trades
+  haven't been seen in a game.
+
+## 0.24.93 (2026-12-24): Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (#4042)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "Wind": "Use our Winds instead, the layered wind the hot air balloon
+  and sails already feel, so everything in the sky drifts the same way". In the air (never landed or afloat) its
+  aircraft now drift along the wind of their height, the same wind the balloons and balloon ships ride, as hard as it
+  blows there: a gyrodyne or an airship drifts as a balloon ship does, a warship hardly, and its gyroscope upgrades
+  steady it as before. Its wobble now rises and falls with our wind's strength (gusts, rain, storms, the sea's squalls)
+  instead of its own weather.
+- "Crashes and wrecks": "A hard crash hurts the people inside under our downed and ragdoll rules, and a wreck can be
+  salvaged for parts". When one is wrecked (a crash, a shot, fire, lava; not taken apart by hand), everyone aboard is
+  thrown clear with its speed and hurt as by a fall, 4 to 30 by how hard it was wrecked. Before, only the pilot was
+  hurt, and never below half a heart. A blow that would kill downs those who can be downed, and a hard one sends them
+  limp. The wreck no longer drops the whole aircraft: each piece it was built from (sails, hulls, propellers, engines,
+  gears, chests, bamboo) survives one time in two and lies where it came down. Its hold and upgrades drop as before. A
+  craft taken apart by hand still comes back whole.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.94 (2026-12-24): towns answer a player's blasts: crime, disaster, rebuilt seats, fear (#4036)
+
+- **A crime** (Andy's destruction picks, 2026-12-23): a player's blast that wrecks a realm's buildings (a meteor, a power,
+  TNT they set off) is now Wrecking the Town, weighed by how much broke (light, middling, heavy), cried out by anyone who
+  saw it, and found out anyway when 200 blocks or more go. Not a crime against a realm at war with yours, or your own.
+  Siege engines stay the wall-breaking crime (`Strikes`, `Theft.Crime.WRECKING`).
+- **Who did it**: folk who had you in sight while the rock was coming down, or saw it come from you, tie it to you; the
+  talk of the meteor then names you ("That crater 40 blocks north of here? Aldric did that.") (`Oddities`).
+- **Guards come**: a blast now draws the guard to look, like a gunshot (`BlastFright` through `Uproar.loud`).
+- **A disaster**: a strike of 200 blocks, 3 dead, or 60 blocks out of the castle seat is a great strike: the news goes out,
+  the treasury pays, the ruler answers by temper, relief quests appear, and the town remembers it for years, naming you if
+  it knows (`DisasterRelief.strike`, `DisasterMemory`).
+- **The bill**: the town pays for its mending, then sets the cost on whoever it blames as a bounty (`Bounties.bill`).
+- **Castle seats rebuilt**: a seat is written down block by block once its chunks are loaded (`SeatPlans`, files in
+  `jaymoskingdoms_seats/`); what a strike broke of it goes to the realm's builders to lay back, like a siege breach
+  (`CityMending.seat`).
+- **Court moves**: if the seat has no room left to hold court, court moves to the best room left in another of the realm's
+  buildings, or to a vassal's keep, and comes home once the builders are done.
+- **Fear**: a new reason to leave, building for a few days after a great strike, stronger for those whose own home was
+  hit, fading as the town is mended ("Not staying where the sky falls on us") (`Emigrants`).
+- **Standing**: after a great strike your standing there drops hard, the timid run from you on sight for a few days, and a
+  ruler of a warlike temper may call it an act of war if you rule or serve a realm.
+- Game tests: `StrikeTests` (weights, disaster marks, a seat's plan and what a blast took). Built; not played.
+
+## 0.24.95 (2026-12-24): Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (#4044)
+
+- Andy's Immersive Aircraft picks (2026-12-23), "NPCs flying them": steam town aeronauts, sky pirates and realm air
+  patrols fly gyrodynes on patrol and into fights, and kill the pilot and it goes down (biplanes are cut from the pack,
+  so gyrodynes and warships it is).
+  - A steam town with a player about keeps one of its folk up in a gyrodyne, circling the town. He goes for sky
+    pirates in reach, and for anyone who shoots at him.
+  - A realm's patrol airship, or a sky cove's airship, under way with a player about takes on a wing: a gyrodyne, or a
+    warship one time in three. It keeps station off her quarter and goes for whatever she is fighting, or for what is
+    in its own reach (for the pirates any player and the realm's flyers; for the realm the pirates). With her gone it
+    makes for home. A wing shot down is replaced only after five minutes.
+  - Gyrodynes make runs at a foe with a heavy crossbow on the nose, firing when the foe is off the nose, breaking off
+    and coming round again. Warships circle a foe while the gunner in the turret and the two mounted crossbows shoot.
+    They carry arrows for it, and coke in the boilers.
+  - With nobody of ours at the controls (pilot dead, downed or thrown out) the engine is cut and it sinks or falls. A
+    player who climbs into the empty pilot's seat has a craft of their own.
+- "Cargo Airship": with two steam towns or more, now and then a cargo airship comes in from another town, hangs over
+  the town's bell for half a minute, then sets off for the next town. Its hold carries a chest's worth of the steam
+  towns' goods (coke, iron, copper, coal, glass, bricks...), which fall where it comes down if it is shot down.
+- "Banners and dyes": a realm's or steam town's craft fly its banner and its colour on bags and hull; a sky pirate's
+  are black with a white skull banner. A player's own craft fly whatever banner they hang, as before.
+- They come and go out of every player's sight: none is put out with a player within 56 blocks of where it appears,
+  and one with no player within 176 blocks is put away.
+- Cost: each flight does a few sums a tick, one search of its surroundings a second and a ground check ahead every
+  half second, in loaded chunks only. Every ten seconds, a check over the steam towns and the patrol and pirate
+  airships. Nothing is held in memory past a craft's unloading.
+- Not played: built and checked against the port's classes only.
+
+## 0.24.96 (2026-12-24): The Solmeri and their ships (#4043)
+
+- **Solmere's people** are villagers dressed in one uniform of three cuts (a long coat, a flying suit, old court dress): warriors with bronze plates, children without the bronze, the ruler in its colours turned round. Drawn by Codex.
+- **Three ships** fly between the round town, the great castle, the desert town, the white city and the harbour with crews of their own, and lie three minutes at each. Climb aboard by the ladders at her sides and ride along; her captain keeps the wheel. Kill him and she drifts, and it is three days before another crew takes her out.
+- For us: `SolmereShips`, `ZFighterFolk#solmeri`, `tools/castle_downloads/cut_ships.py`; a ship borne up whatever her cloth may have 12,000 blocks; `SolmeriTests`.
+
+## 0.24.97 (2026-12-24): Immersive Machinery joins the pack: steam towns dig, keep a storehouse bee and a field sheep; Tideborn sell the copperfin (#4046)
+
+- Andy's Immersive Machinery picks (2026-12-23). Conczin's Immersive Machinery 0.2.3 (GPL-3.0, his permission to port)
+  is ported to 26.3 as its own jar (`ports/immersive-machinery`, name kept, Conczin credited; it needs Immersive
+  Aircraft, which the pack already has). The tunnel digger's sound uses freesound.org sound 555048 by GregorQuendel
+  (CC BY 4.0), credited in the port's PORT.md and in the jar.
+- "Tunnel Digger" (m1): a steam town machine for mines. Steam town engineers sell the tunnel digger (and the iron drill
+  for it). What it digs goes into its hold, as it always did. Its tunnels can bring the roof down: now and then a block
+  it digs out of stone with stone overhead sets the roof shaking, the same cave-in as a player's pick, never two within
+  six blocks of each other.
+- "Bamboo Bee" (m2): kept for players. A steam town with two storehouse chests or more keeps a bamboo bee in its
+  storehouse, set to carry from the first chest to the others.
+- "Redstone Sheep" (m3): kept for players. Each steam town lays a small field on free deck (seven by seven, watered,
+  sown) and keeps a redstone sheep on it. The town keeps its boiler fed and empties its harvest into the storehouse.
+  Steam town tinkers sell the redstone mechanism for building your own.
+- A steam town's bee or sheep that goes missing (taken or killed) is replaced only after a day.
+- "Copperfin" (m4): Tideborn havens' fishermen sell the copperfin, for the drowned courts, sunken ships and wrecks.
+- Not played yet: none of the machines has been seen working in the pack.
+
+## 0.24.98 (2026-12-24): Steam town flyers keep to the Cloud Sea's own height (#4045)
+
+- The steam towns' gyrodyne patrols and cargo airships (they fly over the Cloud Sea, where the steam towns stand)
+  judged the ground under them by the whole world's height there, which over the Cloud Sea can be an Aether island
+  overhead. They would have climbed toward it instead of circling the town. They now read the ground of the band they
+  fly in, as the steam towns' own airships do, both where they appear and as they fly.
+- Not played: built only.
+
+## 0.24.99 (2026-12-24): Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (#4049)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 1. Conczin's Immersive Pillagers (GPL-3.0, his permission to port)
+  is carried into Kingdoms, credited in `licenses/immersive-pillagers/NOTICE`.
+- "Undead illager looks and voices" (p1): the Reaper's host (reaped pillagers, vindicators and evokers) now look like his
+  undead illagers: his model and skins, a quicker, jerkier stride, the vindicator drawing its axe only to fight and the
+  evoker holding what it has only while it casts. They speak with his idle, hurt and death sounds instead of a lowered
+  living illager's. (`client/reaped/ReapedModel`, `ReapedClient`, `reaped/ReapedVoices`; tools/gen_reaped.py no longer
+  writes the skins.)
+- "Item art" (p2): the blank/wanted poster, raider's horn, rusty key, evoker's notes and crude totem wear his item art.
+- "Reinforced Chest" (p3): the chest in an illager camp's lab is a Reinforced Chest, an iron-bound chest that shrugs off
+  blasts and never joins a neighbour. Its lock is the same as before: a rusty key turns it (with its own unlock sound),
+  or a lockpick picks it at the same level. Broken once open, it drops itself. (`ReinforcedChest`,
+  `client/ReinforcedChestRenderer`)
+- "His five documents" (p7): evoker's notes open as a book of his five papers (Military Doctrine, On Death, Experiment
+  Seven, Undeath, Totem Prototype), one a page. Every sheaf holds all five, so they still stack for the totem working,
+  and reading still teaches a little of the illager tongue once a day.
+- Built; not played.
+
+## 0.25.0 (2026-12-24): Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (#4050)
+
+- Andy's Immersive Pillagers picks (2026-12-23), part 2. Conczin's Immersive Pillagers (GPL-3.0, his permission to port),
+  credited in `licenses/immersive-pillagers/NOTICE`.
+- "His places" (p4): his raider camp (plains, meadows, light forests), raider lab (dark forest, old taigas), desert lab
+  and snow lab now stand in the world as illager sites. His blocks are kept; his mobs are swapped for posts of our own
+  illagers (a camp keeps a captive), held like the other illager sites by world tier, and his loot for ours. The labs'
+  iron-bound caches are Reinforced Chests with the lab's loot, locked: a rusty key or a lockpick at the same level.
+  His buried remains (five, and a desert one) lie under plains, meadows and deserts: a dig site with bones, a little
+  of the old illagers' things, now and then a rusty key or evoker's notes. (`IllagerSites`, `RaiderSitePosts`,
+  `tools/immersive_pillagers_sites.py`)
+- "Gyrodyne raiders" (p5): with Immersive Aircraft in the pack, about one illager hit squad in four comes with a gyrodyne
+  or two overhead, two pillagers to each: one flies, one shoots. One in three carries a rotary cannon on its turret,
+  the rest a heavy crossbow on the nose. They make runs at the player the squad came for and at whoever shoots at
+  them; a town's flyers go for them. Kill the pilot and it falls; climb in and it's yours. (`AircraftFlights`,
+  `SquadMounts`)
+- "Horns and drums" (p6, our own version and sounds): about half the hit squads come loud. One pillager slings a drum
+  and beats it with two bones as they march, quicker once they're on you; struck or crowded he takes his crossbow up.
+  Their leader blows a horn as the squad first comes into your sight and the charge as it closes. The horn calls are
+  new and our own (`tools/gen_squad_horn.py`); the drum is the camps' drum. (`SquadCalls`, client `WaistDrum`)
+- Built; not played.
+
+## 0.25.1 (2026-12-24): Sorcerer's air jump waits for its own press when the steampunk leggings' jet took this one (#4051)
+
+- With Immersive Armors' steampunk leggings on, a sorcerer's second jump no longer fires on the same press as the steam
+  jet: the jet's press is its own and the sorcerer's jump waits for the next (`client/SorcererJumpClient`, asking Jaymo's
+  Powers' `SteamThrustClient`).
+- Built; not played.
+
+## 0.25.2 (2026-12-24): Immersive Armors fit the body they're worn on (#4052)
+
+- **MCA looks**: every Immersive Armors piece now takes its pose from MCA's armour model for the wearer, as MCA's own chestplates do, so it follows MCA's pose instead of the bare player model's.
+- **Helmets**: scaled about the neck with the wearer's head size, so they no longer float on a small head or sink into a big one.
+- **Breasts**: on a woman MCA draws, each chest layer gets a cover where MCA puts its own (the same patch of the chest texture), over her clothes, so her clothes no longer show through the plate.
+- **Clear of the skin**: his lightest body and leg layers (0.125 and 0.25 out) sat inside a skin's outer layer (and under MCA clothes' outer layer), so light sets flickered or vanished. On players and MCA's people his layers are drawn a quarter pixel further out, keeping their order; mobs keep his sizes.
+- Kingdoms client: `ArmourFit`, `McaArmourFit`, `mixin/armors` (`ArmourPieceMixin`, `LayerPieceMixin`, optional). Box renders of before and after in project files (immersive-mods/armour-fit).
+- Built; not played.
+
+## 0.25.3 (2026-12-24): the cassowary and the log snake, Primal's last two (#4040)
+
+- Andy's picks (2026-12-23, `docs/Primal-Plan.md`, patch 5). Models, coats, moves, sounds and art are Primal's (MIT,
+  `licenses/primal/`); how they behave is our own code, after Primal's.
+- **Cassowary** (jungle, sparse jungle, bamboo jungle; the bamboo one has the sunset coat). It goes for people and snakes
+  within 8 blocks, 12 at its nest, half that if you sneak, in leaps with its claws out. A hit wears 10 off every piece of
+  armour, or off the shield that stopped it. With a litchi, kiwano or starfruit in your hand it lets you be.
+- **Rivals**: two grown ones within 12 blocks fight, once a day at most, till one is under a third of its health and runs.
+  Neither dies of it. Breeding ones and freshly fed ones don't.
+- **Its nest**: on level jungle ground, tried in one chunk of every 6 by 6, only in land made after this update. A cross of
+  sticks with one egg, a grown bird and up to two chicks. Most of the earth under it is suspicious gravel, with a petrified
+  fruit, a gold nugget, seeds or a stick. Taking the egg or breaking the nest angers it. Two bred with an odd fruit lay an egg.
+- **Odd fruit**: throw a petrified fruit (or a glistering melon) down and it leaves off whatever it was after to eat it, and
+  is calm for ten seconds. From a petrified one it leaves a litchi, kiwano or starfruit seed. They grow on dirt, faster on
+  farmland or with bone meal. Litchi: 10 s of Resistance. Kiwano: 30 s of Thorned, which pricks whoever strikes you by hand.
+  Starfruit: 30 s of Haste.
+- **Log Snake** in Primal's eleven colours, each in its own country. It lies flat and slithers over open ground, stands up on
+  broken ground, and swims. Within 4 blocks of a person or a predator it rears; within 2, or after 3 seconds, it bites once,
+  with poison, weakness or slowness for 10 s. A fox does it six times the harm. It eats chickens, rabbits and eggs.
+- **Hollow logs**: one chunk in about twelve of woodland has a tree with a hole near its foot, six in ten with a snake or two in
+  it. Snakes sleep in them from dawn to early afternoon and in the rain; you can hear them snore. Cut the log and they come
+  out. Hollow logs can be moved, and give two planks. In deserts, badlands, beaches and soul sand valleys a few just roam.
+- **Taming**: play it music, and while it sways give it raw rabbit (1 in 5). A tame one follows, sits at an empty hand, fights
+  for you, takes a dye for its marks (a water bucket takes them off) and mends on raw rabbit or chicken. An egg makes it shed:
+  shears or a minute later its new skin has the colours of where you are. Any gives a potion of its venom for a glass bottle.
+- **Round your neck**: stand against your tame snake a moment and it climbs up. It bites whomever you strike with its venom,
+  and comes down when you sneak, swim, sleep or die.
+- An eagle's nest or a hollow log no longer counts as a people's place that deer keep away from.
+- Cost: a cassowary looks for foes and treats about twice a second and for rivals every five; a snake looks round itself four
+  times a second and for a log about every five seconds by day. A hollow log does nothing until there's a snake in it, then
+  looks once a second. Per frame, one lookup per living thing drawn, and up to three small models for a snake on a neck.
+- Built, with twelve game tests; not played.
+
+## 0.25.4 (2026-12-24): Primal's deer: four breeds, the leap, antlers and the dreamcatcher (#4040)
+
+- Andy (2026-12-23): "can we get these eagles and deer / other behaviors?" He picked all 26 rows; this is the deer
+  (`docs/Primal-Plan.md`, patch 1). Models, coats, sounds and art are Primal's (MIT, `licenses/primal/`).
+- **Four breeds**, each with its own name, coat, size and voice: the Fallow Deer (birch woods, flower forests, meadows,
+  cherry groves), the White-tailed Deer (wooded badlands), the big Forest Reindeer (snowy plains and woods, groves, ice
+  spikes) and the little tusked Musk Deer (old pine and spruce woods, windswept hills). Where they live they come in half
+  of the herds that land already had. A few of those lands had no deer at all and now get a few.
+- **All shy deer** (Naturalist's and Cube Animals' too) now watch you from 10 blocks and run at 6, or at 16 if you come
+  sprinting, in place of bolting at 40. They no longer smell you or your trail. One that runs takes those within 12 blocks
+  along. Naturalist's deer lose their own run at 8 blocks.
+- **Trust**: a deer lets you near while you hold an apple, and an apple by hand wins that one over for good, until a player
+  hurts it.
+- **The leap**: a running deer clears fences, logs and walls up to two blocks high and streams up to three across. So does
+  one stealing into a field; a scarecrow still keeps it off.
+- **Noise**: shots, blasts and lightning as far as they carry; horns, landing arrows and lit fuses within 16 blocks.
+- **Antlers**: about half carry a pair. In the autumn rut each antler has a 15% chance to snap in a clash; in the last week
+  of winter they fall and lie where the stag stood. Grazing grows them back from spring, or a golden apple at once.
+- **Antler uses**: set down, one or a pair, or on a wall; on a helmet's left or right side (crafted beside it, and off again
+  alone); nine bone meal; or a dreamcatcher (three antlers, a cobweb, three feathers), which strikes a phantom within 12
+  blocks every two seconds and shivers when a monster is near.
+- Cost: the leap looks at a dozen blocks a tick, only for deer running; each deer looks about twice a second as before,
+  over half the distance; a dreamcatcher looks for phantoms every two seconds.
+- Built; not played.
+
+## 0.25.5 (2026-12-24): the golden and bald eagles live like Primal's, and any eagle can be raised (#4040)
+
+- Andy (2026-12-23): "Put the behaviours on the two eagles we have" (`docs/Primal-Plan.md`, patch 3). Cube Animals' eagle (our
+  golden eagle) and Alex's Mobs' bald eagle now fly, hunt, nest, guard and rest as the harpy and Philippine eagles do
+  (`primal-eagles.md`), in place of their own mods' ways. They still wheel over bodies and dive for fish, unless they have a
+  nest, a quarry or an owner to see to; a fed one leaves fish be.
+- **Where**: golden on bare peaks, windswept hills and savannas; bald on snowy peaks and in taiga and windswept forest, there
+  with a nest only by open water. Nests as for the others, in new land only, and a few loose birds in the same lands. Cube's
+  eagle no longer sets a nest down wherever it first stands; nests it had made become ours, egg and all, and nests a player
+  set down stay Cube's.
+- **Raising one**: a chick of any of the four eats raw chicken from your hand, and each piece has a one in six chance to win it
+  over. Raw chicken or rabbit makes it grow. A grown wild one is never tamed; Alex's fish oil no longer works.
+- **A raised eagle** follows you, flies beside you when you fly (as fast as 60 blocks a second, and it's brought to you past
+  48 blocks), and goes for what you fight or what fights you. It leaves your own animals, creepers and people you can't
+  harm alone. An empty hand or the hail wheel tells it to sit, and the wheel calls it over. Meat heals it.
+- **The leg band** shows it's someone's: red at first, and any dye changes it.
+- **A raised bald eagle** goes by Alex's own falconry (glove, hood, his orders) and follows at his pace, not ours; only the
+  band and the raising are new.
+- **Breeding**: two raised ones fed when they're healthy lay in an eagle nest within 64 blocks. A nest is a feather between two
+  sticks over three sticks.
+- **Hens and rabbits in an open pen** are fair game to a hungry wild eagle; a roof, a tamed dog or a scarecrow keeps it off.
+- Eagles come down from well over their perch and stoop more steeply when there are walls or trees about.
+- Cost: as for the other eagles, per bird. The band is one lookup per living thing drawn and one small part per raised eagle.
+- Built, with four more game tests on the harpy (winning over a chick and dyeing its band, a grown one refusing, sitting,
+  a pair laying). The two other mods aren't in the test run, so their eagles are checked only against their code. Not played.
+
+## 0.25.6 (2026-12-24): Primal's harpy and Philippine eagles, their nests and eggs (#4040)
+
+- Andy (2026-12-23): of Primal's eagles, "Bring in just those two" (`docs/Primal-Plan.md`, patch 2). Models, coats, chick,
+  nest, eggs and calls are Primal's (MIT, `licenses/primal/`). How they fly, hunt and nest is our own code, after Primal's,
+  written so that the two eagles we already have can take it too (`primal-eagles-raised.md`).
+- **Harpy Eagle** (jungle, sparse jungle) and **Philippine Eagle** (bamboo jungle). They don't spawn loose: they come with a
+  nest, on the highest treetop or ground of its chunk, 20 blocks or more over the sea, tried in one chunk of every 8 by 8.
+  One to three birds; a third of the nests have one or two eggs. Only in land made after this update.
+- **Flight**: they beat their wings to climb, glide on the level and stoop with folded wings at three times their pace. The
+  blow grows with the speed.
+- **Snatch and drop**: hungry, by day, they take chickens, rabbits, parrots and small wild things they can see from the air.
+  They lift what is a fifth smaller than themselves or less 20 blocks up and drop it, or carry it to the nest if chicks wait there, who
+  grow by two minutes from the meal. What has been dropped once and lived is struck the next time. A roof, a tamed dog
+  within 16 blocks or a scarecrow keeps them off.
+- **People** are attacked only within 7 blocks of the nest (half that sneaking; screeched at from 14), over an egg, or when
+  they hit one. A player shrunk small enough is lifted too; sneaking gets out of the talons, and 2 health of harm to the bird
+  makes it let go.
+- **Nests and eggs**: an empty hand takes an egg and an egg in hand goes into a nest. Its birds hold a theft, or a broken
+  nest, against the thief for a minute. Eggs hatch in the nest or on the ground, where they can be trodden on. A bird whose
+  nest is gone takes another within 64 blocks or, after a day without, builds one (mob griefing on). A fed pair lays now and
+  then. Shears or silk touch take the nest whole; otherwise it gives sticks.
+- **Lookout**: one that sees a monster within 24 blocks screeches and wheels over it for five seconds, at most every 15.
+- **At rest** they fold up, preen and look about, and they keep to the perch at night and in rain.
+- Cost: each bird thinks twice a second (one look for monsters within 24 blocks at most, one for prey within 32 a quarter of
+  the time) and about its nest every ten seconds. Paths through trees are looked for at most every two seconds, only when the
+  straight way is blocked. Nests are plain block models with no block entity. Nothing runs per frame but the birds' own poses.
+- Built, with game tests (the snatch and drop, coming home, the theft, hatching, what a nest gives); not played.
+
+## 0.25.7 (2026-12-24): bears, lions, snakes, sharks and walruses take on Primal's ways (#4040)
+
+- Andy's picks (2026-12-23, `docs/Primal-Plan.md`, patch 4), on the animals the pack already has. No new animals or art.
+- **Bears** (Naturalist, Cube Animals, Alex's Mobs, Bear Minimum and our grizzly; not polar bears): a hungry one goes for a hive
+  or nest full of honey within 24 blocks and tears it down, with the bees after it. A hive someone made drops as an item, a wild
+  nest is lost. Between meals it strips ripe berry bushes. A lit campfire within 5 blocks keeps it off, Naturalist's bear too.
+- **Worn out**: any bear but our grizzly slows from half health, and under a fifth goes down on its side and sleeps till it has
+  mended to three fifths. Struck when it's part mended, it gets up and goes for you.
+- **Lions** (Naturalist): the lionesses hold back until the maned lion has roared, or until one of the pride is hit. With no
+  hungry maned lion near they hunt as before. A lion leaps from 3 to 7 blocks off and holds down what is up to half its bulk,
+  biting, till it takes one blow of 4 or 8 in all. A person is flung off after 3 seconds.
+- **Snakes** (Naturalist, Cube Animals, Alex's Mobs): a jukebox, note block, horn, bard or the whistle emote within 12 blocks
+  makes one sway, forget who it was after and bite nobody. A blow breaks it, and it's deaf to music for 10 seconds.
+- **In chests**: one old chest in ten in the Overworld's temples, ruins, tombs, dungeons and mines has a snake in it, the first
+  time it's opened. Never in villages, towns, homes or camps.
+- **Eggs**: a hungry snake creeps to an eagle's nest, turtle eggs or an egg lying about, and swallows one. An eagle goes for it.
+- **Sharks** (Naturalist, Cube Animals, Alex's Mobs): they go for whatever is worst hurt within 24 blocks in the water. Cube's shark had no
+  bite; now it bites, circles and bites again, but only the wounded and whoever hit it. Near the surface they leap up to 6
+  blocks at prey on the shore, and flop back in.
+- **Conduits**: someone with a conduit's power is a friend to sharks: never bitten, followed, and helped in a fight. Hitting a
+  shark ends that for a minute.
+- **Walrus** (Cube Animals): hurt one and it turns on you while the herd flees. On land it rears and slams, throwing up those
+  near and breaking plain ice over water; in the water it spins through you.
+- What breaks blocks (hives, bushes, eggs, ice) keeps to the mob griefing rule.
+- A chick in a high eagle nest is no longer put on the ground by the rule that nobody spawns on roofs.
+- Cost: bears are looked at once a second and look for food every 5 (hives from the game's own list); snakes look for eggs every
+  5, sharks for blood twice a second, lions for a leap four times. Per frame, one lookup per living thing drawn.
+- Built, with nine game tests on stand-in animals. The other mods aren't in the test run, so their animals are checked
+  only against their code. Not played.
+
+## 0.25.8 (2026-12-24): The Solmeri's golden arms: Gravitas (#4048)
+
+- Andy (2026-12-24): the Solmeri "should all have a similar valor", "similar to the gold warrior plate"; "it's part of why they are so
+  strong". Every one of them, children too, now has a power of their own called Gravitas. In a fight gold plates grow up their arms from
+  the hands, in one of three shapes (bands, scales, long plates) that is theirs for life.
+- How far it climbs differs from person to person: the hands, half the forearm, the forearm, the whole arm, or over the shoulder. Most
+  ordinary ones have it to the forearm, one in twenty has it all; warriors start at the forearm; the ruler has it all.
+- It is real strength, on top of what they had: the shares of Valor's ranks (up to 40% less harm taken and 40% more dealt by hand). Bands
+  take a tenth less harm still, scales turn aside one blow in six, long plates hit a tenth harder.
+- One blow worth a twentieth of their health cracks a step's plates off with a clang. That part of the arm stays bare, and they are that
+  much weaker, until the next day.
+- Only the ruler has the glowing lines. They go dark while a player holds the throne.
+- Solmeri already in a world get theirs the first time they are near you.
+- `Gravitas` (new), `ValorLook`, `ValorPlates`, `ZFighterFolk`; pictures by Codex, approved by Andy, checked by `tools/valor_check.py`.
+- Cost: nothing each tick for anyone not showing their arms; those who are, looked over four times a second.
+- Built, with a game test; not seen in the game yet.
+
+## 0.25.9 (2026-12-24): Your own golden arms: Gravitas on whoever takes the throne of Solmere (#4054)
+
+- Beat the Solmeri's ruler and their power wakes in you, at the hands, in one of the three shapes. You keep it if you lose the throne; only
+  the glowing lines go out.
+- It grows by fights won alone: about 150 fair ones from the hands to the shoulder. Someone much tougher than you counts for up to five, a
+  Solmeri warrior for five, their ruler for ten. Someone who can't stand up to you counts for nothing, and with help a win counts for a fifth.
+- It slips a step for a day when you go down or run from a fight. After twenty game days away from heavy ground a step goes, then another
+  every ten; Solmere, or a gravity machine set high enough, puts that right. Never below the hands.
+- Flight: double-tap jump in the air. Eight seconds at the hands, twelve at the next step, then you must land; free once it covers the forearm.
+- On ordinary ground you jump two blocks and fall twice as far unhurt, and whoever you land on takes your fall for you.
+- You mend a heart every two seconds from ten seconds after the last blow. Fighting makes you half as hungry again.
+- One blow worth a quarter of your health cracks a step off until the next day (the Solmeri's twentieth would be a single point on you).
+- All of It, on the ] wheel's Heritage slice: ten seconds of plates over the whole arm, when nothing throws you back, then bare arms for a minute.
+- `GravitasPlayers`, `GravitasClient` (new), `Gravitas`, `HeritageWheel`.
+- Built, with a game test; not played.
+
+## 0.25.10 (2026-12-24): The Solmeri as a blood: born to it, courting one, and their children (#4055)
+
+- A new blood, Solmeri. Taking their throne wakes it: from your next life you can be born to it (the birthplace page, or "Of another
+  blood", which wakes you in the great city on Solmere, one of their own). Their points are Might and Grit; gifts and flaws are Gravitas's.
+- With leave to stay on Solmere you can talk, joke, flirt, bring gifts and marry any grown Solmeri but the ruler. A kind word about their
+  arms is worth more than a gift, once a day. A stranger's ring is turned down.
+- Ask a Solmeri husband or wife where to live: home with you, or back on Solmere. Either way counts as being at home together.
+- A Solmeri's child always has golden hands, whatever blood it takes; one such parent is enough. The gold climbs only in a child who spent
+  more than half of growing up on heavy ground.
+- Living on as your child leaves the plates with the elder; the child starts with their own.
+- Townsfolk who see the gold on a player's arms keep their distance for a day. Until then nobody can tell.
+- The Solmeri themselves are now of this blood; no village-born villager ever is.
+- `SolmeriKin` (new), `Heritage`, `VillagerHeritage`, `GravitasPlayers`, `ZFighterFolk`, `Prejudice`, `Lineage`, `LifeStory`.
+- Built, with a game test; not played.
+
+## 0.25.11 (2026-12-24): The Solmeri's three kinds, and their three paths (#4058)
+
+- Three kinds of Solmeri to be born as. City-born: as before. Island-born: the gold starts a step further up, the city calls you
+  ringward, and you wake on the wild islands past the ring of sea. The blood that stayed: the gold never climbs past the forearm, but
+  time away from heavy ground costs nothing, and you wake in an ordinary town.
+- Three paths. Keeper of the Ring: less harm near water and from beasts. The Sailing: longer, faster flight. The Wanted Throne: the gold
+  climbs faster from a duel won.
+- Measuring arms with one of the Solmeri is worth a little toward the next step, once a day.
+- `HeritageVariants`, `HeritagePaths`, `GravitasPlayers`, `Gravitas`, `SolmeriKin`, `LifeStory`, `GravitasClient`.
+- Built, with game tests; not played. The kinds wear the same plates until their own are drawn.
+
+## 0.25.12 (2026-12-24): dragons sit, lie crashed and glide on slow screens too (#4056)
+
+- Notus and Boreas hold three poses with a clip each: sitting, lying crashed, and gliding with the wings level. Each
+  clip was one frame (0.05 s) long. GeckoLib steps straight over a clip shorter than the time between two frames and
+  never settles into it, so on a screen drawing under 20 frames a second a sitting, crashed or gliding dragon stood
+  in its modelling pose instead, wings spread.
+- The three clips are 2 s long now. The poses themselves are unchanged: each is still one held pose.
+- Cost: none. The same three clips, longer.
+- Files: `tools/gen_fire_dragon_geo.py` (`HELD`), which writes `art/fire_dragon.bbmodel` and the game's
+  `fire_dragon.animation.json`. No code changed.
+- Seen in a dev game in the cloud, which draws 3 to 7 frames a second: before, Boreas sitting stood stiff with his
+  wings spread; after, he sat, and lay low when crashed. Not looked at: gliding, Notus, a screen drawing 20 frames a
+  second or more, the full pack.
+
+## 0.25.13 (2026-12-24): Solmere, part 3 - they come to conquer (#4063)
+
+- **When** (`SolmereConquests`): ten days after anyone reaches the Dread tier (in a world already there, ten days after this
+  update), then about every 40 days. They pick the strongest kingdom they don't hold. After you free one, they pick the kingdom you
+  rule or like best. One freed or defended is let be for 80 days.
+- **The ship** (`SolmereRaidShip`, drawn by `tools/airships/draw_prize.py`): a steam airship with a copper boiler, funnels and side
+  screws. She hangs over the castle for three days with all six aboard and her ladders down, so she can be boarded and they can be
+  fought there. The ruler writes to you for help; people look up and mutter.
+- **The fight**: they come down, guards fight, walls break. It ends when the ruler kneels, or when you beat their warrior. If you rule
+  the kingdom you are asked to kneel; killed or away, your council kneels for you. With no player there it always falls, and you hear
+  of it as news.
+- **A taken kingdom**: the warrior sits on the throne with two at the doors, four crew mind the ship, and a third of what it makes is
+  theirs (daily goods, taxes, and what farmers, miners, gatherers and woodcutters bring in). The tribute lies in the ship's hold for
+  whoever dares fetch it. It starts no wars, signs no treaties, and nobody attacks or raids it. They leave you be unless you strike
+  one, board the ship, or walk up to the throne with a weapon in hand. Beat the one on the throne and they all leave.
+- `/solmeri status | hurry | ship <kingdom> | free <kingdom>` for ops, to see it without waiting out the days.
+- Game tests: a whole raid from ship to freeing, and which kingdom they choose. Not played in the full pack.
+- **Sitting down** (`GroundSeats`): anyone who sat (rulers on thrones, folk round a fire or in a tavern) lost the seat under them
+  within a tick, because the new seat was taken for one left over from a restart. They stay seated now.
+
+## 0.25.14 (2026-12-24): Snow play: struggle bar and townsfolk (#4059)
+
+- A hand-sized snowball from Kitchen's snow play is only a splat to townsfolk: they grumble and stay wary, but it's no blow
+  and no crime (`Splatted.soft`).
+- Being swallowed by a snowball or frozen in ice uses the struggle bar: jump, sneak, walk or swing to fight out
+  (`KitchenCompat`). Neither can happen yet: they're left for Cryo.
+- New game tests `SnowPlayTests`. Built; not played.
+
+## 0.25.15 (2026-12-24): The Unanswered Letter: a long tale about the Solmeri (#4062)
+
+- It can begin at any time: a frightened townswoman throws up her hand, it turns to gold and an axe breaks on it. Keep her secret and her
+  family has a sealed letter for you.
+- The seal leads to a burnt city, one in each world, laid out between 420 and 900 blocks from her home: a gate between two towers, a cleared
+  street, and a stone table in the highest tower. On the hill behind it is the last camp of the riders who brought the letter.
+- Between the parts she comes to ask what you saw. What you tell her, and how the letter ends, decide what she does with her life.
+- `GoldenHand`, `BurntCity`; `Tales` places `"at": "burnt"`, clues with a `spot`, items with `keep` and `pages`.
+- Built, with game tests for its beginning and the city; not played.
+
+## 0.25.16 (2026-12-24): Creeper wards search less, and Solmeri raiders get clear of their ship (#4064)
+
+- A kingdom's creeper ward now looks for creepers round that kingdom only. With two warded kingdoms far apart it searched all the land between them, every tick, which slowed the whole server; and it had east and south mixed up, so away from the world's middle the ward often missed the creepers inside it.
+- Solmeri raiders coming down on a kingdom no longer catch under the side of their own ship and hang there: they go out past her side first, always by the side they set out for, and once clear they stay clear. Those going back up to her go round her side too.
+- Two new game tests check that Cryokinesis' snow freezes a body solid without hurting it, and that snow packs a Flash Freeze shell thicker.
+
+## 0.25.17 (2026-12-24): Giant snowballs bring snowy slopes down (#4066)
+
+- A Cryokinesis user's giant ball coming down on a snowy slope sets the slope sliding, downhill from where it struck. The world's disaster setting still rules whether slides happen.
+- Companions close by a Cryokinesis user lend their arms to the giant ball.
+
+## 0.25.18 (2026-12-24): Snowmen stay where they were made (#4067)
+
+- A snowman or snow golem made on a roof or a wall is no longer put down in the street.
+
+## 0.25.19 (2026-12-24): Avalanches at the foot of a slope (#4068)
+
+- An avalanche catches people all the way down the slope. Before, it passed over anyone more than 12 blocks below where it started.
+- A Cryokinesis user can bring one down on purpose.
+
+## 0.25.20 (2026-12-24): Townsfolk play in the snow (#4069)
+
+- Children have snowball fights in their play time. Throw a snowball at a child or a good-natured soul, outside combat mode, and they may throw back. Guards, the grumpy and anyone you've wronged still mind.
+- They can meet a big ball in the air with you, quicker or slower by their skill.
+- Children roll snowmen in the square, dress them, and lie down to make snow angels. Their snowmen stand until they melt.
+- At Midwinter and Christmas somebody calls a snowball fight in the square. Stand in the ring when it starts and you're in; the last one standing takes the purse.
+- There's a snowman contest too. Build one in the square, and the best is picked at dusk, with a purse if you're there. A townsperson gifted with cold may wake the winner.
+- Lift a big snowball and tell somebody "Give me a hand": they stand by and your throw goes farther. Friends come for nothing, others may want a coin.
+
+## 0.25.21 (2026-12-24): The One Who Came Down - a quest about a farmhand who is too strong (#4070)
+
+- A farmer who is a woman may ask a player with a power to find out about her hand, Dob: `the_one_who_came_down`, about two game days.
+  He can be hidden, told to go, stood by, or (if the unanswered letter was read aloud on Solmere) argued free.
+- `DobsWall`: a small barn and a wall of heavy stones go up on open ground near the farm. The wall is begun, then whole, or a course lower
+  if he hides whose it is. He carries a loaded cart (block displays) on his shoulder until he is told who is looking for him.
+- `CameDown`: what the tale and Jaymo's Powers ask each other. Whoever attacks the town by the farm is who he goes for if he stays.
+- Tales: `"body": "solmeri"`, `"at": "wall"`, `speaks_up`, `evening`, `"female"` on a start, the scene moves `gold`, `wall` and `wall_top`.
+- Game tests: the wall's stages, the fight, his staying, two of the endings. Not played.
+
+## 0.25.22 (2026-12-24): The Child Who Fell - a quest about a girl who landed in the hay (#4072)
+
+- A farmer who is a man may tell a player of the child in his hay: `the_child_who_fell`. She stays at the farm until the player can get
+  past the sky (one day if they already can), and something has changed each day. Then she is taken home to Solmere, or stays for good if
+  the player told her that she could.
+- `HayYard`: a haystack, a small barn, a low wall and a hay cart go up on open ground near the farm. She sits on the ridge of the barn at
+  night, holds the end of the cart up, and leads a calf that stays on the farm. If she stays, somebody leaves a folded coat on the wall.
+- The evening after a farmer has this to tell, something is heard to come down nearby.
+- Tales: `"child"` on a `solmeri` body, `"at": "hay"`, `"female": false` on a start, `zf:child:sky`.
+- Game tests: the yard, the way home up to both endings, her staying. Not played.
+- People given a name of their own after they appear (the Solmeri of the tales, knights, pilgrims, scholars, hunters, Ignis Vael, a
+  changeling found out) are now called by it. The name was only written in MCA's family tree, and they kept MCA's random one.
+
+## 0.25.23 (2026-12-24): weather fronts only: rain falls only under moving storm cells (#4073)
+
+- **No more rain everywhere at once** (Andy's pick on the four-mods page, from BetterWeather Renewed's local weather): in the
+  Overworld, rain, snow and thunder now fall only under the drifting storm cells. A clear sky overhead means no rain
+  nearby, and the sky, rain sound and Particle Rain follow the cells alone. Vanilla's own thunder strikes only where it rains,
+  so only under a cell. Snow settles and cauldrons fill only under a cell.
+- **Wet spells**: vanilla's weather clock still runs and the seasons still stretch it, but its rain now means a wet spell:
+  while it lasts, cells form about sixteen times as often near players (one every couple of minutes until four are about),
+  mostly thunderstorms while it thunders. Every cell now forms upwind and drifts in, so rain is seen coming, never out
+  of a clear sky. `/weather rain` starts a wet spell.
+- Game rule `jaymoskingdoms:weather_fronts` (on by default); off brings vanilla's world-wide rain back beside the cells.
+- Code: `Storms#frontsOnly`, wet spells in `Storms#roll`, `StormNet.Sync` carries the rule to clients, `LevelWeatherMixin`,
+  new `ServerLevelFrontsMixin` (snow and cauldrons in `tickPrecipitation`, optional). Game tests:
+  `WeatherFrontsTests`.
+- Not changed: pack features that ask the world's weather flag (`isRaining`) rather than the rain where they stand, such as
+  villagers heading in or some powers' rain bonuses, still follow the wet spell, not the cell overhead. Built by CI; not played.
+
+## 0.25.24 (2026-12-24): Solmeri flight: Viltrumite Flight's throttle, sonic speed and flying through walls (#4075)
+
+- **Flying by Gravitas now flies like Viltrumite Flight** (ported from baranhan's mod with their written leave; Andy's pick on
+  the four-mods page): in the air, Sprint opens a throttle and you cruise where you look, faster and faster; let go and it eases
+  back to a hover (WASD where you look, Jump climbs, Sneak sinks). Top speed grows with the plates, from 1.5 blocks a tick at the
+  hands to Viltrumite's 9 at the shoulder.
+- **Sonic speed**: the air cracks with a boom as you pass 60% throttle, everyone near hears it, and a wind roar rises with speed.
+- **Speed lock**: Sneak while cruising holds the throttle; Sneak again lets it go.
+- **Take-off**: Sneak and double-tap Jump on the ground to shoot up; the ground round you breaks up and flies (debris drops
+  nothing).
+- **Through walls**: from 60% throttle on, what's ahead of you is smashed out of the way and you fly on through it, throwing aside
+  and hurting anyone in the way. Obsidian-hard blocks, bedrock and storm-proof blocks stop you, as the ground does at any speed:
+  you drop to a hover. Breaking shares the disasters' block budget (at most 160 blocks a tick per flyer).
+- The short flights before the plates reach the forearm, the double-tapped Jump in the air, and everything else about Gravitas
+  are as before. Cruising skips the server's "moved too quickly" check.
+- Code: `SolmeriFlight` (throttle sync, take-off, the drill, the boom), `GravitasClient` (rewritten), `SolmeriSteering` (turning at
+  speed), `PlayerFlightGhostMixin`, `ValorFlightMixin#solmeriCruise`, `GravitasPlayers#takeoff`, `BlockBudget.Of.FLIGHT`; three sounds
+  under `sounds/solmeri_flight/`. Permission and credit: `licenses/viltrumite/PERMISSION.md`.
+- Not yet: Viltrumite Flight's poses, the sonic boom's ring, camera shake and speed blur (next PR). Built by CI; not played.
+
+## 0.25.25 (2026-12-24): TryzzMC's seven castles (#4065)
+
+- Seven castles by TryzzMC and FALLStudios stand in new land, used with permission (`MAP-BUILDS-CREDITS.md`). Stonehill, the haunted
+  castle, the ice castle and the fantasy castle are rare ready-made capitals with their houses as their town (one or two of each in a
+  world, `HighCitadels`). Old Fallen stands on sea cliffs, held by pirates. The ruins on coasts and river banks are empty, with a few
+  chests of old things and sometimes monsters at night. All that belong to a realm can be taken. Chests hold what their room would.
+- **The haunted castle** (`CastleCourts`): a vampire court. By day it trades and gives audiences; after dark strangers inside the walls
+  are hunted, by three at most, and whoever goes down is let be for that night. A few guards fly out to hunt round about. Its town is
+  half empty and afraid, and gives it one person a month. A vampire player is welcome at any hour. Take the crown and the court is gone,
+  unless you are a vampire and choose to keep it (`/kingdom court keep|free`, asked with two buttons).
+- **The fantasy castle**: high elves. Five times the price for anyone not Sylvan, a walk back out of the castle, no work, oath or crown.
+  A mask works until you are searched or caught. Three great deeds open the gate and bring the price down to one and a half times.
+- **The pink castle** (`PinkCastle`): eight fairy people half a villager's height, with names, families and trades (sweets, flowers,
+  potions), and six small fairies out at night. Friends after three days' visits. Catch or kill a small one and the rest flee, she is
+  never replaced, the fairy people are done with you, and Rubber-folk within 128 blocks won't talk or trade for ten days. Let her out of
+  the bottle at the castle and they forgive you, a little coolly.
+- **In the candy caves**: some of Alex's candy caves are dug higher and deeper round a pink castle (`CaveHollow`,
+  `MapBuilds.Where.CAVE`), where the land over it is high enough to hide its towers.
+- **Throwing sticks stake vampires** (`Stakes`): they stay in, burn until pulled out and hold at 70% of a stake, and a staked player is
+  told how to pull it.
+- Game tests cover the court, the elves, the fairies, the stakes, the chests, the hollow and every castle's files. Not played.
+
+## 0.25.26 (2026-12-24): Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (#4079)
+
+- **Flying poses** (ported from baranhan's Viltrumite Flight with their written leave): hovering, a Solmeri drifts through its
+  three idle loops, fading from one to the next every loop or two, leaning a little into where they drift with the arms and legs
+  trailing; using a hand brings back the first loop. Cruising, the body eases into the flying loop and lies along where they look,
+  banking into turns. At sonic speed both fists go out ahead; sinking slowly with Sneak in a hover, the arms spread. Every player
+  sees these on every flier.
+- **Sonic boom rings**: passing 60% throttle leaves three rings of pale light behind the flier, a few blocks apart, swelling out
+  to 25 blocks and fading in a little over a second (everyone near sees them).
+- **Your view**: it widens with the throttle (halved with every other speed widening), rolls a little into a bank at speed, and
+  shakes at the boom and the take-off, with a faint buffet held at sonic speed. Reduced motion drops the roll and the shake.
+- Code: `SolmeriPose` (hover idles, cruise lean, bank, sonic fists), `SolmeriRig` (the loops and the bones), `SolmeriRings`,
+  `SolmeriView`; mixins `SolmeriPoseRendererMixin`, `SolmeriPoseModelMixin`, `SolmeriViewMixin`, `SolmeriFovMixin`. The loops are
+  Viltrumite Flight's own, in `solmeri_flight/poses.json`.
+- Not ported: its chase camera, cape physics, take-off ground fissures and speed-blur shader. Built by CI; not played.
+
+## 0.25.27 (2026-12-24): The Ones Who Carved the Sea - a quest about the bell that never rang (#4078)
+
+- The tale `the_ones_who_carved_the_sea`, all of it on Solmere: its steps, journal and three endings. The people and places are Powers'.
+- Tales go on while the player is on Solmere, for the steps that are played there (`Tales.ON_SOLMERE`). The endings, journal and leave to
+  stay of The Unanswered Letter and The Child Who Fell used to come only once the player was home again.
+- `Gravitas.whole`: plates that reach over both shoulders.
+- Game tests: the drowned street, the bell in the hand, the three endings, the tale from start to end. Not played.
+
+## 0.25.28 (2026-12-24): Weather: rain seen under far storms, and fog inside clouds (#4081)
+
+- **Rain under far storms** (Andy's pick from BetterWeather Renewed, our own code): a storm cell off toward the horizon now has
+  grey veils of rain hanging under its cloud, from the cloud's base to the ground, thickest at its heart, fading with the
+  cell's strength and darker at night. They show from about 40 blocks past the cell's edge (nearer than that, the real rain is
+  falling round you) out to where the storm clouds stop showing. Not drawn with a shader pack; Low-end mode draws half as many.
+- **Fog inside clouds**: fly up into a cloud deck or a storm's cloud and the world closes in to a few blocks of white (a storm's
+  is dark grey), easing in as you enter and out as you leave; skimming a deck's edge is a haze. The cloud decks no longer stay
+  40 blocks over your head wherever you fly: they keep clear of the ground under you instead, so a flier can reach them.
+- Code: `RainVeils`, `CloudFog`, `CalamityFogMixin#cloudFog`, `CloudDecks` (where each deck was drawn, kept clear of the ground).
+- The clouds already follow the weather overhead now that rain only falls under storm cells. Not in this one: storms on Solmere.
+  Built by CI; not played.
+
+## 0.25.29 (2026-12-24): the Aether Dragon - a feathered sky dragon over the Aether (#4083)
+
+- **The Aether Dragon** (`AetherDragon`, `jaymoskingdoms:aether_dragon`): a white-plumed dragon with blue-feathered wings,
+  a gold crest and whiskers, drawn with the Aether Dragon mod's own model, skin and animations (hp12138, its CurseForge
+  listing dedicated to the public domain; credits in `kingdoms/art/aether_dragon-CREDITS.md`). Everything it does is ours.
+- It turns up flying over the Aether like Aetherion (Andy: "it should fly around the Aether"): each player there is weighed
+  about once an hour for a dragon, now shared Aetherion 4, the Aether Dragon 4, Notus 2, Boreas 2, Zephyrus 2. It leaves
+  players be until one hurts it; once crashed it can be tamed (golden apples are its favourite, the Divine-born bond twice
+  as fast), saddled and ridden like the other dragons.
+- Its fight, besides the swoop, hover and tail sweep every dragon has: a **gale breath** (20 blocks of wind that hurts a
+  little and hurls back whatever it catches; R when ridden), a **feather volley** (blade-feathers at up to five foes in
+  sight, 8 each), and below 60% health **thunder marks** (rings on the ground under its foes, then a bolt on each a moment
+  later, 13 and a throw; no real lightning, nothing burns). On the ground its bite is a claw swipe. No block is touched.
+- **It raids the Aether** (Andy: "it should attack kingdoms up there and be dreaded by all npcs. they fight it with
+  everything they have. and it leaves when below 35%. none of them have been able to kill it yet"): now and then a wild
+  one comes down on a sky village, town or the sky castle within 160 blocks and goes for its people one after another.
+  The first to see it cries the alarm; everyone who isn't a fighter runs and hides, again and again while it's overhead;
+  guards, archers, the sky lord, his wardens and the brave loose arrows at it, and the villages' elders call the
+  wind-faith's light down on it (`SkyDragonRaids`). Below, it is a feared beast too: realm folk run from a wild one on sight.
+- **It leaves** below 35% of its health, or when a raid has gone on two minutes or nobody is left out of doors: it climbs
+  away and is gone once no player is within 96 blocks (a minute at most). Nothing but a player (or a player's dragon) can
+  take it below 35%, so none of the people have ever killed it. A player still can, by bringing it under a third before it
+  gets away: it crashes as every dragon does, to be finished or tamed. (So taming it means downing it in one push.)
+- Animations used: idle, walk, fly (beat follows its wingbeat, slowed for a glide), hover, landing, claw left and right,
+  feathers, thunder, tail spin. The renderer adds head look, climb pitch, the breath jaw, the saddle when saddled and the
+  boarding pose (`AetherDragonRenderer`).
+- `kingdoms/tools/gen_aether_dragon.py` turns the mod's GeckoLib files into `kingdoms/art/aether_dragon.bbmodel` (all 26
+  animations kept for later moves) and writes the spawn egg; `tools/bbmodel_geckolib.py` writes the game's files.
+- `/kingdom dragon aether [tame]` (operators). Loot: leather, bone, feathers, amethyst, gold, diamonds. Added to the
+  bosses, saddle and Horseman tags.
+- Cost: 145 cubes and 103 bones a dragon, about Aetherion's; at most one wild dragon near a player. Its moves' effects
+  are a few typed Fx calls every few ticks while they play. A raid looks for villagers every 10 ticks within 56 blocks of
+  the settlement (one box search); the settlement search runs once in 200 ticks while it is free.
+- Built by CI only (no local build here); not played. Its seat, mouth and hitbox are set from the model's numbers and
+  haven't been seen in game.
+
+## 0.25.30 (2026-12-24): Silveran666's and Varuna's castles (#4074)
+
+- Eighteen more builds stand in new land, used with permission (`MAP-BUILDS-CREDITS.md`): fourteen by Silveran666, four from VarunaLLC.
+  Rarity is one try every 80 chunks (128 for the hill palace, 36 for the fishing village) unless it says "one in the world".
+- **Mohknee**: one great castle, its lord above every other lord there (`WonHolds`, `HighCitadels`). Sword schools with three masters,
+  each harder; beat all three in fair bouts and the last gives you their own blade (`SwordSchool`). Great trees whose hermit trades
+  herbs, tells stories and has a gift for a guest who comes back three times. Bathhouses where a paid bath and bed leave you with
+  more health for a day, with guests of every people (`QuietPlaces`).
+- **The island cathedral** (one, 7,000 to 11,000 blocks out at sea; `Council`): every 30 days rulers come for three days, wars may end
+  and pledges may be made, and a player who rules may speak. A priest of the Truth who trusts you tells you which way it lies.
+  Nobody can seize it. Draw a weapon there and every realm that keeps the Truth hears of it.
+- **The hill palace** (`HiddenCourt`): a vampire court that hides. Small signs give it away; prove it and court and town turn on you.
+- **The red town** (`FarTowns`): vampires who trade from dusk to dawn. Safe inside an inn, fair game on the street at night.
+- **The dark spires**: a town of mages in swamps and dark forests, selling potions, books, staffs and reagents a little cheaper.
+- **Ernmore** (one, 6,000 to 10,000 blocks out; `Academy`): enrol, one lesson a day makes the magic you have stronger up to a limit,
+  three tests make you a full mage. Once you have stood in it, each mage or scholar you meet pays about 40 emeralds, once.
+- **Agnoia** (one, an island 9,000 to 14,000 blocks out; `Agnoia`): Sylvan druids who let you stay and heal you. Harm a tree or beast
+  and they put you out and hide the way back for ten days.
+- **Pirate star forts** in stolen Mohknee armour, two Mohknee-built ships and one captain; beat the captain and the fort can be yours.
+  **The old town** held by bandits: once cleared, settlers come over ten days and like you.
+- **A cathedral town** of the Truth, and **fishing villages on stilts**.
+- **In the high sky**: the Divine-born's city, whose gate turns killers and outlaws away, and the hanging town of ordinary sky folk,
+  where four of Jaymo's Kitchen's windmills grind the grain. Both can be seized. Judge's palace: see Jaymo's Powers.
+- People can be asked about far places, and gossip about them.
+- Game tests cover all of these but the look of them. Not played.
+
+## 0.25.31 (2026-12-24): Honor City, the kingdom of knights (#4077)
+
+- One city in the world, whole, on its own island 19,000 to 21,000 blocks from the start (Silveran666's, with permission; the parts
+  signed by Nevas Buildings are left out). Sixteen structures make it up, 572 by 512 blocks with 425 beds (`HighCitadels`, `FarRealms`).
+- Its guard is 36 strong, twice the richest kingdom's, all in steel, with an order of twenty knights in netherite, the city's colours,
+  capes and full harness. A fallen knight's place is filled from the guard, one a day (`HonorCity`).
+- **The great siege**: its crown can't be won by a staredown, a murder, an election, a rising or a war won on points. A banner stands at
+  its seat only with 60 fighters on your side and two finished siege engines within 200 blocks, and has to be held for three days while
+  its guards go for it. Holding only counts while somebody is near enough to keep the city loaded.
+- **Squire to knight**: ask the order's master in the great hall. Keep a vigil (five minutes awake inside the walls by night, over as
+  many nights as you like), bring down twelve raiders or monsters where people live, then win a fair bout with the master. A knight is
+  given the guard's steel, a cape, a shield and a steel blade, and a great name in the city.
+- **The way there**: travellers and ship's crews each know one tale of it, and three old books lie in old chests. Three different ones
+  give you a direction, never a mark (`HonorHints`).
+- **A new start, Honor City Squire**: opened by standing in the city.
+- The island cathedral's guards keep their netherite when they dress for duty, and bandits or a pretender no longer seize the cathedral.
+- Game tests cover the guards' arms, the siege's rules, the three steps, the hints and the start. The city was looked at only as a
+  picture, not played.
+- A leftover creature taken away as its chunk wakes can no longer stop the server (`ChunkWakesMixin`).
+
+## 0.25.32 (2026-12-24): Weather: storms on Solmere (#4084)
+
+- **Solmere has its own storms** (Andy's pick on the four-mods page): rain cells and thunderstorms form upwind of whoever is on
+  Solmere about as often as in the Overworld, drift on the same wind, rain only under themselves and strike lightning there.
+  The rain veils under far storms and the fog inside a storm's cloud work there too. No supercells, tornadoes or dust devils on
+  Solmere.
+- Solmere no longer rains whenever the Overworld does: its storm cells are all its weather.
+- Code: `Storms` (`SOLMERE_SERVER`, `stormy`, `cells`, `tickSolmere`), `LevelWeatherMixin`, `StormsClient` (the cells held
+  are dropped on a change of world), `RainVeils`, `CloudFog`. Built by CI; not played.
+
+## 0.25.33 (2026-12-24): Cold Sweat picks, wave 3 - the chameleon and its molt armour (#4088)
+
+Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; an unofficial port with his blessing,
+`licenses/cold-sweat/`, art, animations and sounds listed in its `NOTICE.txt`).
+- **The chameleon** (`chameleon/Chameleon`): a lizard of the jungles (Cold Sweat's weights: jungle and bamboo jungle 80,
+  sparse jungle 35, desert 1), alone. It turns red in hot lands and blue in cold ones, and fades when it's hurt.
+  - **Trust**: hold out a spider eye or a fish and it follows; use it on the chameleon to toss it one, and its tongue
+    snaps it up. Three in ten win its trust. Once it trusts you, the same food heals it or readies it to breed.
+  - **Riding**: with an empty hand, a trusted player's use puts it on their head; double-tap sneak to let it down.
+  - **Pointing the way**: fed a hot thing (dead bush, nether wart, cactus), a cold thing (snowball, beetroot, sweet
+    berries) or a humid thing (slime ball, fern, cocoa beans) by someone it trusts, it hunts for the nearest land of
+    that kind and points its tail there, with green sparks, until you get within 20 blocks or 5 minutes pass.
+  - **Silverfish**: it eats them.
+  - **Shedding**: now and then its skin loosens; use it to pull the molt off (1 to 3), or the skin flakes away after a
+    while. A grown chameleon also drops a molt when it dies, and one sheds as it grows up.
+- **Chameleon molt armour** (`Chameleons`): Hood, Coat, Leggings and Boots sewn from chameleon molt (Cold Sweat's numbers:
+  defence 2, 6, 5, 2, durability 12, enchantability 15). They keep the cold off in the cold and the heat off in the
+  heat (Kitchen's new `adaptive_clothing`), never feel stuffy, and show red in hot lands and blue in cold ones. They wear
+  Cold Sweat's own frilled shapes (`client/chameleon/ChameleonArmour`).
+- Differences from Cold Sweat: it climbs on only from an empty hand; no advancements, death message or dispenser use;
+  the armour's red and blue skins switch with the land instead of blending in.
+- Not built or played in the cloud; the PR's checks are the compile and start-up test.
+
+## 0.25.34 (2026-12-24): Honor City's harbours (#4094)
+
+- **The southern harbour**: Honor City now has its second island, over the strait to the south: a castle on its rock with a
+  harbour under it, a village, and its farms. A piece of shore with a ship lies off to the north-east. The city's own people live there too.
+- They were built by Nevas Buildings (Syphon), who gave their permission on 2026-12-24; named in the credits.
+- The city is now a square of five by five structures (`honor_city_0_0` to `honor_city_4_4`), and its spot in the far ocean wants open
+  water 420 blocks round (was 330), so in a world that has made part of the city already the rest would not meet it.
+- Built and tested by game tests; not seen in a client.
+
+## 0.25.35 (2026-12-24): Storms: a standing storm can be called on Solmere (#4089)
+
+- A storm that gathers over one spot (a Storm Titan's, or Wind's new Call the Storm) now forms in the world it's called in, so
+  it works on Solmere as well as the Overworld. Built by CI; not played.
+
+## 0.25.36 (2026-12-24): Wild apes in the Verdant World (#4095)
+
+- `ZFighterFolk#wildApe` gives Powers a Warrior-born MCA villager of no settlement, tail wrapped, for its wild Great Apes
+  in the Verdant World (see the Powers note). Built by CI; not played.
+
+## 0.25.37 (2026-12-24): The Druid's beast swarm (#4096)
+
+- New Druid rite, **Beast Swarm** (Andy's pick from Integrated Superheroes, our own code; every Druid is born knowing it,
+  and there's a scroll): five small beasts of the wild, three rabbits and two foxes, come out of the brush for three
+  minutes. Say it again to give the next order, round the four:
+  - **Defend:** they keep at your heels and nip whatever hurts you, whatever you strike, and any hostile thing near.
+  - **Forage:** they spread out, and every 25 seconds one brings you something from the brush (berries, mushrooms, seeds,
+    a carrot or apple, a bone, a stick, a feather, a hide).
+  - **Gnaw:** they chew away the wood, leaves or wool round where you look, a block every three seconds, only where you
+    could break it yourself.
+  - **Stay:** they sit where they are.
+- Say it sneaking to send them back. They can be hurt and killed, drop nothing, and scatter when the rite runs out or
+  you're downed. The wild won't answer again for a minute after.
+- Code: `BeastSwarm`, `NatureRites`, `NewSpells`, `ClassCasters`; lang `beast_swarm.json`. Built by CI; not played.
+
+## 0.25.38 (2026-12-24): Win over a beaten champion (#4097)
+
+- Andy's pick from Integrated Superheroes (our own code): a leader of their side (a king, lord, chief or raid captain) or a
+  quest's champion lying downed by you now has **Fight for me** on the body's menu. Whether they will is their
+  temperament's (the hotheaded and the spiteful never), and you can ask each only once.
+- Won over, they get up and keep at your side for three days. They go for whatever hurts you, whatever you strike and any
+  hostile thing near, and find you again if left far behind. Strike them and it's over. When their days are up they say
+  their piece and go their way, gone once nobody is near.
+- Code: `WonChampions` (registered beside `LegendaryParley`); lang `won_champions.json`. Built by CI; not played.
+
+## 0.25.39 (2026-12-24): Roaming bands no longer get stuck at shared fires (#4099)
+
+- **Bands roam again**: friendly bands resting in the same town kept extending each other's stay, so a busy town never let
+  them go (on the Deck server, 14 of 35 bands sat on one block all day). By day a band now stops at a fire only when it's
+  travelling, has been on the road for 2 minutes, and isn't all but where it's going. At dusk they still stop for the night.
+- **Arriving counts**: a band reaching a town where others rest goes on in and does its business there (hunters sell their
+  game) instead of stopping at a fire just short of it.
+- **The count is honest**: the daily `[board]` line's "fires shared" (and the noted meetings) only counts a fire that a
+  band stopped for.
+- `Bands.wouldStop`, `Bands.shareFire`, `Meetings.gather`.
+
+## 0.25.40 (2026-12-24): Solmeri blood never takes Valor (#4100)
+
+- The Solmeri blood can't hold Valor (`Valor.unbound`): Gravitas is theirs instead (Andy's picks, 2026-12-24).
+- The blood's flaw line on the heritage and life story pages now says nothing other folk call a power will ever come to them, and that only the Xeno-Band still closes on them. It no longer mentions ki costing double, since one of the blood can't have ki.
+- Built; not played.
+
+## 0.25.41 (2026-12-24): The server starts again with the new castles in (FrozenLib crash on load) (#4103)
+
+- **Fix**: the dedicated server stopped while loading datapacks (`AssertionError` in FrozenLib's
+  `StructureSetAndPlacementInterface.frozenLib$addGenerationConditions`). FrozenLib (in the pack for Luna Slimes) calls
+  that on every structure set's placement, and a placement class that implements `StructurePlacement` directly has to
+  bring its own. Kingdoms' five now do: `Lone`, `CaveHollow.Middle`, and `MapBuilds`' `Quarter`, `KeptTo` and `Fixed`.
+  Where the builds stand hasn't changed. Same crash as the Strand's in Powers (#3875).
+- Compiled; method names and descriptors checked with javap against the FrozenLib in the pack. Not booted with the
+  full pack.
+
+## 0.25.42 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of the Solmeri, NPCs and players born to the blood, is a lodestone, settled once when they get their gold; a lodestone's child is one in four. A throne winner never is (it comes at birth). Living on as your child keeps the child's own.
+- **Dark red bands** run through a lodestone's gold: their own coat, veins and plate textures (`tools/lodestone_bands.py` makes them from the gold ones).
+- What they can do is in Powers (Polestar's kit, Lodestar's over the shoulder). `Gravitas.LODESTONE`, `Gravitas.lodestone`, `GravitasPlayers.handOver`, `Lineage`, `VillagerHeritage`, `Heritage`, `ValorLook`, `ValorPlates`.
+- Built; not played.
+
+## 0.25.43 (2026-12-24): towns work the real Tinkers' smeltery (#4107)
+
+- Town smelteries are built of Tinkers' blocks: a seared tank of lava in the wall heats them, a capital's alloyer stands
+  on a seared heater, and old towns' have a few cracked bricks. Smiths light them, melt, pour and carry as before, and a
+  steel realm's smith fines iron into steel there.
+- The Smelter trade gates all of Tinkers' smeltery and foundry blocks. Hiring a town's works as before.
+- Soldiers, monsters, gangs and class kits carry Tinkers' own tools, by job and wealth.
+- `TownSmelteries`, `SmelteryWork`, `TreeLocks`, `Tinkered`, `TierGate`.
+- Game tests: every town smeltery's layout stands and takes lava, and a smith melts and pours steel. Not played.
+
+## 0.25.44 (2026-12-24): the Solmeri can be picked from the first life (#4108)
+
+- **The Solmeri blood is open from the start** (Andy: "make it accessible from the start"): it is on the birthplace page ("Heavier ground than this") and in the creator's heritages for every new character. Before, you had to win the throne on Solmere in an earlier life.
+- **Of another blood** is open to everyone too, with the Solmeri on its page: that road wakes you in the great city, on the wild islands or in an ordinary town, by your kind. The other bloods still join the page as they wake in you.
+- Skipping the story can draw the Solmeri like any other open birthplace.
+- Winning the throne still gives the golden arms, and is still what lets one of another blood have Solmeri-born children. Being born Solmeri doesn't count as a blood woken (disguised dragons, the road's advancement).
+- The three kinds' descriptions say which road wakes you where.
+- `Heritage.FROM_THE_START`, `Heritage.woken`, `RoadLocks.OPEN`; `SolmeriTests.theirBloodIsOpenFromTheStart`. Built; not played.
+
+## 0.25.45 (2026-12-25): Pre-generating a new world can't run the server out of memory (#4110)
+
+- **The server crashed 41 minutes into a new world** with its 6 GB full, while Chunky made the land ahead and nobody was on. Nothing held Chunky back however full the memory got.
+- Pre-generation now pauses once the memory stays over 80% full for 10 seconds, and carries on by itself once it's back to 60%. The server log says when. It still gives way to players waiting on land, as before.
+- `PregenPacing` (`HeapBrake`), with game tests for when it pauses. Not yet run on the Deck.
+
+## 0.25.46 (2026-12-25): Talking to someone with nothing to say but goodbye no longer crashes the game (#4111)
+
+- **The game crashed** when the talk list held only Leave or Back, as it did with one of the Solmeri: the list worked out its pages from the other answers and divided by none. It shows the Leave or Back row by itself now.
+- `McaDialogueBoxMixin`. Built; not played.
+
+## 0.25.47 (2026-12-25): hail as small prompts beside the dot, like Crimson Desert (#4113)
+
+- **No more hail wheel** (Andy's picks h1-h8, s1, s2, after "the talk and hails screen are too large and distracting ... how does crimson desert do it?"): hailing someone (hold middle mouse, the dot on them) now shows a small column just right of the dot instead of the wheel, its button and the card under it. From about a sixth of the screen to about 2%.
+- **Best three first:** no first ring of trees. The column starts on the 3 choices that fit this person best from every tree: answers to their question (all of them) or a reply to their words always on top, then an unfinished conversation of theirs, then the plain right click (Talk, Bow, Introduce yourself), then the rest by fit (Calm when they're tense, Friendly/Funny with a friend, what you said lately). More opens the trees (Reply, Ask, Relations, Favours); a tree or topic shows its best 3 and More as before, Back last. Nothing is taken off.
+- **One line for who they are:** a dot in their mood's colour, their name, your hearts and the latest change. The full card stays in the talk.
+- **Folds away:** 4 seconds after your last scroll or click the column folds to that name line; a scroll, right click or left click opens it again (a left click on a folded column picks nothing and never swings). A new question, words to reply to or a line to beg pardon for opens it by itself.
+- **After a pick:** the row taken lights for a moment, then your words stand in one faded line where the choices were, then the choices come back.
+- **Quiet motion:** a quick fade in when the choices change; no spring, stagger or rim flashes.
+- **Talk size** row on the Settings page (HUD and hints): Small (default), Normal, Large.
+- The same everywhere the hail opens: animals and pets, while downed, captives and cellmates. New loading hint 447.
+- Classes: HailPrompts (new), TalkSettings (new), HailsClient (best, treesOpen, folded/unfold, draw), WheelCentre.brief, KingdomsSettings.
+- Built; not played. The talk screen itself is the next PR.
+
+## 0.25.48 (2026-12-25): Spiders that are gone are forgotten (#4114)
+
+- **Memory**: the list of what each spider has heard and seen kept every spider that ever loaded, and the land it last
+  looked for a way through (about 190 MB on the Deck server on 2026-12-24). It now lets go of a spider with the
+  spider itself (`SpiderMinds`). Spiders hunt as before.
+
+## 0.25.49 (2026-12-25): talk as subtitles with a short list on the right (#4115)
+
+- **Subtitles** (Andy's picks t1, t3, after "the talk and hails screen are too large and distracting ... how does crimson desert do it?"): in a talk their words, and yours, run low in the middle as subtitles: the speaker's name in colour, then the words, two rows at a time on a soft dark backing, no frame. "Click to continue" sits in the bar under them. Long speeches still split into paragraphs with Cut in and Leave. The box at the top is gone.
+- **Short list on the right** (t1, t2): the answers sit on the right side, five at a time, then More (the next five; the scroll wheel turns them too), then Leave or Back, which is now key 0. Every ring keeps to five with More, so nothing is cut.
+- **One line for who they are** (t6): over the answers, a dot in their mood's colour, their name, their mood and your hearts. MCA's own lines and icons on the left are hidden; pointing at that line opens the full card beside the list and brings MCA's lines back.
+- **Gift and Trade** (t7): MCA's button column is gone from the talk; Gift and Trade are two small buttons at the end of the who-they-are line and work as before.
+- **Thinner bars** (t4): the letterbox bars are half as tall. The camera's cuts are as they were (t5).
+- **Talk size** (s1, from the hail PR) draws the subtitles and the list bigger too.
+- **Stray clicks can't skip** (Andy: "the screens also drop early due to mistaken left click inputs, please prevent that so players dont skip messages"): a click in the first quarter second of a line does nothing; a line all out takes its acknowledging click only after half a second, so a double click finishes it and stops there; a list (talk or hail) only just up or just turned takes no click for 0.3 s; Cut in and Leave on the little wheel need the pointer to rest on them 0.3 s (the wheel up half a second), so a click to read on with your head turned that way never leaves; a hail's moment on camera can't be clicked away until their answer has been up half a second.
+- The list moves to the right on every talk screen (illager talks, asked-something talks, table talks). New loading hint 448.
+- Classes: TypedLine (guards, set with lead/window, drawSubtitle), DialogueCinematic (subtitle, bars, cut wheel aim, hail cut click), TalkList (right side, pages, Head/Chip, settled), TalkChips (new), McaButtonColumnMixin, McaDialogueBoxMixin, TalkFirst.PER_RING, TalkScreen, IllagerTalkScreen, TableTalkScreen, HailsClient (settle).
+- Built; not played. Draws only while a talk is up (a few quads and text rows a frame); not profiled.
+
+## 0.25.50 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Kingdoms version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+
+## 0.25.51 (2026-12-25): Better Combat out - NPCs fight vanilla until the new fight reaches them (#4118)
+
+- Better Combat left the pack with Powers' old fight (2026-12-25, Andy's ground-up combat rebuild). `BetterCombatBridge`
+  no longer reads it: a weapon gives NPCs no moves or hold pose, so they fight with vanilla's melee until the rebuild's
+  NPC step; a scythe still mows and a katana still has its grip and demand, by the item's name. Its attack-pick mixin,
+  the 103 weapon files and the Within moves are gone, and it is no longer compiled against or suggested.
+- PowersCompat follows Powers' moves: combat mode is `fight.FightMode`, the skill bar keys `core.BarKeys`, how a weapon is
+  carried `gear.WeaponKind.carry`. Everything it reached in the old fight (guards, strings, takedowns...) is looked up
+  and found missing, as with an older Powers.
+- Built; not played.
+
+## 0.25.52 (2026-12-25): our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (#4129)
+
+- **Long hair is hair now, not a slab**: Andy: "what is this hairstyle? it clips through the body and looks bad", and his
+  pick: "separate locks that get longer with each length, no slabs". Immersive Hair Growth only had stand-ins for the
+  longest loose lengths (one flat board from the neck to the feet and two boards in front). These eight are our own
+  models: separate locks in two layers with ragged ends, two locks brought forward over each shoulder, and the same fringe
+  and fit on the head as the length before. Straight 7 ends just past the belt and 8 at the hips; wavy 6 at the small of the
+  back, 7 past the belt, 8 at the hips; an afro keeps its round crown and grows springy locks down the back to the same
+  places. Players and villagers both wear them.
+- **They sway**: every lock swings as you walk, turn and look up or down. Immersive Hair Growth never sways an afro, so the
+  three long ones get it here (`IhgLongAfroMixin`); shorter afros are as they were.
+- **No more spikes of hair off raised arms**: with the arms held out in front (a guard, a grab), hair before the shoulders was
+  pushed part of the way along the arm and stood out in a spike before the face, on the mod's own lengths too. It hangs
+  behind the arm now (`HairFit.pastArm`).
+- `tools/gen_long_hair.py` makes the models, in `assets/immersivehairgrowth/models/entity/hair/` under the mod's own names.
+  Ours are taken over the mod's: Fabric's resource loader puts Kingdoms after it (`fabric:resource_load_order`).
+- Built; not played. Drawn in every length by running the mod's own model code and `HairFit` on posed bodies (standing,
+  walking, running, a fight stance, looking up and down).
+
+## 0.25.53 (2026-12-25): Crude Log Hook gets its own texture (#4124)
+
+- **Crude Log Hook**: new 16x16 item art of its own, a knuckled bone hook bound across a stick with string, with a knapped flint point at its tip (its recipe's four parts), held like a pick. Replaces the bone-tinted copy of Sable Trees' log hook; the tint in its items file is gone. Drawn by `tools/crude_log_hook_art.py`.
+- Built; not played.
+
+## 0.25.54 (2026-12-25): our own tied 3D hair: long hair keeps its length in ponytails and buns (#4138)
+
+- **Long hair stays long when it's tied**: Andy, of the long loose hair: "can you tie them all up too? in the different
+  styles?" Immersive Hair Growth ties no hair longer than its length 5, so waist or hip length hair was drawn much shorter
+  the moment it was tied. Lengths 6 to 8 now have every tie at their own length: one or two ponytails or buns, worn at the
+  top, middle or bottom of the head, for straight, wavy and afro hair. A ponytail reaches about as far down as the same hair
+  worn loose, less what the tie takes up, and a bun is bigger the longer the hair. Players and villagers both wear them, and
+  the hair editor's preview shows them (`HairLooks.appearance`, `HairEditorScreen.picked`).
+- **No more stand-ins at lengths 4 and 5**: the ties the mod only had flat placeholders for are ours too, and two low
+  ponytails on straight length 5 hair are two (the mod's own model has one). Its other finished ties stay.
+- **They sway** as the mod's ponytails do, afros too; buns sit still. A comb's fringe on tied hair longer than 5 is the one
+  made for 5 (`IhgLongTieMixin`: the mod has none for longer hair).
+- `tools/gen_tied_hair.py` makes the 157 models, on `gen_long_hair.py`'s parts.
+- Not done here: the comb's styles on loose hair and the fringes the mod has only stand-ins for.
+- Built; not played. Drawn in every tie at length 8, and some at every length, by running the mod's own model code and
+  `HairFit` on posed bodies (standing, walking, running, a fight stance). With two tails, an arm swung far back at a run can
+  still pass through the tail on its side.
+
+## 0.25.55 (2026-12-25): our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (#4141)
+
+- **The comb's styles are hair now, not boards** (Andy: "Make them"). Immersive Hair Growth only had flat stand-ins for the
+  comb's styles on straight hair (all four at length 5, the first at 4), all of wavy hair (lengths 3 to 5) and most of afro
+  (all four at 4, the last at 5). On straight and wavy hair they are a full fringe, a side part swept over the brow, combed up
+  and back off the face, and a deep part with a long fringe over one eye. On an afro they are short sides under a round top,
+  picked out wide with coils over the brow, knots all over, and pushed back off the face.
+- **Fringes over tied hair** at straight 4, wavy 4 and 5 and afro 4 are ours too: parted in the middle, swept to one side, or
+  straight across with a lock by each ear; an afro's are piled up, to one side, or across. Longer tied hair wears the
+  length 5 ones.
+- Loose locks sway as the mod's do. The mod's own finished styles and fringes stay as they are.
+- `tools/gen_combed_hair.py` makes the 34 models, on `gen_long_hair.py`'s parts.
+- Left as stand-ins: curly hair, which the mod keeps locked.
+- Built; not played. Drawn in every style, and every fringe over a tie, by running the mod's own model code and `HairFit`
+  (standing for all, and walking, running and a fight stance for some).
+
+## 0.25.56 (2026-12-25): the conquest game test clears its roof away (#4137)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.57 (2026-12-25): the conquest game test clears its roof away (#4126)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.58 (2026-12-25): the four hunter lodges' own armour, medallions and glyph stones (#4126)
+
+- The hunter lodges' armour has its own art in place of the flat placeholders, icons and worn, with raised 3D pieces:
+  Glassmere's hooded robe and mantle, Redthorn's laced leathers with a face scarf, thorns and knives at the belt, Ironbarrow's
+  flat-topped great helm and heavy pauldrons, Greyfell's mail under a surcoat and a wolf's pelt. A journeyman's set is plain
+  and bound in hide, the adept's is edged in silver and gains a piece or two, the master's is edged in gold with the whole
+  harness.
+- New pictures for the four lodge manuals, the four medallions and the ten glyph stones.
+- Any armour piece can now wear raised pieces: `ArmoryLayer` reads `armory/worn_shapes.json` (item, shape, texture) beside
+  the Armory's sets, and bakes a shape for a renderer only when someone it draws first wears it. Per frame it costs one lookup
+  for each worn piece and one model for each piece that has a shape.
+- Drawn by `tools/rpg_art` (`lodges.py`, `kit.py`, `preview.py`); `tools/gen_hunter_lodges.py` is gone.
+- Built; not played.
+
+## 0.25.59 (2026-12-25): the Solmeri scouts' talk - three scenes for three kinds of the blood (#4144)
+
+- When Powers' Solmeri scouts find a player born Solmeri left for dead, the one on a knee speaks in a story scene: who they are, how
+  they found you and what Solmere is, as you ask, then whether you go with them (click, Y / N, or said aloud). The city-born, the
+  island-born and the blood that stayed each have their own (`story_scenes/solmeri_scouts_city`, `_isles`, `_stayed`).
+- `SolmeriScouts` starts the scene for Powers and tells it the answer.
+- Built; not played.
+
+## 0.25.60 (2026-12-25): Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (#4139)
+
+- **Gravebound**: a zombie in its winding sheet with its coffin's lid roped to its back. The lid stops blows and shots from behind; the third one breaks it off. About 1 zombie in 8, 1 in 3 in deserts and badlands (husks there too), twice as many under a blood moon.
+- **Starveling**: what a zombie is once the flesh has rotted off: open ribs, a hung jaw, long bare arms. Every zombie at the last of its three stages of rot is one now, and a dead zombie that rots or is eaten to the bone lies (and gets up) as one. Reaches half a block further, a fifth less health.
+- **Fallen Soldier**: rusted helm, torn tabard, half a shield and the spear that killed it. About half the zombies that rise with a weapon, and half the armed dead (weapon in hand or breastplate on, guards too, MCA's among them) that a necromancer raises or the blight gets up, with the weapon they died with. The half shield turns 1 frontal blow in 4. Who gets up by themselves is as it was: only the infected.
+- All five looks by where they rose (plain, dried, bloated, pale, frostbitten). They have their own names and spawn eggs. Still the game's zombie underneath, so hordes, bodies, lost limbs, Fresh Animations and quests work as before. Real armour hides the piece it would cover.
+- `RisenBodies` (main), `RisenBodyLayer` and the generated `RisenBodyShapes` (client), `kingdoms/tools/gen_risen_bodies.py` (art and shapes), `KitchenParts` reads Kitchen's rot for them.
+- Built; not played.
+
+## 0.25.61 (2026-12-25): the Brute's raiding axes, Northman furs and skill icons have their own art (#4127)
+
+- The raiding axes are drawn anew in the style of the Armory's war axes: a bit on each side of the haft, the front one bigger, and
+  a bound grip. Flint and stone heads are lashed on with rope, and iron and steel ones are forged. The three named axes keep that
+  shape with their own heads (the Ravenmaw's beak with a red eye, the Hearthsplitter split by embers, the Icewake's jagged ice).
+  They are held as the pack's other axes are.
+- The Northman furs (a deep fur hat, a coat with a pale ruff, belted) and bones (a beast's skull with horns, ribs across the
+  breast, spiked shoulder bones) have their own icons, worn layers and raised pieces.
+- New icons for Blood Price, Haul In, Reckoning and Headsman's Leap.
+- Drawn by `tools/rpg_art/berserker.py`; `tools/gen_berserker_art.py` is gone.
+- Built; not played.
+
+## 0.25.62 (2026-12-25): the Solmeri conquest game test clears away what its realm built over the plot (#4127)
+
+- The realm in that test is a real one, so it dug its cells and raised its storehouse on and under the test's roof. They stayed there,
+  and the Blizzard's drift test and the eagle's snatch failed when they had that plot next. The conquest test now clears all of it,
+  and those two clear what is over their plot before they start and log what it was. Its ruler can no longer be
+  killed by a stray blow before they kneel. Tests only; nothing in the game changes.
+- Built; not played.
+
+## 0.25.63 (2026-12-25): the Monk's knuckles, fighter's garb and Force icons have their own art (#4128)
+
+- The five fighting knuckles are drawn anew and sit on the fist: a plate and four rings over the knuckles, wrapped to the hand,
+  with studs on the iron ones and spikes on the steel and netherite ones. The flat picture stays in the inventory, on the
+  ground and in frames.
+- The fighter's wraps (bound cloth, bare upper arms, a cord across the chest), the wanderer's robe (a deep cowl, wide sleeves, a
+  rope belt, a straw hat on the back) and the sashed jacket (white cloth, a red sash and headband with loose ends) have their own
+  icons, worn layers and raised pieces.
+- New icons for Stone Fists, Rushing Fists, Great Palm, Binding Light and Force Sphere.
+- Drawn by `tools/rpg_art/force.py`; `tools/gen_force_art.py` keeps only what two older generators still borrow.
+- Built; not played.
+
+## 0.25.64 (2026-12-25): the archer crossroads' three sets, arrows and icons have their own art (#4130)
+
+- The bounty hunter's leathers (a wide-brimmed hat, a red bandana, a bandolier over a long coat), the frost tracker's furs (a
+  hood rimmed deep in white fur, bone snow-goggles, a toggled parka) and the war bowman's brigandine (a keeled sallet with a
+  visor and a long tail, riveted cloth over mail, a bracer and an arrow bag) have their own icons, worn layers and raised pieces.
+- New pictures for the gas arrow, the crystal arrow and the venom flask.
+- New icons for the ten archer skills.
+- Drawn by `tools/rpg_art/archers.py`; `tools/gen_archer_art.py` is gone.
+- Built; not played.
+
+## 0.25.65 (2026-12-25): First words for the five roads that had none (#4142)
+
+- Someone near where your life story set you down opens their talk with a word on how you came (`StoryTalk#opening`, `story.jaymoskingdoms.met.<road>.0-2`). Five roads had no lines, so the talk box showed the raw key: **Born in a haven**, **Of another blood**, the **Pale Moon**, **Rustfall** and the **Maw**. Each has its three now.
+- Lang only (`story-met.json`). Checked with `tools/check_lang_keys.py`; not played.
+
+## 0.25.66 (2026-12-25): Every player has a story, and folk know it as well as they could (#4147)
+
+- **Your story travels with you.** How your life started and the big things you've done since (a raid or siege you stood through, a captive brought home, a crime you're outlawed for, a break-out, a pit win, your aim finished or given up) are kept as your story. Folk who were there know at once. Word reaches other towns by distance, about a day for every 600 blocks. Nearby they know it was you. Far off they've only heard of someone.
+- **One remark at a time, the truest first.** Someone passing you speaks first of what's between you, then your story, then what their town heard, then what they can see. All of these share one limit now: about one every five minutes, and never the same line twice in a day. News nobody has mentioned to you yet can come sooner, once. Warnings and shouts in a fight aren't held back.
+- **The "someone taught all of us" lines are gone.** Fumble a skill you haven't learned and whoever sees it says what you got wrong, and puts it down to your past if they'd know it.
+- What you do under a mask isn't put down to you. A new life starts a clean story.
+
+## 0.25.67 (2026-12-25): Escaped prisoners carry it with them (#4148)
+
+- **The marks show.** Get away from a camp, or out of any shackle, and the rope or chain leaves a raw ring round your wrists or ankle for about ten days. People who see it say so once each, by their temper, and children ask. Sleeves, gauntlets, boots or leggings hide it.
+- **Word gets round that one got out.** It travels with the rest of your story: by name nearby, as "one of them" far off.
+- **The camp knows your face for good.** Its raiders call you out when they come at you. Raiders elsewhere do too, if they've heard you broke a raid or walked a captive home. The day's hunt still ends after a day, but a restart no longer calls it off.
+- **Go back for the others** and finish your aim as an escaped or chained captive, and that's what people bring up first from then on.
+- **Others who wore the rope know you.** Captives anyone has freed, and a few townsfolk who were taken years back, can tell. They say so once, and there's a bed at theirs for the night.
+- **Someone had given you up.** Start as an escaped or chained captive and a neighbour from before is in the town nearest the camp, sure you died in there. You choose whether you're who they think.
+- **Guards ask which camp.** Show one on the map and his realm marches on it within the day. Be there and you go in with them. If nobody's there to see it, it's settled without you, and the town talks of how it went.
+
+## 0.25.68 (2026-12-25): What you say of yourself counts (#4149)
+
+- **"Have you come far?" has real answers.** Tell the truth of how your life started, say you'd rather not, or make something up. They keep what you told them, and it's round their realm in half a day.
+- **Tell it yourself.** A friend can be told from "Ask them something". Sit in a tavern with folk about and somebody asks, and the whole table hears.
+- **Caught in a lie.** Tell two people two stories and let them meet, or lie to someone who knows better, and they'll say so. It costs hearts and trust, unless you had something to hide and they're the kind to understand.
+- **Someone wants paying.** A greedy or spiteful neighbour who knows something you'd sooner keep quiet names a price, once. Turn them down and the town hears.
+- **Covering up works, mostly.** Sleeves and boots hide rope marks. In a hot country a nosy one may wonder why you never take them off.
+
+## 0.25.69 (2026-12-25): How you started, wherever you go (#4150)
+
+- **Word of every start.** Someone a town or two over has heard how your life began, with your name on it. Further off they've only heard of somebody. 33 starts have their own lines at both steps.
+- **It fades.** After three weeks only your friends still bring up how you started. A town saved stays for good.
+- **Finish what you set out to do and that's the story.** 36 aims have a line of their own, and nobody goes on about how you started once they've heard how it ended.
+- **Who raised you shows in your hands.** Fish, forge, trade, plant or fight the way your family would have shown you, and someone looking on may ask who your people were.
+- **They know there were two of you.** Set out with a friend in your party, or do something big together, and people ask after the other one.
+- **What's left of a life.** A new life starts with a clean story. The best thing your last one did becomes a tale folk tell where it happened, about somebody who died. Nobody knows it was you.
+
+## 0.25.70 (2026-12-25): Solmeri blood: weak at first, held at the forearm till Solmere, their own life story (#4120)
+
+- **Weak at first, like the Warrior-born** (Andy: "all Solmeri start relatively weaker. like Warriorborn"): one born Solmeri hits 40% lighter and has 4 hearts fewer at level 1, both shrinking evenly to nothing by level 20 (`Heritage#green`, now on the Solmeri too, refreshed every second as their level climbs).
+- **Full potential only at home** (Andy: "they obviously still dont reach full potential until they reach their homeland"): until one born to the blood first stands on Solmere, their gold stops at the forearm and time away from heavy ground costs them nothing, since they've never known it. The first time they land there they're told the ground has been waiting, and whatever they've grown past the forearm comes at once (`GravitasPlayers.HOME_FOUND`, `#unhomed`, `#homecoming`). A city-born or island-born who wakes on Solmere gets it on the first second. A child lived on as (Lineage) starts without it. Throne winners of other bloods aren't affected.
+- **Flight that grows by flying** (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", picked "Keep short flights, slower", then "They should get stronger flight as they use it, independent of gravitas"): one born Solmeri learns to fly by time in the air, and their gold no longer changes their flight. Over an hour of flying, their top speed climbs from the slowest gold step to the fastest. For the first 15 minutes the throttle stops at 55%, so there's no sonic boom, sonic speed or smashing through walls. Until 30 minutes their flights are short, 8 seconds growing to 12, then free. A message tells them at each of these. Their level's early weakness still cuts the speed, to 60% at level 1 and whole by level 20. What they've flown stays through death and goes with a new life. Anyone else who has Gravitas flies by their gold as before (`SolmeriFlight.WINGS`, `#top`, `#most`, `#limit`, `#learn`; the server clamps the throttle too; `Heritage.GREEN` sends the weakness to their own client).
+- **The life story, told for a Solmeri**: "Who raised you on light ground?", with farmers who found you in their field, smiths who never asked, soldiers who stopped sparring with you, nobody (left where you landed), and two answers of their own: the Solmeri who carried you down and stayed (+Might) and old kin of the blood that stayed (+Wits). Their childhood fights and roofs, and the pits, are retold too.
+- **"Did anything ever come to you?"**: the power page has one answer for a Solmeri, "Nothing came, and you never missed it", in place of the ten powers (which the blood refuses anyway). The roads that wake a power are left out for them: Lost in time (Chrono), Fresh off the bench (an android's ki) and the moon (ki to breathe by).
+- The Solmeri card's flaw says all this. New lang part `story-as-solmeri.json`.
+- Not built or played here: checked by the PR's compile and game tests only.
+
+## 0.25.71 (2026-12-25): The scourge: the plague that eats the Solmeri's strength, and bottling their blood (#4122)
+
+- Andy's picks (2026-12-24): "A plague that eats the Solmeri's strength" and "Bottle blood from a Solmeri's stain". Ported from baranhan's Viltrumite (its Scourge Virus, with their written leave; credits and `licenses/viltrumite/PERMISSION.md`).
+- **The blood**: when someone with Gravitas (a Solmeri, one of their blood, a throne winner) is hurt, they leave fresh blood where they stood. Use a glass bottle on it within five minutes to fill a **Solmeri Blood Sample**, named for whose it was.
+- **Scourge Concentrate**: six samples and three fermented spider eyes, shapeless. Brew it into an awkward potion for the **Potion of the Scourge** (30 s). Redstone makes it last 90 s, glowstone makes it stronger (15 s, level II). Splash, lingering and arrows work as for any potion.
+- **The plague** (`Scourge`, effect `jaymoskingdoms:scourge`): only those with Gravitas take it, and anyone else is rid of it at once. While it lasts they're 15% slower. A pulse every 3 s (1.5 s at level II) does a point of harm, never the last one. At each pulse their gold fails half the time until the next pulse: bare arms with no Gravitas strength, no Gravitas moves, and a flight brought down. Their view turns green, with a sick green at the edges, and stutters now and then (`ScourgeClient`, drawn on the HUD).
+- **Dying with it** takes the gold away for good (Andy's row): the plates, the flight and the moves, with a line saying so. A new life (a child lived on as) is born whole.
+- New: `Scourge`, `client/ScourgeClient`, lang part `scourge.json`, items `solmeri_blood_sample` and `scourge_concentrate`, three textures from Viltrumite, recipe `scourge_concentrate`. Changed: `Gravitas#left` (bare while failing), `GravitasPlayers` (`strip`, `failed`, no take-off while failing, no new gold once burnt).
+- Brewing is data: `recipe/brewing/` (potion, splash and lingering, with gunpowder and dragon's breath). Not played.
+
+## 0.25.72 (2026-12-25): the grave knight's plate, altar and icons have their own art (#4133)
+
+- Grave plate is a harness of dark iron: a skull-faced helm under a crown of spikes, spiked pauldrons, a skull at the breast, a
+  ragged tabard and half cape. Its three finishes change more than the colour: blood grows blades along the shoulders and
+  forearms, frost a crown of ice and icicles, plague swellings, a mask and flasks at the belt. The eyes show in the finish's
+  colour. Icons, worn layers and raised pieces.
+- The grave altar is a slab on a pier on a plinth, with a violet sigil on top and a lit rune on each side; the carving stone
+  is a slab on a foot with a blade's groove, a mallet and a chisel on it. Their outlines to stand on and point at are unchanged.
+- New icons for the ten grave knight skills.
+- Drawn by `tools/rpg_art/grave.py`; `tools/gen_grave_knight_art.py` is gone.
+- Built; not played.
+
+## 0.25.73 (2026-12-25): the 72 element staves and wands have their own art (#4133)
+
+- Each of the nine elements has a head of its own on its staff: water a wave curled round a pearl, fire a flame in a brazier,
+  earth a mossy boulder held by roots, air a hoop hung with feathers, lightning a spark between copper prongs, ice a cluster of
+  crystals, restoration a small sun, death a crowned skull with lit eyes, blood a red stone between bat's wings.
+- Wands have a lesser one: a drop, an ember, a sprouting clod, a feather, a crooked bolt, an icicle, a star, a bone claw, a small
+  winged stone.
+- They are 3D in the hand and a picture everywhere else, and the stones, flames and sparks glow in the dark. The shaft tells the
+  make: wood bound in rope, iron in leather, steel in violet leather, netherite in gold; the metal ones have a collar and a shoe.
+- Drawn by `tools/rpg_art/staves.py`; `tools/gen_element_arts.py` keeps their recipes.
+- Built; not played.
+
+## 0.25.74 (2026-12-25): the nine element robes have their own art (#4134)
+
+- The hood, robe, trousers and shoes of each element are cut alike (a deep hood, wide sleeves, a shoulder cape, long skirts) and
+  told apart by cloth, trim and what they carry: water a fin and a pearl, earth moss and leaves, air a long scarf and feathers,
+  fire tongues of flame, ice icicles and fur, lightning pointed shoulders and rods, restoration a sun behind the head and a stole,
+  death a beast's skull, ribs and a ragged cape, blood a tall collar, horns and a cape cut like a wing.
+- Icons, worn layers and raised pieces, drawn by `tools/rpg_art/robes.py`; `tools/gen_seven_arts.py` keeps their recipes and
+  tags, and `tools/gen_force_art.py` is gone.
+- Built; not played.
+
+## 0.25.75 (2026-12-25): the element arts' icons and scrolls, the earth golem and the stone ring have their own art (#4135)
+
+- Every element art has its own skill bar icon that shows what it does: 63 of them, from the tidal wave to the vine hook. The
+  Hunter's four are redrawn to match.
+- Every art's scroll is an open sheet between two rods capped in the element's colour, with the art's sign inked on it, so no two
+  scrolls look alike.
+- The earth golem is packed earth and roots with amber light in its eyes and breast, with boulders for shoulders, fists and feet, a
+  hump of turf and a sapling on its head, in place of a tinted iron golem.
+- The stone ring's wall is rough stones bedded in earth, in place of packed mud.
+- Drawn by `tools/rpg_art/spells.py`, `golem.py` and `rig.py`; `gen_element_arts.py`, `gen_seven_arts.py` and
+  `gen_sorcery_picks.py` keep their data, and `gen_hunter_ways.py` is gone.
+- Built; not played.
+
+## 0.25.76 (2026-12-25): each summoned spirit has a body of its own (#4136)
+
+- The seven spirits a Sorcerer calls were all a tinted vex. Now the fire spirit is a flame with a coal in its breast, the frost
+  wraith a hooded robe with claws of ice, the storm hawk a hawk of cloud and spark, the dawn wisp a small sun in a turning ring, the
+  grave shade a ragged shadow with a lantern, the blood fiend a horned imp with a bat's wings, and the wild sprite a winged flower.
+- Each hovers in its own way and has a movement for its work: the hawk stoops, the fiend rakes, the wisp's ring flares.
+- How they fight, how long they stay and how big a target they are is unchanged.
+- Models, skins and movements by `tools/rpg_art/spirits.py`.
+- Built; not played.
+
+## 0.25.77 (2026-12-25): talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (#4152)
+
+- **Simple replies first**: on the root talk ring the first two rows are always a plain yes (Thank you, Yes, Nod)
+  and a plain no in red, worded for what the NPC just said (a gift, a warning, a question, a greeting, weather, a
+  rebuff, or anything else). Yes is +1 heart once a day unless they're cold to you; no is -1, or -2 from a proud or
+  hotheaded NPC. They answer in their own tone (gentle, sharp, timid, odd, child, cold). The root page shows 7 rows.
+- **Gifts**: a line handing you something ("Here, I knitted this", "take this", blanket notices) is read as a gift,
+  not as a remark about you, so you get "Thank them" instead of "What do you mean?".
+- **Say that again?**: last row of the Reply part and of NPC question screens. They repeat their last line; asked
+  again inside 30 s, a sharp or cold NPC sighs it ("*sighs* I said: ..."). Nothing is lost on the question screen.
+- **Refusals in red** on NPC question screens (refuse, decline, deny, reject, never).
+- **Talks not cut by fright**: an NPC hiding, wary or frightened no longer ends the talk (the tax collector's question
+  stays open), a question waiting holds the talk still, and danger that breaks talk must be in sight of you or them.
+- Classes: Replies (GIFT, YES/NO, AGAIN), TalkFirst, TalkList, TreeWheel, McaDialogueBoxMixin, TalkScreen,
+  RefusalHints, Conversations; lang parts/talk-simple-replies.json.
+- Built; not played.
+
+## 0.25.78 (2026-12-25): Townsfolk react only to danger they could see or hear (#4146)
+
+- Andy (12-25, a cellar of townsfolk "Running scared" and "busy (hiding)" with nothing in sight): "they need to keep a realistic sightline to react to". New `Sightlines`: seen = nothing solid between their eyes and it; heard = only as much as the walls and ground between let through (`SoundRay`, the walls monsters already hear by).
+- **Monsters**: one hunting someone near them no longer counts as seen through the ground; unseen, only if the fight is heard there (`Emergencies.dangerous`, so `Panics.watching`, talk refusals and approaches too).
+- **Loud noises** (Andy's pick: only noises they can also see the source of): blasts, gunshots, monster roars and crashes (`Frights.blast`, `Uproar`), door pounding, a camp's racket and a minotaur's roar send running only those who can see where the noise comes from (`Sightlines.seesSource`). Guards still come over to see by hearing.
+- **Word of an attack**: the passed-on cry and the town bell (`Frights.hear`) reach only those who hear them through what's between; a wither scatters only those who see or hear it.
+- **Bloodshed panic**: a zone sends into hiding only those within 24 who see the spot or hear it (`Panics.aware`, looked at again every 3 s); only people's bodies count, once one of the townsfolk has seen them (beasts' and monsters' carcasses never), and the downed once seen.
+- **Bell runner**: rings only for a monster he can see; folk who hear the bell go home or away from the monster (they were sent to the monster's spot).
+- **Swinging a weapon in town** scares only those who see it (`ArmedFright`).
+- Built; not played. Cause in the clip unproven (Deck server log not read).
+
+## 0.25.79 (2026-12-25): Telling home you were taken (camp raids, part 1) (#4153)
+
+- Andy (2026-12-25): "getting captured and escaping/ returning to your village or kingdom should allow you to tell them what happened and allow you the chance to lead a raid on the camp." All his picks on the suggestion; this is the telling, being believed and the answer. The muster, march and fight come next.
+- **What you saw**: getting loose of a camp's chains (picked, slipped, cut, broken, a key, the lead dropped or cut, a pearl out) remembers the camp, its chief or captain, how many of the band were about it, who was still in chains and their families. Broken out by others there's nothing to tell. Every kind of camp counts; cellars and crypts don't. Worth telling for ten days, or until the camp falls (`TakenHome`).
+- **Home** is the realm you're sworn to, anywhere friendly or better with you, and anywhere your MCA family lives. The first guard there who sees you hails you ("Where've you been?"). You can also tell any guard, ruler or lord yourself with the new hail **Tell what happened** (Know), or **I was taken** on the talk screen. In a village with no guards of its own, any grown villager hears you out.
+- **Your account** names the camp, which way and how far it lies, how many you counted and who's still in chains. Friendly or better believe you. Neutral want proof: **Look at me** (rope marks showing, or badly hurt), **Ask** one who got out with you standing by, or **Name their chief**. Hostile laugh you off. Not home: they believe you and send nobody, and point you to the notice board or a tavern.
+- **Believed**: a guard takes you to the ruler (as an audience does, by day). Standing before the ruler, they hear it and answer by temper: one man for every two of the band you counted (4 to 10, 6 with no count), a warlord 3 more, a paranoid ruler half, a realm at war half, old news (over 3 days) half, never more guards than are round the seat. A tyrant or reveller asks 3 silver a man or a favour owed. A purist won't send men for one not of his blood. A village raises a levy (half its grown people round its seat, up to 6) and sends word to its overlord.
+- What they'll send is kept for the muster (`TakenHome.OFFER`), and the camp shows on the journal's map with how the telling stands.
+- **Home again**: one of your MCA family comes to you, glad you're back, with hearts over them. Kin of those still in chains beg you when you pass. Someone near the telling talks of it.
+- While the escape is fresh (ten days, camp standing) a guard's "Which camp?" from the escaped-prisoner story picks stays quiet for that camp: the telling and the answer come through this instead. Older escapes still get the question and the march.
+- New: `TakenHome`, lang part `taken-home.json`, MCA main answer `jaymoskingdoms_taken_home`, `Hails.Act#TELL_TAKEN`. Changed: `StoryHard` (`free`, `vanish`), `Hails`, `Journal`, MCA answer/dialogue mixins, `WoreTheRope` (leaves a fresh escape to this). Not played.
+
+## 0.25.80 (2026-12-25): Fewer skeletons wear quivers; those that do never run out of arrows (#4155)
+
+- Andy (12-25): "less skeletons should spawn with quivers, those that do have unlimited arrows, all else keep up to 16 or whatever they pick up". Goes for skeletons, strays, bogged and parched.
+- **Quivers**: 1 bow skeleton in 4 wears one (`MobAmmo.QUIVER_ONE_IN`, was all of them), picked as it spawns and kept; one with no bow never does. Existing skeletons are picked as they load.
+- **With one**: it never runs out until the quiver is broken off its back or emptied by a player who has it down. What it shoots can't be picked up, so it isn't an arrow farm.
+- **Without**: it starts with 8 to 16 arrows (was 6 to 12), and takes every arrow it finds when short, whole stacks too. Out of arrows it still fights with what's in its hands and goes looking for more.
+- Only a skeleton wearing a quiver drops one, and only its back can be hit there.
+- Built; not played. Classes: MobAmmo, QuiverLayer; game tests: SkeletonArrowsTests.
+
+## 0.25.81 (2026-12-25): Leading a raid on the camp that held you (camp raids, part 2) (#4157)
+
+- Andy's camp raid picks (2026-12-25), the raid itself: what a realm says it will send (part 1) now comes out and goes (`CampRaids`).
+- **The muster**: the realm's men come out to its front gate over the hour, about one every 3 seconds, its captain first (32 blocks out from the seat, the way its front faces). A village's levy answers as a call to arms does (`CallToArms.raise`), its kit and orders included. A village's overlord sends 4 of its own. Up to 4 **volunteers** come forward from round you: kin of those still in that camp's chains, your MCA family, and friends at 50 hearts or more. Your company and hires come as always.
+- **The plan**: the captain asks how you'll go at them: **storm it at dawn**, **a quiet raid by night** (they hold low till your signal: a wave or a shout of Help), **free the captives first**, or **parley**. No plan picked: a dawn storm.
+- **Setting out**: the Go quick order, or walk off from the gate (40 blocks). They follow you and take your orders like the levy. With you gone or down, their captain takes them straight on to the camp.
+- **The march**: anyone of the camp who's awake and sees the column within 40 blocks (half that for a quiet raid at night) blows the horn. Set on by the camp, they go in whatever the plan.
+- **At the camp** (56 blocks out): a storm waits for first light, a quiet raid for your signal (or Go).
+- **Free the captives first**: two of the men (the nearest to you) slip in with you, crouched at your heels, and free each captive they get to; the rest wait till the camp's horn goes (or your signal, or Go). In the fight those two keep at the chains.
+- **Parley**: the captain walks up and offers coin for the captives, and the chief's temper decides. A hothead or a spiteful one won't sell; a proud one only if he's outnumbered two to one. The rest name a price: 4 emeralds' worth a head, twice that from a greedy one, half from a kindhearted or timid one, and half again when he's outnumbered. The captain calls it out; talk to him to pay it (from your purse, in the camp's coin) or to go in. Paid, the captives are let go and the camp is left standing. Waited on two minutes, the chief calls it off and it's a fight.
+- **The fight**: down yourself, they fight on if they're holding, or the captain carries you out and they fall back. Down to a third of those who set out (and fewer than the camp), they fall back. Won (nobody of the camp on their feet about it): every captive freed, any player in its chains loose.
+- **Without you**: not off by the next morning, the men go on their own (a levy of townsfolk stays home). If someone's near the camp when they arrive, they come in from the road and fight it there; if not, it's settled unseen, the odds their number to the camp's band (15% to 90%).
+- Raids aren't saved; what the realm said it would send is, so after a restart they muster again. Men brought for a raid go home and vanish out of sight.
+- New: `CampRaids`, lang part `camp-raids.json`. Changed: `TakenHome` (starts the muster), `CallToArms#raise`, `Followers#takesOrders`, `QuickOrders` (Go), `Hearing` (wave) and `Hails` (Help) as the quiet raid's signal. Not played.
+
+## 0.25.82 (2026-12-25): Gold hands get words (#4151)
+
+- **On the ground, people say something about the gold.** Most don't know what they saw. One in six has half a story about it.
+- **Covering up works.** Gloves hide golden hands, and gloves with sleeves or a chestplate hide more.
+- **The ones who come for a town know you.** If you're of the blood, one of them speaks to you first: stand aside, go in with them for a share, or stand with the town and fight them.
+
+## 0.25.83 (2026-12-25): Passing remarks that are true of you (#4154)
+
+- Guards and townsfolk only say an old passing line if it fits. A guard who's heard of you says so instead of calling you a stranger, folk who've seen you fly stop being surprised, and "thou art still a hero" is for people who've done something.
+- New lines for anyone raised by greenskins or a wizard, for mages they've heard of, and for getting up when nobody saw.
+- If you smell because you've been fishing, butchering or at the forge, they say which. If you still haven't washed a day later, the same person asks.
+- Stock gossip is only told when it's so: goblins and raiders' camps come with a direction, the smith has a name, the caravan really was lost, someone really is in the king's cells. If raiders once held you, they're careful how they tell you. News of the dragon's death gets round.
+- At dusk a friend uses your name, and a guard who saw you defend a town doesn't bother. Children ask about what they've heard you did.
+- Two lines about nothing in particular are gone, and the one about the lamp is now said between neighbours.
+
+## 0.25.84 (2026-12-25): Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (#4156)
+
+- Andy (12-25): "Can we give skeletons the same treatment?" (as the zombies' Gravebound, Starveling and Fallen Soldier); all four of the New skeleton picks page. Each is still the game's skeleton underneath, with its own name and a spawn egg.
+- **Where**: at home 1 skeleton in 3 has that place's body, anywhere else 1 in 12 has one or another, twice as many under a blood moon. Cavegrown: below y 0 with no sky. Bronze Guard: deserts, badlands, near a spawner and in old ruins (`bronze_guard_homes` structure tag). Stagbone: forests and taiga.
+- **Cavegrown**: its crust takes three blows or shots, a layer of stone breaking off at each; a pickaxe breaks it all at once and lands. Fire and blasts go through.
+- **Ragbones**: every zombie that rotted down to bone and got up (`jaymoskitchen.risen_bones`), and nothing else. 35% faster while its hands are empty.
+- **Bronze Guard**: a sword instead of a bow; its shield stops every arrow from the front, while it has its left arm and no other shield.
+- **Stagbone**: shoots from 24 blocks (the game's: 15), sees 10 further, and butts anyone who gets close (3 damage and a shove, every 3 s).
+- **Strays, bogged and parched** get them too, frosted, mossy or sun-dried. Wither skeletons don't.
+- Drawn as the risen dead's are (`BoneBodyLayer`, pieces that follow the bones like armour and give way to real armour); three looks of each. Art and shapes from `kingdoms/tools/gen_bone_bodies.py`.
+- **Fixed**: a Gravebound's coffin lid stopped an avalanche brought down by a power (and anything else thrown with nothing flying), when it stood with its back to whoever called it. That is also why the game test "cryo brings the slope above down" failed now and then.
+- Built; not played. Classes: BoneBodies, BoneBodyLayer, BoneBodyShapes, BoneSkinMixin, StagboneShotMixin; `PowersCompat.lostParts`; game tests: BoneBodiesTests.

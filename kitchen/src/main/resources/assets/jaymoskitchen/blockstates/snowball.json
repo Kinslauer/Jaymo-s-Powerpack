@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"variant=0": { "model": "jaymoskitchen:block/snowball_0" },
+		"variant=1": { "model": "jaymoskitchen:block/snowball_1" },
+		"variant=2": { "model": "jaymoskitchen:block/snowball_2" },
+		"variant=3": { "model": "jaymoskitchen:block/snowball_3" }
+	}
+}

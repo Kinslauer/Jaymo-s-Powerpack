@@ -56,6 +56,12 @@ public class PinkFairy extends PathfinderMob implements ItemSupplier {
 	/** Her rose glow (dust particles). */
 	public static final int GLOW = 0xFF8AD0;
 
+	/**
+	 * Tags read across the mods (Kingdoms' pink castle, by name): put on one so she flees for good; on one caught and one let
+	 * out of her bottle, with the player's id after.
+	 */
+	public static final String FLEE = "jaymospowers.fairy_flee", CAUGHT = "jaymospowers.fairy_caught.", LET_GO = "jaymospowers.fairy_let_go.";
+
 	private boolean freed;
 
 	public PinkFairy(EntityType<? extends PinkFairy> type, Level level) {
@@ -124,6 +130,7 @@ public class PinkFairy extends PathfinderMob implements ItemSupplier {
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 1.4F);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.2F, 1.6F);
 			level.sendParticles(MagicFx.wisp(GLOW, 0.8F), this.getX(), this.getY() + 0.2, this.getZ(), 14, 0.25, 0.25, 0.25, 0.0);
+			this.addTag(CAUGHT + player.getStringUUID());
 			this.discard();
 		}
 		return InteractionResult.SUCCESS;
@@ -133,6 +140,9 @@ public class PinkFairy extends PathfinderMob implements ItemSupplier {
 	public void aiStep() {
 		super.aiStep();
 		if (this.level() instanceof ServerLevel level) {
+			if (!this.freed && this.removeTag(FLEE)) {
+				this.free();
+			}
 			boolean fade = this.freed ? this.tickCount > FREED_LIFE
 				: level.isBrightOutside() && this.tickCount > DAY_LIFE && this.random.nextInt(FADE_ODDS) == 0;
 			if (fade) {

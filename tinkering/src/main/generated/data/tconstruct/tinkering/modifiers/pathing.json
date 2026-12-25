@@ -1,0 +1,30 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:campfire_extinguish"
+    },
+    {
+      "type": "tconstruct:item_ability_transform",
+      "ability": "shovel_flatten",
+      "require_ground": true,
+      "sound": "minecraft:item.shovel.flatten"
+    },
+    {
+      "type": "tconstruct:item_ability_walk_transform",
+      "ability": "shovel_flatten",
+      "radius": {
+        "each_level": 1.0,
+        "flat": 0.5
+      },
+      "sound": "minecraft:item.shovel.flatten"
+    },
+    {
+      "type": "tconstruct:show_offhand",
+      "mode": "disallow_broken"
+    },
+    {
+      "type": "tconstruct:show_interaction_source"
+    }
+  ]
+}

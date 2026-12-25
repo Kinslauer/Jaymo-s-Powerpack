@@ -156,7 +156,7 @@ public final class WindKick {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), true, () -> kick(ctx.player())));
+		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, ctx) -> kick(ctx.player()));
 		ServerTickEvents.END_SERVER_TICK.register(WindKick::tick);
 	}
 
@@ -186,7 +186,7 @@ public final class WindKick {
 		int windup = WindCold.isCold(player) ? WINDUP_TICKS + COLD_EXTRA_WINDUP_TICKS : WINDUP_TICKS;
 		READY_AT.put(player.getUUID(), now + windup - WINDUP_TICKS + WindCold.cooldown(player, ascended ? COOLDOWN_ASCENDED : COOLDOWN));
 		// straight out of a parry (the special cancel) the kick is already half drawn: the pose and the crescent start further on
-		int skip = com.jaymospowers.combat.Tempo.skip(player, windup);
+		int skip = 0;
 		Kicking kicking = new Kicking(now - skip, player.getRandom().nextBoolean(), player.getRandom().nextInt(), windup);
 		player.setAttached(KICKING, kicking);
 		Vec3 dir = aim(player);
@@ -304,7 +304,7 @@ public final class WindKick {
 				e -> e.isAlive() && !e.isSpectator() && e != owner && !c.hit.contains(e.getId()))) {
 				c.hit.add(target.getId());
 				target.hurtServer(level, owner != null ? level.damageSources().playerAttack(owner) : level.damageSources().magic(), c.damage);
-				if (owner != null && target.isAlive() && com.jaymospowers.mortal.AirCombo.spike(owner, target)) {
+				if (owner != null && target.isAlive() && false) {
 					// (power parity 6) a foe in the air is spiked down, landing as an air slam
 					level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 					continue;

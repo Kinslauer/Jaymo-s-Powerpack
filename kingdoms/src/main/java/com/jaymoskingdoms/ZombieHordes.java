@@ -249,6 +249,8 @@ public final class ZombieHordes {
 		@Nullable Mangonel engine;
 		/** A squad a raider's horn called ({@link #horn}): killed to the last, the illagers leave that ground alone. */
 		boolean horn;
+		/** A loud squad's horn ({@link SquadCalls}: unseen, seen, charged), or -1 for a quiet one. */
+		int calls = -1;
 		/** A host its keeper called ({@link #call}): it keeps to them, fights what they fight, and is soon taken back. */
 		boolean called;
 		/** When one of its scouts last howled ({@link HordeKinds}): it keeps after who they saw for {@link HordeKinds#HOWL_TRACK}. */
@@ -359,7 +361,8 @@ public final class ZombieHordes {
 	}
 
 	static long day(MinecraftServer server) {
-		return Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L);
+		// (/maxworld counts the world as fully aged)
+		return MaxWorld.aged(server, Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L));
 	}
 
 	/** How dangerous {@code player}'s hordes are, 0 to 1: the world's age, their world tier, their armour, the local difficulty. */
@@ -404,6 +407,11 @@ public final class ZombieHordes {
 			for (Horde horde : HORDES) {
 				if (horde.kind == Kind.SQUAD) {
 					SquadMounts.row(horde.members, horde.goal);
+					if (horde.calls >= 0) {
+						horde.calls = SquadCalls.tick(horde.level, horde.members,
+							horde.level.getPlayerByUUID(horde.hunted) instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && !p.isCreative() ? p : null,
+							horde.calls, horde.level.getGameTime());
+					}
 				}
 				HordeMoves.tick(horde.level, horde.members, horde.goal, horde.danger, horde.kind.dead() || horde.kind == Kind.SQUAD || horde.kind == Kind.NETHER || horde.kind == Kind.REAPED);
 				if (horde.kind.dead()) {
@@ -644,9 +652,12 @@ public final class ZombieHordes {
 					leader.addTag(HORN_TAG);
 				}
 				horde.horn = hornCall;
+				if (SquadCalls.muster(horde.members, random)) {
+					horde.calls = SquadCalls.UNSEEN;
+				}
 			}
 			if (kind == Kind.SQUAD && !cave) {
-				SquadMounts.mount(level, horde.members, centre, random);
+				SquadMounts.mount(level, horde.members, centre, player, random);
 			}
 			if (kind == Kind.REAPED) {
 				horde.war = warSeat(level, centre);
@@ -989,6 +1000,7 @@ public final class ZombieHordes {
 				horde.members.forEach(m -> {
 					m.removeTag(TAG);
 					HordeKinds.marching(m, false);
+					SquadCalls.leave(m);
 				});
 				if (horde.kind == Kind.REAPED) {
 					horde.members.forEach(m -> takeBack(level, m));

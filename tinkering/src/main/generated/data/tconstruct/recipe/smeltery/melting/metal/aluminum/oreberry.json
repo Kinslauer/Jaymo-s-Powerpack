@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "oreberriesreplanted:aluminum_oreberry"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "oreberriesreplanted:aluminum_oreberry",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_aluminum"
+  },
+  "temperature": 425,
+  "time": 16
+}

@@ -1,0 +1,52 @@
+{
+ "area": "area/piglin",
+ "origin": [
+  -1191,
+  45,
+  -693
+ ],
+ "box": [
+  -1146,
+  -962,
+  -642,
+  -496
+ ],
+ "bottom": 47,
+ "top": 120,
+ "ground": 62,
+ "sea": 62,
+ "land": true,
+ "island": 40,
+ "nether": true,
+ "no_water": true,
+ "id": "jaymoskingdoms:download/piglin_castle/",
+ "name": "piglin_castle",
+ "out": "out/piglin_castle",
+ "chunk_entities": [],
+ "swap": {
+  "grass_block|podzol|mycelium": "crimson_nylium",
+  "dirt|coarse_dirt|rooted_dirt|dirt_path|farmland": "netherrack",
+  "stone|deepslate|tuff|cobbled_deepslate": "blackstone",
+  "andesite|diorite": "basalt",
+  "granite|clay": "netherrack",
+  "mud|muddy_mangrove_roots": "soul_soil",
+  "sand|red_sand": "soul_sand",
+  "sandstone": "soul_soil",
+  ".*_leaves": "nether_wart_block",
+  "(oak|spruce|birch|mangrove|jungle|dark_oak|acacia)_log": "crimson_stem*",
+  "(oak|spruce|birch|mangrove|jungle|dark_oak|acacia)_wood": "crimson_hyphae*",
+  "mangrove_roots": "shroomlight",
+  "(short_|tall_)?grass|short_grass|fern|large_fern|dandelion|poppy|vine|.*_coral|.*_coral_fan|.*_coral_wall_fan|seagrass|kelp|snow": "air",
+  "(coal|copper|iron|redstone|lapis|gold|emerald)_ore": "blackstone",
+  "dead_.*_coral_block": "basalt",
+  "campfire": "soul_campfire*"
+ },
+ "ore_to": "polished_basalt",
+ "loot": {
+  "(trapped_)?chest": [
+   "minecraft:chests/bastion_other",
+   6
+  ]
+ },
+ "folk": []
+}

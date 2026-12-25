@@ -213,7 +213,7 @@ public final class FishingBlocks {
 		public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
 			super.setPlacedBy(level, pos, state, by, stack);
 			if (by instanceof Player player && level.getBlockEntity(pos) instanceof CrabPotEntity pot) {
-				pot.setOwner(player.getName().getString());
+				pot.setOwner(com.jaymospowers.core.Names.of(player).getString());
 			}
 		}
 

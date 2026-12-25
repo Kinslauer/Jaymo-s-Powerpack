@@ -1,0 +1,17 @@
+{
+  "title": "Blazing Steel",
+  "item": [
+    "tconstruct:steel_ingot",
+    "tconstruct:steel_block"
+  ],
+  "text": [
+    {
+      "text": "Blazing blood is wasted if all you do is burn it. Put an iron ingot on a casting table, pour blazing blood over it, and the iron drinks in the heat and sets as steel. One ingot takes a tenth of a bucket.",
+      "paragraph": true
+    },
+    {
+      "text": "A whole block of iron in a casting basin works just as well, and takes nine times as much.",
+      "paragraph": true
+    }
+  ]
+}

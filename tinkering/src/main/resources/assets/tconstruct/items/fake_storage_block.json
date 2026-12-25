@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "tconstruct:material_block",
+    "model": "tconstruct:item/fake_storage_block",
+    "material": "all"
+  }
+}

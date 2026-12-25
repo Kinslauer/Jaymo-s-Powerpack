@@ -1,0 +1,74 @@
+{
+  "variants": {
+    "hanging=false": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/smeltery/tank/lantern",
+      "fluid": {
+        "from": [
+          5.05,
+          1,
+          5.05
+        ],
+        "to": [
+          10.95,
+          6,
+          10.95
+        ],
+        "increments": 10,
+        "faces": {
+          "up": {
+            "flowing": false
+          },
+          "north": {
+            "flowing": false
+          },
+          "east": {
+            "flowing": false
+          },
+          "south": {
+            "flowing": false
+          },
+          "west": {
+            "flowing": false
+          }
+        }
+      },
+      "render_fluid_in_model": true
+    },
+    "hanging=true": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/smeltery/tank/lantern_hanging",
+      "fluid": {
+        "from": [
+          5.05,
+          2,
+          5.05
+        ],
+        "to": [
+          10.95,
+          7,
+          10.95
+        ],
+        "increments": 10,
+        "faces": {
+          "up": {
+            "flowing": false
+          },
+          "north": {
+            "flowing": false
+          },
+          "east": {
+            "flowing": false
+          },
+          "south": {
+            "flowing": false
+          },
+          "west": {
+            "flowing": false
+          }
+        }
+      },
+      "render_fluid_in_model": true
+    }
+  }
+}

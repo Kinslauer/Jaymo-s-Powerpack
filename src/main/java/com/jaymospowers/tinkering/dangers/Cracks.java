@@ -1,9 +1,7 @@
 package com.jaymospowers.tinkering.dangers;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.kiln.Kiln;
-import com.jaymospowers.tinkering.smeltery.SearedBricksBlock;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -12,7 +10,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,7 +19,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,8 +31,8 @@ import net.minecraft.world.level.material.MapColor;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (GTNH picks, the forge's dangers) Bricks that crack with use. A smeltery's seared bricks crack in place
- * ({@link SearedBricksBlock#CRACKED}); a kiln's bricks crack into their cracked kind (vanilla's cracked nether bricks, and
+ * (GTNH picks, the forge's dangers) A kiln's bricks crack with use (a smeltery's do too,
+ * in Jaymo's Tinkering: {@code dangers/CrackedBricks} there): they crack into their cracked kind (vanilla's cracked nether bricks, and
  * ours for bricks, mud bricks and red nether bricks), which still wall a kiln but let its heat out. A hammer
  * ({@code #jaymospowers:hammers}) used on a cracked brick with grout in hand or pack mends it, a grout a brick.
  */
@@ -80,25 +76,19 @@ public final class Cracks {
 		return List.of(CRACKED_BRICKS, CRACKED_MUD_BRICKS, CRACKED_RED_NETHER_BRICKS);
 	}
 
-	/** Whether this is a cracked seared brick or a cracked kiln brick. */
+	/** Whether this is a cracked kiln brick. */
 	public static boolean cracked(BlockState state) {
-		return state.is(Tinkering.SEARED_BRICKS) ? state.getValue(SearedBricksBlock.CRACKED) : WHOLE.containsKey(state.getBlock());
+		return WHOLE.containsKey(state.getBlock());
 	}
 
-	/** A whole seared or kiln brick's cracked state, or null if it can't crack (or is cracked already). */
+	/** A whole kiln brick's cracked state, or null if it can't crack (or is cracked already). */
 	public static @Nullable BlockState crackedOf(BlockState state) {
-		if (state.is(Tinkering.SEARED_BRICKS)) {
-			return state.getValue(SearedBricksBlock.CRACKED) ? null : state.setValue(SearedBricksBlock.CRACKED, true);
-		}
 		Block cracked = CRACKED.get(state.getBlock());
 		return cracked == null ? null : cracked.defaultBlockState();
 	}
 
 	/** A cracked brick mended, or null if it isn't cracked. */
 	public static @Nullable BlockState mendedOf(BlockState state) {
-		if (state.is(Tinkering.SEARED_BRICKS)) {
-			return state.getValue(SearedBricksBlock.CRACKED) ? state.setValue(SearedBricksBlock.CRACKED, false) : null;
-		}
 		Block whole = WHOLE.get(state.getBlock());
 		return whole == null ? null : whole.defaultBlockState();
 	}
@@ -142,9 +132,6 @@ public final class Cracks {
 	/** For JEI: each cracked brick (as an item) and the brick it mends into. */
 	public static Map<ItemStack, ItemStack> mendings() {
 		Map<ItemStack, ItemStack> out = new LinkedHashMap<>();
-		ItemStack searedCracked = new ItemStack(Tinkering.SEARED_BRICKS);
-		searedCracked.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(SearedBricksBlock.CRACKED, true));
-		out.put(searedCracked, new ItemStack(Tinkering.SEARED_BRICKS));
 		CRACKED.forEach((whole, cracked) -> out.put(new ItemStack(cracked), new ItemStack(whole)));
 		return out;
 	}

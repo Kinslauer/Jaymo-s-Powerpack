@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "#c:ingots/ardite",
+  "material": "tconstruct:ardite",
+  "needed": 1,
+  "value": 1
+}

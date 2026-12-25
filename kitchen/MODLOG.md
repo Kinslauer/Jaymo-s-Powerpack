@@ -5254,3 +5254,201 @@ Not tested in game: only built by the PR checks. Both packs (Reason and Vanilla+
   eases from one to the next, and a long or hanging guard held after you let F go stays drawn.
 - Cost: one small matrix worked out per frame while your own guard is up; nothing per tick.
 - Built; not played. The poses were checked by measuring where each points, not in the game.
+
+## 0.9.94 (2026-12-23): Vanilla+: no butchering, an axe chops a carcass for its regular drops (#4001)
+
+- Andy (2026-12-23): "remove the butchering from vanilla+ using an axe on a corpse should now give its regular drops".
+- Butchering now runs only beside Jaymo's Powers (`Butchery.on()`, read on both sides like Kitchen's freerun). The main pack is unchanged.
+- Kitchen on its own (Vanilla+): an axe (or a knife) chopped into an animal's body 4 times, anywhere and at any size, drops exactly what the animal dropped when it died and the body is gone (`CorpseEntity.chopForDrops`). No rough-job halving, no butcher-block bonus, no hides lost to how it died, no unbled spoilage, no extra bird meat.
+- Gone in Vanilla+: meat hooks (nothing hangs, people included), bleeding, skinning, gutting (animals and monsters), cutting big carcasses up piece by piece, cracking small ones with a rock, butcher villagers taking bodies, and the "lay it on a Butcher Block" line on the carry card. Monsters' bodies still open their loot screen as before.
+- Built; not played.
+
+## 0.9.95 (2026-12-23): skeletons risen from rotted zombies fight unarmed until they find a weapon (#4008)
+
+- **Fists first**: Andy: a zombie that deteriorates into a skeleton "should not just get bows, they still fight unarmed until they find a weapon". A skeleton that rises from a rotted or eaten-down zombie corpse is tagged `jaymoskitchen.risen_bones`, gets up empty-handed and punches (the game's own skeleton melee goal for an empty hand).
+- **Finds a weapon**: new `corpse/RisenBones` goal: with no foe it walks to any weapon it can see on the ground within 16 blocks; in a fight only one within 4 blocks, else it keeps punching. It takes one (blade, axe, spear, mace, trident, bow or crossbow) into its hand, fights with it from then on and drops it when it falls. Goal is given again on load from the tag.
+- Built; not played.
+
+## 0.9.96 (2026-12-23): player corpses and catches by character name (#4011)
+
+- A dead player's body is "<character>'s corpse", not the account name's (PlayerCorpses.names, set by Kingdoms to the character name); fish catch tags and fish pots name the angler by display name. Andy: "no mention of player names. only ever the custom".
+- Built; not played.
+
+## 0.9.97 (2026-12-23): A body lying where someone downed crawls isn't flung about (#4012)
+
+- Andy (Reason, 2026-12-23, clip 04-10-34 at 13-21 s): "Bodies still glitching when downed". A pillager's body by a wall flipped and hopped on the spot, on and on, while he walked up and gutted it.
+- Someone downed (Jaymo's Powers) was solid to every body that touched them, as four low boxes along their length, whether the body lay on top of them or not. A body lying on the ground where someone downed lay, or crawled to, was inside those boxes and was shoved out of them every tick they moved; crawling and turning away from whoever came near, they swept through it and kept flinging it for as long as they moved.
+- Now someone downed holds up only a body lying on top of them: its middle above their top when they first meet, kept until it sinks clearly below it (`LevelRagdollWorld#downedUnder`, sharing the heap's kept order, `kept`). A body on the ground beside or under them doesn't feel them, as the one under a heap doesn't feel the one on top.
+- Replayed off-game with a pillager's measured body: someone downed turning on the spot or crawling through a lying body moved its parts up to 0.36 blocks a tick and kept 14 of 16 bodies stirring; with the change none moved. A body dropped across someone lying still still rests on them (8 of 8).
+- All of Kitchen, so Reason and Vanilla+ alike. Built off-game, not played.
+
+## 0.9.98 (2026-12-23): zombies keep their arms and legs after a burning body's ragdoll (#4013)
+
+- **Limbless zombies fixed**: Andy: "the zombies are shambling at me and floating, they DONT have any limbs, they are torsos" (clip 2026-12-23 04-11-34, MCA zombie villagers drawn as a head and a robe). A ragdoll's bending arms and legs (`ragdoll/LimbSplitter`) remembered whether each limb was hidden when its halves were first made, and set that back whenever the model was drawn whole again. A body burning to the bone has its flesh hidden part by part for each draw, so halves first made on a burning zombie's ragdoll remembered "hidden" for good, and every living zombie that renderer drew after had no arms or legs. Now the splitter only undoes the hiding it did itself.
+- Built; not played.
+
+## 0.9.99 (2026-12-23): fishing rods with a line that hangs and swings (#4016)
+
+- Every held rod's line, float and hook (and the bait on it) hang from the rod's tip and swing as you look round, walk,
+  jump and land: plain, cane pole, spinning, ledger, metal and netherite, in every view and in anyone's hands. The tighter
+  the rod's drag, the less it sways. Nothing changes once the line is cast.
+- `pw/client/fishing/RodSwing`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`. Built; not played.
+
+## 0.10.0 (2026-12-23): HUD rail can sit under a top-left minimap (#4017)
+
+- HudZones gets reserveRail (same as the Powers and Kingdoms copies): the top-left rail starts under Ember's Atlas's minimap while it shows there.
+- Built; not played.
+
+## 0.10.1 (2026-12-24): the cassowary's egg, the odd fruits and the log snake in the kitchen (#4040)
+
+- Litchi, kiwano and starfruit cook as fruit and a cassowary's egg as an egg. Their plants grow by the tropical season.
+- The cassowary counts among the birds, and the log snake among the legless (Kingdoms' `primal-cassowary-snake`).
+- Tags only; not played.
+
+## 0.10.2 (2026-12-24): deer breeds: carcasses, hides and bones (#4040)
+
+- Kingdoms' four new deer breeds butcher, leave droppings, scavenge and come to salt licks as Naturalist's deer do; their
+  hides count as deer hides and their bones stand as the deer skeleton. Built; not played.
+
+## 0.10.3 (2026-12-24): harpy and Philippine eagles: birds and eggs (#4040)
+
+- Kingdoms' two new eagles leave a bird's carcass, and their eggs cook as eggs. Built; not played.
+
+## 0.10.4 (2026-12-24): Snow play: snowballs, snowmen, angels and snow coats (#4059)
+
+- **Snowballs**: sneak and use an empty hand on snow to scoop it up (bare hands get cold, gloves and gauntlets spare them), throw it, pack it harder, or hold
+  use for a harder throw. A ball in each hand throws a quick barrage. Vanilla snowballs coat people in snow too.
+- **Rolling**: set a ball down and push it through snow: it grows up to 2 blocks across and leaves a track. A big one hurts
+  and knocks people off their feet, but snow never kills. Packed balls smash glass, panes and thin ice.
+- **Snowmen and angels**: stack balls into a snowman, dress it, and wake it with a pumpkin. Sneak and look straight up with
+  empty hands on snow to lie down and sweep out an angel.
+- **Snow coats**: snow sticks to whoever it hits, slows and chills them, and wets them as it melts by a fire or in warm air. A
+  face full of snow shakes off with a few turns of the head. Snow in a warm pack melts.
+- **Deeper snow**: newly made snowy land has 1 to 7 layers.
+- Ported from Snownanigans (Anteryo Mods, MIT, `LICENSE_snownanigans`): `com.jaymoskitchen.snow` and `client.snow`. `SnowHooks`
+  leaves freezing solid, balls past 2 blocks, riding snowmen, clashes and avalanches for Cryo (docs/Snownanigans-Plan.md).
+- Built, with game tests for the 2 block limit, no freezing and no killing; not played.
+
+## 0.10.5 (2026-12-24): Snow play: what Cryokinesis switches on (#4064)
+
+- With Jaymo's Powers, Cryokinesis' snow ices people over and freezes them solid. Everyone else's snow still only coats.
+- Being frozen solid never hurts: the cold stays short of the point where the game's own freezing starts to bite. Someone
+  who breaks out is no longer frozen again twenty seconds later; the snow left on them falls away by itself.
+- Ice and snow are drawn separately on a body, so Frostbite can show as ice alone.
+- `SnowHooks`, `SnowFrost`, `ColdLook`, `BigSnowballEntity`, `SnowNetworking`. Not played.
+
+## 0.10.6 (2026-12-24): Snowballs a Cryokinesis user can hold up, throw and skate into (#4066)
+
+- Kitchen's big snowballs can be held over the head, thrown whole and driven along on ice by someone with Cryokinesis (Jaymo's Powers). A soft giant swallows whoever it meets and rolls on; a packed one knocks them flat.
+- Everyone's own balls still stop at 2 blocks across, and no longer count as big enough to start an avalanche.
+
+## 0.10.7 (2026-12-24): Snowmen woken by the cold (#4067)
+
+- With Jaymo's Powers, a Cryokinesis user can wake a snowman, raise one out of the snow, ride it and make it taller. Snowmen woken with a pumpkin are as they were.
+- Riding a snowman, tap Sneak to get down.
+
+## 0.10.8 (2026-12-24): Snow clashes with more than snow (#4068)
+
+- With Jaymo's Powers, a Cryokinesis user's big snowball can lock in the air with fireballs, cannonballs, siege stones and ki blasts.
+- Falling snow covers old snowball tracks again.
+
+## 0.10.9 (2026-12-24): Snowmen melt, and snow angels by lying down (#4069)
+
+- A built snowman melts slowly where snow wouldn't lie, or beside a strong light.
+- A woken snowman that the heat or rain kills sinks into the snow instead of falling apart.
+- Lying down on snow by day starts a snow angel. At night you sleep, as before.
+- With Jaymo's Kingdoms, a big snowball does no harm between people in the same snowball fight.
+
+## 0.10.10 (2026-12-24): throwing sticks lodge (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`pw/armory/Lodged`), as knives and hatchets do.
+
+## 0.10.11 (2026-12-24): Cold Sweat picks, wave 1 - body-heat rules (#4085)
+
+Andy's Cold Sweat picks (2026-12-24): what Cold Sweat (Mikul, GPL-3.0, with his blessing) has that our body heat
+didn't, written afresh on `BodyHeat`. Credit in `docs/PackPage-Credits.md`.
+- **Getting used to where you live** (`Acclimation`): time in air that is cold on its own (the place's push past -25)
+  eases the cold by up to 12 body heat, reached after about an hour of it (three in-game days); hot air the same for heat.
+  It wears off at half speed in mild air and twice as fast in the other extreme. A line when you're fully used to it.
+  Kept through death, reset by a new character. Saved on the player (`jaymoskitchen:acclimation`).
+- **Hot and cold creatures** (`CreatureHeat#creatures`): blazes, magma cubes and striders warm you; strays, snow golems
+  and Kingdoms' frost giants, Snow Widows and the Gaunt chill you. Up to 14 beside them, gone 7 blocks off, halved per
+  solid block between, at most 20 in all. Tags `jaymoskitchen:warm_creatures` / `cold_creatures`.
+- **Carried items count** (`CreatureHeat#carried`): a lava bucket or magma block anywhere in your inventory (not your
+  hands) takes 2 of the cold off per item, ice, snow blocks and powder snow buckets 2 of the heat, up to 8 each way.
+  Tags `jaymoskitchen:warms_in_pack` / `cools_in_pack`.
+- **Freezing** (`ColdHands`, from freezing down, harder the deeper): mining up to 40% slower, swings up to 20% slower,
+  knocked back up to 50% further (`ColdKnockbackMixin`), meals heal up to 70% slower (`Stomach`), and up to half the
+  health bar drawn in the game's frozen hearts (`FrozenHeartsMixin`, client).
+- **Heatstroke on screen** (`HeatSway`, client): from overheating the view drifts slowly (up to 2.5 degrees) and the
+  field of view swells and eases back by up to 3%. Follows Distortion Effects, FOV Effects and the shake strength;
+  Reduced motion stops it.
+- **Pouring a waterskin** (sneak + use, as before): hot water warms you 20 at once and only damps you; cold water cools
+  you 20 at once on top of the soaking.
+- **Potions of Warmth and Ice Resistance** (`WeatherPotions`): Warmth (awkward + fire charge) takes 15 off the cold;
+  Ice Resistance (awkward + packed ice) holds the cold off as Fire Resistance does the heat. 3:00, 8:00 with redstone,
+  splash and lingering as usual. Icons painted by `tools/gen_cold_sweat.py`.
+- **Animals in harsh air won't breed** (`HarshBreeding`, in `CrowdedPenMixin`): an animal whose air reads freezing or
+  overheating won't take food to breed, unless it's made for it (`jaymoskitchen:cold_hardy`: polar bears, goats, foxes,
+  wolves, llamas, rabbits, muskoxen; `heat_hardy`: camels, armadillos, rabbits, llamas, striders). Drops aren't cut.
+- **See a hearth's warm air** (`Warmth#showRooms`): holding a hearth's or icebox's fuel near a lit one shows its room,
+  10 motes a second per room within 16 blocks (ash warm, snowflakes cool), seen only by you.
+- Not built or played in the cloud (no Fabric downloads here); the PR's checks are the compile test.
+
+## 0.10.12 (2026-12-24): Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (#4086)
+
+Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; an unofficial port with his blessing,
+`LICENSE_cold_sweat`, art listed in `textures/COLD_SWEAT.txt`).
+- **Goat fur** (`ColdSweatGear`): shears on a grown goat take a tuft (it grows back in a day, `jaymoskitchen:goat_fur_back`
+  on the goat); a goat that dies drops one. Goat Fur Cap, Parka, Pants and Boots (Cold Sweat's numbers: defence 2/5/4/1,
+  durability 10, enchantability 15), crafted like leather armour from goat fur (`#c:furs/goat`). Warm clothes, fur to the
+  body-heat rules, freeze-immune like leather.
+- **Hoglin hide** (`ColdSweatGear`): Hoglin Headpiece, Tunic, Trousers and Hooves (defence 3/6/5/2, toughness 1.5,
+  durability 14, enchantability 25), crafted from leather tanned from a hoglin's hide (the `hide_of` stamp) and mended
+  with leather. They keep the sun and the Nether's heat off (cool clothing), leather to the body-heat rules. Cold Sweat's
+  own hoglin hide item isn't ported: here a hoglin's hide is tanned.
+- **Their looks** (`client/climate/coldsweat`): Cold Sweat's horned cap, fluffed parka and tusked, eared headpiece,
+  drawn with Fabric's armour renderer, so Vanilla+ shows them too.
+- **Thin animals** (Cold Sweat picks, wave 1's "won't breed" row): an animal that dies in air too cold or hot for its
+  kind drops half its loot, rounded down.
+- Not built or played in the cloud; the PR's checks are the compile and start-up test.
+
+## 0.10.13 (2026-12-24): Cold Sweat picks, wave 2b - soulspring lamp and soul stalk (#4087)
+
+Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; an unofficial port with his blessing,
+`LICENSE_cold_sweat`, art, models and sounds listed in `textures/COLD_SWEAT.txt`).
+- **Soul stalk** (`climate/coldsweat/SoulStalkBlock`): a tall, faintly glowing plant on soul sand and soul soil, up to 6
+  blocks. It grows faster the hotter the air at its foot (Cold Sweat's 5% a random tick, up to all of it from freezing
+  to overheating air); glowstone dust grows it at once. Wild clumps of 2 to 6 grow in the Nether (`SoulStalkFeature`):
+  now and then in every Nether land, often in soul sand valleys, laying a rough disk of soul sand where there is none.
+- **Soul sprout**: the stalk's seed (from its bud, its top and its sprouting middles). Planted on soul sand it starts a
+  bud; eaten (even when full) it gives 3 hunger, puts a fire on you out and cools you as a cool food.
+- **Soulspring lamp** (`climate/SoulspringLamp`, `ColdSweatSoul`): gold nugget, iron, heart of the sea and chain. Held
+  in either hand in the Nether where the air is hotter than warm, it burns soul fire: you and every player within 5
+  blocks have the land's heat pulled down to just under warm (Cold Sweat's 60%). It burns faster the hotter it is.
+  Click soul sprouts onto it in your inventory for fuel (4 each, 64 at most), or hit a living thing with it to draw its
+  soul (up to 8 fuel, once a creature, not the undead). Its look shows how full it is.
+- Not built or played in the cloud; the PR's checks are the compile and start-up test.
+
+## 0.10.14 (2026-12-24): Cold Sweat picks, wave 3 - adaptive clothes (#4088)
+
+- **Adaptive clothes** (`BodyHeat`, item tag `jaymoskitchen:adaptive_clothing`): a piece counts as warm clothing in the
+  cold and as cool clothing in the heat, and never feels stuffy. Kingdoms' chameleon molt armour is the first.
+
+## 0.10.15 (2026-12-24): works with the real Tinkers' (#4107)
+
+- Chopping, carts and stuck arrows know the new Tinkers' blocks, mattocks and arrow shafts.
+- Built; not played.
+
+## 0.10.16 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Kitchen version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+
+## 0.10.17 (2026-12-25): a zombie that rotted to the bone is marked when it gets up (#4140)
+
+- A dead zombie that rotted or was eaten to the bone somewhere, and still gets up as a zombie, carries the tag `jaymoskitchen.bared`, so Jaymo's Kingdoms can raise it as a Starveling. Without Kingdoms (Vanilla+) nothing changes.
+- `CorpseEntity.reanimate`. Built; not played.

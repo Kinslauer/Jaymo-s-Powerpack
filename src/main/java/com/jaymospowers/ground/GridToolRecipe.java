@@ -1,6 +1,5 @@
 package com.jaymospowers.ground;
 
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -63,7 +62,7 @@ public class GridToolRecipe extends ShapelessRecipe {
 			return false;
 		}
 		for (ItemStack stack : input.items()) {
-			if (stack.is(StoneAge.GRID_TOOLS) && stack.getItem() instanceof TinkerTool && ToolStats.isBroken(stack)) {
+			if (stack.is(StoneAge.GRID_TOOLS) && ToolStats.tool(stack) && ToolStats.isBroken(stack)) {
 				return false;
 			}
 		}
@@ -81,7 +80,7 @@ public class GridToolRecipe extends ShapelessRecipe {
 			ItemStack tool = stack.copyWithCount(1);
 			if (tool.isDamageableItem()) {
 				int worn = tool.getDamageValue() + 1;
-				if (tool.getItem() instanceof TinkerTool) {
+				if (ToolStats.tool(tool)) {
 					tool.setDamageValue(Math.min(worn, tool.getMaxDamage()));
 				} else if (worn >= tool.getMaxDamage()) {
 					tool = ItemStack.EMPTY;

@@ -1,0 +1,72 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+// build output outside OneDrive on the home PC, like Kitchen, Kingdoms and the other ports
+if (file("E:/").exists()) {
+	layout.buildDirectory = file("E:/ancient-remnants-port-build")
+}
+
+// Upstream's common/ and fabric/ folders are kept as they are (so the port can go back to Obscuria as a pull
+// request); this one Loom project compiles both together. Upstream's neoforge/ module is not ported.
+sourceSets {
+	main {
+		java.srcDirs = ["common/src/main/java", "fabric/src/main/java"]
+		resources.srcDirs = ["common/src/main/resources", "fabric/src/main/resources"]
+	}
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
+loom {
+	accessWidenerPath = file("common/src/main/resources/ancient_remnants.accesswidener")
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "maven.modrinth:forge-config-api-port:${project.forgeconfigapiport_version}"
+	implementation "maven.modrinth:yacl:${project.yacl_version}"
+	compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	compileOnly "org.projectlombok:lombok:1.18.42"
+	annotationProcessor "org.projectlombok:lombok:1.18.42"
+	compileOnly "org.checkerframework:checker-qual:3.48.4"
+}
+
+processResources {
+	def props = [version: project.version, mod_id: project.mod_id, mod_name: project.mod_name, mod_author: project.mod_author,
+		description: project.description, license: project.license, curseforge: project.curseforge, sources: project.sources,
+		issues: project.issues, discord: project.discord, java_version: project.java_version,
+		minecraft_version: project.minecraft_version, fabric_loader_version: project.loader_version]
+	inputs.properties props
+	filesMatching(["fabric.mod.json", "pack.mcmeta"]) {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "3000"]
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	// the licence and the port's notes travel with the jar
+	from("LICENSE.md") { rename { "LICENSE_${project.name}.md" } }
+	from("PORT.md") { rename { "PORT_${project.name}.md" } }
+}

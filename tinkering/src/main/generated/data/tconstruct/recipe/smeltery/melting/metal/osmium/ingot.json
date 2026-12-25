@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/osmium"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "#c:ingots/osmium",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_osmium"
+  },
+  "temperature": 975,
+  "time": 66
+}

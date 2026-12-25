@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymoskingdoms-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Kingdoms game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.jaymoskingdoms.IslesTests",
+			"com.jaymoskingdoms.SmithTakesApartTests",
+			"com.jaymoskingdoms.TinkeringTests",
+			"com.jaymoskingdoms.LogCarryTests",
+			"com.jaymoskingdoms.LooterCocoonTests",
+			"com.jaymoskingdoms.LogHaulTests",
+			"com.jaymoskingdoms.CrouchOverlayTests",
+			"com.jaymoskingdoms.BoatCompanionTests",
+			"com.jaymoskingdoms.HomeTrapTests",
+			"com.jaymoskingdoms.StreetLifeTests",
+			"com.jaymoskingdoms.PeopleLedgerTests",
+			"com.jaymoskingdoms.PlayerStoryTests",
+			"com.jaymoskingdoms.FoeTests",
+			"com.jaymoskingdoms.FightToSafetyTests",
+			"com.jaymoskingdoms.TemptRangeTests",
+			"com.jaymoskingdoms.GolemGearTests",
+			"com.jaymoskingdoms.ShoreSpawnTests",
+			"com.jaymoskingdoms.MaxWorldTests",
+			"com.jaymoskingdoms.ShipHelmTests",
+			"com.jaymoskingdoms.sailing.ShipJoinTests",
+			"com.jaymoskingdoms.CastleTests",
+			"com.jaymoskingdoms.FarPlacesTests",
+			"com.jaymoskingdoms.HonorCityTests",
+			"com.jaymoskingdoms.ChunkWakesTests",
+			"com.jaymoskingdoms.SeatSiteTests",
+			"com.jaymoskingdoms.sailing.DeckTests",
+			"com.jaymoskingdoms.ShipLifeTests",
+			"com.jaymoskingdoms.StrikeTests",
+			"com.jaymoskingdoms.WeatherFrontsTests",
+			"com.jaymoskingdoms.SolmereTests",
+			"com.jaymoskingdoms.PregenPacingTests",
+			"com.jaymoskingdoms.SolmeriTests",
+			"com.jaymoskingdoms.SolmereConquestsTests",
+			"com.jaymoskingdoms.primal.EagleTests",
+			"com.jaymoskingdoms.primal.CassowaryTests",
+			"com.jaymoskingdoms.primal.LogSnakeTests",
+			"com.jaymoskingdoms.wild.BeastWaysTests",
+			"com.jaymoskingdoms.SkeletonArrowsTests",
+			"com.jaymoskingdoms.BoneBodiesTests",
+			"com.jaymoskingdoms.SnowPlayTests",
+			"com.jaymoskingdoms.SnowTownTests",
+			"com.jaymoskingdoms.RisenBodiesTests",
+			"com.jaymoskingdoms.TakenHomeTests"
+		]
+	},
+	"mixins": [
+		"jaymoskingdoms-test.mixins.json"
+	],
+	"depends": {
+		"jaymoskingdoms": "*"
+	}
+}

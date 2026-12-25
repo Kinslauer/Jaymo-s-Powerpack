@@ -83,6 +83,8 @@ public final class DragonsClient {
 	static final float RAEVYX_SHADOW = 2.4F, RAEVYX_SCALE = 1.0F, RAEVYX_REACH = 16.0F;
 	/** (0.7.522) Aetherion, the star dragon: shadow, drawn size, reach (its wings: about 17 blocks across). */
 	static final float AETHERION_SHADOW = 2.8F, AETHERION_SCALE = 1.25F, AETHERION_REACH = 9.0F;
+	/** The Aether Dragon: shadow, drawn size (the mod's model as it came: about 18 blocks across its wings), reach. */
+	static final float AETHER_DRAGON_SHADOW = 2.8F, AETHER_DRAGON_SCALE = 1.0F, AETHER_DRAGON_REACH = 10.0F;
 	static final int STAMINA_COLOR = 0xFF9A3A, LOW_COLOR = 0xFFD45A, EXHAUSTED_COLOR = 0xE04040, TRUST_COLOR = 0xFFC86A;
 
 	private static @Nullable KeyMapping breathKey, biteKey;
@@ -119,6 +121,7 @@ public final class DragonsClient {
 			IGNIVORUS_REACH));
 		EntityRenderers.register(Dragons.RAEVYX_DRAGON, c -> new SaintsDragonRenderer<>(c, SaintsArt.RAEVYX, RAEVYX_SHADOW, RAEVYX_SCALE, RAEVYX_REACH));
 		EntityRenderers.register(Dragons.AETHERION_DRAGON, c -> new AetherionDragonRenderer(c, AETHERION_SHADOW, AETHERION_SCALE, AETHERION_REACH));
+		EntityRenderers.register(Dragons.AETHER_DRAGON, c -> new AetherDragonRenderer(c, AETHER_DRAGON_SHADOW, AETHER_DRAGON_SCALE, AETHER_DRAGON_REACH));
 		// one category for both keys: registering it twice stops the game starting
 		KeyMapping.Category category = KeyMapping.Category.register(JaymosKingdoms.id("dragons"));
 		breathKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.dragon_breath", InputConstants.KEY_R, category));

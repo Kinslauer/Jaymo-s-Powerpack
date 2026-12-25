@@ -1,5 +1,6 @@
 package com.jaymospowers.client.fishing.mixin;
 
+import com.jaymospowers.client.fishing.RodSwing;
 import com.jaymospowers.client.fishing.RodTip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Supplier;
@@ -23,6 +24,9 @@ abstract class RodTipLayerMixin {
 	private void jaymospowers$rodTip(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, int outline, CallbackInfo ci) {
 		if (RodTip.watching()) {
 			RodTip.layer(poseStack.last().pose(), this.extents.get());
+		}
+		if (RodSwing.watching()) {
+			RodSwing.layer(poseStack.last().pose(), this.extents.get());
 		}
 	}
 }

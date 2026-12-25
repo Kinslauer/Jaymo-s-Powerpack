@@ -1,0 +1,361 @@
+package com.jaymospowers.client.fight;
+
+import static com.jaymospowers.fight.anim.BodyClips.*;
+
+import com.jaymospowers.fight.FightMode;
+import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.Guard;
+import com.jaymospowers.fight.GuardStance;
+import com.jaymospowers.fight.Move;
+import com.jaymospowers.fight.Style;
+import com.jaymospowers.fight.Swing;
+import com.jaymospowers.fight.anim.BodyClips;
+import com.jaymospowers.fight.anim.BodyClips.Clip;
+import com.jaymospowers.fight.anim.BodyClips.Motion;
+import com.jaymospowers.gear.Greatsword;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Which of its weapon's clips each fighting player is playing (adapted from DH1120's Cleave, MIT: its
+ * ThirdPersonAnimation, without the air moves that come in later steps): carried at rest, walking, running,
+ * crouched or in the air, the equip when it comes out, and the strokes and recoveries the server's swing calls for
+ * ({@link Swing.Phase}). A change blends from the pose it left, and a blow thrown back off a wall or out of a clash
+ * jolts the recovery. A raised guard ({@link Guard}) stands over all of it in its own pose ({@link GuardStance}).
+ */
+public final class SwingAnim {
+	private static final Int2ObjectOpenHashMap<SwingAnim> PLAYERS = new Int2ObjectOpenHashMap<>();
+
+	private final float[] from = new float[CHANNELS];
+	private final float[] pose = new float[CHANNELS];
+	private final float[] returnPose = new float[CHANNELS];
+	/** How the weapon in hand fights, and how far from the grip it lands. */
+	Style style;
+	float edgeTo;
+	Motion motion = Motion.EQUIP;
+	private Motion movement = Motion.IDLE;
+	/** The server's swing: 0 none, 1 striking, 2 recovering; and its move. */
+	int state;
+	@Nullable Move move;
+	private int started;
+	private int blendStart;
+	private int blendTicks;
+	private float lastSwing;
+	private int impactTick = Integer.MIN_VALUE;
+	private float impactStrength;
+	/** The guard held up, or null; when it was raised or stepped, and when its last bash began. */
+	@Nullable GuardStance guard;
+	/** The blend going on is one guard to another, or out of a guard. */
+	private boolean stepping, lowering;
+	/** Drawn for your own eyes, in first person. */
+	boolean ownView;
+	private int guardAt, bashAt = Integer.MIN_VALUE / 2;
+
+	private SwingAnim(int tick, Style style) {
+		this.started = tick;
+		this.style = style;
+		this.edgeTo = 0;
+	}
+
+	static void init() {
+		ClientTickEvents.END_CLIENT_TICK.register(SwingAnim::tick);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PLAYERS.clear());
+	}
+
+	/**
+	 * The style {@code player} is drawn in now, or null: with a greatsword always (it takes both hands to carry), with any
+	 * other weapon in combat mode, unless they're drinking, aiming or holding up a shield.
+	 */
+	static @Nullable Style style(Player player) {
+		if (!FightModules.SWINGS || !player.isAlive() || player.isSleeping() || player.isSpectator()) {
+			return null;
+		}
+		ItemStack held = player.getMainHandItem();
+		if (Greatsword.is(held)) {
+			return Style.GREATSWORD;
+		}
+		return FightMode.on(player) && !player.isUsingItem() ? Style.of(held) : null;
+	}
+
+	static boolean animates(Player player) {
+		return style(player) != null;
+	}
+
+	static @Nullable SwingAnim of(Entity entity) {
+		return PLAYERS.get(entity.getId());
+	}
+
+	private static void tick(Minecraft client) {
+		ClientLevel level = client.level;
+		if (level == null) {
+			PLAYERS.clear();
+			return;
+		}
+		PLAYERS.int2ObjectEntrySet().removeIf(e -> !(level.getEntity(e.getIntKey()) instanceof Player p) || !animates(p));
+		for (Player player : level.players()) {
+			if (!animates(player)) {
+				continue;
+			}
+			SwingAnim anim = get(player);
+			anim.movement = locomotion(player);
+			if (anim.state == 0 && anim.guard == null) {
+				anim.updateMovement(player.tickCount);
+			}
+		}
+	}
+
+	/** The server says where {@code id}'s swing is. */
+	static void phase(Swing.Phase phase) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !(client.level.getEntity(phase.id()) instanceof Player player) || !animates(player)) {
+			return;
+		}
+		SwingAnim anim = get(player);
+		int tick = player.tickCount;
+		Style style = phase.style() >= 0 && phase.style() < Style.values().length ? Style.values()[phase.style()] : anim.style;
+		if (phase.state() != 0 && style != anim.style) {
+			return; // (the hand has changed since)
+		}
+		Move[] moves = style.moves;
+		Move next = phase.move() >= 0 && phase.move() < moves.length ? moves[phase.move()] : null;
+		if (phase.state() == 0 || next == null) {
+			if (anim.state != 0) {
+				anim.state = 0;
+				anim.move = null;
+				anim.transition(locomotion(player), tick, 0, 5);
+			}
+			return;
+		}
+		boolean striking = phase.state() == 1;
+		Motion clip = striking ? next.clip() : next.recoveryClip();
+		if (anim.state == phase.state() && anim.move == next && anim.motion == clip && !phase.recoil()) {
+			return;
+		}
+		boolean guarding = anim.guard != null;
+		anim.state = phase.state();
+		anim.move = next;
+		int blend = striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
+		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
+		anim.guard = null;
+		anim.lowering = guarding;
+		if (phase.recoil()) {
+			anim.impactTick = tick;
+			anim.impactStrength = 1.4F;
+		}
+	}
+
+	/** The server's word on {@code id}'s guard. */
+	static void guard(Guard.State state) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !(client.level.getEntity(state.id()) instanceof Player player) || !animates(player)) {
+			return;
+		}
+		SwingAnim anim = get(player);
+		int tick = player.tickCount;
+		GuardStance to = state.up() ? GuardStance.values()[Math.clamp(state.stance(), 0, GuardStance.values().length - 1)] : null;
+		if (player != client.player || to == null || anim.guard == null) {
+			// (your own steps are drawn as you make them, and the server's word on them comes in a step behind)
+			anim.setGuard(to, tick);
+		}
+		switch (state.event()) {
+			case BASH -> anim.bashAt = tick;
+			case BLOCK, PARRY -> {
+				anim.impactTick = tick;
+				anim.impactStrength = state.event() == Guard.Event.PARRY ? 0.6F : 1.0F;
+			}
+			case NONE -> {
+			}
+		}
+	}
+
+	/** Your own guard, drawn as the key goes down; not over a stroke, which it waits for. */
+	static void predictGuard(Player player, @Nullable GuardStance stance) {
+		if (!animates(player)) {
+			return;
+		}
+		SwingAnim anim = get(player);
+		if (stance == null || anim.state == 0) {
+			anim.setGuard(stance, player.tickCount);
+		}
+	}
+
+	private void setGuard(@Nullable GuardStance to, int tick) {
+		if (this.guard == to || to != null && this.state == 1) {
+			return;
+		}
+		GuardStance was = this.guard;
+		if (to == null) {
+			transition(this.movement, tick, 0, 5);
+			this.guard = null;
+			this.lowering = true;
+			return;
+		}
+		if (this.state != 0) {
+			this.state = 0;
+			this.move = null;
+		}
+		transition(this.motion, tick, tick - this.started, was == null ? GuardStance.RAISE : GuardStance.STEP);
+		this.stepping = was != null;
+		this.guard = to;
+		this.guardAt = tick;
+	}
+
+	/** {@code player}'s animation, begun afresh (with the weapon coming up) when the weapon in hand is of another style. */
+	private static SwingAnim get(Player player) {
+		Style style = style(player);
+		SwingAnim anim = PLAYERS.get(player.getId());
+		if (anim == null || style != null && anim.style != style) {
+			anim = new SwingAnim(player.tickCount, style == null ? Style.GREATSWORD : style);
+			PLAYERS.put(player.getId(), anim);
+		}
+		anim.edgeTo = anim.style.edgeTo(player.getMainHandItem());
+		return anim;
+	}
+
+	private void updateMovement(int tick) {
+		Clip clip = this.style.clips.get(this.motion);
+		if (clip == null) {
+			return;
+		}
+		boolean finished = tick - this.started >= clip.duration();
+		if (this.motion == Motion.EQUIP && !finished) {
+			return;
+		}
+		if (this.movement != this.motion) {
+			transition(this.movement, tick, 0, this.movement == Motion.AIRBORNE ? 4 : 6);
+		}
+	}
+
+	private static Motion locomotion(Player player) {
+		if (!player.onGround() && !player.isPassenger()) {
+			return Motion.AIRBORNE;
+		}
+		boolean moving = player.walkAnimation.speed() > 0.04F;
+		if (player.isCrouching()) {
+			return moving ? Motion.CROUCH_WALK : Motion.CROUCH_IDLE;
+		}
+		if (!moving) {
+			return Motion.IDLE;
+		}
+		return player.isSprinting() ? Motion.SPRINT : Motion.WALK;
+	}
+
+	private void transition(Motion next, int tick, int elapsed, int blend) {
+		if (this.style.clips.get(this.motion) == null) {
+			blend = 0;
+		}
+		if (blend > 0) {
+			float[] now = sample(tick, this.lastSwing);
+			if (now != null) {
+				System.arraycopy(now, 0, this.from, 0, CHANNELS);
+			}
+		}
+		this.lowering = false;
+		this.motion = next;
+		this.started = tick - elapsed;
+		this.blendStart = tick;
+		this.blendTicks = blend;
+		this.impactStrength = 0;
+	}
+
+	/** Whether the blade is in a stroke's swing now (for the trail). */
+	boolean striking() {
+		return this.state == 1 && this.move != null;
+	}
+
+	/** The time into the current stroke, at {@code tick} (with the partial tick). */
+	float strokeTime(float tick) {
+		return tick - this.started;
+	}
+
+	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
+	float @Nullable [] sample(float tick, float limbSwing) {
+		Clip clip = this.style.clips.get(this.motion);
+		if (clip == null) {
+			return null;
+		}
+		this.lastSwing = limbSwing;
+		float motionTime = tick - this.started;
+		if (this.guard != null) {
+			return guardPose(tick);
+		}
+		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		int tail = switch (this.motion) {
+			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03 -> 7;
+			default -> 0;
+		};
+		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {
+			Clip target = this.style.clips.get(this.movement);
+			if (target != null) {
+				target.sample(sampleTime(this.movement, target, 0, limbSwing), this.returnPose);
+				blendTo(this.returnPose, 1 - (clip.duration() - motionTime) / tail);
+			}
+		}
+		return finish(tick);
+	}
+
+	/** How far into (or out of) a guard the pose is at {@code tick}, 0 to 1. */
+	float guarding(float tick) {
+		float since = Math.clamp((tick - this.blendStart) / Math.max(1, this.blendTicks), 0.0F, 1.0F);
+		if (this.guard != null) {
+			return this.stepping ? 1.0F : since;
+		}
+		return this.lowering ? 1.0F - since : 0.0F;
+	}
+
+	/** The guard held: its pose, breathing a little, the feet left to the walk, and a bash's shove over it. */
+	private float[] guardPose(float tick) {
+		System.arraycopy(this.guard.pose(this.style.grip), 0, this.pose, 0, CHANNELS);
+		if (this.ownView) {
+			GuardView.place(this.guard, this.style.grip, this.pose);
+		}
+		float breath = Mth.sin((tick - this.guardAt) * 0.12F);
+		this.pose[REACH_LIFT] += breath * 0.8F;
+		this.pose[BLADE_LIFT] += breath * 1.2F;
+		if (this.movement != Motion.IDLE && this.movement != Motion.CROUCH_IDLE) {
+			this.pose[STRIDE] = 0.0F;
+		}
+		GuardStance.bash(tick - this.bashAt, this.pose);
+		return finish(tick);
+	}
+
+	/** Eases {@link #pose} out of the pose it left, and jolts it if a blow has just met it. */
+	private float[] finish(float tick) {
+		if (this.blendTicks > 0 && tick - this.blendStart < this.blendTicks) {
+			blendTo(this.from, 1 - (tick - this.blendStart) / this.blendTicks);
+		}
+		float sinceImpact = tick - this.impactTick;
+		if (this.impactStrength > 0 && sinceImpact >= 0 && sinceImpact < 7) {
+			float recoil = this.impactStrength * Mth.sin(sinceImpact * 0.9F) * (1 - sinceImpact / 7);
+			this.pose[REACH] -= recoil * 1.35F;
+			this.pose[BLADE_LIFT] += recoil * 8;
+			this.pose[LEAN] -= recoil * 5;
+			this.pose[HEAD_PITCH] -= recoil * 5;
+		}
+		return this.pose;
+	}
+
+	private void blendTo(float[] target, float progress) {
+		float t = Math.clamp(progress, 0.0F, 1.0F);
+		float weight = t * t * (3 - 2 * t);
+		for (int i = 1; i < CHANNELS; i++) {
+			this.pose[i] = Mth.lerp(weight, this.pose[i], target[i]);
+		}
+	}
+
+	private static float sampleTime(Motion motion, Clip clip, float elapsed, float limbSwing) {
+		return switch (motion) {
+			case WALK, SPRINT, CROUCH_WALK -> (limbSwing * 0.6662F / Mth.TWO_PI % 1.0F) * clip.duration();
+			case IDLE, CROUCH_IDLE, GUARD_IDLE -> elapsed % clip.duration();
+			default -> elapsed;
+		};
+	}
+}

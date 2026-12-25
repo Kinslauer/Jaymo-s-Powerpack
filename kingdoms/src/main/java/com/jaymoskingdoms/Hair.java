@@ -127,7 +127,7 @@ public final class Hair {
 			return false;
 		}
 		TAKEN.put(target.getUUID(), now);
-		give(level, taker, lockOf(target.getUUID(), target.getName().getString()), target.getEyePosition());
+		give(level, taker, lockOf(target.getUUID(), CharacterNames.nameOf(target).getString()), target.getEyePosition());
 		taker.getItemInHand(hand).hurtAndBreak(1, taker, hand);
 		if (target instanceof Villager v) {
 			Recollections.remember(v, taker, Recollections.Kind.STRUCK, Component.empty());

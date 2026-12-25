@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "#c:slime_balls/ichor",
+  "material": "tconstruct:slimeball#ichor",
+  "needed": 1,
+  "value": 1
+}

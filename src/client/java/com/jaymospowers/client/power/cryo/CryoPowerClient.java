@@ -107,7 +107,7 @@ public final class CryoPowerClient implements PowerClient {
 	 * in the hand, and F, still held, raises its guard the next tick as it would any blade's.
 	 */
 	private static void drawBlade(Minecraft minecraft, @Nullable LocalPlayer player) {
-		boolean down = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null;
+		boolean down = com.jaymospowers.client.fight.GuardKeyClient.down() && minecraft.gui.screen() == null;
 		if (down && !guardWas && player != null && com.jaymospowers.power.cryo.CryoBlade.wouldDraw(player)
 			&& ClientPlayNetworking.canSend(CryoNet.DrawBlade.TYPE)) {
 			ClientPlayNetworking.send(new CryoNet.DrawBlade());
@@ -158,7 +158,10 @@ public final class CryoPowerClient implements PowerClient {
 		int x = dock[0];
 		int y = dock[1];
 		int step = CHIP + CHIP_GAP;
-		chip(graphics, font, x, y, PowerKey.ABILITY_1, Items.ICE, state, CryoState.SLIDE, now);
+		// sneaking, R is the giant ball
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		boolean giant = com.jaymospowers.compat.KitchenSnow.giant() && player != null && player.isShiftKeyDown();
+		chip(graphics, font, x, y, PowerKey.ABILITY_1, giant ? Items.SNOW_BLOCK : Items.ICE, state, giant ? CryoState.GIANT : CryoState.SLIDE, now);
 		chip(graphics, font, x + step, y, PowerKey.ABILITY_2, snow ? Items.SNOWBALL : Items.POWDER_SNOW_BUCKET, state, CryoState.BREATH, now);
 		chip(graphics, font, x + step * 2, y, PowerKey.ABILITY_3, snow || CryoShards.ICE_SHARD == null ? Items.SNOWBALL : CryoShards.ICE_SHARD, state,
 			CryoState.SHARDS, now);

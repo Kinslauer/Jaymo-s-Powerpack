@@ -93,6 +93,10 @@ public final class NpcTasks {
 		if (v.isSleeping()) {
 			return "sleeping";
 		}
+		if (FightToSafety.turned(v)) {
+			// (Andy, 2026-12-23) caught running, or its way shut: fighting its way out (FightToSafety)
+			return "fighting_free";
+		}
 		if (McaCompat.panicking(v) || Frights.scared(v.getUUID())) {
 			return "fleeing";
 		}

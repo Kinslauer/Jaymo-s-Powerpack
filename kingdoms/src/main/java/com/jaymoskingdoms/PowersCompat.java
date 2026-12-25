@@ -63,6 +63,23 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
+		try {
+			// (2026-12-23) Andy: "no mention of player names. only ever the custom": an unmasking in Powers names the character
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.core.Names").getField("trueName");
+			java.util.function.Function<net.minecraft.world.entity.player.Player, net.minecraft.network.chat.Component> real =
+				p -> p instanceof net.minecraft.server.level.ServerPlayer sp ? Identities.trueName(sp) : p.getDisplayName();
+			field.set(null, real);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
+			// ...and a dead player's body in Kitchen is "Zalo's corpse", never the account name's
+			java.lang.reflect.Field field = Class.forName("com.jaymoskitchen.corpse.PlayerCorpses").getField("names");
+			java.util.function.Function<net.minecraft.server.level.ServerPlayer, String> real = sp -> Identities.trueName(sp).getString();
+			field.set(null, real);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Kitchen, or an older one without it)
+		}
 	}
 
 	/** How often a soldier with a blade digs it into the ground against a push. */
@@ -347,9 +364,9 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no NpcHolster.sheathed", e);
 		}
 		try {
-			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.combat.CombatStance"), "fighting", sig);
+			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.fight.FightMode"), "fighting", sig);
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no CombatStance.fighting", e);
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no FightMode.fighting", e);
 		}
 	}
 
@@ -1864,7 +1881,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A Tool Station pike (Powers); false without Powers. */
+	/** A Tinker Station pike (Powers); false without Powers. */
 	static boolean isForgedPike(net.minecraft.world.item.ItemStack stack) {
 		lookForPikes();
 		try {
@@ -1884,7 +1901,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** A guard's Tool Station pike: a blade of {@code blade} on tough handles of {@code handle}; empty without Powers. */
+	/** A guard's Tinker Station pike: a blade of {@code blade} on tough handles of {@code handle}; empty without Powers. */
 	static net.minecraft.world.item.ItemStack forgedPike(String blade, String handle) {
 		lookForPikes();
 		try {
@@ -2184,6 +2201,110 @@ public final class PowersCompat {
 		}
 		try {
 			return (int)lineFor.invoke(mob, target, landsAt);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	// ---- (Andy's picks t1-t2, 2026-12-22) a blow's line and side from the swing it throws: Powers' SwingPaths ---------------
+
+	private static boolean lookedForPaths;
+	private static java.lang.invoke.@Nullable MethodHandle lineForSwing, wantedLine, swingLine, swingSide, nextSide;
+
+	private static void lookForPaths() {
+		if (lookedForPaths) {
+			return;
+		}
+		lookedForPaths = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> tells = Class.forName("com.jaymospowers.combat.AttackTells");
+			lineForSwing = lookup.findStatic(tells, "lineForSwing", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class,
+				long.class, String.class, boolean.class));
+			wantedLine = lookup.findStatic(tells, "wantedLine", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class));
+			Class<?> paths = Class.forName("com.jaymospowers.combat.SwingPaths");
+			java.lang.invoke.MethodType of = java.lang.invoke.MethodType.methodType(int.class, String.class, boolean.class);
+			swingLine = lookup.findStatic(paths, "lineOf", of);
+			swingSide = lookup.findStatic(paths, "sideOf", of);
+			nextSide = lookup.findStatic(Class.forName("com.jaymospowers.combat.Sides"), "npcNext",
+				java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			lineForSwing = null;
+			wantedLine = null;
+			swingLine = null;
+			swingSide = null;
+			nextSide = null;
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' swing paths", e);
+		}
+	}
+
+	/**
+	 * (Powers' {@code AttackTells.lineForSwing}) {@code mob}'s blow at {@code target} comes on the line and from the side of
+	 * the swing it throws ({@code animation}, {@code mirrored} for an off hand's blade) until {@code landsAt}; returns the
+	 * line. Without the swing paths, as {@link #lineFor}; {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int lineForSwing(Mob mob, LivingEntity target, long landsAt, String animation, boolean mirrored) {
+		lookForPaths();
+		if (lineForSwing == null) {
+			return lineFor(mob, target, landsAt);
+		}
+		try {
+			return (int) lineForSwing.invoke(mob, target, landsAt, animation, mirrored);
+		} catch (Throwable e) {
+			return lineFor(mob, target, landsAt);
+		}
+	}
+
+	/** (Powers' {@code AttackTells.wantedLine}) The line {@code mob} wants its next swing at {@code target} on, or {@link Integer#MIN_VALUE} for any. */
+	public static int wantedLine(Mob mob, LivingEntity target) {
+		lookForPaths();
+		if (wantedLine == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) wantedLine.invoke(mob, target);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code SwingPaths.lineOf}) The line a swing playing {@code animation} comes on, or {@link Integer#MIN_VALUE} without Powers. */
+	public static int swingLine(@Nullable String animation, boolean mirrored) {
+		lookForPaths();
+		if (swingLine == null || animation == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) swingLine.invoke(animation, mirrored);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code SwingPaths.sideOf}) The side ({@link #SIDE_UP} and on) a swing playing {@code animation} starts on, or {@link Integer#MIN_VALUE}. */
+	public static int swingSide(@Nullable String animation, boolean mirrored) {
+		lookForPaths();
+		if (swingSide == null || animation == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) swingSide.invoke(animation, mirrored);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code Sides.npcNext}) The side ({@link #SIDE_LEFT} or {@link #SIDE_RIGHT}) {@code body}'s weapon is on now, or {@link Integer#MIN_VALUE}. */
+	public static int nextSide(LivingEntity body) {
+		lookForPaths();
+		if (nextSide == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) nextSide.invoke(body);
 		} catch (Throwable e) {
 			return Integer.MIN_VALUE;
 		}
@@ -2760,6 +2881,32 @@ public final class PowersCompat {
 		}
 		try {
 			return (boolean)lowOf.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle proneOf;
+	private static boolean lookedForProne;
+
+	/** Whether {@code player} lies prone by Jaymo's Powers' stance wheel or crawl key (on either side); false without Powers. */
+	public static boolean prone(Player player) {
+		if (!lookedForProne) {
+			lookedForProne = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					proneOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Crawl"),
+						"crawling", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' crawl (older Powers?)", e);
+				}
+			}
+		}
+		if (proneOf == null) {
+			return false;
+		}
+		try {
+			return (boolean)proneOf.invoke(player);
 		} catch (Throwable e) {
 			return false;
 		}
@@ -4538,6 +4685,22 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method solmereLanding;
+	private static boolean lookedForSolmere;
+
+	/** An open place in the Solmeri's city, on {@code solmere}; null without Powers, or while the homeland isn't there. */
+	static net.minecraft.core.@Nullable BlockPos solmereLanding(net.minecraft.server.level.ServerLevel solmere) {
+		try {
+			if (!lookedForSolmere) {
+				lookedForSolmere = true;
+				solmereLanding = Class.forName("com.jaymospowers.power.zfighter.solmere.Solmeri").getMethod("landing", net.minecraft.server.level.ServerLevel.class);
+			}
+			return solmereLanding == null ? null : (net.minecraft.core.BlockPos)solmereLanding.invoke(null, solmere);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** (0.7.415) Powers' one-player start entries ({@code start(ServerPlayer, BiPredicate)}), by class; null for one that isn't there. */
 	private static final java.util.Map<String, java.lang.invoke.@Nullable MethodHandle> STARTS = new java.util.HashMap<>();
 
@@ -4629,6 +4792,33 @@ public final class PowersCompat {
 		return futureWaiting != null && player.getAttached(futureWaiting) != null;
 	}
 
+	/** Powers' {@code Dismember.missing(Entity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle lostParts;
+	private static boolean lookedForLostParts;
+
+	/** Which parts {@code entity} has lost (Powers' Dismember part bits: head 1, right arm 2, left arm 4, right leg 8, left leg 16). 0 without Powers. */
+	public static int lostParts(net.minecraft.world.entity.Entity entity) {
+		if (!lookedForLostParts) {
+			lookedForLostParts = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lostParts = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Dismember"), "missing",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lost parts (older Powers?)", e);
+				}
+			}
+		}
+		if (lostParts == null) {
+			return 0;
+		}
+		try {
+			return (int)lostParts.invoke(entity);
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
+
 	/** Powers' {@code Dismember.bornWithout(LivingEntity, int)}. */
 	private static java.lang.invoke.@Nullable MethodHandle bornWithout;
 	private static boolean lookedForBornWithout;
@@ -4656,6 +4846,32 @@ public final class PowersCompat {
 			return (boolean)bornWithout.invoke(player, part);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** Powers' {@code Scars.fading(ServerPlayer, String, boolean)}. */
+	private static java.lang.invoke.@Nullable MethodHandle fadingScar;
+	private static boolean lookedForFadingScar;
+
+	/** ({@link RopeMarks}) A mark on {@code player}'s skin that isn't for life ({@code kind}: a Powers {@code Scars.Kind} key) is painted, or gone. */
+	static void fadingScar(net.minecraft.server.level.ServerPlayer player, String kind, boolean on) {
+		if (!lookedForFadingScar) {
+			lookedForFadingScar = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					fadingScar = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Scars"), "fading",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, String.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' fading scars (older Powers?)", e);
+				}
+			}
+		}
+		if (fadingScar != null) {
+			try {
+				fadingScar.invoke(player, kind, on);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't mark {}'s skin", player.getScoreboardName(), e);
+			}
 		}
 	}
 
@@ -4735,9 +4951,9 @@ public final class PowersCompat {
 		}
 		var lookup = java.lang.invoke.MethodHandles.publicLookup();
 		try {
-			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.combat.ColdHits"), "cold",
+			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.core.damage.ColdHits"), "cold",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.damagesource.DamageSource.class));
-			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "blowNames",
+			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "blowNames",
 				java.lang.invoke.MethodType.methodType(String[].class, net.minecraft.world.item.ItemStack.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' cold hits or weapon blows (older Powers?)", e);
@@ -5657,7 +5873,7 @@ public final class PowersCompat {
 	}
 
 	/**
-	 * Tells {@code carrier} of everything one of Powers' Tool Stations makes from a forged head (the head, and what is made
+	 * Tells {@code carrier} of everything one of Powers' Tinker Stations makes from a forged head (the head, and what is made
 	 * of it), by adding it to Powers' {@code Grades.CARRIERS}. Nothing happens without Powers (or an older one).
 	 */
 	@SuppressWarnings("unchecked")
@@ -5669,7 +5885,7 @@ public final class PowersCompat {
 			Object list = Class.forName("com.jaymospowers.tinkering.smithing.Grades").getField("CARRIERS").get(null);
 			((java.util.List<java.util.function.BiConsumer<net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack>>)list).add(carrier);
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Tool Station carriers (older Powers?)", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Tinker Station carriers (older Powers?)", e);
 		}
 	}
 
@@ -5716,7 +5932,7 @@ public final class PowersCompat {
 	}
 
 	/**
-	 * (0.7.383) Tells {@code listener} of every tool with iron (or better) in it taken from one of Powers' Tool Stations (the
+	 * (0.7.383) Tells {@code listener} of every tool with iron (or better) in it taken from one of Powers' Tinker Stations (the
 	 * builder and the tool): Powers' {@code Tinkering.TOOL_BUILT_LISTENERS}. Nothing happens without Powers (or an older one).
 	 */
 	public static void onToolBuilt(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, net.minecraft.world.item.ItemStack> listener) {
@@ -6433,7 +6649,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code combat.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
+	/** Powers' {@code core.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
 	private static java.lang.invoke.@Nullable MethodHandle barKeys;
 	private static boolean lookedForBarKeys;
 
@@ -6447,7 +6663,7 @@ public final class PowersCompat {
 			lookedForBarKeys = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.BarKeys"), "keys",
+					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.BarKeys"), "keys",
 						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no keys for the skill bar (older Powers?)", e);
@@ -7096,7 +7312,7 @@ public final class PowersCompat {
 	private static boolean lookedForBlades;
 
 	/**
-	 * (0.7.414) A Tinkers sword of Jaymo's Powers put together as its Tool Station does, from {@code head} (a metal's id, such as
+	 * (0.7.414) A Tinkers sword of Jaymo's Powers put together as its Tinker Station does, from {@code head} (a metal's id, such as
 	 * {@code "iron"} or {@code "steel"}) and {@code handle} (a wood's id) for the blade and both grips. Null without Powers (or an
 	 * older one), or with materials it doesn't know: the caller falls back to a plain sword.
 	 */
@@ -7134,7 +7350,7 @@ public final class PowersCompat {
 	private static @Nullable Object shurikenType;
 
 	/**
-	 * (Black Panther k6) A Tinkers shuriken of Jaymo's Powers put together as its Tool Station does, both blades of
+	 * (Black Panther k6) A Tinkers shuriken of Jaymo's Powers put together as its Tinker Station does, both blades of
 	 * {@code metal} ({@code "iron"}, {@code "steel"}), {@code count} of them. Null without Powers (or an older one): the
 	 * caller falls back to its throwing star.
 	 */
@@ -7873,7 +8089,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, nanitesMastered, tockRemark;
+	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, nanitesMastered, nanitesWild, tockRemark;
 	private static boolean nanitesLooked;
 
 	private static void lookForNanites() {
@@ -7895,6 +8111,11 @@ public final class PowersCompat {
 				nanitesMastered = null;
 			}
 			try {
+				nanitesWild = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "wild", of);
+			} catch (ReflectiveOperationException e) {
+				nanitesWild = null;
+			}
+			try {
 				tockRemark = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "tockRemark",
 					java.lang.invoke.MethodType.methodType(void.class, Player.class, String.class));
 			} catch (ReflectiveOperationException e) {
@@ -7903,6 +8124,145 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite body (older Powers?)", e);
 		}
+	}
+
+	/**
+	 * Whether wild nanites (out of a falling star) are in {@code player} (Powers' {@code NaniteBody.wild}): dying with them in
+	 * wakes the Swarm in anyone, not only a Tinkerer (Andy's nanite mob pick s4).
+	 */
+	public static boolean wildNanites(Player player) {
+		lookForNanites();
+		try {
+			return nanitesWild != null && (boolean)nanitesWild.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Tells Powers' Moss Traps who a thief is, for the ones kept in a home's floor ({@code MossTrapBlock.thieves}; {@link HomeTraps}). */
+	static void mossTrapThieves(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos> test) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.nest.MossTrapBlock"), "thieves",
+				java.lang.invoke.MethodType.methodType(void.class, java.util.function.BiPredicate.class)).invoke(test);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Moss Trap (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle nestsKnown;
+	private static boolean lookedForNests;
+
+	/** Whether a nanite nest has ever taken root in {@code level} (Powers' {@code NaniteNest.known}), so its creatures' leavings are about. */
+	static boolean nestsKnown(net.minecraft.server.level.ServerLevel level) {
+		if (!lookedForNests) {
+			lookedForNests = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					nestsKnown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.nest.NaniteNest"), "known",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerLevel.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite nests (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return nestsKnown != null && (boolean)nestsKnown.invoke(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle rodHost;
+	private static boolean lookedForRodHost;
+
+	/**
+	 * Where a storm's bolt headed for {@code target} is drawn to a player with a lightning rod inside their nanites (Powers'
+	 * {@code LightningRodServer.host}, Andy's nanite pick u3), or null for no such player near enough.
+	 */
+	public static net.minecraft.core.@Nullable BlockPos rodHost(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos target) {
+		if (!lookedForRodHost) {
+			lookedForRodHost = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					rodHost = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.server.LightningRodServer"), "host",
+						java.lang.invoke.MethodType.methodType(net.minecraft.core.BlockPos.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lightning rod inside a host (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return rodHost == null ? null : (net.minecraft.core.BlockPos)rodHost.invokeExact(level, target);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	private static final java.util.Map<String, java.util.Optional<java.lang.invoke.MethodHandle>> COCOONS = new java.util.HashMap<>();
+
+	/** Powers' {@code CocoonServer.<name>(level, ...)}, looked up once each; {@code none} without Powers, or with one too old. */
+	private static Object cocoon(String name, Class<?> gives, Object none, net.minecraft.server.level.ServerLevel level, net.minecraft.core.@Nullable BlockPos pos) {
+		java.lang.invoke.MethodHandle handle = COCOONS.computeIfAbsent(name, n -> {
+			if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				return java.util.Optional.empty();
+			}
+			try {
+				java.lang.invoke.MethodType type = pos == null ? java.lang.invoke.MethodType.methodType(gives, net.minecraft.server.level.ServerLevel.class)
+					: java.lang.invoke.MethodType.methodType(gives, net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class);
+				return java.util.Optional.of(java.lang.invoke.MethodHandles.publicLookup()
+					.findStatic(Class.forName("com.jaymospowers.power.nanite.server.CocoonServer"), n, type));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite cocoons (older Powers?)", e);
+				return java.util.Optional.empty();
+			}
+		}).orElse(null);
+		if (handle == null) {
+			return none;
+		}
+		try {
+			return pos == null ? handle.invoke(level) : handle.invoke(level, pos);
+		} catch (Throwable e) {
+			return none;
+		}
+	}
+
+	/** The nanite cocoons (a dead player's things, closed up by their nanites) lying in loaded land. */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.minecraft.core.BlockPos> cocoons(net.minecraft.server.level.ServerLevel level) {
+		return (java.util.List<net.minecraft.core.BlockPos>)cocoon("loaded", java.util.List.class, java.util.List.of(), level, null);
+	}
+
+	/** Whose things are in the cocoon at {@code pos}, or null (none there any more). */
+	public static java.util.@Nullable UUID cocoonOwner(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (java.util.UUID)cocoon("owner", java.util.UUID.class, null, level, pos);
+	}
+
+	public static String cocoonOwnerName(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (String)cocoon("ownerName", String.class, "", level, pos);
+	}
+
+	/** How long the cocoon at {@code pos} has lain there (ticks). */
+	public static long cocoonAge(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Long)cocoon("age", long.class, 0L, level, pos);
+	}
+
+	/** Looters came by it with nobody there: true the one time they get to try it. */
+	public static boolean passCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Boolean)cocoon("passed", boolean.class, false, level, pos);
+	}
+
+	/** One of the folk cuts at the cocoon at {@code pos} (call it every few ticks): true once it's cut through. */
+	public static boolean cutCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (Boolean)cocoon("chip", boolean.class, false, level, pos);
+	}
+
+	/** The cocoon at {@code pos} comes apart: everything that was in it. */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.minecraft.world.item.ItemStack> lootCocoon(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return (java.util.List<net.minecraft.world.item.ItemStack>)cocoon("loot", java.util.List.class, java.util.List.of(), level, pos);
 	}
 
 	/** Whether every nanite power is open to {@code player} (Powers' {@code NaniteBody.mastered}): it wakes the Swarm in a Tinkerer. */
@@ -9786,15 +10146,20 @@ public final class PowersCompat {
 		}
 		var lookup = java.lang.invoke.MethodHandles.publicLookup();
 		try {
-			weaponKindOf = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "of",
-				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.WeaponKind"), net.minecraft.world.item.ItemStack.class));
-			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
-			armedKindOf = lookup.findStatic(armed, "kind",
-				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.Armed$Kind"), net.minecraft.world.item.ItemStack.class));
+			weaponKindOf = lookup.findStatic(Class.forName("com.jaymospowers.gear.WeaponKind"), "of",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.gear.WeaponKind"), net.minecraft.world.item.ItemStack.class));
+			// (2026-12-25: how a weapon is carried moved to gear.WeaponKind with the old fight's rip-out)
+			Class<?> kinds = Class.forName("com.jaymospowers.gear.WeaponKind");
+			armedKindOf = lookup.findStatic(kinds, "carry",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.gear.WeaponKind$Carry"), net.minecraft.world.item.ItemStack.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' weapon kinds (older Powers?)", e);
+		}
+		try {
 			gripTwoHanded = lookup.findStatic(Class.forName("com.jaymospowers.combat.Grip"), "twoHanded",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' weapon kinds or grip (older Powers?)", e);
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no grip switch (out with the old fight, 2026-12-25)", e);
 		}
 	}
 

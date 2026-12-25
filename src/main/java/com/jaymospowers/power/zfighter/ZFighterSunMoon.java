@@ -107,10 +107,11 @@ final class ZFighterSunMoon {
 		return level.dimension() == Level.OVERWORLD ? level.isDarkOutside() : Solar.hasDay(level.dimension()) && !Solar.isDay(level);
 	}
 
-	/** Whether {@code at} in deep space lies in home's shadow: behind home from the still sun (+z), within its radius of the line. */
+	/** Whether {@code at} in deep space lies in home's shadow: behind home from the sun, within its radius of the line. */
 	static boolean inHomeShadow(Vec3 at) {
-		Vec3 off = at.subtract(SpaceFlight.HOME_CENTRE);
-		return off.z < 0.0 && off.x * off.x + off.y * off.y < SpaceFlight.HOME_RADIUS * SpaceFlight.HOME_RADIUS;
+		Vec3 home = SpaceFlight.homeCentre(), off = at.subtract(home), sun = SpaceFlight.SUN.subtract(home).normalize();
+		double along = off.dot(sun);
+		return along < 0.0 && off.lengthSqr() - along * along < SpaceFlight.HOME_RADIUS * SpaceFlight.HOME_RADIUS;
 	}
 
 	/** The sun's bonus on {@code level}: scaled by how big the sun looks there (Andy: "scaled by the sun's size there"). */

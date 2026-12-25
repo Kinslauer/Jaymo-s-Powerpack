@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/seeded",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:nanite_tag"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.tagged"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.tagged.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 5
+	}
+}

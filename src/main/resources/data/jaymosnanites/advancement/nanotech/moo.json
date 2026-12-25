@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:leather"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.moo"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.moo.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 30
+	}
+}

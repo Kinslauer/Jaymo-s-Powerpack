@@ -1,6 +1,10 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.zfighter.solmere.SolmereBell;
+import com.jaymospowers.power.zfighter.solmere.SolmereCameDown;
+import com.jaymospowers.power.zfighter.solmere.SolmereChild;
+import com.jaymospowers.power.zfighter.solmere.SolmereHearing;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,6 +125,18 @@ public final class ZFighterTales {
 			// (Under the Full Moon: a villager saw the ape the night it took you)
 			return !ZFighterMemory.note(player, ZFighterFullMoon.SEEN).isEmpty();
 		}
+		if (key.equals("letter:ended")) {
+			// (The Unanswered Letter: whether it has come to its end for you)
+			return SolmereHearing.of(player) != null;
+		}
+		if (key.equals("letter:read")) {
+			// (The One Who Came Down: whether the Solmeri know what was in it)
+			return SolmereHearing.known(player.level().getServer());
+		}
+		if (key.equals("child:sky")) {
+			// (The Child Who Fell: whether you could take her up past the sky)
+			return SolmereChild.reaches(player);
+		}
 		if (key.startsWith("rival:")) {
 			// (the Rival's Road: how it ended, saved, lost or dead)
 			return key.substring(6).equals(ZFighterRival.road(player));
@@ -160,6 +176,11 @@ public final class ZFighterTales {
 		};
 	}
 
+	/** The tale {@code tale}, told by finding {@code giver}, starts for {@code player}. False if it can't. */
+	public static boolean found(ServerPlayer player, String tale, LivingEntity giver) {
+		return ZFighterKingdoms.foundTale(player, tale, giver);
+	}
+
 	// ---- a tale's "zfighter" steps --------------------------------------------------------------------------------------
 
 	/** A tale's {@code "do": "zfighter"} step opens: its beat begins ({@code giver}: the tale's asker, a master or the Keeper). */
@@ -172,6 +193,22 @@ public final class ZFighterTales {
 		if (ZFighterChamberWorn.op(op)) {
 			// (as does The Chamber-Worn's Years)
 			ZFighterChamberWorn.begin(player, op);
+			return;
+		}
+		if (SolmereHearing.op(op)) {
+			// (and The Unanswered Letter, which only has to be looked at)
+			return;
+		}
+		if (SolmereChild.op(op)) {
+			// (and The Child Who Fell, the same)
+			return;
+		}
+		if (SolmereBell.op(op)) {
+			// (and The Ones Who Carved the Sea, the same)
+			return;
+		}
+		if (SolmereCameDown.op(op)) {
+			// (and The One Who Came Down, whose fight begins once they are all there)
 			return;
 		}
 		if (ZFighterFullMoon.op(op)) {
@@ -196,6 +233,18 @@ public final class ZFighterTales {
 		}
 		if (ZFighterChamberWorn.op(op)) {
 			return ZFighterChamberWorn.check(player, op);
+		}
+		if (SolmereHearing.op(op)) {
+			return SolmereHearing.check(player, op);
+		}
+		if (SolmereChild.op(op)) {
+			return SolmereChild.check(player, op, arg);
+		}
+		if (SolmereBell.op(op)) {
+			return SolmereBell.check(player, op);
+		}
+		if (SolmereCameDown.op(op)) {
+			return SolmereCameDown.check(player, op, arg);
 		}
 		if (ZFighterFullMoon.op(op)) {
 			return ZFighterFullMoon.check(player, op, arg);

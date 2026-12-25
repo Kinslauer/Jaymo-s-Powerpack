@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "oreberriesreplanted:silver_oreberry"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "oreberriesreplanted:silver_oreberry",
+  "result": {
+    "amount": 10,
+    "tag": "c:molten_silver"
+  },
+  "temperature": 790,
+  "time": 20
+}

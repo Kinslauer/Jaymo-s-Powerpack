@@ -151,8 +151,11 @@ public final class TalkFirst {
 	 * the first ring, "Matter", that takes it up again.
 	 */
 	static final String MATTER = LOCAL + "matter";
-	/** Most spokes on a ring past the first (the first is kept to the reply, Quests, the topics and Take your leave). */
-	public static final int PER_RING = 8;
+	/**
+	 * Most options on a ring past the first, before More... and Back (the first is kept to the reply, Quests, the topics and
+	 * Take your leave). Andy's pick t2 (2026-12-25): "5, then More, then Leave", as the list shows at once ({@link TalkList}).
+	 */
+	public static final int PER_RING = TalkList.PER_PAGE;
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
 	static final List<Hails.Act> HAILS = List.of(Hails.Act.COMPLIMENT, Hails.Act.ENCOURAGE, Hails.Act.TEASE, Hails.Act.ANTAGONIZE,
 		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE, Hails.Act.LAUGH);
@@ -169,10 +172,10 @@ public final class TalkFirst {
 		topic("funny", "joke", "rock_paper_scissor", "story", "hail.tease");
 		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
 			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", "ask_after", "tides", "bound",
-			"storm_chaser", "druid_wild", "pay_news");
+			"storm_chaser", "druid_wild", "pay_news", "far_places");
 		// (Andy's pick t3) Ask: Ask of them... and the Family Tree straight on its ring
 		topic("ask", FAMILY, INTERACT);
-		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "divorcePapers", "divorceInitiate", "newborn");
+		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "solmere_where", "divorcePapers", "divorceInitiate", "newborn");
 		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "hail.laugh", "accuse", "thief");
 		topic("favours", "hire", "stay", "banking", "bargain", "errands", "discipline", "drill", "bout", "duel", "valor_spar", "trial",
 			"kings_trial", "audience", "tribute", "enchanted_tack", "revive_horse", "hunt", "ranger_way", "pedlar_wares", "sworn_raid",
@@ -204,8 +207,17 @@ public final class TalkFirst {
 		return "ask";
 	}
 
-	/** (Andy's pick t8) A spoke's colour: its tree's. */
+	/**
+	 * (Andy's pick t8) A spoke's colour: its tree's. (Andy 2026-12-25) The positive simple reply is plain, the negative one
+	 * red, wherever they stand.
+	 */
 	public static int accent(String spoke) {
+		if (Replies.negative(spoke)) {
+			return TreeWheel.NO;
+		}
+		if (Replies.simpleReply(spoke)) {
+			return 0;
+		}
 		if (spoke.startsWith(TREE)) {
 			return treeAccent(spoke.substring(TREE.length()));
 		}
@@ -486,14 +498,14 @@ public final class TalkFirst {
 		boolean back = !all.isEmpty() && all.getLast().equals(BACK);
 		List<String> items = back ? all.subList(0, all.size() - 1) : all;
 		boolean needBack = back || !froms.isEmpty();
-		int room = PER_RING - (needBack ? 1 : 0);
+		int room = PER_RING;
 		int start = Math.min(from, Math.max(0, items.size() - 1));
 		List<String> out = new ArrayList<>();
 		if (items.size() - start <= room) {
 			out.addAll(items.subList(start, items.size()));
 			chunk = out.size();
 		} else {
-			chunk = room - 1;
+			chunk = room;
 			out.addAll(items.subList(start, start + chunk));
 			out.add(MORE);
 		}
@@ -578,9 +590,18 @@ public final class TalkFirst {
 			for (int option : AskHails.answers(v.getId())) {
 				items.add(ANSWER + option);
 			}
-			if (!special(v) && !Replies.NONE.equals(topic())) {
-				// (Andy 2026-12-17) not to their answer to your last reply: there's nothing new in it to answer
-				items.add(Replies.answer(topic()));
+			String topic = topic();
+			// (Andy 2026-12-25) the two simple replies, first on the first list; never to the Judge, the Keeper or a master
+			// (their own trimmed talk), nor to words in a tongue you don't know (a shrug answers those)
+			boolean simple = !special(v) && !Replies.FOREIGN.equals(topic);
+			if (!special(v) && !Replies.NONE.equals(topic) && !Replies.GIFT.equals(topic)) {
+				// (Andy 2026-12-17) not to their answer to your last reply: there's nothing new in it to answer; (Andy 2026-12-25)
+				// nor to a gift, which the simple thank-you answers
+				items.add(Replies.answer(topic));
+			}
+			if (simple && said != null) {
+				// (Andy 2026-12-25, pick r1) Say that again, last in Reply
+				items.add(Replies.answer(Replies.AGAIN));
 			}
 			for (AbstractWidget w : page) {
 				if (w.active) {
@@ -623,8 +644,13 @@ public final class TalkFirst {
 				openTree = null;
 				out.clear();
 			}
-			// the first ring: the trees (one with a single option shows it in its place), Quests, and Leave in the middle
+			// the first ring: the two simple replies (Andy 2026-12-25, pick p1), then the trees (one with a single option shows it
+			// in its place), Quests, and Leave in the middle
 			rootRing = true;
+			if (simple) {
+				out.add(Replies.simpleAnswer(topic, true));
+				out.add(Replies.simpleAnswer(topic, false));
+			}
 			for (String tree : TREES) {
 				List<String> in = entries(tree, items);
 				if (in.size() == 1) {
@@ -676,10 +702,19 @@ public final class TalkFirst {
 		List<String> out = new ArrayList<>();
 		for (String part : TREE_PARTS.get(tree)) {
 			if (part.equals(tree)) {
+				String again = null;
 				for (String item : items) {
 					if (topicOf(item).equals(part)) {
-						out.add(item);
+						if (item.equals(Replies.answer(Replies.AGAIN))) {
+							again = item;
+						} else {
+							out.add(item);
+						}
 					}
+				}
+				if (again != null) {
+					// (Andy's pick r1) Say that again last in Reply
+					out.add(again);
 				}
 				continue;
 			}
@@ -730,6 +765,8 @@ public final class TalkFirst {
 		if (line == null) {
 			return Replies.GENERAL;
 		}
+		// (a line said again with a sigh round it is still the line it was: Replies#again)
+		line = Replies.unwrapAgain(line);
 		if (line != topicOf || topic == null) {
 			TranslatableContents tc = translatable(line, 0);
 			topic = Replies.topicOf(tc == null ? null : key(tc), line.getString());

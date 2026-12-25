@@ -68,7 +68,7 @@ pit fighters box bare-fisted in their styles through the same poses (`BoxingPose
 - **Making them:** the leather ones are sewn round Hand Wraps in the crafting grid (wraps + 2 leather for the cestus,
   wraps + 4 leather for the bracers). The iron and steel ones are forged like other metal weapons
   (`tinkering/WeaponParts`): Cestus Studs (2 ingots) or Bracer Plates (3 ingots), in iron or steel, with a Tool Binding
-  at the Tool Station. No gold or diamond.
+  at the Tinker Station. No gold or diamond.
 - Without a style they are weak weapons: cestus 2 / 3 / 3.5, bracers 1.5 / 2 / 2.5. Durability: leather 400, iron 250
   (its material's), steel 600.
 - All the art is drawn by `tools/boxing_assets.py` and is placeholder.
@@ -283,7 +283,7 @@ Nothing from the plan. See the open points below.
 12. Cestus: with a style, a leather, iron and steel cestus punch for 2, 2.5 and 3. Bracers punch for 1.5.
 13. Craft a Leather Cestus (Hand Wraps + 2 leather) and Leather Bracers (Hand Wraps + 4 leather).
 14. Forge an Iron Cestus: shape Cestus Studs at the Part Builder, cast them, pour iron, then studs + a Tool Binding at
-    the Tool Station. The same with steel, and with Bracer Plates.
+    the Tinker Station. The same with steel, and with Bracer Plates.
 11. A second player: PvP punches obey the server's PvP setting.
 15. Arrow Slit, a zombie swinging: Left Alt with A or D held slips aside and the blow misses; with W, a bob in.
 16. Time the bob so the blow would land within a quarter second of the press: crit sparks, and the next punch is a 4

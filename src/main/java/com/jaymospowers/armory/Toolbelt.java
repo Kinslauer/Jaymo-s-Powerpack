@@ -117,7 +117,7 @@ public final class Toolbelt {
 	 * worn belt would take; never a belt, nor a hip purse or lantern (those work from a worn belt only).
 	 */
 	public static boolean fits(ItemStack stack) {
-		return !stack.isEmpty() && !ToolBeltCompat.isBelt(stack) && !Baubles.hipItem(stack)
+		return !stack.isEmpty() && !com.jaymospowers.power.nanite.server.InsideHand.is(stack) && !ToolBeltCompat.isBelt(stack) && !Baubles.hipItem(stack)
 			&& (stack.getMaxStackSize() == 1 || ToolBeltCompat.holds(stack));
 	}
 
@@ -175,7 +175,6 @@ public final class Toolbelt {
 			// (Andy, 2026-12-17) a weapon put away by bare hands with combat mode off is standing down (combat.StandDown)
 			ItemStack had = !player.getMainHandItem().isEmpty() ? player.getMainHandItem().copy() : player.getOffhandItem().copy();
 			hands(player);
-			com.jaymospowers.combat.StandDown.holstered(player, had);
 		} else if (slot >= 0 && slot < BASE) {
 			baseSlot(player, slot);
 		} else if (slot >= BASE) {

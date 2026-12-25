@@ -111,9 +111,9 @@ public final class PodSpace {
 	public static final int[] POST_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA};
 	/** How far out things are sent to be drawn (blocks): further ones are left out. */
 	static final double VIEW = 900.0;
-	/** Every place in deep space a pod might bounce off: home, the six far worlds, the giant and the Black Reef. */
+	/** Every place in deep space a pod might bounce off: home, the six far worlds, the giant, the Black Reef and Solmere. */
 	static final int[] WORLDS = {ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
-		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF};
+		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE};
 
 	/** What a tick of the crossing came to. */
 	public enum Result {
@@ -124,6 +124,8 @@ public final class PodSpace {
 	public static final int N_RAIDERS = 1, N_LOST = 2, N_BEATEN = 3, N_STRIPPED = 4, N_MINED = 5, N_THROWN = 6, N_CAUGHT = 7, N_SHIELD_DOWN = 8,
 		N_NO_CANNON = 9, N_NO_BEAM = 10, N_MATCH = 11, N_NOTHING = 12, N_AUTO_ON = 13, N_AUTO_OFF = 14, N_CAN_DOCK = 15, N_WRECK = 16, N_ROCKS = 17,
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21;
+	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
+	public static final int SUN_ORE = -2;
 
 	/** One body out there, in the trip's own frame. */
 	private static final class Body {
@@ -302,6 +304,11 @@ public final class PodSpace {
 	private void fill(ServerPlayer player) {
 		// the worlds: the one ahead is the way's end, the Maw (when the way doesn't start or end there) pulls, the rest are in the way
 		boolean mawPulls = this.from != ZFighterSpace.MAW && this.to != ZFighterSpace.MAW;
+		// the sun, in the middle of deep space: no way goes through it
+		Vec3 sun = local(SpaceFlight.SUN);
+		Body star = new Body(0, PodFlight.PLANET, sun.x, sun.y, sun.z, SpaceFlight.SUN_RADIUS);
+		star.ore = SUN_ORE;
+		this.worlds.add(star);
 		for (int index : WORLDS) {
 			Vec3 centre = SpaceFlight.centre(index);
 			if (index == this.to || centre == null) {

@@ -122,17 +122,32 @@ public final class TidalTowns {
 
 	/**
 	 * The town started in the chunk {@code ref}: each piece of it all made and not looked at yet is looked at once. A ship
-	 * with a sail ({@link #sailed}) gets a helm on her deck ({@link SeaSites#helm}), keeps the lines she lies on, and casts
-	 * off with her own piece of the town only ({@link Ship#boundTo}); anything else (a walk, a raft, a house) gets none.
+	 * with a sail ({@link #sailed}) gets a helm at her stern, facing her bow ({@link SeaSites#helm}), keeps the lines she
+	 * lies on, and casts off with her own piece of the town only ({@link Ship#boundTo}); anything else (a walk, a raft, a
+	 * house) gets none. A helm the old rule set is moved to her stern once ({@link SeaSites#restern}).
 	 */
 	static void rig(ServerLevel level, long ref, StructureStart start) {
 		Map<String, List<Long>> all = level.getAttachedOrElse(RIGGED, Map.of());
 		Map<String, List<Long>> next = null;
 		List<StructurePiece> pieces = start.getPieces();
 		for (int i = 0; i < pieces.size(); i++) {
-			String key = ref + ":" + i;
+			String key = ref + ":" + i, mark = "tidal:" + key;
 			BoundingBox box = pieces.get(i).getBoundingBox();
-			if (all.containsKey(key) || !Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+			List<Long> had = all.get(key);
+			if (had != null && (had.isEmpty() || SeaSites.astern(level, mark)) || !Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+				continue;
+			}
+			SeaSites.setAstern(level, mark);
+			if (had != null) {
+				// (a helm the old rule set, near either end facing the other: at her stern now, facing her bow, if nobody
+				// has sailed her off)
+				BlockPos moved = SeaSites.restern(level, BlockPos.of(had.getFirst()), box);
+				if (moved != null) {
+					if (next == null) {
+						next = new HashMap<>(all);
+					}
+					next.put(key, List.of(moved.asLong()));
+				}
 				continue;
 			}
 			BlockPos helm = null;
@@ -239,18 +254,23 @@ public final class TidalTowns {
 	 * navy's own rounds go by realms only. Null while no open water round it is loaded.
 	 */
 	static Navies.@Nullable Harbour moor(ServerLevel level, Faction f) {
+		return moor(level, f, MOORING_REACH);
+	}
+
+	/** ({@code reach}: how far round its bell; a free island village's too, {@link Isles#moor}) */
+	static Navies.@Nullable Harbour moor(ServerLevel level, Faction f, int reach) {
 		MinecraftServer server = level.getServer();
 		Navies.Harbour h = Navies.harbour(server, f.id());
 		if (h != null) {
 			return h;
 		}
-		BlockPos water = PirateCoves.sea(level, f.seat(), MOORING_REACH);
+		BlockPos water = PirateCoves.sea(level, f.seat(), reach);
 		if (water == null) {
 			return null;
 		}
 		h = new Navies.Harbour(f.seat(), f.seat(), water, Optional.empty(), Optional.empty(), -1L, Optional.empty(), -1L, Optional.empty(), List.of());
 		Navies.put(server, f.id(), h);
-		JaymosKingdoms.LOGGER.info("{}, a raft town, moors its boats at {}", f.name(), water);
+		JaymosKingdoms.LOGGER.info("{}, out at sea, moors its boats at {}", f.name(), water);
 		return h;
 	}
 }

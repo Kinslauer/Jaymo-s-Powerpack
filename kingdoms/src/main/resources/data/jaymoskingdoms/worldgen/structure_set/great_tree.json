@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:great_tree",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:kept_to",
+    "land": "mohknee",
+    "of": {
+      "type": "minecraft:random_spread",
+      "spacing": 80,
+      "separation": 32,
+      "salt": 1224180103,
+      "exclusion_zone": {
+        "other_set": "minecraft:villages",
+        "chunk_count": 10
+      }
+    }
+  }
+}

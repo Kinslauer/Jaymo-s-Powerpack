@@ -1,0 +1,74 @@
+{
+  "amount": 50,
+  "block_effects": [
+    {
+      "type": "tconstruct:sequence",
+      "effects": [
+        {
+          "type": "tconstruct:break_block"
+        },
+        {
+          "type": "tconstruct:place_block"
+        }
+      ]
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:mob_effect",
+      "action": "add",
+      "cures": [],
+      "effect": "minecraft:slowness",
+      "level": 1,
+      "time": 100
+    },
+    {
+      "type": "tconstruct:conditional",
+      "effect": {
+        "type": "tconstruct:mob_effect",
+        "action": "add",
+        "cures": [],
+        "effect": "tconstruct:returning",
+        "level": 1,
+        "replace_cures": true,
+        "time": 140
+      },
+      "living_target": {
+        "type": "mantle:has_effect",
+        "effect": "tconstruct:returning"
+      }
+    },
+    {
+      "type": "tconstruct:conditional",
+      "effect": {
+        "type": "tconstruct:sequence",
+        "effects": [
+          {
+            "type": "tconstruct:mob_effect",
+            "action": "set",
+            "cures": [],
+            "effect": "tconstruct:returning",
+            "level": 1,
+            "replace_cures": true,
+            "time": 140
+          },
+          {
+            "type": "tconstruct:teleport",
+            "chances": {
+              "flat": 16
+            },
+            "diameter": {
+              "each_level": 8
+            }
+          }
+        ]
+      },
+      "living_target": {
+        "type": "mantle:inverted",
+        "effect": "tconstruct:returning",
+        "inverted_type": "mantle:has_effect"
+      }
+    }
+  ],
+  "fluid": "#tconstruct:ender_slime"
+}

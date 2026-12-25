@@ -14,7 +14,7 @@ public final class PowerGuide {
 	}
 
 	/** One power: its switch (a {@link NanoFeatures} bit), its name, how to start it (short), and more about it. */
-	public record Power(int bit, String name, String how, String more) {
+	public record Power(long bit, String name, String how, String more) {
 	}
 
 	private static String key(final net.minecraft.client.KeyMapping key) {
@@ -58,15 +58,26 @@ public final class PowerGuide {
 			: Txt.s("guide.energy_then_every", "%s energy, then 1 every %s seconds", amount(start), amount(1.0F / perSecond));
 	}
 
-	/** What energy is, in a line (for the powers screen and /nano help). */
-	public static String energy() {
-		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
-			+ " ones you stay in take a little every second. It refills when you stop using powers and stand on something, a bit"
-			+ " slower when you're hungry, and it uses up food like sprinting does. In creative, or with /nanoworld costs off,"
-			+ " everything is free.");
+	/** What cold does to nanites, in a few lines (for the powers screen and /nano help; see ChillRules). */
+	public static String cold() {
+		return Txt.s("guide.cold", "Cold chills your nanites for a moment (2.5 seconds; less if you're chilled again right away): a snowball, a"
+			+ " Stray's arrow, a freezing hit, or powder snow while you're in it. Chilled, the big reshaping powers stop until you warm"
+			+ " up: slipping and arrows passing through, tiny, the swarm, the bridge, disguises and copies, the chameleon, the arm"
+			+ " shield, thrusters, the grapple and the decoy. You still step up a block, glide, and keep the suit, tools and legs;"
+			+ " soft landings take in half. Medical Nanites, a kinetic blast, lava, fire or a fall of 8 blocks warm you up at once,"
+			+ " and water cuts it short. Just being somewhere snowy does nothing.");
 	}
 
-	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String cost) {
+	/** What energy is, in a line (for the powers screen and /nano help). */
+	public static String energy() {
+		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most until they grow. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
+			+ " ones you stay in take a little every second. It refills when you stop using powers and stand on something, a"
+			+ " little faster out in the sun, from the minerals you've fed them: right-click holding redstone, glowstone dust, amethyst,"
+			+ " lapis, quartz, an emerald or a diamond. Fed other things (the wheel's Growth page), they grow: more energy, a faster"
+			+ " refill, a farther scan, cheaper boosters, softer landings. In creative, or with /nanoworld costs off, everything is free.");
+	}
+
+	private static Power power(final long bit, final String id, final String name, final String how, final String more, final String cost) {
 		return new Power(bit, Txt.s("power." + id, name), how, Txt.s("power." + id + ".more", more) + (cost != null ? cost(cost) : ""));
 	}
 
@@ -85,7 +96,7 @@ public final class PowerGuide {
 	/** Every power, the ones a crisis opens too (for Tock's card on a power that has just opened). */
 	public static List<Power> everyPower() {
 		final float second = 20.0F;
-		var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+		var guard = com.jaymospowers.client.fight.GuardKeyClient.key();
 		final String wallKey = guard == null ? "F" : key(guard);
 		final String emoteKey = key(NanoInput.EMOTE_KEY);
 		final String suitKey = key(NanoInput.SUIT_KEY);
@@ -95,22 +106,28 @@ public final class PowerGuide {
 		return List.of(
 			power(NanoFeatures.SWARM, "swarm", "Scout swarm", Txt.s("power.swarm.how", "hold crouch and press jump"),
 				Txt.s("power.swarm.more", "Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
-					+ " crouch sinks. The same keys again pull you back together.") + " " + limbThrusters(second), null,
+					+ " crouch sinks. Touching Lattice, jump to ride along it at 30 blocks a second: look the way you want at a fork, crouch to"
+					+ " drop out. The same keys again pull you back together.") + " " + limbThrusters(second), null,
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.GLIDER, "glider", "Glider", Txt.s("power.glider.how", "jump while falling"),
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
-					+ " (A real elytra wins.)", null),
+					+ " (A real elytra wins.) With an elytra inside you it flies as that elytra does, opens anywhere in the air, and wears it;"
+					+ " sprint boosts it, and a firework of your cubes bursts behind you and hurts what's near it.",
+				Txt.s("power.glider.cost", "free; each boost takes %s energy.", amount(com.jaymospowers.power.nanite.form.EnergyRules.ELYTRA_BOOST))),
 			power(NanoFeatures.CUSHION, "cushion", "Soft landing", Txt.s("power.cushion.how", "happens by itself"),
-				"Land a fall of more than 3 blocks and your cubes soak it up: you dip, a ripple runs out across the ground, and you keep"
-					+ " going without getting hurt.",
+				Txt.s("power.cushion.more", "Land a fall of more than 3 blocks and your cubes soak it up: you dip, a ripple runs out across the ground, and you keep"
+					+ " going without getting hurt.") + Txt.s("power.cushion.chilled", " Chilled, they only soak up half of it."), "",
 				Txt.s("power.cushion.cost", "%s; without enough, the rest of the fall hurts.", heartCost())),
 			power(NanoFeatures.BOAT, "boat", "Boat", Txt.s("power.boat.how", "happens by itself in water"),
 				"Floating at the top of water, you become a boat with oars and move fast. Press jump to get out and swim as yourself (a"
-					+ " quick tap of jump gets you back in), or crouch to dive. It ends on dry land.", null),
+					+ " quick tap of jump gets you back in), or crouch to dive. It ends on dry land. A friend can right-click you to ride in the"
+					+ " back while you steer, and a companion or a pet that follows you climbs in by itself.", null),
 			power(NanoFeatures.TOOLS, "tools", "Bare-hand tools", Txt.s("power.tools.how", "dig or hit with an empty hand"),
 				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works up on"
 					+ " six legs, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"
-					+ " on the ground.",
+					+ " on the ground. The power wheel's Inside page (or crouch and the suit key) takes in a tool, weapon, shield, bow,"
+					+ " shulker box, elytra or lightning rod you hold: your bare hand then works with it, each prints in your hand when you pick it, and its"
+					+ " enchantments work for your nanites. They stay in when you die, a tenth worn; the box doesn't.",
 				Txt.s("power.tools.cost", "your arm copies the best tool (or sword) you carry, enchantments and all, and that tool wears down as if you"
 					+ " used it (never its last use). Carrying none, it works like stone tools.")),
 			power(NanoFeatures.LEGS, "legs", "Nanite legs", Txt.s("power.legs.how", "the power wheel, or its key in Controls"),
@@ -163,10 +180,17 @@ public final class PowerGuide {
 				Txt.s("power.thrust.cost", "%s (%s boosting). If it runs out in the air, the glider catches you.",
 					energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.THRUST * second),
 					amount(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_BOOST * second))),
-			power(NanoFeatures.GRAPPLE, "grapple", "Grapple arm", Txt.s("power.grapple.how", "right-click a far block with an empty hand"),
-				"Your arm shoots out as a strand of cubes, grabs on and reels you in (up to 32 blocks). At a ledge you're pulled up over"
-					+ " the edge. Jump or crouch lets go.",
-				Txt.s("power.grapple.cost", "%s energy a shot.", amount(com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE))),
+			power(NanoFeatures.GRAPPLE, "grapple", "Grapple arm", Txt.s("power.grapple.how2", "hold right-click at a far block or mob with an empty hand"
+					+ " (suited up, crouch as you do), or double-click a mob to pull it to you"),
+				"Your arm shoots out as a strand of cubes (up to 64 blocks), grabs a block or a mob, and holds on until you let go of the button."
+					+ " If that's up above you, you swing from it the way you look, and the strand keeps your feet off the ground; if it's about"
+					+ " level with you, it pulls you along to it. Let go early in the upswing to go fast, later to go high: you keep your speed."
+					+ " Hold jump to pull yourself all the way in (at a ledge you're pulled up over the edge), crouch to let out more strand. Under a"
+					+ " ceiling you hang there, and a mob that flies carries you along. In the air, aimed at the sky, it grabs the best spot ahead of"
+					+ " you, and it works underwater too. Double-click a mob to pull it to you instead: it locks on to a hostile one near your aim and"
+					+ " squeezes it on the way, and if you keep holding, it stays in your grip. A golem is too heavy for that.",
+				Txt.s("power.grapple.cost2", "%s energy a shot, and a little more while it pulls you in or you keep a mob in your grip. Swinging is free.",
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE))),
 			power(NanoFeatures.WALL, "wall", "Arm shield", Txt.s("power.wall.how", "hold %s", wallKey),
 				Txt.s("power.wall.more", "Suit up with empty hands. Guard grows a forearm shield. Use fires a tagging dart. Crouch to use the grapple instead."),
 				Txt.s("power.wall.cost", "2 energy per block, 5 per dart.")),
@@ -177,13 +201,34 @@ public final class PowerGuide {
 					+ " a moment after you step off (it waits while others are on it).", com.jaymospowers.power.nanite.server.NanoServer.BRIDGE_SPAN)
 					+ (NanoInput.BRIDGE_KEY.isUnbound() ? "" : Txt.s("power.bridge.more_key", " %s again pulls it in.", bridgeKey)),
 				"", Txt.s("guide.cost_line", "%s.", perBlock(com.jaymospowers.power.nanite.form.EnergyRules.BRIDGE_PER_BLOCK))),
+			power(NanoFeatures.PLATFORM, "platform", "Building platform", Txt.s("power.platform.how", "pick it on the power wheel"),
+				"Your legs spread into a 3 by 3 pad of cubes under your feet, and it stays put in the air: build from it, place and break"
+					+ " blocks as on the ground. Its edges hold you as if you were crouching. Hold jump to raise it and hold crouch to lower"
+					+ " it, a block a second; tap a direction twice to slide it a block that way. Friends can stand on it and ride along."
+					+ " Jump twice (or pick it again) to take it in: a soft landing catches you.",
+				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM_START, com.jaymospowers.power.nanite.form.EnergyRules.PLATFORM * second))),
+			power(NanoFeatures.PULL, "pull", "Drops come to you", Txt.s("power.pull.how", "happens by itself"),
+				"Anything lying within 3 blocks that you can see and have room for comes to you along a thread of cubes. Never what a person"
+					+ " dropped or owns, and not while you're disguised as a block or a mob. Tell them what to leave alone in \"What your nanites"
+					+ " pick up\", on this screen or the power wheel's Gathering page: walking over it still picks it up, unless you switch that off there too.", null),
+			power(NanoFeatures.JUNK, "junk", "Eat junk", Txt.s("power.junk.how", "happens by itself, once switched on (it starts off)"),
+				"You keep one stack of each kind of junk, and whatever you pick up past that your nanites eat instead, with a crunch. Junk is"
+					+ " cobblestone, cobbled deepslate, dirt, gravel, andesite, diorite, granite, tuff and netherrack to begin with: paint other kinds"
+					+ " Eat in \"What your nanites pick up\", which also shows what's been eaten today. Never anything named or enchanted, or what a"
+					+ " person dropped or owns.", null),
+			power(NanoFeatures.REACH, "reach", "Long reach", Txt.s("power.reach.how", "happens by itself"),
+				"Your nanites stretch your arm: you reach blocks 2 farther than usual, to dig, build and use them. Past your usual reach the block"
+					+ " you're looking at is outlined in amethyst light, and a thin strand of cubes flicks out from your hand to it. Not for hitting things.", null),
 			power(NanoFeatures.SCAN, "scan", "Scan", press(NanoInput.SCAN_KEY),
-				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds. Only you see it.",
-				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8).",
+				"A ring of light sweeps out: ores and creatures within 24 blocks light up through walls for 8 seconds, with lava near you. Underground,"
+					+ " water shows too and the caves around you are sketched in dotted lines (fainter where you've been). Home shows on your screen, with how"
+					+ " far. From high up in the suit it spreads over the land below instead. Only you see it.",
+				Txt.s("power.scan.cost", "%s energy, and ores show within 16 blocks (diamonds, emeralds and ancient debris within 8), farther as their Scan grows.",
 					amount(com.jaymospowers.power.nanite.form.EnergyRules.SCAN))),
 			power(NanoFeatures.SUIT, "suit", "Suit", press(NanoInput.SUIT_KEY),
 				Txt.s("power.suit.more", "Your nanites build armor in every armor slot you've left empty (as strong as iron), plus a mask: air under water, night"
-					+ " vision and a heads-up display. %s takes it off. Holding an enchanted book, %s"
+					+ " vision and a heads-up display. Zoom in it (Sneak and Left Alt) and the mouse wheel picks 2, 4 or 8 times, with a name and"
+					+ " how far beside the crosshair. High up, it marks what's below. %s takes it off. Holding an enchanted book, %s"
 					+ " soaks its enchantments into your nanites instead, each on the part of you that does that job: armor ones on the"
 					+ " suit, tool and sword ones on your empty hand (Efficiency, Fortune, Silk Touch, Sharpness, Fire Aspect, Looting...),"
 					+ " mace ones on the superhero landing, bow and crossbow ones on the kinetic blast. So do enchanted Nanites when you"
@@ -205,12 +250,21 @@ public final class PowerGuide {
 			power(NanoFeatures.LANDING, "landing", "Superhero landing", Txt.s("power.landing.how", "hold crouch as you land a big fall"),
 				"Fall more than 4 blocks holding crouch, or come down out of the sky on thrusters or the glider holding crouch: you"
 					+ " land on one knee with a shockwave that throws back everything near you and hurts monsters. The higher you came"
-					+ " from, the harder it hits. No fall damage.",
+					+ " from, the harder it hits. No fall damage. With a mace inside you it's a mace's smash: it hits as hard as the mace"
+					+ " would for that fall, farther out the higher you came from, and the soft ground gives in a crater. Pets, townsfolk and golems are spared.",
 				Txt.s("power.landing.cost", "soaking the fall takes energy, like a soft landing.")),
 			power(NanoFeatures.KINETIC, "kinetic", "Kinetic charge", Txt.s("power.kinetic.how", "take hits, then crouch and punch"),
 				"Hits you take charge your cubes, in any form, and so do shots that hit your arm shield (they glow violet as it fills)."
 					+ " Crouch and punch to let it all out as a blast in front of you, on the ground, on thrusters or gliding. The more you"
 					+ " stored, the farther and harder it hits.", null),
+			power(NanoFeatures.SWARM_SHOT, "swarmshot", "Swarm shot", Txt.s("power.swarmshot.how", "aim, then pick it on the power wheel"),
+				Txt.s("power.swarmshot.more", "Throw a ball of your nanites at what you're looking at, up to %s blocks off. It curves in on a mob, bursts"
+					+ " into a swarm that stings it four times in a second, then flies back into you. Aimed at things lying on the ground,"
+					+ " or at a mob it kills, it brings back up to %s of them. It hits an end crystal or a fireball the way an arrow would,"
+					+ " and rings a bell. It leaves townsfolk, golems, pets and your party alone unless you're fighting them. Up to %s can be"
+					+ " out at once.", (int) com.jaymospowers.power.nanite.form.SwarmShotRules.RANGE, com.jaymospowers.power.nanite.form.SwarmShotRules.FETCH_MAX,
+					com.jaymospowers.power.nanite.form.SwarmShotRules.MAX_OUT), "",
+				Txt.s("guide.energy", "%s energy", amount(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_SHOT)) + "."),
 			power(NanoFeatures.DECOY, "decoy", "Decoy", press(NanoInput.DECOY_KEY),
 				Txt.s("power.decoy.more", "Half your cubes step off as a running copy of you that monsters chase instead. You're see-through until it comes back"
 					+ " (after 12 seconds, when you %s, or when it's torn apart). Works while gliding, flying"
@@ -223,13 +277,21 @@ public final class PowerGuide {
 					+ " gliding and on thrusters too.",
 				Txt.s("power.size.cost", "%s.", amount(com.jaymospowers.power.nanite.form.EnergyRules.TINY_START))),
 			power(NanoFeatures.FLOW, "flow", "Flow over rough ground", Txt.s("power.flow.how", "happens by itself"),
-				"Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
+				Txt.s("power.flow.more", "Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
 					+ " a block without jumping, running (or pushing into a ledge a moment) up two, and a jump at a two-block ledge pours"
-					+ " you up over its edge. Crouching keeps you to ordinary steps.", null),
-			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or a door with holes"),
+					+ " you up over its edge. Crouching keeps you to ordinary steps.") + Txt.s("power.flow.chilled", " Chilled, you only flow up one block."), "", null),
+			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or any gap"),
 				"Your cubes stream through the gaps to the other side: iron bars, chains, fences and gates, copper grates, leaves,"
-					+ " and doors and trapdoors with holes in them. Crouch and hold still on a trapdoor or leaves to sink through."
-					+ " Solid doors still stop you.", null),
+					+ " doors and trapdoors with holes in them, and any gap a block leaves: a slab or a stair turned so you can see past"
+					+ " it, the sliver round a chest, a cauldron's legs. Locks and cells don't hold you. Crouch and hold still on a"
+					+ " trapdoor or leaves to sink through. Solid blocks and solid doors still stop you.", null),
+			power(NanoFeatures.ARROWS, "arrows", "Arrows pass through", Txt.s("power.arrows.how", "happens by itself, out of the suit"),
+				"Arrows slip through your cubes the way you slip through bars: a hole opens as one reaches you, it flies on through and"
+					+ " out the other side without hurting you, and the hole closes behind it. Only with the suit off: its plates stop an"
+					+ " arrow the hard way. Works in your own shape, the swarm, the glider, on thrusters and on the grapple, not disguised"
+					+ " as a block or a mob, and an arrow you catch on a raised guard is caught as ever. Tridents, thrown blades, bullets,"
+					+ " Tracker Arrows and Nanite Arrows still hit. A Stray's arrows are cold: they hit, and chill you.",
+				Txt.s("power.arrows.cost", "%s energy an arrow; without enough, arrows hit you.", amount(com.jaymospowers.power.nanite.form.ArrowRules.COST))),
 			power(NanoFeatures.SEEDS, "seeds", "Seed Nanites", Txt.s("power.seeds.how", "use the Seed Nanites item on a block or on water"),
 				"Put a pinch of nanites into a block (one each; blocks side by side are one piece) or into a pond (one for all of"
 					+ " it). Then, with an empty hand, look at it and right-click to lift it: it floats where you look. Right-click to"
@@ -239,12 +301,32 @@ public final class PowerGuide {
 					+ " what you put them in. Not chests and other blocks that store things, doors, beds or anything unbreakable."
 					+ " Sand and gravel keep them when they fall. A Nanite Magnet takes them back out.",
 				Txt.s("power.seeds.cost", "%s energy to lift, plus %s; %s to throw.", amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_LIFT),
-					perBlock(com.jaymospowers.power.nanite.form.EnergyRules.SEED_PER_BLOCK), amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_THROW)))
+					perBlock(com.jaymospowers.power.nanite.form.EnergyRules.SEED_PER_BLOCK), amount(com.jaymospowers.power.nanite.form.EnergyRules.SEED_THROW))),
+			power(NanoFeatures.LAVA_SHELL, "lavashell", "Lava shell", Txt.s("power.lavashell.how", "happens by itself, when you fall into lava"),
+				Txt.s("power.lavashell.more", "Your cubes harden into a glowing shell around you for up to 2 seconds: lava and fire can't hurt you inside it, and it"
+					+ " pushes you up and back toward where you last stood. When it comes down your nanites put out the flames. Then it"
+					+ " needs 30 seconds before it can come back, so it saves you from a slip, not a swim. It needs at least %s energy"
+					+ " to come up, and cracks if your energy runs out.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.LEAST)), "",
+				Txt.s("power.lavashell.cost", "%s energy a second while it's up.", amount(com.jaymospowers.power.nanite.server.LavaShellServer.COST))),
+			power(NanoFeatures.COCOON, "cocoon", "Nanite cocoon", Txt.s("power.cocoon.how", "happens by itself, when you die"),
+				Txt.s("power.cocoon.more", "Die, and your nanites close round everything you carried in a cocoon beside your body. Nothing burns it, breaks"
+					+ " it or blows it up, and in lava or a long fall it forms on solid ground near by. Right-click it to take everything back. Your"
+					+ " team can open it too, and your party while you're in the game. Anyone else has to hold right-click and cut it open, about %s seconds bare-handed and half"
+					+ " that with a blade, and looters who find it will cut into it as well. Near it you see a beam of light over it, and a scan"
+					+ " shows it however far off it is. Up to %s at once: past that your things stay on your body.",
+					com.jaymospowers.power.nanite.server.CocoonServer.CUT_TICKS / 20, com.jaymospowers.power.nanite.server.CocoonServer.MOST), "",
+				Txt.s("power.cocoon.cost", "holds %s of your energy until it's opened.", amount(com.jaymospowers.power.nanite.form.EnergyRules.COCOON))),
+			power(NanoFeatures.LIGHTNING, "lightning", "Draw lightning", Txt.s("power.lightning.how", "take a lightning rod in, then stand out in a thunderstorm"),
+				"Out under the sky in a thunderstorm, lightning that would strike within 48 blocks of you strikes you instead. The rod"
+					+ " grounds it through your cubes, so it doesn't hurt you or set you alight: your energy goes 50 past its most and drains"
+					+ " back down over 30 seconds, your kinetic charge fills, and sparks run over you. It's still lightning: it lights fires,"
+					+ " and hits anyone near you. With Channeling, a kinetic blast while you're overcharged calls down all its bolts, storm or"
+					+ " not. Off, the rod only grounds lightning that happens to hit you.", null)
 		);
 	}
 
 	/** A power whose "more" is already put together in the player's language (key filled in): the same, without looking it up. */
-	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String unused,
+	private static Power power(final long bit, final String id, final String name, final String how, final String more, final String unused,
 		final String cost) {
 		return new Power(bit, Txt.s("power." + id, name), how, more + (cost != null ? cost(cost) : ""));
 	}
@@ -268,7 +350,8 @@ public final class PowerGuide {
 
 	/** What a soft landing costs: "1 energy for each heart it saves", or "2 energy for each half heart it saves". */
 	private static String heartCost() {
-		final float perHalfHeart = com.jaymospowers.power.nanite.form.EnergyRules.CUSHION_PER_DAMAGE;
+		final net.minecraft.world.entity.player.Player self = net.minecraft.client.Minecraft.getInstance().player;
+		final float perHalfHeart = self != null ? com.jaymospowers.power.nanite.form.EnergyRules.perDamage(self) : com.jaymospowers.power.nanite.form.Upgrades.perDamage(0);
 		return perHalfHeart >= 1.0F ? Txt.s("guide.energy_half_heart", "%s energy for each half heart it saves", amount(perHalfHeart))
 			: Txt.s("guide.energy_heart", "%s energy for each heart it saves", amount(perHalfHeart * 2.0F));
 	}

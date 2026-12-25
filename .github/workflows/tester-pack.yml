@@ -1,18 +1,30 @@
-# After each Release run (so every merge, with its version bumps in): rebuild the testers' packwiz pack and publish it.
-# The pack's text files go on the tester-pack branch (raw.githubusercontent.com serves pack.toml from there), our own
-# jars and the Prism instance zip on the tester-pack-files release. Testers' Prism Launcher runs packwiz before each
-# launch and downloads whatever changed. What it does: tools/packwiz_pack.py. For testers: docs/Tester-Pack.md.
+# The testers' packwiz pack, in step with the Deck's server: a game that got an update before the server did couldn't join.
+#   - After each Release run (so every merge, with its version bumps in) the pack is built from master and kept ready on
+#     the tester-pack-next branch. Nobody's game reads that one.
+#   - A pbdr pushes the code it puts on the Deck to the deck branch ("Build and Deploy to Deck.bat"). That publishes the
+#     pack of just that code on the tester-pack branch, which the games read: the ready one if it matches, else a fresh
+#     build. The push is a commit of its own on top of master's, as GitHub runs nothing for a "[skip ci]" release commit.
+#   - Run by hand, it publishes the deck branch's pack again.
+# raw.githubusercontent.com serves pack.toml from the branch; our own jars and the Prism instance zip are on the
+# tester-pack-files release. Testers' Prism Launcher runs packwiz before each launch and downloads whatever changed.
+# What it does: tools/packwiz_pack.py. For testers: docs/Tester-Pack.md.
 name: Tester pack
 
 on:
   workflow_run:
     workflows: [Release]
     types: [completed]
+  push:
+    branches: [deck]
   workflow_dispatch:
 
-# one at a time, newest master wins: a run queued behind another builds whatever master is by then
+env:
+  BRANCH: ${{ github.event_name == 'workflow_run' && 'tester-pack-next' || 'tester-pack' }}
+
+# one at a time for each branch, newest wins: a run queued behind another builds whatever master (or deck) is by then.
+# Apart, so a merge never pushes a waiting pbdr's run out of the queue.
 concurrency:
-  group: tester-pack
+  group: ${{ github.event_name == 'workflow_run' && 'tester-pack-next' || 'tester-pack' }}
   cancel-in-progress: false
 
 permissions:
@@ -20,21 +32,39 @@ permissions:
 
 jobs:
   pack:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: master
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || 'deck' }}
+      - name: The packs already there
+        id: packs
+        run: |
+          for branch in tester-pack tester-pack-next; do
+            mkdir -p "build/packs/$branch"
+            if git fetch --depth 1 origin "$branch"; then
+              git archive FETCH_HEAD | tar -x -C "build/packs/$branch"
+            fi
+          done
+          if [ "$BRANCH" = tester-pack ] && [ "$(cat build/packs/tester-pack-next/built-from 2>/dev/null)" = "$(git rev-parse 'HEAD^{tree}')" ]; then
+            echo "The pack of this code is ready: publishing it."
+            cp -r build/packs/tester-pack-next build/tester-pack
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@v4
+        if: steps.packs.outputs.ready != 'yes'
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.packs.outputs.ready != 'yes'
         with:
-          cache-read-only: false
+          # only master's copy is of use to other branches
+          cache-read-only: ${{ github.event_name != 'workflow_run' }}
       # services.gradle.org times out now and then: fetch Gradle on its own, a few tries, before the real build
       - name: Fetch Gradle
+        if: steps.packs.outputs.ready != 'yes'
         run: |
           for try in 1 2 3 4 5; do
             sh ./gradlew --version --no-daemon && exit 0
@@ -43,22 +73,20 @@ jobs:
           done
           exit 1
       - name: Build the mods and list the pack
-        run: sh ./gradlew packwizList --no-daemon --stacktrace -x test
-      - name: The last published pack
-        run: |
-          if git fetch --depth 1 origin tester-pack; then
-            mkdir -p build/previous-pack && git archive FETCH_HEAD | tar -x -C build/previous-pack
-          fi
+        if: steps.packs.outputs.ready != 'yes'
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" packwizList --no-daemon --stacktrace -x test
       - name: Write the pack and upload our jars
+        if: steps.packs.outputs.ready != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/packwiz_pack.py build/packwiz-list.json --out build/tester-pack --previous build/previous-pack --publish
-      - name: Publish the pack on the tester-pack branch
+        run: python3 tools/packwiz_pack.py build/packwiz-list.json --out build/tester-pack --previous build/packs --publish
+      - name: Publish the pack on its branch
         working-directory: build/tester-pack
         run: |
-          git init -q -b tester-pack
+          git -C ../.. rev-parse 'HEAD^{tree}' > built-from
+          git init -q -b "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Tester pack for master $(git -C ../.. rev-parse --short HEAD)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tester-pack
+          git commit -q -m "Tester pack for $(git -C ../.. rev-parse --short HEAD)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$BRANCH"

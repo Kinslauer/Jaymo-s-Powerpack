@@ -215,11 +215,14 @@ public final class KingdomEvents {
 		}
 		Faction founded;
 		// (0.7.598) only an Epic town becomes a capital; any other mod's village is a village, allied to the nearest kingdom
+		// (on a small island an Epic town is a village too, and every village there free: Isles)
 		if (SeatCompounds.is(village.id())) {
 			// a seat compound: a kingdom in its castle far from any realm, else a fiefdom of the kingdom near, or a village ({@link SeatCompounds#found})
 			founded = SeatCompounds.found(level, bell.get(), village.start());
-		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null) {
+		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null && !Isles.small(level, bell.get())) {
 			founded = foundIn(level, bell.get(), village.start());
+			// (walled-city pick c4) now and then a walled capital is a free city instead
+			FreeCities.consider(level, founded);
 			if (founded == null) {
 				// no building there fit for a king: no lone castle either, so the town is left and a kingdom is looked for further out
 				NOT_VILLAGE.put(key, now + NOT_VILLAGE_TICKS);
@@ -349,9 +352,9 @@ public final class KingdomEvents {
 			return null;
 		}
 		Faction kingdom = create(level, bell);
-		// (a castle town, a wild lost castle or a fen manor a player claims, a high citadel, a crown castle: the castle, house or citadel there is the seat)
+		// (a castle town, a wild lost castle or a fen manor a player claims, a high citadel, a crown castle, a capital cut from a map: the castle, house or citadel there is the seat)
 		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean || p instanceof SeatCompounds.BookCastle)
-			|| HauntedManors.manor(village) || HighCitadels.is(village) || CrownCastles.is(village);
+			|| HauntedManors.manor(village) || HighCitadels.is(village) || CrownCastles.is(village) || MapBuilds.seat(village) != null;
 		Castle.Keep keep = castleTown ? null : GrandSeats.beside(level, kingdom, bell, village.getBoundingBox());
 		Seats.Room store = pick.store();
 		String seatName;
@@ -655,6 +658,11 @@ public final class KingdomEvents {
 		}
 	}
 
+	/** One of {@code faction}'s people (not its leader) has left it for good: a place to fill, nobody blamed. */
+	static void departed(MinecraftServer server, Faction faction, int role) {
+		lostHand(server, faction, role, null, true);
+	}
+
 	static void folkDied(ServerLevel level, Folk folk, DamageSource source) {
 		MinecraftServer server = level.getServer();
 		Faction faction = Factions.get(server, folk.factionId());
@@ -761,7 +769,8 @@ public final class KingdomEvents {
 		}
 		// one of three fates, at random
 		Faction victor = killer == null ? null : Factions.of(server, killer.getUUID());
-		int fate = level.getRandom().nextInt(3);
+		// (Honor City has always an heir)
+		int fate = HonorCity.is(server, faction) ? 0 : level.getRandom().nextInt(3);
 		long heir = level.getGameTime() + SUCCESSION_TICKS;
 		if (fate == 1 && victor != null && victor.id() != faction.id() && victor.type().isRealm() && victor.id() != faction.overlord()) {
 			if (faction.overlord() >= 0) {

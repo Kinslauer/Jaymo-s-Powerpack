@@ -2,6 +2,13 @@
   "replace": false,
   "values": [
     "jaymospowers:darktide_dawn",
-    "jaymospowers:decapitation"
+    "jaymospowers:decapitation",
+    "jaymosnanites:nanites",
+    "jaymosnanites:nanites_by",
+    "jaymosnanites:nanite_swarm",
+    "jaymosnanites:swarm_sting",
+    "jaymosnanites:swarm_sting_by",
+    "jaymosnanites:grapple_squeeze",
+    "jaymosnanites:grapple_squeeze_by"
   ]
 }

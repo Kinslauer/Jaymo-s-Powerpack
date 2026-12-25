@@ -103,10 +103,11 @@ public final class ShipPlans {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.too_long", Ship.LONGEST));
 				return null;
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
+			// (joined as she casts off: face to face, or at an edge or a corner if it isn't the ground, Ship#AROUND)
+			for (int i = 0; i < Ship.AROUND.length; i++) {
+				BlockPos q = p.offset(Ship.AROUND[i]);
 				BlockState there = level.getBlockState(q);
-				if (seen.add(q.asLong()) && Ship.part(there)) {
+				if (!seen.contains(q.asLong()) && Ship.part(there) && (i < Ship.FACES || Ship.cornerPart(level, q, there)) && seen.add(q.asLong())) {
 					if (there.getBlock() instanceof ShipFrameBlock) {
 						player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.finish_frame"));
 						return null;
@@ -128,7 +129,7 @@ public final class ShipPlans {
 		for (BlockPos p : found) {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos q = p.relative(d);
-				if (!mine.contains(q.asLong()) && level.getFluidState(q).is(FluidTags.WATER)) {
+				if (!mine.contains(q.asLong()) && LavaSea.sea(level.getFluidState(q))) {
 					sea = Math.max(sea, q.getY());
 				}
 			}
@@ -379,7 +380,7 @@ public final class ShipPlans {
 				return InteractionResult.PASS;
 			}
 			BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-			if (hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
+			if (hit.getType() != HitResult.Type.BLOCK || !LavaSea.sea(level.getFluidState(hit.getBlockPos()))) {
 				if (player instanceof ServerPlayer p) {
 					p.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.kit_on_water"));
 				}

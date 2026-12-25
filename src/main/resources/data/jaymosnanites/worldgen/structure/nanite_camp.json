@@ -1,0 +1,7 @@
+{
+	"type": "jaymosnanites:nanite_camp",
+	"biomes": "#jaymosnanites:has_structure/nanite_camp",
+	"step": "surface_structures",
+	"spawn_overrides": {},
+	"terrain_adaptation": "beard_thin"
+}

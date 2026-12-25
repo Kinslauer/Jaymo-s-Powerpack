@@ -256,7 +256,11 @@ public final class Hurricanes {
 			return;
 		}
 		BlockPos top = HighGround.seek(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z)), random);
-		BlockPos rod = HighGround.rod(level, top);
+		BlockPos host = com.jaymoskingdoms.PowersCompat.rodHost(level, top); // (a nanite host with a lightning rod inside them)
+		if (host != null) {
+			top = host;
+		}
+		BlockPos rod = host != null ? null : HighGround.rod(level, top);
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
 		if (bolt != null) {
 			bolt.addTag(Storms.BOLT_TAG);

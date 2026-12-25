@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A long ship's guns, served by her pillagers (Andy, 2026-11-26: "if you cant get the pillagers to man that, cannons and
+ * A pillagers' ship's guns (a long ship's, or Towns and Towers' own), served by her pillagers (Andy, 2026-11-26: "if you cant get the pillagers to man that, cannons and
  * all, then give it to the pirates"). The guns are set in her rails when she's made ({@link SeaSites#guns}), each with a
  * barrel of powder and round shot behind its breech. Wherever an illager stands by a gun (Moog's own crew, or the camp
  * that has moved in aboard her), he lays it on his foe, or on the nearest player in its arc, loads it out of that barrel

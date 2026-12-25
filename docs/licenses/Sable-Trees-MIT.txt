@@ -1,8 +1,8 @@
 Sable Trees: Physics Tree Felling (mod id sabletrees), by Snissac
 https://www.curseforge.com/minecraft/mc-mods/sable-trees
 
-Used in Jaymo's Kingdoms and Jaymo's Powers: its log hook item texture (kingdoms textures/item/iron_log_hook.png,
-crude_log_hook.png, the crude one tinted in its items file) and its hook head texture (Powers
+Used in Jaymo's Kingdoms and Jaymo's Powers: its log hook item texture (kingdoms textures/item/iron_log_hook.png;
+crude_log_hook.png is now our own, drawn by tools/crude_log_hook_art.py) and its hook head texture (Powers
 textures/item/tinkering/weapon_part/log_hook_head_iron.png and _stone.png). Its ideas (trunk rot, wax, log hooks,
 rooted stumps, lightning felling) are rebuilt as our own code; none of its code is used.
 

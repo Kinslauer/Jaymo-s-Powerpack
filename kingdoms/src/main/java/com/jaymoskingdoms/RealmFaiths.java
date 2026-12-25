@@ -63,7 +63,7 @@ public final class RealmFaiths {
 		if (f == null || f.type() == FactionType.BARBARIAN) {
 			return null;
 		}
-		if (GreatWars.creed(server, f) == GreatWars.Creed.FAITH || Tempers.of(f) == Tempers.Temper.NOBLE_TYRANT) {
+		if (FarRealms.truth(server, f) || GreatWars.creed(server, f) == GreatWars.Creed.FAITH || Tempers.of(f) == Tempers.Temper.NOBLE_TYRANT) {
 			// (Andy's noble tyrant, q13) he keeps The Truth, whatever his realm's creed
 			return Patron.TRUTH;
 		}

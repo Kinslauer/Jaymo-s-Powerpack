@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import com.jaymospowers.power.nanite.NanoSounds;
+import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
 import com.jaymospowers.power.nanite.form.NanoState;
@@ -251,7 +252,7 @@ public final class SuitEnchanting {
 
 	/**
 	 * Experience picked up, with Mending switched on on the suit's hands (where tools have to be earned, so the hand copies
-	 * the tools and swords you carry): it mends one of those that's worn, two points of wear for each point of experience,
+	 * the tools and swords you carry, or have inside your nanites): it mends one of those that's worn, two points of wear for each point of experience,
 	 * the way Mending does. Returns the experience left over.
 	 */
 	public static int mend(final ServerPlayer player, final int amount) {
@@ -265,10 +266,18 @@ public final class SuitEnchanting {
 		final java.util.List<ItemStack> worn = new java.util.ArrayList<>();
 		for (int slot = 0; slot < net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE; slot++) {
 			final ItemStack stack = player.getInventory().getItem(slot);
-			if (stack.isDamaged() && (stack.is(net.minecraft.tags.ItemTags.PICKAXES) || stack.is(net.minecraft.tags.ItemTags.AXES)
+			if (stack.isDamaged() && !InsideHand.is(stack) && (stack.is(net.minecraft.tags.ItemTags.PICKAXES) || stack.is(net.minecraft.tags.ItemTags.AXES)
 				|| stack.is(net.minecraft.tags.ItemTags.SHOVELS) || stack.is(net.minecraft.tags.ItemTags.HOES) || stack.is(net.minecraft.tags.ItemTags.SWORDS)
 				|| stack.is(Items.SHEARS))) {
 				worn.add(stack);
+			}
+		}
+		final com.jaymospowers.power.nanite.form.Inside inside = com.jaymospowers.power.nanite.form.Inside.of(player);
+		final int out = InsideHand.out(player);
+		for (com.jaymospowers.power.nanite.form.InsideKind kind : com.jaymospowers.power.nanite.form.InsideKind.values()) {
+			// (one formed in a hand is mended there, by its own Mending)
+			if (inside.get(kind).isDamaged() && (out & 1 << kind.ordinal()) == 0) {
+				worn.add(inside.get(kind));
 			}
 		}
 		if (worn.isEmpty()) {
@@ -278,13 +287,47 @@ public final class SuitEnchanting {
 		final int repair = amount * 2;
 		final int mended = Math.min(repair, tool.getDamageValue());
 		tool.setDamageValue(tool.getDamageValue() - mended);
+		if (inside.holds(tool)) {
+			InsideServer.touched(player);
+		}
 		return amount - mended * amount / repair;
+	}
+
+	/** Energy for each point of experience Mending turns into energy. */
+	public static final float ENERGY_PER_POINT = 2.0F;
+
+	/**
+	 * Experience picked up with Mending on the suit's hands, after it has mended what it can: while your energy isn't full,
+	 * half of what's left tops it up, {@link #ENERGY_PER_POINT} for each point (Nanotech Body's; Andy's pick u4). In a fight
+	 * too: that's where it's spent. Returns the experience left over.
+	 */
+	public static int mendEnergy(final ServerPlayer player, final int amount) {
+		if (amount <= 0 || !EnergyRules.fair(player) || !NanoAttachments.get(player).absorbed()
+			|| SuitEnchants.level(player, SuitEnchants.Part.HANDS, net.minecraft.world.item.enchantment.Enchantments.MENDING) <= 0
+			|| com.jaymospowers.power.nanite.unbound.Unbound.on(player)) {
+			return amount;
+		}
+		final float energy = NanoAttachments.energy(player);
+		final float most = EnergyRules.max(player);
+		if (energy >= most) {
+			return amount;
+		}
+		// (an odd point goes one way or the other, so small orbs don't all go to energy)
+		final int half = amount / 2 + (amount % 2 == 1 && player.getRandom().nextBoolean() ? 1 : 0);
+		final int used = Math.min(half, (int) Math.ceil((most - energy) / ENERGY_PER_POINT));
+		NanoAttachments.setEnergy(player, Math.min(most, energy + used * ENERGY_PER_POINT));
+		return amount - used;
 	}
 
 	// ------------------------------------------------------------------ in and out with the Nanites item
 
-	/** Absorbing Nanites: what's on them goes into the suit (what was switched off when they came out stays off). */
+	/** Absorbing Nanites: what they've grown comes with them, and what they carry, and what's on them goes into the suit (what was switched off when they came out stays off). */
 	public static void absorbed(final ServerPlayer player, final ItemStack nanites) {
+		final Integer grown = nanites.get(NanoItems.UPGRADES);
+		if (grown != null) {
+			player.setAttached(NanoAttachments.UPGRADES, grown);
+		}
+		InsideServer.absorbed(player, nanites);
 		final ItemEnchantments on = SuitEnchants.of(nanites);
 		if (!on.isEmpty()) {
 			final SuitEnchants.Soaked soaked = SuitEnchants.soak(player, on, SuitEnchants.offOn(nanites));
@@ -298,9 +341,13 @@ public final class SuitEnchanting {
 		}
 	}
 
-	/** Taking your nanites out: the Nanites item, carrying the suit's enchantments, which ones are off too (the suit has none left). */
+	/** Taking your nanites out: the Nanites item, carrying what they've grown, the suit's enchantments, which ones are off too (the suit has none left), and whatever inside them stays with them. */
 	public static ItemStack expelled(final ServerPlayer player) {
 		final ItemStack nanites = new ItemStack(NanoItems.NANITES);
+		final Integer grown = player.removeAttached(NanoAttachments.UPGRADES);
+		if (grown != null && grown != 0) {
+			nanites.set(NanoItems.UPGRADES, grown);
+		}
 		final ItemEnchantments enchantments = SuitEnchants.of(player);
 		if (!enchantments.isEmpty()) {
 			nanites.set(DataComponents.ENCHANTMENTS, enchantments);
@@ -311,6 +358,7 @@ public final class SuitEnchanting {
 			SuitEnchants.set(player, ItemEnchantments.EMPTY);
 			SuitEnchants.setOff(player, java.util.List.of());
 		}
+		InsideServer.out(player, nanites);
 		return nanites;
 	}
 }

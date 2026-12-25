@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:rust_factory",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:kept_to",
+    "world_of": "#minecraft:is_badlands",
+    "of": {
+      "type": "minecraft:random_spread",
+      "spacing": 48,
+      "separation": 19,
+      "salt": 1224180118
+    }
+  }
+}

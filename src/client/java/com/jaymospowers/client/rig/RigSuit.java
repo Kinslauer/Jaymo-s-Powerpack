@@ -132,6 +132,8 @@ public final class RigSuit {
 	 * (SuitRules' bits), so the suit's flat nanite armour leaves those slots to the plates.
 	 */
 	public static final RenderStateDataKey<int[]> POURED = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_poured");
+	/** The suit's look (Looks, packed), when every plate shown is the nanite suit's: its chest light, eyes and pattern are painted on ({@link RigNanoSheets}). */
+	private static final RenderStateDataKey<Integer> NANO_LOOK = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_nano_look");
 
 	/**
 	 * (Andy 2026-12-10, "the nanite suit clips with the bandages when you crouch and move") The armour slots (SuitRules'
@@ -307,10 +309,14 @@ public final class RigSuit {
 	/**
 	 * The nanite suit is up and builds this piece's slot (left empty of real armour, see SuitRules.built): its plates pour
 	 * out of the body as the Rig's layered plates (Andy's nanite pick D1), drawn here in place of the suit's flat armour
-	 * (NaniteArmor skips what {@link #POURED} names).
+	 * (NaniteArmor skips what {@link #POURED} names). Wild nanites never pour them: they dress a host in their own black,
+	 * veined suit (WildSuitLook), and these would cover it.
 	 */
 	private static boolean poured(Player player, Rig.Piece piece) {
-		if (Rig.wears(player, piece) || !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).suited()) {
+		if (Rig.wears(player, piece) || !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).suited()
+			|| com.jaymospowers.power.nanite.wild.WildNanites.wild(player)
+			// (one of the suit's flat styles picked: NaniteArmor draws those)
+			|| com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(player)) != com.jaymospowers.power.nanite.form.Looks.LAYERED) {
 			return false;
 		}
 		return (com.jaymospowers.power.nanite.form.SuitRules.built(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(piece.slot)) != 0;
@@ -321,6 +327,7 @@ public final class RigSuit {
 		if (level == null) {
 			TRACKS.clear();
 			FACES.clear();
+			RigNanoSheets.clear();
 			return;
 		}
 		long now = level.getGameTime();
@@ -419,6 +426,7 @@ public final class RigSuit {
 		state.setData(RigBackClient.BACK, null);
 		state.setData(RigOctoClient.ARMS, null);
 		state.setData(POURED, null);
+		state.setData(NANO_LOOK, null);
 		if (!(entity instanceof Player player)) {
 			return;
 		}
@@ -544,6 +552,7 @@ public final class RigSuit {
 		}
 		state.setData(AGES, ages);
 		state.setData(POURED, ages == null || poured == 0 ? null : new int[] {poured, slots});
+		state.setData(NANO_LOOK, ages == null || poured == 0 || frame != null || preview ? null : com.jaymospowers.power.nanite.form.Looks.of(player));
 		state.setData(REACTOR, reactor ? Boolean.TRUE : null);
 		state.setData(OVER, reactor && RigOctoClient.overArmour(player) ? Boolean.TRUE : null);
 		state.setData(FRAME, ages == null || frame == null ? null : frame.ordinal());
@@ -833,14 +842,17 @@ public final class RigSuit {
 			int[] colors = state.getData(COLORS);
 			Integer frameIndex = state.getData(FRAME);
 			int frame = frameIndex == null ? 0 : Mth.clamp(frameIndex, 0, TEXTURES.length - 1);
+			// the nanite suit's own chest light, eyes and pattern, if they picked any
+			Integer look = state.getData(NANO_LOOK);
+			RigNanoSheets.Sheets nano = look == null ? null : RigNanoSheets.of(look);
 			if (colors == null || same(colors)) {
 				int paint = colors == null ? -1 : colors[0];
-				renderColoredCutoutModel(suit, plates(frame, paint), poseStack, collector, lightCoords, state, tint(paint), 1);
+				renderColoredCutoutModel(suit, nano != null && paint >= 0 ? nano.plates() : plates(frame, paint), poseStack, collector, lightCoords, state, tint(paint), 1);
 			} else {
 				// dyed piece by piece: each piece's plates in its own colour
 				Suit[] parts = slimArms ? this.slimParts : this.wideParts;
 				for (int i = 0; i < parts.length; i++) {
-					renderColoredCutoutModel(parts[i], plates(frame, colors[i]), poseStack, collector, lightCoords, state, tint(colors[i]), 1);
+					renderColoredCutoutModel(parts[i], nano != null && colors[i] >= 0 ? nano.plates() : plates(frame, colors[i]), poseStack, collector, lightCoords, state, tint(colors[i]), 1);
 				}
 			}
 			Integer under = state.getData(UNDER);
@@ -858,7 +870,7 @@ public final class RigSuit {
 			Integer glow = state.getData(GLOW);
 			Integer lights = state.getData(LIGHTS);
 			// the lights: the frame's own glow, or every light in the colour the Forge gave them
-			Identifier glowSheet = lights == null ? GLOW_TEXTURES[frame] : LIGHTS_TEXTURE;
+			Identifier glowSheet = lights == null ? GLOW_TEXTURES[frame] : nano != null ? nano.lights() : LIGHTS_TEXTURE;
 			int glowFull = lights == null ? 0xFFFFFFFF : tint(lights);
 			collector.order(1).submitModel(suit, state, poseStack, RenderTypes.eyes(glowSheet), lightCoords, OverlayTexture.NO_OVERLAY,
 				glow == null ? glowFull : lit(glowFull, glow), null, 0);

@@ -47,12 +47,13 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Only the mark's pixels are painted (the rest of the picture is clear), so the blood coat ({@code BloodCoatLayer}) and the
  * skin show through everywhere else; each mark pixel is the skin's own pixel with the mark mixed in.
- * <p>A cut seared by silver ({@link com.jaymospowers.combat.SilverSear}) or a hot blade ({@link com.jaymospowers.combat.FireSear}) is painted charred, with a burnt rim and nothing
+ * <p>A cut seared by silver ({@link com.jaymospowers.core.damage.SilverSear}) or a hot blade ({@link com.jaymospowers.core.damage.FireSear}) is painted charred, with a burnt rim and nothing
  * showing under it, and while it is fresh its line glows: a second picture of only that cut's line, drawn lit (the eyes
  * render type, so it adds light and shows in the dark), white-hot at first, cooling through orange to a dull red ember,
- * flickering as it goes, until only the char is left ({@link com.jaymospowers.combat.SilverSear#GLOW_TICKS}).
+ * flickering as it goes, until only the char is left ({@link com.jaymospowers.core.damage.SilverSear#GLOW_TICKS}).
  */
 public final class WoundMarksLayer {
+
 	static final RenderStateDataKey<Marked> KEY = RenderStateDataKey.create(() -> "jaymospowers:wound_marks");
 	/** How many fade steps a mark goes through. */
 	static final int STAGES = 4;
@@ -81,6 +82,8 @@ public final class WoundMarksLayer {
 	static final int INSIDES_STAGE = 3;
 	/** Lasting scars: a burn's shine, frostbitten grey and dead black-blue, a lightning fern, hollows, an empty socket. */
 	static final int BURN_SHINE = 0xE2A79C, FROST_GREY = 0x6E7480, FROST_DEAD = 0x2E3440, FERN = 0xB0574C, HOLLOW = 0x4A342E, SOCKET = 0x1E1412;
+	/** A rope's or a shackle's mark: the raw line it wore, the scab along it, and the sore skin either side. */
+	static final int CHAFE_RAW = 0x9C3B34, CHAFE_SCAB = 0x5C2420, CHAFE_SORE = 0xC47A6C;
 	/** A seared cut: the char along its middle and the burnt rim either side. */
 	static final int SEAR_CHAR = 0x1A1210, SEAR_RIM = 0x7A3818;
 	/** A seared cut's glow as it cools: white-hot, orange, ember red (then nothing), and where along its cooling each is reached. */
@@ -168,7 +171,7 @@ public final class WoundMarksLayer {
 		for (int i = 0; i < heat.length; i++) {
 			WoundMarks.Mark mark = marks.get(i);
 			if (mark.isSeared()) {
-				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / com.jaymospowers.combat.SilverSear.GLOW_TICKS, 0.0F, 1.0F);
+				heat[i] = Mth.clamp(1.0F - (now - mark.laid() + partial) / com.jaymospowers.core.damage.SilverSear.GLOW_TICKS, 0.0F, 1.0F);
 			}
 		}
 		int blood = BladeBlood.color(entity);
@@ -458,7 +461,8 @@ public final class WoundMarksLayer {
 		 * puckered pink patches down the right arm, across the left cheek and over a flank; frostbite as dead grey-blue
 		 * finger ends and toes; lightning as the branching fern it leaves, from the right shoulder down the arm and over the
 		 * chest; wasting as hollowed eyes and ribs showing; crushed ribs as an old yellowed dent on the left side; a lost eye
-		 * (carved out, or one struck out) as a dark scarred socket with a seam across it.
+		 * (carved out, or one struck out) as a dark scarred socket with a seam across it; a rope's or shackle's marks as a raw
+		 * ring round both wrists or the right ankle.
 		 */
 		void scars(int bits) {
 			java.util.Random random = new java.util.Random(0x5CA25L);
@@ -525,12 +529,41 @@ public final class WoundMarksLayer {
 					}
 				}
 			}
+			if ((bits & 1 << Scars.Kind.ROPED_WRISTS.ordinal()) != 0) {
+				this.chafe(BodyPart.RIGHT_ARM, 8, random);
+				this.chafe(BodyPart.LEFT_ARM, 8, random);
+			}
+			if ((bits & 1 << Scars.Kind.SHACKLED_ANKLE.ordinal()) != 0) {
+				this.chafe(BodyPart.RIGHT_LEG, 9, random);
+			}
 			boolean carved = (bits & 1 << Scars.Kind.CARVED_EYES.ordinal()) != 0;
 			if (carved || (bits & 1 << Scars.Kind.RIGHT_EYE.ordinal()) != 0) {
 				this.socket(1);
 			}
 			if (carved || (bits & 1 << Scars.Kind.LEFT_EYE.ordinal()) != 0) {
 				this.socket(5);
+			}
+		}
+
+		/** What a rope or a shackle wore round {@code limb}, {@code row} rows down it: a raw, scabbed line with sore skin either side. */
+		private void chafe(BodyPart limb, int row, java.util.Random random) {
+			for (int side : new int[] {WoundMarks.FRONT, WoundMarks.LEFT, WoundMarks.RIGHT, WoundMarks.BACK}) {
+				int[] r = rect(limb, side);
+				if (r == null) {
+					continue;
+				}
+				int top = (r[1] + row) * this.unit;
+				for (int px = r[0] * this.unit; px < (r[0] + r[2]) * this.unit; px++) {
+					for (int py = top; py < top + this.unit; py++) {
+						this.dot(px, py, random.nextInt(3) == 0 ? CHAFE_SCAB : CHAFE_RAW, 0.6F, r);
+						if (random.nextInt(4) != 0) {
+							this.dot(px, py - this.unit, CHAFE_SORE, 0.3F, r);
+						}
+						if (random.nextInt(4) != 0) {
+							this.dot(px, py + this.unit, CHAFE_SORE, 0.3F, r);
+						}
+					}
+				}
 			}
 		}
 

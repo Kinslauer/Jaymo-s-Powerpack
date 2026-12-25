@@ -1,7 +1,6 @@
 package com.jaymospowers.client.freerun;
 
 import com.jaymospowers.client.LedgeClient;
-import com.jaymospowers.client.combat.GuardKeyClient;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.freerun.WallSlide;
 import com.jaymospowers.freerun.WeaponStab;
@@ -52,7 +51,7 @@ public final class WeaponStabClient {
 	}
 
 	private static boolean triggerHeld(Minecraft minecraft) {
-		return minecraft.options.keyUse.isDown() || GuardKeyClient.down();
+		return minecraft.options.keyUse.isDown() || com.jaymospowers.client.fight.GuardKeyClient.down();
 	}
 
 	/** Free to bite: no screen, a blade in hand, falling, and no other freerun move under way. */

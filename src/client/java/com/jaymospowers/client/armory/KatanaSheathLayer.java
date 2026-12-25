@@ -2,8 +2,6 @@ package com.jaymospowers.client.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.Dismembered;
-import com.jaymospowers.combat.Grip;
-import com.jaymospowers.combat.KatanaForms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Map;
@@ -75,7 +73,7 @@ public final class KatanaSheathLayer {
 	public static void extract(LivingEntity entity, HumanoidRenderState state) {
 		state.setData(KEY, null);
 		ItemStack main = entity.getMainHandItem();
-		if (!KatanaForms.isKatana(main)) {
+		if (!com.jaymospowers.power.darktide.DarktideWeapons.isKatana(main)) {
 			return;
 		}
 		boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
@@ -83,7 +81,7 @@ public final class KatanaSheathLayer {
 		if ((right ? state.rightHandItemStack : state.leftHandItemStack).isEmpty()) {
 			return;
 		}
-		boolean home = !Grip.twoHanded(entity) && home(entity);
+		boolean home = !false && home(entity);
 		ItemStack saya = new ItemStack(Items.STICK);
 		saya.set(DataComponents.ITEM_MODEL, home ? SHEATHED_MODEL : EMPTY_MODEL);
 		ItemStackRenderState shown = new ItemStackRenderState();
@@ -114,7 +112,7 @@ public final class KatanaSheathLayer {
 			return false;
 		}
 		if (entity instanceof Player player) {
-			return KatanaForms.sheathed(player);
+			return false;
 		}
 		long now = entity.level().getGameTime();
 		if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive()) {

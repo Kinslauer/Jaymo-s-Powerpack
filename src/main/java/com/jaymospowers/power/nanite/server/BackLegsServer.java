@@ -439,7 +439,7 @@ public final class BackLegsServer {
 		if (player.isAlliedTo(target)) {
 			return false;
 		}
-		return com.jaymospowers.combat.StrayBlows.fighting(player, target) || target instanceof Enemy;
+		return com.jaymospowers.core.damage.Foes.fighting(player, target) || target instanceof Enemy;
 	}
 
 	/** Whether the all-out goes for {@code e} (x5: "only ever goes for hostiles"): a monster, or something after you. */
@@ -488,7 +488,7 @@ public final class BackLegsServer {
 				legs.tugPulls = 0;
 				legs.tugTarget = -1;
 			}
-		} else if (!(target instanceof Player) || com.jaymospowers.combat.StrayBlows.fighting(player, target)) {
+		} else if (!(target instanceof Player) || com.jaymospowers.core.damage.Foes.fighting(player, target)) {
 			// nothing in its hands: they drag it closer (a big beast barely moves)
 			final Vec3 toward = player.position().subtract(target.position());
 			final double dist = toward.length();
@@ -653,7 +653,7 @@ public final class BackLegsServer {
 	 * opens, and the legs burst out by themselves to save you. True when it happened (it only happens once each, the six
 	 * at least a day after the four, and only to a nanite host).
 	 */
-	public static boolean crisis(final ServerPlayer player, final int bit, final Rescue rescue) {
+	public static boolean crisis(final ServerPlayer player, final long bit, final Rescue rescue) {
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.absorbed() || player.isCreative() || player.isSpectator() || NanoOpening.open(player, bit)) {
 			return false;

@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/seeded",
+	"display": {
+		"icon": {
+			"id": "minecraft:emerald"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.trader_in_the_know"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.trader_in_the_know.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

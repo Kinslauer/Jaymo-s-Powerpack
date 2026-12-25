@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:cinder_bronze_ingot",
+  "material": "jaymospowers:cinder_bronze",
+  "needed": 1,
+  "value": 1
+}

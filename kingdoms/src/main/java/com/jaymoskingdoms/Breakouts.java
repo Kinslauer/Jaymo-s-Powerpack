@@ -310,13 +310,14 @@ final class Breakouts {
 		player.removeAttached(Hearings.HELD);
 		// (0.7.419) a road deed: out of the cells before the sentence was done
 		Deeds.done(player, "cells.broke");
+		PlayerStory.add(player, PlayerStory.Kind.BROKE_OUT, "", f);
 		Karma.malice(player, Karma.ESCAPE, "escape");
 		// (0.7.418) a life's aim: out of the cells instead of serving
 		LifeAims.brokeOut(player, jail.until());
 		long now = level.getGameTime();
 		Long paid = BRIBED.remove(player.getUUID());
 		long notBefore = paid != null && paid > now ? now + BRIBED_DELAY : now;
-		Slip slip = new Slip(f.id(), jail.cell(), held, now, notBefore, false, player.getName().getString(), false);
+		Slip slip = new Slip(f.id(), jail.cell(), held, now, notBefore, false, CharacterNames.nameOf(player).getString(), false);
 		putSlip(level.getServer(), player.getUUID(), slip);
 		Mob seer = seenBy(level, f, player);
 		if (seer != null) {

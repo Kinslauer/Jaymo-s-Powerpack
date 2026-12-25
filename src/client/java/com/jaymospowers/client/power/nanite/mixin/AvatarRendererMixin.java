@@ -61,6 +61,17 @@ public abstract class AvatarRendererMixin {
 			: rise != 0.0 ? original.add(0.0, rise, 0.0) : original;
 	}
 
+	/** Hanging from the grapple arm's strand: the whole body leans along it, from its hands (see GrappleLook.lean). */
+	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("HEAD"))
+	private void nanotech$hangFromStrand(final AvatarRenderState state, final PoseStack poseStack, final float bodyRot, final float scale, final CallbackInfo ci) {
+		final org.joml.Vector3f lean = ((FabricRenderState) state).getData(CloudRegistry.LEAN);
+		if (lean != null) {
+			poseStack.translate(0.0F, (float) com.jaymospowers.power.nanite.form.GrappleRules.HANDS, 0.0F);
+			poseStack.rotate(com.jaymospowers.client.power.nanite.look.GrappleLook.turn(lean));
+			poseStack.translate(0.0F, (float) -com.jaymospowers.power.nanite.form.GrappleRules.HANDS, 0.0F);
+		}
+	}
+
 	/** How much of the view's catching up on a step the body does too (all of it would sink its feet into the ledge). */
 	@org.spongepowered.asm.mixin.Unique
 	private static final double FLOW_BODY = 0.0;
@@ -120,6 +131,13 @@ public abstract class AvatarRendererMixin {
 			original.call(collector, arm, poseStack, renderType, light, overlay, uvMapping);
 			return;
 		}
+		// a wild host's suit (Andy's nanite mob pick f6): your arm in it, once it has poured that far
+		final boolean wild = com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
+		if (wild && com.jaymospowers.client.power.nanite.look.WildSuitLook.firstPersonArm(player, arm,
+			arm == ((AvatarRenderer<?>) (Object) this).getModel().rightArm || arm == ((AvatarRenderer<?>) (Object) this).getModel().rightSleeve,
+			poseStack, collector, light)) {
+			return;
+		}
 		final float time = VoxelSubmit.clockTicks();
 		final TileTextures.Tiles tiles = TileTextures.of(skinTexture);
 		final float halfU = tiles != null ? tiles.halfU() : 0.0F;
@@ -127,23 +145,30 @@ public abstract class AvatarRendererMixin {
 		final ModelPart mainArm = ((AvatarRenderer<?>) (Object) this).getModel().getArm(toolPose.left() ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
 		final VoxelRenderer.Tool tool = toolPose.any() && arm == mainArm ? new VoxelRenderer.Tool(arm, toolPose, true, true) : null;
 		// suited up: your arm's cubes are plates too
-		final SuitRenderer.Frame suit = SuitRenderer.arm(((AvatarRenderer<?>) (Object) this).getModel(), SuitLook.update(player), skinTexture);
+		// (never the Rig plates on a wild host)
+		final SuitRenderer.Frame suit = SuitRenderer.arm(((AvatarRenderer<?>) (Object) this).getModel(), wild ? SuitLook.Pose.OFF : SuitLook.update(player), skinTexture);
 		// your decoy is out: your arm is see-through too (half its cubes away, and no dark inside)
 		final float splitOff = com.jaymospowers.power.nanite.form.DecoyRules.out(player) ? 0.5F : 0.0F;
+		// (chilled: frosty blue; in a lava shell: glowing hot)
+		final float frost = com.jaymospowers.client.power.nanite.look.ChillLook.frost(NanoAttachments.get(player));
+		final float heat = com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(player.getId());
+		final int armColor = com.jaymospowers.client.power.nanite.look.LavaShellLook.hot(com.jaymospowers.client.power.nanite.look.ChillLook.frosted(-1, frost), heat);
+		final int armOverlay = com.jaymospowers.client.power.nanite.look.ChillLook.frostOverlay(overlay, frost);
+		final int armLight = com.jaymospowers.client.power.nanite.look.LavaShellLook.light(light, heat);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tiles != null ? tiles.id() : skinTexture), (pose, buffer) -> {
 			final PoseStack armPose = new PoseStack();
 			armPose.last().set(pose);
 			SuitRenderer.begin(suit, pose);
 			VoxelRenderer.splitOff = splitOff;
 			try {
-				VoxelRenderer.renderPart(arm, armPose, buffer, light, overlay, -1, time, 1.0F, halfU, halfV, new VoxelLevels.Detail(skinTexture, 0, 1.0F), tool, 0);
+				VoxelRenderer.renderPart(arm, armPose, buffer, armLight, armOverlay, armColor, time, 1.0F, halfU, halfV, new VoxelLevels.Detail(skinTexture, 0, 1.0F), tool, 0);
 			} finally {
 				VoxelRenderer.splitOff = 0.0F;
 			}
 			SuitRenderer.end();
 		});
 		if (suit != null) {
-			final TileTextures.Tiles plain = TileTextures.white();
+			final TileTextures.Tiles plain = TileTextures.white(suit.style());
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(plain != null ? plain.id() : CloudDraw.WHITE), (pose, buffer) -> {
 				final PoseStack armPose = new PoseStack();
 				armPose.last().set(pose);
@@ -159,8 +184,9 @@ public abstract class AvatarRendererMixin {
 		}
 		final net.minecraft.client.player.LocalPlayer self = Minecraft.getInstance().player;
 		final BodyGlow glow = (self != null && NanoAttachments.get(self).suited()
-			? BodyGlow.steady(time / 20.0F).withTint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(com.jaymospowers.power.nanite.form.SuitColors.of(self))))
-			: BodyGlow.steady(time / 20.0F)).withEnergy(BodyGlow.energyLight(energy, time / 20.0F, player.getId()));
+			? BodyGlow.steady(time / 20.0F).withTint(com.jaymospowers.power.nanite.form.SuitColors.lightPaint(com.jaymospowers.power.nanite.form.SuitColors.of(self),
+				com.jaymospowers.power.nanite.form.Looks.style(com.jaymospowers.power.nanite.form.Looks.of(self))))
+			: BodyGlow.steady(time / 20.0F)).withEnergy(BodyGlow.energyLight(energy, time / 20.0F, player.getId())).molten(heat);
 		if (glow.any()) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
 				final PoseStack armPose = new PoseStack();
@@ -235,18 +261,33 @@ public abstract class AvatarRendererMixin {
 		((FabricRenderState) state).setData(CloudRegistry.NANO, nano);
 		final ToolLook.Pose tool = ToolLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.TOOL, tool);
+		// what's inside you shows on your body, and a thing still printing in a hand isn't drawn there until it's done
+		((FabricRenderState) state).setData(CloudRegistry.INSIDE, com.jaymospowers.client.power.nanite.look.InsideOnBody.of(player, tool));
+		if (com.jaymospowers.client.power.nanite.look.TakeLook.hidesHeld(player, false)) {
+			(player.getMainArm() == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
+		}
+		if (com.jaymospowers.client.power.nanite.look.TakeLook.hidesHeld(player, true)) {
+			(player.getMainArm() == HumanoidArm.RIGHT ? state.leftHandItemState : state.rightHandItemState).clear();
+		}
 		final SuitLook.Pose suitPose = SuitLook.update(player);
 		// a copied skin: the change runs down the body when it happens
 		final com.jaymospowers.client.power.nanite.look.MimicLook.Sweep sweep =
 			com.jaymospowers.client.power.nanite.look.MimicLook.update(player, state.skin.body().texturePath(), partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.MIMIC, sweep);
-		((FabricRenderState) state).setData(CloudRegistry.SUIT, suitPose);
+		// wild nanites wear their own suit, glossy black and veined, never the Rig plates (Andy's nanite mob pick f6, WildSuitLook)
+		final boolean wild = com.jaymospowers.power.nanite.wild.WildNanites.wild(player);
+		((FabricRenderState) state).setData(com.jaymospowers.client.power.nanite.look.WildSuitLook.KEY,
+			wild ? com.jaymospowers.client.power.nanite.look.WildSuitLook.of(player) : null);
+		final com.jaymospowers.power.nanite.wild.WildStrain strain = com.jaymospowers.power.nanite.wild.WildNanites.strain(player);
+		((FabricRenderState) state).setData(CloudRegistry.WILD, strain != null ? strain.color : null);
+		((FabricRenderState) state).setData(CloudRegistry.WILD_ENTRY, strain != null ? com.jaymospowers.power.nanite.wild.WildNanites.entry(player) : null);
+		((FabricRenderState) state).setData(CloudRegistry.SUIT, wild ? SuitLook.Pose.OFF : suitPose);
 		// suited up: a nanite piece in every armor slot left empty (also with the cube look off, as plain armor)
 		((FabricRenderState) state).setData(CloudRegistry.NANITE_ARMOR,
-			suitPose.any() || nano.suited() ? SuitLook.armor(player, suitPose) : 0);
+			!wild && (suitPose.any() || nano.suited()) ? SuitLook.armor(player, suitPose) : 0);
 		// the pieces with suit enchantments on them shimmer, the way enchanted armor glints
 		int glint = 0;
-		if (suitPose.any() || nano.suited()) {
+		if (!wild && (suitPose.any() || nano.suited())) {
 			for (net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment
 				: com.jaymospowers.power.nanite.form.SuitEnchants.active(player, com.jaymospowers.power.nanite.form.SuitEnchants.Part.ARMOR).keySet()) {
 				glint |= com.jaymospowers.power.nanite.form.SuitEnchants.pieces(enchantment);
@@ -255,8 +296,17 @@ public abstract class AvatarRendererMixin {
 		}
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_GLINT, glint);
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_FLASH, com.jaymospowers.client.power.nanite.look.SoakLook.flash(player, partialTicks));
-		((FabricRenderState) state).setData(CloudRegistry.SUIT_HEAT, com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player));
+		((FabricRenderState) state).setData(CloudRegistry.SUIT_HEAT, Math.max(com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player),
+			com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(player.getId())));
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_COLORS, com.jaymospowers.power.nanite.form.SuitColors.of(player));
+		((FabricRenderState) state).setData(CloudRegistry.LOOKS, com.jaymospowers.power.nanite.form.Looks.of(player));
+		// the suit's cape (it takes the place of a cape of the game's own) and its floating companion
+		final com.jaymospowers.client.power.nanite.look.NaniteCape.Drawn cape = com.jaymospowers.client.power.nanite.look.NaniteCape.of(player);
+		((FabricRenderState) state).setData(CloudRegistry.CAPE, cape);
+		if (cape != null) {
+			state.showCape = false;
+		}
+		((FabricRenderState) state).setData(CloudRegistry.COMPANION, com.jaymospowers.client.power.nanite.look.NaniteCompanion.of(player));
 		// on thrusters: lean into the flight (the game's own flying tilt, only as far as the lean has got), legs still
 		final com.jaymospowers.client.power.nanite.look.ThrustLook.Pose thrust = com.jaymospowers.client.power.nanite.look.ThrustLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.THRUST, thrust);
@@ -270,6 +320,7 @@ public abstract class AvatarRendererMixin {
 		// the grapple arm: reaching out to the spot it grabbed
 		final com.jaymospowers.client.power.nanite.look.GrappleLook.Pose grapplePose = com.jaymospowers.client.power.nanite.look.GrappleLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.GRAPPLE, grapplePose);
+		((FabricRenderState) state).setData(CloudRegistry.LEAN, com.jaymospowers.client.power.nanite.look.GrappleLook.lean(player, partialTicks));
 		// a barrage: both arms pounding out ahead
 		((FabricRenderState) state).setData(CloudRegistry.BARRAGE, com.jaymospowers.power.nanite.form.PunchRules.barraging(player)
 			? (float) (player.level().getGameTime() % 24000L) + partialTicks : null);

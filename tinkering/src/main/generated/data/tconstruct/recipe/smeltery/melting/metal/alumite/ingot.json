@@ -1,0 +1,10 @@
+{
+  "type": "tconstruct:melting",
+  "ingredient": "#c:ingots/alumite",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_alumite"
+  },
+  "temperature": 850,
+  "time": 62
+}

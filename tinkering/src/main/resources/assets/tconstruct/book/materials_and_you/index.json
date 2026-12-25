@@ -1,0 +1,129 @@
+[
+  {
+    "name": "intro",
+    "data": "sections/introduction.json",
+    "icon": {
+      "item": "tconstruct:pattern"
+    }
+  },
+  {
+    "name": "melee_harvest_materials",
+    "data": "no-load",
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:melee_harvest",
+        "tier": {
+          "min": 0,
+          "max": 1
+        },
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
+    "icon": {
+      "item": {
+        "item": "tconstruct:tool_binding",
+        "components": {
+          "tconstruct:material": "tconstruct:rock#stone"
+        }
+      }
+    }
+  },
+  {
+    "name": "ranged_materials",
+    "data": "no-load",
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:ranged",
+        "tier": {
+          "min": 0,
+          "max": 1
+        },
+        "predicate": {
+          "type": "mantle:inverted",
+          "inverted_type": "mantle:tag",
+          "tag": "tconstruct:book/distant"
+        }
+      }
+    },
+    "icon": {
+      "item": {
+        "item": "tconstruct:bowstring",
+        "components": {
+          "tconstruct:material": "tconstruct:string"
+        }
+      }
+    }
+  },
+  {
+    "name": "ammo_materials",
+    "data": "no-load",
+    "extraData": {
+      "tconstruct:material_tier": {
+        "type": "tconstruct:ammo",
+        "tag": "tconstruct:book/basic_ammo"
+      }
+    },
+    "icon": {
+      "item": {
+        "item": "tconstruct:arrow_shaft",
+        "components": {
+          "tconstruct:material": "tconstruct:bamboo"
+        }
+      }
+    }
+  },
+  {
+    "name": "tools",
+    "data": "sections/tools.json",
+    "icon": {
+      "item": {
+        "item": "tconstruct:pickaxe",
+        "components": {
+          "tconstruct:materials": [
+            "tconstruct:ui_render#head",
+            "tconstruct:ui_render#handle",
+            "tconstruct:ui_render#extra"
+          ],
+          "tconstruct:display": {}
+        }
+      }
+    }
+  },
+  {
+    "name": "armor",
+    "icon": {
+      "item": "minecraft:carved_pumpkin"
+    },
+    "condition": {
+      "type": "mantle:tag_filled",
+      "registry": "minecraft:item",
+      "tag": "tconstruct:modifiable/book_armor/materials_and_you"
+    },
+    "data": "no-load",
+    "extraData": {
+      "tconstruct:load_tools": {
+        "tag": "tconstruct:modifiable/book_armor/materials_and_you",
+        "path": "armor",
+        "sort": false
+      }
+    }
+  },
+  {
+    "name": "modifiers",
+    "data": "sections/modifiers.json",
+    "icon": {
+      "item": "minecraft:redstone"
+    }
+  },
+  {
+    "name": "further_reading",
+    "data": "sections/furtherreading.json",
+    "icon": {
+      "item": "tconstruct:puny_smelting"
+    }
+  }
+]

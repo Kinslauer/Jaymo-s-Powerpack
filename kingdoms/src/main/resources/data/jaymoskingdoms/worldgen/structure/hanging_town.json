@@ -1,0 +1,67 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/hanging_town",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sky",
+  "footing": "minecraft:air",
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_0_0",
+      "ground": 34,
+      "dx": -49,
+      "dz": -84
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_1_0",
+      "ground": 34,
+      "dx": -1,
+      "dz": -84
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_0_1",
+      "ground": 34,
+      "dx": -49,
+      "dz": -36,
+      "seat": [
+        -56,
+        3,
+        -36,
+        -22,
+        24,
+        -3
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_1_1",
+      "ground": 34,
+      "dx": -1,
+      "dz": -36
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_0_2",
+      "ground": 34,
+      "dx": -49,
+      "dz": 12
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_1_2",
+      "ground": 34,
+      "dx": -1,
+      "dz": 12
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_0_3",
+      "ground": 34,
+      "dx": -49,
+      "dz": 60
+    },
+    {
+      "template": "jaymoskingdoms:download/hanging_town/hanging_town_1_3",
+      "ground": 34,
+      "dx": -1,
+      "dz": 60
+    }
+  ]
+}

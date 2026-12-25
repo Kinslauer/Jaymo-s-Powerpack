@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * (Havens patch 5, spoils) The kings' own weapons. Jaymo's Kingdoms drops a king's iron head when he falls (a goblin
- * king's, an orc king's, the Ogre King's); put together at the Tool Station like any forged weapon
+ * king's, an orc king's, the Ogre King's); put together at the Tinker Station like any forged weapon
  * ({@code tinkering/WeaponParts#KINGS}), it's his weapon in your hands. None is shaped, cast or forged anew.
  * <ul>
  * <li><b>Gutting Hook</b> (goblin king): quick, and each hit hooks the foe a step toward you.</li>

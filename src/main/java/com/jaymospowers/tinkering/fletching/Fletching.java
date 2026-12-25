@@ -4,7 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.tinkering.PartType;
 import com.jaymospowers.tinkering.TinkerMaterial;
 import com.jaymospowers.tinkering.Tinkering;
-import com.jaymospowers.tinkering.ToolPartItem;
 import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.ToolType;
 import java.util.List;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <li>flint + stick + feather: four arrows, as ever;</li>
  * <li>an iron or steel nugget in place of the flint: four iron or steel arrows (harder-hitting, {@link TieredArrowItem});</li>
  * <li>a Tinkers arrow head, shaft or fletching (with flint, sticks and feathers standing in for the rest): a Tinkers arrow
- * ({@code tinkering/ranged/TinkerArrowItem}), four at a time as at the Tool Station;</li>
+ * ({@code tinkering/ranged/TinkerArrowItem}), four at a time as at the Tinker Station;</li>
  * <li>a lingering potion in the potion slot turns the flint arrows it makes into lingering arrows ({@link LingeringArrow}), or
  * dips up to {@link #ARROWS_PER_POTION} plain arrows put in the head slot.</li>
  * <li>a plank in place of the stick makes crossbow bolts ({@code armory/Bolts}, {@link #BOLTS_PER_SET} a set): an iron nugget a
@@ -98,16 +97,16 @@ public final class Fletching {
 
 	public static boolean isHead(ItemStack stack) {
 		return stack.is(Items.FLINT) || stack.is(Items.ARROW) || metalHead(stack) != null || boltKind(stack) != null
-			|| stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.ARROW_HEAD;
+			|| PartType.of(stack) == PartType.ARROW_HEAD;
 	}
 
 	public static boolean isShaft(ItemStack stack) {
 		return stack.is(Items.STICK) || stack.is(net.minecraft.tags.ItemTags.PLANKS) || com.jaymospowers.gear.arrow.Fitting.isHead(stack)
-			|| stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.ARROW_SHAFT;
+			|| PartType.of(stack) == PartType.ARROW_SHAFT;
 	}
 
 	public static boolean isFletching(ItemStack stack) {
-		return stack.is(Items.FEATHER) || stack.getItem() instanceof ToolPartItem part && part.part.kind == PartType.Kind.FLETCHING;
+		return stack.is(Items.FEATHER) || PartType.of(stack) == PartType.FLETCHING;
 	}
 
 	public static boolean isPotion(ItemStack stack) {
@@ -140,13 +139,13 @@ public final class Fletching {
 	}
 
 	/** The Tinkers material of a part, or what a raw flint, stick or feather counts as. */
-	private static @Nullable TinkerMaterial material(ItemStack stack, TinkerMaterial raw, Item rawItem, PartType.Kind kind) {
+	private static @Nullable TinkerMaterial material(ItemStack stack, TinkerMaterial raw, Item rawItem, PartType part) {
 		if (stack.is(rawItem)) {
 			return raw;
 		}
-		if (stack.getItem() instanceof ToolPartItem part && part.part.kind == kind) {
-			TinkerMaterial material = ToolPartItem.material(stack);
-			return material != null && material.makes(kind) ? material : null;
+		if (PartType.of(stack) == part) {
+			TinkerMaterial material = PartType.material(stack);
+			return material != null && material.makes(part) ? material : null;
 		}
 		return null;
 	}
@@ -183,9 +182,9 @@ public final class Fletching {
 			return shaft.is(Items.STICK) && fletching.is(Items.FEATHER) && potion.isEmpty() ? new Craft(new ItemStack(metal, ARROWS_PER_SET), 1, 1, 1, 0)
 				: null;
 		}
-		TinkerMaterial headMaterial = material(head, TinkerMaterial.FLINT, Items.FLINT, PartType.Kind.ARROW_HEAD);
-		TinkerMaterial shaftMaterial = material(shaft, TinkerMaterial.WOOD, Items.STICK, PartType.Kind.ARROW_SHAFT);
-		TinkerMaterial fletchMaterial = material(fletching, TinkerMaterial.FEATHER, Items.FEATHER, PartType.Kind.FLETCHING);
+		TinkerMaterial headMaterial = material(head, TinkerMaterial.FLINT, Items.FLINT, PartType.ARROW_HEAD);
+		TinkerMaterial shaftMaterial = material(shaft, TinkerMaterial.WOOD, Items.STICK, PartType.ARROW_SHAFT);
+		TinkerMaterial fletchMaterial = material(fletching, TinkerMaterial.FEATHER, Items.FEATHER, PartType.FLETCHING);
 		if (headMaterial == null || shaftMaterial == null || fletchMaterial == null) {
 			return null;
 		}
@@ -198,7 +197,7 @@ public final class Fletching {
 			return null;
 		}
 		ItemStack built = ToolStats.build(ToolType.ARROW, List.of(headMaterial, shaftMaterial, fletchMaterial));
-		built.setCount(ToolType.ARROW.ranged.yield());
+		built.setCount(ARROWS_PER_SET);
 		return new Craft(built, 1, 1, 1, 0);
 	}
 

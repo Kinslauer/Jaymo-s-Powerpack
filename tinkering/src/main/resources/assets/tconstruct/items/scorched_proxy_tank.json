@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "tconstruct:tank",
+    "model": "tconstruct:item/scorched_proxy_tank",
+    "gui": "tconstruct:block/foundry/proxy_tank_gui"
+  }
+}

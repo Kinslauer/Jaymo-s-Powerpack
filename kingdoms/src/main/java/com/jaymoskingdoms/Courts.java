@@ -289,7 +289,7 @@ final class Courts {
 		int coming = NEW_LEAST + random.nextInt(NEW_MOST - NEW_LEAST + 1) - Math.min(pleas.size(), NEW_LEAST);
 		List<Matter> open = new ArrayList<>();
 		for (Matter m : Matter.values()) {
-			if (!pending.contains(m.key()) && d.decided().stream().noneMatch(x -> x.matter().equals(m.key()) && today - x.day() < AGAIN_DAYS)) {
+			if ((m != Matter.GUILD_TAX || !SolmereConquests.held(level.getServer(), f.id())) && !pending.contains(m.key()) && d.decided().stream().noneMatch(x -> x.matter().equals(m.key()) && today - x.day() < AGAIN_DAYS)) {
 				open.add(m);
 			}
 		}

@@ -400,7 +400,9 @@ public final class Roads {
 	}
 
 	private static void start(ServerLevel level, Faction a, Faction b) {
-		BlockPos from = Caravans.start(a), to = Caravans.start(b);
+		BlockPos home = Caravans.start(a), away = Caravans.start(b);
+		// (a walled city's road leaves by the gate facing the other town: CityWalls)
+		BlockPos from = CityWalls.gateway(level, home, away), to = CityWalls.gateway(level, away, home);
 		// (the Overworld's own ground in a One Dimension world, its heights moved into the level's: the level's generator
 		// reads the clouds, so a road was planned flat and dry across sea and hill alike)
 		Stacked.Ground ground = Stacked.overworldGround(level);

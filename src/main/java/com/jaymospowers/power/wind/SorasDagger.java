@@ -59,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Sora's Dagger: Wind's weapon, a curved dagger that grows with you over four stages.
  * <ol>
- * <li><b>Iron</b>, forged (0.17.110): a Sora's Dagger Blade with a Tool Handle and a Tool Binding at the Tool Station
+ * <li><b>Iron</b>, forged (0.17.110): a Sora's Dagger Blade with a Tool Handle and a Tool Binding at the Tinker Station
  * ({@link com.jaymospowers.tinkering.WeaponParts}): a quick plain dagger.</li>
  * <li><b>Gilded</b> (smithing: a feather, the dagger, a gold block): the wind follows its edge, more knockback and a
  * puff of air on every hit.</li>

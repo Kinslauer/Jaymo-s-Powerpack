@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 30,
+      "rate": "metal",
+      "tag": "c:molten_gold"
+    }
+  ],
+  "ingredient": "#c:raw_materials/ardite",
+  "rate": "metal",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_ardite"
+  },
+  "temperature": 1000,
+  "time": 99
+}

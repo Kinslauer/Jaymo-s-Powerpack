@@ -77,7 +77,7 @@ public final class FlowRules {
 			return false;
 		}
 		final NanoState state = NanoAttachments.get(player);
-		return state.feature(NanoFeatures.FLOW) && state.form() == NanoForm.HUMAN && !player.isPassenger() && !player.getAbilities().flying
+		return state.feature(NanoFeatures.FLOW) && !state.chilled() && state.form() == NanoForm.HUMAN && !player.isPassenger() && !player.getAbilities().flying
 			&& !player.isSwimming() && !player.isInWater() && !player.isFallFlying() && !player.isSpectator() && !player.onClimbable();
 	}
 
@@ -122,7 +122,7 @@ public final class FlowRules {
 		}
 		final float flow = switch (state.form()) {
 			// (walking your own bridge too: up a ramp of it, every block is a step)
-			case HUMAN, BRIDGE, LEGS -> player.isSprinting() || player.isLocalPlayer() && ledgeTicks >= LEDGE_AFTER ? SPRINT_STEP : WALK_STEP;
+			case HUMAN, BRIDGE, LEGS -> !state.chilled() && (player.isSprinting() || player.isLocalPlayer() && ledgeTicks >= LEDGE_AFTER) ? SPRINT_STEP : WALK_STEP;
 			default -> 0.0F;
 		};
 		return Math.max(original, flow * player.getScale());

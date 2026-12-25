@@ -67,11 +67,9 @@ dependencies {
 	localRuntime "maven.modrinth:epic-structures-villages:hCRa4eFr"
 	// Illager Arena (linked, never edited): its desert arena, which IllagerSites peoples. Only in the dev game.
 	localRuntime "maven.modrinth:illager-arena:fVj7sO1D"
-	// Better Combat (and Player Animation Library, which it needs) are optional: MobCombat gives humanoid mobs its weapon
-	// moves when it's loaded. Compiled against, in the dev game, never required (the same versions as Powers' pack).
-	compileOnly "maven.modrinth:better-combat:8Vyq1h9a"
+	// Player Animation Library: NPCs' poses (PalMobAnimator). Compiled against, in the dev game, never required (the same
+	// version as Powers' pack). Better Combat left the pack on 2026-12-25 (BetterCombatBridge).
 	compileOnly "maven.modrinth:player-animation-library:xJ30QmpE"
-	localRuntime "maven.modrinth:better-combat:8Vyq1h9a"
 	localRuntime "maven.modrinth:player-animation-library:xJ30QmpE"
 	localRuntime "maven.modrinth:cloth-config:26.3.158+fabric"
 	// Entity Model Features (LGPL; EmfWornPose): our worn models (Armory pieces, wizard hats) take the body's Fresh
@@ -87,6 +85,12 @@ dependencies {
 	compileOnly fileTree("../libs") { include "mca-fabric-*.jar" }
 	// and in the dev game, to see its villagers in the test world
 	localRuntime fileTree("../libs") { include "mca-fabric-*.jar" }
+	// Immersive Paintings (GPL-3.0-only, by Conczin; in Powers' pack, shipped unchanged): ImmersiveArt and mixin/paintings tie
+	// its pictures into the art trade. Compiled against the pack's version, never required
+	compileOnly "maven.modrinth:immersive-paintings:KzGBa3Tc"
+	// Immersive Armors (GPL-3.0-only, by Conczin; in Powers' pack, shipped unchanged): client/mixin/armors fits its sets to
+	// the body they're drawn on (ArmourFit). Compiled against the pack's version, never required
+	compileOnly "maven.modrinth:immersive-armors:tHoXDaqe"
 	// Balkon's WeaponMod: Legacy (MIT; WeaponModJavelins): guards throw its javelins when it's loaded. Compiled against the
 	// pack's version, in the dev game (with Architectury, which it needs), never required
 	compileOnly "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.1"
@@ -146,6 +150,9 @@ dependencies {
 	// Xaero's World Map (all rights reserved, thexaero; in Powers' pack): the journal map page's button opens it
 	// (client/XaeroJournalMap). Compiled against the pack's version, never required.
 	compileOnly "maven.modrinth:xaeros-world-map:VM8lNSSM"
+	// Ember's Atlas (Ember's Modding License v2.0, TysonTheEmber; in Powers' pack, which downloads it unchanged): the
+	// journal's map page draws its minimap and opens its world map (client/EmbersJournalMap). Compiled against, never required.
+	compileOnly "maven.modrinth:embers-atlas:9CxTgUnl"
 	// Hold Drop to Throw KKP (all rights reserved, XERRON_77; in Powers' pack): mixin/holddroptothrow routes a hold-Q toss
 	// of the lasso to Lasso.tossFromDrop instead of dropping the item. Compiled against, never required.
 	compileOnly "curse.maven:hold-drop-to-throw-kkp-1812768:9973567"
@@ -159,8 +166,10 @@ def langParts = file("src/main/resources/assets/jaymoskingdoms/lang/parts")
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	def sharedVersion = project.shared_version
+	inputs.property "shared_version", sharedVersion
 	inputs.dir langParts
-	filesMatching("fabric.mod.json") { expand "version": version }
+	filesMatching("fabric.mod.json") { expand "version": version, "shared_version": sharedVersion }
 	exclude "assets/jaymoskingdoms/lang/parts/**"
 	doLast {
 		def merged = new TreeMap()
@@ -189,4 +198,62 @@ java {
 // The pack's licence notice (LICENSE at the repo root) ships in the jar as LICENSE_jaymos.
 jar {
 	from(file("../LICENSE")) { rename { "LICENSE_jaymos" } }
+}
+
+// Game tests for Kingdoms (carrying logs first): gradlew runGametest starts a bare server with Kingdoms and only what it
+// needs (Fabric API, GeckoLib, Villagers Trading Plus, MCA, Player Animation Library, and Powers, Kitchen and Tinkering built from
+// this checkout first: CI builds them before), runs every test in src/gametest (entrypoint "fabric-gametest") and
+// stops, failing if one did. The whole dev pack isn't loaded, so it's quick enough for every PR (pr-checks.yml).
+configurations {
+	gametestMods {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
+}
+dependencies {
+	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
+	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
+	// (Kingdoms starts its MCA hooks whatever's loaded: the pack always has MCA)
+	gametestMods fileTree("../libs") { include "mca-fabric-*.jar" }
+	// Kingdoms' loot and recipes name Powers' and Kitchen's items, so a world can't load without them: Powers and Kitchen as
+	// built from this checkout (the root project's jar, kitchen/'s, else the Kitchen jar in libs/), and what they need
+	// (as the root build's own game tests have it)
+	gametestMods fileTree("../build/libs") { include "jaymos-powers-*.jar"; exclude "*-sources.jar" }
+	// (Jaymo's Tinkering, which Powers needs: tinkering/'s jar)
+	gametestMods fileTree("../tinkering/build/libs") { include "jaymos-tinkering-*.jar"; exclude "*-sources.jar" }
+	gametestMods fileTree("../kitchen/build/libs").isEmpty() ? fileTree("../libs") { include "jaymos-kitchen-*.jar" }
+		: fileTree("../kitchen/build/libs") { include "jaymos-kitchen-*.jar"; exclude "*-sources.jar" }
+	gametestMods "maven.modrinth:balm:26.3.0.3+fabric-26.3"
+	gametestMods "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3"
+	gametestMods "maven.modrinth:trinkets-updated:GjCPLWaf"
+	gametestMods "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2"
+	gametestMods "maven.modrinth:ambient-creatures:sJb88U80"
+	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
+	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
+}
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) + sourceSets.main.output +
+			configurations.gametestMods
+	}
+}
+loom {
+	mods {
+		"jaymoskingdoms-test" {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Xmx1536M"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+	}
 }

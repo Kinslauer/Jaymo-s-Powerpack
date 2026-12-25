@@ -90,7 +90,7 @@ public final class KingdomsCompat {
 	}
 
 	/** Kingdoms' static methods looked up by {@link #call}, by class, name and argument types (null: not there). */
-	private static final java.util.Map<String, java.util.Optional<Method>> CALLS = new java.util.HashMap<>();
+	private static final java.util.Map<String, java.util.Optional<Method>> CALLS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/**
 	 * Calls Kingdoms' public static {@code cls.method(args)} (types as given), or answers {@code otherwise} without Kingdoms, if it
@@ -577,6 +577,23 @@ public final class KingdomsCompat {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			// (an older Kingdoms, or one that threw: the fishing goes on)
 		}
+	}
+
+	/**
+	 * Whether {@code player} was born with Kingdoms' Solmeri blood ({@code Heritage.Kind#SOLMERI}), which never takes a power
+	 * ({@code core.HeavyBlood}). Works on both sides (the heritage is synced to every client). False without Kingdoms.
+	 */
+	public static boolean solmeriBlood(Player player) {
+		return call("Heritage", "of", new Class<?>[] {Player.class}, null, player) instanceof Enum<?> kind && "SOLMERI".equals(kind.name());
+	}
+
+	/** {@link #solmeriBlood(Player)} for anyone: a player, or a villager or one of the realm's folk by their blood. */
+	public static boolean solmeriBlood(net.minecraft.world.entity.Entity body) {
+		if (body instanceof Player player) {
+			return solmeriBlood(player);
+		}
+		return call("VillagerHeritage", "of", new Class<?>[] {net.minecraft.world.entity.Entity.class}, null, body) instanceof Enum<?> kind
+			&& "SOLMERI".equals(kind.name());
 	}
 
 	/** How much keener fish are for {@code player}'s bait: Kingdoms' Saltblood heritage path. 1 without Kingdoms. */

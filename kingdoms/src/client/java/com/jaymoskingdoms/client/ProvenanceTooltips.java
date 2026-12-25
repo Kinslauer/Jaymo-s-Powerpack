@@ -39,6 +39,13 @@ final class ProvenanceTooltips {
 					lines.add(Component.translatable("tooltip.jaymoskingdoms.work.day", work.day()).withStyle(ChatFormatting.DARK_GRAY));
 				}
 			}
+			Artworks.Canvas canvas = Artworks.CANVAS == null ? null : stack.get(Artworks.CANVAS);
+			if (canvas != null) {
+				// (a canvas from our easel with Immersive Paintings: its size, and the picture on it once painted)
+				lines.add((canvas.painted()
+					? Component.translatable("tooltip.jaymoskingdoms.canvas.painted", canvas.name().isBlank() ? "?" : canvas.name(), canvas.width(), canvas.height())
+					: Component.translatable("tooltip.jaymoskingdoms.canvas.blank", canvas.width(), canvas.height())).withStyle(ChatFormatting.GRAY));
+			}
 			StolenGoods.Mark stolen = StolenGoods.STOLEN == null ? null : stack.get(StolenGoods.STOLEN);
 			if (stolen != null) {
 				lines.add(Component.translatable("tooltip.jaymoskingdoms.stolen", stolen.day()).withStyle(ChatFormatting.DARK_RED));

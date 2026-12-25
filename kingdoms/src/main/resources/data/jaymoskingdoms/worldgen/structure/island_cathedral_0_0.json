@@ -1,0 +1,715 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/island_cathedral",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sea",
+  "over_sea": 1,
+  "sure": true,
+  "grid": [
+    0,
+    0,
+    3
+  ],
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_0",
+      "ground": 19,
+      "dx": -129,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_0",
+      "ground": 19,
+      "dx": -81,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_0",
+      "ground": 19,
+      "dx": -33,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_0",
+      "ground": 19,
+      "dx": 15,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_0",
+      "ground": 19,
+      "dx": 63,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_0",
+      "ground": 19,
+      "dx": 111,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_0",
+      "ground": 19,
+      "dx": 159,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_0",
+      "ground": 19,
+      "dx": 207,
+      "dz": -261
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_1",
+      "ground": 19,
+      "dx": -177,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_1",
+      "ground": 19,
+      "dx": -129,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_1",
+      "ground": 19,
+      "dx": -81,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_1",
+      "ground": 19,
+      "dx": -33,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_1",
+      "ground": 19,
+      "dx": 15,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_1",
+      "ground": 19,
+      "dx": 63,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_1",
+      "ground": 19,
+      "dx": 111,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_1",
+      "ground": 19,
+      "dx": 159,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_1",
+      "ground": 19,
+      "dx": 207,
+      "dz": -213
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_2",
+      "ground": 19,
+      "dx": -177,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_2",
+      "ground": 19,
+      "dx": -129,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_2",
+      "ground": 19,
+      "dx": -81,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_2",
+      "ground": 19,
+      "dx": -33,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_2",
+      "ground": 19,
+      "dx": 15,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_2",
+      "ground": 19,
+      "dx": 63,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_2",
+      "ground": 19,
+      "dx": 111,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_2",
+      "ground": 19,
+      "dx": 159,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_2",
+      "ground": 19,
+      "dx": 207,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_2",
+      "ground": 19,
+      "dx": 240,
+      "dz": -165
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_0_3",
+      "ground": 19,
+      "dx": -225,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_3",
+      "ground": 19,
+      "dx": -177,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_3",
+      "ground": 19,
+      "dx": -129,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_3",
+      "ground": 19,
+      "dx": -81,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_3",
+      "ground": 19,
+      "dx": -33,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_3",
+      "ground": 19,
+      "dx": 15,
+      "dz": -117,
+      "seat": [
+        -20,
+        26,
+        -135,
+        38,
+        50,
+        -80
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_3",
+      "ground": 19,
+      "dx": 63,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_3",
+      "ground": 19,
+      "dx": 111,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_3",
+      "ground": 19,
+      "dx": 159,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_3",
+      "ground": 19,
+      "dx": 207,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_3",
+      "ground": 19,
+      "dx": 240,
+      "dz": -117
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_0_4",
+      "ground": 19,
+      "dx": -225,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_4",
+      "ground": 19,
+      "dx": -177,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_4",
+      "ground": 19,
+      "dx": -129,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_4",
+      "ground": 19,
+      "dx": -81,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_4",
+      "ground": 19,
+      "dx": -33,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_4",
+      "ground": 19,
+      "dx": 15,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_4",
+      "ground": 19,
+      "dx": 63,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_4",
+      "ground": 19,
+      "dx": 111,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_4",
+      "ground": 19,
+      "dx": 159,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_4",
+      "ground": 19,
+      "dx": 207,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_4",
+      "ground": 19,
+      "dx": 240,
+      "dz": -69
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_0_5",
+      "ground": 19,
+      "dx": -225,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_5",
+      "ground": 19,
+      "dx": -177,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_5",
+      "ground": 19,
+      "dx": -129,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_5",
+      "ground": 19,
+      "dx": -81,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_5",
+      "ground": 19,
+      "dx": -33,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_5",
+      "ground": 19,
+      "dx": 15,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_5",
+      "ground": 19,
+      "dx": 63,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_5",
+      "ground": 19,
+      "dx": 111,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_5",
+      "ground": 19,
+      "dx": 159,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_5",
+      "ground": 19,
+      "dx": 207,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_5",
+      "ground": 19,
+      "dx": 240,
+      "dz": -21
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_0_6",
+      "ground": 19,
+      "dx": -225,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_6",
+      "ground": 19,
+      "dx": -177,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_6",
+      "ground": 19,
+      "dx": -129,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_6",
+      "ground": 19,
+      "dx": -81,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_6",
+      "ground": 19,
+      "dx": -33,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_6",
+      "ground": 19,
+      "dx": 15,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_6",
+      "ground": 19,
+      "dx": 63,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_6",
+      "ground": 19,
+      "dx": 111,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_6",
+      "ground": 19,
+      "dx": 159,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_6",
+      "ground": 19,
+      "dx": 207,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_6",
+      "ground": 19,
+      "dx": 240,
+      "dz": 27
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_0_7",
+      "ground": 19,
+      "dx": -225,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_7",
+      "ground": 19,
+      "dx": -177,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_7",
+      "ground": 19,
+      "dx": -129,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_7",
+      "ground": 19,
+      "dx": -81,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_7",
+      "ground": 19,
+      "dx": -33,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_7",
+      "ground": 19,
+      "dx": 15,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_7",
+      "ground": 19,
+      "dx": 63,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_7",
+      "ground": 19,
+      "dx": 111,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_7",
+      "ground": 19,
+      "dx": 159,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_7",
+      "ground": 19,
+      "dx": 207,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_7",
+      "ground": 19,
+      "dx": 240,
+      "dz": 75
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_8",
+      "ground": 19,
+      "dx": -177,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_8",
+      "ground": 19,
+      "dx": -129,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_8",
+      "ground": 19,
+      "dx": -81,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_8",
+      "ground": 19,
+      "dx": -33,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_8",
+      "ground": 19,
+      "dx": 15,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_8",
+      "ground": 19,
+      "dx": 63,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_8",
+      "ground": 19,
+      "dx": 111,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_8",
+      "ground": 19,
+      "dx": 159,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_8",
+      "ground": 19,
+      "dx": 207,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_10_8",
+      "ground": 19,
+      "dx": 240,
+      "dz": 123
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_9",
+      "ground": 19,
+      "dx": -177,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_9",
+      "ground": 19,
+      "dx": -129,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_9",
+      "ground": 19,
+      "dx": -81,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_9",
+      "ground": 19,
+      "dx": -33,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_9",
+      "ground": 19,
+      "dx": 15,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_9",
+      "ground": 19,
+      "dx": 63,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_9",
+      "ground": 19,
+      "dx": 111,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_9",
+      "ground": 19,
+      "dx": 159,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_9_9",
+      "ground": 19,
+      "dx": 207,
+      "dz": 171
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_1_10",
+      "ground": 19,
+      "dx": -177,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_2_10",
+      "ground": 19,
+      "dx": -129,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_10",
+      "ground": 19,
+      "dx": -81,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_10",
+      "ground": 19,
+      "dx": -33,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_10",
+      "ground": 19,
+      "dx": 15,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_10",
+      "ground": 19,
+      "dx": 63,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_10",
+      "ground": 19,
+      "dx": 111,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_10",
+      "ground": 19,
+      "dx": 159,
+      "dz": 219
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_3_11",
+      "ground": 19,
+      "dx": -81,
+      "dz": 264
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_4_11",
+      "ground": 19,
+      "dx": -33,
+      "dz": 264
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_5_11",
+      "ground": 19,
+      "dx": 15,
+      "dz": 264
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_6_11",
+      "ground": 19,
+      "dx": 63,
+      "dz": 264
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_7_11",
+      "ground": 19,
+      "dx": 111,
+      "dz": 264
+    },
+    {
+      "template": "jaymoskingdoms:download/island_cathedral/island_cathedral_8_11",
+      "ground": 19,
+      "dx": 159,
+      "dz": 264
+    }
+  ]
+}

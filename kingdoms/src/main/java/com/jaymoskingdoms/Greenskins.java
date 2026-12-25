@@ -46,7 +46,7 @@ public final class Greenskins {
 
 	/** {@code role} is one an MCA villager takes here: a village's goblins, slingers and king, a camp's grunts, rangers and warchief (its shaman is {@link Casters}'). */
 	public static boolean isRole(int role) {
-		return Goblins.isGoblin(role) || role == Orcs.GRUNT || role == Orcs.RANGER || role == Orcs.WARCHIEF;
+		return Goblins.isGoblin(role) || role == Orcs.GRUNT || role == Orcs.RANGER || role == Orcs.WARCHIEF || role == Orcs.DRUMMER;
 	}
 
 	/** The brood a goblin's or an orc's role is born to (an orc shaman's too), or null. */

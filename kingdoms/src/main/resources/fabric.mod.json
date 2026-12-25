@@ -36,7 +36,6 @@
 		"jaymoskingdoms.icyhorses.mixins.json",
 		"jaymoskingdoms.pathing.mixins.json",
 		"jaymoskingdoms.weaponmod.mixins.json",
-		"jaymoskingdoms.bettercombat.mixins.json",
 		"jaymoskingdoms.moons.mixins.json",
 		"jaymoskingdoms.hordes.mixins.json",
 		"jaymoskingdoms.disasters.mixins.json",
@@ -58,12 +57,15 @@
 		"jaymoskingdoms.cubeanimals.mixins.json",
 		"jaymoskingdoms.wild.mixins.json",
 		"jaymoskingdoms.alexsmobs.mixins.json",
+		"jaymoskingdoms.naturalist.mixins.json",
+		"jaymoskingdoms.remnants.mixins.json",
 		"jaymoskingdoms.fifth.mixins.json",
 		"jaymoskingdoms.tinker.mixins.json",
 		"jaymoskingdoms.classtrees.mixins.json",
 		"jaymoskingdoms.awakened.mixins.json",
 		"jaymoskingdoms.fts.mixins.json",
 		"jaymoskingdoms.provenance.mixins.json",
+		"jaymoskingdoms.paintings.mixins.json", "jaymoskingdoms.aircraft.mixins.json", "jaymoskingdoms.machinery.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
 		"jaymoskingdoms.gnawers.mixins.json",
 		"jaymoskingdoms.moogspaths.mixins.json",
@@ -94,8 +96,10 @@
 		{ "config": "jaymoskingdoms.illagerblood.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.shouldersurfing.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.horseexpert.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.emf.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.foliage.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.xaero.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.embersatlas.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.icyhorses.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.iris.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.tomes.client.mixins.json", "environment": "client" },
@@ -105,7 +109,9 @@
 		{ "config": "jaymoskingdoms.spookydoors.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.armorapi.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mutantmonsters.client.mixins.json", "environment": "client" },
-		{ "config": "jaymoskingdoms.deadlooks.client.mixins.json", "environment": "client" }
+		{ "config": "jaymoskingdoms.deadlooks.client.mixins.json", "environment": "client" },
+		{"config": "jaymoskingdoms.aircraft.client.mixins.json", "environment": "client"},
+		{"config": "jaymoskingdoms.armors.client.mixins.json", "environment": "client"}
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
@@ -116,7 +122,6 @@
 		"villagertradingplus": ">=1.1.0 <2"
 	},
 	"suggests": {
-		"bettercombat": "*",
 		"magistuarmory": "*",
 		"mr_ati_structuresvanillaedition": "*",
 		"mca": "*",
@@ -126,7 +131,8 @@
 	},
 	"custom": {
 		"fabric:mod_protocol_v1": {
-			"require_client": "=${version}"
+			"version": "${shared_version}",
+			"require_client": "=${shared_version}"
 		},
 		"lithium:options": {
 			"mixin.world.chunk_access": false

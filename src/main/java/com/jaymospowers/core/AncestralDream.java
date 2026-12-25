@@ -382,6 +382,10 @@ public final class AncestralDream {
 				Dream d = DREAMS.get(player.getUUID());
 				if (d != null) {
 					wake(player, d, false, "message.jaymospowers.ancestral.woke");
+				} else if (HeavyBlood.is(player)) {
+					// (no dream comes to a blood that takes no power, the Solmeri's: the bloom is left uneaten)
+					HeavyBlood.tell(player);
+					return stack;
 				} else {
 					player.setAttached(BLOOMED, night(player.level()));
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.ancestral.eaten").withStyle(ChatFormatting.GOLD));

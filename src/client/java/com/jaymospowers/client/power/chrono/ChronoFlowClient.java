@@ -67,10 +67,10 @@ public final class ChronoFlowClient {
 
 	static void init() {
 		// stunned by a Chrono: the attack key does nothing (the server holds it to that)
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH,
+		ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE,
 			(minecraft, player, clicks) -> ChronoFlow.stunned(player));
 		// (the takedown and the blink are on the skill bar only: Shift + attack is the launcher, combat/Takedowns)
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> clicks > 0 && ChronoFlow.on(player)
+		ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, (minecraft, player, clicks) -> clicks > 0 && ChronoFlow.on(player)
 			&& strike(minecraft, player));
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			view(minecraft);
@@ -84,7 +84,7 @@ public final class ChronoFlowClient {
 			}
 			// the guard key is the counter (Andy, 2026-11-28: "the counters should move to f as well"): always sent (mid-move it
 			// answers a blow held on you); the guard is only shown when free
-			if (com.jaymospowers.client.combat.GuardKeyClient.pressed()) {
+			if (com.jaymospowers.client.fight.GuardKeyClient.pressed()) {
 				ClientPlayNetworking.send(new ChronoFlow.Parry());
 				long now = player.level().getGameTime();
 				if (now >= busyUntil && counter == null && barrage == null) {
@@ -192,7 +192,7 @@ public final class ChronoFlowClient {
 		if (!ChronoFlow.on(player) || player.isShiftKeyDown()) {
 			return false;
 		}
-		if (player.level().getGameTime() < busyUntil || counter != null || barrage != null || !com.jaymospowers.client.combat.FightingClient.active()) {
+		if (player.level().getGameTime() < busyUntil || counter != null || barrage != null || !com.jaymospowers.client.fight.FightModeClient.active()) {
 			return true;
 		}
 		LivingEntity target = pick(player);
@@ -302,7 +302,7 @@ public final class ChronoFlowClient {
 		}
 		Vec3 to = target.position().subtract(player.position());
 		double distance = to.horizontalDistance();
-		if (distance <= CLASH_REACH && com.jaymospowers.client.combat.FightingClient.active()) {
+		if (distance <= CLASH_REACH && com.jaymospowers.client.fight.FightModeClient.active()) {
 			// close in, in combat mode: the blow is its string's
 			return false;
 		}

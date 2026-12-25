@@ -59,7 +59,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * tusks, the Ogre King his hide (a cloak). Each gives its bonus only while worn in its slot, and every one adds to your
  * Will in a staredown or a clash ({@link Staredowns#will}).</li>
  * <li><b>Weapons taken from kings:</b> a tribe's king (the warchief or goblin king at its seat) and the Ogre King carry
- * their own weapon; when he falls its iron head drops, to be put together at Powers' Tool Station (the Gutting Hook, the
+ * their own weapon; when he falls its iron head drops, to be put together at Powers' Tinker Station (the Gutting Hook, the
  * Warchief's Cleaver, the Ogre King's Maul). No other route makes one.</li>
  * <li><b>Monster crowns:</b> the same kings drop their crowns. Worn on the head (right-click) they're drawn there and
  * add to your Will; placed, they sit on a shelf or a throne like any trophy.</li>

@@ -14,7 +14,7 @@ abstract class CrawlPlayerMixin {
 	@Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$crawl(CallbackInfo ci) {
 		Player self = (Player)(Object)this;
-		if (Crawl.crawling(self) && Crawl.canCrawl(self)	|| (com.jaymospowers.freerun.Slide.sliding(self) || com.jaymospowers.stamina.Dodge.rollingLow(self)) && !self.isSleeping() && !self.isPassenger() && !self.isFallFlying()) {
+		if (Crawl.crawling(self) && Crawl.canCrawl(self)	|| (com.jaymospowers.freerun.Slide.sliding(self) || false) && !self.isSleeping() && !self.isPassenger() && !self.isFallFlying()) {
 			self.setPose(Pose.SWIMMING);
 			ci.cancel();
 		} else if (com.jaymospowers.power.web.WebGaps.needsLow(self)) {

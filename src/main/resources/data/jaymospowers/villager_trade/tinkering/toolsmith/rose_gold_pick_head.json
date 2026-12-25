@@ -1,24 +1,8 @@
 {
   "gives": {
-    "id": "jaymospowers:pick_head",
+    "id": "tconstruct:pick_head",
     "components": {
-      "jaymospowers:part_material": "rose_gold",
-      "minecraft:custom_model_data": {
-        "strings": [
-          "rose_gold"
-        ]
-      },
-      "minecraft:item_name": {
-        "translate": "jaymospowers.tinkering.named",
-        "with": [
-          {
-            "translate": "material.jaymospowers.rose_gold"
-          },
-          {
-            "translate": "item.jaymospowers.pick_head"
-          }
-        ]
-      }
+      "tconstruct:material": "tconstruct:rose_gold"
     }
   },
   "max_uses": 4,

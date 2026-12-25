@@ -1,5 +1,7 @@
 package com.jaymoskingdoms.reaped;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +45,17 @@ public class ReapedVindicator extends Vindicator implements Reaped {
 	}
 
 	@Override
-	public float getVoicePitch() {
-		return VOICE_PITCH;
+	protected SoundEvent getAmbientSound() {
+		return ReapedVoices.VINDICATOR_AMBIENT;
+	}
+
+	@Override
+	protected SoundEvent getHurtSound(DamageSource source) {
+		return ReapedVoices.VINDICATOR_HURT;
+	}
+
+	@Override
+	protected SoundEvent getDeathSound() {
+		return ReapedVoices.VINDICATOR_DEATH;
 	}
 }

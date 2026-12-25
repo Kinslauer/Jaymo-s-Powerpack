@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:glimmer_ingot",
+  "material": "jaymospowers:glimmer",
+  "needed": 1,
+  "value": 1
+}

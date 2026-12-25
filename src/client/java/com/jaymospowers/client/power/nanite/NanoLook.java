@@ -9,6 +9,16 @@ public final class NanoLook {
 	}
 
 	/**
+	 * Animates a model the way the game is about to draw it: its own animation, then every pose of ours over it (a weapon's
+	 * stance, a dodge, a hang). Cubes drawn on a body that only had its own animation stood beside an arm that was somewhere else.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public static void pose(final net.minecraft.client.model.Model model, final Object state) {
+		model.setupAnim(state);
+		com.jaymospowers.client.ModelPoses.apply(model, state);
+	}
+
+	/**
 	 * Players who absorbed nanites. In a world without the mod nobody can absorb anything,
 	 * so there the look is just a cosmetic for everyone (like the early test builds).
 	 */
@@ -43,14 +53,15 @@ public final class NanoLook {
 		// (the legs form counts: only the legs are nanites, drawn by NaniteLegs over your own look)
 		return (nano.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || com.jaymospowers.power.nanite.form.NanoArms.legsForm(nano.form())) && !tool.any() && !grapple.any() && !grab.any()
 			&& kinetic.charge() <= 0.0F && kinetic.flash() <= 0.0F && !suitShowing && !nano.suited() && !skinChanging
-			&& !nano.blending() && !com.jaymospowers.power.nanite.form.DecoyRules.out(player)
+			&& !nano.blending() && !nano.chilled() && !com.jaymospowers.client.power.nanite.look.LavaShellLook.up(player.getId()) && !com.jaymospowers.power.nanite.form.DecoyRules.out(player)
 			// (a barrage: both arms are nanites, pick b7)
 			&& !com.jaymospowers.power.nanite.form.PunchRules.barraging(player);
 	}
 
 	/** How full this player's nanite energy is (0 to 1; full where powers cost nothing). */
 	public static float energy(final Player player) {
-		return com.jaymospowers.power.nanite.form.EnergyRules.energy(player) / com.jaymospowers.power.nanite.form.EnergyRules.MAX;
+		return com.jaymospowers.power.nanite.form.EnergyRules.fair(player)
+			? com.jaymospowers.power.nanite.form.EnergyRules.energy(player) / com.jaymospowers.power.nanite.form.EnergyRules.max(player) : 1.0F;
 	}
 
 	/**

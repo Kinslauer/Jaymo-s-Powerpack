@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * and goods to the camp), or carry one in four off in chains ({@link Captives}); monsters kill; a patrol takes the bandits it
  * beats to its cells ({@link Hearings#holdCrook}) once anyone is there to see it. What's left is found where it happened
  * ({@link Aftermaths}).</li>
- * <li><b>Friends</b> (m4). People who aren't foes share a fire (bands stop together for a while, and anyone at dusk), a
+ * <li><b>Friends</b> (m4). People who aren't foes share a fire (bands both on the road stop together for a while, and anyone at dusk), a
  * caravan sells to adventurers, merchants, pilgrims and patrols and buys hunters' game, and the meeting is noted for the
  * word to spread ({@link #EVENTS}).</li>
  * </ul>
@@ -588,7 +588,7 @@ final class Meetings {
 			if (one.fate().equals(Fate.KILLED.name()) && person(one.kind()) && !one.body().isEmpty()) {
 				Entity dead = load(level, one.body());
 				if (dead != null && (dead.hasCustomName() || McaCompat.isMca(dead))) {
-					RoadWord.namedDead(level, dead.getName().getString(), killers, at);
+					RoadWord.namedDead(level, CharacterNames.nameOf(dead).getString(), killers, at);
 					break;
 				}
 			}
@@ -657,19 +657,25 @@ final class Meetings {
 		RandomSource random = level.getRandom();
 		boolean aBand = a.by().kind().equals("band"), bBand = b.by().kind().equals("band");
 		boolean dusk = Bands.evening(level);
-		if (aBand && bBand || dusk || spot && (aBand || bBand)) {
+		// (by day only those a good way along the road stop: Bands.wouldStop)
+		boolean aStops = aBand && (dusk || Bands.wouldStop(level, a.id())), bStops = bBand && (dusk || Bands.wouldStop(level, b.id()));
+		if (aStops && bStops || dusk || spot && (aStops || bStops)) {
 			// a fire shared: bands stop together a while, and anyone met at dusk stops the night where they are; at a well, a
 			// shrine, a crossroads fire (c4), a band stops a while with whoever it meets there
 			long until = now + FIRE_LEAST + random.nextInt((int)FIRE_MORE + 1);
+			boolean stopped = false;
 			for (Board.Unseen u : List.of(a, b)) {
-				if (u.by().kind().equals("band")) {
-					Bands.shareFire(level, u.id(), (u == a ? b : a).at(), dusk ? -1L : until);
+				if (u == a ? aStops : bStops) {
+					stopped |= Bands.shareFire(level, u.id(), (u == a ? b : a).at(), dusk ? -1L : until);
 				} else if (u.by().kind().equals("caravan") && dusk) {
 					Caravans.restTheNight(level, Integer.parseInt(u.id()));
 				}
 			}
-			note(level, new Event(now, "fire", at, name(server, a), a.side(), name(server, b), b.side(), 0));
-			fires++;
+			// (only a stop made for it is a fire shared: not those already resting there)
+			if (stopped) {
+				note(level, new Event(now, "fire", at, name(server, a), a.side(), name(server, b), b.side(), 0));
+				fires++;
+			}
 		}
 		// a caravan does business with those it meets
 		Board.Unseen caravan = ra == Role.CARAVAN ? a : rb == Role.CARAVAN ? b : null;

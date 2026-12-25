@@ -77,7 +77,7 @@ public final class BeamCinematic {
 		for (Identifier id : HIDDEN) {
 			HudElementRegistry.replaceElement(id, old -> (graphics, delta) -> {
 				// (a start's opening clears the HUD the same way: ZFighterOpeningsClient)
-				if (!running && !com.jaymospowers.client.power.zfighter.ZFighterOpeningsClient.filming()) {
+				if (!running() && !com.jaymospowers.client.power.zfighter.ZFighterOpeningsClient.filming()) {
 					old.extractRenderState(graphics, delta);
 				} else {
 					// (HUD rework) and every zoned piece of ours with it (the badge, chips, bars, docks)
@@ -89,9 +89,9 @@ public final class BeamCinematic {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> stop(client));
 	}
 
-	/** Whether the film is running (its camera, its bars and the cleared HUD). */
+	/** Whether the film is running (its camera, its bars and the cleared HUD), or the Solmeri scouts' flight home, which holds the screen the same way. */
 	public static boolean running() {
-		return running;
+		return running || com.jaymospowers.client.power.zfighter.solmere.HomeFlightClient.filming();
 	}
 
 	private static void tick(Minecraft minecraft) {

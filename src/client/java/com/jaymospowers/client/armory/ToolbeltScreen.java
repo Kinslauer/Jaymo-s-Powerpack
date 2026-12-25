@@ -4,7 +4,6 @@ import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.Toolbelt;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.UiStyle;
-import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.compat.ToolBeltCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -237,12 +236,12 @@ public final class ToolbeltScreen extends Screen {
 			}
 			return;
 		}
-		if (FightingClient.engaged()) {
+		if (com.jaymospowers.client.fight.FightModeClient.engaged()) {
 			// (Andy, 2026-12-20) in combat mode a tap sheathes to bare fists and ends it; already bare, it only ends it
 			if (!player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
 			}
-			FightingClient.sheathed();
+			com.jaymospowers.client.fight.FightModeClient.sheathed();
 			return;
 		}
 		ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.TAP));
@@ -416,17 +415,17 @@ public final class ToolbeltScreen extends Screen {
 			boolean hands = selected == 0;
 			boolean acts = hands ? !player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null
 				: !stack.isEmpty() || storable(player, selected) != null;
-			if (hands && FightingClient.sheathed()) {
+			if (hands && com.jaymospowers.client.fight.FightModeClient.sheathed()) {
 				// (Andy, 2026-12-20) bare hands picked in combat mode end it, armed or not
 				if (acts) {
 					ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
 				}
 			} else if (acts) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
-				if (hands && !com.jaymospowers.client.combat.FightingClient.active()) {
+				if (hands && !com.jaymospowers.client.fight.FightModeClient.active()) {
 					// (Andy, 2026-12-17) holstered by bare hands with combat mode off: you stand down (combat.StandDown), and a
 					// lock on one of the people fighting you lowers your guard to talk, as putting combat mode off does
-					com.jaymospowers.client.combat.FightingClient.standDown();
+					com.jaymospowers.client.fight.FightModeClient.sheathed();
 					com.jaymospowers.client.LockOnClient.lowerGuard();
 				}
 			}

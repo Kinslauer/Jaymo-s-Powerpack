@@ -1,0 +1,14 @@
+{
+  "title": "Cracked Bricks",
+  "item": "tconstruct:seared_cracked_bricks",
+  "text": [
+    {
+      "text": "Even mighty bricks get tired. Every so often a melt cracks one of the seared bricks in your smeltery. The wall still holds, but it drips away whatever liquid is at the bottom.",
+      "paragraph": true
+    },
+    {
+      "text": "To mend it, use a sledge hammer, a vein hammer or a mace on the crack with grout in your other hand. Only plain seared bricks crack. Glass and tanks never will.",
+      "paragraph": true
+    }
+  ]
+}

@@ -38,7 +38,7 @@ public final class Doomsday {
 	static final int DAYS = 3, FADE = 600;
 	/** Unrung: the world's floor tier that lets it come (Wildlands), its least age (days), and the chance on a Super Blood
 	 * Moon (doubled from Dread). */
-	static final int FLOOR_FROM = 2, MIN_DAY = 60;
+	public static final int FLOOR_FROM = 2, MIN_DAY = 60;
 	static final float CHANCE = 0.03F;
 	/** Round each player: a stone this often (ticks, the odds), a great quake, a mountain opening, the sea coming in,
 	 * three waves (ticks). */
@@ -196,7 +196,8 @@ public final class Doomsday {
 		level.setAttached(STATE, new State(false, 0L, 0L, "", night));
 		int floor = WorldTiers.floor(server);
 		boolean legend = level.players().stream().anyMatch(p -> WorldTiers.of(p) == WorldTiers.Tier.LEGEND);
-		if (night < MIN_DAY || floor < FLOOR_FROM && !legend) {
+		// (/maxworld counts the world as fully aged)
+		if (com.jaymoskingdoms.MaxWorld.aged(server, night) < MIN_DAY || floor < FLOOR_FROM && !legend) {
 			return;
 		}
 		float chance = CHANCE * (floor >= WorldTiers.Tier.DREAD.ordinal() ? 2.0F : 1.0F);

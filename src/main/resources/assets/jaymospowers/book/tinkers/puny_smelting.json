@@ -1,0 +1,16 @@
+[
+  {
+    "name": "forge_dangers",
+    "data": "sections/forge_dangers.json",
+    "icon": {
+      "item": "jaymospowers:smithing_gloves"
+    }
+  },
+  {
+    "name": "town_smelteries",
+    "data": "sections/town_smelteries.json",
+    "icon": {
+      "item": "tconstruct:smeltery_controller"
+    }
+  }
+]

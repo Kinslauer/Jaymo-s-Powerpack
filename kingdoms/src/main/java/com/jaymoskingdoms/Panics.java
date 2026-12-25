@@ -57,8 +57,11 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Panic</b> (c3): they scream, take their own children ({@link Frights#panic}) and sprint home, where they shut the
  * door and keep from the windows; some crouch by the bed, some go down to the cellar if the house has one
  * ({@link #refine}).</li>
- * <li><b>Home too far or cut off</b> (c4): the nearest building with a roof and a door, anyone's; failing that, crouched
- * behind something on the far side from the danger ({@link #behind}).</li>
+ * <li><b>Home too far or cut off</b> (c4): the nearest building with a roof and a door, anyone's, out to {@link #DOOR_REACH};
+ * (Andy 2026-12-23, h1: "he is hiding in plain sight") with none, nobody crouches in the open: they run out of sight of the
+ * danger and keep away from it, moving on whenever it comes back into view ({@link #seen}).</li>
+ * <li><b>A fire beats hiding</b> (Andy 2026-12-23, f1/f2): a grown one hiding who hears the fire alarm goes to fight it, even
+ * while the fighting goes on ({@link FireAlarm}); once it's out they hide again if the quiet minute isn't up, or go back to their day.</li>
  * <li><b>No one stands watching</b> (c5): a non-fighter with danger about who isn't running hides as well
  * ({@link #watching}; not from a fire, which everyone grown fights); Jade and their words say they're hiding ({@code TalkBusy.Why#HIDING}).</li>
  * <li><b>The all-clear</b> (c6): they stay hidden until {@link #QUIET} passes with no new blood near; then the bravest of them
@@ -67,7 +70,10 @@ import org.jspecify.annotations.Nullable;
  * whoever is drawing blood unless that's a guard about his work ({@link #help}); a healer comes out once the fighting has
  * stopped ({@link #HEALER_QUIET}) to tend the downed ({@link Downed}); a parent takes their child first.</li>
  * </ul>
- * Nothing is saved: a zone lasts only while its town is about a player.
+ * <b>Only what they could know</b> (Andy, 2026-12-25: "they need to keep a realistic sightline to react to"): a body counts
+ * once one of the people has seen it, and only a person's, not a beast's or a monster's carcass ({@link #bodies}); a panic
+ * sends into hiding only those who see where it is or hear it through the walls and ground between ({@link #aware}).
+ * <p>Nothing is saved: a zone lasts only while its town is about a player.
  */
 final class Panics {
 	/** How often the dread is weighed and the hiding looked after (ticks). */
@@ -86,8 +92,10 @@ final class Panics {
 	static final int FOLLOW_SPREAD = 60;
 	/** Home counts if it's this near; it's cut off if the danger is this near it. */
 	static final double HOME_REACH = 64.0, CUT_OFF = 8.0;
-	/** A door of a roofed building this near will do; cover is looked for this near. */
-	static final int DOOR_REACH = 16, COVER_REACH = 10, COVER_TRIES = 24;
+	/** A door of a roofed building this near will do (h1: out to 48, the nearest first). */
+	static final int DOOR_REACH = 48;
+	/** Hiding in the open: the danger counts as in sight this near (blocks), and from this high on it (its eyes). */
+	static final double SEEN_REACH = 48.0, EYE = 1.6;
 	/** Within a house: how far from the bed a hiding spot may be; the chances of the cellar and of crouching by the bed. */
 	static final int HOUSE_REACH = 4, CELLAR_REACH = 6, CELLAR_DEPTH = 3;
 	static final float CELLAR_CHANCE = 0.5F, BY_BED_CHANCE = 0.35F;
@@ -105,6 +113,12 @@ final class Panics {
 	static final int HELP_TICKS = 25;
 	static final int LINES = 4;
 	static final double SAY_RANGE = 24.0;
+	/**
+	 * One near a panic who neither saw nor heard it is looked at again after this long (ticks); a body counts once one of the
+	 * people sees it this near (blocks).
+	 */
+	static final long AWARE_EVERY = 60L;
+	static final double BODY_SEEN = 24.0;
 
 	/** One thing seen: where, when, how much, and what it was (each victim, body or scream counts once). */
 	private record Mark(ResourceKey<Level> dimension, Vec3 at, long time, int weight, String key, boolean blood, @Nullable UUID by) {
@@ -118,16 +132,24 @@ final class Panics {
 	/** Those who died in their sleep or of their years (their bodies frighten nobody), till when it's remembered. */
 	private static final Map<UUID, Long> PEACEFUL = new HashMap<>();
 
-	/** One hiding: where, whether they crouch there, whether they've got there, and (after the all-clear) when they come out. */
+	/**
+	 * One hiding: where, whether they crouch there, whether it's in the open (no roof found: they keep out of sight, h1),
+	 * whether they've got there, whether they're off at a fire (f1), and (after the all-clear) when they come out.
+	 */
 	private static final class Hide {
-		final BlockPos spot;
-		final boolean crouch;
-		boolean there;
+		BlockPos spot;
+		final boolean crouch, open;
+		boolean there, fire;
 		long out = -1L;
 
 		Hide(BlockPos spot, boolean crouch) {
+			this(spot, crouch, false);
+		}
+
+		Hide(BlockPos spot, boolean crouch, boolean open) {
 			this.spot = spot;
 			this.crouch = crouch;
+			this.open = open;
 		}
 	}
 
@@ -138,6 +160,8 @@ final class Panics {
 		long blood;
 		@Nullable UUID attacker, victim;
 		final Map<UUID, Hide> hidden = new HashMap<>();
+		/** Those near who neither saw nor heard it, till when ({@link #aware}). */
+		final Map<UUID, Long> unaware = new HashMap<>();
 		@Nullable UUID peeker;
 		long peekFrom = -1L, cleared = -1L, said = Long.MIN_VALUE;
 
@@ -232,9 +256,11 @@ final class Panics {
 		return false;
 	}
 
-	/** {@code v} is hiding from bloodshed just now. */
+	/** {@code v} is hiding from bloodshed just now (not while off fighting a fire, f1). */
 	static boolean hiding(Entity v) {
-		return IN.containsKey(v.getUUID());
+		Zone z = IN.get(v.getUUID());
+		Hide h = z == null ? null : z.hidden.get(v.getUUID());
+		return h != null && !h.fire;
 	}
 
 	/** A blow that isn't bloodshed to the town: a friendly bout, a festival bout, a sentence at an audience. */
@@ -302,7 +328,7 @@ final class Panics {
 		}
 	}
 
-	/** Bodies (the downed, and the dead the Kitchen keeps) round the players, each counted once. */
+	/** Bodies (the downed, and the dead the Kitchen keeps) round the players that one of the people has seen, each counted once. */
 	private static void bodies(ServerLevel level, long now) {
 		for (ServerPlayer player : level.players()) {
 			if (player.isSpectator()) {
@@ -315,14 +341,34 @@ final class Panics {
 					if (owner.isPresent() && PEACEFUL.containsKey(owner.get())) {
 						continue;
 					}
-					if (BODIES_SEEN.putIfAbsent(e.getUUID(), now + BODY_MEMORY) == null) {
+					// (Andy, 2026-12-25) one of the people's bodies (not a beast's or a monster's carcass), once one of them has
+					// seen it: a body under the ground or behind walls frightens nobody
+					if (!BODIES_SEEN.containsKey(e.getUUID()) && personBody(level, e) && seenByAnyone(level, e)) {
+						BODIES_SEEN.put(e.getUUID(), now + BODY_MEMORY);
 						mark(level, e.position(), now, BODY, "body/" + e.getUUID(), false, null);
 					}
-				} else if (!com.jaymoskingdoms.forms.FriendlyBouts.in(e.getUUID()) && !Arrests.sentenced(e)) {
+				} else if (!com.jaymoskingdoms.forms.FriendlyBouts.in(e.getUUID()) && !Arrests.sentenced(e) && !COUNTED.contains("hurt/" + e.getUUID())
+					&& seenByAnyone(level, e)) {
 					mark(level, e.position(), now, HURT, "hurt/" + e.getUUID(), true, ((LivingEntity) e).getLastHurtByMob());
 				}
 			}
 		}
+	}
+
+	/** {@code body} is a person's: a villager's, a folk's or a player's, not a beast's or a monster's. */
+	private static boolean personBody(ServerLevel level, Entity body) {
+		return DeadBodies.isPlayerBody(body) || DeadBodies.isVillagerBody(body) || Bearers.who(level, body).person();
+	}
+
+	/** One of the people awake within {@link #BODY_SEEN} sees {@code e} lying there ({@link BodySight}: the dark, cover and walls hide it). */
+	private static boolean seenByAnyone(ServerLevel level, Entity e) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, e.getBoundingBox().inflate(BODY_SEEN),
+			v -> v != e && v.isAlive() && !v.isSleeping() && !Downed.isDowned(v))) {
+			if (BodySight.sees(level, v, e, BODY_SEEN)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Where the dread is up to {@link #PANIC_AT}: a zone (or the one already there, grown). */
@@ -371,14 +417,15 @@ final class Panics {
 		int sent = 0;
 		// (who's there: those hiding already, and every non-fighter within reach of it)
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(BlockPos.containing(z.at)).inflate(REACH), Villager::isAlive)) {
-			if (IN.containsKey(v.getUUID()) || z.cleared >= 0) {
+			if (IN.containsKey(v.getUUID()) || z.cleared >= 0 || !aware(level, z, v, now)) {
 				continue;
 			}
 			if (helper(v)) {
 				help(level, z, v, now);
 				continue;
 			}
-			if (!hides(server, v) || quiet >= QUIET || healer(v) && quiet >= HEALER_QUIET) {
+			if (!hides(server, v) || quiet >= QUIET || healer(v) && quiet >= HEALER_QUIET || !v.isBaby() && FireAlarm.alarmed(v)) {
+				// (f1: those with the fire alarm in their ears go to the fire, not into hiding)
 				continue;
 			}
 			UUID parent = parentTaking(level, v);
@@ -397,6 +444,28 @@ final class Panics {
 				continue;
 			}
 			Hide h = e.getValue();
+			if (!v.isBaby() && FireAlarm.alarmed(v)) {
+				// (Andy 2026-12-23, f1: "could easily fight the fire instead") a fire in town beats hiding, even while the
+				// fighting goes on: let go of the fright, and the alarm turns them out to it (FireAlarm, Firefighting)
+				if (!h.fire) {
+					h.fire = true;
+					h.there = false;
+					Frights.calm(v.getUUID());
+					v.setShiftKeyDown(false);
+					if (e.getKey().equals(z.peeker)) {
+						z.peeker = null;
+					}
+				}
+				continue;
+			}
+			if (h.fire) {
+				// (f2) the fire's out: back into hiding while the quiet minute isn't up, otherwise back to their day
+				h.fire = false;
+				if (h.out >= 0 || quiet >= QUIET) {
+					release(level, z, e.getKey());
+					continue;
+				}
+			}
 			if (h.out >= 0) {
 				if (now >= h.out) {
 					release(level, z, e.getKey());
@@ -421,6 +490,17 @@ final class Panics {
 			if (!h.there && v.position().distanceToSqr(Vec3.atBottomCenterOf(to)) <= AT_SPOT * AT_SPOT) {
 				h.there = true;
 				shutDoors(level, v);
+			}
+			if (h.open && h.there) {
+				// (h1) no roof to be had: never standing still where the danger can see them; on, away from it again
+				Vec3 danger = danger(level, z);
+				if (seen(level, v, danger)) {
+					h.spot = Frights.away(level, v, danger);
+					h.there = false;
+					Frights.calm(v.getUUID());
+					Frights.panic(level, v, h.spot, danger, now + EVERY * 3);
+					continue;
+				}
 			}
 			if (h.there) {
 				v.setShiftKeyDown(h.crouch || !level.canSeeSky(v.blockPosition().above()));
@@ -458,6 +538,25 @@ final class Panics {
 		if (z.cleared >= 0 && z.hidden.isEmpty()) {
 			end(level, z);
 		}
+	}
+
+	/**
+	 * Andy (2026-12-25), a cellar of townsfolk hiding from nothing he could see: "they need to keep a realistic sightline to
+	 * react to". {@code v} knows of the bloodshed only if it sees where it was ({@link Sightlines#sees}) or hears it (the
+	 * screams and blows, {@link #REACH} in the open) through the walls and ground between ({@link Sightlines#hears}). One
+	 * that doesn't is looked at again after {@link #AWARE_EVERY}.
+	 */
+	private static boolean aware(ServerLevel level, Zone z, Villager v, long now) {
+		Long next = z.unaware.get(v.getUUID());
+		if (next != null && now < next) {
+			return false;
+		}
+		if (Sightlines.notices(level, v, z.at.add(0.0, 1.0, 0.0), REACH)) {
+			z.unaware.remove(v.getUUID());
+			return true;
+		}
+		z.unaware.put(v.getUUID(), now + AWARE_EVERY);
+		return false;
 	}
 
 	/** {@code v} goes to hide from the bloodshed at {@code from}. */
@@ -554,7 +653,9 @@ final class Panics {
 		Villager best = null;
 		int bestRank = Integer.MAX_VALUE;
 		for (UUID id : z.hidden.keySet()) {
-			if (!(level.getEntity(id) instanceof Villager v) || !v.isAlive() || v.isBaby()) {
+			Hide h = z.hidden.get(id);
+			if (!(level.getEntity(id) instanceof Villager v) || !v.isAlive() || v.isBaby() || h.fire) {
+				// (off at a fire: not the one to peek out)
 				continue;
 			}
 			int rank = rank(v);
@@ -651,7 +752,7 @@ final class Panics {
 
 	// ---- where ----
 
-	/** Where {@code v} hides from {@code danger}: home (c3), else a roofed building (c4), else behind something, else away. */
+	/** Where {@code v} hides from {@code danger}: home (c3), else a roofed building (c4), else away and out of its sight (h1). */
 	private static Hide place(ServerLevel level, Villager v, Vec3 danger) {
 		RandomSource random = level.getRandom();
 		Optional<GlobalPos> home = McaCompat.home(v);
@@ -665,11 +766,25 @@ final class Panics {
 		if (inside != null) {
 			return new Hide(awayFromWindows(level, inside, danger), false);
 		}
-		BlockPos cover = behind(level, v, danger, random);
-		if (cover != null) {
-			return new Hide(cover, true);
+		// (h1) not crouched in plain sight: on their feet, away, kept out of its sight ({@link #step})
+		return new Hide(Frights.away(level, v, danger), false, true);
+	}
+
+	/** Where the danger of {@code z} is now: whoever drew the blood while they're about, else where it was. */
+	private static Vec3 danger(ServerLevel level, Zone z) {
+		if (z.attacker != null && level.getEntity(z.attacker) instanceof LivingEntity foe && foe.isAlive() && foe.distanceToSqr(z.at) < SEEN_REACH * SEEN_REACH) {
+			return foe.position();
 		}
-		return new Hide(Frights.away(level, v, danger), true);
+		return z.at;
+	}
+
+	/** (h1) The danger at {@code danger} would see {@code v} from there: near enough, and nothing solid between. */
+	private static boolean seen(ServerLevel level, Villager v, Vec3 danger) {
+		if (v.distanceToSqr(danger) > SEEN_REACH * SEEN_REACH) {
+			return false;
+		}
+		Vec3 eye = danger.add(0.0, EYE, 0.0);
+		return level.clip(new ClipContext(eye, v.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, v)).getType() != HitResult.Type.BLOCK;
 	}
 
 	/** In the house of {@code bed}: down the cellar, crouched by the bed, or somewhere in it away from the windows. */
@@ -750,70 +865,51 @@ final class Panics {
 		return best;
 	}
 
-	/** (c4) The inside of the nearest wooden door of a roofed building not by the danger; null if none near. */
+	/**
+	 * (c4, h1) The inside of the nearest wooden door of a roofed building not by the danger, out to {@link #DOOR_REACH}; null if
+	 * none. Looked for ring by ring outward, so a near door ends it soon; columns in chunks not loaded are passed over.
+	 */
 	private static @Nullable BlockPos indoors(ServerLevel level, Villager v, Vec3 danger) {
 		BlockPos o = v.blockPosition();
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-		for (int dx = -DOOR_REACH; dx <= DOOR_REACH; dx++) {
-			for (int dz = -DOOR_REACH; dz <= DOOR_REACH; dz++) {
-				for (int dy = -3; dy <= 3; dy++) {
-					p.set(o.getX() + dx, o.getY() + dy, o.getZ() + dz);
-					BlockState s = level.getBlockState(p);
-					if (!(s.getBlock() instanceof DoorBlock) || !DoorBlock.isWoodenDoor(s) || s.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) {
+		for (int r = 0; r <= DOOR_REACH; r++) {
+			for (int dx = -r; dx <= r; dx++) {
+				// (only the ring's edge: whole rows at its two ends, two blocks on the rows between)
+				int stepZ = Math.abs(dx) == r ? 1 : Math.max(1, 2 * r);
+				for (int dz = -r; dz <= r; dz += stepZ) {
+					p.set(o.getX() + dx, o.getY(), o.getZ() + dz);
+					if (!level.isLoaded(p)) {
 						continue;
 					}
-					double d = p.distSqr(o);
-					if (d >= bestD) {
-						continue;
-					}
-					Direction facing = s.getValue(DoorBlock.FACING);
-					for (Direction way : new Direction[] {facing, facing.getOpposite()}) {
-						BlockPos side = p.relative(way);
-						if (standable(level, side) && !level.canSeeSky(side.above()) && side.distToCenterSqr(danger) > CUT_OFF * CUT_OFF) {
-							// (the roofed side: in through it, and a step further in)
-							BlockPos in = side.relative(way);
-							best = standable(level, in) ? in : side;
-							bestD = d;
-							break;
+					for (int dy = -3; dy <= 3; dy++) {
+						p.setY(o.getY() + dy);
+						BlockState s = level.getBlockState(p);
+						if (!(s.getBlock() instanceof DoorBlock) || !DoorBlock.isWoodenDoor(s) || s.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) {
+							continue;
+						}
+						double d = p.distSqr(o);
+						if (d >= bestD) {
+							continue;
+						}
+						Direction facing = s.getValue(DoorBlock.FACING);
+						for (Direction way : new Direction[] {facing, facing.getOpposite()}) {
+							BlockPos side = p.relative(way);
+							if (standable(level, side) && !level.canSeeSky(side.above()) && side.distToCenterSqr(danger) > CUT_OFF * CUT_OFF) {
+								// (the roofed side: in through it, and a step further in)
+								BlockPos in = side.relative(way);
+								best = standable(level, in) ? in : side;
+								bestD = d;
+								break;
+							}
 						}
 					}
 				}
 			}
-		}
-		return best;
-	}
-
-	/** (c4) A spot near {@code v}, on the far side from the danger, where something stands between it and a crouched head. */
-	private static @Nullable BlockPos behind(ServerLevel level, Villager v, Vec3 danger, RandomSource random) {
-		Vec3 eye = danger.add(0.0, 1.6, 0.0);
-		Vec3 away = v.position().subtract(danger).multiply(1.0, 0.0, 1.0);
-		away = away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
-		BlockPos best = null;
-		double bestD = Double.MAX_VALUE;
-		for (int i = 0; i < COVER_TRIES; i++) {
-			double angle = (random.nextDouble() - 0.5) * Math.PI;
-			double r = 2.0 + random.nextDouble() * (COVER_REACH - 2);
-			Vec3 dir = away.yRot((float)angle);
-			BlockPos column = BlockPos.containing(v.getX() + dir.x * r, v.getY(), v.getZ() + dir.z * r);
-			BlockPos at = null;
-			for (int dy = 2; dy >= -2 && at == null; dy--) {
-				if (standable(level, column.above(dy))) {
-					at = column.above(dy);
-				}
-			}
-			if (at == null) {
-				continue;
-			}
-			Vec3 head = Vec3.atBottomCenterOf(at).add(0.0, 0.9, 0.0);
-			if (level.clip(new ClipContext(eye, head, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, v)).getType() != HitResult.Type.BLOCK) {
-				continue;
-			}
-			double d = at.distSqr(v.blockPosition());
-			if (d < bestD) {
-				bestD = d;
-				best = at;
+			if (best != null && bestD <= (double)(r + 1) * (r + 1)) {
+				// (every ring further out is further off)
+				break;
 			}
 		}
 		return best;

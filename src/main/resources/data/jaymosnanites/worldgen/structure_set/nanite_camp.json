@@ -1,0 +1,18 @@
+{
+	"structures": [
+		{
+			"structure": "jaymosnanites:nanite_camp",
+			"weight": 5
+		},
+		{
+			"structure": "jaymosnanites:nanite_bunker",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 60,
+		"separation": 24,
+		"salt": 1416721083
+	}
+}

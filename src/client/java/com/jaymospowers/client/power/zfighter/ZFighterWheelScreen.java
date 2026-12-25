@@ -62,7 +62,7 @@ public final class ZFighterWheelScreen extends Screen implements com.jaymospower
 			LocalPlayer player = minecraft.player;
 			// (with a weapon in hand Y is the grip switch: client.combat.GripKeyClient; the ] wheel still opens this one)
 			if (pressed && player != null && minecraft.gui.screen() == null && !player.isSpectator() && Powers.has(player, ZFighterPower.INSTANCE)
-				&& !com.jaymospowers.client.combat.GripKeyClient.takes(player, key)) {
+				&& !false) {
 				minecraft.gui.setScreen(new ZFighterWheelScreen());
 				ZFighterTips.show(ZFighterTips.Tip.WHEEL);
 			}

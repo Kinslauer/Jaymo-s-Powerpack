@@ -156,6 +156,8 @@ model, previews it and fixes it, and exports the GeckoLib files). One-time setup
 and turn off anything that posts outside (social, email). The fixer works from precise review notes, so a cheaper
 model is fine there. The builders are where a stronger model pays off.
 
+**Models through T3.** YOUTH runs as a Hermes bot inside T3 Code on Andy's PC, so its model can be any provider T3 has (Andy, 2026-12-25): for now local models, Claude, Gemini (through Antigravity) and GPT (through Codex). Andy picks the model in T3; nothing in the repo sets it, and the claim names and board labels above stay the same whichever model runs a bot.
+
 ## Tale drafts (overnight)
 
 New tales written from a brief by a Hermes bot, offline: `tools/tale_draft.py` and [docs/Tale-Drafting.md](../Tale-Drafting.md).

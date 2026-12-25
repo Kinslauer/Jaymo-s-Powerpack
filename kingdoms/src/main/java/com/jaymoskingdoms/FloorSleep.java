@@ -254,6 +254,9 @@ public final class FloorSleep {
 		if (player.isSleeping() || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
+		if (SnowBridge.lieInSnow(player)) {
+			return;
+		}
 		BlockPos at = ground(player);
 		if (at == null) {
 			player.sendOverlayMessage(Component.translatable("floor.jaymoskingdoms.cant"));

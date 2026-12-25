@@ -1,0 +1,110 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/castle_ruins",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "minecraft:zombie",
+          "weight": 5,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          }
+        },
+        {
+          "type": "minecraft:skeleton",
+          "weight": 6,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          }
+        },
+        {
+          "type": "minecraft:spider",
+          "weight": 2,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 1
+          }
+        }
+      ]
+    }
+  },
+  "where": "land",
+  "slope": 10,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_0_0",
+      "ground": 15,
+      "dx": -37,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_1_0",
+      "ground": 15,
+      "dx": 11,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_2_0",
+      "ground": 15,
+      "dx": 48,
+      "dz": -49
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_0_1",
+      "ground": 15,
+      "dx": -37,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_1_1",
+      "ground": 15,
+      "dx": 11,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_2_1",
+      "ground": 15,
+      "dx": 48,
+      "dz": -1
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_0_2",
+      "ground": 15,
+      "dx": -37,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_1_2",
+      "ground": 15,
+      "dx": 11,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_2_2",
+      "ground": 15,
+      "dx": 48,
+      "dz": 47
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_0_3",
+      "ground": 15,
+      "dx": -37,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/castle_ruins/castle_ruins_1_3",
+      "ground": 15,
+      "dx": 11,
+      "dz": 72
+    }
+  ]
+}

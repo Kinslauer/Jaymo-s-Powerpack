@@ -1,8 +1,5 @@
 package com.jaymospowers.client.implant;
 
-import com.jaymospowers.client.combat.BashClient;
-import com.jaymospowers.client.combat.FightingClient;
-import com.jaymospowers.client.finisher.FinisherClient;
 import com.jaymospowers.implant.ArmTools;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -22,7 +19,7 @@ public final class ArmToolsClient {
 	}
 
 	static void register() {
-		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, ArmToolsClient::take);
+		ClientTickEvents.START_CLIENT_TICK.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, ArmToolsClient::take);
 	}
 
 	/** Whether the attack key is the main arm implant's just now (no swing, no dig). */
@@ -41,8 +38,8 @@ public final class ArmToolsClient {
 
 	private static boolean free(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		return player != null && minecraft.gui.screen() == null && !player.isShiftKeyDown() && !BashClient.owns(minecraft)
-			&& !FinisherClient.aimingAtHelpless(minecraft);
+		return player != null && minecraft.gui.screen() == null && !player.isShiftKeyDown() && !false
+			&& !false;
 	}
 
 	private static void take(Minecraft minecraft) {

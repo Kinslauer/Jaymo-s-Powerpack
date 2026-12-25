@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "has_armor": {
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "mantle:and",
+                "predicates": [
+                  {
+                    "type": "mantle:tag",
+                    "tag": "tconstruct:modifiable/armor/worn"
+                  },
+                  {
+                    "type": "tconstruct:volatile_flag",
+                    "key": "tconstruct:diamond_armor"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_armor"
+    ]
+  ],
+  "rewards": {
+    "function": "tconstruct:grant_advancement/story_shiny_gear"
+  }
+}

@@ -205,7 +205,7 @@ public final class Barbarians {
 	 */
 	static void addGoals(Folk folk, GoalSelector goals, GoalSelector targets) {
 		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true,
-			(target, level) -> (isRaider(folk) || Sorcery.campCaster(folk)) && prey(folk.factionId(), target)));
+			(target, level) -> (isRaider(folk) || Sorcery.campCaster(folk)) && !Drummers.holdsBack(folk) && prey(folk.factionId(), target)));
 		// ((0.7.148) and a camp's MCA villagers)
 		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true,
 			(target, level) -> folk.combatant() && !isBarbarian(folk) && (target instanceof Folk other ? isBarbarian(other) : isCampVillager(target))));
@@ -296,7 +296,9 @@ public final class Barbarians {
 	/** {@code camp} takes in outlaws: a barbarian camp of the plain kind (a chief and his raiders) or a pirate cove. */
 	static boolean sparingCamp(MinecraftServer server, int camp) {
 		Faction f = Factions.get(server, camp);
-		return f != null && f.type() == FactionType.BARBARIAN && (Camps.BARBARIAN.equals(Camps.kind(server, camp)) || Camps.pirate(server, camp));
+		// ((walled-city pick k1) and a band's siege camp before a walled city: you may join its side)
+		return f != null && f.type() == FactionType.BARBARIAN && (Camps.BARBARIAN.equals(Camps.kind(server, camp)) || Camps.pirate(server, camp)
+			|| SiegeCamps.is(server, camp));
 	}
 
 	/**

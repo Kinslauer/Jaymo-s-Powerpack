@@ -572,7 +572,7 @@ public final class FishingReal {
         } else {
             ItemStack loot = FishCatch.loot(kind, kg);
             if (!loot.isEmpty() && sp != null && !loot.is(FishCatch.SHARK_MEAT)) {
-                FishCatch.tag(loot, sp, kg, player.getName().getString(), level, legend);
+                FishCatch.tag(loot, sp, kg, com.jaymospowers.core.Names.of(player).getString(), level, legend);
             }
             if (!loot.isEmpty()) {
                 gives.add(loot);
@@ -580,7 +580,7 @@ public final class FishingReal {
             if (sharkLike(kind) && FishSpecies.SHARK_JAW != null && sp != null) {
                 // the jaw is kept: it carries the catch, so it mounts on a plaque
                 ItemStack jaw = new ItemStack(FishSpecies.SHARK_JAW);
-                FishCatch.tag(jaw, sp, kg, player.getName().getString(), level, legend);
+                FishCatch.tag(jaw, sp, kg, com.jaymospowers.core.Names.of(player).getString(), level, legend);
                 jaw.set(FishCatch.CATCH, FishCatch.info(jaw).withAliveUntil(0L));
                 gives.add(jaw);
             }
@@ -637,8 +637,8 @@ public final class FishingReal {
         return isMetalRodItem(player.getItemInHand(InteractionHand.MAIN_HAND));
     }
 
-    /** Whether {@code stack} is the metal fishing rod, or a Tinkering rod with a metal hook. */
+    /** Whether {@code stack} is the metal fishing rod, or a tinkered rod with a metal limb. */
     public static boolean isMetalRodItem(ItemStack stack) {
-        return METAL_ROD != null && stack.is(METAL_ROD) || com.jaymospowers.tinkering.ranged.TinkerRodItem.seaRod(stack);
+        return METAL_ROD != null && stack.is(METAL_ROD) || LavaFishing.seaRod(stack);
     }
 }

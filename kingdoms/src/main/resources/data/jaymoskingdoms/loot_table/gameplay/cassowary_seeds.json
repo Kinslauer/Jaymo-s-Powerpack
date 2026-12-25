@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:gift",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:litchi_seeds"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:kiwano_seeds"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:starfruit_seeds"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:gameplay/cassowary_seeds"
+}

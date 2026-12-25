@@ -21,6 +21,8 @@ public class JaymosPowers implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Tinkers' things (tinkering/) come first: ours are made from them, and Fabric may load this mod before it
+		com.jaymostinkering.JaymosTinkering.start();
 		PowerEvents.register();
 		// short retro cues for menus, lock-ons and power alerts
 		com.jaymospowers.core.RetroSounds.init();
@@ -69,7 +71,6 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.water.SeaTides.init();
 		// (0.15.5) feathers (stamina) and the dodge, in place of Combat Roll
 		com.jaymospowers.stamina.Feathers.init();
-		com.jaymospowers.stamina.Dodge.init();
 		// (pb-jump) a second jump in the air for every power
 		com.jaymospowers.core.jump.PowerJump.init();
 		// the Divine-born's feather sense, Alight and hover (after the dodge: a dodge misses first)
@@ -84,9 +85,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.Meditate.init();
 		com.jaymospowers.core.Sitting.init();
 		// (Andy's Within picks) the Within: a realm of your own, gone into from meditation
-		com.jaymospowers.core.within.Within.init();
-		com.jaymospowers.core.within.KneelOff.init();
-		com.jaymospowers.core.FreefallDive.init();
+						com.jaymospowers.core.FreefallDive.init();
 		com.jaymospowers.core.Emotes.init();
 		com.jaymospowers.core.Expressions.init();
 		com.jaymospowers.core.StrangerGift.register();
@@ -98,111 +97,51 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.FlightRoll.init();
 		com.jaymospowers.core.LockOn.init();
 		// locked on, a swing hits only the locked foe (flails and the chain axe aside)
-		com.jaymospowers.combat.LockedSwings.init();
 		// (0.17.67) the guard and the parry, for everyone
-		com.jaymospowers.combat.Guard.init();
-		com.jaymospowers.combat.Grip.init();
-		com.jaymospowers.combat.WeaponShow.init();
-		com.jaymospowers.combat.StringPicks.init();
 		// (the Within) moves learnt by seeing them land and stopping them
-		com.jaymospowers.combat.Learning.init();
-		com.jaymospowers.combat.SeenFighting.init();
-		com.jaymospowers.combat.tail.TailClash.init();
-		com.jaymospowers.combat.tail.TailPassives.init();
-		com.jaymospowers.combat.StringStances.init();
-		com.jaymospowers.combat.Vent.init();
-		com.jaymospowers.combat.HyperArmor.init();
-		com.jaymospowers.combat.WallBang.init();
-		com.jaymospowers.combat.GroundStab.init();
-		com.jaymospowers.combat.Chamber.init();
 		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
-		com.jaymospowers.combat.StepBlows.init();
-		com.jaymospowers.combat.CloseBlows.init();
-		com.jaymospowers.combat.QuartCuts.init();
-		com.jaymospowers.combat.moves.MoveData.init();
-		com.jaymospowers.combat.moves.MoveEffects.init();
-		com.jaymospowers.combat.Manners.init();
-		com.jaymospowers.combat.WeaponThrow.init();
-		com.jaymospowers.combat.GuardKey.init();
 		com.jaymospowers.core.wounds.WoundHold.init();
 		com.jaymospowers.core.wounds.TearRag.init();
-		com.jaymospowers.combat.CombatAttrs.init();
-		com.jaymospowers.combat.CritCue.init();
 		// (0.20.3) a weapon banged on a raised shield: hostiles come, animals bolt
-		com.jaymospowers.combat.ShieldBang.init();
 		// a shove for everyone, and each kind of weapon's small on-hit effect
-		com.jaymospowers.combat.Shove.init();
-		com.jaymospowers.combat.Bash.init();
-		com.jaymospowers.combat.GroundFight.init();
 		com.jaymospowers.core.wounds.DownedFight.init();
-		com.jaymospowers.combat.Seize.init();
-		com.jaymospowers.combat.HiltLock.init();
 		// switching weapons keeps the string; Darktide's and Arsenal's jump cancel
-		com.jaymospowers.combat.SwapString.init();
 		// the Flourish meter and the taunt (on the ] wheel)
-		com.jaymospowers.combat.Flourish.init();
 		// Fiery Combat's short melee clashes replace the older player-only blade lock.
-		com.jaymospowers.combat.FieryCombat.init();
-		com.jaymospowers.combat.TwinStrike.init();
-		com.jaymospowers.combat.DashAttack.init();
-		com.jaymospowers.combat.SprintAttacks.init();
-		com.jaymospowers.combat.SetMotion.init();
-		com.jaymospowers.combat.OpenLines.init();
-		com.jaymospowers.combat.Coaching.init();
-		com.jaymospowers.combat.MasterStrike.init();
-		com.jaymospowers.combat.strings.Combos.init();
-		com.jaymospowers.combat.BladeBind.init();
 		com.jaymospowers.core.wounds.WoundFeathers.init();
-		com.jaymospowers.combat.ParryCue.init();
-		com.jaymospowers.combat.AgainstTheOdds.init();
-		com.jaymospowers.combat.RiposteChains.init();
 		// (Hellish Quart picks) the beat, the hand check, the leg slip, the leap-back thrust and afterblows
-		com.jaymospowers.combat.Footwork.init();
-		com.jaymospowers.combat.Beat.init();
-		com.jaymospowers.combat.Afterblow.init();
 		com.jaymospowers.tinkering.WeaponProcs.init();
 		// sparks off meeting steel, shards off wooden shields, and the shields that break
-		com.jaymospowers.combat.ClashFx.init();
 		// sparks off a blow, a strike or an arrow that lands on metal armour, a metal body or a metal block
-		com.jaymospowers.combat.MetalHits.init();
 		// hit and break sounds by what a body is made of: bone, metal, slime, flesh
-		com.jaymospowers.combat.HitSounds.init();
-		com.jaymospowers.combat.HitWeight.init();
 		// blades keep an edge: dulled by use, put right at a grindstone
-		com.jaymospowers.combat.Edge.init();
 		// silver blades sear the dead, the moon-cursed and the other monsters: more harm, a short stun, a hot cut
-		com.jaymospowers.combat.SilverSear.init();
 		// hot blades (Fire Aspect, or fresh from a fire) cauterise as they cut and leave a seared cut
-		com.jaymospowers.combat.FireSear.init();
 		// every magic effect's type: beam, blast, ring, orb, sigil, mote, miasma
 		com.jaymospowers.core.fx.MagicFx.init();
 		com.jaymospowers.core.fx.LandingFx.init();
-		com.jaymospowers.combat.ShieldShatter.init();
-		com.jaymospowers.combat.AttackTells.init();
-		com.jaymospowers.combat.Pounce.init();
-		com.jaymospowers.combat.HuskBurrow.init();
 		com.jaymospowers.core.SafeFall.init();
 		com.jaymospowers.core.HeldAloft.init();
-		com.jaymospowers.combat.IncomingBlows.init();
 		// (Andy's accessibility pick i5) whoever has drawn on you shows on your screen's edge
-		com.jaymospowers.combat.ShotWarnings.init();
-		com.jaymospowers.combat.Crowds.init();
 		// (0.21.22, Rivals patch 8) the hit streak's quick kill, and vaulting a shield
-		com.jaymospowers.combat.HitStreak.init();
 		// Kingdoms' fire and ice Sorcerers' tree passives that wait on a dodge (Flame Trap, Blazing Speed, Frost Trap, Arctic Reflex)
-		com.jaymospowers.stamina.Dodge.onDodge((player, dir) -> com.jaymospowers.compat.KingdomsCompat.call("SorcererElements", "dodged",
-			new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, null, player));
-		com.jaymospowers.combat.ShieldVault.init();
-		com.jaymospowers.combat.KatanaForms.init();
-		// boxing: fist gear, the three styles and their punches
-		com.jaymospowers.boxing.Boxing.init();
+		// (2026-12-25) the old fight came out to be rebuilt from the ground up; what stays: combat mode, the fist gear and the
+		// Crushing enchantment, the netherite shield
+		com.jaymospowers.fight.FightMode.init();
+		com.jaymospowers.gear.Greatsword.init();
+		com.jaymospowers.fight.Swing.init();
+		com.jaymospowers.boxing.BoxingKit.init();
+		com.jaymospowers.gear.shield.NetheriteShield.init();
+		// what a blow sounds like by what it hit (bone, metal, slime, flesh), and a limb breaking
+		com.jaymospowers.core.wounds.WoundSounds.init();
+		com.jaymospowers.core.damage.SilverSear.init();
+		com.jaymospowers.core.damage.FireSear.init();
+		com.jaymospowers.core.mobs.HuskBurrow.init();
 		// (0.21.23, Rivals patch 9) Chrono's and Web's takedowns
-		com.jaymospowers.combat.Takedowns.init();
 		com.jaymospowers.core.HiddenArmor.init();
 		// (0.20.68) armour wears fast, absorbs more, breaks without vanishing
 		com.jaymospowers.core.ArmourWear.init();
 		com.jaymospowers.core.Dismember.init();
-		com.jaymospowers.combat.QuiverHits.init();
 		com.jaymospowers.core.UndeadLeaps.init();
 		com.jaymospowers.core.wounds.Wounds.init();
 		// fighting and running in armour wear the feathers down; run dry and the next blow knocks the weapon away
@@ -215,8 +154,6 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.Shakes.register();
 		// blasts, falling trees and collapses heard far off
 		com.jaymospowers.core.FarSounds.register();
-		com.jaymospowers.combat.NearMiss.register();
-		com.jaymospowers.core.HitStop.register();
 		// a server tick of a second or more writes what the server was doing to the log ([stall])
 		com.jaymospowers.core.StallWatch.register();
 		com.jaymospowers.core.FunctionTimes.register();
@@ -230,6 +167,7 @@ public class JaymosPowers implements ModInitializer {
 		// (0.20.89) blunt and large arrow heads
 		com.jaymospowers.tinkering.ranged.ArrowHeads.init();
 		com.jaymospowers.core.BeamClash.init();
+		com.jaymospowers.core.AirClash.init();
 		com.jaymospowers.core.SpellBeam.init();
 		com.jaymospowers.core.Lens.init();
 		com.jaymospowers.core.DreamCall.init();
@@ -304,8 +242,6 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.armory.GunLasers.init();
 		com.jaymospowers.armory.FlintlockDraw.init();
 		com.jaymospowers.armory.FlintlockString.init();
-		com.jaymospowers.armory.BayonetClash.init();
-		com.jaymospowers.combat.BowSet.init();
 		com.jaymospowers.armory.DualFlintlocks.init();
 		com.jaymospowers.armory.TwinGuns.init();
 		com.jaymospowers.armory.BodyWeapons.init();
@@ -409,6 +345,10 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.compat.ButterfingersFuture.init();
 		// (0.20.30) One Dimension's default stack: the Aether over the Overworld over the Nether (compat.Stacked)
 		com.jaymospowers.compat.OneDimensionDefaults.init();
+		// Ember's Atlas is the map: its minimap only in creative or with the brass eyepiece (its rules file, compat.EmbersAtlasRules)
+		com.jaymospowers.compat.EmbersAtlasRules.init();
+		// each joining player is told which world this is (seed and when it was made), so their map starts afresh on a new one
+		com.jaymospowers.compat.WorldStamp.init();
 		// (0.20.51) Subtle Effects' bone sprites on hurt skeletons off; our splinters instead
 		com.jaymospowers.compat.SubtleEffectsCompat.init();
 		// (0.20.104) Homesteads' workstation advancements only for placing the workstation (not any block)
@@ -422,7 +362,6 @@ public class JaymosPowers implements ModInitializer {
 		// Alex's Caves: its Magnetic Caves in the Aether's magnetic stone (needs the Aether's blocks)
 		com.jaymospowers.compat.AlexsCavesCompat.init();
 		// our own fight (combat mode, the string, dashes, stuns): no blows for someone downed, carried, fainting, tied or crippled
-		com.jaymospowers.combat.Fighting.init();
 		// (0.19.87) jewellery: the lapidary wheel, the jeweller's bench, forged frames and gem baubles
 		com.jaymospowers.jewellery.Jewellery.init();
 		// (0.17.115) the 26.4 snapshots' ice: Freezing and its potion, ice balls, the Frostbite, icicles and the ice blocks
@@ -442,7 +381,6 @@ public class JaymosPowers implements ModInitializer {
 		// (0.18.118) weapons stuck in bodies: zombies rising with one, thrown daggers, a finisher's blade left in
 		com.jaymospowers.armory.Lodged.init();
 		com.jaymospowers.armory.Splats.init();
-		com.jaymospowers.combat.Stagger.init();
 		// Kitchen's ragdolls (a crash, a blast...) leave alone anyone a power has hold of
 		// (0.19.63) armour gets dirty and washes clean; wet weather's puddles and underwater light (client/wet)
 		com.jaymospowers.core.wet.WetParticles.init();
@@ -491,20 +429,15 @@ public class JaymosPowers implements ModInitializer {
 	 */
 	private static void registerAttachments() {
 		String[] holders = {
-			"boxing.PressurePoints", "boxing.Wrists", "core.FreefallDive", "mortal.AirCombo", "core.wounds.LastHold", "mutation.ConjoinedTwins", "mutation.TwoHeads", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
+			"boxing.Wrists", "fight.FightMode", "core.FreefallDive", "mortal.gravitas.GravitasKit", "core.wounds.LastHold", "mutation.ConjoinedTwins", "mutation.TwoHeads", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
 			"implant.ImplantMoves", "core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
-			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.TestUnlocks", "core.Meditate", "core.within.Within", "core.within.WithinEditor", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Straps", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.finisher.Finishers", "core.finisher.ExecutionPicks", "core.finisher.ExecutionLock", "core.finisher.Prompts", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "combat.CombatStance", "combat.GuardStances", "combat.GuardSets", "combat.Sides", "combat.HeavyHold", "combat.Tempo", "combat.Flourish", "combat.Stagger", "combat.HitClips", "combat.BowSet", "combat.Bash", "combat.Seize", "combat.Guard", "combat.FieryCombat", "combat.Grounded", "combat.GroundFight", "combat.Vulnerable", "combat.BeastMoments", "combat.Grip", "combat.DualWield", "combat.WeaponShow", "combat.StringPicks", "combat.tail.TailMoves", "combat.tail.TailStrike", "combat.PassiveBlocks", "combat.ReflexBlock", "combat.HitStreak", "combat.Armed", "combat.BladeStyle", "armory.Twinblade", "armory.TwinBatons",
-			"combat.StanceAbility", "combat.Fighting", "combat.StandDown",
-			"combat.Learning", "combat.MasterStrike", "combat.ParryCue", "combat.strings.Combos",
-			"combat.SeenFighting",
-			"core.within.WithinDummies", "core.within.WithinFoes",
-			"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",
+			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.TestUnlocks", "core.Meditate", "core.within.Within", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Straps", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "armory.Twinblade", "armory.TwinBatons",
+												"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",
 			"power.arsenal.ArsenalStash", "power.arsenal.ArsenalPocket", "power.arsenal.ArsenalEmber", "power.arsenal.HundredBlades", "power.arsenal.ArsenalGates", "power.arsenal.ArsenalVoid",
 			"power.arsenal.ArsenalFlintlock", "power.arsenal.ArsenalDamocles", "power.arsenal.ArsenalCannons", "power.arsenal.ArsenalWing", "power.arsenal.ArsenalWingMoves", "power.arsenal.ArsenalGift", "power.arsenal.ArsenalStorm", "power.arsenal.ArsenalRide", "power.arsenal.ArsenalChains", "power.arsenal.ArsenalPlaces", "power.arsenal.ArsenalStanding", "power.arsenal.ArsenalLeaning", "power.arsenal.ArsenalGuard", "power.arsenal.ArsenalRack", "power.arsenal.ArsenalFar", "power.arsenal.ArsenalFootwork",
 			"power.chrono.ChronoEchoes", "power.chrono.ChronoDirectives", "power.chrono.ChronoSpeed", "power.chrono.ChronoGears", "power.chrono.ChronoPhase", "power.chrono.ChronoSlowTime", "power.chrono.ChronoSkip", "power.chrono.ChronoMeters", "power.chrono.ChronoMomentum", "power.chrono.ChronoTunnel", "power.chrono.SpeedPrism","power.chrono.ChronoMemory", "power.chrono.ChronoFlow", "power.chrono.ChronoWindDay", "power.chrono.future.Future", "power.chrono.future.FutureGuns", "power.chrono.future.FutureRuins", "power.chrono.future.FutureOmenPilots", "power.chrono.future.FutureSurvivors", "power.chrono.future.FutureHoldouts", "power.chrono.future.MawHoldouts", "power.chrono.future.MawWalker", "power.chrono.future.TinkererWorkshop", "power.chrono.future.FutureHives", "power.chrono.future.FutureCrews", "power.chrono.future.FutureRoofs", "power.chrono.future.FrostDens", "power.chrono.future.FutureFlashlights", "power.chrono.future.FutureCampLife", "power.chrono.future.FutureWakeups", "power.chrono.future.FutureStrangers", "power.chrono.ChronoRoad", "core.PowerRoads", "power.wind.WindKick",
 			"power.gravity.GravityPower", "power.gravity.GravityRocks", "power.gravity.GravityRockOrders", "power.gravity.GravityForward", "power.gravity.GravityFallKick", "power.gravity.GravityWalk", "power.gravity.GravityOverturn",
-			"power.web.WebAscension", "power.web.WebSenseCue", "power.web.CraterSpider", "power.web.WebCounter", "power.web.WebMorph", "power.web.WebBehemoth", "power.web.WebInhabit", "power.web.WebHive", "power.web.WebHiveBoss", "power.web.ReefWorld", "power.web.ReefKing", "power.web.WebSlam", "power.web.WebBrute", "power.web.WebBridges", "power.web.WebLineRide", "power.web.WebPower", "power.web.WebSymbiote", "power.web.WebSymbioteHunger", "power.web.WebSymbioteBond", "power.web.WebSymbioteCushion", "power.web.WebSymbioteMend", "power.web.WebTendrils", "power.web.WebHeldGrab", "power.web.WebStilts", "power.web.WebFury", "power.web.WebLatch", "power.web.WebPuddle", "power.web.WebExecutions",
-			"power.web.WebWallRun", "power.web.WebParkour", "power.web.WebStrength", "power.web.WebDarkSense", "power.web.WebShield", "power.web.WebShooters", "power.web.WebSymbioteStrains", "power.web.WebSymbioteCollect", "power.web.WebSymbioteBody",
+			"power.web.WebAscension", "power.web.WebSenseCue", "power.web.CraterSpider", "power.web.WebCounter", "power.web.WebMorph", "power.web.WebBehemoth", "power.web.WebInhabit", "power.web.WebHive", "power.web.WebHiveBoss", "power.web.ReefWorld", "power.web.ReefKing", "power.web.WebSlam", "power.web.WebBrute", "power.web.WebBridges", "power.web.WebLineRide", "power.web.WebPower", "power.web.WebSymbiote", "power.web.WebSymbioteHunger", "power.web.WebSymbioteBond", "power.web.WebSymbioteCushion", "power.web.WebSymbioteMend", "power.web.WebTendrils", "power.web.WebHeldGrab", "power.web.WebStilts", "power.web.WebFury", "power.web.WebLatch", "power.web.WebPuddle", "power.web.WebWallRun", "power.web.WebParkour", "power.web.WebStrength", "power.web.WebDarkSense", "power.web.WebShield", "power.web.WebShooters", "power.web.WebSymbioteStrains", "power.web.WebSymbioteCollect", "power.web.WebSymbioteBody",
 			"power.web.WebSymbioteMind", "power.web.WebSymbioteMemory", "power.web.WebStamina", "power.web.WebSymbioteSettings", "power.web.WebSkim", "power.web.WebSymbioteWings", "power.web.WebSymbioteSteed", "power.web.WebNanoGear", "power.web.WebSymbioteArm", "power.web.WebSymbioteMolt", "power.web.WebSymbioteBloom",
 			"power.web.WebGrudges", "power.web.WebMeeting", "power.web.Webbed", "power.web.WebWheel",
 			"power.wind.WindModes", "power.wind.WindElectro", "power.wind.WindPower", "power.wind.StormRecall", "power.wind.StormRoad", "power.wind.SorasStone", "power.wind.SorasLineage", "power.wind.WindStorm", "power.wind.WindTempest",
@@ -517,7 +450,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.xenoform.forms.FuseStore",
 			"power.ember.RunningHot", "power.ember.EmberSoak", "power.smoke.SmokeBanish",
 			"power.xenoform.XenoMinds",
-			"power.nanite.form.NanoAttachments", "power.nanite.form.PunchRules", "power.nanite.server.NanoNpcs", "core.LedgePull", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.BackLegs", "power.nanite.server.BackLegsServer", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.nanite.chamber.NaniteChamber", "power.nanite.chamber.LentSuit", "power.nanite.TockGift", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
+			"power.nanite.form.NanoAttachments", "power.nanite.form.PunchRules", "power.nanite.server.NanoNpcs", "core.LedgePull", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.BackLegs", "power.nanite.server.BackLegsServer", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.nanite.chamber.NaniteChamber", "power.nanite.chamber.LentSuit", "power.nanite.TockGift", "power.nanite.mob.NaniteMobs", "power.nanite.mob.NaniteMobTricks", "power.nanite.mob.NaniteAbilities", "power.nanite.wild.WildNanites", "power.nanite.wild.NaniteCold", "power.nanite.nest.NaniteNest", "power.nanite.unbound.Unbound", "power.nanite.pickup.Belongings", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
 			"power.zfighter.ZFighterTeleport", "power.zfighter.ZFighterScan",
 			"power.zfighter.ZFighterAerialCharge",
 			"power.zfighter.ZFighterPatrolRelief", "power.zfighter.ZFighterBranchForms", "power.zfighter.ZFighterEgo", "power.zfighter.ZFighterAndroid", "power.zfighter.TinkererVisits", "power.zfighter.TinkererLabs", "power.zfighter.TinkererKeepsakes", "power.zfighter.ZFighterFrostForms",
@@ -526,12 +459,12 @@ public class JaymosPowers implements ModInitializer {
 			"power.zfighter.ZFighterFusionItems", "power.zfighter.ZFighterPartner", "power.zfighter.ZFighterFiveFusion", "power.zfighter.ZFighterMasterFusion", "power.zfighter.ZFighterFalseSuper", "power.zfighter.ZFighterGoldenApe", "power.zfighter.ZFighterGod", "power.zfighter.ZFighterGodRitual", "power.zfighter.ZFighterInstinct", "power.zfighter.ZFighterLegendary",
 			"power.zfighter.ZFighterEarthlingRace", "power.zfighter.ZFighterVerdantMerge", "power.zfighter.ZFighterFrostReserve", "power.zfighter.ZFighterWarriorComeback", "power.zfighter.ZFighterSonicSway", "power.zfighter.ZFighterSelfDestruct", "power.zfighter.ZFighterCreator",
 			"power.zfighter.ZFighterLookout", "power.zfighter.ZFighterChamberWorn", "power.zfighter.ZFighterStyles", "power.zfighter.ZFighterPotential", "power.zfighter.PatrolLaw", "power.zfighter.ZFighterWishExtras", "power.zfighter.ZFighterSagas", "power.zfighter.ZFighterMemory", "power.zfighter.ZFighterSideQuests", "power.zfighter.ZFighterJobs", "power.zfighter.ZFighterPupils", "power.zfighter.ZFighterTricks", "power.zfighter.ZFighterMasterWays", "power.zfighter.ZFighterBlessing", "power.zfighter.ZFighterOrbHunt", "power.zfighter.ZFighterPlanetBeats", "power.zfighter.ZFighterPatrolBeats", "power.zfighter.ZFighterSiegeBeats", "power.zfighter.ZFighterGapBeats", "power.zfighter.ZFighterTourneyBeats", "power.zfighter.ZFighterOtherWorldBeats", "power.zfighter.ZFighterTrialBeats", "power.zfighter.ZFighterEscorts", "power.zfighter.ZFighterAfterlife", "power.zfighter.ZFighterDemonRealm", "power.zfighter.ZFighterDemonThrone", "power.zfighter.ZFighterDemonBeats",
-			"power.zfighter.pod.PodWrecks", "power.zfighter.pod.PodLog", "power.zfighter.pod.PodBeacons", "power.zfighter.pod.PodStardust", "power.zfighter.PodMarks", "power.zfighter.sky.Charts", "power.zfighter.farworld.FarWorlds", "power.zfighter.farworld.PatrolWrit",
+			"power.zfighter.pod.PodWrecks", "power.zfighter.pod.PodLog", "power.zfighter.pod.PodBeacons", "power.zfighter.pod.PodStardust", "power.zfighter.PodMarks", "power.zfighter.solmere.Solmere", "power.zfighter.solmere.Solmeri", "power.zfighter.solmere.SolmereVisitors", "power.zfighter.solmere.SolmereDuel", "power.zfighter.solmere.SolmereScouts", "power.zfighter.solmere.SolmereThrone", "power.zfighter.solmere.SolmereLetter", "power.zfighter.solmere.SolmereHearing", "power.zfighter.solmere.SolmereCameDown", "power.zfighter.solmere.SolmereChild", "power.zfighter.solmere.SolmereCampaign", "power.zfighter.sky.Charts", "power.zfighter.farworld.FarWorlds", "power.zfighter.farworld.PatrolWrit",
 			"power.zfighter.ZFighterSpace", "power.zfighter.ZFighterPodTrip", "power.zfighter.ZFighterPatrol", "power.zfighter.ZFighterRaiders", "power.zfighter.ZFighterSpaceMissions", "power.zfighter.ZFighterAtlas", "power.zfighter.ZFighterStarts", "power.zfighter.ZFighterMoonStart", "power.zfighter.ZFighterVerdantStart", "power.zfighter.ZFighterRustfallStart", "power.zfighter.ZFighterDemonHome", "power.chrono.future.MawCrew", "power.blindness.BlindnessDevotion",
 			"power.ember.EmberKindle", "power.ember.FlameAvatar", "power.ember.AvatarMoves", "power.ember.BurningSteed", "power.heritage.HeritageMoves",
 			"elemental.ElementalCorruption", "power.cryo.CryoPower", "power.cryo.CryoSlide", "power.cryo.CryoBlizzard", "power.cryo.CryoMoves",
 			"power.smoke.SmokePower", "power.smoke.SmokeDouble", "power.smoke.SmokeSmother", "power.smoke.SmokeJet", "power.smoke.SmokeVapour", "power.smoke.SmokeSight", "power.smoke.SmokeSmog", "power.smoke.SmokeAshStorm", "power.smoke.SmokeMoves",
-			"enchanting.Enchanting", "costume.Costume", "freerun.Freerun", "freerun.CoreMotion", "freerun.FastRun", "freerun.Slide", "freerun.moves.RunMoves", "freerun.moves.NpcClimb", "freerun.moves.SkyDive", "freerun.moves.FastSwim", "freerun.moves.Hiding", "stamina.Feathers", "stamina.Dodge", "combat.KatanaForms", "boxing.Boxing", "boxing.BoxingEvades", "boxing.BoxingTraining", "rig.RigWrecks", "rig.RigSentry", "rig.RigCall", "rig.RigSuitUp", "rig.RigFinish", "rig.RigMoves", "rig.RigOcto", "rig.RigOctoArms", "rig.RigImplant", "implant.Implants", "implant.GearFever", "rig.RigOctoWork", "rig.SteamHarness", "rig.RigOctoCable", "rig.RigHelm", "rig.RigSenses", "rig.RigHex", "rig.RigHeavy", "rig.RigArmory", "rig.RigStudy", "backpack.Backpack", "baubles.Baubles", "baubles.WornSpyglass", "baubles.WornTotems", "baubles.Bonds", "baubles.Fairies", "young.Younglings", "armory.Lodged", "armory.Splats", "armory.Lash", "armory.FlintlockDraw", "armory.FlintlockString", "armory.BodyWeapons", "armory.NpcHolster", "armory.Toolbelt", "armory.GunBlast", "armory.Cyclebow", "armory.HammerSlam", "armory.KnifeGuard", "aether.structure.OutpostTracker", "aether.halcyon.HalcyonDirector", "aether.dungeon.RuinBoss", "fishing.FishingReal",
+			"enchanting.Enchanting", "costume.Costume", "freerun.Freerun", "freerun.CoreMotion", "freerun.FastRun", "freerun.Slide", "freerun.moves.RunMoves", "freerun.moves.NpcClimb", "freerun.moves.SkyDive", "freerun.moves.FastSwim", "freerun.moves.Hiding", "stamina.Feathers", "rig.RigWrecks", "rig.RigSentry", "rig.RigCall", "rig.RigSuitUp", "rig.RigFinish", "rig.RigMoves", "rig.RigOcto", "rig.RigOctoArms", "rig.RigImplant", "implant.Implants", "implant.GearFever", "rig.RigOctoWork", "rig.SteamHarness", "rig.RigOctoCable", "rig.RigHelm", "rig.RigSenses", "rig.RigHex", "rig.RigHeavy", "rig.RigArmory", "rig.RigStudy", "backpack.Backpack", "backpack.StrongRow", "baubles.Baubles", "baubles.WornSpyglass", "baubles.WornTotems", "baubles.Bonds", "baubles.Fairies", "young.Younglings", "armory.Lodged", "armory.Splats", "armory.Lash", "armory.FlintlockDraw", "armory.FlintlockString", "armory.BodyWeapons", "armory.NpcHolster", "armory.Toolbelt", "armory.GunBlast", "armory.Cyclebow", "armory.HammerSlam", "armory.KnifeGuard", "aether.structure.OutpostTracker", "aether.halcyon.HalcyonDirector", "aether.dungeon.RuinBoss", "fishing.FishingReal",
 			"water.Dives", "core.MagicMoves", "core.DreamCall", "core.AncestralDream", "core.RetiredPowers", "core.trials.PowerTrials", "bonebond.Boneiron",
 			"bits.SoulBurn", "alchemy.picks.SkinDraughts", "alchemy.picks.GivingUp", "alchemy.picks.MettleDraught", "alchemy.picks.SizeDraughts", "alchemy.picks.Pacts",
 			"alchemy.Flux", "alchemy.Corruption", "alchemy.toxic.Toxicity", "alchemy.toxic.HunterEyes", "alchemy.hunter.Draughts", "alchemy.hunter.QuickDraughts", "alchemy.oil.Oils", "alchemy.hunter.Leans", "alchemy.Knowledge", "alchemy.codex.Scans", "alchemy.flux.Cures", "alchemy.cauldron.CauldronBrewing", "alchemy.healing.HealingBrews", "alchemy.LabEscape", "ground.ThrownRocks",

@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/the_nest",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:bloom_moss"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.not_moss"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.not_moss.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

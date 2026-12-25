@@ -2841,6 +2841,9 @@ public class CorpseEntity extends Entity {
 		return zombie;
 	}
 
+	/** On a zombie that got up after its body had rotted or been eaten to the bone somewhere (read by Jaymo's Kingdoms). */
+	private static final String BARED_TAG = "jaymoskitchen.bared";
+
 	/** An unburned zombie or skeleton gets back up, empty-handed (its gear was left in the corpse); a player, as a zombie. */
 	private void reanimate(ServerLevel level) {
 		if (kind == CorpseKind.PLAYER) {
@@ -2873,6 +2876,10 @@ public class CorpseEntity extends Entity {
 			}
 			if (kind == CorpseKind.ZOMBIE) {
 				weaken(living, rotted());
+				if (Wear.get(wear(), Wear.BARE) > 0) {
+					// (Kingdoms' RisenBodies: down to the bone somewhere, it gets up as a Starveling)
+					living.addTag(BARED_TAG);
+				}
 			}
 			level.addFreshEntity(living);
 			// (0.5.84) it rises from where it lay, not standing at once
@@ -2912,8 +2919,8 @@ public class CorpseEntity extends Entity {
 	}
 
 	/**
-	 * A dead zombie's bones get up as a skeleton, as tall as the body was, from where they lie; empty-handed, what was on the
-	 * body left lying. The body (or the bones) is gone.
+	 * A dead zombie's bones get up as a skeleton, as tall as the body was, from where they lie; empty-handed (it fights with its
+	 * fists till it finds a weapon: {@link RisenBones}), what was on the body left lying. The body (or the bones) is gone.
 	 */
 	private void riseAsSkeleton(ServerLevel level) {
 		net.minecraft.world.entity.monster.skeleton.Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
@@ -2929,6 +2936,8 @@ public class CorpseEntity extends Entity {
 			for (EquipmentSlot slot : EquipmentSlot.values()) {
 				skeleton.setItemSlot(slot, ItemStack.EMPTY);
 			}
+			// Andy (2026-12-23): no bow, it fights with its fists until it finds a weapon (RisenBones)
+			skeleton.addTag(RisenBones.TAG);
 			skeleton.snapTo(getX(), getY(), getZ(), getYRot(), 0.0F);
 			level.addFreshEntity(skeleton);
 			Reanimation.start(level, skeleton);
@@ -4156,6 +4165,9 @@ public class CorpseEntity extends Entity {
 	}
 
 	private InteractionResult interactAnimal(ServerLevel level, Player player, ItemStack held) {
+		if (!com.jaymoskitchen.butchery.Butchery.on()) {
+			return chopForDrops(level, player, held);
+		}
 		// (0.5.51) on a meat hook, or started on (bled, or being bled): its next step
 		if (!death.isEmpty() && (held.is(Corpses.BUTCHERING_TOOLS) || held.is(Corpses.CRACKING_ROCKS)
 			|| held.is(com.jaymoskitchen.butchery.Butchery.CLEAVERS) || held.is(com.jaymoskitchen.butchery.Butchery.SKINNING_KNIVES))) {
@@ -4214,6 +4226,35 @@ public class CorpseEntity extends Entity {
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		// (0.5.39) too big for one hand: an empty hand held on it takes it by the legs and drags it
+		return fitsInPocket() ? carry(level, player) : grab(level, player, true);
+	}
+
+	/**
+	 * Vanilla+ (no butchering, {@link com.jaymoskitchen.butchery.Butchery#on}). Andy (2026-12-23): "using an axe on a
+	 * corpse should now give its regular drops". An axe (or a knife) chopped into an animal's body {@link #CHOPS} times,
+	 * anywhere and whatever its size, drops what the animal dropped when it died, all of it (no rough job, no butcher
+	 * block, nothing lost to how it died or what ate at it), and the body's gone. Anything else held says so; an empty
+	 * hand carries a small one and drags a big one, as before.
+	 */
+	private InteractionResult chopForDrops(ServerLevel level, Player player, ItemStack held) {
+		if (held.is(Corpses.BUTCHERING_TOOLS)) {
+			held.hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
+			chops++;
+			jolt(true);
+			play(level, SoundEvents.AXE_STRIP.value(), 0.8F + chops * 0.1F);
+			level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 8, 0.3, 0.1, 0.3, 0.1);
+			if (chops >= CHOPS && !isMachine()) {
+				dropLoot(level);
+				level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);
+				play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
+				discard();
+			}
+			return InteractionResult.SUCCESS_SERVER;
+		}
+		if (!held.isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.chop_for_drops"));
+			return InteractionResult.SUCCESS_SERVER;
+		}
 		return fitsInPocket() ? carry(level, player) : grab(level, player, true);
 	}
 

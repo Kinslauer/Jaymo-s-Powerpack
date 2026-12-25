@@ -395,7 +395,7 @@ public final class Planner {
 	 */
 	static Result plan(ServerLevel level, Faction f, boolean force, @Nullable String only, long deadline) {
 		MinecraftServer server = level.getServer();
-		if (!force && !ready(level, f)) {
+		if (!force && !ready(level, f) || FarRealms.finished(server, f)) {
 			return Result.NONE;
 		}
 		Works.Site works = Works.of(server, f.id());
@@ -447,7 +447,9 @@ public final class Planner {
 		// (0.5.11) once every other kind of building is up to its full count, the builders wall the settlement in
 		// (0.5.14) not a fiefdom: it lives to supply its overlord, not to hold out ({@link Focus})
 		// (0.7.490) not a walled town past its first tier: its own rings wall it in ({@link WalledTowns})
-		if (only == null && Focus.walled(server, f) && !WalledTowns.walled(server, f) && utilitiesDone(server, f) || only != null && Enclosure.piece(only)) {
+		// nor a city the world ringed with a wall ({@link CityWalls})
+		if (only == null && Focus.walled(server, f) && !WalledTowns.walled(server, f) && !CityWalls.ringed(level, f) && utilitiesDone(server, f)
+			|| only != null && Enclosure.piece(only)) {
 			Enclosure.Piece piece = Enclosure.next(level, f);
 			Blueprint.Entry wallEntry = piece == null ? null : entry(f, piece.entry());
 			if (piece != null && wallEntry != null) {
@@ -499,6 +501,10 @@ public final class Planner {
 					return new Result(start(level, f, e.id(), s.site.best, -1, variant), false);
 				}
 			}
+		}
+		if (only == null && !s.choices.isEmpty() && CityWalls.ringed(level, f)) {
+			// (nowhere left inside its city wall: it's full, and raises a ring outside it, WalledTowns)
+			WalledTowns.cramped(level, f);
 		}
 		// (kept, ended, so a Master Builder's pick with no site doesn't search all over again before the rest each time;
 		// it's looked through afresh once it has been ended for the keeping time)
@@ -747,7 +753,8 @@ public final class Planner {
 			runs++;
 			List<int[]> taken = taken(level, f);
 			Works.Site works = Works.of(level.getServer(), f.id());
-			boolean town = WalledTowns.walled(level.getServer(), f);
+			// (a city the world ringed with a wall keeps its builders inside it too: WalledTowns.plannable)
+			boolean town = WalledTowns.walled(level.getServer(), f) || CityWalls.ringed(level, f);
 			boolean looked = false;
 			for (; r <= reach; r += RING_STEP, ringIndex++, i = 0) {
 				if (firstRing >= 0 && ringIndex > firstRing + RING_LOOKAHEAD) {

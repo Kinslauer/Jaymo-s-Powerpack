@@ -1,6 +1,6 @@
 # Tester pack (auto-updating, packwiz)
 
-Testers no longer need a new zip or jar after every merge. Their Prism Launcher instance runs
+Testers no longer need a new zip or jar after every update. Their Prism Launcher instance runs
 [packwiz](https://packwiz.infra.link/) before each launch. It downloads only what changed since the last launch and
 removes mods that left the pack.
 
@@ -16,7 +16,8 @@ removes mods that left the pack.
    files), follow its window: it links each file's page and picks the files up once you've downloaded them. That's
    needed once per file version.
 
-That's it. Each time you press Launch you're on the newest master build.
+That's it. Each time you press Launch you're on the build the Deck's server runs. Within about five minutes of a server
+update a launch can still get the one before it (GitHub keeps files that long); launch again a little later.
 
 - The instance gets 8 GB of memory. Change it under **Edit → Settings → Java** if your PC has less (6 GB is the least
   that runs well).
@@ -32,8 +33,12 @@ That's it. Each time you press Launch you're on the newest master build.
 
 ## How it stays up to date
 
-- `.github/workflows/tester-pack.yml` runs after every Release run, so after every merge once the version bumps are in.
-  It runs `gradlew packwizList` (builds Powers, Kingdoms, Kitchen and the ports, and lists every pack jar with the side
+- The games follow the Deck's server, not master: a game ahead of the server couldn't join it. A pbdr pushes
+  the code going on the Deck to the `deck` branch, and that publishes its pack.
+- `.github/workflows/tester-pack.yml` also runs after every Release run, so after every merge once the version bumps are
+  in, and keeps that pack ready on the `tester-pack-next` branch. A pbdr of the same code publishes it within a minute;
+  one of any other code builds its own first (5 to 12 minutes).
+- It runs `gradlew packwizList` (builds Powers, Kingdoms, Kitchen and the ports, and lists every pack jar with the side
   its `fabric.mod.json` gives it), then `tools/packwiz_pack.py`, which writes the pack.
 - The pack's text files (`pack.toml`, `index.toml`, `mods/*.pw.toml`, ...) live on the `tester-pack` branch, rewritten
   from scratch each run. Testers' instances read
@@ -43,10 +48,10 @@ That's it. Each time you press Launch you're on the newest master build.
   No third-party jar is ever re-uploaded by us: a jar Modrinth doesn't know fails the run.
 - Our jars and our ports (Powers, Kingdoms, Kitchen, MCA's 26.3 build, TRMT, Dynamic Waters) are assets of the
   `tester-pack-files` release, named by their contents. A jar whose code didn't change keeps its asset, so testers
-  don't re-download it. Assets neither the new pack nor the previous one uses are deleted.
+  don't re-download it. Assets no pack uses are deleted after a week.
 - It reads the same mod lists as Build Modpack (`packMods`, `packModsNoCf`, `packModsOverride`, `serverOnlyMods`,
   `localPackMods`, `packResourcePacks`, `packShaderPacks` in `build.gradle`), so adding a mod there adds it here too.
-- Run it by hand: GitHub → Actions → **Tester pack** → **Run workflow**. Dry run locally (uploads nothing):
+- Run it by hand: GitHub → Actions → **Tester pack** → **Run workflow** (publishes the `deck` branch's pack again). Dry run locally (uploads nothing):
   `sh ./gradlew packwizList && python3 tools/packwiz_pack.py build/packwiz-list.json --out build/tester-pack`.
 
 ## What it doesn't do

@@ -583,7 +583,8 @@ public final class WindModes {
 	/** Returns false (nothing called, nothing spent) under a clear sky. */
 	static boolean callLightning(ServerPlayer player, float f, float scale) {
 		ServerLevel level = player.level();
-		float sky = thunderPower(level);
+		// (vanilla's thunder, or a storm cell's thunder overhead: one called down with Call the Storm too)
+		float sky = Math.max(thunderPower(level), WindWeather.stormOverhead(player) ? 1.0F : 0.0F);
 		if (sky <= 0.0F) {
 			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.wind.no_storm")
 				.withStyle(net.minecraft.ChatFormatting.GRAY));

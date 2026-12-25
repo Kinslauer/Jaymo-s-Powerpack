@@ -1,6 +1,5 @@
 package com.jaymospowers.power.smoke;
 
-import com.jaymospowers.combat.DashAttack;
 import com.jaymospowers.core.Powers;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,7 +39,7 @@ public final class SmokeLunge {
 	/** Whether this blow or shot goes through {@code player}, mid-lunge. */
 	private static boolean passes(ServerPlayer player, DamageSource source) {
 		if (source.getEntity() == null && source.getDirectEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-			|| !DashAttack.lunging(player) || !Powers.has(player, SmokePower.INSTANCE) || com.jaymospowers.core.wounds.ValorSkill.pierces(source)) {
+			|| !false || !Powers.has(player, SmokePower.INSTANCE) || com.jaymospowers.core.wounds.ValorSkill.pierces(source)) {
 			return false;
 		}
 		ServerLevel level = player.level();

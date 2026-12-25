@@ -631,6 +631,8 @@ public final class Captives {
 		int home = c == null ? -1 : c.home();
 		int standing = c == null ? FOLK : c.standingIndex();
 		bind(captive, false);
+		// (one who wore the rope knows another: WoreTheRope)
+		captive.addTag(WoreTheRope.TAG);
 		// (out of a shallow grave, they climb up onto the ground)
 		Doubles.unearth(level, captive);
 		Sparks.act(player, Sparks.Act.FREED, false);
@@ -979,7 +981,7 @@ public final class Captives {
 	 * chains (or with their legs back under them) and nobody leading them home: they are just themselves again, and go their
 	 * own way like anyone else. Nothing is owed for it.
 	 */
-	private static void walkFree(Villager v) {
+	static void walkFree(Villager v) {
 		bind(v, false);
 		if (v.level() instanceof ServerLevel level) {
 			Doubles.unearth(level, v);

@@ -1,0 +1,36 @@
+{
+	"parent": "jaymosnanites:nanotech/root",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:seed_nanites"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.seeded"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.seeded.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"seeds": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "jaymosnanites:seed_nanites"
+					}
+				]
+			}
+		}
+	},
+	"requirements": [
+		[
+			"seeds"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

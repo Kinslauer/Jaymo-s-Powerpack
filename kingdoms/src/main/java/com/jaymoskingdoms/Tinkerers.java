@@ -28,7 +28,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The Tinkerer. At a tinkering station of Jaymo's Powers (the tool station, tool forge, part builder, crafting station, rig forge, star
+ * The Tinkerer. At a tinkering station of Jaymo's Powers (the tinker station, tinkers' anvil, part builder, crafting station, rig forge, star
  * forge) a Tinkerer sneaks and uses a piece of gear to put a small enchantment on it, for some materials from the pack:
  *
  * <ul>
@@ -54,7 +54,7 @@ public final class Tinkerers {
 	/** The gadgets a Tinkerer can learn to make (their recipes are taught by a smith). */
 	static final List<String> GADGETS = List.of("immovable_rod", "climbing_rope", "endless_jug", "floating_light", "smoke_bottle");
 	/** The stations. */
-	private static final java.util.Set<String> STATIONS = java.util.Set.of("tool_station", "tool_forge", "part_builder", "crafting_station", "rig_forge", "star_forge");
+	private static final java.util.Set<String> STATIONS = java.util.Set.of("tinker_station", "tinkers_anvil", "scorched_anvil", "part_builder", "crafting_station", "rig_forge", "star_forge");
 	static final String TAG = "jaymoskingdoms_infusion";
 	static final int LOYALTY = 3;
 	static final int SPRING_TICKS = 30, GLOW_TICKS = 260;
@@ -96,7 +96,7 @@ public final class Tinkerers {
 
 	static boolean station(BlockState state) {
 		net.minecraft.resources.Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-		return id.getNamespace().equals("jaymospowers") && STATIONS.contains(id.getPath());
+		return (id.getNamespace().equals("jaymospowers") || id.getNamespace().equals(Tinkered.NAMESPACE)) && STATIONS.contains(id.getPath());
 	}
 
 	/** Which infusion {@code stack} takes ("" for none). */

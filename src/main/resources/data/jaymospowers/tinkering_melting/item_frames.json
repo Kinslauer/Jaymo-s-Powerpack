@@ -1,0 +1,10 @@
+{
+  "items": {
+    "tconstruct:gold_item_frame": {
+      "gold": 40
+    },
+    "tconstruct:reversed_gold_item_frame": {
+      "gold": 40
+    }
+  }
+}

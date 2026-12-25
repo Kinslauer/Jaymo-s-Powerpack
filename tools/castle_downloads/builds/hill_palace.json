@@ -1,0 +1,28 @@
+{
+ "area": "area/ki_castle",
+ "origin": [
+  -245,
+  -64,
+  70
+ ],
+ "box": [
+  -215,
+  42,
+  85,
+  306
+ ],
+ "bottom": 52,
+ "top": 191,
+ "ground": 70,
+ "id": "jaymoskingdoms:download/hill_palace/",
+ "name": "hill_palace",
+ "out": "out/hill_palace",
+ "chunk_entities": [
+  "/tmp/svz/ki_castle/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "blend": 22,
+ "rise": 14,
+ "lift": 4
+}

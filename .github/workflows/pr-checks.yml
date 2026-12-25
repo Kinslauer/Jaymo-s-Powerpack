@@ -22,14 +22,12 @@ jobs:
       - run: python3 tools/pr_checks.py origin/${{ github.base_ref }}
       - run: python3 tools/check_data_refs.py
       - run: python3 tools/check_lang_keys.py
-      - run: python3 tools/weapon_animation_types.py --check
 
   # Each pack mod's declared needs (loader, Minecraft, other mods) met, as Fabric Loader checks them at start; only when
   # the pack's mod list or loader may have changed. build.gradle's checkPackMods says what it can't catch.
   pack-mods:
     name: Pack mods start together
-    # after the builds: they fetch the same Modrinth jars, and both at once got Modrinth's 429 (too many requests);
-    # the Gradle cache they leave behind serves most of them here
+    # after the builds: both at once ask Modrinth for the same jars, and it answered 429 (too many requests)
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +48,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         if: steps.changed.outputs.pack == 'true'
         with:
-          cache-read-only: false
+          cache-read-only: true
       - name: Fetch Gradle
         if: steps.changed.outputs.pack == 'true'
         run: |
@@ -62,7 +60,7 @@ jobs:
           exit 1
       - name: Check the pack mods' needs
         if: steps.changed.outputs.pack == 'true'
-        run: sh ./gradlew checkPackMods --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" checkPackMods --no-daemon --stacktrace
 
   build:
     name: Build ${{ matrix.mod }}
@@ -77,17 +75,21 @@ jobs:
             dir: kingdoms
           - mod: Kitchen
             dir: kitchen
+          - mod: Tinkering
+            dir: tinkering
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
-      # The cache keeps the Gradle download between runs. Without cache-read-only: false a pull request never writes
-      # it (this workflow doesn't run on master), so every run fetched Gradle again and failed when that server 504'd.
+      # Gradle and the mods come from the copy master saves (tester-pack.yml after each release, gradle-cache.yml once a
+      # day), which every pull request can read. No job here saves one of its own (cache-read-only: true): only that pull
+      # request could use it, one run saved 2 to 3.6 GB, and GitHub keeps 10 GB for the whole repository and drops what
+      # was used longest ago, so a few runs pushed master's copy out and the next builds fetched every mod again.
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: false
+          cache-read-only: true
       # services.gradle.org times out now and then: fetch Gradle on its own, a few tries, before the real build.
       - name: Fetch Gradle
         working-directory: ${{ matrix.dir }}
@@ -98,12 +100,13 @@ jobs:
             sleep $((try * 20))
           done
           exit 1
+      # ci_gradle.sh is ./gradlew that waits a minute and carries on when Modrinth answers 429 (too many requests)
       - name: Build
         working-directory: ${{ matrix.dir }}
-        run: sh ./gradlew build --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" build --no-daemon --stacktrace
 
   # (Nanotech Body pick Z4) The nanite body's game tests (src/gametest): a bare server with Powers and only the mods it
-  # needs, every test run, red if one fails. After the builds, for the Gradle cache they leave. Kitchen is built from
+  # needs, every test run, red if one fails. After the builds: no use testing what doesn't build. Kitchen is built from
   # kitchen/ first, as the pack ships it.
   gametests:
     name: Nanite game tests
@@ -117,7 +120,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: false
+          cache-read-only: true
       - name: Fetch Gradle
         run: |
           for try in 1 2 3 4 5; do
@@ -128,9 +131,101 @@ jobs:
           exit 1
       - name: Build Kitchen
         working-directory: kitchen
-        run: sh ./gradlew jar --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
       - name: Run the game tests
-        run: sh ./gradlew runGametest --no-daemon --stacktrace
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
       - name: Show what failed
         if: failure()
         run: grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true
+
+  # Kingdoms' own game tests (kingdoms/src/gametest, carrying logs first): a bare server with Kingdoms, Powers and Kitchen
+  # built from this checkout and only the mods they need, every test run, red if one fails. Only when Kingdoms changed.
+  kingdoms-gametests:
+    name: Kingdoms game tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did Kingdoms change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^kingdoms/'; then
+            echo "kingdoms=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changed.outputs.kingdoms == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.changed.outputs.kingdoms == 'true'
+        with:
+          cache-read-only: true
+      - name: Fetch Gradle
+        if: steps.changed.outputs.kingdoms == 'true'
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Build Kitchen
+        if: steps.changed.outputs.kingdoms == 'true'
+        working-directory: kitchen
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
+      - name: Build Powers
+        if: steps.changed.outputs.kingdoms == 'true'
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
+      - name: Run the game tests
+        if: steps.changed.outputs.kingdoms == 'true'
+        working-directory: kingdoms
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
+      - name: Show what failed
+        if: failure()
+        run: grep -E "required tests|jaymoskingdoms-test:" kingdoms/build/gametest/logs/latest.log || true
+
+  # Jaymo's Tinkering's game tests (tinkering/src/gametest): a bare server with only Tinkering and Fabric API, every
+  # test run, red if one fails. Only when Tinkering changed.
+  tinkering-gametests:
+    name: Tinkering game tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did Tinkering change?
+        id: changed
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -qE '^tinkering/'; then
+            echo "tinkering=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changed.outputs.tinkering == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.changed.outputs.tinkering == 'true'
+        with:
+          cache-read-only: true
+      - name: Fetch Gradle
+        if: steps.changed.outputs.tinkering == 'true'
+        working-directory: tinkering
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Run the game tests
+        if: steps.changed.outputs.tinkering == 'true'
+        working-directory: tinkering
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
+      - name: Show what failed
+        if: failure()
+        run: grep -E "required tests|jaymostinkering-test:" tinkering/build/gametest/logs/latest.log || true

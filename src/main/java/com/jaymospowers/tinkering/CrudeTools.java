@@ -116,14 +116,14 @@ public final class CrudeTools {
 
 	/** A Tinkers tool stack made without its materials. */
 	private static boolean raw(ItemStack stack) {
-		return !stack.isEmpty() && stack.getItem() instanceof TinkerTool && Tinkering.TOOL_MATERIALS != null && !stack.has(Tinkering.TOOL_MATERIALS)
-			&& STONE.containsValue(((TinkerTool) stack.getItem()).type());
+		ToolType type = stack.isEmpty() ? null : ToolType.of(stack);
+		return type != null && STONE.containsValue(type) && ToolStats.materials(stack).isEmpty();
 	}
 
 	/** The Tinkers tool item the game's stone or wooden tool {@code item} becomes, or null if it isn't one. */
 	public static @Nullable Item tinker(Item item) {
 		ToolType type = STONE.getOrDefault(item, WOODEN.get(item));
-		return type == null ? null : Tinkering.TOOLS.get(type);
+		return type == null ? null : type.item();
 	}
 
 	/**
@@ -150,21 +150,13 @@ public final class CrudeTools {
 			return stack;
 		}
 		boolean wooden = WOODEN.containsKey(stack.getItem());
-		ToolType type = stack.getItem() instanceof TinkerTool tool ? tool.type() : STONE.getOrDefault(stack.getItem(), WOODEN.get(stack.getItem()));
-		if (type == null || Tinkering.TOOLS.get(type) == null) {
+		ToolType type = vanilla(stack) ? STONE.getOrDefault(stack.getItem(), WOODEN.get(stack.getItem())) : ToolType.of(stack);
+		if (type == null) {
 			return stack;
 		}
 		TinkerMaterial head = wooden ? TinkerMaterial.WOOD : rock(level, at);
 		TinkerMaterial bind = binding(holder, binding);
-		List<TinkerMaterial> materials = new ArrayList<>();
-		for (ToolType.Slot part : type.parts) {
-			materials.add(switch (part.part().kind) {
-				case HEAD -> head;
-				case BINDING -> bind;
-				default -> TinkerMaterial.WOOD;
-			});
-		}
-		ItemStack made = ToolStats.build(type, materials);
+		ItemStack made = ToolStats.build(type, List.of(head, TinkerMaterial.WOOD, bind));
 		// a mattock, sword or javelin has no binding part: its lashing is drawn in the binder's own
 		ToolStats.lash(made, bind.id);
 		// how worn it was, its enchantments and its name come along
@@ -200,13 +192,13 @@ public final class CrudeTools {
 		if (WOODEN.containsKey(item)) {
 			return head != null && head.startsWith("wood");
 		}
-		return head == null || head.startsWith("rock_") || head.equals(TinkerMaterial.FLINT.id);
+		return head == null || head.startsWith("rock") || head.equals(TinkerMaterial.FLINT.id);
 	}
 
 	/** The id of the material a Tinkers tool's head is made of (its first part), or null if it has none yet. */
 	static @Nullable String head(ItemStack stack) {
-		List<String> made = Tinkering.TOOL_MATERIALS == null ? null : stack.get(Tinkering.TOOL_MATERIALS);
-		return made == null || made.isEmpty() ? null : made.get(0);
+		TinkerMaterial head = ToolStats.head(stack);
+		return head == null ? null : head.id;
 	}
 
 	/**

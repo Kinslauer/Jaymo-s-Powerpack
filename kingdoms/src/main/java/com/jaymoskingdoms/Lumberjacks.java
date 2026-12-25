@@ -71,7 +71,7 @@ final class Lumberjacks {
 	static final long LOG_PRICE = 100L;
 	static final int LINES = 3;
 
-	private static final int FIND = 0, WALK_TO = 1, CHOP = 2, FALLEN = 3, HOME = 4;
+	private static final int FIND = 0, WALK_TO = 1, CHOP = 2, FALLEN = 3, HOME = 4, HAUL = 5;
 
 	private static final class Job {
 		int phase = FIND;
@@ -82,6 +82,9 @@ final class Lumberjacks {
 		long next, started;
 		final List<ItemStack> bag = new ArrayList<>();
 		final Set<BlockPos> skip = new HashSet<>();
+		/** The tree they've felled, lying whole, and their carrying it home ({@link LogHauls}). */
+		@Nullable FallingTree felled;
+		LogHauls.@Nullable Haul haul;
 	}
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
@@ -142,7 +145,7 @@ final class Lumberjacks {
 					j.started = now;
 					JOBS.put(v.getUUID(), j);
 				}
-				if (!step(level, s, v, j, now, day) || now - j.started > GIVE_UP * 4L) {
+				if (!step(level, s, v, j, now, day) || j.phase != HAUL && now - j.started > GIVE_UP * 4L) {
 					end(level, s, v, j);
 				}
 			}
@@ -156,6 +159,27 @@ final class Lumberjacks {
 
 	/** One think at it: false once the job is over. */
 	private static boolean step(ServerLevel level, Steadings.Steading s, Villager v, Job j, long now, long day) {
+		if (j.phase == HAUL) {
+			LogHauls.Haul haul = j.haul;
+			if (haul != null && LogHauls.going(haul)) {
+				return true;
+			}
+			j.haul = null;
+			if (haul != null && haul.end() == LogHauls.End.HOME) {
+				// (sawn up by the woodpile: stacked)
+				unload(level, s, v, j);
+				return false;
+			}
+			if (j.bag.isEmpty()) {
+				return false;
+			}
+			// (sawn up where it lay: the armful home as ever)
+			ErrandWork.hold(v, firstLog(j.bag));
+			j.phase = HOME;
+			j.started = now;
+			walk(v, home(level, s, v));
+			return true;
+		}
 		if (Downed.isDowned(v) || v.isSleeping() || v.hurtTime > 0 && j.phase != HOME) {
 			return j.phase == HOME;
 		}
@@ -211,8 +235,12 @@ final class Lumberjacks {
 					return true;
 				}
 				Direction side = j.notch == null ? null : j.backCut ? j.notch.getOpposite() : j.notch;
-				int logs = Trees.chop(level, j.base, v, new ItemStack(Items.IRON_AXE), j.bag::add, side);
+				// (it comes down whole, to be carried home: LogHauls)
+				int logs = Trees.chop(level, j.base, v, new ItemStack(Items.IRON_AXE), null, side);
 				v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				if (logs > 0) {
+					j.felled = LogHauls.felled(level, j.base, v);
+				}
 				if (logs < 0) {
 					j.skip.add(j.base);
 					j.phase = FIND;
@@ -249,6 +277,16 @@ final class Lumberjacks {
 					done[1] = 0;
 				}
 				done[1]++;
+				FallingTree felled = j.felled;
+				j.felled = null;
+				if (felled != null && felled.isAlive()) {
+					// (Andy's log-carry pick n1) the tree home whole, on the shoulder, with a neighbour, or dragged; sawn up by the woodpile
+					ErrandWork.letGo(v);
+					j.haul = LogHauls.haul(level, v, felled, () -> home(level, s, v), j.bag::add);
+					j.phase = HAUL;
+					j.started = now;
+					return true;
+				}
 				// (an armful, home)
 				ErrandWork.hold(v, firstLog(j.bag));
 				j.phase = HOME;
@@ -275,6 +313,7 @@ final class Lumberjacks {
 
 	private static void end(ServerLevel level, Steadings.Steading s, Villager v, Job j) {
 		JOBS.remove(v.getUUID());
+		LogHauls.cancel(j.haul);
 		if (!j.bag.isEmpty()) {
 			unload(level, s, v, j);
 		}
@@ -290,7 +329,7 @@ final class Lumberjacks {
 				left.shrink(1);
 			}
 			if (!left.isEmpty() && Storage.loaded(level, s.faction())) {
-				left = Storage.put(level, s.faction(), left);
+				left = Storage.put(level, s.faction(), SolmereConquests.share(level, s.faction(), left));
 			}
 			if (!left.isEmpty()) {
 				NpcPockets.give(level, v, left);

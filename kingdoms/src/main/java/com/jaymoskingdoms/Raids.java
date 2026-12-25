@@ -129,6 +129,10 @@ final class Raids {
 		/** Whether the band passed the remembered approach and whether it has noted its own way in. */
 		boolean pastWay;
 		boolean wayNoted;
+		/** A player has seen the band on this march, so its call has gone up ({@link WarDrums#crest}). */
+		boolean sighted;
+		/** Its drummers hold off until then (the call that went up as it was sighted is still sounding). */
+		long drumsFrom;
 		/** (r1) Where it mustered, for band members who join it late. */
 		@Nullable BlockPos muster;
 
@@ -276,7 +280,7 @@ final class Raids {
 		Faction best = null;
 		double bestDist = REACH * REACH;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.type() == FactionType.BARBARIAN || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
+			if (f.fallen() || SolmereConquests.busy(server, f.id()) || f.type() == FactionType.BARBARIAN || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
 				continue;
 			}
 			double d = horizontal(f.seat(), camp.seat());
@@ -335,7 +339,7 @@ final class Raids {
 		Faction best = null;
 		double bestDist = REACH * REACH;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.type() == FactionType.BARBARIAN && !Brutality.rival(server, camp, f) || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
+			if (f.fallen() || SolmereConquests.busy(server, f.id()) || f.type() == FactionType.BARBARIAN && !Brutality.rival(server, camp, f) || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
 				continue;
 			}
 			double d = horizontal(f.seat(), camp.seat());
@@ -372,7 +376,7 @@ final class Raids {
 	 */
 	private static @Nullable Faction warpathTarget(MinecraftServer server, ServerLevel level, Faction camp) {
 		Faction f = HordeCity.warpath(server, camp);
-		if (f == null || !level.isPositionEntityTicking(f.seat()) || !playerNear(level, f.seat(), PLAYER_RANGE)) {
+		if (f == null || SolmereConquests.busy(server, f.id()) || !level.isPositionEntityTicking(f.seat()) || !playerNear(level, f.seat(), PLAYER_RANGE)) {
 			return null;
 		}
 		return f;
@@ -394,6 +398,9 @@ final class Raids {
 
 	/** Musters {@code camp}'s war party on {@code target}'s land and sends it in. False if there was nowhere loaded to muster. */
 	static boolean start(ServerLevel level, Faction camp, Faction target) {
+		if (SolmereConquests.busy(level.getServer(), target.id())) {
+			return false;
+		}
 		if (FieldMusters.feud(level, camp, target) || FieldMusters.beforeWalls(level, camp, target)) {
 			// (Andy's field-battle picks o2, o4) a camp's feud with another met in the open instead, as a field battle; an
 			// illager hold's army met before the walls
@@ -401,6 +408,10 @@ final class Raids {
 		}
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
+		if (Sides.holdsBack(level, Rivals.of(server, camp.id()))) {
+			// (short of stores, or lately beaten: half its raids stay home)
+			return false;
+		}
 		boolean pirates = Camps.pirate(server, camp.id());
 		BlockPos muster = pirates ? PirateCoves.landing(level, target) : muster(level, camp, target);
 		if (muster == null || raiding(camp.id())) {
@@ -456,6 +467,8 @@ final class Raids {
 			}
 			raid.party.add(member.getUUID());
 		}
+		// an orc or a barbarian band takes its drummer along (Drummers)
+		Drummers.join(level, camp.id(), raid.party);
 		tell(level, target.seat(), Component.translatable(illagers ? "message.jaymoskingdoms.raid.announce.illager"
 				: orcs ? "message.jaymoskingdoms.raid.announce.orc" : pirates ? "message.jaymoskingdoms.raid.announce.pirate"
 				: "message.jaymoskingdoms.raid.announce",
@@ -601,11 +614,24 @@ final class Raids {
 		if (target == null || target.fallen()) {
 			raid.phase = Phase.RETURN;
 		}
+		// (an orc or barbarian band's drummers beat it on: slow as it comes, quicker once it's on the town; none left, no drums)
+		List<Mob> drummers = Drummers.of(party);
+		if (raid.phase != Phase.RETURN && now >= raid.drumsFrom) {
+			Drummers.play(raid.camp, drummers, raid.phase == Phase.MARCH ? Drummers.Pace.MARCH : Drummers.Pace.ATTACK, Drummers.REACH, now);
+		}
+		if (Camps.goblin(server, raid.camp) && (raid.sighted || raid.phase != Phase.MARCH)) {
+			// (a goblin band keeps its racket up from when it's first seen until the raid ends, CampRacket)
+			CampRacket.keep(level, raid.camp, party, List.of(), now);
+		}
 		switch (raid.phase) {
 			case MARCH -> {
 				boolean arrived = now - raid.phaseAt > MARCH_TICKS;
-				// (an orc or barbarian band beats its war drum as it comes)
-				WarDrums.march(level, raid.camp, party, now);
+				// (its big call as it first comes into sight; the drummers take over when it ends)
+				if (!raid.sighted && WarDrums.crest(level, raid.camp, party, now)) {
+					raid.sighted = true;
+					CampCalls call = CampCalls.of(Camps.kind(server, raid.camp));
+					raid.drumsFrom = call == null ? now : now + call.crestTicks;
+				}
 				// a camp that has got into this town before comes the same way in (docs/Pawn-Plan.md row B2)
 				BlockPos way = Wayfinding.wayIn(server, raid.camp, raid.target);
 				raid.pastWay |= way == null || RaidFormation.near(party, way, 6) || now - raid.phaseAt > MARCH_TICKS / 3;
@@ -649,6 +675,13 @@ final class Raids {
 						golem.setTarget(raider);
 					}
 					if (carrying(raider) || raid.emptyHanded.contains(raider.getUUID())) {
+						continue;
+					}
+					if (Drummers.is(raider)) {
+						// (a drummer carries nothing off: it keeps with the band and plays)
+						if (Drummers.holdsBack(raider) && RaidFormation.available(raider)) {
+							walk(level, raider, depot);
+						}
 						continue;
 					}
 					done = false;
@@ -768,6 +801,7 @@ final class Raids {
 
 	/** A raider is home: what he carries goes into the loot pile (or is kept for it), and he rejoins the camp. */
 	private static void goHome(ServerLevel level, @Nullable Faction camp, Mob raider) {
+		Drummers.leave(raider);
 		ItemStack load = takeCarried(raider);
 		if (camp != null && !camp.fallen() && !load.isEmpty()) {
 			// ((0.7.490) a greenskin camp bends what it brings home)

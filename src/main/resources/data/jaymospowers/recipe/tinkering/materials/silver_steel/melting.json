@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:silver_steel",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_silver_steel"
+  },
+  "temperature": 1250
+}

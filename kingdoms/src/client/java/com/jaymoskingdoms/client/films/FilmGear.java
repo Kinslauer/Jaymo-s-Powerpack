@@ -17,6 +17,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
@@ -50,6 +51,28 @@ final class FilmGear {
 	 */
 	static final float DULL = 0.6F, MUD_LEAST = 0.3F, MUD_MOST = 0.85F, BLOOD_DEEP = 0.82F;
 	static final int MUD = 0x43362A, MUD_DARK = 0x221B15, BLOOD = 0x4F0D0B, SPLASHES = 7, SPLASHES_MORE = 5, SPLASH_WIDE = 3;
+
+	/**
+	 * The Quiet One's suit is the pack's white symbiote (Andy: "can you redo the suit with the white symbiote instead? it's
+	 * supposed to adapt to the armor he is in, and become the cape at rest"). Where Powers is loaded to give its look, his
+	 * skins are made from Powers' own white suit: all of him is under it on the whole suit ({@link #SUIT}), his trunk and
+	 * arms on the half-grown one ({@link #HALF_SUIT}, over his rags: the symbiote's suit grows body first, then the arms,
+	 * then the head and legs). The patches a skin carries beside its body (the cloth his cloak, its ribbons and its cords
+	 * are cut from) stay the skin's own. Without Powers the skins are as they were painted.
+	 */
+	static final Identifier WHITE_SUIT = Identifier.fromNamespaceAndPath("jaymospowers", "textures/entity/web_symbiote_suit_white.png");
+	static final String SUIT = "stranger", HALF_SUIT = "stranger_half", RAGS = "stranger_rags";
+	/** The skin's boxes the half-grown suit has reached ({u, v, w, h}): the trunk and both arms, the skin and its outer layer. */
+	static final int[][] HALF_GROWN = {{16, 16, 24, 16}, {16, 32, 24, 16}, {40, 16, 16, 16}, {40, 32, 16, 16}, {32, 48, 16, 16}, {48, 48, 16, 16}};
+	/** The column of a skin its patches are in ({u, v, w, h}; tools/gen_film_actor.py's FLESH, IVORY and CLOTH): no body part is drawn from it. */
+	static final int[] PATCHES = {56, 16, 8, 32};
+	/**
+	 * The armour he weaves on is the same symbiote in that armour's shape: the armour's own light and shade, in the suit's
+	 * white. A pixel of the suit lighter than SUIT_LIGHT (0-1) is its white (its eye rings and teeth are black); the
+	 * armour's light, against its own average, is kept between WOVEN_LEAST and WOVEN_MOST, deepened by WOVEN_DEPTH and
+	 * dulled to WOVEN_DULL of the suit's white.
+	 */
+	static final float SUIT_LIGHT = 0.5F, WOVEN_LEAST = 0.45F, WOVEN_MOST = 1.25F, WOVEN_DEPTH = 1.7F, WOVEN_DULL = 0.86F;
 
 	private static final Map<String, Identifier> MADE = new HashMap<>();
 	static @Nullable EquipmentAssetManager assets;
@@ -88,7 +111,8 @@ final class FilmGear {
 			any |= !worn.isEmpty();
 			key.append(worn.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(worn.getItem()).toString()).append(',');
 		}
-		return any ? key.append(actor.body == FilmActor.SLIM ? "slim" : "wide").toString() : "";
+		String worn = any ? key.append(actor.body == FilmActor.SLIM ? "slim" : "wide").toString() : "";
+		return actor.close || actor.cloth != 0 ? worn + ";" + (actor.close ? "close" : "") + ";" + Integer.toHexString(actor.cloth) : worn;
 	}
 
 	/** {@code skin} with the armour of {@code key} on it. */
@@ -97,19 +121,156 @@ final class FilmGear {
 			// a real player cast as themselves (the Second Defence's morning): their own skin, as their game has it
 			return playerSkin(skin.substring(PLAYER.length()));
 		}
-		Identifier plain = JaymosKingdoms.id("textures/entity/film/" + skin + ".png");
-		return key.isEmpty() ? plain : MADE.computeIfAbsent(skin + "|" + key, k -> make(plain, key, MADE.size()));
+		// (a skin named with a folder is another of the pack's: "guard/cold_3" is a guard's face)
+		Identifier plain = JaymosKingdoms.id("textures/entity/" + (skin.indexOf('/') < 0 ? "film/" : "") + skin + ".png");
+		boolean suit = skin.equals(SUIT) || skin.equals(HALF_SUIT);
+		return key.isEmpty() && !suit ? plain : MADE.computeIfAbsent(skin + "|" + key, k -> make(plain, suit ? suited(skin.equals(SUIT)) : null, key, MADE.size()));
 	}
 
-	private static Identifier make(Identifier plain, String key, int number) {
-		NativeImage img = read(plain);
-		if (img == null || img.getWidth() != 64 || img.getHeight() != 64 || assets == null) {
+	/** The outer layer of a skin, box by box ({u, v, w, h}): the hat, the jacket, the sleeves and the trouser legs. */
+	static final int[][] OUTER = {{32, 0, 32, 16}, {16, 32, 24, 16}, {40, 32, 16, 16}, {48, 48, 16, 16}, {0, 32, 16, 16}, {0, 48, 16, 16}};
+	/** Where a skin carries its cloak's cloth ({u, v, w, h}; tools/gen_film_actor.py's CLOTH), and the wool a cloak of another colour is cut from. */
+	static final int[] CLOTH = {56, 32, 8, 16};
+	static final Identifier WOOL = Identifier.withDefaultNamespace("textures/block/white_wool.png");
+
+	/** {@code img}'s outer layer taken off, so that harness sits close on the body under it. */
+	private static void bare(NativeImage img) {
+		for (int[] box : OUTER) {
+			for (int y = box[1]; y < box[1] + box[3]; y++) {
+				for (int x = box[0]; x < box[0] + box[2]; x++) {
+					img.setPixel(x, y, 0);
+				}
+			}
+		}
+	}
+
+	/** {@code img}'s cloak cloth as wool dyed {@code colour}. */
+	private static void cloth(NativeImage img, int colour) {
+		NativeImage wool = read(WOOL);
+		for (int y = 0; y < CLOTH[3]; y++) {
+			for (int x = 0; x < CLOTH[2]; x++) {
+				int weave = wool == null ? -1 : wool.getPixel(x % wool.getWidth(), y % wool.getHeight());
+				img.setPixel(CLOTH[0] + x, CLOTH[1] + y, ARGB.opaque(ARGB.multiply(ARGB.opaque(weave), ARGB.opaque(colour))));
+			}
+		}
+		if (wool != null) {
+			wool.close();
+		}
+	}
+
+	/** His skin in Powers' white suit, {@code whole} or half grown; null where Powers isn't there to give it. */
+	private static @Nullable NativeImage suited(boolean whole) {
+		NativeImage suit = read(WHITE_SUIT), img = suit == null ? null : read(JaymosKingdoms.id("textures/entity/film/" + (whole ? SUIT : RAGS) + ".png"));
+		if (img == null || suit.getWidth() != 64 || suit.getHeight() != 64 || img.getWidth() != 64 || img.getHeight() != 64) {
+			if (suit != null) {
+				suit.close();
+			}
+			if (img != null) {
+				img.close();
+			}
+			return null;
+		}
+		for (int[] box : whole ? new int[][] {{0, 0, 64, 64}} : HALF_GROWN) {
+			for (int y = box[1]; y < box[1] + box[3]; y++) {
+				for (int x = box[0]; x < box[0] + box[2]; x++) {
+					boolean patch = x >= PATCHES[0] && x < PATCHES[0] + PATCHES[2] && y >= PATCHES[1] && y < PATCHES[1] + PATCHES[3];
+					int pixel = suit.getPixel(x, y);
+					if (!patch && ARGB.alpha(pixel) >= SOLID) {
+						img.setPixel(x, y, ARGB.opaque(pixel));
+					}
+				}
+			}
+		}
+		suit.close();
+		return img;
+	}
+
+	/**
+	 * {@code armour}'s texture as the white symbiote in its shape (see {@link #WOVEN_DULL}), made once and named for
+	 * {@code set}; the armour's own texture where Powers isn't there to give the suit's white, or the armour isn't.
+	 */
+	static Identifier woven(Identifier armour, String set) {
+		NativeImage suit = read(WHITE_SUIT), img = suit == null ? null : read(armour);
+		if (img == null) {
+			if (suit != null) {
+				suit.close();
+			}
+			return armour;
+		}
+		// the suit's white: the average of everything light on it
+		double red = 0.0, green = 0.0, blue = 0.0, light = 0.0;
+		int whites = 0, solid = 0;
+		for (int y = 0; y < suit.getHeight(); y++) {
+			for (int x = 0; x < suit.getWidth(); x++) {
+				int pixel = suit.getPixel(x, y);
+				if (ARGB.alpha(pixel) >= SOLID && light(pixel) > SUIT_LIGHT) {
+					red += ARGB.red(pixel);
+					green += ARGB.green(pixel);
+					blue += ARGB.blue(pixel);
+					whites++;
+				}
+			}
+		}
+		suit.close();
+		for (int y = 0; y < img.getHeight(); y++) {
+			for (int x = 0; x < img.getWidth(); x++) {
+				int pixel = img.getPixel(x, y);
+				if (ARGB.alpha(pixel) >= SOLID) {
+					light += light(pixel);
+					solid++;
+				}
+			}
+		}
+		if (whites == 0 || solid == 0 || light <= 0.0) {
+			img.close();
+			return armour;
+		}
+		red /= whites;
+		green /= whites;
+		blue /= whites;
+		light /= solid;
+		for (int y = 0; y < img.getHeight(); y++) {
+			for (int x = 0; x < img.getWidth(); x++) {
+				int pixel = img.getPixel(x, y);
+				if (ARGB.alpha(pixel) < SOLID) {
+					continue;
+				}
+				double shade = WOVEN_DULL * Math.pow(Mth.clamp(light(pixel) / light, WOVEN_LEAST, WOVEN_MOST), WOVEN_DEPTH);
+				img.setPixel(x, y, ARGB.color(ARGB.alpha(pixel), (int)Math.min(255.0, red * shade), (int)Math.min(255.0, green * shade), (int)Math.min(255.0, blue * shade)));
+			}
+		}
+		Identifier made = JaymosKingdoms.id("film_gear/woven_" + set);
+		Minecraft.getInstance().getTextureManager().register(made, new DynamicTexture(made::toString, img));
+		return made;
+	}
+
+	/** How light {@code pixel} is, 0 to 1. */
+	private static double light(int pixel) {
+		return (ARGB.red(pixel) * 0.3 + ARGB.green(pixel) * 0.59 + ARGB.blue(pixel) * 0.11) / 255.0;
+	}
+
+	/** {@code plain} (or {@code suited}, his skin already in its suit: null for none) with the armour of {@code key} painted on. */
+	private static Identifier make(Identifier plain, @Nullable NativeImage suited, String key, int number) {
+		NativeImage img = suited != null ? suited : read(plain);
+		if (img == null || img.getWidth() != 64 || img.getHeight() != 64 || assets == null || (suited == null && key.isEmpty())) {
 			if (img != null) {
 				img.close();
 			}
 			return plain;
 		}
-		String[] ids = key.split(",", -1);
+		// (after the armour: ";close" for no outer layer, then the cloak's cloth)
+		String[] asked = key.split(";", -1);
+		key = asked[0];
+		if (asked.length > 2) {
+			if (!asked[1].isEmpty()) {
+				bare(img);
+			}
+			int colour = Integer.parseUnsignedInt(asked[2], 16);
+			if (colour != 0) {
+				cloth(img, colour);
+			}
+		}
+		String[] ids = (key.isEmpty() ? ",,,,wide" : key).split(",", -1);
 		boolean[] worn = new boolean[64 * 64];
 		int arm = ids[SLOTS.length].equals("slim") ? 3 : 4;
 		for (int i = 0; i < SLOTS.length; i++) {

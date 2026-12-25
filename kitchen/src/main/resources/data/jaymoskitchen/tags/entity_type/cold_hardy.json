@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:polar_bear",
+    "minecraft:goat",
+    "minecraft:fox",
+    "minecraft:wolf",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:rabbit",
+    {
+      "id": "jaymoskingdoms:muskox",
+      "required": false
+    }
+  ]
+}

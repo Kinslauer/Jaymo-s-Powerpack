@@ -1,0 +1,36 @@
+{
+ "area": "area/fallen",
+ "origin": [
+  -170,
+  40,
+  -540
+ ],
+ "box": [
+  -116,
+  66,
+  -490,
+  -338
+ ],
+ "bottom": 66,
+ "top": 176,
+ "ground": 79,
+ "id": "jaymoskingdoms:download/old_fallen/",
+ "name": "old_fallen",
+ "out": "out/old_fallen",
+ "chunk_entities": [
+  "/tmp/tzu/fallen/up_e"
+ ],
+ "sea": 79,
+ "land": true,
+ "margin": 1,
+ "island": 60,
+ "not_built": "cobblestone|light_gray_concrete_powder|smooth_stone|end_stone|smooth_sandstone",
+ "seat": [
+  -88,
+  -64,
+  124,
+  134,
+  -443,
+  -421
+ ]
+}

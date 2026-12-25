@@ -2,6 +2,8 @@ package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Loaded;
+import com.jaymoskingdoms.ShyDeer;
+import com.jaymoskingdoms.primal.DeerAntlers;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;
@@ -179,6 +181,9 @@ final class WildYear {
 			c.at.push(push.x, 0.25, push.z);
 			c.at.needsSync = true;
 			level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 0.8F, 0.8F);
+			if (rival) {
+				DeerAntlers.clash(level, m, c.at);
+			}
 			CHARGES.remove(m);
 		}
 	}
@@ -189,14 +194,14 @@ final class WildYear {
 			m.playAmbientSound();
 		}
 		Player person = level.getNearestPlayer(m, RUT_ANGRY);
-		if (person != null && !person.isShiftKeyDown() && !person.isCreative() && !person.isSpectator()) {
+		if (person != null && !ShyDeer.trusts(m) && !person.isShiftKeyDown() && !person.isCreative() && !person.isSpectator()) {
 			charge(m, person);
 			return;
 		}
-		if (random.nextInt(10) != 0) {
+		if (random.nextInt(10) != 0 || !DeerAntlers.canClash(m)) {
 			return;
 		}
-		for (Mob rival : level.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(RUT_RIVAL), o -> o != m && o.getType() == m.getType() && Nature.free(o))) {
+		for (Mob rival : level.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(RUT_RIVAL), o -> o != m && o.getType() == m.getType() && Nature.free(o) && DeerAntlers.canClash(o))) {
 			charge(m, rival);
 			charge(rival, m);
 			return;
@@ -333,6 +338,12 @@ final class WildYear {
 				level.setBlockAndUpdate(open, Blocks.FROGSPAWN.defaultBlockState());
 			}
 		}
+	}
+
+	/** {@code m} has stripped the bush at {@code pos}: it may carry its seeds. */
+	static void ate(Mob m, BlockPos pos) {
+		BERRIES.put(m, pos.immutable());
+		BERRY_AT.put(m, m.level().getGameTime());
 	}
 
 	/** One that's been at a berry bush leaves a new one where it wanders, now and then. */

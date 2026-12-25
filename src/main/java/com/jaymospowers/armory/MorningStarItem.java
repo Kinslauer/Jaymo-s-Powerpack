@@ -1,7 +1,5 @@
 package com.jaymospowers.armory;
 
-import com.jaymospowers.combat.Bash;
-import com.jaymospowers.combat.GuardKey;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,18 +24,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Morning Star, from the Gritshell mod (MIT; art by Rofoo, code by Monkey_Biznec, sounds by Kerdo:
- * licenses/gritshell): a spiked ball of gritshell core on a chain, forged at the Tool Forge from the Morning Star Core
+ * licenses/gritshell): a spiked ball of gritshell core on a chain, forged at the Tinker's Anvil from the Morning Star Core
  * (Jaymo's Kingdoms), an iron chain and a tool handle ({@code ToolBuilds}).
  * <ul>
  * <li>It is a ball flail ({@link Lash}): its left click winds the ball up and swings it or jabs, the chain and ball
  * hanging and swinging off the handle as every flail's do.</li>
  * <li>Andy (2026-12-17): "we raise guard with F, right click should be the whirl, or for the morning star it's knock
  * down". So its right click is not the whirl but the <b>knock-down</b> ({@link #knockDown}): one heavy blow at what is
- * in front of you that beats down a raised shield or guard ({@link Bash#breakGuard}) and puts it on the ground
- * ({@link Bash#knockDown}).</li>
+ * in front of you that beats down a raised shield and puts it on the ground ({@code Tripped.knockDown}).</li>
  * <li>Its blows are the mod's: half-strength or so ({@link #WEAK_LEAST}-{@link #WEAK_MOST}) unless built up by holding
- * the guard on F ({@link FlailBuildUp}), then {@link FlailBuildUp#STRONG_LEAST}-{@link FlailBuildUp#STRONG_MOST}
- * (every flail builds up so now; only the Morning Star is weak without it).</li>
+ * a shield up ({@link FlailBuildUp}), then {@link FlailBuildUp#STRONG_LEAST}-{@link FlailBuildUp#STRONG_MOST}.</li>
  * <li>Its Scaring is built in (Andy's pick; the mod's enchantment): in the off hand with a shield in the main hand,
  * right click bangs it on the shield and the weaker monsters near run from you ({@link #scare}).</li>
  * </ul>
@@ -46,7 +42,7 @@ public final class MorningStarItem extends Item {
 	/** The knock-down: its reach (blocks), how wide in front (degrees), the guard it beats down (seconds), down for (ticks), and the wait after. */
 	static final double KNOCK_REACH = 3.5, KNOCK_ANGLE = 50.0;
 	static final float GUARD_DOWN_SECONDS = 5.0F;
-	static final int KNOCK_COOLDOWN = 60;
+	static final int KNOCK_COOLDOWN = 60, KNOCKDOWN = 40;
 	/** An unbuilt blow's share of its damage (the mod's 0.5-0.75), and a shield's share of that (the mod's half). */
 	static final float WEAK_LEAST = 0.5F, WEAK_MOST = 0.75F, SHIELDED = 0.5F;
 	/** The shield bang: how far it carries, how tough a monster it frightens (the mod's max health x (1 + armour / 5)), for how long, and the wait (the mod's at level I). */
@@ -69,7 +65,7 @@ public final class MorningStarItem extends Item {
 		}
 		if (hand == InteractionHand.OFF_HAND) {
 			ItemStack shield = player.getMainHandItem();
-			if (!GuardKey.blocks(shield) || shield.has(DataComponents.WEAPON) || player.getCooldowns().isOnCooldown(shield)) {
+			if (!shield.has(DataComponents.BLOCKS_ATTACKS) || shield.has(DataComponents.WEAPON) || player.getCooldowns().isOnCooldown(shield)) {
 				return InteractionResult.PASS;
 			}
 			if (player instanceof ServerPlayer server) {
@@ -93,10 +89,18 @@ public final class MorningStarItem extends Item {
 		if (target == null) {
 			return;
 		}
-		boolean guarded = Bash.breakGuard(level, target, GUARD_DOWN_SECONDS);
+		boolean guarded = target.isUsingItem() && target.getUseItem().has(DataComponents.BLOCKS_ATTACKS);
+		if (guarded) {
+			ItemStack guard = target.getUseItem();
+			net.minecraft.world.item.component.BlocksAttacks blocks = guard.get(DataComponents.BLOCKS_ATTACKS);
+			if (blocks != null) {
+				blocks.disable(level, target, GUARD_DOWN_SECONDS, guard);
+			}
+			target.stopUsingItem();
+		}
 		float damage = (float) Math.max(2.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
 		target.hurtServer(level, level.damageSources().playerAttack(player), damage);
-		Bash.knockDown(target, Bash.KNOCKDOWN);
+		com.jaymospowers.core.wounds.Tripped.knockDown(target, KNOCKDOWN);
 		level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), MorningStars.CHAIN_HIT, SoundSource.PLAYERS, 1.0F, guarded ? 0.7F : 1.0F);
 		if (guarded) {
 			level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.SHIELD_BREAK.value(), SoundSource.PLAYERS, 1.0F, 0.8F);

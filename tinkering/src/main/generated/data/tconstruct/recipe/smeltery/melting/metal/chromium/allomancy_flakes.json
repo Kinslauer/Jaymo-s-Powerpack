@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "allomancy:chromium_flakes"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:melting",
+  "ingredient": "allomancy:chromium_flakes",
+  "result": {
+    "amount": 30,
+    "tag": "c:molten_chromium"
+  },
+  "temperature": 900,
+  "time": 37
+}

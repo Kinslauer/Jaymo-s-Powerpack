@@ -820,7 +820,7 @@ public final class Mines {
 						MinePit.plug(level, q);
 					}
 					for (ItemStack d : dig(level, q, null, true)) {
-						Storage.put(level, f, d);
+						Storage.put(level, f, SolmereConquests.share(level, f, d));
 					}
 					dug++;
 					any = true;

@@ -1,6 +1,5 @@
 package com.jaymospowers.rig;
 
-import com.jaymospowers.core.HitStop;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
@@ -134,7 +133,7 @@ public final class RigStrikes {
 		}
 		// (a string's place may hold a powered punch: its blow lands as one, whatever's in hand)
 		if (source.getDirectEntity() == player && !source.is(DamageTypeTags.IS_PROJECTILE)
-			&& (player.getMainHandItem().isEmpty() || com.jaymospowers.combat.strings.AbilityPlaces.powered(player))
+			&& (player.getMainHandItem().isEmpty() || false)
 			&& Rig.wears(player, Rig.Piece.ARMS) && RigMoves.get(player) == null) {
 			punch(level, player, victim);
 		}
@@ -158,7 +157,6 @@ public final class RigStrikes {
 		Vec3 elbow = player.getEyePosition().add(0.0, -0.4, 0.0).subtract(look.scale(0.25));
 		MagicFx.blast(level, elbow, PUNCH_FLARE, RigActives.FLAME_HOT);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.5F, 1.8F);
-		HitStop.hit(player, victim, PUNCH_HOLD);
 		player.push(look.x * PUNCH_STEP, 0.0, look.z * PUNCH_STEP);
 		player.syncVelocity = true;
 	}
@@ -225,7 +223,6 @@ public final class RigStrikes {
 				target.knockback(DASH_KNOCKBACK, -dir.x, -dir.z, source, DASH_DAMAGE);
 				target.syncVelocity = true;
 				MagicFx.blast(level, target.getBoundingBox().getCenter(), 0.6F, RigForgeBlock.FX_COLOR);
-				HitStop.hit(player, target, DASH_HOLD);
 				Shakes.send(player, 0.8F, target.position());
 			}
 		}

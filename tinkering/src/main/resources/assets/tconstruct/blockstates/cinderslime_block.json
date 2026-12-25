@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/cinderslime_metal"
+      }
+    },
+    {
+      "apply": {
+        "model": "tconstruct:block/storage/cinderslime_slime"
+      }
+    }
+  ]
+}

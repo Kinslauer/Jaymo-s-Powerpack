@@ -90,6 +90,10 @@ public final class Charts {
 				return i;
 			}
 		}
+		if (ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].key().equals(key)) {
+			// (never sold, and not one of the worlds counted here: Solmere keeps who knows of it itself)
+			return ZFighterSpace.SOLMERE;
+		}
 		return -1;
 	}
 

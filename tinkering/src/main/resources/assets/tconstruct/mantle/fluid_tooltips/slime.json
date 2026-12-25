@@ -1,0 +1,20 @@
+{
+  "fluid": {
+    "type": "mantle:tag",
+    "tag": "tconstruct:tooltips/slime"
+  },
+  "units": [
+    {
+      "key": "gui.tconstruct.fluid.block",
+      "needed": 2250
+    },
+    {
+      "key": "gui.tconstruct.fluid.slimeball",
+      "needed": 250
+    },
+    {
+      "key": "gui.mantle.fluid.drop",
+      "needed": 50
+    }
+  ]
+}

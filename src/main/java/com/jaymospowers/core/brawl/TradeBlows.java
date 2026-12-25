@@ -1,6 +1,5 @@
 package com.jaymospowers.core.brawl;
 
-import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.core.BlowClash;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
@@ -110,7 +109,6 @@ public final class TradeBlows {
 		Vec3 a = second.getBoundingBox().getCenter(), b = first.getBoundingBox().getCenter();
 		Vec3 mid = a.add(b).scale(0.5);
 		Vec3 line = b.subtract(a);
-		ClashFx.sparks(level, mid, line, ClashFx.CLASH_SPARKS, ClashFx.CLASH_SCALE);
 		MagicFx.ring(level, mid, line, 1.6F + 1.2F * rank, Spectacle.SHOCK_COLOR, MagicFx.RING_TICKS);
 		level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 0.6F);
 		level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.2F, 0.7F);

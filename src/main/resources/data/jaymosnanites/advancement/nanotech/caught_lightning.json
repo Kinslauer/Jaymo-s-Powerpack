@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/the_nest",
+	"display": {
+		"icon": {
+			"id": "minecraft:lightning_rod"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.caught_lightning"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.caught_lightning.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

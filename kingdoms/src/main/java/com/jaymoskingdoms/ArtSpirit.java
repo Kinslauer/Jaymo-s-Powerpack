@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * and every so often does its element's work ({@link Kind#act}): each element's art class says what.</li>
  * </ul>
  * Its harm is its caller's magic, so it can wake the Avatar's echo ({@link Avatar}). Drawn by the client's
- * {@code ArtSpiritRenderer}: the vex's body tinted the element's colour, a placeholder until the models pass draws them.
+ * {@code ArtSpiritRenderer}, each with a body of its own ({@code tools/rpg_art/spirits.py}).
  */
 public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 	/** Its health, armour and flying pace (blocks a tick at most). */
@@ -167,7 +167,7 @@ public final class ArtSpirit extends PathfinderMob implements OwnableEntity {
 		return this.entityData.get(ELEMENT);
 	}
 
-	/** Its colour (the client tints it so). */
+	/** Its colour, for its motes and the light it comes and goes in. */
 	public int colour() {
 		Kind kind = KINDS.get(this.element());
 		return kind == null ? Absorption.colour(this.element()) : kind.colour();

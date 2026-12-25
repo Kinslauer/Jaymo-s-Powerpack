@@ -82,7 +82,7 @@ public final class Affinity {
 
 	/** From the affinity screen: a choice, made once (only a command changes it after). */
 	static void choose(ServerPlayer player, String id) {
-		if (!ENABLED || chosen(player) || Powers.of(player) != null) {
+		if (!ENABLED || chosen(player) || Powers.of(player) != null || HeavyBlood.is(player)) {
 			return;
 		}
 		Identifier parsed = Identifier.tryParse(id);

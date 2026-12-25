@@ -1,0 +1,35 @@
+{
+  "amount": 10,
+  "block_effects": [
+    {
+      "type": "tconstruct:mob_effect_cloud",
+      "effects": [
+        {
+          "cures": [],
+          "effect": "minecraft:blindness",
+          "level": 1,
+          "time": 100
+        }
+      ]
+    }
+  ],
+  "entity_effects": [
+    {
+      "type": "tconstruct:damage",
+      "damage": 5.0,
+      "damage_type": {
+        "melee": "tconstruct:fluid_impact_melee",
+        "ranged": "tconstruct:fluid_impact_ranged"
+      }
+    },
+    {
+      "type": "tconstruct:mob_effect",
+      "action": "set",
+      "cures": [],
+      "effect": "minecraft:blindness",
+      "level": 1,
+      "time": 100
+    }
+  ],
+  "fluid": "#c:molten_netherite"
+}

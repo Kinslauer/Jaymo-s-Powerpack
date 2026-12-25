@@ -1,0 +1,27 @@
+{
+  "type": "tconstruct:swappable_modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "ingredient": "#c:nuggets/rose_gold"
+    },
+    {
+      "ingredient": "minecraft:end_crystal"
+    },
+    {
+      "ingredient": "#c:nuggets/rose_gold"
+    },
+    {
+      "ingredient": "tconstruct:sky_slime_crystal_block"
+    },
+    {
+      "ingredient": "tconstruct:sky_slime_crystal_block"
+    }
+  ],
+  "result": "tconstruct:rebalanced",
+  "tools": "#tconstruct:modifiable/bonus_slots",
+  "value": {
+    "type": "tconstruct:slot_type",
+    "slot_type": "upgrades"
+  }
+}

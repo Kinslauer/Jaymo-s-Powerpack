@@ -1,0 +1,24 @@
+{
+  "texture_size": [128, 128],
+  "cloth_texture_size": [16, 16],
+  "cloth_color": 16777215,
+  "pieces": [
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-5, -1.6, -3.2], "size": [10, 3, 6], "uv": [0, 0], "grow": 0.65},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-3.5, -1.5, 0], "size": [7, 5, 3], "uv": [32, 0], "pivot": [0, -6.8, 3.4], "rot": [-0.3142, 0.0, 0.0], "grow": 0.25},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-2, -1, 0], "size": [4, 3, 3], "uv": [52, 0], "pivot": [0, -6, 6], "rot": [-0.7679, 0.0, 0.0], "grow": 0.1},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-4.5, -9.2, -5.7], "size": [9, 1, 1], "uv": [66, 0], "grow": 0.25},
+    {"slot": "chest", "bone": "right_arm", "layer": "main", "pos": [-3.6, -2.7, -2.5], "size": [5, 6, 5], "uv": [86, 0], "grow": 0.75},
+    {"slot": "chest", "bone": "left_arm", "layer": "main", "pos": [-1.4, -2.7, -2.5], "size": [5, 6, 5], "uv": [106, 0], "grow": 0.75},
+    {"slot": "chest", "bone": "right_arm", "layer": "main", "pos": [-3.5, 5, -2.5], "size": [5, 5, 5], "uv": [0, 11], "grow": 0.4},
+    {"slot": "chest", "bone": "left_arm", "layer": "main", "pos": [-1.5, 5, -2.5], "size": [5, 5, 5], "uv": [20, 11], "grow": 0.4},
+    {"slot": "chest", "bone": "right_leg", "layer": "main", "pos": [-2.55, -0.6, -2.5], "size": [5, 9, 5], "uv": [40, 11], "grow": 0.45},
+    {"slot": "chest", "bone": "left_leg", "layer": "main", "pos": [-2.45, -0.6, -2.5], "size": [5, 9, 5], "uv": [60, 11], "grow": 0.45},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-1.5, 6.6, -4], "size": [3, 3, 1], "uv": [80, 11], "grow": 0.1},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-4.5, -2, -3.4], "size": [9, 3, 7], "uv": [88, 11], "grow": 0.8},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-1.5, 0, 0], "size": [3, 12, 1], "uv": [120, 11], "pivot": [-2.4, 0.4, 4], "rot": [0.5934, 0.0, 0.1745]},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-1.5, 0, 0], "size": [3, 9, 1], "uv": [0, 25], "pivot": [1.6, 0.4, 4], "rot": [0.8727, 0.0, -0.1396]},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-0.5, -8, -1.0], "size": [1, 8, 2], "uv": [8, 25], "pivot": [5.3, -5.5, 0], "rot": [-0.2793, 0.0, 0.2443]},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-0.5, -6, -1.0], "size": [1, 6, 2], "uv": [14, 25], "pivot": [5.3, -5.5, 1.5], "rot": [-0.5934, 0.0, 0.2443]},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [4.9, -6.4, -1], "size": [1, 2, 3], "uv": [20, 25]}
+  ]
+}

@@ -48,6 +48,12 @@ public final class RubberRules {
 		}
 	}
 
+	/** Under a canopy now (the client's parachute, {@code RubberShapesClient}): Rubber-folk in the air, holding Sneak and Jump. */
+	public static boolean chuting(final Player player) {
+		return !player.onGround() && !player.isSpectator() && !player.isPassenger() && !player.getAbilities().flying
+			&& ClimbRules.input(player).jump() && ClimbRules.input(player).shift() && rubber(player);
+	}
+
 	/** Bouncing a landing now: Rubber-folk, holding jump, not crouched. */
 	public static boolean bouncing(final Player player) {
 		return !player.isSuppressingBounce() && !player.isSpectator() && !player.isPassenger() && !player.getAbilities().flying

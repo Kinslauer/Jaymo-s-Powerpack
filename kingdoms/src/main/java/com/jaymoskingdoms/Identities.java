@@ -526,6 +526,7 @@ public final class Identities {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.identity.exiled", f.name()).withStyle(ChatFormatting.DARK_RED));
 			EXILED_IN.remove(player.getUUID());
 		}
+		CastleCourts.caught(level, player, f);
 		return true;
 	}
 
@@ -647,7 +648,7 @@ public final class Identities {
 
 	/** A guard of {@code f} would stop {@code player}: masked, a stranger there, a paranoid king's realm, not stopped lately. */
 	static boolean challenges(MinecraftServer server, ServerPlayer player, Faction f, long now) {
-		if (!hidden(player, f.id()) || !paranoid(server, f)) {
+		if (!hidden(player, f.id()) || !paranoid(server, f) && !CastleCourts.elves(f)) {
 			return false;
 		}
 		Long last = CHALLENGED.get(player.getUUID() + "/" + f.id());
@@ -772,6 +773,10 @@ public final class Identities {
 
 	/** The mask went on or came off: every settlement whose people saw it (and didn't know) knows now. */
 	private static void revealed(ServerLevel level, ServerPlayer player, String key, String how) {
+		if (!how.equals("masked")) {
+			// (a grudge held against the mask is held against the face now, by whoever saw it come off)
+			Foes.unmaskedSeen(level, player, key);
+		}
 		for (Map.Entry<Faction, LivingEntity> e : witnesses(level, player, REVEAL_RANGE, true).entrySet()) {
 			if (!linked(level.getServer(), key, e.getKey().id(), player)) {
 				link(level, player, key, e.getKey(), e.getValue(), how);

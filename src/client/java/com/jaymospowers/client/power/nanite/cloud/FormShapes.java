@@ -1,8 +1,10 @@
 package com.jaymospowers.client.power.nanite.cloud;
 
+import com.jaymospowers.power.nanite.form.Looks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -137,6 +139,138 @@ public final class FormShapes {
 		for (int z = tail; z <= nose - 4; z++) {
 			b.add(0.5F, -0.5F, z + 0.5F, FormShape.STATIC);
 			b.add(-0.5F, -0.5F, z + 0.5F, FormShape.STATIC);
+		}
+		return b.build(PX * 0.5F, null, 0.0F, 0.06F, 0.0F, true, true, true);
+	}
+
+	/** The glider in the wings picked for the suit's look (Looks.WINGS_...): the usual swept wing, a bat's, a bird's, a jet's. */
+	public static FormShape glider(final int wings) {
+		return switch (wings) {
+			case Looks.WINGS_BAT -> batWings();
+			case Looks.WINGS_BIRD -> birdWings();
+			case Looks.WINGS_JET -> jetWings();
+			default -> glider();
+		};
+	}
+
+	/**
+	 * A bat's wings: wide, a little swept, the trailing edge scalloped between long fingers (each a ridge from the shoulder out to
+	 * a point of the edge), the tips angled up into a shallow V.
+	 */
+	private static FormShape batWings() {
+		final Builder b = new Builder();
+		final float tipRise = 0.28F;
+		for (int x = -24; x < 24; x++) {
+			final float cx = x + 0.5F;
+			final float out = Math.abs(cx);
+			final float lead = 8.0F - out * 0.18F;
+			// between the fingers (out 0, 8, 16, 24) the edge curves in toward the front
+			final float trail = -7.0F + 5.0F * Math.abs(Mth.sin(out * Mth.PI / 8.0F)) + out * 0.05F;
+			final float rise = out * tipRise;
+			for (int z = (int) Math.floor(trail); z <= (int) Math.floor(lead); z++) {
+				b.add(cx, 0.5F + rise, z + 0.5F, FormShape.STATIC);
+				b.add(cx, 1.5F + rise, z + 0.5F, FormShape.STATIC);
+			}
+			// the fingers: ridges from the shoulder to each point of the edge
+			for (int finger = 1; finger <= 3; finger++) {
+				final float tipOut = finger * 8.0F;
+				final float along = 7.0F - (7.0F + 7.0F - tipOut * 0.05F) * (out / tipOut);
+				if (out <= tipOut && out > tipOut - 8.0F - 1.0F && Math.abs(out / tipOut) <= 1.0F) {
+					b.add(cx, 2.5F + rise, (float) Math.floor(along) + 0.5F, FormShape.STATIC);
+				}
+			}
+		}
+		// the head out front and a short body under the middle
+		for (int z = 8; z <= 12; z++) {
+			b.add(0.5F, 1.5F, z + 0.5F, FormShape.STATIC);
+			b.add(-0.5F, 1.5F, z + 0.5F, FormShape.STATIC);
+		}
+		for (int z = -6; z <= 6; z++) {
+			b.add(0.5F, -0.5F, z + 0.5F, FormShape.STATIC);
+			b.add(-0.5F, -0.5F, z + 0.5F, FormShape.STATIC);
+		}
+		return b.build(PX * 0.5F, null, 0.0F, 0.06F, 0.0F, true, true, true);
+	}
+
+	/**
+	 * A bird's wings: broad and rounded, the long flight feathers at each tip spread apart like fingers, and a fanned tail
+	 * behind.
+	 */
+	private static FormShape birdWings() {
+		final Builder b = new Builder();
+		final float tipRise = 0.22F;
+		for (int x = -26; x < 26; x++) {
+			final float cx = x + 0.5F;
+			final float out = Math.abs(cx);
+			final float rise = out * tipRise;
+			if (out < 17.0F) {
+				// the inner wing: rounded at the front, straight behind
+				final float lead = 7.0F - out * out * 0.008F;
+				for (int z = -3; z <= (int) Math.floor(lead); z++) {
+					b.add(cx, 0.5F + rise, z + 0.5F, FormShape.STATIC);
+					b.add(cx, 1.5F + rise, z + 0.5F, FormShape.STATIC);
+				}
+			} else {
+				// the flight feathers: four, a gap between each, swept back the further out
+				final int feather = (int) ((out - 17.0F) / 2.25F);
+				if ((out - 17.0F) - feather * 2.25F > 1.5F) {
+					continue;
+				}
+				final float back = (out - 17.0F) * 0.35F;
+				for (int z = (int) Math.floor(-2.0F - back); z <= (int) Math.floor(4.5F - back - feather * 0.6F); z++) {
+					b.add(cx, 0.5F + rise, z + 0.5F, FormShape.STATIC);
+				}
+			}
+		}
+		// the head, and the tail fanned out behind
+		for (int z = 7; z <= 12; z++) {
+			b.add(0.5F, 1.5F, z + 0.5F, FormShape.STATIC);
+			b.add(-0.5F, 1.5F, z + 0.5F, FormShape.STATIC);
+		}
+		for (int z = -12; z <= -4; z++) {
+			final float half = 1.5F + (-4 - z) * 0.55F;
+			for (int x = (int) -half; x < (int) half; x++) {
+				b.add(x + 0.5F, 1.0F, z + 0.5F, FormShape.STATIC);
+			}
+		}
+		return b.build(PX * 0.5F, null, 0.0F, 0.06F, 0.0F, true, true, true);
+	}
+
+	/** A jet's: a long body with a pointed nose, swept wings, small tail wings and a fin standing up at the back. */
+	private static FormShape jetWings() {
+		final Builder b = new Builder();
+		// the body: 4 across, 3 high, pointed at the nose
+		for (int z = -13; z <= 14; z++) {
+			final float half = z > 9 ? Math.max(0.5F, 2.0F - (z - 9) * 0.35F) : 2.0F;
+			for (int x = (int) -Math.ceil(half); x < (int) Math.ceil(half); x++) {
+				for (int y = 0; y < (z > 11 ? 2 : 3); y++) {
+					b.add(x + 0.5F, y + 0.5F, z + 0.5F, FormShape.STATIC);
+				}
+			}
+		}
+		// the wings: swept back, narrowing toward the tips
+		for (int x = 2; x < 20; x++) {
+			final float out = x + 0.5F;
+			final float lead = 5.0F - (out - 2.0F) * 0.7F;
+			final float chord = 8.0F - (out - 2.0F) * 0.3F;
+			for (int z = (int) Math.floor(lead - chord); z <= (int) Math.floor(lead); z++) {
+				b.add(out, 1.0F, z + 0.5F, FormShape.STATIC);
+				b.add(-out, 1.0F, z + 0.5F, FormShape.STATIC);
+			}
+		}
+		// the tail wings, and the fin
+		for (int x = 2; x < 8; x++) {
+			final float out = x + 0.5F;
+			for (int z = -13; z <= (int) Math.floor(-9.0F - (out - 2.0F) * 0.5F); z++) {
+				b.add(out, 1.0F, z + 0.5F, FormShape.STATIC);
+				b.add(-out, 1.0F, z + 0.5F, FormShape.STATIC);
+			}
+		}
+		for (int y = 3; y < 8; y++) {
+			for (int z = -13; z <= -9 - (y - 3) / 2; z++) {
+				b.add(0.5F, y + 0.5F, z + 0.5F, FormShape.STATIC);
+				b.add(-0.5F, y + 0.5F, z + 0.5F, FormShape.STATIC);
+			}
 		}
 		return b.build(PX * 0.5F, null, 0.0F, 0.06F, 0.0F, true, true, true);
 	}

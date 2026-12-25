@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/part_of_you",
+	"display": {
+		"icon": {
+			"id": "minecraft:shield"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.hold_the_line"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.hold_the_line.desc"
+		},
+		"frame": "challenge",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	}
+}

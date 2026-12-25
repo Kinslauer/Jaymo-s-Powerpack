@@ -12,6 +12,14 @@
 			"required": false
 		},
 		{
+			"id": "jaymoskingdoms:harpy_eagle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:philippine_eagle",
+			"required": false
+		},
+		{
 			"id": "cubeanimals:barnowl",
 			"required": false
 		},

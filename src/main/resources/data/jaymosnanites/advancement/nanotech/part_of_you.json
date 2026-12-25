@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/root",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:nanites"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.part_of_you"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.part_of_you.desc"
+		},
+		"frame": "goal",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 25
+	}
+}

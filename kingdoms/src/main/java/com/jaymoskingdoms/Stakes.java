@@ -50,6 +50,12 @@ import net.minecraft.world.item.ItemStack;
  * out by using the staked (it goes to their hand); one stake each time. Out, it drops at the vampire's feet (or into the puller's hand); on
  * death it drops with the body. Kept on the vampire ({@link #STAKE}) across saves. One stake at a time.
  * (0.7.641) Synced to everyone near, who see it sticking out of the chest ({@code StakeLayer}).
+ * <p>
+ * Andy (2026-12-24): "Throwing sticks should work like stakes, and embed within any target with 70% effectiveness. Stakes
+ * vamps burn till they remove it, and players are prompted." A throwing stick thrown into a vampire stakes it too, at
+ * {@link Vampires#STICK_SHARE} of a stake (its blow, the slow, how fast it burns, how long it takes to get out); in anyone
+ * else it sticks as a thrown blade does (Powers' {@code Lodged}). A staked vampire burns until the last one is out (a
+ * dhampir, half-blooded, doesn't), and a player is told how to pull it ({@link #prompt}).
  */
 public final class Stakes {
 	/** One stake in a vampire: the skewer, and the seed that picks where on the body it went in. */
@@ -80,7 +86,7 @@ public final class Stakes {
 	/** (0.7.641) When (game time) a vampire last tugged at a stake: everyone near sees them struggle ({@code StakeStruggle}). */
 	public static final AttachmentType<Long> STRUGGLE = AttachmentRegistry.create(JaymosKingdoms.id("stake_struggle"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), (target, viewer) -> true));
-	/** Tugs it takes to pull one stake out; at most one tug counts every this many ticks; the struggle shows this long after one. */
+	/** Tugs it takes to pull one stake out (a throwing stick, fewer: {@link #work}); at most one tug counts every this many ticks; the struggle shows this long after one. */
 	public static final int TUGS = 14, TUG_EVERY = 2, STRUGGLE_TICKS = 12;
 
 	/** The stakes in a vampire, oldest first (synced to everyone near, who see them: {@code StakeLayer}). */
@@ -90,6 +96,13 @@ public final class Stakes {
 	static final int MAX = 8;
 	/** Slowness refreshed every check, for this long. */
 	static final int SLOW_TICKS = 30, CHECK_EVERY = 5;
+	/**
+	 * Burning: fire hurts as its count passes 20, so it is set back to {@link #BURN} once it is under {@link #BURN_AGAIN}
+	 * (a hurt every second), or, with only sticks in, under {@link #STICK_BURN_AGAIN} (one in 28 ticks: 70% of that).
+	 */
+	static final int BURN = 39, BURN_AGAIN = 20, STICK_BURN_AGAIN = 12;
+	/** A staked player is told how to get it out this often until they start (ticks). */
+	static final int PROMPT_EVERY = 40;
 	/** A mob tears one out after this long (ticks). */
 	static final int MOB_PULL_TICKS = 400;
 
@@ -113,6 +126,12 @@ public final class Stakes {
 					held.shrink(1);
 				}
 				lodge(entity, stake);
+				return;
+			}
+			ItemStack stick = thrownStick(source);
+			if (taken > 0.0F && entity.isAlive() && !blocked && !stick.isEmpty() && Vampires.isVampire(entity) && count(entity) < MAX) {
+				lodge(entity, stick.copyWithCount(1));
+				source.getDirectEntity().discard();
 			}
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -153,6 +172,43 @@ public final class Stakes {
 		return !stack.isEmpty() && Vampires.STAKE_ITEM.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 	}
 
+	/** The throwing stick {@code source}'s blow was thrown with, or empty. */
+	static ItemStack thrownStick(net.minecraft.world.damagesource.DamageSource source) {
+		return source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile p
+			&& p instanceof net.minecraft.world.entity.projectile.ItemSupplier thrown && isStick(thrown.getItem()) ? thrown.getItem() : ItemStack.EMPTY;
+	}
+
+	private static boolean isStick(ItemStack stack) {
+		return !stack.isEmpty() && Vampires.STICK_ITEM.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+	}
+
+	/** Only throwing sticks are in {@code e}, no true stake. */
+	private static boolean onlySticks(LivingEntity e) {
+		return e.getAttachedOrElse(STAKE, List.of()).stream().allMatch(s -> isStick(s.stack()));
+	}
+
+	/** The newest one in {@code e} is a throwing stick: out in {@link Vampires#STICK_SHARE} of the work. */
+	private static int work(LivingEntity e, int whole) {
+		List<Stake> stakes = e.getAttachedOrElse(STAKE, List.of());
+		return !stakes.isEmpty() && isStick(stakes.getLast().stack()) ? Math.round(whole * Vampires.STICK_SHARE) : whole;
+	}
+
+	/** It burns while one is in it (not a dhampir), and a player is told how to get it out. */
+	private static void burn(LivingEntity e) {
+		if (Vampires.kind(e) != Vampires.Kind.DHAMPIR && e.getRemainingFireTicks() < (onlySticks(e) ? STICK_BURN_AGAIN : BURN_AGAIN)) {
+			e.setRemainingFireTicks(BURN);
+		}
+	}
+
+	/** Tells {@code player} how to get their newest stake out, over its meter. */
+	private static void prompt(ServerPlayer player) {
+		List<Stake> stakes = player.getAttachedOrElse(STAKE, List.of());
+		if (!stakes.isEmpty()) {
+			HudBars.marks(player, "stake", stakes.getLast().tugs(), work(player, TUGS), HudBars.DARK_RED,
+				net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.stake.pull"));
+		}
+	}
+
 	public static boolean staked(LivingEntity e) {
 		return count(e) > 0;
 	}
@@ -168,7 +224,9 @@ public final class Stakes {
 	}
 
 	private static void slow(LivingEntity vampire, int count) {
-		vampire.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, slowAmplifier(count), false, false, true));
+		// (a lone throwing stick: 70% of a stake's Slowness V)
+		int amplifier = count == 1 && onlySticks(vampire) ? Math.round((slowAmplifier(1) + 1) * Vampires.STICK_SHARE) - 1 : slowAmplifier(count);
+		vampire.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, amplifier, false, false, true));
 		if (count >= 2) {
 			vampire.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SLOW_TICKS, Math.min(count - 2, 3), false, false, true));
 		}
@@ -181,6 +239,10 @@ public final class Stakes {
 		STAKED.put(vampire.getUUID(), vampire);
 		WORK.remove(vampire.getUUID());
 		slow(vampire, stakes.size());
+		burn(vampire);
+		if (vampire instanceof ServerPlayer player) {
+			prompt(player);
+		}
 		if (vampire.level() instanceof ServerLevel level) {
 			level.playSound(null, vampire.getX(), vampire.getY(), vampire.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.9F, 0.7F);
 		}
@@ -196,6 +258,7 @@ public final class Stakes {
 		if (stakes.isEmpty()) {
 			vampire.removeAttached(STAKE);
 			STAKED.remove(vampire.getUUID());
+			vampire.clearFire();
 		} else {
 			vampire.setAttached(STAKE, List.copyOf(stakes));
 			slow(vampire, stakes.size());
@@ -231,15 +294,15 @@ public final class Stakes {
 		player.setAttached(STRUGGLE, now);
 		List<Stake> next = new ArrayList<>(stakes);
 		Stake newest = next.getLast();
-		int tugs = newest.tugs() + 1;
-		if (tugs >= TUGS) {
-			showTugs(player, TUGS);
+		int tugs = newest.tugs() + 1, needed = work(player, TUGS);
+		if (tugs >= needed) {
+			showTugs(player, needed, needed);
 			pull(player, null);
 			return;
 		}
 		next.set(next.size() - 1, new Stake(newest.stack(), newest.seed(), tugs));
 		player.setAttached(STAKE, List.copyOf(next));
-		showTugs(player, tugs);
+		showTugs(player, tugs, needed);
 		if (tugs % 3 == 0) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.5F, 0.6F);
 			level.sendParticles(Fx.wisp(0x5A0A0A, 0.8F), player.getX(), player.getY(0.6), player.getZ(), 3, 0.15, 0.1, 0.15, 0.0);
@@ -247,8 +310,8 @@ public final class Stakes {
 	}
 
 	/** (0.7.641) The pull meter, drawn like the chop meter ({@code Trees.showChops}): it holds where it is. */
-	private static void showTugs(ServerPlayer player, int tugs) {
-		HudBars.marks(player, "stake", tugs, TUGS, HudBars.DARK_RED, null);
+	private static void showTugs(ServerPlayer player, int tugs, int needed) {
+		HudBars.marks(player, "stake", tugs, needed, HudBars.DARK_RED, null);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -273,10 +336,15 @@ public final class Stakes {
 				continue;
 			}
 			slow(e, count(e));
+			burn(e);
+			if (e instanceof ServerPlayer player && player.level().getGameTime() % PROMPT_EVERY == 0
+				&& player.level().getGameTime() - player.getAttachedOrElse(STRUGGLE, 0L) >= PROMPT_EVERY) {
+				prompt(player);
+			}
 			int work = WORK.getOrDefault(e.getUUID(), 0);
 			if (e instanceof PathfinderMob) {
 				work += CHECK_EVERY;
-				if (work >= MOB_PULL_TICKS) {
+				if (work >= work(e, MOB_PULL_TICKS)) {
 					pull(e, null);
 					continue;
 				}

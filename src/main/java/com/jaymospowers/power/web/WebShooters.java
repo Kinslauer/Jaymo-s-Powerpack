@@ -224,7 +224,8 @@ public final class WebShooters {
 
 	/** {@link #REQUIRED} is on and {@code hand} has nothing to fire (the suit always can). */
 	public static boolean blocked(Player player, int hand) {
-		return REQUIRED && !WebSymbiote.suitShown(player) && !loaded(player, hand);
+		// (a symbiote host who isn't a web slinger swings on the tendrils: no shooters come into it)
+		return REQUIRED && com.jaymospowers.core.Powers.has(player, WebPower.INSTANCE) && !WebSymbiote.suitShown(player) && !loaded(player, hand);
 	}
 
 	/** The shots left in a cartridge item. */
@@ -275,7 +276,7 @@ public final class WebShooters {
 		}
 		int fluid = load.fluid(hand);
 		boolean nozzle = fluid > 0;
-		int tier = com.jaymospowers.combat.Flourish.tier(player);
+		int tier = 0;
 		boolean saved = nozzle && tier > 0 && player.getRandom().nextFloat() < tier * FLOURISH_SAVE_PER_TIER;
 		player.setAttached(WORN, load.withFluid(hand, nozzle && !saved ? fluid - 1 : fluid).withNozzle(hand, nozzle));
 		Player except = heard ? player : null;

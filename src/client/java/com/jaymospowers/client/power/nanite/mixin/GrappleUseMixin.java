@@ -14,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Minecraft.class)
 public abstract class GrappleUseMixin {
+	/** Every press of the use button (the first call: the second is for the button held down), before it does anything. */
+	@Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;startUseItem()V", ordinal = 0))
+	private void nanotech$usePressed(final CallbackInfo ci) {
+		NanoInput.usePressed((Minecraft) (Object) this);
+	}
+
 	@Inject(method = "startUseItem", at = @At("TAIL"))
 	private void nanotech$grapple(final CallbackInfo ci) {
 		NanoInput.grappleClick((Minecraft) (Object) this);

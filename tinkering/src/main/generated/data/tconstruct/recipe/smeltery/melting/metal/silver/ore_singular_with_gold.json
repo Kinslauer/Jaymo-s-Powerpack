@@ -1,0 +1,43 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_combination_filled",
+          "ignore": "tconstruct:non_singular_ore_rates",
+          "match": [
+            "c:ores/silver"
+          ]
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "mantle:tag_filled",
+            "tag": "c:ingots/lead"
+          }
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 180,
+      "rate": "metal",
+      "tag": "c:molten_gold"
+    }
+  ],
+  "ingredient": {
+    "fabric:type": "fabric:difference",
+    "base": "#c:ores/silver",
+    "subtracted": "#tconstruct:non_singular_ore_rates"
+  },
+  "rate": "metal",
+  "result": {
+    "amount": 180,
+    "tag": "c:molten_silver"
+  },
+  "temperature": 790,
+  "time": 150
+}

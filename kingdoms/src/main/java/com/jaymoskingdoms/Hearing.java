@@ -553,6 +553,7 @@ public final class Hearing {
 					noise(level, at, WHISTLE, player.getUUID(), Kind.CALL);
 				}
 				Curiosity.whistled(player);
+				com.jaymoskingdoms.wild.SnakeWays.whistled(level, at);
 				// (the horse whistle, now the wheel's Whistle: Andy, "freeing that bind")
 				com.jaymoskingdoms.equestrian.Bonding.whistled(player);
 				// an Emberborn at a lava sea calls a Nethermaw over
@@ -583,7 +584,11 @@ public final class Hearing {
 			}
 			case "bow" -> Manners.bowed(player);
 			// ((Andy, 2026-12-03) a captive waving to someone passing, silently: CallForHelp)
-			case "wave" -> CallForHelp.waved(player);
+			case "wave" -> {
+				CallForHelp.waved(player);
+				// ((Andy's camp raid pick l3) a quiet raid's signal to go in: CampRaids)
+				CampRaids.signal(player);
+			}
 			case "laugh" -> {
 				if (heard) {
 					noise(level, at, LAUGH, player.getUUID(), Kind.ACTION);

@@ -1,10 +1,10 @@
 {
   "values": [
-    "jaymospowers:tinker_longbow",
-    "jaymospowers:tinker_crossbow",
-    "jaymospowers:tinker_javelin",
-    "jaymospowers:tinker_throwing_axe",
-    "jaymospowers:tinker_shuriken",
+    "tconstruct:longbow",
+    "tconstruct:crossbow",
+    "tconstruct:javelin",
+    "tconstruct:throwing_axe",
+    "tconstruct:shuriken",
     "jaymospowers:tinker_box_crossbow"
   ]
 }

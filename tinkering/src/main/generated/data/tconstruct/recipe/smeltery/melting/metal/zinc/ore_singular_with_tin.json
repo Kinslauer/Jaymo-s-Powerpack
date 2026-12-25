@@ -1,0 +1,40 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_combination_filled",
+          "ignore": "tconstruct:non_singular_ore_rates",
+          "match": [
+            "c:ores/zinc"
+          ]
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/tin"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 180,
+      "rate": "metal",
+      "tag": "c:molten_tin"
+    }
+  ],
+  "ingredient": {
+    "fabric:type": "fabric:difference",
+    "base": "#c:ores/zinc",
+    "subtracted": "#tconstruct:non_singular_ore_rates"
+  },
+  "rate": "metal",
+  "result": {
+    "amount": 180,
+    "tag": "c:molten_zinc"
+  },
+  "temperature": 420,
+  "time": 117
+}

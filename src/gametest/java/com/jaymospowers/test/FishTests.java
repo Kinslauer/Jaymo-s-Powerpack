@@ -1,6 +1,5 @@
 package com.jaymospowers.test;
 
-import com.jaymospowers.combat.StrayBlows;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.fishing.FishSpecies;
 import com.jaymospowers.fishing.LiveFish;
@@ -117,20 +116,6 @@ public final class FishTests {
 		final Vec3 feet = helper.absoluteVec(from);
 		player.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
 		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
-	}
-
-	@GameTest
-	public void aSwingNeverPassesOverAFish(final GameTestHelper helper) {
-		water(helper);
-		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
-		// looking straight away from it: the crosshair is nowhere near
-		lookAt(helper, player, new Vec3(2.5, 3.0, 1.5), helper.absoluteVec(new Vec3(8.5, 3.6, 1.5)));
-		check(helper, !StrayBlows.spared(player, fish), "a swing takes in a fish it isn't aimed at");
-		final LivingEntity pig = (LivingEntity) helper.spawn(EntityTypes.PIG, new BlockPos(5, 1, 5));
-		check(helper, StrayBlows.spared(player, pig), "but still passes over a pig it isn't aimed at");
-		helper.succeed();
 	}
 
 	@GameTest

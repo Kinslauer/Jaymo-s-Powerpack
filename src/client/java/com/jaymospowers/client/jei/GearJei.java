@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * JEI's page for fitting an arrowhead at the Fletching Station ({@link Fitting}): the arrows and the head in, headed arrows out.
- * The rest of the gear (heads' Tool Station routes, the belt, the throwables) is on the Tinkers pages and the crafting
+ * The rest of the gear (heads' Tinker Station routes, the belt, the throwables) is on the Tinkers pages and the crafting
  * table's. Only loaded by JEI (the {@code jei_mod_plugin} entrypoint), on {@link SimpleCategory}.
  */
 public final class GearJei implements IModPlugin {

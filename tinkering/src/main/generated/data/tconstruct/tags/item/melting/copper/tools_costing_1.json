@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:brush",
+    "minecraft:copper_shovel",
+    {
+      "id": "#c:tools/shovels/copper",
+      "required": false
+    },
+    {
+      "id": "tools_complement:copper_knife",
+      "required": false
+    }
+  ]
+}

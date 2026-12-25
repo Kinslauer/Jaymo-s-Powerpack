@@ -15,6 +15,7 @@ PROJECTS = {
     "powers": "src",
     "kingdoms": "kingdoms/src",
     "kitchen": "kitchen/src",
+    "tinkering": "tinkering/src",
 }
 OUT = os.path.join(ROOT, "docs", "codemap")
 SUMMARY_MAX = 170   # characters of the class comment kept
@@ -22,7 +23,7 @@ METHODS_MAX = 10    # method names listed per class
 
 DECL = re.compile(r"^(?:public |protected |private )?(?:static )?(?:abstract |final |sealed |non-sealed )*"
                   r"(class|interface|enum|record|@interface) (\w+)([^{]*)", re.M)
-METHOD = re.compile(r"^(?:\t| {4})(?:@\w+(?:\([^)]*\))?\s+)*((?:public|protected|static|final|synchronized|default|abstract)\s+)+"
+METHOD = re.compile(r"^(?:\t| {4}| {2}(?! ))(?:@\w+(?:\([^)]*\))?\s+)*((?:public|protected|static|final|synchronized|default|abstract)\s+)+"
                     r"(?:<[^>]+>\s+)?[\w<>\[\],.? ]+?\s+(\w+)\s*\(", re.M)
 SKIP = {"if", "for", "while", "switch", "return", "new", "catch"}
 

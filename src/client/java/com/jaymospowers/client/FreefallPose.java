@@ -476,7 +476,7 @@ public final class FreefallPose {
 
 	/** A landing roll (Sure Footing), a ledge caught or a crawl, as the fall eases out on landing: those have the body. */
 	private static boolean yields(LivingEntityRenderState state) {
-		return state.getData(com.jaymospowers.client.stamina.EvadePose.KEY) != null || state.getData(LedgePose.KEY) != null
+		return false || state.getData(LedgePose.KEY) != null
 			|| state.getData(CrawlPose.KEY) != null;
 	}
 

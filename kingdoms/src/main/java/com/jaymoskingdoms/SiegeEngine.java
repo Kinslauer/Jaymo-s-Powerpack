@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Building.</b> Its plans ({@link SiegeEngines.Plans}) set its frame down: four stakes where it will stand. Each
  * strike of a hammer (any item named a hammer) with the next {@link Part}'s timber, rope, stone or iron in the other hand
- * puts that part up, so a trebuchet takes a while. Iron parts are forged iron plates from the Tool Station
+ * puts that part up, so a trebuchet takes a while. Iron parts are forged iron plates from the Tinker Station
  * ({@link SiegeEngines#ironFitting}).</li>
  * <li><b>Working it.</b> Use it with the right thing in hand for its next loading step (each engine's own: winching,
  * a stone, powder...); with an empty hand once it's loaded, or sneaking, you sit at it. Sitting, it turns to your view and
@@ -598,10 +598,17 @@ public abstract class SiegeEngine extends Entity {
 			}
 		}
 		LivingEntity foe = Rulers.target(gunner);
-		if (foe == null || !foe.isAlive()) {
-			return;
+		Vec3 at;
+		if (foe != null && foe.isAlive()) {
+			at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+		} else {
+			// (a walled city's yard trebuchet, with no foe of its own in sight, answers the besiegers' engines: CityGates)
+			Entity engine = this instanceof Trebuchet ? CityGates.enemyEngine(level, this) : null;
+			if (engine == null) {
+				return;
+			}
+			at = engine.position().add(0.0, engine.getBbHeight() * 0.5, 0.0);
 		}
-		Vec3 at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
 		Vec3 from = this.muzzle(this.getYRot(), this.lay());
 		double dx = at.x - from.x, dz = at.z - from.z;
 		float want = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);

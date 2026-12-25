@@ -1,0 +1,36 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:storage_blocks/raw_lead"
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "mantle:tag_filled",
+            "tag": "c:ingots/silver"
+          }
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 810,
+      "rate": "metal",
+      "tag": "c:molten_gold"
+    }
+  ],
+  "ingredient": "#c:storage_blocks/raw_lead",
+  "rate": "metal",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_lead"
+  },
+  "temperature": 330,
+  "time": 260
+}

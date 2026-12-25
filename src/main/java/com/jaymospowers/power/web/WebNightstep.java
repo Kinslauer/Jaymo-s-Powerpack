@@ -40,7 +40,7 @@ public final class WebNightstep {
 
 	/** Black, suited, awake: the step is open to you (both sides: the bar asks). */
 	public static boolean available(net.minecraft.world.entity.player.Player player) {
-		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).kind() == WebSymbioteStrain.BLACK && WebExecutions.applies(player)
+		return WebSymbiote.isBonded(player) && WebSymbiote.state(player).kind() == WebSymbioteStrain.BLACK && (WebSymbiote.suitShown(player) || WebSymbiote.livingArmor(player))
 			&& player.isAlive() && !player.isSpectator();
 	}
 

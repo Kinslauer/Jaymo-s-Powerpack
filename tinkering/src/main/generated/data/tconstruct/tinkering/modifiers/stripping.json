@@ -1,0 +1,32 @@
+{
+  "level_display": "tconstruct:no_levels",
+  "modules": [
+    {
+      "type": "tconstruct:item_ability_transform",
+      "ability": "axe_strip",
+      "require_ground": false,
+      "sound": "minecraft:item.axe.strip"
+    },
+    {
+      "type": "tconstruct:item_ability_transform",
+      "ability": "axe_scrape",
+      "event_id": 3005,
+      "require_ground": false,
+      "sound": "minecraft:item.axe.scrape"
+    },
+    {
+      "type": "tconstruct:item_ability_transform",
+      "ability": "axe_wax_off",
+      "event_id": 3004,
+      "require_ground": false,
+      "sound": "minecraft:item.axe.wax_off"
+    },
+    {
+      "type": "tconstruct:show_offhand",
+      "mode": "disallow_broken"
+    },
+    {
+      "type": "tconstruct:show_interaction_source"
+    }
+  ]
+}

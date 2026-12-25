@@ -1,0 +1,21 @@
+{
+  "type": "tconstruct:modifier_salvage",
+  "modifier": "tconstruct:throwing",
+  "slots": {
+    "abilities": 1
+  },
+  "tools": {
+    "fabric:type": "fabric:all",
+    "ingredients": [
+      "#tconstruct:modifiable/durability",
+      "#tconstruct:modifiable/interactable/charge",
+      {
+        "fabric:type": "fabric:any",
+        "ingredients": [
+          "#tconstruct:modifiable/melee/weapon",
+          "#tconstruct:modifiable/harvest"
+        ]
+      }
+    ]
+  }
+}

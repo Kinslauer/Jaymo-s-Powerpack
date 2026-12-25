@@ -38,7 +38,9 @@ import org.jspecify.annotations.Nullable;
  * {@link #WAVE_TICKS}; then its soldiers fall back to their camp and its engines go quiet for {@link #LULL_TICKS}, while
  * the besieged are resupplied out of their war chest ({@link WarChest#resupply}); then the next wave comes on, with
  * {@link #REINFORCE} fresh soldiers from home. After the {@link #WAVES}th the seat is sacked, as before. Beat every one of
- * them first and the siege is broken. A homestead is taken in {@link #HOME_WAVES} ({@link HomeRaids}).
+ * them first and the siege is broken. A homestead is taken in {@link #HOME_WAVES} ({@link HomeRaids}). A seat behind a wall
+ * holds out {@link CitySieges#WAVES} waves, and falls only once its keep has ({@link CitySieges}): the wall, then the
+ * streets, then the keep.
  *
  * <p>When the siege begins, one of the besieged realm's people (its ruler, else a guard) comes to each player about the
  * seat who isn't sworn to either side and asks, on the talk card ({@link Menus}), which way they'll go: stand with the
@@ -98,7 +100,8 @@ public final class Sieges {
 	}
 
 	static int waves(WarParties.Party party) {
-		return party.home != null ? HOME_WAVES : WAVES;
+		// (walled-city pick s2) a city behind a wall holds out longer: the wall, then the streets, then the keep
+		return party.home != null ? HOME_WAVES : party.city != null ? CitySieges.WAVES : WAVES;
 	}
 
 	// ---- the waves ---------------------------------------------------------------------------------------------------
@@ -147,6 +150,9 @@ public final class Sieges {
 		weakened(level, party, target);
 		asks(level, party, target);
 		if (!party.lull) {
+			if (target != null) {
+				CitySieges.drive(level, party, from, target, goal, now);
+			}
 			Sappers.drive(level, party, from, goal, now);
 			Escalade.drive(level, party, target, goal, now);
 			if (now - party.waveAt < WAVE_TICKS) {
@@ -154,6 +160,8 @@ public final class Sieges {
 			}
 			if (party.wave >= waves(party)) {
 				party.siegeOver = true;
+				// (walled-city pick s2) a walled city is sacked only once its keep has fallen: short of it, they're beaten off
+				party.repulsed = CitySieges.held(party);
 				return true;
 			}
 			// the wave spent: back to the camp, and the besieged see to their walls
@@ -201,6 +209,11 @@ public final class Sieges {
 		party.wave = 1;
 		party.lull = false;
 		party.waveAt = now;
+		if (target != null && party.home == null) {
+			// (walled-city picks s1, s2) behind a wall: the party rallies before the stretch of it facing them, and camps behind
+			BlockPos was = party.rally != null ? party.rally : goal;
+			CitySieges.begin(level, party, from, target, goal, Vec3.atBottomCenterOf(was));
+		}
 		BlockPos rally = party.rally != null ? party.rally : goal;
 		Vec3 back = Vec3.atBottomCenterOf(rally).subtract(Vec3.atBottomCenterOf(goal)).multiply(1.0, 0.0, 1.0);
 		if (back.lengthSqr() < 1.0) {
@@ -212,6 +225,10 @@ public final class Sieges {
 		Vec3 at = Vec3.atBottomCenterOf(rally).add(back.normalize().scale(CAMP_BACK));
 		BlockPos column = BlockPos.containing(at);
 		party.camp = Loaded.made(level, column) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column) : rally;
+		if (party.city != null && party.camp != rally) {
+			// (walled-city pick k1) before a walled city it pitches a fortified camp: tents and stakes
+			SiegeCamps.fortify(level, party, from, party.camp, rally);
+		}
 		if (target != null) {
 			WarChest.shutGate(level, party, target);
 		}
@@ -440,7 +457,11 @@ public final class Sieges {
 		ASKS.values().removeIf(a -> a.party() == party);
 		Sappers.end(level, party);
 		Escalade.end(level, party);
-		// (what's left unmended when it's over stays broken)
+		CitySieges.end(level, party);
+		// (walled-city pick s3) a walled city's breaches, the earth in its ditch and its broken gate are its builders' to mend
+		CityMending.after(level, party);
+		SiegeCamps.strike(level, party);
+		// (what's left unmended when it's over stays broken, but for a walled city's)
 		for (Map.Entry<Long, BlockState> e : party.breaches.entrySet()) {
 			SiegeScars.breachDone(BlockPos.of(e.getKey()), e.getValue(), false);
 		}
@@ -454,11 +475,13 @@ public final class Sieges {
 		if (target == null || target.fallen()) {
 			return;
 		}
-		if (!party.siegeOver) {
+		if (!party.siegeOver || party.repulsed) {
 			for (UUID id : party.sides.keySet()) {
 				ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
 				if (p != null && party.sides.get(id) == DEFEND && p.distanceToSqr(Vec3.atCenterOf(target.seat())) < ASK_RANGE * ASK_RANGE) {
 					Reputation.change(p, target, BROKEN_REP);
+					CastleCourts.deed(level, p, target, "siege");
+					PlayerStory.add(p, PlayerStory.Kind.SIEGE, "", target);
 				}
 			}
 		}
@@ -577,7 +600,12 @@ public final class Sieges {
 	 * seat, it's kept for the war chest's masons to put back ({@link WarChest#repair}).
 	 */
 	public static void broken(ServerLevel level, BlockPos pos, BlockState state) {
-		if (state.isAir() || WarParties.active().isEmpty() || level != Factions.level(level.getServer())) {
+		if (state.isAir() || level != Factions.level(level.getServer())) {
+			return;
+		}
+		// (walled-city pick k1) a band's siege camp shelling a city's wall: what it breaks there is kept for the builders
+		SiegeCamps.broken(level, pos, state);
+		if (WarParties.active().isEmpty()) {
 			return;
 		}
 		for (WarParties.Party party : WarParties.active()) {
@@ -585,13 +613,19 @@ public final class Sieges {
 				continue;
 			}
 			BlockPos goal = WarParties.goal(level.getServer(), party);
-			if (goal != null && goal.distSqr(pos) <= Mth.square(BREACH_RANGE) && !party.gate.containsKey(pos.asLong())
+			if (goal != null && (goal.distSqr(pos) <= Mth.square(BREACH_RANGE) || party.city != null && target(level, party, pos)) && !party.gate.containsKey(pos.asLong())
 				&& party.breaches.size() < BREACH_MOST && !party.breaches.containsKey(pos.asLong())) {
 				party.breaches.put(pos.asLong(), state);
 				// (in the world's books too: a restart mid-siege, and they're mended as their land loads)
 				SiegeScars.breach(pos, state);
 			}
 		}
+	}
+
+	/** (walled-city picks) {@code pos} is a block of the wall round {@code party}'s besieged city, however far from its seat. */
+	private static boolean target(ServerLevel level, WarParties.Party party, BlockPos pos) {
+		Faction target = Factions.get(level.getServer(), party.target);
+		return target != null && CitySieges.wallOf(level, target, pos);
 	}
 
 	/** The fighters of {@code party}'s besieged realm near {@code goal}: its guards and archers, and the levies. */

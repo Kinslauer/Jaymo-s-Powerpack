@@ -16,6 +16,12 @@ public final class SwarmRules {
 	private SwarmRules() {
 	}
 
+	/**
+	 * Set by the client: your own game moving you along the Lattice this tick (see LatticeRideRules and the client's
+	 * LatticeRide). True when it moved you (the swarm's own flying is skipped then).
+	 */
+	public static java.util.function.Predicate<Player> clientLatticeRide = player -> false;
+
 	/** Flying speed (blocks per tick): about 6.5 blocks a second, 10 with sprint held. */
 	public static final double SPEED = 0.33;
 	public static final double FAST = 0.5;

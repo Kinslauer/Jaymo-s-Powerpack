@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/minotaur_axe/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 2
+            },
+            {
+              "name": "front",
+              "index": 0
+            },
+            {
+              "name": "back",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:minotaur_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/minotaur_axe/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 2
+            },
+            {
+              "name": "front",
+              "index": 0
+            },
+            {
+              "name": "back",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:minotaur_axe_broken",
+            "tconstruct:minotaur_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/minotaur_axe",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 2
+        },
+        {
+          "name": "front",
+          "index": 0
+        },
+        {
+          "name": "back",
+          "index": 1
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:minotaur_axe"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          300
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          -1,
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

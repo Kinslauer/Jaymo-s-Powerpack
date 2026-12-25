@@ -153,6 +153,10 @@ final class OrcCamps {
 			spawn(level, id, Orcs.GRUNT, spot(level, fire, random), fire, OrcBuildings.HOME_RADIUS);
 		}
 		spawn(level, id, Orcs.SHAMAN, fire.offset(2, 0, 2), fire, OrcBuildings.HOME_RADIUS / 2);
+		// its drummers, by the war drums
+		for (int i = 0; i < Drummers.PER_CAMP; i++) {
+			spawn(level, id, Orcs.DRUMMER, OrcBuildings.drumStand(fire, gate, i % 2 == 0 ? -1 : 1), fire, OrcBuildings.HOME_RADIUS / 2);
+		}
 		// the froglins it keeps about its fire
 		CampBeasts.rise(level, id, fire);
 		// its heavy hands: a band of ogres and a Bogre live by its fire from the start (OgreHolds#joinCamp)
@@ -269,6 +273,10 @@ final class OrcCamps {
 			START_GRUNTS + START_RANGERS + HordeEconomy.age(server, camp.id(), data.grown()) / DAYS_PER_ORC);
 		RandomSource random = level.getRandom();
 		BlockPos fire = data.center();
+		// its drummers (a camp that stood before it kept any raises them now; a dead one's place is the hiring's to fill)
+		for (int have = drummers(camp); have < Drummers.PER_CAMP; have++) {
+			spawn(level, camp.id(), Orcs.DRUMMER, spot(level, fire, random), fire, Hordes.homeRadius(server, camp.id(), OrcBuildings.HOME_RADIUS));
+		}
 		for (int i = 0; i < days * HordeEconomy.births(level, camp); i++) {
 			Faction now = Factions.get(server, camp.id());
 			if (now == null || fighters(now) >= cap || HordeEconomy.hungry(server, camp.id())) {
@@ -287,6 +295,11 @@ final class OrcCamps {
 		Map<String, Integer> vacant = camp.holdings().vacancies();
 		return camp.holdings().count(Orcs.GRUNT) + camp.holdings().count(Orcs.RANGER)
 			+ vacant.getOrDefault(Folk.roleName(Orcs.GRUNT), 0) + vacant.getOrDefault(Folk.roleName(Orcs.RANGER), 0);
+	}
+
+	/** Its drummers on the roster, or on their way back to it. */
+	static int drummers(Faction camp) {
+		return camp.holdings().count(Orcs.DRUMMER) + camp.holdings().vacancies().getOrDefault(Folk.roleName(Orcs.DRUMMER), 0);
 	}
 
 	static boolean wholeCampLoaded(ServerLevel level, BlockPos fire) {

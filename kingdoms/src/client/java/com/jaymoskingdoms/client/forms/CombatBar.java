@@ -24,9 +24,11 @@ import org.jspecify.annotations.Nullable;
  * its {@code CombatHotbarKeysMixin} keeps the hotbar's slot still there). Out of combat mode 1-9 are the hotbar's alone.
  * <ul>
  * <li>Spell Engine's bar keys fall back to a number key when unbound ({@code spell_hotbar_N_defer}); combat mode sets those
- * to the numbers and out of it takes them away. A key bound of its own still fires its place in and out.</li>
+ * to the numbers and out of it takes them away.</li>
  * <li>The first skill on right click (Spell Engine's setting): off in combat mode, so right click stays the guard, the use
  * and the bash, and the first skill is on 1; out of it, as the player set it ({@link #useKeyChosen}).</li>
+ * <li>Andy (2026-12-23): "skills should not be accessible outside combat mode". Out of it nothing casts from the bar at all
+ * ({@link #shut}, {@code SkillBarShutMixin}): not right click, whatever that setting says, and not a key bound of its own.</li>
  * <li>The first time combat mode is on with a power key unlocked (R G V B Z C X), that key is added to the bar after what
  * the player arranged ({@link BarLoadout#auto}): they can still move or hide it.</li>
  * </ul>
@@ -59,6 +61,15 @@ public final class CombatBar {
 	public static boolean combat() {
 		Object share = FabricLoader.getInstance().getObjectShare().get(SHARE_COMBAT);
 		return share instanceof BooleanSupplier on && on.getAsBoolean();
+	}
+
+	/**
+	 * Whether the skill bar is shut: Jaymo's Powers is here and combat mode is off (Andy, 2026-12-23: "skills should not be
+	 * accessible outside combat mode"). Without Powers there's no combat mode, and the bar is never shut.
+	 */
+	public static boolean shut() {
+		Object share = FabricLoader.getInstance().getObjectShare().get(SHARE_COMBAT);
+		return share instanceof BooleanSupplier on && !on.getAsBoolean();
 	}
 
 	/** Combat mode as last applied to the keys (the HUD's skill row reads it). */

@@ -1,0 +1,16 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/truth_cathedral",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 8,
+  "parts": [
+    {"template": "jaymoskingdoms:download/cathedral/cathedral_0_0", "ground": 11, "dx": -26, "dz": -9},
+    {"template": "jaymoskingdoms:download/cathedral/cathedral_1_0", "ground": 11, "dx": 22, "dz": -9},
+    {"template": "jaymoskingdoms:download/cathedral/cathedral_2_0", "ground": 11, "dx": 48, "dz": -9},
+    {"template": "jaymoskingdoms:download/cathedral/cathedral_0_1", "ground": 11, "dx": -26, "dz": 24},
+    {"template": "jaymoskingdoms:download/cathedral/cathedral_1_1", "ground": 11, "dx": 22, "dz": 24}
+  ]
+}

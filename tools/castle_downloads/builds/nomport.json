@@ -1,0 +1,28 @@
+{
+ "area": "area/va_nom",
+ "origin": [
+  -630,
+  -64,
+  -135
+ ],
+ "box": [
+  -588,
+  -484,
+  -92,
+  94
+ ],
+ "bottom": 8,
+ "top": 188,
+ "ground": 15,
+ "id": "jaymoskingdoms:download/nomport/",
+ "name": "nomport",
+ "out": "out/nomport",
+ "chunk_entities": [
+  "/tmp/svz/va_nom/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "blend": 36,
+ "lift": 1,
+ "whole_box": true
+}

@@ -44,7 +44,9 @@ public enum NanoForm {
 	 * Up on the legs form's six legs from the waist (the Octo Core's arm walk, {@link NanoArms}): walking, climbing walls and
 	 * ceilings; normal box. (New forms go at the end: saves store the number.)
 	 */
-	RISEN(null);
+	RISEN(null),
+	/** The building platform: your legs spread into a 3 by 3 pad of nanite blocks that stays put in the air, you on it (normal box). */
+	PLATFORM(null);
 
 	private final @Nullable EntityDimensions dimensions;
 

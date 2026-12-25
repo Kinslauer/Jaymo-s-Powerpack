@@ -127,12 +127,40 @@ final class KeyConflicts {
 		"key.jei.showUses2", "key.mouse.right",
 		"key.jei.bookmark", "key.keyboard.a");
 
+	/**
+	 * Bump to unbind Hold My Items' keys again. v1: its Inspect sat on C, the ascended ability; it only draws the plain
+	 * fishing rod here (client/fishing/HoldMyItems) and T inspects everything, so it starts unbound, as do its animation
+	 * editor (F8) and debug tables (F9). Controls can set them again.
+	 */
+	private static final String HOLD_MY_ITEMS_MARKER = "jaymospowers-holdmyitems-keys-v1";
+
+	/** Hold My Items' key mappings, unbound once per install whatever they were on. */
+	private static final Map<String, String> HOLD_MY_ITEMS_KEYS = Map.of(
+		"key.holdmyitems.inspect", "key.keyboard.unknown",
+		"key.hmi_animation_editor.open", "key.keyboard.unknown",
+		"key.holdmyitems.debug_tables", "key.keyboard.unknown");
+
 	/** Bump to unbind YDM's Weapon Master again. v1 (0.11.22): its Open Settings key sat on Y. */
 	private static final String WEAPON_MASTER_MARKER = "jaymospowers-weaponmaster-keys-v1";
 
 	/** YDM's Weapon Master key mappings, unbound once per install whatever they were on. */
 	private static final Map<String, String> WEAPON_MASTER_KEYS = Map.of(
 		"key.weaponmaster_ydm.opengui", "key.keyboard.unknown");
+
+	/**
+	 * Bump to move Ember's Atlas's keys again. v1 (Andy, 2026-12-23, "Build it"): its world map comes off M (the journal)
+	 * on to N, and its new marker (B, the fourth ability key), enlarge minimap (Z, mode), marker list (U, the werewolf shift)
+	 * and ping (middle mouse, lock-on) keys start unbound; Controls can set them again.
+	 */
+	private static final String EMBERS_ATLAS_MARKER = "jaymospowers-embersatlas-keys-v1";
+
+	/** Where an Ember's Atlas key goes when it's still on one of ours: its key now → where it goes (unknown = unbound). */
+	private static final Map<String, String> EMBERS_ATLAS_MOVES = Map.of(
+		"key.keyboard.m", "key.keyboard.n",
+		"key.keyboard.b", "key.keyboard.unknown",
+		"key.keyboard.z", "key.keyboard.unknown",
+		"key.keyboard.u", "key.keyboard.unknown",
+		"key.mouse.middle", "key.keyboard.unknown");
 
 	/** Bump to switch the narrator hotkey off again. v1 (0.11.22). */
 	private static final String NARRATOR_MARKER = "jaymospowers-narrator-hotkey-v1";
@@ -144,7 +172,9 @@ final class KeyConflicts {
 		mendDebugKeys(minecraft);
 		setKeysOnce(minecraft, "jei", JEI_MARKER, JEI_KEYS, "put JEI's Show Recipe on R and left click, Show Uses on right click and Bookmark on A");
 		setKeysOnce(minecraft, "weaponmaster_ydm", WEAPON_MASTER_MARKER, WEAPON_MASTER_KEYS, "unbound YDM's Weapon Master keys");
+		setKeysOnce(minecraft, "hmi_animations", HOLD_MY_ITEMS_MARKER, HOLD_MY_ITEMS_KEYS, "unbound Hold My Items' keys");
 		narratorHotkeyOffOnce(minecraft);
+		embersAtlasKeysOnce(minecraft);
 		Path marker = FabricLoader.getInstance().getConfigDir().resolve(MARKER);
 		if (Files.exists(marker)) {
 			return;
@@ -208,6 +238,41 @@ final class KeyConflicts {
 		}
 		try {
 			Files.writeString(marker, "Jaymo's Powers switched off the narrator hotkey (Ctrl+B). Delete this file to do it again.\n");
+		} catch (IOException e) {
+			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
+		}
+	}
+
+	/**
+	 * Moves Ember's Atlas's keys off ours once per install ({@link #EMBERS_ATLAS_MOVES}). Its key names weren't known when
+	 * this was written, so its keys are found by name ("embersatlas" in it) or by their Controls heading ("Ember's
+	 * Atlas"), and each one found is logged, so a later version can name them.
+	 */
+	private static void embersAtlasKeysOnce(Minecraft minecraft) {
+		Path marker = FabricLoader.getInstance().getConfigDir().resolve(EMBERS_ATLAS_MARKER);
+		if (!FabricLoader.getInstance().isModLoaded("embersatlas") || Files.exists(marker)) {
+			return;
+		}
+		int moved = 0;
+		for (KeyMapping mapping : minecraft.options.keyMappings) {
+			boolean ours = mapping.getName().toLowerCase(java.util.Locale.ROOT).contains("embersatlas")
+				|| mapping.getCategory().label().getString().replace("'", "").contains("Embers Atlas");
+			if (!ours) {
+				continue;
+			}
+			com.jaymospowers.JaymosPowers.LOGGER.info("Ember's Atlas key {} on {}", mapping.getName(), mapping.saveString());
+			String to = EMBERS_ATLAS_MOVES.get(mapping.saveString());
+			if (to != null) {
+				mapping.setKey(InputConstants.getKey(to));
+				moved++;
+			}
+		}
+		if (moved > 0) {
+			KeyMapping.resetMapping();
+			minecraft.options.save();
+		}
+		try {
+			Files.writeString(marker, "Jaymo's Powers moved " + moved + " of Ember's Atlas's keys off the pack's (world map to N, the rest unbound). Delete this file to do it again.\n");
 		} catch (IOException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
 		}

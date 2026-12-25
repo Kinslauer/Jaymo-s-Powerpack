@@ -1,7 +1,6 @@
 package com.jaymospowers.costume;
 
-import com.jaymospowers.combat.Blows;
-import com.jaymospowers.combat.WeaponKind;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.ArmourWear;
 import com.jaymospowers.core.gifted.GiftedCostume;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -33,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * design does: off onto the item, onto a stand or a corpse, on a gifted villager.</li>
  * <li>Every blow taken in it tears it, as armour wears ({@link #CLOTH} points of a cut make rags of it): a cut most, a
  * thrust less ({@link #THRUST}), a blunt blow least ({@link #BLUNT}); fire ({@link #FIRE}) and explosions
- * ({@link #BLAST}) too. A metal plate over the part the blow lands on ({@link Blows#struck}) takes {@link #PLATE_TAKES}
+ * ({@link #BLAST}) too. A metal plate over the part the blow lands on ({@link com.jaymospowers.gear.ArmourCover#struck}) takes {@link #PLATE_TAKES}
  * of it before the cloth does.</li>
  * <li>It shows in four stages ({@link #stage}: whole, frayed, torn, shredded), drawn as fixed rips (client
  * {@code CostumeTears}).</li>
@@ -147,7 +146,7 @@ public final class CostumeWear {
 			return 0.0F;
 		}
 		if (source.getEntity() instanceof LivingEntity) {
-			CostumePlates.Slot plated = plateSlot(Blows.struck(entity, source));
+			CostumePlates.Slot plated = plateSlot(com.jaymospowers.gear.ArmourCover.struck(entity, source));
 			if (plated != null && worn.kit().plates().at(plated) != CostumePlates.Metal.NONE) {
 				share *= 1.0F - PLATE_TAKES;
 			}

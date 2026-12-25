@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:bog_iron",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_bog_iron"
+  },
+  "temperature": 1100
+}

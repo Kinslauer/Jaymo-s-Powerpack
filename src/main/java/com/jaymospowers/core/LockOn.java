@@ -1,7 +1,7 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.CombatStance;
+import com.jaymospowers.fight.FightMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -147,7 +147,7 @@ public final class LockOn {
 		}
 		if (player.level().getEntity(id) instanceof LivingEntity living && usable(player, living)) {
 			LOCKS.put(player.getUUID(), new Lock(living.getUUID(), LockOnRegions.Region.of(region)));
-			fighting(player, CombatStance.on(player));
+			fighting(player, FightMode.on(player));
 		}
 	}
 
@@ -167,7 +167,7 @@ public final class LockOn {
 			drop(player);
 			return;
 		}
-		boolean fight = CombatStance.on(player);
+		boolean fight = FightMode.on(player);
 		// (Andy 2026-12-18) the social lock holds through a grate or a thin wall, as the hail does (HailSight); a fight's
 		// needs a clear line as before
 		lock.blind = (fight ? player.hasLineOfSight(living) : HailSight.sight(player, living) != HailSight.NONE) ? 0 : lock.blind + 1;
@@ -253,7 +253,7 @@ public final class LockOn {
 
 	/** Who he's locked onto for a fight, or null (the social lock, out of combat mode, is no one's here: {@link #focus}). */
 	public static @Nullable LivingEntity target(ServerPlayer player) {
-		return CombatStance.on(player) ? focus(player) : null;
+		return FightMode.on(player) ? focus(player) : null;
 	}
 
 	/** Who his lock is on, the social lock's or a fight's, or null (Kingdoms' greetings read it). */

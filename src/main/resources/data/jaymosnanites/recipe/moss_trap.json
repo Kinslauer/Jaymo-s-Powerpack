@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "redstone",
+	"ingredients": [
+		"jaymosnanites:lurker_jaw",
+		"jaymosnanites:bloom_moss"
+	],
+	"result": {
+		"id": "jaymosnanites:moss_trap",
+		"count": 1
+	}
+}

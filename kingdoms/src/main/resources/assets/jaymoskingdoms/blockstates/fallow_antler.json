@@ -1,0 +1,231 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler"
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "false",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler",
+        "y": 90
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "false",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler",
+        "y": 180
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "false",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler",
+        "y": 270
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "false",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_right"
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_right",
+        "y": 90
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_right",
+        "y": 180
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_right",
+        "y": 270
+      },
+      "when": {
+        "attached": "false",
+        "double": "false",
+        "right": "true",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall"
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "false",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall",
+        "y": 90
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "false",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall",
+        "y": 180
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "false",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall",
+        "y": 270
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "false",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall_right"
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall_right",
+        "y": 90
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall_right",
+        "y": 180
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_wall_right",
+        "y": 270
+      },
+      "when": {
+        "attached": "true",
+        "double": "false",
+        "right": "true",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_double"
+      },
+      "when": {
+        "double": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_double",
+        "y": 90
+      },
+      "when": {
+        "double": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_double",
+        "y": 180
+      },
+      "when": {
+        "double": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/primal/fallow_antler_double",
+        "y": 270
+      },
+      "when": {
+        "double": "true",
+        "facing": "west"
+      }
+    }
+  ]
+}

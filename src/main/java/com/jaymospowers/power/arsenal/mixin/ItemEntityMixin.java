@@ -40,6 +40,12 @@ public abstract class ItemEntityMixin extends Entity {
 			return;
 		}
 		this.setNeverPickUp();
+		// (something the nanites formed in a hand: it breaks into cubes at once, and is back inside them)
+		if (com.jaymospowers.power.nanite.server.InsideHand.dropped(level, (ItemEntity) (Object) this)) {
+			this.discard();
+			ci.cancel();
+			return;
+		}
 		// a spent flintlock dropped: a loaded one is already in its owner's hand
 		if (com.jaymospowers.power.arsenal.ArsenalFlintlock.reloadOnDrop(level, this.getItem(), summoned, this.position())) {
 			Summoned.dissolveEffects(level, this.position().add(0, 0.2, 0));

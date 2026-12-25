@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "immersive_aircraft.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["PlayerEntityMixin", "ProjectileUtilMixin", "ServerGamePacketListenerImplMixin", "ServerPlayerEntityMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "client.AbstractClientPlayerMixin", "client.AircraftControlsMixin", "client.CameraAccessorMixin", "client.CameraMixin", "client.ClientPlayerEntityMixin",
+    "client.ClientPlayerInteractionManagerMixin", "client.ClientPlayNetworkHandlerMixin",
+    "client.EntityHitboxDebugRendererMixin", "client.GameRendererMixin", "client.GuiMixin",
+    "client.HumanoidModelMixin", "client.KeyboardHandlerMixin", "client.KeyMappingAccessorMixin", "client.KeyMappingMixin", "client.LivingEntityRendererMixin",
+    "client.LivingEntityRenderStateMixin",
+    "client.PlayerEntityRendererMixin", "client.ControllableHintsMixin", "client.MidnightControlsHintsMixin"
+  ]
+}

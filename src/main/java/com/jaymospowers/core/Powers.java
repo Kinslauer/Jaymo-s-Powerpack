@@ -152,6 +152,10 @@ public final class Powers {
 		if (power != null && OneHolder.refuses(player, power)) {
 			return;
 		}
+		// (a blood that takes no power: the Solmeri's, but for the Xeno-Band)
+		if (HeavyBlood.refusesTold(player, power)) {
+			return;
+		}
 		if (old != null) {
 			old.onLost(player);
 		}
@@ -218,7 +222,7 @@ public final class Powers {
 	 * rest come with mastery), with the full fanfare. Jaymo's Kingdoms' "lost in time" life story calls this for Chrono.
 	 */
 	public static void awakenAs(ServerPlayer player, Power power) {
-		if (OneHolder.refuses(player, power)) {
+		if (OneHolder.refuses(player, power) || HeavyBlood.refusesTold(player, power)) {
 			return;
 		}
 		set(player, power);
@@ -266,6 +270,10 @@ public final class Powers {
 			}
 			// one who gave their power up (the Draught of Release) does not wake another by themselves
 			if (com.jaymospowers.alchemy.picks.GivingUp.settled(player)) {
+				continue;
+			}
+			// nor one born to a blood that takes none (the Solmeri: Gravitas is theirs instead)
+			if (HeavyBlood.is(player)) {
 				continue;
 			}
 			Affinity.tick(player);
@@ -340,9 +348,13 @@ public final class Powers {
 		if (power == null) {
 			if (down) {
 				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a string gives way
-				com.jaymospowers.combat.Fighting.giveWay(player);
 			}
-			com.jaymospowers.mortal.MortalKit.key(player, key, down);
+			if (com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+				// (Andy's picks, 2026-12-24) the Solmeri blood: the Gravitas moves in their place
+				com.jaymospowers.mortal.gravitas.GravitasKit.key(player, key, down);
+			} else {
+				com.jaymospowers.mortal.MortalKit.key(player, key, down);
+			}
 		}
 		if (power != null && !Mastery.isUsable(player, key)) {
 			if (down) {
@@ -351,9 +363,6 @@ public final class Powers {
 			return;
 		}
 		if (down && power != null && silenced(player)) {
-			return;
-		}
-		if (down && power != null && com.jaymospowers.boxing.PressurePoints.keyShut(player, key)) {
 			return;
 		}
 		if (down && power != null) {
@@ -373,7 +382,6 @@ public final class Powers {
 		}
 		if (down && power != null) {
 			// a power's move cuts a string short, so it plays clean
-			com.jaymospowers.combat.Fighting.giveWay(player);
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
 			// a broken one throws the aim off
@@ -431,6 +439,11 @@ public final class Powers {
 			return;
 		}
 		Power power = of(player);
+		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
+			// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood: C is Lodestar's pole, once the gold is over the shoulder
+			com.jaymospowers.mortal.gravitas.Lodestones.ultimate(player, down);
+			return;
+		}
 		// (hold, wait, release) a single-press ultimate can be held charged and loosed on release
 		if (power != null && power.ultimateHeld(player) && power.ultimateAnswers(player) && player.isAlive() && !player.isSpectator()
 			&& !(down && silenced(player)) && UltimateHold.key(player, down, () -> {

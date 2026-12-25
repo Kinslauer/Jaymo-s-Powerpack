@@ -103,9 +103,10 @@ public final class HookBait {
         return ItemStack.EMPTY;
     }
 
-    /** A fishing rod: vanilla's or the metal rod (or any other mod's rod that is a FishingRodItem). */
+    /** A fishing rod: vanilla's, the metal rod or a tinkered one (or any other mod's rod that is a FishingRodItem). */
     public static boolean isRod(ItemStack stack) {
-        return stack.getItem() instanceof FishingRodItem || stack.getItem() instanceof MetalFishingRodItem;
+        return stack.getItem() instanceof FishingRodItem || stack.getItem() instanceof MetalFishingRodItem
+            || stack.is(slimeknights.tconstruct.tools.TinkerTools.fishingRod.get());
     }
 
     /** The rod {@code player} fishes with (main hand first), or empty. */

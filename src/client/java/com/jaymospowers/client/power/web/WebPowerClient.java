@@ -62,7 +62,7 @@ public final class WebPowerClient implements PowerClient {
 		com.jaymospowers.client.power.zfighter.RaceHoldClient.powerWants(com.jaymospowers.power.web.WebMorph::usable);
 		// a chunk of wall in a tendril's grip: left click swings the main one's, right click the other's; with the
 		// tendrils full (two creatures, debris and a creature, two clumps), left click is a combo instead
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, (minecraft, player, clicks) -> {
 			if (WebSymbioteClient.inputLocked()) {
 				// the symbiote has the body: a click only struggles against it
 				if (clicks > 0) {
@@ -174,7 +174,7 @@ public final class WebPowerClient implements PowerClient {
 				|| !com.jaymospowers.power.web.WebCounter.ready(player)) {
 				return;
 			}
-			if (com.jaymospowers.client.combat.GuardKeyClient.pressed()) {
+			if (com.jaymospowers.client.fight.GuardKeyClient.pressed()) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.web.WebCounter.Strike());
 			}
 		});
@@ -259,7 +259,7 @@ public final class WebPowerClient implements PowerClient {
 		// a line broke somewhere in sight: it leaves its spent halves behind (anyone sees them, power or not)
 		ClientPlayNetworking.registerGlobalReceiver(WebNet.LineSnap.TYPE, (payload, context) -> WebSpentLines.snapped(payload));
 		ClientPlayNetworking.registerGlobalReceiver(WebNet.SwingReject.TYPE, (payload, context) -> {
-			if (isActive(context.player())) {
+			if (isActive(context.player()) || com.jaymospowers.power.web.WebSymbiote.isBonded(context.player())) {
 				INSTANCE.swing.rejected(context.player(), payload.hand());
 			}
 		});
@@ -340,7 +340,7 @@ public final class WebPowerClient implements PowerClient {
 				int move = com.jaymospowers.power.web.WebWheel.current(player);
 				if (com.jaymospowers.power.web.WebWheel.charged(move)) {
 					// out of a parry the server starts the charge half way (the special cancel): the bar does too
-					shotChargeStart = now - com.jaymospowers.combat.Tempo.skipped(player, WebPower.SHOT_CHARGE_TICKS);
+					shotChargeStart = now - 0L;
 				} else if (move == com.jaymospowers.power.web.WebWheel.DRESS) {
 					dressing = true;
 					shotChargeStart = now;
@@ -441,8 +441,8 @@ public final class WebPowerClient implements PowerClient {
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.web.WebTendrils.Grab(hand, -1));
 			return;
 		}
-		if (!isActive(player)) {
-			// a symbiote host who isn't a web slinger has the tendrils, not the swing webs
+		if (!isActive(player) && !tendrils && down) {
+			// a symbiote host who isn't a web slinger swings on the tendrils (Andy, 2026-12-24), not on webs: only with them out
 			return;
 		}
 		if (down) {
@@ -458,7 +458,8 @@ public final class WebPowerClient implements PowerClient {
 	/**
 	 * From the power keys' tick, before they're reported (as {@code FlameAvatarClient.route}): a symbiote host who isn't a
 	 * web slinger (Andy: "if the symbiote attaches to you, you should still get that whole suite. just no specific web
-	 * powers") has R and G as the tendrils' keys while they're out, as a web slinger does: grab, seize, throw, tear.
+	 * powers") has R and G as the tendrils' keys while they're out, as a web slinger does: grab, seize, throw, tear, and (Andy, 2026-12-24)
+	 * swing on them.
 	 * {@code physical} is whether the key is down, {@code powerHeld} whether their own power already holds it. Returns
 	 * whether the tendrils hold it now (then their power is told it's up).
 	 */
@@ -588,12 +589,21 @@ public final class WebPowerClient implements PowerClient {
 	/**
 	 * Each tick for a symbiote host who isn't a web slinger (whose own power's ticks run instead of {@link #tick}): the
 	 * symbiote's side of it still runs, or a takeover locks their keys and never steers them nor counts down, and they
-	 * stand frozen till it's over. The red mark on what the tendrils would grab too.
+	 * stand frozen till it's over. The red mark on what the tendrils would grab too, and the swing on the tendrils ({@code WebSwing#hostTick}).
 	 */
 	public static void hostTick(Minecraft minecraft, LocalPlayer player) {
-		if (isActive(player) || !com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
+		if (isActive(player)) {
 			return;
 		}
+		if (!com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
+			if (INSTANCE.swing.attached()) {
+				// the symbiote left mid-swing: the tendril lines go with it
+				INSTANCE.swing.hostTick(player);
+			}
+			return;
+		}
+		// (Andy, 2026-12-24) every host swings on the tendrils, web slinger or not
+		INSTANCE.swing.hostTick(player);
 		INSTANCE.grabAim = com.jaymospowers.power.web.WebSymbiote.tendrilKeys(player) ? grabTarget(player) : null;
 		WebSymbioteClient.tick(minecraft, player, INSTANCE.swing);
 	}
@@ -642,7 +652,7 @@ public final class WebPowerClient implements PowerClient {
 
 	/** Whether any of Web's marks can show: out of combat mode, and not downed, knocked out, fainted or carried. */
 	private static boolean reticleUp(LocalPlayer player) {
-		return !com.jaymospowers.client.combat.FightingClient.active() && !com.jaymospowers.core.wounds.Downed.isDowned(player)
+		return !com.jaymospowers.client.fight.FightModeClient.active() && !com.jaymospowers.core.wounds.Downed.isDowned(player)
 			&& com.jaymospowers.core.wounds.Downed.awake(player) && !com.jaymospowers.core.wounds.Fainting.is(player)
 			&& !com.jaymospowers.core.Carry.isCarried(player);
 	}

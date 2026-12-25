@@ -137,7 +137,7 @@ public final class PainHud {
 		}
 		if (hitTicks > 0) {
 			int alpha = (int) (HIT_ALPHA * hitStrength * hitTicks / (float) HIT_FLASH_TICKS);
-			Float side = com.jaymospowers.client.combat.HitWeightClient.hitSide();
+			Float side = null;
 			if (side == null) {
 				edges(graphics, w, h, edge, alpha, HIT);
 			} else {

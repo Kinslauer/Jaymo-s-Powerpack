@@ -15,6 +15,8 @@ top left. The star-metal sprites come from the iron ones already in the reposito
 It is safe to run again (every file it writes is overwritten, every edit of an existing file is idempotent). 26.3 item and block
 models name their faces through texture variables, never raw sprite ids; item definitions live in items/<id>.json.
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import colorsys
 import io
 import json

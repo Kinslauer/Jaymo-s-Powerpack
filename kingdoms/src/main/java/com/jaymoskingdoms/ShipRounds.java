@@ -308,7 +308,7 @@ public final class ShipRounds {
 		if (random.nextFloat() < WANDER_LAND) {
 			List<Stop> stops = new ArrayList<>();
 			for (Faction other : Factions.all(server)) {
-				if (other.fallen() || !other.type().isRealm() && !TidalTowns.is(server, other)) {
+				if (other.fallen() || !other.type().isRealm() && !Isles.port(server, other)) {
 					continue;
 				}
 				Navies.Harbour h = Navies.harbour(server, other.id());
@@ -368,7 +368,7 @@ public final class ShipRounds {
 		}
 		List<Stop> stops = new ArrayList<>();
 		for (Faction other : Factions.all(server)) {
-			if (other.id() == crew.faction || other.fallen() || !other.type().isRealm() && !TidalTowns.is(server, other)
+			if (other.id() == crew.faction || other.fallen() || !other.type().isRealm() && !Isles.port(server, other)
 				|| mine != null && Relations.atWar(mine, other)) {
 				continue;
 			}

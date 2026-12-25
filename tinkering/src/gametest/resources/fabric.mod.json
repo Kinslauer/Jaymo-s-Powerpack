@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymostinkering-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Tinkering game tests",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.jaymostinkering.SmelteryTests", "com.jaymostinkering.MetalAndHarvestTests"],
+		"fabric-gametest": [
+			"com.jaymostinkering.MantleHookTests",
+			"com.jaymostinkering.TinkerDataTests",
+			"com.jaymostinkering.SmelteryTests",
+			"com.jaymostinkering.SmelteryDangerTests",
+			"com.jaymostinkering.SlimeIslandTests",
+			"com.jaymostinkering.GearAndGadgetTests",
+			"com.jaymostinkering.MetalAndHarvestTests"
+		]
+	},
+	"depends": {
+		"jaymostinkering": "*"
+	}
+}

@@ -1,0 +1,30 @@
+{
+  "color": "FF9A69E1",
+  "fallbacks": [
+    "metal"
+  ],
+  "generator": {
+    "supported_stats": [
+      "tconstruct:head",
+      "tconstruct:handle",
+      "tconstruct:binding",
+      "tconstruct:repair_kit",
+      "tconstruct:arrow_head"
+    ],
+    "transformer": {
+      "type": "tconstruct:recolor_sprite",
+      "color_mapping": {
+        "type": "tconstruct:grey_to_color",
+        "palette": {
+          "000": "FF000000",
+          "063": "FF2E1555",
+          "102": "FF422076",
+          "140": "FF582F98",
+          "178": "FF6F3FBC",
+          "216": "FF9A69E1",
+          "255": "FFBE8CFF"
+        }
+      }
+    }
+  }
+}

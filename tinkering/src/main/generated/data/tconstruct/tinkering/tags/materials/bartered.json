@@ -1,0 +1,22 @@
+{
+  "values": [
+    "tconstruct:nahuatl",
+    "tconstruct:obsidian",
+    "tconstruct:darkthread",
+    "tconstruct:cobalt",
+    "tconstruct:ardite",
+    "tconstruct:steel",
+    "tconstruct:manyullyn",
+    "tconstruct:hepatizon",
+    "tconstruct:cinderslime",
+    "tconstruct:queens_slime",
+    "tconstruct:blazing_bone",
+    "tconstruct:blazewood",
+    "tconstruct:jeweled_hide",
+    "tconstruct:ancient",
+    {
+      "id": "tconstruct:necronium",
+      "required": false
+    }
+  ]
+}

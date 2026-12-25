@@ -38,7 +38,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * </ul>
  * The leather cestus and bracers are sewn round Hand Wraps in the crafting grid. The iron and steel ones are forged
  * like every metal weapon ({@code tinkering/WeaponParts}: the cestus's studs or the bracers' plates, and a binding, at
- * the Tool Station). No gold or diamond. Without a style, all of it is a plain weak weapon.
+ * the Tinker Station). No gold or diamond. Without a style, all of it is a plain weak weapon.
  *
  * <p><b>Blocking.</b> Strapped on, the guard key raises the fists ({@code combat/GuardKey}: the block, and the parry
  * in its first ticks). What it costs a boxer is the gear's own ({@link #blockCostShare}): each step up, wraps to leather
@@ -60,7 +60,7 @@ public final class BoxingGear {
 	/** Without a style, on top of the material's own bonus (iron 2, steel {@link #STEEL_BONUS}): a cestus, and bracers. */
 	static final float CESTUS_DAMAGE = 1.0F, IRON_CESTUS_DAMAGE = 0.0F, BRACERS_DAMAGE = 0.5F, METAL_BRACERS_DAMAGE = -1.0F;
 	/**
-	 * Gallant Gauntlets' idea ({@link OffhandPunch}): each piece, in either hand, gives the armour of a pair of boots of
+	 * Gallant Gauntlets' idea ({@code OffhandPunch}, out while the fight is rebuilt): each piece, in either hand, gives the armour of a pair of boots of
 	 * what guards the hand: none for the wraps' cloth, leather's 1, iron's 2; steel a step past iron's. The cestus's
 	 * studs are only on the knuckles, so a cestus is leather whatever its studs; a bracer is its metal.
 	 */
@@ -96,7 +96,7 @@ public final class BoxingGear {
 	private BoxingGear() {
 	}
 
-	static void init() {
+	public static void init() {
 		HAND_WRAPS = item("hand_wraps", gauntlet(new Item.Properties(), ToolMaterial.WOOD, WRAPS_DAMAGE, WRAPS_SPEED, WRAPS_ARMOUR)
 			.durability(WRAPS_DURABILITY).repairable(Items.STRING));
 		LEATHER_CESTUS = item("leather_cestus", gauntlet(new Item.Properties(), ToolMaterial.WOOD, CESTUS_DAMAGE, WRAPS_SPEED, LEATHER_ARMOUR)

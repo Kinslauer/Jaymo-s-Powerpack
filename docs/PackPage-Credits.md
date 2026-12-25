@@ -3,6 +3,19 @@
 Lines for the modpack's CurseForge page (and any other page the pack is posted on) that a licence or a permission asks
 for. The page itself isn't in this repo: paste these into its description when they change.
 
+## Cold Sweat (Mikul)
+
+> **Cold Sweat by Mikul.** Our temperature survival takes ideas, and some code and art, from
+> [Cold Sweat](https://www.curseforge.com/minecraft/mc-mods/cold-sweat) by Mikul (Momo-Softworks), with his blessing. This
+> is an unofficial port: it isn't made or supported by Mikul or Momo-Softworks, and bug reports come to us, never to them.
+> Cold Sweat's code is GPL-3.0, and every part taken from it stays GPL-3.0.
+
+Why: Mikul gave his blessing on 2026-12-24 for an unofficial Fabric port, "strictly unofficial", and said his code may go
+into Kitchen and Vanilla+ as long as the licence tags are right (screenshots in the project's reference/cold-sweat folder).
+Andy offered him credit, a link and the original licence on everything, and that ported code stays GPL-3.0 with its source
+public. The body-heat rules of the Cold Sweat picks are written afresh from its ideas; ported files (later waves) carry a
+GPL-3.0 header naming Mikul and what was changed, and are listed in `LICENSE` section 4.
+
 ## Saint's Dragons (Leon Saint)
 
 > **Dragons by Leon Saint.** Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx use the models, animations, textures and sounds of
@@ -19,3 +32,50 @@ The same credit is in `kingdoms/src/main/resources/assets/jaymoskingdoms/texture
 > bursts) are Will Tice's pixel-art effects, as used in Saint's Dragons.
 
 Add this line once any of those effects is in the pack (Andy, 2026-12-01: usable with credit to Will Tice).
+
+## Silveran666
+
+> **Solmere and the Tower of Light by Silveran666.** The hidden world's homeland is
+> [Fantasy Universe](https://www.curseforge.com/minecraft/worlds/fantasy-universe-megaisland) by Silveran666, and the tower on its
+> own island is from their Fantasy Medieval City, both with their permission. The ships that fly between its cities are theirs too.
+> So are fourteen castles, towns and halls at home: Mohknee's great castle, sword schools, great trees and bathhouses, the island
+> cathedral, the hill palace, the red town, the dark spires, the star forts, the fishing villages on stilts, an old town, and in
+> the high sky the Judge's palace, the Divine-born's city and the hanging town. And so is Honor City, the kingdom of knights out in
+> the far sea, whose southern harbour and north-eastern shore were built by
+> [Nevas Buildings](https://www.minecraftmaps.com/user/Nevas-Buildings) (Syphon). Thank you, Silveran666 and Nevas Buildings!
+
+Why: Silveran666's maps are All Rights Reserved. They allowed Andy to use them (2026-12-23) on condition of credit in the
+credits screen and a link to their page, and Andy promised they'd never be sold or uploaded again as a world. So the big map
+isn't in the pack (only its three flying ships, cut out and flown by our own code): the game fetches it from their own CurseForge page the first time it's wanted. The credits screen's
+names are in `src/main/resources/assets/jaymospowers/texts/credits.json`.
+
+## TryzzMC and FALLStudios
+
+> **Seven castles by TryzzMC and FALLStudios.** [Stonehill Castle](https://www.curseforge.com/minecraft/worlds/stonehill-castle-medieval-castle),
+> Old Fallen Castle, Haunted Castle, Ice Castle, Fantasy Castle, Pink Castle and Castle Ruins stand in the world with TryzzMC's
+> permission. Thank you!
+
+Why: the maps are All Rights Reserved. TryzzMC allowed Andy to use them (2026-12-23) on condition of credit to TryzzMC and
+FALLStudios with a link, never to be sold or uploaded again as a world. Every map's own page is in `MAP-BUILDS-CREDITS.md`.
+
+## VarunaLLC
+
+> **Ernmore, Agnoia, the cathedral town and Rustfall's factory by VarunaLLC.** [Ernmore Citadel](https://www.curseforge.com/projects/1085803),
+> Nomport, Agnoia Frieden (built by Chloriz) and the Steampunk Factory stand in the world with VarunaLLC's permission. Thank you!
+
+Why: VarunaLLC allowed Andy to use anything they upload (2026-12-23) for a credit in the pack's description or main menu. Andy
+promised a credit by name with a link, and that the maps would never be sold or uploaded again as a world. Every map's own page is
+in `MAP-BUILDS-CREDITS.md`.
+
+## baranhan
+
+> **Solmeri flight by baranhan.** How the Solmeri fly, cruise, break the sound barrier and smash through walls is ported from
+> [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
+> The Gravitas moves of the Solmeri blood (Sonic Punch, Dash, Grab and Carry, Barrage, Lethal Chop, Super Speed, Thunderclap, Sky
+> Breaker) follow the abilities of [Viltrumite](https://www.curseforge.com/minecraft/mc-mods/viltrumite) by baranhan, with their permission.
+> The scourge, the plague that eats the Solmeri's strength, with its blood samples, its concentrate and their pictures, is ported from
+> the same mod's Scourge Virus, with their permission.
+> Thank you, baranhan!
+
+Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
+their name in the credits (`licenses/viltrumite/PERMISSION.md`).

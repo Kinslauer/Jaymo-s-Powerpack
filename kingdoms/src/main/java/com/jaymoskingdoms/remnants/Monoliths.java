@@ -62,8 +62,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #RAISE_CHANCE} every {@link #RAISE_TICKS}, never within {@link #SPACING} of another). Its element follows the
  * biome ({@link Element#of}). A player coming near an awake monolith wakes its Giant ({@link AetherGiant}), which rises
  * beside it and keeps to it. Slain, the Giant leaves its monolith dark for good, and the first Giant slain in the world
- * raises the world tier for everyone ({@link WorldTiers#raiseFloor}). With Ancient Remnants loaded (once it has a 26.3
- * build) its own monoliths wake Giants too ({@link AncientRemnantsCompat}).
+ * raises the world tier for everyone ({@link WorldTiers#raiseFloor}). With Ancient Remnants loaded (the pack ships our
+ * 26.3 port of it) its own monoliths take the place of ours and wake the Giants instead ({@link AncientRemnantsCompat}).
  */
 public final class Monoliths {
 	/** How often the monoliths are looked over (ticks), and how near a player must come to wake its Giant. */
@@ -109,11 +109,6 @@ public final class Monoliths {
 	static final int GROUND_RADIUS = 6 * SCALE, RUBBLE = 14;
 	/** How uneven the ground under it may be (blocks). */
 	static final int FIT_ROUGHNESS = 6;
-	/**
-	 * (0.7.263) Andy: "they are only mineable with high teir tinker tools". Its stone, bands and core break only to a
-	 * Jaymo's Powers Tinkers tool of this mining tier or better (amethyst bronze, pig iron, slimesteel, steel heads).
-	 */
-	static final String TINKERS_TIER_TAG = "incorrect_for_diamond_tool";
 	/** How far round its foot (blocks, level) and how high above it its own blocks reach. */
 	static final int PART_RADIUS = 2 * SCALE + SCALE / 2 + 1, PART_HEIGHT = (PILLAR_MOST + CORE_GAP + 3) * SCALE;
 	/** The world tier the first Giant's fall raises the world to (1: Borderlands). */
@@ -162,8 +157,6 @@ public final class Monoliths {
 	}
 
 	private static final Identifier VANILLA_GIANT_SCALE = JaymosKingdoms.id("vanilla_giant_scale");
-	/** Jaymo's Powers' Tinkers tools carry their parts' materials in this component. */
-	private static final Identifier TINKER_MATERIALS = Identifier.fromNamespaceAndPath("jaymospowers", "tool_materials");
 
 	public static final Map<Element, EntityType<AetherGiant>> GIANTS = new EnumMap<>(Element.class);
 
@@ -285,7 +278,9 @@ public final class Monoliths {
 			upgradeHearts(level);
 		}
 		MonolithHeart.tick(level, all(level));
-		if (now % RAISE_TICKS == 0) {
+		// Ancient Remnants' own monoliths replace ours while it is loaded (Andy): none of ours are raised then, and the ones
+		// already standing stay
+		if (now % RAISE_TICKS == 0 && !AncientRemnantsCompat.LOADED) {
 			RandomSource random = level.getRandom();
 			for (ServerPlayer player : level.players()) {
 				if (random.nextFloat() < RAISE_CHANCE && Encounters.inTheWild(server, level, player)
@@ -576,42 +571,34 @@ public final class Monoliths {
 
 	/**
 	 * (0.7.263) Its stone, bands and core break only to a high-tier Tinkers tool (one that harvests what a diamond tool
-	 * does, {@link #TINKERS_TIER_TAG}); anything else is told so and the block stands. Creative players break it as ever.
+	 * does); anything else is told so and the block stands. Creative players break it as ever.
 	 */
 	private static boolean breaking(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, BlockPos pos,
 		BlockState state) {
 		if (!(level instanceof ServerLevel server) || player.isCreative() || server != Factions.level(server.getServer())) {
 			return true;
 		}
+		boolean monolith = false;
 		for (Monolith m : all(server)) {
 			if (m.ours() && part(m.pos(), pos) && (m.element().builtOf(state) || state.is(MonolithGlyphs.glyph(m.element())))) {
-				if (highTinkers(player.getMainHandItem())) {
-					return true;
-				}
-				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.monolith.needs_tinkers").withStyle(ChatFormatting.GRAY));
-				return false;
+				monolith = true;
+				break;
 			}
 		}
-		return true;
+		// Ancient Remnants' monoliths are held to the same rule (Andy)
+		if (!monolith && !AncientRemnantsCompat.protects(server, pos, state)) {
+			return true;
+		}
+		if (highTinkers(player.getMainHandItem())) {
+			return true;
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.monolith.needs_tinkers").withStyle(ChatFormatting.GRAY));
+		return false;
 	}
 
-	/** Whether {@code stack} is one of Jaymo's Powers' Tinkers mining tools of {@link #TINKERS_TIER_TAG}'s tier or better. */
+	/** Whether {@code stack} is a Tinkers pickaxe (or a tool that digs as one) of diamond's tier or better: it can take ancient debris. */
 	static boolean highTinkers(net.minecraft.world.item.ItemStack stack) {
-		net.minecraft.core.component.DataComponentType<?> materials = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(TINKER_MATERIALS);
-		net.minecraft.world.item.component.Tool tool = stack.get(net.minecraft.core.component.DataComponents.TOOL);
-		if (materials == null || tool == null || !stack.has(materials)) {
-			return false;
-		}
-		// a Tinkers mining tool is denied the drops of the blocks past its tier: one denied nothing past diamond is diamond or better
-		for (net.minecraft.world.item.component.Tool.Rule rule : tool.rules()) {
-			if (rule.correctForDrops().isPresent() && !rule.correctForDrops().get()) {
-				return rule.blocks().unwrapKey().map(key -> {
-					String path = key.location().getPath();
-					return path.equals(TINKERS_TIER_TAG) || path.equals("incorrect_for_netherite_tool");
-				}).orElse(false);
-			}
-		}
-		return false;
+		return com.jaymoskingdoms.Tinkered.head(stack) != null && stack.isCorrectToolForDrops(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS.defaultBlockState());
 	}
 
 	/** Its Giant fallen, the monolith's core goes out: the floating core is gone, the shards left hanging. */

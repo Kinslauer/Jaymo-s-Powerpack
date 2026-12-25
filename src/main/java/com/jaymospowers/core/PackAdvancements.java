@@ -2,7 +2,7 @@ package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.alchemy.Knowledge;
-import com.jaymospowers.tinkering.TinkerTool;
+import com.jaymospowers.tinkering.ToolStats;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,7 +51,7 @@ public final class PackAdvancements {
 	private static boolean forged(Inventory inventory) {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack s = inventory.getItem(i);
-			if (!s.isEmpty() && s.getItem() instanceof TinkerTool) {
+			if (!s.isEmpty() && ToolStats.tool(s)) {
 				return true;
 			}
 		}

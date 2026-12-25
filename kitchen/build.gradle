@@ -57,7 +57,9 @@ def langParts = file("src/main/resources/assets/jaymoskitchen/lang/parts")
 processResources {
 	def version = project.version
 	inputs.property "version", version
-	filesMatching("fabric.mod.json") { expand "version": version }
+	def sharedVersion = project.shared_version
+	inputs.property "shared_version", sharedVersion
+	filesMatching("fabric.mod.json") { expand "version": version, "shared_version": sharedVersion }
 	// new features' lang keys go in small part files, lang/parts/*.json; they're merged into en_us.json here
 	exclude "assets/jaymoskitchen/lang/parts/**"
 	inputs.dir langParts

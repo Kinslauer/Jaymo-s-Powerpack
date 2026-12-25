@@ -1,7 +1,6 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.MetalHits;
 import com.jaymospowers.core.wounds.BodyPart;
 import java.util.Map;
 import java.util.Optional;
@@ -121,7 +120,7 @@ public final class ArmourFace {
 
 	/** A head blow of {@code damage} may knock {@code victim}'s helmet off, or break it. */
 	public static void knock(ServerLevel level, LivingEntity victim, float damage) {
-		if (damage < OFF_DAMAGE || !(victim instanceof Mob || victim instanceof Player) || MetalHits.metalBody(victim)) {
+		if (damage < OFF_DAMAGE || !(victim instanceof Mob || victim instanceof Player) || com.jaymospowers.core.ArmourKind.metalBody(victim)) {
 			return;
 		}
 		ItemStack helmet = victim.getItemBySlot(EquipmentSlot.HEAD);

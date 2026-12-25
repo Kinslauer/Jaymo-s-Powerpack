@@ -1,0 +1,115 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/mage_city",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "where": "sky",
+  "footing": "minecraft:air",
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_0_0",
+      "ground": 25,
+      "dx": -76,
+      "dz": -67
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_1_0",
+      "ground": 25,
+      "dx": -28,
+      "dz": -67
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_2_0",
+      "ground": 25,
+      "dx": 20,
+      "dz": -67
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_3_0",
+      "ground": 25,
+      "dx": 68,
+      "dz": -67
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_0_1",
+      "ground": 25,
+      "dx": -76,
+      "dz": -19
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_1_1",
+      "ground": 25,
+      "dx": -28,
+      "dz": -19,
+      "seat": [
+        -31,
+        9,
+        -26,
+        21,
+        30,
+        26
+      ]
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_2_1",
+      "ground": 25,
+      "dx": 20,
+      "dz": -19
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_3_1",
+      "ground": 25,
+      "dx": 68,
+      "dz": -19
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_0_2",
+      "ground": 25,
+      "dx": -76,
+      "dz": 29
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_1_2",
+      "ground": 25,
+      "dx": -28,
+      "dz": 29
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_2_2",
+      "ground": 25,
+      "dx": 20,
+      "dz": 29
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_3_2",
+      "ground": 25,
+      "dx": 68,
+      "dz": 29
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_0_3",
+      "ground": 25,
+      "dx": -76,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_1_3",
+      "ground": 25,
+      "dx": -28,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_2_3",
+      "ground": 25,
+      "dx": 20,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/mage_city/mage_city_3_3",
+      "ground": 25,
+      "dx": 68,
+      "dz": 72
+    }
+  ]
+}

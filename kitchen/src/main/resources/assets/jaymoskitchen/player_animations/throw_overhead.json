@@ -1,0 +1,23 @@
+{
+	"name": "Throw Overhead",
+	"emote": {
+		"beginTick": 0,
+		"endTick": 10,
+		"stopTick": 11,
+		"degrees": true,
+		"moves": [
+			{ "tick": 0, "easing": "linear",
+				"rightArm": { "pitch": -190, "roll": -8 },
+				"leftArm": { "pitch": -190, "roll": 8 },
+				"torso": { "pitch": -6 } },
+			{ "tick": 3, "easing": "inQuad",
+				"rightArm": { "pitch": -80, "roll": -6 },
+				"leftArm": { "pitch": -80, "roll": 6 },
+				"torso": { "pitch": 10 } },
+			{ "tick": 10, "easing": "outQuad",
+				"rightArm": { "pitch": 0, "roll": 0 },
+				"leftArm": { "pitch": 0, "roll": 0 },
+				"torso": { "pitch": 0 } }
+		]
+	}
+}

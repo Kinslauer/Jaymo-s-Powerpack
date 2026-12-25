@@ -91,6 +91,8 @@ public final class SkinTones {
 			case SWARM -> SWARM_SKIN;
 			case HORNKIN -> HORNKIN_SKIN;
 			case ILLAGER -> ILLAGER_SKIN;
+			// (anyone's: you can't tell until the arms show)
+			case SOLMERI -> HEARTLANDER_SKIN;
 		};
 	}
 

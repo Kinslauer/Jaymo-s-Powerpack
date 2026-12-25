@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "jaymospowers:arrow_head",
+    "tconstruct:arrow_head",
     "minecraft:stick",
     "minecraft:stick",
     "minecraft:feather"

@@ -93,6 +93,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ShipClient.init();
 		BlockEntityRenderers.register(com.jaymoskingdoms.ChoppedLog.ENTITY, ChoppedLogRenderer::new);
 		BlockEntityRenderers.register(com.jaymoskingdoms.TreeStump.ENTITY, ChoppedLogRenderer::new);
+		// (Immersive Pillagers picks) the illager caches' Reinforced Chest
+		BlockEntityRenderers.register(com.jaymoskingdoms.ReinforcedChest.ENTITY, ReinforcedChestRenderer::new);
 		// the armillary sphere's animated rings and its screen
 		BlockEntityRenderers.register(com.jaymoskingdoms.astronomy.ArmillarySphereBlock.ENTITY, com.jaymoskingdoms.client.astronomy.ArmillaryBlockEntityRenderer::new);
 		// the scrying orb's living miniature
@@ -118,6 +120,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.CoveredRam.TYPE, CoveredRamRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.Mantlet.TYPE, MantletRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.SiegeTower.TYPE, SiegeTowerRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.SiegeTower.GREAT_TYPE, SiegeTowerRenderer::great);
 		EntityRenderers.register(com.jaymoskingdoms.FieldMangonel.TYPE, FieldMangonelRenderer::new);
 		SiegeEngineClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.SiegeStone.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.6F, false));
@@ -154,6 +157,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
 		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
 		HandsOff.register();
+		LogCarryClient.register();
 		// the Family farmhand's wake-up talk, letterboxed (FarmhandWake)
 		com.jaymoskingdoms.client.films.FarmWakeFilmClient.register();
 		com.jaymoskingdoms.client.scenes.StorySceneClient.register();
@@ -218,6 +222,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.whaling.GreatWhaleRenderer.register();
 		com.jaymoskingdoms.client.nethermaw.NethermawRenderer.register();
 		AnglerFloatRenderer.register();
+		RodHands.register();
 		MobAnimations.register();
 		PullerPose.register();
 		// 0.5.50: a pickpocket's arm in the pocket
@@ -357,6 +362,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.hud.SkillMeter.register();
 		// (0.7.361) Valor: the N key, the pool's bar, Senses
 		ValorClient.register();
+		GravitasClient.register();
+		SolmeriRings.register();
 		// (0.7.383) the Knife school's marked quarry and thrown bolas
 		com.jaymoskingdoms.client.forms.KnifeClient.register();
 		// the spell tomes left click (press and release go to the server)
@@ -414,6 +421,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (defence disciplines) a locked-on enemy's passive blocks
 		// BWM batch 5: the gloom's whispers and dark edges
 		GloomClient.register();
+		// the scourge's green, stuttering view
+		ScourgeClient.register();
 		FifthClient.register();
 		// occult exposure (unease, ethereal sight, the unveiled) and the living nightmare's phantoms
 		OccultClient.register();
@@ -476,6 +485,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		});
 		ArmoryLayer.register();
 		QuiverLayer.register();
+		WaistDrum.register();
 		// (0.7.478) the suit leggings bring with them when nothing covers the chest
 		UnderArmourLayer.register();
 		// (0.7.326) the Reverent Warplate
@@ -486,6 +496,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (fighting AI patch 7) a bandit's or assassin's shield, or put-away blade, on the back
 		BackGearLayer.register();
 		GolemLiveryLayer.register();
+		GolemGearLayer.register();
 		HeraldryClient.register();
 		// (Andy, 2026-10-29) the Mad Tinkerer's sanguine outfit (an MCA villager's)
 		TinkererOutfit.register();
@@ -532,6 +543,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();
+		// and the pieces of those that rose in a body of their own (the Gravebound, the Starveling, the Fallen Soldier)
+		RisenBodyLayer.register();
+		BoneBodyLayer.register();
 		TissouPack.register();
 		// (0.7.490) the Beastfolk's ears, tails, wings and legs, the fae's wings and sprigs (players and villagers)
 		BeastParts.register();
@@ -585,6 +599,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SeaLight.register();
 		// layered clouds instead of the game's single sheet
 		com.jaymoskingdoms.client.disasters.CloudDecks.register();
+		com.jaymoskingdoms.client.disasters.CloudFog.register();
+		com.jaymoskingdoms.client.disasters.RainVeils.register();
 		com.jaymoskingdoms.client.disasters.TornadoFunnels.register();
 		com.jaymoskingdoms.client.disasters.QuakeSway.register();
 		com.jaymoskingdoms.client.disasters.ShockwavesClient.register();

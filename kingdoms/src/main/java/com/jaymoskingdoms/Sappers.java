@@ -156,7 +156,7 @@ final class Sappers {
 		for (Sapper s : party.sappers) {
 			if (s.blowAt >= 0 && now >= s.blowAt + FUSE + BLAST_LOOK) {
 				// the keg has gone up: what it took is kept for the masons, and he's free for the next
-				blasted(level, s);
+				blasted(level, party, s);
 			}
 			if (!(level.getEntity(s.id) instanceof PathfinderMob m) || !m.isAlive() || Downed.isDowned(m)) {
 				continue;
@@ -271,7 +271,7 @@ final class Sappers {
 	private static boolean still(ServerLevel level, WarParties.Party party, Sapper s) {
 		BlockState state = level.getBlockState(s.aim);
 		if (s.ram) {
-			return party.gate.containsKey(s.aim.asLong()) ? !state.isAir() : state.is(BlockTags.WOODEN_DOORS);
+			return party.gate.containsKey(s.aim.asLong()) || CitySieges.leaf(party, s.aim) ? !state.isAir() : state.is(BlockTags.WOODEN_DOORS);
 		}
 		return true;
 	}
@@ -289,7 +289,18 @@ final class Sappers {
 			}
 		}
 		if (s.ram) {
-			s.aim = best != null ? best : door(level, party, goal, m);
+			// (walled-city pick s1) at a walled city, the gate in its wall comes first
+			BlockPos city = CitySieges.gateBlock(level, party);
+			s.aim = city != null ? city : best != null ? best : door(level, party, goal, m);
+			return;
+		}
+		BlockPos under = CitySieges.kegAt(party);
+		if (under != null) {
+			// (walled-city pick s1) at a walled city, he digs in under the front, beside the others' kegs
+			int side = s.kegs % 2 == 0 ? 1 : -1;
+			Direction across = direction(under, goal).getClockWise();
+			s.stand = under.relative(across, side);
+			s.aim = s.stand.below();
 			return;
 		}
 		if (keep != null) {
@@ -351,6 +362,14 @@ final class Sappers {
 			return;
 		}
 		level.destroyBlockProgress(m.getId(), s.aim, -1);
+		if (CitySieges.leaf(party, s.aim)) {
+			// (walled-city pick s1) a city gate's leaf: it comes down whole
+			level.playSound(null, s.aim, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1.0F, 0.9F);
+			CitySieges.beaten(level, party, s.aim);
+			s.aim = null;
+			s.work = 0;
+			return;
+		}
 		if (!party.gate.containsKey(s.aim.asLong())) {
 			// a door: both halves kept for the masons
 			Sieges.broken(level, s.aim, state);
@@ -405,7 +424,10 @@ final class Sappers {
 	}
 
 	/** After a keg went up: what it took is kept for the masons. */
-	private static void blasted(ServerLevel level, Sapper s) {
+	private static void blasted(ServerLevel level, WarParties.Party party, Sapper s) {
+		if (s.aim != null) {
+			CitySieges.kegged(level, party, s.aim);
+		}
 		for (Map.Entry<Long, BlockState> e : s.before.entrySet()) {
 			BlockPos pos = BlockPos.of(e.getKey());
 			if (level.getBlockState(pos).isAir()) {

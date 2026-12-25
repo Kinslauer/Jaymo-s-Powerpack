@@ -227,4 +227,14 @@ public enum ArmourKind {
 	private static ArmourKind kind(ItemStack stack) {
 		return stack.isEmpty() ? NONE : stack.is(PLATE_TAG) ? PLATE : stack.is(MAIL_TAG) ? MAIL : stack.is(CLOTH_TAG) ? CLOTH : NONE;
 	}
+
+	/** Bodies of metal: golems, mechs, drones. */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> METAL_BODIES = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.ENTITY_TYPE, com.jaymospowers.JaymosPowers.id("metal_bodies"));
+
+	/** A body of metal ({@link #METAL_BODIES}, a player rebuilt as an android, or one of the future's androids as MCA's people). */
+	public static boolean metalBody(net.minecraft.world.entity.Entity entity) {
+		return entity.is(METAL_BODIES) || entity instanceof net.minecraft.world.entity.player.Player player
+			&& com.jaymospowers.power.zfighter.ZFighterAndroid.android(player) || com.jaymospowers.power.chrono.future.FutureAndroids.is(entity);
+	}
 }

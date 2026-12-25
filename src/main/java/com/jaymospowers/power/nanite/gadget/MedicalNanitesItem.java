@@ -56,6 +56,9 @@ public class MedicalNanitesItem extends Item {
 			}
 			harmful.forEach(entity::removeEffect);
 			entity.heal(4.0F);
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+				com.jaymospowers.power.nanite.server.ChillServer.warm(player, "Medical Nanites"); // (a chilled body warms up)
+			}
 			entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
 			server.playSound(null, entity.getX(), entity.getY() + 1.0, entity.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.8F);
 			server.playSound(null, entity.getX(), entity.getY() + 1.0, entity.getZ(), com.jaymospowers.power.nanite.NanoSounds.ABSORB, SoundSource.PLAYERS, 0.4F, 1.7F);

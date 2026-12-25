@@ -37,6 +37,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		PickpocketPose.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BioAbsorbPose.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.TreePushPose.extract(entity, state, partialTicks);
+		com.jaymoskingdoms.client.LogCarryPose.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BloodGrabPose.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.RubberEngulf.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.HandshakePose.extract(entity, state, partialTicks);
@@ -61,6 +62,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CaptivePose.extract(entity, state, partialTicks);
 		// a wayfarer reading, sitting, squatting or playing at a landmark (WayfarerDays)
 		com.jaymoskingdoms.client.PastimePose.extract(entity, state, partialTicks);
+		// a ship's hand at her rail, her wheel, a meal, a brush, a rope (ShipLife)
+		com.jaymoskingdoms.client.sailing.DeckPose.extract(entity, state, partialTicks);
 		// a captive curled up faking sick, and the captor leaning over them (FeignSick)
 		com.jaymoskingdoms.client.FeignPose.extract(entity, state, partialTicks);
 		// a person who heard or half saw something, cocking their head or going to look (Wariness)
@@ -83,12 +86,23 @@ abstract class MobSwingLivingEntityRendererMixin {
 		// (fighting AI patch 7) a shield or blade carried on the back
 		com.jaymoskingdoms.client.BackGearLayer.extract(entity, state);
 		com.jaymoskingdoms.client.GolemLiveryLayer.extract(entity, state);
+		com.jaymoskingdoms.client.GolemGearLayer.extract(entity, state);
 		// and an NPC archer's quiver (Sidearms)
 		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
+		// a skeleton with a body of its own (BoneBodies)
+		com.jaymoskingdoms.client.BoneBodyLayer.extract(entity, state);
+		// a drummer's drum (Drummers)
+		com.jaymoskingdoms.client.WaistDrum.extract(entity, state);
 		// (0.7.641) a stake in a vampire
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
 		// a soldier's rank on their helm (Ranks#CREST)
 		com.jaymoskingdoms.client.RankCrests.extract(entity, state);
+		// antlers on a helmet
+		com.jaymoskingdoms.client.primal.HelmetAntlersLayer.extract(entity, state);
+		// a raised eagle's leg band
+		com.jaymoskingdoms.client.primal.EagleBandLayer.extract(entity, state);
+		// a snake round its owner's neck
+		com.jaymoskingdoms.client.primal.NeckSnakeLayer.extract(entity, state);
 		com.jaymoskingdoms.client.StakeStruggle.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BioForms.extract(entity, state);
 		com.jaymoskingdoms.client.IllagerPlayerBody.extract(entity, state);
@@ -135,6 +149,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.NpcRollPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.CaptivePose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.PastimePose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.sailing.DeckPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.spirits.KneePose.rotate(state, poseStack, entityScale);
 		// a dog's trick: rolled over, on its side, a backflip, sat up begging (DogTricks)
 		com.jaymoskingdoms.client.dog.DogTricksClient.rotate(state, poseStack, entityScale);
@@ -149,6 +164,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		PickpocketPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.BioAbsorbPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.TreePushPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.LogCarryPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.BloodGrabPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.RubberEngulf.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.BioForms.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
@@ -166,6 +182,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CuddlePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CaptivePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.PastimePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.sailing.DeckPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FeignPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.WaryPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.WatchPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

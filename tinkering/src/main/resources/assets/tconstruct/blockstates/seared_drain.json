@@ -1,0 +1,102 @@
+{
+  "variants": {
+    "in_structure=false,facing=west": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/smeltery/io/drain_inactive",
+      "y": 90,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=south": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/smeltery/io/drain_inactive",
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=north": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/smeltery/io/drain_inactive",
+      "y": 180,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=false,facing=east": {
+      "fabric:type": "mantle:retextured",
+      "model": "tconstruct:block/smeltery/io/drain_inactive",
+      "y": 270,
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,facing=west": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/io/drain_active",
+      "y": 90,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,facing=south": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/io/drain_active",
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,facing=north": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/io/drain_active",
+      "y": 180,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    },
+    "in_structure=true,facing=east": {
+      "fabric:type": "tconstruct:fluid_texture",
+      "model": "tconstruct:block/smeltery/io/drain_active",
+      "y": 270,
+      "fluids": [
+        "fluid"
+      ],
+      "retextured": [
+        "bricks"
+      ],
+      "uvlock_elements": [
+        0
+      ]
+    }
+  }
+}

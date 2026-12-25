@@ -20,11 +20,11 @@
       "required": false
     },
     {
-      "id": "jaymospowers:smeltery_controller",
+      "id": "tconstruct:smeltery_controller",
       "required": false
     },
     {
-      "id": "jaymospowers:seared_melter",
+      "id": "tconstruct:seared_melter",
       "required": false
     },
     {

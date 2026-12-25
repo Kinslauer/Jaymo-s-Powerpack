@@ -1,0 +1,8 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "head": "tconstruct:item/tool/ammo/arrow_head",
+    "shaft": "tconstruct:item/tool/ammo/arrow_shaft",
+    "feather": "tconstruct:item/tool/ammo/arrow_feather"
+  }
+}

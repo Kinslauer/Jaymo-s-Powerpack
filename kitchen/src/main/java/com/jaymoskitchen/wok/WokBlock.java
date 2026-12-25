@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The iron wok, set down over a fire like the pan and pot ({@link CookwareBlock}): over any heat source it is the
  * {@link com.jaymoskitchen.cooking.Station#WOK}, where the tossed dishes are cooked by hand (cooking/hands/WokRun). A
  * soul campfire, a stove or a burning furnace under it is a hotter fire ({@link #hotter}). Learned from a Mohknee cook
- * and forged at the Tool Forge: it has no crafting recipe.
+ * and forged at the Tinker's Anvil: it has no crafting recipe.
  */
 public class WokBlock extends CookwareBlock {
 	private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);

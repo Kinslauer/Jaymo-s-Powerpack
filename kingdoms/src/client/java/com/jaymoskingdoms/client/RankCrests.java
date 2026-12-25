@@ -91,7 +91,7 @@ public final class RankCrests<S extends HumanoidRenderState> extends RenderLayer
 	}
 
 	/** Low-end mode, looked up at most once a second. */
-	private static boolean lowEnd() {
+	static boolean lowEnd() {
 		long now = System.nanoTime();
 		if (!lowEndRead || now - lowEndAt > LOW_END_EVERY) {
 			lowEndOn = CloudDecks.lowEnd();
@@ -167,7 +167,7 @@ public final class RankCrests<S extends HumanoidRenderState> extends RenderLayer
 	 * Onto the head as MCA draws it, scaled by the wearer's head gene ({@link McaHeadSize}): the head part is put that
 	 * way for the move and set back straight after, so nothing else drawn sees it changed.
 	 */
-	private static void mcaHead(HumanoidModel<?> model, HumanoidRenderState state, PoseStack poseStack) {
+	public static void mcaHead(HumanoidModel<?> model, HumanoidRenderState state, PoseStack poseStack) {
 		ModelPart head = model.head;
 		float x = head.x, y = head.y, z = head.z, sx = head.xScale, sy = head.yScale, sz = head.zScale;
 		McaHeadSize.apply(model, state);

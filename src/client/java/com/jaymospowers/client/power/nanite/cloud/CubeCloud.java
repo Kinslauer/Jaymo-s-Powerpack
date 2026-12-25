@@ -11,6 +11,7 @@ import com.jaymospowers.client.power.nanite.look.BodyGlow;
 import com.jaymospowers.client.power.nanite.look.Glow;
 import com.jaymospowers.client.power.nanite.mixin.ModelPartAccessor;
 import com.jaymospowers.client.power.nanite.voxel.VoxelCube;
+import com.jaymospowers.power.nanite.form.Looks;
 import com.jaymospowers.power.nanite.form.MobCopy;
 import com.jaymospowers.power.nanite.form.NanoForm;
 import net.minecraft.client.model.geom.ModelPart;
@@ -67,6 +68,11 @@ public final class CubeCloud {
 	private final float[] targetSize;
 	private final float[] uv;
 	private final int[] layerOf;
+	/** Suited up as you changed, the form is made of the suit: its plates' color (ARGB; 0: your skin's own colors), and its lights'. */
+	private int suitTint;
+	private int suitLight;
+	/** The glider's wings as they were built (Looks.WINGS_...): another pick rebuilds them. */
+	private int wings;
 	private final float[] phase;
 	private final int[] tallestFirst;
 	/** Which cubes a form would rather use: armor 3, solid skin 2, see-through-able outer skin layer 1. */
@@ -87,6 +93,10 @@ public final class CubeCloud {
 	private final boolean[] held;
 	private final float[] launchAt;
 	private static final int[] NANITE_COLORS = {0xFF8E2CE1, 0xFFA856F0, 0xFFC68BFA, 0xFF821FC9};
+	/** A wild strain's lit nanites: its colour at these strengths. */
+	private static final float[] WILD_SHADES = {0.75F, 1.0F, 0.88F, 0.55F};
+	/** Wild nanites: the strain's colour, or -1 (see PlayerFrame). */
+	private int wild = -1;
 	private final float[] spin;
 	private final SplittableRandom random = new SplittableRandom(1234L);
 
@@ -104,6 +114,8 @@ public final class CubeCloud {
 	private final int[] coreLayer;
 	/** Each core shows only from this (cloud time): a rebuilt limb's insides wait until its cubes are back (see rebuild). */
 	private final float[] coreAt;
+	/** ...and not before this: an arrow going through opens the ones on its way for a moment (see part). */
+	private final float[] coreOpenUntil;
 	/** Which of the cubes (first one, how many) and which core (or -1) each box of the model became, per layer. */
 	private final List<java.util.IdentityHashMap<ModelPart.Cube, int[]>> boxes = new java.util.ArrayList<>();
 	/** Set by backTogether for the change back to the body: the cubes and cores of the limbs the swarm mended. */
@@ -117,6 +129,8 @@ public final class CubeCloud {
 	private float coreFrom;
 	/** Extra light in the cores right after a hit or a splat (holes show the glow underneath). */
 	private float coreFlare;
+	/** How hot a lava shell has them glowing (0: none up; see LavaShellLook). */
+	private float shellHeat;
 	/** A band of light sweeping up the shape: when it started, how long it takes, how bright, and from/to what height. */
 	private float scanStart = -100.0F;
 	private float scanTime = 1.0F;
@@ -295,6 +309,7 @@ public final class CubeCloud {
 		this.coreUv = new float[cores * 2];
 		this.coreLayer = new int[cores];
 		this.coreAt = new float[cores];
+		this.coreOpenUntil = new float[cores];
 		Arrays.fill(this.coreAt, -100.0F);
 		this.pos = new float[n * 3];
 		this.vel = new float[n * 3];
@@ -571,7 +586,7 @@ public final class CubeCloud {
 				}
 				final PoseStack poseStack = new PoseStack();
 				poseStack.last().pose().set(rootInverse).mul(layer.pose.pose());
-				layer.model.setupAnim(layer.state);
+				com.jaymospowers.client.power.nanite.NanoLook.pose(layer.model, layer.state);
 				this.alpha = firstFill ? TextureAlpha.of(layer.texture) : TextureAlpha.UNKNOWN;
 				if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(layer.model)) {
 					this.hideLost(layer.model.root(), layer.state);
@@ -759,6 +774,9 @@ public final class CubeCloud {
 
 	private void updateTimed(final PlayerFrame frame, final float dt, final float moveX, final float moveY, final float moveZ) {
 		this.time += dt;
+		this.wild = frame.wild;
+		this.shellHeat = com.jaymospowers.client.power.nanite.look.LavaShellLook.heat(frame.entityId);
+		this.coreFlare = Math.max(this.coreFlare, 0.8F * this.shellHeat);
 		if (this.dying && !frame.dying) {
 			this.finished = true; // came back to life (respawned with the same id): drop the old cubes
 			return;
@@ -781,12 +799,13 @@ public final class CubeCloud {
 			}
 		} else if (!this.dying && (wanted != this.form || (wanted == NanoForm.BLOCK && wantedBlock != this.block)
 			|| (wanted == NanoForm.MOB && !java.util.Objects.equals(frame.nano.mob().orElse(null), this.copy))
-			|| (wanted == NanoForm.SAY && this.live instanceof SayShape say && !say.text.equals(frame.nano.text())))) {
+			|| (wanted == NanoForm.SAY && this.live instanceof SayShape say && !say.text.equals(frame.nano.text()))
+			|| (wanted == NanoForm.GLIDER && Looks.Part.WINGS.in(frame.looks) != this.wings))) {
 			this.retarget(frame, wanted, wantedBlock, false);
 		}
 
 		if (frame.absorbStarting) {
-			this.absorb(frame.rightHand());
+			this.absorb(frame.absorbFrom());
 		}
 		if (frame.dying && !this.dying) {
 			this.die();
@@ -797,6 +816,9 @@ public final class CubeCloud {
 			}
 			if (frame.newSplat != null) {
 				this.splat(frame.newSplat);
+			}
+			if (frame.newPart != null) {
+				this.part(frame, frame.newPart);
 			}
 			if (frame.newSlam != null) {
 				if (frame.newSlam.soft()) {
@@ -1075,6 +1097,100 @@ public final class CubeCloud {
 	}
 
 	/**
+	 * An arrow slipping through: the cubes along its way get out of its way to the rim of a round hole right through you,
+	 * the arrow flies through it, and a moment later they flow back and close it (a glint or two where it went in and
+	 * came out).
+	 */
+	private void part(final PlayerFrame frame, final PlayerFrame.Part part) {
+		final float k = Math.max(0.05F, frame.scale);
+		// its line, in the body's own space (from the feet, at normal size)
+		final float ax = (float) ((part.x() - frame.worldX) / k);
+		final float ay = (float) ((part.y() - frame.worldY) / k);
+		final float az = (float) ((part.z() - frame.worldZ) / k);
+		final float length = (float) Math.sqrt(part.dirX() * part.dirX() + part.dirY() * part.dirY() + part.dirZ() * part.dirZ());
+		if (length < 1.0E-4F) {
+			return;
+		}
+		final float dx = part.dirX() / length;
+		final float dy = part.dirY() / length;
+		final float dz = part.dirZ() / length;
+		final float reach = 0.17F; // how far from its line the cubes give way (a hole about as wide as a hand: the rest of you stays put)
+		final float drag = 14.0F; // (stopping at the hole's rim in a couple of ticks)
+		float farthest = 0.0F;
+		for (int i = 0; i < this.n; i++) {
+			if (!this.visible(i) || (this.falls[i] && this.time < this.releaseAt[i])) {
+				continue;
+			}
+			final int p = i * 3;
+			final float rx = this.pos[p] - ax;
+			final float ry = this.pos[p + 1] - ay;
+			final float rz = this.pos[p + 2] - az;
+			final float along = rx * dx + ry * dy + rz * dz;
+			if (along < -0.2F) {
+				continue; // (behind where it went in)
+			}
+			float ox = rx - along * dx;
+			float oy = ry - along * dy;
+			float oz = rz - along * dz;
+			final float off = (float) Math.sqrt(ox * ox + oy * oy + oz * oz);
+			if (off > reach) {
+				continue;
+			}
+			if (off > 1.0E-3F) {
+				ox /= off;
+				oy /= off;
+				oz /= off;
+			} else {
+				// right on its line: any way out at all, square to it
+				ox = -dz;
+				oy = 0.0F;
+				oz = dx;
+			}
+			farthest = Math.max(farthest, along);
+			this.falls[i] = true;
+			this.held[i] = false;
+			this.fallGravity[i] = 0.0F;
+			this.fallDrag[i] = drag;
+			// each goes just past the rim (the ones nearest its line farthest, and fastest), waits there while it goes
+			// through, and flows back a moment later
+			final float out = (reach + 0.06F - off) * drag;
+			this.releaseAt[i] = this.time + 0.3F + 0.03F * along + (float) this.random.nextDouble() * 0.08F;
+			this.latestRelease = Math.max(this.latestRelease, this.releaseAt[i]);
+			this.vel[p] = ox * out + dx * 0.4F + this.jitter(0.1F);
+			this.vel[p + 1] = oy * out + dy * 0.4F + this.jitter(0.1F);
+			this.vel[p + 2] = oz * out + dz * 0.4F + this.jitter(0.1F);
+			this.randomSpin(i, 4.0F);
+		}
+		// the dark insides its way goes through open up too, so the hole is a hole: you see right through it
+		for (int core = 0; core < this.coreN; core++) {
+			final int b = core * 12;
+			final float rx = this.coreBox[b] - ax;
+			final float ry = this.coreBox[b + 1] - ay;
+			final float rz = this.coreBox[b + 2] - az;
+			final float along = rx * dx + ry * dy + rz * dz;
+			final float ox = rx - along * dx;
+			final float oy = ry - along * dy;
+			final float oz = rz - along * dz;
+			// (how far out the core reaches: its longest half-axis)
+			float half = 0.0F;
+			for (int j = 0; j < 3; j++) {
+				half = Math.max(half, (float) Math.sqrt(this.coreBox[b + 3 + j * 3] * this.coreBox[b + 3 + j * 3]
+					+ this.coreBox[b + 4 + j * 3] * this.coreBox[b + 4 + j * 3] + this.coreBox[b + 5 + j * 3] * this.coreBox[b + 5 + j * 3]));
+			}
+			if (along > -0.2F - half && (float) Math.sqrt(ox * ox + oy * oy + oz * oz) < half + reach) {
+				this.coreOpenUntil[core] = this.time + 0.42F;
+			}
+		}
+		// a glint where it went in, and a few cubes' worth of sparkle out the far side
+		for (int s = 0; s < 6; s++) {
+			final float at = s < 3 ? 0.0F : farthest;
+			final float speed = 1.0F + (float) this.random.nextDouble() * 1.5F;
+			this.sparks.add(ax + dx * at, ay + dy * at, az + dz * at, dx * speed + this.jitter(1.2F), dy * speed + this.jitter(1.2F),
+				dz * speed + this.jitter(1.2F), 0.12F + (float) this.random.nextDouble() * 0.1F);
+		}
+	}
+
+	/**
 	 * Gliding into a wall: the body splats flat against it. Cubes burst out along the wall
 	 * in every direction (and a little back off it), hang in the air like a puff, then fly back
 	 * together. The faster the crash, the more cubes come loose and the farther they go.
@@ -1332,7 +1448,7 @@ public final class CubeCloud {
 			this.launchAt[i] = this.time + 0.05F + 0.45F * distance / farthest + (float) this.random.nextDouble() * 0.06F;
 			this.releaseAt[i] = this.launchAt[i] + flight;
 			// nanite-colored while flying, turning into your skin colors as they settle
-			final int color = NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)];
+			final int color = this.litColor();
 			Arrays.fill(this.formColor, i * 6, i * 6 + 6, color);
 			this.usesFormColor[i] = true;
 			this.switchAt[i] = this.releaseAt[i] + 0.3F + (float) this.random.nextDouble() * 0.1F;
@@ -1472,6 +1588,31 @@ public final class CubeCloud {
 		return this.anyFormColors;
 	}
 
+	/**
+	 * Suited up, a form is made of the suit: your skin's cubes take its plates' color, and its lines of light run through them
+	 * (see LiveShape.lines). Not a body still shaped like yours, nor a disguise: a block or a mob you copy looks like it, suit
+	 * or no suit. Wild nanites' own suit is black (see WildSuitLook).
+	 */
+	private void dress(final PlayerFrame frame, final NanoForm newForm) {
+		this.suitTint = 0;
+		if (!frame.suited || newForm.bodyShaped() || newForm == NanoForm.BLOCK || newForm == NanoForm.MOB) {
+			return;
+		}
+		final int style = Looks.style(frame.looks);
+		this.suitTint = 0xFF000000 | (this.wild >= 0 ? WILD_PLATES : com.jaymospowers.power.nanite.form.SuitColors.platePaint(frame.suitColors, style));
+		this.suitLight = com.jaymospowers.power.nanite.form.SuitColors.lightPaint(frame.suitColors, style);
+		for (int i = 0; i < this.n; i++) {
+			if (this.layerOf[i] == 0 && (this.liveColored == null || !this.liveColored[i])) {
+				// (each cube a shade lighter or darker, so the suit's color reads as nanites, not a flat paint)
+				final float vary = this.phase[i] / Mth.TWO_PI;
+				Arrays.fill(this.formColor, i * 6, i * 6 + 6, shade(this.suitTint, 0.84F + 0.16F * (vary - (float) Math.floor(vary))));
+			}
+		}
+	}
+
+	/** A wild host's plates in a form (glossy black, as their suit is). */
+	private static final int WILD_PLATES = 0x17151C;
+
 	private void retarget(final PlayerFrame frame, final NanoForm newForm, final @Nullable BlockState newBlock, final boolean firstTime) {
 		this.form = newForm;
 		this.block = newBlock;
@@ -1484,15 +1625,21 @@ public final class CubeCloud {
 				? FormShapes.block(newBlock, BlockPos.containing(frame.worldX, frame.worldY + 0.5, frame.worldZ))
 				: FormShapes.squeeze();
 			case BOAT -> FormShapes.boat();
-			case GLIDER -> FormShapes.glider();
+			case GLIDER -> {
+				// (with an elytra inside, the elytra's own wings, in cubes, unless you picked others)
+				this.wings = Looks.Part.WINGS.in(frame.looks);
+				final FormShape elytra = this.wings == Looks.WINGS_SWEPT ? ElytraShape.forPlayer(frame) : null;
+				yield elytra != null ? elytra : FormShapes.glider(this.wings);
+			}
 			case CUSHION -> FormShapes.cushion();
 			case SQUEEZE -> FormShapes.squeeze();
-			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE -> null;
+			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE, PLATFORM -> null;
 		};
 		// shapes that move with you, worked out from where each cube sits on the body now
 		this.live = switch (newForm) {
 			case SWARM -> SwarmShape.of(this.n, this.phase, this.priority);
 			case BRIDGE -> BridgeShape.of(this.n, this.pos, this.phase, this.priority);
+			case PLATFORM -> PlatformShape.of(this.n, this.pos, this.phase, this.priority, frame);
 			case SAY -> SayShape.of(this.n, this.pos, this.phase, this.priority, frame);
 			default -> null;
 		};
@@ -1501,6 +1648,7 @@ public final class CubeCloud {
 			System.arraycopy(say.colors, 0, this.formColor, 0, this.n * 6);
 			this.liveColored = say.colored;
 		}
+		this.dress(frame, newForm);
 
 		// Hand out the shape's spots: high parts of the body go to high parts of the shape.
 		Arrays.fill(this.spotOf, -1);
@@ -1740,9 +1888,15 @@ public final class CubeCloud {
 		return (float) (this.random.nextDouble() + this.random.nextDouble() + this.random.nextDouble() - 1.5) * 1.15F;
 	}
 
+	/** A lit nanite's colour: a shade of amethyst, or of a wild strain's own colour. */
+	private int litColor() {
+		final int shade = this.random.nextInt(NANITE_COLORS.length);
+		return this.wild < 0 ? NANITE_COLORS[shade] : net.minecraft.util.ARGB.scaleRGB(0xFF000000 | this.wild, WILD_SHADES[shade]);
+	}
+
 	/** The body's own nanites out in the world: mostly dark, some lit. */
 	private int naniteColor() {
-		return this.rnd() < 0.3F ? NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)] : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
+		return this.rnd() < 0.3F ? this.litColor() : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
 	}
 
 	/**
@@ -1770,7 +1924,7 @@ public final class CubeCloud {
 		}
 		final int p = i * 3;
 		final boolean lit = this.rnd() < 0.28F;
-		final int color = lit ? NANITE_COLORS[this.random.nextInt(NANITE_COLORS.length)] : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
+		final int color = lit ? this.litColor() : WISP_DARK[this.random.nextInt(WISP_DARK.length)];
 		final float jitter = 0.03F;
 		// it starts out going with the wing and the air slows it: it falls behind a little at a time, a short wisp off
 		// the tip (never left hanging in the air for the camera behind to fly through)
@@ -2230,7 +2384,8 @@ public final class CubeCloud {
 			this.lastTarget[p + 1] = this.targetPos[p + 1];
 			this.lastTarget[p + 2] = this.targetPos[p + 2];
 			if (t >= this.switchAt[i]) {
-				this.usesFormColor[i] = formColors && this.spotOf[i] >= 0 || this.liveColored != null && this.liveColored[i];
+				this.usesFormColor[i] = formColors && this.spotOf[i] >= 0 || this.liveColored != null && this.liveColored[i]
+					|| this.suitTint != 0 && this.layerOf[i] == 0;
 			}
 			any |= this.usesFormColor[i];
 
@@ -2842,7 +2997,7 @@ public final class CubeCloud {
 			| ((int) (((color >> 8) & 0xFF) * CORE_SHADE) << 8)
 			| (int) ((color & 0xFF) * CORE_SHADE);
 		for (int k = 0; k < this.coreN; k++) {
-			if (this.coreLayer[k] != layerIndex || this.time < this.coreAt[k]) {
+			if (this.coreLayer[k] != layerIndex || this.time < this.coreAt[k] || this.time < this.coreOpenUntil[k]) {
 				continue;
 			}
 			final int b = k * 12;
@@ -2891,6 +3046,11 @@ public final class CubeCloud {
 		final float charge = kinetic.charge();
 		final float flash = kinetic.flash();
 		final float violet = charge > 0.0F || flash > 0.0F ? Math.min(1.0F, 0.35F + 0.65F * charge + flash) : 0.0F;
+		// a lava shell up (see LavaShellLook): every cube glows hot, molten light between them
+		final int light = this.shellHeat > 0.0F ? com.jaymospowers.client.power.nanite.look.LavaShellLook.MOLTEN : this.wild >= 0 ? this.wild
+			: this.suitTint != 0 ? this.suitLight : com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS;
+		// made of the suit: its lines of light glow once the cubes have settled (black lights don't shine)
+		final boolean lines = this.suitTint != 0 && light != 0 && this.time > this.latestRelease + LOCK_START;
 		final float seconds = ticks / 20.0F;
 		final float chargePulse = charge >= 1.0F ? 0.75F + 0.25F * Mth.sin(seconds * Mth.TWO_PI * 1.6F) : 1.0F;
 		final float crackleRate = 1.2F + 2.4F * charge;
@@ -2909,12 +3069,15 @@ public final class CubeCloud {
 				continue;
 			}
 			final int p = i * 3;
-			float flare = this.heat[i];
+			float flare = this.heat[i] + 0.45F * this.shellHeat;
 			if (scanning) {
 				flare += this.band(this.pos[p + 1]);
 			}
 			if (this.live != null && this.time > this.latestRelease) {
 				flare += this.live.glow(i, this.time);
+				if (lines && (this.liveColored == null || !this.liveColored[i])) {
+					flare += this.live.lines(i, this.time);
+				}
 			}
 			if (crackleOn > 0.0F) {
 				final float t = seconds * crackleRate + (((i * 0x9E3779B1) >>> 16) & 1023) / 1024.0F;
@@ -2947,7 +3110,7 @@ public final class CubeCloud {
 				axes[0] = ax.x; axes[1] = ax.y; axes[2] = ax.z;
 				axes[3] = ay.x; axes[4] = ay.y; axes[5] = ay.z;
 				axes[6] = az.x; axes[7] = az.y; axes[8] = az.z;
-				Glow.box(buffer, center.x, center.y, center.z, axes, Glow.color(flare * 0.8F, flare * 0.55F, violet));
+				Glow.box(buffer, center.x, center.y, center.z, axes, Glow.color(flare * 0.8F, flare * 0.55F, violet, light));
 			}
 			if (streak) {
 				// a short streak of light behind a cube that's flying fast (a glint, not a beam)
@@ -2958,7 +3121,7 @@ public final class CubeCloud {
 					tail
 				);
 				final float width = Math.max(ax.length(), Math.max(ay.length(), az.length())) * 1.6F;
-				final int head = Glow.color(Math.min(1.0F, this.heat[i]) * 0.26F, 0.3F, violet);
+				final int head = Glow.color(Math.min(1.0F, this.heat[i]) * 0.26F, 0.3F, violet, light);
 				Glow.streak(buffer, center.x, center.y, center.z, tail.x, tail.y, tail.z, width, head, Glow.clear(head));
 			}
 		}
@@ -2970,10 +3133,10 @@ public final class CubeCloud {
 			final Vector3f v = new Vector3f();
 			final float strength = BodyGlow.REST * (0.84F + 0.16F * Mth.sin(ticks / 20.0F * (Mth.TWO_PI / 3.6F))) * (1.0F + this.coreFlare)
 				+ 0.5F * charge * chargePulse + 1.4F * flash;
-			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet);
+			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet, light);
 			for (int k = 0; k < this.coreN; k++) {
 				final int b = k * 12;
-				if (this.coreBox[b + 1] < blendHeight || this.time < this.coreAt[k]) {
+				if (this.coreBox[b + 1] < blendHeight || this.time < this.coreAt[k] || this.time < this.coreOpenUntil[k]) {
 					continue;
 				}
 				m.transformPosition(this.coreBox[b], this.coreBox[b + 1], this.coreBox[b + 2], c);

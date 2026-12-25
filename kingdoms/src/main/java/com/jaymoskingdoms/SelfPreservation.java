@@ -89,6 +89,12 @@ final class SelfPreservation {
 		long now = level.getGameTime();
 		Long ran = RAN.get(v.getUUID());
 		boolean cornered = ran != null && now - ran <= CORNERED_TICKS && v.distanceTo(by) <= CORNERED;
+		if (cornered && !v.isBaby() && !Downed.isDowned(v) && !Arrests.held(v) && FightToSafety.turnsOn(v, by)) {
+			// (Andy's fight-to-safety picks, a2) cornered by one out to kill (armed): no begging, they fight their way out
+			// (FightToSafety turns them on whoever caught them); one roughing them up with fists is still begged
+			Frights.scare(level, v, by.position());
+			return;
+		}
 		if (Downed.isDowned(v) || Arrests.held(v) || cornered) {
 			say(level, v, "beg", now);
 			return;

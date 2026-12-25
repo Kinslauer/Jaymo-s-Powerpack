@@ -1,0 +1,22 @@
+{
+  "type": "tconstruct:alloy",
+  "inputs": [
+    {
+      "amount": 90,
+      "tag": "c:molten_iron"
+    },
+    {
+      "amount": 500,
+      "tag": "tconstruct:molten_clay"
+    },
+    {
+      "amount": 250,
+      "tag": "tconstruct:molten_obsidian"
+    }
+  ],
+  "result": {
+    "amount": 180,
+    "tag": "c:molten_alumite"
+  },
+  "temperature": 850
+}

@@ -1,8 +1,6 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.table.TinkerTableMenu;
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import com.jaymospowers.tinkering.ranged.BoxCrossbow;
 import com.jaymospowers.tinkering.ranged.BoxCrossbowItem;
@@ -34,6 +32,10 @@ import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jspecify.annotations.Nullable;
+import slimeknights.tconstruct.library.modifiers.hook.ranged.BowAmmoModifierHook;
+import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
+import slimeknights.tconstruct.library.tools.stack.ToolStack;
+import slimeknights.tconstruct.tables.menu.TabbedContainerMenu;
 
 /**
  * The repeaters on TaCZ (Andy, 2026-12-18: "move only the repeaters"): the cyclebow ({@link Cyclebow}) and the box-fed
@@ -63,7 +65,7 @@ public final class TaczRepeaters {
 	/** The box-fed crossbow's empty reload in its gunpack, in ticks: its forged draw speed (and Quick Charge) scale it. */
 	static final int BOX_RELOAD_TICKS = 50;
 	/** A crossbow bolt's speed and spread (vanilla's crossbow), which a box crossbow's materials scale. */
-	static final float BOX_SPEED = 3.15F, BOX_SPREAD = 1.0F;
+	static final float BOX_SPEED = 3.15F;
 	/** Degrees between Multishot's bolts. */
 	static final float MULTISHOT_ANGLE = 10.0F;
 	/** How often (ticks) carried box crossbows are tended (their Overslime, a raw one's parts built in). */
@@ -226,10 +228,10 @@ public final class TaczRepeaters {
 			return TaczGuns.ammo(gun) == 0 && !cartridge(who).isEmpty() ? CARTRIDGE_PACE : 1.0F;
 		}
 		ItemStack inner = forged(gun);
-		if (!(inner.getItem() instanceof BoxCrossbowItem box)) {
+		if (!(inner.getItem() instanceof BoxCrossbowItem)) {
 			return 1.0F;
 		}
-		return BOX_RELOAD_TICKS / (float)Math.max(1, box.loadTicks(inner, who));
+		return BOX_RELOAD_TICKS / (float)BoxCrossbowItem.loadTicks(inner, who);
 	}
 
 	// ---- the shot ---------------------------------------------------------------------------------------------------
@@ -253,7 +255,7 @@ public final class TaczRepeaters {
 		boolean infinite = who instanceof Player player && player.hasInfiniteMaterials();
 		ItemStack inner = boxCrossbow(gun) ? forged(gun) : ItemStack.EMPTY;
 		ItemStack weapon = inner.isEmpty() ? gun : inner;
-		int count = inner.isEmpty() ? 1 : EnchantmentHelper.processProjectileCount(level, inner, who, 1);
+		int count = inner.isEmpty() ? 1 : BowAmmoModifierHook.getDesiredProjectiles(ToolStack.from(inner));
 		for (int i = 0; i < count; i++) {
 			ItemStack shot = i == 0 ? bolt : bolt.copyWithCount(1);
 			if (i > 0) {
@@ -261,15 +263,14 @@ public final class TaczRepeaters {
 			}
 			float angle = i == 0 ? 0.0F : (i % 2 == 1 ? 1 : -1) * MULTISHOT_ANGLE * ((i + 1) / 2);
 			AbstractArrow arrow = item.createArrow(level, shot, who, weapon);
-			float speed = Cyclebow.SPEED, spread = Cyclebow.SPREAD;
-			if (!inner.isEmpty()) {
-				speed = Ranged.power(inner, arrow, BOX_SPEED);
-				spread = Ranged.uncertainty(inner, arrow, BOX_SPREAD);
-			}
 			arrow.pickup = i > 0 || infinite || !noted ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
 			arrow.setOwner(who);
 			arrow.setPos(who.getX(), who.getEyeY() - 0.1, who.getZ());
-			arrow.shootFromRotation(who, who.getXRot(), who.getYRot() + angle, 0.0F, speed, spread);
+			if (inner.isEmpty()) {
+				arrow.shootFromRotation(who, who.getXRot(), who.getYRot() + angle, 0.0F, Cyclebow.SPEED, Cyclebow.SPREAD);
+			} else {
+				Ranged.loose(inner, who, shot, arrow, angle, BOX_SPEED, i == 0);
+			}
 			level.addFreshEntity(arrow);
 		}
 		if (!inner.isEmpty()) {
@@ -288,11 +289,7 @@ public final class TaczRepeaters {
 
 	/** A shot's wear on the forged crossbow inside (its traits may spare it), shown on the gun. */
 	private static void wear(ServerLevel level, LivingEntity who, ItemStack gun, ItemStack inner, int shots) {
-		int worn = ToolStats.wear(inner, shots, level, who instanceof ServerPlayer player ? player : null);
-		if (worn <= 0 || !inner.isDamageableItem()) {
-			return;
-		}
-		inner.setDamageValue(Math.min(inner.getMaxDamage(), inner.getDamageValue() + worn));
+		ToolDamageUtil.damage(ToolStack.from(inner), shots, who, inner);
 		gun.set(FORGED, ItemStackTemplate.fromNonEmptyStack(inner));
 		mirror(gun, inner);
 	}
@@ -328,21 +325,14 @@ public final class TaczRepeaters {
 			return out;
 		}
 		if (stack.getItem() instanceof BoxCrossbowItem) {
-			List<ItemStackTemplate> bolts = new ArrayList<>();
-			for (ItemStack on : stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).itemCopies().toList()) {
-				// (Multishot's copies on the string aren't bolts of their own)
-				if (!on.has(DataComponents.INTANGIBLE_PROJECTILE) && on.getItem() instanceof BoltItem) {
-					bolts.add(ItemStackTemplate.fromNonEmptyStack(on.copyWithCount(1)));
-				}
-			}
-			bolts.addAll(BoxCrossbowItem.box(stack));
+			List<ItemStackTemplate> bolts = BoxCrossbowItem.bolts(stack);
+			bolts = bolts.subList(0, Math.min(bolts.size(), BoxCrossbow.LOAD));
 			ItemStack out = TaczGuns.flintlock(BOX_CROSSBOW, bolts.size());
 			if (out.isEmpty()) {
 				return null;
 			}
 			ItemStack inner = stack.copyWithCount(1);
-			inner.remove(DataComponents.CHARGED_PROJECTILES);
-			inner.remove(BoxCrossbow.BOX);
+			BoxCrossbowItem.load(inner, List.of());
 			out.set(FORGED, ItemStackTemplate.fromNonEmptyStack(inner));
 			out.set(BOLTS, List.copyOf(bolts));
 			mirror(out, inner);
@@ -360,13 +350,7 @@ public final class TaczRepeaters {
 		if (inner.isEmpty()) {
 			return null;
 		}
-		List<ItemStackTemplate> bolts = gun.getOrDefault(BOLTS, List.of());
-		if (!bolts.isEmpty()) {
-			inner.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(bolts.getFirst().create())));
-			if (bolts.size() > 1) {
-				inner.set(BoxCrossbow.BOX, List.copyOf(bolts.subList(1, Math.min(bolts.size(), BoxCrossbow.LOAD))));
-			}
-		}
+		BoxCrossbowItem.load(inner, gun.getOrDefault(BOLTS, List.of()));
 		return inner;
 	}
 
@@ -376,15 +360,16 @@ public final class TaczRepeaters {
 	 */
 	static boolean atTable(ServerPlayer player) {
 		var menu = player.containerMenu;
-		return menu instanceof TinkerTableMenu || menu instanceof net.minecraft.world.inventory.EnchantmentMenu
+		return menu instanceof TabbedContainerMenu || menu instanceof net.minecraft.world.inventory.EnchantmentMenu
 			|| menu instanceof net.minecraft.world.inventory.AnvilMenu || menu instanceof net.minecraft.world.inventory.GrindstoneMenu;
 	}
 
 	/** Every tick: at a tinker table, a player's TaCZ box crossbows become the forged ones; now and then, carried ones are tended. */
 	private static void tick(MinecraftServer server) {
-		boolean tend = server.getTickCount() % TEND_TICKS == 0;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			boolean table = atTable(player);
+			// (by the player's own clock, which modifiers that work now and then go by too)
+			boolean tend = player.tickCount % TEND_TICKS == 0;
 			if (!table && !tend) {
 				continue;
 			}
@@ -401,10 +386,11 @@ public final class TaczRepeaters {
 					}
 					continue;
 				}
+				// (its modifiers that work while it's carried still do: a mending one, overgrowth)
 				ItemStack inner = forged(stack);
-				if (inner.getItem() instanceof TinkerTool) {
+				if (ToolStats.tool(inner)) {
 					int damage = inner.getDamageValue();
-					TinkerTool.tick(inner, player.level(), player);
+					inner.inventoryTick(player.level(), player, null);
 					if (inner.getDamageValue() != damage) {
 						stack.set(FORGED, ItemStackTemplate.fromNonEmptyStack(inner));
 						mirror(stack, inner);

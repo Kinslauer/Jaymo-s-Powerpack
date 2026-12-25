@@ -36,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * savannas, deserts and badlands ({@code has_caracal}). Cube Animals never spawned either in the wild (Andy: "spawn them
  * too"), so they get the ground rules here ({@link #PLACED}). The caracal stalks like the big cats; the lynx stays as it
  * is, hunting rabbits and leaving people be until it's hurt.</li>
+ * <li>The <b>golden eagle</b> (Cube Animals') on the bare peaks and the savannas and the <b>bald eagle</b> (Alex's Mobs') on
+ * the cold peaks and in the lake woods, few of either: most are at their nests ({@code primal.EagleEyrie}).</li>
  * </ul>
  * A mod that isn't installed is passed over. The removals run after the mods add theirs and after {@code Encounters}
  * takes out Cube Animals' duplicate tiger; ours go in last.
@@ -55,7 +57,9 @@ public final class PredatorRanges {
 		new Range("bearminimum:black_bear", "has_black_bear", 2, 1, 1),
 		new Range("cubeanimals:blackbear", "has_black_bear", 2, 1, 1),
 		new Range("cubeanimals:lynx", "has_lynx", 3, 1, 1),
-		new Range("cubeanimals:caracal", "has_caracal", 3, 1, 1));
+		new Range("cubeanimals:caracal", "has_caracal", 3, 1, 1),
+		new Range("cubeanimals:eagle", "has_golden_eagle", 2, 1, 1),
+		new Range("alexsmobs:bald_eagle", "has_bald_eagle", 2, 1, 1));
 
 	/** Beasts their mod never spawned in the wild, so it gave them no ground rules: they spawn on the ground, by the game's rules. */
 	static final Set<String> PLACED = Set.of("cubeanimals:lynx", "cubeanimals:caracal");

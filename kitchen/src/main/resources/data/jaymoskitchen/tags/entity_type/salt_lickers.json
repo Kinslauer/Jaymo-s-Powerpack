@@ -56,6 +56,22 @@
 		{
 			"id": "jaymoskingdoms:shrine_deer",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fallow_deer",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:whitetail_deer",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:forest_reindeer",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:musk_deer",
+			"required": false
 		}
 	]
 }

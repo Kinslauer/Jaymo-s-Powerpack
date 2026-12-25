@@ -1,0 +1,43 @@
+{
+ "area": "area/wc_coast",
+ "origin": [
+  -835,
+  -64,
+  -425
+ ],
+ "box": [
+  -800,
+  -615,
+  -392,
+  -188
+ ],
+ "bottom": 44,
+ "top": 100,
+ "ground": 63,
+ "id": "jaymoskingdoms:download/stilt_village/",
+ "name": "stilt_village",
+ "out": "out/stilt_village",
+ "chunk_entities": [
+  "/tmp/svz/wc_coast/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "sea": 62,
+ "land": true,
+ "blend": 0,
+ "keep_largest": false,
+ "drop": [
+  [
+   -800,
+   -762,
+   -338,
+   -188
+  ]
+ ],
+ "swap": {
+  "pink_petals": "air",
+  "cherry_leaves": "birch_leaves*",
+  "cherry_log": "birch_log*",
+  "cherry_wood": "birch_wood*"
+ }
+}

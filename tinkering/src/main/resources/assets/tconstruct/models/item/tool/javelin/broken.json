@@ -1,0 +1,13 @@
+{
+  "parent": "tconstruct:item/base/tall",
+  "textures": {
+    "head": "tconstruct:item/tool/javelin/head_broken",
+    "guard": "tconstruct:item/tool/javelin/guard",
+    "handle": "tconstruct:item/tool/javelin/handle",
+    "grip": "tconstruct:item/tool/javelin/grip",
+    "large_head": "tconstruct:item/tool/javelin/large/head_broken",
+    "large_guard": "tconstruct:item/tool/javelin/large/guard",
+    "large_handle": "tconstruct:item/tool/javelin/large/handle",
+    "large_grip": "tconstruct:item/tool/javelin/large/grip"
+  }
+}

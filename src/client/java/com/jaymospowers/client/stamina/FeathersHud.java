@@ -3,7 +3,6 @@ package com.jaymospowers.client.stamina;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.hud.HudZones;
-import com.jaymospowers.combat.PassiveBlocks;
 import com.jaymospowers.stamina.Feathers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -16,7 +15,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
- * The one stamina bar ({@link Feathers}) and, right of it, the pips of your poise ({@link PassiveBlocks}), over the hotbar
+ * The one stamina bar ({@link Feathers}), over the hotbar (the poise pips right of it went with the old fight, 2026-12-25)
  * (the focus band). It shows while it isn't whole, while a pip is spent, and for {@link #NOTICE} ticks whenever what holds
  * it back changes; then it fades.
  * <p>
@@ -28,6 +27,9 @@ import net.minecraft.util.Mth;
  * Andy (2026-12-15, "what is blocking my wind?"): the looks alone didn't say what they were. So while anything holds the bar
  * back, a small picture of it sits right of the bar (a drumstick, a drop, a flame, a snowflake), and each time one starts its
  * word shows under the bar for {@link #NOTICE} ticks. While a quarter or more is held back the bar stays up.
+ * <p>
+ * (2026-12-24, after the INFERNO devlogs Andy shared) What a dodge or a blow just took stays pale for {@link #TRAIL_HOLD}
+ * ticks and then drains, so you see what the move cost; what a perfect dodge gives back ({@code Dodge.Perfect}) glows gold.
  */
 public final class FeathersHud {
 	/** Pixels for each point at the old size (Feathers.SCALE points now share them: same length as before, Andy 2026-12-17), the bar's height, a pip's size and the gaps. */
@@ -65,6 +67,15 @@ public final class FeathersHud {
 	private static final int[] word = new int[CAUSES];
 	private static final boolean[] had = new boolean[CAUSES];
 	private static float alpha;
+	/** A spend of this many points at once leaves a trail (sprinting's slow drain doesn't); how long it holds, and the share of it that goes each tick after. */
+	private static final int TRAIL_FROM = 3, TRAIL_HOLD = 8;
+	private static final float TRAIL_EASE = 0.25F;
+	/** How long what a perfect dodge gave back glows (ticks). */
+	private static final int REGAIN_TICKS = 16;
+	private static final int TRAIL = 0xFFF3E3C2;
+	/** Where the trail ends (points), last tick's points, the hold left; the points given back and the glow left. */
+	private static float trail;
+	private static int lastFeathers = -1, trailHold, regained, regainLeft;
 
 	private FeathersHud() {
 	}
@@ -74,11 +85,6 @@ public final class FeathersHud {
 		ClientTickEvents.END_CLIENT_TICK.register(FeathersHud::tick);
 	}
 
-	private static int blocks(LocalPlayer player) {
-		Integer blocks = player.getAttached(PassiveBlocks.STATE);
-		return blocks == null ? 0x3FF : blocks;
-	}
-
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
@@ -86,6 +92,8 @@ public final class FeathersHud {
 			lastHeld = -1L;
 			alpha = 0.0F;
 			hold = flash = 0;
+			lastFeathers = -1;
+			trailHold = regainLeft = 0;
 			java.util.Arrays.fill(word, 0);
 			java.util.Arrays.fill(had, false);
 			return;
@@ -101,6 +109,18 @@ public final class FeathersHud {
 			flash = FLASH_TICKS;
 		}
 		lastSpendable = spendable;
+		int feathers = view.feathers();
+		if (lastFeathers >= 0 && lastFeathers - feathers >= TRAIL_FROM) {
+			trail = Math.max(trail, lastFeathers);
+			trailHold = TRAIL_HOLD;
+		} else if (trailHold > 0) {
+			trailHold--;
+		} else {
+			trail -= Math.max(1.0F, (trail - feathers) * TRAIL_EASE);
+		}
+		trail = Mth.clamp(trail, feathers, Math.max(feathers, view.cap()));
+		lastFeathers = feathers;
+		regainLeft = Math.max(0, regainLeft - 1);
 		boolean[] now = causes(view);
 		for (int c = 0; c < CAUSES; c++) {
 			word[c] = now[c] && !had[c] && lastHeld >= 0 ? NOTICE : now[c] ? Math.max(0, word[c] - 1) : 0;
@@ -114,13 +134,8 @@ public final class FeathersHud {
 			}
 			lastHeld = held;
 		}
-		int packed = blocks(player);
-		boolean pip = false;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
-		}
-		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip
-			|| com.jaymospowers.combat.Tempo.shaky(player) || (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
+		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted()
+			|| (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
 			hold = Math.max(hold, LINGER);
 		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
@@ -132,10 +147,7 @@ public final class FeathersHud {
 			return;
 		}
 		Feathers.View view = Feathers.view(player);
-		int packed = blocks(player), count = 0;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			count += PassiveBlocks.slot(packed, s) >= 0 ? 1 : 0;
-		}
+		int count = 0;
 		int barW = px(view.max());
 		boolean[] causes = causes(view);
 		int icons = 0;
@@ -160,7 +172,7 @@ public final class FeathersHud {
 			// out of breath: it trembles
 			x += ticks % 3 - 1;
 		}
-		boolean shaky = com.jaymospowers.combat.Tempo.shaky(player);
+		boolean shaky = false;
 		if (shaky) {
 			// a shaky block (combat.Tempo): the bar trembles, edged in red, while no guard can come up
 			x += ticks % 2 == 0 ? 1 : -1;
@@ -169,7 +181,13 @@ public final class FeathersHud {
 		fill(graphics, x, y, barW, H, HudStyle.TRACK);
 		int color = view.exhausted() ? SPENT : flash > 0 && flash % 2 == 0 ? FLASH
 			: view.shortOfBreath() ? LOW : view.cold() ? FROZEN : FULL;
-		fill(graphics, x, y, px(view.feathers()), H, color);
+		int full = px(view.feathers());
+		fill(graphics, x, y, full, H, color);
+		fill(graphics, x + full, y, Math.round(trail * UNIT / Feathers.SCALE) - full, H, TRAIL);
+		if (regainLeft > 0) {
+			int from = px(Math.max(0, view.feathers() - regained));
+			fill(graphics, x + from, y, full - from, H, ARGB.multiplyAlpha(BONUS, Math.min(1.0F, regainLeft / (REGAIN_TICKS * 0.5F))));
+		}
 		if (view.strain() > 0) {
 			fill(graphics, x, y, px(Math.min(view.strain(), view.max())), H, STRAIN);
 		}
@@ -205,16 +223,6 @@ public final class FeathersHud {
 		if (!said.isEmpty() && alpha > 0.1F) {
 			HudStyle.centred(graphics, Minecraft.getInstance().font, net.minecraft.network.chat.Component.literal(said.toString()),
 				x + barW / 2, y + H + 2, ARGB.multiplyAlpha(HudStyle.DIM, alpha));
-		}
-		px += PIPS_GAP;
-		for (int s = 0; s < PassiveBlocks.MAX; s++) {
-			int kind = PassiveBlocks.slot(packed, s);
-			if (kind < 0) {
-				continue;
-			}
-			fill(graphics, px - 1, y - 1, PIP + 2, PIP + 2, HudStyle.PLATE);
-			fill(graphics, px, y, PIP, PIP, PassiveBlocks.used(packed, s) ? PIP_SPENT : PIPS[Math.min(kind, PIPS.length - 1)]);
-			px += PIP + GAP;
 		}
 	}
 

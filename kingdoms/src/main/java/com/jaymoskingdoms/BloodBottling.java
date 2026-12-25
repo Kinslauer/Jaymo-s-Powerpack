@@ -115,7 +115,7 @@ public final class BloodBottling {
 	/** One glass bottle in {@code hand} becomes a bottle of {@code from}'s blood. */
 	private static boolean fill(ServerPlayer player, LivingEntity from, InteractionHand hand) {
 		Heritage.Kind kind = BloodTaste.blood(from);
-		ItemStack filled = KitchenCompat.filledBottle(from.getName().getString(), from.getUUID(), BloodTaste.key(kind), BloodTaste.great(from));
+		ItemStack filled = KitchenCompat.filledBottle(CharacterNames.nameOf(from).getString(), from.getUUID(), BloodTaste.key(kind), BloodTaste.great(from));
 		if (filled.isEmpty()) {
 			return false;
 		}

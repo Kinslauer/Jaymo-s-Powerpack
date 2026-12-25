@@ -18042,3 +18042,1092 @@ Not tested in game: only built by the PR checks.
 - Punch poses can now be as short as 2 ticks so they keep up (`BoxingPoses` QUICKEST_PUNCH 3 -> 2).
 - NPC fists match (FistPace.NPC 5 -> 2.5; Kingdoms keeps its own numbers).
 - Built; not played.
+
+## 0.37.40 (2026-12-22): NPC blows come from their real swing (#3965)
+
+- **The swing decides the direction**: a fighter's blow now comes on the line and from the side of the swing it really throws (an overhead high, a riser low, a flat cut across from its side, a thrust in the middle), read from its animation (`combat/SwingPaths`, `AttackTells.lineForSwing`), so the body and the cue agree. A training partner held to one line keeps it.
+- Kingdoms asks which line a trained fighter wants (`AttackTells.wantedLine`) and which side a duellist's weapon is on (`Sides.npcNext`).
+- People no longer lean to a rule's side before a blow (`SidePose.NPC_LEAN` off); their held wind-up shows it.
+- Built; not played.
+
+## 0.37.41 (2026-12-22): Swing-path arcs, parry by closeness (#3968)
+
+- **The arc**: a blow at you from anyone in view now draws the path its swing really takes on them: a thin curved streak along the blade's way, faint where it starts and an arrowhead where it ends, at its true angle (a slant slanted, a riser rising, a thrust a short dart). It replaces the arrow or line shape; timing and colours are as before (faint, then solid for the last 0.8 s; white, violet, red, gold in the parry window), then it flashes how it met your guard. Only you see it, a player's swing shows the same, each fighter in view draws its own, a feint's arc snaps to the new path, and blows from off the screen keep the edge glow (`IncomingBlowsClient.arcPoints/drawArc`; the path rides `IncomingBlows.Incoming`, from `SwingPaths.note/current`).
+- **Parry by closeness**: a raised guard still blocks any front blow whole; a guard on the blow's line has the whole perfect-parry window, one on the line beside it half of it, the opposite line no parry (`Guard.apart`, `Guard.perfectTicks`). The gold window on the cue follows the same rule.
+- **Blocks meet the blade**: a met guard goes to where the blade came in (high, low, across or hanging) and turns toward its side (`Armed.Met` angle, `ParryPose`, first-person guard too).
+- **Your blows read from your swing**: a player's cut comes on its swing's line and from its side for guards and for NPC parries (`GuardStances.playerLine`, `Sides.toMeet`); a thrust still goes where it's pointed.
+- Built; not played.
+
+## 0.37.42 (2026-12-22): Nanite mobs - Nanotech Body's 1.32 mobs, mob to mob spread, Naniteball, Nanite Arrow, Nanite Swarm (#3978)
+
+- **Nanite mobs** (from Nanotech Body 1.32, MIT): any mob but bosses and the warden can be part nanites. It looks the same,
+  but some of its texels are loose cubes breathing out and in, a few drifting off and back, and here and there a glint that
+  pulses from black up to amethyst (the corruption in wild nanites). Its name stays its own. The scan outlines it amethyst.
+- **Mob to mob**: when one dies, a third of the time (an animal's, a fifth) its nanites fly in an arc into the nearest mob
+  within 8 blocks that isn't a pet, which is a nanite mob from then on. None come into the world on their own yet: the
+  falling swarm that starts them comes next.
+- **Their tricks**: about forty, as in the mod. Zombies sink into the ground to heal and climb out near you, creepers
+  throw up nanite goo that eats blocks, spiders shoot a strand and reel you in (hit it or raise a shield to break it),
+  slimes swallow dropped items (you see them inside; it gives them back), skeletons shoot Nanite Arrows, drowned tridents
+  coat what they hit, sheep grow wool the colour of the ground, snow golems' snowballs freeze, and more.
+- **Nanite villagers and wandering traders** (MCA villagers too) sell Seed Nanites, Naniteballs, Nanite Arrows, Tracker
+  Darts or Nanites.
+- **Naniteball and Nanite Arrow**: thrown or shot, their nanites bite a creature for 2 seconds or eat a block away;
+  dispensers fire both. Nanite spawn eggs for every mob, and the Nanite Swarm (a biting cloud that sinks into a mob to
+  make it a nanite mob; water and fire break it) with its own egg.
+- Fixed: the nanite sounds' subtitles showed raw keys.
+- Classes: power/nanite/mob/*, gadget/Naniteball*, NaniteArrow*, NaniteGoo, NaniteEating, NanoDamage, Versions,
+  NanoPayloads.Strand; client look/NaniteMobLayer, NaniteMobTells, SheepWool, StrandLook, SwallowedLook,
+  NaniteSwarmRenderer, bloom/Outlines, gadget/NaniteArrowRenderer, NaniteCoatLook. Game tests NaniteMobTests.
+- Left out: natural spawns and the mod's rate setting (wild nanites only fall from the sky), the "Nanite" name prefix,
+  and mobs throwing snowballs at nanite bodies (part of the mod's Cold, not ported).
+- Built and game-tested; not played.
+
+## 0.37.43 (2026-12-22): Wild nanites - out of falling stars, three strains, hunting and taking players, starving out, rivals of the symbiotes (#3979)
+
+- **Out of the sky**: one falling star in six (from the first day) carries wild nanites, which climb out of the crater as a
+  Nanite Swarm of one of three strains: amethyst (7 in 10), crimson (2 in 10) or silver (1 in 10). Its cubes are near-black
+  and its glints pulse from black up to the strain's colour; nanite mobs it makes pulse the same way.
+- **Amethyst** hunts the nearest player without nanites in them, searching 250 blocks, flying straight over the land when
+  far; **crimson** goes for anything living within 24, players first; **silver** stays where it fell and only takes
+  whoever finds it. With no one to take, amethyst and crimson sink into a mob, which keeps the strain and passes it on
+  mob to mob when it dies.
+- **Taken**: the swarm pours into you and you have nanites, with the starter powers. Crimson in you pushes you to rage in
+  a fight (strength and speed after each blow given or taken) and burns through a mob it's in; silver slowly mends you.
+  Wild nanites can't be expelled.
+- **Starving**: a whole day with your nanite energy empty and they leave you as a swarm, and never take you again.
+- **Swarm heritage**: anyone who dies with wild nanites in them wakes the Swarm (Kingdoms), not only a Tinkerer.
+- **Rivals**: wild nanites and symbiotes (roaming, in hosts, bonded) go for each other within 16 blocks and hurt each other;
+  the winner takes in the loser and heals. A silver swarm never goes first.
+- Weaknesses are the Nanite Swarm's own: fire burns it up, water and rain break it apart, arrows mostly go through.
+- Classes: power/nanite/wild/WildNanites, WildStrain, WildRivals; NaniteSwarm.WildHuntGoal; FallingStars.heartAt;
+  WebSymbioteStrains.rivals; NaniteBody.wild; client NaniteSwarmRenderer, NaniteMobLayer (CloudRegistry.WILD).
+  Game tests in NaniteMobTests (73 pass).
+- Not yet: the symbiote-like suit for wild hosts, footsteps per strain, and taming in the Nanite Chamber (next PR).
+- Built and game-tested; not played.
+
+## 0.37.44 (2026-12-22): Wild nanites' suit and footsteps, footsteps for the nanite suit, and the Mad Tinkerer settling wild nanites (#3980)
+
+- **The wild suit**: a player wild nanites are in wears no Rig plates. Their suit is glossy black and close to the skin, like
+  the web symbiote's, with veins branching out from the chest that pulse from black up to the strain's colour (amethyst,
+  crimson or silver), lit eyes, and a few loose cubes crawling over it. It pours on the moment the swarm takes them, starting
+  from the part it went in by and spreading from part to part; taken off, it draws back into that part. First person too.
+- **Footsteps** (Nanotech Body's Footsteps of light): every wild nanite mob and every player wild nanites are in leaves its
+  strain's own as it walks, pulsing in its colour: amethyst glowing prints, crimson sparks, silver ripples.
+- **Your own nanite suit** can leave them too: Footsteps (None, Glowing prints, Sparks, Ripples) under Suit colors on the
+  powers screen, in your suit's light colour, seen by everyone. None to start with. Never while crouching.
+- **Settling wild nanites**: a wild host can ask the Mad Tinkerer to settle them. He needs an empty Nanite Chamber within 8
+  blocks, and to trust you: a Tinkerer by calling, someone who turned down his Tock, someone he rebuilt, or (as a villager)
+  someone he likes well. They pour into the chamber and back, tame: no pulse, the plain Rig plates, no starving out, and they
+  can be let out. Your powers stay, and so does the Swarm way. Wild nanites won't go into a chamber any other way.
+- Cost: footsteps look over the entities near you once a tick, at most 240 marks at once (80 in low-end mode); the suit is
+  two more player models and 5 small cubes on a wild host (2 cubes in low-end mode); nothing new on the server each tick.
+- Classes: client look/WildSuitLook, look/FootstepLook; WildNanites (ENTRY, SETTLED, settle, tinkererTrusts);
+  SuitColors.steps; TockGift.PASSED; ZFighterAndroid.settleWild; textures from tools/gen_wild_nanite_suit.py.
+- Built and game-tested; not played.
+
+## 0.37.45 (2026-12-22): The nanite nest: Shardlings, Sentries and Lurkers at the crater, and cold that freezes nanites (#3982)
+
+- **The nest**: where wild nanites fall (one falling star in six), a glowing heart settles on the star and a dark spire ringed
+  with Lattice grows over it, a block every 3 seconds. Bloom Moss creeps out over natural ground from there, a few blocks at
+  a time, out to 28 blocks, with Cube Blooms coming up on it. Never over anything built or farmland, and no biome. It only
+  grows with a player within 96 blocks.
+- **Its creatures** come up out of the moss, never within 12 blocks of you, and wander no more than 12 blocks past it: up to 4
+  Lurkers at any hour (shut, they look like a block of moss), and at night up to 3 Shardlings (floating crystals that shoot
+  shards, then rush you bare) and 2 Sentries (watching eyes with a beam of light: caught in it you glow, and every Shardling
+  near comes). Lightning makes a Storm Sentry. None come up on Peaceful, and none anywhere else in the world.
+- **Killing it**: nothing mines the heart. Freeze it: powder snow against two of its four sides, or ice or snow on all four,
+  for 8 seconds. It frosts over as you watch, and its creatures come for you at the first touch of cold. Then it breaks
+  (6 to 12 Seed Nanites, 2 to 4 Glow Nanites, 4 to 8 amethyst shards, and the star is still under it), the cold freezes its
+  creatures, the spire falls in and the moss turns back into ground. Take the cold away too soon and it thaws.
+- **Cold on any nanites** (nanite mobs, swarms, the nest's creatures): snowballs, ice and frost hits freeze them stiff for 2.5
+  seconds, then 1.5, then 1 if you keep at it, back to the full time after 10 seconds without; powder snow holds them as
+  long as they're in it. Nanites in a player aren't touched.
+- **New blocks**: Bloom Moss (Silk Touch, or dirt), Lattice and Cube Bloom, to take home; three spawn eggs.
+- Cost: nothing on the server while there's no nest; with one, a look at its four sides once a second, up to 6 columns every
+  3 seconds and one entity search every 20 seconds, only on loaded land; a dying nest 32 columns every 4 ticks till it's
+  gone. Client: a Sentry's light is 45 quads and 14 motes, 11 quads and no motes in low-end mode.
+- To try it: the `nest` debug command beside `hive`.
+- Classes: power/nanite/nest (NaniteNest, NestBlocks, NestHeartBlock, NestMobs, Shardling, Shard, Sentry, Lurker),
+  power/nanite/wild/NaniteCold, client power/nanite/nest. From Nanotech Body (MIT), see licenses/nanotech-body.
+- Built and game-tested; not played.
+
+## 0.37.46 (2026-12-22): The Unbound: the scout swarm's ultimate (#3983)
+
+- **Getting it**: once every nanite power is open to you. **Setting it off**: Back + C while flying as the scout swarm, or the
+  last slot on the nanite wheel (from your own body too). A short film plays while the cloud gathers for a second and a half.
+- **What you are**: a huge cloud of cubes round a glowing core, flying where you look, faster than the scout swarm. It takes all
+  your energy to start (you need at least half), and that becomes its core: 100 points. Hits wear the core down, never your
+  health. Shots do half, fire double, a splash of water 12, water and rain 1 every half second. Cold ends it on the spot.
+- **Left click** (held) streams cubes, 5 damage each. **Right click, tapped**, dives through whoever's in front for 20.
+  **Right click, held**, draws a spear: a line of light follows whoever's nearest your crosshair for a second, locks for half
+  a second, then strikes everyone on it for 12, through armour and shields, out to 24 blocks. Let go before it locks to stop.
+- **C again** splits you in three. You steer one; the other two dart in and bite for 6. They only go for monsters, whoever
+  you've struck and whoever's after you. They join up after 10 seconds, or at C. A hit on them wears your core too.
+- **Other people's nanites** within 24 blocks are shaken loose: out of their form, suit plates scattered, no nanite powers till
+  it's past. The Mad Tinkerer and the Swarm's people lose their long arms, wall legs, wall and decoy too.
+- **Nanite mobs** within 32 blocks fight on your side till it ends, and can't hurt you.
+- **Through walls**: keep pushing at one and you seep through, picking it apart as you go where mobs may break blocks. Never
+  through bedrock and the like, and never a block that holds something. Over inside a wall, you're put back where there was room.
+- **Its price**: 30 seconds (its core flickers for the last 5), then a 10-minute rest that outlasts death. Crouch + jump ends it
+  early. At the end there's no energy left, so high up you come down on the glider.
+- No boss, no Hive, and nothing drops a Swarm Heart.
+- Mobs see The Unbound (they still can't pick out the scout swarm).
+- Cost: nothing on the server while nobody is one. With one: a few block looks a tick, and an entity search within 24 to 32
+  blocks twice a second. Client: 420 cubes and 1 to 3 draws, 140 cubes in low-end mode; none past 96 blocks.
+- Classes: power/nanite/unbound (Unbound, UnboundCube, UnboundPiece, UnboundKinds), client power/nanite/unbound. From Nanotech
+  Body (MIT), see licenses/nanotech-body.
+- Built and game-tested; not played.
+
+## 0.37.47 (2026-12-22): Eight powers' abilities load for strings again (#3984)
+
+- The ability lists of Chrono, Ember, Gravity, Nanite, Resonance, Web, Z Fighter and the heritage blood moves never loaded:
+  some of their moves name two code files, and the reader took only one, so it dropped the whole list. The game
+  didn't know those abilities' place or speed in a string. The reader takes a list now.
+- A game test fails if any move file doesn't load.
+- Classes: MoveData, MoveDataTests. Built and game-tested; not played.
+
+## 0.37.48 (2026-12-22): The wild nanite suit shows, and each strain in its own colour (#3985)
+
+- Fixed: a wild host's suit is seen at last. The Tinkerer's grey plates were drawn over it, hiding nearly all of the glossy black suit and its pulsing veins.
+- Fixed: a wild swarm's lights are its strain's own colour by day too, pulsing up from black (amethyst, crimson or silver), where they washed out to white. More of its cubes are lit, and the glints on mobs it has taken match.
+- Fixed: when wild nanites take you, they pour over you in their strain's colour from the spot where the swarm went in, not always in purple from your right hand, and the light between your cubes is the strain's too.
+- Classes: RigSuit, NaniteSwarmRenderer, NaniteMobLayer, CubeCloud, PlayerFrame, WildStrain, WildNaniteShots. Filmed in a test game (every strain); not played.
+
+## 0.37.49 (2026-12-22): Your nanites grow when you feed them (#3986)
+
+- New: nanites grow five things by eating, three levels each. Capacity eats diamonds (2, 4, 8) and holds up to 175 energy; Refill eats blocks of gold (1, 2, 4); Scan eats amethyst shards (8, 16, 32) and sees farther; Thrust eats blaze rods (4, 8, 16) and makes the boosters cheaper; Toughness eats netherite scrap (1, 2, 4) and makes hard landings cost less energy.
+- New: feed them by crouching and pressing the suit key with the food in hand, from the new Growth page on the power wheel (it takes it from anywhere in your inventory and says what each level does), or by hand to a swarm resting in a Nanite Chamber. Everyone near sees them grow. What they've grown stays with them through death, on the Nanites item and in the chamber; a new swarm starts from nothing.
+- New: the Swarm Heart. A nanite nest whose heart is frozen to death leaves one, and it takes one thing they've grown from III to IV.
+- New: energy refills a little faster out in the sun.
+- New: Mending in the suit also turns up to half of the experience left over into energy, 2 for each point.
+- New: the bow's enchantments work on lifted blocks you throw and on the long punch: Power hits harder, Punch knocks farther, Flame burns, Piercing knocks a raised shield aside (and the long punch goes on through to one more behind for each level). Infinity can go into the suit now, and throwing lifted blocks is free with it.
+- The nanite guide says what energy refills from now (the minerals you feed them); it still said food.
+- Classes: Upgrades, UpgradeServer, EnergyRules, ShotEnchants, NanoPunch, NaniteMass, SuitEnchanting, NaniteChamber, NaniteNest, PowerWheel, ScanPulse, UpgradeLook, ItemPicture. Built and game tested (NaniteGrowthTests: feeding, the heart, carrying, the chamber, Mending, the enchantments); the Growth page and the look of a level growing haven't been seen in game, and nothing was played.
+
+## 0.37.50 (2026-12-22): Cold stops your nanites, arrows slip through them, and they take a fall into lava (#3987)
+
+- New: cold chills your own nanites for a moment: a snowball (anyone's), a Stray's arrow, a freezing hit, or powder snow while you're in it. For 2.5 seconds (1.5, then 1, if you're hit again soon after) the big reshaping powers stop: the swarm, thrusters, the arm shield, the grapple, the decoy, tiny, the bridge, disguises and copies, the chameleon, and slipping through things. Up in the air the glider catches you. You go frosty blue with snowflakes drifting off you, frost creeps in at the edges of your screen and melts as you thaw, the wheel greys out what's stopped, and a stopped key says "Too cold to reshape!".
+- New: chilled, a soft landing takes in half and you only flow up one block; you still glide and keep the suit, tools and legs. Medical Nanites, a kinetic blast, fire, lava or a fall of 8 blocks warm you up at once, and water cuts it short.
+- New: nanite zombies, skeletons, illagers and piglins know it, and throw snowballs at you, most of all when you're reshaped. Snowballs stack to 64.
+- New: out of the suit, an arrow goes straight through you for 4 energy: a hole opens in your cubes, it flies on out the other side, and the hole closes. Suited, disguised as a block or mob, chilled or out of energy it hits as before, and so do tridents, thrown blades, bullets, Tracker and Nanite Arrows and a Stray's arrows. A raised guard still catches arrows.
+- New: the lava shell. Fall into lava with at least 15 energy and your cubes harden into a molten shell for up to 2 seconds (15 energy a second): no burning, and it pushes you out toward where you last stood. Then it needs 30 seconds.
+- Both new powers open with the others as your nanites learn, have their own switches on the powers screen, and are in the guide. While you're chilled the nanites can't be drawn out of you.
+- Left out from the mod: its icy bar and countdown by the hotbar (the frost at the edges shows it instead).
+- Classes: ChillRules, ChillServer, ChillLook, ArrowRules, ArrowServer, NaniteArrowThroughMixin, LavaShellServer, LavaShellLook, NaniteMobTricks, NanoServer, NanoInput, PowerWheel, PowerGuide; the power switches are longs now (NanoFeatures, NanoState, NanoOpening). Built, game tested (NaniteColdTests) and tried on a real player in a test game (NaniteColdShots: a snowball, a swarm knocked out of its shape, an arrow through and one stopped by the suit, a fall into lava). Not played in the full pack, and the hot screen edges haven't been looked at.
+
+## 0.37.51 (2026-12-22): Throw a swarm of your nanites, and die into a cocoon that keeps your things (#3988)
+
+- New: the swarm shot, on the nanite power wheel. Aim and pick it, and a ball of your nanites flies up to 32 blocks, curving in on a mob, then bursts into a swarm that stings it four times in a second (1 damage each) and streams back into you. Aim it at things lying on the ground, or at a mob it kills, and it brings up to 16 of them back. It costs 4 energy, and up to 5 can be out at once. It sets off end crystals, bats fireballs away and rings bells.
+- New: it leaves townsfolk, golems, allays, happy ghasts, pets and your party alone unless you're already fighting them or locked on to them. Cold stops it like the other reshaping powers.
+- New: your suit's enchantments work on it: Power stings harder, Punch knocks back, Flame burns, Piercing hops on to another monster, Multishot sends two more swarms, Quick Charge speeds it up, Channeling calls lightning in a storm, Impaling hurts sea creatures more, and Infinity makes it free. The powers screen says so on each.
+- New: the nanite cocoon. Die with nanites in you and they close round everything you carried, in a cocoon beside your bare body. Nothing burns, breaks or blows it up. In lava it forms on solid ground near by, and in the void or in mid-air it forms where you last stood. Right-click it to take everything back.
+- New: your party and team can open it for you. Anyone else has to hold right-click and cut it open: 30 seconds bare-handed, 15 with a sword or axe. You're told when someone starts, and if they stop it slowly knits shut again. Looters cut into it too (see Kingdoms).
+- New: each cocoon holds 30 of your energy until it's opened, and you can have 2 at once. A third death leaves your things on your body as before. A beam stands over it when you're within 64 blocks, a scan shows it through anything with how far it is, and you're told which way it lies when you come back.
+- Both open with the others as your nanites learn, have their own switches on the powers screen, and are in the guide.
+- Left out from the mod: throwing the swarm with an empty-handed punch or its own key (it's on the wheel, as picked), and Loyalty on it (our suit doesn't take Loyalty).
+- Classes: SwarmShotRules, SwarmShotServer, ShotHits, Friendly, SwarmShotLook, CocoonServer, NaniteCocoonBlock, NaniteCocoonBlockEntity, CocoonLook, PlayerCorpseCocoonMixin, NaniteItemEntityAccessor, PlayerMixin, EnergyRules, NanoFeatures, NanoOpening, NanoInput, PowerWheel, PowerGuide. Built, game tested (NaniteCocoonTests) and tried on a real player in a test game (NaniteCocoonShots: a shot at a cow that brought two drops home, a death, the beam, the scan from 6 and 96 blocks, and opening it). Not played in the full pack, and not tried with two players.
+
+## 0.37.52 (2026-12-22): Your nanites take in your tools, weapons, shield, bows and a shulker box (#3989)
+
+- New: crouch and press the suit key holding a pickaxe, axe, shovel, hoe, shears, sword, mace, spear, trident, bow, crossbow, shield or shulker box, and it breaks into cubes that spiral up your arm and go into you. One of each kind fits; a second one swaps with the first. The same is on the nanite power wheel, on a new Inside page.
+- New: your bare hand works with what's inside. It digs with the real pickaxe, axe, shovel or hoe, hits with the real sword, and switches to the axe against someone blocking with a shield. They wear down as if you held them, but never their last use.
+- New: pick one on the wheel (or press crouch and the suit key empty-handed for the last one) and it prints in your hand, exactly as strong and as worn as the real one. Pick it again, change slots, drop it or lose your hands to another shape and it goes back in. A shield prints on your free arm. A thrown trident breaks up where it lands and streams home.
+- New: what's inside lends its enchantments to your nanites, where the suit's own would work: Sharpness and Looting on your hand, Efficiency and Fortune on digging, Power on the kinetic blast and the swarm shot. Your suit's own win where two clash. Mending on things inside mends them with experience, outside a fight.
+- New: a shulker box inside you is a pocket you can open anywhere from the wheel. Nobody else sees what's in it.
+- New: it all shows on your body, for everyone: weapons crossed on your back under the shield, the sword and mace at your hips once your back is full, a tool along each forearm and the box at your waist. It sits outside your armour, your suit, a backpack and anything you really carry there.
+- New: when you die, everything inside stays inside, a tenth more worn. The shulker box doesn't: it goes into your cocoon, or onto your body. Curse of Vanishing takes what it's on. With keepInventory nothing changes.
+- New: take your nanites out as an item and what's inside comes out into your inventory. A switch on the wheel's Take out page keeps it with the item instead, and so does a full inventory, so nothing ever drops. An item carrying things says so on its tooltip, doesn't stack and won't go in a box or bundle.
+- Fix: in a weapon stance, or any other pose of the pack's, the cubes of a nanite body stood beside the suit's arms and legs instead of inside them.
+- Not taken in: guns, fist weapons, conjured weapons and Arsenal relics. The elytra and lightning rod come next, with the mace's landing.
+- Classes: Inside, InsideKind, InsideLook, InsideServer, InsideHand, PocketServer, CarryingNanitesBoxMixin, CarryingNanitesBundleMixin, CarryingNanitesSlotMixin, NanoTools, SuitEnchants, SuitEnchanting, PlayerMixin, BlockBreakMixin, LivingEntityMixin, CocoonServer, ItemEntityMixin, TakeLook, InsideOnBody, BannerPicture, TakeHandsMixin, NanoLook, VoxelSubmit, CubeCloud, PowerWheel, NanoInput, PowerGuide. Built, game tested (NaniteInsideTests, 14 tests) and tried on a real player in a test game (NaniteInsideShots: in and out by the key, everything on the body in and out of the suit, a mace and shield printed, a trident thrown and home again). Not played in the full pack: with Better Combat, MCA bodies and a second player it's untested.
+
+## 0.37.53 (2026-12-22): What a mace, an elytra and a lightning rod do from inside your nanites (#3990)
+
+- New: with a mace inside you, the superhero landing (hold crouch as you land a big fall) is a mace's smash. It hits as hard as the mace would for that fall, less toward the edge, and reaches 3 blocks plus a quarter of the fall, up to 12. It wears the mace a point, and Density, Breach and Wind Burst on the mace count.
+- New: that smash leaves a crater up to 6 blocks out in soft ground: dirt, sand, gravel, snow, plants and leaves. Some of it is thrown out in a ring. Stone, crops, chests and whatever stands under them stay, and so does ground you aren't allowed to break. It works in combat mode too.
+- Changed: every superhero landing now spares pets, townsfolk, traders and golems, unless you're fighting them.
+- New: an elytra goes into your nanites. The glider then takes its wings (your cape's, if you have one) and flies as an elytra does, opens with a press of jump anywhere in the air, and wears it a point a second, never its last.
+- New: press sprint while gliding on it for a boost, 10 energy each. A stream of your cubes shoots out behind you and bursts into an amethyst star, or into your banner if the shield inside you has one, and hurts what's near it. Pets and townsfolk are spared.
+- New: a lightning rod goes in too. Out in a thunderstorm, bolts that would land within 48 blocks strike you instead. They don't hurt or burn you: your energy goes 50 past full and drains back over 30 seconds, your kinetic charge fills, and sparks run over you. The fire and the harm to anyone near you are real. The wheel's Inside page has a switch for it.
+- New: overcharged, a kinetic blast with Channeling calls down all its bolts, storm or not.
+- Fix: soft landings and superhero landings did not soak up fall damage in survival. The Wind power's fall rule cut in ahead of them, for every player. Now they cost energy and spare your health, as they were meant to.
+- Classes: MaceSmash, BreakCheck, ElytraServer, LightningRodServer, FormRules, InsideKind, InsideHand, NanoServer, EnergyRules, NanoAttachments, NanoFeatures, NanoOpening, NanoPayloads, LivingEntityMixin, LightningTargetMixin, ThunderHitMixin, FireworkLifetimeAccessor, WindFallMixin, CombatStance, ElytraShape, FireworkLook, OverchargeLook, BodyFont, CubeCloud, InsideOnBody, NanoInput, PowerWheel, PowerGuide, ControlHints. Built and game tested (NaniteSmashElytraRodTests, 7 tests). The pull toward the rod and the 30 seconds of overcharge were also seen in a test game. How the elytra wings, the firework, the crater and the sparks look hasn't been seen, and none of it has been played in the full pack.
+
+## 0.37.54 (2026-12-22): The nanite grapple arm holds on: swing, hang and pull (#3991)
+
+- Changed: the grapple arm now holds on for as long as you hold right-click, instead of zipping you to the spot and letting go. Suited up, crouch as you click, as before.
+- New: grab something up above you and you swing from it the way you look. The strand takes itself in to keep your feet off the ground, and when you let go you fly on with the speed you have. Grab something level with you and it pulls you along to it.
+- New: hold jump to pull yourself all the way in (over a ledge, up to a wall your six legs then take hold of, or up under a ceiling, where you hang). Hold crouch to let out more strand.
+- New: one click held on a mob hangs you from it, and a flying one carries you along. A double-click pulls the mob to you instead: it locks on to a monster near your aim, squeezes it for half a heart every half second, and keeps it in your grip while you hold the button.
+- New: golems and other big mobs are too heavy to pull. Bosses, someone else's pets, tied mobs and ridden mobs can't be pulled either, but all of them can hold you.
+- New: in the air, aimed at open sky, the arm picks the best spot ahead of you to swing from, and a few glints show where. It works underwater too.
+- Changed: it reaches 64 blocks (it was 32). It still costs 1 energy a shot. Being pulled in, or keeping a mob in your grip, costs 1 more a second, and swinging is free.
+- New: your body leans along the strand, long strands are filled in with more cubes, the view widens with speed, and the third-person camera follows your swing instead of jumping in and out behind trees.
+- New: picked from the power wheel, with no button to hold, it holds on until you right-click.
+- Changed: a strand longer than 5 blocks no longer bows out further, so it looks taut when you hang from it.
+- Classes: GrappleRules, GrappleHold, YankRules, YankServer, NanoServer, NanoPayloads, NanoDamage, PlayerMixin, NanoInput, GrappleUseMixin, GrappleLook, GrappleStrand, VoxelStretch, SwingCamera, SlipCamera, SlipCameraMixin, ClimbCameraMixin, ThrustLook, FieldOfViewMixin, AvatarRendererMixin, LoopSounds, PowerWheel, PowerGuide, ControlHints. Built and game tested (NaniteGrappleTests, 5 tests: a swing, pulling in, hanging, letting out, the reach, the double-click pull, hanging from a mob, pets). The controls, the feel of the swing and all of the looks haven't been seen in a game yet.
+
+## 0.37.55 (2026-12-22): Nanites switch straight between forms, build from the air and ride Lattice (#3992)
+
+- **Form to form.** Most nanite forms now change straight into another, with no standing up as yourself in between: swarm to
+  thrusters, a disguise to the nanite legs, the glider to the swarm. Use the wheel or the form's own key or gesture. In the air
+  you can only become something that flies or lands safely, and there has to be room for the new shape. The Unbound still ends
+  only its own way.
+- **Building platform**, a new power on the nanite wheel (it opens after the bridge). Your legs spread into a 3 by 3 pad that
+  stays put in the air. Hold jump to raise it, hold crouch to lower it, and tap a direction twice to slide it a block. Friends
+  and animals standing on it ride along. It costs 1 energy, then a trickle. Jump twice to take it in, and you land softly.
+- **Riding Lattice.** As the scout swarm, touch Lattice and jump to ride along it at 30 blocks a second. Look the way you want at
+  a fork, and crouch to drop out. It works along any Lattice you place, and round a nest's spire.
+- **Any gap.** A nanite body now slips past anything with a gap in it: a slab, a stair from its open side, the sliver round a
+  chest. Jail cells and locked barred doors no longer hold one. Solid doors do, and a captive's collar still keeps you from
+  coming apart. Rubber-folk are held by cells and locks as before.
+- A bridge you leave for another form stays up while someone is still on it.
+- Technical: new `FormSwitch`, `NanoForm.PLATFORM`, `PlatformShape`, `LatticeBlock`, `LatticeRideRules`, `LatticeRide` and
+  `SlipGaps`, with changes to `NanoServer`, `SlipRules`, `HeldRules`, `NanoInput` and `PowerWheel`. Ported from Nanotech Body
+  (MIT). Game tests cover switching, the platform, getting on and off Lattice, and gaps. Not played in a real game: how the
+  platform looks and how riding feels.
+
+## 0.37.56 (2026-12-22): The nanite suit's visor sees more (#3993)
+
+- **Sky view.** At least 12 blocks up in the suit, the visor marks creatures out in the open below you (red ones would hurt you,
+  gold are players), names the nearest few, and points to villages and nanite nests. Gliding or falling, a ring shows where
+  you'll come down, with the seconds left. It never sees under a roof, and never picks out someone disguised.
+- **Zoom steps and a rangefinder.** With the suit's helmet on, the pack's zoom (Shift + Left Alt) goes 2, 4 or 8 times in: turn the
+  mouse wheel while zoomed. The name of what's in the middle and how far it is show beside it, up to 512 blocks.
+- **Clock and place names.** The time under ARM, and the name of a land as you come into it.
+- **Threat arrows**, off until you switch them on (powers screen, Visor): a red arrow round your crosshair to each creature after
+  you that you can't see, within 24 blocks, with a soft ping.
+- **Better scan.** Lava near you glows through the ground. Underground, water shows too, and cave floors are traced in dotted light,
+  fainter where you've been. Look at a lit ore box and its ore shows by the crosshair. Home shows on your screen: a Recall Vial's
+  hub, your bed, or the spawn, and in the Nether the portal back. From high up the scan spreads over the land below.
+- **Lava warning.** Dig at a block with lava right behind or beside it and that edge of your screen glows orange. It works with
+  nanites in you, or a symbiote. The Flashes setting softens it.
+- Technical: new `SkyView`, `VisorZoom`, `ThreatArrows`, `LavaSense`, `HorizonMarks`, `OnScreen`, `ThreatServer` and `HomeServer`,
+  with changes to `ScanPulse`, `SuitHud`, `SneakZoom` and `NanoScreen`. Ported from Nanotech Body (MIT). Game tests cover who the
+  arrows point to and where home is. What it draws was not seen in a game.
+
+## 0.37.57 (2026-12-22): Nanites gather for you (#3994)
+
+- **Drops come to you.** What's lying within 3 blocks, in sight and with room for it, is drawn in along a thread of cubes. Never what a
+  person dropped or owns: nothing thrown by hand (yours included), nothing that fell from a friend or a living villager, nothing set
+  down to stay (keepsakes, quest finds). Your own things, spilled as you died, do come back to you. Not while you're disguised.
+- **What your nanites pick up.** A new screen, on the powers screen and the power wheel's new Gathering page, laid out like the creative
+  menu: paint any kind of thing Pick up, Leave or Eat, one at a time, by dragging, or everything shown. The swarm shot leaves alone what
+  you've told them to leave, too.
+- **Eat junk**, off until you switch it on: you keep one stack of each kind painted Eat (cobblestone, dirt, gravel and such to begin
+  with), and what you pick up past that is eaten. Never anything named or enchanted, or what a person dropped or owns.
+- **Long reach.** You reach blocks 2 farther, to dig, build and use them, never to hit. Past your usual reach the block is outlined in
+  amethyst light and a strand of cubes flicks out to it.
+- Drops come to you opens early for a new host, and the long reach a little later. A host with every power gets both as they use the nanites.
+- Technical: new `PullServer`, `JunkServer`, `ReachPower`, `PickupFilter`, `Belongings`, `NanitePickupMixin`, `PullLook`, `ReachLook` and
+  `PickupScreen`. Ported from Nanotech Body (MIT); whose a thing is, is ours. Game tests cover all four. The screen, the thread and
+  the outline were not seen in a game.
+
+## 0.37.58 (2026-12-23): Nanites with friends (#3995)
+
+- **Share energy.** Crouch and press the suit key with empty hands, looking at a friend with nanites in them within 8 blocks: a stream of
+  your cubes flows across, 10 energy a second out of your bar and 8 into theirs. Press it again to stop. It also stops when you're too far
+  apart or out of sight, when they're full, or when you're down to your last 10. You both get a line telling you, and the controls hint shows it.
+- **Fly together.** On thrusters or as the swarm, within 6 blocks of a friend who's flying too (thrusters, swarm, glider or elytra), the
+  flying costs a quarter less energy.
+- **Room in the boat.** While you're the boat, a friend can right-click you to sit in the back. You steer, they can use what they hold. A
+  pet of yours that isn't sitting climbs in by itself once you've floated beside it a moment, and gives a friend the seat. It jumps out at a
+  foe close by. Dive and they pop up at the surface; run aground and they're set down on the nearest ground.
+- Technical: new `ShareRules`, `ShareServer`, `ShareStream`, `BoatRide` and its two mixins; `Belongings` is now in the list of classes that
+  hold saved data. Ported from Nanotech Body (MIT); pets and companions climbing in is ours. Three game tests cover all of it. The stream of
+  cubes and someone sitting in the boat were not seen in a game.
+
+## 0.37.59 (2026-12-23): Pick how your nanite suit looks (#3996)
+
+- **Suit look.** The Nanites screen has a new section, and everyone sees what you pick:
+  - Plates: Layered (the usual), Sleek, Heavy, Scales or Symbiote.
+  - Chest light: core, ring, triangle, star, bar or none. Eyes: slits, big, band, angry or T-visor.
+  - Pattern in your lights' color: circuits, stripes or chevrons.
+  - Cape: short, long or split. It folds away while an elytra, a backpack, the back legs or an Octo Core needs your back.
+  - Companion: an orb, a ring or a cube floating by your shoulder.
+  - Glider wings: swept, bat, bird or jet. A new pick reshapes them in the air.
+- **Any color.** 216 colors more for the plates and the lights, picked from a grid.
+- **Forms made of the suit.** Change while suited up and the swarm, bridge, glider, boat and the rest are made of your suit's plates
+  instead of your skin, with your suit's light running through the swarm and along the bridge.
+- Your own lights are now called Amethyst on that screen, not "Nanite cyan".
+- Wild nanites still dress their host themselves: only the cape, companion and wings are yours to pick then.
+- Technical: new `Looks`, `LookPick`, `ColorPickerScreen`, `NaniteCape`, `NaniteCompanion`, `SuitFit` and `RigNanoSheets`. Ported from Nanotech
+  Body (MIT), except for how the layered plates show the picks, which is ours. Three game tests cover the picks being kept and sent, and the
+  repainted plates were checked as flat pictures. None of it was seen on a body in a game.
+
+## 0.37.60 (2026-12-23): Things to make from a nanite nest (#3997)
+
+- **Shardling Crystal.** Shardlings leave one now and then. It makes softly glowing violet Shard Glass and panes, and Shard Arrows that burst into
+  five shards on whatever they hit.
+- **Moss Trap.** From a Lurker's Jaw and Bloom Moss. It looks just like moss until something steps on it without sneaking, then it bites, holds them
+  for two seconds and gives a redstone signal.
+- **Sentry Eye.** From a Sentry's Lens. It gives a redstone signal while it sees what it watches for. Right-click it to pick monsters, players or any
+  creature.
+- **Storms on Lattice.** Lightning charges Lattice, and the Lattice joined to it, for a minute. It blazes, gives a full redstone signal and feeds
+  energy to the nanites of anyone beside it.
+- **Lattice trees.** A nest's heart leaves a seedling or two when you freeze it to death. Plant one and it grows a tree of Lattice and glowing
+  Glimleaf, which drops more seedlings. Nothing spreads from it.
+- Cube Blooms and seedlings can go in flower pots.
+- Technical: new `MossTrapBlock`, `SentryEyeBlock`, `ShardArrow`, `LatticeStorms`, `LatticeTreeFeature` and `GlimleafBlock`. Ported from Nanotech Body
+  (MIT). Lightning only reads the sections that hold Lattice. Six game tests cover them; not seen in a game yet.
+
+## 0.37.61 (2026-12-23): Gentle creatures round old nanite nests (#3998)
+
+- **Glimmers.** Once a nest's moss has spread far enough, up to six tiny glowing bugs drift over it at night. Most are amethyst, one in twenty is gold
+  and one in a hundred is rose. Catch one in a glass bottle for a Glimmer Jar, which hangs or stands like a lantern. Open it to let the bug go.
+- **Tumblers.** By day, up to two of these cube frames roll about on an old nest's moss. Iron nuggets tame them. A tame one follows you and picks up
+  what's lying around, but never what your nanites are told to leave, and never what someone else dropped or owns. Crouch and right-click it to take what
+  it's carrying. Two fed Seed Nanites build a little one.
+- **Cube Cache.** A 27-slot crate made from iron, Seed Nanites and a chest. Crouch and right-click it, and your Tumblers within 16 blocks call it home
+  and bring it whatever lies within 24 blocks.
+- They're no part of the nest: they don't guard it, and they live on when its heart freezes.
+- Technical: new `Glimmer`, `GlimmerJarBlock`, `Tumbler`, `CubeCacheBlock` and their renderers, ported from Nanotech Body (MIT). They come out only where
+  a player is near a nest. Three game tests cover them; not seen in a game yet.
+
+## 0.37.62 (2026-12-23): Abandoned nanite camps, and nanite advancements (#3999)
+
+- **Abandoned camps.** Rarely, in forests, taigas and open country, you'll come across a star-watcher's camp: a fallen tent, a chest, a cracked tank
+  with cubes still drifting in it, and five pages of field notes on a lectern. One in six is a bunker deep underground, with two nanite zombies and a
+  better chest.
+- **Nanites advancements.** A new tab with 34 of them. It covers finding nanites and nests, the first flight, feeding your swarm, flying with a
+  friend and passing on energy, and ten challenges such as landing from 50 blocks up, turning into a cow and going Unbound. They give a little
+  experience and stay out of chat.
+- Technical: new structure `jaymosnanites:nanite_camp` with `NaniteCampPiece`, `FieldNotes` and `NaniteDeeds`, ported from Nanotech Body (MIT).
+  Camps only appear in newly made land. Game tests cover both; not seen in a game yet.
+
+## 0.37.63 (2026-12-23): Ancient Remnants joins the pack (26.3 port) (#4003)
+
+- **Ancient Remnants** (Obscuria, Obscuria Modding License) joins the pack as `ports/ancient-remnants`, ported from its 1.3.1 source for 26.1. It brings floating monoliths and monuments with Elderhearts that grant blessings, research scraps and the codex. Obscuria gave written permission (Discord, 2026-12-22) to ship this port inside the pack only, under its own name and credited. It is never uploaded on its own.
+- Its library Fragmentum has no 26.3 build, so its calls are swapped for plain code in the port. Every change is listed in `ports/ancient-remnants/PORT.md`.
+- Built by the pack tasks and shipped like Tempestra (`buildAncientRemnants`). It needs Forge Config API Port and YACL, which the pack already ships.
+- Built, and booted on its own on a dedicated server to Done. Its structures locate and its loot tables roll. Not played in the full pack.
+
+## 0.37.64 (2026-12-23): Ember's Atlas is the pack's map (#4002)
+
+- **Map**: Ember's Atlas 1.2.1 joins the pack in place of Xaero's (Andy: "Build it"), downloaded from Modrinth or CurseForge as its license asks. Its world map is everyone's; its minimap shows only in creative mode or with the brass eyepiece fitted, the rule our own minimap had. That's done with its server rules file (config/embersatlas/rules.json, written once by EmbersAtlasRules; an older file is kept as rules.json.before-jaymospowers) and a hidden Map Sight effect on whoever should see it.
+- **Our minimap**: the top-left minimap (MinimapHud) no longer draws when Ember's Atlas is loaded. The journal's map page and the character menu's Map page stay, with realms and the Cast Out blank.
+- **Keys**: once per install (KeyConflicts), Ember's Atlas's world map moves from M (the journal) to N, and its new marker (B), enlarge minimap (Z), marker list (U) and ping (middle mouse) keys start unbound. Its key names weren't known here, so they're found by name or Controls heading and each is logged on the first start.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: whether its rules read our effect, its key names, and the minimap gating are all unchecked in game. Its = and - zoom keys are left on, the same keys the Wind power's defaults use.
+
+## 0.37.65 (2026-12-23): glyphs follow a Chrono who holds the clock, with a shimmer (#4009)
+
+- **Glyphs**: in Time Stop, and while a Chrono slows time, about two dozen gold glyphs circle him loosely, stream out
+  behind as he walks and gather back when he stops. When time runs on they burst outward and fade. Everyone sees them,
+  held players too. In his own first person only a few drift at the edges, never over the crosshair (`ChronoGlyphs`).
+- **Shimmer**: a soft glassy sound goes with them, faint while he stands and rising as he moves. It is loudest within 3
+  blocks of the camera and silent by 16 (`ChronoShimmer`, sound made by `tools/gen_chrono_shimmer.py`).
+- Velox and the escapement implant slow time without the glyphs. Low-end mode shows 12. An invisible Chrono shows none.
+- Built; not played. The motion was checked by running the code outside the game.
+
+## 0.37.66 (2026-12-23): vanilla and tower shields drawn the vanilla way in first person (#4010)
+
+- **Shields out of the way**: the vanilla shield and every tower shield (any shield but a round one or a buckler) are drawn by the vanilla hands in first person, at the lower corner and raised in vanilla's block pose, with the weapon hand beside it. Before, combat mode hid the hands and the body raised the shield in its weapon-and-shield guard right in front of the camera. First-person Model's body arms hide while one is held (`FirstPersonModelMountedHandsMixin`), and the body's first-person melee stays off (`FirstPersonCombatStance.bodyMelee`); `ShieldCraft.vanillaHeld`/`holdsVanilla` say which shields.
+- Unchanged by Andy's picks: blocking (instant raise, parry window, shot reflect), F raising the shield, the body's weapon-and-shield guard others see, NPCs' shields. Round shields and bucklers keep the stance moves.
+- Built; not played.
+
+## 0.37.67 (2026-12-23): attack arrows removed (#4007)
+
+- **Blow warnings**: (Andy 2026-12-23: "remove the arrow attack indicators") the swing-path arcs with their arrowheads drawn on foes in view are gone, and so are the up/down chevrons and middle line in the edge glow. Every blow at you now shows only as the soft glow at the screen's edge toward the one swinging, in the same colours (white, violet unblockable, red too heavy, gold in the parry window, then steel/gold/white/red for how it met your guard). Web and Chrono danger sense keep their white flash and lightning. The small mark round the crosshair for a locked foe off the screen is unchanged.
+- `IncomingBlowsClient` (arc drawing, edge chevrons and their met effects removed).
+- Built; not played.
+
+## 0.37.68 (2026-12-23): beheading sound: a gourd caving in and a wet rip (#4008)
+
+- **Beheadings sound**: Andy asked for "a sound effect to a decapitation, like a crushing gourd and ripping paper". A head of flesh coming off (any cause but the quiet pieces of a blast) now plays `jaymospowers:gore.decapitation` (subtitle "Head torn off") at the neck: the rind's crack, a hollow knock and a wet crunch of pulp, with a fibrous paper-like rip over its tail. Four variants, pitch wanders a little. Not for bone or metal heads (skeletons, androids).
+- The sounds are our own, made from noise and tones by `tools/gen_decapitation_sounds.py` (nothing sampled); files in `sounds/gore/`. `Dismember.DECAPITATION_SOUND`, played in `Dismember.lose`.
+- Built; not played or listened to in game.
+
+## 0.37.69 (2026-12-23): character names, never usernames, in Powers' lines (#4011)
+
+- Andy, "no mention of player names. only ever the custom, randomized if they default": Powers' lines, labels and records that named a player by account name now use their display name (with Kingdoms, their character name): Z Fighter tourney judge, crowd and alliance lines, the Other World's spirits, crowds, masters and kin, battle royale fighters and the winners' post, invasion defenders, the Web symbiote's whispers, decoys, fish catch tags, fishermen's board, fish pots, severed heads, ki sense, Cortex foe HUD, nanite tags, suit HUD and power wheel copy slot, energy share hint, boss share cards, Web grudges, nanite cocoons (core/Names).
+- Unmasking a player's corpse names their character, not their account (Names.real, set by Kingdoms).
+- Commands and the server log still use account names. Built; not played.
+
+## 0.37.70 (2026-12-23): blows drawn across the view, at a readable pace (#4015)
+
+- **Your blade on a visible arc**: (Andy 2026-12-23: "please animate the weapons on a visible swinging arc in front of you, the damage is either instant or unreadably fast right now") in combat mode in first person, every weapon blow of a string (both blades of a pair, each on its turn) is now drawn in front of you. The blade winds up to the edge of the view over the first third of the wait, comes across the middle along the blow's own path (a flat cut from one side to the other, a chop from overhead down, a thrust straight out) and follows through, then eases back. A faint smear trails the point while it comes across (off in low-end mode). A held heavy cocks back to where its arc starts and waits there until you let go. Your shield or other blade drops low out of the way while it passes. Others still see the body's own swing. Fists, abilities and bows keep their own look.
+- **The hit lands where the blade is**: a chop lands as it comes down through the crosshair and a thrust at full reach. A sweep reaches the foe on its start side first and the far side last, so a foe the blade never crosses on screen isn't hit.
+- **Twice the time to land**: quick, medium and heavy blows now land 0.4, 0.5 and 0.8 s after the click (were 0.2, 0.25 and 0.4 s); fast weapons stay a bit quicker, slow ones slower. Recovery is unchanged. The string stays open a little longer (1.7 s) so a heavy's wind-up still counts towards the next blow. Plain clicks outside combat mode, fists, Spirit of Fight hammer/axe sets and bow melee keep their own timing.
+- `SwingArc` (new, the blow's path and timing told to its thrower), `StringEngine` (impact ticks, sweep lead, arc kept up to date while a heavy is held), `SwingPath` (sweep's far side 6 ticks after its start side, was 4), client `SwingArcClient` + `SwingArcFirstPersonMixin` (new), `FirstPersonCombatStance` / `FirstPersonModelMountedHandsMixin` (the hands pass draws the blow).
+- Built; not played. The blade's turn in the hand is worked out from the vanilla sword hold; a weapon with a model held at a very different angle may sit off its arc.
+
+## 0.37.71 (2026-12-23): fishing rods with a line that hangs and swings, after Actually 3D Stuff (#4016)
+
+- **The line hangs** from the tip of every held rod (plain, cane pole, spinning, ledger, metal, Tinkers) with its float and
+  hook: straight down however the rod tilts, swinging as you look round, walk, jump and land. First person, third person,
+  other players, villagers. Whatever bait is on the hook (and the dyed bead) hangs there before you cast.
+- **Drag tightens it**: the tighter the rod's drag (sneak + scroll), the less it sways and the sooner it settles.
+- **Hold My Items** (6.0.1, all rights reserved, downloaded from CurseForge/Modrinth, never carried) and **Actually 3D
+  Stuff** (1.5, Arch1vways, MIT, fetched unchanged) join the pack. Hold My Items draws your first-person hands only while
+  you hold the plain rod with its line in; from the draw-back to the line coming in, the cast, the rod's bend, the run and
+  the reeling are ours as before. Actually 3D Stuff's own rod shows no bait, so the plain rod in first person doesn't
+  either. Its 3D models sit just above our 3D items; `/texturelook vanilla` switches it off with the rest.
+- Hold My Items' Inspect (C), animation editor (F8) and debug (F9) keys start unbound.
+- Cost: a few quads per held rod and one small spring each, at most 24 swinging, within 24 blocks; in low-end mode the line
+  hangs still.
+- `client/fishing/{RodSwing,HoldMyItems}`, `mixin/{HeldRodModelMixin,RodSwingPreviewMixin}`, `tools/gen_rod_lines.py`.
+- Built; the swing's numbers run outside the game; not played, and not tried with shaders.
+
+## 0.37.72 (2026-12-23): Ember's Atlas minimap top-left in Antique style, badges under it (#4017)
+
+- **Map**: Ember's Atlas's minimap sits in the top-left corner and is drawn in its Antique style (inked land with symbols), as Andy asked ("bring embers to the left corner and make it the antique setting"). Set in its pack defaults (config/embersatlas/client-defaults.json) before it loads; once per install a corner, offset or style already saved in its client.json is dropped so it moves there too (marker jaymospowers-embersatlas-look-v1). It can still be moved or restyled in its own settings. Who sees it is unchanged: creative or the brass eyepiece.
+- **HUD**: the top-left rail (power badge, kin sense, party) moves down under the minimap and its coordinate lines while it shows there, the way it sat under Xaero's, and goes back up when it's hidden. HudZones gets reserveRail (same in all three copies).
+- `client/{EmbersAtlasPreset,EmbersAtlasHud}`, `client/hud/HudZones`. Cost: two field reads a frame.
+- Built; not played.
+
+## 0.37.73 (2026-12-23): A new world on a server gets a blank Ember's Atlas map (#4021)
+
+- **Map**: Ember's Atlas kept one map per server address, so a new Deck world opened on the last world's map (Andy, 12-23: a village on the map where today's world has deep ocean; it was the 12-22 world's). Now the server sends each joining player its world's stamp (seed and when the world was made, kept in the world folder as jaymospowers/world_made.txt) before the map opens, and a different stamp than last time on that server deletes that server's map folder (embersatlas/<address>), so the map starts blank. The first stamp a player gets for a server only is noted, so the map they have now is kept as it is (Andy's pick). Kept per player in config/jaymospowers/embersatlas-worlds.properties. Singleplayer worlds already had a map each.
+- **Imports**: Ember's Atlas no longer copies Xaero's Minimap waypoints or Xaero's World Map land into a server's map on first join (Andy: "Stop copying them, Xaero is out of the pack"). Xaero held one map for every world a server ever ran, so this brought in old worlds' deathpoints (20 on the Deck). Set in its pack defaults (autoImportWaypoints, autoImportMap false); the Import buttons in its marker list still work. Distant Horizons' far land stays on the map: it keeps its own cache per world.
+- `compat/WorldStamp` (configuration-phase payload), `client/EmbersAtlasWorlds`, `client/EmbersAtlasPreset`. Costs nothing per frame or tick: one small packet and a file check per join.
+- Built; not played.
+
+## 0.37.74 (2026-12-23): salvage - Deconstruct takes apart more, enchantments onto a book (#4028)
+
+- **More comes apart** (Andy's Salvage Workbench picks): things made more than one way come apart by their cheapest way; dyed things give the plain one back; stonecutter pieces give their share of the block (a slab half, stairs one); smithing work gives its base and addition (the template is used up); anything a `data/<ns>/salvage/*.json` file names comes apart as written (`{"items": {"mod:item": {"part:id": amount}}}`, read last, overrides). Raw logs, stone, cobble, sand, gravel and dirt stay whole; storage blocks, nuggets and dyes still do.
+- **Enchantments onto a book**: pulling apart enchanted gear with a plain book in your pack uses the book and gives an enchanted book with the enchantments; without one they're lost (the confirm message says so).
+- **JEI**: a Deconstruct page shows what each thing comes apart into, for one at full yield.
+- Classes: bits/Deconstruct (rebuild, made, readFiles, takeBook), client PullApartClient, client jei/DeconstructJei. Game tests: SalvageTests (6). Built and game-tested; not played.
+
+## 0.37.75 (2026-12-23): Settings: Max world tier buttons (#4020)
+
+- Settings, Testing (ops): "Max world tier" (Turn on) and "Max world off" (Undo) send Kingdoms' /maxworld and /maxworld undo, for ops and a single player world's owner, shown only with Kingdoms loaded. Built; not played.
+
+## 0.37.76 (2026-12-23): salvage - found gear comes apart (#4030)
+
+- **Found gear comes apart** (Andy's Salvage Workbench picks): about 530 things with no recipe of their own now come apart with Deconstruct, from salvage data files (`data/jaymospowers/salvage/`).
+  - Vanilla: diamond, wooden and stone tools and armour, diamond nautilus armour and the brush, by their vanilla recipes.
+  - Switched-off recipes: the class mods' Aether, ruby and aeternium gear, quivers, rune pouches, Weapon Mod muskets and bayonets, dynamite (aeternium given back as star metal, Aether as zanite, materials we don't have left out).
+  - By what they look made of: Fantasy Armor, Knight Armor, Immersive Armors and KS shields; Village Masquerade outfits; Stellarity; Alex's Caves and Mobs gear; odd pieces (hulk hammer, cutlass, saw sword, Friends & Foes totems, cult books, scythe, tent lock, spell book, bone staffs, petal crown); Kingdoms crests and torn cloaks.
+  - Powers' own: wooden, stone, diamond and gold weapon kinds (as many as the iron ones melt into), set armour by its repair material, village hats.
+  - Kingdoms' own: armour by its repair material (steel helms and cuirasses, guild sets, Hedge, Sanguine, Reverent, future gear), cloth wear, raiding axes, knuckles, practice weapons, scale boots, horse gear.
+  - Armour counts: helmet 5, chest 8, legs 7, boots 4.
+- Stay whole on purpose: totems, heavy core, enchanted books, relics, artifacts, named blades and souls weapons, titan armour, crowns, spell tomes, staffs and cores.
+- Game test: SalvageTests.foundGearComesApart. Built and game-tested; not played.
+
+## 0.37.77 (2026-12-23): salvage - Deconstruct's take-apart open to Kingdoms' town smiths (#4031)
+
+- Deconstruct.takeApart (split out of pull) lets Kingdoms' town smiths take a stack apart for coin. Nothing changes for players taking things apart themselves.
+
+## 0.37.78 (2026-12-23): Castle Shift, and the white hill castle, in the pack (#4033)
+
+- **Castle Shift** 0.3.0 (ksoichiro, LGPL-3.0, unchanged): small stone castles of many layouts, thinned to about a sixth and lived in by Jaymo's Kingdoms.
+- **Superfort** (`ports/superfort`, GPL-3.0): superyahoomama's Greco-Roman castle and its town, as a jar of its own because of its licence. Kingdoms places and founds them.
+- `checkPackMods` passes; not played.
+
+## 0.37.79 (2026-12-23): Time Stop's look and glyphs for a film - two small doors for Jaymo's Kingdoms' teaser film (#4035)
+
+- Andy (2026-12-23), of the Reason teaser's frozen field in the game: Time Stop there should look and sound as a
+  Chrono's does in play, with the glyphs following the knight who walks through it.
+- Nothing changes in play. `ChronoTimeStopClient.film(boolean)` puts the stopped clock on the screen and in the ears
+  (the tint, the bell and the ticking going in; the flash and the chime coming out) without a Chrono having cast it,
+  and `ChronoGlyphs.mark(Entity, boolean)` hangs the glyphs and their shimmer on something that isn't a player.
+  Kingdoms calls both only while its film plays, and takes both away when the film ends or is skipped.
+- Cost: none unless the film is playing; then what one Chrono's Time Stop costs.
+- Classes: client `power/chrono/ChronoTimeStopClient`, `ChronoGlyphs`.
+- Seen in a dev game in the cloud with Kingdoms' film: the drained-gold tint and the glyphs come on with the stop and
+  go with the start. Not tested: by ear (the cloud has no sound), under a shader pack, in the full pack.
+
+## 0.37.80 (2026-12-23): Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (#4037)
+
+- Andy's pick (2026-12-23): Immersive Paintings 0.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000) ships unchanged. It
+  needs Fabric API and fzzy-config, both already in the pack. Jaymo's Kingdoms ties it into the art trade (its bundled
+  pictures off, canvases from the easel, graffiti as vandalism).
+- Built; not played.
+
+## 0.37.81 (2026-12-23): Solmere, a hidden world to find (#4038)
+
+- **Solmere** is a new far world: a homeland of tall cities ringed by a wide sea, with big wild islands past it. The ground pulls half again as hard as home's, and its day lasts a day and a half of ours.
+- **It is on no chart at first.** Fly deep space and look hard enough: a faint light far past the others grows as you near it, and coming close puts it on your chart for good. A pod can go there once it is charted (the farthest trip there is). For now that is the only way to a chart; the rest come with its people. `/solmere chart <player>` (operators) gives one.
+- **Its homeland is Silveran666's Fantasy Universe map**, used with their permission. The pack doesn't carry it: the server fetches it once (104 MB, from their own CurseForge page) when somebody first flies in deep space, and Solmere's air stays closed until it's ready. `/solmere status` tells how far along it is, `/solmere fetch` tries again, `/solmere go` takes an operator there. Chests and valuable blocks are as built. Its villagers and monsters were left behind, so the cities stand empty until the next patch. Command blocks, spawners and open portals are taken out.
+- **Credits screen**: the makers of the maps in the pack are named first, each with a link.
+- For us: `power/zfighter/solmere`, `core/MapDownload` (the downloader Los Perrito had, now shared), `tools/gen_solmere.py`, `MapMakersCreditsMixin`, `texts/credits.json`, `docs/Hidden-World-Plan.md`.
+- Checked in a test world: the fetch from start to finish (22 seconds), all 12,381 finished chunks kept, the coast sloping into the new sea, the sea and islands. Not played: the look from space, the star map and the credits screen haven't been seen in the game. It wears home's picture in the sky until an artist draws its own.
+
+## 0.37.82 (2026-12-24): Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (#4041)
+
+- Andy's Immersive Aircraft picks (2026-12-23): iron parts "are forged through Tinkers or bought from steam town
+  tinkers, never made on the grid", and the biplane is cut. Each part is put together at the Tool Station (any metal
+  unless named):
+  - hull: a metal large plate, a wooden large plate and two logs;
+  - propeller: two metal large plates, a metal binding and a plank;
+  - bomb bay: two metal large plates, TNT and a wooden trapdoor;
+  - hull plating: three metal large plates and a hull;
+  - improved landing gear: a metal tough handle, a metal binding and two coal or charcoal;
+  - industrial gears: two metal bindings, a copper binding and a lever;
+  - steel boiler: two metal large plates, a boiler and a blast furnace;
+  - sturdy pipes: a metal tool handle, a copper tool handle and two copper ingots.
+- Their grid recipes, the biplane's and the old bamboo hopper's (two biplanes) are gone; Jaymo's Kingdoms gives the
+  hopper a recipe with two propellers.
+
+## 0.37.83 (2026-12-24): a gravity meteor carries its caster's mark (#4036)
+
+- The gravity meteor's falling rock now carries who called it down (`Oddities.by`), so Kingdoms' townsfolk can tie the
+  strike to the caster and name them in their talk. Built; not played.
+
+## 0.37.84 (2026-12-24): Solmere's people (#4043)
+
+- **The Solmeri** live in Solmere's cities: 200 health for an ordinary one, 400 for a warrior, 1,500 and a boss bar for the ruler. They all fly, hit far harder than a tyrant and shrug off blows. Only warriors and the ruler throw ki blasts. Children fly too, and nothing hurts them.
+- **They don't want you there.** You are told to leave, warned again, and attacked when your day is up. Hitting one, stealing (their gold, diamond and iron blocks, or what's in their chests, if one of them sees) or walking into the great castle sets them on you at once, until you leave Solmere or die. Three days away earns a new day.
+- **Duel a warrior** (talk to one) on open ground after a count of three. Win and you may stay as long as you like and enter the castle. Anyone who helps you spoils it.
+- **Beat the ruler** and the throne is yours: they kneel and serve you, and any goat horn calls three warriors out of the sky, until you blow it again. About every ten days a challenger gives you a day's notice, then comes for the throne wherever you are.
+- **Thrown through walls.** Anyone a Solmeri throws goes through walls, and breaks them, in any world (not with `mobGriefing` off).
+- **The dead stay dead.** Nobody takes a killed one's place, though a child is born in the homeland every ten days or so, and grows up in twenty.
+- Solmere has its own picture in the sky and on the star map.
+- For operators: `/solmere throne`, `/solmere challenger`.
+- For us: `power/zfighter/solmere` (`Solmeri`, `SolmereVisitors`, `SolmereDuel`, `SolmereThrone`, `SolmereTalk`), `WallBreak`, `solmere/homes.json`, `docs/Hidden-World-Plan.md`.
+
+## 0.37.85 (2026-12-24): Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (#4046)
+
+- The tunnel digger's iron drill is forged at the Tool Station like the other iron parts (two metal pick heads and a
+  metal plate, with an iron block), not crafted on the grid (`ToolBuilds`).
+- Cave-ins learn of machines (`CaveIns.machineMined`, called by Kingdoms): a block a tunnel digger mines can set the
+  roof shaking (a small chance per block, only under stone, never within six blocks of a roof already shaking), and it
+  comes down as a player's cave-in does.
+- Built; not played.
+
+## 0.37.86 (2026-12-24): Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (#4051)
+
+- Andy's Immersive Armors picks (2026-12-23). Conczin's Immersive Armors still ships unchanged; these are our hooks.
+- "Steam double jump" (ar3): the steampunk leggings' steam jet now goes on a fresh press of Jump of its own, in turn
+  with everything else that uses Jump in the air: the cloud in a bottle first, then the jet, then a power's second jump
+  (Wind's air hops after that) or a sorcerer's, one each and never two on a press. A press that a bullet jump, a
+  freerun cling or wall move, a late jump off an edge or a kick off a foe takes is left to that move, and in a flight,
+  on a web line, gliding or riding the jet keeps still. The boots' fall brake is kept as he made it. (`client/jump/
+  SteamThrustClient`, `client/compat/immersivearmors/SteamThrustMixin`)
+- Fixed: jumping in the air near a steam town guard in steampunk leggings made him hop on your screen (his leggings read
+  your Jump key for anyone wearing them). Now only the leggings you wear answer your key.
+- "Clock and compass" (ar2): the steampunk chestplate's clock and compass by the hotbar now slide and fade with Auto
+  HUD's hotbar instead of staying on screen. Without Auto HUD they show as before. (`client/compat/immersivearmors/
+  SteamGauges`)
+- Built; not played.
+
+## 0.37.87 (2026-12-24): the log snake bites when it's held, and tracks blood (#4040)
+
+- Kingdoms' new Log Snake joins the other snakes in both lists. Tags only; not played.
+
+## 0.37.88 (2026-12-24): deer breeds: four-legged bodies (#4040)
+
+- Kingdoms' four new deer breeds are tagged as four-legged for the body powers read. Built; not played.
+
+## 0.37.89 (2026-12-24): harpy and Philippine eagles: winged bodies (#4040)
+
+- Kingdoms' two new eagles are tagged as flyers for the body powers read. Built; not played.
+
+## 0.37.90 (2026-12-24): The Solmeri are proud of their golden arms (#4048)
+
+- Two Solmeri who pass each other near you now and then hold out their arms. The one with more gold says something about it, and the other
+  looks away or picks a quarrel (in words only). Children show their hands off to you.
+- Anyone with broken plates complains about it, often, until the next day (Andy: "they complain often about broken plates").
+- You can say something kind about their arms when you talk to them. They catch the light, and what they answer depends on how far up the
+  gold goes. A warrior who beats you in a duel is pleased with theirs too.
+- `SolmereArms` (new), `SolmereTalk`, `Solmeri`, `SolmereDuel`. The power itself is in Kingdoms (`Gravitas`).
+- Built; not played.
+
+## 0.37.91 (2026-12-24): Your own golden arms: throws, carrying, ki and a longer pack (#4054)
+
+- With Gravitas (from the throne of Solmere) whoever you throw goes through walls, one at the hands and up to four at the shoulder, and
+  you throw people almost twice as hard.
+- Nobody and nothing you carry or drag slows you. You have one more row of slots of your own: under the backpack's when you wear one, or by
+  itself on the backpack key. What is in it drops where you die.
+- Heavy ground (Rustfall, a gravity machine) no longer slows you.
+- Ki costs you twice as much, and blasts do half the harm.
+- A duel won against a Solmeri warrior counts towards your arms.
+- `StrongRow` (new), `SolmereArms`, `Carry`, `Backpack`, `WallBreak`, `ZFighterImpact`.
+- Built; not played.
+
+## 0.37.92 (2026-12-24): Solmeri-born: at home on Solmere (#4055)
+
+- A player born Solmeri may stay on Solmere and enter the castle from the start; the throne still has to be won.
+- The Solmeri start wakes you in the great city, with a compass to where pods come down.
+- A kind word about a Solmeri's arms goes to their heart.
+- `ZFighterStarts`, `SolmereVisitors`, `SolmereArms`, `Solmeri`.
+
+## 0.37.93 (2026-12-24): Far worlds turn in step with their own day (#4057)
+
+- **Fixed: Rustfall, Glacia and Solmere drifting** (`Solar.ownClock`). In deep space these worlds were turned by home's clock, but their ground runs on its own clock, which moves on when someone sleeps there. After a night's sleep there, the side facing the sun in deep space no longer matched the time of day on the ground. Deep space now turns them by their own clock, both the painted pictures and the real land.
+- Compile-checked. Not played.
+
+## 0.37.94 (2026-12-24): The Solmeri come to test you, and measure arms with you (#4058)
+
+- About every twenty days a Solmeri warrior comes out of the sky to a player with golden arms. Fight them: a win counts as one over any
+  Solmeri warrior, a loss sets your arms back a step for a day. Turn them away, or leave them waiting, and Solmere talks about it.
+- Ask any grown Solmeri to measure arms, once you have the gold too. Whoever's climbs further wins it, and the other has an excuse.
+- Island-born Solmeri wake on a wild island past the ring of sea. The city lets them in and is rude about it.
+- `/solmere tester` brings one now.
+- `SolmereTesters` (new), `SolmereDuel`, `SolmereArms`, `SolmereTalk`, `SolmereVisitors`, `SolmereThrone`, `Solmere`, `ZFighterStarts`.
+- Built, with game tests; not played.
+
+## 0.37.95 (2026-12-24): The worlds go round the sun (#4061)
+
+- **Deep space is laid out round the sun** (`Solar.mapPlace`, `SpaceFlight.planet`, Andy: "Sun at the middle"). It's the star map, 30 blocks to a pixel. Home, Cinder, Rustfall, Glacia and the blue giant go round the sun at Kepler's speeds, ten times faster than real (Andy: "Faster, to see it"). Home takes 8.4 days, Cinder 3.6, Rustfall 13.8, Glacia 19.3 and the giant 24.5. Home moves about one block a second, and the way up out of home goes with it. The Pale Moon goes round home and the Verdant World round its giant, as before. The Maw, the Hollow, the Black Reef and Solmere hold still against the sun (Andy: "Still against the sun").
+- **The sun is a place.** It stands in the middle of deep space, bigger the nearer you fly. Every world is lit from where it is. Within 360 blocks it burns anyone without ki or a sealed suit to shell them, and within 160 blocks its light throws you back. Pods steer round it and bounce off it.
+- **The lights in home's sky wander** (`Solar.skyRa`). Each world's light, the telescope's aim and the stargazer's hint follow where it is on its orbit. Cinder swaps between evening star and morning star every 6.2 days. A world can now sit "under the world this season" for real.
+- **Fuel follows the distance** (`ZFighterSpace.cost`, Andy: "Real distance and fuel"). A trip's fuel is its old cost, scaled by how far apart the two ends are now against their average. For example Rustfall costs 1 to 4 and the Black Reef 4 to 10, never under 1 or over a full tank. The Pale Moon trip and the giant's hop keep their cost.
+- **Pods aim ahead**: a crossing flies to where the world will be when a cruise gets there, not where it was at lift-off.
+- Built, and the orbit maths checked by a script: every light starts at its old place, Cinder stays within 34 degrees of the sun, and the distances and costs match the ranges above. Not played. A player who logged out in deep space comes back where they were, but home has moved on and the old way up sits near the sun.
+
+## 0.37.96 (2026-12-24): Solmere, part 3 - they come to conquer (their people) (#4063)
+
+- **Their soldiers** (`SolmereCampaign`): a warrior of 400 health and five ordinary Solmeri, flown, fought with and talked to like
+  any of their people. They go through a wall when there is no other way. Most of those they strike down are knocked cold, not
+  killed. The warrior yields at a fifth of their health. Kingdoms' `SolmereConquests` decides when and where they come.
+- **Ruling them**: with the throne on Solmere, the ruler there asks you about each kingdom held before you. Keep it and what it
+  pays is yours to fetch, or free it.
+- **The letter** (`SolmereLetter`): what became of it (read aloud, kept quiet, burnt) changes how they come. The quest that sets it
+  is on its way in another change; until then `/solmere letter <fate>` sets it. Read aloud: three come instead of six, half as
+  often, and one who won't go along finds you two days before a ship, names the kingdom, and stays to fight if you ask.
+- **A star chart for Solmere**: from the one who sat on a kingdom you freed. It uses the Pale Moon chart's picture for now.
+- The other raiders from space leave a kingdom alone while the Solmeri are over it.
+- Game tests cover the raid with a player there. Not played in the full pack; the one who warns you has not been seen in a world.
+
+## 0.37.97 (2026-12-24): The Unanswered Letter: the way to Solmere, and three endings (#4062)
+
+- Once you know where the old table points, motes drift toward Solmere in deep space, not quite straight, until it is on your map.
+- Carry the letter and the Solmeri hear you out: no day is counted, the castle is open, and only striking one of them turns them on you.
+- Show the ruler the seal, then read it aloud outside to whoever gathers, give it to them, or burn it unread. Any of the three gives leave
+  to stay, and leaves you something to keep. Only a reading tells the Solmeri the truth, and they speak of it afterwards.
+- `SolmereHearing`, which sets `SolmereLetter`, with hooks in `SolmereTalk`, `SolmereVisitors`, `Solmeri` and `ZFighterTales`.
+- Built, with a game test of the endings and a reading; not played.
+
+## 0.37.98 (2026-12-24): Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (#4064)
+
+- **Frostbite shows on the body**: every stack crusts whoever has it in ice (players and mobs), thicker the more there
+  are, falling away as they thaw. Drawn by Kitchen, so it needs Kitchen loaded.
+- **Snow mode piles up**: Frost Breath, Ice Shards and the frozen gaze lay snow on whoever they hit. Slower hands, then
+  slower feet, then no jumping, then iced over, then frozen solid in a block of ice. It never hurts and never kills.
+  Bosses are coated and slowed, never frozen solid. The frozen break out by the struggle keys; mobs work free by themselves.
+- **Snow in the eyes** covers a player's screen until they shake their head, instead of Blindness. Mobs hit in the eyes
+  are still blinded.
+- **Hold V in Snow mode** and snowballs keep flying from alternate hands after the fan of five, costing hunger.
+- **Flash Freeze packs thicker**: snow and shards that hit the shell hold them longer, up to twice as long. Anyone else
+  punching it breaks it sooner, and so does fire. Ice shards also pack someone frozen solid by snow.
+- Rime (Xenoform) gets the ice on the body and the thicker shells. It has no Snow mode, so no barrage.
+- `KitchenSnow`, `CryoBarrage`, `CryoFrostbite`, `CryoBreath`, `CryoShards`, `CryoPicks`, `CryoFlashFreeze`. Game tests in
+  Kingdoms' `SnowPlayTests`. Not played: how the ice looks on bodies, the barrage's pace and the head shake need a look.
+
+## 0.37.99 (2026-12-24): Solmeri raiders break in through a roof (#4064)
+
+- A Solmeri raider stopped by a roof or a floor on the way to someone's throne now breaks down through it. Before, they broke at the wall beside them and could stand on the roof for good.
+
+## 0.38.0 (2026-12-24): Cryokinesis' giant ball, and snow to draw on (#4066)
+
+- Hold Sneak + R: snow gathers into a ball over your head and grows while you hold, 1 block across at a fresh awakening up to 5 at Paragon, 8 in your Blizzard. Let go to throw it. A quick Sneak + R keeps it up instead: then R throws it and Sneak + R sets it down.
+- Ice mode packs it hard: it hurts by its size, smashes glass, lays Frostbite and, from 3 blocks across, freezes solid whoever it hits. In Snow mode it never hurts: it swallows people and rolls on with them. Sneak + R at a loose ball picks it up, with whoever is in it. On the light road a foe downed inside is taken alive.
+- Skate into a ball on the Ice Slide and it rolls on ahead of you, growing.
+- Friends who sneak and right-click you empty-handed, and companions close by, make the ball bigger and the throw harder.
+- Snow lying within a few blocks is pulled up into the shards, the ice ball and the giant ball, which come out bigger and sooner for it. Standing in snow, every Cryokinesis wait runs a quarter faster. With no snow about, the giant ball costs more hunger in a hot land and much more in the Nether.
+- Rime has the giant ball on Sneak + V, and draws on snow too.
+
+## 0.38.1 (2026-12-24): Cryokinesis wakes snowmen (#4067)
+
+- Sneak + Z wakes the snowman you're looking at, no pumpkin needed. With none there, one stands up out of the snow lying round you.
+- It follows you and fights what you fight, throwing ice shards, or snowballs in Snow mode. It never turns on you, your friends or your pets. One at a fresh awakening, three at Paragon.
+- It lasts where snow lies. Anywhere else it slowly melts: three minutes, one in a hot land, twenty seconds in the Nether.
+- Riding one, you gather its big snowball twice as fast, and Sneak + R puts another ball under it.
+- Your Blizzard raises two to four of its own. They go when it does.
+- Rime has the snowmen too: Sneak + tap Z, and Sneak + V when riding.
+
+## 0.38.2 (2026-12-24): Cryokinesis: clashes, avalanches and tracks (#4068)
+
+- A giant snowball or an Ice Throw can lock in the air with something big coming at you: another ball, a ki blast, a fireball, a cannonball or a siege stone. Push with W, A, S and D; the winner's flies on at the other.
+- The Ice Throw really flies now, and hits when it gets there.
+- Frost Breath joins beam clashes against Wind Whistle, Smoke Jet, ki waves and spell beams. Mash its key. Win and they're frozen through, or only buried in snow in Snow mode.
+- Sprint + X on a snowy slope brings the snow above you down as an avalanche, once every ability is learned. It parts round you and passes your friends. It shares the Ice Wall's wait.
+- Your Blizzard's snow drifts, deepest behind walls, and near a snowy slope it sets off an avalanche away from you.
+- Ice Slide packs a track in snow. You're faster on packed snow and on your own track, and anyone else hurrying over it slips. Sneak to cross safely.
+- Lying in a snow angel while freezing counts toward Cryokinesis' calling.
+- Rime has all of it too. Its avalanche is Sprint + B.
+
+## 0.38.3 (2026-12-24): Cryokinesis among townsfolk (#4069)
+
+- Snow mode's snow is play to children and good-natured townsfolk: they aren't slowed, and may throw back. The rest grumble.
+- Townsfolk gifted with Cryokinesis make a little snow for children out of season, and freeze people solid in a snowball fight as you do in Snow mode.
+- A snowball to the head never puts anyone down, however big. Before, a big one could.
+- Snow golems and snowmen melt or fall apart when they die. Before, they could lie wounded first.
+
+## 0.38.4 (2026-12-24): The One Who Came Down - Dob, his sister and the man who trained them (#4070)
+
+- `SolmereCameDown`: the fight in the field (Dob and the player against Ilvane and Orrend, 400 health each; everyone is out of it at a
+  quarter and nobody dies) and what follows each ending.
+- If he stays he lives by the wall, his golden arms out, and fights whoever attacks the town; nothing but a player can kill him.
+- He teaches the player who helped him one throw: anyone they throw by hand goes half as hard again, and through one wall.
+- Handing him over earns leave to stay on Solmere. Handed over or lost, he is met there beside another door; hidden, his sister is
+  met there; if the two were beaten, both of them.
+- Game tests are in Kingdoms. Not played; the throw and the meetings on Solmere have no test.
+
+## 0.38.5 (2026-12-24): The Child Who Fell - Tavi, her mother and the warriors who meet you (#4072)
+
+- `SolmereChild`: Tavi rides on the back of whoever takes her home (beside them in a pod). Nothing hurts her, nobody on Solmere strikes the
+  player while she is there, and their day as a visitor waits until she is home.
+- Three warriors meet them when they come down, and she picks one up. Gold motes lead to her mother's door, white ones to the gate.
+- Taken to her mother, she earns the player leave to stay and flies to them whenever they visit. Left at the gate, she is met by a door.
+- If she stayed on the farm she grows up there in 20 days; she can't be hurt and never fights.
+- `Perch.BACK`: a child on a player's back, which no blow and no key shakes off.
+- Game tests are in Kingdoms. Not played; the flight, the pod and everything that needs Solmere's map have no test.
+
+## 0.38.6 (2026-12-24): credits: baranhan, for Solmeri flight (#4075)
+
+- The credits screen names baranhan for Solmeri flight, ported from their Viltrumite Flight with their permission.
+
+## 0.38.7 (2026-12-24): throwing sticks lodge, fairies in candy caves (#4065)
+
+- A thrown throwing stick stays in whatever it hits (`armory/Lodged`), as knives and hatchets do.
+- Pink fairies also come out in Alex's candy caves at night (`Fairies`). One caught, or let out of her bottle, carries a tag Jaymo's
+  Kingdoms reads for its pink castle, and the others there flee (`PinkFairy`).
+- TryzzMC and FALLStudios are on the credits screen for the seven castles Kingdoms places.
+
+## 0.38.8 (2026-12-24): The Ones Who Carved the Sea - Harrod, the drowned street and the bell (#4078)
+
+- Harrod sits on Solmere's north shore with his feet in the sea. Whoever has leave to stay, or was born Solmeri, can hear him out.
+- `SolmereStreet`: a street cut into the sea floor off that shore, with gold handprints on its walls, two houses that still hold air, and a
+  bell on the last landing.
+- `SolmereBell`: whoever has the bell sinks when they stop swimming. It is taken over the sea to the island-born with Harrod on the
+  player's back, hung in the city's square, or left by his bed. A few days later he is dead, and people talk by what was done.
+- Rewards: a hunter of the island-born joins against great beasts near the far shore, or Harrod's pick (netherite, Efficiency IV,
+  Unbreaking III).
+- Someone grown sits lower on a player's back than a child does (`Perch`).
+- Game tests are in Kingdoms. Not played; the shore, the way across and the finding of the far shore need Solmere's map and have no test.
+
+## 0.38.9 (2026-12-24): the Judge's palace, and Rustfall's factory (#4074)
+
+- In a world where nobody has been to the afterlife yet, the dead wake in Silveran666's white palace in the high sky
+  (`ZFighterAfterlife`), with the Judge, the ring, the master and the teller in its hall. The living can see it from outside but
+  are put back out if they get under its roof. Worlds that already have the holystone island keep it.
+- **The Iron-Master's factory** on Rustfall (`RustFactory`): eight of his machines still walk it and one foreman, a war mech with a
+  bar, runs it. They come once per factory. Its chests hold the best salvage on the planet.
+- A mech can go without a boss bar and carry its own name (`FutureMech`).
+- Silveran666, VarunaLLC and Chloriz are on the credits screen for the new castles.
+- Not played.
+
+## 0.38.10 (2026-12-24): Honor City on the credits screen (#4077)
+
+- Silveran666 is credited for Honor City on the credits screen.
+
+## 0.38.11 (2026-12-24): credits: Honor City's harbours (#4094)
+
+- Nevas Buildings (Syphon) is named in the credits screen beside Silveran666 for Honor City.
+
+## 0.38.12 (2026-12-24): Wind: Call the Storm (#4089)
+
+- **Call the Storm** (Andy's pick from Integrated Superheroes' weather control, our own code): in the Tempest mode, Sneak + B
+  pulls a real thunderstorm over the spot you aim at, up to 64 blocks off. It comes in half gathered, sits there for two
+  minutes without drifting, and rains (or snows, in a cold land) and strikes lightning as any storm does. Three minutes'
+  cooldown and a good bite of hunger. It needs open sky over the spot, the Overworld or Solmere, and room in the sky; it does
+  nothing without Jaymo's Kingdoms.
+- Call Lightning (Stormbound B) now also works under a storm cell's thunder, not only in vanilla's thunderstorms, so it works
+  under a storm you called.
+- Code: `WindCallStorm`, `WindPower` (Zephyr's key), `WindModes#callLightning`; Kingdoms `Storms#over` now puts the cell in
+  the world it's called in. Built by CI; not played.
+
+## 0.38.13 (2026-12-24): Throw a friend at a foe (#4090)
+
+- **Throw a friend** (Andy's pick from Integrated Superheroes, our own code): crouch as a friend's grapple reaches you and
+  you're taken up willing instead of grabbed. They can throw you (Sneak + use, as any throw) half again as far as anyone
+  else, and the first creature you reach in flight takes your weight as a heavy blow (more the faster you fly) and is
+  knocked on. The fall and any wall don't hurt you. A Z Fighter's or a Solmeri's fists throw harder, so their friends hit
+  harder. Mash Sneak to get down, as from any hold.
+- Code: `FriendThrow`, `Seize` (willing hold and throw). Built by CI; not played.
+
+## 0.38.14 (2026-12-24): Smoke: wholly smoke seeps through walls (#4092)
+
+- **Through walls** (Andy's pick from Integrated Superheroes' phasing: "give it to smoke"): turned wholly to smoke in Vapour
+  Form (fully mastered, Shift while flying), you now seep through solid walls as well as doors, fences and slabs. Everything
+  from your feet up passes; the ground under you, bedrock and barriers don't. It's a held breath: five seconds inside walls
+  at most, coming back as you spend time in the open (a second's worth before you can go in again). If it runs out inside a
+  wall, you're pushed up out of it.
+- Code: `SmokeSeep` (the breath, synced as `smoke_seeping`), `SmokeSeepMixin`. Built by CI; not played.
+
+## 0.38.15 (2026-12-24): Rubber-folk: slingshot and parachute (#4093)
+
+- **Slingshot** (Andy's pick from Integrated Superheroes, our own code): a Rubber-folk who crouches and keeps still on the
+  ground is drawn back like a band after a moment (a squelch and slime). Press Jump and you're flung along your look, harder
+  the longer you held. Hold Jump as you land to bounce on, as the pogo always did.
+- **Parachute**: falling, hold Sneak and Jump together and you stretch into a canopy. You drift down slowly, steer where you
+  look and land softly however far you fell. (Jump alone still bounces you as you land.)
+- The pogo bounce is as it was. For every Rubber-folk, as the bounce is.
+- Code: `RubberShapesClient` (your own client moves you), `RubberRules#chuting`, `NanoServer` (no fall damage under the
+  canopy). Built by CI; not played.
+
+## 0.38.16 (2026-12-24): The ape's last stand, and wild apes in the Verdant World (#4095)
+
+- **Last stand** (Andy's pick from Integrated Superheroes, our own code): a blow that would down or kill a Warrior-born
+  throws them into the Great Ape instead, once a day, whatever the moon. It holds a minute, then ends as the moon's ape
+  does. A wrapped tail tears loose for it; a cut tail can't turn. Z Fighters steer theirs as ever; one with no Z Fighter
+  power is the wild ape. It comes after the last hold and beside Kingdoms' Last Stand, and a blast that blows you apart or
+  a cut in half still ends you.
+- **Wild apes in the Verdant World** (Andy: "great apes that rarely walk the verdant world. they dont turn back into MCA
+  until defeated, then will thank you, but will run away after"): now and then a Warrior-born villager is found out there
+  as the wild Great Ape, two at most in the world. No moon or daylight shrinks it. Bring it down with blows to the legs or
+  wear it down to a quarter of its health (a killing blow only beats it), and it shrinks back, thanks you and runs for the
+  trees, gone once no one sees it. With Kingdoms and MCA it's an MCA villager of no settlement.
+- Code: Powers `ApeLastStand`, `VerdantApes`, `VillagerApe`, `ZFighterLineage`, `Downed#finishing`; Kingdoms
+  `ZFighterFolk#wildApe`. Built by CI; not played.
+
+## 0.38.17 (2026-12-24): Polestar: Pin and Ride (#4098)
+
+- Andy's metal mastery pick from Integrated Superheroes, built into Polestar (his choice; our own code). Polestar already
+  pulls what wears iron and lifts iron blocks, and Gravity's Tear Loose takes metal out of hands, so these are the two
+  moves that were missing:
+  - **Pin** (sneak + R): whatever wears iron in front of you (Pull's reach and aim) is pressed flat to the ground and
+    held there, two seconds and one more for each piece of iron it wears. 8 second cooldown.
+  - **Ride** (sneak + V while holding a lifted block): the iron block goes under your feet and carries you where you look,
+    climbing or diving with your look. Sneak + V again, or landing and stopping, drops it. No fall damage while riding.
+- Plain R and V work as before. The Lodestar ultimate is unchanged.
+- Code: `Polestar`; lang in `xenoform.json` and `power_controls.json`. Built by CI; not played.
+
+## 0.38.18 (2026-12-24): Solmeri blood never takes a power (#4100)
+
+- **Never a power** (Andy's picks, 2026-12-24): a player born with the Solmeri blood never gets a power. No awakening counts down, no affinity is offered, and no calling, deed or dream reaches them. A sealed phial, a tuning fork, a power trade or a wish is turned away with a line ("It reaches for you and finds nothing to hold. The Solmeri blood has never needed such things."), and the phial or earring is not used up. A wish for a power gives levels instead. `core.HeavyBlood`, checked in `Powers.set` and `Powers.awakenAs`.
+- **But the band**: the Xeno-Band still closes on them and makes them a Xenoform, the one power they can have, and only from the band. Symbiotes still bond with them as with anyone without the Web power; the Web itself never comes.
+- No dream comes either: a spirit bloom is left uneaten. Villagers of the blood (children of a Solmeri) are never gifted a power (`Gifted.give`).
+- A gamemaster's `/power set`, `/power awaken` and the test unlock still give anything.
+- The powers screen, with no power, tells one of the blood that none will come and that the Solmeri laugh at the word, and shows how far their gold reaches.
+- **The Solmeri throw no more ki blasts**: none of them, warriors and ruler included (`Solmeri.fight`).
+- **Ask them about powers**: a new question for the Solmeri, "Do any of you have powers?", which they scoff at (`SolmereTalk`).
+- A player who wins the throne without the blood keeps the power they have; the blood is only theirs from their next life.
+- Built; not played.
+
+## 0.38.19 (2026-12-24): Solmeri blood: the Gravitas moves (#4101)
+
+- **Eight moves in place of a power** (Andy's picks, 2026-12-24): one born to the Solmeri blood has the Gravitas moves on the ability keys, after baranhan's Viltrumite (ported with their leave): Sonic Punch, Dash, Grab and Carry, Barrage, Lethal Chop, Super Speed, Thunderclap and Sky Breaker. Block and Target Lock are left out, as we have our own.
+- **Eight slots**: R, G, V and B, and Sneak with each. The new **Gravitas** page of the powers screen (H) shows them: click a slot for the next move you know, right-click to empty it. A move just learned goes into the first empty slot.
+- **Learned as you go**, the way a power's abilities come: Sonic Punch from the start, then one more each time enough is earned (a point a minute with the blood, more while you use your moves, at Mastery's pace). A move only comes once the gold reaches far enough up the arm: hands Sonic Punch, Dash and Grab; half the forearm Barrage and Lethal Chop; the forearm Super Speed; the whole arm Thunderclap; over the shoulder Sky Breaker. Andy didn't place Grab, so it is at the hands.
+- **A tenth as strong at first**: each move grows each time it lands (at most once every 10 seconds), to full after 100 landings. Full is half of Viltrumite's numbers (a base blow of 9.5: Sonic Punch 19, up to 47.5 at full flight speed; Sky Breaker up to 76 fully built). Reach and throw start at 40% and grow too; the hardest block a move breaks is 10 times its strength (obsidian never, nothing that holds anything, only where you could dig by hand).
+- Sonic Punch throws everyone in a cone and breaks the nearest blocks; Dash goes through people and the blocks it can; Grab picks up anyone short of a giant into your arms (our carry), and the key again throws them; Barrage is held, up to 4 seconds; Lethal Chop cuts everyone in front and opens a bleeding wound where no armour covers it; Super Speed toggles very fast ground running (not in flight); Thunderclap sends a wave along the ground that tears it up, throws people high and leaves them slowed and weak; Sky Breaker is held to draw people up in front of you, then an uppercut throws them high through any guard. Anyone thrown hard slams into the next wall, and through it if your gold is strong enough.
+- **The Solmeri use them** in fights in place of blasts: the moves their gold has reached, an ordinary one up to three, a warrior five, the ruler all. Not Grab or Super Speed. Their blocks only break with mobGriefing on.
+- Only the blood: a throne winner keeps their own power, and a Solmeri with the Xeno-Band on has the band's power instead.
+- `/unlockall` on one of the blood learns every move at full strength; the gold still has to reach each.
+- `mortal.gravitas` (`GravitasMove`, `GravitasKit`, `GravitasActs`), `PowerScreen` (Gravitas tab), `Solmeri.fight`. Credit: baranhan.
+- Built; not played.
+
+## 0.38.20 (2026-12-24): Perfect dodges pay back stamina, and an optional health bar for the locked foe (#4102)
+
+From the INFERNO devlogs Andy shared (melee, magic casting, dual wielding), ideas only.
+- **The foe you're locked on to** can show their name and health (off by default; Settings page, HUD, "Locked foe's
+  health") at the top of the screen, over their posture bar
+  (`PostureBar`). What a blow just took stays pale for a moment, then drains; a killing blow empties the bar before it
+  goes. A foe with a boss bar keeps to that one. The posture bar is now
+  in the HUD's top zone, so it no longer lies over boss bars or the awareness eye, and `/hudmove` can move it.
+- **A perfect dodge gives back the stamina it cost** (`Dodge.payBack`), as well as readying the dodge counter. What came
+  back glows gold on the stamina bar.
+- **The stamina bar** leaves a pale trail for what a dodge or a blow just took (`FeathersHud`).
+
+Not tested in game.
+
+## 0.38.21 (2026-12-24): Solmeri blood: lodestones (#4104)
+
+- **Lodestones** (Andy's picks, 2026-12-24): one in twenty of those born to the Solmeri blood, players and Solmeri alike, is born with all of Polestar's kit beside the Gravitas moves. The moves go in the same eight slots on the Gravitas page, known from birth and as strong as the alien's (they don't start weak or need learning). Pull, Repel, Lift and Field start on Sneak with R, G, V and B; Pin and Ride can be put in from the page (click a slot: the Gravitas moves you know, then Polestar's, then nothing).
+- The moves are the Xeno-Band's own Polestar code: Pull drags iron-wearers to you, Pin presses them flat, Repel throws back everything iron and turns arrows, Lift tears an iron block out of the world and throws it, Ride carries you on an iron block (press once to tear it up, again to ride, again to step off), Field (held) turns arrows round. Nothing of the band's charge is spent.
+- **Over the shoulder** they grow into Lodestar's: Great Pull, Shock Repel, Triple Lift and Bastion Field, and **C** is the Pole (6 seconds of dragging every iron-wearer in and holding them, then throwing them all out; C again throws early; 30 s cooldown). Pin and Ride stay Polestar's, since Lodestar has none. Before the shoulder, C says the Pole waits.
+- Everything a lodestone holds is let go (blocks back into the world, riders dropped) when the Xeno-Band goes on, at death, on leaving, and when the gold reaches the shoulder.
+- **Solmeri lodestones fight with it** as a player would: armoured foes pulled in from afar and thrown back up close, iron blocks torn out of walls and thrown (only with mobGriefing on), arrows turned round while they fight; over the shoulder, Lodestar's numbers and the Pole. They don't Pin or Ride.
+- The Solmeri respect it, but it does not count for pride: a new question, "Some of you have red bands through the gold.", gets answers like "it is not Gravitas, and it is nothing to hold your arms out over."
+- `mortal.gravitas` (`LodeMove`, `Lodestones`; `GravitasKit` slots), `Polestar.act` (Polestar's keys with Sneak passed in), `Powers.ultimate` and the client's C for the blood, `PowerScreen` (Gravitas page), `SolmereArms.lodestone`, `SolmereTalk`, `Solmeri.fight`.
+- Built; not played.
+
+## 0.38.22 (2026-12-24): Every symbiote host swings and fights on the tendrils (#4105)
+
+- **Swinging** (Andy, 2026-12-24: "they can still use the tendrils for webswinging and combat despite not having web, like all hosts should"): anyone a symbiote has bonded with, with the tendrils out, now swings on them with R and G as a web slinger swings on webs, whether or not they have the Web. A tendril still grabs what's under the crosshair first, and Sneak at a wall still tears a chunk loose; otherwise the key swings. The line is the symbiote's black cord. Draw the tendrils in (or lose the symbiote) and the lines let go.
+- Only the swing and the flight off it come with it: none of the web slinger's own movement (web wings, zips, the spring, swing tricks). No web shooters are needed or used.
+- **The tendrils' suit moves** are every host's too now: Grind, Tempest, the feeding lunge and the stilts. Before, only a web slinger with a symbiote had them. The tendril grabs, throws, tears and combos already worked for every host.
+- The server's movement check leaves a host alone while they swing, just off a swing, or hauled by Grind or the lunge.
+- Applies to the Solmeri blood too (Andy's pick), and to any other powerless or other-power host.
+- `WebPower.onSwing`/`hostTick`/`tickLines`, `WebSwing.hostTick`, `WebPowerClient`, `WebSymbioteInfection`, `WebGrind`/`WebTempest`/`WebLunge`/`WebStilts`, `WebSuitMovesClient`, `WebShooters.blocked`, `WebLineRenderer`, the movement check mixin and `Ledge`.
+- Built; not played.
+
+## 0.38.23 (2026-12-24): our own Tinkers' remake gives way to the real one (#4107)
+
+- **Tools, tables, smeltery and foundry are Tinkers' own now** (Jaymo's Tinkering). Our remake of them is gone, with its
+  blocks and items; things of its kind in an old world are lost.
+- **Tinkers' modifiers, no enchanting** on tools, and no more tool levels. The Armory's and WeaponMod's forged weapons
+  keep their grades but no longer take modifiers.
+- **Ours, on top of theirs:** forging at the anvil (grades, quenching, botching, hot metal, tongs, blueprints, realm
+  patterns and steels), crude stone tools with their lashing, the pike and the box crossbow, weapon heads, and our metals
+  as materials: silver steel, star metal, bog iron, null iron, glimmer, the far worlds' six, dragon bone and deep tooth.
+- **The books have our chapters**: Crude Tools, Forging, Dangers of the Forge and Town Smelteries.
+- Every metal still melts except netherite. Ancient debris and scrap melt, because Tinkers' manyullyn needs them.
+- Fire Resistance and Emberborn blood spare you a hot smeltery's walls, as they do a kiln's.
+- Tinkers' fishing rod casts like the others: hold to draw back, let go to throw. A metal limb makes a sea rod; a limb and
+  hook that take the heat fish lava. The tooltip says which.
+- Buckets of molten metal burn bare hands, like lava.
+- Tinkers' weapons swing with the pack's combos, the swasher and the melting pan too.
+- `Tinkering`, `ToolStats`, `TinkerMaterial`, `smeltery/Melting`, `smeltery/PackMelting`, `recipe/PackAssembly`,
+  `client/tinkering/PackPages`, `TinkerRodCastMixin`; docs/Tinkering.md.
+- Game tests and a cloud play test; not played on a real machine.
+
+## 0.38.24 (2026-12-24): the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (#4108)
+
+- **Joining works again from Prism**: both mods were on the Deck's server but missing from the auto-updating pack, so joining failed with "Received 76 registry entries that are unknown to this client".
+- `packwizList` and `profileMods` (`build.gradle`) didn't depend on `buildImmersiveAircraft` and `buildImmersiveMachinery`: on a clean checkout the jars weren't there yet, and an empty file tree is no error.
+
+## 0.38.25 (2026-12-25): The game starts again with Immersive Aircraft in (#4109)
+
+- **Every client crashed at start-up** with Immersive Aircraft in the pack: its camera hook asked for a timer that Minecraft 26.3 no longer passes there. It reads the game's own timer now, so the view still tips with the aircraft in first person.
+- `ports/immersive-aircraft` (`GameRendererMixin`), now 1.7.0-26.3-jaymo.2.
+- A test client started with both Immersive mods, applied every one of their hooks, and rode each aircraft and machine once on the ground in third person. Not flown, and not started with the rest of the pack.
+
+## 0.38.26 (2026-12-25): Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (#4112)
+
+- **Solmere whole**: worlds in deep space that only have a painted picture (Solmere, the Blue Giant, the Black Reef, a far world before its map comes) are drawn as whole balls, the picture on the face and mirrored round the back, turning with their day. The picture used to slide across a flat disc, and half way round its empty corners met in the middle, so Solmere showed cut in half (HighSkyClient.ball).
+- **Planets swell as you close on them**: the last stretch to a world is drawn shortened (off² / (off + 4 radii)), so Solmere 49 blocks off fills about 135° of view instead of 77°. Far off a world looks about as far as it is, and it touches you where you cross into its air. Home, its clouds, its air glow, its city lights and the HUD bracket all follow (HighSkyClient.seenTo, SpaceFlightClient).
+- **Higher atmosphere**: the high sky is 384 tall (was 192), with the Aether's sky and fog. Overhead darkens to space over the first 160 blocks while the stars come out. The planet below replaces the Aether's islands from 112 blocks up, over 80 more, and orbit starts at 256. Most likely needs a new world.
+- **No flicker at the planet's edge** under the high sky: tiles across its edge are cut to it, where before they were squashed onto it and overlapped (HighSkyClient.planet, clipToLimb).
+- **Nothing shows through home or the other worlds**: home seen from deep space flickered with stripes and squares, and the stars, the sun and the worlds behind it showed through. Everything was drawn see-through, and the game blends see-through layers by guessing from depth how much of each shows. Whole worlds (home's land, the far worlds, the painted balls, the planet below once it's fully there) are drawn solid now; the air, clouds, lights and a world still fading in stay see-through (HighSkyClient).
+- Built; not played.
+
+## 0.38.27 (2026-12-25): Swinging a weapon in first person no longer crashes the game (#4116)
+
+- **Crash**: a blow drawn across the view and First-person Model kept asking each other about the held weapon until the
+  game ran out of room and closed. It could happen on any armed blow in first person in combat mode.
+
+## 0.38.28 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Powers version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+- **Updates**: Prism now waits for the Deck. A new version reaches your game when the server gets it, not when it's merged,
+  so your game is never ahead of the server.
+
+## 0.38.29 (2026-12-25): combat rebuild, step 0 - the old fight out, Better Combat dropped (#4118)
+
+- Andy (2026-12-25): "COMBAT IS ALL DISJOINTED ... can we rebuild it ground up? do every feature works standalone?" The
+  old fight comes out whole so the new one can be built from nothing on one core, each feature a module with its own
+  on/off. Until the new core lands (step 1: real blade hits and clashes, Cleave's animations, the greatsword), **fighting
+  is vanilla's**: a click is vanilla's swing and hit.
+- **Out**: the strings, steering and the Within editor; guards, guard lines, blocks, parries, ripostes and the guard key's
+  weapon guard; clashes, binds, feints, master strikes; dodges, rolls, dashes and the backdash; hit stop, hit weight,
+  stagger, posture and poise pips; flourish; boxing styles and their moves (the fist gear and Crushing stay); grapples;
+  executions, takedowns, finishers and the execution camera (downed stays till its own step); the air combo, falling
+  attacks and the enemy step; the swing arcs; the Within's dummies, rack, shadow and foes (the Within itself stays);
+  the powers' takedowns, executions and string move sets (Web, Chrono, Z Fighter, Ape, bayonet clashes).
+- **Better Combat** leaves the pack (Andy: "Drop it, keep the animation library"); the profile removes it on update.
+  Player Animation Library stays. Its 285 weapon files went with it; the warhammer's smash is WeaponMod's own again.
+- **Kept**: combat mode, now the first module of the new fight (`fight/FightMode`, client `fight/FightModeClient`: Caps
+  Lock, a hit, the wheel's slot, Tab to end it), switched off in `config/jaymospowers/fight.properties` (`combat_mode`);
+  the items the old code registered (netherite shield and its renderer, the bronze round shield's renderer, the fist
+  gear and the Crushing enchantment: `boxing/BoxingKit`, `gear/shield/NetheriteShield`); how armour meets a cut, thrust or
+  blunt blow (`gear/ArmourCover`, `gear/ArmourDeflect`); weapon kinds and how each is carried (`gear/WeaponKind.carry`);
+  the wound sounds (`core/wounds/WoundSounds`) and practice wasters (`core/wounds/Wasters`); the skill bar's power keys
+  (`core/BarKeys`); and F for the powers' own guards and counters (`client/fight/GuardKeyClient`, combat mode only).
+- **Not the fight, so kept (moved out of the old package)**: silver burning what silver burns and the steel edge, hot
+  blades searing wounds, which hits are cold (`core/damage/SilverSear`, `FireSear`, `ColdHits`; Kingdoms' hunters and
+  damage kinds point at the new names), who you're fighting for the swarm, back legs and octo arms (`core/damage/Foes`),
+  husks buried in desert sand and mobs slowed by what they carry (`core/mobs/HuskBurrow`, `HeavyLoad`). The zombie lunge
+  waits for the NPC step.
+- The powers' guards (Darktide, Z Fighter, Arsenal) and string-driven moves are inert until the guard (step 3) and powers
+  (step 10) steps hook them into the new core. Wheel slots for the grip switch, strings, saved stances, weapon inspect
+  and execution camera are hidden; the Strings tab, crit punch, boxing blur, cue size and foe health settings are gone.
+- Built: Powers and Kingdoms build, all 187 required game tests pass; not played.
+
+## 0.38.30 (2026-12-25): combat rebuild, step 1 - one fight core, real blade hits and clashes, the greatsword (#4119)
+
+- Andy (2026-12-25): "the biggest emphasis i want in combat are those real hit box collisions and clashes" and "start with
+  the cleave additions for animations". The new core (`fight/Swing`) runs the **greatsword** only so far; every other weapon
+  is still vanilla's until step 2. Combat mode has to be on.
+- **The blade hits what it touches** (`fight/BladeSweep`): the server poses the body with the same clip that's drawn and
+  sweeps the edge between ticks through body-part boxes, so a cut lands on the arm, leg, head or body it passed, once a
+  stroke. Nothing behind you or beside the swing is hit.
+- **Clashes**: two blades that meet mid-stroke clash. The stronger blow (damage, move, weapon weight) goes on, 30% harder,
+  and the other is thrown back; within a tenth of each other both are.
+- **Walls**: a blade that meets a solid block glances off into a jolted recovery. Leaves and other soft blocks don't stop it.
+- **Cleave's animations** (DH1120, MIT) on the body in both views: two strokes that chain, their recoveries, the idle, walk
+  and run; a trail behind the edge and a camera kick when it lands.
+- **Greatsword**: a heavy core over a breeze rod. Thrown down it lands with a thud and stays till it's picked up by looking
+  at it and pressing use; walking over it doesn't take it.
+- Each part has its own switch in `config/jaymospowers/fight.properties`: `swings`, `blade_hits` (off = a box in front),
+  `clashes`.
+- Game tests: `fight/SwingTests`.
+
+## 0.38.31 (2026-12-25): combat rebuild, step 2 - every weapon kind on the new core (#4131)
+
+- Andy (2026-12-25, pick c2): "We make our own clips in Cleave's format, one weapon kind after another". Swords, daggers,
+  rapiers, axes, maces, hammers, staffs, spears and polearms now fight on the same core as the greatsword, in combat mode:
+  blade hits on body parts, clashes, walls, trails and the camera kick, with their own guard, walk, run and strokes.
+- **Strokes** (`fight/Style`): sword, dagger, axe, mace, staff and polearm cut, answer back and chop; the rapier thrusts, cuts
+  and lunges; the spear thrusts twice and sweeps; the hammer swings and slams. Light weapons are quick and barely slow your
+  walk, heavy ones are slow and do.
+- **Reach is the weapon's own length**: `tools/weapon_lengths.py` measures every weapon's model, so what cuts is what's drawn,
+  plus 0.4 blocks (`Style.REACH`); a spear's thrust carries 0.5 further and a rapier's half that (`Style.LUNGE`).
+- Clips are written by `tools/gen_fight_clips.py`. In first person your hands ride higher, so the strokes cross your view.
+- A quarterstaff blocks, so First-person Model hid it like a shield; it's drawn in your hands again.
+- Blunt weapons land on the part they strike but take nothing off.
+- Switch: `weapons` in `config/jaymospowers/fight.properties` (off = the greatsword only). Fists and claws' boxing come later.
+- Game tests: every style's clips match its strokes, and 11 weapons each land every stroke on what stands before them.
+
+## 0.38.32 (2026-12-25): combat rebuild, step 3 - guards, blocks, parries and the guard bash (#4143)
+
+- Andy (2026-12-25, pick h3): "A block happens only if the blade really hits the raised weapon or shield. A blow that comes
+  round the guard ... lands. A perfect parry is a clash at the start of your guard", and "our high mid and low guard, and
+  hanging and long guards should be adapted too. those are key to our defense and combat identity".
+- **Hold right click or F in combat mode** to guard. It comes up on the middle guard; the wheel steps low, middle, high, and
+  past them the long and hanging guards (swords, greatswords, daggers and rapiers only, as set on 12-21). Right click still
+  talks to folk, opens chests and doors, uses a weapon's own right click, and raises a shield in the off hand; Sneak with it
+  leaves all of it to vanilla.
+- **Each guard is where the weapon is** (`fight/GuardStance`, `fight/Guard`): the server poses the body and a stroke stops
+  only where its edge meets the guarding weapon. Measured over every weapon against every stroke: the middle guard stops
+  nearly everything, the high and hanging guards stop chops at the head and let low cuts by, the low guard stops low cuts and
+  lets chops by, the long guard stops what comes straight in.
+- **Plain mobs** have no drawn blade yet, so their blow comes at their own height: a zombie at the chest, a spider at the
+  legs (low guard), a golem at the head (high guard). Arrows are turned only if they'd hit the blade. Nothing is stopped from
+  behind.
+- **Block**: no damage, you're pushed back by the blow's weight, the weapon wears. The attacker's stroke ends there.
+- **Parry**: a blow met in the first 8 ticks of the raise throws the attacker back like a lost clash (a mob reels), and your
+  next stroke within 30 ticks hits 30% harder. Letting go and raising again within 12 ticks can't parry.
+- **Guard bash** (Cleave's): attack with the guard up shoves what's in front of you, no damage, every 40 ticks. While it's
+  spent, attack strikes out of the guard.
+- Your own guards are drawn clear of the crosshair in first person (`client/fight/GuardView`).
+- A quarterstaff's strokes reach a quarter of a block further.
+- Switches in `config/jaymospowers/fight.properties`: `guard`, `parry`, `guard_bash`. Vanilla shields are untouched (step 9).
+- Game tests: `fight/GuardTests`, 6 tests.
+
+## 0.38.33 (2026-12-25): the hunter lodges' medallions show at the neck (#4126)
+
+- The four hunter lodge medallions (Jaymo's Kingdoms) are drawn on whoever wears one, a silver disc with the lodge's sign
+  swinging on two cords over the chest (four looks in `worn_looks.json`, written by `tools/rpg_art/lodges.py`).
+- Built; not played.
+
+## 0.38.34 (2026-12-25): the Solmeri scouts - found after a fall, and flown home to Solmere (#4144)
+
+- **Found.** A player born Solmeri (city-born, island-born or the blood that stayed), left for dead in the Overworld or on a far
+  world with nobody within 64 blocks to carry them, has one chance in eight of being found by two Solmeri scouts. Rolled before
+  captors, cells and every other wakeup, never twice running, and not before the server has fetched Solmere's city. They wake in the
+  open where they fell, wounds dressed, everything still on them.
+- **The choice.** One scout goes down on a knee and talks (Kingdoms' scene; three sets of lines, one for each kind). No: they leave
+  bread and mutton and go. Walking away or not answering for a minute is a no.
+- **The flight.** Yes: over one's shoulder, about 45 seconds under black bars, really flown through the worlds: up through the clouds,
+  away from the planet, in to Solmere, down over the sea and the roofs to the city's square, with a few lines from the scouts on the
+  way. Nothing hurts them. Skip Film (Backspace) or Films set to None puts them down in the city at once; so does logging out on
+  the way and coming back.
+- **There.** On their feet in the square, Solmere on their star map, the scouts gone after a word. No way back is given.
+- For testing: an operator's `/solmere scouts` brings the two to whoever types it, with no fall needed.
+- `power.zfighter.solmere.SolmereScouts` (who, when, the flight), `ScoutFlight` (the legs' ways, and the packets), client
+  `HomeFlightClient` (the film) and `ScoutPose` (their bodies along the way). `BeamCinematic.running()` answers for this film too, so
+  all that waits for one waits for the other.
+- Cost: one look at the online players a second; a tick of the flight moves three bodies and keeps the way ahead loaded while it is
+  flown (about 500 of the city's blocks). On the client, one pass over the loaded entities a tick for the pose.
+- Built; not played.
+
+## 0.38.35 (2026-12-25): Rope and shackle marks on the skin (#4148)
+
+- Someone who got away from a camp has raw rings round both wrists, or one round the right ankle where the shackle was, painted on the skin like other wounds and seen on your own arms too. They hinder nothing, and they heal. Hidden with blood turned off or streamer safe on, like other wounds.
+
+## 0.38.36 (2026-12-25): Gravitas moves grow with the level too (#4120)
+
+- Andy: "scale these as they level as well". A Solmeri's Gravitas moves are now as strong as their landings make them (a tenth to full, as before) times what's left of the blood's early weakness: 60% at level 1, whole by level 20. Read off Kingdoms' `heritage_green` attack modifier (`GravitasKit#grown`), so a brand new move at level 1 lands at 6% of full. The Gravitas page on the powers screen still shows the landings' share alone (the modifier isn't sent to the client).
+- Not played.
+
+## 0.38.37 (2026-12-25): Gravitas moves fail with the scourge (#4122)
+
+- While Kingdoms' scourge makes a Solmeri's gold fail, and for good once it has taken it, their Gravitas moves don't go: a player is told "The gold won't come. Something in your blood is eating it.", and a Solmeri in a fight just doesn't throw it (`SolmereArms#failing`, checked in `GravitasActs#use`). Credits list the scourge under baranhan's Viltrumite.
+- Not played.
+
+## 0.38.38 (2026-12-25): Coming home to Solmere (#4151)
+
+- **They talk to you as one of theirs.** Born to the blood, you no longer hear about a duel you never fought, and their children stop asking if you can fly. They have things to say about who raised you and which of the blood you are.
+- **Win a duel anyway.** You can now ask a warrior for one. Beat them and you hear about that too, and it's true.
+- **The first day home.** The first time you stand among them the street stops, and someone comes over and turns your hands to the light.
+- **Someone lost a child.** One of them went down to light ground, and would be about your age. They ask, and come back another day for the answer. Say yes and their house is yours to use.

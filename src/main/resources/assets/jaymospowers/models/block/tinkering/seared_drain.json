@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "jaymospowers:block/tinkering/seared_bricks",
-    "side": "jaymospowers:block/tinkering/seared_bricks",
-    "front": "jaymospowers:block/tinkering/drain"
-  }
-}

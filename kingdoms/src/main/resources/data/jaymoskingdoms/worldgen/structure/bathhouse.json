@@ -1,0 +1,113 @@
+{
+  "type": "jaymoskingdoms:map_build",
+  "biomes": "#jaymoskingdoms:has_structure/bathhouse",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "where": "land",
+  "slope": 14,
+  "parts": [
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_1_0",
+      "ground": 16,
+      "dx": -32,
+      "dz": -66
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_2_0",
+      "ground": 16,
+      "dx": 16,
+      "dz": -66
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_0_1",
+      "ground": 16,
+      "dx": -80,
+      "dz": -18
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_1_1",
+      "ground": 16,
+      "dx": -32,
+      "dz": -18
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_2_1",
+      "ground": 16,
+      "dx": 16,
+      "dz": -18
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_3_1",
+      "ground": 16,
+      "dx": 64,
+      "dz": -18
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_4_1",
+      "ground": 16,
+      "dx": 96,
+      "dz": -18
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_0_2",
+      "ground": 16,
+      "dx": -80,
+      "dz": 30
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_1_2",
+      "ground": 16,
+      "dx": -32,
+      "dz": 30
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_2_2",
+      "ground": 16,
+      "dx": 16,
+      "dz": 30
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_3_2",
+      "ground": 16,
+      "dx": 64,
+      "dz": 30
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_4_2",
+      "ground": 16,
+      "dx": 96,
+      "dz": 30
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_0_3",
+      "ground": 16,
+      "dx": -80,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_1_3",
+      "ground": 16,
+      "dx": -32,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_2_3",
+      "ground": 16,
+      "dx": 16,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_3_3",
+      "ground": 16,
+      "dx": 64,
+      "dz": 72
+    },
+    {
+      "template": "jaymoskingdoms:download/bathhouse/bathhouse_4_3",
+      "ground": 16,
+      "dx": 96,
+      "dz": 72
+    }
+  ]
+}

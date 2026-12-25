@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The fall is counted from the top of the jump, as vanilla counts it (the server clears it with the packet), so fall
  * damage still applies outside creative. A power's own flight, a web line or a ride keeps its own Jump. With a cloud in a
- * bottle, its jump goes first and this one is a second press: one each, never three on a press. A press that kicks off
+ * bottle, its jump goes first and this one is a second press: one each, never three on a press. Steampunk leggings' steam
+ * jet ({@link SteamThrustClient}) goes after the cloud and before this, on a press of its own. A press that kicks off
  * a foe in an air combo is the enemy step's ({@link EnemyStepClient}), and this one waits for the next.
  * <p>
  * Wind has more than one, the air hop ({@link PowerJump#hops}): a press for each, the same gust each time, until they
@@ -136,7 +137,7 @@ public final class PowerJumpClient {
 			return;
 		}
 		if (air < AIR_TICKS || BulletJumpClient.takes(player) || com.jaymospowers.client.freerun.FreerunClient.clinging()
-			|| busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
+			|| busy(player) || false || ArtifactBaublesClient.cloudJump(player) || SteamThrustClient.took(player)
 			|| com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			return;
 		}

@@ -172,7 +172,7 @@ public final class FishingGear {
                 if (fish.isEmpty()) {
                     return InteractionResult.PASS;
                 }
-                FishCatch.tag(fish, kindOf, kg, player.getName().getString(), level, "");
+                FishCatch.tag(fish, kindOf, kg, player.getDisplayName().getString(), level, "");
                 if (!player.addItem(fish)) {
                     player.spawnAtLocation(level, fish, 1.0F);
                 }

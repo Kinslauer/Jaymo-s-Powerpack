@@ -1,0 +1,16 @@
+{
+  "modifiers": {
+    "jaymospowers:lashed_string": {
+      "texture": "jaymospowers:item/tool/lashing/javelin_string",
+      "texture_large": "jaymospowers:item/tool/lashing/javelin_large_string"
+    },
+    "jaymospowers:lashed_vine": {
+      "texture": "jaymospowers:item/tool/lashing/javelin_vine",
+      "texture_large": "jaymospowers:item/tool/lashing/javelin_large_vine"
+    },
+    "jaymospowers:lashed_leather": {
+      "texture": "jaymospowers:item/tool/lashing/javelin_leather",
+      "texture_large": "jaymospowers:item/tool/lashing/javelin_large_leather"
+    }
+  }
+}

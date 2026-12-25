@@ -229,6 +229,11 @@ public final class Prejudice {
 		if (green >= 0.0F) {
 			return green;
 		}
+		// (whoever saw the gold on a player's arms keeps their distance for a while: nobody knows what it is)
+		int gold = SolmeriKin.minds(who, whom);
+		if (gold > 0) {
+			return edict(who) * gold;
+		}
 		Heritage.Kind mine = VillagerHeritage.of(who), theirs = Purists.of(whom);
 		if (mine == null || theirs == null && !(whom instanceof Player) || mine == theirs) {
 			// (no blood to mind, or their own)
@@ -470,7 +475,7 @@ public final class Prejudice {
 				}
 			}
 			// (one thing at a time: a remark waits on the last one's answer, Mentions)
-			if (Mentions.may(level, by, p)) {
+			if (Mentions.turn(level, by, p)) {
 				react(level, by, p, d, now);
 			}
 		}
@@ -487,17 +492,22 @@ public final class Prejudice {
 				// (a human among humans: nothing to say)
 				return;
 			}
-			if (now - KIND.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < KIND_TICKS || random.nextFloat() >= KIND_CHANCE || by.isBaby()) {
+			if (now - KIND.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < KIND_TICKS || random.nextFloat() >= KIND_CHANCE || by.isBaby()
+				|| !Mentions.may(level, by, p)) {
 				return;
 			}
-			KIND.put(p.getUUID(), now);
-			look(by, p);
 			boolean kin = VillagerHeritage.of(by) == Heritage.of(p);
 			// (a fair-minded non-human to a human; one of your own; a haven's welcome to any non-human; a kind human)
 			String key = d == 0 ? "fair." + random.nextInt(FAIR_LINES) : kin ? "kin." + random.nextInt(KIN_LINES)
 				: haven ? "welcome." + random.nextInt(WELCOME_LINES) : "kind." + random.nextInt(KIND_LINES);
-			Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.GOLD, SPEECH_RANGE);
-			Mentions.made(level, by, p);
+			Component words = Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p));
+			if (Mentions.again(p, words)) {
+				return;
+			}
+			KIND.put(p.getUUID(), now);
+			look(by, p);
+			Speech.say(level, by, words, Speech.GOLD, SPEECH_RANGE);
+			Mentions.made(level, by, p, words);
 			return;
 		}
 		if (d >= SHRINK_DEGREE && m >= SHRINK_DEGREE && !by.isBaby() && by.distanceTo(p) <= TOO_CLOSE && now - SHRUNK.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) >= SHRINK_TICKS) {
@@ -505,31 +515,36 @@ public final class Prejudice {
 			SHRUNK.put(p.getUUID(), now);
 			look(by, p);
 			Purists.slink(by, p);
-			if (random.nextFloat() < 0.5F) {
-				Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms.shrink." + random.nextInt(SHRINK_LINES), blood), Speech.WHITE,
-					SPEECH_RANGE);
-				Mentions.made(level, by, p);
+			Component words = Component.translatable("prejudice.jaymoskingdoms.shrink." + random.nextInt(SHRINK_LINES), blood);
+			if (random.nextFloat() < 0.5F && Mentions.may(level, by, p) && !Mentions.again(p, words)) {
+				Speech.say(level, by, words, Speech.WHITE, SPEECH_RANGE);
+				Mentions.made(level, by, p, words);
 				LastWords.slighted(by, p);
 			}
 			return;
 		}
-		if (now - MUTTERED.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < MUTTER_TICKS || random.nextFloat() >= MUTTER_CHANCE * m) {
+		if (now - MUTTERED.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < MUTTER_TICKS || random.nextFloat() >= MUTTER_CHANCE * m
+			|| !Mentions.may(level, by, p)) {
 			return;
 		}
 		if (Purists.outsider(faction(by), p)) {
 			// (a purist's people jeer at them their own way: Purists)
 			return;
 		}
-		MUTTERED.put(p.getUUID(), now);
-		look(by, p);
 		String key = d == 0 ? (by.isBaby() ? "rival_child." + random.nextInt(RIVAL_CHILD_LINES)
 			: haven ? "haven." + random.nextInt(HAVEN_LINES) : "rival." + random.nextInt(RIVAL_LINES))
 			: by.isBaby() ? "child." + random.nextInt(CHILD_LINES)
 			: d >= BIOBUILT ? "bio." + random.nextInt(BIO_LINES)
 			: d >= SHRINK_DEGREE ? "high." + random.nextInt(MUTTER_HIGH_LINES) : "low." + random.nextInt(MUTTER_LOW_LINES);
 		// (muttered at them, faint over the mutterer's head: Speech.mutter)
-		Speech.mutter(level, by, p, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.YELLOW, SPEECH_RANGE);
-		Mentions.made(level, by, p);
+		Component words = Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p));
+		if (Mentions.again(p, words)) {
+			return;
+		}
+		MUTTERED.put(p.getUUID(), now);
+		look(by, p);
+		Speech.mutter(level, by, p, words, Speech.YELLOW, SPEECH_RANGE);
+		Mentions.made(level, by, p, words);
 		LastWords.slighted(by, p);
 		if (!by.isBaby() && random.nextFloat() < 0.4F) {
 			level.playSound(null, by.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.5F, 1.0F);

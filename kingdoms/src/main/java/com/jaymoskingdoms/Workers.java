@@ -131,9 +131,17 @@ public final class Workers {
 			Slaves.tick(level, w);
 			return true;
 		}
+		if (FightToSafety.brainStep(mob)) {
+			// (Andy, 2026-12-23) running, and caught or its way shut: it fights its way out, its brain waiting meanwhile
+			return true;
+		}
 		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob) || Mourners.busy(mob)) {
 			// running for a guard (or a guard on the way), or burying someone: both walk them, and their brain waits
 			// (and one at a grave they keep, or seeing the one they mourned again: Mourners)
+			return true;
+		}
+		if (LogHauls.brainStep(mob)) {
+			// carrying a felled log home, or lending someone a hand with one (LogHauls walks them): its brain waits
 			return true;
 		}
 		if (DangerSense.brainStep(mob)) {
@@ -344,6 +352,9 @@ public final class Workers {
 		}
 		if (!(mob instanceof Folk) && Raids.isRaider(mob)) {
 			// (0.7.295) a camp's villager out on a raid: its march and plunder; its ways in a fight as at home
+			if (Drummers.is(mob)) {
+				Drummers.note(mob);
+			}
 			if (Greenskins.isRole(w.role())) {
 				Greenskins.step(level, w);
 			}

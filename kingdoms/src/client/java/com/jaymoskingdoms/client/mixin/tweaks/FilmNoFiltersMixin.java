@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * No screen filter is drawn over a film (Andy, as a Hollow: "the filter kicked in over my film. it should disable all
  * filters while viewing"). Every filter (darkvision, blood sight, and the pack's other mods' own) is asked for in
- * {@code update}; this empties the list just before the frame reads it, so it covers them all, whoever asked.
+ * {@code update}; this empties the list just before the frame reads it, so it covers them all, whoever asked. The one
+ * kept is a filter a film asks for itself ({@link LoreFilmClient#keepsFilter}).
  */
 @Mixin(GameRenderer.class)
 abstract class FilmNoFiltersMixin {
@@ -24,7 +25,8 @@ abstract class FilmNoFiltersMixin {
 	@Inject(method = "extract", at = @At("HEAD"))
 	private void jaymoskingdoms$filmNoFilters(DeltaTracker delta, boolean advance, CallbackInfo ci) {
 		if (LoreFilmClient.locked() || BossIntroClient.locked() || com.jaymoskingdoms.client.films.PlaceIntroClient.locked() || FarmWakeFilmClient.running()) {
-			this.getRequestedPostEffects().clear();
+			// (but for a filter that is part of the film itself: the teaser's stopped clock looks as a Chrono's does in play)
+			this.getRequestedPostEffects().removeIf(id -> !LoreFilmClient.keepsFilter(id));
 		}
 	}
 }

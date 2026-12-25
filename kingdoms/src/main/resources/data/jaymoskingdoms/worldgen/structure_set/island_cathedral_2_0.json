@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:island_cathedral_2_0",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymoskingdoms:lone",
+    "near": 7000,
+    "far": 11000,
+    "biomes": "#minecraft:is_ocean",
+    "round": 300,
+    "salt": 1224180108,
+    "dx": 10,
+    "dz": -10
+  }
+}

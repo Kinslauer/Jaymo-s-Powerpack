@@ -19,7 +19,8 @@ Fails (exit 1) when:
   6. an item or block texture the PR adds or changes looks script-made: per-pixel noise, soft gradients, far more
      colours than vanilla uses, half-transparent pixels (tools/art_audit.py, the Reason look's art check).
 
-A deliberate exception for 3, 4 or 5: add the file's repo path to tools/pr_checks_allow.txt with a short reason.
+A deliberate exception for 3, 4 or 6: add the file's repo path to tools/pr_checks_allow.txt with a short reason. A path
+ending in "/" lets a whole folder through: only for another mod's art that Andy has said to ship as it is.
 """
 import json
 import re
@@ -32,6 +33,7 @@ MODS = [  # (name, note folder, properties file, MODLOG, source folders whose ch
     ("Powers", "powers", "gradle.properties", "MODLOG.md", ["src/"]),
     ("Kingdoms", "kingdoms", "kingdoms/gradle.properties", "kingdoms/MODLOG.md", ["kingdoms/src/"]),
     ("Kitchen", "kitchen", "kitchen/gradle.properties", "kitchen/MODLOG.md", ["kitchen/src/"]),
+    ("Tinkering", "tinkering", "tinkering/gradle.properties", "tinkering/MODLOG.md", ["tinkering/src/"]),
 ]
 
 
@@ -48,18 +50,30 @@ def vtuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v or ""))
 
 
+class Allowed(set):
+    """Paths let through by name, or by being inside a folder that is listed with a "/" at its end."""
+
+    def __init__(self, paths=()):
+        super().__init__(paths)
+        self.folders = tuple(p for p in self if p.endswith("/"))
+
+    def __contains__(self, path):
+        return super().__contains__(path) or path.startswith(self.folders)
+
+
 def allowed():
     f = ROOT / "tools/pr_checks_allow.txt"
     if not f.exists():
-        return set()
-    return {line.split("#")[0].strip() for line in f.read_text().splitlines() if line.split("#")[0].strip()}
+        return Allowed()
+    return Allowed(line.split("#")[0].strip() for line in f.read_text().splitlines() if line.split("#")[0].strip())
 
 
 def models_in(node, out):
     if isinstance(node, dict):
         for k, v in node.items():
             if k == "model" and isinstance(v, str):
-                out.add(v)
+                # a bucket is one model with its own liquid drawn in it
+                out.add(f"{v} of {node['fluid']}" if isinstance(node.get("fluid"), str) else v)
             else:
                 models_in(v, out)
     elif isinstance(node, list):
@@ -96,13 +110,16 @@ def main():
         if props in changed and old and version_of((ROOT / props).read_text()) != old:
             errors.append(f"{props}: don't change version= (master's is {old}). The release step bumps it after "
                           f"the merge; put a change note in changes/{folder}/ instead.")
+        # (a new mod's own MODLOG starts as a header, with no entries)
+        if log in added and not re.search(r"^## ", (ROOT / log).read_text(encoding="utf-8"), re.M):
+            continue
         if log in changed and int((git("diff", "--numstat", merge_base, "HEAD", "--", log).split() or ["0"])[0]):
             errors.append(f"{log}: don't add to the MODLOG. Put the entry in changes/{folder}/<branch-name>.md; "
                           f"the release step appends it with the new version after the merge.")
     for p in sorted(changed):
-        note_path = re.match(r"changes/(powers|kingdoms|kitchen)/[^/]+\.md$", p)
+        note_path = re.match(r"changes/(powers|kingdoms|kitchen|tinkering)/[^/]+\.md$", p)
         if p.startswith("changes/") and p != "changes/README.md" and not note_path:
-            errors.append(f"{p}: change notes go in changes/<powers|kingdoms|kitchen>/<name>.md.")
+            errors.append(f"{p}: change notes go in changes/<powers|kingdoms|kitchen|tinkering>/<name>.md.")
     if "tools/codemap.py" not in changed and any(p.startswith("docs/codemap/") for p in changed):
         errors.append("docs/codemap/ changed: leave it out of the PR (git checkout origin/master -- docs/codemap); "
                       "the release step regenerates it after the merge.")

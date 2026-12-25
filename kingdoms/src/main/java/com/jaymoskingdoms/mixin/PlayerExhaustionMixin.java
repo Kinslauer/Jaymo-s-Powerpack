@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class PlayerExhaustionMixin {
 	@ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskingdoms$skillExhaustion(float exhaustion) {
-		return (Object) this instanceof ServerPlayer player ? exhaustion * Skills.exhaustion(player) * ClassPerks.exhaustion(player) * FaithExtras.fast(player) : exhaustion;
+		return (Object) this instanceof ServerPlayer player ? exhaustion * Skills.exhaustion(player) * ClassPerks.exhaustion(player) * FaithExtras.fast(player) * com.jaymoskingdoms.GravitasPlayers.exhaustion(player) : exhaustion;
 	}
 }

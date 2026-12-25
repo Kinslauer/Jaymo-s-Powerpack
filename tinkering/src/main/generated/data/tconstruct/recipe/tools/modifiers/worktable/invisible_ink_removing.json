@@ -1,0 +1,26 @@
+{
+  "type": "tconstruct:modifier_set_worktable",
+  "add_to_set": false,
+  "allow_traits": false,
+  "component": "tconstruct:invisible_modifiers",
+  "inputs": [
+    {
+      "ingredient": {
+        "fabric:type": "mantle:fluid_container",
+        "amount": 1000,
+        "display": {
+          "id": "minecraft:milk_bucket"
+        },
+        "fluid": {
+          "tag": "c:milk"
+        }
+      }
+    }
+  ],
+  "modifier_predicate": {
+    "type": "mantle:inverted",
+    "inverted_type": "mantle:tag",
+    "tag": "tconstruct:invisible_ink_blacklist"
+  },
+  "tools": "#tconstruct:modifiable"
+}

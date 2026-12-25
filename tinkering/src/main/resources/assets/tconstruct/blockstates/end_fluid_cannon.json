@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=west": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/front",
+      "y": 270,
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    },
+    "facing=south": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/front",
+      "y": 180,
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    },
+    "facing=north": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/front",
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    },
+    "facing=east": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/front",
+      "y": 90,
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    },
+    "facing=up": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/up",
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    },
+    "facing=down": {
+      "fabric:type": "tconstruct:tank",
+      "model": "tconstruct:block/end_fluid_cannon/down",
+      "fluid": {
+        "from": [
+          1.08,
+          7.08,
+          1.08
+        ],
+        "to": [
+          14.92,
+          14.92,
+          14.92
+        ],
+        "increments": 128
+      }
+    }
+  }
+}

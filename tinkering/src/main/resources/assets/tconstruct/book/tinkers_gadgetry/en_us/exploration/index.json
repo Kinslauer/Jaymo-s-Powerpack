@@ -1,0 +1,11 @@
+{
+  "title": "Exploration",
+  "subText": "Many Tinkers mention useful resources, but neglect to tell you where they are. Here is what I found in my travels.",
+  "operations": [
+    { "before": "steel_shard", "action": "add_group", "data": "Resources" },
+    { "before": "skyslime_island", "action": "column_break" },
+    { "before": "skyslime_island", "action": "add_group", "data": "Islands" },
+    { "before": "skyslime_geode", "action": "column_break" },
+    { "before": "skyslime_geode", "action": "add_group", "data": "Geodes" }
+  ]
+}

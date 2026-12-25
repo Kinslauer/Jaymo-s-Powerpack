@@ -11,8 +11,8 @@ import net.minecraft.world.item.Items;
 
 /**
  * (Smithing) Armour is hammered out on the Smithing Anvil: iron, gold and copper helmets, chestplates, leggings and
- * boots, for the ingots the grid recipe took (5, 8, 7, 4; the grid recipes are switched off in data,
- * tools/tinkering_assets.py), with blows to match ({@link Forging#hitsFor}). The piece takes its grade like any head
+ * boots, for the ingots the grid recipe took (5, 8, 7, 4; the grid recipes are switched off in
+ * data/minecraft/recipe), with blows to match ({@link Forging#hitsFor}). The piece takes its grade like any head
  * ({@link Grades#bake} adds or takes away armour points and durability).
  */
 public final class ArmourForging {

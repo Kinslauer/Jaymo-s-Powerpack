@@ -15,8 +15,25 @@
       "required": false
     },
     {
+      "id": "jaymoskingdoms:harpy_eagle_egg",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:philippine_eagle_egg",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:golden_eagle_egg",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:bald_eagle_egg",
+      "required": false
+    },
+    {
       "id": "jaymospowers:prismallard_egg",
       "required": false
-    }
+    },
+    { "id": "jaymoskingdoms:cassowary_egg", "required": false }
   ]
 }

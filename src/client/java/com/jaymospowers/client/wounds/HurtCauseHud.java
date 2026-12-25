@@ -185,7 +185,7 @@ public final class HurtCauseHud {
 				width = Math.max(width, font.width(line.text()));
 			}
 			// (the zone under the crosshair, after the hold bars: it keeps clear of the bars, the guard and the rest)
-			int row = com.jaymospowers.client.combat.FightingClient.active() ? COMBAT_ROW : ROW;
+			int row = com.jaymospowers.client.fight.FightModeClient.active() ? COMBAT_ROW : ROW;
 			int[] at = HudZones.place(HudZones.BELOW, "jaymospowers:hurt_cause", row, width, LINES.size() * LINE_GAP - 1);
 			if (at != null) {
 				int mid = at[0] + width / 2, y = at[1];
@@ -198,7 +198,7 @@ public final class HurtCauseHud {
 				}
 			}
 		}
-		if (HudZones.hidden() || com.jaymospowers.client.combat.FightingClient.active()) {
+		if (HudZones.hidden() || com.jaymospowers.client.fight.FightModeClient.active()) {
 			return;
 		}
 		float yaw = player.getViewYRot(partial);

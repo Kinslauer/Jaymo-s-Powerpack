@@ -16,6 +16,7 @@ import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
 import com.jaymospowers.power.zfighter.pod.PodTow;
 import com.jaymospowers.power.zfighter.pod.PodPart;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -526,6 +527,11 @@ public final class ZFighterPodTrip {
 		int leagues = PodFlight.leagues(trip.dest, trip.from);
 		boolean hollow = ZFighterSpace.skirtsHollow(from, trip.dest);
 		Vec3 start = SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
+		// the worlds go round the sun while the pod flies: aim at where the one ahead will be when a cruise gets there
+		for (int i = 0; i < 2; i++) {
+			Vec3 ahead = SpaceFlight.centre(trip.dest, SpaceFlight.clock() + Math.round(start.distanceTo(target) / PodFlight.CRUISE));
+			target = ahead == null ? target : ahead;
+		}
 		ServerPlayer guest = guest(server, trip);
 		SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
 		if (guest != null) {
@@ -801,6 +807,9 @@ public final class ZFighterPodTrip {
 			MawWorld.build(level);
 			List<BlockPos> decks = MawWorld.decks();
 			return decks.get(random.nextInt(decks.size()));
+		}
+		if (dest.level() == Solmere.LEVEL) {
+			return Solmere.landing(level);
 		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {

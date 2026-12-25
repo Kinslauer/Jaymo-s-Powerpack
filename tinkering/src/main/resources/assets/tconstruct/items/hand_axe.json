@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/hand_axe/blocking",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:hand_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/hand_axe/broken",
+          "parts": [
+            {
+              "name": "handle",
+              "index": 1
+            },
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "binding",
+              "index": 2
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:hand_axe_broken",
+            "tconstruct:hand_axe"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              300
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -1,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/hand_axe",
+      "parts": [
+        {
+          "name": "handle",
+          "index": 1
+        },
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "binding",
+          "index": 2
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:hand_axe"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          300
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          -1,
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

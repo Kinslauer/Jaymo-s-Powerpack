@@ -1,0 +1,38 @@
+{
+ "area": "area/honor",
+ "origin": [
+  100,
+  -64,
+  -80
+ ],
+ "box": [
+  140,
+  712,
+  -40,
+  770
+ ],
+ "bottom": 50,
+ "top": 236,
+ "ground": 63,
+ "id": "jaymoskingdoms:download/honor_city/",
+ "name": "honor_city",
+ "out": "out/honor_city",
+ "chunk_entities": [
+  "/tmp/svz/honor/up_e"
+ ],
+ "close": 8,
+ "margin": 3,
+ "sea": 62,
+ "land": true,
+ "island": 700,
+ "shell": 3,
+ "drop": [
+  [
+   140,
+   193,
+   -40,
+   58
+  ]
+ ],
+ "taper": 26
+}

@@ -71,7 +71,6 @@ final class WebBigHead {
 		WebFeral.applyModel(parent, state);
 		WebClimbPose.applyModel(parent, state);
 		WebHeldGrabPose.applyModel(parent, state);
-		WebExecutionPose.applyModel(parent, state);
 		WebSuitGrowth.shift(parent, state);
 		parent.head.translateAndRotate(poseStack);
 		collector.order(1).submitModel(head, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,

@@ -1,7 +1,6 @@
 package com.jaymospowers.tinkering.ore;
 
 import com.jaymospowers.power.zfighter.pod.PodParts;
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -83,7 +82,7 @@ public class HammerRecipe extends ShapelessRecipe {
 			ItemStack hammer = stack.copyWithCount(1);
 			if (hammer.isDamageableItem()) {
 				int worn = hammer.getDamageValue() + OreWashing.HAMMER_WEAR;
-				if (hammer.getItem() instanceof TinkerTool) {
+				if (ToolStats.tool(hammer)) {
 					hammer.setDamageValue(Math.min(worn, hammer.getMaxDamage()));
 				} else if (worn >= hammer.getMaxDamage()) {
 					hammer = ItemStack.EMPTY;

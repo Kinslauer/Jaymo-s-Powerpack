@@ -33,11 +33,15 @@ import net.minecraft.world.entity.Mob;
  * its own, being above it ({@link #ABOVE}: it looked up) or a face it knows ({@link #KNOWN}, with the looks remembered, pick
  * m4). The first time each of them gives you away a tip card says so ({@link #TIPS}, top right like the other hints).
  * Not when it saw you because you struck it.</li>
+ * <li><b>Who could</b> (Andy's crouch overlay picks c3, t2, 2026-12-22, KenshiCraft's ring as the idea): crouched (the
+ * low crouch, a sneak or prone), anyone sensing within {@link Senses#GAUGE_RANGE} who has you in their view cone with a
+ * clear line to you comes too, as {@link Senses#WATCHING} with no fill, though they haven't noticed you yet: the client's
+ * ring of arcs shows them dim, and the eye counts them ("2 could spot you").</li>
  * </ul>
  */
 public final class Noticers {
-	/** The most noticers shown. */
-	public static final int MOST = 4;
+	/** The most noticers shown (Andy's pick c3: up to 8 arcs on the crouch ring). */
+	public static final int MOST = 8;
 	/** What gave you away. */
 	public static final int LIGHT = 0, NOISE = 1, ABOVE = 2, KNOWN = 3;
 	static final String[] CAUSES = {"light", "noise", "above", "known"};
@@ -112,8 +116,8 @@ public final class Noticers {
 	/** From the gauge's update: sends {@code player} the keenest of {@code notices}, if that changed. */
 	static void send(ServerPlayer player, List<Notice> notices) {
 		List<Notice> top = new ArrayList<>(notices);
-		// spotted first, then the fullest, then those searching
-		top.sort(Comparator.comparingInt((Notice n) -> n.state() == Senses.SPOTTED ? 0 : n.state() == Senses.NOTICING ? 1 : 2)
+		// spotted first, then the fullest, then those searching, then those who only could spot them; the nearest first in each
+		top.sort(Comparator.comparingInt((Notice n) -> n.state() == Senses.SPOTTED ? 0 : n.state() == Senses.NOTICING ? 1 : n.state() == Senses.SEARCHING ? 2 : 3)
 			.thenComparingInt(n -> -n.fill()).thenComparingDouble(n -> n.mob().distanceToSqr(player)));
 		int n = Math.min(MOST, top.size());
 		int[] ids = new int[n];

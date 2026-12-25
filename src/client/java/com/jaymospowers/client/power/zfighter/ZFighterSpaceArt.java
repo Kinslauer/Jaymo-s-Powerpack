@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.zfighter;
 
+import com.jaymospowers.client.power.zfighter.sky.HighSkyClient;
 import com.jaymospowers.client.power.zfighter.sky.HomeMapClient;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,6 +36,8 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.GIANT -> new Look(0xFF5A8FDA, 0xFF3563B0, 50, 0xFF0C1A38);
 			// the Black Reef: black living stone veined with bone
 			case ZFighterSpace.REEF -> new Look(0xFF16131A, 0xFFD8D0C0, 14, 0xFF040306);
+			// Solmere: one pale land in a carved blue sea
+			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}
@@ -67,7 +70,8 @@ final class ZFighterSpaceArt {
 				if (d > 1.0F) {
 					continue;
 				}
-				int real = index == ZFighterSpace.HOME_INDEX ? HomeMapClient.look(px, py) : 0;
+				int real = index == ZFighterSpace.HOME_INDEX ? HomeMapClient.look(px, py) : index == ZFighterSpace.SOLMERE ? HighSkyClient.solmere(px, py) : 0;
+				// Solmere wears the picture it has in the sky, and
 				// (Dege's picks) home shows its real land once its map has come, seen from above
 				int colour = real != 0 ? real : pattern(index, i * CELLS / cells, j * CELLS / cells, seed) ? look.second() : look.main();
 				// lit side, a soft rim, and the night side

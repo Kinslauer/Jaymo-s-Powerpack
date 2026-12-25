@@ -254,7 +254,7 @@ public final class ScryingOrb {
                 return true;
             }
             focus.shrink(1);
-            startWatch(level, caster, orb, Target.person(owner, who.getName().getString()), who);
+            startWatch(level, caster, orb, Target.person(owner, CharacterNames.nameOf(who).getString()), who);
             return true;
         }
 

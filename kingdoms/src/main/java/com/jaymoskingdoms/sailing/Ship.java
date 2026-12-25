@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -73,8 +74,13 @@ import org.jspecify.annotations.Nullable;
  * entity's position is that column's middle at the keel.
  */
 public final class Ship extends Entity {
-	/** The most blocks one ship may hold, and its longest side: room for Jaki's galleon and Moog's long ship (about 6,000 blocks, 83 long). */
-	static final int MOST_BLOCKS = 7000, LONGEST = 96;
+	/**
+	 * The most blocks one ship may hold, and its longest side: room for Jaki's galleon, Moog's long ship (about 6,000
+	 * blocks, 83 long) and Towns and Towers' pillager ship (7,099 with her sails).
+	 */
+	static final int MOST_BLOCKS = 10000, LONGEST = 96;
+	/** The most blocks of a ship borne up whatever her cloth ({@link Crew#lifted}): the Solmeri's great ship has 11,500. */
+	static final int MOST_BLOCKS_LIFTED = 12000;
 	/** Top speed (blocks/tick): per block of waterline, per (square root of) sail, its paddling speed with no sails, and the most. */
 	static final double PER_LENGTH = 0.04, PER_SAIL = 0.1, PADDLE = 0.05, FASTEST = 0.8;
 	/** How quickly it gathers or loses way (a share of the gap a tick), and its sails set or furled (a share a tick). */
@@ -316,6 +322,8 @@ public final class Ship extends Entity {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("ship"));
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<Ship>of(Ship::new, MobCategory.MISC)
 			.noLootTable()
+			// (a hull on lava is never on fire herself: it's her timbers that keep it out)
+			.fireImmune()
 			.sized(1.0F, 1.0F)
 			.clientTrackingRange(12)
 			.updateInterval(1)
@@ -413,6 +421,18 @@ public final class Ship extends Entity {
 		level.setAttached(BOUNDS, Map.copyOf(all));
 	}
 
+	/** The boat whose helm stood at {@code from} has it at {@code to} now: the lines she lies on and her box go with it. */
+	public static void moveHelm(ServerLevel level, BlockPos from, BlockPos to) {
+		Float lines = takeLaid(level, from);
+		if (lines != null) {
+			laidOn(level, to, lines);
+		}
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = bound(level, from, true);
+		if (box != null) {
+			boundTo(level, to, box);
+		}
+	}
+
 	/** The box the boat whose helm is at {@code helm} casts off within, forgotten there if {@code take}; null if none. */
 	private static net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox bound(ServerLevel level, BlockPos helm, boolean take) {
 		Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox> all = level.getAttachedOrElse(BOUNDS, Map.of());
@@ -457,17 +477,28 @@ public final class Ship extends Entity {
 		// every block joined to the helm (water and loose plants are where the hull ends); a wreck joined to the sea bed
 		// is searched again stopping at the ground she lies on (salvage: a vanilla shipwreck, pumped out and patched)
 		var within = bound(level, helm, false);
-		Object search = joined(level, helm, false, within);
+		if (within == null && !level.getAttachedOrElse(LAID, Map.of()).containsKey(Long.toString(helm.asLong()))) {
+			// (a helm someone set on one of the world's own ships, never rigged by us and never anchored by a ship of ours:
+			// she casts off with her own piece only, not the ship moored beside her, and keeps the lines she lies on)
+			within = com.jaymoskingdoms.TownsTowersShips.pieceAt(level, helm);
+			if (within != null) {
+				// (kept, so trying again after she's refused is held to her own piece too)
+				boundTo(level, helm, within);
+				laidOn(level, helm, AS_SHE_LIES);
+			}
+		}
+		int most = crew != null && crew.lifted() ? MOST_BLOCKS_LIFTED : MOST_BLOCKS;
+		Object search = joined(level, helm, false, within, most);
 		boolean salvage = false;
 		if (search instanceof String && !"ship.jaymoskingdoms.finish_frame".equals(search)) {
-			Object wreck = joined(level, helm, true, within);
+			Object wreck = joined(level, helm, true, within, most);
 			if (wreck instanceof List<?>) {
 				search = wreck;
 				salvage = true;
 			}
 		}
 		if (search instanceof String why) {
-			tell(player, why.equals("ship.jaymoskingdoms.too_big") ? Component.translatable(why, MOST_BLOCKS)
+			tell(player, why.equals("ship.jaymoskingdoms.too_big") ? Component.translatable(why, most)
 				: why.equals("ship.jaymoskingdoms.too_long") ? Component.translatable(why, LONGEST) : Component.translatable(why));
 			return null;
 		}
@@ -483,8 +514,8 @@ public final class Ship extends Entity {
 			z1 = Math.max(z1, p.getZ());
 		}
 		// it must float on water: water under some of its keel, and the sea's level beside it
-		int sea = Integer.MIN_VALUE;
-		boolean wetKeel = false;
+		int sea = Integer.MIN_VALUE, lavaSea = Integer.MIN_VALUE;
+		boolean wetKeel = false, hotKeel = false;
 		LongOpenHashSet mine = new LongOpenHashSet();
 		for (BlockPos p : found) {
 			mine.add(p.asLong());
@@ -493,39 +524,32 @@ public final class Ship extends Entity {
 			if (!mine.contains(p.below().asLong()) && level.getFluidState(p.below()).is(FluidTags.WATER)) {
 				wetKeel = true;
 			}
+			hotKeel |= !mine.contains(p.below().asLong()) && LavaSea.lava(level, p.below());
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos q = p.relative(d);
 				if (!mine.contains(q.asLong()) && level.getFluidState(q).is(FluidTags.WATER)) {
 					sea = Math.max(sea, q.getY());
+				} else if (!mine.contains(q.asLong()) && LavaSea.lava(level, q)) {
+					lavaSea = Math.max(lavaSea, q.getY());
 				}
 			}
+		}
+		// (no water about her, but a sea of lava: she floats on that, if she's built for it)
+		boolean lava = !(wetKeel && sea != Integer.MIN_VALUE) && hotKeel && lavaSea != Integer.MIN_VALUE;
+		if (lava) {
+			wetKeel = true;
+			sea = lavaSea;
 		}
 		// (a balloon needs no water: looked at once her hull is worked out; a wreck lies on the bottom, the sea all round her)
 		boolean afloat = (wetKeel || salvage) && sea != Integer.MIN_VALUE;
 		if (!afloat) {
 			sea = Integer.MIN_VALUE;
 		}
-		// into its own frame: the helm's facing becomes forward (+z)
 		Direction facing = helmState.getValue(HelmBlock.FACING);
-		Rotation turn = Rotation.NONE;
-		for (Rotation r : Rotation.values()) {
-			if (r.rotate(facing) == Direction.SOUTH) {
-				turn = r;
-			}
-		}
-		int keel = y0 - helm.getY();
-		// it turns about its middle: the frame's origin is the middle of its length and beam
-		Rotation back = turn.getRotated(turn).getRotated(turn);
-		int ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
-		for (BlockPos p : found) {
-			BlockPos local = p.subtract(helm).rotate(turn);
-			ax = Math.min(ax, local.getX());
-			bx = Math.max(bx, local.getX());
-			az = Math.min(az, local.getZ());
-			bz = Math.max(bz, local.getZ());
-		}
-		BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
-		BlockPos origin = helm.offset(middle.rotate(back));
+		Frame frame = Frame.of(helm, facing, found);
+		Rotation turn = frame.turn(), back = frame.back();
+		BlockPos middle = frame.middle(), origin = frame.origin();
+		int keel = frame.keel();
 		List<Piece> pieces = new ArrayList<>(found.size());
 		Map<Integer, CompoundTag> tags = new HashMap<>();
 		Map<Long, int[]> heads = new HashMap<>();
@@ -536,25 +560,20 @@ public final class Ship extends Entity {
 				BlockPos l = p.subtract(helm).rotate(turn).subtract(middle);
 				heads.put(p.asLong(), new int[] {l.getX(), l.getY() - keel, l.getZ()});
 			}
-			if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-				state = state.setValue(BlockStateProperties.WATERLOGGED, false);
-			}
-			BlockPos local = p.subtract(helm).rotate(turn).subtract(middle);
 			BlockEntity be = level.getBlockEntity(p);
 			if (be != null) {
 				tags.put(pieces.size(), be.saveWithFullMetadata(level.registryAccess()));
 			}
-			state = state.rotate(turn);
-			if (state.getBlock() instanceof SailBlock) {
-				// sails belly forward, with the wind
-				state = SailBlock.toward(state, Direction.SOUTH);
-			}
-			pieces.add(new Piece(Block.getId(state), local.getX(), local.getY() - keel, local.getZ()));
+			pieces.add(frame.piece(p, state));
 		}
 		Hull hull = new Hull(List.copyOf(pieces));
 		boolean lifted = hull.airworthy || crew != null && crew.lifted();
 		if (!afloat && !lifted) {
 			tell(player, Component.translatable("ship.jaymoskingdoms.not_afloat"));
+			return null;
+		}
+		if (lava && afloat && !lifted && !hull.lavaProof) {
+			tell(player, Component.translatable("ship.jaymoskingdoms.lava_burns"));
 			return null;
 		}
 		// the water in her hold comes up with her: a wreck's, or one anchored with her hold still flooded (Flooding)
@@ -563,7 +582,7 @@ public final class Ship extends Entity {
 		if (afloat && (salvage || wasFlooded)) {
 			for (long cell : hull.enclosed) {
 				BlockPos at = origin.offset(BlockPos.of(cell).offset(0, keel, 0).rotate(back));
-				if (level.getFluidState(at).is(FluidTags.WATER)) {
+				if (level.getFluidState(at).is(lava ? FluidTags.LAVA : FluidTags.WATER)) {
 					flooded++;
 				}
 			}
@@ -600,7 +619,7 @@ public final class Ship extends Entity {
 		ship.snapTo(origin.getX() + 0.5, origin.getY() + keel, origin.getZ() + 0.5, facing.toYRot(), 0.0F);
 		ship.crew = crew;
 		// the blocks leave the world: water fills in below the sea's level, air above (the dry hold too)
-		BlockState water = Blocks.WATER.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		BlockState water = (lava ? Blocks.LAVA : Blocks.WATER).defaultBlockState(), air = Blocks.AIR.defaultBlockState();
 		int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 		List<BlockPos> order = new ArrayList<>(found);
 		order.sort((a, b) -> Boolean.compare(level.getBlockState(a).isCollisionShapeFullBlock(level, a), level.getBlockState(b).isCollisionShapeFullBlock(level, b)));
@@ -619,11 +638,87 @@ public final class Ship extends Entity {
 		if (player != null) {
 			player.startRiding(ship);
 			level.playSound(null, helm, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
-			level.playSound(null, helm, afloat ? SoundEvents.BOAT_PADDLE_WATER : SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.4F, 0.7F);
+			level.playSound(null, helm, lava ? SoundEvents.BUCKET_FILL_LAVA : afloat ? SoundEvents.BOAT_PADDLE_WATER : SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.4F, 0.7F);
 			// (a raft town's own ship sailed off is taken from it)
 			com.jaymoskingdoms.TidalTowns.sailedOff(level, helm, player);
 		}
 		return ship;
+	}
+
+	/**
+	 * The frame of the hull whose helm is at {@code helm}: turned by {@code turn} out of the world ({@code back} into it) so
+	 * the way her helm faces is forward (+z), about the {@code middle} of her length and beam ({@code origin} in the
+	 * world), her lowest block {@code keel} below her helm (negative).
+	 */
+	private record Frame(BlockPos helm, Rotation turn, Rotation back, BlockPos middle, BlockPos origin, int keel) {
+		static Frame of(BlockPos helm, Direction facing, List<BlockPos> blocks) {
+			Rotation turn = Rotation.NONE;
+			for (Rotation r : Rotation.values()) {
+				if (r.rotate(facing) == Direction.SOUTH) {
+					turn = r;
+				}
+			}
+			int low = helm.getY();
+			int ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
+			for (BlockPos p : blocks) {
+				BlockPos local = p.subtract(helm).rotate(turn);
+				low = Math.min(low, p.getY());
+				ax = Math.min(ax, local.getX());
+				bx = Math.max(bx, local.getX());
+				az = Math.min(az, local.getZ());
+				bz = Math.max(bz, local.getZ());
+			}
+			Rotation back = turn.getRotated(turn).getRotated(turn);
+			BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
+			return new Frame(helm, turn, back, middle, helm.offset(middle.rotate(back)), low - helm.getY());
+		}
+
+		/** The block {@code state} at {@code p}, dry, as a piece of her. */
+		Piece piece(BlockPos p, BlockState state) {
+			if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+				state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+			}
+			state = state.rotate(this.turn);
+			if (state.getBlock() instanceof SailBlock) {
+				// sails belly forward, with the wind
+				state = SailBlock.toward(state, Direction.SOUTH);
+			}
+			BlockPos local = p.subtract(this.helm).rotate(this.turn).subtract(this.middle);
+			return new Piece(Block.getId(state), local.getX(), local.getY() - this.keel, local.getZ());
+		}
+	}
+
+	/**
+	 * A ship still lying in the world as blocks: the {@code deck} she'd have cast off, in the frame she'd have, and where
+	 * that frame is ({@code at}, turned by {@code yaw}: {@link #toWorld(double, double, double, Vec3, float)}).
+	 */
+	public record Moored(Deck deck, Vec3 at, float yaw) {
+		public Vec3 world(Vec3 local) {
+			return toWorld(local.x, local.y, local.z, this.at, this.yaw);
+		}
+
+		public Vec3 local(Vec3 world) {
+			return toLocal(world.x, world.y, world.z, this.at, this.yaw);
+		}
+	}
+
+	/** The ship lying in the world whose helm is at {@code helm}; null if she couldn't be told from what's round her. Nothing's changed. */
+	public static @Nullable Moored moored(ServerLevel level, BlockPos helm) {
+		BlockState state = level.getBlockState(helm);
+		if (!(state.getBlock() instanceof HelmBlock) || !(joined(level, helm, false, bound(level, helm, false)) instanceof List<?> found)) {
+			return null;
+		}
+		@SuppressWarnings("unchecked")
+		List<BlockPos> blocks = (List<BlockPos>)found;
+		Direction facing = state.getValue(HelmBlock.FACING);
+		Frame frame = Frame.of(helm, facing, blocks);
+		List<Piece> pieces = new ArrayList<>(blocks.size());
+		for (BlockPos p : blocks) {
+			pieces.add(frame.piece(p, level.getBlockState(p)));
+		}
+		Hull hull = new Hull(List.copyOf(pieces));
+		return new Moored(new Deck(hull, Fleet.stations(hull)),
+			new Vec3(frame.origin().getX() + 0.5, frame.origin().getY() + frame.keel(), frame.origin().getZ() + 0.5), facing.toYRot());
 	}
 
 	/**
@@ -632,8 +727,13 @@ public final class Ship extends Entity {
 	 * she lies on (sand, gravel, clay, earth, stone, coral, ice): a vanilla shipwreck on the sea bed. Nothing outside
 	 * {@code within} counts as hers, where she has such a box ({@link #BOUNDS}).
 	 */
-	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
+	static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
 		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within) {
+		return joined(level, helm, wreck, within, MOST_BLOCKS);
+	}
+
+	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
+		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within, int most) {
 		List<BlockPos> found = new ArrayList<>();
 		LongOpenHashSet seen = new LongOpenHashSet();
 		ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -643,7 +743,7 @@ public final class Ship extends Entity {
 		while (!open.isEmpty()) {
 			BlockPos p = open.poll();
 			found.add(p);
-			if (found.size() > MOST_BLOCKS) {
+			if (found.size() > most) {
 				return "ship.jaymoskingdoms.too_big";
 			}
 			x0 = Math.min(x0, p.getX());
@@ -655,24 +755,66 @@ public final class Ship extends Entity {
 			if (x1 - x0 >= LONGEST || y1 - y0 >= LONGEST || z1 - z0 >= LONGEST) {
 				return "ship.jaymoskingdoms.too_long";
 			}
-			for (Direction d : Direction.values()) {
-				BlockPos q = p.relative(d);
+			for (int i = 0; i < AROUND.length; i++) {
+				BlockPos q = p.offset(AROUND[i]);
 				BlockState there = level.getBlockState(q);
-				if (seen.add(q.asLong()) && part(there) && (within == null || within.isInside(q))) {
-					if (there.getBlock() instanceof ShipFrameBlock) {
-						return "ship.jaymoskingdoms.finish_frame";
-					}
-					if (wreck && seaBed(there)) {
-						continue;
-					}
-					if (there.getDestroySpeed(level, q) < 0.0F) {
-						return "ship.jaymoskingdoms.land";
-					}
-					open.add(q);
+				if (seen.contains(q.asLong()) || !part(there) || within != null && !within.isInside(q)) {
+					continue;
 				}
+				boolean corner = i >= FACES;
+				if (corner && !cornerPart(level, q, there)) {
+					// (touching her only at an edge or a corner, the ground and the sea bed are never hers: they're looked
+					// at again if she reaches them face to face)
+					continue;
+				}
+				seen.add(q.asLong());
+				if (there.getBlock() instanceof ShipFrameBlock) {
+					return "ship.jaymoskingdoms.finish_frame";
+				}
+				if (wreck && seaBed(there)) {
+					continue;
+				}
+				if (there.getDestroySpeed(level, q) < 0.0F) {
+					return "ship.jaymoskingdoms.land";
+				}
+				open.add(q);
 			}
 		}
 		return found;
+	}
+
+	/**
+	 * The cells round a cell a hull is joined through: its six faces first ({@link #FACES} of them), then its twelve
+	 * edges and eight corners. Andy (2026-12-23), of Towns and Towers' pillager ship that wouldn't move: a sail or a spar
+	 * touching the rest of her only at a corner is still hers. Left in the world, those blocks held her where she lay.
+	 */
+	static final Vec3i[] AROUND;
+	static final int FACES = 6;
+
+	static {
+		List<Vec3i> around = new ArrayList<>(26);
+		for (Direction d : Direction.values()) {
+			around.add(d.getUnitVec3i());
+		}
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) >= 2) {
+						around.add(new Vec3i(dx, dy, dz));
+					}
+				}
+			}
+		}
+		AROUND = around.toArray(Vec3i[]::new);
+	}
+
+	/**
+	 * Whether {@code there}, at {@code at}, touching a hull's block only at an edge or a corner, is hers too: anything
+	 * of a ship's that isn't the ground, the sea bed or something nobody could break (Andy's pick: "corner-touching
+	 * blocks go with her, never sea bed or ground").
+	 */
+	static boolean cornerPart(net.minecraft.world.level.BlockGetter level, BlockPos at, BlockState there) {
+		return part(there) && !seaBed(there) && !there.is(net.minecraft.tags.BlockTags.LEAVES) && there.getDestroySpeed(level, at) >= 0.0F;
 	}
 
 	/** Whether a block is the ground a wreck lies on, not part of her. */
@@ -685,9 +827,18 @@ public final class Ship extends Entity {
 	}
 
 	private static void tell(@Nullable ServerPlayer player, Component message) {
+		refused = message.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : message.getString();
 		if (player != null) {
 			player.sendOverlayMessage(message);
 		}
+	}
+
+	/** Why the last ship to be refused couldn't cast off (a lang key). */
+	private static String refused = "";
+
+	/** Why the ship just refused couldn't cast off (a lang key), for the log of one with nobody at her helm to tell. */
+	public static String refusal() {
+		return refused;
 	}
 
 	/** Whether a block found joined to a helm is part of the ship: anything solid enough, not the sea and its weeds. */
@@ -856,7 +1007,7 @@ public final class Ship extends Entity {
 			gather = HELD_GATHER;
 			this.towed = Vec3.ZERO;
 		}
-		if (flying && !drifting && this.riding <= 0 && this.heldFast <= 0) {
+		if (flying && !drifting && this.riding <= 0 && this.heldFast <= 0 && (this.crew == null || !this.crew.steady)) {
 			// under way in the air, she is still pushed by the wind of her height, gusts and all
 			this.towed = this.towed.add(Winds.aloft(level, from.x, from.y, from.z).scale(LAYER_PUSH * Winds.strength(level, from.x, from.z)));
 		}
@@ -922,7 +1073,7 @@ public final class Ship extends Entity {
 		// the wake and the creak of her timbers
 		if (!flying && this.speed > 0.1 && this.tickCount % 4 == 0) {
 			Vec3 bow = this.toWorld(0.0, h.draft, h.maxZ + 0.5);
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, bow.x, bow.y, bow.z, 6, 0.6, 0.1, 0.6, 0.1);
+			level.sendParticles(this.onLava ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.SPLASH, bow.x, bow.y, bow.z, this.onLava ? 1 : 6, 0.6, 0.1, 0.6, 0.1);
 		}
 		if (this.speed > 0.05) {
 			com.jaymoskingdoms.WorldSounds.hull(level, this, new Vec3(this.getX(), this.getY() + h.draft, this.getZ()), this.speed, this.sail > 0.0);
@@ -1055,7 +1206,11 @@ public final class Ship extends Entity {
 		double surface = Double.NEGATIVE_INFINITY;
 		for (double z : new double[] {0.0, h.minZ + 0.5, h.maxZ - 0.5}) {
 			Vec3 w = this.toWorld(0.0, 0.0, z);
-			surface = Math.max(surface, surface(level, w.x, at.y + this.draft(h) + 3.0, w.z));
+			double here = surface(level, w.x, at.y + this.draft(h) + 3.0, w.z, h.lavaProof);
+			if (here > surface) {
+				surface = here;
+				this.onLava = LavaSea.lava(level, BlockPos.containing(w.x, here - 0.2, w.z));
+			}
 		}
 		if (this.flying()) {
 			// a balloon: toward the height she's making for, and onto the water if that's under it
@@ -1075,15 +1230,18 @@ public final class Ship extends Entity {
 		return at.y + Mth.clamp((target - at.y) * SETTLE, -SETTLE_MOST, SETTLE_MOST);
 	}
 
-	/** The water's surface under (x, z), looking down from {@code fromY} a few blocks (-infinity: none). */
-	static double surface(Level level, double x, double fromY, double z) {
+	/** Whether the sea she lies on is lava (looked at as she settles on it). */
+	private boolean onLava;
+
+	/** The sea's surface under (x, z), water or, for a hull that's {@code proof} against it, lava, looking down from {@code fromY} a few blocks (-infinity: none). */
+	static double surface(Level level, double x, double fromY, double z, boolean proof) {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(fromY), Mth.floor(z));
 		for (int i = 0; i < 10; i++, p.move(Direction.DOWN)) {
 			if (!com.jaymoskingdoms.Loaded.made(level, p)) {
 				return Double.NEGATIVE_INFINITY;
 			}
 			FluidState fluid = level.getFluidState(p);
-			if (fluid.is(FluidTags.WATER)) {
+			if (fluid.is(FluidTags.WATER) || proof && fluid.is(FluidTags.LAVA)) {
 				return p.getY() + fluid.getHeight(level, p);
 			}
 			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
@@ -1356,7 +1514,7 @@ public final class Ship extends Entity {
 			BlockPos c = BlockPos.of(cell);
 			if (this.wetInHold(h, c.getX(), c.getY(), c.getZ())) {
 				if (level.getBlockState(at).isAir() || level.getBlockState(at).canBeReplaced() && level.getFluidState(at).isEmpty()) {
-					level.setBlock(at, Blocks.WATER.defaultBlockState(), quiet);
+					level.setBlock(at, (this.onLava ? Blocks.LAVA : Blocks.WATER).defaultBlockState(), quiet);
 				}
 				continue;
 			}
@@ -2279,7 +2437,7 @@ public final class Ship extends Entity {
 		this.shine(level, h);
 		if (!air && this.sinking % 3 == 0) {
 			Vec3 at = this.toWorld((this.random.nextFloat() - 0.5) * (h.maxX - h.minX), h.draft, (this.random.nextFloat() - 0.5) * (h.maxZ - h.minZ));
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.05);
+			level.sendParticles(this.onLava ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.BUBBLE_COLUMN_UP, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.05);
 		}
 		com.jaymoskingdoms.WorldSounds.sinking(level, this);
 	}

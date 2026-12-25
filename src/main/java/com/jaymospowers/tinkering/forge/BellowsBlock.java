@@ -1,8 +1,6 @@
 package com.jaymospowers.tinkering.forge;
 
 import com.jaymospowers.rig.RigOctoTank;
-import com.jaymospowers.tinkering.smeltery.DrainEntity;
-import com.jaymospowers.tinkering.smeltery.SmelteryEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -24,12 +23,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import slimeknights.tconstruct.smeltery.block.entity.component.SmelteryComponentBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.controller.HeatingStructureBlockEntity;
 
 /**
  * Bellows (after Better With Mods' bellows, Copyright (c) 2016-2018 BeetoGuy, primetoxinz, BordListian, MIT; our own
  * code). Pump it (right-click, at a little hunger) or blow wind into it (Wind Whistle) and for {@link #BELLOWS_TICKS}
  * the block it faces burns hotter: a fire counts {@link #HEAT_BONUS} more heat (a kiln over it, or a kiln it blows
- * into, fires hotter and faster), and a smeltery it blows into melts {@link #MELT_SPEED} times as fast. Each pump also
+ * into, fires hotter and faster), and a smeltery or foundry it blows into (its controller, a drain, a tank) melts twice as fast. Each pump also
  * packs air into the Octo Core's pressure tank of anyone standing in its blast ({@link RigOctoTank#pumped}).
  */
 public class BellowsBlock extends HorizontalDirectionalBlock {
@@ -37,8 +38,8 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
 	public static final int BELLOWS_TICKS = 100;
 	/** Hunger one pump by hand costs. */
 	public static final float BELLOWS_EXHAUSTION = 0.4F;
-	/** Heat it adds to the fire it blows on, and how much faster a smeltery it blows into melts. */
-	public static final int HEAT_BONUS = 1, MELT_SPEED = 2;
+	/** Heat it adds to the fire it blows on. */
+	public static final int HEAT_BONUS = 1;
 	/** Squeezed shut: it's blowing. */
 	public static final BooleanProperty PUMPED = BooleanProperty.create("pumped");
 	/** Squeezed shut it's only 10 pixels tall, so the block above mustn't hide its underside. */
@@ -90,9 +91,12 @@ public class BellowsBlock extends HorizontalDirectionalBlock {
 		level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5 + facing.getStepX() * 0.7, pos.getY() + 0.4,
 			pos.getZ() + 0.5 + facing.getStepZ() * 0.7, 4, 0.1, 0.1, 0.1, 0.02);
 		BlockPos front = pos.relative(facing);
-		SmelteryEntity smeltery = level.getBlockEntity(front) instanceof SmelteryEntity s ? s
-			: level.getBlockEntity(front) instanceof DrainEntity drain ? drain.smeltery() : null;
-		if (smeltery != null) {
+		BlockEntity fire = level.getBlockEntity(front);
+		if (fire instanceof SmelteryComponentBlockEntity wall && wall.getMasterPos() != null) {
+			// a drain, a tank or any other working part of its walls
+			fire = level.getBlockEntity(wall.getMasterPos());
+		}
+		if (fire instanceof HeatingStructureBlockEntity smeltery) {
 			smeltery.blow(level.getGameTime() + BELLOWS_TICKS);
 		}
 		// anyone standing in the blast gets air packed into their Octo Core's pressure tank

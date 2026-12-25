@@ -45,6 +45,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.combat.KitchenCombatClient.init();
 		com.jaymoskitchen.client.rest.KitchenRestClient.init();
 		com.jaymoskitchen.client.fishing.KitchenFishingClient.init();
+		com.jaymoskitchen.client.snow.SnowFabricClient.init();
 		// Trash Slot's slot beside the helmet, when it's installed
 		com.jaymoskitchen.client.compat.TrashSlotSpot.init();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
@@ -80,6 +81,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
 		com.jaymoskitchen.client.climate.ShiverView.register();
+		com.jaymoskitchen.client.climate.HeatSway.register();
+		com.jaymoskitchen.client.climate.coldsweat.ColdSweatArmourClient.register();
 		// (Andy's water picks) scum and midges over foul water, a glint on clear running water
 		com.jaymoskitchen.client.climate.WaterSigns.register();
 		com.jaymoskitchen.client.herb.PmehTooltip.register();

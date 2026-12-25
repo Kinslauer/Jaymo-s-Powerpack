@@ -60,6 +60,11 @@ public final class CastPose {
 	}
 
 	/** {gesture, weight, ticks into it, off} for {@code entity} now, or null when it isn't casting. */
+	/** {@code entity} is making a casting gesture now. */
+	static boolean casting(Entity entity) {
+		return !CASTING.isEmpty() && now(entity, 0.0F) != null;
+	}
+
 	private static float @org.jspecify.annotations.Nullable [] now(Entity entity, float partialTicks) {
 		float[] cast = CASTING.get(entity.getId());
 		if (cast == null) {

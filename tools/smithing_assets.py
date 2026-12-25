@@ -7,6 +7,8 @@ while it's hot (it has jaymospowers:heated_at).
 Everything here is drawn in this file (no outside art). Re-run it after tools/weapon_parts_assets.py or
 tools/tinkering_assets.py, which rewrite the part item models without the hot glow.
 """
+# The tool and part layers, and the seared and smeltery blocks, this used to draw belong to Jaymo's Tinkering now
+# (tools/tinkering_art.py and tinkering_data.py make ours): take those steps out before running it again.
 import importlib.util
 import json
 import os

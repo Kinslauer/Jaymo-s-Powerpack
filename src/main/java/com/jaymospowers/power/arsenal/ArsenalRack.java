@@ -96,7 +96,7 @@ public final class ArsenalRack {
 
 	/** A weapon the rack takes: a ranged one, or a close one (a blade, an axe, a spear or polearm). */
 	static boolean rackable(ItemStack stack) {
-		if (stack.isEmpty()) {
+		if (stack.isEmpty() || com.jaymospowers.power.nanite.server.InsideHand.is(stack)) {
 			return false;
 		}
 		if (ranged(stack)) {

@@ -1,0 +1,21 @@
+{
+  "fluid": "#c:molten_rust_iron",
+  "amount": 10,
+  "entity_effects": [
+    {
+      "type": "tconstruct:conditional",
+      "direct_target": {
+        "type": "mantle:inverted",
+        "inverted_type": "mantle:fire_immune"
+      },
+      "effect": {
+        "type": "tconstruct:damage",
+        "damage": 2.0,
+        "damage_type": {
+          "melee": "tconstruct:fluid_fire_melee",
+          "ranged": "tconstruct:fluid_fire_ranged"
+        }
+      }
+    }
+  ]
+}

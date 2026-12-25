@@ -25,7 +25,7 @@ final class HeritageWheelClient {
 	/** Every tile there can be, in a fixed order: the ] wheel numbers its slots by place in this list. */
 	static final List<String> ALL = List.of(HeritageWheel.KIT, HeritageWheel.SEARCH, HeritageWheel.VINES, HeritageWheel.GRAB,
 		HeritageWheel.REGROW, HeritageWheel.CRASH, HeritageWheel.WARD, HeritageWheel.ALIGHT, HeritageWheel.TAIL, HeritageWheel.ABSORB,
-		HeritageWheel.BUD, HeritageWheel.SWALLOW);
+		HeritageWheel.BUD, HeritageWheel.SWALLOW, HeritageWheel.GRAVITAS);
 
 	/** A tile as last sent, and when it came (client game time), so its wait counts down between sends. */
 	private record Shown(String id, int left, int total, long at) {
@@ -82,7 +82,7 @@ final class HeritageWheelClient {
 	/** The tiles, in order: none without a heritage. */
 	private static List<String> tiles() {
 		var player = Minecraft.getInstance().player;
-		if (player == null || Heritage.of(player) == null) {
+		if (player == null || Heritage.of(player) == null && com.jaymoskingdoms.Gravitas.of(player) == null) {
 			return List.of();
 		}
 		List<String> out = new ArrayList<>(shown.size());
@@ -128,6 +128,7 @@ final class HeritageWheelClient {
 			case HeritageWheel.ABSORB -> Items.SLIME_BALL;
 			case HeritageWheel.BUD -> Items.SLIME_BLOCK;
 			case HeritageWheel.SWALLOW -> Items.HONEY_BOTTLE;
+			case HeritageWheel.GRAVITAS -> Items.RAW_GOLD;
 			default -> Items.BLAZE_POWDER;
 		});
 	}

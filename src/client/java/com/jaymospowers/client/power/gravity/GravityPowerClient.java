@@ -75,7 +75,7 @@ public final class GravityPowerClient implements PowerClient {
 		// left click while Lift holds something: choke, then slam (sneak: tear its metal out; a creature in reach under
 		// the crosshair, not yet choked, takes a plain blow instead); a chunk is pocketed, a
 		// dropped item or a body drawn in. Andy wanted push and throw on right click, so the two clicks swapped.
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, (minecraft, player, clicks) -> {
 			Integer grip = player.getAttached(GravityPower.GRIP);
 			if (clicks <= 0 || grip == null || !Powers.has(player, GravityPower.INSTANCE)) {
 				return false;
@@ -170,7 +170,7 @@ public final class GravityPowerClient implements PowerClient {
 			crushFrom = -1;
 		} else if (key == PowerKey.ABILITY_4) {
 			// out of a parry the server starts the Crush half charged (the special cancel): the bar does too
-			crushFrom = down && now >= cooldowns.crush() ? now - com.jaymospowers.combat.Tempo.skipped(player, GravityPower.CRUSH_FULL_CHARGE) : -1;
+			crushFrom = down && now >= cooldowns.crush() ? now - 0L : -1;
 		} else if (key == PowerKey.ABILITY_1) {
 			// (0.21.10) sneak+R with rocks out throws them, no lift
 			boolean throwsRocks = player.isShiftKeyDown() && player.getAttached(com.jaymospowers.power.gravity.GravityRocks.ROCKS) != null;
@@ -237,7 +237,7 @@ public final class GravityPowerClient implements PowerClient {
 		Minecraft minecraft = Minecraft.getInstance();
 		Font font = minecraft.font;
 		// (Andy 2026-12-19, pick c5) no power marks round the crosshair in combat mode
-		if (liftMark > 0 && minecraft.options.getCameraType().isFirstPerson() && !com.jaymospowers.client.combat.FightingClient.active()) {
+		if (liftMark > 0 && minecraft.options.getCameraType().isFirstPerson() && !com.jaymospowers.client.fight.FightModeClient.active()) {
 			mark(graphics, graphics.guiWidth() / 2, graphics.guiHeight() / 2, liftMark == 2);
 		}
 		GravityCooldowns cooldowns = cooldowns(player);

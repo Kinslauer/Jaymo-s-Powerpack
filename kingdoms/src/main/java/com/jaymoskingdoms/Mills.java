@@ -130,6 +130,11 @@ final class Mills {
 		return !f.fallen() && f.type() != FactionType.BARBARIAN && Stacked.at(level, f.seat(), Level.OVERWORLD) && !Havens.sky(level.getServer(), f);
 	}
 
+	/** {@code f} works what mills it has: a farming settlement, or the hanging town, whose windmills came with it. */
+	static boolean working(ServerLevel level, Faction f) {
+		return farming(level, f) || !f.fallen() && FarRealms.is(level.getServer(), f, FarRealms.HANGING);
+	}
+
 	/**
 	 * (m5) {@code seat} stands on open, windy land: by the sea (a beach or shore round it), or on land whose commonest biome
 	 * round it is plains, savanna, meadow, hills and the like, and not a forest, jungle, swamp or taiga.
@@ -280,6 +285,15 @@ final class Mills {
 			for (StructurePiece piece : village.start().getPieces()) {
 				String name = Seats.name(piece);
 				if (TownNeeds.WINDMILL_PIECES.stream().anyMatch(name::contains)) {
+					boxes.put(piece.getBoundingBox(), WIND);
+				}
+			}
+		}
+		if (FarRealms.is(level.getServer(), f, FarRealms.HANGING)) {
+			// (the windmills on the hanging town's mill hall, cut into its tiles)
+			Seats.Found town = Seats.structureAt(level, f.seat(), h -> h.is(JaymosKingdoms.id(FarRealms.HANGING)));
+			if (town.start() != null) {
+				for (StructurePiece piece : town.start().getPieces()) {
 					boxes.put(piece.getBoundingBox(), WIND);
 				}
 			}

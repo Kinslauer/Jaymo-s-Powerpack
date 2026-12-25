@@ -33,7 +33,7 @@ abstract class EmoteBodyArmsMixin {
 			return;
 		}
 		EmoteFirstPerson.Hands hands = EmoteFirstPerson.hands(self, 0.0F);
-		if (hands != null && hands.k() > 0.0F || com.jaymospowers.client.combat.FirstPersonCombatStance.bodyMelee(self)) {
+		if (hands != null && hands.k() > 0.0F || false) {
 			FirstPersonCompat.showArms(avatar);
 		}
 	}

@@ -3,6 +3,7 @@ package com.jaymospowers.tinkering.smithing;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.kiln.Kiln;
+import com.jaymospowers.tinkering.smeltery.Melting;
 import com.jaymospowers.tinkering.smeltery.Molten;
 import com.mojang.serialization.Codec;
 import java.util.List;
@@ -134,6 +135,7 @@ public final class RealmSteels {
 		Tinkering.ALLOY_INGOTS.put(Molten.LEAD, LEAD_INGOT);
 		for (Molten steel : List.of(Molten.DEEP_STEEL, Molten.BRIGHT_STEEL, Molten.ASH_BRONZE)) {
 			Tinkering.ALLOY_INGOTS.put(steel, Smithing.item(steel.id + "_ingot", Item::new, Function.identity()));
+			Melting.forms(steel, Molten.INGOT, Tinkering.ALLOY_INGOTS.get(steel));
 		}
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN), GenerationStep.Decoration.UNDERGROUND_ORES,
 			ResourceKey.create(Registries.PLACED_FEATURE, JaymosPowers.id("ore_lead")));

@@ -1,7 +1,6 @@
 package com.jaymospowers.ground;
 
 import com.jaymospowers.tinkering.TinkerMaterial;
-import com.jaymospowers.tinkering.TinkerTool;
 import com.jaymospowers.tinkering.ToolStats;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -71,10 +70,10 @@ public final class FlintAndIron {
 			return true;
 		}
 		if (stack.isEmpty() || !(stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON) || stack.is(Items.SHEARS)
-			|| stack.getItem() instanceof TinkerTool)) {
+			|| ToolStats.tool(stack))) {
 			return false;
 		}
-		if (stack.getItem() instanceof TinkerTool) {
+		if (ToolStats.tool(stack)) {
 			// the head (the first part) is what strikes
 			List<TinkerMaterial> materials = ToolStats.materials(stack);
 			return !materials.isEmpty() && irony(materials.getFirst().id);

@@ -177,12 +177,6 @@ public final class Within {
 	}
 
 	public static void init() {
-		// first, so a dummy's blow stops you short before being struck down here wakes you in your body
-		WithinDummies.init();
-		// (and an opponent's blow stops you at a quarter of your health, before the same)
-		WithinFoes.init();
-		WithinRack.init();
-		WithinEditor.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> ask(ctx.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Within::tick);
@@ -362,11 +356,6 @@ public final class Within {
 			set(within, c.offset(-3, 0, -3), Blocks.LANTERN.defaultBlockState());
 			set(within, c.offset(3, 0, -3), Blocks.WATER_CAULDRON.defaultBlockState());
 		}
-		if (!WithinRack.built(within, realm)) {
-			// the weapon rack, where strings are set (an old realm's plain placeholder rack makes way for it)
-			WithinRack.build(within, realm);
-		}
-		WithinDummies.build(within, realm);
 	}
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
@@ -385,10 +374,6 @@ public final class Within {
 			player.stopRiding();
 		}
 		player.teleportTo(within, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
-		if (!visitor) {
-			// the rack shows what its owner can set (a sparring guest's own go up when they use it)
-			WithinRack.fill(within, realm, player);
-		}
 		return at;
 	}
 

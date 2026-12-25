@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "jaymostinkering:conditions",
+      "conditions": [
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:storage_blocks/raw_cadmium"
+        },
+        {
+          "type": "mantle:tag_filled",
+          "tag": "c:ingots/lead"
+        }
+      ]
+    }
+  ],
+  "type": "tconstruct:ore_melting",
+  "byproducts": [
+    {
+      "amount": 810,
+      "rate": "metal",
+      "tag": "c:molten_lead"
+    }
+  ],
+  "ingredient": "#c:storage_blocks/raw_cadmium",
+  "rate": "metal",
+  "result": {
+    "amount": 810,
+    "tag": "c:molten_cadmium"
+  },
+  "temperature": 294,
+  "time": 252
+}

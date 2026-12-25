@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Orcs {
 	/** The roles (folk ids; clear of the realms', the camps' 20-24, the goblins' 30-32 and the casters' 40-42). */
 	public static final int GRUNT = 50, RANGER = 51, SHAMAN = 52, WARCHIEF = 53;
+	/** A camp's drummer ({@link Drummers}): a drum at the waist, a bone in each hand, and axes only for whoever comes at him. */
+	public static final int DRUMMER = 54;
 	/** The warchief's size beside a man (the rest are a man's height, drawn broader: see the client's orc skins). */
 	static final double WARCHIEF_SCALE = 1.35;
 	/** A grunt: health, blows, pace, how hard he is to shove; a ranger's health; a shaman's. */
@@ -117,6 +119,15 @@ public final class Orcs {
 			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Arcana.TOTEM_STAFF));
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.orc_shaman_of", faction.name()));
 		}));
+		Folk.defineRole(new Folk.Role(DRUMMER, "orc_drummer", true, false, null, (folk, faction) -> {
+			base(folk, Drummers.HEALTH, Drummers.DAMAGE, Drummers.SPEED);
+			folk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(GRUNT_KNOCKBACK_RESIST);
+			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE));
+			folk.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BONE));
+			folk.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, BLACK_HIDE));
+			folk.setAttached(Drummers.DRUM, true);
+			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.orc_drummer_of", faction.name()));
+		}));
 		Folk.defineRole(new Folk.Role(WARCHIEF, "orc_warchief", true, true, BossEvent.BossBarColor.RED, (folk, faction) -> {
 			base(folk, WARCHIEF_HEALTH, WARCHIEF_DAMAGE, WARCHIEF_SPEED);
 			folk.getAttribute(Attributes.SCALE).setBaseValue(WARCHIEF_SCALE);
@@ -158,7 +169,7 @@ public final class Orcs {
 	}
 
 	public static boolean isOrc(int role) {
-		return role == GRUNT || role == RANGER || role == SHAMAN || role == WARCHIEF;
+		return role == GRUNT || role == RANGER || role == SHAMAN || role == WARCHIEF || role == DRUMMER;
 	}
 
 	public static boolean isOrc(Folk folk) {
@@ -186,7 +197,7 @@ public final class Orcs {
 	 * ({@link Barbarians#addGoals}: an orc camp is a camp).
 	 */
 	static void addGoals(Folk folk, GoalSelector goals, GoalSelector targets) {
-		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true, (target, level) -> isOrc(folk) && prey(folk.factionId(), target)));
+		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, LivingEntity.class, true, (target, level) -> isOrc(folk) && !Drummers.holdsBack(folk) && prey(folk.factionId(), target)));
 	}
 
 	/** (0.7.490) What an orc of camp {@code camp} attacks on sight: {@link #prey(LivingEntity)}, and the folk of a camp it is raiding or being raided by. */
@@ -221,6 +232,9 @@ public final class Orcs {
 		OrcRage.tick(level, folk, role, camp);
 		if (!isOrc(role) || folk.tickCount % 10 != 0) {
 			return;
+		}
+		if (role == DRUMMER || Drummers.is(folk)) {
+			Drummers.note(folk);
 		}
 		// (a villager's foe is its brain's)
 		LivingEntity target = Rulers.target(folk);

@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/not_moss",
+	"display": {
+		"icon": {
+			"id": "minecraft:leather_boots"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.light_feet"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.light_feet.desc"
+		},
+		"frame": "goal",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

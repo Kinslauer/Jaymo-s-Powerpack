@@ -2,7 +2,6 @@ package com.jaymospowers.rig;
 
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.Prosthetics;
-import com.jaymospowers.core.HitStop;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
@@ -249,7 +248,6 @@ public final class RigLimbs {
 				near.knockback(KICK_KNOCKBACK, -flat.x, -flat.z, source, damage);
 				near.push(0.0, KICK_LIFT, 0.0);
 				near.syncVelocity = true;
-				HitStop.hit(player, near, KICK_HOLD);
 				hit = true;
 			}
 			Vec3 foot = hip.add(look.scale(KICK_REACH * 0.8));
@@ -301,7 +299,6 @@ public final class RigLimbs {
 				near.knockback(ROUND_KNOCKBACK, -away.x, -away.z, source, damage);
 				near.push(0.0, KICK_LIFT * 1.5, 0.0);
 				near.syncVelocity = true;
-				HitStop.hit(player, near, ROUND_HOLD);
 				hit = true;
 			}
 			boolean broke = breakAhead(player, ROUND_REACH + 0.6, ROUND_BREAK, true);

@@ -562,7 +562,7 @@ public final class SmokeField {
 	/** How many times slower than a fire's the smoke of the entity with this id fades: {@link #LINGER}, more for a Flourish. */
 	private static float linger(ServerLevel level, int owner) {
 		return level.getEntity(owner) instanceof Player player
-			? LINGER * (1.0F + FLOURISH_LINGER_PER_TIER * com.jaymospowers.combat.Flourish.tier(player)) : LINGER;
+			? LINGER * (1.0F + FLOURISH_LINGER_PER_TIER * 0) : LINGER;
 	}
 
 	private static void step(ServerLevel level, Field field) {

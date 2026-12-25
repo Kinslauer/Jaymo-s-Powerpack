@@ -1,0 +1,55 @@
+{
+  "criteria": {
+    "has_armor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#tconstruct:modifiable/armor/helmets",
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:volatile_flag",
+                "key": "tconstruct:netherite"
+              }
+            }
+          },
+          {
+            "items": "#tconstruct:modifiable/armor/chestplate",
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:volatile_flag",
+                "key": "tconstruct:netherite"
+              }
+            }
+          },
+          {
+            "items": "#tconstruct:modifiable/armor/leggings",
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:volatile_flag",
+                "key": "tconstruct:netherite"
+              }
+            }
+          },
+          {
+            "items": "#tconstruct:modifiable/armor/boots",
+            "predicates": {
+              "tconstruct:tool": {
+                "type": "tconstruct:volatile_flag",
+                "key": "tconstruct:netherite"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_armor"
+    ]
+  ],
+  "rewards": {
+    "function": "tconstruct:grant_advancement/nether_netherite_armor"
+  }
+}

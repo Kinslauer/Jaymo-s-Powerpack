@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:windswept_savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "minecraft:grove",
+    "minecraft:wooded_badlands",
+    "minecraft:stony_peaks",
+    "minecraft:old_growth_pine_taiga"
+  ]
+}

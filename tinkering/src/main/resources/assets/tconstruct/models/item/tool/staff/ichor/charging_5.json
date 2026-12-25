@@ -1,0 +1,7 @@
+{
+  "parent": "tconstruct:item/base/staff_charging",
+  "textures": {
+    "tool": "tconstruct:item/tool/staff/ichor_5",
+    "large_tool": "tconstruct:item/tool/staff/ichor_large_5"
+  }
+}

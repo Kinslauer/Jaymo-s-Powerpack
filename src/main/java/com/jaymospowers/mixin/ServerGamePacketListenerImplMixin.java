@@ -57,7 +57,7 @@ abstract class ServerGamePacketListenerImplMixin {
 	private void jaymospowers$powerMovement(boolean isFallFlying, CallbackInfoReturnable<Boolean> cir) {
 		Power power = Powers.of(this.player);
 		if (power != null && power.skipsMovementCheck(this.player) || com.jaymospowers.core.SwallowedPower.skipsMovementCheck(this.player)
-			|| com.jaymospowers.power.ember.AvatarFire.airborne(this.player)) {
+			|| com.jaymospowers.power.ember.AvatarFire.airborne(this.player) || com.jaymospowers.power.web.WebPower.hostMoving(this.player)) {
 			cir.setReturnValue(false);
 		}
 	}

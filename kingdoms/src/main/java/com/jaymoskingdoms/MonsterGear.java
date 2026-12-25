@@ -74,6 +74,8 @@ public final class MonsterGear {
 	/** (0.7.386) How often a star-touched mob that wears armour takes each empty slot's dyed piece. */
 	static final float STAR_PIECE_CHANCE = 0.75F;
 
+	/** Kitchen's tag on a skeleton risen from a rotted zombie (Andy, 2026-12-23): armour as any, but no weapon or shield. */
+	static final String RISEN_BONES_TAG = "jaymoskitchen.risen_bones";
 	/** The grades' names, as their loot tables are named ({@code jaymoskingdoms:monster_gear/<grade>_armor}, {@code _weapon}, {@code _shield}). */
 	static final String[] GRADES = {"worn", "common", "fine", "rare", "legendary"};
 	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -155,6 +157,10 @@ public final class MonsterGear {
 					mob.setItemSlot(slot, finish(level, random, piece, grade));
 				}
 			}
+		}
+		if (mob.entityTags().contains(RISEN_BONES_TAG)) {
+			// bones risen from a rotted zombie fight with their fists till they find a weapon (Kitchen's RisenBones)
+			return;
 		}
 		boolean zombie = mob instanceof Zombie;
 		if (zombie && mob.getMainHandItem().isEmpty() && random.nextFloat() < WEAPON_CHANCE[tier]

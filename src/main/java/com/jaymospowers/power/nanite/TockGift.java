@@ -36,6 +36,15 @@ public final class TockGift {
 	public static final AttachmentType<Long> DECLINED = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_declined"),
 		builder -> builder.persistent(Codec.LONG).copyOnDeath());
 
+	/** Turned the offer down once: he thinks the better of you for good (the gift coming back doesn't end it). Kept with you. */
+	public static final AttachmentType<Boolean> PASSED = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_passed"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
+	/** Whether {@code player} passed his test (turned his Tock down once). */
+	public static boolean passed(final net.minecraft.world.entity.player.Player player) {
+		return Boolean.TRUE.equals(player.getAttached(PASSED)) || player.hasAttached(DECLINED);
+	}
+
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(TockGift::tick);
 	}
@@ -66,6 +75,7 @@ public final class TockGift {
 	public static String decline(final ServerPlayer player) {
 		player.setAttached(OFFERED, true);
 		player.setAttached(DECLINED, player.level().getGameTime());
+		player.setAttached(PASSED, true);
 		NaniteBody.event("[nanotech] {} turned down the Mad Tinkerer's Tock", player.getScoreboardName());
 		return "talk.jaymospowers.tinkerer.tock.declined";
 	}

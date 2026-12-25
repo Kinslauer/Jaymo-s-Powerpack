@@ -1,0 +1,10 @@
+{
+  "title": "Ardite Ore",
+  "item": "tconstruct:ardite_ore",
+  "text": [
+    {
+      "text": "Look up! Where cobalt likes the low parts of the Nether, ardite likes the high ones. The biggest veins sit in the top layers of netherrack, just under the roof, though small ones turn up at any height. An iron pickaxe will do to mine it.",
+      "paragraph": true
+    }
+  ]
+}

@@ -68,7 +68,7 @@ public final class BaneWeapons {
 		return List.of(GRAVESWORN, GRUDGE, HORNSCYTHE);
 	}
 
-	/** (From the Tool Station) A Bane's head's element and its "taken from" line, carried onto the weapon it makes. */
+	/** (From the Tinker Station) A Bane's head's element and its "taken from" line, carried onto the weapon it makes. */
 	public static @Nullable ItemStack carry(ItemStack head, @Nullable ItemStack weapon) {
 		if (weapon == null || weapon.isEmpty() || ELEMENT == null) {
 			return weapon;

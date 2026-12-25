@@ -1,6 +1,5 @@
 package com.jaymospowers.power.darktide;
 
-import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.Emotes;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class DarktideMirror {
 	// ===== the knobs ================================================================================================
-	static final int TIER = Flourish.TIERS - 1, HOLD_TICKS = 100, DELAY = 8;
+	static final int TIER = 5 - 1, HOLD_TICKS = 100, DELAY = 8;
 	static final float SHARE = 0.4F;
 	// ================================================================================================================
 
@@ -85,7 +84,7 @@ final class DarktideMirror {
 				boolean can = DarktidePower.has(player) && DarktidePower.mastered(player) && player.isAlive() && !player.isSpectator();
 				boolean emoting = up(player) && (Emotes.taunting(player, 0.0F) >= 0.0F || Emotes.waving(player, 0.0F) >= 0.0F
 					|| Emotes.clapping(player, 0.0F) >= 0.0F || Emotes.whistling(player, 0.0F) >= 0.0F || Emotes.gestureTime(player, 0.0F) >= 0.0F);
-				boolean high = can && (Flourish.tier(player) >= TIER || emoting);
+				boolean high = can && (0 >= TIER || emoting);
 				long now = player.level().getGameTime();
 				if (!high) {
 					HIGH_SINCE.remove(player.getUUID());

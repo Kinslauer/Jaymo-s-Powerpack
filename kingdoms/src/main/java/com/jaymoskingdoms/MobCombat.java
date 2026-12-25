@@ -76,6 +76,8 @@ public final class MobCombat {
 	static final double MOB_TEMPO = 1.35;
 	/** The shortest and longest swing (ticks). */
 	static final int MIN_SWING_TICKS = 10, MAX_SWING_TICKS = 40;
+	/** How much longer a blow's wind-up is than its weapon's own pace gives ({@link #slowed}). */
+	static final double WINDUP_SCALE = 2.0;
 	/** The blow lands no sooner than this into the swing (ticks). */
 	static final int MIN_UPSWING_TICKS = 4;
 	/**
@@ -300,9 +302,11 @@ public final class MobCombat {
 
 	/**
 	 * Server → watchers: play {@code animation} on the mob, stretched over {@code length} ticks; {@code mirror}ed for an off-hand blade's
-	 * swing ({@link DualBlades}).
+	 * swing ({@link DualBlades}). With a {@code windup} (ticks to the blow; 0: none), the swing is drawn back to where it
+	 * starts and held there till just before the blow instead (Andy's pick t3, 2026-12-22), a {@code heavy} one drawn further.
 	 */
-	public record MobSwing(int entityId, String animation, int length, float upswing, boolean mirror) implements CustomPacketPayload {
+	public record MobSwing(int entityId, String animation, int length, float upswing, boolean mirror, int windup, boolean heavy)
+		implements CustomPacketPayload {
 		public static final Type<MobSwing> TYPE = new Type<>(JaymosKingdoms.id("mob_swing"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, MobSwing> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -311,11 +315,18 @@ public final class MobCombat {
 				buf.writeVarInt(p.length);
 				buf.writeFloat(p.upswing);
 				buf.writeBoolean(p.mirror);
+				buf.writeVarInt(p.windup);
+				buf.writeBoolean(p.heavy);
 			},
-			buf -> new MobSwing(buf.readVarInt(), buf.readUtf(256), buf.readVarInt(), buf.readFloat(), buf.readBoolean()));
+			buf -> new MobSwing(buf.readVarInt(), buf.readUtf(256), buf.readVarInt(), buf.readFloat(), buf.readBoolean(), buf.readVarInt(),
+				buf.readBoolean()));
 
 		public MobSwing(int entityId, String animation, int length, float upswing) {
-			this(entityId, animation, length, upswing, false);
+			this(entityId, animation, length, upswing, false, 0, false);
+		}
+
+		public MobSwing(int entityId, String animation, int length, float upswing, boolean mirror) {
+			this(entityId, animation, length, upswing, mirror, 0, false);
 		}
 
 		@Override
@@ -447,6 +458,7 @@ public final class MobCombat {
 		}
 		ItemStack weapon = offHand ? mob.getOffhandItem() : mob.getMainHandItem();
 		Move move = pick(mob, moves, weapon, swing.combo);
+		move = aimed(mob, target, moves, weapon, swing.combo, move, offHand);
 		double reach = moves.reach() * move.reachScale();
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
@@ -543,6 +555,7 @@ public final class MobCombat {
 			length = redLength(length, move.upswing(), mob);
 		}
 		int natural = length;
+		length = slowed(length, red, target);
 		length = lined(length, move.upswing(), target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * move.upswing()));
 		// (a swing stretched for its line keeps its own recovery: only the wind-up is longer)
@@ -560,7 +573,10 @@ public final class MobCombat {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		swing.fist = false;
-		redTell(level, mob, target, red, swing, now);
+		// (the Within's opponent: the left version of a swing you set is thrown mirrored, WithinOpponents)
+		boolean mirrored = scripted && WithinOpponents.thrown(mob);
+		// (Andy's pick t1, 2026-12-22) the blow's line and side are read off the swing it throws, as drawn
+		redTell(level, mob, target, red, swing, now, move.animation(), offHand || mirrored);
 		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
 		// it and stopping it count toward it (Learning)
 		if (offered(offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation())) {
@@ -577,13 +593,12 @@ public final class MobCombat {
 		if (!PowersCompat.fieryGrounded(mob, length) && speed != null && move.movement() < 1.0) {
 			speed.addOrUpdateTransientModifier(new AttributeModifier(SWING_SLOW, move.movement() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
-		// (the Within's opponent: the left version of a swing you set is thrown mirrored, WithinOpponents)
-		boolean mirrored = scripted && WithinOpponents.thrown(mob);
 		// watchers see the swing: Better Combat's animation where their client can play it, vanilla's arm swing otherwise
 		if (move.animation() != null) {
 			// (2026-12-17) a stock swing drawn as Powers' hand-keyed one of its shape (Powers' StockSwings)
 			String drawn = PowersCompat.stockSwing(mob, offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation(), move.upswing());
-			MobSwing packet = new MobSwing(mob.getId(), drawn, length, (float) move.upswing(), offHand || mirrored);
+			// (Andy's pick t3, 2026-12-22) drawn back to where the swing starts and held there till the blow
+			MobSwing packet = new MobSwing(mob.getId(), drawn, length, (float) move.upswing(), offHand || mirrored, (int) (swing.hitAt - now), red);
 			for (ServerPlayer player : PlayerLookup.tracking(mob)) {
 				if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
 					ServerPlayNetworking.send(player, packet);
@@ -703,6 +718,7 @@ public final class MobCombat {
 			length = redLength(length, share, mob);
 		}
 		int natural = length;
+		length = slowed(length, red, target);
 		length = lined(length, share, target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * share));
 		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * share)));
@@ -731,13 +747,14 @@ public final class MobCombat {
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
-		redTell(level, mob, target, red, swing, now);
+		String animation = sprint != null ? sprint : bowSwipe != null ? bowSwipe : mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
+		// (Andy's pick t1, 2026-12-22) on the line and from the side of the swing it throws
+		redTell(level, mob, target, red, swing, now, animation, offHand);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		PowersCompat.fieryGrounded(mob, length);
-		String animation = sprint != null ? sprint : bowSwipe != null ? bowSwipe : mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
 		if (sprint != null) {
 			sprintCarry(mob, target);
@@ -747,7 +764,9 @@ public final class MobCombat {
 			mob.setAggressive(true);
 			return;
 		}
-		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) (sprint != null ? SPRINT_UPSWING : share));
+		// (Andy's pick t3) a weapon's cut is drawn back and held till the blow; a punch goes at its own quick pace
+		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) (sprint != null ? SPRINT_UPSWING : share), false,
+			swing.fist ? 0 : (int) (swing.hitAt - now), red);
 		boolean animated = false;
 		for (ServerPlayer player : offHand ? List.<ServerPlayer>of() : PlayerLookup.tracking(mob)) {
 			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
@@ -811,7 +830,7 @@ public final class MobCombat {
 		swing.combo++;
 		PowersCompat.fieryGrounded(mob, length);
 		PowersCompat.npcFlail(mob, now, swing.hitAt, target.getId());
-		MobSwing packet = new MobSwing(mob.getId(), SLAM, length, (float) FLAIL_UPSWING);
+		MobSwing packet = new MobSwing(mob.getId(), SLAM, length, (float) FLAIL_UPSWING, false, (int) (swing.hitAt - now), red);
 		boolean animated = false;
 		for (ServerPlayer player : PlayerLookup.tracking(mob)) {
 			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
@@ -945,9 +964,13 @@ public final class MobCombat {
 	 * A swing's tell as it starts: a white one's star and cue now; a red one's held back till {@link #RED_LEAD_LEAST} to
 	 * {@link #RED_LEAD_MOST} ticks before its blow (the tick shows it), or now if the blow is that close already.
 	 */
-	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
-		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true
-		swing.line = lines(target) && !swing.fist ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
+	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now,
+		@Nullable String animation, boolean mirrored) {
+		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true; (Andy's pick t1,
+		// 2026-12-22) it's the line of the swing it throws ({@code animation}, mirrored for an off hand's), and so is its side
+		swing.line = !lines(target) || swing.fist ? Integer.MIN_VALUE
+			: animation != null ? PowersCompat.lineForSwing(mob, target, swing.hitAt + 2, animation, mirrored)
+			: PowersCompat.lineFor(mob, target, swing.hitAt + 2);
 		tellLead(level, mob, target, red, swing, now);
 	}
 
@@ -979,6 +1002,19 @@ public final class MobCombat {
 	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
 	private static boolean lines(LivingEntity target) {
 		return !small(target) && PowersCompat.blowLines();
+	}
+
+	/**
+	 * A swing's length with its wind-up made {@link #WINDUP_SCALE} times as long, its recovery kept (the caller's {@code
+	 * natural}): Andy's pick w3 (2026-12-23), NPCs' blows at the same longer timing as a player's (Powers' {@code
+	 * StringEngine.IMPACT}, doubled that day) so a fight stays even. A red swing keeps its own long wind-up, and a blow at
+	 * something small enough to squash comes down at once.
+	 */
+	static int slowed(int length, boolean red, LivingEntity target) {
+		if (red || small(target)) {
+			return length;
+		}
+		return Math.max(length, Math.min(RED_MAX_SWING, (int) Math.round(length * WINDUP_SCALE)));
 	}
 
 	/** A swing at {@code target} of {@code length} ticks, stretched at a player so its wind-up ({@code share} of it) is {@link #LINE_SOLID} at least. */
@@ -1125,6 +1161,62 @@ public final class MobCombat {
 	}
 
 	/**
+	 * Andy's picks t1 and t2 (2026-12-22, of KenshiCraft: "i like how the npcs clearly indicate their attack directions, but
+	 * i dont want the rigid attack directions"): the swing decides where a blow comes from (Powers' {@code SwingPaths}), so a
+	 * fighter who wants a line picks a swing that goes there. A trained one wants the line your guard leaves open (Powers'
+	 * {@code AttackTells.wantedLine}), a training partner the line it's held to; a skilled duellist ({@link Duellists#skilled})
+	 * keeps the old left-right flip as a habit, so its next swing starts on the side its weapon ended on. Anyone else throws
+	 * the combo's next swing from wherever it starts. The combo's own next swing is kept when it already fits; otherwise the
+	 * first that fits both, then the line alone, then the side alone, in the combo's order from there. A heavy one is only
+	 * taken for a heavy one.
+	 */
+	private static Move aimed(Mob mob, LivingEntity target, Moves moves, ItemStack weapon, int combo, Move move, boolean offHand) {
+		if (move.animation() == null || !lines(target) || WithinOpponents.scripted(mob) || TrainingPartners.repeating(mob)) {
+			// (a training partner repeating one attack keeps it: its line is held anyway)
+			return move;
+		}
+		int line = PowersCompat.wantedLine(mob, target);
+		int side = Duellists.skilled(mob) ? PowersCompat.nextSide(mob) : Integer.MIN_VALUE;
+		if (line == Integer.MIN_VALUE && side == Integer.MIN_VALUE) {
+			return move;
+		}
+		if (fits(move, line, side, offHand) == 2) {
+			return move;
+		}
+		List<Move> usable = usable(mob, moves, weapon);
+		boolean heavy = heavy(moves, move);
+		Move lineOnly = null, sideOnly = null;
+		for (int i = 0; i < usable.size(); i++) {
+			Move other = usable.get(Math.floorMod(combo + i, usable.size()));
+			if (other.animation() == null || heavy(moves, other) && !heavy) {
+				continue;
+			}
+			int fit = fits(other, line, side, offHand);
+			if (fit == 2) {
+				return other;
+			}
+			if (fit == 1 && lineOnly == null) {
+				lineOnly = other;
+			} else if (fit == -1 && sideOnly == null) {
+				sideOnly = other;
+			}
+		}
+		return lineOnly != null ? lineOnly : sideOnly != null ? sideOnly : move;
+	}
+
+	/** How {@code move} fits a wanted {@code line} and {@code side} (either {@link Integer#MIN_VALUE}: any): 2 both, 1 the line only, -1 the side only, 0 neither. */
+	private static int fits(Move move, int line, int side, boolean offHand) {
+		boolean onLine = line == Integer.MIN_VALUE || PowersCompat.swingLine(move.animation(), offHand) == line;
+		boolean onSide = side == Integer.MIN_VALUE || PowersCompat.swingSide(move.animation(), offHand) == side;
+		if (onLine && onSide) {
+			return 2;
+		}
+		// (only one of the two fits: worth anything only when both were wanted)
+		boolean both = line != Integer.MIN_VALUE && side != Integer.MIN_VALUE;
+		return !both ? 0 : onLine ? 1 : onSide ? -1 : 0;
+	}
+
+	/**
 	 * The moves of {@code moves} ({@code weapon}'s) this mob can throw: those whose conditions it meets; a person's own
 	 * handful of the weapon's whole pool ({@link #handful}); only the basic ones for a green monster.
 	 */
@@ -1146,6 +1238,12 @@ public final class MobCombat {
 			usable = handful(mob, usable, weapon);
 		} else if (!WeaponForms.experienced(mob)) {
 			usable = WeaponForms.basic(usable, Move::animation);
+		} else {
+			// (Andy's pick t4, 2026-12-22) a monster that knows its weapon swings from every angle it has: its own attacks and
+			// the swings offered after them, as a master does; a green one keeps to its basic two
+			List<Move> all = new ArrayList<>(usable);
+			all.addAll(extras(usable, weapon));
+			usable = all;
 		}
 		return usable;
 	}
@@ -1524,9 +1622,9 @@ public final class MobCombat {
 			if (other instanceof ServerPlayer player) {
 				return !player.isCreative() && !player.isSpectator()
 					&& (wild || Reputation.get(player, folk.factionId()) <= Reputation.HOSTILE && !Careers.passes(player, folk.factionId()) || Theft.wanted(player, folk.factionId())
-						|| Aliens.feared(player, folk.factionId()) || IllagerBlood.hunted(player, folk.factionId()) || Vampires.exposed(player) || Accusations.wolfExposed(player));
+						|| Aliens.feared(player, folk.factionId()) || IllagerBlood.hunted(player, folk.factionId()) || Vampires.exposed(player) && !Vampires.isVampire(folk) || Accusations.wolfExposed(player));
 			}
-			return !wild && (other instanceof Enemy && !(other instanceof Creeper) || Oddities.hunted(other) || Vampires.exposed(other));
+			return !wild && (other instanceof Enemy && !(other instanceof Creeper) || Oddities.hunted(other) || Vampires.exposed(other) && !Vampires.isVampire(folk));
 		}
 		// a monster's sweep catches players, never its own kind
 		return other instanceof Player player && !player.isCreative() && !player.isSpectator() && !(other instanceof Enemy);

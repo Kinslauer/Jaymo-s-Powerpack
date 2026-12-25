@@ -73,6 +73,15 @@ final class KingdomsSettings {
 			add(setting, powers, "reading_time", choices("reading_time", "normal", "slower", "slowest"), SpeechSettings::reading,
 				SpeechSettings::setReading, () -> true);
 		}
+		// (Andy's crouch overlay picks c8 and t1, 2026-12-22)
+		Component hud = Component.translatable("menu.jaymospowers.settings.section.hud");
+		toggle(setting, hud, "stealth_ring", StealthHudSettings::ring, StealthHudSettings::setRing, () -> true);
+		add(setting, hud, "stealth_ring_size", choices("stealth_ring_size", "small", "normal", "large"), StealthHudSettings::ringSize,
+			StealthHudSettings::setRingSize, StealthHudSettings::ring);
+		add(setting, hud, "stealth_eye_size", choices("stealth_eye_size", "normal", "large", "largest"), StealthHudSettings::eyeSize,
+			StealthHudSettings::setEyeSize, () -> true);
+		// (Andy's pick s1, 2026-12-25) the hail's prompts and the talk's answers
+		add(setting, hud, "talk_size", choices("talk_size", "small", "normal", "large"), TalkSettings::size, TalkSettings::setSize, () -> true);
 	}
 
 	private static void toggle(Method setting, Component section, String key, BooleanSupplier on, Consumer<Boolean> set, BooleanSupplier shown) {

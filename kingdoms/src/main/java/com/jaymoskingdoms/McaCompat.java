@@ -1001,6 +1001,16 @@ public final class McaCompat {
 
 	/** A villager who has turned their back on you won't talk: their menu closes as it opens ({@link Introductions#shunned}); true if so. */
 	public static boolean shunOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		if (LOADED && villager instanceof Villager sore && PinkCastle.shuns(player, sore)) {
+			// (one who has a caught fairy to hold against them)
+			PinkCastle.shunned(player, sore);
+			return true;
+		}
+		if (LOADED && villager instanceof Villager shut && FarTowns.shuts(shut)) {
+			// (the red town's shops are shut by day)
+			FarTowns.shut(player, shut);
+			return true;
+		}
 		if (!LOADED || !(villager instanceof Villager v) || !Introductions.shuns(player, v)) {
 			return false;
 		}
@@ -1119,6 +1129,10 @@ public final class McaCompat {
 	 * any other monster going for someone is taken up in {@link Emergencies#guardPriority}.)
 	 */
 	public static boolean foe(LivingEntity guard, LivingEntity target) {
+		if (guard instanceof net.minecraft.world.entity.Mob drummer && Drummers.holdsBack(drummer)) {
+			// a drummer with its bones in its hands goes for no one (Drummers)
+			return false;
+		}
 		if (NobleTyrants.spares(guard, target)) {
 			// (Andy's noble tyrant, q22) his men never strike a woman or the unarmed
 			return false;

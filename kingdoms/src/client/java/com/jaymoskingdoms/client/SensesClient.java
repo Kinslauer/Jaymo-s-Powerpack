@@ -15,6 +15,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -32,6 +33,12 @@ import net.minecraft.util.Mth;
  * ({@code tools/gen_items.py}): six 8x8 frames, noise, light, blood, whisper, talk, shout.
  * <p>The eye and the meter fade out while the view is zoomed in (Ok Zoomer, a spyglass, a drawn bow), like Powers' aim
  * crosshair shrinks: the camera's FOV over the FOV setting, fully shown at {@link #ZOOM_SHOWN}, gone by {@link #ZOOM_GONE}.
+ * <p>(Andy's crouch overlay picks t1 to t7, 2026-12-22: "the stealth indicators from the top of the screen get larger to show
+ * more info") It's all drawn at the Stealth eye size ({@link StealthHudSettings}: 24 pixels and up). In the low crouch or
+ * prone the whole of it shows, the eye too with nobody on you. Beside the bars: how many blocks your noise carries, and the
+ * light on you as a word. Under the eye: what they make of you and how many ("2 could spot you"), or for the two seconds
+ * after you're spotted, why. Under that, a row of icons for what's helping you hide (green) and giving you away (red),
+ * only those that count just now ({@link Senses.Meter#ways}). The ring round the crosshair is {@link StealthRing}'s.
  */
 public final class SensesClient {
 	/** The eye's size (pixels). */
@@ -47,12 +54,28 @@ public final class SensesClient {
 	static final int NOISE_FULL = 44, NOISE_AMBER = 10, NOISE_RED = 24;
 	static final int NOISE_PALE_RGB = 0xD8D8D8, NOISE_AMBER_RGB = 0xE0A030, NOISE_RED_RGB = 0xD04030, LIGHT_RGB = 0xF2D27A, BAR_BACK = 0x80000000;
 	private static final Identifier METER = JaymosKingdoms.id("textures/gui/stealth_meter.png");
-	private static final int METER_FRAMES = 8, SOUND = 0, SUN = 1, BLOOD = 2, MOUTH = 3, ABOVE = 6, KNOWN = 7;
+	private static final int METER_FRAMES = 15, SOUND = 0, SUN = 1, BLOOD = 2, MOUTH = 3, ABOVE = 6, KNOWN = 7;
+	/** (t4) What changes how easily you're seen: its bit, its icon, and whether it helps you. */
+	private record Way(int bit, int icon, boolean helps) {
+	}
+
+	private static final Way[] WAYS = {
+		new Way(Senses.Meter.CROUCHED, 8, true), new Way(Senses.Meter.STILL_NOW, 9, true), new Way(Senses.Meter.COVERED, 10, true),
+		new Way(Senses.Meter.WEATHER, 11, true), new Way(Senses.Meter.DARK, 12, true),
+		new Way(Senses.Meter.TORCH, 13, false), new Way(Senses.Meter.SPRINTING, 14, false), new Way(Senses.Meter.KNOWN_FACE, KNOWN, false),
+		new Way(Senses.Meter.LIT_UP, SUN, false),
+	};
+	static final int HELPS_RGB = 0xA8E6A0, HURTS_RGB = 0xFF6A5A;
+	/** (t3) The light's words, a quarter of the scale each. */
+	private static final String[] LIGHT_WORDS = {"dark", "dim", "lit", "bright"};
+	/** Room beside the meter for its number and word (pixels at the Normal size, each side). */
+	private static final int SIDE_TEXT = 34;
+	/** (t7) Why they saw you, in {@link Noticers}' order. */
+	private static final String[] CAUSES = {"light", "noise", "above", "known"};
 	/** (u4) How long (ticks) the part that gave you away flashes, and how fast it blinks (ticks a beat). */
 	static final int FLASH_TICKS = 40, BLINK = 5;
 	/** (u1) The noticers' ticks: the strip's half width under the eye (pixels; straight behind you is at its ends), a tick's size. */
 	static final int STRIP = 30, TICK = 3;
-	static final int TICK_WHITE = 0xF0F0F0, TICK_AMBER = 0xE0A030, TICK_RED = 0xD04030;
 	/** (u2) The rising tone: the least ticks between two, its pitch at empty and full, its volume. */
 	static final int TONE_GAP = 6;
 	static final float TONE_LOW = 0.7F, TONE_HIGH = 1.5F, TONE_VOLUME = 0.22F;
@@ -63,7 +86,7 @@ public final class SensesClient {
 	private static int state, fill, suspicion;
 	private static float alpha, lastAlpha;
 	/** The meter as last sent, and how visible it is. */
-	private static int noise, light, voice;
+	private static int noise, light, voice, ways;
 	private static boolean bleeding;
 	private static float meterAlpha, lastMeterAlpha;
 	/** (u1) Who's noticing you, as last sent ({@link Noticers.Seen}). */
@@ -78,6 +101,7 @@ public final class SensesClient {
 	}
 
 	public static void register() {
+		StealthRing.register();
 		ClientPlayNetworking.registerGlobalReceiver(Senses.Gauge.TYPE, (payload, context) -> context.client().execute(() -> {
 			state = payload.state();
 			fill = payload.fill();
@@ -88,6 +112,7 @@ public final class SensesClient {
 			light = payload.light();
 			bleeding = payload.bleeding();
 			voice = payload.voice();
+			ways = payload.ways();
 		}));
 		ClientPlayNetworking.registerGlobalReceiver(Noticers.Seen.TYPE, (payload, context) -> context.client().execute(() -> {
 			noticerIds = payload.ids();
@@ -106,15 +131,17 @@ public final class SensesClient {
 			lastState = lastFill = 0;
 			state = fill = suspicion = 0;
 			alpha = lastAlpha = 0.0F;
-			noise = light = voice = 0;
+			noise = light = voice = ways = 0;
+			StealthRing.clear();
 			bleeding = false;
 			meterAlpha = lastMeterAlpha = 0.0F;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			StealthRing.tick(minecraft);
 			lastAlpha = alpha;
-			alpha = state > 0 || suspicion > 0 ? Math.min(1.0F, alpha + FADE) : Math.max(0.0F, alpha - FADE);
+			alpha = state > 0 || suspicion > 0 || StealthRing.low() ? Math.min(1.0F, alpha + FADE) : Math.max(0.0F, alpha - FADE);
 			lastMeterAlpha = meterAlpha;
-			boolean shown = state > 0 || bleeding || voice > 0 || minecraft.player != null && minecraft.player.isShiftKeyDown();
+			boolean shown = state > 0 || StealthRing.low() || bleeding || voice > 0 || minecraft.player != null && minecraft.player.isShiftKeyDown();
 			meterAlpha = shown || flashLeft > 0 ? Math.min(1.0F, meterAlpha + FADE) : Math.max(0.0F, meterAlpha - FADE);
 			if (flashLeft > 0) {
 				flashLeft--;
@@ -132,27 +159,77 @@ public final class SensesClient {
 
 	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null || minecraft.player.isSpectator() || HudZones.hidden()) {
+			return;
+		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float clear = zoomClear(minecraft);
 		float a = Mth.lerp(partial, lastAlpha, alpha) * clear;
 		float m = Mth.lerp(partial, lastMeterAlpha, meterAlpha) * clear;
-		if (a <= 0.01F && m <= 0.01F || minecraft.player == null || minecraft.player.isSpectator()) {
-			return;
+		float room = Float.MAX_VALUE;
+		if (a > 0.01F || m > 0.01F) {
+			// the top middle, under the boss bars and the experience meter; the meter's sides either side of the eye
+			float size = StealthHudSettings.EYE[StealthHudSettings.eyeSize()], text = size / StealthHudSettings.EYE[0];
+			int side = Math.round(SIDE_TEXT * text), w = Math.round((SIZE + 2 * SIDE) * size) + 2 * side;
+			int high = Math.round((SIZE + ICON) * size + 13 * text);
+			int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, w, high);
+			if (at != null) {
+				eye(graphics, minecraft, at[0] + side, at[1], size, text, a, m, partial);
+				// (the ring stays under it, unless it's been dragged off the middle)
+				if (Math.abs(at[0] + w / 2 - graphics.guiWidth() / 2) < w / 2 && at[1] + high < graphics.guiHeight() / 2) {
+					room = graphics.guiHeight() / 2.0F - at[1] - high - 4.0F;
+				}
+			}
 		}
-		// the top middle, under the boss bars and the experience meter; the meter's sides either side of the eye
-		// (the noticers' ticks and the why-seen marks go under the eye)
-		int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, SIZE + 2 * SIDE, SIZE + 6 + ICON);
-		if (at == null) {
-			return;
-		}
+		StealthRing.ring(graphics, minecraft, noticerIds, noticerStates, noticerFills, room, clear, flashLeft > 0, partial);
+		int now = Math.max(fill, suspicion);
+		int keenest = state != Senses.IDLE ? state : suspicion > 0 ? Senses.NOTICING : count(Senses.WATCHING) > 0 ? Senses.WATCHING : Senses.IDLE;
+		StealthRing.lines(graphics, minecraft, keenest, now / (float) Senses.FILL_STEPS, clear, partial);
+	}
+
+	/**
+	 * The eye ({@code a}: how visible) and the meter round it ({@code m}), its left edge at {@code x}, {@code size} times its
+	 * 16 pixel drawing; its words {@code text} times the font's size.
+	 */
+	private static void eye(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int y, float size, float text, float a, float m, float partial) {
+		float middle = x + (SIDE + SIZE / 2) * size;
+		// (t6) standing, the ticks have a row of their own under the eye; it closes up as the ring takes over from them
+		float ticks = 1.0F - StealthRing.shown(partial);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(size, size);
 		if (m > 0.01F) {
-			meter(graphics, at[0], at[1], m);
+			meter(graphics, 0, 0, m);
 		}
-		if (a <= 0.01F) {
-			return;
+		if (a > 0.01F) {
+			if (ticks * a > 0.01F) {
+				ticks(graphics, minecraft, SIDE + SIZE / 2, SIZE + 1, a * ticks, partial);
+			}
+			lid(graphics, SIDE, 0, a);
 		}
-		ticks(graphics, minecraft, at[0] + SIDE + SIZE / 2, at[1] + SIZE + 2, a, partial);
-		int x = at[0] + SIDE, y = at[1];
+		graphics.pose().popMatrix();
+		float under = y + SIZE * size + 2.0F + ticks * TICK * size;
+		if (m > 0.01F) {
+			// (t3) how far your noise carries, left of its icon; the light on you, right of its own
+			String blocks = Integer.toString(noise);
+			words(graphics, minecraft, Component.literal(blocks), x - 3.0F - minecraft.font.width(blocks) * text, y + 1.0F, text,
+				ARGB.color(m, noiseRgb()));
+			words(graphics, minecraft, Component.translatable("hud.jaymoskingdoms.stealth.light." + LIGHT_WORDS[Mth.clamp(light / 4, 0, 3)]),
+				x + (SIZE + 2 * SIDE) * size + 2.0F, y + 1.0F, text, ARGB.color(m, LIGHT_RGB));
+		}
+		if (a > 0.01F) {
+			Component word = word();
+			int rgb = state == Senses.IDLE && suspicion == 0 ? StealthRing.WHITE
+				: StealthRing.colour(state == Senses.IDLE ? Senses.NOTICING : state, Math.max(fill, suspicion) / (float) Senses.FILL_STEPS);
+			words(graphics, minecraft, word, middle - minecraft.font.width(word) * text / 2.0F, under, text, ARGB.color(a, rgb));
+		}
+		if (m > 0.01F && ways != 0 && (state > 0 || minecraft.player != null && (minecraft.player.isShiftKeyDown() || StealthRing.low()))) {
+			ways(graphics, middle, under + 11.0F * text, size, m);
+		}
+	}
+
+	/** The eye itself, at {@code x}, {@code y}. */
+	private static void lid(GuiGraphicsExtractor graphics, int x, int y, float a) {
 		int color = ARGB.white(a);
 		switch (state) {
 			case Senses.SPOTTED -> frame(graphics, OPEN, x, y, color);
@@ -166,6 +243,74 @@ public final class SensesClient {
 				}
 			}
 		}
+	}
+
+	/** How many on the noticers' list are in {@code what} state. */
+	private static int count(int what) {
+		int n = 0;
+		for (byte st : noticerStates) {
+			if (st == what) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** (t2, t7) What they make of you, and how many of them; why you were seen, while that's flashing. */
+	private static Component word() {
+		if (flashLeft > 0 && flashCause >= 0 && flashCause < CAUSES.length) {
+			return Component.translatable("hud.jaymoskingdoms.stealth.why." + CAUSES[flashCause]);
+		}
+		if (state == Senses.SPOTTED || state == Senses.SEARCHING) {
+			return Component.translatable("hud.jaymoskingdoms.stealth." + (state == Senses.SPOTTED ? "spotted" : "searching"));
+		}
+		if (state == Senses.NOTICING) {
+			return Component.translatable("hud.jaymoskingdoms.stealth.noticing", many(Math.max(1, count(Senses.NOTICING))));
+		}
+		if (suspicion > 0) {
+			return Component.translatable("hud.jaymoskingdoms.stealth.suspected");
+		}
+		int could = count(Senses.WATCHING);
+		return could > 0 ? Component.translatable("hud.jaymoskingdoms.stealth.watching", many(could))
+			: Component.translatable("hud.jaymoskingdoms.stealth.hidden");
+	}
+
+	/** {@code n} as told: "8+" when the list is full, as there may be more. */
+	private static String many(int n) {
+		return n >= Noticers.MOST ? n + "+" : Integer.toString(n);
+	}
+
+	private static void words(GuiGraphicsExtractor graphics, Minecraft minecraft, Component word, float x, float y, float scale, int colour) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(scale, scale);
+		graphics.text(minecraft.font, word, 0, 0, colour, true);
+		graphics.pose().popMatrix();
+	}
+
+	/** (t4) The row of what's helping you hide, then what's giving you away, centred on {@code cx}. */
+	private static void ways(GuiGraphicsExtractor graphics, float cx, float y, float size, float a) {
+		int n = 0;
+		for (Way way : WAYS) {
+			if ((ways & way.bit()) != 0) {
+				n++;
+			}
+		}
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(cx - (n * (ICON + 1) - 1) * size / 2.0F, y);
+		graphics.pose().scale(size, size);
+		int x = 0;
+		for (Way way : WAYS) {
+			if ((ways & way.bit()) != 0) {
+				icon(graphics, way.icon(), x, 0, ARGB.color(a, way.helps() ? HELPS_RGB : HURTS_RGB));
+				x += ICON + 1;
+			}
+		}
+		graphics.pose().popMatrix();
+	}
+
+	private static int noiseRgb() {
+		return noise >= NOISE_RED ? NOISE_RED_RGB : noise >= NOISE_AMBER ? NOISE_AMBER_RGB : NOISE_PALE_RGB;
 	}
 
 	/**
@@ -229,8 +374,12 @@ public final class SensesClient {
 			float off = Mth.wrapDegrees(to - yaw);
 			int x = cx + Math.round(off / 180.0F * STRIP);
 			int st = noticerStates[i];
+			if (st == Senses.WATCHING) {
+				// (these are the ring's alone)
+				continue;
+			}
 			float share = Mth.clamp(noticerFills[i] / (float) Senses.FILL_STEPS, 0.0F, 1.0F);
-			int rgb = st == Senses.SPOTTED ? TICK_RED : st == Senses.SEARCHING ? TICK_AMBER : ARGB.srgbLerp(share, TICK_WHITE, TICK_AMBER);
+			int rgb = StealthRing.colour(st, share);
 			float alpha = st == Senses.SEARCHING ? a * 0.55F : a;
 			// a small wedge pointing up at the eye: one pixel at the top, three at the bottom
 			graphics.fill(x, y, x + 1, y + 1, ARGB.color(alpha, rgb));
@@ -247,7 +396,7 @@ public final class SensesClient {
 	/** The meter's two sides, the eye's space between them, at {@code x}, {@code y}, as visible as {@code a}. */
 	private static void meter(GuiGraphicsExtractor graphics, int x, int y, float a) {
 		int white = ARGB.white(a);
-		// (u4) what gave you away flashes: the noise side, the light side, or a mark of its own under the eye
+		// (u4) what gave you away flashes: the noise side, the light side, or a mark of its own under the sun
 		if (flashing(Noticers.NOISE)) {
 			graphics.fill(x - 1, y - 1, x + ICON + BAR + 2, y + SIZE + 1, ARGB.color(a * 0.6F, NOISE_RED_RGB));
 		}
@@ -256,21 +405,21 @@ public final class SensesClient {
 			graphics.fill(r - 1, y - 1, r + BAR + 1 + ICON + 1, y + SIZE + 1, ARGB.color(a * 0.6F, NOISE_RED_RGB));
 		}
 		if (flashLeft > 0 && (flashCause == Noticers.ABOVE || flashCause == Noticers.KNOWN)) {
+			// (over the light's side, under its sun, where only the blood drop goes)
 			float on = flashing(flashCause) ? 1.0F : 0.35F;
-			icon(graphics, flashCause == Noticers.ABOVE ? ABOVE : KNOWN, x + SIDE + (SIZE - ICON) / 2, y + SIZE + 6, ARGB.white(a * on));
+			icon(graphics, flashCause == Noticers.ABOVE ? ABOVE : KNOWN, x + SIDE + SIZE + 2 + BAR + 1, y + ICON, ARGB.white(a * on));
 		}
 		// left: the noise you make, and your voice
 		icon(graphics, SOUND, x, y, white);
 		if (voice > 0) {
 			icon(graphics, MOUTH + Mth.clamp(voice, 1, 3) - 1, x, y + ICON, white);
 		}
-		int rgb = noise >= NOISE_RED ? NOISE_RED_RGB : noise >= NOISE_AMBER ? NOISE_AMBER_RGB : NOISE_PALE_RGB;
-		bar(graphics, x + ICON + 1, y, Math.min(noise, NOISE_FULL) / (float) NOISE_FULL, rgb, a);
+		bar(graphics, x + ICON + 1, y, Math.min(noise, NOISE_FULL) / (float) NOISE_FULL, noiseRgb(), a);
 		// right: the light on you, and your blood
 		int right = x + SIDE + SIZE + 2;
 		bar(graphics, right, y, light / 15.0F, LIGHT_RGB, a);
 		icon(graphics, SUN, right + BAR + 1, y, white);
-		if (bleeding) {
+		if (bleeding && !(flashLeft > 0 && (flashCause == Noticers.ABOVE || flashCause == Noticers.KNOWN))) {
 			icon(graphics, BLOOD, right + BAR + 1, y + ICON, white);
 		}
 	}

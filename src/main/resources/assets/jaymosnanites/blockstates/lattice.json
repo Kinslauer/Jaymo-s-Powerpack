@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"charged=false": {
+			"model": "jaymosnanites:block/lattice"
+		},
+		"charged=true": {
+			"model": "jaymosnanites:block/lattice_charged"
+		}
+	}
+}

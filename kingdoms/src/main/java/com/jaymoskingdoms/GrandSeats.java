@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -80,6 +81,8 @@ final class GrandSeats {
 	static final int SITE_MARGIN = 2, SITE_CLEARANCE = 18, SITE_REACH = 48;
 	/** Cleared above the floor before it goes up (trees, hillside, snow), at most this high. */
 	static final int CLEAR_MAX = 48;
+	/** Land cut away round the clearing is banked back this far, a block out for every block up ({@link #bank}). */
+	static final int BANK = SiteGround.CUT_MAX;
 	/** Under the castle: filled down to the ground at most this deep. */
 	static final int FOOTING = 16;
 	/** A castle wider than this (either way) is passed over: it wouldn't fit beside a village. */
@@ -239,10 +242,14 @@ final class GrandSeats {
 		BoundingBox box = StructurePiece.createBoundingBox(pieces.stream());
 		core = StructurePiece.createBoundingBox(built.stream());
 		List<BoundingBox> buildings = built.stream().map(StructurePiece::getBoundingBox).toList();
-		clear(level, buildings, site.floor(), core.maxY());
-		place(level, pieces, box);
-		empty(level, box);
-		footing(level, core, site.floor());
+		// (water a block is laid in goes, not pushed up into the castle: StillWater)
+		BoundingBox whole = box, under = core;
+		StillWater.hold(() -> {
+			clear(level, buildings, site.floor(), under.maxY());
+			place(level, pieces, whole);
+			empty(level, whole);
+			footing(level, under, site.floor());
+		});
 		for (BoundingBox b : buildings) {
 			Holds.guard(level.getServer(), kingdom.id(), b);
 		}
@@ -312,8 +319,16 @@ final class GrandSeats {
 		return piece.contains("terrain");
 	}
 
-	/** Clears the land where its buildings go, from the floor up: hillside, trees and snow (the castle brings its own air only in places). */
+	/**
+	 * Clears the land where its buildings go, from the floor up: hillside, trees and snow (the castle brings its own air only
+	 * in places); the land cut away round it is banked back ({@link #bank}). Its site cuts no building ({@link SiteGround}).
+	 */
 	static void clear(ServerLevel level, List<BoundingBox> boxes, int floor, int top) {
+		clear(level, boxes, floor, top, BANK);
+	}
+
+	/** {@link #clear(ServerLevel, List, int, int)}, the cut land banked back {@code bank} round it. */
+	static void clear(ServerLevel level, List<BoundingBox> boxes, int floor, int top, int bank) {
 		BlockState air = Blocks.AIR.defaultBlockState();
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		int roof = Math.min(top, floor + CLEAR_MAX);
@@ -329,6 +344,89 @@ final class GrandSeats {
 				}
 			}
 		}
+		bank(level, boxes, floor, roof, bank);
+	}
+
+	/**
+	 * The land round {@code boxes} (cleared from {@code floor} up to {@code roof}) cut back to a slope, a block out for every
+	 * block up, out to {@code reach} ({@link #BANK} for a seat): a hill beside a castle runs down to it, never stands over
+	 * it as a sheer wall of earth (Andy woke in such a trench beside Selcrest, 2026-12-23). Only the land's own ground, what
+	 * grows on it and snow are taken; a column stops at anything built.
+	 */
+	static void bank(ServerLevel level, List<BoundingBox> boxes, int floor, int roof, int reach) {
+		if (boxes.isEmpty()) {
+			return;
+		}
+		int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+		for (BoundingBox b : boxes) {
+			x0 = Math.min(x0, b.minX());
+			z0 = Math.min(z0, b.minZ());
+			x1 = Math.max(x1, b.maxX());
+			z1 = Math.max(z1, b.maxZ());
+		}
+		x0 -= reach;
+		z0 -= reach;
+		x1 += reach;
+		z1 += reach;
+		int w = x1 - x0 + 1, d = z1 - z0 + 1;
+		int[] out = new int[w * d];
+		java.util.Arrays.fill(out, Integer.MAX_VALUE);
+		java.util.ArrayDeque<Integer> next = new java.util.ArrayDeque<>();
+		for (BoundingBox b : boxes) {
+			for (int x = b.minX(); x <= b.maxX(); x++) {
+				for (int z = b.minZ(); z <= b.maxZ(); z++) {
+					int i = (x - x0) * d + (z - z0);
+					if (out[i] != 0) {
+						out[i] = 0;
+						next.add(i);
+					}
+				}
+			}
+		}
+		// how far each column lies from the clearing (a step either way or across counts one)
+		while (!next.isEmpty()) {
+			int i = next.poll(), x = i / d, z = i % d, far = out[i] + 1;
+			if (far > reach) {
+				continue;
+			}
+			for (int ox = -1; ox <= 1; ox++) {
+				for (int oz = -1; oz <= 1; oz++) {
+					int nx = x + ox, nz = z + oz;
+					if (nx >= 0 && nx < w && nz >= 0 && nz < d && out[nx * d + nz] > far) {
+						out[nx * d + nz] = far;
+						next.add(nx * d + nz);
+					}
+				}
+			}
+		}
+		BlockState air = Blocks.AIR.defaultBlockState();
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < out.length; i++) {
+			int far = out[i];
+			if (far == 0 || far > reach) {
+				continue;
+			}
+			int x = x0 + i / d, z = z0 + i % d;
+			int top = Math.min(roof, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1);
+			for (int y = top; y >= floor + far; y--) {
+				at.set(x, y, z);
+				BlockState state = level.getBlockState(at);
+				if (state.isAir()) {
+					continue;
+				}
+				if (!level.getFluidState(at).isEmpty() || !(Castle.natural(state) || state.canBeReplaced() || growing(level, at, state))) {
+					// (something built, or water: left, and what is under it)
+					break;
+				}
+				level.setBlock(at, air, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+			}
+		}
+	}
+
+	/** A plant on the ground (nothing to stand on, no block entity): taken with the ground it grows on. */
+	private static boolean growing(ServerLevel level, BlockPos at, BlockState state) {
+		return !state.hasBlockEntity() && state.getCollisionShape(level, at).isEmpty() && !state.is(BlockTags.ALL_SIGNS) && !state.is(Blocks.TORCH)
+			&& !state.is(Blocks.WALL_TORCH) && !state.is(BlockTags.RAILS);
 	}
 
 	/** Places every piece, chunk by chunk, as world generation would ({@code StructureStart#placeInChunk}, for these pieces only). */

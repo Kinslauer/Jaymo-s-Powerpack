@@ -48,8 +48,6 @@ public final class ModelPoses {
 		WindPose.applyModel(model, state);
 		ArsenalArmPose.applyModel(model, state);
 		FreefallPose.applyModel(model, state);
-		com.jaymospowers.client.stamina.EvadePose.applyModel(model, state);
-		com.jaymospowers.client.finisher.FinisherPose.applyModel(model, state);
 		com.jaymospowers.client.armory.LashPose.applyModel(model, state);
 		com.jaymospowers.client.freerun.BalancePose.applyModel(model, state);
 		com.jaymospowers.client.water.DivePose.applyModel(model, state);
@@ -65,7 +63,6 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.web.WebHangPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebClimbPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebHeldGrabPose.applyModel(model, state);
-		com.jaymospowers.client.power.web.WebExecutionPose.applyModel(model, state);
 		WebBodyPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebCounterPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebSuitTear.applyModel(model, state);
@@ -76,13 +73,9 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.chrono.ChronoRunPose.applyModel(model, state);
 		ChronoFlowPose.applyModel(model, state);
 		ChronoReelPose.applyModel(model, state);
-		com.jaymospowers.client.combat.StaggerPose.applyModel(model, state);
-		com.jaymospowers.client.combat.BashPose.applyModel(model, state);
-		com.jaymospowers.client.wounds.VictimPose.applyModel(model, state);
 		GravityBoardPose.applyModel(model, state);
 		GravityKneelPose.applyModel(model, state);
 		GravityArmPose.applyModel(model, state);
-		com.jaymospowers.client.combat.GrapplePose.applyModel(model, state);
 		DarktidePose.applyModel(model, state);
 		XenoformFlightPose.applyModel(model, state);
 		XenoformSlap.applyModel(model, state);
@@ -92,10 +85,7 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.nanite.look.SuitCallPose.applyModel(model, state);
 		com.jaymospowers.client.rig.RigPose.applyModel(model, state);
 		// only when none of the above has the body: a weapon's guard on its line, else the armed stance
-		com.jaymospowers.client.combat.ParryPose.applyModel(model, state);
-		com.jaymospowers.client.combat.ArmedPose.applyModel(model, state);
-		com.jaymospowers.client.combat.AttentionPose.applyModel(model, state);
-		com.jaymospowers.client.combat.SidePose.applyModel(model, state);
+		com.jaymospowers.client.fight.SwingPose.applyModel(model, state);
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard
 		com.jaymospowers.client.armory.FangGauntletsClient.applyModel(model, state);
 		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);

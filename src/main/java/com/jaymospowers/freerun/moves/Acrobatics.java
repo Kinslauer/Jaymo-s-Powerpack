@@ -5,7 +5,6 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.freerun.Freerun;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
-import com.jaymospowers.stamina.Dodge;
 import com.jaymospowers.stamina.Feathers;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -195,7 +194,7 @@ public final class Acrobatics {
 			return;
 		}
 		Vec3 back = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
-		if (!Dodge.chainOnBackDash(player, back, BACKFLIP_WINDOW)) {
+		if (!true) {
 			return;
 		}
 		Feathers.spend(player, BACKFLIP_COST);

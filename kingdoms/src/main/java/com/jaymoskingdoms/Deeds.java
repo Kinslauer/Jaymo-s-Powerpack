@@ -294,6 +294,8 @@ public final class Deeds {
 		captive.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		cheer(level, player, captive, "talk.jaymoskingdoms.deed.rescue.cheer", HOMECOMING_HEARTS);
 		record(player, home, Kind.RESCUE);
+		CastleCourts.deed(level, player, home, "captive");
+		PlayerStory.add(player, PlayerStory.Kind.RESCUE, "", home);
 		Reputation.change(player, home, rep);
 	}
 
@@ -500,6 +502,16 @@ public final class Deeds {
 	}
 
 	/** Someone who remembers what {@code player} did here calls out to them as they pass. */
+	/** The people where {@code player} stands know of something good they did, and nobody has called out to them about it today ({@link Mentions}). */
+	static boolean owes(ServerLevel level, ServerPlayer player) {
+		Long last = GREETED.get(player.getUUID());
+		if (last != null && level.getGameTime() - last < 24000L || player.getAttachedOrElse(DEEDS, Map.of()).isEmpty()) {
+			return false;
+		}
+		Faction f = Theft.lawAt(level, player.blockPosition());
+		return f != null && !Identities.hidden(player, f.id()) && known(player, f.id(), today(level.getServer())) != null;
+	}
+
 	private static void greet(ServerLevel level, ServerPlayer player, long now) {
 		if (Conversations.busy(player) || Menus.asking(player)) {
 			return;
@@ -522,15 +534,19 @@ public final class Deeds {
 		if (near.isEmpty()) {
 			return;
 		}
+		LivingEntity who = near.get(level.getRandom().nextInt(near.size()));
+		if (!Mentions.may(level, who, player, Mentions.Rank.TOWN)) {
+			return;
+		}
 		Component said = line(level, player, f, "greet");
-		if (said == null) {
+		if (said == null || Mentions.again(player, said)) {
 			return;
 		}
 		GREETED.put(player.getUUID(), now);
-		LivingEntity who = near.get(level.getRandom().nextInt(near.size()));
 		lookAt(who, player);
 		who.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Speech.tell(level, who, player, said, Speech.WHITE);
+		Mentions.made(level, who, player, said);
 	}
 
 	/** A new day: word of what {@code player} did in each settlement that saw enough of it may reach one more. */

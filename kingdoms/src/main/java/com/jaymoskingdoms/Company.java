@@ -326,6 +326,12 @@ public final class Company {
 		return s != null && s.of(player);
 	}
 
+	/** The player whose company {@code e} is in, if they're on: or null. */
+	public static @Nullable ServerPlayer ownerOf(MinecraftServer server, Entity e) {
+		Soldier s = e.getAttached(SOLDIER);
+		return s == null ? null : owner(server, s);
+	}
+
 	/** What {@code m} fights as, by what they carry (anyone: {@link Formations} ranks everyone this way). */
 	public static Kind kind(Mob m) {
 		if (m.getVehicle() instanceof AbstractHorse) {

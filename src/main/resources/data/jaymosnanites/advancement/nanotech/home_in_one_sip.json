@@ -1,0 +1,34 @@
+{
+	"parent": "jaymosnanites:nanotech/seeded",
+	"display": {
+		"icon": {
+			"id": "jaymosnanites:recall_tonic"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.home_in_one_sip"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.home_in_one_sip.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:consume_item",
+			"conditions": {
+				"item": {
+					"items": "jaymosnanites:recall_tonic"
+				}
+			}
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	}
+}

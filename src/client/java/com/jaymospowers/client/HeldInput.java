@@ -1,7 +1,5 @@
 package com.jaymospowers.client;
 
-import com.jaymospowers.client.combat.ShieldBangClient;
-import com.jaymospowers.client.finisher.FinisherClient;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -83,8 +81,8 @@ public final class HeldInput {
 	 * key is held, where a click shoves and a hold charges a bash ({@code BashClient}).
 	 */
 	public static boolean locksAttack(Minecraft minecraft) {
-		return locked || FinisherClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft)
-			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft)
+		return locked || false || false
+			|| false || DragLetGoClient.holdsAttack(minecraft)
 			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
 			|| TailHoldClient.active(minecraft);
 	}

@@ -1,0 +1,7 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "base": "minecraft:item/bucket",
+    "fluid": "mantle:item/mask/bucket_fluid_drip"
+  }
+}

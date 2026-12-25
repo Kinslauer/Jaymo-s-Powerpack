@@ -68,8 +68,8 @@ public final class TockMind {
 	public static final AttachmentType<Integer> PROVED = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_proved"),
 		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT).copyOnDeath());
 	/** The powers it has already taught (feature bits). */
-	public static final AttachmentType<Integer> TAUGHT = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_taught"),
-		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT).copyOnDeath());
+	public static final AttachmentType<Long> TAUGHT = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_taught"),
+		builder -> builder.initializer(() -> 0L).persistent(com.mojang.serialization.Codec.LONG).copyOnDeath());
 	/** Whether it has said hello to a Rig Mind in you. */
 	public static final AttachmentType<Boolean> MET_RIG = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_met_rig"),
 		builder -> builder.initializer(() -> false).persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
@@ -111,9 +111,9 @@ public final class TockMind {
 		WALL("wall", NanoFeatures.LEGS);
 
 		final String key;
-		final int feature;
+		final long feature;
 
-		Hint(final String key, final int feature) {
+		Hint(final String key, final long feature) {
 			this.key = key;
 			this.feature = feature;
 		}
@@ -193,8 +193,8 @@ public final class TockMind {
 	}
 
 	/** A power just opened to {@code player} ({@code bit}): awake, Tock says so and shows it; asleep, the card alone. */
-	public static void opened(final ServerPlayer player, final int bit) {
-		player.setAttached(TAUGHT, player.getAttachedOrElse(TAUGHT, 0) | bit);
+	public static void opened(final ServerPlayer player, final long bit) {
+		player.setAttached(TAUGHT, player.getAttachedOrElse(TAUGHT, 0L) | bit);
 		if (in(player)) {
 			say(player, "teach");
 			ServerPlayNetworking.send(player, new NanoPayloads.TockOrder(NanoPayloads.TockOrder.TEACH, bit));
@@ -280,7 +280,7 @@ public final class TockMind {
 					sayNow(player, state, now, "energy.out", 0.9F);
 					return;
 				}
-			} else if (energy < EnergyRules.MAX * LOW && now - state.lastLow >= REPEAT) {
+			} else if (energy < EnergyRules.max(player) * LOW && now - state.lastLow >= REPEAT) {
 				state.lastLow = now;
 				sayNow(player, state, now, "energy.low", 1.0F);
 				return;
@@ -290,7 +290,7 @@ public final class TockMind {
 		if (hint != null && now - state.lastHint[hint.ordinal()] >= REPEAT_SUGGEST) {
 			state.lastHint[hint.ordinal()] = now;
 			sayNow(player, state, now, "hint." + hint.key, 1.3F);
-			final int taught = player.getAttachedOrElse(TAUGHT, 0);
+			final long taught = player.getAttachedOrElse(TAUGHT, 0L);
 			if ((taught & hint.feature) == 0) {
 				// the first time this power is useful: "New trick. Try this." and how it works, on a tip card
 				player.setAttached(TAUGHT, taught | hint.feature);
@@ -401,7 +401,7 @@ public final class TockMind {
 	 */
 	static boolean voice(final ServerPlayer player, final String key) {
 		// (Andy, 2026-12-16) in combat mode its voice goes layered and low, a few wobbling takes a line (tools/voices/tock_combat.py)
-		final boolean combat = com.jaymospowers.combat.CombatStance.on(player) && com.jaymospowers.rig.RigVoice.voiced("tock_combat", key);
+		final boolean combat = com.jaymospowers.fight.FightMode.on(player) && com.jaymospowers.rig.RigVoice.voiced("tock_combat", key);
 		return com.jaymospowers.rig.RigVoice.speakAs(player, combat ? "tock_combat" : "tock", key);
 	}
 

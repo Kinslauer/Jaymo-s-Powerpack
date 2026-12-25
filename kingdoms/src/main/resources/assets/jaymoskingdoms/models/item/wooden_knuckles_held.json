@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/wooden_knuckles_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/wooden_knuckles"
+  }
+}

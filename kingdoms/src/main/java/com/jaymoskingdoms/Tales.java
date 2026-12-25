@@ -117,7 +117,8 @@ public final class Tales {
 	/** A clue that keeps going missing from where it lies is laid again this many times at most. */
 	static final int CLUE_LAYS = 3;
 	/** The custom-data keys on a tale's book, a tale's letter, and a clue. */
-	static final String KEY_BOOK = "jaymoskingdoms_tale_book", KEY_LETTER = "jaymoskingdoms_tale_letter", KEY_CLUE = "jaymoskingdoms_tale_clue";
+	static final String KEY_BOOK = "jaymoskingdoms_tale_book", KEY_LETTER = "jaymoskingdoms_tale_letter", KEY_CLUE = "jaymoskingdoms_tale_clue",
+		KEY_THING = "jaymoskingdoms_tale_thing";
 	/** A tale's quest in the log: this, then the run's instance. */
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
@@ -381,6 +382,11 @@ public final class Tales {
 		return player.getAttached(STATE);
 	}
 
+	static @Nullable Run runOf(ServerPlayer player, String taleId) {
+		State s = stateOrNull(player);
+		return s == null ? null : s.runs.stream().filter(r -> r.tale.equals(taleId)).findFirst().orElse(null);
+	}
+
 	static @Nullable Run run(ServerPlayer player, String instance) {
 		State s = stateOrNull(player);
 		if (s != null) {
@@ -641,6 +647,22 @@ public final class Tales {
 			return home;
 		}
 		MinecraftServer server = level.getServer();
+		if (burnt(p)) {
+			// (read off the city's layout each time: its camp is settled only once its hill is made)
+			// (home, till its ground is found: a second or two)
+			BurntCity.City city = BurntCity.wanted(level, home);
+			return city == null ? home : BurntCity.mark(city, Tale.string(p, "mark", ""));
+		}
+		if (Tale.string(p, "at", "").equals("wall")) {
+			// (Dob's wall: read off its layout, which is put up the first time it is asked for)
+			DobsWall.Farm farm = DobsWall.wanted(level, home);
+			return farm == null ? home : DobsWall.mark(farm, Tale.string(p, "mark", "wall"));
+		}
+		if (Tale.string(p, "at", "").equals("hay")) {
+			// (the yard Tavi came down in: the same)
+			HayYard.Yard yard = HayYard.wanted(level, home);
+			return yard == null ? home : HayYard.mark(yard, Tale.string(p, "mark", "hay"));
+		}
 		RandomSource random = level.getRandom();
 		String fromKey = Tale.string(p, "from", "home");
 		BlockPos from = fromKey.equals("home") ? home : place(level, run, tale, fromKey, depth + 1);
@@ -769,6 +791,16 @@ public final class Tales {
 			return null;
 		}
 		JsonObject p = tale.place(key);
+		if (burnt(p)) {
+			BurntCity.City city = BurntCity.of(level);
+			return city != null && BurntCity.stands(city, Tale.string(p, "mark", "")) ? at : null;
+		}
+		if (p != null && Tale.string(p, "at", "").equals("wall")) {
+			return DobsWall.of(level, BlockPos.of(run.home)) != null ? at : null;
+		}
+		if (p != null && Tale.string(p, "at", "").equals("hay")) {
+			return HayYard.of(level, BlockPos.of(run.home)) != null ? at : null;
+		}
 		String kind = p == null ? "near" : Tale.string(p, "at", "near");
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
@@ -796,6 +828,11 @@ public final class Tales {
 		run.places.put(key, stand.asLong());
 		run.places.put("~" + key, 1L);
 		return stand;
+	}
+
+	/** Whether {@code p} is a place in the city the Solmeri left ({@link BurntCity}): {@code "at": "burnt"}, its {@code "mark"} which. */
+	private static boolean burnt(@Nullable JsonObject p) {
+		return p != null && Tale.string(p, "at", "").equals("burnt");
 	}
 
 	/** What the others sharing {@code run} have settled of its places (the exact ground, someone walked elsewhere) is {@code player}'s too. */
@@ -862,20 +899,23 @@ public final class Tales {
 
 	/** One of the tales that start {@code by} this way and suit (a giver's trade {@code job}; a player, if given), by their weights; or null. */
 	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random) {
-		return pick(by, job, player, random, false);
+		return pick(by, job, player, random, false, null);
 	}
 
 	/**
 	 * A tale that starts {@code by} this way and suits {@code job}, by weight. With no player to weigh it for, a tale that
 	 * {@code needs} something (a later part of a story) is left out: it's drawn only for the player it's meant for.
-	 * {@code later}: only those.
+	 * {@code later}: only those. {@code asker}: who would tell it, if that is known (some tales are a woman's to tell).
 	 */
-	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random, boolean later) {
+	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random, boolean later, @Nullable LivingEntity asker) {
 		List<Tale> suit = new ArrayList<>();
 		int total = 0;
 		for (Tale tale : Tale.all()) {
 			boolean needs = !Tale.strings(tale.start().get("needs")).isEmpty();
 			if (!tale.by().equals(by) || player != null && !fits(player, tale) || player == null && needs || later && !needs) {
+				continue;
+			}
+			if (asker != null && !tells(tale, asker)) {
 				continue;
 			}
 			List<String> jobs = Tale.strings(tale.start().get("jobs"));
@@ -898,6 +938,11 @@ public final class Tales {
 		return suit.get(0);
 	}
 
+	/** Whether {@code asker} can be the one who tells {@code tale}: {@code "female": true} at its start is a woman's, false a man's. */
+	private static boolean tells(Tale tale, LivingEntity asker) {
+		return !tale.start().has("female") || Tale.flag(tale.start(), "female") == McaCompat.female(asker);
+	}
+
 	private static String job(LivingEntity who) {
 		return who instanceof Villager v ? BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath() : "";
 	}
@@ -911,7 +956,7 @@ public final class Tales {
 			return null;
 		}
 		String job = job(giver);
-		Tale tale = pick("giver", job, null, level.getRandom());
+		Tale tale = pick("giver", job, null, level.getRandom(), false, giver);
 		if (tale == null) {
 			return null;
 		}
@@ -927,9 +972,9 @@ public final class Tales {
 	static boolean begin(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, Quest offer) {
 		Tale held = Tale.get(offer.template().substring(QUEST.length()));
 		// (the next part of a story this player is in comes first; then the giver's own tale, or another that suits them)
-		Tale tale = pick("giver", job(giver), player, level.getRandom(), true);
+		Tale tale = pick("giver", job(giver), player, level.getRandom(), true, giver);
 		if (tale == null) {
-			tale = held != null && fits(player, held) ? held : pick("giver", job(giver), player, level.getRandom());
+			tale = held != null && fits(player, held) && tells(held, giver) ? held : pick("giver", job(giver), player, level.getRandom(), false, giver);
 		}
 		if (tale == null) {
 			return false;
@@ -961,6 +1006,33 @@ public final class Tales {
 	/** Whether {@code e} is one of a tale's people, set out by it ({@link TaleCast}). */
 	public static boolean inCast(Entity e) {
 		return TaleCast.cast(e) != null;
+	}
+
+	/** Whether {@link #found} would begin {@code taleId} for {@code player} now. */
+	static boolean mayFind(ServerPlayer player, String taleId) {
+		Tale tale = Tale.get(taleId);
+		return tale != null && tale.by().equals("found") && fits(player, tale);
+	}
+
+	/** ({@link GoldenHand}) What step {@code step} of {@code player}'s run of {@code taleId} handed over is handed over again. */
+	static void handOver(ServerPlayer player, String taleId, String step) {
+		State s = stateOrNull(player);
+		Tale tale = Tale.get(taleId);
+		JsonObject from = tale == null ? null : tale.step(step);
+		if (s == null || from == null) {
+			return;
+		}
+		s.runs.stream().filter(r -> r.tale.equals(taleId)).findFirst().ifPresent(run -> {
+			for (JsonObject give : Tale.objects(from.get("give"))) {
+				give(player, thing(player, run, give));
+			}
+		});
+	}
+
+	/** Whether {@code player}'s run of {@code taleId} is at step {@code step}. */
+	static boolean atStep(ServerPlayer player, String taleId, String step) {
+		State s = stateOrNull(player);
+		return s != null && s.runs.stream().anyMatch(r -> r.tale.equals(taleId) && r.step.equals(step));
 	}
 
 	/**
@@ -1717,6 +1789,10 @@ public final class Tales {
 		}
 		if (kind.equals("talk") && speaker != null && is(run, who, speaker)) {
 			say(player, run, step, speaker, 0);
+		} else if (kind.equals("talk") && speaker != null && Tale.flag(step, "speaks_up")
+			&& TaleScenes.who(level, player, run, who) instanceof LivingEntity next && next.isAlive() && next.distanceTo(player) < Menus.REACH) {
+			// (another of those standing there says the next thing, without being asked)
+			say(player, run, step, next, 0);
 		} else if (kind.equals("name") && speaker != null && is(run, who, speaker)) {
 			TaleWays.name(level, player, run, step, speaker);
 		}
@@ -1806,6 +1882,20 @@ public final class Tales {
 		// (written in a tongue they can't read, it's gibberish until they can, or have it read to them)
 		CompoundTag tag = new CompoundTag();
 		lore = TaleWays.written(player, run, spec, lore, tag);
+		String kept = Tale.string(spec, "keep", "");
+		if (!kept.isEmpty()) {
+			// (something the code looks for: Powers knows the letter by it)
+			tag.putString(KEY_THING, kept);
+		}
+		List<String> pages = Tale.strings(spec.get("pages"));
+		if (!pages.isEmpty()) {
+			// (a book, to be opened and read)
+			List<Filterable<Component>> read = new ArrayList<>();
+			for (String page : pages) {
+				read.add(Filterable.passThrough(text(player, run, page)));
+			}
+			stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(name), "", 0, read, true));
+		}
 		if (!lore.isEmpty()) {
 			stack.set(DataComponents.LORE, new ItemLore(lore));
 		}
@@ -1846,7 +1936,7 @@ public final class Tales {
 	/** Arrival shots: how near counts as arriving, how big the place is taken to be (half-width), and which kinds of tale place get one. */
 	static final double ARRIVAL_RANGE = 22.0;
 	static final int ARRIVAL_BOX = 10;
-	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town");
+	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town", "burnt");
 
 	/** The place a step happens at: the place it names, or where the one it's about waits. */
 	private static @Nullable String placeKey(ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
@@ -2804,6 +2894,11 @@ public final class Tales {
 		}
 		ServerLevel level = Factions.level(server);
 		long today = day(level);
+		for (ServerPlayer player : new ArrayList<>(server.getPlayerList().getPlayers())) {
+			if (player.level().dimension() == SOLMERE && !player.isSpectator() && player.isAlive()) {
+				onSolmere(level, player);
+			}
+		}
 		for (ServerPlayer player : new ArrayList<>(level.players())) {
 			State s = stateOrNull(player);
 			Long last = DAY.put(player.getUUID(), today);
@@ -2824,6 +2919,33 @@ public final class Tales {
 			}
 			visits(level, player, s, today);
 			TaleWays.later(level, player, s, today);
+		}
+	}
+
+	private static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> SOLMERE = net.minecraft.resources.ResourceKey.create(
+		net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymospowers", "solmere"));
+	/** Those of Powers' steps that are played out on Solmere, by how they begin. */
+	private static final List<String> ON_SOLMERE = List.of("bell_", "letter", "child_fly", "child_home", "child_end");
+
+	/**
+	 * A tale waits for {@code player} to be home again, as its people and places are; but one that has gone to Solmere with them
+	 * goes on there, a step after another, as long as each is Powers' to play.
+	 */
+	private static void onSolmere(ServerLevel level, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return;
+		}
+		for (Run run : new ArrayList<>(s.runs)) {
+			Tale tale = Tale.get(run.tale);
+			JsonObject step = tale == null || !run.taken ? null : tale.step(run.step);
+			if (step == null || !Tale.string(step, "do", "").equals("zfighter")) {
+				continue;
+			}
+			String op = Tale.pickString(step, "op", facts(player, run), "");
+			if (ON_SOLMERE.stream().anyMatch(op::startsWith) && s.runs.contains(run)) {
+				zfighter(level, player, run, step);
+			}
 		}
 	}
 
@@ -3019,7 +3141,9 @@ public final class Tales {
 				stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
 				stack.set(DataComponents.MAX_STACK_SIZE, 1);
 				// (on a written start's mark, just where its maker put it)
-				BlockPos at = written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
+				// (a clue with a "spot" lies at that place of the tale's)
+				String spot = Tale.string(clue, "spot", "");
+				BlockPos at = !spot.isEmpty() ? place(level, run, tale, spot) : written(tale, key) ? site : Construction.standable(level, site.offset(level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD, 0,
 					level.getRandom().nextInt(CLUE_SPREAD * 2 + 1) - CLUE_SPREAD), 3);
 				lies = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, stack, 0.0, 0.0, 0.0);
 				lies.setUnlimitedLifetime();

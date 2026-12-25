@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/restoration_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_restoration_wand"
+  }
+}

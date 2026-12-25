@@ -36,7 +36,10 @@ public class NaniteTagItem extends Item {
 		if (player.level() instanceof ServerLevel level) {
 			Trackers.tag(level, target, player, Trackers.FOREVER);
 			stack.consume(1, player);
-			player.sendOverlayMessage(Txt.t("nanite_tag_item.tagged", "Tagged: you'll see this %s through walls", target.getName()));
+			if (player instanceof net.minecraft.server.level.ServerPlayer tagger) {
+				com.jaymospowers.power.nanite.server.NaniteDeeds.award(tagger, "tagged");
+			}
+			player.sendOverlayMessage(Txt.t("nanite_tag_item.tagged", "Tagged: you'll see this %s through walls", com.jaymospowers.core.Names.of(target)));
 		}
 		return InteractionResult.SUCCESS;
 	}

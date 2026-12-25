@@ -1,7 +1,5 @@
 package com.jaymospowers.client.power.chrono;
 
-import com.jaymospowers.client.combat.GuardKeyClient;
-import com.jaymospowers.client.combat.IncomingBlowsClient;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -51,14 +49,14 @@ final class ChronoPromptMarks {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		List<ChronoFlow.Mark> marks = player == null ? null : player.getAttached(ChronoFlow.MARKS);
-		KeyMapping key = GuardKeyClient.key();
-		KeyMapping dodge = com.jaymospowers.client.stamina.DodgeClient.key();
+		KeyMapping key = com.jaymospowers.client.fight.GuardKeyClient.key();
+		KeyMapping dodge = null;
 		if (marks == null || key == null) {
 			return;
 		}
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float now = player.level().getGameTime() + partialTick;
-		int ping = IncomingBlowsClient.pingTicks(minecraft, player);
+		int ping = 0;
 		Font font = minecraft.font;
 		FormattedCharSequence name = key.getTranslatedKeyMessage().getVisualOrderText();
 		FormattedCharSequence dodgeName = dodge == null ? name : dodge.getTranslatedKeyMessage().getVisualOrderText();

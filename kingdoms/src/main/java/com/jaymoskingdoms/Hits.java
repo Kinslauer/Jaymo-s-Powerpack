@@ -191,7 +191,7 @@ public final class Hits {
 		List<String> list = new ArrayList<>(v.getAttachedOrElse(WANTS, List.of()));
 		String id = target.getStringUUID();
 		list.removeIf(s -> s.split("\t", -1).length < 5 || s.split("\t", -1)[1].equals(id));
-		list.add(0, String.join("\t", reason, id, target.getName().getString(), extra.replace('\t', ' '), Long.toString(today)));
+		list.add(0, String.join("\t", reason, id, CharacterNames.nameOf(target).getString(), extra.replace('\t', ' '), Long.toString(today)));
 		while (list.size() > MOST_WANTS) {
 			list.removeLast();
 		}
@@ -606,7 +606,7 @@ public final class Hits {
 				boolean seen = witnessed(level, entity, p);
 				Quest.Objective o = q.objective();
 				Quest next = q.withObjective(new Quest.Objective(o.target(), o.count(), o.count(), o.pos(), Optional.of(entity.getUUID()),
-					o.other().isPresent() ? o.otherName() : entity.getName().getString(), o.place(), seen));
+					o.other().isPresent() ? o.otherName() : CharacterNames.nameOf(entity).getString(), o.place(), seen));
 				Quests.put(p, next);
 				p.sendOverlayMessage(Quests.objective(level, p, next).copy().withStyle(ChatFormatting.YELLOW));
 				Quests.sync(p, true);
@@ -647,7 +647,7 @@ public final class Hits {
 	static ItemStack keepsakeOf(LivingEntity who) {
 		int i = Math.floorMod(who.getUUID().hashCode(), LifeTalks.THINGS.length);
 		ItemStack stack = new ItemStack(LifeTalks.LOOKS[i]);
-		stack.set(DataComponents.CUSTOM_NAME, Component.translatable(LifeTalks.KEY + "lost.thing." + LifeTalks.THINGS[i], who.getName().getString()));
+		stack.set(DataComponents.CUSTOM_NAME, Component.translatable(LifeTalks.KEY + "lost.thing." + LifeTalks.THINGS[i], CharacterNames.nameOf(who).getString()));
 		String id = who.getStringUUID();
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(KEEPSAKE_OF, id));
 		return stack;
@@ -659,7 +659,7 @@ public final class Hits {
 		int said = 0;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, dead.getBoundingBox().inflate(MOURN_RANGE), v -> v != dead && v.isAlive()
 			&& !v.isBaby() && !v.isSleeping() && !v.getUUID().equals(q.giver().uuid()))) {
-			Speech.say(level, v, Component.translatable(KEY + "mourn." + random.nextInt(4), dead.getName().getString()), Speech.WHITE, 16.0);
+			Speech.say(level, v, Component.translatable(KEY + "mourn." + random.nextInt(4), CharacterNames.nameOf(dead).getString()), Speech.WHITE, 16.0);
 			if (++said >= 2) {
 				break;
 			}
@@ -680,7 +680,7 @@ public final class Hits {
 				Assassins.laidOn(player, VENGEANCE);
 			}
 			if (random.nextFloat() < LEARN_PAYER && level.getEntity(q.giver().uuid()) instanceof Villager hirer && hirer.isAlive()) {
-				want(k, VENGEANCE, hirer, dead.getName().getString());
+				want(k, VENGEANCE, hirer, CharacterNames.nameOf(dead).getString());
 			}
 		}
 	}

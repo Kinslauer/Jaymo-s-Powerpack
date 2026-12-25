@@ -86,7 +86,7 @@ public final class LifeAims {
 	 * rough". The roads that land you inside a town, settled: a rich city, a family's farm, a realm's keep. Every other road
 	 * (the cells and the eviction too, which are in a town but anything but settled) gets the torn scrap.
 	 */
-	static final java.util.Set<Start> BOOK_ROADS = java.util.EnumSet.of(Start.CITY, Start.VILLAGE, Start.SWORN);
+	static final java.util.Set<Start> BOOK_ROADS = java.util.EnumSet.of(Start.CITY, Start.VILLAGE, Start.SWORN, Start.HONOR_SQUIRE);
 	/** A companion dying farther than this from the traveller (blocks) died because they were left. */
 	static final double ABANDON_RANGE = 64.0;
 	/** A whale taken counts for a traveller within this many blocks of it dying (their crew may strike the blow). */
@@ -110,6 +110,8 @@ public final class LifeAims {
 		HOME,
 		/** A reputation with the realm (the best of any realm if none is named); a rank in it. */
 		REP, RANK,
+		/** The steps from squire to knight of Honor City's order. */
+		KNIGHT,
 		/** Merchant orders sent on to the buyer. */
 		ORDERS,
 		/** The pup grown up and alive. */
@@ -137,6 +139,7 @@ public final class LifeAims {
 		AIMS.put(Start.CITY, new Aim(Kind.REP, 200, Stats.Stat.WITS));
 		AIMS.put(Start.VILLAGE, new Aim(Kind.REP, 150, Stats.Stat.ENDURANCE));
 		AIMS.put(Start.SWORN, new Aim(Kind.RANK, 2, Stats.Stat.GRIT));
+		AIMS.put(Start.HONOR_SQUIRE, new Aim(Kind.KNIGHT, HonorCity.STEPS, Stats.Stat.MIGHT));
 		AIMS.put(Start.BANISHED, new Aim(Kind.REP, 0, Stats.Stat.AGILITY));
 		AIMS.put(Start.WILD, new Aim(Kind.SETTLE, 1, Stats.Stat.MIGHT));
 		AIMS.put(Start.CAVE, new Aim(Kind.SPIDERS, 15, Stats.Stat.FINESSE));
@@ -301,7 +304,7 @@ public final class LifeAims {
 			String name = CharacterNames.character(player);
 			Classes.PlayerClass cls = Classes.classOf(player);
 			Heritage.Kind heritage = Heritage.of(player);
-			ServerPlayNetworking.send(player, new Page(page, !BOOK_ROADS.contains(road), name == null ? player.getGameProfile().name() : name,
+			ServerPlayNetworking.send(player, new Page(page, !BOOK_ROADS.contains(road), name == null ? CharacterNames.plainName(player) : name,
 				cls == null ? "" : cls.key(), heritage == null ? "" : heritage.key()));
 		}
 	}
@@ -574,6 +577,7 @@ public final class LifeAims {
 					progress = aim.goal();
 				}
 			}
+			case KNIGHT -> progress = Math.max(progress, HonorCity.steps(player));
 			case SETTLE -> {
 				if (Factions.of(server, player.getUUID()) != null) {
 					progress = aim.goal();
@@ -701,6 +705,7 @@ public final class LifeAims {
 		}
 		// (0.7.419) a road deed: someone saw their aim through
 		RoadDeeds.done(player, "aim.done");
+		PlayerStory.add(player, road == Start.CAPTIVE || road == Start.CHAINED ? PlayerStory.Kind.RESCUER : PlayerStory.Kind.AIM, life.aim(), null);
 		LifeStory.Terms terms = LifeStory.terms(road);
 		if (terms.mark() == LifeStory.Mark.VERY_HARD || terms.mark() == LifeStory.Mark.CRUEL) {
 			RoadDeeds.done(player, "rise." + life.aim());
@@ -730,6 +735,7 @@ public final class LifeAims {
 		}
 		MinecraftServer server = player.level().getServer();
 		player.setAttached(LIFE_AIM, life.asBroken(SCORN_LINES));
+		PlayerStory.add(player, PlayerStory.Kind.AIM_BROKEN, life.aim(), null);
 		Faction realm = life.realm() >= 0 ? Factions.get(server, life.realm()) : null;
 		if (realm != null && !realm.fallen()) {
 			// (0.7.571) thought less of, not made an enemy: a broken-out prisoner was shot on sight the moment they surfaced
@@ -747,7 +753,7 @@ public final class LifeAims {
 		Villager who = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCORN_RANGE),
 				v -> v.isAlive() && !v.isBaby() && !life.spoken().contains(v.getUUID()) && player.hasLineOfSight(v) && knows(server, level, life, landing, v)).stream()
 			.min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-		if (who == null) {
+		if (who == null || !Mentions.may(level, who, player, Mentions.Rank.STORY)) {
 			return;
 		}
 		Temperaments.Temperament t = Temperaments.of(who);
@@ -761,7 +767,12 @@ public final class LifeAims {
 			group = "cold";
 			colour = Speech.RED;
 		}
-		Speech.sayTo(level, who, player, Component.translatable("aim.jaymoskingdoms.scorn." + group + "." + level.getRandom().nextInt(LINES)), colour);
+		Component words = Component.translatable("aim.jaymoskingdoms.scorn." + group + "." + level.getRandom().nextInt(LINES));
+		if (Mentions.again(player, words)) {
+			return;
+		}
+		Speech.sayTo(level, who, player, words, colour);
+		Mentions.made(level, who, player, words);
 		player.setAttached(LIFE_AIM, life.spokeTo(who.getUUID()));
 		if (group.equals("kind") && life.realm() >= 0) {
 			// (the kind forgive: some of it comes back)

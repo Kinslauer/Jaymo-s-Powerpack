@@ -1,0 +1,10 @@
+{
+  "message.jaymoskingdoms.easel.canvas_done": "Your canvas is stretched, %1$s wide and %2$s tall (%3$s). Hang it and put your own picture on it.",
+  "message.jaymoskingdoms.canvas.not_canvas": "Only a canvas from an easel takes a picture of your own.",
+  "message.jaymoskingdoms.canvas.set": "The paint is dry. This picture is set for good.",
+  "message.jaymoskingdoms.canvas.not_yours": "This is someone else's canvas.",
+  "message.jaymoskingdoms.canvas.not_your_picture": "You can only paint your own picture on your canvas.",
+  "message.jaymoskingdoms.canvas.too_big": "That picture is %1$s by %2$s. This canvas is only %3$s by %4$s.",
+  "tooltip.jaymoskingdoms.canvas.blank": "Blank canvas, %1$s wide and %2$s tall",
+  "tooltip.jaymoskingdoms.canvas.painted": "\"%1$s\", %2$s by %3$s"
+}

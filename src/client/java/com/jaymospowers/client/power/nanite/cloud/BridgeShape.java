@@ -346,4 +346,18 @@ final class BridgeShape implements LiveShape {
 		final float a = this.along[i] * this.length;
 		return Math.max(0.0F, Mth.sin(a * 1.4F - time * 5.0F) - 0.88F) * 2.5F;
 	}
+
+	/** Made of the suit: both edges are lines of light, with a beam across it every 2 blocks. */
+	@Override
+	public float lines(final int i, final float time) {
+		if (this.hidden[i] || !this.found) {
+			return 0.0F;
+		}
+		final float across = this.across[i];
+		if (across < 0.1F || across > 0.9F) {
+			return 0.28F + 0.06F * Mth.sin(time * 2.0F - this.along[i] * this.length * 0.9F);
+		}
+		final float a = this.along[i] * this.length;
+		return a - 2.0F * (float) Math.floor(a / 2.0F) < 0.12F ? 0.18F : 0.0F;
+	}
 }

@@ -194,7 +194,7 @@ final class DownedFoes {
 	}
 
 	private static Component name(LivingEntity who) {
-		return Component.literal(who.getName().getString());
+		return Component.literal(CharacterNames.nameOf(who).getString());
 	}
 
 	/** (r3) The key set a foe of downed {@code player} says as they go down, for temperament {@code t}. */

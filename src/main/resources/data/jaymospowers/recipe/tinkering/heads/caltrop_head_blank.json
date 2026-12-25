@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:item_part_builder",
+  "material": "tconstruct:rock",
+  "pattern": "jaymospowers:caltrop_head_blank",
+  "cost": 1,
+  "result": {
+    "item": "jaymospowers:caltrop_head_blank",
+    "count": 1,
+    "components": {
+      "jaymospowers:weapon_part_metal": "stone",
+      "minecraft:custom_model_data": {
+        "strings": [
+          "stone"
+        ]
+      }
+    }
+  }
+}

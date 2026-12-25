@@ -24,7 +24,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -369,7 +368,7 @@ public final class BlightSpread {
 				continue;
 			}
 			v.getLookControl().setLookAt(who, 30.0F, 30.0F);
-			Speech.say(level, v, Component.translatable("blight_spread.jaymoskingdoms.grief." + random.nextInt(GRIEF_LINES), who.getName()), GRIEF_COLOUR,
+			Speech.say(level, v, Component.translatable("blight_spread.jaymoskingdoms.grief." + random.nextInt(GRIEF_LINES), CharacterNames.nameOf(who)), GRIEF_COLOUR,
 				GRIEF_RANGE);
 		}
 	}
@@ -461,17 +460,21 @@ public final class BlightSpread {
 			}
 			level.playSound(null, body.blockPosition(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
 		} else {
-			ZombieVillager risen = EntityTypes.ZOMBIE_VILLAGER.create(level, EntitySpawnReason.EVENT);
+			// (Andy, 2026-12-25: "fallensoldiers should reanimate from dead guards and anyone actually armed")
+			Zombie soldier = RisenBodies.blighted(level, body);
+			Zombie risen = soldier != null ? soldier : EntityTypes.ZOMBIE_VILLAGER.create(level, EntitySpawnReason.EVENT);
 			if (risen == null) {
 				return false;
 			}
 			risen.snapTo(body.getX(), body.getY(), body.getZ(), body.getYRot(), 0.0F);
-			risen.finalizeSpawn(level, level.getCurrentDifficultyAt(body.blockPosition()), EntitySpawnReason.EVENT, null);
+			if (soldier == null) {
+				risen.finalizeSpawn(level, level.getCurrentDifficultyAt(body.blockPosition()), EntitySpawnReason.EVENT, null);
+			}
 			if (body.hasCustomName()) {
 				risen.setCustomName(body.getCustomName());
 			}
 			level.addFreshEntity(risen);
-			level.playSound(null, body.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
+			level.playSound(null, body.blockPosition(), soldier != null ? SoundEvents.ZOMBIE_AMBIENT : SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
 		}
 		level.sendParticles(Fx.miasma(0x9A9E92, 0.8F), body.getX(), body.getY() + 0.4, body.getZ(), 8, 0.3, 0.2, 0.3, 0.01);
 		ROSE.add(body.getUUID());

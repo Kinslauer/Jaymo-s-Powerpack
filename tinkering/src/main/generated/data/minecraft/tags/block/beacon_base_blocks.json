@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#c:storage_blocks/cobalt",
+    "#c:storage_blocks/ardite",
+    "#c:storage_blocks/alumite",
+    "#c:storage_blocks/steel",
+    "#c:storage_blocks/slimesteel",
+    "#c:storage_blocks/cinderslime",
+    "#c:storage_blocks/queens_slime",
+    "#c:storage_blocks/manyullyn",
+    "#c:storage_blocks/hepatizon",
+    "#c:storage_blocks/knightmetal",
+    "#c:storage_blocks/knightslime"
+  ]
+}

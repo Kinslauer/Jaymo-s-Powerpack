@@ -1,0 +1,29 @@
+{
+	"parent": "jaymosnanites:nanotech/up_and_away",
+	"display": {
+		"icon": {
+			"id": "minecraft:firework_rocket"
+		},
+		"title": {
+			"translate": "jaymosnanites.advancement.birds_of_a_feather"
+		},
+		"description": {
+			"translate": "jaymosnanites.advancement.birds_of_a_feather.desc"
+		},
+		"frame": "task",
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	],
+	"rewards": {
+		"experience": 20
+	}
+}

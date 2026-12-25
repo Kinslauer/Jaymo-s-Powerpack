@@ -35,6 +35,7 @@ public abstract class SlipCameraMixin {
 	private void nanotech$lookPast(final float max, final CallbackInfoReturnable<Float> cir) {
 		this.nanotech$wanted = max;
 		SlipCamera.begin(this.entity, this.position);
+		com.jaymospowers.client.power.nanite.look.SwingCamera.before(this.position, max);
 	}
 
 	@ModifyReturnValue(method = "getMaxZoom", at = @At("RETURN"))

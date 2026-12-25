@@ -1,0 +1,6 @@
+{
+  "parent": "mantle:item/default",
+  "textures": {
+    "texture": "tconstruct:item/tool/parts/bowstring"
+  }
+}

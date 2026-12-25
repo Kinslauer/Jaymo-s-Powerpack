@@ -522,7 +522,9 @@ final class Routines {
 			// (a farmstead lumberjack at a tree or the woodpile, a trapper at the snares: Lumberjacks, Trappers)
 			|| Lumberjacks.busy(v) || Trappers.busy(v)
 			// (a farmstead beekeeper's, prospector's or forager's round: SteadingRounds)
-			|| SteadingRounds.busy(v));
+			|| SteadingRounds.busy(v)
+			// (in the middle of something in the street: StreetFolk's holds, for StreetSense, WeatherLife, StreetScenes, FestivalGames)
+			|| StreetFolk.held(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */

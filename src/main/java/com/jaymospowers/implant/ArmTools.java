@@ -1,7 +1,7 @@
 package com.jaymospowers.implant;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.CombatStance;
+import com.jaymospowers.fight.FightMode;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,7 +70,7 @@ public final class ArmTools {
 	 * click of its own (the main arm's blades are the string, so they aren't). Both sides.
 	 */
 	public static @Nullable ImplantKind takes(Player player, boolean off) {
-		if (!player.isAlive() || player.isSpectator() || !CombatStance.on(player)
+		if (!player.isAlive() || player.isSpectator() || !FightMode.on(player)
 			|| !player.getItemInHand(off ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).isEmpty()) {
 			return null;
 		}

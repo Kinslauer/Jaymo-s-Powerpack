@@ -72,7 +72,7 @@ public final class NpcHolster {
 		BodyWeapons.Kind kind = BodyWeapons.kind(stack);
 		return kind != null && kind != BodyWeapons.Kind.TOOL && !(kind == BodyWeapons.Kind.AXE && mob.entityTags().contains(WORKING_TAG))
 			// (a polearm stands at attention in the hand, and is levelled when roused: AttentionPose)
-			&& com.jaymospowers.combat.Armed.kind(stack) != com.jaymospowers.combat.Armed.Kind.POLE;
+			&& com.jaymospowers.gear.WeaponKind.carry(stack) != com.jaymospowers.gear.WeaponKind.Carry.POLE;
 	}
 
 	/** Whether {@code body} has a weapon out in its hands just now: one it would holster ({@link #holsters}), not put away. */

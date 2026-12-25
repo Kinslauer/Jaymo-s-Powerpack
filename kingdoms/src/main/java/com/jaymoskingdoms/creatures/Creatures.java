@@ -178,6 +178,8 @@ public final class Creatures {
 		Song.register();
 		PeakHarpies.register();
 		BronzeOwls.register();
+		// (Cold Sweat picks) the chameleon and its molt armour
+		com.jaymoskingdoms.chameleon.Chameleons.register();
 		Packs.register();
 		Digger.register();
 		BogLights.register();

@@ -1,0 +1,166 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Jaymo's Tinkering: a port of Tinkers' Construct and its library Mantle (both MIT, SlimeKnights; Tinkers' Construct
+// was started by mDiyo) to Fabric 26.3. Their code keeps its slimeknights.* packages and MIT notice (LICENSE_tconstruct,
+// LICENSE_mantle); the Fabric stand-ins for the NeoForge systems they were written against are in com.jaymostinkering.
+
+// build output lives outside OneDrive on the home PC (its syncing locks files and breaks rebuilds); elsewhere
+// (a cloud session) the usual build/ folder
+if (file("E:/").exists()) {
+	layout.buildDirectory = file("E:/jaymos-tinkering-build/${projectDir.parentFile.name.replace(' ', '-')}")
+}
+
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
+loom {
+	accessWidenerPath = file("src/main/resources/jaymostinkering.accesswidener")
+	splitEnvironmentSourceSets()
+	mods {
+		"jaymostinkering" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Mantle's custom block and item model loaders are ported in stage 2 with the tables and blocks that use them, on the
+// 26.3 model system; until then they stay in the tree but out of the build. The two helpers other client code needs stay in.
+def mantleModels = [
+	'TextureColorHelper.java',
+	'util/ModelHelper.java',
+	'util/ItemLayerBuilder.java',
+	'util/ItemModelBase.java',
+	'util/JsonMapCodec.java',
+	'util/MantleItemLayerModel.java',
+	'util/RetexturedQuads.java',
+	'FluidContainerModel.java',
+	'RetexturedModel.java',
+	'connected/ConnectedModel.java',
+	'connected/ConnectedModelRegistry.java',
+].collect { 'slimeknights/mantle/client/model/' + it }
+
+sourceSets.client.java {
+	exclude { element ->
+		def path = element.relativePath.pathString
+		if (element.directory) {
+			return false
+		}
+		// Mantle's NeoForge model loaders have no 26.3 counterpart: the classes listed are the ones rewritten on the 26.3
+		// item model and Fabric block model systems, the rest stay out of the build
+		path.startsWith('slimeknights/mantle/client/model/') && !(path in mantleModels)
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Lombok: Mantle and Tinkers' Construct are written with it (@RequiredArgsConstructor, @Getter ...)
+	compileOnly "org.projectlombok:lombok:1.18.42"
+	annotationProcessor "org.projectlombok:lombok:1.18.42"
+	clientCompileOnly "org.projectlombok:lombok:1.18.42"
+	clientAnnotationProcessor "org.projectlombok:lombok:1.18.42"
+	// annotations Mantle and Tinkers' Construct are written with (@Nonnull, @CanIgnoreReturnValue); compile time only
+	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	compileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
+	clientCompileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	clientCompileOnly "com.google.errorprone:error_prone_annotations:2.36.0"
+	// JEI's pages for the tables, smeltery and casting; touched only through the jei_mod_plugin entrypoint
+	clientCompileOnly "maven.modrinth:jei:QfoQJyPO"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs += ["-Xmaxerrs", "20000"]
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from(file("LICENSE_tconstruct"))
+	from(file("LICENSE_mantle"))
+}
+
+// Game tests (stage 1: Mantle's hooks): gradlew runGametest starts a bare server with only this mod and Fabric API, runs
+// every test in src/gametest (entrypoint "fabric-gametest") and stops, failing if one did. Quick enough for every PR.
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+}
+loom {
+	mods {
+		"jaymostinkering-test" {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Xmx1536M"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+	}
+}
+
+// Data generation: Tinkers' Construct writes its recipes, tags, loot tables, materials, modifiers and tool definitions
+// from code (src/datagen, its own providers on Fabric's data generator). gradlew runDatagen starts a bare server with
+// this mod, writes src/main/generated and stops; the output is committed and packed with the mod.
+sourceSets {
+	datagen {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+	main {
+		resources {
+			srcDir "src/main/generated"
+			exclude ".cache"
+		}
+	}
+}
+loom {
+	mods {
+		"jaymostinkering-datagen" {
+			sourceSet sourceSets.datagen
+		}
+	}
+	runs {
+		datagen {
+			server()
+			name "Data Generation"
+			source sourceSets.datagen
+			runDir "build/datagen"
+			vmArg "-Xmx2G"
+			property "fabric-api.datagen"
+			property "fabric-api.datagen.output-dir", file("src/main/generated").absolutePath
+			property "fabric-api.datagen.modid", "jaymostinkering-datagen"
+		}
+	}
+}
+dependencies {
+	datagenCompileOnly "org.projectlombok:lombok:1.18.42"
+	datagenAnnotationProcessor "org.projectlombok:lombok:1.18.42"
+}

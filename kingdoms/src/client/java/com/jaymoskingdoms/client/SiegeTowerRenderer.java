@@ -30,7 +30,7 @@ import net.minecraft.world.phys.AABB;
  */
 public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTowerRenderer.State> {
 	/** Half its width and its height (pixels), the wheels' radius. */
-	private static final float HALF = SiegeTower.WIDTH * 8.0F, TOP = 24.0F - SiegeTower.HEIGHT * 16.0F, WHEEL = 4.0F;
+	private static final float HALF = SiegeTower.WIDTH * 8.0F, WHEEL = 4.0F;
 	private static final int[] IRON = {0, 0}, TIMBER = {0, 64}, BAND = {80, 64};
 	private static final Identifier TEXTURE = JaymosKingdoms.id("textures/entity/cannon.png");
 
@@ -39,11 +39,25 @@ public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTo
 		int built;
 	}
 
-	private static Model model;
+	/** The tower's model and the great tower's, each built once. */
+	private static Model model, greatModel;
+
+	/** Its height (blocks). */
+	private final float height;
 
 	public SiegeTowerRenderer(EntityRendererProvider.Context context) {
+		this(context, SiegeTower.HEIGHT);
+	}
+
+	private SiegeTowerRenderer(EntityRendererProvider.Context context, float height) {
 		super(context);
+		this.height = height;
 		this.shadowRadius = 1.6F;
+	}
+
+	/** (walled-city pick s1) The great tower: the same, taller. */
+	public static SiegeTowerRenderer great(EntityRendererProvider.Context context) {
+		return new SiegeTowerRenderer(context, SiegeTower.GREAT_HEIGHT);
 	}
 
 	@Override
@@ -65,14 +79,21 @@ public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTo
 
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (model == null) {
-			model = new Model(build().bakeRoot());
+		boolean great = this.height > SiegeTower.HEIGHT;
+		if (great ? greatModel == null : model == null) {
+			Model built = new Model(build(this.height).bakeRoot());
+			if (great) {
+				greatModel = built;
+			} else {
+				model = built;
+			}
 		}
+		Model drawn = great ? greatModel : model;
 		poseStack.pushPose();
 		poseStack.rotateDegrees(Axis.YP, -state.yaw);
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		poseStack.translate(0.0F, -1.5F, 0.0F);
-		collector.submitModel(model, state, poseStack, RenderTypes.entityCutout(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
+		collector.submitModel(drawn, state, poseStack, RenderTypes.entityCutout(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 			state.outlineColor);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
@@ -83,10 +104,11 @@ public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTo
 	}
 
 	/** Each stage of building is its own group; z forward, y down, the ground at y 24. */
-	static LayerDefinition build() {
+	static LayerDefinition build(float height) {
+		float top = 24.0F - height * 16.0F;
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		float h = HALF - 1.5F, tall = 24.0F - TOP;
+		float h = HALF - 1.5F, tall = 24.0F - top;
 		PartDefinition stakes = root.addOrReplaceChild("stakes", CubeListBuilder.create(), PartPose.ZERO);
 		for (int sx = -1; sx <= 1; sx += 2) {
 			for (int sz = -1; sz <= 1; sz += 2) {
@@ -101,7 +123,7 @@ public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTo
 		for (int sx = -1; sx <= 1; sx += 2) {
 			String s = sx < 0 ? "l" : "r";
 			for (int sz = -1; sz <= 1; sz += 2) {
-				stage[0].addOrReplaceChild("post_" + s + (sz < 0 ? "b" : "f"), cube(TIMBER, sx * h - 1.5F, TOP, sz * h - 1.5F, 3.0F, tall - 3.0F, 3.0F), PartPose.ZERO);
+				stage[0].addOrReplaceChild("post_" + s + (sz < 0 ? "b" : "f"), cube(TIMBER, sx * h - 1.5F, top, sz * h - 1.5F, 3.0F, tall - 3.0F, 3.0F), PartPose.ZERO);
 			}
 			stage[0].addOrReplaceChild("sill_" + s, cube(TIMBER, sx * h - 2.0F, 18.0F, -HALF, 4.0F, 3.0F, HALF * 2.0F), PartPose.ZERO);
 		}
@@ -132,25 +154,25 @@ public final class SiegeTowerRenderer extends EntityRenderer<SiegeTower, SiegeTo
 				PartPose.ZERO);
 		}
 		// 3: the upper skin, to the platform, with a gap at the front's top to step out through
-		stage[3].addOrReplaceChild("front_high", cube(TIMBER, -h, TOP + 14.0F, h + 1.0F, h * 2.0F, midY - TOP - 14.0F, 1.5F), PartPose.ZERO);
+		stage[3].addOrReplaceChild("front_high", cube(TIMBER, -h, top + 14.0F, h + 1.0F, h * 2.0F, midY - top - 14.0F, 1.5F), PartPose.ZERO);
 		for (int sx = -1; sx <= 1; sx += 2) {
-			stage[3].addOrReplaceChild("side_high_" + (sx < 0 ? "l" : "r"), cube(TIMBER, sx < 0 ? -h - 2.5F : h + 1.0F, TOP, -h, 1.5F, midY - TOP, h * 2.0F),
+			stage[3].addOrReplaceChild("side_high_" + (sx < 0 ? "l" : "r"), cube(TIMBER, sx < 0 ? -h - 2.5F : h + 1.0F, top, -h, 1.5F, midY - top, h * 2.0F),
 				PartPose.ZERO);
 		}
 		// 4: the platform on top, and a low rail on its back and sides
-		stage[4].addOrReplaceChild("platform", cube(TIMBER, -HALF, TOP, -HALF, HALF * 2.0F, 2.0F, HALF * 2.0F), PartPose.ZERO);
-		stage[4].addOrReplaceChild("rail_b", cube(TIMBER, -HALF, TOP - 8.0F, -HALF, HALF * 2.0F, 2.0F, 2.0F), PartPose.ZERO);
+		stage[4].addOrReplaceChild("platform", cube(TIMBER, -HALF, top, -HALF, HALF * 2.0F, 2.0F, HALF * 2.0F), PartPose.ZERO);
+		stage[4].addOrReplaceChild("rail_b", cube(TIMBER, -HALF, top - 8.0F, -HALF, HALF * 2.0F, 2.0F, 2.0F), PartPose.ZERO);
 		for (int sx = -1; sx <= 1; sx += 2) {
 			String s = sx < 0 ? "l" : "r";
-			stage[4].addOrReplaceChild("rail_" + s, cube(TIMBER, sx < 0 ? -HALF : HALF - 2.0F, TOP - 8.0F, -HALF, 2.0F, 2.0F, HALF * 2.0F), PartPose.ZERO);
+			stage[4].addOrReplaceChild("rail_" + s, cube(TIMBER, sx < 0 ? -HALF : HALF - 2.0F, top - 8.0F, -HALF, 2.0F, 2.0F, HALF * 2.0F), PartPose.ZERO);
 			for (int sz = -1; sz <= 1; sz += 2) {
-				stage[4].addOrReplaceChild("upright_" + s + (sz < 0 ? "b" : "f"), cube(TIMBER, sx < 0 ? -HALF : HALF - 2.0F, TOP - 8.0F,
+				stage[4].addOrReplaceChild("upright_" + s + (sz < 0 ? "b" : "f"), cube(TIMBER, sx < 0 ? -HALF : HALF - 2.0F, top - 8.0F,
 					sz < 0 ? -HALF : HALF - 2.0F, 2.0F, 8.0F, 2.0F), PartPose.ZERO);
 			}
 		}
 		// 5: the rope ladder up the open back, from the ground to the platform
 		for (int sx = -1; sx <= 1; sx += 2) {
-			stage[5].addOrReplaceChild("rope_" + (sx < 0 ? "l" : "r"), cube(BAND, sx * 5.0F - 0.5F, TOP + 2.0F, -h + 2.0F, 1.0F, tall - 2.0F, 1.0F), PartPose.ZERO);
+			stage[5].addOrReplaceChild("rope_" + (sx < 0 ? "l" : "r"), cube(BAND, sx * 5.0F - 0.5F, top + 2.0F, -h + 2.0F, 1.0F, tall - 2.0F, 1.0F), PartPose.ZERO);
 		}
 		for (int r = 0; r < (int) (tall / 6.0F); r++) {
 			stage[5].addOrReplaceChild("step_" + r, cube(TIMBER, -5.5F, 24.0F - 4.0F - r * 6.0F, -h + 1.5F, 11.0F, 1.0F, 2.0F), PartPose.ZERO);

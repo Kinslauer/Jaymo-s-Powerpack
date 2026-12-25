@@ -301,6 +301,8 @@ public final class ZFighterKi {
 		Vec3 side = Vec3.ZERO;
 		double flown;
 		int age;
+		/** A blast thrown on its own (never a barrage's), a bomb or a sphere can lock in the air with a Cryokinesis user's throw. */
+		com.jaymospowers.core.AirClash.@org.jspecify.annotations.Nullable Shot clash;
 
 		Bolt(ServerLevel level, UUID owner, Vec3 pos, Vec3 velocity, float damage, int color, int kind, int life) {
 			this.level = level;
@@ -390,6 +392,7 @@ public final class ZFighterKi {
 			Bolt bolt = new Bolt(level, player.getUUID(), ZFighterHands.palm(player, look, left), look.scale(BLAST_SPEED * speed(player)), damage,
 				color, BOLT, BLAST_LIFE);
 			arm(bolt, player, live, 1.0F);
+			big(player, bolt, 1.0);
 			BOLTS.add(bolt);
 			MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 12); // B2
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.8F);
@@ -490,7 +493,7 @@ public final class ZFighterKi {
 		}
 		// straight out of a parry (the special cancel) the palms are already half gathered: the barrage comes in half the time,
 		// and a tap is still a Ki Blast
-		live.barrageFrom = now - Math.round(barrageWindup(player) * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		live.barrageFrom = now - Math.round(barrageWindup(player) * (1.0F - 1.0F));
 	}
 
 	/** V up: let go during the windup, it was a tap and one Ki Blast flies; let go mid-barrage, it ends. */
@@ -693,6 +696,38 @@ public final class ZFighterKi {
 		}
 	}
 
+	/** {@code bolt}, {@code size} blocks across, can lock in the air ({@link com.jaymospowers.core.AirClash}). */
+	private static void big(ServerPlayer owner, Bolt bolt, double size) {
+		bolt.clash = new com.jaymospowers.core.AirClash.Shot(owner, size) {
+			@Override
+			protected Vec3 at() {
+				return bolt.pos;
+			}
+
+			@Override
+			protected void moveTo(Vec3 at) {
+				bolt.pos = at;
+			}
+
+			@Override
+			protected boolean gone() {
+				return !BOLTS.contains(bolt);
+			}
+
+			@Override
+			protected void breaks() {
+				BOLTS.remove(bolt);
+				pop(bolt.level, bolt.pos, MagicFx.wisp(bolt.color, 1.8F));
+			}
+
+			@Override
+			protected void sent(Vec3 dir) {
+				bolt.velocity = dir.scale(Math.max(1.0, bolt.velocity.length()));
+				bolt.age = 0;
+			}
+		};
+	}
+
 	/** One tick of a bolt's flight. False when it's spent. */
 	private static boolean flyBolt(ServerPlayer owner, Bolt bolt) {
 		ServerLevel level = bolt.level;
@@ -707,6 +742,14 @@ public final class ZFighterKi {
 		}
 		Vec3 from = bolt.pos;
 		Vec3 to = from.add(bolt.velocity);
+		if (bolt.clash != null && bolt.clash.fly(level, from, to)) {
+			// locked in the air against another's: it burns there till one of them goes through
+			draw(level, bolt, bolt.pos, MagicFx.wisp(bolt.color, 1.8F));
+			if (bolt.kind == SPIRIT) {
+				ZFighterTechniques.spiritFx(level, bolt.fxId, bolt.pos, bolt.size, 0.0F);
+			}
+			return true;
+		}
 		// the Spirit Bomb is huge: it lands when its leading edge meets the ground, not its middle
 		Vec3 lead = bolt.kind == SPIRIT ? bolt.velocity.normalize().scale(bolt.size * SPIRIT_LEAD) : Vec3.ZERO;
 		BlockHitResult block = level.clip(new ClipContext(from.add(lead), to.add(lead), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
@@ -1220,6 +1263,7 @@ public final class ZFighterKi {
 		bolt.burst = burst;
 		bolt.griefing = true;
 		bolt.fxId = player.getId();
+		big(player, bolt, size * 2.0);
 		BOLTS.add(bolt);
 	}
 
@@ -1235,6 +1279,7 @@ public final class ZFighterKi {
 		bolt.radius = radius;
 		bolt.burst = burst;
 		bolt.griefing = griefing;
+		big(player, bolt, size * 2.0);
 		BOLTS.add(bolt);
 	}
 
@@ -1261,7 +1306,7 @@ public final class ZFighterKi {
 		}
 		// straight out of a parry (the special cancel) the gather starts half done: every charged technique, the wave and the bomb
 		int full = ZFighterArts.charged(type) ? ZFighterArts.full(type, WAVE_FULL) : type == ZFighterTraining.KI_BOMB ? WAVE_FULL : signature(live).full();
-		live.waveFrom = player.level().getGameTime() - Math.round(full * (1.0F - com.jaymospowers.combat.Tempo.specialCancel(player)));
+		live.waveFrom = player.level().getGameTime() - Math.round(full * (1.0F - 1.0F));
 		ZFighterWaveBeam.setStage(player, ZFighterWaveBeam.STAGE_GATHER);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.8F);
 	}
@@ -1373,6 +1418,7 @@ public final class ZFighterKi {
 		bolt.radius = 2.0 + size * 1.5;
 		bolt.burst = Mth.lerp(charge, BOMB_BLAST_MIN, BOMB_BLAST_MAX) * (live.superOn() ? 1.3F : 1.0F);
 		bolt.griefing = live.superOn() && charge >= 1.0F;
+		big(player, bolt, size * 2.0);
 		BOLTS.add(bolt);
 		ZFighterHands.thrust(player, ZFighterHands.BOTH, ZFighterHands.PUSH);
 		ZFighterHands.shout(player);

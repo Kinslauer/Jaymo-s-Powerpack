@@ -1,7 +1,6 @@
 package com.jaymospowers.client;
 
-import com.jaymospowers.client.combat.StanceWheelScreen;
-import com.jaymospowers.combat.BarKeys;
+import com.jaymospowers.core.BarKeys;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import net.fabricmc.loader.api.FabricLoader;
@@ -11,8 +10,8 @@ import net.minecraft.world.entity.player.Player;
  * Powers' keys on the RPG skill bar (picks page "Rebind and takedowns windows"; {@link BarKeys}), worked from Jaymo's
  * Kingdoms' bar through two object shares: {@link #SHARE_READY} says whether a key belongs on the bar for the player now
  * (a power key only once its move is unlocked, as the ] Powers ring shows it), and {@link #SHARE_HOLD} is told each tick
- * whether that key's bar key is held. A power key works as its own key ({@link ReadyMove#bar}: tap, hold, charge, Sneak);
- * a stance is put on on the press. Each move's own key keeps working.
+ * whether that key's bar key is held. A power key works as its own key ({@link ReadyMove#bar}: tap, hold, charge, Sneak).
+ * Each move's own key keeps working.
  */
 public final class BarKeysClient {
 	public static final String SHARE_READY = "jaymospowers:bar_key_ready", SHARE_HOLD = "jaymospowers:bar_key_hold";
@@ -44,24 +43,14 @@ public final class BarKeysClient {
 
 	/** Bar key {@code name}'s key held ({@code down}) or not, this tick. */
 	static void hold(String name, boolean down) {
-		boolean was = down ? !HELD.add(name) : !HELD.remove(name);
+		if (down) {
+			HELD.add(name);
+		} else {
+			HELD.remove(name);
+		}
 		int slot = slot(name);
 		if (slot >= 0) {
 			ReadyMove.bar(slot, down);
-			return;
-		}
-		if (!down || was) {
-			return;
-		}
-		if (name.startsWith(BarKeys.STANCE)) {
-			try {
-				int place = Integer.parseInt(name.substring(BarKeys.STANCE.length())) - 1;
-				if (place >= 0 && place < com.jaymospowers.combat.StringStances.MAX) {
-					StanceWheelScreen.wear(place);
-				}
-			} catch (NumberFormatException e) {
-				// (not one of ours)
-			}
 		}
 	}
 

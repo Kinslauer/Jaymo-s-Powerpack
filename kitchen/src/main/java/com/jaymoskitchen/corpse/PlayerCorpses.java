@@ -37,6 +37,11 @@ public final class PlayerCorpses {
 	public static EntityType<ZombiePlayer> ZOMBIE_PLAYER;
 	/** How much higher a slim-skinned player's body and zombie sound. */
 	public static final float SLIM_PITCH = 1.35F;
+	/**
+	 * (2026-12-23) Andy: "no mention of player names. only ever the custom". The name a dead player's body goes by
+	 * ("Zalo's corpse"): set by Jaymo's Kingdoms to their character's name; without it, all there is, the account name.
+	 */
+	public static java.util.function.Function<ServerPlayer, String> names = player -> player.getGameProfile().name();
 
 	private PlayerCorpses() {
 	}
@@ -98,7 +103,7 @@ public final class PlayerCorpses {
 		CorpseEntity corpse = new CorpseEntity(Corpses.CORPSE, level);
 		corpse.snapTo(player.getX(), player.getY(), player.getZ(), player.yBodyRot, 0.0F);
 		Holder holder = (Holder) player;
-		corpse.setUpPlayer(player.getUUID(), player.getGameProfile().name(), holder.jaymoskitchen$hotbar(), holder.jaymoskitchen$selected(),
+		corpse.setUpPlayer(player.getUUID(), names.apply(player), holder.jaymoskitchen$hotbar(), holder.jaymoskitchen$selected(),
 			holder.jaymoskitchen$parts());
 		corpse.setSlim(slim(player));
 		// (0.5.37) the look they died in (a Bio-built's form), kept for good

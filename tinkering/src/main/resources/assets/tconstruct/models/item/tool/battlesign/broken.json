@@ -1,0 +1,7 @@
+{
+  "parent": "tconstruct:item/base/battlesign",
+  "textures": {
+    "head": "tconstruct:item/tool/battlesign/head_broken",
+    "handle": "tconstruct:item/tool/battlesign/handle"
+  }
+}

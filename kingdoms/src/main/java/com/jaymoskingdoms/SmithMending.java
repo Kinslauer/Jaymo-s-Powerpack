@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +33,9 @@ import org.jspecify.annotations.Nullable;
  * hurt past {@link #GOLEM_BELOW} of its health, walks to them, hammers at it with the anvil ringing, and then the piece
  * has {@link #MENDS} of its durability back (or the golem is patched up by {@link #PATCH} health). The iron for it comes out
  * of the settlement's storehouse ({@link #IRON} ingots a job, {@link Storage}); a bare storehouse means no work. A town's
- * sexton ({@link Sextons}) mends its golems the same way, but leaves the guards' gear to the smiths.
+ * sexton ({@link Sextons}) mends its golems the same way, but leaves the guards' gear to the smiths. With nothing to mend,
+ * they fit a golem of the town with the next piece of its armour and arms, for {@link GolemGear#IRON} ingots
+ * ({@link GolemGear}), new or in place of one it lost.
  */
 public final class SmithMending {
 	/** How often smiths think of it (ticks); how far round a seat they are watched. */
@@ -64,13 +67,16 @@ public final class SmithMending {
 		final @Nullable EquipmentSlot slot;
 		final long started;
 		final int length;
+		/** Whose smith is fitting a golem with a new piece of gear, or null when mending. */
+		final @Nullable Faction fitting;
 		long arrived = -1;
 
-		Job(UUID patient, @Nullable EquipmentSlot slot, long started, int length) {
+		Job(UUID patient, @Nullable EquipmentSlot slot, long started, int length, @Nullable Faction fitting) {
 			this.patient = patient;
 			this.slot = slot;
 			this.started = started;
 			this.length = length;
+			this.fitting = fitting;
 		}
 	}
 
@@ -137,6 +143,7 @@ public final class SmithMending {
 
 	private static void start(ServerLevel level, Faction f, Villager smith, long now) {
 		LivingEntity patient = null;
+		LivingEntity bare = null;
 		EquipmentSlot slot = null;
 		float worst = WORN - 0.0001F;
 		// a sexton sees to the golems only; the guards' gear is the smiths'
@@ -149,6 +156,8 @@ public final class SmithMending {
 					worst = lost;
 					patient = e;
 					slot = null;
+				} else if (lost <= 1.0F - GOLEM_BELOW && bare == null && GolemGear.wants(level, f, e)) {
+					bare = e;
 				}
 				continue;
 			}
@@ -161,10 +170,17 @@ public final class SmithMending {
 				}
 			}
 		}
-		if (patient == null || Storage.take(level, f, Items.IRON_INGOT, IRON).isEmpty()) {
+		boolean fitting = patient == null && bare != null;
+		if (fitting) {
+			if (Storage.count(level, f, Items.IRON_INGOT) < GolemGear.IRON) {
+				return;
+			}
+			patient = bare;
+		}
+		if (patient == null || Storage.take(level, f, Items.IRON_INGOT, fitting ? GolemGear.IRON : IRON).isEmpty()) {
 			return;
 		}
-		JOBS.put(smith.getUUID(), new Job(patient.getUUID(), slot, now, WORK_MIN + level.getRandom().nextInt(WORK_MORE)));
+		JOBS.put(smith.getUUID(), new Job(patient.getUUID(), slot, now, WORK_MIN + level.getRandom().nextInt(WORK_MORE), fitting ? f : null));
 		BehaviorUtils.setWalkAndLookTargetMemories(smith, patient.blockPosition(), WALK, 1);
 	}
 
@@ -201,7 +217,11 @@ public final class SmithMending {
 			}
 		}
 		if (now - job.arrived >= job.length) {
-			mend(patient, job.slot);
+			if (job.fitting != null && patient instanceof IronGolem golem) {
+				GolemGear.fit(level, job.fitting, golem);
+			} else {
+				mend(patient, job.slot);
+			}
 			level.playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.NEUTRAL, 0.3F, 1.6F);
 			return false;
 		}

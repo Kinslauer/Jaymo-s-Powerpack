@@ -1,0 +1,36 @@
+{
+  "material.jaymospowers": {
+    "silver_steel": "#DDE9F2",
+    "star_metal": "#E4D9F5",
+    "bog_iron": "#B17A54",
+    "glimmer": "#BF93D8",
+    "null_iron": "#595F6C",
+    "pale_alloy": "#E0E7F4",
+    "rust_iron": "#D17643",
+    "ice_iron": "#B7E1F4",
+    "cinder_bronze": "#F09E41",
+    "void_shard": "#9A69E1",
+    "amber_bronze": "#F0BD50",
+    "ember_dragon_bone": "#E7BA91",
+    "rime_dragon_bone": "#CEE7F3",
+    "venom_dragon_bone": "#CDDB98",
+    "storm_dragon_bone": "#D6D7ED",
+    "deep_tooth": "#E5DEC8"
+  },
+  "modifier.jaymospowers": {
+    "starlit": "#C9C2FF",
+    "nulling": "#5C6470",
+    "ember_marrow": "#DA9F72",
+    "rime_marrow": "#B7DAEB",
+    "venom_marrow": "#B7C97A",
+    "storm_marrow": "#BFC1E0",
+    "hooked": "#DAD0B6",
+    "honed": "#A8A8A8",
+    "grade_poor": "#AAAAAA",
+    "grade_well": "#FFFFFF",
+    "grade_expert": "#55FF55",
+    "grade_perfect": "#55FFFF",
+    "grade_master": "#FFAA00",
+    "grade_legendary": "#FF55FF"
+  }
+}

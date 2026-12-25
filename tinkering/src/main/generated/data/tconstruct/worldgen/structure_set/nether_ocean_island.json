@@ -1,0 +1,15 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "frequency": 0.5,
+    "salt": 65245622,
+    "separation": 10,
+    "spacing": 21
+  },
+  "structures": [
+    {
+      "structure": "tconstruct:blood_island",
+      "weight": 1
+    }
+  ]
+}

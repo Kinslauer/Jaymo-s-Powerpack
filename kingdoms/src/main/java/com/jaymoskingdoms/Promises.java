@@ -278,7 +278,7 @@ public final class Promises {
 		Faction f = Bearings.realm(to);
 		String item = kind == Kind.KEEP_PEACE ? String.valueOf(to.level().dimension()) : terms.item();
 		// (an outlaw who kept their name from you is down by what you call them, not the name you never heard)
-		String name = kind == Kind.KEEP_QUIET && !Introductions.knows(player, to) ? Introductions.called(player, to).getString() : to.getName().getString();
+		String name = kind == Kind.KEEP_QUIET && !Introductions.knows(player, to) ? Introductions.called(player, to).getString() : CharacterNames.nameOf(to).getString();
 		Promise p = new Promise(kind.key, to.getUUID(), name, f == null ? -1 : f.id(), terms.where(), item, terms.count(),
 			Optional.ofNullable(terms.child()), clock, day(clock), terms.due(), 0, -1L, false, OPEN, -1L);
 		update(player, list -> {
@@ -355,7 +355,7 @@ public final class Promises {
 				Reputation.change(player, f, KEPT_REP);
 			}
 			for (Villager kin : kin(level, v)) {
-				Recollections.rememberHeard(kin, player, Recollections.Kind.KEPT_WORD, what, v.getName().getString());
+				Recollections.rememberHeard(kin, player, Recollections.Kind.KEPT_WORD, what, CharacterNames.nameOf(v).getString());
 				McaCompat.hearts(kin, player, KIN_KEPT_HEARTS);
 			}
 			Patrons.deed(player, Patron.TRUTH, Patrons.DEED_MID, "kept_word");
@@ -386,7 +386,7 @@ public final class Promises {
 				Reputation.change(player, f, -BROKEN_REP);
 			}
 			for (Villager kin : kin(level, v)) {
-				Recollections.rememberHeard(kin, player, Recollections.Kind.BROKE_WORD, what, v.getName().getString());
+				Recollections.rememberHeard(kin, player, Recollections.Kind.BROKE_WORD, what, CharacterNames.nameOf(v).getString());
 				McaCompat.hearts(kin, player, -KIN_BROKEN_HEARTS);
 			}
 			if (near) {
@@ -403,7 +403,7 @@ public final class Promises {
 					Reputation.change(player, f, -BROKEN_REP);
 				}
 				for (Villager kin : kin(level, v)) {
-					Recollections.rememberHeard(kin, player, Recollections.Kind.BROKE_WORD, what, v.getName().getString());
+					Recollections.rememberHeard(kin, player, Recollections.Kind.BROKE_WORD, what, CharacterNames.nameOf(v).getString());
 					McaCompat.hearts(kin, player, -KIN_BROKEN_HEARTS);
 				}
 			}

@@ -104,7 +104,7 @@ public final class Provisions {
 		if (Anglers.angling(angler)) {
 			return true;
 		}
-		if (!wantFish(ship, crew) || ship.drift().horizontalDistance() > MOST_WAY) {
+		if (ShipLife.offDeck(level) || !wantFish(ship, crew) || ship.drift().horizontalDistance() > MOST_WAY) {
 			// (full, or making too much way for a line: a hooked fish couldn't keep up)
 			return false;
 		}
@@ -219,16 +219,8 @@ public final class Provisions {
 	private static @Nullable Vec3 rail(Deck deck, Vec3 seat) {
 		Vec3 best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Vec3 p : deck.places.values()) {
-			if (Math.abs(p.x) < 1.0 || deck.guns.containsValue(p)) {
-				continue;
-			}
-			int side = p.x > 0.0 ? 1 : -1;
-			boolean outboard = false;
-			for (int dy = -1; dy <= 1 && !outboard; dy++) {
-				outboard = deck.places.containsKey(BlockPos.asLong(Mth.floor(p.x + 0.5) + side, Mth.floor(p.y + 0.01) + dy, Mth.floor(p.z + 0.5)));
-			}
-			if (outboard) {
+		for (Vec3 p : deck.reachable(seat)) {
+			if (!deck.rail(p)) {
 				continue;
 			}
 			double d = p.distanceToSqr(seat);

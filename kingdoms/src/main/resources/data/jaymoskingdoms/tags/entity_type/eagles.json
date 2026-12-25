@@ -1,0 +1,14 @@
+{
+  "values": [
+    "jaymoskingdoms:harpy_eagle",
+    "jaymoskingdoms:philippine_eagle",
+    {
+      "id": "cubeanimals:eagle",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:bald_eagle",
+      "required": false
+    }
+  ]
+}

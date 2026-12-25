@@ -7,17 +7,38 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.NaniteTests",
+			"com.jaymospowers.test.NaniteMobTests",
+			"com.jaymospowers.test.NaniteGrowthTests",
+			"com.jaymospowers.test.NaniteColdTests",
+			"com.jaymospowers.test.NaniteCocoonTests",
+			"com.jaymospowers.test.NaniteInsideTests",
+			"com.jaymospowers.test.NaniteSmashElytraRodTests",
+			"com.jaymospowers.test.NaniteGrappleTests",
+			"com.jaymospowers.test.NaniteVisorTests",
+			"com.jaymospowers.test.NaniteGatherTests",
+			"com.jaymospowers.test.NaniteTogetherTests",
+			"com.jaymospowers.test.NaniteCampTests",
+			"com.jaymospowers.test.NaniteNestItemTests",
+			"com.jaymospowers.test.NaniteLooksTests",
+			"com.jaymospowers.test.NaniteFormTests",
+			"com.jaymospowers.test.UnboundTests",
 			"com.jaymospowers.test.FishTests",
 			"com.jaymospowers.test.TailHoldTests",
-			"com.jaymospowers.test.EarlyGunTests"
+			"com.jaymospowers.test.EarlyGunTests",
+			"com.jaymospowers.test.SalvageTests",
+			"com.jaymospowers.test.TinkeringTests",
+			"com.jaymospowers.fight.SwingTests",
+			"com.jaymospowers.fight.GuardTests"
 		],
 		"fabric-client-gametest": [
+			"com.jaymospowers.test.SwingShots",
+			"com.jaymospowers.test.WildNaniteShots",
+			"com.jaymospowers.test.NaniteColdShots",
+			"com.jaymospowers.test.NaniteCocoonShots",
+			"com.jaymospowers.test.NaniteInsideShots",
 			"com.jaymospowers.test.nanite.CubeBodyScreenshots",
 			"com.jaymospowers.test.nanite.FormScreenshots",
-			"com.jaymospowers.test.nanite.ActionScreenshots",
-			"com.jaymospowers.test.BoxingShots",
-			"com.jaymospowers.test.FirstPersonPunchShots",
-			"com.jaymospowers.test.CombatIsolateShots"
+			"com.jaymospowers.test.nanite.ActionScreenshots"
 		]
 	},
 	"depends": {

@@ -184,7 +184,7 @@ public final class Armory {
 				}
 			}
 			// the claymore and longsword also come in copper, bronze and steel (Andy's sword picks: Spartan Weaponry's
-			// sprites); like the other metal tiers they're forged at the Tool Station from a cast or hammered blade
+			// sprites); like the other metal tiers they're forged at the Tinker Station from a cast or hammered blade
 			if (METAL_BLADES.contains(weapon.id())) {
 				metalBlade(weapon, "copper", ToolMaterial.COPPER);
 				metalBlade(weapon, "bronze", OldAgeArms.BRONZE);
@@ -233,7 +233,7 @@ public final class Armory {
 				.build()));
 		item("throwing_star", props -> new ThrowingWeaponItem(props, 3.0F, true, false), p -> p.stacksTo(16));
 		throwing("harpoon", p -> p.sword(ToolMaterial.IRON, 3.5F, -2.9F), 8.0F, false);
-		// the pitchfork: a farm tool (hay, leaves and undergrowth go fast), forged at the Tool Station, and held back and thrown like a
+		// the pitchfork: a farm tool (hay, leaves and undergrowth go fast), forged at the Tinker Station, and held back and thrown like a
 		// trident; the thrown fork is the item itself (spent from the hand, lying where it lands to be picked up), never a free shot
 		throwing("pitchfork", p -> p.sword(ToolMaterial.IRON, 3.0F, -2.7F).component(DataComponents.TOOL, pitchforkTool()), PITCHFORK_THROWN, false);
 		// the crossbow's bolts, plain, blunt, piercing, exploding and broadhead, each with an oiled twin
@@ -247,11 +247,11 @@ public final class Armory {
 		OldAgeArms.init();
 		// (0.18.47) the Fang Gauntlets: claws for Weapon Forms' Claw family (Kingdoms' form_claws tag); forged only (tinkering/WeaponParts)
 		FANG_GAUNTLETS = item("fang_gauntlets", Item::new, p -> com.jaymospowers.boxing.BoxingGear.gauntlet(p, ToolMaterial.IRON, 2.5F, -1.6F, FANG_ARMOUR));
-		// (Havens patch 5) the kings' weapons: from the iron heads Kingdoms drops off fallen kings, at the Tool Station only
+		// (Havens patch 5) the kings' weapons: from the iron heads Kingdoms drops off fallen kings, at the Tinker Station only
 		KingWeapons.GUTTING_HOOK = item("gutting_hook", p -> new KingWeapons.KingWeapon(p, KingWeapons.Kind.HOOK), KingWeapons::hook);
 		KingWeapons.WARCHIEF_CLEAVER = item("warchief_cleaver", p -> new KingWeapons.KingWeapon(p, KingWeapons.Kind.CLEAVER), KingWeapons::cleaver);
 		KingWeapons.OGRE_KINGS_MAUL = item("ogre_kings_maul", p -> new KingWeapons.KingWeapon(p, KingWeapons.Kind.MAUL), KingWeapons::maul);
-		// (0.20.18) the patrons' weapons: iron heads Kingdoms drops off the champions, at the Tool Station only
+		// (0.20.18) the patrons' weapons: iron heads Kingdoms drops off the champions, at the Tinker Station only
 		PatronWeapons.HEARTHGUARD = item("hearthguard", p -> new PatronWeaponItem(p, PatronWeapons.Kind.HEARTHGUARD), p -> PatronWeapons.props(PatronWeapons.Kind.HEARTHGUARD, p));
 		PatronWeapons.ANVIL_FATHERS_HAMMER = item("anvil_fathers_hammer", p -> new PatronWeaponItem(p, PatronWeapons.Kind.ANVIL_HAMMER), p -> PatronWeapons.props(PatronWeapons.Kind.ANVIL_HAMMER, p));
 		PatronWeapons.TIDECALLER = item("tidecaller", p -> new PatronWeaponItem(p, PatronWeapons.Kind.TIDECALLER), p -> PatronWeapons.props(PatronWeapons.Kind.TIDECALLER, p));
@@ -260,7 +260,7 @@ public final class Armory {
 		PatronWeapons.SUNBRAND = item("sunbrand", p -> new PatronWeaponItem(p, PatronWeapons.Kind.SUNBRAND), p -> PatronWeapons.props(PatronWeapons.Kind.SUNBRAND, p));
 		PatronWeapons.ASHFANG = item("ashfang", p -> new PatronWeaponItem(p, PatronWeapons.Kind.ASHFANG), p -> PatronWeapons.props(PatronWeapons.Kind.ASHFANG, p));
 		PatronWeapons.PLAIN_WORD = item("plain_word", p -> new PatronWeaponItem(p, PatronWeapons.Kind.PLAIN_WORD), p -> PatronWeapons.props(PatronWeapons.Kind.PLAIN_WORD, p));
-		// (0.21.19) the Banes' weapons (Kingdoms Rivals patch 6b): heads taken from an ended Bane, at the Tool Station only
+		// (0.21.19) the Banes' weapons (Kingdoms Rivals patch 6b): heads taken from an ended Bane, at the Tinker Station only
 		BaneWeapons.registerComponents();
 		BaneWeapons.GRAVESWORN = item("gravesworn", p -> new BaneWeapons.BaneWeaponItem(p, BaneWeapons.Kind.GRAVESWORN), p -> BaneWeapons.props(BaneWeapons.Kind.GRAVESWORN, p));
 		BaneWeapons.GRUDGE = item("grudge", p -> new BaneWeapons.BaneWeaponItem(p, BaneWeapons.Kind.GRUDGE), p -> BaneWeapons.props(BaneWeapons.Kind.GRUDGE, p));
@@ -313,7 +313,7 @@ public final class Armory {
 	}
 
 	/**
-	 * (0.8.76) One of our melee weapons, which Jaymo's Tinkering's Tool Station gives modifiers: damageable, held alone,
+	 * (0.8.76) One of our melee weapons, which Jaymo's Tinkering's Tinker Station gives modifiers: damageable, held alone,
 	 * not armour or the bow.
 	 */
 	public static boolean isWeapon(ItemStack stack) {

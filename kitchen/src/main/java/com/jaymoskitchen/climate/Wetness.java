@@ -99,6 +99,8 @@ public final class Wetness {
 		} else {
 			wetness -= DRY;
 		}
+		// snow stuck to you melts into your clothes
+		wetness = Math.max(wetness, com.jaymoskitchen.snow.SnowCold.wet(player));
 		look();
 		if (soaked != null && player.hasEffect(soaked)) {
 			wetness = MAX;

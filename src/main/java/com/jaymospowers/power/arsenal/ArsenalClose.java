@@ -2,10 +2,6 @@ package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.ThrownWeapon;
-import com.jaymospowers.combat.Armed;
-import com.jaymospowers.combat.Bash;
-import com.jaymospowers.combat.Guard;
-import com.jaymospowers.combat.WeaponThrow;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.stamina.Feathers;
@@ -105,7 +101,7 @@ public final class ArsenalClose {
 
 	/** Whether {@code player}'s F + left click is the throw just now (an Arsenal in Close with something to throw): no lunge with it. */
 	public static boolean throwsOnTap(Player player) {
-		return ArsenalLeaning.close(player) && WeaponThrow.throwable(player.getMainHandItem());
+		return ArsenalLeaning.close(player) && false;
 	}
 
 	/** A tap of F + left click (from {@code Bash}): true when Close took it (a throw or a call home), false for the shove. */
@@ -118,15 +114,6 @@ public final class ArsenalClose {
 			stopGuard(player);
 			RelicWeapons.throwSunfang(player);
 			return true;
-		}
-		if (WeaponThrow.throwable(main)) {
-			boolean home = comesHome(player, main);
-			stopGuard(player);
-			ThrownWeapon thrown = WeaponThrow.hurl(player, THROW_CHARGE);
-			if (thrown != null && home) {
-				thrown.riftHome();
-			}
-			return thrown != null;
 		}
 		return callHome(player) > 0;
 	}
@@ -158,7 +145,7 @@ public final class ArsenalClose {
 
 	/** A raised guard comes down for a move (it's in F's hold). */
 	private static void stopGuard(ServerPlayer player) {
-		if (Guard.raised(player)) {
+		if (player.isBlocking()) {
 			player.stopUsingItem();
 		}
 	}
@@ -167,7 +154,7 @@ public final class ArsenalClose {
 
 	/** Whether {@code stack} is spun by F + right click in Close: a blade that is a weapon and no relic. */
 	public static boolean spins(ItemStack stack) {
-		return !stack.isEmpty() && Armed.kind(stack) != null && Dismember.blade(stack) && !ArsenalRelics.is(stack)
+		return !stack.isEmpty() && com.jaymospowers.gear.WeaponKind.carry(stack) != null && Dismember.blade(stack) && !ArsenalRelics.is(stack)
 			&& !(stack.getItem() instanceof RelicWeapons.Relic);
 	}
 
@@ -208,7 +195,6 @@ public final class ArsenalClose {
 		}
 		stopGuard(player);
 		SPINS.put(player, new Spin(now, player.getMainHandItem().getItem(), new HashSet<>()));
-		Bash.pose(player, Bash.PROP);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.removeModifier(SLOW_ID);
@@ -223,12 +209,12 @@ public final class ArsenalClose {
 			Spin spin = entry.getValue();
 			long age = player.level().getGameTime() - spin.start();
 			if (player.isRemoved() || !player.isAlive() || player.isSpectator() || !ArsenalLeaning.close(player)
-				|| !player.getMainHandItem().is(spin.blade()) || age >= Bash.PROP_TICKS) {
-				end(player, age < Bash.PROP_TICKS);
+				|| !player.getMainHandItem().is(spin.blade()) || age >= SPIN_TICKS) {
+				end(player, age < SPIN_TICKS);
 				continue;
 			}
 			if (age % SPIN_EVERY == 0) {
-				cut(player, spin, age + SPIN_EVERY >= Bash.PROP_TICKS);
+				cut(player, spin, age + SPIN_EVERY >= SPIN_TICKS);
 			}
 		}
 	}
@@ -239,16 +225,11 @@ public final class ArsenalClose {
 		Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
 		Vec3 hold = player.position().add(look.scale(SPIN_HOLD)).add(0.0, SPIN_HOLD_HEIGHT, 0.0);
 		float damage = (float) Math.max(1.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE)) * SPIN_SHARE;
-		for (LivingEntity target : Bash.inFront(player, SPIN_REACH, SPIN_ANGLE)) {
+		for (LivingEntity target : inFront(player, SPIN_REACH, SPIN_ANGLE)) {
 			boolean first = spin.caught().add(target.getId());
-			// (asked before the cut: the cut itself may spoil a wind-up)
-			int caught = first ? Bash.attack(target) : Bash.NONE;
-			target.setInvulnerableTime(0);
-			if (!target.hurtServer(level, Bash.source(player), damage) || !target.isAlive()) {
+						target.setInvulnerableTime(0);
+			if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage) || !target.isAlive()) {
 				continue;
-			}
-			if (first) {
-				Bash.interrupt(player, target, caught, false);
 			}
 			if (target.getBbWidth() * target.getBbWidth() * target.getBbHeight() > SPIN_TOO_HEAVY) {
 				continue;
@@ -291,7 +272,25 @@ public final class ArsenalClose {
 			speed.removeModifier(SLOW_ID);
 		}
 		if (cut) {
-			Bash.unpose(player);
 		}
+	}
+
+	/** How long a spin lasts, in ticks. */
+	private static final int SPIN_TICKS = 30;
+
+	/** The living things within {@code reach} of {@code user} and {@code angle} degrees of where it faces, that it can see. */
+	private static List<LivingEntity> inFront(LivingEntity user, double reach, double angle) {
+		Vec3 eye = user.getEyePosition();
+		Vec3 look = Vec3.directionFromRotation(0.0F, user.getYRot());
+		return user.level().getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(reach), e -> {
+			if (e == user || !e.isAlive() || e.isSpectator() || user.isAlliedTo(e) || e.getRootVehicle() == user.getRootVehicle()
+				|| e instanceof net.minecraft.world.entity.TamableAnimal pet && user instanceof Player player && pet.isOwnedBy(player)) {
+				return false;
+			}
+			Vec3 to = e.getBoundingBox().getCenter().subtract(user.position());
+			Vec3 flat = new Vec3(to.x, 0.0, to.z);
+			return Math.sqrt(e.getBoundingBox().distanceToSqr(eye)) <= reach && flat.lengthSqr() >= 1.0E-4
+				&& flat.normalize().dot(look) >= Math.cos(Math.toRadians(angle)) && user.hasLineOfSight(e);
+		});
 	}
 }

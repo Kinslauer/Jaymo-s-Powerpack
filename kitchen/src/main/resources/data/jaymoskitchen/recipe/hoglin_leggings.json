@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "fabric:type": "fabric:components",
+      "base": "minecraft:leather",
+      "components": {
+        "jaymoskitchen:hide_of": "minecraft:hoglin"
+      }
+    }
+  },
+  "result": {
+    "id": "jaymoskitchen:hoglin_leggings"
+  }
+}

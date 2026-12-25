@@ -48,6 +48,8 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.freerun.KitchenFreerun.init();
 		// and its combat (lock-ons, guards, clashes, Kitchen's own combat mode and strings), likewise
 		com.jaymoskitchen.combat.KitchenCombat.init();
+		// snow play: scooping, sized and packed snowballs, rolled balls, snow on bodies (port of Snownanigans, MIT)
+		com.jaymoskitchen.snow.SnowFabric.init();
 		com.jaymoskitchen.blood.Splatter.init();
 		// writing in blood, for everyone (with or without Powers)
 		com.jaymoskitchen.blood.BloodWriting.init();
@@ -82,6 +84,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.archery.WallPins.register();
 		// (0.5.84) the risen dead get up from where they lay
 		com.jaymoskitchen.corpse.Reanimation.register();
+		com.jaymoskitchen.corpse.RisenBones.register();
 		com.jaymoskitchen.archery.StuckArrows.register();
 		Corpses.register();
 		com.jaymoskitchen.corpse.GoreRules.register();

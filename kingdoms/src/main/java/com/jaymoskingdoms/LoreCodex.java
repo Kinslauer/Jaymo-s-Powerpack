@@ -239,6 +239,7 @@ public final class LoreCodex extends Item {
 			if (id.isEmpty()) {
 				continue;
 			}
+			HonorHints.read(player, id);
 			if (held.contains(id)) {
 				if (live.isEmpty()) {
 					doubles++;

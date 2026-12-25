@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * could have spawned anyway (dark enough, its own ground), and with no such ground near it isn't spawned at all
  * ({@link #turnedAway}, from {@code NaturalSpawnerMixin}).</li>
  * <li><b>Kept up</b> (e1, e2, {@link #keptUp}): a castle's archer posts on its walls and towers, anyone aboard a ship, the
- * sky folk's land, and anything over water or open air (a dock, a ship, a sky island).</li>
+ * sky folk's land, a chick in its nest, a snake let out of its log or off a neck, a snowman where somebody made it, and anything over water or open air (a dock, a ship, a sky island).</li>
  * <li><b>Already up there</b> (u1, {@link #tick}): one who has stood about on a roof for {@link #IDLE_TICKS} with nothing to
  * do walks down to the ground, the way it walks anywhere ({@link Stranded} lets its path take the drop). Never put there.
  * Anyone fighting, chasing or fleeing is left alone, so a fight taken up a roof stays up there.</li>
@@ -98,9 +98,9 @@ public final class OffRoofs {
 
 	// ---- what a roof is ------------------------------------------------------------------------------------------
 
-	/** Whether {@code mob} walks on the ground: not a flyer, a swimmer or a wall climber. */
+	/** Whether {@code mob} walks on the ground: not a flyer (the Solmeri, who live on terraces and roofs, are), a swimmer or a wall climber. */
 	static boolean walks(Mob mob) {
-		return mob.getNavigation() instanceof GroundPathNavigation && !(mob.getNavigation() instanceof WallClimberNavigation);
+		return !mob.entityTags().contains(ZFighterFolk.SOLMERI_TAG) && mob.getNavigation() instanceof GroundPathNavigation && !(mob.getNavigation() instanceof WallClimberNavigation);
 	}
 
 	/**
@@ -144,9 +144,12 @@ public final class OffRoofs {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
-	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, or at one of a castle's archer posts. */
+	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, a chick in an eagle's nest, a young cassowary (it hatches in its nest), a snake just out of its log or off its owner's neck, a snowman or snow golem (somebody made it there), or at one of a castle's archer posts. */
 	static boolean keptUp(ServerLevel level, Mob mob, BlockPos feet) {
-		if (com.jaymoskingdoms.sailing.Ships.aboard(mob) != null) {
+		if (com.jaymoskingdoms.sailing.Ships.aboard(mob) != null || com.jaymoskingdoms.primal.EagleNests.nestling(mob)
+			|| mob instanceof com.jaymoskingdoms.primal.Cassowary bird && bird.isBaby()
+			|| mob instanceof com.jaymoskingdoms.primal.LogSnake snake && snake.justOut()
+			|| mob instanceof net.minecraft.world.entity.animal.golem.SnowGolem) {
 			return true;
 		}
 		for (BlockPos post : posts(level.getServer())) {

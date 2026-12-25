@@ -1,0 +1,159 @@
+{
+  "model": {
+    "type": "tconstruct:overrides",
+    "overrides": [
+      {
+        "predicate": {
+          "tconstruct:charging": 1.75
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/dagger/throwing",
+          "parts": [
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "crossguard",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:dagger"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -2,
+              2,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:charging": 2
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/dagger/blocking",
+          "parts": [
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "crossguard",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:dagger"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -2,
+              2,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "predicate": {
+          "tconstruct:broken": 1
+        },
+        "model": {
+          "type": "tconstruct:tool",
+          "model": "tconstruct:item/tool/dagger/broken",
+          "parts": [
+            {
+              "name": "head",
+              "index": 0
+            },
+            {
+              "name": "crossguard",
+              "index": 1
+            }
+          ],
+          "modifier_maps": [
+            "tconstruct:dagger_broken",
+            "tconstruct:dagger"
+          ],
+          "thrown": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "translation": [
+              -2,
+              2,
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "tconstruct:tool",
+      "model": "tconstruct:item/dagger",
+      "parts": [
+        {
+          "name": "head",
+          "index": 0
+        },
+        {
+          "name": "crossguard",
+          "index": 1
+        }
+      ],
+      "modifier_maps": [
+        "tconstruct:dagger"
+      ],
+      "thrown": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          -2,
+          2,
+          0
+        ]
+      }
+    }
+  }
+}

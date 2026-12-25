@@ -1,11 +1,12 @@
 package com.jaymospowers.tinkering.dangers;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.forge.ForgeHearthBlock;
 import com.jaymospowers.tinkering.kiln.Heat;
 import com.jaymospowers.tinkering.kiln.Kiln;
 import com.jaymospowers.tinkering.smithing.HotMetal;
+import com.jaymostinkering.dangers.HotWalls;
+import com.jaymostinkering.neo.fluids.FluidType;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -28,6 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 /**
  * Andy's GT New Horizons picks, patch 5: the forge's dangers (docs/GTNH-Plan.md).
@@ -47,8 +50,8 @@ import net.minecraft.world.phys.AABB;
  * <li><b>Rain on the fire.</b> The fires call {@link #wet} and {@link #storm} on the spot over them that's open to the sky:
  * rain slows them, a thunderstorm puts them out ({@link #douse}); see each machine.</li>
  * <li><b>Upkeep.</b> Seared and kiln bricks crack ({@link Cracks}); a hammer and grout mend them ({@link #mend}).</li>
- * <li><b>Hot to hold.</b> Lava buckets and blaze rods in the hand ({@link #HOT_TO_HOLD}) and a pot off the fire
- * ({@link HotPots}) burn like hot metal; tongs or {@link SmithingGloves} take it ({@code HotMetal}).</li>
+ * <li><b>Hot to hold.</b> Lava buckets, blaze rods and buckets of anything molten in the hand ({@link #hotToHold}) and a pot
+ * off the fire ({@link HotPots}) burn like hot metal; tongs or {@link SmithingGloves} take it ({@code HotMetal}).</li>
  * </ul>
  */
 public final class ForgeDangers {
@@ -63,6 +66,8 @@ public final class ForgeDangers {
 
 	/** Items too hot to hold bare-handed: lava buckets and blaze rods. */
 	public static final TagKey<Item> HOT_TO_HOLD = TagKey.create(Registries.ITEM, JaymosPowers.id("hot_to_hold"));
+	/** A bucket of anything this hot (in Tinkers' degrees above absolute zero) can't be held bare-handed. */
+	private static final int HOT_FLUID = 600;
 	/** The walls of the smeltery, the foundry, the coke oven and the brick blast furnace (hot while it works). */
 	public static final TagKey<Block> FORGE_WALLS = TagKey.create(Registries.BLOCK, JaymosPowers.id("forge_walls"));
 	/** What mends a cracked brick (the tag the hammer recipes use). */
@@ -77,10 +82,18 @@ public final class ForgeDangers {
 	private ForgeDangers() {
 	}
 
+	/** Whether {@code stack} burns a bare hand: what the tag names, and a bucket of anything molten. */
+	public static boolean hotToHold(ItemStack stack) {
+		return stack.is(HOT_TO_HOLD)
+			|| stack.getItem() instanceof BucketItem bucket && FluidType.of(bucket.getContent()).getTemperature() > HOT_FLUID;
+	}
+
 	public static void init() {
 		Cracks.register();
 		SmithingGloves.register();
 		HotPots.init();
+		// a smeltery's and a foundry's walls are Tinkers' to heat: they spare whom ours spare
+		HotWalls.SPARED.register(HotMetal::spared);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if ((server.getTickCount() + player.getId()) % WALL_CHECK_TICKS == 0) {
@@ -216,7 +229,7 @@ public final class ForgeDangers {
 	 */
 	private static InteractionResult mend(Player player, Level level, InteractionHand hand, BlockPos pos) {
 		InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-		if (!player.getItemInHand(hand).is(HAMMERS) && player.getItemInHand(hand).is(Tinkering.GROUT.asItem())
+		if (!player.getItemInHand(hand).is(HAMMERS) && player.getItemInHand(hand).is(TinkerSmeltery.grout.asItem())
 			&& player.getItemInHand(other).is(HAMMERS)) {
 			// grout in this hand, the hammer in the other: hammer with the other, so the grout isn't placed
 			InteractionHand swap = hand;
@@ -244,7 +257,7 @@ public final class ForgeDangers {
 			hammer.hurtAndBreak(1, player, hand);
 			server.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.35F, 1.6F + server.getRandom().nextFloat() * 0.2F);
 			server.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
-			server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Tinkering.GROUT.defaultBlockState()),
+			server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, TinkerSmeltery.grout.get().defaultBlockState()),
 				pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.35, 0.35, 0.35, 0.05);
 		}
 		return InteractionResult.SUCCESS;
@@ -252,7 +265,7 @@ public final class ForgeDangers {
 
 	/** Grout from the hand without the hammer first, then the pack; empty if there's none. */
 	private static ItemStack grout(Player player, InteractionHand free) {
-		Item grout = Tinkering.GROUT.asItem();
+		Item grout = TinkerSmeltery.grout.asItem();
 		if (player.getItemInHand(free).is(grout)) {
 			return player.getItemInHand(free);
 		}

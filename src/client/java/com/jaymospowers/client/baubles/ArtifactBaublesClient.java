@@ -55,7 +55,7 @@ public final class ArtifactBaublesClient {
 		}
 		boolean jump = minecraft.options.keyJump.isDown();
 		// a press that kicks off a foe in an air combo is the enemy step's, not the cloud's or the bladder's
-		boolean pressed = jump && !wasJump && !com.jaymospowers.client.jump.EnemyStepClient.takes(player);
+		boolean pressed = jump && !wasJump && !false;
 		wasJump = jump;
 		boolean grounded = player.onGround() || player.isInWater() || player.isInLava() || player.getAbilities().flying;
 		boolean free = !player.isSpectator() && !player.isPassenger() && !player.isFallFlying() && !player.onClimbable();

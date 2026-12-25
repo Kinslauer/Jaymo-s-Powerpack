@@ -66,7 +66,7 @@ public final class Lodged {
 	public static final int HEAD = 0, ARM = 1, LEG = 2, TRUNK = 3;
 	/** Words in an item's name that make a thrown weapon bite and stay in (besides the axes). */
 	static final String[] BITING_WORDS = {"dagger", "knife", "kunai", "hatchet", "cleaver", "tomahawk", "throwing_axe", "throwing_star",
-		"shuriken", "sickle", "claw_hammer"};
+		"shuriken", "sickle", "claw_hammer", "throwing_stick"};
 	/** Words for a point or an edge in a weapon's name, for those {@code Dismember.blade} doesn't know by tag (unless it's blunt). */
 	static final String[] POINT_WORDS = {"spear", "javelin", "pike", "lance", "trident", "harpoon", "dart", "glaive", "halberd", "scythe",
 		"sword", "blade", "katana", "rapier", "sabre", "saber", "scimitar", "machete", "dirk", "stiletto", "tanto", "shiv"};
@@ -243,6 +243,10 @@ public final class Lodged {
 	 * spectator, nor in a body that has no flesh to hold it (an armour stand).
 	 */
 	public static boolean stickThrown(Entity thrown, LivingEntity body, ItemStack weapon, Vec3 hit, Vec3 way) {
+		if (thrown.isRemoved()) {
+			// (something took it as it struck: a throwing stick stakes a vampire, Jaymo's Kingdoms' Stakes)
+			return true;
+		}
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || !biting(weapon) || weapon.is(ItemTags.ARROWS)
 			|| body instanceof ArmorStand || body instanceof Player player && (player.isCreative() || player.isSpectator())
 			|| stuck(body).size() >= MOST) {

@@ -1,0 +1,45 @@
+{
+  "texture_size": [
+    32,
+    32
+  ],
+  "textures": {
+    "texture": "jaymoskingdoms:block/primal/nest",
+    "particle": "jaymoskingdoms:block/primal/nest_particle"
+  },
+  "elements": [
+    {
+      "name": "south_rim",
+      "from": [
+        0,
+        4,
+        16
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            8,
+            8,
+            9.5
+          ],
+          "texture": "#texture"
+        },
+        "south": {
+          "uv": [
+            16,
+            8,
+            8,
+            9.5
+          ],
+          "texture": "#texture"
+        }
+      }
+    }
+  ]
+}

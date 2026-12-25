@@ -122,6 +122,9 @@ public final class Vampires {
 	/** (0.7.640) A wooden skewer (Jaymo's Powers' Armory) driven into a vampire, as a stake: its blow times this, a dhampir's times the other. */
 	static final float STAKE_FACTOR = 5.0F, STAKE_DHAMPIR_FACTOR = 2.0F;
 	static final String STAKE_ITEM = "jaymospowers:wooden_skewer";
+	/** Andy (2026-12-24): "Throwing sticks should work like stakes ... with 70% effectiveness". Thrown, one is this much of a stake. */
+	static final String STICK_ITEM = "jaymospowers:throwing_stick";
+	static final float STICK_SHARE = 0.7F;
 	/** Walk speeds (a villager's brain, a folk's navigation). */
 	static final float VILLAGER_HUNT_SPEED = 0.9F;
 	static final double FOLK_HUNT_SPEED = 1.2;
@@ -346,25 +349,28 @@ public final class Vampires {
 	/**
 	 * (0.7.640) A wooden skewer stabbed into a vampire (mob or player) bites like a stake: its blow lands {@link #STAKE_FACTOR}
 	 * times over (a dhampir, half-blooded, {@link #STAKE_DHAMPIR_FACTOR}), with a splash of dark blood. Only the blow of the
-	 * hand that holds it, so a held skewer never adds to fire or a spell. For {@code LivingEntityHurtMixin}.
+	 * hand that holds it, so a held skewer never adds to fire or a spell. A throwing stick thrown into one does the same at
+	 * {@link #STICK_SHARE} of it. For {@code LivingEntityHurtMixin}.
 	 */
 	public static float staked(LivingEntity self, DamageSource source, float amount) {
-		if (amount <= 0.0F || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) {
+		boolean stick = amount > 0.0F && !Stakes.thrownStick(source).isEmpty();
+		if (amount <= 0.0F || !stick && (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker)) {
 			return amount;
 		}
 		Kind kind = kind(self);
-		if (kind == null || !STAKE_ITEM.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(attacker.getMainHandItem().getItem()).toString())) {
+		if (kind == null || !stick && !STAKE_ITEM.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(((LivingEntity)source.getEntity()).getMainHandItem().getItem()).toString())) {
 			return amount;
 		}
 		if (self.level() instanceof ServerLevel asleep && com.jaymoskingdoms.creatures.OldRules.stakeAsleep(asleep, self)) {
 			return 0.0F;
 		}
+		HiddenCourt.burned(self, source.getEntity() instanceof LivingEntity by ? by : null);
 		if (self.level() instanceof ServerLevel level) {
 			level.sendParticles(Fx.wisp(0x5A0A0A, 1.2F), self.getX(), self.getY(0.65), self.getZ(), 14, 0.2, 0.2, 0.2, 0.0);
 			level.sendParticles(ParticleTypes.SMOKE, self.getX(), self.getY(0.65), self.getZ(), 6, 0.15, 0.15, 0.15, 0.01);
 			level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.6F);
 		}
-		return amount * (kind == Kind.DHAMPIR ? STAKE_DHAMPIR_FACTOR : STAKE_FACTOR);
+		return amount * (kind == Kind.DHAMPIR ? STAKE_DHAMPIR_FACTOR : STAKE_FACTOR) * (stick ? STICK_SHARE : 1.0F);
 	}
 
 	/**
@@ -395,6 +401,9 @@ public final class Vampires {
 				self.igniteForSeconds(TORCH_BURN_SECONDS);
 			}
 			level.sendParticles(ParticleTypes.FLAME, self.getX(), self.getY(0.6), self.getZ(), 10, 0.2, 0.3, 0.2, 0.02);
+		}
+		if (torch(attacker.getMainHandItem()) || torch(attacker.getOffhandItem()) || silver(attacker.getMainHandItem())) {
+			HiddenCourt.burned(self, attacker);
 		}
 		if (silver(attacker.getMainHandItem())) {
 			factor *= player ? PLAYER_SILVER_FACTOR : SILVER_FACTOR;
@@ -550,6 +559,10 @@ public final class Vampires {
 	private static void nightStep(ServerLevel level, PathfinderMob mob, Vampire v, long clock, long now) {
 		Kind kind = v.type();
 		long nightNo = nightIndex(clock);
+		if (CastleCourts.home(mob)) {
+			courtStep(level, mob, v, nightNo, now);
+			return;
+		}
 		// running from the scene: it keeps running till it's well away, and hunts nobody meanwhile
 		Flee fleeing = FLEES.get(mob.getUUID());
 		if (fleeing != null) {
@@ -667,6 +680,55 @@ public final class Vampires {
 		}
 	}
 
+	/**
+	 * One of a vampire court's own in its castle after dark ({@link CastleCourts}): it hunts the living in the walls who
+	 * aren't the court's, up to {@link CastleCourts#HUNTERS} to each, and doesn't run from them however many or well armed;
+	 * whoever has fallen to it is left be for the night.
+	 */
+	private static void courtStep(ServerLevel level, PathfinderMob mob, Vampire v, long nightNo, long now) {
+		FLEES.remove(mob.getUUID());
+		Hunt hunt = HUNTS.get(mob.getUUID());
+		LivingEntity prey = hunt != null && level.getEntity(hunt.prey) instanceof LivingEntity l ? l : null;
+		if (hunt != null && prey != null && hunt.bit && Downed.isDowned(prey)) {
+			CastleCourts.had(prey, nightNo);
+			fed(mob, v, nightNo, now);
+			return;
+		}
+		if (hunt != null && (prey == null || !CastleCourts.still(level, mob, prey))) {
+			HUNTS.remove(mob.getUUID());
+			release(mob);
+			hunt = null;
+		}
+		if (hunt == null) {
+			prey = Downed.isDowned(mob) ? null : CastleCourts.quarry(level, mob, PREY_RANGE, nightNo);
+			UUID id = prey == null ? null : prey.getUUID();
+			if (id != null && HUNTS.values().stream().filter(h -> h.prey.equals(id)).count() < CastleCourts.HUNTERS) {
+				hunt = new Hunt(id, now, Outcome.LEAVE);
+				HUNTS.put(mob.getUUID(), hunt);
+			}
+		}
+		if (hunt == null || prey == null) {
+			speed(mob, false);
+			if (mob.tickCount % 20 < 5 && mob.getHealth() < mob.getMaxHealth() && mob.getLastHurtByMob() == null) {
+				mob.heal(NIGHT_REGEN);
+			}
+			return;
+		}
+		if (mob.isSleeping()) {
+			mob.stopSleeping();
+		}
+		GroundSeats.standUp(mob);
+		expose(mob, nightNo);
+		eyes(level, mob);
+		speed(mob, true);
+		chase(mob, prey);
+		NpcVampires.hunting(level, mob, prey, mob.getLastHurtByMob() == prey ? prey : null, now);
+		if (mob.distanceTo(prey) <= BITE_REACH && now - hunt.lastBite >= BITE_EVERY && mob.hasLineOfSight(prey)) {
+			hunt.lastBite = now;
+			strike(level, mob, v, v.type(), prey, nightNo, now, false);
+		}
+	}
+
 	/** What it does once a hunt starts and its prey falls: an abstainer only ever leaves them. */
 	private static Outcome outcome(RandomSource random, Kind kind) {
 		if (kind == Kind.ABSTAINER || kind == Kind.HUNTER) {
@@ -741,7 +803,7 @@ public final class Vampires {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(kind == Kind.ELDER ? ELDER_PREY_RANGE : PREY_RANGE),
 			e -> e != mob && !e.getUUID().equals(LAST_PREY.get(mob.getUUID())) && !Downed.isDowned(e)
 				&& (kind == Kind.HUNTER ? e.isAlive() && exposed(e) : person(e) || mortal(e) && !(kind == Kind.ELDER && NightbornBlood.kin(e)))
-				&& !Fledglings.spares(mob, e)
+				&& !Fledglings.spares(mob, e) && !CastleCourts.spares(mob, e)
 				// (a lone victim: nobody it would go for with several armed about them)
 				&& armedNear(level, e, mob) < GROUP_ARMED)) {
 			double d = e.distanceToSqr(mob);

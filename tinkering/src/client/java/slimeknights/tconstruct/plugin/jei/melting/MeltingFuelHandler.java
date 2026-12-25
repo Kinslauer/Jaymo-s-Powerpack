@@ -1,0 +1,118 @@
+package slimeknights.tconstruct.plugin.jei.melting;
+
+import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMaps;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import com.jaymostinkering.client.jei.ClientFuel;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.IIngredientHelper;
+import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.world.item.ItemStack;
+import com.jaymostinkering.neo.common.crafting.IngredientStacks;
+import com.jaymostinkering.neo.common.crafting.Ingredients;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.jaymostinkering.neo.common.util.Lazy;
+import com.jaymostinkering.neo.fluids.FluidStack;
+import org.jetbrains.annotations.ApiStatus.Internal;
+import slimeknights.tconstruct.TConstruct;
+import slimeknights.tconstruct.common.TinkerTags;
+import slimeknights.tconstruct.library.recipe.fuel.MeltingFuel;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+/** Helper for fetching {@link MeltingFuel} in {@link AbstractMeltingCategory} and {@link slimeknights.tconstruct.plugin.jei.AlloyRecipeCategory} */
+public class MeltingFuelHandler {
+  /**
+   * List of pairs of temperature and list of fluids with that or greater temperature
+   * Sorted from highest to lowest temperature
+   */
+  private static List<Pair<Integer,List<FluidStack>>> fuelLookup = Collections.emptyList();
+  /** List of all solid fuels from the JEI recipe manager. */
+  private static List<ItemStack> allSolidFuels = List.of();
+  /** Map of fuel durations for all stacks */
+  private static Object2IntMap<Object> fuelDurations = Object2IntMaps.emptyMap();
+  /** List of solid fuels for solid melting examples */
+  public static final Lazy<List<ItemStack>> SOLID_FUELS = Lazy.of(() -> IngredientStacks.of(Ingredients.of(TinkerTags.Items.FUEL_EXAMPLES)));
+  /** Item stack helper for grabbing cache keys */
+  private static IIngredientHelper<ItemStack> itemHelper = null;
+
+  /**
+   * Updates the melting cache, called on JEI load.
+   * @param fuels  List of fuel recipes
+   */
+  @Internal
+  public static void setMeltingFuels(List<RecipeHolder<MeltingFuel>> fuels) {
+    // get a list of temperature to fuel
+    fuelLookup = fuels.stream()
+      .mapToInt(fuel -> fuel.value().getTemperature())
+      .distinct()
+      .sorted()
+      .mapToObj((temperature) -> Pair.of(temperature, fuels.stream()
+        .map(RecipeHolder::value)
+        .filter(fuel -> fuel.getTemperature() >= temperature && !fuel.getInputs().isEmpty())
+        .flatMap(fuel -> fuel.getInputs().stream())
+        .toList()))
+      .toList();
+  }
+
+  /**
+   * Gets a fluid stack list for the given temperature
+   * @param temperature  Recipe temperature
+   * @return  List of fuels for the given temperature
+   */
+  public static List<FluidStack> getUsableFuels(int temperature) {
+    // first fuel list with a temperature bigger is the one to use
+    for (Pair<Integer, List<FluidStack>> pair : fuelLookup) {
+      if (temperature <= pair.getFirst()) {
+        return pair.getSecond();
+      }
+    }
+    return Collections.emptyList();
+  }
+
+
+  /* Solid fuels */
+
+  /** Sets the solid fuels from the given fuel stacks */
+  @Internal
+  public static void registerSolidFuels(IIngredientManager ingredientManager) {
+    Collection<ItemStack> allStacks = ingredientManager.getAllItemStacks();
+    List<ItemStack> fuels = new ArrayList<>(allStacks.size());
+    Object2IntMap<Object> newFuels = new Object2IntOpenHashMap<>(allStacks.size());
+    itemHelper = ingredientManager.getIngredientHelper(VanillaTypes.ITEM_STACK);
+    for (ItemStack stack : allStacks) {
+      try {
+        int burnTime = ClientFuel.burnTime(stack);
+        if (burnTime != 0) {
+          fuels.add(stack);
+          newFuels.put(itemHelper.getUid(stack, UidContext.Ingredient), burnTime);
+        }
+      } catch (RuntimeException | LinkageError e) {
+        TConstruct.LOG.error("Failed to check if item is fuel {}.", stack, e);
+      }
+    }
+    allSolidFuels = List.copyOf(fuels);
+    fuelDurations = Object2IntMaps.unmodifiable(newFuels);
+  }
+
+  /** Gets a list of all solid fuels for display in the fuel category */
+  public static List<ItemStack> getAllSolidFuels() {
+    if (allSolidFuels.isEmpty()) {
+      return SOLID_FUELS.get();
+    }
+    return allSolidFuels;
+  }
+
+  /** Gets the duration of the given item stack */
+  public static int getFuelDuration(ItemStack stack) {
+    if (itemHelper != null) {
+      return fuelDurations.getOrDefault(itemHelper.getUid(stack, UidContext.Ingredient), 0);
+    }
+    return 0;
+  }
+}

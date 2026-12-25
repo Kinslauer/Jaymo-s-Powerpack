@@ -88,6 +88,8 @@ final class PirateCoves {
 	/** (0.7.107) Its bombardiers ashore (off its roster): one, a second once it has grown this many days; one lost comes back with the next day's growth. */
 	static final int BOMBARDIERS = 1, MAX_BOMBARDIERS = 2, DAYS_TO_SECOND_BOMBARDIER = 4;
 	static final int START_GOLD = 8, START_EMERALDS = 6, START_GUNPOWDER = 12, START_SHOT = 12, START_RUM = 4;
+	/** A haven the world made ({@link #foundHaven}): deep water within this of its middle, its hands, its hoard's chests, its land (chunks out). */
+	static final int HAVEN_REACH = 144, HAVEN_HANDS = 8, HAVEN_CHESTS = 4, HAVEN_CLAIM = 4;
 	/** What it takes in each day (smuggling, wrecking). */
 	static final int DAY_GOLD = 2, DAY_EMERALDS = 1, DAY_GUNPOWDER = 2, DAY_FISH = 4;
 	/** (2026-11-19) The round shot its smith casts each day, for its ship's magazine ({@code ShipMagazine}). */
@@ -248,6 +250,73 @@ final class PirateCoves {
 			ashore(level, Factions.get(server, id), layout.depot());
 		}
 		JaymosKingdoms.LOGGER.info("A pirate cove, {}, rose at {} (mooring {})", camp.name(), fire, water);
+		return Factions.get(server, id);
+	}
+
+	/**
+	 * Pirates in a haven the world made (Andy's placement pick for the cliff village: "a pirate or smuggler haven"): a cove
+	 * whose buildings are {@code start}'s own. Nothing is raised for it; its hoard goes in one of the haven's rooms, its
+	 * hands are about the houses, and its ship lies in the open water off it. Null if none of its rooms will do, or no
+	 * water deep enough is loaded yet.
+	 */
+	static @Nullable Faction foundHaven(ServerLevel level, net.minecraft.world.level.levelgen.structure.StructureStart start) {
+		MinecraftServer server = level.getServer();
+		RandomSource random = level.getRandom();
+		BlockPos middle = start.getBoundingBox().getCenter();
+		BlockPos water = sea(level, middle, HAVEN_REACH);
+		Seats.Pick pick = water == null ? null : Seats.pick(level, Seats.buildings(start), water, false);
+		if (pick == null) {
+			return null;
+		}
+		Seats.Room hall = pick.seat();
+		BlockPos center = hall.middle();
+		Direction seaward = Direction.getApproximateNearest(water.getX() - center.getX(), 0, water.getZ() - center.getZ());
+		Faction camp = Faction.create(Factions.nextId(server), FactionType.BARBARIAN, name(server, random), DyeColor.BLACK, center,
+			KingdomEvents.claim(server, center, HAVEN_CLAIM)).withAllegiance(FactionAllegiance.PIRATE);
+		Factions.put(server, camp);
+		int id = camp.id();
+		long now = level.getGameTime();
+		Camps.putData(server, id, new Camps.CampData(center, seaward, now, now, Production.day(server), -1L, List.of(), 0L, Map.of(), KIND, 0, 0));
+		putCove(server, id, new Cove(water, seaward, Optional.empty(), Optional.empty(), -1L, List.of()));
+		for (net.minecraft.world.level.levelgen.structure.StructurePiece piece : start.getPieces()) {
+			Holds.guard(server, id, piece.getBoundingBox());
+		}
+		// the hoard, along the walls of the room
+		Seats.Room store = pick.store() != null ? pick.store() : hall;
+		List<BlockPos> hoard = new ArrayList<>();
+		for (BlockPos c : store.cells()) {
+			if (hoard.size() < HAVEN_CHESTS && level.getBlockState(c).isAir() && hoard.stream().noneMatch(h -> h.distManhattan(c) < 2)) {
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					if (Seats.wall(level, c.relative(d))) {
+						set(level, c, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, d.getOpposite()));
+						hoard.add(c.immutable());
+						break;
+					}
+				}
+			}
+		}
+		Storage.register(server, id, hoard, store.middle());
+		Faction stocked = Factions.get(server, id);
+		Storage.put(level, stocked, Items.GOLD_INGOT, START_GOLD * 2);
+		Storage.put(level, stocked, Currencies.GOLD_DINAR, START_EMERALDS * 2);
+		Storage.put(level, stocked, Items.GUNPOWDER, START_GUNPOWDER);
+		Storage.put(level, stocked, com.jaymoskingdoms.sailing.Sailing.ROUND_SHOT, START_SHOT);
+		Storage.put(level, stocked, Items.HONEY_BOTTLE, START_RUM);
+		Camps.takeSides(server, id, KIND);
+		List<BlockPos> about = new ArrayList<>(hall.cells());
+		about.addAll(store.cells());
+		for (int i = 0; i < HAVEN_HANDS + BOMBARDIERS; i++) {
+			BlockPos at = about.get(random.nextInt(about.size()));
+			if (i < HAVEN_HANDS) {
+				spawn(level, id, Pirates.DECKHAND, at, at, RADIUS * 2);
+			} else {
+				bombardier(level, Factions.get(server, id), at, at);
+			}
+		}
+		if (launch(level, Factions.get(server, id)) == null) {
+			ashore(level, Factions.get(server, id), center);
+		}
+		JaymosKingdoms.LOGGER.info("Pirates hold the haven at {} as {} (mooring {})", center, camp.name(), water);
 		return Factions.get(server, id);
 	}
 
@@ -457,7 +526,8 @@ final class PirateCoves {
 		int extra = Math.min(CREW_MOST, stages / STAGES_PER_CREW);
 		boolean brig = random.nextFloat() < Math.min(GALLEON_MOST, 0.45F + GALLEON_PER_STAGE * stages);
 		Crew crew = new Crew(Crew.Side.PIRATE, camp.id(), Pirates.pirateShip(random), cove.mooring());
-		Fleet.Look look = new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
+		Fleet.Look own = WonHolds.look(server, camp);
+		Fleet.Look look = own != null ? own : new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
 		Direction bow = cove.seaward().getClockWise();
 		// (0.7.112) the big ship's Jaki's galleon (was our brigantine); the small one our sloop or Jaki's drakkar
 		Fleet.Rig rig = brig ? Fleet.Rig.GALLEON : Galleys.maybe(level, cove.mooring(), random.nextFloat() < DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP, random);
