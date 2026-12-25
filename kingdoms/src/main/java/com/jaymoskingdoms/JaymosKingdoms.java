@@ -516,6 +516,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		StoryRemarks.register();
 		RopeMarks.register();
 		TakenHome.register();
+		CampRaids.register();
 		WoreTheRope.register();
 		OwnWord.register();
 		RaisedHands.register();
