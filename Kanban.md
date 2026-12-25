@@ -23,7 +23,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · codex-ck-1 · #4121 · in-review
 - [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · #4123 · in-review
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · #4136 · in-review
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Agents/interact-reach|interact-reach]] · 💻 Odysseus · #3963 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
@@ -42,6 +41,7 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
