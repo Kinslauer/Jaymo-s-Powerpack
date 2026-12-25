@@ -30643,3 +30643,9 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - The same everywhere the hail opens: animals and pets, while downed, captives and cellmates. New loading hint 447.
 - Classes: HailPrompts (new), TalkSettings (new), HailsClient (best, treesOpen, folded/unfold, draw), WheelCentre.brief, KingdomsSettings.
 - Built; not played. The talk screen itself is the next PR.
+
+## 0.25.48 (2026-12-25): Spiders that are gone are forgotten (#4114)
+
+- **Memory**: the list of what each spider has heard and seen kept every spider that ever loaded, and the land it last
+  looked for a way through (about 190 MB on the Deck server on 2026-12-24). It now lets go of a spider with the
+  spider itself (`SpiderMinds`). Spiders hunt as before.

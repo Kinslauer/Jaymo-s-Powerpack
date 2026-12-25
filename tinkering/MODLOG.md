@@ -18,3 +18,12 @@ Fabric. What differs from the originals, and what was checked: `PORT.md`. Entrie
 
 - Every smeltery part, casting table and chest of ours in newly made land was kept in memory after its land unloaded, for as long as nobody was in that world. They're let go with the land now.
 - `FreshBlockEntities`, `LevelFreshBlockEntitiesMixin`, `NeoEventHooks`.
+
+## 0.1.3 (2026-12-25): The server no longer keeps made land in memory for waiting villagers (#4114)
+
+- **Memory**: every mob made with new land remembered the whole piece of land it was made in until it joined the world.
+  Villagers and zombie villagers of a new village wait for MCA to swap them, and with nobody near they waited for ever, so
+  making the map ahead of time filled the server's memory until it stopped (twice on 2026-12-24). They now remember
+  only the world itself (`MobFinalizeSpawnMixin`).
+- Found in a memory dump of the Deck server, where about four in five of the chunks held were held this way. Game test:
+  `readiedMobsKeepNoLand`. Not yet run through a long pre-generation.
