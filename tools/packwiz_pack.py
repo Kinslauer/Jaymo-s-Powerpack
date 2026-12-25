@@ -12,10 +12,11 @@ Writes pack.toml, index.toml and one .pw.toml per file:
   - Resource packs, shader packs and CurseForge-only mods are fetched by packwiz through CurseForge by their ids, or
     (marked cdn) straight from CurseForge's CDN when its API won't hand them out.
 With --publish (CI, needs `gh` and GH_TOKEN) it uploads missing jars, keeps the Prism instance zip up to date, and
-deletes assets neither this pack nor the previous one (--previous: the last published pack) points at. Without it,
-nothing is uploaded: a dry run that still writes every file.
+deletes week-old assets that neither this pack nor the ones before it (--previous: a folder with the published pack and
+the one waiting for the next pbdr) point at. Without it, nothing is uploaded: a dry run that still writes every file.
 """
 import argparse
+import datetime
 import hashlib
 import io
 import json
@@ -41,6 +42,7 @@ BOOTSTRAP_URL = "https://github.com/packwiz/packwiz-installer-bootstrap/releases
 # address) it stops with "error loading packwiz-installer" and Prism doesn't launch. With the jar there it carries on.
 INSTALLER_URL = "https://github.com/packwiz/packwiz-installer/releases/download/v0.5.14/packwiz-installer.jar"
 USER_AGENT = "jaymos-powers-tester-pack/1.0"
+KEEP_DAYS = 7  # an unused asset younger than this may belong to a pack another run is writing
 MEMORY_MB = 8192  # the Prism instance's -Xmx: the pack is heavy
 
 
@@ -107,6 +109,7 @@ class Release:
     def __init__(self, publish):
         self.publish = publish
         self.assets = {}
+        self.young = set()  # uploaded in the last KEEP_DAYS
         if not publish:
             return
         try:
@@ -116,7 +119,10 @@ class Release:
                "--notes", "Jars and the Prism instance for the testers' packwiz pack (docs/Tester-Pack.md). "
                           "Kept up to date by the Tester pack workflow; don't edit by hand.")
             out = gh("release", "view", RELEASE_TAG, "--repo", REPO, "--json", "assets")
+        since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=KEEP_DAYS)
         for a in json.loads(out)["assets"]:
+            if datetime.datetime.fromisoformat(a["createdAt"].replace("Z", "+00:00")) > since:
+                self.young.add(a["name"])
             self.assets[a["name"]] = a.get("label") or ""
 
     def url(self, name):
@@ -132,12 +138,13 @@ class Release:
                 with open(path, "wb") as f:
                     f.write(data)
                 gh("release", "upload", RELEASE_TAG, f"{path}#{label}", "--repo", REPO, "--clobber")
+            self.young.add(name)
             print(f"uploaded {name}")
         self.assets[name] = label
 
     def prune(self, keep):
         for name in sorted(self.assets):
-            if name not in keep and self.publish:
+            if name not in keep and name not in self.young and self.publish:
                 gh("release", "delete-asset", RELEASE_TAG, name, "--repo", REPO, "--yes")
                 print(f"deleted old asset {name}")
 
@@ -216,7 +223,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("list")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--previous", help="the last published pack, so its assets outlive this run")
+    ap.add_argument("--previous", help="a folder with the packs already there, so their assets outlive this run")
     ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
     spec = json.load(open(args.list, encoding="utf-8"))

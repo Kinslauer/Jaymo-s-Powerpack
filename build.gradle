@@ -1835,8 +1835,10 @@ def langParts = file("src/main/resources/assets/jaymospowers/lang/parts")
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	def sharedVersion = project.shared_version
+	inputs.property "shared_version", sharedVersion
 	inputs.dir langParts
-	filesMatching("fabric.mod.json") { expand "version": version }
+	filesMatching("fabric.mod.json") { expand "version": version, "shared_version": sharedVersion }
 	exclude "assets/jaymospowers/lang/parts/**"
 	doLast {
 		def merged = new TreeMap()

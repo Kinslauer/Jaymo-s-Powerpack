@@ -51,7 +51,7 @@ Write them for the players, not the coders, in the style of game patch notes:
 - One short line per change, saying what a player sees or does: name the power, item, key ("press G, then B") or
   place. Leave out class names, file paths, mixins, refactors, build and tooling changes, and lang-only fixes.
 - Group the many small commits of one feature into one line. Note anything players must do: "everyone needs the new
-  zip" when client mods changed (every update, in practice), and "new world" when this pbdr starts one.
+  zip" when a mod's `shared_version` moved (gradle.properties; otherwise the old zip can still join), and "new world" when this pbdr starts one.
 - Keep it under about 25 lines; if a pull is huge, keep the biggest items and end with "plus N smaller fixes".
 
 Save the notes to `modpack/patch-notes-<pack>.md` (the folder is git-ignored, beside the friends' zip) and put the
@@ -79,6 +79,18 @@ This makes `modpack/mods/` (every server jar) and `modpack/Jaymos-Powers-Modpack
 Deck the CurseForge-profile and `Serverfiles` steps skip themselves; those folders are on Andy's PC, so mention that
 his own CurseForge profile isn't updated by a Deck pbdr. If the build fails, stop before touching the server and
 show Andy the error (a broken master is fixed in a PR, not on the Deck).
+
+## 2b. Tell Prism what the Deck will run
+
+The players' Prism only takes the version the Deck runs (`docs/Tester-Pack.md`), and it learns that from the `deck` branch.
+Push the code you built there just before you stop the server (the PC's "Build and Deploy to Deck.bat" does it itself):
+
+```bash
+git push -f origin "$(git -c user.name=pbdr -c user.email=pbdr@localhost commit-tree HEAD: -p HEAD -m "The Deck runs pack $PACK")":refs/heads/deck
+```
+
+Do this for any other way of putting new mods on the Deck too. If the push fails (no sign-in to GitHub, say), go on, and
+tell Andy his Prism stays on the old version until it's done.
 
 ## 3. Stop the server
 
@@ -191,6 +203,6 @@ playing is locked out, then switches the whitelist on. Report how many it added.
 
 ## Don'ts
 
-- Never commit or push from the Deck, and never commit `Serverfiles/` or `playit-secret.txt` (they hold secrets).
+- Never commit or push from the Deck (but for step 2b's `deck` branch), and never commit `Serverfiles/` or `playit-secret.txt` (they hold secrets).
 - Only one copy of the world runs: never start the PC's old server.
 - Don't change `server.properties` or other configs beyond what's above unless Andy asks. Never `online-mode=false`.

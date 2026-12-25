@@ -18976,3 +18976,18 @@ Not tested in game.
 - **No flicker at the planet's edge** under the high sky: tiles across its edge are cut to it, where before they were squashed onto it and overlapped (HighSkyClient.planet, clipToLimb).
 - **Nothing shows through home or the other worlds**: home seen from deep space flickered with stripes and squares, and the stars, the sun and the worlds behind it showed through. Everything was drawn see-through, and the game blends see-through layers by guessing from depth how much of each shows. Whole worlds (home's land, the far worlds, the painted balls, the planet below once it's fully there) are drawn solid now; the air, clouds, lights and a world still fading in stay see-through (HighSkyClient).
 - Built; not played.
+
+## 0.38.27 (2026-12-25): Swinging a weapon in first person no longer crashes the game (#4116)
+
+- **Crash**: a blow drawn across the view and First-person Model kept asking each other about the held weapon until the
+  game ran out of room and closed. It could happen on any armed blow in first person in combat mode.
+
+## 0.38.28 (2026-12-25): You can join when an update only changed your own side (#4116)
+
+- **Joining**: the server used to turn away any Powers version but its own. It now compares a shared version, which moves
+  only when an update changed something the server and your game both use. After an update of screens, art, sounds or words
+  you can join without updating the server first, and friends can still join with the older one.
+- When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
+- `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+- **Updates**: Prism now waits for the Deck. A new version reaches your game when the server gets it, not when it's merged,
+  so your game is never ahead of the server.

@@ -105,6 +105,15 @@ if errorlevel 1 (
 )
 
 echo.
+echo === Tell Prism what the Deck runs now ===
+rem The games only take updates the Deck has (docs\Tester-Pack.md). Before the restart, so they're ready once it's up.
+set "MARK="
+for /f %%c in ('git -c user.name=pbdr -c user.email=pbdr@localhost commit-tree HEAD: -p HEAD -m "The Deck runs pack %PACK%"') do set "MARK=%%c"
+if defined MARK git push -f origin %MARK%:refs/heads/deck
+if errorlevel 1 echo That push failed: Prism keeps the old version until it goes through. Show the text above to Claude.
+if not defined MARK echo Couldn't mark this build: Prism keeps the old version. Show the text above to Claude.
+
+echo.
 echo === Restart the Deck's server ===
 ssh %SSHOPTS% %DECK% "bash ~/jaymos-server/deploy.sh %PACK%"
 if errorlevel 1 (
