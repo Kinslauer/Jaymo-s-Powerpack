@@ -1,11 +1,13 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.gear.Greatsword;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +15,9 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -23,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * clip draws it, a stroke lands only where the blade passes, a wall turns it, and two blades that meet clash.
  */
 public final class SwingTests {
+	private static final Move FIRST = Style.GREATSWORD.moves[0];
+
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);
@@ -71,7 +77,7 @@ public final class SwingTests {
 		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F);
 		Swing.press(player);
 		final Swing swing = Swing.of(player);
-		check(helper, swing != null && swing.state == Swing.State.ATTACK && swing.move == Move.GREATSWORD_FIRST, "a click starts the first stroke");
+		check(helper, swing != null && swing.state == Swing.State.ATTACK && swing.move == FIRST, "a click starts the first stroke");
 		final Vec3 feet = player.position();
 		final Vec3[] edge = new Vec3[2];
 		Vec3 first = null;
@@ -80,7 +86,7 @@ public final class SwingTests {
 			swing.edge(t, edge);
 			final double length = edge[0].distanceTo(edge[1]);
 			check(helper, length > 1.5 && length < 2.2, "the edge is the blade's length, %s at tick %s", length, t);
-			if (t >= swing.move.peak - 1 && t <= swing.move.peak + 1) {
+			if (t >= swing.move.peak() - 1 && t <= swing.move.peak() + 1) {
 				check(helper, BladeSweep.ahead(player, edge[1]) && edge[1].z - feet.z > 0.3, "the tip is in front at the peak (facing +z): %s at tick %s",
 					edge[1].subtract(feet), t);
 			}
@@ -108,7 +114,7 @@ public final class SwingTests {
 		behind.setNoAi(true);
 		final float full = near.getHealth();
 		Swing.press(player);
-		run(helper, Move.GREATSWORD_FIRST.duration, player);
+		run(helper, FIRST.duration(), player);
 		check(helper, near.getHealth() < full || !near.isAlive(), "the zombie in front is cut: %s of %s", near.getHealth(), full);
 		check(helper, behind.getHealth() == behind.getMaxHealth(), "the zombie behind isn't touched: %s", behind.getHealth());
 		run(helper, 40, player);
@@ -126,7 +132,7 @@ public final class SwingTests {
 		}
 		Swing.press(player);
 		final Swing swing = Swing.of(player);
-		run(helper, Move.GREATSWORD_FIRST.liveTo() + 1, player);
+		run(helper, FIRST.liveTo() + 1, player);
 		check(helper, swing.state == Swing.State.RECOVERY && swing.recoil, "the blade glances off the wall into a jolted recovery: %s %s", swing.state,
 			swing.recoil);
 		run(helper, 60, player);
@@ -141,11 +147,63 @@ public final class SwingTests {
 		Swing.press(a);
 		Swing.press(b);
 		final Swing sa = Swing.of(a), sb = Swing.of(b);
-		run(helper, Move.GREATSWORD_FIRST.liveTo() + 1, a, b);
+		run(helper, FIRST.liveTo() + 1, a, b);
 		check(helper, sa.recoil && sb.recoil, "two even blows that meet both throw back: %s %s", sa.recoil, sb.recoil);
 		check(helper, a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "a clash, not a trade of cuts: %s %s", a.getHealth(),
 			b.getHealth());
 		run(helper, 60, a, b);
 		helper.succeed();
+	}
+
+	@GameTest
+	public void everyStylesClipsMatchItsMoves(final GameTestHelper helper) {
+		for (final Style style : Style.values()) {
+			for (final Move move : style.moves) {
+				final var clip = style.clips.get(move.clip());
+				final var rest = style.clips.get(move.recoveryClip());
+				check(helper, clip != null && rest != null, "%s has clips for stroke %s", style, move.index());
+				check(helper, Math.abs(clip.duration() - move.duration()) < 0.01F, "%s's stroke %s: the clip runs %s ticks, the move %s", style, move.index(),
+					clip.duration(), move.duration());
+				check(helper, Math.abs(rest.duration() - move.recovery()) < 0.01F, "%s's recovery %s: the clip runs %s ticks, the move %s", style, move.index(),
+					rest.duration(), move.recovery());
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Each kind of weapon, all the way through its string: every stroke reaches a zombie standing where a blade should. */
+	@GameTest
+	public void everyWeaponCutsWhatStandsBeforeIt(final GameTestHelper helper) {
+		floor(helper);
+		final Item[] weapons = {Items.IRON_SWORD, Items.IRON_AXE, Items.MACE, Items.IRON_SPEAR, item("iron_dagger"), item("iron_rapier"), item("iron_glaive"),
+			item("iron_quarterstaff"), item("iron_longsword"), item("iron_flanged_mace"), item("copper_forge_hammer")};
+		final StringBuilder missed = new StringBuilder();
+		for (final Item weapon : weapons) {
+			final ItemStack stack = new ItemStack(weapon);
+			final Style style = Style.of(stack);
+			check(helper, style != null, "%s fights on the core", weapon);
+			for (final Move move : style.moves) {
+				final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 2.5), 0.0F);
+				player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
+				final Zombie near = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1.0, 3.9), EntitySpawnReason.MOB_SUMMONED);
+				near.setBaby(false);
+				near.setNoAi(true);
+				Swing.press(player);
+				final Swing swing = Swing.of(player);
+				swing.begin(move);
+				run(helper, move.duration(), player);
+				if (swing.struck.isEmpty()) {
+					missed.append(style).append(' ').append(move.index()).append(" (").append(weapon).append("); ");
+				}
+				run(helper, 40, player);
+				near.discard();
+			}
+		}
+		check(helper, missed.isEmpty(), "strokes that missed: %s", missed);
+		helper.succeed();
+	}
+
+	private static Item item(final String id) {
+		return BuiltInRegistries.ITEM.getValue(JaymosPowers.id(id));
 	}
 }

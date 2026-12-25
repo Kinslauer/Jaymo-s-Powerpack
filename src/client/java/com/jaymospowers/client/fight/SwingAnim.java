@@ -2,8 +2,10 @@ package com.jaymospowers.client.fight;
 
 import static com.jaymospowers.fight.anim.BodyClips.*;
 
+import com.jaymospowers.fight.FightMode;
 import com.jaymospowers.fight.FightModules;
 import com.jaymospowers.fight.Move;
+import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyClips.Clip;
@@ -17,10 +19,11 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Which of Cleave's clips each player with a greatsword is playing (adapted from DH1120's Cleave, MIT: its
+ * Which of its weapon's clips each fighting player is playing (adapted from DH1120's Cleave, MIT: its
  * ThirdPersonAnimation, without the guard and air moves that come in later steps): carried at rest, walking, running,
  * crouched or in the air, the equip when it comes out, and the strokes and recoveries the server's swing calls for
  * ({@link Swing.Phase}). A change blends from the pose it left, and a blow thrown back off a wall or out of a clash
@@ -32,6 +35,9 @@ public final class SwingAnim {
 	private final float[] from = new float[CHANNELS];
 	private final float[] pose = new float[CHANNELS];
 	private final float[] returnPose = new float[CHANNELS];
+	/** How the weapon in hand fights, and how far from the grip it lands. */
+	Style style;
+	float edgeTo;
 	Motion motion = Motion.EQUIP;
 	private Motion movement = Motion.IDLE;
 	/** The server's swing: 0 none, 1 striking, 2 recovering; and its move. */
@@ -44,8 +50,10 @@ public final class SwingAnim {
 	private int impactTick = Integer.MIN_VALUE;
 	private float impactStrength;
 
-	private SwingAnim(int tick) {
+	private SwingAnim(int tick, Style style) {
 		this.started = tick;
+		this.style = style;
+		this.edgeTo = 0;
 	}
 
 	static void init() {
@@ -53,9 +61,23 @@ public final class SwingAnim {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PLAYERS.clear());
 	}
 
-	/** Whether {@code player} is drawn with the greatsword's clips. */
+	/**
+	 * The style {@code player} is drawn in now, or null: with a greatsword always (it takes both hands to carry), with any
+	 * other weapon in combat mode, unless they're drinking, aiming or holding up a shield.
+	 */
+	static @Nullable Style style(Player player) {
+		if (!FightModules.SWINGS || !player.isAlive() || player.isSleeping() || player.isSpectator()) {
+			return null;
+		}
+		ItemStack held = player.getMainHandItem();
+		if (Greatsword.is(held)) {
+			return Style.GREATSWORD;
+		}
+		return FightMode.on(player) && !player.isUsingItem() ? Style.of(held) : null;
+	}
+
 	static boolean animates(Player player) {
-		return FightModules.SWINGS && player.isAlive() && !player.isSleeping() && !player.isSpectator() && Greatsword.is(player.getMainHandItem());
+		return style(player) != null;
 	}
 
 	static @Nullable SwingAnim of(Entity entity) {
@@ -73,7 +95,7 @@ public final class SwingAnim {
 			if (!animates(player)) {
 				continue;
 			}
-			SwingAnim anim = PLAYERS.computeIfAbsent(player.getId(), id -> new SwingAnim(player.tickCount));
+			SwingAnim anim = get(player);
 			anim.movement = locomotion(player);
 			if (anim.state == 0) {
 				anim.updateMovement(player.tickCount);
@@ -87,9 +109,13 @@ public final class SwingAnim {
 		if (client.level == null || !(client.level.getEntity(phase.id()) instanceof Player player) || !animates(player)) {
 			return;
 		}
-		SwingAnim anim = PLAYERS.computeIfAbsent(player.getId(), id -> new SwingAnim(player.tickCount));
+		SwingAnim anim = get(player);
 		int tick = player.tickCount;
-		Move[] moves = Move.values();
+		Style style = phase.style() >= 0 && phase.style() < Style.values().length ? Style.values()[phase.style()] : anim.style;
+		if (phase.state() != 0 && style != anim.style) {
+			return; // (the hand has changed since)
+		}
+		Move[] moves = style.moves;
 		Move next = phase.move() >= 0 && phase.move() < moves.length ? moves[phase.move()] : null;
 		if (phase.state() == 0 || next == null) {
 			if (anim.state != 0) {
@@ -100,13 +126,13 @@ public final class SwingAnim {
 			return;
 		}
 		boolean striking = phase.state() == 1;
-		Motion clip = striking ? next.clip : next.recoveryClip;
+		Motion clip = striking ? next.clip() : next.recoveryClip();
 		if (anim.state == phase.state() && anim.move == next && anim.motion == clip && !phase.recoil()) {
 			return;
 		}
 		anim.state = phase.state();
 		anim.move = next;
-		int blend = striking ? (next == Move.GREATSWORD_FIRST ? 5 : 4) : 2;
+		int blend = striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 ? 0 : blend);
 		if (phase.recoil()) {
 			anim.impactTick = tick;
@@ -114,8 +140,20 @@ public final class SwingAnim {
 		}
 	}
 
+	/** {@code player}'s animation, begun afresh (with the weapon coming up) when the weapon in hand is of another style. */
+	private static SwingAnim get(Player player) {
+		Style style = style(player);
+		SwingAnim anim = PLAYERS.get(player.getId());
+		if (anim == null || style != null && anim.style != style) {
+			anim = new SwingAnim(player.tickCount, style == null ? Style.GREATSWORD : style);
+			PLAYERS.put(player.getId(), anim);
+		}
+		anim.edgeTo = anim.style.edgeTo(player.getMainHandItem());
+		return anim;
+	}
+
 	private void updateMovement(int tick) {
-		Clip clip = BodyClips.GREATSWORD.get(this.motion);
+		Clip clip = this.style.clips.get(this.motion);
 		if (clip == null) {
 			return;
 		}
@@ -143,7 +181,7 @@ public final class SwingAnim {
 	}
 
 	private void transition(Motion next, int tick, int elapsed, int blend) {
-		if (BodyClips.GREATSWORD.get(this.motion) == null) {
+		if (this.style.clips.get(this.motion) == null) {
 			blend = 0;
 		}
 		if (blend > 0) {
@@ -171,7 +209,7 @@ public final class SwingAnim {
 
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
-		Clip clip = BodyClips.GREATSWORD.get(this.motion);
+		Clip clip = this.style.clips.get(this.motion);
 		if (clip == null) {
 			return null;
 		}
@@ -179,11 +217,11 @@ public final class SwingAnim {
 		float motionTime = tick - this.started;
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		int tail = switch (this.motion) {
-			case EQUIP, RECOVERY_01, RECOVERY_02 -> 7;
+			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03 -> 7;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {
-			Clip target = BodyClips.GREATSWORD.get(this.movement);
+			Clip target = this.style.clips.get(this.movement);
 			if (target != null) {
 				target.sample(sampleTime(this.movement, target, 0, limbSwing), this.returnPose);
 				blendTo(this.returnPose, 1 - (clip.duration() - motionTime) / tail);

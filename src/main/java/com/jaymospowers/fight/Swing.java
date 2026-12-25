@@ -41,9 +41,9 @@ import org.jspecify.annotations.Nullable;
  * recovery), and tells every client nearby which clip to play and how far in it is, so the body is drawn where the
  * server sweeps the blade ({@link BladeSweep}).
  *
- * <p>For now the greatsword alone fights on it, in combat mode (Cleave's two strokes: click for the first, click again
- * near its end or early in its recovery for the second, late in a recovery to start over). Every other weapon is
- * vanilla's until the next steps bring their clips. Off with {@code swings} in {@code fight.properties}.
+ * <p>Every weapon with a {@link Style} fights on it, in combat mode: click for the first stroke, click again near its end
+ * or early in its recovery for the next, late in a recovery to start over. Off with {@code swings} in
+ * {@code fight.properties}; {@code weapons} off leaves it to the greatsword.
  */
 public final class Swing {
 	/** A click this many ticks before a stroke ends is kept for the next one (Cleave's input buffer). */
@@ -74,6 +74,9 @@ public final class Swing {
 	/** The blow's share: 1, or more for one that won a clash. */
 	float bonus = 1.0F;
 	ItemStack weapon = ItemStack.EMPTY;
+	/** How that weapon fights, and how far from the grip it lands (blocks). */
+	Style style = Style.GREATSWORD;
+	float edgeTo;
 	final Set<LivingEntity> struck = new HashSet<>();
 	/** Where the edge was at the last sweep (from, tip), or null before the blade went live. */
 	Vec3 @Nullable [] last;
@@ -98,7 +101,7 @@ public final class Swing {
 
 	/** Whether {@code stack} fights on the new core. */
 	public static boolean fights(ItemStack stack) {
-		return Greatsword.ITEM != null && stack.is(Greatsword.ITEM);
+		return Style.of(stack) != null;
 	}
 
 	/** Whether {@code player} may swing on the new core now. */
@@ -124,19 +127,27 @@ public final class Swing {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		Style style = Style.of(player.getMainHandItem());
+		if (style == null) {
+			return;
+		}
+		if (swing.state != State.IDLE && swing.style != style) {
+			swing.stop(); // (another weapon in the hand since)
+		}
 		int elapsed = player.tickCount - swing.start;
+		Move next = swing.move == null ? null : style.after(swing.move);
 		switch (swing.state) {
-			case IDLE -> swing.begin(Move.GREATSWORD_FIRST);
+			case IDLE -> swing.begin(style.moves[0]);
 			case ATTACK -> {
-				if (swing.move == Move.GREATSWORD_FIRST && !swing.recoil && swing.move.duration - elapsed <= BUFFER) {
+				if (next != null && !swing.recoil && swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
 					swing.queued = true;
 				}
 			}
 			case RECOVERY -> {
-				if (swing.move == Move.GREATSWORD_FIRST && !swing.recoil && elapsed < CHAIN) {
-					swing.begin(Move.GREATSWORD_SECOND);
-				} else if (swing.move != null && swing.move.recovery - elapsed <= CANCEL_RECOVERY) {
-					swing.begin(Move.GREATSWORD_FIRST);
+				if (next != null && !swing.recoil && elapsed < CHAIN) {
+					swing.begin(next);
+				} else if (swing.move != null && swing.move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, swing.move.recovery() * 3 / 5)) {
+					swing.begin(style.moves[0]);
 				}
 			}
 		}
@@ -147,6 +158,9 @@ public final class Swing {
 		this.state = State.ATTACK;
 		this.start = this.owner.tickCount;
 		this.weapon = this.owner.getMainHandItem();
+		Style style = Style.of(this.weapon);
+		this.style = style == null ? Style.SWORD : style;
+		this.edgeTo = this.style.edgeTo(this.weapon);
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
@@ -212,14 +226,16 @@ public final class Swing {
 		}
 		int elapsed = this.owner.tickCount - this.start;
 		if (this.state == State.ATTACK) {
-			if (!this.sounded && elapsed >= this.move.peak - 1) {
+			if (!this.sounded && elapsed >= this.move.peak() - 1) {
 				this.sounded = true;
-				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.85F, 0.7F);
-				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, 0.6F);
+				float pitch = 1.15F - 0.45F * this.style.drag; // (light ones whistle, heavy ones whoosh)
+				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.55F + 0.3F * this.style.drag, pitch);
+				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, pitch - 0.1F);
 			}
-			if (elapsed >= this.move.duration) {
-				if (this.queued && this.move == Move.GREATSWORD_FIRST) {
-					begin(Move.GREATSWORD_SECOND);
+			if (elapsed >= this.move.duration()) {
+				Move next = this.queued ? this.style.after(this.move) : null;
+				if (next != null) {
+					begin(next);
 				} else {
 					recover(false);
 				}
@@ -234,15 +250,16 @@ public final class Swing {
 			}
 			return;
 		}
-		if (elapsed >= this.move.recovery) {
+		if (elapsed >= this.move.recovery()) {
 			stop();
 			return;
 		}
-		pace(elapsed < this.move.recovery / 2 ? RECOVERY_PACE : 1.0);
+		pace(elapsed < this.move.recovery() / 2 ? RECOVERY_PACE : 1.0);
 	}
 
 	/** The fighter's speed while it swings ({@code share} of its own; 1 lets it go). */
 	private void pace(double share) {
+		share = 1.0 - (1.0 - share) * this.style.drag;
 		AttributeInstance speed = this.owner.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null) {
 			return;
@@ -264,7 +281,7 @@ public final class Swing {
 	 * The clip at that tick laid on the body as it stands now (turned as the fighter is turned, the head's look in it).
 	 */
 	void edge(float tick, Vec3[] out) {
-		BodyClips.Clip clip = BodyClips.GREATSWORD.get(this.move.clip);
+		BodyClips.Clip clip = this.style.clips.get(this.move.clip());
 		if (clip == null) {
 			out[0] = out[1] = this.owner.getEyePosition();
 			return;
@@ -273,8 +290,8 @@ public final class Swing {
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false);
-		this.rig.blade(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), out);
+			this.owner.isPassenger(), false, this.style.grip, !this.owner.getOffhandItem().isEmpty());
+		this.rig.blade(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), this.style.edgeFrom, this.edgeTo, out);
 	}
 
 	/** Tells the fighter and everyone who sees it where the swing is. */
@@ -283,7 +300,7 @@ public final class Swing {
 			return;
 		}
 		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
-		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) (this.move == null ? 0 : this.move.ordinal()), (short) elapsed,
+		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
 			this.recoil);
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, phase);
@@ -305,15 +322,16 @@ public final class Swing {
 	}
 
 	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, and whether it was thrown back. */
-	public record Phase(int id, byte state, byte move, short elapsed, boolean recoil) implements CustomPacketPayload {
+	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil) implements CustomPacketPayload {
 		public static final Type<Phase> TYPE = new Type<>(JaymosPowers.id("swing_phase"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Phase> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
 			buf.writeByte(p.state);
+			buf.writeByte(p.style);
 			buf.writeByte(p.move);
 			buf.writeShort(p.elapsed);
 			buf.writeBoolean(p.recoil);
-		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean()));
+		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean()));
 
 		@Override
 		public Type<Phase> type() {

@@ -10,6 +10,9 @@ The first weapon of the rebuilt fight (Andy, 2026-12-25). No NeoForge dependency
   reads it, `fight/anim/BodyRig` is `GreatswordPlayerRenderer`'s maths on plain parts, so that the server can use it too.
 - `fight/Move` and `fight/Swing` keep GreatswordCombatController's first and second strokes: their length, peak,
   recovery, damage, knockback, the press buffer, the chain window and the slowed walk.
+- `fight/Style` strings each weapon kind's strokes. Only the greatsword's are Cleave's; the other nine kinds' clips are ours in
+  the same format, written by `tools/gen_fight_clips.py`, and each weapon's length is measured off its model by
+  `tools/weapon_lengths.py`.
 - `fight/BladeSweep` isn't Cleave's: the server lays the same clip on the fighter's body and sweeps the drawn edge
   through body-part boxes, walls and other blades. Cleave's hit box is what's left with `blade_hits` off.
 - `client/fight/SwingAnim` and `SwingPose` draw the clips on the player's body, `SwingTrails` the blade's trail; the camera
