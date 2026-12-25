@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/lightning_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_lightning_wand"
+  }
+}

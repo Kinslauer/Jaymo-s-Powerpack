@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/air_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_air_staff"
+  }
+}

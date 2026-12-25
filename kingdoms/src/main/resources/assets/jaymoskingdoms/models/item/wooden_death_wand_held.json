@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/death_wand_shape_plain",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/wooden_death_wand"
+  }
+}
