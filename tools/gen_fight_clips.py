@@ -71,11 +71,11 @@ def thrust(g, back_lift=-112.0, level=6.0, lean=0.0, roll=60.0, r=None):
 
 
 def upper(g):
-    """Low on the main side, rising across."""
+    """Low on the main side, rising forward and across."""
     return (
-        pose(g, twist=30, lean=9, ry=44, rl=-74, by=74, bl=-52, roll=-52, stride=10, bank=-4, hy=6, hp=10),
-        pose(g, twist=-2, lean=3, ry=4, rl=-14, by=4, bl=6, roll=-58, stride=11, bank=0, hy=0, hp=0),
-        pose(g, twist=-26, lean=-7, ry=-34, rl=38, by=-46, bl=62, roll=-62, stride=8, bank=5, hy=-6, hp=-10))
+        pose(g, twist=30, lean=9, ry=44, rl=-66, by=74, bl=-44, roll=-52, stride=10, bank=-4, hy=6, hp=10),
+        pose(g, twist=-4, lean=11, ry=2, rl=-6, r="+2", by=4, bl=4, roll=-58, stride=12, bank=0, hy=0, hp=0),
+        pose(g, twist=-26, lean=-2, ry=-30, rl=32, by=-42, bl=48, roll=-62, stride=9, bank=4, hy=-6, hp=-8))
 
 
 def stroke(start, parts, peak, duration):
