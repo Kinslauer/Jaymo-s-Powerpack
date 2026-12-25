@@ -1524,3 +1524,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 solmeri-starter-heritage: The claim on claude-solmeri-rest was handed back as open.
 - 2026-12-25 solmeri-starter-heritage: It had shown no sign of work for thirty minutes.
 - 2026-12-25 solmeri-starter-heritage: The status changed from claimed to open.
+- 2026-12-25 solmeri-starter-heritage: PR 4122 covering the scourge, blood samples, and brewing is the second PR for this task.
+- 2026-12-25 solmeri-starter-heritage: Both the PR and the task status are currently green and open.
+- 2026-12-25 solmeri-starter-heritage: The pair is waiting on Andy's merge.
