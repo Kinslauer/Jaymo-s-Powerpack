@@ -45,7 +45,8 @@ public final class AirFightTests {
 			player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
 		}
 		player.setAttached(FightMode.MODE, true);
-		player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(9.0);
+		// Keep single-hit damage below a zombie's 8-HP Wounds head pool so Rising tests don't 1-shot-kill on head hits.
+		player.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0);
 		player.tickCount = 100;
 		return player;
 	}
