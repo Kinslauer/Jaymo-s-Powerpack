@@ -248,6 +248,15 @@ public final class TakenHome {
 		return head == null ? "" : CharacterNames.nameOf(head).getString();
 	}
 
+	/**
+	 * {@code player} has camp {@code camp} still to tell of at home, or a realm's answer on it: a guard's "Which camp?"
+	 * ({@link WoreTheRope}) leaves it to this.
+	 */
+	static boolean covers(ServerPlayer player, int camp) {
+		Taken k = taken(player);
+		return k != null && k.camp() == camp;
+	}
+
 	static @Nullable Taken taken(ServerPlayer player) {
 		return player.getAttached(TAKEN);
 	}
