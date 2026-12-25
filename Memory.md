@@ -1537,3 +1537,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 rpg-classes-models: The models are built but not yet played.
 - 2026-12-25 crude-log-hook-art: PR #4124 was merged into the master branch.
 - 2026-12-25 crude-log-hook-art: The task was moved to the Inbox or Done state.
+- 2026-12-25 zombie-model: Three zombie bodies from Andy's picks were selected for the team.
+- 2026-12-25 zombie-model: Kingdoms PR 4139 and Kitchen PR 4140 received a rot tag.
+- 2026-12-25 zombie-model: The set is built but not yet played.
