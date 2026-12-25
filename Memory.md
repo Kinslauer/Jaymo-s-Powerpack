@@ -1606,3 +1606,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-7-air-game: The task was expanded to work for all ten weapon kinds instead of just the greatsword.
 - 2026-12-25 cr-7-air-game: A game test was added to verify a guard held while falling stays up and stops a blow.
 - 2026-12-25 cr-7-air-game: Only the specific air moves themselves should lower the guard, not every other air state.
+- 2026-12-25 cleave-port: PR #4125 covers all 10 weapon kinds with separate switches for launch, air slash, plunge, and enemy step.
+- 2026-12-25 cleave-port: It includes apex hang, per-juggle slam bonus, Kitchen ragdoll throws, and airborne guard drop.
+- 2026-12-25 cleave-port: Five AirFightTests are included but the code has not been filmed or played in-game yet.
