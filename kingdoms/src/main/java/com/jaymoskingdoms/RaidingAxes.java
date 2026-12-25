@@ -44,7 +44,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
  * the Ravenmaw (its blows may open a bleeding wound), the Hearthsplitter (a Brute's Rage builds half again as fast with it in either
  * hand) and the Icewake (its blows may slow).</li>
  * </ul>
- * Their pictures and the heads and hafts they have in the hand come from {@code tools/rpg_art/berserker.py}.
+ * Their pictures, in the style of the Armory's war axes, come from {@code tools/rpg_art/berserker.py}.
  */
 public final class RaidingAxes {
 	/** Flint's edge: a little sharper than stone, more brittle. Steel's: between iron and the diamond it stands in for. The named axes': steel's, kept keener. */
