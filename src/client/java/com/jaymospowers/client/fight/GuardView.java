@@ -19,7 +19,7 @@ final class GuardView {
 		switch (stance) {
 			case HIGH -> at(pose, both ? 12 : -4, haft ? 39 : both ? 46 : 41, both ? 15.5F : 15, -86, both ? 3 : 5);
 			case HANGING -> at(pose, both ? 46 : 28, 40, both ? 15.5F : 14.5F, both ? -34 : -26, -36);
-			case LOW -> at(pose, both ? 14 : 4, both ? -36 : -31, both ? 10.5F : 12, both ? -46 : -52, both ? -4 : 2);
+			case LOW -> at(pose, both ? 14 : 4, both ? -36 : -25, both ? 10.5F : 12, both ? -46 : -52, both ? -4 : 2);
 			case MIDDLE -> pose[BodyClips.REACH_LIFT] += grip == Grip.ONE ? 5 : 0;
 			case LONG -> {
 			}
