@@ -1488,3 +1488,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 solmeri-starter-heritage: Part 1 and Part 2 were merged into other threads on Dec 24.
 - 2026-12-25 solmeri-starter-heritage: The Solmeri are pickable from the first life, and their blood never takes a power.
 - 2026-12-25 solmeri-starter-heritage: Eight Viltrumite moves on a Gravitas loadout and lodestones were also added.
+- 2026-12-25 ck-1-epic-knights-java: Links Epic Knights unchanged and moved 243 grid outputs to the Smithing Anvil.
+- 2026-12-25 ck-1-epic-knights-java: Unified metals, audited 62 loadout items, and removed three bare shield model names.
+- 2026-12-25 ck-1-epic-knights-java: Native weapon blocking needs an in-game check in the combat rebuild.
+- 2026-12-25 ck-1-epic-knights-java: Jar audit moved 243 metal grid outputs to the anvil and verified 62 equipped item ids.
+- 2026-12-25 ck-1-epic-knights-java: The combat rebuild's weapon-kinds step must check Epic Knights' canBlock/onBlocked and right-click shield use.
+- 2026-12-25 ck-1-epic-knights-java: No combat patches or presets exist yet, with a playtest needed to confirm no clashes.
+- 2026-12-25 ck-2b-eastern-gear: Added royal helms, Greenwich armour, and various helms to the scope.
+- 2026-12-25 ck-2b-eastern-gear: Included cloaks, crested surcoats, and specific swords from the Bedrock Epic Knights set.
+- 2026-12-25 ck-2b-eastern-gear: Pending a PR containing the full compared list of items not in Java mod 10.19.
+- 2026-12-25 solmeri-starter-heritage: PR 4120 was merged with weak level progression and forearm mechanics until Solmere.
+- 2026-12-25 solmeri-starter-heritage: Life story pages were included in the same pull request.
+- 2026-12-25 solmeri-starter-heritage: Plague and blood bottling features are next, pending their own PR.
