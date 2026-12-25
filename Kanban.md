@@ -14,12 +14,12 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/cleave-port|cleave-port]] · ihg-hair-models-1 · claimed
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · ☁️ Cloud · claimed
 
 
