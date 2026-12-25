@@ -338,6 +338,14 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.TakenHome.ANSWER.equals(answer)) {
+			// (Andy 2026-12-25) you tell them you were taken: they hear you out on the talk screen (TakenHome)
+			if (!com.jaymoskingdoms.TakenHome.tellInTalk(player, villager)) {
+				villager.getInteractions().stopInteracting();
+			}
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && Rulers.ANSWER.equals(answer)) {
 			// (0.7.138) an audience with a villager ruler (the talk ends for it)
 			com.jaymoskingdoms.Conversations.ends(player, villager);
