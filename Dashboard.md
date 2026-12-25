@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:34). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,6 +18,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
 - [[Inbox/cr-7-air-game|cr-7-air-game]] · Old rules: `git show 28071447^:src/main/java/com/jaymospowers/mortal/AirCombo.java`.
 - [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
+- [[Inbox/cr-9-shields|cr-9-shields]] · Still there: `gear/shield/NetheriteShield`, the bronze round shield and their renderers.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
