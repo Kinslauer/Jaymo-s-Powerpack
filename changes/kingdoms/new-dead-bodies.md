@@ -1,7 +1,0 @@
-# Three new zombie bodies: Gravebound, Starveling, Fallen Soldier
-- **Gravebound**: a zombie in its winding sheet with its coffin's lid roped to its back. The lid stops blows and shots from behind; the third one breaks it off. About 1 zombie in 8, 1 in 3 in deserts and badlands (husks there too), twice as many under a blood moon.
-- **Starveling**: what a zombie is once the flesh has rotted off: open ribs, a hung jaw, long bare arms. Every zombie at the last of its three stages of rot is one now, and a dead zombie that rots or is eaten to the bone lies (and gets up) as one. Reaches half a block further, a fifth less health.
-- **Fallen Soldier**: rusted helm, torn tabard, half a shield and the spear that killed it. About half the zombies that rise with a weapon, and half the armed dead (weapon in hand or breastplate on, guards too, MCA's among them) that a necromancer raises or the blight gets up, with the weapon they died with. The half shield turns 1 frontal blow in 4. Who gets up by themselves is as it was: only the infected.
-- All five looks by where they rose (plain, dried, bloated, pale, frostbitten). They have their own names and spawn eggs. Still the game's zombie underneath, so hordes, bodies, lost limbs, Fresh Animations and quests work as before. Real armour hides the piece it would cover.
-- `RisenBodies` (main), `RisenBodyLayer` and the generated `RisenBodyShapes` (client), `kingdoms/tools/gen_risen_bodies.py` (art and shapes), `KitchenParts` reads Kitchen's rot for them.
-- Built; not played.
