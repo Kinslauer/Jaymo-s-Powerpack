@@ -56,6 +56,24 @@ public final class TakenHomeTests {
 	}
 
 	@GameTest
+	public void aLostRaidSendsFewerAndIsHeldAgainstThem(final GameTestHelper helper) {
+		// (a3) half the men for one lost, a quarter for two, never none; the camp holds a grudge against that realm
+		expect(helper, "first try", TakenHome.fewer(8, 0), 8);
+		expect(helper, "one lost", TakenHome.fewer(8, 1), 4);
+		expect(helper, "two lost", TakenHome.fewer(8, 2), 2);
+		expect(helper, "many lost", TakenHome.fewer(3, 5), 1);
+		expect(helper, "a levy of none", TakenHome.fewer(0, 1), 0);
+		final var server = helper.getLevel().getServer();
+		CampWatch.grudge(server, 9101, 42);
+		expect(helper, "the grudge", CampWatch.grudge(server, 9101), 42);
+		expect(helper, "no grudge", CampWatch.grudge(server, 9102), -1);
+		// (r4) a raid notice names its camp
+		expect(helper, "the notice's camp", RaidNotices.camp("raid.9101"), 9101);
+		expect(helper, "not a raid notice", RaidNotices.camp("raid.x"), -1);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void whatYouSawIsKept(final GameTestHelper helper) {
 		final TakenHome.Taken k = new TakenHome.Taken(7, "Yrskrot", "Tharn the Howler", new BlockPos(10, 64, -20), 1234L, 9,
 			Map.of("a", "Ana"), Map.of("b", "Ana"), List.of(), List.of(), List.of(), -1, -1).withTold(3).withHailed(3).withReported(3);

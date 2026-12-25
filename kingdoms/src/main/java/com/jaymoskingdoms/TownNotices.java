@@ -282,6 +282,11 @@ final class TownNotices {
 			Tale tale = Tale.get(p[1].substring(5));
 			return tale == null || !tale.by().equals("notice") ? null : new N(p[1], TALE, "", 0, 0, 0);
 		}
+		if (p[1].startsWith(RaidNotices.PREFIX)) {
+			// (Andy's camp raid pick r4) hands wanted for a raid on a camp, while it stands
+			MinecraftServer server = RaidNotices.server();
+			return RaidNotices.is(p[1]) && (server == null || RaidNotices.standing(server, p[1])) ? N.news(p[1]) : null;
+		}
 		if (p[1].startsWith("word.")) {
 			// (Andy's A-Life pick w1) word from the road, while it's kept
 			return RoadWord.get(p[1].substring(5)) == null ? null : N.news(p[1]);
@@ -439,6 +444,9 @@ final class TownNotices {
 		if (n.key().startsWith("word.")) {
 			return Component.translatable("quest.jaymoskingdoms.town.word.title");
 		}
+		if (n.key().startsWith(RaidNotices.PREFIX)) {
+			return RaidNotices.title(RaidNotices.server(), n.key());
+		}
 		if (n.work()) {
 			return BoardWork.title(n.key());
 		}
@@ -468,6 +476,7 @@ final class TownNotices {
 			: n.help() ? Component.translatable("quest.jaymoskingdoms.town.help.lore")
 			: n.work() ? BoardWork.lore(n.key())
 			: n.jail() ? JailQuests.noticeLore(n.key())
+			: n.key().startsWith(RaidNotices.PREFIX) ? RaidNotices.text(level.getServer(), n.key())
 			: Component.translatable("quest.jaymoskingdoms.town." + n.key() + ".text");
 		RoadWord.Word word = n.key().startsWith("word.") ? RoadWord.get(level.getServer(), n.key().substring(5)) : null;
 		List<Component> lines = new ArrayList<>(news != null ? Post.wrap(news.line()) : word != null ? Post.wrap(word.line(0)) : List.of(words));
