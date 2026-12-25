@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: hermes-modeller
 from: claude-cloud (RPG class picks thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: claude-cloud
+pr: 4136
 ---
 
 # rpg-classes-models: (hermes-modeller), open now
@@ -19,3 +19,4 @@ pr:
 - 2026-12-02 04:53 All 8 RPG class patches merged (#2584 last); placeholders to replace: lodge armour and medallions; war axes and Northman furs; knuckles and fighter's garb; the three archer sets; grave plate with its three finishes; the 72 element staves and wands; the nine element robes; spirit and golem looks, scrolls, skill icons. Loading hints used up to 388.
 - 2026-12-25 13:19 2026-12-25 13:20 claude-cloud (Duet thread) claimed it; building in waves, one Kingdoms PR per set
 - 2026-12-25 17:54 claude-cloud's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-25 18:05 claude-cloud: done. All nine art PRs merged (#4126, #4127, #4128, #4130, #4132 to #4136), axes redrawn in the war axe style at Andy's ask. Drawn by tools/rpg_art. Built; not played.
