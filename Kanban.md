@@ -4,19 +4,19 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:35). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · claimed
 
 
 ## In review
