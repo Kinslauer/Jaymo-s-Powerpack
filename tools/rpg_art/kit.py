@@ -491,3 +491,58 @@ def write_model(name, model, elements):
 	os.makedirs(os.path.dirname(path), exist_ok=True)
 	with open(path, "w", encoding="utf-8", newline="\n") as f:
 		f.write(head + ',\n "elements": [\n  ' + ",\n  ".join(json.dumps(e) for e in elements) + "\n ]\n}\n")
+
+
+class Cubes:
+	"""A held model built from boxes (16 units to a block, y up), each face painted a texel to a unit onto one shared texture."""
+
+	def __init__(self, size=32):
+		self.size, self.elements, self.cells, self.shelf = size, [], {}, [0, 0, 0]
+
+	def _room(self, w, h):
+		x, y, tall = self.shelf
+		if x + w > self.size:
+			x, y, tall = 0, y + tall, 0
+		assert y + h <= self.size, f"the texture is full: {y + h} > {self.size}"
+		self.shelf = [x + w, y, max(tall, h)]
+		return x, y
+
+	def box(self, frm, to, paint, turn=None, glow=0, fine=1):
+		"""A box from one corner to the other. `paint` is a face painter as Raised takes (its front is the box's north side, -z, its right
+		the west side, -x). `turn`: (axis, angle, origin). `fine` texels to a unit."""
+		dims = [max(1, int(math.ceil(round((b - a) * fine, 3)))) for a, b in zip(frm, to)]
+		w, h, d = dims
+		names = {"north": ("front", w, h), "south": ("back", w, h), "west": ("right", d, h), "east": ("left", d, h), "up": ("top", w, d), "down": ("bottom", w, d)}
+		k, out = 16 / self.size, {}
+		for face, (name, fw, fh) in names.items():
+			u, v = self._room(fw, fh)
+			for y in range(fh):
+				for x in range(fw):
+					self.cells[(u + x, v + y)] = paint(name, x, y, fw, fh)
+			# (the texel edges pulled in a hair, so a neighbour's colour never bleeds over the seam)
+			e = 0.02
+			out[face] = {"uv": [round(c, 4) for c in ((u + e) * k, (v + e) * k, (u + fw - e) * k, (v + fh - e) * k)], "texture": "#t"}
+		e = {"from": [round(c, 3) for c in frm], "to": [round(c, 3) for c in to], "faces": out}
+		if turn:
+			e["rotation"] = {"axis": turn[0], "angle": turn[1], "origin": list(turn[2])}
+		if glow:
+			e["light_emission"] = glow
+		self.elements.append(e)
+		return self
+
+	def texture(self, *ramps):
+		img = Image.new("RGBA", (self.size, self.size), (0, 0, 0, 0))
+		for p, ch in self.cells.items():
+			img.putpixel(p, ink(ch, ramps))
+		return img
+
+	def write(self, model, display):
+		"""The shape alone, as a parent for the models that give it a texture."""
+		write_model(model, {"gui_light": "front", "textures": {"particle": "#t"}, "display": display}, self.elements)
+
+
+def held_texture(name, img, shape):
+	"""<name>_held: `shape` (a model written by Cubes.write) in this item's own texture."""
+	save(img, KINGDOMS, "textures", "item", "held", name + ".png")
+	dump(os.path.join(KINGDOMS, "models", "item", name + "_held.json"), {"parent": f"{NS}:item/{shape}", "textures": {"t": f"{NS}:item/held/{name}"}})
+	held(name)

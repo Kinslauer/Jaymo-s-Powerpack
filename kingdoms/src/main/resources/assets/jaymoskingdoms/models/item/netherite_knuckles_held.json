@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/netherite_knuckles_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/netherite_knuckles"
+  }
+}

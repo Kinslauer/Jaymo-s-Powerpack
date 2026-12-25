@@ -26,8 +26,8 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
  * <li>the <b>sashed jacket</b>: a headband, a wrapped jacket tied with a red sash, trousers and cloth shoes.</li>
  * </ul>
  * Their armour is about leather's. They are light armour ({@code jaymoskingdoms:light_armor}), never heavy, so a Monk keeps their fist
- * harm in them ({@link ClassPerks} counts a Monk's plate by {@code jaymoskingdoms:heavy_armor} alone). Their pictures and worn layers
- * are placeholders from {@code tools/gen_force_art.py}, until the models pass draws them.
+ * harm in them ({@link ClassPerks} counts a Monk's plate by {@code jaymoskingdoms:heavy_armor} alone). Their pictures, worn layers
+ * and raised pieces (drawn by the client's {@code ArmoryLayer}) come from {@code tools/rpg_art/force.py}.
  */
 public final class FightersGarb {
 	/** The wraps: durability multiplier, defence (boots, legs, chest, helmet), enchantability (leather: 5, 1/2/3/1, 15). */
