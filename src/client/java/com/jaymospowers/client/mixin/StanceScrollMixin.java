@@ -13,8 +13,8 @@ abstract class StanceScrollMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$stanceScroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
 		// aiming down a gun's sights, the wheel is the scope's zoom (GunHandling), before the stances or the hotbar
-		// with the guard key held, the wheel steps the guard's stance (GuardLineScroll), before anything else
-		if (false || com.jaymospowers.client.armory.GunHandling.scroll(yOffset)
+		// with the guard key held, the wheel steps the guard's stance (GuardClient), before anything else
+		if (com.jaymospowers.client.fight.GuardClient.scroll(yOffset) || com.jaymospowers.client.armory.GunHandling.scroll(yOffset)
 			// zoomed in through the nanite visor, it picks 2, 4 or 8 times (VisorZoom): Sneak is held for the zoom, not a stance
 			|| com.jaymospowers.client.power.nanite.look.VisorZoom.scroll(yOffset) || StanceScroll.scroll(yOffset)) {
 			ci.cancel();
