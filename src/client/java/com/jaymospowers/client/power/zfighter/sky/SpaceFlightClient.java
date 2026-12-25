@@ -103,7 +103,8 @@ public final class SpaceFlightClient {
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || minecraft.player == null) {
+		if (minecraft.level == null || minecraft.player == null || com.jaymospowers.client.power.zfighter.solmere.HomeFlightClient.filming()) {
+			// (the scouts' film has its own dark, and no marks on it)
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);

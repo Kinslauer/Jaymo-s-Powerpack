@@ -429,6 +429,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FarmhandWake.register();
 		StoryScenes.register();
 		MidnightBargain.register();
+		SolmeriScouts.register();
 		// 0.7.576: monsters keep off a lit campfire near a player
 		CampfireWard.register();
 		Clearing.register();
