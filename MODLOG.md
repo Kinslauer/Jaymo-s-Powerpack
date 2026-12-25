@@ -18961,3 +18961,9 @@ Not tested in game.
 
 - **Joining works again from Prism**: both mods were on the Deck's server but missing from the auto-updating pack, so joining failed with "Received 76 registry entries that are unknown to this client".
 - `packwizList` and `profileMods` (`build.gradle`) didn't depend on `buildImmersiveAircraft` and `buildImmersiveMachinery`: on a clean checkout the jars weren't there yet, and an empty file tree is no error.
+
+## 0.38.25 (2026-12-25): The game starts again with Immersive Aircraft in (#4109)
+
+- **Every client crashed at start-up** with Immersive Aircraft in the pack: its camera hook asked for a timer that Minecraft 26.3 no longer passes there. It reads the game's own timer now, so the view still tips with the aircraft in first person.
+- `ports/immersive-aircraft` (`GameRendererMixin`), now 1.7.0-26.3-jaymo.2.
+- A test client started with both Immersive mods, applied every one of their hooks, and rode each aircraft and machine once on the ground in third person. Not flown, and not started with the rest of the pack.
