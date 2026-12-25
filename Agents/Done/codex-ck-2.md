@@ -37,4 +37,4 @@ PR #4123 (https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4123). Change note
 Both builds, PR checks, normalized data checks, jar inspection and source comparison passed. No dev runs. Please check MCA limb fit, placement and drops, anvil, tailor, low-end mode and spark in play. No merge.
 
 ## Notes
-- 2026-12-25 20:18 PR #4123 is merged into master; moved to Agents/Done.
+- 2026-12-25 15:24 PR #4123 is merged into master; moved to Agents/Done.
