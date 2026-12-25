@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4158 The camp's side of a raid, and winning it (camp raids, part 3) (Kingdoms, 2026-12-25)
 - [ ] #4157 Leading a raid on the camp that held you (camp raids, part 2) (Kingdoms, 2026-12-25)
 - [ ] #4156 Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (Kingdoms, 2026-12-25)
 - [ ] #4155 Fewer skeletons wear quivers; those that do never run out of arrows (Kingdoms, 2026-12-25)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
 - [ ] #4072 The Child Who Fell - Tavi, her mother and the warriors who meet you (Powers, Kingdoms, 2026-12-24)
 - [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
-- [ ] #4065 throwing sticks lodge, fairies in candy caves (Powers, Kingdoms, Kitchen, 2026-12-24)
-- …and 1647 older ones.
+- …and 1648 older ones.
 
 ## Health
 
