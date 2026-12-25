@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -13,6 +13,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
+- [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
 - [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · Feather (stamina) cost: use the old numbers, but step 5 owns posture and guard breaking.
 - [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
