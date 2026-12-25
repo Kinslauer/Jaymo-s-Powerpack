@@ -9,7 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.576) Villagers run from explosions they hear (Andy, 2026-11-05, seven-mods picklist): within {@link #HEAR}
- * blocks every villager who isn't a fighter runs from the blast and hides, as from a monster ({@link Frights#blast}).
+ * blocks every villager who isn't a fighter and can see where it went off runs from the blast and hides, as from a monster
+ * ({@link Frights#blast}; Andy, 2026-12-25: only a noise whose source they can see).
  * Guards, archers, soldiers out with a war party, MCA's own guards and anyone already fighting stand their ground.
  * Called from {@code mixin/equestrian/ServerExplosionMixin}, where horses shy at the same blast.
  */

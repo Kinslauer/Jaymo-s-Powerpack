@@ -57,7 +57,8 @@ public final class Emergencies {
 	 * Andy (2026-12-04, the body-drag picks, q12), after the Queen of Caelmarch stood telling him to run from nothing: "only a
 	 * monster they can see, or one hunting someone close by, counts; not one under the ground or behind walls, and not one
 	 * lying down knitting". A monster counts if it's in sight from the spot ({@link #seen}: from eye height, through nothing
-	 * solid) or it's after someone within this many blocks of it.
+	 * solid) or it's after someone within this many blocks of it and the hunt is heard there, as far as the blocks between let
+	 * it through ({@link SoundRay}; Andy, 2026-12-25: the ground over a cellar keeps it out).
 	 */
 	static final double HUNTING_NEAR = 16.0;
 	/** Eye height above the spot looked from (blocks). */
@@ -129,8 +130,8 @@ public final class Emergencies {
 
 	/**
 	 * (Andy's pick f2, 2026-12-17) Real danger in sight of {@code e}: a monster loose that it can see or that hunts someone
-	 * near it, or a fire the town is answering; the nearest, or null. People running scared don't count, nor anyone downed,
-	 * tied, a pet, or {@code e}'s own panic: only what is there to be seen.
+	 * near it where it can hear the hunt ({@link #dangerous}), or a fire the town is answering; the nearest, or null. People
+	 * running scared don't count, nor anyone downed, tied, a pet, or {@code e}'s own panic: only what is there to be seen.
 	 */
 	static @Nullable Vec3 threatSeen(Entity e) {
 		if (!(e.level() instanceof ServerLevel level)) {
@@ -198,7 +199,14 @@ public final class Emergencies {
 		if (prey == null) {
 			prey = eating(m);
 		}
-		return prey != null && prey.isAlive() && prey.distanceToSqr(at) < HUNTING_NEAR * HUNTING_NEAR || seen(level, eye, m);
+		if (seen(level, eye, m)) {
+			return true;
+		}
+		// (Andy, 2026-12-25: "are they detecting things underground? ... they need to keep a realistic sightline to react to")
+		// one hunting someone close by counts unseen only if the hunt is heard here, through what's between: not through the
+		// ground over a cellar, nor a street away through stone walls
+		return prey != null && prey.isAlive() && prey.distanceToSqr(at) < HUNTING_NEAR * HUNTING_NEAR
+			&& HUNTING_NEAR * SoundRay.through(level, m.getEyePosition(), eye) - m.getEyePosition().distanceTo(eye) >= Hearing.FAINTEST;
 	}
 
 	/** Nothing solid between {@code eye} and {@code e}'s eyes (or its middle): the ground, a wall, a trunk. */
