@@ -144,4 +144,26 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void onlyLinesThatAreSo(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		check(helper, "hold_stranger".equals(PassingLines.wording(player, v, "hold_stranger")), "a stranger is a stranger");
+		check(helper, "nobody_saw".equals(PassingLines.wording(player, v, "still_hero")), "no hero yet");
+		check(helper, PassingLines.wording(player, v, "horse_wit") == null, "nothing foolish done");
+		check(helper, PassingLines.wording(player, v, "mirror") == null, "nobody else's face");
+		PlayerStory.write(player, raid(level, "A", v.blockPosition(), 0L));
+		check(helper, "hold_known".equals(PassingLines.wording(player, v, "hold_stranger")), "they've heard of you now");
+		check(helper, "still_hero".equals(PassingLines.wording(player, v, "still_hero")), "and what you did");
+		check(helper, PassingLines.sawFight(player, v), "they were there");
+		PassingLines.said(player, v, "stranger_day");
+		check(helper, "fly_again".equals(PassingLines.wording(player, v, "stranger_day")), "a second flight is no surprise");
+		check(helper, PassingLines.stock(level, v, player, null, null).stream().noneMatch(t -> t.line().getString().contains("caravan")),
+			"no caravan talk from someone with no town");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
 }

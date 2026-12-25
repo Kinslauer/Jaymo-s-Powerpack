@@ -72,6 +72,13 @@ public final class Stench {
 	private static final Map<String, Long> SAID_BLOOD = new HashMap<>();
 	/** And on their dirt. */
 	private static final Map<String, Long> SAID_DIRT = new HashMap<>();
+	/**
+	 * (Andy's passing lines: "a second one, if you still haven't washed") When each person first spoke of the state a player is
+	 * in now (key: speaker|player), and when each player was last seen clean. A day of it, and they only ask if it's still so.
+	 */
+	private static final Map<String, Long> FIRST_SAID = new HashMap<>();
+	private static final Map<UUID, Long> LAST_CLEAN = new HashMap<>();
+	static final long STILL_AFTER = 24000L;
 
 	private Stench() {
 	}
@@ -82,6 +89,8 @@ public final class Stench {
 			LAST_REMARK.clear();
 			SAID_BLOOD.clear();
 			SAID_DIRT.clear();
+			FIRST_SAID.clear();
+			LAST_CLEAN.clear();
 		});
 	}
 
@@ -113,6 +122,7 @@ public final class Stench {
 			if (player.isSpectator() || player.isInvisible()) {
 				continue;
 			}
+			PassingLines.look(player, now);
 			int blood = PowersCompat.bloodSeen(player);
 			if (blood >= 0) {
 				// everyone who sees it says so, one at a time (a check apart), each once a while
@@ -122,6 +132,9 @@ public final class Stench {
 				continue;
 			}
 			int dirt = PowersCompat.grimeSeen(player);
+			if (dirt < 0 && PowersCompat.smell(player) < REMARK) {
+				LAST_CLEAN.put(player.getUUID(), now);
+			}
 			if (dirt >= 0 && remark(player, SAID_DIRT, DIRT_COOLDOWN, "speech.jaymoskingdoms.dirt." + DIRT_STAGES[Math.min(dirt, DIRT_STAGES.length - 1)],
 				DIRT_LINES, GREEN_DIRT_LINES, now)) {
 				LAST_REMARK.put(player.getUUID(), now);
@@ -145,10 +158,13 @@ public final class Stench {
 			boolean green = kind == Heritage.Kind.GOBLIN || kind == Heritage.Kind.ORC;
 			String key = green ? "speech.jaymoskingdoms.stench.green." + player.getRandom().nextInt(GREEN_LINES)
 				: "speech.jaymoskingdoms.stench." + player.getRandom().nextInt(REMARK_LINES);
-			Component words = Component.translatable(key);
+			// (Andy's passing lines) a smell that comes from what you were just at is named for it
+			Component work = green ? null : PassingLines.workSmell(player, player.getRandom());
+			Component words = still(speaker, player, work != null && !Mentions.again(player, work) ? work : Component.translatable(key), now);
 			if (Mentions.again(player, words)) {
 				continue;
 			}
+			noticed(speaker, player, now);
 			Speech.sayTo(level, speaker, player, words, Speech.WHITE);
 			Mentions.made(level, speaker, player, words);
 			LastWords.slighted(speaker, player);
@@ -185,12 +201,15 @@ public final class Stench {
 		}
 		Mob speaker = near.stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElseThrow();
 		String key = prefix + (green(speaker) ? ".green." + player.getRandom().nextInt(green) : "." + player.getRandom().nextInt(lines));
-		Component words = Component.translatable(key);
+		Component words = said == SAID_DIRT ? still(speaker, player, Component.translatable(key), now) : Component.translatable(key);
 		// (Andy's story picks: one limit for every remark together, and never the same words twice in a day)
 		if (!Mentions.may(level, speaker, player) || Mentions.again(player, words)) {
 			return false;
 		}
 		said.put(pair(speaker.getUUID(), who), now);
+		if (said == SAID_DIRT) {
+			noticed(speaker, player, now);
+		}
 		if (said.size() > SAID_BLOOD_MAX) {
 			said.values().removeIf(at -> now - at >= cooldown);
 		}
@@ -198,6 +217,28 @@ public final class Stench {
 		Mentions.made(level, speaker, player, words);
 		LastWords.slighted(speaker, player);
 		return true;
+	}
+
+	/** {@code speaker} has spoken of the state {@code player} is in: when they first did, since the last wash. */
+	private static void noticed(Mob speaker, ServerPlayer player, long now) {
+		String pair = pair(speaker.getUUID(), player.getUUID());
+		Long first = FIRST_SAID.get(pair);
+		if (first == null || first < LAST_CLEAN.getOrDefault(player.getUUID(), Long.MIN_VALUE)) {
+			FIRST_SAID.put(pair, now);
+		}
+		if (FIRST_SAID.size() > SAID_BLOOD_MAX) {
+			FIRST_SAID.values().removeIf(at -> now - at >= 7L * STILL_AFTER);
+		}
+	}
+
+	/** "Still?", from someone who spoke of it a day ago or more and hasn't seen {@code player} clean since; else {@code words}. */
+	static Component still(Mob speaker, ServerPlayer player, Component words, long now) {
+		Long first = green(speaker) ? null : FIRST_SAID.get(pair(speaker.getUUID(), player.getUUID()));
+		if (first == null || now - first < STILL_AFTER || first < LAST_CLEAN.getOrDefault(player.getUUID(), Long.MIN_VALUE)) {
+			return words;
+		}
+		Component still = Component.translatable("speech.jaymoskingdoms.stench.still");
+		return Mentions.again(player, still) ? words : still;
 	}
 
 	/**
