@@ -1519,3 +1519,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 rpg-classes-models: One Kingdoms PR is being built per set.
 - 2026-12-25 zombie-model: The status changed from open to claimed.
 - 2026-12-25 zombie-model: No other facts were added to the note.
+- 2026-12-25 crude-log-hook-art: The status changed from claimed to in-review.
+- 2026-12-25 crude-log-hook-art: No other facts were added to the note.
+- 2026-12-25 solmeri-starter-heritage: The claim on claude-solmeri-rest was handed back as open.
+- 2026-12-25 solmeri-starter-heritage: It had shown no sign of work for thirty minutes.
+- 2026-12-25 solmeri-starter-heritage: The status changed from claimed to open.
