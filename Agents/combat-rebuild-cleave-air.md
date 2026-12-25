@@ -34,4 +34,4 @@ owns:
 - 2026-12-25: Andy's ruling recorded in Decisions.md: open to everyone (no Wind Burst gating), but you cannot follow up in the air until you have any kind of flight or double jump.
 
 ## Done
-Ready for review as PR #4125 (stacked on #4119; retarget to `master` once #4119 merges). Players get Cleave's Rising launch (Shift+attack on ground, open to everyone), Aerial slash & juggle (mid-air click, requires any flight or double jump), and Plunge slam (Shift+attack in mid-air, requires any flight or double jump), behind `air_combat` in `fight.properties`. Powers `gradlew build`, `compileGametestJava`, `pr_checks.py` and `check_lang_keys.py` pass; 3 new `AirFightTests` added; not played in-game yet.
+Ready to merge as PR #4125 (head `7cd85d1`, all 9 CI checks green, `cr-7-air-game` marked `in-review`). Covers all 10 weapon kinds, separate switches (`launch`, `air_slash`, `plunge`, `enemy_step`), Enemy Step, apex hang, per-juggle slam bonus, Kitchen ragdoll throws, airborne guard drop, and 5 `AirFightTests`. Not filmed or played in-game yet.
