@@ -7,7 +7,7 @@ claimed_by:
 pr: 
 ---
 
-# ck-2b: the eastern gear from his Bedrock Epic Knights (pick e5)
+# ck-2b: the eastern gear and medieval extras from his Bedrock Epic Knights (pick e5)
 
 **Order:** after ck-2 merges, before ck-3 (ck-3's ranks wear the ashigaru armour from here). Kingdoms.
 
@@ -31,8 +31,15 @@ they come in with Chimera's Knights.
   with ours in the PR and keep both unless Andy says otherwise.
 - Who wears them: the Blossom folk and ck-3 ranks (ashigaru looks for the levy, samurai for the sworn men); steppe and
   Saracen pieces for the realms that fit (arid/steppe peoples via `Outfits`/`Climate`), noted for armour-loadouts-solmeri.
-- NOT covered by his answer, so left out: the Bedrock-only medieval extras (royal helms, arming sword, bardiche, coloured
-  surcoats, cloaks and brigandines). Magistu's Java mod (ck-1) is the medieval half.
+- Bows: yumi and Saracen bow.
+- **Medieval extras too** (Andy 2026-12-25: "his permission covers everything"): every item in his Bedrock Epic Knights
+  whose design is NOT in Magistu's Java mod 10.19 (ck-1). Compare against the 10.19 jar's item list
+  (`assets/magistuarmory/models/item/`, e.g. `epic-knights-26.3-fabric-10.19.jar` from Modrinth): what Java has, Java
+  supplies (colour variants of a Java design come from Java's own dyeing, not Bedrock copies). Seen on 12-25 and not in
+  Java: royal helms (barrel greathelm, bascinet, closed, grand bascinet, great, jousting, maximilian, sallet), closed
+  and enclosed helms, Greenwich armour, platemail, XIII- and XIV-century knight armour, hooded cowl, cloaks (16
+  colours), crested surcoats (black dragon, two-headed eagle, black cross patterns), arming sword and noble arming
+  sword, bardiche, scythe, longbow (if Java's differs), helmet/chest templates. Put the full compared list in the PR.
 - Fit MCA looks; credit already added in ck-2 (extend it to say Epic Knights' eastern pieces too).
 
 ## For every ck task
@@ -43,4 +50,5 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
+- 2026-12-25 Andy: "his permission covers everything": medieval extras added to scope.
 - 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
