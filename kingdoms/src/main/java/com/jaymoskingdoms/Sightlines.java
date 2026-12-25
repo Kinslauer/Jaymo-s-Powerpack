@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -17,9 +19,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * <li><b>Heard</b> ({@link #hears}): a sound gets to them only as far as the blocks between let it through, by the same walls
  * the monsters hear through ({@link SoundRay}): one block of stone lets about two thirds of it by, so a shout heard 20 blocks
  * in the open is heard from about 13 through a house wall and from only a few blocks down in a cellar.</li>
+ * <li><b>A noise's source seen</b> ({@link #seesSource}): Andy's pick for loud noises (blasts, gunshots, roars, crashes, a
+ * pounded door, a camp's racket) is that they run only from a noise whose source they can see; the noise alone sends nobody.</li>
  * </ul>
  */
 public final class Sightlines {
+	/** How far above a noise's spot a clear line still counts as seeing it (blocks). */
+	static final double ABOVE = 0.9;
+
 	private Sightlines() {
 	}
 
@@ -36,6 +43,21 @@ public final class Sightlines {
 			return false;
 		}
 		return clear(level, eye, e.getEyePosition()) || clear(level, eye, e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
+	}
+
+	/**
+	 * {@code who} sees where a noise at {@code at} comes from, within {@code range}: nothing solid between its eyes and there, or
+	 * only the block the noise is in (a door being pounded, a block being broken), or a clear line to just above the spot (a
+	 * monster's feet on the ground, a blast against the floor).
+	 */
+	public static boolean seesSource(ServerLevel level, LivingEntity who, Vec3 at, double range) {
+		Vec3 eye = who.getEyePosition();
+		if (eye.distanceToSqr(at) > range * range) {
+			return false;
+		}
+		BlockHitResult hit = level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(BlockPos.containing(at))
+			|| clear(level, eye, at.add(0.0, ABOVE, 0.0));
 	}
 
 	/**

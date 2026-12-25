@@ -29,8 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * yelling, each starting a fresh wave of it before the last has died so it never goes quiet. A goblin raiding band does the
  * same from when it is first seen until its raid ends ({@link Raids}).
  * <p>It works on the nervous: animals within {@link #SCARE} blocks of one making it bolt (not a tamed or ridden one, nor the
- * village's own), and the timid among other people's villagers, and hired hands who aren't brave, back away from it
- * ({@link Frights#scare}).
+ * village's own), and the timid among other people's villagers, and hired hands who aren't brave, back away from it if they
+ * can see who's making it ({@link Sightlines#sees}, {@link Frights#scare}).
  */
 final class CampRacket {
 	// ---- tuning ----
@@ -126,8 +126,8 @@ final class CampRacket {
 		for (Villager v : level.getEntitiesOfClass(Villager.class, caller.getBoundingBox().inflate(SCARE), v -> v.isAlive() && !v.isSleeping()
 			&& !(v instanceof Worker w && w.factionId() == camp) && !Frights.scared(v.getUUID())
 			&& (Temperaments.is(v, Temperaments.Temperament.TIMID) || Company.soldier(v) && !Temperaments.fearless(v)))) {
-			if (!Sightlines.hears(level, v, at, SCARE)) {
-				// (Andy, 2026-12-25) only as far as the walls and ground between let the racket through
+			if (!Sightlines.sees(level, v, caller, SCARE)) {
+				// (Andy, 2026-12-25) only those who can see who's making the racket
 				continue;
 			}
 			Frights.scare(level, v, at);

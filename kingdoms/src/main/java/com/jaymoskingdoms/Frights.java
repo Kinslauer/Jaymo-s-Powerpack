@@ -698,8 +698,8 @@ public final class Frights {
 	/**
 	 * (0.7.576) A blast went off at {@code at} (Andy: "all villager mobs and non guards should react by running away if
 	 * they hear explosions (within 40 blocks)"): every villager within {@link BlastFright#HEAR} of it (the brave from
-	 * nearer, the timid from farther: {@link Temperaments#frightRange}) and hearing it through what's between
-	 * ({@link Sightlines#hears}) runs from the spot and hides a while, unless it stands its ground ({@link BlastFright#standsGround}).
+	 * nearer, the timid from farther: {@link Temperaments#frightRange}) who can see where it went off ({@link Sightlines#seesSource})
+	 * runs from the spot and hides a while, unless it stands its ground ({@link BlastFright#standsGround}).
 	 */
 	static void blast(ServerLevel level, Vec3 at) {
 		blast(level, at, BlastFright.HEAR);
@@ -711,8 +711,8 @@ public final class Frights {
 		double most = hear * 1.5;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(at, at).inflate(most), Villager::isAlive)) {
 			double range = Temperaments.frightRange(v, hear);
-			if (v.distanceToSqr(at) > range * range || BlastFright.standsGround(v) || !Sightlines.hears(level, v, at, range)) {
-				// (Andy, 2026-12-25: through the ground and walls between, only as much as gets through: Sightlines)
+			if (v.distanceToSqr(at) > range * range || BlastFright.standsGround(v) || !Sightlines.seesSource(level, v, at, range)) {
+				// (Andy, 2026-12-25: only a noise whose source they can see sends them running)
 				continue;
 			}
 			Fright had = FRIGHTS.get(v.getUUID());

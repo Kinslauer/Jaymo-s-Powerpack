@@ -45,8 +45,9 @@ import org.jspecify.annotations.Nullable;
  * gives. A wooden door gives in {@link #WOOD_TICKS}; an iron or copper one (any not in {@code #wooden_doors}) takes
  * {@link #STURDY_TICKS}; a door with a lock fitted and locked ({@link Locks}) holds as much longer as the lock slows a
  * player ({@link Locks#BREAK_FACTOR}). Each other zombie pounding the same door adds {@link #GROUP_SHARE} of a blow,
- * up to {@link #MAX_GROUP} of them. A broken door drops nothing, as vanilla's. Villagers within {@link #HEAR} hear it
- * and run from the door ({@link Frights#scare}). The mob_griefing game rule turns it all off, as it does vanilla's.
+ * up to {@link #MAX_GROUP} of them. A broken door drops nothing, as vanilla's. Villagers within {@link #HEAR} who can see
+ * the door ({@link Sightlines#seesSource}) run from it ({@link Frights#scare}). The mob_griefing game rule turns it all off,
+ * as it does vanilla's.
  * <p>
  * A horde ({@link ZombieHordes}) goes through doors easily (Andy): every blow any of it lands counts, a wooden door gives
  * after {@link #HORDE_WOOD_HITS} and an iron or copper one after {@link #HORDE_STURDY_HITS}; locked, after
@@ -250,8 +251,8 @@ final class DoorPounding {
 				d.frightened = now;
 				Vec3 at = Vec3.atCenterOf(lower);
 				for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(lower).inflate(HEAR), Villager::isAlive)) {
-					if (!Sightlines.hears(level, v, at, HEAR)) {
-						// (Andy, 2026-12-25) only as far as the walls and ground between let the pounding through
+					if (!Sightlines.seesSource(level, v, at, HEAR)) {
+						// (Andy, 2026-12-25) only those who can see the door being pounded
 						continue;
 					}
 					Frights.scare(level, v, at);

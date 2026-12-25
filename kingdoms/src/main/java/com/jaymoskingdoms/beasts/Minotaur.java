@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
  * classes read only for their timings), shared by the hall minotaur ({@link HallMinotaur}), which has its own numbers:
  * <ul>
  * <li>The first time it sees a foe it roars ({@link #ROAR_TICKS}): everyone within {@link #ROAR_RANGE} blocks is slowed
- * for {@link #ROAR_SLOW_TICKS}, and villagers who don't stand their ground run.</li>
+ * for {@link #ROAR_SLOW_TICKS}, and villagers who don't stand their ground and can see it run.</li>
  * <li>Close in it swings twice, one swing after the other, or now and then shoves ({@link #SHOVE_COOLDOWN}) a foe back.</li>
  * <li>Its overhead (the slam) is told by a red glint in its eyes and a snort; a shield raised against it is knocked out
  * of the hand to the ground.</li>
@@ -411,7 +411,7 @@ public class Minotaur extends ActingMonster implements GeoEntity {
 			}
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROAR_SLOW_TICKS, ROAR_SLOW_LEVEL, false, true, true), this);
 			if (e instanceof Villager villager && !com.jaymoskingdoms.BlastFright.standsGround(villager)
-				&& com.jaymoskingdoms.Sightlines.notices(level, villager, this, ROAR_RANGE)) {
+				&& com.jaymoskingdoms.Sightlines.sees(level, villager, this, ROAR_RANGE)) {
 				com.jaymoskingdoms.Frights.scare(level, villager, this.position());
 			}
 		}
