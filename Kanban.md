@@ -10,7 +10,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
