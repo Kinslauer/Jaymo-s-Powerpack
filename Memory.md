@@ -1464,3 +1464,17 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-7-warlord-oni: The Warlord and Oni tasks are on hold until ck-6 merges and NPCs fight on the new combat core.
 - 2026-12-25 ck-7-warlord-oni: Attack animations for both were converted from Bedrock format into the core's clips for the two bosses.
 - 2026-12-25 ck-7-warlord-oni: Lore.md entries for both entities were added pending Andy's approval.
+- 2026-12-25 talk-hails-quieter-draft: Draft plan exists in PC working copy covering four layouts, three hail options, and three cinematic levels.
+- 2026-12-25 talk-hails-quieter-draft: Four talk layouts, three hail options, and three cinematic levels are defined with five questions and recommended answers.
+- 2026-12-25 talk-hails-quieter-draft: Plan clashes with pick l2 and t8, pending Andy's decision to resolve the conflict.
+- 2026-12-25 ck-2-armour-masks-banners: Not the Bedrock Epic Knights' own eastern pieces were cleared.
+- 2026-12-25 ck-2-armour-masks-banners: This decision came from his 12-25 reply.
+- 2026-12-25 ck-2-armour-masks-banners: The pieces will come next in ck-2b.
+- 2026-12-25 ck-2b-eastern-gear: Andy confirmed his eastern pieces are his own rights entrusted to him.
+- 2026-12-25 ck-2b-eastern-gear: The team built a scope including samurai, ashigaru, and various exotic armours and weapons.
+- 2026-12-25 ck-2b-eastern-gear: The task is now blocked pending the ck-2-armour-masks-banners merge.
+- 2026-12-25 ck-3-clans-ranks: Task step 3 is on hold until ck-2b-eastern-gear merges.
+- 2026-12-25 ck-3-clans-ranks: The open status applies only after ck-2, excluding Andy.
+- 2026-12-25 ck-5-places: Andy added Japanese camps and a Japanese castle to Mohknee.
+- 2026-12-25 ck-5-places: The camps include a root, training range, tents, stable, blacksmith, and walls.
+- 2026-12-25 ck-5-places: The castle features a keep piece, walls, corner, and gatehouse.
