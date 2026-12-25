@@ -123,7 +123,7 @@ public final class GuardDrills {
 	/** What a finished drill is worth to a form you know (practice). */
 	static final int PRACTICE = 10;
 	/** Scoreboard tag on the practice foes (so a stray one left by a crash is swept up on load). */
-	static final String FOE_TAG = "jaymoskingdoms_drill_foe";
+	public static final String FOE_TAG = "jaymoskingdoms_drill_foe";
 	/** Put on a practice foe the moment it's struck down, so a foe only unloaded (or swept) never counts as beaten. */
 	static final String FELL_TAG = "jaymoskingdoms_drill_fell";
 	/** The MCA {@code main} menu answer (our dialogue data): "Ask for a drill". */
