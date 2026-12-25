@@ -95,6 +95,7 @@ public final class Swing {
 		PayloadTypeRegistry.clientboundPlay().register(Phase.TYPE, Phase.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player()));
+		Guard.init();
 		ServerTickEvents.END_SERVER_TICK.register(Swing::tickAll);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
 	}
@@ -123,7 +124,7 @@ public final class Swing {
 
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
-		if (!ready(player)) {
+		if (!ready(player) || Guard.attack(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
@@ -165,7 +166,7 @@ public final class Swing {
 		this.sounded = false;
 		this.landed = false;
 		this.recoil = false;
-		this.bonus = 1.0F;
+		this.bonus = Guard.riposte(this.owner);
 		this.struck.clear();
 		this.last = null;
 		send();
@@ -193,6 +194,7 @@ public final class Swing {
 	}
 
 	static void tickAll(MinecraftServer server) {
+		Guard.tickAll();
 		if (LIVE.isEmpty()) {
 			return;
 		}
