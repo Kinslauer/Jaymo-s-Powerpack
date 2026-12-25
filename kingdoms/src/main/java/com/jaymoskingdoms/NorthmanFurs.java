@@ -27,7 +27,8 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
  * weigh nothing on a Brute ({@link ClassPerks}: the Brute feels heavy armour twice over); a Juggernaut keeps their plate, which the
  * rage makes weightless as before ({@link Fury#weightless}). The fur set keeps the cold off (Kitchen's {@code warm_clothing}).
  * A Brute in all four pieces (either set, or a mix) builds Rage {@link #RAGE_FILL} times as fast ({@link Fury#fillRate}).
- * Their pictures and worn layers are placeholders from {@code tools/gen_berserker_art.py}, until the models pass draws them.
+ * Their pictures, worn layers and raised pieces (drawn by the client's {@code ArmoryLayer}) come from
+ * {@code tools/rpg_art/berserker.py}.
  */
 public final class NorthmanFurs {
 	/** Fur: durability multiplier, defence (boots, legs, chest, helmet), enchantability (leather 5 and 1/2/3/1; chainmail 15 and 1/4/5/2). */

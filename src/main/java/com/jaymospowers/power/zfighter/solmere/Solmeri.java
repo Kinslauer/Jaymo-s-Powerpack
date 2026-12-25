@@ -170,7 +170,8 @@ public final class Solmeri {
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (is(entity) && entity instanceof PathfinderMob mob) {
-				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob) || SolmereCameDown.astray(mob) || SolmereChild.astray(mob) || SolmereBell.astray(mob)) {
+				if (SolmereThrone.astray(mob) || SolmereCampaign.astray(mob) || SolmereCameDown.astray(mob) || SolmereChild.astray(mob) || SolmereBell.astray(mob)
+					|| SolmereScouts.astray(mob)) {
 					// (one who was called or came to challenge, left over from before the server stopped)
 					mob.discard();
 				} else {
@@ -450,11 +451,12 @@ public final class Solmeri {
 			return true;
 		}
 		Entity by = source.getEntity();
-		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim) && !SolmereCameDown.struck(victim) && !SolmereChild.is(victim) && !SolmereBell.is(victim)) {
+		if (by instanceof ServerPlayer player && by != victim && !SolmereCampaign.struck(player, victim) && !SolmereCameDown.struck(victim) && !SolmereChild.is(victim) && !SolmereBell.is(victim)
+			&& !SolmereScouts.is(victim)) {
 			// (struck, or struck at: a child is out of anyone's reach, but they all saw it)
 			SolmereVisitors.struck(player, victim);
 		}
-		return !child(victim) && !SolmereChild.is(victim) && !SolmereBell.is(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim)
+		return !child(victim) && !SolmereChild.is(victim) && !SolmereBell.is(victim) && !SolmereScouts.is(victim) && !source.is(DamageTypeTags.IS_FALL) && !(is(by) && !SolmereThrone.serves(by) && !SolmereCampaign.defector(by) && !SolmereCampaign.defector(victim)
 			&& !SolmereCameDown.against(by, victim));
 	}
 
@@ -480,6 +482,9 @@ public final class Solmeri {
 	}
 
 	private static void step(ServerLevel level, PathfinderMob mob, Map<LivingEntity, Integer> hunted) {
+		if (SolmereScouts.leads(mob)) {
+			return;
+		}
 		long now = level.getGameTime();
 		Long born = mob.getAttached(BORN);
 		if (born != null && now - born >= GROWN_AFTER) {
@@ -545,6 +550,10 @@ public final class Solmeri {
 		}
 		if (SolmereCampaign.is(mob) || SolmereCampaign.defector(mob)) {
 			return SolmereCampaign.foe(level, mob);
+		}
+		if (SolmereScouts.is(mob)) {
+			// (on their way home, with nothing to prove)
+			return null;
 		}
 		if (SolmereChild.is(mob)) {
 			// (none of hers fights anyone, nor does she)

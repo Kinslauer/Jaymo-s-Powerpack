@@ -99,5 +99,6 @@
 	"message.jaymospowers.mortality.wake.slab": "You wake strapped to a stone slab under a pale blue light. The dead stand along the walls.",
 	"message.jaymospowers.mortality.wake.looted": "You wake where you fell, stripped bare. Their tracks lead away.",
 	"message.jaymospowers.mortality.wake.buried": "You wake in the dark with earth pressing down on you. They buried you.",
-	"message.jaymospowers.mortality.wake.bounty": "You wake on cold stone behind bars. Someone collected the price on your head."
+	"message.jaymospowers.mortality.wake.bounty": "You wake on cold stone behind bars. Someone collected the price on your head.",
+	"message.jaymospowers.mortality.wake.solmere_scouts": "You wake on your back with your wounds tied up. Two strangers with gold hands are standing over you, and one of them gets down on a knee."
 }
