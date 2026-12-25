@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
