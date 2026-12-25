@@ -1585,3 +1585,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ihg-hair-models-2: All 34 stand-in styles and fringes are now owned by the team.
 - 2026-12-25 ihg-hair-models-2: Only the curly styles remain locked with stand-ins.
 - 2026-12-25 ihg-hair-models-2: The rest of the work is done and built.
+- 2026-12-25 zombie-model: PR #4139 was merged into the master branch.
+- 2026-12-25 zombie-model: The task moved to Inbox status.
