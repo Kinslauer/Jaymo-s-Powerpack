@@ -19,6 +19,8 @@ abstract class TendModelFeatureRendererMixin {
 		com.jaymospowers.client.CrouchPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.wounds.WoundNursePose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.costume.MaskPose.applyModel(submit.model(), submit.state());
+		// (2026-12-25) a greatsword fighter's clip, over the crouch and the rest (the new fight's swings)
+		com.jaymospowers.client.fight.SwingPose.applyModel(submit.model(), submit.state());
 	}
 
 	/** (0.17.18) Last thing before the model is drawn, every pose laid: on one knee, the front knee bent (see KneeBend). */
