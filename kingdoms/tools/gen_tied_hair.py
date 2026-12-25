@@ -320,7 +320,7 @@ def main():
                         h = tied(kind, length, count, pose, type_)
                         if type_ == "ponytail":
                             check_tails(name, h, count)
-                        h.write(name, tied=True)
+                        h.write(name, by="gen_tied_hair.py")
                         made += 1
                         most = max(most, sum(len(e["faces"]) for e in h.elements))
     print(made, "tied models, at most", most, "faces")
