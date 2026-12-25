@@ -79,3 +79,9 @@ not the wiring. The old guard was called from 214 files; that's what we're getti
 - One Powers PR at a time; a new branch each; a change note in `changes/`; never touch versions or the MODLOG.
 - New lore goes in Lore.md for Andy's OK.
 - If a choice changes how it plays and isn't settled here, ask Andy on a picks page with a suggested answer.
+
+## Epic Knights (in the pack since #4121, 2026-12-25)
+Its weapons fight on the core by the words in their names (`WeaponKind`), with their kind's usual length. Still to do, in
+whichever step comes next: let `tools/weapon_lengths.py` read its models (`magistuarmory`), check its odd names
+(`zweihander`, `ranseur`, `guisarme`, `ahlspiess`, `katzbalger`) land in the right kind, and check that its weapons' own
+right-click block doesn't take the place of our guard. Its shields belong to `cr-9-shields`.
