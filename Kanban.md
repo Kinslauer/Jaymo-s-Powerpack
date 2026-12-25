@@ -53,7 +53,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
 - [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
-- [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 - [x] [[Inbox/Done/ihg-hair-models-1|ihg-hair-models-1]]
 - [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
 - [x] [[Inbox/Done/ihg-hair-models-2|ihg-hair-models-2]]
