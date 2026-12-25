@@ -17,6 +17,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
 - [[Inbox/cr-7-air-game|cr-7-air-game]] · Old rules: `git show 28071447^:src/main/java/com/jaymospowers/mortal/AirCombo.java`.
+- [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
