@@ -1133,6 +1133,8 @@ public final class Hails {
 			// (a shout, heard far off by anyone, the camp too: CallForHelp)
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you.help." + random.nextInt(YOU_LINES)), Speech.RED, CallForHelp.SHOUT_HEARD);
 			CallForHelp.shouted(player);
+			// (a quiet raid's signal to go in: CampRaids)
+			CampRaids.signal(player);
 			return;
 		}
 		int color = act.mean() ? Speech.RED : act == Act.STAND_DOWN ? Speech.GOLD : Speech.WHITE;

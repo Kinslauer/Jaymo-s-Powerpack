@@ -128,6 +128,8 @@ public final class QuickOrders {
 		// (class trees) an order given: the Warlord's
 		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
 		ServerLevel level = player.level();
+		// (Andy's camp raid pick l1) Go sets a raid off from the gate, or sends it in from where it holds (CampRaids)
+		boolean raid = kind == GO && CampRaids.go(player);
 		List<Villager> yours = new ArrayList<>();
 		// (class trees: a Commander's orders reach twice as far, Discipline)
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(Followers.ALL_RANGE * Discipline.orderReach(player)),
@@ -144,7 +146,7 @@ public final class QuickOrders {
 		// (Night's Blood) a vampire's horses and wolves take the order in their own way
 		boolean beasts = Servants.order(player, kind);
 		if (yours.isEmpty()) {
-			if (beasts) {
+			if (beasts || raid) {
 				return;
 			}
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.none").withStyle(ChatFormatting.GRAY));

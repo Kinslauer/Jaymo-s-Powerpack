@@ -49,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  * a warlord sends more, a paranoid ruler keeps half home, a realm at war sends what it can spare, a tyrant or a reveller
  * wants paying or a favour owed, a purist won't help one not of his blood. A village raises a levy of up to six and sends
  * word to its overlord (r3). News older than three days is old news: half the men (t5).</li>
- * <li>What they'll send is kept ({@link #OFFER}) for the muster, and the camp goes on your journal's map ({@link #journal}).</li>
+ * <li>What they'll send is kept ({@link #OFFER}) and comes out to the gate ({@link CampRaids}), and the camp goes on your
+ * journal's map ({@link #journal}).</li>
  * <li>Home again (t6): your MCA family come to you, relieved; townsfolk talk of it; kin of those still held beg you.</li>
  * </ul>
  */
@@ -581,7 +582,10 @@ public final class TakenHome {
 		}
 		ServerLevel level = player.level();
 		boolean old = old(level, k);
-		player.setAttached(OFFER, new Offer(f.id(), k.camp(), k.at(), men, levy, aid, level.getGameTime(), old));
+		Offer offer = new Offer(f.id(), k.camp(), k.at(), men, levy, aid, level.getGameTime(), old);
+		player.setAttached(OFFER, offer);
+		// (they come out to the gate: CampRaids)
+		CampRaids.begin(player, offer);
 		player.setAttached(TAKEN, k.withAnswered(f.id()));
 		t.end(line(t, player, (men <= 0 ? "send.word" : levy ? "send.levy" : "send.men") + "." + t.<Integer>get("line"), men, k.place()));
 	}

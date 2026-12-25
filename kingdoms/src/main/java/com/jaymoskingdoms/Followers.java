@@ -147,7 +147,9 @@ public final class Followers {
 			// (Night's Blood) a vampire's thrall, and their fledgling by night
 			|| Servants.ownedBy(villager, player) || Fledglings.heeds(villager, player)
 			// (Villager Legion pick r2) a townsperson who answered your call to arms, for the day
-			|| CallToArms.calledBy(villager, player);
+			|| CallToArms.calledBy(villager, player)
+			// (Andy's camp raid pick l2) the men a realm sent with you against a camp
+			|| CampRaids.ledBy(villager, player);
 	}
 
 	/**
