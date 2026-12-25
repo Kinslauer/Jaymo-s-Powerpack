@@ -30822,3 +30822,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - New icons for the ten archer skills.
 - Drawn by `tools/rpg_art/archers.py`; `tools/gen_archer_art.py` is gone.
 - Built; not played.
+
+## 0.25.65 (2026-12-25): First words for the five roads that had none (#4142)
+
+- Someone near where your life story set you down opens their talk with a word on how you came (`StoryTalk#opening`, `story.jaymoskingdoms.met.<road>.0-2`). Five roads had no lines, so the talk box showed the raw key: **Born in a haven**, **Of another blood**, the **Pale Moon**, **Rustfall** and the **Maw**. Each has its three now.
+- Lang only (`story-met.json`). Checked with `tools/check_lang_keys.py`; not played.
