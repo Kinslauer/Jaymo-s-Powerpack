@@ -18,8 +18,9 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/zombie-model|zombie-model]] · ☁️ Cloud · claimed
 
 
 ## In review
