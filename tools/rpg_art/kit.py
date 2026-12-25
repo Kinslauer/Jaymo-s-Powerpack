@@ -169,6 +169,24 @@ def equipment(name, worn, legs):
 	save(legs.img, KINGDOMS, "textures", "entity", "equipment", "humanoid_leggings", name + ".png")
 
 
+def sheets(w, ramps):
+	"""A set's two worn sheets from its strips: head (rows, or (rows, first row)), top (the head's), body, arm, feet, leg, waist, and the
+	letters of its shoulders and soles."""
+	a, b = Sheet(*ramps), Sheet(*ramps)
+	head, first = w["head"] if isinstance(w["head"], tuple) else (w["head"], 0)
+	a.strip("head", head, top=first)
+	if w.get("top"):
+		a.cap("head", w["top"])
+	a.strip("body", w["body"]).cap("body", [w["shoulders"] * 8] * 4, [w["sole"] * 8] * 4)
+	a.strip("arm", w["arm"])
+	if "...." not in rows(w["arm"])[0]:
+		a.cap("arm", [w["shoulders"] * 4] * 4, [w["sole"] * 4] * 4 if "...." not in rows(w["arm"])[-1] else None)
+	a.strip("leg", w["feet"], top=6).face("leg", "bottom", [w["sole"] * 4] * 4)
+	b.strip("leg", w["leg"]).cap("leg", [w["shoulders"] * 4] * 4)
+	b.strip("body", w["waist"], top=8)
+	return a, b
+
+
 # ---- raised pieces ----------------------------------------------------------------------------------------------------------
 
 def solid(slot, top=5, mid=3, low=1, rim=True):

@@ -26,7 +26,8 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
  * and iron: in neither {@code jaymoskingdoms:light_armor} nor {@code jaymoskingdoms:heavy_armor}, so it neither slows like plate
  * nor counts as light for a Thief's or a Marksman's bonus.</li>
  * </ul>
- * Their pictures and worn layers are placeholders from {@code tools/gen_archer_art.py}, until the models pass draws them.
+ * Their pictures, worn layers and raised pieces (drawn by the client's {@code ArmoryLayer}) come from
+ * {@code tools/rpg_art/archers.py}.
  */
 public final class ArcherGarb {
 	/** The leathers: durability multiplier, defence (boots, legs, chest, helmet), toughness, enchantability (leather: 5, 1/2/3/1, 15). */

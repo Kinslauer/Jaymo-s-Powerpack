@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The old placeholder grids of the Way of Force patch. Its items are drawn by tools/rpg_art/force.py now; what is left here is
-only the shapes and worn-layer painter that tools/gen_archer_art.py and tools/gen_seven_arts.py still borrow.
+only the shapes and worn-layer painter that tools/gen_seven_arts.py still borrows.
 """
 import os
 from PIL import Image
