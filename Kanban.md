@@ -4,11 +4,10 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:17). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:18). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
@@ -21,6 +20,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/cleave-port|cleave-port]] · ihg-hair-models-1 · claimed
 
 
 ## In review
