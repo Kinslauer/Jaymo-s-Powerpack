@@ -1,4 +1,7 @@
 {
+  "jaymoskingdoms:brow_wrap": ["fighters_wraps", "fighters_wraps"],
+  "jaymoskingdoms:chest_wraps": ["fighters_wraps", "fighters_wraps"],
+  "jaymoskingdoms:foot_wraps": ["fighters_wraps", "fighters_wraps"],
   "jaymoskingdoms:glassmere_adept_breeches": ["glassmere_adept", "glassmere_adept"],
   "jaymoskingdoms:glassmere_adept_hood": ["glassmere_adept", "glassmere_adept"],
   "jaymoskingdoms:glassmere_adept_robe": ["glassmere_adept", "glassmere_adept"],
@@ -54,5 +57,14 @@
   "jaymoskingdoms:redthorn_master_boots": ["redthorn_master", "redthorn_master"],
   "jaymoskingdoms:redthorn_master_cap": ["redthorn_master", "redthorn_master"],
   "jaymoskingdoms:redthorn_master_jerkin": ["redthorn_master", "redthorn_master"],
-  "jaymoskingdoms:redthorn_master_leggings": ["redthorn_master", "redthorn_master"]
+  "jaymoskingdoms:redthorn_master_leggings": ["redthorn_master", "redthorn_master"],
+  "jaymoskingdoms:sashed_jacket": ["sashed_jacket", "sashed_jacket"],
+  "jaymoskingdoms:sashed_trousers": ["sashed_jacket", "sashed_jacket"],
+  "jaymoskingdoms:shin_wraps": ["fighters_wraps", "fighters_wraps"],
+  "jaymoskingdoms:sparring_headband": ["sashed_jacket", "sashed_jacket"],
+  "jaymoskingdoms:sparring_shoes": ["sashed_jacket", "sashed_jacket"],
+  "jaymoskingdoms:wanderers_cowl": ["wanderers_robe", "wanderers_robe"],
+  "jaymoskingdoms:wanderers_robe": ["wanderers_robe", "wanderers_robe"],
+  "jaymoskingdoms:wanderers_sandals": ["wanderers_robe", "wanderers_robe"],
+  "jaymoskingdoms:wanderers_trousers": ["wanderers_robe", "wanderers_robe"]
 }

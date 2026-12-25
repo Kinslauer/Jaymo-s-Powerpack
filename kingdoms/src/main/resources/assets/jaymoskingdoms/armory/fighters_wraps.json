@@ -1,0 +1,13 @@
+{
+  "texture_size": [64, 64],
+  "cloth_texture_size": [16, 16],
+  "cloth_color": 16777215,
+  "pieces": [
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [0, 0, 0], "size": [2, 6, 1], "uv": [0, 0], "pivot": [-1.8, -4.8, 4.7], "rot": [0.2793, 0.0, 0.2094]},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [0, 0, 0], "size": [2, 4, 1], "uv": [6, 0], "pivot": [0.6, -4.8, 4.7], "rot": [0.2793, 0.0, -0.1745]},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-1.5, -6, 4.8], "size": [3, 2, 1], "uv": [12, 0], "grow": 0.1},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [2.2, 9.6, -3.4], "size": [2, 7, 1], "uv": [20, 0], "rot": [0.0, 0.0, -0.0873]},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [1.6, 9, -3.6], "size": [3, 2, 1], "uv": [26, 0], "grow": 0.05},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-6.6, -0.5, -3.45], "size": [13, 1, 1], "uv": [34, 0], "pivot": [0, 5, 0], "rot": [0.0, 0.0, 0.733], "grow": -0.1}
+  ]
+}

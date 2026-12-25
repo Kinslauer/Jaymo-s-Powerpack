@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the placeholder art of the Monk's Way of Force patch (RPG classes patch 4): the fighting knuckles, the light fighter's garb
-(the wraps, the wanderer's robe and the sashed jacket: item icons and worn layers) and the five Force skill icons. Flat colours on
-hand-placed pixel grids (docs/Vanilla-Style.md: no black outline, the outline is the darkest shade, light from the top-left, few
-colours, no half-transparent pixels). The models pass (rpg-classes-models) replaces all of it.
-
-    python3 tools/gen_force_art.py
-
-Output, under kingdoms/src/main/resources/assets/jaymoskingdoms/textures/:
-  item/<metal>_knuckles.png, item/<garb piece>.png, spell/force_<skill>.png,
-  entity/equipment/humanoid/<set>.png, entity/equipment/humanoid_leggings/<set>.png
+"""The old placeholder grids of the Way of Force patch. Its items are drawn by tools/rpg_art/force.py now; what is left here is
+only the shapes and worn-layer painter that tools/gen_archer_art.py and tools/gen_seven_arts.py still borrow.
 """
 import os
 from PIL import Image
@@ -306,43 +298,3 @@ def face(img, rect, colours, rows=None, band_rows=(), stripes=False):
                 # the wraps' turns of cloth
                 c = colours["rim"]
             img.putpixel((x, y), hexc(c))
-
-
-def layers(name, colours):
-    worn = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    for r in HEAD_FACES:
-        # a band round the brow, the rest of the head left bare but for the robe's cowl
-        if name == "wanderers_robe" or r[1] == 8:
-            face(worn, r, colours, rows=None if name == "wanderers_robe" else range(4, 7), band_rows=(5,) if name != "wanderers_robe" else ())
-    for r in BODY_FACES + ARM_FACES:
-        face(worn, r, colours, band_rows=(8, 9) if r[3] == 12 and r in BODY_FACES else (), stripes=colours["stripes"])
-    for r in LEG_FACES:
-        # the feet: the lower part of a leg's sides, and the sole
-        face(worn, r, colours, rows=range(8, 12) if r[3] == 12 else None, band_rows=(8,))
-    legs = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    for r in LEG_FACES:
-        face(legs, r, colours, stripes=colours["stripes"])
-    for r in BODY_FACES:
-        # the waist: the lower rows of the body's sides
-        face(legs, r, colours, rows=range(8, 12) if r[3] == 12 else range(0), band_rows=(8,))
-    for sub, img in (("humanoid", worn), ("humanoid_leggings", legs)):
-        path = os.path.join(TEX, "entity", "equipment", sub, name + ".png")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        img.save(path)
-
-
-def main():
-    for name, palette in METALS.items():
-        grid(palette, KNUCKLES, os.path.join(TEX, "item", name + ".png"))
-    for (palette, names, shapes) in GARB.values():
-        for piece, rows in zip(names, shapes):
-            grid(palette, rows, os.path.join(TEX, "item", piece + ".png"))
-    for name, (palette, rows) in SKILLS.items():
-        grid(palette, rows, os.path.join(TEX, "spell", f"force_{name}.png"))
-    for name, colours in LAYERS.items():
-        layers(name, colours)
-    print("drew the Way of Force placeholders")
-
-
-if __name__ == "__main__":
-    main()
