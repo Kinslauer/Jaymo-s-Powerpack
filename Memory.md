@@ -1478,3 +1478,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-5-places: Andy added Japanese camps and a Japanese castle to Mohknee.
 - 2026-12-25 ck-5-places: The camps include a root, training range, tents, stable, blacksmith, and walls.
 - 2026-12-25 ck-5-places: The castle features a keep piece, walls, corner, and gatehouse.
+- 2026-12-25 ck-1-epic-knights-java: The team audited the jar and integrated forging and metals.
+- 2026-12-25 ck-1-epic-knights-java: They checked the pack and build to complete the plan.
+- 2026-12-25 ck-2-armour-masks-banners: Plan was to convert approved pieces, fit them to worn poses, and add smithing, placement, and credit.
+- 2026-12-25 ck-2-armour-masks-banners: Audit and build tasks are now running to execute these conversions and additions.
+- 2026-12-25 ck-1-epic-knights-java: STATUS changed from open to claimed.
+- 2026-12-25 ck-1-epic-knights-java: No other facts were added to the note.
+- 2026-12-25 ck-1-epic-knights-java: The task remains open for further work.
+- 2026-12-25 solmeri-starter-heritage: Part 1 and Part 2 were merged into other threads on Dec 24.
+- 2026-12-25 solmeri-starter-heritage: The Solmeri are pickable from the first life, and their blood never takes a power.
+- 2026-12-25 solmeri-starter-heritage: Eight Viltrumite moves on a Gravitas loadout and lodestones were also added.
