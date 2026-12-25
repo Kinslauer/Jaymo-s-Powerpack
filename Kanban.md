@@ -13,6 +13,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · for any · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 
 
 ## Being built
@@ -41,7 +42,6 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
-- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
@@ -53,13 +53,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
+- [x] [[Inbox/Done/ihg-hair-models-1|ihg-hair-models-1]]
+- [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
 - [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 - [x] [[Inbox/Done/ihg-hair-models-2|ihg-hair-models-2]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 
 
 %% kanban:settings
