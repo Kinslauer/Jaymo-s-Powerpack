@@ -19142,3 +19142,8 @@ Not tested in game.
 - **Smithing** brings Magistu's Epic Knights to the pack. Hammer out metal weapons, shields and armour at the Smithing Anvil. A shortsword takes two hot ingots and a knight's breastplate takes eight steel.
 - **Metals** use the same tin, bronze, silver and steel as the rest of the forge. Reclaim steel nuggets from worn gear in the blast furnace. Folded steel still comes from iron sand.
 - EpicKnightsForging supplies the patterns and loads the recipe overrides. Built without a playtest.
+
+## 0.38.41 (2026-12-25): Forging Mohknee's armour (#4123)
+
+- Heat folded steel from the Blossom smiths' lessons and hammer it at the Smithing Anvil. Masks take two ingots, kabuto five and a suit eight. HeraldryForging checks the steel and HarnessForgingJei lists the pieces.
+- theblackchimera appears first in Credits & attribution. Anvil use and JEI have not been checked in play.

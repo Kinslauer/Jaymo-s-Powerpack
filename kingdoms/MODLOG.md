@@ -31051,3 +31051,9 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - **Folk** can wear their existing Epic Knights outfits now that the pack includes the mod. Checked the equipment names in KnightsCompat against the linked build. Slavic Armory remains optional.
 - No in-game outfit check.
+
+## 0.25.88 (2026-12-25): Mohknee's lord's armour and shadow suit (#4123)
+
+- theblackchimera's Daimyo and Ashen suits join the Ronin in Armory, with 25 kabuto and 12 masks. BlossomArmourLayer follows the wearer's limbs and MCA's captured pose.
+- Ask a tailor for any of 14 ronin outfits, the mino or six sashimono. Plant a standard on solid ground or carry it in the leggings slot. Masks and the mino use the boots slot so you can keep your helmet and coat.
+- The mino joins the existing straw cape. Our straw hat stays. Models and textures checked against the source. In-game fit, placement and performance await playtesting.
