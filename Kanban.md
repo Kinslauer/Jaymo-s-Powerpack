@@ -16,8 +16,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · claimed
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · claimed
 
 
 ## In review
