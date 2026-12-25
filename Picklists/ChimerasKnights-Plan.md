@@ -24,8 +24,8 @@ forum whether his work could come to Java. Pick page: https://claude.ai/artifact
   variants, katana, tachi, odachi, wakizashi, ninjato, naginata, yari, jian, dao, dadao, sai, bo staff, Mongol, Saracen,
   Mamluk, Chinese mountain-pattern armour, ninja armour, travellers' robes) is NOT in Magistu's Java mod, and we don't
   know whether it is theblackchimera's or iPuchinin's. **Confirmed 2026-12-25:** "They are all definitely mine ... iPuch
-  entrusted all those rights to me." They come in as ck-2b. The Bedrock-only medieval extras (royal helms, arming
-  sword, bardiche, coloured surcoats/cloaks/brigandines) weren't asked about and stay out. The pieces
+  entrusted all those rights to me." They come in as ck-2b. Andy 12-25: "his permission covers everything", so
+  ck-2b also takes every Bedrock-only medieval design that Magistu's Java mod lacks (royal helms, cloaks, arming sword...). The pieces
   that ship inside Chimera's Knights (its RP has its own samurai armour, jinbaori, kabuto, masks) are covered.
 
 ## Where the files are
