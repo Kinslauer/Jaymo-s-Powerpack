@@ -214,6 +214,8 @@ public final class TakenHome {
 		if (f == null || f.fallen() || f.type() != FactionType.BARBARIAN) {
 			return;
 		}
+		// (c1) the camp that lost them doubles its watch and keeps its other captives tighter
+		CampWatch.lost(server, camp);
 		Camps.CampData data = Camps.data(server, camp);
 		BlockPos center = data != null ? data.center() : f.seat();
 		AABB round = new AABB(center).inflate(COUNT_RANGE);

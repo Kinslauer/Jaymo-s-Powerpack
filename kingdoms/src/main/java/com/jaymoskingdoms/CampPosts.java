@@ -96,6 +96,9 @@ public final class CampPosts {
 	static final int LINES = 3;
 
 	/** What a post is. */
+	/** (c1) A wary camp's second man at a watch post's foot keeps a gate slot from this number up. */
+	static final int WARY_FOOT = 10;
+
 	enum Duty {
 		LOOKOUT, GATE, PICKET, WALL
 	}
@@ -352,6 +355,8 @@ public final class CampPosts {
 	private static List<Slot> slots(ServerLevel level, Faction f, Camps.CampData data, boolean night) {
 		List<Slot> out = new ArrayList<>();
 		BlockPos fire = data.center();
+		// (Andy's camp raid pick c1) a camp that lost a captive in the last two days doubles its watch
+		boolean wary = CampWatch.wary(level.getServer(), f.id());
 		Works.Site works = Works.of(level.getServer(), f.id());
 		List<Works.Built> posts = new ArrayList<>(), pickets = new ArrayList<>();
 		for (Works.Built b : works.built()) {
@@ -364,19 +369,29 @@ public final class CampPosts {
 		Comparator<Works.Built> order = Comparator.<Works.Built>comparingInt(b -> b.min().getX()).thenComparingInt(b -> b.min().getZ());
 		posts.sort(order);
 		pickets.sort(order);
+		List<Slot> feet = new ArrayList<>();
 		for (int i = 0; i < posts.size(); i++) {
 			Slot s = lookoutSlot(level, posts.get(i), i, fire);
 			if (s != null) {
 				out.add(s);
+				if (wary && s.foot() != null) {
+					// (a second man at its foot, looking out the same way)
+					feet.add(new Slot(Duty.GATE, WARY_FOOT + i, s.foot(), null, new Vec3(s.face().x, s.foot().getY() + 1.6, s.face().z)));
+				}
 			}
 		}
 		CampBuildings.Placer frame = new CampBuildings.Placer(fire, data.gate(), 0);
 		int out1 = (CampLayouts.is(level.getServer(), f.id()) ? CampLayouts.WALL : CampBuildings.PALISADE_RADIUS) + 2;
 		Vec3 outward = Vec3.atBottomCenterOf(fire.relative(data.gate(), 40));
 		out.add(new Slot(Duty.GATE, 0, ground(level, frame.at(2, 0, -out1)), null, outward));
-		if (night) {
+		if (night || wary) {
 			out.add(new Slot(Duty.GATE, 1, ground(level, frame.at(-2, 0, -out1)), null, outward));
 		}
+		if (night && wary) {
+			out.add(new Slot(Duty.GATE, 2, ground(level, frame.at(4, 0, -out1 - 1)), null, outward));
+			out.add(new Slot(Duty.GATE, 3, ground(level, frame.at(-4, 0, -out1 - 1)), null, outward));
+		}
+		out.addAll(feet);
 		List<Slot> seconds = new ArrayList<>();
 		for (int i = 0; i < pickets.size(); i++) {
 			Slot[] two = picketSlots(level, pickets.get(i), i, night);
@@ -386,7 +401,7 @@ public final class CampPosts {
 			}
 		}
 		out.addAll(seconds);
-		if (!night) {
+		if (!night || wary) {
 			BlockPos first = wallPoint(level, fire, 0, f.id());
 			out.add(new Slot(Duty.WALL, 0, first, null, Vec3.atBottomCenterOf(first)));
 			out.add(new Slot(Duty.WALL, 1, first, null, Vec3.atBottomCenterOf(first)));
