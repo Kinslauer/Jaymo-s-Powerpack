@@ -205,6 +205,16 @@ public final class BoneBodies {
 	/** {@code skeleton} has this body from now on. */
 	static void give(AbstractSkeleton skeleton, Body body) {
 		skeleton.setAttached(BODY, body.ordinal());
+		// (a body it rolled when it came into the world, given over: its quick legs and long sight go with it)
+		if (body != Body.RAGBONES) {
+			rush(skeleton, false);
+		}
+		if (body != Body.STAGBONE) {
+			AttributeInstance sight = skeleton.getAttribute(Attributes.FOLLOW_RANGE);
+			if (sight != null) {
+				sight.removeModifier(JaymosKingdoms.id("stagbone"));
+			}
+		}
 		if (body == Body.CAVEGROWN || body == Body.BRONZE_GUARD) {
 			// (stone on its back, or a cloak: no quiver)
 			skeleton.setAttached(MobAmmo.QUIVER, false);
@@ -313,7 +323,7 @@ public final class BoneBodies {
 		@Override
 		public boolean canUse() {
 			LivingEntity foe = this.skeleton.getTarget();
-			return foe != null && foe.isAlive() && this.skeleton.level().getGameTime() >= this.next
+			return foe != null && foe.isAlive() && of(this.skeleton) == Body.STAGBONE && this.skeleton.level().getGameTime() >= this.next
 				&& this.skeleton.getBoundingBox().inflate(BUTT_REACH, 0.2, BUTT_REACH).intersects(foe.getBoundingBox())
 				&& !Downed.isDowned(this.skeleton) && !Downed.isDowned(foe) && this.skeleton.hasLineOfSight(foe)
 				&& this.skeleton.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && (PowersCompat.lostParts(this.skeleton) & HEAD) == 0;
