@@ -112,12 +112,16 @@ public final class Tails {
 			e -> e instanceof Villager && e.isAlive() && !e.isSleeping())) {
 			String kind = smells(who, p);
 			if (kind != null && who.hasLineOfSight(p) && Mentions.may(level, who, p)) {
-				SNIFFED.put(p.getUUID(), now);
-				Mentions.made(level, who, p);
 				String key = "tail.jaymoskingdoms.smelled." + kind + "." + level.getRandom().nextInt(SMELL_LINES);
 				// (0.7.490) an orc or a goblin of a tribe says it in its own dialect
-				Speech.sayTo(level, who, p, "tribe".equals(kind) ? Dialects.tr(who, key, Identities.shownName(p))
-					: net.minecraft.network.chat.Component.translatable(key, Identities.shownName(p)), Speech.WHITE);
+				net.minecraft.network.chat.Component words = "tribe".equals(kind) ? Dialects.tr(who, key, Identities.shownName(p))
+					: net.minecraft.network.chat.Component.translatable(key, Identities.shownName(p));
+				if (Mentions.again(p, words)) {
+					return;
+				}
+				SNIFFED.put(p.getUUID(), now);
+				Speech.sayTo(level, who, p, words, Speech.WHITE);
+				Mentions.made(level, who, p, words);
 				return;
 			}
 		}

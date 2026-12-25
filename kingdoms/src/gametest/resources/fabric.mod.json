@@ -17,6 +17,7 @@
 			"com.jaymoskingdoms.HomeTrapTests",
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
+			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
 			"com.jaymoskingdoms.TemptRangeTests",

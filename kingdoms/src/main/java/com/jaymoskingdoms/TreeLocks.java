@@ -47,8 +47,8 @@ public final class TreeLocks {
 	static final int REMARK_EVERY = 20 * 60 * 10;
 	/** The chance a villager who sees it says something. */
 	static final float REMARK_CHANCE = 0.3F;
-	/** Remark lines (talk.jaymoskingdoms.tree_lock.remark.N). */
-	static final int REMARK_LINES = 8;
+	/** Remark lines: for each thing fumbled ({@link Fumble}), and what someone who knows your past makes of it ({@link #past}). */
+	static final int REMARK_LINES = 4, PAST_LINES = 2;
 	/**
 	 * Blood Awakening, learned (Andy, 2026-11-23: everyone starts with their blood's move, the node upgrades it): every wait
 	 * on a blood's move is this share as long (cooldowns, a hold's charge-up, taking a foe in), and what a heritage-key move
@@ -302,10 +302,12 @@ public final class TreeLocks {
 	/**
 	 * (Andy: "they comment that they had to learn, so canonically everyone has to do these things") a villager or townsman
 	 * near who can see you says so: they had to learn it too. (Andy's pick l4, 2026-12-18) In their own tongue, heard word by
-	 * word as you learn it ({@link Speech#sayPlainly}).
+	 * word as you learn it ({@link Speech#sayPlainly}). (Andy, 2026-12-25: "it should be something, anything DIRECTLY related
+	 * to them") They say what you got wrong ({@link Fumble}), and put it down to your past if they know it ({@link #past}).
 	 */
 	private static void remark(ServerPlayer player, Lock lock) {
-		if (!seen(lock) || Conversations.busy(player) || Handshakes.awaited(player) || Menus.asking(player)) {
+		Fumble fumble = fumble(lock);
+		if (fumble == null || Conversations.busy(player) || Handshakes.awaited(player) || Menus.asking(player)) {
 			// (Andy 2026-12-17) nothing anyone could see, or you're in a talk or a greeting: a remark would land in it as their
 			// answer ("Didn't anyone teach you?" said to a held-out hand); (Andy 2026-12-18, pick r2) nor with a talk box
 			// open on someone (a chained captive's plea took "Learn it first, friend. We all did." as its own line)
@@ -335,17 +337,90 @@ public final class TreeLocks {
 		if (best == null) {
 			return;
 		}
+		if (!Mentions.may(level, best, player)) {
+			return;
+		}
+		String past = past(player, best, fumble);
+		Component words = Component.translatable(past != null
+			? "talk.jaymoskingdoms.tree_lock.past." + past + "." + level.getRandom().nextInt(PAST_LINES)
+			: "talk.jaymoskingdoms.tree_lock.fumble." + fumble.key() + "." + level.getRandom().nextInt(REMARK_LINES));
+		if (Mentions.again(player, words)) {
+			return;
+		}
 		REMARKED.put(player.getUUID(), now);
-		Speech.sayPlainly(level, best, player,
-			Component.translatable("talk.jaymoskingdoms.tree_lock.remark." + level.getRandom().nextInt(REMARK_LINES)), Speech.WHITE);
+		Speech.sayPlainly(level, best, player, words, Speech.WHITE);
+		Mentions.made(level, best, player, words);
+	}
+
+	/** What a fumble looks like to someone watching ({@code talk.jaymoskingdoms.tree_lock.fumble.<fumble>.N}), and who raises a child to be good at it. */
+	enum Fumble {
+		LEAP(), SWIM("fisherfolk"), GLIDE(), SHIELD("soldiers"), FISTS("soldiers"), BLADE("soldiers", "hunters"), CRY("soldiers"), CARRY(),
+		LOCK("outlaws"), SPELL("wizard"), FORBIDDEN(), SIT(), HORSE("nobles"), NIGHT(), FORGE("smiths"), SMELT("smiths"), BREW("farmers"), SAW(),
+		FISH("fisherfolk"), ALCHEMY("healers", "wizard"), MILL("farmers"), GEMS("merchants"), WHALE("fisherfolk"), RIG();
+
+		final Set<String> raisers;
+
+		Fumble(String... raisers) {
+			this.raisers = Set.of(raisers);
+		}
+
+		String key() {
+			return name().toLowerCase(Locale.ROOT);
+		}
 	}
 
 	/**
-	 * Whether anyone near could see {@code lock} fumbled: a slide, a swing or work at a bench, yes; an order to your own
-	 * people (a key press that does nothing at all when it's not learned), no.
+	 * What {@code lock} fumbled looks like, or null if nobody near could see it: an order to your own people, a breath that
+	 * didn't come back, a sense that isn't there.
 	 */
-	static boolean seen(Lock lock) {
-		return lock != Lock.ORDERS;
+	static @Nullable Fumble fumble(Lock lock) {
+		return switch (lock) {
+			case SLIDE, LONG_JUMP, CHARGE_JUMP, COYOTE_TIME, UP_RUN, TRICK_JUMP -> Fumble.LEAP;
+			case SWIM_BURST, BREACH -> Fumble.SWIM;
+			case PARAGLIDER, BALLOON -> Fumble.GLIDE;
+			case SHIELD_VAULT, SHIELD_THROW, SHIELD_MOVES -> Fumble.SHIELD;
+			case SHOVE, SWEEP_KICK, AIR_COMBO, BOXING -> Fumble.FISTS;
+			case SWAT, TWO_BLADES, THROWER, BATTLE_RHYTHM -> Fumble.BLADE;
+			case BATTLE_CRY -> Fumble.CRY;
+			case HAUL_BOUND -> Fumble.CARRY;
+			case LOCKPICK -> Fumble.LOCK;
+			case READ_SCROLL, SORCERY -> Fumble.SPELL;
+			case FORBIDDEN -> Fumble.FORBIDDEN;
+			case MEDITATE -> Fumble.SIT;
+			case WHISTLE, TRICKS -> Fumble.HORSE;
+			case NIGHT_POUND, BAT_WINGS -> Fumble.NIGHT;
+			case SMITH -> Fumble.FORGE;
+			case SMELTER -> Fumble.SMELT;
+			case BREWER -> Fumble.BREW;
+			case SAWYER -> Fumble.SAW;
+			case ANGLER -> Fumble.FISH;
+			case ALCHEMIST -> Fumble.ALCHEMY;
+			case MILLWRIGHT -> Fumble.MILL;
+			case GEMCUTTER -> Fumble.GEMS;
+			case WHALER -> Fumble.WHALE;
+			case RIGWRIGHT -> Fumble.RIG;
+			case SECOND_WIND, ORDERS, LIFELEECH, NIGHT_SENSE -> null;
+		};
+	}
+
+	/**
+	 * What in {@code player}'s past {@code who} puts {@code fumble} down to ({@code talk.jaymoskingdoms.tree_lock.past.<past>.N}),
+	 * or null: the camp or the cells they got out of, if word of it reached them by name ({@link PlayerStory#knowsStart});
+	 * who raised them, if that's who'd have shown them this ({@link Fumble#raisers}, {@link PlayerStory#raisedBy}).
+	 */
+	private static @Nullable String past(ServerPlayer player, LivingEntity who, Fumble fumble) {
+		String raised = PlayerStory.raisedBy(player, who);
+		if (raised != null && fumble.raisers.contains(raised)) {
+			return raised;
+		}
+		if (named(PlayerStory.knowsStart(player, who, LifeStory.Start.CAPTIVE, LifeStory.Start.CHAINED))) {
+			return "camp";
+		}
+		return named(PlayerStory.knowsStart(player, who, LifeStory.Start.SENTENCED)) ? "cells" : null;
+	}
+
+	private static boolean named(PlayerStory.@Nullable Step step) {
+		return step == PlayerStory.Step.THERE || step == PlayerStory.Step.HEARD;
 	}
 
 	/** Whether {@code perk} is one {@code player} can't see in the tree at all (the Night page, before they're turned). */
