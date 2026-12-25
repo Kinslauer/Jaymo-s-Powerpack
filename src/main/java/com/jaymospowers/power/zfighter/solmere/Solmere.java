@@ -98,6 +98,7 @@ public final class Solmere {
 		SolmereBell.init();
 		SolmereCampaign.init();
 		SolmereScouts.init();
+		SolmereWatch.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 

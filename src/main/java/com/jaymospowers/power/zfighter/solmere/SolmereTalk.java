@@ -50,6 +50,7 @@ public final class SolmereTalk {
 		if (SolmereThrone.holds(player)) {
 			List<Option> options = new ArrayList<>();
 			seal(player, mob, options);
+			SolmereWatch.taken(player, mob, options);
 			if (standing == Solmeri.RULER) {
 				if (SolmereCampaign.asksOf(player, mob)) {
 					return true;
@@ -66,6 +67,8 @@ public final class SolmereTalk {
 		boolean earned = SolmereVisitors.earned(player);
 		List<Option> options = new ArrayList<>();
 		seal(player, mob, options);
+		// ((Andy's pick m2) one of the blood is believed here, whoever they tell)
+		SolmereWatch.taken(player, mob, options);
 		if (standing == Solmeri.RULER) {
 			if (earned) {
 				options.add(Option.of("talk.jaymospowers.solmeri.ask.throne", SolmereThrone.mayAsk(player, npc), () -> {
@@ -109,6 +112,10 @@ public final class SolmereTalk {
 		}
 		// (what is on everyone's mind: that you turned one of them away, or that you're one of theirs from elsewhere)
 		String said = SolmereTesters.refused(player) && npc.getRandom().nextBoolean() ? "talk.refused" : null;
+		if (said == null) {
+			// ((Andy's pick m2) a camp beaten under the scouts' eyes, or one run from: everyone has heard)
+			said = SolmereWatch.said(player, mob);
+		}
 		if (said == null && kin != null) {
 			ask(player, mob, kin.key(), kin.ways(), options);
 			return true;

@@ -105,6 +105,13 @@ public final class CampRaids {
 	static final long DAWN_FROM = 22500L;
 	static final int LINES = 3;
 	static final double WALK = 0.6, RUN = 1.0, WAYPOINT = 12.0;
+	/**
+	 * (m5) The realm's scout: out of sight this far from the gate (blocks) or after this long (ticks); back after the way there and
+	 * back at a run (blocks a tick), no sooner or later than these (ticks); comes the last stretch to the leader from this far
+	 * (blocks), and gives the count from this near, or once this long has gone by (ticks).
+	 */
+	static final double SCOUT_GONE = 40.0, SCOUT_PACE = 0.3, SCOUT_FROM = 18.0, SCOUT_TELLS = 3.5;
+	static final int SCOUT_OUT_MOST = 400, SCOUT_LEAST = 600, SCOUT_MOST = 3600, SCOUT_WAITS = 400;
 
 	/** (l3) How they go at the camp. */
 	enum Plan {
@@ -161,6 +168,10 @@ public final class CampRaids {
 		/** (a1) the camp's stores split; the realm's half, carried back. */
 		boolean split;
 		final List<net.minecraft.world.item.ItemStack> haul = new ArrayList<>();
+		/** (m5) the realm's scout run ahead to count the camp: who, when they set off and are out of sight, when they're back with the count. */
+		@Nullable UUID scout;
+		long scoutGone = -1L, scoutBack = -1L, scoutSent = -1L;
+		boolean counted;
 
 		Raid(UUID leader, int realm, int camp, BlockPos center, BlockPos gate, int want, int aid, int aidWant, long due) {
 			this.leader = leader;
@@ -224,6 +235,11 @@ public final class CampRaids {
 				CampRaidEnds.split(level, r, level.getServer().getPlayerList().getPlayer(r.leader));
 			}
 		}
+	}
+
+	/** (m2, {@link SolmeriScouts#camp}) Whether {@code player} leads a raid now. */
+	static boolean raiding(ServerPlayer player) {
+		return RAIDS.containsKey(player.getUUID());
 	}
 
 	/** {@code mob} is one of a raid's (brought, or raised for it). */
@@ -376,6 +392,9 @@ public final class CampRaids {
 				}
 				over(level, r, leader, now);
 				continue;
+			}
+			if (r.phase == Phase.MUSTER || r.phase == Phase.MARCH || r.phase == Phase.HOLD) {
+				scout(level, r, leader, now);
 			}
 			switch (r.phase) {
 				case MUSTER -> muster(level, r, leader, now);
@@ -616,6 +635,10 @@ public final class CampRaids {
 
 	/** (l3) There: go at it by the plan (a storm with no plan picked, their captain's call). */
 	private static void arrive(ServerLevel level, Raid r, @Nullable ServerPlayer leader, @Nullable PathfinderMob captain, boolean attacked) {
+		if (leader != null && level.isPositionEntityTicking(r.center)) {
+			// ((Andy's pick m4) led by one of the blood, two Solmeri scouts may be watching from the sky)
+			SolmeriScouts.overRaid(leader, r.camp, r.center);
+		}
 		if (r.plan == null) {
 			r.plan = Plan.STORM;
 			if (captain != null) {
@@ -1016,6 +1039,11 @@ public final class CampRaids {
 				say(level, captain, "again", Speech.GOLD);
 			}
 		}
+		if (leader != null) {
+			// ((m4) the scouts over it, if any: down to them if won, carrying them off if it broke)
+			Faction still = Factions.get(server, r.camp);
+			SolmeriScouts.raidOver(leader, r.won && !r.bought, !r.won && !r.bought && r.start > 0 && still != null && !still.fallen());
+		}
 		JaymosKingdoms.LOGGER.info("Raid on camp {} led by {} is over: {}", r.camp, r.leader, r.won ? "won" : "not won");
 	}
 
@@ -1181,6 +1209,131 @@ public final class CampRaids {
 		}
 		over(level, r, server.getPlayerList().getPlayer(r.leader), now);
 		RAIDS.remove(r.leader);
+	}
+
+	// ---- the realm's scout (m5) -------------------------------------------------------------------------------------------------
+
+	/**
+	 * (Andy's pick m5) Before the raid sets out one of the realm's scouts runs ahead to the camp. Out of sight, they are gone the
+	 * time it takes to get there and back at a run; then they come up to the leader wherever the raid is, say how many there are
+	 * and how many are held, and hand over a map of it (the camp marked, the count written on it). The count goes on the leader's
+	 * scout reports too ({@link ScoutReports#counted}). Then they go with the raid.
+	 */
+	private static void scout(ServerLevel level, Raid r, @Nullable ServerPlayer leader, long now) {
+		if (r.counted) {
+			return;
+		}
+		if (r.scoutSent < 0L) {
+			if (r.phase == Phase.MUSTER && leader != null && r.arrived > 0 && level.isPositionEntityTicking(r.gate)
+				&& leader.distanceToSqr(Vec3.atCenterOf(r.gate)) < (SET_OUT * 3) * (SET_OUT * 3)) {
+				sendScout(level, r);
+			}
+			return;
+		}
+		Entity e = r.scout == null ? null : level.getEntity(r.scout);
+		if (r.scoutGone < 0L) {
+			// (on the way out of sight)
+			if (!(e instanceof PathfinderMob m) || !m.isAlive()) {
+				r.counted = true;
+				return;
+			}
+			if (m.distanceToSqr(Vec3.atCenterOf(r.gate)) > SCOUT_GONE * SCOUT_GONE || now - r.scoutSent > SCOUT_OUT_MOST) {
+				r.scoutGone = now;
+				double far = Math.sqrt(Raids.horizontal(r.gate, r.center));
+				r.scoutBack = now + Mth.clamp((long)(far * 2.0 / SCOUT_PACE), SCOUT_LEAST, SCOUT_MOST);
+				m.discard();
+				r.scout = null;
+			} else {
+				walk(m, toward(r.gate, r.center, SCOUT_GONE * 1.5), RUN);
+			}
+			return;
+		}
+		if (now < r.scoutBack || leader == null) {
+			return;
+		}
+		if (!(e instanceof PathfinderMob m) || !m.isAlive()) {
+			// (back: up to the leader from the camp's side)
+			Faction f = Factions.get(level.getServer(), r.realm);
+			BlockPos from = toward(leader.blockPosition(), r.center, SCOUT_FROM);
+			Worker w = f == null || f.fallen() ? null : guard(level, f, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from), from);
+			if (w == null) {
+				r.counted = true;
+				return;
+			}
+			w.mob().clearHome();
+			r.scout = w.mob().getUUID();
+			r.scoutBack = now;
+			return;
+		}
+		if (m.distanceTo(leader) <= SCOUT_TELLS || now - r.scoutBack > SCOUT_WAITS) {
+			counted(level, r, leader, m);
+		} else {
+			walk(m, leader.blockPosition(), RUN);
+		}
+	}
+
+	/** One of the realm's guards, brought out to the gate as a scout, says so and is off toward the camp. */
+	private static void sendScout(ServerLevel level, Raid r) {
+		r.scoutSent = level.getGameTime();
+		Faction f = Factions.get(level.getServer(), r.realm);
+		Worker w = f == null || f.fallen() ? null : guard(level, f, r.gate, r.gate);
+		if (w == null) {
+			r.counted = true;
+			return;
+		}
+		w.mob().clearHome();
+		r.scout = w.mob().getUUID();
+		say(level, w.mob(), "scout.off", Speech.WHITE);
+	}
+
+	/** The scout's count, said and handed over; then they're one of the raid. */
+	private static void counted(ServerLevel level, Raid r, ServerPlayer leader, PathfinderMob scout) {
+		r.counted = true;
+		MinecraftServer server = level.getServer();
+		Faction camp = Factions.get(server, r.camp);
+		if (camp == null || camp.fallen()) {
+			return;
+		}
+		int fighters = FieldMusters.fighters(server, camp);
+		int held;
+		if (level.isPositionEntityTicking(r.center)) {
+			held = level.getEntitiesOfClass(Villager.class, new AABB(r.center).inflate(TakenHome.COUNT_RANGE), Captives::bound).size();
+		} else {
+			TakenHome.Taken k = TakenHome.taken(leader);
+			held = k != null && k.camp() == r.camp ? k.held().size() : 0;
+		}
+		scout.getLookControl().setLookAt(leader, 30.0F, 30.0F);
+		Speech.sayTo(level, scout, leader, Component.translatable(KEY + "scout.back." + scout.getRandom().nextInt(LINES), fighters, held), Speech.GOLD);
+		net.minecraft.world.item.ItemStack map = net.minecraft.world.item.MapItem.create(level, r.center.getX(), r.center.getZ(), (byte)1, true, true);
+		net.minecraft.world.item.MapItem.renderBiomePreviewMap(level, map);
+		net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(map, r.center, "camp",
+			net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X);
+		map.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.raid_scout_map", camp.name()));
+		map.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+			Component.translatable("item.jaymoskingdoms.raid_scout_map.fighters", fighters), Component.translatable("item.jaymoskingdoms.raid_scout_map.held", held))));
+		if (!leader.getInventory().add(map)) {
+			leader.drop(map, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		Camps.CampData d = Camps.data(server, r.camp);
+		ScoutReports.counted(server, leader.getUUID(), ScoutReports.campKind(d == null ? Camps.BARBARIAN : d.kind()), r.camp, r.center, fighters, held,
+			level.dimension().identifier().toString(), level.getGameTime());
+		r.men.add(scout.getUUID());
+		if (r.phase != Phase.MUSTER && scout instanceof Villager v) {
+			McaCompat.follow(v, leader);
+		} else if (r.phase == Phase.MUSTER) {
+			scout.setHomeTo(r.gate, (int)GATHERED);
+		}
+		JaymosKingdoms.LOGGER.info("The scout of {}'s raid counted camp {}: {} fighters, {} held", leader.getScoreboardName(), r.camp, fighters, held);
+	}
+
+	/** {@code far} blocks from {@code from} toward {@code to}, level with {@code from}. */
+	private static BlockPos toward(BlockPos from, BlockPos to, double far) {
+		double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+		if (d < 1.0) {
+			return from;
+		}
+		double k = Math.min(far, d) / d;
+		return from.offset((int)Math.round(dx * k), 0, (int)Math.round(dz * k));
 	}
 
 	// ---- bits --------------------------------------------------------------------------------------------------------------
