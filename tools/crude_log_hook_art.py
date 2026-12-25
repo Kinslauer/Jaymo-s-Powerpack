@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws Kingdoms' Crude Log Hook item texture (jaymoskingdoms:crude_log_hook), original 16x16 pixel art.
 
-A stick handle, a bent bone hook lashed on with string, and a knapped flint point at the hook's tip, the recipe's
-four parts. Held like a pick (handheld model). Replaces the tinted Sable Trees stand-in.
+The recipe's four parts: a knuckled bone bent into a hook, laid across the top of a stick, bound on with string,
+with a knapped flint point at the hook's tip. Held like a pick (handheld model).
 
     python3 tools/crude_log_hook_art.py
 """
@@ -15,32 +15,32 @@ OUT = (Path(__file__).resolve().parent.parent
 
 PALETTE = {
     ".": (0, 0, 0, 0),
-    # bone
-    "w": (238, 232, 208, 255), "b": (212, 201, 166, 255), "s": (165, 153, 118, 255), "d": (104, 94, 70, 255),
+    # bone, light to outline
+    "w": (240, 234, 212, 255), "b": (214, 203, 168, 255), "s": (170, 157, 121, 255), "d": (100, 89, 66, 255),
     # stick
-    "L": (156, 118, 52, 255), "M": (116, 87, 36, 255), "K": (66, 48, 20, 255),
+    "L": (137, 103, 39, 255), "M": (104, 78, 30, 255), "K": (56, 41, 14, 255),
     # flint
-    "e": (198, 197, 206, 255), "f": (156, 154, 163, 255), "g": (102, 101, 110, 255), "h": (48, 47, 54, 255),
+    "e": (176, 176, 186, 255), "f": (118, 117, 127, 255), "g": (78, 77, 86, 255), "h": (38, 37, 43, 255),
     # string
-    "r": (224, 227, 234, 255), "q": (140, 143, 153, 255),
+    "r": (232, 233, 236, 255), "q": (142, 144, 154, 255),
 }
 
 ROWS = [
     "................",
-    "...........ddd..",
-    "..........dwwbd.",
-    ".........dwbssbd",
-    ".........dwbddsd",
-    "........dwbd..rq",
-    ".......dwbd..hef",
-    "......qrMd..hfgh",
-    ".....rKrq..hfh..",
-    "....LMrq...h....",
-    "...LMK..........",
-    "..LMK...........",
-    ".LMK............",
+    ".........dddd...",
+    "...dd..ddwwbbd..",
+    "..dwwddwwbbsbbd.",
+    "..dbwwwbbsddsbsd",
+    "..dwbrqbsd..dbsd",
+    "...ddqrqd...hbsh",
+    ".....LqrK..hefgh",
+    "....LMKqr..hefh.",
+    "...LMK....hefh..",
+    "..LMK.....hgh...",
+    ".LMK......hh....",
     "LMK.............",
     "MK..............",
+    "................",
     "................",
 ]
 
