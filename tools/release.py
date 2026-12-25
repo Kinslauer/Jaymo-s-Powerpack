@@ -15,6 +15,8 @@ A PR now adds a note instead (see changes/README.md): `changes/<powers|kingdoms|
      `bump: minor` line, the minor version (0.21.109 -> 0.22.0; `bump: major` gives 1.0.0). Only when Andy asks;
      a patch release that would reach PATCH_ROLLOVER becomes a minor one instead (0.21.99 -> 0.22.0), so every 100
      patch releases of a mod step its minor version (Andy, 2026-11-13);
+     When anything both the server and a player's game use has changed since that mod's last release, `shared_version` is
+     set to the new version too: a game on another shared version is turned away at join (CLIENT_ONLY says what doesn't count);
   2. appends `## <version> (<date>): <title> (#<PR>)` and the note's text to the end of the mod's MODLOG;
   3. deletes the note.
 Then it updates the version table in docs/vault/Home.md and regenerates docs/codemap/ (also kept out of PRs).
@@ -33,6 +35,17 @@ MODS = {  # note folder -> (name, properties file, MODLOG, row name on docs/vaul
     "tinkering": ("Tinkering", "tinkering/gradle.properties", "tinkering/MODLOG.md", "Jaymo's Tinkering"),
 }
 VERSION = re.compile(r"^(version\s*=\s*)(\S+)", re.M)
+SHARED = re.compile(r"^(shared_version\s*=\s*)(\S+)", re.M)
+# What each mod's jar is made of. Tinkering has no shared version: it doesn't check a player's at join.
+SOURCES = {
+    "powers": ["src", "build.gradle", "libs", "ports"],
+    "kingdoms": ["kingdoms/src", "kingdoms/build.gradle", "kingdoms/libs"],
+    "kitchen": ["kitchen/src", "kitchen/build.gradle", "kitchen/libs"],
+}
+# Paths in them that only a player's own game uses (or no game at all). Everything else counts as shared: when in doubt,
+# a needless "update your server" beats being dropped mid-game because the two sides sent different data.
+CLIENT_ONLY = re.compile(r"(^|/)src/client/|(^|/)src/(gametest|test)/|/src/main/resources/(assets|licenses|library-licences)/"
+                         r"|^src/main/resources/(assets|licenses)/|\.client\.mixins\.json$|\.md$")
 # A patch number this high rolls over into the next minor version: x.y.99 -> x.(y+1).0, so 100 patch releases per minor.
 PATCH_ROLLOVER = 100
 
@@ -101,6 +114,20 @@ def bump(v, level="patch"):
     return ".".join(parts[:at + 1] + ["0"] * (len(parts) - at - 1))
 
 
+def is_shared(path):
+    return not CLIENT_ONLY.search(path)
+
+
+def shared_changes(mod, prop_file):
+    """The files both sides use that changed since the mod's last release (the last commit that moved its version line)."""
+    last = git("log", "-1", "--format=%H", "-G", r"^version\s*=", "--", prop_file)
+    if not last:
+        return [prop_file]
+    # --no-renames: a file moved out of the shared code counts by its old place too
+    changed = git("diff", "--name-only", "--no-renames", last, "HEAD", "--", *SOURCES[mod]).splitlines()
+    return [p for p in changed if is_shared(p)]
+
+
 def main():
     args = set(sys.argv[1:])
     notes = pending()
@@ -130,6 +157,17 @@ def main():
         print(f"{name} {new}: {f.relative_to(ROOT).as_posix()}" + (f" (PR #{pr})" if pr else ""))
         if dry:
             print("    " + entry.replace("\n", "\n    ").rstrip())
+
+    for mod, vs in released.items():
+        if mod not in SOURCES:
+            continue
+        name, prop_file, _, _ = MODS[mod]
+        shared = shared_changes(mod, prop_file)
+        if shared:
+            props[prop_file] = SHARED.sub(lambda m: m.group(1) + vs[-1], props[prop_file], count=1)
+            print(f"{name}: shared version {vs[-1]} ({len(shared)} shared files changed, such as {shared[0]})")
+        else:
+            print(f"{name}: shared version stays {SHARED.search(props[prop_file]).group(2)} (only players' own side changed)")
 
     summary = ", ".join(f"{MODS[m][0]} {vs[-1]}" for m, vs in released.items())
     if dry:
