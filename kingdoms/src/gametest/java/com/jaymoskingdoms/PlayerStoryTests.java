@@ -84,4 +84,28 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void twoStoriesToTwoPeople(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager a = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(2, 1, 2));
+		final Villager b = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 2));
+		check(helper, !OwnWord.canTell(player, a), "no start, nothing to tell");
+		// (it started a long way off, just now: nobody here knows)
+		PlayerStory.write(player, new PlayerStory.Chapter("start", "captive", "", a.blockPosition().offset(5000, 0, 0),
+			level.dimension().identifier().toString(), level.getGameTime(), -1L));
+		check(helper, OwnWord.canTell(player, a), "now there is");
+		check(helper, OwnWord.answers(player, a).size() == 4 && OwnWord.answers(player, a).equals(OwnWord.answers(player, a)), "four answers, the same each time");
+		OwnWord.told(player, a, "fisherfolk");
+		check(helper, !OwnWord.canTell(player, a) && !OwnWord.hasWord(a, player), "told once, and nothing's wrong yet");
+		OwnWord.told(player, b, "merchants");
+		check(helper, OwnWord.hasWord(a, player), "two stories, and they're stood together");
+		check(helper, OwnWord.speak(level, player, a), "so one of them says so");
+		check(helper, !OwnWord.hasWord(a, player) && !OwnWord.hasWord(b, player), "once");
+		player.discard();
+		a.discard();
+		b.discard();
+		helper.succeed();
+	}
 }
