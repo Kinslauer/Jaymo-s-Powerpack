@@ -4857,6 +4857,8 @@ public final class LifeStory {
 		}
 		// the old life's face, offered to keep as a doppelganger and marked for those who knew it, before anything is unmade
 		Doppelgangers.lifeEnds(player);
+		// what they did is a tale from now on, with no name to it
+		PastLives.lifeOver(player);
 		Skills.refresh(player);
 		// the old life's companions live on, lost (docs/Pawn-Plan.md H3); before MCA forgets who they followed
 		Masterless.forsaken(player);

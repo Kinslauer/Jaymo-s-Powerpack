@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -48,6 +49,13 @@ public final class PlayerStory {
 	static final long NEWS_AGAIN = 7L * DAY;
 	/** Hearts with a villager from which they'd know who raised you: you'd have told a friend. */
 	static final int FRIEND_HEARTS = 30;
+	/** How near (blocks) one of your party must be to have been in it with you, and how near they stand now to be "both of you". */
+	static final double WITH_YOU = 48.0, BESIDE = 24.0;
+	/** Starts word goes out about ({@code story.jaymoskingdoms.told.start.<start>.<heard|far>.N}; any other: {@code other}), and lines of each. */
+	private static final Set<String> STARTS = Set.of("city", "banished", "cave", "shipwreck", "sworn", "village", "monolith", "wild", "skyfall", "timelost", "burned", "snowed", "captive", "whalers", "unarmed", "chained", "rock_bottom", "sentenced", "evicted", "hideout", "cast_out", "greenskin", "heirloom", "trader", "pup", "nobodies", "lab", "android", "moon_cursed", "bitten", "monsterborn", "haven", "honor_squire");
+	private static final int START_LINES = 2, TWO_LINES = 3;
+	/** Aims with a line of their own once done ({@code story.jaymoskingdoms.told.aim.own.<aim>}). */
+	private static final Set<String> AIMS = Set.of("city", "village", "sworn", "banished", "wild", "cave", "shipwreck", "monolith", "skyfall", "timelost", "burned", "snowed", "whalers", "unarmed", "rock_bottom", "sentenced", "evicted", "hideout", "cast_out", "heirloom", "trader", "pup", "nobodies", "moon", "verdant", "rustfall", "maw", "demon", "afterlife", "lab", "android", "moon_cursed", "bitten", "greenskin", "monsterborn", "honor_squire");
 
 	/**
 	 * What a chapter is about: how many days folk talk of it (0: for good), and how many lines there are for someone who was
@@ -119,9 +127,9 @@ public final class PlayerStory {
 	/**
 	 * One thing in a player's story: what ({@link Kind}), what about it (a start, a crime, an aim; else empty), the town it
 	 * was in or against (its name; else empty), where and in which world, when (game time), and when anyone last brought it up
-	 * to the player (-1: nobody yet).
+	 * to the player (-1: nobody yet), and who was in it with them (a party mate's name; else empty).
 	 */
-	record Chapter(String kind, String about, String town, BlockPos at, String dimension, long time, long said) {
+	record Chapter(String kind, String about, String town, BlockPos at, String dimension, long time, long said, String with) {
 		static final Codec<Chapter> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("kind").forGetter(Chapter::kind),
 			Codec.STRING.optionalFieldOf("about", "").forGetter(Chapter::about),
@@ -129,7 +137,16 @@ public final class PlayerStory {
 			BlockPos.CODEC.fieldOf("at").forGetter(Chapter::at),
 			Codec.STRING.optionalFieldOf("dimension", "minecraft:overworld").forGetter(Chapter::dimension),
 			Codec.LONG.fieldOf("time").forGetter(Chapter::time),
-			Codec.LONG.optionalFieldOf("said", -1L).forGetter(Chapter::said)).apply(i, Chapter::new));
+			Codec.LONG.optionalFieldOf("said", -1L).forGetter(Chapter::said),
+			Codec.STRING.optionalFieldOf("with", "").forGetter(Chapter::with)).apply(i, Chapter::new));
+
+		Chapter(String kind, String about, String town, BlockPos at, String dimension, long time, long said) {
+			this(kind, about, town, at, dimension, time, said, "");
+		}
+
+		Chapter withOne(String name) {
+			return new Chapter(this.kind, this.about, this.town, this.at, this.dimension, this.time, this.said, name);
+		}
 
 		/** Tells it from the others: the same thing done in the same town is one chapter. */
 		String id() {
@@ -141,7 +158,7 @@ public final class PlayerStory {
 		}
 
 		Chapter saidAt(long now) {
-			return new Chapter(this.kind, this.about, this.town, this.at, this.dimension, this.time, now);
+			return new Chapter(this.kind, this.about, this.town, this.at, this.dimension, this.time, now, this.with);
 		}
 	}
 
@@ -169,8 +186,25 @@ public final class PlayerStory {
 			return;
 		}
 		ServerLevel level = player.level();
-		write(player, new Chapter(kind.key(), about, town == null ? "" : town.name(), town == null ? player.blockPosition() : town.seat(),
-			level.dimension().identifier().toString(), level.getGameTime(), -1L));
+		Chapter fresh = new Chapter(kind.key(), about, town == null ? "" : town.name(), town == null ? player.blockPosition() : town.seat(),
+			level.dimension().identifier().toString(), level.getGameTime(), -1L);
+		ServerPlayer mate = mate(player, kind, about);
+		write(player, mate == null ? fresh : fresh.withOne(mate.getGameProfile().name()));
+		if (mate != null && kind == Kind.START) {
+			// (they woke first, and alone: now there were two)
+			mate.setAttached(STORY, of(mate).stream().map(c -> c.type() == Kind.START ? c.withOne(player.getGameProfile().name()) : c).toList());
+		}
+	}
+
+	/** (Andy's story picks: "They know there were two of you") The party mate who was in it with {@code player}, or null; a start's took the same road. */
+	private static @Nullable ServerPlayer mate(ServerPlayer player, Kind kind, String about) {
+		for (ServerPlayer other : Parties.near(player, WITH_YOU)) {
+			if (other != player && Identities.maskedAs(other) == null
+				&& (kind != Kind.START || of(other).stream().anyMatch(c -> c.type() == Kind.START && c.about().equals(about)))) {
+				return other;
+			}
+		}
+		return null;
 	}
 
 	/** Puts {@code fresh} in {@code player}'s story, in place of the same thing done before; past {@link #MOST}, one folk forget goes. */
@@ -209,9 +243,12 @@ public final class PlayerStory {
 	static @Nullable Step knows(ServerLevel level, ServerPlayer player, LivingEntity who, Chapter chapter) {
 		Kind kind = chapter.type();
 		long age = level.getGameTime() - chapter.time();
-		if (kind == null || age < 0L || kind.days > 0 && age > kind.days * DAY || Identities.hiddenFrom(player, who)
-			|| !level.dimension().identifier().toString().equals(chapter.dimension())) {
+		if (kind == null || age < 0L || Identities.hiddenFrom(player, who) || !level.dimension().identifier().toString().equals(chapter.dimension())) {
 			return null;
+		}
+		if (kind.days > 0 && age > kind.days * DAY) {
+			// (Andy's story picks: "Old news fades") how you started is only for your friends by now
+			return kind == Kind.START && who instanceof Villager v && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS ? Step.HEARD : null;
 		}
 		double blocks = Math.sqrt(who.blockPosition().distSqr(chapter.at()));
 		if (blocks <= THERE_WITHIN || kind == Kind.START && StoryTalk.about(player, who)) {
@@ -276,7 +313,11 @@ public final class PlayerStory {
 			return List.of();
 		}
 		if (kind == Kind.START && step == Step.THERE) {
-			return StoryTalk.met(level, player, who);
+			List<Component> met = new ArrayList<>(StoryTalk.met(level, player, who));
+			if (!met.isEmpty()) {
+				met.addAll(two(level, player, who, chapter, step));
+			}
+			return met;
 		}
 		Component town = chapter.town().isEmpty() ? Component.translatable("story.jaymoskingdoms.told.no_town") : Component.literal(chapter.town());
 		Component about = switch (kind) {
@@ -284,9 +325,39 @@ public final class PlayerStory {
 			case AIM -> Component.translatable("aim.jaymoskingdoms." + chapter.about() + ".title");
 			default -> Component.empty();
 		};
-		List<Component> out = new ArrayList<>();
+		List<Component> out = new ArrayList<>(two(level, player, who, chapter, step));
+		if (kind == Kind.START) {
+			String start = STARTS.contains(chapter.about()) ? chapter.about() : "other";
+			for (int n = 0; n < START_LINES; n++) {
+				out.add(Component.translatable("story.jaymoskingdoms.told.start." + start + "." + step.key() + "." + n));
+			}
+			return out;
+		}
+		if (kind == Kind.AIM && step != Step.FAR && AIMS.contains(chapter.about())) {
+			out.add(Component.translatable("story.jaymoskingdoms.told.aim.own." + chapter.about()));
+			return out;
+		}
 		for (int n = 0; n < kind.lines(step); n++) {
 			out.add(Component.translatable("story.jaymoskingdoms.told." + kind.key() + "." + step.key() + "." + n, Recollections.nameTo(player, who), town, about));
+		}
+		return out;
+	}
+
+	/** Asking after the other one, if {@code chapter} had two of you in it and {@code who} heard your names; else none. */
+	private static List<Component> two(ServerLevel level, ServerPlayer player, LivingEntity who, Chapter chapter, Step step) {
+		if (chapter.with().isEmpty() || step == Step.FAR) {
+			return List.of();
+		}
+		ServerPlayer other = level.getServer().getPlayerList().getPlayerByName(chapter.with());
+		boolean beside = other != null && other.level() == level && other.distanceTo(player) <= BESIDE;
+		if (beside && Identities.hiddenFrom(other, who)) {
+			return List.of();
+		}
+		boolean ropes = chapter.type() == Kind.ESCAPE || chapter.type() == Kind.START && (chapter.about().equals("captive") || chapter.about().equals("chained"));
+		String how = beside ? "both" : ropes ? "ropes" : "apart";
+		List<Component> out = new ArrayList<>();
+		for (int n = 0; n < TWO_LINES; n++) {
+			out.add(Component.translatable("story.jaymoskingdoms.told.two." + how + "." + n, Recollections.nameTo(player, who), chapter.with()));
 		}
 		return out;
 	}

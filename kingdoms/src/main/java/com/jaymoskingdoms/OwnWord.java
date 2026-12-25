@@ -140,6 +140,11 @@ final class OwnWord {
 		return null;
 	}
 
+	/** {@code player} has given {@code who} their own word on where they come from, whatever it was. */
+	static boolean answered(ServerPlayer player, LivingEntity who) {
+		return toldTo(player, who) != null;
+	}
+
 	/** {@code who} could be told where {@code player} comes from: there's something to tell, and they don't know it yet. */
 	static boolean canTell(ServerPlayer player, LivingEntity who) {
 		return who instanceof Villager v && !v.isBaby() && start(player) != null && Identities.maskedAs(player) == null
