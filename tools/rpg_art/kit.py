@@ -466,6 +466,12 @@ def flat_model(name, parent="minecraft:item/handheld"):
 	dump(os.path.join(KINGDOMS, "models", "item", name + ".json"), {"parent": parent, "textures": {"layer0": f"{NS}:item/{name}"}})
 
 
+def flat_item(name):
+	"""One flat picture everywhere, in the hand too, as the game's own tools are."""
+	flat_model(name)
+	dump(os.path.join(KINGDOMS, "items", name + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
+
+
 def held(name):
 	"""The item's definition: its flat picture in the inventory, on the ground and in frames, <name>_held in the hand."""
 	dump(os.path.join(KINGDOMS, "items", name + ".json"), {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
