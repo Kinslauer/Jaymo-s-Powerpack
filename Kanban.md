@@ -4,25 +4,25 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 07:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 07:48). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · open
 - [ ] [[Inbox/solmeri-starter-heritage|solmeri-starter-heritage]] · for any · open
-- [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · for any · open
-- [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · for any · open
 
 
 ## Being built
 
+- [ ] [[Inbox/ck-1-epic-knights-java|ck-1-epic-knights-java]] · codex-ck-1 · claimed
+- [ ] [[Inbox/ck-2-armour-masks-banners|ck-2-armour-masks-banners]] · codex-ck-2 · claimed
 
 
 ## In review
@@ -35,15 +35,15 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
+- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
-- [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
-- [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
-- [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 - [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
+- [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
+- [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
+- [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 
 
 ## Done
