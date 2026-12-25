@@ -49,7 +49,7 @@ public enum Style {
 
 	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
 	public static final float REACH = 0.4F;
-	/** How much further a spear's thrust carries (a rapier's half as far), for the lunge behind it. */
+	/** How much further a spear's thrust carries (a rapier's and a quarterstaff's half as far), for the lunge behind it. */
 	public static final float LUNGE = 0.5F;
 	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
 
@@ -126,7 +126,7 @@ public enum Style {
 
 	/** How far from the grip a blow of {@code stack} lands (blocks at a player's size). */
 	public float edgeTo(ItemStack stack) {
-		return drawnLength(stack) + REACH + (this == SPEAR ? LUNGE : this == RAPIER ? LUNGE / 2 : 0.0F);
+		return drawnLength(stack) + REACH + (this == SPEAR ? LUNGE : this == RAPIER || this == STAFF ? LUNGE / 2 : 0.0F);
 	}
 
 	/** Each weapon's length as its model draws it in the hand (tools/weapon_lengths.py). */

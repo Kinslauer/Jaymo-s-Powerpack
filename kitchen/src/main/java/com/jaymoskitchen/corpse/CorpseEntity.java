@@ -2841,6 +2841,9 @@ public class CorpseEntity extends Entity {
 		return zombie;
 	}
 
+	/** On a zombie that got up after its body had rotted or been eaten to the bone somewhere (read by Jaymo's Kingdoms). */
+	private static final String BARED_TAG = "jaymoskitchen.bared";
+
 	/** An unburned zombie or skeleton gets back up, empty-handed (its gear was left in the corpse); a player, as a zombie. */
 	private void reanimate(ServerLevel level) {
 		if (kind == CorpseKind.PLAYER) {
@@ -2873,6 +2876,10 @@ public class CorpseEntity extends Entity {
 			}
 			if (kind == CorpseKind.ZOMBIE) {
 				weaken(living, rotted());
+				if (Wear.get(wear(), Wear.BARE) > 0) {
+					// (Kingdoms' RisenBodies: down to the bone somewhere, it gets up as a Starveling)
+					living.addTag(BARED_TAG);
+				}
 			}
 			level.addFreshEntity(living);
 			// (0.5.84) it rises from where it lay, not standing at once
