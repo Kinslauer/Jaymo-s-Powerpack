@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:34). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:35). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -47,6 +47,7 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
+- [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 
 
 ## Done
