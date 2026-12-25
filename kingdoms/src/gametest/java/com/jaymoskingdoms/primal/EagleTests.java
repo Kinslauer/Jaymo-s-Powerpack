@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.primal;
 
+import com.jaymoskingdoms.OpenSky;
 import com.jaymoskingdoms.wild.FedPredators;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;

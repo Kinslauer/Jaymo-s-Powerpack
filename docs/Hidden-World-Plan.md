@@ -58,6 +58,13 @@ Andy's answers (2026-12-23), as built:
 - **Code.** Powers `power/zfighter/solmere/` (`Solmeri`, `SolmereVisitors`, `SolmereDuel`, `SolmereThrone`, `SolmereTalk`) and
   `WallBreak`; Kingdoms `ZFighterFolk#solmeri`, `SolmereShips`; `tools/castle_downloads/cut_ships.py`. Game tests: `SolmeriTests`.
 
+- **The scouts** (Andy, 2026-12-25: "Solmeri have a chance to roll a wakeup, where they are found by solmeri scouts, and flown back to
+  the planet if they so choose. with a letterboxed cutscene"). His answers: one fall in eight for the born blood, in the Overworld and
+  on the far worlds; a short talk, then yes or no; over a shoulder, a 45-second film through the real worlds; set down in the city,
+  and one way. Powers `SolmereScouts`, `ScoutFlight`, client `HomeFlightClient`; Kingdoms `SolmeriScouts` and its three scenes. Settled
+  while building: only someone left for dead, not merely knocked out; found in the open by where they fell; a minute with no answer is a
+  no; logging out on the way ends in the city.
+
 ## 3. Their coming
 Built 2026-12-24 to Andy's answers: Kingdoms' `SolmereConquests` (when, over whom, the fight, holding, tribute, freeing) and
 `SolmereRaidShip` (the steam airship); Powers' `SolmereCampaign` (their bodies and talk, the one who warns) and `SolmereLetter`
