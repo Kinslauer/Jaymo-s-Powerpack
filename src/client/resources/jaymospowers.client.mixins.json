@@ -126,7 +126,7 @@
 		"MeditateAvatarRendererMixin",
 		"MeditateModelFeatureRendererMixin",
 		"TendAvatarRendererMixin",
-		"TendModelFeatureRendererMixin",
+		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "SwingInputMixin", "SwingItemInHandLayerMixin",
 		"DismemberLivingEntityRendererMixin",
 		"DismemberModelFeatureRendererMixin",
 		"DismemberGeoEntityRendererMixin",
