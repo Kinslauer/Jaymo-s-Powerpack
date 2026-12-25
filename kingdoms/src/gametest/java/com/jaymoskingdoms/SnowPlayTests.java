@@ -519,6 +519,7 @@ public final class SnowPlayTests {
 		final Method depth = cryoMove("CryoBlizzard", "depth", ServerLevel.class, Vec3.class, BlockPos.class);
 		final Method start = cryoMove("CryoBlizzard", "start", ServerPlayer.class), end = cryoMove("CryoBlizzard", "end", ServerPlayer.class, boolean.class);
 		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			OpenSky.over(helper, 3);
 			place(helper, caller, 1.5, 3.5);
 			final Vec3 from = caller.position();
 			final int lee = (int) depth.invoke(null, helper.getLevel(), from, helper.absolutePos(new BlockPos(6, 1, 3)));
