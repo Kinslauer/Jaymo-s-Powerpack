@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: hermes-modeller
 from: andy (zombie model, asked YOUTH on Discord)
 asked: 2026-12-07
-claimed_by: 
+claimed_by: claude-cloud
 pr: 
 ---
 
