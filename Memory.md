@@ -1543,3 +1543,30 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ihg-hair-models-2: The TIES part is done and every stand-in tie at lengths 4-5 is now ours.
 - 2026-12-25 ihg-hair-models-2: Still pending are the comb styles and fringes that remain as stand-ins.
 - 2026-12-25 ihg-hair-models-2: A fringe over tied hair of length 6-8 currently uses the length 5 one.
+- 2026-12-25 cleave-port: Cleave's core, clips, trails, and greatsword arrived with #4119.
+- 2026-12-25 cleave-port: Its guard bash was added via #4143.
+- 2026-12-25 cleave-port: Launch, air slash, and slam are cr-7-air-game.
+- 2026-12-25 cr-10-fists-powers: Fists are now a Style where both hands take turns with Finesse.
+- 2026-12-25 cr-10-fists-powers: Boxing stances use specific guards like Arrow Slit, Long Guard, and Bastion.
+- 2026-12-25 cr-10-fists-powers: Powers use core strokes instead of their own, though their guards compile but do nothing yet.
+- 2026-12-25 cr-11-downed-executions: Status is new but blocked until cr-10 merges.
+- 2026-12-25 cr-11-downed-executions: Downed state remains unchanged while Executions rebuilds for the core clips.
+- 2026-12-25 cr-11-downed-executions: Player toughness and the wound system stay intact during this rebuild.
+- 2026-12-25 cr-4-dodge-dash: A dodge module and a dash module were added with their own switches.
+- 2026-12-25 cr-4-dodge-dash: A perfect dodge reward was implemented for blows landing after a late movement.
+- 2026-12-25 cr-4-dodge-dash: The task is blocked until step 3 (#4143) merges.
+- 2026-12-25 cr-5-hit-feel-posture: Hit feel, stagger, and posture modules are built but on hold until cr-4 merges.
+- 2026-12-25 cr-5-hit-feel-posture: Heavy blows ragdoll a broken foe, while unblockable blows use a violet mark.
+- 2026-12-25 cr-5-hit-feel-posture: The freeze must not stop the server's sweep or the drawn blade drifts apart.
+- 2026-12-25 cr-6-strings-within: The task is on hold until cr-5 merges.
+- 2026-12-25 cr-6-strings-within: Strings on Swing define a list of moves where the finisher is always the fourth hit.
+- 2026-12-25 cr-6-strings-within: Weapon forms now follow guards for specific swords, daggers, rapiers, and greatswords.
+- 2026-12-25 cr-7-air-game: Status is new but blocked until cr-6 merges.
+- 2026-12-25 cr-7-air-game: Launch, air slash, and slam modules replace the old cleave-port task.
+- 2026-12-25 cr-7-air-game: Two old faults remain to test: an uppercut carrying the player and a lagging hit box.
+- 2026-12-25 cr-8-npcs: Swing now handles any LivingEntity, clips MCA villagers, and adds a blow line for unarmed monsters.
+- 2026-12-25 cr-8-npcs: Kingdoms' BetterCombatBridge remains a stub needing replacement while NPCs fight as plain vanilla mobs.
+- 2026-12-25 cr-8-npcs: The zombie lunge and Red heavies are pending until this step resolves and far-off fights are measured.
+- 2026-12-25 cr-9-shields: The shield scope defines a real face in space posed by the body's guard line.
+- 2026-12-25 cr-9-shields: Parry and bash are set as distinct switches for shield usage.
+- 2026-12-25 cr-9-shields: The step is blocked pending Andy's decision on whether vanilla shields keep their look or take the new face.
