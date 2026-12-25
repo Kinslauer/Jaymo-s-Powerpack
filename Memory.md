@@ -1540,3 +1540,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 zombie-model: Three zombie bodies from Andy's picks were selected for the team.
 - 2026-12-25 zombie-model: Kingdoms PR 4139 and Kitchen PR 4140 received a rot tag.
 - 2026-12-25 zombie-model: The set is built but not yet played.
+- 2026-12-25 ihg-hair-models-2: The TIES part is done and every stand-in tie at lengths 4-5 is now ours.
+- 2026-12-25 ihg-hair-models-2: Still pending are the comb styles and fringes that remain as stand-ins.
+- 2026-12-25 ihg-hair-models-2: A fringe over tied hair of length 6-8 currently uses the length 5 one.
