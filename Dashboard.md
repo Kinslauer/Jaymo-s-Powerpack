@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-24 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,6 +6,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
+- [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges (both edit Outfits). Not for Andy.
+- [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
+- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
+- [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
+- [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
+- [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
+- [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
@@ -16,12 +23,21 @@ Nothing stuck.
 
 ## On the board
 
-9 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+11 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
+- [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
+- [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
+- [ ] #4112 Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (Powers, 2026-12-25)
+- [ ] #4111 Talking to someone with nothing to say but goodbye no longer crashes the game (Kingdoms, 2026-12-25)
+- [ ] #4108 the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (Powers, Kingdoms, 2026-12-24)
+- [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
+- [ ] #4105 Every symbiote host swings and fights on the tendrils (Powers, 2026-12-24)
+- [ ] #4104 Solmeri blood: lodestones (Powers, Kingdoms, 2026-12-24)
 - [ ] #4102 Perfect dodges pay back stamina, and an optional health bar for the locked foe (Powers, 2026-12-24)
 - [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
 - [ ] #4100 Solmeri blood never takes a power (Powers, Kingdoms, 2026-12-24)
@@ -73,16 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
 - [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
 - [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
-- [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
-- [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
-- [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
-- [ ] #4029 A villager helping with a log takes the last step to it (Kingdoms, 2026-12-23)
-- [ ] #4028 salvage - Deconstruct takes apart more, enchantments onto a book (Powers, 2026-12-23)
-- [ ] #4026 the pillager ship has her guns and crew, and every crew lives aboard (Kingdoms, 2026-12-23)
-- [ ] #4025 Every new world starts on a continent (Kingdoms, 2026-12-23)
-- [ ] #4024 ships' helms at the stern, and Towns and Towers' ships sail (Kingdoms, 2026-12-23)
-- [ ] #4023 No kingdoms on small islands (Kingdoms, 2026-12-23)
-- …and 1672 older ones.
+- …and 1623 older ones.
 
 ## Health
 

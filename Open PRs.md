@@ -1,17 +1,12 @@
 ---
-updated: 2026-12-24 14:55
+updated: 2026-12-25 05:20
 ---
 # Open PRs
 
-2 open, as of 2026-12-24 14:55. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-25 05:20. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3963](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3963) Kitchen: hide the yellow interact box outside right-click and X reach
-- **Branch:** `codex/interact-reach` · **Updated:** 2026-12-22 (2 days ago)
+- **Branch:** `codex/interact-reach` · **Updated:** 2026-12-22 (3 days ago)
 - **Checks:** ✅ 6 passed
 - **Agent:** [[interact-reach]]
-
-## [#4103](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4103) Kingdoms: the server starts again with the new castles in (FrozenLib placement crash)
-- **Branch:** `claude/frozenlib-placement-crash` · **Updated:** 2026-12-24 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note

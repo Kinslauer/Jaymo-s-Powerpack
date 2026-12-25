@@ -1,0 +1,34 @@
+---
+status: blocked
+for: any
+from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
+asked: 2026-12-25
+claimed_by: 
+pr: 
+---
+
+# ck-4: his land, blocks and animals on Mohknee (picks w1, w2, w3)
+
+**Order:** step 4 of 7. ON HOLD till ck-3 merges.
+
+## Scope
+- His five biomes (`BP/biomes`: feudal grasslands, pampas plains, fir forest, frostleaf forest, crimson lily valley)
+  as parts of Mohknee beside the cherry, maple and ginkgo (`blossomland/BlossomWilds`, Mohknee's climate noise), under
+  our own names. His trees, bushes, rocks and fallen logs (`BP/structures/*.mcstructure`, `features`, `feature_rules`)
+  converted to Java features.
+- Blocks: the fir set (log, wood, stripped, planks, slab, stairs, fence, gate, door), dark bamboo, pampas grass and tall
+  pampas grass, his textures. Keep our red spider lilies and stone lanterns (skip his).
+- Animals: the great bear and its cubs (his `bear` entity and `black_bear.geo.json`), new on Mohknee, made to the
+  Blossom animal rules (`BlossomAnimal`); his war horse (`war_horse`, `horse_v3.geo.json`, `textures/entity/horse2`) as
+  the clans' mount (a horse breed riders use). Skip his deer and black bear (we have both). Bear meat if we have none.
+- Lore.md for new places and animals, for Andy's OK.
+
+## For every ck task
+Plan: `Picklists/ChimerasKnights-Plan.md` (live vault). Read its "Permission and its terms" and "Rules for every task"
+first: the repo is public, so never commit his `.mcaddon` files or raw Bedrock folders; our own names for clans and
+bosses (Andy's pick cr3); nothing on the old combat (combat rebuild); one Kingdoms merge at a time; lore in Lore.md for
+Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mcaddon`, `EK-Beta.mcaddon`) or the
+cloud folder `/mnt/project-files/epic-knights-port/source/`.
+
+## Notes
+- 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
