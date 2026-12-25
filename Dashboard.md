@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,12 +23,13 @@ Nothing stuck.
 
 ## On the board
 
-4 waiting for a bot, 3 being built, 4 in review: see [[Kanban]].
+4 waiting for a bot, 2 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
 - [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
@@ -88,8 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
 - [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
 - [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
-- [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
-- …and 1623 older ones.
+- …and 1624 older ones.
 
 ## Health
 
