@@ -5447,3 +5447,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   you can join without updating the server first, and friends can still join with the older one.
 - When it does turn you away, the numbers on that screen are the shared versions, so they can be lower than the mod's own.
 - `shared_version` in gradle.properties, moved by `tools/release.py`. This update itself still needs the server updated once.
+
+## 0.10.17 (2026-12-25): a zombie that rotted to the bone is marked when it gets up (#4140)
+
+- A dead zombie that rotted or was eaten to the bone somewhere, and still gets up as a zombie, carries the tag `jaymoskitchen.bared`, so Jaymo's Kingdoms can raise it as a Starveling. Without Kingdoms (Vanilla+) nothing changes.
+- `CorpseEntity.reanimate`. Built; not played.

@@ -30723,3 +30723,24 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Built; not played. Drawn in every tie at length 8, and some at every length, by running the mod's own model code and
   `HairFit` on posed bodies (standing, walking, running, a fight stance). With two tails, an arm swung far back at a run can
   still pass through the tail on its side.
+
+## 0.25.55 (2026-12-25): our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (#4141)
+
+- **The comb's styles are hair now, not boards** (Andy: "Make them"). Immersive Hair Growth only had flat stand-ins for the
+  comb's styles on straight hair (all four at length 5, the first at 4), all of wavy hair (lengths 3 to 5) and most of afro
+  (all four at 4, the last at 5). On straight and wavy hair they are a full fringe, a side part swept over the brow, combed up
+  and back off the face, and a deep part with a long fringe over one eye. On an afro they are short sides under a round top,
+  picked out wide with coils over the brow, knots all over, and pushed back off the face.
+- **Fringes over tied hair** at straight 4, wavy 4 and 5 and afro 4 are ours too: parted in the middle, swept to one side, or
+  straight across with a lock by each ear; an afro's are piled up, to one side, or across. Longer tied hair wears the
+  length 5 ones.
+- Loose locks sway as the mod's do. The mod's own finished styles and fringes stay as they are.
+- `tools/gen_combed_hair.py` makes the 34 models, on `gen_long_hair.py`'s parts.
+- Left as stand-ins: curly hair, which the mod keeps locked.
+- Built; not played. Drawn in every style, and every fringe over a tie, by running the mod's own model code and `HairFit`
+  (standing for all, and walking, running and a fight stance for some).
+
+## 0.25.56 (2026-12-25): the conquest game test clears its roof away (#4137)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
