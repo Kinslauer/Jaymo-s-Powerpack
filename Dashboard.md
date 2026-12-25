@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 17:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -46,6 +46,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4127 the Brute's raiding axes, Northman furs and skill icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4126 the hunter lodges' medallions show at the neck (Powers, Kingdoms, 2026-12-25)
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
+- [ ] #4122 Gravitas moves fail with the scourge (Powers, Kingdoms, 2026-12-25)
 - [ ] #4120 Gravitas moves grow with the level too (Powers, Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
 - [ ] #4054 Your own golden arms: throws, carrying, ki and a longer pack (Powers, Kingdoms, 2026-12-24)
 - [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
-- [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
-- …and 1636 older ones.
+- …and 1637 older ones.
 
 ## Health
 
