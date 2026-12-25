@@ -10,4 +10,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public interface FreshBlockEntities {
   /** Has the block entity told of its loading before block entities next tick */
   void jaymostinkering$addFresh(BlockEntity blockEntity);
+
+  /**
+   * Forgets a block entity whose chunk unloads before that. A level nobody is in stops ticking its block entities, so
+   * land pre-generated on an empty server would otherwise keep every one of them in memory.
+   */
+  void jaymostinkering$dropFresh(BlockEntity blockEntity);
 }

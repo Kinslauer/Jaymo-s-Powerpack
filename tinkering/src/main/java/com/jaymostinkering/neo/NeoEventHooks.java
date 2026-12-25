@@ -96,6 +96,11 @@ public final class NeoEventHooks {
         ((FreshBlockEntities)level).jaymostinkering$addFresh(blockEntity);
       }
     });
+    ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
+      if (blockEntity instanceof IBlockEntityExtension) {
+        ((FreshBlockEntities)level).jaymostinkering$dropFresh(blockEntity);
+      }
+    });
     ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
       if (entity instanceof FinalizeSpawnEvent.Pending pending) {
         FinalizeSpawnEvent event = pending.jaymostinkering$takePendingFinalize();
