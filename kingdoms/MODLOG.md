@@ -30619,3 +30619,9 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Winning the throne still gives the golden arms, and is still what lets one of another blood have Solmeri-born children. Being born Solmeri doesn't count as a blood woken (disguised dragons, the road's advancement).
 - The three kinds' descriptions say which road wakes you where.
 - `Heritage.FROM_THE_START`, `Heritage.woken`, `RoadLocks.OPEN`; `SolmeriTests.theirBloodIsOpenFromTheStart`. Built; not played.
+
+## 0.25.45 (2026-12-25): Pre-generating a new world can't run the server out of memory (#4110)
+
+- **The server crashed 41 minutes into a new world** with its 6 GB full, while Chunky made the land ahead and nobody was on. Nothing held Chunky back however full the memory got.
+- Pre-generation now pauses once the memory stays over 80% full for 10 seconds, and carries on by itself once it's back to 60%. The server log says when. It still gives way to players waiting on land, as before.
+- `PregenPacing` (`HeapBrake`), with game tests for when it pauses. Not yet run on the Deck.

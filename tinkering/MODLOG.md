@@ -13,3 +13,8 @@ Fabric. What differs from the originals, and what was checked: `PORT.md`. Entrie
 - Other mods can say what goes in a station and what a cast leaves (`com.jaymostinkering.api`), and spare a player from hot
   walls.
 - The first book is crafted, not handed out.
+
+## 0.1.2 (2026-12-25): Land made on an empty server no longer stays in memory (#4110)
+
+- Every smeltery part, casting table and chest of ours in newly made land was kept in memory after its land unloaded, for as long as nobody was in that world. They're let go with the land now.
+- `FreshBlockEntities`, `LevelFreshBlockEntitiesMixin`, `NeoEventHooks`.
