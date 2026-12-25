@@ -8,9 +8,9 @@ kanban-plugin: board
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · for any · open
 - [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · open
 
@@ -29,13 +29,14 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · for any · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · for any · blocked
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · for any · blocked
-- [ ] [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
@@ -47,7 +48,6 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
 - [x] [[Inbox/Done/ck-1-epic-knights-java|ck-1-epic-knights-java]]
 - [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
 - [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
