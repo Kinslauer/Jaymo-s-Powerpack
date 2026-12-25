@@ -83,6 +83,8 @@ His war camps (`japanese_camp`: camp, training range, soldier tents, stable, smi
 (`japanese_castle`: keep, walls, gatehouse; separate from the large fort), the training dummy, steel scrap and molten
 steel, the floating damage numbers entity, the named monk character model (`kageyoshi_the_enlightened`). Asked in the
 cloud thread 2026-12-25.
+**Andy 2026-12-25 (card): "Add camps and castle"**: war camps and the Japanese castle go into ck-5; the training dummy,
+steel scrap/molten steel and damage numbers are skipped. The named monk model is unasked (not built).
 
 ## Order (Inbox tasks)
 
