@@ -194,7 +194,9 @@ public final class SpaceFlightClient {
 				return null;
 			}
 			int x = Math.round((float) (width / 2.0 * (1.0 + nx))), y = Math.round((float) (height / 2.0 * (1.0 - ny)));
-			double across = radius / Math.max(1.0, depth) / tan * height / 2.0;
+			// as big as the world is drawn: nearer than it is, close on it (HighSkyClient.seenTo)
+			double seenDepth = depth * HighSkyClient.seenTo(centre, radius, eye).length() / Math.max(1.0E-3, to.length());
+			double across = radius / Math.max(1.0, seenDepth) / tan * height / 2.0;
 			int half = (int) Mth.clamp(across + 2.0, MARK, height / 3.0);
 			int far = (int) Math.max(0.0, to.length() - radius);
 			return new int[] {x, y, half, far};
