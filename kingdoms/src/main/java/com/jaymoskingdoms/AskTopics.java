@@ -121,6 +121,11 @@ public final class AskTopics {
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.ask.done"), p -> {
 		}));
+		if (OwnWord.friend(player, v)) {
+			// (a friend: where you come from, told without being asked)
+			choices.add(Menus.Choice.of(Component.translatable("story.jaymoskingdoms.own.offer"), p -> OwnWord.ask(p, v,
+				Component.translatable("story.jaymoskingdoms.own.go_on." + v.getRandom().nextInt(OwnWord.LINES)), List.of())));
+		}
 		int follow = Math.min(FOLLOW_UPS, next.size());
 		for (int i = 0; i < follow; i++) {
 			ChatTalk.Topic t = next.get(i);

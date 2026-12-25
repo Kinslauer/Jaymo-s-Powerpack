@@ -952,6 +952,7 @@ public final class Theft {
 		if (w == Weight.HEAVY) {
 			// word of it goes down the King's Roads to the towns beyond
 			CrimeWord.road(level, player, f, cry);
+			PlayerStory.add(player, PlayerStory.Kind.OUTLAW, cry, f);
 		}
 		// (0.7.125) a price on their head (or their mask's)
 		Bounties.crimeBy(player, level, f, w == Weight.HEAVY, cry);

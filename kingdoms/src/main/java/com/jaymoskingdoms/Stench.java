@@ -145,8 +145,12 @@ public final class Stench {
 			boolean green = kind == Heritage.Kind.GOBLIN || kind == Heritage.Kind.ORC;
 			String key = green ? "speech.jaymoskingdoms.stench.green." + player.getRandom().nextInt(GREEN_LINES)
 				: "speech.jaymoskingdoms.stench." + player.getRandom().nextInt(REMARK_LINES);
-			Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
-			Mentions.made(level, speaker, player);
+			Component words = Component.translatable(key);
+			if (Mentions.again(player, words)) {
+				continue;
+			}
+			Speech.sayTo(level, speaker, player, words, Speech.WHITE);
+			Mentions.made(level, speaker, player, words);
 			LastWords.slighted(speaker, player);
 			LAST_REMARK.put(player.getUUID(), now);
 		}
@@ -180,12 +184,18 @@ public final class Stench {
 			return false;
 		}
 		Mob speaker = near.stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElseThrow();
+		String key = prefix + (green(speaker) ? ".green." + player.getRandom().nextInt(green) : "." + player.getRandom().nextInt(lines));
+		Component words = Component.translatable(key);
+		// (Andy's story picks: one limit for every remark together, and never the same words twice in a day)
+		if (!Mentions.may(level, speaker, player) || Mentions.again(player, words)) {
+			return false;
+		}
 		said.put(pair(speaker.getUUID(), who), now);
 		if (said.size() > SAID_BLOOD_MAX) {
 			said.values().removeIf(at -> now - at >= cooldown);
 		}
-		String key = prefix + (green(speaker) ? ".green." + player.getRandom().nextInt(green) : "." + player.getRandom().nextInt(lines));
-		Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
+		Speech.sayTo(level, speaker, player, words, Speech.WHITE);
+		Mentions.made(level, speaker, player, words);
 		LastWords.slighted(speaker, player);
 		return true;
 	}

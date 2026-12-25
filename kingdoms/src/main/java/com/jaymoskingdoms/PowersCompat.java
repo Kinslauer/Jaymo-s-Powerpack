@@ -4822,6 +4822,32 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Scars.fading(ServerPlayer, String, boolean)}. */
+	private static java.lang.invoke.@Nullable MethodHandle fadingScar;
+	private static boolean lookedForFadingScar;
+
+	/** ({@link RopeMarks}) A mark on {@code player}'s skin that isn't for life ({@code kind}: a Powers {@code Scars.Kind} key) is painted, or gone. */
+	static void fadingScar(net.minecraft.server.level.ServerPlayer player, String kind, boolean on) {
+		if (!lookedForFadingScar) {
+			lookedForFadingScar = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					fadingScar = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Scars"), "fading",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, String.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' fading scars (older Powers?)", e);
+				}
+			}
+		}
+		if (fadingScar != null) {
+			try {
+				fadingScar.invoke(player, kind, on);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't mark {}'s skin", player.getScoreboardName(), e);
+			}
+		}
+	}
+
 	/** (0.7.262) Powers' {@code Dismember.regrow(LivingEntity, boolean)}. */
 	private static java.lang.invoke.@Nullable MethodHandle regrow;
 	private static boolean lookedForRegrow;

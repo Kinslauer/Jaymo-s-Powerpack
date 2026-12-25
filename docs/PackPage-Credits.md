@@ -73,6 +73,8 @@ in `MAP-BUILDS-CREDITS.md`.
 > [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight) by baranhan, with their permission.
 > The Gravitas moves of the Solmeri blood (Sonic Punch, Dash, Grab and Carry, Barrage, Lethal Chop, Super Speed, Thunderclap, Sky
 > Breaker) follow the abilities of [Viltrumite](https://www.curseforge.com/minecraft/mc-mods/viltrumite) by baranhan, with their permission.
+> The scourge, the plague that eats the Solmeri's strength, with its blood samples, its concentrate and their pictures, is ported from
+> the same mod's Scourge Virus, with their permission.
 > Thank you, baranhan!
 
 Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for

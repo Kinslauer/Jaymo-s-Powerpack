@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.RisenBodies;
 import com.jaymoskingdoms.RisenLooks;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -21,13 +22,14 @@ import org.jspecify.annotations.Nullable;
  * drowned and other mods' zombies; the future's dead are dressed by Jaymo's Powers, but for a share of its grown zombies
  * left to Tissou's Zombie Pack ({@link TissouPack}). None of these skins is the game's own zombie texture, so nothing a
  * resource pack hangs on that path reaches the present's dead.
+ * Some rose in a body of their own (the Gravebound, the Starveling, the Fallen Soldier): {@link RisenBodyLayer}.
  * Read by mixin.OldDeadSkinMixin and mixin.OldDeadHuskSkinMixin; the eyes that glow are {@link DeadEyes}.
  */
 public final class OldDeadSkins {
 	/** Husk skins (old_dead/husk_n). */
 	public static final int HUSKS = 16;
 	/** A zombie's: stages of rot, and skins of each (old_dead/risen/place/land_stage_variant; gen_old_dead.py's STAGES, VARIANTS). */
-	public static final int STAGES = 3, VARIANTS = 3;
+	public static final int STAGES = RisenBodies.STAGES, VARIANTS = RisenBodies.VARIANTS;
 	/** Of the future's grown zombies, this share are drawn with the game's own zombie texture for Tissou's pack to dress. */
 	static final float TISSOU_SHARE = 0.5F;
 	static final Identifier GAME_ZOMBIE = Identifier.withDefaultNamespace("textures/entity/zombie/zombie.png");
@@ -76,14 +78,16 @@ public final class OldDeadSkins {
 			RisenLooks.Place place = look == null ? RisenLooks.Place.PLAIN : RisenLooks.place(look);
 			RisenLooks.Land land = place.drawn(look == null ? RisenLooks.Land.PLAINS : RisenLooks.land(look));
 			state.setData(SKIN, RISEN[place.ordinal()][land.ordinal()][Math.floorMod(pick, STAGES * VARIANTS)]);
+			RisenBodyLayer.extract(zombie, state, place, land);
 		} else {
 			state.setData(SKIN, HUSK_SKINS[Math.floorMod(pick, HUSKS)]);
+			RisenBodyLayer.extract(zombie, state, RisenLooks.Place.DRIED, RisenLooks.Land.DESERT);
 		}
 	}
 
-	/** Its skin, if it's one of the old dead. */
+	/** Its skin, if it's one of the old dead: its body's own, if it rose in one ({@link RisenBodyLayer}). */
 	public static @Nullable Identifier skin(LivingEntityRenderState state) {
-		return state.getData(SKIN);
+		return RisenBodyLayer.skin(state, state.getData(SKIN));
 	}
 
 	/** (mixin.TissouFutureDeadMixin) The texture it's drawn with: the game's own zombie's for a future zombie left to Tissou's pack. */

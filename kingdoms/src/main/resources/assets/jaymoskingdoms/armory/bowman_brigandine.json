@@ -1,0 +1,23 @@
+{
+  "texture_size": [128, 64],
+  "cloth_texture_size": [16, 16],
+  "cloth_color": 16777215,
+  "pieces": [
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-0.5, -10, -4.6], "size": [1, 1, 9], "uv": [0, 0], "grow": 0.15},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-5, -5.8, -6.2], "size": [10, 2, 2], "uv": [20, 0], "grow": 0.1},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-5, -3.7, -6], "size": [10, 1, 2], "uv": [44, 0], "grow": 0.05},
+    {"slot": "head", "bone": "head", "layer": "main", "pos": [-4.5, -0.5, 0], "size": [9, 1, 4], "uv": [68, 0], "pivot": [0, -3.2, 4.4], "rot": [-0.4189, 0.0, 0.0], "grow": 0.3},
+    {"slot": "chest", "bone": "right_arm", "layer": "main", "pos": [-4.2, -3.2, -2.6], "size": [6, 3, 5], "uv": [94, 0], "grow": 0.55},
+    {"slot": "chest", "bone": "left_arm", "layer": "main", "pos": [-1.8, -3.2, -2.6], "size": [6, 3, 5], "uv": [0, 10], "grow": 0.55},
+    {"slot": "chest", "bone": "right_arm", "layer": "main", "pos": [-4, 0.2, -2.5], "size": [5, 2, 5], "uv": [22, 10], "grow": 0.4},
+    {"slot": "chest", "bone": "left_arm", "layer": "main", "pos": [-1, 0.2, -2.5], "size": [5, 2, 5], "uv": [42, 10], "grow": 0.4},
+    {"slot": "chest", "bone": "left_arm", "layer": "main", "pos": [-1.5, 4.2, -2.5], "size": [5, 5, 5], "uv": [62, 10], "grow": 0.3},
+    {"slot": "chest", "bone": "right_leg", "layer": "main", "pos": [-2.5, -0.8, -2.5], "size": [5, 5, 5], "uv": [82, 10], "grow": 0.45},
+    {"slot": "chest", "bone": "left_leg", "layer": "main", "pos": [-2.5, -0.8, -2.5], "size": [5, 5, 5], "uv": [102, 10], "grow": 0.45},
+    {"slot": "chest", "bone": "body", "layer": "main", "pos": [-4, -1.8, -2.4], "size": [8, 2, 5], "uv": [0, 20], "grow": 0.5},
+    {"slot": "legs", "bone": "body", "layer": "main", "pos": [-6.4, 8, -1.6], "size": [2, 7, 3], "uv": [26, 20], "rot": [0.0, 0.0, 0.0], "grow": 0.25},
+    {"slot": "legs", "bone": "body", "layer": "main", "pos": [-6.3, 5.4, -1.6], "size": [2, 3, 3], "uv": [36, 20], "grow": 0.05},
+    {"slot": "legs", "bone": "right_leg", "layer": "main", "pos": [-2, 4.6, -3.3], "size": [4, 3, 1], "uv": [46, 20], "grow": 0.15},
+    {"slot": "legs", "bone": "left_leg", "layer": "main", "pos": [-2, 4.6, -3.3], "size": [4, 3, 1], "uv": [56, 20], "grow": 0.15}
+  ]
+}

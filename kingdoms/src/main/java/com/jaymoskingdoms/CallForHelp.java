@@ -1,5 +1,9 @@
 package com.jaymoskingdoms;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import com.mojang.serialization.Codec;
 import com.jaymoskingdoms.money.Money;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -54,6 +58,7 @@ import org.jspecify.annotations.Nullable;
  * realm ({@link Captives#indebt}); travellers, the reward, taken on the spot. If they lose (all of them down), the camp
  * is angry and you're beaten for it.</li>
  * </ul>
+ * A realm told where a camp is by one who got away marches on it ({@link #march}); that is saved, on whoever told it.
  * Rescues, words and patrols aren't saved: after a restart those called men that are left go home (they vanish when loaded).
  */
 final class CallForHelp {
@@ -121,6 +126,8 @@ final class CallForHelp {
 		final Map<UUID, Home> homes = new HashMap<>();
 		final long started;
 		boolean roused;
+		/** A realm's march on a camp it was told of ({@link #march}). */
+		boolean told;
 		/** Over: the men going home ({@link #home}, set) or gone. */
 		@Nullable BlockPos home;
 		long endedAt;
@@ -138,9 +145,22 @@ final class CallForHelp {
 	private record Home(@Nullable BlockPos at, int radius) {
 	}
 
-	/** A caravan's word of a captive, on its way to realm {@code realm}: due at {@code at}. */
-	private record Word(int camp, int realm, UUID caller, long at, long lapse) {
+	/**
+	 * A caravan's word of a captive, on its way to realm {@code realm}: due at {@code at}. {@code told}: one who got away told its
+	 * guards where the camp is ({@link #march}), and it goes whether or not anyone is still in its chains.
+	 */
+	private record Word(int camp, int realm, UUID caller, long at, long lapse, boolean told) {
 	}
+
+	/** On whoever told a realm's guards where a camp is: camp, realm, when they set out and by when they've been (game time). Saved, so a restart doesn't undo it. */
+	private static final AttachmentType<List<Long>> MARCH = AttachmentRegistry.create(JaymosKingdoms.id("camp_march"),
+		builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
+	/** The guards are on the camp this long after they're told, wait about a day for you to be there, and come in this number. */
+	static final int MARCH_LEAST = 12000, MARCH_MOST = 20000, MARCH_FEW = 6, MARCH_MANY = 8;
+	/** With nobody there to see it: the chance they beat the camp, and the share of its fighters it loses then. */
+	static final float MARCH_WON = 0.65F, MARCH_FALLEN = 0.5F;
+	/** The realm's thanks when a camp someone told it of is beaten with them there (reputation). */
+	static final int MARCH_REP = 40;
 
 	/** Travellers asked what it's worth to them, waiting on {@code player}'s promise until {@code until}. */
 	private record Asked(int camp, List<UUID> who, long until) {
@@ -174,6 +194,8 @@ final class CallForHelp {
 	}
 
 	static void register() {
+		JaymosKingdoms.LOGGER.debug("camp march attachment: {}", MARCH);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> marching(handler.player));
 		ServerTickEvents.END_SERVER_TICK.register(CallForHelp::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Worker w && (RESCUE_TASK.equals(w.task()) || PATROL_TASK.equals(w.task())) && !ours(entity.getUUID())) {
@@ -295,7 +317,7 @@ final class CallForHelp {
 			} else {
 				Speech.say(level, captain, Component.translatable("speech.jaymoskingdoms.rescue.word.realm." + random.nextInt(LINES), realm.name()), Speech.YELLOW, SHOUT_HEARD);
 				WORDS.removeIf(w -> w.camp() == camp && w.caller().equals(player.getUUID()));
-				WORDS.add(new Word(camp, realm.id(), player.getUUID(), now + WORD_LEAST + random.nextInt(WORD_MOST - WORD_LEAST), now + WORD_LAPSE));
+				WORDS.add(new Word(camp, realm.id(), player.getUUID(), now + WORD_LEAST + random.nextInt(WORD_MOST - WORD_LEAST), now + WORD_LAPSE, false));
 			}
 			return;
 		}
@@ -515,6 +537,14 @@ final class CallForHelp {
 		}
 		// (you owe them)
 		Faction f = r.faction >= 0 ? Factions.get(server, r.faction) : null;
+		if (r.told) {
+			// (their own quarrel, and you showed them the way: nothing owed)
+			if (f != null) {
+				Reputation.change(caller, f, MARCH_REP);
+			}
+			say(level, captain, "march.won." + random.nextInt(LINES), Speech.GOLD);
+			return;
+		}
 		switch (r.kind) {
 			case GUARDS, CARAVAN -> {
 				if (f != null && (f.type().isRealm() || f.type() == FactionType.VILLAGE)) {
@@ -619,7 +649,15 @@ final class CallForHelp {
 				continue;
 			}
 			ServerPlayer caller = server.getPlayerList().getPlayer(w.caller());
-			if (now > w.lapse() || caller != null && (!StoryHard.shackled(caller) || StoryHard.shackleCamp(caller) != w.camp())) {
+			if (w.told() && now > w.lapse()) {
+				it.remove();
+				if (caller != null) {
+					caller.removeAttached(MARCH);
+				}
+				unseen(level, w, caller);
+				continue;
+			}
+			if (!w.told() && now > w.lapse() || !w.told() && caller != null && (!StoryHard.shackled(caller) || StoryHard.shackleCamp(caller) != w.camp())) {
 				// (too late, or they're out of those chains already)
 				it.remove();
 				continue;
@@ -630,6 +668,9 @@ final class CallForHelp {
 			Faction realm = Factions.get(server, w.realm());
 			if (realm == null || realm.fallen() || hates(caller, realm)) {
 				it.remove();
+				if (w.told()) {
+					caller.removeAttached(MARCH);
+				}
 				continue;
 			}
 			BlockPos center = center(server, w.camp());
@@ -642,7 +683,10 @@ final class CallForHelp {
 			}
 			it.remove();
 			RandomSource random = level.getRandom();
-			int size = SENT_LEAST + random.nextInt(SENT_MOST - SENT_LEAST + 1);
+			if (w.told()) {
+				caller.removeAttached(MARCH);
+			}
+			int size = w.told() ? MARCH_FEW + random.nextInt(MARCH_MANY - MARCH_FEW + 1) : SENT_LEAST + random.nextInt(SENT_MOST - SENT_LEAST + 1);
 			List<Mob> men = new ArrayList<>();
 			for (int i = 0; i < size; i++) {
 				BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
@@ -654,9 +698,70 @@ final class CallForHelp {
 			if (men.isEmpty()) {
 				continue;
 			}
-			say(level, men.getFirst(), "coming.word." + random.nextInt(LINES), Speech.GOLD);
+			say(level, men.getFirst(), (w.told() ? "march." : "coming.word.") + random.nextInt(LINES), Speech.GOLD);
 			start(level, w.camp(), center, Kind.GUARDS, realm.id(), caller, men, Set.copyOf(men.stream().map(Entity::getUUID).toList()), now);
+			RESCUES.get(w.camp()).told = w.told();
 		}
+	}
+
+	// ---- a realm told where a camp is -------------------------------------------------------------------------------------------
+
+	/** Whether {@code realm} could be sent at camp {@code camp} by {@code player}'s word: the camp stands, near enough, and nobody is on the way already. */
+	static boolean mayMarch(MinecraftServer server, ServerPlayer player, int camp, Faction realm) {
+		Faction f = Factions.get(server, camp);
+		return f != null && !f.fallen() && f.type() == FactionType.BARBARIAN && realm.type().isRealm() && !realm.fallen() && !hates(player, realm)
+			&& center(server, camp).distSqr(realm.seat()) <= REALM_REACH * REALM_REACH && !RESCUES.containsKey(camp) && !player.hasAttached(MARCH)
+			&& WORDS.stream().noneMatch(w -> w.camp() == camp);
+	}
+
+	/**
+	 * (Andy's story picks, 2026-12-25: "Guards ask which camp, and act on it") {@code player} told {@code realm}'s guards where camp
+	 * {@code camp} is: they march on it within the day. Be near and you go in with them; if nobody is there to see it, it's settled
+	 * without you ({@link #unseen}).
+	 */
+	static void march(ServerLevel level, ServerPlayer player, int camp, Faction realm) {
+		if (!mayMarch(level.getServer(), player, camp, realm)) {
+			return;
+		}
+		long at = level.getGameTime() + MARCH_LEAST + level.getRandom().nextInt(MARCH_MOST - MARCH_LEAST);
+		WORDS.add(new Word(camp, realm.id(), player.getUUID(), at, at + WORD_LAPSE, true));
+		player.setAttached(MARCH, List.of((long)camp, (long)realm.id(), at, at + WORD_LAPSE));
+		JaymosKingdoms.LOGGER.info("{} will march on camp {}: {} told its guards the way", realm.name(), camp, player.getScoreboardName());
+	}
+
+	/** {@code player} is back: the march their word set off is still on, if a restart forgot it. */
+	private static void marching(ServerPlayer player) {
+		List<Long> m = player.getAttached(MARCH);
+		if (m == null) {
+			return;
+		}
+		if (m.size() != 4) {
+			player.removeAttached(MARCH);
+		} else if (WORDS.stream().noneMatch(w -> w.told() && w.caller().equals(player.getUUID()))) {
+			WORDS.add(new Word(m.get(0).intValue(), m.get(1).intValue(), player.getUUID(), m.get(2), m.get(3), true));
+		}
+	}
+
+	/** The march came and went with nobody near: the camp is short of men after it, or the guards came home without. Their town talks of it. */
+	private static void unseen(ServerLevel level, Word w, @Nullable ServerPlayer caller) {
+		MinecraftServer server = level.getServer();
+		Faction camp = Factions.get(server, w.camp()), realm = Factions.get(server, w.realm());
+		if (camp == null || camp.fallen() || realm == null || realm.fallen()) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		boolean won = random.nextFloat() < MARCH_WON;
+		if (won) {
+			int fallen = Math.round(FieldMusters.fighters(server, camp) * MARCH_FALLEN);
+			int raiders = camp.holdings().count(Folk.BARBARIAN);
+			if (raiders > 1) {
+				Factions.update(server, camp.id(), f -> f.withHoldings(f.holdings().adjust(Folk.BARBARIAN, -Math.min(fallen, raiders - 1))));
+			}
+			FieldMusters.lose(server, camp, fallen);
+		}
+		String talk = "talk.jaymoskingdoms.camp_march." + (won ? "won." : "lost.");
+		Overheard.gossip(server, realm.id(), List.of(Component.translatable(talk + random.nextInt(LINES)), Component.translatable(talk + "reply." + random.nextInt(LINES))));
+		JaymosKingdoms.LOGGER.info("{}'s guards marched on camp {} unseen: {}", realm.name(), w.camp(), won ? "won" : "lost");
 	}
 
 	/** One of {@code f}'s guards, new at {@code at}, on {@code task}: an MCA villager with MCA, else a {@link Folk} guard. */

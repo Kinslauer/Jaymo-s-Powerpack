@@ -188,6 +188,8 @@ public final class Approaches {
 	static final double OVERHEARD_NEAR = 6.0;
 	/** Stranger's questions (each with a warm, a plain and a rude answer, and a reply to each). */
 	static final int QUESTIONS = 8;
+	/** The one that asks if you've come far. */
+	static final int COME_FAR = 4;
 	/** A child's: play tag, are you a knight (you're armoured), can I see your sword (you've one in hand). */
 	static final int CHILD_TAG = 0, CHILD_KNIGHT = 1, CHILD_SWORD = 2;
 
@@ -200,6 +202,8 @@ public final class Approaches {
 		boolean arrived, done;
 		/** (Something personal, with others about) gone aside with you for a private word first ({@link PrivateWords#begin}). */
 		boolean privately;
+		/** A question answered from the player's own story ({@link OwnWord}). */
+		boolean own;
 		/** Which opening (or question, or child's game) it is. */
 		int variant;
 		/** What they said on arriving (shown again on the answer screen); (0.6.2) what more they'd say if asked, and its colour. */
@@ -987,7 +991,14 @@ public final class Approaches {
 	/** Fixes what this approach will be about in particular: which opening, question, bargain or enemy. */
 	private static void prepare(ServerLevel level, Approach a, ServerPlayer player, Faction f, RandomSource random) {
 		switch (a.topic) {
-			case QUESTION -> a.variant = random.nextInt(QUESTIONS);
+			case QUESTION -> {
+				a.variant = random.nextInt(QUESTIONS);
+				// (Andy's story picks, 2026-12-25) where you come from, asked till they've been told ({@link OwnWord})
+				a.own = OwnWord.canTell(player, a.mob) && (a.variant == COME_FAR || random.nextFloat() < OwnWord.ASK_CHANCE);
+				if (a.own) {
+					a.variant = COME_FAR;
+				}
+			}
 			case CHILD -> {
 				List<Integer> games = new ArrayList<>(List.of(CHILD_TAG));
 				// (0.7.20 a child who can't make you understand just plays tag)
@@ -1132,6 +1143,10 @@ public final class Approaches {
 				if (said == null) {
 					// (0.7.109) what they saw another player do
 					said = Recollections.gossip(a.mob, player, level.getRandom());
+				}
+				if (said == null) {
+					// someone who died, and what they did (PastLives)
+					said = PastLives.gossip(level, a.mob);
 				}
 				if (said == null) {
 					// the fairy people and the Rubber-folk, each on the other
@@ -1348,7 +1363,8 @@ public final class Approaches {
 				}
 				yield halt;
 			}
-			case QUESTION -> List.of(new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".warm"), true),
+			case QUESTION -> a.own ? OwnWord.answers(player, a.mob).stream().map(s -> new Option(OwnWord.label(player, s), true)).toList()
+				: List.of(new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".warm"), true),
 				new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".plain"), true),
 				new Option(Component.translatable("talk.jaymoskingdoms.question." + a.variant + ".rude"), true));
 			case HUNGRY -> List.of(new Option(Component.translatable(k + "give"), !food(player).isEmpty()), new Option(Component.translatable(k + "refuse"), true));
@@ -1531,6 +1547,12 @@ public final class Approaches {
 				}
 			}
 			case QUESTION -> {
+				if (a.own) {
+					List<String> own = OwnWord.answers(player, a.mob);
+					String said = own.get(Math.clamp(option, 0, own.size() - 1));
+					tell(level, a, OwnWord.told(player, a.mob, said), Speech.WHITE);
+					return;
+				}
 				String tone = option == 0 ? "warm" : option == 1 ? "plain" : "rude";
 				if (option == 0) {
 					McaCompat.hearts(a.mob, player, WARM_HEARTS);
