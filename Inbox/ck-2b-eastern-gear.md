@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: 
-pr: 
+pr: 4162
 ---
 
 # ck-2b: the eastern gear and medieval extras from his Bedrock Epic Knights (pick e5)
