@@ -42,13 +42,13 @@ public final class RisenBodiesTests {
 		check(helper, zombie.hurtServer(level, shot, 1.0F), "a shot from the front lands");
 		zombie.setYBodyRot(180.0F);
 		for (int i = 0; i < RisenBodies.LID_BLOWS; i++) {
-			zombie.invulnerableTime = 0;
+			zombie.setInvulnerableTime(0);
 			final float before = zombie.getHealth();
 			check(helper, RisenBodies.lidOn(zombie), "the lid is still on");
 			check(helper, !zombie.hurtServer(level, shot, 1.0F) && zombie.getHealth() == before, "the lid stops a shot from behind");
 		}
 		check(helper, !RisenBodies.lidOn(zombie), "the last blow breaks it off");
-		zombie.invulnerableTime = 0;
+		zombie.setInvulnerableTime(0);
 		check(helper, zombie.hurtServer(level, shot, 1.0F), "and the next lands");
 		helper.succeed();
 	}
