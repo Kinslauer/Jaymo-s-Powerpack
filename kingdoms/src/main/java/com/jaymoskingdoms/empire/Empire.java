@@ -106,6 +106,7 @@ public final class Empire {
 
 	/** The Ender Dragon has died: a Dragon Heart for every player near it, and Draco lit for them. */
 	static void dragonFell(ServerLevel level, EnderDragon dragon) {
+		com.jaymoskingdoms.PassingLines.dragonFell(level.getServer());
 		List<ServerPlayer> near = new ArrayList<>();
 		for (ServerPlayer p : level.players()) {
 			if (p.isAlive() && !p.isSpectator() && p.distanceToSqr(dragon) < HEART_RANGE * HEART_RANGE) {

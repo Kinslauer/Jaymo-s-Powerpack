@@ -91,6 +91,8 @@ public final class SolmereConquestsTests {
 		final Vec3 seat = Vec3.atBottomCenterOf(front);
 		SolmeriTests.awake(level, front, 5, true);
 		final PathfinderMob ruler = villager(level, seat.add(2.0, 0.0, 2.0));
+		// (a stray blow in the fight over the court killed them now and then, and the dead don't kneel)
+		ruler.setPermanentlyInvulnerable(true);
 		final Faction[] of = {null};
 		final ServerPlayer visitor = SolmeriTests.visitor(helper, new Vec3(12.5, up + 1, 12.5));
 		visitor.setPermanentlyInvulnerable(true);
@@ -183,6 +185,9 @@ public final class SolmereConquestsTests {
 			ruler.discard();
 			visitor.discard();
 			SolmeriTests.awake(level, front, 5, false);
+			// (its roof goes too, and what the realm dug and built up there: the next test has this plot, and one that asks what is over it,
+			// as the Blizzard's drifts do, would find it)
+			OpenSky.over(helper);
 		});
 		inTurn(helper, steps, new int[1]);
 	}

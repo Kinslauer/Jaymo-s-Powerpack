@@ -691,6 +691,9 @@ public final class LifeStory {
 				Answer.raised("sunpriests", Items.GLOWSTONE_DUST, Stats.Stat.GRIT, false).onlyBorn(Heritage.Kind.DAWNBORN),
 				// (0.7.490) the pack that raised a beastfolk
 				Answer.raised("pack", Items.BONE, Stats.Stat.AGILITY, false).onlyBorn(Heritage.Kind.BEASTFOLK),
+				// (Andy, 2026-12-24) a Solmeri carried down to light ground: the one who carried them and stayed, or old kin of the blood that stayed
+				Answer.raised("carrier", Items.GOLDEN_SWORD, Stats.Stat.MIGHT, false).onlyBorn(Heritage.Kind.SOLMERI),
+				Answer.raised("sleeves", Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.SOLMERI),
 				Answer.raised("foundling", Items.STRING, null, false)));
 			CHILDHOOD.answers.addAll(List.of(
 				Answer.child("roofs", Items.FEATHER, Stats.Stat.AGILITY, "gravity", "skymarked", "blossomkin", "moonpale", "starlit", "avian", "sprite", "wraith"),
@@ -724,17 +727,20 @@ public final class LifeStory {
 				// (class trees, Andy's page note) no calling yet: a class is learned later from one of its teachers
 				Answer.youth("drifted", Items.STRING, null)));
 			TURN.answers.addAll(List.of(
-				Answer.turn("bite", Items.SPIDER_EYE, "web"),
-				Answer.turn("weapon", Items.IRON_SWORD, "arsenal"),
-				Answer.turn("fall", Items.FEATHER, "gravity"),
-				Answer.turn("storm", Items.WIND_CHARGE, "wind"),
-				Answer.turn("clock", Items.CLOCK, "chrono"),
-				Answer.turn("bell", Items.BELL, "resonance"),
-				Answer.turn("sea", Items.NAUTILUS_SHELL, "darktide"),
-				Answer.turn("fists", Items.LEATHER, "zfighter"),
-				Answer.turn("smoke", Items.CAMPFIRE, "smoke"),
-				Answer.turn("blizzard", Items.POWDER_SNOW_BUCKET, "cryo"),
-				Answer.turn(FATE, Items.ENDER_EYE, FATE)));
+				Answer.turn("bite", Items.SPIDER_EYE, "web").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("weapon", Items.IRON_SWORD, "arsenal").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("fall", Items.FEATHER, "gravity").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("storm", Items.WIND_CHARGE, "wind").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("clock", Items.CLOCK, "chrono").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("bell", Items.BELL, "resonance").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("sea", Items.NAUTILUS_SHELL, "darktide").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("fists", Items.LEATHER, "zfighter").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("smoke", Items.CAMPFIRE, "smoke").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("blizzard", Items.POWDER_SNOW_BUCKET, "cryo").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn(FATE, Items.ENDER_EYE, FATE).notBorn(Heritage.Kind.SOLMERI),
+				// (Andy, 2026-12-24) nothing other folk call a power ever comes to the Solmeri blood (Powers' HeavyBlood): their one
+				// answer here is that nothing came, and that they never missed it
+				Answer.turn("nothing", Items.GOLD_INGOT, "").onlyBorn(Heritage.Kind.SOLMERI)));
 			ROAD.answers.addAll(List.of(
 				Answer.road(Start.CITY, Items.GOLD_NUGGET),
 				Answer.road(Start.BANISHED, Items.BARRIER),
@@ -746,7 +752,9 @@ public final class LifeStory {
 				Answer.road(Start.MONOLITH, Items.CHISELED_STONE_BRICKS),
 				Answer.road(Start.WILD, Items.COMPASS),
 				Answer.road(Start.SKYFALL, Items.AMETHYST_SHARD),
-				Answer.road(Start.TIMELOST, Items.RECOVERY_COMPASS),
+				// (Andy, 2026-12-24) no power comes to the Solmeri blood, so not the roads that wake one: Chrono at once, an android's ki, the
+				// moon's ki to breathe by
+				Answer.road(Start.TIMELOST, Items.RECOVERY_COMPASS).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.BURNED, Items.CHARCOAL),
 				Answer.road(Start.SNOWED, Items.LANTERN),
 				Answer.road(Start.CAPTIVE, Items.LEAD),
@@ -764,10 +772,10 @@ public final class LifeStory {
 				Answer.road(Start.PUP, Items.BONE),
 				Answer.road(Start.NOBODIES, Items.WOODEN_SWORD),
 				Answer.road(Start.LAB, Items.BREWING_STAND),
-				Answer.road(Start.ANDROID, Items.IRON_INGOT),
+				Answer.road(Start.ANDROID, Items.IRON_INGOT).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.MOON_CURSED, Items.GHAST_TEAR),
 				Answer.road(Start.BITTEN, Items.FERMENTED_SPIDER_EYE),
-				Answer.road(Start.MOON, Items.END_STONE),
+				Answer.road(Start.MOON, Items.END_STONE).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.VERDANT, Items.VINE),
 				Answer.road(Start.RUSTFALL, Items.RAW_IRON),
 				Answer.road(Start.MAW, Items.CRYING_OBSIDIAN),
@@ -1183,6 +1191,7 @@ public final class LifeStory {
 
 	static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::hunt);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> huntedStill(server, handler.player));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::nobleTitles);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HUNTS.clear();
@@ -2222,6 +2231,9 @@ public final class LifeStory {
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player)
 			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id()
 			: landed == Start.HONOR_SQUIRE && HonorCity.realm(player.level().getServer()) instanceof Faction city ? city.id() : -1);
+		if (landed == Start.CAPTIVE) {
+			RopeMarks.slipped(player, hunt != null ? hunt.camp() : -1, false);
+		}
 		// (Andy's pick, 2026-12-08) chained, an escaped captive or in the cells: old wounds, already bandaged and healing
 		CaptiveCare.oldWounds(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player) : -1, roadRealm);
@@ -2626,7 +2638,7 @@ public final class LifeStory {
 					place = camp.seat();
 					to = by.to();
 					if (to != null) {
-						HUNTS.put(player.getUUID(), new Hunt(camp.id(), server.getTickCount() + HUNT_TICKS));
+						hunted(server, player, camp.id());
 						// (Andy's survival picks, 2026-12-21: "The escape is always at night") the camp's sleepers don't join the
 						// hunt, and the dark hides one crouched (CampChase#hidden)
 						StoryBegin.wakeAtNight(player);
@@ -2977,7 +2989,7 @@ public final class LifeStory {
 			to = null;
 			place = null;
 			StoryHomes.clear(player);
-			HUNTS.remove(player.getUUID());
+			endHunt(player);
 		}
 		Start landed = start;
 		// (Deck crash 2026-11-13 10:12) the land the start looked at isn't made yet: it's made in the background while they
@@ -2993,7 +3005,7 @@ public final class LifeStory {
 			// player chooses it (the skip load button, StoryBegin); looked for again from a new point (Departure#elsewhere)
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) found no place: none in reach of {}, {}", player.getName().getString(), start, spawn.getX(), spawn.getZ());
 			StoryHomes.clear(player);
-			HUNTS.remove(player.getUUID());
+			endHunt(player);
 			return null;
 		}
 		if (to == null) {
@@ -4650,12 +4662,15 @@ public final class LifeStory {
 	private record Hunt(int camp, long until) {
 	}
 
-	/** Who's being hunted by the camp they escaped (kept only while the server runs: a day is short). */
+	/** On a hunted player: the camp, and the game time it gives up. Saved, so a restart doesn't call the camp off ({@link #huntedStill}). */
+	private static final AttachmentType<List<Long>> HUNTED = AttachmentRegistry.create(JaymosKingdoms.id("story_hunted"),
+		builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
+	/** Who's being hunted by the camp they escaped, while the server runs. */
 	private static final java.util.Map<java.util.UUID, Hunt> HUNTS = new java.util.HashMap<>();
 
 	/** (0.7.412) {@code player} slipped their shackles: camp {@code camp} hunts them from now for the day. */
 	static void startHunt(MinecraftServer server, ServerPlayer player, int camp) {
-		HUNTS.put(player.getUUID(), new Hunt(camp, server.getTickCount() + HUNT_TICKS));
+		hunted(server, player, camp);
 		// ((Andy, 2026-12-03) and a tracking party sets out on their trail, the watch beast leading: CampChase)
 		CampChase.start(player, camp);
 	}
@@ -4663,6 +4678,27 @@ public final class LifeStory {
 	/** {@code player}'s camp gives up hunting them (its trackers went home: {@link CampChase}). */
 	static void endHunt(ServerPlayer player) {
 		HUNTS.remove(player.getUUID());
+		player.removeAttached(HUNTED);
+	}
+
+	/** Camp {@code camp} is out to get {@code player} back, from now for the day. */
+	private static void hunted(MinecraftServer server, ServerPlayer player, int camp) {
+		HUNTS.put(player.getUUID(), new Hunt(camp, server.getTickCount() + HUNT_TICKS));
+		player.setAttached(HUNTED, List.of((long)camp, player.level().getGameTime() + HUNT_TICKS));
+	}
+
+	/** {@code player} is back (from a restart, or having left): their camp takes up the hunt it hadn't given up. */
+	private static void huntedStill(MinecraftServer server, ServerPlayer player) {
+		List<Long> hunt = player.getAttached(HUNTED);
+		if (hunt == null || hunt.size() != 2 || HUNTS.containsKey(player.getUUID())) {
+			return;
+		}
+		long left = hunt.get(1) - player.level().getGameTime();
+		if (left <= 0L || left > HUNT_TICKS) {
+			player.removeAttached(HUNTED);
+			return;
+		}
+		HUNTS.put(player.getUUID(), new Hunt(hunt.get(0).intValue(), server.getTickCount() + left));
 	}
 
 	/**
@@ -4821,6 +4857,8 @@ public final class LifeStory {
 		}
 		// the old life's face, offered to keep as a doppelganger and marked for those who knew it, before anything is unmade
 		Doppelgangers.lifeEnds(player);
+		// what they did is a tale from now on, with no name to it
+		PastLives.lifeOver(player);
 		Skills.refresh(player);
 		// the old life's companions live on, lost (docs/Pawn-Plan.md H3); before MCA forgets who they followed
 		Masterless.forsaken(player);

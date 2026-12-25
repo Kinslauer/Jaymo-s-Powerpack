@@ -59,8 +59,8 @@ import org.jspecify.annotations.Nullable;
  * its gems and glyph stones, its enchantments and its wear. Pieces that aren't forged still take glyph stones and gems
  * ({@link GlyphStones}): an adept piece one, a master piece two ({@link #SOCKETS}).
  * <p>
- * Their pictures and worn layers are placeholders from {@code tools/gen_hunter_lodges.py}, until the rpg-classes-models pass
- * draws them.
+ * Their pictures, worn layers and raised pieces (drawn by the client's {@code ArmoryLayer}) come from
+ * {@code tools/rpg_art/lodges.py}.
  */
 public final class LodgeArmour {
 	/** A grade of lodge armour. */

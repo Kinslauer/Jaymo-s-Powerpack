@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/fire_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/iron_fire_staff"
+  }
+}

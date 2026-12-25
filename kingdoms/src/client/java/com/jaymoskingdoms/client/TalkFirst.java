@@ -207,8 +207,17 @@ public final class TalkFirst {
 		return "ask";
 	}
 
-	/** (Andy's pick t8) A spoke's colour: its tree's. */
+	/**
+	 * (Andy's pick t8) A spoke's colour: its tree's. (Andy 2026-12-25) The positive simple reply is plain, the negative one
+	 * red, wherever they stand.
+	 */
 	public static int accent(String spoke) {
+		if (Replies.negative(spoke)) {
+			return TreeWheel.NO;
+		}
+		if (Replies.simpleReply(spoke)) {
+			return 0;
+		}
 		if (spoke.startsWith(TREE)) {
 			return treeAccent(spoke.substring(TREE.length()));
 		}
@@ -581,9 +590,18 @@ public final class TalkFirst {
 			for (int option : AskHails.answers(v.getId())) {
 				items.add(ANSWER + option);
 			}
-			if (!special(v) && !Replies.NONE.equals(topic())) {
-				// (Andy 2026-12-17) not to their answer to your last reply: there's nothing new in it to answer
-				items.add(Replies.answer(topic()));
+			String topic = topic();
+			// (Andy 2026-12-25) the two simple replies, first on the first list; never to the Judge, the Keeper or a master
+			// (their own trimmed talk), nor to words in a tongue you don't know (a shrug answers those)
+			boolean simple = !special(v) && !Replies.FOREIGN.equals(topic);
+			if (!special(v) && !Replies.NONE.equals(topic) && !Replies.GIFT.equals(topic)) {
+				// (Andy 2026-12-17) not to their answer to your last reply: there's nothing new in it to answer; (Andy 2026-12-25)
+				// nor to a gift, which the simple thank-you answers
+				items.add(Replies.answer(topic));
+			}
+			if (simple && said != null) {
+				// (Andy 2026-12-25, pick r1) Say that again, last in Reply
+				items.add(Replies.answer(Replies.AGAIN));
 			}
 			for (AbstractWidget w : page) {
 				if (w.active) {
@@ -626,8 +644,13 @@ public final class TalkFirst {
 				openTree = null;
 				out.clear();
 			}
-			// the first ring: the trees (one with a single option shows it in its place), Quests, and Leave in the middle
+			// the first ring: the two simple replies (Andy 2026-12-25, pick p1), then the trees (one with a single option shows it
+			// in its place), Quests, and Leave in the middle
 			rootRing = true;
+			if (simple) {
+				out.add(Replies.simpleAnswer(topic, true));
+				out.add(Replies.simpleAnswer(topic, false));
+			}
 			for (String tree : TREES) {
 				List<String> in = entries(tree, items);
 				if (in.size() == 1) {
@@ -679,10 +702,19 @@ public final class TalkFirst {
 		List<String> out = new ArrayList<>();
 		for (String part : TREE_PARTS.get(tree)) {
 			if (part.equals(tree)) {
+				String again = null;
 				for (String item : items) {
 					if (topicOf(item).equals(part)) {
-						out.add(item);
+						if (item.equals(Replies.answer(Replies.AGAIN))) {
+							again = item;
+						} else {
+							out.add(item);
+						}
 					}
+				}
+				if (again != null) {
+					// (Andy's pick r1) Say that again last in Reply
+					out.add(again);
 				}
 				continue;
 			}
@@ -733,6 +765,8 @@ public final class TalkFirst {
 		if (line == null) {
 			return Replies.GENERAL;
 		}
+		// (a line said again with a sigh round it is still the line it was: Replies#again)
+		line = Replies.unwrapAgain(line);
 		if (line != topicOf || topic == null) {
 			TranslatableContents tc = translatable(line, 0);
 			topic = Replies.topicOf(tc == null ? null : key(tc), line.getString());

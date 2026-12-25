@@ -58,5 +58,6 @@
   "gravitas.jaymospowers.lode_field": "Field",
   "gravitas.jaymospowers.lode_field.desc": "Hold it: arrows that come near turn round and fly back at whoever shot them.",
   "gravitas.jaymospowers.lode_field.grown": "Bastion Field",
-  "gravitas.jaymospowers.lode_field.grown.desc": "Hold it: arrows that come near fly back at their shooter, faster, and whoever wears iron is pushed out of it."
+  "gravitas.jaymospowers.lode_field.grown.desc": "Hold it: arrows that come near fly back at their shooter, faster, and whoever wears iron is pushed out of it.",
+  "message.jaymospowers.gravitas.failing": "The gold won't come. Something in your blood is eating it."
 }

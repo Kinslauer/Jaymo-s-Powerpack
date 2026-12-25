@@ -51,6 +51,11 @@ final class HairFit {
 	private static final float REACH = 1.2F;
 	/** The most the hair is pushed off a limb (pixels): further than this and a cell would stretch across the scene. */
 	private static final float MOST_PUSH = 6.0F;
+	/**
+	 * How far off an arm's near side hair is always pushed past it (pixels), and how far off is too far to push it at all:
+	 * between the two the push fades out ({@link #pastArm}).
+	 */
+	private static final float ARM_PUSH = 3.5F, ARM_LOST = 7.0F;
 	/** The furthest the hair swings out to clear the legs (radians), in steps of {@link #SWING_STEP}. */
 	private static final float MOST_SWING = (float) Math.toRadians(40.0), SWING_STEP = (float) Math.toRadians(4.0);
 	/** How much of a limb the hair may still overlap after a swing (pixels): the push takes care of that much. */
@@ -783,11 +788,20 @@ final class HairFit {
 			float in = arm == RIGHT_ARM ? 1.0F : -1.0F;
 			float by = frame.clear(arm, p[0], p[1], p[2], true, in);
 			if (by > 0.0F && by < behind) {
-				p[0] += Math.min(by, MOST_PUSH) * in;
+				p[0] += pastArm(by) * in;
 			} else {
-				p[2] += Math.min(behind, MOST_PUSH) * sign;
+				p[2] += pastArm(behind) * sign;
 			}
 		}
+	}
+
+	/**
+	 * How far hair {@code far} pixels from clearing an arm is pushed. An arm held out in front (a guard, a grab) can't be
+	 * gone round: hair pushed part of the way along it stood out in a spike before the face. Such hair hangs on down behind
+	 * the arm instead; the push fades rather than stops, so an arm coming up doesn't make it jump.
+	 */
+	private static float pastArm(float far) {
+		return far <= ARM_PUSH ? far : ARM_PUSH * Math.max(0.0F, (ARM_LOST - far) / (ARM_LOST - ARM_PUSH));
 	}
 
 	private static boolean lowEnd;

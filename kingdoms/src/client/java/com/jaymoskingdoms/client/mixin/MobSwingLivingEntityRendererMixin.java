@@ -89,6 +89,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.GolemGearLayer.extract(entity, state);
 		// and an NPC archer's quiver (Sidearms)
 		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
+		// a skeleton with a body of its own (BoneBodies)
+		com.jaymoskingdoms.client.BoneBodyLayer.extract(entity, state);
 		// a drummer's drum (Drummers)
 		com.jaymoskingdoms.client.WaistDrum.extract(entity, state);
 		// (0.7.641) a stake in a vampire

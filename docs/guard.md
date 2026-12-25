@@ -1,5 +1,10 @@
 # The guard and the parry (Powers 0.17.67)
 
+> **Replaced 2026-12-25.** The old fight was taken out (#4118) and the guard rebuilt on the new core: `fight/Guard`,
+> `fight/GuardStance`, `client/fight/GuardClient`, `client/fight/GuardView`. A blow is stopped only where it meets the
+> guarding weapon, a parry is a blow met in the first 8 ticks of the raise, and the five guards are five places the weapon
+> can be. What follows is the history of the old one; none of its classes are left.
+
 Andy (2026-10-27): "https://www.curseforge.com/minecraft/mc-mods/mallard-guard can we incorporate this? I want parries
 to be more possible than the system we have, and make combat more dynamic now that we have lockons. Its getting closer
 to epic fight mod."

@@ -25,9 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Andy: "skeletons should carry tattered quivers". Every bow skeleton (skeleton, stray, bogged, parched) wears a
- * {@link MobAmmo#TATTERED_QUIVER} slung across its back, arrows over the shoulder; how many it has left is
- * {@link MobAmmo}'s count.
+ * Andy: "skeletons should carry tattered quivers". Some bow skeletons (skeleton, stray, bogged, parched) wear a
+ * {@link MobAmmo#TATTERED_QUIVER} slung across their backs, arrows over the shoulder ({@link MobAmmo#wearsQuiver}).
  * <p>NPC archers too (Andy, 2026-11-27: "you should be able to see what npcs have equipped"; "we have actual quivers they can
  * wear"): a guard, camp fighter or villager with a bow or crossbow and arrows left wears a real quiver, the one the server
  * says ({@link Sidearms#QUIVER}, synced), over the left shoulder, clear of a bow slung across the right.
@@ -39,11 +38,13 @@ public final class QuiverLayer {
 	static final float ACROSS = 0.0F, DOWN = 5.5F, OUT = 2.6F, SIZE = 0.75F, SLANT = 0.0F;
 	/** An NPC archer's: over the left shoulder (model pixels across, to the body's left), tipped out a little (degrees). */
 	static final float NPC_ACROSS = 2.0F, NPC_SLANT = 15.0F;
+	/** How much further out it sits over a hide on the back ({@link BoneBodyLayer#cloaked}). */
+	static final float CLOAK = 2.0F;
 
 	/** On an NPC archer's render state: the quiver it wears ({@link #extract}). */
 	static final RenderStateDataKey<ItemStack> WORN = RenderStateDataKey.create(() -> "jaymoskingdoms:npc_quiver");
-	/** On a bow skeleton's render state: true once its quiver has been broken off its back. */
-	static final RenderStateDataKey<Boolean> BROKEN = RenderStateDataKey.create(() -> "jaymoskingdoms:quiver_broken");
+	/** On a bow skeleton's render state: true while it has a quiver on its back. */
+	static final RenderStateDataKey<Boolean> TATTERED = RenderStateDataKey.create(() -> "jaymoskingdoms:skeleton_quiver");
 
 	/**
 	 * Jaymo's Powers (optional) draws a severed head or limb as the whole body with only that part showing, marking its
@@ -73,18 +74,18 @@ public final class QuiverLayer {
 
 	public static void register() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
-			// (the skeletons always; any other humanoid's body when it is an NPC archer, players' never)
+			// (the skeletons; any other humanoid's body when it is an NPC archer, players' never)
 			if (renderer.getModel() instanceof HumanoidModel<?> && !(renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?>)) {
 				helper.register(layer(renderer, CARRIERS.contains(entityType)));
 			}
 		});
 	}
 
-	/** From the living renderer's extractRenderState: whether this NPC wears an archer's quiver or a skeleton's broke. */
+	/** From the living renderer's extractRenderState: whether this NPC wears an archer's quiver, or this skeleton its own. */
 	public static void extract(net.minecraft.world.entity.LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
 		ItemStack quiver = entity.getAttached(Sidearms.QUIVER);
 		state.setData(WORN, quiver == null || quiver.isEmpty() ? null : quiver);
-		state.setData(BROKEN, MobAmmo.quiverBroken(entity));
+		state.setData(TATTERED, MobAmmo.wearsQuiver(entity));
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
@@ -94,7 +95,7 @@ public final class QuiverLayer {
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 		private final ItemStackRenderState quiver = new ItemStackRenderState();
-		/** A bow skeleton's renderer: it always wears one, across the middle of its back. */
+		/** A bow skeleton's renderer: if it wears one, it's across the middle of its back. */
 		private final boolean skeleton;
 
 		Layer(RenderLayerParent<S, HumanoidModel<S>> renderer, boolean skeleton) {
@@ -107,7 +108,7 @@ public final class QuiverLayer {
 			ItemStack worn = this.skeleton ? null : state.getData(WORN);
 			boolean npc = worn != null;
 			if (state.isInvisible || severedPart(state) || !this.skeleton && !npc
-				|| this.skeleton && Boolean.TRUE.equals(state.getData(BROKEN))) {
+				|| this.skeleton && !Boolean.TRUE.equals(state.getData(TATTERED))) {
 				return;
 			}
 			Minecraft minecraft = Minecraft.getInstance();
@@ -117,7 +118,8 @@ public final class QuiverLayer {
 			poseStack.pushPose();
 			model.root().translateAndRotate(poseStack);
 			model.body.translateAndRotate(poseStack);
-			poseStack.translate((npc ? NPC_ACROSS : ACROSS) / 16.0F, DOWN / 16.0F, OUT / 16.0F);
+			poseStack.translate((npc ? NPC_ACROSS : ACROSS) / 16.0F, DOWN / 16.0F,
+				(this.skeleton && BoneBodyLayer.cloaked(state) ? OUT + CLOAK : OUT) / 16.0F);
 			// a back broadened by Might keeps the quiver its own shape
 			StrongBodyLook.back(state, poseStack);
 			// upright item space, flat against the back; the sprite already runs corner to corner

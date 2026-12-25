@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/lightning_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_lightning_staff"
+  }
+}

@@ -14,7 +14,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 /**
  * Andy (2026-11-24): townsfolk "flee if you unsheathe and swing or shoot, or loose an arrow within city limits". A player
  * who swings a weapon ({@link BladeClash#armed}) or looses anything (an arrow, a bolt, a shot) inside a settlement's
- * limits sends the villagers near them running ({@link Frights#scare}); guards and the brave stand ({@link TakeCover}).
+ * limits sends the villagers near them who see it running ({@link Frights#scare}); guards and the brave stand ({@link TakeCover}).
  */
 public final class ArmedFright {
 	/** Villagers this near the player run. */
@@ -69,7 +69,8 @@ public final class ArmedFright {
 		}
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(NEAR), Villager::isAlive)) {
 			if (Temperaments.fearless(v) || BlastFright.standsGround(v) || v.isSleeping() || Downed.isDowned(v)
-				|| v.hasAttached(Captives.CAPTIVE) || Thralls.isThrall(v)) {
+				|| v.hasAttached(Captives.CAPTIVE) || Thralls.isThrall(v) || !Sightlines.sees(level, v, player, NEAR)) {
+				// (Andy, 2026-12-25: "a realistic sightline to react to") only those who see the blade or bow out run
 				continue;
 			}
 			Frights.scare(level, v, player.position());

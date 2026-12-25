@@ -694,6 +694,17 @@ public final class Recollections {
 		return unsaid(who, player) != null;
 	}
 
+	/** {@code who} has something to say to {@code player} in passing about what's been between them: not yet said, and not just now. */
+	static boolean hasPassing(LivingEntity who, ServerPlayer player) {
+		Recollection r = unsaid(who, player);
+		return r != null && !justNow(who, player, r);
+	}
+
+	/** ({@link StoryRemarks}) What {@code who} says to {@code player} in passing about what's been between them, now said; or null. */
+	static @Nullable Component passing(LivingEntity who, ServerPlayer player, RandomSource random) {
+		return hasPassing(who, player) ? remark(who, player, random) : null;
+	}
+
 	/** What {@code who} says to {@code player} about the next thing they remember, now said; or null if nothing. */
 	public static @Nullable Component remark(LivingEntity who, ServerPlayer player, RandomSource random) {
 		Recollection r = unsaid(who, player);

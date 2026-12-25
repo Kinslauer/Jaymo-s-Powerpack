@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/death_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/iron_death_staff"
+  }
+}

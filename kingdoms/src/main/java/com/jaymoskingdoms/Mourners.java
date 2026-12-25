@@ -81,9 +81,9 @@ public final class Mourners {
 	static final int LINES = 3;
 	static final String L = "mourners.jaymoskingdoms.";
 
-	/** One mourned: who, by what name, where they come back, the town, the mourner (and their name), the grave's stone, how far along, the day last tended, the grave broken. */
+	/** One mourned: who, by what name, where they come back, the town, the mourner (and their name), the grave's stone, how far along, the day last tended, the grave broken; {@code taken}: not dead but carried off by a camp, for all they knew (no grave, other words). */
 	record Mourning(UUID player, BlockPos back, int town, Optional<UUID> mourner, String mournerName, Optional<BlockPos> stone, int stage,
-		long tended, boolean broken) {
+		long tended, boolean broken, boolean taken) {
 		static final Codec<Mourning> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.fieldOf("player").forGetter(Mourning::player),
 			BlockPos.CODEC.fieldOf("back").forGetter(Mourning::back),
@@ -93,10 +93,11 @@ public final class Mourners {
 			BlockPos.CODEC.optionalFieldOf("stone").forGetter(Mourning::stone),
 			Codec.INT.optionalFieldOf("stage", WAITING).forGetter(Mourning::stage),
 			Codec.LONG.optionalFieldOf("tended", -1L).forGetter(Mourning::tended),
-			Codec.BOOL.optionalFieldOf("broken", false).forGetter(Mourning::broken)).apply(i, Mourning::new));
+			Codec.BOOL.optionalFieldOf("broken", false).forGetter(Mourning::broken),
+			Codec.BOOL.optionalFieldOf("taken", false).forGetter(Mourning::taken)).apply(i, Mourning::new));
 
 		Mourning stage(int to) {
-			return new Mourning(player, back, town, mourner, mournerName, stone, to, tended, broken);
+			return new Mourning(player, back, town, mourner, mournerName, stone, to, tended, broken, taken);
 		}
 	}
 
@@ -150,10 +151,22 @@ public final class Mourners {
 	 * {@code back} (where they'll come back) mourned them.
 	 */
 	public static void mourn(ServerPlayer player, BlockPos back) {
+		mourn(player, back, false);
+	}
+
+	/**
+	 * (Andy's story picks, 2026-12-25: "Someone had given you up") {@code player} got out of a camp at {@code back}: a neighbour
+	 * from before, in the town nearest it, had given them up. No grave, and they gave your coat away; else as {@link #mourn}.
+	 */
+	static void givenUp(ServerPlayer player, BlockPos back) {
+		mourn(player, back, true);
+	}
+
+	private static void mourn(ServerPlayer player, BlockPos back, boolean taken) {
 		ServerLevel level = Factions.level(player.level().getServer());
 		List<Mourning> all = new ArrayList<>(level.getAttachedOrElse(MOURNED, List.of()));
 		all.removeIf(m -> m.player().equals(player.getUUID()));
-		all.add(new Mourning(player.getUUID(), back.immutable(), -1, Optional.empty(), "", Optional.empty(), WAITING, -1L, false));
+		all.add(new Mourning(player.getUUID(), back.immutable(), -1, Optional.empty(), "", Optional.empty(), WAITING, -1L, false, taken));
 		level.setAttached(MOURNED, List.copyOf(all));
 	}
 
@@ -166,6 +179,11 @@ public final class Mourners {
 				return;
 			}
 		}
+	}
+
+	/** Where {@code m}'s words are: for one buried, or for one a camp carried off. */
+	private static String lines(Mourning m) {
+		return m.taken() ? L + "taken." : L;
 	}
 
 	private static @Nullable Mourning of(ServerLevel level, UUID player) {
@@ -212,7 +230,7 @@ public final class Mourners {
 			if (near && meet(level, m, v, owner, now)) {
 				continue;
 			}
-			if (now % 100 == 3 && m.stone().isEmpty() && !m.broken()) {
+			if (now % 100 == 3 && m.stone().isEmpty() && !m.broken() && !m.taken()) {
 				// no room for the grave when they were chosen: looked for again
 				regrave(level, m);
 			} else if (now % 20 == 3 && m.stone().isPresent() && !m.broken() && !HELD.containsKey(v.getUUID())) {
@@ -243,7 +261,7 @@ public final class Mourners {
 		if (level.getNearestPlayer(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5, TOWN_NEAR, false) == null
 			|| !Loaded.made(level, seat)) {
 			if (m.town() != town.id()) {
-				put(level, new Mourning(m.player(), m.back(), town.id(), Optional.empty(), "", Optional.empty(), WAITING, -1L, false));
+				put(level, new Mourning(m.player(), m.back(), town.id(), Optional.empty(), "", Optional.empty(), WAITING, -1L, false, m.taken()));
 			}
 			return;
 		}
@@ -261,12 +279,12 @@ public final class Mourners {
 		if (chosen == null) {
 			return;
 		}
-		BlockPos stone = Bearers.slot(level, town);
+		BlockPos stone = m.taken() ? null : Bearers.slot(level, town);
 		if (stone != null) {
 			stone = grave(level, town, stone, name(server, m.player()));
 		}
 		put(level, new Mourning(m.player(), m.back(), town.id(), Optional.of(chosen.getUUID()), chosen.getName().getString(),
-			Optional.ofNullable(stone), MOURNING, -1L, false));
+			Optional.ofNullable(stone), MOURNING, -1L, false, m.taken()));
 		JaymosKingdoms.LOGGER.debug("{} mourns {} in {} (grave at {})", chosen.getName().getString(), m.player(), town.name(), stone);
 	}
 
@@ -279,7 +297,7 @@ public final class Mourners {
 		}
 		BlockPos stone = Bearers.slot(level, town);
 		if (stone != null && (stone = grave(level, town, stone, name(level.getServer(), m.player()))) != null) {
-			put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), Optional.of(stone), m.stage(), m.tended(), false));
+			put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), Optional.of(stone), m.stage(), m.tended(), false, m.taken()));
 		}
 	}
 
@@ -357,7 +375,7 @@ public final class Mourners {
 				named.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable(L + "stone.lore", m.mournerName()))));
 				Block.popResource(level, stone, named);
 			}
-			put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), m.stone(), m.stage(), m.tended(), true));
+			put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), m.stone(), m.stage(), m.tended(), true, m.taken()));
 			return true;
 		}
 		return false;
@@ -386,7 +404,7 @@ public final class Mourners {
 		if (spot == null) {
 			return;
 		}
-		put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), m.stone(), m.stage(), day, m.broken()));
+		put(level, new Mourning(m.player(), m.back(), m.town(), m.mourner(), m.mournerName(), m.stone(), m.stage(), day, m.broken(), m.taken()));
 		TENDING.put(v.getUUID(), new Tend(spot, stone, now + TEND_WALK + TEND_TICKS));
 		HELD.put(v.getUUID(), now + TEND_WALK + TEND_TICKS);
 		v.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.5);
@@ -508,7 +526,7 @@ public final class Mourners {
 					FACING.put(v.getUUID(), owner.getUUID());
 					TENDING.remove(v.getUUID());
 					if (random.nextInt(3) == 0) {
-						Speech.say(level, v, Component.translatable(L + "stare." + random.nextInt(LINES)), Speech.WHITE, Chats.RANGE);
+						Speech.say(level, v, Component.translatable(lines(m) + "stare." + random.nextInt(LINES)), Speech.WHITE, Chats.RANGE);
 					}
 					return true;
 				}
@@ -540,7 +558,7 @@ public final class Mourners {
 		v.setDeltaMovement(away.x * 0.28, 0.05, away.z * 0.28);
 		Chats.emote(level, v, Chats.Emote.GASP);
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 1.3F);
-		Speech.say(level, v, Component.translatable(L + "shock." + random.nextInt(LINES), name(level.getServer(), m.player())), Speech.WHITE, Chats.RANGE);
+		Speech.say(level, v, Component.translatable(lines(m) + "shock." + random.nextInt(LINES), name(level.getServer(), m.player())), Speech.WHITE, Chats.RANGE);
 		put(level, m.stage(ASKED));
 		NEXT.put(v.getUUID(), now + SHOCK_TICKS);
 		JaymosKingdoms.LOGGER.debug("{} saw {} again", v.getName().getString(), owner.getGameProfile().name());
@@ -553,7 +571,7 @@ public final class Mourners {
 		FACING.put(v.getUUID(), owner.getUUID());
 		Introductions.learn(owner, v);
 		String name = name(level.getServer(), m.player());
-		ZFighterFolk.ask(owner, v, Component.translatable(L + "ask", name),
+		ZFighterFolk.ask(owner, v, Component.translatable(lines(m) + "ask", name),
 			List.of(Component.translatable(L + "answer.yes"), Component.translatable(L + "answer.no")), List.of(true, true), pick -> {
 				HELD.remove(v.getUUID());
 				FACING.remove(v.getUUID());
@@ -582,12 +600,16 @@ public final class Mourners {
 		HELD.put(v.getUUID(), now + 200L);
 		FACING.remove(v.getUUID());
 		v.getLookControl().setLookAt(owner, 30.0F, 30.0F);
-		Chats.say(level, v, Component.translatable(L + "yes." + random.nextInt(LINES), name(level.getServer(), m.player())), Speech.WHITE, Chats.Emote.CRY);
+		Chats.say(level, v, Component.translatable(lines(m) + "yes." + random.nextInt(LINES), name(level.getServer(), m.player())), Speech.WHITE, Chats.Emote.CRY);
 		// then close, and their arms round them
-		Chats.later(level, v, Component.translatable(L + "hold." + random.nextInt(LINES)), Speech.WHITE, 90, Chats.Emote.EMBRACE);
+		Chats.later(level, v, Component.translatable(lines(m) + "hold." + random.nextInt(LINES)), Speech.WHITE, 90, Chats.Emote.EMBRACE);
 		Vec3 to = owner.position().add(v.position().subtract(owner.position()).horizontal().normalize().scale(0.8));
 		v.getNavigation().moveTo(to.x, to.y, to.z, 0.5);
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.6F, 1.0F);
+		if (m.taken()) {
+			// (they gave yours away: theirs, then)
+			owner.getInventory().placeItemBackInInventory(new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE), net.minecraft.util.Prediction.SERVER_ONLY);
+		}
 	}
 
 	/** Not them, they're told: sorry, and they stare after them. */
@@ -598,6 +620,6 @@ public final class Mourners {
 		HELD.put(v.getUUID(), now + STARE_TICKS);
 		FACING.put(v.getUUID(), owner.getUUID());
 		NEXT.put(v.getUUID(), now + STARE_AGAIN);
-		Chats.say(level, v, Component.translatable(L + "no." + random.nextInt(LINES)), Speech.WHITE, Chats.Emote.RUB_HEAD);
+		Chats.say(level, v, Component.translatable(lines(m) + "no." + random.nextInt(LINES)), Speech.WHITE, Chats.Emote.RUB_HEAD);
 	}
 }

@@ -1,0 +1,149 @@
+package com.jaymospowers.fight;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.jaymospowers.fight.anim.BodyClips;
+import com.jaymospowers.fight.anim.BodyClips.Clip;
+import com.jaymospowers.fight.anim.BodyClips.Motion;
+import com.jaymospowers.fight.anim.BodyRig.Grip;
+import com.jaymospowers.gear.Greatsword;
+import com.jaymospowers.gear.WeaponKind;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * How a kind of weapon fights: its clips, how it's held, how long it is and its strokes in order. The greatsword's are
+ * Cleave's (DH1120, MIT); the others are ours in the same format, written by {@code tools/gen_fight_clips.py} (Andy's
+ * pick c2, 2026-12-25). Each weapon's own length is read off its model ({@code tools/weapon_lengths.py}), so the edge
+ * that cuts is the one you see, plus {@link #REACH}.
+ */
+public enum Style {
+	// style(held, length, where the edge starts, how much of your pace it takes, strokes); stroke(duration, peak, recovery, before, after, damage, angle, push)
+	GREATSWORD(Grip.HILT, 1.85F, 0.33F, 1.0F, stroke(28, 16, 23, 4, 2, 1.0F, -70.0F, 1.4F), stroke(28, 17, 23, 4, 2, 1.2F, 70.0F, 1.2F)),
+	SWORD(Grip.ONE, 0.75F, 0.1F, 0.5F, stroke(14, 8, 11, 2, 1, 1.0F, -45.0F, 0.8F), stroke(14, 8, 11, 2, 1, 1.0F, 45.0F, 0.8F),
+		stroke(16, 9, 12, 2, 1, 1.25F, 0.0F, 1.0F)),
+	DAGGER(Grip.ONE, 0.45F, 0.05F, 0.25F, stroke(11, 6, 8, 2, 1, 1.0F, -45.0F, 0.5F), stroke(11, 6, 8, 2, 1, 1.0F, 45.0F, 0.5F),
+		stroke(12, 6, 9, 2, 2, 1.3F, 0.0F, 0.6F)),
+	RAPIER(Grip.ONE, 1.05F, 0.1F, 0.35F, stroke(13, 7, 10, 2, 2, 1.0F, 0.0F, 0.6F), stroke(13, 7, 10, 2, 1, 0.85F, 45.0F, 0.6F),
+		stroke(15, 8, 11, 2, 2, 1.3F, 0.0F, 0.9F)),
+	AXE(Grip.ONE, 0.6F, 0.1F, 0.7F, stroke(18, 10, 13, 3, 1, 1.0F, -45.0F, 1.0F), stroke(18, 10, 13, 3, 1, 1.0F, 45.0F, 1.0F),
+		stroke(20, 11, 14, 3, 1, 1.25F, 0.0F, 1.1F)),
+	MACE(Grip.ONE, 0.65F, 0.1F, 0.7F, stroke(18, 10, 13, 3, 1, 1.0F, -45.0F, 1.2F), stroke(18, 10, 13, 3, 1, 1.0F, 45.0F, 1.2F),
+		stroke(20, 11, 14, 3, 1, 1.25F, 0.0F, 1.3F)),
+	HAMMER(Grip.HILT, 0.8F, 0.1F, 1.0F, stroke(25, 14, 18, 3, 2, 1.0F, -60.0F, 1.6F), stroke(27, 15, 20, 3, 2, 1.3F, 0.0F, 1.6F)),
+	STAFF(Grip.HAFT, 1.0F, 0.1F, 0.5F, stroke(14, 8, 11, 2, 1, 1.0F, -45.0F, 1.0F), stroke(14, 8, 11, 2, 1, 1.0F, 45.0F, 1.0F),
+		stroke(16, 9, 12, 2, 1, 1.25F, 0.0F, 1.1F)),
+	SPEAR(Grip.HAFT, 1.45F, 0.5F, 0.6F, stroke(15, 8, 11, 2, 2, 1.0F, 0.0F, 0.8F), stroke(15, 8, 11, 2, 2, 1.0F, 0.0F, 0.8F),
+		stroke(18, 10, 13, 3, 1, 0.9F, -45.0F, 1.2F)),
+	POLEARM(Grip.HAFT, 1.45F, 0.4F, 0.9F, stroke(21, 12, 15, 3, 1, 1.0F, -60.0F, 1.2F), stroke(21, 12, 15, 3, 1, 1.0F, 60.0F, 1.2F),
+		stroke(23, 13, 16, 3, 1, 1.25F, 0.0F, 1.3F));
+
+	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
+	public static final float REACH = 0.4F;
+	/** How much further a spear's thrust carries (a rapier's and a quarterstaff's half as far), for the lunge behind it. */
+	public static final float LUNGE = 0.5F;
+	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
+
+	public final Grip grip;
+	/** How long it is past the grip when the item's own length isn't known, and where its edge starts (blocks). */
+	public final float length, edgeFrom;
+	/** How much a swing of it holds you back: 1 for a greatsword's full weight. */
+	public final float drag;
+	public final Move[] moves;
+	public final Map<Motion, Clip> clips;
+
+	Style(Grip grip, float length, float edgeFrom, float drag, Stroke... strokes) {
+		this.grip = grip;
+		this.length = length;
+		this.edgeFrom = edgeFrom;
+		this.drag = drag;
+		this.moves = new Move[strokes.length];
+		for (int i = 0; i < strokes.length; i++) {
+			Stroke s = strokes[i];
+			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : Motion.ATTACK_03,
+				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : Motion.RECOVERY_03, s.duration, s.peak, s.recovery, s.before, s.after, s.damage,
+				s.angle, s.push);
+		}
+		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
+	}
+
+	private record Stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push) {
+	}
+
+	private static Stroke stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push) {
+		return new Stroke(duration, peak, recovery, before, after, damage, angle, push);
+	}
+
+	/** The stroke that follows {@code move} in the string, or null after the last. */
+	public @Nullable Move after(Move move) {
+		return move.index() + 1 < this.moves.length ? this.moves[move.index() + 1] : null;
+	}
+
+	/** The style {@code stack} fights in, or null if it isn't a weapon of the new core's (bare hands, fist gear, tools). */
+	public static @Nullable Style of(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return null;
+		}
+		if (Greatsword.is(stack)) {
+			return GREATSWORD;
+		}
+		if (!FightModules.WEAPONS || WeaponKind.carry(stack) == null) {
+			return null;
+		}
+		WeaponKind kind = WeaponKind.of(stack);
+		return kind == null ? null : switch (kind) {
+			case DAGGER, CLAW -> DAGGER;
+			case FIST -> null;
+			case SWORD -> SWORD;
+			case RAPIER -> RAPIER;
+			case GREATSWORD -> GREATSWORD;
+			case AXE -> AXE;
+			case MACE -> MACE;
+			case HAMMER -> HAMMER;
+			case STAFF -> STAFF;
+			case POLEARM, POLEHAMMER -> POLEARM;
+			case SPEAR -> SPEAR;
+		};
+	}
+
+	/** How far from the grip {@code stack}'s tip is drawn (blocks at a player's size). */
+	public float drawnLength(ItemStack stack) {
+		if (Greatsword.is(stack)) {
+			return this.length;
+		}
+		Float known = Lengths.BY_ID.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+		return known == null ? this.length : known;
+	}
+
+	/** How far from the grip a blow of {@code stack} lands (blocks at a player's size). */
+	public float edgeTo(ItemStack stack) {
+		return drawnLength(stack) + REACH + (this == SPEAR ? LUNGE : this == RAPIER || this == STAFF ? LUNGE / 2 : 0.0F);
+	}
+
+	/** Each weapon's length as its model draws it in the hand (tools/weapon_lengths.py). */
+	private static final class Lengths {
+		static final Map<String, Float> BY_ID = read();
+
+		private static Map<String, Float> read() {
+			Map<String, Float> all = new HashMap<>();
+			try (InputStream in = Style.class.getResourceAsStream("/assets/jaymospowers/fight/weapon_lengths.json")) {
+				if (in != null) {
+					JsonObject data = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonObject.class);
+					data.entrySet().forEach(e -> all.put(e.getKey(), e.getValue().getAsFloat()));
+				}
+			} catch (Exception e) {
+				LOG.error("Couldn't read the weapons' lengths", e);
+			}
+			return all;
+		}
+	}
+}

@@ -194,6 +194,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (2026-12-25) combat mode, the first module of the new fight, and F for the powers' own guards while the fight is rebuilt
 		com.jaymospowers.client.fight.FightModeClient.init();
 		com.jaymospowers.client.fight.GuardKeyClient.init();
+		com.jaymospowers.client.fight.SwingClient.init();
 		com.jaymospowers.client.tundra.SnowMote.register();
 		com.jaymospowers.client.tundra.TundraGrass.register();
 		com.jaymospowers.client.body.BodyClient.init();
@@ -331,6 +332,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.water.CurrentsClient.init();
 		BeamClashClient.init();
 		BeamCinematic.init();
+		com.jaymospowers.client.power.zfighter.solmere.HomeFlightClient.init();
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();

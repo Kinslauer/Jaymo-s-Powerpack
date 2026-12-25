@@ -155,13 +155,25 @@ public final class DeedTitles {
 		List<Villager> near = level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(EARSHOT), v -> v.isAlive() && !v.isSleeping() && v.getTarget() == null);
 		if (!near.isEmpty()) {
 			Villager who = near.get(p.getRandom().nextInt(near.size()));
+			if (!Mentions.may(level, who, p)) {
+				return;
+			}
 			if (CrierTitles.silly(worn) && CrierTitles.laughs(who)) {
 				// (Andy's pick E11) a silly title gets a laugh: you're that bit funnier to them
-				Speech.tell(level, who, p, Component.translatable("crier_title.jaymoskingdoms.laugh." + p.getRandom().nextInt(CrierTitles.LINES), title), Speech.WHITE);
+				Component laugh = Component.translatable("crier_title.jaymoskingdoms.laugh." + p.getRandom().nextInt(CrierTitles.LINES), title);
+				if (Mentions.again(p, laugh)) {
+					return;
+				}
+				Speech.tell(level, who, p, laugh, Speech.WHITE);
+				Mentions.made(level, who, p, laugh);
 				Opinions.laughed(who, p);
 				return;
 			}
-			Speech.tell(level, who, p, Component.translatable("talk.jaymoskingdoms.title.greet." + p.getRandom().nextInt(GREET_LINES), title), Speech.WHITE);
+			Component hail = Component.translatable("talk.jaymoskingdoms.title.greet." + p.getRandom().nextInt(GREET_LINES), title);
+			if (!Mentions.again(p, hail)) {
+				Speech.tell(level, who, p, hail, Speech.WHITE);
+				Mentions.made(level, who, p, hail);
+			}
 		}
 	}
 }

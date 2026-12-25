@@ -30,7 +30,7 @@ import net.minecraft.world.item.ToolMaterial;
  * reflection as {@link RaidingAxes} reaches it, so Kingdoms runs without Powers). Netherite ones are steel ones upgraded at a
  * smithing table, as the pack's steel plate is. No gold or diamond: the pack has no diamond gear, and steel stands in for it.</li>
  * </ul>
- * Their pictures are placeholders from {@code tools/gen_force_art.py}, until the models pass draws them.
+ * Their pictures and the shapes they have on the fist come from {@code tools/rpg_art/force.py}.
  */
 public final class Knuckles {
 	/** Steel: between iron and the diamond it stands in for. */

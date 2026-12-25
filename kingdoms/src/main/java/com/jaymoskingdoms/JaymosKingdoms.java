@@ -429,6 +429,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FarmhandWake.register();
 		StoryScenes.register();
 		MidnightBargain.register();
+		SolmeriScouts.register();
 		// 0.7.576: monsters keep off a lit campfire near a player
 		CampfireWard.register();
 		Clearing.register();
@@ -510,6 +511,17 @@ public final class JaymosKingdoms implements ModInitializer {
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
 		Mentions.register();
+		// (Andy, 2026-12-25) each player's story, and what folk say of it in passing
+		PlayerStory.register();
+		StoryRemarks.register();
+		PassingLines.register();
+		RopeMarks.register();
+		TakenHome.register();
+		CampRaids.register();
+		WoreTheRope.register();
+		OwnWord.register();
+		RaisedHands.register();
+		PastLives.register();
 		LastWords.register();
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();
@@ -733,6 +745,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		HayYard.register();
 		Gravitas.register();
 		GravitasPlayers.register();
+		// the plague that eats the Solmeri's strength, its blood samples and its brewing
+		Scourge.register();
 		SolmeriFlight.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE, Gravitas.LODESTONE);
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
@@ -2001,6 +2015,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		// where the old dead rose (dried, bloated, pale, frostbitten) and whose villagers they were (and its attachment)
 		LOGGER.debug("risen look attachment: {}", RisenLooks.ROSE);
 		RisenLooks.register();
+		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
+		RisenBodies.register();
+		BoneBodies.register();
 		// the Awakening picks: the Warding Hush (the Lantern Warden's, and a scroll) and Rot (the Ash Whisperer's)
 		HushWard.register();
 		// chat, toasts and advancement lines wait till a joining player can see the world

@@ -1,0 +1,11 @@
+{
+  "effect.jaymoskingdoms.scourge": "Scourge",
+  "item.jaymoskingdoms.solmeri_blood_sample": "Solmeri Blood Sample",
+  "item.jaymoskingdoms.solmeri_blood_sample.of": "Blood of %s",
+  "item.jaymoskingdoms.scourge_concentrate": "Scourge Concentrate",
+  "item.minecraft.potion.effect.scourge": "Potion of the Scourge",
+  "item.minecraft.splash_potion.effect.scourge": "Splash Potion of the Scourge",
+  "item.minecraft.lingering_potion.effect.scourge": "Lingering Potion of the Scourge",
+  "item.minecraft.tipped_arrow.effect.scourge": "Arrow of the Scourge",
+  "message.jaymoskingdoms.scourge.burnt": "The gold went out of your arms as you died, and it is not coming back."
+}

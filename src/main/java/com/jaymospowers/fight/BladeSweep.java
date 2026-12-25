@@ -1,0 +1,451 @@
+package com.jaymospowers.fight;
+
+import com.jaymospowers.core.Dismember;
+import com.jaymospowers.core.LimbBoxes;
+import com.jaymospowers.gear.WeaponKind;
+import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Real blade hits (Andy, 2026-12-25: "the biggest emphasis i want in combat are those real hit box collisions and
+ * clashes"). While a stroke's blade is live, its edge is swept {@link #STEPS} times a tick from where it was to where
+ * the clip puts it, and at each step, for every swing at once:
+ * <ol>
+ * <li><b>Clashes</b> ({@code clashes} module): two live blades that meet. The stronger blow (weapon, stroke and
+ * weight) wins and carries on harder ({@link #WIN_BONUS}); the other is thrown back into its recovery. Within
+ * {@link #EVEN} of each other, both are.</li>
+ * <li><b>Walls</b>: an edge that meets something solid glances off: the stroke ends there, thrown back, in sparks.</li>
+ * <li><b>Guards</b> ({@code guard} module): an edge that meets a weapon held up against it stops there
+ * ({@link Guard}); one that comes round it goes on to the body.</li>
+ * <li><b>Bodies</b>: the edge's sweep against each body's own parts ({@link LimbBoxes}: head, torso, arms, legs), so a
+ * blade that passes over a ducked head or between the legs misses, and the part it lands on is the part it cuts. A body
+ * is struck once a stroke.</li>
+ * </ol>
+ * With {@code blade_hits} off, a stroke lands at its peak on whatever stands in a box before the fighter (Cleave's own
+ * way), and walls don't stop it.
+ */
+final class BladeSweep {
+	/** Sweeps a tick. */
+	static final int STEPS = 6;
+	/** Points along the edge whose paths are followed through a body. */
+	static final int EDGE_POINTS = 6;
+	/** Two edges closer than this (blocks) meet. */
+	static final double CLASH_GAP = 0.22;
+	/** A clash's winner hits this much harder for the rest of the stroke. */
+	static final float WIN_BONUS = 1.3F;
+	/** Blows within this share of each other are even: both are thrown back. */
+	static final float EVEN = 0.1F;
+	/** A blow's weight by how the weapon is carried. */
+	static final float ONE_HAND = 1.0F, TWO_HAND = 1.3F, POLE = 1.15F;
+	/** The box a stroke lands in with blade hits off (Cleave's): wide, high, long (blocks). */
+	static final double BOX_WIDTH = 3.5, BOX_HEIGHT = 2.5, BOX_LENGTH = 3.5;
+
+	/** One of the core's own blows is being dealt (a guard has had its say already). */
+	static boolean striking;
+
+	private BladeSweep() {
+	}
+
+	static void sweep(List<Swing> striking) {
+		int n = striking.size();
+		Vec3[][][] edges = new Vec3[n][STEPS + 1][];
+		for (int i = 0; i < n; i++) {
+			Swing swing = striking.get(i);
+			int elapsed = swing.owner.tickCount - swing.start;
+			for (int k = 0; k <= STEPS; k++) {
+				if (k == 0 && swing.last != null) {
+					edges[i][0] = swing.last;
+					continue;
+				}
+				Vec3[] edge = new Vec3[2];
+				swing.edge(elapsed - 1 + k / (float) STEPS, edge);
+				edges[i][k] = edge;
+			}
+		}
+		for (int k = 1; k <= STEPS; k++) {
+			if (FightModules.CLASHES) {
+				for (int a = 0; a < n; a++) {
+					for (int b = a + 1; b < n; b++) {
+						clash(striking.get(a), striking.get(b), edges[a][k - 1], edges[a][k], edges[b][k - 1], edges[b][k]);
+					}
+				}
+			}
+			for (int i = 0; i < n; i++) {
+				Swing swing = striking.get(i);
+				if (swing.state != Swing.State.ATTACK) {
+					continue;
+				}
+				if (!FightModules.BLADE_HITS) {
+					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak()) {
+						boxHits(swing);
+					}
+					continue;
+				}
+				if (!ahead(swing.owner, edges[i][k][1])) {
+					// still coming round from behind the shoulder: it isn't cutting yet
+					continue;
+				}
+				if (wall(swing, edges[i][k]) || guarded(swing, edges[i][k - 1], edges[i][k])) {
+					continue;
+				}
+				bodies(swing, edges[i], k);
+			}
+		}
+		for (int i = 0; i < n; i++) {
+			Swing swing = striking.get(i);
+			swing.last = swing.state == Swing.State.ATTACK ? edges[i][STEPS] : null;
+		}
+	}
+
+	// ---------------------------------------------------------------- clashes
+
+	private static void clash(Swing a, Swing b, Vec3[] a0, Vec3[] a1, Vec3[] b0, Vec3[] b1) {
+		if (a.state != Swing.State.ATTACK || b.state != Swing.State.ATTACK || a.owner.distanceToSqr(b.owner) > 64.0) {
+			return;
+		}
+		// the two edges' sweeps, followed at three moments of this step
+		Vec3 at = null;
+		for (int t = 0; t <= 2 && at == null; t++) {
+			double f = t / 2.0;
+			Vec3 pa = a0[0].lerp(a1[0], f), qa = a0[1].lerp(a1[1], f);
+			Vec3 pb = b0[0].lerp(b1[0], f), qb = b0[1].lerp(b1[1], f);
+			Vec3[] near = nearest(pa, qa, pb, qb);
+			if (near[0].distanceToSqr(near[1]) < CLASH_GAP * CLASH_GAP) {
+				at = near[0].add(near[1]).scale(0.5);
+			}
+		}
+		if (at == null) {
+			return;
+		}
+		float pa = power(a), pb = power(b);
+		ServerLevel level = (ServerLevel) a.owner.level();
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, 0.1, 0.1, 0.1, 0.4);
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 10, 0.08, 0.08, 0.08, 0.25);
+		a.sound(SoundEvents.ANVIL_HIT, 0.55F, 1.2F);
+		a.sound(SoundEvents.METAL_HIT, 0.4F, 0.8F);
+		if (Math.abs(pa - pb) <= EVEN * Math.max(pa, pb)) {
+			thrownBack(a, b.owner);
+			thrownBack(b, a.owner);
+		} else if (pa > pb) {
+			won(a);
+			thrownBack(b, a.owner);
+		} else {
+			won(b);
+			thrownBack(a, b.owner);
+		}
+	}
+
+	/** How hard a stroke lands in a clash: the weapon's damage, the stroke's share and the weapon's weight. */
+	static float power(Swing swing) {
+		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage() * swing.bonus;
+		WeaponKind.Carry carry = WeaponKind.carry(swing.weapon);
+		float weight = carry == WeaponKind.Carry.TWO_HAND ? TWO_HAND : carry == WeaponKind.Carry.POLE ? POLE : ONE_HAND;
+		return damage * weight;
+	}
+
+	private static void won(Swing swing) {
+		swing.bonus = WIN_BONUS;
+	}
+
+	private static void thrownBack(Swing swing, LivingEntity by) {
+		swing.recover(true);
+		Vec3 away = swing.owner.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() > 1.0E-6) {
+			away = away.normalize().scale(0.35);
+			swing.owner.push(away.x, 0.05, away.z);
+			swing.owner.needsSync = true;
+			swing.owner.syncVelocity = true;
+		}
+	}
+
+	/** The nearest points of segments {@code p}→{@code q} and {@code r}→{@code s}. */
+	static Vec3[] nearest(Vec3 p, Vec3 q, Vec3 r, Vec3 s) {
+		Vec3 d1 = q.subtract(p), d2 = s.subtract(r), w = p.subtract(r);
+		double a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(w);
+		double sc, tc;
+		if (a <= 1.0E-9 && e <= 1.0E-9) {
+			return new Vec3[] {p, r};
+		}
+		if (a <= 1.0E-9) {
+			sc = 0.0;
+			tc = Mth.clamp(f / e, 0.0, 1.0);
+		} else {
+			double c = d1.dot(w);
+			if (e <= 1.0E-9) {
+				tc = 0.0;
+				sc = Mth.clamp(-c / a, 0.0, 1.0);
+			} else {
+				double b = d1.dot(d2), denom = a * e - b * b;
+				sc = denom > 1.0E-9 ? Mth.clamp((b * f - c * e) / denom, 0.0, 1.0) : 0.0;
+				tc = (b * sc + f) / e;
+				if (tc < 0.0) {
+					tc = 0.0;
+					sc = Mth.clamp(-c / a, 0.0, 1.0);
+				} else if (tc > 1.0) {
+					tc = 1.0;
+					sc = Mth.clamp((b - c) / a, 0.0, 1.0);
+				}
+			}
+		}
+		return new Vec3[] {p.add(d1.scale(sc)), r.add(d2.scale(tc))};
+	}
+
+	// ---------------------------------------------------------------- walls
+
+	/** Whether {@code tip} is before {@code owner}'s shoulders. */
+	static boolean ahead(LivingEntity owner, Vec3 tip) {
+		return tip.subtract(owner.position()).dot(Vec3.directionFromRotation(0.0F, owner.yBodyRot)) > 0.0;
+	}
+
+	/** Whether the edge meets something solid; if so the stroke glances off it. */
+	private static boolean wall(Swing swing, Vec3[] edge) {
+		LivingEntity owner = swing.owner;
+		BlockHitResult hit = owner.level().clip(new ClipContext(edge[0], edge[1], ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
+		if (hit.getType() != HitResult.Type.BLOCK) {
+			return false;
+		}
+		BlockPos pos = hit.getBlockPos();
+		BlockState state = owner.level().getBlockState(pos);
+		float hardness = state.getDestroySpeed(owner.level(), pos);
+		if (state.is(BlockTags.LEAVES) || hardness >= 0.0F && hardness < 0.5F) {
+			// leaves, snow, cobwebs and the like: the blade goes through
+			return false;
+		}
+		ServerLevel level = (ServerLevel) owner.level();
+		Vec3 at = hit.getLocation();
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 10, 0.05, 0.05, 0.05, 0.1);
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.05, 0.05, 0.05, 0.3);
+		owner.level().playSound(null, pos, state.getSoundType().getHitSound(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.8F);
+		swing.sound(SoundEvents.ANVIL_HIT, 0.25F, 1.4F);
+		swing.recover(true);
+		return true;
+	}
+
+	// ---------------------------------------------------------------- bodies
+
+	/** Whether the edge meets a guard held up against it; if so the stroke ends there ({@link Guard}). */
+	private static boolean guarded(Swing swing, Vec3[] from, Vec3[] to) {
+		if (!FightModules.GUARD) {
+			return false;
+		}
+		LivingEntity owner = swing.owner;
+		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(1.5);
+		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && mayStrike(owner, e) && !swing.struck.contains(e))) {
+			Guard guard = Guard.up(target);
+			Vec3 at = guard == null ? null : Guard.meets(guard.line(), from, to, Guard.BLADE_GAP);
+			if (at != null) {
+				guard.take(swing, at);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The edge has come to {@code target}'s body: whether it is about to meet the guard too, in what's left of this tick or
+	 * the next {@link Guard#LENIENCE}. A guard is held before the body, but a blade that comes at a slant can touch an elbow
+	 * first; the eye sees that as blocked.
+	 */
+	private static boolean aboutToMeet(Swing swing, LivingEntity target, Vec3[][] edges, int k) {
+		Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+		if (guard == null) {
+			return false;
+		}
+		Vec3[] line = guard.line();
+		Vec3[] before = edges[k];
+		int elapsed = swing.owner.tickCount - swing.start;
+		for (int j = k + 1; j <= STEPS * (1 + Guard.LENIENCE); j++) {
+			Vec3[] edge;
+			if (j <= STEPS) {
+				edge = edges[j];
+			} else {
+				float tick = elapsed - 1 + j / (float) STEPS;
+				if (tick > swing.move.duration()) {
+					return false;
+				}
+				edge = new Vec3[2];
+				swing.edge(tick, edge);
+			}
+			Vec3 at = Guard.meets(line, before, edge, Guard.BLADE_GAP);
+			if (at != null) {
+				guard.take(swing, at);
+				return true;
+			}
+			before = edge;
+		}
+		return false;
+	}
+
+	private static void bodies(Swing swing, Vec3[][] edges, int k) {
+		Vec3[] from = edges[k - 1], to = edges[k];
+		LivingEntity owner = swing.owner;
+		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(0.5);
+		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
+			Integer part = struckPart(target, from, to);
+			if (part == null) {
+				continue;
+			}
+			if (aboutToMeet(swing, target, edges, k)) {
+				return;
+			}
+			swing.struck.add(target);
+			strike(swing, target, part);
+			if (swing.state != Swing.State.ATTACK) {
+				return;
+			}
+		}
+	}
+
+	static boolean mayStrike(LivingEntity owner, LivingEntity target) {
+		if (target == owner || !target.isAlive() || !target.isAttackable() || target.isSpectator() || owner.isAlliedTo(target)
+			|| owner.isPassengerOfSameVehicle(target) || target instanceof OwnableEntity pet && pet.getOwner() == owner) {
+			return false;
+		}
+		return !(owner instanceof Player player && target instanceof Player other && !player.canHarmPlayer(other));
+	}
+
+	/** The part of {@code target} the edge's sweep from {@code from} to {@code to} lands on (its torso for a plain box), or null for a miss. */
+	static @Nullable Integer struckPart(LivingEntity target, Vec3[] from, Vec3[] to) {
+		List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
+		AABB plain = target.getBoundingBox().inflate(0.05);
+		double best = Double.MAX_VALUE;
+		Integer part = null;
+		for (int j = 0; j <= EDGE_POINTS; j++) {
+			double f = j / (double) EDGE_POINTS;
+			Vec3 a = from[0].lerp(from[1], f), b = to[0].lerp(to[1], f);
+			if (boxes.isEmpty()) {
+				if (plain.contains(b) || plain.clip(a, b).isPresent()) {
+					return LimbBoxes.TORSO;
+				}
+				continue;
+			}
+			for (LimbBoxes.Box box : boxes) {
+				double t = box.clip(a, b);
+				if (t >= 0.0 && t < best) {
+					best = t;
+					part = box.part();
+				}
+			}
+		}
+		if (part == null && !boxes.isEmpty()) {
+			// and the edge as it lies now
+			for (LimbBoxes.Box box : boxes) {
+				if (box.clip(to[0], to[1]) >= 0.0) {
+					return box.part();
+				}
+			}
+		}
+		return part;
+	}
+
+	/** {@code swing}'s blade lands on {@code target}'s {@code part}. */
+	private static void strike(Swing swing, LivingEntity target, int part) {
+		LivingEntity owner = swing.owner;
+		ServerLevel level = (ServerLevel) owner.level();
+		ItemStack weapon = swing.weapon;
+		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
+		float damage = (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus;
+		if (!Float.isFinite(damage) || damage <= 0.0F) {
+			return;
+		}
+		float health = target.getHealth() + target.getAbsorptionAmount();
+		final float dealt = damage;
+		Runnable blow = () -> target.hurtServer(level, source, dealt);
+		striking = true;
+		try {
+			land(owner, target, part, weapon, blow);
+		} finally {
+			striking = false;
+		}
+		if (target.getHealth() + target.getAbsorptionAmount() >= health) {
+			return;
+		}
+		owner.setLastHurtMob(target);
+		weapon.hurtEnemy(target, owner);
+		EnchantmentHelper.doPostAttackEffects(level, target, source);
+		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
+		if (target.isAlive()) {
+			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
+			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+		}
+		AABB box = target.getBoundingBox();
+		level.sendParticles(ParticleTypes.SWEEP_ATTACK, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 1, 0.0, 0.0, 0.0, 0.0);
+		level.sendParticles(ParticleTypes.CRIT, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 10, 0.3, 0.3, 0.3, 0.2);
+		if (!swing.landed) {
+			swing.landed = true;
+			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 1.1F - 0.25F * swing.style.drag);
+			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.2F + 0.25F * swing.style.drag, 0.95F - 0.3F * swing.style.drag);
+			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon) {
+				weapon.postHurtEnemy(target, owner);
+			}
+		}
+		if (owner instanceof ServerPlayer player) {
+			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus));
+		}
+	}
+
+	private static void land(LivingEntity owner, LivingEntity target, int part, ItemStack weapon, Runnable blow) {
+		if (part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
+			// (a blunt blow lands on the part too, but takes nothing off)
+			Dismember.cut(owner, target, part, Dismember.blade(weapon) ? Dismember.BLADE_CHANCE : 0.0F, blow);
+		} else {
+			blow.run();
+		}
+	}
+
+	/** With blade hits off: everything in Cleave's box before the fighter, at the stroke's peak. */
+	private static void boxHits(Swing swing) {
+		LivingEntity owner = swing.owner;
+		Vec3 forward = Vec3.directionFromRotation(0.0F, owner.getYRot());
+		Vec3 center = owner.getEyePosition().add(forward.scale(BOX_LENGTH * 0.5)).add(0.0, -0.5, 0.0);
+		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
+		Vec3[] axes = {right, new Vec3(0.0, 1.0, 0.0), forward};
+		double[] half = {BOX_WIDTH * 0.5, BOX_HEIGHT * 0.5, BOX_LENGTH * 0.5};
+		AABB area = new AABB(center, center).inflate(BOX_LENGTH);
+		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
+			Vec3 offset = target.getBoundingBox().getCenter().subtract(owner.getEyePosition());
+			boolean inside = LimbBoxes.applies(target) ? LimbBoxes.overlaps(target, center, axes, half)
+				: boxOverlaps(target.getBoundingBox(), center, axes, half);
+			if (offset.dot(forward) < 0.0 || !owner.hasLineOfSight(target) || !inside) {
+				continue;
+			}
+			Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0) {
+				guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3));
+				return;
+			}
+			swing.struck.add(target);
+			strike(swing, target, LimbBoxes.TORSO);
+		}
+	}
+
+	private static boolean boxOverlaps(AABB box, Vec3 center, Vec3[] axes, double[] half) {
+		LimbBoxes.Box plain = new LimbBoxes.Box(LimbBoxes.TORSO, box.getCenter(),
+			new Vec3[] {new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1)},
+			new double[] {box.getXsize() * 0.5, box.getYsize() * 0.5, box.getZsize() * 0.5});
+		return plain.overlaps(center, axes, half);
+	}
+}

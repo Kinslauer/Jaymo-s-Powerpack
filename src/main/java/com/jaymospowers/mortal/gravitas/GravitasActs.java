@@ -157,6 +157,10 @@ public final class GravitasActs {
 	 * a held move is let go.
 	 */
 	static boolean use(ServerLevel level, LivingEntity user, GravitasMove move, float strength) {
+		// (Kingdoms' scourge: the gold fails at its pulses, and is gone for good from one who died with it)
+		if (SolmereArms.failing(user)) {
+			return false;
+		}
 		Live live = LIVE.computeIfAbsent(user, u -> new Live());
 		long now = level.getGameTime();
 		if (now < live.ready[move.ordinal()] || live.holding != null) {

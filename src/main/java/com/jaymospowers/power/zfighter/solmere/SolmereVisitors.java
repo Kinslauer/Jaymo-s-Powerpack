@@ -207,7 +207,7 @@ public final class SolmereVisitors {
 
 	private static void broke(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity block) {
 		if (level.dimension() == Solmere.LEVEL && Solmere.inHomeland(pos.getX(), pos.getZ()) && (state.is(VALUABLES) || block instanceof Container c && !c.isEmpty())
-			&& !players(level, pos) && seen(player)) {
+			&& !players(level, pos) && !SolmereReturn.ours(player, pos) && seen(player)) {
 			cross(player, "stole");
 		}
 	}
@@ -242,7 +242,7 @@ public final class SolmereVisitors {
 			}
 		}
 		Open was = OPEN.get(player.getUUID());
-		if (theirs && was != null && was.menu() == menu && count < was.count() && seen(player)) {
+		if (theirs && was != null && was.menu() == menu && count < was.count() && !SolmereReturn.ours(player, player.blockPosition()) && seen(player)) {
 			cross(player, "stole");
 		}
 		if (theirs) {

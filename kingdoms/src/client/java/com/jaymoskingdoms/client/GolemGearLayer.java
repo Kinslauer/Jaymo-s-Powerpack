@@ -18,8 +18,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * A town golem's armour and arms ({@link GolemGear}) over its body and its painted dress, and the mossy stones on an earth
- * Sorcerer's golem. A set is a few hundred faces in two to five textures, read the first time one is seen; past
+ * A town golem's armour and arms ({@link GolemGear}) over its body and its painted dress, and the boulders and turf on an
+ * earth Sorcerer's golem. A set is a few hundred faces in two to five textures, read the first time one is seen; past
  * {@link #FAR} blocks its small things (lantern, chains, bells) are left out, sooner in low-end mode.
  */
 public final class GolemGearLayer extends RenderLayer<IronGolemRenderState, IronGolemModel> {

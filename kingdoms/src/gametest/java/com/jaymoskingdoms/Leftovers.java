@@ -32,4 +32,11 @@ final class Leftovers {
 		server.overworld().setAttached(CastleCourts.COURTS, Map.copyOf(courts));
 		helper.getLevel().getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player)).forEach(Entity::discard);
 	}
+
+	/** Takes a finished test's zombies and skeletons away: left standing, they frighten the townsfolk of the tests beside it. */
+	static void monsters(final GameTestHelper helper) {
+		helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, helper.getBounds().inflate(1.0),
+			mob -> mob instanceof net.minecraft.world.entity.monster.zombie.Zombie || mob instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton)
+			.forEach(Entity::discard);
+	}
 }

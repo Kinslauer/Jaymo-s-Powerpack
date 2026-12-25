@@ -48,7 +48,7 @@
 		"XenoformDamageMixin",
 		"ArmourWearLivingMixin",
 		"PlayerLedgePullMixin",
-		"ArmourWearMobMixin", "BuriedPickMixin", "HuskSpawnMixin", "SilverSearMixin",
+		"ArmourWearMobMixin", "BuriedPickMixin", "HuskSpawnMixin", "GreatswordPickupMixin", "SilverSearMixin",
 		"NpcHolsterMobMixin",
 		"ArmourWearEnchantMixin",
 		"ArmourHolesRepairMixin",
