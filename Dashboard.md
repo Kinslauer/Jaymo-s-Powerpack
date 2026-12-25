@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -13,7 +13,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
-- [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
+- [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
+- [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
+- [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
+- [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
+- [[Inbox/cr-9-shields|cr-9-shields]] · Still there: `gear/shield/NetheriteShield`, the bronze round shield and their renderers.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
@@ -23,12 +28,23 @@ Nothing stuck.
 
 ## On the board
 
-4 waiting for a bot, 3 being built, 4 in review: see [[Kanban]].
+5 waiting for a bot, 0 being built, 5 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4144 the Solmeri scouts - found after a fall, and flown home to Solmere (Powers, Kingdoms, 2026-12-25)
+- [ ] #4141 our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (Kingdoms, 2026-12-25)
+- [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
+- [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
+- [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
+- [ ] #4130 the archer crossroads' three sets, arrows and icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
+- [ ] #4128 the Monk's knuckles, fighter's garb and Force icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4127 the Brute's raiding axes, Northman furs and skill icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4126 the hunter lodges' medallions show at the neck (Powers, Kingdoms, 2026-12-25)
+- [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
 - [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
@@ -78,22 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
 - [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
 - [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
-- [ ] #4048 The Solmeri are proud of their golden arms (Powers, Kingdoms, 2026-12-24)
-- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
-- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
-- [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
-- [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
-- [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
-- [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4039 town golems in 3D armour and arms (Kingdoms, 2026-12-24)
-- [ ] #4036 a gravity meteor carries its caster's mark (Powers, Kingdoms, 2026-12-24)
-- [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
-- [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
-- …and 1623 older ones.
+- …and 1634 older ones.
 
 ## Health
 
-10 problems in the notes: [[Health]].
+9 problems in the notes: [[Health]].
 
 ## Last week
 

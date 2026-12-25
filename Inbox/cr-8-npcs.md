@@ -1,0 +1,34 @@
+---
+status: blocked
+for: any
+from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
+asked: 2026-12-25
+claimed_by: 
+pr: 
+---
+
+# cr-8: NPCs and monsters on the same core
+
+**Order:** step 8 of the combat rebuild. ON HOLD till cr-7 merges. `ck-7-warlord-oni` waits for this one.
+
+Read `Picklists/CombatRebuild-Plan.md` first.
+
+Andy's picks h5 and o2: NPCs and monsters swing real blades on the same core: same moves, same timing, same blade hits and
+clashes, same clips on their bodies. So they can clash with you, glance off walls and miss.
+
+## Scope (Powers and Kingdoms; more than one PR, one merge at a time per mod)
+- `Swing` for any `LivingEntity`. `Guard.hold(entity, up, stance)` and `BladeSweep` already take one.
+- Clips on MCA villager bodies, vanilla humanoids and GeckoLib monsters. MCA's look has no vanilla body submit: see how
+  other body layers do it.
+- A blow line for monsters with no weapon (claws, jaws, fists) from their own model, in place of `Guard.plain`'s guess at
+  0.7 of their height.
+- People choose guards and strokes by skill. A better fighter reads your line and changes guard. They keep the feints and
+  gaps picked on 12-17 only if those feel right on the core.
+- Kingdoms' `BetterCombatBridge` is a stub with names only: replace it. NPCs fight as plain vanilla mobs until this step.
+- The zombie lunge waits for this step too.
+- Red heavies and yellow sweeps, if they still mean something here.
+
+## Done when
+- Two NPCs can fight, clash and block each other; you can block, parry and clash with each kind.
+- Game tests with an NPC on either side. A field battle of 60 doesn't slow the server: sweeping costs more than vanilla
+  melee, so measure it, and let far-off fights use plain hits.

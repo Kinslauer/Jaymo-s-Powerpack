@@ -1,0 +1,26 @@
+---
+status: blocked
+for: any
+from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
+asked: 2026-12-25
+claimed_by: 
+pr: 
+---
+
+# cr-10: fists, boxing and the powers' melee
+
+**Order:** step 10 of the combat rebuild. ON HOLD till cr-9 merges.
+
+Read `Picklists/CombatRebuild-Plan.md` first.
+
+## Scope (more than one PR)
+- **Fists** as a `Style`: the fist and forearm swept as the blade is, both hands taking turns, quicker with Finesse (12-18).
+- **Boxing:** its stances and guards on `GuardStance`. A bare guard's high, middle and low are the Arrow Slit, Long Guard
+  and Bastion poses, learnt or not (12-18). Kit is in `boxing/BoxingKit`.
+- **Powers that fight up close:** Darktide, Z Fighter, Arsenal, Xenoform and the rest use the core's strokes and guard
+  instead of their own. Their guards, `ZFighterCombo` and `XenoDash` compile now but do nothing.
+- Second weapons and grip switching (12-18), if they feel right.
+
+## Done when
+- Nothing outside `fight/` decides on its own when a melee blow lands. List what you found and moved in the PR.
+- Punches show in first person: the First-person Model body sat too far back for that before (12-19).
