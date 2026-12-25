@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 13:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 14:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4157 Leading a raid on the camp that held you (camp raids, part 2) (Kingdoms, 2026-12-25)
 - [ ] #4155 Fewer skeletons wear quivers; those that do never run out of arrows (Kingdoms, 2026-12-25)
 - [ ] #4153 Telling home you were taken (camp raids, part 1) (Kingdoms, 2026-12-25)
 - [ ] #4152 talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (Kingdoms, 2026-12-25)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
 - [ ] #4065 throwing sticks lodge, fairies in candy caves (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4064 Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
-- …and 1645 older ones.
+- …and 1646 older ones.
 
 ## Health
 
