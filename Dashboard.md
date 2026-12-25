@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -15,10 +15,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
 - [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
-- [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · Feather (stamina) cost: use the old numbers, but step 5 owns posture and guard breaking.
 - [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
-- [[Inbox/cr-7-air-game|cr-7-air-game]] · Old rules: `git show 28071447^:src/main/java/com/jaymospowers/mortal/AirCombo.java`.
 - [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
 - [[Inbox/cr-9-shields|cr-9-shields]] · Still there: `gear/shield/NetheriteShield`, the bronze round shield and their renderers.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
@@ -30,7 +28,7 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 0 being built, 6 in review: see [[Kanban]].
+5 waiting for a bot, 0 being built, 6 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
