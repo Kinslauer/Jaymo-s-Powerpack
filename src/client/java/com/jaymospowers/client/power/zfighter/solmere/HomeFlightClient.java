@@ -7,7 +7,6 @@ import com.jaymospowers.client.MotionSettings;
 import com.jaymospowers.client.sound.SceneMusic;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.solmere.ScoutFlight;
-import com.jaymospowers.power.zfighter.solmere.Solmere;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -203,7 +202,8 @@ public final class HomeFlightClient {
 	private static boolean there(LocalPlayer self, int leg) {
 		return switch (leg) {
 			case ScoutFlight.LIFT -> true;
-			case ScoutFlight.DOWN -> self.level().dimension() == Solmere.LEVEL;
+			// (into Solmere, or back down into the world a camp is in)
+			case ScoutFlight.DOWN -> self.level().dimension() != SpaceFlight.DEEP_SPACE;
 			default -> self.level().dimension() == SpaceFlight.DEEP_SPACE;
 		};
 	}

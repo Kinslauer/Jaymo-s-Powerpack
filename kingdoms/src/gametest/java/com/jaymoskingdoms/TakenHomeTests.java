@@ -74,6 +74,23 @@ public final class TakenHomeTests {
 	}
 
 	@GameTest
+	public void aScoutsCountIsKeptAndShown(final GameTestHelper helper) {
+		// (m5) the realm's scout's count goes on the leader's scout reports, in place of any earlier sighting of that camp
+		final var server = helper.getLevel().getServer();
+		final java.util.UUID owner = java.util.UUID.randomUUID();
+		final long now = helper.getLevel().getGameTime();
+		ScoutReports.counted(server, owner, "camp_barbarian", 9103, new BlockPos(40, 64, 40), 9, 2, "minecraft:overworld", now);
+		ScoutReports.counted(server, owner, "camp_barbarian", 9103, new BlockPos(40, 64, 40), 7, 3, "minecraft:overworld", now);
+		final List<ScoutReports.Sighting> seen = ScoutReports.of(server, owner.toString(), now);
+		expect(helper, "sightings of the one camp", seen.size(), 1);
+		if (!(ScoutReports.label(seen.getFirst()).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)
+			|| !t.getKey().equals("menu.jaymoskingdoms.scout_reports.counted") || !"7".equals(t.getArgs()[1]) || !"3".equals(t.getArgs()[2])) {
+			throw helper.assertionException("the count shows as %s", ScoutReports.label(seen.getFirst()));
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void whatYouSawIsKept(final GameTestHelper helper) {
 		final TakenHome.Taken k = new TakenHome.Taken(7, "Yrskrot", "Tharn the Howler", new BlockPos(10, 64, -20), 1234L, 9,
 			Map.of("a", "Ana"), Map.of("b", "Ana"), List.of(), List.of(), List.of(), -1, -1).withTold(3).withHailed(3).withReported(3);
