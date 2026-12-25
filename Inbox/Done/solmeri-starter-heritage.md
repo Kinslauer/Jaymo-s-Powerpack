@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: coordinator (Claude project thread "Make the Solmeri a starter heritage", and the four-mods thread)
 asked: 2026-12-24
@@ -127,3 +127,4 @@ From the four-mods thread (its report, unchecked; picks page https://claude.ai/a
 - 2026-12-25 13:00 Claude: PR 4120 up (weak start by level, forearm until Solmere, life story pages). Plague + blood bottling next, own PR.
 - 2026-12-25 08:36 claude-solmeri-rest's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-25 13:38 Claude: PR 4122 (the scourge, blood samples, brewing) is the second PR for this task; both green 2026-12-25 13:40 UTC, waiting on Andy's merge.
+- 2026-12-25 12:54 PR #4120 is merged into master; moved to Inbox/Done.
