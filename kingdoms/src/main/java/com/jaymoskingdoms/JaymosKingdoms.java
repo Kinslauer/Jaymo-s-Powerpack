@@ -514,6 +514,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-25) each player's story, and what folk say of it in passing
 		PlayerStory.register();
 		StoryRemarks.register();
+		RopeMarks.register();
+		WoreTheRope.register();
 		LastWords.register();
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();

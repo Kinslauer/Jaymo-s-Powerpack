@@ -61,6 +61,10 @@ public final class PlayerStory {
 		SIEGE(0, 3, 3, 3),
 		/** A captive brought home to their town. */
 		RESCUE(21, 3, 3, 3),
+		/** Got away from a camp that held them ({@link RopeMarks}). */
+		ESCAPE(21, 3, 3, 3),
+		/** Got away from a camp, then went back for others till the aim was done: what folk speak of first from then on. */
+		RESCUER(0, 3, 3, 3),
 		/** A crime heavy enough to be outlawed for ({@code about}: the crime, {@code recall.jaymoskingdoms.crime.<about>}). */
 		OUTLAW(21, 3, 3, 3),
 		/** Out of a realm's cells before the time was up. */
@@ -242,6 +246,19 @@ public final class PlayerStory {
 		return null;
 	}
 
+	/** How {@code who} knows of anything of {@code kind} in {@code player}'s story, or null if they know of none. */
+	static @Nullable Step knows(ServerPlayer player, LivingEntity who, Kind kind) {
+		if (who.level() instanceof ServerLevel level) {
+			for (Chapter c : of(player)) {
+				Step step = c.type() == kind ? knows(level, player, who, c) : null;
+				if (step != null) {
+					return step;
+				}
+			}
+		}
+		return null;
+	}
+
 	/** Who raised {@code player} (the key of their answer), if {@code who} would know: a friend, or the family they live with. */
 	static @Nullable String raisedBy(ServerPlayer player, LivingEntity who) {
 		if (!(who instanceof Villager v) || Identities.hiddenFrom(player, who)
@@ -282,10 +299,15 @@ public final class PlayerStory {
 
 	/** {@code who} has now brought {@code chapter} up to {@code player}. */
 	static void tell(LivingEntity who, ServerPlayer player, Chapter chapter) {
+		tell(who, player, TOLD + chapter.id());
+	}
+
+	/** {@code who} has now spoken to {@code player} of {@code key}, today. */
+	static void tell(LivingEntity who, ServerPlayer player, String key) {
 		long day = Math.floorDiv(who.level().getGameTime(), DAY);
 		Recollections.bear(who, player, b -> {
 			Map<String, Long> m = new java.util.HashMap<>(b.talks());
-			m.put(TOLD + chapter.id(), day);
+			m.put(key, day);
 			return new Recollections.Bearing(b.trust(), b.respect(), b.warmth(), b.settled(), Map.copyOf(m), b.quarrel());
 		});
 	}
@@ -304,5 +326,5 @@ public final class PlayerStory {
 	}
 
 	/** The key in a villager's {@link Recollections.Bearing#talks} for a chapter they've brought up. */
-	private static final String TOLD = "story/";
+	private static final String TOLD = "story/chapter/";
 }

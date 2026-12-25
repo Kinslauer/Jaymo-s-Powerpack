@@ -79,7 +79,7 @@ final class Lodging {
 			say(level, player, v, "cold");
 			return;
 		}
-		if (McaCompat.home(v).isPresent() && McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= HOST_HEARTS) {
+		if (McaCompat.home(v).isPresent() && McaCompat.isMca(v) && (McaCompat.heartsOf(v, player) >= HOST_HEARTS || WoreTheRope.kin(v, player))) {
 			give(level, player, v);
 			say(level, player, v, "host");
 			return;

@@ -405,7 +405,7 @@ public final class TreeLocks {
 
 	/**
 	 * What in {@code player}'s past {@code who} puts {@code fumble} down to ({@code talk.jaymoskingdoms.tree_lock.past.<past>.N}),
-	 * or null: the camp or the cells they got out of, if word of it reached them by name ({@link PlayerStory#knowsStart});
+	 * or null: the camp or the cells they got out of, if word of it reached them by name ({@link PlayerStory#knows}, {@link PlayerStory#knowsStart});
 	 * who raised them, if that's who'd have shown them this ({@link Fumble#raisers}, {@link PlayerStory#raisedBy}).
 	 */
 	private static @Nullable String past(ServerPlayer player, LivingEntity who, Fumble fumble) {
@@ -413,7 +413,7 @@ public final class TreeLocks {
 		if (raised != null && fumble.raisers.contains(raised)) {
 			return raised;
 		}
-		if (named(PlayerStory.knowsStart(player, who, LifeStory.Start.CAPTIVE, LifeStory.Start.CHAINED))) {
+		if (named(PlayerStory.knows(player, who, PlayerStory.Kind.ESCAPE))) {
 			return "camp";
 		}
 		return named(PlayerStory.knowsStart(player, who, LifeStory.Start.SENTENCED)) ? "cells" : null;
