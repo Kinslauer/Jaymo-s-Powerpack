@@ -16,7 +16,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · claimed
 
 
 ## In review
