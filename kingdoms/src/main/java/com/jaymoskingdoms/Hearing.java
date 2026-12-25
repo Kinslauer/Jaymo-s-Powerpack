@@ -584,7 +584,11 @@ public final class Hearing {
 			}
 			case "bow" -> Manners.bowed(player);
 			// ((Andy, 2026-12-03) a captive waving to someone passing, silently: CallForHelp)
-			case "wave" -> CallForHelp.waved(player);
+			case "wave" -> {
+				CallForHelp.waved(player);
+				// ((Andy's camp raid pick l3) a quiet raid's signal to go in: CampRaids)
+				CampRaids.signal(player);
+			}
 			case "laugh" -> {
 				if (heard) {
 					noise(level, at, LAUGH, player.getUUID(), Kind.ACTION);

@@ -32,6 +32,19 @@ public final class TakenHomeTests {
 	}
 
 	@GameTest
+	public void aChiefsPriceFollowsHisTemper(final GameTestHelper helper) {
+		// (l3, the parley) four a head; greedy twice; kindhearted or timid half; outnumbered half again; hotheads never sell
+		expect(helper, "a brave chief, 3 held", (int)CampRaids.price(Temperaments.Temperament.BRAVE, 3, false), 12);
+		expect(helper, "a greedy chief, 3 held", (int)CampRaids.price(Temperaments.Temperament.GREEDY, 3, false), 24);
+		expect(helper, "a timid chief, outnumbered", (int)CampRaids.price(Temperaments.Temperament.TIMID, 3, true), 3);
+		expect(helper, "a hothead", (int)CampRaids.price(Temperaments.Temperament.HOTHEADED, 3, true), -1);
+		expect(helper, "a proud chief", (int)CampRaids.price(Temperaments.Temperament.PROUD, 3, false), -1);
+		expect(helper, "a proud chief, outnumbered", (int)CampRaids.price(Temperaments.Temperament.PROUD, 3, true), 6);
+		expect(helper, "never nothing", (int)CampRaids.price(Temperaments.Temperament.KINDHEARTED, 1, true), 1);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void whatYouSawIsKept(final GameTestHelper helper) {
 		final TakenHome.Taken k = new TakenHome.Taken(7, "Yrskrot", "Tharn the Howler", new BlockPos(10, 64, -20), 1234L, 9,
 			Map.of("a", "Ana"), Map.of("b", "Ana"), List.of(), List.of(), List.of(), -1, -1).withTold(3).withHailed(3).withReported(3);
