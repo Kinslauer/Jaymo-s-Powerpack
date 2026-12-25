@@ -45,6 +45,12 @@ import org.jspecify.annotations.Nullable;
  * the more of its curve you see ({@link #CURVE_GROWTH}); the sun up here is hard and white, with glare across it. From
  * {@link #ORBIT_ABOVE} blocks up the high sky you are in orbit ({@link #inOrbit}): a Z Fighter's cruise goes {@link #ORBIT_SPEED}
  * times as fast, carrying them far across the world below, and they come down wherever they dive.
+ * <p>(Andy, 2026-12-24: "when you get outside of the stmosphere the overworld clips or zfights popping in and out") A world drawn
+ * whole (the planet below once it's fully there, every ball in deep space and home's land) is drawn solid, hiding what lies behind
+ * it. The game blends everything see-through in any order ({@code entityTranslucent} goes through its order-independent
+ * see-through passes), guessing from depth how much of each layer shows, so the stars, the sun, the worlds behind and the clouds
+ * on top all bled through home's land in shifting stripes and squares. Only what really is see-through (the air, the clouds, the
+ * lights, a world still fading in) is drawn see-through now.
  */
 public final class HighSkyClient {
 	// ---- tuning ----
@@ -267,7 +273,7 @@ public final class HighSkyClient {
 		float sunX = -s, sunY = c;
 		int alpha = Math.round(255.0F * fade), sky = Math.round(255.0F * air);
 		double slideX = camera.x * SLIDE + (level.getGameTime() + partial) * 0.05, slideZ = camera.z * SLIDE;
-		RenderType type = RenderTypes.entityTranslucent(ATLAS);
+		RenderType type = RenderTypes.entityTranslucent(ATLAS), solid = RenderTypes.entityCutout(ATLAS);
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
 		if (deep) {
@@ -278,6 +284,12 @@ public final class HighSkyClient {
 		// home's turn under deep space's still sun (radians, once a home day)
 		long clock = level.getOverworldClockTime();
 		double spin = Math.PI * 2.0 * (Math.floorMod(clock, Solar.HOME_DAY) + partial) / Solar.HOME_DAY;
+		// how much of each world reached by pod shows (Solmere comes up out of the dark only for someone near, or who has it charted)
+		int[] shown = new int[POD_WORLDS.length];
+		for (int i = 0; deep && i < POD_WORLDS.length; i++) {
+			shown[i] = SpaceFlight.centre(POD_WORLDS[i]) == null ? 0
+				: POD_WORLDS[i] != ZFighterSpace.SOLMERE || minecraft.player == null ? alpha : Math.round(alpha * Solmere.seen(minecraft.player, camera));
+		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, sky, alpha, deep);
 			if (deep) {
@@ -287,28 +299,15 @@ public final class HighSkyClient {
 				Vec3 toSun = SpaceFlight.SUN.subtract(camera);
 				float sunScale = Mth.clamp((float) (Solar.HOME_ORBIT * Solar.SCALE / Math.max(1.0, toSun.length())), SUN_LEAST, SUN_MOST);
 				sun(buffer, pose, toSun.normalize(), DEEP_SUN_SCALE * sunScale, alpha);
-				for (int world = 0; world < FAR_CELLS.length; world++) {
-					if (FarMapClient.ready(world)) {
-						// (Dege's picks) its real land is drawn after the rest (below)
-						continue;
-					}
-					Vec3 centre = SpaceFlight.planet(world);
-					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
-				}
+				// (the worlds themselves are drawn solid, below; only one still fading in is drawn here)
 				for (int i = 0; i < POD_WORLDS.length; i++) {
-					Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
-					// Solmere comes up out of the dark only for someone near, or who has it charted
-					int shown = POD_WORLDS[i] != ZFighterSpace.SOLMERE || minecraft.player == null ? alpha : Math.round(alpha * Solmere.seen(minecraft.player, camera));
-					if (centre != null && shown > 0) {
-						// the blue giant is a star: it shines, not lit
-						ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, shown, POD_WORLDS[i] != ZFighterSpace.GIANT,
-							spin(POD_WORLDS[i], centre, Solar.ownClock(level, POD_WORLDS[i], clock), partial));
+					if (shown[i] > 0 && shown[i] < 255) {
+						pod(buffer, pose, i, camera, shown[i], level, clock, partial);
 					}
 				}
-				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
-				// once its real land has come it's drawn after the rest (below), its air and lights over it
+				// home's air and city lights over its picture, till its real land comes (then they're drawn after it, below)
 				if (!HomeMapClient.ready()) {
-					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true, true);
+					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, null, camera, alpha, true, true);
 					cities(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, spin, alpha);
 				}
 				return;
@@ -326,24 +325,51 @@ public final class HighSkyClient {
 				world(buffer, pose, world, c, s, sky, alpha);
 			}
 			if (alpha > 0) {
-				planet(buffer, pose, slideX, slideZ, sunY, alpha);
+				// (once it's fully there the planet is drawn solid, below)
+				if (alpha < 255) {
+					planet(buffer, pose, slideX, slideZ, sunY, alpha);
+				}
 				haze(buffer, pose, sunY, fade);
 			}
 		});
+		if (!deep && alpha >= 255) {
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> planet(buffer, pose, slideX, slideZ, sunY, alpha));
+		}
 		if (deep) {
+			// the worlds with only their painted pictures, solid, so nothing behind them shows through
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
+				for (int world = 0; world < FAR_CELLS.length; world++) {
+					if (FarMapClient.ready(world)) {
+						// (Dege's picks) its real land is drawn after the rest (below)
+						continue;
+					}
+					Vec3 centre = SpaceFlight.planet(world);
+					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
+				}
+				for (int i = 0; i < POD_WORLDS.length; i++) {
+					if (shown[i] >= 255) {
+						pod(buffer, pose, i, camera, shown[i], level, clock, partial);
+					}
+				}
+				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
+				// once its real land has come it's drawn after the rest (below), its air and lights over it
+				if (!HomeMapClient.ready()) {
+					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, false, true);
+				}
+			});
 			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
 			for (int world : FarMap.WORLDS) {
 				if (FarMapClient.ready(world)) {
 					Vec3 centre = SpaceFlight.planet(world);
 					double radius = SpaceFlight.radius(world), turned = spin(world, centre, Solar.ownClock(level, world, clock), partial);
-					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(FarMapClient.id(world)),
+					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(FarMapClient.id(world)),
 						(pose, buffer) -> farLand(buffer, pose, camera, centre, radius, turned, alpha));
 				}
 			}
 		}
 		if (deep && HomeMapClient.ready()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
-			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HomeMapClient.ID),
+			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.ID),
 				(pose, buffer) -> land(buffer, pose, camera, alpha));
 			double drift = level.getGameTime() + partial;
 			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
@@ -475,6 +501,15 @@ public final class HighSkyClient {
 		}
 		float u0 = world[3] * 16.0F / 64.0F, v0 = world[4] * 16.0F / 64.0F;
 		billboard(buffer, pose, x * BODY_R, y * BODY_R, z0 * BODY_R, world[2] * 0.5F, alpha << 24 | 0xFFFFFF, u0, v0, u0 + 0.25F, v0 + 0.25F);
+	}
+
+	/** World {@code i} of {@link #POD_WORLDS} as its ball, {@code alpha} of it showing. The blue giant is a star: it shines, not lit. */
+	private static void pod(VertexConsumer buffer, PoseStack.Pose pose, int i, Vec3 camera, int alpha, ClientLevel level, long clock, float partial) {
+		Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
+		if (centre != null) {
+			ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, POD_WORLDS[i] != ZFighterSpace.GIANT,
+				spin(POD_WORLDS[i], centre, Solar.ownClock(level, POD_WORLDS[i], clock), partial));
+		}
 	}
 
 	/**
