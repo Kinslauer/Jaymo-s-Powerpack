@@ -19158,3 +19158,9 @@ Not tested in game.
 - **Over a raid** (m4): one raid in three led by one of the blood has the two over it as it comes up on the camp. Won, they come down to you. Broken, they carry you off. Bought off, they go.
 - **What Solmere hears**: Solmere has no standing number for a player, so "standing" is how they speak to you. Half the time, anyone there brings up the camp you beat, or the one you ran from.
 - New: `SolmereWatch`, lang part `solmere_watch.json`. Changed: `SolmereScouts` (over chains, back down), `SolmereTalk`, `HomeFlightClient` (the last leg can be home). Not played.
+
+## 0.38.43 (2026-12-25): Forging the eastern armour and arms (#4162)
+
+- The Smithing Anvil forges Kingdoms' new eastern and knightly armour and its 17 kinds of arm in iron, gold and steel, one blueprint per arm. In steel, the katana, tachi, odachi, wakizashi, ninjato, naginata and yari take Mohknee's folded steel. A royal helm also takes two gold ingots for its crown. JEI's Smithing Anvil page lists them all.
+- Blueprints for theblackchimera's armour now have a proper name.
+- The credits name his Epic Knights pieces as well.

@@ -1,8 +1,0 @@
-# Eastern armour and arms, and the knights' missing pieces
-
-- 93 eastern pieces by theblackchimera (Bedrock Epic Knights) join the Armory: samurai armour, three weights of ashigaru armour and 40 kabuto in black, blue, red and white, menpo and masks, ninja and travellers' clothes, straw hats, Mongolian lamellar and the deel, Saracen and Mamluk gear, the mountain pattern armour and seven jinbaori.
-- 63 medieval pieces the Java Epic Knights hasn't got: eight royal helms, the barrel greathelm, closed and enclosed helms, Milanese barbute, Greenwich and XIII-century armour, a cowl, a tunic, 16 cloaks and 30 crested surcoats. Cloaks, surcoats, jinbaori and menpo go in the boots slot, so they sit over your armour.
-- 15 weapons in wood, stone, iron, gold, steel, diamond and netherite: katana, tachi, odachi, wakizashi, ninjato, naginata, yari, jian, dao, dadao, sai, scimitar, arming sword, bardiche and scythe. Also a noble arming sword, two bo staves, the yumi and the Saracen bow. Iron and up are forged at the Smithing Anvil; steel ones take netherite at a smithing table; diamond ones can't be made or found.
-- Tailors sew the cloth. Straw hats and crested surcoats can also be made at the bench, from bundles of straw and armour patterns. The headband, deel, Mongolian lamellar and mountain pattern armour take dye.
-- Half the guards of cherry, savanna, desert and badlands settlements wear their land's pieces, in cherry lands in the colour nearest their realm's (EasternWear, GuardKit, BlossomVillages).
-- Checked by build, game tests and script. Not seen in game: the fit on MCA bodies, how the weapons sit in the hand, and dyeing.
