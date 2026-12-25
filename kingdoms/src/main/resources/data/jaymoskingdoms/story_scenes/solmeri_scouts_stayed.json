@@ -1,0 +1,109 @@
+{
+  "speaker": "story.jaymoskingdoms.solmeri_scouts.speaker",
+  "color": "E8C15A",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.open",
+      "next": "kneel"
+    },
+    "kneel": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.kneel",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.who",
+          "to": "who"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.found",
+          "to": "found"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.what",
+          "to": "what"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.go",
+          "to": "ask"
+        }
+      ]
+    },
+    "who": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.who",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.found",
+          "to": "found"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.what",
+          "to": "what"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.go",
+          "to": "ask"
+        }
+      ]
+    },
+    "found": {
+      "shot": "high",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.found",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.who",
+          "to": "who"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.what",
+          "to": "what"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.go",
+          "to": "ask"
+        }
+      ]
+    },
+    "what": {
+      "shot": "low",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.what",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.who",
+          "to": "who"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.found",
+          "to": "found"
+        },
+        {
+          "text": "story.jaymoskingdoms.solmeri_scouts.r.go",
+          "to": "ask"
+        }
+      ]
+    },
+    "ask": {
+      "shot": "face",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.ask",
+      "ask": {
+        "question": "story.jaymoskingdoms.solmeri_scouts.question",
+        "yes": "yes",
+        "no": "no"
+      }
+    },
+    "yes": {
+      "shot": "shoulder",
+      "outcome": "solmeri_scouts.yes",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.yes",
+      "end": true
+    },
+    "no": {
+      "shot": "wide",
+      "outcome": "solmeri_scouts.no",
+      "say": "story.jaymoskingdoms.solmeri_scouts.stayed.no",
+      "end": true
+    }
+  }
+}

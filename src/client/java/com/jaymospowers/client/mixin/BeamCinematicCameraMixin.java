@@ -30,7 +30,11 @@ abstract class BeamCinematicCameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymospowers$beamFilm(float partialTicks, CallbackInfo ci) {
-		double[] view = BeamCinematic.view(this.minecraft, partialTicks);
+		// (or the Solmeri scouts' flight home)
+		double[] view = com.jaymospowers.client.power.zfighter.solmere.HomeFlightClient.view(this.minecraft, partialTicks);
+		if (view == null) {
+			view = BeamCinematic.view(this.minecraft, partialTicks);
+		}
 		if (view != null) {
 			this.setRotation((float)view[3], (float)view[4]);
 			this.setPosition(view[0], view[1], view[2]);

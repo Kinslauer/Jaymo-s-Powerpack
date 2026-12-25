@@ -30744,3 +30744,30 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
   plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.57 (2026-12-25): the conquest game test clears its roof away (#4126)
+
+- `aRealmIsTakenAndFreed` left a 25x25 stone roof over its plot. When the Blizzard's drift test ran straight after it on the same
+  plot, it read the roof as a wall and failed ("thin before it (got 7)"). Tests only; nothing in the game changes.
+
+## 0.25.58 (2026-12-25): the four hunter lodges' own armour, medallions and glyph stones (#4126)
+
+- The hunter lodges' armour has its own art in place of the flat placeholders, icons and worn, with raised 3D pieces:
+  Glassmere's hooded robe and mantle, Redthorn's laced leathers with a face scarf, thorns and knives at the belt, Ironbarrow's
+  flat-topped great helm and heavy pauldrons, Greyfell's mail under a surcoat and a wolf's pelt. A journeyman's set is plain
+  and bound in hide, the adept's is edged in silver and gains a piece or two, the master's is edged in gold with the whole
+  harness.
+- New pictures for the four lodge manuals, the four medallions and the ten glyph stones.
+- Any armour piece can now wear raised pieces: `ArmoryLayer` reads `armory/worn_shapes.json` (item, shape, texture) beside
+  the Armory's sets, and bakes a shape for a renderer only when someone it draws first wears it. Per frame it costs one lookup
+  for each worn piece and one model for each piece that has a shape.
+- Drawn by `tools/rpg_art` (`lodges.py`, `kit.py`, `preview.py`); `tools/gen_hunter_lodges.py` is gone.
+- Built; not played.
+
+## 0.25.59 (2026-12-25): the Solmeri scouts' talk - three scenes for three kinds of the blood (#4144)
+
+- When Powers' Solmeri scouts find a player born Solmeri left for dead, the one on a knee speaks in a story scene: who they are, how
+  they found you and what Solmere is, as you ask, then whether you go with them (click, Y / N, or said aloud). The city-born, the
+  island-born and the blood that stayed each have their own (`story_scenes/solmeri_scouts_city`, `_isles`, `_stayed`).
+- `SolmeriScouts` starts the scene for Powers and tells it the answer.
+- Built; not played.
