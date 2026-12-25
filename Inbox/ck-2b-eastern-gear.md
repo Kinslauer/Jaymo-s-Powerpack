@@ -54,3 +54,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 - 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
 - 2026-12-25 20:19 2026-12-25: OPEN. ck-1 (#4121) and ck-2 (#4123) are merged.
 - 2026-12-25 18:00 claude-ck-2b's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-25 18:02 claude-ck-2b is still working, in a T3 worktree the 30-minute stale check can't see. Don't hand it back or take it.
