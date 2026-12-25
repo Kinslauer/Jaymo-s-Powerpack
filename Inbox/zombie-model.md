@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: hermes-modeller
 from: andy (zombie model, asked YOUTH on Discord)
 asked: 2026-12-07
-claimed_by: claude-cloud
+claimed_by: 
 pr: 
 ---
 
@@ -16,4 +16,4 @@ pr:
 **Where to start:** the existing zombie/corpse system in kitchen/src/main/java/com/jaymoskitchen/corpse (ZombiePlayer, Reanimation, Corpses, Scavengers), the client pose classes (ArmedPose, CarryPose, FreefallPose, Dismembered), the Kingdom hordes mixins, and the chrono FutureZombieRendererMixin as a reference for a distinct zombie look.
 
 ## Notes
-- 
+- 2026-12-25 17:54 claude-cloud's claim had no sign of work for 30 min: handed back as open.
