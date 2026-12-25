@@ -30625,3 +30625,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **The server crashed 41 minutes into a new world** with its 6 GB full, while Chunky made the land ahead and nobody was on. Nothing held Chunky back however full the memory got.
 - Pre-generation now pauses once the memory stays over 80% full for 10 seconds, and carries on by itself once it's back to 60%. The server log says when. It still gives way to players waiting on land, as before.
 - `PregenPacing` (`HeapBrake`), with game tests for when it pauses. Not yet run on the Deck.
+
+## 0.25.46 (2026-12-25): Talking to someone with nothing to say but goodbye no longer crashes the game (#4111)
+
+- **The game crashed** when the talk list held only Leave or Back, as it did with one of the Solmeri: the list worked out its pages from the other answers and divided by none. It shows the Leave or Back row by itself now.
+- `McaDialogueBoxMixin`. Built; not played.
