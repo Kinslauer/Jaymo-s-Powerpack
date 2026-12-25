@@ -10,7 +10,6 @@ import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RaisedPeoples;
 import com.jaymoskingdoms.Temperaments;
-import com.jaymoskingdoms.client.hud.HudStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -93,6 +93,18 @@ import org.jspecify.annotations.Nullable;
  * friend, Calm with one who dislikes you, what you've lately said to them or anyone), then More, which turns to the
  * next ones. Nothing is taken off the wheel. Answering their question, or their words, on the wheel runs the talk camera
  * a moment ({@link DialogueCinematic#hailed}, Andy's pick b3).
+ *
+ * <p>Andy (2026-12-25: "the talk and hails screen are too large and distracting ... how does crimson desert do it?"; his
+ * picks h1 to h8, s1 and s2): the wheel is gone. The hail is a small column of prompts just right of the dot
+ * ({@link HailPrompts}), as Crimson Desert shows a few one-key prompts by whoever you look at. There's no first ring of
+ * trees: the column starts on the {@link #RING_BEST} choices that fit this person best from every tree ({@link #best}: an
+ * answer to their question or a reply to their words always on top, then the plain right click, then {@link #fit}), and
+ * More opens the trees ({@link #treesOpen}); a tree's or topic's list shows the best {@link #RING_BEST} and More as before,
+ * with Back last. One line on top tells who they are (mood dot, name, hearts, the latest change); the full card is the
+ * talk's. Four seconds ({@link #FOLD_MS}) after your last scroll or click the column folds to that line; a scroll, a right
+ * click or a left click opens it again (a left click on a folded column picks nothing and never swings). After a pick your
+ * words stand in one faded line where the choices were. A quick fade in, no spring or stagger. The same everywhere the
+ * hail opens: animals and pets, downed, captives and cellmates.
  */
 public final class HailsClient {
 	/**
@@ -108,18 +120,18 @@ public final class HailsClient {
 	static final int MATTER = -5;
 	/** (Andy 2026-12-17) More: the next of a long ring's options ({@link #fewer}). */
 	static final int MORE = -6;
-	/** A ring with more options than this shows only the best {@link #RING_BEST} of them and More. */
-	static final int RING_MOST = 5, RING_BEST = 4;
+	/** A list with more options than this shows only the best {@link #RING_BEST} of them and More (Andy's pick h2: 3 and More). */
+	static final int RING_MOST = 4, RING_BEST = 3;
+	/** (Andy's pick h6) The column folds to its name line this long after your last scroll or click (ms). */
+	static final long FOLD_MS = 4000;
+	/** (Andy's pick h8) A new list fades in over this long (ms). */
+	static final long FADE_MS = 100;
 	/** What you said lately counts toward an option's fit this long (ms). */
 	static final long LATELY_MS = 10L * 60L * 1000L;
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
 	static final int TREE = 400;
-	/** The first ring's radius (slices with names inside), and a tree's (labels at the arms' ends). */
-	static final int ROOT_RADIUS = 48;
-	/** The widest a first-ring slice's button is (its label cut past this). */
-	static final int SLICE_BUTTON_MAX = 170;
 
 	/** (Andy's picks t1, t11) The trees on the first ring. */
 	enum Tree {
@@ -150,8 +162,6 @@ public final class HailsClient {
 			};
 		}
 	}
-	/** Gap (gui pixels) between the dot and the wheel's labels, and the wheel's radius. */
-	static final int GAP = 10, RADIUS = 40;
 	/** The dot's outline as tension rises (ARGB; 0: the plain dark outline). */
 	static final int CALM = 0, TENSE = 0xFFFFC040, SQUARED = 0xFFFF5A46;
 	/** One step round per this much wheel (a notch is 1). */
@@ -166,15 +176,21 @@ public final class HailsClient {
 	 * stands in its plate this long (no words of yours come back for it); a rim flash lasts this long.
 	 */
 	static final long PRESS_MS = 200, ANSWER_MS = 2200, FLASH_MS = 220;
-	/** The plate of what you chose while your words are on their way: its text, and its rim lit (ARGB). */
-	static final int SENT_TEXT = TalkLook.LIGHT ? 0xFF404040 : 0xFFCFC4E0, SENT_RIM = TalkLook.LIGHT ? 0xFF404040 : Ui.GOLD;
-	/** A row of your words (gui pixels). */
-	static final int OWN_ROW = 10;
+	/** What you chose, in the column while your words are on their way (ARGB). */
+	static final int SENT_TEXT = TalkLook.LIGHT ? 0xFF404040 : 0xFFCFC4E0;
 
 	private static Hails.Offer offer = Hails.Offer.NONE;
 	/** The tree open (null: the first ring), the topic open (null: the tree's ring), the lit spoke, and whom they were for. */
 	private static @Nullable Tree tree;
 	private static @Nullable Topic open;
+	/** (Andy's pick h3) More on the first list opened the trees (Reply, Ask, Relations, Favours). */
+	private static boolean treesOpen;
+	/**
+	 * (Andy's pick h6) When you last scrolled, clicked or were asked something new here ({@code Util.getMillis()}), and what
+	 * there was to answer then (a new question, words to reply to or something to beg pardon for opens a folded column).
+	 */
+	private static long activeAt;
+	private static String waiting = "";
 	private static int lit;
 	private static int litFor = -1;
 	/** The question the wheel last showed answers to ({@link AskHails#asked}), so a new one starts on its first answer. */
@@ -200,7 +216,6 @@ public final class HailsClient {
 	private static long saidAt;
 	/** What you chose (its label), and the wheel as it was when you clicked (its labels and the spoke taken). */
 	private static Component sent = Component.empty();
-	private static String[] pressedLabels = new String[0];
 	private static int pressedLit;
 	/** The choice was an answer to their question (it stands for {@link #ANSWER_MS}, not {@link #WAIT_MS}). */
 	private static boolean answered;
@@ -229,6 +244,8 @@ public final class HailsClient {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			offer = Hails.Offer.NONE;
 			litFor = -1;
+			treesOpen = false;
+			activeAt = 0;
 			saidAt = 0;
 			closedFor = -1;
 			flashAt = 0;
@@ -371,8 +388,9 @@ public final class HailsClient {
 	}
 
 	/**
-	 * The spokes for {@code who} now: the topics (one with a single act shows the act), then, within reach of a plain
-	 * right click that talks to them, that click; or, with a topic open, its acts and Back.
+	 * The choices for {@code who} now: at first the best of everything ({@link #best}); with the trees opened (More), the
+	 * trees (one with a single option shows it), then an unfinished conversation of theirs and, within reach of a plain right
+	 * click that talks to them, that click, and Back; with a tree or topic open, its options and Back.
 	 */
 	private static List<Integer> spokes(LivingEntity who) {
 		List<Integer> list = new ArrayList<>();
@@ -397,7 +415,10 @@ public final class HailsClient {
 			tree = null;
 			list.clear();
 		}
-		// (Andy's pick t1) the first ring: the trees; one with a single option shows it in its place
+		if (!treesOpen) {
+			return best(who);
+		}
+		// (Andy's pick t1) the trees; one with a single option shows it in its place
 		for (Tree t : Tree.values()) {
 			List<Integer> in = entries(t, who);
 			if (in.size() == 1) {
@@ -409,10 +430,65 @@ public final class HailsClient {
 		if (TalkThreadsClient.pending(who.getId()) && inReach(who)) {
 			list.add(MATTER);
 		}
-		if (!captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned()) {
+		if (talks(who)) {
 			list.add(TALK);
 		}
+		list = fewer(who, list);
+		list.add(BACK);
 		return list;
+	}
+
+	/** Within reach of a plain right click that talks to {@code who} (talk, bow, introduce yourself). */
+	private static boolean talks(LivingEntity who) {
+		return !captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned();
+	}
+
+	/**
+	 * (Andy's picks h2 and h3, 2026-12-25) The first list: every choice there is for {@code who}, from every tree, with no
+	 * trees or topics in the way; the answers to their question always first and all of them, then the best of the rest by
+	 * {@link #fit}, {@link #RING_BEST} in all; and More (it opens the trees) when any are left out.
+	 */
+	private static List<Integer> best(LivingEntity who) {
+		List<Integer> all = new ArrayList<>();
+		for (Tree t : Tree.values()) {
+			for (int entry : entries(t, who)) {
+				if (entry >= TOPIC && entry < TREE) {
+					for (Act act : acts(Topic.values()[entry - TOPIC])) {
+						if (!all.contains(act.ordinal())) {
+							all.add(act.ordinal());
+						}
+					}
+				} else if (!all.contains(entry)) {
+					all.add(entry);
+				}
+			}
+		}
+		if (TalkThreadsClient.pending(who.getId()) && inReach(who)) {
+			all.add(MATTER);
+		}
+		if (talks(who)) {
+			all.add(TALK);
+		}
+		if (all.size() <= RING_MOST) {
+			all.sort(java.util.Comparator.comparingInt((Integer spoke) -> -fit(who, spoke)));
+			return all;
+		}
+		List<Integer> out = new ArrayList<>();
+		List<Integer> rest = new ArrayList<>();
+		for (int spoke : all) {
+			(spoke >= ANSWER ? out : rest).add(spoke);
+		}
+		rest.sort(java.util.Comparator.comparingInt((Integer spoke) -> -fit(who, spoke)));
+		for (int spoke : rest) {
+			if (out.size() >= RING_BEST) {
+				break;
+			}
+			out.add(spoke);
+		}
+		if (out.size() < all.size()) {
+			out.add(MORE);
+		}
+		return out;
 	}
 
 	/**
@@ -424,7 +500,7 @@ public final class HailsClient {
 		if (all.size() <= RING_MOST) {
 			return all;
 		}
-		String ring = (tree == null ? "" : tree.name()) + "/" + (open == null ? "" : open.name()) + "/" + who.getId();
+		String ring = (treesOpen ? "trees/" : "") + (tree == null ? "" : tree.name()) + "/" + (open == null ? "" : open.name()) + "/" + who.getId();
 		if (!ring.equals(moreRing)) {
 			moreRing = ring;
 			morePage = 0;
@@ -446,6 +522,14 @@ public final class HailsClient {
 	private static int fit(LivingEntity who, int spoke) {
 		if (spoke >= ANSWER || spoke == REPLY_LINE || spoke == PARDON) {
 			return 100;
+		}
+		if (spoke == MATTER) {
+			// (a conversation of theirs left unfinished)
+			return 60;
+		}
+		if (spoke == TALK) {
+			// (Crimson Desert's first prompt is Talk: the plain right click, near enough)
+			return 50;
 		}
 		Topic topic = spoke >= TOPIC && spoke < TREE ? Topic.values()[spoke - TOPIC] : spoke >= 0 && spoke < TOPIC ? Act.values()[spoke].topic : null;
 		int score = 0;
@@ -568,16 +652,20 @@ public final class HailsClient {
 			answersFor = AskHails.asked();
 			litFor = who.getId();
 			open = null;
-			// (a new question: Reply's ring open on its first answer, if it has more than one)
-			tree = Tree.REPLY;
+			// (a new question: its answers head the first list, the first one lit)
+			tree = null;
+			treesOpen = false;
 			lit = 0;
+			activeAt = Util.getMillis();
 			return 0;
 		}
 		if (litFor != who.getId()) {
 			litFor = who.getId();
 			open = null;
 			tree = null;
+			treesOpen = false;
 			lit = 0;
+			activeAt = Util.getMillis();
 			list = spokes(who);
 		}
 		return list.isEmpty() ? 0 : Math.floorMod(lit, list.size());
@@ -596,6 +684,11 @@ public final class HailsClient {
 				return true;
 			}
 			return false;
+		}
+		if (unfold(who)) {
+			// (Andy's pick h6) a scroll opens a folded column, and turns nothing yet
+			wheel = 0.0;
+			return true;
 		}
 		if (hushed()) {
 			// (a scroll while your words show brings the wheel back, and turns nothing yet; not in the moment of the press)
@@ -619,8 +712,9 @@ public final class HailsClient {
 			return true;
 		}
 		wheel -= steps * SCROLL_STEP;
-		// a scroll down (negative) turns clockwise
+		// a scroll down (negative) goes down the column
 		lit = Math.floorMod(lit(who, list) - steps, list.size());
+		activeAt = Util.getMillis();
 		return true;
 	}
 
@@ -635,9 +729,15 @@ public final class HailsClient {
 		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
 		}
+		if (!pickHeld && unfold(who)) {
+			// (Andy's pick h6) a click on a folded column opens it: it picks nothing you can't see, and never swings
+			pickHeld = true;
+			click(1.35F, 0.3F);
+			return true;
+		}
 		if (hushed()) {
-			// (while what you chose shows, a click is taken and does nothing: the wheel is away; a fresh press blinks the
-			// plate so you can see it's in hand)
+			// (while what you chose shows, a click is taken and does nothing: the wheel is away; a fresh press brightens
+			// your words so you can see it's in hand)
 			if (!pickHeld) {
 				nudgedAt = Util.getMillis();
 			}
@@ -652,6 +752,7 @@ public final class HailsClient {
 			return true;
 		}
 		pickHeld = true;
+		activeAt = Util.getMillis();
 		int spoke = list.get(lit(who, list));
 		if (spoke == TALK) {
 			// what right click always did there: handed on to vanilla's use, past HailUseMixin
@@ -662,6 +763,11 @@ public final class HailsClient {
 			} finally {
 				passing = false;
 			}
+		} else if (spoke == MORE && tree == null && open == null && !treesOpen) {
+			// (Andy's pick h3) More on the first list opens the trees
+			treesOpen = true;
+			lit = 0;
+			turned();
 		} else if (spoke == MORE) {
 			// (Andy 2026-12-17) the next lot of a long ring's options
 			morePage++;
@@ -672,9 +778,7 @@ public final class HailsClient {
 			AskHails.answer(who.getId(), spoke - ANSWER);
 			// (Andy's pick b3) answering their hail: the talk camera a moment, on you and then on them
 			DialogueCinematic.hailed(who.getId());
-			open = null;
-			tree = null;
-			lit = 0;
+			home();
 		} else if (spoke == BACK) {
 			goBack(who);
 		} else if (spoke == REPLY_LINE) {
@@ -683,23 +787,17 @@ public final class HailsClient {
 			ClientPlayNetworking.send(new com.jaymoskingdoms.BubbleTalk.ReplyLine(who.getId(), replyTopic(who)));
 			SpeechBubbles.replied(who.getId());
 			DialogueCinematic.hailed(who.getId());
-			open = null;
-			tree = null;
-			lit = 0;
+			home();
 		} else if (spoke == MATTER) {
 			// (Andy's pick b1) back to what was left unfinished: they put it to you again, its answers on Reply
 			pressed(who, list, spoke, false);
 			TalkThreadsClient.resume(who.getId());
-			open = null;
-			tree = null;
-			lit = 0;
+			home();
 		} else if (spoke == PARDON) {
 			// (Dege, 2026-12-13) they say it again, to you (client side: SpeechBubbles#pardon)
 			pressed(who, list, spoke, false);
 			SpeechBubbles.pardon(who.getId());
-			open = null;
-			tree = null;
-			lit = 0;
+			home();
 		} else if (spoke >= TREE && spoke < ANSWER) {
 			tree = Tree.values()[spoke - TREE];
 			lit = 0;
@@ -713,10 +811,44 @@ public final class HailsClient {
 			ClientPlayNetworking.send(new Hails.Hail(who.getId(), spoke));
 			saidLately.put(Act.values()[spoke], Util.getMillis());
 			saidTo.put(Act.values()[spoke], who.getId());
-			open = null;
-			tree = null;
-			lit = rootIndex(who, spoke);
+			home();
+			// (back on the first list, lit on what you said if it's there)
+			lit = Math.max(0, spokes(who).indexOf(spoke));
 		}
+		return true;
+	}
+
+	/** Back to the first list, its top lit. */
+	private static void home() {
+		open = null;
+		tree = null;
+		treesOpen = false;
+		lit = 0;
+	}
+
+	/**
+	 * (Andy's pick h6) The column is folded to its name line: nothing scrolled, clicked or newly asked for {@link #FOLD_MS}
+	 * (your words showing count as busy). Something new to answer (a question, words to reply to, words to beg pardon for)
+	 * opens it again.
+	 */
+	private static boolean folded(LivingEntity who) {
+		String now = who.getId() + "/" + AskHails.asked() + "/" + replyable(who) + "/" + pardonable(who);
+		if (!now.equals(waiting)) {
+			waiting = now;
+			activeAt = Util.getMillis();
+		}
+		if (saidAt != 0) {
+			activeAt = Math.max(activeAt, Util.getMillis());
+		}
+		return Util.getMillis() - activeAt >= FOLD_MS;
+	}
+
+	/** Opens a folded column; true when it was folded (the input that opened it does nothing else). */
+	private static boolean unfold(LivingEntity who) {
+		if (!folded(who)) {
+			return false;
+		}
+		activeAt = Util.getMillis();
 		return true;
 	}
 
@@ -765,6 +897,12 @@ public final class HailsClient {
 			return true;
 		}
 		useHeld = true;
+		if (unfold(who)) {
+			// (Andy's pick h6) a right click opens a folded column
+			click(1.0F, 0.3F);
+			return true;
+		}
+		activeAt = Util.getMillis();
 		if (hushed()) {
 			if (Util.getMillis() - saidAt >= PRESS_MS) {
 				saidAt = 0;
@@ -773,7 +911,7 @@ public final class HailsClient {
 			}
 			return true;
 		}
-		if ((open != null || tree != null) && spokes(who).contains(BACK)) {
+		if ((open != null || tree != null || treesOpen) && spokes(who).contains(BACK)) {
 			goBack(who);
 			return true;
 		}
@@ -797,6 +935,10 @@ public final class HailsClient {
 			Tree was = tree;
 			tree = null;
 			lit = Math.max(0, spokes(who).indexOf(TREE + was.ordinal()));
+		} else if (treesOpen) {
+			// (out of the trees: the first list, on its More)
+			treesOpen = false;
+			lit = Math.max(0, spokes(who).indexOf(MORE));
 		}
 		turned();
 	}
@@ -811,11 +953,6 @@ public final class HailsClient {
 	 * kept for the plate, and it clicks.
 	 */
 	private static void pressed(LivingEntity who, List<Integer> list, int spoke, boolean answer) {
-		Minecraft minecraft = Minecraft.getInstance();
-		pressedLabels = new String[list.size()];
-		for (int i = 0; i < pressedLabels.length; i++) {
-			pressedLabels[i] = Ui.cut(minecraft.font, label(who, list.get(i)).getString(), TopicWheel.LABEL_MAX);
-		}
 		pressedLit = Math.max(0, list.indexOf(spoke));
 		pressedSpokes = List.copyOf(list);
 		pickedAt = Util.getMillis();
@@ -886,27 +1023,6 @@ public final class HailsClient {
 		return current() != null && ownLine() != null;
 	}
 
-	/**
-	 * (Andy 2026-12-11: "they should show a single word topic for the section") The one word on {@code spoke}'s slice of the
-	 * first ring: its tree's name (a tree, or one option standing in its tree's place), or the plain right click's.
-	 */
-	private static Component word(LivingEntity who, int spoke) {
-		if (spoke == TALK) {
-			String talk = Hails.talk(who);
-			return Component.translatable("gui.jaymoskingdoms.talk.word." + talk);
-		}
-		if (spoke == MATTER) {
-			return Component.translatable("gui.jaymoskingdoms.talk.word.matter");
-		}
-		Tree t = treeOf(spoke);
-		return t == null ? label(who, spoke) : Component.translatable("gui.jaymoskingdoms.talk.tree." + t.key());
-	}
-
-	/** Whether {@code spoke}'s slice has a button out of it with its whole label: an option standing in its tree's place. */
-	private static boolean button(LivingEntity who, int spoke) {
-		return spoke != TALK && spoke != BACK && spoke != MORE && !(spoke >= TREE && spoke < ANSWER);
-	}
-
 	/** A spoke's label. */
 	private static Component label(LivingEntity who, int spoke) {
 		if (spoke == TALK) {
@@ -974,8 +1090,9 @@ public final class HailsClient {
 	}
 
 	/**
-	 * The wheel, to the left of the dot. Not under a screen (chat aside): it takes no click there ({@link #pick},
-	 * {@link #back}), and under a talk box it stood beside the talk's own wheel as a second one (Andy's clip 2026-12-11).
+	 * The column of prompts, just right of the dot ({@link HailPrompts}). Not under a screen (chat aside): it takes no click
+	 * there ({@link #pick}, {@link #back}), and under a talk box it stood beside the talk's own list as a second one (Andy's
+	 * clip 2026-12-11).
 	 */
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -996,59 +1113,35 @@ public final class HailsClient {
 		if (x < 0) {
 			return;
 		}
+		var font = minecraft.font;
+		WheelCentre.Brief brief = WheelCentre.brief(who, offer.id() == who.getId() ? offer.tension() : 0);
+		long now = Util.getMillis();
 		if (hushed()) {
-			if (Util.getMillis() - saidAt < PRESS_MS && !pressedSpokes.isEmpty()) {
-				// the wheel as you clicked it, the spoke you took pressed in
-				wheel(graphics, minecraft, who, x, y, pressedSpokes, pressedLit, true, 1.0F);
+			if (now - saidAt < PRESS_MS && !pressedSpokes.isEmpty()) {
+				// (Andy's pick h8) the choices as you clicked them, the one taken lit for a moment
+				HailPrompts.draw(graphics, font, x, y, brief, rows(who, pressedSpokes), -1, pressedLit, null, 1.0F);
 				return;
 			}
-			// your words, beside the dot where the wheel stood; what you chose until they come
+			// (Andy's pick h7) your words in one faded line where the choices were; what you chose until they come
 			Map.Entry<List<FormattedCharSequence>, Integer> line = ownLine();
-			List<FormattedCharSequence> rows;
-			int color;
-			if (line != null) {
-				rows = line.getKey();
-				color = 0xFF000000 | line.getValue();
+			Component words;
+			int colour;
+			float fade;
+			if (line != null && !line.getKey().isEmpty()) {
+				words = joined(line.getKey());
+				colour = 0xFF000000 | line.getValue();
+				// (fading out over the last third of its time)
+				float left = 1.0F - (float)(now - saidAt) / HUSH_MS;
+				fade = Math.clamp(left * 3.0F, 0.35F, 0.85F);
 			} else {
-				rows = minecraft.font.split(sent, TopicWheel.LABEL_MAX * 2);
-				color = SENT_TEXT;
+				words = sent;
+				colour = SENT_TEXT;
+				fade = 0.7F;
 			}
-			if (rows.isEmpty()) {
-				return;
-			}
-			int w = 0;
-			for (FormattedCharSequence row : rows) {
-				w = Math.max(w, minecraft.font.width(row));
-			}
-			int right = x - GAP;
-			int top = Math.clamp(y - rows.size() * OWN_ROW / 2, 2, Math.max(2, graphics.guiHeight() - rows.size() * OWN_ROW - 2));
-			int edge = TalkLook.VANILLA ? 4 : 0;
-			int x0 = right - w - 3 - edge, y0 = top - 2 - edge, x1 = right + 2 + edge, y1 = top + rows.size() * OWN_ROW + edge;
-			// (in the talk look: vanilla's window on the vanilla look, a dark plate on ours)
-			if (TalkLook.VANILLA) {
-				TalkLook.box(graphics, x0, y0, x1, y1);
-			} else {
-				graphics.fill(x0, y0, x1, y1, HudStyle.PLATE);
-			}
-			// (its rim lit while what you chose is on its way, and blinking at a click taken while the wheel is away)
-			float nudge = flash(nudgedAt);
-			if (line == null || nudge > 0.0F) {
-				int rim = nudge > 0.0F ? lerp(SENT_RIM, 0xFFFFFFFF, nudge) : SENT_RIM;
-				if (TalkLook.VANILLA) {
-					x0 += 3;
-					y0 += 3;
-					x1 -= 3;
-					y1 -= 3;
-				}
-				graphics.fill(x0, y0, x1, y0 + 1, rim);
-				graphics.fill(x0, y1 - 1, x1, y1, rim);
-				graphics.fill(x0, y0, x0 + 1, y1, rim);
-				graphics.fill(x1 - 1, y0, x1, y1, rim);
-			}
-			for (int i = 0; i < rows.size(); i++) {
-				FormattedCharSequence row = rows.get(i);
-				TalkLook.text(graphics, minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, color);
-			}
+			// (a click taken while the choices are away brightens it)
+			fade = Math.min(1.0F, fade + flash(nudgedAt) * 0.5F);
+			FormattedCharSequence one = Language.getInstance().getVisualOrder(font.substrByWidth(words, HailPrompts.WIDE - HailPrompts.PAD * 2));
+			HailPrompts.draw(graphics, font, x, y, brief, List.of(), -1, -1, new HailPrompts.Own(one, colour, fade), 1.0F);
 			return;
 		}
 		List<Integer> list = spokes(who);
@@ -1057,72 +1150,46 @@ public final class HailsClient {
 		}
 		int at = lit(who, list);
 		if (!list.equals(shownSpokes)) {
-			// (a new ring: it springs open)
+			// (a new list: it fades in)
 			shownSpokes = List.copyOf(list);
-			openedAt = Util.getMillis();
+			openedAt = now;
 		}
-		wheel(graphics, minecraft, who, x, y, list, at, false, flash(flashAt));
+		if (folded(who)) {
+			HailPrompts.draw(graphics, font, x, y, brief, List.of(), -1, -1, null, 1.0F);
+			return;
+		}
+		float fade = Math.min(1.0F, (now - openedAt) / (float)FADE_MS);
+		HailPrompts.draw(graphics, font, x, y, brief, rows(who, list), at, -1, null, Math.max(0.15F, fade));
 	}
 
-	/**
-	 * The wheel itself, left of the dot at {@code x, y} (Andy's pick t8: a smaller copy of the ] wheel): the first ring as
-	 * coloured slices, a tree's ring with its options at the arms' ends and Back in the middle; who they are, their mood
-	 * and where you stand under it ({@link WheelCentre}).
-	 */
-	private static void wheel(GuiGraphicsExtractor graphics, Minecraft minecraft, LivingEntity who, int x, int y, List<Integer> list, int at,
-		boolean pressed, float flash) {
-		var font = minecraft.font;
-		List<WheelCentre.Line> centre = WheelCentre.lines(who, offer.id() == who.getId() ? offer.tension() : 0);
-		int below = centre.size() * (font.lineHeight + 1) + 6;
-		boolean root = !list.contains(BACK);
-		int cx, cy, radius;
-		if (root) {
-			// (Andy 2026-12-11) one word on each slice; a slice standing for one option has an arm out to it on a button
-			radius = ROOT_RADIUS;
-			List<Component> names = new ArrayList<>();
-			int[] accents = new int[list.size()];
-			String[] buttons = new String[list.size()];
-			boolean anyButton = false;
-			for (int i = 0; i < list.size(); i++) {
-				names.add(word(who, list.get(i)));
-				Tree t = treeOf(list.get(i));
-				accents[i] = list.get(i) == MATTER ? TreeWheel.MATTER : t == null ? TreeWheel.PLAIN : t.accent();
-				buttons[i] = button(who, list.get(i)) ? Ui.cut(font, label(who, list.get(i)).getString(), SLICE_BUTTON_MAX) : null;
-				anyButton |= buttons[i] != null;
+	/** {@code list}'s rows: their words, a tree's or topic's colour and arrow, More and Back faint. */
+	private static List<HailPrompts.Row> rows(LivingEntity who, List<Integer> list) {
+		List<HailPrompts.Row> out = new ArrayList<>(list.size());
+		for (int spoke : list) {
+			boolean opens = spoke >= TOPIC && spoke < ANSWER;
+			Tree t = spoke >= TREE && spoke < ANSWER ? Tree.values()[spoke - TREE] : null;
+			int accent = t != null ? t.accent() : spoke == MATTER ? TreeWheel.MATTER : 0;
+			if (spoke >= TOPIC && spoke < TREE) {
+				accent = Tree.of(Topic.values()[spoke - TOPIC]).accent();
 			}
-			int reach = radius + (anyButton ? TreeWheel.LABEL_HIGH + TreeWheel.SLICE_ARM : 0) + 2;
-			cx = x - GAP - TreeWheel.sliceRightRoom(font, buttons) - radius;
-			cy = Math.clamp(y, reach, Math.max(reach, graphics.guiHeight() - reach - below));
-			int[][] boxes = TreeWheel.sliceBoxes(font, cx, cy, radius, buttons);
-			TreeWheel.slices(graphics, font, cx, cy, radius, names, accents, buttons, boxes, null, at, openedAt, pressed, pressed ? pickedAt : 0L);
-			radius = TreeWheel.sliceBelow(radius, boxes, cy);
-		} else {
-			List<Integer> arms = list.subList(0, list.size() - 1);
-			String[] labels = new String[arms.size()];
-			for (int i = 0; i < labels.length; i++) {
-				labels[i] = Ui.cut(font, label(who, arms.get(i)).getString(), TreeWheel.LABEL_MAX);
-			}
-			radius = RADIUS;
-			cx = x - GAP - TreeWheel.rightRoom(font, labels) - radius;
-			int room = radius + TreeWheel.LABEL_HIGH + 2;
-			cy = Math.clamp(y, room, Math.max(room, graphics.guiHeight() - room - below));
-			int[][] boxes = TreeWheel.boxes(font, cx, cy, radius, labels);
-			Tree t = tree != null ? tree : open != null ? Tree.of(open) : null;
-			int lit = at == list.size() - 1 ? TreeWheel.HUB : at;
-			TreeWheel.arms(graphics, font, cx, cy, radius, labels, boxes, t == null ? TreeWheel.PLAIN : t.accent(),
-				Component.translatable("gui.jaymoskingdoms.talk.back"), lit, openedAt, pressed, pressed ? pickedAt : 0L, flash, null);
-			radius += TreeWheel.LABEL_HIGH;
+			out.add(new HailPrompts.Row(label(who, spoke).getString(), accent, opens, spoke == MORE || spoke == BACK));
 		}
-		// who they are, their mood and where you stand, under the wheel
-		if (!centre.isEmpty()) {
-			int w = 0;
-			for (WheelCentre.Line l : centre) {
-				w = Math.max(w, Math.min(TreeWheel.LABEL_MAX + 30, font.width(l.text())));
+		return out;
+	}
+
+	/** Wrapped rows of words as one line again. */
+	private static Component joined(List<FormattedCharSequence> rows) {
+		StringBuilder out = new StringBuilder();
+		for (FormattedCharSequence row : rows) {
+			if (!out.isEmpty()) {
+				out.append(' ');
 			}
-			int top = cy + radius + 4, h = centre.size() * (font.lineHeight + 1) + 4;
-			TalkLook.box(graphics, cx - w / 2 - 4, top, cx + w / 2 + 4, top + h);
-			WheelCentre.draw(graphics, font, centre, cx, top + h / 2, TreeWheel.LABEL_MAX + 30);
+			row.accept((index, style, codePoint) -> {
+				out.appendCodePoint(codePoint);
+				return true;
+			});
 		}
+		return Component.literal(out.toString());
 	}
 
 	/** {@code a} toward {@code b} by {@code t} (ARGB, each channel). */

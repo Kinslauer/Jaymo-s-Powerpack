@@ -35,6 +35,47 @@ public final class WheelCentre {
 	public record Line(Component text, int colour) {
 	}
 
+	/**
+	 * Who they are in one line (Andy's picks h5 and t6, 2026-12-25: the card folded to a line): their name, a mood dot's
+	 * colour and the mood's word (null when there's none to tell), your hearts with them (null: none to show) and the latest
+	 * change in them (0: none lately).
+	 */
+	public record Brief(Component name, int mood, @Nullable Component feeling, @Nullable Integer hearts, int recent) {
+	}
+
+	/** {@code who} in one line; {@code tension} as for {@link #lines}. */
+	public static Brief brief(LivingEntity who, int tension) {
+		long known = HailsClient.known(who);
+		if ((known & AnimalHails.ANIMAL) != 0L) {
+			if ((known & AnimalHails.FRIGHTENED) != 0L) {
+				return new Brief(who.getDisplayName(), HailsClient.SQUARED, Component.translatable("gui.jaymoskingdoms.wheel.animal.frightened"), null, 0);
+			}
+			if ((known & AnimalHails.WARY) != 0L) {
+				return new Brief(who.getDisplayName(), HailsClient.TENSE, Component.translatable("gui.jaymoskingdoms.wheel.animal.wary"), null, 0);
+			}
+			return new Brief(who.getDisplayName(), LIKED, Component.translatable("gui.jaymoskingdoms.wheel.mood.calm"), null, 0);
+		}
+		Player me = Minecraft.getInstance().player;
+		Component mood = McaCompat.LOADED ? McaTalkFace.mood(who) : null;
+		int colour = LIKED;
+		Component feeling = null;
+		if (tension >= Hails.SQUARE) {
+			colour = HailsClient.SQUARED;
+			feeling = Component.translatable("gui.jaymoskingdoms.wheel.mood.squared");
+		} else if (tension >= Hails.TENSE) {
+			colour = HailsClient.TENSE;
+			feeling = Component.translatable("gui.jaymoskingdoms.wheel.mood.tense");
+		} else if (mood != null) {
+			var c = mood.getStyle().getColor();
+			colour = c == null ? PLAIN : 0xFF000000 | c.getValue();
+			feeling = mood;
+		} else if (tension >= 0) {
+			feeling = Component.translatable("gui.jaymoskingdoms.wheel.mood.calm");
+		}
+		Integer hearts = McaCompat.LOADED && me != null ? McaTalkFace.hearts(who, me) : null;
+		return new Brief(who.getDisplayName(), colour, feeling, hearts, hearts == null ? 0 : HeartPopsClient.recent(who.getId()));
+	}
+
 	/** The lines for {@code who}; {@code tension} (0 to {@link Hails#MOST}, -1 unknown) words their mood when MCA has none. */
 	public static List<Line> lines(LivingEntity who, int tension) {
 		List<Line> out = new ArrayList<>();
