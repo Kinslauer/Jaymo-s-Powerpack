@@ -34,7 +34,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -72,6 +76,8 @@ public final class GravitasKit {
 	static final int SKILL_SPACING = 200;
 	/** A move's least strength, new. */
 	public static final float LEAST = 0.1F;
+	/** Kingdoms' early weakness of the Warrior-born and the Solmeri, on attack damage. */
+	private static final Identifier GREEN = Identifier.fromNamespaceAndPath("jaymoskingdoms", "heritage_green");
 
 	/**
 	 * Points earned, each learned move's landings, and what sits in each slot ("" for nothing, a {@link LodeMove}'s id for a
@@ -169,9 +175,20 @@ public final class GravitasKit {
 		return Math.max(0, SolmereArms.reach(player));
 	}
 
-	/** How strong {@code player}'s {@code move} is now (a tenth to full). */
+	/**
+	 * How strong {@code player}'s {@code move} is now: a tenth to full by landings, times what is left of the blood's early
+	 * weakness (Andy, 2026-12-24: "scale these as they level as well, meaning all Solmeri start relatively weaker. like
+	 * Warriorborn"), which Kingdoms keeps as its {@code heritage_green} attack modifier: 60% at level 1, whole by level 20.
+	 */
 	public static float strength(Player player, GravitasMove move) {
-		return of(player).strength(move);
+		return of(player).strength(move) * grown(player);
+	}
+
+	/** Kingdoms' heritage weakness on {@code player}'s blows (its {@code heritage_green} modifier), as a factor: 1 without it. */
+	static float grown(Player player) {
+		AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+		AttributeModifier green = damage == null ? null : damage.getModifier(GREEN);
+		return green == null ? 1.0F : Mth.clamp(1.0F + (float)green.amount(), 0.0F, 1.0F);
 	}
 
 	/** The next move {@code player} will learn, or null when the rest wait on the gold or all are known. */
@@ -252,7 +269,7 @@ public final class GravitasKit {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (GravitasActs.use(level, player, move, kit.strength(move))) {
+		if (GravitasActs.use(level, player, move, kit.strength(move) * grown(player))) {
 			if (move != GravitasMove.SUPER_SPEED) {
 				player.sendOverlayMessage(name(move).copy().withStyle(ChatFormatting.GOLD));
 			}

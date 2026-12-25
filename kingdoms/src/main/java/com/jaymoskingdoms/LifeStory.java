@@ -691,6 +691,9 @@ public final class LifeStory {
 				Answer.raised("sunpriests", Items.GLOWSTONE_DUST, Stats.Stat.GRIT, false).onlyBorn(Heritage.Kind.DAWNBORN),
 				// (0.7.490) the pack that raised a beastfolk
 				Answer.raised("pack", Items.BONE, Stats.Stat.AGILITY, false).onlyBorn(Heritage.Kind.BEASTFOLK),
+				// (Andy, 2026-12-24) a Solmeri carried down to light ground: the one who carried them and stayed, or old kin of the blood that stayed
+				Answer.raised("carrier", Items.GOLDEN_SWORD, Stats.Stat.MIGHT, false).onlyBorn(Heritage.Kind.SOLMERI),
+				Answer.raised("sleeves", Items.WHITE_WOOL, Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.SOLMERI),
 				Answer.raised("foundling", Items.STRING, null, false)));
 			CHILDHOOD.answers.addAll(List.of(
 				Answer.child("roofs", Items.FEATHER, Stats.Stat.AGILITY, "gravity", "skymarked", "blossomkin", "moonpale", "starlit", "avian", "sprite", "wraith"),
@@ -724,17 +727,20 @@ public final class LifeStory {
 				// (class trees, Andy's page note) no calling yet: a class is learned later from one of its teachers
 				Answer.youth("drifted", Items.STRING, null)));
 			TURN.answers.addAll(List.of(
-				Answer.turn("bite", Items.SPIDER_EYE, "web"),
-				Answer.turn("weapon", Items.IRON_SWORD, "arsenal"),
-				Answer.turn("fall", Items.FEATHER, "gravity"),
-				Answer.turn("storm", Items.WIND_CHARGE, "wind"),
-				Answer.turn("clock", Items.CLOCK, "chrono"),
-				Answer.turn("bell", Items.BELL, "resonance"),
-				Answer.turn("sea", Items.NAUTILUS_SHELL, "darktide"),
-				Answer.turn("fists", Items.LEATHER, "zfighter"),
-				Answer.turn("smoke", Items.CAMPFIRE, "smoke"),
-				Answer.turn("blizzard", Items.POWDER_SNOW_BUCKET, "cryo"),
-				Answer.turn(FATE, Items.ENDER_EYE, FATE)));
+				Answer.turn("bite", Items.SPIDER_EYE, "web").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("weapon", Items.IRON_SWORD, "arsenal").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("fall", Items.FEATHER, "gravity").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("storm", Items.WIND_CHARGE, "wind").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("clock", Items.CLOCK, "chrono").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("bell", Items.BELL, "resonance").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("sea", Items.NAUTILUS_SHELL, "darktide").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("fists", Items.LEATHER, "zfighter").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("smoke", Items.CAMPFIRE, "smoke").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn("blizzard", Items.POWDER_SNOW_BUCKET, "cryo").notBorn(Heritage.Kind.SOLMERI),
+				Answer.turn(FATE, Items.ENDER_EYE, FATE).notBorn(Heritage.Kind.SOLMERI),
+				// (Andy, 2026-12-24) nothing other folk call a power ever comes to the Solmeri blood (Powers' HeavyBlood): their one
+				// answer here is that nothing came, and that they never missed it
+				Answer.turn("nothing", Items.GOLD_INGOT, "").onlyBorn(Heritage.Kind.SOLMERI)));
 			ROAD.answers.addAll(List.of(
 				Answer.road(Start.CITY, Items.GOLD_NUGGET),
 				Answer.road(Start.BANISHED, Items.BARRIER),
@@ -746,7 +752,9 @@ public final class LifeStory {
 				Answer.road(Start.MONOLITH, Items.CHISELED_STONE_BRICKS),
 				Answer.road(Start.WILD, Items.COMPASS),
 				Answer.road(Start.SKYFALL, Items.AMETHYST_SHARD),
-				Answer.road(Start.TIMELOST, Items.RECOVERY_COMPASS),
+				// (Andy, 2026-12-24) no power comes to the Solmeri blood, so not the roads that wake one: Chrono at once, an android's ki, the
+				// moon's ki to breathe by
+				Answer.road(Start.TIMELOST, Items.RECOVERY_COMPASS).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.BURNED, Items.CHARCOAL),
 				Answer.road(Start.SNOWED, Items.LANTERN),
 				Answer.road(Start.CAPTIVE, Items.LEAD),
@@ -764,10 +772,10 @@ public final class LifeStory {
 				Answer.road(Start.PUP, Items.BONE),
 				Answer.road(Start.NOBODIES, Items.WOODEN_SWORD),
 				Answer.road(Start.LAB, Items.BREWING_STAND),
-				Answer.road(Start.ANDROID, Items.IRON_INGOT),
+				Answer.road(Start.ANDROID, Items.IRON_INGOT).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.MOON_CURSED, Items.GHAST_TEAR),
 				Answer.road(Start.BITTEN, Items.FERMENTED_SPIDER_EYE),
-				Answer.road(Start.MOON, Items.END_STONE),
+				Answer.road(Start.MOON, Items.END_STONE).notBorn(Heritage.Kind.SOLMERI),
 				Answer.road(Start.VERDANT, Items.VINE),
 				Answer.road(Start.RUSTFALL, Items.RAW_IRON),
 				Answer.road(Start.MAW, Items.CRYING_OBSIDIAN),

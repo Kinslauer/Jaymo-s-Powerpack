@@ -817,6 +817,9 @@ public final class Heritage {
 			} else if (kind == Kind.DEEPBORN) {
 				Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_sun", inSun(player) ? -DEEP_SUN_WEAK : 0.0,
 					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			} else if (kind == Kind.SOLMERI) {
+				// weak at first, as the Warrior-born, and growing out of it with the level
+				green(player, kind);
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(player, server.getTickCount());
@@ -892,9 +895,13 @@ public final class Heritage {
 		return Math.clamp(1.0 - Stats.characterLevel(Skills.of(player)) / (double)WARRIOR_GROWN_LEVEL, 0.0, 1.0);
 	}
 
-	/** A Warrior-born's early weakness, as it stands now (taken off everyone else). */
+	/**
+	 * A Warrior-born's early weakness, as it stands now (taken off everyone else). (Andy, 2026-12-24: "all Solmeri start
+	 * relatively weaker. like Warriorborn") one born Solmeri has the same, and Powers' Gravitas moves read it off this
+	 * modifier ({@code GravitasKit#strength}) so they grow with the level too.
+	 */
 	private static void green(ServerPlayer player, @Nullable Kind kind) {
-		double left = kind == Kind.WARRIORBORN ? greenness(player) : 0.0;
+		double left = kind == Kind.WARRIORBORN || kind == Kind.SOLMERI ? greenness(player) : 0.0;
 		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_green", -WARRIOR_GREEN_DAMAGE * left, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		// whole hearts, so the bar doesn't flicker by halves as they grow
 		Skills.modifier(player, Attributes.MAX_HEALTH, "heritage_green_health", -2.0 * Math.ceil(WARRIOR_GREEN_HEALTH / 2.0 * left),

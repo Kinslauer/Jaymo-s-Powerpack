@@ -100,6 +100,14 @@ public final class GravitasPlayers {
 	static final AttachmentType<Growth> GROWTH = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_growth"),
 		builder -> builder.persistent(Growth.CODEC).copyOnDeath());
 
+	/**
+	 * On one born to the blood: they have stood on Solmere. Until then the gold stops at the forearm and being away costs them
+	 * nothing, since they have never known heavy ground (Andy, 2026-12-24: "they obviously still dont reach full potential until
+	 * they reach their homeland").
+	 */
+	static final AttachmentType<Boolean> HOME_FOUND = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_home_found"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
 	/** On a player: the last day measuring arms was worth anything. */
 	static final AttachmentType<Long> MEASURED = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_measured"),
 		builder -> builder.persistent(Codec.LONG).copyOnDeath());
@@ -217,6 +225,7 @@ public final class GravitasPlayers {
 		player.removeAttached(Gravitas.STATE);
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
+		player.removeAttached(HOME_FOUND);
 		player.removeAttached(Gravitas.GRAVITAS);
 		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
 			Skills.modifier(player, gone, gone == Attributes.JUMP_STRENGTH ? "gravitas_jump" : gone == Attributes.SAFE_FALL_DISTANCE ? "gravitas_fall" : "gravitas_firm", 0.0,
@@ -284,9 +293,14 @@ public final class GravitasPlayers {
 			return;
 		}
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
-		int most = stayed(player) ? FOREARM : Gravitas.SHOULDER;
 		int points = Math.min(STEPS[STEPS.length - 1], g.points() + more);
 		player.setAttached(GROWTH, new Growth(points, g.away(), g.setback()));
+		settle(player, data, points);
+	}
+
+	/** The gold as far up as {@code points} take it, as far as {@code player} may go now. */
+	private static void settle(ServerPlayer player, Gravitas.Data data, int points) {
+		int most = stayed(player) || unhomed(player) ? FOREARM : Gravitas.SHOULDER;
 		int reach = 0;
 		while (reach < most && points >= STEPS[reach + 1]) {
 			reach++;
@@ -295,6 +309,23 @@ public final class GravitasPlayers {
 			player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(data.shape(), reach));
 			risen(player);
 		}
+	}
+
+	/** Whether {@code player} was born to the blood and has never stood on Solmere: held at the forearm till then. */
+	static boolean unhomed(Player player) {
+		return Heritage.of(player) == Heritage.Kind.SOLMERI && !player.getAttachedOrElse(HOME_FOUND, false);
+	}
+
+	/** {@code player}, of the blood, stands on Solmere for the first time: the rest of the arm is open to them from now on. */
+	private static void homecoming(ServerPlayer player) {
+		player.setAttached(HOME_FOUND, true);
+		Gravitas.Data data = Gravitas.of(player);
+		if (data != null) {
+			settle(player, data, player.getAttachedOrElse(GROWTH, Growth.NONE).points());
+		}
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.gravitas.homecoming")
+			.withStyle(net.minecraft.ChatFormatting.GOLD));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.4F);
 	}
 
 	/** The plates have climbed: seen and heard, not said. */
@@ -404,9 +435,12 @@ public final class GravitasPlayers {
 				setBack(player);
 			}
 		}
+		if (unhomed(player) && player.level().dimension().equals(GoldenHand.SOLMERE)) {
+			homecoming(player);
+		}
 		boolean heavy = onHeavyGround(player);
 		Growth g = player.getAttachedOrElse(GROWTH, Growth.NONE);
-		long away = heavy || stayed(player) ? 0L : g.away() + 20L;
+		long away = heavy || stayed(player) || unhomed(player) ? 0L : g.away() + 20L;
 		if (away != g.away()) {
 			g = new Growth(g.points(), away, g.setback());
 			player.setAttached(GROWTH, g);
