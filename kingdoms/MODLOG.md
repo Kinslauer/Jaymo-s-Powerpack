@@ -30827,3 +30827,47 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - Someone near where your life story set you down opens their talk with a word on how you came (`StoryTalk#opening`, `story.jaymoskingdoms.met.<road>.0-2`). Five roads had no lines, so the talk box showed the raw key: **Born in a haven**, **Of another blood**, the **Pale Moon**, **Rustfall** and the **Maw**. Each has its three now.
 - Lang only (`story-met.json`). Checked with `tools/check_lang_keys.py`; not played.
+
+## 0.25.66 (2026-12-25): Every player has a story, and folk know it as well as they could (#4147)
+
+- **Your story travels with you.** How your life started and the big things you've done since (a raid or siege you stood through, a captive brought home, a crime you're outlawed for, a break-out, a pit win, your aim finished or given up) are kept as your story. Folk who were there know at once. Word reaches other towns by distance, about a day for every 600 blocks. Nearby they know it was you. Far off they've only heard of someone.
+- **One remark at a time, the truest first.** Someone passing you speaks first of what's between you, then your story, then what their town heard, then what they can see. All of these share one limit now: about one every five minutes, and never the same line twice in a day. News nobody has mentioned to you yet can come sooner, once. Warnings and shouts in a fight aren't held back.
+- **The "someone taught all of us" lines are gone.** Fumble a skill you haven't learned and whoever sees it says what you got wrong, and puts it down to your past if they'd know it.
+- What you do under a mask isn't put down to you. A new life starts a clean story.
+
+## 0.25.67 (2026-12-25): Escaped prisoners carry it with them (#4148)
+
+- **The marks show.** Get away from a camp, or out of any shackle, and the rope or chain leaves a raw ring round your wrists or ankle for about ten days. People who see it say so once each, by their temper, and children ask. Sleeves, gauntlets, boots or leggings hide it.
+- **Word gets round that one got out.** It travels with the rest of your story: by name nearby, as "one of them" far off.
+- **The camp knows your face for good.** Its raiders call you out when they come at you. Raiders elsewhere do too, if they've heard you broke a raid or walked a captive home. The day's hunt still ends after a day, but a restart no longer calls it off.
+- **Go back for the others** and finish your aim as an escaped or chained captive, and that's what people bring up first from then on.
+- **Others who wore the rope know you.** Captives anyone has freed, and a few townsfolk who were taken years back, can tell. They say so once, and there's a bed at theirs for the night.
+- **Someone had given you up.** Start as an escaped or chained captive and a neighbour from before is in the town nearest the camp, sure you died in there. You choose whether you're who they think.
+- **Guards ask which camp.** Show one on the map and his realm marches on it within the day. Be there and you go in with them. If nobody's there to see it, it's settled without you, and the town talks of how it went.
+
+## 0.25.68 (2026-12-25): What you say of yourself counts (#4149)
+
+- **"Have you come far?" has real answers.** Tell the truth of how your life started, say you'd rather not, or make something up. They keep what you told them, and it's round their realm in half a day.
+- **Tell it yourself.** A friend can be told from "Ask them something". Sit in a tavern with folk about and somebody asks, and the whole table hears.
+- **Caught in a lie.** Tell two people two stories and let them meet, or lie to someone who knows better, and they'll say so. It costs hearts and trust, unless you had something to hide and they're the kind to understand.
+- **Someone wants paying.** A greedy or spiteful neighbour who knows something you'd sooner keep quiet names a price, once. Turn them down and the town hears.
+- **Covering up works, mostly.** Sleeves and boots hide rope marks. In a hot country a nosy one may wonder why you never take them off.
+
+## 0.25.69 (2026-12-25): How you started, wherever you go (#4150)
+
+- **Word of every start.** Someone a town or two over has heard how your life began, with your name on it. Further off they've only heard of somebody. 33 starts have their own lines at both steps.
+- **It fades.** After three weeks only your friends still bring up how you started. A town saved stays for good.
+- **Finish what you set out to do and that's the story.** 36 aims have a line of their own, and nobody goes on about how you started once they've heard how it ended.
+- **Who raised you shows in your hands.** Fish, forge, trade, plant or fight the way your family would have shown you, and someone looking on may ask who your people were.
+- **They know there were two of you.** Set out with a friend in your party, or do something big together, and people ask after the other one.
+- **What's left of a life.** A new life starts with a clean story. The best thing your last one did becomes a tale folk tell where it happened, about somebody who died. Nobody knows it was you.
+
+## 0.25.70 (2026-12-25): Solmeri blood: weak at first, held at the forearm till Solmere, their own life story (#4120)
+
+- **Weak at first, like the Warrior-born** (Andy: "all Solmeri start relatively weaker. like Warriorborn"): one born Solmeri hits 40% lighter and has 4 hearts fewer at level 1, both shrinking evenly to nothing by level 20 (`Heritage#green`, now on the Solmeri too, refreshed every second as their level climbs).
+- **Full potential only at home** (Andy: "they obviously still dont reach full potential until they reach their homeland"): until one born to the blood first stands on Solmere, their gold stops at the forearm and time away from heavy ground costs them nothing, since they've never known it. The first time they land there they're told the ground has been waiting, and whatever they've grown past the forearm comes at once (`GravitasPlayers.HOME_FOUND`, `#unhomed`, `#homecoming`). A city-born or island-born who wakes on Solmere gets it on the first second. A child lived on as (Lineage) starts without it. Throne winners of other bloods aren't affected.
+- **Flight that grows by flying** (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", picked "Keep short flights, slower", then "They should get stronger flight as they use it, independent of gravitas"): one born Solmeri learns to fly by time in the air, and their gold no longer changes their flight. Over an hour of flying, their top speed climbs from the slowest gold step to the fastest. For the first 15 minutes the throttle stops at 55%, so there's no sonic boom, sonic speed or smashing through walls. Until 30 minutes their flights are short, 8 seconds growing to 12, then free. A message tells them at each of these. Their level's early weakness still cuts the speed, to 60% at level 1 and whole by level 20. What they've flown stays through death and goes with a new life. Anyone else who has Gravitas flies by their gold as before (`SolmeriFlight.WINGS`, `#top`, `#most`, `#limit`, `#learn`; the server clamps the throttle too; `Heritage.GREEN` sends the weakness to their own client).
+- **The life story, told for a Solmeri**: "Who raised you on light ground?", with farmers who found you in their field, smiths who never asked, soldiers who stopped sparring with you, nobody (left where you landed), and two answers of their own: the Solmeri who carried you down and stayed (+Might) and old kin of the blood that stayed (+Wits). Their childhood fights and roofs, and the pits, are retold too.
+- **"Did anything ever come to you?"**: the power page has one answer for a Solmeri, "Nothing came, and you never missed it", in place of the ten powers (which the blood refuses anyway). The roads that wake a power are left out for them: Lost in time (Chrono), Fresh off the bench (an android's ki) and the moon (ki to breathe by).
+- The Solmeri card's flaw says all this. New lang part `story-as-solmeri.json`.
+- Not built or played here: checked by the PR's compile and game tests only.

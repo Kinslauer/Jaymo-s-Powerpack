@@ -19110,3 +19110,12 @@ Not tested in game.
 - Cost: one look at the online players a second; a tick of the flight moves three bodies and keeps the way ahead loaded while it is
   flown (about 500 of the city's blocks). On the client, one pass over the loaded entities a tick for the pose.
 - Built; not played.
+
+## 0.38.35 (2026-12-25): Rope and shackle marks on the skin (#4148)
+
+- Someone who got away from a camp has raw rings round both wrists, or one round the right ankle where the shackle was, painted on the skin like other wounds and seen on your own arms too. They hinder nothing, and they heal. Hidden with blood turned off or streamer safe on, like other wounds.
+
+## 0.38.36 (2026-12-25): Gravitas moves grow with the level too (#4120)
+
+- Andy: "scale these as they level as well". A Solmeri's Gravitas moves are now as strong as their landings make them (a tenth to full, as before) times what's left of the blood's early weakness: 60% at level 1, whole by level 20. Read off Kingdoms' `heritage_green` attack modifier (`GravitasKit#grown`), so a brand new move at level 1 lands at 6% of full. The Gravitas page on the powers screen still shows the landings' share alone (the modifier isn't sent to the client).
+- Not played.
