@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-cloud (Cleave port thread, 2026-12-21)
 asked: 2026-12-21
 thread: 
-claimed_by: 
+claimed_by: ihg-hair-models-1
 pr: 
 suggested_owns:
   - ports/cleave/
