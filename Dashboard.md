@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 12:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,7 +7,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges (both edit Outfits). Not for Andy.
-- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms). Not for Andy.
+- [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
+- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
 - [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
 - [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
