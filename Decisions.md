@@ -1542,3 +1542,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-25 Andy (Chimera's Knights extras card): "Add camps and castle": his war camps and Japanese castle join ck-5; training dummy, steel scrap/molten steel, damage numbers skipped.
 - 2026-12-25 theblackchimera (asked by Andy): Epic Knights' eastern pieces are all his, iPuchinin entrusted the rights to him -> ck-2b-eastern-gear queued (after ck-2, before ck-3).
 - 2026-12-25 Andy: "his permission covers everything" (theblackchimera): the Bedrock Epic Knights medieval extras not in Magistu's Java mod join ck-2b.
+
+- 2026-12-25 (Andy, Combat rebuild / Cleave air moves): Rising (launch), aerial slash and plunge (slam) are open to everyone (no Wind Burst enchantment gating), "but you cannot followup until you have any kind of flight or double jump".
