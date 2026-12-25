@@ -6,15 +6,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
 /** The skeletons' bodies ({@link BoneBodies}): the Cavegrown's crust, the Bronze Guard's shield, Ragbones' rush, the Stagbone's range. */
 public final class BoneBodiesTests {
@@ -52,6 +52,7 @@ public final class BoneBodiesTests {
 		}
 		skeleton.damageCooldownTime = 0;
 		check(helper, skeleton.hurtServer(level, sword, 1.0F), "and the next lands");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -60,6 +61,7 @@ public final class BoneBodiesTests {
 		final Skeleton skeleton = skeleton(helper, Body.CAVEGROWN);
 		check(helper, skeleton.hurtServer(helper.getLevel(), blow(helper, Items.IRON_PICKAXE), 1.0F), "a pickaxe's blow lands");
 		check(helper, BoneBodies.crustLost(skeleton) == BoneBodies.CRUST_BLOWS, "and all the crust is off");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -78,6 +80,7 @@ public final class BoneBodiesTests {
 		guard.damageCooldownTime = 0;
 		guard.setYBodyRot(180.0F);
 		check(helper, guard.hurtServer(level, shot, 1.0F), "nor an arrow from behind");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -96,6 +99,9 @@ public final class BoneBodiesTests {
 		check(helper, hunter.getAttributeValue(Attributes.FOLLOW_RANGE) > skeleton.getAttributeValue(Attributes.FOLLOW_RANGE), "and sees further");
 		skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
 		// (the game tells of what it holds as it ticks)
-		helper.succeedWhen(() -> check(helper, Math.abs(skeleton.getAttributeValue(Attributes.MOVEMENT_SPEED) - plain) < 0.001, "with a weapon it slows to a walk"));
+		helper.succeedWhen(() -> {
+			check(helper, Math.abs(skeleton.getAttributeValue(Attributes.MOVEMENT_SPEED) - plain) < 0.001, "with a weapon it slows to a walk");
+			Leftovers.monsters(helper);
+		});
 	}
 }

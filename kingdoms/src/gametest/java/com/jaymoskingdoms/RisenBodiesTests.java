@@ -11,8 +11,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
 /** The risen dead's bodies ({@link RisenBodies}): the Gravebound's lid, the Starveling's frailty and reach, who gets up a soldier. */
 public final class RisenBodiesTests {
@@ -50,6 +50,7 @@ public final class RisenBodiesTests {
 		check(helper, !RisenBodies.lidOn(zombie), "the last blow breaks it off");
 		zombie.damageCooldownTime = 0;
 		check(helper, zombie.hurtServer(level, shot, 1.0F), "and the next lands");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -63,6 +64,7 @@ public final class RisenBodiesTests {
 		// (as one brought down by a power strikes: thrown, by whoever called it, with nothing flying)
 		check(helper, zombie.hurtServer(level, level.damageSources().thrown(above, above), 1.0F), "it strikes from behind, lid or no lid");
 		check(helper, RisenBodies.lidOn(zombie), "and leaves the lid on");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -80,6 +82,7 @@ public final class RisenBodiesTests {
 		check(helper, zombie.isWithinMeleeAttackRange(prey), "its long arms reach");
 		RisenBodies.give(zombie, Body.NONE);
 		check(helper, !zombie.isWithinMeleeAttackRange(prey) && Math.abs(zombie.getMaxHealth() - whole) < 0.01F, "a plain zombie's don't, and it is hale again");
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 
@@ -96,6 +99,7 @@ public final class RisenBodiesTests {
 			check(helper, RisenBodies.risesAs(null, EntityTypes.COW, true, Climate.PLAINS, random) == null, "a beast doesn't rise");
 		}
 		check(helper, soldiers > 50 && soldiers < 150, "about half the armed get up as soldiers: " + soldiers);
+		Leftovers.monsters(helper);
 		helper.succeed();
 	}
 }
