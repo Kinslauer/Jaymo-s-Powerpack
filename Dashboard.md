@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 00:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
 - [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
+- [ ] #4112 Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (Powers, 2026-12-25)
 - [ ] #4111 Talking to someone with nothing to say but goodbye no longer crashes the game (Kingdoms, 2026-12-25)
 - [ ] #4108 the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (Powers, Kingdoms, 2026-12-24)
 - [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4038 Solmere, a hidden world to find (Powers, Kingdoms, 2026-12-23)
 - [ ] #4037 Immersive Paintings joins the pack - players' own uploaded pictures, frames and graffiti (shipped unchanged) (Powers, Kingdoms, 2026-12-23)
 - [ ] #4033 Castle Shift, and the white hill castle, in the pack (Powers, Kingdoms, 2026-12-23)
-- [ ] #4031 salvage - Deconstruct's take-apart open to Kingdoms' town smiths (Powers, Kingdoms, 2026-12-23)
-- [ ] #4030 salvage - found gear comes apart (Powers, 2026-12-23)
-- …and 1620 older ones.
+- …and 1622 older ones.
 
 ## Health
 
