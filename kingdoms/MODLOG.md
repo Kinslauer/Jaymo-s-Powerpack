@@ -30780,3 +30780,23 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - All five looks by where they rose (plain, dried, bloated, pale, frostbitten). They have their own names and spawn eggs. Still the game's zombie underneath, so hordes, bodies, lost limbs, Fresh Animations and quests work as before. Real armour hides the piece it would cover.
 - `RisenBodies` (main), `RisenBodyLayer` and the generated `RisenBodyShapes` (client), `kingdoms/tools/gen_risen_bodies.py` (art and shapes), `KitchenParts` reads Kitchen's rot for them.
 - Built; not played.
+
+## 0.25.61 (2026-12-25): the Brute's raiding axes, Northman furs and skill icons have their own art (#4127)
+
+- The raiding axes are drawn anew in the style of the Armory's war axes: a bit on each side of the haft, the front one bigger, and
+  a bound grip. Flint and stone heads are lashed on with rope, and iron and steel ones are forged. The three named axes keep that
+  shape with their own heads (the Ravenmaw's beak with a red eye, the Hearthsplitter split by embers, the Icewake's jagged ice).
+  They are held as the pack's other axes are.
+- The Northman furs (a deep fur hat, a coat with a pale ruff, belted) and bones (a beast's skull with horns, ribs across the
+  breast, spiked shoulder bones) have their own icons, worn layers and raised pieces.
+- New icons for Blood Price, Haul In, Reckoning and Headsman's Leap.
+- Drawn by `tools/rpg_art/berserker.py`; `tools/gen_berserker_art.py` is gone.
+- Built; not played.
+
+## 0.25.62 (2026-12-25): the Solmeri conquest game test clears away what its realm built over the plot (#4127)
+
+- The realm in that test is a real one, so it dug its cells and raised its storehouse on and under the test's roof. They stayed there,
+  and the Blizzard's drift test and the eagle's snatch failed when they had that plot next. The conquest test now clears all of it,
+  and those two clear what is over their plot before they start and log what it was. Its ruler can no longer be
+  killed by a stray blow before they kneel. Tests only; nothing in the game changes.
+- Built; not played.
