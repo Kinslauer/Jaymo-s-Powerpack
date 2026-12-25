@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.disasters.BlockBudget;
 import com.jaymoskingdoms.disasters.Disasters;
+import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,13 +62,19 @@ public final class SolmeriFlight {
 	/** Sonic speed from this throttle on; the boom as it passes this; blocks break ahead from this. */
 	public static final float SONIC_AT = 0.8F, BOOM_AT = 0.6F, DRILL_AT = 0.6F;
 	/**
-	 * (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", "Keep short flights, slower") one born to
-	 * the blood flies weak until their gold reaches the forearm: the throttle stops at this, short of the boom, sonic speed and
-	 * smashing through walls ({@link #most}), and the top speed is cut as their blows are by the early weakness, to 60% at level 1
-	 * and whole by level 20 ({@link #top}). Their flights stay short till then, as before ({@link GravitasPlayers#FREE}).
+	 * (Andy, 2026-12-25: "Solmeri should also start with a weak version of the flight", "Keep short flights, slower", then "They should
+	 * get stronger flight as they use it, independent of gravitas") one born to the blood learns to fly by flying ({@link #WINGS}): the
+	 * gold doesn't touch it. Their top speed climbs the same steps the gold climbs for the others, from the slowest to the fastest, over
+	 * {@link #WINGS_FULL} ticks in the air ({@link #top}); the throttle stops at {@link #WEAK_MOST}, short of the boom, sonic speed and
+	 * smashing through walls, till {@link #BOOM_WINGS} of that ({@link #most}); their flights are short, 8 seconds growing to 12, till
+	 * {@link #FREE_WINGS} of it and free after ({@link #limit}). The early weakness of their level still cuts the speed, to 60% at level
+	 * 1 and whole by level 20. Anyone else who has Gravitas flies by their gold, as before.
 	 */
-	public static final float WEAK_MOST = 0.55F, WEAK_SLOW = 0.4F;
-	public static final int WEAK_UNTIL = 2;
+	public static final float WEAK_MOST = 0.55F, WEAK_SLOW = 0.4F, BOOM_WINGS = 0.25F, FREE_WINGS = 0.5F;
+	public static final int WINGS_FULL = 72000;
+	/** Ticks one of the blood has flown, kept across deaths and lost with a new life (their child learns again). Synced to them. */
+	public static final AttachmentType<Integer> WINGS = AttachmentRegistry.create(JaymosKingdoms.id("solmeri_wings"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	/** Sneak locks the throttle only above this (below it, Sneak sinks). */
 	public static final float LOCK_FROM = 0.2F;
 	/** Top speed, blocks a tick, by how far the plates reach (hands to shoulder). Viltrumite Flight's 9 is the shoulder's. */
@@ -159,15 +166,61 @@ public final class SolmeriFlight {
 		return throttle >= SONIC_AT ? 3 : throttle > 0.0F ? 2 : 1;
 	}
 
-	/** The top speed (blocks a tick) for {@code e}'s plates; one of the blood slower while their early weakness lasts. */
-	public static float top(Player e) {
-		float top = TOP[Mth.clamp(Gravitas.steady(e), 0, TOP.length - 1)] * HeritagePaths.sails(e);
-		return Heritage.of(e) == Heritage.Kind.SOLMERI ? top * (1.0F - WEAK_SLOW * (float)Heritage.greenLeft(e)) : top;
+	/** Whether {@code e} is one born to the blood, who flies by {@link #WINGS} and not by the gold. */
+	public static boolean learns(Player e) {
+		return Heritage.of(e) == Heritage.Kind.SOLMERI;
 	}
 
-	/** The most {@code e}'s throttle opens: short of the boom for one of the blood whose gold is below the forearm. */
+	/** How far {@code e} has learned to fly, 0 to 1 ({@link #WINGS}). */
+	public static float wings(Player e) {
+		return Mth.clamp(e.getAttachedOrElse(WINGS, 0) / (float)WINGS_FULL, 0.0F, 1.0F);
+	}
+
+	/** The top speed (blocks a tick) for {@code e}: by their plates, or for one of the blood by how much they've flown and their level. */
+	public static float top(Player e) {
+		if (!learns(e)) {
+			return TOP[Mth.clamp(Gravitas.steady(e), 0, TOP.length - 1)] * HeritagePaths.sails(e);
+		}
+		float at = wings(e) * (TOP.length - 1);
+		int low = Mth.clamp((int)at, 0, TOP.length - 2);
+		float top = Mth.lerp(at - low, TOP[low], TOP[low + 1]) * HeritagePaths.sails(e);
+		return top * (1.0F - WEAK_SLOW * (float)Heritage.greenLeft(e));
+	}
+
+	/** The most {@code e}'s throttle opens: short of the boom for one of the blood still learning ({@link #BOOM_WINGS}). */
 	public static float most(Player e) {
-		return Heritage.of(e) == Heritage.Kind.SOLMERI && Gravitas.steady(e) < WEAK_UNTIL ? WEAK_MOST : 1.0F;
+		return learns(e) && wings(e) < BOOM_WINGS ? WEAK_MOST : 1.0F;
+	}
+
+	/**
+	 * How many ticks a flight of {@code e}'s lasts ({@code step} their gold), stretched by the sails path; 0 for free flight. One of
+	 * the blood: 8 seconds growing to 12 as they learn, free from {@link #FREE_WINGS}.
+	 */
+	static float limit(Player e, int step) {
+		if (learns(e)) {
+			float w = wings(e);
+			return w >= FREE_WINGS ? 0.0F : Mth.lerp(w / FREE_WINGS, GravitasPlayers.FLIGHT[0], GravitasPlayers.FLIGHT[1]) * sailLonger(e);
+		}
+		return step >= GravitasPlayers.FREE ? 0.0F : GravitasPlayers.FLIGHT[Mth.clamp(step, 0, GravitasPlayers.FLIGHT.length - 1)] * sailLonger(e);
+	}
+
+	private static float sailLonger(Player e) {
+		return 1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(e, HeritagePaths.Path.SM_SAIL);
+	}
+
+	/** A second of {@code player}'s flight, for one of the blood: learned, and told when it opens the boom and free flight. */
+	static void learn(ServerPlayer player) {
+		if (!learns(player)) {
+			return;
+		}
+		float was = wings(player);
+		player.setAttached(WINGS, Math.min(WINGS_FULL, player.getAttachedOrElse(WINGS, 0) + 20));
+		float now = wings(player);
+		String grown = was < BOOM_WINGS && now >= BOOM_WINGS ? "boom" : was < FREE_WINGS && now >= FREE_WINGS ? "free" : was < 1.0F && now >= 1.0F ? "full" : null;
+		if (grown != null) {
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.solmeri_flight." + grown), true);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);
+		}
 	}
 
 	/**

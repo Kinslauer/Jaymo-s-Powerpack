@@ -226,6 +226,7 @@ public final class GravitasPlayers {
 		player.removeAttached(Gravitas.BROKEN);
 		player.removeAttached(GROWTH);
 		player.removeAttached(HOME_FOUND);
+		player.removeAttached(SolmeriFlight.WINGS);
 		player.removeAttached(Gravitas.GRAVITAS);
 		for (var gone : java.util.List.of(Attributes.JUMP_STRENGTH, Attributes.SAFE_FALL_DISTANCE, Attributes.KNOCKBACK_RESISTANCE)) {
 			Skills.modifier(player, gone, gone == Attributes.JUMP_STRENGTH ? "gravitas_jump" : gone == Attributes.SAFE_FALL_DISTANCE ? "gravitas_fall" : "gravitas_firm", 0.0,
@@ -522,9 +523,13 @@ public final class GravitasPlayers {
 	private static void fly(ServerPlayer player, Live live) {
 		player.resetFallDistance();
 		int step = Gravitas.steady(player);
+		float limit = SolmeriFlight.limit(player, step);
+		if (player.level().getGameTime() % 20L == 0L) {
+			SolmeriFlight.learn(player);
+		}
 		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
 			land(player, live, false);
-		} else if (step < FREE && ++live.flown >= FLIGHT[Mth.clamp(step, 0, FLIGHT.length - 1)] * (1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(player, HeritagePaths.Path.SM_SAIL))) {
+		} else if (limit > 0.0F && ++live.flown >= limit) {
 			land(player, live, true);
 		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
 			live.grounded = 0;
@@ -536,7 +541,7 @@ public final class GravitasPlayers {
 	/** Out of the air: stopped, or {@code tired} (they must touch the ground before the next). */
 	private static void land(ServerPlayer player, Live live, boolean tired) {
 		live.flying = false;
-		live.tired = Gravitas.steady(player) < FREE && !player.onGround();
+		live.tired = SolmeriFlight.limit(player, Gravitas.steady(player)) > 0.0F && !player.onGround();
 		live.cushion = player.level().getGameTime() + CUSHION;
 		Gravitas.set(player, Gravitas.FLIES, false);
 		if (!player.onGround() && tired) {
