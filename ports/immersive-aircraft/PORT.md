@@ -39,5 +39,7 @@ steam towns, coke, the bombs, where it may fly) is in Jaymo's Kingdoms and Jaymo
 Every change above is a plain 26.3 fix and carries over as it is to a 26.3 branch of his repository.
 
 ## Not checked
-- Not started in a game or on a server (built only). Its mixins were checked by name against the 26.3 jar.
-- Not seen: the aircraft flying, their rendering, the HUD, the controls and the seat keys, controller support.
+- Started in a development client (2026-12-24), with every mixin applied and each aircraft ridden once on the ground in third person.
+  Checking mixins by name alone let through one whose method had lost its argument in 26.3 (`GameRendererMixin`), which
+  crashed every client at start-up: run the client after changing one.
+- Not seen: the aircraft flying, the controls and the seat keys, controller support, shaders.

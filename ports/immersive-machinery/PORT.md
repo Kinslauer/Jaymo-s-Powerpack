@@ -39,5 +39,5 @@ but one: the tunnel digger's sound uses freesound.org sound 555048 by **GregorQu
 Both code changes are plain 26.3 fixes and carry over as they are to a 26.3 branch of his repository.
 
 ## Not checked
-- Not started in a game or on a server (built only).
+- Started in a development client (2026-12-24), with every mixin applied and each machine ridden once on the ground in third person.
 - Not seen: the machines working, their rendering and screens, the copperfin's water mask and sonar.
