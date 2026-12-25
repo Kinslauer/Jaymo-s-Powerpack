@@ -1440,3 +1440,27 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-24 solmeri-starter-heritage: The Solmeri flight moved from Viltrumite Flight with a rewritten GravitasClient and new steering logic.
 - 2026-12-24 solmeri-starter-heritage: Pending porting of core player abilities like Lethal Chop and the plague effect causing lag.
 - 2026-12-24 solmeri-starter-heritage: The flight remains gated on Gravitas, following whatever heritage the current player possesses.
+- 2026-12-25 armour-loadouts-solmeri: The task is blocked until the ck-3-clans-ranks merge occurs.
+- 2026-12-25 armour-loadouts-solmeri: Solmeri will wear polearms and javelins, using thrown rocks as a primary combat option.
+- 2026-12-25 armour-loadouts-solmeri: Javelins and rocks serve as their main fighting method, extending their reach in combat.
+- 2026-12-25 ck-1-epic-knights-java: Added Epic Knights mod to the pack build with specific Fabric dependencies and a linking comment.
+- 2026-12-25 ck-1-epic-knights-java: Swapped metal weapon crafting recipes to the Smithing Anvil and unified steel, tin, silver, and bronze ingots.
+- 2026-12-25 ck-1-epic-knights-java: Fixed a Javadoc version mismatch and renamed items in KnightsCompat to match the 10.19 jar assets.
+- 2026-12-25 ck-2-armour-masks-banners: The Daimyo and Ashen samurai armours, plus seven kabuto and various masks, are built as wearables.
+- 2026-12-25 ck-2-armour-masks-banners: His credit is added to credits.json with links and a licenses note for free use terms.
+- 2026-12-25 ck-2-armour-masks-banners: The sugegasa is skipped while the ronin mino overlaps the existing straw cape.
+- 2026-12-25 ck-3-clans-ranks: Status is new but blocked until ck-2 merges.
+- 2026-12-25 ck-3-clans-ranks: Two Blossom realms use Andy's chosen names and heraldry files.
+- 2026-12-25 ck-3-clans-ranks: Ranks include daimyo, kensei, and sworn men via Outfits and GuardKit.
+- 2026-12-25 ck-4-land-blocks-animals: Five biomes and converted Java features now form his Mohknee land.
+- 2026-12-25 ck-4-land-blocks-animals: His bear entity and war horse were added as new animals.
+- 2026-12-25 ck-4-land-blocks-animals: The task is on hold until ck-3 merges.
+- 2026-12-25 ck-5-places: The task is on hold until ck-4 merges.
+- 2026-12-25 ck-5-places: Villages keep Blossom pieces while adding markets, wells, and animal pens.
+- 2026-12-25 ck-5-places: Cemeteries and a lone pagoda are placed, but war camps wait for Andy's answer.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: Status is new but blocked until ck-5 merges.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: Clan patrols, ronin, bandits, and monks are now on foot or mounted.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: Lore.md is updated for Andy's approval.
+- 2026-12-25 ck-7-warlord-oni: The Warlord and Oni tasks are on hold until ck-6 merges and NPCs fight on the new combat core.
+- 2026-12-25 ck-7-warlord-oni: Attack animations for both were converted from Bedrock format into the core's clips for the two bosses.
+- 2026-12-25 ck-7-warlord-oni: Lore.md entries for both entities were added pending Andy's approval.
