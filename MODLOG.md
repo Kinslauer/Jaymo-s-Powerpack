@@ -19664,3 +19664,22 @@ Out in space, the star guns of a ship you walk about in hit raiders, cutters and
   laid out to her, walk aboard, and take her star engine and her plans home. What's taken from her is gone for good.
 - The trade stops' parts counter sells another star engine, plans, star guns and escape hatches, dear.
 - Built; not played.
+
+## 0.38.88 (2026-12-26): The raiders' big ship, and taking her (#4219)
+
+- A raiders' ship of real blocks comes for whoever is out in the dark now and then: slower and far tougher than a hunter, and she keeps
+  off to shoot. Batter her till her engine dies and she hangs there.
+- Come in slow in a pod and hold sneak, or leave a Wayfarer by an escape hatch, and you break in through her side. Her captain has the
+  key to her wheel: with it she's yours, holed as she is.
+- A pod can come aboard a ship you walk about in the same way: it's put away behind a spent escape hatch, or left by her side.
+- A pod left out in deep space stays where it is instead of falling.
+- `pod.RaidShips`. Built; not played.
+
+## 0.38.89 (2026-12-26): Raiders board you, and stepping out on a line (#4219)
+
+- The raiders' ship sends breaching pods at a ship you walk about in. Each has a lit lamp and turns slowly: turn away, shoot it, or wait
+  for the three raiders in it behind the hole it makes.
+- With nobody left aboard but raiders they take her. She lies by their rock, marked on the glass, until you take her back.
+- Go over the side with a lead in your pack and you're on a line: there's air down it, you drift the way you look, and sneak hauls you
+  in. It reaches a trade stop, the lost Wayfarer or a raiders' ship lying near (`pod.SpaceLine`).
+- Built; not played.
