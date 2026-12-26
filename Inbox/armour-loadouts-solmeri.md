@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: claude-cloud
-pr: 
+pr: 4191
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk
 ---
 
@@ -35,3 +35,4 @@ weapons like bullets, so javelins and rocks become a primary combat option for t
 - 2026-12-26 03:27 Andy saved the picks 12-25 10:24 PM ET. Building in three PRs: Solmeri arms and throwing, then guards'/kings'/camps'/peoples' armour, then weapons and shields.
 - 2026-12-26 04:01 First of three: PR #4185 (Solmeri polearms, javelins, rocks). Next: guards', kings' and peoples' armour; then weapons and shields.
 - 2026-12-26 05:00 Solmeri merged (#4185). Armour is #4190, checks running. Weapons and shields built on claude/realm-arms-1798259492, opened after #4190 merges.
+- 2026-12-26 05:33 All merged 2026-12-26: Solmeri #4185, armour #4190, weapons and shields #4191. Not played.
