@@ -90,6 +90,7 @@ public final class FishingRealClient {
                 TrophyPlaqueRenderer::new);
         // the tackle bench's screen, and what is fitted to a rod
         net.minecraft.client.gui.screens.MenuScreens.register(com.jaymoskitchen.pw.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(com.jaymoskitchen.pw.fishing.TackleBoxMenu.TYPE, TackleBoxScreen::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             com.jaymoskitchen.pw.fishing.FishTackle.Fit fit = com.jaymoskitchen.pw.fishing.FishTackle.fit(stack);
             int at = Math.min(1, lines.size());

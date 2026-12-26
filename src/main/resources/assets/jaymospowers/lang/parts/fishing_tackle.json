@@ -1,6 +1,8 @@
 {
   "block.jaymospowers.tackle_bench": "Tackle Bench",
   "container.jaymospowers.tackle_bench": "Tackle Bench",
+  "item.jaymospowers.tackle_box": "Tackle Box",
+  "gui.jaymospowers.tackle_box.no_rod": "Carry a fishing rod to change its tackle",
   "item.jaymospowers.barbed_hook": "Barbed Hook",
   "item.jaymospowers.braided_line": "Braided Line",
   "item.jaymospowers.weighted_line": "Weighted Line",

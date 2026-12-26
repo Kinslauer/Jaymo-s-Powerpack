@@ -1,6 +1,8 @@
 {
 	"block.jaymoskitchen.tackle_bench": "Tackle Bench",
 	"container.jaymoskitchen.tackle_bench": "Tackle Bench",
+	"item.jaymoskitchen.tackle_box": "Tackle Box",
+	"gui.jaymoskitchen.tackle_box.no_rod": "Carry a fishing rod to change its tackle",
 	"item.jaymoskitchen.barbed_hook": "Barbed Hook",
 	"item.jaymoskitchen.braided_line": "Braided Line",
 	"item.jaymoskitchen.weighted_line": "Weighted Line",

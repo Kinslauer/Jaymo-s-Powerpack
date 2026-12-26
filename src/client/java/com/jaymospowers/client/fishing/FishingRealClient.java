@@ -92,6 +92,7 @@ public final class FishingRealClient {
                 TrophyPlaqueRenderer::new);
         // the tackle bench's screen, and what is fitted to a rod
         net.minecraft.client.gui.screens.MenuScreens.register(com.jaymospowers.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
+        net.minecraft.client.gui.screens.MenuScreens.register(com.jaymospowers.fishing.TackleBoxMenu.TYPE, TackleBoxScreen::new);
         // Tinkers' rod: whether its limb makes it a sea rod, and whether it can take lava
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             if (!stack.is(slimeknights.tconstruct.tools.TinkerTools.fishingRod.get()) || com.jaymospowers.tinkering.ToolStats.materials(stack).isEmpty()) {
