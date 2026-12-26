@@ -356,10 +356,12 @@ public final class WrothWays {
 		RandomSource random = level.getRandom();
 		double a = random.nextDouble() * Math.PI * 2.0;
 		BlockPos far = null;
-		for (int i = 0; i < 12 && far == null; i++, a += 0.6) {
+		// (the highest ground there is round about: that's where the last of it lies)
+		for (int i = 0; i < 12; i++, a += Math.PI / 6.0) {
 			int x = Mth.floor(hold.at().getX() + Math.cos(a) * FAR), z = Mth.floor(hold.at().getZ() + Math.sin(a) * FAR);
-			if (level.hasChunk(x >> 4, z >> 4)) {
-				far = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			int y = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : Integer.MIN_VALUE;
+			if (y != Integer.MIN_VALUE && (far == null || y > far.getY())) {
+				far = new BlockPos(x, y, z);
 			}
 		}
 		if (far == null) {
