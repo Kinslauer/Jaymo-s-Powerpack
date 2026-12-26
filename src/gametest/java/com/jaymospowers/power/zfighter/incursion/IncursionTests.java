@@ -190,6 +190,20 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void youGetLighterFromTheThirdDay(final GameTestHelper helper) {
+		check(helper, Footing.lighter(new Upfall.Pull(0.5F, 1.0F)) == 0.0, "the third day should begin with all your weight");
+		double last = 0.0;
+		for (final float near : new float[] {0.6F, 0.74F, 0.85F, 0.94F}) {
+			final double off = Footing.lighter(new Upfall.Pull(near, 1.0F));
+			check(helper, off > last && off < 1.0, "at %s you should be lighter than before but still weigh something, it was %s then %s", near, last, off);
+			last = off;
+		}
+		check(helper, Math.abs(Footing.lighter(new Upfall.Pull(0.94F, 0.5F)) - last / 2.0) < 1.0E-6, "half let go of, half your weight should be back");
+		check(helper, !Footing.surging(), "it shouldn't surge with no world falling");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
