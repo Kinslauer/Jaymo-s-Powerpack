@@ -69,6 +69,8 @@ public final class BetterCombatBridge {
 	}
 
 	private static final Map<Mob, Harm> HARM = new MapMaker().weakKeys().makeMap();
+	/** How far off a player in a bout with someone may be for them to keep their weapon out (blocks). */
+	private static final double BOUT_RANGE = 16.0;
 	/** How far under a body the ground may lie for a fighter to take the last step in (blocks), and how far ahead it looks. */
 	private static final double STEP_DROP = 1.25, STEP_AHEAD = 0.6;
 	/** The share of a weapon's reach its blade covers from any side, as Powers' own brain fighters walk in to. */
@@ -123,6 +125,22 @@ public final class BetterCombatBridge {
 	/** {@link #fight(Mob, LivingEntity, boolean)} for a bout whose blows do {@code harm}, whatever the weapon. */
 	public static boolean fight(Mob mob, LivingEntity foe, boolean ready, float harm) {
 		return fight(mob, foe, ready, harm, true);
+	}
+
+	/** Whether {@code mob}, weapon in hand, is in a fight or a bout on Powers' strokes: its hands are taken. */
+	public static boolean fencing(Mob mob) {
+		if (!nearby(mob)) {
+			return false;
+		}
+		if (mob.isAggressive()) {
+			return true;
+		}
+		for (var player : mob.level().players()) {
+			if (player.distanceToSqr(mob) <= BOUT_RANGE * BOUT_RANGE && (FriendlyBouts.between(mob, player) || GuardDrills.fighting(mob, player))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@link #fight(Mob, LivingEntity, boolean)} for one who keeps their footing (a ship's crew): only at a foe in reach. */

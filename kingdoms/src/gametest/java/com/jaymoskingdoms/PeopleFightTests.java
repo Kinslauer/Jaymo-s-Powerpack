@@ -459,6 +459,9 @@ public final class PeopleFightTests {
 			try {
 				setTestPeople(true);
 				if (now[0] == null) {
+					// (an idle hour: a villager shows the player beside them their trades, and must not empty a fighter's hand for it)
+					var server = helper.getLevel().getServer();
+					server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + Bout.IDLE_HOUR);
 					now[0] = new Bout(helper, Bout.KINDS.get(stage[0]));
 				}
 				if (now[0].tick()) {
@@ -485,7 +488,7 @@ public final class PeopleFightTests {
 
 	private static final class Bout {
 		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
-		static final int GIVE_UP = 340, WANTED = 3, PARRIES = 10, DRILL_GIVE_UP = 800;
+		static final int GIVE_UP = 340, WANTED = 3, DRILL_GIVE_UP = 800, IDLE_HOUR = 9300;
 		/** The most the hardest difficulty makes of a mob's blow. */
 		static final float HARDEST = 1.5F;
 		final GameTestHelper helper;
@@ -507,6 +510,8 @@ public final class PeopleFightTests {
 			// (an axe's stroke begins nearer than the 2.6 blocks a duel stands its fighter at)
 			this.weapon = new ItemStack(kind.equals("duel") ? Items.IRON_AXE : Items.IRON_SWORD);
 			this.partner = guard(helper, 4.5, 2.45, 0, this.weapon);
+			// (some guards turn out to have Valor, whose rank adds to every blow: this one is ordinary, so each run is the same)
+			this.partner.addTag(ValorFolk.ROLLED);
 			this.partner.setPersistenceRequired();
 			this.face();
 			this.health = this.player.getHealth();
@@ -565,14 +570,20 @@ public final class PeopleFightTests {
 			return parries.getInt(run);
 		}
 
+		/** Whether Ten Parries was seen through (only a finished drill is written down: the tenth parry can end it in the same tick). */
+		private boolean finished() {
+			var state = this.player.getAttached(com.jaymoskingdoms.forms.GuardDrills.DRILLS);
+			return state != null && state.done().containsKey(this.partner.getUUID().toString());
+		}
+
 		/** One server tick of it; true once it's shown what it should. */
 		boolean tick() throws ReflectiveOperationException {
 			this.ticks++;
 			this.face();
-			if (this.partner.getMainHandItem().isEmpty()) {
-				// (Powers puts an idle guard's blade away, and an empty hand fights as it always did: not what's shown here)
-				this.partner.setItemInHand(InteractionHand.MAIN_HAND, this.weapon.copy());
-			}
+			// (a hothead may take being faced so long for a stare, and pick a fist fight on top of the bout)
+			Retaliation.letGo(this.player, this.level, this.partner);
+			check(this.helper, this.finished() || this.partner.getMainHandItem().is(this.weapon.getItem()), "%s: a fighter keeps their weapon in hand, not %s (tick %s)", this.kind,
+				this.partner.getMainHandItem(), this.ticks);
 			// (nobody's client sends this player's ticks: a shield raised has to be held a moment)
 			this.player.doTick();
 			boolean parry = this.kind.equals("parries");
@@ -607,7 +618,7 @@ public final class PeopleFightTests {
 				this.player.setHealth(this.player.getMaxHealth());
 			}
 			this.health = this.player.getHealth();
-			boolean shown = parry ? this.turned == PARRIES && turnedNow == 0 && this.hits == 1 : this.hits >= WANTED;
+			boolean shown = parry ? this.finished() && this.hits == 1 : this.hits >= WANTED;
 			check(this.helper, shown || this.ticks < (parry ? DRILL_GIVE_UP : GIVE_UP), "%s: only %s hits of %s strokes, %s parries in %s ticks (%s blocks apart)", this.kind, this.hits, this.strokes,
 				this.turned, this.ticks, this.partner.distanceTo(this.player));
 			if (!shown) {
