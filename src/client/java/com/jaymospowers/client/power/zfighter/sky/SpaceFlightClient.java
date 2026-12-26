@@ -64,6 +64,7 @@ public final class SpaceFlightClient {
 		HomeMapClient.init();
 		FarMapClient.init();
 		FallingWorldClient.init();
+		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;
 			crossedAt = clock;

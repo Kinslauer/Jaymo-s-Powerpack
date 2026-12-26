@@ -1,9 +1,12 @@
 package com.jaymospowers.power.zfighter.wroth;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Arrays;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +34,30 @@ final class WrothCommand {
 				player.teleportTo(level, middle.getX() + 0.5, Wroth.ground(c.getSource().getServer()) + 24, middle.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, false, false, true));
 				return 1;
+			}))
+			.then(Commands.literal("soul").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				player.setAttached(Wroth.OF_IT, true);
+				WrothUrge.begin(player);
+				return 1;
+			}))
+			.then(Commands.literal("urge").then(Commands.argument("want", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(WrothUrge.Want.values()).map(WrothUrge.Want::key), b))
+				.executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					for (WrothUrge.Want want : WrothUrge.Want.values()) {
+						if (want.key().equals(StringArgumentType.getString(c, "want"))) {
+							WrothUrge.begin(player);
+							player.setAttached(WrothUrge.URGE, player.getAttached(WrothUrge.URGE).wanting(want, c.getSource().getServer().overworld().getGameTime()));
+							return 1;
+						}
+					}
+					return 0;
+				})))
+			.then(Commands.literal("take").executes(c -> WrothUrge.take(c.getSource().getPlayerOrException(), c.getSource().getServer().getTickCount()) ? 1 : 0))
+			.then(Commands.literal("twin").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				return WrothTwin.comes(player, player.getAttachedOrElse(WrothTwin.TWIN, WrothTwin.Twin.NONE), c.getSource().getServer().getTickCount()) ? 1 : 0;
 			}))
 			.then(Commands.literal("leave").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();

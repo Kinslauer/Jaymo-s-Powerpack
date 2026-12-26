@@ -71,4 +71,20 @@ public final class WrothTests {
 		check(helper, WrothHolds.up(0, 8) == 1.0F && WrothHolds.up(7, 8) == 0.0F, "the ruler should be at the top");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theUrgeGrows(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(9L);
+		int worst = 0;
+		for (int i = 0; i < 200; i++) {
+			check(helper, WrothUrge.next(0, random) == WrothUrge.Want.BLOOD, "at first it should only want blood");
+			worst += WrothUrge.next(5, random) == WrothUrge.Want.TRUSTS ? 1 : 0;
+		}
+		check(helper, worst > 100 && worst < 200, "later it should mostly want somebody who trusts you: %s of 200", worst);
+		final WrothUrge.Urge fed = new WrothUrge.Urge(-1, 0L, 100L, 0L, 0).wanting(WrothUrge.Want.FIRE, 100L).fed(200L, 90000L);
+		check(helper, fed.wants() == null && fed.had() == 1 && fed.strong() > 200L, "done as it asks, you should be stronger");
+		final WrothUrge.Urge took = new WrothUrge.Urge(-1, 0L, 100L, 0L, 0).wanting(WrothUrge.Want.FIRE, 100L).took(30000L, 90000L);
+		check(helper, took.wants() == null && took.had() == 0 && took.strong() == 0L, "refused, it should give you nothing");
+		helper.succeed();
+	}
 }
