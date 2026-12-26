@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4170 incursions, part 4 - land on it, and break its heart (Powers, 2026-12-26)
 - [ ] #4169 incursions, part 3 - a world nobody saves is gone (Powers, Kingdoms, 2026-12-26)
 - [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
 - [ ] #4167 incursions, part 1 - another world falls toward one of ours (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
 - [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
-- [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
-- …and 1600 older ones.
+- …and 1658 older ones.
 
 ## Health
 
