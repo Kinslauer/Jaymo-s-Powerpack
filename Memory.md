@@ -1806,3 +1806,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Pushed codex/cr8-npcs with opt-in adult vanilla sword zombies and shared Swing and Guard mechanics.
 - 2026-12-26 cr-8-npcs: Build and 260 game tests passed, but live field and visual checks remain pending.
 - 2026-12-26 cr-8-npcs: Blocked on PR #4186 while Andy tests 2.8-block starts and 32-block cutoffs.
+- 2026-12-26 armour-loadouts-solmeri: Solmeri #4185 was merged with armour #4190 and weapons/shields #4191.
+- 2026-12-26 armour-loadouts-solmeri: The combined loadout remains unplayed.
+- 2026-12-26 cr-6-strings-within: PR #4186 was merged into the master branch.
+- 2026-12-26 cr-6-strings-within: The task status shifted from in-review to done.
