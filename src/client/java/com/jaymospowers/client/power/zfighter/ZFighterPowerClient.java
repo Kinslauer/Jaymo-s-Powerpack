@@ -104,6 +104,7 @@ public final class ZFighterPowerClient implements PowerClient {
 			com.jaymospowers.client.power.zfighter.pod.PodRenderer::new);
 		com.jaymospowers.client.power.zfighter.incursion.RaidBomberRenderer.init();
 		com.jaymospowers.client.power.zfighter.incursion.ClumpRenderer.init();
+		com.jaymospowers.client.power.zfighter.incursion.GlobeRenderer.init();
 		com.jaymospowers.client.power.zfighter.incursion.RisingDrops.init();
 		ZFighterWishScreen.register();
 		// (0.17.62) the space pod's star map

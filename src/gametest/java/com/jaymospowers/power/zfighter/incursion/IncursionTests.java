@@ -238,6 +238,22 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void globesRunTogetherAndBurst(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		helper.setBlock(3, 1, 3, net.minecraft.world.level.block.Blocks.NETHERRACK);
+		helper.setBlock(3, 2, 3, net.minecraft.world.level.block.Blocks.FIRE);
+		final Vec3 at = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
+		final Globe one = Globe.of(level, at, 0.3F), two = Globe.of(level, at.add(0.4, 0.0, 0.0), 0.3F);
+		one.join(two);
+		check(helper, two.isRemoved() && Math.abs(one.size() - Globe.joined(0.3F, 0.3F)) < 1.0E-4F, "the two should be one with all the water of both, is %s", one.size());
+		check(helper, one.getBbWidth() > 0.0F && one.getBoundingBox().getXsize() > 0.7, "its box should have grown with it, is %s", one.getBoundingBox());
+		one.burst(level);
+		check(helper, one.isRemoved(), "burst, it should be gone");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, 3, 2, 3);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
