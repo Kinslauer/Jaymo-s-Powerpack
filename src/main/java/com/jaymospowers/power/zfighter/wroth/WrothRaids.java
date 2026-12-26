@@ -42,6 +42,8 @@ final class WrothRaids {
 	private static final float SHARE = 0.4F, CARRIES = 5.0F;
 	/** A hold whose ruler's been killed by a band goes over to them this often. */
 	private static final float TURNS = 0.5F;
+	/** Neither side ever has fewer than this share of the holds by it: there's always somebody left to fight. */
+	private static final float FEWEST = 0.35F;
 	/** How far off a band's first seen, how near they have to get to the stores, how far they see (blocks), and how long they'll be at it (ticks). */
 	private static final double FROM = 52.0, AT_IT = 5.0, SEES = 18.0;
 	private static final int LASTS = 2600, LOOTS = 80, GONE_AFTER = 900;
@@ -158,7 +160,7 @@ final class WrothRaids {
 		int band = Math.min(LEAST + random.nextInt(MOST - LEAST + 1), from.people() / 2);
 		Outcome out = settle(band, target.people(), random);
 		if (out.won()) {
-			boolean ruler = target.ruler() != null && !target.ruler().player() && random.nextFloat() < TURNS * 0.4F;
+			boolean ruler = target.ruler() != null && !target.ruler().player() && random.nextFloat() < TURNS * 0.4F && spares(WrothHolds.all(level), target.life().side());
 			carry(level, from.at(), target.at(), band - out.lost());
 			lose(level, from.at(), out.lost());
 			lose(level, target.at(), out.killed());
@@ -171,6 +173,11 @@ final class WrothRaids {
 			lose(level, from.at(), out.lost());
 			lose(level, target.at(), out.killed());
 		}
+	}
+
+	/** Whether {@code side} has holds enough to lose one. */
+	static boolean spares(List<WrothHolds.Hold> all, WrothSides.Side side) {
+		return all.stream().filter(h -> h.life().side() == side).count() - 1 >= all.size() * FEWEST;
 	}
 
 	record Outcome(boolean won, int lost, int killed) {
@@ -370,7 +377,8 @@ final class WrothRaids {
 	/** {@code hold}'s ruler has been killed by {@code by}: if that's one of a band, the hold may be theirs now. True if it is. */
 	static boolean ruled(ServerLevel level, WrothHolds.Hold hold, @Nullable Entity by) {
 		Raid raid = by == null ? null : RAIDS.stream().filter(r -> r.target.equals(hold.at()) && r.band.contains(by)).findFirst().orElse(null);
-		if (raid == null || raid.members.size() != raid.band.size() || raid.band.isEmpty() || level.getRandom().nextFloat() > TURNS) {
+		if (raid == null || raid.members.size() != raid.band.size() || raid.band.isEmpty() || level.getRandom().nextFloat() > TURNS
+			|| !spares(WrothHolds.all(level), hold.life().side())) {
 			return false;
 		}
 		RAIDS.remove(raid);
