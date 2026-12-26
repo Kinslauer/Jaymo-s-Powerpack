@@ -31216,3 +31216,18 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 - Test command for operators: `/kingdom monk` puts one where you stand.
 - Classes: `GuardianMonks`; `FarSites` now also keeps builds placed as ready steadings. Game test in `RoadFolkTests`. Cost: once every two seconds, the monks who are loaded; each loaded Blossom settlement's shrines are looked for once a day.
 - Built and game-tested in part (a monk, his post, his glaive and habit); not played.
+
+## 0.26.9 (2026-12-26): The realms put on the new armour (#4190)
+
+- **Guards by rank** (`RankWear`, bought through `GuardKit` like the rest, so a poorer realm stops lower down the list). Militia: gambeson and kettle hat. Soldiers: brigandine, or mail. Knights: platemail and fourteenth century harness, a fiefdom's the thirteenth century's. Veterans and captains: their creed's plate. Each rank keeps some men in what it wore before. Epic Knights' pieces take the realm's colours or arms.
+- **A theme for each creed, leaned by the climate**: Chivalry Maximilian, Faith crusader, Conquest Kastenbrust, Crown Gothic, Coin half armour (cuirassier in the cold), Old Blood lamellar over mail. Whole and closed in the cold, open helms and mail legs in the hot lands.
+- **Helms and coats**: a kingdom's captain wears a royal helm, one of seven shapes to each kingdom; the richest Crown realms' captains Greenwich plate; veterans the Milanese barbute (Coin), the barrel helm (Faith) or the closed helm; fiefdoms' soldiers the enclosed one. Knights of a realm with a dragon or an eagle for a crest wear it on a surcoat, Faith's the crusader's or the hospitaller's.
+- **The harness nobody wore**: mail and scale for fiefdoms and the cold, splint and brigandine for poorer realms' soldiers, one make of cuirass to each kingdom's veterans. (The frogmouth helm stays for the lists, and the laurel wreath is still unworn.)
+- **Jungle realms'** veterans and captains wear the mountain pattern armour.
+- **The peoples' own towns**: Stoneborn heavy plate, Sylvan hide and ranger's gear, Warrior-born lamellar, Frostborn fur-lined plate, Emberborn dark steel.
+- **Rulers** pick one of two harnesses each time they arm: the plate they had, or the new (`RoyalDress`): a king's his creed's under a crowned armet, a lord's Maximilian or ceremonial.
+- **Raiders** of dry country keep half their rusted pieces over their wrappings.
+- **Blossom lands**: clan spearmen in heavy ashigaru armour where the clan has iron, kensei behind oni, hannya or wolf masks, captains in a jinbaori of the clan's colour. Some courtiers wear noh masks at court. An assassin hired by a Blossom realm, or sent into one, shows ninja clothes and a ninjato or a pair of sai.
+- **Townsfolk** (`TownWear`): cloaks in the cold and the rain, a tunic or a cowl on a few; in the Blossom lands straw hats and ronin robes on wet days and in the fields, straw capes in the rain; those who went to Mohknee and say so, and its pedlars, the traveller's robe. What was put on for the rain comes off after it.
+- Guards change at their next kit review, everyone else as they are next dressed.
+- The Kingdoms game tests now load Epic Knights. Tests: `RankWearTests` (8). Not played.
