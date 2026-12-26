@@ -74,6 +74,7 @@ public final class Wroth {
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register(WrothLand::onLoad);
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
+		WrothThings.register();
 		WrothHolds.init();
 		WrothBlood.init();
 		WrothWays.init();

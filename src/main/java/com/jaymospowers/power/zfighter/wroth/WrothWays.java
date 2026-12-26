@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -405,7 +406,7 @@ public final class WrothWays {
 	/** Monsters that have smelled the wet. */
 	private static void ambush(ServerLevel level, PathfinderMob near) {
 		RandomSource random = level.getRandom();
-		EntityType<?>[] kinds = {EntityType.HUSK, EntityType.HUSK, EntityType.SPIDER};
+		EntityType<?>[] kinds = {EntityTypes.HUSK, EntityTypes.HUSK, EntityTypes.SPIDER};
 		double a = random.nextDouble() * Math.PI * 2.0;
 		for (EntityType<?> kind : kinds) {
 			int x = Mth.floor(near.getX() + Math.cos(a) * 22.0) + random.nextInt(5) - 2, z = Mth.floor(near.getZ() + Math.sin(a) * 22.0) + random.nextInt(5) - 2;

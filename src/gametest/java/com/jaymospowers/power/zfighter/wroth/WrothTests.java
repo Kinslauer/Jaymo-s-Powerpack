@@ -99,7 +99,7 @@ public final class WrothTests {
 	@GameTest
 	public void everythingTheyPutUpIsThere(final GameTestHelper helper) {
 		for (final boolean human : new boolean[] {true, false}) {
-			for (final String what : new String[] {"fire", "tent", "hut", "tower", "cistern", "basin", "pen"}) {
+			for (final String what : new String[] {"fire", "tent", "hut", "tower", "cistern", "basin", "pen", "well", "racks", "nets", "icehouse", "cellar"}) {
 				final WrothPlan plan = WrothBuilds.plan(what, human);
 				final int[] size = WrothBuilds.size(what);
 				check(helper, plan.blocks.size() > 5, "%s should have blocks in it", what);
@@ -132,6 +132,28 @@ public final class WrothTests {
 		visitor.setAttached(WrothBlood.DRUNK, WrothBlood.USED_TO_IT);
 		check(helper, WrothBlood.drinks(visitor, 5) && !visitor.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "one used to it should keep it down");
 		visitor.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachHoldLivesItsOwnWay(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(5L);
+		final java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
+		int wells = 0;
+		for (int i = 0; i < 200; i++) {
+			final java.util.List<String> village = WrothLife.ways(false, random), camp = WrothLife.ways(true, random);
+			check(helper, village.size() >= 2 && village.size() <= 4 && camp.size() >= 2 && camp.size() <= 3, "a hold should have two to four ways, not %s or %s", village, camp);
+			check(helper, camp.contains("nets") && !camp.contains("well"), "a camp should live on its nets");
+			village.forEach(w -> seen.merge(w, 1, Integer::sum));
+			wells += village.contains("well") ? 1 : 0;
+		}
+		check(helper, seen.size() == WrothLife.Way.values().length && seen.values().stream().allMatch(n -> n < 160), "no way should be everybody's: %s", seen);
+		check(helper, wells > 20 && wells < 60, "one village in five should have a well, not %s in 200", wells);
+		for (final String what : new String[] {"well", "nets", "racks", "icehouse", "cellar"}) {
+			final WrothPlan plan = WrothBuilds.plan(what, true);
+			WrothWays.shelves(what).forEach((at, kind) -> check(helper, plan.blocks.containsKey(at) && !plan.blocks.get(at).isAir() || kind.startsWith("jaymoskingdoms:"),
+				"%s should have its %s at %s", what, kind, at));
+		}
 		helper.succeed();
 	}
 
