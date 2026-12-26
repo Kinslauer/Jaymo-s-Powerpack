@@ -390,6 +390,7 @@ public final class SpaceStops {
 				list.add(buys(Items.REDSTONE, 16, 1));
 				list.add(buys(Items.DIAMOND, 1, 4));
 				list.add(buys(Items.AMETHYST_SHARD, 10, 1));
+				list.add(sells(1, new ItemStack(Items.LEAD, 2)));
 				list.add(sells(4, new ItemStack(Items.SPYGLASS)));
 				list.add(sells(8, new ItemStack(Items.ENDER_PEARL, 2)));
 			}

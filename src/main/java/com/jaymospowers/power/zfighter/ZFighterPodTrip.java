@@ -170,6 +170,8 @@ public final class ZFighterPodTrip {
 		boolean docked;
 		/** An escape pod: good for one way, and it falls apart where it lands. */
 		boolean escape;
+		/** Whoever flew it has gone aboard a ship of blocks: the trip is over where it is. */
+		boolean over;
 
 		Trip(int dest, int fuel, int fuelBefore, ResourceKey<Level> from, BlockPos origin) {
 			this.dest = dest;
@@ -579,6 +581,9 @@ public final class ZFighterPodTrip {
 				if (result != PodSpace.Result.FLYING) {
 					endSpace(player, trip, result);
 				}
+				if (trip.over) {
+					return true;
+				}
 			}
 			case DESCENT -> {
 				BlockPos ground = trip.ground;
@@ -832,6 +837,10 @@ public final class ZFighterPodTrip {
 		PodFlight.forget(player);
 		switch (result) {
 			case DOCKED -> {
+				if (sim != null && sim.boards() != null && player.level() instanceof ServerLevel space) {
+					boarded(space, player, guest, trip, sim.boards());
+					return;
+				}
 				if (sim != null && SpacePlaces.docks(sim.entered()) && player.level() instanceof ServerLevel space) {
 					// down on a trade stop's pad, out here in the dark
 					trip.docked = true;
@@ -889,6 +898,30 @@ public final class ZFighterPodTrip {
 			}
 		}
 		beginDescent(player, trip);
+	}
+
+	/** Alongside a ship of blocks: in through her side if she's the raiders', or onto her deck, and the pod is left by her (or put away behind one of her hatches). */
+	private static void boarded(ServerLevel space, ServerPlayer player, @Nullable ServerPlayer guest, Trip trip, Entity ship) {
+		trip.over = true;
+		PodEntity pod = trip.pod;
+		if (pod == null) {
+			return;
+		}
+		List<ServerPlayer> who = guest == null ? List.of(player) : List.of(player, guest);
+		pod.ejectPassengers();
+		pod.setFuel(trip.fuelLeft());
+		pod.setDeltaMovement(Vec3.ZERO);
+		pod.tilt(0.0F, 0.0F);
+		pod.setBurn(PodEntity.PARKED);
+		pod.removeTag(TAG);
+		pod.setHovering(true);
+		if (trip.towed != null) {
+			PodTow.land(space, pod.position().add(6.0, 0.0, 0.0), trip.towed);
+			trip.towed = null;
+		}
+		if (com.jaymospowers.power.zfighter.pod.Wayfarers.comeAboard(space, ship, pod, who)) {
+			pod.discard();
+		}
 	}
 
 	// ---------------------------------------------------------------- (0.20.36) the ambush in the high sky

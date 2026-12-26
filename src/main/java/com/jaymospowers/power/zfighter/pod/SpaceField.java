@@ -38,6 +38,7 @@ final class SpaceField {
 	final RandomSource random = RandomSource.create();
 	final SpaceSignals signals = new SpaceSignals(this);
 	final SpaceTraffic traffic = new SpaceTraffic(this);
+	final RaidShips raidShips = new RaidShips(this);
 	private final boolean[] out = new boolean[SpacePlaces.ALL.size()], raised = new boolean[SpacePlaces.ALL.size()];
 	private int nextId = 1;
 
@@ -47,11 +48,13 @@ final class SpaceField {
 	static void init() {
 		SpacePlaces.init();
 		SpaceStops.init();
+		SpaceLine.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> FIELD.tick(server));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FIELD.clear());
 	}
 
 	private void clear() {
+		this.raidShips.clear();
 		this.bodies.clear();
 		this.ships.clear();
 		this.signals.clear();
@@ -111,10 +114,11 @@ final class SpaceField {
 		}
 		if (now % LOOK_EVERY == 0) {
 			places(space);
-			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && b.kind != PodFlight.LINER && (b.with == null || b.with.done) && nearest(b.pos(), FORGET) == null);
+			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && b.kind != PodFlight.LINER && b.kind != PodFlight.RAID_SHIP && (b.with == null || b.with.done) && nearest(b.pos(), FORGET) == null);
 		}
 		this.signals.tick(space, now);
 		this.traffic.tick(space, now);
+		this.raidShips.tick(space);
 		// (a bolt shot now is added as they go)
 		for (int i = 0; i < this.bodies.size(); i++) {
 			SpaceBody b = this.bodies.get(i);
@@ -124,6 +128,7 @@ final class SpaceField {
 			switch (b.kind) {
 				case PodFlight.RAIDER -> raider(space, b);
 				case PodFlight.CUTTER -> this.traffic.cutter(space, b);
+				case PodFlight.BREACHER -> this.raidShips.breacher(space, b);
 				case PodFlight.BOLT -> {
 					move(b);
 					if (--b.life <= 0) {

@@ -259,6 +259,22 @@ def plans():
     write_json(os.path.join(ASSETS, "items", "wayfarer_plans.json"), {"model": {"type": "minecraft:model", "model": "jaymoskingdoms:item/wayfarer_plans"}})
 
 
+def key():
+    """A raider captain's key: a tusk for a bow, a dark iron shank and two teeth."""
+    bone = [(120, 104, 76), (176, 158, 120), (216, 202, 164), (240, 230, 202)]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rows = ["..bbb...........", ".bccdb..........", "bcb.bdb.........", "bc...cb.........", "bdb.bcb.........", ".bdccb..........", "..bbiib.........", ".....iki........", "......iki.......",
+            ".......iki......", "........ikir....", ".........iki....", "........iiiki...", ".........i.iki..", "..........iiii..", "...........i...."]
+    tone = {"b": bone[0], "c": bone[2], "d": bone[3], "i": IRON[1], "k": IRON[4], "r": (196, 60, 44)}
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), tone[c] + (255,))
+    img.save(os.path.join(ASSETS, "textures", "item", "captains_key.png"))
+    write_json(os.path.join(ASSETS, "models", "item", "captains_key.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/captains_key"}})
+    write_json(os.path.join(ASSETS, "items", "captains_key.json"), {"model": {"type": "minecraft:model", "model": "jaymoskingdoms:item/captains_key"}})
+
+
 def wheel():
     img = plate(IRON, 21, 2, rivets=False)
     for y in range(16):
@@ -304,6 +320,7 @@ def main():
     hatch()
     recipes()
     plans()
+    key()
 
 
 if __name__ == "__main__":

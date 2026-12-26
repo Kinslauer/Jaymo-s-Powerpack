@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -174,7 +175,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -237,6 +238,7 @@ public final class PodSpace {
 	private int known;
 	/** The post or stop to dock at now (a course), or -1; and the trade stop a pad is lit at for this ship, and which pad. */
 	private int docking = -1, lit = -1, pad;
+	private @Nullable Entity boards;
 
 	/**
 	 * Out in deep space from world {@code from} (an index; {@link ZFighterSpace#HOME_INDEX} for home) at {@code start}, facing the
@@ -300,6 +302,11 @@ public final class PodSpace {
 	/** The world flown into, or whose post the pod docked at ({@link SpacePlaces#COURSE} and its number for a trade stop). */
 	public int entered() {
 		return this.entered;
+	}
+
+	/** The ship of blocks it has come alongside to board, or null. */
+	public @Nullable Entity boards() {
+		return this.boards;
 	}
 
 	/** The nearest world to the pod that will have it ({@code or} when none will). */
@@ -539,6 +546,15 @@ public final class PodSpace {
 	}
 
 	/** Which way and how fast it goes (blocks a tick). */
+	/** The ship of blocks this flies, or null for a pod. */
+	@Nullable Entity built() {
+		return this.craft.built();
+	}
+
+	double size() {
+		return this.size;
+	}
+
 	Vec3 velocity() {
 		return new Vec3(this.ship.vx, this.ship.vy, this.ship.vz);
 	}
@@ -790,6 +806,33 @@ public final class PodSpace {
 				this.nextHint = this.tick + 160;
 			}
 		}
+		if (pod.walked() && this.tick >= this.nextHint && this.ship.speed() <= DOCK_SPEED) {
+			// (too big to dock: whoever is aboard can cross on a line)
+			boolean by = SpaceField.FIELD.raidShips.hanging(shipPos(), DOCK_RANGE) != null;
+			for (SpaceBody place : this.places) {
+				by |= SpacePlaces.ALL.get(place.ore).decked() && place.pos().distanceTo(shipPos()) - place.r <= DOCK_RANGE;
+			}
+			if (by) {
+				notice(N_ALONGSIDE, 0);
+				this.nextHint = this.tick + 1200;
+			}
+		}
+		if (!pod.walked()) {
+			// through the side of a raiders' ship that hangs dead, or onto the deck of one of ours
+			SpaceBody hulk = SpaceField.FIELD.raidShips.hanging(shipPos(), DOCK_RANGE);
+			Entity ours = hulk == null ? Wayfarers.alongside(pod.level().getServer(), shipPos(), DOCK_RANGE) : null;
+			if (hulk != null || ours != null) {
+				this.flags |= PodFlight.F_CAN_DOCK;
+				if (this.ship.speed() <= DOCK_SPEED && in.tool()) {
+					this.boards = hulk != null ? hulk.built : ours;
+					return Result.DOCKED;
+				}
+				if (this.tick >= this.nextHint) {
+					notice(hulk != null ? N_BREACH : N_BOARD, 0);
+					this.nextHint = this.tick + 160;
+				}
+			}
+		}
 		for (SpaceBody place : this.places) {
 			if (pod.walked() || !SpacePlaces.ALL.get(place.ore).decked() || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
 				continue;
@@ -872,6 +915,7 @@ public final class PodSpace {
 			double off = b.pos().distanceTo(ship) - b.r;
 			boolean marked = switch (b.kind) {
 				case PodFlight.MAW, PodFlight.POST, PodFlight.SIGNAL, PodFlight.LINER -> true;
+				case PodFlight.RAID_SHIP -> off < VIEW || b.look == RaidShips.TAKEN;
 				case PodFlight.PLACE -> off < VIEW || (this.known & 1 << b.ore) != 0 || this.to == SpacePlaces.COURSE + b.ore;
 				case PodFlight.ROCK, PodFlight.BOLT -> off < ROCK_VIEW;
 				default -> off < VIEW;
@@ -888,6 +932,7 @@ public final class PodSpace {
 				case PodFlight.WRECK -> b.look;
 				case PodFlight.RAIDER -> SpaceFlyer.packed(b, b.look == SpaceTraffic.LOOK_OUTRIDER ? b.look : b.chief ? SpaceTraffic.LOOK_CHIEF : SpaceTraffic.LOOK_HUNTER);
 				case PodFlight.CUTTER -> SpaceFlyer.packed(b, b.after == this ? 1 : 0);
+				case PodFlight.RAID_SHIP -> SpaceFlyer.packed(b, b.look);
 				case PodFlight.BOLT -> b.friend ? 1 : 0;
 				default -> b.chief ? 1 : 0;
 			};
@@ -1443,7 +1488,7 @@ public final class PodSpace {
 				damage(level, BOLT_DAMAGE);
 				MagicFx.blast(level, podAt(), 2.5F, BOLT_RGB);
 				b.done = true;
-			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.LINER || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + this.size * 0.5) {
+			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.LINER || b.kind == PodFlight.RAID_SHIP || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + this.size * 0.5) {
 				// nudged off: a wreck is not run into twice
 				Vec3 away = ship.subtract(b.pos()).normalize();
 				double out = Math.max(2.0, b.r + this.size * 0.5 - d);
@@ -1611,7 +1656,7 @@ public final class PodSpace {
 		SpaceBody hit = null;
 		double best = Double.MAX_VALUE;
 		for (SpaceBody b : this.bodies) {
-			if (b.kind != PodFlight.RAIDER && b.kind != PodFlight.LINER && !hostile(b) || b.done) {
+			if (b.kind != PodFlight.RAIDER && b.kind != PodFlight.LINER && b.kind != PodFlight.BREACHER && !(b.kind == PodFlight.RAID_SHIP && b.look == RaidShips.FLYING) && !hostile(b) || b.done) {
 				continue;
 			}
 			Vec3 rel = b.pos().subtract(ship);
@@ -1634,7 +1679,9 @@ public final class PodSpace {
 		if (hit != null) {
 			hit.hp -= CANNON_DAMAGE * (1.0 + 0.1 * this.heightClass) * (0.7 + 0.3 * this.power.share(ShipPower.GUNS));
 			MagicFx.blast(level, end, 2.0F, CANNON_RGB);
-			if (hit.hp <= 0.0) {
+			if (hit.hp <= 0.0 && hit.kind == PodFlight.RAID_SHIP) {
+				SpaceField.FIELD.raidShips.battered(level, hit, player);
+			} else if (hit.hp <= 0.0) {
 				SpaceField.FIELD.shotDown(level, hit);
 				if (hit.kind == PodFlight.LINER) {
 					SpaceField.FIELD.traffic.broken(level, hit, player);
@@ -1642,7 +1689,7 @@ public final class PodSpace {
 				} else if (hit.kind == PodFlight.CUTTER) {
 					// (one more on the warrant)
 					ZFighterPatrol.shotOneDown(player);
-				} else {
+				} else if (hit.kind != PodFlight.BREACHER) {
 					PodLoot.raider(player, hit.chief);
 				}
 			}

@@ -43,5 +43,18 @@ out there. Flying on your own power is unchanged. Reason only (Vanilla+ has no p
    blocks out in deep space, and calling ahead to dock.
 6. **The Dart and the Mule**, power points, parts that come off.
 7. **Ships for the raiders, the Patrol and Solmere**, and ferrying people off a falling world.
-8. **The Wayfarer.**
-9. **Breaching pods and taking ships.**
+8. **The Wayfarer** (Kingdoms `sailing/StarShips`, `StarEngineBlock`, `StarDesigns`; Powers `pod/Wayfarers`): a ship of blocks with a
+   star engine flies in the air by Kingdoms and out in space by the same `PodSpace` as a pod. You're kept by where on her deck you
+   stand. Star guns, escape hatches and forty seconds to reach one when her hull goes. The first engine and her plans are in a wreck
+   out in space (`SpacePlaces.Kind#DERELICT`); her plans raise her whole. Both ships of blocks are drawn by
+   `kingdoms/tools/gen_star_ships.py`.
+9. **Breaching pods and taking ships** (`pod/RaidShips`, `pod/SpaceLine`, Kingdoms `sailing/StarCrews`): the raiders' ship comes, is
+   battered till she hangs dead, and is boarded by pod, by escape hatch or on a line. Her captain's key turns her lock. She sends
+   lit breaching pods at a ship you walk about in; if only raiders are left aboard, she's theirs, and lies by their rock till you
+   take her back.
+
+All nine are built, none played.
+
+Left out, and why: a Wayfarer can't dock on a pad or a post (she lies alongside, and you cross on a line), can't mine or strip
+wrecks, and won't go into a world with a roof (Cinder); people ferried off a falling world aren't drawn in the seats; a pilot the
+Patrol wants is fought, not arrested.
