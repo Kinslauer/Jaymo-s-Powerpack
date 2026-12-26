@@ -1834,3 +1834,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Audited MCA and Kingdoms fight path for test failures.
 - 2026-12-26 cr-8-npcs: PR #4194 was merged into the master branch.
 - 2026-12-26 cr-8-npcs: The task status shifted from in-review to done.
+- 2026-12-26 cr-8-npcs-rest: Part 3 builds MCA villagers and Kingdoms people on the core with a BetterCombatBridge.
+- 2026-12-26 cr-8-npcs-rest: Part 4 remains unstarted, waiting for GeckoLib monsters and specific combat mechanics.
+- 2026-12-26 cr-8-npcs-rest: New NPC fighting stays off by default until Andy plays it.
