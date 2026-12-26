@@ -148,7 +148,7 @@ final class FeedGoal extends Goal {
 		} else {
 			FishCues.crumbs(level, food);
 		}
-		FishFood.nip(level, food);
+		FishFood.nip(level, fish, food);
 	}
 
 	/** Whether {@code item} is up at the top of the water (not sunk to the bed). */

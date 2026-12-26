@@ -37,7 +37,7 @@ final class StartleGoal extends Goal {
 	/** Frightens every fish within {@code radius} of {@code from}. */
 	static void at(ServerLevel level, Vec3 from, double radius) {
 		for (AbstractFish fish : level.getEntitiesOfClass(AbstractFish.class, new AABB(from, from).inflate(radius),
-			f -> FishMind.lives(f) && f.isInWater() && f.distanceToSqr(from) <= radius * radius)) {
+			f -> FishMind.lives(f) && !FedSpots.tame(f) && f.isInWater() && f.distanceToSqr(from) <= radius * radius)) {
 			FishMind mind = FishMind.of(fish);
 			long now = level.getGameTime();
 			if (now - mind.lastStartle < CALM || !FishMind.free(fish)) {
