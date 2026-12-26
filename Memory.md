@@ -1852,3 +1852,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Part 3 merged and Part 4 merged with monster_blows, fighter_skill, and zombie_lunge off by default.
 - 2026-12-26 cr-8-npcs-rest: Powers reached 296/296 while the Kingdoms test passed on its own except for one cassowary.
 - 2026-12-26 cr-8-npcs-rest: Yellow sweeps handled the core's violet attacks, leaving Andy to tune chances, reactions, wind-ups, and red damage.
+- 2026-12-26 cr-8-npcs-rest: PR #4236 was merged into the master branch.
+- 2026-12-26 cr-8-npcs-rest: The task status shifted from in-review to done.

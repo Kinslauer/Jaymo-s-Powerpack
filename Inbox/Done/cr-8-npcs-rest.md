@@ -34,4 +34,4 @@ Leave `pr:` empty until the last part's PR: the sync files a task as done once i
 - 2026-12-26 10:58 Part 3 (#4212) reviewed and fixed by Claude: crews keep footing, no stepping onto the foe, old blows where the core declines, a guard in a bout keeps their weapon in idle hours. Merges once GitHub passes. Then part 4.
 - 2026-12-26 11:04 Part 4 goes to Claude, not Gemini (Andy, 2026-12-26). Branch claude/cr8-npcs-4, on top of part 3.
 - 2026-12-26 12:55 Part 3 merged (#4212). Part 4 is #4236 (Claude): monster_blows, fighter_skill and zombie_lunge, all off by default. Reviewed, fixes in; Powers 296/296, Kingdoms all but one cassowary test that passes on its own. Yellow sweeps: the core's violet attacks already do that job. For Andy to tune: read chances 0/35/65/90%, reactions 8/6/4/3 ticks, wind-ups 5 and 9 ticks, red from 10 damage. Not played in a client. Merges once GitHub passes.
-- 2026-12-26 13:18 PR #4236 is merged into master; moved to Inbox/Done.
+- 2026-12-26 13:27 PR #4236 is merged into master; moved to Inbox/Done.
