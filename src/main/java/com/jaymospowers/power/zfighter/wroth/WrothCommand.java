@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.wroth;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -45,6 +46,38 @@ final class WrothCommand {
 				BlockPos middle = Wroth.middle(c.getSource().getServer());
 				player.teleportTo(level, middle.getX() + 0.5, Wroth.ground(c.getSource().getServer()) + 24, middle.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, false, false, true));
+				return 1;
+			}))
+			.then(Commands.literal("holds").executes(c -> {
+				ServerLevel level = Wroth.level(c.getSource().getServer());
+				List<WrothHolds.Hold> holds = level == null ? List.of() : WrothHolds.all(level);
+				for (WrothHolds.Hold hold : holds) {
+					WrothHolds.Life life = hold.life();
+					c.getSource().sendSuccess(() -> Component.literal((life.camp() ? "Camp" : "Village") + " at " + hold.at().toShortString() + ": " + life.side().name().toLowerCase(java.util.Locale.ROOT)
+						+ " (" + life.kin() + "), step " + life.step() + ", " + hold.people() + " people, drink " + Math.round(life.drink()) + ", food " + Math.round(life.food())
+						+ ", " + life.herd() + " beasts, " + life.captives() + " captives, lives by " + String.join(" ", life.ways()) + ", " + life.built().size() + " built"), false);
+				}
+				return holds.size();
+			}))
+			.then(Commands.literal("days").then(Commands.argument("days", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 200)).executes(c -> {
+				ServerLevel level = Wroth.level(c.getSource().getServer());
+				for (int i = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "days"); level != null && i > 0; i--) {
+					WrothHolds.all(level).forEach(was -> WrothHolds.put(level, WrothHolds.day(level, WrothHolds.at(level, was.at()))));
+				}
+				return 1;
+			})))
+			.then(Commands.literal("camp").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				ServerLevel level = Wroth.level(c.getSource().getServer());
+				BlockPos camp = level == null ? null : WrothHolds.all(level).stream().filter(h -> h.life().camp()).map(WrothHolds.Hold::at)
+					.min(java.util.Comparator.comparingDouble(at -> Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ()))).orElse(null);
+				if (camp == null) {
+					c.getSource().sendFailure(Component.literal("There's no camp. They're pitched when somebody first comes to the Wroth."));
+					return 0;
+				}
+				level.getChunk(camp);
+				player.setAttached(Wroth.OF_IT, true);
+				player.teleportTo(level, camp.getX() + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, camp.getX(), camp.getZ()) + 1, camp.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 				return 1;
 			}))
 			.then(Commands.literal("soul").executes(c -> {
