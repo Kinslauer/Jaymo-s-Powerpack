@@ -31124,3 +31124,10 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - Bodies and clothes for the people of the Wroth's holds: four outfits for a crew, two for a ruler.
 - `WrothFolk`, clothes from `tools/gen_wroth_clothes.py`. Built; not played.
+
+## 0.25.98 (2026-12-26): a Vile soul from the Wroth (#4178)
+
+- **"Yourself, of the Wroth"** is a fifth choice on the Vile soul's page. It's whoever you made, same blood and same face, as an evil world
+  made them: eyes like coals, red cracks down the face and arms, soot on the hands. The page shows you that one, and in the world everyone sees it.
+- You wake in the Wroth at the bottom of a hold's crew, and go back there when you die.
+- `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`, art from `tools/gen_wroth_look.py`. Built; not played.

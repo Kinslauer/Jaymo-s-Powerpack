@@ -19327,3 +19327,9 @@ Not tested in game.
 - **One of the crew goes up a rung at a time**, through the one right above them. Kill one out of turn and the whole crew turns on you for
   a day. Two of them settle it by themselves now and then.
 - `wroth.WrothHolds`, `WrothTalk`, `ZFighterPatrol.brawl`. Needs Kingdoms and MCA for its people. Built; not played.
+
+## 0.38.56 (2026-12-26): waking in the Wroth (#4178)
+
+- **The hold you wake in**: the one nearest the middle of the Wroth that no other player is one of. You're on the last rung of its crew, with a
+  stone axe, a hide coat and bad meat. The way up is through the one above you.
+- `wroth.WrothStart`. Built; not played.
