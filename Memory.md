@@ -1764,3 +1764,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 armour-loadouts-solmeri: Next steps include guards', kings', and peoples' armour, plus weapons and shields.
 - 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
 - 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox or Done status.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: No combat code was used for the unit fights.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: Clan patrols, wandering ronin, road bandits, and monks are now active.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The hold on the task is over after merging ck-5 as #4183.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The status changed from blocked to claimed by claude-cloud.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: This occurred during Andy's "Start CK 6" session.
