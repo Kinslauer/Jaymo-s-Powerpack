@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 14:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 14:48). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -38,6 +38,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
 - [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
 - [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
@@ -45,7 +46,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
 - [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
-- [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
 
 
 %% kanban:settings
