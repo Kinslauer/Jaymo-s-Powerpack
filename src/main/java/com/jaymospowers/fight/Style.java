@@ -58,6 +58,7 @@ public enum Style {
 	public final float length, edgeFrom;
 	/** How much a swing of it holds you back: 1 for a greatsword's full weight. */
 	public final float drag;
+	final String stringId = "fight/" + name().toLowerCase(Locale.ROOT);
 	public final Move[] moves;
 	public final Move rising, aerial, aerialCombo, plunge;
 	public final Map<Motion, Clip> clips;

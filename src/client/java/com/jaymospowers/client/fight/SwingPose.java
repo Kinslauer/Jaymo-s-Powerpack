@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -146,7 +147,7 @@ public final class SwingPose {
 	}
 
 	public static void applyModel(Model<?> model, Object renderState) {
-		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?> h)) {
+		if (!(renderState instanceof HumanoidRenderState state) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
 		Posed posed = state.getData(KEY);
@@ -191,7 +192,7 @@ public final class SwingPose {
 	/** The weapon in the main hand, drawn along the rig's blade; true if drawn (the layer's own drawing skipped). */
 	public static boolean submitItem(ArmedEntityRenderState renderState, ItemStackRenderState item, HumanoidArm arm, PoseStack poses, SubmitNodeCollector collector,
 		int light) {
-		if (!(renderState instanceof AvatarRenderState state) || arm != state.mainArm) {
+		if (!(renderState instanceof HumanoidRenderState state) || arm != state.mainArm) {
 			return false;
 		}
 		Posed posed = state.getData(KEY);

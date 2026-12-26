@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -395,6 +396,121 @@ public final class GuardTests {
 		run(helper, 1, player);
 		check(helper, swing.move == Style.SWORD.after(first) && !swing.queued, "a late press is used once");
 		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void steeringKeepsTheFinisherFourth(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		check(helper, Strings.direction(true, false, true, false) == Strings.A && Strings.direction(true, true, true, false) == Strings.S,
+			"back wins over a side and a side over forward");
+		Strings.save(player, Style.SWORD, List.of(0, 1, 0, 2, 1, -1, -1, -1, -1, -1));
+		Swing.press(player, Strings.S);
+		Swing swing = Swing.of(player);
+		check(helper, swing.beat == 1 && swing.move.index() == 2, "back opens with the selected stroke");
+		for (int number = 2; number <= 4; number++) {
+			run(helper, swing.move.duration() - 1, player);
+			Swing.press(player, number == 2 ? Strings.A : Strings.D);
+			run(helper, 1, player);
+			check(helper, swing.beat == number && swing.move.index() == (number == 3 ? 0 : 1),
+				"the buffered key chooses the move until the fourth: %s", number);
+			check(helper, (swing.bonus > 1) == (number == 4), "only the fourth gets the finishing blow");
+		}
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void blockingCancelsTheQueuedStroke(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer attacker = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		LivingEntity defender = dummy(helper);
+		stand(helper, defender, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, 15, attacker, defender);
+		Swing.press(attacker);
+		Swing swing = Swing.of(attacker);
+		run(helper, 5, attacker, defender);
+		Swing.press(attacker, Strings.A);
+		check(helper, swing.queued, "a follow-up was ready before contact");
+		run(helper, 6, attacker, defender);
+		check(helper, swing.recoil && swing.beat == 0 && !swing.queued, "the block ends the string");
+		done(helper, attacker, defender);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void oldStringsConvertWithoutLosingTheOriginal(final GameTestHelper helper) {
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		int ability = 0x20000000 + ("gravity/lift".hashCode() & 0x0FFFFFFF);
+		List<Integer> old = List.of(1, 15, -1, ability, 0);
+		player.setAttached(Strings.PICKS, java.util.Map.of("sword", old));
+		List<Integer> row = Strings.row(player, Style.SWORD, player.getMainHandItem());
+		check(helper, row.equals(List.of(1, 2, -1, -1, 0, -1, -1, -1, 0, -1)), "old indices clamp and ability keys survive");
+		check(helper, player.getAttached(Strings.PICKS).get("sword").equals(old), "the original remains available");
+		check(helper, !Strings.valid(Style.SWORD, old), "an incomplete editor packet is rejected");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRunningOpenerStillStartsAtOne(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		player.setSprinting(true);
+		int before = Feathers.view(player).spendable();
+		Swing.press(player);
+		Swing swing = Swing.of(player);
+		check(helper, swing.running && swing.beat == 1 && swing.bonus > 1, "a running blow opens the string");
+		check(helper, Feathers.view(player).spendable() < before, "sprinting into a blow spends wind");
+		run(helper, 6, player);
+		check(helper, !player.isSprinting(), "the running step ends");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void parryingAnAnswerContinuesTheDuel(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		meet(helper, a, b);
+		check(helper, Ripostes.locked(a) && Ripostes.ready(b), "only the parrying fighter can answer");
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		check(helper, Guard.guards(a), "the parried fighter can raise their guard immediately");
+		int before = Feathers.view(a).spendable();
+		Swing.press(b);
+		Swing answer = Swing.of(b);
+		check(helper, answer != null && answer.riposteDepth == 1, "clicking answers instead of bashing");
+		Guard.up(a).take(answer, a.getEyePosition());
+		check(helper, Feathers.view(a).spendable() < before && Ripostes.ready(a), "parrying the answer costs wind and passes the reply back");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void practiceUsesTheSavedClipsAtFullSpeed(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		stand(helper, shadow, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Strings.save(player, Style.SWORD, List.of(2, 2, 0, 0, 1, -1, -1, -1, -1, -1));
+		Swing.practice(shadow, player);
+		Swing swing = Swing.of(shadow);
+		for (int index : new int[] {2, 2, 0, 1}) {
+			Move move = Style.SWORD.moves[index];
+			check(helper, swing.move == move && swing.start == shadow.tickCount, "the saved clip starts on the previous clip's last tick");
+			run(helper, move.duration() - 1, shadow);
+			check(helper, swing.state == Swing.State.ATTACK && swing.move == move, "the clip plays at real speed");
+			run(helper, 1, shadow);
+		}
+		check(helper, swing.state == Swing.State.RECOVERY, "practice ends in recovery after four strokes");
+		shadow.discard();
+		done(helper, player, shadow);
 		helper.succeed();
 	}
 

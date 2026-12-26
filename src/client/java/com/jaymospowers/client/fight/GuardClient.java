@@ -133,6 +133,9 @@ public final class GuardClient {
 		}
 		if (hit instanceof BlockHitResult at && hit.getType() == HitResult.Type.BLOCK && client.level != null) {
 			BlockState state = client.level.getBlockState(at.getBlockPos());
+			if (state.is(com.jaymospowers.core.within.WithinRack.RACK)) {
+				return true;
+			}
 			return state.getMenuProvider(client.level, at.getBlockPos()) != null || state.hasBlockEntity() || state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS)
 				|| state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.BUTTONS) || state.is(BlockTags.BEDS) || state.getBlock() instanceof LeverBlock;
 		}

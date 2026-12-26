@@ -228,7 +228,7 @@ public final class Dodge {
 	}
 
 	private static boolean fit(Player player) {
-		return !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
+		return !Ripostes.locked(player) && !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
 			&& !Lodged.inLeg(player);
 	}
 

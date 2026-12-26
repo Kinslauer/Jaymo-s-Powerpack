@@ -49,6 +49,7 @@ public final class SwingAnim {
 	private int blendStart;
 	private int blendTicks;
 	private float lastSwing;
+	private boolean running;
 	private float heldAt = -1;
 
 	static void hold(Entity entity, float now) {
@@ -172,7 +173,7 @@ public final class SwingAnim {
 		}
 		boolean striking = phase.state() == 1;
 		Motion clip = striking ? next.clip() : next.recoveryClip();
-		if (anim.state == phase.state() && anim.move == next && anim.motion == clip && !phase.recoil()) {
+		if (!striking && anim.state == phase.state() && anim.move == next && anim.motion == clip && !phase.recoil()) {
 			return;
 		}
 		boolean guarding = anim.guard != null;
@@ -180,6 +181,7 @@ public final class SwingAnim {
 		anim.move = next;
 		int blend = striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
+		anim.running = phase.running();
 		anim.guard = null;
 		anim.lowering = guarding;
 		if (FightModules.HIT_FEEL && phase.recoil()) {
@@ -332,6 +334,9 @@ public final class SwingAnim {
 			return guardPose(tick);
 		}
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
+		if (this.running && striking()) {
+			com.jaymospowers.fight.Strings.runningPose(this.pose, motionTime);
+		}
 		int tail = switch (this.motion) {
 			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
 			default -> 0;

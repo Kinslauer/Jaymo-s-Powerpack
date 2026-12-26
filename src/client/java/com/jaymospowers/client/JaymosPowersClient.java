@@ -235,8 +235,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.15.148) the flail's chain and ball, the whip's lash
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
-		// a Better Combat swing thrown as a blow of the string, on your own player
 		// (the Within) the string editor, opened at the realm's weapon rack
+		com.jaymospowers.client.fight.StringScreen.register();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.within.WithinPractice.SHADOW,
+			com.jaymospowers.client.fight.WithinShadowRenderer::new);
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys

@@ -399,7 +399,7 @@ final class BladeSweep {
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
 		if (target.isAlive() && swing.move.knockback() > 0.0F) {
 			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
-			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+			target.knockback((swing.beat == 4 ? 0.85F : 0.4F) * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);
 		Stagger.hit(swing, target, part);

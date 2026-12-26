@@ -37,10 +37,15 @@ final class Posture {
 		stance.wear = wear(body) + load;
 		stance.last = body.tickCount;
 		if (spent || stance.wear >= CAPACITY) {
-			stance.wear = 0;
-			stance.brokenUntil = body.tickCount + BREAK_TICKS;
-			Guard.drop(body);
-			Stagger.fall(body, attacker, heavy);
+			breakGuard(body, attacker, heavy);
 		}
+	}
+
+	static void breakGuard(LivingEntity body, LivingEntity attacker, boolean heavy) {
+		Posture stance = STANCES.computeIfAbsent(body, key -> new Posture());
+		stance.wear = 0;
+		stance.brokenUntil = body.tickCount + BREAK_TICKS;
+		Guard.drop(body);
+		Stagger.fall(body, attacker, heavy);
 	}
 }

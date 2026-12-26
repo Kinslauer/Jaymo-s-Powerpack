@@ -35,7 +35,13 @@ public final class SwingClient {
 		GuardClient.init();
 		AirFightClient.init();
 		EnemyStepClient.init();
-		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
+		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> {
+			if (context.client().level != null && context.client().level.getEntity(payload.id()) instanceof com.jaymospowers.core.within.WithinShadow shadow) {
+				WithinShadowRenderer.phase(shadow, payload);
+			} else {
+				SwingAnim.phase(payload);
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
 			if (!FightModules.HIT_FEEL) {
 				return;
@@ -57,7 +63,9 @@ public final class SwingClient {
 		if (!claims(client)) {
 			return false;
 		}
-		ClientPlayNetworking.send(new Swing.Press());
+		var keys = client.options;
+		int direction = com.jaymospowers.fight.Strings.direction(keys.keyUp.isDown(), keys.keyDown.isDown(), keys.keyLeft.isDown(), keys.keyRight.isDown());
+		ClientPlayNetworking.send(new Swing.Press(direction));
 		return true;
 	}
 

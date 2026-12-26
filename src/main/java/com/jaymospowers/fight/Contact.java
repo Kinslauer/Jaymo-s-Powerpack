@@ -55,6 +55,10 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		new Contact(attacker.getId(), defender.getId(), at, parry ? 12 : 8).send(level);
 		Style style = Style.of(attacker.getMainHandItem());
 		float pitch = (parry ? 1.8F : 1.35F) - (style == null ? 0.2F : style.drag * 0.45F);
+		Swing stroke = Swing.of(attacker);
+		if (parry && stroke != null) {
+			pitch += Math.min(0.6F, stroke.riposteDepth * 0.08F);
+		}
 		level.playSound(null, at.x, at.y, at.z, style == Style.STAFF ? SoundEvents.WOOD_HIT : SoundEvents.ANVIL_HIT,
 			SoundSource.PLAYERS, 0.65F, pitch);
 	}

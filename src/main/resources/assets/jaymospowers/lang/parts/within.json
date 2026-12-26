@@ -23,7 +23,7 @@
   "screen.jaymospowers.action_wheel.stand_up": "Stand up",
   "screen.jaymospowers.action_wheel.stand_up.desc": "Stop meditating and get up.",
   "block.jaymospowers.within_rack": "Weapon Rack",
-  "message.jaymospowers.within.rack_empty": "Nothing to hang yet. Hold a weapon this life, or learn a way of fighting bare handed, and it goes up here.",
+  "message.jaymospowers.within.rack_empty": "Carry a melee weapon to set its string here.",
   "screen.jaymospowers.within.editor": "String editor",
   "screen.jaymospowers.within.editor_of": "Your string: %s",
   "screen.jaymospowers.within.no_string": "Nothing picked",
