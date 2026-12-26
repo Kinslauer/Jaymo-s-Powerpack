@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 03:13). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 03:16). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,8 +15,8 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · codex-cr5-posture · claimed
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 
 
 ## In review
