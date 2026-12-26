@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -31,6 +31,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4198 Z Fighter training and the Xeno-Band in the leveling window (Powers, 2026-12-26)
 - [ ] #4197 class trees in the leveling window (Kingdoms, 2026-12-26)
 - [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
+- [ ] #4195 Solmeri Powers screen description: drop Xeno-Band mention (Powers, Kingdoms, 2026-12-26)
 - [ ] #4191 Epic Knights' heavy weapons fight as what they are (Powers, Kingdoms, 2026-12-26)
 - [ ] #4190 The realms put on the new armour (Kingdoms, 2026-12-26)
 - [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
 - [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
-- [ ] #4112 Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (Powers, 2026-12-25)
-- …and 1622 older ones.
+- …and 1623 older ones.
 
 ## Health
 
