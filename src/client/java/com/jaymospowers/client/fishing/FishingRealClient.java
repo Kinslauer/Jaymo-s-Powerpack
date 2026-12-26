@@ -74,6 +74,8 @@ public final class FishingRealClient {
     public static void init() {
         HoldMyItems.init();
         FishRing.register();
+        // fewer in low-end mode
+        SchoolShade.register(() -> com.jaymospowers.client.LowEndMode.on() ? 4 : 12);
         // (Andy, 2026-12-13) attack with a live fish hung by the tail is TailHoldClient's: a click shakes it, a hold kills it
         ClientTickEvents.END_CLIENT_TICK.register(FishingRealClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
