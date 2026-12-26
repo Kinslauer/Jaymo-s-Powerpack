@@ -1840,3 +1840,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: The claim for gemini-cr8-npcs-3 was handed back to open status.
 - 2026-12-26 cr-8-npcs-rest: It had shown no sign of work for thirty minutes.
 - 2026-12-26 cr-8-npcs-rest: The date of this status change was 2026-12-26.
+- 2026-12-26 cr-8-npcs-rest: Merged latest origin/master branch with Powers 0.38.79 and Kingdoms 0.26.14.
+- 2026-12-26 cr-8-npcs-rest: Running final full builds and full runGametest suites before pushing.
+- 2026-12-26 cr-8-npcs-rest: Pending PR opening after test suites complete.
