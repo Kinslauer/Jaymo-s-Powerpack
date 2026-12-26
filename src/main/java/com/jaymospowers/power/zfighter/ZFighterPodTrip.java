@@ -400,6 +400,7 @@ public final class ZFighterPodTrip {
 			case LIFT -> {
 				trip.speed = Math.min(LIFT_TOP, trip.speed + LIFT_ACCEL);
 				move(pod, at.add(0.0, trip.speed, 0.0));
+				pod.setBurn(PodEntity.BURNING);
 				thrust(level, at, 10);
 				if (trip.ticks % 4 == 0) {
 					Shakes.send(player, 0.45F, at.add(0.0, -3.0, 0.0));
@@ -440,11 +441,8 @@ public final class ZFighterPodTrip {
 				move(pod, next);
 				pod.setYRot((float) Math.toDegrees(Math.atan2(-nose.x, nose.z)));
 				pod.tilt((float) -Math.toDegrees(Math.asin(Mth.clamp(nose.y, -1.0, 1.0))), sim.lean());
-				if (sim.burning() && (sim.boosting() || pod.tickCount % 2 == 0)) {
-					// (no fire with the engine cut: it slides on dark)
-					level.sendParticles(ParticleTypes.FLAME, at.x - nose.x * 1.6, at.y - nose.y * 1.6 + 0.3, at.z - nose.z * 1.6, sim.boosting() ? 6 : 2, 0.15, 0.15, 0.15,
-						sim.boosting() ? 0.04 : 0.01);
-				}
+				// (its fire is drawn on it: none with the engine cut, it slides on dark)
+				pod.setBurn(sim.boosting() ? PodEntity.BOOSTING : sim.burning() ? PodEntity.BURNING : PodEntity.COASTING);
 				if (sim.takeSaving()) {
 					trip.fuelLeft = Math.min(trip.fuelBefore, trip.fuelLeft + PodSpace.SLING_SAVES);
 				}
@@ -469,6 +467,7 @@ public final class ZFighterPodTrip {
 					return true;
 				}
 				move(pod, at.add(0.0, -speed, 0.0));
+				pod.setBurn(PodEntity.BURNING);
 				thrust(level, at, left < 10 ? 10 : 4);
 				if (trip.fromSpace && DESCENT_MAX_TICKS - trip.ticks < SpaceFlight.REENTRY_TICKS) {
 					// down through the world's air from the dark: the hull glows, though the pod keeps the fire out

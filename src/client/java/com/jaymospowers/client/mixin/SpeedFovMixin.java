@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * a two-handed weapon 10%) isn't counted: the game read it as the view's speed too and closed the view in by up to
  * half on every swing, pushing a boxer's fists off the screen in first person (Andy, 2026-12-19: "unarmed attacks are not
  * visible in first person") and pumping the view in and out through a string.
+ * <p>
+ * A ship's boost widens the view on top of that ({@code ShipView#widen}), as far as the FOV Effects slider lets it.
  */
 @Mixin(Camera.class)
 abstract class SpeedFovMixin {
@@ -38,6 +40,11 @@ abstract class SpeedFovMixin {
 	@ModifyExpressionValue(method = "tickFov", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/player/AbstractClientPlayer;getFieldOfViewModifier(ZF)F"))
 	private float jaymospowers$halveSpeedFov(float modifier) {
+		float ship = com.jaymospowers.client.power.zfighter.pod.ShipView.widen();
+		return jaymospowers$halved(modifier) * Mth.lerp(this.minecraft.options.fovEffectScale().get().floatValue(), 1.0F, ship);
+	}
+
+	private float jaymospowers$halved(float modifier) {
 		if (!(this.minecraft.getCameraEntity() instanceof AbstractClientPlayer player)) {
 			return modifier;
 		}

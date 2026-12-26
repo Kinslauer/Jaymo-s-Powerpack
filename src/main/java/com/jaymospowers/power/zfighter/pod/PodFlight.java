@@ -17,7 +17,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -163,6 +162,7 @@ public final class PodFlight {
 	}
 
 	static void init() {
+		ShipSounds.init();
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Input.TYPE, Input.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Input.TYPE, (payload, ctx) -> {
@@ -187,8 +187,7 @@ public final class PodFlight {
 	/** The boost lighting at {@code at}, the nose toward {@code nose}: a roar, a push in the back and fire behind. */
 	static void roar(ServerPlayer player, Vec3 at, Vec3 nose) {
 		ServerLevel level = player.level();
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 2.0F, 0.5F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 0.55F);
+		level.playSound(null, at.x, at.y, at.z, ShipSounds.LIGHT, SoundSource.PLAYERS, 1.6F, 1.0F);
 		Shakes.send(player, 0.9F, at.subtract(nose.scale(4.0)));
 		Vec3 tail = at.add(0.0, 0.6, 0.0).subtract(nose.scale(2.0));
 		MagicFx.burst(level, tail.x, tail.y, tail.z, MagicFx.EMBER_COLOR, 0.9F, 14, 0.4, 0.3, 0.4);

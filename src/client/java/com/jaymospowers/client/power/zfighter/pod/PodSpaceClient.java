@@ -45,6 +45,8 @@ public final class PodSpaceClient {
 	static final double DUST_CELL = 9.0;
 	static final int DUST_REACH = 3;
 	static final float DUST_SIZE = 0.05F, DUST_STREAK = 1.6F;
+	/** How much longer the streaks are at full boost (times as long again). */
+	static final float DUST_RUSH = 2.2F;
 
 	/** The stone of each world a rock may break from, by index (home first, then the far worlds in order; the giant, the Reef). */
 	private static final Identifier[] STONES = {
@@ -219,12 +221,15 @@ public final class PodSpaceClient {
 		if (motion.lengthSqr() > 64.0) {
 			motion = Vec3.ZERO;
 		}
-		Vec3 streak = motion.scale(-DUST_STREAK);
+		// boosted, it hangs further out and is drawn out into long streaks
+		float rush = Math.min(1.0F, ShipView.rush(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+		int reach = rush > 0.2F && !com.jaymospowers.client.LowEndMode.on() ? DUST_REACH + 1 : DUST_REACH;
+		Vec3 streak = motion.scale(-DUST_STREAK * (1.0F + DUST_RUSH * rush));
 		int ix0 = Mth.floor(camera.x / DUST_CELL), iy0 = Mth.floor(camera.y / DUST_CELL), iz0 = Mth.floor(camera.z / DUST_CELL);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(WHITE), (pose, buffer) -> {
-			for (int ix = ix0 - DUST_REACH; ix <= ix0 + DUST_REACH; ix++) {
-				for (int iy = iy0 - DUST_REACH; iy <= iy0 + DUST_REACH; iy++) {
-					for (int iz = iz0 - DUST_REACH; iz <= iz0 + DUST_REACH; iz++) {
+			for (int ix = ix0 - reach; ix <= ix0 + reach; ix++) {
+				for (int iy = iy0 - reach; iy <= iy0 + reach; iy++) {
+					for (int iz = iz0 - reach; iz <= iz0 + reach; iz++) {
 						int h = (ix * 73856093) ^ (iy * 19349663) ^ (iz * 83492791);
 						h ^= h >>> 13;
 						h *= 0x5bd1e995;
@@ -235,10 +240,10 @@ public final class PodSpaceClient {
 						Vec3 at = new Vec3((ix + (h >>> 4 & 255) / 255.0) * DUST_CELL, (iy + (h >>> 12 & 255) / 255.0) * DUST_CELL,
 							(iz + (h >>> 20 & 255) / 255.0) * DUST_CELL).subtract(camera);
 						double d = at.length();
-						if (d < 1.5 || d > DUST_CELL * DUST_REACH) {
+						if (d < 1.5 || d > DUST_CELL * reach) {
 							continue;
 						}
-						int alpha = (int) (200 * (1.0 - d / (DUST_CELL * DUST_REACH)));
+						int alpha = (int) (200 * (1.0 - d / (DUST_CELL * reach)));
 						streak(buffer, pose, at, at.add(streak), DUST_SIZE, alpha << 24 | 0xD8E0F0);
 					}
 				}

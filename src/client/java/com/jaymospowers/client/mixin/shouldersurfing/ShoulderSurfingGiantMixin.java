@@ -22,7 +22,7 @@ abstract class ShoulderSurfingGiantMixin {
 	@Inject(method = "preRenderCameraEntity", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymospowers$drawGiant(Entity entity, float partialTicks, CallbackInfoReturnable<Boolean> cir) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (entity == minecraft.player && (GiantCamera.active(minecraft) || com.jaymospowers.client.power.zfighter.ZFighterSpiritCamera.pulling())) {
+		if (entity == minecraft.player && (GiantCamera.active(minecraft) || com.jaymospowers.client.power.zfighter.pod.ShipView.behind() || com.jaymospowers.client.power.zfighter.ZFighterSpiritCamera.pulling())) {
 			// false: draw him; and without SS's flag set, none of its fading is laid on him
 			cir.setReturnValue(false);
 		}
