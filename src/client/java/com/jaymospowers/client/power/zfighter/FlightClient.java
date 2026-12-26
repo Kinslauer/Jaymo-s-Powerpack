@@ -520,6 +520,11 @@ public final class FlightClient {
 					}
 					UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.signal", Math.round(p[3])), Math.round(p[0]), Math.round(p[1] + 9), 160, SIGNAL);
 				}
+				case PodFlight.CUTTER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, (o.tag() & 15) == 1 ? WARN : LIT);
+				case PodFlight.LINER -> {
+					bracket(graphics, p[0], p[1], r * 1.3F + 4.0F, 0xFFE08850);
+					named(graphics, font, view, p, Component.translatable("space.jaymospowers.raid_ship"), 0xFFE08850);
+				}
 				case PodFlight.HAULER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, GREEN);
 				case PodFlight.POST -> {
 					boolean dock = (s.flags() & PodFlight.F_CAN_DOCK) != 0;

@@ -292,8 +292,8 @@ final class SpaceField {
 	void shoot(ServerLevel space, SpaceBody b, Vec3 aimed, Vec3 going, double d, boolean friend) {
 		b.wait = PodSpace.FIRE_BASE / 2 + this.random.nextInt(PodSpace.FIRE_SPREAD);
 		double lead = d / PodSpace.BOLT_SPEED;
-		Vec3 aim = aimed.add(going.scale(lead)).add((this.random.nextDouble() - 0.5) * 14.0, (this.random.nextDouble() - 0.5) * 14.0,
-			(this.random.nextDouble() - 0.5) * 14.0).subtract(b.pos());
+		Vec3 aim = aimed.add(going.scale(lead)).add((this.random.nextDouble() - 0.5) * 10.0, (this.random.nextDouble() - 0.5) * 10.0,
+			(this.random.nextDouble() - 0.5) * 10.0).subtract(b.pos());
 		SpaceBody bolt = add(PodFlight.BOLT, b.x, b.y, b.z, 1.5);
 		bolt.drift(aim.normalize().scale(PodSpace.BOLT_SPEED));
 		bolt.life = PodSpace.BOLT_LIFE;
