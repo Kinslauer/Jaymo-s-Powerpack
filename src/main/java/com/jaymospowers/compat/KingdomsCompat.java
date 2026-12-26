@@ -205,6 +205,9 @@ public final class KingdomsCompat {
 	/** Kingdoms' static methods looked up by {@link #call}, by class, name and argument types (null: not there). */
 	private static final java.util.Map<String, java.util.Optional<Method>> CALLS = new java.util.concurrent.ConcurrentHashMap<>();
 
+	/** Calls that have failed once: said once each. */
+	private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
 	/**
 	 * Calls Kingdoms' public static {@code cls.method(args)} (types as given), or answers {@code otherwise} without Kingdoms, if it
 	 * has no such method, or if the call throws. Used by the Awakening picks, so each needs no lookup of its own.
@@ -227,6 +230,9 @@ public final class KingdomsCompat {
 		try {
 			return m.get().invoke(null, args);
 		} catch (ReflectiveOperationException | RuntimeException e) {
+			if (FAILED.add(key)) {
+				com.jaymospowers.JaymosPowers.LOGGER.warn("Jaymo's Kingdoms' {} failed", key, e);
+			}
 			return otherwise;
 		}
 	}

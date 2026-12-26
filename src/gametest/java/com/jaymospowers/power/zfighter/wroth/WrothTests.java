@@ -34,6 +34,14 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void itsGrassBurnsToo(final GameTestHelper helper) {
+		check(helper, WrothLand.soil(Blocks.GRASS_BLOCK.defaultBlockState()) && WrothLand.earth(Blocks.GRASS_BLOCK.defaultBlockState()), "grass should burn to ash");
+		check(helper, WrothLand.soil(Blocks.DIRT.defaultBlockState()) && WrothLand.soil(Blocks.PODZOL.defaultBlockState()) && !WrothLand.soil(Blocks.STONE.defaultBlockState()), "so should other soil, but not stone");
+		check(helper, WrothLand.burnt(Blocks.SHORT_GRASS.defaultBlockState(), RandomSource.create(2L), true).isAir(), "nothing should be left growing");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void itsBeastsAreLeftBe(final GameTestHelper helper) {
 		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1);
 		final Pig pig = helper.spawn(EntityTypes.PIG, 1, 2, 2);
@@ -91,7 +99,7 @@ public final class WrothTests {
 	@GameTest
 	public void everythingTheyPutUpIsThere(final GameTestHelper helper) {
 		for (final boolean human : new boolean[] {true, false}) {
-			for (final String what : new String[] {"fire", "tent", "hut", "tower"}) {
+			for (final String what : new String[] {"fire", "tent", "hut", "tower", "cistern", "basin", "pen", "well", "racks", "nets", "icehouse", "cellar"}) {
 				final WrothPlan plan = WrothBuilds.plan(what, human);
 				final int[] size = WrothBuilds.size(what);
 				check(helper, plan.blocks.size() > 5, "%s should have blocks in it", what);
@@ -100,6 +108,52 @@ public final class WrothTests {
 		}
 		check(helper, WrothPlan.state("spruce_stairs[facing=east,half=top]").getValue(net.minecraft.world.level.block.StairBlock.FACING) == net.minecraft.core.Direction.EAST, "a state should be read as it's written");
 		check(helper, WrothBuilds.wanted(WrothHolds.Life.NONE).size() > 16, "a village's hold should want a palisade");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theCisternHoldsTheirBlood(final GameTestHelper helper) {
+		final WrothPlan plan = WrothBuilds.plan("cistern", true);
+		check(helper, plan.blocks.values().stream().filter(s -> s.is(com.jaymoskitchen.butchery.Butchery.BLOOD_GRATE)).count() == 9, "a cistern should have nine grates");
+		check(helper, plan.blocks.entrySet().stream().filter(e -> com.jaymoskitchen.butchery.Butchery.isHook(e.getValue()))
+			.allMatch(e -> plan.blocks.containsKey(e.getKey().above()) && !plan.blocks.get(e.getKey().above()).isAir()), "its hooks should hang from something");
+		for (final String what : new String[] {"cistern", "basin"}) {
+			for (final net.minecraft.core.BlockPos post : WrothBlood.posts(new WrothBuilds.Built(what, net.minecraft.core.BlockPos.ZERO, 0))) {
+				check(helper, !WrothBuilds.plan(what, false).blocks.containsKey(post), "a captive should have room to stand by a %s", what);
+			}
+		}
+		final net.minecraft.server.level.ServerPlayer visitor = helper.makeMockServerPlayerInLevel();
+		visitor.setAttached(Wroth.OF_IT, true);
+		visitor.setAttached(com.jaymoskitchen.climate.Thirst.WATER, 5);
+		check(helper, WrothBlood.drinks(visitor, 5) && com.jaymoskitchen.climate.Thirst.water(visitor) == 10 && !visitor.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA),
+			"one born there should drink it like water, not %s", com.jaymoskitchen.climate.Thirst.water(visitor));
+		visitor.removeAttached(Wroth.OF_IT);
+		check(helper, !WrothBlood.drinks(visitor, 5), "at home a stranger to it should still retch");
+		visitor.setAttached(WrothBlood.DRUNK, WrothBlood.USED_TO_IT);
+		check(helper, WrothBlood.drinks(visitor, 5) && !visitor.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "one used to it should keep it down");
+		visitor.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachHoldLivesItsOwnWay(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(5L);
+		final java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
+		int wells = 0;
+		for (int i = 0; i < 200; i++) {
+			final java.util.List<String> village = WrothLife.ways(false, random), camp = WrothLife.ways(true, random);
+			check(helper, village.size() >= 2 && village.size() <= 4 && camp.size() >= 2 && camp.size() <= 3, "a hold should have two to four ways, not %s or %s", village, camp);
+			check(helper, camp.contains("nets") && !camp.contains("well"), "a camp should live on its nets");
+			village.forEach(w -> seen.merge(w, 1, Integer::sum));
+			wells += village.contains("well") ? 1 : 0;
+		}
+		check(helper, seen.size() == WrothLife.Way.values().length && seen.values().stream().allMatch(n -> n < 160), "no way should be everybody's: %s", seen);
+		check(helper, wells > 20 && wells < 60, "one village in five should have a well, not %s in 200", wells);
+		for (final String what : new String[] {"well", "nets", "racks", "icehouse", "cellar"}) {
+			final WrothPlan plan = WrothBuilds.plan(what, true);
+			WrothWays.shelves(what).forEach((at, kind) -> check(helper, plan.blocks.containsKey(at) && !plan.blocks.get(at).isAir() || kind.startsWith("jaymoskingdoms:"),
+				"%s should have its %s at %s", what, kind, at));
+		}
 		helper.succeed();
 	}
 

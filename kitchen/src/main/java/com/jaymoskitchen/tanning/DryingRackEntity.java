@@ -104,6 +104,23 @@ public class DryingRackEntity extends BlockEntity {
 		return true;
 	}
 
+	/**
+	 * (For Jaymo's Powers: the holds of the Wroth.) Puts {@code by} more of {@code of}, dried already, up there, or takes that
+	 * many down. False if something else hangs there, there's no room, or there aren't so many.
+	 */
+	public boolean stock(ItemStack of, int by) {
+		ItemStack there = held();
+		int then = there.getCount() + by;
+		if (then < 0 || then > Hides.RACK_HOLDS || !there.isEmpty() && !ItemStack.isSameItemSameComponents(there, of)) {
+			return false;
+		}
+		held.set(0, then == 0 ? ItemStack.EMPTY : of.copyWithCount(then));
+		left = 0;
+		overdry = 0;
+		markUpdated();
+		return true;
+	}
+
 	/** Hangs up as many of the held item as fit, or says why not. */
 	public InteractionResult hang(Player player, ItemStack stack) {
 		// (raw hides hang too, to be dampened and salted there: treat)

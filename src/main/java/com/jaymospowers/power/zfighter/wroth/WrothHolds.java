@@ -153,7 +153,7 @@ public final class WrothHolds {
 
 		static Life of(WrothSides.Side side, boolean camp, int reach, RandomSource random, long now) {
 			return new Life(side == WrothSides.Side.HUMAN, WrothSides.kin(side, random), camp, camp ? 0 : 1, camp ? 12.0F : 24.0F, camp ? 12.0F : 24.0F,
-				WrothLife.ways(camp, random), now, 0, camp ? 1 : 2, 0, reach, 0, List.of());
+				WrothLife.ways(camp, random), now, 0, camp ? 1 : 2, random.nextInt(camp ? 2 : 3), reach, 0, List.of());
 		}
 
 		WrothSides.Side side() {
@@ -175,6 +175,14 @@ public final class WrothHolds {
 
 		Life more(int more) {
 			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, more, this.herd, this.captives, this.reach, this.outcasts, this.built);
+		}
+
+		Life drink(float drink) {
+			return this.day(this.step, drink, this.food, this.herd);
+		}
+
+		Life captives(int captives) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, this.more, this.herd, captives, this.reach, this.outcasts, this.built);
 		}
 
 		Life outcasts(int outcasts) {
@@ -314,7 +322,7 @@ public final class WrothHolds {
 	private static final Set<String> AWAY_WITH = new HashSet<>();
 	/** Players a crew has turned on ("the player|the hold"), and till when. */
 	private static final Map<String, Long> AGAINST = new HashMap<>();
-	private static final String ID = "jaymospowers_wroth_id_";
+	static final String ID = "jaymospowers_wroth_id_";
 
 	private WrothHolds() {
 	}
@@ -347,6 +355,23 @@ public final class WrothHolds {
 		AWAY_WITH.clear();
 		GOING.clear();
 		WrothBuilds.clear();
+		WrothWays.clear();
+		WrothBlood.clear();
+	}
+
+	/** Those of {@code hold} who are about and at home, its ruler apart, the best of them first. */
+	static List<PathfinderMob> out(Hold hold) {
+		return hold.crew().stream().skip(1).filter(m -> !m.player()).map(m -> ABOUT.get(m.id())).filter(m -> m != null && !WrothChores.trip(m)).toList();
+	}
+
+	/** {@code mob}, one of nobody's now, makes off, and is gone when it's out of sight. */
+	static void leaves(ServerLevel level, PathfinderMob mob) {
+		GOING.put(mob, level.getServer().getTickCount() + GOES);
+	}
+
+	/** {@code hold}'s crew turns on {@code player} for a while. */
+	static void against(ServerLevel level, Hold hold, ServerPlayer player) {
+		AGAINST.put(player.getStringUUID() + "|" + hold.at().asLong(), level.getGameTime() + TURNED);
 	}
 
 	/** Up to {@code many} of {@code hold} who are out just now go with their ruler, the best of them first: they're gone from here till they're {@link #back}. */
@@ -488,6 +513,7 @@ public final class WrothHolds {
 		}
 		ABOUT.values().removeIf(Entity::isRemoved);
 		going(level, now);
+		WrothBlood.tick(level, now);
 		long time = level.getGameTime();
 		if (now % 40 == 0) {
 			AGAINST.values().removeIf(till -> till < time);
@@ -538,7 +564,7 @@ public final class WrothHolds {
 		if (near < WrothBuilds.NEAR) {
 			hold = settled(level, hold);
 			if (hold.at().getY() != 0) {
-				hold = WrothBuilds.mind(level, hold, time);
+				hold = WrothWays.mind(level, WrothBlood.mind(level, WrothBuilds.mind(level, hold, time)), time);
 			}
 		}
 		Member ruler = hold.ruler();
@@ -796,11 +822,18 @@ public final class WrothHolds {
 		int rung = hold.rung(id);
 		LivingEntity foe = foe(level, hold, id, mob);
 		if (foe != null) {
+			WrothChores.drop(mob);
+			if (mob.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+				mob.setPose(net.minecraft.world.entity.Pose.STANDING);
+			}
 			float up = up(rung, hold.crew().size());
 			ZFighterPatrol.brawl(level, mob, foe, rung == 0 ? RULER_BLOW : Mth.lerp(up, LEAST_BLOW, MOST_BLOW), Math.round(up * 4.0F));
 			return;
 		}
 		mob.setTarget(null);
+		if (!WrothChores.trip(mob) && WrothWays.rests(level, hold, mob)) {
+			return;
+		}
 		// two of them settle it between themselves
 		if (rung > 0 && !hold.crew().get(rung - 1).player() && level.getRandom().nextInt(SETTLES) == 0) {
 			PathfinderMob above = ABOUT.get(hold.crew().get(rung - 1).id());
@@ -810,6 +843,9 @@ public final class WrothHolds {
 				WrothTalk.say(mob, "mine");
 				return;
 			}
+		}
+		if (rung > 0 && WrothChores.tick(level, hold, mob)) {
+			return;
 		}
 		if (mob.getNavigation().isDone() && level.getRandom().nextInt(24) == 0) {
 			double a = level.getRandom().nextDouble() * Math.PI * 2.0, r = level.getRandom().nextDouble() * roams(hold);
@@ -827,7 +863,7 @@ public final class WrothHolds {
 			}
 			SETTLING.remove(id);
 		}
-		if (mob.position().distanceTo(Vec3.atCenterOf(hold.at())) > CHASES) {
+		if (!WrothChores.trip(mob) && mob.position().distanceTo(Vec3.atCenterOf(hold.at())) > CHASES) {
 			return null;
 		}
 		LivingEntity best = mob.getTarget() != null && mob.getTarget().isAlive() && goes(level, hold, mob.getTarget()) && mob.getTarget().distanceTo(mob) < SEES * 1.5 ? mob.getTarget() : null;
@@ -835,9 +871,13 @@ public final class WrothHolds {
 			return best;
 		}
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES, SEES * 0.5, SEES), e -> e != mob && e.isAlive())) {
-			if ((best == null || other.distanceToSqr(mob) < best.distanceToSqr(mob)) && goes(level, hold, other) && mob.hasLineOfSight(other)) {
+			if ((best == null || other.distanceToSqr(mob) < best.distanceToSqr(mob)) && goes(level, hold, other) && other.distanceTo(mob) < WrothWays.sees(level, hold, other, SEES * 1.8)
+				&& mob.hasLineOfSight(other)) {
 				best = other;
 			}
+		}
+		if (best != null && WrothWays.sleeps(level, hold)) {
+			WrothWays.wakes(level, hold);
 		}
 		return best;
 	}
@@ -845,7 +885,7 @@ public final class WrothHolds {
 	/** Whether {@code hold}'s crew goes for {@code other}: anyone of another side, any stranger, and one of its own side it's turned on. */
 	private static boolean goes(ServerLevel level, Hold hold, LivingEntity other) {
 		if (other instanceof Player player) {
-			if (player.isCreative() || player.isSpectator()) {
+			if (player.isCreative() || player.isSpectator() || WrothBlood.captive(player)) {
 				return false;
 			}
 			int rung = hold.rung(player.getStringUUID());
