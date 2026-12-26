@@ -51,7 +51,7 @@ public final class Raids {
 	private static final double LAND_LEAST = 18.0, LAND_MOST = 32.0;
 
 	/** On those who came down in a raid. */
-	static final String TAG = "jaymospowers_incursion_raider";
+	public static final String TAG = "jaymospowers_incursion_raider";
 
 	public static EntityType<RaidBomber> BOMBER;
 	public static EntityType<RaidBomb> BOMB;

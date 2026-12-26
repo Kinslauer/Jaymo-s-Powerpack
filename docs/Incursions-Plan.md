@@ -51,8 +51,9 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
 6. **The Farwatch** (`farwatch/Farwatch`, `FarwatchMeetings`, `FarwatchTalk`; Kingdoms `FarwatchFolk`): Andy's fourteen, saved
    2026-12-26 with his own notes on each. Met on about one flight in twenty, and one to three of them at half of all falls.
    Dunna, Halla and Sissel slow it, Oskar winds it back once, Ondric holds it for half a day (twice, and the second kills him).
-   They die for good, and somebody new has the place 30 days later. Still to come: being spoken for and joining, the token that
-   grows, and the hidden station.
+   They die for good, and somebody new has the place 30 days later. What each player does at a
+   fall is kept (`FarwatchJoining.Work`); one who was there and liked it speaks for them. Then `StarIronToken`, which grows a
+   world at a time, and the `FarwatchStation` in deep space.
 7. **The Wroth** (Andy's picks): an evil Overworld, one falling world in twenty. The land is your own for about 3,000 blocks and
    ruin past it; every village is a hold run by its strongest. The Vile soul start swaps whoever you made for their evil
    alternate, shown on the last screen, at the bottom of a hold's crew. The urge takes you over if you refuse it. A good other

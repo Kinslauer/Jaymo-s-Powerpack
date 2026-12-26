@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.incursion;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.mojang.serialization.Codec;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -160,6 +161,9 @@ public final class Blows {
 		}
 		float share = weight / (PUSH * among(server));
 		remember(server, by, share);
+		if (by != null) {
+			FarwatchJoining.struck(by, share, true);
+		}
 		Incursion.State now = state.at(Math.min(Incursion.FAR, state.gap() + share * THROWN * Incursion.FAR)).fought(Math.min(1.0F, state.pushed() + share), state.cracked());
 		if (now.pushed() >= 1.0F) {
 			Endings.pushedAway(server, now);
@@ -180,6 +184,9 @@ public final class Blows {
 		}
 		float share = weight / (BREAK * among(server));
 		remember(server, by, share);
+		if (by != null) {
+			FarwatchJoining.struck(by, share, false);
+		}
 		Incursion.State now = state.fought(state.pushed(), Math.min(1.0F, state.cracked() + share));
 		if (now.cracked() >= 1.0F) {
 			Endings.broken(server, now);

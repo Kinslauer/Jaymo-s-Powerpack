@@ -5,6 +5,7 @@ import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class FarwatchTalk {
 	/** They'll say what's on their mind from this many meetings. */
 	private static final int TRUSTED = 2;
+	private static final String ANY = "talk.jaymospowers.farwatch.";
 	private static final int HELLOS = 2, BARKS = 2, COLOR = 0xFFEEDCFF;
 
 	private FarwatchTalk() {
@@ -30,7 +32,21 @@ public final class FarwatchTalk {
 		if (who == null) {
 			return;
 		}
-		menu(player, npc, who, first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : Component.translatable(key(who, "heir")));
+		if (FarwatchJoining.asks(player, who)) {
+			menu(player, npc, who, spoken(player, who));
+			return;
+		}
+		menu(player, npc, who, first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
+	}
+
+	/** What whoever came after {@code who} says of it: about the one before them, or, if a player chose them, of being chosen. */
+	private static Component heir(MinecraftServer server, Farwatch.Who who) {
+		return Component.translatable(FarwatchJoining.chosen(server, who) == null ? key(who, "heir") : ANY + "chosen");
+	}
+
+	/** They've spoken for {@code player}. */
+	static Component spoken(ServerPlayer player, Farwatch.Who who) {
+		return Component.translatable(first(player, who) ? key(who, "spoken") : ANY + "spoken");
 	}
 
 	private static void menu(ServerPlayer player, LivingEntity npc, Farwatch.Who who, Component words) {
@@ -42,6 +58,27 @@ public final class FarwatchTalk {
 			options.add(asks(player, npc, who, "world", true));
 			options.add(asks(player, npc, who, "trouble", Farwatch.met(player, who) >= TRUSTED));
 		}
+		if (FarwatchJoining.asks(player, who)) {
+			options.addFirst(ZFighterNpcs.Option.of(ANY + "opt.join", true, () -> {
+				if (FarwatchJoining.asks(player, who)) {
+					FarwatchJoining.join(player);
+					menu(player, npc, who, Component.translatable(first(player, who) ? key(who, "welcome") : ANY + "welcome"));
+				}
+			}));
+		}
+		if (FarwatchJoining.joined(player) && !StarIronToken.carried(player)) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.again", true, () -> {
+				if (!StarIronToken.carried(player)) {
+					StarIronToken.give(player);
+				}
+				menu(player, npc, who, Component.translatable(ANY + "again"));
+			}));
+		}
+		// (they'll say where home is to one of their own, or to somebody they've come to know)
+		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,
+				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
+		}
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
 
@@ -52,7 +89,7 @@ public final class FarwatchTalk {
 	/** They call out as they come up to somebody. */
 	static void hail(LivingEntity npc, Farwatch.Who who) {
 		boolean first = Farwatch.roll(npc.level().getServer()).holder(who) == 0;
-		ZFighterKingdoms.say(npc, Component.translatable(first ? key(who, "hello." + npc.getRandom().nextInt(HELLOS)) : key(who, "heir")), COLOR, 32.0);
+		ZFighterKingdoms.say(npc, first ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(npc.level().getServer(), who), COLOR, 32.0);
 	}
 
 	/** They call out in a fight. */

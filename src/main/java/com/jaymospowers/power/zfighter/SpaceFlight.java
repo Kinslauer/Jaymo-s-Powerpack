@@ -725,6 +725,10 @@ public final class SpaceFlight {
 		if (player.isCreative()) {
 			return;
 		}
+		// (there's air in the Farwatch's station, and their token keeps some round whoever's earned it)
+		if (com.jaymospowers.power.zfighter.farwatch.FarwatchStation.inside(player) || com.jaymospowers.power.zfighter.farwatch.FarwatchJoining.breathes(player)) {
+			return;
+		}
 		UUID id = player.getUUID();
 		if (kiPays(player, KI_AIR)) {
 			if (TOLD_KI.add(id)) {
