@@ -273,7 +273,9 @@ final class Meetings {
 		}
 		if (ra == Role.PATROL && rb == Role.PATROL) {
 			// (Andy's c3) rival realms' patrols come to blows now and then too, short of war
-			return Wars.enemies(level.getServer(), home(a.side()), home(b.side())) || BoardLand.rivalsClash(level, home(a.side()), home(b.side()));
+			// (and the two Blossom clans' whenever they meet: ClanPatrols)
+			return ClanPatrols.foes(level.getServer(), home(a.side()), home(b.side()))
+				|| Wars.enemies(level.getServer(), home(a.side()), home(b.side())) || BoardLand.rivalsClash(level, home(a.side()), home(b.side()));
 		}
 		// (a named party fighting for a realm at war takes on the enemy's patrols: NamedParties)
 		if (ra == Role.PATROL && rb == Role.ADVENTURER || ra == Role.ADVENTURER && rb == Role.PATROL) {
@@ -294,7 +296,7 @@ final class Meetings {
 			return false;
 		}
 		int ha = home(a.side()), hb = home(b.side());
-		return ha < 0 || hb < 0 || !Wars.enemies(server, ha, hb);
+		return ha < 0 || hb < 0 || !Wars.enemies(server, ha, hb) && !(ra == Role.PATROL && rb == Role.PATROL && ClanPatrols.foes(server, ha, hb));
 	}
 
 	// ---- strength -----------------------------------------------------------------------------------------------------
@@ -487,9 +489,15 @@ final class Meetings {
 		}
 		RandomSource random = level.getRandom();
 		List<int[]> upA = up(sa), upB = up(sb);
+		// (a clan patrol lying in wait has the first blow: ClanPatrols)
+		double firstA = ClanPatrols.firstBlow(level.getServer(), a), firstB = ClanPatrols.firstBlow(level.getServer(), b);
 		int leftA = pa, leftB = pb, lost = -1, count = 0;
 		for (int round = 0; round < ROUNDS && lost < 0; round++) {
 			double rollA = leftA * (0.5 + random.nextDouble() * 0.5), rollB = leftB * (0.5 + random.nextDouble() * 0.5);
+			if (round == 0) {
+				rollA *= firstA;
+				rollB *= firstB;
+			}
 			boolean aFalls = rollA < rollB;
 			int[] pick = (aFalls ? upA : upB).remove(random.nextInt((aFalls ? upA : upB).size()));
 			Part p = (aFalls ? sa : sb).get(pick[0]);

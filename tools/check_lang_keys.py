@@ -95,6 +95,8 @@ FAMILIES = [
 	('talk.jaymoskingdoms.child.{0}', [['wall', 'wall.more', 'sworn', 'sworn.more']]),
 	('quips.jaymoskingdoms.{0}.0', [['hold_known', 'goblin_raised', 'fly_again', 'tower_child', 'mage_known', 'nobody_saw']]),
 	('speech.jaymoskingdoms.stench.work.{0}.{1}', [['fish', 'butcher', 'forge'], ['0', '1']]),
+	# ClanPatrols.shout: what, the clan (BlossomClans.Clan.key), nextInt(LINES = 3)
+	('speech.jaymoskingdoms.clan_patrol.{0}.{1}.{2}', [['meet', 'ambush'], ['akane', 'sumi'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
 	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
 	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),
