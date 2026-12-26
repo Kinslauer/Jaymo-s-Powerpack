@@ -352,6 +352,47 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ArmedHumanoids.nearby(Mob)} and {@code striking(Mob)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle armedNearby, armedStriking;
+	private static boolean lookedForArmed;
+
+	private static void armedLookup() {
+		if (lookedForArmed) {
+			return;
+		}
+		lookedForArmed = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> armed = Class.forName("com.jaymospowers.fight.ArmedHumanoids");
+				var type = java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Mob.class);
+				armedNearby = java.lang.invoke.MethodHandles.publicLookup().findStatic(armed, "nearby", type);
+				armedStriking = java.lang.invoke.MethodHandles.publicLookup().findStatic(armed, "striking", type);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no armed mobs", e);
+			}
+		}
+	}
+
+	/** Whether {@code mob} fights with Powers' weapon strokes just now. False without Powers, or with its switch off. */
+	public static boolean armedFighter(net.minecraft.world.entity.Mob mob) {
+		armedLookup();
+		try {
+			return armedNearby != null && (boolean)armedNearby.invokeExact(mob);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code mob} has one of Powers' weapon strokes under way. */
+	public static boolean striking(net.minecraft.world.entity.Mob mob) {
+		armedLookup();
+		try {
+			return armedStriking != null && (boolean)armedStriking.invokeExact(mob);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code NpcHolster.standDown(Mob)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle npcStandDown;
 	private static boolean lookedForStandDown;

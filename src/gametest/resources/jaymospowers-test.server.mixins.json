@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.fight.testmixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"MeleeVetoMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

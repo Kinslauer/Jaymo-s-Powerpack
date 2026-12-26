@@ -5,7 +5,8 @@ import com.jaymospowers.fight.GuardStance;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
 import com.jaymospowers.fight.anim.BodyClips;
-import java.util.WeakHashMap;
+import com.google.common.collect.MapMaker;
+import java.util.Map;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.Mob;
 
@@ -14,9 +15,9 @@ public final class MobSwingPose {
 	private record Stroke(Swing.Phase phase, int start) {
 	}
 
-	private static final WeakHashMap<Mob, Stroke> STROKES = new WeakHashMap<>();
+	private static final Map<Mob, Stroke> STROKES = new MapMaker().weakKeys().makeMap();
 
-	private static final WeakHashMap<Mob, GuardStance> GUARDS = new WeakHashMap<>();
+	private static final Map<Mob, GuardStance> GUARDS = new MapMaker().weakKeys().makeMap();
 
 	static void guard(Mob body, Guard.State state) {
 		if (state.up()) {
@@ -37,6 +38,10 @@ public final class MobSwingPose {
 	public static void extract(Mob entity, HumanoidRenderState state, float partial) {
 		state.setData(SwingPose.KEY, null);
 		Stroke stroke = STROKES.get(entity);
+		if ((stroke != null || GUARDS.containsKey(entity)) && !(entity instanceof com.jaymospowers.core.within.WithinShadow)
+			&& com.jaymospowers.fight.ArmedHumanoids.disabled(entity)) {
+			return;
+		}
 		if (stroke == null) {
 			GuardStance stance = GUARDS.get(entity);
 			Style held = stance == null ? null : Style.of(entity.getMainHandItem());
