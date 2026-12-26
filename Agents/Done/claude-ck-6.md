@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: ck-6-patrols-ronin-bandits-monks
 branch: claude/ck-6-patrols
 with: 
@@ -16,3 +16,4 @@ owns:
 
 ## Notes
 - No combat code: they fight as the pack's NPCs fight.
+- 2026-12-26 04:49 Its Inbox task `ck-6-patrols-ronin-bandits-monks` is done; moved to Agents/Done.
