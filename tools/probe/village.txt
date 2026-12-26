@@ -1,0 +1,15 @@
+cmd wroth go
+run 20
+village
+run 1500
+raw wroth holds
+who
+dump village 60 8 30
+run 3000
+raw wroth holds
+who
+raw wroth days 40
+run 3000
+raw wroth holds
+who
+dump village40 66 8 30

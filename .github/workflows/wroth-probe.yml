@@ -8,6 +8,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [village, camp, raid]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -30,6 +34,7 @@ jobs:
         working-directory: kingdoms
         run: |
           mkdir -p build/wrothprobe
+          cp ../tools/probe/${{ matrix.part }}.txt ../tools/wroth-probe.txt
           echo eula=true > build/wrothprobe/eula.txt
           printf 'online-mode=false\nlevel-seed=4242\nview-distance=6\nsimulation-distance=6\nmax-tick-time=-1\nspawn-protection=0\n' > build/wrothprobe/server.properties
           timeout 900 bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runWrothprobe --no-daemon --stacktrace > /tmp/run.log 2>&1 || true
@@ -38,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dumps
+          name: dumps-${{ matrix.part }}
           path: |
             kingdoms/build/wrothprobe/dumps
             /tmp/run.log

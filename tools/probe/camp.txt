@@ -1,0 +1,12 @@
+cmd wroth go
+run 60
+jump wroth camp
+run 1500
+raw wroth holds
+who
+dump camp0 32 8 20
+raw wroth days 40
+run 3000
+raw wroth holds
+who
+dump camp40 32 8 20
