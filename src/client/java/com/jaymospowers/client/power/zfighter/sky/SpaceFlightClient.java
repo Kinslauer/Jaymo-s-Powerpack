@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -62,6 +63,7 @@ public final class SpaceFlightClient {
 	public static void init() {
 		HomeMapClient.init();
 		FarMapClient.init();
+		FallingWorldClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;
 			crossedAt = clock;
@@ -151,6 +153,17 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, place(ZFighterSpace.GIANT), ring[0], ring[1] + ring[2] + 4, colour(GIANT_RGB, 1.0F));
 			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
 				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
+		}
+		// a world that isn't one of ours, falling on one that is
+		Incursion.State falling = Incursion.seen();
+		Vec3 stranger = Incursion.centre(falling);
+		int[] other = stranger == null ? null : view.place(stranger, falling.radius());
+		if (other != null) {
+			bracket(graphics, other[0], other[1], other[2], colour(FallingWorldClient.RGB, 0.85F));
+			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.falling_world"), other[0], other[1] + other[2] + 4,
+				colour(FallingWorldClient.RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.off", Math.round(falling.gap()), place(falling.target())),
+				other[0], other[1] + other[2] + 14, colour(FallingWorldClient.RGB, 0.85F));
 		}
 		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
 		if (home != null) {

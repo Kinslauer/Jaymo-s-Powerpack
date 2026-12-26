@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.jaymospowers.power.zfighter.solmere.SolmereScouts;
 import java.util.HashMap;
@@ -214,6 +215,7 @@ public final class SpaceFlight {
 		PayloadTypeRegistry.clientboundPlay().register(Heat.TYPE, Heat.CODEC);
 		HomeMap.init();
 		FarMap.init();
+		Incursion.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -560,6 +562,13 @@ public final class SpaceFlight {
 					Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[only].key())), now);
 				return;
 			}
+		}
+		Incursion.State falling = Incursion.state(server);
+		Vec3 stranger = Incursion.centre(falling);
+		if (stranger != null && at.distanceTo(stranger) < falling.radius()) {
+			// a world that isn't one of ours
+			throwBack(player, stranger, Component.translatable("message.jaymospowers.incursion.shut"), now);
+			return;
 		}
 		for (int world : OPEN_WORLDS) {
 			Vec3 centre = centre(world);
