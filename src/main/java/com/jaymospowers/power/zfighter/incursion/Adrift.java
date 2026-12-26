@@ -174,7 +174,7 @@ final class Adrift {
 
 	/** Whether {@code entity} is a thing it takes, lying or standing free, and light enough by now. */
 	static boolean carries(Entity entity, Pull pull) {
-		if (!entity.isAlive() || !entity.onGround() || entity.isNoGravity() || entity.noPhysics || entity.isPassenger() || entity.isVehicle()
+		if (!pull.has(Stage.LEAVES) || !entity.isAlive() || !entity.onGround() || entity.isNoGravity() || entity.noPhysics || entity.isPassenger() || entity.isVehicle()
 			|| entity.isInWater() || GravityPower.lifted(entity)) {
 			return false;
 		}
