@@ -342,7 +342,7 @@ public final class SorasDagger extends Item {
 				continue;
 			}
 			// every slash lands, however close together (no hurt cooldown between them)
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			Vec3 before = target.getDeltaMovement();
 			if (target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 				hit = true;

@@ -227,7 +227,7 @@ final class GravityOrbit {
 		}
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius + 1.5),
 			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
-			living.setInvulnerableTime(0);
+			living.damageCooldownTime = 0;
 			GravityPower.touch(living, player);
 			living.hurtServer(level, level.damageSources().playerAttack(player), SHOCK_PER_BLOCK * spent);
 			Vec3 away = living.position().subtract(at).horizontal();

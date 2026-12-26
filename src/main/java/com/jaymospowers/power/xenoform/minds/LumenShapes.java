@@ -310,7 +310,7 @@ public final class LumenShapes {
 		if (player.tickCount % BEAM_EVERY == 0) {
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
 				e -> MindsKit.fair(player, e) && e.getBoundingBox().inflate(BEAM_WIDTH * 0.5).clip(eye, stop).isPresent())) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.hurtServer(level, player.damageSources().indirectMagic(player, player), BEAM_DAMAGE);
 			}
 			MagicFx.blast(level, end, 0.5F, COLOR, 6);
@@ -382,7 +382,7 @@ public final class LumenShapes {
 		MagicFx.beam(level, from, centre, 0.22F, COLOR, 3);
 		MagicFx.orb(level, centre, 0.55F, COLOR, 3);
 		if (s.handTicks == 0) {
-			held.setInvulnerableTime(0);
+			held.damageCooldownTime = 0;
 			held.hurtServer(level, player.damageSources().indirectMagic(player, player), HAND_DAMAGE);
 			held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2), player);
 			MagicFx.blast(level, centre, 0.9F, COLOR);
@@ -447,7 +447,7 @@ public final class LumenShapes {
 		double radius = block ? AbilityPower.size(player, BLOCK_RADIUS) : MISSILE_RADIUS;
 		float damage = block ? BLOCK_DAMAGE : MISSILE_DAMAGE;
 		for (LivingEntity e : MindsKit.near(player, at, radius)) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().indirectMagic(player, player), damage);
 			if (block) {
 				MindsKit.shove(e, at, BLOCK_OUT, BLOCK_UP);

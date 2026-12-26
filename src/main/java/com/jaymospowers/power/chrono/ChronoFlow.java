@@ -738,7 +738,7 @@ public final class ChronoFlow {
 			&& (fighter.combo + 1) % SET_SIZE == 0;
 		boolean pushes = finisher || style == COUNTER;
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		Vec3 before = target.getDeltaMovement();
 		if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 			return;
@@ -979,7 +979,7 @@ public final class ChronoFlow {
 			if (distance - target.getBbWidth() * 0.5 > AbilityPower.size(player, SPIN_RADIUS) || !player.hasLineOfSight(target)) {
 				continue;
 			}
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 				continue;
 			}
@@ -1234,7 +1234,7 @@ public final class ChronoFlow {
 			* (1.0F + ChronoPunch.RAMP * n);
 		boolean hit = false;
 		if (target.distanceTo(player) - target.getBbWidth() * 0.5 <= HIT_REACH) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			Vec3 before = target.getDeltaMovement();
 			hit = target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			if (hit) {

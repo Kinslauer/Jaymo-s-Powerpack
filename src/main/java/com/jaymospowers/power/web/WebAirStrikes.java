@@ -169,7 +169,7 @@ public final class WebAirStrikes {
 	}
 
 	private static void hurt(ServerLevel level, ServerPlayer player, LivingEntity target, float damage) {
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 	}
 

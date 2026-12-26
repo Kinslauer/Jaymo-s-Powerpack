@@ -267,7 +267,7 @@ public final class Sigils {
 			struck.add(direct);
 		}
 		for (LivingEntity target : struck) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().indirectMagic(owner, owner), damage * SorcererElements.taken(target, element));
 			Spellcraft.strike(level, owner, target, element, true);
 		}

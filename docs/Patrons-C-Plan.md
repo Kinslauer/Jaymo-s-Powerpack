@@ -685,7 +685,7 @@ they go in the Armory tab and `Armory.isWeapon` is true (Tool Station modifiers 
 ### 7.3 Abilities (`PatronWeaponItem`, `PatronWeaponHits`; numbers `static final` at the top of `PatronWeapons`)
 `float s = PatronWeapons.sworn(wielder, kind)`: 1 when sworn to the weapon's patron (Kingdoms tier ≥ 1), 0 when not, and
 -1 while under that patron's trials (you turned from it: the weapon is cold, and its ability does nothing). A mob
-wielding one (a champion) is 0. Bonus damage is an extra `hurtServer` after `setInvulnerableTime(0)` (the lance's pattern,
+wielding one (a champion) is 0. Bonus damage is an extra `hurtServer` after `damageCooldownTime = 0` (the lance's pattern,
 `Armory.charge`). `PatronWeaponHits.extra(...)` guards it with a `ThreadLocal` so it can never chain.
 
 | Weapon | Ability | Numbers |

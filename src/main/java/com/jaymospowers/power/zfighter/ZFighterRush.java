@@ -265,7 +265,7 @@ public final class ZFighterRush {
 
 	/** A blow of the ordinary kind (capped like a punch). */
 	private static boolean punch(ServerPlayer player, LivingEntity foe, float damage) {
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		boolean hurt = foe.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
 		Mastery.used(player);
 		return hurt;
@@ -273,7 +273,7 @@ public final class ZFighterRush {
 
 	/** A heavy blow of ki-and-fist, beyond the punch cap (as the combo's finishers). */
 	private static boolean heavy(ServerPlayer player, LivingEntity foe, float damage) {
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		boolean hurt = foe.hurtServer(player.level(), ZFighterKi.source(player), damage);
 		Mastery.used(player);
 		return hurt;

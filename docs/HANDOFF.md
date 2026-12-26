@@ -48,7 +48,8 @@ Written 2026-10-10 at the end of a long local session, so a cloud session can ca
 `level.sendParticles(ServerPlayer, particle, true, false, x,y,z,count,dx,dy,dz,speed)`; `ServerLivingEntityEvents.ALLOW_DAMAGE`;
 `Feature` is an interface (`codec()`, `place()`); `ResourceLocation` is `Identifier`; `ResourceKey.identifier()`;
 `ChunkPos` is a record with `pack()`/`unpack()`/`containing(BlockPos)`; `player.swing(hand, SwingAnimation.DEFAULT, true)`;
-`entity.setInvulnerableTime(0)` (the field is private); `Entity.teleportTo(level, x, y, z, Set.of(), yaw, pitch, false)`;
+`living.damageCooldownTime = 0` lets the next blow in (the pause after a hit; `setInvulnerableTime` is another timer, total
+invulnerability, and clearing it does nothing for a follow-up hit); `Entity.teleportTo(level, x, y, z, Set.of(), yaw, pitch, false)`;
 coloured blocks (terracotta, beds, banners, carpets) have no `Blocks.X` fields: look them up by name in
 `BuiltInRegistries.BLOCK`; GUI: `Screen.extractRenderState(GuiGraphicsExtractor, ...)`, `graphics.text/centeredText/fill`,
 `minecraft.gui.setScreen(...)`; `Font.split(text, width)`.

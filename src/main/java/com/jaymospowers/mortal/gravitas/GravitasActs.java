@@ -84,9 +84,9 @@ public final class GravitasActs {
 	static final int DASH_TICKS = 5;
 	static final double DASH_AIR = 2.0, DASH_GROUND = 1.0;
 	static final float DASH_HARM = 0.5F, DASH_SHOVE = 0.9F;
-	/** Barrage: the wind-up, a punch every so many ticks, how long it can be held, its shove. */
+	/** Barrage: the wind-up, a punch every so many ticks, how long it can be held, each punch's harm (times base; every one lands), its shove. */
 	static final int BARRAGE_WIND = 5, BARRAGE_EVERY = 3, BARRAGE_MOST = 80;
-	static final float BARRAGE_SHOVE = 0.1F;
+	static final float BARRAGE_HARM = 0.35F, BARRAGE_SHOVE = 0.1F;
 	/** Lethal Chop: harm (times base), its sweep's radius, shove. */
 	static final float CHOP = 1.75F, CHOP_SHOVE = 0.33F;
 	static final double CHOP_RADIUS = 3.75;
@@ -434,7 +434,7 @@ public final class GravitasActs {
 		if (user.isSprinting() || user instanceof Mob) {
 			Vec3 look = user.getLookAngle(), ahead = new Vec3(look.x, 0.0, look.z).normalize();
 			AABB box = user.getBoundingBox().expandTowards(ahead.scale(1.5)).inflate(0.5);
-			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spares(user, e) && e.getInvulnerableTime() == 0)) {
+			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spares(user, e) && e.damageCooldownTime == 0)) {
 				if (strike(level, user, target, SPEED_HARM * live.speedStrength, new Vec3(ahead.x * SPEED_SHOVE, 0.3, ahead.z * SPEED_SHOVE), false)) {
 					level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 1.2F);
 				}
@@ -538,8 +538,8 @@ public final class GravitasActs {
 		boolean landed = false;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.5), e -> !spares(user, e))) {
 			Vec3 push = target.position().subtract(user.position()).normalize().scale(BARRAGE_SHOVE);
-			target.setInvulnerableTime(0);
-			if (strike(level, user, target, BASE * live.holdStrength, push, false)) {
+			target.damageCooldownTime = 0;
+			if (strike(level, user, target, BASE * BARRAGE_HARM * live.holdStrength, push, false)) {
 				landed = true;
 				level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 4, 0.2, 0.2, 0.2, 0.2);
 			}

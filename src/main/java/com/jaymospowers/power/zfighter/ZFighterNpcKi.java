@@ -225,7 +225,7 @@ public final class ZFighterNpcKi {
 		AABB box = new AABB(from, to).inflate(BEAM_WIDTH);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != caster && e.isAlive() && hittable(e, foe))) {
 			if (ZFighterKi.distanceToSegment(e.getBoundingBox().getCenter(), from, to) <= BEAM_WIDTH && caster.hasLineOfSight(e)) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				if (e.hurtServer(level, level.damageSources().mobAttack(caster), damage)) {
 					ZFighterKi.push(e, dir, BEAM_PUSH, BEAM_LIFT);
 				}
@@ -371,7 +371,7 @@ public final class ZFighterNpcKi {
 					AABB box = new AABB(from, to).inflate(PURGE_WIDTH);
 					for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != caster && e.isAlive() && hittable(e, foe))) {
 						if (ZFighterKi.distanceToSegment(e.getBoundingBox().getCenter(), from, to) <= PURGE_WIDTH && caster.hasLineOfSight(e)) {
-							e.setInvulnerableTime(0);
+							e.damageCooldownTime = 0;
 							// Purging beam deals extra damage to corrupted/dark/nightmare entities
 							float dmg = ZFighterPurgingBeam.isCorrupted(e) ? damage * ZFighterPurgingBeam.CORRUPTED_MULT : damage;
 							e.hurtServer(level, level.damageSources().mobAttack(caster), dmg);
@@ -462,7 +462,7 @@ public final class ZFighterNpcKi {
 				if (b.ball) {
 					explode(b);
 				} else if (hit != null) {
-					hit.setInvulnerableTime(0);
+					hit.damageCooldownTime = 0;
 					hit.hurtServer(b.level, b.level.damageSources().mobAttack(b.owner), b.damage);
 					MagicFx.burst(b.level, b.at.x, b.at.y, b.at.z, b.color, 0.9F, 6, 0.15, 0.15, 0.15);
 					b.level.playSound(null, b.at.x, b.at.y, b.at.z, SoundEvents.GENERIC_HURT, SoundSource.HOSTILE, 0.3F, 1.8F);
@@ -500,7 +500,7 @@ public final class ZFighterNpcKi {
 				continue;
 			}
 			float scale = (float)(1.0 - d / (BALL_RADIUS * 1.5));
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			if (e.hurtServer(level, level.damageSources().mobAttack(b.owner), b.damage * scale)) {
 				ZFighterKi.push(e, e.position().subtract(at), BALL_PUSH, 0.5);
 			}

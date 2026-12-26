@@ -1305,7 +1305,7 @@ final class DarktideTide {
 				victim.setAirSupply(Math.max(-19, victim.getAirSupply() - 6));
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 2), zone.owner);
 				if (now % DROWN_EVERY == 0) {
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(level, level.damageSources().drown(), DROWN_DAMAGE);
 				}
 			}

@@ -181,7 +181,7 @@ final class ZFighterFury {
 			foe.teleportTo(front.x, ground, front.z);
 			foe.setDeltaMovement(Vec3.ZERO);
 			foe.syncVelocity = true;
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			float harm = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * POUND_SHARE;
 			foe.hurtServer(level, ZFighterKi.source(player), harm);
 			ZFighterPoise.wear(foe, ZFighterGrab.THROW_POISE);

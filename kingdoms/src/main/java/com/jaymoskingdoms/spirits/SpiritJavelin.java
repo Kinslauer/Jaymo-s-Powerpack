@@ -144,7 +144,7 @@ public final class SpiritJavelin extends Projectile {
 				return;
 			}
 			this.struck.add(victim.getUUID());
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			// (spirit-stands p7) the opportunist and the long shot
 			if (victim.hurtServer(level, this.damageSource(level, caster), SpiritInstincts.far(caster, victim, this.damage * VarroArts.headTimes(this.head, victim)))) {
 				SpiritFoes.landed(caster);
@@ -202,7 +202,7 @@ public final class SpiritJavelin extends Projectile {
 				continue;
 			}
 			float share = (float)(1.0 - d / BURST_RADIUS);
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			if (victim.hurtServer(level, source, SpiritInstincts.far(caster, victim, this.damage * (BURST_EDGE + (1.0F - BURST_EDGE) * share)))) {
 				SpiritFoes.landed(caster);
 			}

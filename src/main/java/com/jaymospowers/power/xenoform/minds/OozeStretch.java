@@ -75,7 +75,7 @@ public final class OozeStretch {
 			if (to.lengthSqr() < 1.0E-4 || to.normalize().dot(forward) < cos || Math.abs(e.getY() - player.getY()) > 3.0) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().playerAttack(player), WHIP_DAMAGE);
 			if (!GreatFoes.is(e)) {
 				// flung sideways along the swing (left to right), a little back from the arm
@@ -166,7 +166,7 @@ public final class OozeStretch {
 		}
 		held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 6, 2, false, false), player);
 		if (wrap.ticks % SQUEEZE_EVERY == 0) {
-			held.setInvulnerableTime(0);
+			held.damageCooldownTime = 0;
 			held.hurtServer(level, player.damageSources().playerAttack(player), SQUEEZE_DAMAGE);
 			MindsKit.sound(player, SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 0.6F);
 		}
@@ -184,7 +184,7 @@ public final class OozeStretch {
 		Vec3 forward = MindsKit.flat(player);
 		Vec3 at = player.position().add(forward.scale(MALLET_AHEAD));
 		for (LivingEntity e : MindsKit.near(player, at.add(0.0, 0.8, 0.0), AbilityPower.size(player, MALLET_RADIUS))) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().playerAttack(player), MALLET_DAMAGE);
 			MindsKit.shove(e, at, MALLET_OUT, MALLET_UP);
 		}

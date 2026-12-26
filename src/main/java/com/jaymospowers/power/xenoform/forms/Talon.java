@@ -277,7 +277,7 @@ public final class Talon extends XenoForm {
 	/** Onto the target: hurt by how far it fell, bleeding; a creature in the air is sent crashing down. */
 	private void impact(ServerPlayer player, XenoformPower.Live live, Dive d, LivingEntity prey, ServerLevel level) {
 		double fell = Mth.clamp(d.peak - prey.getY(), 0.0, FELL_CAP);
-		prey.setInvulnerableTime(0);
+		prey.damageCooldownTime = 0;
 		prey.hurtServer(level, player.damageSources().playerAttack(player), TAKEDOWN_BASE + TAKEDOWN_PER_BLOCK * (float)fell);
 		Bleeding.openStruck(prey, BodyPart.BODY, true);
 		if (fell >= DEEP_CUT_FELL) {
@@ -317,7 +317,7 @@ public final class Talon extends XenoForm {
 			} else if (e.onGround() || e.isInWater()) {
 				double from = d.crashFrom.remove(id);
 				float damage = Math.min(CRASH_CAP, CRASH_DAMAGE + CRASH_PER_BLOCK * (float)Math.max(0.0, from - e.getY()));
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.hurtServer(level, player.damageSources().playerAttack(player), damage);
 				Bleeding.openStruck(e, BodyPart.BODY, true);
 				DarktideStatus.stun(e, CRASH_STUN);

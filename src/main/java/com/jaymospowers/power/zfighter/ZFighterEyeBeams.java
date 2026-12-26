@@ -279,7 +279,7 @@ final class ZFighterEyeBeams {
 		if (!cold) {
 			com.jaymospowers.core.Dismember.laser(foe, player, from, to, RADIUS);
 		}
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, ZFighterKi.source(player), damage);
 		ZFighterPoise.wear(foe, POISE_WEAR);
 	}

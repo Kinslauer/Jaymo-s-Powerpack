@@ -123,7 +123,7 @@ public final class WallBang {
 		Entity by = flight.by;
 		DamageSource source = by instanceof Player player ? level.damageSources().playerAttack(player)
 			: by instanceof LivingEntity living ? level.damageSources().mobAttack(living) : level.damageSources().flyIntoWall();
-		entity.setInvulnerableTime(0);
+		entity.damageCooldownTime = 0;
 		entity.hurtServer(level, source, Math.min(MOST, DAMAGE + PER_SPEED * (float)speed));
 		if (entity instanceof ServerPlayer player) {
 		} else if (!Stances.immovable(entity)) {

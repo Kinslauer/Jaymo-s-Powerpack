@@ -398,7 +398,7 @@ public final class Relics {
 		}
 		striking = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, source, amount);
 		} finally {
 			striking = false;

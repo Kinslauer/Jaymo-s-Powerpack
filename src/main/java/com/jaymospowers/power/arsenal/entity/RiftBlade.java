@@ -216,9 +216,9 @@ public class RiftBlade extends AbstractArrow implements ItemSupplier {
 		Entity owner = this.getOwner();
 		DamageSource source = this.damageSources().trident(this, owner == null ? this : owner);
 		this.dealtDamage = true;
-		if (isSkyBlade()) {
+		if (isSkyBlade() && entity instanceof net.minecraft.world.entity.LivingEntity struck) {
 			// a storm of blades: each one lands, hurt-immunity or not
-			entity.setInvulnerableTime(0);
+			struck.damageCooldownTime = 0;
 		}
 		// (gore 6) a void blade unmakes what it kills
 		boolean hurt = com.jaymospowers.core.Vaporize.strikes(isVoid() && this.getOwner() instanceof net.minecraft.world.entity.LivingEntity by ? by : null,

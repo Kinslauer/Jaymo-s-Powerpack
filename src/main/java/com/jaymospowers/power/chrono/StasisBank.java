@@ -85,7 +85,7 @@ final class StasisBank {
 				it.remove();
 				continue;
 			}
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			landing = true;
 			try {
 				victim.hurtServer(level, blow.source(), blow.amount());

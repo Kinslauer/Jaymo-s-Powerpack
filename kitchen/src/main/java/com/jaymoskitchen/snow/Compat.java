@@ -40,7 +40,7 @@ public final class Compat {
     }
 
     public static void clearHurtCooldown(LivingEntity entity) {
-        entity.setInvulnerableTime(0);
+        entity.damageCooldownTime = 0;
     }
 
     public static void knockback(LivingEntity entity, double power, double x, double z, DamageSource source, float damage) {

@@ -1323,7 +1323,7 @@ public final class Lash {
 			}
 		}
 		if (struck != null) {
-			struck.setInvulnerableTime(0);
+			struck.damageCooldownTime = 0;
 			// (0.19.73) it comes down over the top of a guard
 			strike(player, struck, damage, guarding(struck, player));
 			if (struck instanceof ServerPlayer other) {
@@ -1377,7 +1377,7 @@ public final class Lash {
 		}
 		if (caught) {
 			if (target instanceof LivingEntity living && struck(player, living)) {
-				living.setInvulnerableTime(0);
+				living.damageCooldownTime = 0;
 				// (0.19.73) the lash curls round a guard
 				strike(player, living, CRACK_DAMAGE, guarding(living, player));
 				if (isHellfireChains(player.getMainHandItem())) {
@@ -1461,7 +1461,7 @@ public final class Lash {
 		}
 		Vec3 ground = ground(level, target.position());
 		if (target instanceof LivingEntity living) {
-			living.setInvulnerableTime(0);
+			living.damageCooldownTime = 0;
 			living.hurtServer(level, level.damageSources().playerAttack(player), WHIP_SLAM_DAMAGE);
 			if (burning(player)) {
 				living.igniteForSeconds(BURN_SECONDS);
@@ -1500,7 +1500,7 @@ public final class Lash {
 		if (level.getEntity(state.target()) instanceof LivingEntity target && struck(player, target)
 			&& target.getBoundingBox().distanceToSqr(at) < com.jaymospowers.mortal.ChainAxeItem.THROW_HIT * com.jaymospowers.mortal.ChainAxeItem.THROW_HIT) {
 			boolean hookPull = state.shape().y > 0.5;
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			boolean was = noAirCombo;
 			if (hookPull) {
 				noAirCombo = true;
@@ -1614,7 +1614,7 @@ public final class Lash {
 			ripping = true;
 			noAirCombo = true;
 			try {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				target.hurtServer(level, level.damageSources().playerAttack(player), flailDamage(player) * PULL_SHARE);
 			} finally {
 				ripping = false;
@@ -1651,7 +1651,7 @@ public final class Lash {
 		Vec3 at = head(player, state, level.getGameTime(), 1.0F);
 		ripping = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().playerAttack(player), flailDamage(player) * com.jaymospowers.mortal.ChainAxeItem.RIP_SHARE);
 		} finally {
 			ripping = false;
@@ -2024,7 +2024,7 @@ public final class Lash {
 				continue;
 			}
 			run.glanced.put(other.getId(), now);
-			other.setInvulnerableTime(0);
+			other.damageCooldownTime = 0;
 			boolean was = noAirCombo;
 			noAirCombo = true;
 			boolean hit;

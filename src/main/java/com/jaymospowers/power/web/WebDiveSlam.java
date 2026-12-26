@@ -138,7 +138,7 @@ public final class WebDiveSlam {
 		}
 		for (LivingEntity e : hit) {
 			double d = e.position().distanceTo(at);
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().mobAttack(player), (float)(damage * (1.0 - 0.5 * d / RADIUS)));
 			if (e.isAlive()) {
 				Vec3 flat = e.position().subtract(at).multiply(1.0, 0.0, 1.0);

@@ -419,7 +419,7 @@ public final class HiveSwarm {
 		}
 		if (damage > 0.0F) {
 			swarm.hitNext[i] = now + STRAFE_EVERY;
-			q.setInvulnerableTime(0);
+			q.damageCooldownTime = 0;
 			q.hurtServer(level, player.damageSources().playerAttack(player), damage * kit.damage);
 			if (kit.venom) {
 				q.addEffect(new MobEffectInstance(MobEffects.POISON, 30, 0), player);
@@ -477,7 +477,7 @@ public final class HiveSwarm {
 		}
 		boolean spent = swarm.flight[i] <= 0 || !level.getBlockState(BlockPos.containing(next)).getCollisionShape(level, BlockPos.containing(next)).isEmpty();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(next, next).inflate(1.0), e -> foe(player, e))) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().playerAttack(player), MISSILE_DAMAGE * kit.damage);
 			e.setDeltaMovement(e.getDeltaMovement().add(dir.scale(0.5)));
 			e.syncVelocity = true;

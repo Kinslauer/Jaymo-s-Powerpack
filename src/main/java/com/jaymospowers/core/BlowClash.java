@@ -316,7 +316,7 @@ public final class BlowClash {
 		from.syncVelocity = true;
 		from.needsSync = true;
 		if (by != null && from.level() instanceof ServerLevel level) {
-			from.setInvulnerableTime(0);
+			from.damageCooldownTime = 0;
 			from.hurtServer(level, by instanceof Player p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(by), BRUISE);
 		}
 	}

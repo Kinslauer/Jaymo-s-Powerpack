@@ -88,7 +88,7 @@ public final class PyreKeeperTests {
 				landed[0]++;
 				burnt[0] |= body.isOnFire();
 				body.setHealth(body.getMaxHealth());
-				body.setInvulnerableTime(0);
+				body.damageCooldownTime = 0;
 			}
 			if (++at[1] > move.ticks + 3) {
 				check(helper, landed[0] >= move.hits.length, "%s lands %s times, not %s", move, move.hits.length, landed[0]);

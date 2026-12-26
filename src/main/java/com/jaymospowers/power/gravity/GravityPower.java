@@ -1171,7 +1171,7 @@ public final class GravityPower implements Power {
 			PLUMMETS.remove(plummet);
 			double fell = Math.max(0.0, plummet.fromY() - living.getY());
 			if (fell > 1.0) {
-				living.setInvulnerableTime(0);
+				living.damageCooldownTime = 0;
 				living.hurtServer(level, level.damageSources().fall(), (float)fell * PLUMMET_PER_BLOCK);
 				BlockPos under = living.blockPosition().below();
 				com.jaymospowers.core.Debris.puff(level, under, level.getBlockState(under), 1.8F);
@@ -1681,7 +1681,7 @@ public final class GravityPower implements Power {
 			ServerPlayer player = server.getPlayerList().getPlayer(slam.player());
 			boolean grounded = !target.isInWater() && (target.onGround() || target.verticalCollision);
 			DamageSource source = player != null ? level.damageSources().playerAttack(player) : level.damageSources().fall();
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			crushing = true;
 			try {
 				target.hurtServer(level, source, slam.damage());
@@ -2496,7 +2496,7 @@ public final class GravityPower implements Power {
 				}
 				if (hit && d <= AbilityPower.size(owner, SINGULARITY_CORE)) {
 					DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
-					living.setInvulnerableTime(0);
+					living.damageCooldownTime = 0;
 					living.hurtServer(level, source, SINGULARITY_HIT);
 				}
 			}
@@ -2548,7 +2548,7 @@ public final class GravityPower implements Power {
 			e -> e.isAlive() && !e.isSpectator() && e != owner && !(e instanceof ArmorStand))) {
 			Vec3 away = living.getBoundingBox().getCenter().subtract(at);
 			double d = Math.max(0.3, away.length());
-			living.setInvulnerableTime(0);
+			living.damageCooldownTime = 0;
 			DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
 			living.hurtServer(level, source, SINGULARITY_BURST);
 			living.setDeltaMovement(away.scale(1.3 / d).add(0.0, 0.5, 0.0));

@@ -119,7 +119,7 @@ public final class Severing {
 		Vec3 away = by == null ? Vec3.ZERO : body.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
 		sever(level, body, Dismember.HEAD, away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize(), false, true);
 		if (body.isAlive()) {
-			body.setInvulnerableTime(0);
+			body.damageCooldownTime = 0;
 			body.hurtServer(level, by == null ? level.damageSources().generic() : by instanceof Player player
 				? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(by), Float.MAX_VALUE);
 		}

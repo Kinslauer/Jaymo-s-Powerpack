@@ -22,7 +22,7 @@ public final class HunterHits {
 		}
 		busy = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(player.level(), player.damageSources().playerAttack(player), extra);
 		} finally {
 			busy = false;

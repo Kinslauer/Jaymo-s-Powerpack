@@ -537,7 +537,7 @@ public final class ZFighterCombo {
 		double fists = fists(player, clash.move);
 		float damage = (float)fists * (clash.fourth ? FINISHER_SHARE[tier] : HIT_SHARE[tier] * MOVE_WEIGHT[clash.move]) * ZFighterStretchCombo.STRETCH_DAMAGE;
 		Vec3 at = foe.getBoundingBox().getCenter();
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (!foe.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 			return;
 		}
@@ -898,7 +898,7 @@ public final class ZFighterCombo {
 				look = line.normalize();
 			}
 		}
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		boolean hurt = target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		Mastery.used(player);
 		if (!hurt) {
@@ -979,7 +979,7 @@ public final class ZFighterCombo {
 	private static void tornado(ServerPlayer player, ServerLevel level, LivingEntity hit, float damage, ZFighterPower.Live live) {
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TORNADO_RADIUS, 1.0, TORNADO_RADIUS),
 			e -> e != player && e != hit && valid(player, e))) {
-			other.setInvulnerableTime(0);
+			other.damageCooldownTime = 0;
 			if (other.hurtServer(level, player.damageSources().playerAttack(player), damage * TORNADO_SHARE)) {
 				Vec3 away = other.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() > 1.0E-4) {

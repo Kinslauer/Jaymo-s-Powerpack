@@ -135,7 +135,7 @@ public final class GravityFallKick {
 		Vec3 stop = to.normalize().scale(-0.2).add(0.0, 0.2, 0.0);
 		player.setDeltaMovement(stop);
 		player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), stop));
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().playerAttack(player), damage(run.fallen));
 		GravityPower.touch(foe, player);
 		if (foe.isAlive() && !Tripped.knockDown(foe, DOWN_TICKS)) {

@@ -547,7 +547,7 @@ public final class ChronoWormhole {
 		foe.teleportTo(level, at.x, at.y, at.z, Set.of(), foe.getYRot(), foe.getXRot(), false);
 		leader.setAttached(ChronoFlow.MOVE, new ChronoFlow.Move(ChronoFlow.UPPERCUT, level.getGameTime(), foe.getId(), 1));
 		leader.swing(InteractionHand.MAIN_HAND, new SwingAnimation(SwingAnimationType.WHACK, 8), true);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, level.damageSources().indirectMagic(leader, leader), UPPERCUT_DAMAGE + UPPERCUT_PER_LEVEL * Mastery.unlocked(leader));
 		foe.setDeltaMovement(look.x * 0.2, LIFT, look.z * 0.2);
 		foe.syncVelocity = true;
@@ -570,7 +570,7 @@ public final class ChronoWormhole {
 		}
 		Vec3 c = foe.getBoundingBox().getCenter();
 		MagicFx.bolt(level, c.add(0.0, 14.0, 0.0), c, 0.5F, BLUE, 8);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, level.damageSources().indirectMagic(leader, leader), SLAM_DAMAGE + SLAM_PER_LEVEL * Mastery.unlocked(leader));
 		foe.setDeltaMovement(0.0, -DROP, 0.0);
 		foe.syncVelocity = true;

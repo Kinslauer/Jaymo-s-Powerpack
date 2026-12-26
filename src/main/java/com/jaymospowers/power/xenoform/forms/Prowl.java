@@ -214,7 +214,7 @@ public final class Prowl extends XenoForm {
 	private static void cut(ServerPlayer player, XenoformPower.Live live, Claws claws, LivingEntity target) {
 		ServerLevel level = player.level();
 		float damage = Math.min(STORM_CAP, STORM_BASE + STORM_STEP * claws.cuts);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		claws.cuts++;
 		deepen(target, claws.cuts);
@@ -255,7 +255,7 @@ public final class Prowl extends XenoForm {
 			}
 			case ABILITY_3 -> {
 				if (ready(player, live, V)) {
-					prey.setInvulnerableTime(0);
+					prey.damageCooldownTime = 0;
 					prey.hurtServer(level, player.damageSources().playerAttack(player), SKEWER_DAMAGE + SKEWER_PER_CUT * claws.cuts);
 					claws.cuts += SKEWER_CUTS;
 					Bleeding.openStruck(prey, BodyPart.BODY, true);

@@ -151,7 +151,7 @@ public final class ZFighterSwordTechnique {
 				new AABB(pos, pos).inflate(2.0), e -> ZFighterArts.valid(player, e) && e != player)) {
 			Vec3 toTarget = target.position().subtract(player.position());
 			if (toTarget.normalize().dot(f.look) > 0.5) {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				target.hurtServer(level, ZFighterKi.source(player), f.damage);
 				ZFighterKi.push(target, f.look, 0.4, 0.1);
 			}
@@ -180,7 +180,7 @@ public final class ZFighterSwordTechnique {
 			double dist = away.length();
 			if (dist > BURST_RADIUS) continue;
 			float scale = (float)(1.0 - dist / (BURST_RADIUS * 1.5));
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, ZFighterKi.source(player), f.damage * BURST_SHARE * scale);
 			ZFighterKi.push(target, away.normalize(), 1.0 * scale, 0.3);
 		}

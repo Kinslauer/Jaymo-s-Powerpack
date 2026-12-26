@@ -88,7 +88,7 @@ final class BloodArts {
 				return;
 			}
 			LivingEntity on = ray.first();
-			on.setInvulnerableTime(0);
+			on.damageCooldownTime = 0;
 			float dealt = DRAW_DAMAGE * h.power;
 			// the first touch that bites opens the wound; after that it only draws
 			int bleed = h.touched.contains(on.getUUID()) ? 0 : DRAW_BLEED;
@@ -121,7 +121,7 @@ final class BloodArts {
 				if (!ElementArts.foe(c, e)) {
 					continue;
 				}
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MIRE_EVERY + 10, 1), c);
 				if (ArtShapes.cut(h.level, c, e, MIRE_DAMAGE * h.power, age % MIRE_OPEN == 0 ? MIRE_BLEED : 0) && !ArtShapes.bloodless(e)) {
 					drunk += MIRE_DRINK;
@@ -137,7 +137,7 @@ final class BloodArts {
 			return false;
 		}
 		Fx.stroke(level, spirit.getBoundingBox().getCenter(), foe.getBoundingBox().getCenter(), 0.3F, COLOUR);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (ArtShapes.cut(level, caller, foe, FIEND_DAMAGE * spirit.power(), FIEND_BLEED) && !ArtShapes.bloodless(foe)) {
 			ArtShapes.drink(caller, FIEND_DRINK);
 			Fx.beam(level, foe.getBoundingBox().getCenter(), caller.getBoundingBox().getCenter(), 0.06F, COLOUR, 6);

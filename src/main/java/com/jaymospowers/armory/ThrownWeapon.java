@@ -65,7 +65,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private int grindTicks, grinding = -1, grindFoe = -1;
 	/** A spinning throw cuts every this many ticks, for this share of its blow, and grinds at most this long (ticks). */
 	static final int GRIND_EVERY = 5, GRIND_MOST = 60;
-	static final float GRIND_SHARE = 0.4F;
+	static final float GRIND_SHARE = 0.3F;
 
 	public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
 		super(type, level);
@@ -186,7 +186,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		this.needsSync = true;
 		if (this.grinding % GRIND_EVERY == 0) {
 			float damage = (this.hurled >= 0.0F ? this.hurled : 4.0F) * GRIND_SHARE;
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			if (foe.hurtServer(level, this.damageSources().thrown(this, owner == null ? this : owner), damage)) {
 				EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(level, foe, this.damageSources().thrown(this, owner == null ? this : owner),
 					this.getWeaponItem(), item -> { });

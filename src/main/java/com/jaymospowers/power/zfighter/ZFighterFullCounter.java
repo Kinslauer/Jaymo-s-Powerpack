@@ -106,7 +106,7 @@ final class ZFighterFullCounter {
 		if (!(target instanceof LivingEntity living) || !living.isAlive() || target == player) {
 			return;
 		}
-		living.setInvulnerableTime(0);
+		living.damageCooldownTime = 0;
 		living.hurtServer(level, ZFighterKi.source(player), harm);
 		ZFighterKi.push(living, living.position().subtract(player.position()), 0.6, 0.2);
 		Vec3 c = living.getBoundingBox().getCenter();

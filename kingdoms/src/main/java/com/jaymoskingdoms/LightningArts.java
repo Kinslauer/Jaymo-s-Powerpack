@@ -91,7 +91,7 @@ final class LightningArts {
 				return;
 			}
 			Fx.bolt(level, at.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(), 0.12F, COLOUR, 5);
-			next.setInvulnerableTime(0);
+			next.damageCooldownTime = 0;
 			ArtShapes.shock(level, caster, next, amount, shock);
 			struck.add(next.getUUID());
 			at = next;
@@ -117,7 +117,7 @@ final class LightningArts {
 			}
 			if (now % BEAM_EVERY == 0 && ray.first() != null) {
 				LivingEntity first = ray.first();
-				first.setInvulnerableTime(0);
+				first.damageCooldownTime = 0;
 				ArtShapes.shock(h.level, c, first, BEAM_DAMAGE * h.power, BEAM_SHOCK);
 				leap(h.level, c, first, ARC_LEAPS, ARC_RANGE, BEAM_DAMAGE * ARC_SHARE * h.power, BEAM_SHOCK * 0.5);
 				h.level.playSound(null, first.getX(), first.getY(), first.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.4F, 1.8F);
@@ -152,7 +152,7 @@ final class LightningArts {
 			LivingEntity struck = under.get(h.level.getRandom().nextInt(under.size()));
 			Vec3 to = struck.getBoundingBox().getCenter();
 			Fx.bolt(h.level, new Vec3(to.x, sky.y, to.z), to, 0.18F, COLOUR, 6);
-			struck.setInvulnerableTime(0);
+			struck.damageCooldownTime = 0;
 			ArtShapes.shock(h.level, c, struck, STORM_DAMAGE * h.power, STORM_SHOCK);
 			leap(h.level, c, struck, 1, STORM_LEAP, STORM_DAMAGE * ARC_SHARE * h.power, STORM_SHOCK * 0.5);
 			h.level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.0F, 1.2F);
@@ -165,7 +165,7 @@ final class LightningArts {
 			return false;
 		}
 		Fx.bolt(level, spirit.getBoundingBox().getCenter(), foe.getBoundingBox().getCenter(), 0.14F, COLOUR, 5);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		ArtShapes.shock(level, caller, foe, HAWK_DAMAGE * spirit.power(), HAWK_SHOCK);
 		leap(level, caller, foe, 1, STORM_LEAP, HAWK_DAMAGE * ARC_SHARE * spirit.power(), HAWK_SHOCK * 0.5, true);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.NEUTRAL, 0.7F, 1.6F);

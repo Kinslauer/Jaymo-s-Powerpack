@@ -397,7 +397,7 @@ public final class CryoFlashFreeze {
 				continue;
 			}
 			if (shell.road != LIGHT && !Downed.isDowned(body)) {
-				body.setInvulnerableTime(0);
+				body.damageCooldownTime = 0;
 				body.hurtServer(level, level.damageSources().playerAttack(by), damage);
 			} else if (shell.road == DARK) {
 				Roads.finish(level, body, by);

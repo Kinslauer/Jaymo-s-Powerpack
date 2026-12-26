@@ -354,7 +354,7 @@ final class DarktideMaelstrom {
 					victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, true, false, false), dome.owner);
 				}
 				if (now % DROWN_EVERY == 0) {
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(level, level.damageSources().drown(), DROWN_DAMAGE);
 					DarktideTide.enemy(dome.owner, victim);
 				}

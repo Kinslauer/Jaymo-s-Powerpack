@@ -257,7 +257,7 @@ public final class RigOctoChip {
 		}
 		final ServerLevel level = player.level();
 		final DamageSource source = owner != null ? player.damageSources().playerAttack(owner) : player.damageSources().generic();
-		player.setInvulnerableTime(0);
+		player.damageCooldownTime = 0;
 		player.hurtServer(level, source, PAIR_DAMAGE);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.3, 0.4, 0.3, 0.02);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8F, 0.8F);

@@ -122,7 +122,7 @@ public final class GrimsbyArts {
 		}
 		Vec3 top = foe.position().add(0.0, foe.getBbHeight() + 0.8, 0.0);
 		SpiritFoes.line(level, ParticleTypes.CRIT, player.getEyePosition(), top, 6);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, VAULT_DAMAGE * scale);
 		Staggered.stagger(player, foe, VAULT_STAGGER);
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, foe.getX(), foe.getY(0.6), foe.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
@@ -178,7 +178,7 @@ public final class GrimsbyArts {
 			return false;
 		}
 		Fx.beam(level, from, foe.getBoundingBox().getCenter(), 0.12F, 0x9AB8FF, 6);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, STEP_DAMAGE * scale);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9F, 1.5F);
 		return true;
@@ -205,7 +205,7 @@ public final class GrimsbyArts {
 	private static void sweep(ServerLevel level, ServerPlayer player, float scale) {
 		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GLAIVE_REACH),
 			e -> SpiritFoes.foe(player, e, false) && e.distanceToSqr(player) <= (GLAIVE_REACH + 1.0) * (GLAIVE_REACH + 1.0))) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			// one already on its knee goes over (the sweep that finds them together throws them); the rest sink where they stand
 			boolean down = Staggered.kneeling(foe);
 			SpiritFoes.strike(level, player, foe, GLAIVE_DAMAGE * scale);
@@ -242,7 +242,7 @@ public final class GrimsbyArts {
 
 	static boolean drainFrom(ServerPlayer player, LivingEntity foe, float scale) {
 		ServerLevel level = (ServerLevel)player.level();
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, DRAIN_DAMAGE * scale);
 		Mana.give(player, DRAIN_MANA);
 		player.heal(DRAIN_HEALTH);

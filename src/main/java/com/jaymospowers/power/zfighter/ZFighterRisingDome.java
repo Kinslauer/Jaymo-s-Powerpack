@@ -77,7 +77,7 @@ final class ZFighterRisingDome {
 		ServerLevel level = player.level();
 		float kiPower = ZFighterPower.kiPower(player, live);
 		Vec3 away = foe.position().subtract(player.position());
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, ZFighterKi.source(player), UPPERCUT_DAMAGE * kiPower);
 		ZFighterKi.push(foe, away, LAUNCH_AWAY, LAUNCH_UP);
 		ZFighterPoise.wear(foe, POISE_WEAR);
@@ -124,7 +124,7 @@ final class ZFighterRisingDome {
 			if (Math.hypot(centre.x - over.x, centre.z - over.z) > AbilityPower.size(owner, PILLAR_RADIUS) + near.getBbWidth() * 0.5) {
 				continue;
 			}
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, pillar.damage);
 			near.push(0.0, PILLAR_THROW, 0.0);
 			near.syncVelocity = true;

@@ -468,7 +468,7 @@ public final class RubberStomach {
 			}
 			keep(holder, held);
 			if (held.ticks % DIGEST_EVERY == 0 && victim.level() instanceof ServerLevel level) {
-				victim.setInvulnerableTime(0);
+				victim.damageCooldownTime = 0;
 				victim.hurtServer(level, level.damageSources().magic(), DIGEST);
 				victim.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.rubber.digesting").withStyle(ChatFormatting.DARK_RED));
 			} else if (held.ticks % BAR_EVERY == 0) {
@@ -558,9 +558,9 @@ public final class RubberStomach {
 		if (amount <= 0.0F) {
 			return;
 		}
-		holder.setInvulnerableTime(0);
+		holder.damageCooldownTime = 0;
 		if (!holder.hurtServer(level, level.damageSources().playerAttack(victim), amount)) {
-			holder.setInvulnerableTime(0);
+			holder.damageCooldownTime = 0;
 			holder.hurtServer(level, level.damageSources().generic(), amount);
 		}
 	}
@@ -656,7 +656,7 @@ public final class RubberStomach {
 		RubberFolk.takeOn(holder, victim, true);
 		victim.sendSystemMessage(Component.translatable("message.jaymoskingdoms.rubber.digested", holder.getDisplayName()).withStyle(ChatFormatting.DARK_RED));
 		if (!Necromancy.execute(level, victim, holder)) {
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			victim.hurtServer(level, level.damageSources().playerAttack(holder), Float.MAX_VALUE);
 		}
 		if (victim.isAlive()) {

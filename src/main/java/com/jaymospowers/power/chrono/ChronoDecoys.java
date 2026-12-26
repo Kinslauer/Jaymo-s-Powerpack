@@ -392,7 +392,7 @@ public final class ChronoDecoys {
 			Vec3 from = set.fighter.add(0.0, 1.1, 0.0);
 			Vec3 at = foe.getBoundingBox().getCenter();
 			MagicFx.stroke(level, from, at, 0.3F, 0xFFE08A);
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(level, level.damageSources().indirectMagic(owner, owner), FIGHT_DAMAGE + FIGHT_PER_LEVEL * com.jaymospowers.core.Mastery.unlocked(owner));
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.6F, 1.5F);
 			level.sendParticles(MagicFx.spark(0xFFE08A, 0.8F), at.x, at.y, at.z, 3, 0.2, 0.2, 0.2, 0.0);

@@ -143,7 +143,7 @@ public final class Vent {
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
 				e -> e != player && e.isAlive() && !e.isSpectator() && e.distanceToSqr(player) <= RADIUS * RADIUS && !e.isAlliedTo(player))) {
 				boolean guarded = near instanceof Player other && (Guard.raised(other) || other instanceof ServerPlayer sp && CombatMode.blocking(sp));
-				near.setInvulnerableTime(0);
+				near.damageCooldownTime = 0;
 				boolean hit = near.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE);
 				if (!hit || guarded) {
 					// parried, blocked or dodged: it holds its ground

@@ -449,7 +449,7 @@ public final class FlameAvatar {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.avatar.guttered").withStyle(ChatFormatting.RED));
 		passing = true;
 		try {
-			player.setInvulnerableTime(0);
+			player.damageCooldownTime = 0;
 			player.hurtServer(level, source, rest);
 		} finally {
 			passing = false;

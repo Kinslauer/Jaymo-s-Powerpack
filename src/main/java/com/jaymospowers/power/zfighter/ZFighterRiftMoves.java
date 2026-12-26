@@ -134,7 +134,7 @@ public final class ZFighterRiftMoves {
         }
         float kiPower = ZFighterPower.kiPower(player, live);
         float damage = FIST_DAMAGE * kiPower;
-        target.setInvulnerableTime(0);
+        target.damageCooldownTime = 0;
         target.hurtServer(level, ZFighterKi.source(player), damage);
         ZFighterKi.push(target, look, 0.8, 0.2);
         level.sendParticles(MagicFx.wisp(COLOR, 1.5F), true, false, behind.x, behind.y, behind.z, 16, 0.3, 0.3, 0.3, 0.1);

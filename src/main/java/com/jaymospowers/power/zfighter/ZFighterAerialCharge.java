@@ -282,7 +282,7 @@ public final class ZFighterAerialCharge {
 		var source = ZFighterKi.source(player);
 		int color = ZFighterPower.kiColor(player);
 		if (foe != null) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(level, source, force * power);
 			ZFighterPoise.wear(foe, POISE_WEAR);
 			foe.setDeltaMovement(normal.scale(0.5).add(0.0, 0.2, 0.0));
@@ -291,7 +291,7 @@ public final class ZFighterAerialCharge {
 			// no one caught on the way down: the slam is round the spot
 			double radius = Math.min(AbilityPower.size(player, SLAM_RADIUS_CAP), AbilityPower.size(player, SLAM_RADIUS) + state.height * AbilityPower.size(player, SLAM_RADIUS_PER_BLOCK));
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius), e -> ZFighterArts.valid(player, e))) {
-				near.setInvulnerableTime(0);
+				near.damageCooldownTime = 0;
 				near.hurtServer(level, source, force * SLAM_SHARE * power);
 				ZFighterKi.push(near, near.position().subtract(at), 0.9, 0.5);
 				ZFighterPoise.wear(near, POISE_WEAR * 0.5F);

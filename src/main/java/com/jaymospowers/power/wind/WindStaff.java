@@ -219,7 +219,7 @@ public final class WindStaff {
 			if (distance > BLADE_REACH + e.getBbWidth() * 0.5 || distance > 1.0E-3 && to.scale(1.0 / distance).dot(look) < BLADE_CONE) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			if (e.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 				push(e, flat.scale(BLADE_PUSH * bonus), 0.1);
 				level.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY() + e.getBbHeight() * 0.6, e.getZ(), 4, 0.2, 0.2, 0.2, 0.2);
@@ -274,7 +274,7 @@ public final class WindStaff {
 				continue;
 			}
 			double share = 1.0 - distance / (AbilityPower.size(player, DOWNDRAFT_RADIUS) + 1.0);
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			Vec3 out = distance > 1.0E-3 ? away.scale(1.0 / distance) : Vec3.ZERO;
 			push(e, out.scale(DOWNDRAFT_PUSH * share * bonus), DOWNDRAFT_LIFT * share * bonus);

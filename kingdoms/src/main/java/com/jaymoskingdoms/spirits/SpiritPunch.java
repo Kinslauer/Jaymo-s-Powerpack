@@ -436,7 +436,7 @@ static final int WAVE_TICKS = 10;
 		boolean palms = state != null && state.kind() == Spirits.AMBROSE;
 		for (Map.Entry<Integer, Float> e : stored.entrySet()) {
 			if (level.getEntity(e.getKey()) instanceof LivingEntity target && target.isAlive() && target.distanceTo(player) <= REACH[3] + 4.0) {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				land(level, player, target, e.getValue(), palms ? KNOCK[1] * PALM_THROW : KNOCK[1], look);
 				if (palms && target.isAlive()) {
 					// (a3) the palms end in a throw: up and away, and down for a moment

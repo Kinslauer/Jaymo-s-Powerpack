@@ -100,7 +100,7 @@ public final class ChronoDashFlurry {
 				continue;
 			}
 			run.next = now + EVERY;
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(run.level, player.damageSources().playerAttack(player), run.damage);
 			int i = HITS - run.left;
 			float yaw = player.getYRot() + 180.0F + i * 360.0F / HITS;

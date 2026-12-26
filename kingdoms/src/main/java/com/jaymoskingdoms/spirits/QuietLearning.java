@@ -129,7 +129,7 @@ public final class QuietLearning {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F, 0.6F);
 		if (n >= COUNTERS && by.isAlive() && by.distanceTo(player) <= 5.0F && SpiritFoes.foe(player, by, true)) {
 			SpiritState state = Spirits.state(player);
-			by.setInvulnerableTime(0);
+			by.damageCooldownTime = 0;
 			SpiritFoes.strike(level, player, by, COUNTER_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state)));
 			Spirits.show(player, Poses.SWORD, player.distanceTo(by));
 			level.playSound(null, by.getX(), by.getY(), by.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.3F);

@@ -321,7 +321,7 @@ public final class AsOne {
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.2F);
 		switch (state.kind()) {
 			case Spirits.GRIMSBY -> {
-				attacker.setInvulnerableTime(0);
+				attacker.damageCooldownTime = 0;
 				SpiritFoes.strike(level, entity, attacker, COUNTER_DAMAGE * Spirits.damageScale(state));
 				return true;
 			}

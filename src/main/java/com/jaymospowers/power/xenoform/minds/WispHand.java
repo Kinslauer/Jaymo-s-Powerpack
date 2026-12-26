@@ -90,7 +90,7 @@ public final class WispHand {
 		float damage = HAND_DAMAGE + Math.min(HAND_CAP, victim.getMaxHealth() * HAND_SHARE);
 		striking = true;
 		try {
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			victim.hurtServer(level, attacker.damageSources().indirectMagic(attacker, attacker), damage);
 		} finally {
 			striking = false;

@@ -213,7 +213,7 @@ public final class ZFighterAirSlam {
 		com.jaymospowers.core.brawl.Spectacle.impact(level, at, SLAM_POWER);
 		com.jaymospowers.core.brawl.SoftBreak.plow(level, foe.getBoundingBox().inflate(1.2, 0.2, 1.2).move(0.0, -0.6, 0.0), player);
 		DamageSource source = level.damageSources().playerAttack(player);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, source, damage);
 		// its blood bursts out round it
 		BladeBlood.blunt(foe, Math.max(damage, 8.0F));

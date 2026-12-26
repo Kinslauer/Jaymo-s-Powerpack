@@ -301,7 +301,7 @@ public final class DarktideGuard {
 		DarktideMove.play(player, DarktideMove.RIPOSTE, DarktideMove.RIPOSTE_TICKS, 0);
 		player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		float damage = RIPOSTE_DAMAGE + (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, level.damageSources().playerAttack(player), damage);
 		DarktideStatus.legHit(player, target);
 		Vec3 mid = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);

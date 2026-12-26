@@ -170,7 +170,7 @@ public final class Berserker {
 		chopping = true;
 		boolean hit;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			DamageSource source = brute.damageSources().playerAttack(brute);
 			hit = target.hurtServer(level, source, amount);
 		} finally {

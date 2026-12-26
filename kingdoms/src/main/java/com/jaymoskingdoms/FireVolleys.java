@@ -173,7 +173,7 @@ public final class FireVolleys {
 			if (b.fireSeconds > 0.0F) {
 				b.target.igniteForSeconds(b.fireSeconds);
 			}
-			b.target.setInvulnerableTime(0);
+			b.target.damageCooldownTime = 0;
 			b.target.hurtServer(b.level, b.level.damageSources().indirectMagic(caster, caster), b.damage);
 		}
 	}

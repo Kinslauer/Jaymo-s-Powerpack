@@ -112,7 +112,7 @@ public final class WaterArts {
 	/** Water Torrent (spectacle): duration, reach, width, damage per pulse, knockback, and wet bonus multiplier. */
 	static final int TORRENT_TICKS = 20 * 4, TORRENT_EVERY = 5;
 	static final double TORRENT_REACH = 16.0, TORRENT_WIDTH = 1.4, TORRENT_PUSH = 0.55;
-	static final float TORRENT_DAMAGE = 3.5F, TORRENT_BURST = 6.0F;
+	static final float TORRENT_DAMAGE = 2.5F, TORRENT_BURST = 6.0F;
 	/** Focus Heal & Healing Cloud: aqua healing colour, reach, heal amounts, cloud radius/duration. */
 	static final int HEAL_COLOUR = 0x5CE6FF;
 	static final double FOCUS_HEAL_REACH = 12.0, HEAL_CLOUD_RADIUS = 5.0;
@@ -303,7 +303,7 @@ public final class WaterArts {
 				continue;
 			}
 			if (ElementArts.foe(caster, e)) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(level, caster, e, SPRAY_STING * h.power);
 				soak(level, caster, e);
 			} else if (ElementArts.friend(caster, e)) {
@@ -370,7 +370,7 @@ public final class WaterArts {
 				continue;
 			}
 			if (ElementArts.foe(caster, e)) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(level, caster, e, CLOUD_STING * h.power);
 				soak(level, caster, e);
 			} else if (ElementArts.friend(caster, e)) {
@@ -395,7 +395,7 @@ public final class WaterArts {
 				},
 				(target, at) -> {
 					Fx.blast(level, at, 0.7F, COLOUR);
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					ElementArts.harm(level, caster, target, ORB_DAMAGE * power);
 					soak(level, caster, target);
 					level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.6F, 1.4F);
@@ -473,7 +473,7 @@ public final class WaterArts {
 			if (Math.abs(off.dot(w.way)) > WAVE_DEPTH || Math.abs(off.dot(side)) > WAVE_WIDTH || !(back ? w.back : w.out).add(e.getUUID())) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ElementArts.harm(w.level, caster, e, WAVE_DAMAGE * w.power);
 			Vec3 knock = going.normalize().scale(WAVE_KNOCK);
 			e.setDeltaMovement(knock.x, 0.35, knock.z);
@@ -602,7 +602,7 @@ public final class WaterArts {
 			}
 			double perp = to.subtract(look.scale(along)).length();
 			if (perp <= e.getBbWidth() * 0.5 + TORRENT_WIDTH) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(level, caster, e, TORRENT_DAMAGE * h.power);
 				e.setDeltaMovement(e.getDeltaMovement().add(look.x * TORRENT_PUSH, 0.22, look.z * TORRENT_PUSH));
 				e.syncVelocity = true;

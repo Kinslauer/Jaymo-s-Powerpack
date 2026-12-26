@@ -129,7 +129,7 @@ final class ZFighterDrillBeam {
 			}
 			// Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed"
 			com.jaymospowers.core.Dismember.laser(target, player, from, end, CUT);
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, source, damage);
 			ZFighterKi.push(target, look, PUSH, 0.1);
 			ZFighterPoise.wear(target, POISE_WEAR);
@@ -143,7 +143,7 @@ final class ZFighterDrillBeam {
 			if (distance > AbilityPower.size(player, BLAST_RADIUS)) {
 				continue;
 			}
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, damage * BLAST_SHARE * (float)(1.0 - 0.5 * distance / AbilityPower.size(player, BLAST_RADIUS)));
 			ZFighterKi.push(near, near.position().subtract(end), 0.6, 0.3);
 		}

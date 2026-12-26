@@ -189,7 +189,7 @@ public final class RealmSteels {
 			} else if (Molten.BRIGHT_STEEL.id.equals(metal) && entity.is(EntityTypeTags.UNDEAD) && entity.isAlive()) {
 				biting = true;
 				try {
-					entity.setInvulnerableTime(0);
+					entity.damageCooldownTime = 0;
 					entity.hurtServer(level, level.damageSources().magic(), BRIGHT_UNDEAD_DAMAGE);
 				} finally {
 					biting = false;

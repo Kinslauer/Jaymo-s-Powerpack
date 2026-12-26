@@ -164,7 +164,7 @@ public final class ChronoFlurry {
 		ServerLevel level = player.level();
 		LivingEntity target = lands ? target(player) : null;
 		if (target != null) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			((com.jaymospowers.power.chrono.mixin.ChronoAttackStrengthAccessor) player).jaymospowers$setAttackStrengthTicker(1000);
 			landing = true;
 			try {
@@ -231,7 +231,7 @@ public final class ChronoFlurry {
 
 	/** A hit through any hit immunity (the jabs come faster than it lasts). True if it hurt. */
 	private static boolean strike(ServerPlayer player, LivingEntity target, float damage) {
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		com.jaymospowers.core.trials.PowerTrials.count(player, "chrono.flurry", 1);
 		boolean hurt = target.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
 		if (hurt || player.hasAttached(ChronoSlowTime.SLOWING)) {
