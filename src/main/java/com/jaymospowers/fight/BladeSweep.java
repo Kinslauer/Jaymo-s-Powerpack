@@ -122,7 +122,8 @@ final class BladeSweep {
 	// ---------------------------------------------------------------- clashes
 
 	private static void clash(Swing a, Swing b, Vec3[] a0, Vec3[] a1, Vec3[] b0, Vec3[] b1) {
-		if (a.state != Swing.State.ATTACK || b.state != Swing.State.ATTACK || a.owner.distanceToSqr(b.owner) > 64.0) {
+		if (a.state != Swing.State.ATTACK || b.state != Swing.State.ATTACK || a.owner.distanceToSqr(b.owner) > 64.0
+			|| !intended(a.owner, b.owner) || !intended(b.owner, a.owner)) {
 			return;
 		}
 		// the two edges' sweeps, followed at three moments of this step
@@ -319,7 +320,15 @@ final class BladeSweep {
 		}
 	}
 
+	private static boolean intended(LivingEntity owner, LivingEntity target) {
+		return !(owner instanceof net.minecraft.world.entity.Mob mob) || !ArmedHumanoids.supported(mob)
+			|| mob.getTarget() == target && mob.canAttack(target) && !com.jaymospowers.compat.KingdomsCompat.bound(target);
+	}
+
 	static boolean mayStrike(LivingEntity owner, LivingEntity target) {
+		if (!intended(owner, target)) {
+			return false;
+		}
 		if (target == owner || !target.isAlive() || !target.isAttackable() || target.isSpectator() || owner.isAlliedTo(target)
 			|| owner.isPassengerOfSameVehicle(target) || target instanceof OwnableEntity pet && pet.getOwner() == owner) {
 			return false;

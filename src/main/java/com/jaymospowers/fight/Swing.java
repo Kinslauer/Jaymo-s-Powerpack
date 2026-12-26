@@ -103,6 +103,15 @@ public final class Swing {
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player(), payload.direction()));
 		Contact.init();
 		Guard.init();
+		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
+			if (entity instanceof net.minecraft.world.entity.Mob mob) {
+				Swing swing = of(mob);
+				if (swing != null && busy(mob)) {
+					ServerPlayNetworking.send(viewer, swing.phase());
+				}
+				Guard.sync(mob, viewer);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Swing::tickAll);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
 	}
@@ -309,6 +318,9 @@ public final class Swing {
 	}
 
 	void stop() {
+		if (this.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob)) {
+			ArmedHumanoids.recovered(mob);
+		}
 		this.beat = 0;
 		this.running = false;
 		this.state = State.IDLE;
@@ -378,7 +390,8 @@ public final class Swing {
 		if (this.state == State.IDLE || this.move == null) {
 			return;
 		}
-		if (!(this.owner instanceof Player) && (Stagger.reeling(this.owner) || this.owner.getMainHandItem() != this.weapon)) {
+		if (!(this.owner instanceof Player) && (Stagger.reeling(this.owner) || this.owner.getMainHandItem() != this.weapon
+			|| this.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob) && ArmedHumanoids.disabled(mob))) {
 			stop();
 			return;
 		}
@@ -494,14 +507,18 @@ public final class Swing {
 		this.rig.blade(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), this.style.edgeFrom, this.edgeTo, out);
 	}
 
-	/** Tells the fighter and everyone who sees it where the swing is. */
+	/** Include elapsed body ticks so a late viewer starts at the current frame. */
+	Phase phase() {
+		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
+		return new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
+			this.recoil, this.running, this.parried);
+	}
+
 	void send() {
 		if (!(this.owner.level() instanceof ServerLevel)) {
 			return;
 		}
-		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
-		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil, this.running, this.parried);
+		Phase phase = phase();
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, phase);
 		}

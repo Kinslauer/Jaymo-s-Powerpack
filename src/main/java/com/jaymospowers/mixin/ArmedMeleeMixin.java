@@ -1,7 +1,7 @@
 package com.jaymospowers.mixin;
 
+import com.jaymospowers.fight.ArmedHumanoids;
 import com.jaymospowers.fight.Swing;
-import com.jaymospowers.fight.ZombieSwords;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -13,8 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(MeleeAttackGoal.class)
-abstract class ZombieSwordMixin {
+// Let other mods veto the vanilla attack first (shields, dodges, and orders to hold back).
+@Mixin(value = MeleeAttackGoal.class, priority = 900)
+abstract class ArmedMeleeMixin {
 	@Shadow @Final protected PathfinderMob mob;
 	@Shadow protected abstract boolean isTimeToAttack();
 	@Shadow protected abstract void resetAttackCooldown();
@@ -22,17 +23,14 @@ abstract class ZombieSwordMixin {
 
 	@Inject(method = "checkAndPerformAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$stroke(LivingEntity target, CallbackInfo ci) {
-		if (ZombieSwords.nearby(this.mob)) {
+		if (ArmedHumanoids.nearby(this.mob)) {
 			this.jaymospowers$armed = true;
-			// Start far enough out for two sword tips to cross before either edge reaches a body.
-			boolean ready = this.isTimeToAttack() && this.mob.distanceToSqr(target) <= 2.8 * 2.8
-				&& this.mob.getSensing().hasLineOfSight(target);
-			if (ZombieSwords.fight(this.mob, ready)) {
+			if (ArmedHumanoids.fight(this.mob, this.isTimeToAttack())) {
 				this.resetAttackCooldown();
 			}
 			ci.cancel();
 		} else if (this.jaymospowers$armed) {
-			ZombieSwords.release(this.mob);
+			ArmedHumanoids.release(this.mob);
 			if (Swing.busy(this.mob)) {
 				ci.cancel();
 			} else {
@@ -44,7 +42,7 @@ abstract class ZombieSwordMixin {
 	@Inject(method = "stop", at = @At("HEAD"))
 	private void jaymospowers$release(CallbackInfo ci) {
 		if (this.jaymospowers$armed) {
-			ZombieSwords.release(this.mob);
+			ArmedHumanoids.release(this.mob);
 			this.jaymospowers$armed = false;
 		}
 	}

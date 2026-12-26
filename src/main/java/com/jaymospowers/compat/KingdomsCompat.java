@@ -15,6 +15,21 @@ import org.jspecify.annotations.Nullable;
 public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 
+	public static boolean bound(Entity body) {
+		return LOADED && Boolean.TRUE.equals(call("Captives", "bound", new Class<?>[] {Entity.class}, false, body));
+	}
+
+	public static boolean cannotFight(net.minecraft.world.entity.Mob mob) {
+		if (!LOADED) {
+			return false;
+		}
+		Class<?>[] type = {net.minecraft.world.entity.Mob.class};
+		return bound(mob) || Boolean.TRUE.equals(call("ShieldSense", "staggered", type, false, mob))
+			|| Boolean.TRUE.equals(call("Turns", "waiting", type, false, mob))
+			|| Boolean.TRUE.equals(call("CreedTactics", "holdsBack",
+				new Class<?>[] {net.minecraft.world.entity.Mob.class, LivingEntity.class}, false, mob, mob.getTarget()));
+	}
+
 	/** Whether Kingdoms is in the pack. */
 	public static boolean loaded() {
 		return LOADED;

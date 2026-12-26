@@ -147,31 +147,44 @@ public final class SwingPose {
 	}
 
 	public static void applyModel(Model<?> model, Object renderState) {
-		if (!(renderState instanceof HumanoidRenderState state) || !(model instanceof HumanoidModel<?> h)) {
+		if (!(renderState instanceof HumanoidRenderState state)) {
 			return;
 		}
 		Posed posed = state.getData(KEY);
 		if (posed == null) {
 			return;
 		}
+		if (model instanceof HumanoidModel<?> h) {
+			apply(state, posed, h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg);
+		} else if (model instanceof net.minecraft.client.model.monster.illager.IllagerModel<?> illager) {
+			ModelPart root = illager.root();
+			root.getChild("arms").visible = false;
+			root.getChild("right_arm").visible = root.getChild("left_arm").visible = true;
+			apply(state, posed, root.getChild("head"), root.getChild("body"), root.getChild("right_arm"),
+				root.getChild("left_arm"), root.getChild("right_leg"), root.getChild("left_leg"));
+		}
+	}
+
+	private static void apply(HumanoidRenderState state, Posed posed, ModelPart head, ModelPart body,
+		ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
 		BodyRig rig = posed.rig;
-		read(h.head, rig.head);
-		read(h.body, rig.body);
-		read(h.rightArm, rig.rightArm);
-		read(h.leftArm, rig.leftArm);
-		read(h.rightLeg, rig.rightLeg);
-		read(h.leftLeg, rig.leftLeg);
+		read(head, rig.head);
+		read(body, rig.body);
+		read(rightArm, rig.rightArm);
+		read(leftArm, rig.leftArm);
+		read(rightLeg, rig.rightLeg);
+		read(leftLeg, rig.leftLeg);
 		rig.apply(posed.pose, posed.hand, posed.headYaw, posed.headPitch, state.walkAnimationSpeed, !state.isPassenger && state.pose != Pose.FALL_FLYING,
 			state.isCrouching, state.isPassenger, posed.slim, posed.hold, posed.offFree);
-		write(rig.head, h.head);
-		write(rig.body, h.body);
-		write(rig.rightArm, h.rightArm);
-		write(rig.leftArm, h.leftArm);
+		write(rig.head, head);
+		write(rig.body, body);
+		write(rig.rightArm, rightArm);
+		write(rig.leftArm, leftArm);
 		if (posed.armless) {
-			h.rightArm.y = h.leftArm.y = 1000.0F; // (far under the floor; the next frame puts them back)
+			rightArm.y = leftArm.y = 1000.0F; // (far under the floor; the next frame puts them back)
 		}
-		write(rig.rightLeg, h.rightLeg);
-		write(rig.leftLeg, h.leftLeg);
+		write(rig.rightLeg, rightLeg);
+		write(rig.leftLeg, leftLeg);
 		// (the hat, jacket, sleeves and trousers hang off these parts and follow them)
 		posed.ready = true;
 	}

@@ -1,6 +1,8 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.reader.GoreOverrides;
+import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.stamina.Feathers;
 import com.mojang.authlib.GameProfile;
 import java.util.EnumMap;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -751,10 +754,10 @@ public final class GuardTests {
 		try {
 			ready(helper, player, new Vec3(4.5, 1, 3.8), 180, stack(Style.SWORD));
 			helper.getLevel().addNewPlayer(player);
-			ZombieSwords.testEnabled = false;
-			check(helper, !ZombieSwords.nearby(mob), "switch off");
-			ZombieSwords.testEnabled = true;
-			check(helper, ZombieSwords.nearby(mob), "near player");
+			ArmedHumanoids.testEnabled = false;
+			check(helper, !ArmedHumanoids.nearby(mob), "switch off");
+			ArmedHumanoids.testEnabled = true;
+			check(helper, ArmedHumanoids.nearby(mob), "near player");
 			var goal = new ZombieAttackGoal(mob, 1, false);
 			mob.setTarget(player);
 			check(helper, mob.getTarget() == player, "player accepted as target");
@@ -786,9 +789,9 @@ public final class GuardTests {
 			done(helper, mob, other);
 			other.discard();
 			player.snapTo(mob.getX() + 40, mob.getY(), mob.getZ(), 0, 0);
-			check(helper, !ZombieSwords.nearby(mob), "distant fight uses vanilla");
+			check(helper, !ArmedHumanoids.nearby(mob), "distant fight uses vanilla");
 		} finally {
-			ZombieSwords.testEnabled = null;
+			ArmedHumanoids.testEnabled = null;
 			mob.discard();
 			helper.getLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
 		}
@@ -798,32 +801,58 @@ public final class GuardTests {
 	@GameTest
 	public void zombieSwordContacts(GameTestHelper helper) {
 		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		try {
+			contactBouts(helper);
+		} finally {
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
+	private static ServerPlayer watch(GameTestHelper helper) {
+		ServerPlayer viewer = fighter(helper, new Vec3(7, 1, 7), 0, stack(Style.SWORD));
+		helper.getLevel().addNewPlayer(viewer);
+		ArmedHumanoids.testArmed = true;
+		return viewer;
+	}
+
+	private static void unwatch(GameTestHelper helper, ServerPlayer viewer) {
+		ArmedHumanoids.testArmed = null;
+		helper.getLevel().removePlayerImmediately(viewer, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+	}
+
+	private static void contactBouts(GameTestHelper helper) {
 		for (int i = 0; i < 5; i++) {
 			boolean player = i == 3 || i == 4;
 			LivingEntity a = player ? fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD)) : swordsman(helper, 1, false);
-			Mob b = swordsman(helper, 1, true);
+			Mob b = armed(helper, EntityTypes.SKELETON, new Vec3(4.5, 1, 4.1), 180, Style.SWORD);
+			b.setTarget(a);
+			if (a instanceof Mob mob) {
+				mob.setTarget(b);
+			}
 			if (i == 2 || i == 4) {
 				stand(helper, b, new Vec3(4.5, 1, 5.2), 180, stack(Style.SWORD));
 			}
 			if (i == 1) {
-				ZombieSwords.fight(b, false);
+				ArmedHumanoids.fight(b, false);
 				run(helper, 15, a, b);
 			}
 			if (a instanceof ServerPlayer p) {
 				Swing.press(p);
 			} else {
-				ZombieSwords.fight((Mob) a, true);
+				ArmedHumanoids.fight((Mob) a, true);
 			}
 			Swing first = Swing.of(a);
 			boolean clash = i == 2 || i == 4;
 			if (clash) {
 				b.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(a.getAttributeValue(Attributes.ATTACK_DAMAGE));
-				ZombieSwords.fight(b, true);
+				ArmedHumanoids.fight(b, true);
 			}
 			Swing second = Swing.of(b);
 			run(helper, 4, a, b);
 			if (!clash && i != 1) {
-				ZombieSwords.fight(b, false);
+				ArmedHumanoids.fight(b, false);
 			}
 			run(helper, 8, a, b);
 			check(helper, b.getHealth() == b.getMaxHealth(), "defender unhurt in bout %s", i);
@@ -838,17 +867,193 @@ public final class GuardTests {
 			}
 			b.discard();
 		}
+	}
+
+	private static Mob armed(GameTestHelper helper, EntityType<? extends Mob> type, Vec3 at, float yaw, Style style) {
+		Mob body = helper.spawn(type, at, EntitySpawnReason.MOB_SUMMONED);
+		body.setBaby(false);
+		body.setLeftHanded(false);
+		body.tickCount = 100;
+		stand(helper, body, at, yaw, stack(style));
+		return body;
+	}
+
+	@GameTest
+	public void armedRoster(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		try {
+			ArmedHumanoids.testEnabled = true;
+			var kinds = List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.DROWNED,
+				EntityTypes.ZOMBIFIED_PIGLIN, EntityTypes.SKELETON, EntityTypes.WITHER_SKELETON, EntityTypes.BOGGED,
+				EntityTypes.PARCHED, EntityTypes.STRAY, EntityTypes.PIGLIN, EntityTypes.PIGLIN_BRUTE, EntityTypes.VINDICATOR);
+			for (var kind : kinds) {
+				Mob mob = armed(helper, kind, new Vec3(4.5, 1, 2.5), 0, Style.SWORD);
+				ArmedHumanoids.testArmed = false;
+				check(helper, ArmedHumanoids.nearby(mob) == (kind == EntityTypes.ZOMBIE), "legacy sword switch %s", kind);
+				mob.setItemInHand(InteractionHand.MAIN_HAND, stack(Style.AXE));
+				check(helper, !ArmedHumanoids.nearby(mob), "legacy excludes axe %s", kind);
+				ArmedHumanoids.testArmed = true;
+				check(helper, ArmedHumanoids.nearby(mob), "armed adult %s", kind);
+				mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+				check(helper, !ArmedHumanoids.nearby(mob), "bow stays vanilla %s", kind);
+				mob.discard();
+			}
+			Zombie child = swordsman(helper, 1, false);
+			child.setBaby(true);
+			check(helper, !ArmedHumanoids.nearby(child), "baby stays vanilla");
+			child.discard();
+		} finally {
+			ArmedHumanoids.testEnabled = null;
+			unwatch(helper, viewer);
+		}
 		helper.succeed();
 	}
 
 	@GameTest
-	public void sixtySwordFighters(GameTestHelper helper) {
+	public void armedGoalCycles(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		Zombie mob = swordsman(helper, 1, false);
+		var goal = new ZombieAttackGoal(mob, 1, false);
+		try {
+			mob.setTarget(viewer);
+			goal.tick();
+			run(helper, 1, mob);
+			check(helper, !Guard.guards(mob), "no guard during chase");
+			stand(helper, viewer, new Vec3(4.5, 1, 4), 180, stack(Style.SWORD));
+			Mob bystander = swordsman(helper, 1, true);
+			check(helper, !BladeSweep.mayStrike(mob, bystander) && BladeSweep.mayStrike(mob, viewer), "only the target");
+			bystander.discard();
+			int starts = 0, guarded = 0;
+			viewer.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+			viewer.setHealth(1000);
+			for (int i = 0; i < 130; i++) {
+				boolean idle = !Swing.busy(mob);
+				goal.tick();
+				if (idle && Swing.busy(mob)) {
+					check(helper, starts == 0 || guarded >= ArmedHumanoids.REST - 1, "guard between strokes: %s", guarded);
+					starts++;
+					guarded = 0;
+				}
+				run(helper, 1, mob, viewer);
+				if (!Swing.busy(mob) && Guard.guards(mob)) {
+					guarded++;
+				}
+			}
+			check(helper, starts >= 3, "several goal cycles: %s", starts);
+		} finally {
+			goal.stop();
+			mob.discard();
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void weaponAndInterruption(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		// The pack's quarterstaff is tagged as a sword and guesses POLEARM. Exercise the reader's STAFF selection too.
+		var staff = stack(Style.STAFF).getItem();
+		var previous = GoreOverrides.weapon(staff);
+		GoreOverrides.setWeapon(BuiltInRegistries.ITEM.getKey(staff), java.util.Optional.of(WeaponKind.STAFF));
+		try {
+			stand(helper, viewer, new Vec3(4.5, 1, 4), 180, stack(Style.SWORD));
+			for (Style style : Style.values()) {
+				Mob mob = armed(helper, EntityTypes.WITHER_SKELETON, new Vec3(4.5, 1, 2.5), 0, style);
+				mob.setTarget(viewer);
+				ArmedHumanoids.testArmed = false;
+				check(helper, !ArmedHumanoids.nearby(mob), "off for %s", style);
+				ArmedHumanoids.testArmed = true;
+				check(helper, ArmedHumanoids.nearby(mob), "eligible %s", style);
+				new net.minecraft.world.entity.ai.goal.MeleeAttackGoal((net.minecraft.world.entity.PathfinderMob) mob, 1, false).tick();
+				check(helper, Swing.busy(mob) && Swing.of(mob).style == style, "stroke %s", style);
+				run(helper, 2, mob);
+				var snapshot = Swing.of(mob).phase();
+				check(helper, snapshot.elapsed() == 2 && snapshot.style() == style.ordinal(), "late viewer sees current phase");
+				long now = mob.level().getGameTime();
+				switch (style) {
+					case AXE -> com.jaymospowers.core.Wrestle.stun(mob, 20);
+					case MACE -> mob.setAttached(com.jaymospowers.core.wounds.Downed.DOWNED, now);
+					case SPEAR -> mob.setAttached(com.jaymospowers.power.chrono.ChronoFlow.STUN, now + 20);
+					case DAGGER -> mob.setAttached(com.jaymospowers.core.wounds.Tripped.TRIP,
+						new com.jaymospowers.core.wounds.Tripped.Trip(now, 20, true));
+					case GREATSWORD -> mob.setNoAi(true);
+					default -> com.jaymospowers.power.darktide.DarktideStatus.stun(mob, 20);
+				}
+				run(helper, 12, mob);
+				check(helper, !Swing.busy(mob) && viewer.getHealth() == viewer.getMaxHealth(), "stun interrupts %s", style);
+				mob.discard();
+			}
+			Zombie guard = swordsman(helper, 1, false);
+			guard.setTarget(viewer);
+			ArmedHumanoids.fight(guard, false);
+			run(helper, 2, guard);
+			check(helper, Guard.guards(guard), "raised");
+			guard.setNoAi(true);
+			run(helper, 1, guard);
+			check(helper, !Guard.guards(guard), "guard down with AI stopped");
+			guard.discard();
+		} finally {
+			GoreOverrides.setWeapon(BuiltInRegistries.ITEM.getKey(staff), previous);
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void piglinBrainAndSpear(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		try {
+			stand(helper, viewer, new Vec3(4.5, 1, 4), 180, stack(Style.SWORD));
+			for (var kind : List.of(EntityTypes.PIGLIN, EntityTypes.PIGLIN_BRUTE)) {
+				Mob mob = armed(helper, kind, new Vec3(4.5, 1, 2.5), 0, kind == EntityTypes.PIGLIN ? Style.SPEAR : Style.AXE);
+				var brain = mob.getBrain();
+				brain.setMemory(MemoryModuleType.ATTACK_TARGET, viewer);
+				brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+					new net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities(helper.getLevel(), mob, List.of(viewer)));
+				var action = ArmedHumanoids.brain(net.minecraft.world.entity.ai.behavior.MeleeAttack.create(20), 20);
+				check(helper, action.trigger(helper.getLevel(), mob, 0) && Swing.busy(mob), "piglin winds up");
+				check(helper, brain.hasMemoryValue(MemoryModuleType.ATTACK_COOLING_DOWN), "brain cooldown");
+				check(helper, !action.trigger(helper.getLevel(), mob, 1), "one attack at a time");
+				mob.discard();
+			}
+			Zombie mob = swordsman(helper, 1, false);
+			mob.setTarget(viewer);
+			mob.setItemInHand(InteractionHand.MAIN_HAND, stack(Style.SPEAR));
+			var charge = new net.minecraft.world.entity.ai.goal.SpearUseGoal<>(mob, 1, 1, 10, 2);
+			check(helper, !charge.canUse(), "spear yields to melee");
+			ArmedHumanoids.testArmed = false;
+			check(helper, charge.canUse() && !ArmedHumanoids.nearby(mob), "vanilla spear charge restored");
+			mob.discard();
+		} finally {
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sixtyMixedFighters(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = watch(helper);
+		var kinds = List.of(EntityTypes.ZOMBIE, EntityTypes.SKELETON, EntityTypes.HUSK, EntityTypes.WITHER_SKELETON,
+			EntityTypes.STRAY, EntityTypes.ZOMBIFIED_PIGLIN);
 		Mob[] bodies = new Mob[60];
+		var goals = new net.minecraft.world.entity.ai.goal.MeleeAttackGoal[60];
 		for (int i = 0; i < bodies.length; i++) {
-			int y = 1 + 4 * (i / 2);
-			bodies[i] = swordsman(helper, y, i % 2 != 0);
-			if (i % 2 != 0) {
-				stand(helper, bodies[i], new Vec3(4.5, y, 5.2), 180, stack(Style.SWORD));
+			int pair = i / 2;
+			boolean back = i % 2 != 0;
+			Vec3 at = new Vec3(1 + pair % 6, 1, 1 + pair / 6 + (back ? 1.7 : 0));
+			Mob body = armed(helper, kinds.get(i % kinds.size()), at, back ? 180 : 0, Style.values()[i % Style.values().length]);
+			body.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+			body.setHealth(1000);
+			bodies[i] = body;
+			goals[i] = new net.minecraft.world.entity.ai.goal.MeleeAttackGoal((net.minecraft.world.entity.PathfinderMob) body, 1, false);
+			if (back) {
+				body.setTarget(bodies[i - 1]);
+				bodies[i - 1].setTarget(body);
 			}
 		}
 		try {
@@ -857,7 +1062,13 @@ public final class GuardTests {
 			for (int tick = -60; tick < times.length; tick++) {
 				long start = System.nanoTime();
 				for (int i = 0; i < bodies.length; i++) {
-					if (ZombieSwords.fight(bodies[i], (tick + i / 2) % 20 == 0) && tick >= 0) {
+					if (tick < -60 + i % 20) {
+						continue;
+					}
+					boolean idle = !Swing.busy(bodies[i]);
+					bodies[i].getSensing().tick();
+					goals[i].tick();
+					if (idle && Swing.busy(bodies[i]) && tick >= 0) {
 						starts++;
 					}
 				}
@@ -868,12 +1079,13 @@ public final class GuardTests {
 			}
 			check(helper, starts >= bodies.length, "all pairs keep fighting");
 			java.util.Arrays.sort(times);
-			JaymosPowers.LOGGER.info("60 sword fighters {} strokes ns/tick mean {} p95 {} max {}", starts, java.util.Arrays.stream(times).average().orElseThrow(), times[189], times[199]);
+			JaymosPowers.LOGGER.info("60 mixed fighters {} strokes ns/tick mean {} p95 {} max {}", starts, java.util.Arrays.stream(times).average().orElseThrow(), times[189], times[199]);
 		} finally {
 			for (Mob body : bodies) {
 				body.discard();
 			}
 			done(helper, bodies);
+			unwatch(helper, viewer);
 		}
 		helper.succeed();
 	}

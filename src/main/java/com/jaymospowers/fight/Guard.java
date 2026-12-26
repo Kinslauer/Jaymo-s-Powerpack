@@ -180,6 +180,11 @@ public final class Guard {
 			return;
 		}
 		for (Guard guard : new ArrayList<>(LIVE.values())) {
+			if (guard.held && guard.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob)
+				&& (ArmedHumanoids.disabled(mob) || mob.getTarget() == null || !ArmedHumanoids.close(mob, mob.getTarget())
+					|| !ArmedHumanoids.nearby(mob))) {
+				guard.held = false;
+			}
 			guard.tick();
 			int now = guard.owner.tickCount;
 			if (guard.owner.isRemoved() || !guard.owner.isAlive() || !guard.held && !guard.up && now - guard.lowered > EAGER_TICKS
@@ -451,6 +456,13 @@ public final class Guard {
 	private void sound(SoundEvent sound, float volume, float pitch) {
 		float spread = 0.05F * (this.owner.getRandom().nextFloat() * 2.0F - 1.0F);
 		this.owner.level().playSound(null, this.owner.getX(), this.owner.getY(), this.owner.getZ(), sound, SoundSource.PLAYERS, volume, pitch + spread);
+	}
+
+	static void sync(LivingEntity body, ServerPlayer viewer) {
+		Guard guard = up(body);
+		if (guard != null) {
+			ServerPlayNetworking.send(viewer, new State(body.getId(), true, (byte) guard.stance.ordinal(), Event.NONE));
+		}
 	}
 
 	private void send(Event event) {

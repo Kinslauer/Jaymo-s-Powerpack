@@ -1,0 +1,120 @@
+package com.jaymospowers.fight;
+
+import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Wrestle;
+import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Tripped;
+import com.jaymospowers.power.chrono.ChronoFlow;
+import com.jaymospowers.power.darktide.DarktideStatus;
+import com.jaymospowers.power.web.KitchenCompat;
+import java.util.Map;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.behavior.OneShot;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+
+/** Both goal and brain fighters keep vanilla pursuit, sight and cooldown. */
+public final class ArmedHumanoids {
+	static @org.jspecify.annotations.Nullable Boolean testEnabled, testArmed;
+	private static final double PLAYER_RANGE = 32, SWORD_START = 2.8, GUARD_EXTRA = 1.5;
+	static final int REST = 8;
+	private static final Map<Mob, Integer> NEXT = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+	static boolean supported(Mob mob) {
+		var type = mob.getType();
+		return type == EntityTypes.ZOMBIE || type == EntityTypes.HUSK || type == EntityTypes.DROWNED
+			|| type == EntityTypes.ZOMBIE_VILLAGER || type == EntityTypes.ZOMBIFIED_PIGLIN
+			|| type == EntityTypes.SKELETON || type == EntityTypes.STRAY || type == EntityTypes.BOGGED
+			|| type == EntityTypes.PARCHED || type == EntityTypes.WITHER_SKELETON
+			|| type == EntityTypes.VINDICATOR || type == EntityTypes.PIGLIN || type == EntityTypes.PIGLIN_BRUTE;
+	}
+
+	public static boolean nearby(Mob mob) {
+		boolean all = testArmed != null ? testArmed : FightModules.ARMED_HUMANOIDS;
+		boolean legacy = testEnabled != null ? testEnabled : FightModules.ZOMBIE_SWORDS;
+		if (!(all && supported(mob) || legacy && mob.getType() == EntityTypes.ZOMBIE) || mob.isBaby()) {
+			return false;
+		}
+		Style style = Style.of(mob.getMainHandItem());
+		return style != null && (all || style == Style.SWORD)
+			&& mob.level().hasNearbyAlivePlayer(mob.getX(), mob.getY(), mob.getZ(), PLAYER_RANGE);
+	}
+
+	public static boolean disabled(Mob mob) {
+		return !mob.isAlive() || mob.isNoAi() || mob.isSleeping() || Downed.isDowned(mob) || Tripped.tripped(mob)
+			|| DarktideStatus.stunned(mob) || ChronoFlow.stunned(mob) || KitchenCompat.isLimp(mob)
+			|| (mob.level().isClientSide() ? KingdomsCompat.bound(mob) : Wrestle.stunned(mob) || KingdomsCompat.cannotFight(mob));
+	}
+
+	static double reach(Mob mob) {
+		Style style = Style.of(mob.getMainHandItem());
+		return style == null || style == Style.SWORD ? SWORD_START
+			: SWORD_START + style.edgeTo(mob.getMainHandItem()) - Style.SWORD.length - Style.REACH;
+	}
+
+	static boolean close(Mob mob, LivingEntity target) {
+		double range = reach(mob) + GUARD_EXTRA;
+		return target.isAlive() && mob.distanceToSqr(target) <= range * range;
+	}
+
+	static void recovered(Mob mob) {
+		NEXT.put(mob, mob.tickCount + REST);
+	}
+
+	public static boolean fight(Mob mob, boolean ready) {
+		LivingEntity target = mob.getTarget();
+		if (target == null || !close(mob, target) || disabled(mob) || mob.isUsingItem()) {
+			release(mob);
+			return false;
+		}
+		double start = reach(mob);
+		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0)
+			|| mob.distanceToSqr(target) > start * start || !mob.getSensing().hasLineOfSight(target)) {
+			Guard.hold(mob, true, GuardStance.MIDDLE);
+			return false;
+		}
+		release(mob);
+		Swing.mobStroke(mob, null);
+		return Swing.busy(mob);
+	}
+
+	public static void release(Mob mob) {
+		Guard.hold(mob, false, GuardStance.MIDDLE);
+		Guard.drop(mob);
+	}
+
+	/** Replace only the melee action in the piglins' fight activity. */
+	public static OneShot<Mob> brain(OneShot<Mob> vanilla, int cooldown) {
+		if (!FightModules.ARMED_HUMANOIDS && !Boolean.TRUE.equals(testArmed)) {
+			return vanilla;
+		}
+		return new OneShot<>() {
+			@Override
+			public java.util.Set<MemoryModuleType<?>> getRequiredMemories() {
+				return vanilla.getRequiredMemories();
+			}
+
+			@Override
+			public boolean trigger(net.minecraft.server.level.ServerLevel level, Mob mob, long time) {
+				if (!nearby(mob) || mob.isHolding(net.minecraft.world.item.Items.CROSSBOW)) {
+					if (Guard.guards(mob)) {
+						release(mob);
+					}
+					return !Swing.busy(mob) && vanilla.trigger(level, mob, time);
+				}
+				var brain = mob.getBrain();
+				var target = mob.getTarget();
+				boolean ready = target != null && !brain.hasMemoryValue(MemoryModuleType.ATTACK_COOLING_DOWN)
+					&& brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).filter(seen -> seen.contains(target)).isPresent();
+				if (!fight(mob, ready)) {
+					return false;
+				}
+				brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
+				brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, cooldown);
+				return true;
+			}
+		};
+	}
+}
