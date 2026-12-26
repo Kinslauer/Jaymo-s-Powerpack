@@ -70,6 +70,8 @@ public final class SolmereConquests {
 	static final long DAY = 24000L;
 	/** After the first at Dread; between ships; how long one hangs; how long a realm is let be; how long before a ship its mark is chosen. */
 	static final long FIRST = 10 * DAY, EVERY = 40 * DAY, HANGS = 3 * DAY, SPARED = 80 * DAY, AHEAD = 2 * DAY;
+	/** The last of the days before she comes, their ship is on her way through deep space (Powers' {@code SpaceTraffic}), where she can be met. */
+	static final long CROSSES = DAY;
 	/** How many come down, and how many do once the letter was read aloud; how many hold a kingdom, ship and all. */
 	static final int PARTY = 6, SMALL_PARTY = 3, GARRISON = 7;
 	/** Share of what a held realm makes that is theirs: one part in this many. */
@@ -439,6 +441,34 @@ public final class SolmereConquests {
 			due(server, level, s);
 		}
 		scenes(server, level, s);
+	}
+
+	// ---- called by Powers (reflection) ------------------------------------------------------------------------------------
+
+	/** How far their ship has come from Solmere to this world, 0 to 1; less than 0 when she isn't out there. */
+	public static float crossing(MinecraftServer server) {
+		State s = server.overworld().getAttached(STATE);
+		if (s == null || s.raid == null || s.raid.phase != CHOSEN || s.obey || PowersCompat.worldFalling(server)) {
+			return -1.0F;
+		}
+		long left = s.raid.until - s.clock;
+		return left > CROSSES ? -1.0F : 1.0F - Math.max(0L, left) / (float)CROSSES;
+	}
+
+	/** Their ship was broken on the way: the kingdom she was for is let be, and it is a while before there's another. */
+	public static void sunk(MinecraftServer server) {
+		State s = server.overworld().getAttached(STATE);
+		if (s == null || s.raid == null || s.raid.phase != CHOSEN) {
+			return;
+		}
+		Faction f = Factions.get(server, s.raid.realm);
+		s.spared.put(s.raid.realm, s.clock + SPARED);
+		s.raid = null;
+		s.next = s.clock + every(server);
+		server.overworld().setAttached(STATE, s);
+		if (f != null) {
+			KingdomEvents.announce(server, Component.translatable("news.jaymoskingdoms.solmeri.sunk", f.name()).withStyle(ChatFormatting.GOLD));
+		}
 	}
 
 	/** Someone holds the throne on Solmere, and they stay home; or lost it, and they begin again. */

@@ -37,6 +37,7 @@ final class SpaceField {
 	final List<PodSpace> ships = new ArrayList<>();
 	final RandomSource random = RandomSource.create();
 	final SpaceSignals signals = new SpaceSignals(this);
+	final SpaceTraffic traffic = new SpaceTraffic(this);
 	private final boolean[] out = new boolean[SpacePlaces.ALL.size()], raised = new boolean[SpacePlaces.ALL.size()];
 	private int nextId = 1;
 
@@ -54,6 +55,7 @@ final class SpaceField {
 		this.bodies.clear();
 		this.ships.clear();
 		this.signals.clear();
+		this.traffic.clear();
 		java.util.Arrays.fill(this.out, false);
 		java.util.Arrays.fill(this.raised, false);
 	}
@@ -109,9 +111,10 @@ final class SpaceField {
 		}
 		if (now % LOOK_EVERY == 0) {
 			places(space);
-			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && nearest(b.pos(), FORGET) == null);
+			this.bodies.removeIf(b -> b.place < 0 && b.kind != PodFlight.BOLT && b.kind != PodFlight.LINER && (b.with == null || b.with.done) && nearest(b.pos(), FORGET) == null);
 		}
 		this.signals.tick(space, now);
+		this.traffic.tick(space, now);
 		// (a bolt shot now is added as they go)
 		for (int i = 0; i < this.bodies.size(); i++) {
 			SpaceBody b = this.bodies.get(i);
@@ -120,12 +123,18 @@ final class SpaceField {
 			}
 			switch (b.kind) {
 				case PodFlight.RAIDER -> raider(space, b);
+				case PodFlight.CUTTER -> this.traffic.cutter(space, b);
 				case PodFlight.BOLT -> {
 					move(b);
 					if (--b.life <= 0) {
 						b.done = true;
 					} else {
-						this.signals.struck(space, b);
+						if (!b.friend) {
+							this.signals.struck(space, b);
+						}
+						if (!b.done) {
+							this.traffic.struck(space, b);
+						}
 					}
 				}
 				case PodFlight.WRECK, PodFlight.HAULER -> move(b);
@@ -212,17 +221,27 @@ final class SpaceField {
 
 	// ---------------------------------------------------------------- the raiders
 
-	/** One raider's tick: after a ship (or a hauler), holding off and circling as it shoots; round what it keeps when there's nobody; gone once it has lost them. */
+	/** One raider's tick: at a ship (or a hauler, or a cutter that's at it); round what it keeps when there's nobody; gone once it has lost them. */
 	private void raider(ServerLevel space, SpaceBody b) {
-		Vec3 at = b.pos(), aimed, going = Vec3.ZERO;
+		if (this.traffic.riding(b)) {
+			return;
+		}
+		Vec3 at = b.pos(), aimed, going, nose = Vec3.ZERO;
 		SpaceBody haul = b.haul != null && !b.haul.done ? b.haul : null;
 		PodSpace ship = b.keeps == null ? nearest(at, Double.MAX_VALUE) : nearest(b.keeps, b.lost > 0 ? GUARDS_TO : GUARDS_FROM);
-		if (haul != null && (ship == null || ship.shipPos().distanceTo(at) > PodSpace.STANDOFF * 2.0)) {
+		SpaceBody cutter = cutter(at, ship == null ? PodSpace.STANDOFF * 2.0 : ship.shipPos().distanceTo(at) * 0.6);
+		if (cutter != null && b.id % 2 == 0) {
+			// (half of them turn on the Patrol)
+			aimed = cutter.pos();
+			going = new Vec3(cutter.vx, cutter.vy, cutter.vz);
+			nose = SpaceFlyer.nose(cutter);
+		} else if (haul != null && (ship == null || ship.shipPos().distanceTo(at) > PodSpace.STANDOFF * 2.0)) {
 			aimed = haul.pos();
 			going = new Vec3(haul.vx, haul.vy, haul.vz);
 		} else if (ship != null) {
 			aimed = ship.shipPos();
 			going = ship.velocity();
+			nose = ship.nose();
 		} else {
 			if (b.keeps != null) {
 				keep(b);
@@ -232,26 +251,13 @@ final class SpaceField {
 		}
 		// (a guard with somebody to go for remembers it a while, by this)
 		b.lost = b.keeps != null ? 1 : b.lost;
-		Vec3 rel = aimed.subtract(at);
-		double d = rel.length();
-		Vec3 out = d < 0.01 ? new Vec3(0.0, 0.0, -1.0) : rel.scale(-1.0 / d);
-		// hold a standoff, circling a little; the chase is as fast as their pod goes
-		Vec3 tangent = new Vec3(-out.z, 0.0, out.x).scale(b.id % 2 == 0 ? 0.8 : -0.8);
-		Vec3 want = d > PodSpace.STANDOFF ? rel.scale(1.0 / d)
-			: tangent.add(rel.scale(1.0 / Math.max(d, 1.0)).scale(Math.min(1.0, (d - PodSpace.STANDOFF * 0.6) / PodSpace.STANDOFF)));
-		// they keep out of each other's way
-		for (SpaceBody other : this.bodies) {
-			if (other != b && other.kind == PodFlight.RAIDER && !other.done) {
-				Vec3 off = at.subtract(other.pos());
-				double gap = off.length();
-				if (gap > 0.01 && gap < 30.0) {
-					want = want.add(off.scale((1.0 - gap / 30.0) / gap));
-				}
-			}
+		double d = aimed.distanceTo(at);
+		boolean on = SpaceFlyer.chase(this, b, aimed, going, nose, PodSpace.RAIDER_SPEED);
+		if (b.wait > 0) {
+			b.wait--;
 		}
-		step(b, want, d > PodSpace.STANDOFF ? PodSpace.RAIDER_SPEED : PodSpace.RAIDER_SPEED * 0.5);
-		if (--b.wait <= 0 && d < PodSpace.FIRE_RANGE) {
-			shoot(space, b, aimed, going, d);
+		if (on && b.wait <= 0 && d < PodSpace.FIRE_RANGE) {
+			shoot(space, b, aimed, going, d, false);
 		}
 		if (b.keeps == null && haul == null) {
 			b.lost = d < PodSpace.LOSE_RANGE ? 0 : b.lost + 1;
@@ -261,11 +267,16 @@ final class SpaceField {
 		}
 	}
 
-	private static void step(SpaceBody b, Vec3 want, double pace) {
-		Vec3 go = want.lengthSqr() < 1.0E-6 ? Vec3.ZERO : want.normalize().scale(pace);
-		// (it comes round to a new way over a few ticks)
-		b.drift(new Vec3(b.vx, b.vy, b.vz).lerp(go, 0.2));
-		move(b);
+	private @Nullable SpaceBody cutter(Vec3 at, double range) {
+		SpaceBody found = null;
+		double best = range;
+		for (SpaceBody b : this.bodies) {
+			if (b.kind == PodFlight.CUTTER && !b.done && b.after == null && b.pos().distanceTo(at) < best) {
+				best = b.pos().distanceTo(at);
+				found = b;
+			}
+		}
+		return found;
 	}
 
 	/** Round and round what it keeps. */
@@ -274,18 +285,20 @@ final class SpaceField {
 		double d = Math.max(1.0, off.horizontalDistance());
 		Vec3 out = new Vec3(off.x / d, 0.0, off.z / d);
 		Vec3 want = new Vec3(-out.z, 0.0, out.x).add(out.scale((SpacePlaces.GUARD_OFF - d) / 40.0)).add(0.0, -off.y / 60.0, 0.0);
-		step(b, want, PodSpace.RAIDER_SPEED * 0.3);
+		SpaceFlyer.go(b, want, PodSpace.RAIDER_SPEED * 0.3);
 	}
 
-	private void shoot(ServerLevel space, SpaceBody b, Vec3 aimed, Vec3 going, double d) {
-		b.wait = PodSpace.FIRE_BASE + this.random.nextInt(PodSpace.FIRE_SPREAD);
+	/** A bolt from {@code b} at what is at {@code aimed}; {@code friend}: the Patrol's, at a raider. */
+	void shoot(ServerLevel space, SpaceBody b, Vec3 aimed, Vec3 going, double d, boolean friend) {
+		b.wait = PodSpace.FIRE_BASE / 2 + this.random.nextInt(PodSpace.FIRE_SPREAD);
 		double lead = d / PodSpace.BOLT_SPEED;
 		Vec3 aim = aimed.add(going.scale(lead)).add((this.random.nextDouble() - 0.5) * 14.0, (this.random.nextDouble() - 0.5) * 14.0,
 			(this.random.nextDouble() - 0.5) * 14.0).subtract(b.pos());
 		SpaceBody bolt = add(PodFlight.BOLT, b.x, b.y, b.z, 1.5);
 		bolt.drift(aim.normalize().scale(PodSpace.BOLT_SPEED));
 		bolt.life = PodSpace.BOLT_LIFE;
-		space.playSound(null, b.x, b.y, b.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.2F, 0.7F);
+		bolt.friend = friend;
+		space.playSound(null, b.x, b.y, b.z, SoundEvents.BLAZE_SHOOT, friend ? SoundSource.NEUTRAL : SoundSource.HOSTILE, 1.2F, friend ? 1.3F : 0.7F);
 	}
 
 	/** {@code b} shot down. */
