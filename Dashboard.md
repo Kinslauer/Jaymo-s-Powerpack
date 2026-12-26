@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4243 the Wroth's animals are peaceful again (Powers, 2026-12-26)
 - [ ] #4241 eastern sword schools on the fight core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4240 Bodies no longer fly off when swung and let go, lie their own way, and butchered frames lie on their ragdoll (Kitchen, 2026-12-26)
 - [ ] #4239 Tab enters and leaves combat mode (Powers, Kingdoms, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4165 The Blossom clans: the Akane and the Sumi, and their ranks (ck-3) (Kingdoms, 2026-12-26)
 - [ ] #4163 Dodge, dash and perfect dodge on the new fight core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
-- [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
-- …and 1653 older ones.
+- …and 1654 older ones.
 
 ## Health
 
