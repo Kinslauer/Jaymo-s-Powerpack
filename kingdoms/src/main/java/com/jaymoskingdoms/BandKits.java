@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>{@code guard}, {@code archer}: the home realm's, as its own are made ({@link Folk}, an MCA guard in his place where
  * MCA is in);</li>
+ * <li>{@code rider}: a guard who comes into the world in the saddle ({@link ClanPatrols#appeared});</li>
  * <li>{@code bandit}: one of the home camp's, masked ({@link IllagerSites#dress}), not counted in its roll;</li>
  * <li>{@code adventurer}: a drifter of a class and level ({@link Drifters}, {@link AdventurerClasses}), as the taverns'
  * are;</li>
@@ -37,6 +38,9 @@ final class BandKits {
 	/** Pilgrims' and hunters' given names. */
 	static final String[] NAMES = {"Aldo", "Berte", "Cuthred", "Dagny", "Eadric", "Frida", "Gunnar", "Hela", "Ivo", "Jorun", "Kettil", "Liv"};
 
+	/** A clan patrol's horseman. */
+	static final String RIDER = "rider";
+
 	private BandKits() {
 	}
 
@@ -47,6 +51,7 @@ final class BandKits {
 		}
 		// (on the same reckoning as Meetings.power gives one who's been made: 2, two for each step of fight skill, gear)
 		return switch (kind) {
+			case RIDER -> 8;
 			case "guard", "archer", "adventurer" -> 6;
 			case "bandit", "hunter", "wolf" -> 4;
 			case "cat" -> 5;
@@ -72,7 +77,7 @@ final class BandKits {
 		Vec3 spot = Vec3.atBottomCenterOf(at);
 		Faction home = homeId >= 0 ? Factions.get(level.getServer(), homeId) : null;
 		return switch (kind) {
-			case "guard", "archer" -> home == null || home.fallen() ? null : folk(level, home, kind.equals("guard") ? Folk.GUARD : Folk.ARCHER, at, yaw);
+			case "guard", "archer", RIDER -> home == null || home.fallen() ? null : folk(level, home, kind.equals("archer") ? Folk.ARCHER : Folk.GUARD, at, yaw);
 			case "carter" -> home == null || home.fallen() ? McaCompat.visitor(level, spot, null, false) : folk(level, home, Caravans.CARTER, at, yaw);
 			case "envoy", "courier", "emigrant", "elder" -> McaCompat.visitor(level, spot, null, false);
 			case "bandit" -> {

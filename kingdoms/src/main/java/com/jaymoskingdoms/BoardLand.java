@@ -191,7 +191,9 @@ final class BoardLand {
 			for (int x : realms(server, a)) {
 				for (int y : realms(server, b)) {
 					if (x != y) {
-						GreatWars.setTension(server, x, y, GreatWars.tension(server, x, y) + add);
+						// (the two Blossom clans' patrols fight whenever they meet: each clash counts for less)
+						float sours = ClanPatrols.foes(server, x, y) ? Math.min(add, ClanPatrols.CLASH_TENSION) : add;
+						GreatWars.setTension(server, x, y, GreatWars.tension(server, x, y) + sours);
 					}
 				}
 			}

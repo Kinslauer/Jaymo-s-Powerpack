@@ -125,8 +125,8 @@ A levy rank with spears and matchlocks under the ronin-armoured sworn men. Shrin
 Mounted road patrols. Border watch forts. A matchlock look for our musket.
 
 *Built (2026-11-13, `BlossomVillages.sworn`, `dressGuards`, `watchTower`): the levy (two guards in three, straw hat and
-spear) under the sworn men, a watch tower on the road to each new village. Not built: matchlocks, glaive guards, mounted
-patrols, guards posted in the towers.*
+spear) under the sworn men, a watch tower on the road to each new village. Not built: matchlocks, glaive guards, guards
+posted in the towers. Mounted patrols came later, with the two clans' patrols (`ClanPatrols`).*
 
 ## Patch 8: the forge (ar_heads, ar_steel, ar_heirloom, ar_suit)
 

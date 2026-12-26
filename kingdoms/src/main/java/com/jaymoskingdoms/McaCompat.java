@@ -1133,6 +1133,10 @@ public final class McaCompat {
 			// a drummer with its bones in its hands goes for no one (Drummers)
 			return false;
 		}
+		if (ClanPatrols.lying(guard)) {
+			// one of a clan's men lying in wait by a road keeps still till his patrol springs (ClanPatrols)
+			return false;
+		}
 		if (NobleTyrants.spares(guard, target)) {
 			// (Andy's noble tyrant, q22) his men never strike a woman or the unarmed
 			return false;
@@ -1199,6 +1203,10 @@ public final class McaCompat {
 		if (target instanceof Worker other && (other.role() == Folk.GUARD || other.role() == Folk.ARCHER) && other.factionId() >= 0 && other.factionId() != faction
 			&& Relations.between(server, faction, other.factionId()) == Relation.WAR) {
 			// (0.7.295) a realm's at war: its guards, archers and soldiers, villagers now as its own are
+			return true;
+		}
+		if (ClanPatrols.foe(guard, target)) {
+			// the two Blossom clans' patrols, met on the road
 			return true;
 		}
 		if (Pedlars.wanderer(target)) {
