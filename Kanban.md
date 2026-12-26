@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:22). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,6 +20,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 💻 Odysseus · #4241 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
