@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -29,7 +29,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
+- [ ] #4185 The Solmeri take up polearms, javelins and rocks (Powers, Kingdoms, 2026-12-26)
 - [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
 - [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
@@ -87,9 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4104 Solmeri blood: lodestones (Powers, Kingdoms, 2026-12-24)
 - [ ] #4102 Perfect dodges pay back stamina, and an optional health bar for the locked foe (Powers, 2026-12-24)
 - [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
-- [ ] #4100 Solmeri blood never takes a power (Powers, Kingdoms, 2026-12-24)
-- [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
-- …and 1670 older ones.
+- …and 1672 older ones.
 
 ## Health
 
