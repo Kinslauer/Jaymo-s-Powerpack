@@ -161,7 +161,8 @@ public final class SkyPlanets {
 			return;
 		}
 		double aspect = width / (double)height;
-		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
+		Vec3[] axes = com.jaymospowers.client.power.zfighter.pod.ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()), partial);
+		Vec3 forward = vec(camera.forwardVector()), left = axes[0], up = axes[1];
 		for (int world = 0; world < Charts.WORLDS; world++) {
 			if ((read & 1 << world) == 0 || SEEN[world] <= 0.0F) {
 				continue;

@@ -19471,3 +19471,101 @@ Not tested in game.
 - Arrows and thrown things fly flatter the nearer the world is.
 - **When it ends:** pushed away, everything comes down gently over half a minute. Broken, it all drops at once.
 - `Adrift` steers them on the server, no more than 64 for each player there. Built; not played.
+
+## 0.38.72 (2026-12-26): Under a falling world, you get lighter, and near the end it lifts you (#4201)
+
+- **From the third day** you jump higher and land softer, more so as it comes nearer.
+- **In the last four minutes** it surges every half minute or so: a low rising sound, then you're lifted off the ground for
+  three or four seconds. A roof stops you. Hold sneak on the ground as it comes and you hold on.
+- **Gravity users keep their own weight**, and so does everyone in an Immense Field.
+- **Dunna of the Farwatch** may stand in one of our towns on the last day. Everything within 24 blocks of them stays down.
+- `Footing` (you), `FarwatchMeetings.stand` (Dunna; operators: `/farwatch fall dunna`, then stand in a town past
+  `/incursion near 75`). Built; not played.
+
+## 0.38.73 (2026-12-26): Pods drift, lean and kick (space travel, part 1) (#4203)
+
+- **Drift**: a pod now has a way of its own apart from its nose. Hold forward for the engine; let go and it keeps sliding, so
+  you can turn round and shoot behind you. Back brakes to a dead stop. A new slide key (left Alt, rebindable, "Ship slide")
+  holds the slide with the engine key still down.
+- **Weight**: the nose swings up to speed and eases onto where you look, quickest at about half of cruise and slowest flat
+  out. The pod tilts up and down with its nose and leans into turns, with whoever sits in it, for everyone watching too.
+- **Boost lights at once**, with a roar and a shove: about full speed in a quarter of a second instead of two. It takes a
+  little of the boost bar to light. Let go of everything after it and the extra speed fades over about ten seconds.
+- **On the glass**: a ring where the nose points, a cross where you're sliding, and "engine off" by the speed bar.
+- The climb flies the same way, except that the air ends a slide sooner. Autopilot, the Maw, throws, docking, stripping a
+  wreck and raiders' aim all go by the new way of flying; another world's air now glances you off instead of turning you.
+- Before, a pod cruised by itself with no key held: now it takes forward (or the autopilot).
+- `pod/ShipHandling` (the numbers, no Minecraft in it, run on its own to tune), `PodSpace`, `PodClimb`, `PodEntity#tilt`,
+  `client/.../pod/PodLean`, `FlightClient`. Plan and Andy's picks: `docs/Space-Travel-Plan.md`.
+- Built; not played.
+
+## 0.38.74 (2026-12-26): Under a falling world, the ground tears loose and gathers overhead (#4202)
+
+- **From the second day**, out in the wild near you, flowers, grass, leaves and snow lift off. **From the third**, sand and
+  gravel. **On the last day** pieces of earth and stone tear out, and the holes stay.
+- **They gather.** From the third day whatever is up is drawn together, and grows into masses as big as a small house (160
+  blocks) hanging over the land. Hitting one knocks blocks off.
+- **When it ends:** pushed away, they settle over half a minute. Broken, they drop, hurt whoever is under them, and lie where
+  they fell. Over a town they break up instead.
+- **Left alone:** towns and the land round them, crops, anywhere near a bed, trees, and spots with water or anything built by
+  them. With mob griefing off, no ground tears up.
+- `Upheaval` picks the spots, `Clump` is what's up (saved with the land), client `ClumpRenderer` draws it. Built; not played.
+
+## 0.38.75 (2026-12-26): Under a falling world, globes of water rise off ponds and rivers (#4204)
+
+- **From the second day**, wobbling globes of water come up off any open water near you and hang over the land, higher as the
+  world comes nearer. They run together when they touch, up to about two and a half blocks across.
+- **They burst** on whatever they hit: a wall, a tree, torn-up ground, a creature or you. Whoever is there gets wet and stops
+  burning, and fires under them go out. Hit one and it bursts.
+- The pond itself stays as it was. When it ends they sink or drop, and burst.
+- `Globe`, client `GlobeRenderer`. At most ten round each player, never saved. Built; not played.
+
+## 0.38.76 (2026-12-26): On the last day under a falling world, it can take people (#4205)
+
+- **Villagers go in and stay in.** Somebody caught out of doors grabs a fence, a wall, a tree or a neighbour, and may be
+  pulled off it. Then they drift up for ten to twenty seconds, the pull loses them, and they fall. That can kill them.
+- **You can catch them:** stand under them as they come down, or reach them on their way up while they're still low.
+- It takes hold far more often as it surges in the last four minutes. At most three people for each player there at once.
+- Children, rulers, companions and anyone in the middle of a tale are never taken. Near Dunna, or in an Immense Field, nobody is.
+- `Swept` (Powers) and `UpfallFolk` (Kingdoms). Built; not played. Operators: `/incursion near 97` in a village.
+
+## 0.38.77 (2026-12-26): Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (#4206)
+
+- **From the seat**: the frame covers about a tenth of the view instead of a quarter, a thin brass-edged one that leans with the
+  ship and swings after your look as the nose comes round. The view leans into turns too.
+- **From behind** (the game's own view key): the camera hangs eight blocks back, trails when the ship darts and falls five
+  blocks further back as the boost burns.
+- **Speed**: boost widens the view, with a jolt as it lights (the game's FOV Effects slider counts), shakes it a little, and
+  draws the dust out into long streaks.
+- **Sound**: the works tick over while a ship is under way, the engine burns when it pushes, and boost roars over it. All made
+  for this (`tools/gen_ship_sounds.py`). Others hear it from the ship. Its fire is drawn out of the bell, longer on boost, none
+  with the engine cut.
+- **The bars** (speed, boost, shield, hull) moved to the dock right of the hotbar, where they were half hidden behind it, and
+  the keys are a short list at the left for the first 25 seconds of a flight.
+- **Setting**: "Ship lean and shake" in Settings, camera and motion, from off to 150%. Reduced motion turns it off too.
+- `client/.../pod/ShipView`, `ShipEngine`, `FlightClient#canopy`, `pod/ShipSounds`, `ZFighterShipCameraMixin`.
+- Cost: one map of loaded ships ticked, three loops a ship under way, at most two spikes of fire a ship (one in low-end mode).
+- Built; not played.
+
+## 0.38.78 (2026-12-26): Fly anywhere, land by hand (space travel, part 3) (#4207)
+
+- **Any world**: a trip no longer ends at the world you picked. Fly into any world you can see, turn back, stop, or fly back up
+  out of a sky without landing and go on to another. The star map only sets the course. Out in space, look at a world and press
+  the autopilot key: it becomes the course and the autopilot takes you there.
+- **Landing**: flying into a world by hand brings you out at the top of its sky, nose down, and you fly the pod down onto any
+  spot. Jump rises, sneak sinks (gently near the ground), and with no key held it hovers level. Too fast and it's a hard landing.
+  Water won't hold it. The autopilot key finds flat ground under you and lands by itself. Home is the part of home under where
+  you flew in. Cinder has a roof, so it still lands you itself, and leaving it no longer catches on that roof.
+- **Fuel**: only lifting off (1 to 4, by the world's weight) and boosting (one for each 20 seconds) burn it. Cruising is free.
+  A return stage is now a spare: it lifts a pod with a dry tank off a far world. The Kick Stage saves a fifth of both.
+- **Fuel from the sun**: fly near it and the tank fills, quicker the closer, while the hull heats. Too hot and the hull goes.
+- **Worlds that won't have you** (gone, closed, asking a finer fuel) throw the pod off and say why. A shot-down pod now limps to
+  the nearest world. The Patrol's three posts are all out there at once.
+- Trips no longer need the way's length in fuel; the way's length still shows on the star map.
+- `PodSpace` (deep space's own coordinates now), `PodClimb`, `ZFighterPodTrip#beginArrival`, `ZFighterSpace#LIFTS`.
+- Built; not played.
+
+## 0.38.79 (2026-12-26): Solmeri don't throw the very moment a fight starts (#4209)
+
+- One in some dozens drew its arm back in the same instant it first kept off from you. They now always take at least a moment.
+- This also made a game test fail now and then.

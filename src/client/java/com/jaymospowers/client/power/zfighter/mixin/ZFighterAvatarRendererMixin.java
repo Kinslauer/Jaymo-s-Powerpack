@@ -2,6 +2,8 @@ package com.jaymospowers.client.power.zfighter.mixin;
 
 import com.jaymospowers.client.power.zfighter.ZFighterPowerClient;
 import com.jaymospowers.client.power.zfighter.ZFighterVerdantLook;
+import com.jaymospowers.client.power.zfighter.pod.PodLean;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
@@ -13,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A flying Z Fighter's pose goes on his render state; a fused body's skin is both of theirs; a Verdant's is painted green (in first person too). */
+/** A flying Z Fighter's pose goes on his render state; a fused body's skin is both of theirs; a Verdant's is painted green (in first person too). A pod's rider leans with it. */
 @Mixin(AvatarRenderer.class)
 abstract class ZFighterAvatarRendererMixin {
 	@Inject(
@@ -21,6 +23,14 @@ abstract class ZFighterAvatarRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$zfighterFlight(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		ZFighterPowerClient.extract(entity, state, partialTicks);
+		PodLean.extract(entity, state, partialTicks);
+	}
+
+	@Inject(
+		method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+		at = @At("HEAD"))
+	private void jaymospowers$podLean(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+		PodLean.rotate(state, poseStack);
 	}
 
 	@Inject(

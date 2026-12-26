@@ -84,7 +84,7 @@
   "screen.jaymospowers.zfighter_space.fuel": "Fuel %1$s/%2$s",
   "screen.jaymospowers.zfighter_space.you_are_here": "You are here",
   "screen.jaymospowers.zfighter_space.short": "Needs %1$s more fuel",
-  "screen.jaymospowers.zfighter_space.burns": "The trip burns %1$s fuel; the pod holds %2$s.",
+  "screen.jaymospowers.zfighter_space.burns": "Lifting off burns %1$s fuel; the pod holds %2$s.",
   "screen.jaymospowers.zfighter_space.launch": "Launch to %1$s",
   "screen.jaymospowers.zfighter_space.mission_open": "Mission: not begun",
   "screen.jaymospowers.zfighter_flight": "Flight",

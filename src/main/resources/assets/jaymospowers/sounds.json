@@ -5457,5 +5457,37 @@
 				"preload": true
 			}
 		]
+	},
+	"ship.hum": {
+		"subtitle": "subtitles.jaymospowers.ship.hum",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/hum"
+			}
+		]
+	},
+	"ship.burn": {
+		"subtitle": "subtitles.jaymospowers.ship.burn",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/burn"
+			}
+		]
+	},
+	"ship.roar": {
+		"subtitle": "subtitles.jaymospowers.ship.boost",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/roar"
+			}
+		]
+	},
+	"ship.light": {
+		"subtitle": "subtitles.jaymospowers.ship.boost",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/light"
+			}
+		]
 	}
 }

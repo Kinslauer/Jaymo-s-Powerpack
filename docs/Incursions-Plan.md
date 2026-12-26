@@ -70,3 +70,7 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    Dunna holds a whole street down.
    - Built: the pull's clock, and rising drops, dust and rain (client `RisingDrops`).
    - Built: things and small animals adrift, by weight, drawing together; flatter shots (`Adrift`).
+   - Built: you, lighter and then surges (`Footing`); Dunna in a town (`FarwatchMeetings.stand`).
+   - Built: ground tearing loose (`Upheaval`) and gathering into masses of up to 160 blocks (`Clump`).
+   - Built: globes of water (`Globe`).
+   - Built: people taking cover, holding on and carried off (`Swept`; Kingdoms `UpfallFolk`).

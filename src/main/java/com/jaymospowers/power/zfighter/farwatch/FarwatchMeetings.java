@@ -1,10 +1,13 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.incursion.Blows;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.incursion.Upfall;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -37,6 +40,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>At a falling world.</b> Half the time, one to three of them are there from when it closes in: off its face in deep
  * space, hitting it, or, once you've come down on it, beside you in the streets. Some of them do more than hit it: Dunna, Halla
  * and Sissel each slow it, Oskar winds it back once, and Ondric can stop it dead, which he has the strength for twice more.</li>
+ * <li><b>Holding a street down.</b> On the last day of a fall on our own world, Dunna may stand in a town with someone, and
+ * everything round them keeps its weight ({@link #steadies}).</li>
  * </ul>
  * Whoever dies there is dead, and some of them die whether you see it or not.
  */
@@ -65,6 +70,12 @@ public final class FarwatchMeetings {
 	private static final float DIES_LOST = 0.3F, DIES_ALONE = 0.1F;
 	/** On the ground: how far they look for a foe, how near they keep to you, and past where they catch you up at once. */
 	private static final double LOOKS = 28.0, KEEPS = 9.0, LOST = 48.0;
+
+	/** How often Dunna comes for the last day, if they weren't there already; how far they keep things down round them, how near
+	 * somebody has to stay, and how often a town is looked for (blocks; ticks). */
+	private static final float DUNNA_COMES = 1.0F / 3.0F;
+	private static final double STEADIES = 24.0, STANDS = 72.0;
+	private static final int TOWN_EVERY = 100;
 
 	/** Those at the world that's falling now, and how much longer Ondric is holding it (ticks). */
 	record Fall(List<String> there, int held, boolean wound) {
@@ -238,6 +249,47 @@ public final class FarwatchMeetings {
 		HAILED.clear();
 	}
 
+	/** The last day of a fall begins: Dunna may come, for all that they hate an open sky. */
+	public static void lastDay(MinecraftServer server) {
+		Fall fall = at(server);
+		if (Incursion.state(server).target() != SpaceFlight.HOME || fall.has(Farwatch.Who.DUNNA) || !Farwatch.free(server).contains(Farwatch.Who.DUNNA)
+			|| server.overworld().getRandom().nextFloat() >= DUNNA_COMES) {
+			return;
+		}
+		List<String> there = new ArrayList<>(fall.there());
+		there.add(Farwatch.Who.DUNNA.key());
+		server.overworld().setAttached(FALL, new Fall(List.copyOf(there), fall.held(), fall.wound()));
+	}
+
+	/** Whether Dunna is near enough to {@code at} to keep everything there on the ground. */
+	public static boolean steadies(ServerLevel level, Vec3 at) {
+		PathfinderMob dunna = Farwatch.ABOUT.get(Farwatch.Who.DUNNA);
+		return dunna != null && dunna.isAlive() && dunna.level() == level && dunna.distanceToSqr(at) < STEADIES * STEADIES;
+	}
+
+	/** Dunna in a town of ours with somebody, the last day of a fall. False when they've no call to be there. */
+	private static boolean stand(ServerLevel home, Incursion.State state, @Nullable PathfinderMob mob, int now) {
+		if (state.target() != SpaceFlight.HOME || state.near() < Upfall.Stage.FOLK.from()) {
+			return false;
+		}
+		if (mob != null && mob.level() == home) {
+			if (now % 20 == 0) {
+				home.sendParticles(MagicFx.wisp(0x8A6CFF, 1.3F), true, false, mob.getX(), mob.getY() + 0.2, mob.getZ(), 16, STEADIES * 0.3, 0.1, STEADIES * 0.3, 0.0);
+			}
+			return home.players().stream().anyMatch(p -> p.isAlive() && p.distanceTo(mob) < STANDS);
+		}
+		if (now % TOWN_EVERY == 0) {
+			for (ServerPlayer player : home.players()) {
+				if (player.isAlive() && !player.isSpectator() && player.onGround() && Upfall.reaches(home, player.getY())
+					&& ZFighterKingdoms.protectedLand(home, player.blockPosition(), 0.0)) {
+					street(home, player, Farwatch.Who.DUNNA, null, now);
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** How fast it falls with them there (1 its own pace, 0 held), over the next {@code ticks}. */
 	public static double pace(MinecraftServer server, float near, int ticks) {
 		Fall fall = at(server);
@@ -329,6 +381,10 @@ public final class FarwatchMeetings {
 				continue;
 			}
 			PathfinderMob mob = Farwatch.ABOUT.get(who);
+			if (who == Farwatch.Who.DUNNA && landed == null && !seen && stand(server.overworld(), state, mob, now)) {
+				i++;
+				continue;
+			}
 			ServerLevel wanted = landed != null ? city : seen ? space : null;
 			if (mob != null && mob.level() != wanted) {
 				mob.discard();

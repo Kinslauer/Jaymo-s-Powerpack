@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * (0.18.49, Andy) Draws a {@link PodEntity} from {@link PodModel}: only the pieces whose slots are filled, turned to its
- * heading. A damaged fin is drawn bent out {@link #BEND} degrees about its foot, a damaged canopy as its lower step only,
+ * heading, tilted and leaning as it flies ({@link PodLean}). A damaged fin is drawn bent out {@link #BEND} degrees about its foot, a damaged canopy as its lower step only,
  * a damaged plate with its dark gash. (0.18.51) A finished pod's beacon lamp is drawn full bright, and each mend grade adds a
  * brass band to the keel's corner posts. (Parts are drawn by pose, not by moving the shared model parts, since the draw is
  * queued and made later.)
@@ -33,6 +33,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	static final float HINGE_UP = 24.0F, HINGE_Z = -2.0F;
 	/** Where each fin bends from (pixels, model space: x, up, z): the engine pods' inner lower edges, the tail fin's foot. */
 	private static final float[][] FIN_ROOTS = {{-12.0F, 6.0F, 0.0F}, {12.0F, 6.0F, 0.0F}, {0.0F, 19.0F, -16.0F}};
+	/** The mouth of the engine's bell (pixels: up, z), where its fire comes out. */
+	private static final float BELL_UP = 11.0F, BELL_Z = -24.0F;
 	private static final String[] FINS = {"fin_l", "fin_r", "fin_b"};
 	private static final String[] PLATES = {"plate_f", "plate_r", "plate_b", "plate_l"};
 	/** Where a module sits (pixels, model space: x, up, z), by socket: on top of the engine pods, then either side of the tail fin. */
@@ -41,6 +43,10 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	public static class State extends EntityRenderState {
 		float yaw;
+		/** Its nose down, and its left side down (degrees). */
+		float pitch, bank;
+		/** How hard its fire burns (0 to 2), and the time, for its shaking. */
+		float fire, time;
 		int filled;
 		int damaged;
 		boolean finished;
@@ -64,13 +70,17 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	protected AABB getBoundingBoxForCulling(PodEntity entity, float partialTicks) {
 		// the engine pods, nose and thruster reach past its box
-		return entity.getBoundingBox().inflate(0.6, 0.2, 0.6);
+		return entity.getBoundingBox().inflate(1.2, 1.2, 1.2);
 	}
 
 	@Override
 	public void extractRenderState(PodEntity entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.yaw = entity.getYRot(partialTicks);
+		state.pitch = entity.getXRot(partialTicks);
+		state.bank = entity.bank(partialTicks);
+		state.fire = entity.fire(partialTicks);
+		state.time = entity.tickCount + partialTicks;
 		state.filled = entity.filled();
 		state.damaged = entity.damagedMask();
 		state.finished = entity.finished();
@@ -86,7 +96,13 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
-		poseStack.rotateDegrees(Axis.YP, -state.yaw);
+		PodLean.pod(poseStack, state.yaw, state.pitch, state.bank);
+		if (state.fire > 0.0F && (state.filled & PodPart.BELL.bit(0)) != 0) {
+			poseStack.pushPose();
+			poseStack.translate(0.0F, BELL_UP / 16.0F, BELL_Z / 16.0F);
+			ShipEngine.flame(collector, poseStack, state.fire, state.time);
+			poseStack.popPose();
+		}
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		RenderType solid = RenderTypes.entityCutout(PodModel.TEXTURE);
 		RenderType glass = RenderTypes.entityTranslucent(PodModel.TEXTURE);

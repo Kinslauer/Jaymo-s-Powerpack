@@ -9,6 +9,7 @@ import com.jaymospowers.client.MotionSettings;
 import com.jaymospowers.client.PickupSettings;
 import com.jaymospowers.client.PowerControls;
 import com.jaymospowers.client.ScreenShake;
+import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.client.TextureLook;
 import com.jaymospowers.client.UiLook;
 import com.jaymospowers.client.blood.BloodSettings;
@@ -47,6 +48,7 @@ import net.minecraft.network.chat.Component;
 final class SettingsCatalog {
 	/** The screen shake strengths to step through (percent, as {@code /shake} takes them). */
 	static final int[] SHAKE = {0, 25, 50, 75, 100, 150, 200};
+	static final int[] SWAY = {0, 25, 50, 75, 100, 125, 150};
 	/** The blood amount's and stain opacity's steps here (percent; Video Settings has them as sliders). */
 	static final int[] BLOOD = {0, 25, 50, 75, 100, 125, 150, 175, 200};
 	static final int[] OPACITY = {30, 40, 50, 60, 70, 80, 90, 100};
@@ -139,6 +141,7 @@ final class SettingsCatalog {
 		flashes("motion");
 		toggle("motion", "screen_motion", com.jaymospowers.client.ui.ScreenMotion::on, com.jaymospowers.client.ui.ScreenMotion::set);
 		shake("motion");
+		shipSway("motion");
 		choice("motion", "hit_reactions", new String[] {"none", "light", "normal", "strong"}, () -> nearest(REACTIONS, MotionSettings.reactionScale()),
 			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
 		toggle("motion", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
@@ -283,6 +286,17 @@ final class SettingsCatalog {
 			}
 			return out;
 		}, () -> nearest(toFloats(SHAKE), ScreenShake.percent()), i -> ScreenShake.setPercent(SHAKE[i]), ALWAYS, false);
+	}
+
+	/** How much the view leans and shakes while you fly a ship (Andy, 2026-12-26: "a slider for how much", down to none). */
+	private static void shipSway(String section) {
+		MenuTabs.setting(section(section), t("ship_sway"), t("ship_sway.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : SWAY) {
+				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(SWAY), ShipView.percent()), i -> ShipView.setPercent(SWAY[i]), ALWAYS, false);
 	}
 
 	/** Colour-blind colours (Andy's pick b4, 2026-12-19): the wounds panel's and the fight's, one switch ({@link WoundColours}). */

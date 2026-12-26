@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.incursion;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.gravity.GravityTrainingField;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -19,7 +20,8 @@ import org.jspecify.annotations.Nullable;
  * pulling lighter things off the ground and into each other, but starting with water/dust particles"). As the other world
  * comes, its pull beats the ground's, for the lightest things first ({@link Stage}). This says how far on that is, on both
  * sides; what each stage does is done elsewhere
- * (things and small animals: {@link Adrift}).
+ * (things and small animals: {@link Adrift}; you: {@link Footing}; the ground: {@link Upheaval}; water: {@link Globe};
+ * people: {@link Swept}).
  * <ul>
  * <li>Only on the world being fallen on, and in a stacked world only in the Overworld's own band ({@link #reaches}).</li>
  * <li>When it ends (Andy: "It depends how you win"): a world pushed away lets go gently over {@link #SETTLE}; one broken, or
@@ -50,6 +52,11 @@ public final class Upfall {
 
 		Stage(float from) {
 			this.from = from;
+		}
+
+		/** How much of its way the other world has come when this begins (0-1). */
+		public float from() {
+			return this.from;
 		}
 
 		static Stage at(float near) {
@@ -105,11 +112,18 @@ public final class Upfall {
 	static void init() {
 		// (loading the class registers the particles)
 		Adrift.init();
+		Upheaval.init();
+		Globe.init();
+		Swept.init();
 	}
 
 	static void forget() {
 		server = Ease.DONE;
 		Adrift.forget();
+		Footing.forget();
+		Upheaval.forget();
+		Globe.forget();
+		Swept.forget();
 	}
 
 	/** The pull on {@code level}, or null where there is none. */
@@ -127,9 +141,9 @@ public final class Upfall {
 		return level.dimension() != Level.OVERWORLD || Stacked.realm(level, y) == Level.OVERWORLD;
 	}
 
-	/** (Server) Whether something keeps the ground's own pull at {@code at}: an Immense Field. */
+	/** (Server) Whether something keeps the ground's own pull at {@code at}: an Immense Field, or Dunna of the Farwatch. */
 	static boolean held(ServerLevel level, Vec3 at) {
-		return GravityTrainingField.holds(level, at);
+		return GravityTrainingField.holds(level, at) || FarwatchMeetings.steadies(level, at);
 	}
 
 	/** What share of its fall a shot keeps on {@code level}: arrows and thrown things fly flatter as the pull grows. */
@@ -155,6 +169,10 @@ public final class Upfall {
 	static void tick(MinecraftServer running) {
 		server = server.on();
 		Adrift.tick(running);
+		Footing.tick(running);
+		Upheaval.tick(running);
+		Globe.tick(running);
+		Swept.tick(running);
 	}
 
 	/** (Client, every tick the game runs) A little less of it left. */
