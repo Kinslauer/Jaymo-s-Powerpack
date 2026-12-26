@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:19). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
 - [ ] #4191 Epic Knights' heavy weapons fight as what they are (Powers, Kingdoms, 2026-12-26)
 - [ ] #4190 The realms put on the new armour (Kingdoms, 2026-12-26)
 - [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4112 Solmere whole, planets swell on approach, higher atmosphere, no flicker on planets (Powers, 2026-12-25)
 - [ ] #4111 Talking to someone with nothing to say but goodbye no longer crashes the game (Kingdoms, 2026-12-25)
 - [ ] #4108 the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (Powers, Kingdoms, 2026-12-24)
-- [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
-- …and 1619 older ones.
+- …and 1620 older ones.
 
 ## Health
 
