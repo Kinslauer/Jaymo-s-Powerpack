@@ -206,6 +206,10 @@ final class SkillScreen extends Screen {
 					HintLinks.Link link = HintLinks.take(HintLinks.Page.SKILLS);
 					if (link != null && link.target() != null) {
 						aim(minecraft.player, link.target());
+						if (classTab && ClassLevelPage.open(ClassTreeTab.which)) {
+							page0();
+							continue;
+						}
 					}
 					minecraft.gui.setScreen(new SkillScreen());
 				}
@@ -511,6 +515,10 @@ final class SkillScreen extends Screen {
 	}
 
 	private void page(int page) {
+		if (page == 3 && ClassLevelPage.open(ClassTreeTab.which)) {
+			// (Andy's leveling picks) the class trees are in Powers' leveling window now
+			return;
+		}
 		if (page == 1 && attributesOwnPage() && !this.attributesPage) {
 			// Attributes is the H menu's own page now
 			this.minecraft.gui.setScreen(attributes());

@@ -25,6 +25,9 @@ import org.jspecify.annotations.Nullable;
  * Click a tile to see it, click it again to learn a rank. With a second class, the foot's button shows its tree instead.
  * (Andy's menu picks, 2026-12-03) A tile's whole text is its hover box; the left panel keeps only the picked one's name
  * and whether it can be learnt.
+ *
+ * <p>With Jaymo's Powers in the pack the tree is drawn in its leveling window instead ({@link ClassLevelPage}: Andy's leveling
+ * picks, "the same window with today's class tree inside"), and the K screen's class tab opens that.
  */
 final class ClassTreeTab {
 	static final int TILE = 24, GAP_X = 28, GAP_Y = 14, SIDE = 150;
@@ -108,8 +111,29 @@ final class ClassTreeTab {
 		if (Classes.second(player) == cls) {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.second"), left + 10, top + 54, SIDE - 20, 3, 10, Ui.DIM, false);
 		}
+		ClassTrees.Node picked = picked();
+		if (picked != null) {
+			// the picked perk on the left: its name, and whether it can be learnt (the rest is its hover box)
+			List<Component> lines = lines(player, picked, cls);
+			Component state = lines.getLast();
+			Ui.rule(g, left + 10, left + SIDE - 10, top + 88);
+			Ui.line(g, font, Component.translatable(picked.nameKey()), left + 10, top + 93, SIDE - 20, colour(cls));
+			Ui.wrapped(g, font, state, left + 10, top + 105, SIDE - 20, 4, Ui.LINE, state.getStyle().getColor() == null ? Ui.DIM
+				: 0xFF000000 | state.getStyle().getColor().getValue(), false);
+		}
+		tree(g, font, player, cls, sideR, top, right, bottom, mouseX, mouseY);
+	}
+
+	/** The picked perk, or null. */
+	static ClassTrees.@Nullable Node picked() {
+		return selected == null ? null : ClassTrees.node(selected);
+	}
+
+	/** The tree alone, in the area given, with the hover box of the perk under the mouse. */
+	static void tree(GuiGraphicsExtractor g, Font font, Player player, PlayerClass cls, int areaL, int top, int right, int bottom, int mouseX, int mouseY) {
+		Skills.Progress p = Skills.of(player);
 		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
-		int areaL = sideR, areaW = right - sideR, wide = widest(tree);
+		int areaW = right - areaL, wide = widest(tree);
 		ClassTrees.Node hovered = null;
 		if (tree.isEmpty()) {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.empty"), areaL + 12, top + 12, areaW - 24, 4, 10, Ui.DIM, false);
@@ -137,7 +161,7 @@ final class ClassTreeTab {
 			int x = tileX(n, areaL, areaW, wide), y = tileY(n, top);
 			int rank = ClassTrees.rank(p, n);
 			String why = ClassTrees.blocked(player, n);
-			boolean over = Ui.over(mouseX, mouseY, x, y, TILE, TILE) && mouseY >= top && mouseY < bottom;
+			boolean over = Ui.over(mouseX, mouseY, x, y, TILE, TILE) && mouseX >= areaL && mouseX < right && mouseY >= top && mouseY < bottom;
 			if (over) {
 				hovered = n;
 			}
@@ -170,16 +194,6 @@ final class ClassTreeTab {
 			schoolPoints(g, font, player, areaL, areaW, wide, top);
 		}
 		g.disableScissor();
-		ClassTrees.Node picked = selected == null ? null : ClassTrees.node(selected);
-		if (picked != null) {
-			// the picked perk on the left: its name, and whether it can be learnt (the rest is its hover box)
-			List<Component> lines = lines(player, picked, cls);
-			Component state = lines.getLast();
-			Ui.rule(g, left + 10, left + SIDE - 10, top + 88);
-			Ui.line(g, font, Component.translatable(picked.nameKey()), left + 10, top + 93, SIDE - 20, colour(cls));
-			Ui.wrapped(g, font, state, left + 10, top + 105, SIDE - 20, 4, Ui.LINE, state.getStyle().getColor() == null ? Ui.DIM
-				: 0xFF000000 | state.getStyle().getColor().getValue(), false);
-		}
 		if (hovered != null) {
 			Ui.hover(g, font, Component.translatable(hovered.nameKey()), lines(player, hovered, cls), mouseX, mouseY);
 		}
@@ -200,7 +214,7 @@ final class ClassTreeTab {
 	}
 
 	/** A perk's hover text: what it does, its rank, cost and level, what it needs and joins, and why it can't be learned yet. */
-	private static List<Component> lines(Player player, ClassTrees.Node n, PlayerClass cls) {
+	static List<Component> lines(Player player, ClassTrees.Node n, PlayerClass cls) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable(n.descKey()).withColor(Ui.TEXT));
 		lines.add(Component.translatable("gui.jaymoskingdoms.classtree.rank", ClassTrees.rank(Skills.of(player), n), n.maxRank()).withColor(Ui.DIM));
@@ -247,19 +261,21 @@ final class ClassTreeTab {
 	/** A click on the tab: a tile is picked, a picked one learned. True if it was used. */
 	static boolean click(Player player, double mouseX, double mouseY, int left, int top, int right, int bottom) {
 		PlayerClass cls = shown(player);
-		if (cls == null || mouseX < left + SIDE || mouseY < top || mouseY >= bottom) {
+		return cls != null && clickTree(player, cls, mouseX, mouseY, left + SIDE, top, right, bottom);
+	}
+
+	/** The same, on the tree alone. */
+	static boolean clickTree(Player player, PlayerClass cls, double mouseX, double mouseY, int areaL, int top, int right, int bottom) {
+		if (mouseX < areaL || mouseX >= right || mouseY < top || mouseY >= bottom) {
 			return false;
 		}
-		int areaL = left + SIDE, areaW = right - areaL;
+		int areaW = right - areaL;
 		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
 		int wide = widest(tree);
 		for (ClassTrees.Node n : tree) {
 			if (Ui.over((int) mouseX, (int) mouseY, tileX(n, areaL, areaW, wide), tileY(n, top), TILE, TILE)) {
 				if (n.key().equals(selected)) {
-					if (ClassTrees.blocked(player, n) == null) {
-						ClientPlayNetworking.send(new ClassTrees.Spend(n.key()));
-						Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-					}
+					learnSelected();
 				} else {
 					selected = n.key();
 				}
@@ -276,6 +292,14 @@ final class ClassTreeTab {
 		ClassTrees.Node n = selected == null ? null : ClassTrees.node(selected);
 		if (player != null && n != null && ClassTrees.blocked(player, n) == null) {
 			ClientPlayNetworking.send(new ClassTrees.Spend(n.key()));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		}
+	}
+
+	/** Shows the first (0) or second (1) class's tree, from its top with nothing picked if it was the other's. */
+	static void show(int one) {
+		if (which != one) {
+			flip();
 		}
 	}
 
