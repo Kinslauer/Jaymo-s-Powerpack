@@ -69,3 +69,4 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    half a minute, broken everything drops; people take cover but it can kill them; Gravity holders stand against it, and
    Dunna holds a whole street down.
    - Built: the pull's clock, and rising drops, dust and rain (client `RisingDrops`).
+   - Built: things and small animals adrift, by weight, drawing together; flatter shots (`Adrift`).

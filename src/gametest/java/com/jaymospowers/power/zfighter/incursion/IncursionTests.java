@@ -139,7 +139,7 @@ public final class IncursionTests {
 			final Upfall.Pull gentle = Upfall.on(level);
 			check(helper, gentle != null && gentle.left() > 0.9F && gentle.has(Upfall.Stage.GATHERING), "pushed away, it should let go gently, was %s", gentle);
 			for (int i = 0; i < Upfall.SETTLE; i++) {
-				Upfall.tick();
+				Upfall.tick(level.getServer());
 			}
 			check(helper, Upfall.on(level) == null, "it should have let go by then");
 			Upfall.over(state, true);
@@ -148,6 +148,45 @@ public final class IncursionTests {
 			Upfall.forget();
 		}
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 120)
+	public void liftsByWeightLightestFirst(final GameTestHelper helper) {
+		helper.setBlock(4, 0, 4, net.minecraft.world.level.block.Blocks.STONE);
+		final var chicken = helper.spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, new Vec3(4.5, 1.0, 4.5), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		final var sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new Vec3(4.5, 1.0, 4.5), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		final var feather = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), chicken.getX(), chicken.getY(), chicken.getZ(),
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+		final var anvil = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), chicken.getX(), chicken.getY(), chicken.getZ(),
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ANVIL));
+		for (final net.minecraft.world.entity.Entity entity : new net.minecraft.world.entity.Entity[] {chicken, sheep, feather, anvil}) {
+			entity.setOnGround(true);
+		}
+		final Upfall.Pull first = new Upfall.Pull(0.1F, 1.0F), second = new Upfall.Pull(0.3F, 1.0F), third = new Upfall.Pull(0.74F, 1.0F), last = new Upfall.Pull(1.0F, 1.0F);
+		check(helper, !Adrift.carries(feather, first), "a feather shouldn't lift on the first day");
+		check(helper, Adrift.carries(feather, second), "a feather should lift on the second day");
+		check(helper, !Adrift.carries(chicken, second) && !Adrift.carries(anvil, second), "a chicken or an anvil shouldn't yet");
+		check(helper, Adrift.carries(chicken, third), "a chicken should lift by the end of the third day");
+		check(helper, !Adrift.carries(sheep, last), "a sheep should never lift");
+		check(helper, Adrift.hangs(chicken, last) > Adrift.hangs(chicken, third), "it should hang higher as the world comes nearer");
+		check(helper, Adrift.hangs(feather, last) <= Adrift.REACH, "dropped things should stay in reach");
+		sheep.discard();
+		anvil.discard();
+		feather.discard();
+		// up it goes, and down again once let go of
+		final double from = chicken.getY();
+		Adrift.lift(chicken);
+		helper.onEachTick(() -> {
+			if (chicken.isNoGravity()) {
+				Adrift.steer(helper.getLevel(), chicken, last, java.util.List.of(chicken));
+			}
+		});
+		helper.runAfterDelay(60, () -> {
+			check(helper, chicken.getY() > from + 1.0, "the chicken should be well up, is %s over where it stood", chicken.getY() - from);
+			Adrift.drop(chicken);
+			check(helper, !chicken.isNoGravity() && !chicken.entityTags().contains(Adrift.TAG), "let go of, its weight should be back");
+			helper.succeed();
+		});
 	}
 
 	@GameTest
