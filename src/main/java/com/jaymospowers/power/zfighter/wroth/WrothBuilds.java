@@ -501,9 +501,10 @@ final class WrothBuilds {
 		p.put(2, 0, 0, "water_cauldron[level=2]").put(-2, 0, 1, "barrel[facing=up]");
 	}
 
-	/** Three of Kitchen's drying racks round a smoking pot. */
+	/** Three of Kitchen's drying racks and a smoker. */
 	private static void racks(WrothPlan p, boolean human) {
 		p.put(-1, 0, -1, "jaymoskitchen:drying_rack[facing=north]").put(1, 0, -1, "jaymoskitchen:drying_rack[facing=north]").put(0, 0, 1, "jaymoskitchen:drying_rack[facing=north]");
+		p.put(0, 0, -1, "smoker[facing=south,lit=true]");
 		p.put(-2, 0, 1, human ? "barrel[facing=up]" : "decorated_pot").put(2, 0, 1, "bone_block[axis=x]");
 	}
 
