@@ -1,5 +1,12 @@
 {
   "block.jaymospowers.pod_keel": "Pod Keel",
+  "block.jaymospowers.pod_keel.dart": "Dart Keel",
+  "block.jaymospowers.pod_keel.mule": "Mule Keel",
+  "tooltip.jaymospowers.pod.keel.dart": "Builds a Dart: one seat, two guns, quick and light on fuel room. Takes a pod's parts.",
+  "tooltip.jaymospowers.pod.keel.mule": "Builds a Mule: four seats, a hold, and room on its back for a ship. Takes a pod's parts.",
+  "message.jaymospowers.pod.crate_off": "A crate comes off.",
+  "message.jaymospowers.pod.crate_no_room": "No room beside the ship to set a crate down.",
+  "message.jaymospowers.pod.tow_lashed": "Lashed on its back. It goes where you go.",
   "block.jaymospowers.pod_fin": "Landing Fin",
   "block.jaymospowers.pod_bell": "Thruster Bell",
   "block.jaymospowers.pod_tank": "Fuel Tank",

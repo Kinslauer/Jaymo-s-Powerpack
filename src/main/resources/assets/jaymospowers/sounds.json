@@ -5458,6 +5458,30 @@
 			}
 		]
 	},
+	"ship.charge": {
+		"subtitle": "subtitles.jaymospowers.ship.charge",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/charge"
+			}
+		]
+	},
+	"ship.leap": {
+		"subtitle": "subtitles.jaymospowers.ship.leap",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/leap"
+			}
+		]
+	},
+	"ship.snare": {
+		"subtitle": "subtitles.jaymospowers.ship.snare",
+		"sounds": [
+			{
+				"name": "jaymospowers:ship/snare"
+			}
+		]
+	},
 	"ship.hum": {
 		"subtitle": "subtitles.jaymospowers.ship.hum",
 		"sounds": [

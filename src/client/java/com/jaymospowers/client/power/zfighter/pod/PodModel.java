@@ -98,6 +98,14 @@ final class PodModel {
 	private PodModel() {
 	}
 
+	/** All of it, as the other ships are given ({@link ShipModels#of}). */
+	static ShipModels.Ship whole() {
+		if (parts == null) {
+			build();
+		}
+		return new ShipModels.Ship(TEXTURE, parts);
+	}
+
 	/** The piece called {@code name} ({@code keel}, {@code fin_r}, {@code plate_f}, {@code gash_f}...). */
 	static ModelPart part(String name) {
 		if (parts == null) {

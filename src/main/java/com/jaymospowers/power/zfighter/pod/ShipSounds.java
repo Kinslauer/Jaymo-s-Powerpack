@@ -12,6 +12,8 @@ import net.minecraft.sounds.SoundEvent;
  */
 public final class ShipSounds {
 	public static final SoundEvent HUM = register("ship.hum"), BURN = register("ship.burn"), ROAR = register("ship.roar"), LIGHT = register("ship.light");
+	/** The jump winding up (a loop, its pitch climbing), the leap, and a raider snare taking hold. */
+	public static final SoundEvent CHARGE = register("ship.charge"), LEAP = register("ship.leap"), SNARE = register("ship.snare");
 
 	private ShipSounds() {
 	}

@@ -37,11 +37,15 @@ public final class ShipHandling {
 
 	/** The share of the way left to the look that the nose tries to cover each tick: it slows into where you look. */
 	static final double EASE = 0.25;
+	/** The share of what a coasting ship has over cruise it loses a tick, when that is more than its own bleed. */
+	static final double BLEED_SHARE = 0.008;
 	/** How quickly the lean follows the turn (share a tick). */
 	static final double LEAN_EASE = 0.18;
 
 	public final Feel feel;
 	public double yaw, pitch, yawRate, pitchRate, bank;
+	/** What damage does to it: how hard it pulls to the left (less than 0: the right; degrees a tick at cruise), and the share of its turning it keeps. */
+	public double pull, turning = 1.0;
 	/** Where the ship is going (blocks a tick), whatever its nose does. */
 	public double vx, vy, vz;
 
@@ -75,16 +79,16 @@ public final class ShipHandling {
 
 	/** One tick of the nose swinging toward ({@code wantYaw}, {@code wantPitch}), no steeper than {@code steepest}; {@code cruise} is its cruising speed. */
 	public void steer(double wantYaw, double wantPitch, double steepest, double cruise) {
-		double nimble = nimble(speed() / Math.max(0.01, cruise));
+		double pace = speed() / Math.max(0.01, cruise), nimble = nimble(pace) * this.turning, drag = this.pull * Math.min(1.0, pace);
 		double most = this.feel.turn * nimble, mostUp = this.feel.pitchTurn * nimble;
 		double off = wrap(wantYaw - this.yaw), offUp = clamp(wantPitch, -steepest, steepest) - this.pitch;
 		this.yawRate = toward(this.yawRate, clamp(off * EASE, -most, most), this.feel.swing);
 		this.pitchRate = toward(this.pitchRate, clamp(offUp * EASE, -mostUp, mostUp), this.feel.swing);
-		this.yaw = wrap(this.yaw + this.yawRate);
+		this.yaw = wrap(this.yaw + this.yawRate + drag);
 		this.pitch = clamp(this.pitch + this.pitchRate, -steepest, steepest);
 		// near straight up a turn is a spin on the spot, so it leans less
 		double level = Math.cos(Math.toRadians(this.pitch));
-		this.bank += (this.yawRate / this.feel.turn * this.feel.bank * level - this.bank) * LEAN_EASE;
+		this.bank += ((this.yawRate + drag) / this.feel.turn * this.feel.bank * level - this.bank) * LEAN_EASE;
 	}
 
 	/**
@@ -117,7 +121,8 @@ public final class ShipHandling {
 	public void coast(double cruise) {
 		double now = speed();
 		if (now > cruise) {
-			scale(Math.max(cruise, now - this.feel.bleed) / now);
+			// (far over it, sooner)
+			scale(Math.max(cruise, now - Math.max(this.feel.bleed, (now - cruise) * BLEED_SHARE)) / now);
 		}
 	}
 

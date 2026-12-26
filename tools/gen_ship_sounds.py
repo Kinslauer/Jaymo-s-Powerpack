@@ -3,11 +3,14 @@
     python3 tools/gen_ship_sounds.py      (needs numpy and ffmpeg with libvorbis)
 
 The ships are the Tinkerer's, so under the fire there is always clockwork turning over. Mono .ogg files into
-src/main/resources/assets/jaymospowers/sounds/ship/. The three loops are made of whole turns, so they join end to end:
+src/main/resources/assets/jaymospowers/sounds/ship/. The loops (the first three, and charge) are made of whole turns, so they join end to end:
   hum      the works ticking over, engine cut or not
   burn     the engine pushing
   roar     the boost over the engine
   light    the boost lighting: a thump, then the roar catching
+  charge   a jump winding up (a loop; the game raises its pitch as it charges)
+  leap     the leap: a crack, then the dark tearing past and falling away
+  snare    raiders' snare taking hold: the ship dragged down out of its leap, its frame groaning
 Re-run to change them; the seed keeps every file the same from run to run.
 """
 import os
@@ -89,6 +92,26 @@ def main():
     hiss = band(noise(n), 1200, 5200) * np.minimum(1.0, t / 0.02) * np.exp(-t / 0.16)
     tail = np.minimum(1.0, (n - np.arange(n)) / (0.1 * RATE))
     save("light", (unit(thump) + 0.9 * unit(fire) + 0.35 * unit(hiss)) * tail, 0.95)
+
+    # the drive winding up: beating tones over spinning geartrain, brighter than the hum
+    spin = 0.7 + 0.3 * np.sin(2 * np.pi * 14 * T)
+    whine = tone(110) + 0.8 * tone(111.5, 0.6) + 0.6 * tone(220.5, 1.1) + 0.45 * tone(331, 2.2) + 0.25 * tone(552, 0.3) + 0.12 * tone(884, 1.9)
+    save("charge", unit(whine) * spin + 0.25 * unit(band(noise(), 700, 3000)) * spin, 0.7)
+    # the leap
+    n = int(2.4 * RATE)
+    t = np.arange(n) / RATE
+    tail = np.minimum(1.0, (n - np.arange(n)) / (0.25 * RATE))
+    crack = band(noise(n), 200, 6000) * np.exp(-t / 0.05) + 1.2 * np.sin(2 * np.pi * (34 * t + 90 * 0.12 * (1 - np.exp(-t / 0.12)))) * np.exp(-t / 0.35)
+    rush = band(noise(n), 120, 1600) * np.minimum(1.0, t / 0.3) * np.exp(-np.maximum(0.0, t - 1.2) / 0.35)
+    slide = np.sin(2 * np.pi * np.cumsum(620 * np.exp(-t / 0.9) + 60) / RATE) * np.exp(-t / 0.8)
+    save("leap", (unit(crack) + 0.8 * unit(rush) + 0.25 * slide) * tail, 0.95)
+    # the snare: everything run down at once, and iron groaning
+    drop = np.sin(2 * np.pi * np.cumsum(420 * np.exp(-t / 0.4) + 38) / RATE) * np.exp(-t / 0.9)
+    wobble = 1.0 + 0.04 * np.sin(2 * np.pi * 5.3 * t)
+    groan = sum(a * np.sin(2 * np.pi * np.cumsum(f * wobble * (1 - 0.12 * t)) / RATE) for f, a in ((97, 1.0), (143, 0.7), (231, 0.5), (377, 0.25)))
+    groan = groan * (0.6 + 0.4 * unit(band(noise(n), 3, 20))) * np.minimum(1.0, t / 0.2) * np.exp(-t / 1.1)
+    clang = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, d in ((311, 0.5), (523, 0.35), (797, 0.2), (1213, 0.12)))
+    save("snare", (0.9 * unit(drop) + 0.7 * unit(groan) + 0.4 * unit(clang)) * tail, 0.9)
 
 
 if __name__ == "__main__":

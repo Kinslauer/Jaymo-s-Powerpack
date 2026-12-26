@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.pod;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodPart;
+import com.jaymospowers.power.zfighter.pod.ShipHull;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.LightCoordsUtil;
@@ -16,9 +17,10 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
- * (0.18.49, Andy) Draws a {@link PodEntity} from {@link PodModel}: only the pieces whose slots are filled, turned to its
+ * (0.18.49, Andy) Draws a {@link PodEntity} from {@link PodModel} (or as a Dart or a Mule, {@link ShipModels}): only the pieces whose slots are filled, turned to its
  * heading, tilted and leaning as it flies ({@link PodLean}). A damaged fin is drawn bent out {@link #BEND} degrees about its foot, a damaged canopy as its lower step only,
  * a damaged plate with its dark gash. (0.18.51) A finished pod's beacon lamp is drawn full bright, and each mend grade adds a
  * brass band to the keel's corner posts. (Parts are drawn by pose, not by moving the shared model parts, since the draw is
@@ -29,19 +31,35 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	static final float BEND = 35.0F;
 	/** How far the canopy tilts open (degrees) as someone gets in or out ({@code PodEntity.canopyOpen}). */
 	static final float OPEN = 50.0F;
-	/** The canopy's hinge at its back edge, behind the pilot's head (pixels, model space: up, z). */
-	static final float HINGE_UP = 24.0F, HINGE_Z = -2.0F;
-	/** Where each fin bends from (pixels, model space: x, up, z): the engine pods' inner lower edges, the tail fin's foot. */
-	private static final float[][] FIN_ROOTS = {{-12.0F, 6.0F, 0.0F}, {12.0F, 6.0F, 0.0F}, {0.0F, 19.0F, -16.0F}};
-	/** The mouth of the engine's bell (pixels: up, z), where its fire comes out. */
-	private static final float BELL_UP = 11.0F, BELL_Z = -24.0F;
+	/**
+	 * Where things are on one ship (pixels, model space: x, up, z): where each fin bends from (the engine pods' or wings' inner
+	 * lower edges, the tail fin's foot), the mouths of its engine's bells, where a module sits by socket, and the canopy's hinge
+	 * at its back edge (up, z).
+	 */
+	private record Layout(float[][] fins, float[][] bells, float[][] sockets, float hingeUp, float hingeZ) {
+	}
+
+	private static final Layout POD = new Layout(new float[][] {{-12.0F, 6.0F, 0.0F}, {12.0F, 6.0F, 0.0F}, {0.0F, 19.0F, -16.0F}}, new float[][] {{0.0F, 11.0F, -24.0F}},
+		new float[][] {{15, 13, -7}, {-15, 13, -7}, {-5, 18, -9}, {15, 13, 7}, {-15, 13, 7}, {-5, 18, -15}}, 24.0F, -2.0F);
+	private static final Layout DART = new Layout(new float[][] {{-9.0F, 11.0F, -11.0F}, {9.0F, 11.0F, -11.0F}, {0.0F, 21.0F, -20.0F}}, new float[][] {{0.0F, 13.0F, -32.0F}},
+		new float[][] {{7.5F, 16, -4}, {-7.5F, 16, -4}, {7.5F, 16, 7}, {-7.5F, 16, 7}, {7.5F, 16, 18}, {-7.5F, 16, 18}}, 21.0F, -5.0F);
+	private static final Layout MULE = new Layout(new float[][] {{-7.0F, 9.0F, -30.0F}, {7.0F, 9.0F, -30.0F}, {0.0F, 17.0F, -19.0F}},
+		new float[][] {{15.0F, 14.5F, -55.0F}, {-15.0F, 14.5F, -55.0F}},
+		new float[][] {{15, 23, -44}, {-15, 23, -44}, {15, 23, -30}, {-15, 23, -30}, {0, 17, -36}, {0, 17, -28}}, 23.0F, 30.0F);
+	/** Where a Mule's load rides on its back: over the crates, or on the bare deck, and how far back (pixels: up, z). */
+	private static final float LOAD_CRATES = 28.0F, LOAD_DECK = 17.0F, LOAD_Z = -2.0F;
 	private static final String[] FINS = {"fin_l", "fin_r", "fin_b"};
 	private static final String[] PLATES = {"plate_f", "plate_r", "plate_b", "plate_l"};
-	/** Where a module sits (pixels, model space: x, up, z), by socket: on top of the engine pods, then either side of the tail fin. */
-	private static final float[][] SOCKETS = {{15, 13, -7}, {-15, 13, -7}, {-5, 18, -9}, {15, 13, 7}, {-15, 13, 7}, {-5, 18, -15}};
 	private static final String[] GASHES = {"gash_f", "gash_r", "gash_b", "gash_l"};
+	private static final String[] CRATES = {"crate_0", "crate_1", "crate_2", "crate_3"};
+	/** The pieces of a whole ship, the glass last. */
+	private static final String[] WHOLE = {"keel", "fin_l", "fin_r", "fin_b", "bell", "tank", "plate_f", "plate_r", "plate_b", "plate_l", "mast", "canopy"};
 
 	public static class State extends EntityRenderState {
+		ShipHull hull = ShipHull.POD;
+		/** A Mule's: which crates are aboard (a bit for each), and what rides on its back (or null). */
+		int crates;
+		@Nullable ShipHull load;
 		float yaw;
 		/** Its nose down, and its left side down (degrees). */
 		float pitch, bank;
@@ -69,13 +87,19 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(PodEntity entity, float partialTicks) {
-		// the engine pods, nose and thruster reach past its box
-		return entity.getBoundingBox().inflate(1.2, 1.2, 1.2);
+		// the engine pods, wings, nose and thruster reach past its box
+		return entity.hull() == ShipHull.POD ? entity.getBoundingBox().inflate(1.2) : entity.getBoundingBox().inflate(2.6);
 	}
 
 	@Override
 	public void extractRenderState(PodEntity entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		state.hull = entity.hull();
+		state.crates = 0;
+		state.load = state.hull.hauls ? entity.onBack() : null;
+		for (int row = 0; state.hull.hauls && row < CRATES.length; row++) {
+			state.crates |= entity.crate(row) ? 1 << row : 0;
+		}
 		state.yaw = entity.getYRot(partialTicks);
 		state.pitch = entity.getXRot(partialTicks);
 		state.bank = entity.bank(partialTicks);
@@ -85,7 +109,7 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		state.damaged = entity.damagedMask();
 		state.finished = entity.finished();
 		state.grade = entity.grade();
-		state.modules = new String[Math.min(entity.sockets(), SOCKETS.length)];
+		state.modules = new String[Math.min(entity.sockets(), POD.sockets().length)];
 		for (int socket = 0; socket < state.modules.length; socket++) {
 			PodModules.Kind kind = entity.moduleAt(socket);
 			state.modules[socket] = kind == null || kind == PodModules.Kind.LEGS ? null : "mod_" + kind.key;
@@ -96,16 +120,21 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
-		PodLean.pod(poseStack, state.yaw, state.pitch, state.bank);
+		Layout at = layout(state.hull);
+		ShipModels.Ship ship = model(state.hull);
+		float size = state.hull.drawn;
+		PodLean.pod(poseStack, state.hull, state.yaw, state.pitch, state.bank);
 		if (state.fire > 0.0F && (state.filled & PodPart.BELL.bit(0)) != 0) {
-			poseStack.pushPose();
-			poseStack.translate(0.0F, BELL_UP / 16.0F, BELL_Z / 16.0F);
-			ShipEngine.flame(collector, poseStack, state.fire, state.time);
-			poseStack.popPose();
+			for (float[] bell : at.bells()) {
+				poseStack.pushPose();
+				poseStack.translate(bell[0] * size / 16.0F, bell[1] * size / 16.0F, bell[2] * size / 16.0F);
+				ShipEngine.flame(collector, poseStack, state.fire, state.time);
+				poseStack.popPose();
+			}
 		}
-		poseStack.scale(-1.0F, -1.0F, 1.0F);
-		RenderType solid = RenderTypes.entityCutout(PodModel.TEXTURE);
-		RenderType glass = RenderTypes.entityTranslucent(PodModel.TEXTURE);
+		poseStack.scale(-size, -size, size);
+		RenderType solid = RenderTypes.entityCutout(ship.texture());
+		RenderType glass = RenderTypes.entityTranslucent(ship.texture());
 		if ((state.filled & PodPart.KEEL.bit(0)) != 0) {
 			draw(collector, poseStack, state, "keel", solid);
 			// (0.18.51) a band of brass on the corner posts for each grade it was mended
@@ -121,7 +150,7 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			poseStack.pushPose();
 			if ((state.damaged & bit) != 0) {
 				// an engine pod droops outward on its strut, the tail fin leans over on its foot (y is down in model space)
-				float[] root = FIN_ROOTS[i];
+				float[] root = at.fins()[i];
 				float side = i == 0 ? -1.0F : 1.0F;
 				poseStack.translate(root[0] / 16.0F, -root[1] / 16.0F, root[2] / 16.0F);
 				poseStack.rotateDegrees(Axis.ZP, side * BEND);
@@ -149,9 +178,9 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			// tilted up about its back edge while someone climbs in or out
 			poseStack.pushPose();
 			if (state.open > 0.0F) {
-				poseStack.translate(0.0F, -HINGE_UP / 16.0F, HINGE_Z / 16.0F);
+				poseStack.translate(0.0F, -at.hingeUp() / 16.0F, at.hingeZ() / 16.0F);
 				poseStack.rotateDegrees(Axis.XP, state.open);
-				poseStack.translate(0.0F, HINGE_UP / 16.0F, -HINGE_Z / 16.0F);
+				poseStack.translate(0.0F, at.hingeUp() / 16.0F, -at.hingeZ() / 16.0F);
 			}
 			draw(collector, poseStack, state, (state.damaged & PodPart.CANOPY.bit(0)) != 0 ? "canopy_low" : "canopy", glass);
 			poseStack.popPose();
@@ -159,10 +188,11 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		if ((state.filled & PodPart.KEEL.bit(0)) != 0) {
 			for (int socket = 0; socket < state.modules.length; socket++) {
 				if (state.modules[socket] != null) {
-					float[] at = SOCKETS[socket];
+					float[] foot = at.sockets()[socket];
 					poseStack.pushPose();
-					poseStack.translate(at[0] / 16.0F, -at[1] / 16.0F, at[2] / 16.0F);
-					draw(collector, poseStack, state, state.modules[socket], solid);
+					poseStack.translate(foot[0] / 16.0F, -foot[1] / 16.0F, foot[2] / 16.0F);
+					poseStack.scale(1.0F / size, 1.0F / size, 1.0F / size);
+					piece(collector, poseStack, PodModel.part(state.modules[socket]), RenderTypes.entityCutout(PodModel.TEXTURE), state.lightCoords);
 					poseStack.popPose();
 				}
 			}
@@ -171,16 +201,53 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 			draw(collector, poseStack, state, "mast", solid);
 			if (state.finished) {
 				// (0.18.51) the beacon lamp lights once a hammer has finished the pod
-				ModelPart lamp = PodModel.part("mast_lit");
-				collector.submitModelPart(lamp, poseStack, solid, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null);
+				piece(collector, poseStack, ship.part("mast_lit"), solid, LightCoordsUtil.FULL_BRIGHT);
 			}
+		}
+		for (int row = 0; row < CRATES.length; row++) {
+			if ((state.crates & 1 << row) != 0) {
+				draw(collector, poseStack, state, CRATES[row], solid);
+			}
+		}
+		if (state.load != null) {
+			poseStack.pushPose();
+			poseStack.translate(0.0F, -(state.crates != 0 ? LOAD_CRATES : LOAD_DECK) / 16.0F, LOAD_Z / 16.0F);
+			whole(collector, poseStack, state.load, state.lightCoords);
+			poseStack.popPose();
 		}
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	}
 
+	/** A whole ship as cargo: every piece of it, none of them moving. */
+	private static void whole(SubmitNodeCollector collector, PoseStack poseStack, ShipHull hull, int light) {
+		ShipModels.Ship ship = model(hull);
+		poseStack.scale(hull.drawn, hull.drawn, hull.drawn);
+		RenderType solid = RenderTypes.entityCutout(ship.texture());
+		for (String name : WHOLE) {
+			piece(collector, poseStack, ship.part(name), name.equals("canopy") ? RenderTypes.entityTranslucent(ship.texture()) : solid, light);
+		}
+	}
+
+	static ShipModels.Ship model(ShipHull hull) {
+		return hull == ShipHull.POD ? PodModel.whole() : ShipModels.of(hull.key);
+	}
+
+	private static Layout layout(ShipHull hull) {
+		return switch (hull) {
+			case POD -> POD;
+			case DART -> DART;
+			case MULE -> MULE;
+		};
+	}
+
 	private static void draw(SubmitNodeCollector collector, PoseStack poseStack, State state, String name, RenderType type) {
-		ModelPart part = PodModel.part(name);
-		collector.submitModelPart(part, poseStack, type, state.lightCoords, OverlayTexture.NO_OVERLAY, null);
+		piece(collector, poseStack, model(state.hull).part(name), type, state.lightCoords);
+	}
+
+	private static void piece(SubmitNodeCollector collector, PoseStack poseStack, @Nullable ModelPart part, RenderType type, int light) {
+		if (part != null) {
+			collector.submitModelPart(part, poseStack, type, light, OverlayTexture.NO_OVERLAY, null);
+		}
 	}
 }

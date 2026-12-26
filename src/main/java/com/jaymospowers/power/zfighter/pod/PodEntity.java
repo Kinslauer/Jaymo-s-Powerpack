@@ -26,6 +26,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -47,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * exactly the parts that are on. Fuel ({@link #FUEL}, 0 to {@code ZFighterSpace.MAX_FUEL}) needs a tank.
  * <p>
  * It stands where it was set down and settles onto the ground (a little gravity, like a boat's; it never drives). One
- * seat, inside the hull ({@link #SEAT}). Right-click it empty-handed for the star map ({@link ZFighterSpace#open}); sneak
+ * seat, inside the hull ({@link ShipHull#seatUp}). Right-click it empty-handed for the star map ({@link ZFighterSpace#open}); sneak
  * and right-click to climb in; coal or blaze powder in hand fuels it, if it has a tank. Hits do nothing to it: the
  * parts come off to a hammer (the parts' callback, not here). Pods the Patrol and the raiders fly, or that are on a trip,
  * are {@link #locked()}: nobody can take them.
@@ -74,6 +76,11 @@ public class PodEntity extends Entity {
 	/** The forging grade each part slot was hammered to, three bits a slot (a {@link Grade}'s ordinal + 1, 0 for not graded). */
 	static final EntityDataAccessor<Long> FORGED = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.LONG);
 
+	/** What it is ({@link ShipHull}, by number). */
+	static final EntityDataAccessor<Byte> HULL = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
+	/** A Mule's load, to be drawn: a bit for each row of its hold with something in it, and over them what it carries on its back (a hull's number and one). Not saved. */
+	static final EntityDataAccessor<Integer> LOAD = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.INT);
+	static final int BACK_SHIFT = 4;
 	/** How far it leans in the air, in steps of {@link #BANK_STEP} degrees (its left side down when more than 0). Not saved. */
 	static final EntityDataAccessor<Byte> BANK = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
 	static final float BANK_STEP = 1.0F;
@@ -87,11 +94,12 @@ public class PodEntity extends Entity {
 	static final float WIDTH = 2.0F, HEIGHT = 2.0F;
 	/**
 	 * Andy (2026-11-25): "you should be sitting in that cockpit". The pilot sits in the ship's seat under the canopy
-	 * (client PodModel): this high above the pod's feet (the seat's top, 10 pixels up, less a seated body's 0.625 from its
-	 * feet to the underside of its thighs), this far forward of the middle, and (with a second seat, grade II) two this far
-	 * apart. Read on both sides, so the server puts the pilot where the client draws the seat.
+	 * (client PodModel): in the pod, its feet level with its own (the seat's top is 10 pixels up, less a seated body's 0.625
+	 * from its feet to the underside of its thighs), this far forward of the middle, and (with a second seat, grade II) two
+	 * this far apart. The other ships' seats are {@link ShipHull}'s. Read on both sides, so the server puts the pilot where
+	 * the client draws the seat.
 	 */
-	public static final double SEAT = 0.0, SEAT_FORWARD = 0.375, SEAT_APART = 0.3;
+	public static final double SEAT_FORWARD = 0.375, SEAT_APART = 0.3;
 	/** A seated pilot can look this far round (degrees) from the pod's heading; their body keeps to it, legs under the panel. */
 	static final float LOOK_ROUND = 105.0F;
 	/** The canopy (client only): ticks to tilt open, when it starts to shut, and when it is shut, after someone gets in or out. */
@@ -102,8 +110,8 @@ public class PodEntity extends Entity {
 	/** Where the pilot is put when they climb out: how far to the side (blocks). */
 	static final double DISMOUNT = 2.4;
 
-	/** The sockets a pod made from nothing has, and the slots the cargo hold can have at most. */
-	static final int DEFAULT_SOCKETS = PodModules.FEWEST_SOCKETS, HOLD_SLOTS = 27;
+	/** The sockets a pod made from nothing has, and the slots the cargo hold can have at most (a Mule's four rows). */
+	static final int DEFAULT_SOCKETS = PodModules.FEWEST_SOCKETS, HOLD_SLOTS = 36;
 	/** A pod saved before modules had its legs, and this many sockets. */
 	static final int LEGACY_SOCKETS = 3;
 	/** Bits a part slot's forging grade takes in {@link #FORGED}. */
@@ -170,11 +178,67 @@ public class PodEntity extends Entity {
 	/** The first part {@link #canLaunch()} lacks (as told to the pilot), or null when it can lift. */
 	public @Nullable PodPart missingForLaunch() {
 		for (PodPart part : new PodPart[] {PodPart.KEEL, PodPart.FIN, PodPart.BELL, PodPart.TANK, PodPart.CANOPY}) {
-			if (nextFree(part) >= 0) {
+			// (one that lost a fin in a fight was finished once, and can still limp off to where it's mended)
+			if (nextFree(part) >= 0 && !(part == PodPart.FIN && finished())) {
 				return part;
 			}
 		}
 		return null;
+	}
+
+	/** What it is: a pod, a Dart or a Mule. */
+	public ShipHull hull() {
+		return ShipHull.of(entityData.get(HULL));
+	}
+
+	public void setHull(ShipHull hull) {
+		entityData.set(HULL, (byte) hull.ordinal());
+		refreshDimensions();
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (HULL.equals(key)) {
+			refreshDimensions();
+		}
+	}
+
+	@Override
+	public EntityDimensions getDimensions(Pose pose) {
+		ShipHull hull = hull();
+		return EntityDimensions.scalable(hull.width, hull.height);
+	}
+
+	/** How many rows of nine its hold has: a Mule's own four, or a HOLD module's by its class; 0 for none. */
+	public int holdRows() {
+		return hull().hauls ? HOLD_SLOTS / 9 : PodModules.has(this, PodModules.Kind.HOLD) ? PodClass.of(this).holdRows : 0;
+	}
+
+	/** Client: whether row {@code row} of a Mule's hold has goods in it (its crate is drawn), and what it carries on its back, or null. */
+	public boolean crate(int row) {
+		return (entityData.get(LOAD) & 1 << row) != 0;
+	}
+
+	public @Nullable ShipHull onBack() {
+		int back = entityData.get(LOAD) >> BACK_SHIFT;
+		return back == 0 ? null : ShipHull.of(back - 1);
+	}
+
+	/** What it carries on its back ({@code null}: nothing), to be drawn. */
+	public void setOnBack(@Nullable ShipHull hull) {
+		entityData.set(LOAD, entityData.get(LOAD) & (1 << BACK_SHIFT) - 1 | (hull == null ? 0 : hull.ordinal() + 1) << BACK_SHIFT);
+	}
+
+	/** Which rows of a Mule's hold are full enough to show their crates. */
+	private void showCrates() {
+		int rows = 0;
+		for (int i = 0; i < HOLD_SLOTS; i++) {
+			if (!hold.getItem(i).isEmpty()) {
+				rows |= 1 << i / 9;
+			}
+		}
+		entityData.set(LOAD, entityData.get(LOAD) & ~((1 << BACK_SHIFT) - 1) | rows);
 	}
 
 	/** Held up in the air by a trip or a flying pod (server only). */
@@ -213,6 +277,9 @@ public class PodEntity extends Entity {
 			float want = Math.max(0, burn() - COASTING);
 			fire += (want - fire) * (want > fire ? 0.5F : 0.25F);
 			return;
+		}
+		if (hull().hauls && (tickCount + getId()) % REST_CHECK == 0) {
+			showCrates();
 		}
 		if (hovering) {
 			return;
@@ -282,19 +349,20 @@ public class PodEntity extends Entity {
 		return t * t * (3.0F - 2.0F * t);
 	}
 
-	/** The pilot sits inside the hull; with a second seat (grade II) the two sit side by side. */
+	/** The pilot sits inside the hull; with a second seat (grade II) the two in a pod sit side by side. */
 	@Override
 	protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
-		double apart = SEAT_APART;
-		double side = 0.0;
-		if (getPassengers().size() > 1) {
-			side = getPassengers().indexOf(passenger) == 0 ? -apart : apart;
+		ShipHull hull = hull();
+		int index = Math.max(0, getPassengers().indexOf(passenger));
+		double[] seat = hull.seats[Math.min(index, hull.seats.length - 1)];
+		double side = seat[0], forward = seat[1];
+		if (hull == ShipHull.POD && getPassengers().size() > 1) {
+			side = index == 0 ? -SEAT_APART : SEAT_APART;
 		}
-		double forward = SEAT_FORWARD;
 		float radians = getYRot() * Mth.DEG_TO_RAD;
 		float sin = Mth.sin(radians), cos = Mth.cos(radians);
 		// forward is (-sin, cos), the right hand (-cos, -sin)
-		moveFunction.accept(passenger, getX() - cos * side - sin * forward, getY() + SEAT,
+		moveFunction.accept(passenger, getX() - cos * side - sin * forward, getY() + hull.seatUp,
 			getZ() - sin * side + cos * forward);
 		if (passenger instanceof LivingEntity living) {
 			living.setYBodyRot(getYRot());
@@ -316,7 +384,7 @@ public class PodEntity extends Entity {
 	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
 		float radians = getYRot() * Mth.DEG_TO_RAD;
 		// out of the hatch, on its right
-		return position().add(new Vec3(-Mth.cos(radians), 0.0, -Mth.sin(radians)).scale(DISMOUNT)).add(0.0, 0.1, 0.0);
+		return position().add(new Vec3(-Mth.cos(radians), 0.0, -Mth.sin(radians)).scale(DISMOUNT + (hull().width - WIDTH) * 0.5)).add(0.0, 0.1, 0.0);
 	}
 
 	@Override
@@ -355,11 +423,14 @@ public class PodEntity extends Entity {
 		}
 		boolean bay = location.y < PodModules.BAY_HEIGHT;
 		if (held.isEmpty() && bay) {
+			if (player.isSecondaryUseActive() && hull().hauls && PodHold.crateOff(server, this)) {
+				return InteractionResult.SUCCESS_SERVER;
+			}
 			if (player.isSecondaryUseActive()) {
 				PodModules.tryTake(server, this);
 				return InteractionResult.SUCCESS_SERVER;
 			}
-			if (PodModules.has(this, PodModules.Kind.HOLD)) {
+			if (holdRows() > 0) {
 				PodHold.open(server, this);
 				return InteractionResult.SUCCESS_SERVER;
 			}
@@ -422,12 +493,15 @@ public class PodEntity extends Entity {
 		builder.define(MODULES, 0);
 		builder.define(SOCKETS, DEFAULT_SOCKETS);
 		builder.define(FORGED, 0L);
+		builder.define(HULL, (byte) 0);
+		builder.define(LOAD, 0);
 		builder.define(BANK, (byte) 0);
 		builder.define(BURN, (byte) PARKED);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
+		setHull(ShipHull.of(input.getIntOr("hull", 0)));
 		entityData.set(GRADE, Mth.clamp(input.getIntOr("grade", 0), 0, PodGrades.MAX_GRADE));
 		entityData.set(FILLED, input.getIntOr("filled", 0));
 		entityData.set(DAMAGED, input.getIntOr("damaged", 0));
@@ -451,6 +525,7 @@ public class PodEntity extends Entity {
 
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
+		output.putInt("hull", entityData.get(HULL));
 		output.putInt("grade", entityData.get(GRADE));
 		output.putBoolean("finished", entityData.get(FINISHED));
 		output.putInt("filled", entityData.get(FILLED));
@@ -576,14 +651,14 @@ public class PodEntity extends Entity {
 		return filled() == PodPart.ALL_SLOTS && damagedMask() == 0;
 	}
 
-	/** Whether it has what a lift needs: keel, every fin on, bell, tank and canopy on (plates and mast may be missing or damaged). */
+	/** Whether it has what a lift needs: keel, every fin on, bell, tank and canopy on (plates and mast may be missing or damaged), as it is first built and finished. */
 	public boolean launchParts() {
 		return has(PodPart.KEEL, 0) && countOf(PodPart.FIN) == 3 && has(PodPart.BELL, 0) && has(PodPart.TANK, 0) && has(PodPart.CANOPY, 0);
 	}
 
 	/** (0.18.51) Whether it can lift at all: it has {@link #launchParts} and a hammer has finished it. */
 	public boolean canLaunch() {
-		return finished() && launchParts();
+		return finished() && missingForLaunch() == null;
 	}
 
 	/** (0.18.51) Whether a hammer blow finishes it (rather than takes a part off): it could fly but hasn't been finished. */
@@ -608,8 +683,11 @@ public class PodEntity extends Entity {
 		entityData.set(GRADE, Mth.clamp(grade, 0, PodGrades.MAX_GRADE));
 	}
 
-	/** (0.18.51) How many can ride: the pilot, and from grade {@link PodGrades#SECOND_SEAT_GRADE} a passenger. */
+	/** (0.18.51) How many can ride: the pilot, and in a pod from grade {@link PodGrades#SECOND_SEAT_GRADE} a passenger; a Dart's one, a Mule's four. */
 	public int seats() {
+		if (hull() != ShipHull.POD) {
+			return hull().seats.length;
+		}
 		return grade() >= PodGrades.SECOND_SEAT_GRADE || PodModules.has(this, PodModules.Kind.SEAT) ? 2 : 1;
 	}
 
@@ -630,9 +708,14 @@ public class PodEntity extends Entity {
 		entityData.set(FUEL, Mth.clamp(fuel, 0, maxFuel()));
 	}
 
+	/** What lifting off costs this ship where the pod's lift costs {@code pods}. */
+	public int liftOf(int pods) {
+		return Math.max(1, pods + hull().lift);
+	}
+
 	/** How much fuel the tank holds: the base, the class's share, and half as much again with an extra tank. */
 	public int maxFuel() {
-		int base = ZFighterSpace.MAX_FUEL + PodClass.of(this).fuel;
+		int base = Math.round((ZFighterSpace.MAX_FUEL + PodClass.of(this).fuel) * hull().tank);
 		return PodModules.has(this, PodModules.Kind.EXTRA_TANK) ? Math.round(base * PodModules.EXTRA_TANK_SHARE) : base;
 	}
 
@@ -734,8 +817,8 @@ public class PodEntity extends Entity {
 
 	// ---------------------------------------------------------------- what a trip carries
 
-	/** What a trip must carry from one pod to the pod that lands: the sockets and modules, the forging, the hold. */
-	public record Extras(int sockets, int modules, long forged, List<ItemStack> hold) {
+	/** What a trip must carry from one pod to the pod that lands: what it is, the sockets and modules, the forging, the hold. */
+	public record Extras(ShipHull hull, int sockets, int modules, long forged, List<ItemStack> hold) {
 	}
 
 	public Extras extras() {
@@ -743,10 +826,11 @@ public class PodEntity extends Entity {
 		for (int i = 0; i < HOLD_SLOTS; i++) {
 			held.add(hold.getItem(i).copy());
 		}
-		return new Extras(sockets(), entityData.get(MODULES), entityData.get(FORGED), held);
+		return new Extras(hull(), sockets(), entityData.get(MODULES), entityData.get(FORGED), held);
 	}
 
 	public void applyExtras(Extras extras) {
+		setHull(extras.hull());
 		entityData.set(SOCKETS, extras.sockets());
 		entityData.set(MODULES, extras.modules());
 		entityData.set(FORGED, extras.forged());

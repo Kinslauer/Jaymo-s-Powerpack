@@ -6,6 +6,7 @@ import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodModules;
+import com.jaymospowers.power.zfighter.pod.ShipHull;
 import com.jaymospowers.power.zfighter.pod.ShipSounds;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodGrades;
@@ -17,6 +18,7 @@ import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodPost;
 import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.pod.PodTow;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
@@ -87,8 +89,8 @@ public final class ZFighterPodTrip {
 	/** (0.18.50) A pod that isn't whole lands hard: the pilot takes this much fall damage and this many parts (not the keel) come off. */
 	static final float HARD_LANDING_DAMAGE = 6.0F;
 	static final int SHAKEN_MIN = 1, SHAKEN_MAX = 2;
-	/** How big a pod is to find room for it (blocks): its width and height. */
-	static final double POD_WIDTH = 2.0, POD_HEIGHT = 2.0;
+	/** How high a pod is, to find room for it (blocks). */
+	static final double POD_HEIGHT = 2.0;
 	/** Where on a far world the pod may come down: within this many blocks of the middle, tried this many times. */
 	static final int LAND_RANGE = 360, LAND_TRIES = 40;
 
@@ -149,6 +151,9 @@ public final class ZFighterPodTrip {
 		final List<UUID> raiders = new ArrayList<>();
 		boolean cleared;
 		boolean battered;
+		/** Whether it wasn't whole when it lifted off; what was torn off it on the way (as {@link PodPart} bits). */
+		boolean shaky;
+		int torn;
 		/** Patch 9: the climb, the crossing, whether the autopilot flies, whether the high-sky ambush has been rolled, whether the pod crashed, what it tows. */
 		PodClimb.@Nullable Flight climb;
 		@Nullable PodSpace sim;
@@ -158,6 +163,8 @@ public final class ZFighterPodTrip {
 		PodTow.@Nullable Towed towed;
 		/** Whether the descent is coming in from deep space (its first seconds glow with the heat of the air). */
 		boolean fromSpace;
+		/** Set down at a trade stop, out in deep space: no world has been reached. */
+		boolean docked;
 
 		Trip(int dest, int fuel, int fuelBefore, ResourceKey<Level> from, BlockPos origin) {
 			this.dest = dest;
@@ -281,6 +288,7 @@ public final class ZFighterPodTrip {
 		trip.fuelGrade = pod.fuelGrade();
 		trip.filled = pod.filled();
 		trip.damaged = pod.damagedMask();
+		trip.shaky = !pod.complete();
 		trip.pod = pod;
 		trip.finished = pod.finished();
 		trip.grade = pod.grade();
@@ -294,6 +302,9 @@ public final class ZFighterPodTrip {
 		PodTow.clear(pod);
 		if (towed != null) {
 			trip.towed = PodTow.take(player, towed);
+			if (pod.hull().hauls) {
+				pod.setOnBack(trip.towed.extras().hull());
+			}
 		}
 		// (0.18.50) a second seat: whoever else is aboard comes along
 		ServerPlayer guest = null;
@@ -327,6 +338,9 @@ public final class ZFighterPodTrip {
 		pod.setLens(trip.lens);
 		if (trip.extras != null) {
 			pod.applyExtras(trip.extras);
+		}
+		if (trip.towed != null && pod.hull().hauls) {
+			pod.setOnBack(trip.towed.extras().hull());
 		}
 		pod.setYRot(yaw);
 		pod.setHovering(true);
@@ -426,6 +440,11 @@ public final class ZFighterPodTrip {
 					Shakes.send(player, 0.45F, at.add(0.0, -3.0, 0.0));
 				}
 				if (--trip.ticks <= 0) {
+					if (level.dimension() == SpaceFlight.DEEP_SPACE) {
+						// off a trade stop: it's out there already
+						beginSpace(player, trip);
+						return false;
+					}
 					beginClimb(player, trip);
 					if (level.dimensionType().hasCeiling()) {
 						// a world with a roof has no sky to climb: the lift has carried it up through the rock
@@ -436,7 +455,7 @@ public final class ZFighterPodTrip {
 			case CLIMB -> {
 				PodClimb.Flight climb = trip.climb;
 				if (climb == null) {
-					climb = trip.climb = new PodClimb.Flight(at.y, trip.auto, trip.out);
+					climb = trip.climb = new PodClimb.Flight(pod.hull(), at.y, trip.auto, trip.out);
 				}
 				double top = level.getMaxY() + PodFlight.CLIMB_OVER_TOP;
 				if (!climb.landing && !trip.ambushRolled && at.y >= ZFighterHighSky.ambushY(level.getServer())) {
@@ -449,6 +468,13 @@ public final class ZFighterPodTrip {
 				}
 				if (climb.auto || pod.burn() >= PodEntity.BURNING) {
 					thrust(level, at, climb.auto ? 3 : 2);
+				}
+				if (climb.landing && pod.tickCount % 10 == 0) {
+					// a landing yard under it has a pad lit before it's down
+					climb.pad = pod.tickCount % 20 == 0 ? ZFighterYard.keep(level, player, pod.blockPosition(), climb.pad) : climb.pad;
+					if (climb.pad != null) {
+						ZFighterYard.light(level, climb.pad);
+					}
 				}
 				if (climb.landing && trip.ticks > 0) {
 					glow(player, guest, level, at, trip.ticks--);
@@ -490,6 +516,13 @@ public final class ZFighterPodTrip {
 				// (its fire is drawn on it: none with the engine cut, it slides on dark)
 				pod.setBurn(sim.boosting() ? PodEntity.BOOSTING : sim.burning() ? PodEntity.BURNING : PodEntity.COASTING);
 				trip.fuel = sim.fuel();
+				if (pod.filled() != trip.filled || pod.damagedMask() != trip.damaged) {
+					// what a fight bent or tore off stays so
+					trip.filled = pod.filled();
+					trip.damaged = pod.damagedMask();
+					trip.extras = pod.extras();
+					trip.torn = sim.torn();
+				}
 				if (result != PodSpace.Result.FLYING) {
 					endSpace(player, trip, result);
 				}
@@ -556,7 +589,7 @@ public final class ZFighterPodTrip {
 		int flown = player.getAttachedOrElse(FLIGHTS, 0);
 		player.setAttached(FLIGHTS, flown + 1);
 		trip.phase = Phase.CLIMB;
-		trip.climb = trip.pod == null ? null : new PodClimb.Flight(trip.pod.getY(), trip.auto, false);
+		trip.climb = trip.pod == null ? null : new PodClimb.Flight(trip.pod.hull(), trip.pod.getY(), trip.auto, false);
 		player.sendOverlayMessage(Component.translatable(trip.auto ? "message.jaymospowers.pod.climb_auto" : "message.jaymospowers.pod.climb").withStyle(ChatFormatting.GOLD));
 	}
 
@@ -571,7 +604,8 @@ public final class ZFighterPodTrip {
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		trip.from = player.level().dimension();
 		int from = ZFighterSpace.indexOf(trip.from);
-		boolean turned = trip.dest == from;
+		boolean out = trip.from == SpaceFlight.DEEP_SPACE;
+		boolean turned = !out && trip.dest == from;
 		if (turned) {
 			trip.dest = from == ZFighterSpace.HOME_INDEX ? ZFighterSpace.MOON : ZFighterSpace.HOME_INDEX;
 		}
@@ -580,16 +614,18 @@ public final class ZFighterPodTrip {
 			beginDescent(player, trip);
 			return;
 		}
-		Vec3 start = SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
+		Vec3 start = out ? pod.position() : SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
 		ServerPlayer guest = guest(server, trip);
-		SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
-		if (guest != null) {
-			SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+		if (!out) {
+			SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
+			if (guest != null) {
+				SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+			}
 		}
 		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, net.minecraft.world.level.ChunkPos.containing(BlockPos.containing(start)), 2);
 		Vec3 facing = target.subtract(start).normalize();
 		float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
-		Entity moved = pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+		Entity moved = out ? pod : pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		if (moved instanceof PodEntity there) {
 			trip.pod = there;
 			pod = there;
@@ -603,7 +639,7 @@ public final class ZFighterPodTrip {
 		trip.climb = null;
 		trip.to = null;
 		trip.ground = null;
-		trip.sim = new PodSpace(player, pod, from, trip.dest, auto, ZFighterSpace.readCharts(player), trip.towed != null, trip.flightScale, start, trip.fuel, trip.thrift,
+		trip.sim = new PodSpace(player, pod, from, trip.dest, auto, ZFighterSpace.readCharts(player), trip.towed != null && !pod.hull().hauls, trip.flightScale, start, trip.fuel, trip.thrift,
 			index -> refused(player, index, grade));
 		space.playSound(null, start.x, start.y, start.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 2.0F, 0.5F);
 		player.sendOverlayMessage(Component.translatable(auto ? "message.jaymospowers.pod.space_auto" : "message.jaymospowers.pod.space")
@@ -665,7 +701,7 @@ public final class ZFighterPodTrip {
 		trip.phase = Phase.CLIMB;
 		trip.ticks = SpaceFlight.REENTRY_TICKS;
 		trip.ambushRolled = true;
-		trip.climb = new PodClimb.Flight(start.y, false, true).falling(yaw);
+		trip.climb = new PodClimb.Flight(trip.pod == null ? ShipHull.POD : trip.pod.hull(), start.y, false, true).falling(yaw);
 		to.playSound(null, start.x, start.y, start.z, ShipSounds.LIGHT, SoundSource.BLOCKS, 1.4F, 0.7F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.pod.landing").withStyle(ChatFormatting.GOLD));
 	}
@@ -724,6 +760,9 @@ public final class ZFighterPodTrip {
 		trip.sim = null;
 		if (sim != null) {
 			trip.fuel = sim.fuel();
+			if (result != PodSpace.Result.DOCKED && player.level() instanceof ServerLevel space) {
+				sim.padDark(space);
+			}
 		}
 		MinecraftServer server = player.level().getServer();
 		ServerPlayer guest = guest(server, trip);
@@ -734,6 +773,17 @@ public final class ZFighterPodTrip {
 		PodFlight.forget(player);
 		switch (result) {
 			case DOCKED -> {
+				if (sim != null && SpacePlaces.docks(sim.entered()) && player.level() instanceof ServerLevel space) {
+					// down on a trade stop's pad, out here in the dark
+					trip.docked = true;
+					trip.to = space.dimension();
+					trip.ground = sim.padAt(space);
+					sim.padDark(space);
+					tell(player, guest, Component.translatable("message.jaymospowers.pod.docked_stop").withStyle(ChatFormatting.AQUA));
+					beginDescent(player, trip);
+					trip.fromSpace = false;
+					return;
+				}
 				// down on the post's deck, in the high sky of its world
 				trip.dest = sim == null ? trip.dest : sim.entered();
 				trip.to = null;
@@ -878,7 +928,7 @@ public final class ZFighterPodTrip {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.7F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 2.0F, 0.6F);
 		trip.phase = Phase.CLIMB;
-		trip.climb = new PodClimb.Flight(pod.getY(), trip.auto, false);
+		trip.climb = new PodClimb.Flight(pod.hull(), pod.getY(), trip.auto, false);
 		return false;
 	}
 
@@ -1052,20 +1102,26 @@ public final class ZFighterPodTrip {
 		Shakes.send(player, 0.6F, Vec3.atCenterOf(at));
 		// no landing legs: the fins, bell, tank and mast are torn off and the tank is empty, instead of a hard landing
 		boolean torn = PodLegs.tearOff(level, pod, player);
-		if (!torn && (!pod.complete() || trip.battered || trip.crashed)) {
+		if (!torn && (trip.shaky || trip.battered || trip.crashed)) {
 			hardLanding(level, player, guest, pod);
 		}
 		if (trip.crashed) {
 			// engines dead, the tank empty: it stays here till it is mended, or a friend with a tow line takes it home
 			PodTow.mark(pod, player.getUUID());
+			for (int bit = 1; bit != 0 && bit <= PodPart.ALL_SLOTS; bit <<= 1) {
+				if ((trip.torn & bit) != 0) {
+					// what was shot off it comes down after it
+					PodParts.fallen(level, pod, PodPart.ofBit(bit));
+				}
+			}
 		}
 		if (trip.towed != null) {
 			PodTow.land(level, roomFor(level, ground.east(6)), trip.towed);
 			trip.towed = null;
 		}
 		PodScanner.wind(player, pod);
-		if (!trip.out) {
-			// up and down again: nowhere has been reached
+		if (!trip.out || trip.docked) {
+			// up and down again: nowhere has been reached (nor any world, at a trade stop)
 			forget(trip);
 			return;
 		}
@@ -1129,7 +1185,7 @@ public final class ZFighterPodTrip {
 
 	/** Stands a pod with the trip's parts and {@code fuel} at {@code ground} (or the nearest room for it); the pod. */
 	private static PodEntity stand(ServerLevel level, BlockPos ground, Trip trip, int fuel) {
-		Vec3 at = room(level, ground);
+		Vec3 at = room(level, ground, trip.extras == null ? ShipHull.POD.width : trip.extras.hull().width);
 		PodEntity pod = PodEntity.spawn(level, at, false, fuel);
 		pod.setFuelGrade(trip.fuelGrade);
 		pod.setParts(trip.filled, trip.damaged);
@@ -1145,10 +1201,10 @@ public final class ZFighterPodTrip {
 
 	/** Where a pod's feet may rest at {@code ground} (or the nearest spot with room round it). */
 	public static Vec3 roomFor(ServerLevel level, BlockPos near) {
-		return room(level, near.offset(3, 0, 0));
+		return room(level, near.offset(3, 0, 0), ShipHull.DART.width);
 	}
 
-	private static Vec3 room(ServerLevel level, BlockPos ground) {
+	private static Vec3 room(ServerLevel level, BlockPos ground, double width) {
 		for (int r = 0; r <= 3; r++) {
 			for (int dx = -r; dx <= r; dx++) {
 				for (int dz = -r; dz <= r; dz++) {
@@ -1157,8 +1213,8 @@ public final class ZFighterPodTrip {
 						Vec3 feet = Vec3.atBottomCenterOf(spot);
 						if (level.getBlockState(spot).getFluidState().isEmpty()
 							&& level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), net.minecraft.core.Direction.UP)
-							&& level.noCollision(new AABB(feet.x - POD_WIDTH / 2.0, feet.y, feet.z - POD_WIDTH / 2.0, feet.x + POD_WIDTH / 2.0, feet.y + POD_HEIGHT,
-								feet.z + POD_WIDTH / 2.0))) {
+							&& level.noCollision(new AABB(feet.x - width / 2.0, feet.y, feet.z - width / 2.0, feet.x + width / 2.0, feet.y + POD_HEIGHT,
+								feet.z + width / 2.0))) {
 							return feet;
 						}
 					}

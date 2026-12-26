@@ -197,15 +197,12 @@ public class ZFighterStarMapScreen extends Screen {
 		return new int[] {cardX(), PANEL_H - 8 - BUTTON_H - 36, CARD_W, 12};
 	}
 
-	/** Whether the way to {@code index} from here skirts the Hollow. */
-	private boolean skirts(LocalPlayer player, int index) {
-		ZFighterSpace.Dest here = ZFighterSpace.here(player.level());
-		for (int i = 0; here != null && i < ZFighterSpace.DESTS.length; i++) {
-			if (ZFighterSpace.DESTS[i] == here) {
-				return ZFighterSpace.skirtsHollow(i, index);
-			}
-		}
-		return ZFighterSpace.skirtsHollow(ZFighterSpace.HOME_INDEX, index);
+	/** How far off the air of {@code index} is from the world you are on (blocks of deep space), or -1 when either isn't out there. */
+	private static double way(LocalPlayer player, int index) {
+		boolean out = player.level().dimension() == SpaceFlight.DEEP_SPACE;
+		int from = ZFighterSpace.indexOf(player.level().dimension());
+		Vec3 here = out ? player.position() : SpaceFlight.centre(from), there = SpaceFlight.centre(index);
+		return here == null || there == null ? -1.0 : Math.max(0.0, here.distanceTo(there) - (out ? 0.0 : SpaceFlight.size(from)) - SpaceFlight.size(index));
 	}
 
 	// ---------------------------------------------------------------- what the card says
@@ -218,7 +215,8 @@ public class ZFighterStarMapScreen extends Screen {
 	private boolean isHere(LocalPlayer player, int index) {
 		ZFighterSpace.Dest here = ZFighterSpace.here(player.level());
 		if (index == ZFighterSpace.HOME_INDEX) {
-			return here == null;
+			// (out on a trade stop, home is somewhere to go)
+			return here == null && player.level().dimension() != SpaceFlight.DEEP_SPACE;
 		}
 		return here == ZFighterSpace.DESTS[index];
 	}
@@ -497,11 +495,12 @@ public class ZFighterStarMapScreen extends Screen {
 		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.burns", cost, this.fuel), x + 2, box[1] - 11, w - 6,
 			this.fuel >= cost ? UiStyle.DIM : RED);
 		if (!here) {
-			int leagues = PodFlight.leagues(index, player.level().dimension());
-			boolean hollow = skirts(player, index);
-			float share = PodClass.values()[Math.max(0, Math.min(this.clazz, PodClass.values().length - 1))].flight;
-			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.eta", leagues, PodFlight.cruiseTicks(leagues, hollow, share) / 20,
-				PodFlight.boostTicks(leagues, hollow, share) / 20), x + 2, box[1] - 23, w - 6, UiStyle.DIM);
+			double way = way(player, index);
+			if (way >= 0.0) {
+				float share = PodClass.values()[Math.max(0, Math.min(this.clazz, PodClass.values().length - 1))].flight;
+				UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.eta", Math.round(way),
+					PodFlight.runTicks(way, PodFlight.CRUISE * PodFlight.classSpeed(share)) / 20), x + 2, box[1] - 23, w - 6, UiStyle.DIM);
+			}
 			int[] abox = autoBox();
 			button(graphics, abox, Component.translatable(this.autopilot ? "screen.jaymospowers.zfighter_space.auto_on" : "screen.jaymospowers.zfighter_space.auto_off"),
 				true, UiStyle.over((int)mx, (int)my, abox[0], abox[1], abox[2], abox[3]));

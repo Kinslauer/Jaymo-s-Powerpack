@@ -14,11 +14,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -33,19 +31,17 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PodFlight {
 	// ---- tuning: the way between worlds ----
-	/** How far one league of a trip's cost is (blocks of flight space), and how big a world hangs (its radius). */
-	public static final double LEAGUE = 400.0, WORLD_R = 140.0;
-	/** The pod starts this far from the world it left, and the crossing ends this far from the world it is going to (centre to pod). */
-	public static final double START = WORLD_R * 1.8, ARRIVE_R = WORLD_R * 1.4;
 	/** Speeds (blocks a tick of flight space) at cruise and boosted; the climb's own (blocks a tick in the real world). */
 	public static final double CRUISE = 1.7, BOOST = 3.6, CLIMB_CRUISE = 1.0, CLIMB_BOOST = 2.5;
-	/** The last share of the way the autopilot slows down over, and how much slower it ends up. */
-	public static final double AUTO_SLOW_SHARE = 0.10, AUTO_SLOW_FLOOR = 0.55;
+	/** How much slower than cruise the autopilot goes into the air. */
+	public static final double AUTO_SLOW_FLOOR = 0.55;
 	/** The real world's top the climb goes up past before the crossing begins (blocks over the highest block). */
 	public static final int CLIMB_OVER_TOP = 40;
 
 	// ---- the input flags ----
-	public static final int BOOST_KEY = 1, BRAKE_KEY = 2, FIRE_KEY = 4, TOOL_KEY = 8, DOCK_KEY = 16, AUTO_KEY = 32, SLIDE_KEY = 64;
+	public static final int BOOST_KEY = 1, BRAKE_KEY = 2, FIRE_KEY = 4, TOOL_KEY = 8, DOCK_KEY = 16, AUTO_KEY = 32, SLIDE_KEY = 64, JUMP_KEY = 128;
+	/** A press that moves power (read once each): to the engines, the guns, the shields, or even again ({@code ShipPower}). */
+	public static final int POWER_ENGINES = 256, POWER_GUNS = 512, POWER_SHIELDS = 1024, POWER_EVEN = 2048, POWER_KEYS = POWER_ENGINES | POWER_GUNS | POWER_SHIELDS | POWER_EVEN;
 
 	// ---- the state flags ----
 	public static final int F_AUTO = 1, F_BOOST = 2, F_SHIELD = 4, F_CANNON = 8, F_BEAM = 16, F_TOW = 32, F_CAN_DOCK = 64, F_SKIM = 128, F_HIT = 256,
@@ -54,10 +50,13 @@ public final class PodFlight {
 	public static final int F_COAST = 2048;
 	/** Fuel is coming in from the sun; coming down through a world's sky, to land. */
 	public static final int F_DRINK = 4096, F_LANDING = 8192;
+	/** The fast gear is open; leaping; held in a raiders' snare ({@code ShipJump}). */
+	public static final int F_GEAR = 16384, F_LEAP = 32768, F_SNARED = 65536;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
-	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds). */
-	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6;
+	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds; a ring is where the nose must be kept to win out of a snare; a
+	 * place is one that stays put, {@link SpacePlaces}; a signal is something not yet seen for what it is; a hauler is one of a convoy). */
+	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10;
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
@@ -68,12 +67,12 @@ public final class PodFlight {
 
 	/**
 	 * Server to client, every tick of the crossing (every other tick in a world's sky): everything the HUD and the pod's surroundings
-	 * draw (where the pod is, its heading as an entity's yaw and pitch, how full its tank is and how hot its hull). In a world's sky
+	 * draw (where the pod is, its heading as an entity's yaw and pitch, how full its tank is, how hot its hull, how far a jump is wound up and where its power goes, {@code ShipPower#packed}). In a world's sky
 	 * {@code rel} is how high it is over the ground (blocks; less than 0 for not known). {@code notice} is a line to show ({@code PodSpace.N_*}),
 	 * {@code shot} counts the cannon's shots and {@code shotAt} is the id of what the
 	 * last one hit (-1 for a miss).
 	 */
-	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float x, float y, float z,
+	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float charge, int power, float x, float y, float z,
 		float yaw, float pitch, int from, int to, int charts, int notice, int noticeArg, int shot, int shotAt, int toolTarget, float toolProgress, float rel,
 		List<Obj> objs) implements CustomPacketPayload {
 		public static final Type<State> TYPE = new Type<>(JaymosPowers.id("pod_flight_state"));
@@ -88,6 +87,8 @@ public final class PodFlight {
 			buf.writeFloat(p.boost);
 			buf.writeFloat(p.fuel);
 			buf.writeFloat(p.heat);
+			buf.writeFloat(p.charge);
+			buf.writeVarInt(p.power);
 			buf.writeFloat(p.x);
 			buf.writeFloat(p.y);
 			buf.writeFloat(p.z);
@@ -118,7 +119,8 @@ public final class PodFlight {
 			int phase = buf.readVarInt(), flags = buf.readVarInt();
 			float speed = buf.readFloat(), progress = buf.readFloat();
 			int eta = buf.readVarInt();
-			float hull = buf.readFloat(), shield = buf.readFloat(), boost = buf.readFloat(), fuel = buf.readFloat(), heat = buf.readFloat();
+			float hull = buf.readFloat(), shield = buf.readFloat(), boost = buf.readFloat(), fuel = buf.readFloat(), heat = buf.readFloat(), charge = buf.readFloat();
+			int power = buf.readVarInt();
 			float x = buf.readFloat(), y = buf.readFloat(), z = buf.readFloat(), yaw = buf.readFloat(), pitch = buf.readFloat();
 			int from = buf.readVarInt() - 1, to = buf.readVarInt() - 1, charts = buf.readVarInt(), notice = buf.readVarInt(), arg = buf.readVarInt(), shot = buf.readVarInt();
 			int shotAt = buf.readVarInt() - 1, tool = buf.readVarInt() - 1;
@@ -129,7 +131,7 @@ public final class PodFlight {
 				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
 					buf.readVarInt()));
 			}
-			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
+			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, charge, power, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
 				toolProgress, rel, objs);
 		});
 
@@ -162,19 +164,26 @@ public final class PodFlight {
 	/** What each pilot last sent, and an autopilot press waiting to be read (it is read once). */
 	private static final Map<UUID, Input> INPUTS = new HashMap<>();
 	private static final Map<UUID, Boolean> TOGGLES = new HashMap<>();
+	/** The last press that moved power, waiting to be read. */
+	private static final Map<UUID, Integer> POWER = new HashMap<>();
 
 	private PodFlight() {
 	}
 
 	static void init() {
 		ShipSounds.init();
+		SpaceField.init();
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Input.TYPE, Input.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Input.TYPE, (payload, ctx) -> {
-			Input clean = new Input(Math.max(-1, Math.min(1, payload.yaw())), Math.max(-1, Math.min(1, payload.pitch())), payload.flags() & (AUTO_KEY | SLIDE_KEY));
+			Input clean = new Input(Math.max(-1, Math.min(1, payload.yaw())), Math.max(-1, Math.min(1, payload.pitch())), payload.flags() & (AUTO_KEY | SLIDE_KEY | JUMP_KEY));
 			INPUTS.put(ctx.player().getUUID(), clean);
 			if (clean.has(AUTO_KEY)) {
 				TOGGLES.put(ctx.player().getUUID(), Boolean.TRUE);
+			}
+			int power = Integer.lowestOneBit(payload.flags() & POWER_KEYS);
+			if (power != 0) {
+				POWER.put(ctx.player().getUUID(), power);
 			}
 		});
 	}
@@ -187,6 +196,12 @@ public final class PodFlight {
 	/** Whether {@code player} pressed the autopilot key since this was last asked (and forgets it). */
 	static boolean toggled(ServerPlayer player) {
 		return TOGGLES.remove(player.getUUID()) != null;
+	}
+
+	/** The power key {@code player} pressed since this was last asked (0: none), and forgets it. */
+	static int power(ServerPlayer player) {
+		Integer pressed = POWER.remove(player.getUUID());
+		return pressed == null ? 0 : pressed;
 	}
 
 	/** The boost lighting at {@code at}, the nose toward {@code nose}: a roar, a push in the back and fire behind. */
@@ -202,34 +217,23 @@ public final class PodFlight {
 	public static void forget(ServerPlayer player) {
 		INPUTS.remove(player.getUUID());
 		TOGGLES.remove(player.getUUID());
+		POWER.remove(player.getUUID());
 	}
 
 	// ---------------------------------------------------------------- the way (shared with the star map)
 
-	/** How many leagues the way to {@code index} (or Home) from {@code from} is: what the trip costs before any discount, at least one. */
-	public static int leagues(int index, ResourceKey<Level> from) {
-		return Math.max(1, ZFighterSpace.cost(index, from));
-	}
-
 	/** A way that skirts the Hollow ({@code ZFighterSpace#skirtsHollow}) is this much longer: its pull drags the pod off course. */
 	public static final double HOLLOW_STRETCH = 1.35;
-
-	/** The distance (blocks of flight space) the pod flies between leaving the world's glare and the arrival ring. */
-	public static double distance(int leagues, boolean hollow) {
-		return leagues * LEAGUE * (hollow ? HOLLOW_STRETCH : 1.0);
-	}
 
 	/** The speed multiplier of a class of pod: a class that flies a way in less time is this much faster. */
 	public static double classSpeed(float flightShare) {
 		return 1.0 / Math.max(0.5, flightShare);
 	}
 
-	/** How long the way takes at cruise (ticks) or boosted, for a pod whose class flies it in {@code flightShare} of the usual time. */
-	public static int cruiseTicks(int leagues, boolean hollow, float flightShare) {
-		return (int)Math.round(distance(leagues, hollow) / (CRUISE * classSpeed(flightShare)));
-	}
-
-	public static int boostTicks(int leagues, boolean hollow, float flightShare) {
-		return (int)Math.round(distance(leagues, hollow) / (BOOST * classSpeed(flightShare)));
+	/** About how long a clear run of {@code far} blocks takes (ticks) for a ship cruising at {@code cruise}: up through the fast gear and down again. */
+	public static int runTicks(double far, double cruise) {
+		// (the first and last stretch, getting up to speed and easing off into the air, are flown at about twice cruise)
+		double slow = Math.min(far, 420.0), fast = Math.max(0.0, far - slow), pace = Math.max(0.3, cruise);
+		return (int)Math.round(slow / (pace * 2.0) + fast / (pace * PodSpace.GEAR * 0.92));
 	}
 }

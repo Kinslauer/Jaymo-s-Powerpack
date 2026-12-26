@@ -35,8 +35,12 @@ out there. Flying on your own power is unchanged. Reason only (Vanilla+ has no p
    nose has weight and turns best at half of cruise; the hull and whoever sits in it lean.
 2. **View and sound**: thin cockpit, the view from behind, the wider view and streaks on boost, engine hum, a slider for the lean and shake.
 3. **Free flight and landing by hand**, fuel for lift-off and boost, fuel skimmed from the sun.
-4. **The fast gear and the wind-up jump**, alone or together, and what pulls you out of it.
-5. **A shared space**: lasting places, signals, docking.
+4. **The fast gear and the wind-up jump** (`pod/ShipJump`, `PodSpace#fly`): engine held on a clear run opens to five times
+   cruise and eases off near worlds; the jump key (G) held with the nose on the course winds up and leaps, a ship close by can go
+   along, and raiders on the way may snare it.
+5. **A shared space** (`pod/SpaceField`, `SpacePlaces`, `SpaceSignals`): one field of rocks, wrecks and raiders for everyone out
+   there; places that stay put in the gaps between the worlds' ways round the sun; strange signals. Then the trade stops, built of
+   blocks out in deep space, and calling ahead to dock.
 6. **The Dart and the Mule**, power points, parts that come off.
 7. **Ships for the raiders, the Patrol and Solmere**, and ferrying people off a falling world.
 8. **The Wayfarer.**

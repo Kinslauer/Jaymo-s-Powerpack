@@ -178,7 +178,7 @@ public final class PodPost {
 		}
 		ServerLevel level = player.level();
 		level.playSound(null, console(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.2F);
-		new Quartermaster(offers).openTradingScreen(player, Component.translatable("screen.jaymospowers.patrol_post"), 1);
+		new Counter(offers, console()).openTradingScreen(player, Component.translatable("screen.jaymospowers.patrol_post"), 1);
 	}
 
 	/** What a module costs in emeralds at the post. */
@@ -200,14 +200,16 @@ public final class PodPost {
 		return new MerchantOffer(new ItemCost(pays, count), gives, STOCK, 0, 0.0F);
 	}
 
-	/** The console as the one who sells: the trade screen's side of it. */
-	private static final class Quartermaster implements Merchant {
+	/** A counter (the block at {@code at}) as the one who sells: the trade screen's side of it. */
+	static final class Counter implements Merchant {
 		private final MerchantOffers offers;
+		private final BlockPos at;
 		private Player trading;
 		private int xp;
 
-		Quartermaster(MerchantOffers offers) {
+		Counter(MerchantOffers offers, BlockPos at) {
 			this.offers = offers;
+			this.at = at;
 		}
 
 		@Override
@@ -265,7 +267,7 @@ public final class PodPost {
 
 		@Override
 		public boolean stillValid(Player player) {
-			return player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(console())) < 64.0;
+			return player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(this.at)) < 64.0;
 		}
 	}
 }

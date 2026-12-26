@@ -1,0 +1,214 @@
+package com.jaymospowers.power.zfighter.pod;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The places out in deep space that stay put (Andy's pick: "rock belts, wrecks, a raider hideout, trade stops that stay put"), in the
+ * gaps between the worlds' ways round the sun, so none is ever swept up by one: rock belts holding one world's ores, two old
+ * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}). What is taken from one stays taken for {@link #BACK_DAYS} days
+ * ({@link #SPENT}, kept on deep space itself). A pilot who has been near one has it marked on the glass from then on
+ * ({@link #KNOWN}), and can set course for it as for a world ({@link #COURSE} and its number).
+ */
+public final class SpacePlaces {
+	// ---- tuning ----
+	/** A course for place n is this and n (the worlds' indexes are all below it). */
+	public static final int COURSE = 100;
+	/** A course for the Patrol's post by world n is this and n. */
+	public static final int POSTS = 200;
+	/** What is taken from a place comes back after this many days. */
+	static final int BACK_DAYS = 8;
+	private static final long DAY = 24000L;
+	/** A belt's rocks: how many, how wide the belt lies and how thick it is (blocks, each way). */
+	static final int BELT_ROCKS = 34;
+	static final double BELT_WIDE = 260.0, BELT_THICK = 70.0;
+	/** The raiders' rock: how many guard it, and how far off it they circle. */
+	static final int GUARDS = 4;
+	static final double GUARD_OFF = 110.0;
+
+	/** What kind of place. */
+	public enum Kind {
+		BELT, HULK, HIDEOUT, STOP
+	}
+
+	/**
+	 * One place: its lang key's end, how far round the sun and off it (degrees, blocks), how high, how big it is itself (blocks; a
+	 * belt has no body) and whose ores its rocks hold.
+	 */
+	public record Place(Kind kind, String key, double angle, double off, double y, double r, int ore) {
+		public Vec3 centre() {
+			double a = Math.toRadians(this.angle);
+			return new Vec3(Math.sin(a) * this.off, this.y, Math.cos(a) * this.off);
+		}
+
+		/** How near its middle a ship on its way there stops (blocks). */
+		double stand() {
+			return this.kind == Kind.BELT ? 120.0 : this.r + (this.kind == Kind.STOP ? 30.0 : 60.0);
+		}
+	}
+
+	/** Never reorder: what is spent, known and set as a course goes by number. The gaps: 920 between Cinder's way and the moon's, 2160 between Rustfall's and Glacia's, and anywhere under home's. */
+	public static final List<Place> ALL = List.of(
+		new Place(Kind.BELT, "cinder_belt", 40.0, 920.0, -40.0, 0.0, ZFighterSpace.CINDER),
+		new Place(Kind.BELT, "rust_belt", 200.0, 2160.0, 20.0, 0.0, ZFighterSpace.RUSTFALL),
+		new Place(Kind.BELT, "frost_belt", 75.0, 2160.0, 300.0, 0.0, ZFighterSpace.GLACIA),
+		new Place(Kind.HULK, "old_hauler", 300.0, 2160.0, -120.0, 14.0, ZFighterSpace.HOME_INDEX),
+		new Place(Kind.HULK, "sun_hulk", 250.0, 600.0, -60.0, 14.0, ZFighterSpace.CINDER),
+		new Place(Kind.HIDEOUT, "hideout", 140.0, 2160.0, -260.0, 40.0, ZFighterSpace.RUSTFALL),
+		new Place(Kind.STOP, "halfway_stop", 10.0, 1800.0, -330.0, 28.0, ZFighterSpace.HOME_INDEX),
+		new Place(Kind.STOP, "lamplight_stop", 215.0, 920.0, 60.0, 28.0, ZFighterSpace.CINDER));
+
+	/** What has been taken from place {@code place}: which of its things, and since when (home's game time). */
+	record Spent(int place, List<Integer> slots, long since) {
+		static final Codec<Spent> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("place").forGetter(Spent::place),
+			Codec.INT.listOf().fieldOf("slots").forGetter(Spent::slots),
+			Codec.LONG.fieldOf("since").forGetter(Spent::since)).apply(i, Spent::new));
+	}
+
+	/** On deep space: what is spent. */
+	static final AttachmentType<List<Spent>> SPENT = AttachmentRegistry.create(JaymosPowers.id("space_places_spent"), b -> b.persistent(Spent.CODEC.listOf()));
+	/** On a player: the places they have been near, a bit for each. */
+	static final AttachmentType<Integer> KNOWN = AttachmentRegistry.create(JaymosPowers.id("space_places_known"), b -> b.persistent(Codec.INT).copyOnDeath());
+
+	private SpacePlaces() {
+	}
+
+	static void init() {
+		// (loads the class, so both attachments are there before any world is)
+	}
+
+	/** Whether course {@code index} is a place rather than a world. */
+	public static boolean is(int index) {
+		return index >= COURSE && index < COURSE + ALL.size();
+	}
+
+	public static Place at(int index) {
+		return ALL.get(index - COURSE);
+	}
+
+	/** Whether course {@code index} is a Patrol post. */
+	public static boolean post(int index) {
+		return index >= POSTS;
+	}
+
+	/** Whether course {@code index} is somewhere a ship docks: a post or a trade stop. */
+	public static boolean docks(int index) {
+		return post(index) || is(index) && at(index).kind() == Kind.STOP;
+	}
+
+	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
+	public static @Nullable Vec3 centre(int index) {
+		return post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+	}
+
+	/** How big course {@code index} is, itself (blocks). */
+	public static double size(int index) {
+		return post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+	}
+
+	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */
+	static double reach(int index) {
+		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
+	}
+
+	static void know(ServerPlayer player, int place) {
+		player.setAttached(KNOWN, player.getAttachedOrElse(KNOWN, 0) | 1 << place);
+	}
+
+	// ---------------------------------------------------------------- what is there
+
+	/** What has gone from place {@code place} and isn't back yet. */
+	private static List<Integer> spent(ServerLevel space, int place) {
+		long now = space.getServer().overworld().getGameTime();
+		for (Spent spent : space.getAttachedOrElse(SPENT, List.of())) {
+			if (spent.place() == place && now - spent.since() < BACK_DAYS * DAY) {
+				return spent.slots();
+			}
+		}
+		return List.of();
+	}
+
+	/** Thing {@code slot} of place {@code place} is gone: it comes back with all the rest, some days after the first of them went. */
+	static void spend(ServerLevel space, int place, int slot) {
+		long now = space.getServer().overworld().getGameTime();
+		List<Integer> slots = new ArrayList<>(spent(space, place));
+		if (slots.contains(slot)) {
+			return;
+		}
+		long since = now;
+		List<Spent> all = new ArrayList<>();
+		for (Spent spent : space.getAttachedOrElse(SPENT, List.of())) {
+			if (spent.place() != place) {
+				all.add(spent);
+			} else if (!slots.isEmpty()) {
+				since = spent.since();
+			}
+		}
+		slots.add(slot);
+		all.add(new Spent(place, List.copyOf(slots), since));
+		space.setAttached(SPENT, List.copyOf(all));
+	}
+
+	/** Everything at place {@code index} that hasn't been taken, put out in {@code field}. A belt's rocks lie the same way every time. */
+	static void fill(SpaceField field, ServerLevel space, int index) {
+		Place place = ALL.get(index);
+		Vec3 centre = place.centre();
+		List<Integer> gone = spent(space, index);
+		RandomSource random = RandomSource.create(space.getSeed() ^ 0x5370616365L * (index + 1));
+		switch (place.kind()) {
+			case BELT -> {
+				Vec3 out = new Vec3(centre.x, 0.0, centre.z).normalize(), round = new Vec3(-out.z, 0.0, out.x);
+				for (int i = 0; i < BELT_ROCKS; i++) {
+					// a stretch of a ring round the sun, thickest in the middle
+					double along = (random.nextDouble() + random.nextDouble() - 1.0) * BELT_WIDE, across = (random.nextDouble() + random.nextDouble() - 1.0) * BELT_WIDE * 0.35;
+					double up = (random.nextDouble() + random.nextDouble() - 1.0) * BELT_THICK;
+					// (a few great ones among them)
+					double r = PodSpace.ROCK_R_MIN + Math.pow(random.nextDouble(), 2.0) * (PodSpace.ROCK_R_MAX * 1.7 - PodSpace.ROCK_R_MIN);
+					if (gone.contains(i)) {
+						continue;
+					}
+					Vec3 at = centre.add(round.scale(along)).add(out.scale(across - along * along / (2.0 * place.off()))).add(0.0, up, 0.0);
+					SpaceBody rock = field.rock(at, r, place.ore());
+					rock.place = index;
+					rock.slot = i;
+				}
+			}
+			case HULK -> {
+				SpaceBody hulk = field.add(PodFlight.WRECK, centre.x, centre.y, centre.z, place.r());
+				hulk.look = SpaceSignals.LOOK_HULK;
+				hulk.place = index;
+				hulk.slot = 0;
+				hulk.maxHp = hulk.hp = 1.0;
+				hulk.done = gone.contains(0);
+			}
+			case STOP -> {
+				// (built of blocks: SpaceStops)
+			}
+			case HIDEOUT -> {
+				if (gone.contains(0)) {
+					return;
+				}
+				for (int i = 0; i < GUARDS; i++) {
+					double a = Math.PI * 2.0 * i / GUARDS;
+					SpaceBody guard = field.raider(centre.add(Math.cos(a) * GUARD_OFF, 0.0, Math.sin(a) * GUARD_OFF), i == 0);
+					guard.keeps = centre;
+					guard.place = index;
+					guard.slot = i;
+				}
+			}
+		}
+	}
+}

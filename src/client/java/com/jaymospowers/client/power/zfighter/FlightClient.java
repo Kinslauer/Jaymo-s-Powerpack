@@ -4,11 +4,12 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.client.power.zfighter.pod.ShipView;
-import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,8 +33,8 @@ import org.jspecify.annotations.Nullable;
  * (Patch 9, tr_cockpit) The client's side of flying the pod: what the server last said ({@link PodFlight.State}) and the canopy
  * cockpit drawn over the view, in the climb through the sky bands and out in deep space. The client decides nothing: it draws,
  * and the pod is flown with the game's own keys as any rider's (look to steer, forward the engine, sprint to boost, back to brake;
- * in deep space jump fires, sneak works the beam, strips a wreck or docks). Only the autopilot key ({@link #autoCode()}) and the
- * slide key are read here. A ring marks where the nose points and a cross the way the ship slides, when they part. In deep space the cockpit marks the world ahead (and points the way to it when
+ * in deep space jump fires, sneak works the beam, strips a wreck or docks). Only the autopilot key ({@link #autoCode()}), the
+ * slide key and the jump key are read here. A ring marks where the nose points and a cross the way the ship slides, when they part. In deep space the cockpit marks the world ahead (and points the way to it when
  * it is behind you), raiders, a derelict pod, the Patrol post, and the Maw's pull; the pod's surroundings themselves are drawn in
  * the world ({@code PodSpaceClient}).
  */
@@ -42,6 +43,13 @@ public final class FlightClient {
 	private static @Nullable KeyMapping autoKey;
 	/** The slide key, rebindable (default left Alt, the dodge, which does nothing in a seat): held, the ship keeps the way it goes while its nose turns. */
 	private static @Nullable KeyMapping slideKey;
+	/** The jump key, rebindable (default G): held in deep space, the drive winds up and leaps to the world you are set for. */
+	private static @Nullable KeyMapping jumpKey;
+	/** The power keys, rebindable (default the arrow keys): a point to the engines (up), the guns (left) or the shields (right), or all even again (down). */
+	private static final KeyMapping[] POWER_KEYS = new KeyMapping[4];
+	private static final String[] POWER_NAMES = {"engines", "guns", "shields", "even"};
+	private static final int[] POWER_CODES = {InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_DOWN};
+	private static int powerWas;
 	/** Ticks without word from the server after which the flight is taken to be over. */
 	static final int SILENCE = 40;
 	/** How long (ticks) a line of notice stays up, and the red of a hit. */
@@ -57,15 +65,22 @@ public final class FlightClient {
 	static final int GAUGE_W = 92, GAUGE_ROW = 17, HINT_TICKS = 500;
 	/** Under this height the ground is near (blocks), and a landing slower than this is gentle (blocks a tick, as {@code PodClimb}'s). */
 	static final float LOW = 32.0F, GENTLE = 0.6F;
-	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
+	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866, SIGNAL = 0xFFB890FF;
+	/** A place is named within this share of the view's height from its middle. */
+	static final float NAMED = 0.22F;
 
 	static PodFlight.@Nullable State last, prev;
 	/** Ticks since the last state came. */
 	static int age;
-	private static boolean autoWas, slideWas;
+	private static boolean autoWas, slideWas, jumpWas;
 	/** Whether the world flown to has been told to the night sky this trip. */
 	private static boolean told;
 	private static int lastNotice = -1, noticeAge = NOTICE_TICKS, noticeId, noticeArg, hitFlash, ticks;
+	/** The leap's light over the glass (0 to 1), and how long it takes to come up and clear (ticks). */
+	private static float veil;
+	static final int VEIL_IN = 34, VEIL_OUT = 14;
+	/** The most of the view the leap's light covers. */
+	static final int VEIL_MOST = 0xD0;
 	/** Ticks into this flight. */
 	private static int flown;
 
@@ -102,7 +117,25 @@ public final class FlightClient {
 		return slideKey == null ? InputConstants.KEY_LALT : KeyMappingHelper.getBoundKeyOf(slideKey).getValue();
 	}
 
+	private static Component keyName(int power) {
+		return POWER_KEYS[power] == null ? Component.empty() : KeyMappingHelper.getBoundKeyOf(POWER_KEYS[power]).getDisplayName();
+	}
+
+	private static Component jumpName() {
+		return InputConstants.Type.KEYBOARD.getOrCreate(jumpCode()).getDisplayName();
+	}
+
+	private static int jumpCode() {
+		return jumpKey == null ? InputConstants.KEY_G : KeyMappingHelper.getBoundKeyOf(jumpKey).getValue();
+	}
+
 	static void init() {
+		for (int i = 0; i < POWER_KEYS.length; i++) {
+			POWER_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_power_" + POWER_NAMES[i], POWER_CODES[i],
+				com.jaymospowers.client.JaymosPowersClient.CATEGORY));
+		}
+		jumpKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_jump", InputConstants.KEY_G,
+			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		autoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.pod_autopilot", InputConstants.KEY_I,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		slideKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_slide", InputConstants.KEY_LALT,
@@ -124,7 +157,7 @@ public final class FlightClient {
 			return;
 		}
 		if (state.phase() == PodFlight.PHASE_SPACE) {
-			if (!told) {
+			if (!told && state.to() < SpacePlaces.COURSE) {
 				told = true;
 				// (0.18.53) the world flown to (or from, on the way home) shines brighter in the night sky for a while
 				com.jaymospowers.client.power.zfighter.sky.SkyPlanets.glow(state.to() == ZFighterSpace.HOME_INDEX ? state.from() : state.to());
@@ -150,7 +183,8 @@ public final class FlightClient {
 		lastNotice = -1;
 		noticeAge = NOTICE_TICKS;
 		hitFlash = 0;
-		slideWas = false;
+		slideWas = jumpWas = false;
+		veil = 0.0F;
 		flown = 0;
 	}
 
@@ -171,12 +205,24 @@ public final class FlightClient {
 			hitFlash--;
 		}
 		boolean free = minecraft.gui.screen() == null;
-		boolean auto = free ? held(autoCode()) : autoWas, slide = free && held(slideCode());
-		if (auto && !autoWas || slide != slideWas) {
-			ClientPlayNetworking.send(new PodFlight.Input(0, 0, (auto && !autoWas ? PodFlight.AUTO_KEY : 0) | (slide ? PodFlight.SLIDE_KEY : 0)));
+		boolean auto = free ? held(autoCode()) : autoWas, slide = free && held(slideCode()), jump = free && held(jumpCode());
+		int power = 0;
+		for (int i = 0; free && i < POWER_KEYS.length; i++) {
+			if (POWER_KEYS[i] != null && held(KeyMappingHelper.getBoundKeyOf(POWER_KEYS[i]).getValue())) {
+				power |= PodFlight.POWER_ENGINES << i;
+			}
+		}
+		int pressed = power & ~powerWas;
+		powerWas = power;
+		if (pressed != 0 || auto && !autoWas || slide != slideWas || jump != jumpWas) {
+			ClientPlayNetworking.send(new PodFlight.Input(0, 0, (auto && !autoWas ? PodFlight.AUTO_KEY : 0) | (slide ? PodFlight.SLIDE_KEY : 0)
+				| (jump ? PodFlight.JUMP_KEY : 0) | pressed));
 		}
 		autoWas = auto;
 		slideWas = slide;
+		jumpWas = jump;
+		// the leap whites out, and clears as you come out of it
+		veil = (last.flags() & PodFlight.F_LEAP) != 0 ? Math.min(1.0F, veil + 1.0F / VEIL_IN) : Math.max(0.0F, veil - 1.0F / VEIL_OUT);
 	}
 
 	/** Whether the key of code {@code code} is down (never for one left unbound). */
@@ -241,6 +287,32 @@ public final class FlightClient {
 		for (Gauge g : gauges) {
 			gauge(graphics, font, at[0] + 1, y, GAUGE_W, Component.translatable("screen.jaymospowers.pod_flight." + g.name()), g.share(), g.colour());
 			y += GAUGE_ROW;
+		}
+	}
+
+	/** Where the ship's power goes: a column each for the engines, the guns and the shields, four points high, beside its bars; and under them what a lost fin does. */
+	private static void power(GuiGraphicsExtractor graphics, Font font, int power) {
+		PodEntity ship = ShipView.ship();
+		boolean left = ship != null && !ship.has(PodPart.FIN, 0), right = ship != null && !ship.has(PodPart.FIN, 1);
+		int[] at = HudZones.place(HudZones.DOCK_RIGHT, "jaymospowers:ship_power", 43, GAUGE_W + 2, left || right ? 34 : 24);
+		if (at == null) {
+			return;
+		}
+		int wide = GAUGE_W / 3;
+		for (int i = 0; i < 3; i++) {
+			int x = at[0] + 1 + i * wide, halves = power >> 4 * i & 15;
+			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.power." + POWER_NAMES[i]), x, at[1], halves > 4 ? 0xFFFFFFFF : UiStyle.DIM, true);
+			for (int point = 0; point < 4; point++) {
+				int px = x + point * 7;
+				graphics.fill(px, at[1] + 11, px + 6, at[1] + 16, FRAME_DARK);
+				int lit = Mth.clamp(halves - point * 2, 0, 2) * 3;
+				if (lit > 0) {
+					graphics.fill(px, at[1] + 11, px + lit, at[1] + 16, i == 0 ? LIT : i == 1 ? WARN : 0xFF60C0FF);
+				}
+			}
+		}
+		if (left || right) {
+			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.lost." + (left && right ? "both" : left ? "left" : "right")), at[0] + 1, at[1] + 22, WARN, true);
 		}
 	}
 
@@ -315,6 +387,12 @@ public final class FlightClient {
 			marks(graphics, font, s, view);
 			course(graphics, font, s, view);
 			heading(graphics, font, s, view);
+			jump(graphics, font, s, view);
+		}
+		if (veil > 0.0F) {
+			// (slow to come up, so the streaks are seen; reduced motion keeps it dim)
+			int most = com.jaymospowers.client.MotionSettings.reduced() ? VEIL_MOST / 3 : VEIL_MOST;
+			graphics.fill(0, 0, w, h, Math.round(most * veil * veil * veil) << 24 | 0xDCE8FF);
 		}
 		if (hitFlash > 0) {
 			graphics.fill(0, 0, w, h, (hitFlash * 12) << 24 | 0xFF2010);
@@ -340,8 +418,9 @@ public final class FlightClient {
 				: "screen.jaymospowers.pod_flight.pull"), w / 2, 62, w - 80, 0xFFFFB040);
 		}
 		List<Gauge> gauges = new ArrayList<>();
-		gauges.add(new Gauge((s.flags() & PodFlight.F_COAST) != 0 ? "speed_off" : "speed", s.speed() / (float) PodFlight.BOOST,
-			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT));
+		boolean gear = (s.flags() & PodFlight.F_GEAR) != 0 || s.speed() > PodFlight.BOOST * 1.2F;
+		gauges.add(new Gauge(gear ? "speed_fast" : (s.flags() & PodFlight.F_COAST) != 0 ? "speed_off" : "speed",
+			s.speed() / (float) (gear ? PodFlight.CRUISE * PodSpace.GEAR : PodFlight.BOOST), gear ? GOLD : (s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT));
 		gauges.add(new Gauge("boost", s.boost(), LIT));
 		gauges.add(new Gauge("fuel", s.fuel(), s.fuel() < 0.15F ? WARN : (s.flags() & PodFlight.F_DRINK) != 0 ? GOLD : FUEL));
 		if (s.heat() > 0.02F) {
@@ -352,6 +431,7 @@ public final class FlightClient {
 		}
 		gauges.add(new Gauge("hull", s.hull(), s.hull() < 0.3F ? WARN : GREEN));
 		gauges(graphics, font, gauges);
+		power(graphics, font, s.power());
 		// what the keys do, only for what is fitted
 		List<Component> keys = new ArrayList<>();
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.engine"));
@@ -359,6 +439,8 @@ public final class FlightClient {
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.brake"));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.slide", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.course", autoName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.jump", jumpName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.power", keyName(0), keyName(1), keyName(2), keyName(3)));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}
@@ -382,7 +464,8 @@ public final class FlightClient {
 		// the line to show
 		if (noticeAge < NOTICE_TICKS) {
 			int fade = noticeAge > NOTICE_TICKS - 20 ? 255 * (NOTICE_TICKS - noticeAge) / 20 : 255;
-			Object arg = noticeId == PodSpace.N_OFF_COURSE || noticeId == PodSpace.N_COURSE ? place(noticeArg - 1) : noticeArg;
+			Object arg = PodSpace.namesWorld(noticeId) ? place(noticeArg - 1)
+				: PodSpace.namesPart(noticeId) ? Component.translatable("screen.jaymospowers.pod_flight.part." + noticeArg) : noticeArg;
 			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.notice." + noticeId, arg),
 				w / 2, Math.round(h * 0.62F), w - 80, Math.max(0, fade) << 24 | GOLD & 0xFFFFFF);
 		}
@@ -391,6 +474,12 @@ public final class FlightClient {
 	private static Component place(int index) {
 		if (index == PodSpace.SUN_ORE) {
 			return Component.translatable("space.jaymospowers.sun");
+		}
+		if (SpacePlaces.post(index)) {
+			return Component.translatable("space.jaymospowers.place.post", place(index - SpacePlaces.POSTS));
+		}
+		if (SpacePlaces.is(index)) {
+			return Component.translatable("space.jaymospowers.place." + SpacePlaces.at(index).key());
 		}
 		return Component.translatable("space.jaymospowers.dest." + (index < 0 || index >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[index].key()));
 	}
@@ -407,7 +496,7 @@ public final class FlightClient {
 			switch (o.kind()) {
 				case PodFlight.RAIDER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, o.f() >= 0.99F ? WARN : 0xFFFFB040);
 				case PodFlight.WRECK -> {
-					if (o.f() > 0.0F || o.id() == s.toolTarget()) {
+					if (o.f() > 0.0F || o.id() == s.toolTarget() || o.tag() >= 2 && p[3] < 300.0F) {
 						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, GREEN);
 					} else if (o.f() == 0.0F && o.r() > 0.0F && p[3] < 300.0F) {
 						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, 0x807CFC9A);
@@ -418,6 +507,20 @@ public final class FlightClient {
 						ZFighterSpaceArt.ring(graphics, p[0], p[1], Math.min(400.0F, r + 3.0F), GOLD, 1);
 					}
 				}
+				case PodFlight.PLACE -> {
+					if (s.to() != SpacePlaces.COURSE + o.tag() - 1) {
+						// (the course has a mark of its own; the rest are named only near the middle of the view)
+						diamond(graphics, p[0], p[1], 4, POST);
+						named(graphics, font, view, p, place(SpacePlaces.COURSE + o.tag() - 1), POST);
+					}
+				}
+				case PodFlight.SIGNAL -> {
+					if (ticks / 8 % 3 != 0) {
+						diamond(graphics, p[0], p[1], 5, SIGNAL);
+					}
+					UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.signal", Math.round(p[3])), Math.round(p[0]), Math.round(p[1] + 9), 160, SIGNAL);
+				}
+				case PodFlight.HAULER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, GREEN);
 				case PodFlight.POST -> {
 					boolean dock = (s.flags() & PodFlight.F_CAN_DOCK) != 0;
 					bracket(graphics, p[0], p[1], r * 2.4F + 6.0F, dock ? GREEN : 0x80B8C4D8);
@@ -438,13 +541,84 @@ public final class FlightClient {
 		}
 	}
 
+	/** A name and how far, under a mark near the middle of the view. */
+	private static void named(GuiGraphicsExtractor graphics, Font font, View view, float[] p, Component name, int colour) {
+		float dx = p[0] - view.w / 2.0F, dy = p[1] - view.h / 2.0F;
+		if (dx * dx + dy * dy < view.h * view.h * NAMED * NAMED) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.course", name, Math.round(p[3])), Math.round(p[0]), Math.round(p[1] + 8), 180, colour);
+		}
+	}
+
+	/** A small diamond, {@code r} pixels out each way. */
+	private static void diamond(GuiGraphicsExtractor graphics, float cx, float cy, int r, int colour) {
+		int x = Math.round(cx), y = Math.round(cy);
+		for (int i = 0; i <= r; i++) {
+			graphics.fill(x - r + i, y - i, x - r + i + 1, y - i + 1, colour);
+			graphics.fill(x + r - i, y - i, x + r - i + 1, y - i + 1, colour);
+			graphics.fill(x - r + i, y + i, x - r + i + 1, y + i + 1, colour);
+			graphics.fill(x + r - i, y + i, x + r - i + 1, y + i + 1, colour);
+		}
+	}
+
+	/** A jump winding up: the ring round the nose closing as it charges, with the count to the leap. Held in a snare: the ring to keep the nose on, and how near you are to free. */
+	private static void jump(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
+		if ((s.flags() & PodFlight.F_LEAP) != 0) {
+			return;
+		}
+		int mid = Math.round(view.w / 2.0F);
+		for (PodFlight.Obj o : s.objs()) {
+			if (o.kind() != PodFlight.RING) {
+				continue;
+			}
+			Vec3 at = new Vec3(o.x(), o.y(), o.z());
+			float[] p = view.project(at);
+			boolean on = at.subtract(s.x(), s.y(), s.z()).normalize().dot(Vec3.directionFromRotation(s.pitch(), s.yaw())) >= PodSpace.RING_COS;
+			int colour = on ? GREEN : WARN;
+			Component hold = Component.translatable("screen.jaymospowers.pod_flight.snare");
+			if (p != null && p[0] >= 0 && p[0] <= view.w && p[1] >= 0 && p[1] <= view.h) {
+				float r = Math.max(12.0F, (float) Math.tan(Math.acos(PodSpace.RING_COS)) * (float) view.focal);
+				ZFighterSpaceArt.ring(graphics, p[0], p[1], r, colour, 2);
+			} else {
+				arrow(graphics, view, at.subtract(view.eye), colour);
+			}
+			int y = Math.round(view.h * 0.30F);
+			UiStyle.lineCentred(graphics, font, hold, mid, y, view.w - 80, colour);
+			UiStyle.bar(graphics, mid - 60, y + 12, 120, 5, o.f(), colour);
+			return;
+		}
+		if (s.charge() <= 0.01F) {
+			return;
+		}
+		float[] p = view.project(view.eye.add(Vec3.directionFromRotation(s.pitch(), s.yaw()).scale(AIM_AT)));
+		float x = p == null ? view.w / 2.0F : p[0], y = p == null ? view.h / 2.0F : p[1];
+		ZFighterSpaceArt.ring(graphics, x, y, 34.0F - 26.0F * s.charge(), GOLD, s.charge() > 0.75F ? 2 : 1);
+		int left = (int) Math.ceil((1.0F - s.charge()) * PodSpace.WIND_UP / 20.0F);
+		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.jump_in", Math.max(1, left)), Math.round(x), Math.round(y + 40), 200, GOLD);
+	}
+
+	/** An arrow round the middle of the glass, pointing toward something out of sight; where it stands. */
+	private static float[] arrow(GuiGraphicsExtractor graphics, View view, Vec3 to, int colour) {
+		double x = -to.dot(view.left), y = to.dot(view.up);
+		double angle = Math.atan2(-y, x);
+		float reach = Math.min(view.w, view.h) * 0.3F;
+		float ax = view.w / 2.0F + (float) Math.cos(angle) * reach, ay = view.h / 2.0F + (float) Math.sin(angle) * reach;
+		for (int i = 0; i < 6; i++) {
+			float back = i * 1.6F;
+			float bx = ax - (float) Math.cos(angle) * back, by = ay - (float) Math.sin(angle) * back;
+			float half = 1.0F + i * 0.8F;
+			float nx = -(float) Math.sin(angle) * half, ny = (float) Math.cos(angle) * half;
+			line(graphics, bx - nx, by - ny, bx + nx, by + ny, colour);
+		}
+		return new float[] {ax, ay};
+	}
+
 	/** The world ahead: bracketed with how far its air is, or, out of sight, an arrow at the glass's edge pointing the way. */
 	private static void course(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
-		Vec3 centre = SpaceFlight.centre(s.to());
+		Vec3 centre = SpacePlaces.centre(s.to());
 		if (centre == null) {
 			return;
 		}
-		double size = SpaceFlight.size(s.to());
+		double size = SpacePlaces.size(s.to());
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
 		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", place(s.to()), far);
 		float[] p = view.project(centre);
@@ -455,19 +629,8 @@ public final class FlightClient {
 			return;
 		}
 		// off the glass: an arrow round the middle, pointing toward it
-		Vec3 to = centre.subtract(view.eye);
-		double x = -to.dot(view.left), y = to.dot(view.up);
-		double angle = Math.atan2(-y, x);
-		float cx = view.w / 2.0F, cy = view.h / 2.0F, reach = Math.min(view.w, view.h) * 0.3F;
-		float ax = cx + (float) Math.cos(angle) * reach, ay = cy + (float) Math.sin(angle) * reach;
-		for (int i = 0; i < 6; i++) {
-			float back = i * 1.6F;
-			float bx = ax - (float) Math.cos(angle) * back, by = ay - (float) Math.sin(angle) * back;
-			float half = 1.0F + i * 0.8F;
-			float nx = -(float) Math.sin(angle) * half, ny = (float) Math.cos(angle) * half;
-			line(graphics, bx - nx, by - ny, bx + nx, by + ny, GOLD);
-		}
-		UiStyle.lineCentred(graphics, font, label, Math.round(ax), Math.round(ay + 8), 200, GOLD);
+		float[] at = arrow(graphics, view, centre.subtract(view.eye), GOLD);
+		UiStyle.lineCentred(graphics, font, label, Math.round(at[0]), Math.round(at[1] + 8), 200, GOLD);
 	}
 
 	/** The camera's view, for finding where a point in the world is on the glass. */
