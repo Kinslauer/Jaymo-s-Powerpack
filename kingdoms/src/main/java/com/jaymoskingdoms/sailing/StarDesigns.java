@@ -173,7 +173,7 @@ public final class StarDesigns {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.star.too_high"));
 				return;
 			}
-			if (!level.isLoaded(at)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, at)) {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.star.no_room"));
 				return;
 			}
