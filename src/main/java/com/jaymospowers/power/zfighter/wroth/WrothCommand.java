@@ -16,6 +16,18 @@ import net.minecraft.world.effect.MobEffects;
 
 /** {@code /wroth}, for operators: into the Wroth and out again. */
 final class WrothCommand {
+	/** A world by name, to be taken ({@code war}) or only gone to. */
+	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> world(boolean war) {
+		return Commands.argument("world", StringArgumentType.word())
+			.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(WrothWorlds.WORLDS).mapToObj(WrothWorlds::key), b))
+			.executes(c -> {
+				int world = WrothWorlds.byKey(StringArgumentType.getString(c, "world"));
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				player.setAttached(Wroth.OF_IT, true);
+				return world != com.jaymospowers.power.zfighter.SpaceFlight.NONE && WrothWorlds.go(player, world, war) ? 1 : 0;
+			});
+	}
+
 	private WrothCommand() {
 	}
 
@@ -59,6 +71,8 @@ final class WrothCommand {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return WrothTwin.comes(player, player.getAttachedOrElse(WrothTwin.TWIN, WrothTwin.Twin.NONE), c.getSource().getServer().getTickCount()) ? 1 : 0;
 			}))
+			.then(Commands.literal("take_world").then(world(true)))
+			.then(Commands.literal("cross").then(world(false)))
 			.then(Commands.literal("leave").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				player.removeAttached(Wroth.OF_IT);

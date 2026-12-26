@@ -97,6 +97,7 @@ public final class Endings {
 		Answer.over(server, true, true, false);
 		server.overworld().removeAttached(Blows.DEEDS);
 		LostWorlds.strike(server, state.target());
+		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
 		over(server, state, true, 0.0F, "");
 	}
 

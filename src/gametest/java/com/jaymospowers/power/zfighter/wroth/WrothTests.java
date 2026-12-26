@@ -87,4 +87,16 @@ public final class WrothTests {
 		check(helper, took.wants() == null && took.had() == 0 && took.strong() == 0L, "refused, it should give you nothing");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void everyWorldPays(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(3L);
+		for (final int world : WrothWorlds.WORLDS) {
+			check(helper, WrothWorlds.byKey(WrothWorlds.key(world)) == world, "%s should be found by its own name", WrothWorlds.key(world));
+			check(helper, WrothWorlds.tribute(world, random).stream().noneMatch(net.minecraft.world.item.ItemStack::isEmpty), "%s should owe something", WrothWorlds.key(world));
+		}
+		final WrothWorlds.Kept kept = new WrothWorlds.Kept(1, "me", "Ada", true, new net.minecraft.nbt.CompoundTag(), "cryo", 5L).paid(9L).bereft();
+		check(helper, kept.paid() == 9L && kept.champion().isEmpty() && kept.world() == 1, "with its champion dead a world should still be kept");
+		helper.succeed();
+	}
 }

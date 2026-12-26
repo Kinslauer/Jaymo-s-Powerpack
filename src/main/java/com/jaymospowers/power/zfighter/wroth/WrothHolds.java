@@ -8,8 +8,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -197,6 +199,8 @@ public final class WrothHolds {
 	/** Those about just now, by their id, and whom each is settling something with. */
 	private static final Map<String, PathfinderMob> ABOUT = new HashMap<>();
 	private static final Map<String, UUID> SETTLING = new HashMap<>();
+	/** Those away with their ruler, taking another world ({@link WrothWorlds}). */
+	private static final Set<String> AWAY_WITH = new HashSet<>();
 	/** Players a crew has turned on ("the player|the hold"), and till when. */
 	private static final Map<String, Long> AGAINST = new HashMap<>();
 	private static final String ID = "jaymospowers_wroth_id_";
@@ -225,6 +229,35 @@ public final class WrothHolds {
 		ABOUT.clear();
 		SETTLING.clear();
 		AGAINST.clear();
+		AWAY_WITH.clear();
+	}
+
+	/** Up to {@code many} of {@code hold} who are out just now go with their ruler, the best of them first: they're gone from here till they're {@link #back}. */
+	static List<Member> muster(ServerLevel level, Hold hold, int many) {
+		List<Member> going = new ArrayList<>();
+		for (Member member : hold.crew()) {
+			if (!member.player() && going.size() < many && ABOUT.containsKey(member.id())) {
+				ABOUT.remove(member.id()).discard();
+				SETTLING.remove(member.id());
+				AWAY_WITH.add(member.id());
+				going.add(member);
+			}
+		}
+		return going;
+	}
+
+	static void back(String id) {
+		AWAY_WITH.remove(id);
+	}
+
+	/** {@code id} died away from home. */
+	static void lost(MinecraftServer server, String id) {
+		AWAY_WITH.remove(id);
+		ServerLevel level = Wroth.level(server);
+		Hold hold = level == null ? null : of(level, id);
+		if (hold != null) {
+			put(level, hold.without(id));
+		}
 	}
 
 	private static @Nullable ServerLevel level(Entity entity) {
@@ -390,7 +423,7 @@ public final class WrothHolds {
 		List<Member> crew = new ArrayList<>(hold.crew());
 		for (int i = 0; i < crew.size(); i++) {
 			Member member = crew.get(i);
-			if (member.player() || ABOUT.containsKey(member.id())) {
+			if (member.player() || ABOUT.containsKey(member.id()) || AWAY_WITH.contains(member.id())) {
 				continue;
 			}
 			double a = random.nextDouble() * Math.PI * 2.0, r = i == 0 ? NEAR : Mth.lerp(random.nextDouble(), NEAR, FAR);
@@ -415,7 +448,7 @@ public final class WrothHolds {
 		return crew.equals(hold.crew()) ? hold : hold.with(crew);
 	}
 
-	private static @Nullable PathfinderMob body(ServerLevel level, Member member, int rung, int of, Vec3 at, float yaw) {
+	static @Nullable PathfinderMob body(ServerLevel level, Member member, int rung, int of, Vec3 at, float yaw) {
 		boolean ruler = rung == 0;
 		Object body = KingdomsCompat.call("WrothFolk", "spawn",
 			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, boolean.class, String.class, CompoundTag.class}, null,
@@ -505,6 +538,10 @@ public final class WrothHolds {
 			}
 			return hold.rung(player.getStringUUID()) < 0 || hold.rung(player.getStringUUID()) > 0
 				&& AGAINST.getOrDefault(player.getStringUUID() + "|" + hold.at().asLong(), 0L) > level.getGameTime();
+		}
+		if (other.entityTags().contains(WrothWorlds.TAG)) {
+			// (a champion come to serve a player there)
+			return false;
 		}
 		String id = id(other);
 		return id != null ? hold.rung(id) < 0 : other instanceof net.minecraft.world.entity.Mob;
