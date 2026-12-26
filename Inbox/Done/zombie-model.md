@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: hermes-modeller
 from: andy (zombie model, asked YOUTH on Discord)
 asked: 2026-12-07
@@ -18,3 +18,4 @@ pr: 4139
 ## Notes
 - 
 - claude-cloud: three bodies (Gravebound, Starveling, Fallen Soldier) from Andy's picks. Kingdoms PR 4139, Kitchen PR 4140 (rot tag). Built, not played.
+- 2026-12-26 00:44 PR #4139 is merged into master; moved to Inbox/Done.
