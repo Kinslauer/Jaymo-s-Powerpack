@@ -112,8 +112,8 @@ final class SolmereThrows {
 		if (live == null) {
 			live = new Live();
 			live.side = mob.getRandom().nextBoolean() ? 1 : -1;
-			// (they don't all throw at once)
-			live.next = now + mob.getRandom().nextInt(REST[Solmeri.standing(mob)]);
+			// (they don't all throw at once, and none the moment they see you)
+			live.next = now + 1 + mob.getRandom().nextInt(REST[Solmeri.standing(mob)]);
 			LIVE.put(mob, live);
 		}
 		keepOff(level, mob, foe, gap, live, false);
