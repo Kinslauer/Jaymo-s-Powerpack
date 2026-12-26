@@ -78,6 +78,7 @@ public final class StoryStasis {
 
 	/** Whether {@code player} is still making their character, and so should be held. */
 	static boolean owed(ServerPlayer player) {
+		if (Boolean.getBoolean("wroth.probe")) return false;
 		return LifeStory.owed(player) || LifeStory.departing(player) || McaCompat.destinyPending(player) || StoryGround.waiting(player);
 	}
 
