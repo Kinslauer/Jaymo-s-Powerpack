@@ -145,6 +145,20 @@ def keel_model(grade):
     return base
 
 
+# what marks a Dart's or a Mule's keel from a pod's (property hull, 1 and 2), over the keel's own model
+HULLS = {
+    "dart": [(3, 3, 11, 5, 6, 16, "keel"), (11, 3, 11, 13, 6, 16, "keel"), (5, 9, 5, 11, 11, 12, "bone")],
+    "mule": [(0, 3, 1, 16, 5, 15, "keel"), (0, 5, 3, 3, 8, 13, "brass"), (13, 5, 3, 16, 8, 13, "brass")],
+}
+
+
+def hull_model(hull):
+    """A Dart's forked nose, or a Mule's wide deck, on the keel."""
+    tex = {"keel": "jaymospowers:block/pod_keel", "bone": "jaymospowers:block/pod_plate", "brass": "jaymospowers:block/pod_brass",
+           "particle": "jaymospowers:block/pod_keel"}
+    return {"textures": tex, "elements": [{"from": list(b[:3]), "to": list(b[3:6]), "faces": {f: {"texture": "#" + b[6]} for f in FACES}} for b in HULLS[hull]]}
+
+
 def select(prop, cases, fallback):
     """An item definition that picks its model from a block_state property of the stack."""
     return {"model": {"type": "minecraft:select", "property": "minecraft:block_state", "block_state_property": prop,
@@ -166,14 +180,22 @@ def blocks():
                 write(os.path.join(ASSETS, "models", "block", "%s_g%d.json" % (name, grade)), keel_model(grade))
             write(os.path.join(ASSETS, "blockstates", name + ".json"), {"multipart": [
                 {"when": {"grade": str(grade)}, "apply": {"model": "jaymospowers:block/" + name + ("_g%d" % grade if grade else "")}}
-                for grade in (0, 1, 2, 3)]})
-            write(os.path.join(ASSETS, "items", name + ".json"), select("grade", [(str(g), "%s_g%d" % (name, g)) for g in (1, 2, 3)], name))
-            props.append("grade")
+                for grade in (0, 1, 2, 3)] + [
+                {"when": {"hull": str(i + 1)}, "apply": {"model": "jaymospowers:block/%s_%s" % (name, hull)}} for i, hull in enumerate(HULLS)]})
+            for hull in HULLS:
+                write(os.path.join(ASSETS, "models", "block", "%s_%s.json" % (name, hull)), hull_model(hull))
+            marks = select("hull", [(str(i + 1), "%s_%s" % (name, hull)) for i, hull in enumerate(HULLS)], name)["model"]
+            marks["fallback"] = {"type": "minecraft:empty"}
+            write(os.path.join(ASSETS, "items", name + ".json"), {"model": {"type": "minecraft:composite", "models": [
+                select("grade", [(str(g), "%s_g%d" % (name, g)) for g in (1, 2, 3)], name)["model"], marks]}})
+            props += ["grade", "forged", "sockets", "hull"]
         else:
             write(os.path.join(ASSETS, "blockstates", name + ".json"), {"variants": {
                 "damaged=false": {"model": "jaymospowers:block/" + name},
                 "damaged=true": {"model": "jaymospowers:block/" + name + "_worn"}}})
             write(os.path.join(ASSETS, "items", name + ".json"), select("damaged", [("true", name + "_worn")], name))
+        if part != "keel":
+            props.append("forged")
         write(os.path.join(DATA, "loot_table", "blocks", name + ".json"), {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},

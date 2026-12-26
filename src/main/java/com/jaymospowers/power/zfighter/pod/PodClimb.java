@@ -57,7 +57,8 @@ public final class PodClimb {
 	/** One flight through a world's sky in progress. */
 	public static final class Flight {
 		final double startY;
-		final ShipHandling ship = new ShipHandling(ShipHandling.POD);
+		final ShipHandling ship;
+		final ShipHull hull;
 		public boolean auto;
 		boolean boosting;
 		int sidestep;
@@ -73,7 +74,9 @@ public final class PodClimb {
 		/** The fuel burned by boosting since it was last asked. */
 		double burned;
 
-		public Flight(double startY, boolean auto, boolean landing) {
+		public Flight(ShipHull hull, double startY, boolean auto, boolean landing) {
+			this.hull = hull;
+			this.ship = new ShipHandling(hull.feel);
 			this.startY = startY;
 			this.auto = auto;
 			this.landing = landing;
@@ -129,12 +132,13 @@ public final class PodClimb {
 			f.flat = null;
 		}
 		double scale = PodFlight.classSpeed(flightShare);
-		double cruise = PodFlight.CLIMB_CRUISE * scale, boost = PodFlight.CLIMB_BOOST * scale;
+		double cruise = PodFlight.CLIMB_CRUISE * scale * f.hull.cruise, boost = PodFlight.CLIMB_BOOST * scale * f.hull.boost * ShipDamage.bell(pod);
 		boolean boosting = !f.auto && keys.sprint() && !keys.backward() && (fuel > 0.0F || player.isCreative());
 		double height = height(level, pod);
 		// (the ship's yaw grows to the left, an entity's to the right)
 		ShipHandling ship = f.ship;
 		ship.yaw = -pod.getYRot();
+		ShipDamage.maim(ship, pod);
 		if (f.auto && f.flat != null) {
 			// over to the flat ground, no lower than it is, then straight down on it
 			Vec3 over = Vec3.atBottomCenterOf(f.flat).subtract(pod.position()).multiply(1.0, 0.0, 1.0);
@@ -215,7 +219,7 @@ public final class PodClimb {
 			int eta = (int)Math.round(left / Math.max(0.3, cruise));
 			int flags = (f.auto ? PodFlight.F_AUTO : 0) | (boosting ? PodFlight.F_BOOST : 0) | (f.landing ? PodFlight.F_LANDING : 0);
 			PodFlight.State state = new PodFlight.State(PodFlight.PHASE_CLIMB, flags, (float)f.ship.speed(), (float)Mth.clamp((pod.getY() - f.startY) / span, 0.0, 1.0),
-				eta, 1.0F, 0.0F, 1.0F, fuel, 0.0F, 0.0F, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), pod.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1,
+				eta, 1.0F, 0.0F, 1.0F, fuel, 0.0F, 0.0F, 0, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), pod.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1,
 				0.0F, (float)height, List.of());
 			ServerPlayNetworking.send(player, state);
 			if (guest != null) {

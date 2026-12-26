@@ -40,6 +40,8 @@ public final class PodFlight {
 
 	// ---- the input flags ----
 	public static final int BOOST_KEY = 1, BRAKE_KEY = 2, FIRE_KEY = 4, TOOL_KEY = 8, DOCK_KEY = 16, AUTO_KEY = 32, SLIDE_KEY = 64, JUMP_KEY = 128;
+	/** A press that moves power (read once each): to the engines, the guns, the shields, or even again ({@code ShipPower}). */
+	public static final int POWER_ENGINES = 256, POWER_GUNS = 512, POWER_SHIELDS = 1024, POWER_EVEN = 2048, POWER_KEYS = POWER_ENGINES | POWER_GUNS | POWER_SHIELDS | POWER_EVEN;
 
 	// ---- the state flags ----
 	public static final int F_AUTO = 1, F_BOOST = 2, F_SHIELD = 4, F_CANNON = 8, F_BEAM = 16, F_TOW = 32, F_CAN_DOCK = 64, F_SKIM = 128, F_HIT = 256,
@@ -65,12 +67,12 @@ public final class PodFlight {
 
 	/**
 	 * Server to client, every tick of the crossing (every other tick in a world's sky): everything the HUD and the pod's surroundings
-	 * draw (where the pod is, its heading as an entity's yaw and pitch, how full its tank is, how hot its hull and how far a jump is wound up). In a world's sky
+	 * draw (where the pod is, its heading as an entity's yaw and pitch, how full its tank is, how hot its hull, how far a jump is wound up and where its power goes, {@code ShipPower#packed}). In a world's sky
 	 * {@code rel} is how high it is over the ground (blocks; less than 0 for not known). {@code notice} is a line to show ({@code PodSpace.N_*}),
 	 * {@code shot} counts the cannon's shots and {@code shotAt} is the id of what the
 	 * last one hit (-1 for a miss).
 	 */
-	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float charge, float x, float y, float z,
+	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float charge, int power, float x, float y, float z,
 		float yaw, float pitch, int from, int to, int charts, int notice, int noticeArg, int shot, int shotAt, int toolTarget, float toolProgress, float rel,
 		List<Obj> objs) implements CustomPacketPayload {
 		public static final Type<State> TYPE = new Type<>(JaymosPowers.id("pod_flight_state"));
@@ -86,6 +88,7 @@ public final class PodFlight {
 			buf.writeFloat(p.fuel);
 			buf.writeFloat(p.heat);
 			buf.writeFloat(p.charge);
+			buf.writeVarInt(p.power);
 			buf.writeFloat(p.x);
 			buf.writeFloat(p.y);
 			buf.writeFloat(p.z);
@@ -117,6 +120,7 @@ public final class PodFlight {
 			float speed = buf.readFloat(), progress = buf.readFloat();
 			int eta = buf.readVarInt();
 			float hull = buf.readFloat(), shield = buf.readFloat(), boost = buf.readFloat(), fuel = buf.readFloat(), heat = buf.readFloat(), charge = buf.readFloat();
+			int power = buf.readVarInt();
 			float x = buf.readFloat(), y = buf.readFloat(), z = buf.readFloat(), yaw = buf.readFloat(), pitch = buf.readFloat();
 			int from = buf.readVarInt() - 1, to = buf.readVarInt() - 1, charts = buf.readVarInt(), notice = buf.readVarInt(), arg = buf.readVarInt(), shot = buf.readVarInt();
 			int shotAt = buf.readVarInt() - 1, tool = buf.readVarInt() - 1;
@@ -127,7 +131,7 @@ public final class PodFlight {
 				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
 					buf.readVarInt()));
 			}
-			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, charge, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
+			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, charge, power, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
 				toolProgress, rel, objs);
 		});
 
@@ -160,6 +164,8 @@ public final class PodFlight {
 	/** What each pilot last sent, and an autopilot press waiting to be read (it is read once). */
 	private static final Map<UUID, Input> INPUTS = new HashMap<>();
 	private static final Map<UUID, Boolean> TOGGLES = new HashMap<>();
+	/** The last press that moved power, waiting to be read. */
+	private static final Map<UUID, Integer> POWER = new HashMap<>();
 
 	private PodFlight() {
 	}
@@ -175,6 +181,10 @@ public final class PodFlight {
 			if (clean.has(AUTO_KEY)) {
 				TOGGLES.put(ctx.player().getUUID(), Boolean.TRUE);
 			}
+			int power = Integer.lowestOneBit(payload.flags() & POWER_KEYS);
+			if (power != 0) {
+				POWER.put(ctx.player().getUUID(), power);
+			}
 		});
 	}
 
@@ -186,6 +196,12 @@ public final class PodFlight {
 	/** Whether {@code player} pressed the autopilot key since this was last asked (and forgets it). */
 	static boolean toggled(ServerPlayer player) {
 		return TOGGLES.remove(player.getUUID()) != null;
+	}
+
+	/** The power key {@code player} pressed since this was last asked (0: none), and forgets it. */
+	static int power(ServerPlayer player) {
+		Integer pressed = POWER.remove(player.getUUID());
+		return pressed == null ? 0 : pressed;
 	}
 
 	/** The boost lighting at {@code at}, the nose toward {@code nose}: a roar, a push in the back and fire behind. */
@@ -201,6 +217,7 @@ public final class PodFlight {
 	public static void forget(ServerPlayer player) {
 		INPUTS.remove(player.getUUID());
 		TOGGLES.remove(player.getUUID());
+		POWER.remove(player.getUUID());
 	}
 
 	// ---------------------------------------------------------------- the way (shared with the star map)

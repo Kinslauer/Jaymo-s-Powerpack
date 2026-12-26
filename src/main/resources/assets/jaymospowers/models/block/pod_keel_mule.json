@@ -1,0 +1,106 @@
+{
+  "textures": {
+    "keel": "jaymospowers:block/pod_keel",
+    "bone": "jaymospowers:block/pod_plate",
+    "brass": "jaymospowers:block/pod_brass",
+    "particle": "jaymospowers:block/pod_keel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        1
+      ],
+      "to": [
+        16,
+        5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#keel"
+        },
+        "east": {
+          "texture": "#keel"
+        },
+        "south": {
+          "texture": "#keel"
+        },
+        "west": {
+          "texture": "#keel"
+        },
+        "up": {
+          "texture": "#keel"
+        },
+        "down": {
+          "texture": "#keel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        3
+      ],
+      "to": [
+        3,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        5,
+        3
+      ],
+      "to": [
+        16,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "down": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

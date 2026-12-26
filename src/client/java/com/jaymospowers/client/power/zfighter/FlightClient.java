@@ -7,6 +7,7 @@ import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -44,6 +45,11 @@ public final class FlightClient {
 	private static @Nullable KeyMapping slideKey;
 	/** The jump key, rebindable (default G): held in deep space, the drive winds up and leaps to the world you are set for. */
 	private static @Nullable KeyMapping jumpKey;
+	/** The power keys, rebindable (default the arrow keys): a point to the engines (up), the guns (left) or the shields (right), or all even again (down). */
+	private static final KeyMapping[] POWER_KEYS = new KeyMapping[4];
+	private static final String[] POWER_NAMES = {"engines", "guns", "shields", "even"};
+	private static final int[] POWER_CODES = {InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_DOWN};
+	private static int powerWas;
 	/** Ticks without word from the server after which the flight is taken to be over. */
 	static final int SILENCE = 40;
 	/** How long (ticks) a line of notice stays up, and the red of a hit. */
@@ -111,6 +117,10 @@ public final class FlightClient {
 		return slideKey == null ? InputConstants.KEY_LALT : KeyMappingHelper.getBoundKeyOf(slideKey).getValue();
 	}
 
+	private static Component keyName(int power) {
+		return POWER_KEYS[power] == null ? Component.empty() : KeyMappingHelper.getBoundKeyOf(POWER_KEYS[power]).getDisplayName();
+	}
+
 	private static Component jumpName() {
 		return InputConstants.Type.KEYBOARD.getOrCreate(jumpCode()).getDisplayName();
 	}
@@ -120,6 +130,10 @@ public final class FlightClient {
 	}
 
 	static void init() {
+		for (int i = 0; i < POWER_KEYS.length; i++) {
+			POWER_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_power_" + POWER_NAMES[i], POWER_CODES[i],
+				com.jaymospowers.client.JaymosPowersClient.CATEGORY));
+		}
 		jumpKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_jump", InputConstants.KEY_G,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		autoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.pod_autopilot", InputConstants.KEY_I,
@@ -192,9 +206,17 @@ public final class FlightClient {
 		}
 		boolean free = minecraft.gui.screen() == null;
 		boolean auto = free ? held(autoCode()) : autoWas, slide = free && held(slideCode()), jump = free && held(jumpCode());
-		if (auto && !autoWas || slide != slideWas || jump != jumpWas) {
+		int power = 0;
+		for (int i = 0; free && i < POWER_KEYS.length; i++) {
+			if (POWER_KEYS[i] != null && held(KeyMappingHelper.getBoundKeyOf(POWER_KEYS[i]).getValue())) {
+				power |= PodFlight.POWER_ENGINES << i;
+			}
+		}
+		int pressed = power & ~powerWas;
+		powerWas = power;
+		if (pressed != 0 || auto && !autoWas || slide != slideWas || jump != jumpWas) {
 			ClientPlayNetworking.send(new PodFlight.Input(0, 0, (auto && !autoWas ? PodFlight.AUTO_KEY : 0) | (slide ? PodFlight.SLIDE_KEY : 0)
-				| (jump ? PodFlight.JUMP_KEY : 0)));
+				| (jump ? PodFlight.JUMP_KEY : 0) | pressed));
 		}
 		autoWas = auto;
 		slideWas = slide;
@@ -265,6 +287,32 @@ public final class FlightClient {
 		for (Gauge g : gauges) {
 			gauge(graphics, font, at[0] + 1, y, GAUGE_W, Component.translatable("screen.jaymospowers.pod_flight." + g.name()), g.share(), g.colour());
 			y += GAUGE_ROW;
+		}
+	}
+
+	/** Where the ship's power goes: a column each for the engines, the guns and the shields, four points high, beside its bars; and under them what a lost fin does. */
+	private static void power(GuiGraphicsExtractor graphics, Font font, int power) {
+		PodEntity ship = ShipView.ship();
+		boolean left = ship != null && !ship.has(PodPart.FIN, 0), right = ship != null && !ship.has(PodPart.FIN, 1);
+		int[] at = HudZones.place(HudZones.DOCK_RIGHT, "jaymospowers:ship_power", 43, GAUGE_W + 2, left || right ? 34 : 24);
+		if (at == null) {
+			return;
+		}
+		int wide = GAUGE_W / 3;
+		for (int i = 0; i < 3; i++) {
+			int x = at[0] + 1 + i * wide, halves = power >> 4 * i & 15;
+			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.power." + POWER_NAMES[i]), x, at[1], halves > 4 ? 0xFFFFFFFF : UiStyle.DIM, true);
+			for (int point = 0; point < 4; point++) {
+				int px = x + point * 7;
+				graphics.fill(px, at[1] + 11, px + 6, at[1] + 16, FRAME_DARK);
+				int lit = Mth.clamp(halves - point * 2, 0, 2) * 3;
+				if (lit > 0) {
+					graphics.fill(px, at[1] + 11, px + lit, at[1] + 16, i == 0 ? LIT : i == 1 ? WARN : 0xFF60C0FF);
+				}
+			}
+		}
+		if (left || right) {
+			graphics.text(font, Component.translatable("screen.jaymospowers.pod_flight.lost." + (left && right ? "both" : left ? "left" : "right")), at[0] + 1, at[1] + 22, WARN, true);
 		}
 	}
 
@@ -383,6 +431,7 @@ public final class FlightClient {
 		}
 		gauges.add(new Gauge("hull", s.hull(), s.hull() < 0.3F ? WARN : GREEN));
 		gauges(graphics, font, gauges);
+		power(graphics, font, s.power());
 		// what the keys do, only for what is fitted
 		List<Component> keys = new ArrayList<>();
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.engine"));
@@ -391,6 +440,7 @@ public final class FlightClient {
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.slide", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.course", autoName()));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.jump", jumpName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.power", keyName(0), keyName(1), keyName(2), keyName(3)));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}
@@ -414,7 +464,8 @@ public final class FlightClient {
 		// the line to show
 		if (noticeAge < NOTICE_TICKS) {
 			int fade = noticeAge > NOTICE_TICKS - 20 ? 255 * (NOTICE_TICKS - noticeAge) / 20 : 255;
-			Object arg = PodSpace.namesWorld(noticeId) ? place(noticeArg - 1) : noticeArg;
+			Object arg = PodSpace.namesWorld(noticeId) ? place(noticeArg - 1)
+				: PodSpace.namesPart(noticeId) ? Component.translatable("screen.jaymospowers.pod_flight.part." + noticeArg) : noticeArg;
 			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.notice." + noticeId, arg),
 				w / 2, Math.round(h * 0.62F), w - 80, Math.max(0, fade) << 24 | GOLD & 0xFFFFFF);
 		}

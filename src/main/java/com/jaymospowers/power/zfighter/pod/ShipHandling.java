@@ -44,6 +44,8 @@ public final class ShipHandling {
 
 	public final Feel feel;
 	public double yaw, pitch, yawRate, pitchRate, bank;
+	/** What damage does to it: how hard it pulls to the left (less than 0: the right; degrees a tick at cruise), and the share of its turning it keeps. */
+	public double pull, turning = 1.0;
 	/** Where the ship is going (blocks a tick), whatever its nose does. */
 	public double vx, vy, vz;
 
@@ -77,16 +79,16 @@ public final class ShipHandling {
 
 	/** One tick of the nose swinging toward ({@code wantYaw}, {@code wantPitch}), no steeper than {@code steepest}; {@code cruise} is its cruising speed. */
 	public void steer(double wantYaw, double wantPitch, double steepest, double cruise) {
-		double nimble = nimble(speed() / Math.max(0.01, cruise));
+		double pace = speed() / Math.max(0.01, cruise), nimble = nimble(pace) * this.turning, drag = this.pull * Math.min(1.0, pace);
 		double most = this.feel.turn * nimble, mostUp = this.feel.pitchTurn * nimble;
 		double off = wrap(wantYaw - this.yaw), offUp = clamp(wantPitch, -steepest, steepest) - this.pitch;
 		this.yawRate = toward(this.yawRate, clamp(off * EASE, -most, most), this.feel.swing);
 		this.pitchRate = toward(this.pitchRate, clamp(offUp * EASE, -mostUp, mostUp), this.feel.swing);
-		this.yaw = wrap(this.yaw + this.yawRate);
+		this.yaw = wrap(this.yaw + this.yawRate + drag);
 		this.pitch = clamp(this.pitch + this.pitchRate, -steepest, steepest);
 		// near straight up a turn is a spin on the spot, so it leans less
 		double level = Math.cos(Math.toRadians(this.pitch));
-		this.bank += (this.yawRate / this.feel.turn * this.feel.bank * level - this.bank) * LEAN_EASE;
+		this.bank += ((this.yawRate + drag) / this.feel.turn * this.feel.bank * level - this.bank) * LEAN_EASE;
 	}
 
 	/**

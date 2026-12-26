@@ -31,8 +31,8 @@ public final class ShipView {
 	static final float WIDEN = 0.13F, WIDEN_LIT = 0.10F, WIDEN_LEAP = 0.40F;
 	/** The shake at full boost (degrees). */
 	static final float RUMBLE = 0.22F;
-	/** From behind: how far back and up the view hangs (blocks), how much further at full boost, how much it trails a change of speed (blocks for each block a tick) and at most. */
-	static final double BACK = 8.0, UP = 2.0, BACK_BOOST = 5.0, TRAIL = 2.2, TRAIL_MOST = 3.0;
+	/** From behind: how far up the view hangs (blocks; how far back is the ship's own, ShipHull.back), how much further at full boost, how much it trails a change of speed (blocks for each block a tick) and at most. */
+	static final double UP = 2.0, BACK_BOOST = 5.0, TRAIL = 2.2, TRAIL_MOST = 3.0;
 
 	private static float rush, rushWas, lit, litWas, leap, leapWas;
 	private static Vec3 way = Vec3.ZERO, trail = Vec3.ZERO, trailWas = Vec3.ZERO;
@@ -68,7 +68,8 @@ public final class ShipView {
 			return;
 		}
 		boolean climb = state.phase() == PodFlight.PHASE_CLIMB;
-		double cruise = climb ? PodFlight.CLIMB_CRUISE : PodFlight.CRUISE, fast = climb ? PodFlight.CLIMB_BOOST : PodFlight.BOOST;
+		double cruise = (climb ? PodFlight.CLIMB_CRUISE : PodFlight.CRUISE) * ship.hull().cruise,
+			fast = (climb ? PodFlight.CLIMB_BOOST : PodFlight.BOOST) * ship.hull().boost;
 		float want = (float) Mth.clamp((state.speed() - cruise * 1.02) / (fast - cruise), 0.0, 1.2);
 		rush += (want - rush) * (want > rush ? 0.35F : 0.12F);
 		boolean boost = (state.flags() & PodFlight.F_BOOST) != 0;
@@ -121,7 +122,7 @@ public final class ShipView {
 		}
 		Vec3 middle = ship.getPosition(partialTicks).add(0.0, 1.2, 0.0);
 		Vec3 look = player.getViewVector(partialTicks);
-		double back = BACK + BACK_BOOST * Math.min(1.0F, rush(partialTicks));
+		double back = ship.hull().back + BACK_BOOST * Math.min(1.0F, rush(partialTicks));
 		Vec3 want = middle.subtract(look.scale(back)).add(player.getUpVector(partialTicks).scale(UP)).subtract(trailWas.lerp(trail, partialTicks));
 		return GiantCamera.clipped(player, middle, want);
 	}

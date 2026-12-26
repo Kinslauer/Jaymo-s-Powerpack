@@ -18,7 +18,8 @@
                 "damaged",
                 "grade",
                 "forged",
-                "sockets"
+                "sockets",
+                "hull"
               ]
             }
           ]

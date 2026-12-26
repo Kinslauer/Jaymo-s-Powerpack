@@ -57,7 +57,7 @@ def rack():
         for worn in (True, False):
             name = "salvage_rack_%s%s" % (part, "_worn" if worn else "")
             parts.write(os.path.join(ASSETS, "models", "block", name + ".json"), overlay(part, worn))
-            multipart.append({"when": {"laid": part, "mended": "false" if worn else "true"}, "apply": {"model": "jaymospowers:block/" + name}})
+            multipart.append({"when": {"laid": "keel|dart_keel|mule_keel" if part == "keel" else part, "mended": "false" if worn else "true"}, "apply": {"model": "jaymospowers:block/" + name}})
     parts.write(os.path.join(ASSETS, "blockstates", "salvage_rack.json"), {"multipart": multipart})
     parts.write(os.path.join(ASSETS, "items", "salvage_rack.json"), {"model": {"type": "minecraft:model", "model": "jaymospowers:block/salvage_rack"}})
     parts.write(os.path.join(DATA, "loot_table", "blocks", "salvage_rack.json"), {

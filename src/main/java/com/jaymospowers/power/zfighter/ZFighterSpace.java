@@ -418,7 +418,7 @@ public final class ZFighterSpace {
 		}
 		int at = indexOf(from);
 		int lift = at == HOME_INDEX ? LIFT_HOME : LIFTS[at];
-		return PodModules.kicked(PodGrades.discount(pod.grade(), lift), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
+		return PodModules.kicked(PodGrades.discount(pod.grade(), pod.liftOf(lift)), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
 	}
 
 	/** Whether a return stage lifts a pod with too little fuel off {@code level}: it is one of the far worlds. */
@@ -573,12 +573,12 @@ public final class ZFighterSpace {
 		}
 		// (Patch 9, tr_tow) a crashed pod made fast to this one goes home with it, and only home
 		PodEntity towed = PodTow.hooked(player, pod);
-		if (towed != null && index != HOME_INDEX) {
+		if (towed != null && index != HOME_INDEX && !pod.hull().hauls) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.pod.tow_home_only").withStyle(ChatFormatting.RED));
 			return;
 		}
 		int fuel = pod.fuel();
-		int cost = player.isCreative() ? 0 : liftCost(pod, player.level().dimension()) + (towed != null ? PodTow.EXTRA_FUEL : 0);
+		int cost = player.isCreative() ? 0 : liftCost(pod, player.level().dimension()) + (towed != null && !pod.hull().hauls ? PodTow.EXTRA_FUEL : 0);
 		// (0.18.56) a thrifty meal: this launch burns one less, once (the meal is used up when the trip starts)
 		boolean thrifty = cost > 0 && com.jaymospowers.power.zfighter.backhome.FarFood.thrifty(player);
 		if (thrifty) {

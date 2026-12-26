@@ -63,7 +63,8 @@ public final class SalvageRack {
 	/** What lies on the rack: nothing, or one of the parts. */
 	public enum Laid implements StringRepresentable {
 		NONE("none", null), KEEL("keel", PodPart.KEEL), FIN("fin", PodPart.FIN), BELL("bell", PodPart.BELL), TANK("tank", PodPart.TANK),
-		PLATE("plate", PodPart.PLATE), CANOPY("canopy", PodPart.CANOPY), MAST("mast", PodPart.MAST);
+		PLATE("plate", PodPart.PLATE), CANOPY("canopy", PodPart.CANOPY), MAST("mast", PodPart.MAST),
+		DART_KEEL("dart_keel", PodPart.KEEL), MULE_KEEL("mule_keel", PodPart.KEEL);
 
 		private final String name;
 		final @Nullable PodPart part;
@@ -85,6 +86,15 @@ public final class SalvageRack {
 				}
 			}
 			return NONE;
+		}
+
+		/** A Dart's or a Mule's keel, apart from a pod's. */
+		static Laid of(PodPart part, ShipHull hull) {
+			return part != PodPart.KEEL || hull == ShipHull.POD ? of(part) : hull == ShipHull.DART ? DART_KEEL : MULE_KEEL;
+		}
+
+		ShipHull hull() {
+			return this == DART_KEEL ? ShipHull.DART : this == MULE_KEEL ? ShipHull.MULE : ShipHull.POD;
 		}
 	}
 
@@ -147,8 +157,8 @@ public final class SalvageRack {
 	// ---------------------------------------------------------------- putting a worn part on
 
 	/** Lays {@code part} (worn) on the empty rack at {@code pos}. */
-	static void lay(ServerLevel level, BlockPos pos, BlockState state, PodPart part) {
-		level.setBlock(pos, state.setValue(LAID, Laid.of(part)).setValue(MENDED, false).setValue(DONE, 0), Block.UPDATE_ALL);
+	static void lay(ServerLevel level, BlockPos pos, BlockState state, PodPart part, ShipHull hull) {
+		level.setBlock(pos, state.setValue(LAID, Laid.of(part, hull)).setValue(MENDED, false).setValue(DONE, 0), Block.UPDATE_ALL);
 		level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
 	}
 
@@ -182,7 +192,9 @@ public final class SalvageRack {
 		protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 			PodPart part = state.getValue(LAID).part;
 			if (part != null) {
-				Block.popResource(level, pos, PodParts.stackOf(part, !state.getValue(MENDED), 0));
+				ShipHull hull = state.getValue(LAID).hull();
+				Block.popResource(level, pos, hull == ShipHull.POD ? PodParts.stackOf(part, !state.getValue(MENDED), 0)
+					: PodParts.keelOf(hull, !state.getValue(MENDED), PodModules.FEWEST_SOCKETS));
 			}
 			super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 		}
@@ -221,7 +233,8 @@ public final class SalvageRack {
 				return InteractionResult.SUCCESS;
 			}
 			server.setBlock(pos, state.setValue(LAID, Laid.NONE).setValue(MENDED, false).setValue(DONE, 0), Block.UPDATE_ALL);
-			CarryBlock.carryNew(server, carrier, PodParts.block(part).defaultBlockState());
+			BlockState off = PodParts.block(part).defaultBlockState();
+			CarryBlock.carryNew(server, carrier, part == PodPart.KEEL ? off.setValue(PodParts.HULL, state.getValue(LAID).hull().ordinal()) : off);
 			return InteractionResult.SUCCESS;
 		}
 	}
