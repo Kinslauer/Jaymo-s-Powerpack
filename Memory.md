@@ -1785,3 +1785,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-6-strings-within: Practice leaves real wounds, old strings sharing a style drop silently, and Z Fighter and Xenoform links remain unconverted.
 - 2026-12-25 cr-8-npcs: Codex is reserved to advance CR-8 after CR-6's review.
 - 2026-12-25 cr-8-npcs: The task remains blocked until fixes on #4186 are implemented.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The task ck-6-patrols-ronin-bandits-monks was marked as done.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: It was moved to the Agents/Done folder.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: PR #4187 was merged into master.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The task moved to Inbox or Done.
+- 2026-12-25 cr-6-strings-within: The status changed from claimed to in-review.
+- 2026-12-25 cr-6-strings-within: No other facts were added to the note.
