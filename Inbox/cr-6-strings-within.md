@@ -31,3 +31,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - Old combo clash was taken out on purpose (12-16). Don't bring it back.
 - 2026-12-25 22:26 Andy asked Codex to take CR-6 next. Reserved for codex-cr6-strings after CR-5 (#4184) merges. Keep blocked until then.
 - 2026-12-25 23:27 codex-cr6-strings's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-25 23:39 Review (head 64a2705): changes needed. Blocker: beating or disarming a Within sparring figure drops a real copy of its weapon (WithinPractice.java:96). Should fix: riposte lock carries onto a respawned player (Ripostes.java:18), guard shut out after 8 ticks of a parried recoil (Guard.java:210), practice leaves real wounds (WithinPractice.java:45), old strings that share a style dropped silently (Strings.java:121), Z Fighter and Xenoform links not converted (LegacyLinks.java:61). Codex is fixing these on the same PR.
