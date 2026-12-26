@@ -37,24 +37,24 @@ import net.minecraft.world.phys.Vec3;
  * each stance stops and what comes round it, the parry at its start, and the guard bash.
  */
 public final class GuardTests {
-	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+	static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);
 		}
 	}
 
-	private static ServerPlayer fighter(final GameTestHelper helper, final Vec3 at, final float yaw, final ItemStack weapon) {
+	static ServerPlayer fighter(final GameTestHelper helper, final Vec3 at, final float yaw, final ItemStack weapon) {
 		return ready(helper, someone(helper), at, yaw, weapon);
 	}
 
 	/** A body in the world to guard and be struck (a fake player isn't in it, so nothing finds one to hit). */
-	private static LivingEntity dummy(final GameTestHelper helper) {
+	static LivingEntity dummy(final GameTestHelper helper) {
 		final LivingEntity dummy = helper.spawn(EntityTypes.MANNEQUIN, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
 		dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
 		return dummy;
 	}
 
-	private static void stand(final GameTestHelper helper, final LivingEntity body, final Vec3 at, final float yaw, final ItemStack weapon) {
+	static void stand(final GameTestHelper helper, final LivingEntity body, final Vec3 at, final float yaw, final ItemStack weapon) {
 		final Vec3 pos = helper.absoluteVec(at);
 		body.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
 		body.setYHeadRot(yaw);
@@ -66,7 +66,7 @@ public final class GuardTests {
 		body.setDeltaMovement(Vec3.ZERO);
 	}
 
-	private static ServerPlayer someone(final GameTestHelper helper) {
+	static ServerPlayer someone(final GameTestHelper helper) {
 		final UUID id = UUID.randomUUID();
 		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "guard" + id.toString().substring(0, 8)));
 		player.setGameMode(GameType.SURVIVAL);
@@ -74,7 +74,7 @@ public final class GuardTests {
 	}
 
 	/** Stands {@code player} at {@code at} facing {@code yaw} with {@code weapon}, whole and in combat mode. */
-	private static ServerPlayer ready(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final float yaw, final ItemStack weapon) {
+	static ServerPlayer ready(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final float yaw, final ItemStack weapon) {
 		final Vec3 pos = helper.absoluteVec(at);
 		player.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
 		player.setYHeadRot(yaw);
@@ -90,7 +90,7 @@ public final class GuardTests {
 		return player;
 	}
 
-	private static void floor(final GameTestHelper helper) {
+	static void floor(final GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(x, 0, z, Blocks.STONE);
@@ -98,7 +98,7 @@ public final class GuardTests {
 		}
 	}
 
-	private static void run(final GameTestHelper helper, final int ticks, final LivingEntity... fighters) {
+	static void run(final GameTestHelper helper, final int ticks, final LivingEntity... fighters) {
 		for (int t = 0; t < ticks; t++) {
 			for (final LivingEntity fighter : fighters) {
 				fighter.tickCount++;
@@ -108,7 +108,7 @@ public final class GuardTests {
 	}
 
 	/** Lets everything down, so the next bout starts clean. */
-	private static void done(final GameTestHelper helper, final LivingEntity... fighters) {
+	static void done(final GameTestHelper helper, final LivingEntity... fighters) {
 		for (final LivingEntity fighter : fighters) {
 			Guard.hold(fighter, false, GuardStance.MIDDLE);
 			fighter.removeAttached(FightMode.MODE);
@@ -116,7 +116,7 @@ public final class GuardTests {
 		run(helper, 60, fighters);
 	}
 
-	private static ItemStack stack(final Style style) {
+	static ItemStack stack(final Style style) {
 		return switch (style) {
 			case SWORD -> new ItemStack(Items.IRON_SWORD);
 			case AXE -> new ItemStack(Items.IRON_AXE);
@@ -736,7 +736,7 @@ public final class GuardTests {
 		helper.succeed();
 	}
 
-	private static Zombie swordsman(GameTestHelper helper, double y, boolean facingBack) {
+	static Zombie swordsman(GameTestHelper helper, double y, boolean facingBack) {
 		Vec3 at = new Vec3(4.5, y, facingBack ? 4.1 : 2.5);
 		Zombie body = helper.spawn(EntityTypes.ZOMBIE, at, EntitySpawnReason.MOB_SUMMONED);
 		body.setBaby(false);
@@ -810,14 +810,14 @@ public final class GuardTests {
 		helper.succeed();
 	}
 
-	private static ServerPlayer watch(GameTestHelper helper) {
+	static ServerPlayer watch(GameTestHelper helper) {
 		ServerPlayer viewer = fighter(helper, new Vec3(7, 1, 7), 0, stack(Style.SWORD));
 		helper.getLevel().addNewPlayer(viewer);
 		ArmedHumanoids.testArmed = true;
 		return viewer;
 	}
 
-	private static void unwatch(GameTestHelper helper, ServerPlayer viewer) {
+	static void unwatch(GameTestHelper helper, ServerPlayer viewer) {
 		ArmedHumanoids.testArmed = null;
 		helper.getLevel().removePlayerImmediately(viewer, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
 	}
@@ -869,7 +869,7 @@ public final class GuardTests {
 		}
 	}
 
-	private static Mob armed(GameTestHelper helper, EntityType<? extends Mob> type, Vec3 at, float yaw, Style style) {
+	static Mob armed(GameTestHelper helper, EntityType<? extends Mob> type, Vec3 at, float yaw, Style style) {
 		Mob body = helper.spawn(type, at, EntitySpawnReason.MOB_SUMMONED);
 		body.setBaby(false);
 		body.setLeftHanded(false);
@@ -1283,30 +1283,37 @@ public final class GuardTests {
 		ServerPlayer viewer = watch(helper);
 		int[] tick = {0};
 		Crowd[] crowd = new Crowd[1];
-		long[] means = new long[2];
+		long[] means = new long[3];
 		helper.onEachTick(() -> {
 			int phase = tick[0] / Crowd.TICKS, in = tick[0]++ % Crowd.TICKS;
-			if (phase >= 2) {
+			if (phase >= 3) {
 				return;
 			}
 			try {
 				if (in == 0) {
-					ArmedHumanoids.testArmed = phase == 1;
+					ArmedHumanoids.testArmed = phase >= 1;
+					// (the third round: every one of them a master, reading each stroke)
+					Fencer.test = MonsterBlows.test = phase == 2 ? true : null;
+					Fencer.testStep = phase == 2 ? 3 : null;
 					crowd[0] = new Crowd(helper);
 				}
 				crowd[0].tick(in);
 				if (in == Crowd.TICKS - 1) {
-					means[phase] = crowd[0].end(helper, phase == 1);
-					if (phase == 1) {
+					means[phase] = crowd[0].end(helper, phase >= 1);
+					if (phase == 2) {
+						Fencer.test = MonsterBlows.test = null;
+						Fencer.testStep = null;
 						unwatch(helper, viewer);
 						// (the first round also warms the server up, so the two means only compare roughly)
-						JaymosPowers.LOGGER.info("60 mixed fighters, mean ns/tick: vanilla {}, strokes {}", means[0], means[1]);
-						check(helper, means[1] < 50_000_000L, "a server tick keeps to its time with strokes: %s ns", means[1]);
+						JaymosPowers.LOGGER.info("60 mixed fighters, mean ns/tick: vanilla {}, strokes {}, masters {}", means[0], means[1], means[2]);
+						check(helper, Math.max(means[1], means[2]) < 50_000_000L, "a server tick keeps to its time with strokes: %s, %s ns", means[1], means[2]);
 						helper.succeed();
 					}
 				}
 			} catch (RuntimeException e) {
-				tick[0] = 2 * Crowd.TICKS;
+				tick[0] = 3 * Crowd.TICKS;
+				Fencer.test = MonsterBlows.test = null;
+				Fencer.testStep = null;
 				crowd[0].clear();
 				unwatch(helper, viewer);
 				throw e;

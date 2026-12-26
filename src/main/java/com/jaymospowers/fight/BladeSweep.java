@@ -165,11 +165,11 @@ final class BladeSweep {
 		return damage * weight;
 	}
 
-	private static void won(Swing swing) {
+	static void won(Swing swing) {
 		swing.bonus *= WIN_BONUS;
 	}
 
-	private static void thrownBack(Swing swing, LivingEntity by) {
+	static void thrownBack(Swing swing, LivingEntity by) {
 		swing.recover(true);
 		Vec3 away = swing.owner.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
 		if (away.lengthSqr() > 1.0E-6) {

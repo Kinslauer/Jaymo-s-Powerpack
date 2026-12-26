@@ -57,6 +57,8 @@ public final class Guard {
 	/** Ticks from the raise a blow is parried in; a raise this soon after an unused one can't parry (no mashing). */
 	static final int PARRY_TICKS = 8, EAGER_TICKS = 12;
 	static final int HEAVY_PARRY_TICKS = 2, ASIDE_TICKS = 30;
+	/** How many steps a monster's limb is followed in. */
+	private static final int LIMB_STEPS = 4;
 	/** How near (blocks) the guarding weapon a blade, a plain blow or an arrow has to pass to be met. */
 	static final double BLADE_GAP = 0.3, BLOW_GAP = 0.45, ARROW_GAP = 0.3;
 	/** Ticks past the moment a blade would reach the body that it's still met by the guard, if it is about to be. */
@@ -96,13 +98,16 @@ public final class Guard {
 
 	static void init() {
 		if (!FightModules.GUARD) {
+			if (FightModules.MONSTER_BLOWS) {
+				ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !MonsterBlows.met(entity, source, amount));
+			}
 			return;
 		}
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> hold(context.player(), payload.up(), stance(payload.stance())));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !plain(entity, source, amount));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !MonsterBlows.met(entity, source, amount) && !plain(entity, source, amount));
 	}
 
 	private static GuardStance stance(int index) {
@@ -290,12 +295,35 @@ public final class Guard {
 
 	/** Where the guarding weapon is now: from by the hands (or behind them, a haft) to its drawn tip. */
 	Vec3[] line() {
+		return line(this.before, this.stance, Math.clamp((this.owner.tickCount - this.stepped) / (float) GuardStance.STEP, 0.0F, 1.0F));
+	}
+
+	/** Where it would be, settled on {@code stance}. */
+	Vec3[] line(GuardStance stance) {
+		return line(stance, stance, 1.0F);
+	}
+
+	/** The guard {@code owner} has, up or not (one that has never guarded gets one to try stances with). */
+	static Guard of(LivingEntity owner) {
+		Guard guard = LIVE.get(owner);
+		return guard == null ? new Guard(owner) : guard;
+	}
+
+	/** The guard is met with a beat of its own just as a blow comes in: from now it parries as a fresh raise does. */
+	static void beat(LivingEntity owner) {
+		Guard guard = up(owner);
+		if (guard != null) {
+			guard.raised = owner.tickCount;
+			guard.fresh = true;
+		}
+	}
+
+	private Vec3[] line(GuardStance before, GuardStance stance, float t) {
 		Style style = Style.of(this.owner.getMainHandItem());
 		if (style == null) {
 			style = Style.SWORD;
 		}
-		float[] to = this.stance.pose(style.grip), from = this.before.pose(style.grip);
-		float t = Math.clamp((this.owner.tickCount - this.stepped) / (float) GuardStance.STEP, 0.0F, 1.0F);
+		float[] to = stance.pose(style.grip), from = before.pose(style.grip);
 		t = t * t * (3 - 2 * t);
 		for (int i = 1; i < this.pose.length; i++) {
 			this.pose[i] = Mth.lerp(t, from[i], to[i]);
@@ -320,6 +348,33 @@ public final class Guard {
 			}
 		}
 		return null;
+	}
+
+	/** {@link #meets} for a limb's whole way in ({@link BlowLines#path}): that's a long sweep, so it's followed closer. */
+	static @Nullable Vec3 meetsLimb(Vec3[] line, Vec3[][] limb, double gap) {
+		Vec3[] before = limb[0];
+		for (int i = 1; i <= LIMB_STEPS; i++) {
+			double f = i / (double) LIMB_STEPS;
+			Vec3[] now = {limb[0][0].lerp(limb[1][0], f), limb[0][1].lerp(limb[1][1], f)};
+			Vec3 at = meets(line, before, now, gap);
+			if (at != null) {
+				return at;
+			}
+			before = now;
+		}
+		return null;
+	}
+
+	/** Whether {@code owner} parried a blow this very tick. */
+	static boolean justParried(LivingEntity owner) {
+		Guard guard = LIVE.get(owner);
+		return guard != null && guard.parried && guard.riposteUntil == owner.tickCount + RIPOSTE_TICKS;
+	}
+
+	/** Whether {@code owner} has a parry's opening to answer with. */
+	static boolean opening(LivingEntity owner) {
+		Guard guard = LIVE.get(owner);
+		return guard != null && owner.tickCount <= guard.riposteUntil;
 	}
 
 	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there. */
@@ -410,6 +465,7 @@ public final class Guard {
 			return false;
 		}
 		Vec3 from, to;
+		Vec3[][] limb = null;
 		double gap;
 		if (direct instanceof Projectile arrow) {
 			Vec3 way = arrow.getDeltaMovement();
@@ -425,7 +481,11 @@ public final class Guard {
 			if (foe instanceof Player player) {
 				from = player.getEyePosition();
 				to = from.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1));
+			} else if (MonsterBlows.on() && (limb = BlowLines.path(foe, entity)) != null && !Swing.fights(foe.getMainHandItem())) {
+				from = foe.position();
+				to = limb[1][1];
 			} else {
+				limb = null;
 				double tall = entity.getBbHeight();
 				from = foe.position().add(0.0, foe.getBbHeight() * STRIKE_HEIGHT, 0.0);
 				to = new Vec3(entity.getX(), entity.getY() + Mth.clamp(from.y - entity.getY(), tall * 0.15, tall * 0.95), entity.getZ());
@@ -438,12 +498,12 @@ public final class Guard {
 			return false; // (from behind)
 		}
 		Vec3[] line = guard.line(), blow = {from, to};
-		Vec3 at = meets(line, blow, blow, gap);
+		Vec3 at = limb == null ? meets(line, blow, blow, gap) : meetsLimb(line, limb, gap);
 		if (at == null) {
 			return false;
 		}
 		boolean heavy = FightModules.HEAVIES && (direct.entityTags().contains(Unparryable.TAG)
-			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG));
+			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG) || limb != null && amount >= MonsterBlows.RED);
 		boolean parry = guard.parries(heavy) && !(heavy && direct instanceof Projectile);
 		if (guard.passes(direct, parry)) {
 			return false;

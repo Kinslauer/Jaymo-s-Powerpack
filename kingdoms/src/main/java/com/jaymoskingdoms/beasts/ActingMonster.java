@@ -77,6 +77,12 @@ public abstract class ActingMonster extends Monster implements Acting {
 		return this.actionRun;
 	}
 
+	/** (Powers, asked as a blow of its lands) the move it's making and how far in, as {@code name@tick}, or null between moves. */
+	public final @Nullable String blow() {
+		String name = this.acting() ? this.action() : null;
+		return name == null ? null : name.substring(name.lastIndexOf('.') + 1) + "@" + this.actionRun;
+	}
+
 	/** (Server) whether the current move is {@code anim}. */
 	protected boolean acting(String anim) {
 		return this.acting() && anim.equals(this.action());

@@ -64,6 +64,19 @@ public final class BetterCombatBridge {
 		}
 	}
 
+	/** Tells Powers which move a monster of ours is making, so its blow comes along the limb that move throws. */
+	static void register() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.util.function.Function<LivingEntity, @Nullable String> moves = body -> body instanceof com.jaymoskingdoms.beasts.ActingMonster monster ? monster.blow() : null;
+		try {
+			Class.forName("com.jaymospowers.fight.BlowLines").getMethod("moves", java.util.function.Function.class).invoke(null, moves);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers doesn't ask which blow a monster throws", e);
+		}
+	}
+
 	/** What a blow in a bout does, set as its stroke begins: the bout's own harm, whatever the weapon. */
 	private record Harm(java.lang.ref.WeakReference<LivingEntity> foe, float amount) {
 	}

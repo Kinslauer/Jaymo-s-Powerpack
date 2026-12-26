@@ -227,6 +227,132 @@ public final class PeopleFightTests {
 		};
 	}
 
+	private static void setFight(String owner, String name, @Nullable Object value) throws ReflectiveOperationException {
+		Field field = Class.forName("com.jaymospowers.fight." + owner).getDeclaredField(name);
+		field.setAccessible(true);
+		field.set(null, value);
+	}
+
+	/** Which way the limb of {@code foe}'s blow comes at {@code body}, or null if its model says nothing. */
+	private static Vec3 @Nullable [][] limb(LivingEntity foe, LivingEntity body) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.BlowLines").getDeclaredMethod("path", LivingEntity.class, LivingEntity.class);
+		m.setAccessible(true);
+		return (Vec3[][]) m.invoke(null, foe, body);
+	}
+
+	/** Every monster in the table of limbs is one of ours, and one with several moves strikes along the one it's making. */
+	@GameTest
+	public void monstersStrikeAlongTheirMove(GameTestHelper helper) throws ReflectiveOperationException, java.io.IOException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		var types = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
+		int known = 0;
+		var file = FabricLoader.getInstance().getModContainer("jaymoskingdoms").orElseThrow().findPath("data/jaymoskingdoms/fight/blow_lines.json").orElseThrow();
+		try (var reader = java.nio.file.Files.newBufferedReader(file)) {
+			for (String id : com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().keySet()) {
+				check(helper, types.getOptional(net.minecraft.resources.Identifier.parse(id)).isPresent(), "%s is no creature", id);
+				known++;
+			}
+		}
+		check(helper, known > 50, "the table is there: %s", known);
+		LivingEntity body = helper.spawn(net.minecraft.world.entity.EntityTypes.MANNEQUIN, new Vec3(4.5, 1, 6.5), EntitySpawnReason.MOB_SUMMONED);
+		for (String name : List.of("cyclops", "minotaur")) {
+			var type = types.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", name)).orElseThrow();
+			var monster = (com.jaymoskingdoms.beasts.ActingMonster) helper.spawn(type, new Vec3(4.5, 1, 2.5), EntitySpawnReason.MOB_SUMMONED);
+			monster.setNoAi(true);
+			Method act = com.jaymoskingdoms.beasts.ActingMonster.class.getDeclaredMethod("act", String.class, int.class);
+			act.setAccessible(true);
+			Field run = com.jaymoskingdoms.beasts.ActingMonster.class.getDeclaredField("actionRun");
+			run.setAccessible(true);
+			check(helper, monster.blow() == null, "%s: no move, no blow", name);
+			String swing = name.equals("cyclops") ? "swing" : "swing_1";
+			Vec3[][][] ways = new Vec3[2][][];
+			for (int i = 0; i < 2; i++) {
+				String move = i == 0 ? swing : "slam";
+				act.invoke(monster, move, 40);
+				run.setInt(monster, 14);
+				check(helper, (move + "@14").equals(monster.blow()), "%s tells its move: %s", name, monster.blow());
+				ways[i] = limb(monster, body);
+				check(helper, ways[i] != null, "%s: a limb for %s", name, move);
+			}
+			check(helper, ways[0][0][1].distanceTo(ways[1][0][1]) > 0.2, "%s: its slam comes in another way than its swing", name);
+			monster.discard();
+		}
+		body.discard();
+		helper.succeed();
+	}
+
+	/** People and monsters against each other, no player in it: the guard meets the limb, the blade cuts, skill is Kingdoms' own. */
+	@GameTest
+	public void peopleFightMonstersBySkill(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		ServerPlayer viewer = realPlayer(helper, new Vec3(7.5, 1, 7.5));
+		var ghoul = (Mob) helper.spawn(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("graveyard", "ghoul")).orElseThrow(), new Vec3(4.5, 1, 2.6), EntitySpawnReason.MOB_SUMMONED);
+		ghoul.setNoAi(true);
+		Folk f = soldier(helper, 4.5, 4.1, 180, 77, new ItemStack(Items.IRON_SWORD));
+		Villager g = guard(helper, 4.5, 4.1, 180, new ItemStack(Items.IRON_SWORD));
+		try {
+			setTestPeople(true);
+			setFight("Fencer", "test", true);
+			setFight("Fencer", "testLuck", false);
+			setFight("MonsterBlows", "test", true);
+			Method mind = Class.forName("com.jaymospowers.fight.Fencer").getDeclaredMethod("mind", Mob.class);
+			mind.setAccessible(true);
+			for (PathfinderMob one : List.of(f, g)) {
+				PathfinderMob other = one == f ? g : f;
+				Vec3 aside = helper.absoluteVec(new Vec3(0.5, 1, 7.5)), at = helper.absoluteVec(new Vec3(4.5, 1, 4.1));
+				other.setPos(aside);
+				one.snapTo(at.x, at.y, at.z, 180, 0);
+				one.setYHeadRot(180);
+				one.yBodyRot = 180;
+				one.setAttached(FightSkill.SKILL, 2);
+				Object read = mind.invoke(null, one);
+				Field step = read.getClass().getDeclaredField("step");
+				step.setAccessible(true);
+				check(helper, step.getInt(read) == 2, "%s fights at Kingdoms' step for them: %s", one, step.getInt(read));
+				one.tickCount = 200;
+				ghoul.tickCount = 200;
+				ghoul.setHealth(ghoul.getMaxHealth());
+				Vec3 before = helper.absoluteVec(new Vec3(4.5, 1, 2.6));
+				ghoul.snapTo(before.x, before.y, before.z, 0, 0);
+				Comrades.aim(one, ghoul);
+				for (int t = 0; t < 14; t++) {
+					BetterCombatBridge.fight(one, ghoul, false);
+					stepCore(helper.getLevel(), 1, one, ghoul);
+				}
+				check(helper, guardUp(one), "%s guards against it (ordinary %s, near %s, target %s, side %s/%s, gap %s)", one, BetterCombatBridge.ordinary(one, ghoul),
+					BetterCombatBridge.nearby(one), Comrades.target(one), Comrades.side(one), Comrades.side(ghoul), one.distanceTo(ghoul));
+				one.setHealth(one.getMaxHealth());
+				one.damageCooldownTime = 0;
+				check(helper, !one.hurtServer(helper.getLevel(), ghoul.damageSources().mobAttack(ghoul), 3) && one.getHealth() == one.getMaxHealth(),
+					"%s: the guard meets its claws", one);
+				BetterCombatBridge.fight(one, ghoul, true);
+				check(helper, swingBusy(one), "%s strikes back", one);
+				stepCore(helper.getLevel(), 20, one, ghoul);
+				check(helper, ghoul.getHealth() < ghoul.getMaxHealth(), "%s: and cuts it", one);
+				ghoul.damageCooldownTime = 0;
+			}
+		} finally {
+			setTestPeople(null);
+			setFight("Fencer", "test", null);
+			setFight("Fencer", "testLuck", null);
+			setFight("MonsterBlows", "test", null);
+			f.discard();
+			g.discard();
+			ghoul.discard();
+			removePlayer(helper, viewer);
+		}
+		helper.succeed();
+	}
+
 	/** The switch is off by default, and off means people, and every rule about a weapon, are exactly as they were. */
 	@GameTest
 	public void switchOffKeepsVanilla(GameTestHelper helper) throws ReflectiveOperationException {
