@@ -83,6 +83,9 @@ public class GreatWhale extends WaterAnimal {
 	/** It wants this much water under it (blocks), this far ahead (blocks); pods keep within this of each other. */
 	static final int DEEP = 10, LOOKAHEAD = 14;
 	static final double POD_RANGE = 48.0;
+	/** On its yearly journey ({@link #travels}): how fast it swims, and how long it stays down between breaths (ticks). */
+	static final double TRAVEL = 0.15;
+	static final int TRAVEL_DIVE_MIN = 420, TRAVEL_DIVE_MAX = 900;
 	/** One in this many likely spots actually gets a pod. */
 	static final int RARITY = 3;
 	/** Its looks: a grey rorqual and a dark sperm whale (the common two), and (stage 4) the white whale. */
@@ -100,6 +103,8 @@ public class GreatWhale extends WaterAnimal {
 	private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(GreatWhale.class, EntityDataSerializers.INT);
 
 	private float course;
+	/** The way it's bound on its yearly journey (yaw), or NaN when it isn't on one. */
+	private float bound = Float.NaN;
 	private int breath = DIVE_MIN, blowing, fright, sounding, ramming;
 	private float stamina = 1.0F;
 	private int irons, lines;
@@ -170,6 +175,18 @@ public class GreatWhale extends WaterAnimal {
 			this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(WHITE_HEALTH);
 			this.setHealth(this.getMaxHealth());
 		}
+	}
+
+	/** Sets it on its yearly journey toward {@code yaw} ({@code seas.WhalePods}): it holds that way, faster than a pod that's only drifting, and blows more often. */
+	public void travels(float yaw) {
+		this.bound = yaw;
+		this.course = yaw;
+		this.breath = this.random.nextInt(TRAVEL_DIVE_MIN);
+	}
+
+	/** Whether it's on its yearly journey. */
+	public boolean travelling() {
+		return !Float.isNaN(this.bound);
 	}
 
 	/** Pulls it (a harpoon line, taut), taken up at its next move. */
@@ -275,6 +292,11 @@ public class GreatWhale extends WaterAnimal {
 		} else {
 			this.wander(level);
 			wantYaw = this.course;
+			if (this.travelling()) {
+				speed = TRAVEL;
+				// (it's going somewhere: it isn't tidied away while it's in sight of anyone, only once it's gone by)
+				this.noActionTime = 0;
+			}
 			if (this.blowing > 0) {
 				wantY = surface;
 				if (awash) {
@@ -285,12 +307,13 @@ public class GreatWhale extends WaterAnimal {
 				}
 			} else if (--this.breath <= 0) {
 				this.blowing = BLOW_TICKS;
-				this.breath = DIVE_MIN + this.random.nextInt(DIVE_MAX - DIVE_MIN);
+				this.breath = this.travelling() ? TRAVEL_DIVE_MIN + this.random.nextInt(TRAVEL_DIVE_MAX - TRAVEL_DIVE_MIN)
+					: DIVE_MIN + this.random.nextInt(DIVE_MAX - DIVE_MIN);
 			}
 		}
 		if (this.tickCount % 10 == 0 && this.shallowAhead(level, wantYaw)) {
 			// shoal water ahead: it turns back for the deep
-			this.course = wantYaw + 150.0F + this.random.nextFloat() * 60.0F;
+			this.course = wantYaw + (this.travelling() ? this.round(level, wantYaw) : 150.0F + this.random.nextFloat() * 60.0F);
 			wantYaw = this.course;
 		}
 		wantY = Math.max(wantY, this.floor(level) + 1.5);
@@ -313,6 +336,11 @@ public class GreatWhale extends WaterAnimal {
 	/** Drifting with its pod: now and then it eases toward the course of the nearest of its kind, or closes on one gone far. */
 	private void wander(ServerLevel level) {
 		if (this.tickCount % 100 != 0) {
+			return;
+		}
+		if (this.travelling()) {
+			// on its way, each holding its own place in the pod
+			this.course += Mth.wrapDegrees(this.bound + (this.random.nextFloat() - 0.5F) * 14.0F - this.course) * 0.6F;
 			return;
 		}
 		this.course += (this.random.nextFloat() - 0.5F) * 30.0F;
@@ -341,6 +369,16 @@ public class GreatWhale extends WaterAnimal {
 			}
 		}
 		return false;
+	}
+
+	/** (On its journey) how far to turn (degrees) to pass round the shoals ahead: the least turn that has deep water, or right about. */
+	private float round(ServerLevel level, float yaw) {
+		for (float turn : new float[] {40.0F, -40.0F, 80.0F, -80.0F, 120.0F, -120.0F}) {
+			if (!this.shallowAhead(level, yaw + turn)) {
+				return turn;
+			}
+		}
+		return 180.0F;
 	}
 
 	/** The top of the sea floor under it. */
@@ -509,6 +547,9 @@ public class GreatWhale extends WaterAnimal {
 		output.putFloat("Course", this.course);
 		output.putFloat("Stamina", this.stamina);
 		output.putInt("Breath", this.breath);
+		if (this.travelling()) {
+			output.putFloat("Bound", this.bound);
+		}
 	}
 
 	@Override
@@ -518,6 +559,7 @@ public class GreatWhale extends WaterAnimal {
 		this.course = input.getFloatOr("Course", this.course);
 		this.stamina = input.getFloatOr("Stamina", 1.0F);
 		this.breath = input.getIntOr("Breath", DIVE_MIN);
+		this.bound = input.getFloatOr("Bound", Float.NaN);
 	}
 
 	static float yawTo(Vec3 d) {

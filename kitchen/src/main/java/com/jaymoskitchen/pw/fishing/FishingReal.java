@@ -168,6 +168,7 @@ public final class FishingReal {
         FishingGear.init();
         Crates.init();
         FishTackle.init();
+        TackleBox.init();
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         // fish come to food, scatter at a fright, gulp, leap and grub

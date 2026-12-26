@@ -31332,3 +31332,60 @@ Star Guns and Escape Hatches for ships with a star engine. Use a Star Gun under 
   what rises from the deep. This is also why a realm on the coast could be told it had a shore and then build no harbour.
 - Tsunamis and undersea quakes are left as they are (they never form in a One Dimension world) until Andy says.
 - An ordinary world, and Vanilla+, are unchanged. Built; not played.
+
+## 0.26.22 (2026-12-26): high ground is cold again, and the sea is where the sea is (#4226)
+
+Andy's picks: "fix cold/snow on high ground, keep phantoms away" and tsunamis on.
+- In a One Dimension (stacked) world the game was told the sea's level is the top realm's, hundreds of blocks up, so nothing ever
+  got colder with height. Now the level answers with the Overworld's own sea: mountains get colder as they rise (snow instead of
+  rain, frozen water, snow caps on land made from now on; Kitchen's cold and thin air up high count too). The Cloud Sea, the
+  Aether and the sky keep their own warmth.
+- **Tsunamis** can come: a strong quake under the sea sends one, with its warning signs first. They looked for the sea up in the
+  sky too. So did the sea swell, sea fog and wind on the water, which now show in a stacked world as well.
+- **Phantoms** stay away in a stacked world, as until now.
+- `SeaLevelMixin` (was `SpawnSeaLevelMixin`), `BiomeHeightMixin`, `PhantomsStayAwayMixin`, `Stacked.seaLevelAsked`. Reason only
+  (Vanilla+ has no stacked world). Built; not played.
+
+## 0.26.23 (2026-12-26): fish come in where you can see them (#4225)
+
+Andy's pick: the same numbers of fish (40 along shores and rivers, 48 on the open sea), but new schools come in 24 to 40 blocks from
+you. The game put them down as far as 128 blocks off and most swam where no one saw them. Every mod's fish; the bigger swimmers
+(dolphins, sharks, whales) still come in from further out. `FishNearMixin`. Reason only. Built; not played.
+
+## 0.26.24 (2026-12-26): Whales pass by in spring and autumn (#4228)
+
+- **Whales on the move**: great whales cross the open sea twice a year, north in spring and south in autumn. Out on deep
+  water in those seasons a pod of three to five comes up from behind now and then, all of one kind, swims by blowing every
+  half minute or so, turns round shoals in its way, and goes on out of sight (`seas/WhalePods`, `GreatWhale#travels`).
+  Whales in the deeps are met as before all year.
+- For testing, as an operator out at sea: `/kingdom sea whales`.
+
+## 0.26.25 (2026-12-26): A dead whale on the sea floor feeds the sea (#4228)
+
+- **Whale falls**: a whale left to rot now sinks all the way to the bottom and lies there for three days, feeding crabs,
+  lobsters, eels, catsharks and dogfish, a little less of it each day, whether or not anyone is there. Then only its bones
+  are left: a spine, ribs standing up out of the sand and a skull, in real bone blocks (`whaling/WhaleFall`).
+- Whales die of old age too: now and then one lies on the deep floor near a player out at sea, fresh, half eaten or bones
+  already, never two within 480 blocks.
+- One stripped by a flenser still sinks out of sight as before. A whale on the bottom can't be flensed or worked by whalers.
+- For testing, as an operator out at sea: `/kingdom sea fall` and `/kingdom sea bones`.
+
+## 0.26.26 (2026-12-26): Bait balls out at sea (#4230)
+
+- **Bait balls**: now and then, out on the open sea, some thirty herring, capelin or mackerel pack into a turning ball near
+  the top. Two or three tuna and a shark or two circle it and run through it by turns, gulls wheel over it and drop on it,
+  and the water boils. Each fish eaten makes the ball smaller; after a few minutes, or with few left, everyone scatters
+  (`seas/BaitBalls`).
+- Every fish in it is real: cast at its edge and one leaves the ball for your hook. At most two balls at once.
+- For testing, as an operator out at sea: `/kingdom sea baitball`.
+
+## 0.26.27 (2026-12-26): Fish breed, and fished-out water comes back slowly (#4230)
+
+- **Fry**: in spring, where three or more fish of a kind gather by kelp, seagrass or reeds, a brood of tiny ones hatches in
+  the plants. They keep in among them, grow for about six days, then go out as grown fish. At most fourteen in one stretch.
+- **Fished-out water**: each 64 by 64 stretch of water holds so many wild fish. Every fish a player lands or kills leaves
+  it with fewer, and no new ones appear past what it has left. Left alone it fills up again:
+  from half full to nine tenths in about two weeks of game days, from nearly empty in about a month, three times as fast in
+  spring. Fish put back, and broods hatched there, help it along.
+  Water nobody fishes is as full as before (`seas/Nursery`; Powers' fishing tells it of each fish landed or put back).
+- For testing, as an operator near fish: `/kingdom sea fry`.

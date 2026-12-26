@@ -44,6 +44,8 @@ import org.jspecify.annotations.Nullable;
  * harpoon line made fast to her, and within {@link #ALONGSIDE} blocks of her side. Its blubber is rendered down in a
  * {@link TryworksBlock tryworks}.
  * <p>
+ * One left to rot goes down to the sea floor and lies there ({@link WhaleFall}).
+ * <p>
  * Stage 4: sharks come to the blood and tear at it ({@link Sharks}); the white whale's carcass always holds ambergris,
  * {@link #WHITE_AMBERGRIS} lumps of it.
  */
@@ -63,6 +65,9 @@ public final class WhaleCarcass extends Entity {
 	/** It sinks after this long (ticks; three days) or once stripped, and goes down this fast (blocks a tick) for this long. */
 	static final int ROT = 72000, SINKING = 120;
 	static final double SINK = 0.03;
+	/** One going to the bottom with flesh on it ({@link WhaleFall}): how fast at most (blocks a tick), and the longest it goes down (ticks). */
+	static final double FALL = 0.12;
+	static final int FALL_MOST = 6000;
 	/** How heavy it is to tow (a boat being 1), and how it rides: its keel this far under the surface. */
 	static final double HEFT = 4.0, DRAFT = 1.2;
 	/** Strokes that can be cut with it loose in the water, the blocks a ship needs to cut in the rest, and how near her side it must lie. */
@@ -91,6 +96,9 @@ public final class WhaleCarcass extends Entity {
 	private @Nullable Vec3 lashedAt;
 	private float lashedYaw;
 	private int lashed;
+	/** The game time it came to rest on the sea floor (-1: it hasn't), and the flesh it had then. */
+	private long restedAt = -1L;
+	private int restedWith = FLESH;
 
 	public WhaleCarcass(EntityType<? extends WhaleCarcass> type, Level level) {
 		super(type, level);
@@ -182,8 +190,25 @@ public final class WhaleCarcass extends Entity {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (this.rested()) {
+			WhaleFall.tick(level, this);
+			return;
+		}
 		Vec3 v = this.getDeltaMovement();
-		if (this.sinking > 0) {
+		if (this.falling()) {
+			if (this.onGround() && this.isInWater()) {
+				this.rest(level);
+				return;
+			}
+			if (--this.sinking <= 0) {
+				this.discard();
+				return;
+			}
+			v = new Vec3(v.x * 0.9, Math.max(-FALL, v.y - 0.002), v.z * 0.9);
+			if (this.sinking % 10 == 0) {
+				level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, this.getX(), this.getY() + 1.0, this.getZ(), 6, 1.5, 0.5, 1.5, 0.05);
+			}
+		} else if (this.sinking > 0) {
 			if (--this.sinking <= 0) {
 				this.discard();
 				return;
@@ -229,9 +254,45 @@ public final class WhaleCarcass extends Entity {
 		}
 	}
 
-	/** It goes down (stripped, or rotten), leaving the last of its bones floating. */
+	/** Going to the bottom with flesh still on it. */
+	private boolean falling() {
+		return this.sinking > 0 && this.entityData.get(LEFT) > 0;
+	}
+
+	/** Lying on the sea floor ({@link WhaleFall}). */
+	public boolean rested() {
+		return this.restedAt >= 0L;
+	}
+
+	/** It has come down on the sea floor (or is put there, as if it had long before). */
+	void rest(ServerLevel level) {
+		this.sinking = 0;
+		this.restedAt = level.getGameTime();
+		this.restedWith = Math.max(1, this.entityData.get(LEFT));
+		this.setDeltaMovement(Vec3.ZERO);
+		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY() + 0.3, this.getZ(), 12, 3.0, 0.2, 3.0, 0.01);
+	}
+
+	/** One that died of old age ({@link WhaleFall#lay}): of this look, and on the bottom this long (ticks) already. */
+	void old(ServerLevel level, int look, long since) {
+		this.entityData.set(VARIANT, look);
+		this.restedAt = Math.max(0L, level.getGameTime() - since);
+		this.restedWith = FLESH;
+	}
+
+	/** (On the sea floor) its flesh goes down with the days: what's left of it now, 0 once it's bones. */
+	int wane(ServerLevel level, long days) {
+		float gone = Math.max(0.0F, (level.getGameTime() - this.restedAt) / (float)days);
+		int left = Mth.clamp((int)Math.ceil(this.restedWith * (1.0F - gone)), 0, FLESH);
+		if (left != this.entityData.get(LEFT)) {
+			this.entityData.set(LEFT, left);
+		}
+		return left;
+	}
+
+	/** It goes down: stripped, it's gone out of sight, leaving the last of its bones floating; with flesh on it, it goes all the way to the bottom. */
 	private void sink(ServerLevel level) {
-		this.sinking = SINKING;
+		this.sinking = this.entityData.get(LEFT) > 0 ? FALL_MOST : SINKING;
 		if (this.entityData.get(LEFT) <= 0) {
 			this.spawnAtLocation(level, new ItemStack(Whaling.WHALE_BONE, this.sized(LAST_BONES)));
 		}
@@ -241,7 +302,7 @@ public final class WhaleCarcass extends Entity {
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
 		ItemStack held = player.getItemInHand(hand);
-		if (!flenses(held) || this.sinking > 0 || this.entityData.get(LEFT) <= 0) {
+		if (!flenses(held) || this.sinking > 0 || this.rested() || this.entityData.get(LEFT) <= 0) {
 			return InteractionResult.PASS;
 		}
 		if (player.getCooldowns().isOnCooldown(held)) {
@@ -302,7 +363,7 @@ public final class WhaleCarcass extends Entity {
 	 */
 	public List<ItemStack> cutByCrew(ServerLevel level) {
 		int left = this.entityData.get(LEFT);
-		if (left <= 0 || this.sinking > 0) {
+		if (left <= 0 || this.sinking > 0 || this.rested()) {
 			return List.of();
 		}
 		this.entityData.set(LEFT, --left);
@@ -396,6 +457,10 @@ public final class WhaleCarcass extends Entity {
 		output.putInt("Amber", this.amber);
 		output.putInt("Sinking", this.sinking);
 		output.putFloat("Size", this.size());
+		if (this.rested()) {
+			output.putLong("RestedAt", this.restedAt);
+			output.putInt("RestedWith", this.restedWith);
+		}
 	}
 
 	@Override
@@ -405,6 +470,8 @@ public final class WhaleCarcass extends Entity {
 		this.age = input.getIntOr("Age", 0);
 		this.amber = input.getIntOr("Amber", -1);
 		this.sinking = input.getIntOr("Sinking", 0);
+		this.restedAt = input.getLongOr("RestedAt", -1L);
+		this.restedWith = Mth.clamp(input.getIntOr("RestedWith", FLESH), 1, FLESH);
 		this.entityData.set(SIZE, Mth.clamp(input.getFloatOr("Size", 1.0F), 0.1F, 1.0F));
 	}
 }

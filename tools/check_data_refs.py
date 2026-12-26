@@ -277,6 +277,20 @@ for root in ('src', 'kingdoms/src', 'kitchen/src'):
 for land, lists in lands.items():
 	order_cycles(land, lists)
 
+# what code adds to biomes goes after each biome's own list, in order of name: a feature that a biome of ours lists too would
+# stand in two orders (spider_lily_vale's mohknee_maples and cherry_grove's, 2026-12-26)
+by_code = set()
+for root in ('src', 'kingdoms/src', 'kitchen/src'):
+	for f in glob.glob(f'{root}/main/java/**/*.java', recursive=True):
+		text = open(f, encoding='utf-8', errors='ignore').read()
+		if 'BiomeModifications.addFeature(' in text:
+			for call in re.findall(r'BiomeModifications\.addFeature\((.*?)\);', text, re.S) + re.findall(r'String\[\] SCATTERED = \{(.*?)\}', text, re.S):
+				by_code |= set(re.findall(r'"([a-z0-9_/]+)"', call))
+for biome, step, features in lands['Overworld']:
+	for x in features:
+		if biome != 'vanilla' and x.startswith('jaymos') and x.split(':')[1] in by_code:
+			problems.append(f'{biome} lists {x}, which code adds to other biomes too: give the biome a copy of it under another name')
+
 for p in problems:
 	print(p)
 print(f'Data references: {len(problems)} problem(s).')
