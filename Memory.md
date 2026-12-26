@@ -1878,3 +1878,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-10-fists-powers: The claim for cr-10-boxing was handed back to open status.
 - 2026-12-26 cr-10-fists-powers: It had no sign of work for 30 minutes.
 - 2026-12-26 cr-10-fists-powers: The branch is named claude/cr10-boxing.
+- 2026-12-26 cr-10-fists-powers: Bare guard was merged via PR #4254.
+- 2026-12-26 cr-10-fists-powers: Styles, lessons, and evades are now pending on the boxing-styles branch.
