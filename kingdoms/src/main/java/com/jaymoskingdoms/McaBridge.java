@@ -1687,6 +1687,19 @@ final class McaBridge {
 		}
 	}
 
+	/** {@link McaCompat#swapArm}. */
+	static void swapArm(Villager villager, net.minecraft.world.item.ItemStack stack) {
+		if (villager instanceof VillagerEntityMCA v) {
+			var held = v.getMainHandItem().getItem();
+			for (int i = 0; i < v.getInventory().getContainerSize(); i++) {
+				if (v.getInventory().getItem(i).is(held)) {
+					v.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+				}
+			}
+			arm(v, EquipmentSlot.MAINHAND, stack);
+		}
+	}
+
 	/** {@link McaCompat#parents}: {@code child} is {@code mother}'s and {@code father}'s in MCA's family tree. */
 	static void parents(ServerLevel level, LivingEntity child, LivingEntity mother, LivingEntity father) {
 		FamilyTree tree = FamilyTree.get(level);

@@ -98,7 +98,7 @@ public final class Guard {
 
 	static void init() {
 		if (!FightModules.GUARD) {
-			if (FightModules.MONSTER_BLOWS) {
+			if (FightModules.SWINGS) {
 				ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !MonsterBlows.met(entity, source, amount));
 			}
 			return;
@@ -482,7 +482,7 @@ public final class Guard {
 			if (foe instanceof Player player) {
 				from = player.getEyePosition();
 				to = from.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1));
-			} else if (MonsterBlows.on() && (limb = BlowLines.path(foe, entity)) != null && !Swing.fights(foe.getMainHandItem())) {
+			} else if (MonsterBlows.on(foe) && (limb = BlowLines.path(foe, entity)) != null && !Swing.fights(foe.getMainHandItem())) {
 				from = foe.position();
 				to = limb[1][1];
 			} else {
@@ -504,7 +504,7 @@ public final class Guard {
 			return false;
 		}
 		boolean heavy = FightModules.HEAVIES && (direct.entityTags().contains(Unparryable.TAG)
-			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG) || limb != null && amount >= MonsterBlows.RED);
+			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG) || limb != null && MonsterBlows.red((LivingEntity) direct, amount));
 		boolean parry = guard.parries(heavy) && !(heavy && direct instanceof Projectile);
 		if (guard.passes(direct, parry)) {
 			return false;

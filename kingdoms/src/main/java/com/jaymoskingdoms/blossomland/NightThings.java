@@ -8,12 +8,15 @@ import com.jaymoskingdoms.Moons;
 import com.jaymoskingdoms.sailing.SeaEvents;
 import com.jaymoskingdoms.seas.Mohknee;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +38,9 @@ import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -48,6 +54,8 @@ import org.jspecify.annotations.Nullable;
  * <li>The {@link Unburied}, which gets up where many dead have been left lying, made of those dead, and comes apart
  * into them again at daybreak ({@link #unburied}).</li>
  * <li>The {@link BlackSwell}, which rises in a fog bank on the sea round Mohknee ({@link #swell}).</li>
+ * <li>The {@link PyreKeeper}, who gets up in the dark of the moon where the old dead lie with nobody left to sit by them:
+ * the ruined cemeteries of Mohknee and its lone pagodas ({@link #pyre}).</li>
  * <li>The dark of the moon: under the open sky the night's monsters are fewer the fuller the moon is and none at
  * the full; at the new moon and the thin crescents more come ({@link #moonKeepsAway}, {@link #darkMoonBrings}).
  * The pack's own moons (blood, harvest and the rest) keep their own rules.</li>
@@ -58,6 +66,7 @@ public final class NightThings {
 	public static EntityType<SnowWidow> SNOW_WIDOW;
 	public static EntityType<Unburied> UNBURIED;
 	public static EntityType<BlackSwell> BLACK_SWELL;
+	public static EntityType<PyreKeeper> PYRE_KEEPER;
 
 	/** The moon, by phase from the full round to the full again: the share of open-sky monsters that stay away, and the chance one brings another. */
 	static final float[] KEPT_AWAY = {1.0F, 0.5F, 0.2F, 0.0F, 0.0F, 0.0F, 0.2F, 0.5F};
@@ -76,9 +85,20 @@ public final class NightThings {
 	/** The swell: the chance each look for a sailor in fog at night on Mohknee's sea, the fog it needs, and how far ahead it rises. */
 	static final float SWELL_CHANCE = 0.2F, SWELL_FOG = 0.5F;
 	static final double SWELL_AHEAD = 30.0, SWELL_ONE_WITHIN = 200.0;
+	/**
+	 * The pyre keeper: where it gets up, the chance each look for a player near one by the moon's phase, how many chunks off that
+	 * place may be, how near a player and how high over the place's foot it may stand, and how many spots are tried.
+	 */
+	static final Set<String> PYRES = Set.of("mohknee_ruined_cemetery", "mohknee_lone_pagoda");
+	static final float[] PYRE_CHANCE = {0.0F, 0.0F, 0.0F, 0.04F, 0.12F, 0.04F, 0.0F, 0.0F};
+	static final int PYRE_CHUNKS = 4, PYRE_UP = 15, PYRE_TRIES = 24;
+	static final double PYRE_NEAR = 8.0;
 	/** What the blossom folk say of the night: how often, and how many lines. */
 	static final float GOSSIP = 0.1F;
-	static final int GOSSIP_LINES = 12;
+	static final int GOSSIP_LINES = 14;
+
+	/** The places a keeper has got up at, and the day it did: one in a night. Forgotten when the server stops. */
+	private static final Map<Long, Long> RISEN = new java.util.HashMap<>();
 
 	private NightThings() {
 	}
@@ -88,6 +108,9 @@ public final class NightThings {
 		SNOW_WIDOW = BlossomAnimals.type("snow_widow", EntityType.Builder.of(SnowWidow::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(10));
 		UNBURIED = BlossomAnimals.type("unburied", EntityType.Builder.of(Unburied::new, MobCategory.MONSTER).sized(1.6F, 5.2F).clientTrackingRange(12));
 		BLACK_SWELL = BlossomAnimals.type("black_swell", EntityType.Builder.of(BlackSwell::new, MobCategory.MISC).sized(4.0F, 6.0F).clientTrackingRange(12));
+		PYRE_KEEPER = BlossomAnimals.type("pyre_keeper", EntityType.Builder.of(PyreKeeper::new, MobCategory.MONSTER).sized(0.95F, 2.7F).fireImmune().clientTrackingRange(10));
+		PyreKeeper.register();
+		FabricDefaultAttributeRegistry.register(PYRE_KEEPER, PyreKeeper.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIVER_CHILD, RiverChild.createAttributes());
 		FabricDefaultAttributeRegistry.register(SNOW_WIDOW, SnowWidow.createAttributes());
 		FabricDefaultAttributeRegistry.register(UNBURIED, Unburied.createAttributes());
@@ -98,6 +121,8 @@ public final class NightThings {
 		BlossomAnimals.egg("snow_widow", SNOW_WIDOW);
 		BlossomAnimals.egg("unburied", UNBURIED);
 		BlossomAnimals.egg("black_swell", BLACK_SWELL);
+		BlossomAnimals.egg("pyre_keeper", PYRE_KEEPER);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> RISEN.clear());
 		ServerTickEvents.END_SERVER_TICK.register(NightThings::tick);
 	}
 
@@ -148,6 +173,7 @@ public final class NightThings {
 			widow(level, player, random);
 			unburied(level, player);
 			swell(level, player, random);
+			pyre(level, player, random);
 		}
 	}
 
@@ -249,6 +275,60 @@ public final class NightThings {
 			swell.snapTo(rise.getX() + 0.5, com.jaymoskingdoms.Stacked.seaLevel(level) - BlackSwell.DEPTH, rise.getZ() + 0.5, player.getYRot() + 180.0F, 0.0F);
 			level.addFreshEntity(swell);
 		}
+	}
+
+	/** In the dark of the moon it gets up at a burial place left to itself, with someone near enough to find it. */
+	private static void pyre(ServerLevel level, ServerPlayer player, RandomSource random) {
+		if (random.nextFloat() >= PYRE_CHANCE[phase(level)] || !Mohknee.on(player.getBlockX(), player.getBlockZ())) {
+			return;
+		}
+		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		java.util.function.Predicate<Structure> places = s -> {
+			var id = structures.getKey(s);
+			return id != null && id.getNamespace().equals("jaymoskingdoms") && PYRES.contains(id.getPath());
+		};
+		int cx = player.getBlockX() >> 4, cz = player.getBlockZ() >> 4;
+		long day = level.getOverworldClockTime() / 24000L;
+		for (int x = cx - PYRE_CHUNKS; x <= cx + PYRE_CHUNKS; x++) {
+			for (int z = cz - PYRE_CHUNKS; z <= cz + PYRE_CHUNKS; z++) {
+				for (StructureStart start : com.jaymoskingdoms.Loaded.startsForStructure(level, x, z, places)) {
+					long key = start.getChunkPos().pack();
+					if (RISEN.getOrDefault(key, -1L) != day && riseAt(level, start.getBoundingBox(), random) != null) {
+						RISEN.put(key, day);
+						return;
+					}
+				}
+			}
+		}
+	}
+
+	/** A pyre keeper gets up on open ground within {@code box}, out of arm's reach of anyone; null if there's no such spot, or another is about. */
+	static @Nullable PyreKeeper riseAt(ServerLevel level, BoundingBox box, RandomSource random) {
+		if (!level.getEntitiesOfClass(PyreKeeper.class, net.minecraft.world.phys.AABB.of(box).inflate(ONE_WITHIN), LivingEntity::isAlive).isEmpty()) {
+			return null;
+		}
+		for (int i = 0; i < PYRE_TRIES; i++) {
+			BlockPos column = new BlockPos(box.minX() + random.nextInt(box.getXSpan()), box.minY(), box.minZ() + random.nextInt(box.getZSpan()));
+			if (!com.jaymoskingdoms.Loaded.made(level, column) || !level.isPositionEntityTicking(column)) {
+				continue;
+			}
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+			if (ground.getY() < box.minY() || ground.getY() > box.minY() + PYRE_UP || !level.getFluidState(ground.below()).isEmpty()
+				|| level.hasNearbyAlivePlayer(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, PYRE_NEAR)) {
+				continue;
+			}
+			PyreKeeper keeper = PYRE_KEEPER.create(level, EntitySpawnReason.EVENT);
+			if (keeper == null) {
+				return null;
+			}
+			keeper.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			if (level.noCollision(keeper) && level.addFreshEntity(keeper)) {
+				keeper.rise(level);
+				return keeper;
+			}
+			keeper.discard();
+		}
+		return null;
 	}
 
 	// ---- talk ----------------------------------------------------------------------------------------------------------

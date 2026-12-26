@@ -102,6 +102,13 @@ public final class FoeThemes {
 		if (entity instanceof com.jaymoskingdoms.blossomland.Unburied) {
 			return "unburied";
 		}
+		if (entity instanceof com.jaymoskingdoms.blossomland.PyreKeeper) {
+			// (no music of its own yet: the dead giant's)
+			return "unburied";
+		}
+		if (com.jaymoskingdoms.OutlawLords.is(entity)) {
+			return "outlaw";
+		}
 		if (entity instanceof com.jaymoskingdoms.GreatNecromancer) {
 			return "necromancer";
 		}

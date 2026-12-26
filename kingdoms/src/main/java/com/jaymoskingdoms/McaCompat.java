@@ -571,6 +571,7 @@ public final class McaCompat {
 			MohkneeGang.register();
 			RoadRonin.register();
 			GuardianMonks.register();
+			OutlawLords.register();
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
@@ -744,6 +745,13 @@ public final class McaCompat {
 	}
 
 	/** (0.7.299) A visitor for the day ({@link Visitors}) at {@code at}: MCA's villager with MCA, else the game's; already in the world, or null. */
+	/** {@code villager} takes {@code stack} up in place of the weapon in hand, and carries that one instead (MCA's people dress from what they carry). */
+	static void swapArm(Villager villager, net.minecraft.world.item.ItemStack stack) {
+		if (LOADED) {
+			McaBridge.swapArm(villager, stack);
+		}
+	}
+
 	static @Nullable Villager visitor(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job, boolean child) {
 		if (LOADED) {
 			return McaBridge.visitor(level, at, job, child);

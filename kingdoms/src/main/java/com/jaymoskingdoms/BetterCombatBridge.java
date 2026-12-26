@@ -31,7 +31,7 @@ public final class BetterCombatBridge {
 
 	/** Powers' {@code ArmedHumanoids}, looked up once as this class is first used (all null without Powers, or with one too old). */
 	private static final class Core {
-		static final @Nullable MethodHandle ENABLED, ENABLED_FOR, FIGHT, NEARBY, RESTED, STYLED, TWO_HANDED, HEAVY, REACH;
+		static final @Nullable MethodHandle ENABLED, ENABLED_FOR, FIGHT, NEARBY, RESTED, STYLED, TWO_HANDED, HEAVY, REACH, RELEASE;
 
 		static {
 			Class<?> core = null;
@@ -50,6 +50,7 @@ public final class BetterCombatBridge {
 			STYLED = find(core, "weaponStyled", MethodType.methodType(boolean.class, ItemStack.class));
 			TWO_HANDED = find(core, "weaponTwoHanded", MethodType.methodType(boolean.class, ItemStack.class));
 			HEAVY = find(core, "weaponHeavy", MethodType.methodType(boolean.class, ItemStack.class));
+			RELEASE = find(core, "release", MethodType.methodType(void.class, Mob.class));
 			REACH = find(core, "weaponReach", MethodType.methodType(double.class, ItemStack.class));
 		}
 
@@ -127,6 +128,17 @@ public final class BetterCombatBridge {
 			return (boolean) Core.NEARBY.invokeExact(mob);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** {@code mob} lets down the guard {@link #fight} had it raise. */
+	static void standDown(Mob mob) {
+		if (Core.RELEASE != null) {
+			try {
+				Core.RELEASE.invokeExact(mob);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers couldn't let {}'s guard down", mob, e);
+			}
 		}
 	}
 
