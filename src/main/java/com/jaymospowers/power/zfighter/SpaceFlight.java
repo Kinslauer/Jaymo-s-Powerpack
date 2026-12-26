@@ -725,8 +725,8 @@ public final class SpaceFlight {
 		if (player.isCreative()) {
 			return;
 		}
-		// (there's air in the Farwatch's station, and their token keeps some round whoever's earned it)
-		if (com.jaymospowers.power.zfighter.farwatch.FarwatchStation.inside(player) || com.jaymospowers.power.zfighter.farwatch.FarwatchJoining.breathes(player)) {
+		// (there's air in the Farwatch's station and on a trade stop, and their token keeps some round whoever's earned it)
+		if (com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player) || com.jaymospowers.power.zfighter.farwatch.FarwatchJoining.breathes(player)) {
 			return;
 		}
 		UUID id = player.getUUID();

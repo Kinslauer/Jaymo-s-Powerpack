@@ -155,7 +155,7 @@ final class ShipJump {
 		this.charge = Math.min(1.0, this.charge + 1.0 / WIND_UP);
 		if (this.charge >= 1.0) {
 			Vec3 back = to.normalize().scale(-1.0);
-			Vec3 out = this.ship.ahead().add(back.scale(SpaceFlight.size(this.ship.course()) + OUT_ROOM));
+			Vec3 out = this.ship.ahead().add(back.scale(this.ship.courseSize() + OUT_ROOM));
 			go(player, level, out, this.ship.snareBand() > 0 && this.random.nextFloat() < SNARE);
 		}
 	}
