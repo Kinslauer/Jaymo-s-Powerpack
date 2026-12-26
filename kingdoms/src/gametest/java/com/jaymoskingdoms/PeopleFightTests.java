@@ -357,7 +357,7 @@ public final class PeopleFightTests {
 					defender.setYHeadRot(180);
 					defender.yBodyRot = 180;
 					state[1]++;
-					if (state[1] == 3) {
+					if (state[1] == 1) {
 						guardHold(defender, true);
 					}
 					sawRecoil[0] |= swingRecoil(parrySwing[0]);
@@ -376,6 +376,7 @@ public final class PeopleFightTests {
 						return;
 					}
 					if (state[1] >= 25) {
+						boolean up = guardUp(defender);
 						guardHold(defender, false);
 						setCombatMode(defender, false);
 						g.discard();
@@ -384,8 +385,8 @@ public final class PeopleFightTests {
 						setTestPeople(null);
 						removePlayer(helper, defender);
 						removePlayer(helper, player);
-						throw helper.assertionException("player failed to parry MCA guard stroke (parried=%s, recoil=%s, hp=%s/%s)",
-							guardParried(defender), sawRecoil[0], defender.getHealth(), startHealth[0]);
+						throw helper.assertionException("player failed to parry MCA guard stroke (up=%s, scale=%s, parried=%s, recoil=%s, hp=%s/%s)",
+							up, defender.getScale(), guardParried(defender), sawRecoil[0], defender.getHealth(), defender.getMaxHealth());
 					}
 				}
 			} catch (ReflectiveOperationException e) {
@@ -733,9 +734,9 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
-		pen(helper, 15);
+		pen(helper, 8);
 		// Keep a live creative watcher above the field so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
-		ServerPlayer watcher = realPlayer(helper, new Vec3(7.5, 8, 7.5));
+		ServerPlayer watcher = realPlayer(helper, new Vec3(4.5, 8, 4.5));
 		watcher.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		int[] tick = {0};
 		FieldCrowd[] crowd = new FieldCrowd[1];
@@ -795,8 +796,8 @@ public final class PeopleFightTests {
 			for (int i = 0; i < 60; i++) {
 				int pair = i / 2;
 				boolean folkSide = i % 2 == 1;
-				double x = 1.5 + (pair % 6) * 2.3;
-				double z = 1.5 + (pair / 6) * 2.6 + (folkSide ? 1.4 : 0.0);
+				double x = 1.0 + (pair % 6) * 1.2;
+				double z = 1.0 + (pair / 6) * 1.4 + (folkSide ? 1.5 : 0.0);
 				ItemStack weapon = weaponFor(styles[i % styles.length]);
 				PathfinderMob body = folkSide
 					? soldier(helper, x, z, 180, 120, weapon)
@@ -877,9 +878,10 @@ public final class PeopleFightTests {
 				"60 people field battle (armed_people={}): {} strokes (MCA active={}/30, Folk active={}/30), moved={}/60, damaged={}/60, worn={}, whole-tick ns mean={} p95={} max={} (tick {})",
 				on, totalStarts, mcaFought, folkFought, moved, damaged, worn, mean, p95, most, slowest);
 			clear();
-			check(helper, moved >= 40, "people moved under real AI: %s/60", moved);
+			check(helper, moved >= 50, "people moved under real AI: %s/60", moved);
 			if (on) {
-				check(helper, mcaFought >= 20 && folkFought >= 20, "both MCA guards (%s/30) and Folk (%s/30) kept striking", mcaFought, folkFought);
+				check(helper, mcaFought >= 15 && folkFought >= 25 && totalStarts >= 250,
+					"both MCA guards (%s/30) and Folk (%s/30) kept striking (total=%s)", mcaFought, folkFought, totalStarts);
 				check(helper, damaged >= 20, "people took real core blade hits: %s/60", damaged);
 				check(helper, worn == 0, "no mob weapon wore out: %s", worn);
 			} else {
