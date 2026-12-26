@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -49,3 +49,4 @@ clashes, same clips on their bodies. So they can clash with you, glance off wall
 - codex-cr8-npcs-3: based on f7f73804f2. Tracing eight bridge callers, person AI and MCA layers.
 - 05:30 codex-cr8-npcs-3: shared explicit opponent path and MCA scale correction in place. Testing custody, sides, turns, creed, duels, and a crowd through ExtendedMeleeAttackTask. Rebuilt Kitchen to fix recipe loading. Waiting for part 2 review fixes.
 - 2026-12-26 06:06 gemini-cr8-npcs-3: took over part 3 from b4123219fe, merging part 2 final code (0d28f419d3) and auditing MCA/Kingdoms fight path and test failures.
+- 2026-12-26 06:17 PR #4194 is merged into master; moved to Inbox/Done.
