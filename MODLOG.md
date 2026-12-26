@@ -19865,3 +19865,15 @@ Andy's pick: big schools show as dark patches moving under the water.
 - **Toned down**, since every hit counts now: Gravitas's Barrage punches 3.3 (from 9.5), the Spinning Bonesaw's bites 40%, a grinding thrown weapon's bites 30% of the throw (from 40%), the web wrecking ball hits a foe every 12 ticks (from 8), and the tendril barrage does the same damage a second in every strain: faster stabs are lighter.
 - Classes: `damageCooldownTime = 0` in place of `setInvulnerableTime(0)`; test `FollowUpHitTests`.
 - Built, game tests run; not played.
+
+## 0.39.9 (2026-12-26): the Wroth's three sides (#4248)
+
+- **Three sides** (Andy, 2026-12-26: "All hostility should now be between Humanoid, Monster, and Nonhuman"; his picks): the
+  human bloods, everybody else who talks (orcs, goblins, beastfolk, Stoneborn, Hornkin and the rest, and the illagers), and the
+  monsters. Each hold is of one side, and mostly of one blood. They go for the other two on sight and leave their own side's holds
+  alone. The fights over a hold's ladder stay. `WrothSides`, `WrothHolds.Life`.
+- **You**: a Vile soul born there is on the side their blood puts them, and wakes in a hold of it. Strike one of your own side and
+  that hold turns on you. Anybody only visiting is a stranger to all three.
+- Whoever follows you there comes with you and is on your side: villagers who followed a player in used to vanish.
+- Pillagers and other illagers there leave the other bloods' holds alone and fight the humans and the monsters.
+- Built and game-tested; not played.

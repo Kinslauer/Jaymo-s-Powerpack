@@ -31473,3 +31473,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - **Toned down**, since every hit counts now: Water Torrent 2.5 a pulse (from 3.5); the Varasuchus's slash barrage 3 a slash (from 5) and its dash's tail swing 6 (from 10).
 - Classes: `damageCooldownTime = 0` in place of `setInvulnerableTime(0)`.
 - Built; not played.
+
+## 0.26.38 (2026-12-26): the Wroth's people come in the bloods their hold is of (#4248)
+
+- For the Wroth's three sides (Jaymo's Powers): `WrothFolk.spawn` makes one of a hold of a given blood (an orc or a goblin gets a
+  name of their own kind), and `WrothFolk.human` says whether somebody is of a human blood.
+- Built; not played.
