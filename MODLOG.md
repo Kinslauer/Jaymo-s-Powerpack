@@ -19366,3 +19366,26 @@ Not tested in game.
 - Somebody comes every two to four days, only outside the Wroth. Nobody of the Farwatch will fly beside you or speak for you once heroes know you.
 - `wroth.WrothHunted`, `farwatch.FarwatchHunting`, `PatrolLaw.after`. Operators: `/wroth hunted <how much>` (8 realms, 24 heroes), `/wroth farwatch`.
   Built; not played.
+
+## 0.38.60 (2026-12-26): Hit feel, stagger and posture (#4184)
+
+- The blade holds briefly on contact and catches up within two ticks. Sparks mark the point of contact on metal, and wood, cloth, metal and bare hits sound different. Flashes and low-end mode limit sparks. The server keeps sweeping throughout.
+- Blocks cost feathers. Blocks and lost clashes wear down posture, which starts to recover after a quiet second. A parry costs neither. Lose your footing and the guard comes down for two seconds. Heavy hits can send a broken fighter limp with Kitchen.
+- Head, arm and leg blows interrupt you differently. Heavy strikes have a shorter parry window. Parry violet blows or get out of the way.
+- Separate switches in fight.properties for hit_feel, stagger, posture, guard_cost, heavies, unblockable, heavy_ragdolls and attack_buffer. Contact, Stagger and Posture run on the existing Swing, BladeSweep and Guard paths.
+- Built and passed all 242 required Powers game tests. Not played. First-person timing, sound balance, accessibility settings and Kitchen recovery still need a play check.
+
+## 0.38.61 (2026-12-26): The Solmeri take up polearms, javelins and rocks (#4185)
+
+- **Who carries what** (`SolmereGear`, Andy's picks 2026-12-26): ordinary folk hold nothing and throw rocks. Warriors and the scouts hold a leaf-bladed spear or an iron glaive, with three bronze javelins in a sheaf on the back. The ruler holds a golden glaive. Children carry nothing. With a polearm in hand their blows reach 1.4 blocks further. Those already in the world are armed the next time they are near a player.
+- **Throwing** (`SolmereThrows`): from 6 to 40 blocks they keep off, on the ground or circling in the air, and throw; about one throw in five they come in instead. Nearer than that they fight as before. The arm drawing back for 0.6 s, with the rock or javelin in it, is the only warning (`RockThrowPose` now draws it on any humanoid body).
+- **How hard**: a warrior's javelin takes about 17 of an unarmoured player's 20 health and stays in whom it strikes; a rock takes about 7 from an ordinary one, 11 from a warrior and 16 from the ruler, and knocks you back. Hard difficulty doesn't raise it for players. Armour, shields and cover help as against any thrown weapon. Nobody throws in a duel.
+- **Everything is limited**: six rocks each (the ruler eight) and three javelins. They take up what lies near them again, go back for their javelins after the fight, gather fresh rocks after half a minute of peace, and replace lost javelins at home, or after a day anywhere else. A javelin standing in the ground is yours to take.
+- **A miss**: a rock smashes glass, leaves, fences, gates and wooden doors (`#jaymospowers:solmeri_rocks_smash`, with mobGriefing on) and cracks what it doesn't break. Never on Solmere.
+- **Players of the blood**: thrown weapons and rocks fly faster and hit harder the further your gold reaches, up to half as fast again and twice as hard (`ThrowPower`).
+- Game tests: `SolmereThrowTests`. Not played.
+
+## 0.38.62 (2026-12-26): Epic Knights' heavy weapons fight as what they are (#4191)
+
+- Its maces, war hammers, morgensterns and clubs crush and break bones; they were taken for swords and cut (`jaymospowers:crushing`).
+- Its lucerne hammer counts as a polehammer, its concave halberd, ranseur, guisarme, ahlspiess and lochaber axe as polearms, its flame-bladed sword as a greatsword (`WeaponKind`).

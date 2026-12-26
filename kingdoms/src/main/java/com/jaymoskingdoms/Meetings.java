@@ -234,9 +234,9 @@ final class Meetings {
 				Bands.BandKind k = b == null ? null : b.kindOf();
 				yield k == null ? null : switch (k) {
 					case PATROL -> Role.PATROL;
-					case BANDITS -> Role.CAMP;
+					case BANDITS, HIGHWAYMEN -> Role.CAMP;
 					case MONSTERS -> Role.MONSTER;
-					case ADVENTURERS, NAMED -> Role.ADVENTURER;
+					case ADVENTURERS, NAMED, RONIN -> Role.ADVENTURER;
 					case HUNTERS, PILGRIMS, MERCHANTS -> Role.TRAVELLER;
 				};
 			}
@@ -273,7 +273,9 @@ final class Meetings {
 		}
 		if (ra == Role.PATROL && rb == Role.PATROL) {
 			// (Andy's c3) rival realms' patrols come to blows now and then too, short of war
-			return Wars.enemies(level.getServer(), home(a.side()), home(b.side())) || BoardLand.rivalsClash(level, home(a.side()), home(b.side()));
+			// (and the two Blossom clans' whenever they meet: ClanPatrols)
+			return ClanPatrols.foes(level.getServer(), home(a.side()), home(b.side()))
+				|| Wars.enemies(level.getServer(), home(a.side()), home(b.side())) || BoardLand.rivalsClash(level, home(a.side()), home(b.side()));
 		}
 		// (a named party fighting for a realm at war takes on the enemy's patrols: NamedParties)
 		if (ra == Role.PATROL && rb == Role.ADVENTURER || ra == Role.ADVENTURER && rb == Role.PATROL) {
@@ -294,7 +296,7 @@ final class Meetings {
 			return false;
 		}
 		int ha = home(a.side()), hb = home(b.side());
-		return ha < 0 || hb < 0 || !Wars.enemies(server, ha, hb);
+		return ha < 0 || hb < 0 || !Wars.enemies(server, ha, hb) && !(ra == Role.PATROL && rb == Role.PATROL && ClanPatrols.foes(server, ha, hb));
 	}
 
 	// ---- strength -----------------------------------------------------------------------------------------------------
@@ -487,9 +489,15 @@ final class Meetings {
 		}
 		RandomSource random = level.getRandom();
 		List<int[]> upA = up(sa), upB = up(sb);
+		// (those lying in wait have the first blow: LyingInWait)
+		double firstA = LyingInWait.firstBlow(level.getServer(), a), firstB = LyingInWait.firstBlow(level.getServer(), b);
 		int leftA = pa, leftB = pb, lost = -1, count = 0;
 		for (int round = 0; round < ROUNDS && lost < 0; round++) {
 			double rollA = leftA * (0.5 + random.nextDouble() * 0.5), rollB = leftB * (0.5 + random.nextDouble() * 0.5);
+			if (round == 0) {
+				rollA *= firstA;
+				rollB *= firstB;
+			}
 			boolean aFalls = rollA < rollB;
 			int[] pick = (aFalls ? upA : upB).remove(random.nextInt((aFalls ? upA : upB).size()));
 			Part p = (aFalls ? sa : sb).get(pick[0]);
@@ -535,6 +543,10 @@ final class Meetings {
 		for (Part p : losers) {
 			for (Board.Fallen f : p.down().isEmpty() ? List.<Board.Fallen>of() : p.fights().fall(level, p.u().id(), p.down())) {
 				Fate fate = fate(rw, rl, f, random);
+				if (fate == Fate.CAPTIVE && campF == null) {
+					// (bandits of no camp have nowhere to keep anyone in chains)
+					fate = Fate.DOWNED;
+				}
 				cart |= f.kind().equals("carter");
 				switch (fate) {
 					case CAPTIVE -> bring.add(new Pending(false, camp, f.home(), f.body(), f.kind(), now));
@@ -714,7 +726,7 @@ final class Meetings {
 				: y != null && y.kindOf() == Bands.BandKind.HUNTERS && y.load() > 0 ? y : null;
 			Bands.Band buyer = hunters == x ? y : x;
 			Bands.BandKind bk = buyer == null ? null : buyer.kindOf();
-			if (hunters != null && bk != null && bk != Bands.BandKind.MONSTERS && bk != Bands.BandKind.BANDITS && bk != Bands.BandKind.HUNTERS) {
+			if (hunters != null && bk != null && bk != Bands.BandKind.MONSTERS && bk != Bands.BandKind.BANDITS && bk != Bands.BandKind.HIGHWAYMEN && bk != Bands.BandKind.HUNTERS) {
 				Bands.put(server, hunters.load(0));
 				pay(level, hunters.home(), hunters.load());
 				Board.Unseen h = hunters == x ? a : b, o = hunters == x ? b : a;

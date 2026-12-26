@@ -97,7 +97,8 @@ public class ThrowingWeaponItem extends Item {
 	/** {@code entity}'s last raise of a held throwing weapon was the guard key's guard (anyone else's use of one is a guard). */
 	public static boolean raisedAsGuard(LivingEntity entity) {
 		if (!(entity instanceof Player player)) {
-			return true;
+			// (one of the Solmeri with a javelin drawn back: SolmereThrows)
+			return !entity.hasAttached(com.jaymospowers.ground.ThrownRocks.THROW);
 		}
 		return player.level().isClientSide() && player.isLocalPlayer() ? localGuard : Boolean.TRUE.equals(player.getAttached(GUARD_RAISE));
 	}

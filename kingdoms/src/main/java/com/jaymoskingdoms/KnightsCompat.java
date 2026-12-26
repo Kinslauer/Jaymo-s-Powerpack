@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -274,13 +275,40 @@ public final class KnightsCompat {
 		}
 		if (piece.heraldry()) {
 			// the realm's arms ({@link Outfits}), as Epic Knights' heraldry recipe puts a banner on a surcoat or shield
-			stack.set(DataComponents.BASE_COLOR, color);
-			stack.set(DataComponents.BANNER_PATTERNS, Outfits.layers(folk, arms));
+			surcoat(stack, folk.level().registryAccess(), arms);
 		}
 		if (!piece.decorations().isEmpty()) {
 			decorate(stack, piece.decorations(), ARGB.opaque(rgb));
 		}
 		return stack;
+	}
+
+	/** One of Epic Knights' pieces, or empty where it (or the mod) isn't there. */
+	static ItemStack stack(String id) {
+		Item item = item(id);
+		return item == null ? ItemStack.EMPTY : new ItemStack(item);
+	}
+
+	/** {@code stack} is one of Epic Knights'. */
+	static boolean is(ItemStack stack) {
+		return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(MOD);
+	}
+
+	/** {@code chest} (or a shield) with the realm's {@code arms} on it, as Epic Knights' heraldry recipe puts a banner on one. */
+	static ItemStack surcoat(ItemStack chest, RegistryAccess access, Outfits.Heraldry arms) {
+		chest.set(DataComponents.BASE_COLOR, arms.field());
+		chest.set(DataComponents.BANNER_PATTERNS, Outfits.layers(access, arms));
+		return chest;
+	}
+
+	/** {@code helm} with Epic Knights' {@code decorations} on it in {@code rgb}. */
+	static ItemStack decorated(ItemStack helm, int rgb, String... decorations) {
+		List<Decoration> on = new ArrayList<>();
+		for (String name : decorations) {
+			on.add(new Decoration(name, FACTION_COLOUR));
+		}
+		decorate(helm, on, ARGB.opaque(rgb));
+		return helm;
 	}
 
 	/** An Epic Knights item by id (or another mod's, written {@code namespace:path}), or null if it isn't registered. */

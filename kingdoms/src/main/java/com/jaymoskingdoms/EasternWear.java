@@ -69,7 +69,7 @@ final class EasternWear {
 				return !chest.isEmpty();
 			}
 		}
-		return false;
+		return !chest.isEmpty() && chest.is(BlossomArmour.piece("samurai_armour_jinbaori").getItem());
 	}
 
 	private static ItemStack samurai(int i, int field, boolean leads, boolean kensei, long mobHash) {

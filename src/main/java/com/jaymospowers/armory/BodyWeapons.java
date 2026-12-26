@@ -205,7 +205,8 @@ public final class BodyWeapons {
 	 * everyone when that changes. Never a player's ({@link #tick} works those out from the hotbar).
 	 */
 	public static void carry(LivingEntity mob, List<ItemStack> carried) {
-		if (mob instanceof Player || mob.level().isClientSide()) {
+		if (mob instanceof Player || mob.level().isClientSide() || com.jaymospowers.power.zfighter.solmere.Solmeri.is(mob)) {
+			// (the Solmeri's javelins are hung by SolmereGear)
 			return;
 		}
 		List<ItemStack> homes = npcHomes(carried, swordsOnBack(mob));

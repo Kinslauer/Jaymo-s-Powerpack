@@ -165,7 +165,7 @@ public final class BlossomVillages {
 		{16, -34, 17, 17}, {-4, -5, 4, 5}};
 
 	/** Settlement id → the land its seat stands in (it never changes). */
-	private static final Map<Integer, Climate> CLIMATES = new HashMap<>();
+	static final Map<Integer, Climate> CLIMATES = new HashMap<>();
 
 	private BlossomVillages() {
 	}
@@ -673,7 +673,11 @@ public final class BlossomVillages {
 
 	/** {@code guard} is one of the lord's sworn men (the same guard always is, or never). */
 	static boolean sworn(Entity guard) {
-		return Math.floorMod(guard.getUUID().hashCode(), SWORN_ONE_IN) == 0;
+		return sworn(guard.getUUID().hashCode());
+	}
+
+	static boolean sworn(int hash) {
+		return Math.floorMod(hash, SWORN_ONE_IN) == 0;
 	}
 
 	/**
@@ -695,7 +699,7 @@ public final class BlossomVillages {
 				v -> v.isAlive() && !v.isBaby() && McaCompat.isGuard(v))) {
 				if (clan != null) {
 					// (ck-3) a clan's men in its lacquer, by rank
-					BlossomClans.dress(v, clan);
+					BlossomClans.dress(level, f, v, clan);
 				} else if (sworn(v)) {
 					if (EasternWear.wearsSamurai(v) || Outfits.wearsRonin(v)) {
 						continue;

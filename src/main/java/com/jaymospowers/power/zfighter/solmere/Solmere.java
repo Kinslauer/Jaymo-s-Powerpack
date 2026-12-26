@@ -87,6 +87,7 @@ public final class Solmere {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SolmereMap.stopped());
 		ServerTickEvents.END_SERVER_TICK.register(Solmere::tick);
 		Solmeri.init();
+		SolmereThrows.init();
 		SolmereVisitors.init();
 		SolmereReturn.init();
 		SolmereDuel.init();

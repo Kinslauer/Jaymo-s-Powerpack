@@ -592,6 +592,10 @@ public final class WorldTiers {
 			// (0.7.292) a goblin or an orc as an MCA villager
 			return true;
 		}
+		if (Highwaymen.is(mob)) {
+			// (Mohknee's road bandits)
+			return true;
+		}
 		if (!(mob instanceof Enemy) || Thralls.isThrall(mob)) {
 			return false;
 		}

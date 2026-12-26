@@ -1,11 +1,15 @@
 package com.jaymospowers.client.armory;
 
 import com.jaymospowers.ground.FirstTools;
+import com.jaymospowers.armory.ThrowingWeaponItem;
 import com.jaymospowers.ground.ThrownRocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -16,12 +20,13 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -38,6 +43,9 @@ import org.jspecify.annotations.Nullable;
  * comes back up (with the next rock, if there is one). Other players' throws come from {@link ThrownRocks#THROW}; your
  * own is counted on your client ({@link ThrownRocks#windUpHere}), which tells the server when the rock goes
  * ({@link ThrownRocks.Charge}), so it starts the moment you press and the rock leaves as the arm comes over.
+ * <p>
+ * The Solmeri throw their rocks and javelins with the same wind-up ({@code SolmereThrows}), on any humanoid body: it is the only
+ * warning they give.
  * <p>
  * (0.20.103) A full charge is held drawn back ({@link ThrownRocks#READY}) until use is let go, and the rock goes then.
  * The wind-up is drawn at its own pace (a charge sped up by momentum winds up faster).
@@ -81,6 +89,8 @@ public final class RockThrowPose {
 
 	/** Per entity id. */
 	private static final Map<Integer, Throw> STATE = new HashMap<>();
+	/** The mobs drawn lately with a throw on them. */
+	private static final Set<Integer> MOBS = new HashSet<>();
 	/** Client ticks (not counted while paused), for your own throw's count. */
 	private static long ticks;
 	/** Your own hold, as the server counts it: begun, last seen, and when its rock went (-1: not yet; begun -1: none). */
@@ -175,6 +185,7 @@ public final class RockThrowPose {
 		ClientLevel level = minecraft.level;
 		if (level == null) {
 			STATE.clear();
+			MOBS.clear();
 			ownStart = -1;
 			return;
 		}
@@ -203,41 +214,55 @@ public final class RockThrowPose {
 				Integer synced = player.getAttached(ThrownRocks.THROW);
 				value = synced == null ? 0 : synced;
 			}
-			Throw s = STATE.get(player.getId());
-			if (s == null) {
-				if (value == 0) {
-					continue;
-				}
-				s = new Throw();
-				STATE.put(player.getId(), s);
-			}
-			s.amountBefore = s.amount;
-			s.ticksBefore = s.ticks;
-			if (value != 0) {
-				s.amount = Math.min(1.0F, s.amount + EASE);
-				if (s.value != value) {
-					s.stage = value & 3;
-					s.ticks = 0.0F;
-					s.ticksBefore = 0.0F;
-					s.value = value;
-					s.lastValue = value;
-				} else {
-					s.ticks++;
-				}
-			} else {
-				// let go or followed through: the last pose eases out
-				s.amount = Math.max(0.0F, s.amount - EASE);
-				s.ticks++;
-				s.value = 0;
+			step(player.getId(), value);
+		}
+		for (int id : List.copyOf(MOBS)) {
+			// (a mob drawn while it throws: seen in extract)
+			Entity mob = level.getEntity(id);
+			Integer synced = mob == null ? null : mob.getAttached(ThrownRocks.THROW);
+			step(id, synced == null ? 0 : synced);
+			if (synced == null && !STATE.containsKey(id) || mob == null) {
+				MOBS.remove(id);
 			}
 		}
 		STATE.entrySet().removeIf(entry -> entry.getValue().amount <= 0.0F && entry.getValue().amountBefore <= 0.0F
 			|| level.getEntity(entry.getKey()) == null);
 	}
 
+	/** One tick of the throw of whoever has {@code id}, whose synced value is {@code value} (0: none). */
+	private static void step(int id, int value) {
+		Throw s = STATE.get(id);
+		if (s == null) {
+			if (value == 0) {
+				return;
+			}
+			s = new Throw();
+			STATE.put(id, s);
+		}
+		s.amountBefore = s.amount;
+		s.ticksBefore = s.ticks;
+		if (value != 0) {
+			s.amount = Math.min(1.0F, s.amount + EASE);
+			if (s.value != value) {
+				s.stage = value & 3;
+				s.ticks = 0.0F;
+				s.ticksBefore = 0.0F;
+				s.value = value;
+				s.lastValue = value;
+			} else {
+				s.ticks++;
+			}
+		} else {
+			// let go or followed through: the last pose eases out
+			s.amount = Math.max(0.0F, s.amount - EASE);
+			s.ticks++;
+			s.value = 0;
+		}
+	}
+
 	private static @Nullable Pose pose(LivingEntity entity, float partialTicks) {
 		Throw s = STATE.get(entity.getId());
-		if (s == null || !(entity instanceof Player player)) {
+		if (s == null) {
 			return null;
 		}
 		float amount = Mth.lerp(partialTicks, s.amountBefore, s.amount);
@@ -247,14 +272,17 @@ public final class RockThrowPose {
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean ownView = entity == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
 		int value = s.value != 0 ? s.value : s.lastValue;
-		HumanoidArm arm = (value & ThrownRocks.MAIN_ARM) != 0 ? player.getMainArm() : player.getMainArm().getOpposite();
+		HumanoidArm arm = (value & ThrownRocks.MAIN_ARM) != 0 ? entity.getMainArm() : entity.getMainArm().getOpposite();
 		return new Pose(s.stage, arm, Mth.lerp(partialTicks, s.ticksBefore, s.ticks), amount, ownView,
 			Math.max(1, ThrownRocks.chargeOf(s.value != 0 ? s.value : s.lastValue)));
 	}
 
 	/** From HeldItems.extract (LivingEntityRenderer.extractRenderState). */
 	static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		state.setData(KEY, state instanceof AvatarRenderState ? pose(entity, partialTicks) : null);
+		if (entity instanceof Mob && entity.hasAttached(ThrownRocks.THROW)) {
+			MOBS.add(entity.getId());
+		}
+		state.setData(KEY, state instanceof HumanoidRenderState ? pose(entity, partialTicks) : null);
 	}
 
 	private static float smooth(float x) {
@@ -280,10 +308,10 @@ public final class RockThrowPose {
 
 	/** After the model animates (HeldItems.applyModel): the arms and the body's turn. */
 	static void applyModel(Model<?> model, Object state) {
-		if (!(state instanceof AvatarRenderState avatar) || !(model instanceof HumanoidModel<?> h) || avatar.deathTime > 0.0F) {
+		if (!(state instanceof HumanoidRenderState body) || !(model instanceof HumanoidModel<?> h) || body.deathTime > 0.0F) {
 			return;
 		}
-		Pose pose = avatar.getData(KEY);
+		Pose pose = body.getData(KEY);
 		if (pose == null) {
 			return;
 		}
@@ -338,6 +366,14 @@ public final class RockThrowPose {
 		}
 		float[] p = phase(pose);
 		return new float[] {p[0], p[1] * p[2]};
+	}
+
+	/** Third person, just before the item in {@code arm}'s hand is drawn: a javelin raised to throw turned about to point ahead. */
+	public static void grip(LivingEntityRenderState state, HumanoidArm arm, ItemStack stack, PoseStack poseStack) {
+		Pose pose = state.getData(KEY);
+		if (pose != null && pose.arm() == arm && stack.getItem() instanceof ThrowingWeaponItem) {
+			poseStack.rotateDegrees(Axis.XP, 180.0F);
+		}
 	}
 
 	/** First person, just before the held rock is drawn (HeldItems.firstPerson): drawn back, thrown, the hand dipping after. */

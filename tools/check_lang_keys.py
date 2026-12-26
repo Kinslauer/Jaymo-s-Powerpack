@@ -95,6 +95,15 @@ FAMILIES = [
 	('talk.jaymoskingdoms.child.{0}', [['wall', 'wall.more', 'sworn', 'sworn.more']]),
 	('quips.jaymoskingdoms.{0}.0', [['hold_known', 'goblin_raised', 'fly_again', 'tower_child', 'mage_known', 'nobody_saw']]),
 	('speech.jaymoskingdoms.stench.work.{0}.{1}', [['fish', 'butcher', 'forge'], ['0', '1']]),
+	# ClanPatrols.shout: what, the clan (BlossomClans.Clan.key), nextInt(LINES = 3)
+	('speech.jaymoskingdoms.clan_patrol.{0}.{1}.{2}', [['meet', 'ambush'], ['akane', 'sumi'], ['0', '1', '2']]),
+	# RoadRonin (offer and say, nextInt(LINES = 3)) and Highwaymen.AMBUSH (nextInt(LINES = 3)); RoadWord.who: their band kinds
+	('speech.jaymoskingdoms.ronin.{0}.{1}', [['duel', 'work', 'won', 'lost', 'draw', 'leave', 'not_now'], ['0', '1', '2']]),
+	('speech.jaymoskingdoms.highwaymen.spring.{0}', [['0', '1', '2']]),
+	('word.jaymoskingdoms.who.{0}', [['ronin', 'ronin.of', 'highwaymen', 'highwaymen.of']]),
+	# GuardianMonks: a click (nextInt(LINES * 2 = 6)), a warning and a thief (nextInt(LINES = 3))
+	('talk.jaymoskingdoms.guardian_monk.{0}', [['0', '1', '2', '3', '4', '5']]),
+	('speech.jaymoskingdoms.guardian_monk.{0}.{1}', [['warn', 'robber'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
 	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
 	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),

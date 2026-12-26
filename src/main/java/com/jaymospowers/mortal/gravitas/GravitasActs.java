@@ -147,7 +147,7 @@ public final class GravitasActs {
 	}
 
 	/** Whether {@code user} is holding a held move down now. */
-	static boolean holding(LivingEntity user) {
+	public static boolean holding(LivingEntity user) {
 		Live live = LIVE.get(user);
 		return live != null && live.holding != null;
 	}

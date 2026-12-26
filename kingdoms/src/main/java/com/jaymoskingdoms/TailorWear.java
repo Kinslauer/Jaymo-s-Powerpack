@@ -61,6 +61,8 @@ public final class TailorWear {
 	private static final List<Set> SETS = List.of(new Set("jaymospowers", "hunters_leathers", PARTS, LEATHERS_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "ronin", sewn("ronin_"), LEATHERS_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "sashimono", sewn("sashimono_"), LEATHERS_BASE, null),
+		new Set(JaymosKingdoms.MOD_ID, "guardian_habit", sewn("guardian_habit_"), LEATHERS_BASE, null),
+		new Set(JaymosKingdoms.MOD_ID, "road_rags", sewn("road_rags_"), LEATHERS_BASE, null),
 		new Set(JaymosKingdoms.MOD_ID, "eastern", EASTERN, LEATHERS_BASE, null),
 		blossom("jinbaori"), blossom("cloak"), blossom("surcoat_black_dragon"), blossom("surcoat_black_eagle"), blossom("surcoat_cross"),
 		new Set("jaymospowers", "alchemists_coat", PARTS, COAT_BASE, null),

@@ -78,9 +78,9 @@ public final class Ambushes {
 		});
 	}
 
-	/** {@code m} is lying in wait. */
+	/** {@code m} is lying in wait (here, or by a road with its band: {@link LyingInWait}). */
 	public static boolean hiding(Mob m) {
-		return HIDING.containsKey(m);
+		return HIDING.containsKey(m) || LyingInWait.lying(m);
 	}
 
 	private static void tick(MinecraftServer server) {

@@ -146,6 +146,12 @@ final class FrontierCast {
 		}
 	}
 
+	/** {@code mob} has no part here any more (hired away, say): it goes on as whatever it is now. */
+	static void release(Mob mob) {
+		mob.removeAttached(PART);
+		ABOUT.remove(mob);
+	}
+
 	/** {@code mob} is here to talk to {@code player}, and leaves once the talk is over. */
 	static void talkingTo(Mob mob, ServerPlayer player) {
 		Act act = ABOUT.computeIfAbsent(mob, m -> new Act());
@@ -284,6 +290,11 @@ final class FrontierCast {
 			// taken prisoner, or taken on: somebody else's to deal with now
 			mob.removeAttached(PART);
 			ABOUT.remove(mob);
+			return;
+		}
+		if (com.jaymoskingdoms.forms.Duels.busy(mob.getUUID())) {
+			// (in a fair bout with somebody, a road's ronin: RoadRonin; its blows are no quarrel)
+			act.foe = null;
 			return;
 		}
 		if (Downed.isDowned(mob) || PowersCompat.isCarried(mob)) {

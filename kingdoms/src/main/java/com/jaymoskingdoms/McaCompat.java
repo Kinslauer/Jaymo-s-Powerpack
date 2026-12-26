@@ -569,6 +569,8 @@ public final class McaCompat {
 			Learners.register();
 			Drifters.register();
 			MohkneeGang.register();
+			RoadRonin.register();
+			GuardianMonks.register();
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
@@ -1133,6 +1135,10 @@ public final class McaCompat {
 			// a drummer with its bones in its hands goes for no one (Drummers)
 			return false;
 		}
+		if (LyingInWait.lying(guard)) {
+			// one lying in wait by a road keeps still till his band springs (LyingInWait)
+			return false;
+		}
 		if (NobleTyrants.spares(guard, target)) {
 			// (Andy's noble tyrant, q22) his men never strike a woman or the unarmed
 			return false;
@@ -1199,6 +1205,10 @@ public final class McaCompat {
 		if (target instanceof Worker other && (other.role() == Folk.GUARD || other.role() == Folk.ARCHER) && other.factionId() >= 0 && other.factionId() != faction
 			&& Relations.between(server, faction, other.factionId()) == Relation.WAR) {
 			// (0.7.295) a realm's at war: its guards, archers and soldiers, villagers now as its own are
+			return true;
+		}
+		if (ClanPatrols.foe(guard, target) || Highwaymen.is(target) && !LyingInWait.lying(target)) {
+			// the two Blossom clans' patrols, met on the road; Mohknee's road bandits, once they show themselves
 			return true;
 		}
 		if (Pedlars.wanderer(target)) {

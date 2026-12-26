@@ -31177,3 +31177,66 @@ Credit: assets and models ported with permission from theblackchimera's *Chimera
 - **Blossom village additions (`BlossomPlaces`, `BlossomVillages`):** kept our Blossom villages and added his markets, wells, animal pens (with livestock in fir-fenced pens), shrines/braziers/haystacks, and clan cemeteries beside each village.
 
 Credit: structures ported with permission from theblackchimera's *Chimera's Knights* (2026-12-25).
+
+## 0.26.5 (2026-12-26): the clans' patrols: riders, meetings and ambushes on Mohknee's roads (#4187)
+
+- **Riders** (Andy's Chimera's Knights pick k5): one in three of the Akane's and the Sumi's patrols rides, two to four samurai with yari on the clan's own chargers (the ck-4 war horse). The rest walk, spears and bows, in their clan's lacquer. A rider who loses his horse fights on foot, and has a fresh one the next time the patrol is seen. A clan's guards at home get chargers too when their realm can pay for horses.
+- **More of them**: a clan's realms field patrols as every realm does, and now up to three of its sworn villages each send one. They range up to 1500 blocks from home, rather toward the other clan's land, never into its towns.
+- **Meetings**: two clans' patrols that come within 24 blocks and see each other shout and fight, war or no war. Out of sight they fight it out on paper, as patrols of realms at war do. Each clash sours the two realms a little (a quarter of another border clash, as theirs always fight).
+- **Ambushes**: some patrols on foot that stop at a crossroads, well, ruin or landmark lie in wait. Each man finds cover beside the road (leaves, trunks, bamboo, tall grass), crouches and keeps still until the other clan's men, or a player his clan counts a foe, come within 9 blocks, or one of them is struck. Out of sight, lying in wait gives them the first blow.
+- They fight as every guard fights: no new combat.
+- Test commands for operators: `/kingdom clanpatrol ride`, `walk`, `meet` and `ambush` (both clans' realms must stand).
+- Classes: `ClanPatrols`, `HidingSpots`; hooks in `Bands`, `BandKits`, `Meetings`, `BoardLand`, `Cavalry`, `McaCompat`. Game tests: `ClanPatrolsTests`.
+- Built and game-tested in part (who patrols, the horse, the cover); not played.
+
+## 0.26.6 (2026-12-26): ronin and road bandits on Mohknee's roads (#4188)
+
+- **Ronin** (Andy's Chimera's Knights pick k4, theblackchimera's ronin and ronin archer): up to four bands of one or two walk Mohknee's roads, from crossroads to inn to shrine, in the ronin attire and road hats with a katana or a yumi. Come within 6 blocks and one stops you, once a day each. Half of those with a sword ask for a fair bout: nobody is killed and nothing is staked. The rest offer their sword for coin at an old hand's price, and so does anyone you beat. Coin in hand hires one too, as it does any drifter. They wait while you make up your mind.
+- **Road bandits** (pick k4, his bandits and bandit archers in their own clothes): up to four bands of three to five, one in three with a yumi, homed at lonely spots away from towns. Wherever they stop they lie in wait: each hides in cover off the road, crouched and still, and all spring at once on a traveller, trader, pilgrim, ronin or patrol that comes within 9 blocks. Met walking in the open, they may stop a lone traveller for a toll first, as road bandits do elsewhere. They serve no camp, guards take them for outlaws, and the clans' patrols hunt them.
+- **New clothes**: six Road Rags, converted from his bandits' skins (the skin itself is cut out, so the wearer's own shows through the tears). Bandits wear them, and a tailor sews them.
+- The board keeps up to 56 bands now (was 48), so these don't crowd out the home continent's.
+- They fight as the pack's people fight: no new combat.
+- Test commands for operators: `/kingdom roadfolk ronin` and `/kingdom roadfolk bandits`.
+- Classes: `RoadRonin`, `Highwaymen`, `LyingInWait` (the clans' ambushes moved into it), hooks in `Bands`, `BandKits`, `Meetings`, `RoadParleys`, `WorldTiers`, `Ambushes`, `FrontierCast`. Tool: `tools/chimera_folk.py`. Game tests: `RoadFolkTests`.
+- Built and game-tested in part (their gear, whose side they're on); not played.
+
+## 0.26.7 (2026-12-26): The Solmeri's armour (#4185)
+
+- A Solmeri warrior wears a bronze muscle cuirass over the uniform, the golden arms bare, and their ruler a gold laurel crown (`ZFighterFolk.solmeriArmour`, called by Powers). Ordinary folk and children wear none. Neither piece drops.
+- Game test: `SolmeriTests.theyAreArmedAndThrowHard`. Not played.
+
+## 0.26.8 (2026-12-26): Monks with glaives guard Mohknee's shrines and pagodas (#4189)
+
+- **Guardian monks** (Andy's Chimera's Knights pick k4, theblackchimera's monk): people of Mohknee in his monk's habit, brown, grey or blue, with an iron naginata. One keeps the shrine by the bell of every Blossom village, up to four keep the shrines and pagodas of a Blossom town, and three keep each lone pagoda out in the wild: one inside, two out on the terrace.
+- They stay within 7 blocks of their post day and night. They fight whoever strikes one of them, bandits and other outlaws who come within 16 blocks of the post, and the monsters guards fight. They leave the clans' quarrel alone.
+- **Don't rob a lone pagoda in front of one**: break something there or open its chests where a monk can see and you're warned. Do it again within a minute and the monks come for you.
+- A monk who falls is replaced after two days, while nobody is near to see.
+- A click gives you a word from them. **Three Guardian Habits** can be sewn by a tailor.
+- Places already standing in a world get their monks too, the next time you come near.
+- Test command for operators: `/kingdom monk` puts one where you stand.
+- Classes: `GuardianMonks`; `FarSites` now also keeps builds placed as ready steadings. Game test in `RoadFolkTests`. Cost: once every two seconds, the monks who are loaded; each loaded Blossom settlement's shrines are looked for once a day.
+- Built and game-tested in part (a monk, his post, his glaive and habit); not played.
+
+## 0.26.9 (2026-12-26): The realms put on the new armour (#4190)
+
+- **Guards by rank** (`RankWear`, bought through `GuardKit` like the rest, so a poorer realm stops lower down the list). Militia: gambeson and kettle hat. Soldiers: brigandine, or mail. Knights: platemail and fourteenth century harness, a fiefdom's the thirteenth century's. Veterans and captains: their creed's plate. Each rank keeps some men in what it wore before. Epic Knights' pieces take the realm's colours or arms.
+- **A theme for each creed, leaned by the climate**: Chivalry Maximilian, Faith crusader, Conquest Kastenbrust, Crown Gothic, Coin half armour (cuirassier in the cold), Old Blood lamellar over mail. Whole and closed in the cold, open helms and mail legs in the hot lands.
+- **Helms and coats**: a kingdom's captain wears a royal helm, one of seven shapes to each kingdom; the richest Crown realms' captains Greenwich plate; veterans the Milanese barbute (Coin), the barrel helm (Faith) or the closed helm; fiefdoms' soldiers the enclosed one. Knights of a realm with a dragon or an eagle for a crest wear it on a surcoat, Faith's the crusader's or the hospitaller's.
+- **The harness nobody wore**: mail and scale for fiefdoms and the cold, splint and brigandine for poorer realms' soldiers, one make of cuirass to each kingdom's veterans. (The frogmouth helm stays for the lists, and the laurel wreath is still unworn.)
+- **Jungle realms'** veterans and captains wear the mountain pattern armour.
+- **The peoples' own towns**: Stoneborn heavy plate, Sylvan hide and ranger's gear, Warrior-born lamellar, Frostborn fur-lined plate, Emberborn dark steel.
+- **Rulers** pick one of two harnesses each time they arm: the plate they had, or the new (`RoyalDress`): a king's his creed's under a crowned armet, a lord's Maximilian or ceremonial.
+- **Raiders** of dry country keep half their rusted pieces over their wrappings.
+- **Blossom lands**: clan spearmen in heavy ashigaru armour where the clan has iron, kensei behind oni, hannya or wolf masks, captains in a jinbaori of the clan's colour. Some courtiers wear noh masks at court. An assassin hired by a Blossom realm, or sent into one, shows ninja clothes and a ninjato or a pair of sai.
+- **Townsfolk** (`TownWear`): cloaks in the cold and the rain, a tunic or a cowl on a few; in the Blossom lands straw hats and ronin robes on wet days and in the fields, straw capes in the rain; those who went to Mohknee and say so, and its pedlars, the traveller's robe. What was put on for the rain comes off after it.
+- Guards change at their next kit review, everyone else as they are next dressed.
+- The Kingdoms game tests now load Epic Knights. Tests: `RankWearTests` (8). Not played.
+
+## 0.26.10 (2026-12-26): The realms take up the new weapons and shields (#4191)
+
+- **By rank** (`RankArms`, bought through `GuardKit` like the rest; half of a realm's men, the others keep what they had). Militia: ahlspiess or guisarme (a levyman with a scythe keeps it). Soldiers: shortsword, katzbalger, morgenstern or pike. Knights: bastard sword, estoc, heavy mace or lucerne hammer. Veterans: zweihander, flame-bladed sword, concave halberd, ranseur or chain morgenstern. Captains: claymore, flame-bladed or bastard sword. Half of a realm's archers have a stylet at the belt.
+- **By land**, the half of the men who dress for it: scimitars in the desert and badlands, the dao on the savanna, the jian in the jungle and the dadao for its veterans and captains. Archers of the dry lands draw the Saracen bow. Among a Blossom clan's knights, half carry the naginata.
+- **By people**: Stoneborn war hammers, Warrior-born great axes, Sylvan long bows.
+- **Shields** in the realm's arms: a buckler for half the swordsmen, else a kingdom's heater, a fiefdom's kite and the militia's round shield. The Blossom lands keep theirs. A crossbowman has a pavese on his back and takes it in hand when he is shot at.
+- The new long and heavy weapons count as two-handed, so no shield goes with them.
+- Guards change at their next kit review. Tests: `RankArmsTests` (3). Not played.

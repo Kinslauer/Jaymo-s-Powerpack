@@ -22,6 +22,8 @@
 			"com.jaymoskingdoms.FightToSafetyTests",
 			"com.jaymoskingdoms.TemptRangeTests",
 			"com.jaymoskingdoms.BlossomClansTests",
+			"com.jaymoskingdoms.ClanPatrolsTests",
+			"com.jaymoskingdoms.RoadFolkTests",
 			"com.jaymoskingdoms.GolemGearTests",
 			"com.jaymoskingdoms.ShoreSpawnTests",
 			"com.jaymoskingdoms.MaxWorldTests",
@@ -50,7 +52,9 @@
 			"com.jaymoskingdoms.SnowTownTests",
 			"com.jaymoskingdoms.RisenBodiesTests",
 			"com.jaymoskingdoms.TakenHomeTests",
-			"com.jaymoskingdoms.EasternGearTests"
+			"com.jaymoskingdoms.EasternGearTests",
+			"com.jaymoskingdoms.RankWearTests",
+			"com.jaymoskingdoms.RankArmsTests"
 		]
 	},
 	"mixins": [

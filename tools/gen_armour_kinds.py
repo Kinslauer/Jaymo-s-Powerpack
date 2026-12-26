@@ -89,6 +89,8 @@ def kingdoms():
             k[look["make"]].append(piece)
             if look["kind"] == "coat":
                 SHADES_ARMOUR.append(piece)
+    with open("kingdoms/src/main/resources/road_armour.json", encoding="utf8") as catalogue:
+        k["cloth"] += list(json.load(catalogue))
     return k
 
 

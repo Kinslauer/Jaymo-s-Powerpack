@@ -89,7 +89,7 @@ public final class Blows {
 	static final String[] SHORT_NAMES = {"dagger", "knife", "dirk", "sai", "tanto"};
 	/** Names of two-handed weapons without Better Combat (no shield with these). */
 	static final String[] TWO_HANDED_NAMES = {"hammer", "maul", "claymore", "greatsword", "great_sword", "greataxe", "great_axe", "battleaxe", "battle_axe",
-		"zweihander", "halberd", "glaive", "pike"};
+		"zweihander", "halberd", "glaive", "pike", "flamebladed", "lochaber", "ranseur", "guisarme", "ahlspiess", "naginata", "odachi", "dadao", "bardiche"};
 
 	private static final class State {
 		long jumpedAt = Long.MIN_VALUE / 2, nextJump, nextRoll, lastBlow = Long.MIN_VALUE / 2, critAt = Long.MIN_VALUE / 2;

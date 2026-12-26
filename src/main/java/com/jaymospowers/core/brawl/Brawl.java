@@ -166,6 +166,8 @@ public final class Brawl {
 		@Nullable Entity goal;
 		/** A place to fly to (and hover at) instead of {@link #goal}: {@link #flyOver}. */
 		@Nullable Vec3 spot;
+		/** Whom it faces while it flies to {@link #spot} (null: the way it goes). */
+		@Nullable Entity faces;
 		long travelUntil;
 		boolean engaged;
 		long drivenUntil;
@@ -307,6 +309,11 @@ public final class Brawl {
 	 * (in water, riding, or fighting in the air already).
 	 */
 	public static boolean flyOver(Mob mob, Vec3 spot, int hold) {
+		return flyOver(mob, spot, hold, null);
+	}
+
+	/** The same, turned to {@code faces} all the way (one who throws at somebody from up there). */
+	public static boolean flyOver(Mob mob, Vec3 spot, int hold, @Nullable Entity faces) {
 		if (!(mob.level() instanceof ServerLevel level)) {
 			return false;
 		}
@@ -336,6 +343,7 @@ public final class Brawl {
 		}
 		s.goal = null;
 		s.spot = spot;
+		s.faces = faces;
 		s.travelUntil = now + hold;
 		return true;
 	}
@@ -663,7 +671,7 @@ public final class Brawl {
 			want = distance <= ARRIVE ? new Vec3(0.0, Math.sin(now * 0.1) * ORBIT_BOB, 0.0) : to;
 			speed = Math.min(TRAVEL_SPEED, 0.12 + distance * 0.03);
 			cap = TRAVEL_CLIMB;
-			face(mob, to);
+			face(mob, s.faces != null && !s.faces.isRemoved() ? s.faces.position().subtract(at) : to);
 		} else if (s.mode == Mode.TRAVEL) {
 			Entity goal = s.goal;
 			if (goal == null || !goal.isAlive() || goal.isRemoved() || goal.level() != mob.level() || now > s.travelUntil) {
