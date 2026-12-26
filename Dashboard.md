@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4177 the Wroth's holds (Powers, Kingdoms, 2026-12-26)
+- [ ] #4176 the Wroth (Powers, 2026-12-26)
 - [ ] #4175 joining the Farwatch (Powers, 2026-12-26)
 - [ ] #4174 the Farwatch (Powers, Kingdoms, 2026-12-26)
 - [ ] #4172 incursions, part 6 - the empowered answer, and worlds come by themselves (Powers, Kingdoms, 2026-12-26)
@@ -86,9 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4093 Rubber-folk: slingshot and parachute (Powers, 2026-12-24)
 - [ ] #4092 Smoke: wholly smoke seeps through walls (Powers, 2026-12-24)
 - [ ] #4090 Throw a friend at a foe (Powers, 2026-12-24)
-- [ ] #4089 Wind: Call the Storm (Powers, Kingdoms, 2026-12-24)
-- [ ] #4088 Cold Sweat picks, wave 3 - the chameleon and its molt armour (Kingdoms, Kitchen, 2026-12-24)
-- …and 1662 older ones.
+- …and 1664 older ones.
 
 ## Health
 
