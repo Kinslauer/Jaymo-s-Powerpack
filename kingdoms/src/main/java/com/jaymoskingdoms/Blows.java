@@ -92,6 +92,7 @@ public final class Blows {
 		"zweihander", "halberd", "glaive", "pike", "flamebladed", "lochaber", "ranseur", "guisarme", "ahlspiess", "naginata", "odachi", "dadao", "bardiche"};
 
 	private static final class State {
+		int coreBlow = Integer.MIN_VALUE;
 		long jumpedAt = Long.MIN_VALUE / 2, nextJump, nextRoll, lastBlow = Long.MIN_VALUE / 2, critAt = Long.MIN_VALUE / 2;
 		/** A Better Combat swing's planned jump (game time; 0 none) and its foe. */
 		long jumpAt;
@@ -265,7 +266,7 @@ public final class Blows {
 		}
 		State s = state(mob);
 		long now = level.getGameTime();
-		if (!charged(mob, now - s.lastBlow)) {
+		if (!charged(mob, s.coreBlow == Integer.MIN_VALUE ? now - s.lastBlow : (long) mob.tickCount - s.coreBlow)) {
 			return true;
 		}
 		if (now - s.jumpedAt <= JUMP_WINDOW) {
@@ -299,6 +300,13 @@ public final class Blows {
 			&& mob.fallDistance > 0.0 && !mob.isInWater() && !mob.onClimbable() && !mob.hasEffect(MobEffects.BLINDNESS) && heavy(mob.getMainHandItem());
 	}
 
+	/** Core attacks can advance independently of world time. Use the body's clock for the next charge. */
+	public static float coreDamage(Mob mob, float damage) {
+		float result = dealt(mob, damage);
+		state(mob).coreBlow = mob.tickCount;
+		return result;
+	}
+
 	/** (from {@code MobBlowMixin}, as {@code Mob.doHurtTarget} strikes) The blow's damage: a falling one is a critical. */
 	public static float dealt(Mob mob, float damage) {
 		if (!(mob.level() instanceof ServerLevel level)) {
@@ -312,6 +320,7 @@ public final class Blows {
 			}
 			s = state(mob);
 		}
+		s.coreBlow = Integer.MIN_VALUE;
 		s.lastBlow = now;
 		if (!falling(mob, s, now)) {
 			return damage;

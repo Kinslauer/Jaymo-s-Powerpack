@@ -16,7 +16,7 @@ public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 
 	public static float personDamage(net.minecraft.world.entity.Mob mob, float damage) {
-		return (float) call("Blows", "dealt", new Class<?>[] {net.minecraft.world.entity.Mob.class, float.class}, damage, mob, damage);
+		return (float) call("Blows", "coreDamage", new Class<?>[] {net.minecraft.world.entity.Mob.class, float.class}, damage, mob, damage);
 	}
 
 	public static void personHit(net.minecraft.world.entity.Mob mob, LivingEntity target) {

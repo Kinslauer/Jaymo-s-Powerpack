@@ -1043,6 +1043,7 @@ public final class GuardTests {
 		floor(helper);
 		ServerPlayer viewer = fighter(helper, new Vec3(4.5, 1, 3.8), 180, stack(Style.SWORD));
 		helper.getLevel().addNewPlayer(viewer);
+		viewer.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
 		ArmedHumanoids.testPeople = true;
 		try {
 			for (boolean player : new boolean[] {true, false}) {

@@ -37,6 +37,7 @@ public final class PeopleFightTests {
 			new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "practice"));
 		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		helper.getLevel().addNewPlayer(player);
+		player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
 		return player;
 	}
 
@@ -73,6 +74,10 @@ public final class PeopleFightTests {
 				stroke[0] |= (boolean) busy.invoke(null, guard);
 			} catch (ReflectiveOperationException e) {
 				throw new IllegalStateException(e);
+			}
+			if (guard.tickCount % 40 == 0) {
+				System.out.println("MCA approach gap " + guard.distanceTo(player) + " stroke " + stroke[0]
+					+ " allowed " + BetterCombatBridge.ordinary(guard, player) + " health " + player.getHealth());
 			}
 			if (stroke[0] && player.getHealth() < health) {
 				guard.discard();
@@ -198,7 +203,10 @@ public final class PeopleFightTests {
 					new net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities(level, m, java.util.List.of(bodies[i ^ 1])));
 			}
 			long[] times = new long[200];
-			int starts = 0, brainStarts = 0;
+			check(helper, BetterCombatBridge.nearby(bodies[0]) && BetterCombatBridge.nearby(bodies[1]), "both kinds eligible");
+			check(helper, BetterCombatBridge.ordinary(bodies[0], bodies[1]), "guard may attack soldier");
+			check(helper, BetterCombatBridge.ordinary(bodies[1], bodies[0]), "soldier may attack guard");
+			int starts = 0, brainStarts = 0, warm = 0;
 			var cpu = java.lang.management.ManagementFactory.getThreadMXBean();
 			long max = 0, spikeCpu = 0;
 			int spike = 0;
@@ -218,7 +226,11 @@ public final class PeopleFightTests {
 					} else {
 						goals[i].tick();
 					}
-					if (idle && (boolean) busy.invoke(null, m) && t >= 0) {
+					if (idle && (boolean) busy.invoke(null, m)) {
+						if (t < 0) {
+							warm++;
+							continue;
+						}
 						starts++;
 						if (tasks[i] != null) {
 							brainStarts++;
@@ -237,7 +249,7 @@ public final class PeopleFightTests {
 			}
 			java.util.Arrays.sort(times);
 			System.out.println("MCA field strokes " + starts + " ns mean " + java.util.Arrays.stream(times).average().orElseThrow()
-				+ " p95 " + times[189] + " max " + times[199] + " tick " + spike + " cpu " + spikeCpu + " brain " + brainStarts);
+				+ " p95 " + times[189] + " max " + times[199] + " tick " + spike + " cpu " + spikeCpu + " brain " + brainStarts + " warm " + warm);
 			check(helper, brainStarts >= 30 && starts - brainStarts >= 30, "MCA soldiers keep fighting");
 			check(helper, java.util.Arrays.stream(bodies).anyMatch(m -> m.getHealth() < 1000), "person takes a blade hit");
 		} finally {
