@@ -28,7 +28,7 @@ final class StrandedGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (fish.isInWater() || !fish.onGround() || !FishMind.free(fish)) {
+		if (!ashore() || !FishMind.free(fish)) {
 			return false;
 		}
 		water = nearest();
@@ -37,7 +37,25 @@ final class StrandedGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return water != null && !fish.isInWater() && FishMind.free(fish);
+		return water != null && ashore() && FishMind.free(fish);
+	}
+
+	/** Out of the water with land under it, not water: on a flop it's a little up in the air more often than not, and a leaping fish isn't ashore. */
+	private boolean ashore() {
+		if (fish.isInWater()) {
+			return false;
+		}
+		BlockPos at = fish.blockPosition();
+		for (int down = 0; down <= 2; down++) {
+			BlockPos p = at.below(down);
+			if (!fish.level().getFluidState(p).isEmpty()) {
+				return false;
+			}
+			if (!fish.level().getBlockState(p).getCollisionShape(fish.level(), p).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
