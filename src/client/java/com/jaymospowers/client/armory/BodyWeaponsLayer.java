@@ -107,6 +107,9 @@ public final class BodyWeaponsLayer {
 	static final float[] ICON_LONG = {-0.5F, 4.5F, 4.7F, 195.0F, 0.8F, 0.0F, 0.0F};
 	/** A second long arm in the same place as the first (BACK_LEFT under BACK_RIGHT's): moved this far (x, y, z) from it. */
 	static final float[] SECOND_LONG = {2.2F, 1.2F, 0.8F}, SECOND_CROSSBOW = {1.0F, 2.6F, 0.8F}, SECOND_LARGE_CROSSBOW = {0.0F, -3.4F, 0.8F};
+	/** A sheaf of javelins (a stack in one place): each this far along, out (pixels) and turned (degrees) from the last; at most so many. */
+	static final float[] SHEAF = {1.3F, 0.35F, 12.0F};
+	static final int SHEAF_MOST = 4;
 	/** A tool or axe across the small of the back, head to the right, the innermost layer (under the swords' tips). */
 	static final float[] ICON_TOOL = {0.0F, 10.4F, 2.4F, 135.0F, 0.62F, 0.0F, 0.0F};
 	/** How much longer a longsword or claymore hangs than a sword. */
@@ -124,9 +127,9 @@ public final class BodyWeaponsLayer {
 
 	/**
 	 * One body's homes this frame: each home's item, ready to draw (null where empty), how each is laid flat (null where it
-	 * is drawn in a hand), how far out a long gun and the shield move to clear what is under them.
+	 * is drawn in a hand), how many of it lie side by side (one of the Solmeri's javelins), how far out a long gun and the shield move to clear what is under them.
 	 */
-	record Shown(@Nullable ItemStackRenderState[] items, float[][] flat, float gunOut, float shieldOut) {
+	record Shown(@Nullable ItemStackRenderState[] items, float[][] flat, int[] counts, float gunOut, float shieldOut) {
 	}
 
 	static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "jaymospowers:body_weapons");
@@ -189,6 +192,7 @@ public final class BodyWeaponsLayer {
 		int count = Math.min(homes.size(), HOMES.length);
 		ItemStackRenderState[] items = new ItemStackRenderState[count];
 		float[][] flat = new float[count][];
+		int[] counts = new int[count];
 		boolean twin = false;
 		for (Home home : new Home[] {Home.TWIN_OUTER, Home.TWIN_INNER}) {
 			twin |= home.ordinal() < count && !homes.get(home.ordinal()).isEmpty();
@@ -215,6 +219,7 @@ public final class BodyWeaponsLayer {
 			}
 			items[i] = item;
 			flat[i] = lie;
+			counts[i] = Math.clamp(stack.getCount(), 1, SHEAF_MOST);
 			any = true;
 			if (lie != null) {
 				outermost = Math.max(outermost, lie[2] + lie[4] * 0.5F);
@@ -224,7 +229,7 @@ public final class BodyWeaponsLayer {
 			}
 		}
 		float shieldOut = Math.max(0.0F, outermost - SHIELD_BASE);
-		state.setData(KEY, any ? new Shown(items, flat, gunOut, shieldOut) : null);
+		state.setData(KEY, any ? new Shown(items, flat, counts, gunOut, shieldOut) : null);
 	}
 
 	/**
@@ -265,7 +270,8 @@ public final class BodyWeaponsLayer {
 		if (stack.getItem() instanceof CrossbowItem) {
 			return (large(stack) ? ICON_LARGE_CROSSBOW : ICON_CROSSBOW).clone();
 		}
-		if (stack.getItem() instanceof BowItem || stack.getItem() instanceof TridentItem || stack.is(ItemTags.SPEARS)) {
+		if (stack.getItem() instanceof BowItem || stack.getItem() instanceof TridentItem || stack.is(ItemTags.SPEARS)
+			|| com.jaymospowers.gear.WeaponKind.carry(stack) == com.jaymospowers.gear.WeaponKind.Carry.POLE) {
 			return ICON_LONG.clone();
 		}
 		return null;
@@ -322,6 +328,10 @@ public final class BodyWeaponsLayer {
 				boolean low = y >= 9.0F;
 				boolean armour = low ? !state.legsEquipment.isEmpty() || !state.chestEquipment.isEmpty() : !state.chestEquipment.isEmpty();
 				float out = (armour ? OVER_ARMOUR : 0.0F) + (costume ? OVER_COSTUME : 0.0F) + (back && backpack ? OVER_BACKPACK : 0.0F);
+				if (lie != null && shown.counts()[i] > 1) {
+					sheaf(poseStack, collector, lightCoords, state, item, lie, shown.counts()[i], out);
+					continue;
+				}
 				poseStack.pushPose();
 				if (lie != null) {
 					poseStack.translate(lie[0] / 16.0F, lie[1] / 16.0F, (lie[2] + out) / 16.0F);
@@ -358,6 +368,22 @@ public final class BodyWeaponsLayer {
 				item.submit(poseStack, collector, lightCoords, OverlayTexture.NO_OVERLAY, 0);
 				poseStack.popPose();
 			}
+			poseStack.popPose();
+		}
+	}
+
+	/** {@code count} of the same long arm lying on the back in a sheaf: each beside the last, a little further out and fanned about the middle. */
+	private static void sheaf(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidRenderState state, ItemStackRenderState item,
+		float[] lie, int count, float out) {
+		for (int k = 0; k < count; k++) {
+			float from = k - (count - 1) * 0.5F;
+			poseStack.pushPose();
+			poseStack.translate((lie[0] + from * SHEAF[0]) / 16.0F, lie[1] / 16.0F, (lie[2] + out + k * SHEAF[1]) / 16.0F);
+			strongBack(state, poseStack);
+			poseStack.rotateDegrees(Axis.XP, lie[5]);
+			poseStack.rotateDegrees(Axis.ZP, lie[3] + from * SHEAF[2]);
+			poseStack.scale(lie[4], lie[4], lie[4]);
+			item.submit(poseStack, collector, lightCoords, OverlayTexture.NO_OVERLAY, 0);
 			poseStack.popPose();
 		}
 	}

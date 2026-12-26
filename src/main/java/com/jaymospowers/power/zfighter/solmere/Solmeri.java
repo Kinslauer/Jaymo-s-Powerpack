@@ -66,6 +66,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The Gravitas moves</b> (Andy's picks, 2026-12-24): in a fight, now and then one of the moves their gold has reached
  * (Powers' {@code mortal.gravitas.GravitasActs#npc}): an ordinary one knows a few, a warrior more, the ruler all of them. A
  * lodestone among them (one in twenty, dark red bands through the gold) fights with Polestar's kit too ({@code mortal.gravitas.Lodestones}).</li>
+ * <li><b>Polearms, javelins and rocks</b> (Andy's picks, 2026-12-26): what each carries and wears is {@link SolmereGear}, how they
+ * throw it {@link SolmereThrows}.</li>
  * <li><b>Children</b> fly, and nothing hurts them.</li>
  * <li><b>Whom they fight</b> ({@link #foe}): a visitor who crossed them ({@link SolmereVisitors}), whoever struck them, the one
  * they duel ({@link SolmereDuel}), the ruler's challenger ({@link SolmereThrone}); those out conquering, whom {@link SolmereCampaign} says. Never one of
@@ -482,6 +484,7 @@ public final class Solmeri {
 	}
 
 	private static void step(ServerLevel level, PathfinderMob mob, Map<LivingEntity, Integer> hunted) {
+		SolmereGear.keep(level, mob);
 		if (SolmereScouts.leads(mob)) {
 			return;
 		}
@@ -514,6 +517,7 @@ public final class Solmeri {
 		if (Brawl.fighting(mob) && !FLIGHTS.containsKey(mob)) {
 			Brawl.tick(level, mob, null, profile(mob), false, false);
 		}
+		SolmereGear.calm(level, mob, now);
 		if (mob.getHealth() < mob.getMaxHealth()) {
 			mob.heal(mob.getMaxHealth() * MENDS * STEP / 20.0F);
 		}
@@ -525,7 +529,8 @@ public final class Solmeri {
 		}
 		if (!SolmereArms.locked(level, mob, now) && !SolmereDuel.leads(level, mob, now) && !SolmereThrone.leads(level, mob, now) && !SolmereTesters.leads(level, mob)
 			&& !SolmereChild.leads(level, mob, now) && !SolmereBell.leads(level, mob, now)
-			&& !SolmereCameDown.leads(level, mob, now) && !SolmereHearing.leads(level, mob, now) && !SolmereCampaign.leads(level, mob, now) && !SolmereReturn.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)) {
+			&& !SolmereCameDown.leads(level, mob, now) && !SolmereHearing.leads(level, mob, now) && !SolmereCampaign.leads(level, mob, now) && !SolmereReturn.leads(level, mob, now) && !SolmereVisitors.errand(level, mob, now)
+			&& !SolmereGear.fetch(level, mob)) {
 			SolmereArms.meet(level, mob, now);
 			idle(level, mob, now);
 		}
@@ -605,21 +610,25 @@ public final class Solmeri {
 		fight(level, mob, foe);
 	}
 
-	/** One step of {@code mob}'s fight with {@code foe}: flown to if it is far, then strings, throws and rushes. */
+	/** One step of {@code mob}'s fight with {@code foe}: javelins and rocks from a distance, else flown to if it is far, then strings, throws and rushes. */
 	static void fight(ServerLevel level, PathfinderMob mob, LivingEntity foe) {
 		int standing = standing(mob);
 		mob.setTarget(foe);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-		double gap = mob.distanceTo(foe);
+		double gap = mob.distanceTo(foe), reach = REACH + SolmereGear.reach(mob);
+		if (SolmereThrows.fight(level, mob, foe, gap)) {
+			// (from a distance, what they throw)
+			return;
+		}
 		if (gap > FLY_FROM && !ZFighterStrings.rushing(mob) && !ZFighterStrings.engaged(mob)) {
 			Brawl.flyTo(mob, foe);
 		} else {
-			Brawl.tick(level, mob, foe, profile(mob), ZFighterStrings.engaged(mob) || gap <= REACH, ZFighterStrings.rushing(mob));
+			Brawl.tick(level, mob, foe, profile(mob), ZFighterStrings.engaged(mob) || gap <= reach, ZFighterStrings.rushing(mob));
 		}
 		if (ZFighterStrings.rushing(mob)) {
 			return;
 		}
-		if (gap > REACH) {
+		if (gap > reach) {
 			if (!Brawl.flying(mob) && !ZFighterStrings.engaged(mob)) {
 				mob.getNavigation().moveTo(foe, 1.2);
 			}

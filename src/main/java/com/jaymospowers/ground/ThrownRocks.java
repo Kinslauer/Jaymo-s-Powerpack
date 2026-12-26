@@ -18,6 +18,7 @@ import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.chrono.ChronoRapid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,6 +33,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,6 +49,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -101,8 +104,18 @@ import org.jspecify.annotations.Nullable;
  * a crack {@link #QUICK_CRACK} deep). Andy: "only chrono has to charge, and it lessens w/ mastery": in Velox's Velocity
  * the rock goes at once ({@link #instant}); an overclocked Chrono's charge is shorter with every ability learned and
  * every Mastery rank ({@link #charge(Player, int)}).
+ * <p>
+ * Andy (2026-12-26), on the Solmeri: "they can throw weapons like bullets, so javelins and rocks become a primary combat option
+ * for their race". Theirs ({@link #hurl}, thrown by {@code SolmereThrows}) hits for what it's thrown for, knocks its mark back and
+ * smashes what is brittle ({@link #SMASHED}) where it misses; a player's with the gold in their arms flies faster and hits
+ * harder ({@code ThrowPower#goldDamage}).
  */
 public final class ThrownRocks {
+	/** What a rock one of the Solmeri threw goes through: glass, leaves, fences and wooden doors. */
+	public static final TagKey<Block> SMASHED = TagKey.create(Registries.BLOCK, JaymosPowers.id("solmeri_rocks_smash"));
+	/** One of the Solmeri's: how hard it knocks its mark back (blocks a tick) and up, and how deep it cracks stone. */
+	static final double HURLED_KNOCK = 0.7, HURLED_LIFT = 0.2;
+	static final int HURLED_CRACK = 6;
 	/** A rock hits for this much. */
 	static final float DAMAGE = 3.0F;
 	/** (0.20.69) Zombies, zombified piglins and the Hornkin shrug a rock off: it hits them for only this much. */
@@ -181,6 +194,10 @@ public final class ThrownRocks {
 		Vec3 last;
 		/** A crit ({@link #CRIT_CHANCE}): thrown faster, and hits {@link #CRIT_DAMAGE} times as hard. */
 		boolean crit;
+		/** One of the Solmeri's ({@link #hurl}): it hits for {@link #damage}, and whether it smashes what it meets. */
+		boolean hurled, smashes;
+		/** How much harder it hits for the gold in its thrower's arms. */
+		float gold = 1.0F;
 		/** Thrown while crouching in stealth: high knockout chance on a headshot. */
 		boolean stealth;
 
@@ -479,10 +496,14 @@ public final class ThrownRocks {
 		if (crit) {
 			speed *= CRIT_SPEED;
 		}
+		if (!quick) {
+			speed *= com.jaymospowers.armory.ThrowPower.goldSpeed(player);
+		}
 		Snowball ball = Projectile.spawnProjectileFromRotation((l, owner, s) -> new Snowball(l, owner, s), server, stone, player, 0.0F, speed,
 			spread);
 		Rock thrown = new Rock(ball, stone, player.getAbilities().instabuild);
 		thrown.crit = crit;
+		thrown.gold = com.jaymospowers.armory.ThrowPower.goldDamage(player);
 		thrown.stealth = player.isCrouching();
 		FLYING.add(thrown);
 		if (quick) {
@@ -493,6 +514,22 @@ public final class ThrownRocks {
 		stack.consume(1, player);
 		// a Z Fighter's ki may be in it
 		com.jaymospowers.power.zfighter.ZFighterKiThrow.thrown(player, ball, stack);
+	}
+
+	/**
+	 * One of the Solmeri ({@code thrower}) throws {@code stone} along {@code way}: it hits for {@code damage}, knocks its mark
+	 * back, and where it misses smashes what is brittle if it {@code smashes}. It lies where it lands as often as a player's does.
+	 */
+	public static Snowball hurl(ServerLevel level, LivingEntity thrower, ItemStack stone, Vec3 way, float speed, float spread, float damage, boolean smashes) {
+		Snowball ball = Projectile.spawnProjectileUsingShoot((l, owner, s) -> new Snowball(l, owner, s), level, stone, thrower, way.x, way.y, way.z, speed, spread);
+		Rock rock = new Rock(ball, stone.copyWithCount(1), false);
+		rock.hurled = true;
+		rock.damage = damage;
+		rock.smashes = smashes;
+		FLYING.add(rock);
+		level.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.HOSTILE, 1.0F,
+			0.4F + level.getRandom().nextFloat() * 0.15F);
+		return ball;
 	}
 
 	/** (0.20.90) A throw followed through, or a hold never finished (its client gone quiet): the arm comes back down. */
@@ -535,13 +572,25 @@ public final class ThrownRocks {
 		boolean hurt;
 		redealing = true;
 		try {
-			hurt = victim.hurtServer(level, source, rock.quick ? rock.damage : (shrugs ? SHRUGGED_DAMAGE : DAMAGE) * (rock.crit ? CRIT_DAMAGE : 1.0F));
+			hurt = victim.hurtServer(level, source, rock.quick || rock.hurled ? rock.damage
+				: (shrugs ? SHRUGGED_DAMAGE : DAMAGE) * (rock.crit ? CRIT_DAMAGE : 1.0F) * rock.gold);
 		} finally {
 			redealing = false;
 		}
 		if (hurt && rock.crit) {
 			// the pack's crit cue at the hit: the ring, the flash, the thrower's camera punch
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, ball.getX(), ball.getY(), ball.getZ(), 12, 0.15, 0.15, 0.15, 0.3);
+		}
+		if (rock.hurled) {
+			// (it lays nobody out: it knocks them back, and that is enough)
+			Vec3 way = ball.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+			if (hurt && way.lengthSqr() > 1.0E-4) {
+				double held = 1.0 - Math.clamp(victim.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
+				way = way.normalize().scale(HURLED_KNOCK * held);
+				victim.push(way.x, HURLED_LIFT * held, way.z);
+				victim.syncVelocity = true;
+			}
+			return false;
 		}
 		float headChance = rock.stealth ? STEALTH_HEAD_CHANCE : HEAD_CHANCE;
 		if (hurt && unsuspecting && victim.isAlive() && !Downed.passedOut(victim)
@@ -600,6 +649,9 @@ public final class ThrownRocks {
 			FLYING.remove(rock);
 		}
 		boolean quick = rock != null && rock.quick;
+		if (rock != null && rock.smashes && hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+			smash(level, block.getBlockPos(), ball.getOwner());
+		}
 		boolean keep = rock != null && !rock.creative && !quick && level.getRandom().nextFloat() < KEEP_CHANCE;
 		Vec3 at = ball.position();
 		if (quick) {
@@ -621,11 +673,23 @@ public final class ThrownRocks {
 			Crack crack = new Crack(level, ball.getId(), block.getBlockPos());
 			if (quick) {
 				crack.stage = QUICK_CRACK;
+			} else if (rock != null && rock.hurled) {
+				crack.stage = HURLED_CRACK;
 			}
 			level.destroyBlockProgress(crack.id, crack.pos, crack.stage);
 			CRACKS.add(crack);
 		}
 		return true;
+	}
+
+	/** A rock one of the Solmeri threw goes through what is brittle at {@code pos} ({@link #SMASHED}), with {@code mobGriefing} on; nothing that holds anything. */
+	private static void smash(ServerLevel level, BlockPos pos, @Nullable Entity by) {
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(SMASHED) || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0.0F
+			|| !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
+			return;
+		}
+		level.destroyBlock(pos, level.getRandom().nextFloat() < 0.5F, by);
 	}
 
 	/** (0.18.84) Specks of {@code stone} thrown out off the face it hit ({@code normal}), to fall and settle as grit. */

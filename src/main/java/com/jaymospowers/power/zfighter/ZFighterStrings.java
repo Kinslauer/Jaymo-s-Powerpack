@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.core.brawl.Feints;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.solmere.SolmereGear;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -110,6 +111,11 @@ public final class ZFighterStrings {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUNNERS.clear());
 	}
 
+	/** How much further {@code mob}'s blows reach: one of the Solmeri with a polearm in hand (Andy, 2026-12-26: "to extend their reach"). */
+	private static double further(Mob mob) {
+		return SolmereGear.reach(mob);
+	}
+
 	// ================================================================ the owner's calls
 
 	/**
@@ -126,7 +132,7 @@ public final class ZFighterStrings {
 			return r.string != null;
 		}
 		double gap = mob.distanceTo(foe) - foe.getBbWidth() * 0.5;
-		if (now < r.restUntil || gap > REACH || !mob.hasLineOfSight(foe) || ZFighterNpcKi.busy(mob)) {
+		if (now < r.restUntil || gap > REACH + further(mob) || !mob.hasLineOfSight(foe) || ZFighterNpcKi.busy(mob)) {
 			return false;
 		}
 		r.string = pick(mob, r);
@@ -237,7 +243,7 @@ public final class ZFighterStrings {
 			return;
 		}
 		double gap = mob.distanceTo(foe) - foe.getBbWidth() * 0.5;
-		if (gap > LUNGE_GAP) {
+		if (gap > LUNGE_GAP + further(mob)) {
 			// it got away: the string's over
 			end(mob, r);
 			r.restUntil = now + Brawl.tempo(mob, r.cfg.rest) / 2;
@@ -245,7 +251,7 @@ public final class ZFighterStrings {
 		}
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 		long age = now - r.blowAt;
-		if (age == 0 && gap > REACH * 0.7) {
+		if (age == 0 && gap > (REACH + further(mob)) * 0.7) {
 			// a step in after it
 			Vec3 to = foe.position().subtract(mob.position());
 			Vec3 flat = new Vec3(to.x, 0.0, to.z);
@@ -283,7 +289,7 @@ public final class ZFighterStrings {
 			r.blowLength += FEINT_PAUSE;
 			return;
 		}
-		if (mob.distanceTo(foe) - foe.getBbWidth() * 0.5 > REACH + 0.5) {
+		if (mob.distanceTo(foe) - foe.getBbWidth() * 0.5 > REACH + further(mob) + 0.5) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.HOSTILE, 0.6F,
 				ZFighterCombo.kick(move) ? 0.8F : 1.3F);
 			return;
