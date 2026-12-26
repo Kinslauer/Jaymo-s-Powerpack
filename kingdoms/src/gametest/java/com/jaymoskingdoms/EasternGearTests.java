@@ -57,6 +57,29 @@ public final class EasternGearTests {
 		helper.succeed();
 	}
 
+	/** How far past the hand each arm is drawn (blocks), as tools/weapon_lengths.py measured it. */
+	private static final Map<String, Float> LENGTHS = Map.ofEntries(Map.entry("katana", 1.43F), Map.entry("tachi", 1.82F), Map.entry("odachi", 1.8F),
+		Map.entry("wakizashi", 1.02F), Map.entry("ninjato", 1.52F), Map.entry("naginata", 1.85F), Map.entry("yari", 1.55F), Map.entry("jian", 1.56F),
+		Map.entry("dao", 1.47F), Map.entry("dadao", 1.66F), Map.entry("sai", 0.79F), Map.entry("scimitar", 1.73F), Map.entry("arming_sword", 1.31F),
+		Map.entry("bardiche", 1.21F), Map.entry("scythe", 1.37F));
+
+	/** Every arm of the set, in every metal, cuts as far as it is drawn in a player's hand. */
+	@GameTest
+	public void everyArmReachesAsFarAsItLooks(final GameTestHelper helper) throws ReflectiveOperationException {
+		final Class<?> style = Class.forName("com.jaymospowers.fight.Style");
+		check(helper, LENGTHS.keySet().equals(KINDS.keySet()), "a length for each arm");
+		for (final String metal : new String[] {"wooden", "stone", "iron", "golden", "steel", "diamond", "netherite"}) {
+			for (final Map.Entry<String, Float> arm : LENGTHS.entrySet()) {
+				final ItemStack held = stack(helper, metal + "_" + arm.getKey());
+				final Object of = style.getMethod("of", ItemStack.class).invoke(null, held);
+				check(helper, of != null, "the core knows %s", held);
+				final float length = (float)style.getMethod("drawnLength", ItemStack.class).invoke(of, held);
+				check(helper, Math.abs(length - arm.getValue()) < 0.01F, "%s is %s long, not %s", held, length, arm.getValue());
+			}
+		}
+		helper.succeed();
+	}
+
 	/** Every recipe file of the set is a recipe in the game (a bad one is only logged, and left out). */
 	@GameTest
 	public void recipesLoad(final GameTestHelper helper) {
