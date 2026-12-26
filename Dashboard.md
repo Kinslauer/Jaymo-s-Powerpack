@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 11:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 12:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -40,6 +40,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4215 A ship you walk around in, out in deep space (Powers, Kingdoms, 2026-12-26)
 - [ ] #4214 Other people's ships (space travel, part 7) (Powers, Kingdoms, 2026-12-26)
 - [ ] #4213 The Dart and the Mule, power points, and ships that come apart (space travel, part 6) (Powers, 2026-12-26)
+- [ ] #4212 Armed people (Powers, Kingdoms, 2026-12-26)
 - [ ] #4211 One deep space for both of you, with places in it (space travel, part 5) (Powers, 2026-12-26)
 - [ ] #4208 A fast gear, and a jump (space travel, part 4) (Powers, 2026-12-26)
 - [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4157 Leading a raid on the camp that held you (camp raids, part 2) (Kingdoms, 2026-12-25)
 - [ ] #4156 Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (Kingdoms, 2026-12-25)
 - [ ] #4155 Fewer skeletons wear quivers; those that do never run out of arrows (Kingdoms, 2026-12-25)
-- [ ] #4153 Telling home you were taken (camp raids, part 1) (Kingdoms, 2026-12-25)
-- …and 1646 older ones.
+- …and 1647 older ones.
 
 ## Health
 
