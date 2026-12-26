@@ -29,5 +29,7 @@
   "zfighter.jaymoskingdoms.part.future_survivor": "Survivor",
   "zfighter.jaymoskingdoms.bearing.future_survivor": "Wary",
   "zfighter.jaymoskingdoms.part.future_android": "Android",
-  "zfighter.jaymoskingdoms.bearing.future_android": "Hostile"
+  "zfighter.jaymoskingdoms.bearing.future_android": "Hostile",
+  "zfighter.jaymoskingdoms.part.farwatch": "The Farwatch",
+  "zfighter.jaymoskingdoms.bearing.farwatch": "Far from home"
 }

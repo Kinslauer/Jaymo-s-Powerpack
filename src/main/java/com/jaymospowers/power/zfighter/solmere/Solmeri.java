@@ -600,6 +600,11 @@ public final class Solmeri {
 		return Brawl.Profile.ki(RANK[standing(mob)], COLOR);
 	}
 
+	/** The same for a Solmeri of the Farwatch (farwatch.Farwatch), who isn't one of the homeland's. */
+	public static void champion(ServerLevel level, PathfinderMob mob, LivingEntity foe) {
+		fight(level, mob, foe);
+	}
+
 	/** One step of {@code mob}'s fight with {@code foe}: flown to if it is far, then strings, throws and rushes. */
 	static void fight(ServerLevel level, PathfinderMob mob, LivingEntity foe) {
 		int standing = standing(mob);

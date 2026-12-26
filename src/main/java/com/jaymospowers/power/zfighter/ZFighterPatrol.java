@@ -853,6 +853,32 @@ public final class ZFighterPatrol {
 		ZFighterNpcKi.decide(level, man, foe, fists, PATROL_KI_COLOR);
 	}
 
+	/**
+	 * {@code mob}, one of the Farwatch (farwatch.Farwatch), closes on {@code foe} and fights it as the best of the Patrol do; {@code
+	 * ki} if they throw it. Whatever else they can do is their gift's own business.
+	 */
+	public static void champion(ServerLevel level, PathfinderMob mob, LivingEntity foe, float damage, boolean ki) {
+		int top = BRAWL_RANKS.length - 1;
+		mob.setTarget(foe);
+		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		Brawl.tick(level, mob, foe, Brawl.Profile.gifted(BRAWL_RANKS[top], mob), ZFighterStrings.engaged(mob) || mob.distanceTo(foe) <= REACH,
+			ZFighterStrings.rushing(mob));
+		if (ZFighterStrings.rushing(mob)) {
+			return;
+		}
+		if (mob.distanceTo(foe) > REACH) {
+			if (!Brawl.flying(mob) && !ZFighterStrings.engaged(mob)) {
+				mob.getNavigation().moveTo(foe, 1.1);
+			}
+		} else {
+			mob.getNavigation().stop();
+		}
+		ZFighterStrings.engage(level, mob, foe, ZFighterStrings.Cfg.patrol(damage, top));
+		if (ki) {
+			ZFighterNpcKi.decide(level, mob, foe, damage, PATROL_KI_COLOR);
+		}
+	}
+
 	/** The nearest of {@code from} within {@code range} of him, or null. */
 	private static @Nullable LivingEntity nearest(PathfinderMob man, List<? extends LivingEntity> from, double range) {
 		LivingEntity best = null;

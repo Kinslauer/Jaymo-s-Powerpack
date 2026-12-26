@@ -48,5 +48,13 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    Some are brought home dead. A Patrol pod by the star gun takes whoever can't fly up to its city and back. One now comes by
    itself about every 40 days of play after somebody's first trip to a planet, never over a siege, a conquest or the
    world's ending.
-6. **The force** that hunts falling worlds, met rarely, that a player can join (its characters are on Andy's picks page).
-7. **The dark world**: an evil Overworld that is, very rarely, the one that falls, and the Vile soul start inside it.
+6. **The Farwatch** (`farwatch/Farwatch`, `FarwatchMeetings`, `FarwatchTalk`; Kingdoms `FarwatchFolk`): Andy's fourteen, saved
+   2026-12-26 with his own notes on each. Met on about one flight in twenty, and one to three of them at half of all falls.
+   Dunna, Halla and Sissel slow it, Oskar winds it back once, Ondric holds it for half a day (twice, and the second kills him).
+   They die for good, and somebody new has the place 30 days later. Still to come: being spoken for and joining, the token that
+   grows, and the hidden station.
+7. **The Wroth** (Andy's picks): an evil Overworld, one falling world in twenty. The land is your own for about 3,000 blocks and
+   ruin past it; every village is a hold run by its strongest. The Vile soul start swaps whoever you made for their evil
+   alternate, shown on the last screen, at the bottom of a hold's crew. The urge takes you over if you refuse it. A good other
+   you lives on our side. Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
+   conquered. Our worlds hunt you harder the more you do.

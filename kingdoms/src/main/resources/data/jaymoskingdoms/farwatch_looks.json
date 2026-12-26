@@ -1,0 +1,584 @@
+{
+  "_about": "The Farwatch's fixed looks (Andy's characters, 2026-12-26), in the form of wayfarer_looks.json: read by FarwatchFolk, their clothes drawn by tools/gen_farwatch_looks.py from 'outfit'. Every one wears the star-iron pin.",
+  "serrat": {
+    "about": "A Solmeri at the height of their strength: straight-backed, fair hair cropped close, gold and cream.",
+    "genes": {
+      "size": 0.8,
+      "width": 0.65,
+      "breast": 0.0,
+      "melanin": 0.45,
+      "hemoglobin": 0.5,
+      "skin": 0.3,
+      "face": 0.25,
+      "eye_brightness": 0.8,
+      "voice": 0.35,
+      "voice_tone": 0.5
+    },
+    "hair": {
+      "style": "short_1",
+      "length": -1.0,
+      "tie": "untied",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#f0d9a0",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#fff0c4",
+      "sleeves": "long",
+      "over": {
+        "kind": "surcoat",
+        "colour": "#d9a441",
+        "trim": "#fff0c4"
+      },
+      "belt": "#7a5a24",
+      "legs": {
+        "kind": "hose",
+        "colour": "#8a6a30"
+      },
+      "boots": "#5a3f1c",
+      "boot_height": 5,
+      "bracers": "#b98a34"
+    }
+  },
+  "ondric": {
+    "about": "An ancient Solmeri: white hair and a long white beard, sea-blue robes gone soft with age.",
+    "genes": {
+      "size": 0.7,
+      "width": 0.6,
+      "breast": 0.0,
+      "melanin": 0.4,
+      "hemoglobin": 0.35,
+      "skin": 0.95,
+      "face": 0.7,
+      "eye_brightness": 0.4,
+      "voice": 0.1,
+      "voice_tone": 0.2
+    },
+    "hair": {
+      "style": "medium_2",
+      "length": 4.0,
+      "tie": "untied",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#e9e6df",
+      "beard": 80.0
+    },
+    "outfit": {
+      "shirt": "#dfe9ea",
+      "sleeves": "long",
+      "over": {
+        "kind": "robe",
+        "colour": "#6f8fa0",
+        "trim": "#dfe9ea"
+      },
+      "belt": "#c8b070",
+      "legs": {
+        "kind": "robe",
+        "colour": "#6f8fa0"
+      },
+      "boots": "#3e4a50",
+      "boot_height": 1
+    }
+  },
+  "tarrow": {
+    "about": "A lean Solmeri scout, copper hair blown back, light clothes for flying.",
+    "genes": {
+      "size": 0.6,
+      "width": 0.35,
+      "breast": 0.0,
+      "melanin": 0.3,
+      "hemoglobin": 0.6,
+      "skin": 0.2,
+      "face": 0.45,
+      "eye_brightness": 0.9,
+      "voice": 0.6,
+      "voice_tone": 0.7
+    },
+    "hair": {
+      "style": "short_5",
+      "length": 1.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 3,
+      "colour": "#a8512f",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#fff0c4",
+      "sleeves": "long",
+      "over": {
+        "kind": "jacket",
+        "colour": "#d9a441",
+        "trim": "#7a4a22"
+      },
+      "belt": "#7a4a22",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#6a5634"
+      },
+      "boots": "#4a3018",
+      "boot_height": 5,
+      "strap": "#5a3a1e"
+    }
+  },
+  "karrow": {
+    "about": "A Warrior-born ex-raider: a mane of black hair, a scarred jaw, blue armour cloth.",
+    "genes": {
+      "size": 0.85,
+      "width": 0.85,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.6,
+      "skin": 0.35,
+      "face": 0.6,
+      "eye_brightness": 0.35,
+      "voice": 0.15,
+      "voice_tone": 0.3
+    },
+    "hair": {
+      "style": "medium_6",
+      "length": 4.0,
+      "tie": "untied",
+      "structure": "afro",
+      "comb": 4,
+      "colour": "#1d1a22",
+      "beard": 3.0
+    },
+    "outfit": {
+      "shirt": "#3b4a7a",
+      "sleeves": "long",
+      "over": {
+        "kind": "gambeson",
+        "colour": "#3b4a7a",
+        "trim": "#e7ecf5"
+      },
+      "belt": "#22262f",
+      "legs": {
+        "kind": "hose",
+        "colour": "#22262f"
+      },
+      "boots": "#e7ecf5",
+      "boot_height": 4,
+      "bracers": "#e7ecf5"
+    }
+  },
+  "dunna": {
+    "about": "A broad Rustfall miner in rust and leather, hair tied out of the way, a lamp's soot on the cuffs.",
+    "genes": {
+      "size": 0.4,
+      "width": 0.9,
+      "breast": 0.5,
+      "melanin": 0.7,
+      "hemoglobin": 0.5,
+      "skin": 0.4,
+      "face": 0.3,
+      "eye_brightness": 0.5,
+      "voice": 0.4,
+      "voice_tone": 0.4
+    },
+    "hair": {
+      "style": "medium_3",
+      "length": 4.0,
+      "tie": "bun",
+      "structure": "wavy",
+      "comb": 0,
+      "colour": "#5a3a2a",
+      "beard": 0.0,
+      "pose": "bottom",
+      "bangs": 1
+    },
+    "outfit": {
+      "shirt": "#c8b48a",
+      "sleeves": "rolled",
+      "over": {
+        "kind": "jerkin",
+        "colour": "#8c4f2f",
+        "trim": "#d8a05a"
+      },
+      "belt": "#33261c",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#5a4636"
+      },
+      "boots": "#33261c",
+      "boot_height": 4,
+      "pattern": "soot_cuffs",
+      "tool": "#8a8a90"
+    }
+  },
+  "nerin": {
+    "about": "A Tideborn diver: long dark sea-green hair, close-fitted teal.",
+    "genes": {
+      "size": 0.55,
+      "width": 0.3,
+      "breast": 0.3,
+      "melanin": 0.2,
+      "hemoglobin": 0.1,
+      "skin": 0.2,
+      "face": 0.8,
+      "eye_brightness": 0.7,
+      "voice": 0.5,
+      "voice_tone": 0.6
+    },
+    "hair": {
+      "style": "long_2",
+      "length": 8.0,
+      "tie": "braid",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#1f4a52",
+      "beard": 0.0,
+      "pose": "bottom",
+      "bangs": 0
+    },
+    "outfit": {
+      "shirt": "#27606b",
+      "sleeves": "long",
+      "over": {
+        "kind": "vest",
+        "colour": "#1c4650",
+        "trim": "#9fe0dc"
+      },
+      "belt": "#9fe0dc",
+      "legs": {
+        "kind": "hose",
+        "colour": "#1c4650"
+      },
+      "boots": "#27606b",
+      "boot_height": 2,
+      "pattern": "bone_beads"
+    }
+  },
+  "halla": {
+    "about": "A Stormborn flier: pale wild hair standing in a wind nobody else feels, sky blue and white.",
+    "genes": {
+      "size": 0.6,
+      "width": 0.35,
+      "breast": 0.45,
+      "melanin": 0.15,
+      "hemoglobin": 0.6,
+      "skin": 0.15,
+      "face": 0.15,
+      "eye_brightness": 1.0,
+      "voice": 0.7,
+      "voice_tone": 0.8
+    },
+    "hair": {
+      "style": "medium_5",
+      "length": 4.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 4,
+      "colour": "#e8e1c8",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#e8f2ff",
+      "sleeves": "long",
+      "over": {
+        "kind": "coat",
+        "colour": "#5c7fa8",
+        "trim": "#e8f2ff"
+      },
+      "belt": "#e8f2ff",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#3c5270"
+      },
+      "boots": "#2c3646",
+      "boot_height": 5,
+      "pattern": "buttons"
+    }
+  },
+  "sissel": {
+    "about": "A Glacia hunter: white hair in two braids, layered hides the colour of old ice.",
+    "genes": {
+      "size": 0.6,
+      "width": 0.5,
+      "breast": 0.4,
+      "melanin": 0.05,
+      "hemoglobin": 0.2,
+      "skin": 0.5,
+      "face": 0.55,
+      "eye_brightness": 0.8,
+      "voice": 0.3,
+      "voice_tone": 0.4
+    },
+    "hair": {
+      "style": "long_4",
+      "length": 8.0,
+      "tie": "two_braids",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#eef6f8",
+      "beard": 0.0,
+      "pose": "bottom",
+      "bangs": 2
+    },
+    "outfit": {
+      "shirt": "#f4fbff",
+      "sleeves": "long",
+      "over": {
+        "kind": "tunic",
+        "colour": "#7ea6b8",
+        "trim": "#f4fbff"
+      },
+      "belt": "#46606e",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#56707e"
+      },
+      "boots": "#d8e4ea",
+      "boot_height": 6,
+      "coil": "#c8d4da"
+    }
+  },
+  "tobin": {
+    "about": "A slight young vigilante, brown-haired, all in the white symbiote's cloth with a black band across the chest.",
+    "genes": {
+      "size": 0.45,
+      "width": 0.25,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.55,
+      "skin": 0.1,
+      "face": 0.35,
+      "eye_brightness": 0.7,
+      "voice": 0.6,
+      "voice_tone": 0.6
+    },
+    "hair": {
+      "style": "short_4",
+      "length": 0.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 0,
+      "colour": "#6a4630",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#e8ecf0",
+      "sleeves": "long",
+      "over": {
+        "kind": "surcoat",
+        "colour": "#e8ecf0",
+        "trim": "#26222c"
+      },
+      "belt": null,
+      "legs": {
+        "kind": "hose",
+        "colour": "#e8ecf0"
+      },
+      "boots": "#26222c",
+      "boot_height": 3,
+      "bracers": "#26222c"
+    }
+  },
+  "pell": {
+    "about": "A quick thief in olive and red, too many pockets, a red scarf's colour at the throat.",
+    "genes": {
+      "size": 0.35,
+      "width": 0.3,
+      "breast": 0.0,
+      "melanin": 0.6,
+      "hemoglobin": 0.5,
+      "skin": 0.2,
+      "face": 0.5,
+      "eye_brightness": 0.8,
+      "voice": 0.6,
+      "voice_tone": 0.7
+    },
+    "hair": {
+      "style": "short_2",
+      "length": 0.0,
+      "tie": "untied",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#2b2320",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#a8452f",
+      "sleeves": "long",
+      "over": {
+        "kind": "doublet",
+        "colour": "#59643a",
+        "trim": "#d6c98a"
+      },
+      "belt": "#2b2320",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#3c4527"
+      },
+      "boots": "#2b2320",
+      "boot_height": 4,
+      "pattern": "pockets",
+      "pouch": "#d6c98a",
+      "strap": "#2b2320"
+    }
+  },
+  "lowen": {
+    "about": "A blind bell-ringer: long ash-grey hair, a violet shawl, and a gentle stoop.",
+    "genes": {
+      "size": 0.55,
+      "width": 0.3,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.4,
+      "skin": 0.6,
+      "face": 0.65,
+      "eye_brightness": 0.0,
+      "voice": 0.4,
+      "voice_tone": 0.7
+    },
+    "hair": {
+      "style": "long_1",
+      "length": 7.0,
+      "tie": "untied",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#b9b4aa",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#e5dcf2",
+      "sleeves": "long",
+      "over": {
+        "kind": "shawl",
+        "colour": "#6d5a86",
+        "trim": "#e5dcf2"
+      },
+      "belt": "#e5dcf2",
+      "legs": {
+        "kind": "robe",
+        "colour": "#584a70"
+      },
+      "boots": "#3a3048",
+      "boot_height": 1
+    }
+  },
+  "idris": {
+    "about": "A man who has done harm, in charcoal with ember-orange at the seams.",
+    "genes": {
+      "size": 0.65,
+      "width": 0.45,
+      "breast": 0.0,
+      "melanin": 0.55,
+      "hemoglobin": 0.45,
+      "skin": 0.45,
+      "face": 0.75,
+      "eye_brightness": 0.6,
+      "voice": 0.2,
+      "voice_tone": 0.3
+    },
+    "hair": {
+      "style": "short_3",
+      "length": 0.0,
+      "tie": "untied",
+      "structure": "straight",
+      "comb": 0,
+      "colour": "#3a3a42",
+      "beard": 6.0
+    },
+    "outfit": {
+      "shirt": "#4a4a52",
+      "sleeves": "long",
+      "over": {
+        "kind": "coat",
+        "colour": "#33333b",
+        "trim": "#ff8a4d"
+      },
+      "belt": "#1c1c20",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#26262c"
+      },
+      "boots": "#1c1c20",
+      "boot_height": 5,
+      "pattern": "soot_cuffs"
+    }
+  },
+  "oskar": {
+    "about": "The Tinkerer before he went mad: young, bright-eyed, hair already escaping, a green workshop coat with every pocket full.",
+    "genes": {
+      "size": 0.5,
+      "width": 0.35,
+      "breast": 0.0,
+      "melanin": 0.25,
+      "hemoglobin": 0.55,
+      "skin": 0.15,
+      "face": 0.4,
+      "eye_brightness": 1.0,
+      "voice": 0.6,
+      "voice_tone": 0.8
+    },
+    "hair": {
+      "style": "short_6",
+      "length": 1.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 4,
+      "colour": "#777f86",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#d8d4c4",
+      "sleeves": "long",
+      "over": {
+        "kind": "coat",
+        "colour": "#4d5f58",
+        "trim": "#8ff0c8"
+      },
+      "belt": "#8a6a3a",
+      "legs": {
+        "kind": "breeches",
+        "colour": "#3c4440"
+      },
+      "boots": "#2c2c2a",
+      "boot_height": 4,
+      "pattern": "pockets",
+      "tool": "#c08a4a"
+    }
+  },
+  "vesna": {
+    "about": "Somebody from a world like ours: a plain dark-red dress, dark-red hair held back by a band, nothing to fight with.",
+    "genes": {
+      "size": 0.45,
+      "width": 0.35,
+      "breast": 0.4,
+      "melanin": 0.2,
+      "hemoglobin": 0.55,
+      "skin": 0.3,
+      "face": 0.2,
+      "eye_brightness": 0.6,
+      "voice": 0.5,
+      "voice_tone": 0.5
+    },
+    "hair": {
+      "style": "long_3",
+      "length": 7.0,
+      "tie": "untied",
+      "structure": "wavy",
+      "comb": 1,
+      "colour": "#7a2f2a",
+      "beard": 0.0
+    },
+    "outfit": {
+      "shirt": "#f0c9a4",
+      "sleeves": "long",
+      "over": {
+        "kind": "kirtle",
+        "colour": "#7c3b36",
+        "trim": "#f0c9a4"
+      },
+      "belt": "#4a2a22",
+      "legs": {
+        "kind": "skirt",
+        "colour": "#7c3b36"
+      },
+      "boots": "#4a2a22",
+      "boot_height": 1
+    }
+  }
+}

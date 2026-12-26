@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.solmere.SolmereCampaign;
 import com.mojang.serialization.Codec;
@@ -267,7 +268,7 @@ public final class Answer {
 	static boolean holds(MinecraftServer server, Incursion.State state) {
 		UUID throne = SolmereCampaign.holder(server);
 		boolean solmeri = throne != null || state.target() == ZFighterSpace.SOLMERE;
-		return server.overworld().getRandom().nextFloat() < chance(up(server).size(), solmeri, Math.max(state.pushed(), state.cracked()));
+		return server.overworld().getRandom().nextFloat() < Math.min(MOST, chance(up(server).size(), solmeri, Math.max(state.pushed(), state.cracked())) + FarwatchMeetings.chance(server));
 	}
 
 	static float chance(int up, boolean solmeri, float done) {
@@ -276,6 +277,7 @@ public final class Answer {
 
 	/** It's over, lost or won, {@code helped} by a player or not: who of them comes back. */
 	static void over(MinecraftServer server, boolean lost, boolean helped) {
+		FarwatchMeetings.over(server, lost, helped);
 		RandomSource random = server.overworld().getRandom();
 		float falls = lost ? FALLS_LOST : helped ? FALLS_HELPED : FALLS_ALONE;
 		set(server, up(server).stream().map(u -> new Up(u.id(), u.body(), u.level(), u.home(), u.fell() || random.nextFloat() < falls)).toList());
