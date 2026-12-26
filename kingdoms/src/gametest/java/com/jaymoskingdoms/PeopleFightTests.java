@@ -274,7 +274,7 @@ public final class PeopleFightTests {
 		ServerPlayer[] parryPlayer = new ServerPlayer[1];
 		List<ItemStack> weapons = List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SPEAR));
 		Villager[] active = new Villager[1];
-		int[] state = {0, 0}; // [stage: 0=sword, 1=spear, 2=parry, ticksInStage]
+		int[] state = {0, 0, -1}; // [stage: 0=sword, 1=spear, 2=parry, ticksInStage, strokeStartTick]
 		boolean[] sawStroke = {false};
 		boolean[] sawRecoil = {false};
 		Object[] parrySwing = new Object[1];
@@ -341,6 +341,7 @@ public final class PeopleFightTests {
 						parrySwing[0] = null;
 						sawRecoil[0] = false;
 						state[1] = 0;
+						state[2] = -1;
 					}
 					ServerPlayer defender = parryPlayer[0];
 					Villager g = active[0];
@@ -356,6 +357,9 @@ public final class PeopleFightTests {
 					state[1]++;
 					if (parrySwing[0] == null && swingBusy(g)) {
 						parrySwing[0] = swingOf(g);
+						state[2] = state[1];
+					}
+					if (state[2] >= 0 && state[1] == state[2] + 3) {
 						guardHold(defender, true);
 					}
 					sawRecoil[0] |= swingRecoil(parrySwing[0]);
