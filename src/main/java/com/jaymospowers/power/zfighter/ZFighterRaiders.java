@@ -285,6 +285,7 @@ public final class ZFighterRaiders {
 			r.setNoAi(true);
 			r.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(health);
 			r.setHealth((float)health);
+			r.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(captain ? 11.0 : 7.0);
 		});
 		if (raider != null) {
 			made.accept(raider);

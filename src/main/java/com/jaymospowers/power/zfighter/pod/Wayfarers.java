@@ -251,7 +251,7 @@ public final class Wayfarers {
 			space.playSound(null, mid.x, mid.y, mid.z, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 2.5F, now % (READY_EVERY * 2) == 0 ? 1.2F : 0.8F);
 		}
 		if (left > 0) {
-			ask("put", new Class<?>[] {Entity.class, Vec3.class, float.class, int.class}, null, ship, ship.position().add(voyage.drift), ship.getYRot() + 0.12F, 0);
+			ask("put", new Class<?>[] {Entity.class, Vec3.class, float.class, int.class}, null, ship, ship.position().add(voyage.drift), ship.getYRot() + 0.12F, 1);
 			if (space.getRandom().nextInt(Math.max(4, left / 24)) == 0) {
 				Vec3 at = mid.add((space.getRandom().nextDouble() - 0.5) * size.x, (space.getRandom().nextDouble() - 0.5) * size.y, (space.getRandom().nextDouble() - 0.5) * size.x);
 				com.jaymospowers.core.fx.MagicFx.blast(space, at, 2.0F, 0xFF9A50);

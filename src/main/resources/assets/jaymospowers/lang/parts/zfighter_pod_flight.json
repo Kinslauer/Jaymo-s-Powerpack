@@ -129,6 +129,7 @@
 	"screen.jaymospowers.pod_flight.notice.54": "Slow down and hold sneak to go aboard.",
 	"screen.jaymospowers.pod_flight.notice.55": "A breaching pod is coming for your side. Watch for its light: turn away or shoot it.",
 	"screen.jaymospowers.pod_flight.notice.56": "%s raiders are aboard!",
+	"screen.jaymospowers.pod_flight.notice.57": "Lying alongside. With a lead in your pack, step over the side and drift across on a line.",
 	"message.jaymospowers.wayfarer.taken": "The raiders have your ship. She'll be lying by their rock.",
 	"message.jaymospowers.space_line": "On your line: look and hold W to drift, sneak to haul yourself in.",
 	"space.jaymospowers.raiders_ship": "Raiders' ship",

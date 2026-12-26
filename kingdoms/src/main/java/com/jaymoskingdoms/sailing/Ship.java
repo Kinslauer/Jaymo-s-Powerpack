@@ -1173,7 +1173,7 @@ public final class Ship extends Entity {
 		if (this.tickCount % 5 == 0) {
 			this.decks(level, h);
 		}
-		if (this.tickCount % 40 == 0 && StarShips.people(this).isEmpty()) {
+		if (this.tickCount % 40 == 0 && StarCrews.locked(this) == 0 && StarShips.people(this).isEmpty()) {
 			this.star(1);
 			this.drift = Vec3.ZERO;
 		}

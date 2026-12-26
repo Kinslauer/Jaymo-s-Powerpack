@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.FlightRoll;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPodTrip;
@@ -86,8 +87,14 @@ public final class SpaceLine {
 				line.way = Vec3.ZERO;
 				continue;
 			}
+			if (player.getAbilities().flying || FlightRoll.flying(player)) {
+				// (whoever flies by themselves needs no line)
+				line.out = false;
+				line.deck = 0;
+				continue;
+			}
 			if (!line.out) {
-				if (line.deck == 0 || now - line.deck > SOON || player.getAbilities().flying || !player.getInventory().contains(stack -> stack.is(Items.LEAD))) {
+				if (line.deck == 0 || now - line.deck > SOON || !player.getInventory().contains(stack -> stack.is(Items.LEAD))) {
 					continue;
 				}
 				line.out = true;

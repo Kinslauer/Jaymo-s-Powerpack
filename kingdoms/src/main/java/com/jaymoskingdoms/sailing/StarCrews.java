@@ -347,6 +347,11 @@ public final class StarCrews {
 		return ship.toWorld(side * Math.min(out, Math.abs(room.x) + 5.0), room.y - 0.5, room.z);
 	}
 
+	/** What a pod never comes in through: her engine, guns and hatches, chests, beds and ladders. */
+	private static boolean kept(net.minecraft.world.level.block.Block block) {
+		return block instanceof EntityBlock || block instanceof DeckUse || block instanceof LadderBlock || block instanceof net.minecraft.world.level.block.BedBlock;
+	}
+
 	/** Whether the way out sideways from {@code p} goes through nothing but her side (no wheel, engine, ladder or chest in it). */
 	private static boolean clearSide(Hull h, Vec3 p) {
 		int side = p.x > 0.0 ? 1 : -1, x = Mth.floor(p.x + 0.5), y = Mth.floor(p.y + 0.01), z = Mth.floor(p.z + 0.5), through = 0;
@@ -356,7 +361,7 @@ public final class StarCrews {
 					int i = h.at(x + side * out, y + dy, z + dz);
 					if (i >= 0) {
 						through += dz == 0 ? 1 : 0;
-						if (i == h.helm || i == h.engine || h.pieces.get(i).blockState().getBlock() instanceof EntityBlock || h.pieces.get(i).blockState().getBlock() instanceof LadderBlock) {
+						if (i == h.helm || kept(h.pieces.get(i).blockState().getBlock())) {
 							return false;
 						}
 					}

@@ -175,7 +175,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56, N_ALONGSIDE = 57;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -804,6 +804,17 @@ public final class PodSpace {
 			if (this.tick >= this.nextHint) {
 				notice(N_CAN_DOCK, 0);
 				this.nextHint = this.tick + 160;
+			}
+		}
+		if (pod.walked() && this.tick >= this.nextHint && this.ship.speed() <= DOCK_SPEED) {
+			// (too big to dock: whoever is aboard can cross on a line)
+			boolean by = SpaceField.FIELD.raidShips.hanging(shipPos(), DOCK_RANGE) != null;
+			for (SpaceBody place : this.places) {
+				by |= SpacePlaces.ALL.get(place.ore).decked() && place.pos().distanceTo(shipPos()) - place.r <= DOCK_RANGE;
+			}
+			if (by) {
+				notice(N_ALONGSIDE, 0);
+				this.nextHint = this.tick + 1200;
 			}
 		}
 		if (!pod.walked()) {
