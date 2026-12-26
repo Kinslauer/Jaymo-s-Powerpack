@@ -67,6 +67,9 @@ public class CostumeScreen extends Screen {
 	private static float yaw = 20.0F;
 	private static int brush = CostumeDesign.PRIMARY;
 	private byte[] pixels;
+	/** Only planning a design, away from any table (the leveling window's Customize): the screen to go back to. */
+	private @Nullable Screen back;
+	private boolean planning;
 	/** What the mouse is doing: 0 nothing, 1 turning the preview, 2 painting, 3 rubbing out. */
 	private int dragging;
 
@@ -89,6 +92,26 @@ public class CostumeScreen extends Screen {
 	/** (0.11.78) The designer for a tailor's order, at {@code price} emeralds' worth, shown as {@code cost} in the coin of the land. */
 	static CostumeScreen tailored(int price, Component cost, ItemStack coin, boolean affordable) {
 		return new CostumeScreen(null, Math.max(0, price), cost, coin, affordable);
+	}
+
+	/**
+	 * The designer with nothing to sew on: the design is kept, for the next Costume Table or tailor. Closing it goes back to
+	 * {@code back}.
+	 */
+	public static CostumeScreen plan(@Nullable Screen back) {
+		CostumeScreen screen = new CostumeScreen(null, -1, Component.empty(), ItemStack.EMPTY, true);
+		screen.planning = true;
+		screen.back = back;
+		return screen;
+	}
+
+	@Override
+	public void onClose() {
+		if (this.planning) {
+			this.minecraft.gui.setScreen(this.back);
+		} else {
+			super.onClose();
+		}
 	}
 
 	private boolean tailoring() {
@@ -182,7 +205,8 @@ public class CostumeScreen extends Screen {
 				ClientPlayNetworking.send(new CostumeNet.TakeOff(this.pos));
 			}
 		}).bounds(left() + W - 8 - 64 - 4 - 64, by, 64, 14).build());
-		this.takeOff.visible = !tailoring();
+		this.takeOff.visible = !tailoring() && !this.planning;
+		this.sew.visible = !this.planning;
 		// (0.12.3) the worn costume's mask off / on (the mask key's, here too)
 		this.maskToggle = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.costume.mask_off"),
 			b -> CostumeClient.toggleMask()).bounds(left() + W - 8 - 64 - 4 - 64 - 4 - 64, by, 64, 14).build());
@@ -192,7 +216,7 @@ public class CostumeScreen extends Screen {
 				ClientPlayNetworking.send(new CostumeNet.Mend(this.pos));
 			}
 		}).bounds(left() + W - 8 - 64 - 4 - 64 - 4 - 64 - 4 - 64, by, 64, 14).build());
-		this.mend.visible = !tailoring();
+		this.mend.visible = !tailoring() && !this.planning;
 		// (in a wardrobe: its tabs, between the title and the suit editor)
 		if (wardrobe()) {
 			WardrobeClient.tabs(left() + W - 8 - 84 - 6 - WardrobeClient.rowWidth() / 2, top() + 7, WardrobeClient.Tab.COSTUME,
@@ -350,7 +374,8 @@ public class CostumeScreen extends Screen {
 				null, ACCENT, W - 8 - 84 - 6 - WardrobeClient.rowWidth() - 4 - 28);
 		} else {
 			UiStyle.header(graphics, this.font, x, y, W, new ItemStack(Costume.TABLE), this.title,
-				Component.translatable(tailoring() ? "screen.jaymospowers.costume.tailor_sub" : "screen.jaymospowers.costume.sub"), ACCENT, 0);
+				Component.translatable(this.planning ? "screen.jaymospowers.costume.plan_sub"
+					: tailoring() ? "screen.jaymospowers.costume.tailor_sub" : "screen.jaymospowers.costume.sub"), ACCENT, 0);
 		}
 		preview(graphics, player);
 		middle(graphics, mouseX, mouseY);

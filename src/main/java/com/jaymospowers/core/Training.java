@@ -237,7 +237,7 @@ public final class Training {
 	}
 
 	/** What a rank's perks come to, for the chat line: "+8% Attack Damage, +0.08 Knockback Resistance". */
-	static Component describePerks(Power power, int rank) {
+	public static Component describePerks(Power power, int rank) {
 		MutableComponent line = Component.empty();
 		boolean first = true;
 		for (Perk perk : perks(power)) {

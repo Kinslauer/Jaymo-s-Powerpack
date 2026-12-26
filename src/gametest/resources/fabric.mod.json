@@ -31,6 +31,7 @@
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.core.MasteryTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",

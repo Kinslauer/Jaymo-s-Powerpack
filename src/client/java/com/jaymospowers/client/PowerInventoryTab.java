@@ -1,6 +1,8 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.api.Power;
+import com.jaymospowers.client.level.LevelPages;
+import com.jaymospowers.client.level.LevelScreen;
 import com.jaymospowers.client.mixin.ContainerScreenAccessor;
 import com.jaymospowers.client.packlook.DarkPanels;
 import com.jaymospowers.core.Powers;
@@ -14,10 +16,12 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
- * (0.15.147) A tab on the survival inventory's left edge, with your power's icon: it opens the powers screen
- * ({@link PowerScreen}) on your power. It hides while the recipe book is open (the book sits where it would be).
+ * (0.15.147) A tab on the survival inventory's left edge, with your power's icon (a bottle o' enchanting for a class with no
+ * power): it opens the leveling window ({@link com.jaymospowers.client.level.LevelScreen}). It hides while the recipe book is open (the book sits where it would be).
  */
 public final class PowerInventoryTab extends AbstractButton {
 	static final int W = 26, H = 24;
@@ -35,14 +39,14 @@ public final class PowerInventoryTab extends AbstractButton {
 	private final InventoryScreen screen;
 
 	private PowerInventoryTab(InventoryScreen screen) {
-		super(0, 0, W, H, Component.translatable("screen.jaymospowers.title"));
+		super(0, 0, W, H, Component.translatable("menu.jaymospowers.tab.leveling"));
 		this.screen = screen;
 		setTooltip(Tooltip.create(Component.translatable("screen.jaymospowers.inventory_tab")));
 	}
 
 	static void init() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
-			if (screen instanceof InventoryScreen inventory && minecraft.player != null && Powers.of(minecraft.player) != null) {
+			if (screen instanceof InventoryScreen inventory && minecraft.player != null && LevelPages.any()) {
 				PowerInventoryTab tab = new PowerInventoryTab(inventory);
 				tab.place();
 				Screens.getWidgets(screen).add(tab);
@@ -61,9 +65,8 @@ public final class PowerInventoryTab extends AbstractButton {
 	@Override
 	public void onPress(InputWithModifiers input) {
 		Minecraft minecraft = Minecraft.getInstance();
-		Power power = minecraft.player == null ? null : Powers.of(minecraft.player);
-		if (power != null) {
-			minecraft.gui.setScreen(new PowerScreen(power));
+		if (minecraft.player != null) {
+			minecraft.gui.setScreen(new LevelScreen());
 		}
 	}
 
@@ -84,9 +87,7 @@ public final class PowerInventoryTab extends AbstractButton {
 		graphics.fill(x + 3, y + 3, x + W, y + H - 3, body);
 		Minecraft minecraft = Minecraft.getInstance();
 		Power power = minecraft.player == null ? null : Powers.of(minecraft.player);
-		if (power != null) {
-			graphics.item(power.icon(), x + 6, y + 4);
-		}
+		graphics.item(power == null ? new ItemStack(Items.EXPERIENCE_BOTTLE) : power.icon(), x + 6, y + 4);
 	}
 
 	@Override

@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import com.jaymospowers.client.ui.FlatButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -37,10 +36,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Abilities:</b> the power guide ({@link com.jaymospowers.client.guide.GuidePanel}), the whole screen: each ability
  * with a picture, a paragraph and its keys in red; Use presses the picked one for you.</li>
  * <li><b>Chrono:</b> (Chrono only) the echo's orders and the three loop slots ({@link ChronoDirectives}).</li>
- * <li><b>Mastery:</b> what's mastered and what comes next.</li>
+ * <li><b>Mastery:</b> opens the leveling window ({@link com.jaymospowers.client.level.LevelScreen}).</li>
  * <li><b>Powers:</b> (creative only) every power, to look through and choose.</li>
  * </ul>
- * The inventory has a tab that opens it too ({@link PowerInventoryTab}).
+ * It is the H menu's Powers page.
  *
  * <p>Andy's menu picks (2026-12-03): names, keys, bars and buttons stay on the page; what a power, a key, an order or a
  * slot does is in the hover box over it ({@link UiStyle#hover}), and a locked one says why and how to open it there.
@@ -115,15 +114,6 @@ public class PowerScreen extends Screen {
 		}
 	}
 
-	/** Opens on {@code power}'s overview (the inventory tab). */
-	public PowerScreen(Power power) {
-		this();
-		if (this.powers.contains(power)) {
-			this.selected = power;
-			this.tab = Tab.OVERVIEW;
-		}
-	}
-
 	/** The character menu's tab icon: your power's, or a star without one. */
 	public static ItemStack menuIcon() {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
@@ -175,7 +165,10 @@ public class PowerScreen extends Screen {
 			if (this.selected == ChronoPower.INSTANCE) {
 				tabs.add(Tab.CHRONO);
 			}
-			tabs.add(Tab.MASTERY);
+			// (your own mastery: the leveling window)
+			if (owner(this.selected) != null) {
+				tabs.add(Tab.MASTERY);
+			}
 		}
 		if (creative() || picking()) {
 			tabs.add(Tab.POWERS);
@@ -257,6 +250,10 @@ public class PowerScreen extends Screen {
 	}
 
 	private void select(Tab tab) {
+		if (tab == Tab.MASTERY) {
+			com.jaymospowers.client.level.LevelPages.open(com.jaymospowers.client.level.LevelPages.POWER);
+			return;
+		}
 		if (this.tab != tab) {
 			this.tab = tab;
 			rebuildWidgets();
@@ -406,15 +403,14 @@ public class PowerScreen extends Screen {
 		if (this.tab == Tab.GRAVITAS) {
 			gravitas(graphics, mouseX, mouseY);
 		} else if (power == null && this.tab != Tab.POWERS) {
-			wrapped(graphics, dormant(), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
+			wrapped(graphics, dormant(this.minecraft == null ? null : this.minecraft.player), cx() + 4, cy() + 4, canvasW() - 8, 6, COLOR_DIM);
 		} else {
 			switch (this.tab) {
 				case OVERVIEW -> overview(graphics, power, mouseX, mouseY);
 				case ABILITIES -> abilities(graphics, power, mouseX, mouseY);
 				case CHRONO -> chrono(graphics, mouseX, mouseY);
-				case MASTERY -> mastery(graphics, power, mouseX, mouseY);
 				case POWERS -> list(graphics, mouseX, mouseY);
-				case GRAVITAS -> {
+				case MASTERY, GRAVITAS -> {
 				}
 			}
 		}
@@ -425,11 +421,11 @@ public class PowerScreen extends Screen {
 	 * What the screen says with no power: it is still dormant, or (one born to the Solmeri blood, {@code core.HeavyBlood}) none
 	 * will ever come, and Gravitas, as far up the arms as it goes, is theirs in its place.
 	 */
-	private Component dormant() {
-		if (this.minecraft == null || this.minecraft.player == null || !com.jaymospowers.core.HeavyBlood.is(this.minecraft.player)) {
+	public static Component dormant(@Nullable Player player) {
+		if (player == null || !com.jaymospowers.core.HeavyBlood.is(player)) {
 			return Component.translatable("screen.jaymospowers.dormant");
 		}
-		int reach = com.jaymospowers.power.zfighter.solmere.SolmereArms.reach(this.minecraft.player);
+		int reach = com.jaymospowers.power.zfighter.solmere.SolmereArms.reach(player);
 		return Component.translatable("screen.jaymospowers.heavy_blood",
 			Component.translatable("screen.jaymospowers.heavy_blood.reach." + net.minecraft.util.Mth.clamp(reach, 0, 4)));
 	}
@@ -855,7 +851,7 @@ public class PowerScreen extends Screen {
 	// ---------------------------------------------------------------- mastery
 
 	/** (0.19.29) Past the four abilities: the Mastery rank and the way to the next. */
-	private static Component rankLabel(Player player) {
+	public static Component rankLabel(Player player) {
 		float next = Mastery.rankProgress(player);
 		Component rank = com.jaymospowers.core.Training.rankName(Mastery.rank(player));
 		if (Mastery.rank(player) == 0) {
@@ -865,70 +861,9 @@ public class PowerScreen extends Screen {
 			: Component.translatable("training.jaymospowers.rank_bar", rank, Math.round(next * 100.0F));
 	}
 
-	private static float rankBar(Player player) {
+	public static float rankBar(Player player) {
 		float next = Mastery.rankProgress(player);
 		return next < 0.0F ? 1.0F : next;
-	}
-
-	private void mastery(GuiGraphicsExtractor graphics, Power power, int mouseX, int mouseY) {
-		int x = cx() + 4, y = cy() + 4, w = canvasW() - 8;
-		Player player = owner(power);
-		if (player == null || player.isCreative()) {
-			wrapped(graphics, Component.translatable("screen.jaymospowers.mastery.creative"), x, y, w, 6, COLOR_DIM);
-			return;
-		}
-		int unlocked = Mastery.unlocked(player);
-		line(graphics, Component.translatable("screen.jaymospowers.mastery.count", unlocked, Mastery.ALL), x, y, w, COLOR_TEXT);
-		Component hoverTitle = null;
-		List<Component> hover = new ArrayList<>();
-		if (over(mouseX, mouseY, x, y - 1, w, 31)) {
-			hoverTitle = Component.translatable("screen.jaymospowers.tab.mastery");
-			hover.add(Component.translatable("screen.jaymospowers.mastery.tip"));
-			if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
-				hover.add(Component.translatable("screen.jaymospowers.mastery.skill_tree"));
-			}
-		}
-		float progress = Mastery.progress(player);
-		y += 11;
-		if (progress >= 0.0F) {
-			line(graphics, Component.translatable("screen.jaymospowers.mastery_bar", Math.round(progress * 100.0F)), x, y, w, COLOR_DIM);
-			bar(graphics, x, y + 10, w, progress, accent(power));
-		} else {
-			line(graphics, rankLabel(player), x, y, w, accent(power));
-			bar(graphics, x, y + 10, w, rankBar(player), accent(power));
-		}
-		y += 20;
-		// each ability in the order they come
-		List<KeyGuide.Line> lines = KeyGuide.lines(power, null);
-		PowerKey[] order = power.unlockOrder();
-		for (int i = 0; i < order.length; i++) {
-			PowerKey key = order[i];
-			boolean done = Mastery.isUnlocked(player, key);
-			well(graphics, x, y);
-			graphics.centeredText(this.font, JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage(), x + SLOT / 2, y + 5, done ? COLOR_GOLD : COLOR_DIM);
-			Component name = null, what = null;
-			for (KeyGuide.Line line : lines) {
-				if (line.slot().equals(key.id())) {
-					name = line.name() != null ? line.name() : line.text();
-					what = line.name() != null ? line.text() : null;
-				}
-			}
-			if (name != null && over(mouseX, mouseY, x, y, w, SLOT)) {
-				hoverTitle = name;
-				hover.clear();
-				if (what != null) {
-					hover.add(what);
-				}
-			}
-			line(graphics, name == null ? Component.literal("?") : name, x + 22, y + 1, w - 22, done ? COLOR_TEXT : COLOR_DIM);
-			Component state = done ? Component.translatable("screen.jaymospowers.mastery.done")
-				: Component.translatable("screen.jaymospowers.mastery.at", Mastery.UNLOCK_AT[Math.min(i + 1, Mastery.UNLOCK_AT.length - 1)]);
-			line(graphics, state, x + 22, y + 10, w - 22, done ? COLOR_GOLD : COLOR_DIM);
-			y += SLOT + 4;
-		}
-		if (hoverTitle != null) {
-			UiStyle.hover(graphics, this.font, hoverTitle, hover, mouseX, mouseY);
-		}
 	}
 
 	// ---------------------------------------------------------------- Gravitas (the Solmeri blood)

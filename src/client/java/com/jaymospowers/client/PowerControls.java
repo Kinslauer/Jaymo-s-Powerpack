@@ -282,6 +282,23 @@ public final class PowerControls {
 		return ownName != null && ownName.equals(plainName) ? language.getOrDefault(plain + ".hud") : null;
 	}
 
+	/** The moves on a key line (its {@code .hud}), each {keys as bound now, what it does}; none for a line without one. */
+	public static List<String[]> moves(KeyGuide.Line line) {
+		String hud = line.lang().isEmpty() ? null : hud(line);
+		List<String[]> moves = new ArrayList<>();
+		if (hud != null) {
+			KeyMapping[] keys = keys();
+			for (String entry : hud.split("\n")) {
+				int bar = entry.indexOf('|');
+				String names = bar < 0 ? null : names(entry.substring(0, bar).trim(), keys, false);
+				if (names != null) {
+					moves.add(new String[] {names, entry.substring(bar + 1).trim().replace("%%", "%")});
+				}
+			}
+		}
+		return moves;
+	}
+
 	/** Adds a {@code .hud}'s entries as rows; whether any was added (none: all their keys are unbound). */
 	private static boolean add(List<Row> rows, String hud, KeyMapping[] keys, int color) {
 		boolean any = false;
@@ -290,7 +307,7 @@ public final class PowerControls {
 			if (bar < 0) {
 				continue;
 			}
-			String names = names(entry.substring(0, bar).trim(), keys);
+			String names = names(entry.substring(0, bar).trim(), keys, true);
 			if (names != null) {
 				rows.add(new Row(names, cut(entry.substring(bar + 1).trim().replace("%%", "%")), color));
 				any = true;
@@ -299,8 +316,8 @@ public final class PowerControls {
 		return any;
 	}
 
-	/** The entry's keys with their bound names, or null if one of them isn't bound. */
-	private static @Nullable String names(String spec, KeyMapping[] keys) {
+	/** The entry's keys with their bound names ({@code guns}: as a gun in hand has them now), or null if one of them isn't bound. */
+	private static @Nullable String names(String spec, KeyMapping[] keys, boolean guns) {
 		StringBuilder out = new StringBuilder();
 		Matcher matcher = ARG.matcher(spec);
 		int from = 0;
@@ -311,7 +328,7 @@ public final class PowerControls {
 			if (mapping == null || mapping.isUnbound()) {
 				return null;
 			}
-			taken |= n < 6 && com.jaymospowers.client.armory.GunKeys.shifted(mapping);
+			taken |= guns && n < 6 && com.jaymospowers.client.armory.GunKeys.shifted(mapping);
 			sneak |= n == 10;
 			out.append(spec, from, matcher.start()).append(name(mapping));
 			from = matcher.end();

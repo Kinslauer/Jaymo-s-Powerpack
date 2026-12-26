@@ -451,6 +451,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.zfighter.ZFighterPowerClient.init();
 		// (Awakening picks) the power trials page and the pinned trial
 		com.jaymospowers.client.trials.TrialsScreen.register();
+		com.jaymospowers.client.level.LevelScreen.register();
 		com.jaymospowers.client.power.nanite.NanoScreen.registerTab();
 		com.jaymospowers.client.boss.BossShareCard.register();
 		com.jaymospowers.client.bonebond.BoneironClient.init();
