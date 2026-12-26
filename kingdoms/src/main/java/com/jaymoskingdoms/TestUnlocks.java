@@ -25,7 +25,8 @@ import net.minecraft.world.entity.player.Player;
  * On the player, quietly: the whole skill tree ({@link SkillCommands#unlockAll}), Knowledge 1 to 5 and every world tier
  * open to step into (the tier they stand on unchanged), every earned heritage, every weapon Form at its top rank, every
  * fighting style, the spells of their own classes, Valor woken at its top rank, every tongue, the whole bestiary, ki
- * attunement. On the world, every Bane's marks (world-wide knowledge: put back once everyone who used it has undone it). Feats and paths follow by themselves from the levels.
+ * attunement, and for whoever has the Solmeri's gold all of it they may ever have, and flight fully learned ({@link GravitasPlayers#unlockAll}).
+ * On the world, every Bane's marks (world-wide knowledge: put back once everyone who used it has undone it). Feats and paths follow by themselves from the levels.
  * <p>
  * On the world, by the player's UUID ({@link #WHO}): every locked start (road, people, haven) is open to them and every
  * earned heritage is theirs to be born as, for this character and the next ones, until the undo. A new character's
@@ -102,6 +103,8 @@ public final class TestUnlocks {
 			// (quietly: the unlock's own fanfare says it)
 			Mana.attune(player, "");
 		}
+		// (Andy, 2026-12-26: a Solmeri who had used it still "wasnt able to fly for an extended period")
+		GravitasPlayers.unlockAll(player);
 	}
 
 	/** {@code /unlockall}'s pick of a Legendary Warrior-born Z Fighter: the heritage made Warrior-born first, quietly. */
