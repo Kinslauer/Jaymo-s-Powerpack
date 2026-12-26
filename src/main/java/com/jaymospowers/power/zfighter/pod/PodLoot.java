@@ -123,7 +123,7 @@ public final class PodLoot {
 	static void thanks(ServerPlayer player, int left, RandomSource random) {
 		give(player, new ItemStack(Items.EMERALD, left * (4 + random.nextInt(3))));
 		for (int i = 0; i < left; i++) {
-			give(player, random.nextInt(3) == 0 ? new ItemStack(PodFuel.FUEL_CAN) : new ItemStack(random.nextBoolean() ? Items.IRON_BLOCK : Items.COPPER_BLOCK, 2));
+			give(player, random.nextInt(3) == 0 ? new ItemStack(PodFuel.FUEL_CAN) : new ItemStack(random.nextBoolean() ? Items.IRON_BLOCK : Items.LAPIS_BLOCK, 2));
 		}
 	}
 
