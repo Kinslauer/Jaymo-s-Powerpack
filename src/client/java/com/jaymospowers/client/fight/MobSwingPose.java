@@ -63,6 +63,11 @@ public final class MobSwingPose {
 		}
 	}
 
+	static void clear() {
+		STROKES.clear();
+		GUARDS.clear();
+	}
+
 	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose) {
 		boolean great = style == Style.GREATSWORD;
 		SwingPose.Posed posed = new SwingPose.Posed(pose, state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
@@ -72,7 +77,7 @@ public final class MobSwingPose {
 				net.minecraft.world.item.ItemDisplayContext.NONE, entity);
 		}
 		// MCA submits its skin and clothing separately. Item submission can precede both model draws.
-		posed.rig.standing().apply(pose, posed.hand, entity.getYHeadRot() - entity.yBodyRot, entity.getXRot(), 0.0F,
+		posed.rig.standing().apply(pose, posed.hand, state.yRot, state.xRot, state.walkAnimationSpeed,
 			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, style.grip, posed.offFree);
 		posed.ready = true;
 		state.setData(SwingPose.KEY, posed);

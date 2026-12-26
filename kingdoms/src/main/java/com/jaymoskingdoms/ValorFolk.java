@@ -501,6 +501,19 @@ public final class ValorFolk {
 		return !SPARS.isEmpty() && sparOf(a, b) != null;
 	}
 
+	/** Whether {@code id} is in a Valor spar with anyone just now. */
+	public static boolean busy(UUID id) {
+		if (SPARS.isEmpty()) {
+			return false;
+		}
+		for (Spar s : SPARS) {
+			if (s.player.equals(id) || s.teacher.getUUID().equals(id)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static @Nullable Spar sparOf(Entity a, Entity b) {
 		for (Spar s : SPARS) {
 			if (s.teacher == a && s.player.equals(b.getUUID()) || s.teacher == b && s.player.equals(a.getUUID())) {

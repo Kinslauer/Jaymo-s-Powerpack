@@ -297,9 +297,8 @@ public final class Duellists {
 		if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player) {
 			return;
 		}
-		MobCombat.Moves weapon = BetterCombatBridge.moves(player.getMainHandItem());
 		float share = WeaponForms.experienced(mob) ? FLINCH_VETERAN_SHARE : FLINCH_SHARE;
-		if (!(weapon != null && weapon.twoHanded()) && taken < mob.getMaxHealth() * share) {
+		if (!Blows.twoHanded(player.getMainHandItem()) && taken < mob.getMaxHealth() * share) {
 			return;
 		}
 		MobCombat.checkBlow(mob);

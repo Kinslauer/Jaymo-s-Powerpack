@@ -53,12 +53,15 @@ abstract class McaMeleeSwingMixin {
 			BehaviorUtils.lookAtEntity(mob, target);
 			return;
 		}
-		if (!MobCombat.ENABLED || com.jaymoskingdoms.BetterCombatBridge.nearby(mob)) {
-			// (MCA's own blow: not before a full charge, and a heavy weapon's maybe from a jump's fall)
-			if (Blows.holds(mob, target)) {
+		boolean armed = com.jaymoskingdoms.PowersCompat.armedFighter(mob);
+		if (!MobCombat.ENABLED || armed) {
+			boolean striking = armed && com.jaymoskingdoms.PowersCompat.striking(mob);
+			// (MCA's own blow: not before a full charge, and a heavy weapon's maybe from a jump's fall;
+			// one who fights with Powers' strokes has their own pace, and no falling blow to jump for)
+			if (!armed && Blows.holds(mob, target)) {
 				ci.cancel();
 				BehaviorUtils.lookAtEntity(mob, target);
-			} else if (NpcDodge.incoming(target, mob, 0) | NpcDodge.dodged(target, mob)) {
+			} else if (!striking && (NpcDodge.incoming(target, mob, 0) | NpcDodge.dodged(target, mob))) {
 				// (st-dodge) a bandit or assassin rolled out of it (now, or just before): the blow misses, swung at the air, and is
 				// spent (its full recovery)
 				ci.cancel();

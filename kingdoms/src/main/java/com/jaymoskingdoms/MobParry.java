@@ -134,8 +134,7 @@ public final class MobParry {
 
 	/** A two-handed weapon's blow is too heavy to turn aside with a blade or shield. */
 	private static boolean heavy(Player player) {
-		MobCombat.Moves moves = BetterCombatBridge.moves(player.getMainHandItem());
-		return moves != null && moves.twoHanded();
+		return Blows.twoHanded(player.getMainHandItem());
 	}
 
 	private static boolean inFront(Mob mob, Player player) {

@@ -73,7 +73,9 @@ public final class BladeClash {
 	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
 		if (!(victim.level() instanceof ServerLevel level) || !(source.getEntity() instanceof LivingEntity attacker)
 			|| source.getDirectEntity() != attacker || !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK))
-			|| CombatArts.striking() || source.isCreativePlayer()) {
+			|| CombatArts.striking() || source.isCreativePlayer()
+			|| attacker instanceof Mob m && PowersCompat.striking(m)
+			|| victim instanceof Mob m && PowersCompat.striking(m)) {
 			return true;
 		}
 		long now = level.getGameTime();

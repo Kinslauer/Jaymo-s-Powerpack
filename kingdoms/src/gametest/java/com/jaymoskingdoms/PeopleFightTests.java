@@ -1,265 +1,884 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Duels;
+import com.jaymoskingdoms.forms.FriendlyBouts;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.Genetics;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
+/** Game tests for MCA villagers and Kingdoms people on Powers' shared combat core. */
 public final class PeopleFightTests {
-	private static void check(GameTestHelper helper, boolean value, String what) {
+	private static void check(GameTestHelper helper, boolean value, String what, Object... args) {
 		if (!value) {
-			throw helper.assertionException(what);
+			throw helper.assertionException(what, args);
 		}
 	}
 
-	private static Villager guard(GameTestHelper helper, double x, double z, float yaw) {
+	private static boolean powersLoaded() {
+		return FabricLoader.getInstance().isModLoaded("jaymospowers");
+	}
+
+	private static void setTestPeople(@Nullable Boolean value) throws ReflectiveOperationException {
+		Field field = Class.forName("com.jaymospowers.fight.ArmedHumanoids").getDeclaredField("testPeople");
+		field.setAccessible(true);
+		field.set(null, value);
+	}
+
+	private static boolean peopleEnabled() throws ReflectiveOperationException {
+		return (boolean) Class.forName("com.jaymospowers.fight.ArmedHumanoids").getMethod("peopleEnabled").invoke(null);
+	}
+
+	private static boolean swingBusy(LivingEntity entity) throws ReflectiveOperationException {
+		return (boolean) Class.forName("com.jaymospowers.fight.Swing").getMethod("busy", LivingEntity.class).invoke(null, entity);
+	}
+
+	private static @Nullable Object swingOf(LivingEntity entity) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.Swing").getDeclaredMethod("of", LivingEntity.class);
+		m.setAccessible(true);
+		return m.invoke(null, entity);
+	}
+
+	private static boolean swingRecoil(@Nullable Object swing) throws ReflectiveOperationException {
+		if (swing == null) {
+			return false;
+		}
+		Field f = swing.getClass().getDeclaredField("recoil");
+		f.setAccessible(true);
+		return f.getBoolean(swing);
+	}
+
+	private static void swingEdge(Object swing, float tick, Vec3[] out) throws ReflectiveOperationException {
+		Method m = swing.getClass().getDeclaredMethod("edge", float.class, Vec3[].class);
+		m.setAccessible(true);
+		m.invoke(swing, tick, out);
+	}
+
+	private static void swingTickAll(MinecraftServer server) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.Swing").getDeclaredMethod("tickAll", MinecraftServer.class);
+		m.setAccessible(true);
+		m.invoke(null, server);
+	}
+
+	private static boolean staggered(LivingEntity body) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.Stagger").getDeclaredMethod("reeling", LivingEntity.class);
+		m.setAccessible(true);
+		return (boolean) m.invoke(null, body);
+	}
+
+	private static void setCombatMode(ServerPlayer player, boolean on) throws ReflectiveOperationException {
+		@SuppressWarnings("unchecked")
+		var mode = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean>) Class.forName("com.jaymospowers.fight.FightMode")
+			.getField("MODE").get(null);
+		if (on) {
+			player.setAttached(mode, true);
+		} else {
+			player.removeAttached(mode);
+		}
+	}
+
+	private static void guardHold(LivingEntity body, boolean up) throws ReflectiveOperationException {
+		Class<?> stance = Class.forName("com.jaymospowers.fight.GuardStance");
+		Object middle = Enum.valueOf(stance.asSubclass(Enum.class), "MIDDLE");
+		Method m = Class.forName("com.jaymospowers.fight.Guard").getDeclaredMethod("hold", LivingEntity.class, boolean.class, stance);
+		m.setAccessible(true);
+		m.invoke(null, body, up, middle);
+	}
+
+	private static boolean guardParried(LivingEntity body) throws ReflectiveOperationException {
+		Method up = Class.forName("com.jaymospowers.fight.Guard").getDeclaredMethod("up", LivingEntity.class);
+		up.setAccessible(true);
+		Object g = up.invoke(null, body);
+		if (g == null) {
+			return false;
+		}
+		Field f = g.getClass().getDeclaredField("parried");
+		f.setAccessible(true);
+		return f.getBoolean(g);
+	}
+
+	private static boolean guardUp(LivingEntity body) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.Guard").getDeclaredMethod("guards", LivingEntity.class);
+		m.setAccessible(true);
+		return (boolean) m.invoke(null, body);
+	}
+
+	private static boolean mayStrike(LivingEntity owner, LivingEntity target) throws ReflectiveOperationException {
+		Method m = Class.forName("com.jaymospowers.fight.BladeSweep").getDeclaredMethod("mayStrike", LivingEntity.class, LivingEntity.class);
+		m.setAccessible(true);
+		return (boolean) m.invoke(null, owner, target);
+	}
+
+	private static void stepCore(ServerLevel level, int ticks, LivingEntity... bodies) throws ReflectiveOperationException {
+		for (int t = 0; t < ticks; t++) {
+			for (LivingEntity body : bodies) {
+				body.tickCount++;
+				if (body instanceof Mob mob) {
+					mob.getSensing().tick();
+				}
+			}
+			swingTickAll(level.getServer());
+		}
+	}
+
+	private static void floor(GameTestHelper helper) {
+		for (int x = 0; x <= 8; x++) {
+			for (int z = 0; z <= 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	private static void pen(GameTestHelper helper) {
+		for (int x = -1; x <= 9; x++) {
+			for (int z = -1; z <= 9; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+				if (x < 0 || z < 0 || x > 8 || z > 8) {
+					for (int y = 1; y <= 3; y++) {
+						helper.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
+					}
+				}
+			}
+		}
+	}
+
+	private static ServerPlayer realPlayer(GameTestHelper helper, Vec3 at) {
+		ServerPlayer player = SolmeriTests.visitor(helper, at);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.setHealth(player.getMaxHealth());
+		return player;
+	}
+
+	private static void removePlayer(GameTestHelper helper, ServerPlayer player) {
+		helper.getLevel().getServer().getPlayerList().remove(player);
+	}
+
+	private static Villager guard(GameTestHelper helper, double x, double z, float yaw, ItemStack weapon) {
 		Vec3 at = helper.absoluteVec(new Vec3(x, 1, z));
 		Villager v = McaCompat.spawnGuard(helper.getLevel(), at);
 		v.snapTo(at.x, at.y, at.z, yaw, 0);
 		v.setYHeadRot(yaw);
 		v.yBodyRot = yaw;
+		v.setLeftHanded(false);
 		v.setOnGround(true);
-		v.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+		v.setItemInHand(InteractionHand.MAIN_HAND, weapon.copy());
+		v.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		return v;
 	}
 
-	private static net.minecraft.server.level.ServerPlayer player(GameTestHelper helper) {
-		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel(),
-			new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "practice"));
-		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-		helper.getLevel().addNewPlayer(player);
-		player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-		return player;
+	private static Folk soldier(GameTestHelper helper, double x, double z, float yaw, int factionId, ItemStack weapon) {
+		Vec3 at = helper.absoluteVec(new Vec3(x, 1, z));
+		Folk folk = helper.spawn(JaymosKingdoms.FOLK, new Vec3(x, 1, z), EntitySpawnReason.MOB_SUMMONED);
+		folk.setFactionId(factionId);
+		folk.snapTo(at.x, at.y, at.z, yaw, 0);
+		folk.setYHeadRot(yaw);
+		folk.yBodyRot = yaw;
+		folk.setLeftHanded(false);
+		folk.setOnGround(true);
+		folk.setItemInHand(InteractionHand.MAIN_HAND, weapon.copy());
+		folk.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		return folk;
 	}
 
-	private static boolean enabled() throws ReflectiveOperationException {
-		return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")
-			&& Class.forName("com.jaymospowers.fight.FightModules").getField("ARMED_PEOPLE").getBoolean(null);
+	private static ItemStack weaponFor(String style) {
+		return switch (style) {
+			case "axe" -> new ItemStack(Items.IRON_AXE);
+			case "spear" -> new ItemStack(Items.IRON_SPEAR);
+			case "mace" -> new ItemStack(Items.MACE);
+			case "greatsword" -> {
+				var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+					net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "iron_greatsword"));
+				yield new ItemStack(item.orElse(Items.IRON_SWORD));
+			}
+			default -> new ItemStack(Items.IRON_SWORD);
+		};
 	}
 
-	@GameTest(maxTicks = 180)
-	public void approachPlayer(GameTestHelper helper) throws ReflectiveOperationException {
-		if (!enabled()) {
+	/** Default switch is off and leaves people vanilla; core weapon queries still answer accurately. */
+	@GameTest
+	public void switchOffKeepsVanilla(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
 			helper.succeed();
 			return;
 		}
-		for (int x = 0; x <= 7; x++) {
-			for (int z = 0; z <= 7; z++) {
-				helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE);
+		floor(helper);
+		ServerPlayer viewer = realPlayer(helper, new Vec3(4.5, 1, 4.5));
+		Villager g = guard(helper, 2.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+		Folk f = soldier(helper, 2.5, 4.0, 180, 77, new ItemStack(Items.IRON_AXE));
+		try {
+			check(helper, !peopleEnabled(), "armed_people starts off by default");
+			check(helper, !BetterCombatBridge.nearby(g) && !BetterCombatBridge.nearby(f), "switch off keeps people off the core");
+			check(helper, !PowersCompat.armedFighter(g) && !PowersCompat.armedFighter(f), "armedFighter is false when off");
+			check(helper, !BetterCombatBridge.fight(g, f, true) && !swingBusy(g), "fight() declines when switch is off");
+
+			ItemStack sword = new ItemStack(Items.IRON_SWORD);
+			ItemStack axe = new ItemStack(Items.IRON_AXE);
+			ItemStack spear = new ItemStack(Items.IRON_SPEAR);
+			ItemStack great = weaponFor("greatsword");
+			check(helper, BetterCombatBridge.styled(sword) && !Blows.heavy(sword) && !Blows.twoHanded(sword), "sword weapon facts");
+			check(helper, BetterCombatBridge.styled(axe) && Blows.heavy(axe) && !Blows.twoHanded(axe), "axe weapon facts");
+			check(helper, BetterCombatBridge.styled(spear) && Blows.twoHanded(spear) && BetterCombatBridge.reach(spear) > BetterCombatBridge.reach(sword),
+				"spear reach and two-handed facts");
+			if (!great.is(Items.IRON_SWORD)) {
+				check(helper, Blows.twoHanded(great) && Blows.heavy(great), "greatsword is heavy and two-handed");
 			}
+			check(helper, !BetterCombatBridge.styled(ItemStack.EMPTY) && !BetterCombatBridge.styled(new ItemStack(Items.STICK)), "non-weapons unstyled");
+		} finally {
+			g.discard();
+			f.discard();
+			removePlayer(helper, viewer);
 		}
-		var player = player(helper);
-		var at = helper.absoluteVec(new Vec3(5.5, 1, 6));
-		player.snapTo(at.x, at.y, at.z, 180, 0);
-		var guard = guard(helper, 1.5, 1.5, 0);
-		float health = player.getHealth();
-		boolean[] stroke = {false};
-		var busy = Class.forName("com.jaymospowers.fight.Swing").getMethod("busy", LivingEntity.class);
+		helper.succeed();
+	}
+
+	/**
+	 * An MCA guard approaches a real player from ~6.3 blocks at an angle on its real brain + ArmedHumanoids.walkIn,
+	 * lands a core sword stroke and a core spear stroke, then has a stroke parried by the player's guard.
+	 */
+	@GameTest(environment = "jaymoskingdoms-test:people_approach", maxTicks = 500)
+	public void approachAndFightPlayer(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		pen(helper);
+		ServerPlayer player = realPlayer(helper, new Vec3(6.0, 1, 6.0));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+		List<ItemStack> weapons = List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SPEAR));
+		Villager[] active = new Villager[1];
+		int[] state = {0, 0}; // [stage: 0=sword, 1=spear, 2=parry, ticksInStage]
+		boolean[] sawStroke = {false};
+		boolean[] sawRecoil = {false};
+		Object[] parrySwing = new Object[1];
+		float[] startHealth = {player.getHealth()};
+		setTestPeople(true);
 		helper.onEachTick(() -> {
-			Comrades.aim(guard, player);
-			guard.getLookControl().setLookAt(player, 30, 30);
-			if (guard.distanceTo(player) > 2.5 && guard.getNavigation().isDone()) {
-				guard.getNavigation().moveTo(player, 1.0);
+			if (state[0] >= 3) {
+				return;
 			}
 			try {
-				stroke[0] |= (boolean) busy.invoke(null, guard);
+				if (state[0] < 2) {
+					if (active[0] == null) {
+						Vec3 pAt = helper.absoluteVec(new Vec3(6.0, 1, 6.0));
+						player.snapTo(pAt.x, pAt.y, pAt.z, 135, 0);
+						player.setHealth(player.getMaxHealth());
+						startHealth[0] = player.getHealth();
+						sawStroke[0] = false;
+						Villager g = guard(helper, 1.5, 1.5, -45, weapons.get(state[0]));
+						g.setPersistenceRequired();
+						active[0] = g;
+					}
+					Villager g = active[0];
+					Comrades.aim(g, player);
+					sawStroke[0] |= swingBusy(g);
+					state[1]++;
+					boolean hit = player.getHealth() < startHealth[0];
+					if (hit && sawStroke[0]) {
+						check(helper, g.getMainHandItem().getDamageValue() == 0, "guard weapon did not wear on player hit");
+						g.discard();
+						active[0] = null;
+						state[0]++;
+						state[1] = 0;
+						return;
+					}
+					if (state[1] >= 200) {
+						double gap = g.distanceTo(player);
+						g.discard();
+						active[0] = null;
+						state[0] = 3;
+						setTestPeople(null);
+						removePlayer(helper, player);
+						throw helper.assertionException("MCA guard stage %s failed to hit player (gap=%s, stroke=%s, hp=%s/%s)",
+							state[0], gap, sawStroke[0], player.getHealth(), startHealth[0]);
+					}
+				} else {
+					// Stage 2: a fresh real player parries the MCA guard's ordered stroke (no leftover stagger or bleed from stage 1).
+					if (active[0] == null) {
+						Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
+						player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
+						player.setYHeadRot(180);
+						player.yBodyRot = 180;
+						player.removeAllEffects();
+						player.setHealth(player.getMaxHealth());
+						setCombatMode(player, true);
+						if (staggered(player)) {
+							return;
+						}
+						startHealth[0] = player.getHealth();
+						Villager g = guard(helper, 4.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+						if (g instanceof VillagerEntityMCA vm) {
+							vm.getGenetics().setGene(Genetics.SIZE, 0.5F);
+							vm.getGenetics().setGene(Genetics.WIDTH, 0.5F);
+							vm.refreshDimensions();
+						}
+						g.setPersistenceRequired();
+						active[0] = g;
+						Comrades.aim(g, player);
+						BetterCombatBridge.fight(g, player, true);
+						parrySwing[0] = swingOf(g);
+						sawRecoil[0] = false;
+						check(helper, swingBusy(g) && PowersCompat.striking(g), "guard opens stroke for parry check");
+					}
+					Villager g = active[0];
+					Comrades.aim(g, player);
+					Vec3 gAt = helper.absoluteVec(new Vec3(4.5, 1, 2.5));
+					g.snapTo(gAt.x, gAt.y, gAt.z, 0, 0);
+					g.setYHeadRot(0);
+					g.yBodyRot = 0;
+					Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
+					player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
+					player.setYHeadRot(180);
+					player.yBodyRot = 180;
+					state[1]++;
+					if (state[1] == 3) {
+						guardHold(player, true);
+					}
+					sawRecoil[0] |= swingRecoil(parrySwing[0]);
+					if (guardParried(player) && sawRecoil[0]) {
+						guardHold(player, false);
+						setCombatMode(player, false);
+						g.discard();
+						active[0] = null;
+						state[0] = 3;
+						setTestPeople(null);
+						removePlayer(helper, player);
+						helper.succeed();
+						return;
+					}
+					if (state[1] >= 25) {
+						guardHold(player, false);
+						setCombatMode(player, false);
+						g.discard();
+						active[0] = null;
+						state[0] = 3;
+						setTestPeople(null);
+						removePlayer(helper, player);
+						throw helper.assertionException("player failed to parry MCA guard stroke (parried=%s, recoil=%s, hp=%s/%s)",
+							guardParried(player), sawRecoil[0], player.getHealth(), startHealth[0]);
+					}
+				}
 			} catch (ReflectiveOperationException e) {
+				state[0] = 3;
+				if (active[0] != null) {
+					active[0].discard();
+				}
+				try {
+					setTestPeople(null);
+				} catch (ReflectiveOperationException ignored) {
+				}
+				removePlayer(helper, player);
 				throw new IllegalStateException(e);
-			}
-			if (guard.tickCount % 40 == 0) {
-				System.out.println("MCA approach gap " + guard.distanceTo(player) + " stroke " + stroke[0]
-					+ " allowed " + BetterCombatBridge.ordinary(guard, player) + " health " + player.getHealth());
-			}
-			if (stroke[0] && player.getHealth() < health) {
-				guard.discard();
-				helper.getLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-				helper.succeed();
 			}
 		});
 	}
 
+	/**
+	 * Person-vs-person swings, blocks, clashes, weapon styles, shield order, MCA body-size blade scaling,
+	 * and preserved on-hit hooks (CordonFolk AshRot & MCA attackedEntity).
+	 */
 	@GameTest
-	public void ordersAreRevocable(GameTestHelper helper) throws ReflectiveOperationException {
-		var a = guard(helper, 2, 2, 0);
-		var b = guard(helper, 2, 4, 180);
-		var player = player(helper);
+	public void personVsPersonStylesAndHooks(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		ServerLevel level = helper.getLevel();
+		ServerPlayer viewer = realPlayer(helper, new Vec3(7.5, 1, 7.5));
+		setTestPeople(true);
 		try {
-			check(helper, !BetterCombatBridge.ordinary(a, b), "town guards spare one another");
-			b.setAttached(Followers.ORDER, new Followers.Order(Followers.FOLLOW, player.getUUID(), 0));
-			check(helper, !BetterCombatBridge.ordinary(b, player), "hired guard spares employer");
-			check(helper, BetterCombatBridge.ordinary(a, b), "different sides can fight");
-			b.setAttached(Captives.BOUND, true);
-			check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "chains protect both ways");
-			b.removeAttached(Captives.BOUND);
-			b.setAttached(Captives.CAPTIVE, new Captives.Captive(1, java.util.Optional.empty(), 0, 0));
-			check(helper, !BetterCombatBridge.ordinary(a, b), "captive in custody");
-			b.removeAttached(Captives.CAPTIVE);
-			var world = Factions.level(helper.getLevel().getServer());
-			var old = world.getAttachedOrElse(FieldRansoms.RANSOMS, java.util.Map.of());
-			try {
-				world.setAttached(FieldRansoms.RANSOMS, java.util.Map.of(b.getUUID().toString(), new FieldRansoms.Ransom(1, 2, 15, 0, false, 0)));
-				check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "held for ransom");
-			} finally {
-				world.setAttached(FieldRansoms.RANSOMS, old);
+			// 1. MCA guard vs Folk soldier: stroke lands, no weapon wear, multiple styles.
+			for (String style : List.of("sword", "axe", "spear")) {
+				Villager g = guard(helper, 4.5, 2.5, 0, weaponFor(style));
+				Folk f = soldier(helper, 4.5, 3.9, 180, 91, new ItemStack(Items.IRON_SWORD));
+				try {
+					check(helper, PowersCompat.armedFighter(g) && PowersCompat.armedFighter(f), "both on core for %s", style);
+					float fHp = f.getHealth();
+					check(helper, BetterCombatBridge.fight(g, f, true) && swingBusy(g) && PowersCompat.striking(g), "guard starts %s stroke", style);
+					stepCore(level, 16, g, f);
+					check(helper, f.getHealth() < fHp, "guard %s stroke hurts Folk soldier", style);
+					check(helper, g.getMainHandItem().getDamageValue() == 0, "guard %s weapon does not wear", style);
+				} finally {
+					g.discard();
+					f.discard();
+				}
 			}
-			b.addTag(Downed.DOWNED_TAG);
-			check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "downed");
-			b.removeTag(Downed.DOWNED_TAG);
-			a.addTag(Turns.POWERS_WAITING);
-			check(helper, !BetterCombatBridge.ordinary(a, b), "waiting turn");
-			a.removeTag(Turns.POWERS_WAITING);
-			var state = CreedTactics.class.getDeclaredMethod("state", Mob.class);
-			state.setAccessible(true);
-			Object tactics = state.invoke(null, a);
-			var yielding = tactics.getClass().getDeclaredField("yielding");
-			yielding.setAccessible(true);
-			yielding.setBoolean(tactics, true);
-			check(helper, !BetterCombatBridge.ordinary(a, b), "chivalry yields");
-			yielding.setBoolean(tactics, false);
-			check(helper, BetterCombatBridge.ordinary(a, b), "released to fight");
-			check(helper, Duels.bout(helper.getLevel(), player, a, 3, 20, result -> {}), "duel starts");
-			check(helper, BetterCombatBridge.bout(a, player) && !BetterCombatBridge.ordinary(b, a), "only the duel partner");
-			player.hurtServer(helper.getLevel(), a.damageSources().mobAttack(a), 1000);
-			check(helper, player.isAlive() && !BetterCombatBridge.bout(a, player), "duel floor and expired order");
+
+			// 2. Person-vs-person block & no block weapon wear (plus stale guard drops once orders stop).
+			Villager blocker = guard(helper, 4.5, 3.8, 180, new ItemStack(Items.IRON_SWORD));
+			Folk attacker = soldier(helper, 4.5, 2.5, 0, 92, new ItemStack(Items.IRON_SWORD));
+			try {
+				// Step past the initial parry window (4 ticks) while keeping the order fresh so this tests a steady block.
+				for (int i = 0; i < 12; i++) {
+					BetterCombatBridge.fight(blocker, attacker, false);
+					stepCore(level, 1, blocker, attacker);
+				}
+				check(helper, guardUp(blocker), "MCA guard raises blade guard");
+				float bHp = blocker.getHealth();
+				BetterCombatBridge.fight(attacker, blocker, true);
+				Object atkSwing = swingOf(attacker);
+				for (int i = 0; i < 12; i++) {
+					BetterCombatBridge.fight(blocker, attacker, false);
+					stepCore(level, 1, blocker, attacker);
+				}
+				check(helper, blocker.getHealth() == bHp && swingRecoil(atkSwing), "person blocks person stroke");
+				check(helper, blocker.getMainHandItem().getDamageValue() == 0, "blocking person weapon does not wear");
+				// Without refreshing the order, the guard drops cleanly after REST ticks.
+				stepCore(level, 10, blocker, attacker);
+				check(helper, !guardUp(blocker), "guard drops when orders stop");
+			} finally {
+				blocker.discard();
+				attacker.discard();
+			}
+
+			// 3. Person-vs-person clash (two equal live blades meet at blade range -> both recoil, no damage).
+			Villager cA = guard(helper, 4.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+			Folk cB = soldier(helper, 4.5, 5.1, 180, 93, new ItemStack(Items.IRON_SWORD));
+			try {
+				if (cA instanceof VillagerEntityMCA vm) {
+					vm.getGenetics().setGene(Genetics.SIZE, 0.5F);
+					vm.getGenetics().setGene(Genetics.WIDTH, 0.5F);
+					vm.refreshDimensions();
+				}
+				cA.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0);
+				cB.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0);
+				float hpA = cA.getHealth(), hpB = cB.getHealth();
+				BetterCombatBridge.fight(cA, cB, true);
+				BetterCombatBridge.fight(cB, cA, true);
+				check(helper, swingBusy(cA) && swingBusy(cB), "both start clash strokes");
+				Object swA = swingOf(cA), swB = swingOf(cB);
+				stepCore(level, 12, cA, cB);
+				check(helper, swingRecoil(swA) && swingRecoil(swB) && cA.getHealth() == hpA && cB.getHealth() == hpB,
+					"simultaneous strokes clash cleanly (recoil=%s/%s, hp=%s/%s vs %s/%s)",
+					swingRecoil(swA), swingRecoil(swB), cA.getHealth(), hpA, cB.getHealth(), hpB);
+			} finally {
+				cA.discard();
+				cB.discard();
+			}
+
+			// 4. Shield order on a person (Folk with off-hand shield: shield comes before stroke, stays down mid-stroke).
+			Folk shielded = soldier(helper, 4.5, 2.5, 0, 94, new ItemStack(Items.IRON_SWORD));
+			Villager foe = guard(helper, 4.5, 3.8, 180, new ItemStack(Items.IRON_SWORD));
+			try {
+				shielded.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+				shielded.setTarget(foe);
+				MeleeAttackGoal goal = new MeleeAttackGoal(shielded, 1, false);
+				shielded.setTarget(null);
+				check(helper, MobShields.incoming(shielded, 40, 0, 20), "person raises shield for incoming shot");
+				shielded.setTarget(foe);
+				goal.tick();
+				check(helper, MobShields.guarding(shielded) && !PowersCompat.striking(shielded), "shield comes before person stroke");
+				shielded.stopUsingItem();
+				BetterCombatBridge.fight(shielded, foe, true);
+				check(helper, PowersCompat.striking(shielded), "person stroke started");
+				check(helper, !MobShields.guard(shielded, foe) && !MobShields.guarding(shielded), "shield stays down mid-stroke on person");
+			} finally {
+				shielded.discard();
+				foe.discard();
+			}
+
+			// 5. MCA body-size blade scaling: tall MCA guard sweeps higher/longer blade than short MCA guard.
+			Villager tall = guard(helper, 2.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+			Villager tiny = guard(helper, 2.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+			Folk dummy = soldier(helper, 2.5, 4.0, 180, 95, new ItemStack(Items.IRON_SWORD));
+			try {
+				if (tall instanceof VillagerEntityMCA vTall && tiny instanceof VillagerEntityMCA vTiny) {
+					vTall.getGenetics().setGene(Genetics.SIZE, 1.0F);
+					vTall.getGenetics().setGene(Genetics.WIDTH, 1.0F);
+					vTiny.getGenetics().setGene(Genetics.SIZE, 0.0F);
+					vTiny.getGenetics().setGene(Genetics.WIDTH, 0.0F);
+					vTall.refreshDimensions();
+					vTiny.refreshDimensions();
+					check(helper, vTall.getVisualVerticalScaleFactor() > vTiny.getVisualVerticalScaleFactor() + 0.1F,
+						"tall MCA villager has larger vertical visual scale (%s vs %s)",
+						vTall.getVisualVerticalScaleFactor(), vTiny.getVisualVerticalScaleFactor());
+					BetterCombatBridge.fight(tall, dummy, true);
+					BetterCombatBridge.fight(tiny, dummy, true);
+					Vec3[] tallEdge = new Vec3[2], tinyEdge = new Vec3[2];
+					swingEdge(swingOf(tall), 8.0F, tallEdge);
+					swingEdge(swingOf(tiny), 8.0F, tinyEdge);
+					double tallLen = tallEdge[0].distanceTo(tallEdge[1]);
+					double tinyLen = tinyEdge[0].distanceTo(tinyEdge[1]);
+					check(helper, tallEdge[0].y > tinyEdge[0].y + 0.1 && tallLen > tinyLen + 0.05,
+						"MCA body size scales swept blade (y: %s vs %s, len: %s vs %s)",
+						tallEdge[0].y, tinyEdge[0].y, tallLen, tinyLen);
+				}
+			} finally {
+				tall.discard();
+				tiny.discard();
+				dummy.discard();
+			}
+
+			// 6. CordonFolk on-hit effect (Stalker applies AshRot on core stroke hit).
+			CordonFolk stalker = helper.spawn(Cordon.TYPES.get(Cordon.Rank.STALKER), new Vec3(4.5, 1, 2.5), EntitySpawnReason.MOB_SUMMONED);
+			Villager victim = guard(helper, 4.5, 3.9, 180, new ItemStack(Items.IRON_SWORD));
+			try {
+				Vec3 sAt = helper.absoluteVec(new Vec3(4.5, 1, 2.5));
+				stalker.snapTo(sAt.x, sAt.y, sAt.z, 0, 0);
+				stalker.setYHeadRot(0);
+				stalker.yBodyRot = 0;
+				stalker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+				check(helper, BetterCombatBridge.fight(stalker, victim, true) && swingBusy(stalker), "Cordon Stalker starts core stroke");
+				stepCore(level, 14, stalker, victim);
+				check(helper, AshRot.stacks(victim) > 0, "Cordon Stalker core stroke applies AshRot");
+			} finally {
+				stalker.discard();
+				victim.discard();
+			}
 		} finally {
-			helper.getLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-			a.discard();
-			b.discard();
+			setTestPeople(null);
+			removePlayer(helper, viewer);
 		}
 		helper.succeed();
 	}
 
-	private static final class Melee extends net.conczin.mca.entity.ai.brain.tasks.ExtendedMeleeAttackTask {
-		Melee() {
-			super(20, 2.5F);
-		}
-
-		void step(ServerLevel level, Mob body) {
-			if (checkExtraStartConditions(level, body)) {
-				start(level, body, body.tickCount);
-			}
-		}
-	}
-
+	/**
+	 * Every Kingdoms rule holds at order time AND mid-stroke/guard/clash:
+	 * friendly fire, hiring (and employer's party), bound, captives, ransom, downed,
+	 * turn-taking, holding back (drummer, shield, staggered, breathing), creed, and duels.
+	 */
 	@GameTest
-	public void fieldMelee(GameTestHelper helper) throws ReflectiveOperationException {
-		if (!enabled()) {
+	public void kingdomsRulesSpareAlliesAndProtected(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
 			helper.succeed();
 			return;
 		}
-		var level = helper.getLevel();
-		var player = player(helper);
-		var origin = helper.absoluteVec(new Vec3(4, 1, 4));
-		player.snapTo(origin.x, origin.y, origin.z, 180, 0);
-		var swing = Class.forName("com.jaymospowers.fight.Swing");
-		var tick = swing.getDeclaredMethod("tickAll", net.minecraft.server.MinecraftServer.class);
-		tick.setAccessible(true);
-		var busy = swing.getMethod("busy", LivingEntity.class);
-		var bodies = new net.minecraft.world.entity.PathfinderMob[60];
-		var goals = new net.minecraft.world.entity.ai.goal.MeleeAttackGoal[60];
-		var tasks = new Melee[60];
+		floor(helper);
+		ServerLevel level = helper.getLevel();
+		Villager a = guard(helper, 4.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
+		Villager b = guard(helper, 4.5, 3.8, 180, new ItemStack(Items.IRON_SWORD));
+		Folk f1 = soldier(helper, 2.5, 2.5, 0, 50, new ItemStack(Items.IRON_SWORD));
+		Folk f2 = soldier(helper, 2.5, 3.8, 180, 50, new ItemStack(Items.IRON_SWORD));
+		ServerPlayer player = realPlayer(helper, new Vec3(4.5, 1, 5.5));
+		ServerPlayer ally = realPlayer(helper, new Vec3(6.5, 1, 5.5));
+		setTestPeople(true);
 		try {
-			for (int i = 0; i < bodies.length; i++) {
-				int pair = i / 2;
-				boolean back = i % 2 == 1;
-				if (back) {
-					var folk = helper.spawn(JaymosKingdoms.FOLK, new Vec3(1 + pair % 6, 1, 2.3 + pair / 6),
-						net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-					folk.setYRot(180);
-					folk.setYHeadRot(180);
-					folk.yBodyRot = 180;
-					folk.setOnGround(true);
-					folk.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-					bodies[i] = folk;
-					goals[i] = new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(folk, 1, false);
-				} else {
-					bodies[i] = guard(helper, 1 + pair % 6, 1 + pair / 6, 0);
-					tasks[i] = new Melee();
-				}
-				var m = bodies[i];
-				m.tickCount = 100;
-				m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
-				m.setHealth(1000);
-				if (i % 3 == 1) {
-					m.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-				}
+			// Friendly fire: town guards spare each other, same-faction Folk spare each other — real strokes, guards, and clashes never touch them.
+			check(helper, !BetterCombatBridge.ordinary(a, b), "town guards spare one another");
+			BetterCombatBridge.fight(a, b, true);
+			check(helper, !swingBusy(a) && !guardUp(a), "friendly town guard starts no stroke or guard");
+			check(helper, !BetterCombatBridge.ordinary(f1, f2), "same-faction Folk spare one another");
+			BetterCombatBridge.fight(f1, f2, true);
+			check(helper, !swingBusy(f1) && !guardUp(f1), "same-faction Folk starts no stroke or guard");
+			// Even if two allies are both swinging at external enemies right in front of each other, their blades do not clash.
+			Folk foeA = soldier(helper, 4.5, 4.5, 180, 61, new ItemStack(Items.IRON_SWORD));
+			Folk foeB = soldier(helper, 4.5, 1.8, 0, 62, new ItemStack(Items.IRON_SWORD));
+			try {
+				BetterCombatBridge.fight(a, foeA, true);
+				BetterCombatBridge.fight(b, foeB, true);
+				Object swA = swingOf(a), swB = swingOf(b);
+				check(helper, swingBusy(a) && swingBusy(b), "allies swing at external foes");
+				stepCore(level, 12, a, b, foeA, foeB);
+				check(helper, !swingRecoil(swA) && !swingRecoil(swB), "allied blades never clash with one another");
+			} finally {
+				foeA.discard();
+				foeB.discard();
 			}
-			for (int i = 0; i < bodies.length; i++) {
-				var m = bodies[i];
-				Comrades.aim(m, bodies[i ^ 1]);
-				if (tasks[i] == null) {
-					continue;
-				}
-				m.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-					new net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities(level, m, java.util.List.of(bodies[i ^ 1])));
+			stepCore(level, 16, a, b);
+
+			// Hiring: hired guard spares employer AND employer's party mate (PvP off by default).
+			b.setAttached(Followers.ORDER, new Followers.Order(Followers.FOLLOW, player.getUUID(), 0));
+			check(helper, !BetterCombatBridge.ordinary(b, player), "hired guard spares employer");
+			BetterCombatBridge.fight(b, player, true);
+			check(helper, !swingBusy(b), "hired guard cannot swing at employer");
+			Method joinParty = Parties.class.getDeclaredMethod("join", ServerPlayer.class, ServerPlayer.class);
+			joinParty.setAccessible(true);
+			joinParty.invoke(null, player, ally);
+			check(helper, Parties.allied(player, ally) && !BetterCombatBridge.ordinary(b, ally), "hired guard spares employer's party ally");
+			check(helper, BetterCombatBridge.ordinary(a, b), "different sides can fight");
+
+			// Bound: protects both ways — revokes mid-windup stroke, prevents clash, prevents guard.
+			BetterCombatBridge.fight(a, b, true);
+			check(helper, swingBusy(a), "hostile guard begins stroke");
+			b.setAttached(Captives.BOUND, true);
+			check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "chains protect both ways");
+			stepCore(level, 1, a, b);
+			check(helper, !swingBusy(a) && !mayStrike(a, b), "binding cancels active stroke before contact");
+			b.removeAttached(Captives.BOUND);
+			stepCore(level, 10, a, b);
+
+			// Captives: captive in custody cannot be struck.
+			BetterCombatBridge.fight(a, b, true);
+			check(helper, swingBusy(a), "stroke before custody");
+			b.setAttached(Captives.CAPTIVE, new Captives.Captive(1, Optional.empty(), 0, 0));
+			check(helper, !BetterCombatBridge.ordinary(a, b), "captive in custody");
+			stepCore(level, 1, a, b);
+			check(helper, !swingBusy(a) && !mayStrike(a, b), "captive cancels stroke");
+			b.removeAttached(Captives.CAPTIVE);
+			stepCore(level, 10, a, b);
+
+			// Ransom: protects both ways and revokes active stroke.
+			var world = Factions.level(level.getServer());
+			var oldRansoms = world.getAttachedOrElse(FieldRansoms.RANSOMS, Map.of());
+			try {
+				BetterCombatBridge.fight(a, b, true);
+				world.setAttached(FieldRansoms.RANSOMS, Map.of(b.getUUID().toString(), new FieldRansoms.Ransom(1, 2, 15, 0, false, 0)));
+				check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "held for ransom");
+				stepCore(level, 1, a, b);
+				check(helper, !swingBusy(a), "ransom cancels stroke");
+			} finally {
+				world.setAttached(FieldRansoms.RANSOMS, oldRansoms);
 			}
-			long[] times = new long[200];
-			check(helper, BetterCombatBridge.nearby(bodies[0]) && BetterCombatBridge.nearby(bodies[1]), "both kinds eligible");
-			check(helper, BetterCombatBridge.ordinary(bodies[0], bodies[1]), "guard may attack soldier");
-			check(helper, BetterCombatBridge.ordinary(bodies[1], bodies[0]), "soldier may attack guard");
-			int starts = 0, brainStarts = 0, warm = 0;
-			var cpu = java.lang.management.ManagementFactory.getThreadMXBean();
-			long max = 0, spikeCpu = 0;
-			int spike = 0;
-			for (int t = -60; t < times.length; t++) {
-				long before = cpu.getCurrentThreadCpuTime();
-				long start = System.nanoTime();
-				for (int i = 0; i < bodies.length; i++) {
-					var m = bodies[i];
-					m.tickCount++;
-					if (t < -60 + i % 20) {
-						continue;
-					}
-					m.getSensing().tick();
-					boolean idle = !(boolean) busy.invoke(null, m);
-					if (tasks[i] != null) {
-						tasks[i].step(level, m);
-					} else {
-						goals[i].tick();
-					}
-					if (idle && (boolean) busy.invoke(null, m)) {
-						if (t < 0) {
-							warm++;
-							continue;
-						}
-						starts++;
-						if (tasks[i] != null) {
-							brainStarts++;
-						}
-					}
-				}
-				tick.invoke(null, level.getServer());
-				if (t >= 0) {
-					times[t] = System.nanoTime() - start;
-					if (times[t] > max) {
-						max = times[t];
-						spikeCpu = cpu.getCurrentThreadCpuTime() - before;
-						spike = t;
-					}
-				}
-			}
-			java.util.Arrays.sort(times);
-			System.out.println("MCA field strokes " + starts + " ns mean " + java.util.Arrays.stream(times).average().orElseThrow()
-				+ " p95 " + times[189] + " max " + times[199] + " tick " + spike + " cpu " + spikeCpu + " brain " + brainStarts + " warm " + warm);
-			check(helper, brainStarts >= 30 && starts - brainStarts >= 30, "MCA soldiers keep fighting");
-			check(helper, java.util.Arrays.stream(bodies).anyMatch(m -> m.getHealth() < 1000), "person takes a blade hit");
+			stepCore(level, 10, a, b);
+
+			// Downed: protects both ways and cancels stroke.
+			BetterCombatBridge.fight(a, b, true);
+			b.addTag(Downed.DOWNED_TAG);
+			check(helper, !BetterCombatBridge.ordinary(a, b) && !BetterCombatBridge.ordinary(b, a), "downed spared");
+			stepCore(level, 1, a, b);
+			check(helper, !swingBusy(a), "downed cancels stroke");
+			b.removeTag(Downed.DOWNED_TAG);
+			stepCore(level, 10, a, b);
+
+			// Turn-taking: waiting turn blocks and interrupts stroke.
+			BetterCombatBridge.fight(a, b, true);
+			a.addTag(Turns.POWERS_WAITING);
+			check(helper, !BetterCombatBridge.ordinary(a, b), "waiting turn");
+			stepCore(level, 1, a, b);
+			check(helper, !swingBusy(a), "turn wait interrupts stroke");
+			a.removeTag(Turns.POWERS_WAITING);
+			stepCore(level, 10, a, b);
+
+			// Holding back: drummer holding back blocks stroke.
+			a.setAttached(Drummers.DRUM, true);
+			check(helper, !BetterCombatBridge.ordinary(a, b), "drummer holds back");
+			BetterCombatBridge.fight(a, b, true);
+			check(helper, !swingBusy(a), "drummer does not swing");
+			a.removeAttached(Drummers.DRUM);
+
+			// Creed: Chivalry yielding blocks and interrupts stroke.
+			BetterCombatBridge.fight(a, b, true);
+			Method stateMethod = CreedTactics.class.getDeclaredMethod("state", Mob.class);
+			stateMethod.setAccessible(true);
+			Object tactics = stateMethod.invoke(null, a);
+			Field yielding = tactics.getClass().getDeclaredField("yielding");
+			yielding.setAccessible(true);
+			yielding.setBoolean(tactics, true);
+			check(helper, !BetterCombatBridge.ordinary(a, b), "chivalry yields");
+			stepCore(level, 1, a, b);
+			check(helper, !swingBusy(a), "chivalry yield interrupts stroke");
+			yielding.setBoolean(tactics, false);
+			stepCore(level, 10, a, b);
+			check(helper, BetterCombatBridge.ordinary(a, b), "released to fight");
+
+			// Duels: real player vs duellist; bystander spared from stroke/guard/clash; duel floor ends bout and revokes order.
+			Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
+			player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
+			b.snapTo(pAt.x + 1.2, pAt.y, pAt.z, 180, 0);
+			check(helper, Duels.bout(level, player, a, 3, 20, result -> {}), "duel starts");
+			check(helper, BetterCombatBridge.bout(a, player) && !BetterCombatBridge.ordinary(b, a) && !BetterCombatBridge.ordinary(b, player),
+				"only the duel partner may fight");
+			BetterCombatBridge.fight(b, a, true);
+			check(helper, !swingBusy(b) && !guardUp(b), "bystander cannot swing or guard against duellist");
+			BetterCombatBridge.fight(a, player, true);
+			check(helper, swingBusy(a) && mayStrike(a, player) && !mayStrike(a, b), "duellist swings only at duel partner");
+			player.hurtServer(level, a.damageSources().mobAttack(a), 1000);
+			check(helper, player.isAlive() && !BetterCombatBridge.bout(a, player), "duel floor saves player and ends bout");
+			stepCore(level, 1, a, player);
+			check(helper, !swingBusy(a), "expired duel order cancels active stroke");
+			check(helper, !FriendlyBouts.in(player.getUUID()), "duel cleared from FriendlyBouts");
 		} finally {
-			for (var body : bodies) {
+			setTestPeople(null);
+			a.discard();
+			b.discard();
+			f1.discard();
+			f2.discard();
+			removePlayer(helper, ally);
+			removePlayer(helper, player);
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * Sixty people (30 MCA guards + 30 Folk soldiers) on their real AI over real server ticks:
+	 * first with armed_people off (vanilla), then with armed_people on (shared core), measuring whole server tick cost.
+	 */
+	@GameTest(environment = "jaymoskingdoms-test:people_crowd", maxTicks = 1200)
+	public void sixtyPeopleFieldBattle(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		pen(helper);
+		// Keep a live creative watcher above the pen so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
+		ServerPlayer watcher = realPlayer(helper, new Vec3(4.5, 8, 4.5));
+		watcher.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		int[] tick = {0};
+		FieldCrowd[] crowd = new FieldCrowd[1];
+		long[] means = new long[2];
+		helper.onEachTick(() -> {
+			int phase = tick[0] / FieldCrowd.TICKS, in = tick[0]++ % FieldCrowd.TICKS;
+			if (phase >= 2) {
+				return;
+			}
+			try {
+				if (in == 0) {
+					setTestPeople(phase == 1);
+					crowd[0] = new FieldCrowd(helper);
+				}
+				crowd[0].tick(in);
+				if (in == FieldCrowd.TICKS - 1) {
+					means[phase] = crowd[0].end(helper, phase == 1);
+					if (phase == 1) {
+						setTestPeople(null);
+						removePlayer(helper, watcher);
+						JaymosKingdoms.LOGGER.info("60 people field battle, mean whole-tick ns: off={}, on={}", means[0], means[1]);
+						check(helper, means[1] < 50_000_000L, "60 people whole server tick mean stays under 50ms: %s ns", means[1]);
+						helper.succeed();
+					}
+				}
+			} catch (Exception e) {
+				tick[0] = 2 * FieldCrowd.TICKS;
+				if (crowd[0] != null) {
+					crowd[0].clear();
+				}
+				try {
+					setTestPeople(null);
+				} catch (ReflectiveOperationException ignored) {
+				}
+				removePlayer(helper, watcher);
+				if (e instanceof RuntimeException re) {
+					throw re;
+				}
+				throw new IllegalStateException(e);
+			}
+		});
+	}
+
+	private static final class FieldCrowd {
+		static final int WARM = 60, TICKS = 300;
+		final PathfinderMob[] bodies = new PathfinderMob[60];
+		final int[] starts = new int[60];
+		final boolean[] busy = new boolean[60];
+		final double[] walked = new double[60];
+		final Vec3[] last = new Vec3[60];
+		final long[] times = new long[TICKS - WARM];
+		private final Method busyMethod;
+
+		FieldCrowd(GameTestHelper helper) throws ReflectiveOperationException {
+			this.busyMethod = Class.forName("com.jaymospowers.fight.Swing").getMethod("busy", LivingEntity.class);
+			String[] styles = {"sword", "axe", "spear", "sword", "axe", "greatsword"};
+			for (int i = 0; i < 60; i++) {
+				int pair = i / 2;
+				boolean folkSide = i % 2 == 1;
+				double x = 1.0 + (pair % 6) * 1.2;
+				double z = 1.0 + (pair / 6) * 1.4 + (folkSide ? 1.5 : 0.0);
+				ItemStack weapon = weaponFor(styles[i % styles.length]);
+				PathfinderMob body = folkSide
+					? soldier(helper, x, z, 180, 120, weapon)
+					: guard(helper, x, z, 0, weapon);
+				body.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100000);
+				body.setHealth(body.getMaxHealth());
+				body.setPersistenceRequired();
+				this.bodies[i] = body;
+				this.last[i] = body.position();
+			}
+		}
+
+		void tick(int in) throws ReflectiveOperationException {
+			if (in >= WARM) {
+				this.times[in - WARM] = lastServerTickNanos(this.bodies[0]);
+			}
+			for (int i = 0; i < 60; i++) {
+				PathfinderMob body = this.bodies[i];
+				PathfinderMob foe = this.bodies[i ^ 1];
+				Comrades.aim(body, foe);
+				boolean now = (boolean) this.busyMethod.invoke(null, body);
+				if (now && !this.busy[i]) {
+					this.starts[i]++;
+				}
+				this.busy[i] = now;
+				this.walked[i] += body.position().distanceTo(this.last[i]);
+				this.last[i] = body.position();
+			}
+		}
+
+		private static long lastServerTickNanos(Mob body) {
+			MinecraftServer server = body.level().getServer();
+			long[] ring = server.getTickTimesNanos();
+			return ring[Math.floorMod(server.getTickCount() - 1, ring.length)];
+		}
+
+		void clear() {
+			for (PathfinderMob body : this.bodies) {
 				if (body != null) {
 					body.discard();
 				}
 			}
-			helper.getLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
 		}
-		helper.succeed();
+
+		long end(GameTestHelper helper, boolean on) {
+			int slowest = 0, moved = 0, mcaFought = 0, folkFought = 0, worn = 0, damaged = 0;
+			for (int t = 1; t < this.times.length; t++) {
+				if (this.times[t] > this.times[slowest]) {
+					slowest = t;
+				}
+			}
+			for (int i = 0; i < 60; i++) {
+				PathfinderMob body = this.bodies[i];
+				if (this.walked[i] > 0.3) {
+					moved++;
+				}
+				if (this.starts[i] >= 2) {
+					if (i % 2 == 0) {
+						mcaFought++;
+					} else {
+						folkFought++;
+					}
+				}
+				if (body.getMainHandItem().getDamageValue() > 0) {
+					worn++;
+				}
+				if (body.getHealth() < body.getMaxHealth()) {
+					damaged++;
+				}
+			}
+			long most = this.times[slowest];
+			long mean = (long) Arrays.stream(this.times).average().orElseThrow();
+			long[] sorted = this.times.clone();
+			Arrays.sort(sorted);
+			long p95 = sorted[sorted.length * 95 / 100];
+			int totalStarts = Arrays.stream(this.starts).sum();
+			JaymosKingdoms.LOGGER.info(
+				"60 people field battle (armed_people={}): {} strokes (MCA active={}/30, Folk active={}/30), moved={}/60, damaged={}/60, worn={}, whole-tick ns mean={} p95={} max={} (tick {})",
+				on, totalStarts, mcaFought, folkFought, moved, damaged, worn, mean, p95, most, slowest);
+			clear();
+			check(helper, moved >= 40, "people moved under real AI: %s/60", moved);
+			if (on) {
+				check(helper, mcaFought >= 20 && folkFought >= 20, "both MCA guards (%s/30) and Folk (%s/30) kept striking", mcaFought, folkFought);
+				check(helper, damaged >= 20, "people took real core blade hits: %s/60", damaged);
+				check(helper, worn == 0, "no mob weapon wore out: %s", worn);
+			} else {
+				check(helper, totalStarts == 0, "switch off started zero core strokes: %s", totalStarts);
+			}
+			return mean;
+		}
 	}
 }

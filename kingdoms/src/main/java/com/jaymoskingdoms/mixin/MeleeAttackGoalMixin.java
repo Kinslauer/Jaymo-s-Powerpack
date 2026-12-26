@@ -63,7 +63,7 @@ abstract class MeleeAttackGoalMixin {
 			ci.cancel();
 			return;
 		}
-		if (MobCombat.ENABLED && !com.jaymoskingdoms.BetterCombatBridge.nearby(this.mob) && MobCombat.handles(this.mob)) {
+		if (MobCombat.ENABLED && !PowersCompat.armedFighter(this.mob) && MobCombat.handles(this.mob)) {
 			MobCombat.attackTick(this.mob, target);
 			ci.cancel();
 			return;
@@ -72,24 +72,29 @@ abstract class MeleeAttackGoalMixin {
 		if (MobShields.countering(this.mob)) {
 			this.ticksUntilNextAttack = 0;
 		}
+		boolean armed = PowersCompat.armedFighter(this.mob);
 		// (ml-crit) never sooner than a full charge, and a heavy weapon's blow may wait for the fall of a jump (one who fights
 		// with Powers' strokes has their own pace, and no falling blow to jump for)
-		if (this.ticksUntilNextAttack <= 0 && !PowersCompat.armedFighter(this.mob) && Blows.holds(this.mob, target)) {
+		if (this.ticksUntilNextAttack <= 0 && !armed && Blows.holds(this.mob, target)) {
 			ci.cancel();
 			return;
 		}
+		boolean wasStriking = armed && PowersCompat.striking(this.mob);
 		// (st-dodge) a bandit or assassin it swings at may read the blow coming and roll out of it
-		if (this.ticksUntilNextAttack <= NpcDodge.ROLL_LEAD && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(target)) {
+		if (!wasStriking && this.ticksUntilNextAttack <= NpcDodge.ROLL_LEAD && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(target)) {
 			NpcDodge.incoming(target, this.mob, this.ticksUntilNextAttack);
 		}
 		// the blow it rolled out of goes by, swung at the air, and is spent: the next waits its full recovery
-		if (this.ticksUntilNextAttack <= 0 && NpcDodge.dodged(target, this.mob)) {
+		if (!wasStriking && this.ticksUntilNextAttack <= 0 && NpcDodge.dodged(target, this.mob)) {
 			this.resetAttackCooldown();
 			this.mob.swingForAttack(InteractionHand.MAIN_HAND);
 			ci.cancel();
 			return;
 		}
 		if (com.jaymoskingdoms.BetterCombatBridge.fight(this.mob, target, this.ticksUntilNextAttack <= 0)) {
+			if (!wasStriking && PowersCompat.striking(this.mob)) {
+				this.resetAttackCooldown();
+			}
 			ci.cancel();
 		}
 	}

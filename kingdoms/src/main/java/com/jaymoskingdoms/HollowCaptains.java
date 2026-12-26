@@ -861,6 +861,9 @@ public final class HollowCaptains {
 				return;
 			}
 		mob.getNavigation().stop();
+		if (BetterCombatBridge.fight(mob, foe, mob.tickCount % MELEE_EVERY == 0)) {
+			return;
+		}
 		if (mob.tickCount % MELEE_EVERY == 0) {
 			mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			mob.doHurtTarget(level, foe);

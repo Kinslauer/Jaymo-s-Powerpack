@@ -28,6 +28,6 @@ public final class FriendlyBouts {
 
 	/** Whether {@code id} (a player, or the one they face) is in a friendly bout with anyone just now. */
 	public static boolean in(UUID id) {
-		return GuardDrills.busy(id) || Duels.busy(id);
+		return GuardDrills.busy(id) || Duels.busy(id) || ValorFolk.busy(id) || TrainingPartners.busy(id);
 	}
 }

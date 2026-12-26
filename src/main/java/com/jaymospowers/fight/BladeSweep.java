@@ -158,7 +158,8 @@ final class BladeSweep {
 
 	/** How hard a stroke lands in a clash: the weapon's damage, the stroke's share and the weapon's weight. */
 	static float power(Swing swing) {
-		float damage = (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * swing.move.damage() * swing.bonus;
+		float base = swing.owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float damage = base * swing.move.damage() * swing.bonus;
 		WeaponKind.Carry carry = WeaponKind.carry(swing.weapon);
 		float weight = carry == WeaponKind.Carry.TWO_HAND ? TWO_HAND : carry == WeaponKind.Carry.POLE ? POLE : ONE_HAND;
 		return damage * weight;
