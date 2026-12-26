@@ -320,7 +320,7 @@ public final class PeopleFightTests {
 							state[0], gap, sawStroke[0], player.getHealth(), startHealth[0]);
 					}
 				} else {
-					// Stage 2: a fresh uninjured real player parries the MCA guard's ordered stroke.
+					// Stage 2: a fresh uninjured real player parries a real brain-started stroke from an MCA guard.
 					if (active[0] == null) {
 						ServerPlayer defender = realPlayer(helper, new Vec3(4.5, 1, 3.8));
 						defender.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -330,7 +330,6 @@ public final class PeopleFightTests {
 						defender.yBodyRot = 180;
 						setCombatMode(defender, true);
 						parryPlayer[0] = defender;
-						startHealth[0] = defender.getHealth();
 						Villager g = guard(helper, 4.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
 						if (g instanceof VillagerEntityMCA vm) {
 							vm.getGenetics().setGene(Genetics.SIZE, 0.5F);
@@ -339,11 +338,9 @@ public final class PeopleFightTests {
 						}
 						g.setPersistenceRequired();
 						active[0] = g;
-						Comrades.aim(g, defender);
-						BetterCombatBridge.fight(g, defender, true);
-						parrySwing[0] = swingOf(g);
+						parrySwing[0] = null;
 						sawRecoil[0] = false;
-						check(helper, swingBusy(g) && PowersCompat.striking(g), "guard opens stroke for parry check");
+						state[1] = 0;
 					}
 					ServerPlayer defender = parryPlayer[0];
 					Villager g = active[0];
@@ -357,7 +354,8 @@ public final class PeopleFightTests {
 					defender.setYHeadRot(180);
 					defender.yBodyRot = 180;
 					state[1]++;
-					if (state[1] == 1) {
+					if (parrySwing[0] == null && swingBusy(g)) {
+						parrySwing[0] = swingOf(g);
 						guardHold(defender, true);
 					}
 					sawRecoil[0] |= swingRecoil(parrySwing[0]);
@@ -375,7 +373,7 @@ public final class PeopleFightTests {
 						helper.succeed();
 						return;
 					}
-					if (state[1] >= 25) {
+					if (state[1] >= 80) {
 						boolean up = guardUp(defender);
 						guardHold(defender, false);
 						setCombatMode(defender, false);
@@ -385,8 +383,8 @@ public final class PeopleFightTests {
 						setTestPeople(null);
 						removePlayer(helper, defender);
 						removePlayer(helper, player);
-						throw helper.assertionException("player failed to parry MCA guard stroke (up=%s, scale=%s, parried=%s, recoil=%s, hp=%s/%s)",
-							up, defender.getScale(), guardParried(defender), sawRecoil[0], defender.getHealth(), defender.getMaxHealth());
+						throw helper.assertionException("player failed to parry MCA guard stroke (started=%s, up=%s, scale=%s, parried=%s, recoil=%s, hp=%s/%s)",
+							parrySwing[0] != null, up, defender.getScale(), guardParried(defender), sawRecoil[0], defender.getHealth(), defender.getMaxHealth());
 					}
 				}
 			} catch (ReflectiveOperationException e) {
