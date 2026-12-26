@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.incursion;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
+import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -72,10 +73,12 @@ public final class Incursion {
 		/** Another world like ours, alive. */
 		LIVING,
 		/** A dead world with a tyrant's army on it. */
-		DEAD;
+		DEAD,
+		/** Our own world's burnt double ({@code wroth.Wroth}), now and then. */
+		WROTH;
 
 		static Kind of(int index) {
-			return index == 1 ? DEAD : LIVING;
+			return index >= 0 && index < values().length ? values()[index] : LIVING;
 		}
 	}
 
@@ -172,6 +175,7 @@ public final class Incursion {
 		Raids.init();
 		Answer.init();
 		Lifts.init();
+		Wroth.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));

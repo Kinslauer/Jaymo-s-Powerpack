@@ -64,7 +64,7 @@ final class Lifts {
 				|| pod.entityTags().contains(ZFighterPatrol.FLYING_TAG)) {
 				return InteractionResult.PASS;
 			}
-			if (rider.level().dimension() == Landing.WORLD) {
+			if (Landing.on(rider.level())) {
 				back(rider);
 			} else {
 				go(rider);
@@ -83,7 +83,7 @@ final class Lifts {
 			&& under.getEntitiesOfClass(PodEntity.class, new AABB(gun.at()).inflate(MOST * 2.0), p -> p.entityTags().contains(LIFT)).isEmpty()) {
 			call(under, gun.at(), LEAST, MOST);
 		}
-		ServerLevel there = server.getLevel(Landing.WORLD);
+		ServerLevel there = Landing.level(server);
 		if (there != null) {
 			for (ServerPlayer player : List.copyOf(there.players())) {
 				if (player.hasAttached(WAY) && player.onGround()
@@ -103,7 +103,7 @@ final class Lifts {
 				PodEntity pod = ZFighterPatrol.dropPod(level, ground, down -> {
 				});
 				pod.addTag(LIFT);
-				if (level.dimension() == Landing.WORLD) {
+				if (Landing.on(level)) {
 					// (cleared away with everything else there)
 					pod.addTag(Landing.TAG);
 				}

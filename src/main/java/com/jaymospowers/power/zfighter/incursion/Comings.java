@@ -32,6 +32,8 @@ final class Comings {
 	private static final int DREAD = 3;
 	/** A world somebody has been to is this many times as likely. */
 	private static final int KNOWN = 3;
+	/** One in this many is the Wroth. */
+	private static final int WROTH = 20;
 	private static final int[] PLANETS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT};
 
 	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
@@ -64,7 +66,7 @@ final class Comings {
 		List<Integer> worlds = worlds(server);
 		home.setAttached(DUE, days(random, EVERY_DAYS));
 		if (!worlds.isEmpty()) {
-			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
+			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
 		}
 	}
 

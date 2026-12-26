@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): three discs side by side,
-a living world with its cities lit, a dead one split with fire, and only the cracks, laid over either as it breaks.
+"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): four discs side by side,
+a living world with its cities lit, a dead one split with fire, only the cracks, laid over any as it breaks, and the
+Wroth, a world like ours gone to ash.
 
 Each cell is 64x64 with its disc 60 across. A few flat colours, lit from the upper left, with hard pixel edges.
 Run: python3 tools/gen_falling_world.py
@@ -22,6 +23,9 @@ CLOUD = ((92, 66, 68), (128, 96, 94), (164, 130, 122), (194, 162, 148))
 LIGHTS = ((255, 206, 120), (255, 158, 84))
 DEAD_ROCK = ((16, 12, 15), (28, 21, 24), (42, 32, 34), (58, 45, 46))
 DEAD_PLAIN = ((24, 17, 19), (38, 28, 30), (55, 42, 42), (74, 57, 55))
+WROTH_SEA = ((26, 8, 10), (46, 14, 16), (70, 22, 22), (94, 32, 28))
+WROTH_LAND = ((22, 20, 22), (38, 34, 35), (58, 51, 50), (80, 70, 66))
+WROTH_SMOKE = ((34, 24, 25), (54, 38, 38), (78, 55, 53), (104, 74, 69))
 FIRE = ((122, 28, 18), (206, 62, 28), (255, 146, 62))
 
 
@@ -125,11 +129,29 @@ def cracks(image):
     disc(paint)
 
 
+def wroth(image):
+    land, smoke, rng = noise(1206), noise(1887), random.Random(9)
+
+    def paint(x, y, nx, ny, nz, bx, by):
+        step = shade(nx, ny, nz, x, y)
+        ground = layered(land, bx * 1.9 + 1, by * 1.9 - 2)
+        colour = (WROTH_LAND if ground > 0.02 else WROTH_SEA)[step]
+        if layered(smoke, bx * 1.2 + 4, by * 4.0) > 0.55:
+            colour = WROTH_SMOKE[step]
+        elif 0.02 < ground < 0.09 or ground > 0.02 and rng.random() < 0.05:
+            # the shores and the towns, still burning
+            colour = FIRE[2 if rng.random() < 0.2 else 1 if rng.random() < 0.5 else 0]
+        image.putpixel((CELL * 3 + x, y), (*colour, 255))
+
+    disc(paint)
+
+
 def main():
-    image = Image.new("RGBA", (CELL * 3, CELL), (0, 0, 0, 0))
+    image = Image.new("RGBA", (CELL * 4, CELL), (0, 0, 0, 0))
     living(image)
     dead(image)
     cracks(image)
+    wroth(image)
     image.save(OUT, optimize=True)
 
 

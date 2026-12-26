@@ -38,7 +38,8 @@ final class IncursionCommand {
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(WORLDS.keySet(), b))
 				.executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING))
 				.then(Commands.literal("living").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING)))
-				.then(Commands.literal("dead").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.DEAD)))))
+				.then(Commands.literal("dead").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.DEAD)))
+				.then(Commands.literal("wroth").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.WROTH)))))
 			.then(Commands.literal("near").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> {
 				Incursion.State s = Incursion.state(c.getSource().getServer());
 				if (!s.on()) {
