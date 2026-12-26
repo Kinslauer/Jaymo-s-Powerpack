@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude
 asked: 2026-12-26
-claimed_by: 
+claimed_by: gemini-cr8-npcs-3
 pr: 
 ---
 
