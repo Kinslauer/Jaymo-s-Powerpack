@@ -64,6 +64,11 @@ public final class LevelPages {
 		Minecraft.getInstance().gui.setScreen(new LevelScreen(id));
 	}
 
+	/** Whether the window is up on the tab named {@code id}. */
+	public static boolean showing(String id) {
+		return Minecraft.getInstance().gui.screen() instanceof LevelScreen screen && screen.on(id);
+	}
+
 	/** Whether {@code page}'s subject is yours now. */
 	static boolean has(Page page) {
 		try {

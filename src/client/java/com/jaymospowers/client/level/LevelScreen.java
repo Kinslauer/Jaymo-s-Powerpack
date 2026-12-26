@@ -127,6 +127,12 @@ public class LevelScreen extends Screen {
 		return LevelPages.first();
 	}
 
+	/** Whether the tab named {@code id} is the one up. */
+	boolean on(String id) {
+		LevelPages.Page page = page();
+		return page != null && page.id().equals(id);
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
