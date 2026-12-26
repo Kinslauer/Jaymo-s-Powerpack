@@ -928,7 +928,7 @@ public final class ZFighterPodTrip {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.7F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 2.0F, 0.6F);
 		trip.phase = Phase.CLIMB;
-		trip.climb = new PodClimb.Flight(pod.getY(), trip.auto, false);
+		trip.climb = new PodClimb.Flight(pod.hull(), pod.getY(), trip.auto, false);
 		return false;
 	}
 
