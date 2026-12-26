@@ -61,7 +61,8 @@ public final class PyreKeeperTests {
 		floor(helper, 8);
 		PyreKeeper keeper = helper.spawn(NightThings.PYRE_KEEPER, new Vec3(4.5, 1, 1.5), EntitySpawnReason.MOB_SUMMONED);
 		LivingEntity body = dummy(helper, new Vec3(4.5, 1, 4.3));
-		Vec3 home = keeper.position(), there = body.position();
+		// (where they are meant to be: whoever comes in on what looks like a roof is put down beside it)
+		Vec3 home = helper.absoluteVec(new Vec3(4.5, 1, 1.5)), there = helper.absoluteVec(new Vec3(4.5, 1, 4.3));
 		keeper.removeFreeWill();
 		var moves = PyreKeeper.Move.values();
 		int[] at = {0, 0}, landed = {0};
@@ -70,12 +71,12 @@ public final class PyreKeeperTests {
 			if (at[0] >= moves.length) {
 				return;
 			}
+			// (it is day here, and it looks for the morning every so many ticks: never one of those)
+			keeper.tickCount = 1;
 			PyreKeeper.Move move = moves[at[0]];
 			if (at[1] == 0) {
 				keeper.snapTo(home.x, home.y, home.z, 0.0F, 0.0F);
 				keeper.act(move.clip, move.ticks);
-				// (never long enough about for morning to take it)
-				keeper.tickCount = 1;
 				body.clearFire();
 				landed[0] = 0;
 				burnt[0] = false;
@@ -112,7 +113,9 @@ public final class PyreKeeperTests {
 		PyreKeeper keeper = helper.spawn(NightThings.PYRE_KEEPER, new Vec3(1.0, 1, 1.0), EntitySpawnReason.MOB_SUMMONED);
 		LivingEntity body = dummy(helper, new Vec3(7.0, 1, 7.0));
 		keeper.removeFreeWill();
-		Vec3 there = body.position(), home = keeper.position();
+		Vec3 there = helper.absoluteVec(new Vec3(7.0, 1, 7.0)), home = helper.absoluteVec(new Vec3(1.0, 1, 1.0));
+		keeper.snapTo(home.x, home.y, home.z, 0.0F, 0.0F);
+		body.snapTo(there.x, there.y, there.z);
 		Set<String> did = new HashSet<>();
 		double[] high = {0.0};
 		boolean[] hit = {false};

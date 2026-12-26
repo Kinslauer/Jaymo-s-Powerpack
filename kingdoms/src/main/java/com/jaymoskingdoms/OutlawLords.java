@@ -62,13 +62,13 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Half beaten</b> ({@link #RAGE}) he calls every man he has and comes on harder.</li>
  * <li>He is lord there once. Dead, he leaves a good blade, and his castle stays empty.</li>
  * </ul>
- * Cost: once every {@link #LOOK_EVERY} ticks those of them who are loaded; every tick only a lord facing someone or fighting.
+ * Cost: once every {@link #LOOK_EVERY} ticks each of his men who is loaded; every tick a loaded lord, who only asks whom he is after.
  */
 public final class OutlawLords {
 	static final String CASTLE = "mohknee_outlaw_castle";
 	/** On the lord, and on his men; the side they fight on. */
 	static final String TAG = "jaymoskingdoms_outlaw_lord", MAN_TAG = "jaymoskingdoms_outlaw_lords_man", SIDE = "outlaw_lord";
-	/** What he is to the entrance films and the trophies, and the name on his bar. */
+	/** What he is to the entrance films, and the name on his bar. */
 	public static final String KIND = "jaymoskingdoms:masterless_lord", TITLE = "boss.jaymoskingdoms.outlaw_lord";
 
 	/** Where they stand, in the castle's own template: him in the upper hall, a man on either side of him, the yard, and the gallery over it. */
@@ -297,6 +297,8 @@ public final class OutlawLords {
 			}
 			return;
 		}
+		// (his next fight begins its own count)
+		SWAPS.remove(lord.getUUID());
 		Facing facing = FACING.get(lord.getUUID());
 		if (facing == null) {
 			if ((now + lord.getId()) % LOOK_EVERY != 0) {

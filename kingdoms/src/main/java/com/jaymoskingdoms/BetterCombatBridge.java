@@ -366,7 +366,8 @@ public final class BetterCombatBridge {
 		return peopleOn() ? measured(weapon) : 0.0;
 	}
 
-	private static double reach(Mob mob, ItemStack weapon) {
+	/** {@link #reach(ItemStack)} in {@code mob}'s hands: one who is always on the core has its reach whatever the switch says. */
+	static double reach(Mob mob, ItemStack weapon) {
 		return peopleOn(mob) ? measured(weapon) : 0.0;
 	}
 
