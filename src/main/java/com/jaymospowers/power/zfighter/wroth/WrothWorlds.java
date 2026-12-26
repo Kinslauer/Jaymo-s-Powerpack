@@ -577,7 +577,7 @@ public final class WrothWorlds {
 	private static void yields(War war, ServerLevel level) {
 		war.yielded = true;
 		war.champion.setHealth(1.0F);
-		war.champion.setInvulnerable(true);
+		war.champion.setPermanentlyInvulnerable(true);
 		war.foes.forEach(f -> {
 			level.sendParticles(ParticleTypes.CLOUD, f.getX(), f.getY() + 1.0, f.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
 			f.discard();
