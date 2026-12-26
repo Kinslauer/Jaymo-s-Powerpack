@@ -1,5 +1,6 @@
 ---
-status: running
+status: in-review
+pr: 4184
 task: cr-5-hit-feel-posture
 branch: codex/cr5-posture
 mods: Powers
@@ -11,3 +12,6 @@ owns:
 ---
 # Hit feel, stagger and posture
 Implement and check the fifth combat rebuild step.
+
+## Done
+PR #4184 adds contact effects, stagger, posture breaks, feather costs, heavy and violet rules, ragdolls and attack buffering switches. Built Kitchen from source, then Powers build and all 242 required game tests passed. First-person feel, sound, low-end visuals and Kitchen recovery not played.

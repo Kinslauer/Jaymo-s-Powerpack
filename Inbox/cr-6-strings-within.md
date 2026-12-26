@@ -29,3 +29,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 ## Notes
 - Old code: `git show 28071447^:src/main/java/com/jaymospowers/combat/strings/StringEngine.java`, for the rules only.
 - Old combo clash was taken out on purpose (12-16). Don't bring it back.
+- 2026-12-25 22:26 Andy asked Codex to take CR-6 next. Reserved for codex-cr6-strings after CR-5 (#4184) merges. Keep blocked until then.
