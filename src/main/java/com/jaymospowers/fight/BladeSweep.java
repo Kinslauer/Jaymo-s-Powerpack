@@ -164,7 +164,7 @@ final class BladeSweep {
 	}
 
 	private static void won(Swing swing) {
-		swing.bonus = WIN_BONUS;
+		swing.bonus *= WIN_BONUS;
 	}
 
 	private static void thrownBack(Swing swing, LivingEntity by) {
@@ -418,7 +418,7 @@ final class BladeSweep {
 	}
 
 	private static void land(LivingEntity owner, LivingEntity target, int part, ItemStack weapon, Runnable blow) {
-		if (part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
+		if (!(owner instanceof com.jaymospowers.core.within.WithinShadow) && part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
 			// (a blunt blow lands on the part too, but takes nothing off)
 			Dismember.cut(owner, target, part, Dismember.blade(weapon) ? Dismember.BLADE_CHANCE : 0.0F, blow);
 		} else {

@@ -24,7 +24,8 @@
   "screen.jaymospowers.string.staff": "Staff",
   "screen.jaymospowers.string.spear": "Spear",
   "screen.jaymospowers.string.polearm": "Polearm",
-  "message.jaymospowers.within.converted": "Updated your %s string to the closest current moves and power keys. Check it at the rack.",
+  "message.jaymospowers.within.converted": "Your %s string now applies to every weapon of this style. Only the first matching string is active. Your other old strings are still saved. Check the moves and power key taps at the rack.",
+  "message.jaymospowers.within.unmapped": "Some old abilities have no matching key. Those slots use a weapon stroke instead.",
   "message.jaymospowers.within.practice": "Use the rack to set your string. Use a pale pad with an empty hand to raise or dismiss a practice partner.",
   "message.jaymospowers.within.draw": "The bout is over."
 }

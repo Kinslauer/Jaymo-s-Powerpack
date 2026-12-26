@@ -17,6 +17,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** One fixed-size row travels out to the rack screen and back. Never accept a weapon or a target from the client. */
 public record WithinEditor(int style, List<Integer> picks, boolean shadow) implements CustomPacketPayload {
+	static boolean enabled() {
+		return FightModules.WITHIN_EDITOR && FightModules.STRINGS;
+	}
+
 	public static final Type<WithinEditor> TYPE = new Type<>(JaymosPowers.id("within_string"));
 	private static final StreamCodec<RegistryFriendlyByteBuf, WithinEditor> CODEC = CustomPacketPayload.codec((packet, buf) -> {
 		buf.writeByte(packet.style);
@@ -45,7 +49,7 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow) imple
 	}
 
 	private static boolean near(ServerPlayer player) {
-		return FightModules.WITHIN_EDITOR && FightModules.STRINGS && player.isAlive() && !player.isSpectator() && Within.inside(player)
+		return enabled() && player.isAlive() && !player.isSpectator() && Within.inside(player)
 			&& player.distanceToSqr(Vec3.atCenterOf(Within.rack(Within.realmAt(player.blockPosition())))) <= 64
 			&& WithinRack.built(player.level(), Within.realmAt(player.blockPosition()));
 	}

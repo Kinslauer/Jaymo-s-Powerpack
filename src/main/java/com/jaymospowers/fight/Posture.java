@@ -1,7 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.stamina.Feathers;
-import java.util.WeakHashMap;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 final class Posture {
 	static final int BREAK_TICKS = 40;
 	static final float CAPACITY = 30;
-	private static final WeakHashMap<LivingEntity, Posture> STANCES = new WeakHashMap<>();
+	private static final Map<LivingEntity, Posture> STANCES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 	private float wear;
 	private int last, brokenUntil;
 

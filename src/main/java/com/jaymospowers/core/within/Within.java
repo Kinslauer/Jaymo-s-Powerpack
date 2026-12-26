@@ -347,7 +347,7 @@ public final class Within {
 	public static void build(ServerLevel within, int realm) {
 		BlockPos c = centre(realm);
 		within.getChunk(c.getX() >> 4, c.getZ() >> 4);
-		if (com.jaymospowers.fight.FightModules.WITHIN_EDITOR) {
+		if (WithinEditor.enabled()) {
 			if (!WithinRack.built(within, realm)) {
 				WithinRack.build(within, realm);
 			}
@@ -379,7 +379,7 @@ public final class Within {
 	 */
 	public static Vec3 arrive(ServerPlayer player, ServerLevel within, int realm, boolean visitor) {
 		build(within, realm);
-		if (com.jaymospowers.fight.FightModules.WITHIN_EDITOR) {
+		if (!visitor && WithinEditor.enabled()) {
 			WithinRack.fill(within, realm, player);
 		}
 		BlockPos c = centre(realm);
@@ -428,7 +428,7 @@ public final class Within {
 		solidify(from, seat);
 		Meditate.standUp(player);
 		Vec3 at = arrive(player, within, realm, host != null);
-		if (com.jaymospowers.fight.FightModules.WITHIN_EDITOR) {
+		if (WithinEditor.enabled()) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.within.practice"));
 		}
 		within.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);

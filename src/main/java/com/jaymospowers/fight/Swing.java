@@ -76,7 +76,7 @@ public final class Swing {
 	boolean landed;
 	boolean lifted;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
-	boolean recoil;
+	boolean recoil, parried, fullPace;
 	/** The blow's share: 1, or more for one that won a clash. */
 	float bonus = 1.0F;
 	ItemStack weapon = ItemStack.EMPTY;
@@ -259,6 +259,7 @@ public final class Swing {
 
 	private void begin(Move next, boolean sprint) {
 		this.beat = 0;
+		this.fullPace = false;
 		this.running = sprint;
 		this.linked = -1;
 		Ripostes.take(this);
@@ -274,6 +275,7 @@ public final class Swing {
 		this.sounded = false;
 		this.landed = false;
 		this.lifted = false;
+		this.parried = false;
 		this.recoil = false;
 		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
 		this.struck.clear();
@@ -284,6 +286,11 @@ public final class Swing {
 
 	/** Out of the stroke into its recovery, jolted ({@code recoil}: a wall, or a clash lost) or not. */
 	void recover(boolean recoil) {
+		recover(recoil, false);
+	}
+
+	void recover(boolean recoil, boolean parried) {
+		this.parried = parried;
 		if (recoil) {
 			this.beat = 0;
 		}
@@ -302,6 +309,7 @@ public final class Swing {
 		this.state = State.IDLE;
 		this.move = null;
 		this.queued = false;
+		this.parried = false;
 		this.recoil = false;
 		this.last = null;
 		this.weapon = ItemStack.EMPTY;
@@ -440,6 +448,9 @@ public final class Swing {
 
 	/** The fighter's speed while it swings ({@code share} of its own; 1 lets it go). */
 	private void pace(double share) {
+		if (this.fullPace) {
+			share = 1.0;
+		}
 		share = 1.0 - (1.0 - share) * this.style.drag;
 		AttributeInstance speed = this.owner.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null) {
@@ -485,7 +496,7 @@ public final class Swing {
 		}
 		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
 		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil, this.running);
+			this.recoil, this.running, this.parried && FightModules.RIPOSTE_CHAINS);
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, phase);
 		}
@@ -507,7 +518,7 @@ public final class Swing {
 	}
 
 	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, and whether it was thrown back. */
-	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running) implements CustomPacketPayload {
+	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried) implements CustomPacketPayload {
 		public static final Type<Phase> TYPE = new Type<>(JaymosPowers.id("swing_phase"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Phase> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
@@ -517,7 +528,8 @@ public final class Swing {
 			buf.writeShort(p.elapsed);
 			buf.writeBoolean(p.recoil);
 			buf.writeBoolean(p.running);
-		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean()));
+			buf.writeBoolean(p.parried);
+		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
 
 		@Override
 		public Type<Phase> type() {

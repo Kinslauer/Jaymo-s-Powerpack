@@ -503,6 +503,11 @@ public final class RigOctoArms {
 			final int needs = Math.max(1, Mth.ceil(TUG_PULLS * grip));
 			player.level().playSound(null, target.getX(), target.getY(0.6), target.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.7F, 1.0F);
 			if (state.tugPulls >= needs && !(target instanceof Player victim && victim.isCreative())) {
+				state.tugPulls = 0;
+				state.tugTarget = -1;
+				if (com.jaymospowers.core.within.WithinShadow.disarmed(target)) {
+					return;
+				}
 				final ItemStack taken = held.copy();
 				target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 				final Vec3 from = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
@@ -512,8 +517,6 @@ public final class RigOctoArms {
 				drop.setPickUpDelay(10);
 				player.level().addFreshEntity(drop);
 				player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8F, 0.6F);
-				state.tugPulls = 0;
-				state.tugTarget = -1;
 			}
 		} else if (!(target instanceof Player) || com.jaymospowers.core.damage.Foes.fighting(player, target)) {
 			// nothing in its hands: dragged closer (a big beast barely moves)

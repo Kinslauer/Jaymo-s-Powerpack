@@ -8,6 +8,23 @@ final class LegacyLinks {
 	private static final Map<Integer, Integer> KEYS = new HashMap<>();
 
 	static {
+		// The old quick techniques tapped G. From Ki Wave on, they charged on V.
+		for (String name : java.util.List.of("ki_blast", "ki_disc", "homing_volley", "solar_flash", "ring_of_orbs", "rising_dome", "ki_rain", "rage_scream",
+			"thunderclap_ki", "aerial_charge", "dragon_rush", "pack_fang", "hammerlock", "skyward_chase", "rift_fist", "sticky_bind", "ki_weapon")) {
+			add(1, "zfighter/" + name);
+		}
+		for (String name : java.util.List.of("ki_wave", "ki_bomb", "drill_beam", "triangle_cannon", "nova_sphere", "eye_beams", "great_breath", "twin_discs", "ring_beam",
+			"purging_beam", "self_destruct")) {
+			add(2, "zfighter/" + name);
+		}
+		for (String form : java.util.List.of("asterion", "billow", "blight", "blur", "bulwark", "cortex", "croaker", "duplex",
+		"fuse", "gnasher", "gorger", "gremlin", "gyre", "hive", "howl", "keen", "knell", "locust", "lumen", "lurk", "marrow", "mirage", "murk",
+		"nadir", "polestar", "prism", "prowl", "pyre", "rime", "rivet", "shade", "skitter", "slipfin", "swathe", "talon", "thornwild", "towerback",
+		"tusk", "wisp", "wyrm")) {
+			for (int key = 0; key < 4; key++) {
+				add(key, "xenoform:" + form + "/ability_" + (key + 1));
+			}
+		}
 		add(2, "arsenal/barrage");
 		add(3, "arsenal/damocles");
 		add(0, "arsenal/rack_swap");

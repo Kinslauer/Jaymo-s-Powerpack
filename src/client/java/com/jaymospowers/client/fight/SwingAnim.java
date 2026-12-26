@@ -176,7 +176,7 @@ public final class SwingAnim {
 		if (!striking && anim.state == phase.state() && anim.move == next && anim.motion == clip && !phase.recoil()) {
 			return;
 		}
-		boolean guarding = anim.guard != null;
+		boolean guarding = anim.guard != null || anim.lowering && tick - anim.blendStart < anim.blendTicks;
 		anim.state = phase.state();
 		anim.move = next;
 		int blend = striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;

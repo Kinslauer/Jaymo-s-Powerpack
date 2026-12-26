@@ -36,6 +36,10 @@ public final class SwingClient {
 		AirFightClient.init();
 		EnemyStepClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> {
+			var local = context.client().player;
+			if (payload.parried() && local != null && payload.id() == local.getId()) {
+				com.jaymospowers.fight.Dodge.predictParry(local);
+			}
 			if (context.client().level != null && context.client().level.getEntity(payload.id()) instanceof com.jaymospowers.core.within.WithinShadow shadow) {
 				WithinShadowRenderer.phase(shadow, payload);
 			} else {

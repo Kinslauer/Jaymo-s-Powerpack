@@ -161,6 +161,9 @@ public final class WebOrganic {
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.8F, 1.4F);
 			return;
 		}
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(target)) {
+			return;
+		}
 		ItemStack taken = target.getItemInHand(hand);
 		target.setItemInHand(hand, ItemStack.EMPTY);
 		if (player.getMainHandItem().isEmpty()) {

@@ -207,7 +207,7 @@ public final class Guard {
 		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
-			if (swing.state == Swing.State.RECOVERY && (Ripostes.locked(this.owner) || !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY)) {
+			if (swing.state == Swing.State.RECOVERY && (swing.parried || !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY)) {
 				swing.stop();
 			} else {
 				want = false;
@@ -329,7 +329,7 @@ public final class Guard {
 		swing.struck.add(this.owner);
 		float power = BladeSweep.power(swing);
 		met(swing.owner, at, parry, power, heavy);
-		swing.recover(true);
+		swing.recover(true, parry);
 		if (parry) {
 			reel(swing.owner);
 		}

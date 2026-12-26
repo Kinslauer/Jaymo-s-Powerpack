@@ -322,6 +322,9 @@ public final class ChronoRapid {
 		if (best == null) {
 			return false;
 		}
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(best)) {
+			return true;
+		}
 		ItemStack weapon = best.getMainHandItem();
 		best.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		SNATCHED.put(player.getUUID(), player.tickCount + SNATCH_GAP);

@@ -47,8 +47,8 @@ public final class Strings {
 	public static int usual(Style style, int place) {
 		int last = style.moves.length - 1;
 		return switch (place) {
-			case A -> 1;
-			case D -> 0;
+			case A -> style == Style.SPEAR ? 2 : 1;
+			case D -> style == Style.SPEAR ? 2 : style == Style.RAPIER ? 1 : 0;
 			case W -> style == Style.RAPIER || style == Style.SPEAR || style == Style.GREATSWORD ? 0 : last;
 			case S -> style == Style.SPEAR ? 1 : last;
 			case FINISH -> last;
@@ -68,6 +68,7 @@ public final class Strings {
 
 	static void start(Swing swing, int direction) {
 		LivingEntity body = swing.owner;
+		swing.fullPace = FightModules.STEERING && direction == S;
 		int slot = place(swing.beat, direction);
 		if (body instanceof ServerPlayer player && FightModules.ABILITY_LINKS) {
 			List<Integer> picks = row(player, swing.style, swing.weapon);
@@ -160,6 +161,9 @@ public final class Strings {
 		List<Integer> converted = convert(style, old);
 		save(player, style, converted);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.within.converted", weapon.getHoverName()));
+		if (old.stream().limit(PLACES).anyMatch(pick -> pick >= 0x20000000 && LegacyLinks.key(pick) == NONE)) {
+			player.sendSystemMessage(Component.translatable("message.jaymospowers.within.unmapped"));
+		}
 		return converted;
 	}
 

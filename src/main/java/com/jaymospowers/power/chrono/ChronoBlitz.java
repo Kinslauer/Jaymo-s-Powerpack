@@ -61,6 +61,9 @@ final class ChronoBlitz {
 		if (held.isEmpty() || !(target.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(target)) {
+			return;
+		}
 		target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		ItemEntity item = target.spawnAtLocation(level, held, target.getBbHeight() * 0.5F);
 		if (item != null) {

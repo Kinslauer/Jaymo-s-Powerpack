@@ -249,7 +249,7 @@ public final class WithinRack {
 
 	/** {@code player} used the rack at {@code pos}: the string on the peg nearest the click opens in the editor. */
 	static void used(ServerPlayer player, ServerLevel level, BlockPos pos, BlockHitResult hit) {
-		if (!com.jaymospowers.fight.FightModules.WITHIN_EDITOR || !Within.inside(player)) {
+		if (!WithinEditor.enabled() || !Within.inside(player)) {
 			return;
 		}
 		int realm = Within.realmAt(pos);
@@ -263,8 +263,10 @@ public final class WithinRack {
 		List<String> mine = kinds(player);
 		String kind = shown != null && slot < shown.size() ? shown.get(slot) : null;
 		if (shown == null || !mine.equals(shown.stream().filter(java.util.Objects::nonNull).toList())) {
-			// what hangs isn't what this player can use (a guest, or something new learnt): their own go up first
-			fill(level, realm, player);
+			// Guests edit their own strings without changing the host's display.
+			if (Within.realm(player) == realm) {
+				fill(level, realm, player);
+			}
 			kind = slot < mine.size() ? mine.get(slot) : null;
 		}
 		level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.6F, 1.1F);

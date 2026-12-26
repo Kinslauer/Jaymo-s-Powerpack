@@ -36,6 +36,10 @@ public final class WithinPractice {
 
 	private static final Map<Bout, WithinShadow> LIVE = new HashMap<>();
 
+	public interface Mitigation {
+		float jaymospowers$practiceDamage(net.minecraft.world.damagesource.DamageSource source, float amount);
+	}
+
 	static void init() {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("within_shadow"));
 		SHADOW = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
@@ -47,11 +51,19 @@ public final class WithinPractice {
 				if (!(target instanceof ServerPlayer player) || !player.getUUID().equals(shadow.partner)) {
 					return false;
 				}
-				if (damage >= player.getHealth()) {
-					shadow.discard();
-					player.sendOverlayMessage(Component.translatable("message.jaymospowers.within.draw"));
-					return false;
-				}
+				// Score against a separate pool. Calling hurtArmor or applying the hit would leave real wear and wounds.
+				float armoured = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(player, damage, source,
+					player.getArmorValue(), (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
+				float resisted = ((Mitigation) player).jaymospowers$practiceDamage(source, armoured);
+				shadow.score(player, com.jaymospowers.core.wounds.PlayerToughness.felt(player, source, resisted));
+				return false;
+			}
+			return true;
+		});
+		ServerLivingEntityEvents.ALLOW_DEATH.register((target, source, damage) -> {
+			if (target instanceof WithinShadow shadow) {
+				shadow.finish();
+				return false;
 			}
 			return true;
 		});
@@ -59,7 +71,7 @@ public final class WithinPractice {
 		ServerTickEvents.END_SERVER_TICK.register(WithinPractice::tick);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockPos pos = hit.getBlockPos();
-			if (!FightModules.WITHIN_EDITOR || !FightModules.SWINGS || hand != InteractionHand.MAIN_HAND || player.isSpectator()
+			if (!WithinEditor.enabled() || !FightModules.SWINGS || hand != InteractionHand.MAIN_HAND || player.isSpectator()
 				|| !player.getMainHandItem().isEmpty() || !Within.inside(player) || !level.getBlockState(pos).is(Blocks.CHISELED_QUARTZ_BLOCK)) {
 				return InteractionResult.PASS;
 			}
@@ -85,13 +97,13 @@ public final class WithinPractice {
 		Bout bout = new Bout(player.getUUID(), pad);
 		WithinShadow old = LIVE.remove(bout);
 		if (old != null) {
-			old.discard();
+			old.finish();
 			if (pad >= 0) {
 				return;
 			}
 		}
 		WithinShadow shadow = new WithinShadow(SHADOW, player.level());
-		shadow.partner = player.getUUID();
+		shadow.partner(player);
 		shadow.snapTo(at.x, at.y, at.z, 90, 0);
 		shadow.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon.getItem()));
 		if (player.level().addFreshEntity(shadow)) {
@@ -108,7 +120,7 @@ public final class WithinPractice {
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey().player());
 			if (player == null || player.level() != shadow.level() || !Within.inside(player) || !player.isAlive() || !shadow.isAlive()
 				|| player.distanceToSqr(shadow) > 32 * 32 || Style.of(shadow.getMainHandItem()) == null) {
-				shadow.discard();
+				shadow.finish();
 				return true;
 			}
 			if (entry.getKey().pad() >= 0) {
@@ -128,10 +140,14 @@ public final class WithinPractice {
 			shadow.setYRot(yaw);
 			shadow.setYHeadRot(yaw);
 			shadow.yBodyRot = yaw;
-			if (delta.lengthSqr() <= 2.2 * 2.2) {
+			double stop = shadow.stoppingDistance();
+			if (delta.lengthSqr() <= stop * stop) {
 				shadow.getNavigation().stop();
-				Swing.practice(shadow, player);
+				if (++shadow.facingTicks >= 3) {
+					Swing.practice(shadow, player);
+				}
 			} else if (entry.getKey().pad() < 0 && shadow.tickCount % 5 == 0) {
+				shadow.facingTicks = 0;
 				shadow.getNavigation().moveTo(player, 1);
 			}
 			return false;

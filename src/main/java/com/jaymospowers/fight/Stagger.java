@@ -1,10 +1,13 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.core.Dismember;
+import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.wounds.BodyPlan;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
-import java.util.WeakHashMap;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -12,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class Stagger {
 	// The same per-fighter clock as Swing and Guard, including when a test advances a bout by hand.
-	private static final WeakHashMap<LivingEntity, Integer> REEL = new WeakHashMap<>();
+	private static final Map<LivingEntity, Integer> REEL = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
 	static boolean reeling(LivingEntity body) {
 		// Dodge checks eligibility on both sides. Only the server owns the combat timers.
@@ -24,6 +27,10 @@ final class Stagger {
 
 	static void hit(Swing swing, LivingEntity body, int part) {
 		if (!body.isAlive()) {
+			return;
+		}
+		if (swing.beat == 4 && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner)) {
+			Tripped.clear(body);
 			return;
 		}
 		if (Posture.broken(body)) {
@@ -62,6 +69,22 @@ final class Stagger {
 		} else if (FightModules.STAGGER && !Tripped.knockDown(body, Posture.BREAK_TICKS)) {
 			DarktideStatus.stun(body, Posture.BREAK_TICKS);
 		}
+	}
+
+	// Keep the former heavy blow scale for a decisive Might advantage.
+	private static int might(LivingEntity body) {
+		if (body instanceof ServerPlayer player) {
+			int might = KingdomsCompat.might(player);
+			return might >= 0 ? might : Math.min(100, KitchenCompat.brawn(player) * 25);
+		}
+		if (!(body instanceof Mob mob)) {
+			return 25;
+		}
+		if (BodyPlan.of(mob) == BodyPlan.HUMANOID) {
+			return KingdomsCompat.call("NpcMight", "might", new Class<?>[] {Mob.class}, null, mob) instanceof Integer value ? value : 25;
+		}
+		return mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
+			? Math.clamp(Math.round((float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 6), 0, 100) : 0;
 	}
 
 	private static boolean limp(LivingEntity body, LivingEntity attacker) {

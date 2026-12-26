@@ -2,7 +2,7 @@ package com.jaymospowers.fight;
 
 import com.jaymospowers.stamina.Feathers;
 import java.util.UUID;
-import java.util.WeakHashMap;
+import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -11,11 +11,27 @@ final class Ripostes {
 	private record Answer(UUID opponent, int depth, int until) {
 	}
 
-	private static final WeakHashMap<LivingEntity, Answer> ANSWERS = new WeakHashMap<>();
-	private static final WeakHashMap<LivingEntity, Integer> LOCKED = new WeakHashMap<>();
+	private static final Map<LivingEntity, Answer> ANSWERS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+	private static final Map<LivingEntity, Integer> LOCKED = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+	private static java.lang.ref.WeakReference<LivingEntity> predicted = new java.lang.ref.WeakReference<>(null);
+	private static int predictedUntil;
+
+	static void predict(LivingEntity player) {
+		predicted = new java.lang.ref.WeakReference<>(player);
+		predictedUntil = player.tickCount + Guard.PARRY_TICKS;
+	}
 
 	static boolean locked(LivingEntity owner) {
-		return FightModules.RIPOSTE_CHAINS && !owner.level().isClientSide() && owner.tickCount < LOCKED.getOrDefault(owner, 0);
+		if (owner.level().isClientSide()) {
+			return owner == predicted.get() && owner.tickCount < predictedUntil;
+		}
+		Integer until = LOCKED.get(owner);
+		if (until != null && owner.tickCount >= until) {
+			LOCKED.remove(owner);
+			return false;
+		}
+		return FightModules.RIPOSTE_CHAINS && until != null;
 	}
 
 	static boolean ready(LivingEntity owner) {
