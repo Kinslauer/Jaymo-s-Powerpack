@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 08:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 08:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4217 The lost Wayfarer, out in the dark (Powers, Kingdoms, 2026-12-26)
 - [ ] #4215 A ship you walk around in, out in deep space (Powers, Kingdoms, 2026-12-26)
 - [ ] #4214 Other people's ships (space travel, part 7) (Powers, Kingdoms, 2026-12-26)
 - [ ] #4213 The Dart and the Mule, power points, and ships that come apart (space travel, part 6) (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
 - [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
 - [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
-- [ ] #4136 each summoned spirit has a body of its own (Kingdoms, 2026-12-25)
-- …and 1637 older ones.
+- …and 1638 older ones.
 
 ## Health
 
