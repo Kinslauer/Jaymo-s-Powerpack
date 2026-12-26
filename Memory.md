@@ -1854,3 +1854,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Yellow sweeps handled the core's violet attacks, leaving Andy to tune chances, reactions, wind-ups, and red damage.
 - 2026-12-26 cr-8-npcs-rest: PR #4236 was merged into the master branch.
 - 2026-12-26 cr-8-npcs-rest: The task status shifted from in-review to done.
+- 2026-12-26 ck-7-warlord-oni: The hold on task ck-7 is over after merging ck-6 and CR-8.
+- 2026-12-26 ck-7-warlord-oni: Andy builds the feature on branch claude/ck-7-warlord-oni.
