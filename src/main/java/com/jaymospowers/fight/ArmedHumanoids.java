@@ -9,6 +9,7 @@ import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
 import java.util.Map;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 
 /** Both goal and brain fighters keep vanilla pursuit, sight and cooldown. */
@@ -30,6 +30,10 @@ public final class ArmedHumanoids {
 	/** The share of {@link #reach} a stroke covers from any side: a brain fighter walks in to here. */
 	private static final double SURE = 0.6;
 	private static final int WITHER_TICKS = 200;
+	/** How far a person turns to their foe in a tick of a stroke's wind-up (degrees). */
+	private static final float TURN = 20.0F;
+	/** How fast a person steps in, as MCA's guards walk at a foe. */
+	private static final float PERSON_WALK = 0.75F;
 	static final int REST = 8;
 	private static final Map<Mob, Integer> NEXT = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
@@ -173,6 +177,28 @@ public final class ArmedHumanoids {
 		return target.isAlive() && mob.distanceToSqr(target) <= range * range;
 	}
 
+	/** A person winding up squares to their foe, whatever their brain has them look at: the blade follows the body. */
+	static void face(Mob mob) {
+		Order order = ORDERS.get(mob);
+		LivingEntity target = order == null ? null : order.foe.get();
+		if (target == null || !peopleEnabled()) {
+			return;
+		}
+		double x = target.getX() - mob.getX(), z = target.getZ() - mob.getZ();
+		if (x * x + z * z < 1.0E-4) {
+			return;
+		}
+		float yaw = Mth.approachDegrees(mob.yBodyRot, (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F, TURN);
+		mob.setYRot(yaw);
+		mob.setYBodyRot(yaw);
+		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+	}
+
+	/** Whether {@code mob} has no stroke under way and has rested from its last. */
+	public static boolean rested(Mob mob) {
+		return !Swing.busy(mob) && mob.tickCount >= NEXT.getOrDefault(mob, 0);
+	}
+
 	static void recovered(Mob mob) {
 		NEXT.put(mob, mob.tickCount + REST);
 	}
@@ -186,11 +212,8 @@ public final class ArmedHumanoids {
 			release(mob);
 			return false;
 		}
-		if (Swing.busy(mob)) {
-			return false;
-		}
 		double start = reach(mob);
-		if (!ready || mob.tickCount < NEXT.getOrDefault(mob, 0)
+		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0)
 			|| mob.distanceToSqr(target) > start * start || !mob.getSensing().hasLineOfSight(target)) {
 			Guard.hold(mob, true, GuardStance.MIDDLE);
 			return false;
@@ -214,8 +237,9 @@ public final class ArmedHumanoids {
 		double sure = reach(mob) * SURE;
 		if ((mob.isWithinMeleeAttackRange(target) || ordered(mob) && close(mob, target))
 			&& mob.distanceToSqr(target) > sure * sure && mob.getSensing().hasLineOfSight(target)) {
-			float speed = mob instanceof Villager ? 0.75F : 1.0F;
-			mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(target, false), speed, 0));
+			// (a person stops a step off: one who walks right onto the foe swings past them)
+			boolean person = ordered(mob);
+			mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(target, false), person ? PERSON_WALK : 1.0F, person ? 1 : 0));
 		}
 	}
 

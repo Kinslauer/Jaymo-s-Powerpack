@@ -304,11 +304,6 @@ public final class Blows {
 			&& mob.fallDistance > 0.0 && !mob.isInWater() && !mob.onClimbable() && !mob.hasEffect(MobEffects.BLINDNESS) && heavy(mob.getMainHandItem());
 	}
 
-	/** Forward core stroke damage through Kingdoms' blow hook (records timing for spacing and applies falling crits). */
-	public static float coreDamage(Mob mob, float damage) {
-		return dealt(mob, damage);
-	}
-
 	/** (from {@code MobBlowMixin}, as {@code Mob.doHurtTarget} strikes) The blow's damage: a falling one is a critical. */
 	public static float dealt(Mob mob, float damage) {
 		if (!(mob.level() instanceof ServerLevel level)) {

@@ -771,7 +771,7 @@ public final class Crewmen {
 		// (0.7.283) with Better Combat, a blade (or fists) at arm's length swings as every fighter's does (MobCombat): its
 		// move's animation and glint; a punch or cut for anything it doesn't know, or a foe just past the move's reach
 		// (crews keep to their deck paths and don't always step in)
-		if (d <= REACH + foe.getBbWidth() * 0.5 && com.jaymoskingdoms.BetterCombatBridge.fight(mob, foe, true)) {
+		if (BetterCombatBridge.fightStanding(mob, foe)) {
 			return;
 		}
 		if (MobCombat.ENABLED && d <= REACH + foe.getBbWidth() * 0.5) {

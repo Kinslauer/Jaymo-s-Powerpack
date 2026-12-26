@@ -237,6 +237,9 @@ public final class Adventurers {
 			v.getNavigation().moveTo(foe, RUN);
 			return;
 		}
+		if (BetterCombatBridge.fight(v, foe, true)) {
+			return;
+		}
 		if (now >= BLOWS.getOrDefault(v.getUUID(), 0L)) {
 			BLOWS.put(v.getUUID(), now + BLOW_EVERY);
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

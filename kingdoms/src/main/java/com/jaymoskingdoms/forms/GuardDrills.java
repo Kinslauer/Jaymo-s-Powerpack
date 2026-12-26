@@ -282,16 +282,21 @@ public final class GuardDrills {
 		if (justSparred(a, b) || com.jaymoskingdoms.TrainingPartners.training(a, b)) {
 			return true;
 		}
-		return activeSpar(a, b);
+		return drill(a, b, false);
 	}
 
-	public static boolean activeSpar(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
+	/** Whether {@code a} and {@code b} trade blows in a drill right now: a spar, or Ten Parries. */
+	public static boolean fighting(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
+		return drill(a, b, true);
+	}
+
+	private static boolean drill(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b, boolean parries) {
 		if (RUNS.isEmpty()) {
 			return false;
 		}
 		for (Map.Entry<UUID, Run> e : RUNS.entrySet()) {
 			Run run = e.getValue();
-			if (run.kind == Kind.SPAR && (a.getUUID().equals(e.getKey()) && b.getUUID().equals(run.guard)
+			if ((run.kind == Kind.SPAR || parries && run.kind == Kind.PARRIES) && (a.getUUID().equals(e.getKey()) && b.getUUID().equals(run.guard)
 				|| b.getUUID().equals(e.getKey()) && a.getUUID().equals(run.guard))) {
 				return true;
 			}
@@ -649,10 +654,11 @@ public final class GuardDrills {
 		}
 		guard.getNavigation().stop();
 		if (now >= run.nextBlow) {
-			run.nextBlow = now + PARRY_EVERY;
-			if (player.isBlocking() || player.getHealth() > PARRY_SAFE) {
-				strike(level, guard, player, PARRY_HARM);
+			if (!(player.isBlocking() || player.getHealth() > PARRY_SAFE) || strike(level, guard, player, PARRY_HARM)) {
+				run.nextBlow = now + PARRY_EVERY;
 			}
+		} else {
+			com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, false, PARRY_HARM);
 		}
 	}
 
@@ -696,19 +702,21 @@ public final class GuardDrills {
 			}
 		}
 		if (now < run.nextBlow) {
-			com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, false);
-		} else {
+			com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, false, SPAR_HARM);
+		} else if (strike(level, guard, player, SPAR_HARM)) {
 			run.nextBlow = now + SPAR_EVERY;
-			strike(level, guard, player, SPAR_HARM);
 		}
 	}
 
-	private static void strike(ServerLevel level, PathfinderMob guard, ServerPlayer player, float harm) {
-		if (com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, true)) {
-			return;
+	/** One blow. False if it's still to come: with Powers' strokes, one resting from the last or a step too far off. */
+	private static boolean strike(ServerLevel level, PathfinderMob guard, ServerPlayer player, float harm) {
+		boolean was = com.jaymoskingdoms.PowersCompat.striking(guard);
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, true, harm)) {
+			return !was && com.jaymoskingdoms.PowersCompat.striking(guard);
 		}
 		guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.hurtServer(level, level.damageSources().mobAttack(guard), harm);
+		return true;
 	}
 
 	// ---- damage ------------------------------------------------------------------------------------------------------

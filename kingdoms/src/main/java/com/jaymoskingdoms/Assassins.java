@@ -871,7 +871,7 @@ final class Assassins {
 			return;
 		}
 		a.getNavigation().stop();
-		if (BetterCombatBridge.fight(a, victim, a.tickCount % 20 == 0)) {
+		if (BetterCombatBridge.fight(a, victim, true)) {
 			return;
 		}
 		if (a.tickCount % 20 == 0) {

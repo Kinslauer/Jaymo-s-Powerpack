@@ -1,4 +1,6 @@
 # Armed people
-- Replaced the names-only `BetterCombatBridge` with cached calls to Powers' shared combat core for both melee orders and weapon queries (style, heavy, two-handed, reach), falling back cleanly without Powers or on an older Powers.
-- Routed Kingdoms' people (MCA guards, Folk soldiers, bandits, ronin, patrols, monks, duellists, Hollow Captains, and scripted bouts) through the one shared `ArmedHumanoids` path when `armed_people` is enabled in Powers, keeping shields, dodges, on-hit hooks, and every Kingdoms sparing rule (friendly fire, hiring and employer parties, captives, chains, ransom, downed, turn-taking, holding back, chivalry, duels, and friendly bouts) enforced through contact.
+- With `armed_people` on in Powers (it's off to begin with), Kingdoms' people fight with Powers' weapon strokes: town guards, soldiers, bandits, ronin, assassins, Banes, captains, crews, road traders and adventurers swing, guard, parry and clash with the blade you see.
+- Duels, guard drills, Ten Parries, Valor spars and lessons are fought that way too, and keep their own harm and pace whatever weapon is held.
+- Who may hurt whom is asked until the blade lands: friends, hirers and their party, captives, the bound, the downed and those held for ransom are spared, and a stroke stops if that changes.
+- With it off, people and every rule about a weapon are as they were. Fixed blows stay as they were either way (a mugging, an arrest, a flogging, an assassin's stab, a captive's fair fight, a hunter's kill, a free blow at one who turns away), and a second blade in the off hand isn't swung on Powers' strokes yet.
 - Not played in a client.

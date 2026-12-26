@@ -298,7 +298,7 @@ public final class Duellists {
 			return;
 		}
 		float share = WeaponForms.experienced(mob) ? FLINCH_VETERAN_SHARE : FLINCH_SHARE;
-		if (!Blows.twoHanded(player.getMainHandItem()) && taken < mob.getMaxHealth() * share) {
+		if (!Boolean.TRUE.equals(BetterCombatBridge.twoHanded(player.getMainHandItem())) && taken < mob.getMaxHealth() * share) {
 			return;
 		}
 		MobCombat.checkBlow(mob);

@@ -258,6 +258,9 @@ public final class CastOut {
 				}
 				m.getLookControl().setLookAt(player);
 				if (d <= REACH) {
+					if (BetterCombatBridge.fight(m, player, true, ARMED)) {
+						continue;
+					}
 					if (now >= NEXT_BLOW.getOrDefault(m.getUUID(), 0L)) {
 						NEXT_BLOW.put(m.getUUID(), now + BLOW_TICKS);
 						m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

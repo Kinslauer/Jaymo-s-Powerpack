@@ -1,5 +1,5 @@
 # Armed people
-- Added the `armed_people` switch (off by default in `fight.properties`) so MCA villagers and Kingdoms people can fight on the shared weapon-stroke core with swings, blocks, parries, clashes, no mob weapon wear, and shared brain walk-in to blade reach.
-- Swept blades and guards on MCA villagers scale with each villager's visual width and height, and MCA layered skin/clothing/armour models follow the active clip pose.
-- Orders and target rules stay live through wind-up, guard, clash, and contact, with cached compat calls for Kingdoms' blow damage, on-hit hooks, and combat vetoes.
+- Added the `armed_people` switch (off to begin with, in `fight.properties`): MCA villagers and Kingdoms people fight with the same weapon strokes as you, with guards, parries and clashes, and their weapons don't wear.
+- They step in to where their blade reaches, stop short of walking onto you, and turn to face you as they wind up.
+- Blades and guards fit each MCA villager's height and width, and their skin, clothes and armour follow the stroke.
 - Not played in a client.

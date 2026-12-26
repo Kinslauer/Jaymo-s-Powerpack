@@ -861,7 +861,7 @@ public final class HollowCaptains {
 				return;
 			}
 		mob.getNavigation().stop();
-		if (BetterCombatBridge.fight(mob, foe, mob.tickCount % MELEE_EVERY == 0)) {
+		if (BetterCombatBridge.fight(mob, foe, true)) {
 			return;
 		}
 		if (mob.tickCount % MELEE_EVERY == 0) {

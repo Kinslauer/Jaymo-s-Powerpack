@@ -448,7 +448,7 @@ public final class AwakenedStrangers {
 		mob.getLookControl().setLookAt(quarry, 30.0F, 30.0F);
 		if (mob.distanceTo(quarry) > REACH) {
 			mob.getNavigation().moveTo(quarry, 1.1);
-		} else if (mob.tickCount % BLOW_EVERY < 10) {
+		} else if (mob.tickCount % BLOW_EVERY < 10 || BetterCombatBridge.nearby(mob)) {
 			mob.getNavigation().stop();
 			if (BetterCombatBridge.fight(mob, quarry, true)) {
 				return;

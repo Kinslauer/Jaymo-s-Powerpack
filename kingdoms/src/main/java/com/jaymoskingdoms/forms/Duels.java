@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.forms;
 
+import com.jaymoskingdoms.BetterCombatBridge;
 import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -129,6 +130,8 @@ public final class Duels {
 		final @Nullable Consumer<Outcome> done;
 		long nextBlow;
 		int blows;
+		/** Whether this beat has had its chance to be a form of their school. */
+		boolean formTried;
 		/** What each blow does, and how long between them (ticks). */
 		float harm;
 		int pace = STRIKE_EVERY;
@@ -499,20 +502,36 @@ public final class Duels {
 		}
 		foe.getNavigation().stop();
 		if (now < duel.nextBlow) {
-			com.jaymoskingdoms.BetterCombatBridge.fight(foe, player, false);
+			BetterCombatBridge.fight(foe, player, false, duel.harm);
 			return;
 		}
-		// (the school's style sets the rhythm: a wild one is quick and tires, Styles)
-		duel.nextBlow = now + Math.round(duel.pace * Styles.tempo(duel.school, duel.blows));
-		duel.blows++;
-		if (com.jaymoskingdoms.BetterCombatBridge.fight(foe, player, true)) {
+		boolean core = BetterCombatBridge.nearby(foe);
+		if (core && !BetterCombatBridge.rested(foe)) {
+			// (Powers' strokes: this beat's blow comes once the last is recovered from)
+			BetterCombatBridge.fight(foe, player, false, duel.harm);
 			return;
 		}
-		if (level.getRandom().nextFloat() < FORM_CHANCE && SchooledGuards.showForm(level, foe, player, true)) {
+		if (!duel.formTried && level.getRandom().nextFloat() < FORM_CHANCE && SchooledGuards.showForm(level, foe, player, true)) {
+			beat(duel, now);
 			return;
 		}
+		duel.formTried = true;
+		if (BetterCombatBridge.fight(foe, player, true, duel.harm)) {
+			if (PowersCompat.striking(foe)) {
+				beat(duel, now);
+			}
+			return;
+		}
+		beat(duel, now);
 		foe.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.hurtServer(level, level.damageSources().mobAttack(foe), duel.harm);
+	}
+
+	/** A blow of theirs is thrown: when the next is due (the school's style sets the rhythm: a wild one is quick and tires, Styles). */
+	private static void beat(Duel duel, long now) {
+		duel.nextBlow = now + Math.round(duel.pace * Styles.tempo(duel.school, duel.blows));
+		duel.blows++;
+		duel.formTried = false;
 	}
 
 	// ---- damage ------------------------------------------------------------------------------------------------------

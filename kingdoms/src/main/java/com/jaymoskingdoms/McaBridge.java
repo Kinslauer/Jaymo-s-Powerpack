@@ -3146,7 +3146,7 @@ final class McaBridge {
 		}
 		v.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		if (PowersCompat.armedFighter(v)) {
-			BetterCombatBridge.fight(v, player, !PowersCompat.striking(v) && !NpcDodge.incoming(player, v, 0));
+			BetterCombatBridge.fight(v, player, BetterCombatBridge.rested(v));
 			return;
 		}
 		// Share the swing and recovery with McaMeleeSwingMixin, even when both try on the same tick.

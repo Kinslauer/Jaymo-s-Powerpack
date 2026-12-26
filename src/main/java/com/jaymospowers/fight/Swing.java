@@ -449,6 +449,9 @@ public final class Swing {
 				return;
 			}
 			if (elapsed < this.move.liveFrom()) {
+				if (this.owner instanceof net.minecraft.world.entity.Mob mob) {
+					ArmedHumanoids.face(mob);
+				}
 				pace(this.running && elapsed < 6 ? 1.0 : WINDUP_PACE);
 			} else if (this.move.live(elapsed)) {
 				pace(LIVE_PACE);

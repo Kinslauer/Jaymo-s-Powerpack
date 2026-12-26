@@ -983,7 +983,7 @@ public final class Banes {
 			return;
 		}
 		a.getNavigation().stop();
-		if (BetterCombatBridge.fight(a, foe, a.tickCount % SWING_TICKS == 0)) {
+		if (BetterCombatBridge.fight(a, foe, true)) {
 			return;
 		}
 		if (a.tickCount % SWING_TICKS == 0) {

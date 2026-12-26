@@ -736,7 +736,7 @@ public final class TrainingPartners {
 			// (Andy's Kingdom Come pick t1) kept watching the whole session, so they coach your blows too, even just blocking
 			watch(player, mob);
 		}
-		boolean swinging = MobCombat.swinging(mob);
+		boolean swinging = MobCombat.swinging(mob) || PowersCompat.striking(mob);
 		if (mob.distanceTo(player) > REACH) {
 			if (!swinging) {
 				mob.getNavigation().moveTo(player, CLOSE_SPEED);
@@ -751,12 +751,14 @@ public final class TrainingPartners {
 		mob.setAggressive(true);
 		long now = level.getGameTime();
 		if (swinging || now < s.nextBlow) {
+			// (with Powers' strokes, stepping in and guarding between two)
+			BetterCombatBridge.fight(mob, player, false);
 			return;
 		}
 		watch(player, mob);
 		s.redCounted = false;
 		blow(level, mob, player);
-		if (MobCombat.swinging(mob)) {
+		if (MobCombat.swinging(mob) || PowersCompat.striking(mob)) {
 			s.nextBlow = now + MobCombat.swingTicks(mob);
 		}
 	}

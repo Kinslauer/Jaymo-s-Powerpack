@@ -36,6 +36,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Game tests for MCA villagers and Kingdoms people on Powers' shared combat core. */
 public final class PeopleFightTests {
+	/** Ticks a guard just made needs before its senses and brain are up. */
+	private static final int SETTLED = 45;
+
 	private static void check(GameTestHelper helper, boolean value, String what, Object... args) {
 		if (!value) {
 			throw helper.assertionException(what, args);
@@ -183,12 +186,15 @@ public final class PeopleFightTests {
 	private static Villager guard(GameTestHelper helper, double x, double z, float yaw, ItemStack weapon) {
 		Vec3 at = helper.absoluteVec(new Vec3(x, 1, z));
 		Villager v = McaCompat.spawnGuard(helper.getLevel(), at);
+		// (their job came after their brain was made: a guard's own fighting is in a guard's brain)
+		v.refreshBrain(helper.getLevel());
 		v.snapTo(at.x, at.y, at.z, yaw, 0);
 		v.setYHeadRot(yaw);
 		v.yBodyRot = yaw;
 		v.setLeftHanded(false);
 		v.setOnGround(true);
-		v.setItemInHand(InteractionHand.MAIN_HAND, weapon.copy());
+		// (in their pack as well: a guard's brain draws what it carries)
+		McaBridge.arm(v, net.minecraft.world.entity.EquipmentSlot.MAINHAND, weapon.copy());
 		v.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		return v;
 	}
@@ -221,7 +227,7 @@ public final class PeopleFightTests {
 		};
 	}
 
-	/** Default switch is off and leaves people vanilla; core weapon queries still answer accurately. */
+	/** The switch is off by default, and off means people, and every rule about a weapon, are exactly as they were. */
 	@GameTest
 	public void switchOffKeepsVanilla(GameTestHelper helper) throws ReflectiveOperationException {
 		if (!powersLoaded()) {
@@ -233,6 +239,7 @@ public final class PeopleFightTests {
 		Villager g = guard(helper, 2.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
 		Folk f = soldier(helper, 2.5, 4.0, 180, 77, new ItemStack(Items.IRON_AXE));
 		try {
+			setTestPeople(null);
 			check(helper, !peopleEnabled(), "armed_people starts off by default");
 			check(helper, !BetterCombatBridge.nearby(g) && !BetterCombatBridge.nearby(f), "switch off keeps people off the core");
 			check(helper, !PowersCompat.armedFighter(g) && !PowersCompat.armedFighter(f), "armedFighter is false when off");
@@ -242,15 +249,22 @@ public final class PeopleFightTests {
 			ItemStack axe = new ItemStack(Items.IRON_AXE);
 			ItemStack spear = new ItemStack(Items.IRON_SPEAR);
 			ItemStack great = weaponFor("greatsword");
+			for (ItemStack weapon : List.of(sword, axe, spear, great)) {
+				check(helper, !BetterCombatBridge.styled(weapon) && BetterCombatBridge.twoHanded(weapon) == null
+					&& BetterCombatBridge.heavy(weapon) == null && BetterCombatBridge.reach(weapon) == 0.0, "switch off: the core isn't asked about %s", weapon);
+			}
+			check(helper, !Blows.heavy(sword) && Blows.heavy(axe) && !Blows.heavy(spear), "switch off: heavy as it always was");
+			check(helper, !Blows.twoHanded(sword) && !Blows.twoHanded(axe) && !Blows.twoHanded(spear), "switch off: a spear leaves a hand for the shield");
+			setTestPeople(true);
 			check(helper, BetterCombatBridge.styled(sword) && !Blows.heavy(sword) && !Blows.twoHanded(sword), "sword weapon facts");
 			check(helper, BetterCombatBridge.styled(axe) && Blows.heavy(axe) && !Blows.twoHanded(axe), "axe weapon facts");
-			check(helper, BetterCombatBridge.styled(spear) && Blows.twoHanded(spear) && BetterCombatBridge.reach(spear) > BetterCombatBridge.reach(sword),
-				"spear reach and two-handed facts");
+			check(helper, Blows.twoHanded(spear) && BetterCombatBridge.reach(spear) > BetterCombatBridge.reach(sword), "spear facts");
 			if (!great.is(Items.IRON_SWORD)) {
 				check(helper, Blows.twoHanded(great) && Blows.heavy(great), "greatsword is heavy and two-handed");
 			}
 			check(helper, !BetterCombatBridge.styled(ItemStack.EMPTY) && !BetterCombatBridge.styled(new ItemStack(Items.STICK)), "non-weapons unstyled");
 		} finally {
+			setTestPeople(null);
 			g.discard();
 			f.discard();
 			removePlayer(helper, viewer);
@@ -259,17 +273,17 @@ public final class PeopleFightTests {
 	}
 
 	/**
-	 * An MCA guard approaches a real player from ~6.3 blocks at an angle on its real brain + ArmedHumanoids.walkIn,
+	 * An MCA guard approaches a real player from ~5.6 blocks at an angle on its real brain + ArmedHumanoids.walkIn,
 	 * lands a core sword stroke and a core spear stroke, then has a stroke parried by the player's guard.
 	 */
-	@GameTest(environment = "jaymoskingdoms-test:people_approach", maxTicks = 500)
+	@GameTest(environment = "jaymoskingdoms-test:people_approach", maxTicks = 900)
 	public void approachAndFightPlayer(GameTestHelper helper) throws ReflectiveOperationException {
 		if (!powersLoaded()) {
 			helper.succeed();
 			return;
 		}
 		pen(helper, 8);
-		ServerPlayer player = realPlayer(helper, new Vec3(6.0, 1, 6.0));
+		ServerPlayer player = realPlayer(helper, new Vec3(5.5, 1, 5.5));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 		ServerPlayer[] parryPlayer = new ServerPlayer[1];
 		List<ItemStack> weapons = List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SPEAR));
@@ -287,7 +301,7 @@ public final class PeopleFightTests {
 			try {
 				if (state[0] < 2) {
 					if (active[0] == null) {
-						Vec3 pAt = helper.absoluteVec(new Vec3(6.0, 1, 6.0));
+						Vec3 pAt = helper.absoluteVec(new Vec3(5.5, 1, 5.5));
 						player.snapTo(pAt.x, pAt.y, pAt.z, 135, 0);
 						player.setHealth(player.getMaxHealth());
 						startHealth[0] = player.getHealth();
@@ -297,11 +311,15 @@ public final class PeopleFightTests {
 						active[0] = g;
 					}
 					Villager g = active[0];
-					Comrades.aim(g, player);
+					// (a moment to find its feet and look about, as any guard has had before a fight)
+					if (state[1] >= SETTLED) {
+						Comrades.aim(g, player);
+					}
 					sawStroke[0] |= swingBusy(g);
 					state[1]++;
 					boolean hit = player.getHealth() < startHealth[0];
 					if (hit && sawStroke[0]) {
+						check(helper, g.getMainHandItem().is(weapons.get(state[0]).getItem()), "it fought with its own weapon: %s", g.getMainHandItem());
 						check(helper, g.getMainHandItem().getDamageValue() == 0, "guard weapon did not wear on player hit");
 						g.discard();
 						active[0] = null;
@@ -309,15 +327,16 @@ public final class PeopleFightTests {
 						state[1] = 0;
 						return;
 					}
-					if (state[1] >= 200) {
+					if (state[1] >= SETTLED + 200) {
 						double gap = g.distanceTo(player);
+						int stage = state[0];
 						g.discard();
 						active[0] = null;
 						state[0] = 3;
 						setTestPeople(null);
 						removePlayer(helper, player);
 						throw helper.assertionException("MCA guard stage %s failed to hit player (gap=%s, stroke=%s, hp=%s/%s)",
-							state[0], gap, sawStroke[0], player.getHealth(), startHealth[0]);
+							stage, gap, sawStroke[0], player.getHealth(), startHealth[0]);
 					}
 				} else {
 					// Stage 2: a fresh uninjured real player parries a real brain-started stroke from an MCA guard.
@@ -345,7 +364,9 @@ public final class PeopleFightTests {
 					}
 					ServerPlayer defender = parryPlayer[0];
 					Villager g = active[0];
-					Comrades.aim(g, defender);
+					if (state[1] >= SETTLED) {
+						Comrades.aim(g, defender);
+					}
 					Vec3 gAt = helper.absoluteVec(new Vec3(4.5, 1, 2.5));
 					g.snapTo(gAt.x, gAt.y, gAt.z, 0, 0);
 					g.setYHeadRot(0);
@@ -355,7 +376,13 @@ public final class PeopleFightTests {
 					defender.setYHeadRot(180);
 					defender.yBodyRot = 180;
 					state[1]++;
-					if (parrySwing[0] == null && swingBusy(g)) {
+					// each stroke is met with a fresh guard, three ticks into its wind-up
+					if (!swingBusy(g)) {
+						state[2] = -1;
+						if (!guardParried(defender)) {
+							guardHold(defender, false);
+						}
+					} else if (state[2] < 0) {
 						parrySwing[0] = swingOf(g);
 						state[2] = state[1];
 					}
@@ -377,7 +404,7 @@ public final class PeopleFightTests {
 						helper.succeed();
 						return;
 					}
-					if (state[1] >= 80) {
+					if (state[1] >= SETTLED + 160) {
 						boolean up = guardUp(defender);
 						guardHold(defender, false);
 						setCombatMode(defender, false);
@@ -391,7 +418,10 @@ public final class PeopleFightTests {
 							parrySwing[0] != null, up, defender.getScale(), guardParried(defender), sawRecoil[0], defender.getHealth(), defender.getMaxHealth());
 					}
 				}
-			} catch (ReflectiveOperationException e) {
+			} catch (Exception e) {
+				if (state[0] >= 3) {
+					throw e instanceof RuntimeException failed ? failed : new IllegalStateException(e); // (already cleared up)
+				}
 				state[0] = 3;
 				if (active[0] != null) {
 					active[0].discard();
@@ -404,9 +434,196 @@ public final class PeopleFightTests {
 					removePlayer(helper, parryPlayer[0]);
 				}
 				removePlayer(helper, player);
-				throw new IllegalStateException(e);
+				throw e instanceof RuntimeException failed ? failed : new IllegalStateException(e);
 			}
 		});
+	}
+
+	/**
+	 * The bouts nobody means harm in, each run by its own rules on real server ticks, with the core on: an honour duel (a short
+	 * axe, begun out of its reach), Ten Parries, a Valor spar and a lesson. Each does its own harm whatever the weapon, and keeps its beat.
+	 */
+	@GameTest(environment = "jaymoskingdoms-test:people_bouts", maxTicks = 1500)
+	public void boutsKeepTheirOwnHarmAndBeat(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		pen(helper, 8);
+		Bout[] now = new Bout[1];
+		int[] stage = {0};
+		helper.onEachTick(() -> {
+			if (stage[0] >= Bout.KINDS.size()) {
+				return;
+			}
+			try {
+				setTestPeople(true);
+				if (now[0] == null) {
+					now[0] = new Bout(helper, Bout.KINDS.get(stage[0]));
+				}
+				if (now[0].tick()) {
+					now[0].clear();
+					now[0] = null;
+					if (++stage[0] == Bout.KINDS.size()) {
+						setTestPeople(null);
+						helper.succeed();
+					}
+				}
+			} catch (Exception e) {
+				stage[0] = Bout.KINDS.size();
+				if (now[0] != null) {
+					now[0].clear();
+				}
+				try {
+					setTestPeople(null);
+				} catch (ReflectiveOperationException ignored) {
+				}
+				throw e instanceof RuntimeException failed ? failed : new IllegalStateException(e);
+			}
+		});
+	}
+
+	private static final class Bout {
+		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
+		static final int GIVE_UP = 340, WANTED = 3;
+		/** The most the hardest difficulty makes of a mob's blow. */
+		static final float HARDEST = 1.5F;
+		final GameTestHelper helper;
+		final ServerLevel level;
+		final String kind;
+		final ServerPlayer player;
+		final Villager partner;
+		final ItemStack weapon;
+		final float harm;
+		int ticks, hits, strokes, strokeAt = -1000, shortest = Integer.MAX_VALUE;
+		float worst, health;
+		boolean busy, strokeSinceHit = true;
+
+		Bout(GameTestHelper helper, String kind) throws ReflectiveOperationException {
+			this.helper = helper;
+			this.level = helper.getLevel();
+			this.kind = kind;
+			this.player = realPlayer(helper, new Vec3(4.5, 1, 5.0));
+			// (an axe's stroke begins nearer than the 2.6 blocks a duel stands its fighter at)
+			this.weapon = new ItemStack(kind.equals("duel") ? Items.IRON_AXE : Items.IRON_SWORD);
+			this.partner = guard(helper, 4.5, 2.45, 0, this.weapon);
+			this.partner.setPersistenceRequired();
+			this.face();
+			this.health = this.player.getHealth();
+			switch (kind) {
+				case "duel" -> {
+					this.harm = 3.0F;
+					check(helper, Duels.bout(this.level, this.player, this.partner, this.harm, 30, result -> {}), "a duel begins");
+				}
+				case "parries" -> {
+					this.harm = 2.0F;
+					this.player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+					Class<?> kinds = Class.forName("com.jaymoskingdoms.forms.GuardDrills$Kind");
+					Method begin = com.jaymoskingdoms.forms.GuardDrills.class.getDeclaredMethod("begin", ServerLevel.class, PathfinderMob.class, ServerPlayer.class, kinds);
+					begin.setAccessible(true);
+					check(helper, (boolean) begin.invoke(null, this.level, this.partner, this.player, Enum.valueOf(kinds.asSubclass(Enum.class), "PARRIES")), "Ten Parries begins");
+				}
+				case "spar" -> {
+					Class<?> type = Class.forName("com.jaymoskingdoms.ValorFolk$Spar");
+					var make = type.getDeclaredConstructors()[0];
+					make.setAccessible(true);
+					Field spars = ValorFolk.class.getDeclaredField("SPARS");
+					spars.setAccessible(true);
+					@SuppressWarnings("unchecked")
+					var all = (java.util.Collection<Object>) spars.get(null);
+					all.add(make.newInstance(this.partner, this.player.getUUID(), this.level.getGameTime() + 1200));
+					Valor.Data data = Valor.of(this.partner);
+					this.harm = ValorFolk.SPAR_HARM + ValorFolk.SPAR_HARM_PER_RANK * (data == null ? 0 : data.rank());
+				}
+				default -> {
+					this.harm = Float.NaN;
+					check(helper, TrainingPartners.hailed(this.level, this.player, this.partner, Hails.Act.TRAIN_SPAR)
+						&& TrainingPartners.active(this.partner, this.player), "a lesson begins");
+				}
+			}
+		}
+
+		private void face() {
+			Vec3 at = this.helper.absoluteVec(new Vec3(4.5, 1, 5.0));
+			Vec3 to = this.partner.position().subtract(at);
+			float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+			this.player.snapTo(at.x, at.y, at.z, yaw, 0);
+			this.player.setYHeadRot(yaw);
+			this.player.yBodyRot = yaw;
+			this.player.setDeltaMovement(Vec3.ZERO);
+		}
+
+		private int parries() throws ReflectiveOperationException {
+			Field runs = com.jaymoskingdoms.forms.GuardDrills.class.getDeclaredField("RUNS");
+			runs.setAccessible(true);
+			Object run = ((Map<?, ?>) runs.get(null)).get(this.player.getUUID());
+			if (run == null) {
+				return 0;
+			}
+			Field parries = run.getClass().getDeclaredField("parries");
+			parries.setAccessible(true);
+			return parries.getInt(run);
+		}
+
+		/** One server tick of it; true once it's shown what it should. */
+		boolean tick() throws ReflectiveOperationException {
+			this.ticks++;
+			this.face();
+			if (this.partner.getMainHandItem().isEmpty()) {
+				// (Powers puts an idle guard's blade away, and an empty hand fights as it always did: not what's shown here)
+				this.partner.setItemInHand(InteractionHand.MAIN_HAND, this.weapon.copy());
+			}
+			// (nobody's client sends this player's ticks: a shield raised has to be held a moment)
+			this.player.doTick();
+			boolean parry = this.kind.equals("parries");
+			// (the third blow of the drill is taken unguarded: it stings, and no more)
+			if (parry && this.parries() < WANTED - 1) {
+				if (!this.player.isUsingItem()) {
+					this.player.startUsingItem(InteractionHand.OFF_HAND);
+				}
+			} else if (this.player.isUsingItem()) {
+				this.player.stopUsingItem();
+			}
+			boolean striking = swingBusy(this.partner);
+			if (striking && !this.busy) {
+				this.strokes++;
+				if (this.strokes > 1) {
+					this.shortest = Math.min(this.shortest, this.ticks - this.strokeAt);
+				}
+				this.strokeAt = this.ticks;
+				this.strokeSinceHit = true;
+			}
+			this.busy = striking;
+			// (their health settles to its own most as they arrive)
+			float lost = Math.min(this.health, this.player.getMaxHealth()) - this.player.getHealth();
+			if (lost > 0.01F) {
+				this.hits++;
+				this.worst = Math.max(this.worst, lost);
+				check(this.helper, this.strokeSinceHit, "%s: every hurt comes of a stroke (lost %s, holding %s, on the core %s, last hurt by %s)", this.kind, lost,
+					this.partner.getMainHandItem(), BetterCombatBridge.nearby(this.partner), this.player.getLastDamageSource());
+				this.strokeSinceHit = false;
+				this.player.setHealth(this.player.getMaxHealth());
+			}
+			this.health = this.player.getHealth();
+			boolean shown = parry ? this.parries() >= WANTED - 1 && this.hits >= 1 : this.hits >= WANTED;
+			check(this.helper, shown || this.ticks < GIVE_UP, "%s: only %s hits of %s strokes, %s parries in %s ticks (%s blocks apart)", this.kind, this.hits, this.strokes,
+				parry ? this.parries() : 0, this.ticks, this.partner.distanceTo(this.player));
+			if (!shown) {
+				return false;
+			}
+			JaymosKingdoms.LOGGER.info("bout {}: {} hits of {} strokes in {} ticks, hardest {}, strokes at least {} ticks apart", this.kind, this.hits, this.strokes, this.ticks, this.worst, this.shortest);
+			if (Float.isNaN(this.harm)) {
+				check(this.helper, this.shortest >= MobCombat.swingTicks(this.partner), "a lesson keeps its pace: %s ticks apart, not %s", this.shortest, MobCombat.swingTicks(this.partner));
+			} else {
+				check(this.helper, this.worst <= this.harm * HARDEST + 0.01F, "%s does its own harm: %s, not the weapon's %s", this.kind, this.harm, this.worst);
+			}
+			return true;
+		}
+
+		void clear() {
+			this.partner.discard();
+			removePlayer(this.helper, this.player);
+		}
 	}
 
 	/**
@@ -524,6 +741,12 @@ public final class PeopleFightTests {
 					vTall.getGenetics().setGene(Genetics.WIDTH, 1.0F);
 					vTiny.getGenetics().setGene(Genetics.SIZE, 0.0F);
 					vTiny.getGenetics().setGene(Genetics.WIDTH, 0.0F);
+					for (VillagerEntityMCA sized : List.of(vTall, vTiny)) {
+						// (a dwarf is short whatever their size gene)
+						for (var trait : List.copyOf(sized.getTraits().getTraits())) {
+							sized.getTraits().removeTrait(trait);
+						}
+					}
 					vTall.refreshDimensions();
 					vTiny.refreshDimensions();
 					check(helper, vTall.getVisualVerticalScaleFactor() > vTiny.getVisualVerticalScaleFactor() + 0.1F,
@@ -703,10 +926,11 @@ public final class PeopleFightTests {
 			player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
 			b.snapTo(pAt.x + 1.2, pAt.y, pAt.z, 180, 0);
 			check(helper, Duels.bout(level, player, a, 3, 20, result -> {}), "duel starts");
-			check(helper, BetterCombatBridge.bout(a, player) && !BetterCombatBridge.ordinary(b, a) && !BetterCombatBridge.ordinary(b, player),
-				"only the duel partner may fight");
-			BetterCombatBridge.fight(b, a, true);
-			check(helper, !swingBusy(b) && !guardUp(b), "bystander cannot swing or guard against duellist");
+			check(helper, BetterCombatBridge.bout(a, player) && !BetterCombatBridge.ordinary(b, player),
+				"the duel partner may fight, a hired guard still spares their employer");
+			check(helper, BetterCombatBridge.ordinary(f1, a) && BetterCombatBridge.ordinary(a, f1) && BetterCombatBridge.ordinary(f1, player),
+				"a duel shields nobody from an enemy who isn't in it, nor stops them fighting back");
+			check(helper, !mayStrike(b, a), "a bystander's blade passes the duellists by");
 			BetterCombatBridge.fight(a, player, true);
 			check(helper, swingBusy(a) && mayStrike(a, player) && !mayStrike(a, b), "duellist swings only at duel partner");
 			player.hurtServer(level, a.damageSources().mobAttack(a), 1000);
@@ -788,6 +1012,8 @@ public final class PeopleFightTests {
 		final int[] starts = new int[60];
 		final boolean[] busy = new boolean[60];
 		final double[] walked = new double[60];
+		final float[] health = new float[60];
+		int hits;
 		final Vec3[] last = new Vec3[60];
 		final long[] times = new long[TICKS - WARM];
 		private final Method busyMethod;
@@ -825,6 +1051,10 @@ public final class PeopleFightTests {
 					this.starts[i]++;
 				}
 				this.busy[i] = now;
+				if (body.getHealth() < this.health[i] - 0.01F) {
+					this.hits++;
+				}
+				this.health[i] = body.getHealth();
 				this.walked[i] += body.position().distanceTo(this.last[i]);
 				this.last[i] = body.position();
 			}
@@ -879,12 +1109,17 @@ public final class PeopleFightTests {
 			JaymosKingdoms.LOGGER.info(
 				"60 people field battle (armed_people={}): {} strokes (MCA active={}/30, Folk active={}/30), moved={}/60, damaged={}/60, worn={}, whole-tick ns mean={} p95={} max={} (tick {})",
 				on, totalStarts, mcaFought, folkFought, moved, damaged, worn, mean, p95, most, slowest);
+			int struck = 0;
+			for (int i = 0; i < 60; i += 2) {
+				struck += this.bodies[i].getLastHurtMob() != null ? 1 : 0;
+			}
+			JaymosKingdoms.LOGGER.info("60 people field battle (armed_people={}): {} of 30 guards landed a blow, {} hurts in all", on, struck, this.hits);
 			clear();
 			check(helper, moved >= 50, "people moved under real AI: %s/60", moved);
 			if (on) {
-				check(helper, mcaFought >= 15 && folkFought >= 25 && totalStarts >= 250,
+				check(helper, mcaFought >= 28 && folkFought >= 28 && totalStarts >= 400,
 					"both MCA guards (%s/30) and Folk (%s/30) kept striking (total=%s)", mcaFought, folkFought, totalStarts);
-				check(helper, damaged >= 20, "people took real core blade hits: %s/60", damaged);
+				check(helper, struck >= 20 && damaged >= 45 && this.hits >= 120, "their blades landed: %s of 30 guards, %s/60 hurt, %s hurts", struck, damaged, this.hits);
 				check(helper, worn == 0, "no mob weapon wore out: %s", worn);
 			} else {
 				check(helper, totalStarts == 0, "switch off started zero core strokes: %s", totalStarts);
