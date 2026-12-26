@@ -1907,6 +1907,11 @@ public final class GravityPower implements Power {
 		return liftedCreature(player, state(player)) != null;
 	}
 
+	/** Whether anyone's Lift holds {@code entity}. */
+	public static boolean lifted(Entity entity) {
+		return entity.getAttached(LIFTED) != null;
+	}
+
 	/** What Lift holds, if it's a living creature (not a chunk, an item, a cart or a corpse), or null. */
 	private static @Nullable LivingEntity liftedCreature(ServerPlayer player, State state) {
 		if (state.liftTarget < 0) {

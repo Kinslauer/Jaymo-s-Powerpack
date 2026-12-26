@@ -104,6 +104,7 @@ public final class Endings {
 	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {
 		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
 		Incursion.end(server);
+		Upfall.over(state, broken);
 		Over told = new Over(state, broken);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, told);

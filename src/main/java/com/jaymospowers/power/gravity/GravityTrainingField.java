@@ -132,6 +132,16 @@ public final class GravityTrainingField {
 		return true;
 	}
 
+	/** Whether {@code at} is inside anyone's field (a falling world's pull stops at its edge: {@code incursion.Upfall}). */
+	public static boolean holds(Level level, Vec3 at) {
+		for (Field field : FIELDS) {
+			if (field.dimension() == level.dimension() && at.distanceToSqr(field.centre()) <= RADIUS * RADIUS) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The owner's own field, if he stands in it. */
 	private static Field ownField(Entity owner) {
 		for (Field field : FIELDS) {
