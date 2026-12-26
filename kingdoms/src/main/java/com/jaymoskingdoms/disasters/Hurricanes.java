@@ -252,7 +252,7 @@ public final class Hurricanes {
 	private static void bolt(ServerLevel level, Hurricane h, ServerPlayer p, RandomSource random) {
 		double a = random.nextDouble() * Math.PI * 2.0, d = 10.0 + random.nextDouble() * 50.0;
 		int x = Mth.floor(p.getX() + Math.cos(a) * d), z = Mth.floor(p.getZ() + Math.sin(a) * d);
-		if (!Loaded.made(level, x, z) || com.jaymoskingdoms.Blessings.calmsSea(level, new BlockPos(x, level.getSeaLevel(), z))) {
+		if (!Loaded.made(level, x, z) || com.jaymoskingdoms.Blessings.calmsSea(level, new BlockPos(x, com.jaymoskingdoms.Stacked.seaLevel(level), z))) {
 			return;
 		}
 		BlockPos top = HighGround.seek(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z)), random);

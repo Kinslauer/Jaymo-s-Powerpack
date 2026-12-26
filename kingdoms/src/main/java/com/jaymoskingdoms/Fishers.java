@@ -194,7 +194,7 @@ final class Fishers {
 
 	/** A fishing ground off the harbour: open sea well out (by the land's lie, nothing loaded), or straight out if none is found. */
 	private static BlockPos grounds(ServerLevel level, Navies.Harbour h, RandomSource random) {
-		int y = level.getSeaLevel() - 1;
+		int y = Stacked.seaLevel(level) - 1;
 		double out = Math.atan2(h.mooring().getZ() - h.shore().getZ(), h.mooring().getX() - h.shore().getX());
 		for (int t = 0; t < 12; t++) {
 			double angle = out + (random.nextDouble() - 0.5) * Math.PI;
@@ -358,7 +358,7 @@ final class Fishers {
 
 	/** Fresh grounds {@link #NEXT_LEAST} to {@link #NEXT_MOST} from {@code from}, out at sea where it can be found. */
 	private static BlockPos nextGround(ServerLevel level, BlockPos from, RandomSource random) {
-		int y = level.getSeaLevel() - 1;
+		int y = Stacked.seaLevel(level) - 1;
 		BlockPos fallback = null;
 		for (int t = 0; t < 12; t++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;

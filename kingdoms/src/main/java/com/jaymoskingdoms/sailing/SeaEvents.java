@@ -272,7 +272,7 @@ public final class SeaEvents {
 	/** Whether {@code at} is out at sea: over an ocean, near the water's surface. */
 	public static boolean atSea(ServerLevel level, Vec3 at) {
 		BlockPos pos = BlockPos.containing(at);
-		return Math.abs(at.y - level.getSeaLevel()) < SEA_HEIGHT && level.getBiome(pos).is(BiomeTags.IS_OCEAN);
+		return Math.abs(at.y - com.jaymoskingdoms.Stacked.seaLevel(level)) < SEA_HEIGHT && level.getBiome(pos).is(BiomeTags.IS_OCEAN);
 	}
 
 	private static void roll(ServerLevel level, ServerPlayer p, RandomSource random) {
@@ -336,7 +336,7 @@ public final class SeaEvents {
 			z = near.z + Math.sin(a) * d;
 		}
 		BlockPos column = BlockPos.containing(x, level.getMinY(), z);
-		if (!com.jaymoskingdoms.Loaded.made(level, column) || !level.getBiome(column.atY(level.getSeaLevel())).is(BiomeTags.IS_OCEAN)) {
+		if (!com.jaymoskingdoms.Loaded.made(level, column) || !level.getBiome(column.atY(com.jaymoskingdoms.Stacked.seaLevel(level))).is(BiomeTags.IS_OCEAN)) {
 			return null;
 		}
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());

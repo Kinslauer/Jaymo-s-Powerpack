@@ -305,7 +305,7 @@ public class WreckThing extends ActingMonster {
 			}
 		}
 		level.sendParticles(ParticleTypes.BUBBLE, this.getX(), this.getY() + 5.0, this.getZ(), 120, 2.0, 2.5, 2.0, 0.3);
-		level.sendParticles(ParticleTypes.SPLASH, this.getX(), level.getSeaLevel(), this.getZ(), 80, 2.5, 0.2, 2.5, 0.4);
+		level.sendParticles(ParticleTypes.SPLASH, this.getX(), com.jaymoskingdoms.Stacked.seaLevel(level), this.getZ(), 80, 2.5, 0.2, 2.5, 0.4);
 		level.playSound(null, this.getX(), this.getY() + 4.0, this.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 2.0F, 0.5F);
 	}
 

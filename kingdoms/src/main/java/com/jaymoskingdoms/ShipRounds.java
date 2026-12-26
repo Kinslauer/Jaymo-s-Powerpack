@@ -326,7 +326,7 @@ public final class ShipRounds {
 			if (isle != null) {
 				double d = Raids.horizontal(isle.at(), at);
 				if (d >= ISLE_REACH * ISLE_REACH && d <= RANGE * RANGE) {
-					picks.add(new Stop(new BlockPos(isle.at().getX(), level.getSeaLevel() - 1, isle.at().getZ()), ISLE));
+					picks.add(new Stop(new BlockPos(isle.at().getX(), Stacked.seaLevel(level) - 1, isle.at().getZ()), ISLE));
 				}
 			}
 			if (!picks.isEmpty()) {
@@ -337,7 +337,7 @@ public final class ShipRounds {
 		for (int tries = 0; tries < 8; tries++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double d = WANDER_LEAST + random.nextDouble() * (WANDER_MOST - WANDER_LEAST);
-			BlockPos to = new BlockPos(at.getX() + Mth.floor(Math.cos(angle) * d), level.getSeaLevel() - 1, at.getZ() + Mth.floor(Math.sin(angle) * d));
+			BlockPos to = new BlockPos(at.getX() + Mth.floor(Math.cos(angle) * d), Stacked.seaLevel(level) - 1, at.getZ() + Mth.floor(Math.sin(angle) * d));
 			if (level.getBiome(to).is(net.minecraft.tags.BiomeTags.IS_OCEAN)) {
 				return new Stop(to, OPEN);
 			}
@@ -388,7 +388,7 @@ public final class ShipRounds {
 			if (isle != null) {
 				double d = Raids.horizontal(isle.at(), at);
 				if (d >= ISLE_REACH * ISLE_REACH && d <= RANGE * RANGE) {
-					picks.add(new Stop(new BlockPos(isle.at().getX(), level.getSeaLevel() - 1, isle.at().getZ()), ISLE));
+					picks.add(new Stop(new BlockPos(isle.at().getX(), Stacked.seaLevel(level) - 1, isle.at().getZ()), ISLE));
 				}
 			}
 		}

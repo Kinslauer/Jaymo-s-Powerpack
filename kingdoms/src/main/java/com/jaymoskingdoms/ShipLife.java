@@ -829,7 +829,7 @@ public final class ShipLife {
 			for (int far : LAND_SIGHT) {
 				Vec3 off = new Vec3(Math.cos(turn) * far, 0.0, Math.sin(turn) * far);
 				BlockPos at = BlockPos.containing(lookout.position().add(off));
-				if (Loaded.made(level, at) && level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ()) > level.getSeaLevel() + 1) {
+				if (Loaded.made(level, at) && level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ()) > Stacked.seaLevel(level) + 1) {
 					land = true;
 					where = off;
 					break;
