@@ -59,8 +59,9 @@ public final class ChargedPunchTests {
 			check(helper, ChargedPunch.start(helper.getLevel(), user, 1.0F), "and back it goes");
 		});
 		helper.runAfterDelay(12, () -> check(helper, ChargedPunch.release(helper.getLevel(), user), "half drawn it goes"));
+		// (as it lands: a few ticks on, whatever they fly into hurts them too)
+		helper.runAfterDelay(12 + ChargedPunch.HIT + 1, () -> check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.HALF_HARM) < 1.0F, "half drawn it's as hard as Sonic Punch, not %s", lost(foe)));
 		helper.runAfterDelay(20, () -> {
-			check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.HALF_HARM) < 1.0F, "half drawn it's as hard as Sonic Punch, not %s", lost(foe));
 			check(helper, !user.entityTags().contains(Unparryable.VIOLET), "its mark is gone after");
 		});
 		helper.runAfterDelay(40, () -> {
