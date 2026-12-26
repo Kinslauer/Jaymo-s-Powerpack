@@ -4,6 +4,7 @@ import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.Toolbelt;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.client.fight.FightModeClient;
 import com.jaymospowers.compat.ToolBeltCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -22,25 +23,19 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The toolbelt key, Tab, and its menu (the server side is {@link Toolbelt}). Andy (2026-12-04): "make a tap of tab auto equip
- * the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with
- * something selected should pull it out."
- * <p><b>A tap</b> (let go within {@link #HOLD_TICKS}) is the quick swap ({@link Toolbelt#TAP}): the belt slot last drawn from
- * or hung on comes to hand and what's held goes in its place, so tap after tap swaps between the two
- * ({@link Toolbelt#tapSlot}). <b>Held</b>, the menu opens: a ring of bare hands and every belt slot, clockwise from the top:
- * everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield
- * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
- * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause. Darktide's forms and an Arsenal's
- * stances share the key ({@link #modeFor}).
- * <p>Tab is what ends combat mode now (Andy, 2026-12-20: "they stay in combat mode, until sheathing back to fist with tab,
- * so even if you fight unarmed tab can end it"; a hit puts it on, {@code FightingClient}): in combat mode a tap sheathes
- * what's held and leaves you bare-handed, out of combat mode ({@link FightingClient#sheathed}); with fists already bare, the
- * tap only ends combat mode. Bare hands picked from the menu end it too. A weapon picked from the menu in combat mode is
- * drawn and the fight goes on. Out of combat mode a tap is the quick swap as before, and drawing a weapon doesn't put combat
- * mode on. (2026-12-07 to 2026-12-20 Tab left combat mode alone: it "constantly switches and the input gets lost" while Tab
- * toggled it; then, for a day, drawing a weapon put it on.) The key was Caps Lock (tapped),
- * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
- * ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
+ * Tab: combat mode's way in and out, and the toolbelt's menu (the server side is {@link Toolbelt}).
+ * <p><b>A tap</b> (let go within {@link #HOLD_TICKS}) enters combat mode, and the next tap leaves it (Andy, 2026-12-26: "tab
+ * should enter and exit combat mode now too"). Going in, a weapon in hand stays there; without one, the belt's comes to hand,
+ * and its shield to an empty off hand ({@link Toolbelt#DRAW}). Going out, what's held is sheathed and you're bare-handed
+ * ({@link Toolbelt#HANDS}). A hit, Caps Lock and the ] wheel put it on too ({@link FightModeClient}).
+ * <p><b>Held</b>, the menu opens: a ring of bare hands and every belt slot, clockwise from the top: everyone's two base slots,
+ * then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield to the off hand) and what's
+ * held goes in its place; an empty slot takes what's held; bare hands put what's held away, and end combat mode. Let go in
+ * the middle and nothing changes; Escape shuts it too. It doesn't pause.
+ * <p>Darktide's forms and an Arsenal's stances share the key ({@link #modeFor}): out of combat mode their tap enters it like
+ * anyone's, in it a tap swaps the form or stance, and Sneak + Tab leaves it.
+ * <p>Tab was the game's player list, which comes off it once per install ({@code KeyConflicts}), as does the Traveler Tool
+ * Belt's own menu key.
  */
 public final class ToolbeltScreen extends Screen {
 	private static final int TILE = 28;
@@ -217,11 +212,18 @@ public final class ToolbeltScreen extends Screen {
 	}
 
 	/**
-	 * The quick swap: Darktide swaps forms, an Arsenal swaps back to the stance it was in before (or flashes the current one
-	 * when there's none yet), the rest swap the last belt slot.
+	 * A tap: into combat mode, or out of it. In it, Darktide swaps forms and an Arsenal swaps back to the stance it was in
+	 * before (or flashes the current one when there's none yet); Sneak + Tab takes those two out.
 	 */
 	private static void tap(LocalPlayer player) {
 		Mode m = modeFor(player);
+		if (com.jaymospowers.fight.FightModules.COMBAT_MODE && !FightModeClient.engaged()) {
+			if (m == Mode.BELT) {
+				ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.DRAW));
+			}
+			FightModeClient.engage();
+			return;
+		}
 		if (m == Mode.DARKTIDE) {
 			if (ClientPlayNetworking.canSend(com.jaymospowers.power.darktide.DarktideNet.Form.TYPE)) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.darktide.DarktideNet.Form(-1));
@@ -236,15 +238,10 @@ public final class ToolbeltScreen extends Screen {
 			}
 			return;
 		}
-		if (com.jaymospowers.client.fight.FightModeClient.engaged()) {
-			// (Andy, 2026-12-20) in combat mode a tap sheathes to bare fists and ends it; already bare, it only ends it
-			if (!player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null) {
-				ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
-			}
-			com.jaymospowers.client.fight.FightModeClient.sheathed();
-			return;
+		if (!player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null) {
+			ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
 		}
-		ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.TAP));
+		FightModeClient.sheathed();
 	}
 
 	@Override
@@ -415,17 +412,17 @@ public final class ToolbeltScreen extends Screen {
 			boolean hands = selected == 0;
 			boolean acts = hands ? !player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null
 				: !stack.isEmpty() || storable(player, selected) != null;
-			if (hands && com.jaymospowers.client.fight.FightModeClient.sheathed()) {
+			if (hands && FightModeClient.sheathed()) {
 				// (Andy, 2026-12-20) bare hands picked in combat mode end it, armed or not
 				if (acts) {
 					ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.HANDS));
 				}
 			} else if (acts) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
-				if (hands && !com.jaymospowers.client.fight.FightModeClient.active()) {
+				if (hands && !FightModeClient.active()) {
 					// (Andy, 2026-12-17) holstered by bare hands with combat mode off: you stand down (combat.StandDown), and a
 					// lock on one of the people fighting you lowers your guard to talk, as putting combat mode off does
-					com.jaymospowers.client.fight.FightModeClient.sheathed();
+					FightModeClient.sheathed();
 					com.jaymospowers.client.LockOnClient.lowerGuard();
 				}
 			}
