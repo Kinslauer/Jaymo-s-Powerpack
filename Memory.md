@@ -1791,3 +1791,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-6-patrols-ronin-bandits-monks: The task moved to Inbox or Done.
 - 2026-12-25 cr-6-strings-within: The status changed from claimed to in-review.
 - 2026-12-25 cr-6-strings-within: No other facts were added to the note.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: Three versions merged: #4187, #4188, and #4189.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: The build was game-tested in part but not fully played.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: Four lore paragraphs wait for Andy.
+- 2026-12-26 armour-loadouts-solmeri: Solmeri's merged armour loadout is now tracked as #4190.
+- 2026-12-26 armour-loadouts-solmeri: Weapons and shields were built on the realm-arms build.
+- 2026-12-26 armour-loadouts-solmeri: Checks are currently running while the build sits open.
