@@ -1776,3 +1776,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-6-strings-within: The date of this status change was December 25, 2026.
 - 2026-12-25 cr-6-strings-within: The status changed from open to in-review.
 - 2026-12-25 cr-6-strings-within: No other facts were added to the note.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The task ck-6-patrols-ronin-bandits-monks was marked as done.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: It was moved to the Agents/Done folder.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: PR #4187 was merged into master.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The task status shifted from in-review to done.
+- 2026-12-25 cr-6-strings-within: Beating or disarming a Within sparring figure drops a real copy of its weapon.
+- 2026-12-25 cr-6-strings-within: A riposte lock carries onto a respawned player and a guard shuts out after eight ticks of a parried recoil.
+- 2026-12-25 cr-6-strings-within: Practice leaves real wounds, old strings sharing a style drop silently, and Z Fighter and Xenoform links remain unconverted.
+- 2026-12-25 cr-8-npcs: Codex is reserved to advance CR-8 after CR-6's review.
+- 2026-12-25 cr-8-npcs: The task remains blocked until fixes on #4186 are implemented.
