@@ -45,6 +45,7 @@ public final class WrothTalk {
 			return true;
 		}
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		options.add(ZFighterNpcs.Option.of(KEY + "opt.stores", true, () -> ZFighterNpcs.ask(player, npc, line(npc, "stores." + stores(hold)), List.of())));
 		if (mine == 0) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.takings", true, () -> takings(player, npc, id, level)));
 			WrothWorlds.options(player, npc, options);
@@ -56,6 +57,12 @@ public final class WrothTalk {
 		}
 		ZFighterNpcs.ask(player, npc, line(npc, mine == 0 ? "yours" : theirs < mine ? "above" : "below"), options);
 		return true;
+	}
+
+	/** How {@code hold} is doing for food and drink, by how many days it would last. */
+	private static String stores(WrothHolds.Hold hold) {
+		float days = WrothLife.days(hold.life(), hold.people());
+		return days > 4.0F ? "plenty" : days > 1.5F ? "enough" : hold.life().drink() < hold.life().food() ? "dry" : "hungry";
 	}
 
 	/** What the hold has kept for its owner. */

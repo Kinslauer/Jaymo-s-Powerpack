@@ -63,6 +63,59 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void aHoldGrowsAsFarAsItCanFeed(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(11L);
+		int grew = 0, most = 0, dead = 0;
+		for (int i = 0; i < 60; i++) {
+			final boolean camp = i % 2 == 0;
+			WrothHolds.Life life = WrothHolds.Life.of(WrothSides.Side.HUMAN, camp, 30, random, 0L);
+			check(helper, !life.ways().isEmpty(), "every hold should have some way to live");
+			final int first = camp ? WrothHolds.BAND : WrothHolds.FULL, step = life.step();
+			int people = first;
+			for (int day = 0; day < 100 && people > 0; day++) {
+				final WrothLife.Day after = WrothLife.day(life, people, random);
+				life = after.life();
+				people = after.people();
+				check(helper, life.drink() >= 0.0F && life.food() >= 0.0F && people <= WrothLife.room(life), "it shouldn't have less than nothing, or more people than room: %s", people);
+			}
+			grew += life.step() > step ? 1 : 0;
+			dead += people == 0 ? 1 : 0;
+			most = Math.max(most, people);
+		}
+		com.jaymospowers.JaymosPowers.LOGGER.info("[wroth-life] of 60 holds in 100 days {} grew, {} stand empty, and the biggest has {}", grew, dead, most);
+		check(helper, grew > 15 && dead < 20 && most > 15 && most < 250, "most should last and many should grow: %s grew, %s empty, the most %s", grew, dead, most);
+		// and one with nothing coming in dies out
+		WrothHolds.Life dry = WrothHolds.Life.NONE;
+		int people = 8;
+		for (int day = 0; day < 80; day++) {
+			final WrothLife.Day after = WrothLife.day(dry, people, random);
+			dry = after.life();
+			people = after.people();
+		}
+		check(helper, people < 5, "with no way to live it should shrink away, not be %s", people);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everythingTheyPutUpIsThere(final GameTestHelper helper) {
+		for (final boolean human : new boolean[] {true, false}) {
+			for (final String what : new String[] {"fire", "tent", "hut", "tower"}) {
+				final WrothPlan plan = WrothBuilds.plan(what, human);
+				final int[] size = WrothBuilds.size(what);
+				check(helper, plan.blocks.size() > 5, "%s should have blocks in it", what);
+				check(helper, plan.blocks.keySet().stream().allMatch(b -> Math.abs(b.getX()) <= size[0] && Math.abs(b.getZ()) <= size[1]), "%s should keep inside its bounds", what);
+			}
+		}
+		check(helper, WrothPlan.state("spruce_stairs[facing=east,half=top]").getValue(net.minecraft.world.level.block.StairBlock.FACING) == net.minecraft.core.Direction.EAST, "a state should be read as it's written");
+		final RandomSource random = RandomSource.create(8L);
+		for (int i = 0; i < 60; i++) {
+			check(helper, WrothBuilds.bare(WrothLand.ash(random, true)), "they should be able to build on every kind of ash");
+		}
+		check(helper, WrothBuilds.wanted(WrothHolds.Life.NONE).size() > 16, "a village's hold should want a palisade");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void threeSidesAndNoMore(final GameTestHelper helper) {
 		final Mob husk = helper.spawn(EntityTypes.HUSK, 2, 2, 1), pillager = helper.spawn(EntityTypes.PILLAGER, 2, 2, 2);
 		final Mob man = helper.spawn(EntityTypes.VILLAGER, 1, 2, 1), orc = helper.spawn(EntityTypes.VILLAGER, 1, 2, 2), stranger = helper.spawn(EntityTypes.VILLAGER, 1, 2, 3);
@@ -74,7 +127,7 @@ public final class WrothTests {
 		check(helper, WrothSides.foes(WrothSides.Side.HUMAN, orc) && WrothSides.foes(WrothSides.Side.HUMAN, husk) && !WrothSides.foes(WrothSides.Side.HUMAN, man), "a human hold should go for the other two and not its own");
 		check(helper, WrothSides.foes(WrothSides.Side.HUMAN, stranger) && WrothSides.foes(WrothSides.Side.OTHER, stranger) && Wroth.goesFor(husk, stranger), "a stranger should be everybody's foe");
 		final RandomSource random = RandomSource.create(5L);
-		final WrothHolds.Hold hold = WrothHolds.Hold.founded(net.minecraft.core.BlockPos.ZERO, random, 0L, WrothSides.Side.OTHER);
+		final WrothHolds.Hold hold = WrothHolds.Hold.founded(net.minecraft.core.BlockPos.ZERO, random, 0L, WrothSides.Side.OTHER, false, 40);
 		check(helper, hold.life().side() == WrothSides.Side.OTHER && hold.crew().stream().noneMatch(m -> m.blood().isEmpty() || m.blood().equals("heartlander")), "everyone of such a hold should be of another blood");
 		final var ops = net.minecraft.nbt.NbtOps.INSTANCE;
 		check(helper, WrothHolds.Hold.CODEC.parse(ops, WrothHolds.Hold.CODEC.encodeStart(ops, hold).getOrThrow()).getOrThrow().equals(hold), "a hold should read back as it was saved");

@@ -81,7 +81,7 @@ public final class WrothStart {
 		// one more on the ladder, at the foot of it, in the place of whoever was there
 		List<WrothHolds.Member> crew = new ArrayList<>(hold.crew());
 		crew.removeIf(m -> m.id().equals(player.getStringUUID()));
-		if (crew.size() >= WrothHolds.FULL) {
+		if (crew.size() >= WrothLife.BODIES) {
 			crew.removeLast();
 		}
 		crew.add(WrothHolds.Member.of(player));
