@@ -42,3 +42,4 @@ clashes, same clips on their bodies. So they can clash with you, glance off wall
 - 2026-12-26 00:27 First slice is on codex/cr8-npcs (3bef5b19a4), waiting for #4186 to merge before its PR opens. Reserved for Codex; don't start it again.
 - 2026-12-26 04:52 First slice merged as #4192 (opt-in zombie_swords, off by default). Post-merge review under way. Still to do: other humanoids, MCA and the Kingdoms bridge, GeckoLib and unarmed lines, skill, lunge and special attacks.
 - 2026-12-26 04:53 Andy: have Codex start the next part. Part 2: other vanilla sword-and-weapon humanoids, then MCA villagers and Kingdoms people in place of the BetterCombatBridge stub. Branch codex/cr8-npcs-2 from master.
+- 2026-12-26 04:56 codex-cr8-npcs-2: on origin/master, checking goal and brain melee, spear priority, humanoid renderers and mixed timing. Kingdoms protection paths still separate.
