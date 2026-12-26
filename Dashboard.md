@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 16:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 16:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4250 Timed links: click as your blow lands (Powers, 2026-12-26)
+- [ ] #4248 the Wroth's three sides (Powers, Kingdoms, 2026-12-26)
 - [ ] #4247 Follow-up hits land (Powers, Kingdoms, Kitchen, 2026-12-26)
 - [ ] #4246 the yari fights as a spear, the odachi as a great sword (Powers, Kingdoms, 2026-12-26)
 - [ ] #4245 the Gravitas page's clicks work: pick from a list, clear a key, Defaults (Powers, 2026-12-26)
@@ -83,9 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4172 incursions, part 6 - the empowered answer, and worlds come by themselves (Powers, Kingdoms, 2026-12-26)
 - [ ] #4171 incursions, part 5 - raids on the ground, and the star gun (Powers, 2026-12-26)
 - [ ] #4170 incursions, part 4 - land on it, and break its heart (Powers, 2026-12-26)
-- [ ] #4169 incursions, part 3 - a world nobody saves is gone (Powers, Kingdoms, 2026-12-26)
-- [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
-- …and 1658 older ones.
+- …and 1660 older ones.
 
 ## Health
 
