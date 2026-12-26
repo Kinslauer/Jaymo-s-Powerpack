@@ -1821,3 +1821,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Merged client mixin hotfix b41cad3450 for cr-8-npcs.
 - 2026-12-26 cr-8-npcs: Shared vanilla melee goal and piglin brain path with thirteen types and ten styles.
 - 2026-12-26 cr-8-npcs: Kept MCA and Kingdoms bridge pending the next PR with dedicated rules tests.
+- 2026-12-26 cr-8-npcs: Vanilla armed humanoids powers build passed 269 game tests with 60 crowded mixed fighters.
+- 2026-12-26 cr-8-npcs: Part 2 PR #4194 is in review while Part 3 moves to Codex for MCA villagers and Kingdoms people.
+- 2026-12-26 cr-8-npcs: Part 4 pending GeckoLib and unarmed lines including skill, lunge, red heavies, and yellow sweeps.
