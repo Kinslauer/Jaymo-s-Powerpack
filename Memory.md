@@ -1726,3 +1726,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cleave-port: The task status shifted to done.
 - 2026-12-25 cr-7-air-game: PR #4173 was merged into master.
 - 2026-12-25 cr-7-air-game: The task status changed to done.
+- 2026-12-25 armour-loadouts-solmeri: Status changed from open to claimed.
+- 2026-12-25 armour-loadouts-solmeri: No other facts were added to the note.
+- 2026-12-25 cr-5-hit-feel-posture: STATUS changed from open to claimed.
+- 2026-12-25 cr-5-hit-feel-posture: No other facts were added to the note.
