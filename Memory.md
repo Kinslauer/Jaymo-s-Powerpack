@@ -1757,3 +1757,10 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox/Done status.
 - 2026-12-25 cr-6-strings-within: Status changed from blocked to claimed.
 - 2026-12-25 cr-6-strings-within: Task cr-6-strings-within remains otherwise unchanged.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task was moved to Agents/Done.
+- 2026-12-25 armour-loadouts-solmeri: PR #4185 was created for Solmeri's polearms, javelins, and rocks.
+- 2026-12-25 armour-loadouts-solmeri: This is the first of three planned updates to the team's armour loadouts.
+- 2026-12-25 armour-loadouts-solmeri: Next steps include guards', kings', and peoples' armour, plus weapons and shields.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox or Done status.
