@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: cr-6-strings-within
 branch: codex/cr6-strings
 mods: Powers
@@ -12,3 +12,6 @@ owns:
 ---
 # Combo strings and Within
 Build on merged CR-5. Restore steering, editing and practice using the live blade.
+
+## Notes
+- 2026-12-25 23:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
