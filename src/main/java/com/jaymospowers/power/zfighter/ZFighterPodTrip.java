@@ -439,8 +439,11 @@ public final class ZFighterPodTrip {
 				pod.setDeltaMovement(next.subtract(at));
 				move(pod, next);
 				pod.setYRot((float) Math.toDegrees(Math.atan2(-nose.x, nose.z)));
-				if (pod.tickCount % 2 == 0) {
-					level.sendParticles(ParticleTypes.FLAME, at.x - nose.x * 1.6, at.y - nose.y * 1.6 + 0.3, at.z - nose.z * 1.6, 2, 0.15, 0.15, 0.15, 0.01);
+				pod.tilt((float) -Math.toDegrees(Math.asin(Mth.clamp(nose.y, -1.0, 1.0))), sim.lean());
+				if (sim.burning() && (sim.boosting() || pod.tickCount % 2 == 0)) {
+					// (no fire with the engine cut: it slides on dark)
+					level.sendParticles(ParticleTypes.FLAME, at.x - nose.x * 1.6, at.y - nose.y * 1.6 + 0.3, at.z - nose.z * 1.6, sim.boosting() ? 6 : 2, 0.15, 0.15, 0.15,
+						sim.boosting() ? 0.04 : 0.01);
 				}
 				if (sim.takeSaving()) {
 					trip.fuelLeft = Math.min(trip.fuelBefore, trip.fuelLeft + PodSpace.SLING_SAVES);

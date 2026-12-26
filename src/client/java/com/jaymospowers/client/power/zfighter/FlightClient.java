@@ -28,26 +28,31 @@ import org.jspecify.annotations.Nullable;
 /**
  * (Patch 9, tr_cockpit) The client's side of flying the pod: what the server last said ({@link PodFlight.State}) and the canopy
  * cockpit drawn over the view, in the climb through the sky bands and out in deep space. The client decides nothing: it draws,
- * and the pod is flown with the game's own keys as any rider's (look to steer; in the climb forward, sprint to boost, back to
- * brake; in deep space sprint boosts, back brakes, jump fires, sneak works the beam, strips a wreck or docks). Only the
- * autopilot key ({@link #autoCode()}) is read here. In deep space the cockpit marks the world ahead (and points the way to it when
+ * and the pod is flown with the game's own keys as any rider's (look to steer, forward the engine, sprint to boost, back to brake;
+ * in deep space jump fires, sneak works the beam, strips a wreck or docks). Only the autopilot key ({@link #autoCode()}) and the
+ * slide key are read here. A ring marks where the nose points and a cross the way the ship slides, when they part. In deep space the cockpit marks the world ahead (and points the way to it when
  * it is behind you), raiders, a derelict pod, the Patrol post, and the Maw's pull; the pod's surroundings themselves are drawn in
  * the world ({@code PodSpaceClient}).
  */
 public final class FlightClient {
 	/** The autopilot key, rebindable (default I; T would open the chat), read in the climb and in deep space. */
 	private static @Nullable KeyMapping autoKey;
+	/** The slide key, rebindable (default left Alt, the dodge, which does nothing in a seat): held, the ship keeps the way it goes while its nose turns. */
+	private static @Nullable KeyMapping slideKey;
 	/** Ticks without word from the server after which the flight is taken to be over. */
 	static final int SILENCE = 40;
 	/** How long (ticks) a line of notice stays up, and the red of a hit. */
 	static final int NOTICE_TICKS = 90, HIT_TICKS = 6;
+	/** How far off the nose and the slide are marked (blocks), the least speed a slide is marked at (blocks a tick), and how near the nose it isn't (cosine). */
+	static final double AIM_AT = 200.0, SLIDE_COS = 0.995;
+	static final float SLIDE_SHOWN = 0.2F;
 	static final int FRAME = 0xFF14161C, FRAME_LIGHT = 0xFF2C313C, FRAME_DARK = 0xFF08090C, LIT = 0xFF9FB8FF, WARN = 0xFFFF7060, FUEL = 0xFFFF9A30;
 	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
 
 	static PodFlight.@Nullable State last, prev;
 	/** Ticks since the last state came. */
 	static int age;
-	private static boolean autoWas;
+	private static boolean autoWas, slideWas;
 	/** Whether the world flown to has been told to the night sky this trip. */
 	private static boolean told;
 	private static int lastNotice = -1, noticeAge = NOTICE_TICKS, noticeId, noticeArg, hitFlash, ticks;
@@ -81,8 +86,14 @@ public final class FlightClient {
 		return autoKey == null ? InputConstants.KEY_I : KeyMappingHelper.getBoundKeyOf(autoKey).getValue();
 	}
 
+	private static int slideCode() {
+		return slideKey == null ? InputConstants.KEY_LALT : KeyMappingHelper.getBoundKeyOf(slideKey).getValue();
+	}
+
 	static void init() {
 		autoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.pod_autopilot", InputConstants.KEY_I,
+			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
+		slideKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ship_slide", InputConstants.KEY_LALT,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(PodFlight.State.TYPE, (payload, ctx) -> receive(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(FlightClient::tick);
@@ -125,6 +136,7 @@ public final class FlightClient {
 		lastNotice = -1;
 		noticeAge = NOTICE_TICKS;
 		hitFlash = 0;
+		slideWas = false;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -142,13 +154,18 @@ public final class FlightClient {
 		if (hitFlash > 0) {
 			hitFlash--;
 		}
-		if (minecraft.gui.screen() == null) {
-			boolean down = InputConstants.isKeyDown(autoCode());
-			if (down && !autoWas) {
-				ClientPlayNetworking.send(new PodFlight.Input(0, 0, PodFlight.AUTO_KEY));
-			}
-			autoWas = down;
+		boolean free = minecraft.gui.screen() == null;
+		boolean auto = free ? held(autoCode()) : autoWas, slide = free && held(slideCode());
+		if (auto && !autoWas || slide != slideWas) {
+			ClientPlayNetworking.send(new PodFlight.Input(0, 0, (auto && !autoWas ? PodFlight.AUTO_KEY : 0) | (slide ? PodFlight.SLIDE_KEY : 0)));
 		}
+		autoWas = auto;
+		slideWas = slide;
+	}
+
+	/** Whether the key of code {@code code} is down (never for one left unbound). */
+	private static boolean held(int code) {
+		return code > 0 && InputConstants.isKeyDown(code);
 	}
 
 	// ---------------------------------------------------------------- the cockpit
@@ -185,6 +202,40 @@ public final class FlightClient {
 		return InputConstants.Type.KEYBOARD.getOrCreate(autoCode()).getDisplayName();
 	}
 
+	/** Where the nose points (a ring), and, when the ship slides another way, where it is going (a cross; dim when that is behind you). */
+	private static void heading(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
+		Vec3 nose = Vec3.directionFromRotation(s.pitch(), s.yaw());
+		float[] p = view.project(view.eye.add(nose.scale(AIM_AT)));
+		if (p != null) {
+			ZFighterSpaceArt.ring(graphics, p[0], p[1], 5.0F, 0xC0FFFFFF, 1);
+		}
+		PodFlight.State before = previous();
+		if (before == null || s.speed() < SLIDE_SHOWN) {
+			return;
+		}
+		Vec3 going = new Vec3(s.x() - before.x(), s.y() - before.y(), s.z() - before.z());
+		if (going.lengthSqr() < 1.0E-4) {
+			return;
+		}
+		going = going.normalize();
+		if (going.dot(nose) > SLIDE_COS) {
+			return;
+		}
+		boolean behind = going.dot(view.forward) <= 0.05;
+		// (sliding backward, the spot you come from is marked instead)
+		float[] at = view.project(view.eye.add(going.scale(behind ? -AIM_AT : AIM_AT)));
+		if (at == null || at[0] < 0 || at[0] > view.w || at[1] < 0 || at[1] > view.h) {
+			return;
+		}
+		int x = Math.round(at[0]), y = Math.round(at[1]), colour = behind ? 0x80FFB040 : 0xFFFFB040;
+		graphics.fill(x - 6, y, x - 1, y + 1, colour);
+		graphics.fill(x + 2, y, x + 7, y + 1, colour);
+		graphics.fill(x, y - 6, x + 1, y - 1, colour);
+		graphics.fill(x, y + 2, x + 1, y + 7, colour);
+		UiStyle.lineCentred(graphics, font, Component.translatable(behind ? "screen.jaymospowers.pod_flight.sliding_back" : "screen.jaymospowers.pod_flight.sliding"),
+			x, y + 9, 120, colour);
+	}
+
 	/** The cockpit out in deep space: what is near marked on the glass, the way ahead, the gauges and the keys. */
 	private static void space(Minecraft minecraft, GuiGraphicsExtractor graphics, PodFlight.State s, int w, int h, float partial) {
 		Font font = minecraft.font;
@@ -192,6 +243,7 @@ public final class FlightClient {
 		if (view != null) {
 			marks(graphics, font, s, view);
 			course(graphics, font, s, view);
+			heading(graphics, font, s, view);
 		}
 		if (hitFlash > 0) {
 			graphics.fill(0, 0, w, h, (hitFlash * 12) << 24 | 0xFF2010);
@@ -218,7 +270,8 @@ public final class FlightClient {
 		int side = Math.max(5, Math.round(w * 0.04F)) + 8;
 		int sill = Math.max(26, Math.round(h * 0.13F));
 		int y = h - sill + 12, gw = Math.min(110, w / 4);
-		gauge(graphics, font, side, y, gw, Component.translatable("screen.jaymospowers.pod_flight.speed"), s.speed() / (float) PodFlight.BOOST,
+		gauge(graphics, font, side, y, gw, Component.translatable((s.flags() & PodFlight.F_COAST) != 0 ? "screen.jaymospowers.pod_flight.speed_off"
+			: "screen.jaymospowers.pod_flight.speed"), s.speed() / (float) PodFlight.BOOST,
 			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT);
 		gauge(graphics, font, side + gw + 10, y, gw, Component.translatable("screen.jaymospowers.pod_flight.boost"), s.boost(), FUEL);
 		int rightX = w - side - gw;
@@ -228,7 +281,7 @@ public final class FlightClient {
 		}
 		// what the keys do, only for what is fitted
 		List<Component> keys = new ArrayList<>();
-		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fly", autoName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fly", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName(), autoName()));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}

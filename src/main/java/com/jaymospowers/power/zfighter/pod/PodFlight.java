@@ -1,6 +1,8 @@
 package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Shakes;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,15 +15,19 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Flying the pod yourself (Patch 9, track B). A trip is a lift-off, a climb you pilot up through the sky bands of the world
  * you leave ({@link PodClimb}, in the real world, the server moving the pod), and then the crossing ({@link PodSpace}), flown
  * through deep space itself. The server holds the whole crossing (where the pod is, what is out there, what hits what); the client
  * ({@code FlightClient}, {@code PodSpaceClient}) only draws the {@link State} it is sent; the pilot's keys come in as any rider's,
- * and only the autopilot key as an {@link Input}.
+ * and only the autopilot and slide keys as an {@link Input}. How a ship answers them is {@link ShipHandling}.
  * <p>
  * This class is the numbers every part shares (distances, speeds, how long a way takes), the two packets and what the server
  * last heard from each pilot.
@@ -40,11 +46,13 @@ public final class PodFlight {
 	public static final int CLIMB_OVER_TOP = 40;
 
 	// ---- the input flags ----
-	public static final int BOOST_KEY = 1, BRAKE_KEY = 2, FIRE_KEY = 4, TOOL_KEY = 8, DOCK_KEY = 16, AUTO_KEY = 32;
+	public static final int BOOST_KEY = 1, BRAKE_KEY = 2, FIRE_KEY = 4, TOOL_KEY = 8, DOCK_KEY = 16, AUTO_KEY = 32, SLIDE_KEY = 64;
 
 	// ---- the state flags ----
 	public static final int F_AUTO = 1, F_BOOST = 2, F_SHIELD = 4, F_CANNON = 8, F_BEAM = 16, F_TOW = 32, F_CAN_DOCK = 64, F_SKIM = 128, F_HIT = 256,
 		F_ALERT = 512, F_THROWN = 1024;
+	/** The engine is cut, and the ship slides on the way it was going. */
+	public static final int F_COAST = 2048;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
 	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds). */
@@ -158,7 +166,7 @@ public final class PodFlight {
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Input.TYPE, Input.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Input.TYPE, (payload, ctx) -> {
-			Input clean = new Input(Math.max(-1, Math.min(1, payload.yaw())), Math.max(-1, Math.min(1, payload.pitch())), payload.flags() & 63);
+			Input clean = new Input(Math.max(-1, Math.min(1, payload.yaw())), Math.max(-1, Math.min(1, payload.pitch())), payload.flags() & (AUTO_KEY | SLIDE_KEY));
 			INPUTS.put(ctx.player().getUUID(), clean);
 			if (clean.has(AUTO_KEY)) {
 				TOGGLES.put(ctx.player().getUUID(), Boolean.TRUE);
@@ -174,6 +182,16 @@ public final class PodFlight {
 	/** Whether {@code player} pressed the autopilot key since this was last asked (and forgets it). */
 	static boolean toggled(ServerPlayer player) {
 		return TOGGLES.remove(player.getUUID()) != null;
+	}
+
+	/** The boost lighting at {@code at}, the nose toward {@code nose}: a roar, a push in the back and fire behind. */
+	static void roar(ServerPlayer player, Vec3 at, Vec3 nose) {
+		ServerLevel level = player.level();
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 2.0F, 0.5F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 0.55F);
+		Shakes.send(player, 0.9F, at.subtract(nose.scale(4.0)));
+		Vec3 tail = at.add(0.0, 0.6, 0.0).subtract(nose.scale(2.0));
+		MagicFx.burst(level, tail.x, tail.y, tail.z, MagicFx.EMBER_COLOR, 0.9F, 14, 0.4, 0.3, 0.4);
 	}
 
 	/** Forgets {@code player}'s input when a trip ends. */

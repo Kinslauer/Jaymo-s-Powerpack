@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * (0.18.49, Andy) Draws a {@link PodEntity} from {@link PodModel}: only the pieces whose slots are filled, turned to its
- * heading. A damaged fin is drawn bent out {@link #BEND} degrees about its foot, a damaged canopy as its lower step only,
+ * heading, tilted and leaning as it flies ({@link PodLean}). A damaged fin is drawn bent out {@link #BEND} degrees about its foot, a damaged canopy as its lower step only,
  * a damaged plate with its dark gash. (0.18.51) A finished pod's beacon lamp is drawn full bright, and each mend grade adds a
  * brass band to the keel's corner posts. (Parts are drawn by pose, not by moving the shared model parts, since the draw is
  * queued and made later.)
@@ -41,6 +41,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	public static class State extends EntityRenderState {
 		float yaw;
+		/** Its nose down, and its left side down (degrees). */
+		float pitch, bank;
 		int filled;
 		int damaged;
 		boolean finished;
@@ -64,13 +66,15 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	protected AABB getBoundingBoxForCulling(PodEntity entity, float partialTicks) {
 		// the engine pods, nose and thruster reach past its box
-		return entity.getBoundingBox().inflate(0.6, 0.2, 0.6);
+		return entity.getBoundingBox().inflate(1.2, 1.2, 1.2);
 	}
 
 	@Override
 	public void extractRenderState(PodEntity entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.yaw = entity.getYRot(partialTicks);
+		state.pitch = entity.getXRot(partialTicks);
+		state.bank = entity.bank(partialTicks);
 		state.filled = entity.filled();
 		state.damaged = entity.damagedMask();
 		state.finished = entity.finished();
@@ -86,7 +90,7 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
-		poseStack.rotateDegrees(Axis.YP, -state.yaw);
+		PodLean.pod(poseStack, state.yaw, state.pitch, state.bank);
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		RenderType solid = RenderTypes.entityCutout(PodModel.TEXTURE);
 		RenderType glass = RenderTypes.entityTranslucent(PodModel.TEXTURE);
