@@ -245,4 +245,49 @@ public final class FishTests {
 			carp.isInWater(), ((com.jaymospowers.mixin.MobGoalsAccessor) carp).jaymospowers$goals().getAvailableGoals().stream()
 				.map(g -> g.getGoal().getClass().getSimpleName() + (g.isRunning() ? "*" : "")).toList()));
 	}
+
+	/** The tackle box (Andy's fishing picks): what's on the rod is changed from inside it, nothing is lost, and the box keeps what's put in it. */
+	@GameTest
+	public void theTackleBoxChangesWhatIsOnTheRod(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		final var inventory = player.getInventory();
+		final var box = new net.minecraft.world.item.ItemStack(com.jaymospowers.fishing.TackleBox.ITEM);
+		inventory.setSelectedSlot(0);
+		inventory.setItem(0, box);
+		inventory.setItem(3, new net.minecraft.world.item.ItemStack(com.jaymospowers.fishing.Tackle.SPINNING_ROD));
+		inventory.setItem(4, new net.minecraft.world.item.ItemStack(com.jaymospowers.fishing.Tackle.EARTHWORM, 5));
+		inventory.setItem(5, new net.minecraft.world.item.ItemStack(com.jaymospowers.fishing.FishTackle.BARBED_HOOK, 2));
+		inventory.setItem(6, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT));
+		box.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		check(helper, player.containerMenu instanceof com.jaymospowers.fishing.TackleBoxMenu, "the box opens, not %s", player.containerMenu);
+		final var menu = player.containerMenu;
+		// the hotbar is the menu's last nine slots
+		final int hotbar = menu.slots.size() - 9;
+		for (final int slot : new int[] {0, 4, 5, 6}) {
+			menu.clicked(hotbar + slot, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+		}
+		check(helper, inventory.getItem(0) == box, "the open box stays in the hand");
+		check(helper, inventory.getItem(4).isEmpty() && inventory.getItem(5).isEmpty(), "worms and hooks go in the box: %s, %s", inventory.getItem(4), inventory.getItem(5));
+		check(helper, inventory.getItem(6).is(net.minecraft.world.item.Items.DIRT), "dirt doesn't");
+		final int trays = com.jaymospowers.fishing.TackleBoxMenu.TRAYS;
+		menu.clicked(trays, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+		menu.clicked(trays + 1, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+		final var rod = inventory.getItem(3);
+		check(helper, com.jaymospowers.fishing.FishTackle.fit(rod).hook() == com.jaymospowers.fishing.FishTackle.BARBED, "a barbed hook goes on the rod");
+		check(helper, rod.has(com.jaymospowers.fishing.HookBait.BAIT), "and a worm on the hook");
+		check(helper, menu.getSlot(trays).getItem().getCount() == 4 && menu.getSlot(trays + 1).getItem().getCount() == 1, "one of each was used: %s, %s",
+			menu.getSlot(trays).getItem(), menu.getSlot(trays + 1).getItem());
+		// and off again
+		menu.clicked(com.jaymospowers.fishing.TackleBoxMenu.HOOK, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+		check(helper, com.jaymospowers.fishing.FishTackle.fit(rod).isNone() && menu.getSlot(trays + 1).getItem().getCount() == 2, "the hook comes off, back in the box");
+		player.closeContainer();
+		int held = 0;
+		for (final var stack : box.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER,
+			net.minecraft.world.item.component.ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList()) {
+			held += stack.getCount();
+		}
+		check(helper, held == 6, "closed, the box holds four worms and two hooks, not %s things", held);
+		helper.succeed();
+	}
 }
