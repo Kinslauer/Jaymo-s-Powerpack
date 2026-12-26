@@ -62,7 +62,8 @@ import org.jspecify.annotations.Nullable;
  * known from birth; the first four start on Sneak with each key.</li>
  * </ul>
  * Only those born to the blood have them: a throne winner with Gravitas keeps their own power and none of these (Andy's pick),
- * and a Solmeri wearing the Xeno-Band has the band's power and none of these while it's on.
+ * and a Solmeri wearing the Xeno-Band has the band's power and none of these while it's on. Practised to the full, each has something
+ * more ({@link #perfected}); a new one wakes in a fight ({@link Waking}).
  */
 public final class GravitasKit {
 	/** The slots: R, G, V, B, then Sneak with each. */
@@ -166,14 +167,14 @@ public final class GravitasKit {
 	}
 
 	/** Practice waits for the night's sleep ({@link Rested}): toward the next move, and each move's own strength; at most this much a day. */
-	private static final String WAITS_LEARN = "gravitas_learn", WAITS_MOVE = "gravitas_move";
+	private static final String WAITS_LEARN = "gravitas_learn";
+	public static final String WAITS_MOVE = "gravitas_move";
 	static final float LEARN_A_DAY = 40.0F, MOVE_A_DAY = 25.0F;
 
 	public static void init() {
 		Rested.kind(WAITS_LEARN, LEARN_A_DAY, true, (player, due) -> {
 			Kit kit = of(player);
 			player.setAttached(KIT, new Kit(kit.points() + Math.round(due.getValue()), kit.skill(), kit.slots(), kit.lode()));
-			learn(player);
 		});
 		Rested.kind(WAITS_MOVE, MOVE_A_DAY, true, (player, due) -> stronger(player, GravitasMove.byId(due.getKey()), Math.round(due.getValue())));
 		GravitasActs.init();
@@ -181,6 +182,7 @@ public final class GravitasKit {
 		Pursuit.init();
 		Boulders.init();
 		NeckGrab.init();
+		Waking.init();
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
@@ -189,9 +191,13 @@ public final class GravitasKit {
 		ServerTickEvents.END_SERVER_TICK.register(GravitasKit::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			PACE.remove(handler.player.getUUID());
+			Waking.forget(handler.player.getUUID());
 			GravitasActs.stop(handler.player);
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PACE.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			PACE.clear();
+			Waking.clear();
+		});
 	}
 
 	public static Kit of(Player player) {
@@ -236,6 +242,18 @@ public final class GravitasKit {
 		return null;
 	}
 
+	/** The move {@code player} has earned and the gold allows, which only waits for its moment ({@link Waking}), or null. Either side. */
+	public static @Nullable GravitasMove waking(Player player) {
+		Kit kit = of(player);
+		GravitasMove next = next(player);
+		return next != null && kit.learned() < LEARN_AT.length && kit.points() >= LEARN_AT[kit.learned()] ? next : null;
+	}
+
+	/** Whether {@code user}'s {@code move} is practised to the full, which gives it something more (Andy's picks, 2026-12-26). Either side. */
+	public static boolean perfected(LivingEntity user, GravitasMove move) {
+		return user instanceof Player player && of(player).skill().getOrDefault(move.id(), 0) >= FULL;
+	}
+
 	/** The first move not known yet whatever the gold says, or null when all are. */
 	public static @Nullable GravitasMove nextAny(Player player) {
 		Kit kit = of(player);
@@ -276,6 +294,11 @@ public final class GravitasKit {
 			return;
 		}
 		if (!player.isAlive() || player.isSpectator() || Downed.isDowned(player) || Tripped.tripped(player) || Powers.paused(player)) {
+			return;
+		}
+		int woke = Waking.press(level, player, k);
+		if (woke >= 0) {
+			pace.down[k] = woke;
 			return;
 		}
 		int slot = k + (player.isShiftKeyDown() ? 4 : 0);
@@ -448,6 +471,11 @@ public final class GravitasKit {
 	// ---- learning ---------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!player.isSpectator() && has(player)) {
+				Waking.tick(player);
+			}
+		}
 		if (server.getTickCount() % 20 != 0) {
 			return;
 		}
@@ -472,28 +500,23 @@ public final class GravitasKit {
 				kit = new Kit(points, kit.skill(), kit.slots(), kit.lode());
 				player.setAttached(KIT, kit);
 			}
-			learn(player);
 		}
 	}
 
-	/** Every move {@code player} has earned and the gold allows is learned, and slotted where there's room. */
-	static void learn(ServerPlayer player) {
-		Kit kit = of(player);
-		GravitasMove next = next(player);
-		while (next != null && kit.learned() < LEARN_AT.length && kit.points() >= LEARN_AT[kit.learned()]) {
-			Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
-			skill.put(next.id(), 0);
-			List<String> slots = new ArrayList<>(kit.slots());
-			int empty = slots.indexOf("");
-			if (empty >= 0 && !slots.contains(next.id())) {
-				slots.set(empty, next.id());
-			}
-			kit = new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots), kit.lode());
-			player.setAttached(KIT, kit);
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.learned", name(next)).withStyle(ChatFormatting.GOLD));
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5F, 1.6F);
-			next = next(player);
+	/** {@code player} knows {@code move} from now on, on the first empty key if there is one. */
+	static void learn(ServerPlayer player, GravitasMove move) {
+		Kit kit = start(player);
+		if (kit.knows(move)) {
+			return;
 		}
+		Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
+		skill.put(move.id(), 0);
+		List<String> slots = new ArrayList<>(kit.slots());
+		int empty = slots.indexOf("");
+		if (empty >= 0 && !slots.contains(move.id())) {
+			slots.set(empty, move.id());
+		}
+		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), List.copyOf(slots), kit.lode()));
 	}
 
 	/** Practice: a move was used; one earned point, if the time allows it, with the next night's sleep. */
@@ -536,7 +559,7 @@ public final class GravitasKit {
 		skill.put(move.id(), now);
 		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), kit.slots(), kit.lode()));
 		if (now == FULL) {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.full", name(move)).withStyle(ChatFormatting.GOLD));
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.full", name(move)).withStyle(ChatFormatting.GOLD));
 		}
 	}
 

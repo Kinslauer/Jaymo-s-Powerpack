@@ -89,6 +89,8 @@ public final class GravitasActs {
 	/** Barrage: the wind-up, a punch every so many ticks, how long it can be held, each punch's harm (times base; every one lands), its shove. */
 	static final int BARRAGE_WIND = 5, BARRAGE_EVERY = 3, BARRAGE_MOST = 80;
 	static final float BARRAGE_HARM = 0.35F, BARRAGE_SHOVE = 0.1F;
+	/** Fully practised, the punch it ends on: its harm (times base) and how fast it sends them. */
+	static final float BARRAGE_LAST = 1.0F, BARRAGE_SENDS = 1.9F;
 	/** Lethal Chop: harm (times base), its sweep's radius, shove. */
 	static final float CHOP = 1.75F, CHOP_SHOVE = 0.33F;
 	static final double CHOP_RADIUS = 3.75;
@@ -213,6 +215,8 @@ public final class GravitasActs {
 		}
 		if (move == GravitasMove.SKY_BREAKER) {
 			skyBreak(level, user, live);
+		} else if (move == GravitasMove.BARRAGE && live.held > BARRAGE_WIND + BARRAGE_EVERY * 3 && GravitasKit.perfected(user, move)) {
+			lastPunch(level, user, live.holdStrength);
 		}
 		live.holding = null;
 		live.caught.clear();
@@ -347,6 +351,10 @@ public final class GravitasActs {
 		}
 		if (landed) {
 			practised(user, GravitasMove.DASH, true);
+			if (GravitasKit.perfected(user, GravitasMove.DASH)) {
+				// (fully practised, one that hits somebody can be followed by another at once)
+				live.ready[GravitasMove.DASH.ordinal()] = level.getGameTime();
+			}
 		}
 		breakBox(level, user, box, live.dashStrength);
 		AirFx.rush(level, user.position().add(0.0, user.getBbHeight() * 0.5, 0.0), user.position().add(way.scale(-2.0)).add(0.0, user.getBbHeight() * 0.5, 0.0));
@@ -392,11 +400,13 @@ public final class GravitasActs {
 	private static boolean chop(ServerLevel level, LivingEntity user, float strength) {
 		Vec3 centre = user.position().add(0.0, user.getBbHeight() * 0.75, 0.0), look = user.getLookAngle().normalize();
 		double radius = CHOP_RADIUS * (0.7 + 0.3 * reach(strength));
+		// (fully practised it goes all the way round)
+		boolean round = GravitasKit.perfected(user, GravitasMove.LETHAL_CHOP);
 		swing(user, InteractionHand.MAIN_HAND);
 		boolean landed = false;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(radius), e -> !spares(user, e))) {
 			Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0).subtract(centre);
-			if (to.length() > radius || look.dot(to.normalize()) < -0.15) {
+			if (to.length() > radius || !round && look.dot(to.normalize()) < -0.15) {
 				continue;
 			}
 			double level2 = centre.y + look.y * Math.sqrt(to.x * to.x + to.z * to.z);
@@ -411,7 +421,7 @@ public final class GravitasActs {
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 			}
 		}
-		for (int i = -2; i <= 2; i++) {
+		for (int i = round ? -6 : -2; i <= (round ? 7 : 2); i++) {
 			Vec3 side = look.yRot(i * 0.45F).scale(radius * 0.7);
 			level.sendParticles(ParticleTypes.SWEEP_ATTACK, centre.x + side.x, centre.y + side.y, centre.z + side.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
@@ -468,6 +478,15 @@ public final class GravitasActs {
 		}
 	}
 
+	/** Whether {@code player} runs over water now: sprinting at Super Speed, fully practised. Either side (the speed is on the walk both see). */
+	public static boolean runsOnWater(Player player) {
+		if (!player.isSprinting() || player.isShiftKeyDown() || !GravitasKit.perfected(player, GravitasMove.SUPER_SPEED)) {
+			return false;
+		}
+		AttributeInstance walk = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		return walk != null && walk.hasModifier(SPEED_ID);
+	}
+
 	private static void unspeed(LivingEntity user) {
 		AttributeInstance walk = user.getAttribute(Attributes.MOVEMENT_SPEED), step = user.getAttribute(Attributes.STEP_HEIGHT);
 		if (walk != null) {
@@ -483,6 +502,10 @@ public final class GravitasActs {
 		float yaw = user.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 way = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)).normalize();
 		CLAPS.add(new Clap(user, level, user.position().add(0.0, 0.5, 0.0), way, strength, new HashSet<>(), new int[1]));
+		if (GravitasKit.perfected(user, GravitasMove.THUNDERCLAP)) {
+			// (fully practised it runs out behind them too)
+			CLAPS.add(new Clap(user, level, user.position().add(0.0, 0.5, 0.0), way.scale(-1.0), strength, new HashSet<>(), new int[1]));
+		}
 		swing(user, InteractionHand.MAIN_HAND);
 		swing(user, InteractionHand.OFF_HAND);
 		Vec3 hands = user.getEyePosition().add(way.scale(0.8));
@@ -606,6 +629,19 @@ public final class GravitasActs {
 		level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7F, 1.4F + level.getRandom().nextFloat() * 0.3F);
 	}
 
+	/** Fully practised, the Barrage ends on one that sends them flying. */
+	private static void lastPunch(ServerLevel level, LivingEntity user, float strength) {
+		Vec3 look = user.getLookAngle(), at = user.getEyePosition().add(look.scale(2.5));
+		swing(user, InteractionHand.MAIN_HAND);
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.8), e -> !spares(user, e))) {
+			target.damageCooldownTime = 0;
+			strike(level, user, target, BASE * BARRAGE_LAST * strength, look.scale(BARRAGE_SENDS).add(0.0, 0.3, 0.0), true);
+		}
+		AirFx.ring(level, at, look, 2.0F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.4F, 0.6F);
+		Shakes.around(level, at, 10.0, 0.6F);
+	}
+
 	/** Sky Breaker, held: who is near is drawn up into the air before you, more and faster as it builds. */
 	private static void skyTick(ServerLevel level, LivingEntity user, Live live) {
 		if (live.held >= SKY_START + SKY_BUILD + 10) {
@@ -705,7 +741,8 @@ public final class GravitasActs {
 				speedTick(level, user, live);
 			}
 			if (live.holding != null) {
-				live.held++;
+				// (a fully practised Sky Breaker builds twice as fast)
+				live.held += live.holding == GravitasMove.SKY_BREAKER && GravitasKit.perfected(user, GravitasMove.SKY_BREAKER) ? 2 : 1;
 				if (live.holding == GravitasMove.BARRAGE) {
 					barrageTick(level, user, live);
 				} else {
