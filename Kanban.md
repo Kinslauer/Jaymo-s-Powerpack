@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:44). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:45). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,6 +12,7 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · open
+- [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · open
 
 
 ## Being built
@@ -22,8 +23,8 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
-- [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4173 · in-review
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · ☁️ Cloud · #4173 · in-review
+- [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4173 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
@@ -35,7 +36,6 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
-- [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
