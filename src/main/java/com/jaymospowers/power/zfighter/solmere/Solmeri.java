@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.brawl.Brawl;
+import com.jaymospowers.mortal.gravitas.ChargedPunch;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterStrings;
 import com.mojang.serialization.Codec;
@@ -615,6 +616,10 @@ public final class Solmeri {
 		int standing = standing(mob);
 		mob.setTarget(foe);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		// (Andy's picks, 2026-12-26: the elite) an arm drawn back for a charged punch: nothing else till it has gone
+		if ((ChargedPunch.busy(mob) || !ZFighterStrings.rushing(mob) && !ZFighterStrings.engaged(mob)) && ChargedPunch.npc(level, mob, foe, standing)) {
+			return;
+		}
 		double gap = mob.distanceTo(foe), reach = REACH + SolmereGear.reach(mob);
 		if (SolmereThrows.fight(level, mob, foe, gap)) {
 			// (from a distance, what they throw)
