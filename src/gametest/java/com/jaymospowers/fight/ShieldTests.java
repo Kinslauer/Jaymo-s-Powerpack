@@ -302,20 +302,30 @@ public final class ShieldTests {
 		for (boolean front : new boolean[] {true, false}) {
 			LivingEntity b = dummy(helper);
 			stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
-			ItemStack shield = new ItemStack(Items.SHIELD);
-			equipShield(b, shield);
+			equipShield(b, new ItemStack(Items.SHIELD));
 			Mob creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(4.5, 1.0, front ? 2.0 : 6.2), EntitySpawnReason.MOB_SUMMONED);
 			creeper.setNoAi(true);
 			Guard.hold(b, true, GuardStance.MIDDLE);
 			run(helper, 20, b);
 			b.hurtServer((ServerLevel) b.level(), b.damageSources().explosion(creeper, creeper), 10.0F);
 			boolean blocked = b.getHealth() == b.getMaxHealth();
-			boolean worn = shield.getDamageValue() > 0;
 			creeper.discard();
 			done(helper, b);
 			b.discard();
-			check(helper, blocked == front && worn == front, "a blast from the front is taken on the shield: front=%s blocked=%s worn=%s", front, blocked, worn);
+			check(helper, blocked == front, "a blast from the front is taken on the shield: front=%s blocked=%s", front, blocked);
 		}
+		// (vanilla wears only a player's shield)
+		ServerPlayer a = ready(helper, someone(helper), new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
+		ItemStack shield = new ItemStack(Items.SHIELD);
+		a.setItemInHand(InteractionHand.OFF_HAND, shield);
+		Mob creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(4.5, 1.0, 2.0), EntitySpawnReason.MOB_SUMMONED);
+		creeper.setNoAi(true);
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 20, a);
+		float stopped = a.applyItemBlocking(helper.getLevel(), a.damageSources().explosion(creeper, creeper), 10.0F);
+		creeper.discard();
+		done(helper, a);
+		check(helper, stopped == 10.0F && shield.getDamageValue() > 0, "a player's shield takes it and wears: stopped=%s wear=%s", stopped, shield.getDamageValue());
 		helper.succeed();
 	}
 
