@@ -165,7 +165,7 @@ public final class BlossomVillages {
 		{16, -34, 17, 17}, {-4, -5, 4, 5}};
 
 	/** Settlement id → the land its seat stands in (it never changes). */
-	private static final Map<Integer, Climate> CLIMATES = new HashMap<>();
+	static final Map<Integer, Climate> CLIMATES = new HashMap<>();
 
 	private BlossomVillages() {
 	}

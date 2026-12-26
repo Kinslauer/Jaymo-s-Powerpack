@@ -636,12 +636,12 @@ final class Assassins {
 	}
 
 	/** The cloak off: black leathers, a blade (0.7.101: a hidden blade, sprung from his bracer). */
-	private static void reveal(ServerLevel level, PathfinderMob a, Plot p) {
+	static void reveal(ServerLevel level, PathfinderMob a, Plot p) {
 		a.setItemSlot(EquipmentSlot.HEAD, leathers(Items.LEATHER_HELMET));
 		a.setItemSlot(EquipmentSlot.CHEST, leathers(Items.LEATHER_CHESTPLATE));
 		a.setItemSlot(EquipmentSlot.LEGS, leathers(Items.LEATHER_LEGGINGS));
 		a.setItemSlot(EquipmentSlot.FEET, leathers(Items.LEATHER_BOOTS));
-		boolean blossom = blossom(level, p.contract.hirer()) || blossom(level, p.contract.realm());
+		boolean blossom = TownWear.blossom(level, a) || blossom(level, p.contract.hirer()) || blossom(level, p.contract.realm());
 		boolean sai = false;
 		if (blossom) {
 			// (Andy, 2026-12-26) hired by a Blossom realm, or sent into one: the ninja's clothes, with a ninjato or a pair of sai

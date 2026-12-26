@@ -202,4 +202,94 @@ public final class RankWearTests {
 		check(helper, hats > 8, "%s of 24 took a straw hat to the fields", hats);
 		helper.succeed();
 	}
+
+	private static Faction realm(final GameTestHelper helper, final FactionType type, final String name) {
+		final var server = helper.getLevel().getServer();
+		final Faction f = Faction.create(Factions.nextId(server), type, name, DyeColor.RED, helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2)), List.of()).withTreasury(500L);
+		Factions.put(server, f);
+		return f;
+	}
+
+	/** A ruler who arms again and again wears now the old plate and now the new, and has their gilt spaulders back out of it. */
+	@GameTest
+	public void rulersChooseTheirPlate(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Faction f = realm(helper, FactionType.KINGDOM, "Two Plates");
+		final Villager king = helper.spawn(EntityTypes.VILLAGER, 1, 1, 1);
+		Harness.set(king, Harness.Slot.SHOULDERS, HeraldryArmour.stack("plate_spaulders", HeraldryArmour.GILDED));
+		int old = 0, fresh = 0;
+		for (int n = 0; n < 40; n++) {
+			RoyalDress.change(level, f, king, RoyalDress.Outfit.ROBES, RoyalDress.Outfit.PLATE, false);
+			check(helper, RoyalDress.worn(king) == RoyalDress.Outfit.PLATE, "armed, not in %s", RoyalDress.worn(king));
+			for (final EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+				check(helper, Regalia.marked(king.getItemBySlot(slot)), "nothing on for %s", slot);
+			}
+			final boolean isNew = KnightsCompat.is(king.getItemBySlot(EquipmentSlot.CHEST));
+			check(helper, isNew == KnightsCompat.is(king.getItemBySlot(EquipmentSlot.HEAD)), "half of each plate");
+			check(helper, Harness.get(king, Harness.Slot.SHOULDERS).isEmpty() == isNew, "the gilt spaulders go under the old plate only");
+			old += isNew ? 0 : 1;
+			fresh += isNew ? 1 : 0;
+			RoyalDress.change(level, f, king, RoyalDress.Outfit.PLATE, RoyalDress.Outfit.ROBES, false);
+			check(helper, !Harness.get(king, Harness.Slot.SHOULDERS).isEmpty(), "the spaulders are lost");
+		}
+		check(helper, old > 5 && fresh > 5, "armed %s times in the old plate and %s in the new", old, fresh);
+		Leftovers.clear(helper);
+		helper.succeed();
+	}
+
+	/** Camp raiders come in rusted sets with their furs, in dry country too, and their chief under the rusted greathelm. */
+	@GameTest
+	public void raidersAreRusted(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Faction camp = realm(helper, FactionType.BARBARIAN, "Rust");
+		int rusted = 0, dry = 0, wrapped = 0;
+		for (int n = 0; n < 24; n++) {
+			final Folk raider = new Folk(JaymosKingdoms.FOLK, level);
+			raider.setup(Folk.BARBARIAN, camp, camp.seat(), 8);
+			rusted += rusty(raider);
+			FrontierWear.raider(raider, camp, Climate.DESERT);
+			dry += rusty(raider);
+			wrapped += "primalist".equals(FrontierArmour.setOf(raider.getItemBySlot(EquipmentSlot.CHEST))) ? 1 : 0;
+		}
+		check(helper, rusted > 12, "only %s rusted pieces among 24 raiders", rusted);
+		// (the test's own land may be dry already, and have wrapped them once)
+		check(helper, dry > 12 && dry <= rusted && wrapped > 4, "in dry country %s rusted pieces of %s, %s in wrappings", dry, rusted, wrapped);
+		final Folk chief = new Folk(JaymosKingdoms.FOLK, level);
+		chief.setup(Folk.CHIEF, camp, camp.seat(), 8);
+		check(helper, path(chief.getItemBySlot(EquipmentSlot.HEAD)).equals("rustedgreathelm"), "the chief's helm is %s", chief.getItemBySlot(EquipmentSlot.HEAD));
+		Leftovers.clear(helper);
+		helper.succeed();
+	}
+
+	private static int rusty(final Folk raider) {
+		int n = 0;
+		for (final EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+			n += path(raider.getItemBySlot(slot)).startsWith("rusted") ? 1 : 0;
+		}
+		return n;
+	}
+
+	/** An assassin hired by a Blossom realm, or sent into one, shows the ninja's clothes; anyone else's his dark leathers. */
+	@GameTest
+	public void assassinsOfTheBlossomLands(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final Faction blossom = realm(helper, FactionType.KINGDOM, "Petals"), plain = realm(helper, FactionType.KINGDOM, "Barley");
+		BlossomVillages.CLIMATES.put(blossom.id(), Climate.CHERRY);
+		final Set<String> arms = new HashSet<>();
+		for (int n = 0; n < 16; n++) {
+			final Folk a = new Folk(JaymosKingdoms.FOLK, level);
+			a.setup(Assassins.ASSASSIN, plain, plain.seat(), 8);
+			final boolean hired = (n & 1) == 0, east = n < 12;
+			final Assassins.Contract contract = new Assassins.Contract("realm:" + (east && !hired ? blossom : plain).id(), east && hired ? blossom.id() : plain.id(), "guild", 0L, 0L, false, false, 0);
+			Assassins.reveal(level, a, new Assassins.Plot(contract, a.getUUID(), UUID.randomUUID(), 0L));
+			check(helper, path(a.getItemBySlot(EquipmentSlot.CHEST)).equals("ninja_armour") == east, "wears %s, contract %s", a.getItemBySlot(EquipmentSlot.CHEST), contract);
+			if (east) {
+				arms.add(path(a.getMainHandItem()));
+				check(helper, !path(a.getMainHandItem()).equals("iron_sai") || path(a.getOffhandItem()).equals("iron_sai"), "one sai");
+			}
+		}
+		check(helper, arms.equals(Set.of("iron_ninjato", "iron_sai")), "they carried %s", arms);
+		Leftovers.clear(helper);
+		helper.succeed();
+	}
 }

@@ -290,7 +290,7 @@ final class RoyalDress {
 	}
 
 	/** Puts the set {@code have} by, and puts {@code want} on (generating it if it's never been worn). */
-	private static void change(ServerLevel level, Faction f, PathfinderMob ruler, Outfit have, Outfit want, boolean hurried) {
+	static void change(ServerLevel level, Faction f, PathfinderMob ruler, Outfit have, Outfit want, boolean hurried) {
 		Map<String, List<ItemStack>> kept = new HashMap<>();
 		Wear before = ruler.getAttached(WEAR);
 		if (before != null) {
