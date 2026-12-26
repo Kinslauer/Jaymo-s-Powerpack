@@ -563,6 +563,11 @@ public final class FlightClient {
 					bracket(graphics, p[0], p[1], r * 1.3F + 4.0F, 0xFFE08850);
 					named(graphics, font, view, p, Component.translatable("space.jaymospowers.raid_ship"), 0xFFE08850);
 				}
+				case PodFlight.RAID_SHIP -> {
+					int look = o.tag() & 15, colour = look == 0 ? WARN : GREEN;
+					bracket(graphics, p[0], p[1], r * 1.3F + 4.0F, colour);
+					named(graphics, font, view, p, Component.translatable("space.jaymospowers.raiders_ship" + (look == 0 ? "" : look == 1 ? ".dead" : ".taken")), colour);
+				}
 				case PodFlight.HAULER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, GREEN);
 				case PodFlight.POST -> {
 					boolean dock = (s.flags() & PodFlight.F_CAN_DOCK) != 0;

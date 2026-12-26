@@ -55,6 +55,9 @@ public final class Wayfarers {
 	/** With her hull gone, this long to reach an escape hatch before she falls to the nearest world (ticks), and how fast she drifts (blocks a tick). */
 	static final int BREAKS_UP = 20 * 40;
 	static final double DRIFTS = 0.35;
+	/** A pod out of an escape hatch goes for a raiders' ship hanging dead within this of her (blocks), and what is in its tank then. */
+	static final double BREACHES = 240.0;
+	static final int ESCAPE_FUEL = 6;
 
 	/** What her hull has left (0 to 1), kept on her. */
 	private static final AttachmentType<Double> HULL = AttachmentRegistry.create(JaymosPowers.id("wayfarer_hull"), b -> b.persistent(Codec.DOUBLE));
@@ -149,6 +152,18 @@ public final class Wayfarers {
 	public static boolean bail(ServerPlayer player, Entity ship) {
 		Voyage voyage = OUT.get(ship.getUUID());
 		Vec3 size = size(ship), mid = ship.position().add(0.0, size.y * 0.5, 0.0);
+		SpaceBody hulk = voyage == null || voyage.breaksUp > 0 ? null : SpaceField.FIELD.raidShips.hanging(mid, BREACHES);
+		if (hulk != null && hulk.built != null && player.level() instanceof ServerLevel space) {
+			// a raiders' ship hangs dead near by: across to her, and in through her side
+			Vec3 left = RaidShips.breach(space, hulk.built, mid, List.of(player));
+			if (left != null) {
+				com.jaymospowers.core.fx.MagicFx.beam(space, mid, left, 0.6F, 0xFFC070, 14);
+				PodEntity.spawn(space, left, true, ESCAPE_FUEL).setHovering(true);
+				ServerPlayNetworking.send(player, PodSpace.end());
+				PodFlight.forget(player);
+				return true;
+			}
+		}
 		int to = ZFighterSpace.HOME_INDEX;
 		double best = Double.MAX_VALUE;
 		for (int index : PodSpace.WORLDS) {
@@ -171,6 +186,46 @@ public final class Wayfarers {
 			voyage.captain = null;
 		}
 		return true;
+	}
+
+	/** Has {@code ship}'s hull be {@code share} of whole. */
+	static void hull(Entity ship, double share) {
+		ship.setAttached(HULL, share);
+	}
+
+	/** One of these that is nobody else's, hanging or going slowly, with her side within {@code range} of {@code at}: somewhere for a pod to come aboard. */
+	static @Nullable Entity alongside(MinecraftServer server, Vec3 at, double range) {
+		Entity found = null;
+		double best = range;
+		if (!KingdomsCompat.loaded() || !(ask("all", new Class<?>[] {MinecraftServer.class}, List.of(), server) instanceof List<?> ships)) {
+			return null;
+		}
+		for (Object each : ships) {
+			if (each instanceof Entity ship && ship.level().dimension() == SpaceFlight.DEEP_SPACE && RaidShips.locked(ship) == 0) {
+				Vec3 size = size(ship);
+				double d = ship.position().add(0.0, size.y * 0.5, 0.0).distanceTo(at) - size.z * 0.5;
+				Voyage voyage = OUT.get(ship.getUUID());
+				if (d < best && (voyage == null || voyage.sim == null || voyage.sim.velocity().length() < PodSpace.DOCK_SPEED * 1.5)) {
+					best = d;
+					found = ship;
+				}
+			}
+		}
+		return found;
+	}
+
+	/** {@code who} come aboard {@code ship} out of {@code pod}; true when the pod has been put away in her, false when it's left by her side. */
+	public static boolean comeAboard(ServerLevel space, Entity ship, PodEntity pod, List<ServerPlayer> who) {
+		List<Entity> all = new ArrayList<>(who);
+		if (RaidShips.locked(ship) != 0) {
+			Vec3 left = RaidShips.breach(space, ship, pod.position(), who);
+			if (left != null) {
+				pod.setPos(left);
+				return false;
+			}
+		}
+		KingdomsCompat.call("sailing.StarCrews", "board", new Class<?>[] {Entity.class, Vec3.class, List.class}, false, ship, pod.position(), all);
+		return Boolean.TRUE.equals(KingdomsCompat.call("sailing.StarCrews", "stow", SHIP, false, ship));
 	}
 
 	/** Her hull is gone: alarms, and the time that's left to reach a hatch; then she falls to the nearest world with whoever is still aboard. */
@@ -277,7 +332,11 @@ public final class Wayfarers {
 			if (!(each instanceof Entity ship) || !(ship.level() instanceof ServerLevel level) || !Boolean.TRUE.equals(ask("flying", SHIP, false, ship))) {
 				continue;
 			}
-			if (level.dimension() == SpaceFlight.DEEP_SPACE) {
+			if (RaidShips.locked(ship) != 0) {
+				if (level.dimension() == SpaceFlight.DEEP_SPACE) {
+					SpaceField.FIELD.raidShips.hulk(level, ship, now);
+				}
+			} else if (level.dimension() == SpaceFlight.DEEP_SPACE) {
 				out(server, level, ship, now);
 			} else {
 				gate(server, level, ship, now);

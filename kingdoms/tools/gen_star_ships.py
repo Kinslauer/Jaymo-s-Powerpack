@@ -1,13 +1,14 @@
-"""Writes the Tinkerer's Wayfarer, block by block (`sailing/StarDesigns`): a hold with bunks and escape hatches, a cabin with the
-star engine and a galley, a glass bridge, three star guns and two big engines. Our own design, drawn here.
+"""Writes the Tinkerer's star ships, block by block (`sailing/StarDesigns`). The Wayfarer: a hold with bunks and escape hatches, a
+cabin with the star engine and a galley, a glass bridge, three star guns and two big engines. The raiders' ship: four rooms in a row
+under an iron-hard back, with tusks. Our own designs, drawn here.
 x runs across, y up from her keel, z along her with her bow at +z.
-Run from kingdoms/: python3 -I tools/gen_wayfarer.py [preview.png]"""
+Run from kingdoms/: python3 -I tools/gen_star_ships.py [a folder for previews]"""
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "src", "main", "resources", "data", "jaymoskingdoms", "star_ships", "wayfarer.json")
+OUT = os.path.join(HERE, "..", "src", "main", "resources", "data", "jaymoskingdoms", "star_ships")
 
 COPPER, DARK, WHITE, YELLOW = "waxed_cut_copper", "polished_deepslate", "quartz_block", "yellow_terracotta"
 PLANK, GLASS, GRATE, LIGHT = "oak_planks", "light_blue_stained_glass", "waxed_copper_grate", "ochre_froglight[axis=y]"
@@ -162,7 +163,8 @@ def full(state):
     return state if ":" in state else "minecraft:" + state
 
 
-def write():
+def write(name):
+    out = os.path.join(OUT, name + ".json")
     palette, rows = {}, []
     for (x, y, z), what in sorted(cells.items(), key=lambda c: (c[0][1], c[0][2], c[0][0])):
         k = palette.setdefault(full(what), len(palette))
@@ -175,19 +177,19 @@ def write():
             last[3] += 1
         else:
             runs.append([x, y, z, 1, k])
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", newline="\n") as f:
+    os.makedirs(OUT, exist_ok=True)
+    with open(out, "w", newline="\n") as f:
         f.write('{\n "palette": ' + json.dumps(list(palette)) + ',\n "runs": [\n')
         f.write(",\n".join("  " + ",".join(str(n) for n in r) for r in runs))
         f.write("\n ]\n}\n")
-    print(len(cells), "blocks,", len(runs), "runs,", len(palette), "kinds")
+    print(name, len(cells), "blocks,", len(runs), "runs,", len(palette), "kinds")
 
 
 def preview(path):
     from PIL import Image, ImageDraw
     tint = {"cut_copper": (190, 106, 74), "copper_block": (200, 116, 84), "grate": (150, 80, 56), "deepslate": (74, 75, 84), "quartz": (232, 226, 216), "yellow": (207, 176, 60),
             "planks": (169, 131, 87), "glass": (127, 180, 230), "froglight": (255, 236, 160), "gun": (110, 114, 130), "bell": (90, 60, 50), "helm": (120, 80, 40), "engine": (255, 200, 90),
-            "bars": (120, 122, 130), "hatch": (150, 200, 160), "barrel": (120, 86, 50), "red_bed": (180, 50, 40), "cyan": (40, 140, 150)}
+            "bars": (120, 122, 130), "hatch": (150, 200, 160), "barrel": (120, 86, 50), "red_bed": (180, 50, 40), "cyan": (40, 140, 150), "red_nether": (92, 26, 30), "blackstone": (52, 44, 56), "crimson": (126, 58, 76), "bone": (216, 204, 170), "shroomlight": (255, 160, 80), "brown": (110, 70, 44), "chest": (150, 104, 50)}
     img = Image.new("RGB", (1300, 1500), (21, 14, 24))
     d = ImageDraw.Draw(img)
 
@@ -211,13 +213,105 @@ def preview(path):
     img.save(path)
 
 
-hull()
-hold()
-cabin()
-bridge()
-guns()
-engines()
-rails()
-write()
-if len(sys.argv) > 1:
-    preview(sys.argv[1])
+# ---------------------------------------------------------------- the raiders' ship
+
+HIDE, BACK, FLOOR, TUSK, EMBER, EYE = "red_nether_bricks", "polished_blackstone", "crimson_planks", "bone_block[axis=z]", "shroomlight", "red_stained_glass"
+
+
+def raider():
+    aft, fore = -13, 13
+    wide = lambda z: 4 if z <= 9 else 3 if z <= 11 else 2
+    fill(-2, 2, 0, 0, -11, 11, BACK)
+    for z in range(aft, fore + 1):
+        w = wide(z)
+        for x in range(-w, w + 1):
+            side = abs(x) == w or z in (aft, fore) or abs(x) > wide(z + 1)
+            put(x, 1, z, BACK if side else FLOOR)
+            for y in (2, 3, 4):
+                if side:
+                    put(x, y, z, HIDE)
+            put(x, 5, z, BACK if side or (x + z) % 5 == 0 else HIDE)
+    # the walls between her four rooms, each with a way through
+    for z, door in ((-6, 1), (2, -1), (8, 0)):
+        for x in range(-3, 4):
+            for y in (2, 3, 4):
+                if y == 4 or x != door:
+                    put(x, y, z, BACK if (x + y) % 3 else HIDE)
+    # lamps in her back
+    for z in (-10, -2, 5, 10):
+        put(0, 5, z, EMBER)
+    # aft: her engine, bellows and stores of fuel
+    put(0, 2, -10, "jaymoskingdoms:star_engine[facing=south,fuel=9]")
+    for s in (-1, 1):
+        put(s, 2, -11, "waxed_copper_grate")
+        put(s, 3, -11, "waxed_copper_grate")
+        put(3 * s, 2, -11, "blast_furnace[facing=%s]" % ("east" if s < 0 else "west"))
+        put(3 * s, 2, -9, "barrel[facing=up]")
+        put(3 * s, 3, -9, "iron_bars[north=true,south=true]")
+    # amidships: what they've taken
+    for x, y, z, w in ((-3, 2, -5, "chest[facing=east]"), (-3, 2, -4, "chest[facing=east]"), (3, 2, -5, "barrel[facing=up]"), (3, 3, -5, "barrel[facing=west]"), (2, 2, -5, "barrel[facing=up]"),
+                       (-3, 2, -1, "gold_block"), (-3, 2, 0, "raw_copper_block"), (-2, 2, 0, "barrel[facing=up]"), (3, 2, 1, "chest[facing=west]")):
+        put(x, y, z, w)
+    # up to her back
+    for y in (2, 3, 4, 5):
+        put(3, y, -2, "ladder[facing=west]")
+    # where they sleep and eat
+    for s, face in ((-1, "east"), (1, "west")):
+        for z in (4, 6):
+            put(3 * s, 2, z, "brown_bed[facing=south,part=foot]")
+            put(3 * s, 2, z + 1, "brown_bed[facing=south,part=head]")
+    put(0, 2, 5, "crimson_slab[type=top]")
+    put(0, 2, 6, "crimson_slab[type=top]")
+    put(-3, 2, 3, "smoker[facing=east]")
+    # forward: her wheel behind three red eyes
+    put(0, 2, 11, "jaymoskingdoms:ship_helm[facing=south]")
+    put(-2, 2, 9, "chest[facing=east]")
+    for x in (-1, 0, 1):
+        put(x, 3, fore, EYE)
+    for s in (-1, 1):
+        put(3 * s, 3, 10, EYE)
+        put(4 * s, 3, 5, EYE)
+        put(4 * s, 3, -3, EYE)
+    # a snout and tusks
+    fill(-1, 1, 1, 2, 14, 15, BACK)
+    put(0, 2, 16, BACK)
+    for s in (-1, 1):
+        for z, x, y in ((14, 3, 1), (15, 3, 1), (16, 3, 1), (17, 3, 2), (18, 3, 2), (19, 2, 3)):
+            put(x * s, y, z, TUSK)
+        put(3 * s, 2, 13, TUSK)
+        put(3 * s, 1, 13, TUSK)
+        put(3 * s, 1, 12, BACK)
+    # fins out from her flanks, and her fire
+    for s in (-1, 1):
+        for z in range(-12, -3):
+            put(5 * s, 3, z, BACK)
+            if z < -6:
+                put(6 * s, 3, z, HIDE)
+                put(6 * s, 4, z, HIDE)
+        put(6 * s, 5, -12, HIDE)
+        put(6 * s, 5, -11, HIDE)
+        put(5 * s, 3, -13, "jaymoskingdoms:star_bell[facing=north]")
+    for x, y in ((0, 3), (-2, 3), (2, 3), (0, 2), (0, 4)):
+        put(x, y, -14, "jaymoskingdoms:star_bell[facing=north]")
+    # her back: a hump aft, a rail and two guns
+    fill(-2, 2, 6, 6, -12, -6, HIDE)
+    fill(-1, 1, 7, 7, -12, -8, BACK)
+    put(0, 8, -12, HIDE)
+    put(0, 8, -11, HIDE)
+    put(0, 9, -12, HIDE)
+    for s in (-1, 1):
+        put(3 * s, 6, 4, "jaymoskingdoms:star_gun[facing=%s]" % ("west" if s < 0 else "east"))
+    put(0, 6, 10, "jaymoskingdoms:star_gun[facing=south]")
+
+
+def ship(name, *parts):
+    cells.clear()
+    for part in parts:
+        part()
+    write(name)
+    if len(sys.argv) > 1:
+        preview(os.path.join(sys.argv[1], name + ".png"))
+
+
+ship("wayfarer", hull, hold, cabin, bridge, guns, engines, rails)
+ship("raid_ship", raider)

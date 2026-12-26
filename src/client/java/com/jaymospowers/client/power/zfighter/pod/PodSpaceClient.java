@@ -138,6 +138,7 @@ public final class PodSpaceClient {
 					lamp(collector, poseStack, rel.add(0.0, 3.4, 0.0), 1.1F, red ? 0xFF4038 : 0x4080FF);
 				}
 				case PodFlight.LINER -> liner(collector, poseStack, rel, o, p, time);
+				case PodFlight.RAID_SHIP -> raidShip(collector, poseStack, rel, o, time, Math.min(150.0, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0));
 				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
 				case PodFlight.PLACE -> {
@@ -371,6 +372,24 @@ public final class PodSpaceClient {
 		poseStack.popPose();
 		lamp(collector, poseStack, rel.add(0.0, -14.0, 0.0), 2.0F, 0xFF9040);
 		lamp(collector, poseStack, rel.add(0.0, 26.0, 0.0), 1.6F, 0xFF5030);
+	}
+
+	/** The raiders' big ship from too far off for her blocks to show ({@code RaidShips}): a long back, a hump aft, fins, red eyes and tusks. */
+	private static final Part[] RAIDERS = {part(-4.5, -4.0, -13.0, 9.0, 4.0, 23.0, 0x5B1C1F), part(-3.5, -4.0, 10.0, 7.0, 4.0, 4.0, 0x5B1C1F), part(-4.5, 0.0, -13.0, 9.0, 1.0, 25.0, DARK),
+		part(-2.5, 1.0, -12.0, 5.0, 1.5, 7.0, 0x5B1C1F), part(-2.5, -5.0, -11.0, 5.0, 1.0, 23.0, DARK), part(-1.5, -2.0, 13.9, 3.0, 1.0, 0.3, 0xFF6040), part(-1.5, -4.0, 14.0, 3.0, 2.0, 2.5, DARK),
+		part(4.5, -2.0, -12.0, 2.0, 2.0, 8.0, 0x47161B), part(-6.5, -2.0, -12.0, 2.0, 2.0, 8.0, 0x47161B), part(2.5, -4.0, 13.0, 1.0, 1.0, 6.0, 0xD8C9A6), part(-3.5, -4.0, 13.0, 1.0, 1.0, 6.0, 0xD8C9A6)};
+
+	private static void raidShip(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, float time, double blocksTo) {
+		boolean flying = (o.tag() & 15) == 0;
+		if (rel.length() > blocksTo) {
+			float yaw = (o.tag() >> 4 & 255) * 360.0F / 256.0F;
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y, rel.z);
+			poseStack.rotate(Axis.YP.rotationDegrees(-yaw));
+			ship(collector, poseStack, RAIDERS, flying ? 1.0F : 0.6F);
+			poseStack.popPose();
+		}
+		lamp(collector, poseStack, rel.add(0.0, 4.0, 0.0), flying ? 1.6F : 0.6F + 0.5F * Mth.sin(time * 0.5F) * Mth.sin(time * 0.13F), 0xFF5030);
 	}
 
 	/** The raiders' hoard: crates and a strongbox lashed together, a red lamp on them. */

@@ -315,6 +315,10 @@ public class PodEntity extends Entity {
 			tilt(0.0F, 0.0F);
 			setBurn(PARKED);
 		}
+		if (level().dimension() == com.jaymospowers.power.zfighter.SpaceFlight.DEEP_SPACE) {
+			// (left beside a ship, or on a stop's pad: nothing out there to fall to)
+			return;
+		}
 		// it settles onto the ground and stays: a pod at rest only checks its footing now and then
 		boolean rest = onGround() && getDeltaMovement().y >= -GRAVITY;
 		if (rest && (tickCount + getId()) % REST_CHECK != 0) {

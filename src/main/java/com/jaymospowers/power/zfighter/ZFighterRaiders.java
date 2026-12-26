@@ -274,6 +274,23 @@ public final class ZFighterRaiders {
 		return raider;
 	}
 
+	/** Whether raiders come for {@code player}, out here: from the world tier they raid at. */
+	public static boolean raids(ServerPlayer player) {
+		return !ZFighterKingdoms.present() || ZFighterKingdoms.worldTier(player) >= MIN_TIER;
+	}
+
+	/** One of the crew of the raiders' big ship (or her captain), with {@code health}, at (x, y, z). */
+	public static void aboard(ServerLevel level, double x, double y, double z, boolean captain, int name, double health, String tag, java.util.function.Consumer<net.minecraft.world.entity.Entity> made) {
+		ZFighterRogue raider = raider(level, x, y, z, captain, name, tag, r -> {
+			r.setNoAi(true);
+			r.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(health);
+			r.setHealth((float)health);
+		});
+		if (raider != null) {
+			made.accept(raider);
+		}
+	}
+
 	/** Every second: raiders go for the town; a beaten band leaves one pod; a band out of time flies off. */
 	private static void bands() {
 		for (Iterator<Band> it = BANDS.iterator(); it.hasNext();) {

@@ -35,6 +35,8 @@ final class SpaceBody {
 	@Nullable PodSpace after;
 	@Nullable SpaceBody with;
 	boolean roused;
+	/** The raiders' big ship's: she herself, in blocks, while a ship is near ({@link RaidShips}). */
+	net.minecraft.world.entity.@Nullable Entity built;
 
 	SpaceBody(int id, int kind, double x, double y, double z, double r) {
 		this.id = id;

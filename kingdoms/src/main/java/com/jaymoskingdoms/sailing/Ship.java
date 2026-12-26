@@ -2019,7 +2019,7 @@ public final class Ship extends Entity {
 			return;
 		}
 		if (state.getBlock() instanceof HelmBlock) {
-			if (i == h.helm && !player.isPassenger()) {
+			if (i == h.helm && !player.isPassenger() && StarCrews.turnsKey(this, player)) {
 				if (this.crew != null && this.crew.captained(this)) {
 					// (a raft trader keeps his own helm, but he'd sell her: TraderRafts)
 					player.sendOverlayMessage(Component.translatable(com.jaymoskingdoms.ShipRounds.WANDER.equals(this.crew.flag)
@@ -2604,6 +2604,46 @@ public final class Ship extends Entity {
 	}
 
 	/** Her pieces {@code gone} are smashed out: splinters, some wash up, her chests spill. */
+	void broken(ServerLevel level, java.util.Set<Integer> gone) {
+		Hull h = this.hull();
+		if (h != null) {
+			this.smash(level, h, gone);
+		}
+	}
+
+	/** Her chests and barrels, to put things in. */
+	List<Container> holds() {
+		List<Container> out = new ArrayList<>();
+		for (BlockEntity be : this.cargo.values()) {
+			if (be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box) {
+				out.add(box);
+			}
+		}
+		return out;
+	}
+
+	/** She as {@code pieces} have her, new, hanging at {@code at} with nobody aboard. */
+	static Ship drawn(ServerLevel level, List<Piece> pieces, Vec3 at, float yaw) {
+		Ship ship = new Ship(TYPE, level);
+		ship.setAttached(PIECES, List.copyOf(pieces));
+		ship.whole = pieces.size();
+		ship.aloft = at.y;
+		ship.hull();
+		for (int i = 0; i < pieces.size(); i++) {
+			BlockState state = pieces.get(i).blockState();
+			if (state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock block) {
+				BlockEntity be = block.newBlockEntity(BlockPos.ZERO, state);
+				if (be != null) {
+					ship.cargo.put(i, be);
+				}
+			}
+		}
+		ship.refreshShown(level);
+		ship.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		level.addFreshEntity(ship);
+		return ship;
+	}
+
 	private void smash(ServerLevel level, Hull h, java.util.Set<Integer> gone) {
 		if (gone.isEmpty()) {
 			return;
