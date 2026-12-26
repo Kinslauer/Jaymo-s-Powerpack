@@ -32,6 +32,16 @@ final class WrothCommand {
 	private WrothCommand() {
 	}
 
+	private static int raid(CommandSourceStack source, boolean monsters) {
+		ServerLevel level = Wroth.level(source.getServer());
+		WrothHolds.Hold near = level == null || source.getLevel() != level ? null : WrothHolds.near(level, BlockPos.containing(source.getPosition()), WrothBuilds.NEAR);
+		if (near == null || !WrothRaids.comes(level, near, monsters)) {
+			source.sendFailure(Component.literal("Nobody can raid here: stand by a hold of the Wroth, with one of another side in reach."));
+			return 0;
+		}
+		return 1;
+	}
+
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("wroth")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -63,6 +73,7 @@ final class WrothCommand {
 				ServerLevel level = Wroth.level(c.getSource().getServer());
 				for (int i = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "days"); level != null && i > 0; i--) {
 					WrothHolds.all(level).forEach(was -> WrothHolds.put(level, WrothHolds.day(level, WrothHolds.at(level, was.at()))));
+					WrothRaids.far(level);
 				}
 				return 1;
 			})))
@@ -80,6 +91,7 @@ final class WrothCommand {
 				player.teleportTo(level, camp.getX() + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, camp.getX(), camp.getZ()) + 1, camp.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 				return 1;
 			}))
+			.then(Commands.literal("raid").executes(c -> raid(c.getSource(), false)).then(Commands.literal("monsters").executes(c -> raid(c.getSource(), true))))
 			.then(Commands.literal("soul").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				player.setAttached(Wroth.OF_IT, true);

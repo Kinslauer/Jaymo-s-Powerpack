@@ -19957,3 +19957,32 @@ Andy's pick: big schools show as dark patches moving under the water.
   stomach, less each time, and after a dozen drinks not at all.
 - You can see them at it: they drink there, carry bodies in and bleed the beasts. `WrothBlood`, `WrothChores`.
 - Built and tried on a test server; not played.
+
+## 0.39.17 (2026-12-26): eight other ways to live in the Wroth (#4256)
+
+- Every hold has two to four ways of its own (Andy, 2026-12-26: "they can choose from any of those, so not everyone eats the dead or
+  lives by night"), and you can see each, use it and rob it: what you take is out of that hold's stores.
+  - **Deep well** (one village in five): a shaft to the last groundwater, a winch, and a cauldron of what's been drawn.
+  - **Cellar**: a hatch and a ladder down to a damp room of glowing caps and mushrooms.
+  - **Monster meat**: jerky on Kitchen's drying racks. Filling, and it turns your stomach till you're used to it (six pieces).
+  - **Mist nets**: cloth on poles; at dawn a cup of water runs into the cauldron under each. You can make them (sticks and string)
+    and hang your own over a cauldron, anywhere.
+  - **By night**: they sleep through the day and are about at dusk. By day you can creep past them; wake one and they're all up.
+  - **Ice**: three of them walk out and bring ice home. Rob them on the way, or, in a hold of your own side, ask to walk with them
+    for pay. Something may be waiting.
+  - **Roots**: they cut dead bushes and cactus for the wet in them, and so can you: any sword, axe, knife, cleaver or shears.
+  - **The dead**: they eat what's left of a drained body instead of throwing it out.
+- `WrothWays`, `WrothThings`, `tools/gen_wroth_things.py`. Built and tried on a test server; not played.
+
+## 0.39.18 (2026-12-26): the sides of the Wroth raid each other (#4257)
+
+- **Bands of four to eight** go for the nearest hold of another side (Andy's picks, 2026-12-26), the hungry ones first and holds
+  with a deep well most of all. If one of us is near, they come in front of you with a horn: they fight their way to the cistern,
+  fill what they carry, and make for home. Kill one on the way back and what it took lies there. Anywhere else it's settled in
+  numbers.
+- **What they take** is out of the one hold's stores and into the other's, and now and then they bring somebody home for the chains.
+- **Monsters** come for a hold at night.
+- **A hold whose ruler a band kills** goes over to them half the time, your own included if you die defending it.
+- About one raid every six minutes somewhere, half of them where you are if anybody's near enough to come.
+- Op tests, standing by a hold: `/wroth raid`, `/wroth raid monsters`. `WrothRaids`.
+- Built and tried on a test server; not played.
