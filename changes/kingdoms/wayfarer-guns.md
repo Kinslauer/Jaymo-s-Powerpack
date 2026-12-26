@@ -1,2 +1,0 @@
-# Man her guns, and get out in an escape pod
-Star Guns and Escape Hatches for ships with a star engine. Use a Star Gun under way to man it: look to aim, hold Space to fire, sneak to step away. It needs no shot, and hits as hard as round shot in a world's air. An Escape Hatch throws you clear in a pod that flies itself to the nearest world; a block of iron puts another pod in. Star Bells, Star Guns and Escape Hatches can be crafted.
