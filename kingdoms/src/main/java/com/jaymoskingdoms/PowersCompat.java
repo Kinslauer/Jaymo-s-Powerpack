@@ -4737,6 +4737,22 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method wrothHold;
+	private static boolean lookedForWroth;
+
+	/** The hold of the Wroth that {@code player} is to wake in (Powers' {@code wroth.WrothStart.hold}); null without Powers or a hold. */
+	static net.minecraft.core.@Nullable BlockPos wrothHold(net.minecraft.server.level.ServerPlayer player) {
+		try {
+			if (!lookedForWroth) {
+				lookedForWroth = true;
+				wrothHold = Class.forName("com.jaymospowers.power.zfighter.wroth.WrothStart").getMethod("hold", net.minecraft.server.level.ServerPlayer.class);
+			}
+			return wrothHold == null ? null : (net.minecraft.core.BlockPos)wrothHold.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return null;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method solmereLanding;
 	private static boolean lookedForSolmere;
 
