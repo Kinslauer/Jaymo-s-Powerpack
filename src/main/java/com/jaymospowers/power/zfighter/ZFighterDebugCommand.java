@@ -155,6 +155,21 @@ final class ZFighterDebugCommand {
 						c.getSource().sendSuccess(() -> Component.literal(landed ? "A tyrant lands nearby." : "No tyrant."), false);
 						return 1;
 					}))
+				.then(Commands.literal("ship")
+					// (what raises a Wayfarer, in hand; the wreck she's found in; and the raiders' big ship, now)
+					.then(Commands.literal("kit").executes(c -> {
+						com.jaymospowers.power.zfighter.pod.ShipTests.kit(c.getSource().getPlayerOrException());
+						return 1;
+					}))
+					.then(Commands.literal("wreck").executes(c -> {
+						com.jaymospowers.power.zfighter.pod.ShipTests.wreck(c.getSource().getPlayerOrException());
+						return 1;
+					}))
+					.then(Commands.literal("raiders").executes(c -> {
+						boolean coming = com.jaymospowers.power.zfighter.pod.ShipTests.raiders(c.getSource().getPlayerOrException());
+						c.getSource().sendSuccess(() -> Component.literal(coming ? "The raiders' ship is coming." : "Nobody is flying out in deep space."), false);
+						return 1;
+					})))
 				.then(Commands.literal("tournament")
 					.executes(c -> {
 						ServerPlayer player = c.getSource().getPlayerOrException();

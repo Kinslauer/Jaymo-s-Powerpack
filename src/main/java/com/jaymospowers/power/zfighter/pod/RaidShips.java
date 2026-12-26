@@ -122,6 +122,16 @@ final class RaidShips {
 		}
 	}
 
+	/** She comes now for whoever flies nearest {@code at} (an op's test). False with nobody flying. */
+	boolean comeNow(Vec3 at) {
+		PodSpace ship = this.field.nearest(at, 2000.0);
+		if (ship == null) {
+			return false;
+		}
+		come(ship);
+		return true;
+	}
+
 	/** Whether {@code at} is close by a world (she keeps out in the dark). */
 	private static boolean byWorld(Vec3 at) {
 		for (int index : PodSpace.WORLDS) {
