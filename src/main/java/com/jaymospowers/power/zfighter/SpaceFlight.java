@@ -142,7 +142,7 @@ public final class SpaceFlight {
 	/** Where you're going is made ready this far ahead: blocks under the way out, off a world's face. */
 	static final double READY_BELOW = 48.0, READY_OFF = 160.0;
 	/** Chunks kept loaded where you'll come out. */
-	static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+	public static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
 	static final int KEEP_RADIUS = 2;
 	/** What a {@link Seamless} says of a place: home, deep space, or nothing to say (a pod's landing). Far worlds are their index. */
 	public static final int HOME = ZFighterSpace.HOME_INDEX, SPACE = -2, NONE = -3;
