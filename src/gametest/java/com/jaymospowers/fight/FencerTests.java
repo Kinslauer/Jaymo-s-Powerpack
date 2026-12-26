@@ -34,7 +34,7 @@ public final class FencerTests {
 		Fencer.testStep = step;
 		Fencer.testLuck = luck;
 		int stopped = 0, all = 0;
-		for (Style theirs : Style.values()) {
+		for (Style theirs : Style.WEAPONS) {
 			table.append(' ').append(theirs).append(' ');
 			for (Move move : theirs.moves) {
 				Mob mob = armed(helper, EntityTypes.ZOMBIE, new Vec3(4.5, 1, 4.1), 180, Style.SWORD);
@@ -145,7 +145,7 @@ public final class FencerTests {
 			Fencer.test = true;
 			Fencer.testLuck = true;
 			Fencer.testStep = 3;
-			for (Style style : Style.values()) {
+			for (Style style : Style.WEAPONS) {
 				Mob mob = armed(helper, EntityTypes.ZOMBIE, new Vec3(4.5, 1, 2.5), 0, style);
 				again(helper, foe, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
 				mob.setTarget(foe);

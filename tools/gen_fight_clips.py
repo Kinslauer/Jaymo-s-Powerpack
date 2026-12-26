@@ -192,6 +192,57 @@ def plunge_clip(g, two_handed):
     return [key(0, g), key(4, rise), key(8, up), key(11, up), key(14, drive), key(17, down)]
 
 
+# ------------------------------------------------------------------------------------------------ bare fists
+# Nothing in hand: ry, rl, r place the main fist from its own shoulder and by, bl, roll the off fist from its own (yaw out from
+# the body's middle, lift, reach in pixels: 10 is a straight arm); brace says whose elbow stands out (0 the off arm's, 1 the
+# main arm's, 0.5 neither). The off hand and foot lead. Every punch leaves from the guard and comes home to it, so any of
+# them may follow any other.
+FIST = guard(twist=22, lean=5, ry=-28, rl=14, r=6.0, by=-22, bl=14, roll=7.4, stride=9, brace=0.5, bank=0, hy=0, hp=2)
+
+
+def punch(g, cock, strike, through, peak, duration):
+    """Guard -> a short wind-up -> out at peak -> through -> snapped home by duration."""
+    def mix(a, b, t):
+        return {n: a[n] + (b[n] - a[n]) * t for n in NAMES}
+    wound, home = peak * 0.36, duration - peak
+    return [key(0, g), key(wound, cock), key(wound + (peak - wound) * 0.5, mix(cock, strike, 0.5)), key(peak, strike),
+            key(peak + home * 0.27, through), key(peak + home * 0.65, mix(through, g, 0.72)), key(duration, g)]
+
+
+def fists():
+    g = FIST
+    jab = (pose(g, twist=16, roll=6.4, r=5.4), pose(g, twist=40, lean=9, by=-15, bl=8, roll=9.95, r=5.2, stride=14, hp=4),
+           pose(g, twist=38, lean=9, by=-14, bl=7, roll=9.7, r=5.2, stride=14, hp=4))
+    cross = (pose(g, twist=30, lean=3, r=5.0, roll=6.4), pose(g, twist=-30, lean=12, ry=-13, rl=7, r=9.95, by=-30, bl=20, roll=5.2, stride=13, hy=-4, hp=5),
+             pose(g, twist=-32, lean=12, ry=-15, rl=5, r=9.7, by=-30, bl=20, roll=5.2, stride=13, hy=-4, hp=5))
+    hook = (pose(g, twist=-14, lean=6, by=48, bl=6, roll=6.6, r=5.4, brace=0.1, bank=-3), pose(g, twist=30, lean=8, by=-14, bl=10, roll=8.6, r=5.2, brace=0, bank=3, hy=3, hp=4),
+            pose(g, twist=46, lean=7, by=-48, bl=12, roll=7.6, r=5.2, brace=0.1, bank=4, hy=5, hp=4))
+    upper_cut = (pose(g, twist=32, lean=12, ry=-4, rl=-58, r=6.4, roll=6.2, bank=4, hp=0), pose(g, twist=-16, lean=8, ry=-16, rl=4, r=8.8, by=-30, bl=18, roll=5.4, stride=12, hp=0),
+                 pose(g, twist=-28, lean=0, ry=-22, rl=46, r=8.6, by=-30, bl=18, roll=5.4, bank=-3, hp=-6))
+    clips = carry(g)
+    for n, parts in enumerate((jab, cross, hook, upper_cut), 1):
+        clips["attack_%02d" % n] = punch(g, *parts, 3, 7)
+        settle = pose(g, twist="+3" if n % 2 else "-3", r="-0.3", roll="-0.3", hp="+1")
+        clips["recovery_%02d" % n] = [key(0, g), key(1.8, settle), key(4, g)]
+    launch = (pose(g, twist=36, lean=18, ry=-2, rl=-70, r=6.6, roll=6.0, bank=5, stride=12, hp=2), pose(g, twist=-14, lean=8, ry=-14, rl=6, r=9.4, by=-26, bl=14, roll=5.6, stride=12, hp=-2),
+              pose(g, twist=-32, lean=-8, ry=-18, rl=66, r=9.8, by=-20, bl=4, roll=6.0, bank=-4, stride=6, hp=-14))
+    clips["rising_attack"] = punch(g, *launch, 6, 12)
+    overhand = (pose(g, twist=40, lean=-6, ry=22, rl=52, r=6.4, brace=0.9, roll=7.8, stride=14, hp=-4), pose(g, twist=-22, lean=14, ry=-13, rl=4, r=9.9, brace=0.7, by=-26, bl=12, roll=5.6, stride=16, hp=6),
+                pose(g, twist=-36, lean=18, ry=-26, rl=-26, r=9.2, brace=0.6, by=-26, bl=12, roll=5.6, stride=16, hp=9))
+    clips["aerial_attack"] = punch(g, *overhand, 7, 14)
+    swing = (pose(g, twist=-26, lean=0, by=62, bl=16, roll=7.6, r=5.6, brace=0.1, bank=-5, stride=12), pose(g, twist=28, lean=10, by=-13, bl=5, roll=9.4, r=5.2, brace=0.1, bank=3, stride=16, hp=5),
+             pose(g, twist=48, lean=11, by=-46, bl=-6, roll=8.4, r=5.2, brace=0.2, bank=5, stride=16, hp=6))
+    clips["aerial_attack_combo"] = punch(g, *swing, 7, 14)
+    # both fists over the head, then down together
+    up = pose(g, twist=0, lean=-10, ry=-24, rl=72, r=8.0, by=-24, bl=72, roll=8.0, stride=14, hp=-14)
+    down = pose(g, twist=0, lean=22, ry=-26, rl=-40, r=9.6, by=-26, bl=-40, roll=9.6, stride=16, hp=18)
+    rise = {n: g[n] + (up[n] - g[n]) * 0.72 for n in NAMES}
+    drive = {n: up[n] + (down[n] - up[n]) * 0.65 for n in NAMES}
+    clips["plunge"] = [key(0, g), key(4, rise), key(8, up), key(11, up), key(14, drive), key(17, down)]
+    clips["plunge_recovery"] = [key(0, down), key(14, {n: down[n] + (g[n] - down[n]) * 0.5 for n in NAMES}), key(25, pose(g, lean="+2")), key(32, g)]
+    return clips
+
+
 def build(name):
     g, strokes = STYLES[name]
     clips = carry(g)
@@ -272,6 +323,7 @@ def main():
     os.makedirs(ROOT, exist_ok=True)
     for name in STYLES:
         write(name, build(name))
+    write("fist", fists())
     assert all(len(row) == len(EVADE_NAMES) for clip in ("step", "back", "roll", "air") for row in EVADE[clip])
     write("evade", EVADE)
 

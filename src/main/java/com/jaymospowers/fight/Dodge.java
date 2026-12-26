@@ -561,7 +561,7 @@ public final class Dodge {
 			if (swing.start == entry.getValue() && swing.struck.contains(this.owner)) {
 				return true;
 			}
-			if (swing.start == entry.getValue() && swing.state == Swing.State.ATTACK && swing.move != null && swing.owner.tickCount - swing.start < swing.move.liveTo()) {
+			if (swing.start == entry.getValue() && swing.state == Swing.State.ATTACK && swing.move != null && swing.elapsed() < swing.move.liveTo()) {
 				return false;
 			}
 			if (!this.rewarded) {

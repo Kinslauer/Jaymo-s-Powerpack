@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The blade's trail through a stroke (Cleave's weapon trails, adapted: DH1120's Cleave, MIT): the edge's path over the
  * last {@link #LIFETIME} ticks, a pale ribbon from where the edge starts to the tip that fades behind the blade. Worked
- * out from the same clip and rig the body is drawn with, every frame, for everyone in a stroke.
+ * out from the same clip and rig the body is drawn with, every frame, for everyone in a stroke. A bare fist leaves none.
  */
 final class SwingTrails {
 	/** How long a stretch of trail lasts (ticks), and how far before and after the live blade it's drawn. */
@@ -78,7 +78,7 @@ final class SwingTrails {
 
 	private static void record(Player player, float partial) {
 		SwingAnim anim = SwingAnim.of(player);
-		if (anim == null || !anim.striking()) {
+		if (anim == null || !anim.striking() || anim.style == com.jaymospowers.fight.Style.FIST) {
 			return;
 		}
 		float time = player.tickCount + partial;

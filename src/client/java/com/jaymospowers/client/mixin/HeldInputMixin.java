@@ -25,6 +25,8 @@ abstract class HeldInputMixin {
 	private void jaymospowers$heldClick(CallbackInfoReturnable<Boolean> cir) {
 		Minecraft minecraft = (Minecraft)(Object)this;
 		if (HeldInput.locksAttack(minecraft) || com.jaymospowers.client.fight.FightModeClient.active()
+			// (a stroke still goes, whatever stands behind it: only the dig is stopped)
+			&& !com.jaymospowers.client.fight.SwingClient.claims(minecraft)
 			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
 			cir.setReturnValue(false);
 		}
