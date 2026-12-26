@@ -251,6 +251,11 @@ public final class Nursery {
 		}
 	}
 
+	/** Whether {@code entity} is a fry still growing up in its plants. */
+	public static boolean fry(Entity entity) {
+		return entity.hasAttached(FRY);
+	}
+
 	/** Hatches {@code count} of {@code parent}'s kind in the plants at {@code home}; how many did. */
 	static int brood(ServerLevel level, AbstractFish parent, BlockPos home, int count) {
 		RandomSource random = level.getRandom();
