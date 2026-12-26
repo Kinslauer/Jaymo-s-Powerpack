@@ -29,6 +29,11 @@ interface SpaceCraft {
 		return false;
 	}
 
+	/** The ship of blocks herself, when it's one of those. */
+	default net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity built() {
+		return null;
+	}
+
 	/** Whether {@code player} is at its controls. */
 	default boolean steered(ServerPlayer player) {
 		return true;

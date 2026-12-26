@@ -257,6 +257,11 @@ public final class StarShips {
 		return hold == null || hold.ship.isRemoved() ? null : hold.ship;
 	}
 
+	/** {@code player} stands at {@code local} on {@code ship}'s deck from now on (their own game has been told so). */
+	static void hold(Ship ship, ServerPlayer player, Vec3 local) {
+		HOLDS.put(player.getUUID(), new Hold(ship, local, ship.level().getServer().getTickCount() + LET_GO_CROSSING));
+	}
+
 	/** {@code player} has gone from the deck they were on. */
 	static void letGo(ServerPlayer player) {
 		HOLDS.remove(player.getUUID());

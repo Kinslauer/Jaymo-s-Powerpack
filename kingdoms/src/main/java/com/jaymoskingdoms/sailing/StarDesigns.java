@@ -43,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Tinkerer's star ships, drawn whole ({@code tools/gen_wayfarer.py}). Andy's pick, the Wayfarer: "Build your own hull round a
+ * The Tinkerer's star ships, drawn whole ({@code tools/gen_star_ships.py}). Andy's pick, the Wayfarer: "Build your own hull round a
  * star engine, or raise this one ready-made". Her plans ({@link PlansItem}), used on a star engine standing on open ground, take what
  * she's built of from your pack and the chests near, and she goes up block by block, keel first. The first engine and the plans are
  * in the wreck of one of them out in deep space ({@link #wreck}, called from Jaymo's Powers).
@@ -71,7 +71,7 @@ public final class StarDesigns {
 	record Cell(BlockPos at, BlockState state) {
 	}
 
-	private static @Nullable List<Cell> wayfarer;
+	private static final java.util.Map<String, List<Cell>> DRAWN = new java.util.HashMap<>();
 
 	/** One of them going up. */
 	private static final class Rising {
@@ -113,10 +113,20 @@ public final class StarDesigns {
 
 	/** Her blocks, keel first. */
 	static List<Cell> wayfarer() {
-		if (wayfarer == null) {
-			wayfarer = read("wayfarer");
+		return design("wayfarer");
+	}
+
+	private static List<Cell> design(String name) {
+		return DRAWN.computeIfAbsent(name, StarDesigns::read);
+	}
+
+	/** Design {@code name} ready made, hanging at {@code at} (her keel) with her bow toward {@code yaw}; called from Jaymo's Powers. Null without one. */
+	public static @Nullable Ship launch(ServerLevel level, String name, Vec3 at, float yaw) {
+		List<Ship.Piece> pieces = new ArrayList<>();
+		for (Cell c : design(name)) {
+			pieces.add(new Ship.Piece(Block.getId(c.state()), c.at().getX(), c.at().getY(), c.at().getZ()));
 		}
-		return wayfarer;
+		return pieces.isEmpty() ? null : Ship.drawn(level, pieces, at, yaw);
 	}
 
 	private static List<Cell> read(String name) {
@@ -173,7 +183,7 @@ public final class StarDesigns {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.star.too_high"));
 				return;
 			}
-			if (!level.isLoaded(at)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, at)) {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.star.no_room"));
 				return;
 			}
