@@ -30,6 +30,15 @@ public final class FightModules {
 	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
 	public static final boolean CLASHES = on("clashes", "Clashes: blades that meet clash, the stronger blow wins and hits harder");
 
+	public static final boolean HIT_FEEL = on("hit_feel", "Contact sparks, impact sounds, brief pose holds and camera kicks");
+	public static final boolean STAGGER = on("stagger", "React to the part struck and the weight of the blow");
+	public static final boolean POSTURE = on("posture", "Blocks and lost clashes wear down your stance and can break guard");
+	public static final boolean GUARD_COST = on("guard_cost", "Spend feathers on blocks, never on parries");
+	public static final boolean HEAVIES = on("heavies", "Heavy blows strain guards and require a precise parry");
+	public static final boolean UNBLOCKABLE = on("unblockable", "Violet attacks must be parried or dodged");
+	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");
+	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
+
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */
 	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
 	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */

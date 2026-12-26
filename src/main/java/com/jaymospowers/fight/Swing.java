@@ -96,6 +96,7 @@ public final class Swing {
 		PayloadTypeRegistry.clientboundPlay().register(Phase.TYPE, Phase.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player()));
+		Contact.init();
 		Guard.init();
 		ServerTickEvents.END_SERVER_TICK.register(Swing::tickAll);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
@@ -108,7 +109,7 @@ public final class Swing {
 
 	/** Whether {@code player} may swing on the new core now. */
 	public static boolean ready(Player player) {
-		return FightModules.SWINGS && player.isAlive() && !player.isSpectator() && FightMode.on(player) && fights(player.getMainHandItem())
+		return FightModules.SWINGS && !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && FightMode.on(player) && fights(player.getMainHandItem())
 			&& !player.isUsingItem() && !player.isSleeping();
 	}
 
@@ -144,7 +145,7 @@ public final class Swing {
 				swing.begin(air != null ? air : style.moves[0]);
 			}
 			case ATTACK -> {
-				if (!swing.recoil && swing.move != null && swing.move != style.plunge
+				if (FightModules.BUFFER && !swing.recoil && swing.move != null && swing.move != style.plunge
 					&& swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
 					if (next != null
 						|| (style.isAerial(swing.move) || swing.move == style.rising)

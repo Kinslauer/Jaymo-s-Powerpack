@@ -31155,3 +31155,25 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **Blossom Charger (`Breed.CLAN_CHARGER`, `Equestrian`, `BreedGifts`):** added Mohknee's clan warhorse breed with its own coats and Rider gift (*Sure Footing*).
 
 Credit: assets and models ported with permission from theblackchimera's *Chimera's Knights* (2026-12-25).
+
+## 0.26.3 (2026-12-26): Mohknee's five wilds, fir wood, dark bamboo, pampas grass, great bears and blossom chargers (ck-4) (#4183)
+
+- **Five Mohknee wilds (`Lands`):** added **Banner Meadows**, **Plume Plains**, **High Fir Woods**, **Rimeleaf Woods**, and **Spider-Lily Vale** across Mohknee beside the existing cherry, maple, and ginkgo country, with converted fir, larch, and pine trees, bushes, mossy rocks, and fallen logs (`BlossomTemplateFeature` + `tools/mcstructure_to_nbt.py`).
+- **Blocks (`BlossomWilds`, `DarkBambooBlock`):** added the full **Fir** wood set (log, wood, stripped log, stripped wood, planks, slab, stairs, fence, fence gate, door), **Dark Bamboo**, **Pampas Grass**, and **Tall Pampas Grass** using theblackchimera's textures (our existing red spider lilies and stone lanterns stay).
+- **Great Bear & bear meat (`GreatBear`, `BlossomAnimals`):** added the **Great Bear** and its cubs to Mohknee's High Fir Woods, Rimeleaf Woods, and Cherry Groves using theblackchimera's GeckoLib model and animations, following the Blossom animal rules (mothers travel with and guard cubs, forage sweet berries, sleep when fed at night or in winter, and calm when fed salmon or honeycomb) and dropping **Raw Bear Meat** (cookable to **Cooked Bear Meat**).
+- **Blossom Charger (`Breed.CLAN_CHARGER`, `Equestrian`, `BreedGifts`):** added Mohknee's clan warhorse breed with its own coats and Rider gift (*Sure Footing*).
+
+Credit: assets and models ported with permission from theblackchimera's *Chimera's Knights* (2026-12-25).
+
+## 0.26.4 (2026-12-26): Mohknee fortresses, high castle, war camps, village pieces, cemeteries and lone pagodas (ck-5) (#4183)
+
+- **Converted structures (`kingdoms/tools/gen_ck5_places.py`, `tools/mcstructure_to_nbt.py`):** converted 36 Bedrock `.mcstructure` builds from theblackchimera's *Chimera's Knights* to Java `.nbt` structure templates (no raw `.mcaddon` or Bedrock files committed; his villager, iron golem, training dummy, steel scrap/molten steel, and damage number pieces are skipped).
+- **Forts, castles and war camps (`ready_steading` on Mohknee):**
+  - **Crimson & Ebon Clan Forts** (`crimson_clan_fort`, `ebon_clan_fort`) as each clan's seat on Mohknee.
+  - **Outlaw Castle** (`mohknee_outlaw_castle`, 1–2 on Mohknee, ready for ck-7's warlord).
+  - **High Castle** (`mohknee_high_castle`: keep, gatehouse, walls, wall corners) as a further clan castle on Mohknee.
+  - **War Camps** (`mohknee_war_camp_crimson`, `mohknee_war_camp_ebon`: outer walls, camp root, training range, soldier tents, stable, blacksmith) as the clans' mustering camps on Mohknee.
+- **Wilds ruins & pagodas (`ready_steading` on Mohknee):** added the **Ruined Cemetery** (`mohknee_ruined_cemetery`) and **Lone Pagoda** with surrounding bamboo patches (`mohknee_lone_pagoda`), keeping our existing graves and ruins.
+- **Blossom village additions (`BlossomPlaces`, `BlossomVillages`):** kept our Blossom villages and added his markets, wells, animal pens (with livestock in fir-fenced pens), shrines/braziers/haystacks, and clan cemeteries beside each village.
+
+Credit: structures ported with permission from theblackchimera's *Chimera's Knights* (2026-12-25).
