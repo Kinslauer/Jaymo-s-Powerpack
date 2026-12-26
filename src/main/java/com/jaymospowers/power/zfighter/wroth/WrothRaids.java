@@ -37,7 +37,7 @@ final class WrothRaids {
 	/** How far a band will go (blocks), and how much nearer a hold with a well seems. */
 	private static final double REACH = 1100.0, WELL = 400.0;
 	/** The size of a band, and how many a hold has to have to send one. */
-	private static final int LEAST = 4, MOST = 8, SENDS = 8;
+	private static final int LEAST = 4, MOST = 8, SENDS = 6;
 	/** The share of a hold's stores that's carried off, and what one of a band can carry of each (days for one). */
 	private static final float SHARE = 0.4F, CARRIES = 5.0F;
 	/** A hold whose ruler's been killed by a band goes over to them this often. */
@@ -45,7 +45,7 @@ final class WrothRaids {
 	/** Neither side ever has fewer than this share of the holds by it: there's always somebody left to fight. */
 	private static final float FEWEST = 0.35F;
 	/** How far off a band's first seen, how near they have to get to the stores, how far they see (blocks), and how long they'll be at it (ticks). */
-	private static final double FROM = 52.0, AT_IT = 5.0, SEES = 18.0;
+	private static final double FROM = 52.0, AT_IT = 5.0, SEES = 11.0;
 	private static final int LASTS = 2600, LOOTS = 80, GONE_AFTER = 900;
 	private static final float LEAST_BLOW = 4.0F, MOST_BLOW = 6.5F;
 
@@ -157,7 +157,7 @@ final class WrothRaids {
 		if (target == null || WrothHolds.nearest(level, from.at()) < WrothBuilds.NEAR) {
 			return;
 		}
-		int band = Math.min(LEAST + random.nextInt(MOST - LEAST + 1), from.people() / 2);
+		int band = Math.min(LEAST + random.nextInt(MOST - LEAST + 1), from.people() * 2 / 3);
 		Outcome out = settle(band, target.people(), random);
 		if (out.won()) {
 			boolean ruler = target.ruler() != null && !target.ruler().player() && random.nextFloat() < TURNS * 0.4F && spares(WrothHolds.all(level), target.life().side());
@@ -245,7 +245,7 @@ final class WrothRaids {
 		}
 		int many = LEAST + random.nextInt(MOST - LEAST + 1), now = level.getServer().getTickCount();
 		if (from != null) {
-			many = Math.min(Math.min(many, from.people() / 2), Math.max(LEAST, WrothLife.BODIES - WrothHolds.abouts()));
+			many = Math.min(Math.min(many, from.people() * 2 / 3), Math.max(LEAST, WrothLife.BODIES - WrothHolds.abouts()));
 		}
 		Raid raid = new Raid(from == null ? null : from.at(), target.at(), start, from == null ? WrothSides.Side.MONSTER : from.life().side(), many, now + LASTS);
 		for (int i = 0; i < many; i++) {
@@ -301,12 +301,11 @@ final class WrothRaids {
 			}
 			return;
 		}
-		boolean fighting = false, there = false;
+		boolean there = false;
 		for (int i = 0; i < raid.band.size(); i++) {
 			PathfinderMob mob = raid.band.get(i);
 			LivingEntity foe = foe(level, raid, mob);
 			if (foe != null && (raid.phase != Phase.LEAVING || foe.distanceTo(mob) < 5.0)) {
-				fighting = true;
 				ZFighterPatrol.brawl(level, mob, foe, Mth.lerp(i / (float) MOST, MOST_BLOW, LEAST_BLOW), 2);
 				continue;
 			}
@@ -318,7 +317,8 @@ final class WrothRaids {
 		}
 		switch (raid.phase) {
 			case COMING -> {
-				if (there && !fighting) {
+				if (there) {
+					// (one of them's got to it with nobody on them)
 					raid.phase = Phase.TAKING;
 					raid.since = now;
 				} else if (now > raid.till) {
