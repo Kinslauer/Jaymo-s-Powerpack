@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
@@ -30,3 +30,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - 2026-12-26 04:20 ck-5 merged as #4183, so the hold is over. Claimed by claude-cloud on Andy's "Start CK 6".
+- 2026-12-25 23:47 PR #4187 is merged into master; moved to Inbox/Done.
