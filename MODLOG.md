@@ -19698,3 +19698,12 @@ Andy: "I dont see fish swimming to bread i'll throw in the water".
   bubbles up. Most at dawn and dusk and before rain. Fish are drawn at their slant, nose up or down.
 - Koi, rays, jellyfish and tadpoles keep their own ways. Only within 40 blocks of a player; at most 30 fish feed at once, 6 to a piece, and 4 rings a tick.
 - `fishing/life` (after Hands On Fishing by Pocky, MIT), tags `fish_food/*` and `fish_with_own_ways`. Game tested (a carp eats a loaf); not played.
+
+## 0.38.91 (2026-12-26): fish learn where they're fed (#4223)
+
+Andy's pick: feed the same spot for several days and those fish stay, grow and stop fearing you.
+- After food has been eaten at a spot on 3 different days, fish that eat there belong to it (a few green sparkles, once): they
+  keep within 10 blocks, never swim off for good, don't mind running or splashing, and come to anyone at the water holding food
+  they eat, nose up. Up to 12 fish a spot.
+- Each day they eat there they grow 3%, up to 1.6 times their length. They can be caught like any other.
+- A spot left unfed for 8 days is forgotten; the fish it had stay. `fishing/life` `FedSpots`, `HomeGoal`. Built; not played.
