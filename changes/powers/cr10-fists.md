@@ -1,0 +1,11 @@
+# Bare hands on the new fight core
+- (Andy, 2026-12-26: "go, start CR-10 with fists") In combat mode an empty hand punches on the new core, as weapons do: the off hand's jab, the main hand's cross, the off hand's hook, the main hand's uppercut, the hands always taking turns (the movement keys pick which punch, as they pick a weapon's stroke). Out of combat mode a bare hand is the game's own.
+- **A punch lands where the fist goes**, on the part it meets, from about an arm and a half away. Walls stop it. Only the fourth punch and the launch make a foe reel; the immunity your own last punch left never swallows the next.
+- **Pace** (Andy's, 2026-12-18, doubled 2026-12-22): 3.5 ticks a punch with no Finesse to 1.5 at 100 (never under two), slower in armour past a set of leather unless Might carries it, half as quick out of stamina.
+- **Seen in first person**: both fists stand in your view in combat mode and punch toward the crosshair; the elbows bend. Everyone else sees the same punches.
+- Shift + attack launches with an uppercut; air blows and the plunge work bare-handed too. Knuckles, cesti, wraps and bracers fight with the fists and wear as they did.
+- Powers that use a bare hand's click (Kindle, the Great Ape, a thrown seed, spring blades, a Nanite suit's tools) keep it.
+- **Fix**: in combat mode a click with a block under the crosshair did nothing; weapons and fists swing now. Digging stays off.
+- Not in yet: a bare-handed guard, stances, kicks and boxing's styles (the next step).
+- Switch: `fists` in `config/jaymospowers/fight.properties`. Classes: `fight/Fists`, `Style.FIST`, `BodyRig` (fists' arms), `SwingClient`, `FistInputMixin`; clips from `tools/gen_fight_clips.py`; tests in `fight/FistTests`.
+- Built, game tests run, the poses drawn offline from the rig; not played.

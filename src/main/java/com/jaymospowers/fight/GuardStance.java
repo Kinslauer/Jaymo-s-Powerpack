@@ -44,6 +44,9 @@ public enum GuardStance {
 	/** Ticks a guard bash runs, and when it lands (Cleave's). */
 	public static final int BASH = 15, BASH_LANDS = 9;
 
+	/** Bare fists behind a shield: the chin covered whatever the shield does (its arm is posed over this). */
+	private static final float[] FISTS = pose(6, 6, -26, 10, 5.6F, -20, 6, 6.6F, 9, 0.5F, 0, 0, 4);
+
 	private final float[] one, hilt, haft;
 
 	GuardStance(float[] one, float[] hilt, float[] haft) {
@@ -60,7 +63,7 @@ public enum GuardStance {
 
 	/** This guard's pose with a weapon held by {@code grip}, not to be written to. */
 	public float[] pose(Grip grip) {
-		return grip == Grip.ONE ? this.one : grip == Grip.HAFT ? this.haft : this.hilt;
+		return grip == Grip.FISTS ? FISTS : grip == Grip.ONE ? this.one : grip == Grip.HAFT ? this.haft : this.hilt;
 	}
 
 	/** Whether {@code style} holds this guard: light weapons and swords all five, the rest the three lines (Andy, 2026-12-21). */
@@ -74,7 +77,7 @@ public enum GuardStance {
 	}
 
 	/** Adds the guard bash's shove, {@code tick} ticks in, to {@code pose}: Cleave's clip, as what it changes from its own guard. */
-	public static void bash(float tick, float[] pose) {
+	public static void bash(float tick, float[] pose, Grip grip) {
 		Clip clip = Style.GREATSWORD.clips.get(Motion.GUARD_BASH);
 		if (clip == null || tick < 0 || tick >= BASH) {
 			return;
@@ -83,6 +86,9 @@ public enum GuardStance {
 		clip.sample(tick, now);
 		clip.sample(0, rest);
 		for (int i = 1; i < CHANNELS; i++) {
+			if (grip == Grip.FISTS && i >= REACH_YAW && i <= BRACE && i != STRIDE) {
+				continue; // (those channels are the fists' own)
+			}
 			pose[i] += now[i] - rest[i];
 		}
 		pose[BRACE] = Math.clamp(pose[BRACE], 0.0F, 1.0F);

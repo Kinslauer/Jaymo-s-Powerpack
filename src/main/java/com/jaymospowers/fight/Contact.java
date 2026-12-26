@@ -44,15 +44,26 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		}
 	}
 
+	private static boolean fist(LivingEntity body) {
+		Swing swing = Swing.of(body);
+		return swing != null && swing.style == Style.FIST;
+	}
+
 	static void wall(LivingEntity owner, Vec3 at) {
-		new Contact(owner.getId(), owner.getId(), at, 4).send((ServerLevel) owner.level());
+		new Contact(owner.getId(), owner.getId(), at, fist(owner) ? 0 : 4).send((ServerLevel) owner.level());
 	}
 
 	static void edges(LivingEntity attacker, LivingEntity defender, Vec3 at, boolean parry) {
 		if (!FightModules.HIT_FEEL || !(defender.level() instanceof ServerLevel level)) {
 			return;
 		}
-		new Contact(attacker.getId(), defender.getId(), at, parry ? 12 : 8).send(level);
+		boolean fist = fist(attacker) || fist(defender);
+		new Contact(attacker.getId(), defender.getId(), at, fist ? 0 : parry ? 12 : 8).send(level);
+		if (fist) {
+			// (knuckles on knuckles, or on a blade's flat: no ring, no sparks)
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, parry ? 1.3F : 1.0F);
+			return;
+		}
 		Style style = Style.of(attacker.getMainHandItem());
 		float pitch = (parry ? 1.8F : 1.35F) - (style == null ? 0.2F : style.drag * 0.45F);
 		Swing stroke = Swing.of(attacker);

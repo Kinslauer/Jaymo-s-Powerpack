@@ -44,7 +44,9 @@ final class ContactClient {
 	}
 
 	private static void hold(@Nullable Entity entity, float partial) {
-		if (entity != null) {
+		// (a punch is too short to stop in: the hold would swallow the next)
+		SwingAnim anim = entity == null ? null : SwingAnim.of(entity);
+		if (anim != null && anim.style != com.jaymospowers.fight.Style.FIST) {
 			SwingAnim.hold(entity, entity.tickCount + partial);
 		}
 	}

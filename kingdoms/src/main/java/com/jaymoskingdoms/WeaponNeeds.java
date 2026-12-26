@@ -197,7 +197,8 @@ public final class WeaponNeeds {
 			case "FIST" -> Kind.FIST;
 			case "SWORD" -> "katana".equals(category) || has(path, KATANA_WORDS) ? Kind.KATANA : Kind.SWORD;
 			case "RAPIER" -> Kind.RAPIER;
-			case "GREATSWORD" -> Kind.GREATSWORD;
+			// (an odachi is swung as a great sword, but asks what a katana does)
+			case "GREATSWORD" -> has(path, KATANA_WORDS) ? Kind.KATANA : Kind.GREATSWORD;
 			case "AXE" -> "heavy_axe".equals(category) || "double_axe".equals(category) || has(path, GREATAXE_WORDS) ? Kind.GREATAXE : Kind.AXE;
 			case "MACE" -> Kind.MACE;
 			case "HAMMER" -> Kind.HAMMER;

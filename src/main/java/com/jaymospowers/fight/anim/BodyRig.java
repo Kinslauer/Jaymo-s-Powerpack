@@ -27,6 +27,8 @@ public final class BodyRig {
 		public static final Grip ONE = new Grip(true, 0.0F, 0.0F, 0.0F);
 		/** Both hands on a haft: the main one behind, the other ahead. */
 		public static final Grip HAFT = new Grip(false, -4.0F, 4.0F, -4.0F);
+		/** Nothing held: each fist placed from its own shoulder ({@link BodyClips#OFF_YAW}), the elbows bent to bring it there. */
+		public static final Grip FISTS = new Grip(true, 0.0F, 0.0F, 0.0F);
 
 		/** Whether the off hand holds it too. */
 		public boolean both() {
@@ -37,9 +39,24 @@ public final class BodyRig {
 	/** A player is drawn at this size (the avatar renderer's scale). */
 	public static final float PLAYER_SCALE = 0.9375F;
 
+	/** How far down an arm its elbow is, and its fist's middle (pixels from the shoulder's pivot). */
+	public static final float ELBOW = 4.0F, FIST = 10.0F;
+	/** The nearest and furthest a fist is brought to its shoulder (pixels). */
+	private static final float FIST_NEAR = 4.0F, FIST_FAR = 9.95F;
+	/**
+	 * Your own fists before your own eyes: First-person Model draws the body a quarter block behind the camera, so its fists
+	 * would pass under the view (Andy, 2026-12-19: "unarmed attacks are not visible in first person"). Both shoulders come up
+	 * and ahead, a punching one further, and the punch goes to where you look ({@link #EYE_Y}, {@link #EYE_Z} your eyes in the
+	 * model, aimed {@link #AIM_DROP} under the middle of the view, {@link #AIM_DISTANCE} ahead).
+	 */
+	private static final float VIEW_UP = 2.0F, VIEW_AHEAD = 4.5F, VIEW_PUNCH = 4.0F, AIM_DROP = 7.0F, AIM_DISTANCE = 40.0F;
+	private static final float EYE_Y = 24.0F - 1.62F / PLAYER_SCALE * 16.0F, EYE_Z = -0.25F / PLAYER_SCALE * 16.0F;
+
 	/** A model part's place and turn, as a model part keeps them. */
 	public static final class Part {
 		public float x, y, z, xRot, yRot, zRot;
+		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. */
+		public float bend;
 
 		public void set(float x, float y, float z, float xRot, float yRot, float zRot) {
 			this.x = x;
@@ -48,6 +65,7 @@ public final class BodyRig {
 			this.xRot = xRot;
 			this.yRot = yRot;
 			this.zRot = zRot;
+			this.bend = 0;
 		}
 	}
 
@@ -62,6 +80,10 @@ public final class BodyRig {
 	private final Vector3f center = new Vector3f();
 	private final Vector3f offset = new Vector3f();
 	private final Vector3f scratch = new Vector3f();
+	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
+	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
+	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
+	public boolean ownView;
 
 	/** A standing body (the model's own rest pose), for the server. */
 	public BodyRig standing() {
@@ -92,6 +114,13 @@ public final class BodyRig {
 			poseLegs(pose[STRIDE] * hand, amount, grounded);
 		}
 
+		if (hold == Grip.FISTS) {
+			float out = pose[ELBOWS] * 2 - 1;
+			fist(0, hand > 0 ? this.rightArm : this.leftArm, -hand, pose[REACH_YAW], pose[REACH_LIFT], pose[REACH], Math.max(0, out), look, pitch, slim);
+			fist(1, hand > 0 ? this.leftArm : this.rightArm, hand, pose[OFF_YAW], pose[OFF_LIFT], pose[OFF_REACH], Math.max(0, -out), look, pitch, slim);
+			strikeWith(false);
+			return;
+		}
 		float forward = Math.max(0, Mth.cos(pose[BLADE_YAW] * Mth.DEG_TO_RAD)) * Mth.cos(pose[BLADE_LIFT] * Mth.DEG_TO_RAD);
 		float aim = 0.24F + 0.76F * forward * forward;
 		float windup = Math.clamp((pose[BLADE_YAW] - 76) / 50, 0.0F, 1.0F);
@@ -213,6 +242,7 @@ public final class BodyRig {
 		float z = this.center.z + along * this.offset.z;
 		float pitch = (float) Mth.atan2(z, y);
 		float roll = (float) Mth.atan2(-x, Mth.sqrt(y * y + z * z));
+		arm.bend = 0;
 		this.armRotation.set(this.torso).rotateX(pitch).rotateZ(roll);
 		// a player's arm turns on a pivot one pixel off its middle (half a pixel for slim arms)
 		this.armRotation.transform(side * (slim ? 0.5F : 1.0F), 0, 0, this.scratch);
@@ -221,6 +251,53 @@ public final class BodyRig {
 		arm.z = this.shoulders.z + shoulder * this.torso.m02 - this.scratch.z;
 		setRotation(arm, this.armRotation);
 	}
+
+	/**
+	 * Puts a fist ({@code which}: 0 the main hand's, 1 the off's) {@code reach} pixels from its shoulder on {@code side}
+	 * (-1 right, 1 left), {@code yaw} degrees out from straight ahead and {@code lift} up, the elbow bent to bring it there and
+	 * stood out to the side by {@code flare} (0 to 1). The further out it goes, the more it goes where the fighter looks.
+	 */
+	private void fist(int which, Part arm, int side, float yaw, float lift, float reach, float flare, float look, float pitch, boolean slim) {
+		reach = Mth.clamp(reach, FIST_NEAR, FIST_FAR);
+		float extended = Mth.clamp((reach - 6.5F) / 3.0F, 0, 1);
+		float aim = Mth.lerp(extended, 0.35F, 1.0F);
+		Vector3f along = this.along[which].set(0, 0, -1).rotateX((pitch * aim - lift) * Mth.DEG_TO_RAD).rotateY((-side * yaw + look * aim) * Mth.DEG_TO_RAD);
+		float shoulder = side * (slim ? 5.25F : 5.5F);
+		Vector3f from = this.scratch.set(this.torso.m00, this.torso.m01, this.torso.m02).mul(shoulder).add(this.shoulders);
+		if (this.ownView) {
+			from.add(0, -VIEW_UP, -VIEW_AHEAD - VIEW_PUNCH * extended);
+			Vector3f to = this.offset.set(0, 0, -AIM_DISTANCE).rotateX(pitch * Mth.DEG_TO_RAD).rotateY(look * Mth.DEG_TO_RAD)
+				.add(0, EYE_Y + AIM_DROP, EYE_Z).sub(from).normalize();
+			// (a hook or a rising fist keeps its arc and is only drawn toward the middle)
+			along.lerp(to, extended * (1.0F - 0.55F * flare) * (1.0F - 0.6F * Math.min(1.0F, Math.abs(lift) / 45.0F))).normalize();
+		}
+		this.fist[which].set(along).mul(reach).add(from);
+		float x = from.x, y = from.y, z = from.z;
+
+		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
+		float upper = ELBOW, fore = FIST - ELBOW;
+		float bend = (float) Math.acos(Mth.clamp((reach * reach - upper * upper - fore * fore) / (2 * upper * fore), -1.0F, 1.0F));
+		float off = (float) Mth.atan2(fore * Mth.sin(bend), upper + fore * Mth.cos(bend));
+		Vector3f line = this.torso.transformTranspose(this.center.set(along));
+		float armPitch = (float) Mth.atan2(line.z, line.y);
+		float armRoll = (float) Mth.atan2(-line.x, Mth.sqrt(line.y * line.y + line.z * line.z));
+		this.armRotation.set(this.torso).rotateX(armPitch).rotateZ(armRoll).rotateY(side * (0.25F + 1.2F * flare)).rotateX(off);
+		// (a player's arm turns on a pivot one pixel off its middle, half a pixel for slim arms)
+		this.armRotation.transform(side * (slim ? 0.5F : 1.0F), 0, 0, this.offset);
+		setRotation(arm, this.armRotation);
+		arm.x = x - this.offset.x;
+		arm.y = y - this.offset.y;
+		arm.z = z - this.offset.z;
+		arm.bend = bend;
+	}
+
+	/** Fists only, after {@link #apply}: the hand the next {@link #blade} is asked of, along the line from its shoulder. */
+	public void strikeWith(boolean off) {
+		this.grip.set(this.fist[off ? 1 : 0]);
+		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
+	}
+
+	private static final Vector3f NORTH = new Vector3f(0, 0, -1);
 
 	private static void setRotation(Part part, Matrix3f rotation) {
 		float cosYaw = Mth.sqrt(rotation.m12 * rotation.m12 + rotation.m22 * rotation.m22);

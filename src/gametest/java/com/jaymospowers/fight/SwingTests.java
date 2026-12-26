@@ -184,7 +184,7 @@ public final class SwingTests {
 
 	@GameTest
 	public void everyStylesClipsMatchItsMoves(final GameTestHelper helper) {
-		for (final Style style : Style.values()) {
+		for (final Style style : Style.WEAPONS) {
 			for (final Move move : style.moves) {
 				final var clip = style.clips.get(move.clip());
 				final var rest = style.clips.get(move.recoveryClip());

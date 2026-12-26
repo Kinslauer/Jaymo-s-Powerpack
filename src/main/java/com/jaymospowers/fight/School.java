@@ -118,7 +118,7 @@ public enum School {
 					JsonObject s = each.getAsJsonObject();
 					Move move = new Move(FIRST + STROKES.size(), Motion.ATTACK_01, Motion.RECOVERY_01, s.get("duration").getAsInt(), s.get("peak").getAsInt(),
 						s.get("recovery").getAsInt(), s.get("before").getAsInt(), s.get("after").getAsInt(), s.get("damage").getAsFloat(), s.get("angle").getAsFloat(),
-						s.get("push").getAsFloat());
+						s.get("push").getAsFloat(), false);
 					STROKES.add(new Stroke(this, move, moves.size(), "sweep".equals(s.get("kind").getAsString()), BodyClips.clip(s.getAsJsonArray("clip")),
 						BodyClips.clip(s.getAsJsonArray("back"))));
 					moves.add(move);

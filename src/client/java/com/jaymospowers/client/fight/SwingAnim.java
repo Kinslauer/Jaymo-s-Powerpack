@@ -4,6 +4,7 @@ import static com.jaymospowers.fight.anim.BodyClips.*;
 
 import com.jaymospowers.fight.FightMode;
 import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.Fists;
 import com.jaymospowers.fight.Guard;
 import com.jaymospowers.fight.GuardStance;
 import com.jaymospowers.fight.Move;
@@ -46,6 +47,8 @@ public final class SwingAnim {
 	int state;
 	@Nullable Move move;
 	private int started;
+	/** How fast the clip runs: 1, or a punch's own pace ({@link Swing#pace}). */
+	private float rate = 1.0F;
 	private int blendStart;
 	private int blendTicks;
 	private float lastSwing;
@@ -84,7 +87,7 @@ public final class SwingAnim {
 
 	/**
 	 * The style {@code player} is drawn in now, or null: with a greatsword always (it takes both hands to carry), with any
-	 * other weapon in combat mode, unless they're drinking, aiming or holding up a shield.
+	 * other weapon, or bare fists, in combat mode, unless they're drinking, aiming or holding up a shield.
 	 */
 	static @Nullable Style style(Player player) {
 		if (!FightModules.SWINGS || !player.isAlive() || player.isSleeping() || player.isSpectator()) {
@@ -94,7 +97,7 @@ public final class SwingAnim {
 		if (Greatsword.is(held)) {
 			return Style.GREATSWORD;
 		}
-		return FightMode.on(player) && !player.isUsingItem() ? Style.of(held) : null;
+		return FightMode.on(player) && !player.isUsingItem() ? Fists.style(player) : null;
 	}
 
 	static boolean animates(Player player) {
@@ -157,7 +160,7 @@ public final class SwingAnim {
 	/** Whether your stroke, as far as it's known here, gives way to a dodge now ({@link Swing#yields}). */
 	static boolean yields(Player player) {
 		SwingAnim anim = of(player);
-		return anim == null || anim.state == 0 || anim.move == null || Swing.yields(anim.state == 2, anim.move, player.tickCount - anim.started);
+		return anim == null || anim.state == 0 || anim.move == null || Swing.yields(anim.state == 2, anim.move, (int) anim.strokeTime(player.tickCount));
 	}
 
 	/** Whether {@code entity} is in a stroke (not its recovery). */
@@ -211,8 +214,10 @@ public final class SwingAnim {
 		boolean guarding = anim.guard != null || anim.lowering && tick - anim.blendStart < anim.blendTicks;
 		anim.state = phase.state();
 		anim.move = next;
-		int blend = striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
+		boolean fists = style == Style.FIST;
+		int blend = fists ? 1 : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
+		anim.rate = Swing.pace(phase.paced(), next);
 		anim.running = phase.running();
 		anim.guard = null;
 		anim.lowering = guarding;
@@ -341,6 +346,7 @@ public final class SwingAnim {
 		this.lowering = false;
 		this.motion = next;
 		this.started = tick - elapsed;
+		this.rate = 1.0F;
 		this.blendStart = tick;
 		this.blendTicks = blend;
 		this.impactStrength = 0;
@@ -351,9 +357,9 @@ public final class SwingAnim {
 		return this.state == 1 && this.move != null;
 	}
 
-	/** The time into the current stroke, at {@code tick} (with the partial tick). */
+	/** The time into the current stroke (its move's own ticks), at {@code tick} (with the partial tick). */
 	float strokeTime(float tick) {
-		return tick - this.started;
+		return (tick - this.started) * this.rate;
 	}
 
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
@@ -368,7 +374,7 @@ public final class SwingAnim {
 			return null;
 		}
 		this.lastSwing = limbSwing;
-		float motionTime = tick - this.started;
+		float motionTime = strokeTime(tick);
 		if (this.guard != null) {
 			return guardPose(tick);
 		}
@@ -378,6 +384,7 @@ public final class SwingAnim {
 		}
 		int tail = switch (this.motion) {
 			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
+			case RECOVERY_04 -> 4;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {
@@ -402,7 +409,7 @@ public final class SwingAnim {
 	/** The guard held: its pose, breathing a little, the feet left to the walk, and a bash's shove over it. */
 	private float[] guardPose(float tick) {
 		System.arraycopy(this.guard.pose(this.style.grip), 0, this.pose, 0, CHANNELS);
-		if (this.ownView) {
+		if (this.ownView && this.style != Style.FIST) {
 			GuardView.place(this.guard, this.style.grip, this.pose);
 		}
 		float breath = Mth.sin((tick - this.guardAt) * 0.12F);
@@ -411,7 +418,7 @@ public final class SwingAnim {
 		if (this.movement != Motion.IDLE && this.movement != Motion.CROUCH_IDLE) {
 			this.pose[STRIDE] = 0.0F;
 		}
-		GuardStance.bash(tick - this.bashAt, this.pose);
+		GuardStance.bash(tick - this.bashAt, this.pose, this.style.grip);
 		return finish(tick);
 	}
 

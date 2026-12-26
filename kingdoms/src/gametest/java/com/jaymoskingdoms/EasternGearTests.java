@@ -22,8 +22,8 @@ public final class EasternGearTests {
 	private static final String[] METALS = {"iron", "golden", "steel"};
 	/** What Powers' WeaponKind makes of each arm by its name. */
 	private static final Map<String, String> KINDS = new TreeMap<>(Map.ofEntries(Map.entry("katana", "SWORD"), Map.entry("tachi", "SWORD"),
-		Map.entry("odachi", "SWORD"), Map.entry("wakizashi", "SWORD"), Map.entry("ninjato", "SWORD"), Map.entry("naginata", "POLEARM"),
-		Map.entry("yari", "SWORD"), Map.entry("jian", "SWORD"), Map.entry("dao", "SWORD"), Map.entry("dadao", "SWORD"), Map.entry("sai", "SWORD"),
+		Map.entry("odachi", "GREATSWORD"), Map.entry("wakizashi", "SWORD"), Map.entry("ninjato", "SWORD"), Map.entry("naginata", "POLEARM"),
+		Map.entry("yari", "SPEAR"), Map.entry("jian", "SWORD"), Map.entry("dao", "SWORD"), Map.entry("dadao", "SWORD"), Map.entry("sai", "SWORD"),
 		Map.entry("scimitar", "SWORD"), Map.entry("arming_sword", "SWORD"), Map.entry("bardiche", "POLEARM"), Map.entry("scythe", "POLEARM")));
 
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
@@ -36,6 +36,25 @@ public final class EasternGearTests {
 		final Item item = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id(name)).orElse(null);
 		check(helper, item != null, "no item %s", name);
 		return new ItemStack(item);
+	}
+
+	/** Powers' fight core has a yari thrust as a spear and an odachi swung as a great sword, both in two hands and as long as they are drawn. */
+	@GameTest
+	public void longArmsFightAsWhatTheyAre(final GameTestHelper helper) throws ReflectiveOperationException {
+		final Class<?> style = Class.forName("com.jaymospowers.fight.Style"), core = Class.forName("com.jaymospowers.fight.ArmedHumanoids");
+		for (final String metal : new String[] {"wooden", "stone", "iron", "golden", "steel", "diamond", "netherite"}) {
+			for (final Map.Entry<String, String> arm : Map.of("yari", "SPEAR", "odachi", "GREATSWORD").entrySet()) {
+				final ItemStack held = stack(helper, metal + "_" + arm.getKey());
+				final Object of = style.getMethod("of", ItemStack.class).invoke(null, held);
+				check(helper, of != null && arm.getValue().equals(of.toString()), "%s fights as a %s", held, of);
+				check(helper, (boolean)core.getMethod("weaponTwoHanded", ItemStack.class).invoke(null, held), "%s takes two hands", held);
+				final float length = (float)style.getMethod("drawnLength", ItemStack.class).invoke(of, held);
+				check(helper, Math.abs(length - (arm.getKey().equals("yari") ? 1.55F : 1.8F)) < 0.01F, "%s is %s long", held, length);
+			}
+		}
+		check(helper, WeaponNeeds.kind(stack(helper, "steel_odachi")) == WeaponNeeds.Kind.KATANA, "an odachi asks what a katana does");
+		check(helper, WeaponNeeds.kind(stack(helper, "steel_yari")) == WeaponNeeds.Kind.SPEAR, "a yari asks what a spear does");
+		helper.succeed();
 	}
 
 	/** Every recipe file of the set is a recipe in the game (a bad one is only logged, and left out). */
