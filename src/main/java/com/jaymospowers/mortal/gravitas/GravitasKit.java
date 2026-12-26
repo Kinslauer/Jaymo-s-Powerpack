@@ -168,6 +168,7 @@ public final class GravitasKit {
 		GravitasActs.init();
 		ChargedPunch.init();
 		Pursuit.init();
+		Boulders.init();
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
