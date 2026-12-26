@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -89,7 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
 - [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
 - [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
-- …and 1598 older ones.
+- …and 1655 older ones.
 
 ## Health
 
