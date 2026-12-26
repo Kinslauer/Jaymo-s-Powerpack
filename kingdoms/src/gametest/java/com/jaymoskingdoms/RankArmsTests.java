@@ -139,8 +139,10 @@ public final class RankArmsTests {
 		RankArms.take(level, man, f);
 		check(helper, man.getItemBySlot(EquipmentSlot.BODY).isEmpty(), "a second pavese on his back");
 		final Climate land = Climate.at(level, f.seat());
+		// (now and then the realm founded for the test is a Sylvan one, who draw the long bow whatever the land)
+		final boolean sylvan = Havens.of(server, f).equals("sylvan");
 		final boolean dry = land == Climate.DESERT || land == Climate.BADLANDS || land == Climate.SAVANNA;
-		check(helper, path(RankArms.bow(level, f, new ItemStack(Items.BOW))).equals(dry ? "saracen_bow" : "bow"), "the bow of %s", land);
+		check(helper, path(RankArms.bow(level, f, new ItemStack(Items.BOW))).equals(sylvan ? path(KnightsCompat.stack("longbow")) : dry ? "saracen_bow" : "bow"), "the bow of %s", land);
 		check(helper, RankArms.bow(level, f, new ItemStack(Items.CROSSBOW)).is(Items.CROSSBOW), "a crossbow stays one");
 		Leftovers.clear(helper);
 		helper.succeed();

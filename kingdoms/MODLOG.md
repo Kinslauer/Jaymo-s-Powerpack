@@ -31389,3 +31389,7 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
   spring. Fish put back, and broods hatched there, help it along.
   Water nobody fishes is as full as before (`seas/Nursery`; Powers' fishing tells it of each fish landed or put back).
 - For testing, as an operator near fish: `/kingdom sea fry`.
+
+## 0.26.28 (2026-12-26): Tests for the cloud fish (#4233)
+
+- Checks only: Powers' cloud fish are tried out in the Aether, and the test of a realm's bows allows for a Sylvan realm. Nothing changes in play.

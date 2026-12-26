@@ -41,7 +41,8 @@ public abstract class FishingHookMixin {
         if (hook.level().isClientSide()) {
             return;
         }
-        if (hook.tickCount <= RNG_TICKS * 5 || !hook.isInWater() && !com.jaymospowers.fishing.LavaFishing.holds(hook)) {
+        if (hook.tickCount <= RNG_TICKS * 5 || !hook.isInWater() && !com.jaymospowers.fishing.LavaFishing.holds(hook)
+                && !com.jaymospowers.fishing.CloudFishing.holds(hook)) {
             return;
         }
         Entity owner = hook.getOwner();
@@ -74,6 +75,7 @@ public abstract class FishingHookMixin {
         com.jaymospowers.fishing.IceFishing.tick(hook);
         com.jaymospowers.fishing.LureDepth.tick(hook);
         com.jaymospowers.fishing.LavaFishing.tick(hook);
+        com.jaymospowers.fishing.CloudFishing.tick(hook);
         // (Andy, 2026-11-26) a fish on the line has the hook in its mouth: the hook rides with it, on both sides, so the line
         // runs to the fish you're fighting (FishOnLine); vanilla only does this for a hook thrown into an entity
         Entity fish = hook.getHookedIn();

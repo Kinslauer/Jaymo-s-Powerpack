@@ -385,6 +385,39 @@ BFFFPFFPFFPFNN.
 ..LLLLLLLLLNN..
 ....NNNNNN.....
 """,
+	"cloud_dace": """
+......NN.......
+.....NNN.....NN
+..BBBBBBBB..NN.
+.BBBBBBBBBBNN..
+BEFFFFFFFFFNN..
+.LLNNLLLLL..NN.
+...NNN.......NN
+....NN.........
+""",
+	"gale_char": """
+......NNNN.....
+.....NNNN....NN
+..BBBBBBBBB.NN.
+.BBBBPBBPBBBNN.
+BEFPFFQFFPFFN..
+BFFFQFFPFFQFNN.
+.LLNNNLLLLL..NN
+....NNNN.......
+.....NNN.......
+""",
+	"thunderjack": """
+.....NNN.NN..NN
+....NNN..N..NNN
+..BBBBBBBBB.NN.
+.BBBPBBBPBBBN..
+BEBBBBPBBBBBN..
+BFFPFFFFPFFFNN.
+.LLNNNNLLLL.NN.
+....NNNNN...NNN
+.....NNNNN...NN
+......NNN......
+""",
 }
 
 

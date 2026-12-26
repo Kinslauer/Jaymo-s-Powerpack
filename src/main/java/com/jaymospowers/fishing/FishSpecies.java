@@ -118,11 +118,12 @@ public final class FishSpecies {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id(sp.id));
 		EntityType<WildFish> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
 			(sp.lava() ? EntityType.Builder.<WildFish>of(LavaFish::new, MobCategory.WATER_AMBIENT).fireImmune()
+				: sp.cloud() ? EntityType.Builder.<WildFish>of(CloudFish::new, category(sp))
 				: EntityType.Builder.<WildFish>of(WildFish::new, category(sp))).sized(size.width(), size.height())
 				.eyeHeight(size.height() * 0.6F).clientTrackingRange(sp.big() ? 8 : 4).build(key));
 		FabricDefaultAttributeRegistry.register(type, AbstractFish.createAttributes().add(Attributes.MAX_HEALTH, health(sp))
 			.add(Attributes.MOVEMENT_SPEED, sp.big() ? 1.1 : 0.8));
-		SpawnPlacements.register(type, sp.lava() ? SpawnPlacementTypes.IN_LAVA : SpawnPlacementTypes.IN_WATER,
+		SpawnPlacements.register(type, sp.lava() ? SpawnPlacementTypes.IN_LAVA : sp.cloud() ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.IN_WATER,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FishSpecies::canSpawn);
 		spawns(sp, type);
 		return type;
@@ -146,6 +147,10 @@ public final class FishSpecies {
 	}
 
 	private static void spawns(Species sp, EntityType<? extends Mob> type) {
+		if (sp.cloud()) {
+			// (nothing the spawner looks for is out in the open air: CloudFishing brings them by)
+			return;
+		}
 		BiomeModifications.addSpawn(ctx -> ctx.canGenerateIn(sp.lava() ? LevelStem.NETHER : LevelStem.OVERWORLD) && sp.livesIn(ctx.getBiomeHolder()),
 			category(sp), type, sp.spawnWeight, Math.max(1, sp.schoolMin), Math.max(1, sp.schoolMax));
 	}
@@ -153,10 +158,11 @@ public final class FishSpecies {
 	/**
 	 * The spawn category a species counts against. Cave pool fish are underground water creatures, as the glow squid is, so
 	 * they don't take the sea's and rivers' fish places (each player's water-ambient cap counts every fish within eight
-	 * chunks, cave pools under the land included).
+	 * chunks, cave pools under the land included). Cloud fish are creatures of the air, as bats are: over a stacked world's sea
+	 * they'd take its fish places too.
 	 */
 	private static MobCategory category(Species sp) {
-		return sp.water == Species.Water.CAVE ? MobCategory.UNDERGROUND_WATER_CREATURE : MobCategory.WATER_AMBIENT;
+		return sp.water == Species.Water.CAVE ? MobCategory.UNDERGROUND_WATER_CREATURE : sp.cloud() ? MobCategory.AMBIENT : MobCategory.WATER_AMBIENT;
 	}
 
 	/**
@@ -169,6 +175,9 @@ public final class FishSpecies {
 		Species sp = BY_TYPE.get(type);
 		if (sp != null && sp.lava()) {
 			return LavaFish.canSpawn(level, pos);
+		}
+		if (sp != null && sp.cloud()) {
+			return CloudFishing.sky(level.getLevel(), pos);
 		}
 		if (sp == null || !level.getFluidState(pos).is(FluidTags.WATER)) {
 			return false;
@@ -219,7 +228,7 @@ public final class FishSpecies {
 	private static void checkWaters(MinecraftServer server) {
 		var biomes = server.overworld().getChunkSource().getGenerator().getBiomeSource().possibleBiomes();
 		for (Species sp : TYPES.keySet()) {
-			if (!sp.lava() && biomes.stream().noneMatch(sp::livesIn)) {
+			if (!sp.lava() && !sp.cloud() && biomes.stream().noneMatch(sp::livesIn)) {
 				JaymosPowers.LOGGER.warn("No biome of this world can hold the fish {}: it will never spawn", sp.id);
 			}
 		}

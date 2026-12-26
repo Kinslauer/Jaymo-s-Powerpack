@@ -66,7 +66,7 @@ public final class CatchRelease {
 		Vec3 to = from.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
 		BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
 		Species kept = info.kind();
-		if (hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(kept != null && kept.lava() ? FluidTags.LAVA : FluidTags.WATER)) {
+		if (kept != null && kept.cloud() || hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(kept != null && kept.lava() ? FluidTags.LAVA : FluidTags.WATER)) {
 			return InteractionResult.PASS;
 		}
 		if (level instanceof ServerLevel server && player instanceof ServerPlayer angler) {

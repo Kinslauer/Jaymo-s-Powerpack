@@ -49,7 +49,7 @@ public final class FishTackle {
 	static final float NOTE_IN_CRATE = 0.3F, NOTE_IN_WRECK = 0.25F;
 
 	/** The rare fish a torn note can hint at, by species id (the journal has a line for each: gui.jaymospowers.journal.hint.*). */
-	public static final List<String> HINTS = List.of("cavefish", "olm", "ember_tilapia", "cinder_pupfish");
+	public static final List<String> HINTS = List.of("cavefish", "olm", "ember_tilapia", "cinder_pupfish", "gale_char", "thunderjack");
 
 	public static final int NO_HOOK = 0, BARBED = 1;
 	public static final int NO_LINE = 0, BRAIDED = 1, WEIGHTED = 2;

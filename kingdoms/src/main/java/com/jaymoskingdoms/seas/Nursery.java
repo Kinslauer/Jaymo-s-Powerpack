@@ -112,8 +112,9 @@ public final class Nursery {
 	}
 
 	static void register() {
+		// (not Powers' fish of the open sky, over the same sea in a stacked world)
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof AbstractFish && source.getEntity() instanceof Player && entity.level() instanceof ServerLevel level) {
+			if (entity instanceof AbstractFish && entity.getType().getCategory() != net.minecraft.world.entity.MobCategory.AMBIENT && source.getEntity() instanceof Player && entity.level() instanceof ServerLevel level) {
 				taken(level, entity.blockPosition(), 1);
 			}
 		});
