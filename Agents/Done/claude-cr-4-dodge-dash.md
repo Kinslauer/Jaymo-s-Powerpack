@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: cr-4-dodge-dash
 branch: claude/cr-4-dodge-dash
 with: 
@@ -33,3 +33,4 @@ switch, that work because the blade misses the body that moved.
 - PR #4163, open, not merged: Andy decides. Eight questions for Andy are at the end of its description.
 - Powers game tests 210 of 210, ten of them new (`DodgeTests`).
 - Not played, and first person not seen.
+- 2026-12-25 19:37 PR #4163 is merged into master; moved to Agents/Done.
