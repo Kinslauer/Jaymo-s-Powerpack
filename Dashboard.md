@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4201 Under a falling world, you get lighter, and near the end it lifts you (Powers, 2026-12-26)
 - [ ] #4200 Under a falling world, light things and small animals float (Powers, 2026-12-26)
 - [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
 - [ ] #4198 Z Fighter training and the Xeno-Band in the leveling window (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
 - [ ] #4122 Gravitas moves fail with the scourge (Powers, Kingdoms, 2026-12-25)
 - [ ] #4120 Gravitas moves grow with the level too (Powers, Kingdoms, 2026-12-25)
-- [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
-- …and 1625 older ones.
+- …and 1626 older ones.
 
 ## Health
 
