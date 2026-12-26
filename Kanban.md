@@ -4,20 +4,20 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 03:03). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 03:05). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · open
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · changes · fixing review notes
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 
 
 ## In review
