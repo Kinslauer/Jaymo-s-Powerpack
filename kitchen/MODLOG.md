@@ -5488,3 +5488,9 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Five or more fish of a kind swimming together show from above as a soft dark patch on the water that wavers and follows them,
   fainter the deeper they are (gone past 9 blocks), not drawn with your eyes under the water. Up to 64 blocks off, 12 at most.
 - Only drawn: each client works it out from the fish it sees, twice a second. `client/fishing/SchoolShade`. Only without Powers (Vanilla+). Built; not played.
+
+## 0.10.22 (2026-12-26): Fish come to food that has drifted against a bank (#4232)
+
+- Bread thrown in the water mostly drifts in to the bank, and there fish could ignore it for good: each looked for a place on
+  one side of it only, which was often inside the bank. They now come to whichever side is open (`fishing/life/FeedGoal`),
+  and go round it if it drifts in while they eat. A game test puts bread right at the bank.
