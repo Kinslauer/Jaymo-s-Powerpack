@@ -53,6 +53,7 @@
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
 			"com.jaymospowers.power.zfighter.solmere.SolmeriShots",
+			"com.jaymospowers.mortal.gravitas.ChargedPunchShots",
 			"com.jaymospowers.test.WildNaniteShots",
 			"com.jaymospowers.test.NaniteColdShots",
 			"com.jaymospowers.test.NaniteCocoonShots",
