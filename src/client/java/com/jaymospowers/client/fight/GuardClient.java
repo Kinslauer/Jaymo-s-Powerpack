@@ -58,6 +58,10 @@ public final class GuardClient {
 		ClientTickEvents.END_CLIENT_TICK.register(GuardClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> held = clicked = false);
 		ClientPlayNetworking.registerGlobalReceiver(Guard.State.TYPE, (payload, context) -> {
+			if (context.client().level != null && context.client().level.getEntity(payload.id()) instanceof net.minecraft.world.entity.Mob body) {
+				MobSwingPose.guard(body, payload);
+				return;
+			}
 			SwingAnim.guard(payload);
 			LocalPlayer player = context.client().player;
 			if (FightModules.HIT_FEEL && player != null && payload.id() == player.getId()) {

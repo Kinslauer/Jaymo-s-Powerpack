@@ -40,8 +40,8 @@ public final class SwingClient {
 			if (payload.parried() && local != null && payload.id() == local.getId()) {
 				com.jaymospowers.fight.Dodge.predictParry(local);
 			}
-			if (context.client().level != null && context.client().level.getEntity(payload.id()) instanceof com.jaymospowers.core.within.WithinShadow shadow) {
-				WithinShadowRenderer.phase(shadow, payload);
+			if (context.client().level != null && context.client().level.getEntity(payload.id()) instanceof net.minecraft.world.entity.Mob body) {
+				MobSwingPose.phase(body, payload);
 			} else {
 				SwingAnim.phase(payload);
 			}

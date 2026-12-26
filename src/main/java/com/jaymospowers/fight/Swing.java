@@ -131,16 +131,21 @@ public final class Swing {
 
 	/** Practice partners use the same clip clock, buffered follow-ups and interruptions as a player. */
 	public static void practice(com.jaymospowers.core.within.WithinShadow shadow, ServerPlayer opponent) {
-		Style style = Style.of(shadow.getMainHandItem());
-		if (style == null || busy(shadow) || Stagger.reeling(shadow) || Ripostes.locked(shadow)) {
+		mobStroke(shadow, opponent);
+	}
+
+	/** A real fighter takes one stroke. Only a practice shadow copies its partner's string. */
+	static void mobStroke(LivingEntity body, @Nullable ServerPlayer opponent) {
+		Style style = Style.of(body.getMainHandItem());
+		if (style == null || busy(body) || Stagger.reeling(body) || Ripostes.locked(body)) {
 			return;
 		}
-		Swing swing = LIVE.computeIfAbsent(shadow, Swing::new);
-		if (!FightModules.STRINGS) {
+		Swing swing = LIVE.computeIfAbsent(body, Swing::new);
+		if (opponent == null || !FightModules.STRINGS) {
 			swing.begin(style.moves[0]);
 			return;
 		}
-		swing.practiceRow = Strings.row(opponent, style, shadow.getMainHandItem());
+		swing.practiceRow = Strings.row(opponent, style, body.getMainHandItem());
 		swing.ground(swing.practiceMove(style, 1), 1, Strings.NONE);
 	}
 
@@ -373,7 +378,7 @@ public final class Swing {
 		if (this.state == State.IDLE || this.move == null) {
 			return;
 		}
-		if (!this.practiceRow.isEmpty() && Stagger.reeling(this.owner)) {
+		if (!(this.owner instanceof Player) && (Stagger.reeling(this.owner) || this.owner.getMainHandItem() != this.weapon)) {
 			stop();
 			return;
 		}

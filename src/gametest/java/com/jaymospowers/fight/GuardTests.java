@@ -20,6 +20,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -727,6 +729,151 @@ public final class GuardTests {
 			done(helper, b);
 			b.discard();
 			check(helper, met != low, "an arrow at the chest meets the blade, one at the shins doesn't: low %s, met %s", low, met);
+		}
+		helper.succeed();
+	}
+
+	private static Zombie swordsman(GameTestHelper helper, double y, boolean facingBack) {
+		Vec3 at = new Vec3(4.5, y, facingBack ? 4.1 : 2.5);
+		Zombie body = helper.spawn(EntityTypes.ZOMBIE, at, EntitySpawnReason.MOB_SUMMONED);
+		body.setBaby(false);
+		body.setLeftHanded(false);
+		body.tickCount = 100;
+		stand(helper, body, at, facingBack ? 180 : 0, stack(Style.SWORD));
+		return body;
+	}
+
+	@GameTest
+	public void zombieGoalUsesOneHitPath(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = someone(helper);
+		Zombie mob = swordsman(helper, 1, false);
+		try {
+			ready(helper, player, new Vec3(4.5, 1, 3.8), 180, stack(Style.SWORD));
+			helper.getLevel().addNewPlayer(player);
+			ZombieSwords.testEnabled = false;
+			check(helper, !ZombieSwords.nearby(mob), "switch off");
+			ZombieSwords.testEnabled = true;
+			check(helper, ZombieSwords.nearby(mob), "near player");
+			var goal = new ZombieAttackGoal(mob, 1, false);
+			mob.setTarget(player);
+			check(helper, mob.getTarget() == player, "player accepted as target");
+			check(helper, mob.isWithinMeleeAttackRange(player), "within reach");
+			check(helper, mob.getSensing().hasLineOfSight(player), "visible");
+			goal.tick();
+			check(helper, Swing.busy(mob) && player.getHealth() == player.getMaxHealth(), "wind-up replaces vanilla damage");
+			run(helper, 4, mob, player);
+			Guard.hold(player, true, GuardStance.MIDDLE);
+			run(helper, 8, mob, player);
+			check(helper, Guard.up(player) != null && Guard.up(player).parried, "player parries zombie");
+			goal.stop();
+			done(helper, mob, player);
+			player.snapTo(mob.getX() + 6, mob.getY(), mob.getZ(), 0, 0);
+			Zombie other = swordsman(helper, 1, true);
+			stand(helper, other, new Vec3(4.5, 1, 5.2), 180, stack(Style.SWORD));
+			mob.setTarget(other);
+			other.setTarget(mob);
+			var left = new ZombieAttackGoal(mob, 1, false);
+			var right = new ZombieAttackGoal(other, 1, false);
+			left.tick();
+			right.tick();
+			Swing x = Swing.of(mob), y = Swing.of(other);
+			check(helper, x != null && y != null, "both goals start a cut at blade range");
+			run(helper, 12, mob, other);
+			check(helper, x.recoil && y.recoil, "the goals put both blades into a clash");
+			left.stop();
+			right.stop();
+			done(helper, mob, other);
+			other.discard();
+			player.snapTo(mob.getX() + 40, mob.getY(), mob.getZ(), 0, 0);
+			check(helper, !ZombieSwords.nearby(mob), "distant fight uses vanilla");
+		} finally {
+			ZombieSwords.testEnabled = null;
+			mob.discard();
+			helper.getLevel().removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void zombieSwordContacts(GameTestHelper helper) {
+		floor(helper);
+		for (int i = 0; i < 5; i++) {
+			boolean player = i == 3 || i == 4;
+			LivingEntity a = player ? fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD)) : swordsman(helper, 1, false);
+			Mob b = swordsman(helper, 1, true);
+			if (i == 2 || i == 4) {
+				stand(helper, b, new Vec3(4.5, 1, 5.2), 180, stack(Style.SWORD));
+			}
+			if (i == 1) {
+				ZombieSwords.fight(b, false);
+				run(helper, 15, a, b);
+			}
+			if (a instanceof ServerPlayer p) {
+				Swing.press(p);
+			} else {
+				ZombieSwords.fight((Mob) a, true);
+			}
+			Swing first = Swing.of(a);
+			boolean clash = i == 2 || i == 4;
+			if (clash) {
+				b.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(a.getAttributeValue(Attributes.ATTACK_DAMAGE));
+				ZombieSwords.fight(b, true);
+			}
+			Swing second = Swing.of(b);
+			run(helper, 4, a, b);
+			if (!clash && i != 1) {
+				ZombieSwords.fight(b, false);
+			}
+			run(helper, 8, a, b);
+			check(helper, b.getHealth() == b.getMaxHealth(), "defender unhurt in bout %s", i);
+			if (clash) {
+				check(helper, first.recoil && second.recoil, "equal blades clash in bout %s", i);
+			} else {
+				check(helper, Guard.up(b) != null && Guard.up(b).parried == (i != 1) && first.recoil, "block or fresh parry in bout %s", i);
+			}
+			done(helper, a, b);
+			if (!player) {
+				a.discard();
+			}
+			b.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sixtySwordFighters(GameTestHelper helper) {
+		Mob[] bodies = new Mob[60];
+		for (int i = 0; i < bodies.length; i++) {
+			int y = 1 + 4 * (i / 2);
+			bodies[i] = swordsman(helper, y, i % 2 != 0);
+			if (i % 2 != 0) {
+				stand(helper, bodies[i], new Vec3(4.5, y, 5.2), 180, stack(Style.SWORD));
+			}
+		}
+		try {
+			int starts = 0;
+			long[] times = new long[200];
+			for (int tick = -60; tick < times.length; tick++) {
+				long start = System.nanoTime();
+				for (int i = 0; i < bodies.length; i++) {
+					if (ZombieSwords.fight(bodies[i], (tick + i / 2) % 20 == 0) && tick >= 0) {
+						starts++;
+					}
+				}
+				run(helper, 1, bodies);
+				if (tick >= 0) {
+					times[tick] = System.nanoTime() - start;
+				}
+			}
+			check(helper, starts >= bodies.length, "all pairs keep fighting");
+			java.util.Arrays.sort(times);
+			JaymosPowers.LOGGER.info("60 sword fighters {} strokes ns/tick mean {} p95 {} max {}", starts, java.util.Arrays.stream(times).average().orElseThrow(), times[189], times[199]);
+		} finally {
+			for (Mob body : bodies) {
+				body.discard();
+			}
+			done(helper, bodies);
 		}
 		helper.succeed();
 	}
