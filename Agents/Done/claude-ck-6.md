@@ -5,7 +5,7 @@ branch: claude/ck-6-monks
 with: 
 pr: 4189
 mods: Kingdoms
-versions: 
+versions: Kingdoms 0.26.5, 0.26.7, 0.26.8
 started: 2026-12-26
 owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/ (ClanPatrols, HidingSpots, LyingInWait, Highwaymen, RoadRonin, GuardianMonks)
@@ -17,3 +17,4 @@ owns:
 ## Notes
 - No combat code: they fight as the pack's NPCs fight.
 - 2026-12-26 04:49 Its Inbox task `ck-6-patrols-ronin-bandits-monks` is done; moved to Agents/Done.
+- 2026-12-26 All three merged: #4187 (0.26.5), #4188 (0.26.7), #4189 (0.26.8). Built and game-tested in part, not played. Four lore paragraphs wait for Andy.
