@@ -4,13 +4,14 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:19). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
+- [ ] [[Inbox/cr-8-npcs-rest|cr-8-npcs-rest]] · for any · open
 
 
 ## Being built
