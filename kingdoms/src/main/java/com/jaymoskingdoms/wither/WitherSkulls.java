@@ -89,7 +89,7 @@ final class WitherSkulls {
 			// the skull the player sent back: it doesn't hit for a skull's eight, but for a great deal more
 			batting = true;
 			try {
-				wither.setInvulnerableTime(0);
+				wither.damageCooldownTime = 0;
 				wither.hurtServer(level, level.damageSources().playerAttack(by), BAT_DAMAGE);
 			} finally {
 				batting = false;

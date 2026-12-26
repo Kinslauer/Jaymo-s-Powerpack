@@ -318,7 +318,7 @@ public final class BloodBlasts {
 				&& !Thralls.refuses(owner, l),
 			from.distanceToSqr(end));
 		if (hit != null && hit.getEntity() instanceof LivingEntity target) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			if (target.hurtServer(level, level.damageSources().indirectMagic(owner, owner), b.damage)) {
 				PowersCompat.cut(target);
 			}

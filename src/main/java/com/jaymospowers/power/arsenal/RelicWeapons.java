@@ -227,7 +227,7 @@ public final class RelicWeapons {
 				case VOIDREAVER -> entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, REAVER_BLIND_TICKS, 0), attacker);
 				case TIDEBREAKER -> {
 					if (attacker.isInWaterOrRain() && entity.isAlive()) {
-						entity.setInvulnerableTime(0);
+						entity.damageCooldownTime = 0;
 						entity.hurtServer(level, level.damageSources().magic(), TIDE_BONUS);
 						level.sendParticles(ParticleTypes.SPLASH, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(), 20, 0.3, 0.3, 0.3, 0.1);
 					}
@@ -242,7 +242,7 @@ public final class RelicWeapons {
 					entity.addEffect(new MobEffectInstance(MobEffects.WITHER, VIGIL_WITHER_TICKS, 0), attacker);
 					Long until = VIGILS.remove(attacker.getUUID());
 					if (until != null && until >= level.getGameTime() && entity.isAlive()) {
-						entity.setInvulnerableTime(0);
+						entity.damageCooldownTime = 0;
 						entity.hurtServer(level, level.damageSources().magic(), VIGIL_ANSWER);
 						level.sendParticles(ParticleTypes.SOUL, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(), 14, 0.3, 0.4, 0.3, 0.05);
 						level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.7F, 0.6F);
@@ -295,7 +295,7 @@ public final class RelicWeapons {
 			case VOIDREAVER -> entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, REAVER_BLIND_TICKS, 0), owner);
 			case TIDEBREAKER -> {
 				if (entity.isInWaterOrRain() && entity.isAlive()) {
-					entity.setInvulnerableTime(0);
+					entity.damageCooldownTime = 0;
 					entity.hurtServer(level, level.damageSources().magic(), TIDE_BONUS);
 					level.sendParticles(ParticleTypes.SPLASH, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(), 20, 0.3, 0.3, 0.3, 0.1);
 				}

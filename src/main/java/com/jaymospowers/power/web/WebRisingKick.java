@@ -78,7 +78,7 @@ public final class WebRisingKick {
 		}
 		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
 		look = look.lengthSqr() < 1.0E-4 ? Vec3.ZERO : look.normalize();
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), DAMAGE);
 		if (foe.isAlive()) {
 			WebHaul.push(foe, look.scale(THROW_AHEAD).add(0.0, THROW_UP, 0.0));

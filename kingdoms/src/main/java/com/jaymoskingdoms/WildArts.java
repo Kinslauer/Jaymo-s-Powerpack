@@ -107,7 +107,7 @@ final class WildArts {
 				now0[0] = pick(h.level.getRandom());
 				for (LivingEntity e : ArtShapes.cone(h.level, c, SURGE_REACH, SURGE_COS)) {
 					if (ElementArts.foe(c, e)) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						ArtShapes.touch(now0[0], h.level, c, e, SURGE_DAMAGE * h.power);
 					}
 				}
@@ -181,7 +181,7 @@ final class WildArts {
 				if (!ArtSpirit.mayStrike(caller, target)) {
 					return;
 				}
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				ArtShapes.touch(element, level, caller, target, MOTE_DAMAGE * power);
 			},
 			at -> Fx.blast(level, at, 0.4F, colour));

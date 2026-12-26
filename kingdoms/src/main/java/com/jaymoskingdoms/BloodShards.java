@@ -172,7 +172,7 @@ public final class BloodShards {
 	}
 
 	private static void hit(ServerPlayer owner, ServerLevel level, LivingEntity e, Shard s) {
-		e.setInvulnerableTime(0);
+		e.damageCooldownTime = 0;
 		boolean hurt;
 		shooting = true;
 		try {

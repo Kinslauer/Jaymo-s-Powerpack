@@ -60,7 +60,7 @@ public final class BrainShot {
 		}
 		mark(target);
 		DamageSource source = by instanceof ServerPlayer player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(by);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, source, target.getHealth() + target.getAbsorptionAmount() + 1.0F);
 	}
 }

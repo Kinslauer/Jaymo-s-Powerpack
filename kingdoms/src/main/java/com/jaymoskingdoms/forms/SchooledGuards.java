@@ -342,7 +342,7 @@ public final class SchooledGuards {
 				if (gap(mob, target) <= SWEEP_REACH) {
 					Vec3 from = mob.getEyePosition().add(0.0, -0.3, 0.0);
 					Trails.of(level, p.family, from, target.getBoundingBox().getCenter());
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					landed = hurtAll(level, mob, List.of(target), base * share, 0.15, 0.05);
 					sound(level, mob, SoundEvents.PLAYER_ATTACK_WEAK, 1.2F);
 					if (p.step == 0) {

@@ -106,7 +106,7 @@ public final class ZFighterThunderclap {
 			if (away.horizontalDistance() > AbilityPower.size(player, WAVE_RADIUS)) {
 				continue;
 			}
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, WAVE_DAMAGE * power);
 			ZFighterKi.push(near, away, WAVE_PUSH, WAVE_LIFT);
 			ZFighterPoise.wear(near, WAVE_POISE);
@@ -123,7 +123,7 @@ public final class ZFighterThunderclap {
 		ServerLevel level = player.level();
 		int color = ZFighterArts.color(live);
 		float power = ZFighterPower.kiPower(player, live);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, ZFighterKi.source(player), EARS_DAMAGE * power);
 		ZFighterKi.push(foe, foe.position().subtract(player.position()), EARS_PUSH, 0.1);
 		ZFighterPoise.wear(foe, EARS_POISE);

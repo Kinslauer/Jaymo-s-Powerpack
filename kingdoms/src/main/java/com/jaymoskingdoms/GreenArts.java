@@ -391,7 +391,7 @@ public final class GreenArts {
 					v.target.heal(GIVE);
 				}
 			} else {
-				v.target.setInvulnerableTime(0);
+				v.target.damageCooldownTime = 0;
 				if (v.target.hurtServer(level, level.damageSources().indirectMagic(v.owner, v.owner), DRAIN)) {
 					v.owner.heal(DRAIN_HEAL);
 				}

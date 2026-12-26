@@ -337,7 +337,7 @@ public final class Armory {
 			return;
 		}
 		double share = Math.min(1.0, (speed - LANCE_MIN_SPEED) / (LANCE_FULL_SPEED - LANCE_MIN_SPEED));
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, rider instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(rider),
 			(float) (LANCE_CHARGE * share));
 		Vec3 push = move.horizontalDistanceSqr() > 1.0E-4 ? move.normalize() : rider.getLookAngle();

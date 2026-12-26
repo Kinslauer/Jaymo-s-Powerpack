@@ -146,7 +146,7 @@ public final class WebZipStrike {
 		int layers = Webbed.layers(foe);
 		float damage = (DAMAGE + PER_LAYER * layers) * (answer ? ANSWER_MORE : 1.0F);
 		WebPower.pose(player, WebPose.ZIP_KICK, 2);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), damage);
 		Vec3 away = foe.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0) : away.normalize();

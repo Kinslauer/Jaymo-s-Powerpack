@@ -459,7 +459,7 @@ public final class ZFighterKi {
 				continue;
 			}
 			double falloff = 1.0 - 0.5 * distance / bolt.radius;
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, (float)(bolt.damage * SPLASH_SHARE * falloff));
 			push(near, away, 0.5 * falloff, 0.2);
 			if (bolt.wild) {
@@ -639,7 +639,7 @@ public final class ZFighterKi {
 			return;
 		}
 		float damage = BARRAGE_DAMAGE * MEASURED_DAMAGE * ZFighterPower.kiPower(player, live);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		if (damage >= target.getHealth() + target.getAbsorptionAmount() && !(target instanceof net.minecraft.world.entity.monster.Enemy)) {
 			// it would kill (a monster it may): the body goes down instead (a body that can't go down is left on a sliver of health)
 			if (!com.jaymospowers.core.wounds.Downed.knockOut(level, target, com.jaymospowers.core.wounds.Downed.HIT_OUT_TICKS)) {
@@ -798,7 +798,7 @@ public final class ZFighterKi {
 				burst(owner, bolt, hit.getLocation());
 				return false;
 			}
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			if (bolt.wild) {
 				feedRage(owner);
 			}
@@ -941,7 +941,7 @@ public final class ZFighterKi {
 				continue;
 			}
 			bolt.struck.add(target.getId());
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, source(owner), bolt.damage);
 			com.jaymospowers.core.trials.PowerTrials.count(owner, "zfighter.blast_hit", 1);
 			push(target, bolt.velocity, 0.6, 0.2);
@@ -1072,7 +1072,7 @@ public final class ZFighterKi {
 				push(near, away, 0.8 * falloff, 0.3);
 				continue;
 			}
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, (float)(bolt.damage * falloff));
 			push(near, away, (spirit ? 2.0 : 1.2) * falloff, 0.5);
 		}

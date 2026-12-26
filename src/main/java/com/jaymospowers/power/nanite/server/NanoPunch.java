@@ -374,7 +374,7 @@ public final class NanoPunch {
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.5F, 1.3F + level.getRandom().nextFloat() * 0.3F);
 				continue;
 			}
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, source, damage);
 			if (body instanceof Player) {
 				NanitePairing.golem(target); // (pick c3) a golem the nanite fists touch shuts down

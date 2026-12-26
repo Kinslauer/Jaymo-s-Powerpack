@@ -397,7 +397,7 @@ public final class BioBuilt {
 			HeritageHold.pull(level, foe, player, NODE, 0.4);
 		}
 		if (grab.ticks % GRAB_EVERY == 0) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			if (foe.hurtServer(level, level.damageSources().playerAttack(player), GRAB_HARM)) {
 				player.heal(GRAB_HARM);
 				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6F, 0.7F);
@@ -463,7 +463,7 @@ public final class BioBuilt {
 		}
 		foe.addTag(RubberFolk.NO_CORPSE_TAG);
 		if (!Necromancy.execute(level, foe, player)) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(level, level.damageSources().playerAttack(player), Float.MAX_VALUE);
 		}
 		if (foe.isAlive()) {

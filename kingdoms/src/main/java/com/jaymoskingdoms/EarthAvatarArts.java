@@ -96,7 +96,7 @@ final class EarthAvatarArts {
 		level.playSound(null, base.x, base.y, base.z, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.PLAYERS, 1.0F, 0.6F + level.getRandom().nextFloat() * 0.2F);
 		double r = 0.9 * scale + 0.3;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(base, base).inflate(r, height, r), e -> ElementArts.foe(caster, e))) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ElementArts.harm(level, caster, e, damage);
 			if (!Legendary.shrugs(e)) {
 				e.setDeltaMovement(e.getDeltaMovement().x * 0.3, lift, e.getDeltaMovement().z * 0.3);
@@ -197,7 +197,7 @@ final class EarthAvatarArts {
 		Vec3 to = hit != null ? eye.add(aim.scale(Math.sqrt(best))) : end;
 		Fx.shard(level, from, to, 0.75F, STONE, Math.max(2, (int) Math.round(from.distanceTo(to) / 3.0)));
 		if (hit != null) {
-			hit.setInvulnerableTime(0);
+			hit.damageCooldownTime = 0;
 			ElementArts.harm(level, caster, hit, BARRAGE_DAMAGE * power);
 			level.playSound(null, to.x, to.y, to.z, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.7F, 1.1F + level.getRandom().nextFloat() * 0.3F);
 		}

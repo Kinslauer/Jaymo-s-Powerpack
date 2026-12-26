@@ -91,7 +91,7 @@ public final class RigOctoWield {
 		ServerLevel level = player.level();
 		DamageSource source = level.damageSources().playerAttack(player);
 		// an arm is its own blow, not the one you just landed
-		e.setInvulnerableTime(0);
+		e.damageCooldownTime = 0;
 		ItemStack core = Rig.core(player);
 		NonNullList<ItemStack> items = RigOcto.is(core) ? RigOctoWork.hold(core) : null;
 		ItemStack weapon = items == null ? ItemStack.EMPTY : items.get(RigOctoWork.WEAPON);

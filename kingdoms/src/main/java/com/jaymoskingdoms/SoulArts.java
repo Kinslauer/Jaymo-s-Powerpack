@@ -461,7 +461,7 @@ public final class SoulArts {
 			Vec3 to = w.target.getBoundingBox().getCenter().subtract(w.at);
 			if (to.length() <= WISP_SPEED + 0.4) {
 				it.remove();
-				w.target.setInvulnerableTime(0);
+				w.target.damageCooldownTime = 0;
 				w.target.hurtServer(w.level, w.level.damageSources().indirectMagic(w.owner, w.owner), WISP_DAMAGE);
 				Fx.blast(w.level, w.target.getBoundingBox().getCenter(), 0.5F, PALE);
 				continue;
@@ -483,7 +483,7 @@ public final class SoulArts {
 				Fx.beam(level, c.owner.position().add(0.0, 1.0, 0.0), c.target.getBoundingBox().getCenter(), 0.07F, Reaper.RED, 11);
 			}
 			if (beat % 20L == 0L) {
-				c.target.setInvulnerableTime(0);
+				c.target.damageCooldownTime = 0;
 				if (c.target.hurtServer(level, level.damageSources().indirectMagic(c.owner, c.owner), CHAIN_DAMAGE)) {
 					c.owner.heal(CHAIN_HEAL);
 				}

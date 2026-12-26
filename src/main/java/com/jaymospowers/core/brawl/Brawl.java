@@ -953,7 +953,7 @@ public final class Brawl {
 			return;
 		}
 		float blow = mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? (float)mob.getAttributeValue(Attributes.ATTACK_DAMAGE) : COUNTER_FALLBACK;
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (foe.hurtServer(level, level.damageSources().mobAttack(mob), blow * COUNTER_SHARE)) {
 			Vec3 at = foe.getBoundingBox().getCenter();
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.7F);

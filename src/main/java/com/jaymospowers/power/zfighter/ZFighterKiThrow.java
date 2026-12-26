@@ -247,7 +247,7 @@ public final class ZFighterKiThrow {
 				continue;
 			}
 			float falloff = (float)(1.0 - 0.5 * Math.min(1.0, d / radius));
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			var source = owner == null ? level.damageSources().generic() : level.damageSources().playerAttack(owner);
 			if (e.hurtServer(level, source, damage * falloff)) {
 				ZFighterKi.push(e, center.subtract(at), THROW, LIFT);

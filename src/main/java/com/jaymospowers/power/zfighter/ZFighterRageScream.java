@@ -65,7 +65,7 @@ final class ZFighterRageScream {
 			double falloff = 1.0 - 0.4 * distance / AbilityPower.size(player, RADIUS);
 			ZFighterKi.push(near, away.lengthSqr() < 1.0E-4 ? player.getLookAngle() : away, PUSH * falloff, LIFT);
 			if (ZFighterArts.valid(player, near)) {
-				near.setInvulnerableTime(0);
+				near.damageCooldownTime = 0;
 				near.hurtServer(level, source, damage);
 				ZFighterPoise.wear(near, POISE_WEAR);
 			}

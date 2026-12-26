@@ -151,7 +151,7 @@ public final class Avatar {
 				Fx.wave(level, at, new Vec3(0.0, 1.0, 0.0), 3.0, 1.5F, colour, 14);
 				level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.5, at.z, 50, 1.2, 0.5, 1.2, 0.2);
 				for (LivingEntity e : foesNear(level, caster, at)) {
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					ElementArts.harm(level, caster, e, ECHO_DAMAGE);
 					WaterArts.soak(level, caster, e);
 				}
@@ -167,7 +167,7 @@ public final class Avatar {
 						0.3, 0.2, 0.3, 0.1);
 				}
 				for (LivingEntity e : foesNear(level, caster, at)) {
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					ElementArts.harm(level, caster, e, ECHO_DAMAGE);
 					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), caster);
 				}
@@ -186,7 +186,7 @@ public final class Avatar {
 				Fx.beam(level, at, at.add(0.0, 4.0, 0.0), 0.8F, colour, 16);
 				Fx.spectacle("D1", level, at, "nextsoft01/magicfire1", 0.7F, 22);
 				for (LivingEntity e : foesNear(level, caster, at)) {
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					e.igniteForSeconds(FIRE_SECONDS);
 					ElementArts.harm(level, caster, e, ECHO_DAMAGE);
 				}
@@ -212,7 +212,7 @@ public final class Avatar {
 					level.addFreshEntity(flash);
 				}
 				if (ElementArts.foe(caster, on)) {
-					on.setInvulnerableTime(0);
+					on.damageCooldownTime = 0;
 					ElementArts.harm(level, caster, on, ECHO_DAMAGE * 1.25F);
 				}
 			}
@@ -225,7 +225,7 @@ public final class Avatar {
 			case "death" -> {
 				if (ElementArts.foe(caster, on)) {
 					Fx.beam(level, on.getBoundingBox().getCenter(), caster.getBoundingBox().getCenter(), 0.12F, colour, 10);
-					on.setInvulnerableTime(0);
+					on.damageCooldownTime = 0;
 					if (ElementArts.harm(level, caster, on, ECHO_DAMAGE)) {
 						caster.heal(ECHO_DAMAGE * DRAW_BACK);
 					}

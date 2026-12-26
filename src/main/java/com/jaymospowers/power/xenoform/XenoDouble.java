@@ -281,7 +281,7 @@ public class XenoDouble extends PathfinderMob {
 		this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 		float damage = (float)(this.getAttributeValue(Attributes.ATTACK_DAMAGE) * (1.0 + SWARM_BONUS * (swarm - 1)));
 		// blow on blow: the last double's hit doesn't shield the target from this one
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		if (!target.hurtServer(level, this.damageSources().mobAttack(this), damage)) {
 			return;
 		}

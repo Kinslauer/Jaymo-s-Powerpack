@@ -135,7 +135,7 @@ public final class ZFighterPurgingBeam {
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     new AABB(at, at).inflate(WIDTH * 2.0), e -> ZFighterArts.valid(player, e) && e != player)) {
                 if (isCorrupted(target)) {
-                    target.setInvulnerableTime(0);
+                    target.damageCooldownTime = 0;
                     target.hurtServer(level, ZFighterKi.source(player), extraDamage);
                     level.sendParticles(MagicFx.wisp(0xFFFFFF, 2.0F), true, false, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                             12, 0.4, 0.4, 0.4, 0.1);

@@ -209,7 +209,7 @@ public final class RubberGlob {
 		glob.ticks++;
 		place(glob, host);
 		if (glob.ticks % SAP_EVERY == 0) {
-			host.setInvulnerableTime(0);
+			host.damageCooldownTime = 0;
 			if (host.hurtServer(level, level.damageSources().magic(), SAP)) {
 				maker.heal(SAP * SAP_MEND);
 				HeritageHold.pull(level, host, maker, Fx.mote(PINK, 0.7F), 0.5);

@@ -431,7 +431,7 @@ public final class FrostBeam {
 		level.sendParticles(gaze ? GAZE_DUST : ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 12, 0.15, 0.15, 0.15, 0.05);
 		if (!gaze) {
 			// it's a blow of a string: the blow before it doesn't shield them from it (as the string's own blows do)
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.damageCooldownTime = 0;
 		}
 		strike(player, target, fighter ? Z_DAMAGE + Z_PER_MASTERY * com.jaymospowers.core.Mastery.unlocked(player) : DAMAGE);

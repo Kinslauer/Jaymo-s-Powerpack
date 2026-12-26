@@ -380,7 +380,7 @@ public final class MutationGifts {
 			DamageSource hit = striker instanceof Player p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(striker);
 			echoing = true;
 			try {
-				foe.setInvulnerableTime(0);
+				foe.damageCooldownTime = 0;
 				foe.hurtServer(level, hit, echo.damage());
 			} finally {
 				echoing = false;

@@ -154,7 +154,7 @@ public final class NadirSnap {
 		if (leavesNothing) {
 			body.addTag(NO_CORPSE_TAG);
 		}
-		body.setInvulnerableTime(0);
+		body.damageCooldownTime = 0;
 		body.hurtServer(level, owner != null ? owner.damageSources().playerAttack(owner) : level.damageSources().magic(), DAMAGE);
 		Vec3 c = body.getBoundingBox().getCenter();
 		MagicFx.spectacle("A13", level, c, "nextsoft01/magicdark", 0.55F, 20); // A13

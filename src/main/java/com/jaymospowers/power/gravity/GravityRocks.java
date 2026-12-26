@@ -627,7 +627,7 @@ public final class GravityRocks {
 		com.jaymospowers.core.trials.PowerTrials.count(player, "gravity.rocks", 1);
 		striking = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			if (bleed && target.isAlive() && bleeds(target)) {
 				Wounds.hurtPart(target, BodyPart.BODY, Bleeding.BLEED_DAMAGE, player, Bleeding.BLEEDING_DAMAGE);

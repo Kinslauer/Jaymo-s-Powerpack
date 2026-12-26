@@ -466,7 +466,7 @@ public final class EarthArts {
 			if (e.distanceToSqr(at) > SHARDS_RADIUS * SHARDS_RADIUS) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			if (ElementArts.harm(level, caster, e, SHARDS_DAMAGE * power)) {
 				PowersCompat.cut(e);
 				if (caster instanceof ServerPlayer sp) {
@@ -521,7 +521,7 @@ public final class EarthArts {
 			if (dx * dx + dz * dz > r * r || !e.onGround()) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ElementArts.harm(level, caster, e, QUAKE_DAMAGE * q.power);
 			e.push((random.nextDouble() - 0.5) * QUAKE_PUSH * 2.0, 0.2, (random.nextDouble() - 0.5) * QUAKE_PUSH * 2.0);
 			e.syncVelocity = true;

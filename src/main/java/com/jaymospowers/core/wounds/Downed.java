@@ -1524,7 +1524,7 @@ public final class Downed {
 		// (Andy, 2026-11-12) a death let come (given up, bled out): Kingdoms' Last Stand reads the tag and lets it be
 		entity.addTag(FINISHING_TAG);
 		try {
-			entity.setInvulnerableTime(0);
+			entity.damageCooldownTime = 0;
 			if (!entity.hurtServer(level, source, Float.MAX_VALUE) && entity.isAlive()) {
 				// (Andy, 2026-12-17: gave up three times "and nothing happened") something refused the blow outright: say what,
 				// so a death that won't come can be found in the log (Kingdoms' captors holding their blows was this)

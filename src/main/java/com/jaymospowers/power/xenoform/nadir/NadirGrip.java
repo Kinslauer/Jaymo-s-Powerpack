@@ -183,7 +183,7 @@ public final class NadirGrip {
 		level.sendParticles(MagicFx.miasma(DEEP, 2.0F), c.x, c.y, c.z, 14, body.getBbWidth() * 0.4, body.getBbHeight() * 0.4, body.getBbWidth() * 0.4, 0.0);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.9F, 1.8F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.4F, 0.6F);
-		body.setInvulnerableTime(0);
+		body.damageCooldownTime = 0;
 		body.hurtServer(level, player.damageSources().playerAttack(player), IMPLODE);
 		push(body, Vec3.ZERO);
 		Shakes.around(level, c, 12.0, 0.8F);
@@ -204,7 +204,7 @@ public final class NadirGrip {
 		MagicFx.blast(level, c, size(body) * 1.6F, ENERGY);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 0.5F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.2F, 0.5F);
-		body.setInvulnerableTime(0);
+		body.damageCooldownTime = 0;
 		body.hurtServer(level, player.damageSources().playerAttack(player), TEAR);
 		if (body.isDeadOrDying() && Dismember.canLoseParts(body)) {
 			for (int part : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.HEAD}) {
@@ -252,7 +252,7 @@ public final class NadirGrip {
 				float share = (float)Mth.clamp(Math.max(speed, 0.6) / THROW_SPEED, 0.3, 1.0);
 				Vec3 c = body.getBoundingBox().getCenter();
 				ServerPlayer owner = server.getPlayerList().getPlayer(f.owner);
-				body.setInvulnerableTime(0);
+				body.damageCooldownTime = 0;
 				body.hurtServer(level, owner != null ? owner.damageSources().playerAttack(owner) : level.damageSources().flyIntoWall(), SLAM * share);
 				MagicFx.blast(level, c, 1.2F + share, ENERGY);
 				level.playSound(null, c.x, c.y, c.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.0F, 0.8F);

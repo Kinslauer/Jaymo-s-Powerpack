@@ -513,7 +513,7 @@ public final class WindModes {
 	/** Enough static: it discharges through them, and they can't move at all for a while. */
 	private static void shock(ServerPlayer attacker, ServerLevel level, LivingEntity target) {
 		WindElectro.skyStrike(level, target.position());
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, attacker.damageSources().source(DamageTypes.LIGHTNING_BOLT, attacker), SHOCK_DAMAGE);
 		chargeCreeper(target);
 		root(target, true);

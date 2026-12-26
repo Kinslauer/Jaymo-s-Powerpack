@@ -340,7 +340,7 @@ public final class ArsenalBlinks {
 
 	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity foe, float share, float plus) {
 		float harm = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * share + plus;
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().playerAttack(player), harm);
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Vec3 c = foe.getBoundingBox().getCenter();

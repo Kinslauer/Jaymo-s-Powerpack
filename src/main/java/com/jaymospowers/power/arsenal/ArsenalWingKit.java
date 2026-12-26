@@ -75,7 +75,7 @@ final class ArsenalWingKit {
 		// one ball, straight: it lands unless something solid is in the way
 		BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (wall.getType() == HitResult.Type.MISS) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			// (gore 6) in corrupted hands, the void unmakes what it kills
 			if (com.jaymospowers.core.Vaporize.strikes(corrupted ? player : null,
 				() -> target.hurtServer(level, player.damageSources().playerAttack(player), GUN_DAMAGE * (corrupted ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F)))) {

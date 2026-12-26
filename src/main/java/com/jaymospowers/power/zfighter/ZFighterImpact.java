@@ -180,7 +180,7 @@ public final class ZFighterImpact {
 			Entity by = flight.by;
 			DamageSource source = by instanceof Player player ? level.damageSources().playerAttack(player)
 				: by instanceof LivingEntity living ? level.damageSources().mobAttack(living) : level.damageSources().flyIntoWall();
-			entity.setInvulnerableTime(0);
+			entity.damageCooldownTime = 0;
 			entity.hurtServer(level, source, damage);
 		}
 	}

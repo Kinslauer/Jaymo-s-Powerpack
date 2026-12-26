@@ -177,7 +177,7 @@ final class ZFighterChase {
 
 		double fists = ZFighterTraining.strikeFists(player);
 		float damage = Math.min((float) fists * CHASE_DAMAGE[hit], ZFighterBattle.punchCap(player));
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		player.swing(hit % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 

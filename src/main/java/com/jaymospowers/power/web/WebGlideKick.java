@@ -97,7 +97,7 @@ public final class WebGlideKick {
 		boolean dive = -moved.y > DIVE_FALL;
 		float strength = (float)Math.min(1.0, speed / FULL_SPEED);
 		float damage = (BASE_DAMAGE + PER_SPEED * (float)speed) * (dive ? DIVE_MULTIPLIER : 1.0F);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		Vec3 flat = moved.multiply(1.0, 0.0, 1.0);
 		Vec3 dir = flat.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0) : flat.normalize();

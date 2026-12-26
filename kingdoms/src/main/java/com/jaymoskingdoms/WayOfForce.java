@@ -311,7 +311,7 @@ public final class WayOfForce {
 		magic = true;
 		try {
 			victim.damageCooldownTime = 0;
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			return victim.hurtServer(level, monk.damageSources().indirectMagic(monk, monk), harm);
 		} finally {
 			magic = false;
@@ -326,7 +326,7 @@ public final class WayOfForce {
 		moving = true;
 		try {
 			victim.damageCooldownTime = 0;
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			return victim.hurtServer(level, monk.damageSources().playerAttack(monk), harm);
 		} finally {
 			moving = false;

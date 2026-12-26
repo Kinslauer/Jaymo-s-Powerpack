@@ -124,7 +124,7 @@ public final class RigDecoy {
 				for (UUID id : set.copies) {
 					Entity copy = set.level.getEntity(id);
 					if (copy instanceof Mannequin && copy.isAlive() && copy.distanceToSqr(entity) <= TRIO_REACH * TRIO_REACH) {
-						entity.setInvulnerableTime(0);
+						entity.damageCooldownTime = 0;
 						entity.hurtServer(set.level, owner.damageSources().playerAttack(owner), taken * TRIO_SHARE);
 						MagicFx.stroke(set.level, copy.position().add(0.0, 1.0, 0.0), entity.getBoundingBox().getCenter(), 0.1F, CYAN);
 					}

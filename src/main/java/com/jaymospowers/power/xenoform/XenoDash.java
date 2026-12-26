@@ -387,7 +387,7 @@ public final class XenoDash {
 			case "blur" -> {
 				// two slashes on the way past
 				hit(level, player, run, e, 0.5F);
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				hit(level, player, run, e, 0.5F);
 				Vec3 c = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 2, 0.3, 0.2, 0.3, 0.0);
@@ -564,7 +564,7 @@ public final class XenoDash {
 					hit(level, player, run, foe, 0.8F);
 					if (!level.noCollision(foe, foe.getBoundingBox().move(run.dir.scale(WALL_CHECK)))) {
 						// pinned against the wall: it hits again
-						foe.setInvulnerableTime(0);
+						foe.damageCooldownTime = 0;
 						hit(level, player, run, foe, 0.5F);
 						com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 20);
 						sound(level, foe, SoundEvents.ANVIL_LAND, 0.6F, 0.6F);
@@ -805,7 +805,7 @@ public final class XenoDash {
 		Vec3 from = best.position();
 		best.teleportTo(level, far.x, foe.getY(), far.z, Set.of(), best.getYRot(), best.getXRot(), false);
 		best.setTarget(foe);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		hit(level, player, run, foe, 0.4F);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y + 0.5, from.z, 8, 0.2, 0.3, 0.2, 0.1);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, far.x, foe.getY() + 0.5, far.z, 8, 0.2, 0.3, 0.2, 0.1);

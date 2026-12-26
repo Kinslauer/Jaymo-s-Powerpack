@@ -27,6 +27,9 @@ import net.minecraft.world.phys.Vec3;
  * Bonesaw, Bloodlust and the Sword of the Nightlord.
  */
 public final class VileArms {
+	/** Each bite of the held saw: this share of a full blow (it bites five times a second, and every bite lands). */
+	private static final float SAW_SHARE = 0.4F;
+
 	public static Item RAZOR_OF_RUIN, SPINNING_BONESAW, BLOODLUST, SWORD_OF_THE_NIGHTLORD;
 
 	private VileArms() {
@@ -96,8 +99,8 @@ public final class VileArms {
 		Vec3 end = eye.add(player.getLookAngle().scale(5.0));
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.0),
 			e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
-			victim.setInvulnerableTime(0);
-			if (victim.hurtServer(level, level.damageSources().playerAttack(player), 5.0F + lvl)) {
+			victim.damageCooldownTime = 0;
+			if (victim.hurtServer(level, level.damageSources().playerAttack(player), (5.0F + lvl) * SAW_SHARE)) {
 				KnightArms.shove(victim, player, 0.25);
 				Bleeding.openStruck(victim, BodyPart.BODY, false);
 			}

@@ -243,7 +243,7 @@ public final class ChronoSlowTime {
 					if (!body.isAlive()) {
 						break;
 					}
-					body.setInvulnerableTime(0);
+					body.damageCooldownTime = 0;
 					body.hurtServer(level, hit.source(), hit.amount());
 				}
 				net.minecraft.world.phys.Vec3 push = body.getDeltaMovement();

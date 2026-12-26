@@ -139,7 +139,7 @@ public final class GrimsbyDuel {
 		}
 		Vec3 from = caster.getEyePosition().add(0.0, -0.3, 0.0), to = foe.getBoundingBox().getCenter();
 		Fx.stroke(level, from, to, 0.18F, COLOR);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, caster, foe, LUNGE_DAMAGE * scale);
 		Staggered.stagger(caster, foe, STUN_TICKS);
 		if (foe instanceof Mob mob) {
@@ -233,7 +233,7 @@ public final class GrimsbyDuel {
 			}
 			if (!h.twisted && now >= h.twistAt) {
 				h.twisted = true;
-				foe.setInvulnerableTime(0);
+				foe.damageCooldownTime = 0;
 				SpiritFoes.strike(level, h.caster, foe, TWIST_DAMAGE * h.scale);
 				Vec3 c = foe.getBoundingBox().getCenter();
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 1, 0.0, 0.0, 0.0, 0.0);

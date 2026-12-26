@@ -390,7 +390,7 @@ public final class BruteSkills {
 		}
 		boolean tagged = brute.addTag(UNBLOCKABLE_TAG);
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, brute.damageSources().playerAttack(brute), amount);
 		} finally {
 			if (tagged) {
@@ -423,7 +423,7 @@ public final class BruteSkills {
 			PowersCompat.sever(target, PowersCompat.HEAD_PART, brute);
 		}
 		if (target.isAlive() && !powersExecute(level, target, brute)) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, brute.damageSources().playerAttack(brute), EXECUTE_BLOW);
 		}
 		PowersCompat.impactFrame(level, neck);

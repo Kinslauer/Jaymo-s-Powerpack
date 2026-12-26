@@ -498,7 +498,7 @@ public final class WebStrength {
 			if (com.jaymospowers.core.wounds.Downed.isDowned(living)) {
 				com.jaymospowers.core.Roads.finish(level, living, by);
 			} else {
-				living.setInvulnerableTime(0);
+				living.damageCooldownTime = 0;
 				living.hurtServer(level, by.damageSources().mobAttack(by), harm);
 				level.sendParticles(ParticleTypes.CRIT, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 4, 0.2, 0.3, 0.2, 0.05);
 				level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.COBWEB_HIT, SoundSource.PLAYERS, 0.8F, 0.6F);

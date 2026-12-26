@@ -196,7 +196,7 @@ public final class Grimsby extends Spirit {
 		}
 		clang(level, entity, attacker);
 		if (!SpiritFoes.ally(entity, attacker)) {
-			attacker.setInvulnerableTime(0);
+			attacker.damageCooldownTime = 0;
 			SpiritFoes.strike(level, entity, attacker, RIPOSTE_DAMAGE * waiting.scale());
 		}
 		return true;
@@ -250,7 +250,7 @@ public final class Grimsby extends Spirit {
 		side = side.lengthSqr() < 1.0E-4 ? Vec3.ZERO : side.normalize().scale(left ? 0.6 : -0.6);
 		Vec3 from = f.caster.getEyePosition().add(side).add(0.0, -0.4, 0.0);
 		SpiritFoes.line(level, ParticleTypes.CRIT, from, centre.add(side.scale(-0.4)), 5);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		SpiritFoes.strike(level, f.caster, target, FLURRY_DAMAGE * f.scale);
 		if (last) {
 			SpiritFoes.shove(level, f.caster, target, FLURRY_KNOCK);
@@ -410,7 +410,7 @@ public final class Grimsby extends Spirit {
 			ServerLevel level = (ServerLevel)player.level();
 			LivingEntity foe = foes.get(0);
 			SpiritFoes.breakShield(level, foe, GrimsbyBlades.SHIELD_SECONDS);
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			SpiritFoes.strike(level, player, foe, BREAK_DAMAGE * Spirits.damageScale(state));
 			foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STUN_TICKS, 4), player);
 			if (foe instanceof Mob mob) {

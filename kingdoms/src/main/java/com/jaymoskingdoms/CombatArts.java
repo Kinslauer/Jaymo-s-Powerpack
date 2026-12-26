@@ -360,7 +360,7 @@ public final class CombatArts {
 		}
 		striking = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, player.damageSources().playerAttack(player), amount);
 		} finally {
 			striking = false;

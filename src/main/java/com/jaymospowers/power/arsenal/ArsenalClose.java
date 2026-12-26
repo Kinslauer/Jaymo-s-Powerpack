@@ -227,7 +227,7 @@ public final class ArsenalClose {
 		float damage = (float) Math.max(1.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE)) * SPIN_SHARE;
 		for (LivingEntity target : inFront(player, SPIN_REACH, SPIN_ANGLE)) {
 			boolean first = spin.caught().add(target.getId());
-						target.setInvulnerableTime(0);
+						target.damageCooldownTime = 0;
 			if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage) || !target.isAlive()) {
 				continue;
 			}

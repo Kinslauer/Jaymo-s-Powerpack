@@ -159,7 +159,7 @@ public final class WebHunt {
 	}
 
 	private static void strike(ServerLevel level, ServerPlayer player, LivingEntity foe, Live live) {
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), STRIKE_BASE + STRIKE_PER_PASS * live.pass);
 		Vec3 at = foe.getBoundingBox().getCenter();
 		if (foe.isAlive()) {
@@ -198,7 +198,7 @@ public final class WebHunt {
 			WebHaul.push(player, to.normalize().scale(DIVE_SPEED));
 			return;
 		}
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), STOMP_DAMAGE);
 		if (foe.isAlive() && WebPin.pinnable(player, foe)) {
 			Vec3 ground = WebHaul.ground(level, foe.position(), foe);

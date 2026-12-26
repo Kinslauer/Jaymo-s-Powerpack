@@ -664,7 +664,7 @@ public final class WebMorph {
 				blow(target, level, source, damage * (1.0F - SPEAR_PIERCE));
 				if (target.isAlive()) {
 					// straight through: this much ignores armour
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					target.hurtServer(level, pierce(level, player), damage * SPEAR_PIERCE);
 				}
 				BladeBlood.splash(target, before - target.getHealth());
@@ -712,7 +712,7 @@ public final class WebMorph {
 		for (int i = 0; i < cut.size(); i++) {
 			LivingEntity e = cut.get(i);
 			Vec3 at = e.getBoundingBox().getCenter();
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			slash(e, level, source, damage * share);
 			share *= WHIP_FALLOFF;
 			if (i == cut.size() - 1) {
@@ -816,7 +816,7 @@ public final class WebMorph {
 					bleeding.getZ(), 2, 0.15, 0.2, 0.15, 0.0);
 			}
 			if (now >= b[1]) {
-				bleeding.setInvulnerableTime(0);
+				bleeding.damageCooldownTime = 0;
 				float before = bleeding.getHealth();
 				bleeding.hurtServer(level, pierce(level, player), BLEED_DAMAGE);
 				BladeBlood.splash(bleeding, before - bleeding.getHealth());

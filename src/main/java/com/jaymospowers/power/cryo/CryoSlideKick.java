@@ -115,7 +115,7 @@ public final class CryoSlideKick {
 		Vec3 stop = player.getDeltaMovement().multiply(0.2, 1.0, 0.2);
 		player.setDeltaMovement(stop);
 		player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), stop));
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE * CryoPower.strength(player));
 		if (foe.isAlive() && !Tripped.knockDown(foe, DOWN_TICKS)) {
 		}

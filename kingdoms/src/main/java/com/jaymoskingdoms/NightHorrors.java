@@ -138,7 +138,7 @@ public final class NightHorrors {
 				DOUBLED.remove(victim);
 				doubling = true;
 				try {
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(level, source, taken * (DOUBLE - 1.0F));
 				} finally {
 					doubling = false;

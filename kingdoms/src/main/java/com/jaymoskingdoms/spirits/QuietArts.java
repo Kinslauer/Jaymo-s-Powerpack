@@ -118,7 +118,7 @@ public final class QuietArts {
 			return false;
 		}
 		Fx.beam(level, eye, foe.getBoundingBox().getCenter(), 0.05F, PALE, 8);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, THREAD_DAMAGE * scale);
 		return true;
 	}
@@ -152,7 +152,7 @@ public final class QuietArts {
 		Vec3 facing = new Vec3(foe.getLookAngle().x, 0.0, foe.getLookAngle().z);
 		boolean behind = to.lengthSqr() > 1.0E-4 && facing.lengthSqr() > 1.0E-4 && to.normalize().dot(facing.normalize()) < -0.3;
 		boolean unseen = behind || Staggered.is(foe) || Downed.isDowned(foe);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, BLADE_DAMAGE * scale * (unseen ? BLADE_UNSEEN : 1.0F));
 		level.sendParticles(unseen ? ParticleTypes.ENCHANTED_HIT : ParticleTypes.CRIT, foe.getX(), foe.getY(0.6), foe.getZ(), 8, 0.2, 0.3, 0.2, 0.2);
 		return true;
@@ -172,7 +172,7 @@ public final class QuietArts {
 		Vec3 from = player.position().add(0.0, 1.2, 0.0);
 		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MANY_RANGE),
 			e -> SpiritFoes.foe(player, e, false) && e.distanceToSqr(player) <= MANY_RANGE * MANY_RANGE)) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			SpiritFoes.strike(level, player, foe, MANY_DAMAGE * scale);
 			Fx.beam(level, from, foe.getBoundingBox().getCenter(), 0.05F, PALE, 4);
 		}

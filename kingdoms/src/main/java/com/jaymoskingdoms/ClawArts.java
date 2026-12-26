@@ -246,7 +246,7 @@ public final class ClawArts {
 		if (!PowersCompat.clawRake(player, rake, left, RAKE_SPACING, RAKE_REACH)) {
 			player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		}
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		boolean hit;
 		slashing = true;
 		try {
@@ -344,7 +344,7 @@ public final class ClawArts {
 				float harm = b.stacks * BLEED_DAMAGE;
 				ServerPlayer by = server.getPlayerList().getPlayer(b.by);
 				hurts.add(() -> {
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					if (target.hurtServer(level, level.damageSources().magic(), harm) && by != null && by.isAlive() && by.level() == level
 						&& by.distanceToSqr(target) <= BLEED_HEAL_RANGE * BLEED_HEAL_RANGE) {
 						by.heal(harm * BLEED_HEAL);
@@ -394,7 +394,7 @@ public final class ClawArts {
 		NightGifts.push(player, Vec3.ZERO);
 		// (2026-12-17, Andy's claw picks) borne down with both claws: the claws' lunging thrust (Powers' Claws)
 		PowersCompat.clawRake(player, "two_handed_lunge", false, RAKE_SPACING, POUNCE_ARRIVE);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		boolean hit;
 		slashing = true;
 		try {

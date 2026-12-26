@@ -1967,7 +1967,7 @@ public final class Dismember {
 
 	private static void kill(ServerLevel level, LivingEntity target, @Nullable LivingEntity by) {
 		DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DECAPITATION), by);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, source, Float.MAX_VALUE);
 	}
 

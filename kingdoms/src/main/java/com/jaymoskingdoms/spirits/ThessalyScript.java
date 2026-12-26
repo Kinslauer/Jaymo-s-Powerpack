@@ -314,7 +314,7 @@ public final class ThessalyScript {
 	/** t2: the tripwire takes {@code foe}: held where it stands, and hurt. */
 	private static void spring(ServerLevel level, ServerPlayer owner, LivingEntity foe, Line line) {
 		SpiritState state = Spirits.state(owner);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, owner, foe, TRIP_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state)));
 		if (foe.isAlive()) {
 			Staggered.root(owner, foe, TRIP_HOLD);
@@ -462,7 +462,7 @@ public final class ThessalyScript {
 			BlockHitResult wall = g.level.clip(new ClipContext(g.pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
 			if (struck != null && (wall.getType() == HitResult.Type.MISS || struck.getLocation().distanceToSqr(g.pos) < wall.getLocation().distanceToSqr(g.pos))
 				&& struck.getEntity() instanceof LivingEntity target) {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				SpiritFoes.strike(g.level, owner, target, SpiritInstincts.far(owner, target, g.damage));
 				Vec3 at = struck.getLocation();
 				g.level.sendParticles(Fx.rune(ROSE, 1.0F), at.x, at.y, at.z, 5, 0.15, 0.15, 0.15, 0.05);
@@ -558,7 +558,7 @@ public final class ThessalyScript {
 					Vec3 from = at.add(Math.cos(yaw) * 4.0, up * 4.0, Math.sin(yaw) * 4.0);
 					Fx.stroke(dome.level, from, at, 0.25F, ROSE);
 				}
-				foe.setInvulnerableTime(0);
+				foe.damageCooldownTime = 0;
 				SpiritFoes.strike(dome.level, owner, foe, damage);
 				dome.level.sendParticles(ParticleTypes.ENCHANTED_HIT, at.x, at.y, at.z, 6, 0.25, 0.3, 0.25, 0.1);
 				dome.level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_HIT, SoundSource.PLAYERS, 0.7F, 1.3F);

@@ -114,7 +114,7 @@ public final class FallingAttacks {
 
 	private static void extra(ServerLevel level, ServerPlayer player, LivingEntity target, float amount, boolean throughArmour) {
 		if (target.isAlive() && amount > 0.0F) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, throughArmour ? level.damageSources().indirectMagic(player, player) : player.damageSources().playerAttack(player), amount);
 		}
 	}

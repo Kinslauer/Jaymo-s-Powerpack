@@ -317,7 +317,7 @@ final class ThessalyHands {
 	private static void spring(ServerLevel level, ServerPlayer owner, LivingEntity foe, BlockPos pos) {
 		SpiritState state = Spirits.state(owner);
 		float damage = TRAP_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state));
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, owner, foe, damage);
 		// (spirit-stands g3) Thessaly grows by traps sprung
 		SpiritGrowth.nature(owner, Spirits.THESSALY, SpiritGrowth.ARTS, 3);

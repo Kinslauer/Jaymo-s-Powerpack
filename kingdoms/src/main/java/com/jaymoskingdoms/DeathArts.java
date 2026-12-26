@@ -85,7 +85,7 @@ final class DeathArts {
 				return;
 			}
 			LivingEntity on = ray.first();
-			on.setInvulnerableTime(0);
+			on.damageCooldownTime = 0;
 			float dealt = SIPHON_DAMAGE * h.power;
 			if (ElementArts.harm(h.level, c, on, dealt)) {
 				ArtShapes.drink(c, dealt * SIPHON_DRINK);
@@ -109,7 +109,7 @@ final class DeathArts {
 			float drunk = 0.0F;
 			for (LivingEntity e : ArtShapes.inside(h.level, h.at, FIELD_RADIUS, 2.5)) {
 				if (ElementArts.foe(c, e)) {
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					if (ArtShapes.wither(h.level, c, e, FIELD_DAMAGE * h.power)) {
 						drunk += FIELD_DRINK;
 					}
@@ -126,7 +126,7 @@ final class DeathArts {
 			return false;
 		}
 		Fx.beam(level, foe.getBoundingBox().getCenter(), spirit.getBoundingBox().getCenter(), 0.1F, COLOUR, 8);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		float dealt = SHADE_DAMAGE * spirit.power();
 		if (ArtShapes.wither(level, caller, foe, dealt)) {
 			ArtShapes.drink(caller, dealt * SHADE_DRINK);

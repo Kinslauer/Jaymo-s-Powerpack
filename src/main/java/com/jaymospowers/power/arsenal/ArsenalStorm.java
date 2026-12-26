@@ -255,7 +255,7 @@ public final class ArsenalStorm {
 					continue;
 				}
 				last.put(living.getId(), now);
-				living.setInvulnerableTime(0);
+				living.damageCooldownTime = 0;
 				// (gore 6) in corrupted hands, the void unmakes what it kills
 				if (com.jaymospowers.core.Vaporize.strikes(corrupted ? player : null, () -> living.hurtServer(level, source, rock ? Math.min(damage, ArsenalWing.ROCK_DAMAGE) : damage))) {
 					com.jaymospowers.core.trials.PowerTrials.count(player, "arsenal.storm", 1);

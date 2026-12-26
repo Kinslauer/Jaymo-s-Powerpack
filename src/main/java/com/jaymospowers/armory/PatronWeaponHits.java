@@ -88,7 +88,7 @@ final class PatronWeaponHits {
 		}
 		EXTRA.set(true);
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, by instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(by), amount);
 		} finally {
 			EXTRA.set(false);
@@ -303,7 +303,7 @@ final class PatronWeaponHits {
 		LivingEntity target = s.target();
 		boolean day = level.isBrightOutside() && level.canSeeSky(target.blockPosition());
 		float damage = s.damage() * (day ? PatronWeapons.SUN_DAY : 1.0F);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		Entity by = s.by();
 		target.hurtServer(level, level.damageSources().indirectMagic(by, by), damage);
 		target.igniteForTicks(PatronWeapons.SUN_FIRE);

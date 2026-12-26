@@ -51,7 +51,7 @@ public final class WebWreck {
 	/** The ball's reach (blocks), what a hit does (a base and more per piece, capped), the shove, and the wait before the same foe is hit again (ticks). */
 	static final double HIT_REACH = 1.5, PUSH = 1.0, LIFT = 0.4;
 	static final float HIT_BASE = 3.0F, HIT_PER_PIECE = 0.25F, HIT_MOST = 9.0F;
-	static final int HIT_GAP = 8;
+	static final int HIT_GAP = 12;
 	/** Swatting a missile: how close it must come to the ball (blocks). */
 	static final double SWAT_REACH = 2.0;
 	/** The throw: speed (blocks/tick), gravity, the longest flight (ticks), its damage (a base and more per piece) and reach. */
@@ -226,7 +226,7 @@ public final class WebWreck {
 				continue;
 			}
 			ball.hit.put(e.getId(), t);
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().mobAttack(player), Math.min(HIT_MOST, HIT_BASE + HIT_PER_PIECE * ball.pieces));
 			Vec3 out = e.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			out = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize().scale(PUSH);
@@ -270,7 +270,7 @@ public final class WebWreck {
 		drop(level, player, ball);
 		float damage = THROW_BASE + THROW_PER_PIECE * ball.pieces;
 		for (LivingEntity e : foes(level, player, ball.at, THROW_REACH + 1.0)) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().mobAttack(player), damage);
 			Vec3 flat = e.position().subtract(ball.at).multiply(1.0, 0.0, 1.0);
 			Vec3 out = flat.lengthSqr() < 1.0E-4 ? ball.velocity.multiply(1.0, 0.0, 1.0).normalize() : flat.normalize();

@@ -82,7 +82,7 @@ public final class NadirErase {
 		if (body) {
 			target.addTag(NO_CORPSE_TAG);
 		}
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE);
 		if (body && target.isDeadOrDying()) {
 			// gone with the flash: no fall, no puff

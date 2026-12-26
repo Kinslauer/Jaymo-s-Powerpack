@@ -163,7 +163,7 @@ public final class SolmereConquestsTests {
 		steps.add(() -> {
 			final PathfinderMob lead = lead(level, seat);
 			if (lead != null && SolmereConquests.held(server, of[0].id())) {
-				lead.setInvulnerableTime(0);
+				lead.damageCooldownTime = 0;
 				lead.hurtServer(level, level.damageSources().playerAttack(visitor), 60.0F);
 			}
 			check(helper, !SolmereConquests.held(server, of[0].id()), "still held: %s of %s health", lead == null ? 0.0F : lead.getHealth(), lead == null ? 0.0F : lead.getMaxHealth());
