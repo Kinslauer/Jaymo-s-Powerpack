@@ -158,6 +158,20 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void aBandWinsSomeAndLosesSome(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(6L);
+		int won = 0, small = 0;
+		for (int i = 0; i < 400; i++) {
+			final WrothRaids.Outcome out = WrothRaids.settle(6, 14, random);
+			check(helper, out.lost() >= 0 && out.lost() <= 6 && out.killed() >= 0 && out.killed() <= 14, "nobody can lose more than they have");
+			won += out.won() ? 1 : 0;
+			small += WrothRaids.settle(4, 40, random).won() ? 1 : 0;
+		}
+		check(helper, won > 120 && won < 360 && small < won, "a band of six should win about half the time and a small one seldom against many: %s, %s of 400", won, small);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void threeSidesAndNoMore(final GameTestHelper helper) {
 		final Mob husk = helper.spawn(EntityTypes.HUSK, 2, 2, 1), pillager = helper.spawn(EntityTypes.PILLAGER, 2, 2, 2);
 		final Mob man = helper.spawn(EntityTypes.VILLAGER, 1, 2, 1), orc = helper.spawn(EntityTypes.VILLAGER, 1, 2, 2), stranger = helper.spawn(EntityTypes.VILLAGER, 1, 2, 3);

@@ -356,12 +356,40 @@ public final class WrothHolds {
 		GOING.clear();
 		WrothBuilds.clear();
 		WrothWays.clear();
+		WrothRaids.clear();
 		WrothBlood.clear();
 	}
 
 	/** Those of {@code hold} who are about and at home, its ruler apart, the best of them first. */
 	static List<PathfinderMob> out(Hold hold) {
 		return hold.crew().stream().skip(1).filter(m -> !m.player()).map(m -> ABOUT.get(m.id())).filter(m -> m != null && !WrothChores.trip(m)).toList();
+	}
+
+	/** How many of them are about just now, all holds together. */
+	static int abouts() {
+		return ABOUT.size();
+	}
+
+	/**
+	 * A band of {@code side} has killed {@code hold}'s ruler and it's theirs: whoever was there makes off, and {@code members},
+	 * whose bodies {@code band} are, have it.
+	 */
+	static void overrun(ServerLevel level, Hold hold, WrothSides.Side side, String kin, List<Member> members, List<PathfinderMob> band) {
+		for (Member member : hold.crew()) {
+			PathfinderMob mob = ABOUT.remove(member.id());
+			SETTLING.remove(member.id());
+			if (mob != null && mob.isAlive()) {
+				WrothChores.drop(mob);
+				leaves(level, mob);
+			}
+		}
+		Life was = hold.life(), life = Life.of(side, was.camp(), was.reach(), level.getRandom(), was.lived());
+		life = new Life(life.human(), kin.isEmpty() ? life.kin() : kin, was.camp(), was.step(), was.drink(), was.food(), was.ways(), was.lived(), 0, was.herd(), 0, was.reach(), 0, was.built());
+		put(level, hold.with(List.copyOf(members)).living(life).minded(level.getGameTime()).tried(level.getGameTime()));
+		for (int i = 0; i < band.size(); i++) {
+			ABOUT.put(members.get(i).id(), band.get(i));
+		}
+		taken(level, Vec3.atBottomCenterOf(hold.at()));
 	}
 
 	/** {@code mob}, one of nobody's now, makes off, and is gone when it's out of sight. */
@@ -424,7 +452,7 @@ public final class WrothHolds {
 
 	/** Whether {@code e} is one of those about just now. */
 	static boolean about(Entity e) {
-		return ABOUT.containsValue(e) || e instanceof PathfinderMob mob && GOING.containsKey(mob);
+		return ABOUT.containsValue(e) || WrothRaids.out(e) || e instanceof PathfinderMob mob && GOING.containsKey(mob);
 	}
 
 	/** The id of one of a hold's own, or null for anybody else. */
@@ -514,6 +542,7 @@ public final class WrothHolds {
 		ABOUT.values().removeIf(Entity::isRemoved);
 		going(level, now);
 		WrothBlood.tick(level, now);
+		WrothRaids.tick(level, now, level.getGameTime());
 		long time = level.getGameTime();
 		if (now % 40 == 0) {
 			AGAINST.values().removeIf(till -> till < time);
@@ -545,7 +574,7 @@ public final class WrothHolds {
 		}
 	}
 
-	private static double nearest(ServerLevel level, BlockPos at) {
+	static double nearest(ServerLevel level, BlockPos at) {
 		double best = Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
 			if (!player.isSpectator()) {
@@ -755,7 +784,7 @@ public final class WrothHolds {
 			if (member.player() || ABOUT.containsKey(member.id()) || AWAY_WITH.contains(member.id())) {
 				continue;
 			}
-			if (ABOUT.size() >= WrothLife.BODIES) {
+			if (ABOUT.size() + WrothRaids.about() >= WrothLife.BODIES) {
 				break;
 			}
 			double a = random.nextDouble() * Math.PI * 2.0, r = i == 0 ? NEAR : Mth.lerp(random.nextDouble(), NEAR, roams(hold));
@@ -949,6 +978,10 @@ public final class WrothHolds {
 				SETTLING.remove(killer);
 				put(level, theirs.beaten(player.getStringUUID(), theirs.crew().get(theirs.rung(killer))));
 			}
+			Hold own = of(level, player.getStringUUID());
+			if (own != null && own.owned(player)) {
+				WrothRaids.ruled(level, own, by);
+			}
 			return;
 		}
 		String id = id(dead);
@@ -970,6 +1003,9 @@ public final class WrothHolds {
 				}
 				return;
 			}
+		}
+		if (rung == 0 && WrothRaids.ruled(level, hold, by)) {
+			return;
 		}
 		String killer = by == null ? null : id(by);
 		int killers = killer == null ? -1 : hold.rung(killer);
