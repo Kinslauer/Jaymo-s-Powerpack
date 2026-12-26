@@ -290,7 +290,7 @@ public final class WrothWorlds {
 		if (hold != null && hold.owned(player)) {
 			for (WrothHolds.Member member : WrothHolds.muster(from, hold, CREW)) {
 				Vec3 beside = around(to, at, 1.5, 4.0);
-				PathfinderMob mob = beside == null ? null : WrothHolds.body(to, member, hold.rung(member.id()), hold.crew().size(), beside, player.getYRot());
+				PathfinderMob mob = beside == null ? null : WrothHolds.body(to, member, hold.life().side(), hold.rung(member.id()), hold.crew().size(), beside, player.getYRot());
 				if (mob == null) {
 					WrothHolds.back(member.id());
 				} else {
