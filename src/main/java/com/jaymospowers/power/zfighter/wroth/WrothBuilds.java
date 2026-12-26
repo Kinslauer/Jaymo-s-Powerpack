@@ -38,7 +38,9 @@ final class WrothBuilds {
 	/** Only with a player this near its middle (blocks). */
 	static final double NEAR = 120.0;
 	/** How many places are tried for a thing at once, and how long before it's looked for again (ticks). */
-	private static final int TRIES = 40, AGAIN = 2400;
+	private static final int TRIES = 60, AGAIN = 2400;
+	/** The most its ground can rise under one thing (blocks): what's under it is filled in. */
+	private static final int SLOPE = 3;
 	/** A ring wall is put up in so many pieces, with a way in this wide (blocks) at each quarter. */
 	private static final int PARTS = 16;
 	private static final double GATE = 2.6;
@@ -58,6 +60,8 @@ final class WrothBuilds {
 			case "tent" -> new int[] {3, 3};
 			case "hut" -> new int[] {4, 4};
 			case "tower" -> new int[] {3, 3};
+			case "cistern", "pen" -> new int[] {3, 3};
+			case "basin" -> new int[] {1, 1};
 			default -> new int[] {3, 3};
 		};
 	}
@@ -82,14 +86,21 @@ final class WrothBuilds {
 		NO_ROOM.clear();
 	}
 
+	/** Whether nothing's going up in {@code hold} just now. */
+	static boolean done(WrothHolds.Hold hold) {
+		ArrayDeque<Job> jobs = JOBS.get(hold.at());
+		return jobs == null || jobs.isEmpty();
+	}
+
 	/** Everything a hold at {@code step} should have, in the order it's wanted. */
 	static List<String> wanted(WrothHolds.Life life) {
 		List<String> out = new ArrayList<>();
 		int step = life.step();
 		if (life.camp()) {
-			out.addAll(List.of("fire", "tent", "tent", "tent"));
+			out.addAll(List.of("fire", "tent", "basin", "tent", "tent"));
 		}
 		if (step >= 1) {
+			out.addAll(List.of("cistern", "pen"));
 			ring(out, "palisade");
 			out.add("hut");
 		}
@@ -262,7 +273,7 @@ final class WrothBuilds {
 				}
 				least = Math.min(least, y);
 				most = Math.max(most, y);
-				if (most - least > 2) {
+				if (most - least > SLOPE) {
 					return null;
 				}
 				sum += y;
@@ -396,6 +407,9 @@ final class WrothBuilds {
 			case "tent" -> tent(p, human);
 			case "hut" -> hut(p, human);
 			case "tower" -> tower(p, human);
+			case "cistern" -> cistern(p, human);
+			case "basin" -> basin(p, human);
+			case "pen" -> pen(p, human);
 			default -> {
 			}
 		}
@@ -407,6 +421,57 @@ final class WrothBuilds {
 		p.put(-2, 0, 0, "stripped_spruce_log[axis=z]").put(-2, 0, 1, "stripped_spruce_log[axis=z]");
 		p.put(2, 0, -1, "stripped_spruce_log[axis=z]").put(2, 0, 0, "stripped_spruce_log[axis=z]");
 		p.put(0, 0, 2, human ? "barrel[facing=up]" : "bone_block[axis=x]").put(1, 0, -2, "cobblestone_slab");
+	}
+
+	/** Kitchen's grates three by three, sunk in a stone lip under a gallows with two hooks; chains hang from its ends ({@link WrothBlood#posts}). */
+	private static void cistern(WrothPlan p, boolean human) {
+		String lip = human ? "cobblestone_slab" : "blackstone_slab", post = human ? "spruce_log" : "dark_oak_log", floor = human ? "cobblestone" : "blackstone";
+		p.fill(-2, -1, -2, 2, -1, 2, floor);
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				if (Math.abs(x) == 2 && Math.abs(z) == 2) {
+					p.fill(x, 0, z, x, 3, z, post + "[axis=y]");
+				} else if (Math.abs(x) == 2 || Math.abs(z) == 2) {
+					p.put(x, 0, z, lip);
+				} else {
+					p.put(x, 0, z, "jaymoskitchen:blood_grate");
+				}
+			}
+		}
+		for (int s = -2; s <= 2; s += 4) {
+			p.fill(-3, 4, s, 3, 4, s, post + "[axis=x]");
+			p.fill(s, 4, -1, s, 4, 1, post + "[axis=z]");
+			p.put(-3, 3, s, "iron_chain[axis=y]").put(3, 3, s, "iron_chain[axis=y]").put(-3, 2, s, "iron_chain[axis=y]").put(3, 2, s, "iron_chain[axis=y]");
+		}
+		p.fill(-1, 4, 0, 1, 4, 0, post + "[axis=x]");
+		p.put(-1, 3, 0, "jaymoskitchen:meat_hook").put(1, 3, 0, "jaymoskitchen:meat_hook");
+		if (!human) {
+			p.put(-2, 5, -2, "skeleton_skull[rotation=2]").put(2, 5, 2, "skeleton_skull[rotation=10]");
+		}
+	}
+
+	/** A camp's: one grate under one hook on two poles. */
+	private static void basin(WrothPlan p, boolean human) {
+		String post = human ? "spruce_fence" : "dark_oak_fence";
+		p.put(0, -1, 0, "cobblestone").put(0, 0, 0, "jaymoskitchen:blood_grate");
+		p.fill(-1, 0, 0, -1, 2, 0, post).fill(1, 0, 0, 1, 2, 0, post);
+		p.fill(-1, 3, 0, 1, 3, 0, human ? "stripped_spruce_log[axis=x]" : "stripped_dark_oak_log[axis=x]").put(0, 2, 0, "jaymoskitchen:meat_hook");
+	}
+
+	/** A fenced pen with a gate on its near side. */
+	private static void pen(WrothPlan p, boolean human) {
+		String wood = human ? "spruce" : "dark_oak";
+		for (int i = -3; i <= 3; i++) {
+			String along = "[east=" + (i < 3) + ",west=" + (i > -3) + "]", across = "[north=" + (i > -3) + ",south=" + (i < 3) + "]";
+			p.put(i, 0, -3, wood + "_fence" + along).put(i, 0, 3, wood + "_fence" + along);
+			if (Math.abs(i) < 3) {
+				p.put(-3, 0, i, wood + "_fence" + across).put(3, 0, i, wood + "_fence" + across);
+			}
+		}
+		p.put(-3, 0, -3, wood + "_log").put(3, 0, -3, wood + "_log").put(-3, 0, 3, wood + "_log").put(3, 0, 3, wood + "_log");
+		p.put(0, 0, 3, wood + "_fence_gate[facing=south]");
+		p.fill(-2, 0, -2, 2, 0, 2, "air");
+		p.put(-2, 0, -2, "hay_block[axis=x]").put(2, 0, -2, "composter[level=4]");
 	}
 
 	/** Hides over a ridge pole, open at one end. */
