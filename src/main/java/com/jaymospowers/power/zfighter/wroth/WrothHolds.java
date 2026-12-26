@@ -596,6 +596,12 @@ public final class WrothHolds {
 				hold = WrothWays.mind(level, WrothBlood.mind(level, WrothBuilds.mind(level, hold, time)), time);
 			}
 		}
+		if (level.getServer().getTickCount() % 400 == 0) {
+			BlockPos n = hold.at().offset(9, 0, 9);
+			System.out.println("[probe] mind " + hold.at() + " near " + near + " ground " + WrothBuilds.ground(level, n.getX(), n.getZ()) + " top "
+				+ (level.hasChunk(n.getX() >> 4, n.getZ() >> 4) ? level.getBlockState(new BlockPos(n.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, n.getX(), n.getZ()) - 1, n.getZ())) + " burnt "
+				+ level.getChunk(n.getX() >> 4, n.getZ() >> 4).getAttached(WrothLand.BURNT) : "no chunk") + " about " + ABOUT.size() + " built " + hold.life().built().size() + " kingdoms " + com.jaymospowers.compat.KingdomsCompat.LOADED + " players " + level.players().size() + " time " + time);
+		}
 		Member ruler = hold.ruler();
 		if (ruler != null && ruler.player()) {
 			ServerPlayer owner = level.getServer().getPlayerList().getPlayer(UUID.fromString(ruler.id()));
@@ -798,6 +804,7 @@ public final class WrothHolds {
 			}
 			PathfinderMob mob = body(level, member, hold.life().side(), i, crew.size(), new Vec3(x + 0.5, y, z + 0.5), random.nextFloat() * 360.0F);
 			if (mob == null) {
+				System.out.println("[probe] no body " + member);
 				return hold;
 			}
 			if (member.name().isEmpty()) {
