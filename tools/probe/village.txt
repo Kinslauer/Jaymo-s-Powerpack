@@ -1,17 +1,27 @@
 cmd wroth go
 run 20
 village
-run 2500
+run 1800
+raw wroth days 8
+run 200
+raw wroth holds
+cmd wroth raid
+run 300
 who
-run 400
+run 300
 who
-run 400
+run 300
 who
-run 400
+run 600
 who
 raw wroth holds
-raw wroth days 40
-run 3000
+run 600
+who
+cmd wroth raid
+run 400
+who
+run 400
+who
+run 800
 who
 raw wroth holds
-dump village40 66 8 30
