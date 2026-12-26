@@ -31188,3 +31188,19 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 - Test commands for operators: `/kingdom clanpatrol ride`, `walk`, `meet` and `ambush` (both clans' realms must stand).
 - Classes: `ClanPatrols`, `HidingSpots`; hooks in `Bands`, `BandKits`, `Meetings`, `BoardLand`, `Cavalry`, `McaCompat`. Game tests: `ClanPatrolsTests`.
 - Built and game-tested in part (who patrols, the horse, the cover); not played.
+
+## 0.26.6 (2026-12-26): ronin and road bandits on Mohknee's roads (#4188)
+
+- **Ronin** (Andy's Chimera's Knights pick k4, theblackchimera's ronin and ronin archer): up to four bands of one or two walk Mohknee's roads, from crossroads to inn to shrine, in the ronin attire and road hats with a katana or a yumi. Come within 6 blocks and one stops you, once a day each. Half of those with a sword ask for a fair bout: nobody is killed and nothing is staked. The rest offer their sword for coin at an old hand's price, and so does anyone you beat. Coin in hand hires one too, as it does any drifter. They wait while you make up your mind.
+- **Road bandits** (pick k4, his bandits and bandit archers in their own clothes): up to four bands of three to five, one in three with a yumi, homed at lonely spots away from towns. Wherever they stop they lie in wait: each hides in cover off the road, crouched and still, and all spring at once on a traveller, trader, pilgrim, ronin or patrol that comes within 9 blocks. Met walking in the open, they may stop a lone traveller for a toll first, as road bandits do elsewhere. They serve no camp, guards take them for outlaws, and the clans' patrols hunt them.
+- **New clothes**: six Road Rags, converted from his bandits' skins (the skin itself is cut out, so the wearer's own shows through the tears). Bandits wear them, and a tailor sews them.
+- The board keeps up to 56 bands now (was 48), so these don't crowd out the home continent's.
+- They fight as the pack's people fight: no new combat.
+- Test commands for operators: `/kingdom roadfolk ronin` and `/kingdom roadfolk bandits`.
+- Classes: `RoadRonin`, `Highwaymen`, `LyingInWait` (the clans' ambushes moved into it), hooks in `Bands`, `BandKits`, `Meetings`, `RoadParleys`, `WorldTiers`, `Ambushes`, `FrontierCast`. Tool: `tools/chimera_folk.py`. Game tests: `RoadFolkTests`.
+- Built and game-tested in part (their gear, whose side they're on); not played.
+
+## 0.26.7 (2026-12-26): The Solmeri's armour (#4185)
+
+- A Solmeri warrior wears a bronze muscle cuirass over the uniform, the golden arms bare, and their ruler a gold laurel crown (`ZFighterFolk.solmeriArmour`, called by Powers). Ordinary folk and children wear none. Neither piece drops.
+- Game test: `SolmeriTests.theyAreArmedAndThrowHard`. Not played.
