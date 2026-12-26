@@ -31119,3 +31119,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - The fourteen of the Farwatch each have a fixed look, as the wayfarers have, and clothes of their own, all with a star-iron pin.
 - `FarwatchFolk`, `farwatch_looks.json`, clothes from `tools/gen_farwatch_looks.py`. Built; not played.
+
+## 0.25.97 (2026-12-26): the Wroth's people (#4177)
+
+- Bodies and clothes for the people of the Wroth's holds: four outfits for a crew, two for a ruler.
+- `WrothFolk`, clothes from `tools/gen_wroth_clothes.py`. Built; not played.
