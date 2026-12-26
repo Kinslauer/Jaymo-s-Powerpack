@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * night side, or a dead one that a tyrant has harnessed.</li>
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
  * </ul>
- * For now only an operator brings one ({@code /incursion}), and it stops at the last moment: what it does when it gets there,
- * and everything there is to do about it, come next. The client is told of it now and then ({@link Sync}) and works out the
- * rest itself ({@link #seen}).
+ * Beams push it away and big blasts break it ({@link Blows}); either ends it ({@link Endings}). For now only an operator
+ * brings one ({@code /incursion}), and it stops at the last moment: what it does when it gets there comes next. The client
+ * is told of it now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
  */
 public final class Incursion {
 	// ---- tuning ----
@@ -59,6 +59,10 @@ public final class Incursion {
 	static final double MOST_TURN = 0.7, RISE = 0.18;
 	/** How often its clock is moved on, and how often the clients are told (ticks). */
 	private static final int EVERY = 20, SYNC_EVERY = 100;
+	/** While it's being fought, how often the clients are told (ticks). */
+	private static final int FOUGHT_EVERY = 5;
+	/** How high it hangs in its target's sky when it first shows and as it touches (degrees above the horizon). */
+	static final double LOW = 24.0, HIGH = 68.0;
 
 	/** What is falling. */
 	public enum Kind {
@@ -77,15 +81,18 @@ public final class Incursion {
 
 	/**
 	 * One as it stands: the world it falls on (a pod destination, or {@link SpaceFlight#HOME}; {@link #NONE} for none), what it
-	 * is, how far off that world's face its own still is, and which way it comes from (radians, turned from straight out).
+	 * is, how far off that world's face its own still is, which way it comes from (radians, turned from straight out), and how
+	 * much of the pushing and of the breaking is done (0-1 each; at 1 it's over).
 	 */
-	public record State(int target, int kind, double gap, double turn) {
-		public static final State QUIET = new State(NONE, 0, FAR, 0.0);
+	public record State(int target, int kind, double gap, double turn, float pushed, float cracked) {
+		public static final State QUIET = new State(NONE, 0, FAR, 0.0, 0.0F, 0.0F);
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("target").forGetter(State::target),
 			Codec.INT.optionalFieldOf("kind", 0).forGetter(State::kind),
 			Codec.DOUBLE.optionalFieldOf("gap", FAR).forGetter(State::gap),
-			Codec.DOUBLE.optionalFieldOf("turn", 0.0).forGetter(State::turn)).apply(i, State::new));
+			Codec.DOUBLE.optionalFieldOf("turn", 0.0).forGetter(State::turn),
+			Codec.FLOAT.optionalFieldOf("pushed", 0.0F).forGetter(State::pushed),
+			Codec.FLOAT.optionalFieldOf("cracked", 0.0F).forGetter(State::cracked)).apply(i, State::new));
 
 		public boolean on() {
 			return this.target != NONE;
@@ -111,7 +118,12 @@ public final class Incursion {
 		}
 
 		State at(double gap) {
-			return new State(this.target, this.kind, gap, this.turn);
+			return new State(this.target, this.kind, gap, this.turn, this.pushed, this.cracked);
+		}
+
+		/** Fought: pushed and cracked this much altogether. */
+		State fought(float pushed, float cracked) {
+			return new State(this.target, this.kind, this.gap, this.turn, pushed, cracked);
 		}
 	}
 
@@ -125,8 +137,10 @@ public final class Incursion {
 				buf.writeVarInt(p.state.kind);
 				buf.writeDouble(p.state.gap);
 				buf.writeDouble(p.state.turn);
+				buf.writeFloat(p.state.pushed);
+				buf.writeFloat(p.state.cracked);
 			},
-			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble())));
+			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat())));
 
 		@Override
 		public Type<Sync> type() {
@@ -139,6 +153,8 @@ public final class Incursion {
 
 	/** The client's: what the server last said, moved on by itself between times. */
 	private static volatile State seen = State.QUIET;
+	/** Whether it has been fought since the clients were last told. */
+	private static boolean fought;
 
 	private Incursion() {
 	}
@@ -146,6 +162,7 @@ public final class Incursion {
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
+		Endings.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -161,6 +178,12 @@ public final class Incursion {
 	static void set(MinecraftServer server, State state) {
 		server.overworld().setAttached(STATE, state);
 		tell(server, state);
+	}
+
+	/** It's been fought: kept, and told to the clients soon ({@link #FOUGHT_EVERY}). */
+	static void fought(MinecraftServer server, State state) {
+		server.overworld().setAttached(STATE, state);
+		fought = true;
 	}
 
 	/** The client's falling world. */
@@ -206,6 +229,12 @@ public final class Incursion {
 		return new Vec3(x * c - z * s, RISE, x * s + z * c).normalize();
 	}
 
+	/** The way to it in its target's sky (unit): it climbs as it comes. */
+	public static Vec3 sky(State state) {
+		double e = Math.toRadians(Mth.lerp((double) state.near() * state.near(), LOW, HIGH)), a = Math.PI * 1.25 + state.turn;
+		return new Vec3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
+	}
+
 	/** How much of the sky it takes seen from the ground of the world it falls on: half its width (radians). */
 	public static double halfWidth(State state) {
 		double radius = state.radius();
@@ -220,17 +249,22 @@ public final class Incursion {
 			return false;
 		}
 		double turn = (server.overworld().getRandom().nextDouble() * 2.0 - 1.0) * MOST_TURN;
-		set(server, new State(target, kind.ordinal(), FAR, turn));
+		set(server, new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F));
 		toll(server, target, 0.5F);
 		return true;
 	}
 
 	/** It's gone. */
 	static void end(MinecraftServer server) {
+		server.overworld().removeAttached(Blows.DEEDS);
 		set(server, State.QUIET);
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
+			fought = false;
+			tell(server, state(server));
+		}
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}

@@ -5,6 +5,7 @@ import com.jaymospowers.core.BeamClash;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Soundscape;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.incursion.Blows;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -138,6 +139,8 @@ public final class ZFighterWaveBeam {
 		int endTicks;
 		boolean holding;
 		boolean burstDone;
+		/** On another world's face in deep space ({@link Blows}). */
+		boolean onWorld;
 
 		Wave(ServerLevel level, UUID owner, int id, Vec3 start, Vec3 dir, Spec spec) {
 			this.level = level;
@@ -373,6 +376,12 @@ public final class ZFighterWaveBeam {
 					com.jaymospowers.core.BeamScars.touch(player, hit, spec.looks());
 				}
 			}
+			Vec3 skin = Blows.meets(level, wave.head(), wave.start.add(wave.dir.scale(next)), 0.0);
+			if (skin != null) {
+				next = wave.start.distanceTo(skin);
+				reached = true;
+				wave.onWorld = true;
+			}
 			wave.length = next;
 			// a wave skimming soft ground leaves a groove along its path
 			com.jaymospowers.core.BeamScars.under(player, wave.start.add(wave.dir.scale(next)), spec.looks());
@@ -409,6 +418,14 @@ public final class ZFighterWaveBeam {
 					com.jaymospowers.core.BeamScars.touch(player, hit, spec.looks());
 				}
 			}
+		}
+		Vec3 skin = Blows.meets(level, wave.start, wave.start.add(wave.dir.scale(reach)), 0.0);
+		wave.onWorld = skin != null;
+		if (skin != null) {
+			reach = wave.start.distanceTo(skin);
+			Blows.push(player, power(player));
+		} else if (reach >= spec.range() - 1.0E-3 && Blows.aimedAt(level, wave.start, wave.dir)) {
+			Blows.pushFromGround(player, power(player));
 		}
 		wave.length = reach;
 		Vec3 head = wave.head();
@@ -562,6 +579,21 @@ public final class ZFighterWaveBeam {
 			return;
 		}
 		wave.burstDone = true;
+		if (wave.onWorld) {
+			// a wave pushes a world, it doesn't break it
+			Blows.gently(() -> goOff(player, wave, at, byClash));
+		} else {
+			goOff(player, wave, at, byClash);
+		}
+	}
+
+	/** The ki behind a wave that pushes a world. */
+	private static float power(ServerPlayer player) {
+		return ZFighterPower.kiPower(player, ZFighterPower.live(player));
+	}
+
+	/** The beam's own blast, or its shattering. */
+	private static void goOff(ServerPlayer player, Wave wave, Vec3 at, boolean byClash) {
 		ServerLevel level = wave.level;
 		Spec spec = wave.spec;
 		if (spec.blast() > 0.0F) {

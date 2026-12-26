@@ -164,6 +164,10 @@ public final class SpaceFlightClient {
 				colour(FallingWorldClient.RGB, 1.0F));
 			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.off", Math.round(falling.gap()), place(falling.target())),
 				other[0], other[1] + other[2] + 14, colour(FallingWorldClient.RGB, 0.85F));
+			if (falling.pushed() > 0.0F || falling.cracked() > 0.0F) {
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.fought", (int) (falling.pushed() * 100.0F),
+					(int) (falling.cracked() * 100.0F)), other[0], other[1] + other[2] + 24, 0xFFFFD866);
+			}
 		}
 		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
 		if (home != null) {

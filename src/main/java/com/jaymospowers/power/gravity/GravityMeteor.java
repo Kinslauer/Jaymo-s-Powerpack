@@ -7,6 +7,7 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.core.Flames;
 import com.jaymospowers.core.Soundscape;
+import com.jaymospowers.power.zfighter.incursion.Blows;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -62,6 +63,8 @@ public final class GravityMeteor {
 		.chance(0.4F);
 
 	static final double RANGE_MIN = 48.0, RANGE_MAX = 128.0;
+	/** Called at another world's face in deep space, it comes from this far behind you (blocks). */
+	static final double WORLD_FROM = 40.0;
 	static final int COOLDOWN_MIN = 900, COOLDOWN = 3600;
 	/**
 	 * The fall from build height: its average speed (blocks a tick, faster and faster down the line), never shorter or
@@ -241,6 +244,12 @@ public final class GravityMeteor {
 		Vec3 back = player.getLookAngle().horizontal();
 		back = back.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : back.normalize();
 		Vec3 from = to.add(back.scale(-height * FALL_SLANT)).add(0.0, height, 0.0);
+		Vec3 eye = player.getEyePosition(), skin = Blows.meets(level, eye, eye.add(player.getLookAngle().scale(range(charge))), 0.0);
+		if (skin != null) {
+			// at another world, in deep space: in over your shoulder at its face
+			to = skin;
+			from = eye.add(player.getLookAngle().scale(-WORLD_FROM)).add(0.0, WORLD_FROM * 0.5, 0.0);
+		}
 		int fall = Mth.clamp((int)Math.round(from.distanceTo(to) / FALL_SPEED), FALL_TICKS_MIN, FALL_TICKS_MAX);
 		BlockCluster rock = BlockCluster.made(level, rock(), from);
 		rock.script(true, false);
@@ -579,6 +588,7 @@ public final class GravityMeteor {
 		float damageMax = Mth.lerp(charge, DAMAGE_MIN, DAMAGE_MAX);
 		Wave wave = new Wave(level.dimension(), owner == null ? new UUID(0L, 0L) : owner.getUUID(), at, level.getGameTime(), charge, radius);
 		wave.floatingBefore.addAll(floatingBefore);
+		Blows.meteor(level, owner, at, charge);
 		com.jaymospowers.core.TerrainReturn.lasting(() -> level.explode(owner, at.x, at.y, at.z, POWER, false, Level.ExplosionInteraction.TNT));
 		// and the crater dug as a bowl under it, burning when it's done
 		GravityMeteorCrater.dig(level, owner, at, charge);
