@@ -1,1 +1,2 @@
+# Guns and escape pods for a ship you walk about in
 Out in space, the star guns of a ship you walk about in hit raiders, cutters and liners, and whoever is at the wheel fires them ahead. When her hull goes she no longer falls at once: alarms sound and you have forty seconds to reach an escape hatch. An escape pod flies itself to the nearest world with what you're carrying, and falls apart where it lands.
