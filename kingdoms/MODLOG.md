@@ -31268,3 +31268,11 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
   out of doors can be carried off and dropped (see Jaymo's Powers).
 - Catch somebody as they fall and they thank you, and their town thinks better of you (15).
 - `UpfallFolk`, called by Powers. Built; not played.
+
+## 0.26.15 (2026-12-26): The Solmeri's raid ship can be met on her way (#4214)
+
+- For the last day before she hangs over a kingdom, the Solmeri's raid ship is out in deep space on her way from Solmere (drawn and
+  flown by Powers). Break her there and the kingdom she was for is let be, as one that was freed is, and the next ship is a long
+  way off. The news tells of burning copper falling out of the sky.
+- `SolmereConquests#crossing` and `#sunk`, asked by Powers' `SpaceTraffic`.
+- Built; not played.
