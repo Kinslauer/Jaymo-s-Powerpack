@@ -5,6 +5,7 @@ import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterRogue;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
+import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -166,22 +167,41 @@ public final class Landing {
 		return new int[] {site.stretch() * APART, kind == Incursion.Kind.DEAD ? APART : 0};
 	}
 
+	/** The world that's falling, to stand on: the Wroth's own if it's that one, else {@link #WORLD}. */
+	public static @Nullable ServerLevel level(MinecraftServer server) {
+		return server.getLevel(Incursion.state(server).what() == Incursion.Kind.WROTH ? Wroth.LEVEL : WORLD);
+	}
+
+	/** Whether {@code level} is one that falls. */
+	public static boolean on(Level level) {
+		return level.dimension() == WORLD || level.dimension() == Wroth.LEVEL;
+	}
+
+	/** The height of its streets. */
+	private static int floor(MinecraftServer server, Incursion.State state) {
+		return state.what() == Incursion.Kind.WROTH ? Wroth.ground(server) : FLOOR;
+	}
+
 	/** Where the heart stands, of the city round the chunk ({@code cityX}, {@code cityZ}). */
 	static BlockPos heart(int cityX, int cityZ) {
 		return new BlockPos(cityX * 16 + 10, FLOOR + 4, cityZ * 16 + 10);
 	}
 
 	private static BlockPos heart(MinecraftServer server, Incursion.State state) {
+		if (state.what() == Incursion.Kind.WROTH) {
+			return Wroth.middle(server).atY(floor(server, state) + 4);
+		}
 		int[] city = city(site(server), state.what());
 		return heart(city[0], city[1]);
 	}
 
 	/** Where you come into its air, by the way you were heading. */
 	public static Vec3 arrival(MinecraftServer server, Vec3 heading) {
-		Vec3 heart = Vec3.atCenterOf(heart(server, Incursion.state(server)));
+		Incursion.State state = Incursion.state(server);
+		Vec3 heart = Vec3.atCenterOf(heart(server, state));
 		Vec3 flat = new Vec3(heading.x, 0.0, heading.z);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : flat.normalize();
-		return new Vec3(heart.x - flat.x * IN_FAR, FLOOR + IN_HIGH, heart.z - flat.z * IN_FAR);
+		return new Vec3(heart.x - flat.x * IN_FAR, floor(server, state) + IN_HIGH, heart.z - flat.z * IN_FAR);
 	}
 
 	/** {@code player} flies out of its air by themselves: no lift is waiting on them any more. */
@@ -198,7 +218,7 @@ public final class Landing {
 	/** Puts {@code player} in its air (operators' {@code /incursion land}). False if nothing's falling. */
 	static boolean drop(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
-		ServerLevel level = server.getLevel(WORLD);
+		ServerLevel level = level(server);
 		if (level == null || !Incursion.state(server).on()) {
 			return false;
 		}
@@ -215,13 +235,14 @@ public final class Landing {
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
-		ServerLevel level = server.getLevel(WORLD);
-		if (level == null) {
-			return;
-		}
 		Incursion.State state = Incursion.state(server);
-		if (!state.on()) {
-			clear(server, level);
+		ServerLevel level = state.on() ? level(server) : null;
+		for (ServerLevel other : new ServerLevel[] {server.getLevel(WORLD), Wroth.level(server)}) {
+			if (other != null && other != level) {
+				clear(server, other);
+			}
+		}
+		if (level == null) {
 			return;
 		}
 		beside = Incursion.beside(state);
@@ -242,9 +263,13 @@ public final class Landing {
 		still(server, level, state);
 	}
 
+	private static boolean stays(ServerPlayer player) {
+		return player.level().dimension() == Wroth.LEVEL && Wroth.stays(player);
+	}
+
 	/** It's over: whoever was on it is out in the dark where it hung, and its fighters are gone. */
 	private static void clear(MinecraftServer server, ServerLevel level) {
-		if (level.players().isEmpty()) {
+		if (level.players().stream().allMatch(Landing::stays)) {
 			return;
 		}
 		List<Entity> fighters = new ArrayList<>();
@@ -256,8 +281,8 @@ public final class Landing {
 		fighters.forEach(Entity::discard);
 		Vec3 at = out(server);
 		for (ServerPlayer player : List.copyOf(level.players())) {
-			// (whoever came by the Patrol's lift is taken back by it)
-			if (!Lifts.back(player)) {
+			// (whoever's from the Wroth stays there; whoever came by the Patrol's lift is taken back by it)
+			if (!stays(player) && !Lifts.back(player)) {
 				LostWorlds.adrift(server, player, at);
 			}
 		}
@@ -284,18 +309,19 @@ public final class Landing {
 		BlockState wanted = HEART.defaultBlockState().setValue(HeartBlock.SEALED, !site.open());
 		if (!now.is(HEART)) {
 			// what it stands on: a stump of black rock with arms reaching up round it
-			for (int y = FLOOR + 1; y < at.getY(); y++) {
+			int floor = floor(server, state);
+			for (int y = floor + 1; y < at.getY(); y++) {
 				for (int x = -1; x <= 1; x++) {
 					for (int z = -1; z <= 1; z++) {
 						boolean corner = x != 0 && z != 0;
-						if (!corner || y < FLOOR + 3) {
+						if (!corner || y < floor + 3) {
 							level.setBlockAndUpdate(new BlockPos(at.getX() + x, y, at.getZ() + z), (corner ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState());
 						}
 					}
 				}
 			}
 			for (int[] arm : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
-				for (int y = FLOOR + 1; y <= at.getY() + 1; y++) {
+				for (int y = floor + 1; y <= at.getY() + 1; y++) {
 					level.setBlockAndUpdate(new BlockPos(at.getX() + arm[0], y, at.getZ() + arm[1]), Blocks.BLACKSTONE_WALL.defaultBlockState());
 				}
 			}
@@ -318,7 +344,9 @@ public final class Landing {
 
 	private static void champions(MinecraftServer server, ServerLevel level, Incursion.State state) {
 		Site site = site(server);
-		int[] city = city(site, state.what());
+		BlockPos heart = heart(server, state);
+		int[] city = {heart.getX() >> 4, heart.getZ() >> 4};
+		int floor = floor(server, state);
 		for (int i = 0; i < CHAMPIONS; i++) {
 			int bit = 1 << i;
 			if ((site.fallen() & bit) != 0) {
@@ -328,11 +356,11 @@ public final class Landing {
 			int x = (city[0] + STANDS[i][0]) * 16 + 2, z = (city[1] + STANDS[i][1]) * 16 + 2;
 			ServerPlayer near = null;
 			for (ServerPlayer player : level.players()) {
-				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && player.getY() < FLOOR + SHOWS) {
+				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && player.getY() < floor + SHOWS) {
 					near = player;
 				}
 			}
-			if (near == null || !level.isLoaded(new BlockPos(x, FLOOR, z))) {
+			if (near == null || !level.isLoaded(new BlockPos(x, floor, z))) {
 				continue;
 			}
 			if ((site.shown() & bit) != 0 && champion(level, near, i) != null) {
@@ -352,10 +380,10 @@ public final class Landing {
 
 	private static void show(ServerLevel level, Incursion.State state, int index, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		boolean living = state.what() == Incursion.Kind.LIVING;
+		boolean living = state.what() != Incursion.Kind.DEAD;
 		int name = Math.floorMod(site(level.getServer()).stretch() * CHAMPIONS + index, NAMES);
 		ZFighterRogue champion = ZFighterRogue.foe(level, new Vec3(x + 0.5, y, z + 0.5),
-			Component.translatable("entity.jaymospowers.falling_world." + (living ? "champion." : "tyrant.") + name));
+			Component.translatable("entity.jaymospowers.falling_world." + (state.what() == Incursion.Kind.WROTH ? "wroth." : living ? "champion." : "tyrant.") + name));
 		if (champion == null) {
 			return;
 		}
@@ -371,7 +399,7 @@ public final class Landing {
 
 	/** A few more of its soldiers for {@code player}, out of the streets round them. */
 	private static void soldiers(ServerLevel level, ServerPlayer player, Incursion.Kind kind) {
-		if (player.isSpectator() || player.isCreative() || player.getY() > FLOOR + 40) {
+		if (player.isSpectator() || player.isCreative() || player.getY() > floor(level.getServer(), Incursion.state(level.getServer())) + 40) {
 			return;
 		}
 		int here = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SOLDIERS_FAR * 2.0), e -> e.isAlive() && e.entityTags().contains(TAG)).size();
@@ -399,7 +427,7 @@ public final class Landing {
 	/** One of a falling world's soldiers, armed, not yet put into {@code level}: a living world's people, or a dead one's. */
 	static @Nullable Mob soldier(ServerLevel level, Incursion.Kind kind, double x, double y, double z) {
 		RandomSource random = level.getRandom();
-		boolean far = random.nextInt(3) == 0, living = kind == Incursion.Kind.LIVING;
+		boolean far = random.nextInt(3) == 0, living = kind != Incursion.Kind.DEAD;
 		EntityType<? extends Mob> type = living ? far ? EntityTypes.PILLAGER : EntityTypes.VINDICATOR : far ? EntityTypes.STRAY : EntityTypes.WITHER_SKELETON;
 		Mob soldier = type.create(level, EntitySpawnReason.EVENT);
 		if (soldier == null) {

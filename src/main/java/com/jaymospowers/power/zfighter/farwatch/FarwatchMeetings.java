@@ -317,7 +317,7 @@ public final class FarwatchMeetings {
 			over(server, true, true, false);
 			return;
 		}
-		ServerLevel city = server.getLevel(Landing.WORLD), space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		ServerLevel city = Landing.level(server), space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		Vec3 centre = Incursion.centre(state);
 		ServerPlayer landed = city == null ? null : city.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).findFirst().orElse(null);
 		boolean seen = landed == null && space != null && centre != null

@@ -59,7 +59,7 @@ public final class FallingWorldClient {
 	static final int PIECES = 34;
 	static final double PIECE_LEAST = 0.08, PIECE_MOST = 0.3, FLUNG = 5.0;
 	/** The three pictures' middles across, and half of one's width. */
-	private static final float LIVING = 1.0F / 6.0F, DEAD = 0.5F, CRACKS = 5.0F / 6.0F, HALF_CELL = 1.0F / 6.0F;
+	private static final float LIVING = 1.0F / 8.0F, DEAD = 3.0F / 8.0F, CRACKS = 5.0F / 8.0F, WROTH = 7.0F / 8.0F, HALF_CELL = 1.0F / 8.0F;
 
 	static final Identifier PICTURE = JaymosPowers.id("textures/environment/falling_world.png");
 
@@ -95,7 +95,11 @@ public final class FallingWorldClient {
 
 	/** Its picture's middle, across. */
 	private static float middle(Incursion.State state) {
-		return state.what() == Incursion.Kind.DEAD ? DEAD : LIVING;
+		return switch (state.what()) {
+			case LIVING -> LIVING;
+			case DEAD -> DEAD;
+			case WROTH -> WROTH;
+		};
 	}
 
 	/** Pushed away, where it has got to by now. */

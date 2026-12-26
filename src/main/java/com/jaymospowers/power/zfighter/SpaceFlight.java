@@ -468,7 +468,7 @@ public final class SpaceFlight {
 				fromHome(player, level, now);
 				continue;
 			}
-			if (level.dimension() == Landing.WORLD) {
+			if (Landing.on(level)) {
 				Vec3 out = Landing.out(server);
 				ServerLevel space = server.getLevel(DEEP_SPACE);
 				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
@@ -578,7 +578,7 @@ public final class SpaceFlight {
 		}
 		Incursion.State falling = Incursion.state(server);
 		Vec3 stranger = Incursion.centre(falling);
-		ServerLevel strange = stranger == null ? null : server.getLevel(Landing.WORLD);
+		ServerLevel strange = stranger == null ? null : Landing.level(server);
 		if (strange != null && at.distanceTo(stranger) < falling.radius() + READY_OFF) {
 			// a world that isn't one of ours
 			Vec3 heading = stranger.subtract(at), over = Landing.arrival(server, heading);
