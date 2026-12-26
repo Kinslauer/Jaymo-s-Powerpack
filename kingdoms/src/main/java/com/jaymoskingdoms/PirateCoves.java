@@ -440,7 +440,7 @@ final class PirateCoves {
 
 	/** Lays a two-wide jetty from {@code start} toward {@code way}: over land on the ground, then on posts over the water. Its far end. */
 	static BlockPos jetty(ServerLevel level, BlockPos start, Direction way, Direction side) {
-		int sea = level.getSeaLevel();
+		int sea = Stacked.seaLevel(level);
 		BlockState deck = Blocks.SPRUCE_PLANKS.defaultBlockState(), post = Blocks.SPRUCE_FENCE.defaultBlockState();
 		BlockPos at = start;
 		int overWater = 0;

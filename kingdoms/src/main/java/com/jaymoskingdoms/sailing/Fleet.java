@@ -315,7 +315,7 @@ public final class Fleet {
 		Ship ship = Ship.castOff(level, helm, null, crew);
 		if (ship == null) {
 			// (she wouldn't go: take her up again)
-			int sea = level.getSeaLevel() - 1;
+			int sea = com.jaymoskingdoms.Stacked.seaLevel(level) - 1;
 			BlockState water = Blocks.WATER.defaultBlockState();
 			BlockPos.MutableBlockPos beside = new BlockPos.MutableBlockPos();
 			for (BlockPos at : where) {
@@ -575,7 +575,7 @@ public final class Fleet {
 		if (!level.isPositionEntityTicking(column)) {
 			return null;
 		}
-		int sea = level.getSeaLevel() - 1;
+		int sea = com.jaymoskingdoms.Stacked.seaLevel(level) - 1;
 		BlockPos top = new BlockPos(column.getX(), sea, column.getZ());
 		if (!level.getFluidState(top).is(FluidTags.WATER) || !level.getBlockState(top.above()).isAir()) {
 			return null;

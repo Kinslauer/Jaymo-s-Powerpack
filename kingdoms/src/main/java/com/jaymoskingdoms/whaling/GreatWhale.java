@@ -227,7 +227,7 @@ public class GreatWhale extends WaterAnimal {
 				WIDTH * 0.4, HEIGHT * 0.4, WIDTH * 0.4, 0.0);
 		}
 
-		int sea = level.getSeaLevel();
+		int sea = com.jaymoskingdoms.Stacked.seaLevel(level);
 		double surface = sea - AWASH;
 		boolean awash = this.getY() > surface - 0.6;
 		float yaw = this.getYRot();
@@ -334,7 +334,7 @@ public class GreatWhale extends WaterAnimal {
 	/** Whether the water ahead on {@code yaw} is too shallow for it (or isn't water). */
 	private boolean shallowAhead(ServerLevel level, float yaw) {
 		Vec3 p = this.position().add(-Mth.sin(yaw * Mth.DEG_TO_RAD) * LOOKAHEAD, 0.0, Mth.cos(yaw * Mth.DEG_TO_RAD) * LOOKAHEAD);
-		BlockPos top = BlockPos.containing(p.x, level.getSeaLevel() - 1, p.z);
+		BlockPos top = BlockPos.containing(p.x, com.jaymoskingdoms.Stacked.seaLevel(level) - 1, p.z);
 		for (int i = 0; i < DEEP; i++) {
 			if (!level.getFluidState(top.below(i)).is(FluidTags.WATER)) {
 				return true;
