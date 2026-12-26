@@ -209,6 +209,16 @@ public final class FishTests {
 	/** Andy (2026-12-26): "i dont see fish swimming to bread i'll throw in the water". A carp comes to a loaf and eats it all. */
 	@GameTest(maxTicks = 1200)
 	public void aCarpComesToBreadAndEatsIt(final GameTestHelper helper) {
+		carpEats(helper, new Vec3(4.0, 3.5, 4.0));
+	}
+
+	/** Bread drifts in against the bank more often than not: a carp still comes to its open side, whichever bank it is. */
+	@GameTest(maxTicks = 1200)
+	public void aCarpComesToBreadAtTheBank(final GameTestHelper helper) {
+		carpEats(helper, new Vec3(4.5, 3.5, 6.85));
+	}
+
+	private static void carpEats(final GameTestHelper helper, final Vec3 thrown) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -224,7 +234,7 @@ public final class FishTests {
 		player.setGameMode(GameType.SURVIVAL);
 		final Vec3 bank = helper.absoluteVec(new Vec3(7.5, 4.0, 7.5));
 		player.snapTo(bank.x, bank.y, bank.z, 0.0F, 0.0F);
-		final Vec3 at = helper.absoluteVec(new Vec3(5.5, 3.5, 5.5));
+		final Vec3 at = helper.absoluteVec(thrown);
 		final net.minecraft.world.entity.item.ItemEntity bread = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), at.x, at.y, at.z,
 			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 0.0, 0.0, 0.0);
 		bread.setThrower(player);

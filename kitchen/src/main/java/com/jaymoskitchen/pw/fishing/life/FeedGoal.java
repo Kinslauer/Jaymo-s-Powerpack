@@ -26,6 +26,8 @@ final class FeedGoal extends Goal {
 	private static final int NIP_EVERY = 10, NIP_MORE = 14, NIP = 5;
 	private static final double NIP_UP = 0.16;
 	private static final float TILT = 28.0F;
+	/** The sides of a piece of food it may come to it from. */
+	private static final int SIDES = 8;
 
 	private enum Phase { COME, NIBBLE, DONE }
 
@@ -54,13 +56,21 @@ final class FeedGoal extends Goal {
 		if (item == null || !FishLife.watched(level, item.position())) {
 			return false;
 		}
-		Vec3 spot = spot(item);
-		HitResult way = level.clip(new ClipContext(Swim.middle(fish), spot, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, fish));
-		if (!Swim.water(level, spot) || way.getType() != HitResult.Type.MISS) {
-			return false;
+		// a place round it that's water and in reach: food often drifts in against a bank, with only its open side to come to
+		around = fish.getRandom().nextFloat() * 360.0F;
+		for (int tries = 0; !reaches(level, spot(item)); tries++) {
+			if (tries >= SIDES) {
+				return false;
+			}
+			around += 360.0F / SIDES;
 		}
 		food = item;
 		return true;
+	}
+
+	private boolean reaches(ServerLevel level, Vec3 spot) {
+		return Swim.water(level, spot) && level.clip(new ClipContext(Swim.middle(fish), spot, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, fish))
+			.getType() == HitResult.Type.MISS;
 	}
 
 	@Override
@@ -78,7 +88,6 @@ final class FeedGoal extends Goal {
 		if (food != null) {
 			FishFood.join(fish, food);
 		}
-		around = fish.getRandom().nextFloat() * 360.0F;
 		phase = Phase.COME;
 		ticks = 0;
 	}
@@ -89,6 +98,10 @@ final class FeedGoal extends Goal {
 			return;
 		}
 		ticks++;
+		if (ticks % 5 == 0 && !Swim.water(fish.level(), spot(food))) {
+			// it has drifted in against the bank: round to its other side
+			around += 360.0F / SIDES;
+		}
 		Vec3 spot = spot(food);
 		if (phase == Phase.NIBBLE) {
 			nibble(spot);
