@@ -19707,3 +19707,10 @@ Andy's pick: feed the same spot for several days and those fish stay, grow and s
   they eat, nose up. Up to 12 fish a spot.
 - Each day they eat there they grow 3%, up to 1.6 times their length. They can be caught like any other.
 - A spot left unfed for 8 days is forgotten; the fish it had stay. `fishing/life` `FedSpots`, `HomeGoal`. Built; not played.
+
+## 0.38.92 (2026-12-26): big schools show as dark patches on the water (#4224)
+
+Andy's pick: big schools show as dark patches moving under the water.
+- Five or more fish of a kind swimming together show from above as a soft dark patch on the water that wavers and follows them,
+  fainter the deeper they are (gone past 9 blocks), not drawn with your eyes under the water. Up to 64 blocks off, 12 at most (4 in low-end mode).
+- Only drawn: each client works it out from the fish it sees, twice a second. `client/fishing/SchoolShade`. Built; not played.
