@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
 - [ ] #4198 Z Fighter training and the Xeno-Band in the leveling window (Powers, 2026-12-26)
 - [ ] #4197 class trees in the leveling window (Kingdoms, 2026-12-26)
 - [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4120 Gravitas moves grow with the level too (Powers, Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
-- [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
-- …and 1623 older ones.
+- …and 1624 older ones.
 
 ## Health
 
