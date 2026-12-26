@@ -11,7 +11,6 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · open
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · open
 
 
