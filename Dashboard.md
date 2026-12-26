@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 04:30). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -9,26 +9,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
 - [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
-- [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
+- [[Inbox/cr-8-npcs|cr-8-npcs]] · 2026-12-25 23:40 Andy asked for Codex to take the next step after CR-6's review. Reserved for Codex; starts once the fixes on #4186 are in. Keep blocked until …
 - [[Inbox/cr-9-shields|cr-9-shields]] · Still there: `gear/shield/NetheriteShield`, the bronze round shield and their renderers.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
 
-- [[Agents/codex-cr6-strings|codex-cr6-strings]]: stalled, last change 2026-12-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-cr6-strings|codex-cr6-strings]]: stalled, last change 2026-12-25. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+3 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
 - [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
@@ -88,8 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
 - [ ] #4100 Solmeri blood never takes a power (Powers, Kingdoms, 2026-12-24)
 - [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
-- [ ] #4097 Win over a beaten champion (Kingdoms, 2026-12-24)
-- …and 1612 older ones.
+- …and 1670 older ones.
 
 ## Health
 

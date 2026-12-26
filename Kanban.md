@@ -4,24 +4,23 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 04:31). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:47). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · codex-cr6-strings · #4186 · claimed
 
 
 ## In review
 
-- [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · ☁️ Cloud · #4187 · in-review
-- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · #4186 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
@@ -31,26 +30,26 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
-- [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
+- [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
+- [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
+- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
+- [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
 - [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
-- [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
 - [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
 - [x] [[Inbox/Done/cleave-port|cleave-port]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
 - [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
-- [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
 
 
 %% kanban:settings
