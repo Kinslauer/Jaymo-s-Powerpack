@@ -308,7 +308,7 @@ public final class WrothLand {
 	}
 
 	/** What a grassy top has become (null: left as it is). */
-	private static @Nullable BlockState ash(RandomSource random, boolean stands) {
+	static @Nullable BlockState ash(RandomSource random, boolean stands) {
 		int roll = random.nextInt(20);
 		if (!stands) {
 			return (roll < 9 ? Blocks.TUFF : roll < 14 ? Blocks.GRAVEL : roll < 18 ? Blocks.BASALT : Blocks.BLACKSTONE).defaultBlockState();
