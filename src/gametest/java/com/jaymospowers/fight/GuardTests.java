@@ -980,6 +980,10 @@ public final class GuardTests {
 					case DAGGER -> mob.setAttached(com.jaymospowers.core.wounds.Tripped.TRIP,
 						new com.jaymospowers.core.wounds.Tripped.Trip(now, 20, true));
 					case GREATSWORD -> mob.setNoAi(true);
+					case RAPIER -> {
+						check(helper, com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, 0, 0.2, 0), "mob goes limp");
+						check(helper, ArmedHumanoids.disabled(mob), "limp body cannot act");
+					}
 					default -> com.jaymospowers.power.darktide.DarktideStatus.stun(mob, 20);
 				}
 				run(helper, 12, mob);

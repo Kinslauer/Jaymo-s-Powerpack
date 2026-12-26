@@ -44,7 +44,7 @@ public final class ArmedHumanoids {
 
 	public static boolean disabled(Mob mob) {
 		return !mob.isAlive() || mob.isNoAi() || mob.isSleeping() || Downed.isDowned(mob) || Tripped.tripped(mob)
-			|| DarktideStatus.stunned(mob) || ChronoFlow.stunned(mob) || KitchenCompat.isLimp(mob)
+			|| DarktideStatus.stunned(mob) || ChronoFlow.stunned(mob) || KitchenCompat.limpMob(mob)
 			|| (mob.level().isClientSide() ? KingdomsCompat.bound(mob) : Wrestle.stunned(mob) || KingdomsCompat.cannotFight(mob));
 	}
 
