@@ -126,7 +126,7 @@ final class ChronoPunch {
 				|| !player.hasLineOfSight(target)) {
 				continue;
 			}
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			Vec3 before = target.getDeltaMovement();
 			if (!target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 				// a blow held in slowed time (ChronoSlowTime) is still a strike

@@ -151,7 +151,7 @@ public final class ArcaneExtras {
 		int colour = Absorption.colour(element);
 		Fx.beam(level, from, next.getBoundingBox().getCenter(), 0.06F, colour, 8);
 		Fx.blast(level, next.getBoundingBox().getCenter(), 0.8F, colour);
-		next.setInvulnerableTime(0);
+		next.damageCooldownTime = 0;
 		next.hurtServer(level, level.damageSources().indirectMagic(owner, owner), damage * CHAIN_SHARE * chain);
 		Spellcraft.strike(level, owner, next, element, true);
 	}

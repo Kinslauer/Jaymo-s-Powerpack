@@ -219,7 +219,7 @@ final class DarktideMoves {
 
 	/** One Darktide blow: the damage, the legs (cripple), the risen told. */
 	static boolean hit(ServerPlayer player, LivingEntity target, float damage) {
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		boolean hurt = target.hurtServer(player.level(), player.level().damageSources().playerAttack(player), damage);
 		if (hurt) {
 			DarktideStatus.legHit(player, target);
@@ -231,7 +231,7 @@ final class DarktideMoves {
 	/** A G hit: always at the legs, so a humanoid it hurts is crippled. */
 	static boolean hitLegs(ServerPlayer player, LivingEntity target, float damage) {
 		// (0.14.2) not through hit(): its aimed leg check would wound the leg a second time (Wounds keeps every strike)
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		boolean hurt = target.hurtServer(player.level(), player.level().damageSources().playerAttack(player), damage);
 		if (hurt) {
 			if (target.isAlive() && DarktideStatus.humanoid(target)) {
@@ -713,7 +713,7 @@ final class DarktideMoves {
 			if (com.jaymospowers.core.wounds.Downed.isDowned(target)) {
 				com.jaymospowers.core.Roads.finish(level, target, wave.owner);
 			} else {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				target.hurtServer(level, level.damageSources().drown(), TIDE_DROWN);
 			}
 		}

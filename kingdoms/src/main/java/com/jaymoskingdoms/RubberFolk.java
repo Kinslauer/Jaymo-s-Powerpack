@@ -462,7 +462,7 @@ public final class RubberFolk {
 		HeritageHold.shrink(foe, HeritageHold.SHRINK);
 		foe.addTag(NO_CORPSE_TAG);
 		if (!Necromancy.execute(level, foe, player)) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(level, level.damageSources().playerAttack(player), Float.MAX_VALUE);
 		}
 		if (foe.isAlive()) {

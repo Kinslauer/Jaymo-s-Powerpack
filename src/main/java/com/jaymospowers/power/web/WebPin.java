@@ -117,7 +117,7 @@ public final class WebPin {
 		}
 		LIVE.remove(player.getUUID());
 		WebStrikeLines.clear(player);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().mobAttack(player), SLAP_DAMAGE);
 		if (!target.isAlive()) {
 			return;

@@ -1026,7 +1026,7 @@ public final class Guard {
 			} else if (player.level().getGameTime() >= echo.at()) {
 				ECHOES.remove(echo);
 				if (player.level().getEntity(echo.victim()) instanceof LivingEntity victim && victim.isAlive()) {
-					victim.setInvulnerableTime(0);
+					victim.damageCooldownTime = 0;
 					victim.hurtServer(player.level(), player.damageSources().playerAttack(player), echo.damage());
 				}
 			}

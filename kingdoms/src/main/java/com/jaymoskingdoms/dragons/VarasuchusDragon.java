@@ -69,11 +69,11 @@ public class VarasuchusDragon extends WindDragon implements GeoEntity {
 	static final int HORN_EVERY = 70;
 	/** The dash: its range, speed, the claw and the tail lash, pace, how long it may run, the tick its tail comes round. */
 	static final double DASH_MIN = 6.0, DASH_MAX = 16.0, DASH_SPEED = 0.75;
-	static final float DASH_CLAW = 15.0F, DASH_TAIL = 10.0F;
+	static final float DASH_CLAW = 15.0F, DASH_TAIL = 6.0F;
 	static final int DASH_EVERY = 120, DASH_TICKS = 24, DASH_TAIL_AFTER = 6;
 	/** The slash barrage: blows, a tick gap between them, each one's damage, pace. */
 	static final int BARRAGE_HITS = 8, BARRAGE_GAP = 6, BARRAGE_EVERY = 260;
-	static final float BARRAGE = 5.0F;
+	static final float BARRAGE = 3.0F;
 	/** The phase shift: how far past its foe it comes out, pace, how long it can't be touched (ticks); a hit's chance of setting it off. */
 	static final double SHIFT_PAST = 3.5;
 	static final int SHIFT_EVERY = 200, SHIFT_TICKS = 10;
@@ -251,7 +251,7 @@ public class VarasuchusDragon extends WindDragon implements GeoEntity {
 			case BARRAGE_MOVE -> {
 				if (age > 0 && age % BARRAGE_GAP == 0 && age / BARRAGE_GAP <= BARRAGE_HITS) {
 					for (LivingEntity e : ahead(level, 3.4 + this.getBbWidth() * 0.5, 2.0)) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						e.hurtServer(level, this.damageSources().mobAttack(this), BARRAGE);
 					}
 					level.playSound(null, this.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.0F, 1.1F + age % 3 * 0.1F);
@@ -311,7 +311,7 @@ public class VarasuchusDragon extends WindDragon implements GeoEntity {
 			// the tail swung round after it
 			level.playSound(null, this.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2.0F, 0.5F);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.5, 1.0, 4.5), this::spareable)) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				if (e.hurtServer(level, this.damageSources().mobAttack(this), DASH_TAIL)) {
 					Vec3 away = e.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
 					away = away.lengthSqr() < 0.01 ? this.moveAim : away.normalize();
@@ -402,7 +402,7 @@ public class VarasuchusDragon extends WindDragon implements GeoEntity {
 	/** The horns driven up under whoever's before it: a toss. */
 	private void gore(ServerLevel level) {
 		for (LivingEntity e : ahead(level, 3.0 + this.getBbWidth() * 0.5, 1.6)) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			if (e.hurtServer(level, this.damageSources().mobAttack(this), this.raging ? RAGE_HORN : HORN)) {
 				e.push(this.moveAim.x * HORN_THROW, HORN_LIFT, this.moveAim.z * HORN_THROW);
 				e.syncVelocity = true;

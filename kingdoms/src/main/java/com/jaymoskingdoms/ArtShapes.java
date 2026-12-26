@@ -277,7 +277,7 @@ final class ArtShapes {
 			}
 			if (ElementArts.foe(caster, e)) {
 				w.met.add(e.getUUID());
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				w.foe.touch(w.level, caster, e, w.power);
 			} else if (w.friend != null && ElementArts.friend(caster, e)) {
 				w.met.add(e.getUUID());

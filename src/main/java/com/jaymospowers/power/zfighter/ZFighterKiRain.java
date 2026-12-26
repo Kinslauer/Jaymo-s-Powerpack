@@ -184,7 +184,7 @@ final class ZFighterKiRain {
 				if (ZFighterKi.distanceToSegment(target.getBoundingBox().getCenter(), from, end) > HIT_REACH + target.getBbWidth() * 0.4) {
 					continue;
 				}
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				target.hurtServer(level, source, rain.damage);
 				ZFighterPoise.wear(target, POISE_WEAR);
 				landed = true;

@@ -263,7 +263,7 @@ public final class AshRot {
 				float harm = rot.stacks * ROT_DAMAGE;
 				hurts.add(() -> {
 					DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.WITHER), null, by);
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					target.hurtServer(level, source, harm);
 				});
 				level.sendParticles(Fx.miasma(rot.stacks >= 10 ? DEEP : COLOUR, 1.2F), target.getX(), target.getY(0.6), target.getZ(),

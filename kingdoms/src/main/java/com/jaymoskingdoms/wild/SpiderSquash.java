@@ -216,7 +216,7 @@ public final class SpiderSquash {
 		if (bug) {
 			spider.addTag(NO_CORPSE_TAG);
 		}
-		spider.setInvulnerableTime(0);
+		spider.damageCooldownTime = 0;
 		spider.hurtServer(level, source, lethal(spider));
 		if (!spider.isDeadOrDying()) {
 			spider.removeTag(CRUSHED_TAG);

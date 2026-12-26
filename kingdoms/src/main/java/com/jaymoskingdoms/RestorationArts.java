@@ -114,7 +114,7 @@ final class RestorationArts {
 			}
 			LivingEntity on = ray.first();
 			if (ElementArts.foe(c, on)) {
-				on.setInvulnerableTime(0);
+				on.damageCooldownTime = 0;
 				ArtShapes.sear(h.level, c, on, RAY_SEAR * h.power);
 			} else {
 				mend(h.level, c, on, RAY_HEAL * h.power);
@@ -141,7 +141,7 @@ final class RestorationArts {
 			for (LivingEntity e : ArtShapes.inside(h.level, h.at, RAIN_RADIUS, RAIN_HEIGHT)) {
 				if (ElementArts.foe(c, e)) {
 					if (Restoration.undead(e)) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						ArtShapes.sear(h.level, c, e, RAIN_SEAR * h.power);
 					}
 				} else if (ElementArts.friend(c, e)) {
@@ -177,7 +177,7 @@ final class RestorationArts {
 		}
 		if (foe != null && Restoration.undead(foe) && spirit.hasLineOfSight(foe) && spirit.distanceTo(foe) <= WISP_REACH) {
 			Fx.beam(level, from, foe.getBoundingBox().getCenter(), 0.12F, COLOUR, 8);
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			ArtShapes.sear(level, caller, foe, WISP_SEAR * spirit.power());
 			return true;
 		}

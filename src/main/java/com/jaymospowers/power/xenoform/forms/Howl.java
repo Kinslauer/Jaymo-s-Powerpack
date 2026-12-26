@@ -263,7 +263,7 @@ public final class Howl extends XenoForm {
 			held.syncVelocity = true;
 		}
 		if (live.latchTicks % JAW_EVERY == 0) {
-			held.setInvulnerableTime(0);
+			held.damageCooldownTime = 0;
 			held.hurtServer(level, player.damageSources().playerAttack(player), JAW_GNAW);
 			sound(player, growl(), 0.8F, 0.9F);
 		}

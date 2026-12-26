@@ -138,7 +138,7 @@ public final class RigField {
 			if (e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).distanceTo(centre) > radius) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			e.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			Vec3 away = e.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0) : away.normalize();

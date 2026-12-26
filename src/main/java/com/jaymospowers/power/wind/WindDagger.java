@@ -162,7 +162,7 @@ public final class WindDagger {
 			if (distance > CUT_REACH + e.getBbWidth() * 0.5 || distance > 1.0E-3 && to.scale(1.0 / distance).dot(look) < CUT_CONE) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			if (e.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 				WindStaff.push(e, flat.scale(CUT_PUSH * bonus), 0.05);
 			}
@@ -215,7 +215,7 @@ public final class WindDagger {
 				continue;
 			}
 			if (e != target) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.hurtServer(level, player.damageSources().playerAttack(player), damage);
 			}
 			Vec3 out = distance > 1.0E-3 ? away.scale(1.0 / distance) : fromPlayer;
@@ -289,7 +289,7 @@ public final class WindDagger {
 					continue;
 				}
 				// every slash lands, however close together (no hurt cooldown between them)
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				if (target.hurtServer(level, player.damageSources().playerAttack(player), damage)) {
 					hit = true;
 					WindStaff.push(target, flat.scale(SLASH_PUSH), SLASH_LIFT);

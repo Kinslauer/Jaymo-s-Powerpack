@@ -1113,7 +1113,7 @@ public final class WebTendrils {
 			hit.setDeltaMovement(hit.getDeltaMovement().add(push.x, 0.3, push.z));
 			hit.needsSync = true;
 			hit.syncVelocity = true;
-			body.setInvulnerableTime(0);
+			body.damageCooldownTime = 0;
 			body.hurtServer(level, thrower != null ? level.damageSources().playerAttack(thrower) : level.damageSources().flyIntoWall(), damage * BOWL_SELF);
 			v = v.scale(BOWL_SLOW);
 			body.setDeltaMovement(v);

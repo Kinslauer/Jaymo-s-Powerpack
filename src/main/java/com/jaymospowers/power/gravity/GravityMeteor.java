@@ -546,7 +546,7 @@ public final class GravityMeteor {
 				continue;
 			}
 			DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
-			living.setInvulnerableTime(0);
+			living.damageCooldownTime = 0;
 			if (owner != null) {
 				GravityPower.touch(living, owner);
 			}
@@ -600,7 +600,7 @@ public final class GravityMeteor {
 			}
 			float share = (float)(1.0 - d / radius);
 			DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
-			living.setInvulnerableTime(0);
+			living.damageCooldownTime = 0;
 			if (owner != null) {
 				GravityPower.touch(living, owner);
 			}

@@ -144,7 +144,7 @@ public final class HolyArms {
 	static void spellblade(ServerPlayer player, ItemStack stack, LivingEntity target) {
 		if (player.level() instanceof ServerLevel level && target.isAlive()) {
 			float magic = SoulsLevel.scaled(stack, 2.0F, 0.5F) * (target instanceof Player ? 0.5F : 1.0F);
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().indirectMagic(player, player), magic);
 		}
 	}
@@ -187,7 +187,7 @@ public final class HolyArms {
 				MARKS.remove(mark);
 				float taken = mark.health() - target.getHealth();
 				if (taken > 0.0F) {
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					target.hurtServer(level, level.damageSources().indirectMagic(mark.by(), mark.by()), taken * mark.share());
 					level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 12, 0.3, 0.4,
 						0.3, 0.02);

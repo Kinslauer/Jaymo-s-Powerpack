@@ -132,7 +132,7 @@ public final class VarroBrute {
 		if (!(caster.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, caster, foe, UPLIFT_DAMAGE * scale);
 		launch(foe, 0.0, UPLIFT_LAUNCH, 0.0);
 		Vec3 c = foe.position();
@@ -147,7 +147,7 @@ public final class VarroBrute {
 		if (!(caster.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, caster, foe, SKULL_DAMAGE * scale);
 		Vec3 away = flat(foe.position().subtract(caster.position()), caster);
 		launch(foe, away.x * SKULL_THROW * 0.5, 0.4, away.z * SKULL_THROW * 0.5);
@@ -213,7 +213,7 @@ public final class VarroBrute {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.2F, 0.8F);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(FALL_WAVE),
 			e -> e != caster && e.isAlive() && e.distanceTo(caster) <= FALL_WAVE && SpiritFoes.foe(caster, e, false))) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			SpiritFoes.strike(level, caster, e, FALL_DAMAGE * d.scale());
 			Vec3 out = flat(e.position().subtract(at), e).scale(0.4);
 			launch(e, out.x, FALL_LAUNCH, out.z);
@@ -281,7 +281,7 @@ public final class VarroBrute {
 			p.next = now + PUMMEL_GAP;
 			p.left--;
 			Vec3 c = foe.getBoundingBox().getCenter();
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			if (p.left > 0) {
 				SpiritFoes.strike(level, p.caster, foe, PUMMEL_DAMAGE * p.scale);
 				level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 4, 0.2, 0.2, 0.2, 0.2);

@@ -947,7 +947,7 @@ public final class Wounds {
 			HEAD_KILLS.add(victim);
 		}
 		try {
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			victim.hurtServer(level, source, Float.MAX_VALUE);
 		} finally {
 			FINISHING.remove(victim);

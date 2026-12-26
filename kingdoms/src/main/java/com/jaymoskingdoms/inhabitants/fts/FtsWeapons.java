@@ -217,7 +217,7 @@ public final class FtsWeapons {
 
 		/** The extra blow of a doubling: another of the same size, gone through the foe's guard of invulnerability. */
 		private static boolean twice(ServerLevel level, LivingEntity attacker, LivingEntity body, float blow) {
-			body.setInvulnerableTime(0);
+			body.damageCooldownTime = 0;
 			boolean hurt = body.hurtServer(level, attacker instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(attacker),
 				blow);
 			if (hurt && body.getType().builtInRegistryHolder().is(DEMON)) {

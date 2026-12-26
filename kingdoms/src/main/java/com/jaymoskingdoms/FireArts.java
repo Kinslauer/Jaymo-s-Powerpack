@@ -102,7 +102,7 @@ final class FireArts {
 			if (now % BREATH_EVERY == 0) {
 				for (LivingEntity e : ArtShapes.cone(h.level, c, BREATH_REACH, BREATH_COS)) {
 					if (ElementArts.foe(c, e)) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						ArtShapes.burn(h.level, c, e, BREATH_DAMAGE * h.power, BREATH_BURN);
 					}
 				}
@@ -133,7 +133,7 @@ final class FireArts {
 			if (now % FIELD_EVERY == 0) {
 				for (LivingEntity e : ArtShapes.inside(h.level, h.at, FIELD_RADIUS, 2.5)) {
 					if (ElementArts.foe(c, e)) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						ArtShapes.burn(h.level, c, e, FIELD_DAMAGE * h.power, FIELD_BURN);
 					}
 				}
@@ -160,7 +160,7 @@ final class FireArts {
 				if (!ArtSpirit.mayStrike(caller, target)) {
 					return;
 				}
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				ArtShapes.burn(level, caller, target, EMBER_DAMAGE * power, EMBER_BURN);
 			},
 			at -> Fx.blast(level, at, 0.4F, COLOUR));

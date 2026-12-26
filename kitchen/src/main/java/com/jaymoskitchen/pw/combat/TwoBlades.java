@@ -80,7 +80,7 @@ public final class TwoBlades {
 		player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 		CUTTING.add(player.getUUID());
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().playerAttack(player), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * SHARE);
 		} finally {
 			CUTTING.remove(player.getUUID());

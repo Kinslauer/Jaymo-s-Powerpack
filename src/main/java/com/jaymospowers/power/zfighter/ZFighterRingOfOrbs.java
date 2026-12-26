@@ -159,7 +159,7 @@ final class ZFighterRingOfOrbs {
 		if (hit) {
 			var source = ZFighterKi.source(owner);
 			for (int i = 0; i < ring.count; i++) {
-				target.setInvulnerableTime(0);
+				target.damageCooldownTime = 0;
 				target.hurtServer(level, source, ring.damage);
 				ZFighterPoise.wear(target, POISE_PER_ORB);
 			}

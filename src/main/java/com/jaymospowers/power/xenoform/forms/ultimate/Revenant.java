@@ -207,7 +207,7 @@ public final class Revenant extends XenoUltimate {
 	public void onDealtDamage(ServerPlayer player, XenoformPower.Live live, LivingEntity target) {
 		if (live.shroud) {
 			unveil(player, live, true);
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(player.level(), player.damageSources().playerAttack(player), VEIL_BONUS);
 		}
 	}
@@ -539,7 +539,7 @@ public final class Revenant extends XenoUltimate {
 		if (target == null) {
 			return;
 		}
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		if (host.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
 			host.doHurtTarget(level, target);
 		} else {

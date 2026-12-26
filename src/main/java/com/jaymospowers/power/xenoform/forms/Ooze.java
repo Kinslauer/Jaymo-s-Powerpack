@@ -292,7 +292,7 @@ public final class Ooze extends XenoForm {
 			mob.getNavigation().stop();
 		}
 		if (live.latchTicks % DIGEST_EVERY == 0) {
-			held.setInvulnerableTime(0);
+			held.damageCooldownTime = 0;
 			held.hurtServer(level, player.damageSources().playerAttack(player), DIGEST_DAMAGE);
 			level.sendParticles(this.goo(), inside.x, inside.y + 0.4, inside.z, 3, 0.2, 0.2, 0.2, 0.0);
 		}

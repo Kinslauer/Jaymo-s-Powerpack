@@ -205,7 +205,7 @@ public final class Gnasher extends XenoForm {
 					held.getZ(), 6, 0.4, 0.3, 0.4, 0.05);
 			}
 			if (live.rolls % ROLL_EVERY == 0) {
-				held.setInvulnerableTime(0);
+				held.damageCooldownTime = 0;
 				held.hurtServer(level, player.damageSources().playerAttack(player), ROLL_DAMAGE);
 				Bleeding.openStruck(held, BodyPart.BODY, true);
 				live.hurt = true;

@@ -77,7 +77,7 @@ final class TraitHits {
 		}
 		int storm = level(Trait.STORM_MARROW, source, attacker);
 		if (storm > 0 && level.getRandom().nextFloat() < STORM_CHANCE * storm) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().indirectMagic(attacker, attacker), STORM_DAMAGE);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),
 				14, 0.3, 0.4, 0.3, 0.2);
@@ -85,7 +85,7 @@ final class TraitHits {
 		}
 		int hooked = level(Trait.HOOKED, source, attacker);
 		if (hooked > 0 && target.isAlive() && target.isInWater()) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, attacker instanceof Player player ? level.damageSources().playerAttack(player)
 				: level.damageSources().mobAttack(attacker), hooked * HOOKED_DAMAGE);
 		}

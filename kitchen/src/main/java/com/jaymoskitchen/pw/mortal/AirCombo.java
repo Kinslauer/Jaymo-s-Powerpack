@@ -777,7 +777,7 @@ public final class AirCombo {
 			DOWN.remove(target, down);
 			ServerPlayer by = server.getPlayerList().getPlayer(down.by());
 			var source = by != null ? by.damageSources().playerAttack(by) : level.damageSources().generic();
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, source, down.damage());
 			com.jaymoskitchen.pw.combat.Vulnerable.down(target, 20);
 			com.jaymoskitchen.pw.combat.FieryCombat.feedback(target, "slam", down.damage());

@@ -247,7 +247,9 @@ public final class ChronoTimeStop {
 					if (!target.isAlive()) {
 						break;
 					}
-					target.setInvulnerableTime(0);
+					if (target instanceof net.minecraft.world.entity.LivingEntity struck) {
+						struck.damageCooldownTime = 0;
+					}
 					target.hurtServer(level, hit.source, hit.amount);
 				}
 				Vec3 push = target.getDeltaMovement();

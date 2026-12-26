@@ -85,7 +85,7 @@ public final class WeaponProcs {
 	private static void hurt(ServerLevel level, ServerPlayer player, LivingEntity target, float damage) {
 		procing = true;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, level.damageSources().playerAttack(player), damage);
 		} finally {
 			procing = false;

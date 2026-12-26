@@ -1564,7 +1564,7 @@ public final class Senses {
 
 	/** {@code target} is still in its hurt cooldown and would turn this blow away (vanilla's {@code hurtServer}): no bonus, no feedback. */
 	static boolean cooling(LivingEntity target, DamageSource source) {
-		return target.getInvulnerableTime() > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
+		return target.damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
 	}
 
 	/**

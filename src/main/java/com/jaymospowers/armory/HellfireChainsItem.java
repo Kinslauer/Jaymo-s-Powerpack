@@ -97,7 +97,7 @@ public class HellfireChainsItem extends LeatherWhipItem {
 		int color = color(player);
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 			e -> Lash.struck(player, e) && !(e instanceof TamableAnimal pet && pet.isOwnedBy(player)) && e.distanceToSqr(at) <= radius * radius)) {
-			other.setInvulnerableTime(0);
+			other.damageCooldownTime = 0;
 			if (other.hurtServer(level, level.damageSources().playerAttack(player), SHRAPNEL_DAMAGE * boost)) {
 				other.igniteForSeconds(BURN_SECONDS * boost);
 			}

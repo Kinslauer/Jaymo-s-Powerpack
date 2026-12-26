@@ -156,7 +156,7 @@ public final class Disguise {
 			// it never saw it coming
 			backstabbing = true;
 			try {
-				goblin.setInvulnerableTime(0);
+				goblin.damageCooldownTime = 0;
 				goblin.hurtServer(level, source, damage * (BACKSTAB_MULTIPLIER - 1.0F));
 			} finally {
 				backstabbing = false;

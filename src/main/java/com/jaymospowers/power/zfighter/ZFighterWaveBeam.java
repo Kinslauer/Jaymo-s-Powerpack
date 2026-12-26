@@ -478,7 +478,7 @@ public final class ZFighterWaveBeam {
 			if (ZFighterKi.distanceToSegment(target.getBoundingBox().getCenter(), wave.start, head) > spec.radius() + target.getBbWidth() * 0.5) {
 				continue;
 			}
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			// (gore 6) a ki beam unmakes what it kills
 			com.jaymospowers.core.Vaporize.strike(player, burns(wave, head, target), () -> target.hurtServer(level, source, tickDamage));
 			ZFighterKi.push(target, wave.dir, spec.push() * 0.3, 0.08);
@@ -527,7 +527,7 @@ public final class ZFighterWaveBeam {
 			wave.struck.add(target.getId());
 			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.wave_hit", 1);
 			com.jaymospowers.core.trials.PowerTrials.reach(player, "zfighter.wave_many", wave.struck.size());
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			com.jaymospowers.core.Vaporize.strike(player, burns(wave, head, target), () -> target.hurtServer(level, source, spec.damage()));
 			ZFighterKi.push(target, wave.dir, spec.push(), 0.3);
 			if (spec.chill() > 0) {

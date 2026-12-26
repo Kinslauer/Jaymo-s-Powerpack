@@ -195,7 +195,7 @@ public final class KiArts {
 		LivingEntity target = palm.target;
 		boolean great = Legendary.boss(target) || target instanceof Player;
 		float damage = great ? target.getMaxHealth() * PALM_BOSS : target.getHealth() + target.getAbsorptionAmount() + 100.0F;
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, monk.damageSources().indirectMagic(monk, monk), damage);
 		Fx.ring(level, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0), 1.2F, 0xE8F4FF);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 1.4F);
@@ -314,7 +314,7 @@ public final class KiArts {
 		}
 		ServerLevel level = monk.level();
 		monk.swing(f.last ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		DamageSource source = monk.damageSources().playerAttack(monk);
 		following = true;
 		try {

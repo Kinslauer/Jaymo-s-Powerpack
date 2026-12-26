@@ -200,7 +200,7 @@ public final class Thornwild extends XenoForm {
 				held.setDeltaMovement(0.0, Math.min(0.0, held.getDeltaMovement().y), 0.0);
 				held.syncVelocity = true;
 				if (live.latchTicks % ROOT_EVERY == 0) {
-					held.setInvulnerableTime(0);
+					held.damageCooldownTime = 0;
 					held.hurtServer(level, player.damageSources().playerAttack(player), ROOT_DAMAGE);
 				}
 				if (live.latchTicks % 4 == 0) {

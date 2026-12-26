@@ -366,7 +366,7 @@ public final class Standstill extends XenoUltimate {
 		ServerLevel level = player.level();
 		live.punches--;
 		player.swing(live.punches % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, player.damageSources().playerAttack(player), BLOW_DAMAGE);
 		target.hurtTime = 0;
 		burst(level, ParticleTypes.CRIT, target.getBoundingBox().getCenter(), 5, 0.3, 0.2);

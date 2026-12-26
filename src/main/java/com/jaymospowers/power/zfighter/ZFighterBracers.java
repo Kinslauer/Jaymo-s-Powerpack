@@ -183,7 +183,7 @@ public final class ZFighterBracers {
 			if (distance > CLASH_RADIUS || distance > 0.3 && to.scale(1.0 / distance).dot(look) < cos) {
 				continue;
 			}
-			near.setInvulnerableTime(0);
+			near.damageCooldownTime = 0;
 			near.hurtServer(level, source, CLASH_DAMAGE * power);
 			ZFighterKi.push(near, to, CLASH_PUSH, CLASH_LIFT);
 			ZFighterPoise.wear(near, CLASH_POISE);

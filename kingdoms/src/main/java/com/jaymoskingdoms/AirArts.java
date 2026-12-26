@@ -190,7 +190,7 @@ public final class AirArts {
 			e.fallDistance = 0.0;
 			e.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, UPDRAFT_FLOAT, 0, false, false, true), caster);
 			if (foe) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(level, caster, e, UPDRAFT_DAMAGE * power);
 			}
 		}
@@ -250,7 +250,7 @@ public final class AirArts {
 			Long last = t.struck.get(e.getUUID());
 			if (in.length() < TWISTER_RADIUS && (last == null || now - last >= TWISTER_EVERY)) {
 				t.struck.put(e.getUUID(), now);
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(t.level, caster, e, TWISTER_DAMAGE * t.power);
 				e.setDeltaMovement(e.getDeltaMovement().add(0.0, TWISTER_LIFT, 0.0));
 			}
@@ -365,7 +365,7 @@ public final class AirArts {
 			}
 			e.syncVelocity = true;
 			if (far <= CYCLONE_CORE + 1.0 && now % CYCLONE_EVERY == 0) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ElementArts.harm(level, caster, e, CYCLONE_DAMAGE * c.power);
 			}
 		}
@@ -383,7 +383,7 @@ public final class AirArts {
 			ArtFlights.fly(level, caster, from, way.scale(BLADE_SPEED), 0.0, BLADE_FLIGHT,
 				at -> Fx.stroke(level, at.subtract(edge), at.add(edge), 0.3F, COLOUR),
 				(target, at) -> {
-					target.setInvulnerableTime(0);
+					target.damageCooldownTime = 0;
 					ElementArts.harm(level, caster, target, BLADE_DAMAGE * power);
 					PowersCompat.cut(target);
 					burst(level, caster, at);

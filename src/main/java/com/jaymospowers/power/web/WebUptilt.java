@@ -224,7 +224,7 @@ public final class WebUptilt {
 	/** The kick itself: its damage and its sounds. */
 	private static void hit(ServerLevel level, ServerPlayer player, LivingEntity target) {
 		if (target.isAlive()) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, player.damageSources().mobAttack(player), KICK_DAMAGE);
 		}
 		Vec3 at = target.getBoundingBox().getCenter();

@@ -436,7 +436,7 @@ public final class Varro extends Spirit {
 				AABB column = new AABB(p.x - 0.7, p.y - 1.5, p.z - 0.7, p.x + 0.7, p.y + 2.5, p.z + 0.7);
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, column, e -> !hit.contains(e) && SpiritFoes.foe(player, e, false))) {
 					hit.add(e);
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					if (SpiritFoes.strike(level, player, e, damage)) {
 						e.setDeltaMovement(e.getDeltaMovement().add(0.0, WALL_LAUNCH, 0.0));
 						e.syncVelocity = true;

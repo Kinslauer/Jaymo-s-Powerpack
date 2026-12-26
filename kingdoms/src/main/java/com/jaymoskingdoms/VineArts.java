@@ -253,7 +253,7 @@ public final class VineArts {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MANGROVE_ROOTS_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SLAM_RADIUS, 1.5, SLAM_RADIUS),
 			e -> e != player && e.isAlive() && ElementArts.foe(player, e) && e.distanceToSqr(player) <= SLAM_RADIUS * SLAM_RADIUS)) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ElementArts.harm(level, player, e, SLAM_DAMAGE * power);
 			Vec3 away = e.position().subtract(at);
 			Vec3 flat = new Vec3(away.x, 0.0, away.z);

@@ -165,7 +165,7 @@ public class RapierItem extends Item {
 
 	/** The thrust lands: the blow, a spray of sparks, and the lunge stops dead. */
 	private static void runThrough(ServerLevel level, LivingEntity lunger, LivingEntity target, float damage) {
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		boolean landed = target.hurtServer(level, lunger instanceof Player player ? level.damageSources().playerAttack(player)
 			: level.damageSources().mobAttack(lunger), damage);
 		if (landed) {

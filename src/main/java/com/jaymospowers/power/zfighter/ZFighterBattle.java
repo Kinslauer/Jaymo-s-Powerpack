@@ -295,7 +295,7 @@ final class ZFighterBattle {
 		}
 		// the finisher: one heavy blow that sends it flying
 		Vec3 look = player.getViewVector(1.0F);
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, ZFighterKi.source(player), Math.min(FINISHER_DAMAGE * ZFighterPower.FORM_KI[live.form], punchCap(player)));
 		ZFighterKi.push(target, look, 1.8, 0.45);
 		ZFighterChase.opened(player, target);

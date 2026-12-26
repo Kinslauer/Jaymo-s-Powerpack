@@ -124,7 +124,7 @@ final class AvatarArts {
 			if (!ElementArts.foe(caster, e)) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ArtShapes.shock(level, caster, e, BURST_DAMAGE * power, BURST_SHOCK);
 			ArtShapes.knock(e, ArtShapes.away(caster, e), BURST_KNOCK);
 		}
@@ -163,7 +163,7 @@ final class AvatarArts {
 					break;
 				}
 				zigzag(h.level, hand, e.getBoundingBox().getCenter(), 5, 0.5);
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				ArtShapes.shock(h.level, c, e, SWEEP_DAMAGE * h.power, SWEEP_SHOCK);
 				if (stunned.add(e.getUUID())) {
 					ElementArts.hold(e, c, "spell_engine:stun", SWEEP_STUN);
@@ -206,7 +206,7 @@ final class AvatarArts {
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOCK_RADIUS), e -> ElementArts.foe(caster, e)
 			&& e.distanceToSqr(caster) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ArtShapes.shock(level, caster, e, SHOCK_DAMAGE * power, SHOCK_CHANCE);
 			if (first) {
 				ElementArts.hold(e, caster, "spell_engine:stun", SHOCK_STUN);
@@ -255,7 +255,7 @@ final class AvatarArts {
 			if (d < inner || d > outer || !e.onGround() || !burnt.add(e.getUUID())) {
 				continue;
 			}
-			e.setInvulnerableTime(0);
+			e.damageCooldownTime = 0;
 			ArtShapes.burn(level, caster, e, SURGE_DAMAGE * power, SURGE_BURN);
 			Vec3 away = e.position().subtract(centre).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(0.3);

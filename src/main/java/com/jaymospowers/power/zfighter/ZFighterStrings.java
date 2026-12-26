@@ -296,7 +296,7 @@ public final class ZFighterStrings {
 		}
 		float fists = (float)r.cfg.fists;
 		float damage = fists * (finisher ? r.cfg.finisher : r.cfg.blow * ZFighterCombo.MOVE_WEIGHT[move]);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (!foe.hurtServer(level, level.damageSources().mobAttack(mob), damage)) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.HOSTILE, 0.8F, 1.0F);
 			return;
@@ -376,7 +376,7 @@ public final class ZFighterStrings {
 		float fists = (float)r.cfg.fists;
 		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Vec3 at = foe.getBoundingBox().getCenter();
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (foe.hurtServer(level, level.damageSources().mobAttack(mob), fists * r.cfg.slam * SLAM_BONUS)) {
 			Vec3 motion = foe.getDeltaMovement();
 			foe.setDeltaMovement(motion.x * REEL, -SLAM_SPEED, motion.z * REEL);

@@ -500,7 +500,7 @@ public final class SunArts {
 			for (LivingEntity e : p.level.getEntitiesOfClass(LivingEntity.class,
 				new AABB(p.at.x - PILLAR_RADIUS, p.at.y - 1.0, p.at.z - PILLAR_RADIUS, p.at.x + PILLAR_RADIUS, p.at.y + PILLAR_HEIGHT, p.at.z + PILLAR_RADIUS),
 				e -> ArtKeys.foe(p.owner, e) && e.position().subtract(p.at).horizontalDistanceSqr() <= PILLAR_RADIUS * PILLAR_RADIUS)) {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				if (e.hurtServer(p.level, p.level.damageSources().indirectMagic(p.owner, p.owner), PILLAR_DAMAGE * p.power)) {
 					e.igniteForTicks(PILLAR_FIRE);
 				}
@@ -528,7 +528,7 @@ public final class SunArts {
 			Vec3 from = p.owner.getEyePosition();
 			Fx.stroke(level, from.add(mid.subtract(from).scale(0.4)), mid, 0.5F, last ? WHITE : GOLD);
 			p.owner.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			p.target.setInvulnerableTime(0);
+			p.target.damageCooldownTime = 0;
 			p.target.hurtServer(level, level.damageSources().indirectMagic(p.owner, p.owner), PIN_DAMAGE * power(p.owner) * (last ? PIN_LAST : 1.0F));
 			level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, last ? 0.7F : 1.1F);
 			if (last) {

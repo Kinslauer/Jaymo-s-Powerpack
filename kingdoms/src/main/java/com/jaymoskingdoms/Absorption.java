@@ -971,7 +971,7 @@ public final class Absorption {
 		if (b.element.equals("restoration") && !(target instanceof Enemy) && !Restoration.undead(target)) {
 			return;
 		}
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		float damage = b.damage * (b.element.equals("restoration") && Restoration.undead(target) ? 1.5F : 1.0F);
 		if (!target.hurtServer(level, level.damageSources().indirectMagic(owner, owner), damage)) {
 			return;

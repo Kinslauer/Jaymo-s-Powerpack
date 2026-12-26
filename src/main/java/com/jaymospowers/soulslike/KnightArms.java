@@ -213,7 +213,7 @@ public final class KnightArms {
 	 * +2% a level) be thrown back instead, in a burst round you, 10 damage (+3 a level), at a heavy cost in wear.
 	 */
 	static float lifeGuard(ServerPlayer player, ItemStack stack, DamageSource source, float damage) {
-		if (damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || player.getInvulnerableTime() > 10
+		if (damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || player.damageCooldownTime > 10
 			|| !(player.level() instanceof ServerLevel level)) {
 			return damage;
 		}

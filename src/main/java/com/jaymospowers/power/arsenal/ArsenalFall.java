@@ -154,7 +154,7 @@ final class ArsenalFall {
 			}
 			// through the floor gate: the blow, then out of the upper one again
 			loop.pass++;
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			foe.hurtServer(level, owner.damageSources().playerAttack(owner), HARM);
 			level.sendParticles(MagicFx.VOID, loop.floor.x, loop.floor.y + 0.2, loop.floor.z, 16, 0.3, 0.1, 0.3, 0.15);
 			level.playSound(null, loop.floor.x, loop.floor.y, loop.floor.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 0.6F + 0.1F * loop.pass);

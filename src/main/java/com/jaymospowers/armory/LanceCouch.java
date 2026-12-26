@@ -177,7 +177,7 @@ public final class LanceCouch {
 		}
 		COUCHES.remove(player.getUUID());
 		double attack = player.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 2.0 : player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		boolean landed;
 		striking = true;
 		try {

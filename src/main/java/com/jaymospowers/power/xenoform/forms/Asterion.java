@@ -327,7 +327,7 @@ public final class Asterion extends XenoForm {
 				catchOn(player, live, s, e, level);
 				carried = e;
 			} else {
-				e.setInvulnerableTime(0);
+				e.damageCooldownTime = 0;
 				e.hurtServer(level, player.damageSources().playerAttack(player), BYSTANDER_DAMAGE);
 				Vec3 away = e.position().subtract(player.position()).horizontal();
 				// thrown off to the side of its line, not ahead of it
@@ -405,7 +405,7 @@ public final class Asterion extends XenoForm {
 	private static void catchOn(ServerPlayer player, XenoformPower.Live live, Scratch s, LivingEntity e, ServerLevel level) {
 		s.carried = e.getId();
 		s.swingIn = CARRIED_SWING_TICKS;
-		e.setInvulnerableTime(0);
+		e.damageCooldownTime = 0;
 		e.hurtServer(level, player.damageSources().playerAttack(player), CATCH_DAMAGE);
 		DarktideStatus.stun(e, IMPACT_STUN);
 		if (e instanceof Mob mob) {
@@ -419,7 +419,7 @@ public final class Asterion extends XenoForm {
 	/** An impact on the creature it carries: a blow that grows with every block it has been put through, and a stun. */
 	private static void impact(ServerPlayer player, XenoformPower.Live live, Scratch s, LivingEntity carried, ServerLevel level) {
 		float damage = Math.min(IMPACT_MAX, IMPACT_DAMAGE + IMPACT_RAMP * s.blocks);
-		carried.setInvulnerableTime(0);
+		carried.damageCooldownTime = 0;
 		carried.hurtServer(level, player.damageSources().playerAttack(player), damage);
 		DarktideStatus.stun(carried, IMPACT_STUN);
 		level.sendParticles(ParticleTypes.CRIT, carried.getX(), carried.getY() + carried.getBbHeight() * 0.5, carried.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
@@ -433,7 +433,7 @@ public final class Asterion extends XenoForm {
 		sound(player, SoundEvents.ANVIL_LAND, 1.0F, 0.5F);
 		Shakes.heavy(player, player.position(), 12.0, 0.8F);
 		if (carried != null) {
-			carried.setInvulnerableTime(0);
+			carried.damageCooldownTime = 0;
 			carried.hurtServer(level, player.damageSources().playerAttack(player), RUN_THROUGH_DAMAGE + IMPACT_RAMP * s.blocks);
 			if (carried.isAlive()) {
 				Wounds.hurtPart(carried, BodyPart.BODY, RUN_THROUGH_TORSO, player);

@@ -300,7 +300,7 @@ final class GravitySkyfall {
 				ids.remove();
 				double fell = Math.max(0.0, skyfall.slamFrom.getOrDefault(id, living.getY()) - living.getY());
 				float size = Mth.clamp(living.getBbWidth() * living.getBbHeight(), 0.5F, 3.0F);
-				living.setInvulnerableTime(0);
+				living.damageCooldownTime = 0;
 				living.hurtServer(level, level.damageSources().fall(), (float)fell * EXTRA_PER_BLOCK * size * skyfall.impact.getOrDefault(id, 1.0F));
 				com.jaymospowers.core.Debris.puff(level, living.blockPosition().below(), level.getBlockState(living.blockPosition().below()), 2.0F);
 				thud(level, living.position(), 1.5F, 0.5F + random.nextFloat() * 0.3F);

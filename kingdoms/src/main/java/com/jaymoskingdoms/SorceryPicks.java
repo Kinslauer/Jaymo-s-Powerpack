@@ -382,7 +382,7 @@ public final class SorceryPicks {
 		target.fallDistance = 0.0;
 		target.setDeltaMovement(Vec3.ZERO);
 		target.syncVelocity = true;
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), HOP_DAMAGE);
 		Fx.ring(level, spot, 1.4F, AIR_COLOUR);
 		level.sendParticles(Fx.mote(AIR_COLOUR, 0.9F), spot.x, spot.y + 0.8, spot.z, 8, 0.3, 0.4, 0.3, 0.02);

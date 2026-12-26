@@ -352,7 +352,7 @@ public final class SpiritExecutions {
 		sound(level, scene, to, sound, 1.0F, 0.8F);
 		LivingEntity foe = scene.foe;
 		if (foe.getHealth() > CUT * scene.scale + 1.0F) {
-			foe.setInvulnerableTime(0);
+			foe.damageCooldownTime = 0;
 			SpiritFoes.strike(level, player, foe, CUT * scene.scale);
 		}
 	}
@@ -364,7 +364,7 @@ public final class SpiritExecutions {
 		level.sendParticles(scene.silent ? ParticleTypes.WHITE_ASH : spark, at.x, at.y, at.z, 16, 0.3, 0.4, 0.3, 0.15);
 		Mana.sendSeen(level, Mana.MOTE, at.x, at.y, at.z, 24, 0.4, 0.5, 0.4, 0.08);
 		sound(level, scene, at, sound, 1.0F, 0.7F);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, Math.max(foe.getHealth() + foe.getAbsorptionAmount() + 1.0F, 30.0F * scene.scale));
 		if (foe.isAlive()) {
 			foe.kill(level);

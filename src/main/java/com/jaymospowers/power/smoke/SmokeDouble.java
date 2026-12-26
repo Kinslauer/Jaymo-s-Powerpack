@@ -271,7 +271,7 @@ public final class SmokeDouble {
 				continue;
 			}
 			image.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			echo.foe.setInvulnerableTime(0);
+			echo.foe.damageCooldownTime = 0;
 			echoing = true;
 			try {
 				echo.foe.hurtServer(copy.level, owner.damageSources().playerAttack(owner), echo.damage);

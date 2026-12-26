@@ -110,7 +110,8 @@ public final class WebTendrilCombos {
 	public static final double BARRAGE_PIN_FORWARD = 2.0, BARRAGE_PIN_DROP = 0.6;
 	public static final int BARRAGE_EVERY = 7, BARRAGE_RAMP_TICKS = 60, BARRAGE_MAX_TICKS = 160;
 	public static final float BARRAGE_CYCLE = BARRAGE_EVERY;
-	static final float BARRAGE_DAMAGE = 3.0F, BARRAGE_DAMAGE_MAX = 9.0F, BARRAGE_SHAKE = 0.35F;
+	/** The barrage's damage per {@link #BARRAGE_PER} ticks, from first to full: a strain that stabs faster stabs lighter. */
+	static final float BARRAGE_PER = 10.0F, BARRAGE_DAMAGE = 3.0F, BARRAGE_DAMAGE_MAX = 9.0F, BARRAGE_SHAKE = 0.35F;
 	/** Blood (dust colour). */
 	static final int BLOOD = 0x7A0A0A;
 
@@ -546,9 +547,9 @@ public final class WebTendrilCombos {
 			return;
 		}
 		float ramp = Math.min(1.0F, t / (float)BARRAGE_RAMP_TICKS);
-		victim.setInvulnerableTime(0);
+		victim.damageCooldownTime = 0;
 		float before = victim.getHealth();
-		victim.hurtServer(level, level.damageSources().playerAttack(player), Mth.lerp(ramp, BARRAGE_DAMAGE, BARRAGE_DAMAGE_MAX));
+		victim.hurtServer(level, level.damageSources().playerAttack(player), Mth.lerp(ramp, BARRAGE_DAMAGE, BARRAGE_DAMAGE_MAX) * every / BARRAGE_PER);
 		com.jaymospowers.core.BladeBlood.splash(victim, before - victim.getHealth());
 		Vec3 at = victim.getBoundingBox().getCenter();
 		level.sendParticles(com.jaymospowers.core.blood.BloodParticles.fleck(BLOOD, 1.2F), at.x, at.y, at.z, 6 + Math.round(ramp * 10.0F),

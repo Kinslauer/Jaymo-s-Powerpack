@@ -70,7 +70,7 @@ public final class WebFistCombo {
 		Vec3 flat = look.multiply(1.0, 0.0, 1.0);
 		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
 		if (EXTRA_DAMAGE[i] > 0.0F && target.isAlive()) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			target.hurtServer(level, player.damageSources().mobAttack(player), EXTRA_DAMAGE[i] * more);
 		}
 		if (!target.isAlive()) {

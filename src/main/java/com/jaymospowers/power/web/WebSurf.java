@@ -134,7 +134,7 @@ public final class WebSurf {
 
 	private static void crash(ServerLevel level, ServerPlayer player, LivingEntity foe, double speed) {
 		float damage = Math.min(CRASH_MAX, CRASH_BASE + CRASH_PER_SPEED * (float)speed);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		foe.hurtServer(level, player.damageSources().mobAttack(player), damage);
 		Vec3 at = foe.position();
 		WebImpacts.smash(level, at.add(0.0, -0.5, 0.0), Math.max(0.6, speed), player);

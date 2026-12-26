@@ -258,7 +258,7 @@ public final class StoneSwords {
 					Vec3 at = from.lerp(to, d);
 					level.sendParticles(MagicFx.LIGHT, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0.0);
 				}
-				foe.setInvulnerableTime(0);
+				foe.damageCooldownTime = 0;
 				foe.hurtServer(level, attack(level, attacker), Math.max(1.0F, damage));
 				from = to;
 			}
@@ -292,7 +292,7 @@ public final class StoneSwords {
 		if (bonus < 0.1F) {
 			return;
 		}
-		entity.setInvulnerableTime(0);
+		entity.damageCooldownTime = 0;
 		entity.hurtServer(level, level.damageSources().magic(), bonus);
 		level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(),
 			big ? 10 : 4, 0.25, 0.3, 0.25, 0.02);
@@ -642,7 +642,7 @@ public final class StoneSwords {
 				armour.hurtAndBreak(SUNDER_ARMOR_WEAR, target, slot);
 			}
 		}
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		target.hurtServer(level, level.damageSources().playerAttack(player), SUNDER_DAMAGE);
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SUNDER_STAGGER_TICKS, 2), player);
 		Vec3 at = target.getBoundingBox().getCenter();

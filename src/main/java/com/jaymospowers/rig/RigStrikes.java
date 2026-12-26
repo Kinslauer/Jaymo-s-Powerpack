@@ -140,7 +140,7 @@ public final class RigStrikes {
 		if (victim.isAlive() && tagged(player, victim)) {
 			bonus = true;
 			try {
-				victim.setInvulnerableTime(0);
+				victim.damageCooldownTime = 0;
 				victim.hurtServer(level, level.damageSources().indirectMagic(player, player), taken * TAG_BONUS);
 			} finally {
 				bonus = false;

@@ -99,7 +99,7 @@ public final class NpcBeams {
 			AABB box = new AABB(beam.from(), end).inflate(WIDTH);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != caster && e.isAlive() && hittable(e, beam.foe()))) {
 				if (distanceToSegment(e.getBoundingBox().getCenter(), beam.from(), end) <= WIDTH && caster.hasLineOfSight(e)) {
-					e.setInvulnerableTime(0);
+					e.damageCooldownTime = 0;
 					if (e.hurtServer(level, level.damageSources().mobAttack(caster), beam.damage() / PULSES)) {
 						Vec3 push = h.dir().multiply(1.0, 0.0, 1.0);
 						e.setDeltaMovement(e.getDeltaMovement().add(push.scale(PUSH / PULSES)).add(0.0, LIFT / PULSES, 0.0));

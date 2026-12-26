@@ -164,7 +164,7 @@ final class ZFighterBowl {
 				return;
 			}
 			flight.hit.add(other.getUUID());
-			other.setInvulnerableTime(0);
+			other.damageCooldownTime = 0;
 			var source = by instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().flyIntoWall();
 			if (other.hurtServer(level, source, flight.damage)) {
 				Vec3 dir = other.position().subtract(body.position());
@@ -177,7 +177,7 @@ final class ZFighterBowl {
 					Shakes.send(player, 0.3F, at);
 				}
 			}
-			body.setInvulnerableTime(0);
+			body.damageCooldownTime = 0;
 			body.hurtServer(level, level.damageSources().flyIntoWall(), flight.damage * RECOIL_SHARE);
 		}
 	}

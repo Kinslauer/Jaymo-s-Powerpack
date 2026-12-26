@@ -1124,7 +1124,7 @@ final class Corsairs implements Ship.Captaincy {
 		if (LavaRovers.is(crew)) {
 			// (nobody's news: her crew go into the lava with her)
 			for (LivingEntity hand : ship.crewAboard()) {
-				hand.setInvulnerableTime(0);
+				hand.damageCooldownTime = 0;
 				hand.hurtServer(level, source, Float.MAX_VALUE);
 			}
 			return;
@@ -1132,7 +1132,7 @@ final class Corsairs implements Ship.Captaincy {
 		// (Andy, 2026-11-15) a navy's prisoners, a pirate's captives, pulled out before the rest go down with her
 		SeaPrisoners.taken(level, ship, crew, by);
 		for (LivingEntity hand : ship.crewAboard()) {
-			hand.setInvulnerableTime(0);
+			hand.damageCooldownTime = 0;
 			hand.hurtServer(level, source, Float.MAX_VALUE);
 		}
 		if (crew.side != Crew.Side.PIRATE) {

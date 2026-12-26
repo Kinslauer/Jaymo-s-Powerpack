@@ -226,7 +226,7 @@ public final class Feints {
 		}
 		float blow = mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? (float)mob.getAttributeValue(Attributes.ATTACK_DAMAGE) : FOLLOW_FALLBACK;
 		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		if (foe.hurtServer(level, level.damageSources().mobAttack(mob), blow * FOLLOW_SHARE)) {
 			Vec3 at = foe.getBoundingBox().getCenter();
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 0.9F, 1.0F);

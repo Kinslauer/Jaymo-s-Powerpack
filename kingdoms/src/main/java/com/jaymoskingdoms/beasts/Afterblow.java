@@ -72,7 +72,7 @@ public class Afterblow extends Item {
 			}
 			DamageSource source = wielder instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(wielder);
 			// the pause a blow gives its victim is skipped, so the second one lands
-			victim.setInvulnerableTime(0);
+			victim.damageCooldownTime = 0;
 			victim.hurtServer(level, source, (float) wielder.getAttributeValue(Attributes.ATTACK_DAMAGE) * SHARE);
 			Vec3 at = victim.position().add(0.0, victim.getBbHeight() * 0.6, 0.0);
 			Fx.burst(level, at.x, at.y, at.z, GLOW, 0.8F, 8, 0.25, 0.25, 0.25);

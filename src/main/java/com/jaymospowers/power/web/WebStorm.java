@@ -148,7 +148,7 @@ public final class WebStorm {
 		Vec3 at = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
 		for (int id : live.foes()) {
 			if (level.getEntity(id) instanceof LivingEntity foe && foe.isAlive() && foe.distanceToSqr(player) <= BURST * BURST) {
-				foe.setInvulnerableTime(0);
+				foe.damageCooldownTime = 0;
 				foe.hurtServer(level, player.damageSources().mobAttack(player), BURST_DAMAGE);
 				if (foe.isAlive()) {
 					WebStrength.cocoon(level, foe, BURST_TICKS, live.dark());

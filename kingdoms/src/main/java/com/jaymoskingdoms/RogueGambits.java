@@ -284,7 +284,7 @@ public final class RogueGambits {
 	 * this blow. Also notes a blow struck from hiding, for Body Count. Called from the hurt mixin, last.
 	 */
 	public static float dealt(LivingEntity target, DamageSource source, float amount) {
-		if (!(source.getEntity() instanceof ServerPlayer sp) || target == sp || target.getInvulnerableTime() > 10 || !(sp.level() instanceof ServerLevel level)) {
+		if (!(source.getEntity() instanceof ServerPlayer sp) || target == sp || target.damageCooldownTime > 10 || !(sp.level() instanceof ServerLevel level)) {
 			return amount;
 		}
 		boolean hidden = false;

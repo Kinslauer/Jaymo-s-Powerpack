@@ -134,7 +134,7 @@ public final class VarroArts {
 		foe.setDeltaMovement(Vec3.ZERO);
 		foe.fallDistance = 0.0;
 		Fx.beam(level, player.getEyePosition().add(0.0, -0.3, 0.0), from, 0.18F, 0xFFB347, 10);
-		foe.setInvulnerableTime(0);
+		foe.damageCooldownTime = 0;
 		SpiritFoes.strike(level, player, foe, HAUL_DAMAGE * scale);
 		Staggered.stagger(player, foe, HAUL_STAGGER);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0F, 0.5F);

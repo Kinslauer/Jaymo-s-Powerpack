@@ -645,7 +645,7 @@ public final class SpiritBarrage {
 		if (damage <= 0.0F) {
 			return;
 		}
-		lose.setInvulnerableTime(0);
+		lose.damageCooldownTime = 0;
 		dealing = true;
 		try {
 			lose.hurtServer(level, SpiritFoes.source(level, win), damage);
