@@ -42,11 +42,21 @@ NAMED = (
 # (no limb reaches further from the feet than this many times the model's own size: a bone hidden by being thrown far off)
 WILD = 2.0
 
-# (monster id: its files, where they aren't named after it, and how much larger its renderer draws it)
+# (monster id: its model and its animations, where they aren't named after it, and how much larger its renderer draws it
+# where that isn't said beside its name)
 OTHER = {
-    "troll": ("troll_forest", "troll"), "zombified_imp": ("imp", "imp"),
-    "notus": ("fire_dragon", "fire_dragon"), "boreas": ("fire_dragon", "fire_dragon"),
+    "troll": ("troll_forest", "troll", None), "zombified_imp": ("imp", "imp", None), "town_golem": ("town_golem_diamond", "town_golem_diamond", None),
+    "river_wretch": ("river_drowned", "river_drowned", None), "fog_wisp": ("fog_wight_wisp", "fog_wight_wisp", None),
+    "notus_dragon": ("fire_dragon", "fire_dragon", "NOTUS_SCALE"), "boreas_dragon": ("fire_dragon", "fire_dragon", "BOREAS_SCALE"),
+    "zephyrus_dragon": ("zephyrus", "zephyrus", None), "aetherion_dragon": ("aetherion", "aetherion", "AETHERION_SCALE"),
+    "stegonaut_dragon": ("stegonaut", "stegonaut", "STEGONAUT_SCALE"), "atroxiia_dragon": ("atroxiia", "atroxiia", "ATROXIIA_SCALE"),
+    "varasuchus_dragon": ("varasuchus", "varasuchus", "VARASUCHUS_SCALE"), "ignivorus_dragon": ("ignivorus", "ignivorus", "IGNIVORUS_SCALE"),
+    "raevyx_dragon": ("raevyx", "raevyx", "RAEVYX_SCALE"),
 }
+# (the giants of the aether, one body: Element's keys, and AetherGiant's height over its model's)
+GIANTS = ("highfield", "magnetic", "arctic", "irradiated")
+OTHER.update({f"{key}_giant": ("aether_giant", "aether_giant", 30.6 / 2.64) for key in GIANTS})
+GRAVEYARD = {name: ("corrupted_illager", "corrupted_illager", None) for name in ("corrupted_vindicator", "corrupted_pillager", "corrupted_evoker")}
 
 
 def files(root, base):
@@ -257,15 +267,20 @@ def blow(model, animation, name=""):
 
 
 def scales():
-    """How large each renderer draws its monster, from the code that says so."""
+    """How large each renderer draws its monster, from the code that says so: beside its model's name, or a constant of its own."""
     found = {}
     for path in glob.glob(f"{HERE}/kingdoms/src/client/java/**/*.java", recursive=True):
         with open(path, encoding="utf8") as f:
             text = f.read()
-        for name, scale in re.findall(r'InhabitantRenderer<[^>]*>\(\s*\w+,\s*"(\w+)",\s*([\d.]+)F', text):
-            found[name] = float(scale)
-        for name, scale in re.findall(r'super\(\s*\w+,\s*"(\w+)",\s*([\d.]+)F', text):
-            found[name] = float(scale)
+        constants = {n: float(v) for n, v in re.findall(r"\b([A-Z_]*SCALE) = ([\d.]+)F", text)}
+        if path.endswith("DragonsClient.java"):
+            found.update(constants)
+        for name, scale in re.findall(r'\(\s*(?:c|context),\s*(?:new Model<[^>]*>\()?"(\w+)"\)?,\s*(?:[A-Za-z]\w*\.)?([\d.]+F|[A-Z_]*SCALE)\b', text):
+            size = float(scale[:-1]) if scale[0].isdigit() else constants.get(scale)
+            if size is None:
+                print("no size found for", name, scale, path)
+            else:
+                found[name] = size
     return found
 
 
@@ -274,10 +289,11 @@ def table(root, spaces):
     for space in spaces:
         models = files(root, space)
         base = f"{HERE}/{root}/assets/{space}/geckolib/animations"
-        wanted = {name: (name, name) for name in models}
-        if space == "jaymoskingdoms":
-            wanted.update(OTHER)
-        for name, (model_name, animation_name) in sorted(wanted.items()):
+        other = OTHER if space == "jaymoskingdoms" else GRAVEYARD if space == "graveyard" else {}
+        shared = {model for model, _, _ in other.values()} - set(other) - {"imp"}
+        wanted = {name: (name, name, None) for name in models if name not in shared}
+        wanted.update(other)
+        for name, (model_name, animation_name, drawn) in sorted(wanted.items()):
             # (a player's own forms, and the actor other models are posed by, strike nobody)
             if model_name not in models or name.startswith("zfighter_form") or name == "film_actor":
                 continue
@@ -293,14 +309,13 @@ def table(root, spaces):
                     continue
                 line = blow(model, animation, short)
                 if line:
-                    size = scale.get(name, 1.0)
+                    size = drawn if isinstance(drawn, float) else scale.get(drawn or model_name, 1.0)
                     if size != 1.0:
                         line["lines"] = [[round(c * size, 2) for c in row] for row in line["lines"]]
                     blows[short] = line
             if blows:
                 plain = next((b for b in blows if re.search(r"attack|bite|swing|strike", b)), next(iter(blows)))
-                space_id = "jaymoskingdoms" if space == "graveyard" else space
-                out[f"{space_id}:{name}"] = {"plain": plain, "blows": blows}
+                out[f"{space}:{name}"] = {"plain": plain, "blows": blows}
     return out
 
 
