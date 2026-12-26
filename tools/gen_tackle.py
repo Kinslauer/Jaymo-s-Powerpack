@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the tackle bench's art and writes its model and item JSON: the barbed hook, the braided and weighted lines, the
-torn note (item textures) and the bench (top, side, bottom). Run from the repo root: py tools/gen_tackle.py"""
+torn note, the tackle box (item textures) and the bench (top, side, bottom). Run from the repo root: py tools/gen_tackle.py"""
 import json
 import os
 import random
@@ -97,6 +97,38 @@ def plank_face(kind):
     return img
 
 
+def box():
+    """The tackle box: a green tin with a brass handle and latch, its lid's edge lit, a red and white float painted on it."""
+    img = Image.new("RGBA", (16, 16))
+    edge, dark, mid, lit = (0x1B, 0x2E, 0x26), (0x2C, 0x4C, 0x3E), (0x3B, 0x66, 0x52), (0x55, 0x8A, 0x70)
+    brass = [(0x8A, 0x63, 0x24), (0xC8, 0x98, 0x3C), (0xEC, 0xC8, 0x6A)]
+    for y in range(5, 14):
+        for x in range(1, 15):
+            rim = x in (1, 14) or y in (5, 13)
+            c = edge if rim else lit if y == 6 else dark if y in (8, 12) or x == 13 else mid
+            put(img, x, y, c)
+    for x in range(2, 14):
+        put(img, x, 8, edge)
+    # the handle over the lid
+    for x in range(5, 11):
+        put(img, x, 2, brass[2] if x < 8 else brass[1])
+    for y in (3, 4):
+        put(img, 5, y, brass[1])
+        put(img, 10, y, brass[0])
+    # the latch
+    for x, y, c in ((7, 7, 2), (8, 7, 1), (7, 8, 1), (8, 8, 0), (7, 9, 1), (8, 9, 0)):
+        put(img, x, y, brass[c])
+    # the float on its front
+    put(img, 11, 10, (0xE8, 0xE4, 0xDA))
+    put(img, 11, 11, (0xC8, 0x3C, 0x30))
+    put(img, 10, 11, (0xA8, 0x2E, 0x26))
+    put(img, 10, 10, (0xF6, 0xF2, 0xEA))
+    # hinges
+    for x in (3, 4):
+        put(img, x, 9, brass[0])
+    return img
+
+
 def write(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf8", newline="\n") as f:
@@ -110,7 +142,7 @@ def item_json(name, model):
 
 def main():
     textures = {"barbed_hook": hook(), "braided_line": coil([(0x9C, 0x8A, 0x5E), (0xB8, 0xA4, 0x72), (0x7A, 0x6A, 0x44)], False),
-                "weighted_line": coil([(0x70, 0x78, 0x80), (0x8E, 0x98, 0xA2), (0x56, 0x5E, 0x66)], True), "torn_note": note()}
+                "weighted_line": coil([(0x70, 0x78, 0x80), (0x8E, 0x98, 0xA2), (0x56, 0x5E, 0x66)], True), "torn_note": note(), "tackle_box": box()}
     for name, img in textures.items():
         os.makedirs(f"{ASSETS}/textures/item", exist_ok=True)
         img.save(f"{ASSETS}/textures/item/{name}.png")
