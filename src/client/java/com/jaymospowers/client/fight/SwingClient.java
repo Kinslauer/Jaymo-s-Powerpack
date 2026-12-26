@@ -35,6 +35,7 @@ public final class SwingClient {
 		GuardClient.init();
 		AirFightClient.init();
 		EnemyStepClient.init();
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MobSwingPose.clear());
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> {
 			var local = context.client().player;
 			if (payload.parried() && local != null && payload.id() == local.getId()) {

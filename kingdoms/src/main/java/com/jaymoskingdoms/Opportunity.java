@@ -213,6 +213,9 @@ public final class Opportunity {
 			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			player.attack(mover);
 		} else if (striker instanceof Mob mob) {
+			if (BetterCombatBridge.nearby(mob) && PowersCompat.striking(mob)) {
+				return; // (a stroke of theirs is already under way: that one lands or it doesn't)
+			}
 			STRUCK.put(striker.getId(), time);
 			mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			mob.doHurtTarget(level, mover);

@@ -33,6 +33,25 @@ final class Leftovers {
 		helper.getLevel().getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player)).forEach(Entity::discard);
 	}
 
+	/**
+	 * Every realm whose ground reaches this test falls: a guard on it joins its garrison, and is given its arms. Only for a
+	 * test in a batch of its own, where those realms are finished tests'.
+	 */
+	static void realmsAround(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.core.BlockPos here = net.minecraft.core.BlockPos.containing(helper.getBounds().getCenter());
+		for (int i = 0; i < 1000; i++) {
+			Faction f = Factions.around(server, helper.getLevel(), here, Villages.VILLAGE_RADIUS + 16);
+			if (f == null || f.fallen()) {
+				f = Factions.at(server, helper.getLevel(), here);
+			}
+			if (f == null || f.fallen()) {
+				return;
+			}
+			Factions.update(server, f.id(), x -> x.withFallen(true).withLeader(Optional.empty()));
+		}
+	}
+
 	/** Takes a finished test's zombies and skeletons away: left standing, they frighten the townsfolk of the tests beside it. */
 	static void monsters(final GameTestHelper helper) {
 		helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, helper.getBounds().inflate(1.0),

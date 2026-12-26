@@ -1040,6 +1040,94 @@ public final class GuardTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void orderedPeople(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = fighter(helper, new Vec3(4.5, 1, 3.8), 180, stack(Style.SWORD));
+		helper.getLevel().addNewPlayer(viewer);
+		viewer.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+		check(helper, !ArmedHumanoids.peopleEnabled(), "armed_people starts off");
+		check(helper, ArmedHumanoids.weaponStyled(stack(Style.SWORD)) && !ArmedHumanoids.weaponTwoHanded(stack(Style.SWORD))
+			&& !ArmedHumanoids.weaponHeavy(stack(Style.SWORD)) && ArmedHumanoids.weaponReach(stack(Style.SWORD)) > 2.0, "sword facts");
+		check(helper, ArmedHumanoids.weaponHeavy(stack(Style.AXE)) && ArmedHumanoids.weaponTwoHanded(stack(Style.SPEAR))
+			&& ArmedHumanoids.weaponTwoHanded(stack(Style.GREATSWORD)) && ArmedHumanoids.weaponHeavy(stack(Style.GREATSWORD))
+			&& ArmedHumanoids.weaponReach(stack(Style.SPEAR)) > ArmedHumanoids.weaponReach(stack(Style.SWORD))
+			&& !ArmedHumanoids.weaponStyled(ItemStack.EMPTY), "heavy and two-handed facts");
+		ArmedHumanoids.testPeople = false;
+		try {
+			Mob offMob = armed(helper, EntityTypes.VILLAGER, new Vec3(4.5, 1, 2.5), 0, Style.SWORD);
+			check(helper, !ArmedHumanoids.peopleNearby(offMob) && !ArmedHumanoids.person(offMob, viewer, true, (a, b) -> true),
+				"switch off leaves people alone");
+			offMob.discard();
+			ArmedHumanoids.testPeople = true;
+			for (boolean player : new boolean[] {true, false}) {
+				// Villager is not in supported(), so this proves ordered() works on its own.
+				Mob person = armed(helper, EntityTypes.VILLAGER, new Vec3(4.5, 1, 2.5), 0, Style.SWORD);
+				LivingEntity foe = player ? viewer : armed(helper, EntityTypes.VILLAGER, new Vec3(4.5, 1, 3.8), 180, Style.SWORD);
+				if (!player) {
+					viewer.snapTo(person.getX() + 6, person.getY(), person.getZ(), 0, 0);
+				}
+				boolean[] allowed = {true};
+				check(helper, ArmedHumanoids.person(person, foe, true, (a, b) -> allowed[0]) && Swing.busy(person), "ordered stroke");
+				check(helper, ArmedHumanoids.striking(person), "ordered person reports striking");
+				check(helper, !BladeSweep.mayStrike(person, player ? person : viewer), "no bystander");
+				allowed[0] = false;
+				run(helper, 1, person, foe);
+				check(helper, !Swing.busy(person), "revoked during windup");
+				allowed[0] = true;
+				run(helper, 12, person, foe);
+				float health = foe.getHealth();
+				ArmedHumanoids.person(person, foe, true, (a, b) -> true);
+				check(helper, Swing.busy(person) && BladeSweep.mayStrike(person, foe), "second order can hit");
+				var stroke = Swing.of(person);
+				run(helper, 4, person, foe);
+				if (player) {
+					Guard.hold(foe, true, GuardStance.MIDDLE);
+				}
+				run(helper, 8, person, foe);
+				if (player) {
+					check(helper, Guard.up(foe) != null && Guard.up(foe).parried && stroke.recoil, "player parries ordered stroke");
+				} else {
+					check(helper, foe.getHealth() < health, "ordered hit, struck=%s recoil=%s", stroke.struck.contains(foe), stroke.recoil);
+					check(helper, person.getMainHandItem().getDamageValue() == 0, "ordered hit does not wear weapon");
+				}
+				done(helper, person, foe);
+				person.discard();
+				if (!player) {
+					foe.discard();
+				}
+			}
+			// Ordered guard blocks without wearing the weapon, and allied duel partners may still strike when permitted.
+			Mob a = armed(helper, EntityTypes.VILLAGER, new Vec3(4.5, 1, 2.5), 0, Style.SWORD);
+			Mob b = armed(helper, EntityTypes.VILLAGER, new Vec3(4.5, 1, 3.8), 180, Style.SWORD);
+			var board = helper.getLevel().getScoreboard();
+			var team = board.addPlayerTeam("cr8_ordered_team");
+			try {
+				board.addPlayerToTeam(a.getScoreboardName(), team);
+				board.addPlayerToTeam(b.getScoreboardName(), team);
+				check(helper, a.isAlliedTo(b), "same team");
+				ArmedHumanoids.person(b, a, false, (m, t) -> t == a);
+				run(helper, 15, a, b);
+				ArmedHumanoids.person(a, b, true, (m, t) -> t == b);
+				for (int i = 0; i < 12; i++) {
+					ArmedHumanoids.person(b, a, false, (m, t) -> t == a);
+					run(helper, 1, a, b);
+				}
+				check(helper, b.getHealth() == b.getMaxHealth() && Swing.of(a).recoil, "ordered person blocks allied partner");
+				check(helper, b.getMainHandItem().getDamageValue() == 0, "ordered block does not wear weapon");
+				done(helper, a, b);
+			} finally {
+				board.removePlayerTeam(team);
+				a.discard();
+				b.discard();
+			}
+		} finally {
+			ArmedHumanoids.testPeople = null;
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
 	/** The piglin's own brain and legs, from across the floor at a slant: it has to walk in to where its blade lands. */
 	@GameTest(environment = "jaymospowers-test:armed_piglins", maxTicks = 1200)
 	public void piglinsWalkInToHit(GameTestHelper helper) {

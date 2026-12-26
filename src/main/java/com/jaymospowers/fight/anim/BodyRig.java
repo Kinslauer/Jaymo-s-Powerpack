@@ -207,12 +207,18 @@ public final class BodyRig {
 	 * Call after {@link #apply}.
 	 */
 	public void blade(Vec3 feet, float bodyYaw, float scale, float edgeFrom, float edgeTo, Vec3[] out) {
+		blade(feet, bodyYaw, scale, edgeFrom, edgeTo, out, 1, 1);
+	}
+
+	public void blade(Vec3 feet, float bodyYaw, float scale, float edgeFrom, float edgeTo, Vec3[] out, float width, float height) {
 		float s = PLAYER_SCALE * scale;
 		Quaternionf turn = new Quaternionf().rotationY((180.0F - bodyYaw) * Mth.DEG_TO_RAD);
 		// model pixels to the renderer's frame: flipped on x and y, then lifted 1.501 blocks
 		Vector3f g = new Vector3f(-this.grip.x / 16.0F, -(this.grip.y / 16.0F - 1.501F), this.grip.z / 16.0F).mul(s).rotate(turn);
 		Vector3f d = new Vector3f(0, 0, -1).rotate(this.blade);
 		d.set(-d.x, -d.y, d.z).rotate(turn).normalize();
+		g.mul(width, height, width);
+		d.mul(width, height, width);
 		Vec3 hilt = feet.add(g.x, g.y, g.z);
 		out[0] = hilt.add(d.x * edgeFrom * scale, d.y * edgeFrom * scale, d.z * edgeFrom * scale);
 		out[1] = hilt.add(d.x * edgeTo * scale, d.y * edgeTo * scale, d.z * edgeTo * scale);

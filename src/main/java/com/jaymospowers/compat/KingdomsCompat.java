@@ -1,9 +1,13 @@
 package com.jaymospowers.compat;
 
 import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -14,20 +18,86 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
+	/** Kingdoms' rules for a fighter, looked up once as this is first used (each null without Kingdoms, or with one too old). */
+	private static final class Fight {
+		static final @Nullable MethodHandle DAMAGE = find("BetterCombatBridge", "damage", MethodType.methodType(float.class, Mob.class, LivingEntity.class, float.class));
+		static final @Nullable MethodHandle LANDED = find("BetterCombatBridge", "landed", MethodType.methodType(void.class, Mob.class, LivingEntity.class));
+		static final @Nullable MethodHandle BOUND = find("Captives", "bound", MethodType.methodType(boolean.class, Entity.class));
+		static final @Nullable MethodHandle STAGGERED = find("ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle WAITING = find("Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
+		static final @Nullable MethodHandle HOLDS_BACK = find("CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
 
-	public static boolean bound(Entity body) {
-		return LOADED && Boolean.TRUE.equals(call("Captives", "bound", new Class<?>[] {Entity.class}, false, body));
+		private static @Nullable MethodHandle find(String cls, String name, MethodType type) {
+			if (!LOADED) {
+				return null;
+			}
+			try {
+				return MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms." + cls), name, type);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				return null;
+			}
+		}
 	}
 
-	public static boolean cannotFight(net.minecraft.world.entity.Mob mob) {
-		if (!LOADED) {
+	/** What a person's stroke does to {@code target}: a friendly bout's own harm, else {@code damage} through Kingdoms' blow. */
+	public static float personDamage(Mob mob, LivingEntity target, float damage) {
+		if (Fight.DAMAGE == null) {
+			return damage;
+		}
+		try {
+			return (float) Fight.DAMAGE.invokeExact(mob, target, damage);
+		} catch (Throwable e) {
+			return damage;
+		}
+	}
+
+	/** A person's stroke has landed on {@code target}: what their rank does besides. */
+	public static void personHit(Mob mob, LivingEntity target) {
+		if (Fight.LANDED == null) {
+			return;
+		}
+		try {
+			Fight.LANDED.invokeExact(mob, target);
+		} catch (Throwable ignored) {
+			// the blow itself stands
+		}
+	}
+
+	public static boolean bound(Entity body) {
+		if (Fight.BOUND == null) {
 			return false;
 		}
-		Class<?>[] type = {net.minecraft.world.entity.Mob.class};
-		return bound(mob) || Boolean.TRUE.equals(call("ShieldSense", "staggered", type, false, mob))
-			|| Boolean.TRUE.equals(call("Turns", "waiting", type, false, mob))
-			|| Boolean.TRUE.equals(call("CreedTactics", "holdsBack",
-				new Class<?>[] {net.minecraft.world.entity.Mob.class, LivingEntity.class}, false, mob, mob.getTarget()));
+		try {
+			return (boolean) Fight.BOUND.invokeExact(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	public static boolean cannotFight(Mob mob) {
+		return bound(mob) || asks(Fight.STAGGERED, mob) || asks(Fight.WAITING, mob) || holdsBack(mob);
+	}
+
+	private static boolean asks(@Nullable MethodHandle question, Mob mob) {
+		if (question == null) {
+			return false;
+		}
+		try {
+			return (boolean) question.invokeExact(mob);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static boolean holdsBack(Mob mob) {
+		if (Fight.HOLDS_BACK == null) {
+			return false;
+		}
+		try {
+			return (boolean) Fight.HOLDS_BACK.invokeExact(mob, mob.getTarget());
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	/** Whether Kingdoms is in the pack. */

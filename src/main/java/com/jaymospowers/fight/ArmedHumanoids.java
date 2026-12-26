@@ -4,10 +4,12 @@ import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Wrestle;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tripped;
+import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
 import java.util.Map;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
@@ -16,18 +18,86 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.behavior.OneShot;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.item.ItemStack;
 
 /** Both goal and brain fighters keep vanilla pursuit, sight and cooldown. */
 public final class ArmedHumanoids {
-	static @org.jspecify.annotations.Nullable Boolean testEnabled, testArmed;
+	static @org.jspecify.annotations.Nullable Boolean testEnabled, testArmed, testPeople;
 	private static final double PLAYER_RANGE = 32, SWORD_START = 2.8, GUARD_EXTRA = 1.5;
-	/** The share of {@link #reach} a stroke covers from any side: a piglin walks in to here. */
+	/** The share of {@link #reach} a stroke covers from any side: a brain fighter walks in to here. */
 	private static final double SURE = 0.6;
 	private static final int WITHER_TICKS = 200;
+	/** How far a person turns to their foe in a tick of a stroke's wind-up (degrees). */
+	private static final float TURN = 20.0F;
+	/** How fast a person steps in, as MCA's guards walk at a foe. */
+	private static final float PERSON_WALK = 0.75F;
 	static final int REST = 8;
 	private static final Map<Mob, Integer> NEXT = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+	private record Order(java.lang.ref.WeakReference<LivingEntity> foe, java.util.function.BiPredicate<Mob, LivingEntity> permitted,
+		boolean targeted, int tick) {
+		boolean allows(Mob mob, LivingEntity target) {
+			return foe.get() == target && (!targeted || mob.getTarget() == target) && target.isAlive()
+				&& target.level() == mob.level() && !target.isRemoved()
+				&& !Downed.isDowned(target) && permitted.test(mob, target);
+		}
+	}
+
+	private static final Map<Mob, Order> ORDERS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+	public static boolean peopleEnabled() {
+		return testPeople != null ? testPeople : FightModules.ARMED_PEOPLE;
+	}
+
+	/** The caller owns pursuit and cadence. A scripted bout may deliberately clear the vanilla target. */
+	public static boolean person(Mob mob, LivingEntity target, boolean ready, java.util.function.BiPredicate<Mob, LivingEntity> permitted) {
+		if (!peopleNearby(mob)) {
+			return Swing.busy(mob) && ORDERS.containsKey(mob);
+		}
+		Order old = ORDERS.get(mob);
+		if (Swing.busy(mob)) {
+			if (old != null && old.foe.get() == target && old.allows(mob, target)) {
+				ORDERS.put(mob, new Order(old.foe, permitted, old.targeted, mob.tickCount));
+				fight(mob, target, false);
+				walkIn(mob, target);
+			} else if (old != null) {
+				release(mob);
+			}
+			return true;
+		}
+		Order order = new Order(new java.lang.ref.WeakReference<>(target), permitted, mob.getTarget() == target, mob.tickCount);
+		ORDERS.put(mob, order);
+		if (order.allows(mob, target)) {
+			fight(mob, target, ready);
+			walkIn(mob, target);
+		} else {
+			release(mob);
+		}
+		return true;
+	}
+
+	public static boolean peopleNearby(Mob mob) {
+		return peopleEnabled() && !mob.isBaby() && Style.of(mob.getMainHandItem()) != null
+			&& mob.level().hasNearbyAlivePlayer(mob.getX(), mob.getY(), mob.getZ(), PLAYER_RANGE);
+	}
+
+	static boolean ordered(Mob mob) {
+		return peopleEnabled() && ORDERS.containsKey(mob);
+	}
+
+	static boolean permitted(Mob mob, LivingEntity target) {
+		Order order = ORDERS.get(mob);
+		return order != null && order.allows(mob, target) && !disabled(mob);
+	}
+
+	static boolean interrupted(Mob mob, boolean guarding) {
+		Order order = ORDERS.get(mob);
+		LivingEntity target = order == null ? null : order.foe.get();
+		return target == null || !permitted(mob, target) || guarding && (mob.tickCount - order.tick > REST || !close(mob, target) || !peopleNearby(mob));
+	}
 
 	static boolean supported(Mob mob) {
 		var type = mob.getType();
@@ -38,14 +108,34 @@ public final class ArmedHumanoids {
 			|| type == EntityTypes.VINDICATOR || type == EntityTypes.PIGLIN || type == EntityTypes.PIGLIN_BRUTE;
 	}
 
-	/** One of these mobs, whose weapon doesn't wear and whose own target is always fair game. */
+	/** One of these mobs or ordered people, whose weapon doesn't wear and whose own target is always fair game. */
 	static boolean fighter(LivingEntity body) {
-		return body instanceof Mob mob && supported(mob);
+		return body instanceof Mob mob && (supported(mob) || ordered(mob));
 	}
 
 	/** Whether {@code mob} has a stroke under way (Kingdoms keeps its shield down till it's over). */
 	public static boolean striking(Mob mob) {
-		return supported(mob) && Swing.busy(mob);
+		return (supported(mob) || ordered(mob)) && Swing.busy(mob);
+	}
+
+	/** Weapon facts from the shared combat core for optional callers (such as Kingdoms). */
+	public static boolean weaponStyled(ItemStack stack) {
+		return Style.of(stack) != null;
+	}
+
+	public static boolean weaponTwoHanded(ItemStack stack) {
+		Style style = Style.of(stack);
+		return style != null && style.grip != BodyRig.Grip.ONE;
+	}
+
+	public static boolean weaponHeavy(ItemStack stack) {
+		Style style = Style.of(stack);
+		return style == Style.AXE || style == Style.MACE || style == Style.HAMMER || style == Style.GREATSWORD || style == Style.POLEARM;
+	}
+
+	public static double weaponReach(ItemStack stack) {
+		Style style = Style.of(stack);
+		return style == null ? 0.0 : reach(style, stack);
 	}
 
 	/** What a landed blow of {@code owner}'s does besides its damage, as its own attack in the game would. */
@@ -73,9 +163,13 @@ public final class ArmedHumanoids {
 	}
 
 	static double reach(Mob mob) {
-		Style style = Style.of(mob.getMainHandItem());
+		ItemStack held = mob.getMainHandItem();
+		return reach(Style.of(held), held);
+	}
+
+	private static double reach(Style style, ItemStack held) {
 		return style == null || style == Style.SWORD ? SWORD_START
-			: SWORD_START + style.edgeTo(mob.getMainHandItem()) - Style.SWORD.length - Style.REACH;
+			: SWORD_START + style.edgeTo(held) - Style.SWORD.length - Style.REACH;
 	}
 
 	static boolean close(Mob mob, LivingEntity target) {
@@ -83,12 +177,37 @@ public final class ArmedHumanoids {
 		return target.isAlive() && mob.distanceToSqr(target) <= range * range;
 	}
 
+	/** A person winding up squares to their foe, whatever their brain has them look at: the blade follows the body. */
+	static void face(Mob mob) {
+		Order order = ORDERS.get(mob);
+		LivingEntity target = order == null ? null : order.foe.get();
+		if (target == null || !peopleEnabled()) {
+			return;
+		}
+		double x = target.getX() - mob.getX(), z = target.getZ() - mob.getZ();
+		if (x * x + z * z < 1.0E-4) {
+			return;
+		}
+		float yaw = Mth.approachDegrees(mob.yBodyRot, (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F, TURN);
+		mob.setYRot(yaw);
+		mob.setYBodyRot(yaw);
+		mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+	}
+
+	/** Whether {@code mob} has no stroke under way and has rested from its last. */
+	public static boolean rested(Mob mob) {
+		return !Swing.busy(mob) && mob.tickCount >= NEXT.getOrDefault(mob, 0);
+	}
+
 	static void recovered(Mob mob) {
 		NEXT.put(mob, mob.tickCount + REST);
 	}
 
 	public static boolean fight(Mob mob, boolean ready) {
-		LivingEntity target = mob.getTarget();
+		return fight(mob, mob.getTarget(), ready);
+	}
+
+	private static boolean fight(Mob mob, LivingEntity target, boolean ready) {
 		if (target == null || !close(mob, target) || disabled(mob) || mob.isUsingItem()) {
 			release(mob);
 			return false;
@@ -109,12 +228,18 @@ public final class ArmedHumanoids {
 		Guard.drop(mob);
 	}
 
-	/** The game stops a piglin at its own melee range, further than a blade covers from most sides: it walks on in. */
+	/** Brain fighters stop at vanilla attack range, further than a blade covers from most sides: walk on in. */
 	private static void walkIn(Mob mob, LivingEntity target) {
+		if (target == null || disabled(mob) || mob.isPassenger()
+			|| !mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+			return;
+		}
 		double sure = reach(mob) * SURE;
-		if (target != null && !disabled(mob) && mob.isWithinMeleeAttackRange(target) && mob.distanceToSqr(target) > sure * sure
-			&& mob.getSensing().hasLineOfSight(target)) {
-			mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(target, false), 1.0F, 0));
+		if ((mob.isWithinMeleeAttackRange(target) || ordered(mob) && close(mob, target))
+			&& mob.distanceToSqr(target) > sure * sure && mob.getSensing().hasLineOfSight(target)) {
+			// (a person stops a step off: one who walks right onto the foe swings past them)
+			boolean person = ordered(mob);
+			mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(target, false), person ? PERSON_WALK : 1.0F, person ? 1 : 0));
 		}
 	}
 

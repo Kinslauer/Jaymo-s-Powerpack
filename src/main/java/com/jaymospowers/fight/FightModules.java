@@ -46,6 +46,7 @@ public final class FightModules {
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */
+	public static final boolean ARMED_PEOPLE = on("armed_people", "Nearby armed people use strokes and guards", false) && SWINGS;
 	public static final boolean ARMED_HUMANOIDS = on("armed_humanoids", "Adult vanilla humanoids use weapon strokes and close guard nearby", false) && SWINGS;
 	public static final boolean ZOMBIE_SWORDS = on("zombie_swords", "Adult zombies use sword strokes and middle guard nearby", false) && SWINGS;
 	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;

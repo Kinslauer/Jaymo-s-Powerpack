@@ -186,6 +186,11 @@ public class CordonFolk extends Monster {
 		if (!hit || !(target instanceof LivingEntity living)) {
 			return hit;
 		}
+		landed(level, living);
+		return hit;
+	}
+
+	void landed(ServerLevel level, LivingEntity living) {
 		switch (this.rank()) {
 			case STALKER -> AshRot.rot(living, this, STALK_ROT);
 			case ENFORCER -> bind(level, living, SEAL_TICKS);
@@ -196,7 +201,6 @@ public class CordonFolk extends Monster {
 			default -> {
 			}
 		}
-		return hit;
 	}
 
 	/** Binds {@code living}'s gift (powers and forms refused) for {@code ticks}; the bound player is told on the action bar. */

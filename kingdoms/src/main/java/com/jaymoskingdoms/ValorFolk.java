@@ -564,14 +564,21 @@ public final class ValorFolk {
 				// (Andy's Kingdom Come pick t1) a Valor teacher coaches you through the spar (Powers' Coaching)
 				PowersCompat.watchBlows(player, teacher, 40);
 			}
+			Valor.Data data = Valor.of(teacher);
+			float harm = SPAR_HARM + SPAR_HARM_PER_RANK * (data == null ? 0 : data.rank());
 			if (now >= s.nextBlow) {
-				s.nextBlow = now + SPAR_STRIKE_EVERY;
-				Valor.Data data = Valor.of(teacher);
-				float harm = SPAR_HARM + SPAR_HARM_PER_RANK * (data == null ? 0 : data.rank());
-				hit(level, teacher, player, harm);
+				if (hit(level, teacher, player, harm)) {
+					s.nextBlow = now + SPAR_STRIKE_EVERY;
+				}
 			} else {
-				teacher.getNavigation().moveTo(player, 1.0);
 				teacher.getLookControl().setLookAt(player);
+				if (BetterCombatBridge.nearby(teacher) && teacher.distanceTo(player) <= STRIKE_REACH) {
+					// (with Powers' strokes: near enough to strike, never on top of you, and guarding meanwhile)
+					teacher.getNavigation().stop();
+					BetterCombatBridge.fight(teacher, player, false, harm);
+				} else {
+					teacher.getNavigation().moveTo(player, 1.0);
+				}
 			}
 		}
 	}
@@ -611,7 +618,8 @@ public final class ValorFolk {
 			return;
 		}
 		mob.getNavigation().stop();
-		if (mob.tickCount % SPAR_STRIKE_EVERY == 0) {
+		// (with Powers' strokes, at their pace)
+		if (mob.tickCount % SPAR_STRIKE_EVERY == 0 || BetterCombatBridge.nearby(mob)) {
 			Valor.Data data = Valor.of(mob);
 			float harm = (float) Math.max(4.0, mob.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
 				? mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) : 4.0) + (data == null ? 0 : data.rank());
@@ -619,12 +627,18 @@ public final class ValorFolk {
 		}
 	}
 
-	private static void hit(ServerLevel level, PathfinderMob mob, LivingEntity foe, float harm) {
+	/** One blow. False if it's still to come: with Powers' strokes, one resting from the last or a step too far off. */
+	private static boolean hit(ServerLevel level, PathfinderMob mob, LivingEntity foe, float harm) {
 		if (mob.distanceTo(foe) > STRIKE_REACH) {
 			mob.getNavigation().moveTo(foe, 1.0);
-			return;
+			return true;
+		}
+		boolean was = PowersCompat.striking(mob);
+		if (BetterCombatBridge.fight(mob, foe, true, harm)) {
+			return !was && PowersCompat.striking(mob);
 		}
 		mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		foe.hurtServer(level, level.damageSources().mobAttack(mob), harm);
+		return true;
 	}
 }

@@ -374,6 +374,10 @@ public final class TrainingPartners {
 		return s != null && s.partner == a ? s : null;
 	}
 
+	static boolean active(Entity a, Entity b) {
+		return sessionOf(a, b) != null;
+	}
+
 	private static boolean justEnded(Entity a, Entity b) {
 		if (ENDED.isEmpty()) {
 			return false;
@@ -732,7 +736,7 @@ public final class TrainingPartners {
 			// (Andy's Kingdom Come pick t1) kept watching the whole session, so they coach your blows too, even just blocking
 			watch(player, mob);
 		}
-		boolean swinging = MobCombat.swinging(mob);
+		boolean swinging = MobCombat.swinging(mob) || PowersCompat.striking(mob);
 		if (mob.distanceTo(player) > REACH) {
 			if (!swinging) {
 				mob.getNavigation().moveTo(player, CLOSE_SPEED);
@@ -747,18 +751,23 @@ public final class TrainingPartners {
 		mob.setAggressive(true);
 		long now = level.getGameTime();
 		if (swinging || now < s.nextBlow) {
+			// (with Powers' strokes, stepping in and guarding between two)
+			BetterCombatBridge.fight(mob, player, false);
 			return;
 		}
 		watch(player, mob);
 		s.redCounted = false;
 		blow(level, mob, player);
-		if (MobCombat.swinging(mob)) {
+		if (MobCombat.swinging(mob) || PowersCompat.striking(mob)) {
 			s.nextBlow = now + MobCombat.swingTicks(mob);
 		}
 	}
 
 	/** {@code mob} throws one of its own blows at {@code player}: its weapon's move, else a plain blow (as any fight has it). */
 	private static void blow(ServerLevel level, Mob mob, ServerPlayer player) {
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, player, true)) {
+			return;
+		}
 		if (MobCombat.ENABLED) {
 			if (MobCombat.handles(mob)) {
 				MobCombat.attackTick(mob, player);

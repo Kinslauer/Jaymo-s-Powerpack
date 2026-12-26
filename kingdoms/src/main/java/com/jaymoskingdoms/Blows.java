@@ -116,10 +116,14 @@ public final class Blows {
 
 	// ---- what it holds ---------------------------------------------------------------------------------------------------
 
-	/** An axe, a great sword, a hammer or a mace: Better Combat's category if it knows the weapon, else the item's kind and name. */
+	/** An axe, a great sword, a hammer or a mace: Powers' core if it knows the weapon, else the item's kind and name. */
 	static boolean heavy(ItemStack weapon) {
 		if (weapon.isEmpty()) {
 			return false;
+		}
+		Boolean core = BetterCombatBridge.heavy(weapon);
+		if (core != null) {
+			return core;
 		}
 		String category = MobCombat.ENABLED ? BetterCombatBridge.category(weapon) : null;
 		if (category != null) {
@@ -128,14 +132,14 @@ public final class Blows {
 		return weapon.is(ItemTags.AXES) || weapon.is(Items.MACE) || named(weapon, HEAVY_NAMES);
 	}
 
-	/** Held in both hands: Better Combat's two-handed weapons, else a great sword, great axe, hammer or pole arm by name. */
+	/** Held in both hands: Powers' core if it knows the weapon, else a great sword, great axe, hammer or pole arm by name. */
 	static boolean twoHanded(ItemStack weapon) {
 		if (weapon.isEmpty()) {
 			return false;
 		}
-		MobCombat.Moves moves = MobCombat.ENABLED ? BetterCombatBridge.moves(weapon) : null;
-		if (moves != null) {
-			return moves.twoHanded();
+		Boolean core = BetterCombatBridge.twoHanded(weapon);
+		if (core != null) {
+			return core;
 		}
 		return named(weapon, TWO_HANDED_NAMES);
 	}
@@ -150,20 +154,20 @@ public final class Blows {
 		return false;
 	}
 
-	/** A real weapon: a sword, an axe, a spear, a mace or a trident, anything the game counts as one, or one Better Combat knows. */
+	/** A real weapon: a sword, an axe, a spear, a mace or a trident, anything the game counts as one, or one Powers' core knows. */
 	static boolean weapon(ItemStack held) {
 		if (held.isEmpty()) {
 			return false;
 		}
-		return Rearm.isMelee(held) || held.has(DataComponents.WEAPON) || MobCombat.ENABLED && BetterCombatBridge.moves(held) != null;
+		return Rearm.isMelee(held) || held.has(DataComponents.WEAPON) || BetterCombatBridge.styled(held);
 	}
 
-	/** Its weapon's reach (blocks, eyes to the foe's body): Better Combat's range, else the item's own attack range, else by kind. */
+	/** Its weapon's reach (blocks, eyes to the foe's body): Powers' core range, else the item's own attack range, else by kind. */
 	static double reach(Mob mob) {
 		ItemStack weapon = mob.getMainHandItem();
-		MobCombat.Moves moves = MobCombat.ENABLED ? BetterCombatBridge.moves(weapon) : null;
-		if (moves != null) {
-			return moves.reach();
+		double core = BetterCombatBridge.reach(weapon);
+		if (core > 0.0) {
+			return core;
 		}
 		AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
 		if (range != null && range.effectiveMaxRange(mob) > REACH_SHORT) {
@@ -185,15 +189,16 @@ public final class Blows {
 	}
 
 	/**
-	 * How far (blocks, eyes to the foe's body) its blow can really be struck from: where a Better Combat swing starts
-	 * ({@link MobCombat#START_REACH_SHARE} of the weapon's range), else the game's melee reach (its box grown by the item's own
-	 * attack range, or by the game's short reach).
+	 * How far (blocks, eyes to the foe's body) its blow can really be struck from: Powers' core strike reach when fighting on
+	 * it, else the game's melee reach (its box grown by the item's own attack range, or by the game's short reach).
 	 */
 	static double hitReach(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
-		MobCombat.Moves moves = MobCombat.ENABLED && MobCombat.handles(mob) ? BetterCombatBridge.moves(held) : null;
-		if (moves != null) {
-			return moves.reach() * MobCombat.START_REACH_SHARE;
+		if (PowersCompat.armedFighter(mob)) {
+			double core = BetterCombatBridge.reach(held);
+			if (core > 0.0) {
+				return core;
+			}
 		}
 		AttackRange range = held.get(DataComponents.ATTACK_RANGE);
 		return mob.getBbWidth() / 2.0 + (range != null ? range.effectiveMaxRange(mob) : GAME_REACH) + RisenBodies.reach(mob);

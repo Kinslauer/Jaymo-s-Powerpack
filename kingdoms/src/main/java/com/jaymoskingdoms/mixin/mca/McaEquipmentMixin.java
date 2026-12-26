@@ -44,6 +44,11 @@ abstract class McaEquipmentMixin {
 		at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
 	private boolean jaymoskingdoms$onDuty(java.util.function.Predicate<Object> condition, Object villager) {
 		boolean mca = condition.test(villager);
+		// (one whose watch ends in the middle of a bout on Powers' strokes keeps their gear on, and weapon in hand, till it's over)
+		if (villager instanceof VillagerEntityMCA dressed && com.jaymoskingdoms.BetterCombatBridge.fencing(dressed)
+			&& dressed.getBrain().hasMemoryValue(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.WEARS_ARMOR)) {
+			return true;
+		}
 		return villager instanceof VillagerEntityMCA v ? com.jaymoskingdoms.GuardDuty.wears(v, mca) : mca;
 	}
 

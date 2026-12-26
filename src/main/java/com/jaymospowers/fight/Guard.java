@@ -180,9 +180,10 @@ public final class Guard {
 			return;
 		}
 		for (Guard guard : new ArrayList<>(LIVE.values())) {
-			if (guard.held && guard.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob)
-				&& (ArmedHumanoids.disabled(mob) || mob.isUsingItem() || mob.getTarget() == null || !ArmedHumanoids.close(mob, mob.getTarget())
-					|| !ArmedHumanoids.nearby(mob))) {
+			if (guard.held && guard.owner instanceof net.minecraft.world.entity.Mob mob && (ArmedHumanoids.ordered(mob)
+				? mob.isUsingItem() || ArmedHumanoids.interrupted(mob, true)
+				: ArmedHumanoids.supported(mob) && (ArmedHumanoids.disabled(mob) || mob.isUsingItem() || mob.getTarget() == null
+					|| !ArmedHumanoids.close(mob, mob.getTarget()) || !ArmedHumanoids.nearby(mob)))) {
 				guard.held = false;
 			}
 			guard.tick();
@@ -304,7 +305,7 @@ public final class Guard {
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
 			this.owner.isPassenger(), false, style.grip, !this.owner.getOffhandItem().isEmpty());
 		Vec3[] line = new Vec3[2];
-		this.rig.blade(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), style.grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, style.grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
 			style.drawnLength(this.owner.getMainHandItem()), line);
 		return line;
 	}
@@ -404,6 +405,10 @@ public final class Guard {
 			return false;
 		}
 		Entity direct = source.getDirectEntity();
+		if (entity instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.ordered(mob)
+			&& (!(source.getEntity() instanceof LivingEntity attacker) || !ArmedHumanoids.permitted(mob, attacker))) {
+			return false;
+		}
 		Vec3 from, to;
 		double gap;
 		if (direct instanceof Projectile arrow) {

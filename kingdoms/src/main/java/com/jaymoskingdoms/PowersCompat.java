@@ -375,6 +375,9 @@ public final class PowersCompat {
 
 	/** Whether {@code mob} fights with Powers' weapon strokes just now. False without Powers, or with its switch off. */
 	public static boolean armedFighter(net.minecraft.world.entity.Mob mob) {
+		if (BetterCombatBridge.nearby(mob)) {
+			return true;
+		}
 		armedLookup();
 		try {
 			return armedNearby != null && (boolean)armedNearby.invokeExact(mob);

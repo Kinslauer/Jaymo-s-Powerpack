@@ -192,12 +192,17 @@ public final class NpcDodge {
 	 * {@code attacker}'s blow: the blow coming due now is that one, and goes by. Once for each roll.
 	 */
 	public static boolean dodged(LivingEntity target, LivingEntity attacker) {
-		State s = target instanceof Mob m ? STATES.get(m) : null;
-		if (s == null || s.rolledFrom != attacker || target.level().getGameTime() - s.rolledAt > DODGED_TICKS) {
+		if (!dodging(target, attacker)) {
 			return false;
 		}
-		s.rolledFrom = null;
+		STATES.get((Mob) target).rolledFrom = null;
 		return true;
+	}
+
+	/** {@link #dodged} without spending the roll: for a stroke under way, asked every tick. */
+	static boolean dodging(LivingEntity target, LivingEntity attacker) {
+		State s = target instanceof Mob m ? STATES.get(m) : null;
+		return s != null && s.rolledFrom == attacker && target.level().getGameTime() - s.rolledAt <= DODGED_TICKS;
 	}
 
 	// ---- the roll --------------------------------------------------------------------------------------------------------
