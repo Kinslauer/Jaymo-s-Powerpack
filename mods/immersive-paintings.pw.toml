@@ -1,0 +1,13 @@
+name = "Immersive Paintings"
+filename = "immersive_paintings-fabric-26.3-0.8.3.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/6txNkua3/versions/KzGBa3Tc/immersive_paintings-fabric-26.3-0.8.3.jar"
+hash-format = "sha512"
+hash = "9b56bdbd31c8f2f97d9d2b3ab20ad9ebbaf2a00f3ad51955f0639af2a15cda393f6b5cd0fb7e7ebd4b91b5bbefc767d70d54ec7aa87e8d7931d78c9feaa1ae67"
+
+[update]
+[update.modrinth]
+mod-id = "6txNkua3"
+version = "KzGBa3Tc"

@@ -1,0 +1,8 @@
+name = "YUNG's API"
+filename = "yungsapi-6.1.3+26.3.jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/yungsapi-6.1.3-26.3.jaymo.1-f7820452ca53.jar"
+hash-format = "sha256"
+hash = "6ba2c10ce0eec12e7fa12686cd33274160a6ef1748257520ec8b62befc91c538"

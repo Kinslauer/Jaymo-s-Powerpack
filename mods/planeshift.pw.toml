@@ -1,0 +1,8 @@
+name = "Planeshift"
+filename = "planeshift-1.1.1-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/planeshift-1.1.1-jaymo.1-13d4b119493f.jar"
+hash-format = "sha256"
+hash = "1417ed83256d382f67471f15a28d6f6157bb35ce6af2716a7e2a2c2817d92f52"
