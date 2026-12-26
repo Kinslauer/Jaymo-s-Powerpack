@@ -191,6 +191,10 @@ public final class Drifters {
 				v.discard();
 				continue;
 			}
+			if (RoadRonin.is(v)) {
+				// (a ronin of the roads has his own way of putting it: RoadRonin)
+				continue;
+			}
 			if (Adventurers.is(v)) {
 				// (in a tavern's company: they're talked to, they don't hawk themselves)
 				continue;
@@ -363,6 +367,7 @@ public final class Drifters {
 		// (one of a board band's, a named party's above all, leaves it for you: Bands, NamedParties)
 		NamedParties.hired(server.getServer(), v, sp);
 		Bands.leave(server.getServer(), v);
+		RoadRonin.hired(v);
 		PITCHED.remove(v.getUUID());
 		if (cost > 0) {
 			sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.drifter.hired", v.getName(), cost).withStyle(ChatFormatting.GRAY), true);

@@ -103,7 +103,8 @@ final class RideAlong {
 		}
 		Bands.Band b = Bands.of(who);
 		Bands.BandKind k = b == null ? null : b.kindOf();
-		if (k == null || k == Bands.BandKind.MONSTERS || k == Bands.BandKind.BANDITS || k == Bands.BandKind.NAMED || b.phase() != Bands.TRAVEL) {
+		if (k == null || k == Bands.BandKind.MONSTERS || k == Bands.BandKind.BANDITS || k == Bands.BandKind.HIGHWAYMEN
+			|| k == Bands.BandKind.RONIN || k == Bands.BandKind.NAMED || b.phase() != Bands.TRAVEL) {
 			return null;
 		}
 		Entity lead = lead(level, b);

@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>{@code guard}, {@code archer}: the home realm's, as its own are made ({@link Folk}, an MCA guard in his place where
  * MCA is in);</li>
+ * <li>{@code ronin}, {@code ronin_archer}: a masterless sword or bow for hire ({@link RoadRonin#make});</li>
+ * <li>{@code road_bandit}, {@code road_bandit_archer}: an outlaw of no camp ({@link Highwaymen#make});</li>
  * <li>{@code rider}: a guard who comes into the world in the saddle ({@link ClanPatrols#appeared});</li>
  * <li>{@code bandit}: one of the home camp's, masked ({@link IllagerSites#dress}), not counted in its roll;</li>
  * <li>{@code adventurer}: a drifter of a class and level ({@link Drifters}, {@link AdventurerClasses}), as the taverns'
@@ -51,9 +53,10 @@ final class BandKits {
 		}
 		// (on the same reckoning as Meetings.power gives one who's been made: 2, two for each step of fight skill, gear)
 		return switch (kind) {
-			case RIDER -> 8;
+			case RoadRonin.MAN -> 9;
+			case RIDER, RoadRonin.ARCHER -> 8;
 			case "guard", "archer", "adventurer" -> 6;
-			case "bandit", "hunter", "wolf" -> 4;
+			case "bandit", "hunter", "wolf", Highwaymen.MAN, Highwaymen.ARCHER -> 4;
 			case "cat" -> 5;
 			case "zombie", "skeleton", "hand" -> 3;
 			case "pilgrim", "trader", "carter", "envoy", "courier", "emigrant" -> 2;
@@ -78,6 +81,8 @@ final class BandKits {
 		Faction home = homeId >= 0 ? Factions.get(level.getServer(), homeId) : null;
 		return switch (kind) {
 			case "guard", "archer", RIDER -> home == null || home.fallen() ? null : folk(level, home, kind.equals("archer") ? Folk.ARCHER : Folk.GUARD, at, yaw);
+			case RoadRonin.MAN, RoadRonin.ARCHER -> McaCompat.LOADED ? RoadRonin.make(level, at, kind.equals(RoadRonin.ARCHER)) : null;
+			case Highwaymen.MAN, Highwaymen.ARCHER -> Highwaymen.make(level, at, kind.equals(Highwaymen.ARCHER));
 			case "carter" -> home == null || home.fallen() ? McaCompat.visitor(level, spot, null, false) : folk(level, home, Caravans.CARTER, at, yaw);
 			case "envoy", "courier", "emigrant", "elder" -> McaCompat.visitor(level, spot, null, false);
 			case "bandit" -> {
@@ -216,6 +221,8 @@ final class BandKits {
 					out.add("adventurer");
 				}
 			}
+			case RONIN -> out.addAll(RoadRonin.roll(random));
+			case HIGHWAYMEN -> out.addAll(Highwaymen.roll(random));
 			case NAMED -> {
 				// (founded with their own hands by NamedParties)
 			}

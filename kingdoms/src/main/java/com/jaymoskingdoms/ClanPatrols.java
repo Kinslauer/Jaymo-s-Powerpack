@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,11 +23,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,8 +40,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Meeting</b>: two clans' patrols that come within {@link #MEET} blocks and see each other go for each other, war or
  * no war; out of sight they fight it out on paper ({@link Meetings#hostile}). How they fight is every guard's fighting.</li>
  * <li><b>Lying in wait</b>: some patrols on foot that stop at a lonely spot on the road ({@link #lies}) don't stand about: each
- * finds {@link HidingSpots cover} by it, crouches and keeps still till the other clan's men, or a player their clan counts a foe,
- * come within {@link #SPRING}. Out of sight it gives them the first blow ({@link #FIRST_BLOW}).</li>
+ * finds cover by it and keeps still till the other clan's men, or a player their clan counts a foe, come near
+ * ({@link LyingInWait}).</li>
  * </ul>
  */
 final class ClanPatrols {
@@ -57,14 +53,10 @@ final class ClanPatrols {
 	static final double RANGE = 1500.0, TOWARD = 1.75;
 	/** Patrols of the two clans this near, in sight of each other, fight (blocks). */
 	static final double MEET = 24.0;
-	/** One stop in this many at a lonely spot is an ambush; how far off the road they hide (blocks, least and most). */
-	static final int LIE_ONE_IN = 2, HIDE_NEAR = 4, HIDE_FAR = 14;
-	/** They spring at a foe this near (blocks), or if one of them is struck. */
-	static final double SPRING = 9.0;
-	/** The share more those lying in wait throw into the first round of a fight nobody sees. */
-	static final double FIRST_BLOW = 1.5;
-	/** How often meetings are looked for, and the hidden kept still (ticks). */
-	static final int LOOK_EVERY = 20, HOLD_EVERY = 5;
+	/** One stop in this many at a lonely spot is an ambush. */
+	static final int LIE_ONE_IN = 2;
+	/** How often meetings are looked for (ticks). */
+	static final int LOOK_EVERY = 20;
 	/** The same two patrols shout at each other no more often than this (ticks); lines of each kind. */
 	static final long SHOUT_GAP = 2400L;
 	static final int LINES = 3;
@@ -73,14 +65,6 @@ final class ClanPatrols {
 	/** The goal key of a band told to lie in wait wherever it is (the test command's). */
 	static final String LIE = "lie_in_wait";
 
-	/** One lying in wait: whose band, and where. */
-	private record Hider(String band, BlockPos spot) {
-	}
-
-	/** Those lying in wait now. */
-	private static final Map<Mob, Hider> HIDING = new IdentityHashMap<>();
-	/** Bands that have sprung (or been found), and till when they won't hide again (game time). */
-	private static final Map<String, Long> SPRUNG = new HashMap<>();
 	/** Pairs of bands and when they last shouted. */
 	private static final Map<String, Long> SHOUTED = new HashMap<>();
 
@@ -90,8 +74,6 @@ final class ClanPatrols {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(ClanPatrols::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			HIDING.clear();
-			SPRUNG.clear();
 			SHOUTED.clear();
 		});
 		// (test hooks for gamemasters: a clan's riders, two clans' patrols meeting, or one lying in wait, by you now)
@@ -138,7 +120,7 @@ final class ClanPatrols {
 	/** (McaCompat.foe) Two clans' men on patrol: fair game to each other wherever they meet. */
 	static boolean foe(LivingEntity guard, LivingEntity target) {
 		if (!guard.hasAttached(Bands.BAND_OF) || !target.hasAttached(Bands.BAND_OF) || !(guard.level() instanceof ServerLevel level)
-			|| target instanceof Mob t && HIDING.containsKey(t)) {
+			|| LyingInWait.lying(target)) {
 			return false;
 		}
 		Bands.Band a = Bands.of(guard), b = Bands.of(target);
@@ -227,11 +209,7 @@ final class ClanPatrols {
 	// ---- every few ticks -------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
-		int t = server.getTickCount();
-		if (t % HOLD_EVERY == 2 && !HIDING.isEmpty()) {
-			hidden(Factions.level(server));
-		}
-		if (t % LOOK_EVERY == 11) {
+		if (server.getTickCount() % LOOK_EVERY == 11) {
 			meetings(server);
 		}
 	}
@@ -240,7 +218,6 @@ final class ClanPatrols {
 	private static void meetings(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
-		SPRUNG.values().removeIf(until -> now >= until);
 		SHOUTED.values().removeIf(at -> now - at > SHOUT_GAP);
 		List<Bands.Band> out = new ArrayList<>();
 		for (Bands.Band b : Bands.inWorld(server)) {
@@ -261,22 +238,15 @@ final class ClanPatrols {
 				if (!foes(server, a.home(), b.home()) || Board.flat(a.at(), b.at()) > MEET * 4.0) {
 					continue;
 				}
-				List<Mob> as = up(level, a), bs = up(level, b);
+				List<Mob> as = LyingInWait.up(level, a), bs = LyingInWait.up(level, b);
 				if (as.isEmpty() || bs.isEmpty() || !sight(as, bs)) {
 					continue;
 				}
-				clash(as, bs);
-				clash(bs, as);
+				LyingInWait.clash(as, bs);
+				LyingInWait.clash(bs, as);
 				shout(level, a, as, b, now, "meet");
 			}
 		}
-	}
-
-	/** Those of band {@code b} in the world who are on their feet and not lying in wait. */
-	private static List<Mob> up(ServerLevel level, Bands.Band b) {
-		List<Mob> out = Bands.here(level, b);
-		out.removeIf(m -> Downed.isDowned(m) || Captives.bound(m) || HIDING.containsKey(m));
-		return out;
 	}
 
 	private static boolean sight(List<Mob> as, List<Mob> bs) {
@@ -288,25 +258,6 @@ final class ClanPatrols {
 			}
 		}
 		return false;
-	}
-
-	/** Each of {@code us} with nobody to fight takes the nearest of {@code them}. */
-	private static void clash(List<Mob> us, List<? extends LivingEntity> them) {
-		for (Mob m : us) {
-			if (Comrades.target(m) != null || Comrades.busy(m)) {
-				continue;
-			}
-			LivingEntity foe = null;
-			for (LivingEntity e : them) {
-				if (m.canAttack(e) && (foe == null || m.distanceToSqr(e) < m.distanceToSqr(foe))) {
-					foe = e;
-				}
-			}
-			if (foe != null) {
-				m.setAggressive(true);
-				Comrades.aim(m, foe);
-			}
-		}
 	}
 
 	/** One of {@code us} shouts at band {@code them}, once a meeting. */
@@ -322,11 +273,6 @@ final class ClanPatrols {
 
 	// ---- lying in wait ---------------------------------------------------------------------------------------------------
 
-	/** {@code m} is lying in wait by a road: no guard's own eyes set him on anyone ({@link McaCompat#foe}). */
-	static boolean lying(Entity m) {
-		return !HIDING.isEmpty() && m instanceof Mob mob && HIDING.containsKey(mob);
-	}
-
 	/** Band {@code b}, a clan's on foot, has stopped somewhere lonely on the road to lie in wait there (decided once a stop, the same on paper and in the world). */
 	static boolean lies(MinecraftServer server, Bands.Band b) {
 		if (b.phase() != Bands.STAY || of(server, b) == null) {
@@ -341,7 +287,7 @@ final class ClanPatrols {
 			return true;
 		}
 		BoardPlaces.Place p = b.goalKey().isEmpty() ? null : BoardPlaces.get(server, b.goalKey());
-		if (p == null || p.dist(b.goal()) > HIDE_FAR) {
+		if (p == null || p.dist(b.goal()) > LyingInWait.HIDE_FAR) {
 			return false;
 		}
 		return switch (p.kind()) {
@@ -350,144 +296,38 @@ final class ClanPatrols {
 		};
 	}
 
-	/** What a side lying in wait throws into the first round of a fight on paper ({@link Meetings}). */
-	static double firstBlow(MinecraftServer server, Board.Unseen u) {
-		Bands.Band b = u.by().kind().equals("band") ? Bands.bands(server).get(u.id()) : null;
-		return b != null && lies(server, b) ? FIRST_BLOW : 1.0;
-	}
+	/** A clan patrol's ambush ({@link LyingInWait}): for the other clan's men on patrol, and a player its clan counts a foe. */
+	static final LyingInWait.Ambush AMBUSH = new LyingInWait.Ambush() {
+		@Override
+		public boolean lies(MinecraftServer server, Bands.Band b) {
+			return ClanPatrols.lies(server, b);
+		}
 
-	/** (Bands.live) Band {@code b}, staying where it is, lies in wait there: each of {@code here} to his cover. False if it only stops. */
-	static boolean lieInWait(ServerLevel level, Bands.Band b, List<Mob> here) {
-		if (SPRUNG.containsKey(b.id()) || !lies(level.getServer(), b)) {
-			return false;
-		}
-		List<BlockPos> taken = new ArrayList<>();
-		for (Hider h : HIDING.values()) {
-			if (h.band().equals(b.id())) {
-				taken.add(h.spot());
+		@Override
+		public boolean prey(ServerLevel level, Bands.Band b, LivingEntity e) {
+			if (e instanceof ServerPlayer p) {
+				return !p.isCreative() && !p.isSpectator() && !StoryHard.shackled(p) && Reputation.get(p, b.home()) <= Reputation.HOSTILE
+					&& !Careers.passes(p, b.home());
 			}
+			Bands.Band o = e.hasAttached(Bands.BAND_OF) ? Bands.of(e) : null;
+			return o != null && o.kindOf() == Bands.BandKind.PATROL && foes(level.getServer(), b.home(), o.home());
 		}
-		for (Mob m : here) {
-			if (HIDING.containsKey(m) || Downed.isDowned(m) || Captives.bound(m)) {
-				continue;
-			}
-			BlockPos spot = HidingSpots.find(level, b.goal(), HIDE_NEAR, HIDE_FAR, taken, level.getRandom());
-			if (spot == null) {
-				// (bare ground: he lies flat where he is)
-				spot = m.blockPosition();
-			}
-			taken.add(spot);
-			HIDING.put(m, new Hider(b.id(), spot));
-		}
-		return true;
-	}
 
-	/** The hidden: to their spots, down and still, till a foe comes near enough or their stop is over. */
-	private static void hidden(ServerLevel level) {
-		MinecraftServer server = level.getServer();
-		Map<String, List<Mob>> bands = new HashMap<>();
-		for (Map.Entry<Mob, Hider> e : new ArrayList<>(HIDING.entrySet())) {
-			Mob m = e.getKey();
-			if (!m.isAlive() || m.isRemoved() || Downed.isDowned(m) || Captives.bound(m) || !m.hasAttached(Bands.BAND_OF)) {
-				rise(m);
-			} else {
-				bands.computeIfAbsent(e.getValue().band(), id -> new ArrayList<>()).add(m);
+		@Override
+		public void sprang(ServerLevel level, Bands.Band b, List<Mob> us, LivingEntity foe) {
+			Bands.Band other = Bands.of(foe);
+			List<LivingEntity> them = new ArrayList<>(List.of(foe));
+			if (other != null) {
+				them.addAll(LyingInWait.up(level, other));
+			}
+			LyingInWait.clash(us, them);
+			if (other != null) {
+				shout(level, b, us, other, level.getGameTime(), "ambush");
+			} else if (foe instanceof ServerPlayer p) {
+				Callouts.say(us.getFirst(), "ambush", p, true, p.getDisplayName());
 			}
 		}
-		for (Map.Entry<String, List<Mob>> e : bands.entrySet()) {
-			Bands.Band b = Bands.bands(server).get(e.getKey());
-			List<Mob> us = e.getValue();
-			if (b == null || !lies(server, b)) {
-				us.forEach(ClanPatrols::rise);
-				continue;
-			}
-			LivingEntity foe = near(level, b, us);
-			if (foe != null) {
-				spring(level, b, us, foe);
-				continue;
-			}
-			for (Mob m : us) {
-				keep(level, m, HIDING.get(m).spot());
-			}
-		}
-	}
-
-	/** Whoever band {@code b}'s hidden {@code us} spring at now: one who struck them, or a foe within {@link #SPRING}. */
-	private static @Nullable LivingEntity near(ServerLevel level, Bands.Band b, List<Mob> us) {
-		for (Mob m : us) {
-			if (m.hurtTime > 0 && m.getLastHurtByMob() != null && m.canAttack(m.getLastHurtByMob())) {
-				return m.getLastHurtByMob();
-			}
-		}
-		for (Mob m : us) {
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, m.getBoundingBox().inflate(SPRING), x -> x != m && x.isAlive()
-				&& !Downed.isDowned(x) && prey(level.getServer(), b, x))) {
-				if (m.distanceToSqr(e) < SPRING * SPRING && m.canAttack(e)) {
-					return e;
-				}
-			}
-		}
-		return null;
-	}
-
-	/** Whom band {@code b} lies in wait for: the other clan's men on patrol, and a player its clan counts a foe. */
-	private static boolean prey(MinecraftServer server, Bands.Band b, LivingEntity e) {
-		if (e instanceof ServerPlayer p) {
-			return !p.isCreative() && !p.isSpectator() && !StoryHard.shackled(p) && Reputation.get(p, b.home()) <= Reputation.HOSTILE
-				&& !Careers.passes(p, b.home());
-		}
-		if (!e.hasAttached(Bands.BAND_OF) || e instanceof Mob m && HIDING.containsKey(m)) {
-			return false;
-		}
-		Bands.Band o = Bands.of(e);
-		return o != null && o.kindOf() == Bands.BandKind.PATROL && foes(server, b.home(), o.home());
-	}
-
-	private static void spring(ServerLevel level, Bands.Band b, List<Mob> us, LivingEntity foe) {
-		us.forEach(ClanPatrols::rise);
-		SPRUNG.put(b.id(), Math.max(b.until(), level.getGameTime() + LOOK_EVERY));
-		long now = level.getGameTime();
-		Bands.Band other = Bands.of(foe);
-		List<LivingEntity> them = new ArrayList<>(List.of(foe));
-		if (other != null) {
-			them.addAll(up(level, other));
-		}
-		clash(us, them);
-		if (other != null) {
-			shout(level, b, us, other, now, "ambush");
-		} else if (foe instanceof ServerPlayer p) {
-			Callouts.say(us.getFirst(), "ambush", p, true, p.getDisplayName());
-		}
-	}
-
-	/** {@code m} goes to his spot, or, there, keeps down and still. */
-	private static void keep(ServerLevel level, Mob m, BlockPos spot) {
-		if (Comrades.target(m) != null) {
-			Comrades.stand(m);
-		}
-		if (m.position().distanceTo(Vec3.atBottomCenterOf(spot)) > 1.6 && !m.isShiftKeyDown()) {
-			if (m instanceof Villager v) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, spot, 0.6F, 0);
-				if (!v.getNavigation().isDone() || v.getRandom().nextInt(40) != 0) {
-					return;
-				}
-				// (no way to it: he gets down where he is)
-			} else if (m.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1.0)) {
-				return;
-			}
-		}
-		m.setShiftKeyDown(true);
-		m.getNavigation().stop();
-		if (m.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
-			m.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-		}
-	}
-
-	private static void rise(Mob m) {
-		if (HIDING.remove(m) != null) {
-			m.setShiftKeyDown(false);
-		}
-	}
+	};
 
 	// ---- the test command --------------------------------------------------------------------------------------------------
 
