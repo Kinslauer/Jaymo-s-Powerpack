@@ -31240,3 +31240,7 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 - **Shields** in the realm's arms: a buckler for half the swordsmen, else a kingdom's heater, a fiefdom's kite and the militia's round shield. The Blossom lands keep theirs. A crossbowman has a pavese on his back and takes it in hand when he is shot at.
 - The new long and heavy weapons count as two-handed, so no shield goes with them.
 - Guards change at their next kit review. Tests: `RankArmsTests` (3). Not played.
+
+## 0.26.11 (2026-12-26): Shield-bearing monsters mind their shields in the new fighting (#4194)
+
+- With Powers' `armed_humanoids` or `zombie_swords` switch on, a monster with a shield still raises it between its strokes, and never in the middle of one. With both switches off nothing changes.
