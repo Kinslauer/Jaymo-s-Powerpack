@@ -19564,3 +19564,8 @@ Not tested in game.
 - Trips no longer need the way's length in fuel; the way's length still shows on the star map.
 - `PodSpace` (deep space's own coordinates now), `PodClimb`, `ZFighterPodTrip#beginArrival`, `ZFighterSpace#LIFTS`.
 - Built; not played.
+
+## 0.38.79 (2026-12-26): Solmeri don't throw the very moment a fight starts (#4209)
+
+- One in some dozens drew its arm back in the same instant it first kept off from you. They now always take at least a moment.
+- This also made a game test fail now and then.
