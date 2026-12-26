@@ -264,7 +264,7 @@ public final class ChargedPunch {
 
 	private static boolean able(LivingEntity user) {
 		return user.isAlive() && !user.isRemoved() && !user.isSpectator() && !user.isSleeping() && !Downed.isDowned(user) && !VioletBlow.reeling(user)
-			&& !SolmereArms.failing(user) && !Carry.isCarrying(user) && !Carry.isCarried(user) && !Boulders.holding(user);
+			&& !SolmereArms.failing(user) && !Carry.isCarrying(user) && !Carry.isCarried(user) && !Boulders.holding(user) && !NeckGrab.holding(user);
 	}
 
 	/** Which way {@code user} would throw it as they stand now. */

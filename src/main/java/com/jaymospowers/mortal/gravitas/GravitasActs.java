@@ -168,8 +168,8 @@ public final class GravitasActs {
 		if (now < live.ready[move.ordinal()] || live.holding != null || ChargedPunch.winding(user)) {
 			return false;
 		}
-		if (Boulders.holding(user) && move != GravitasMove.GRAB && move != GravitasMove.DASH && move != GravitasMove.SUPER_SPEED) {
-			// (both hands are full of it)
+		if ((Boulders.holding(user) || NeckGrab.holding(user)) && move != GravitasMove.GRAB && move != GravitasMove.DASH && move != GravitasMove.SUPER_SPEED) {
+			// (the hands are full)
 			return false;
 		}
 		boolean went = switch (move) {
@@ -360,6 +360,9 @@ public final class GravitasActs {
 		if (Boulders.holding(player)) {
 			return Boulders.hurl(player, strength);
 		}
+		if (NeckGrab.holding(player)) {
+			return NeckGrab.hurl(player, strength);
+		}
 		if (Carry.isCarrying(player)) {
 			return Carry.throwChosen(player);
 		}
@@ -371,6 +374,10 @@ public final class GravitasActs {
 		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || target.isPassenger() || target.isVehicle()
 			|| !Carry.armsFree(player)) {
 			return false;
+		}
+		if (NeckGrab.foe(player, target)) {
+			// (Andy's picks, 2026-12-26) somebody they're fighting goes by the neck; the arms are for friends and the downed
+			return NeckGrab.take(player, target);
 		}
 		Carry.takeUp(player, target);
 		boolean took = Carry.isCarrying(player);
@@ -775,7 +782,7 @@ public final class GravitasActs {
 	}
 
 	/** The blocks in {@code box} break, as far as {@code strength} goes. */
-	private static void breakBox(ServerLevel level, LivingEntity user, AABB box, float strength) {
+	static void breakBox(ServerLevel level, LivingEntity user, AABB box, float strength) {
 		if (!mayBreak(level, user)) {
 			return;
 		}

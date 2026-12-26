@@ -13,6 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 public record Hands(int doing, long since) {
 	/** Down for a piece of the ground and up over the head with it; and flinging it. */
 	public static final int BOULDER = 0, HURL = 1;
+	/** Somebody held out by the throat ({@link NeckGrab}): held, punched, thrown, ridden down and dragged along; and the one held. */
+	public static final int NECK = 2, NECK_PUNCH = 3, NECK_THROW = 4, NECK_DIVE = 5, NECK_DRAG = 6, CHOKED = 7;
 
 	private static final StreamCodec<ByteBuf, Hands> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Hands::doing, ByteBufCodecs.VAR_LONG, Hands::since, Hands::new);
 
