@@ -1,0 +1,17 @@
+-p net.minecraft.client.particle.SingleQuadParticle
+-p net.minecraft.client.particle.SingleQuadParticle$FacingCameraMode
+-p net.minecraft.world.entity.ai.goal.AvoidEntityGoal
+-p net.minecraft.world.entity.ai.goal.GoalSelector
+-p net.minecraft.world.entity.ai.goal.Goal
+-c net.minecraft.world.entity.animal.fish.AbstractFish
+-p net.minecraft.world.level.saveddata.WeatherData
+-p net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+-p net.minecraft.client.renderer.entity.state.EntityRenderState
+-c net.minecraft.client.renderer.entity.CodRenderer
+-c net.minecraft.client.renderer.entity.SalmonRenderer
+-p net.minecraft.server.level.ServerLevel
+-p net.minecraft.world.entity.Mob
+-p net.minecraft.world.entity.item.ItemEntity
+-p net.minecraft.world.entity.projectile.FishingHook
+-c net.minecraft.world.entity.animal.fish.WaterAnimal
+-c net.minecraft.world.entity.animal.fish.AbstractSchoolingFish
