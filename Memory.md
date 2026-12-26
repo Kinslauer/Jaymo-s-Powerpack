@@ -1872,3 +1872,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-10-fists-powers: Status changed from claimed to open.
 - 2026-12-26 cr-10-fists-powers: No work was visible for 30 minutes.
 - 2026-12-26 cr-10-fists-powers: Task was handed back to the queue.
+- 2026-12-26 cr-10-fists-powers: Fists merged, follow-up hits added, and timed links included.
+- 2026-12-26 cr-10-fists-powers: The plan orders bare guard, then styles, then kicks with one PR each.
+- 2026-12-26 cr-10-fists-powers: Powers' melee remains the next focus after the current sequence.
