@@ -34,4 +34,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
-- 2026-12-26 03:26 PR #4183 is merged into master; moved to Inbox/Done.
+- 2026-12-25 22:31 PR #4183 is merged into master; moved to Inbox/Done.
