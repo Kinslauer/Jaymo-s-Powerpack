@@ -56,6 +56,10 @@ public final class WrothProbe implements ModInitializer {
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		player.setGameMode(GameType.CREATIVE);
 		player.setNoGravity(true);
+		var gen = level.getChunkSource().getGenerator();
+		say("sea " + level.getSeaLevel() + " gen " + gen.getSeaLevel() + " base " + gen.getBaseHeight(0, 0, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState())
+			+ " ocean floor " + gen.getBaseHeight(0, 0, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()) + " real " + level.getChunk(0, 0).getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0)
+			+ " base at 352 288 " + gen.getBaseHeight(352, 288, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState()) + " " + gen);
 	}
 	private void go(BlockPos to) {
 		at = to;
