@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.HeavyBlood;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.Rested;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
@@ -151,6 +152,8 @@ public final class GravitasKit {
 		final long[] landed = new long[GravitasMove.all().length];
 		/** The slot each ability key went down on, so a release finds it though Sneak is let go first. */
 		final int[] down = {-1, -1, -1, -1};
+		/** The key a charged punch is held on, or -1. */
+		int punch = -1;
 
 		Pace() {
 			java.util.Arrays.fill(this.landed, Long.MIN_VALUE);
@@ -162,8 +165,22 @@ public final class GravitasKit {
 	private GravitasKit() {
 	}
 
+	/** Practice waits for the night's sleep ({@link Rested}): toward the next move, and each move's own strength; at most this much a day. */
+	private static final String WAITS_LEARN = "gravitas_learn", WAITS_MOVE = "gravitas_move";
+	static final float LEARN_A_DAY = 40.0F, MOVE_A_DAY = 25.0F;
+
 	public static void init() {
+		Rested.kind(WAITS_LEARN, LEARN_A_DAY, true, (player, due) -> {
+			Kit kit = of(player);
+			player.setAttached(KIT, new Kit(kit.points() + Math.round(due.getValue()), kit.skill(), kit.slots(), kit.lode()));
+			learn(player);
+		});
+		Rested.kind(WAITS_MOVE, MOVE_A_DAY, true, (player, due) -> stronger(player, GravitasMove.byId(due.getKey()), Math.round(due.getValue())));
 		GravitasActs.init();
+		ChargedPunch.init();
+		Pursuit.init();
+		Boulders.init();
+		NeckGrab.init();
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
@@ -242,6 +259,11 @@ public final class GravitasKit {
 		if (!down) {
 			int slot = pace.down[k];
 			pace.down[k] = -1;
+			if (pace.punch == k) {
+				pace.punch = -1;
+				punchLetGo(level, player, pace);
+				return;
+			}
 			LodeMove lode = of(player).lode(slot);
 			if (lode != null && lode.held) {
 				Lodestones.key(player, lode, false);
@@ -289,12 +311,32 @@ public final class GravitasKit {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (move == GravitasMove.SONIC_PUNCH && ChargedPunch.start(level, player, kit.strength(move) * grown(player))) {
+			// (Andy's picks, 2026-12-26) held, its key draws the arm back: nothing goes until it is let go
+			pace.punch = k;
+			return;
+		}
 		if (GravitasActs.use(level, player, move, kit.strength(move) * grown(player))) {
 			if (move != GravitasMove.SUPER_SPEED) {
 				player.sendOverlayMessage(name(move).copy().withStyle(ChatFormatting.GOLD));
 			}
 			used(player, pace, level.getGameTime());
 		}
+	}
+
+	/** Sonic Punch's key let go: the quick one if it was only tapped, else the punch as far as it was drawn back. */
+	private static void punchLetGo(ServerLevel level, ServerPlayer player, Pace pace) {
+		if (!ChargedPunch.winding(player)) {
+			return;
+		}
+		boolean charged = ChargedPunch.release(level, player);
+		if (!charged && !GravitasActs.use(level, player, GravitasMove.SONIC_PUNCH, strength(player, GravitasMove.SONIC_PUNCH))) {
+			return;
+		}
+		ChargedPunch.Wind wind = player.getAttached(ChargedPunch.WIND);
+		player.sendOverlayMessage((!charged ? name(GravitasMove.SONIC_PUNCH).copy() : wind != null && wind.stage() == 2 ? Component.translatable("gravitas.jaymospowers.seacarver")
+			: Component.translatable("gravitas.jaymospowers.charged_punch")).withStyle(ChatFormatting.GOLD));
+		used(player, pace, level.getGameTime());
 	}
 
 	public static Component name(GravitasMove move) {
@@ -454,19 +496,19 @@ public final class GravitasKit {
 		}
 	}
 
-	/** Practice: a move was used; one earned point, if the time allows it. */
+	/** Practice: a move was used; one earned point, if the time allows it, with the next night's sleep. */
 	private static void used(ServerPlayer player, Pace pace, long now) {
 		if (now - pace.used < USE_SPACING || pace.allowance <= 0) {
 			return;
 		}
 		pace.used = now;
 		pace.allowance--;
-		Kit kit = of(player);
-		player.setAttached(KIT, new Kit(kit.points() + 1, kit.skill(), kit.slots(), kit.lode()));
-		learn(player);
+		if (nextAny(player) != null) {
+			Rested.bank(player, WAITS_LEARN, 1.0F);
+		}
 	}
 
-	/** {@code move} was thrown; {@code landed}: it hit someone, and it grows a little stronger. */
+	/** {@code move} was thrown; {@code landed}: it hit someone, and it grows a little stronger with the next night's sleep. */
 	static void practised(ServerPlayer player, GravitasMove move, boolean landed) {
 		if (!landed) {
 			return;
@@ -477,15 +519,23 @@ public final class GravitasKit {
 			return;
 		}
 		pace.landed[move.ordinal()] = now;
+		if (of(player).skill().getOrDefault(move.id(), FULL) < FULL) {
+			Rested.bank(player, WAITS_MOVE + "/" + move.id(), 1.0F);
+		}
+	}
+
+	/** Slept on: {@code landings} more of {@code move} count. */
+	static void stronger(ServerPlayer player, @Nullable GravitasMove move, int landings) {
 		Kit kit = of(player);
-		Integer had = kit.skill().get(move.id());
-		if (had == null || had >= FULL) {
+		Integer had = move == null ? null : kit.skill().get(move.id());
+		if (had == null || had >= FULL || landings <= 0) {
 			return;
 		}
+		int now = Math.min(FULL, had + landings);
 		Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
-		skill.put(move.id(), had + 1);
+		skill.put(move.id(), now);
 		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), kit.slots(), kit.lode()));
-		if (had + 1 == FULL) {
+		if (now == FULL) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.full", name(move)).withStyle(ChatFormatting.GOLD));
 		}
 	}
