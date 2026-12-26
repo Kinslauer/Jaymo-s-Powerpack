@@ -1734,3 +1734,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-5-hit-feel-posture: Task status changed from new to running.
 - 2026-12-25 armour-loadouts-solmeri: Survey completed on 2026-12-26.
 - 2026-12-25 armour-loadouts-solmeri: Waiting on Andy's picks to finalize the loadouts.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 added contact effects, stagger, posture breaks, feather costs, heavy and violet rules, ragdolls, and attack buffering switches.
+- 2026-12-25 cr-5-hit-feel-posture: Built Kitchen from source and ran all 242 required game tests.
+- 2026-12-25 cr-5-hit-feel-posture: First-person feel, sound, low-end visuals, and Kitchen recovery remain unplayed.
+- 2026-12-25 armour-loadouts-solmeri: Andy saved the picks for Solmeri's arms and throwing, guards' armour, and weapons.
+- 2026-12-25 armour-loadouts-solmeri: The build process is split into three PRs covering specific loadouts.
+- 2026-12-25 armour-loadouts-solmeri: The sequence moves from Solmeri's gear to general armour, then to weapons and shields.
+- 2026-12-25 ck-4-land-blocks-animals: PR #4182 was merged into master.
+- 2026-12-25 ck-4-land-blocks-animals: The task moved to Inbox/Done status.
+- 2026-12-25 ck-5-places: PR #4183 was merged into master.
+- 2026-12-25 ck-5-places: The task status moved to Done.
+- 2026-12-25 cr-6-strings-within: Reserved codex-cr6-strings for CR-6 after CR-5 merges.
+- 2026-12-25 cr-6-strings-within: Keep the task blocked until that merge completes.
