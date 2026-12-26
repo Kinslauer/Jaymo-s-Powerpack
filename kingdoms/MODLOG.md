@@ -31369,3 +31369,23 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
   already, never two within 480 blocks.
 - One stripped by a flenser still sinks out of sight as before. A whale on the bottom can't be flensed or worked by whalers.
 - For testing, as an operator out at sea: `/kingdom sea fall` and `/kingdom sea bones`.
+
+## 0.26.26 (2026-12-26): Bait balls out at sea (#4230)
+
+- **Bait balls**: now and then, out on the open sea, some thirty herring, capelin or mackerel pack into a turning ball near
+  the top. Two or three tuna and a shark or two circle it and run through it by turns, gulls wheel over it and drop on it,
+  and the water boils. Each fish eaten makes the ball smaller; after a few minutes, or with few left, everyone scatters
+  (`seas/BaitBalls`).
+- Every fish in it is real: cast at its edge and one leaves the ball for your hook. At most two balls at once.
+- For testing, as an operator out at sea: `/kingdom sea baitball`.
+
+## 0.26.27 (2026-12-26): Fish breed, and fished-out water comes back slowly (#4230)
+
+- **Fry**: in spring, where three or more fish of a kind gather by kelp, seagrass or reeds, a brood of tiny ones hatches in
+  the plants. They keep in among them, grow for about six days, then go out as grown fish. At most fourteen in one stretch.
+- **Fished-out water**: each 64 by 64 stretch of water holds so many wild fish. Every fish a player lands or kills leaves
+  it with fewer, and no new ones appear past what it has left. Left alone it fills up again:
+  from half full to nine tenths in about two weeks of game days, from nearly empty in about a month, three times as fast in
+  spring. Fish put back, and broods hatched there, help it along.
+  Water nobody fishes is as full as before (`seas/Nursery`; Powers' fishing tells it of each fish landed or put back).
+- For testing, as an operator near fish: `/kingdom sea fry`.

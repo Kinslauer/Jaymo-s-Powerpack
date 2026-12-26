@@ -19729,3 +19729,8 @@ Andy's pick: big schools show as dark patches moving under the water.
   bare place on the rod and back (`fishing/TackleBox`, `TackleBoxMenu`, client `TackleBoxScreen`).
 - A bare hook takes bait from a tackle box you carry when there's none loose in your pack.
 - The tackle bench works as before.
+
+## 0.38.95 (2026-12-26): Landed fish leave their water with fewer (#4230)
+
+- Each fish landed is told to Kingdoms, whose waters can be fished down and come back slowly (`KingdomsCompat.fishStock`); one
+  put back counts the other way.
