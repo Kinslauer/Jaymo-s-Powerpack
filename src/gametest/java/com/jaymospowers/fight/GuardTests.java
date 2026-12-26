@@ -118,6 +118,7 @@ public final class GuardTests {
 
 	static ItemStack stack(final Style style) {
 		return switch (style) {
+			case FIST -> ItemStack.EMPTY;
 			case SWORD -> new ItemStack(Items.IRON_SWORD);
 			case AXE -> new ItemStack(Items.IRON_AXE);
 			case MACE -> new ItemStack(Items.MACE);
@@ -143,13 +144,13 @@ public final class GuardTests {
 		final StringBuilder table = new StringBuilder();
 		final ServerPlayer a = someone(helper);
 		final LivingEntity b = dummy(helper);
-		for (final Style mine : Style.values()) {
+		for (final Style mine : Style.WEAPONS) {
 			for (final GuardStance stance : GuardStance.values()) {
 				if (!stance.fits(mine)) {
 					continue;
 				}
 				final StringBuilder row = new StringBuilder();
-				for (final Style theirs : Style.values()) {
+				for (final Style theirs : Style.WEAPONS) {
 					row.append(' ');
 					for (final Move move : theirs.moves) {
 						ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(theirs));
@@ -961,7 +962,7 @@ public final class GuardTests {
 		try {
 			LivingEntity foe = dummy(helper);
 			foe.setHealth(foe.getMaxHealth());
-			for (Style style : Style.values()) {
+			for (Style style : Style.WEAPONS) {
 				Mob mob = armed(helper, EntityTypes.WITHER_SKELETON, new Vec3(4.5, 1, 2.5), 0, style);
 				mob.setTarget(foe);
 				ArmedHumanoids.testArmed = false;
@@ -1337,7 +1338,7 @@ public final class GuardTests {
 				int pair = i / 2;
 				boolean back = i % 2 != 0;
 				Mob body = armed(helper, kinds.get(i % kinds.size()), new Vec3(1 + pair % 6, 1, 1 + pair / 6 + (back ? 1.7 : 0)), back ? 180 : 0,
-					Style.values()[i % Style.values().length]);
+					Style.WEAPONS.get(i % Style.WEAPONS.size()));
 				body.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100000);
 				body.setHealth(body.getMaxHealth());
 				body.setPersistenceRequired();

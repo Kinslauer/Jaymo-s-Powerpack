@@ -195,7 +195,7 @@ public final class MonsterBlows {
 	private static boolean clash(LivingEntity foe, LivingEntity target, Vec3[][] path, float amount) {
 		Swing swing = FightModules.CLASHES ? Swing.of(target) : null;
 		if (swing == null || swing.state != Swing.State.ATTACK || swing.move == null || swing.last == null
-			|| !swing.move.live(target.tickCount - swing.start) || !BladeSweep.mayStrike(target, foe)) {
+			|| !swing.move.live(swing.elapsed()) || !BladeSweep.mayStrike(target, foe)) {
 			return false;
 		}
 		Vec3 at = Guard.meetsLimb(swing.last, path, CLASH_GAP);

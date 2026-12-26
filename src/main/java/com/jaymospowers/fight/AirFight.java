@@ -511,7 +511,8 @@ public final class AirFight {
 			return false;
 		}
 		float fallBonus = 1.0F + Mth.clamp((float) (dive.startY - player.getY()) * 0.2F, 0.0F, 1.0F);
-		ItemStack weapon = swing != null && !swing.weapon.isEmpty() ? swing.weapon : player.getMainHandItem();
+		ItemStack weapon = swing != null && swing.style == Style.FIST ? Fists.weapon(player)
+			: swing != null && !swing.weapon.isEmpty() ? swing.weapon : player.getMainHandItem();
 		Move plungeMove = swing != null ? swing.style.plunge : Style.GREATSWORD.plunge;
 		DamageSource source = player.damageSources().playerAttack(player);
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);

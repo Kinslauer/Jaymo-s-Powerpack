@@ -47,6 +47,7 @@ abstract class TendModelFeatureRendererMixin {
 		// and a ladder climber's knees
 		com.jaymospowers.client.body.BodyAnim.bendLimbs(submit.model(), submit.state());
 		// and a boxer's elbows
+		com.jaymospowers.client.fight.SwingPose.bendLimbs(submit.model(), submit.state());
 		// and the elbows of a Better Combat swing (the longsword trial's)
 		// and the dodge roll's tuck, knees to the chest (before the running knees: a roll's bends win)
 		com.jaymospowers.client.fight.EvadePose.bendLimbs(submit.model(), submit.state());

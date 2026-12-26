@@ -28,13 +28,20 @@ public final class BodyClips {
 		EQUIP, IDLE, WALK, SPRINT, CROUCH_IDLE, CROUCH_WALK, AIRBORNE,
 		GUARD_ENTER, GUARD_IDLE, GUARD_EXIT, GUARD_BASH,
 		ATTACK_01, ATTACK_02, ATTACK_03, RECOVERY_01, RECOVERY_02, RECOVERY_03,
-		AERIAL_ATTACK, AERIAL_ATTACK_COMBO, RISING_ATTACK, PLUNGE, PLUNGE_RECOVERY
+		AERIAL_ATTACK, AERIAL_ATTACK_COMBO, RISING_ATTACK, PLUNGE, PLUNGE_RECOVERY,
+		ATTACK_04, RECOVERY_04
 	}
 
 	// Model pixels and degrees. Positive yaw turns toward the main hand, positive lift points up.
 	public static final int TIME = 0, TWIST = 1, LEAN = 2, REACH_YAW = 3, REACH_LIFT = 4, REACH = 5;
 	public static final int BLADE_YAW = 6, BLADE_LIFT = 7, ROLL = 8, STRIDE = 9, BRACE = 10;
 	public static final int BANK = 11, HEAD_YAW = 12, HEAD_PITCH = 13, CHANNELS = 14;
+	/**
+	 * What some channels say for bare fists ({@link BodyRig.Grip#FISTS}). REACH_YAW, REACH_LIFT and REACH place the main fist
+	 * from its own shoulder and these three the off one, each fist's yaw positive away from the body's middle. ELBOWS says
+	 * whose elbow stands out to the side, as a hook's does: 0 the off arm's, 1 the main arm's, a half neither (both hang).
+	 */
+	public static final int OFF_YAW = BLADE_YAW, OFF_LIFT = BLADE_LIFT, OFF_REACH = ROLL, ELBOWS = BRACE;
 
 	private BodyClips() {
 	}

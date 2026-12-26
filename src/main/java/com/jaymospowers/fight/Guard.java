@@ -292,7 +292,8 @@ public final class Guard {
 		if (FightModules.shieldsOn() && Shields.hand(owner) != null && !(owner instanceof Player player && !FightMode.on(player)) && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUsingItem()) {
 			return true;
 		}
-		return owner instanceof Player player ? Swing.ready(player) : Swing.fights(owner.getMainHandItem());
+		// (a bare fist has no guard of its own yet)
+		return Swing.fights(owner.getMainHandItem()) && (!(owner instanceof Player player) || Swing.ready(player));
 	}
 
 	private void raise() {
@@ -682,10 +683,10 @@ public final class Guard {
 			if (guarded) {
 				return false;
 			}
-			int elapsed = swing.owner.tickCount - swing.start;
+			int since = swing.owner.tickCount - swing.start;
 			Vec3[] from = new Vec3[2], to = new Vec3[2];
-			swing.edge(Math.max(0, elapsed - 1), from);
-			swing.edge(elapsed, to);
+			swing.edge(swing.time(Math.max(0, since - 1)), from);
+			swing.edge(swing.time(since), to);
 			return face.meets(from, to) != null;
 		}
 		Way way = Way.of(entity, source);

@@ -100,7 +100,7 @@ final class Fencer {
 		}
 		Mind mind = mind(mob);
 		Swing swing = Swing.of(foe);
-		boolean stroke = swing != null && swing.state == Swing.State.ATTACK && swing.move != null && foe.tickCount - swing.start <= swing.move.liveTo();
+		boolean stroke = swing != null && swing.state == Swing.State.ATTACK && swing.move != null && swing.elapsed() <= swing.move.liveTo();
 		int began = stroke ? swing.start : MonsterBlows.began(foe);
 		if (began < 0 && !stroke || mob.distanceToSqr(foe) > MINDED * MINDED) {
 			mind.foe = -1;
@@ -139,7 +139,7 @@ final class Fencer {
 		Guard guard = Guard.of(mob);
 		List<Vec3[]> edges = swing == null ? null : Swing.preview(foe, swing.style, swing.weapon, swing.move, swing.running);
 		Vec3[][] limb = swing == null ? MonsterBlows.coming(foe, mob) : null;
-		mind.lands = swing == null ? MonsterBlows.lands(foe) : swing.start + swing.move.peak();
+		mind.lands = swing == null ? MonsterBlows.lands(foe) : swing.start + swing.real(swing.move.peak());
 		float best = Float.MAX_VALUE;
 		GuardStance pick = GuardStance.MIDDLE;
 		for (GuardStance stance : GuardStance.values()) {
@@ -156,7 +156,7 @@ final class Fencer {
 				best = score;
 				pick = stance;
 				if (swing != null) {
-					mind.lands = swing.start + swing.move.liveFrom() - 1 + met;
+					mind.lands = swing.start + swing.real(swing.move.liveFrom() - 1 + met);
 				}
 			}
 		}

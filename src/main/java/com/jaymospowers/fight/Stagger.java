@@ -45,6 +45,9 @@ final class Stagger {
 		if (!FightModules.STAGGER) {
 			return;
 		}
+		if (swing.style == Style.FIST && swing.beat > 0 && swing.beat < 4) {
+			return; // (a flurry that reeled its foe with every punch would never let them go: the last one does)
+		}
 		float weight = BladeSweep.power(swing);
 		int ticks = Math.clamp(Math.round(weight * 0.6F), 2, 10);
 		switch (part) {

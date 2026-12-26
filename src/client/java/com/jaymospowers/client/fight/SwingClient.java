@@ -2,6 +2,8 @@ package com.jaymospowers.client.fight;
 
 import com.jaymospowers.client.ScreenShake;
 import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.Fists;
+import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
 import com.jaymospowers.gear.Greatsword;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -56,22 +58,28 @@ public final class SwingClient {
 		});
 	}
 
-	/** Whether a click now is a swing on the new core. */
-	static boolean claims(Minecraft client) {
+	/** Whether a click now is a swing on the new core, a weapon's or a bare fist's. */
+	public static boolean claims(Minecraft client) {
 		LocalPlayer player = client.player;
-		return FightModules.SWINGS && player != null && client.gui.screen() == null && FightModeClient.active() && Swing.fights(player.getMainHandItem())
+		return FightModules.SWINGS && player != null && client.gui.screen() == null && FightModeClient.active() && Swing.armed(player)
 			&& !player.isUsingItem() && !player.isSpectator();
 	}
 
-	/** A left click: true if it was the new core's (and vanilla's attack is skipped). */
+	/** A left click with a weapon, or into a raised shield: true if it was the new core's (and vanilla's attack is skipped). */
 	public static boolean attack(Minecraft client) {
 		if (GuardClient.bashClaim(client)) {
 			ClientPlayNetworking.send(new Swing.Press(com.jaymospowers.fight.Strings.NONE));
 			return true;
 		}
-		if (!claims(client)) {
-			return false;
-		}
+		return claims(client) && Fists.style(client.player) != Style.FIST && press(client);
+	}
+
+	/** A left click with bare hands that nothing else took: true if it was a punch. */
+	public static boolean punch(Minecraft client) {
+		return claims(client) && Fists.style(client.player) == Style.FIST && press(client);
+	}
+
+	private static boolean press(Minecraft client) {
 		var keys = client.options;
 		int direction = com.jaymospowers.fight.Strings.direction(keys.keyUp.isDown(), keys.keyDown.isDown(), keys.keyLeft.isDown(), keys.keyRight.isDown());
 		ClientPlayNetworking.send(new Swing.Press(direction));

@@ -45,12 +45,20 @@ public enum Style {
 	SPEAR(Grip.HAFT, 1.45F, 0.5F, 0.6F, stroke(15, 8, 11, 2, 2, 1.0F, 0.0F, 0.8F), stroke(15, 8, 11, 2, 2, 1.0F, 0.0F, 0.8F),
 		stroke(18, 10, 13, 3, 1, 0.9F, -45.0F, 1.2F)),
 	POLEARM(Grip.HAFT, 1.45F, 0.4F, 0.9F, stroke(21, 12, 15, 3, 1, 1.0F, -60.0F, 1.2F), stroke(21, 12, 15, 3, 1, 1.0F, 60.0F, 1.2F),
-		stroke(23, 13, 16, 3, 1, 1.25F, 0.0F, 1.3F));
+		stroke(23, 13, 16, 3, 1, 1.25F, 0.0F, 1.3F)),
+	/**
+	 * Bare hands ({@link Fists}): the off hand's jab, the main hand's cross, the off hand's hook, the main hand's uppercut. Its
+	 * ticks are its clips' own; how long a punch really takes is {@link Fists#cycle}'s.
+	 */
+	FIST(Grip.FISTS, 0.0F, -0.3F, 0.25F, stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F),
+		stroke(7, 3, 4, 1, 1, 1.0F, 45.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F));
 
 	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
 	public static final float REACH = 0.4F;
-	/** How much further a spear's thrust carries (a rapier's and a quarterstaff's half as far), for the lunge behind it. */
+	/** How much further a spear's thrust or a punch carries (a rapier's and a quarterstaff's half as far), for the lunge behind it. */
 	public static final float LUNGE = 0.5F;
+	/** Every kind but the bare hand: those with a weapon to them. */
+	public static final java.util.List<Style> WEAPONS = java.util.Arrays.stream(values()).filter(style -> style != FIST).toList();
 	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
 
 	public final Grip grip;
@@ -69,14 +77,16 @@ public enum Style {
 		this.edgeFrom = edgeFrom;
 		this.drag = drag;
 		this.moves = new Move[strokes.length];
+		boolean fists = grip == Grip.FISTS;
 		for (int i = 0; i < strokes.length; i++) {
 			Stroke s = strokes[i];
-			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : Motion.ATTACK_03,
-				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : Motion.RECOVERY_03, s.duration, s.peak, s.recovery, s.before, s.after, s.damage,
-				s.angle, s.push);
+			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : i == 2 ? Motion.ATTACK_03 : Motion.ATTACK_04,
+				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : i == 2 ? Motion.RECOVERY_03 : Motion.RECOVERY_04, s.duration, s.peak, s.recovery,
+				s.before, s.after, s.damage, s.angle, s.push, fists && i % 2 == 0);
 		}
 		int n = strokes.length;
-		Stroke base = strokes[0];
+		// (a launch, an air blow and a plunge are thrown at a weapon's pace, a dagger's: only the string is a flurry)
+		Stroke base = fists ? stroke(12, 6, 8, 2, 2, 1.0F, 0.0F, 0.5F) : strokes[0];
 		boolean great = grip == Grip.HILT && base.duration == 28;
 		int rDur = great ? 26 : base.duration;
 		int rPeak = great ? 12 : base.peak;
@@ -85,10 +95,10 @@ public enum Style {
 		int aPeak = great ? 14 : base.peak + 1;
 		int a2Peak = great ? 15 : base.peak + 1;
 		int aRec = great ? 16 : base.recovery;
-		this.rising = new Move(n, Motion.RISING_ATTACK, Motion.RECOVERY_01, rDur, rPeak, rRec, base.before, base.after, 1.0F, 0.0F, 0.0F);
-		this.aerial = new Move(n + 1, Motion.AERIAL_ATTACK, Motion.RECOVERY_01, aDur, aPeak, aRec, base.before, base.after, 1.0F, -70.0F, 0.8F);
-		this.aerialCombo = new Move(n + 2, Motion.AERIAL_ATTACK_COMBO, Motion.RECOVERY_02, aDur, a2Peak, aRec, base.before, base.after, 1.15F, 70.0F, 0.8F);
-		this.plunge = new Move(n + 3, Motion.PLUNGE, Motion.PLUNGE_RECOVERY, 17, 11, 32, 0, 6, 1.2F, 0.0F, 0.9F);
+		this.rising = new Move(n, Motion.RISING_ATTACK, Motion.RECOVERY_01, rDur, rPeak, rRec, base.before, base.after, 1.0F, 0.0F, 0.0F, false);
+		this.aerial = new Move(n + 1, Motion.AERIAL_ATTACK, Motion.RECOVERY_01, aDur, aPeak, aRec, base.before, base.after, 1.0F, -70.0F, 0.8F, false);
+		this.aerialCombo = new Move(n + 2, Motion.AERIAL_ATTACK_COMBO, Motion.RECOVERY_02, aDur, a2Peak, aRec, base.before, base.after, 1.15F, 70.0F, 0.8F, fists);
+		this.plunge = new Move(n + 3, Motion.PLUNGE, Motion.PLUNGE_RECOVERY, 17, 11, 32, 0, 6, 1.2F, 0.0F, 0.9F, false);
 		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
 	}
 
@@ -123,7 +133,7 @@ public enum Style {
 		return move == this.aerial || move == this.aerialCombo;
 	}
 
-	/** The style {@code stack} fights in, or null if it isn't a weapon of the new core's (bare hands, fist gear, tools). */
+	/** The style {@code stack} fights in, or null if it isn't a weapon of the new core's (bare hands and fist gear: {@link Fists#style}; tools). */
 	public static @Nullable Style of(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return null;
@@ -161,7 +171,7 @@ public enum Style {
 
 	/** How far from the grip a blow of {@code stack} lands (blocks at a player's size). */
 	public float edgeTo(ItemStack stack) {
-		return drawnLength(stack) + REACH + (this == SPEAR ? LUNGE : this == RAPIER || this == STAFF ? LUNGE / 2 : 0.0F);
+		return drawnLength(stack) + REACH + (this == SPEAR || this == FIST ? LUNGE : this == RAPIER || this == STAFF ? LUNGE / 2 : 0.0F);
 	}
 
 	/** Each weapon's length as its model draws it in the hand (tools/weapon_lengths.py). */

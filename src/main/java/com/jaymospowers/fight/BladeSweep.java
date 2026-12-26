@@ -1,5 +1,6 @@
 package com.jaymospowers.fight;
 
+import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.LimbBoxes;
 import com.jaymospowers.gear.WeaponKind;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -73,14 +75,14 @@ final class BladeSweep {
 		Vec3[][][] edges = new Vec3[n][STEPS + 1][];
 		for (int i = 0; i < n; i++) {
 			Swing swing = striking.get(i);
-			int elapsed = swing.owner.tickCount - swing.start;
+			int since = swing.owner.tickCount - swing.start;
 			for (int k = 0; k <= STEPS; k++) {
 				if (k == 0 && swing.last != null) {
 					edges[i][0] = swing.last;
 					continue;
 				}
 				Vec3[] edge = new Vec3[2];
-				swing.edge(elapsed - 1 + k / (float) STEPS, edge);
+				swing.edge(swing.time(since - 1 + k / (float) STEPS), edge);
 				edges[i][k] = edge;
 			}
 		}
@@ -98,7 +100,7 @@ final class BladeSweep {
 					continue;
 				}
 				if (!FightModules.BLADE_HITS) {
-					if (k == STEPS && swing.owner.tickCount - swing.start == swing.move.peak()) {
+					if (k == STEPS && swing.struck.isEmpty() && swing.elapsed() >= swing.move.peak()) {
 						boxHits(swing);
 					}
 					continue;
@@ -242,7 +244,9 @@ final class BladeSweep {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 10, 0.05, 0.05, 0.05, 0.1);
 		Contact.wall(owner, at);
 		owner.level().playSound(null, pos, state.getSoundType().getHitSound(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.8F);
-		swing.sound(SoundEvents.ANVIL_HIT, 0.25F, 1.4F);
+		if (swing.style != Style.FIST) {
+			swing.sound(SoundEvents.ANVIL_HIT, 0.25F, 1.4F);
+		}
 		swing.recover(true);
 		return true;
 	}
@@ -282,13 +286,13 @@ final class BladeSweep {
 			return false;
 		}
 		Vec3[] before = edges[k];
-		int elapsed = swing.owner.tickCount - swing.start;
+		int since = swing.owner.tickCount - swing.start;
 		for (int j = k + 1; j <= STEPS * (1 + Guard.LENIENCE); j++) {
 			Vec3[] edge;
 			if (j <= STEPS) {
 				edge = edges[j];
 			} else {
-				float tick = elapsed - 1 + j / (float) STEPS;
+				float tick = swing.time(since - 1 + j / (float) STEPS);
 				if (tick > swing.move.duration()) {
 					return false;
 				}
@@ -396,7 +400,8 @@ final class BladeSweep {
 	private static void strike(Swing swing, LivingEntity target, int part, Vec3 at) {
 		LivingEntity owner = swing.owner;
 		ServerLevel level = (ServerLevel) owner.level();
-		ItemStack weapon = swing.weapon;
+		boolean fist = swing.style == Style.FIST;
+		ItemStack weapon = fist ? Fists.weapon(owner) : swing.weapon;
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
 		float damage = owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus;
@@ -405,6 +410,10 @@ final class BladeSweep {
 		}
 		if (!Float.isFinite(damage) || damage <= 0.0F) {
 			return;
+		}
+		if (fist && target.getLastDamageSource() != null && target.getLastDamageSource().getEntity() == owner) {
+			// the immunity your own last punch left never swallows the next
+			target.damageCooldownTime = 0;
 		}
 		float health = target.getHealth() + target.getAbsorptionAmount();
 		final float dealt = damage;
@@ -438,12 +447,14 @@ final class BladeSweep {
 		}
 		if (!swing.landed) {
 			swing.landed = true;
-			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon && !ArmedHumanoids.fighter(owner)) {
+			if (!weapon.isEmpty() && fist && BoxingGear.isGear(weapon)) {
+				weapon.hurtAndBreak(1, owner, InteractionHand.MAIN_HAND);
+			} else if (!weapon.isEmpty() && (fist || owner.getMainHandItem() == weapon) && !ArmedHumanoids.fighter(owner)) {
 				weapon.postHurtEnemy(target, owner);
 			}
 		}
 		if (FightModules.HIT_FEEL && owner instanceof ServerPlayer player) {
-			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus));
+			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus * (fist ? Fists.KICK : 1.0F)));
 		}
 	}
 

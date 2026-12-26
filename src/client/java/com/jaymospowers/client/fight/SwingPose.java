@@ -109,7 +109,8 @@ public final class SwingPose {
 		}
 		pose = pose.clone();
 		boolean armless = false;
-		if (own && !shielding) {
+		boolean fists = anim.style == com.jaymospowers.fight.Style.FIST; // (the rig itself brings your own fists into view)
+		if (own && !shielding && !fists) {
 			// your own hands carried a little higher, so the blade's path crosses the view
 			float guard = anim.guarding(tick);
 			armless = guard > 0.4F && anim.guard != null && GuardView.armless(anim.guard, anim.style.grip);
@@ -127,6 +128,7 @@ public final class SwingPose {
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.style.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
 		posed.ownView = own;
+		posed.rig.ownView = own && fists;
 		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
 		if (shielding) {
 			net.minecraft.world.InteractionHand sh = com.jaymospowers.fight.Shields.hand(player);
@@ -215,6 +217,20 @@ public final class SwingPose {
 		write(rig.leftLeg, leftLeg);
 		// (the hat, jacket, sleeves and trousers hang off these parts and follow them)
 		posed.ready = true;
+	}
+
+	/** The last thing before the model is drawn: a fist fighter's elbows, folded as the rig bent them (straight again after, {@code KneeBend}). */
+	public static void bendLimbs(Model<?> model, Object renderState) {
+		if (!(renderState instanceof HumanoidRenderState state) || !(model instanceof HumanoidModel<?> h)) {
+			return;
+		}
+		Posed posed = state.getData(KEY);
+		if (posed == null || !posed.ready || posed.hold != Grip.FISTS) {
+			return;
+		}
+		// (a shield's arm is straight: its pose came after the fists' and cleared the bend)
+		com.jaymospowers.client.KneeBend.bend(h.rightArm, -posed.rig.rightArm.bend, BodyRig.ELBOW, false);
+		com.jaymospowers.client.KneeBend.bend(h.leftArm, -posed.rig.leftArm.bend, BodyRig.ELBOW, false);
 	}
 
 	private static void read(ModelPart part, BodyRig.Part to) {
