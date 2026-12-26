@@ -289,7 +289,7 @@ public final class Guard {
 	}
 
 	private static boolean able(LivingEntity owner) {
-		if (FightModules.shieldsOn() && Shields.hand(owner) != null && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUsingItem()) {
+		if (FightModules.shieldsOn() && Shields.hand(owner) != null && !(owner instanceof Player player && !FightMode.on(player)) && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUsingItem()) {
 			return true;
 		}
 		return owner instanceof Player player ? Swing.ready(player) : Swing.fights(owner.getMainHandItem());
@@ -513,6 +513,9 @@ public final class Guard {
 			if (this.owner.level() instanceof ServerLevel level) {
 				level.broadcastEntityEvent(this.owner, com.jaymospowers.body.ShieldJolt.EVENT);
 			}
+			if (this.owner instanceof ServerPlayer player) {
+				com.jaymospowers.compat.KingdomsCompat.shieldTurned(player, attacker);
+			}
 		}
 		if (parry) {
 			this.parried = true;
@@ -566,46 +569,21 @@ public final class Guard {
 			&& (!(source.getEntity() instanceof LivingEntity attacker) || !ArmedHumanoids.permitted(mob, attacker))) {
 			return false;
 		}
-		Vec3 from, to;
-		Vec3[][] limb = null;
-		double gap;
-		if (direct instanceof Projectile arrow) {
-			Vec3 way = arrow.getDeltaMovement();
-			if (way.lengthSqr() < 1.0E-6) {
-				return false;
-			}
-			way = way.normalize();
-			from = arrow.position().subtract(way.scale(1.5));
-			to = arrow.position().add(way);
-			gap = ARROW_GAP;
-		} else if (direct instanceof LivingEntity foe && direct == source.getEntity() && (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
-			|| source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING) || source.is(DamageTypes.SPEAR))) {
-			if (foe instanceof Player player) {
-				from = player.getEyePosition();
-				to = from.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1));
-			} else if (MonsterBlows.on() && (limb = BlowLines.path(foe, entity)) != null && !Swing.fights(foe.getMainHandItem())) {
-				from = foe.position();
-				to = limb[1][1];
-			} else {
-				limb = null;
-				double tall = entity.getBbHeight();
-				from = foe.position().add(0.0, foe.getBbHeight() * STRIKE_HEIGHT, 0.0);
-				to = new Vec3(entity.getX(), entity.getY() + Mth.clamp(from.y - entity.getY(), tall * 0.15, tall * 0.95), entity.getZ());
-			}
-			gap = BLOW_GAP;
-		} else {
+		if (guard.shield && source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return false; // (a blast has no line: vanilla's front half takes it, vanillaMayBlock)
+		}
+		Way way = Way.of(entity, source);
+		if (way == null || way.behind(entity)) {
 			return false;
 		}
-		if (to.subtract(from).multiply(1.0, 0.0, 1.0).dot(Vec3.directionFromRotation(0.0F, entity.getYHeadRot())) >= 0.0) {
-			return false; // (from behind)
-		}
+		Vec3[][] limb = way.limb;
 		Vec3 at;
 		if (guard.shield) {
 			Shields.Face face = guard.shieldFace();
-			at = face == null ? null : limb == null ? face.clip(from, to) : face.meetsLimb(limb);
+			at = face == null ? null : way.meets(face);
 		} else {
-			Vec3[] line = guard.line(), blow = {from, to};
-			at = limb == null ? meets(line, blow, blow, gap) : meetsLimb(line, limb, gap);
+			Vec3[] line = guard.line(), blow = {way.from, way.to};
+			at = limb == null ? meets(line, blow, blow, way.gap) : meetsLimb(line, limb, way.gap);
 		}
 		if (at == null) {
 			return false;
@@ -622,6 +600,96 @@ public final class Guard {
 			guard.reel(attacker);
 		}
 		return true;
+	}
+
+	/** The line a blow that isn't the core's comes in along: a mob's limb, a fist from the eyes, an arrow's flight. */
+	private record Way(Vec3 from, Vec3 to, Vec3[] @Nullable [] limb, double gap) {
+		/** {@code source}'s way to {@code entity}, or null for one with no line of its own (a blast, a breath, a power's blow). */
+		static @Nullable Way of(LivingEntity entity, DamageSource source) {
+			Entity direct = source.getDirectEntity();
+			if (direct instanceof Projectile arrow) {
+				Vec3 way = arrow.getDeltaMovement();
+				if (way.lengthSqr() < 1.0E-6) {
+					return null;
+				}
+				way = way.normalize();
+				return new Way(arrow.position().subtract(way.scale(1.5)), arrow.position().add(way), null, ARROW_GAP);
+			}
+			if (!(direct instanceof LivingEntity foe) || direct != source.getEntity() || !(source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
+				|| source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING) || source.is(DamageTypes.SPEAR))) {
+				return null;
+			}
+			if (foe instanceof Player player) {
+				Vec3 eye = player.getEyePosition();
+				return new Way(eye, eye.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1)), null, BLOW_GAP);
+			}
+			Vec3[][] limb = MonsterBlows.on() ? BlowLines.path(foe, entity) : null;
+			if (limb != null && !Swing.fights(foe.getMainHandItem())) {
+				return new Way(foe.position(), limb[1][1], limb, BLOW_GAP);
+			}
+			double tall = entity.getBbHeight();
+			Vec3 from = foe.position().add(0.0, foe.getBbHeight() * STRIKE_HEIGHT, 0.0);
+			return new Way(from, new Vec3(entity.getX(), entity.getY() + Mth.clamp(from.y - entity.getY(), tall * 0.15, tall * 0.95), entity.getZ()), null, BLOW_GAP);
+		}
+
+		boolean behind(LivingEntity entity) {
+			return this.to.subtract(this.from).multiply(1.0, 0.0, 1.0).dot(Vec3.directionFromRotation(0.0F, entity.getYHeadRot())) >= 0.0;
+		}
+
+		@Nullable Vec3 meets(Shields.Face face) {
+			return this.limb == null ? face.clip(this.from, this.to) : face.meetsLimb(this.limb);
+		}
+	}
+
+	// ---------------------------------------------------------------- shields, as the rest of the game sees them
+
+	/** The hand whose shield {@code entity}'s guard holds up and ready, or null. The game is told it blocks with it (ShieldRaisedMixin). */
+	public static @Nullable InteractionHand shieldUp(LivingEntity entity) {
+		Guard guard = LIVE.isEmpty() || entity.level().isClientSide() ? null : active(entity);
+		return guard != null && guard.shieldKind() != null ? guard.shieldHand : null;
+	}
+
+	/** How long {@code entity}'s guard has been up (ticks), or 0. */
+	public static int upFor(LivingEntity entity) {
+		Guard guard = up(entity);
+		return guard == null ? 0 : entity.tickCount - guard.raised;
+	}
+
+	/** Something beat {@code entity}'s raised shield down (the game's own word for it: stop using the item). */
+	public static void beatenDown(LivingEntity entity) {
+		Guard guard = LIVE.isEmpty() || entity.level().isClientSide() ? null : up(entity);
+		if (guard != null && guard.shield) {
+			guard.lower();
+		}
+	}
+
+	/**
+	 * Whether vanilla's own block may have a blow that has got as far as {@code entity}'s raised shield. One with a line must
+	 * meet the shield's face: the guard has already met those it could ({@link #plain}), so any left went round it, and a
+	 * mob's shield, held up by use, is asked here. One with no line (a blast) is vanilla's to judge.
+	 */
+	public static boolean vanillaMayBlock(LivingEntity entity, DamageSource source) {
+		boolean guarded = shieldUp(entity) != null;
+		Shields.Face face = guarded ? null : Shields.used(entity);
+		if (!guarded && face == null) {
+			return true; // (not a shield in the hand: a suit's wall, a weapon's own block)
+		}
+		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return true;
+		}
+		Swing swing = BladeSweep.striking && source.getEntity() instanceof LivingEntity attacker ? Swing.of(attacker) : null;
+		if (swing != null && swing.move != null) {
+			if (guarded) {
+				return false;
+			}
+			int elapsed = swing.owner.tickCount - swing.start;
+			Vec3[] from = new Vec3[2], to = new Vec3[2];
+			swing.edge(Math.max(0, elapsed - 1), from);
+			swing.edge(elapsed, to);
+			return face.meets(from, to) != null;
+		}
+		Way way = Way.of(entity, source);
+		return way == null || !guarded && !way.behind(entity) && way.meets(face) != null;
 	}
 
 	// ---------------------------------------------------------------- telling the clients

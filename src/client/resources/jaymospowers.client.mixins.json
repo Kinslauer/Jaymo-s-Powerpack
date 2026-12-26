@@ -38,6 +38,7 @@
 		"ShieldFirstPersonMixin",
 		"ShieldJoltEventMixin",
 		"ShieldUsingItemMixin",
+		"ShieldLocalUseMixin",
 		"McaWinceBlinkMixin",
 		"ArrowPickScrollMixin",
 		"BrokenLegSprintMixin",

@@ -7,7 +7,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -93,13 +95,36 @@ public final class Shields {
 
 	/** Which hand holds a shield on {@code entity} (off hand preferred), or null if neither does. */
 	public static @Nullable InteractionHand hand(LivingEntity entity) {
-		if (isShield(entity.getOffhandItem())) {
+		if (usable(entity, entity.getOffhandItem())) {
 			return InteractionHand.OFF_HAND;
 		}
-		if (isShield(entity.getMainHandItem())) {
+		if (usable(entity, entity.getMainHandItem())) {
 			return InteractionHand.MAIN_HAND;
 		}
 		return null;
+	}
+
+	/** A shield that isn't knocked aside: a heavy blow puts it on a cooldown, and it can't come up till that's over. */
+	private static boolean usable(LivingEntity entity, ItemStack stack) {
+		return isShield(stack) && !(entity instanceof Player player && player.getCooldowns().isOnCooldown(stack));
+	}
+
+	/**
+	 * Whether {@code entity}'s own use of the item in {@code hand} would put a block up. A player's block is the guard key's
+	 * alone, so right click never raises one, in combat mode or out of it; what else the item does on right click stays.
+	 */
+	public static boolean keyOnly(LivingEntity entity, InteractionHand hand) {
+		if (!FightModules.shieldsOn() || !(entity instanceof Player)) {
+			return false;
+		}
+		ItemStack stack = entity.getItemInHand(hand);
+		return stack.has(DataComponents.BLOCKS_ATTACKS) && stack.getUseAnimation() == ItemUseAnimation.BLOCK;
+	}
+
+	/** The face of a shield {@code entity} holds up by using it, as mobs do, held in the middle; null if it isn't. */
+	static @Nullable Face used(LivingEntity entity) {
+		Kind kind = entity.isUsingItem() ? kind(entity.getUseItem()) : null;
+		return kind == null ? null : Face.of(entity, entity.getUsedItemHand(), kind, GuardStance.MIDDLE, GuardStance.MIDDLE, 1.0F);
 	}
 
 	/** The shield held by {@code entity}, or {@link ItemStack#EMPTY}. */

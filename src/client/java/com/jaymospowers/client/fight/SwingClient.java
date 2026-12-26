@@ -83,7 +83,7 @@ public final class SwingClient {
 		return claims(client) || GuardClient.bashClaim(client);
 	}
 
-	/** A right click: true if it picked up a dropped greatsword you were looking at, or raised your guard. */
+	/** A right click: true if it picked up a dropped greatsword you were looking at. The guard is the guard key's ({@link GuardKeyClient}). */
 	public static boolean use(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
@@ -91,7 +91,7 @@ public final class SwingClient {
 		}
 		ItemEntity item = aimed(client, player);
 		if (item == null) {
-			return GuardClient.use(client);
+			return false;
 		}
 		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
 		return true;

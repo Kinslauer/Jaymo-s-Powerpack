@@ -7,8 +7,6 @@ import com.jaymospowers.fight.Guard;
 import com.jaymospowers.fight.GuardStance;
 import com.jaymospowers.fight.Shields;
 import com.jaymospowers.fight.Style;
-import com.jaymospowers.fight.Swing;
-import com.jaymospowers.gear.shield.NetheriteShield;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -16,26 +14,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Your side of the guard ({@link Guard}): right click with a weapon in combat mode, or the guard key, holds it up; the
- * wheel, while it's held, steps through the guards the weapon has. It always comes up on the middle guard (Andy,
- * 2026-12-17: "whenever players raise guard with F, they take the middle stance"). Right click still talks to folk, opens
- * chests and doors, throws and draws what a weapon throws and draws, and raises a shield in the off hand; Sneak with it
- * leaves everything vanilla's.
+ * Your side of the guard ({@link Guard}): the guard key ({@link GuardKeyClient}), in combat mode, holds up your shield or
+ * your weapon; the wheel, while it's held, steps through the guards it has. It always comes up on the middle guard (Andy,
+ * 2026-12-17: "whenever players raise guard with F, they take the middle stance"). Right click raises nothing (Andy,
+ * 2026-12-26: "shields should only be raised when you block, and our block should be F"): it is all the held item's.
  */
 public final class GuardClient {
 	/**
@@ -45,7 +32,7 @@ public final class GuardClient {
 	 */
 	static final int STEP_COOLDOWN = 6, FORM_AFTER = 10, FRESH_SCROLL = 4;
 
-	private static boolean held, clicked, shielding;
+	private static boolean held, shielding;
 	private static @Nullable InteractionHand shieldHand;
 	private static GuardStance stance = GuardStance.MIDDLE;
 	private static double wheel;
@@ -60,7 +47,7 @@ public final class GuardClient {
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(GuardClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			held = clicked = shielding = false;
+			held = shielding = false;
 			shieldHand = null;
 			MobSwingPose.clear();
 		});
@@ -115,7 +102,7 @@ public final class GuardClient {
 			return null;
 		}
 		LocalPlayer player = client.player;
-		return player != null && player.isAlive() && client.gui.screen() == null && !player.isSpectator() && !player.isUsingItem()
+		return player != null && player.isAlive() && client.gui.screen() == null && FightModeClient.active() && !player.isSpectator() && !player.isUsingItem()
 			? Shields.hand(player) : null;
 	}
 
@@ -129,10 +116,7 @@ public final class GuardClient {
 		now++;
 		InteractionHand sh = shield(client);
 		Style style = sh == null ? style(client) : null;
-		if (!client.options.keyUse.isDown()) {
-			clicked = false;
-		}
-		boolean want = (sh != null || style != null) && (clicked || GuardKeyClient.down());
+		boolean want = (sh != null || style != null) && GuardKeyClient.down();
 		boolean wantShield = want && sh != null;
 		if (want == held && wantShield == shielding && (!wantShield || sh == shieldHand)
 			&& (!held || (wantShield ? Shields.fits(stance) : style != null && stance.fits(style)))) {
@@ -154,56 +138,6 @@ public final class GuardClient {
 		ClientPlayNetworking.send(new Guard.Hold(held, (byte) stance.ordinal()));
 		// drawn at once, not a round trip later; the server's word on it follows
 		SwingAnim.predictGuard(client.player, held ? stance : null, shielding);
-	}
-
-	/** A right click: true if it raises the guard or shield (and nothing else is done with it). */
-	static boolean use(Minecraft client) {
-		if (!FightModules.GUARD || client.player == null || client.player.isShiftKeyDown()) {
-			return false;
-		}
-		LocalPlayer player = client.player;
-		InteractionHand sh = shield(client);
-		if (sh != null) {
-			if (clicked) {
-				return true;
-			}
-			ItemUseAnimation mainUse = player.getMainHandItem().getUseAnimation();
-			if (sh == InteractionHand.OFF_HAND && mainUse != ItemUseAnimation.NONE && mainUse != ItemUseAnimation.BLOCK || busy(client, client.hitResult)) {
-				return false;
-			}
-			clicked = true;
-			return true;
-		}
-		if (style(client) == null) {
-			return false;
-		}
-		if (clicked) {
-			return true;
-		}
-		ItemStack weapon = player.getMainHandItem();
-		ItemUseAnimation own = weapon.getUseAnimation();
-		ItemStack off = player.getOffhandItem();
-		if (own != ItemUseAnimation.NONE && own != ItemUseAnimation.BLOCK || NetheriteShield.isShield(off) && !Swing.fights(off) || busy(client, client.hitResult)) {
-			return false;
-		}
-		clicked = true;
-		return true;
-	}
-
-	/** Whether a right click on what you look at does something of its own: folk to talk to, a chest, a door, a lever. */
-	private static boolean busy(Minecraft client, @Nullable HitResult hit) {
-		if (hit instanceof EntityHitResult at && hit.getType() == HitResult.Type.ENTITY) {
-			return !(at.getEntity() instanceof Enemy) && !(at.getEntity() instanceof Player) && !(at.getEntity() instanceof Mob mob && mob.isAggressive());
-		}
-		if (hit instanceof BlockHitResult at && hit.getType() == HitResult.Type.BLOCK && client.level != null) {
-			BlockState state = client.level.getBlockState(at.getBlockPos());
-			if (state.is(com.jaymospowers.core.within.WithinRack.RACK)) {
-				return true;
-			}
-			return state.getMenuProvider(client.level, at.getBlockPos()) != null || state.hasBlockEntity() || state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS)
-				|| state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.BUTTONS) || state.is(BlockTags.BEDS) || state.getBlock() instanceof LeverBlock;
-		}
-		return false;
 	}
 
 	/** The wheel turned: true if your raised guard took it. */

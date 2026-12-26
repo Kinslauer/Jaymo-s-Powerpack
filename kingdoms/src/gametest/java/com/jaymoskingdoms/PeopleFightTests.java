@@ -725,11 +725,13 @@ public final class PeopleFightTests {
 			this.turned = Math.max(this.turned, turnedNow);
 			// (one blow of the drill, after the second parry, is taken unguarded: it stings, and no more)
 			if (parry && (this.turned < 2 || this.hits > 0)) {
-				if (!this.player.isUsingItem()) {
-					this.player.startUsingItem(InteractionHand.OFF_HAND);
+				// (a player's shield is the guard key's, which works in combat mode)
+				setCombatMode(this.player, true);
+				if (!guardUp(this.player)) {
+					guardHold(this.player, true);
 				}
-			} else if (this.player.isUsingItem()) {
-				this.player.stopUsingItem();
+			} else if (guardUp(this.player)) {
+				guardHold(this.player, false);
 			}
 			boolean striking = swingBusy(this.partner);
 			if (striking && !this.busy) {

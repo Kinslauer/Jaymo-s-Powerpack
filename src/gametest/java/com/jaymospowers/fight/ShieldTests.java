@@ -250,6 +250,124 @@ public final class ShieldTests {
 		helper.succeed();
 	}
 
+	/** Right click never raises a shield, standing or sneaking, in combat mode or out of it, and leaves the click for the other hand. */
+	@GameTest
+	public void onlyTheGuardKeyRaisesAShield(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = ready(helper, someone(helper), new Vec3(4.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY);
+		a.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+		for (boolean fighting : new boolean[] {true, false}) {
+			for (boolean sneaking : new boolean[] {false, true}) {
+				a.setAttached(FightMode.MODE, fighting);
+				a.setShiftKeyDown(sneaking);
+				boolean took = a.getOffhandItem().use(helper.getLevel(), a, InteractionHand.OFF_HAND).consumesAction();
+				check(helper, !took && !a.isUsingItem(), "right click passes a shield by: fighting=%s sneaking=%s", fighting, sneaking);
+				a.startUsingItem(InteractionHand.OFF_HAND);
+				check(helper, !a.isUsingItem(), "nor does an item's own use raise one");
+				Guard.hold(a, true, GuardStance.MIDDLE);
+				run(helper, Shields.Kind.TOWER.raiseTicks + 2, a);
+				check(helper, Guard.shielding(a) == fighting && a.isBlocking() == fighting, "the guard key does, in combat mode: fighting=%s sneaking=%s", fighting, sneaking);
+				done(helper, a);
+			}
+		}
+		a.setShiftKeyDown(false);
+		helper.succeed();
+	}
+
+	/** Perks, bosses and shield breakers ask the game who blocks with what: a shield on the guard key answers as one in use did. */
+	@GameTest
+	public void theGameSeesARaisedShield(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = ready(helper, someone(helper), new Vec3(4.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY);
+		ItemStack shield = new ItemStack(Items.SHIELD);
+		a.setItemInHand(InteractionHand.OFF_HAND, shield);
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 2, a);
+		check(helper, !a.isBlocking(), "not while it's still coming up");
+		run(helper, 8, a);
+		check(helper, a.isBlocking() && a.getItemBlockingWith() == shield && a.getUseItem() == shield && a.getUsedItemHand() == InteractionHand.OFF_HAND
+			&& a.getTicksUsingItem() >= Shields.Kind.TOWER.raiseTicks, "blocks with the shield in that hand");
+		a.getCooldowns().addCooldown(shield, 100);
+		a.stopUsingItem();
+		check(helper, !a.isBlocking(), "a shield breaker beats it down");
+		run(helper, 10, a);
+		check(helper, !Guard.shielding(a) && !a.isBlocking(), "and it stays down while it's knocked aside");
+		done(helper, a);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRaisedShieldTakesABlastFromTheFront(GameTestHelper helper) {
+		floor(helper);
+		for (boolean front : new boolean[] {true, false}) {
+			LivingEntity b = dummy(helper);
+			stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
+			ItemStack shield = new ItemStack(Items.SHIELD);
+			equipShield(b, shield);
+			Mob creeper = helper.spawn(EntityTypes.CREEPER, new Vec3(4.5, 1.0, front ? 2.0 : 6.2), EntitySpawnReason.MOB_SUMMONED);
+			creeper.setNoAi(true);
+			Guard.hold(b, true, GuardStance.MIDDLE);
+			run(helper, 20, b);
+			b.hurtServer((ServerLevel) b.level(), b.damageSources().explosion(creeper, creeper), 10.0F);
+			boolean blocked = b.getHealth() == b.getMaxHealth();
+			boolean worn = shield.getDamageValue() > 0;
+			creeper.discard();
+			done(helper, b);
+			b.discard();
+			check(helper, blocked == front && worn == front, "a blast from the front is taken on the shield: front=%s blocked=%s worn=%s", front, blocked, worn);
+		}
+		helper.succeed();
+	}
+
+	/** Kingdoms' folk and the downed raise a shield by using it, as vanilla does: it stops what meets its face too, and only that. */
+	@GameTest
+	public void aMobsShieldInUseStopsWhatMeetsItsFace(GameTestHelper helper) {
+		floor(helper);
+		double vz = helper.absoluteVec(new Vec3(0, 0, 1)).z > helper.absoluteVec(Vec3.ZERO).z ? 2.0 : -2.0;
+		for (boolean chest : new boolean[] {true, false}) {
+			Mob mob = shieldMob(helper);
+			Arrow arrow = helper.spawn(EntityTypes.ARROW, new Vec3(4.5, chest ? 2.2 : 1.2, 3.6), EntitySpawnReason.MOB_SUMMONED);
+			arrow.setDeltaMovement(0.0, 0.0, vz);
+			float whole = mob.getHealth();
+			mob.hurtServer((ServerLevel) mob.level(), mob.damageSources().arrow(arrow, null), 3.0F);
+			boolean blocked = mob.getHealth() == whole;
+			arrow.discard();
+			mob.discard();
+			check(helper, blocked == chest, "an arrow at the chest meets the shield, one at the shins goes under: chest=%s blocked=%s", chest, blocked);
+		}
+		ServerPlayer a = someone(helper);
+		for (boolean raised : new boolean[] {true, false}) {
+			Mob mob = shieldMob(helper);
+			if (!raised) {
+				mob.stopUsingItem();
+			}
+			ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(Style.SWORD));
+			float whole = mob.getHealth();
+			Swing.press(a);
+			run(helper, Swing.of(a).move.duration(), a);
+			boolean blocked = mob.getHealth() == whole;
+			done(helper, a);
+			mob.discard();
+			check(helper, blocked == raised, "a sword stroke at the chest: raised=%s blocked=%s", raised, blocked);
+		}
+		helper.succeed();
+	}
+
+	/** A mob facing the striker with a vanilla shield up long enough to block. */
+	private static Mob shieldMob(GameTestHelper helper) {
+		Mob mob = helper.spawn(EntityTypes.HUSK, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		mob.setNoAi(true);
+		stand(helper, mob, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
+		mob.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+		mob.startUsingItem(InteractionHand.OFF_HAND);
+		for (int i = 0; i < 10; i++) {
+			mob.tick();
+		}
+		stand(helper, mob, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
+		check(helper, mob.isBlocking(), "the mob's shield is up");
+		return mob;
+	}
+
 	@GameTest
 	public void shieldModuleOffLeavesShieldsToVanilla(GameTestHelper helper) {
 		floor(helper);
