@@ -165,7 +165,7 @@ public final class Blows {
 	/** Its weapon's reach (blocks, eyes to the foe's body): Powers' core range, else the item's own attack range, else by kind. */
 	static double reach(Mob mob) {
 		ItemStack weapon = mob.getMainHandItem();
-		double core = BetterCombatBridge.reach(weapon);
+		double core = BetterCombatBridge.reach(mob, weapon);
 		if (core > 0.0) {
 			return core;
 		}
@@ -195,7 +195,7 @@ public final class Blows {
 	static double hitReach(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
 		if (PowersCompat.armedFighter(mob)) {
-			double core = BetterCombatBridge.reach(held);
+			double core = BetterCombatBridge.reach(mob, held);
 			if (core > 0.0) {
 				return core;
 			}

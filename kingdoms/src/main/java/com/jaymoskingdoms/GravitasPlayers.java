@@ -334,6 +334,23 @@ public final class GravitasPlayers {
 		}
 	}
 
+	/**
+	 * (From {@link TestUnlocks}) {@code player}'s gold as far up as it may ever go for them, any setback over, quietly, and their wings
+	 * grown ({@link SolmeriFlight#unlockAll}). One the scourge burnt out has no gold and gets none. {@link #HOME_FOUND} is left as it
+	 * is: a Solmeri who has never stood on Solmere still has their homecoming to come.
+	 */
+	static void unlockAll(ServerPlayer player) {
+		Gravitas.Data data = Gravitas.of(player);
+		if (data == null) {
+			return;
+		}
+		int most = Math.max(data.reach(), stayed(player) ? FOREARM : Gravitas.SHOULDER);
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(data.shape(), most));
+		player.setAttached(GROWTH, new Growth(Math.max(player.getAttachedOrElse(GROWTH, Growth.NONE).points(), STEPS[most]), 0L, 0L));
+		Gravitas.back(player, 0);
+		SolmeriFlight.unlockAll(player);
+	}
+
 	/** Whether {@code player} was born to the blood and has never stood on Solmere: held at the forearm till then. */
 	static boolean unhomed(Player player) {
 		return Heritage.of(player) == Heritage.Kind.SOLMERI && !player.getAttachedOrElse(HOME_FOUND, false);

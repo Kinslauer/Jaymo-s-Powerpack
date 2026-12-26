@@ -85,6 +85,9 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.oldage.OldRuler ruler && ruler.awake()
 			// the blossom lands' great night things
 			|| entity instanceof com.jaymoskingdoms.blossomland.SnowWidow || entity instanceof com.jaymoskingdoms.blossomland.Unburied
+			|| entity instanceof com.jaymoskingdoms.blossomland.PyreKeeper
+			// the outlaw lord of Mohknee's castle
+			|| OutlawLords.is(entity)
 			// the brood queen, once woken
 			|| entity instanceof com.jaymoskingdoms.wild.nest.BroodQueen queen && !queen.sleeping()
 			// a horde's grave-captain

@@ -144,12 +144,12 @@ public final class OffRoofs {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
-	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, a chick in an eagle's nest, a young cassowary (it hatches in its nest), a snake just out of its log or off its owner's neck, a snowman or snow golem (somebody made it there), or at one of a castle's archer posts. */
+	/** Whether {@code mob}, up at {@code feet}, belongs there: aboard a ship, a chick in an eagle's nest, a young cassowary (it hatches in its nest), a snake just out of its log or off its owner's neck, a snowman or snow golem (somebody made it there), an outlaw lord or one of his men (his castle's galleries are their posts), or at one of a castle's archer posts. */
 	static boolean keptUp(ServerLevel level, Mob mob, BlockPos feet) {
 		if (com.jaymoskingdoms.sailing.Ships.aboard(mob) != null || com.jaymoskingdoms.primal.EagleNests.nestling(mob)
 			|| mob instanceof com.jaymoskingdoms.primal.Cassowary bird && bird.isBaby()
 			|| mob instanceof com.jaymoskingdoms.primal.LogSnake snake && snake.justOut()
-			|| mob instanceof net.minecraft.world.entity.animal.golem.SnowGolem) {
+			|| mob instanceof net.minecraft.world.entity.animal.golem.SnowGolem || OutlawLords.is(mob) || OutlawLords.man(mob)) {
 			return true;
 		}
 		for (BlockPos post : posts(level.getServer())) {

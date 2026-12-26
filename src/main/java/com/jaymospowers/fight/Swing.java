@@ -319,7 +319,7 @@ public final class Swing {
 		this.style = style == null ? Style.SWORD : style;
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
 		this.paced = string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner), this.punches++) : 0;
-		this.edgeTo = this.style.edgeTo(this.weapon);
+		this.edgeTo = School.edgeTo(this.owner, this.style, this.weapon);
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
@@ -330,6 +330,9 @@ public final class Swing {
 		this.struck.clear();
 		this.last = null;
 		AirFight.onBegin(this, next);
+		if (FightModules.HEAVIES && School.heavy(next) && this.owner.level() instanceof ServerLevel level) {
+			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), next.liveFrom());
+		}
 		send();
 	}
 
@@ -347,7 +350,7 @@ public final class Swing {
 		Swing swing = new Swing(owner);
 		swing.style = style;
 		swing.weapon = weapon;
-		swing.edgeTo = style.edgeTo(weapon);
+		swing.edgeTo = School.edgeTo(owner, style, weapon);
 		swing.move = move;
 		swing.running = running;
 		List<Vec3[]> edges = new ArrayList<>();
@@ -481,13 +484,16 @@ public final class Swing {
 			}
 			if (!this.sounded && elapsed >= this.move.peak() - 1) {
 				this.sounded = true;
-				float pitch = 1.15F - 0.45F * this.style.drag; // (light ones whistle, heavy ones whoosh)
-				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.55F + 0.3F * this.style.drag, pitch);
+				float pitch = 1.15F - 0.45F * School.drag(this.style, this.move); // (light ones whistle, heavy ones whoosh)
+				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.55F + 0.3F * School.drag(this.style, this.move), pitch);
 				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, pitch - 0.1F);
 			}
 			if (elapsed >= this.move.duration()) {
 				Move next = this.queued ? follow(this.queuedDirection) : null;
-				if (next != null) {
+				Move string = this.owner instanceof net.minecraft.world.entity.Mob mob ? Fencer.next(mob, this) : null;
+				if (string != null) {
+					begin(string);
+				} else if (next != null) {
 					continueWith(next, this.queuedDirection);
 				} else if (this.queued && this.owner instanceof ServerPlayer p && !p.onGround() && AirFight.canFollow(p)) {
 					boolean crouch = p.isShiftKeyDown() || p.isCrouching();
@@ -538,7 +544,7 @@ public final class Swing {
 		if (this.fullPace) {
 			share = 1.0;
 		}
-		share = 1.0 - (1.0 - share) * this.style.drag;
+		share = 1.0 - (1.0 - share) * School.drag(this.style, this.move);
 		AttributeInstance speed = this.owner.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null) {
 			return;
@@ -560,7 +566,7 @@ public final class Swing {
 	 * The clip at that tick laid on the body as it stands now (turned as the fighter is turned, the head's look in it).
 	 */
 	void edge(float tick, Vec3[] out) {
-		BodyClips.Clip clip = this.style.clips.get(this.move.clip());
+		BodyClips.Clip clip = School.clip(this.style, this.move, false);
 		if (clip == null) {
 			out[0] = out[1] = this.owner.getEyePosition();
 			return;
@@ -572,7 +578,7 @@ public final class Swing {
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false, this.style.grip, !this.owner.getOffhandItem().isEmpty());
+			this.owner.isPassenger(), false, School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
 		if (this.style == Style.FIST) {
 			this.rig.strikeWith(this.move.off());
 		}

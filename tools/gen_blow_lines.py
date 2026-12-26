@@ -23,8 +23,8 @@ POWERS = "src/main/resources"
 STEP = 2  # ticks between two samples
 BLOW = re.compile(r"attack|swing|slam|smash|bite|claw|strike|swipe|slash|cleave|sweep|combo|pound|butt|kick|punch|rake|lunge"
                   r"|melee|bash|thrust|blow_|leap|stomp|stamp|peck|bonk|tail|charge|chop|hew|overhead|mace|sword|obliterate|spin"
-                  r"|swoop|pounce|counter|decimate|dawnbreaker|reap|fang|embrace|gore|shove|horn|ram|clap|grab", re.I)
-NOT_BLOW = re.compile(r"idle|walk|run$|death|windup|ready|fire|beam|laser|breath|meteor|spell|storm|quake|nova|lances|rain|lightning"
+                  r"|swoop|pounce|counter|decimate|dawnbreaker|reap|fang|embrace|gore|shove|horn|ram|clap|grab|cuts$|whirl$", re.I)
+NOT_BLOW = re.compile(r"idle|walk|run$|death|windup|ready|fire(?!_cuts$|_whirl$)|beam|laser|breath|meteor|spell|storm|quake|nova|lances|rain|lightning"
                       r"|call|whirlpool|tidal|jet|missile|shoot|throw|summon|start|stop|end$|loop|charge_|barrage|gravity|eclipse|corona"
                       r"|supernova|solar|collapse|black_hole|lava|spikes|blizzard|gust|recover|vomit", re.I)
 # (what a body part is called when it can strike, and what never does)
@@ -56,6 +56,8 @@ OTHER = {
 # (the giants of the aether, one body: Element's keys, and AetherGiant's height over its model's)
 GIANTS = ("highfield", "magnetic", "arctic", "irradiated")
 OTHER.update({f"{key}_giant": ("aether_giant", "aether_giant", 30.6 / 2.64) for key in GIANTS})
+# (a blade that isn't on the model but an item drawn in a bone's hand: the bone, and its tip from the bone's own middle, in pixels)
+HELD = {"pyre_keeper": ("weapon", (0.0, 2.0, -29.0))}
 GRAVEYARD = {name: ("corrupted_illager", "corrupted_illager", None) for name in ("corrupted_vindicator", "corrupted_pillager", "corrupted_evoker")}
 
 
@@ -145,6 +147,7 @@ class Model:
     def __init__(self, path):
         with open(path, encoding="utf8") as f:
             geometry = json.load(f)["minecraft:geometry"][0]
+        self.held = HELD.get(os.path.basename(path)[:-9])
         self.bones = {}
         for bone in geometry.get("bones", []):
             self.bones[bone["name"]] = bone
@@ -199,6 +202,9 @@ class Model:
     def limbs(self):
         """The parts that can strike: (root bone, tip bone, tip point), the farthest corner of each chain."""
         found = []
+        if self.held:
+            bone, tip = self.held
+            return [(bone, bone, tuple(a + b for a, b in zip(self.pivot(bone), tip)))]
         for name in self.bones:
             if not LIMB.search(name) or NOT_LIMB.search(name) and not re.search(r"arm(?!o)|sword|axe|blade|weapon|jaw", name, re.I):
                 continue

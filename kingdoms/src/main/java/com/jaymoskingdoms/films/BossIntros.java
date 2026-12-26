@@ -205,6 +205,9 @@ public final class BossIntros {
 		if (Monoliths.giant(entity) || entity instanceof Grizzly || entity.is(BOSSES) || entity.is(GREAT)) {
 			return type;
 		}
+		if (com.jaymoskingdoms.OutlawLords.is(entity)) {
+			return com.jaymoskingdoms.OutlawLords.KIND;
+		}
 		if (com.jaymoskingdoms.nether.FortressKnight.is(entity)) {
 			return "jaymoskingdoms:fortress_knight";
 		}

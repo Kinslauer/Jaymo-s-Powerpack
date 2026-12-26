@@ -31422,3 +31422,34 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 
 - **Ten Parries** (`GuardDrills.turned`): Powers' new shield guard stops a blow before it comes as far as harm, so the drill is told of it and counts it. Hold F (the guard key, in combat mode) to turn the blows.
 - Game tests pass (`PeopleFightTests`); not played.
+
+## 0.26.33 (2026-12-26): /unlockall gives a Solmeri free flight and all their gold (#4238)
+
+- **/unlockall** skipped two things a Solmeri earns by doing: flight, which starts at 8 seconds a time and only frees up with
+  practice, and how far up the arm the gold reaches. It gives both now: flight as long as you like, at full speed, with the
+  boom, and gold to the shoulder (the blood that stayed stops at the forearm, as ever). Someone of other blood who won the
+  gold gets all of it too, and flies by it (`TestUnlocks`, `GravitasPlayers.unlockAll`, `SolmeriFlight.unlockAll`).
+- Any setback is over when you use it. Going down, running from a fight or long away from heavy ground can still cost a
+  step of the gold afterwards, as before; a born Solmeri's flight doesn't go by the gold.
+- A Solmeri who has never been to Solmere still gets their homecoming there. Gold the scourge burnt out stays gone.
+- Already used it? Use it again. **/unlockall undo** puts the flight and the gold back to how they were.
+- Game test `unlockAllGivesTheirGoldAndFlight`; not played.
+
+## 0.26.34 (2026-12-26): the Masterless Lord and the Pyre Keeper (#4241)
+
+- **The Masterless Lord** (Andy's pick k6: theblackchimera's daimyo warlord, under our own name): the outlaw castles of Mohknee
+  now have their lord, in black war harness on the upper floor, with six swordsmen and two archers. The garrison goes for any
+  stranger it sees who isn't masked as a robber. He lets whoever comes before him draw first, then fights with the
+  katana and the naginata, changing over every 16 seconds. At half health he blows the horn, calls his men and gets faster and
+  stronger. 180 health, a bar of his own, an entrance film. He leaves black cloth and a steel tachi, naginata or yari, often
+  enchanted, and never comes back. `/kingdom outlawlord` for gamemasters. `OutlawLords`.
+- **The Pyre Keeper** (pick k7: his oni, under our own name): in the three darkest nights of the moon it may get up at a ruined
+  cemetery or a lone pagoda of Mohknee with a player near, and it is gone by morning. A sweep, a thrust, two cuts and a leaping
+  turn; the cuts and the turn again with the blade alight; a leap at anyone who keeps away, with its shadow on the ground where
+  it will land. Heavy blows show the red star, the leap the violet one. Between moves it sends arrows back and turns some
+  blows. 260 health. It leaves an odachi, an oni mask, charcoal and blaze powder. `blossomland/PyreKeeper`, `NightThings`.
+- **Sword schools** (pick k8: his attack animations on the core's clips): levies, bandits, ronin, samurai and lords each fight
+  their own way with a katana (`EasternSchools`). The lord always does; the others where Powers' `armed_people` switch is on.
+- Both have their own bar art (`BossBarArtMixin`). Model, animations, art and sounds by theblackchimera, with permission; his
+  boss music isn't used.
+- Built and game tested; not played.

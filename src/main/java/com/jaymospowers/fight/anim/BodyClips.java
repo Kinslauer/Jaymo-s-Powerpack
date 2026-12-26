@@ -1,6 +1,7 @@
 package com.jaymospowers.fight.anim;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -73,27 +74,36 @@ public final class BodyClips {
 			if (keys == null && motion.ordinal() > Motion.AIRBORNE.ordinal()) {
 				continue; // (a style without that move)
 			}
-			if (keys == null || keys.length < 2) {
-				throw new IllegalArgumentException("Missing clip " + key);
-			}
-			float previous = -1;
-			for (float[] frame : keys) {
-				if (frame == null || frame.length != CHANNELS || frame[TIME] <= previous || frame[REACH] <= 0 || frame[BRACE] < 0 || frame[BRACE] > 1) {
-					throw new IllegalArgumentException("Bad key in " + key);
-				}
-				for (float value : frame) {
-					if (!Float.isFinite(value)) {
-						throw new IllegalArgumentException("Non-finite key in " + key);
-					}
-				}
-				previous = frame[TIME];
-			}
-			if (keys[0][TIME] != 0) {
-				throw new IllegalArgumentException("No first pose in " + key);
-			}
-			result.put(motion, new Clip(keys));
+			result.put(motion, checked(keys, key));
 		}
 		return result;
+	}
+
+	/** A clip of its own, from its keys as the files write them. */
+	public static Clip clip(JsonArray keys) {
+		return checked(new Gson().fromJson(keys, float[][].class), "a stroke");
+	}
+
+	private static Clip checked(float[][] keys, String key) {
+		if (keys == null || keys.length < 2) {
+			throw new IllegalArgumentException("Missing clip " + key);
+		}
+		float previous = -1;
+		for (float[] frame : keys) {
+			if (frame == null || frame.length != CHANNELS || frame[TIME] <= previous || frame[REACH] <= 0 || frame[BRACE] < 0 || frame[BRACE] > 1) {
+				throw new IllegalArgumentException("Bad key in " + key);
+			}
+			for (float value : frame) {
+				if (!Float.isFinite(value)) {
+					throw new IllegalArgumentException("Non-finite key in " + key);
+				}
+			}
+			previous = frame[TIME];
+		}
+		if (keys[0][TIME] != 0) {
+			throw new IllegalArgumentException("No first pose in " + key);
+		}
+		return new Clip(keys);
 	}
 
 	/** One clip: its keys, eased between with a monotone cubic so a swing flows through contact without overshooting a hold. */

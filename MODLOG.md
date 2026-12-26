@@ -19778,3 +19778,11 @@ Andy's pick: big schools show as dark patches moving under the water.
 - **A raised shield counts as blocking** (`ShieldRaisedMixin`): perks, bosses, shield breakers and the grand shield's reflect see it as they saw one in use, and a shield knocked aside comes down and stays down for its cooldown.
 - **Mobs' shields** raised by use (Kingdoms' folk, the downed) stop what meets their real face (`Guard.vanillaMayBlock`), and a raised shield takes a blast from the front as vanilla's does.
 - `ShieldTests` covers each of these in game tests; not played in game.
+
+## 0.39.1 (2026-12-26): eastern sword schools on the fight core (#4241)
+
+- **Schools** (Andy's pick k8, theblackchimera's attack animations, with permission): seven sets of strings for people who fight
+  with a katana, great sword or spear, converted into the core's clips by `tools/bedrock_fight_clips.py`. `fight/School`.
+- One mob can be marked (`jaymospowers.core_fighter`) to fight on the core whatever the switches for people and monsters say:
+  its blows come along its own limbs or blade, and are red only when it says so. Used by Kingdoms' outlaw lord and Pyre Keeper.
+- Built and game tested; not played.

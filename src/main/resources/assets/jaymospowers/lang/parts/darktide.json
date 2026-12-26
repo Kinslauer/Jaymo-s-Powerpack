@@ -25,7 +25,7 @@
 	"power.jaymospowers.darktide.key.mode.night.name": "Shadows",
 	"power.jaymospowers.darktide.key.mode.ascended": "Tap: Shadow Orders & Guard Bond. Hold on corpse: Shadow Harvest. Sneak + %5$s: Soul Menu",
 	"power.jaymospowers.darktide.key.mode.ascended.name": "Shadows",
-	"power.jaymospowers.darktide.key.special": "Katana: Water Needles (tap volley, hold ring). Empty hands: tap to draw a blade of dark water (hold Tab to swap forms on the wheel, tap Tab to quick-swap)",
+	"power.jaymospowers.darktide.key.special": "Katana: Water Needles (tap volley, hold ring). Empty hands: tap to draw a blade of dark water (hold Tab to swap forms on the wheel, tap Tab in combat mode to quick-swap, Sneak + Tab to leave it)",
 	"power.jaymospowers.darktide.key.special.name": "Water Needles / Tide Blade",
 	"power.jaymospowers.darktide.key.ultimate": "Hold: Maelstrom, a dome of dark water you swim through while everyone else in it drowns; hold again to bring it down. Tap: the shadows are dormant while you're cured",
 	"power.jaymospowers.darktide.key.ultimate.name": "Maelstrom",

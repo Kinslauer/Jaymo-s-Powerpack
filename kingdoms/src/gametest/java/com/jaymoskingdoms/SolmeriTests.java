@@ -292,6 +292,32 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** A Solmeri's bare hand hits as hard as a stone sword from the first level, and only a bare hand of that blood does. */
+	@GameTest
+	public void theirFistsHitLikeAStoneSword(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final var blow = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		Heritage.set(player, Heritage.Kind.HEARTLANDER);
+		final double bare = player.getAttributeValue(blow), sword = Heritage.stoneSword(player.getAttributeBaseValue(blow));
+		check(helper, sword >= 4.0 && bare < sword, "a stone sword hits for %s, a Heartlander's fist for %s", sword, bare);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		final double young = player.getAttributeValue(blow);
+		check(helper, Heritage.greenLeft(player) > 0.9 && young >= sword - 1.0E-6 && young < sword * 1.1, "a new Solmeri's fist hits for %s, a stone sword for %s (weakness left %s)",
+			young, sword, Heritage.greenLeft(player));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		player.doTick();
+		check(helper, player.getAttributeValue(blow) < sword, "with a stick in hand it still hits for %s", player.getAttributeValue(blow));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		player.doTick();
+		check(helper, player.getAttributeValue(blow) >= sword - 1.0E-6, "the hand emptied, it hits for %s", player.getAttributeValue(blow));
+		Heritage.set(player, Heritage.Kind.HEARTLANDER);
+		check(helper, Math.abs(player.getAttributeValue(blow) - bare) < 1.0E-6, "another blood kept the fists: %s", player.getAttributeValue(blow));
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** Anyone may be born to them from their first life; only the throne wakes the blood for one's children. */
 	@GameTest
 	public void theirBloodIsOpenFromTheStart(final GameTestHelper helper) {
@@ -355,6 +381,55 @@ public final class SolmeriTests {
 		check(helper, kept <= 1.0F - HeritagePaths.RING_KEEPS + 0.001F && kept >= 1.0F - 2 * HeritagePaths.RING_KEEPS - 0.001F, "a wolf's bite comes to %s", kept);
 		wolf.discard();
 		warrior.discard();
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
+	/** {@code /unlockall}: all the gold they may ever have and free flight, for each kind who has it, and {@code /unlockall undo} puts it back. */
+	@GameTest
+	public void unlockAllGivesTheirGoldAndFlight(final GameTestHelper helper) {
+		floor(helper);
+		final String unlocks = "com.jaymospowers.core.TestUnlocks";
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final long now = helper.getLevel().getGameTime();
+
+		// (someone else who won it flies by the gold)
+		GravitasPlayers.wake(player);
+		check(helper, SolmeriFlight.limit(player, Gravitas.steady(player)) > 0.0F, "golden hands already fly for good");
+		powers(unlocks, "unlock", player);
+		check(helper, Gravitas.reach(player) == Gravitas.SHOULDER && SolmeriFlight.limit(player, Gravitas.steady(player)) == 0.0F, "one who won it has arms of %s", Gravitas.reach(player));
+		check(helper, !player.hasAttached(SolmeriFlight.WINGS), "one not of the blood learned to fly by flying");
+		check(helper, (boolean)powers(unlocks, "undo", player), "nothing to undo");
+		check(helper, Gravitas.reach(player) == 0, "undone, one who won it has arms of %s", Gravitas.reach(player));
+
+		// (born to it, a little practised, set back for a day, never home)
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		final GravitasPlayers.Growth grown = new GravitasPlayers.Growth(500, 0L, now + 1000L);
+		player.setAttached(GravitasPlayers.GROWTH, grown);
+		player.setAttached(SolmeriFlight.WINGS, 500);
+		check(helper, SolmeriFlight.limit(player, 0) > 0.0F && SolmeriFlight.most(player) < 1.0F, "a beginner flies like a master");
+		powers(unlocks, "unlock", player);
+		check(helper, SolmeriFlight.wings(player) == 1.0F && SolmeriFlight.limit(player, 0) == 0.0F && SolmeriFlight.most(player) == 1.0F, "unlocked, their wings are %s", SolmeriFlight.wings(player));
+		check(helper, Gravitas.steady(player) == Gravitas.SHOULDER && GravitasPlayers.back(player.getAttached(GravitasPlayers.GROWTH), now) == 0, "unlocked, their arms are %s of %s",
+			Gravitas.steady(player), Gravitas.reach(player));
+		check(helper, GravitasPlayers.unhomed(player), "their homecoming was taken from them");
+		check(helper, (boolean)powers(unlocks, "undo", player), "nothing to undo the second time");
+		check(helper, player.getAttachedOrElse(SolmeriFlight.WINGS, 0) == 500 && Gravitas.reach(player) == 0 && grown.equals(player.getAttached(GravitasPlayers.GROWTH)),
+			"undone, their wings are %s, arms %s, growth %s", player.getAttached(SolmeriFlight.WINGS), Gravitas.reach(player), player.getAttached(GravitasPlayers.GROWTH));
+
+		// (the blood that stayed: no further than the forearm, and the sky all the same)
+		HeritageVariants.set(player, HeritageVariants.Variant.STAYEDBLOOD);
+		powers(unlocks, "unlock", player);
+		check(helper, Gravitas.reach(player) == GravitasPlayers.FOREARM && SolmeriFlight.wings(player) == 1.0F, "the blood that stayed has arms of %s, wings %s", Gravitas.reach(player),
+			SolmeriFlight.wings(player));
+		powers(unlocks, "undo", player);
+
+		// (what the scourge burnt out stays gone)
+		player.setAttached(Scourge.BURNT, true);
+		GravitasPlayers.strip(player);
+		powers(unlocks, "unlock", player);
+		check(helper, Gravitas.reach(player) == -1, "the scourge's burnt gold came back: %s", Gravitas.reach(player));
+		powers(unlocks, "undo", player);
 		helper.getLevel().getServer().getPlayerList().remove(player);
 		helper.succeed();
 	}

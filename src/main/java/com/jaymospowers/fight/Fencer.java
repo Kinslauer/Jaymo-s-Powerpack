@@ -66,6 +66,11 @@ final class Fencer {
 		return test != null ? test : FightModules.FIGHTER_SKILL;
 	}
 
+	/** Whether {@code mob} fights by its skill: all do with the switch on, one marked to always fight on the core does anyway. */
+	private static boolean on(Mob mob) {
+		return on() || ArmedHumanoids.always(mob);
+	}
+
 	static void clear() {
 		MINDS.clear();
 	}
@@ -88,14 +93,14 @@ final class Fencer {
 
 	/** Whether {@code mob} throws its next stroke without the usual rest: from trained up, for the opening a parry gave it. */
 	static boolean answers(Mob mob) {
-		return on() && Guard.opening(mob) && mind(mob).step >= TRAINED;
+		return on(mob) && Guard.opening(mob) && mind(mob).step >= TRAINED;
 	}
 
 	// ---------------------------------------------------------------- the guard
 
 	/** The stance {@code mob} holds against {@code foe} this tick. */
 	static GuardStance guard(Mob mob, LivingEntity foe) {
-		if (!on()) {
+		if (!on(mob)) {
 			return GuardStance.MIDDLE;
 		}
 		Mind mind = mind(mob);
@@ -177,25 +182,31 @@ final class Fencer {
 
 	/** The stroke {@code mob} opens with, and whether it's a feint. */
 	static Move stroke(Mob mob, Style style) {
-		if (!on()) {
-			return style.moves[0];
+		School school = School.of(mob);
+		if (!on(mob)) {
+			return school == null ? style.moves[0] : school.strings.get(mob.getRandom().nextInt(strings(school, TRAINED))).getFirst();
 		}
 		Mind mind = mind(mob);
 		LivingEntity foe = ArmedHumanoids.foe(mob);
-		boolean feint = foe instanceof Player && mob.tickCount >= mind.nextFeint && style.drag < 0.9F
+		boolean feint = foe instanceof Player && mob.tickCount >= mind.nextFeint && School.drag(style, school == null ? null : school.strings.getFirst().getFirst()) < 0.8F
 			&& !mob.entityTags().contains(Unparryable.TAG) && !mob.entityTags().contains(Unparryable.VIOLET) && chance(mob, FEINT[mind.step]);
 		mind.feint = feint ? mob.tickCount : -1;
-		return pick(mob, foe, style, mind.step, chance(mob, READ[mind.step]), null);
+		Move move = pick(mob, foe, style, mind.step, chance(mob, READ[mind.step]), null);
+		if (School.heavy(move)) {
+			mind.feint = -1;
+		}
+		return move;
 	}
 
 	/** One of the strokes {@code step} knows but {@code not}, round {@code foe}'s guard if it's {@code read}. */
 	private static Move pick(Mob mob, @Nullable LivingEntity foe, Style style, int step, boolean read, @Nullable Move not) {
-		int known = step == GREEN ? Math.min(2, style.moves.length) : style.moves.length;
+		School school = School.of(mob);
+		int known = school != null ? strings(school, step) : step == GREEN ? Math.min(2, style.moves.length) : style.moves.length;
 		List<Move> all = new ArrayList<>(), round = new ArrayList<>();
 		Guard guard = read && foe != null ? Guard.up(foe) : null;
 		Vec3[] line = guard == null ? null : guard.line();
 		for (int i = 0; i < known; i++) {
-			Move move = style.moves[i];
+			Move move = school != null ? school.strings.get(i).getFirst() : style.moves[i];
 			if (move == not) {
 				continue;
 			}
@@ -205,12 +216,30 @@ final class Fencer {
 			}
 		}
 		List<Move> from = round.isEmpty() ? all : round;
-		return from.isEmpty() ? style.moves[0] : from.get(mob.getRandom().nextInt(from.size()));
+		return from.isEmpty() ? school != null ? school.strings.getFirst().getFirst() : style.moves[0] : from.get(mob.getRandom().nextInt(from.size()));
+	}
+
+	/** How many of its school's strings {@code step} knows: the plainest first, all from a veteran up. */
+	private static int strings(School school, int step) {
+		return Math.min(school.strings.size(), step == GREEN ? 2 : step == TRAINED ? 3 : school.strings.size());
+	}
+
+	/** How many strokes of a string {@code step} throws before it steps back. */
+	private static final int[] RUN = {1, 2, 3, 8};
+
+	/** The stroke {@code mob} runs on to as {@code swing}'s ends, or null: its school's next, while its skill holds and its foe is still there. */
+	static @Nullable Move next(Mob mob, Swing swing) {
+		Move next = School.after(swing.move);
+		if (next == null || swing.recoil || School.place(next) >= RUN[on(mob) ? mind(mob).step : TRAINED]) {
+			return null;
+		}
+		LivingEntity foe = ArmedHumanoids.foe(mob);
+		return foe != null && ArmedHumanoids.runsOn(mob, foe) ? next : null;
 	}
 
 	/** {@code swing} is {@code elapsed} ticks into its wind-up: true if it was a feint, drawn back now for the real stroke. */
 	static boolean feint(Mob mob, Swing swing, int elapsed) {
-		Mind mind = on() ? MINDS.get(mob) : null;
+		Mind mind = on(mob) ? MINDS.get(mob) : null;
 		if (mind == null || mind.feint != swing.start || swing.move == null || elapsed < Math.max(1, swing.move.liveFrom() - FEINT_LEAD)) {
 			return false;
 		}

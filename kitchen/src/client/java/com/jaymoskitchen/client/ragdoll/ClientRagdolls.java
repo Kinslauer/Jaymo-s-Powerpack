@@ -41,6 +41,13 @@ public final class ClientRagdolls {
 	 * rolling belly down and back over onto its side again.
 	 */
 	private static final int KEEL_REST_TICKS = 40;
+	/**
+	 * A four-legged body whose own physics lies on its side (its right side this far from level, up or down) has its legs
+	 * and head drawn as the physics lays them, not in the one laid-out pose every dead animal shared (Andy 2026-12-26:
+	 * "most corpses sit flat where they died unless acted upon otherwise"); back to that pose once it tips under
+	 * {@link #PHYSICS_SIDE_OFF} (propped belly down on its legs). Eased in and out this much a tick.
+	 */
+	private static final float PHYSICS_SIDE_ON = 0.65F, PHYSICS_SIDE_OFF = 0.45F, LOOSE_EASE = 0.1F;
 
 	/** One body: its rig, and its points a tick ago and now (x, y, z each). */
 	public static final class Track {
@@ -51,6 +58,9 @@ public final class ClientRagdolls {
 		/** (0.5.16) How far onto its side it's drawn (0 as the physics has it, 1 on its side), and which side is up. */
 		float side, sideBefore;
 		int sideUp;
+		/** How far its legs and head are drawn as its physics has them while it's drawn on its side ({@link #PHYSICS_SIDE_ON}). */
+		float loose, looseBefore;
+		boolean physicsOnSide;
 		/** Seen keeling over, and how long it's still drawn settling onto its side since it went down. */
 		boolean keeled;
 		int keelRest;
@@ -134,6 +144,11 @@ public final class ClientRagdolls {
 			return sideBefore + (side - sideBefore) * partialTicks;
 		}
 
+		/** How far a four-legged body's legs and head are drawn as its physics has them while on its side, between the last two ticks. */
+		public float loose(float partialTicks) {
+			return looseBefore + (loose - looseBefore) * partialTicks;
+		}
+
 		/** (0.5.16) Which side is up as it lies (1 its right, -1 its left). */
 		public int sideUp() {
 			return sideUp == 0 ? 1 : sideUp;
@@ -174,11 +189,20 @@ public final class ClientRagdolls {
 			if (rig.shape != RagdollRig.Shape.HUMANOID) {
 				pickSide();
 				side = sideBefore = 1.0F;
+				if (rig.shape == RagdollRig.Shape.QUADRUPED && Math.abs(frameNow()[1]) >= PHYSICS_SIDE_ON) {
+					physicsOnSide = true;
+					loose = looseBefore = 1.0F;
+				}
 			}
 		}
 
 		/** It keeps lying on whichever side is already the higher. */
 		private void pickSide() {
+			sideUp = RagdollRig.sideUp(frameNow(), RagdollRig.tie(id, Math.max(rolls, 0)));
+		}
+
+		/** Its torso's frame as its points lie now (RagdollRig#frame). */
+		private float[] frameNow() {
 			float[] frame = new float[9];
 			float[] x = new float[rig.count], y = new float[rig.count], z = new float[rig.count];
 			for (int i = 0; i < rig.count; i++) {
@@ -187,7 +211,21 @@ public final class ClientRagdolls {
 				z[i] = (float) now[i * 3 + 2];
 			}
 			RagdollRig.frame(x, y, z, frame);
-			sideUp = RagdollRig.sideUp(frame, RagdollRig.tie(id, Math.max(rolls, 0)));
+			return frame;
+		}
+
+		/**
+		 * Whether its own physics lies on its side ({@link #PHYSICS_SIDE_ON}), and its legs and head eased toward being drawn
+		 * as the physics has them if so. Kept as it is through a roll from the body menu (drawn turning over).
+		 */
+		private void loosen() {
+			looseBefore = loose;
+			if (rig.shape != RagdollRig.Shape.QUADRUPED || spinTicks >= 0) {
+				return;
+			}
+			float level = Math.abs(frameNow()[1]);
+			physicsOnSide = level >= PHYSICS_SIDE_ON || physicsOnSide && level > PHYSICS_SIDE_OFF;
+			loose = Math.max(0.0F, Math.min(1.0F, loose + (physicsOnSide ? LOOSE_EASE : -LOOSE_EASE)));
 		}
 
 		/**
@@ -201,6 +239,7 @@ public final class ClientRagdolls {
 			if (rig.shape == RagdollRig.Shape.HUMANOID) {
 				return;
 			}
+			loosen();
 			if (spinTicks >= 0) {
 				// rolled over: drawn on its side all the way, turning over onto the other; then kept there while its physics
 				// is laid down on that side (a jump the drawing would otherwise read as moving)

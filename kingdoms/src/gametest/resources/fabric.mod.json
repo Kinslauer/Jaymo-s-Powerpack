@@ -58,7 +58,9 @@
 			"com.jaymoskingdoms.EasternGearTests",
 			"com.jaymoskingdoms.RankWearTests",
 			"com.jaymoskingdoms.RankArmsTests",
-			"com.jaymoskingdoms.ArmedShieldTests"
+			"com.jaymoskingdoms.ArmedShieldTests",
+			"com.jaymoskingdoms.OutlawLordTests",
+			"com.jaymoskingdoms.blossomland.PyreKeeperTests"
 		]
 	},
 	"mixins": [
