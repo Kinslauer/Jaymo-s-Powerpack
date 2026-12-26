@@ -18,6 +18,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · changes · fixing review notes
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 
 
 ## In review
