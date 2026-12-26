@@ -1826,3 +1826,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Part 4 pending GeckoLib and unarmed lines including skill, lunge, red heavies, and yellow sweeps.
 - 2026-12-26 cr-8-npcs: Codex cr-8-npcs-3 was built based on commit f7f73804f2.
 - 2026-12-26 cr-8-npcs: It traces eight bridge callers across person AI and MCA layers.
+- 2026-12-26 cr-8-npcs: Shared explicit opponent path and MCA scale correction in place.
+- 2026-12-26 cr-8-npcs: Rebuilt Kitchen to fix recipe loading.
+- 2026-12-26 cr-8-npcs: Waiting for part 2 review fixes.
