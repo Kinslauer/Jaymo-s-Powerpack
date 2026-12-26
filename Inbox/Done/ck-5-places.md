@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
@@ -34,3 +34,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
+- 2026-12-25 22:31 PR #4183 is merged into master; moved to Inbox/Done.
