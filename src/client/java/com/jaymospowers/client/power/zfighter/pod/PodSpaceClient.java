@@ -29,8 +29,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PodSpaceClient {
 	// ---- tuning ----
-	/** Beyond this (blocks) nothing is drawn: past it the dark has it anyway. */
-	static final double DRAW_RANGE = 320.0;
+	/** Beyond this (blocks) no rock or bolt is drawn, and nothing at all past the second. */
+	static final double DRAW_RANGE = 400.0, FAR_RANGE = 700.0;
+	/** What a wreck is (its tag, {@code SpaceSignals}): an old hulk, somebody adrift, the raiders' hoard; otherwise a derelict pod. */
+	static final int HULK = 1, ADRIFT = 2, HOARD = 3;
 	/** A rock's lumps: rings and segments round it, and how far its face rises and falls (share of its size). */
 	static final int ROCK_RINGS = 6, ROCK_SEGMENTS = 10;
 	static final float ROCK_LUMP = 0.32F;
@@ -56,7 +58,8 @@ public final class PodSpaceClient {
 	private static final Identifier[] STONES = {
 		mc("cobblestone"), mc("andesite"), mc("granite"), mc("packed_ice"), mc("blackstone"), mc("obsidian"), mc("mossy_cobblestone"), mc("stone_bricks"),
 		mc("calcite"), mc("blackstone")};
-	private static final Identifier IRON = mc("iron_block"), PANEL = mc("light_blue_stained_glass"), WHITE = mc("white_concrete");
+	private static final Identifier IRON = mc("iron_block"), PANEL = mc("light_blue_stained_glass"), WHITE = mc("white_concrete"),
+		BONE = mc("bone_block_side");
 	private static final String[] RAIDER_PARTS = {"keel", "fin_l", "fin_r", "fin_b", "bell", "tank", "plate_f", "plate_r", "plate_b", "plate_l", "mast"};
 	private static final String[] WRECK_PARTS = {"keel", "fin_r", "bell", "plate_f", "plate_b", "gash_f", "gash_b"};
 
@@ -95,19 +98,39 @@ public final class PodSpaceClient {
 			PodFlight.Obj p = was.getOrDefault(o.id(), o);
 			Vec3 at = new Vec3(Mth.lerp(t, p.x(), o.x()), Mth.lerp(t, p.y(), o.y()), Mth.lerp(t, p.z(), o.z()));
 			Vec3 rel = at.subtract(camera);
-			if (rel.length() > DRAW_RANGE + o.r()) {
+			if (rel.length() > (o.kind() == PodFlight.ROCK || o.kind() == PodFlight.BOLT ? DRAW_RANGE : FAR_RANGE) + o.r()) {
 				continue;
 			}
 			switch (o.kind()) {
 				case PodFlight.ROCK -> rock(collector, poseStack, rel, o, time);
-				case PodFlight.WRECK -> pod(collector, poseStack, rel, WRECK_PARTS, WRECK_SCALE, o.f() <= 0.0F && o.id() != state.toolTarget() ? GUTTED_TINT : WRECK_TINT,
+				case PodFlight.WRECK -> {
+					if (o.tag() == HULK) {
+						hulk(collector, poseStack, rel, time);
+						break;
+					}
+					if (o.tag() == HOARD) {
+						hoard(collector, poseStack, rel, time);
+						break;
+					}
+					pod(collector, poseStack, rel, WRECK_PARTS, WRECK_SCALE, o.f() <= 0.0F && o.id() != state.toolTarget() ? GUTTED_TINT : WRECK_TINT,
 					time * 0.6F + o.id() * 47.0F, (time * 0.35F + o.id() * 13.0F) % 360.0F);
+					if (o.tag() == ADRIFT && (int) time / 10 % 2 == 0) {
+						// its lamp, still blinking
+						lamp(collector, poseStack, rel.add(0.0, 5.0, 0.0), 1.2F, 0xFFD070);
+					}
+				}
 				case PodFlight.RAIDER -> {
 					Vec3 face = pod.subtract(at);
 					float yaw = (float) Math.toDegrees(Math.atan2(-face.x, face.z));
 					pod(collector, poseStack, rel, RAIDER_PARTS, RAIDER_SCALE * (o.tag() == 1 ? 1.25F : 1.0F), RAIDER_TINT, yaw, 0.0F);
 				}
 				case PodFlight.BOLT -> bolt(collector, poseStack, rel);
+				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
+				case PodFlight.PLACE -> {
+					if (o.r() > 0.0F) {
+						hideout(collector, poseStack, rel, o, time);
+					}
+				}
 				case PodFlight.POST -> post(collector, poseStack, rel, o, time);
 				default -> {
 				}
@@ -189,6 +212,110 @@ public final class PodSpaceClient {
 			billboard(buffer, pose, rel, BOLT_SIZE * 2.4F, 0x60 << 24 | BOLT_RGB);
 			billboard(buffer, pose, rel, BOLT_SIZE, 0xFF << 24 | 0xFFE0A0);
 		});
+	}
+
+	// ---------------------------------------------------------------- hulks, haulers, the raiders' rock
+
+	/** A lamp in the dark: a hot middle in a glow. */
+	private static void lamp(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float size, int rgb) {
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(WHITE), (pose, buffer) -> {
+			billboard(buffer, pose, rel, size * 2.4F, 0x50 << 24 | rgb);
+			billboard(buffer, pose, rel, size, 0xFF << 24 | rgb);
+		});
+	}
+
+	/** One of a ship's boxes: its corner, its size, its colour. */
+	private record Part(float x, float y, float z, float w, float h, float d, int colour) {
+	}
+
+	private static Part part(double x, double y, double z, double w, double h, double d, int rgb) {
+		return new Part((float) x, (float) y, (float) z, (float) w, (float) h, (float) d, 0xFF000000 | rgb);
+	}
+
+	private static final int BRASS = 0xB08A3C, COPPER = 0xA85F3E, STEEL = 0x6E7480, DARK = 0x2E3138, VERDIGRIS = 0x4F8F7E;
+
+	/** A Tinkerer's hauler of long ago (nose along +z): a round-shouldered hold between two bells, brass-banded, its cabin forward. */
+	private static final Part[] HAULER = {
+		part(-3.2, -2.4, -7.0, 6.4, 5.0, 11.0, COPPER), part(-2.4, 2.6, -6.4, 4.8, 0.9, 9.8, VERDIGRIS), part(-2.4, -3.2, -6.0, 4.8, 0.8, 9.0, DARK),
+		part(-3.5, -2.7, -5.0, 7.0, 5.7, 0.7, BRASS), part(-3.5, -2.7, -1.2, 7.0, 5.7, 0.7, BRASS), part(-3.5, -2.7, 2.6, 7.0, 5.7, 0.7, BRASS),
+		part(-2.0, -1.6, 4.0, 4.0, 3.6, 3.4, STEEL), part(-1.6, 0.2, 6.6, 3.2, 1.6, 1.0, 0xFFE0A0), part(-1.4, -1.2, 7.2, 2.8, 1.4, 0.8, BRASS),
+		part(-5.2, -1.6, -8.4, 2.2, 2.6, 6.0, STEEL), part(3.0, -1.6, -8.4, 2.2, 2.6, 6.0, STEEL),
+		part(-5.4, -1.8, -9.4, 2.6, 3.0, 1.2, DARK), part(2.8, -1.8, -9.4, 2.6, 3.0, 1.2, DARK), part(-0.4, 3.4, -3.0, 0.8, 1.8, 0.8, BRASS)};
+
+	/** The same ship long dead: its back broken, a side open, a bell gone. */
+	private static final Part[] WRECKED_AFT = {HAULER[0], HAULER[2], HAULER[3], HAULER[4], HAULER[9], HAULER[11], part(-2.4, 2.6, -6.4, 2.6, 0.7, 5.0, VERDIGRIS)},
+		WRECKED_FORE = {HAULER[6], HAULER[5], HAULER[8], part(-3.2, -2.4, 1.0, 6.4, 2.4, 3.0, COPPER), part(-3.2, 0.0, 1.0, 0.8, 2.6, 3.0, COPPER)};
+
+	/** {@code parts} as boxes of iron tinted, {@code dim} (0 to 1) of their brightness. */
+	private static void ship(SubmitNodeCollector collector, PoseStack poseStack, Part[] parts, float dim) {
+		collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(IRON), (pose, buffer) -> {
+			for (Part p : parts) {
+				box(buffer, pose, p.x, p.y, p.z, p.x + p.w, p.y + p.h, p.z + p.d, net.minecraft.util.ARGB.scaleRGB(p.colour, dim));
+			}
+		});
+	}
+
+	/** One of a convoy's haulers, nose the way it goes. */
+	private static void hauler(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, PodFlight.Obj before) {
+		double dx = o.x() - before.x(), dz = o.z() - before.z();
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		if (dx * dx + dz * dz > 1.0E-6) {
+			poseStack.rotate(Axis.YP.rotation((float) Math.atan2(dx, dz)));
+		}
+		poseStack.scale(1.5F, 1.5F, 1.5F);
+		ship(collector, poseStack, HAULER, 1.0F);
+		poseStack.popPose();
+		lamp(collector, poseStack, rel.add(0.0, 8.0, 0.0), 0.9F, 0xFFE0A0);
+	}
+
+	/** An old hulk, in two halves turning slowly apart. */
+	private static void hulk(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float time) {
+		for (int half = 0; half < 2; half++) {
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y + (half == 0 ? 0.0 : 4.0), rel.z + (half == 0 ? -3.0 : 5.0));
+			poseStack.rotate(Axis.YP.rotationDegrees(time * 0.03F + half * 24.0F));
+			poseStack.rotate(Axis.ZP.rotationDegrees(half == 0 ? 17.0F : -31.0F));
+			poseStack.scale(2.4F, 2.4F, 2.4F);
+			ship(collector, poseStack, half == 0 ? WRECKED_AFT : WRECKED_FORE, 0.62F);
+			poseStack.popPose();
+		}
+	}
+
+	/** The raiders' hoard: crates and a strongbox lashed together, a red lamp on them. */
+	private static final Part[] HOARDED = {part(-2.0, -1.0, -2.0, 1.9, 2.0, 1.9, 0x8A5A2C), part(0.1, -1.0, -1.8, 2.0, 1.6, 2.0, 0x9A6A38), part(-1.0, -1.0, 0.2, 2.2, 2.2, 1.8, 0x74491F),
+		part(-0.6, 1.2, -0.8, 1.6, 1.0, 1.4, 0xD8B040), part(-2.2, -0.2, -0.2, 4.4, 0.25, 0.25, DARK)};
+
+	private static void hoard(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float time) {
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		poseStack.rotate(Axis.YP.rotationDegrees(time * 0.4F));
+		poseStack.scale(1.4F, 1.4F, 1.4F);
+		ship(collector, poseStack, HOARDED, 1.0F);
+		poseStack.popPose();
+		lamp(collector, poseStack, rel.add(0.0, 4.4, 0.0), 0.7F, 0xFF5040);
+	}
+
+	/** The raiders' rock: a great lump with tusks of bone set round it and fires in its mouths. */
+	private static void hideout(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, float time) {
+		float r = o.r();
+		rock(collector, poseStack, rel, new PodFlight.Obj(o.id(), PodFlight.ROCK, o.x(), o.y(), o.z(), r * 1.08F, 1.0F, ZFighterSpace.RUSTFALL + 1), 0.0F);
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(BONE), (pose, buffer) -> {
+			for (int i = 0; i < 7; i++) {
+				double a = Math.PI * 2.0 * i / 7.0;
+				float x = (float) Math.cos(a) * r * 0.98F, z = (float) Math.sin(a) * r * 0.98F, w = r * 0.06F;
+				box(buffer, pose, x - w, -r * 0.1F, z - w, x + w, r * 0.5F, z + w, 0xFFFFFFFF);
+				box(buffer, pose, x * 0.94F - w * 0.7F, r * 0.5F, z * 0.94F - w * 0.7F, x * 0.94F + w * 0.7F, r * 0.8F, z * 0.94F + w * 0.7F, 0xFFFFFFFF);
+			}
+		});
+		poseStack.popPose();
+		float shake = 1.0F + 0.12F * Mth.sin(time * 0.4F);
+		for (int i = 0; i < 5; i++) {
+			double a = Math.PI * 2.0 * (i + 0.5) / 5.0;
+			lamp(collector, poseStack, rel.add(Math.cos(a) * r * 1.12, r * (0.25 * Math.sin(i * 2.4)), Math.sin(a) * r * 1.12), r * 0.07F * shake, 0xFF7030);
+		}
 	}
 
 	// ---------------------------------------------------------------- a Patrol post

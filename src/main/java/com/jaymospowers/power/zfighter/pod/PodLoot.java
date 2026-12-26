@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.pod;
 
+import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -24,6 +25,8 @@ public final class PodLoot {
 	/** A stripped derelict's plates (how many), and the share of its parts that are worn. */
 	static final int PLATES_MIN = 1, PLATES_MAX = 3;
 	static final float WORN_SHARE = 0.6F;
+	/** An old hulk's plates, and the fuel cans in it (and in a hoard). */
+	static final int HULK_PLATES = 4, HULK_FUEL = 2;
 	/** What a beaten raider leaves: scrap, and blaze powder (a chief leaves more). */
 	static final int RAIDER_SCRAP = 3, RAIDER_FUEL = 1, CHIEF_FUEL = 3;
 
@@ -87,6 +90,41 @@ public final class PodLoot {
 	static void raider(ServerPlayer player, boolean chief) {
 		give(player, PodParts.scrapOf(null, RAIDER_SCRAP));
 		give(player, new ItemStack(Items.BLAZE_POWDER, chief ? CHIEF_FUEL : RAIDER_FUEL));
+	}
+
+	/** An old hulk stripped: a keel for certain, plates and tanks, its engine's fuel and what was left in its hold. */
+	static void hulk(ServerPlayer player, RandomSource random) {
+		give(player, PodParts.stackOf(PodPart.KEEL, true, 0, 0, PodWrecks.WRECK_SOCKETS));
+		for (int i = 0; i < HULK_PLATES; i++) {
+			give(player, PodParts.itemOf(PodPart.PLATE, random.nextFloat() < WORN_SHARE));
+		}
+		give(player, PodParts.itemOf(PodPart.TANK, false));
+		give(player, new ItemStack(PodFuel.FUEL_CAN, HULK_FUEL));
+		give(player, new ItemStack(Items.GOLD_INGOT, 4 + random.nextInt(6)));
+		give(player, new ItemStack(PodModules.item(PodModules.Kind.values()[random.nextInt(PodModules.Kind.values().length)])));
+	}
+
+	/** The raiders' hoard, off everyone they've robbed. */
+	static void hoard(ServerPlayer player, RandomSource random) {
+		give(player, new ItemStack(Items.EMERALD, 16 + random.nextInt(17)));
+		give(player, new ItemStack(Items.GOLD_INGOT, 8 + random.nextInt(9)));
+		give(player, new ItemStack(Items.DIAMOND, 2 + random.nextInt(4)));
+		give(player, new ItemStack(PodFuel.FUEL_CAN, HULK_FUEL));
+		give(player, new ItemStack(PodModules.item(random.nextBoolean() ? PodModules.Kind.KI_CANNON : PodModules.Kind.SHIELD)));
+	}
+
+	/** Somebody adrift taken aboard: they give what they have on them. */
+	static void rescued(ServerPlayer player, RandomSource random) {
+		give(player, new ItemStack(Items.EMERALD, 5 + random.nextInt(6)));
+		give(player, random.nextBoolean() ? new ItemStack(PodReturn.STAGE) : new ItemStack(PodFuel.FUEL_CAN, 1));
+	}
+
+	/** A convoy's owners pay for each of the {@code left} haulers saved. */
+	static void thanks(ServerPlayer player, int left, RandomSource random) {
+		give(player, new ItemStack(Items.EMERALD, left * (4 + random.nextInt(3))));
+		for (int i = 0; i < left; i++) {
+			give(player, random.nextInt(3) == 0 ? new ItemStack(PodFuel.FUEL_CAN) : new ItemStack(random.nextBoolean() ? Items.IRON_BLOCK : Items.COPPER_BLOCK, 2));
+		}
 	}
 
 	private static void give(ServerPlayer player, ItemStack stack) {

@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +60,9 @@ public final class FlightClient {
 	static final int GAUGE_W = 92, GAUGE_ROW = 17, HINT_TICKS = 500;
 	/** Under this height the ground is near (blocks), and a landing slower than this is gentle (blocks a tick, as {@code PodClimb}'s). */
 	static final float LOW = 32.0F, GENTLE = 0.6F;
-	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
+	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866, SIGNAL = 0xFFB890FF;
+	/** A place is named within this share of the view's height from its middle. */
+	static final float NAMED = 0.22F;
 
 	static PodFlight.@Nullable State last, prev;
 	/** Ticks since the last state came. */
@@ -141,7 +144,7 @@ public final class FlightClient {
 			return;
 		}
 		if (state.phase() == PodFlight.PHASE_SPACE) {
-			if (!told) {
+			if (!told && !SpacePlaces.is(state.to())) {
 				told = true;
 				// (0.18.53) the world flown to (or from, on the way home) shines brighter in the night sky for a while
 				com.jaymospowers.client.power.zfighter.sky.SkyPlanets.glow(state.to() == ZFighterSpace.HOME_INDEX ? state.from() : state.to());
@@ -422,6 +425,9 @@ public final class FlightClient {
 		if (index == PodSpace.SUN_ORE) {
 			return Component.translatable("space.jaymospowers.sun");
 		}
+		if (SpacePlaces.is(index)) {
+			return Component.translatable("space.jaymospowers.place." + SpacePlaces.at(index).key());
+		}
 		return Component.translatable("space.jaymospowers.dest." + (index < 0 || index >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[index].key()));
 	}
 
@@ -437,7 +443,7 @@ public final class FlightClient {
 			switch (o.kind()) {
 				case PodFlight.RAIDER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, o.f() >= 0.99F ? WARN : 0xFFFFB040);
 				case PodFlight.WRECK -> {
-					if (o.f() > 0.0F || o.id() == s.toolTarget()) {
+					if (o.f() > 0.0F || o.id() == s.toolTarget() || o.tag() >= 2 && p[3] < 300.0F) {
 						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, GREEN);
 					} else if (o.f() == 0.0F && o.r() > 0.0F && p[3] < 300.0F) {
 						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, 0x807CFC9A);
@@ -448,6 +454,20 @@ public final class FlightClient {
 						ZFighterSpaceArt.ring(graphics, p[0], p[1], Math.min(400.0F, r + 3.0F), GOLD, 1);
 					}
 				}
+				case PodFlight.PLACE -> {
+					if (s.to() != SpacePlaces.COURSE + o.tag() - 1) {
+						// (the course has a mark of its own; the rest are named only near the middle of the view)
+						diamond(graphics, p[0], p[1], 4, POST);
+						named(graphics, font, view, p, place(SpacePlaces.COURSE + o.tag() - 1), POST);
+					}
+				}
+				case PodFlight.SIGNAL -> {
+					if (ticks / 8 % 3 != 0) {
+						diamond(graphics, p[0], p[1], 5, SIGNAL);
+					}
+					UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.signal", Math.round(p[3])), Math.round(p[0]), Math.round(p[1] + 9), 160, SIGNAL);
+				}
+				case PodFlight.HAULER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, GREEN);
 				case PodFlight.POST -> {
 					boolean dock = (s.flags() & PodFlight.F_CAN_DOCK) != 0;
 					bracket(graphics, p[0], p[1], r * 2.4F + 6.0F, dock ? GREEN : 0x80B8C4D8);
@@ -465,6 +485,25 @@ public final class FlightClient {
 				default -> {
 				}
 			}
+		}
+	}
+
+	/** A name and how far, under a mark near the middle of the view. */
+	private static void named(GuiGraphicsExtractor graphics, Font font, View view, float[] p, Component name, int colour) {
+		float dx = p[0] - view.w / 2.0F, dy = p[1] - view.h / 2.0F;
+		if (dx * dx + dy * dy < view.h * view.h * NAMED * NAMED) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.course", name, Math.round(p[3])), Math.round(p[0]), Math.round(p[1] + 8), 180, colour);
+		}
+	}
+
+	/** A small diamond, {@code r} pixels out each way. */
+	private static void diamond(GuiGraphicsExtractor graphics, float cx, float cy, int r, int colour) {
+		int x = Math.round(cx), y = Math.round(cy);
+		for (int i = 0; i <= r; i++) {
+			graphics.fill(x - r + i, y - i, x - r + i + 1, y - i + 1, colour);
+			graphics.fill(x + r - i, y - i, x + r - i + 1, y - i + 1, colour);
+			graphics.fill(x - r + i, y + i, x - r + i + 1, y + i + 1, colour);
+			graphics.fill(x + r - i, y + i, x + r - i + 1, y + i + 1, colour);
 		}
 	}
 
@@ -522,11 +561,12 @@ public final class FlightClient {
 
 	/** The world ahead: bracketed with how far its air is, or, out of sight, an arrow at the glass's edge pointing the way. */
 	private static void course(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
-		Vec3 centre = SpaceFlight.centre(s.to());
+		boolean place = SpacePlaces.is(s.to());
+		Vec3 centre = place ? SpacePlaces.at(s.to()).centre() : SpaceFlight.centre(s.to());
 		if (centre == null) {
 			return;
 		}
-		double size = SpaceFlight.size(s.to());
+		double size = place ? SpacePlaces.at(s.to()).r() : SpaceFlight.size(s.to());
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
 		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", place(s.to()), far);
 		float[] p = view.project(centre);

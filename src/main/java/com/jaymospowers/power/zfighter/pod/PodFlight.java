@@ -52,8 +52,9 @@ public final class PodFlight {
 	public static final int F_GEAR = 16384, F_LEAP = 32768, F_SNARED = 65536;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
-	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds; a ring is where the nose must be kept to win out of a snare). */
-	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7;
+	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds; a ring is where the nose must be kept to win out of a snare; a
+	 * place is one that stays put, {@link SpacePlaces}; a signal is something not yet seen for what it is; a hauler is one of a convoy). */
+	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10;
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
@@ -165,6 +166,7 @@ public final class PodFlight {
 
 	static void init() {
 		ShipSounds.init();
+		SpaceField.init();
 		PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Input.TYPE, Input.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Input.TYPE, (payload, ctx) -> {
