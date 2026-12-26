@@ -26,18 +26,30 @@ public final class WrothFolk {
 	private WrothFolk() {
 	}
 
+	/** Called by Powers (by name): whether {@code e} is of one of the human bloods ({@link Faiths#human}), or of none of note. */
+	public static boolean human(LivingEntity e) {
+		return Faiths.human(VillagerHeritage.of(e));
+	}
+
 	/**
 	 * Called by Powers (by name): one of them at {@code at} facing {@code yaw}, a woman if {@code female}, in a {@code ruler}'s
-	 * clothes or a crew's; with the name and look they were given before ({@link ZFighterFolk#look}), or new ones for an empty
-	 * {@code name}. Null without MCA.
+	 * clothes or a crew's, of the blood {@code blood} ({@link Heritage.Kind#byKey}; empty: whatever that land gives); with the name
+	 * and look they were given before ({@link ZFighterFolk#look}), or new ones for an empty {@code name}. Null without MCA.
 	 */
-	public static @Nullable LivingEntity spawn(ServerLevel level, Vec3 at, float yaw, boolean female, boolean ruler, String name, CompoundTag look) {
+	public static @Nullable LivingEntity spawn(ServerLevel level, Vec3 at, float yaw, boolean female, boolean ruler, String blood, String name, CompoundTag look) {
 		if (!McaCompat.LOADED) {
 			return null;
 		}
 		PathfinderMob mob = McaBridge.tagged(level, at, yaw, female, TAG);
 		if (mob == null) {
 			return null;
+		}
+		Heritage.Kind kind = blood.isEmpty() ? null : Heritage.Kind.byKey(blood);
+		if (kind != null) {
+			VillagerHeritage.born(mob, kind, null);
+			if (name.isEmpty() && kind.brood) {
+				McaBridge.rename(mob, Greenskins.name(kind, level.getRandom().nextLong()));
+			}
 		}
 		if (!name.isEmpty()) {
 			McaBridge.rename(mob, name);

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 
-/** Talking to one of a hold's crew ({@link WrothHolds}), for one of their own: a stranger they only go for. */
+/** Talking to one of a hold's crew ({@link WrothHolds}), for one of their own: one of their side gets a word, and a stranger they only go for. */
 public final class WrothTalk {
 	private static final String KEY = "talk.jaymospowers.wroth.";
 	private static final int LINES = 4, COLOR = 0xFFD8A090;
@@ -41,7 +41,7 @@ public final class WrothTalk {
 		WrothHolds.Hold hold = WrothHolds.of(level, id);
 		int mine = hold == null ? -1 : hold.rung(player.getStringUUID()), theirs = hold == null ? -1 : hold.rung(id);
 		if (mine < 0) {
-			say(mob, "stranger");
+			say(mob, hold != null && WrothSides.of(player) == hold.life().side() ? "kin" : "stranger");
 			return true;
 		}
 		List<ZFighterNpcs.Option> options = new ArrayList<>();

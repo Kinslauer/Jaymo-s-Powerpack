@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Where the Vile soul born in the {@link Wroth} wakes (Andy's picks: "the bottom of a hold's crew"): in the hold nearest the
  * world's middle that no other player is one of, on its last rung. Its people made them, and would sell them. The first way up is
- * through the one above ({@link WrothHolds}).
+ * through the one above ({@link WrothHolds}). The hold is of the side their blood puts them on ({@link WrothSides}).
  */
 public final class WrothStart {
 	// ---- tuning ----
@@ -50,7 +50,7 @@ public final class WrothStart {
 			}
 			first = first == null ? found : first;
 			WrothHolds.Hold hold = WrothHolds.near(level, found, 96.0);
-			if (hold == null || hold.crew().stream().noneMatch(m -> m.player() && !m.id().equals(player.getStringUUID()))) {
+			if (hold == null || hold.life().side() == WrothSides.blood(player) || hold.crew().stream().noneMatch(m -> m.player() && !m.id().equals(player.getStringUUID()))) {
 				return found;
 			}
 		}
@@ -74,6 +74,9 @@ public final class WrothStart {
 		WrothHolds.Hold hold = WrothHolds.near(level, at, 96.0);
 		if (hold == null) {
 			hold = WrothHolds.found(level, at);
+		}
+		if (hold.life().side() != WrothSides.blood(player) && hold.crew().stream().noneMatch(m -> m.player() && !m.id().equals(player.getStringUUID()))) {
+			hold = WrothHolds.turned(level, hold, WrothSides.blood(player));
 		}
 		// one more on the ladder, at the foot of it, in the place of whoever was there
 		List<WrothHolds.Member> crew = new ArrayList<>(hold.crew());

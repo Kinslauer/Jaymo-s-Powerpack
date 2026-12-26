@@ -30,7 +30,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -39,8 +38,9 @@ import org.jspecify.annotations.Nullable;
  * The Wroth (Andy, 2026-12-25: "an alternate overworld, introduced with very low chance by an incursion... a super hostile
  * version of the world, everything out to kill or be killed, and evil is the norm"). It's your own Overworld's double, the same
  * land from the same seed, gone to ash ({@link WrothLand}): burnt for {@link #STANDS} blocks round where the world begins, and
- * past that nothing's left standing. Its people and its monsters go for each other on sight. Its beasts are as they are
- * anywhere, and nobody goes for them (Andy, 2026-12-26: "Wroth peaceful mobs should stay peaceful").
+ * past that nothing's left standing. Its humans, its other bloods and its monsters go for each other on sight
+ * ({@link WrothSides}). Its beasts are as they are anywhere, and nobody goes for them (Andy, 2026-12-26: "Wroth peaceful mobs
+ * should stay peaceful").
  * <p>
  * About one falling world in twenty is the Wroth ({@code incursion.Comings}): come down on that one and this is where you are,
  * its heart where our world begins. Whoever only came down on it is out in the dark when it's over; whoever's from there stays
@@ -50,7 +50,7 @@ public final class Wroth {
 	// ---- tuning ----
 	/** Its towns and woods stand this far from where the world begins (blocks). */
 	public static final int STANDS = 3000;
-	/** How far off a monster goes for somebody (blocks). */
+	/** How far off a monster or an illager goes for somebody (blocks). */
 	private static final double SEES = 14.0;
 
 	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("wroth"));
@@ -148,28 +148,34 @@ public final class Wroth {
 		}
 		if (entity instanceof AbstractVillager || entity instanceof AbstractGolem) {
 			// (nobody there is a peaceable villager, nor has a golem to mind them: a hold's own people come instead)
-			STALE.add(entity);
+			if (!WrothSides.follows(level, entity)) {
+				STALE.add(entity);
+			}
 			return;
 		}
-		if (!(entity instanceof PathfinderMob mob) || !monster(mob) || entity.entityTags().contains(com.jaymospowers.power.zfighter.incursion.Landing.TAG)) {
+		if (!(entity instanceof PathfinderMob mob) || !monster(mob) && !WrothSides.illager(mob) || entity.entityTags().contains(com.jaymospowers.power.zfighter.incursion.Landing.TAG)) {
 			return;
+		}
+		if (WrothSides.illager(mob)) {
+			// (they'd go for anybody at all: here only for the other two sides, and strangers)
+			((MobGoalsAccessor) mob).jaymospowers$targets().removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal);
 		}
 		((MobGoalsAccessor) mob).jaymospowers$targets().addGoal(5, new NearestAttackableTargetGoal<>(mob, LivingEntity.class, 10, true, false, (target, at) -> goesFor(mob, target)));
 	}
 
 	/** Whether {@code e} is one of the monsters. */
 	static boolean monster(Entity e) {
-		return e instanceof Mob && (e instanceof Enemy || e.getType().getCategory() == MobCategory.MONSTER);
+		return e instanceof Mob && !WrothSides.illager(e) && (e instanceof Enemy || e.getType().getCategory() == MobCategory.MONSTER);
 	}
 
 	/** Whether {@code e} is a beast: it does as its kind does anywhere, and neither the holds nor the monsters go for it. */
 	static boolean beast(Entity e) {
-		return e instanceof Mob && !monster(e) && !(e instanceof AbstractVillager) && e.getType().getCategory() != MobCategory.MISC;
+		return e instanceof Mob && !monster(e) && !WrothSides.illager(e) && !(e instanceof AbstractVillager) && e.getType().getCategory() != MobCategory.MISC;
 	}
 
-	/** Whether {@code monster} goes for {@code target}: anybody near who's neither a beast nor another monster. */
-	static boolean goesFor(Mob monster, LivingEntity target) {
-		return target.isAlive() && (target instanceof Player || target instanceof Mob) && !monster(target) && !beast(target)
-			&& target.distanceToSqr(monster) < SEES * SEES && !(target instanceof Player player && (player.isCreative() || player.isSpectator()));
+	/** Whether {@code mob}, a monster or an illager, goes for {@code target}: anybody near of another side, or of none, who isn't a beast. */
+	static boolean goesFor(Mob mob, LivingEntity target) {
+		WrothSides.Side side = WrothSides.of(mob);
+		return side != null && target.distanceToSqr(mob) < SEES * SEES && WrothSides.foes(side, target);
 	}
 }

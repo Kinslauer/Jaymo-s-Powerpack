@@ -28,6 +28,7 @@ public final class KingdomsCompat {
 		static final @Nullable MethodHandle WAITING = find("Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
 		static final @Nullable MethodHandle HOLDS_BACK = find("CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
 
+		static final @Nullable MethodHandle HUMAN = find("WrothFolk", "human", MethodType.methodType(boolean.class, LivingEntity.class));
 		static final @Nullable MethodHandle TURNED = find("forms.GuardDrills", "turned", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
 
 		private static @Nullable MethodHandle find(String cls, String name, MethodType type) {
@@ -75,6 +76,18 @@ public final class KingdomsCompat {
 			Fight.TURNED.invokeExact(player, attacker);
 		} catch (Throwable ignored) {
 			// the block itself stands
+		}
+	}
+
+	/** Whether {@code body} is of one of the human bloods (Kingdoms' {@code Faiths.human}), or of none of note. */
+	public static boolean humanBlood(LivingEntity body) {
+		if (Fight.HUMAN == null) {
+			return true;
+		}
+		try {
+			return (boolean) Fight.HUMAN.invokeExact(body);
+		} catch (Throwable e) {
+			return true;
 		}
 	}
 

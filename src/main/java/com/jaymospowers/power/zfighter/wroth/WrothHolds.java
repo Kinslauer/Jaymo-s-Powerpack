@@ -48,8 +48,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The {@link Wroth}'s holds (Andy's picks): every village there is one, with a ruler at its head and a crew under them, each
- * standing on the one below. Nothing's sold there and nobody's asked in. They go for anyone who isn't theirs, on sight, and leave
- * the beasts be.
+ * standing on the one below. Nothing's sold there and nobody's asked in. Each is of one side ({@link WrothSides}): they go for the
+ * other two and for strangers on sight, and leave their own side's holds and the beasts be.
  * <ul>
  * <li><b>The ladder.</b> A hold is the list of who's in it, its ruler first ({@link Hold}). Whoever kills the one above them has
  * their place. Now and then two of them settle it by themselves.</li>
@@ -91,66 +91,85 @@ public final class WrothHolds {
 	private static final int KEPT = 10;
 
 	/** One of a hold: which (their id), their name (empty until they're first seen), and their look; or a player. */
-	record Member(String id, String name, boolean female, CompoundTag look, boolean player) {
+	record Member(String id, String name, boolean female, CompoundTag look, boolean player, String blood) {
 		static final Codec<Member> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("id").forGetter(Member::id),
 			Codec.STRING.optionalFieldOf("name", "").forGetter(Member::name),
 			Codec.BOOL.optionalFieldOf("female", false).forGetter(Member::female),
 			CompoundTag.CODEC.optionalFieldOf("look", new CompoundTag()).forGetter(Member::look),
-			Codec.BOOL.optionalFieldOf("player", false).forGetter(Member::player)).apply(i, Member::new));
+			Codec.BOOL.optionalFieldOf("player", false).forGetter(Member::player),
+			Codec.STRING.optionalFieldOf("blood", "").forGetter(Member::blood)).apply(i, Member::new));
 
-		static Member newcomer(RandomSource random) {
-			return new Member(UUID.randomUUID().toString(), "", random.nextBoolean(), new CompoundTag(), false);
+		static Member newcomer(RandomSource random, Life life) {
+			return new Member(UUID.randomUUID().toString(), "", random.nextBoolean(), new CompoundTag(), false, WrothSides.one(life.side(), life.kin(), random));
 		}
 
 		static Member of(ServerPlayer player) {
-			return new Member(player.getStringUUID(), player.getGameProfile().name(), false, new CompoundTag(), true);
+			return new Member(player.getStringUUID(), player.getGameProfile().name(), false, new CompoundTag(), true, "");
 		}
 
 		Member seen(String name, CompoundTag look) {
-			return new Member(this.id, name, this.female, look, this.player);
+			return new Member(this.id, name, this.female, look, this.player, this.blood);
+		}
+	}
+
+	/** How a hold lives: its side, and the blood most of them are of. */
+	record Life(boolean human, String kin) {
+		static final Life NONE = new Life(true, "");
+		static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.BOOL.optionalFieldOf("human", true).forGetter(Life::human),
+			Codec.STRING.optionalFieldOf("kin", "").forGetter(Life::kin)).apply(i, Life::new));
+
+		static Life of(WrothSides.Side side, RandomSource random) {
+			return new Life(side == WrothSides.Side.HUMAN, WrothSides.kin(side, random));
+		}
+
+		WrothSides.Side side() {
+			return this.human ? WrothSides.Side.HUMAN : WrothSides.Side.OTHER;
 		}
 	}
 
 	/**
 	 * A hold: its middle, everyone in it from the ruler down, and when (the game's time) somebody last came, last tried its owner
-	 * for it, last saw its owner there and last took what it had for them.
+	 * for it, last saw its owner there and last took what it had for them; and how it lives.
 	 */
-	record Hold(BlockPos at, List<Member> crew, long came, long tried, long minded, long paid) {
+	record Hold(BlockPos at, List<Member> crew, long came, long tried, long minded, long paid, Life life) {
 		static final Codec<Hold> CODEC = RecordCodecBuilder.create(i -> i.group(
 			BlockPos.CODEC.fieldOf("at").forGetter(Hold::at),
 			Member.CODEC.listOf().fieldOf("crew").forGetter(Hold::crew),
 			Codec.LONG.optionalFieldOf("came", 0L).forGetter(Hold::came),
 			Codec.LONG.optionalFieldOf("tried", 0L).forGetter(Hold::tried),
 			Codec.LONG.optionalFieldOf("minded", 0L).forGetter(Hold::minded),
-			Codec.LONG.optionalFieldOf("paid", 0L).forGetter(Hold::paid)).apply(i, Hold::new));
+			Codec.LONG.optionalFieldOf("paid", 0L).forGetter(Hold::paid),
+			Life.CODEC.optionalFieldOf("life", Life.NONE).forGetter(Hold::life)).apply(i, Hold::new));
 
-		static Hold founded(BlockPos at, RandomSource random, long now) {
+		static Hold founded(BlockPos at, RandomSource random, long now, WrothSides.Side side) {
+			Life life = Life.of(side, random);
 			List<Member> crew = new ArrayList<>();
 			for (int i = 0; i < FULL; i++) {
-				crew.add(Member.newcomer(random));
+				crew.add(Member.newcomer(random, life));
 			}
-			return new Hold(at, List.copyOf(crew), now, now, now, now);
+			return new Hold(at, List.copyOf(crew), now, now, now, now, life);
 		}
 
 		Hold with(List<Member> crew) {
-			return new Hold(this.at, List.copyOf(crew), this.came, this.tried, this.minded, this.paid);
+			return new Hold(this.at, List.copyOf(crew), this.came, this.tried, this.minded, this.paid, this.life);
 		}
 
 		Hold came(long now) {
-			return new Hold(this.at, this.crew, now, this.tried, this.minded, this.paid);
+			return new Hold(this.at, this.crew, now, this.tried, this.minded, this.paid, this.life);
 		}
 
 		Hold tried(long now) {
-			return new Hold(this.at, this.crew, this.came, now, this.minded, this.paid);
+			return new Hold(this.at, this.crew, this.came, now, this.minded, this.paid, this.life);
 		}
 
 		Hold minded(long now) {
-			return new Hold(this.at, this.crew, this.came, this.tried, now, this.paid);
+			return new Hold(this.at, this.crew, this.came, this.tried, now, this.paid, this.life);
 		}
 
 		Hold paid(long now) {
-			return new Hold(this.at, this.crew, this.came, this.tried, this.minded, now);
+			return new Hold(this.at, this.crew, this.came, this.tried, this.minded, now, this.life);
 		}
 
 		/** Which rung {@code id} is on, the ruler's 0; -1 for nobody of this hold's. */
@@ -216,10 +235,10 @@ public final class WrothHolds {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			// one of the crew struck by one of its own who has no business with them: they all see it
+			// one of the crew struck by one of its own, or of its own side, who has no business with them: they all see it
 			if (source.getEntity() instanceof ServerPlayer player && id(entity) instanceof String id && level(player) instanceof ServerLevel level) {
 				Hold hold = of(level, id);
-				if (hold != null && hold.rung(player.getStringUUID()) > 0 && !settling(id, player)) {
+				if (hold != null && !hold.owned(player) && (hold.rung(player.getStringUUID()) > 0 || WrothSides.of(player) == hold.life().side()) && !settling(id, player)) {
 					AGAINST.put(player.getStringUUID() + "|" + hold.at().asLong(), level.getGameTime() + TURNED);
 				}
 			}
@@ -335,10 +354,23 @@ public final class WrothHolds {
 	static Hold found(ServerLevel level, BlockPos at) {
 		Hold near = near(level, at, 48.0);
 		if (near == null) {
-			near = Hold.founded(at.immutable(), level.getRandom(), level.getGameTime());
+			near = Hold.founded(at.immutable(), level.getRandom(), level.getGameTime(), WrothSides.roll(level.getRandom()));
 			put(level, near);
 		}
 		return near;
+	}
+
+	/** {@code hold} given over to {@code side}, with a crew of its own: whoever was there is gone. */
+	static Hold turned(ServerLevel level, Hold hold, WrothSides.Side side) {
+		for (Member member : hold.crew()) {
+			PathfinderMob mob = ABOUT.remove(member.id());
+			if (mob != null) {
+				mob.discard();
+			}
+		}
+		Hold turned = Hold.founded(hold.at(), level.getRandom(), level.getGameTime(), side);
+		put(level, turned);
+		return turned;
 	}
 
 	// ---------------------------------------------------------------- their tick
@@ -385,7 +417,7 @@ public final class WrothHolds {
 			hold = hold.came(time);
 		} else if (time - hold.came() > DAY) {
 			List<Member> crew = new ArrayList<>(hold.crew());
-			crew.add(Member.newcomer(random));
+			crew.add(Member.newcomer(random, hold.life()));
 			hold = hold.with(crew).came(time);
 		}
 		double near = nearest(level, hold.at());
@@ -436,7 +468,7 @@ public final class WrothHolds {
 			if (!level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
 				continue;
 			}
-			PathfinderMob mob = body(level, member, i, crew.size(), new Vec3(x + 0.5, y, z + 0.5), random.nextFloat() * 360.0F);
+			PathfinderMob mob = body(level, member, hold.life().side(), i, crew.size(), new Vec3(x + 0.5, y, z + 0.5), random.nextFloat() * 360.0F);
 			if (mob == null) {
 				return hold;
 			}
@@ -449,15 +481,16 @@ public final class WrothHolds {
 		return crew.equals(hold.crew()) ? hold : hold.with(crew);
 	}
 
-	static @Nullable PathfinderMob body(ServerLevel level, Member member, int rung, int of, Vec3 at, float yaw) {
+	static @Nullable PathfinderMob body(ServerLevel level, Member member, WrothSides.Side side, int rung, int of, Vec3 at, float yaw) {
 		boolean ruler = rung == 0;
 		Object body = KingdomsCompat.call("WrothFolk", "spawn",
-			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, boolean.class, String.class, CompoundTag.class}, null,
-			level, at, yaw, member.female(), ruler, member.name(), member.look());
+			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, boolean.class, String.class, String.class, CompoundTag.class}, null,
+			level, at, yaw, member.female(), ruler, member.blood(), member.name(), member.look());
 		if (!(body instanceof PathfinderMob mob)) {
 			return null;
 		}
 		mob.addTag(ID + member.id());
+		mob.addTag(side.tag());
 		float up = up(rung, of);
 		var health = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
@@ -531,21 +564,21 @@ public final class WrothHolds {
 		return best;
 	}
 
-	/** Whether {@code hold}'s crew goes for {@code other}. */
+	/** Whether {@code hold}'s crew goes for {@code other}: anyone of another side, any stranger, and one of its own side it's turned on. */
 	private static boolean goes(ServerLevel level, Hold hold, LivingEntity other) {
 		if (other instanceof Player player) {
 			if (player.isCreative() || player.isSpectator()) {
 				return false;
 			}
-			return hold.rung(player.getStringUUID()) < 0 || hold.rung(player.getStringUUID()) > 0
-				&& AGAINST.getOrDefault(player.getStringUUID() + "|" + hold.at().asLong(), 0L) > level.getGameTime();
+			int rung = hold.rung(player.getStringUUID());
+			return rung != 0 && (rung < 0 && WrothSides.foes(hold.life().side(), player)
+				|| AGAINST.getOrDefault(player.getStringUUID() + "|" + hold.at().asLong(), 0L) > level.getGameTime());
 		}
 		if (other.entityTags().contains(WrothWorlds.TAG)) {
 			// (a champion come to serve a player there)
 			return false;
 		}
-		String id = id(other);
-		return id != null ? hold.rung(id) < 0 : other instanceof net.minecraft.world.entity.Mob && !Wroth.beast(other);
+		return WrothSides.foes(hold.life().side(), other);
 	}
 
 	// ---------------------------------------------------------------- the ladder

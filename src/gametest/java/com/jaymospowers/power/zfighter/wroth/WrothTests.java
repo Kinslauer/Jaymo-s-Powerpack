@@ -47,6 +47,25 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void threeSidesAndNoMore(final GameTestHelper helper) {
+		final Mob husk = helper.spawn(EntityTypes.HUSK, 2, 2, 1), pillager = helper.spawn(EntityTypes.PILLAGER, 2, 2, 2);
+		final Mob man = helper.spawn(EntityTypes.VILLAGER, 1, 2, 1), orc = helper.spawn(EntityTypes.VILLAGER, 1, 2, 2), stranger = helper.spawn(EntityTypes.VILLAGER, 1, 2, 3);
+		final Cow cow = helper.spawn(EntityTypes.COW, 3, 2, 1);
+		man.addTag(WrothSides.Side.HUMAN.tag());
+		orc.addTag(WrothSides.Side.OTHER.tag());
+		check(helper, WrothSides.of(husk) == WrothSides.Side.MONSTER && WrothSides.of(pillager) == WrothSides.Side.OTHER && WrothSides.of(cow) == null, "a husk, a pillager and a cow should be told apart");
+		check(helper, Wroth.goesFor(pillager, man) && Wroth.goesFor(pillager, husk) && !Wroth.goesFor(pillager, orc) && !Wroth.goesFor(pillager, cow), "a pillager should go for a man and a husk, and not for an orc or a cow");
+		check(helper, WrothSides.foes(WrothSides.Side.HUMAN, orc) && WrothSides.foes(WrothSides.Side.HUMAN, husk) && !WrothSides.foes(WrothSides.Side.HUMAN, man), "a human hold should go for the other two and not its own");
+		check(helper, WrothSides.foes(WrothSides.Side.HUMAN, stranger) && WrothSides.foes(WrothSides.Side.OTHER, stranger) && Wroth.goesFor(husk, stranger), "a stranger should be everybody's foe");
+		final RandomSource random = RandomSource.create(5L);
+		final WrothHolds.Hold hold = WrothHolds.Hold.founded(net.minecraft.core.BlockPos.ZERO, random, 0L, WrothSides.Side.OTHER);
+		check(helper, hold.life().side() == WrothSides.Side.OTHER && hold.crew().stream().noneMatch(m -> m.blood().isEmpty() || m.blood().equals("heartlander")), "everyone of such a hold should be of another blood");
+		final var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+		check(helper, WrothHolds.Hold.CODEC.parse(ops, WrothHolds.Hold.CODEC.encodeStart(ops, hold).getOrThrow()).getOrThrow().equals(hold), "a hold should read back as it was saved");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void itIsAKindOfFallingWorld(final GameTestHelper helper) {
 		final Incursion.State state = new Incursion.State(0, Incursion.Kind.WROTH.ordinal(), 100.0, 0.0, 0.0F, 0.0F);
 		check(helper, state.what() == Incursion.Kind.WROTH, "a falling Wroth should read back as one, not %s", state.what());
@@ -54,7 +73,7 @@ public final class WrothTests {
 	}
 
 	private static WrothHolds.Member member(final String id, final boolean player) {
-		return new WrothHolds.Member(id, id, false, new net.minecraft.nbt.CompoundTag(), player);
+		return new WrothHolds.Member(id, id, false, new net.minecraft.nbt.CompoundTag(), player, "");
 	}
 
 	private static String ladder(final WrothHolds.Hold hold) {
@@ -64,7 +83,7 @@ public final class WrothTests {
 	@GameTest
 	public void theLadderIsClimbedOneAtATime(final GameTestHelper helper) {
 		final WrothHolds.Member you = member("you", true);
-		final WrothHolds.Hold hold = new WrothHolds.Hold(net.minecraft.core.BlockPos.ZERO, java.util.List.of(member("a", false), member("b", false), you), 0L, 0L, 0L, 0L);
+		final WrothHolds.Hold hold = new WrothHolds.Hold(net.minecraft.core.BlockPos.ZERO, java.util.List.of(member("a", false), member("b", false), you), 0L, 0L, 0L, 0L, WrothHolds.Life.NONE);
 		final WrothHolds.Hold up = hold.beaten("b", you);
 		check(helper, ladder(up).equals("a you"), "you should have b's place, not %s", ladder(up));
 		final WrothHolds.Hold ruler = up.beaten("a", you);
