@@ -432,6 +432,59 @@ public final class RagdollBody {
 		return body;
 	}
 
+	/**
+	 * A body laid out {@link #lying} where something died lying ({@link #slump}): each limb (and the head) is raised off the
+	 * ground between these angles (radians) about where it joins the trunk, and swung this far either way round it, then
+	 * let fall; the whole body is lifted this share of its height.
+	 */
+	private static final double SLUMP_RAISE_LEAST = 0.35, SLUMP_RAISE_MOST = 1.1, SLUMP_SWING = 0.6, SLUMP_LIFT = 0.03;
+
+	/**
+	 * Andy (2026-12-26: "most corpses sit flat where they died unless acted upon otherwise"): someone downed and finished
+	 * where they lay, or dying crawling or asleep, started laid out in {@link #lying}'s stiff pose, still, and stayed exactly
+	 * so: nothing moved it, so the physics never had it. Now each limb and the head (an animal's legs and head) is lifted off
+	 * the ground its own way and let go, so the body goes limp there: its arms and legs drop and land however they fall, as
+	 * a body falling does. Before it's stepped; a box or a snake is only lifted.
+	 */
+	public RagdollBody slump(long seed) {
+		int[][] limbs = switch (rig.shape) {
+			case HUMANOID -> new int[][] {{RagdollRig.R_SHOULDER, RagdollRig.R_HAND}, {RagdollRig.L_SHOULDER, RagdollRig.L_HAND},
+				{RagdollRig.R_HIP, RagdollRig.R_FOOT}, {RagdollRig.L_HIP, RagdollRig.L_FOOT}, {RagdollRig.NECK, RagdollRig.HEAD}};
+			case QUADRUPED -> new int[][] {{RagdollRig.FRONT_RIGHT, RagdollRig.FR_FOOT}, {RagdollRig.FRONT_LEFT, RagdollRig.FL_FOOT},
+				{RagdollRig.BACK_RIGHT, RagdollRig.BR_FOOT}, {RagdollRig.BACK_LEFT, RagdollRig.BL_FOOT}, {RagdollRig.SNOUT, RagdollRig.MUZZLE}};
+			case BOX, CHAIN -> new int[0][];
+		};
+		double lift = SLUMP_LIFT * rig.height;
+		for (int i = 0; i < rig.count; i++) {
+			y[i] += lift;
+			py[i] += lift;
+		}
+		Random random = new Random(seed ^ 0x51D4L);
+		for (int[] limb : limbs) {
+			int root = limb[0], tip = limb[1];
+			if (lost[tip]) {
+				continue;
+			}
+			double dx = x[tip] - x[root], dy = y[tip] - y[root], dz = z[tip] - z[root];
+			double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			double flat = Math.sqrt(dx * dx + dz * dz);
+			if (length < 1.0E-4 || flat < 1.0E-4) {
+				continue;
+			}
+			// its way along the ground, swung round a little, then tipped up off it
+			double turn = (random.nextDouble() * 2.0 - 1.0) * SLUMP_SWING;
+			double c = Math.cos(turn), s = Math.sin(turn);
+			double hx = (dx * c - dz * s) / flat, hz = (dx * s + dz * c) / flat;
+			double raise = Math.max(Math.asin(Math.clamp(dy / length, -1.0, 1.0)),
+				SLUMP_RAISE_LEAST + random.nextDouble() * (SLUMP_RAISE_MOST - SLUMP_RAISE_LEAST));
+			x[tip] = px[tip] = x[root] + hx * Math.cos(raise) * length;
+			y[tip] = py[tip] = y[root] + Math.sin(raise) * length;
+			z[tip] = pz[tip] = z[root] + hz * Math.cos(raise) * length;
+		}
+		wake();
+		return this;
+	}
+
 	/** Swings a limb's tip round its root in the body's own plane (about its forward axis) by {@code angle}. */
 	private static void splay(float[] bx, float[] by, int root, int tip, float angle) {
 		float dx = bx[tip] - bx[root], dy = by[tip] - by[root];
@@ -623,6 +676,38 @@ public final class RagdollBody {
 		wake();
 	}
 
+	/**
+	 * Andy (2026-12-26, a wolf's body he held out in front of him and let go of landing on a roof, and a villager he dragged
+	 * flying off across the yard: "ragdolls fly all over unrealistically sometimes"): a hand holding a body (dragging it, or
+	 * holding it out in front) moves its point at most this fast (blocks a tick, about a hard swing of the arm). The hand
+	 * itself went wherever the view put it: turning on the spot with a body held out two blocks ahead swept it round faster
+	 * than anyone can swing anything, and it flew on with that speed when let go.
+	 */
+	public static final double HAND_SPEED = 0.45;
+	/**
+	 * Let go of from a hand, no part keeps more than this speed (blocks a tick) against the body as a whole: the swing it
+	 * hung in is let go of with it, not flung on (it still moves on as a whole, as it was moving or as it was thrown).
+	 */
+	public static final double LET_GO_SWING = 0.15;
+
+	/**
+	 * {@code hand} holding {@code point} (dragging the body, or holding it out), the hand at {@code (hx, hy, hz)}: as
+	 * {@link #grip}, but once held the point follows the hand no faster than {@link #HAND_SPEED}.
+	 */
+	public void swing(int hand, int point, double hx, double hy, double hz) {
+		if (gripPoint[hand] == point) {
+			double dx = hx - gripX[hand], dy = hy - gripY[hand], dz = hz - gripZ[hand];
+			double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			if (d > HAND_SPEED) {
+				double k = HAND_SPEED / d;
+				hx = gripX[hand] + dx * k;
+				hy = gripY[hand] + dy * k;
+				hz = gripZ[hand] + dz * k;
+			}
+		}
+		grip(hand, point, hx, hy, hz);
+	}
+
 	/** A kick to one point (blocks a tick): a hand or foot thrashing, the rest only dragged after it. */
 	public void kick(int point, double vx, double vy, double vz) {
 		px[point] -= vx;
@@ -636,9 +721,31 @@ public final class RagdollBody {
 		gripPoint[1] = -1;
 	}
 
-	/** (0.5.39) Let go of with both hands: it falls and slides as it was moving. */
+	/**
+	 * (0.5.39) Let go of with both hands: it falls and slides as it was moving, but its parts keep no more than
+	 * {@link #LET_GO_SWING} of the swing they hung in against the whole body.
+	 */
 	public void release() {
+		boolean held = gripped();
 		gripPoint[0] = gripPoint[1] = -1;
+		if (held) {
+			calmSwing(LET_GO_SWING);
+		}
+	}
+
+	/** Each point's speed against the whole body's held to {@code most} (blocks a tick), the body's own speed kept. */
+	public void calmSwing(double most) {
+		double[] v = speed();
+		for (int i = 0; i < rig.count; i++) {
+			double rx = x[i] - px[i] - v[0], ry = y[i] - py[i] - v[1], rz = z[i] - pz[i] - v[2];
+			double r = Math.sqrt(rx * rx + ry * ry + rz * rz);
+			if (r > most) {
+				double k = most / r;
+				px[i] = x[i] - v[0] - rx * k;
+				py[i] = y[i] - v[1] - ry * k;
+				pz[i] = z[i] - v[2] - rz * k;
+			}
+		}
 	}
 
 	public boolean gripped() {

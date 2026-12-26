@@ -69,7 +69,8 @@ public final class DragSim {
 			}
 			int point = corpse.gripPoint(body.rig);
 			Vec3 hand = corpse.holdHand(player, body, point);
-			body.grip(0, point, hand.x, hand.y, hand.z);
+			// (as the server moves it: no faster than an arm swings it, RagdollBody#HAND_SPEED)
+			body.swing(0, point, hand.x, hand.y, hand.z);
 			body.step(new LevelRagdollWorld(level, corpse), corpse.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
 			if (!body.sane()) {
 				// (blew up: back to the server's)

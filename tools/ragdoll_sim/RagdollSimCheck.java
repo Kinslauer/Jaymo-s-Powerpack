@@ -1218,6 +1218,102 @@ public final class RagdollSimCheck {
 				"worst " + f(worstTorso) + " over " + landings + " landings; lowest limb's worst " + f(worstWhole));
 		}
 
+		System.out.println("Held out at arm's length, swung round fast and heaved (Andy 2026-12-26: ragdolls fly all over)");
+		{
+			// held out two blocks ahead (hold-scroll) or dragged at your side, walked, turned half round in two ticks, let go
+			// with a heave: the hand moves no faster than RagdollBody#HAND_SPEED, and what's let go keeps little of a swing
+			double worstPeak = 0, worstWent = 0;
+			for (RagdollRig rig : new RagdollRig[] {cow, player}) {
+				int grip = rig == cow ? RagdollRig.BR_FOOT : RagdollRig.R_FOOT;
+				for (boolean heldOut : new boolean[] {false, true}) {
+					for (long seed = 1; seed <= 6; seed++) {
+						World w = ground();
+						RagdollBody b = RagdollBody.lying(rig, 0, 64, 0, 40, true, seed);
+						b.setDead(true, seed);
+						run(b, w, 400);
+						double plx = b.x[grip] - 1.0, plz = b.z[grip], yaw = 0;
+						for (int t = 0; t < 62; t++) {
+							if (t < 60) {
+								plx += 0.2;
+							} else {
+								yaw += Math.PI / 2;
+							}
+							double ax = Math.cos(yaw), az = Math.sin(yaw);
+							if (heldOut) {
+								b.swing(0, grip, plx + ax * 2.0, 65.1, plz + az * 2.0);
+							} else {
+								b.swing(0, grip, plx - ax * 0.3 + az * 0.35, 64.9, plz - az * 0.3 - ax * 0.35);
+							}
+							b.step(w);
+						}
+						double[] from = b.middle();
+						b.release();
+						b.setSpeed(0.4, 0.2, 0.0);
+						double peak = 0;
+						for (int t = 0; t < 300; t++) {
+							b.step(w);
+							peak = Math.max(peak, b.bottom() - 64);
+						}
+						double[] to = b.middle();
+						worstPeak = Math.max(worstPeak, peak);
+						worstWent = Math.max(worstWent, Math.hypot(to[0] - from[0], to[2] - from[2]));
+					}
+				}
+			}
+			check("never flung up high", worstPeak < 1.0, "highest " + f(worstPeak));
+			check("lands within a few blocks", worstWent < 5.0, "furthest " + f(worstWent));
+		}
+
+		System.out.println("Dies lying (finished while downed, or flat): slumps and settles by itself");
+		{
+			// RagdollBody#slump: each body lies its own way, where it died, settled and nothing in the ground
+			for (RagdollRig rig : new RagdollRig[] {cow, player}) {
+				double[][] poses = new double[6][];
+				double worstMoved = 0, worstDepth = 0;
+				int slowest = 0;
+				boolean sane = true;
+				for (int s = 0; s < 6; s++) {
+					World w = ground();
+					RagdollBody b = RagdollBody.lying(rig, 0.5, 64, 0.5, 30, s % 2 == 0, s + 1).slump(s * 7919L + 1);
+					b.setDead(true, s + 1);
+					double[] from = b.middle();
+					int t = run(b, w, 600);
+					sane &= t >= 0;
+					slowest = Math.max(slowest, t < 0 ? 600 : t);
+					double[] to = b.middle();
+					worstMoved = Math.max(worstMoved, Math.hypot(to[0] - from[0], to[2] - from[2]));
+					worstDepth = Math.max(worstDepth, worstDepth(b, w));
+					float[] fr = b.frame();
+					double[] rel = new double[rig.count * 3];
+					for (int i = 0; i < rig.count; i++) {
+						double dx = b.x[i] - to[0], dy = b.y[i] - to[1], dz = b.z[i] - to[2];
+						rel[i * 3] = dx * fr[0] + dy * fr[1] + dz * fr[2];
+						rel[i * 3 + 1] = dx * fr[3] + dy * fr[4] + dz * fr[5];
+						rel[i * 3 + 2] = dx * fr[6] + dy * fr[7] + dz * fr[8];
+					}
+					poses[s] = rel;
+				}
+				double spread = 0;
+				int pairs = 0;
+				for (int i = 0; i < poses.length; i++) {
+					for (int j = i + 1; j < poses.length; j++) {
+						double d = 0;
+						for (int k = 0; k < poses[i].length; k += 3) {
+							d += Math.sqrt(Math.pow(poses[i][k] - poses[j][k], 2) + Math.pow(poses[i][k + 1] - poses[j][k + 1], 2)
+								+ Math.pow(poses[i][k + 2] - poses[j][k + 2], 2));
+						}
+						spread += d / (poses[i].length / 3);
+						pairs++;
+					}
+				}
+				String who = rig == cow ? "cow" : "person";
+				check(who + ": settles, nothing blows up", sane && slowest < 600, "slowest " + slowest + " ticks");
+				check(who + ": stays where it died", worstMoved < 0.4, "moved " + f(worstMoved));
+				check(who + ": nothing in the ground", worstDepth < 0.05, "depth " + f(worstDepth));
+				check(who + ": not all laid out alike", spread / pairs > 0.05, "pose spread " + f(spread / pairs));
+			}
+		}
+
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
 		System.exit(failures == 0 ? 0 : 1);
 	}

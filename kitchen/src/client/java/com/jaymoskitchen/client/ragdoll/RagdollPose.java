@@ -128,6 +128,16 @@ public final class RagdollPose {
 	 */
 	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
 		boolean onBack, boolean bird, float spin) {
+		return of(rig, points, ox, oy, oz, side, sideUp, onBack, bird, spin, 0.0F);
+	}
+
+	/**
+	 * As above; {@code loose}: how far (0 to 1) a four-legged body drawn on its side keeps its legs and head as the physics
+	 * has them instead of the laid-out pose every dead animal shared (ClientRagdolls.Track#loose: its physics lies on its
+	 * side too).
+	 */
+	public static RagdollPose of(RagdollRig rig, double[] points, double ox, double oy, double oz, float side, int sideUp,
+		boolean onBack, boolean bird, float spin, float loose) {
 		int n = rig.count;
 		float[] x = new float[n], y = new float[n], z = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -213,6 +223,7 @@ public final class RagdollPose {
 		float[] angles = new float[limbs.length * 3];
 		float[] dirs = new float[limbs.length * 3];
 		float[] out = new float[3];
+		float laidOut = side * (1.0F - Math.max(0.0F, Math.min(1.0F, loose)));
 		for (int l = 0; l < limbs.length; l++) {
 			Limb limb = limbs[l];
 			float ux = x[limb.tip] - x[limb.root], uy = y[limb.tip] - y[limb.root], uz = z[limb.tip] - z[limb.root];
@@ -228,7 +239,7 @@ public final class RagdollPose {
 			}
 			eulerTo(limb.restX, limb.restY, limb.restZ, rx, -ry, -rz, out);
 			for (int k = 0; k < 3; k++) {
-				angles[l * 3 + k] = onSide && !onBack ? out[k] + (QUADRUPED_SIDE[l * 3 + k] - out[k]) * side : out[k];
+				angles[l * 3 + k] = onSide && !onBack ? out[k] + (QUADRUPED_SIDE[l * 3 + k] - out[k]) * laidOut : out[k];
 			}
 		}
 		RagdollPose pose = new RagdollPose(body, onBack ? NONE : limbs, angles, rig.shape, onBack ? side : 0.0F);
@@ -347,6 +358,26 @@ public final class RagdollPose {
 		out[1] = dirs[limb * 3 + 1];
 		out[2] = dirs[limb * 3 + 2];
 		return out[0] != 0.0F || out[1] != 0.0F || out[2] != 0.0F;
+	}
+
+	/**
+	 * Which way limb {@code limb} points as it's drawn (a unit vector into {@code out}), in the standing body's own space as
+	 * {@link #limbDirection}: the physics' way, or the laid-out pose's while it's drawn settled on its side. For a model that
+	 * isn't the mob's own (a butchered animal's bare skeleton, AnimalFrame) to pose its bones as the body would be. False if
+	 * the body has no such limb.
+	 */
+	public boolean drawnDirection(int limb, float[] out) {
+		if (limb < 0 || limb >= limbs.length) {
+			return false;
+		}
+		Limb part = limbs[limb];
+		org.joml.Vector3f way = new org.joml.Vector3f(part.restX(), part.restY(), part.restZ());
+		new Quaternionf().rotationZYX(angles[limb * 3 + 2], angles[limb * 3 + 1], angles[limb * 3]).transform(way);
+		// the model's space to the standing body's (y and z flipped)
+		out[0] = way.x;
+		out[1] = -way.y;
+		out[2] = -way.z;
+		return true;
 	}
 
 	/** How far it's drawn lying still on its side (0 as the physics has it, 1 settled on its side), as its limbs should lie. */
