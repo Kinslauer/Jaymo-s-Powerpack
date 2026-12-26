@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:41). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · combat-rebuild-cleave-air · #4125 · changes · fixing review notes
 
 
 ## In review
@@ -24,6 +23,7 @@ kanban-plugin: board
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · in-review
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
+- [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · ☁️ Cloud · #4173 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
