@@ -19904,3 +19904,11 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Only land nobody has seen yet: what's already been made keeps its water.
 - The land is emptied as it's made, on the threads that make it, so it costs the server's own tick next to nothing.
 - Built and game-tested; not played.
+
+## 0.39.13 (2026-12-26): the Wroth's ground is ash at last (#4252)
+
+- The Wroth was still green: burning it passed over every grass block, because 26.3 no longer counts grass among the game's "dirt"
+  blocks, so only the soil under it was burnt. Grass, podzol, mud and fields now go to ash with the rest, and herbs and other small
+  plants burn too. `WrothLand.soil`.
+- Land already seen there goes to ash the next time it loads; nothing built on it is touched.
+- Found by drawing a map of it from a test server. Not played.
