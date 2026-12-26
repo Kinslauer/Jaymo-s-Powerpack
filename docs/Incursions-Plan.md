@@ -60,6 +60,13 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    you lives on our side. Built so far: the land, `WrothHolds`, `WrothUrge`, `WrothTwin`, `WrothWorlds`, `WrothHunted`, and the start
    (`WrothStart`; Kingdoms `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`). Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
    conquered. Our worlds hunt you harder the more you do.
+   Andy, 2026-12-26, after a visit ("a little *too* chaotic"): all hostility there is between three sides (`WrothSides`: human
+   bloods, other bloods, monsters), its beasts are left be, and its people live and grow on what they can find. It has no water
+   above height 0 (`WrothLand.drain`), so the holds drink blood (`WrothBlood`: cistern, pen, chains) and each has two to four other
+   ways to get by (`WrothWays`, `WrothThings`: well, cellar, monster meat, mist nets, by night, ice, roots, the dead). A hold is
+   lived a day at a time in numbers (`WrothLife`, `WrothHolds.Life`), grows or starves, puts up what it needs (`WrothBuilds`,
+   `WrothPlan`), sends people off to pitch camps, and raids the other sides (`WrothRaids`); near a player its people are about
+   (20 at most) and can be seen at it (`WrothChores`). Op tests: `/wroth holds`, `days 10`, `camp`, `raid`, `raid monsters`.
 8. **Gravity turning over** (`incursion/Upfall`; Andy, 2026-12-26, with a clip of drops rising under a huge planet: "incursions
    should gradually cause the gravity to invert, pulling lighter things off the ground and into each other, but starting with
    water/dust particles"). Five stages by how near it is (`Upfall.Stage`; an operator jumps to one with `/incursion near
