@@ -296,7 +296,11 @@ public final class Stacked {
 
 	/** The stack is read as soon as a server's worlds are there, before its first land is made, and forgotten when it stops. */
 	public static void register() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.LOAD.register((server, level) -> overworldBand(server.overworld()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.LOAD.register((server, level) -> {
+			if (level.dimension() == Level.OVERWORLD) {
+				overworldBand(level);
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> overworldBand(server.overworld()));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> overworldTop = Integer.MAX_VALUE);
 	}
