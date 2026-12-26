@@ -323,7 +323,8 @@ public final class Guard {
 		if (style == null) {
 			style = Style.SWORD;
 		}
-		float[] to = stance.pose(style.grip), from = before.pose(style.grip);
+		Grip grip = School.grip(this.owner, style);
+		float[] to = stance.pose(grip), from = before.pose(grip);
 		t = t * t * (3 - 2 * t);
 		for (int i = 1; i < this.pose.length; i++) {
 			this.pose[i] = Mth.lerp(t, from[i], to[i]);
@@ -331,9 +332,9 @@ public final class Guard {
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false, style.grip, !this.owner.getOffhandItem().isEmpty());
+			this.owner.isPassenger(), false, grip, !this.owner.getOffhandItem().isEmpty());
 		Vec3[] line = new Vec3[2];
-		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, style.grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
 			style.drawnLength(this.owner.getMainHandItem()), line);
 		return line;
 	}

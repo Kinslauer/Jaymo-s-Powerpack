@@ -2,6 +2,7 @@ package com.jaymospowers.client.fight;
 
 import com.jaymospowers.fight.Guard;
 import com.jaymospowers.fight.GuardStance;
+import com.jaymospowers.fight.School;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
 import com.jaymospowers.fight.anim.BodyClips;
@@ -46,16 +47,16 @@ public final class MobSwingPose {
 			GuardStance stance = GUARDS.get(entity);
 			Style held = stance == null ? null : Style.of(entity.getMainHandItem());
 			if (held != null) {
-				pose(entity, state, held, stance.pose(held.grip).clone());
+				pose(entity, state, held, stance.pose(School.grip(entity, held)).clone());
 			}
 			return;
 		}
 		Style style = Style.values()[stroke.phase.style()];
-		var move = style.move(stroke.phase.move());
+		var move = stroke.phase.move() < 0 ? null : School.move(stroke.phase.move()) != null ? School.move(stroke.phase.move()) : style.move(stroke.phase.move());
 		if (move == null) {
 			return;
 		}
-		var clip = style.clips.get(stroke.phase.state() == 1 ? move.clip() : move.recoveryClip());
+		var clip = School.clip(style, move, stroke.phase.state() != 1);
 		if (clip != null) {
 			float[] pose = new float[BodyClips.CHANNELS];
 			clip.sample(entity.tickCount + partial - stroke.start, pose);
@@ -70,15 +71,16 @@ public final class MobSwingPose {
 
 	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose) {
 		boolean great = style == Style.GREATSWORD;
+		var grip = School.grip(entity, style);
 		SwingPose.Posed posed = new SwingPose.Posed(pose, state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
-			false, state.yRot, state.xRot, style.grip, !entity.getOffhandItem().isEmpty(), great);
+			false, state.yRot, state.xRot, grip, !entity.getOffhandItem().isEmpty(), great);
 		if (great) {
 			net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, entity.getMainHandItem(),
 				net.minecraft.world.item.ItemDisplayContext.NONE, entity);
 		}
 		// MCA submits its skin and clothing separately. Item submission can precede both model draws.
 		posed.rig.standing().apply(pose, posed.hand, state.yRot, state.xRot, state.walkAnimationSpeed,
-			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, style.grip, posed.offFree);
+			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, grip, posed.offFree);
 		posed.ready = true;
 		state.setData(SwingPose.KEY, posed);
 	}

@@ -9,7 +9,7 @@ public final class Unparryable {
 	public static final String VIOLET = "jaymospowers.unblockable";
 
 	static boolean heavy(Swing swing) {
-		return FightModules.HEAVIES && (swing.style.drag >= 0.9F || swing.owner.entityTags().contains(TAG));
+		return FightModules.HEAVIES && (School.drag(swing.style, swing.move) >= 0.9F || School.heavy(swing.move) || swing.owner.entityTags().contains(TAG));
 	}
 
 	private Unparryable() {

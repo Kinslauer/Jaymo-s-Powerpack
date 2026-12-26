@@ -32,6 +32,7 @@
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
 			"com.jaymospowers.fight.FencerTests",
+			"com.jaymospowers.fight.SchoolTests",
 			"com.jaymospowers.fight.MonsterBlowTests",
 			"com.jaymospowers.core.MasteryTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",

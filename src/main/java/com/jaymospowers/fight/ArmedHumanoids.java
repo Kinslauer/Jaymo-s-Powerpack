@@ -52,6 +52,18 @@ public final class ArmedHumanoids {
 		return testPeople != null ? testPeople : FightModules.ARMED_PEOPLE;
 	}
 
+	/** The mark on one who fights on the core whatever the people's switch says (a lord of outlaws, whose fight is made for it). */
+	public static final String ALWAYS = "jaymospowers.core_fighter";
+
+	static boolean always(Mob mob) {
+		return FightModules.SWINGS && mob.entityTags().contains(ALWAYS);
+	}
+
+	/** Whether {@code mob} is one of the people the core fights for. */
+	public static boolean peopleEnabled(Mob mob) {
+		return peopleEnabled() || always(mob);
+	}
+
 	/** The caller owns pursuit and cadence. A scripted bout may deliberately clear the vanilla target. */
 	public static boolean person(Mob mob, LivingEntity target, boolean ready, java.util.function.BiPredicate<Mob, LivingEntity> permitted) {
 		if (!peopleNearby(mob)) {
@@ -80,18 +92,25 @@ public final class ArmedHumanoids {
 	}
 
 	public static boolean peopleNearby(Mob mob) {
-		return peopleEnabled() && !mob.isBaby() && Style.of(mob.getMainHandItem()) != null
+		return peopleEnabled(mob) && !mob.isBaby() && Style.of(mob.getMainHandItem()) != null
 			&& mob.level().hasNearbyAlivePlayer(mob.getX(), mob.getY(), mob.getZ(), PLAYER_RANGE);
 	}
 
 	static boolean ordered(Mob mob) {
-		return peopleEnabled() && ORDERS.containsKey(mob);
+		return ORDERS.containsKey(mob) && peopleEnabled(mob);
+	}
+
+	/** Whether a string may run on at {@code foe}: a real foe still near, not one stroke of a bout asked for at a time. */
+	static boolean runsOn(Mob mob, LivingEntity foe) {
+		Order order = ORDERS.get(mob);
+		return order != null && permitted(mob, foe) && close(mob, foe)
+			&& !Boolean.TRUE.equals(KingdomsCompat.call("EasternSchools", "bout", new Class<?>[] {Mob.class, LivingEntity.class}, false, mob, foe));
 	}
 
 	/** Whom {@code mob} is fighting on the core: the one it's told to, or its own target. */
 	static LivingEntity foe(Mob mob) {
 		Order order = ORDERS.get(mob);
-		return order != null && peopleEnabled() ? order.foe.get() : mob.getTarget();
+		return order != null && peopleEnabled(mob) ? order.foe.get() : mob.getTarget();
 	}
 
 	static boolean permitted(Mob mob, LivingEntity target) {
@@ -170,7 +189,8 @@ public final class ArmedHumanoids {
 
 	static double reach(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
-		return reach(Style.of(held), held);
+		Style style = Style.of(held);
+		return style != null && School.arm(mob) != null ? SWORD_START + School.edgeTo(mob, style, held) - Style.SWORD.length - Style.REACH : reach(style, held);
 	}
 
 	private static double reach(Style style, ItemStack held) {
@@ -187,7 +207,7 @@ public final class ArmedHumanoids {
 	static void face(Mob mob) {
 		Order order = ORDERS.get(mob);
 		LivingEntity target = order == null ? null : order.foe.get();
-		if (target == null || !peopleEnabled()) {
+		if (target == null || !peopleEnabled(mob)) {
 			return;
 		}
 		double x = target.getX() - mob.getX(), z = target.getZ() - mob.getZ();

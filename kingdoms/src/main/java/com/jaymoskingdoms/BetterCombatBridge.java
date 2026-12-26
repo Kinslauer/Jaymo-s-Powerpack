@@ -31,7 +31,7 @@ public final class BetterCombatBridge {
 
 	/** Powers' {@code ArmedHumanoids}, looked up once as this class is first used (all null without Powers, or with one too old). */
 	private static final class Core {
-		static final @Nullable MethodHandle ENABLED, FIGHT, NEARBY, RESTED, STYLED, TWO_HANDED, HEAVY, REACH;
+		static final @Nullable MethodHandle ENABLED, ENABLED_FOR, FIGHT, NEARBY, RESTED, STYLED, TWO_HANDED, HEAVY, REACH;
 
 		static {
 			Class<?> core = null;
@@ -43,6 +43,7 @@ public final class BetterCombatBridge {
 				}
 			}
 			ENABLED = find(core, "peopleEnabled", MethodType.methodType(boolean.class));
+			ENABLED_FOR = find(core, "peopleEnabled", MethodType.methodType(boolean.class, Mob.class));
 			FIGHT = find(core, "person", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class, boolean.class, BiPredicate.class));
 			NEARBY = find(core, "peopleNearby", MethodType.methodType(boolean.class, Mob.class));
 			RESTED = find(core, "rested", MethodType.methodType(boolean.class, Mob.class));
@@ -102,9 +103,24 @@ public final class BetterCombatBridge {
 		}
 	}
 
+	/** Whether {@code mob} fights on the core: with the switch on, or marked to always ({@link #ALWAYS}). */
+	private static boolean peopleOn(Mob mob) {
+		if (Core.ENABLED_FOR == null) {
+			return peopleOn();
+		}
+		try {
+			return (boolean) Core.ENABLED_FOR.invokeExact(mob);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' mark on one who fights on its core whatever the people's switch says. */
+	static final String ALWAYS = "jaymospowers.core_fighter";
+
 	/** Whether {@code mob} is one of the people who fight with Powers' strokes just now (armed, and a player near). */
 	public static boolean nearby(Mob mob) {
-		if (!peopleOn() || Core.NEARBY == null || !FightStances.person(mob) || WithinOpponents.figure(mob)) {
+		if (!peopleOn(mob) || Core.NEARBY == null || !FightStances.person(mob) || WithinOpponents.figure(mob)) {
 			return false;
 		}
 		try {
@@ -158,7 +174,7 @@ public final class BetterCombatBridge {
 
 	/** {@link #fight(Mob, LivingEntity, boolean)} for one who keeps their footing (a ship's crew): only at a foe in reach. */
 	static boolean fightStanding(Mob mob, LivingEntity foe) {
-		double reach = reach(mob.getMainHandItem());
+		double reach = reach(mob, mob.getMainHandItem());
 		if (!PowersCompat.striking(mob) && mob.distanceToSqr(foe) > reach * reach) {
 			return false;
 		}
@@ -178,7 +194,7 @@ public final class BetterCombatBridge {
 	}
 
 	private static boolean fight(Mob mob, LivingEntity foe, boolean ready, float harm, boolean stepIn) {
-		if (failed || !peopleOn() || Core.FIGHT == null || !FightStances.person(mob) || WithinOpponents.figure(mob)) {
+		if (failed || !peopleOn(mob) || Core.FIGHT == null || !FightStances.person(mob) || WithinOpponents.figure(mob)) {
 			return false;
 		}
 		boolean striking = PowersCompat.striking(mob);
@@ -214,7 +230,7 @@ public final class BetterCombatBridge {
 	 * unless there's no ground there. One with a path to walk is left to it.
 	 */
 	private static void stepIn(Mob mob, LivingEntity foe, BiPredicate<Mob, LivingEntity> allowed) {
-		double sure = reach(mob.getMainHandItem()) * SURE;
+		double sure = reach(mob, mob.getMainHandItem()) * SURE;
 		if (!mob.getNavigation().isDone() || mob.isPassenger() || !mob.onGround() || mob.distanceToSqr(foe) <= sure * sure
 			|| !allowed.test(mob, foe)) {
 			return;
@@ -335,7 +351,15 @@ public final class BetterCombatBridge {
 
 	/** How near (blocks) the core begins a stroke with {@code weapon}, or 0 when it isn't asked ({@link #styled}). */
 	static double reach(ItemStack weapon) {
-		if (Core.REACH == null || weapon.isEmpty() || !peopleOn()) {
+		return peopleOn() ? measured(weapon) : 0.0;
+	}
+
+	private static double reach(Mob mob, ItemStack weapon) {
+		return peopleOn(mob) ? measured(weapon) : 0.0;
+	}
+
+	private static double measured(ItemStack weapon) {
+		if (Core.REACH == null || weapon.isEmpty()) {
 			return 0.0;
 		}
 		try {
