@@ -1797,3 +1797,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 armour-loadouts-solmeri: Solmeri's merged armour loadout is now tracked as #4190.
 - 2026-12-26 armour-loadouts-solmeri: Weapons and shields were built on the realm-arms build.
 - 2026-12-26 armour-loadouts-solmeri: Checks are currently running while the build sits open.
+- 2026-12-26 cr-6-strings-within: Review passed after fixing every finding with Codex and Claude.
+- 2026-12-26 cr-6-strings-within: Twenty-five seven required Powers tests pass locally.
+- 2026-12-26 cr-6-strings-within: Waiting for Andy to merge pull request 4186.
+- 2026-12-26 cr-8-npcs: Branched codex-cr8-npcs from c6031b6a98 for armed vanilla humanoids.
+- 2026-12-26 cr-8-npcs: Implemented opt-in zombie_swords using Swing, Guard, and shared figure poses.
+- 2026-12-26 cr-8-npcs: Build and game tests are underway pending a goal versus player.
