@@ -38,6 +38,7 @@ public final class OpenSea {
 		WhalePods.register();
 		WhaleFall.register();
 		BaitBalls.register();
+		Nursery.register();
 		// (test hooks for gamemasters: one of the sea's sights by you, now)
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("sea").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -56,7 +57,7 @@ public final class OpenSea {
 	}
 
 	/** What the gamemasters' command can call up. */
-	private static final List<String> SIGHTS = List.of("whales", "fall", "bones", "baitball");
+	private static final List<String> SIGHTS = List.of("whales", "fall", "bones", "baitball", "fry");
 
 	private static boolean call(ServerPlayer player, String what) {
 		ServerLevel level = player.level();
@@ -65,6 +66,7 @@ public final class OpenSea {
 			case "fall" -> WhaleFall.lay(level, player, false);
 			case "bones" -> WhaleFall.lay(level, player, true);
 			case "baitball" -> BaitBalls.come(level, player);
+			case "fry" -> Nursery.hatch(level, player);
 			default -> false;
 		};
 	}
