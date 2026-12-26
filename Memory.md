@@ -1691,3 +1691,34 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-3-clans-ranks: The task was moved to the Inbox or Done status.
 - 2026-12-25 cr-4-dodge-dash: PR #4163 was merged into the master branch.
 - 2026-12-25 cr-4-dodge-dash: The task status shifted from in-review to done.
+- 2026-12-25 cr-4-dodge-dash: PR #4163 was merged into master.
+- 2026-12-25 cr-4-dodge-dash: The task was moved to Agents/Done.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task was moved to the Agents/Done folder.
+- 2026-12-25 ck-2-armour-masks-banners: PR #4123 was merged into master.
+- 2026-12-25 ck-2-armour-masks-banners: The task was moved to Agents/Done.
+- 2026-12-25 interact-reach: PR #3963 was merged into the master branch.
+- 2026-12-25 interact-reach: The item was moved to the Agents/Done folder.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The item was moved to the Inbox or Done status.
+- 2026-12-25 ck-2-armour-masks-banners: PR #4123 was merged into master.
+- 2026-12-25 ck-2-armour-masks-banners: The task was moved to Inbox/Done.
+- 2026-12-25 ck-4-land-blocks-animals: Worldgen features for pampas grass were copied from Kingdoms or vanilla to fix parsing in 26.3.
+- 2026-12-25 ck-4-land-blocks-animals: Loot tables for fir doors, slabs, and tall pampas grass were updated using another slab's data structure.
+- 2026-12-25 ck-4-land-blocks-animals: Issue #4164 stops the server, while #4166 sits on the branch and clashes with master in BlossomVillages.java.
+- 2026-12-25 cleave-port: Vault coordinator #4173 replaced #4125 to handle the same job as cr-7.
+- 2026-12-25 cleave-port: The task cleave-port remains pending with no specific blocker noted.
+- 2026-12-25 cr-4-dodge-dash: PR #4163 was merged into master.
+- 2026-12-25 cr-4-dodge-dash: The item moved to Inbox/Done.
+- 2026-12-25 cr-5-hit-feel-posture: cr-4 merged into the main branch.
+- 2026-12-25 cr-5-hit-feel-posture: The cr-5 task is now open.
+- 2026-12-25 cr-7-air-game: Thread #4125 stopped short of the guard fix and clashed with master.
+- 2026-12-25 cr-7-air-game: Thread #4173 now carries on the rebuild using gemini's commits and the master's dodge.
+- 2026-12-25 cr-7-air-game: #4125 will close once #4173 merges.
+- 2026-12-25 rpg-classes-models: Nine stacked Kingdoms PRs were built and merged into master in order.
+- 2026-12-25 rpg-classes-models: PR #4136 was merged and moved to Inbox/Done.
+- 2026-12-25 rpg-classes-models: The team is now waiting on Andy's yes to merge the rest.
+- 2026-12-25 solmeri-starter-heritage: PR #4120 was merged into the master branch.
+- 2026-12-25 solmeri-starter-heritage: The task was moved to the Inbox or Done state.
+- 2026-12-25 zombie-model: PR #4139 was merged into the master branch.
+- 2026-12-25 zombie-model: The task status changed from open to done.

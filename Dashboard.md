@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -10,7 +10,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
 - [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
-- [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - [[Inbox/cr-6-strings-within|cr-6-strings-within]] · Old combo clash was taken out on purpose (12-16). Don't bring it back.
 - [[Inbox/cr-8-npcs|cr-8-npcs]] · see the note
 - [[Inbox/cr-9-shields|cr-9-shields]] · Still there: `gear/shield/NetheriteShield`, the bronze round shield and their renderers.
@@ -23,7 +22,7 @@ Nothing stuck.
 
 ## On the board
 
-4 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+5 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -89,7 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
 - [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
 - [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
-- …and 1600 older ones.
+- …and 1657 older ones.
 
 ## Health
 

@@ -41,4 +41,4 @@ Andy's OK. Files: Andy's PC (`C:\Users\toopo\Downloads\Chims_Knights_updated.mca
 cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
-- 2026-12-25 15:24 PR #4123 is merged into master; moved to Inbox/Done.
+- 2026-12-26 00:44 PR #4123 is merged into master; moved to Inbox/Done.

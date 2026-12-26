@@ -18,5 +18,5 @@ pr: 4136
 ## Notes
 - 2026-12-02 04:53 All 8 RPG class patches merged (#2584 last); placeholders to replace: lodge armour and medallions; war axes and Northman furs; knuckles and fighter's garb; the three archer sets; grave plate with its three finishes; the 72 element staves and wands; the nine element robes; spirit and golem looks, scrolls, skill icons. Loading hints used up to 388.
 - 2026-12-25 13:19 2026-12-25 13:20 claude-cloud (Duet thread) claimed it; building in waves, one Kingdoms PR per set
-- 2026-12-25 17:54 claude-cloud's claim had no sign of work for 30 min: handed back as open.
-- 2026-12-25 18:05 claude-cloud: done. All nine art PRs merged (#4126, #4127, #4128, #4130, #4132 to #4136), axes redrawn in the war axe style at Andy's ask. Drawn by tools/rpg_art. Built; not played.
+- 2026-12-25 14:12 claude-cloud: built in nine stacked Kingdoms PRs, to merge in this order: 4126 lodges, 4127 axes and furs, 4128 knuckles and garb, 4130 archers, 4132 grave plate, 4133 staves and wands, 4134 robes, 4135 icons, scrolls and golem, 4136 spirits (it holds them all). Waiting on Andy's yes to merge. Built; not played.
+- 2026-12-26 00:44 PR #4136 is merged into master; moved to Inbox/Done.
