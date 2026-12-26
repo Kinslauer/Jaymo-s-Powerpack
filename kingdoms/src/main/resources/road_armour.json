@@ -22,5 +22,17 @@
   "road_rags_ash": {
     "model": "road_clothes",
     "kind": "robes"
+  },
+  "guardian_habit_brown": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "guardian_habit_grey": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "guardian_habit_blue": {
+    "model": "road_clothes",
+    "kind": "robes"
   }
 }

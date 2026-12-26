@@ -34,6 +34,14 @@ public final class RoadFolkTests {
 				missing.add(arm);
 			}
 		}
+		for (final String habit : GuardianMonks.HABITS) {
+			if (BlossomArmour.piece(habit).isEmpty()) {
+				missing.add(habit);
+			}
+		}
+		if (EasternArms.stack(GuardianMonks.ARM).isEmpty()) {
+			missing.add(GuardianMonks.ARM);
+		}
 		if (!missing.isEmpty()) {
 			throw helper.assertionException("road folk's pieces with no item: %s", missing);
 		}
@@ -73,6 +81,30 @@ public final class RoadFolkTests {
 			if (ronin != null) {
 				ronin.discard();
 			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void monksKeepTheirPostWithAGlaive(final GameTestHelper helper) {
+		if (!McaCompat.LOADED) {
+			helper.succeed();
+			return;
+		}
+		final BlockPos post = helper.absolutePos(new BlockPos(1, 2, 1));
+		final Mob monk = GuardianMonks.make(helper.getLevel(), post);
+		if (monk == null) {
+			throw helper.assertionException("a guardian monk should come into the world");
+		}
+		try {
+			if (!GuardianMonks.is(monk) || !post.equals(monk.getAttached(GuardianMonks.POST)) || !GuardianMonks.SIDE.equals(Comrades.side(monk)) || Outlaws.is(monk)) {
+				throw helper.assertionException("a monk keeps his post, on the monks' side");
+			}
+			if (!monk.getMainHandItem().is(EasternArms.stack(GuardianMonks.ARM).getItem()) || monk.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+				throw helper.assertionException("a monk carries a glaive and wears the habit, not %s", monk.getMainHandItem());
+			}
+		} finally {
+			monk.discard();
 		}
 		helper.succeed();
 	}

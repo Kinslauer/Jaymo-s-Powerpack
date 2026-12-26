@@ -792,6 +792,18 @@
 		{
 			"id": "jaymoskingdoms:road_rags_ash",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:guardian_habit_brown",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:guardian_habit_grey",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:guardian_habit_blue",
+			"required": false
 		}
 	]
 }

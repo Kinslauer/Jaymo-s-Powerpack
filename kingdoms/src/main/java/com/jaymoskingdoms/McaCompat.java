@@ -570,6 +570,7 @@ public final class McaCompat {
 			Drifters.register();
 			MohkneeGang.register();
 			RoadRonin.register();
+			GuardianMonks.register();
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
