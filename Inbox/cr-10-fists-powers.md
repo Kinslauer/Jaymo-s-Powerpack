@@ -4,7 +4,7 @@ for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
 claimed_by: claude (cr-10-boxing-styles, branch claude/cr10-boxing-styles)
-pr: 
+pr: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4258
 ---
 
 # cr-10: fists, boxing and the powers' melee
