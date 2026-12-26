@@ -31411,3 +31411,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Their maples and ginkgos are copies with names of their own, as the same ones are added to cherry groves and forests by code,
   which put them in another order again.
 - The data check in every pull request now finds this itself, against vanilla's own orders.
+
+## 0.26.31 (2026-12-26): Monsters and people on the new strokes (#4236)
+
+- With `monster_blows` on in Powers (it's off to begin with), 83 of Kingdoms' monsters strike along their own arms, claws, jaws and weapons, so where you hold your guard matters. The cyclops, the minotaur and others with several moves strike along the one they're making.
+- With `fighter_skill` on in Powers (off too), Kingdoms' people use their own fighting step: a green guard only holds the middle, a master reads you, feints and strikes round your guard.
+- Not played in a client.
