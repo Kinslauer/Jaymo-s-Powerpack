@@ -6,5 +6,7 @@
  "message.jaymospowers.incursion.pushed_dead": "The dead world goes back into the dark.",
  "message.jaymospowers.incursion.broken": "The other world comes apart, and everyone on it is gone.",
  "message.jaymospowers.incursion.broken_dead": "The dead world comes apart.",
+ "message.jaymospowers.incursion.gone": "There is nothing left there to land on.",
+ "screen.jaymospowers.zfighter_space.gone": "Destroyed",
  "message.jaymospowers.incursion.shut": "The air of another world throws you back."
 }

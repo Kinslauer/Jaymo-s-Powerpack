@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.jaymospowers.power.zfighter.solmere.SolmereScouts;
 import java.util.HashMap;
@@ -578,6 +579,13 @@ public final class SpaceFlight {
 			}
 			ServerLevel level = server.getLevel(ZFighterSpace.DESTS[world].level());
 			if (level == null) {
+				continue;
+			}
+			if (LostWorlds.is(server, world)) {
+				if (distance <= size(world)) {
+					throwBack(player, centre, Component.translatable("message.jaymospowers.incursion.gone"), now);
+					return;
+				}
 				continue;
 			}
 			if (world == ZFighterSpace.SOLMERE) {

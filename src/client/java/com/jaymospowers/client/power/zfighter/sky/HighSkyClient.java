@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.FarMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -339,12 +340,12 @@ public final class HighSkyClient {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
 				for (int world = 0; world < FAR_CELLS.length; world++) {
-					if (FarMapClient.ready(world)) {
+					if (FarMapClient.ready(world) && !LostWorlds.seen(world)) {
 						// (Dege's picks) its real land is drawn after the rest (below)
 						continue;
 					}
 					Vec3 centre = SpaceFlight.planet(world);
-					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
+					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[LostWorlds.seen(world) ? ZFighterSpace.MAW : world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
 				}
 				for (int i = 0; i < POD_WORLDS.length; i++) {
 					if (shown[i] >= 255) {
@@ -361,7 +362,7 @@ public final class HighSkyClient {
 			FallingWorldClient.deep(context, poseStack, camera, alpha);
 			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
 			for (int world : FarMap.WORLDS) {
-				if (FarMapClient.ready(world)) {
+				if (FarMapClient.ready(world) && !LostWorlds.seen(world)) {
 					Vec3 centre = SpaceFlight.planet(world);
 					double radius = SpaceFlight.radius(world), turned = spin(world, centre, Solar.ownClock(level, world, clock), partial);
 					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(FarMapClient.id(world)),
@@ -509,7 +510,7 @@ public final class HighSkyClient {
 	private static void pod(VertexConsumer buffer, PoseStack.Pose pose, int i, Vec3 camera, int alpha, ClientLevel level, long clock, float partial) {
 		Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
 		if (centre != null) {
-			ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, POD_WORLDS[i] != ZFighterSpace.GIANT,
+			ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), LostWorlds.seen(POD_WORLDS[i]) ? FAR_CELLS[ZFighterSpace.MAW] : POD_CELLS[i], camera, alpha, POD_WORLDS[i] != ZFighterSpace.GIANT,
 				spin(POD_WORLDS[i], centre, Solar.ownClock(level, POD_WORLDS[i], clock), partial));
 		}
 	}

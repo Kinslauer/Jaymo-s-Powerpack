@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent>} (how much of its
- * way it has come), {@code stop} and {@code status}.
+ * way it has come; 100 brings it down), {@code stop}, {@code restore} (the worlds that were lost) and {@code status}.
  */
 final class IncursionCommand {
 	/** The worlds one can fall on, by name. The Maw is broken already. */
@@ -46,12 +46,18 @@ final class IncursionCommand {
 					return 0;
 				}
 				double gap = Incursion.FAR * (1.0 - IntegerArgumentType.getInteger(c, "percent") / 100.0);
-				Incursion.set(c.getSource().getServer(), s.at(Math.max(Incursion.HELD, gap)));
+				Incursion.set(c.getSource().getServer(), s.at(gap));
 				return status(c.getSource());
 			})))
 			.then(Commands.literal("stop").executes(c -> {
 				Incursion.end(c.getSource().getServer());
 				return status(c.getSource());
+			}))
+			.then(Commands.literal("restore").executes(c -> {
+				LostWorlds.restore(c.getSource().getServer());
+				Incursion.set(c.getSource().getServer(), Incursion.state(c.getSource().getServer()));
+				c.getSource().sendSuccess(() -> Component.literal("Every lost world is whole again."), true);
+				return 1;
 			}))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
 	}
@@ -63,7 +69,7 @@ final class IncursionCommand {
 			return 0;
 		}
 		if (!Incursion.begin(source.getServer(), world, kind)) {
-			source.sendFailure(Component.literal("One is falling already."));
+			source.sendFailure(Component.literal("One is falling already, or that world is gone (/incursion restore brings lost worlds back)."));
 			return 0;
 		}
 		return status(source);
@@ -76,7 +82,7 @@ final class IncursionCommand {
 			return 0;
 		}
 		String on = WORLDS.entrySet().stream().filter(e -> e.getValue() == s.target()).map(Map.Entry::getKey).findFirst().orElse("?");
-		long minutes = Math.round(Math.max(0.0, s.gap() - Incursion.HELD) / Incursion.PACE / 1200.0);
+		long minutes = Math.round(s.gap() / Incursion.PACE / 1200.0);
 		source.sendSuccess(() -> Component.literal(String.format("A %s world is falling on %s: %d%% of the way, %d blocks off, about %d minutes left%s.",
 			s.what().name().toLowerCase(java.util.Locale.ROOT), on, Math.round(s.near() * 100.0F), Math.round(s.gap()), minutes,
 			s.closing() ? ", closing in" : "")), false);

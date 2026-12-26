@@ -48,12 +48,12 @@ public final class Endings {
 	private static final int RAIN_TICKS = 2400, RAIN_EVERY = 60, RAIN_FROM = 45;
 	private static final double RAIN_NEAR = 8.0, RAIN_ROUND = 40.0;
 
-	/** Server → client: it's over, pushed away or {@code broken}, as it stood. */
+	/** Server → client: it's over, pushed away or {@code broken} (with what it struck, if it landed), as it stood. */
 	public record Over(Incursion.State state, boolean broken) implements CustomPacketPayload {
 		public static final Type<Over> TYPE = new Type<>(JaymosPowers.id("incursion_over"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state));
+				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state, 0));
 				buf.writeBoolean(p.broken);
 			},
 			buf -> new Over(Incursion.Sync.CODEC.decode(buf).state(), buf.readBoolean()));
@@ -88,6 +88,13 @@ public final class Endings {
 		over(server, state, true, living ? KILLED : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
 		rainOn = state.target();
 		rainLeft = RAIN_TICKS;
+	}
+
+	/** It landed. Both are broken, and nobody has earned anything. */
+	static void struck(MinecraftServer server, Incursion.State state) {
+		server.overworld().removeAttached(Blows.DEEDS);
+		LostWorlds.strike(server, state.target());
+		over(server, state, true, 0.0F, "");
 	}
 
 	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {

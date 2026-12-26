@@ -286,6 +286,11 @@ public final class RoadLocks {
 		return start == null || OPEN.contains(start);
 	}
 
+	/** Whether the world {@code start} wakes you on has been destroyed (Jaymo's Powers' incursions): nobody can be born there. */
+	static boolean gone(MinecraftServer server, @Nullable Start start) {
+		return (start == Start.MOON || start == Start.VERDANT || start == Start.RUSTFALL) && PowersCompat.worldGone(server, key(start));
+	}
+
 	/** Whether ops have forced {@code start} shut (for testing). */
 	static boolean shut(MinecraftServer server, Start start) {
 		return RoadDeeds.has(server, FORCE_SHUT + key(start));
@@ -333,7 +338,7 @@ public final class RoadLocks {
 	 * and then if a deed opened it, they took it before, or their past does. The server checks this when the answer comes in.
 	 */
 	public static boolean allowed(MinecraftServer server, @Nullable Player player, @Nullable Start start, Past past) {
-		return basic(start) || !shut(server, start) && earnedBy(server, player, start, past);
+		return !gone(server, start) && (basic(start) || !shut(server, start) && earnedBy(server, player, start, past));
 	}
 
 	/**
@@ -365,19 +370,23 @@ public final class RoadLocks {
 	static List<String> shutKeys(MinecraftServer server) {
 		List<String> out = new ArrayList<>();
 		for (Start s : LOCKS.keySet()) {
-			if (shut(server, s)) {
+			if (shut(server, s) || gone(server, s)) {
 				out.add(key(s));
 			}
+		}
+		if (gone(server, Start.VERDANT)) {
+			// (open to everyone, so not among the locked ones)
+			out.add(key(Start.VERDANT));
 		}
 		return List.copyOf(out);
 	}
 
 	/** Whether fate may choose {@code start} for {@code player}: a road they can take with the story they have. */
 	static boolean fateMay(MinecraftServer server, ServerPlayer player, Start start) {
-		return basic(start) || !shut(server, start) && earnedBy(server, player, start, q -> {
+		return !gone(server, start) && (basic(start) || !shut(server, start) && earnedBy(server, player, start, q -> {
 			LifeStory.Answer a = LifeStory.answer(player, q);
 			return a == null ? null : a.key();
-		});
+		}));
 	}
 
 	/** Notes that {@code player} took {@code start}: it stays open to them for good. */

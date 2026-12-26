@@ -232,6 +232,32 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle worldGone;
+	private static boolean lookedForWorldGone;
+
+	/** Whether another world has fallen on the far world {@code key} ("moon", "rustfall", ...) and destroyed it; false without Powers. */
+	public static boolean worldGone(net.minecraft.server.MinecraftServer server, String key) {
+		if (!lookedForWorldGone) {
+			lookedForWorldGone = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					worldGone = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.incursion.LostWorlds"), "gone",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' lost worlds aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (worldGone == null) {
+			return false;
+		}
+		try {
+			return (boolean)worldGone.invokeExact(server, key);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 

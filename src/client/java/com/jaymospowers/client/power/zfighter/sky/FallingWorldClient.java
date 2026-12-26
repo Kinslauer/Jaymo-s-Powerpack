@@ -72,14 +72,14 @@ public final class FallingWorldClient {
 	}
 
 	static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.state()));
+		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.state(), payload.lost()));
 		ClientPlayNetworking.registerGlobalReceiver(Endings.Over.TYPE, (payload, ctx) -> {
 			over = payload.state();
 			broken = payload.broken();
 			overFor = 0;
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
-			Incursion.seen(Incursion.State.QUIET);
+			Incursion.seen(Incursion.State.QUIET, 0);
 			over = null;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
