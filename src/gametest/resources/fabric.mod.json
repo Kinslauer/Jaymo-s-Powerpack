@@ -34,10 +34,12 @@
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
+			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
+			"com.jaymospowers.power.zfighter.solmere.SolmeriShots",
 			"com.jaymospowers.test.WildNaniteShots",
 			"com.jaymospowers.test.NaniteColdShots",
 			"com.jaymospowers.test.NaniteCocoonShots",

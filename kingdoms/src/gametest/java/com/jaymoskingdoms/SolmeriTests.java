@@ -139,6 +139,45 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** What each wears and carries (Andy's picks, 2026-12-26), and that a warrior's javelin leaves a player with nothing on barely standing. */
+	@GameTest(maxTicks = 200)
+	public void theyAreArmedAndThrowHard(final GameTestHelper helper) {
+		floor(helper);
+		final ServerLevel level = helper.getLevel();
+		final PathfinderMob folk = make(helper, new Vec3(1.5, 1.0, 1.5), ORDINARY), warrior = make(helper, new Vec3(3.5, 1.0, 1.5), WARRIOR),
+			ruler = make(helper, new Vec3(6.5, 1.0, 1.5), RULER);
+		for (final PathfinderMob mob : new PathfinderMob[] {folk, warrior, ruler}) {
+			powers(SOLMERE + "SolmereGear", "keep", level, mob);
+		}
+		check(helper, folk.getMainHandItem().isEmpty() && folk.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "ordinary folk wear and hold nothing, not %s", folk.getMainHandItem());
+		final ItemStack cuirass = warrior.getItemBySlot(EquipmentSlot.CHEST);
+		check(helper, cuirass.is(HeraldryArmour.stack("muscle_cuirass").getItem()) && HeraldryArmour.BRONZE.equals(cuirass.get(HeraldryArmour.FINISH)),
+			"a warrior should wear a bronze muscle cuirass, not %s", cuirass);
+		check(helper, !warrior.getMainHandItem().isEmpty(), "a warrior should hold a polearm");
+		check(helper, ruler.getItemBySlot(EquipmentSlot.HEAD).is(Regalia.ITEMS.get("laurel_crown")) && ruler.getItemBySlot(EquipmentSlot.CHEST).isEmpty(),
+			"the ruler should wear a laurel, not %s", ruler.getItemBySlot(EquipmentSlot.HEAD));
+		folk.discard();
+		ruler.discard();
+		warrior.setNoAi(true);
+		final ServerPlayer player = visitor(helper, new Vec3(3.5, 1.0, 6.5));
+		// (in Hearth no one hit takes more than a fifth of a player's health, whoever it is from: WorldTiers.hearthHit)
+		check(helper, WorldTiers.hearthHit(player, level.damageSources().mobAttack(warrior), 100.0F) <= player.getMaxHealth() * WorldTiers.HEARTH_MOST_HIT, "Hearth's rule holds");
+		WorldTiers.set(player, WorldTiers.Tier.BORDERLANDS);
+		// (a newcomer can't be hurt for a moment)
+		helper.runAfterDelay(80, () -> {
+			player.setHealth(player.getMaxHealth());
+			powers(SOLMERE + "SolmereThrows", "wind", level, warrior, player, true);
+		});
+		helper.runAfterDelay(120, () -> {
+			final float left = player.getHealth() / player.getMaxHealth();
+			check(helper, left < 0.5F, "a warrior's javelin left %s of %s", player.getHealth(), player.getMaxHealth());
+			check(helper, player.isAlive() && left > 0.0F, "it should nearly kill, not kill");
+			warrior.discard();
+			level.getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
 	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
 	@GameTest(maxTicks = 600)
 	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {

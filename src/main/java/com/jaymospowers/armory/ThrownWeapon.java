@@ -449,7 +449,8 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			// a rider (the Ride throw) does not pick up the weapon carrying them
 			return;
 		}
-		if (this.ownedBy(player) || this.getOwner() == null) {
+		// (a javelin one of the Solmeri threw is anybody's once it stands in the ground: SolmereThrows)
+		if (this.ownedBy(player) || this.getOwner() == null || this.lying() && com.jaymospowers.power.zfighter.solmere.Solmeri.is(this.getOwner())) {
 			super.playerTouch(player);
 		}
 	}

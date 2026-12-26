@@ -114,7 +114,7 @@ public class SwingShots implements FabricClientGameTest {
 	}
 
 	/** No key-clash cards over the picture (they open as the keys come in). */
-	private static void clear(final ClientGameTestContext context) {
+	public static void clear(final ClientGameTestContext context) {
 		context.runOnClient(client -> {
 			try {
 				final var skip = Class.forName("com.jaymospowers.client.KeyClashes").getDeclaredMethod("skipAll");

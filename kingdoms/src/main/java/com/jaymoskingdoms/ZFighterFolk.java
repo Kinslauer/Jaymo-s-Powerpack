@@ -19,9 +19,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -323,6 +325,30 @@ public final class ZFighterFolk {
 		Gravitas.give(e, standing);
 		if (McaCompat.LOADED) {
 			McaBridge.solmeriStanding(e, standing == 3);
+		}
+	}
+
+	/**
+	 * Called by Powers (reflection, {@code SolmereGear}): the armour of one of the Solmeri of {@code standing} (Andy's picks,
+	 * 2026-12-26). A warrior a bronze muscle cuirass over the uniform, the golden arms bare; the ruler a gold laurel; ordinary
+	 * folk and children none. What someone else dressed them in is left on.
+	 */
+	public static void solmeriArmour(LivingEntity e, int standing) {
+		if (!(e instanceof PathfinderMob mob)) {
+			return;
+		}
+		ItemStack cuirass = standing == 1 ? HeraldryArmour.stack("muscle_cuirass", HeraldryArmour.BRONZE) : ItemStack.EMPTY;
+		ItemStack laurel = standing == 2 ? new ItemStack(Regalia.ITEMS.get("laurel_crown")) : ItemStack.EMPTY;
+		solmeriWears(mob, EquipmentSlot.CHEST, HeraldryArmour.stack("muscle_cuirass"), cuirass);
+		solmeriWears(mob, EquipmentSlot.HEAD, new ItemStack(Regalia.ITEMS.get("laurel_crown")), laurel);
+	}
+
+	/** {@code piece} in {@code slot} (empty takes {@code theirs} off again), over nothing but {@code theirs}; it never drops. */
+	private static void solmeriWears(PathfinderMob mob, EquipmentSlot slot, ItemStack theirs, ItemStack piece) {
+		ItemStack worn = mob.getItemBySlot(slot);
+		if (worn.isEmpty() && !piece.isEmpty() || !worn.isEmpty() && worn.is(theirs.getItem())) {
+			mob.setItemSlot(slot, piece);
+			mob.setDropChance(slot, 0.0F);
 		}
 	}
 
