@@ -50,6 +50,8 @@ import org.jspecify.annotations.Nullable;
 public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.State> {
 	public static class State extends EntityRenderState {
 		AnimalFrame frame, inside;
+		/** A butchered animal's bare frame lying free: posed on its ragdoll (null: laid on its side where the corpse is). */
+		@Nullable RagdollPose framePose;
 		float frameYaw, frameScale;
 		int frameTint, frameScraps;
 		@Nullable EntityRenderState body;
@@ -222,7 +224,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.body = null;
 		state.bodyRenderer = null;
 		state.player = false;
-		AnimalFrame.extract(corpse, state);
+		AnimalFrame.extract(corpse, state, partialTicks);
 		if (state.frame != null) {
 			return;
 		}
@@ -519,7 +521,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		// (0.5.16) a dead animal settles onto its side, not propped belly down on its legs
 		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z,
 			track.side(partialTicks), track.sideUp(), false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
-			track.spin(partialTicks)).bend(track.bends(partialTicks));
+			track.spin(partialTicks), track.loose(partialTicks)).bend(track.bends(partialTicks));
 		state.pose = pose;
 		Entity look = corpse.isPlayerCorpse() && !CorpseDressing.plain(corpse) ? McaLooks.of(corpse.owner()) : null;
 		if (corpse.isPlayerCorpse() && look == null) {
