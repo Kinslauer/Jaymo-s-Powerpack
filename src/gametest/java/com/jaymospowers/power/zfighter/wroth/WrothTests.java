@@ -107,6 +107,10 @@ public final class WrothTests {
 			}
 		}
 		check(helper, WrothPlan.state("spruce_stairs[facing=east,half=top]").getValue(net.minecraft.world.level.block.StairBlock.FACING) == net.minecraft.core.Direction.EAST, "a state should be read as it's written");
+		final RandomSource random = RandomSource.create(8L);
+		for (int i = 0; i < 60; i++) {
+			check(helper, WrothBuilds.bare(WrothLand.ash(random, true)), "they should be able to build on every kind of ash");
+		}
 		check(helper, WrothBuilds.wanted(WrothHolds.Life.NONE).size() > 16, "a village's hold should want a palisade");
 		helper.succeed();
 	}
