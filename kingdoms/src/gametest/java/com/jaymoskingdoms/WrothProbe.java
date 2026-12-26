@@ -34,7 +34,10 @@ public final class WrothProbe implements ModInitializer {
 	private int ticks;
 	public void onInitialize() {
 		if (!Boolean.getBoolean("wroth.probe")) return;
-		ServerTickEvents.END_SERVER_TICK.register(s -> safe(s, () -> tick(s)));
+		// (ahead of the mods' own ticks: the connection puts a player who never answers back where they were, every tick)
+		var first = net.minecraft.resources.Identifier.fromNamespaceAndPath("wroth", "probe");
+		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(first, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ServerTickEvents.END_SERVER_TICK.register(first, s -> safe(s, () -> tick(s)));
 	}
 	private interface Act { void run() throws Exception; }
 	private static void safe(MinecraftServer s, Act a) {
