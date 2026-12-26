@@ -37,3 +37,4 @@ clashes, same clips on their bodies. So they can clash with you, glance off wall
 - 2026-12-25 23:40 Andy asked for Codex to take the next step after CR-6's review. Reserved for Codex; starts once the fixes on #4186 are in. Keep blocked until then.
 - 2026-12-26 00:09 Andy asked for Codex to start this after CR-6's review. Built on codex/cr6-strings (#4186); no PR until #4186 merges.
 - 2026-12-26 00:12 codex-cr8-npcs: branched from c6031b6a98. First Powers slice for armed vanilla humanoids. Later MCA and Kingdoms, monster rigs and unarmed lines, then skill and special attacks.
+- 2026-12-26 00:17 codex-cr8-npcs: implemented opt-in zombie_swords for adult vanilla sword zombies using Swing, Guard and shared figure poses. Build and game tests underway including a goal vs player, paired fighters and 60-body timing.
