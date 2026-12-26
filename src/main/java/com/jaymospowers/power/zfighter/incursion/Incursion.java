@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
  * </ul>
  * Beams push it away and big blasts break it ({@link Blows}), or it can be come down on ({@link Landing}); any of them ends
- * it ({@link Endings}). If nothing does, the world it
+ * it ({@link Endings}). As it closes in it sends down {@link Raids}, and a {@link StarGun great gun} answers. If nothing does, the world it
  * falls on is gone ({@link LostWorlds}). For now only an operator brings one ({@code /incursion}). The client is told of it
  * now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
  */
@@ -166,6 +166,8 @@ public final class Incursion {
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
 		Endings.init();
 		Landing.init();
+		StarGun.init();
+		Raids.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -267,13 +269,16 @@ public final class Incursion {
 
 	/** It's gone. */
 	static void end(MinecraftServer server) {
+		int target = state(server).target();
 		server.overworld().removeAttached(Blows.DEEDS);
 		set(server, State.QUIET);
+		StarGun.rest(server, target);
 	}
 
 	private static void tick(MinecraftServer server) {
 		LostWorlds.tick(server);
 		Landing.tick(server);
+		Raids.tick(server);
 		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
 			fought = false;
 			tell(server, state(server));

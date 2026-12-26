@@ -84,6 +84,25 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void starGunWearsAndMends(final GameTestHelper helper) {
+		final StarGun.Gun gun = new StarGun.Gun(net.minecraft.core.BlockPos.ZERO, 1, StarGun.WHOLE, java.util.Optional.empty());
+		check(helper, gun.fires() && !gun.shot().fires(), "it should fire what's in it and then stop");
+		check(helper, !gun.hurt(500.0F).fires(), "a broken gun shouldn't fire");
+		check(helper, gun.hurt(500.0F).hurt(-500.0F).hull() == StarGun.WHOLE, "it should mend to whole and no further");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void raidersCanBeMade(final GameTestHelper helper) {
+		final RaidBomber bomber = new RaidBomber(Raids.BOMBER, helper.getLevel());
+		check(helper, bomber.getHealth() > 20.0F, "a bomber should have its hull, has %s", bomber.getHealth());
+		for (final Incursion.Kind kind : Incursion.Kind.values()) {
+			check(helper, Landing.soldier(helper.getLevel(), kind, 0.0, 64.0, 0.0) != null, "a %s world should have soldiers", kind);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);

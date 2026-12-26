@@ -60,6 +60,8 @@ final class IncursionCommand {
 				}
 				return 1;
 			}))
+			.then(Commands.literal("raid").then(Commands.literal("bombers").executes(c -> raid(c.getSource(), true)))
+				.then(Commands.literal("party").executes(c -> raid(c.getSource(), false))))
 			.then(Commands.literal("restore").executes(c -> {
 				LostWorlds.restore(c.getSource().getServer());
 				Incursion.set(c.getSource().getServer(), Incursion.state(c.getSource().getServer()));
@@ -67,6 +69,17 @@ final class IncursionCommand {
 				return 1;
 			}))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	private static int raid(CommandSourceStack source, boolean bombs) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		net.minecraft.server.level.ServerPlayer player = source.getPlayerOrException();
+		Incursion.State s = Incursion.state(source.getServer());
+		if (!s.on() || Incursion.level(source.getServer(), s.target()) != player.level()) {
+			source.sendFailure(Component.literal("Stand on the world something is falling on."));
+			return 0;
+		}
+		Raids.begin(player, bombs);
+		return 1;
 	}
 
 	private static int start(CommandSourceStack source, String name, Incursion.Kind kind) {

@@ -370,20 +370,29 @@ public final class Landing {
 			if (Math.abs(y - player.getY()) > 12.0) {
 				continue;
 			}
-			boolean far = random.nextInt(3) == 0;
-			EntityType<? extends Mob> type = kind == Incursion.Kind.LIVING ? far ? EntityTypes.PILLAGER : EntityTypes.VINDICATOR : far ? EntityTypes.STRAY : EntityTypes.WITHER_SKELETON;
-			Mob soldier = type.create(level, EntitySpawnReason.EVENT);
-			if (soldier == null) {
-				continue;
+			Mob soldier = soldier(level, kind, x + 0.5, y, z + 0.5);
+			if (soldier != null) {
+				soldier.addTag(TAG);
+				soldier.setTarget(player);
+				level.addFreshEntity(soldier);
 			}
-			soldier.snapTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
-			hand(soldier, EquipmentSlot.MAINHAND, new ItemStack(far ? kind == Incursion.Kind.LIVING ? Items.CROSSBOW : Items.BOW : kind == Incursion.Kind.LIVING ? Items.IRON_AXE : Items.STONE_SWORD));
-			hand(soldier, EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-			soldier.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
-			soldier.addTag(TAG);
-			soldier.setTarget(player);
-			level.addFreshEntity(soldier);
 		}
+	}
+
+	/** One of a falling world's soldiers, armed, not yet put into {@code level}: a living world's people, or a dead one's. */
+	static @Nullable Mob soldier(ServerLevel level, Incursion.Kind kind, double x, double y, double z) {
+		RandomSource random = level.getRandom();
+		boolean far = random.nextInt(3) == 0, living = kind == Incursion.Kind.LIVING;
+		EntityType<? extends Mob> type = living ? far ? EntityTypes.PILLAGER : EntityTypes.VINDICATOR : far ? EntityTypes.STRAY : EntityTypes.WITHER_SKELETON;
+		Mob soldier = type.create(level, EntitySpawnReason.EVENT);
+		if (soldier == null) {
+			return null;
+		}
+		soldier.snapTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
+		hand(soldier, EquipmentSlot.MAINHAND, new ItemStack(living ? far ? Items.CROSSBOW : Items.IRON_AXE : far ? Items.BOW : Items.STONE_SWORD));
+		hand(soldier, EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+		soldier.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+		return soldier;
 	}
 
 	private static void hand(Mob soldier, EquipmentSlot slot, ItemStack stack) {

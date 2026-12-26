@@ -39,7 +39,9 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    other side). Three champions by the square: three with powers on a living world, three tyrants on a dead one. Then the heart
    opens: break it, or stand by it for thirty seconds to still it and send the world back whole. Pods can't land there until
    the fifth patch, so only fliers reach it.
-4. **The ground**: sirens, bombers, landing parties, the cannon.
+4. **The ground** (`Raids`, `RaidBomber`, `RaidBomb`, `StarGun`): while it closes in, horns every few minutes, then three
+   bombers or a landing party. A star gun is set up by the planet's landing ground, or the kingdom's seat nearest you on the
+   Overworld; it fires star metal, each piece a twelfth or so of the push, and the raids go for it. Iron mends it.
 5. **The empowered answer**, the odds when nobody goes, and incursions beginning by themselves.
 6. **The force** that hunts falling worlds, met rarely, that a player can join (its characters are on Andy's picks page).
 7. **The dark world**: an evil Overworld that is, very rarely, the one that falls, and the Vile soul start inside it.
