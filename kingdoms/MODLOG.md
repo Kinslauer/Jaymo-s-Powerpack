@@ -31114,3 +31114,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   to fight a falling world, and come home after, alive or dead.
 - The Solmeri don't set out for a kingdom while another world is falling; they wait for it to be over.
 - `StarMuster`, for Jaymo's Powers. Built; not played.
+
+## 0.25.96 (2026-12-26): the Farwatch's faces and clothes (#4174)
+
+- The fourteen of the Farwatch each have a fixed look, as the wayfarers have, and clothes of their own, all with a star-iron pin.
+- `FarwatchFolk`, `farwatch_looks.json`, clothes from `tools/gen_farwatch_looks.py`. Built; not played.
