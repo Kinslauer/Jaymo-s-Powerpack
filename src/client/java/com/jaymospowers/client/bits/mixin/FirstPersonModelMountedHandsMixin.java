@@ -38,8 +38,11 @@ abstract class FirstPersonModelMountedHandsMixin {
 		return original || vanillaHands(main, off);
 	}
 
-	/** A shield in either hand; not a quarterstaff, which blocks too but is drawn in the body's own hands ({@code SwingPose}). */
+	/** Vanilla and tower shields keep vanilla's first-person look; bucklers and round shields use the posed body. */
 	private static boolean vanillaHands(ItemStack main, ItemStack off) {
+		if (com.jaymospowers.fight.FightModules.shieldsOn()) {
+			return com.jaymospowers.fight.Shields.vanillaLook(main) || com.jaymospowers.fight.Shields.vanillaLook(off);
+		}
 		return NetheriteShield.isShield(main) && !Swing.fights(main) || NetheriteShield.isShield(off) && !Swing.fights(off);
 	}
 }

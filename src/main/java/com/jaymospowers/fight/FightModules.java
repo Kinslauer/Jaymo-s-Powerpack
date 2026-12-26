@@ -60,6 +60,12 @@ public final class FightModules {
 	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");
 	/** The guard bash: attack with the guard up shoves ({@link Guard}). */
 	public static final boolean GUARD_BASH = on("guard_bash", "Guard bash: attack with your guard up to shove what's in front of you");
+	/** Shields on the new core: real-face blocking by shield kind and arrows stopped where they strike ({@link Shields}; needs guard). */
+	public static final boolean SHIELDS = on("shields", "Shields: real-face blocking by shield kind (buckler, round, tower), arrows stopped where they strike (needs guard)") && GUARD;
+	/** Shield parries: a blow met just as the shield comes up throws the attacker back ({@link Shields}; needs shields). */
+	public static final boolean SHIELD_PARRY = on("shield_parry", "Shield parry: a blow met as your shield comes up throws the attacker back and opens a riposte (needs shields)") && SHIELDS;
+	/** Shield bash: attack with a raised shield shoves foes back ({@link Shields}; needs shields). */
+	public static final boolean SHIELD_BASH = on("shield_bash", "Shield bash: attack with your shield raised to shove what's in front of you (needs shields)") && SHIELDS;
 
 	/** The dodge: a quick step the way you're moving, held on into a roll ({@link Dodge}). */
 	public static final boolean DODGE = on("dodge", "Dodge: the Dodge key is a quick step the way you're moving, back with no key held; held, it goes on into a roll");
@@ -80,6 +86,19 @@ public final class FightModules {
 	public static final boolean AIR_COMBAT = LAUNCH || AIR_SLASH || PLUNGE || ENEMY_STEP;
 
 	static @org.jspecify.annotations.Nullable Boolean testLaunch, testAirSlash, testPlunge, testEnemyStep;
+	static @org.jspecify.annotations.Nullable Boolean testShields, testShieldParry, testShieldBash;
+
+	public static boolean shieldsOn() {
+		return testShields != null ? testShields : SHIELDS;
+	}
+
+	public static boolean shieldParryOn() {
+		return (testShieldParry != null ? testShieldParry : SHIELD_PARRY) && shieldsOn();
+	}
+
+	public static boolean shieldBashOn() {
+		return (testShieldBash != null ? testShieldBash : SHIELD_BASH) && shieldsOn();
+	}
 
 	public static boolean launchOn() {
 		return testLaunch != null ? testLaunch : LAUNCH;

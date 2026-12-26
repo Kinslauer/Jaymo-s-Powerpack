@@ -65,6 +65,10 @@ public final class SwingClient {
 
 	/** A left click: true if it was the new core's (and vanilla's attack is skipped). */
 	public static boolean attack(Minecraft client) {
+		if (GuardClient.bashClaim(client)) {
+			ClientPlayNetworking.send(new Swing.Press(com.jaymospowers.fight.Strings.NONE));
+			return true;
+		}
 		if (!claims(client)) {
 			return false;
 		}
@@ -74,12 +78,12 @@ public final class SwingClient {
 		return true;
 	}
 
-	/** While the button is held: no mining with a weapon in combat mode. */
+	/** While the button is held: no mining with a weapon in combat mode, or while holding up a shield. */
 	public static boolean holdsAttack(Minecraft client) {
-		return claims(client);
+		return claims(client) || GuardClient.bashClaim(client);
 	}
 
-	/** A right click: true if it picked up a dropped greatsword you were looking at, or raised your guard. */
+	/** A right click: true if it picked up a dropped greatsword you were looking at. The guard is the guard key's ({@link GuardKeyClient}). */
 	public static boolean use(Minecraft client) {
 		LocalPlayer player = client.player;
 		if (!FightModules.SWINGS || player == null || client.level == null || player.isSpectator()) {
@@ -87,7 +91,7 @@ public final class SwingClient {
 		}
 		ItemEntity item = aimed(client, player);
 		if (item == null) {
-			return GuardClient.use(client);
+			return false;
 		}
 		ClientPlayNetworking.send(new Greatsword.Pick(item.getId()));
 		return true;
