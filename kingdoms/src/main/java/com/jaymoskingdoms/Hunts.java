@@ -162,7 +162,8 @@ final class Hunts {
 		Faction best = null;
 		int worst = Reputation.HOSTILE + 1;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.seat().distSqr(p.blockPosition()) > SEND_FROM * SEND_FROM || f.member(p.getUUID()) != null) {
+			if (f.fallen() || f.seat().distSqr(p.blockPosition()) > SEND_FROM * SEND_FROM || f.member(p.getUUID()) != null
+				|| BlossomClans.wary(p, f)) {
 				continue;
 			}
 			boolean camp = f.type() == FactionType.BARBARIAN && Camps.data(server, f.id()) != null;

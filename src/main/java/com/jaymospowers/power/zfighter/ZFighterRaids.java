@@ -87,6 +87,10 @@ public final class ZFighterRaids {
 		if (now % 600 != 0 || !ZFighterKingdoms.present()) {
 			return;
 		}
+		if (com.jaymospowers.power.zfighter.incursion.Incursion.state(server).on() && !ZFighterInvasions.about(server)) {
+			// (no tyrant sets out while another world is falling)
+			return;
+		}
 		Long next = level.getAttached(NEXT);
 		if (next == null) {
 			level.setAttached(NEXT, now + RAID_DAYS * DAY + level.getRandom().nextInt((int)RAID_SPREAD));
@@ -173,6 +177,10 @@ public final class ZFighterRaids {
 		}
 		// (0.17.61) a saga's boss pays through the saga
 		if (tyrant.entityTags().contains(ZFighterSagas.BOSS_TAG)) {
+			return;
+		}
+		// a falling world's champions pay through the incursion
+		if (tyrant.entityTags().contains(com.jaymospowers.power.zfighter.incursion.Landing.TAG)) {
 			return;
 		}
 		// (0.17.62) a planet mission's fighters pay through the mission

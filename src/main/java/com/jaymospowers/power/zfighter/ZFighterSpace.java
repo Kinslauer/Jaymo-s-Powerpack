@@ -533,6 +533,10 @@ public final class ZFighterSpace {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unreachable").withStyle(ChatFormatting.RED));
 			return;
 		}
+		if (com.jaymospowers.power.zfighter.incursion.LostWorlds.is(server, index)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.incursion.gone").withStyle(ChatFormatting.GRAY));
+			return;
+		}
 		if (index != HOME_INDEX && !charted(readCharts(player), index)) {
 			// (0.18.53) a world whose chart is unread is not on the map: the pod will not fly there
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_unread").withStyle(ChatFormatting.GRAY));
@@ -648,7 +652,8 @@ public final class ZFighterSpace {
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
 		boolean solmere = where == Solmere.LEVEL;
-		boolean deep = where == SpaceFlight.DEEP_SPACE;
+		// (the Farwatch's station has weight of its own)
+		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.farwatch.FarwatchStation.inside(player);
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0

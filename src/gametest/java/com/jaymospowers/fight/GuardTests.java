@@ -188,6 +188,36 @@ public final class GuardTests {
 		return met;
 	}
 
+	/** Off a ledge, in a hop, flying: only a stroke or a dodge lowers the guard, never the ground going from under you. */
+	@GameTest
+	public void aGuardHoldsWhileYouFall(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer a = someone(helper);
+		final LivingEntity b = dummy(helper);
+		for (final Style style : new Style[] {Style.SWORD, Style.GREATSWORD, Style.SPEAR}) {
+			ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(Style.SWORD));
+			stand(helper, b, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(style));
+			Guard.hold(b, true, GuardStance.MIDDLE);
+			run(helper, 20, a, b);
+			b.setOnGround(false);
+			run(helper, 3, a, b);
+			check(helper, Guard.guards(b), "%s: the guard stays up off the ground", style);
+			Swing.press(a);
+			final Swing swing = Swing.of(a);
+			run(helper, swing.move.duration(), a, b);
+			check(helper, swing.recoil && b.getHealth() == b.getMaxHealth(), "%s: and still stops a blow: %s, %s", style, swing.recoil, b.getHealth());
+			done(helper, a, b);
+		}
+		// a player's too, raised in the air as well as kept up into it
+		ready(helper, a, new Vec3(4.5, 1.0, 2.5), 0.0F, stack(Style.SWORD));
+		a.setOnGround(false);
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 2, a);
+		check(helper, Guard.guards(a), "a player's guard comes up in the air");
+		done(helper, a);
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aChopFindsTheHeadUnlessItsGuarded(final GameTestHelper helper) {
 		floor(helper);

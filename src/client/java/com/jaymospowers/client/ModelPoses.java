@@ -48,6 +48,7 @@ public final class ModelPoses {
 		WindPose.applyModel(model, state);
 		ArsenalArmPose.applyModel(model, state);
 		FreefallPose.applyModel(model, state);
+		com.jaymospowers.client.fight.EvadePose.applyModel(model, state);
 		com.jaymospowers.client.armory.LashPose.applyModel(model, state);
 		com.jaymospowers.client.freerun.BalancePose.applyModel(model, state);
 		com.jaymospowers.client.water.DivePose.applyModel(model, state);

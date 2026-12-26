@@ -160,7 +160,14 @@ final class KingdomCommands {
 			: Component.translatable("message.jaymoskingdoms.state.standing");
 		return Component.literal(f.name()).withStyle(ChatFormatting.GOLD)
 			.append(Component.translatable("message.jaymoskingdoms.line", Hordes.kindName(server, f), f.color().getName(),
-				f.seat().toShortString(), state, f.members().size(), f.treasury()).withStyle(ChatFormatting.GRAY));
+				f.seat().toShortString(), state, f.members().size(), f.treasury()).withStyle(ChatFormatting.GRAY))
+			.append(clan(server, f));
+	}
+
+	/** (ck-3) Which of the Blossom clans it is of, or nothing. */
+	private static Component clan(MinecraftServer server, Faction f) {
+		BlossomClans.Clan clan = BlossomClans.of(server, f);
+		return clan == null ? Component.empty() : Component.translatable("message.jaymoskingdoms.clan", clan.title()).withStyle(ChatFormatting.GRAY);
 	}
 
 	private static String nameOf(MinecraftServer server, int id) {

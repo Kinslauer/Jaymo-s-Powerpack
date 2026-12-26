@@ -112,6 +112,34 @@ public final class SwingAnim {
 		}
 	}
 
+	/** Whether your stroke, as far as it's known here, gives way to a dodge now ({@link Swing#yields}). */
+	static boolean yields(Player player) {
+		SwingAnim anim = of(player);
+		return anim == null || anim.state == 0 || anim.move == null || Swing.yields(anim.state == 2, anim.move, player.tickCount - anim.started);
+	}
+
+	/** Whether {@code entity} is in a stroke (not its recovery). */
+	static boolean swinging(Entity entity) {
+		SwingAnim anim = of(entity);
+		return anim != null && anim.striking();
+	}
+
+	/** A dodge of your own cuts the stroke and the guard here and now, not a round trip later: a hard cut, no blend. */
+	static void cut(Player player) {
+		SwingAnim anim = of(player);
+		if (anim == null) {
+			return;
+		}
+		if (anim.guard != null) {
+			anim.setGuard(null, player.tickCount);
+		}
+		if (anim.state != 0) {
+			anim.state = 0;
+			anim.move = null;
+			anim.transition(locomotion(player), player.tickCount, 0, 0);
+		}
+	}
+
 	/** The server says where {@code id}'s swing is. */
 	static void phase(Swing.Phase phase) {
 		Minecraft client = Minecraft.getInstance();
@@ -124,8 +152,7 @@ public final class SwingAnim {
 		if (phase.state() != 0 && style != anim.style) {
 			return; // (the hand has changed since)
 		}
-		Move[] moves = style.moves;
-		Move next = phase.move() >= 0 && phase.move() < moves.length ? moves[phase.move()] : null;
+		Move next = style.move(phase.move());
 		if (phase.state() == 0 || next == null) {
 			if (anim.state != 0) {
 				anim.state = 0;
@@ -289,7 +316,7 @@ public final class SwingAnim {
 		}
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		int tail = switch (this.motion) {
-			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03 -> 7;
+			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {

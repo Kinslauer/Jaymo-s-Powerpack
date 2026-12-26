@@ -263,6 +263,11 @@ public final class ZFighterInvasions {
 		return current != null;
 	}
 
+	/** Whether an invasion is on, or its day is set (no other world comes over it: incursion.Comings). */
+	public static boolean about(net.minecraft.server.MinecraftServer server) {
+		return active() || server.overworld().getAttached(ZFighterSiegeBeats.PLAN) != null;
+	}
+
 	/** Whether the invasion on now, if one is, is of the kingdom at {@code seat}. */
 	public static boolean at(BlockPos seat) {
 		return current != null && current.seat.equals(seat);

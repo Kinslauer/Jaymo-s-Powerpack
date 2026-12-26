@@ -1646,7 +1646,8 @@ public final class LifeStory {
 		Heritage.set(player, heritage);
 		// (0.7.509) the patron of their blood is known; a devout upbringing starts sworn
 		Patrons.storyStart(player);
-		HeritageVariants.choose(player, heritage, road != null && road.start == Start.VILE_SOUL ? RaisedPeoples.anyLook(player, heritage)
+		// (the Wroth's is you, so the look you chose is theirs)
+		HeritageVariants.choose(player, heritage, road != null && road.start == Start.VILE_SOUL && people != RaisedPeoples.People.WROTH ? RaisedPeoples.anyLook(player, heritage)
 			: RaisedPeoples.look(people, heritage, live.look()));
 		if (classless) {
 			Classes.setNone(player);
@@ -1924,6 +1925,9 @@ public final class LifeStory {
 			// its piglin rivals) is made first, behind the loading screen
 			ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
 			StoryGround.aheadIn(player, nether, netherAhead(server, departure.wanted().origin), HORNKIN_LAND, () -> go.accept(road0));
+		} else if (road0 == Start.GREENSKIN && RaisedPeoples.of(player) == RaisedPeoples.People.WROTH && WrothSoul.hold(player) instanceof BlockPos hold) {
+			// (Andy 2026-12-26) the Wroth's own: the hold they wake in is made first, behind the loading screen
+			StoryGround.aheadIn(player, WrothSoul.level(player), hold, WrothSoul.LAND, () -> go.accept(road0));
 		} else if (road0 == Start.GREENSKIN && campRaised(RaisedPeoples.of(player)) && noCampFree(server, player, departure.wanted().origin)) {
 			// (Andy 2026-12-16) no camp of their people stands free (camps rise in play, so a new world has none): one is
 			// raised for them (RaisedCamps), its land made first behind the loading screen; no site found, looked for elsewhere
@@ -1955,7 +1959,7 @@ public final class LifeStory {
 
 	/** Whether {@code people}'s start wakes by a camp that is raised for it when none stands (not the Hornkin's fort, nor the illagers' outposts). */
 	private static boolean campRaised(RaisedPeoples.@Nullable People people) {
-		return people != RaisedPeoples.People.HORNKIN && people != RaisedPeoples.People.ILLAGER;
+		return people != RaisedPeoples.People.HORNKIN && people != RaisedPeoples.People.ILLAGER && people != RaisedPeoples.People.WROTH;
 	}
 
 	/** (Andy 2026-12-16) Whether no camp {@code player}'s people would raise them in ({@link #arrive}'s) stands free in the world. */
@@ -2818,6 +2822,16 @@ public final class LifeStory {
 						player.setAttached(STRANDED, Stacked.realm(player).identifier().toString());
 						return start;
 					}
+				} else if (people == RaisedPeoples.People.WROTH) {
+					// (Andy 2026-12-26) in the Wroth, on the last rung of a hold's crew; they go back there whenever they die
+					if (WrothSoul.wake(player, spawn)) {
+						landSafely(player);
+						home(player, player.level(), player.blockPosition());
+						landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
+						return start;
+					}
+					// (no such world, or nothing standing in it: the wild)
+					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
 				} else if (people == RaisedPeoples.People.ILLAGER) {
 					// by an illager camp, else a pillager outpost (its own spawn there always); one nobody else woke by
 					BlockPos camp = illagerHome(server, level, spawn);
@@ -3745,6 +3759,8 @@ public final class LifeStory {
 				give(player, new ItemStack(Items.GOLD_NUGGET, HORNKIN_GOLD));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
+			} else if (people == RaisedPeoples.People.WROTH) {
+				// (Powers gives them what the hold did: next to nothing)
 			} else if (people == RaisedPeoples.People.ILLAGER) {
 				// a crossbow and its bolts, a hatchet, the camp's bread
 				give(player, new ItemStack(Items.CROSSBOW));

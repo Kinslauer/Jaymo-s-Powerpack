@@ -633,11 +633,11 @@ final class LifeStoryScreen extends Screen {
 	 * story picked so far opens (a secret past). The server checks again when the answer arrives ({@link RoadLocks#allowed}).
 	 */
 	private static boolean earned(Answer a) {
-		if (RoadLocks.basic(a.start())) {
-			return true;
-		}
 		if (shutRoads.contains(a.key())) {
 			return false;
+		}
+		if (RoadLocks.basic(a.start())) {
+			return true;
 		}
 		return unlockedRoads.contains(a.key()) || RoadLocks.pastOpens(a.start(), q -> {
 			Answer answered = picked(q);
@@ -1386,6 +1386,7 @@ final class LifeStoryScreen extends Screen {
 			case HORNKIN -> net.minecraft.world.item.Items.GOAT_HORN;
 			case ILLAGER -> net.minecraft.world.item.Items.CROSSBOW;
 			case SCALEBANE -> net.minecraft.world.item.Items.BOW;
+			case WROTH -> net.minecraft.world.item.Items.WITHER_ROSE;
 		};
 	}
 
@@ -4037,8 +4038,12 @@ final class LifeStoryScreen extends Screen {
 			GreenskinLooks.previewTone = p == RaisedPeoples.People.HALF_ORC ? draft.tone : -1.0F;
 			int gender = roadOnly() ? LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0 : draft.gender;
 			HornkinPlayerLook.preview = p == RaisedPeoples.People.HORNKIN;
+			WrothLook.preview = p == RaisedPeoples.People.WROTH;
 			try {
-				if (p != null && p.makes != null) {
+				if (WrothLook.preview) {
+					// (Andy 2026-12-26) the one you made, as the Wroth made them
+					StoryFigure.drawYou(graphics, player, roadOnly() ? null : kind, look, List.of(), new ItemStack(net.minecraft.world.item.Items.IRON_AXE), x0, y0, x1, y1);
+				} else if (p != null && p.makes != null) {
 					int shownLook = p == RaisedPeoples.People.SCALEBANE ? Math.max(0, HeritageVariants.of(p.makes).indexOf(HeritageVariants.Variant.SCALEBOUND)) : 0;
 					StoryFigure.draw(graphics, player, p.makes, shownLook, List.of(), new ItemStack(peopleIcon(p)), x0, y0, x1, y1, gender);
 				} else if (roadOnly()) {
@@ -4048,6 +4053,7 @@ final class LifeStoryScreen extends Screen {
 				}
 			} finally {
 				HornkinPlayerLook.preview = false;
+				WrothLook.preview = false;
 			}
 			return;
 		}

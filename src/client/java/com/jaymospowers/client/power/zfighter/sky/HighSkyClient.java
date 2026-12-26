@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.FarMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -339,12 +340,12 @@ public final class HighSkyClient {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
 				for (int world = 0; world < FAR_CELLS.length; world++) {
-					if (FarMapClient.ready(world)) {
+					if (FarMapClient.ready(world) && !LostWorlds.seen(world)) {
 						// (Dege's picks) its real land is drawn after the rest (below)
 						continue;
 					}
 					Vec3 centre = SpaceFlight.planet(world);
-					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
+					ball(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[LostWorlds.seen(world) ? ZFighterSpace.MAW : world], camera, alpha, true, spin(world, centre, Solar.ownClock(level, world, clock), partial));
 				}
 				for (int i = 0; i < POD_WORLDS.length; i++) {
 					if (shown[i] >= 255) {
@@ -357,9 +358,11 @@ public final class HighSkyClient {
 					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, false, true);
 				}
 			});
+			// the world falling on one of them
+			FallingWorldClient.deep(context, poseStack, camera, alpha);
 			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
 			for (int world : FarMap.WORLDS) {
-				if (FarMapClient.ready(world)) {
+				if (FarMapClient.ready(world) && !LostWorlds.seen(world)) {
 					Vec3 centre = SpaceFlight.planet(world);
 					double radius = SpaceFlight.radius(world), turned = spin(world, centre, Solar.ownClock(level, world, clock), partial);
 					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(FarMapClient.id(world)),
@@ -507,7 +510,7 @@ public final class HighSkyClient {
 	private static void pod(VertexConsumer buffer, PoseStack.Pose pose, int i, Vec3 camera, int alpha, ClientLevel level, long clock, float partial) {
 		Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
 		if (centre != null) {
-			ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, POD_WORLDS[i] != ZFighterSpace.GIANT,
+			ball(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), LostWorlds.seen(POD_WORLDS[i]) ? FAR_CELLS[ZFighterSpace.MAW] : POD_CELLS[i], camera, alpha, POD_WORLDS[i] != ZFighterSpace.GIANT,
 				spin(POD_WORLDS[i], centre, Solar.ownClock(level, POD_WORLDS[i], clock), partial));
 		}
 	}
@@ -575,6 +578,13 @@ public final class HighSkyClient {
 	 */
 	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int[] cell, Vec3 camera, int alpha, boolean lit,
 		double turn) {
+		ball(buffer, pose, centre, radius, (cell[0] + 0.5F) * 16.0F / 64.0F, (cell[1] + 0.5F) * 16.0F / 64.0F, 0.125F * BALL_RIM, 0.125F * BALL_RIM, camera, alpha,
+			lit, turn);
+	}
+
+	/** The same, of any picture: its disc's middle ({@code midU}, {@code midV}) and how far it reaches from there across and up. */
+	static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float midU, float midV, float spreadU, float spreadV,
+		Vec3 camera, int alpha, boolean lit, double turn) {
 		Disc disc = disc(centre, radius, camera);
 		if (disc.to().length() <= radius) {
 			return;
@@ -583,7 +593,6 @@ public final class HighSkyClient {
 		double reach = Math.tan(disc.half()), c = Math.cos(turn), s = Math.sin(turn);
 		// a speck needs few pieces
 		int rings = disc.half() < Math.toRadians(BALL_SPECK) ? 3 : BALL_RINGS, segments = disc.half() < Math.toRadians(BALL_SPECK) ? 8 : BALL_SEGMENTS;
-		float midU = (cell[0] + 0.5F) * 16.0F / 64.0F, midV = (cell[1] + 0.5F) * 16.0F / 64.0F, spread = 0.125F * BALL_RIM;
 		float[][][] at = new float[rings + 1][segments + 1][];
 		int[][] colour = new int[rings + 1][segments + 1];
 		float[][][] uv = new float[rings + 1][segments + 1][];
@@ -601,7 +610,7 @@ public final class HighSkyClient {
 				// the ball's own way round (turned back by its turn): the picture straight on across its face, x across and up up the
 				// picture; the back half the same, mirrored front to back
 				double across = facing.x * c - facing.z * s;
-				uv[r][g] = new float[] {midU + (float) across * spread, midV - (float) facing.y * spread};
+				uv[r][g] = new float[] {midU + (float) across * spreadU, midV - (float) facing.y * spreadV};
 			}
 		}
 		for (int r = 0; r < rings; r++) {

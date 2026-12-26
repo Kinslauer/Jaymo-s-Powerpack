@@ -40,8 +40,8 @@ import org.jspecify.annotations.Nullable;
  * cooldown or recovery frames on dashes, so you can do 3 in any direction in quick succession, you also unlock a teleport
  * in that form only, that resets after you touch the ground, (or an enemy head)"):
  * <ul>
- * <li>Quick feet: three dashes (or flips) back to back on Alt, a flinch no bar to them, each for a quarter of its
- * feathers ({@link Dodge#quickFeet}, {@link Dodge#QUICK_SHARE}).</li>
+ * <li>Quick feet: three dodges back to back on Alt, each for a quarter of its
+ * feathers ({@link com.jaymospowers.fight.Dodge#quickFeet}).</li>
  * <li>The rift step, the guard key (F, the one stance button, {@link ArsenalLeaning#ownsGuardKey}): through a rift to just over the head of the foe you're locked onto (or the one under the
  * crosshair, within {@link #FOE_RANGE}), or else {@link #RANGE} blocks the way you look. Once, till you touch the ground
  * or step off a foe's head ({@link AirCombo#onStep}); {@link #COOLDOWN} ticks apart even on the ground.</li>
@@ -91,6 +91,7 @@ public final class ArsenalFootwork {
 	}
 
 	static void init() {
+		com.jaymospowers.fight.Dodge.quickFeet = player -> ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!SPENT.isEmpty()) {
 				SPENT.removeIf(id -> {

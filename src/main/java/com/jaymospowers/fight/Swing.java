@@ -69,6 +69,7 @@ public final class Swing {
 	boolean queued;
 	boolean sounded;
 	boolean landed;
+	boolean lifted;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
 	boolean recoil;
 	/** The blow's share: 1, or more for one that won a clash. */
@@ -138,17 +139,35 @@ public final class Swing {
 		int elapsed = player.tickCount - swing.start;
 		Move next = swing.move == null ? null : style.after(swing.move);
 		switch (swing.state) {
-			case IDLE -> swing.begin(style.moves[0]);
+			case IDLE -> {
+				Move air = AirFight.pickPress(player, style);
+				swing.begin(air != null ? air : style.moves[0]);
+			}
 			case ATTACK -> {
-				if (next != null && !swing.recoil && swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
-					swing.queued = true;
+				if (!swing.recoil && swing.move != null && swing.move != style.plunge
+					&& swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
+					if (next != null
+						|| (style.isAerial(swing.move) || swing.move == style.rising)
+							&& !player.onGround() && AirFight.canFollow(player)
+							&& (FightModules.airSlashOn() || FightModules.plungeOn())) {
+						swing.queued = true;
+					}
 				}
 			}
 			case RECOVERY -> {
 				if (next != null && !swing.recoil && elapsed < CHAIN) {
 					swing.begin(next);
+				} else if (!swing.recoil && elapsed < CHAIN && !player.onGround() && AirFight.canFollow(player)
+					&& (style.isAerial(swing.move) || swing.move == style.rising)) {
+					boolean crouch = player.isShiftKeyDown() || player.isCrouching();
+					Move follow = crouch && FightModules.plungeOn() ? style.plunge
+						: FightModules.airSlashOn() ? (swing.move == style.aerial ? style.aerialCombo : style.aerial) : null;
+					if (follow != null) {
+						swing.begin(follow);
+					}
 				} else if (swing.move != null && swing.move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, swing.move.recovery() * 3 / 5)) {
-					swing.begin(style.moves[0]);
+					Move air = AirFight.pickPress(player, style);
+					swing.begin(air != null ? air : style.moves[0]);
 				}
 			}
 		}
@@ -165,10 +184,12 @@ public final class Swing {
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
+		this.lifted = false;
 		this.recoil = false;
-		this.bonus = Guard.riposte(this.owner);
+		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
 		this.struck.clear();
 		this.last = null;
+		AirFight.onBegin(this, next);
 		send();
 	}
 
@@ -189,8 +210,34 @@ public final class Swing {
 		this.recoil = false;
 		this.last = null;
 		this.weapon = ItemStack.EMPTY;
+		AirFight.onStop(this);
 		pace(1.0);
 		send();
+	}
+
+	/**
+	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, and late in the recovery (as late
+	 * as a new first stroke may cut it, {@link #CANCEL_RECOVERY}). Never while the blade is live, in the follow-through or
+	 * early in the recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
+	 * drops the guard too ({@link Guard#drop}).
+	 */
+	static boolean yields(LivingEntity owner) {
+		Swing swing = LIVE.get(owner);
+		return swing == null || swing.state == State.IDLE || swing.move == null
+			|| yields(swing.state == State.RECOVERY, swing.move, owner.tickCount - swing.start);
+	}
+
+	/** The same rule for a stroke of {@code move} known to be {@code elapsed} ticks in (either side). */
+	public static boolean yields(boolean recovering, Move move, int elapsed) {
+		return recovering ? move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, move.recovery() * 3 / 5) : elapsed < move.liveFrom();
+	}
+
+	/** {@code owner}'s stroke ends here, for a dodge. */
+	static void cut(LivingEntity owner) {
+		Swing swing = LIVE.get(owner);
+		if (swing != null && swing.state != State.IDLE) {
+			swing.stop();
+		}
 	}
 
 	static void tickAll(MinecraftServer server) {
@@ -209,7 +256,8 @@ public final class Swing {
 			swing.tick();
 			if (swing.state == State.IDLE) {
 				LIVE.remove(swing.owner);
-			} else if (swing.state == State.ATTACK && swing.move != null && swing.move.live(swing.owner.tickCount - swing.start)) {
+			} else if (swing.state == State.ATTACK && swing.move != null && swing.move != swing.style.plunge
+				&& swing.move.live(swing.owner.tickCount - swing.start)) {
 				striking.add(swing);
 			}
 		}
@@ -228,6 +276,10 @@ public final class Swing {
 		}
 		int elapsed = this.owner.tickCount - this.start;
 		if (this.state == State.ATTACK) {
+			if (this.move == this.style.plunge) {
+				AirFight.tickPlunge(this);
+				return;
+			}
 			if (!this.sounded && elapsed >= this.move.peak() - 1) {
 				this.sounded = true;
 				float pitch = 1.15F - 0.45F * this.style.drag; // (light ones whistle, heavy ones whoosh)
@@ -238,6 +290,23 @@ public final class Swing {
 				Move next = this.queued ? this.style.after(this.move) : null;
 				if (next != null) {
 					begin(next);
+				} else if (this.queued && this.owner instanceof ServerPlayer p && !p.onGround() && AirFight.canFollow(p)) {
+					boolean crouch = p.isShiftKeyDown() || p.isCrouching();
+					if (this.move == this.style.aerial && FightModules.airSlashOn()) {
+						begin(crouch && FightModules.plungeOn() ? this.style.plunge : this.style.aerialCombo);
+					} else if (this.move == this.style.aerialCombo && FightModules.airSlashOn()) {
+						begin(crouch && FightModules.plungeOn() ? this.style.plunge : this.style.aerial);
+					} else if (this.move == this.style.rising) {
+						Move follow = crouch && FightModules.plungeOn() ? this.style.plunge
+							: FightModules.airSlashOn() ? this.style.aerial : null;
+						if (follow != null) {
+							begin(follow);
+						} else {
+							recover(false);
+						}
+					} else {
+						recover(false);
+					}
 				} else {
 					recover(false);
 				}

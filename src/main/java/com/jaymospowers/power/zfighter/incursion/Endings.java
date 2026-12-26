@@ -1,0 +1,172 @@
+package com.jaymospowers.power.zfighter.incursion;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.KingdomsMoney;
+import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.wounds.Karma;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterPower;
+import com.jaymospowers.power.zfighter.ZFighterTraining;
+import com.jaymospowers.tinkering.Tinkering;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * How a falling world ends when it's beaten ({@link Blows}): pushed back into the dark, its people alive, or broken, which
+ * rains star metal on the world it was falling on and, if it was a living one, is killing everyone on it (Andy's pick). The
+ * prize goes to whoever fought it, shared by what each did, as at a siege: training for a Z Fighter or experience for anyone
+ * else, and coin.
+ */
+public final class Endings {
+	// ---- tuning ----
+	/** The prize to share: TP, or levels, and coin (emeralds' worth). Whoever did anything gets this share of it at least. */
+	static final int TP = 2400, LEVELS = 40, EMERALDS = 160;
+	static final float LEAST_SHARE = 0.1F;
+	/** On your life: for its people saved, for a dead world stopped, and for a living one broken. All of it only for a share this big. */
+	private static final float SAVED = 12.0F, STOPPED = 6.0F, KILLED = -40.0F, WHOLE_SHARE = 0.25F;
+	/** The star metal that falls: for how long (ticks), one every so many, so far round a player (blocks) and from so high. */
+	private static final int RAIN_TICKS = 2400, RAIN_EVERY = 60, RAIN_FROM = 45;
+	private static final double RAIN_NEAR = 8.0, RAIN_ROUND = 40.0;
+
+	/** Server → client: it's over, pushed away or {@code broken} (with what it struck, if it landed), as it stood. */
+	public record Over(Incursion.State state, boolean broken) implements CustomPacketPayload {
+		public static final Type<Over> TYPE = new Type<>(JaymosPowers.id("incursion_over"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state, 0));
+				buf.writeBoolean(p.broken);
+			},
+			buf -> new Over(Incursion.Sync.CODEC.decode(buf).state(), buf.readBoolean()));
+
+		@Override
+		public Type<Over> type() {
+			return TYPE;
+		}
+	}
+
+	/** The world star metal is falling on, and for how much longer (ticks). A world left before it's done has had its rain. */
+	private static int rainOn = Incursion.NONE, rainLeft;
+
+	private Endings() {
+	}
+
+	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Over.TYPE, Over.CODEC);
+		ServerTickEvents.END_SERVER_TICK.register(Endings::rain);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> rainLeft = 0);
+	}
+
+	/** Back out into the dark it came from. */
+	static void pushedAway(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), true);
+		boolean living = state.what() == Incursion.Kind.LIVING;
+		over(server, state, false, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
+	}
+
+	/** In pieces. */
+	static void broken(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), false);
+		boolean living = state.what() == Incursion.Kind.LIVING;
+		over(server, state, true, living ? KILLED : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		rainOn = state.target();
+		rainLeft = RAIN_TICKS;
+	}
+
+	/** It landed. Both are broken, and nobody has earned anything. */
+	static void struck(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, true, true, false);
+		server.overworld().removeAttached(Blows.DEEDS);
+		LostWorlds.strike(server, state.target());
+		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
+		over(server, state, true, 0.0F, "");
+	}
+
+	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {
+		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
+		Incursion.end(server);
+		Over told = new Over(state, broken);
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			ServerPlayNetworking.send(player, told);
+			ServerLevel level = player.level();
+			if (level.dimension() == SpaceFlight.DEEP_SPACE || level == Incursion.level(server, state.target())) {
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), broken ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.WARDEN_SONIC_BOOM,
+					SoundSource.AMBIENT, 4.0F, 0.5F);
+			}
+		}
+		float all = 0.0F;
+		for (float share : deeds.values()) {
+			all += share;
+		}
+		if (all <= 0.0F) {
+			return;
+		}
+		for (Map.Entry<UUID, Float> deed : deeds.entrySet()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(deed.getKey());
+			if (player == null || deed.getValue() <= 0.0F) {
+				continue;
+			}
+			float share = Math.max(LEAST_SHARE, deed.getValue() / all);
+			Karma.add(player, karma * Math.min(1.0F, share / WHOLE_SHARE));
+			long coin = KingdomsMoney.worth(Math.round(EMERALDS * share));
+			KingdomsMoney.pay(player, coin);
+			if (Powers.has(player, ZFighterPower.INSTANCE)) {
+				ZFighterTraining.grant(player, Math.round(TP * share));
+			} else {
+				player.giveExperienceLevels(Math.max(1, Math.round(LEVELS * share)));
+			}
+			player.sendOverlayMessage(Component.translatable(line));
+		}
+	}
+
+	/** Star metal out of the sky, round everyone on the world that was saved. */
+	private static void rain(MinecraftServer server) {
+		if (rainLeft <= 0 || --rainLeft % RAIN_EVERY != 0) {
+			return;
+		}
+		ServerLevel level = Incursion.level(server, rainOn);
+		if (level == null) {
+			rainLeft = 0;
+			return;
+		}
+		RandomSource random = level.getRandom();
+		for (ServerPlayer player : List.copyOf(level.players())) {
+			if (player.isSpectator() || !level.canSeeSky(player.blockPosition())) {
+				continue;
+			}
+			double a = random.nextDouble() * Math.PI * 2.0, r = Mth.lerp(random.nextDouble(), RAIN_NEAR, RAIN_ROUND);
+			int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
+			if (!level.hasChunk(x >> 4, z >> 4)) {
+				continue;
+			}
+			double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1.0;
+			ItemEntity metal = new ItemEntity(level, x + 0.5, y, z + 0.5, new ItemStack(Tinkering.STAR_METAL_INGOT));
+			metal.setGlowingTag(true);
+			level.addFreshEntity(metal);
+			// the streak it came down in
+			for (int up = 0; up < RAIN_FROM; up++) {
+				level.sendParticles(up % 3 == 0 ? ParticleTypes.FLAME : ParticleTypes.END_ROD, true, false, x + 0.5 + up * 0.35, y + up, z + 0.5, 1, 0.05, 0.1, 0.05, 0.0);
+			}
+			level.playSound(null, x + 0.5, y, z + 0.5, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, SoundSource.AMBIENT, 2.0F, 0.6F);
+		}
+	}
+}

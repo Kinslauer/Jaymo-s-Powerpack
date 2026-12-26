@@ -41,16 +41,17 @@ public final class WayfarerLooks {
 
 	static Map<String, Look> looks() {
 		if (looks == null) {
-			looks = load();
+			looks = load("wayfarer_looks");
 		}
 		return looks;
 	}
 
-	private static Map<String, Look> load() {
+	/** The looks in {@code data/jaymoskingdoms/<file>.json}, by who ({@link FarwatchFolk} keeps its own there too). */
+	static Map<String, Look> load(String file) {
 		Map<String, Look> out = new HashMap<>();
-		try (InputStream in = WayfarerLooks.class.getResourceAsStream("/data/jaymoskingdoms/wayfarer_looks.json")) {
+		try (InputStream in = WayfarerLooks.class.getResourceAsStream("/data/jaymoskingdoms/" + file + ".json")) {
 			if (in == null) {
-				JaymosKingdoms.LOGGER.warn("No wayfarer_looks.json: the wayfarers keep MCA's looks");
+				JaymosKingdoms.LOGGER.warn("No {}.json: its people keep MCA's looks", file);
 				return out;
 			}
 			JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -70,7 +71,7 @@ public final class WayfarerLooks {
 					Integer.parseInt(hair.get("colour").getAsString().substring(1), 16), hair.get("beard").getAsFloat()));
 			}
 		} catch (Exception e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't read wayfarer_looks.json: the wayfarers keep MCA's looks", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't read {}.json: its people keep MCA's looks", file, e);
 		}
 		return out;
 	}
@@ -117,7 +118,7 @@ public final class WayfarerLooks {
 
 	private static @Nullable Look of(Entity who) {
 		if (!Wayfarers.is(who)) {
-			return null;
+			return FarwatchFolk.of(who);
 		}
 		Wayfarers.Wayfarer w = Wayfarers.cast(who);
 		return w == null ? null : looks().get(w.id());
@@ -139,10 +140,15 @@ public final class WayfarerLooks {
 		if (look == null || v.entityTags().contains(DRESSED) || !McaCompat.LOADED) {
 			return;
 		}
-		McaCompat.look(v, look.genes(), String.format(Locale.ROOT, CLOTHES, w.id()));
+		wear(level, v, look, String.format(Locale.ROOT, CLOTHES, w.id()));
+		v.addTag(DRESSED);
+	}
+
+	/** {@code v} in {@code look} and {@code clothes}, from now on. */
+	static void wear(ServerLevel level, Villager v, Look look, String clothes) {
+		McaCompat.look(v, look.genes(), clothes);
 		HairGrowth.fix(level, v, look.layers(), look.length(), look.tie(),
 			new HairGrowth.Shape(look.structure(), look.comb(), look.bangs(), look.pose(), look.colour()), look.beard());
-		v.addTag(DRESSED);
 	}
 
 	/** How long a wayfarer's hair stays (body rows), or null for anyone else ({@link HairGrowth}'s cap). */

@@ -232,6 +232,58 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle worldGone;
+	private static boolean lookedForWorldGone;
+
+	/** Whether another world has fallen on the far world {@code key} ("moon", "rustfall", ...) and destroyed it; false without Powers. */
+	public static boolean worldGone(net.minecraft.server.MinecraftServer server, String key) {
+		if (!lookedForWorldGone) {
+			lookedForWorldGone = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					worldGone = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.incursion.LostWorlds"), "gone",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' lost worlds aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (worldGone == null) {
+			return false;
+		}
+		try {
+			return (boolean)worldGone.invokeExact(server, key);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle worldFalling;
+	private static boolean lookedForWorldFalling;
+
+	/** Whether another world is falling on one of ours just now; false without Powers. */
+	public static boolean worldFalling(net.minecraft.server.MinecraftServer server) {
+		if (!lookedForWorldFalling) {
+			lookedForWorldFalling = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					worldFalling = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.incursion.Incursion"), "falling",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' falling worlds aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (worldFalling == null) {
+			return false;
+		}
+		try {
+			return (boolean)worldFalling.invokeExact(server);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 
@@ -4685,6 +4737,22 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method wrothHold;
+	private static boolean lookedForWroth;
+
+	/** The hold of the Wroth that {@code player} is to wake in (Powers' {@code wroth.WrothStart.hold}); null without Powers or a hold. */
+	static net.minecraft.core.@Nullable BlockPos wrothHold(net.minecraft.server.level.ServerPlayer player) {
+		try {
+			if (!lookedForWroth) {
+				lookedForWroth = true;
+				wrothHold = Class.forName("com.jaymospowers.power.zfighter.wroth.WrothStart").getMethod("hold", net.minecraft.server.level.ServerPlayer.class);
+			}
+			return wrothHold == null ? null : (net.minecraft.core.BlockPos)wrothHold.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return null;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method solmereLanding;
 	private static boolean lookedForSolmere;
 
@@ -8980,21 +9048,21 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle dodgingOf;
 	private static boolean lookedForDodging;
 
-	/** Whether {@code player} is in the first ticks of a dodge (Powers' {@code Dodge.evading}); false without Powers. */
+	/** Whether {@code player} is being carried along by a dodge (Powers' {@code Dodge.moving}); false without Powers. */
 	public static boolean dodging(net.minecraft.server.level.ServerPlayer player) {
 		if (!lookedForDodging) {
 			lookedForDodging = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Dodge"),
-						"evading", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fight.Dodge"),
+						"moving", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no dodge", e);
 				}
 			}
 		}
 		try {
-			return dodgingOf != null && (boolean) dodgingOf.invoke(player);
+			return dodgingOf != null && (boolean) dodgingOf.invoke((LivingEntity) player);
 		} catch (Throwable e) {
 			return false;
 		}

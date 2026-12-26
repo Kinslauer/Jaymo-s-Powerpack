@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=true": {
+      "model": "jaymospowers:block/falling_heart_sealed"
+    },
+    "sealed=false": {
+      "model": "jaymospowers:block/falling_heart"
+    }
+  }
+}

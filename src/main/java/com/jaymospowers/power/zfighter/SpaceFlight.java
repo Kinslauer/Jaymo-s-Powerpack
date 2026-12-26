@@ -8,6 +8,9 @@ import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.jaymospowers.power.zfighter.solmere.SolmereScouts;
 import java.util.HashMap;
@@ -214,6 +217,8 @@ public final class SpaceFlight {
 		PayloadTypeRegistry.clientboundPlay().register(Heat.TYPE, Heat.CODEC);
 		HomeMap.init();
 		FarMap.init();
+		Incursion.init();
+		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -463,6 +468,16 @@ public final class SpaceFlight {
 				fromHome(player, level, now);
 				continue;
 			}
+			if (Landing.on(level)) {
+				Vec3 out = Landing.out(server);
+				ServerLevel space = server.getLevel(DEEP_SPACE);
+				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
+					keep(space, out);
+					Landing.left(player);
+					cross(player, space, out, new Vec3(0.0, EXIT_SPEED, 0.0), now);
+				}
+				continue;
+			}
 			FarWorld here = FarWorld.of(level);
 			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : NONE;
 			if (world != NONE && player.getY() >= exitY(level) && airborne(player)) {
@@ -561,6 +576,23 @@ public final class SpaceFlight {
 				return;
 			}
 		}
+		Incursion.State falling = Incursion.state(server);
+		Vec3 stranger = Incursion.centre(falling);
+		ServerLevel strange = stranger == null ? null : Landing.level(server);
+		if (strange != null && at.distanceTo(stranger) < falling.radius() + READY_OFF) {
+			// a world that isn't one of ours
+			Vec3 heading = stranger.subtract(at), over = Landing.arrival(server, heading);
+			if (now % 20 == 0) {
+				keep(strange, over);
+			}
+			if (at.distanceTo(stranger) < falling.radius()) {
+				Vec3 way = new Vec3(heading.x, 0.0, heading.z).normalize();
+				cross(player, strange, over, new Vec3(way.x * 0.5, -0.3, way.z * 0.5), now);
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
+				LANDING.put(id, now + LANDING_TICKS);
+				return;
+			}
+		}
 		for (int world : OPEN_WORLDS) {
 			Vec3 centre = centre(world);
 			double distance = at.distanceTo(centre);
@@ -569,6 +601,13 @@ public final class SpaceFlight {
 			}
 			ServerLevel level = server.getLevel(ZFighterSpace.DESTS[world].level());
 			if (level == null) {
+				continue;
+			}
+			if (LostWorlds.is(server, world)) {
+				if (distance <= size(world)) {
+					throwBack(player, centre, Component.translatable("message.jaymospowers.incursion.gone"), now);
+					return;
+				}
 				continue;
 			}
 			if (world == ZFighterSpace.SOLMERE) {
@@ -686,6 +725,10 @@ public final class SpaceFlight {
 		if (player.isCreative()) {
 			return;
 		}
+		// (there's air in the Farwatch's station, and their token keeps some round whoever's earned it)
+		if (com.jaymospowers.power.zfighter.farwatch.FarwatchStation.inside(player) || com.jaymospowers.power.zfighter.farwatch.FarwatchJoining.breathes(player)) {
+			return;
+		}
 		UUID id = player.getUUID();
 		if (kiPays(player, KI_AIR)) {
 			if (TOLD_KI.add(id)) {
@@ -738,13 +781,21 @@ public final class SpaceFlight {
 	/** Across to {@code level} at {@code at}, still moving ({@code motion}), with no loading screen. A mount and its riders go together. */
 	private static void move(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int from, int to, int now) {
 		seamless(player, from, to);
-		Entity body = player.getRootVehicle();
-		if (body != player) {
-			for (Entity rider : body.getIndirectPassengers()) {
+		Entity vehicle = player.getRootVehicle();
+		if (vehicle != player) {
+			for (Entity rider : vehicle.getIndirectPassengers()) {
 				if (rider instanceof ServerPlayer other && other != player) {
 					seamless(other, from, to);
 				}
 			}
+		}
+		cross(player, level, at, motion, now);
+	}
+
+	/** {@code player}, and what they ride, to {@code at} in {@code level}. */
+	private static void cross(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int now) {
+		Entity body = player.getRootVehicle();
+		if (body != player) {
 			body.teleport(new TeleportTransition(level, at, motion, body.getYRot(), body.getXRot(), TeleportTransition.DO_NOTHING));
 		} else {
 			player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);

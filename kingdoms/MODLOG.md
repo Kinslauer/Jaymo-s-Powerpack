@@ -31084,3 +31084,65 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Tailors sew the cloth. Straw hats and crested surcoats can also be made at the bench, from bundles of straw and armour patterns. The headband, deel, Mongolian lamellar and mountain pattern armour take dye.
 - Half the guards of cherry, savanna, desert and badlands settlements wear their land's pieces, in cherry lands in the colour nearest their realm's (EasternWear, GuardKit, BlossomVillages).
 - Checked by build, game tests and script. Not seen in game: the fit on MCA bodies, how the weapons sit in the hand, and dyeing.
+
+## 0.25.92 (2026-12-26): The Blossom clans: the Akane and the Sumi, and their ranks (ck-3) (#4165)
+
+- **Two clans** among Mohknee's cherry trees, after theblackchimera's two samurai clans in Chimera's Knights, under our own names (Andy's pick): the **Akane** fly red, keep a noble temper and think well of a stranger from the first (standing 100, "friendly"); the **Sumi** fly black, keep a warlord's temper (drilled guards, war parties twice as often) and take any stranger for a foe (standing -150: their guards attack on sight until you earn better). A Sumi's dislike of a mere stranger sends no hunting party or assassin's contract; only a grudge you earn does.
+- **Who joins**: the first Blossom realm on Mohknee is the Akane's own, the second the Sumi's (the two are rivals); every realm after swears to the nearer clan as its fiefdom. Every Blossom village swears to the nearest clan realm (a village still, the realm its lord, drawn into its wars), takes the clan's colour, and raises the clan's two great sashimono standards by its bell. Villages that rose before any clan realm swear once one stands. A player's own realm never joins.
+- **Crests**: the Akane bear a white sun within a scalloped border on red, the Sumi a red disc on black, on every banner, shield and surcoat of theirs; a fiefdom's and a village's bordered.
+- **Ranks**, in theblackchimera's eastern armour in the clan's lacquer: the **daimyo** (the clan realm's ruler) arms in the horned daimyo kabuto and the lord's armour; **kensei** (veterans) in a samurai's armour under a faced kabuto, with the odachi or the katana; **samurai swordsmen** (knights) with the katana and **spearmen** (soldiers) with the yari, both in a samurai's armour; the captain under the horned kabuto with the tachi; the **ashigaru** levy in light ashigaru armour under the sandogasa with the yari, and the **ashigaru archers** the same with the yumi. MCA guards of clan villages are dressed the same way (sworn men as samurai, one in four of them a kensei).
+- `/kingdom list` says which clan a faction is of.
+- Classes: BlossomClans (new), BlossomVillages, GuardKit, EasternWear, EasternArms, Reputation, Identities, Tempers, Outfits, RoyalDress, Hunts, Assassins, KingdomCommands, Faction (withColor). Game test BlossomClansTests checks every piece, arm and standard the clans use exists.
+- They fight as NPCs fight today (no new combat). Built; not played. His samurai entity skins as Folk looks were left for later.
+
+## 0.25.93 (2026-12-26): starts on a destroyed world are closed (#4169)
+
+- The Pale Moon, Verdant World and Rustfall starts can't be taken once Powers' incursions have destroyed that world.
+- `Doomsday#struck`: another world falling on the Overworld begins the world's ending. `PowersCompat#worldGone`.
+- Built; not played.
+
+## 0.25.94 (2026-12-26): The Hunter's rolls and the dodge checks find Powers' new dodge (#4163)
+
+- The Hunter's learned dodge tricks (`HunterRolls`, through `HunterLink`) start with the new dodge.
+- Forms, scythe forms and openings that ask whether someone is mid-dodge (`PowersCompat.dodging`) now ask whether the dodge is carrying them along. They can still be hit.
+- A vampire's cloud of bats still starts with the roll, but no longer makes blows miss.
+- Needs the Powers from the same release. Not played.
+
+## 0.25.95 (2026-12-26): townsfolk go up against falling worlds (#4172)
+
+- Gifted townsfolk with nothing to keep them (no rulers, companions, captives, kin of yours or anyone in a running tale) may leave by pod
+  to fight a falling world, and come home after, alive or dead.
+- The Solmeri don't set out for a kingdom while another world is falling; they wait for it to be over.
+- `StarMuster`, for Jaymo's Powers. Built; not played.
+
+## 0.25.96 (2026-12-26): the Farwatch's faces and clothes (#4174)
+
+- The fourteen of the Farwatch each have a fixed look, as the wayfarers have, and clothes of their own, all with a star-iron pin.
+- `FarwatchFolk`, `farwatch_looks.json`, clothes from `tools/gen_farwatch_looks.py`. Built; not played.
+
+## 0.25.97 (2026-12-26): the Wroth's people (#4177)
+
+- Bodies and clothes for the people of the Wroth's holds: four outfits for a crew, two for a ruler.
+- `WrothFolk`, clothes from `tools/gen_wroth_clothes.py`. Built; not played.
+
+## 0.25.98 (2026-12-26): a Vile soul from the Wroth (#4178)
+
+- **"Yourself, of the Wroth"** is a fifth choice on the Vile soul's page. It's whoever you made, same blood and same face, as an evil world
+  made them: eyes like coals, red cracks down the face and arms, soot on the hands. The page shows you that one, and in the world everyone sees it.
+- You wake in the Wroth at the bottom of a hold's crew, and go back there when you die.
+- `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`, art from `tools/gen_wroth_look.py`. Built; not played.
+
+## 0.25.99 (2026-12-26): the other one of you (#4179)
+
+- Someone with your own face and name can live in one of our towns, for a Vile soul from the Wroth. Made by `WrothSoul.twin`, moved by Jaymo's Powers
+  when they come for you. Built; not played.
+
+## 0.26.0 (2026-12-26): a world's own against the Wroth (#4180)
+
+- People who stand up for a world the Wroth has come to take, with that world's blood where it has one (`WrothFolk.defender`). Moved by Jaymo's
+  Powers. Built; not played.
+
+## 0.26.1 (2026-12-26): a price on a Vile soul of the Wroth (#4181)
+
+- The nearest realm posts a bounty on them that grows, and the bounty hunters who already track wanted players do the rest (`WrothSoul.price`).
+  Built; not played.

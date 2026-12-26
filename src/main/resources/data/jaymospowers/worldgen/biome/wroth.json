@@ -1,0 +1,143 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": 8,
+              "weight": 10
+            }
+          ],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "minecraft:wolf",
+              "count": 4,
+              "weight": 12
+            },
+            {
+              "type": "minecraft:pig",
+              "count": 4,
+              "weight": 8
+            },
+            {
+              "type": "minecraft:cow",
+              "count": 3,
+              "weight": 8
+            },
+            {
+              "type": "minecraft:goat",
+              "count": 3,
+              "weight": 6
+            },
+            {
+              "type": "minecraft:fox",
+              "count": 2,
+              "weight": 4
+            },
+            {
+              "type": "minecraft:horse",
+              "count": 3,
+              "weight": 4
+            }
+          ],
+          "misc": [],
+          "monster": [
+            {
+              "type": "minecraft:husk",
+              "count": 3,
+              "weight": 60
+            },
+            {
+              "type": "minecraft:skeleton",
+              "count": 3,
+              "weight": 60
+            },
+            {
+              "type": "minecraft:spider",
+              "count": 3,
+              "weight": 50
+            },
+            {
+              "type": "minecraft:ravager",
+              "count": 1,
+              "weight": 3
+            },
+            {
+              "type": "minecraft:witch",
+              "count": 1,
+              "weight": 6
+            },
+            {
+              "type": "minecraft:creeper",
+              "count": 2,
+              "weight": 30
+            }
+          ],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/sky_color": "#6e1c14",
+    "minecraft:visual/fog_color": "#5a1f16",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.02
+        },
+        {
+          "particle": {
+            "type": "minecraft:ash"
+          },
+          "probability": 0.006
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "minecraft:ambient.basalt_deltas.additions",
+        "tick_chance": 0.0111
+      },
+      "loop": "minecraft:ambient.basalt_deltas.loop",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#4a1f1c",
+    "grass_color": "#5c4a38",
+    "foliage_color": "#4c3a2c",
+    "dry_foliage_color": "#5a3a26"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 1.6
+}

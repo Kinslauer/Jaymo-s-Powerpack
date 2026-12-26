@@ -68,6 +68,8 @@ public final class SpellEngineCompat {
 			SpellThrows.init();
 			// a dodge (Left Alt) is Spell Engine's roll, and a blow it slips is an evasion: the class trees' upgrades that wait
 			// on a roll (Kingdoms' SpellUpgrades: the traps, Phase Shift, Blazing Speed, Arctic Reflex) fire on them
+			com.jaymospowers.fight.Dodge.onDodge((player, way) -> net.spell_engine.internals.SpellTriggers.onRoll(player));
+			com.jaymospowers.fight.Dodge.onPerfect((player, source) -> net.spell_engine.internals.SpellTriggers.onEvasion(player, 0.0F, source));
 			// Kingdoms' Serrated Traps: whoever springs a bear trap is left with an open wound on a leg
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomImpact(Identifier.fromNamespaceAndPath("jaymospowers", "open_leg_wound"),
 				(spell, power, caster, target, context) -> {

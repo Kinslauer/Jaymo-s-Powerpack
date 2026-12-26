@@ -700,6 +700,20 @@ public final class ZFighterKingdoms {
 		return out;
 	}
 
+	/** The seat of the kingdom or fiefdom nearest {@code from} on the Overworld, within {@code reach}, or null. */
+	public static @Nullable BlockPos nearestSeat(ServerLevel level, BlockPos from, double reach) {
+		BlockPos nearest = null;
+		double least = reach;
+		for (Settlement s : settlements(level.getServer())) {
+			double off = Math.hypot(s.seat().getX() - from.getX(), s.seat().getZ() - from.getZ());
+			if (s.realm() && off < least) {
+				least = off;
+				nearest = s.seat();
+			}
+		}
+		return nearest;
+	}
+
 	/** Its villagers round the seat (loaded ones). */
 	@SuppressWarnings("unchecked")
 	static List<Villager> people(ServerLevel level, Settlement settlement) {
