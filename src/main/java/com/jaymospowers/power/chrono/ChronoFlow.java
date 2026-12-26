@@ -718,6 +718,7 @@ public final class ChronoFlow {
 		player.setAttached(MOVE, new Move(style, now, targetId, side));
 		BLOWS.add(new Blow(player.getUUID(), targetId, style, CROWD, now + HIT_AT[style]));
 		if (style >= LUNGE) {
+			ChronoRush.show(player, living, style == KICK ? ChronoRush.Action.KICK : ChronoRush.Action.LUNGE);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.6F);
 			ChronoFx.particles(level, player, GOLD, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.5, 0.3, 0.0);
 		}
@@ -1167,6 +1168,7 @@ public final class ChronoFlow {
 		UUID id = player.getUUID();
 		BLOWS.removeIf(b -> b.player().equals(id));
 		Move move = new Move(BARRAGE, now, target.getId(), 1);
+		ChronoRush.show(player, target, ChronoRush.Action.BARRAGE);
 		player.setAttached(MOVE, move);
 		fighter.barrageTarget = target.getId();
 		fighter.barrageStart = now;

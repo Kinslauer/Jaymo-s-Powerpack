@@ -180,21 +180,24 @@ public final class ChronoWormholeArt {
 		PoseStack poseStack = context.poseStack();
 		Frame frame = Frame.of(dir);
 		// the camera sits at the origin of this space, a little behind the runner, looking down the run
-		drawWall(collector, poseStack, frame, time, act == 1);
+		// Cool light at the mouth, a dark throat, then a hot exit. Keep the drag's orbit intact.
+		float heat = shot == UltimateFilm.WORMHOLE ? Mth.clamp((t - 0.46F) / 0.34F, 0, 1) : 0;
+		drawWall(collector, poseStack, frame, time, act == 1, heat);
 		if (act == 1) {
 			float u = (t - ACT_WORLD) / (ACT_BACK - ACT_WORLD);
 			drawWorld(collector, poseStack, frame, time, u);
 		} else {
 			float u = shot == UltimateFilm.WORMHOLE ? t : act == 0 ? t / ACT_WORLD * 0.5F : 0.5F + (t - ACT_BACK) / (ACT_LIVE - ACT_BACK) * 0.5F;
-			drawRibbons(collector, poseStack, frame, time);
-			drawSphere(collector, poseStack, frame, time, u);
+			drawRibbons(collector, poseStack, frame, time, heat);
+			if (shot == UltimateFilm.WORMHOLE) drawPassage(collector, poseStack, frame, t, heat);
+			drawSphere(collector, poseStack, frame, time, u, heat);
 		}
 		drawRunner(collector, poseStack, frame, time);
 	}
 
 	/** The wall of the tunnel: dark blue-grey light the world can't be seen through (deep black in space). */
-	private static void drawWall(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time, boolean space) {
-		int color = 0xFF000000 | (space ? SPACE : WALL);
+	private static void drawWall(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time, boolean space, float heat) {
+		int color = 0xFF000000 | (space ? SPACE : mixRgb(WALL, 0x39190E, heat));
 		Vec3 a = frame.at(0.0, 0.0, BACK), b = frame.at(0.0, 0.0, FAR);
 		float v0 = -time * 0.9F, v1 = v0 + (float)(FAR - BACK) * 0.25F;
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, false),
@@ -212,7 +215,7 @@ public final class ChronoWormholeArt {
 	}
 
 	/** Ribbons of gold, yellow, blue and grey streaking toward the camera along the wall. */
-	private static void drawRibbons(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time) {
+	private static void drawRibbons(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time, float heat) {
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true), (pose, buffer) -> {
 			float period = (float)(FAR - BACK);
 			for (int i = 0; i < RIBBONS; i++) {
@@ -220,7 +223,9 @@ public final class ChronoWormholeArt {
 				double z0 = BACK + Mth.positiveModulo(RIB_BASE[i] - time * RIB_SPEED[i] * 3.0F, period);
 				double z1 = Math.min(FAR, z0 + RIB_LENGTH[i]);
 				float wNear = RIB_WIDTH[i], wFar = RIB_WIDTH[i] * 0.3F;
-				int rgb = RIB_COLOR[i];
+				int rgb = shot == UltimateFilm.WORMHOLE
+					? mixRgb(mixRgb(LIGHTNING, RIB_COLOR[i], 0.32F), i % 3 == 0 ? 0xFFE7A1 : 0xF68637, heat)
+					: RIB_COLOR[i];
 				int nearColor = 0xA0 << 24 | rgb, farColor = 0x28 << 24 | rgb;
 				Vec3 a0 = frame.radial(RIB_ANGLE[i] - wNear, RIBBON_RADIUS, z0), a1 = frame.radial(RIB_ANGLE[i] + wNear, RIBBON_RADIUS, z0);
 				Vec3 b0 = frame.radial(RIB_ANGLE[i] - wFar, RIBBON_RADIUS, z1), b1 = frame.radial(RIB_ANGLE[i] + wFar, RIBBON_RADIUS, z1);
@@ -229,14 +234,47 @@ public final class ChronoWormholeArt {
 		});
 	}
 
+	/** Successive off-centre openings pass the camera. Each dark lip curls around a clear sightline. */
+	private static void drawPassage(SubmitNodeCollector collector, PoseStack stack, Frame frame, float t, float heat) {
+		boolean low = com.jaymospowers.client.LowEndMode.on();
+		int folds = low ? 4 : 8, steps = low ? 16 : 32;
+		int rim = mixRgb(0x53BCDB, 0xFFAF56, heat), shadow = mixRgb(0x030C19, 0x210E0C, heat);
+		float travel = t * (0.6F + 0.4F * t) * 110;
+		collector.submitCustomGeometry(stack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true), (pose, buffer) -> {
+			for (int i = 0; i < folds; i++) {
+				float z = Mth.positiveModulo(i * 48.0F / folds - travel, 48.0F);
+				float twist = (z + travel) * 0.17F;
+				float fade = Math.min(1, Math.min(z / 3, (48 - z) / 12)) * Mth.clamp((0.94F - t) * 10, 0, 1);
+				int dark = (int)(fade * 218) << 24 | shadow;
+				int light = (int)(fade * 175) << 24 | rim;
+				Vec3 offset = frame.radial(twist, 0.54, 0);
+				Vec3 outer = null, inner = null, edge = null;
+				for (int j = 0; j <= steps; j++) {
+					float a = j * Mth.TWO_PI / steps;
+					float radius = 2.28F + 0.38F * Mth.sin(3 * a + twist) + 0.2F * Mth.sin(2 * a - twist);
+					Vec3 o = frame.radial(a, 3.55, z);
+					Vec3 n = frame.radial(a, radius, z + 1.5).add(offset);
+					Vec3 e = frame.radial(a, radius - 0.13, z + 1.55).add(offset);
+					if (outer != null) {
+						quad(buffer, pose, outer, dark, 0, 0, o, dark, 1, 0, n, dark, 1, 1, inner, dark, 0, 1);
+						quad(buffer, pose, inner, light, 0, 0, n, light, 1, 0, e, rim, 1, 1, edge, rim, 0, 1);
+					}
+					outer = o;
+					inner = n;
+					edge = e;
+				}
+			}
+		});
+	}
+
 	/** The pale glowing sphere at the vanishing point, ringed with ripples; it swells to fill the view as the wormhole ends. */
-	private static void drawSphere(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time, float u) {
+	private static void drawSphere(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time, float u, float heat) {
 		double z = shot == UltimateFilm.WORMHOLE ? Mth.lerp(Math.min(1.0F, u / 0.9F), 44.0F, 7.0F) : 36.0;
 		float radius = shot == UltimateFilm.WORMHOLE && u > 0.86F ? 1.6F + (u - 0.86F) / 0.14F * 36.0F : 1.6F;
 		Vec3 c = frame.at(0.0, 0.0, z);
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, false),
-			(pose, buffer) -> MagicFxClient.sphere(buffer, pose, c, radius, 0xFF000000 | 0xAFC8EC, time * 0.01F, 0.0F));
-		MagicFxClient.drawOrb(collector, poseStack, c, radius * 2.2F, PALE, time, 0.8F);
+			(pose, buffer) -> MagicFxClient.sphere(buffer, pose, c, radius, 0xFF000000 | mixRgb(0xAFC8EC, 0xFFF0BC, heat), time * 0.01F, 0.0F));
+		MagicFxClient.drawOrb(collector, poseStack, c, radius * 2.2F, mixRgb(PALE, 0xFFAC52, heat), time, 0.8F);
 		// ripples running out round it
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true), (pose, buffer) -> {
 			for (int k = 0; k < 3; k++) {
@@ -307,13 +345,15 @@ public final class ChronoWormholeArt {
 	 * of blue and gold turning about a glowing heart, a gold rim, and bolts jumping in to the middle. {@code open} (0-1) is how
 	 * far it has torn open (or is closing); {@code time} runs the turning.
 	 */
-	static void drawHole(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, Vec3 way, float time, float open) {
+	static void drawHole(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, Vec3 way, float time, float open, boolean wroth) {
 		if (open <= 0.01F) {
 			return;
 		}
 		Frame frame = Frame.of(way);
 		float radius = HOLE_RADIUS * open;
-		MagicFxClient.drawOrb(collector, poseStack, at, radius * 0.9F, SWIRL, time, open);
+		int rimColour = wroth ? 0xFF6B31 : GOLD;
+		int arcColour = wroth ? 0xFFBE68 : LIGHTNING;
+		MagicFxClient.drawOrb(collector, poseStack, at, radius * 0.9F, wroth ? 0x741D16 : SWIRL, time, open);
 		MagicFxClient.drawOrb(collector, poseStack, at, radius * 0.35F, ENERGY_WHITE, time + 9.0F, open);
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, false), (pose, buffer) -> {
 			for (int arm = 0; arm < ARMS; arm++) {
@@ -323,7 +363,7 @@ public final class ChronoWormholeArt {
 					float angle = arm * Mth.TWO_PI / ARMS + k * ARM_TWIST - time * ARM_SPIN;
 					Vec3 p = at.add(frame.side.scale(Mth.cos(angle) * r)).add(frame.up.scale(Mth.sin(angle) * r));
 					if (last != null) {
-						int rgb = (k + arm) % 3 == 0 ? ENERGY_WHITE : (k + arm) % 2 == 0 ? GOLD : LIGHTNING;
+						int rgb = (k + arm) % 3 == 0 ? ENERGY_WHITE : (k + arm) % 2 == 0 ? rimColour : arcColour;
 						MagicFxClient.tube(buffer, pose, last, p, 0.11F - 0.05F * k / ARM_STEPS, 0xFF000000 | rgb, time * 0.05F, time * 0.05F + 0.4F);
 					}
 					last = p;
@@ -331,12 +371,12 @@ public final class ChronoWormholeArt {
 			}
 		});
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true),
-			(pose, buffer) -> ring(buffer, pose, frame, at, radius, 0.14F, 0xB0000000 | GOLD));
+			(pose, buffer) -> ring(buffer, pose, frame, at, radius, 0.14F, 0xB0000000 | rimColour));
 		int phase = (int)(time / 2.0F);
 		for (int i = 0; i < 3; i++) {
 			float angle = (phase * 1.7F + i * 2.1F);
 			Vec3 rim = at.add(frame.side.scale(Mth.cos(angle) * radius)).add(frame.up.scale(Mth.sin(angle) * radius));
-			MagicFxClient.drawBolt(collector, poseStack, rim, at, 0.09F * open, LIGHTNING, 9000 + i * 31, phase, 0.2F);
+			MagicFxClient.drawBolt(collector, poseStack, rim, at, 0.09F * open, arcColour, 9000 + i * 31, phase, 0.2F);
 		}
 	}
 
