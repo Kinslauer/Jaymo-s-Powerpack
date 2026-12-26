@@ -518,6 +518,8 @@ public final class PeopleFightTests {
 			switch (kind) {
 				case "duel" -> {
 					this.harm = 3.0F;
+					// (dressed for a watch that's over by now: MCA's round of their gear, some 100 ticks on, would empty their hands)
+					this.partner.getBrain().setMemory(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.WEARS_ARMOR, true);
 					check(helper, Duels.bout(this.level, this.player, this.partner, this.harm, 30, result -> {}), "a duel begins");
 				}
 				case "parries" -> {
