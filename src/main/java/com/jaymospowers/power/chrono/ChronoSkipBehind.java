@@ -86,6 +86,7 @@ public final class ChronoSkipBehind {
 
 	static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Ghost.TYPE, Ghost.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ChronoRush.TYPE, ChronoRush.CODEC);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY_AT.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> READY_AT.clear());
 	}

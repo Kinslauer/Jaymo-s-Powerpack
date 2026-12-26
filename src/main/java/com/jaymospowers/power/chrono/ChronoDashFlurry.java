@@ -78,6 +78,7 @@ public final class ChronoDashFlurry {
 			yaws.add(yaw + 180.0F);
 		}
 		ChronoSkipBehind.ghosts(player, spots, yaws, HITS * EVERY + 6);
+		ChronoRush.show(player, foe, ChronoRush.Action.DASH);
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.5F, 2.0F);
 		return true;
 	}

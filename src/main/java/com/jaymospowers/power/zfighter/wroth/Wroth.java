@@ -32,6 +32,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -58,6 +59,10 @@ public final class Wroth {
 	/** On a player who's from there (the Vile soul's start) or was put there by an operator: they aren't thrown out of it. */
 	public static final AttachmentType<Boolean> OF_IT = AttachmentRegistry.create(JaymosPowers.id("wroth_of_it"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
+	/** A visiting runner's way home. Separate from being native and from the Future's return point. */
+	public static final AttachmentType<Vec3> WORMHOLE_HOME = AttachmentRegistry.create(JaymosPowers.id("wroth_wormhole_home"),
+		b -> b.persistent(Vec3.CODEC));
+
 	/** On everyone of its holds ({@code WrothHolds}): they do their own fighting. */
 	public static final String FOLK = "jaymospowers_wroth_folk";
 
@@ -73,6 +78,11 @@ public final class Wroth {
 
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register(WrothLand::onLoad);
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
+			if (to.dimension() == Level.OVERWORLD && player.hasAttached(WORMHOLE_HOME)) {
+				player.removeAttached(WORMHOLE_HOME);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
 		WrothHolds.init();
 		WrothBlood.init();
@@ -131,7 +141,7 @@ public final class Wroth {
 
 	/** Whether {@code player} stays there whatever hangs in our sky. */
 	public static boolean stays(ServerPlayer player) {
-		return player.isCreative() || player.isSpectator() || player.getAttachedOrElse(OF_IT, false);
+		return player.isCreative() || player.isSpectator() || player.getAttachedOrElse(OF_IT, false) || player.hasAttached(WORMHOLE_HOME);
 	}
 
 	// ---------------------------------------------------------------- who goes for whom

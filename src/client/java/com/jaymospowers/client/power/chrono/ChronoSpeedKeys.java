@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * meter lasts ({@code ChronoSlowTime}).</li>
  * <li><b>Mark</b> ({@code /} by default): Sneak + mark lays a mark where you stand (a column of light shows it within
  * {@link #SHOW_DISTANCE} blocks); mark alone runs you there by yourself ({@code ChronoMarkRun}). One mark at a time, kept
- * until you leave the world.</li>
+ * until you leave the world or Sneak + mark the same block again.</li>
  * </ul>
  */
 public final class ChronoSpeedKeys {
@@ -69,6 +69,14 @@ public final class ChronoSpeedKeys {
 			}
 			Level level = player.level();
 			if (player.isShiftKeyDown()) {
+				if (player.blockPosition().equals(mark) && level.dimension().identifier().equals(markLevel)) {
+					ChronoMarkRun.stop();
+					ChronoWormholeClient.marked(null);
+					mark = null;
+					markLevel = null;
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.speed_unmarked"));
+					continue;
+				}
 				mark = player.blockPosition();
 				markLevel = level.dimension().identifier();
 				// the server keeps it too, for the wormhole to put you there

@@ -9,6 +9,7 @@ import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.chrono.future.Future;
+import com.jaymospowers.power.zfighter.wroth.Wroth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -23,6 +24,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -40,6 +42,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
@@ -94,10 +97,10 @@ public final class ChronoWormhole {
 	static final int SLAM_WAIT = 10;
 	/** The wormhole's colours (Legends Mod Core's Speed Force portal: its lightning's and energy's blooms, gold for the other half). */
 	static final int BLUE = 0x63D1FF, GOLD = 0xFFC840;
-	static final int FATE_FUTURE = 0, FATE_MARKED = 1, FATE_DRAG = 2;
+	static final int FATE_FUTURE = 0, FATE_MARKED = 1, FATE_DRAG = 2, FATE_WROTH = 3, FATE_HOME = 4;
 
 	/** Server to client: a wormhole is open at {@code at} facing {@code dir} for {@code life} ticks (0 takes it away), {@code owner}'s. */
-	public record Open(int owner, Vec3 at, Vec3 dir, int life) implements CustomPacketPayload {
+	public record Open(int owner, Vec3 at, Vec3 dir, int life, boolean wroth) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("chrono_wormhole"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -109,9 +112,10 @@ public final class ChronoWormhole {
 				buf.writeDouble(p.dir.y);
 				buf.writeDouble(p.dir.z);
 				buf.writeVarInt(p.life);
+				buf.writeBoolean(p.wroth);
 			},
 			buf -> new Open(buf.readVarInt(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
-				new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readVarInt()));
+				new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readVarInt(), buf.readBoolean()));
 
 		@Override
 		public Type<Open> type() {
@@ -157,7 +161,7 @@ public final class ChronoWormhole {
 		}
 	}
 
-	private record Hole(ResourceKey<Level> dim, Vec3 at, Vec3 dir, long until) {
+	private record Hole(ResourceKey<Level> dim, Vec3 at, Vec3 dir, long until, int crossing) {
 	}
 
 	private record MarkAt(ResourceKey<Level> dim, BlockPos pos) {
@@ -177,6 +181,7 @@ public final class ChronoWormhole {
 		int fate;
 		long start, due;
 		@Nullable MarkAt mark;
+		@Nullable Vec3 departure;
 		@Nullable UUID foe;
 		/** The bodies that went in, so someone who died and respawned meanwhile (a new body) is not carried. */
 		final Map<UUID, ServerPlayer> bodies = new HashMap<>();
@@ -311,7 +316,7 @@ public final class ChronoWormhole {
 			boolean flatOut = blur && player.isSprinting() && ChronoGears.gear(player) >= ChronoGears.GEARS;
 			run.flat = flatOut ? run.flat + 1 : Math.max(0, run.flat - 2);
 			if (run.flat >= OPEN_TICKS && now >= run.readyAt) {
-				if (markHere(player) != null || Future.mayLeap(player)) {
+				if (markHere(player) != null || Future.mayLeap(player) || returning(player)) {
 					open(player, run, now);
 				} else {
 					run.flat = 0;
@@ -331,6 +336,19 @@ public final class ChronoWormhole {
 	}
 
 	/** The air ahead of {@code player} tears open. */
+	private static boolean returning(ServerPlayer player) {
+		return player.level().dimension() == Wroth.LEVEL && player.hasAttached(Wroth.WORMHOLE_HOME);
+	}
+
+	/** Lock the fork when the opening appears. A marked run always keeps its destination. */
+	private static int crossing(ServerPlayer player) {
+		if (markHere(player) != null) return FATE_MARKED;
+		if (returning(player)) return FATE_HOME;
+		if (player.level().dimension() == Level.OVERWORLD && player.getOffhandItem().is(Items.COMPASS)
+			&& Future.mayLeap(player) && Wroth.level(player.level().getServer()) != null) return FATE_WROTH;
+		return FATE_FUTURE;
+	}
+
 	private static void open(ServerPlayer player, Run run, long now) {
 		ServerLevel level = player.level();
 		Vec3 look = player.getLookAngle().horizontal();
@@ -342,7 +360,12 @@ public final class ChronoWormhole {
 			reach = Math.max(MIN_AHEAD, wall.getLocation().distanceTo(eye) - 2.0);
 		}
 		Vec3 at = new Vec3(player.getX(), player.getY() + HEIGHT, player.getZ()).add(dir.scale(reach));
-		run.hole = new Hole(level.dimension(), at, dir, now + HOLE_LIFE);
+		int crossing = crossing(player);
+		run.hole = new Hole(level.dimension(), at, dir, now + HOLE_LIFE, crossing);
+		if (crossing == FATE_WROTH || crossing == FATE_HOME) {
+			player.sendOverlayMessage(Component.translatable(crossing == FATE_WROTH
+				? "message.jaymospowers.chrono.wroth" : "message.jaymospowers.chrono.home"));
+		}
 		sendOpen(player, level, run.hole, HOLE_LIFE);
 		MagicFx.ring(level, at.subtract(0.0, HEIGHT - 0.1, 0.0), 3.5F, BLUE);
 		MagicFx.spectacle("A2", level, at, "pierre02/gateofcalve", 0.12F, GOLD, 24, MagicFx.BLAST, Vec3.ZERO, 2.4F); // A2
@@ -356,7 +379,7 @@ public final class ChronoWormhole {
 
 	private static void sendOpen(ServerPlayer owner, ServerLevel level, Hole hole, int life) {
 		if (life == 0 && hole.dim().equals(level.dimension())) MagicFx.spectacle("A2", level, hole.at(), "pierre02/gateofcalve", 0.075F, 16); // A2
-		Open packet = new Open(owner.getId(), hole.at(), hole.dir(), life);
+		Open packet = new Open(owner.getId(), hole.at(), hole.dir(), life, hole.crossing() == FATE_WROTH);
 		for (ServerPlayer other : level.players()) {
 			if (other.distanceToSqr(hole.at()) <= SYNC_RADIUS * SYNC_RADIUS && ServerPlayNetworking.canSend(other, Open.TYPE)) {
 				ServerPlayNetworking.send(other, packet);
@@ -368,7 +391,8 @@ public final class ChronoWormhole {
 	private static void enter(ServerPlayer leader, Run run, Hole hole, long now) {
 		ServerLevel level = leader.level();
 		MarkAt mark = markHere(leader);
-		int fate = mark != null ? FATE_MARKED : FATE_FUTURE;
+		int fate = hole.crossing();
+		if (fate == FATE_MARKED && mark == null) return;
 		if (fate == FATE_FUTURE && !Future.allowed(leader)) {
 			// told why (as Sneak + B tells it); the hole closes
 			sendOpen(leader, level, hole, 0);
@@ -385,12 +409,16 @@ public final class ChronoWormhole {
 		trip.leader = leader.getUUID();
 		trip.fate = fate;
 		trip.mark = mark;
+		if (fate == FATE_WROTH) trip.departure = leader.position();
 		trip.start = now;
 		trip.due = now + FILM_TICKS + FINISH_GRACE;
 		trip.going.add(leader.getUUID());
-		for (ServerPlayer other : level.getEntitiesOfClass(ServerPlayer.class, leader.getBoundingBox().inflate(FOLLOW_RADIUS))) {
-			if (other != leader && other.isAlive() && !other.isSpectator() && other.isSprinting() && !MEMBERS.containsKey(other.getUUID())) {
-				trip.going.add(other.getUUID());
+		// Never sweep a bystander into the Wroth or strand them there without a return route.
+		if (fate != FATE_WROTH && fate != FATE_HOME) {
+			for (ServerPlayer other : level.getEntitiesOfClass(ServerPlayer.class, leader.getBoundingBox().inflate(FOLLOW_RADIUS))) {
+				if (other != leader && other.isAlive() && !other.isSpectator() && other.isSprinting() && !MEMBERS.containsKey(other.getUUID())) {
+					trip.going.add(other.getUUID());
+				}
 			}
 		}
 		Vec3 ahead = leader.position().add(hole.dir().scale(16.0));
@@ -441,8 +469,31 @@ public final class ChronoWormhole {
 		switch (trip.fate) {
 			case FATE_FUTURE -> Future.go(leader, going);
 			case FATE_MARKED -> arrive(server, trip, going);
+			case FATE_WROTH, FATE_HOME -> {
+				if (going.contains(leader)) cross(server, leader, trip);
+			}
 			default -> uppercut(server, trip, leader);
 		}
+	}
+
+	/** Enter above the Wroth as its other arrivals do. Keep the return independent of the Future. */
+	private static void cross(MinecraftServer server, ServerPlayer runner, Trip trip) {
+		if (!Powers.has(runner, ChronoPower.INSTANCE)) return;
+		if (trip.fate == FATE_HOME) {
+			Vec3 home = runner.getAttached(Wroth.WORMHOLE_HOME);
+			if (home == null || !returning(runner)) return;
+			if (!runner.teleportTo(server.overworld(), home.x, home.y, home.z, Set.of(), runner.getYRot(), runner.getXRot(), true)) return;
+		} else {
+			ServerLevel there = Wroth.level(server);
+			if (there == null || trip.departure == null || runner.level() != server.overworld() || !Future.mayLeap(runner)) return;
+			BlockPos middle = Wroth.middle(server);
+			if (!runner.teleportTo(there, middle.getX() + 0.5, Wroth.ground(server) + 24, middle.getZ() + 0.5,
+				Set.of(), runner.getYRot(), runner.getXRot(), true)) return;
+			runner.setAttached(Wroth.WORMHOLE_HOME, trip.departure);
+			runner.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, false, false, true));
+		}
+		runner.resetFallDistance();
+		MagicFx.blast(runner.level(), runner.position().add(0, 1, 0), 1.6F, GOLD);
 	}
 
 	/** A marked place: everyone arrives there, in a ring round it, facing as they ran. */

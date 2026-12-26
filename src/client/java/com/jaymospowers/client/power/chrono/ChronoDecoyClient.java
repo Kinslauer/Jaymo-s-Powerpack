@@ -119,34 +119,38 @@ public final class ChronoDecoyClient {
 			float fade = Mth.clamp((copies.until() - time) / FADE_TICKS, 0.0F, 1.0F);
 			float alpha = ALPHA * fade * (1.0F - PULSE + PULSE * Mth.sin(time * 0.4F));
 			AvatarRenderer<?> renderer = dispatcher.getRenderer(state);
-			PlayerModel model = renderer.getModel();
-			Identifier texture = renderer.getTextureLocation(state);
 			int tint = ARGB.color(Math.round(alpha * 255.0F), rgb);
-			float bodyRot = state.bodyRot;
 			for (int i = 0; i < copies.spots().size(); i++) {
 				Vec3 at = copies.spots().get(i);
 				if (at.distanceToSqr(camera) > VIEW_DISTANCE * VIEW_DISTANCE
 					|| firstPerson && owner == minecraft.player && at.add(0.0, 1.0, 0.0).distanceToSqr(camera) < NEAR_CAMERA * NEAR_CAMERA) {
 					continue;
 				}
-				poseStack.pushPose();
-				// as LivingEntityRenderer.submit lays the body out
-				poseStack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-				poseStack.scale(state.scale, state.scale, state.scale);
-				poseStack.rotateDegrees(Axis.YP, 180.0F - copies.yaws().get(i));
-				poseStack.scale(-1.0F, -1.0F, 1.0F);
-				poseStack.scale(0.9375F, 0.9375F, 0.9375F);
-				poseStack.translate(0.0F, -1.501F, 0.0F);
-				if (!com.jaymospowers.client.power.xenoform.XenoformClient.submitGhost(state, poseStack, collector, FULL_BRIGHT, tint)) {
-					collector.submitModel(model, state, poseStack, RenderTypes.entityTranslucent(texture), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint,
-						null, EntityRenderState.NO_OUTLINE);
-					// in the gear the Chrono has on, as the streak's afterimages are
-					ChronoStreak.layers(renderer, state, poseStack, new GhostCollector(collector, tint));
-				}
-				poseStack.popPose();
+				draw(renderer, state, poseStack, collector, camera, at, copies.yaws().get(i), 0.0F, tint);
 			}
-			state.bodyRot = bodyRot;
 		}
+	}
+
+	static void draw(AvatarRenderer<?> renderer, AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+			Vec3 camera, Vec3 at, float yaw, float lean, int tint) {
+		PlayerModel model = renderer.getModel();
+		Identifier texture = renderer.getTextureLocation(state);
+		poseStack.pushPose();
+		// as LivingEntityRenderer.submit lays the body out
+		poseStack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		poseStack.scale(state.scale, state.scale, state.scale);
+		poseStack.rotateDegrees(Axis.YP, 180.0F - yaw);
+		poseStack.rotateDegrees(Axis.XP, -lean);
+		poseStack.scale(-1.0F, -1.0F, 1.0F);
+		poseStack.scale(0.9375F, 0.9375F, 0.9375F);
+		poseStack.translate(0.0F, -1.501F, 0.0F);
+		if (!com.jaymospowers.client.power.xenoform.XenoformClient.submitGhost(state, poseStack, collector, FULL_BRIGHT, tint)) {
+			collector.submitModel(model, state, poseStack, RenderTypes.entityTranslucent(texture), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint,
+				null, EntityRenderState.NO_OUTLINE);
+			// in the gear the Chrono has on, as the streak's afterimages are
+			ChronoStreak.layers(renderer, state, poseStack, new GhostCollector(collector, tint));
+		}
+		poseStack.popPose();
 	}
 
 	/** The world's frame of the entity with this id this frame, if it was drawn. */
