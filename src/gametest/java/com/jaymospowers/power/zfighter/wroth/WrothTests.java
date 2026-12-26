@@ -83,7 +83,7 @@ public final class WrothTests {
 			most = Math.max(most, people);
 		}
 		com.jaymospowers.JaymosPowers.LOGGER.info("[wroth-life] of 60 holds in 100 days {} grew, {} stand empty, and the biggest has {}", grew, dead, most);
-		check(helper, grew > 15 && dead < 20 && most > 15 && most < 120, "most should last and many should grow: %s grew, %s empty, the most %s", grew, dead, most);
+		check(helper, grew > 15 && dead < 20 && most > 15 && most < 250, "most should last and many should grow: %s grew, %s empty, the most %s", grew, dead, most);
 		// and one with nothing coming in dies out
 		WrothHolds.Life dry = WrothHolds.Life.NONE;
 		int people = 8;

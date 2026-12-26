@@ -129,7 +129,7 @@ final class WrothLife {
 			}
 		} else if (people < room(life)) {
 			if (drink > need * TAKE_IN && food > people * TAKE_IN) {
-				people += 1 + step / 2;
+				people = Math.min(room(life), people + 1 + step / 2);
 			}
 		} else if (drink > need * PUT_UP && food > people * PUT_UP) {
 			if (step >= 2 && random.nextInt(3) == 0) {
