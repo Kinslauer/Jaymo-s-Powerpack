@@ -179,6 +179,11 @@ public final class Incursion {
 
 	// ---------------------------------------------------------------- how it stands
 
+	/** How long till the next one appears (ticks somebody plays); a very long time while nobody has been to another planet. */
+	public static int due(MinecraftServer server) {
+		return server.overworld().getAttachedOrElse(Comings.DUE, Integer.MAX_VALUE);
+	}
+
 	/** The falling world as the server has it. */
 	public static State state(MinecraftServer server) {
 		return server.overworld().getAttachedOrElse(STATE, State.QUIET);

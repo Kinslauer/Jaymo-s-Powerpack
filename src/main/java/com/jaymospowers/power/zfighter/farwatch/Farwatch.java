@@ -164,6 +164,8 @@ public final class Farwatch {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Farwatch::tick);
+		FarwatchJoining.init();
+		StarIronToken.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> FarwatchCommand.register(dispatcher));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Who who = who(entity);
@@ -228,6 +230,10 @@ public final class Farwatch {
 	/** What whoever has {@code who}'s place is called. */
 	static Component name(MinecraftServer server, Who who) {
 		int holder = roll(server).holder(who);
+		FarwatchJoining.Chosen chosen = FarwatchJoining.chosen(server, who);
+		if (chosen != null) {
+			return Component.literal(chosen.name());
+		}
 		String key = "entity.jaymospowers.farwatch." + who.key();
 		return Component.translatable(holder == 0 ? key : key + "." + (1 + (holder - 1) % HEIRS));
 	}
@@ -256,20 +262,24 @@ public final class Farwatch {
 		boolean female = holder == 0 ? who.female : (who.ordinal() + holder) % 2 == 0;
 		Object body = KingdomsCompat.call("FarwatchFolk", "spawn",
 			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, String.class, String.class, boolean.class, String.class}, null,
-			level, at, yaw, holder == 0 ? who.key() : "", name(level.getServer(), who).getString(), female, who.blood);
+			level, at, yaw, holder == 0 ? who.key() : "", name(level.getServer(), who).getString(), female, FarwatchJoining.chosen(level.getServer(), who) == null ? who.blood : "");
 		if (!(body instanceof PathfinderMob mob)) {
 			return null;
 		}
 		mob.addTag(PLACE + who.key());
 		ABOUT.put(who, mob);
-		if (holder > 0) {
+		FarwatchJoining.Chosen chosen = FarwatchJoining.chosen(level.getServer(), who);
+		String gift = chosen == null ? who.gift : Gifted.giftable().contains(plain(chosen.gift())) ? plain(chosen.gift()) : null;
+		if (chosen != null) {
+			KingdomsCompat.call("ZFighterFolk", "dress", new Class<?>[] {LivingEntity.class, String.class, CompoundTag.class}, null, mob, chosen.name(), chosen.look());
+		} else if (holder > 0) {
 			ownFace(level.getServer(), who, holder, mob);
 		}
-		if (who.solmeri()) {
+		if (who.solmeri() && chosen == null) {
 			mob.setAttached(Solmeri.STANDING, Solmeri.WARRIOR);
 		}
-		if (who.gift != null) {
-			Gifted.give(mob, who.gift, Gifted.BOLD, true, true);
+		if (gift != null) {
+			Gifted.give(mob, gift, Gifted.BOLD, true, true);
 		}
 		if (who.fights()) {
 			var health = mob.getAttribute(Attributes.MAX_HEALTH);
@@ -283,6 +293,10 @@ public final class Farwatch {
 			}
 		}
 		return mob;
+	}
+
+	private static String plain(String power) {
+		return power.substring(power.indexOf(':') + 1);
 	}
 
 	/** Whoever came after somebody looks the same every time: the face MCA gave them the first time is kept. */

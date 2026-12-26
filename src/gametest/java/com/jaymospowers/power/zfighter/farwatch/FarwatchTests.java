@@ -51,4 +51,49 @@ public final class FarwatchTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void eachLooksForTheirOwn(final GameTestHelper helper) {
+		final FarwatchJoining.Work blow = new FarwatchJoining.Work(0.1F, 0.0F, 0, 0, 0, false), push = new FarwatchJoining.Work(0.02F, 0.3F, 0, 0, 0, false),
+			saves = new FarwatchJoining.Work(0.0F, 0.0F, 3, 2, 0, false);
+		check(helper, FarwatchJoining.won(Farwatch.Who.KARROW, blow, false) && !FarwatchJoining.won(Farwatch.Who.KARROW, push, false), "Karrow should want one great blow");
+		check(helper, FarwatchJoining.won(Farwatch.Who.TOBIN, saves, false) && !FarwatchJoining.won(Farwatch.Who.TOBIN, blow, false), "Tobin should want somebody saved");
+		check(helper, FarwatchJoining.won(Farwatch.Who.VESNA, push, true) && !FarwatchJoining.won(Farwatch.Who.VESNA, push, false), "Vesna should want it pushed away whole");
+		for (final Farwatch.Who who : Farwatch.Who.values()) {
+			check(helper, !FarwatchJoining.won(who, FarwatchJoining.Work.NONE, true), "%s shouldn't speak for somebody who did nothing", who);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theTokenHumsBeforeAWorldFalls(final GameTestHelper helper) {
+		check(helper, StarIronToken.hums(10 * 24000, false) == 0, "ten days off it should be quiet");
+		final int early = StarIronToken.hums(60000, false), late = StarIronToken.hums(2000, false);
+		check(helper, late >= 20 && early > late, "it should hum faster as it comes: %s, then %s", early, late);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void theStationStands(final GameTestHelper helper) {
+		// (high over the test world: deep space isn't there on this server)
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final net.minecraft.core.BlockPos c = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).atY(level.getMaxY() - 40);
+		FarwatchStation.raise(level, c);
+		try {
+			check(helper, level.getBlockState(c.offset(0, -4, 6)).isSolidRender(), "the hall should have rock under its floor");
+			check(helper, level.getBlockState(c.offset(0, 0, -16)).isAir() && level.getBlockState(c.offset(0, 0, -10)).isAir(), "the doorway should be open");
+			int lamps = 0;
+			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-15, 1, -15), c.offset(15, 1, 15))) {
+				lamps += level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.SHROOMLIGHT) ? 1 : 0;
+			}
+			check(helper, lamps == 14, "there should be a lamp for each of them, not %s", lamps);
+		} finally {
+			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-26, -16, -26), c.offset(26, 16, 26))) {
+				if (!level.getBlockState(at).isAir()) {
+					level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		}
+		helper.succeed();
+	}
 }

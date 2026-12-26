@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterRogue;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -273,7 +274,10 @@ public final class Landing {
 		if (site.heart() && site.open() && !now.is(HEART)) {
 			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 4, 2.0, 2.0, 2.0, 0.0);
 			// (whoever stood on it as it went had a hand in it, blast or pick)
-			level.players().forEach(player -> Blows.remember(server, player, THERE_DEED));
+			level.players().forEach(player -> {
+				Blows.remember(server, player, THERE_DEED);
+				FarwatchJoining.heart(player);
+			});
 			Endings.broken(server, state);
 			return false;
 		}
@@ -306,6 +310,11 @@ public final class Landing {
 	}
 
 	// ---------------------------------------------------------------- who holds it
+
+	/** Whether {@code entity} is one of those who hold the heart. */
+	public static boolean champion(Entity entity) {
+		return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(CHAMPION));
+	}
 
 	private static void champions(MinecraftServer server, ServerLevel level, Incursion.State state) {
 		Site site = site(server);
@@ -469,6 +478,7 @@ public final class Landing {
 			stiller = null;
 			stilled = 0;
 			Blows.remember(server, player, HEART_DEED);
+			FarwatchJoining.heart(player);
 			Endings.pushedAway(server, state);
 		}
 	}

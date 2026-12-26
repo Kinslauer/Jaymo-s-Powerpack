@@ -2,11 +2,9 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
-import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.incursion.Blows;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
-import com.jaymospowers.power.zfighter.solmere.Solmeri;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -102,6 +100,8 @@ public final class FarwatchMeetings {
 		BESIDES.clear();
 		STALE.clear();
 		HAILED.clear();
+		FarwatchJoining.forget();
+		FarwatchStation.forget();
 	}
 
 	static void stale(Entity entity) {
@@ -116,6 +116,9 @@ public final class FarwatchMeetings {
 			flights(server, now);
 		}
 		besides(server, now);
+		FarwatchJoining.tick(server);
+		FarwatchStation.tick(server);
+		StarIronToken.tick(server);
 		if (now % 5 == 0) {
 			fall(server, now);
 		}
@@ -219,6 +222,7 @@ public final class FarwatchMeetings {
 		if (random.nextFloat() >= AT_A_FALL) {
 			return;
 		}
+		FarwatchStation.empty();
 		Set<String> there = new HashSet<>();
 		List<Farwatch.Who> free = Farwatch.free(server);
 		int many = 1 + random.nextInt(MOST);
@@ -281,7 +285,8 @@ public final class FarwatchMeetings {
 	}
 
 	/** It's over, lost or won, with help from a player or not. */
-	public static void over(MinecraftServer server, boolean lost, boolean helped) {
+	public static void over(MinecraftServer server, boolean lost, boolean helped, boolean whole) {
+		List<Farwatch.Who> lived = new ArrayList<>();
 		RandomSource random = server.overworld().getRandom();
 		float dies = lost ? DIES_LOST : helped ? 0.0F : DIES_ALONE;
 		for (String key : at(server).there()) {
@@ -293,8 +298,12 @@ public final class FarwatchMeetings {
 			if (who != null && random.nextFloat() < dies) {
 				Farwatch.died(server, who);
 			}
+			if (who != null && !Farwatch.roll(server).gone(who)) {
+				lived.add(who);
+			}
 		}
 		server.overworld().removeAttached(FALL);
+		FarwatchJoining.over(server, lived, lost, whole);
 	}
 
 	private static void fall(MinecraftServer server, int now) {
@@ -305,7 +314,7 @@ public final class FarwatchMeetings {
 		Incursion.State state = Incursion.state(server);
 		if (!state.on()) {
 			// (stopped by an operator)
-			over(server, false, true);
+			over(server, true, true, false);
 			return;
 		}
 		ServerLevel city = server.getLevel(Landing.WORLD), space = server.getLevel(SpaceFlight.DEEP_SPACE);
@@ -407,26 +416,9 @@ public final class FarwatchMeetings {
 				}
 			}
 		}
-		if (foe != null) {
-			if (who.solmeri()) {
-				Solmeri.champion(city, mob, foe);
-			} else {
-				ZFighterPatrol.champion(city, mob, foe, Farwatch.BLOW, who == Farwatch.Who.KARROW);
-			}
-			if (now % 200 == 0 && city.getRandom().nextInt(3) == 0) {
-				FarwatchTalk.bark(mob, who);
-			}
-			return;
-		}
-		mob.setTarget(null);
-		if (mob.distanceTo(player) > KEEPS) {
-			mob.getNavigation().moveTo(player, 1.1);
-		} else {
-			mob.getNavigation().stop();
-			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
-			if (who == Farwatch.Who.VESNA && now % 600 == 0) {
-				FarwatchTalk.bark(mob, who);
-			}
+		FarwatchJoining.beside(city, player, who, mob, foe, KEEPS, LOST);
+		if (foe != null ? now % 200 == 0 && city.getRandom().nextInt(3) == 0 : who == Farwatch.Who.VESNA && now % 600 == 0) {
+			FarwatchTalk.bark(mob, who);
 		}
 	}
 }

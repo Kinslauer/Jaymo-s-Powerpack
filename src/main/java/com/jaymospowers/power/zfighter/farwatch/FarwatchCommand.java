@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.farwatch;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
@@ -10,6 +11,7 @@ import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -26,6 +28,28 @@ final class FarwatchCommand {
 				.executes(c -> beside(c.getSource(), StringArgumentType.getString(c, "who")))))
 			.then(Commands.literal("fall").then(Commands.argument("who", StringArgumentType.greedyString())
 				.executes(c -> fall(c.getSource(), StringArgumentType.getString(c, "who")))))
+			.then(Commands.literal("speak").then(Commands.argument("who", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Farwatch.Who.values()).map(Farwatch.Who::key), b))
+				.executes(c -> speak(c.getSource(), StringArgumentType.getString(c, "who")))))
+			.then(Commands.literal("rank").then(Commands.argument("worlds", IntegerArgumentType.integer(0, 3)).executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				player.setAttached(FarwatchJoining.JOINED, new FarwatchJoining.Joined(IntegerArgumentType.getInteger(c, "worlds"), -FarwatchJoining.CALL_EVERY));
+				if (!StarIronToken.carried(player)) {
+					StarIronToken.give(player);
+				}
+				return 1;
+			})))
+			.then(Commands.literal("leave").executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				player.removeAttached(FarwatchJoining.JOINED);
+				player.removeAttached(FarwatchJoining.SPOKEN);
+				return 1;
+			}))
+			.then(Commands.literal("station").executes(c -> {
+				BlockPos at = FarwatchStation.centre(c.getSource().getServer());
+				c.getSource().sendSuccess(() -> Component.literal("The Farwatch's station is at " + at.toShortString() + " in deep space."), false);
+				return 1;
+			}))
 			.then(Commands.literal("whole").executes(c -> {
 				Farwatch.set(c.getSource().getServer(), Farwatch.Roll.FULL);
 				c.getSource().sendSuccess(() -> Component.literal("All fourteen of the Farwatch are alive again."), true);
@@ -40,6 +64,16 @@ final class FarwatchCommand {
 			source.sendFailure(Component.literal("Be out in deep space, and name one who's alive and not about already (they need MCA)."));
 			return 0;
 		}
+		return 1;
+	}
+
+	private static int speak(CommandSourceStack source, String who) throws CommandSyntaxException {
+		Farwatch.Who one = Farwatch.Who.byKey(who);
+		if (one == null) {
+			source.sendFailure(Component.literal("Nobody of that name."));
+			return 0;
+		}
+		FarwatchJoining.speaks(source.getPlayerOrException(), one, 0);
 		return 1;
 	}
 

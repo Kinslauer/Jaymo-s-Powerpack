@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -167,6 +168,19 @@ public final class Answer {
 			return;
 		}
 		PathfinderMob goes = may.stream().filter(mob -> "zfighter".equals(plain(Gifted.power(mob)))).findAny().orElse(may.get(level.getRandom().nextInt(may.size())));
+		if (lift(goes, () -> mayGo(goes) && Incursion.state(server).on(), () -> take(server, level, goes))) {
+			ZFighterKingdoms.say(goes, Component.translatable("talk.jaymospowers.incursion.going." + level.getRandom().nextInt(LINES)), WORD_COLOR, 24.0);
+		}
+	}
+
+	/**
+	 * A Patrol pod comes down for {@code goes} and takes them up: {@code taken} is called as it lifts off, if they're still
+	 * there and {@code still} holds. False if there's nowhere near for it to land, or one's coming for them already.
+	 */
+	public static boolean lift(PathfinderMob goes, BooleanSupplier still, Runnable taken) {
+		if (!(goes.level() instanceof ServerLevel level) || BUSY.contains(goes.getUUID())) {
+			return false;
+		}
 		BlockPos ground = null;
 		for (int i = 0; i < 12 && ground == null; i++) {
 			double a = level.getRandom().nextDouble() * Math.PI * 2.0, r = 4.0 + level.getRandom().nextDouble() * 6.0;
@@ -176,19 +190,19 @@ public final class Answer {
 			}
 		}
 		if (ground == null) {
-			return;
+			return false;
 		}
 		UUID id = goes.getUUID();
 		BUSY.add(id);
-		ZFighterKingdoms.say(goes, Component.translatable("talk.jaymospowers.incursion.going." + level.getRandom().nextInt(LINES)), WORD_COLOR, 24.0);
 		ZFighterPatrol.dropPod(level, ground, pod -> {
 			BUSY.remove(id);
 			// (they may have died, been carried off or gone home while it came down)
-			if (goes.isAlive() && !goes.isRemoved() && goes.level() == level && goes.distanceTo(pod) < 24.0 && mayGo(goes) && Incursion.state(server).on()) {
-				take(server, level, goes);
+			if (goes.isAlive() && !goes.isRemoved() && goes.level() == level && goes.distanceTo(pod) < 24.0 && still.getAsBoolean()) {
+				taken.run();
 			}
 			ZFighterPatrol.liftOff(level, pod);
 		});
+		return true;
 	}
 
 	private static @Nullable String plain(@Nullable String power) {
@@ -196,7 +210,7 @@ public final class Answer {
 	}
 
 	/** Whether {@code mob} is free to: a grown soul of the towns who isn't a ruler, anyone's companion, held or in a tale. */
-	private static boolean mayGo(PathfinderMob mob) {
+	public static boolean mayGo(PathfinderMob mob) {
 		return !mob.isBaby() && !mob.isPassenger() && !mob.isVehicle() && !mob.isSleeping() && !ZFighterPatrol.patrol(mob)
 			&& KingdomsCompat.call("StarMuster", "mayGo", new Class<?>[] {PathfinderMob.class}, false, mob) instanceof Boolean may && may;
 	}
@@ -276,8 +290,8 @@ public final class Answer {
 	}
 
 	/** It's over, lost or won, {@code helped} by a player or not: who of them comes back. */
-	static void over(MinecraftServer server, boolean lost, boolean helped) {
-		FarwatchMeetings.over(server, lost, helped);
+	static void over(MinecraftServer server, boolean lost, boolean helped, boolean whole) {
+		FarwatchMeetings.over(server, lost, helped, whole);
 		RandomSource random = server.overworld().getRandom();
 		float falls = lost ? FALLS_LOST : helped ? FALLS_HELPED : FALLS_ALONE;
 		set(server, up(server).stream().map(u -> new Up(u.id(), u.body(), u.level(), u.home(), u.fell() || random.nextFloat() < falls)).toList());

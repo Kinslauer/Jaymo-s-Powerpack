@@ -9,4 +9,4 @@
 - **They can die**, for good. A month later somebody new has the empty place, with a story of their own.
 - `farwatch.Farwatch`, `FarwatchMeetings`, `FarwatchTalk`. Operators: `/farwatch beside <who>` (in deep space), `/farwatch fall <who>...`,
   `/farwatch whole`.
-- Not done yet: joining them, their token and their station. They need MCA. Built; not played.
+- They need MCA. Built; not played.
