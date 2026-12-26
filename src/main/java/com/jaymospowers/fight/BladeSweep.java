@@ -257,8 +257,8 @@ final class BladeSweep {
 		LivingEntity owner = swing.owner;
 		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(1.5);
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && guardsAgainst(e, owner) && mayStrike(owner, e) && !swing.struck.contains(e))) {
-			Guard guard = Guard.up(target);
-			Vec3 at = guard == null ? null : Guard.meets(guard.line(), from, to, Guard.BLADE_GAP);
+			Guard guard = Guard.active(target);
+			Vec3 at = guard == null ? null : guard.meetsBlade(from, to);
 			if (at != null && guard.take(swing, at)) {
 				return true;
 			}
@@ -272,11 +272,15 @@ final class BladeSweep {
 	 * first; the eye sees that as blocked.
 	 */
 	private static boolean aboutToMeet(Swing swing, LivingEntity target, Vec3[][] edges, int k) {
-		Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.up(target) : null;
+		Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.active(target) : null;
 		if (guard == null) {
 			return false;
 		}
-		Vec3[] line = guard.line();
+		Shields.Face face = guard.shield ? guard.shieldFace() : null;
+		Vec3[] line = guard.shield ? null : guard.line();
+		if (guard.shield && face == null) {
+			return false;
+		}
 		Vec3[] before = edges[k];
 		int elapsed = swing.owner.tickCount - swing.start;
 		for (int j = k + 1; j <= STEPS * (1 + Guard.LENIENCE); j++) {
@@ -291,7 +295,7 @@ final class BladeSweep {
 				edge = new Vec3[2];
 				swing.edge(tick, edge);
 			}
-			Vec3 at = Guard.meets(line, before, edge, Guard.BLADE_GAP);
+			Vec3 at = face != null ? face.meets(before, edge) : Guard.meets(line, before, edge, Guard.BLADE_GAP);
 			if (at != null && guard.take(swing, at)) {
 				return true;
 			}
@@ -469,7 +473,7 @@ final class BladeSweep {
 			if (offset.dot(forward) < 0.0 || !owner.hasLineOfSight(target) || !inside) {
 				continue;
 			}
-			Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.up(target) : null;
+			Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.active(target) : null;
 			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0
 				&& guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3))) {
 				return;

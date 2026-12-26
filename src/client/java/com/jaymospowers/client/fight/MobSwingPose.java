@@ -19,13 +19,24 @@ public final class MobSwingPose {
 	private static final Map<Mob, Stroke> STROKES = new MapMaker().weakKeys().makeMap();
 
 	private static final Map<Mob, GuardStance> GUARDS = new MapMaker().weakKeys().makeMap();
+	private static final Map<Mob, Boolean> SHIELD_GUARDS = new MapMaker().weakKeys().makeMap();
 
 	static void guard(Mob body, Guard.State state) {
 		if (state.up()) {
 			GUARDS.put(body, GuardStance.values()[state.stance()]);
+			if (state.shield()) {
+				SHIELD_GUARDS.put(body, Boolean.TRUE);
+			} else {
+				SHIELD_GUARDS.remove(body);
+			}
 		} else {
 			GUARDS.remove(body);
+			SHIELD_GUARDS.remove(body);
 		}
+	}
+
+	static boolean shielding(Mob body, net.minecraft.world.item.ItemStack stack) {
+		return Boolean.TRUE.equals(SHIELD_GUARDS.get(body)) && com.jaymospowers.fight.Shields.held(body) == stack;
 	}
 
 	static void phase(Mob body, Swing.Phase phase) {
@@ -67,6 +78,7 @@ public final class MobSwingPose {
 	static void clear() {
 		STROKES.clear();
 		GUARDS.clear();
+		SHIELD_GUARDS.clear();
 	}
 
 	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose) {

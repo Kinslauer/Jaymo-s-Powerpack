@@ -176,7 +176,7 @@ public final class Swing {
 	}
 
 	static void press(ServerPlayer player, int direction) {
-		if (!ready(player) || Ripostes.locked(player) || Guard.attack(player)) {
+		if (Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);

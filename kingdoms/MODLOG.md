@@ -31417,3 +31417,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - With `monster_blows` on in Powers (it's off to begin with), 83 of Kingdoms' monsters strike along their own arms, claws, jaws and weapons, so where you hold your guard matters. The cyclops, the minotaur and others with several moves strike along the one they're making.
 - With `fighter_skill` on in Powers (off too), Kingdoms' people use their own fighting step: a green guard only holds the middle, a master reads you, feints and strikes round your guard.
 - Not played in a client.
+
+## 0.26.32 (2026-12-26): Ten Parries counts blows turned on the guard key's shield (#4237)
+
+- **Ten Parries** (`GuardDrills.turned`): Powers' new shield guard stops a blow before it comes as far as harm, so the drill is told of it and counts it. Hold F (the guard key, in combat mode) to turn the blows.
+- Game tests pass (`PeopleFightTests`); not played.

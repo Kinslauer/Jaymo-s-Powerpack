@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The guard key (F): it holds up your weapon's guard as right click does ({@link GuardClient}), and the powers' own guards
+ * The guard key (F): it alone holds up your shield or your weapon's guard ({@link GuardClient}); right click raises neither. And the powers' own guards
  * and counters read it ({@link #down}, {@link #pressed}): Time Flow's counter, the web shield, the Z Fighter's and the Darktide guard, the
  * Arsenal's stance button, the nanite wall. It acts in combat mode only ({@link FightModeClient#active}), where it
  * keeps F from swapping your hands; out of combat mode F is vanilla's swap-hands and nothing else.

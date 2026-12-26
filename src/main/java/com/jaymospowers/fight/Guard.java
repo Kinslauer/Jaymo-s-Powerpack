@@ -84,6 +84,9 @@ public final class Guard {
 	final LivingEntity owner;
 	/** Held up by its owner (it comes up when the hands are free), and up now. */
 	boolean held, up;
+	/** Whether this guard is held with a shield (rather than a weapon), and which hand holds it. */
+	boolean shield;
+	@Nullable InteractionHand shieldHand;
 	GuardStance stance = GuardStance.MIDDLE, before = GuardStance.MIDDLE;
 	/** The owner's ticks when it was raised, last stepped, let down and last bashed. */
 	int asideUntil, raised, stepped, lowered = -1000, bashed = -1000, riposteUntil = -1000;
@@ -125,8 +128,14 @@ public final class Guard {
 			return;
 		}
 		guard.held = up;
-		Style style = Style.of(entity.getMainHandItem());
-		GuardStance to = style != null && stance.fits(style) ? stance : GuardStance.MIDDLE;
+		boolean shielding = FightModules.shieldsOn() && Shields.hand(entity) != null;
+		GuardStance to;
+		if (shielding) {
+			to = Shields.clampStance(stance);
+		} else {
+			Style style = Style.of(entity.getMainHandItem());
+			to = style != null && stance.fits(style) ? stance : GuardStance.MIDDLE;
+		}
 		if (up && to != guard.stance) {
 			guard.before = guard.stance;
 			guard.stance = to;
@@ -143,27 +152,63 @@ public final class Guard {
 		return guard != null && guard.up ? guard : null;
 	}
 
+	/** {@code entity}'s guard, if it's up and finished raising (shields take {@link Shields.Kind#raiseTicks}). */
+	static @Nullable Guard active(LivingEntity entity) {
+		Guard guard = up(entity);
+		return guard != null && guard.ready() ? guard : null;
+	}
+
+	/** Whether this guard has finished raising and can stop blows. */
+	boolean ready() {
+		if (!this.up) {
+			return false;
+		}
+		if (!this.shield) {
+			return true;
+		}
+		Shields.Kind kind = shieldKind();
+		return kind != null && this.owner.tickCount - this.raised >= kind.raiseTicks;
+	}
+
+	/** The shield kind currently held up, or null if not shielding. */
+	Shields.@Nullable Kind shieldKind() {
+		if (!this.shield || this.shieldHand == null) {
+			return null;
+		}
+		return Shields.kind(this.owner.getItemInHand(this.shieldHand));
+	}
+
 	/** Whether {@code entity} has a guard up on the new core. */
 	public static boolean guards(LivingEntity entity) {
 		return up(entity) != null;
 	}
 
-	/** A click to attack with the guard up: true if it was a guard bash. Otherwise the guard gives way to the stroke. */
+	/** Whether {@code entity} is holding a shield up on the new core. */
+	public static boolean shielding(LivingEntity entity) {
+		Guard guard = up(entity);
+		return guard != null && guard.shield;
+	}
+
+	/** A click to attack with the guard up: true if it was a guard or shield bash. Otherwise the guard gives way to the stroke. */
 	static boolean attack(LivingEntity owner) {
 		Guard guard = up(owner);
-		if (guard == null) {
+		if (guard == null || Stagger.reeling(owner) || !owner.isAlive() || owner.isSpectator()) {
 			return false;
 		}
-		if (Ripostes.ready(owner)) {
+		if (Ripostes.ready(owner) && Swing.fights(owner.getMainHandItem())) {
 			guard.lower();
 			return false;
 		}
 		int since = owner.tickCount - guard.bashed;
-		if (FightModules.GUARD_BASH && (since >= BASH_COOLDOWN || since < GuardStance.BASH)) {
+		boolean canBash = guard.shield ? FightModules.shieldBashOn() : FightModules.GUARD_BASH;
+		if (canBash && (since >= BASH_COOLDOWN || since < GuardStance.BASH)) {
 			if (since >= BASH_COOLDOWN) {
 				guard.bashed = owner.tickCount;
 				guard.send(Event.BASH);
 			}
+			return true;
+		}
+		if (guard.shield && !Swing.fights(owner.getMainHandItem())) {
 			return true;
 		}
 		guard.lower();
@@ -228,6 +273,15 @@ public final class Guard {
 			raise();
 		} else if (!want && this.up) {
 			lower();
+		} else if (this.up) {
+			InteractionHand handNow = FightModules.shieldsOn() ? Shields.hand(this.owner) : null;
+			boolean shieldNow = handNow != null;
+			if (shieldNow != this.shield || shieldNow && handNow != this.shieldHand) {
+				lower();
+				if (want) {
+					raise();
+				}
+			}
 		}
 		if (this.up && this.owner.tickCount - this.bashed == GuardStance.BASH_LANDS) {
 			shove();
@@ -235,6 +289,9 @@ public final class Guard {
 	}
 
 	private static boolean able(LivingEntity owner) {
+		if (FightModules.shieldsOn() && Shields.hand(owner) != null && !(owner instanceof Player player && !FightMode.on(player)) && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUsingItem()) {
+			return true;
+		}
 		return owner instanceof Player player ? Swing.ready(player) : Swing.fights(owner.getMainHandItem());
 	}
 
@@ -242,16 +299,24 @@ public final class Guard {
 		int now = this.owner.tickCount;
 		this.fresh = now - this.lowered >= EAGER_TICKS || this.parried;
 		this.parried = false;
+		this.shieldHand = FightModules.shieldsOn() ? Shields.hand(this.owner) : null;
+		this.shield = this.shieldHand != null;
+		if (this.shield) {
+			this.stance = Shields.clampStance(this.stance);
+			this.before = this.stance;
+		}
 		this.up = true;
 		this.raised = now;
 		this.stepped = now - GuardStance.STEP;
 		pace(true);
-		sound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.4F, 1.3F);
+		sound(this.shield ? SoundEvents.SHIELD_BLOCK.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), this.shield ? 0.25F : 0.4F, this.shield ? 1.4F : 1.3F);
 		send(Event.NONE);
 	}
 
 	private void lower() {
 		this.up = false;
+		this.shield = false;
+		this.shieldHand = null;
 		this.lowered = this.owner.tickCount;
 		pace(false);
 		send(Event.NONE);
@@ -271,6 +336,8 @@ public final class Guard {
 	private void shove() {
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, this.owner.getYHeadRot());
 		Vec3 eye = this.owner.getEyePosition();
+		Shields.Kind kind = shieldKind();
+		double basePush = kind != null ? kind.bashPush : BASH_PUSH;
 		boolean met = false;
 		for (LivingEntity target : this.owner.level().getEntitiesOfClass(LivingEntity.class, this.owner.getBoundingBox().inflate(BASH_REACH),
 			e -> BladeSweep.mayStrike(this.owner, e))) {
@@ -279,13 +346,13 @@ public final class Guard {
 			if (gap > BASH_REACH * BASH_REACH || to.lengthSqr() > 1.0E-4 && to.normalize().dot(ahead) < BASH_CONE || !this.owner.hasLineOfSight(target)) {
 				continue;
 			}
-			double push = Math.max(BASH_FLOOR, BASH_PUSH * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
+			double push = Math.max(BASH_FLOOR, basePush * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
 			target.push(ahead.x * push, 0.12, ahead.z * push);
 			target.syncVelocity = true;
 			target.needsSync = true;
 			met = true;
 		}
-		sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.85F);
+		sound(kind != null ? SoundEvents.SHIELD_BLOCK.value() : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F, kind != null ? 0.75F : 0.85F);
 		if (met) {
 			sound(SoundEvents.IRON_GOLEM_ATTACK, 0.6F, 0.8F);
 		}
@@ -407,13 +474,50 @@ public final class Guard {
 		return false;
 	}
 
+	/** Where the raised shield's real face sits in space now, or null if this isn't a shield guard. */
+	Shields.@Nullable Face shieldFace() {
+		Shields.Kind kind = shieldKind();
+		if (kind == null || this.shieldHand == null) {
+			return null;
+		}
+		float t = Math.clamp((this.owner.tickCount - this.stepped) / (float) GuardStance.STEP, 0.0F, 1.0F);
+		return Shields.Face.of(this.owner, this.shieldHand, kind, this.before, this.stance, t);
+	}
+
+	/** Whether a blade sweeping {@code from}→{@code to} meets this guard (shield face or weapon line). */
+	@Nullable Vec3 meetsBlade(Vec3[] from, Vec3[] to) {
+		if (this.shield) {
+			Shields.Face face = shieldFace();
+			return face == null ? null : face.meets(from, to);
+		}
+		return meets(line(), from, to, BLADE_GAP);
+	}
+
 	/** Whether a blow now is parried rather than blocked. */
 	private boolean parries(boolean heavy) {
+		if (this.shield) {
+			Shields.Kind kind = shieldKind();
+			if (kind == null || !FightModules.shieldParryOn() || !this.fresh) {
+				return false;
+			}
+			int activeAge = this.owner.tickCount - this.raised - kind.raiseTicks;
+			return activeAge >= 0 && activeAge <= (heavy ? HEAVY_PARRY_TICKS : kind.parryTicks);
+		}
 		return FightModules.PARRY && this.fresh && this.owner.tickCount - this.raised <= (heavy ? HEAVY_PARRY_TICKS : PARRY_TICKS);
 	}
 
 	private void met(LivingEntity attacker, Vec3 at, boolean parry, float power, boolean heavy) {
 		Contact.edges(attacker, this.owner, at, parry);
+		Shields.Kind kind = shieldKind();
+		if (kind != null) {
+			sound(SoundEvents.SHIELD_BLOCK.value(), parry ? 1.0F : 0.85F, parry ? 1.35F : 0.95F);
+			if (this.owner.level() instanceof ServerLevel level) {
+				level.broadcastEntityEvent(this.owner, com.jaymospowers.body.ShieldJolt.EVENT);
+			}
+			if (this.owner instanceof ServerPlayer player) {
+				com.jaymospowers.compat.KingdomsCompat.shieldTurned(player, attacker);
+			}
+		}
 		if (parry) {
 			this.parried = true;
 			this.riposteUntil = this.owner.tickCount + RIPOSTE_TICKS;
@@ -424,14 +528,15 @@ public final class Guard {
 				this.owner.push(away.x, 0.0, away.z);
 				this.owner.syncVelocity = true;
 			}
-			ItemStack weapon = this.owner.getMainHandItem();
-			if (weapon.isDamageableItem() && !ArmedHumanoids.fighter(this.owner) && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
-				weapon.hurtAndBreak(1 + (int) (power / 6.0F), this.owner, InteractionHand.MAIN_HAND);
+			InteractionHand hand = kind != null && this.shieldHand != null ? this.shieldHand : InteractionHand.MAIN_HAND;
+			ItemStack item = this.owner.getItemInHand(hand);
+			if (item.isDamageableItem() && !ArmedHumanoids.fighter(this.owner) && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
+				item.hurtAndBreak(1 + (int) (power / 6.0F), this.owner, hand);
 			}
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
 		if (!parry) {
-			Posture.strain(this.owner, attacker, power, heavy, true);
+			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare : power, heavy, true);
 		}
 	}
 
@@ -455,7 +560,7 @@ public final class Guard {
 	 * {@code entity}'s guard met it.
 	 */
 	private static boolean plain(LivingEntity entity, DamageSource source, float amount) {
-		Guard guard = up(entity);
+		Guard guard = active(entity);
 		if (guard == null || BladeSweep.striking || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD)
 			|| source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return false;
@@ -465,41 +570,22 @@ public final class Guard {
 			&& (!(source.getEntity() instanceof LivingEntity attacker) || !ArmedHumanoids.permitted(mob, attacker))) {
 			return false;
 		}
-		Vec3 from, to;
-		Vec3[][] limb = null;
-		double gap;
-		if (direct instanceof Projectile arrow) {
-			Vec3 way = arrow.getDeltaMovement();
-			if (way.lengthSqr() < 1.0E-6) {
-				return false;
-			}
-			way = way.normalize();
-			from = arrow.position().subtract(way.scale(1.5));
-			to = arrow.position().add(way);
-			gap = ARROW_GAP;
-		} else if (direct instanceof LivingEntity foe && direct == source.getEntity() && (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
-			|| source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING) || source.is(DamageTypes.SPEAR))) {
-			if (foe instanceof Player player) {
-				from = player.getEyePosition();
-				to = from.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1));
-			} else if (MonsterBlows.on(foe) && (limb = BlowLines.path(foe, entity)) != null && !Swing.fights(foe.getMainHandItem())) {
-				from = foe.position();
-				to = limb[1][1];
-			} else {
-				limb = null;
-				double tall = entity.getBbHeight();
-				from = foe.position().add(0.0, foe.getBbHeight() * STRIKE_HEIGHT, 0.0);
-				to = new Vec3(entity.getX(), entity.getY() + Mth.clamp(from.y - entity.getY(), tall * 0.15, tall * 0.95), entity.getZ());
-			}
-			gap = BLOW_GAP;
-		} else {
+		if (guard.shield && source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return false; // (a blast has no line: vanilla's front half takes it, vanillaMayBlock)
+		}
+		Way way = Way.of(entity, source);
+		if (way == null || way.behind(entity)) {
 			return false;
 		}
-		if (to.subtract(from).multiply(1.0, 0.0, 1.0).dot(Vec3.directionFromRotation(0.0F, entity.getYHeadRot())) >= 0.0) {
-			return false; // (from behind)
+		Vec3[][] limb = way.limb;
+		Vec3 at;
+		if (guard.shield) {
+			Shields.Face face = guard.shieldFace();
+			at = face == null ? null : way.meets(face);
+		} else {
+			Vec3[] line = guard.line(), blow = {way.from, way.to};
+			at = limb == null ? meets(line, blow, blow, way.gap) : meetsLimb(line, limb, way.gap);
 		}
-		Vec3[] line = guard.line(), blow = {from, to};
-		Vec3 at = limb == null ? meets(line, blow, blow, gap) : meetsLimb(line, limb, gap);
 		if (at == null) {
 			return false;
 		}
@@ -517,6 +603,96 @@ public final class Guard {
 		return true;
 	}
 
+	/** The line a blow that isn't the core's comes in along: a mob's limb, a fist from the eyes, an arrow's flight. */
+	private record Way(Vec3 from, Vec3 to, Vec3[] @Nullable [] limb, double gap) {
+		/** {@code source}'s way to {@code entity}, or null for one with no line of its own (a blast, a breath, a power's blow). */
+		static @Nullable Way of(LivingEntity entity, DamageSource source) {
+			Entity direct = source.getDirectEntity();
+			if (direct instanceof Projectile arrow) {
+				Vec3 way = arrow.getDeltaMovement();
+				if (way.lengthSqr() < 1.0E-6) {
+					return null;
+				}
+				way = way.normalize();
+				return new Way(arrow.position().subtract(way.scale(1.5)), arrow.position().add(way), null, ARROW_GAP);
+			}
+			if (!(direct instanceof LivingEntity foe) || direct != source.getEntity() || !(source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
+				|| source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING) || source.is(DamageTypes.SPEAR))) {
+				return null;
+			}
+			if (foe instanceof Player player) {
+				Vec3 eye = player.getEyePosition();
+				return new Way(eye, eye.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1)), null, BLOW_GAP);
+			}
+			Vec3[][] limb = MonsterBlows.on(foe) ? BlowLines.path(foe, entity) : null;
+			if (limb != null && !Swing.fights(foe.getMainHandItem())) {
+				return new Way(foe.position(), limb[1][1], limb, BLOW_GAP);
+			}
+			double tall = entity.getBbHeight();
+			Vec3 from = foe.position().add(0.0, foe.getBbHeight() * STRIKE_HEIGHT, 0.0);
+			return new Way(from, new Vec3(entity.getX(), entity.getY() + Mth.clamp(from.y - entity.getY(), tall * 0.15, tall * 0.95), entity.getZ()), null, BLOW_GAP);
+		}
+
+		boolean behind(LivingEntity entity) {
+			return this.to.subtract(this.from).multiply(1.0, 0.0, 1.0).dot(Vec3.directionFromRotation(0.0F, entity.getYHeadRot())) >= 0.0;
+		}
+
+		@Nullable Vec3 meets(Shields.Face face) {
+			return this.limb == null ? face.clip(this.from, this.to) : face.meetsLimb(this.limb);
+		}
+	}
+
+	// ---------------------------------------------------------------- shields, as the rest of the game sees them
+
+	/** The hand whose shield {@code entity}'s guard holds up and ready, or null. The game is told it blocks with it (ShieldRaisedMixin). */
+	public static @Nullable InteractionHand shieldUp(LivingEntity entity) {
+		Guard guard = LIVE.isEmpty() || entity.level().isClientSide() ? null : active(entity);
+		return guard != null && guard.shieldKind() != null ? guard.shieldHand : null;
+	}
+
+	/** How long {@code entity}'s guard has been up (ticks), or 0. */
+	public static int upFor(LivingEntity entity) {
+		Guard guard = up(entity);
+		return guard == null ? 0 : entity.tickCount - guard.raised;
+	}
+
+	/** Something beat {@code entity}'s raised shield down (the game's own word for it: stop using the item). */
+	public static void beatenDown(LivingEntity entity) {
+		Guard guard = LIVE.isEmpty() || entity.level().isClientSide() ? null : up(entity);
+		if (guard != null && guard.shield) {
+			guard.lower();
+		}
+	}
+
+	/**
+	 * Whether vanilla's own block may have a blow that has got as far as {@code entity}'s raised shield. One with a line must
+	 * meet the shield's face: the guard has already met those it could ({@link #plain}), so any left went round it, and a
+	 * mob's shield, held up by use, is asked here. One with no line (a blast) is vanilla's to judge.
+	 */
+	public static boolean vanillaMayBlock(LivingEntity entity, DamageSource source) {
+		boolean guarded = shieldUp(entity) != null;
+		Shields.Face face = guarded ? null : Shields.used(entity);
+		if (!guarded && face == null) {
+			return true; // (not a shield in the hand: a suit's wall, a weapon's own block)
+		}
+		if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return true;
+		}
+		Swing swing = BladeSweep.striking && source.getEntity() instanceof LivingEntity attacker ? Swing.of(attacker) : null;
+		if (swing != null && swing.move != null) {
+			if (guarded) {
+				return false;
+			}
+			int elapsed = swing.owner.tickCount - swing.start;
+			Vec3[] from = new Vec3[2], to = new Vec3[2];
+			swing.edge(Math.max(0, elapsed - 1), from);
+			swing.edge(elapsed, to);
+			return face.meets(from, to) != null;
+		}
+		Way way = Way.of(entity, source);
+		return way == null || !guarded && !way.behind(entity) && way.meets(face) != null;
+	}
+
 	// ---------------------------------------------------------------- telling the clients
 
 	private void sound(SoundEvent sound, float volume, float pitch) {
@@ -527,7 +703,7 @@ public final class Guard {
 	static void sync(LivingEntity body, ServerPlayer viewer) {
 		Guard guard = up(body);
 		if (guard != null) {
-			ServerPlayNetworking.send(viewer, new State(body.getId(), true, (byte) guard.stance.ordinal(), Event.NONE));
+			ServerPlayNetworking.send(viewer, new State(body.getId(), true, (byte) guard.stance.ordinal(), Event.NONE, guard.shield));
 		}
 	}
 
@@ -535,7 +711,7 @@ public final class Guard {
 		if (!(this.owner.level() instanceof ServerLevel)) {
 			return;
 		}
-		State state = new State(this.owner.getId(), this.up, (byte) this.stance.ordinal(), event);
+		State state = new State(this.owner.getId(), this.up, (byte) this.stance.ordinal(), event, this.shield);
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, state);
 		}
@@ -564,14 +740,16 @@ public final class Guard {
 	}
 
 	/** Where a fighter's guard is, and what just happened to it. */
-	public record State(int id, boolean up, byte stance, Event event) implements CustomPacketPayload {
+	public record State(int id, boolean up, byte stance, Event event, boolean shield) implements CustomPacketPayload {
 		public static final Type<State> TYPE = new Type<>(JaymosPowers.id("guard_state"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
 			buf.writeBoolean(p.up);
 			buf.writeByte(p.stance);
 			buf.writeByte(p.event.ordinal());
-		}, buf -> new State(buf.readVarInt(), buf.readBoolean(), buf.readByte(), Event.values()[Math.clamp(buf.readByte(), 0, Event.values().length - 1)]));
+			buf.writeBoolean(p.shield);
+		}, buf -> new State(buf.readVarInt(), buf.readBoolean(), buf.readByte(),
+			Event.values()[Math.clamp(buf.readByte(), 0, Event.values().length - 1)], buf.readBoolean()));
 
 		@Override
 		public Type<State> type() {

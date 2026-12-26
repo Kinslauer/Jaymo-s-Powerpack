@@ -178,6 +178,34 @@ public final class BodyRig {
 		this.leftLeg.yRot -= spread * 1.5F;
 	}
 
+	/**
+	 * Poses the shield arm ({@code side}: -1 right arm, +1 left arm) holding a shield in {@code stance}, with optional
+	 * bash shove ({@code bashProgress} in 0..1) and a first-person offset ({@code ownView}) that keeps bucklers and round
+	 * shields clear of the crosshair. Call after {@link #apply}.
+	 */
+	public void poseShieldArm(int side, com.jaymospowers.fight.GuardStance stance, float bashProgress, boolean ownView, boolean slim) {
+		float y = switch (stance) {
+			case HIGH -> 2.0F;
+			case LOW -> 9.0F;
+			default -> 5.5F;
+		};
+		float x = side * 2.5F;
+		float z = -7.5F;
+		if (ownView) {
+			y += 2.5F;
+			x = side * 5.2F;
+			z = -6.5F;
+		}
+		if (bashProgress > 0.0F && bashProgress < 1.0F) {
+			float shove = Mth.sin(bashProgress * Mth.PI);
+			z -= shove * 4.0F;
+			x *= 1.0F - shove * 0.35F;
+		}
+		this.center.set(x, y, z);
+		this.offset.set(0, 0, 0);
+		aimArm(side < 0 ? this.rightArm : this.leftArm, side, 0, slim);
+	}
+
 	private void aimArm(Part arm, int side, float along, boolean slim) {
 		float shoulder = side * (slim ? 5.25F : 5.5F);
 		float x = this.center.x + along * this.offset.x - shoulder;
