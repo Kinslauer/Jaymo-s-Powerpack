@@ -19451,3 +19451,80 @@ Not tested in game.
 
 - Removed "Only the Xeno-Band still closes on your wrist." from `screen.jaymospowers.heavy_blood` (`src/main/resources/assets/jaymospowers/lang/parts/core.json`). Behaviour in `HeavyBlood` is unchanged.
 - Built (`processResources`); not played in-game.
+
+## 0.38.70 (2026-12-26): Falling worlds turn gravity over, first signs - drops, dust and rain rise (#4199)
+
+- **What you see:** from when another world first shows in the sky, drops of water leave the grass, leaves and ponds and
+  rise, with grains of dust off bare ground. It's thin at first and thick by the end. Rain and drips go up as well.
+- **When it ends:** push the world away and it dies down over half a minute. Break it and it stops at once.
+- `Upfall` keeps how strong the pull is on both sides, by five stages the rest will build on; client `RisingDrops` draws it,
+  far fewer in low-end mode. Operators: `/incursion near 10`, 30, 60, 80 or 97 jumps to each stage.
+- Built; not played. Rain is turned by mirroring Particle Rain's drops after they move, which wasn't seen running.
+
+## 0.38.71 (2026-12-26): Under a falling world, light things and small animals float (#4200)
+
+- **From the second day** dropped things near you come off the ground, the lightest first: feathers and paper, then heavier.
+  They hang where you can still reach them.
+- **From the third day** small animals (chickens, rabbits, cats, foxes; nothing over 10 kg) rise too, with pieces of bodies and
+  later whole ones, and everything that's up drifts together. Under a roof they go to the ceiling and stay.
+- Sheep, cattle, monsters and raiders keep their feet. What's on a lead stays on it. An Immense Field pulls everything in it down.
+- Arrows and thrown things fly flatter the nearer the world is.
+- **When it ends:** pushed away, everything comes down gently over half a minute. Broken, it all drops at once.
+- `Adrift` steers them on the server, no more than 64 for each player there. Built; not played.
+
+## 0.38.72 (2026-12-26): Under a falling world, you get lighter, and near the end it lifts you (#4201)
+
+- **From the third day** you jump higher and land softer, more so as it comes nearer.
+- **In the last four minutes** it surges every half minute or so: a low rising sound, then you're lifted off the ground for
+  three or four seconds. A roof stops you. Hold sneak on the ground as it comes and you hold on.
+- **Gravity users keep their own weight**, and so does everyone in an Immense Field.
+- **Dunna of the Farwatch** may stand in one of our towns on the last day. Everything within 24 blocks of them stays down.
+- `Footing` (you), `FarwatchMeetings.stand` (Dunna; operators: `/farwatch fall dunna`, then stand in a town past
+  `/incursion near 75`). Built; not played.
+
+## 0.38.73 (2026-12-26): Pods drift, lean and kick (space travel, part 1) (#4203)
+
+- **Drift**: a pod now has a way of its own apart from its nose. Hold forward for the engine; let go and it keeps sliding, so
+  you can turn round and shoot behind you. Back brakes to a dead stop. A new slide key (left Alt, rebindable, "Ship slide")
+  holds the slide with the engine key still down.
+- **Weight**: the nose swings up to speed and eases onto where you look, quickest at about half of cruise and slowest flat
+  out. The pod tilts up and down with its nose and leans into turns, with whoever sits in it, for everyone watching too.
+- **Boost lights at once**, with a roar and a shove: about full speed in a quarter of a second instead of two. It takes a
+  little of the boost bar to light. Let go of everything after it and the extra speed fades over about ten seconds.
+- **On the glass**: a ring where the nose points, a cross where you're sliding, and "engine off" by the speed bar.
+- The climb flies the same way, except that the air ends a slide sooner. Autopilot, the Maw, throws, docking, stripping a
+  wreck and raiders' aim all go by the new way of flying; another world's air now glances you off instead of turning you.
+- Before, a pod cruised by itself with no key held: now it takes forward (or the autopilot).
+- `pod/ShipHandling` (the numbers, no Minecraft in it, run on its own to tune), `PodSpace`, `PodClimb`, `PodEntity#tilt`,
+  `client/.../pod/PodLean`, `FlightClient`. Plan and Andy's picks: `docs/Space-Travel-Plan.md`.
+- Built; not played.
+
+## 0.38.74 (2026-12-26): Under a falling world, the ground tears loose and gathers overhead (#4202)
+
+- **From the second day**, out in the wild near you, flowers, grass, leaves and snow lift off. **From the third**, sand and
+  gravel. **On the last day** pieces of earth and stone tear out, and the holes stay.
+- **They gather.** From the third day whatever is up is drawn together, and grows into masses as big as a small house (160
+  blocks) hanging over the land. Hitting one knocks blocks off.
+- **When it ends:** pushed away, they settle over half a minute. Broken, they drop, hurt whoever is under them, and lie where
+  they fell. Over a town they break up instead.
+- **Left alone:** towns and the land round them, crops, anywhere near a bed, trees, and spots with water or anything built by
+  them. With mob griefing off, no ground tears up.
+- `Upheaval` picks the spots, `Clump` is what's up (saved with the land), client `ClumpRenderer` draws it. Built; not played.
+
+## 0.38.75 (2026-12-26): Under a falling world, globes of water rise off ponds and rivers (#4204)
+
+- **From the second day**, wobbling globes of water come up off any open water near you and hang over the land, higher as the
+  world comes nearer. They run together when they touch, up to about two and a half blocks across.
+- **They burst** on whatever they hit: a wall, a tree, torn-up ground, a creature or you. Whoever is there gets wet and stops
+  burning, and fires under them go out. Hit one and it bursts.
+- The pond itself stays as it was. When it ends they sink or drop, and burst.
+- `Globe`, client `GlobeRenderer`. At most ten round each player, never saved. Built; not played.
+
+## 0.38.76 (2026-12-26): On the last day under a falling world, it can take people (#4205)
+
+- **Villagers go in and stay in.** Somebody caught out of doors grabs a fence, a wall, a tree or a neighbour, and may be
+  pulled off it. Then they drift up for ten to twenty seconds, the pull loses them, and they fall. That can kill them.
+- **You can catch them:** stand under them as they come down, or reach them on their way up while they're still low.
+- It takes hold far more often as it surges in the last four minutes. At most three people for each player there at once.
+- Children, rulers, companions and anyone in the middle of a tale are never taken. Near Dunna, or in an Immense Field, nobody is.
+- `Swept` (Powers) and `UpfallFolk` (Kingdoms). Built; not played. Operators: `/incursion near 97` in a village.

@@ -116,6 +116,161 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theirPullGrowsByStages(final GameTestHelper helper) {
+		Upfall.Stage was = null;
+		for (int i = 0; i <= 100; i++) {
+			final Upfall.Stage stage = Upfall.Stage.at(i / 100.0F);
+			check(helper, was == null || stage.ordinal() == was.ordinal() || stage.ordinal() == was.ordinal() + 1, "at %s%% it should go one stage at a time, from %s to %s", i, was, stage);
+			was = stage;
+		}
+		check(helper, Upfall.Stage.at(0.0F) == Upfall.Stage.DROPS && was == Upfall.Stage.SURGES, "it should begin with drops and end with surges");
+		final Upfall.Pull pull = new Upfall.Pull(0.625F, 1.0F);
+		check(helper, pull.stage() == Upfall.Stage.GATHERING && Math.abs(pull.into(Upfall.Stage.GATHERING) - 0.5F) < 0.01F, "it should be half through the third day, is %s", pull.into(Upfall.Stage.GATHERING));
+		check(helper, pull.into(Upfall.Stage.FOLK) == 0.0F && pull.into(Upfall.Stage.LEAVES) == 1.0F, "days gone should be whole and days to come nothing");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theirPullLetsGoAsItEnds(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel().getServer().overworld();
+		final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR * 0.3, 0.0, 0.0F, 0.0F);
+		try {
+			Upfall.over(state, false);
+			final Upfall.Pull gentle = Upfall.on(level);
+			check(helper, gentle != null && gentle.left() > 0.9F && gentle.has(Upfall.Stage.GATHERING), "pushed away, it should let go gently, was %s", gentle);
+			for (int i = 0; i < Upfall.SETTLE; i++) {
+				Upfall.tick(level.getServer());
+			}
+			check(helper, Upfall.on(level) == null, "it should have let go by then");
+			Upfall.over(state, true);
+			check(helper, Upfall.on(level) == null, "broken, it should let go at once");
+		} finally {
+			Upfall.forget();
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 120)
+	public void liftsByWeightLightestFirst(final GameTestHelper helper) {
+		helper.setBlock(4, 0, 4, net.minecraft.world.level.block.Blocks.STONE);
+		final var chicken = helper.spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, new Vec3(4.5, 1.0, 4.5), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		final var sheep = helper.spawn(net.minecraft.world.entity.EntityTypes.SHEEP, new Vec3(4.5, 1.0, 4.5), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		final var feather = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), chicken.getX(), chicken.getY(), chicken.getZ(),
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+		final var anvil = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), chicken.getX(), chicken.getY(), chicken.getZ(),
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ANVIL));
+		for (final net.minecraft.world.entity.Entity entity : new net.minecraft.world.entity.Entity[] {chicken, sheep, feather, anvil}) {
+			entity.setOnGround(true);
+		}
+		final Upfall.Pull first = new Upfall.Pull(0.1F, 1.0F), second = new Upfall.Pull(0.3F, 1.0F), third = new Upfall.Pull(0.74F, 1.0F), last = new Upfall.Pull(1.0F, 1.0F);
+		check(helper, !Adrift.carries(feather, first), "a feather shouldn't lift on the first day");
+		check(helper, Adrift.carries(feather, second), "a feather should lift on the second day");
+		check(helper, !Adrift.carries(chicken, second) && !Adrift.carries(anvil, second), "a chicken or an anvil shouldn't yet");
+		check(helper, Adrift.carries(chicken, third), "a chicken should lift by the end of the third day");
+		check(helper, !Adrift.carries(sheep, last), "a sheep should never lift");
+		check(helper, Adrift.hangs(chicken, last) > Adrift.hangs(chicken, third), "it should hang higher as the world comes nearer");
+		check(helper, Adrift.hangs(feather, last) <= Adrift.REACH, "dropped things should stay in reach");
+		sheep.discard();
+		anvil.discard();
+		feather.discard();
+		// up it goes, and down again once let go of
+		final double from = chicken.getY();
+		Adrift.lift(chicken);
+		helper.onEachTick(() -> {
+			if (chicken.isNoGravity()) {
+				Adrift.steer(helper.getLevel(), chicken, last, java.util.List.of(chicken));
+			}
+		});
+		helper.runAfterDelay(60, () -> {
+			check(helper, chicken.getY() > from + 1.0, "the chicken should be well up, is %s over where it stood", chicken.getY() - from);
+			Adrift.drop(chicken);
+			check(helper, !chicken.isNoGravity() && !chicken.entityTags().contains(Adrift.TAG), "let go of, its weight should be back");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void youGetLighterFromTheThirdDay(final GameTestHelper helper) {
+		check(helper, Footing.lighter(new Upfall.Pull(0.5F, 1.0F)) == 0.0, "the third day should begin with all your weight");
+		double last = 0.0;
+		for (final float near : new float[] {0.6F, 0.74F, 0.85F, 0.94F}) {
+			final double off = Footing.lighter(new Upfall.Pull(near, 1.0F));
+			check(helper, off > last && off < 1.0, "at %s you should be lighter than before but still weigh something, it was %s then %s", near, last, off);
+			last = off;
+		}
+		check(helper, Math.abs(Footing.lighter(new Upfall.Pull(0.94F, 0.5F)) - last / 2.0) < 1.0E-6, "half let go of, half your weight should be back");
+		check(helper, !Footing.surging(), "it shouldn't surge with no world falling");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void groundTearsLooseAndLiesWhereItFalls(final GameTestHelper helper) {
+		final java.util.List<net.minecraft.core.BlockPos> patch = new java.util.ArrayList<>();
+		for (int x = 2; x < 5; x++) {
+			for (int z = 2; z < 5; z++) {
+				helper.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.STONE);
+				helper.setBlock(x, 2, z, net.minecraft.world.level.block.Blocks.DIRT);
+				patch.add(helper.absolutePos(new net.minecraft.core.BlockPos(x, 2, z)));
+			}
+		}
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final Clump clump = Upheaval.take(level, patch, patch.get(4));
+		check(helper, clump.pieces().size() == 9, "all nine should have come up, was %s", clump.pieces().size());
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, 3, 2, 3);
+		// one more runs into it, and sticks on beside the rest
+		final Clump other = Clump.of(level, java.util.List.of(new com.jaymospowers.core.BlockCluster.Piece(
+			net.minecraft.world.level.block.Block.getId(net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()), 0, 0, 0)), clump.position().add(0.0, 3.0, 0.0));
+		clump.join(level, other);
+		check(helper, clump.pieces().size() == 10 && other.isRemoved(), "the two should be one, of ten, not %s", clump.pieces().size());
+		check(helper, clump.pieces().stream().map(p -> new net.minecraft.core.BlockPos(p.x(), p.y(), p.z())).distinct().count() == 10, "no two of its blocks should share a place");
+		clump.land(level, 0.0);
+		check(helper, clump.isRemoved(), "it should be gone once it has come down");
+		int laid = 0;
+		for (int x = 1; x < 6; x++) {
+			for (int y = 2; y < 6; y++) {
+				for (int z = 1; z < 6; z++) {
+					laid += helper.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(net.minecraft.world.level.block.Blocks.DIRT) ? 1 : 0;
+				}
+			}
+		}
+		check(helper, laid == 10, "all ten should lie there again, %s do", laid);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void globesRunTogetherAndBurst(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		helper.setBlock(3, 1, 3, net.minecraft.world.level.block.Blocks.NETHERRACK);
+		helper.setBlock(3, 2, 3, net.minecraft.world.level.block.Blocks.FIRE);
+		final Vec3 at = helper.absoluteVec(new Vec3(3.5, 3.0, 3.5));
+		final Globe one = Globe.of(level, at, 0.3F), two = Globe.of(level, at.add(0.4, 0.0, 0.0), 0.3F);
+		one.join(two);
+		check(helper, two.isRemoved() && Math.abs(one.size() - Globe.joined(0.3F, 0.3F)) < 1.0E-4F, "the two should be one with all the water of both, is %s", one.size());
+		check(helper, one.getBbWidth() > 0.0F && one.getBoundingBox().getXsize() > 0.7, "its box should have grown with it, is %s", one.getBoundingBox());
+		one.burst(level);
+		check(helper, one.isRemoved(), "burst, it should be gone");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, 3, 2, 3);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void peopleGoUpAndGetTheirWeightBack(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		final var villager = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new Vec3(4.0, 1.0, 4.0), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		Swept.take(helper.getLevel(), villager, helper.getLevel().getServer().getTickCount());
+		check(helper, villager.isNoGravity(), "with nothing to hold on to, they should be off the ground");
+		// (no world is falling here, so it loses them at once, as it does when one is broken)
+		helper.runAfterDelay(30, () -> {
+			check(helper, villager.isAlive() && !villager.isNoGravity(), "it should have let go of them by now");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
