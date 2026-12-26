@@ -2,20 +2,24 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
+import com.jaymospowers.power.gravity.GravityTrainingField;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Gravity turning over under an {@link Incursion} (Andy, 2026-12-26: "incursions should gradually cause the gravity to invert,
  * pulling lighter things off the ground and into each other, but starting with water/dust particles"). As the other world
  * comes, its pull beats the ground's, for the lightest things first ({@link Stage}). This says how far on that is, on both
- * sides; what each stage does is done elsewhere.
+ * sides; what each stage does is done elsewhere
+ * (things and small animals: {@link Adrift}).
  * <ul>
  * <li>Only on the world being fallen on, and in a stacked world only in the Overworld's own band ({@link #reaches}).</li>
  * <li>When it ends (Andy: "It depends how you win"): a world pushed away lets go gently over {@link #SETTLE}; one broken, or
@@ -26,6 +30,8 @@ public final class Upfall {
 	// ---- tuning ----
 	/** How gently it lets go of everything once the other world is pushed away (ticks). */
 	static final int SETTLE = 600;
+	/** How much of its fall an arrow or a thrown thing has lost as the worlds touch. */
+	private static final double SHOT_LIFT = 0.7;
 
 	/** What the pull is strong enough for, by how much of its way the other world has come. */
 	public enum Stage {
@@ -98,10 +104,12 @@ public final class Upfall {
 
 	static void init() {
 		// (loading the class registers the particles)
+		Adrift.init();
 	}
 
 	static void forget() {
 		server = Ease.DONE;
+		Adrift.forget();
 	}
 
 	/** The pull on {@code level}, or null where there is none. */
@@ -119,6 +127,17 @@ public final class Upfall {
 		return level.dimension() != Level.OVERWORLD || Stacked.realm(level, y) == Level.OVERWORLD;
 	}
 
+	/** (Server) Whether something keeps the ground's own pull at {@code at}: an Immense Field. */
+	static boolean held(ServerLevel level, Vec3 at) {
+		return GravityTrainingField.holds(level, at);
+	}
+
+	/** What share of its fall a shot keeps on {@code level}: arrows and thrown things fly flatter as the pull grows. */
+	public static double shotDrop(Level level, double y) {
+		Pull pull = on(level);
+		return pull == null || !reaches(level, y) ? 1.0 : 1.0 - SHOT_LIFT * pull.near() * pull.left();
+	}
+
 	private static Ease after(Incursion.State state, boolean atOnce) {
 		return atOnce || !state.on() ? Ease.DONE : new Ease(state.target(), state.near(), SETTLE);
 	}
@@ -133,8 +152,9 @@ public final class Upfall {
 		client = after(state, atOnce);
 	}
 
-	static void tick() {
+	static void tick(MinecraftServer running) {
 		server = server.on();
+		Adrift.tick(running);
 	}
 
 	/** (Client, every tick the game runs) A little less of it left. */

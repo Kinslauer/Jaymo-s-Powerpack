@@ -309,7 +309,7 @@ public final class Incursion {
 	}
 
 	private static void tick(MinecraftServer server) {
-		Upfall.tick();
+		Upfall.tick(server);
 		LostWorlds.tick(server);
 		Landing.tick(server);
 		Raids.tick(server);
