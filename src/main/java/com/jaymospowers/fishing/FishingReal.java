@@ -162,6 +162,7 @@ public final class FishingReal {
         FishingGear.init();
         Crates.init();
         FishTackle.init();
+        CloudFishing.init();
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         FishLegends.init();
@@ -592,7 +593,9 @@ public final class FishingReal {
             gives.add(new ItemStack(FishCatch.LEGEND_FILLET));
         }
         // now and then a wet crate comes up with the fish (Crates), from whatever water the line was in
-        gives.addAll(Crates.maybe(player, level, fish.blockPosition(), sp != null && sp.lava()));
+        if (sp == null || !sp.cloud()) {
+            gives.addAll(Crates.maybe(player, level, fish.blockPosition(), sp != null && sp.lava()));
+        }
         Component name = sp == null ? fish.getName() : Component.translatable(sp.nameKey());
         for (ItemStack give : gives) {
             if (!player.addItem(give)) {

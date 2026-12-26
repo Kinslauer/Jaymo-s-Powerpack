@@ -172,7 +172,9 @@ public final class FishBites {
 			case TAKEN -> {
 				LivingEntity fish = TOOK.remove(line.key());
 				dip(level, hook, TAKE_DIP, 0.5F, 1.0F);
-				level.sendParticles(ParticleTypes.BUBBLE, hook.getX(), hook.getY(), hook.getZ(), 8, 0.2, 0.1, 0.2, 0.1);
+				if (!CloudFishing.sky(level, hook.blockPosition())) {
+					level.sendParticles(ParticleTypes.BUBBLE, hook.getX(), hook.getY(), hook.getZ(), 8, 0.2, 0.1, 0.2, 0.1);
+				}
 				FishingReal.baited(player, onHook);
 				taken(player);
 				if (fish != null) {
@@ -277,12 +279,12 @@ public final class FishBites {
 		}
 		double range = DRAW_RANGE * rod.range * (line.trolling() ? FishingGear.TROLL_RANGE : 1.0);
 		Vec3 b = line.bait();
-		boolean lava = LavaFishing.lava(level, at);
+		boolean lava = LavaFishing.lava(level, at), sky = CloudFishing.sky(level, at);
 		List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(b, b).inflate(range), e -> {
 			int kind = kindOf(e);
 			return kind >= 0 && e.isAlive() && e.isInWater() && !taken(e) && rod.takes(kind) && bait.draw(kind) > 0
-				&& lava == (Species.of(kind) != null && Species.of(kind).lava())
-				&& Math.abs(e.getY() - b.y) <= DEPTH_REACH;
+				&& lava == (Species.of(kind) != null && Species.of(kind).lava()) && sky == (Species.of(kind) != null && Species.of(kind).cloud())
+				&& Math.abs(e.getY() - b.y) <= (sky ? DEPTH_REACH * 2.0 : DEPTH_REACH);
 		});
 		if (near.isEmpty()) {
 			return null;
@@ -363,6 +365,11 @@ public final class FishBites {
 	}
 
 	private static void dip(ServerLevel level, FishingHook hook, double depth, float volume, float pitch) {
+		if (CloudFishing.sky(level, hook.blockPosition())) {
+			// (nothing to splash in: the wisp it hangs in puffs)
+			CloudFishing.puff(level, hook.position(), 5);
+			return;
+		}
 		hook.setDeltaMovement(hook.getDeltaMovement().add(0.0, -depth, 0.0));
 		level.sendParticles(ParticleTypes.SPLASH, hook.getX(), hook.getY(), hook.getZ(), 4, 0.1, 0.0, 0.1, 0.0);
 		level.playSound(null, hook.getX(), hook.getY(), hook.getZ(), SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, volume, pitch);

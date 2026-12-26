@@ -122,6 +122,10 @@ public enum Species {
 	TARPON("tarpon", Water.BOTH, 0.75F, 2.0F, Feeds.DUSK, Depth.SURFACE, 20.0F, 120.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.CLIME | Species.ROOM, 1, 3, 1, Fillet.WHITE, l(2, 0, 2, 4, 4, 2), s(1.1F, 1.4F, 1.0F, 0.4F), 90),
 	BARRACUDA("barracuda", Water.SEA, 0.7F, 2.0F, Feeds.DAY, Depth.SURFACE, 2.0F, 40.0F, 0.8F, Species.OURS | Species.PREDATOR | Species.CLIME | Species.ROOM, 1, 3, 2, Fillet.WHITE, l(0, 0, 2, 4, 4, 1), s(1.0F, 1.2F, 1.0F, 0.8F), 150),
 	ALLIGATOR_GAR("alligator_gar", Water.FRESH, 0.5F, 2.0F, Feeds.ALWAYS, Depth.SURFACE, 15.0F, 140.0F, 0.9F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.ROOM, 1, 1, 1, Fillet.WHITE, l(3, 1, 4, 2, 0, 0), s(1.1F, 1.4F, 1.0F, 0.3F), 140),
+	// the open sky round the Aether's islands and the Cloud Sea ({@link CloudFishing}): they live nowhere else
+	CLOUD_DACE("cloud_dace", Water.CLOUD, 0.0F, 0.0F, Feeds.ALWAYS, Depth.MID, 0.02F, 0.3F, 0.25F, Species.OURS, 5, 9, 9, Fillet.WHITE, l(4, 4, 1, 0, 2, 0), s(1, 1, 1, 1), 900),
+	GALE_CHAR("gale_char", Water.CLOUD, 0.0F, 0.0F, Feeds.DAY, Depth.MID, 0.8F, 7.0F, 0.6F, Species.OURS | Species.PREDATOR, 2, 4, 4, Fillet.OILY, l(3, 1, 1, 3, 4, 1), s(1, 1, 1.2F, 1), 700),
+	THUNDERJACK("thunderjack", Water.CLOUD, 0.0F, 0.0F, Feeds.DUSK, Depth.MID, 9.0F, 60.0F, 0.9F, Species.OURS | Species.PREDATOR, 1, 2, 1, Fillet.OILY, l(0, 0, 3, 4, 3, 3), s(1, 1.2F, 1, 1), 500),
 	// any other mod's fish we have no species for (True Fishing's idea: their fish count too)
 	OTHER("other", Water.BOTH, -2.0F, 3.0F, Feeds.ALWAYS, Depth.MID, 0.3F, 3.0F, 0.45F, 0, 0, 0, 0, Fillet.NONE, l(2, 2, 2, 1, 2, 0), s(1, 1, 1, 1), 80);
 
@@ -152,7 +156,7 @@ public enum Species {
 	public static final int CLIME = 2048;
 
 	/** Where it lives. */
-	public enum Water { FRESH, SEA, BOTH, CAVE, LAVA }
+	public enum Water { FRESH, SEA, BOTH, CAVE, LAVA, CLOUD }
 
 	/** Cave fish are slow: they feed this much as often as a surface fish at its keenest (no dawn, dusk or season underground). */
 	static final float CAVE_KEEN = 0.5F;
@@ -284,6 +288,11 @@ public enum Species {
 		return water == Water.LAVA;
 	}
 
+	/** It lives in the open sky round the Aether's islands and in the Cloud Sea, and is fished from their edges ({@link CloudFishing}). */
+	public boolean cloud() {
+		return water == Water.CLOUD;
+	}
+
 	/** A rod can hook it. */
 	public boolean hookable() {
 		return !critter();
@@ -342,6 +351,10 @@ public enum Species {
 		boolean sea = sea(biome);
 		if (water == Water.LAVA) {
 			return true;
+		}
+		if (water == Water.CLOUD) {
+			// (no biome's water: CloudFishing brings them by)
+			return false;
 		}
 		if (water == Water.SEA && !sea || (water == Water.FRESH || water == Water.CAVE) && sea) {
 			return false;
@@ -410,7 +423,7 @@ public enum Species {
 			case MUSKIE -> 105; case BULLHEAD_CATFISH -> 26; case CHANNEL_CATFISH -> 65; case WHITE_SUCKER -> 40; case SHORTHEAD_REDHORSE -> 42; case NORTHERN_PIKEMINNOW -> 40;
 			case CREEK_CHUB -> 15; case LONGNOSE_DACE -> 9; case AMERICAN_SHAD -> 48; case THREADFIN_SHAD -> 11; case GOLDEYE -> 36; case CAPELIN -> 16;
 			case WHITE_STURGEON -> 220; case MAHI_MAHI -> 105; case BLUEFIN_TUNA -> 230; case YELLOWFIN_TUNA -> 150; case SAILFISH -> 240; case TARPON -> 170;
-			case BARRACUDA -> 110; case ALLIGATOR_GAR -> 190;
+			case BARRACUDA -> 110; case ALLIGATOR_GAR -> 190; case CLOUD_DACE -> 13; case GALE_CHAR -> 52; case THUNDERJACK -> 120;
 		};
 		return Math.max(1, Math.round(usualCm * (float) Math.cbrt(kg / usualKg())));
 	}

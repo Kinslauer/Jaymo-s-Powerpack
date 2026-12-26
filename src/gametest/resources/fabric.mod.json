@@ -23,6 +23,7 @@
 			"com.jaymospowers.test.NaniteFormTests",
 			"com.jaymospowers.test.UnboundTests",
 			"com.jaymospowers.test.FishTests",
+			"com.jaymospowers.test.CloudFishTests",
 			"com.jaymospowers.test.TailHoldTests",
 			"com.jaymospowers.test.EarlyGunTests",
 			"com.jaymospowers.test.SalvageTests",

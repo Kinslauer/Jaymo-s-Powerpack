@@ -133,7 +133,7 @@ public final class LiveFish {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> stow(handler.player));
 	}
 
-	/** A live fish, crab or the like that fits in your arms (either side). Not one on a line, a legend, a jellyfish or a lava fish. */
+	/** A live fish, crab or the like that fits in your arms (either side). Not one on a line, a legend, a jellyfish, a lava fish or a cloud fish. */
 	public static boolean liftable(Entity entity) {
 		if (!isFish(entity) || !entity.isAlive()) {
 			return false;
@@ -147,7 +147,7 @@ public final class LiveFish {
 
 	/** Any fish or critter that's carried as one. */
 	public static boolean isFish(@Nullable Entity entity) {
-		return entity instanceof AbstractFish && !(entity instanceof LavaFish)
+		return entity instanceof AbstractFish && !(entity instanceof LavaFish) && !(entity instanceof CloudFish)
 			|| entity instanceof Critter critter && critter.species() != Species.JELLYFISH;
 	}
 

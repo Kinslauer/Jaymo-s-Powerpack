@@ -63,6 +63,8 @@ final class FishOnLine {
         double swing;
         int fluidY;
         TagKey<Fluid> fluid;
+        /** It was hooked in the open sky (a cloud fish, CloudFishing): the air is its water, and it bit at the top of it. */
+        boolean sky;
     }
 
     private static final Map<UUID, Line> LINES = new HashMap<>();
@@ -78,7 +80,8 @@ final class FishOnLine {
         line.startDist = Math.max(NEAREST, Math.hypot(fish.getX() - player.getX(), fish.getZ() - player.getZ()));
         BlockPos at = hook.blockPosition();
         line.fluid = player.level().getFluidState(at).is(FluidTags.LAVA) ? FluidTags.LAVA : FluidTags.WATER;
-        line.fluidY = top(player.level(), at, line.fluid).getY();
+        line.sky = CloudFishing.sky(player.level(), at);
+        line.fluidY = line.sky ? at.getY() : top(player.level(), at, line.fluid).getY();
         LINES.put(player.getUUID(), line);
         ((com.jaymospowers.fishing.mixin.FishingHookAccess) hook).jaymospowers$hookIn(fish);
     }
@@ -107,7 +110,7 @@ final class FishOnLine {
             double step = Mth.clamp(want - len, -FOLLOW, FOLLOW);
             double nx = line.cx + ox / len * step, nz = line.cz + oz / len * step;
             // only through water (or lava): drawn in to the bank it stops at the edge, never dragged up onto land
-            if (fluidAt(level, nx, line.fluidY, nz, line.fluid)) {
+            if (in(level, nx, nz, line)) {
                 line.cx = nx;
                 line.cz = nz;
             }
@@ -118,12 +121,12 @@ final class FishOnLine {
                 -SWING_MOST, SWING_MOST) : line.swing * SWING_BACK;
         double sideX = len > 1.0E-4D ? -oz / len : 0.0D, sideZ = len > 1.0E-4D ? ox / len : 0.0D;
         double tx = line.cx + sideX * line.swing, tz = line.cz + sideZ * line.swing;
-        if (!fluidAt(level, tx, line.fluidY, tz, line.fluid)) {
+        if (!in(level, tx, tz, line)) {
             tx = line.cx;
             tz = line.cz;
             line.swing *= 0.5D;
         }
-        boolean leaping = FishRun.jumping(player, now) && !fish.isInLiquid();
+        boolean leaping = !line.sky && FishRun.jumping(player, now) && !fish.isInLiquid();
         double surface = surface(level, fish, line);
         double ty = thrash ? surface - fish.getBbHeight() * 0.5D : surface - fish.getBbHeight() - UNDER;
         if (diving) {
@@ -173,6 +176,12 @@ final class FishOnLine {
         boolean lava = line.fluid == FluidTags.LAVA;
         double y = surface(level, fish, line);
         double w = fish.getBbWidth() * 0.5D;
+        if (line.sky) {
+            if (thrash || run != 0 || now % (PUFF_EVERY * 5) == 0L) {
+                send(level, ParticleTypes.CLOUD, fish.getX(), fish.getY() + fish.getBbHeight() * 0.5D, fish.getZ(), thrash ? 4 : 1, w + 0.1D, 0.1D, 0.02D);
+            }
+            return;
+        }
         if (thrash) {
             send(level, lava ? ParticleTypes.LAVA : ParticleTypes.SPLASH, fish.getX(), y, fish.getZ(), 10, w + 0.2D, 0.1D, 0.2D);
             send(level, lava ? ParticleTypes.SMOKE : ParticleTypes.BUBBLE, fish.getX(), y - 0.2D, fish.getZ(), 4, w, 0.1D, 0.05D);
@@ -193,6 +202,9 @@ final class FishOnLine {
 
     /** The top of the water (or lava) over the fish, or where it bit if it's out of it (on a leap). */
     private static double surface(ServerLevel level, LivingEntity fish, Line line) {
+        if (line.sky) {
+            return line.fluidY + 0.9D;
+        }
         BlockPos at = BlockPos.containing(fish.getX(), Math.min(fish.getY() + fish.getBbHeight() * 0.5D, line.fluidY + 0.5D), fish.getZ());
         if (!level.getFluidState(at).is(line.fluid)) {
             at = BlockPos.containing(fish.getX(), line.fluidY, fish.getZ());
@@ -207,6 +219,9 @@ final class FishOnLine {
 
     /** (2026-11-26) The lowest a diving fish goes: just over the bottom under it, at most {@link #DIVE_MOST} under the surface. */
     private static double floor(ServerLevel level, LivingEntity fish, Line line) {
+        if (line.sky) {
+            return line.fluidY - DIVE_MOST * 0.5D;
+        }
         BlockPos at = BlockPos.containing(fish.getX(), Math.min(fish.getY(), line.fluidY), fish.getZ());
         if (!level.getFluidState(at).is(line.fluid)) {
             return fish.getY();
@@ -224,6 +239,15 @@ final class FishOnLine {
             top = top.above();
         }
         return top;
+    }
+
+    /** Whether what it swims in (water, lava, or a cloud fish's open air) is at {@code (x, z)} at the height it bit at. */
+    private static boolean in(ServerLevel level, double x, double z, Line line) {
+        if (line.sky) {
+            BlockPos at = BlockPos.containing(x, line.fluidY, z);
+            return CloudFishing.sky(level, at) && CloudFishing.open(level, at);
+        }
+        return fluidAt(level, x, line.fluidY, z, line.fluid);
     }
 
     /** Whether there's water (or lava) at {@code (x, z)} at the height it bit at. */
