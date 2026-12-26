@@ -63,6 +63,8 @@ public final class SwingAnim {
 	private float impactStrength;
 	/** The guard held up, or null; when it was raised or stepped, and when its last bash began. */
 	@Nullable GuardStance guard;
+	/** Whether the current guard is held with a shield. */
+	boolean shieldGuard;
 	/** The blend going on is one guard to another, or out of a guard. */
 	private boolean stepping, lowering;
 	/** Drawn for your own eyes, in first person. */
@@ -96,7 +98,37 @@ public final class SwingAnim {
 	}
 
 	static boolean animates(Player player) {
-		return style(player) != null;
+		if (style(player) != null) {
+			return true;
+		}
+		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !player.isAlive() || player.isSleeping() || player.isSpectator()
+			|| com.jaymospowers.fight.Shields.hand(player) == null) {
+			return false;
+		}
+		SwingAnim anim = PLAYERS.get(player.getId());
+		return anim != null && anim.shieldGuard && anim.guard != null;
+	}
+
+	/** Whether {@code entity} is raising {@code stack} as a shield on the new core (drives the {@code using_item} model). */
+	public static boolean shielding(net.minecraft.world.entity.LivingEntity entity, ItemStack stack) {
+		if (!com.jaymospowers.fight.FightModules.shieldsOn() || !com.jaymospowers.fight.Shields.isShield(stack)) {
+			return false;
+		}
+		if (entity instanceof Player player) {
+			if (player == Minecraft.getInstance().player && GuardClient.shielding()) {
+				net.minecraft.world.InteractionHand hand = GuardClient.shieldHand();
+				return hand != null && player.getItemInHand(hand) == stack;
+			}
+			SwingAnim anim = PLAYERS.get(player.getId());
+			return anim != null && anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.held(player) == stack;
+		}
+		return entity instanceof net.minecraft.world.entity.Mob mob && MobSwingPose.shielding(mob, stack);
+	}
+
+	/** How far through a shield bash this animation is (0..1), or 0 if not bashing. */
+	float bashProgress(float tick) {
+		float age = tick - this.bashAt;
+		return age >= 0.0F && age < GuardStance.BASH ? age / GuardStance.BASH : 0.0F;
 	}
 
 	static @Nullable SwingAnim of(Entity entity) {
@@ -193,12 +225,17 @@ public final class SwingAnim {
 	/** The server's word on {@code id}'s guard. */
 	static void guard(Guard.State state) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null || !(client.level.getEntity(state.id()) instanceof Player player) || !animates(player)) {
+		if (client.level == null || !(client.level.getEntity(state.id()) instanceof Player player)) {
+			return;
+		}
+		if (!animates(player) && !(state.up() && state.shield() && com.jaymospowers.fight.FightModules.shieldsOn()
+			&& com.jaymospowers.fight.Shields.hand(player) != null)) {
 			return;
 		}
 		SwingAnim anim = get(player);
 		int tick = player.tickCount;
 		GuardStance to = state.up() ? GuardStance.values()[Math.clamp(state.stance(), 0, GuardStance.values().length - 1)] : null;
+		anim.shieldGuard = state.up() && state.shield();
 		if (player != client.player || to == null || anim.guard == null) {
 			// (your own steps are drawn as you make them, and the server's word on them comes in a step behind)
 			anim.setGuard(to, tick);
@@ -218,11 +255,13 @@ public final class SwingAnim {
 	}
 
 	/** Your own guard, drawn as the key goes down; not over a stroke, which it waits for. */
-	static void predictGuard(Player player, @Nullable GuardStance stance) {
-		if (!animates(player)) {
+	static void predictGuard(Player player, @Nullable GuardStance stance, boolean shield) {
+		if (!animates(player) && !(stance != null && shield && com.jaymospowers.fight.FightModules.shieldsOn()
+			&& com.jaymospowers.fight.Shields.hand(player) != null)) {
 			return;
 		}
 		SwingAnim anim = get(player);
+		anim.shieldGuard = stance != null && shield;
 		if (stance == null || anim.state == 0) {
 			anim.setGuard(stance, player.tickCount);
 		}
@@ -254,7 +293,7 @@ public final class SwingAnim {
 		Style style = style(player);
 		SwingAnim anim = PLAYERS.get(player.getId());
 		if (anim == null || style != null && anim.style != style) {
-			anim = new SwingAnim(player.tickCount, style == null ? Style.GREATSWORD : style);
+			anim = new SwingAnim(player.tickCount, style == null ? Style.SWORD : style);
 			PLAYERS.put(player.getId(), anim);
 		}
 		anim.edgeTo = anim.style.edgeTo(player.getMainHandItem());

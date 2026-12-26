@@ -721,6 +721,22 @@ public final class GuardDrills {
 
 	// ---- damage ------------------------------------------------------------------------------------------------------
 
+	/** Powers' guard met a blow of {@code attacker}'s on {@code player}'s raised shield: it never comes as far as {@link #allow}. */
+	public static void turned(ServerPlayer player, LivingEntity attacker) {
+		Run run = RUNS.get(player.getUUID());
+		if (run != null && run.kind == Kind.PARRIES && attacker.getUUID().equals(run.guard) && player.level() instanceof ServerLevel level
+			&& run.lastParry != level.getGameTime()) {
+			count(level, player, run);
+		}
+	}
+
+	private static void count(ServerLevel level, ServerPlayer player, Run run) {
+		run.lastParry = level.getGameTime();
+		run.parries++;
+		player.setAttached(DRILLS, stateOf(player).under(Kind.PARRIES, run.guard, run.parries));
+		level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY() - 0.3, player.getZ(), 6, 0.3, 0.2, 0.3, 0.2);
+	}
+
 	/** Blows in a drill: a turned blow counts as a parry, and a spar's last blow is stopped (the spar is over). */
 	private static boolean allow(LivingEntity entity, DamageSource source, float amount) {
 		if (source.getEntity() != null && (justSparred(entity, source.getEntity()) || leading(entity, source.getEntity()))) {
@@ -735,10 +751,7 @@ public final class GuardDrills {
 				return true;
 			}
 			if (run.kind == Kind.PARRIES && player.isBlocking() && !source.is(DamageTypeTags.BYPASSES_SHIELD) && run.lastParry != level.getGameTime()) {
-				run.lastParry = level.getGameTime();
-				run.parries++;
-				player.setAttached(DRILLS, stateOf(player).under(Kind.PARRIES, run.guard, run.parries));
-				level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY() - 0.3, player.getZ(), 6, 0.3, 0.2, 0.3, 0.2);
+				count(level, player, run);
 			} else if (run.kind == Kind.SPAR && player.getHealth() - amount <= player.getMaxHealth() * SPAR_FLOOR) {
 				if (level.getEntity(run.guard) instanceof PathfinderMob guard) {
 					abandon(level, player, run, guard, "drill.jaymoskingdoms.spar.lost");

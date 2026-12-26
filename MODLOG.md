@@ -19767,3 +19767,14 @@ Andy's pick: big schools show as dark patches moving under the water.
 - `zombie_lunge`: zombies, zombie villagers and husks a few blocks off crouch under a violet star and leap. A held guard won't stop it: parry it and they drop at your feet, dodge it and they sprawl past.
 - Monsters with no measured limb strike at the height they did before.
 - Not played in a client.
+
+## 0.39.0 (2026-12-26): CR-9: shields on the combat core (#4237)
+
+- **Real-face shield blocking (`Shields`, `Guard`, `BladeSweep`, `ShieldVanillaBlockMixin`)**: every shield gets a real oriented face in space (`Shields.Face`), posed by the body and stance (`LOW`, `MIDDLE`, `HIGH`). Blades, mob attacks and arrows are stopped only where they strike that face; blows under, over or round the shield land. Vanilla's 180-degree `BlocksAttacks` cone is disabled while `shields` is on.
+- **Bucklers, round shields and towers (`Shields.Kind`)**: bucklers (`buckler`/`targe`) raise fastest (1 tick) with the narrowest face and widest parry window; round shields (`round`/`rotella`/`adarga`) sit in the middle (3 ticks); vanilla, netherite, grand and Epic Knights tower/heater/kite/pavise shields cover the widest area (5 ticks to raise, lightest posture wear, strongest bash).
+- **Shield parry & bash (`FightModules`)**: three standalone switches in `config/jaymospowers/fight.properties` — `shields`, `shield_parry`, and `shield_bash`. Fresh shield raises parry for free and open a riposte; attacking with a shield raised shoves foes back without wounding them.
+- **First-person & third-person visuals (`BodyRig`, `GuardClient`, `SwingAnim`, `SwingPose`, `FirstPersonModelMountedHandsMixin`, `ShieldFirstPersonMixin`, `ShieldUsingItemMixin`)**: vanilla and tower shields keep vanilla's first-person blocking pose clear of the view while using real-face blocking on the server; bucklers and round shields pose on the body arm clear of the crosshair.
+- **Blocking is F, and only F** (Andy, 2026-12-26): in combat mode the guard key (`GuardKeyClient`) holds up your shield, or your weapon's guard. Right click never raises either (`Shields.keyOnly`, `ShieldUseMixin`, `ShieldRaisedMixin`, `ShieldLocalUseMixin`), so it places blocks and torches, and uses tools, with a shield in the off hand. Out of combat mode F still swaps hands, and no shield comes up.
+- **A raised shield counts as blocking** (`ShieldRaisedMixin`): perks, bosses, shield breakers and the grand shield's reflect see it as they saw one in use, and a shield knocked aside comes down and stays down for its cooldown.
+- **Mobs' shields** raised by use (Kingdoms' folk, the downed) stop what meets their real face (`Guard.vanillaMayBlock`), and a raised shield takes a blast from the front as vanilla's does.
+- `ShieldTests` covers each of these in game tests; not played in game.

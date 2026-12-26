@@ -5,6 +5,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -26,6 +27,8 @@ public final class KingdomsCompat {
 		static final @Nullable MethodHandle STAGGERED = find("ShieldSense", "staggered", MethodType.methodType(boolean.class, Mob.class));
 		static final @Nullable MethodHandle WAITING = find("Turns", "waiting", MethodType.methodType(boolean.class, Mob.class));
 		static final @Nullable MethodHandle HOLDS_BACK = find("CreedTactics", "holdsBack", MethodType.methodType(boolean.class, Mob.class, LivingEntity.class));
+
+		static final @Nullable MethodHandle TURNED = find("forms.GuardDrills", "turned", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
 
 		private static @Nullable MethodHandle find(String cls, String name, MethodType type) {
 			if (!LOADED) {
@@ -60,6 +63,18 @@ public final class KingdomsCompat {
 			Fight.LANDED.invokeExact(mob, target);
 		} catch (Throwable ignored) {
 			// the blow itself stands
+		}
+	}
+
+	/** {@code player}'s raised shield met a blow of {@code attacker}'s, which never came as far as harm: a drill counts it. */
+	public static void shieldTurned(ServerPlayer player, LivingEntity attacker) {
+		if (Fight.TURNED == null) {
+			return;
+		}
+		try {
+			Fight.TURNED.invokeExact(player, attacker);
+		} catch (Throwable ignored) {
+			// the block itself stands
 		}
 	}
 

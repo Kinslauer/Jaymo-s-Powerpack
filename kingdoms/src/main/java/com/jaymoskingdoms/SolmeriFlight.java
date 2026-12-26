@@ -208,6 +208,13 @@ public final class SolmeriFlight {
 		return 1.0F + HeritagePaths.SAIL_LONGER * HeritagePaths.step(e, HeritagePaths.Path.SM_SAIL);
 	}
 
+	/** (From {@link GravitasPlayers#unlockAll}) {@code player}, if one of the blood, has learned all there is to flying. */
+	static void unlockAll(ServerPlayer player) {
+		if (learns(player)) {
+			player.setAttached(WINGS, WINGS_FULL);
+		}
+	}
+
 	/** A second of {@code player}'s flight, for one of the blood: learned, and told when it opens the boom and free flight. */
 	static void learn(ServerPlayer player) {
 		if (!learns(player)) {
