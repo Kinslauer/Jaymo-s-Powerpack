@@ -156,11 +156,11 @@ public final class PeopleFightTests {
 		}
 	}
 
-	private static void pen(GameTestHelper helper) {
-		for (int x = -1; x <= 9; x++) {
-			for (int z = -1; z <= 9; z++) {
+	private static void pen(GameTestHelper helper, int size) {
+		for (int x = -1; x <= size + 1; x++) {
+			for (int z = -1; z <= size + 1; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-				if (x < 0 || z < 0 || x > 8 || z > 8) {
+				if (x < 0 || z < 0 || x > size || z > size) {
 					for (int y = 1; y <= 3; y++) {
 						helper.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
 					}
@@ -268,7 +268,7 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
-		pen(helper);
+		pen(helper, 8);
 		ServerPlayer player = realPlayer(helper, new Vec3(6.0, 1, 6.0));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 		ServerPlayer[] parryPlayer = new ServerPlayer[1];
@@ -733,9 +733,9 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
-		pen(helper);
-		// Keep a live creative watcher above the pen so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
-		ServerPlayer watcher = realPlayer(helper, new Vec3(4.5, 8, 4.5));
+		pen(helper, 15);
+		// Keep a live creative watcher above the field so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
+		ServerPlayer watcher = realPlayer(helper, new Vec3(7.5, 8, 7.5));
 		watcher.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		int[] tick = {0};
 		FieldCrowd[] crowd = new FieldCrowd[1];
@@ -795,8 +795,8 @@ public final class PeopleFightTests {
 			for (int i = 0; i < 60; i++) {
 				int pair = i / 2;
 				boolean folkSide = i % 2 == 1;
-				double x = 1.0 + (pair % 6) * 1.2;
-				double z = 1.0 + (pair / 6) * 1.4 + (folkSide ? 1.5 : 0.0);
+				double x = 1.5 + (pair % 6) * 2.3;
+				double z = 1.5 + (pair / 6) * 2.6 + (folkSide ? 1.4 : 0.0);
 				ItemStack weapon = weaponFor(styles[i % styles.length]);
 				PathfinderMob body = folkSide
 					? soldier(helper, x, z, 180, 120, weapon)
