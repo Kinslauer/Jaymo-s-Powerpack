@@ -87,7 +87,7 @@ final class MoveIcons {
 		words(Items.CLOCK, "time", "stasis");
 		words(Items.ENDER_PEARL, "phase", "blink", "flash step", "flicker", "nightstep", "switch", "swap", "vanish", "zip", "behind");
 		words(Items.IRON_PICKAXE, "tunnel", "drill", "burrow", "tear out");
-		words(Items.LIGHTNING_ROD, "static", "lightning", "thunder", "storm split", "bolt rally", "arc", "shutdown", "overcharge", "tempest mode", "stormbound");
+		words(Items.LIGHTNING_ROD.asList().getFirst(), "static", "lightning", "thunder", "storm split", "bolt rally", "arc", "shutdown", "overcharge", "tempest mode", "stormbound");
 		// weight and rock
 		words(Items.CHORUS_FRUIT, "rift", "void gate", "step through", "endless fall", "recursive", "void pocket", "surface", "event horizon", "singularity");
 		words(Items.FIRE_CHARGE, "meteor", "comet", "skyfall", "blast pod", "ki blast", "fire bolt", "fire shot", "fire charge");
