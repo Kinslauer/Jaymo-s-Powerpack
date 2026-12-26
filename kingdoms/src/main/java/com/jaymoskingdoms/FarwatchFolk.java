@@ -38,8 +38,10 @@ public final class FarwatchFolk {
 	/** The fixed look of {@code e} if it's one of the first fourteen, or null. */
 	static WayfarerLooks.@Nullable Look of(Entity e) {
 		for (String tag : e.entityTags()) {
-			if (tag.startsWith(WHO)) {
-				return looks().get(tag.substring(WHO.length()));
+			// (Powers puts tags of its own on them that begin the same)
+			WayfarerLooks.Look look = tag.startsWith(WHO) ? looks().get(tag.substring(WHO.length())) : null;
+			if (look != null) {
+				return look;
 			}
 		}
 		return null;
