@@ -5541,3 +5541,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - `Hanging.canHang` and `Hanging.drain`: somebody who isn't a player hangs a body on a meat hook and opens its throat there, for the
   people of Jaymo's Powers' Wroth. Nothing changes in Vanilla+.
+
+## 0.10.28 (2026-12-26): racks others can fill (#4256)
+
+- `DryingRackEntity.stock`: puts dried food on a drying rack or takes it down without a player, for the people of Jaymo's Powers'
+  Wroth. Nothing changes in Vanilla+.
