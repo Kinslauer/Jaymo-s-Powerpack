@@ -19585,3 +19585,27 @@ Not tested in game.
 - The star map now tells the real distance and about how long a clear run takes.
 - `ShipJump`, `PodSpace#fly`, three new sounds from `tools/gen_ship_sounds.py`.
 - Built; not played.
+
+## 0.38.81 (2026-12-26): One deep space for both of you, with places in it (space travel, part 5) (#4211)
+
+- **Shared**: both players see and fight the same rocks, wrecks and raiders. Raiders go for whichever ship is nearer.
+- **Places that stay put**: three rock belts (Cinder's, Rustfall's and Glacia's ores), two old haulers to strip (a keel for
+  certain, a module and fuel), and the raiders' rock, with four on guard and a hoard beside it once they are beaten. What you
+  take is back after eight days. Once you've been near a place it is marked on the glass from anywhere, and looking at it and
+  pressing the autopilot key takes you there. You can jump to one too.
+- **Strange signals**: every few minutes a violet mark with only a distance. It turns out to be a derelict pod, somebody adrift
+  to take aboard, a convoy with raiders at it whose owners pay for each hauler you save, or a trap.
+- `SpaceField`, `SpacePlaces`, `SpaceSignals`, `SpaceBody`; `PodSpaceClient` draws haulers, hulks, the hoard and the raiders' rock.
+- Built; not played.
+
+## 0.38.82 (2026-12-26): Trade stops, and calling ahead to dock (space travel, part 5b) (#4211)
+
+- **Trade stops**: the Halfway Stop (far under home's way round the sun) and the Lamplight Stop (between Cinder's way and the
+  moon's) are real stations built of blocks out in deep space. Your ship stands on a pad and you walk about, with air and
+  weight on the decks. Three counters: fuel and stores, ship parts, and one that buys what you dig out of the belts.
+- **Calling ahead**: look at a trade stop or a Patrol post and press the autopilot key. A stop lights a free pad for you, with a
+  light standing over it, and the autopilot sets you down on it. By hand, slow beside it and hold sneak.
+- **Landing yards**: coming down over a town with a landing yard, a free pad is lit for you, and the autopilot takes it.
+- Lifting off from a stop burns no fuel, and starts you out in space where you are.
+- `SpaceStops`, `SpaceDecks` (where there is air), `ZFighterYard#keep`.
+- Built; not played.
