@@ -1864,3 +1864,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-10-fists-powers: Step 10 of the combat rebuild was ordered.
 - 2026-12-26 cr-10-fists-powers: cr-9 merged with Andy approving a 2026-12-26 start for fists first.
 - 2026-12-26 cr-10-fists-powers: The status is blocked and claimed for the cr-10-fists task.
+- 2026-12-26 ck-7-warlord-oni: Built the Masterless Lord and Pyre Keeper, PR #4241.
+- 2026-12-26 ck-7-warlord-oni: Fixed small checker review points and added Lore.md entries.
+- 2026-12-26 ck-7-warlord-oni: Pending Andy's OK on lore and the unknown licence for boss music.

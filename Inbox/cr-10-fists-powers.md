@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
-claimed_by: claude
+claimed_by: 
 pr: 
 ---
 
@@ -24,3 +24,6 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 ## Done when
 - Nothing outside `fight/` decides on its own when a melee blow lands. List what you found and moved in the PR.
 - Punches show in first person: the First-person Model body sat too far back for that before (12-19).
+
+## Notes
+- 2026-12-26 15:28 claude's claim had no sign of work for 30 min: handed back as open.
