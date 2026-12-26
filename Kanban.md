@@ -4,13 +4,14 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:27). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · open
 
 
 ## Being built
@@ -34,7 +35,6 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
