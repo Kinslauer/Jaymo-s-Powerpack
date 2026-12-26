@@ -1342,6 +1342,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.forms.GuardDrills.register();
 		// 0.7.384: the fighting schools (joined, standing, mastery; their masks), their masters in the realms' halls, and the wizards' trials
 		LOGGER.debug("school attachments: {} {}", com.jaymoskingdoms.forms.Schools.SCHOOLS, com.jaymoskingdoms.forms.WizardTrials.TRIALS);
+		Stacked.register();
 		com.jaymoskingdoms.forms.Schools.register();
 		// who teaches Jaymo's Powers' boxing styles, and the kills their tasks ask for
 		com.jaymoskingdoms.BoxingTeachers.register();
