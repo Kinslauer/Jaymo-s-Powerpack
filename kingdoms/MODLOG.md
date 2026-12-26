@@ -31141,3 +31141,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - People who stand up for a world the Wroth has come to take, with that world's blood where it has one (`WrothFolk.defender`). Moved by Jaymo's
   Powers. Built; not played.
+
+## 0.26.1 (2026-12-26): a price on a Vile soul of the Wroth (#4181)
+
+- The nearest realm posts a bounty on them that grows, and the bounty hunters who already track wanted players do the rest (`WrothSoul.price`).
+  Built; not played.
