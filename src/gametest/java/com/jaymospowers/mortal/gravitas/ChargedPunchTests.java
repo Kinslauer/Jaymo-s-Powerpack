@@ -80,8 +80,10 @@ public final class ChargedPunchTests {
 			at[0] = foe.position();
 			check(helper, ChargedPunch.release(helper.getLevel(), user), "full it goes");
 		});
+		// (as it lands: a husk's fist can open a cut, and that bleeds on after)
+		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 1, () -> check(helper,
+			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.0F, "a full one takes %s", lost(foe)));
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.THROUGH - 1, () -> {
-			check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.0F, "a full one takes %s", lost(foe));
 			check(helper, foe.position().distanceTo(at[0]) < 1.2, "the fist holds them for a beat: they are %s off", foe.position().distanceTo(at[0]));
 		});
 		helper.runAfterDelay(ChargedPunch.FULL + 24, () -> {
