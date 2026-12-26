@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,9 +65,7 @@ public final class StarIronToken extends Item {
 	static void give(ServerPlayer player) {
 		ItemStack token = new ItemStack(TOKEN);
 		token.set(DataComponents.LORE, lore(FarwatchJoining.rank(player)));
-		if (!player.getInventory().add(token)) {
-			player.drop(token, false);
-		}
+		player.getInventory().placeItemBackInInventory(token, Prediction.SERVER_ONLY);
 	}
 
 	static boolean carried(ServerPlayer player) {
