@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/star_gun"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/star_gun",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/star_gun",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/star_gun",
+      "y": 270
+    }
+  }
+}

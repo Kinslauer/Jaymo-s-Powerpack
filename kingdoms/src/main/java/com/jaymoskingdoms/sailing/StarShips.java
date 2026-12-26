@@ -150,6 +150,12 @@ public final class StarShips {
 		}
 	}
 
+	/** How many star guns she has. */
+	public static int guns(Entity ship) {
+		Hull h = ship instanceof Ship s ? s.hull() : null;
+		return h == null ? 0 : h.starGuns;
+	}
+
 	/** Her length, beam and height (blocks). */
 	public static Vec3 size(Entity ship) {
 		Hull h = ship instanceof Ship s ? s.hull() : null;
@@ -249,6 +255,11 @@ public final class StarShips {
 	public static @Nullable Ship held(ServerPlayer player) {
 		Hold hold = HOLDS.get(player.getUUID());
 		return hold == null || hold.ship.isRemoved() ? null : hold.ship;
+	}
+
+	/** {@code player} has gone from the deck they were on. */
+	static void letGo(ServerPlayer player) {
+		HOLDS.remove(player.getUUID());
 	}
 
 	/** {@code player}'s game says they stand at {@code at} on ship {@code id}'s deck (or on none, with an id under 0). */

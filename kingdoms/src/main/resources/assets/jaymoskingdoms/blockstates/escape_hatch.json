@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,spent=false": {
+      "model": "jaymoskingdoms:block/escape_hatch"
+    },
+    "facing=north,spent=true": {
+      "model": "jaymoskingdoms:block/escape_hatch_spent"
+    },
+    "facing=east,spent=false": {
+      "model": "jaymoskingdoms:block/escape_hatch",
+      "y": 90
+    },
+    "facing=east,spent=true": {
+      "model": "jaymoskingdoms:block/escape_hatch_spent",
+      "y": 90
+    },
+    "facing=south,spent=false": {
+      "model": "jaymoskingdoms:block/escape_hatch",
+      "y": 180
+    },
+    "facing=south,spent=true": {
+      "model": "jaymoskingdoms:block/escape_hatch_spent",
+      "y": 180
+    },
+    "facing=west,spent=false": {
+      "model": "jaymoskingdoms:block/escape_hatch",
+      "y": 270
+    },
+    "facing=west,spent=true": {
+      "model": "jaymoskingdoms:block/escape_hatch_spent",
+      "y": 270
+    }
+  }
+}

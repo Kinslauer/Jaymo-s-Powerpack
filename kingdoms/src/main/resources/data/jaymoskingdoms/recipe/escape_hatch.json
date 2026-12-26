@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:glass_pane",
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:iron_block"
+  },
+  "pattern": [
+    "IPI",
+    "CBC",
+    "III"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:escape_hatch"
+  }
+}

@@ -8,6 +8,7 @@
 	"message.jaymospowers.wayfarer.no_sky": "That world has a roof of rock. Your ship is too big for it: take a pod.",
 	"message.jaymospowers.wayfarer.lost": "The hull is gone. She falls to the nearest world.",
 	"message.jaymospowers.wayfarer.maw": "The Maw has her.",
+	"message.jaymospowers.wayfarer.breaking": "The hull is gone! Get to an escape hatch: %s",
 	"message.jaymospowers.pod.landing": "Bring her down where you like. Sneak sinks gently; the autopilot key lands by itself.",
 	"message.jaymospowers.pod.no_flat": "Nothing flat under you to land on.",
 	"message.jaymospowers.pod.space_auto": "Out in deep space on autopilot. Press the autopilot key (I) to take the stick.",

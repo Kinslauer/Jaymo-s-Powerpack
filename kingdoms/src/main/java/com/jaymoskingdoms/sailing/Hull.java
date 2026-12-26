@@ -85,6 +85,8 @@ public final class Hull {
 	public final int helm, engine;
 	/** Where her star engine's fire comes out: the pieces of its bells. */
 	public final int[] bells;
+	/** How many {@link StarGunBlock star guns} she has. */
+	public final int starGuns;
 	/** Its reach from its own origin (blocks, across). */
 	public final double radius;
 
@@ -101,7 +103,7 @@ public final class Hull {
 		this.hi = new float[n];
 		this.steps = new AABB[n][];
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
-		int h = -1, star = -1, sailCount = 0;
+		int h = -1, star = -1, sailCount = 0, starGunCount = 0;
 		IntArrayList bellList = new IntArrayList();
 		IntArrayList guns = new IntArrayList(), oarList = new IntArrayList(), lightList = new IntArrayList();
 		double r = 1.0;
@@ -151,6 +153,9 @@ public final class Hull {
 			if (state.getBlock() instanceof StarBellBlock) {
 				bellList.add(i);
 			}
+			if (state.getBlock() instanceof StarGunBlock) {
+				starGunCount++;
+			}
 			if (state.getBlock() instanceof SailBlock) {
 				sailCount++;
 			}
@@ -177,6 +182,7 @@ public final class Hull {
 		this.helm = h;
 		this.engine = star;
 		this.bells = bellList.toIntArray();
+		this.starGuns = starGunCount;
 		// (0.7.112) wool sails (Jaki's ships', or anyone's): wool with nothing under it but more wool, or air
 		int cloth = 0;
 		for (int i = 0; i < n; i++) {

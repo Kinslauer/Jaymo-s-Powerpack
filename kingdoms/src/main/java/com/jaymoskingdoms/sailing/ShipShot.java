@@ -71,6 +71,9 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 	private int bore = -1, bored;
 	static final int MAX_PIERCE = 4;
 	static final double PIERCE_DRAG = 0.84;
+	/** Set on its kind when it is a star gun's bolt, and how much faster than round shot one goes. */
+	static final int BOLT = 64;
+	static final double BOLT_SPEED = 1.7;
 
 	public ShipShot(EntityType<? extends ShipShot> type, Level level) {
 		super(type, level);
@@ -99,10 +102,22 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 		level.addFreshEntity(shot);
 	}
 
+	/** Out of a {@link StarGunBlock star gun}: it strikes as round shot, but faster, and it is a ball of fire to look at. */
+	static void bolt(ServerLevel level, @Nullable Entity gunner, Ship ship, Vec3 muzzle, Vec3 dir) {
+		ShipShot shot = new ShipShot(TYPE, level);
+		shot.setOwner(gunner);
+		shot.fromShip = ship.getId();
+		shot.entityData.set(KIND, ShotKind.ROUND.ordinal() | BOLT);
+		shot.energy = Bombardment.kineticEnergy(ShotKind.ROUND);
+		shot.setPos(muzzle);
+		shot.setDeltaMovement(dir.scale(SPEED * BOLT_SPEED));
+		level.addFreshEntity(shot);
+	}
+
 	/** What it is (round shot until it's told). */
 	public ShotKind kind() {
 		ShotKind[] kinds = ShotKind.values();
-		int i = this.entityData.get(KIND);
+		int i = this.entityData.get(KIND) & BOLT - 1;
 		return kinds[Math.max(0, Math.min(kinds.length - 1, i))];
 	}
 
@@ -113,7 +128,7 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 
 	@Override
 	public ItemStack getItem() {
-		return new ItemStack(this.kind().item());
+		return new ItemStack((this.entityData.get(KIND) & BOLT) != 0 ? net.minecraft.world.item.Items.FIRE_CHARGE : this.kind().item());
 	}
 
 	@Override

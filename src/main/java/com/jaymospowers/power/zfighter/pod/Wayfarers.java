@@ -52,6 +52,9 @@ public final class Wayfarers {
 	static final int OVER_WRECKS = 60;
 	/** Told no more often than this why she can't leave (ticks). */
 	static final int TELL_EVERY = 100;
+	/** With her hull gone, this long to reach an escape hatch before she falls to the nearest world (ticks), and how fast she drifts (blocks a tick). */
+	static final int BREAKS_UP = 20 * 40;
+	static final double DRIFTS = 0.35;
 
 	/** What her hull has left (0 to 1), kept on her. */
 	private static final AttachmentType<Double> HULL = AttachmentRegistry.create(JaymosPowers.id("wayfarer_hull"), b -> b.persistent(Codec.DOUBLE));
@@ -67,6 +70,9 @@ public final class Wayfarers {
 		/** The world ahead, and where she'd come into its air. */
 		int near = Integer.MIN_VALUE;
 		@Nullable BlockPos ground;
+		/** Her hull is gone: she breaks up at this tick (0: she's sound), drifting this way meanwhile. */
+		int breaksUp;
+		Vec3 drift = Vec3.ZERO;
 
 		Voyage(int from) {
 			this.from = from;
@@ -131,6 +137,89 @@ public final class Wayfarers {
 		return ask("size", SHIP, null, ship) instanceof Vec3 size ? size : new Vec3(9.0, 8.0, 27.0);
 	}
 
+	/** {@code gunner} fires one of {@code ship}'s deck guns out in deep space (called from Kingdoms). */
+	public static void gunned(ServerPlayer gunner, Entity ship, Vec3 muzzle, Vec3 way) {
+		Voyage voyage = OUT.get(ship.getUUID());
+		if (voyage != null && voyage.sim != null && ship.level() instanceof ServerLevel space) {
+			voyage.sim.gun(gunner, space, muzzle, way);
+		}
+	}
+
+	/** {@code player} leaves {@code ship} by an escape hatch, out in deep space (called from Kingdoms). */
+	public static boolean bail(ServerPlayer player, Entity ship) {
+		Voyage voyage = OUT.get(ship.getUUID());
+		Vec3 size = size(ship), mid = ship.position().add(0.0, size.y * 0.5, 0.0);
+		int to = ZFighterSpace.HOME_INDEX;
+		double best = Double.MAX_VALUE;
+		for (int index : PodSpace.WORLDS) {
+			Vec3 centre = SpaceFlight.centre(index);
+			double off = centre == null ? Double.MAX_VALUE : mid.distanceTo(centre);
+			if (off < best && index != ZFighterSpace.MAW && ZFighterPodTrip.refused(player, index, 1) == null) {
+				best = off;
+				to = index;
+			}
+		}
+		ServerPlayNetworking.send(player, PodSpace.end());
+		PodFlight.forget(player);
+		Vec3 side = player.position().subtract(mid).multiply(1.0, 0.0, 1.0);
+		side = side.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
+		if (!ZFighterPodTrip.bail(player, mid.add(side.scale(Math.max(size.x, size.z) * 0.5 + 8.0)), to)) {
+			return false;
+		}
+		player.level().playSound(null, player.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.6F, 0.6F);
+		if (voyage != null && player.getUUID().equals(voyage.captain) && voyage.breaksUp == 0) {
+			voyage.captain = null;
+		}
+		return true;
+	}
+
+	/** Her hull is gone: alarms, and the time that's left to reach a hatch; then she falls to the nearest world with whoever is still aboard. */
+	private static void breaking(MinecraftServer server, ServerLevel space, Entity ship, Voyage voyage, List<ServerPlayer> people, int now) {
+		int left = voyage.breaksUp - now;
+		Vec3 size = size(ship), up = new Vec3(0.0, size.y * 0.5, 0.0), mid = ship.position().add(up);
+		voyage.seen = now;
+		if (now % READY_EVERY == 0) {
+			// (she isn't lost sight of when the last of them has gone)
+			ready(space, mid);
+			for (ServerPlayer player : people) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.wayfarer.breaking", Math.max(0, left / 20)).withStyle(ChatFormatting.RED));
+			}
+			space.playSound(null, mid.x, mid.y, mid.z, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 2.5F, now % (READY_EVERY * 2) == 0 ? 1.2F : 0.8F);
+		}
+		if (left > 0) {
+			ask("put", new Class<?>[] {Entity.class, Vec3.class, float.class, int.class}, null, ship, ship.position().add(voyage.drift), ship.getYRot() + 0.12F, 0);
+			if (space.getRandom().nextInt(Math.max(4, left / 24)) == 0) {
+				Vec3 at = mid.add((space.getRandom().nextDouble() - 0.5) * size.x, (space.getRandom().nextDouble() - 0.5) * size.y, (space.getRandom().nextDouble() - 0.5) * size.x);
+				com.jaymospowers.core.fx.MagicFx.blast(space, at, 2.0F, 0xFF9A50);
+				for (ServerPlayer player : people) {
+					com.jaymospowers.core.Shakes.send(player, 0.5F, at);
+				}
+			}
+			return;
+		}
+		ServerPlayer whose = !people.isEmpty() ? people.get(0) : voyage.captain == null ? null : server.getPlayerList().getPlayer(voyage.captain);
+		if (whose == null) {
+			// (nobody left to fall with her, or to find her: she hangs there)
+			return;
+		}
+		voyage.breaksUp = 0;
+		for (ServerPlayer player : people) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wayfarer.lost").withStyle(ChatFormatting.RED));
+		}
+		ship.setAttached(HULL, 1.0);
+		int down = ZFighterSpace.HOME_INDEX;
+		double best = Double.MAX_VALUE;
+		for (int index : PodSpace.WORLDS) {
+			Vec3 centre = SpaceFlight.centre(index);
+			double off = centre == null ? Double.MAX_VALUE : mid.distanceTo(centre) - SpaceFlight.size(index);
+			if (off < best && refused(whose, index) == null) {
+				best = off;
+				down = index;
+			}
+		}
+		arrive(server, ship, voyage, down, mid, voyage.drift, people, whose, true);
+	}
+
 	// ---------------------------------------------------------------- as a craft
 
 	/** One of them, as {@link PodSpace} flies her. */
@@ -147,8 +236,8 @@ public final class Wayfarers {
 
 		@Override
 		public boolean fitted(PodModules.Kind kind) {
-			// (her engine throws a shield round her)
-			return kind == PodModules.Kind.SHIELD;
+			// (her engine throws a shield round her, and the one at the wheel fires what guns she has ahead)
+			return kind == PodModules.Kind.SHIELD || kind == PodModules.Kind.KI_CANNON && ask("guns", SHIP, 0, this.ship) instanceof Integer n && n > 0;
 		}
 
 		@Override
@@ -271,6 +360,10 @@ public final class Wayfarers {
 	private static void out(MinecraftServer server, ServerLevel space, Entity ship, int now) {
 		List<ServerPlayer> people = people(ship);
 		Voyage voyage = OUT.get(ship.getUUID());
+		if (voyage != null && voyage.breaksUp > 0) {
+			breaking(server, space, ship, voyage, people, now);
+			return;
+		}
 		if (people.isEmpty()) {
 			if (voyage != null) {
 				voyage.sim = null;
@@ -328,14 +421,25 @@ public final class Wayfarers {
 			ship.setAttached(HULL, hull);
 		}
 		switch (result) {
-			case ARRIVED -> arrive(server, ship, voyage, sim.entered(), at, nose, people, false);
+			case ARRIVED -> arrive(server, ship, voyage, sim.entered(), at, nose, people, captain, false);
 			case CRASHED -> {
-				boolean maw = sim.caught();
+				if (!sim.caught()) {
+					// her hull is gone: a while to reach a hatch before she goes
+					voyage.sim = null;
+					voyage.breaksUp = now + BREAKS_UP;
+					voyage.drift = nose.scale(DRIFTS);
+					for (ServerPlayer player : people) {
+						ServerPlayNetworking.send(player, PodSpace.end());
+						PodFlight.forget(player);
+					}
+					breaking(server, space, ship, voyage, people, now);
+					return;
+				}
 				for (ServerPlayer player : people) {
-					player.sendOverlayMessage(Component.translatable(maw ? "message.jaymospowers.wayfarer.maw" : "message.jaymospowers.wayfarer.lost").withStyle(ChatFormatting.RED));
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.wayfarer.maw").withStyle(ChatFormatting.RED));
 				}
 				ship.setAttached(HULL, 1.0);
-				arrive(server, ship, voyage, maw ? ZFighterSpace.MAW : sim.nearest(SpaceFlight.HOME), at, nose, people, true);
+				arrive(server, ship, voyage, ZFighterSpace.MAW, at, nose, people, captain, true);
 			}
 			default -> {
 				float yaw = nose.horizontalDistanceSqr() < 1.0E-6 ? ship.getYRot() : yaw(nose);
@@ -408,9 +512,9 @@ public final class Wayfarers {
 	}
 
 	/** Down into world {@code index}'s air, everyone aboard with her: flown down by hand from there, or ({@code lost}) falling out of its sky. */
-	private static void arrive(MinecraftServer server, Entity ship, Voyage voyage, int index, Vec3 at, Vec3 nose, List<ServerPlayer> people, boolean lost) {
+	private static void arrive(MinecraftServer server, Entity ship, Voyage voyage, int index, Vec3 at, Vec3 nose, List<ServerPlayer> people, ServerPlayer whose, boolean lost) {
 		Vec3 size = size(ship);
-		Sky sky = sky(server, voyage, index, at, nose, size, people.get(0));
+		Sky sky = sky(server, voyage, index, at, nose, size, whose);
 		if (sky == null) {
 			return;
 		}

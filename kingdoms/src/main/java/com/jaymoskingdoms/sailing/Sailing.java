@@ -29,8 +29,8 @@ public final class Sailing {
 	/** More blueprints: the cog, frigate, fishing smack and galley kits. */
 	public static Item COG_KIT, FRIGATE_KIT, SMACK_KIT, GALLEY_KIT;
 	/** The Tinkerer's star engine and its bells ({@link StarShips}). */
-	public static Block STAR_ENGINE, STAR_BELL;
-	public static Item STAR_ENGINE_ITEM, STAR_BELL_ITEM;
+	public static Block STAR_ENGINE, STAR_BELL, STAR_GUN, ESCAPE_HATCH;
+	public static Item STAR_ENGINE_ITEM, STAR_BELL_ITEM, STAR_GUN_ITEM, ESCAPE_HATCH_ITEM;
 	/** (medieval picks) A bomb hatch for a balloon's deck. */
 	public static Item BOMB_HATCH_ITEM;
 
@@ -70,7 +70,14 @@ public final class Sailing {
 			.strength(3.0F, 6.0F).sound(SoundType.COPPER).lightLevel(state -> 7).noOcclusion());
 		STAR_ENGINE_ITEM = blockItem("star_engine", STAR_ENGINE);
 		STAR_BELL_ITEM = blockItem("star_bell", STAR_BELL);
+		STAR_GUN = block("star_gun", StarGunBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(3.0F, 6.0F).sound(SoundType.COPPER).lightLevel(state -> 5).noOcclusion());
+		STAR_GUN_ITEM = blockItem("star_gun", STAR_GUN);
+		ESCAPE_HATCH = block("escape_hatch", EscapeHatchBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(3.0F, 6.0F).sound(SoundType.METAL).lightLevel(state -> state.getValue(EscapeHatchBlock.SPENT) ? 0 : 6));
+		ESCAPE_HATCH_ITEM = blockItem("escape_hatch", ESCAPE_HATCH);
 		StarShips.register();
+		StarGuns.register();
 		HELM_ITEM = blockItem("ship_helm", HELM);
 		SAIL_ITEM = blockItem("sail", SAIL);
 		OAR_ITEM = blockItem("oar", OAR);
@@ -117,6 +124,8 @@ public final class Sailing {
 			output.insertAfter(SHIP_PLANS, BOMB_HATCH_ITEM);
 			output.insertAfter(BOMB_HATCH_ITEM, STAR_ENGINE_ITEM);
 			output.insertAfter(STAR_ENGINE_ITEM, STAR_BELL_ITEM);
+			output.insertAfter(STAR_BELL_ITEM, STAR_GUN_ITEM);
+			output.insertAfter(STAR_GUN_ITEM, ESCAPE_HATCH_ITEM);
 		});
 		Figureheads.register();
 		ShipNet.register();
