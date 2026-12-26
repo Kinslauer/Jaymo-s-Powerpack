@@ -81,6 +81,9 @@ def bare(skin):
     return out
 
 
+ICON_COLOURS = 12
+
+
 def icon(skin):
     """The coat laid flat: its front, sleeves out, the skirt under it."""
     out = Image.new('RGBA', (16, 16))
@@ -92,7 +95,11 @@ def icon(skin):
     skirt = skin.crop((49, 41, 54, 45))
     out.alpha_composite(skirt, (3, 12))
     out.alpha_composite(skirt.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (8, 12))
-    return out
+    # (an icon is painted in few, distinct colours: tools/art_audit.py)
+    flat = out.convert('RGB').quantize(ICON_COLOURS, dither=Image.Dither.NONE).convert('RGBA')
+    flat.putalpha(out.getchannel('A').point(lambda a: 255 if a >= 128 else 0))
+    flat.paste((0, 0, 0, 0), mask=flat.getchannel('A').point(lambda a: 255 - a))
+    return flat
 
 
 def tag(path, names):
