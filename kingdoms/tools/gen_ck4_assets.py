@@ -76,7 +76,7 @@ def simple_loot(block_name: str, drop: str = None):
         "pools": [{
             "rolls": 1,
             "bonus_rolls": 0.0,
-            "conditions": [{"condition": "minecraft:survives_explosion"}],
+            "condition": {"type": "minecraft:survives_explosion"},
             "entries": [{"type": "minecraft:item", "name": drop or own(block_name)}],
         }],
         "random_sequence": own(f"blocks/{block_name}"),
@@ -176,10 +176,10 @@ def gen_fir_set():
             "entries": [{
                 "type": "minecraft:item",
                 "name": own("fir_slab"),
-                "functions": [
-                    {"function": "minecraft:set_count", "count": 2, "add": False,
-                     "conditions": [{"condition": "minecraft:block_state_property", "block": own("fir_slab"), "properties": {"type": "double"}}]},
-                    {"function": "minecraft:explosion_decay"},
+                "modifier": [
+                    {"type": "minecraft:set_count", "count": 2, "add": False,
+                     "condition": {"type": "minecraft:match_block", "blocks": own("fir_slab"), "state": {"type": "double"}}},
+                    {"type": "minecraft:explosion_decay"},
                 ],
             }],
         }],
@@ -292,11 +292,11 @@ def gen_fir_set():
         "type": "minecraft:block",
         "pools": [{
             "rolls": 1,
-            "conditions": [{"condition": "minecraft:survives_explosion"}],
+            "condition": {"type": "minecraft:survives_explosion"},
             "entries": [{
                 "type": "minecraft:item",
                 "name": own("fir_door"),
-                "conditions": [{"condition": "minecraft:block_state_property", "block": own("fir_door"), "properties": {"half": "lower"}}],
+                "condition": {"type": "minecraft:match_block", "blocks": own("fir_door"), "state": {"half": "lower"}},
             }],
         }],
         "random_sequence": own("blocks/fir_door"),
@@ -431,11 +431,11 @@ def gen_plants():
         "type": "minecraft:block",
         "pools": [{
             "rolls": 1,
-            "conditions": [{"condition": "minecraft:survives_explosion"}],
+            "condition": {"type": "minecraft:survives_explosion"},
             "entries": [{
                 "type": "minecraft:item",
                 "name": own("tall_pampas_grass"),
-                "conditions": [{"condition": "minecraft:block_state_property", "block": own("tall_pampas_grass"), "properties": {"half": "lower"}}],
+                "condition": {"type": "minecraft:match_block", "blocks": own("tall_pampas_grass"), "state": {"half": "lower"}},
             }],
         }],
         "random_sequence": own("blocks/tall_pampas_grass"),
@@ -510,12 +510,11 @@ def gen_bear_and_meat(z: zipfile.ZipFile):
             "entries": [{
                 "type": "minecraft:item",
                 "name": own("raw_bear_meat"),
-                "functions": [
-                    {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}},
-                    {"function": "minecraft:furnace_smelt", "conditions": [
-                        {"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}
-                    ]},
-                    {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                "modifier": [
+                    {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}},
+                    {"type": "minecraft:furnace_smelt", "condition":
+                        {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:flags": {"is_on_fire": True}}}},
+                    {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
                      "count": {"type": "minecraft:uniform", "min": 0, "max": 1}},
                 ],
             }],
@@ -604,21 +603,9 @@ def gen_worldgen():
         })
 
     # Plant & bamboo features
-    write_json(os.path.join(fdir, "ck4_pampas_grass.json"), {
-        "type": "minecraft:random_patch",
-        "tries": 48, "xz_spread": 7, "y_spread": 3,
-        "feature": {
-            "feature": {"type": "minecraft:simple_block", "to_place": {"id": own("pampas_grass")}},
-            "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}}],
-        },
-    })
+    write_json(os.path.join(fdir, "ck4_pampas_grass.json"), {"type": "minecraft:simple_block", "to_place": {"id": own("pampas_grass")}})
     write_json(os.path.join(fdir, "ck4_tall_pampas_grass.json"), {
-        "type": "minecraft:random_patch",
-        "tries": 36, "xz_spread": 6, "y_spread": 3,
-        "feature": {
-            "feature": {"type": "minecraft:simple_block", "to_place": {"id": own("tall_pampas_grass"), "properties": {"half": "lower"}}},
-            "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}}],
-        },
+        "type": "minecraft:simple_block", "to_place": {"id": own("tall_pampas_grass"), "properties": {"half": "lower"}},
     })
     write_json(os.path.join(fdir, "ck4_dark_bamboo_stalk.json"), {
         "type": "minecraft:block_column",
@@ -640,6 +627,13 @@ def gen_worldgen():
     motion = {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}
     dry = {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}
 
+    def patch(tries, xz):
+        """Vanilla's grass patch: so many tries scattered round each spot, wherever there's air."""
+        def spread(n):
+            return {"type": "minecraft:trapezoid", "max": n, "min": -n, "plateau": 0}
+        return [{"type": "minecraft:count", "count": tries}, {"type": "minecraft:offset", "x": spread(xz), "y": spread(3), "z": spread(xz)},
+                {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}}]
+
     placed = {
         "ck4_fir_trees": (own("ck4_fir_tree"), [{"type": "minecraft:count", "count": 5}, sq, dry, motion, bm]),
         "ck4_fir_trees_sparse": (own("ck4_fir_tree"), [{"type": "minecraft:rarity_filter", "chance": 4}, sq, dry, motion, bm]),
@@ -648,8 +642,8 @@ def gen_worldgen():
         "ck4_forest_bushes": (own("ck4_forest_bush"), [{"type": "minecraft:count", "count": 2}, sq, dry, motion, bm]),
         "ck4_mossy_rocks": (own("ck4_mossy_rock"), [{"type": "minecraft:rarity_filter", "chance": 4}, sq, dry, motion, bm]),
         "ck4_fallen_logs": (own("ck4_fallen_log"), [{"type": "minecraft:rarity_filter", "chance": 5}, sq, dry, motion, bm]),
-        "ck4_pampas_dense": (own("ck4_pampas_grass"), [{"type": "minecraft:count", "count": 8}, sq, surf, bm]),
-        "ck4_tall_pampas_dense": (own("ck4_tall_pampas_grass"), [{"type": "minecraft:count", "count": 5}, sq, surf, bm]),
+        "ck4_pampas_dense": (own("ck4_pampas_grass"), [{"type": "minecraft:count", "count": 8}, sq, surf, bm] + patch(48, 7)),
+        "ck4_tall_pampas_dense": (own("ck4_tall_pampas_grass"), [{"type": "minecraft:count", "count": 5}, sq, surf, bm] + patch(36, 6)),
         "ck4_dark_bamboo_thicket": (own("ck4_dark_bamboo_stalk"), [
             {"type": "minecraft:count", "count": 28}, sq, dry, motion,
             {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:dirt", "offset": [0, -1, 0]}},
