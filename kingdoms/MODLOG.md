@@ -31351,3 +31351,21 @@ Andy's picks: "fix cold/snow on high ground, keep phantoms away" and tsunamis on
 Andy's pick: the same numbers of fish (40 along shores and rivers, 48 on the open sea), but new schools come in 24 to 40 blocks from
 you. The game put them down as far as 128 blocks off and most swam where no one saw them. Every mod's fish; the bigger swimmers
 (dolphins, sharks, whales) still come in from further out. `FishNearMixin`. Reason only. Built; not played.
+
+## 0.26.24 (2026-12-26): Whales pass by in spring and autumn (#4228)
+
+- **Whales on the move**: great whales cross the open sea twice a year, north in spring and south in autumn. Out on deep
+  water in those seasons a pod of three to five comes up from behind now and then, all of one kind, swims by blowing every
+  half minute or so, turns round shoals in its way, and goes on out of sight (`seas/WhalePods`, `GreatWhale#travels`).
+  Whales in the deeps are met as before all year.
+- For testing, as an operator out at sea: `/kingdom sea whales`.
+
+## 0.26.25 (2026-12-26): A dead whale on the sea floor feeds the sea (#4228)
+
+- **Whale falls**: a whale left to rot now sinks all the way to the bottom and lies there for three days, feeding crabs,
+  lobsters, eels, catsharks and dogfish, a little less of it each day, whether or not anyone is there. Then only its bones
+  are left: a spine, ribs standing up out of the sand and a skull, in real bone blocks (`whaling/WhaleFall`).
+- Whales die of old age too: now and then one lies on the deep floor near a player out at sea, fresh, half eaten or bones
+  already, never two within 480 blocks.
+- One stripped by a flenser still sinks out of sight as before. A whale on the bottom can't be flensed or worked by whalers.
+- For testing, as an operator out at sea: `/kingdom sea fall` and `/kingdom sea bones`.
