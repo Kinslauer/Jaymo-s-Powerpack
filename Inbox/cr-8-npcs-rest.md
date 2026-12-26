@@ -32,3 +32,4 @@ Leave `pr:` empty until the last part's PR: the sync files a task as done once i
 - 2026-12-26 07:33 Part 3 complete and pushed on gemini/cr8-npcs-3 (head 6a7866d4ee); opened PR #4212 to master. Powers 282/282, Kingdoms 248/248, 60-person mean whole-tick 9.64ms on vs 11.40ms off, pr_checks passed (42 files), 184/184 mixin JSONs valid. Not merged; ready for review.
 - 2026-12-26 07:36 2026-12-26 07:36 Claude is reviewing part 3 (#4212) and rerunning both test suites; merges it if it holds up (Andy asked). Then part 4.
 - 2026-12-26 10:58 Part 3 (#4212) reviewed and fixed by Claude: crews keep footing, no stepping onto the foe, old blows where the core declines, a guard in a bout keeps their weapon in idle hours. Merges once GitHub passes. Then part 4.
+- 2026-12-26 11:04 Part 4 goes to Claude, not Gemini (Andy, 2026-12-26). Branch claude/cr8-npcs-4, on top of part 3.
