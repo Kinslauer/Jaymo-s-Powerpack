@@ -1,6 +1,7 @@
 package com.jaymospowers.mortal.gravitas;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.brawl.Brawl;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
@@ -163,13 +165,17 @@ public final class GravitasActs {
 		}
 		Live live = LIVE.computeIfAbsent(user, u -> new Live());
 		long now = level.getGameTime();
-		if (now < live.ready[move.ordinal()] || live.holding != null) {
+		if (now < live.ready[move.ordinal()] || live.holding != null || ChargedPunch.winding(user)) {
+			return false;
+		}
+		if (Boulders.holding(user) && move != GravitasMove.GRAB && move != GravitasMove.DASH && move != GravitasMove.SUPER_SPEED) {
+			// (both hands are full of it)
 			return false;
 		}
 		boolean went = switch (move) {
 			case SONIC_PUNCH -> punch(level, user, strength);
 			case DASH -> dash(level, user, live, strength);
-			case GRAB -> grab(user);
+			case GRAB -> grab(user, strength);
 			case LETHAL_CHOP -> chop(level, user, strength);
 			case SUPER_SPEED -> speed(level, user, live, strength);
 			case THUNDERCLAP -> clap(level, user, strength);
@@ -185,6 +191,11 @@ public final class GravitasActs {
 			live.ready[move.ordinal()] = now + move.wait;
 		}
 		return went;
+	}
+
+	/** {@code move} can't be thrown again for {@code wait} ticks (a charged punch is Sonic Punch's key and takes up its wait). */
+	static void spent(LivingEntity user, GravitasMove move, int wait) {
+		LIVE.computeIfAbsent(user, u -> new Live()).ready[move.ordinal()] = user.level().getGameTime() + wait;
 	}
 
 	/** {@code user} let go of {@code move}'s key: a held move finishes. */
@@ -210,6 +221,7 @@ public final class GravitasActs {
 
 	/** {@code user} is gone, dead or stopped: everything they had running stops, Super Speed too. */
 	static void stop(LivingEntity user) {
+		ChargedPunch.stop(user);
 		Live live = LIVE.remove(user);
 		if (live != null && live.speed) {
 			unspeed(user);
@@ -341,15 +353,22 @@ public final class GravitasActs {
 	}
 
 	/** Grab and Carry: whoever is in front taken up in the arms ({@link Carry}); the key again throws them. A player's only. */
-	private static boolean grab(LivingEntity user) {
+	private static boolean grab(LivingEntity user, float strength) {
 		if (!(user instanceof ServerPlayer player)) {
 			return false;
+		}
+		if (Boulders.holding(player)) {
+			return Boulders.hurl(player, strength);
 		}
 		if (Carry.isCarrying(player)) {
 			return Carry.throwChosen(player);
 		}
 		LivingEntity target = aimed(player, 3.0);
-		if (target == null || !GravityWeight.liftable(target) || Carry.isCarried(target) || target.isPassenger() || target.isVehicle()
+		if (target == null) {
+			// (Andy's picks, 2026-12-26) nobody there, and the ground is: a piece of that
+			return Boulders.tear(player, strength);
+		}
+		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || target.isPassenger() || target.isVehicle()
 			|| !Carry.armsFree(player)) {
 			return false;
 		}
@@ -496,6 +515,7 @@ public final class GravitasActs {
 		if (landed) {
 			practised(clap.by(), GravitasMove.THUNDERCLAP, true);
 		}
+		returned(level, clap, middle, wide, near, far);
 		// the ground along the wave tears up
 		AirFx.shockwave(level, middle.add(0.0, -0.4, 0.0), (float)(wide * 0.6));
 		BlockState ground = Spectacle.ground(level, middle);
@@ -520,6 +540,34 @@ public final class GravitasActs {
 		}
 		level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.7F);
 		return true;
+	}
+
+	/** Whatever is flying in through the wave (arrows, javelins, rocks, boulders) goes back at whoever sent it, and is theirs who clapped. */
+	private static void returned(ServerLevel level, Clap clap, Vec3 middle, double wide, double near, double far) {
+		LivingEntity by = clap.by();
+		for (Entity shot : level.getEntitiesOfClass(Entity.class, new AABB(middle, middle).inflate(wide + 1.0), e -> e instanceof Projectile || e instanceof BlockCluster chunk && chunk.flying())) {
+			Entity sender = shot instanceof Projectile projectile ? projectile.getOwner() : ((BlockCluster)shot).thrower();
+			Vec3 motion = shot.getDeltaMovement(), to = shot.position().subtract(clap.from());
+			double along = to.dot(clap.way());
+			if (sender == by || motion.lengthSqr() < 0.04 || along < near - 1.5 || along > far + 1.5 || sender instanceof LivingEntity living && spares(by, living)) {
+				continue;
+			}
+			double speed = Math.max(1.0, motion.length() * 1.2);
+			Vec3 back = sender == null || !sender.isAlive() ? motion.scale(-speed / motion.length())
+				: sender.getBoundingBox().getCenter().add(0.0, sender.distanceTo(shot) * 0.02, 0.0).subtract(shot.position()).normalize().scale(speed);
+			if (shot instanceof Projectile projectile) {
+				projectile.setOwner(by);
+			}
+			shot.setDeltaMovement(back);
+			shot.syncVelocity = true;
+			shot.needsSync = true;
+			if (shot instanceof BlockCluster chunk) {
+				chunk.launch(by);
+			}
+			AirFx.ring(level, shot.position(), back, 0.8F);
+			level.playSound(null, shot.getX(), shot.getY(), shot.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1.3F);
+			practised(by, GravitasMove.THUNDERCLAP, true);
+		}
 	}
 
 	/** Barrage, held: a punch every few ticks at whoever is just ahead. */
@@ -690,7 +738,7 @@ public final class GravitasActs {
 	}
 
 	/** Who stands in a cone from {@code eye} along {@code way}: Viltrumite's shape, its tip a little behind the eye. */
-	private static List<LivingEntity> cone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, double scale) {
+	static List<LivingEntity> cone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, double scale) {
 		Vec3 tip = eye.subtract(way.scale(2.0));
 		double inner = scale, close = Math.cos(Math.toRadians(45.0));
 		List<LivingEntity> out = new ArrayList<>();
@@ -707,7 +755,7 @@ public final class GravitasActs {
 	}
 
 	/** The blocks in a narrow cone ahead break, the soft ones always. */
-	private static void breakCone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, float strength) {
+	static void breakCone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, float strength) {
 		if (!mayBreak(level, user)) {
 			return;
 		}
@@ -744,12 +792,12 @@ public final class GravitasActs {
 	}
 
 	/** Whether {@code user}'s moves break blocks at all: a player's do; one of the Solmeri's only with {@code mobGriefing} on. */
-	private static boolean mayBreak(ServerLevel level, LivingEntity user) {
+	static boolean mayBreak(ServerLevel level, LivingEntity user) {
 		return user instanceof ServerPlayer || level.getGameRules().get(GameRules.MOB_GRIEFING);
 	}
 
-	/** Breaks the block at {@code pos} if it may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
-	private static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+	/** Whether the block at {@code pos} may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
+	static boolean canBreak(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
 		BlockState state = level.getBlockState(pos);
 		if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.getCollisionShape(level, pos).isEmpty()) {
 			return false;
@@ -758,15 +806,21 @@ public final class GravitasActs {
 		if (hard < 0.0F || hard > HARDEST * strength && !SoftBreak.soft(state)) {
 			return false;
 		}
-		if (user instanceof ServerPlayer player && !BreakCheck.mayBreak(player, level, pos, state)) {
+		return !(user instanceof ServerPlayer player) || BreakCheck.mayBreak(player, level, pos, state);
+	}
+
+	/** Breaks the block at {@code pos} if it may go ({@link #canBreak}). */
+	static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+		if (!canBreak(level, user, pos, strength)) {
 			return false;
 		}
+		BlockState state = level.getBlockState(pos);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.1);
 		return level.destroyBlock(pos, level.getRandom().nextFloat() < 0.25F, user);
 	}
 
 	/** The top solid block at or under {@code pos} (a step up or three down), with air over it. */
-	private static @Nullable BlockPos surface(ServerLevel level, BlockPos pos) {
+	static @Nullable BlockPos surface(ServerLevel level, BlockPos pos) {
 		for (int dy = 1; dy >= -3; dy--) {
 			BlockPos at = pos.above(dy);
 			if (!level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
@@ -806,7 +860,7 @@ public final class GravitasActs {
 	}
 
 	/** Facing, flat. */
-	private static Vec3 forward(LivingEntity user) {
+	static Vec3 forward(LivingEntity user) {
 		float yaw = user.getYRot() * Mth.DEG_TO_RAD;
 		return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 	}
@@ -820,7 +874,7 @@ public final class GravitasActs {
 		user.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
-	private static void practised(LivingEntity user, GravitasMove move, boolean landed) {
+	static void practised(LivingEntity user, GravitasMove move, boolean landed) {
 		if (user instanceof ServerPlayer player) {
 			GravitasKit.practised(player, move, landed);
 		}

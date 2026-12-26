@@ -151,6 +151,8 @@ public final class GravitasKit {
 		final long[] landed = new long[GravitasMove.all().length];
 		/** The slot each ability key went down on, so a release finds it though Sneak is let go first. */
 		final int[] down = {-1, -1, -1, -1};
+		/** The key a charged punch is held on, or -1. */
+		int punch = -1;
 
 		Pace() {
 			java.util.Arrays.fill(this.landed, Long.MIN_VALUE);
@@ -164,6 +166,9 @@ public final class GravitasKit {
 
 	public static void init() {
 		GravitasActs.init();
+		ChargedPunch.init();
+		Pursuit.init();
+		Boulders.init();
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
@@ -242,6 +247,11 @@ public final class GravitasKit {
 		if (!down) {
 			int slot = pace.down[k];
 			pace.down[k] = -1;
+			if (pace.punch == k) {
+				pace.punch = -1;
+				punchLetGo(level, player, pace);
+				return;
+			}
 			LodeMove lode = of(player).lode(slot);
 			if (lode != null && lode.held) {
 				Lodestones.key(player, lode, false);
@@ -289,12 +299,32 @@ public final class GravitasKit {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (move == GravitasMove.SONIC_PUNCH && ChargedPunch.start(level, player, kit.strength(move) * grown(player))) {
+			// (Andy's picks, 2026-12-26) held, its key draws the arm back: nothing goes until it is let go
+			pace.punch = k;
+			return;
+		}
 		if (GravitasActs.use(level, player, move, kit.strength(move) * grown(player))) {
 			if (move != GravitasMove.SUPER_SPEED) {
 				player.sendOverlayMessage(name(move).copy().withStyle(ChatFormatting.GOLD));
 			}
 			used(player, pace, level.getGameTime());
 		}
+	}
+
+	/** Sonic Punch's key let go: the quick one if it was only tapped, else the punch as far as it was drawn back. */
+	private static void punchLetGo(ServerLevel level, ServerPlayer player, Pace pace) {
+		if (!ChargedPunch.winding(player)) {
+			return;
+		}
+		boolean charged = ChargedPunch.release(level, player);
+		if (!charged && !GravitasActs.use(level, player, GravitasMove.SONIC_PUNCH, strength(player, GravitasMove.SONIC_PUNCH))) {
+			return;
+		}
+		ChargedPunch.Wind wind = player.getAttached(ChargedPunch.WIND);
+		player.sendOverlayMessage((!charged ? name(GravitasMove.SONIC_PUNCH).copy() : wind != null && wind.stage() == 2 ? Component.translatable("gravitas.jaymospowers.seacarver")
+			: Component.translatable("gravitas.jaymospowers.charged_punch")).withStyle(ChatFormatting.GOLD));
+		used(player, pace, level.getGameTime());
 	}
 
 	public static Component name(GravitasMove move) {
