@@ -161,7 +161,7 @@ public final class Strings {
 		List<Integer> converted = convert(style, old);
 		save(player, style, converted);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.within.converted", weapon.getHoverName()));
-		if (old.stream().limit(PLACES).anyMatch(pick -> pick >= 0x20000000 && LegacyLinks.key(pick) == NONE)) {
+		if (old.stream().limit(PLACES).anyMatch(pick -> pick < NONE || pick >= 0x20000000 && LegacyLinks.key(pick) == NONE)) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.within.unmapped"));
 		}
 		return converted;

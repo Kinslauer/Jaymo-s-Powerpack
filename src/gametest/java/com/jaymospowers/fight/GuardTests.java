@@ -548,6 +548,69 @@ public final class GuardTests {
 	}
 
 	@GameTest
+	public void aTakenPracticeWeaponIsNeverReal(final GameTestHelper helper) {
+		floor(helper);
+		var level = helper.getLevel();
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		ItemStack own = stack(Style.SWORD);
+		shadow.setItemInHand(InteractionHand.MAIN_HAND, own);
+		check(helper, !own.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "the stack handed over is left alone");
+		// as a spell that knows nothing of the figure does it: copied, the hand emptied, spawned from it or from the caster
+		ItemStack taken = shadow.getMainHandItem().copy();
+		check(helper, !taken.isEmpty(), "the figure holds it");
+		shadow.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		shadow.spawnAtLocation(level, taken);
+		dummy(helper).spawnAtLocation(level, taken.copy());
+		var near = shadow.getBoundingBox().inflate(3);
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near, item -> !item.getItem().isEmpty()).isEmpty(),
+			"no practice weapon to pick up");
+		shadow.spawnAtLocation(level, own);
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near, item -> !item.getItem().isEmpty()).size() == 1,
+			"a real one still drops");
+		level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near).forEach(net.minecraft.world.entity.Entity::discard);
+		shadow.finish();
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aPracticeFigureWalksIntoReach(final GameTestHelper helper) {
+		floor(helper);
+		// the far corner of a block, where a path ends too far off for a dagger
+		ServerPlayer player = fighter(helper, new Vec3(4.85, 1, 1.15), 0, stack(Style.SWORD));
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 6.5), EntitySpawnReason.MOB_SUMMONED);
+		shadow.setItemInHand(InteractionHand.MAIN_HAND, stack(Style.DAGGER));
+		double stop = shadow.stoppingDistance();
+		helper.onEachTick(() -> {
+			if (!shadow.isRemoved() && shadow.distanceToSqr(player) > stop * stop) {
+				com.jaymospowers.core.within.WithinPractice.approach(shadow, player);
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, shadow.distanceToSqr(player) <= stop * stop, "still %s off, reach %s", Math.sqrt(shadow.distanceToSqr(player)), stop);
+			shadow.finish();
+		});
+	}
+
+	@GameTest
+	public void aFinisherThatThrowsEndsTheirStroke(final GameTestHelper helper) {
+		floor(helper);
+		for (boolean strong : new boolean[] {true, false}) {
+			ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+			ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+			// Strength is Might here: 25 a level, and a throw takes a lead of 40
+			a.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 200, strong ? 3 : 0));
+			Swing.press(a);
+			Swing.press(b);
+			Swing.of(a).beat = 4;
+			Stagger.hit(Swing.of(a), b, com.jaymospowers.core.LimbBoxes.TORSO);
+			check(helper, Swing.busy(b) != strong, "only a thrown foe loses the stroke at once (strong %s)", strong);
+			check(helper, Stagger.reeling(b), "either way the blow staggers (strong %s)", strong);
+			done(helper, a, b);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void replacementDoesNotInheritCombatTimers(final GameTestHelper helper) {
 		floor(helper);
 		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));

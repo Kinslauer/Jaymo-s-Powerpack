@@ -29,12 +29,15 @@ final class Stagger {
 		if (!body.isAlive()) {
 			return;
 		}
-		if (swing.beat == 4 && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner)) {
+		boolean thrown = swing.beat == 4 && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner);
+		if (thrown) {
+			// Their own stroke and guard end here. The reel below still follows, as a held body may refuse the throw.
 			Tripped.clear(body);
-			return;
+			Guard.drop(body);
+			Swing.cut(body);
 		}
 		if (Posture.broken(body)) {
-			if (Unparryable.heavy(swing) && limp(body, swing.owner)) {
+			if (!thrown && Unparryable.heavy(swing) && limp(body, swing.owner)) {
 				Tripped.clear(body);
 			}
 			return;

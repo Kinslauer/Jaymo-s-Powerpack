@@ -254,15 +254,15 @@ public final class Dismember {
 		/** A Verdant: its open stumps beat till the limbs grow back. */
 		boolean verdant;
 	}
-	/** (0.20.61) A Rubber-folk cut in half â†’ the game time their swallow must come by ({@link #SPLIT_TICKS}). */
+	/** (0.20.61) A Rubber-folk cut in half → the game time their swallow must come by ({@link #SPLIT_TICKS}). */
 	private static final Map<LivingEntity, Long> SPLIT = new java.util.WeakHashMap<>();
-	/** (0.20.95) Cut in half and not yet dead: the creature â†’ the game time it bleeds out, and who cut it. */
+	/** (0.20.95) Cut in half and not yet dead: the creature → the game time it bleeds out, and who cut it. */
 	private static final Map<LivingEntity, Object[]> HALVED = new java.util.WeakHashMap<>();
-	/** A player split head to toe ({@link #splitHeadToToe}) â†’ the parts they'd lost before it (all they come back without). */
+	/** A player split head to toe ({@link #splitHeadToToe}) → the parts they'd lost before it (all they come back without). */
 	private static final Map<java.util.UUID, Integer> SPLIT_BEFORE = new HashMap<>();
 	/** Bodies that have spilled their guts already ({@link #spillGuts}): once a body. */
 	private static final Set<LivingEntity> SPILLED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
-	/** Split head to toe by a blow that didn't kill: the body â†’ who split it, ended on the next tick. */
+	/** Split head to toe by a blow that didn't kill: the body → who split it, ended on the next tick. */
 	private static final Map<LivingEntity, LivingEntity> SPLIT_DEATHS = new java.util.WeakHashMap<>();
 	/** Players missing an arm (their hand is kept empty). */
 	private static final List<ServerPlayer> ONE_ARMED = new ArrayList<>();

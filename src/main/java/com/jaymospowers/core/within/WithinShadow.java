@@ -22,6 +22,25 @@ public class WithinShadow extends PathfinderMob {
 		this.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0);
 	}
 
+	private static final String PRACTICE = "jaymospowers.practice";
+
+	/** Whether {@code stack} is a practice copy: whatever takes one off a figure, it never lies in the world ({@link WithinPractice}). */
+	static boolean practice(net.minecraft.world.item.ItemStack stack) {
+		var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+		return data != null && data.copyTag().getBooleanOr(PRACTICE, false);
+	}
+
+	/** Anything a figure holds or wears is a marked copy, so no spell or perk that takes it leaves a real one. */
+	@Override
+	public void setItemSlot(net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
+		if (!stack.isEmpty() && !practice(stack)) {
+			stack = stack.copy();
+			net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack,
+				tag -> tag.putBoolean(PRACTICE, true));
+		}
+		super.setItemSlot(slot, stack);
+	}
+
 	private float practiceDamage;
 	int facingTicks;
 

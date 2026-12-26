@@ -7,4 +7,5 @@
 - Back keeps full speed. Spear and rapier side keys cut. A decisive Might advantage lets the finisher throw a foe limp with ragdolls enabled. Winning a clash multiplies the stroke bonus. A parried fighter can guard throughout recoil, while attack and dodge wait out the short lock.
 - Practice figures score against health and absorption after mitigation without taking real health or wounding the player. Defeat and disarm dismiss them with no weapon or corpse. Visitors leave the host's display alone. The rack needs both strings and the Within editor enabled.
 - Old rows sharing a style stay saved. The first matched row is active. Z Fighter and Xenoform links convert to key taps, and unmatched links get a warning.
+- Old charged Z Fighter techniques become a plain V tap, which throws a Ki Blast unless you sneak. Back doesn't switch the lead foot. Old tail moves in a string fall back to the weapon stroke, with the warning.
 - Not played. Rack layout, repeated strokes in first person, power interactions and the sparring figures still need a play check.

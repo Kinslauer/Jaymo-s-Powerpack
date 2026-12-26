@@ -7,6 +7,7 @@ import com.jaymospowers.fight.Swing;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,10 +24,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,13 +57,18 @@ public final class WithinPractice {
 					return false;
 				}
 				// Score against a separate pool. Calling hurtArmor or applying the hit would leave real wear and wounds.
-				float armoured = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(player, damage, source,
+				float armoured = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(player, unshielded(player, source, damage), source,
 					player.getArmorValue(), (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
 				float resisted = ((Mitigation) player).jaymospowers$practiceDamage(source, armoured);
 				shadow.score(player, com.jaymospowers.core.wounds.PlayerToughness.felt(player, source, resisted));
 				return false;
 			}
 			return true;
+		});
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof ItemEntity item && WithinShadow.practice(item.getItem())) {
+				item.setItem(ItemStack.EMPTY); // (an empty one goes on its next tick, and nobody can pick it up)
+			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((target, source, damage) -> {
 			if (target instanceof WithinShadow shadow) {
@@ -85,6 +95,28 @@ public final class WithinPractice {
 			}
 			return InteractionResult.PASS;
 		});
+	}
+
+	/** What a raised shield lets through, worked out as {@code applyItemBlocking} does but with no wear on the shield. */
+	private static float unshielded(ServerPlayer player, DamageSource source, float damage) {
+		ItemStack shield = player.getItemBlockingWith();
+		BlocksAttacks blocks = shield == null ? null : shield.get(DataComponents.BLOCKS_ATTACKS);
+		Vec3 from = source.getSourcePosition();
+		if (blocks == null || from == null || blocks.bypassedBy().map(types -> types.contains(source.typeHolder())).orElse(false)) {
+			return damage;
+		}
+		Vec3 to = from.subtract(player.position()).multiply(1, 0, 1).normalize();
+		double angle = Math.acos(Math.clamp(to.dot(Vec3.directionFromRotation(0, player.getYHeadRot())), -1, 1));
+		return Math.max(0, damage - blocks.resolveBlockedDamage(source, damage, angle));
+	}
+
+	/** One step nearer {@code player}: by path, then straight at them, since a path ends a block short of a dagger's reach. */
+	public static void approach(WithinShadow shadow, ServerPlayer player) {
+		if (shadow.getNavigation().isDone() && shadow.distanceToSqr(player) < 3 * 3) {
+			shadow.getMoveControl().setWantedPosition(player.getX(), player.getY(), player.getZ(), 1);
+		} else if (shadow.tickCount % 5 == 0) {
+			shadow.getNavigation().moveTo(player, 1);
+		}
 	}
 
 	static void spar(ServerPlayer player, ItemStack weapon) {
@@ -146,9 +178,11 @@ public final class WithinPractice {
 				if (++shadow.facingTicks >= 3) {
 					Swing.practice(shadow, player);
 				}
-			} else if (entry.getKey().pad() < 0 && shadow.tickCount % 5 == 0) {
+			} else {
 				shadow.facingTicks = 0;
-				shadow.getNavigation().moveTo(player, 1);
+				if (entry.getKey().pad() < 0) {
+					approach(shadow, player);
+				}
 			}
 			return false;
 		});

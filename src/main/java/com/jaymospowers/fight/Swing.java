@@ -496,7 +496,7 @@ public final class Swing {
 		}
 		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
 		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil, this.running, this.parried && FightModules.RIPOSTE_CHAINS);
+			this.recoil, this.running, this.parried);
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, phase);
 		}

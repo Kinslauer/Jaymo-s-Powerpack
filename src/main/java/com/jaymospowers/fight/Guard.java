@@ -329,7 +329,7 @@ public final class Guard {
 		swing.struck.add(this.owner);
 		float power = BladeSweep.power(swing);
 		met(swing.owner, at, parry, power, heavy);
-		swing.recover(true, parry);
+		swing.recover(true, parry && FightModules.RIPOSTE_CHAINS);
 		if (parry) {
 			reel(swing.owner);
 		}
@@ -363,7 +363,7 @@ public final class Guard {
 				this.owner.syncVelocity = true;
 			}
 			ItemStack weapon = this.owner.getMainHandItem();
-			if (weapon.isDamageableItem()) {
+			if (weapon.isDamageableItem() && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
 				weapon.hurtAndBreak(1 + (int) (power / 6.0F), this.owner, InteractionHand.MAIN_HAND);
 			}
 		}
