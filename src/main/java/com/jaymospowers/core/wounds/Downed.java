@@ -1074,6 +1074,10 @@ public final class Downed {
 	}
 
 	private static void goDown(ServerLevel level, LivingEntity entity, @Nullable DamageSource source, boolean keepHealth, boolean dropArms) {
+		if (entity instanceof com.jaymospowers.core.within.WithinShadow shadow) {
+			shadow.finish();
+			return;
+		}
 		// ((0.19.32) a machine never crawls: it shorts out where it fell, Malfunction)
 		// (a zombie always drags itself on: all it wants is to get at you, DownedCrawl)
 		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity) && (DownedCrawl.brainless(entity)
@@ -1396,6 +1400,10 @@ public final class Downed {
 	/** Knocked out with an optional impact position {@code from} so an NPC ragdolls away from the blow. */
 	public static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms,
 		net.minecraft.world.phys.@Nullable Vec3 from) {
+		if (entity instanceof com.jaymospowers.core.within.WithinShadow shadow) {
+			shadow.finish();
+			return true;
+		}
 		// (one tended where they were taken comes round on their feet, not still down: TakenCare)
 		boolean was = isDowned(entity) && !TakenCare.takeStandUp(entity);
 		if (!isDowned(entity) && !downable(entity) && !(anyBody && stunnable(entity))) {

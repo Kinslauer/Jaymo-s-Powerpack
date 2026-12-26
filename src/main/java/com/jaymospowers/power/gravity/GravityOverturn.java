@@ -192,6 +192,9 @@ public final class GravityOverturn {
 		if (held.isEmpty()) {
 			return;
 		}
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(target)) {
+			return;
+		}
 		target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		ItemEntity item = target.spawnAtLocation(level, held, (float)target.getBbHeight() * 0.5F);
 		if (item != null) {

@@ -36,6 +36,12 @@ public final class FightModules {
 	public static final boolean GUARD_COST = on("guard_cost", "Spend feathers on blocks, never on parries");
 	public static final boolean HEAVIES = on("heavies", "Heavy blows strain guards and require a precise parry");
 	public static final boolean UNBLOCKABLE = on("unblockable", "Violet attacks must be parried or dodged");
+	public static final boolean STRINGS = on("strings", "Four strokes with a fourth-place finisher");
+	public static final boolean STEERING = on("steering", "Choose a stroke with the movement keys");
+	public static final boolean SPRINT_ATTACKS = on("sprint_attacks", "Running openers carry through the first stroke");
+	public static final boolean RIPOSTE_CHAINS = on("riposte_chains", "Parry an answering blow to continue the exchange");
+	public static final boolean ABILITY_LINKS = on("ability_links", "Trigger the power key linked to a stroke");
+	public static final boolean WITHIN_EDITOR = on("within_editor", "Set weapon strings and spar at the Within rack");
 	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 

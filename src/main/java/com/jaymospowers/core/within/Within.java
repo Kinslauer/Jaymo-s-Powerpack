@@ -177,6 +177,9 @@ public final class Within {
 	}
 
 	public static void init() {
+		WithinRack.init();
+		WithinEditor.init();
+		WithinPractice.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> ask(ctx.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Within::tick);
@@ -344,6 +347,14 @@ public final class Within {
 	public static void build(ServerLevel within, int realm) {
 		BlockPos c = centre(realm);
 		within.getChunk(c.getX() >> 4, c.getZ() >> 4);
+		if (WithinEditor.enabled()) {
+			if (!WithinRack.built(within, realm)) {
+				WithinRack.build(within, realm);
+			}
+			for (int i = 0; i < DUMMY_SPOTS.length; i++) {
+				set(within, dummySpot(realm, i).below(), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+			}
+		}
 		if (!within.getBlockState(c).is(ZFighterSites.CHAMBER_DOOR)) {
 			for (int dx = -4; dx <= 4; dx++) {
 				for (int dz = -4; dz <= 4; dz++) {
@@ -368,6 +379,9 @@ public final class Within {
 	 */
 	public static Vec3 arrive(ServerPlayer player, ServerLevel within, int realm, boolean visitor) {
 		build(within, realm);
+		if (!visitor && WithinEditor.enabled()) {
+			WithinRack.fill(within, realm, player);
+		}
 		BlockPos c = centre(realm);
 		Vec3 at = new Vec3(c.getX() + (visitor ? 2.5 : 0.5), FLOOR, c.getZ() + 2.5);
 		if (player.isPassenger()) {
@@ -414,6 +428,9 @@ public final class Within {
 		solidify(from, seat);
 		Meditate.standUp(player);
 		Vec3 at = arrive(player, within, realm, host != null);
+		if (WithinEditor.enabled()) {
+			player.sendSystemMessage(Component.translatable("message.jaymospowers.within.practice"));
+		}
 		within.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		within.playSound(null, at.x, at.y, at.z, com.jaymospowers.core.RetroSounds.WITHIN_ARRIVE, SoundSource.PLAYERS, 0.5F, 1.0F);
 		player.sendOverlayMessage(Component.translatable(host != null ? "message.jaymospowers.within.join" : "message.jaymospowers.within.enter",

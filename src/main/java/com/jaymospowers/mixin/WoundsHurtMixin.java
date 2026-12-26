@@ -14,7 +14,15 @@ import org.spongepowered.asm.mixin.injection.At;
  * left is what the parts' hearts come to ({@link Wounds#takeHit}). Players take theirs in {@link WoundsPlayerHurtMixin}.
  */
 @Mixin(LivingEntity.class)
-abstract class WoundsHurtMixin {
+abstract class WoundsHurtMixin implements com.jaymospowers.core.within.WithinPractice.Mitigation {
+	@org.spongepowered.asm.mixin.Shadow
+	protected abstract float getDamageAfterMagicAbsorb(DamageSource source, float amount);
+
+	@Override
+	public float jaymospowers$practiceDamage(DamageSource source, float amount) {
+		return getDamageAfterMagicAbsorb(source, amount);
+	}
+
 	@WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
 	private void jaymospowers$woundsFirst(LivingEntity self, float health, Operation<Void> original, @Local(argsOnly = true) DamageSource source) {
 		original.call(self, Wounds.takeHit(self, source, self.getHealth() - health, health));

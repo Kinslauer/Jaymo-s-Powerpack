@@ -67,11 +67,16 @@ public final class Swing {
 	@Nullable Move move;
 	int start;
 	boolean queued;
+	int queuedDirection = Strings.NONE;
+	int beat, riposteDepth;
+	java.util.@Nullable UUID answerTo;
+	boolean running;
+	int linked = -1;
 	boolean sounded;
 	boolean landed;
 	boolean lifted;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
-	boolean recoil;
+	boolean recoil, parried, fullPace;
 	/** The blow's share: 1, or more for one that won a clash. */
 	float bonus = 1.0F;
 	ItemStack weapon = ItemStack.EMPTY;
@@ -95,7 +100,7 @@ public final class Swing {
 		PayloadTypeRegistry.serverboundPlay().register(Press.TYPE, Press.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Phase.TYPE, Phase.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player(), payload.direction()));
 		Contact.init();
 		Guard.init();
 		ServerTickEvents.END_SERVER_TICK.register(Swing::tickAll);
@@ -124,9 +129,35 @@ public final class Swing {
 		return LIVE.get(entity);
 	}
 
+	/** Practice partners use the same clip clock, buffered follow-ups and interruptions as a player. */
+	public static void practice(com.jaymospowers.core.within.WithinShadow shadow, ServerPlayer opponent) {
+		Style style = Style.of(shadow.getMainHandItem());
+		if (style == null || busy(shadow) || Stagger.reeling(shadow) || Ripostes.locked(shadow)) {
+			return;
+		}
+		Swing swing = LIVE.computeIfAbsent(shadow, Swing::new);
+		if (!FightModules.STRINGS) {
+			swing.begin(style.moves[0]);
+			return;
+		}
+		swing.practiceRow = Strings.row(opponent, style, shadow.getMainHandItem());
+		swing.ground(swing.practiceMove(style, 1), 1, Strings.NONE);
+	}
+
+	private List<Integer> practiceRow = List.of();
+
+	private Move practiceMove(Style style, int number) {
+		int pick = this.practiceRow.get(Strings.place(number, Strings.NONE));
+		return style.moves[pick < 0 ? (number == 4 ? style.moves.length - 1 : (number - 1) % style.moves.length) : pick];
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
-		if (!ready(player) || Guard.attack(player)) {
+		press(player, Strings.NONE);
+	}
+
+	static void press(ServerPlayer player, int direction) {
+		if (!ready(player) || Ripostes.locked(player) || Guard.attack(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
@@ -138,11 +169,11 @@ public final class Swing {
 			swing.stop(); // (another weapon in the hand since)
 		}
 		int elapsed = player.tickCount - swing.start;
-		Move next = swing.move == null ? null : style.after(swing.move);
+		Move next = swing.follow(direction);
 		switch (swing.state) {
 			case IDLE -> {
 				Move air = AirFight.pickPress(player, style);
-				swing.begin(air != null ? air : style.moves[0]);
+				swing.open(style, air, direction);
 			}
 			case ATTACK -> {
 				if (FightModules.BUFFER && !swing.recoil && swing.move != null && swing.move != style.plunge
@@ -152,12 +183,13 @@ public final class Swing {
 							&& !player.onGround() && AirFight.canFollow(player)
 							&& (FightModules.airSlashOn() || FightModules.plungeOn())) {
 						swing.queued = true;
+						swing.queuedDirection = direction;
 					}
 				}
 			}
 			case RECOVERY -> {
 				if (next != null && !swing.recoil && elapsed < CHAIN) {
-					swing.begin(next);
+					swing.continueWith(next, direction);
 				} else if (!swing.recoil && elapsed < CHAIN && !player.onGround() && AirFight.canFollow(player)
 					&& (style.isAerial(swing.move) || swing.move == style.rising)) {
 					boolean crouch = player.isShiftKeyDown() || player.isCrouching();
@@ -168,16 +200,73 @@ public final class Swing {
 					}
 				} else if (swing.move != null && swing.move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, swing.move.recovery() * 3 / 5)) {
 					Move air = AirFight.pickPress(player, style);
-					swing.begin(air != null ? air : style.moves[0]);
+					swing.open(style, air, direction);
 				}
 			}
 		}
 	}
 
+	private void open(Style style, @Nullable Move air, int direction) {
+		if (air != null) {
+			begin(air);
+			return;
+		}
+		boolean sprint = Strings.sprint(this.owner);
+		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, 1, direction) : style.moves[0];
+		ground(opener, 1, direction, sprint);
+		if (sprint) {
+			this.bonus *= 1.25F;
+		}
+	}
+
+	private @Nullable Move follow(int direction) {
+		if (this.move == null || this.recoil) {
+			return null;
+		}
+		if (this.beat == 0) {
+			return this.style.after(this.move);
+		}
+		if (!this.practiceRow.isEmpty() && this.beat < 4) {
+			return practiceMove(this.style, this.beat + 1);
+		}
+		return this.beat < 4 ? Strings.choose(this.owner, this.style, this.beat + 1, direction) : null;
+	}
+
+	private void continueWith(Move next, int direction) {
+		if (this.beat == 0) {
+			begin(next);
+		} else {
+			ground(next, this.beat + 1, direction);
+		}
+	}
+
+	private void ground(Move next, int number, int direction) {
+		ground(next, number, direction, false);
+	}
+
+	private void ground(Move next, int number, int direction, boolean sprint) {
+		begin(next, sprint);
+		if (FightModules.STRINGS) {
+			this.beat = number;
+			Strings.start(this, direction);
+			this.queued = !this.practiceRow.isEmpty() && number < 4;
+		}
+	}
+
 	void begin(Move next) {
+		begin(next, false);
+	}
+
+	private void begin(Move next, boolean sprint) {
+		this.beat = 0;
+		this.fullPace = false;
+		this.running = sprint;
+		this.linked = -1;
+		Ripostes.take(this);
 		this.move = next;
 		this.state = State.ATTACK;
-		this.start = this.owner.tickCount;
+		// A riposte picks up the very same clip closer to contact. Phase sends that offset to every viewer.
+		this.start = this.owner.tickCount - (this.riposteDepth > 0 ? Math.max(0, next.liveFrom() - 8) : 0);
 		this.weapon = this.owner.getMainHandItem();
 		Style style = Style.of(this.weapon);
 		this.style = style == null ? Style.SWORD : style;
@@ -186,6 +275,7 @@ public final class Swing {
 		this.sounded = false;
 		this.landed = false;
 		this.lifted = false;
+		this.parried = false;
 		this.recoil = false;
 		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
 		this.struck.clear();
@@ -196,6 +286,15 @@ public final class Swing {
 
 	/** Out of the stroke into its recovery, jolted ({@code recoil}: a wall, or a clash lost) or not. */
 	void recover(boolean recoil) {
+		recover(recoil, false);
+	}
+
+	void recover(boolean recoil, boolean parried) {
+		this.parried = parried;
+		if (recoil) {
+			this.beat = 0;
+		}
+		this.running = false;
 		this.state = State.RECOVERY;
 		this.start = this.owner.tickCount;
 		this.queued = false;
@@ -205,9 +304,12 @@ public final class Swing {
 	}
 
 	void stop() {
+		this.beat = 0;
+		this.running = false;
 		this.state = State.IDLE;
 		this.move = null;
 		this.queued = false;
+		this.parried = false;
 		this.recoil = false;
 		this.last = null;
 		this.weapon = ItemStack.EMPTY;
@@ -271,12 +373,27 @@ public final class Swing {
 		if (this.state == State.IDLE || this.move == null) {
 			return;
 		}
+		if (!this.practiceRow.isEmpty() && Stagger.reeling(this.owner)) {
+			stop();
+			return;
+		}
 		if (this.owner instanceof Player player && (!ready(player) || player.getMainHandItem() != this.weapon) && this.state == State.ATTACK) {
 			stop();
 			return;
 		}
 		int elapsed = this.owner.tickCount - this.start;
 		if (this.state == State.ATTACK) {
+			if (this.running && elapsed == 6) {
+				this.owner.setSprinting(false);
+			}
+			if (this.linked >= 0 && elapsed >= this.move.liveFrom()) {
+				int key = this.linked;
+				this.linked = -1;
+				Strings.fire(this.owner, key);
+				if (this.state != State.ATTACK) {
+					return;
+				}
+			}
 			if (this.move == this.style.plunge) {
 				AirFight.tickPlunge(this);
 				return;
@@ -288,9 +405,9 @@ public final class Swing {
 				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, pitch - 0.1F);
 			}
 			if (elapsed >= this.move.duration()) {
-				Move next = this.queued ? this.style.after(this.move) : null;
+				Move next = this.queued ? follow(this.queuedDirection) : null;
 				if (next != null) {
-					begin(next);
+					continueWith(next, this.queuedDirection);
 				} else if (this.queued && this.owner instanceof ServerPlayer p && !p.onGround() && AirFight.canFollow(p)) {
 					boolean crouch = p.isShiftKeyDown() || p.isCrouching();
 					if (this.move == this.style.aerial && FightModules.airSlashOn()) {
@@ -314,7 +431,7 @@ public final class Swing {
 				return;
 			}
 			if (elapsed < this.move.liveFrom()) {
-				pace(WINDUP_PACE);
+				pace(this.running && elapsed < 6 ? 1.0 : WINDUP_PACE);
 			} else if (this.move.live(elapsed)) {
 				pace(LIVE_PACE);
 			} else {
@@ -331,6 +448,9 @@ public final class Swing {
 
 	/** The fighter's speed while it swings ({@code share} of its own; 1 lets it go). */
 	private void pace(double share) {
+		if (this.fullPace) {
+			share = 1.0;
+		}
 		share = 1.0 - (1.0 - share) * this.style.drag;
 		AttributeInstance speed = this.owner.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null) {
@@ -359,6 +479,9 @@ public final class Swing {
 			return;
 		}
 		clip.sample(tick, this.pose);
+		if (this.running) {
+			Strings.runningPose(this.pose, tick);
+		}
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
@@ -373,7 +496,7 @@ public final class Swing {
 		}
 		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
 		Phase phase = new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil);
+			this.recoil, this.running, this.parried);
 		for (ServerPlayer viewer : PlayerLookup.tracking(this.owner)) {
 			ServerPlayNetworking.send(viewer, phase);
 		}
@@ -383,9 +506,10 @@ public final class Swing {
 	}
 
 	/** A click to swing (client to server). */
-	public record Press() implements CustomPacketPayload {
+	public record Press(int direction) implements CustomPacketPayload {
 		public static final Type<Press> TYPE = new Type<>(JaymosPowers.id("swing_press"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Press> CODEC = StreamCodec.unit(new Press());
+		public static final StreamCodec<RegistryFriendlyByteBuf, Press> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeByte(p.direction), buf -> new Press(buf.readByte()));
 
 		@Override
 		public Type<Press> type() {
@@ -394,7 +518,7 @@ public final class Swing {
 	}
 
 	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, and whether it was thrown back. */
-	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil) implements CustomPacketPayload {
+	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried) implements CustomPacketPayload {
 		public static final Type<Phase> TYPE = new Type<>(JaymosPowers.id("swing_phase"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Phase> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
@@ -403,7 +527,9 @@ public final class Swing {
 			buf.writeByte(p.move);
 			buf.writeShort(p.elapsed);
 			buf.writeBoolean(p.recoil);
-		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean()));
+			buf.writeBoolean(p.running);
+			buf.writeBoolean(p.parried);
+		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
 
 		@Override
 		public Type<Phase> type() {

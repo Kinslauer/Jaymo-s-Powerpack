@@ -147,10 +147,37 @@ public final class SwingTests {
 		Swing.press(a);
 		Swing.press(b);
 		final Swing sa = Swing.of(a), sb = Swing.of(b);
-		run(helper, FIRST.liveTo() + 1, a, b);
+		run(helper, 12, a, b);
+		Swing.press(a);
+		Swing.press(b);
+		check(helper, sa.queued && sb.queued, "both queued the next stroke before contact");
+		run(helper, FIRST.liveTo() + 1 - 12, a, b);
+		check(helper, sa.beat == 0 && sb.beat == 0 && !sa.queued && !sb.queued, "clash clears both strings");
 		check(helper, sa.recoil && sb.recoil, "two even blows that meet both throw back: %s %s", sa.recoil, sb.recoil);
 		check(helper, a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "a clash, not a trade of cuts: %s %s", a.getHealth(),
 			b.getHealth());
+		run(helper, FIRST.duration(), a, b);
+		check(helper, sa.state != Swing.State.ATTACK && sb.state != Swing.State.ATTACK, "no second stroke");
+		run(helper, 60, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void boostedClashWinnerKeepsTheString(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2), 0);
+		ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.6), 180);
+		Swing.press(a);
+		Swing.press(b);
+		Swing winner = Swing.of(a), loser = Swing.of(b);
+		winner.bonus = 1.625F;
+		run(helper, 12, a, b);
+		Swing.press(a);
+		Swing.press(b);
+		run(helper, FIRST.liveTo() + 1 - 12, a, b);
+		check(helper, loser.recoil && !loser.queued && winner.queued && winner.bonus > 1.625F, "winning preserves and boosts the stroke");
+		run(helper, FIRST.duration() - FIRST.liveTo() - 1, a, b);
+		check(helper, winner.beat == 2 && loser.beat == 0, "only the winner follows through");
 		run(helper, 60, a, b);
 		helper.succeed();
 	}

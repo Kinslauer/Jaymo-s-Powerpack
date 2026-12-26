@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -395,6 +396,299 @@ public final class GuardTests {
 		run(helper, 1, player);
 		check(helper, swing.move == Style.SWORD.after(first) && !swing.queued, "a late press is used once");
 		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void steeringKeepsTheFinisherFourth(final GameTestHelper helper) {
+		for (int side : new int[] {Strings.A, Strings.D}) {
+			check(helper, Strings.usual(Style.SPEAR, side) == 2 && Strings.usual(Style.RAPIER, side) == 1, "side key picks a cut");
+		}
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		check(helper, Strings.direction(true, false, true, false) == Strings.A && Strings.direction(true, true, true, false) == Strings.S,
+			"back wins over a side and a side over forward");
+		Strings.save(player, Style.SWORD, List.of(0, 1, 0, 2, 1, -1, -1, -1, -1, -1));
+		Swing.press(player, Strings.S);
+		Swing swing = Swing.of(player);
+		check(helper, swing.fullPace && swing.beat == 1 && swing.move.index() == 2, "back opens with the selected stroke");
+		for (int number = 2; number <= 4; number++) {
+			run(helper, swing.move.duration() - 1, player);
+			Swing.press(player, number == 2 ? Strings.A : Strings.D);
+			run(helper, 1, player);
+			check(helper, swing.beat == number && swing.move.index() == (number == 3 ? 0 : 1),
+				"the buffered key chooses the move until the fourth: %s", number);
+			check(helper, (swing.bonus > 1) == (number == 4), "only the fourth gets the finishing blow");
+		}
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void blockingCancelsTheQueuedStroke(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer attacker = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		LivingEntity defender = dummy(helper);
+		stand(helper, defender, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, 15, attacker, defender);
+		Swing.press(attacker);
+		Swing swing = Swing.of(attacker);
+		run(helper, 5, attacker, defender);
+		Swing.press(attacker, Strings.A);
+		check(helper, swing.queued, "a follow-up was ready before contact");
+		run(helper, 6, attacker, defender);
+		check(helper, swing.recoil && swing.beat == 0 && !swing.queued, "the block ends the string");
+		done(helper, attacker, defender);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void oldStringsConvertWithoutLosingTheOriginal(final GameTestHelper helper) {
+		for (String name : java.util.List.of("zfighter/ki_blast", "zfighter/ki_wave", "xenoform:asterion/ability_4")) {
+			int expected = name.endsWith("blast") ? 1 : name.endsWith("wave") ? 2 : 3;
+			check(helper, LegacyLinks.key(0x20000000 + (name.hashCode() & 0x0FFFFFFF)) == expected, "mapped %s", name);
+		}
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		int ability = 0x20000000 + ("gravity/lift".hashCode() & 0x0FFFFFFF);
+		List<Integer> old = List.of(1, 15, -1, ability, 0);
+		player.setAttached(Strings.PICKS, java.util.Map.of("sword", old, "katana", List.of(2, 1, 0, 0, 0)));
+		List<Integer> row = Strings.row(player, Style.SWORD, player.getMainHandItem());
+		check(helper, row.equals(List.of(1, 2, -1, -1, 0, -1, -1, -1, 0, -1)), "old indices clamp and ability keys survive");
+		check(helper, player.getAttached(Strings.PICKS).get("sword").equals(old), "the original remains available");
+		check(helper, player.getAttached(Strings.PICKS).get("katana").equals(List.of(2, 1, 0, 0, 0)), "merged style preserves its other row");
+		check(helper, !Strings.valid(Style.SWORD, old), "an incomplete editor packet is rejected");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRunningOpenerStillStartsAtOne(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		player.setSprinting(true);
+		int before = Feathers.view(player).spendable();
+		Swing.press(player);
+		Swing swing = Swing.of(player);
+		check(helper, swing.running && swing.beat == 1 && swing.bonus > 1, "a running blow opens the string");
+		check(helper, Feathers.view(player).spendable() < before, "sprinting into a blow spends wind");
+		run(helper, 6, player);
+		check(helper, !player.isSprinting(), "the running step ends");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void practiceBladesReachAtTheirStoppingDistance(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		var boxes = com.jaymospowers.core.LimbBoxes.of(player);
+		for (Style style : List.of(Style.SWORD, Style.AXE, Style.MACE, Style.DAGGER, Style.RAPIER)) {
+			var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+			shadow.setItemInHand(InteractionHand.MAIN_HAND, stack(style));
+			stand(helper, shadow, new Vec3(4.5, 1, 2.5 + shadow.stoppingDistance()), 180, stack(style));
+			Swing.practice(shadow, player);
+			Swing swing = Swing.of(shadow);
+			Vec3[] before = new Vec3[2], after = new Vec3[2];
+			swing.edge(swing.move.liveFrom() - 1, before);
+			boolean hit = false;
+			for (int tick = swing.move.liveFrom(); tick <= swing.move.liveTo() && !hit; tick++) {
+				for (int step = 1; step <= BladeSweep.STEPS; step++) {
+					swing.edge(tick - 1 + (float) step / BladeSweep.STEPS, after);
+					if (BladeSweep.struckPart(boxes, player.getBoundingBox(), before, after) != null) {
+						hit = true;
+						break;
+					}
+					System.arraycopy(after, 0, before, 0, 2);
+				}
+			}
+			check(helper, hit, "%s reaches a still player at %s", style, shadow.stoppingDistance());
+			shadow.finish();
+		}
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void practiceHitsUseOnlyTheBoutPool(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		shadow.partner(player);
+		float health = player.getHealth();
+		var source = shadow.damageSources().mobAttack(shadow);
+		player.getAttribute(Attributes.ARMOR).setBaseValue(20);
+		var event = net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.invoker();
+		check(helper, !event.allowDamage(player, source, health), "armour absorbs part of a practice blow");
+		check(helper, !shadow.isRemoved() && player.getHealth() == health, "practice hit leaves health intact");
+		check(helper, !event.allowDamage(player, source, 1000), "even a decisive practice blow is cancelled");
+		check(helper, shadow.isRemoved() && player.getHealth() == health && !player.getMainHandItem().isEmpty(), "draw leaves fighter intact");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void shadowsNeverLeaveWeapons(final GameTestHelper helper) {
+		floor(helper);
+		var level = helper.getLevel();
+		for (int path = 0; path < 4; path++) {
+			var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+			shadow.setItemInHand(InteractionHand.MAIN_HAND, stack(Style.SWORD));
+			switch (path) {
+				case 0 -> shadow.hurtServer(level, shadow.damageSources().genericKill(), 1000);
+				case 1 -> com.jaymospowers.core.wounds.Downed.knockOut(level, shadow, 20, true, "");
+				case 2 -> com.jaymospowers.core.wounds.DroppedArms.knock(level, shadow, null);
+				case 3 -> com.jaymospowers.core.Dismember.emptyHand(level, shadow, com.jaymospowers.core.Dismember.RIGHT_ARM);
+			}
+			check(helper, shadow.isRemoved() && shadow.getMainHandItem().isEmpty(), "ended shadow path %s", path);
+			check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, shadow.getBoundingBox().inflate(2)).isEmpty(),
+				"no weapon on path %s", path);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aTakenPracticeWeaponIsNeverReal(final GameTestHelper helper) {
+		floor(helper);
+		var level = helper.getLevel();
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		ItemStack own = stack(Style.SWORD);
+		shadow.setItemInHand(InteractionHand.MAIN_HAND, own);
+		check(helper, !own.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "the stack handed over is left alone");
+		// as a spell that knows nothing of the figure does it: copied, the hand emptied, spawned from it or from the caster
+		ItemStack taken = shadow.getMainHandItem().copy();
+		check(helper, !taken.isEmpty(), "the figure holds it");
+		shadow.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		shadow.spawnAtLocation(level, taken);
+		dummy(helper).spawnAtLocation(level, taken.copy());
+		var near = shadow.getBoundingBox().inflate(3);
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near, item -> !item.getItem().isEmpty()).isEmpty(),
+			"no practice weapon to pick up");
+		shadow.spawnAtLocation(level, own);
+		check(helper, level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near, item -> !item.getItem().isEmpty()).size() == 1,
+			"a real one still drops");
+		level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near).forEach(net.minecraft.world.entity.Entity::discard);
+		shadow.finish();
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aPracticeFigureWalksIntoReach(final GameTestHelper helper) {
+		floor(helper);
+		// the far corner of a block, where a path ends too far off for a dagger
+		ServerPlayer player = fighter(helper, new Vec3(4.85, 1, 1.15), 0, stack(Style.SWORD));
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 6.5), EntitySpawnReason.MOB_SUMMONED);
+		shadow.setItemInHand(InteractionHand.MAIN_HAND, stack(Style.DAGGER));
+		double stop = shadow.stoppingDistance();
+		helper.onEachTick(() -> {
+			if (!shadow.isRemoved() && shadow.distanceToSqr(player) > stop * stop) {
+				com.jaymospowers.core.within.WithinPractice.approach(shadow, player);
+			}
+		});
+		helper.succeedWhen(() -> {
+			check(helper, shadow.distanceToSqr(player) <= stop * stop, "still %s off, reach %s", Math.sqrt(shadow.distanceToSqr(player)), stop);
+			shadow.finish();
+		});
+	}
+
+	@GameTest
+	public void aFinisherThatThrowsEndsTheirStroke(final GameTestHelper helper) {
+		floor(helper);
+		for (boolean strong : new boolean[] {true, false}) {
+			ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+			ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+			// Strength is Might here: 25 a level, and a throw takes a lead of 40
+			a.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.STRENGTH, 200, strong ? 3 : 0));
+			Swing.press(a);
+			Swing.press(b);
+			Swing.of(a).beat = 4;
+			Stagger.hit(Swing.of(a), b, com.jaymospowers.core.LimbBoxes.TORSO);
+			check(helper, Swing.busy(b) != strong, "only a thrown foe loses the stroke at once (strong %s)", strong);
+			check(helper, Stagger.reeling(b), "either way the blow staggers (strong %s)", strong);
+			done(helper, a, b);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void replacementDoesNotInheritCombatTimers(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Swing.press(a);
+		Swing.press(b);
+		Ripostes.answer(a, Swing.of(b));
+		Ripostes.answer(b, Swing.of(a));
+		Stagger.hit(Swing.of(b), a, com.jaymospowers.core.LimbBoxes.TORSO);
+		Posture.breakGuard(a, b, false);
+		check(helper, Ripostes.ready(a) && Ripostes.locked(a) && Posture.broken(a), "old fighter carries timers");
+		ServerPlayer replacement = someone(helper);
+		replacement.setId(a.getId());
+		replacement.tickCount = 0;
+		check(helper, !Ripostes.ready(replacement) && !Ripostes.locked(replacement) && !Stagger.reeling(replacement)
+			&& !Posture.broken(replacement), "same id, fresh fighter");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void delayedGuardCutsParryRecoil(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		meet(helper, a, b);
+		run(helper, Guard.PARRY_TICKS, a, b);
+		check(helper, !Ripostes.locked(a) && Swing.of(a).recoil, "lock expired before recoil");
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		check(helper, Guard.guards(a), "guard cuts the remaining parry recoil");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void parryingAnAnswerContinuesTheDuel(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(b, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		meet(helper, a, b);
+		check(helper, Ripostes.locked(a) && Ripostes.ready(b), "only the parrying fighter can answer");
+		Guard.hold(a, true, GuardStance.MIDDLE);
+		run(helper, 1, a, b);
+		check(helper, Guard.guards(a), "the parried fighter can raise their guard immediately");
+		int before = Feathers.view(a).spendable();
+		Swing.press(b);
+		Swing answer = Swing.of(b);
+		check(helper, answer != null && answer.riposteDepth == 1, "clicking answers instead of bashing");
+		Guard.up(a).take(answer, a.getEyePosition());
+		check(helper, Feathers.view(a).spendable() < before && Ripostes.ready(a), "parrying the answer costs wind and passes the reply back");
+		done(helper, a, b);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void practiceUsesTheSavedClipsAtFullSpeed(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		var shadow = helper.spawn(com.jaymospowers.core.within.WithinPractice.SHADOW, new Vec3(4.5, 1, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		stand(helper, shadow, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Strings.save(player, Style.SWORD, List.of(2, 2, 0, 0, 1, -1, -1, -1, -1, -1));
+		Swing.practice(shadow, player);
+		Swing swing = Swing.of(shadow);
+		for (int index : new int[] {2, 2, 0, 1}) {
+			Move move = Style.SWORD.moves[index];
+			check(helper, swing.move == move && swing.start == shadow.tickCount, "the saved clip starts on the previous clip's last tick");
+			run(helper, move.duration() - 1, shadow);
+			check(helper, swing.state == Swing.State.ATTACK && swing.move == move, "the clip plays at real speed");
+			run(helper, 1, shadow);
+		}
+		check(helper, swing.state == Swing.State.RECOVERY, "practice ends in recovery after four strokes");
+		shadow.discard();
+		done(helper, player, shadow);
 		helper.succeed();
 	}
 

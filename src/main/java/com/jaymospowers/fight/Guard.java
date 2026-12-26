@@ -149,6 +149,10 @@ public final class Guard {
 		if (guard == null) {
 			return false;
 		}
+		if (Ripostes.ready(owner)) {
+			guard.lower();
+			return false;
+		}
 		int since = owner.tickCount - guard.bashed;
 		if (FightModules.GUARD_BASH && (since >= BASH_COOLDOWN || since < GuardStance.BASH)) {
 			if (since >= BASH_COOLDOWN) {
@@ -203,7 +207,7 @@ public final class Guard {
 		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
-			if (swing.state == Swing.State.RECOVERY && !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY) {
+			if (swing.state == Swing.State.RECOVERY && (swing.parried || !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY)) {
 				swing.stop();
 			} else {
 				want = false;
@@ -319,10 +323,13 @@ public final class Guard {
 		if (passes(swing.owner, parry)) {
 			return false;
 		}
+		if (parry && !Ripostes.answer(this.owner, swing)) {
+			return false;
+		}
 		swing.struck.add(this.owner);
 		float power = BladeSweep.power(swing);
 		met(swing.owner, at, parry, power, heavy);
-		swing.recover(true);
+		swing.recover(true, parry && FightModules.RIPOSTE_CHAINS);
 		if (parry) {
 			reel(swing.owner);
 		}
@@ -356,7 +363,7 @@ public final class Guard {
 				this.owner.syncVelocity = true;
 			}
 			ItemStack weapon = this.owner.getMainHandItem();
-			if (weapon.isDamageableItem()) {
+			if (weapon.isDamageableItem() && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
 				weapon.hurtAndBreak(1 + (int) (power / 6.0F), this.owner, InteractionHand.MAIN_HAND);
 			}
 		}

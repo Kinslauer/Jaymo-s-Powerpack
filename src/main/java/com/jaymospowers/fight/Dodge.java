@@ -227,8 +227,12 @@ public final class Dodge {
 		return player.onGround() && fit(player) && !player.isUsingItem();
 	}
 
+	public static void predictParry(Player player) {
+		Ripostes.predict(player);
+	}
+
 	private static boolean fit(Player player) {
-		return !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
+		return !Ripostes.locked(player) && !Stagger.reeling(player) && player.isAlive() && !player.isSpectator() && Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && !Crawl.crawling(player)
 			&& !Lodged.inLeg(player);
 	}
 

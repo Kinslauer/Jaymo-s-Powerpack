@@ -1973,6 +1973,9 @@ public final class Dismember {
 
 	/** Whatever the lost (or broken) arm's hand held falls. */
 	public static void emptyHand(ServerLevel level, LivingEntity target, int part) {
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(target)) {
+			return;
+		}
 		InteractionHand hand = hand(target, part);
 		ItemStack held = target.getItemInHand(hand);
 		if (!held.isEmpty()) {

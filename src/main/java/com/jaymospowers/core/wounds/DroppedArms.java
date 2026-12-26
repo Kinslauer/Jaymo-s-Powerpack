@@ -62,6 +62,9 @@ public final class DroppedArms {
 	}
 
 	private static void drop(ServerLevel level, LivingEntity entity) {
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(entity)) {
+			return;
+		}
 		for (InteractionHand hand : InteractionHand.values()) {
 			ItemStack held = entity.getItemInHand(hand);
 			if (!weapon(held)) {
@@ -88,6 +91,9 @@ public final class DroppedArms {
 
 	/** As {@link #knock(ServerLevel, LivingEntity, Vec3)}, for what's in {@code hand} only: an empty stack if that isn't a weapon. */
 	public static ItemStack knock(ServerLevel level, LivingEntity entity, InteractionHand hand, @Nullable Vec3 from) {
+		if (com.jaymospowers.core.within.WithinShadow.disarmed(entity)) {
+			return ItemStack.EMPTY;
+		}
 		ItemStack held = entity.getItemInHand(hand);
 		if (!weapon(held)) {
 			return ItemStack.EMPTY;
