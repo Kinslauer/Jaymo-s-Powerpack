@@ -429,7 +429,9 @@ public final class Identities {
 	/** (Reputation) What {@code faction} thinks of identity {@code key}. */
 	static int reputation(MinecraftServer server, String key, int faction) {
 		Identity id = get(server, key);
-		return id == null ? 0 : id.rep().getOrDefault(Integer.toString(faction), 0);
+		// (ck-3) a costume nobody knows is a stranger, and a Blossom clan takes a stranger as it takes any
+		int stranger = BlossomClans.welcome(server, faction);
+		return id == null ? stranger : id.rep().getOrDefault(Integer.toString(faction), stranger);
 	}
 
 	/** (Reputation) The costume {@code player} wears as {@code key} earns {@code by} with {@code f} (tempers already taken in). */

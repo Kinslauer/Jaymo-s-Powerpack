@@ -101,6 +101,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Disguise.register();
 		// 0.7.250: Blossom villages rising among the cherry trees, and the Blossom land's guards in the ronin harness
 		BlossomVillages.register();
+		BlossomClans.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
