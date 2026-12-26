@@ -536,7 +536,7 @@ public final class WrothHolds {
 	static void tick(MinecraftServer server) {
 		ServerLevel level = Wroth.level(server);
 		int now = server.getTickCount();
-		if (level != null && now % 400 == 0) {
+		if (level != null && now % 1200 == 0) {
 			System.out.println("[probe] holds tick " + now + " players " + level.players() + " all " + server.getPlayerList().getPlayers());
 		}
 		if (level == null || now % THINKS_EVERY != 0 || level.players().isEmpty() && ABOUT.isEmpty()) {

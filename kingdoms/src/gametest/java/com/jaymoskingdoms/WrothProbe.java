@@ -67,6 +67,9 @@ public final class WrothProbe implements ModInitializer {
 		if (player == null) return;
 		if (player.level() == level) {
 			player.snapTo(at.getX() + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 3, at.getZ() + 0.5, 0, 0);
+			// (as if the player's own game had answered, or the server puts them back where they were)
+			for (var f : player.connection.getClass().getDeclaredFields()) if (f.getName().equals("awaitingPositionFromClient")) { f.setAccessible(true); f.set(player.connection, null); }
+			player.connection.resetPosition();
 			level.getChunkSource().move(player);
 			if (!level.isPositionEntityTicking(at) && slow++ < 6000) return;
 		}
