@@ -322,6 +322,9 @@ final class BladeSweep {
 				return;
 			}
 			swing.struck.add(target);
+			if (Evade.turned(swing, target, hit.part(), hit.at())) {
+				continue;
+			}
 			strike(swing, target, hit.part(), hit.at());
 			if (swing.state != Swing.State.ATTACK) {
 				return;
@@ -436,14 +439,18 @@ final class BladeSweep {
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
 		ArmedHumanoids.onHit(owner, target);
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
-		if (target.isAlive() && swing.move.knockback() > 0.0F) {
+		float shove = swing.counter != null && swing.counter.shove > 0.0F ? swing.counter.shove : swing.move.knockback();
+		if (target.isAlive() && shove > 0.0F) {
 			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
-			target.knockback((swing.beat == 4 ? 0.85F : 0.4F) * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+			target.knockback((swing.beat == 4 ? 0.85F : 0.4F) * shove * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);
 		Stagger.hit(swing, target, part);
 		if (fist && owner instanceof ServerPlayer boxer) {
 			com.jaymospowers.boxing.BoxingTraining.landed(boxer, target);
+		}
+		if (fist) {
+			Counters.landed(swing, target);
 		}
 		if (FightModules.HIT_FEEL) {
 			Contact.body(swing, target, part, at);

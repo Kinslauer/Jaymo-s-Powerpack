@@ -45,6 +45,9 @@ public final class SwingPose {
 	/** How much higher (degrees) and further out (pixels) your own hands are drawn in first person. */
 	private static final float VIEW_LIFT = 7.0F, VIEW_REACH = 1.0F;
 
+	/** How much of a boxer's evade your own hands go along with in first person, and how far toward their style's guard a boxer stands at rest. */
+	private static final float VIEW_LEAN = 0.35F, STAND = 0.55F;
+
 	public static final RenderStateDataKey<Posed> KEY = RenderStateDataKey.create(() -> "jaymospowers:swing_pose");
 
 	/** One frame's pose, and (once laid) the rig that placed the hands. */
@@ -59,6 +62,8 @@ public final class SwingPose {
 		final boolean offFree;
 		/** Whether it's the greatsword, drawn from its own sprite rather than as the hand holds it. */
 		final boolean sprite;
+		/** In a boxer's evade: how far the hips sink (pixels), and how far the legs are in its stance (0 to 1). */
+		float sink, stance;
 		/** Your own arms left out of the view (both would be before your eyes). */
 		boolean armless;
 		/** Shield arm side (-1 right, +1 left, 0 none), stance, bash progress, and whether drawn in own first-person view. */
@@ -108,6 +113,7 @@ public final class SwingPose {
 			return;
 		}
 		pose = pose.clone();
+		EvadePose.Boxer evading = null;
 		boolean armless = false;
 		boolean fists = anim.style == com.jaymospowers.fight.Style.FIST; // (the rig itself brings your own fists into view)
 		if (own && !shielding && !fists) {
@@ -122,11 +128,25 @@ public final class SwingPose {
 				pose[i] = Mth.lerp(guard, pose[i], held[i]);
 			}
 		}
+		if (fists && !shielding) {
+			stand(player, anim, tick, pose);
+			evading = EvadePose.boxer(player, partialTicks);
+			if (evading != null) {
+				// (your own fists only go with the lean a little, or they'd leave your view)
+				float[] full = evading.evade().pose(player);
+				float lean = evading.lean() * (own ? VIEW_LEAN : 1.0F);
+				for (int i = 1; i < pose.length; i++) {
+					pose[i] = Mth.lerp(lean, pose[i], full[i]);
+				}
+			}
+		}
 		ItemStack stack = player.getMainHandItem();
 		int hand = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.style.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
+		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
+		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
 		posed.rig.ownView = own && fists;
 		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
@@ -143,6 +163,40 @@ public final class SwingPose {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
 		state.setData(KEY, posed);
+	}
+
+	/** A boxer at rest stands as their style does: part of the way to its guard. */
+	private static void stand(Player player, SwingAnim anim, float tick, float[] pose) {
+		com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.fight.FightModules.BOXING ? com.jaymospowers.boxing.Boxing.boxing(player) : null;
+		float settled = anim.settle(tick);
+		GuardStance stance = style == null ? null : switch (style) {
+			case ARROW_SLIT -> GuardStance.HIGH;
+			case LONG_GUARD -> GuardStance.MIDDLE;
+			case BASTION -> GuardStance.LOW;
+			case BRANCHING -> null;
+		};
+		if (stance == null || settled <= 0.0F) {
+			return;
+		}
+		float[] to = stance.pose(Grip.FISTS);
+		for (int i = 1; i < pose.length; i++) {
+			if (i != BodyClips.STRIDE) {
+				pose[i] = Mth.lerp(settled * STAND, pose[i], to[i]);
+			}
+		}
+	}
+
+	/** Down on bent knees, from the avatar's rotations: a boxer's evade sinks the hips, the feet stay on the ground. */
+	public static void sink(AvatarRenderState state, PoseStack poseStack) {
+		Posed posed = state.getData(KEY);
+		if (posed != null && posed.sink > 0.0F) {
+			poseStack.translate(0.0F, -posed.sink / 16.0F * EvadePose.DRAWN, 0.0F);
+		}
+	}
+
+	/** How far each knee folds for hips {@code sink} pixels down on legs {@code apart} (radians) from under them. */
+	private static float fold(float sink, float apart) {
+		return (float) Math.acos(Mth.clamp((12.0F - sink) / (12.0F * Mth.cos(apart)), -1.0F, 1.0F));
 	}
 
 	/** Brings a frame into your own view: the greatsword only a little; shorter weapons higher as they strike, and never over or behind the eyes. */
@@ -215,8 +269,20 @@ public final class SwingPose {
 		}
 		write(rig.rightLeg, rightLeg);
 		write(rig.leftLeg, leftLeg);
+		if (posed.stance > 0.0F) {
+			// (one leg ahead and one behind, both bent as far as the hips have sunk)
+			float apart = com.jaymospowers.fight.Evade.STANCE * posed.stance, fold = fold(posed.sink, apart);
+			float ahead = Math.copySign(apart, posed.pose[BodyClips.STRIDE] * posed.hand);
+			leg(rightLeg, ahead - fold, posed.stance);
+			leg(leftLeg, -ahead - fold, posed.stance);
+		}
 		// (the hat, jacket, sleeves and trousers hang off these parts and follow them)
 		posed.ready = true;
+	}
+
+	private static void leg(ModelPart leg, float thigh, float amount) {
+		leg.xRot = Mth.lerp(amount, leg.xRot, thigh);
+		leg.y = Mth.lerp(amount, leg.y, 12.0F);
 	}
 
 	/** The last thing before the model is drawn: a fist fighter's elbows, folded as the rig bent them (straight again after, {@code KneeBend}). */
@@ -231,6 +297,11 @@ public final class SwingPose {
 		// (a shield's arm is straight: its pose came after the fists' and cleared the bend)
 		com.jaymospowers.client.KneeBend.bend(h.rightArm, -posed.rig.rightArm.bend, BodyRig.ELBOW, false);
 		com.jaymospowers.client.KneeBend.bend(h.leftArm, -posed.rig.leftArm.bend, BodyRig.ELBOW, false);
+		if (posed.stance > 0.0F) {
+			float knee = 2.0F * fold(posed.sink, com.jaymospowers.fight.Evade.STANCE * posed.stance);
+			com.jaymospowers.client.KneeBend.bend(h.rightLeg, knee);
+			com.jaymospowers.client.KneeBend.bend(h.leftLeg, knee);
+		}
 	}
 
 	private static void read(ModelPart part, BodyRig.Part to) {

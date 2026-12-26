@@ -23,6 +23,7 @@ abstract class SwingAvatarRendererMixin {
 
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
 	private void jaymospowers$dodgeRoll(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+		SwingPose.sink(state, poseStack);
 		EvadePose.rotate(state, poseStack, bodyRot, entityScale);
 	}
 }

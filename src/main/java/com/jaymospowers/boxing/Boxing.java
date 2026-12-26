@@ -73,6 +73,13 @@ public final class Boxing {
 		return style != null && known(player, style) ? style : null;
 	}
 
+	/** The style {@code player}'s fists fight in just now, or null: none, or something else in the hands. */
+	public static @Nullable Style boxing(Player player) {
+		Style style = style(player);
+		return style != null && com.jaymospowers.fight.Fists.style(player) == com.jaymospowers.fight.Style.FIST && bareOrGear(player)
+			&& com.jaymospowers.fight.FightMode.on(player) ? style : null;
+	}
+
 	/** {@code player}'s level in {@code style}: 0 if not learned, else 1 to {@link #MAX_LEVEL}. */
 	public static int level(Player player, Style style) {
 		return Mth.clamp(player.getAttachedOrElse(LEVELS, 0) >> style.ordinal() * 4 & 0xF, 0, MAX_LEVEL);
