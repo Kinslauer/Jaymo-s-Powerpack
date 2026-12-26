@@ -194,7 +194,7 @@ public final class Acrobatics {
 			return;
 		}
 		Vec3 back = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
-		if (!true) {
+		if (!com.jaymospowers.fight.Dodge.chainOnBackStep(player, back, BACKFLIP_WINDOW)) {
 			return;
 		}
 		Feathers.spend(player, BACKFLIP_COST);

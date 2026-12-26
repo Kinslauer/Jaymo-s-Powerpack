@@ -1,4 +1,4 @@
-"""Draws and measures the dodge's motions (client/stamina/EvadeKeys.java, read as it is).
+"""Draws and measures the dodge's motions (fight/clips/evade.json, written by gen_fight_clips.py).
 
     py -3 -I tools/evade_preview.py OUT_DIR
 
@@ -7,6 +7,7 @@ hips, the upper body bent at them, thighs, knees, arms, elbows, head), stands th
 does, and measures: how far anything is under the ground (never, or it exits 1), how deep a shin or forearm runs into the trunk,
 and how far the hips jump in half a tick. It writes one contact sheet a motion (PNG), seen from the side; the ground is the line.
 """
+import json
 import math
 import os
 import re
@@ -16,13 +17,13 @@ import zlib
 
 T, SPIN, LEAN, THIGH_R, THIGH_L, KNEE_R, KNEE_L, ARM_R, ARM_L, OUT, ELBOW_R, ELBOW_L, HEAD, HOP = range(14)
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = open(os.path.join(HERE, "../src/client/java/com/jaymospowers/client/stamina/EvadeKeys.java"), encoding="utf-8").read()
+SRC = open(os.path.join(HERE, "../src/client/java/com/jaymospowers/client/fight/EvadeKeys.java"), encoding="utf-8").read()
+CLIPS = json.load(open(os.path.join(HERE, "../src/main/resources/assets/jaymospowers/fight/clips/evade.json"), encoding="utf-8"))
 SPLAY = float(re.search(r"SPLAY = ([\d.]+)F", SRC).group(1))
 
 
 def keys(name):
-    body = re.search(r"float\[\]\[\] %s = \{(.*?)\n\t\};" % name, SRC, re.S).group(1)
-    rows = [[float(n) for n in re.findall(r"(-?[\d.]+)F", row)] for row in re.findall(r"\{([^}]*)\}", body)]
+    rows = CLIPS[name.lower()]
     assert rows and all(len(r) == 14 for r in rows), name
     return rows
 
@@ -165,7 +166,7 @@ def png(path, rows):
 def main(out):
     os.makedirs(out, exist_ok=True)
     bad = False
-    for name in ("DASH", "BACK", "ROLL"):
+    for name in ("STEP", "BACK", "ROLL", "AIR"):
         ks = keys(name)
         frames, hips, worst, jump, under = [], None, (0, None), (0, 0), 0.0
         t = 0.0

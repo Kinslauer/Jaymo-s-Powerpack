@@ -1,0 +1,111 @@
+package com.jaymospowers.power.zfighter.wroth;
+
+import com.jaymospowers.power.zfighter.incursion.Incursion;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.level.block.Blocks;
+
+/** The Wroth: what burning does to things, and who goes for whom. (Its dimension isn't on this server.) */
+public final class WrothTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	@GameTest
+	public void theWoodsBurnAndStoneStands(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(4L);
+		check(helper, WrothLand.burnt(Blocks.OAK_LEAVES.defaultBlockState(), random, true).isAir(), "no leaf should be left");
+		check(helper, WrothLand.burnt(Blocks.OAK_LOG.defaultBlockState(), random, true).is(Blocks.BASALT), "a trunk should be charred");
+		check(helper, WrothLand.burnt(Blocks.STONE_BRICKS.defaultBlockState(), random, true).is(Blocks.STONE_BRICKS), "stone walls should stand");
+		check(helper, WrothLand.burnt(Blocks.STONE_BRICKS.defaultBlockState(), random, false).isAir(), "far out nothing should stand");
+		int gone = 0;
+		for (int i = 0; i < 400; i++) {
+			gone += WrothLand.burnt(Blocks.OAK_PLANKS.defaultBlockState(), random, true).isAir() ? 1 : 0;
+		}
+		check(helper, gone > 40 && gone < 160, "about a fifth of a wooden house should be gone, not %s of 400", gone);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void beastsGoForEachOther(final GameTestHelper helper) {
+		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1), other = helper.spawn(EntityTypes.COW, 2, 2, 1);
+		final Pig pig = helper.spawn(EntityTypes.PIG, 1, 2, 2);
+		check(helper, Wroth.goesFor(cow, pig) && !Wroth.goesFor(cow, other), "a cow there should go for a pig, and not for a cow");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void itIsAKindOfFallingWorld(final GameTestHelper helper) {
+		final Incursion.State state = new Incursion.State(0, Incursion.Kind.WROTH.ordinal(), 100.0, 0.0, 0.0F, 0.0F);
+		check(helper, state.what() == Incursion.Kind.WROTH, "a falling Wroth should read back as one, not %s", state.what());
+		helper.succeed();
+	}
+
+	private static WrothHolds.Member member(final String id, final boolean player) {
+		return new WrothHolds.Member(id, id, false, new net.minecraft.nbt.CompoundTag(), player);
+	}
+
+	private static String ladder(final WrothHolds.Hold hold) {
+		return String.join(" ", hold.crew().stream().map(WrothHolds.Member::id).toList());
+	}
+
+	@GameTest
+	public void theLadderIsClimbedOneAtATime(final GameTestHelper helper) {
+		final WrothHolds.Member you = member("you", true);
+		final WrothHolds.Hold hold = new WrothHolds.Hold(net.minecraft.core.BlockPos.ZERO, java.util.List.of(member("a", false), member("b", false), you), 0L, 0L, 0L, 0L);
+		final WrothHolds.Hold up = hold.beaten("b", you);
+		check(helper, ladder(up).equals("a you"), "you should have b's place, not %s", ladder(up));
+		final WrothHolds.Hold ruler = up.beaten("a", you);
+		check(helper, ladder(ruler).equals("you") && ruler.ruler().player(), "you should rule it, not %s", ladder(ruler));
+		// and somebody who takes it off a player sends them to the bottom
+		final WrothHolds.Hold lost = ruler.with(java.util.List.of(you, member("c", false), member("d", false))).beaten("you", member("c", false));
+		check(helper, ladder(lost).equals("c d you"), "c should rule and you should be at the bottom, not %s", ladder(lost));
+		// a stranger takes a ruler's place from outside
+		check(helper, ladder(hold.beaten("a", member("x", true))).equals("x b you"), "a stranger should have the ruler's place");
+		check(helper, WrothHolds.up(0, 8) == 1.0F && WrothHolds.up(7, 8) == 0.0F, "the ruler should be at the top");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theUrgeGrows(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(9L);
+		int worst = 0;
+		for (int i = 0; i < 200; i++) {
+			check(helper, WrothUrge.next(0, random) == WrothUrge.Want.BLOOD, "at first it should only want blood");
+			worst += WrothUrge.next(5, random) == WrothUrge.Want.TRUSTS ? 1 : 0;
+		}
+		check(helper, worst > 100 && worst < 200, "later it should mostly want somebody who trusts you: %s of 200", worst);
+		final WrothUrge.Urge fed = new WrothUrge.Urge(-1, 0L, 100L, 0L, 0).wanting(WrothUrge.Want.FIRE, 100L).fed(200L, 90000L);
+		check(helper, fed.wants() == null && fed.had() == 1 && fed.strong() > 200L, "done as it asks, you should be stronger");
+		final WrothUrge.Urge took = new WrothUrge.Urge(-1, 0L, 100L, 0L, 0).wanting(WrothUrge.Want.FIRE, 100L).took(30000L, 90000L);
+		check(helper, took.wants() == null && took.had() == 0 && took.strong() == 0L, "refused, it should give you nothing");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyWorldPays(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(3L);
+		for (final int world : WrothWorlds.WORLDS) {
+			check(helper, WrothWorlds.byKey(WrothWorlds.key(world)) == world, "%s should be found by its own name", WrothWorlds.key(world));
+			check(helper, WrothWorlds.tribute(world, random).stream().noneMatch(net.minecraft.world.item.ItemStack::isEmpty), "%s should owe something", WrothWorlds.key(world));
+		}
+		final WrothWorlds.Kept kept = new WrothWorlds.Kept(1, "me", "Ada", true, new net.minecraft.nbt.CompoundTag(), "cryo", 5L).paid(9L).bereft();
+		check(helper, kept.paid() == 9L && kept.champion().isEmpty() && kept.world() == 1, "with its champion dead a world should still be kept");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void yourNameGrows(final GameTestHelper helper) {
+		check(helper, WrothHunted.known(0.0F, 0) == WrothHunted.Known.NOBODY, "nobody should know you at first");
+		check(helper, WrothHunted.known(WrothHunted.PRICE, 0) == WrothHunted.Known.REALMS, "then the realms should");
+		check(helper, WrothHunted.known(WrothHunted.HEROES, 0) == WrothHunted.Known.HEROES, "then the heroes and the Patrol");
+		check(helper, WrothHunted.known(0.0F, 1) == WrothHunted.Known.FARWATCH, "a world destroyed should bring the Farwatch, whatever else you've done");
+		helper.succeed();
+	}
+}

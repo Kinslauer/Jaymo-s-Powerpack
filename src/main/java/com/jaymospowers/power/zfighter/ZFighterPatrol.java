@@ -584,6 +584,23 @@ public final class ZFighterPatrol {
 		return land(level, ground, 0, f -> landed.accept(f.pod)).pod;
 	}
 
+	/** A Patrol pod hanging at {@code at} in deep space (incursion.Answer moves it). */
+	public static PodEntity guardPod(ServerLevel level, Vec3 at) {
+		PodEntity pod = pod(level, at);
+		pod.setHovering(true);
+		return pod;
+	}
+
+	/** A patrolman comes down after {@code foe}, one of a falling world's raiders by {@code near} (incursion.Answer). */
+	public static boolean answer(ServerLevel level, BlockPos near, UUID foe) {
+		return ZFighterNpcs.villagers() && arrive(level, near, level.getRandom().nextInt(NAMES), Cause.SHOWDOWN, foe, SHOWDOWN_LINGER * 2);
+	}
+
+	/** Whether {@code e} is a patrolman. */
+	public static boolean patrol(Entity e) {
+		return patrolman(e);
+	}
+
 	/** (Black Panther r7) A parked pod lifts off and is gone. */
 	public static void liftOff(ServerLevel level, PodEntity pod) {
 		takeOff(level, pod);
@@ -834,6 +851,37 @@ public final class ZFighterPatrol {
 		}
 		ZFighterStrings.engage(level, man, foe, ZFighterStrings.Cfg.patrol(fists, rank));
 		ZFighterNpcKi.decide(level, man, foe, fists, PATROL_KI_COLOR);
+	}
+
+	/**
+	 * {@code mob}, one of the Farwatch (farwatch.Farwatch), closes on {@code foe} and fights it as the best of the Patrol do; {@code
+	 * ki} if they throw it. Whatever else they can do is their gift's own business.
+	 */
+	public static void champion(ServerLevel level, PathfinderMob mob, LivingEntity foe, float damage, boolean ki) {
+		brawl(level, mob, foe, damage, BRAWL_RANKS.length - 1);
+		if (ki && !ZFighterStrings.rushing(mob)) {
+			ZFighterNpcKi.decide(level, mob, foe, damage, PATROL_KI_COLOR);
+		}
+	}
+
+	/** {@code mob} closes on {@code foe} and fights it with fists or what's in their hand, as well as a patrolman of {@code rank} (0-4) would. */
+	public static void brawl(ServerLevel level, PathfinderMob mob, LivingEntity foe, float damage, int rank) {
+		int top = Math.clamp(rank, 0, BRAWL_RANKS.length - 1);
+		mob.setTarget(foe);
+		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		Brawl.tick(level, mob, foe, Brawl.Profile.gifted(BRAWL_RANKS[top], mob), ZFighterStrings.engaged(mob) || mob.distanceTo(foe) <= REACH,
+			ZFighterStrings.rushing(mob));
+		if (ZFighterStrings.rushing(mob)) {
+			return;
+		}
+		if (mob.distanceTo(foe) > REACH) {
+			if (!Brawl.flying(mob) && !ZFighterStrings.engaged(mob)) {
+				mob.getNavigation().moveTo(foe, 1.1);
+			}
+		} else {
+			mob.getNavigation().stop();
+		}
+		ZFighterStrings.engage(level, mob, foe, ZFighterStrings.Cfg.patrol(damage, top));
 	}
 
 	/** The nearest of {@code from} within {@code range} of him, or null. */

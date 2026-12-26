@@ -18,6 +18,8 @@ final class EasternWear {
 	private static final int[] LACQUER_RGB = {0x1D1D21, 0x3C44AA, 0xB02E26, 0xF9FFFE};
 	/** A kabuto's cuts, the plain ones first. A leader's is horned. */
 	private static final String[] KABUTO = {"", "_halfmask", "_menpo", "_menpo_moustache", "_menpo_beard"};
+	/** Where the cuts with a whole face guard (the menpo) begin. */
+	private static final int FACED_FROM = 2;
 
 	private EasternWear() {
 	}
@@ -29,11 +31,17 @@ final class EasternWear {
 
 	/**
 	 * What a guard of {@code land} wears of it in armour slot {@code i} (0 the helm to 2 the leggings), or empty: the
-	 * {@code levy}'s, a {@code knight}'s (one who {@code leads} them has horns on his kabuto), or for neither a soldier's.
+	 * {@code levy}'s, a {@code knight}'s (one who {@code leads} them has horns on his kabuto, a {@code kensei}'s is faced),
+	 * or for neither a soldier's.
 	 */
 	static ItemStack piece(Climate land, int i, boolean levy, boolean knight, boolean leads, int field, long mobHash) {
+		return piece(land, i, levy, knight, leads, false, field, mobHash);
+	}
+
+	/** The same, a {@code kensei}'s kabuto faced. */
+	static ItemStack piece(Climate land, int i, boolean levy, boolean knight, boolean leads, boolean kensei, int field, long mobHash) {
 		return switch (land) {
-			case CHERRY -> knight ? samurai(i, field, leads, mobHash) : ashigaru(i, field, !levy);
+			case CHERRY -> knight ? samurai(i, field, leads, kensei, mobHash) : ashigaru(i, field, !levy);
 			case SAVANNA -> levy ? one(i, null, "mongol_deel", null)
 				: one(i, "mongolian_lamellar_helm", "mongolian_lamellar_armour", "mongolian_lamellar_leggings");
 			case DESERT, BADLANDS -> levy ? ItemStack.EMPTY : one(i, knight ? "mamluk_helm" : "saracen_helm", "saracen_armour", null);
@@ -43,9 +51,14 @@ final class EasternWear {
 
 	/** {@code mob} in the whole of a samurai's armour, in the lacquer nearest {@code color}. */
 	static void dress(LivingEntity mob, DyeColor color) {
+		dress(mob, color, false);
+	}
+
+	/** The same, and a {@code kensei}'s kabuto always with a face guard (a clan's sword master: {@link BlossomClans}). */
+	static void dress(LivingEntity mob, DyeColor color, boolean kensei) {
 		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS};
 		for (int i = 0; i < slots.length; i++) {
-			mob.setItemSlot(slots[i], samurai(i, color.getTextureDiffuseColor() & 0xFFFFFF, false, mob.getUUID().hashCode()));
+			mob.setItemSlot(slots[i], samurai(i, color.getTextureDiffuseColor() & 0xFFFFFF, false, kensei, mob.getUUID().hashCode()));
 		}
 	}
 
@@ -59,9 +72,10 @@ final class EasternWear {
 		return false;
 	}
 
-	private static ItemStack samurai(int i, int field, boolean leads, long mobHash) {
+	private static ItemStack samurai(int i, int field, boolean leads, boolean kensei, long mobHash) {
 		String lacquer = lacquer(field);
-		String cut = KABUTO[Math.floorMod(mix(mobHash) >>> 8, KABUTO.length)];
+		String cut = kensei ? KABUTO[FACED_FROM + (int)Math.floorMod(mix(mobHash) >>> 8, (long)(KABUTO.length - FACED_FROM))]
+			: KABUTO[(int)Math.floorMod(mix(mobHash) >>> 8, (long)KABUTO.length)];
 		return one(i, "kabuto_" + lacquer + (leads ? "_horned" : "") + cut, "samurai_armour_" + lacquer, "samurai_leggings_" + lacquer);
 	}
 

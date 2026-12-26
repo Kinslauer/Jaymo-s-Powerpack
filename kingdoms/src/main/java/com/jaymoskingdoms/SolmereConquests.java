@@ -494,6 +494,10 @@ public final class SolmereConquests {
 		if (s.clock < raid.until) {
 			return;
 		}
+		if (raid.phase == CHOSEN && PowersCompat.worldFalling(server)) {
+			// (nor do they set out under a falling world: they wait for it to be over)
+			return;
+		}
 		if (raid.phase == CHOSEN) {
 			comes(server, level, s, f);
 		} else if (raid.phase == HANG) {
@@ -1319,6 +1323,12 @@ public final class SolmereConquests {
 			hold.tribute.removeIf(ItemStack::isEmpty);
 		}
 		return n;
+	}
+
+	/** Whether a ship is over some kingdom of ours now. */
+	static boolean over(MinecraftServer server) {
+		State s = known(server);
+		return s != null && s.raid != null && s.raid.phase != CHOSEN;
 	}
 
 	/** Whether a ship is on its way to {@code kingdom}, or over it, or they are down fighting for it. */

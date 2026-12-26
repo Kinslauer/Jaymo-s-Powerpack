@@ -124,6 +124,18 @@ public final class PatrolLaw {
 		}
 	}
 
+	/** One who's no officer, but whose name the Patrol knows ({@code wroth.WrothHunted}): a warrant on them grows, and somebody's sent down for them. */
+	public static boolean after(ServerPlayer player, int stay) {
+		ServerLevel level = player.level();
+		if (level.dimensionType().hasCeiling() || !ZFighterPatrol.arrive(level, player.blockPosition(), player.getRandom().nextInt(ZFighterPatrol.NAMES), ZFighterPatrol.Cause.ARREST,
+			player.getUUID(), stay)) {
+			return false;
+		}
+		Warrant w = warrant(player);
+		player.setAttached(WARRANT, new Warrant(w.crimes() + 1, w.lastUntil(), level.getServer().overworld().getGameTime() + ARREST_GAP));
+		return true;
+	}
+
 	/** A rank lost: their arrests go back to the least the rank below asks. */
 	private static void demote(ServerPlayer player) {
 		ZFighterPatrol.Member m = player.getAttached(ZFighterPatrol.MEMBER);

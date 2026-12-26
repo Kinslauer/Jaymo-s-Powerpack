@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import mcstructure_to_nbt as conv  # noqa: E402
 
-MCADDON = r"C:\Users\toopo\Downloads\Chims_Knights_updated.mcaddon"
+MCADDON = os.environ.get("MCADDON", r"C:\Users\toopo\Downloads\Chims_Knights_updated.mcaddon")
 NS = "jaymoskingdoms"
 RES = os.path.join(ROOT, "kingdoms", "src", "main", "resources")
 DATA = os.path.join(RES, "data", NS)

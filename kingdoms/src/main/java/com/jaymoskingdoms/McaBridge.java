@@ -1493,6 +1493,40 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link WrothSoul#twin}: a grown villager with {@code player}'s own look, gender and name at {@code at}. With a {@code tag}
+	 * they're Powers' to move, of no settlement and out of MCA's family tree; without one they live there like anybody.
+	 */
+	static @Nullable PathfinderMob twin(ServerPlayer player, ServerLevel level, Vec3 at, String tag) {
+		PlayerSaveData save = PlayerSaveData.get(player);
+		net.conczin.mca.entity.VillagerLike<?> you = save.isEntityDataSet() ? net.conczin.mca.entity.VillagerLike.toVillager(save) : null;
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(save.getGender()).withName(player.getName().getString())
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		if (you != null) {
+			villager.copyVillagerAttributesFrom(you);
+		}
+		villager.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		villager.setPersistenceRequired();
+		if (!tag.isEmpty()) {
+			villager.addTag(tag);
+			worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		}
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		if (!tag.isEmpty()) {
+			FamilyTree.get(level).remove(villager.getUUID());
+		}
+		Heritage.Kind blood = Heritage.of(player);
+		if (blood != null) {
+			VillagerHeritage.born(villager, blood, null);
+		}
+		return villager;
+	}
+
+	/**
 	 * {@link BioFarmhand#spawn}: the Tinkerer's runaway test unit, a grown villager of no settlement with a name of MCA's
 	 * own, tagged {@link BioFarmhand#TAG}, out of MCA's family tree, in the world, kept for good and living at {@code home}
 	 * (its scrap house); it can be hurt and killed, and {@link BioFarmhand} walks it.

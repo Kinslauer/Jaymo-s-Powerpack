@@ -1,0 +1,62 @@
+# Incursions: another world falls on one of ours
+
+Andy (2026-12-25): "so our existing planets have more threats, and saving planets can involve more than just skirmishes
+within it's atmosphere, the empowered NPCs and players can fight the incursions". After Incursions: Colliding Worlds by
+Davitotty1 (davit), whose developer gave Andy leave to spin it off. Its best parts are ported into our own deep space;
+its round world, ships, universes and Marvel names are not.
+
+## What Andy picked
+
+| Choice | Pick |
+|---|---|
+| Worlds | The Pale Moon, Rustfall, Glacia, Cinder, the Verdant World, Solmere once found; the Overworld from the Dread tier. Never the Maw |
+| How often | About every 40 days, starting after somebody's first trip to another planet |
+| How long | Two days of warning, two of closing in, counted only while someone plays |
+| Who's on it | Rolled: people like ours with powers of their own, or a tyrant's army on a dead world |
+| In space | Land on it, fight through its broken city, break its heart. Big attacks (meteors, spirit bombs, anything of that tier) can destroy it from outside |
+| On the ground | Sirens, bombers, landing parties, and a great cannon loaded with star metal that pushes it back |
+| The empowered | They answer unasked: Patrol officers and ki villagers go up and carry others in pods, the rest hold the ground |
+| Nobody goes | They win about one time in four, better the more of them there are. Some don't come back |
+| Winning | A choice: push it away (slower, its people live) or break it (quicker, star metal, counts as killing them) |
+| Losing | The planet is gone for good, wreckage like the Maw. For the Overworld, the world's ending we have |
+
+One at a time, and never over a tyrant's siege, a Solmeri conquest or the world's ending. Learned in the world, not from
+chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has no planets).
+
+## Patches
+
+1. **The falling world** (`power/zfighter/incursion/Incursion`, `client/.../sky/FallingWorldClient`): its clock, its place
+   in deep space, its look there, in its target's sky and on the star map, and the sky going red. Only an operator starts
+   one, and it stops just short, until there's a way to win or lose.
+2. **Pushing and breaking** (`Blows`, `Endings`): in deep space a wave held on its face pushes it away, and any blast on its
+   face cracks it by the square of its size (Spirit Bombs and full Meteors are what count). From the ground, once it's
+   closing in, a wave or a Spirit Bomb aimed at it in the sky counts for a third. The prize is shared by what each did.
+   Breaking a living world weighs as killing its people, and star metal rains on ours.
+2b. **Losing** (`LostWorlds`): it lands, and the world under it is wreckage for good, closed to landings, pods and starts. On
+   the Overworld the world's ending begins. The Pale Moon isn't taken out of the Overworld's own sky yet.
+3. **Landing** (`Landing`, `FallingWorldFeature`, `FallingCity`, `HeartBlock`): fly into it and you're over its broken city, in
+   a dimension of its own (`jaymospowers:falling_world`; each incursion gets fresh ground 256 chunks along, dead worlds on the
+   other side). Three champions by the square: three with powers on a living world, three tyrants on a dead one. Then the heart
+   opens: break it, or stand by it for thirty seconds to still it and send the world back whole. The
+   Patrol's lift (the fifth patch) takes those who can't fly.
+4. **The ground** (`Raids`, `RaidBomber`, `RaidBomb`, `StarGun`): while it closes in, horns every few minutes, then three
+   bombers or a landing party. A star gun is set up by the planet's landing ground, or the kingdom's seat nearest you on the
+   Overworld; it fires star metal, each piece a twelfth or so of the push, and the raids go for it. Iron mends it.
+5. **The empowered answer** (`Answer`, `Lifts`, `Comings`; Kingdoms `StarMuster`): pods come down for up to four of the gifted
+   near you, who go up and are seen firing on it in deep space; the rest turn on landing parties, and a patrolman may come
+   down. If it's still coming at the end they stop it about one time in four, better the more went and the more you did.
+   Some are brought home dead. A Patrol pod by the star gun takes whoever can't fly up to its city and back. One now comes by
+   itself about every 40 days of play after somebody's first trip to a planet, never over a siege, a conquest or the
+   world's ending.
+6. **The Farwatch** (`farwatch/Farwatch`, `FarwatchMeetings`, `FarwatchTalk`; Kingdoms `FarwatchFolk`): Andy's fourteen, saved
+   2026-12-26 with his own notes on each. Met on about one flight in twenty, and one to three of them at half of all falls.
+   Dunna, Halla and Sissel slow it, Oskar winds it back once, Ondric holds it for half a day (twice, and the second kills him).
+   They die for good, and somebody new has the place 30 days later. What each player does at a
+   fall is kept (`FarwatchJoining.Work`); one who was there and liked it speaks for them. Then `StarIronToken`, which grows a
+   world at a time, and the `FarwatchStation` in deep space.
+7. **The Wroth** (`wroth/Wroth`, `WrothLand`; Andy's picks): an evil Overworld, one falling world in twenty. The land is your own for about 3,000 blocks and
+   ruin past it; every village is a hold run by its strongest. The Vile soul start swaps whoever you made for their evil
+   alternate, shown on the last screen, at the bottom of a hold's crew. The urge takes you over if you refuse it. A good other
+   you lives on our side. Built so far: the land, `WrothHolds`, `WrothUrge`, `WrothTwin`, `WrothWorlds`, `WrothHunted`, and the start
+   (`WrothStart`; Kingdoms `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`). Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
+   conquered. Our worlds hunt you harder the more you do.

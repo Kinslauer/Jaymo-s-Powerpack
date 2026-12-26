@@ -1,0 +1,152 @@
+package com.jaymospowers.power.zfighter.incursion;
+
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.phys.Vec3;
+
+/** The world an incursion brings: where its clock puts it, that only one falls at a time, and what beats it. */
+public final class IncursionTests {
+	private static final int[] WORLDS = {SpaceFlight.HOME, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
+		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	@GameTest
+	public void hangsItsGapOffTheWorldItFallsOn(final GameTestHelper helper) {
+		for (final int world : WORLDS) {
+			for (final double gap : new double[] {Incursion.FAR, Incursion.CLOSING, 0.0}) {
+				final Incursion.State state = new Incursion.State(world, 0, gap, Incursion.MOST_TURN, 0.0F, 0.0F);
+				final Vec3 centre = Incursion.centre(state), target = SpaceFlight.centre(world);
+				check(helper, centre != null && target != null, "world %s should have a place in deep space", world);
+				final double off = centre.distanceTo(target) - SpaceFlight.size(world) - state.radius();
+				check(helper, Math.abs(off - gap) < 0.01, "over world %s it should hang %s off, hangs %s", world, gap, off);
+				check(helper, centre.y < 1024.0 && centre.y > -512.0, "over world %s it should stay inside deep space, is at %s", world, centre);
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void growsAndClosesIn(final GameTestHelper helper) {
+		final Incursion.State far = new Incursion.State(ZFighterSpace.GLACIA, 1, Incursion.FAR, 0.0, 0.0F, 0.0F), near = far.at(20.0);
+		check(helper, far.what() == Incursion.Kind.DEAD, "kind 1 should be a dead world");
+		check(helper, !far.closing() && near.closing(), "it should close in only on the second half of its way");
+		check(helper, Incursion.halfWidth(near) > 10.0 * Incursion.halfWidth(far), "it should fill far more of the sky near than far: %s and %s",
+			Incursion.halfWidth(near), Incursion.halfWidth(far));
+		check(helper, Math.abs(Incursion.PACE * Incursion.TICKS - Incursion.FAR) < 0.01, "it should come all its way in its time");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void isMetAtItsFace(final GameTestHelper helper) {
+		final Vec3 centre = new Vec3(100.0, 0.0, 0.0);
+		final Vec3 at = Blows.meets(centre, 40.0, Vec3.ZERO, new Vec3(80.0, 0.0, 0.0));
+		check(helper, at != null && at.distanceTo(new Vec3(60.0, 0.0, 0.0)) < 1.0E-6, "it should be met at its near face, at 60, was at %s", at);
+		check(helper, Blows.meets(centre, 40.0, Vec3.ZERO, new Vec3(50.0, 0.0, 0.0)) == null, "a way that stops short shouldn't meet it");
+		check(helper, Blows.meets(centre, 40.0, Vec3.ZERO, new Vec3(0.0, 200.0, 0.0)) == null, "a way past it shouldn't meet it");
+		check(helper, Blows.meets(centre, 40.0, Vec3.ZERO, new Vec3(-80.0, 0.0, 0.0)) == null, "a way off from it shouldn't meet it");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hasACityToComeDownOn(final GameTestHelper helper) {
+		// (the test server has only its Overworld, so the city is raised there, far off from the other tests)
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		for (final int side : new int[] {0, Landing.APART}) {
+			for (final int[] chunk : new int[][] {{0, 0}, {2, 1}}) {
+				final int x = Landing.APART + chunk[0], z = side + chunk[1];
+				level.getChunk(x, z);
+				new FallingWorldFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), new net.minecraft.core.BlockPos(x * 16, 0, z * 16));
+			}
+			final net.minecraft.core.BlockPos heart = Landing.heart(Landing.APART, side);
+			check(helper, !level.getBlockState(heart.atY(Landing.FLOOR)).isAir(), "there should be ground under the heart at %s", heart);
+			check(helper, level.getBlockState(heart).isAir(), "nothing should stand where the heart goes, at %s", heart);
+			int built = 0;
+			for (final net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed((Landing.APART + 2) * 16, Landing.FLOOR + 1, (side + 1) * 16,
+				(Landing.APART + 2) * 16 + 15, Landing.FLOOR + 8, (side + 1) * 16 + 15)) {
+				built += level.getBlockState(pos).isAir() ? 0 : 1;
+			}
+			check(helper, built > 20, "something should be built two streets off, only %s blocks are", built);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void opensItsHeartOnceItsChampionsFall(final GameTestHelper helper) {
+		check(helper, !Landing.Site.FIRST.open(), "a fresh heart should be sealed");
+		check(helper, !new Landing.Site(1, true, 7, 3).open(), "one champion left should keep it sealed");
+		check(helper, new Landing.Site(1, true, 7, 7).open(), "it should open once all three are down");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void starGunWearsAndMends(final GameTestHelper helper) {
+		final StarGun.Gun gun = new StarGun.Gun(net.minecraft.core.BlockPos.ZERO, 1, StarGun.WHOLE, java.util.Optional.empty());
+		check(helper, gun.fires() && !gun.shot().fires(), "it should fire what's in it and then stop");
+		check(helper, !gun.hurt(500.0F).fires(), "a broken gun shouldn't fire");
+		check(helper, gun.hurt(500.0F).hurt(-500.0F).hull() == StarGun.WHOLE, "it should mend to whole and no further");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void raidersCanBeMade(final GameTestHelper helper) {
+		final RaidBomber bomber = new RaidBomber(Raids.BOMBER, helper.getLevel());
+		check(helper, bomber.getHealth() > 20.0F, "a bomber should have its hull, has %s", bomber.getHealth());
+		for (final Incursion.Kind kind : Incursion.Kind.values()) {
+			check(helper, Landing.soldier(helper.getLevel(), kind, 0.0, 64.0, 0.0) != null, "a %s world should have soldiers", kind);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theyWinSometimesByThemselves(final GameTestHelper helper) {
+		final float two = Answer.chance(2, false, 0.0F);
+		check(helper, two > 0.2F && two < 0.32F, "two of them alone should win about one time in four, not %s", two);
+		check(helper, Answer.chance(4, false, 0.0F) > two && Answer.chance(2, true, 0.0F) > two && Answer.chance(2, false, 0.5F) > two, "more of them, the Solmeri and help should each better it");
+		check(helper, Answer.chance(4, true, 1.0F) <= Answer.MOST, "it should never be sure");
+		check(helper, !Comings.worlds(helper.getLevel().getServer()).contains(ZFighterSpace.MAW), "nothing should fall on the Maw");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyOneFalls(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		Incursion.end(server);
+		try {
+			check(helper, Incursion.centre(Incursion.state(server)) == null, "nothing should be falling to begin with");
+			check(helper, Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.LIVING), "one should come over Rustfall");
+			check(helper, !Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING), "a second shouldn't come while the first is on");
+			check(helper, Incursion.state(server).target() == ZFighterSpace.RUSTFALL, "the first should still be the one falling");
+			// blasts break it and beams push it away, each by its own count
+			final float all = Blows.among(server);
+			Blows.crack(server, null, Blows.BREAK * all * 0.5F);
+			check(helper, Math.abs(Incursion.state(server).cracked() - 0.5F) < 0.01F, "half the blasts should break it half way, not %s", Incursion.state(server).cracked());
+			Blows.crack(server, null, Blows.BREAK * all * 0.6F);
+			check(helper, !Incursion.state(server).on(), "all the blasts should break it");
+			check(helper, Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD), "another should come once the first is gone");
+			Incursion.set(server, Incursion.state(server).at(500.0));
+			Blows.push(server, null, Blows.PUSH * all * 0.5F);
+			check(helper, Incursion.state(server).pushed() > 0.49F && Incursion.state(server).gap() > 500.0, "a push should count and throw it back");
+			Blows.push(server, null, Blows.PUSH * all * 0.6F);
+			check(helper, !Incursion.state(server).on(), "all the pushing should send it away");
+			// nobody stops this one
+			check(helper, Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "another should come");
+			Endings.struck(server, Incursion.state(server));
+			check(helper, LostWorlds.is(server, ZFighterSpace.CINDER) && LostWorlds.gone(server, "cinder"), "Cinder should be gone");
+			check(helper, !LostWorlds.is(server, ZFighterSpace.GLACIA), "Glacia should still be there");
+			check(helper, !Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "nothing should fall on a world that's gone");
+		} finally {
+			LostWorlds.restore(server);
+			Incursion.end(server);
+		}
+		check(helper, !Incursion.state(server).on(), "it should be gone once ended");
+		helper.succeed();
+	}
+}

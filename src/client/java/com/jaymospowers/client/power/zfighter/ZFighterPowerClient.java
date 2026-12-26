@@ -102,6 +102,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		// (0.18.49) the space pod, drawn from its parts
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.pod.PodEntity.TYPE,
 			com.jaymospowers.client.power.zfighter.pod.PodRenderer::new);
+		com.jaymospowers.client.power.zfighter.incursion.RaidBomberRenderer.init();
 		ZFighterWishScreen.register();
 		// (0.17.62) the space pod's star map
 		ZFighterStarMapScreen.register();

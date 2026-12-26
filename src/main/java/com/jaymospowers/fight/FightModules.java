@@ -37,6 +37,42 @@ public final class FightModules {
 	/** The guard bash: attack with the guard up shoves ({@link Guard}). */
 	public static final boolean GUARD_BASH = on("guard_bash", "Guard bash: attack with your guard up to shove what's in front of you");
 
+	/** The dodge: a quick step the way you're moving, held on into a roll ({@link Dodge}). */
+	public static final boolean DODGE = on("dodge", "Dodge: the Dodge key is a quick step the way you're moving, back with no key held; held, it goes on into a roll");
+	/** The dash in the air, in combat mode ({@link Dodge}). */
+	public static final boolean DASH = on("dash", "Dash: the Dodge key in the air in combat mode is one quick dash a jump");
+	/** The perfect dodge: a blade that went through where you stood gives the dodge's stamina back ({@link Dodge}). */
+	public static final boolean PERFECT_DODGE = on("perfect_dodge", "Perfect dodge: a blade that would have struck you had you not just moved gives your stamina back, and your next stroke lands harder (needs dodge or dash, and swings)");
+
+	/** Launch: Shift + attack on the ground launches foes upward ({@link AirFight}; needs swings). */
+	public static final boolean LAUNCH = on("launch", "Launch: Shift + attack on the ground launches foes upward (needs swings)") && SWINGS;
+	/** Air slash: mid-air slashes with light gravity, low knockback and repeat juggles ({@link AirFight}; needs swings). */
+	public static final boolean AIR_SLASH = on("air_slash", "Air slash: mid-air slashes with light gravity, low knockback and repeat juggles (needs swings)") && SWINGS;
+	/** Plunge: Shift + attack in mid-air hangs, dives and slams in a shockwave ({@link AirFight}; needs swings). */
+	public static final boolean PLUNGE = on("plunge", "Plunge: Shift + attack in mid-air hangs, dives and slams in a shockwave (needs swings)") && SWINGS;
+	/** Enemy step: mid-air Jump near a launched foe kicks off it and resets juggles ({@link AirFight}). */
+	public static final boolean ENEMY_STEP = on("enemy_step", "Enemy step: mid-air Jump near a launched foe kicks off it and resets juggles");
+	/** Whether any air-combat module is enabled. */
+	public static final boolean AIR_COMBAT = LAUNCH || AIR_SLASH || PLUNGE || ENEMY_STEP;
+
+	static @org.jspecify.annotations.Nullable Boolean testLaunch, testAirSlash, testPlunge, testEnemyStep;
+
+	public static boolean launchOn() {
+		return testLaunch != null ? testLaunch : LAUNCH;
+	}
+
+	public static boolean airSlashOn() {
+		return testAirSlash != null ? testAirSlash : AIR_SLASH;
+	}
+
+	public static boolean plungeOn() {
+		return testPlunge != null ? testPlunge : PLUNGE;
+	}
+
+	public static boolean enemyStepOn() {
+		return testEnemyStep != null ? testEnemyStep : ENEMY_STEP;
+	}
+
 	private FightModules() {
 	}
 

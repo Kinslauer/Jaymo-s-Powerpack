@@ -125,6 +125,11 @@ public final class GiftedAI {
 	private GiftedAI() {
 	}
 
+	/** Every gifted soul about in {@code level}. */
+	public static List<PathfinderMob> loaded(ServerLevel level) {
+		return LOADED.stream().filter(mob -> mob.level() == level && Gifted.of(mob) != null).toList();
+	}
+
 	public static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof PathfinderMob mob && mob.hasAttached(Gifted.GIFT)) {

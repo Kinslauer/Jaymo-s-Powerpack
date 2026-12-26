@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=false": {
+      "model": "jaymospowers:block/star_gun"
+    },
+    "armed=true": {
+      "model": "jaymospowers:block/star_gun_armed"
+    }
+  }
+}

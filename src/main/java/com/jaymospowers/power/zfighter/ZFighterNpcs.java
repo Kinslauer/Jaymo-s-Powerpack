@@ -210,6 +210,15 @@ public final class ZFighterNpcs {
 				// one of the Solmeri
 				return com.jaymospowers.power.zfighter.solmere.SolmereTalk.talk(player, npc);
 			}
+			if (com.jaymospowers.power.zfighter.wroth.WrothTalk.talk(player, npc)) {
+				// one of the Wroth's
+				return true;
+			}
+			if (com.jaymospowers.power.zfighter.farwatch.Farwatch.who(npc) != null) {
+				// one of the Farwatch
+				com.jaymospowers.power.zfighter.farwatch.FarwatchTalk.talk(player, npc);
+				return true;
+			}
 			if (npc.entityTags().contains(ZFighterPatrol.TAG)) {
 				// (0.18.6) a galactic patrolman
 				ZFighterPatrol.talk(player, npc);

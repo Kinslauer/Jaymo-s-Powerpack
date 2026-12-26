@@ -51,7 +51,18 @@ public final class Reputation {
 	/** The reputation earned, whatever's worn (the crown hides it but doesn't wipe it). */
 	private static int stored(ServerPlayer player, int kingdom) {
 		Map<String, Integer> map = player.getAttached(REPUTATION);
-		return map == null ? 0 : map.getOrDefault(Integer.toString(kingdom), 0);
+		String key = Integer.toString(kingdom);
+		if (map != null && map.containsKey(key)) {
+			return map.get(key);
+		}
+		// (ck-3) with no word of them yet: what a Blossom clan thinks of any stranger (the Sumi's guards take one for a foe)
+		return BlossomClans.welcome(player.level().getServer(), kingdom);
+	}
+
+	/** {@code player} has made a name of their own with {@code kingdom}, good or bad (not only a stranger to it). */
+	static boolean known(ServerPlayer player, int kingdom) {
+		Map<String, Integer> map = player.getAttached(REPUTATION);
+		return map != null && map.containsKey(Integer.toString(kingdom));
 	}
 
 	/** Jaymo's Powers' Void Crown on their head: looked up by id, so neither mod needs the other. */

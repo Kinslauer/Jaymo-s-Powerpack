@@ -193,6 +193,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
 		// (2026-12-25) combat mode, the first module of the new fight, and F for the powers' own guards while the fight is rebuilt
 		com.jaymospowers.client.fight.FightModeClient.init();
+		com.jaymospowers.client.fight.DodgeClient.init();
 		com.jaymospowers.client.fight.GuardKeyClient.init();
 		com.jaymospowers.client.fight.SwingClient.init();
 		com.jaymospowers.client.tundra.SnowMote.register();

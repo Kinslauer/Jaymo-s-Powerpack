@@ -29,5 +29,13 @@
   "zfighter.jaymoskingdoms.part.future_survivor": "Survivor",
   "zfighter.jaymoskingdoms.bearing.future_survivor": "Wary",
   "zfighter.jaymoskingdoms.part.future_android": "Android",
-  "zfighter.jaymoskingdoms.bearing.future_android": "Hostile"
+  "zfighter.jaymoskingdoms.bearing.future_android": "Hostile",
+  "zfighter.jaymoskingdoms.part.wroth_defender": "Of this world",
+  "zfighter.jaymoskingdoms.bearing.wroth_defender": "Watching your hands",
+  "zfighter.jaymoskingdoms.part.wroth_twin": "You",
+  "zfighter.jaymoskingdoms.bearing.wroth_twin": "Looking at you",
+  "zfighter.jaymoskingdoms.part.wroth": "Of the Wroth",
+  "zfighter.jaymoskingdoms.bearing.wroth": "Waiting for you to turn round",
+  "zfighter.jaymoskingdoms.part.farwatch": "The Farwatch",
+  "zfighter.jaymoskingdoms.bearing.farwatch": "Far from home"
 }

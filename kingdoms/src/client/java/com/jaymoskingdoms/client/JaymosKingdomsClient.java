@@ -504,6 +504,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		VerdantLook.register();
 		// 0.7.75: the Emberborn's glowing embers and eyes, and flames off their hands
 		EmberLook.register();
+		WrothLook.register();
 		BlightLook.register();
 		FarmerDirtLook.register();
 		KarmaLook.register();
