@@ -26,3 +26,4 @@ New NPC fighting stays off by default until Andy has played it.
 Leave `pr:` empty until the last part's PR: the sync files a task as done once its PR merges.
 
 ## Notes
+- 2026-12-26 06:27 Implemented Powers & Kingdoms fixes (shared walkIn, ordered fighter/striking, cached MethodHandles, core-backed BetterCombatBridge, HollowCaptains/McaMeleeSwingMixin/MeleeAttackGoalMixin/BladeClash) and wrote comprehensive PeopleFightTests; running targeted gametests.
