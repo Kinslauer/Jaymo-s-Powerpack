@@ -47,6 +47,14 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void nothingThereHoldsWater(final GameTestHelper helper) {
+		check(helper, WrothLand.dry(Blocks.WATER.defaultBlockState()).isAir() && WrothLand.dry(Blocks.KELP.defaultBlockState()).isAir(), "water and what grows in it should be gone");
+		final var wet = Blocks.OAK_FENCE.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true);
+		check(helper, WrothLand.dry(wet).is(Blocks.OAK_FENCE) && WrothLand.dry(wet).getFluidState().isEmpty(), "a sunken fence should only be dry");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void threeSidesAndNoMore(final GameTestHelper helper) {
 		final Mob husk = helper.spawn(EntityTypes.HUSK, 2, 2, 1), pillager = helper.spawn(EntityTypes.PILLAGER, 2, 2, 2);
 		final Mob man = helper.spawn(EntityTypes.VILLAGER, 1, 2, 1), orc = helper.spawn(EntityTypes.VILLAGER, 1, 2, 2), stranger = helper.spawn(EntityTypes.VILLAGER, 1, 2, 3);
