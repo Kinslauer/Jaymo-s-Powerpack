@@ -1653,6 +1653,9 @@ final class SkillScreen extends Screen {
 			if (hovered != Stats.Stat.POWER) {
 				text.add(Component.translatable("gui.jaymoskingdoms.stats.practice", AttributePractice.points(player, hovered), AttributePractice.MAX_POINTS,
 					Math.round(AttributePractice.progress(player, hovered) * 100.0F), Component.translatable("stat.jaymoskingdoms." + hovered.key() + ".practice")).withColor(TRAINED));
+				if (AttributePractice.waiting(player, hovered) > 0) {
+					text.add(Component.translatable("gui.jaymoskingdoms.stats.practice.waiting", AttributePractice.waiting(player, hovered)).withColor(Ui.DIM));
+				}
 				for (int u = 1; u <= AttributePractice.UNLOCKS; u++) {
 					boolean got = AttributePractice.has(player, hovered, u);
 					text.add(Component.translatable("gui.jaymoskingdoms.stats.unlock", u * AttributePractice.MILESTONE,
