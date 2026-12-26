@@ -160,6 +160,9 @@ public final class SolmeriTests {
 		ruler.discard();
 		warrior.setNoAi(true);
 		final ServerPlayer player = visitor(helper, new Vec3(3.5, 1.0, 6.5));
+		// (in Hearth no one hit takes more than a fifth of a player's health, whoever it is from: WorldTiers.hearthHit)
+		check(helper, WorldTiers.hearthHit(player, level.damageSources().mobAttack(warrior), 100.0F) <= player.getMaxHealth() * WorldTiers.HEARTH_MOST_HIT, "Hearth's rule holds");
+		WorldTiers.set(player, WorldTiers.Tier.BORDERLANDS);
 		// (a newcomer can't be hurt for a moment)
 		helper.runAfterDelay(80, () -> {
 			player.setHealth(player.getMaxHealth());
