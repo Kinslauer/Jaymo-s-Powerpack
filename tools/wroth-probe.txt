@@ -1,28 +1,23 @@
 cmd wroth go
 run 20
 village
-run 600
-water
-who
+run 900
 raw wroth holds
-dump village 60 8 40
+who
+dump village 60 8 30
+run 2400
+raw wroth holds
+who
+dump village2 60 8 30
 jump wroth camp
-run 200
+run 900
 who
-dump camp0 32 6 24
-raw wroth days 30
-run 800
+dump camp0 32 6 20
+raw wroth days 40
+run 2000
 raw wroth holds
 who
-dump camp30 32 6 24
+dump camp40 32 6 20
 village
-run 1200
-dump village30 72 8 40
-biome ocean
-run 200
-water
-dump sea 56 24 24
-biome river
-run 200
-water
-dump river 40 16 24
+run 3000
+dump village40 66 8 30
