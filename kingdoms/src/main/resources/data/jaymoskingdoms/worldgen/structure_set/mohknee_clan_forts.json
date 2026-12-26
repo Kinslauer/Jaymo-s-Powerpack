@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:crimson_clan_fort",
+      "weight": 1
+    },
+    {
+      "structure": "jaymoskingdoms:ebon_clan_fort",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 36,
+    "salt": 519283741
+  }
+}

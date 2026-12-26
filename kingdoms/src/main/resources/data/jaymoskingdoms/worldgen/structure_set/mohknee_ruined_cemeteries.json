@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:mohknee_ruined_cemetery",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 20,
+    "salt": 519283745
+  }
+}

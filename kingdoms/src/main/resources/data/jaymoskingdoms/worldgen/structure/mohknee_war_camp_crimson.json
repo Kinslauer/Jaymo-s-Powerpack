@@ -1,0 +1,47 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/mohknee_war_camp",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "parts": [
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_walls",
+      "ground": 0,
+      "dx": 0,
+      "dz": 0
+    },
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_root",
+      "ground": 0,
+      "dx": 0,
+      "dz": 0
+    },
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_training_range",
+      "ground": 0,
+      "dx": -15,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_soldier_tent",
+      "ground": 0,
+      "dx": 15,
+      "dz": -12
+    },
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_stable",
+      "ground": 0,
+      "dx": -15,
+      "dz": 12
+    },
+    {
+      "template": "jaymoskingdoms:ck5/camp/crimson_blacksmith",
+      "ground": 0,
+      "dx": 15,
+      "dz": 12
+    }
+  ],
+  "underfill": true,
+  "together": true
+}

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:mohknee_war_camp_crimson",
+      "weight": 1
+    },
+    {
+      "structure": "jaymoskingdoms:mohknee_war_camp_ebon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 28,
+    "salt": 519283744
+  }
+}

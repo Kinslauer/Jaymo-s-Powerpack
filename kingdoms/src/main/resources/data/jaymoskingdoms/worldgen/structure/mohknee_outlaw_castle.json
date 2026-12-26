@@ -1,0 +1,14 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/mohknee_clan_fort",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": [
+    "jaymoskingdoms:ck5/outlaw_castle"
+  ],
+  "ground": [
+    0
+  ],
+  "underfill": true
+}
