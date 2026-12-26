@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -18,11 +18,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-Nothing stuck.
+- [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 
 ## On the board
 
-5 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+5 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -88,11 +88,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
 - [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
 - [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
-- …and 1657 older ones.
+- …and 1600 older ones.
 
 ## Health
 
-9 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
