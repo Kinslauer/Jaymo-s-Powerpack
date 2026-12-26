@@ -33,6 +33,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	static final float HINGE_UP = 24.0F, HINGE_Z = -2.0F;
 	/** Where each fin bends from (pixels, model space: x, up, z): the engine pods' inner lower edges, the tail fin's foot. */
 	private static final float[][] FIN_ROOTS = {{-12.0F, 6.0F, 0.0F}, {12.0F, 6.0F, 0.0F}, {0.0F, 19.0F, -16.0F}};
+	/** The mouth of the engine's bell (pixels: up, z), where its fire comes out. */
+	private static final float BELL_UP = 11.0F, BELL_Z = -24.0F;
 	private static final String[] FINS = {"fin_l", "fin_r", "fin_b"};
 	private static final String[] PLATES = {"plate_f", "plate_r", "plate_b", "plate_l"};
 	/** Where a module sits (pixels, model space: x, up, z), by socket: on top of the engine pods, then either side of the tail fin. */
@@ -43,6 +45,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		float yaw;
 		/** Its nose down, and its left side down (degrees). */
 		float pitch, bank;
+		/** How hard its fire burns (0 to 2), and the time, for its shaking. */
+		float fire, time;
 		int filled;
 		int damaged;
 		boolean finished;
@@ -75,6 +79,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		state.yaw = entity.getYRot(partialTicks);
 		state.pitch = entity.getXRot(partialTicks);
 		state.bank = entity.bank(partialTicks);
+		state.fire = entity.fire(partialTicks);
+		state.time = entity.tickCount + partialTicks;
 		state.filled = entity.filled();
 		state.damaged = entity.damagedMask();
 		state.finished = entity.finished();
@@ -91,6 +97,12 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
 		PodLean.pod(poseStack, state.yaw, state.pitch, state.bank);
+		if (state.fire > 0.0F && (state.filled & PodPart.BELL.bit(0)) != 0) {
+			poseStack.pushPose();
+			poseStack.translate(0.0F, BELL_UP / 16.0F, BELL_Z / 16.0F);
+			ShipEngine.flame(collector, poseStack, state.fire, state.time);
+			poseStack.popPose();
+		}
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		RenderType solid = RenderTypes.entityCutout(PodModel.TEXTURE);
 		RenderType glass = RenderTypes.entityTranslucent(PodModel.TEXTURE);

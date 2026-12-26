@@ -106,6 +106,7 @@ public final class PodClimb {
 		}
 		pod.setYRot((float) -ship.yaw);
 		pod.tilt((float) -ship.pitch, (float) ship.bank);
+		pod.setBurn(boosting ? PodEntity.BOOSTING : f.auto || keys.forward() ? PodEntity.BURNING : PodEntity.COASTING);
 		if (boosting && pod.tickCount % 3 == 0) {
 			MagicFx.burst(level, pod.getX(), pod.getY() - 0.3, pod.getZ(), MagicFx.EMBER_COLOR, 0.5F, 4, 0.3, 0.1, 0.3);
 		}

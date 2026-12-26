@@ -29,6 +29,8 @@
 	"setting.jaymospowers.screen_motion.tip": "Screens that move on slide to their next page or step, and a window that hands over to the next one flashes gold. Off, they change at once.",
 	"setting.jaymospowers.shake": "Screen shake",
 	"setting.jaymospowers.shake.tip": "How hard blasts and blows shake your view. Same as /shake.",
+	"setting.jaymospowers.ship_sway": "Ship lean and shake",
+	"setting.jaymospowers.ship_sway.tip": "How much your view leans into turns and shakes under boost while you fly a ship. Off keeps it level and still.",
 	"setting.jaymospowers.hit_reactions": "Hit reactions",
 	"setting.jaymospowers.hit_reactions.tip": "How much bodies flinch and stagger when hit.",
 	"setting.jaymospowers.hit_reactions.none": "None",

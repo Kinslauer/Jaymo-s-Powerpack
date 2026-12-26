@@ -2,8 +2,11 @@ package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.client.hud.HudZones;
+import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -47,6 +50,11 @@ public final class FlightClient {
 	static final double AIM_AT = 200.0, SLIDE_COS = 0.995;
 	static final float SLIDE_SHOWN = 0.2F;
 	static final int FRAME = 0xFF14161C, FRAME_LIGHT = 0xFF2C313C, FRAME_DARK = 0xFF08090C, LIT = 0xFF9FB8FF, WARN = 0xFFFF7060, FUEL = 0xFFFF9A30;
+	/** The cockpit's brass edge; how much of the nose's distance from the middle of the view the frame swings by, and at most (share of the view). */
+	static final int BRASS = 0xFF9A7434;
+	static final float SWING = 0.22F, SWING_MOST = 0.05F;
+	/** A ship's bars: how wide, and how far apart down the dock; and how long into a flight the keys are shown (ticks). */
+	static final int GAUGE_W = 92, GAUGE_ROW = 17, HINT_TICKS = 500;
 	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
 
 	static PodFlight.@Nullable State last, prev;
@@ -56,6 +64,8 @@ public final class FlightClient {
 	/** Whether the world flown to has been told to the night sky this trip. */
 	private static boolean told;
 	private static int lastNotice = -1, noticeAge = NOTICE_TICKS, noticeId, noticeArg, hitFlash, ticks;
+	/** Ticks into this flight. */
+	private static int flown;
 
 	private FlightClient() {
 	}
@@ -99,6 +109,8 @@ public final class FlightClient {
 		ClientTickEvents.END_CLIENT_TICK.register(FlightClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("pod_cockpit"), FlightClient::hud);
 		com.jaymospowers.client.power.zfighter.pod.PodSpaceClient.init();
+		com.jaymospowers.client.power.zfighter.pod.ShipView.init();
+		com.jaymospowers.client.power.zfighter.pod.ShipEngine.init();
 	}
 
 	private static void receive(PodFlight.State state) {
@@ -137,6 +149,7 @@ public final class FlightClient {
 		noticeAge = NOTICE_TICKS;
 		hitFlash = 0;
 		slideWas = false;
+		flown = 0;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -148,6 +161,7 @@ public final class FlightClient {
 			return;
 		}
 		ticks++;
+		flown++;
 		if (noticeAge < NOTICE_TICKS) {
 			noticeAge++;
 		}
@@ -181,16 +195,55 @@ public final class FlightClient {
 			space(minecraft, graphics, state, w, h, delta.getGameTimeDeltaPartialTick(false));
 			return;
 		}
-		canopy(graphics, w, h);
+		float partial = delta.getGameTimeDeltaPartialTick(false);
+		if (minecraft.options.getCameraType().isFirstPerson()) {
+			canopy(graphics, View.of(minecraft, w, h, partial), state, w, h, partial);
+		}
 		Font font = minecraft.font;
-		int baseY = h - Math.round(h * 0.13F) + 4;
-		int left = Math.round(w * 0.30F), width = Math.round(w * 0.40F);
-		gauge(graphics, font, left, baseY, width, Component.translatable("screen.jaymospowers.pod_flight.climb"), state.progress(), LIT);
-		float top = (float) (PodFlight.CLIMB_BOOST * 1.2);
-		gauge(graphics, font, left, baseY + 12, width / 2 - 2, Component.translatable("screen.jaymospowers.pod_flight.speed"), Mth.clamp(state.speed() / top, 0.0F, 1.0F),
-			(state.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT);
-		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2 + width / 4 + 2, baseY + 12, width / 2, (state.flags() & PodFlight.F_AUTO) != 0 ? GREEN : UiStyle.DIM);
-		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, baseY + 24, width, UiStyle.DIM);
+		gauges(graphics, font, List.of(
+			new Gauge("climb", state.progress(), LIT),
+			new Gauge("speed", state.speed() / (float) PodFlight.CLIMB_BOOST, (state.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT)));
+		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2, 24, w - 80, (state.flags() & PodFlight.F_AUTO) != 0 ? GREEN : UiStyle.DIM);
+		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, 14, w - 80, UiStyle.DIM);
+		hints(graphics, font, List.of(Component.translatable("screen.jaymospowers.pod_flight.key.engine"),
+			Component.translatable("screen.jaymospowers.pod_flight.key.boost"), Component.translatable("screen.jaymospowers.pod_flight.key.brake")));
+	}
+
+	/** One of the ship's bars: its name's key, how full it is and its colour. */
+	private record Gauge(String name, float share, int colour) {
+	}
+
+	/** The ship's bars, stacked beside the hotbar in the right dock ({@link HudZones}; row 40, where a mount's go). */
+	private static void gauges(GuiGraphicsExtractor graphics, Font font, List<Gauge> gauges) {
+		int[] at = HudZones.place(HudZones.DOCK_RIGHT, "jaymospowers:ship_gauges", 42, GAUGE_W + 2, gauges.size() * GAUGE_ROW);
+		if (at == null) {
+			return;
+		}
+		int y = at[1] + 9;
+		for (Gauge g : gauges) {
+			gauge(graphics, font, at[0] + 1, y, GAUGE_W, Component.translatable("screen.jaymospowers.pod_flight." + g.name()), g.share(), g.colour());
+			y += GAUGE_ROW;
+		}
+	}
+
+	/** What the keys do, a line each at the left ({@link HudZones#RAIL}, where move hints go), for the first {@link #HINT_TICKS} of a flight. */
+	private static void hints(GuiGraphicsExtractor graphics, Font font, List<Component> lines) {
+		int left = HINT_TICKS - flown;
+		if (left <= 0) {
+			return;
+		}
+		int wide = 0;
+		for (Component line : lines) {
+			wide = Math.max(wide, font.width(line));
+		}
+		int[] at = HudZones.place(HudZones.RAIL, "jaymospowers:ship_keys", 41, wide, lines.size() * 10);
+		if (at == null) {
+			return;
+		}
+		int colour = Math.max(8, Math.min(255, left * 6)) << 24 | 0xC0C8D8;
+		for (int i = 0; i < lines.size(); i++) {
+			graphics.text(font, lines.get(i), at[0], at[1] + i * 10, colour, true);
+		}
 	}
 
 	private static Component autoLine(PodFlight.State state) {
@@ -239,7 +292,7 @@ public final class FlightClient {
 	/** The cockpit out in deep space: what is near marked on the glass, the way ahead, the gauges and the keys. */
 	private static void space(Minecraft minecraft, GuiGraphicsExtractor graphics, PodFlight.State s, int w, int h, float partial) {
 		Font font = minecraft.font;
-		View view = View.of(minecraft, w, h);
+		View view = View.of(minecraft, w, h, partial);
 		if (view != null) {
 			marks(graphics, font, s, view);
 			course(graphics, font, s, view);
@@ -248,7 +301,9 @@ public final class FlightClient {
 		if (hitFlash > 0) {
 			graphics.fill(0, 0, w, h, (hitFlash * 12) << 24 | 0xFF2010);
 		}
-		canopy(graphics, w, h);
+		if (minecraft.options.getCameraType().isFirstPerson()) {
+			canopy(graphics, view, s, w, h, partial);
+		}
 		// where to
 		Component name = place(s.to());
 		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.zfighter_flight.to", name), w / 2, 12, w - 80, GOLD);
@@ -266,34 +321,28 @@ public final class FlightClient {
 			UiStyle.lineCentred(graphics, font, Component.translatable((s.flags() & PodFlight.F_BOOST) != 0 ? "screen.jaymospowers.pod_flight.skim"
 				: "screen.jaymospowers.pod_flight.pull"), w / 2, 62, w - 80, 0xFFFFB040);
 		}
-		// the gauges over the sill
-		int side = Math.max(5, Math.round(w * 0.04F)) + 8;
-		int sill = Math.max(26, Math.round(h * 0.13F));
-		int y = h - sill + 12, gw = Math.min(110, w / 4);
-		gauge(graphics, font, side, y, gw, Component.translatable((s.flags() & PodFlight.F_COAST) != 0 ? "screen.jaymospowers.pod_flight.speed_off"
-			: "screen.jaymospowers.pod_flight.speed"), s.speed() / (float) PodFlight.BOOST,
-			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT);
-		gauge(graphics, font, side + gw + 10, y, gw, Component.translatable("screen.jaymospowers.pod_flight.boost"), s.boost(), FUEL);
-		int rightX = w - side - gw;
-		gauge(graphics, font, rightX, y, gw, Component.translatable("screen.jaymospowers.pod_flight.hull"), s.hull(), s.hull() < 0.3F ? WARN : GREEN);
+		List<Gauge> gauges = new ArrayList<>();
+		gauges.add(new Gauge((s.flags() & PodFlight.F_COAST) != 0 ? "speed_off" : "speed", s.speed() / (float) PodFlight.BOOST,
+			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT));
+		gauges.add(new Gauge("boost", s.boost(), FUEL));
 		if ((s.flags() & PodFlight.F_SHIELD) != 0) {
-			gauge(graphics, font, rightX - gw - 10, y, gw, Component.translatable("screen.jaymospowers.pod_flight.shield"), s.shield(), 0xFF60C0FF);
+			gauges.add(new Gauge("shield", s.shield(), 0xFF60C0FF));
 		}
+		gauges.add(new Gauge("hull", s.hull(), s.hull() < 0.3F ? WARN : GREEN));
+		gauges(graphics, font, gauges);
 		// what the keys do, only for what is fitted
 		List<Component> keys = new ArrayList<>();
-		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fly", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName(), autoName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.engine"));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.boost"));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.brake"));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.slide", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.auto", autoName()));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}
 		keys.add(Component.translatable((s.flags() & PodFlight.F_BEAM) != 0 ? "screen.jaymospowers.pod_flight.keys_beam" : "screen.jaymospowers.pod_flight.keys_strip"));
-		if ((s.flags() & PodFlight.F_CAN_DOCK) != 0) {
-			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_dock"));
-		}
-		StringBuilder line = new StringBuilder();
-		for (Component key : keys) {
-			line.append(line.length() == 0 ? "" : "   ").append(key.getString());
-		}
-		UiStyle.lineCentred(graphics, font, Component.literal(line.toString()), w / 2, h - 12, w - 2 * side, UiStyle.DIM);
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_dock"));
+		hints(graphics, font, keys);
 		if (s.toolTarget() >= 0) {
 			int bw = 60;
 			boolean rock = false;
@@ -401,13 +450,14 @@ public final class FlightClient {
 
 	/** The camera's view, for finding where a point in the world is on the glass. */
 	private record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h) {
-		static @Nullable View of(Minecraft minecraft, int w, int h) {
+		static @Nullable View of(Minecraft minecraft, int w, int h, float partial) {
 			Camera camera = minecraft.gameRenderer.mainCamera();
 			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 			if (tan <= 0.0 || w <= 0 || h <= 0) {
 				return null;
 			}
-			return new View(camera.position(), vec(camera.forwardVector()), vec(camera.leftVector()), vec(camera.upVector()), h / 2.0 / tan, w, h);
+			Vec3[] axes = ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()), partial);
+			return new View(camera.position(), vec(camera.forwardVector()), axes[0], axes[1], h / 2.0 / tan, w, h);
 		}
 
 		/** (screen x, screen y, pixels per block, depth) of {@code at}, or null behind the camera. */
@@ -456,38 +506,59 @@ public final class FlightClient {
 	}
 
 	/**
-	 * The pod's canopy seen from inside: a dark frame round the edge, a strut over the middle of the glass, a rivet along each
-	 * rail, and the sill under the gauges. Drawn over the world, in the climb and out in deep space.
+	 * The cockpit's frame seen from the seat: a thin rail over the glass, a slim post slanting down each side, and a low coaming
+	 * along the foot, brass-edged and riveted as the Tinkerer builds. It is the ship's, not the view's: it leans with the ship
+	 * and swings toward where the nose points, so you feel the nose come round after your look.
 	 */
-	static void canopy(GuiGraphicsExtractor graphics, int w, int h) {
-		int top = Math.max(6, Math.round(h * 0.07F)), side = Math.max(5, Math.round(w * 0.04F)), sill = Math.max(26, Math.round(h * 0.13F));
-		// the rails
-		graphics.fill(0, 0, w, top, FRAME);
-		graphics.fill(0, 0, side, h, FRAME);
-		graphics.fill(w - side, 0, w, h, FRAME);
-		graphics.fill(0, h - sill, w, h, FRAME);
-		graphics.fill(0, top, w, top + 1, FRAME_LIGHT);
-		graphics.fill(side, 0, side + 1, h - sill, FRAME_LIGHT);
-		graphics.fill(w - side - 1, 0, w - side, h - sill, FRAME_LIGHT);
-		graphics.fill(0, h - sill, w, h - sill + 1, FRAME_LIGHT);
-		// the corners of the glass are rounded: steps of dark
-		for (int i = 0; i < 12; i++) {
-			int run = 12 - i;
-			graphics.fill(side, top + i, side + run, top + i + 1, FRAME);
-			graphics.fill(w - side - run, top + i, w - side, top + i + 1, FRAME);
-			graphics.fill(side, h - sill - i - 1, side + run / 2, h - sill - i, FRAME);
-			graphics.fill(w - side - run / 2, h - sill - i - 1, w - side, h - sill - i, FRAME);
+	private static void canopy(GuiGraphicsExtractor graphics, @Nullable View view, PodFlight.State s, int w, int h, float partial) {
+		float dx = 0.0F, dy = 0.0F;
+		PodEntity ship = ShipView.ship();
+		if (view != null && ship != null) {
+			float[] nose = view.project(view.eye.add(Vec3.directionFromRotation(ship.getXRot(partial), ship.getYRot(partial)).scale(AIM_AT)));
+			if (nose != null) {
+				dx = Mth.clamp((nose[0] - w / 2.0F) * SWING, -w * SWING_MOST, w * SWING_MOST);
+				dy = Mth.clamp((nose[1] - h / 2.0F) * SWING, -h * SWING_MOST, h * SWING_MOST);
+			}
 		}
-		// the strut down the middle of the glass, leaning in toward the top
-		int mid = w / 2;
-		for (int y = top; y < top + Math.round(h * 0.14F); y++) {
-			int half = 1 + (y - top) / 14;
-			graphics.fill(mid - half, y, mid + half + 1, y + 1, FRAME);
+		float cx = w / 2.0F, cy = h / 2.0F;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(cx + dx, cy + dy);
+		graphics.pose().rotate((float) Math.toRadians(-ShipView.frameLean(partial)));
+		graphics.pose().translate(-cx, -cy);
+		// (drawn well past the glass's edges, so no gap shows as it leans)
+		int over = Math.round(Math.max(w, h) * 0.25F);
+		int top = Math.max(3, Math.round(h * 0.022F)), foot = Math.max(8, Math.round(h * 0.055F));
+		graphics.fill(-over, -over, w + over, top, FRAME);
+		graphics.fill(-over, top, w + over, top + 1, BRASS);
+		graphics.fill(-over, h - foot, w + over, h + over, FRAME);
+		graphics.fill(-over, h - foot, w + over, h - foot + 1, BRASS);
+		// the coaming's hump ahead of the seat
+		int hump = Math.round(w * 0.13F), rise = Math.max(3, Math.round(h * 0.018F));
+		for (int i = 0; i < rise; i++) {
+			int half = hump - i * 5;
+			graphics.fill(Math.round(cx) - half, h - foot - i - 1, Math.round(cx) + half, h - foot - i, i == rise - 1 ? BRASS : FRAME);
 		}
+		// the posts, slanting out toward the top
+		float thick = Math.max(3.0F, w * 0.011F);
+		post(graphics, w * 0.045F, h - foot, -w * 0.01F, 0.0F, thick);
+		post(graphics, w * 0.955F, h - foot, w * 1.01F, 0.0F, thick);
 		// rivets
-		for (int x = side * 2; x < w - side * 2; x += 18) {
-			graphics.fill(x, top / 2, x + 2, top / 2 + 2, FRAME_LIGHT);
-			graphics.fill(x, h - sill / 2 + 6, x + 2, h - sill / 2 + 8, FRAME_LIGHT);
+		for (int x = Math.round(w * 0.08F); x < w * 0.92F; x += 24) {
+			graphics.fill(x, h - foot + 4, x + 2, h - foot + 6, FRAME_LIGHT);
 		}
+		graphics.pose().popMatrix();
+	}
+
+	/** A post {@code thick} pixels wide from (x0, y0) to (x1, y1), with a lit edge. */
+	private static void post(GuiGraphicsExtractor graphics, float x0, float y0, float x1, float y1, float thick) {
+		float dx = x1 - x0, dy = y1 - y0;
+		int length = Math.round((float) Math.sqrt(dx * dx + dy * dy)), half = Math.round(thick / 2.0F);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x0, y0);
+		graphics.pose().rotate((float) Math.atan2(dy, dx));
+		graphics.fill(-4, -half, length + 40, half, FRAME);
+		graphics.fill(-4, -half, length + 40, -half + 1, FRAME_LIGHT);
+		graphics.fill(-4, half - 1, length + 40, half, FRAME_DARK);
+		graphics.pose().popMatrix();
 	}
 }

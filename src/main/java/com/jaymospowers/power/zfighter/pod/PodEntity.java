@@ -77,6 +77,10 @@ public class PodEntity extends Entity {
 	/** How far it leans in the air, in steps of {@link #BANK_STEP} degrees (its left side down when more than 0). Not saved. */
 	static final EntityDataAccessor<Byte> BANK = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
 	static final float BANK_STEP = 1.0F;
+	/** What its engine is doing ({@link #PARKED} to {@link #BOOSTING}), for its sound and its fire. Not saved. */
+	static final EntityDataAccessor<Byte> BURN = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
+	/** Standing, the works not turning; under way with the engine cut; the engine on; boosted. */
+	public static final int PARKED = 0, COASTING = 1, BURNING = 2, BOOSTING = 3;
 
 	// ---- tuning ----
 	/** Its size (blocks): the ship lies flat, its canopy's top 31 pixels up (client PodModel). */
@@ -117,6 +121,8 @@ public class PodEntity extends Entity {
 	private int canopyMoved = -CANOPY_SHUT;
 	/** Client: how far it leans, now and last tick (degrees), eased toward {@link #BANK}. */
 	private float bank, bankBefore;
+	/** Client: how hard its fire burns, now and last tick (0 out, 1 the engine, 2 boosted), eased. */
+	private float fire, fireBefore;
 
 	public PodEntity(EntityType<? extends PodEntity> type, Level level) {
 		super(type, level);
@@ -203,14 +209,18 @@ public class PodEntity extends Entity {
 			}
 			bankBefore = bank;
 			bank += (entityData.get(BANK) * BANK_STEP - bank) * 0.6F;
+			fireBefore = fire;
+			float want = Math.max(0, burn() - COASTING);
+			fire += (want - fire) * (want > fire ? 0.5F : 0.25F);
 			return;
 		}
 		if (hovering) {
 			return;
 		}
-		if (getXRot() != 0.0F || entityData.get(BANK) != 0) {
-			// let go of (a trip ended in the air): it hangs level again
+		if (getXRot() != 0.0F || entityData.get(BANK) != 0 || burn() != PARKED) {
+			// let go of (a trip ended in the air): it hangs level again, its engine out
 			tilt(0.0F, 0.0F);
+			setBurn(PARKED);
 		}
 		// it settles onto the ground and stays: a pod at rest only checks its footing now and then
 		boolean rest = onGround() && getDeltaMovement().y >= -GRAVITY;
@@ -227,6 +237,20 @@ public class PodEntity extends Entity {
 	public void tilt(float pitch, float bank) {
 		setXRot(pitch);
 		entityData.set(BANK, (byte) Mth.clamp(Math.round(bank / BANK_STEP), -90, 90));
+	}
+
+	/** What its engine is doing now ({@link #PARKED} to {@link #BOOSTING}). */
+	public int burn() {
+		return entityData.get(BURN);
+	}
+
+	public void setBurn(int burn) {
+		entityData.set(BURN, (byte) burn);
+	}
+
+	/** Client: how hard its fire burns, 0 (out) to 1 (the engine) to 2 (boosted). */
+	public float fire(float partialTicks) {
+		return Mth.lerp(partialTicks, fireBefore, fire);
 	}
 
 	/** Client: how far it leans (degrees; its left side down when more than 0). */
@@ -399,6 +423,7 @@ public class PodEntity extends Entity {
 		builder.define(SOCKETS, DEFAULT_SOCKETS);
 		builder.define(FORGED, 0L);
 		builder.define(BANK, (byte) 0);
+		builder.define(BURN, (byte) PARKED);
 	}
 
 	@Override
