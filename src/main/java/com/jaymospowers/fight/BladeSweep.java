@@ -392,10 +392,11 @@ final class BladeSweep {
 		weapon.hurtEnemy(target, owner);
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
-		if (target.isAlive()) {
+		if (target.isAlive() && swing.move.knockback() > 0.0F) {
 			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
 			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
+		AirFight.onHit(swing, target);
 		AABB box = target.getBoundingBox();
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 10, 0.3, 0.3, 0.3, 0.2);

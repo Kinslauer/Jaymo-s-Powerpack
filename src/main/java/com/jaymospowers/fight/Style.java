@@ -59,6 +59,7 @@ public enum Style {
 	/** How much a swing of it holds you back: 1 for a greatsword's full weight. */
 	public final float drag;
 	public final Move[] moves;
+	public final Move rising, aerial, aerialCombo, plunge;
 	public final Map<Motion, Clip> clips;
 
 	Style(Grip grip, float length, float edgeFrom, float drag, Stroke... strokes) {
@@ -73,6 +74,20 @@ public enum Style {
 				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : Motion.RECOVERY_03, s.duration, s.peak, s.recovery, s.before, s.after, s.damage,
 				s.angle, s.push);
 		}
+		int n = strokes.length;
+		Stroke base = strokes[0];
+		boolean great = grip == Grip.HILT && base.duration == 28;
+		int rDur = great ? 26 : base.duration;
+		int rPeak = great ? 12 : base.peak;
+		int rRec = great ? 16 : base.recovery;
+		int aDur = great ? 30 : base.duration + 2;
+		int aPeak = great ? 14 : base.peak + 1;
+		int a2Peak = great ? 15 : base.peak + 1;
+		int aRec = great ? 16 : base.recovery;
+		this.rising = new Move(n, Motion.RISING_ATTACK, Motion.RECOVERY_01, rDur, rPeak, rRec, base.before, base.after, 1.0F, 0.0F, 0.0F);
+		this.aerial = new Move(n + 1, Motion.AERIAL_ATTACK, Motion.RECOVERY_01, aDur, aPeak, aRec, base.before, base.after, 1.0F, -70.0F, 0.8F);
+		this.aerialCombo = new Move(n + 2, Motion.AERIAL_ATTACK_COMBO, Motion.RECOVERY_02, aDur, a2Peak, aRec, base.before, base.after, 1.15F, 70.0F, 0.8F);
+		this.plunge = new Move(n + 3, Motion.PLUNGE, Motion.PLUNGE_RECOVERY, 17, 11, 32, 0, 6, 1.2F, 0.0F, 0.9F);
 		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
 	}
 
@@ -86,6 +101,25 @@ public enum Style {
 	/** The stroke that follows {@code move} in the string, or null after the last. */
 	public @Nullable Move after(Move move) {
 		return move.index() + 1 < this.moves.length ? this.moves[move.index() + 1] : null;
+	}
+
+	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge). */
+	public @Nullable Move move(int index) {
+		if (index >= 0 && index < this.moves.length) {
+			return this.moves[index];
+		}
+		return switch (index - this.moves.length) {
+			case 0 -> this.rising;
+			case 1 -> this.aerial;
+			case 2 -> this.aerialCombo;
+			case 3 -> this.plunge;
+			default -> null;
+		};
+	}
+
+	/** Whether {@code move} is an aerial slash of this style. */
+	public boolean isAerial(@Nullable Move move) {
+		return move == this.aerial || move == this.aerialCombo;
 	}
 
 	/** The style {@code stack} fights in, or null if it isn't a weapon of the new core's (bare hands, fist gear, tools). */

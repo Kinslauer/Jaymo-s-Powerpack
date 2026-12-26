@@ -152,8 +152,7 @@ public final class SwingAnim {
 		if (phase.state() != 0 && style != anim.style) {
 			return; // (the hand has changed since)
 		}
-		Move[] moves = style.moves;
-		Move next = phase.move() >= 0 && phase.move() < moves.length ? moves[phase.move()] : null;
+		Move next = style.move(phase.move());
 		if (phase.state() == 0 || next == null) {
 			if (anim.state != 0) {
 				anim.state = 0;
@@ -317,7 +316,7 @@ public final class SwingAnim {
 		}
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		int tail = switch (this.motion) {
-			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03 -> 7;
+			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {

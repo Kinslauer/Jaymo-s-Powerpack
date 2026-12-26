@@ -73,11 +73,11 @@ def thrust(g, back_lift=-112.0, level=6.0, lean=0.0, roll=60.0, r=None):
 
 
 def upper(g):
-    """Low on the main side, rising across."""
+    """Low on the main side, rising forward and across (stays clear of the floor while crouched)."""
     return (
-        pose(g, twist=30, lean=9, ry=44, rl=-74, by=74, bl=-52, roll=-52, stride=10, bank=-4, hy=6, hp=10),
-        pose(g, twist=-2, lean=3, ry=4, rl=-14, by=4, bl=6, roll=-58, stride=11, bank=0, hy=0, hp=0),
-        pose(g, twist=-26, lean=-7, ry=-34, rl=38, by=-46, bl=62, roll=-62, stride=8, bank=5, hy=-6, hp=-10))
+        pose(g, twist=30, lean=7, ry=42, rl=-44, by=86, bl=-12, roll=-52, stride=10, bank=-4, hy=6, hp=8),
+        pose(g, twist=-4, lean=10, ry=2, rl=-4, r="+2", by=4, bl=6, roll=-58, stride=12, bank=0, hy=0, hp=0),
+        pose(g, twist=-26, lean=-2, ry=-30, rl=34, by=-42, bl=52, roll=-62, stride=9, bank=4, hy=-6, hp=-8))
 
 
 def stroke(start, parts, peak, duration):
@@ -178,6 +178,20 @@ STYLES = {
 }
 
 
+TWO_HANDED = {"hammer", "staff", "spear", "polearm"}
+
+
+def plunge_clip(g, two_handed):
+    """11-tick hang overhead, then drive straight down to the ground (duration 17)."""
+    up = pose(g, twist=6, lean=-10, ry=6, rl=58, by=4, bl=126, roll=90, stride=14, bank=0, hy=0, hp=-14)
+    down = pose(g, twist=-4, lean=18, ry=-2, rl=-46, by=0, bl=-52, roll=90, stride=16, bank=0, hy=0, hp=18)
+    if two_handed:
+        up, down = two((up, down))
+    rise = {n: g[n] + (up[n] - g[n]) * 0.72 for n in NAMES}
+    drive = {n: up[n] + (down[n] - up[n]) * 0.65 for n in NAMES}
+    return [key(0, g), key(4, rise), key(8, up), key(11, up), key(14, drive), key(17, down)]
+
+
 def build(name):
     g, strokes = STYLES[name]
     clips = carry(g)
@@ -188,6 +202,17 @@ def build(name):
         end = unkey(clip[-1])
         clips["recovery_%02d" % n] = recovery(end, g, rest)
         start = end
+    two_handed = name in TWO_HANDED
+    _, base_peak, base_dur, _ = strokes[0]
+    u = two(upper(g)) if two_handed else upper(g)
+    a1 = two(cut(g, wide=1.05)) if two_handed else cut(g, wide=1.05)
+    a2 = two(back(g, wide=1.05)) if two_handed else back(g, wide=1.05)
+    clips["rising_attack"] = stroke(g, u, base_peak, base_dur)
+    clips["aerial_attack"] = stroke(g, a1, base_peak + 1, base_dur + 2)
+    clips["aerial_attack_combo"] = stroke(unkey(clips["aerial_attack"][-1]), a2, base_peak + 1, base_dur + 2)
+    plunge = plunge_clip(g, two_handed)
+    clips["plunge"] = plunge
+    clips["plunge_recovery"] = recovery(unkey(plunge[-1]), g, 32)
     return clips
 
 
