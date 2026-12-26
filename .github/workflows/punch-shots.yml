@@ -1,0 +1,36 @@
+name: Punch shots (scratch, never merge)
+on:
+  push:
+    branches: [claude/punch-probe]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PUNCH_SHOTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
+      - working-directory: kitchen
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon
+      - run: xvfb-run -a -s "-screen 0 1280x1024x24" bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runClientGametest --no-daemon --stacktrace
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+      - if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp -r build/clientgametest/screenshots/* /tmp/out/ || true
+          tail -c 200000 build/clientgametest/logs/latest.log > /tmp/out/log.txt || true
+          cd /tmp/out && git init -q && git checkout -q -b claude/punch-shots-out
+          git -c user.name=shots -c user.email=shots@users.noreply.github.com add -A
+          git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "Shots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/punch-shots-out
