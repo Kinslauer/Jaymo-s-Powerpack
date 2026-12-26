@@ -1681,3 +1681,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-5-places: PR #4166 is open and passes checks, though it has not yet been played in-game.
 - 2026-12-25 ck-3-clans-ranks: The status changed from claimed to in-review.
 - 2026-12-25 ck-3-clans-ranks: No other facts were added to the note.
+- 2026-12-25 armour-loadouts-solmeri: ck-3 merged on 2026-12-26 to open the task.
+- 2026-12-25 armour-loadouts-solmeri: The status changed from blocked to open.
+- 2026-12-25 ck-3-clans-ranks: PR #4165 was merged into master.
+- 2026-12-25 ck-3-clans-ranks: The task moved to Inbox/Done status.
