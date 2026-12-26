@@ -19384,3 +19384,8 @@ Not tested in game.
 - **A miss**: a rock smashes glass, leaves, fences, gates and wooden doors (`#jaymospowers:solmeri_rocks_smash`, with mobGriefing on) and cracks what it doesn't break. Never on Solmere.
 - **Players of the blood**: thrown weapons and rocks fly faster and hit harder the further your gold reaches, up to half as fast again and twice as hard (`ThrowPower`).
 - Game tests: `SolmereThrowTests`. Not played.
+
+## 0.38.62 (2026-12-26): Epic Knights' heavy weapons fight as what they are (#4191)
+
+- Its maces, war hammers, morgensterns and clubs crush and break bones; they were taken for swords and cut (`jaymospowers:crushing`).
+- Its lucerne hammer counts as a polehammer, its concave halberd, ranseur, guisarme, ahlspiess and lochaber axe as polearms, its flame-bladed sword as a greatsword (`WeaponKind`).
