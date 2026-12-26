@@ -21,3 +21,15 @@ dump camp40 32 6 20
 village
 run 3000
 dump village40 66 8 30
+mode survival
+raw effect give probe minecraft:resistance infinite 5
+raw effect give probe minecraft:invisibility infinite 1
+cmd wroth raid
+run 600
+who
+run 1400
+who
+cmd wroth raid monsters
+run 900
+who
+raw wroth holds
