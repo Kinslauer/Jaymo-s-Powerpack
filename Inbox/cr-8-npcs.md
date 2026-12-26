@@ -35,3 +35,4 @@ clashes, same clips on their bodies. So they can clash with you, glance off wall
 
 ## Notes
 - 2026-12-25 23:40 Andy asked for Codex to take the next step after CR-6's review. Reserved for Codex; starts once the fixes on #4186 are in. Keep blocked until then.
+- 2026-12-26 00:09 Andy asked for Codex to start this after CR-6's review. Built on codex/cr6-strings (#4186); no PR until #4186 merges.
