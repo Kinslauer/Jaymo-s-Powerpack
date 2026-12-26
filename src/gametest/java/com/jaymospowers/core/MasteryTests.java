@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 
 /** Choosing which ability opens next: what opens by itself, what waits for the pick, and that nothing earned is lost. */
 public final class MasteryTests {
@@ -21,6 +22,7 @@ public final class MasteryTests {
 	private static ServerPlayer fresh(final GameTestHelper helper) {
 		final UUID id = UUID.randomUUID();
 		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "learn" + id.toString().substring(0, 8)));
+		player.setGameMode(GameType.SURVIVAL);
 		OneHolder.bypassed(() -> HeavyBlood.bypassed(() -> Powers.set(player, CryoPower.INSTANCE)));
 		check(helper, Powers.of(player) == CryoPower.INSTANCE, "it should have the power");
 		Mastery.setLevel(player, 0);
