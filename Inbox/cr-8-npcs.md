@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
 claimed_by: codex-cr8-npcs-2
-pr: 
+pr: 4194
 ---
 
 # cr-8: NPCs and monsters on the same core
