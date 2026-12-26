@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -33,3 +33,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - 2026-12-25 23:27 codex-cr6-strings's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-25 23:39 Review (head 64a2705): changes needed. Blocker: beating or disarming a Within sparring figure drops a real copy of its weapon (WithinPractice.java:96). Should fix: riposte lock carries onto a respawned player (Ripostes.java:18), guard shut out after 8 ticks of a parried recoil (Guard.java:210), practice leaves real wounds (WithinPractice.java:45), old strings that share a style dropped silently (Strings.java:121), Z Fighter and Xenoform links not converted (LegacyLinks.java:61). Codex is fixing these on the same PR.
 - 2026-12-26 00:08 Review (head c6031b6): pass. Every finding fixed (Codex, then Claude for the leftovers); 257 required Powers tests pass locally. Not played in game: rack, sparring figures, guard blend, dodge prediction, finisher throw. Waiting for Andy to merge #4186.
+- 2026-12-26 00:43 PR #4186 is merged into master; moved to Inbox/Done.
