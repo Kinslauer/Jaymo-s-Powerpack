@@ -44,8 +44,8 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 - [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
-- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
+- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 
 
 %% kanban:settings
