@@ -260,7 +260,7 @@ public final class Haunts {
 
 	/** High ground (six above the sea) with the sea within a short way. */
 	private static boolean cliff(ServerLevel level, BlockPos top) {
-		int sea = level.getSeaLevel();
+		int sea = com.jaymoskingdoms.Stacked.seaLevel(level);
 		if (top.getY() < sea + 6) {
 			return false;
 		}

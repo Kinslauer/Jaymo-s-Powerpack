@@ -64,7 +64,7 @@ final class SeaPassers {
 
 	/** {@code player} is afloat (aboard something or in the water) out at sea. */
 	private static boolean atSea(ServerLevel level, ServerPlayer player) {
-		return (player.isPassenger() || player.isInWater()) && Math.abs(player.getY() - level.getSeaLevel()) < 8.0
+		return (player.isPassenger() || player.isInWater()) && Math.abs(player.getY() - Stacked.seaLevel(level)) < 8.0
 			&& Offshore.far(level, player.getBlockX(), player.getBlockZ()) >= FAR;
 	}
 

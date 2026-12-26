@@ -76,10 +76,10 @@ final class TreasureWrecks {
 	static ItemStack chart(ServerLevel level, BlockPos near, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		int r = CHART_LEAST + random.nextInt(CHART_MOST - CHART_LEAST);
-		BlockPos guess = new BlockPos(near.getX() + Mth.floor(Math.cos(angle) * r), level.getSeaLevel(), near.getZ() + Mth.floor(Math.sin(angle) * r));
+		BlockPos guess = new BlockPos(near.getX() + Mth.floor(Math.cos(angle) * r), Stacked.seaLevel(level), near.getZ() + Mth.floor(Math.sin(angle) * r));
 		Pair<BlockPos, Holder<Biome>> ocean = level.findClosestBiome3d(b -> b.is(BiomeTags.IS_DEEP_OCEAN) || b.is(BiomeTags.IS_OCEAN), guess,
 			CHART_SEARCH, 16, 64);
-		BlockPos at = ocean != null ? new BlockPos(ocean.getFirst().getX(), level.getSeaLevel(), ocean.getFirst().getZ()) : guess;
+		BlockPos at = ocean != null ? new BlockPos(ocean.getFirst().getX(), Stacked.seaLevel(level), ocean.getFirst().getZ()) : guess;
 		ItemStack map = MapItem.create(level, at.getX(), at.getZ(), (byte)1, true, true);
 		MapItem.renderBiomePreviewMap(level, map);
 		MapItemSavedData.addTargetDecoration(map, at, "+", MapDecorationTypes.RED_X);
@@ -160,7 +160,7 @@ final class TreasureWrecks {
 				continue;
 			}
 			BlockPos floor = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, column);
-			BlockPos top = new BlockPos(column.getX(), level.getSeaLevel() - 1, column.getZ());
+			BlockPos top = new BlockPos(column.getX(), Stacked.seaLevel(level) - 1, column.getZ());
 			if (level.getFluidState(floor).is(FluidTags.WATER) && top.getY() - floor.getY() >= WRECK_DEPTH && Fleet.deep(level, top.above(), WRECK_DEPTH)) {
 				lay(level, floor, random);
 				return;

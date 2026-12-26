@@ -217,7 +217,7 @@ final class Navies {
 				break;
 			}
 		}
-		if (shore == null || shore.getY() > level.getSeaLevel() + 3) {
+		if (shore == null || shore.getY() > Stacked.seaLevel(level) + 3) {
 			// (a cliff, or no shore at all: no harbour there)
 			return null;
 		}

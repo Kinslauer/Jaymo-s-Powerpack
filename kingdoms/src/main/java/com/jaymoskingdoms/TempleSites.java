@@ -197,7 +197,7 @@ final class TempleSites {
 
 	/** The top solid block's y in the column, or MIN_VALUE if it is not loaded, wet or has none. */
 	private static int surface(ServerLevel level, int x, int z) {
-		if (!com.jaymoskingdoms.Loaded.made(level, new BlockPos(x, level.getSeaLevel(), z))) {
+		if (!com.jaymoskingdoms.Loaded.made(level, new BlockPos(x, Stacked.seaLevel(level), z))) {
 			return Integer.MIN_VALUE;
 		}
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
@@ -245,7 +245,7 @@ final class TempleSites {
 		for (int i = 0; i < FOREST_SAMPLES; i++) {
 			int sx = x + level.getRandom().nextInt(FOREST_RADIUS * 2 + 1) - FOREST_RADIUS;
 			int sz = z + level.getRandom().nextInt(FOREST_RADIUS * 2 + 1) - FOREST_RADIUS;
-			if (!com.jaymoskingdoms.Loaded.made(level, new BlockPos(sx, level.getSeaLevel(), sz))) {
+			if (!com.jaymoskingdoms.Loaded.made(level, new BlockPos(sx, Stacked.seaLevel(level), sz))) {
 				continue;
 			}
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz) - 1;
@@ -338,7 +338,7 @@ final class TempleSites {
 	// ---- the sea -------------------------------------------------------------------------------------------------------------
 
 	private static @Nullable BlockPos seaSite(ServerLevel level, int x, int z, int r) {
-		int sea = level.getSeaLevel();
+		int sea = Stacked.seaLevel(level);
 		int[] steps = {-r, 0, r};
 		for (int dx : steps) {
 			for (int dz : steps) {

@@ -189,7 +189,7 @@ public final class SharkWake {
 
 	/** {@code vessel} is on the open ocean: an ocean biome, deep water under her. */
 	private static boolean openSea(ServerLevel level, Entity vessel) {
-		BlockPos at = BlockPos.containing(vessel.getX(), level.getSeaLevel() - 1, vessel.getZ());
+		BlockPos at = BlockPos.containing(vessel.getX(), com.jaymoskingdoms.Stacked.seaLevel(level) - 1, vessel.getZ());
 		if (!level.getBiome(at).is(BiomeTags.IS_OCEAN)) {
 			return false;
 		}
@@ -214,7 +214,7 @@ public final class SharkWake {
 		for (int tries = 0; tries < 6; tries++) {
 			double d = Mth.nextDouble(random, ARRIVE_MIN, ARRIVE_MAX);
 			double side = Mth.nextDouble(random, -12.0, 12.0);
-			BlockPos pos = BlockPos.containing(from.x + dir.x * d - dir.z * side, level.getSeaLevel() - 4, from.z + dir.z * d + dir.x * side);
+			BlockPos pos = BlockPos.containing(from.x + dir.x * d - dir.z * side, com.jaymoskingdoms.Stacked.seaLevel(level) - 4, from.z + dir.z * d + dir.x * side);
 			if (level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(pos.below()).is(FluidTags.WATER)
 				&& level.getFluidState(pos.above()).is(FluidTags.WATER)) {
 				return type.spawn(level, pos, EntitySpawnReason.EVENT);
@@ -245,7 +245,7 @@ public final class SharkWake {
 			double behind = TRAIL + (i % 2) * 4.0;
 			double x = vessel.getX() + back.x * behind - back.z * side, z = vessel.getZ() + back.z * behind + back.x * side;
 			double far = s.distanceToSqr(vessel);
-			s.getNavigation().moveTo(x, level.getSeaLevel() - DEEP, z, far > 24.0 * 24.0 ? CHASE : SWIM);
+			s.getNavigation().moveTo(x, com.jaymoskingdoms.Stacked.seaLevel(level) - DEEP, z, far > 24.0 * 24.0 ? CHASE : SWIM);
 		}
 	}
 
@@ -313,8 +313,8 @@ public final class SharkWake {
 				s.setTarget(target);
 				s.getNavigation().moveTo(target, CHASE);
 			}
-			if (s.getY() > level.getSeaLevel() - 3.0) {
-				level.sendParticles(ParticleTypes.SPLASH, s.getX(), level.getSeaLevel(), s.getZ(), 10, 0.8, 0.1, 0.8, 0.2);
+			if (s.getY() > com.jaymoskingdoms.Stacked.seaLevel(level) - 3.0) {
+				level.sendParticles(ParticleTypes.SPLASH, s.getX(), com.jaymoskingdoms.Stacked.seaLevel(level), s.getZ(), 10, 0.8, 0.1, 0.8, 0.2);
 			}
 		}
 		if (prey == null) {

@@ -393,7 +393,7 @@ public final class TraderRafts {
 	/** The first dry land within {@link #SHORE} of her middle (the top of it), or null while there's none. */
 	private static @Nullable BlockPos land(ServerLevel level, Ship ship) {
 		BlockPos mid = ship.blockPosition();
-		int sea = level.getSeaLevel();
+		int sea = Stacked.seaLevel(level);
 		for (int r = 4; r <= SHORE; r += 2) {
 			for (int i = 0; i < 16; i++) {
 				double a = i * Math.PI / 8.0;

@@ -162,7 +162,7 @@ public final class Deeps {
 			int distance = COME_MIN + random.nextInt(COME_MAX - COME_MIN + 1);
 			double x = player.getX() + Math.cos(angle) * distance, z = player.getZ() + Math.sin(angle) * distance;
 			// (at sea it comes up from the sea floor under the surface; in the chasm, about the player's own depth)
-			BlockPos at = sea ? BlockPos.containing(x, level.getSeaLevel() - 4 - random.nextInt(6), z)
+			BlockPos at = sea ? BlockPos.containing(x, com.jaymoskingdoms.Stacked.seaLevel(level) - 4 - random.nextInt(6), z)
 				: BlockPos.containing(x, player.getY() + random.nextInt(9) - 6, z);
 			if (!Loaded.made(level, at) || !level.getFluidState(at).is(FluidTags.WATER)
 				|| !(sea ? level.getBiome(at).is(BiomeTags.IS_OCEAN) : level.getBiome(at).is(ChasmTideborn.CHASM))) {
