@@ -79,7 +79,8 @@ abstract class MeleeAttackGoalMixin {
 			ci.cancel();
 			return;
 		}
-		boolean wasStriking = armed && PowersCompat.striking(this.mob);
+		// (a person's stroke under way was read as it began; other armed mobs' as ever)
+		boolean wasStriking = armed && com.jaymoskingdoms.BetterCombatBridge.nearby(this.mob) && PowersCompat.striking(this.mob);
 		// (st-dodge) a bandit or assassin it swings at may read the blow coming and roll out of it
 		if (!wasStriking && this.ticksUntilNextAttack <= NpcDodge.ROLL_LEAD && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(target)) {
 			NpcDodge.incoming(target, this.mob, this.ticksUntilNextAttack);

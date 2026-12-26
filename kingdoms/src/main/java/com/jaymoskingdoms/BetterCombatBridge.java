@@ -16,6 +16,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -125,7 +128,22 @@ public final class BetterCombatBridge {
 	/** {@link #fight(Mob, LivingEntity, boolean)} for one who keeps their footing (a ship's crew): only at a foe in reach. */
 	static boolean fightStanding(Mob mob, LivingEntity foe) {
 		double reach = reach(mob.getMainHandItem());
-		return (PowersCompat.striking(mob) || mob.distanceToSqr(foe) <= reach * reach) && fight(mob, foe, true, Float.NaN, false);
+		if (!PowersCompat.striking(mob) && mob.distanceToSqr(foe) > reach * reach) {
+			return false;
+		}
+		var brain = mob.getBrain();
+		boolean walks = brain.checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED);
+		WalkTarget to = walks ? brain.getMemory(MemoryModuleType.WALK_TARGET).orElse(null) : null;
+		boolean fought = fight(mob, foe, true, Float.NaN, false);
+		if (fought && walks) {
+			// (wherever the core would have them step in to, they go on where they were going)
+			if (to == null) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			} else {
+				brain.setMemory(MemoryModuleType.WALK_TARGET, to);
+			}
+		}
+		return fought;
 	}
 
 	private static boolean fight(Mob mob, LivingEntity foe, boolean ready, float harm, boolean stepIn) {
@@ -174,11 +192,13 @@ public final class BetterCombatBridge {
 		if (to.lengthSqr() < 1.0E-4) {
 			return;
 		}
-		Vec3 step = to.normalize().scale(STEP_AHEAD);
+		Vec3 way = to.normalize(), step = way.scale(STEP_AHEAD);
 		if (mob.level().noCollision(mob, mob.getBoundingBox().move(step).expandTowards(0.0, -STEP_DROP, 0.0))) {
 			return;
 		}
-		mob.getMoveControl().setWantedPosition(foe.getX(), foe.getY(), foe.getZ(), 1.0);
+		// (to where the blade reaches from, not onto the foe)
+		Vec3 spot = foe.position().subtract(way.scale(sure * 0.9));
+		mob.getMoveControl().setWantedPosition(spot.x, foe.getY(), spot.z, 1.0);
 	}
 
 	/** (from Powers, as a person's stroke lands) What it does: a bout's own harm, else {@code damage} through Kingdoms' blow. */

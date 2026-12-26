@@ -441,9 +441,9 @@ public final class PeopleFightTests {
 
 	/**
 	 * The bouts nobody means harm in, each run by its own rules on real server ticks, with the core on: an honour duel (a short
-	 * axe, begun out of its reach), Ten Parries, a Valor spar and a lesson. Each does its own harm whatever the weapon, and keeps its beat.
+	 * axe, begun out of its reach), Ten Parries to its end, a Valor spar and a lesson. Each does its own harm whatever the weapon, and keeps its beat.
 	 */
-	@GameTest(environment = "jaymoskingdoms-test:people_bouts", maxTicks = 1500)
+	@GameTest(environment = "jaymoskingdoms-test:people_bouts", maxTicks = 2200)
 	public void boutsKeepTheirOwnHarmAndBeat(GameTestHelper helper) throws ReflectiveOperationException {
 		if (!powersLoaded()) {
 			helper.succeed();
@@ -485,7 +485,7 @@ public final class PeopleFightTests {
 
 	private static final class Bout {
 		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
-		static final int GIVE_UP = 340, WANTED = 3;
+		static final int GIVE_UP = 340, WANTED = 3, PARRIES = 10, DRILL_GIVE_UP = 800;
 		/** The most the hardest difficulty makes of a mob's blow. */
 		static final float HARDEST = 1.5F;
 		final GameTestHelper helper;
@@ -495,7 +495,7 @@ public final class PeopleFightTests {
 		final Villager partner;
 		final ItemStack weapon;
 		final float harm;
-		int ticks, hits, strokes, strokeAt = -1000, shortest = Integer.MAX_VALUE;
+		int turned, ticks, hits, strokes, strokeAt = -1000, shortest = Integer.MAX_VALUE;
 		float worst, health;
 		boolean busy, strokeSinceHit = true;
 
@@ -576,8 +576,10 @@ public final class PeopleFightTests {
 			// (nobody's client sends this player's ticks: a shield raised has to be held a moment)
 			this.player.doTick();
 			boolean parry = this.kind.equals("parries");
-			// (the third blow of the drill is taken unguarded: it stings, and no more)
-			if (parry && this.parries() < WANTED - 1) {
+			int turnedNow = parry ? this.parries() : 0;
+			this.turned = Math.max(this.turned, turnedNow);
+			// (one blow of the drill, after the second parry, is taken unguarded: it stings, and no more)
+			if (parry && (this.turned < 2 || this.hits > 0)) {
 				if (!this.player.isUsingItem()) {
 					this.player.startUsingItem(InteractionHand.OFF_HAND);
 				}
@@ -605,9 +607,9 @@ public final class PeopleFightTests {
 				this.player.setHealth(this.player.getMaxHealth());
 			}
 			this.health = this.player.getHealth();
-			boolean shown = parry ? this.parries() >= WANTED - 1 && this.hits >= 1 : this.hits >= WANTED;
-			check(this.helper, shown || this.ticks < GIVE_UP, "%s: only %s hits of %s strokes, %s parries in %s ticks (%s blocks apart)", this.kind, this.hits, this.strokes,
-				parry ? this.parries() : 0, this.ticks, this.partner.distanceTo(this.player));
+			boolean shown = parry ? this.turned == PARRIES && turnedNow == 0 && this.hits == 1 : this.hits >= WANTED;
+			check(this.helper, shown || this.ticks < (parry ? DRILL_GIVE_UP : GIVE_UP), "%s: only %s hits of %s strokes, %s parries in %s ticks (%s blocks apart)", this.kind, this.hits, this.strokes,
+				this.turned, this.ticks, this.partner.distanceTo(this.player));
 			if (!shown) {
 				return false;
 			}
