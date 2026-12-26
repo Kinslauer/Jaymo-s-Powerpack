@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -19,12 +19,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
+4 waiting for a bot, 0 being built, 1 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4238 /unlockall gives a Solmeri free flight and all their gold (Kingdoms, 2026-12-26)
 - [ ] #4237 CR-9: shields on the combat core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4236 Monsters and better fighters (Powers, Kingdoms, 2026-12-26)
 - [ ] #4226 high ground is cold again, and the sea is where the sea is (Kingdoms, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
 - [ ] #4159 A quiver skeleton's arrow always snaps when you pull it out of yourself (Powers, Kingdoms, 2026-12-25)
 - [ ] #4158 The camp's side of a raid, and winning it (camp raids, part 3) (Kingdoms, 2026-12-25)
-- [ ] #4157 Leading a raid on the camp that held you (camp raids, part 2) (Kingdoms, 2026-12-25)
-- …and 1649 older ones.
+- …and 1650 older ones.
 
 ## Health
 
