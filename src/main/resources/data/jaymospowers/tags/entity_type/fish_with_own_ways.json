@@ -1,0 +1,25 @@
+{
+  "values": [
+    "minecraft:tadpole",
+    {
+      "id": "jaymoskingdoms:koi",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:manta_ray",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:stingray",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:jellyfish",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:giant_salamander",
+      "required": false
+    }
+  ]
+}

@@ -5457,3 +5457,34 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - The gold outline and Interact prompt now recheck your current block or entity reach as you move. Walking away also stops held X actions (InteractKey).
 - Build checked. In-game range and fade timing still need a playtest.
+
+## 0.10.19 (2026-12-26): fish live: they come to bread, stay while you're calm, and show at the top (#4222)
+
+Andy: "I dont see fish swimming to bread i'll throw in the water".
+- **Food:** food you drop in the water brings the fish within 12 blocks that eat it. They hang under it nose up, each at its
+  own side, and nip it away a crumb at a time. Bread, seeds and dough: carp, bream, chub and most small sea fish. Worms and
+  maggots: nearly everything. Raw meat: pike, catfish, sharks. A small raw fish: what hunts it. It goes by what each kind
+  takes on a hook (`Species.likes`), so the game's own fish and any mod's join in. Only food dropped by hand counts, so a dead
+  player's things are safe. Fish round a spot fed in the last three minutes come to a hook half as soon again.
+- **Calm:** fish no longer flee everyone within 8 blocks. Running by the water, wading fast, falling in, a boat at speed or a
+  hook landing among them scatters them for about a second; walking, sneaking or sitting still doesn't.
+- **At the top:** fish gulp (rings on the water, a soft bloop), now and then one leaps, and bottom feeders stir silt and send
+  bubbles up. Most at dawn and dusk and before rain. Fish are drawn at their slant, nose up or down.
+- Tadpoles keep their own ways. Only within 40 blocks of a player; at most 30 fish feed at once, 6 to a piece, and 4 rings a tick.
+- `fishing/life` (after Hands On Fishing by Pocky, MIT), tags `fish_food/*` and `fish_with_own_ways`. Only without Powers (Vanilla+), the same code as Powers'. Built; not played.
+
+## 0.10.20 (2026-12-26): fish learn where they're fed (#4223)
+
+Andy's pick: feed the same spot for several days and those fish stay, grow and stop fearing you.
+- After food has been eaten at a spot on 3 different days, fish that eat there belong to it (a few green sparkles, once): they
+  keep within 10 blocks, never swim off for good, don't mind running or splashing, and come to anyone at the water holding food
+  they eat, nose up. Up to 12 fish a spot.
+- Each day they eat there they grow 3%, up to 1.6 times their length. They can be caught like any other.
+- A spot left unfed for 8 days is forgotten; the fish it had stay. `fishing/life` `FedSpots`, `HomeGoal`. Only without Powers (Vanilla+). Built; not played.
+
+## 0.10.21 (2026-12-26): big schools show as dark patches on the water (#4224)
+
+Andy's pick: big schools show as dark patches moving under the water.
+- Five or more fish of a kind swimming together show from above as a soft dark patch on the water that wavers and follows them,
+  fainter the deeper they are (gone past 9 blocks), not drawn with your eyes under the water. Up to 64 blocks off, 12 at most.
+- Only drawn: each client works it out from the fish it sees, twice a second. `client/fishing/SchoolShade`. Only without Powers (Vanilla+). Built; not played.

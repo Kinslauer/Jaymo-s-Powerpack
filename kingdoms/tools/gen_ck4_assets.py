@@ -732,9 +732,9 @@ def gen_worldgen():
     biomes = {
         "banner_meadows": make_biome(
             0.7, 0.55, "#7ea8ff", "#3f76e4", "#050533", "#7db556", "#66a344",
-            [own("ck4_fir_trees_sparse"), own("ck4_meadow_bushes"), own("ck4_mossy_rocks"),
-             own("mohknee_maples"), own("mohknee_ginkgos"),
-             "minecraft:patch_grass_plain", "minecraft:flower_plains", "minecraft:patch_pumpkin"],
+            [own("ck4_fir_trees_sparse"), own("ck4_meadow_bushes"),
+             own("mohknee_maples"), own("mohknee_ginkgos"), own("ck4_mossy_rocks"),
+             "minecraft:flower_plains", "minecraft:patch_grass_plain", "minecraft:patch_pumpkin"],
             horse_animals,
         ),
         "plume_plains": make_biome(
