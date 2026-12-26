@@ -184,12 +184,14 @@ public final class Farwatch {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ABOUT.clear();
 			FarwatchMeetings.forget();
+			FarwatchHunting.forget();
 		});
 	}
 
 	private static void tick(MinecraftServer server) {
 		ABOUT.values().removeIf(Entity::isRemoved);
 		FarwatchMeetings.tick(server);
+		FarwatchHunting.tick(server);
 		if (server.getTickCount() % 1200 == 0) {
 			Roll roll = roll(server);
 			long now = server.overworld().getGameTime();

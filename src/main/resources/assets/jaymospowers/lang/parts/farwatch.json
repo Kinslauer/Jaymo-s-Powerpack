@@ -224,5 +224,13 @@
  "item.jaymospowers.star_iron_token.2": "Hold it up and one of the Farwatch will come.",
  "item.jaymospowers.star_iron_token.3": "Hold it out to somebody gifted, and an empty place is theirs.",
  "message.jaymospowers.farwatch.nobody": "Nobody answers.",
- "message.jaymospowers.farwatch.full": "There's no empty place among the Farwatch."
+ "message.jaymospowers.farwatch.full": "There's no empty place among the Farwatch.",
+ "talk.jaymospowers.farwatch.hunts.comes.0": "%s. There was a world where there's nothing now. I counted the lights going out.",
+ "talk.jaymospowers.farwatch.hunts.comes.1": "You're %s. I've said that name every night since, so I'd have it right today.",
+ "talk.jaymospowers.farwatch.hunts.comes.2": "I asked for this one, %s. All of us did. I got here first.",
+ "talk.jaymospowers.farwatch.hunts.comes.3": "No speeches, %s. You know what you did. So do I.",
+ "talk.jaymospowers.farwatch.hunts.won.0": "That's %s. Tell the others.",
+ "talk.jaymospowers.farwatch.hunts.won.1": "It doesn't bring one of them back. It was still worth doing, %s.",
+ "talk.jaymospowers.farwatch.hunts.won.2": "Stay down, %s. I'll come again if you don't.",
+ "talk.jaymospowers.farwatch.hunts.won.3": "One day someone will ask what %s was like. I won't have an answer."
 }

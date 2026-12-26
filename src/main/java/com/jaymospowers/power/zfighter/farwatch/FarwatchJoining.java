@@ -198,6 +198,9 @@ public final class FarwatchJoining {
 
 	/** {@code who} has spoken for {@code player}, and will find them {@code in} so many ticks. */
 	static void speaks(ServerPlayer player, Farwatch.Who who, int in) {
+		if (com.jaymospowers.power.zfighter.wroth.WrothHunted.shunned(player)) {
+			return;
+		}
 		MinecraftServer server = player.level().getServer();
 		player.setAttached(SPOKEN, new Spoken(who.key(), Farwatch.roll(server).holder(who), server.overworld().getGameTime() + in));
 	}

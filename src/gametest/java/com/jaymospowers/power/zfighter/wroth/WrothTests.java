@@ -99,4 +99,13 @@ public final class WrothTests {
 		check(helper, kept.paid() == 9L && kept.champion().isEmpty() && kept.world() == 1, "with its champion dead a world should still be kept");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void yourNameGrows(final GameTestHelper helper) {
+		check(helper, WrothHunted.known(0.0F, 0) == WrothHunted.Known.NOBODY, "nobody should know you at first");
+		check(helper, WrothHunted.known(WrothHunted.PRICE, 0) == WrothHunted.Known.REALMS, "then the realms should");
+		check(helper, WrothHunted.known(WrothHunted.HEROES, 0) == WrothHunted.Known.HEROES, "then the heroes and the Patrol");
+		check(helper, WrothHunted.known(0.0F, 1) == WrothHunted.Known.FARWATCH, "a world destroyed should bring the Farwatch, whatever else you've done");
+		helper.succeed();
+	}
 }

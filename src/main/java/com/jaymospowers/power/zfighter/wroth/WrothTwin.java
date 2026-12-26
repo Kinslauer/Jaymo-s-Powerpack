@@ -164,6 +164,7 @@ public final class WrothTwin {
 				// nobody's told. The town takes you for them
 				player.setAttached(TWIN, twin.at(YOURS, time));
 				loved(player, twin, LOVED);
+				WrothHunted.held(player, WrothHunted.TWIN);
 				level.playSound(null, dead.getX(), dead.getY(), dead.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 2.0F, 0.6F);
 			} else {
 				player.setAttached(TWIN, twin.at(GONE, time));

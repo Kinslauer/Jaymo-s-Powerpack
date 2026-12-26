@@ -73,6 +73,14 @@ final class WrothCommand {
 			}))
 			.then(Commands.literal("take_world").then(world(true)))
 			.then(Commands.literal("cross").then(world(false)))
+			.then(Commands.literal("hunted").then(Commands.argument("held", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F)).executes(c -> {
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				WrothUrge.begin(player);
+				player.setAttached(WrothHunted.NAME, new WrothHunted.Name(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(c, "held"), 0L));
+				c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Known to: " + WrothHunted.known(player)), false);
+				return 1;
+			})))
+			.then(Commands.literal("farwatch").executes(c -> com.jaymospowers.power.zfighter.farwatch.FarwatchHunting.after(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("leave").executes(c -> {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				player.removeAttached(Wroth.OF_IT);

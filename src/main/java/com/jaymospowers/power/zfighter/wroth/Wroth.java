@@ -81,6 +81,7 @@ public final class Wroth {
 		WrothUrge.init();
 		WrothTwin.init();
 		WrothWorlds.init();
+		WrothHunted.init();
 		ServerEntityEvents.ENTITY_LOAD.register(Wroth::loaded);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STALE.clear();
@@ -99,6 +100,7 @@ public final class Wroth {
 		WrothUrge.tick(server);
 		WrothTwin.tick(server);
 		WrothWorlds.tick(server);
+		WrothHunted.tick(server);
 	}
 
 	public static @Nullable ServerLevel level(MinecraftServer server) {
