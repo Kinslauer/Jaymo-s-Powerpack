@@ -92,6 +92,7 @@ public final class CatchRelease {
 			return false;
 		}
 		level.addFreshEntity(e);
+		com.jaymospowers.compat.KingdomsCompat.fishStock(level, pos, -1);
 		level.sendParticles(ParticleTypes.BUBBLE, e.getX(), e.getY(), e.getZ(), 10, 0.2, 0.1, 0.2, 0.05);
 		if (e instanceof WildFish fish && fish.legend()) {
 			FishLegends.released(level, fish);

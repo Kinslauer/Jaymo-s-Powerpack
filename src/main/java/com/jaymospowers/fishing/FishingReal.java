@@ -162,6 +162,7 @@ public final class FishingReal {
         FishingGear.init();
         Crates.init();
         FishTackle.init();
+        TackleBox.init();
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         FishLegends.init();
@@ -566,6 +567,7 @@ public final class FishingReal {
      */
     static void landed(ServerPlayer player, int kind, LivingEntity fish, float kg, @Nullable Item bait, int clean) {
         net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
+        com.jaymospowers.compat.KingdomsCompat.fishStock(level, fish.blockPosition(), 1);
         Species sp = Species.of(kind);
         String legend = fish instanceof WildFish wild && wild.legend() ? wild.legendName() : "";
         java.util.List<ItemStack> gives = new java.util.ArrayList<>();

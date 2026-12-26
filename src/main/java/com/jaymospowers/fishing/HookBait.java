@@ -64,6 +64,11 @@ public final class HookBait {
             // it only from the other hand, so sneak + use still turns the drag.
             boolean wrongLure = other.is(BAITS) && !fits(rod, other);
             ItemStack bait = fits(rod, other) ? other : player.isShiftKeyDown() ? ItemStack.EMPTY : fromPack(player, rod);
+            // (none loose: out of a tackle box, if one's carried)
+            boolean boxed = bait.isEmpty() && !player.isShiftKeyDown();
+            if (boxed) {
+                bait = TackleBox.bait(player, rod, false);
+            }
             if (bait.isEmpty()) {
                 if (wrongLure && player instanceof ServerPlayer sp) {
                     // (0.21.64) a lure needs a rod that can work it; cast bare rather than block the rod
@@ -75,7 +80,11 @@ public final class HookBait {
                 rod.set(BAIT, BuiltInRegistries.ITEM.getKey(bait.getItem()));
                 Component name = bait.getHoverName();
                 if (!player.hasInfiniteMaterials()) {
-                    bait.shrink(1);
+                    if (boxed) {
+                        TackleBox.bait(player, rod, true);
+                    } else {
+                        bait.shrink(1);
+                    }
                 }
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.6F, 1.4F);
                 if (player instanceof ServerPlayer sp) {
@@ -87,7 +96,7 @@ public final class HookBait {
     }
 
     /** {@code bait} can go on {@code rod}'s hook: it's bait, and a lure only on a rod that can work it. */
-    private static boolean fits(ItemStack rod, ItemStack bait) {
+    static boolean fits(ItemStack rod, ItemStack bait) {
         return !bait.isEmpty() && bait.is(BAITS) && (!Tackle.isLure(bait.getItem()) || Tackle.rodOf(rod).lures);
     }
 

@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * being kept: it leaves when no one is near, as fish do, and natural spawning brings fish back within its caps
  * ({@link MonsterCapMixin}). If its chunk already has {@link #CHUNK_FISH} fish it goes at
  * once, so a crowded school thins to a few. Fish from a bucket (Powers' catch-and-release marks its vanilla fish so),
- * with a name tag, or with no mind of their own (a Druid's fish form, `Druids.stand`) are kept as before.
+ * with a name tag, fry still growing in their plants (`Nursery`), or with no mind of their own (a Druid's fish form, `Druids.stand`) are kept as before.
  */
 @Mixin(Mob.class)
 abstract class WorldgenFishMixin {
@@ -35,7 +35,7 @@ abstract class WorldgenFishMixin {
 	@Inject(method = "checkDespawn", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$worldgenFishSwimOff(CallbackInfo ci) {
 		if (!this.persistenceRequired || !((Object) this instanceof AbstractFish fish) || fish.fromBucket() || fish.hasCustomName() || fish.isNoAi()
-			|| !"minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()).getNamespace())) {
+			|| com.jaymoskingdoms.seas.Nursery.fry(fish) || !"minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()).getNamespace())) {
 			return;
 		}
 		this.persistenceRequired = false;

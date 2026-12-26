@@ -19720,3 +19720,17 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Bread thrown in the water mostly drifts in to the bank, and there fish could ignore it for good: each looked for a place on
   one side of it only, which was often inside the bank. They now come to whichever side is open (`fishing/life/FeedGoal`),
   and go round it if it drifts in while they eat. A game test puts bread right at the bank.
+
+## 0.38.94 (2026-12-26): The tackle box (#4231)
+
+- **Tackle box**: a tin with two trays (18 places) for baits, lures, hooks, lines and float dyes. Crafted from two copper
+  ingots, a string, two planks and a chest. Use it to open it: the rod you fish with is shown at the top with its bait, hook,
+  line and float beside it. Put another there and the old one comes off, nothing spent; shift-click moves tackle onto a
+  bare place on the rod and back (`fishing/TackleBox`, `TackleBoxMenu`, client `TackleBoxScreen`).
+- A bare hook takes bait from a tackle box you carry when there's none loose in your pack.
+- The tackle bench works as before.
+
+## 0.38.95 (2026-12-26): Landed fish leave their water with fewer (#4230)
+
+- Each fish landed is told to Kingdoms, whose waters can be fished down and come back slowly (`KingdomsCompat.fishStock`); one
+  put back counts the other way.
