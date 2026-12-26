@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -179,6 +180,9 @@ final class WrothBuilds {
 	private static @Nullable Built start(ServerLevel level, WrothHolds.Hold hold, String what, ArrayDeque<Job> jobs) {
 		int part = what.indexOf('_');
 		if (part > 0) {
+			if (!hold.life().camp() && walled(level, hold)) {
+				return new Built(what, hold.at(), 0);
+			}
 			Map<BlockPos, BlockState> blocks = ring(level, hold, what.substring(0, part), Integer.parseInt(what.substring(part + 1)));
 			if (blocks == null) {
 				return null;
@@ -274,7 +278,35 @@ final class WrothBuilds {
 			return Integer.MIN_VALUE;
 		}
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-		return WrothLand.earth(level.getBlockState(at)) && level.getFluidState(at).isEmpty() ? at.getY() + 1 : Integer.MIN_VALUE;
+		return bare(level.getBlockState(at)) && level.getFluidState(at).isEmpty() ? at.getY() + 1 : Integer.MIN_VALUE;
+	}
+
+	/** Whether {@code state} is ground to build on there: earth, or what burning left of it. */
+	static boolean bare(BlockState state) {
+		return WrothLand.earth(state) || state.is(Blocks.SOUL_SOIL) || state.is(Blocks.BASALT) || state.is(Blocks.NETHERRACK) || state.is(Blocks.TUFF) || state.is(Blocks.BLACKSTONE);
+	}
+
+	/** Whether {@code hold} has a wall round it already, from before (many a town had one): something tall stands across most of the ways in. */
+	private static boolean walled(ServerLevel level, WrothHolds.Hold hold) {
+		int found = 0;
+		for (int i = 0; i < PARTS; i++) {
+			double a = (i + 0.5) * Math.PI * 2.0 / PARTS;
+			int before = Integer.MIN_VALUE;
+			for (int r = Math.max(12, hold.life().reach() - 14); r < hold.life().reach() + 18; r++) {
+				int x = Mth.floor(hold.at().getX() + Math.cos(a) * r), z = Mth.floor(hold.at().getZ() + Math.sin(a) * r);
+				if (!level.hasChunk(x >> 4, z >> 4)) {
+					break;
+				}
+				BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+				if (bare(level.getBlockState(top))) {
+					before = top.getY();
+				} else if (before != Integer.MIN_VALUE && top.getY() - before >= 4 && WrothPlan.state(tip(hold.life().human())).getBlock() != level.getBlockState(top).getBlock()) {
+					found++;
+					break;
+				}
+			}
+		}
+		return found >= PARTS / 2;
 	}
 
 	/** One part of the ring wall round {@code hold}; null while its land isn't there. */
@@ -327,7 +359,7 @@ final class WrothBuilds {
 		for (int i = 0; i < 6 && (level.getBlockState(at).is(WrothPlan.state(timber(human)).getBlock()) || level.getBlockState(at).is(WrothPlan.state(tip(human)).getBlock())); i++) {
 			at.move(0, -1, 0);
 		}
-		return WrothLand.earth(level.getBlockState(at)) ? at.getY() + 1 : Integer.MIN_VALUE;
+		return bare(level.getBlockState(at)) ? at.getY() + 1 : Integer.MIN_VALUE;
 	}
 
 	private static String timber(boolean human) {
