@@ -48,7 +48,7 @@ final class SolmereThrows {
 	// ---- tuning (by standing: ordinary, warrior, ruler, child) ----
 	/** They throw from this near to this far (blocks). */
 	static final double NEAR = 6.0, FAR = 40.0;
-	/** What a player with no armour on feels of a rock and of a warrior's javelin (20 is the whole of their health). */
+	/** What a player with no armour on feels of a rock and of a warrior's javelin (of 20, the whole of their health: one with more or less of it feels as large a share). */
 	static final float[] ROCK = {7.0F, 11.0F, 16.0F, 0.0F};
 	static final float JAVELIN = 17.0F;
 	/** How fast each flies (blocks a tick), how wide they stray, and what each falls by a tick, each tick. */
@@ -272,13 +272,14 @@ final class SolmereThrows {
 	}
 
 	/**
-	 * What must be dealt for {@code foe} to feel {@code felt} with nothing on: a player shrugs off their share of every blow
+	 * What must be dealt for {@code foe} to feel {@code felt} with nothing on: for a player that is a share of their own health,
+	 * whatever they have of it, and they shrug off their share of every blow
 	 * ({@link PlayerToughness}), and on Hard the game itself makes it half as hard again, which here would always kill.
 	 */
 	static float dealt(ServerLevel level, LivingEntity foe, float felt) {
 		if (!(foe instanceof Player)) {
 			return felt;
 		}
-		return felt * PlayerToughness.toughness() / (level.getDifficulty() == Difficulty.HARD ? 1.5F : 1.0F);
+		return felt * foe.getMaxHealth() / 20.0F * PlayerToughness.toughness() / (level.getDifficulty() == Difficulty.HARD ? 1.5F : 1.0F);
 	}
 }
