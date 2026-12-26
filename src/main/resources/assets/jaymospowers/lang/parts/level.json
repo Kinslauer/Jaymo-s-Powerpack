@@ -1,0 +1,16 @@
+{
+	"menu.jaymospowers.tab.leveling": "Leveling",
+	"message.jaymospowers.choose_ability": "Choose an ability",
+	"message.jaymospowers.choose_ability.how": "Press %s to pick which one opens",
+	"commands.jaymospowers.ready": "%s player(s) have the mastery for their next ability",
+	"screen.jaymospowers.level.power": "Power",
+	"screen.jaymospowers.level.customize": "Customize",
+	"screen.jaymospowers.level.learn": "Learn this",
+	"screen.jaymospowers.level.choose": "Choose which ability opens next",
+	"screen.jaymospowers.level.next": "Opens next: %s of %s mastery",
+	"screen.jaymospowers.level.grows": "Grows into %s: %s of %s mastery",
+	"screen.jaymospowers.level.hidden": "Shows itself when it's next.",
+	"screen.jaymospowers.level.hidden_choice": "Fill your mastery, and you choose which ability opens next.",
+	"screen.jaymospowers.level.rank_locked": "Climb the ranks once you know all four abilities.",
+	"screen.jaymospowers.costume.plan_sub": "Plan a suit here. A Costume Table or a tailor sews it."
+}

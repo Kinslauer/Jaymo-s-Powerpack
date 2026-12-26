@@ -46,6 +46,8 @@ public final class PowerEvents {
 			(payload, ctx) -> Affinity.choose(ctx.player(), payload.affinity()));
 		ServerPlayNetworking.registerGlobalReceiver(PowerPayloads.ChoosePower.TYPE,
 			(payload, ctx) -> Powers.choose(ctx.player(), payload.power()));
+		ServerPlayNetworking.registerGlobalReceiver(PowerPayloads.LearnAbility.TYPE,
+			(payload, ctx) -> Mastery.choose(ctx.player(), payload.key()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			PowerInput.clear(handler.player);
 			UltimateHold.forget(handler.player);
