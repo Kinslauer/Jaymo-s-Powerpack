@@ -84,7 +84,7 @@ public final class FishLife {
 		boolean fish = FishMind.lives(mob);
 		int kind = FishBites.kindOf(mob);
 		Species sp = Species.of(kind);
-		if (sp == null || sp.lava() || !fish && kind != Species.SHARK.kind()) {
+		if (sp == null || sp.lava() || sp.cloud() || !fish && kind != Species.SHARK.kind()) {
 			return;
 		}
 		GoalSelector goals = ((MobGoalsAccessor) mob).jaymospowers$goals();
@@ -97,6 +97,7 @@ public final class FishLife {
 		}
 		goals.removeAllGoals(g -> g instanceof AvoidEntityGoal<?> avoid && ((AvoidGoalAccess) avoid).jaymospowers$avoids() == Player.class);
 		goals.addGoal(1, new StartleGoal(mob));
+		goals.addGoal(1, new StrandedGoal(mob));
 		goals.addGoal(3, new HomeGoal(mob));
 		boolean bottom = sp.depth == Species.Depth.BOTTOM;
 		if (bottom && !sp.sharkish()) {

@@ -170,6 +170,16 @@ SPECIES = [
     dict(id="ember_tilapia", name="Ember Tilapia", fillet="white", len=0.28,
          shape=dict(kind="fish", L=8, H=5, W=2.5, Lh=3, Hh=4, Ls=2, Hs=3, Lt=2.5, Ht=5, Hd=3, Ld=6, dpos=0.15),
          pal=dict(back=0x2a1812, flank=0x9a3a18, belly=0xe8903a, fin=0xd8501c, pattern="scales", pc=0xc86a24, eye=0xffe070)),
+    # the open sky round the Aether's islands (CloudFishing): long fins to glide on
+    dict(id="cloud_dace", name="Cloud Dace", fillet="white", len=0.15,
+         shape=dict(kind="fish", L=7, H=2.5, W=2, Lh=2.5, Hh=2, Ls=1.5, Hs=1.5, Lt=3, Ht=4, Hd=2, Ld=2.5, dpos=0.35, pec=5, fork=1),
+         pal=dict(back=0x9cc4e2, flank=0xdcecf8, belly=0xffffff, fin=0xf2f8ff, pattern="smooth", pc=0xb8d8ee, eye=0x2c4a6a)),
+    dict(id="gale_char", name="Gale Char", fillet="oily", len=0.55,
+         shape=dict(kind="fish", L=10, H=3.5, W=2.5, Lh=3.5, Hh=3, Ls=2, Hs=2, Lt=4, Ht=6, Hd=3.5, Ld=4, dpos=0.25, pec=7, adipose=1, fork=1),
+         pal=dict(back=0x1e6a78, flank=0x4cb0b4, belly=0xf6e2b0, fin=0xf0c25a, pattern="trout", pc=0xf6e2b0, pc2=0xf0c25a)),
+    dict(id="thunderjack", name="Thunderjack", fillet="oily", len=1.25,
+         shape=dict(kind="fish", L=14, H=5, W=3.5, Lh=5, Hh=4, Ls=2.5, Hs=2, Lt=5, Ht=9, Hd=4.5, Ld=4, dpos=0.3, pec=11, dorsal2=1, fork=1),
+         pal=dict(back=0x26283e, flank=0x4a4e72, belly=0xa8aecb, fin=0x34365a, pattern="spots", pc=0xffe56a, eye=0xffe56a)),
 ]
 
 

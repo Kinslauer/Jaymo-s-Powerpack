@@ -78,7 +78,7 @@ public final class FishFood {
 
 	/** Whether a fish of {@code sp} comes for food of {@code cat}. */
 	static boolean eats(Species sp, Tackle.Cat cat) {
-		if (sp.walker() || sp.lava() || sp == Species.JELLYFISH) {
+		if (sp.walker() || sp.lava() || sp.cloud() || sp == Species.JELLYFISH) {
 			return false;
 		}
 		int likes = sp.likes(cat);

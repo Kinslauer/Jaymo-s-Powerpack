@@ -342,6 +342,44 @@ final class FishShapes {
 			new P("anal", null, 60, 0, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 23.5F, 0.05F, 0F, 0F, 0F, 0, 0)));
 	}
 
+	private static Shape CLOUD_DACE() {
+		return new Shape(64, 32, List.of(
+			new P("body", null, 0, 0, -1F, -1.25F, 0F, 2F, 2.5F, 7F, 0F, 21.5F, -4.5F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 24, 0, -0.9F, -1F, -2.5F, 1.8F, 2F, 2.5F, 0F, 21.425F, -4.5F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 40, 0, -0.5F, -0.75F, 0F, 1F, 1.5F, 1.5F, 0F, 21.4F, 2.5F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 18, 0, 0F, -2F, 0F, 0F, 4F, 3F, 0F, 0F, 1.2F, 0F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 34, 0, 0F, -2F, 0F, 0F, 2F, 2.5F, 0F, 20.25F, -2.05F, 0F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 46, 0, 0F, 0F, 0F, 5F, 0F, 4F, 1F, 22.125F, -4F, 0F, 0F, 0.628F, 3, 0),
+			new P("right_fin", null, 0, 10, -5F, 0F, 0F, 5F, 0F, 4F, -1F, 22.125F, -4F, 0F, 0F, -0.628F, 4, 0),
+			new P("anal", null, 18, 10, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 22.75F, -0.3F, 0F, 0F, 0F, 0, 0)));
+	}
+
+	private static Shape GALE_CHAR() {
+		return new Shape(64, 32, List.of(
+			new P("body", null, 0, 0, -1.25F, -1.75F, 0F, 2.5F, 3.5F, 10F, 0F, 20.5F, -6.25F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 42, 0, -1.125F, -1.5F, -3.5F, 2.25F, 3F, 3.5F, 0F, 20.425F, -6.25F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 52, 14, -0.625F, -1F, 0F, 1.25F, 2F, 2F, 0F, 20.35F, 3.75F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 26, 0, 0F, -3F, 0F, 0F, 6F, 4F, 0F, 0F, 1.7F, 0F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 34, 0, 0F, -3.5F, 0F, 0F, 3.5F, 4F, 0F, 18.75F, -3.75F, 0F, 0F, 0F, 0, 0),
+			new P("adipose", null, 0, 20, 0F, -1F, 0F, 0F, 1F, 1.5F, 0F, 18.75F, 2.25F, 0F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 0, 14, 0F, 0F, 0F, 7F, 0F, 5.6F, 1.25F, 21.375F, -5.75F, 0F, 0F, 0.628F, 3, 0),
+			new P("right_fin", null, 26, 14, -7F, 0F, 0F, 7F, 0F, 5.6F, -1.25F, 21.375F, -5.75F, 0F, 0F, -0.628F, 4, 0),
+			new P("anal", null, 60, 14, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 22.25F, -0.25F, 0F, 0F, 0F, 0, 0)));
+	}
+
+	private static Shape THUNDERJACK() {
+		return new Shape(64, 64, List.of(
+			new P("body", null, 0, 0, -1.75F, -2.5F, 0F, 3.5F, 5F, 14F, 0F, 19F, -8.25F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 46, 0, -1.575F, -2F, -5F, 3.15F, 4F, 5F, 0F, 18.85F, -8.25F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 48, 28, -0.875F, -1F, 0F, 1.75F, 2F, 2.5F, 0F, 18.7F, 5.75F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 36, 0, 0F, -4.5F, 0F, 0F, 9F, 5F, 0F, 0F, 2.2F, 0F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 0, 19, 0F, -4.5F, 0F, 0F, 4.5F, 4F, 0F, 16.5F, -4.05F, 0F, 0F, 0F, 0, 0),
+			new P("dorsal2", null, 40, 28, 0F, -2.7F, 0F, 0F, 2.7F, 3.2F, 0F, 16.5F, 2.25F, 0F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 8, 19, 0F, 0F, 0F, 11F, 0F, 8.8F, 1.75F, 20.25F, -7.75F, 0F, 0F, 0.628F, 3, 0),
+			new P("right_fin", null, 0, 28, -11F, 0F, 0F, 11F, 0F, 8.8F, -1.75F, 20.25F, -7.75F, 0F, 0F, -0.628F, 4, 0),
+			new P("anal", null, 58, 28, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 21.5F, 0.15F, 0F, 0F, 0F, 0, 0)));
+	}
+
 	static final Map<String, Shape> ALL = Map.ofEntries(
 		Map.entry("bream", BREAM()),
 		Map.entry("tench", TENCH()),
@@ -365,5 +403,8 @@ final class FishShapes {
 		Map.entry("olm", OLM()),
 		Map.entry("ash_molly", ASH_MOLLY()),
 		Map.entry("cinder_pupfish", CINDER_PUPFISH()),
-		Map.entry("ember_tilapia", EMBER_TILAPIA()));
+		Map.entry("ember_tilapia", EMBER_TILAPIA()),
+		Map.entry("cloud_dace", CLOUD_DACE()),
+		Map.entry("gale_char", GALE_CHAR()),
+		Map.entry("thunderjack", THUNDERJACK()));
 }

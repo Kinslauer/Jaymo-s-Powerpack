@@ -163,6 +163,7 @@ public final class FishingReal {
         Crates.init();
         FishTackle.init();
         TackleBox.init();
+        CloudFishing.init();
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         FishLegends.init();
@@ -567,8 +568,10 @@ public final class FishingReal {
      */
     static void landed(ServerPlayer player, int kind, LivingEntity fish, float kg, @Nullable Item bait, int clean) {
         net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
-        com.jaymospowers.compat.KingdomsCompat.fishStock(level, fish.blockPosition(), 1);
         Species sp = Species.of(kind);
+        if (sp == null || !sp.cloud()) {
+            com.jaymospowers.compat.KingdomsCompat.fishStock(level, fish.blockPosition(), 1);
+        }
         String legend = fish instanceof WildFish wild && wild.legend() ? wild.legendName() : "";
         java.util.List<ItemStack> gives = new java.util.ArrayList<>();
         if (sp == Species.OTHER && FishCompat.ownDrops(fish)) {
@@ -594,7 +597,9 @@ public final class FishingReal {
             gives.add(new ItemStack(FishCatch.LEGEND_FILLET));
         }
         // now and then a wet crate comes up with the fish (Crates), from whatever water the line was in
-        gives.addAll(Crates.maybe(player, level, fish.blockPosition(), sp != null && sp.lava()));
+        if (sp == null || !sp.cloud()) {
+            gives.addAll(Crates.maybe(player, level, fish.blockPosition(), sp != null && sp.lava()));
+        }
         Component name = sp == null ? fish.getName() : Component.translatable(sp.nameKey());
         for (ItemStack give : gives) {
             if (!player.addItem(give)) {

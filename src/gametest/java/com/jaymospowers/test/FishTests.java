@@ -246,6 +246,21 @@ public final class FishTests {
 				.map(g -> g.getGoal().getClass().getSimpleName() + (g.isRunning() ? "*" : "")).toList()));
 	}
 
+	/** A fish that ends up on the bank flops back into the water beside it. */
+	@GameTest(maxTicks = 300)
+	public void aFishOnTheBankFlopsBackIn(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+				helper.setBlock(new BlockPos(x, 1, z), x > 1 && x < 6 && z > 1 && z < 6 ? Blocks.WATER : Blocks.STONE);
+			}
+		}
+		final EntityType<?> type = FishSpecies.type(Species.CARP);
+		check(helper, type != null, "the carp is registered");
+		final LivingEntity carp = (LivingEntity) helper.spawn(type, new BlockPos(0, 2, 3));
+		helper.succeedWhen(() -> check(helper, carp.isAlive() && carp.isInWater(), "it's back in the water, not at %s", helper.relativeVec(carp.position())));
+	}
+
 	/** The tackle box (Andy's fishing picks): what's on the rod is changed from inside it, nothing is lost, and the box keeps what's put in it. */
 	@GameTest
 	public void theTackleBoxChangesWhatIsOnTheRod(final GameTestHelper helper) {

@@ -19734,3 +19734,9 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - Each fish landed is told to Kingdoms, whose waters can be fished down and come back slowly (`KingdomsCompat.fishStock`); one
   put back counts the other way.
+
+## 0.38.96 (2026-12-26): Fish keep off the bank (#4235)
+
+- A leaping fish could come down on the bank of a small pond and die there: it now flies its leap exactly as the game will, and
+  only goes where there's water to come down in and water on ahead of that (`LeapGoal`).
+- A fish stranded a step or two from the water flops back into it, not on the spot (`StrandedGoal`).

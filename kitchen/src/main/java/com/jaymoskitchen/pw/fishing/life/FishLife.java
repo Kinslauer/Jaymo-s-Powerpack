@@ -97,6 +97,7 @@ public final class FishLife {
 		}
 		goals.removeAllGoals(g -> g instanceof AvoidEntityGoal<?> avoid && ((AvoidGoalAccess) avoid).jaymoskitchen$avoids() == Player.class);
 		goals.addGoal(1, new StartleGoal(mob));
+		goals.addGoal(1, new StrandedGoal(mob));
 		goals.addGoal(3, new HomeGoal(mob));
 		boolean bottom = sp.depth == Species.Depth.BOTTOM;
 		if (bottom && !sp.sharkish()) {

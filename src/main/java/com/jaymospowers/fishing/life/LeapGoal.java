@@ -22,6 +22,8 @@ final class LeapGoal extends Goal {
 	private static final double RUSH = 0.22;
 	/** A mob's way out of water: gravity, and what is kept of its speed each tick. */
 	private static final double GRAVITY = 0.08, AIR_UP = 0.98, AIR_ON = 0.91, WATER_KEEP = 0.9;
+	/** How much water it must have on ahead of where it comes down (blocks). */
+	private static final double ROOM = 1.4;
 	private static final float[] TURNS = {0.0F, 35.0F, -35.0F, 70.0F, -70.0F, 120.0F, -120.0F, 180.0F};
 	/** Fallen back in, it shoots on down along its fall and slows: how long (ticks), and how much speed it keeps each tick. */
 	private static final int SINK = 16;
@@ -79,24 +81,28 @@ final class LeapGoal extends Goal {
 		return false;
 	}
 
-	/** Flies the arc from {@code start}: clear of every block on the way, and down into water at least a block and a half deep. */
+	/**
+	 * Flies the arc from {@code start} as the game will (wet till the whole of it is over the top): clear of every block on the way,
+	 * down into water at least a block and a half deep, and with water on ahead for it to run on into, never up on a bank.
+	 */
 	private boolean clear(ServerLevel level, Vec3 start, Vec3 velocity) {
-		Vec3 at = start, speed = velocity;
+		Vec3 at = start, speed = velocity, on = velocity.multiply(1.0, 0.0, 1.0).normalize();
 		AABB body = fish.getBoundingBox().move(fish.position().reverse());
 		boolean out = false;
 		for (int tick = 0; tick < AIR_MOST; tick++) {
+			boolean wet = at.y < surface;
 			at = at.add(speed);
 			if (!level.noCollision(fish, body.move(at))) {
 				return false;
 			}
-			if (!Swim.water(level, at.add(0.0, fish.getBbHeight() * 0.5, 0.0))) {
+			if (at.y >= surface) {
 				out = true;
-				speed = new Vec3(speed.x * AIR_ON, (speed.y - GRAVITY) * AIR_UP, speed.z * AIR_ON);
 			} else if (out) {
-				return Swim.water(level, at.subtract(0.0, 1.0, 0.0)) && Swim.water(level, at.subtract(0.0, 0.5, 0.0));
-			} else {
-				speed = speed.scale(WATER_KEEP);
+				Vec3 under = new Vec3(at.x, surface - 0.5, at.z);
+				return Swim.water(level, under) && Swim.water(level, under.subtract(0.0, 1.0, 0.0)) && Swim.water(level, under.add(on.scale(ROOM * 0.5)))
+					&& Swim.water(level, under.add(on.scale(ROOM)));
 			}
+			speed = wet ? speed.scale(WATER_KEEP) : new Vec3(speed.x * AIR_ON, (speed.y - GRAVITY) * AIR_UP, speed.z * AIR_ON);
 		}
 		return false;
 	}
