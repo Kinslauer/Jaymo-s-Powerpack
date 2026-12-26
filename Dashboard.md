@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:54). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,12 +22,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+4 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4203 Pods drift, lean and kick (space travel, part 1) (Powers, 2026-12-26)
+- [ ] #4202 Under a falling world, the ground tears loose and gathers overhead (Powers, 2026-12-26)
 - [ ] #4201 Under a falling world, you get lighter, and near the end it lifts you (Powers, 2026-12-26)
 - [ ] #4200 Under a falling world, light things and small animals float (Powers, 2026-12-26)
 - [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
@@ -86,9 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4127 the Brute's raiding axes, Northman furs and skill icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4126 the hunter lodges' medallions show at the neck (Powers, Kingdoms, 2026-12-25)
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
-- [ ] #4122 Gravitas moves fail with the scourge (Powers, Kingdoms, 2026-12-25)
-- [ ] #4120 Gravitas moves grow with the level too (Powers, Kingdoms, 2026-12-25)
-- …and 1626 older ones.
+- …and 1628 older ones.
 
 ## Health
 
