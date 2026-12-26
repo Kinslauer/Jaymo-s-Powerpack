@@ -421,6 +421,10 @@ public final class RoadTraders {
 			harness(man, random);
 		}
 		Climate climate = Climate.at(level, BlockPos.containing(at));
+		// (a pedlar of Mohknee, or a caravan's man there, dresses for its roads)
+		if (climate == Climate.CHERRY || com.jaymoskingdoms.seas.Mohknee.on(level, BlockPos.containing(at))) {
+			TownWear.traveller(man);
+		}
 		for (int i = 0; i < LAND_ROLLS; i++) {
 			List<ItemStack> roll = RoamingCaravans.cargo(random, climate, RoamingCaravans.Kind.MERCHANT, false);
 			ItemStack g = roll.get(random.nextInt(roll.size()));

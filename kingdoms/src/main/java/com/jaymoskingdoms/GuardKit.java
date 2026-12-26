@@ -146,7 +146,7 @@ public final class GuardKit {
 	/** Tin ingots by the common tag (Jaymo's Powers makes them; no code dependency). */
 	private static final TagKey<Item> TIN_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/tin"));
 	// (steel pays only for steel, a steel realm's: SteelRealms)
-	private static final Predicate<ItemStack> IRON = s -> s.is(Items.IRON_INGOT), STEEL = s -> s.is(Armory.STEEL_INGOTS), COPPER = s -> s.is(Items.COPPER_INGOT),
+	static final Predicate<ItemStack> IRON = s -> s.is(Items.IRON_INGOT), STEEL = s -> s.is(Armory.STEEL_INGOTS), COPPER = s -> s.is(Items.COPPER_INGOT),
 		TIN = s -> s.is(TIN_INGOTS), BRONZE = s -> s.is(Armory.BRONZE_INGOTS), LEATHER = s -> s.is(Items.LEATHER), WOOL = s -> s.is(ItemTags.WOOL);
 
 	/** What a guard was issued (by place), for which settlement, as who, and when he was last looked over. */
@@ -175,19 +175,19 @@ public final class GuardKit {
 	public static final AttachmentType<Kit> KIT = AttachmentRegistry.create(JaymosKingdoms.id("guard_kit"), builder -> builder.persistent(Kit.CODEC));
 
 	/** What a piece takes: so many of one or two materials from the stores (e.g. copper + tin for bronze), or emeralds (all 0 and no material: nothing). */
-	private record Cost(@Nullable Predicate<ItemStack> material, int count, @Nullable Predicate<ItemStack> second, int secondCount, int emeralds) {
+	record Cost(@Nullable Predicate<ItemStack> material, int count, @Nullable Predicate<ItemStack> second, int secondCount, int emeralds) {
 		Cost(@Nullable Predicate<ItemStack> material, int count, int emeralds) {
 			this(material, count, null, 0, emeralds);
 		}
 	}
 
-	private record Option(ItemStack stack, Cost cost) {
+	record Option(ItemStack stack, Cost cost) {
 	}
 
 	/** One guard's settlement, as his kit is chosen for it. */
-	private record Ctx(ServerLevel level, Faction f, int who, Climate land, int kind, boolean templar, boolean grim, GreatWars.@Nullable Creed creed,
+	record Ctx(ServerLevel level, Faction f, int who, Climate land, int kind, boolean templar, boolean grim, GreatWars.@Nullable Creed creed,
 		boolean ironRich, int field, long hash, int helmCut, @Nullable String tag, String finish, int lean, boolean steel,
-		long mobHash, boolean steamTown, boolean tideborn) {
+		long mobHash, boolean steamTown, String people, boolean wealthy) {
 		boolean is(int mask) {
 			return (this.who & mask) != 0;
 		}
@@ -325,7 +325,7 @@ public final class GuardKit {
 			SteelRealms.steel(server, f),
 			m.getUUID().getMostSignificantBits() ^ m.getUUID().getLeastSignificantBits(),
 			SteamTowns.get(level, f.id()) != null,
-			Heritage.Kind.TIDEBORN.key().equals(Havens.of(server, f)));
+			Havens.of(server, f), realm && Wealth.of(server, f) == Wealth.Tier.WEALTHY);
 	}
 
 	/** {@code m}'s lean in {@code land}: its land's ({@link #WARM} light, {@link #COLD} heavy), or now and then the other. */
@@ -358,6 +358,9 @@ public final class GuardKit {
 				out.add(i == 0 ? HeraldryWear.ungilded(piece) : piece);
 			}
 			for (Harness.Slot slot : Harness.Slot.values()) {
+				if (who != 0 && RankWear.covers(out.get(1), out.get(2), out.get(3), slot)) {
+					continue;
+				}
 				if (who != 0 || slot == Harness.Slot.OVER || slot == Harness.Slot.HOOD) {
 					out.add(choose(c, harness(c, slot), ItemStack.EMPTY, ItemStack.EMPTY, null, cloth(c, slot)));
 				}
@@ -659,6 +662,10 @@ public final class GuardKit {
 				out.set(i, Blows.twoHanded(out.get(MAINHAND)) ? back(c, held, ItemStack.EMPTY) : choose(c, shields(c, given[i]), held, given[i], null, null));
 			} else {
 				Harness.Slot slot = Harness.Slot.values()[i - HARNESS];
+				if (RankWear.covers(out.get(1), out.get(2), out.get(3), slot)) {
+					out.set(i, back(c, held, ItemStack.EMPTY));
+					continue;
+				}
 				out.set(i, Harness.wasTaken(m, slot) ? ItemStack.EMPTY : choose(c, harness(c, slot), held, given[i], null, cloth(c, slot)));
 			}
 		}
@@ -862,7 +869,7 @@ public final class GuardKit {
 
 	// ---- what each place may have, best first (Andy's list) ------------------------------------------------------------
 
-	private static void add(List<Option> out, ItemStack stack, @Nullable Predicate<ItemStack> material, int count, int emeralds) {
+	static void add(List<Option> out, ItemStack stack, @Nullable Predicate<ItemStack> material, int count, int emeralds) {
 		if (!stack.isEmpty()) {
 			out.add(new Option(stack, new Cost(material, count, emeralds)));
 		}
@@ -875,7 +882,7 @@ public final class GuardKit {
 		}
 	}
 
-	private static ItemStack dyed(ItemStack stack, int rgb) {
+	static ItemStack dyed(ItemStack stack, int rgb) {
 		stack.set(DataComponents.DYED_COLOR, new DyedItemColor(rgb));
 		return stack;
 	}
@@ -896,15 +903,18 @@ public final class GuardKit {
 	}
 
 	/** Armour slot {@code i} (0 the helm to 3 the boots). */
-	private static List<Option> armour(Ctx c, int i, ItemStack given) {
+	static List<Option> armour(Ctx c, int i, ItemStack given) {
 		List<Option> out = new ArrayList<>();
 		ArmorType type = TYPES[i];
+		// a people's own armour, and a captain's (RankWear)
+		RankWear.first(c, i, out);
 		// the eastern lands' own (theblackchimera's), for the half of their men who wear it
-		// (ck-3) every man of a Blossom clan, its spearmen among the sworn in a samurai's armour and its kensei faced
+		// (ck-3) every man of a Blossom clan, in what its rank wears
 		BlossomClans.Clan clan = c.land() == Climate.CHERRY ? BlossomClans.of(c.level().getServer(), c.f()) : null;
 		if (!c.templar() && !c.is(GUN) && (clan != null || EasternWear.wears(c.mobHash()))) {
-			boolean levy = c.is(MIL | ARCH), knight = c.is(KN | VET | LEAD) || clan != null && c.is(SOL);
-			ItemStack eastern = EasternWear.piece(c.land(), i, levy, knight, c.is(LEAD), clan != null && c.is(VET), c.field(), c.mobHash());
+			boolean levy = c.is(MIL | ARCH), knight = c.is(KN | VET | LEAD);
+			ItemStack eastern = clan != null ? BlossomClans.wear(clan, BlossomClans.rank(c.who(), Long.hashCode(c.mobHash())), i, Long.hashCode(c.mobHash()), c.ironRich())
+				: EasternWear.piece(c.land(), i, levy, knight, c.is(LEAD), c.field(), c.mobHash());
 			if (eastern.is(CLOTH_WEAR)) {
 				add(out, eastern, WOOL, MAIL_INGOTS[i], CLOTH_CHEST);
 			} else if (knight) {
@@ -913,6 +923,8 @@ public final class GuardKit {
 				add(out, eastern, IRON, MAIL_INGOTS[i], MAIL_PRICE[i]);
 			}
 		}
+		// the new sets by rank, for the men who go in them
+		RankWear.rank(c, i, out);
 		// whole sets: the Templars', the gunners' harness, the land's champions', the villages' settler gear
 		// (Andy: "only melee guards should get this plate, its too heavy for gunners or archers")
 		if (c.is(SOL | KN | VET | LEAD) && c.templar()) {
@@ -957,7 +969,7 @@ public final class GuardKit {
 			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.STEAMPUNK, i)
 				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.STEAMPUNK_PRICE[i]));
 		}
-		if (c.tideborn() && c.is(MIL | SOL | ARCH)) {
+		if (Heritage.Kind.TIDEBORN.key().equals(c.people()) && c.is(MIL | SOL | ARCH)) {
 			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.PRISMARINE, i)
 				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.PRISMARINE_PRICE[i]));
 		}
@@ -1167,9 +1179,10 @@ public final class GuardKit {
 	}
 
 	/** A harness place's pieces, best first. */
-	private static List<Option> harness(Ctx c, Harness.Slot slot) {
+	static List<Option> harness(Ctx c, Harness.Slot slot) {
 		List<Option> out = new ArrayList<>();
 		String fin = c.finish();
+		RankWear.harness(c, slot, out);
 		switch (slot) {
 			case PADDING -> {
 				if (c.is(KN | VET | LEAD)) {

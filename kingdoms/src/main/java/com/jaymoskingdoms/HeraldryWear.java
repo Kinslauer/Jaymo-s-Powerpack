@@ -77,6 +77,7 @@ public final class HeraldryWear {
 
 	static void register() {
 		Everyday.register();
+		TownWear.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Mob mob && source.getEntity() instanceof ServerPlayer && mob.level() instanceof ServerLevel level
 				&& level.getRandom().nextFloat() < KNIGHT_PATTERN_CHANCE) {

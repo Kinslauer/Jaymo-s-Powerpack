@@ -53,6 +53,12 @@ import org.jspecify.annotations.Nullable;
  * {@link Routines}; {@link #activity} names the hour.
  */
 final class RoyalDress {
+	/**
+	 * A ruler has two harnesses and picks one of them each time they arm (Andy, 2026-12-26: "they can choose between"): the
+	 * plate they always had ({@link Regalia#plate}), and Epic Knights' ({@link RankWear#ruler}), kept under this name.
+	 */
+	static final String NEW_PLATE = "new_plate", NEW_PLATE_SHOULDERS = "new_plate_shoulders";
+
 	enum Outfit {
 		ROBES, PLATE, NIGHT;
 
@@ -267,6 +273,9 @@ final class RoyalDress {
 		if (wear == null) {
 			return ruler instanceof Folk ? Outfit.PLATE : Outfit.ROBES;
 		}
+		if (wear.worn().equals(NEW_PLATE)) {
+			return Outfit.PLATE;
+		}
 		for (Outfit o : Outfit.values()) {
 			if (o.key().equals(wear.worn())) {
 				return o;
@@ -293,9 +302,27 @@ final class RoyalDress {
 			off.add(ruler.getItemBySlot(slot));
 			ruler.setItemSlot(slot, ItemStack.EMPTY);
 		}
-		kept.put(have.key(), off);
-		List<ItemStack> on = kept.remove(want.key());
-		if (on == null || on.size() != SLOTS.length) {
+		boolean wasNew = before != null && before.worn().equals(NEW_PLATE);
+		kept.put(wasNew ? NEW_PLATE : have.key(), off);
+		if (wasNew) {
+			// (the gilt spaulders that were put by, back on: Epic Knights' plate has shoulders of its own)
+			List<ItemStack> shoulders = kept.remove(NEW_PLATE_SHOULDERS);
+			if (shoulders != null && !shoulders.isEmpty() && Harness.get(ruler, Harness.Slot.SHOULDERS).isEmpty()) {
+				Harness.set(ruler, Harness.Slot.SHOULDERS, shoulders.getFirst());
+			}
+		}
+		List<ItemStack> fresh = want == Outfit.PLATE && BlossomClans.ownClan(f) == null && level.getRandom().nextBoolean() ? RankWear.ruler(level, ruler, f) : List.of();
+		String key = fresh.isEmpty() ? want.key() : NEW_PLATE;
+		List<ItemStack> on = kept.remove(key);
+		if (key.equals(NEW_PLATE)) {
+			kept.put(NEW_PLATE_SHOULDERS, List.of(Harness.get(ruler, Harness.Slot.SHOULDERS)));
+			Harness.set(ruler, Harness.Slot.SHOULDERS, ItemStack.EMPTY);
+		}
+		if ((on == null || on.size() != SLOTS.length) && key.equals(NEW_PLATE)) {
+			for (int i = 0; i < SLOTS.length; i++) {
+				Regalia.put(ruler, SLOTS[i], fresh.get(i));
+			}
+		} else if (on == null || on.size() != SLOTS.length) {
 			generate(ruler, f, want);
 		} else {
 			for (int i = 0; i < SLOTS.length; i++) {
@@ -305,7 +332,7 @@ final class RoyalDress {
 				}
 			}
 		}
-		ruler.setAttached(WEAR, new Wear(want.key(), Map.copyOf(kept)));
+		ruler.setAttached(WEAR, new Wear(key, Map.copyOf(kept)));
 		show(level, ruler, want, hurried);
 	}
 

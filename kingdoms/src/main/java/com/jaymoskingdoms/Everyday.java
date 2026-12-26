@@ -62,7 +62,7 @@ final class Everyday {
 	}
 
 	/** A camp's person or a fighter by role, folk or villager: a raider, an orc or goblin, a pirate, an assassin, or one of a camp's workers. */
-	private static boolean fighterOrCamp(LivingEntity e) {
+	static boolean fighterOrCamp(LivingEntity e) {
 		if (Barbarians.isCampVillager(e) || Orcs.isOrc(e)) {
 			return true;
 		}

@@ -296,25 +296,74 @@ public final class BlossomClans {
 
 	/** {@code sworn}, one of a clan's sworn men, is one of its kensei, the sword masters (the same man always is, or never). */
 	static boolean kensei(Entity sworn) {
-		return Math.floorMod(sworn.getUUID().hashCode() >>> 4, KENSEI_ONE_IN) == 0;
+		return kensei(sworn.getUUID().hashCode());
+	}
+
+	private static boolean kensei(int hash) {
+		return Math.floorMod(hash >>> 4, KENSEI_ONE_IN) == 0;
 	}
 
 	/**
-	 * With MCA: a clan settlement's own MCA guards, in the clan's lacquer. Its sworn men ({@link BlossomVillages#sworn}) in
-	 * a samurai's armour (a kensei's kabuto with a face guard), the levy in the ashigaru's light armour under the sandogasa.
+	 * With MCA: a clan settlement's own MCA guards, in the clan's lacquer, each in what his rank wears ({@link #wear}).
 	 * What they carry is their kit's ({@link GuardKit}).
 	 */
-	static void dress(Villager v, Clan clan) {
-		String lacquer = clan.lacquer();
-		if (BlossomVillages.sworn(v)) {
-			if (!EasternWear.wearsSamurai(v)) {
-				EasternWear.dress(v, clan.color, kensei(v));
-			}
-		} else if (!v.getItemBySlot(EquipmentSlot.CHEST).is(BlossomArmour.piece("light_ashigaru_armour_" + lacquer).getItem())) {
-			put(v, EquipmentSlot.HEAD, BlossomArmour.piece("sandogasa"));
-			put(v, EquipmentSlot.CHEST, BlossomArmour.piece("light_ashigaru_armour_" + lacquer));
-			put(v, EquipmentSlot.LEGS, BlossomArmour.piece("ashigaru_leggings_" + lacquer));
+	static void dress(ServerLevel level, Faction f, Villager v, Clan clan) {
+		int who = GuardKit.who(v, f);
+		if (who == 0 || who == GuardKit.GUN) {
+			who = GuardKit.MIL;
 		}
+		Rank rank = rank(who, v.getUUID().hashCode());
+		boolean iron = IronVeins.near(level, f);
+		// (his coat or his mask is put on him once: one that was taken off him since stays taken)
+		boolean face = v.getItemBySlot(EquipmentSlot.FEET).isEmpty() && !wear(clan, rank, 3, v.getUUID().hashCode(), iron).isEmpty() && v.addTag(FACE_TAG);
+		if (face || !v.getItemBySlot(EquipmentSlot.CHEST).is(wear(clan, rank, 1, v.getUUID().hashCode(), iron).getItem())) {
+			for (int i = 0; i < SLOTS.length; i++) {
+				put(v, SLOTS[i], wear(clan, rank, i, v.getUUID().hashCode(), iron));
+			}
+		}
+	}
+
+	/** What a clan's man is to it: its levy, a spearman, a sworn samurai, a sword master, the captain. */
+	enum Rank {
+		LEVY, SPEAR, SWORN, KENSEI, CAPTAIN
+	}
+
+	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	/** On a clan's man once his coat or his mask was put on him. */
+	private static final String FACE_TAG = "jaymoskingdoms.clan_face";
+	/** What a sword master hides his face behind. */
+	private static final String[] MASKS = {"red_oni_mask", "gilded_oni_mask", "hannya_mask", "wolf_menpo"};
+
+	/** The rank of a man who serves as {@code who} ({@link GuardKit#who}): the veterans are kensei, and some of the sworn ({@link #kensei}). */
+	static Rank rank(int who, int hash) {
+		return switch (who) {
+			case GuardKit.LEAD -> Rank.CAPTAIN;
+			case GuardKit.VET -> Rank.KENSEI;
+			case GuardKit.KN -> kensei(hash) ? Rank.KENSEI : Rank.SWORN;
+			case GuardKit.SOL -> BlossomVillages.sworn(hash) ? Rank.SWORN : Rank.SPEAR;
+			default -> Rank.LEVY;
+		};
+	}
+
+	/**
+	 * What a clan's man of {@code rank} wears in armour slot {@code i} (0 the helm to 3 the boots, where the coats and masks
+	 * go): the levy the light ashigaru armour under the sandogasa; a spearman the ashigaru's, the heavy one where the clan
+	 * has {@code iron} by; the sworn a samurai's; a sword master the same behind a mask; the captain under horns, in a
+	 * jinbaori of the clan's colour (the Akane's is made with the armour, so he has a mask as well).
+	 */
+	static ItemStack wear(Clan clan, Rank rank, int i, int hash, boolean iron) {
+		String lacquer = clan.lacquer();
+		String mask = MASKS[Math.floorMod(hash >>> 9, MASKS.length)];
+		String name = switch (rank) {
+			case LEVY -> new String[] {"sandogasa", "light_ashigaru_armour_" + lacquer, "ashigaru_leggings_" + lacquer, ""}[i];
+			case SPEAR -> new String[] {"kabuto_" + lacquer, (iron ? "heavy_ashigaru_armour_" : "ashigaru_armour_") + lacquer, "ashigaru_leggings_" + lacquer, ""}[i];
+			case SWORN -> new String[] {"kabuto_" + lacquer + ((hash >>> 6 & 1) == 0 ? "" : "_halfmask"), "samurai_armour_" + lacquer, "samurai_leggings_" + lacquer, ""}[i];
+			case KENSEI -> new String[] {"kabuto_" + lacquer, "samurai_armour_" + lacquer, "samurai_leggings_" + lacquer, mask}[i];
+			case CAPTAIN -> clan == Clan.AKANE
+				? new String[] {"kabuto_" + lacquer + "_horned", "samurai_armour_jinbaori", "samurai_leggings_" + lacquer, mask}[i]
+				: new String[] {"kabuto_" + lacquer + "_horned_menpo", "samurai_armour_" + lacquer, "samurai_leggings_" + lacquer, "jinbaori_" + lacquer}[i];
+		};
+		return name.isEmpty() ? ItemStack.EMPTY : BlossomArmour.piece(name);
 	}
 
 	private static void put(LivingEntity mob, EquipmentSlot slot, ItemStack stack) {

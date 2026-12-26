@@ -289,6 +289,7 @@ final class CourtLife {
 				return;
 			}
 			STANDING.put(v.getUUID(), new Courtier(f.id(), spot, now + STAY));
+			TownWear.court(level, f, v);
 			taken.add(spot);
 			BehaviorUtils.setWalkAndLookTargetMemories(v, spot, Routines.WALK, 0);
 		}
@@ -323,6 +324,7 @@ final class CourtLife {
 
 	/** A courtier goes back to their day: up from their place (at a feast), no more walking to it. */
 	private static void leave(Villager v) {
+		TownWear.unmask(v);
 		GroundSeats.standUp(v);
 		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 	}

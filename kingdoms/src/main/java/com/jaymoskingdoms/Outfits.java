@@ -509,15 +509,11 @@ public final class Outfits {
 	static ItemStack shield(Folk folk, Heraldry arms, boolean royal) {
 		ItemStack stack = new ItemStack(Items.SHIELD);
 		stack.set(DataComponents.BASE_COLOR, arms.field());
-		stack.set(DataComponents.BANNER_PATTERNS, layers(folk, arms));
+		stack.set(DataComponents.BANNER_PATTERNS, layers(folk.level().registryAccess(), arms));
 		return royal ? glint(stack) : stack;
 	}
 
 	/** The charges of the realm's arms, as banner layers (on a shield, or a banner). */
-	static BannerPatternLayers layers(Folk folk, Heraldry arms) {
-		return layers(folk.level().registryAccess(), arms);
-	}
-
 	static BannerPatternLayers layers(net.minecraft.core.RegistryAccess access, Heraldry arms) {
 		Registry<BannerPattern> patterns = access.lookupOrThrow(Registries.BANNER_PATTERN);
 		BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
