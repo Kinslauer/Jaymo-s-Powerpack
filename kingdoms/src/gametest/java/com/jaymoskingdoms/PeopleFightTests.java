@@ -512,6 +512,12 @@ public final class PeopleFightTests {
 			this.partner = guard(helper, 4.5, 2.45, 0, this.weapon);
 			// (some guards turn out to have Valor, whose rank adds to every blow: this one is ordinary, so each run is the same)
 			this.partner.addTag(ValorFolk.ROLLED);
+			// (nor do they show a move of a school: one of a trained guard's can win the duel at a blow, and these are the core's strokes)
+			Field ready = com.jaymoskingdoms.forms.SchooledGuards.class.getDeclaredField("READY");
+			ready.setAccessible(true);
+			@SuppressWarnings("unchecked")
+			var resting = (Map<net.minecraft.world.entity.Mob, Long>) ready.get(null);
+			resting.put(this.partner, Long.MAX_VALUE);
 			this.partner.setPersistenceRequired();
 			this.face();
 			this.health = this.player.getHealth();
