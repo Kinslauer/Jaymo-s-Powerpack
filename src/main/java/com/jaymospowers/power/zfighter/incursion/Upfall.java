@@ -20,7 +20,8 @@ import org.jspecify.annotations.Nullable;
  * pulling lighter things off the ground and into each other, but starting with water/dust particles"). As the other world
  * comes, its pull beats the ground's, for the lightest things first ({@link Stage}). This says how far on that is, on both
  * sides; what each stage does is done elsewhere
- * (things and small animals: {@link Adrift}; you: {@link Footing}; the ground: {@link Upheaval}; water: {@link Globe}).
+ * (things and small animals: {@link Adrift}; you: {@link Footing}; the ground: {@link Upheaval}; water: {@link Globe};
+ * people: {@link Swept}).
  * <ul>
  * <li>Only on the world being fallen on, and in a stacked world only in the Overworld's own band ({@link #reaches}).</li>
  * <li>When it ends (Andy: "It depends how you win"): a world pushed away lets go gently over {@link #SETTLE}; one broken, or
@@ -113,6 +114,7 @@ public final class Upfall {
 		Adrift.init();
 		Upheaval.init();
 		Globe.init();
+		Swept.init();
 	}
 
 	static void forget() {
@@ -121,6 +123,7 @@ public final class Upfall {
 		Footing.forget();
 		Upheaval.forget();
 		Globe.forget();
+		Swept.forget();
 	}
 
 	/** The pull on {@code level}, or null where there is none. */
@@ -169,6 +172,7 @@ public final class Upfall {
 		Footing.tick(running);
 		Upheaval.tick(running);
 		Globe.tick(running);
+		Swept.tick(running);
 	}
 
 	/** (Client, every tick the game runs) A little less of it left. */

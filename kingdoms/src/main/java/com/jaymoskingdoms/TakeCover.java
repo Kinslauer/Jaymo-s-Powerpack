@@ -284,6 +284,12 @@ final class TakeCover {
 		return null;
 	}
 
+	/** Somewhere under a roof for it, home if that's near ({@link UpfallFolk}); null if there's none, or no looking left this tick. */
+	static @Nullable BlockPos roof(ServerLevel level, Villager v, long now) {
+		BlockPos home = nearHome(level, v);
+		return home != null ? home : shelter(level, v, Set.of(), Set.of(), now);
+	}
+
 	/**
 	 * The nearest roofed spot within reach that it can walk to, not one of {@code not} (those it gave up on) nor one somebody
 	 * stands in or is going in to ({@code taken}: it stays out, rather than squeeze in under a roof that's full); null if

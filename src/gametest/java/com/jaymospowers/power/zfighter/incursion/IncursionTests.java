@@ -253,6 +253,23 @@ public final class IncursionTests {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 60)
+	public void peopleGoUpAndGetTheirWeightBack(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		final var villager = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new Vec3(4.0, 1.0, 4.0), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		Swept.take(helper.getLevel(), villager, helper.getLevel().getServer().getTickCount());
+		check(helper, villager.isNoGravity(), "with nothing to hold on to, they should be off the ground");
+		// (no world is falling here, so it loses them at once, as it does when one is broken)
+		helper.runAfterDelay(30, () -> {
+			check(helper, villager.isAlive() && !villager.isNoGravity(), "it should have let go of them by now");
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
