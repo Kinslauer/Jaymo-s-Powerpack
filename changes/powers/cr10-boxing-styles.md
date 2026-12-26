@@ -9,3 +9,4 @@
 - The blur can be dark edges instead: Settings, Motion, "After a strong blow", or its key in Controls.
 - Not in yet: Branching's kicks (it boxes with the plain string till then), a menu to switch styles (ask a teacher, or `/powerdebug boxing`), the heavy breathing and weaker punches when worn out, and the Arrow Slit's dearer block.
 - Switch: `boxing` (with `fists`) in `config/jaymospowers/fight.properties`. Classes: `boxing/Boxing`, `boxing/BoxingTraining`, `fight/Evade`, `fight/Counters`, `fight/Fists#choose`, `client/boxing/BoxingBlur`; tests in `fight/EvadeTests` and `boxing/BoxingStyleTests`.
+- Checked: all 351 Powers game tests, three times in a row, and the client compiles. The poses were drawn outside the game; nobody has played it yet.
