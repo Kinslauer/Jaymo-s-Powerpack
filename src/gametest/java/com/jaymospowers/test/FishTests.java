@@ -240,8 +240,8 @@ public final class FishTests {
 		bread.setThrower(player);
 		bread.setPickUpDelay(32767);
 		helper.getLevel().addFreshEntity(bread);
-		helper.succeedWhen(() -> check(helper, bread.isRemoved(), "the loaf is eaten (%s in all, in water %s, thrown by %s, at %s; carp at %s, in water %s, doing %s)",
-			bread.getItem(), bread.isInWater(), bread.getOwner(), helper.relativeVec(bread.position()), helper.relativeVec(carp.position()),
+		helper.succeedWhen(() -> check(helper, bread.isRemoved(), "the loaf is eaten (%s in all, in water %s, %s; at %s; carp at %s, in water %s, doing %s)",
+			bread.getItem(), bread.isInWater(), com.jaymospowers.fishing.life.FishFood.why((net.minecraft.world.entity.Mob) carp, bread), helper.relativeVec(bread.position()), helper.relativeVec(carp.position()),
 			carp.isInWater(), ((com.jaymospowers.mixin.MobGoalsAccessor) carp).jaymospowers$goals().getAvailableGoals().stream()
 				.map(g -> g.getGoal().getClass().getSimpleName() + (g.isRunning() ? "*" : "")).toList()));
 	}

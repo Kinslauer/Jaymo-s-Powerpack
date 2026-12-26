@@ -177,6 +177,20 @@ final class FeedGoal extends Goal {
 		return new Vec3(item.getX() + side.x, y, item.getZ() + side.z);
 	}
 
+	/** What stands between {@code mob} and {@code item}, for a test that failed. */
+	static String why(Mob mob, ItemEntity item) {
+		FeedGoal goal = new FeedGoal(mob);
+		ServerLevel level = (ServerLevel) mob.level();
+		StringBuilder sides = new StringBuilder();
+		for (int i = 0; i < SIDES; i++) {
+			goal.around = i * 360.0F / SIDES;
+			Vec3 spot = goal.spot(item);
+			sides.append(Swim.water(level, spot) ? goal.reaches(level, spot) ? 'o' : 'x' : '.');
+		}
+		return "nips " + FishFood.nips(item) + ", free " + FishMind.free(mob) + ", calm " + goal.calm() + ", sees it " + (FishFood.nearest(mob, REACH) == item)
+			+ ", watched " + FishLife.watched(level, item.position()) + ", floats " + floats(item) + ", sides " + sides;
+	}
+
 	@Override
 	public void stop() {
 		FishFood.leave(fish);
