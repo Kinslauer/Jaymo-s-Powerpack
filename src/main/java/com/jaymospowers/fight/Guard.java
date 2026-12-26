@@ -378,7 +378,19 @@ public final class Guard {
 
 	/** What guards now: the weapon's line, or both forearms. */
 	Vec3[][] lines() {
-		return bare() ? arms() : new Vec3[][] {line()};
+		if (bare()) {
+			return arms();
+		}
+		Vec3[] line = line();
+		if (this.rig.second == null) {
+			return new Vec3[][] {line};
+		}
+		// (a weapon in each hand guards on both sides)
+		Vec3[] other = new Vec3[2];
+		this.rig.strikeWithOther();
+		Style style = Style.of(this.owner.getMainHandItem());
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, 0.0F, (style == null ? Style.SWORD : style).drawnLength(this.owner.getOffhandItem()), other);
+		return new Vec3[][] {line, other};
 	}
 
 	/** How near what guards a blade has to pass to be met. */
@@ -451,6 +463,7 @@ public final class Guard {
 		for (int i = 1; i < this.pose.length; i++) {
 			this.pose[i] = Mth.lerp(t, from[i], to[i]);
 		}
+		this.rig.second = grip == Grip.ONE && Wield.pair(this.owner) ? this.pose : null;
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),

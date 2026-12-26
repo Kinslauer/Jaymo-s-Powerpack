@@ -103,8 +103,12 @@ final class SwingTrails {
 		int hand = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float bodyYaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
 		float headYaw = Mth.rotLerp(partial, player.yHeadRotO, player.yHeadRot) - bodyYaw;
+		RIG.second = anim.pair ? anim.second : null;
 		RIG.standing().apply(pose, hand, headYaw, player.getXRot(partial), 0.0F, player.onGround(), player.isCrouching(), player.isPassenger(), false,
-			anim.style.grip, !player.getOffhandItem().isEmpty());
+			anim.grip, !player.getOffhandItem().isEmpty());
+		if (anim.offStroke()) {
+			RIG.strikeWithOther();
+		}
 		RIG.blade(player.getPosition(partial), bodyYaw, player.getScale(), anim.style.edgeFrom, anim.edgeTo, EDGE);
 		samples.addLast(new Sample(time, EDGE[0], EDGE[1], anim.timed));
 	}

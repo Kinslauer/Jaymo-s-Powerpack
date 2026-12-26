@@ -1,0 +1,49 @@
+package com.jaymospowers.fight;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A power's own way of fighting with bare hands: which of {@link Style#FIST}'s strokes its holder throws, and what they do
+ * as they land. The core throws them, sweeps them, guards against them and deals their damage, as anyone's.
+ */
+public interface FistArt {
+	/** The stroke {@code player} throws at {@code number} in the string (1 to 4, the last the finisher), steered by {@code direction}; null if this art isn't theirs. */
+	@Nullable Move choose(ServerPlayer player, int number, int direction);
+
+	/** {@code player}'s {@code move} has hurt {@code target} by {@code damage}. */
+	default void landed(ServerPlayer player, LivingEntity target, Move move, float damage, boolean finisher) {
+	}
+
+	List<FistArt> ARTS = new ArrayList<>();
+
+	static void register(FistArt art) {
+		ARTS.add(art);
+	}
+
+	/** {@link Style#FIST}'s stroke of that place ({@link Fists#ROUNDHOUSE} and the rest; the first six are the punches). */
+	static Move stroke(int index) {
+		return Style.FIST.moves[index];
+	}
+
+	static @Nullable Move pick(ServerPlayer player, int number, int direction) {
+		for (FistArt art : ARTS) {
+			Move move = art.choose(player, number, FightModules.STEERING ? direction : Strings.NONE);
+			if (move != null) {
+				return move;
+			}
+		}
+		return null;
+	}
+
+	static void land(Swing swing, LivingEntity target, float damage) {
+		if (swing.owner instanceof ServerPlayer player && swing.move != null) {
+			for (FistArt art : ARTS) {
+				art.landed(player, target, swing.move, damage, swing.finisher());
+			}
+		}
+	}
+}

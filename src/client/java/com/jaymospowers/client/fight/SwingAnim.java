@@ -38,6 +38,13 @@ public final class SwingAnim {
 	private final float[] from = new float[CHANNELS];
 	private final float[] pose = new float[CHANNELS];
 	private final float[] returnPose = new float[CHANNELS];
+	/** A weapon in each hand: whether there is, the off hand's frame, the one it came from, and each hand's carry; and which hands the stroke is. */
+	boolean pair;
+	final float[] second = new float[CHANNELS];
+	private final float[] secondFrom = new float[CHANNELS], clipPose = new float[CHANNELS], rest = new float[CHANNELS];
+	private int hands;
+	/** How the weapon's held: its style's way, or the other grip. */
+	com.jaymospowers.fight.anim.BodyRig.Grip grip = com.jaymospowers.fight.anim.BodyRig.Grip.ONE;
 	/** How the weapon in hand fights, and how far from the grip it lands. */
 	Style style;
 	float edgeTo;
@@ -222,6 +229,7 @@ public final class SwingAnim {
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
 		int blend = fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
+		anim.hands = phase.hands();
 		anim.rate = Swing.pace(phase.paced(), next);
 		anim.running = phase.running();
 		anim.timed = phase.timed();
@@ -307,7 +315,9 @@ public final class SwingAnim {
 			anim = new SwingAnim(player.tickCount, style == null ? Style.SWORD : style);
 			PLAYERS.put(player.getId(), anim);
 		}
-		anim.edgeTo = anim.style.edgeTo(player.getMainHandItem());
+		anim.grip = com.jaymospowers.fight.School.grip(player, anim.style);
+		anim.pair = com.jaymospowers.fight.Wield.pair(player);
+		anim.edgeTo = anim.style.edgeTo(anim.offStroke() ? player.getOffhandItem() : player.getMainHandItem());
 		return anim;
 	}
 
@@ -347,6 +357,9 @@ public final class SwingAnim {
 			float[] now = sample(tick, this.lastSwing);
 			if (now != null) {
 				System.arraycopy(now, 0, this.from, 0, CHANNELS);
+				System.arraycopy(this.second, 0, this.secondFrom, 0, CHANNELS);
+				// (come round, it's as good as never turned: nothing unwinds)
+				this.from[SPIN] = Mth.wrapDegrees(this.from[SPIN]);
 			}
 		}
 		this.lowering = false;
@@ -358,6 +371,11 @@ public final class SwingAnim {
 		this.impactStrength = 0;
 	}
 
+	/** Whether the stroke going on (or being come back from) is a pair's off hand's. */
+	boolean offStroke() {
+		return this.pair && this.state != 0 && this.hands == 1;
+	}
+
 	/** Whether the blade is in a stroke's swing now (for the trail). */
 	boolean striking() {
 		return this.state == 1 && this.move != null;
@@ -367,6 +385,27 @@ public final class SwingAnim {
 	float strokeTime(float tick) {
 		return (tick - this.started) * this.rate;
 	}
+
+	/** How far your view was round with a turning kick (degrees), and when that was asked. */
+	private float viewAt, viewAsked;
+
+	/**
+	 * How far your own view is round with a turning stroke at {@code tick} (degrees, to the right; {@link BodyClips#viewTurn}).
+	 * One cut short goes on to the nearer way round rather than snapping back.
+	 */
+	float viewTurn(float tick, int hand) {
+		float since = Math.clamp(tick - this.viewAsked, 0.0F, 1.0F);
+		this.viewAsked = tick;
+		float now = striking() ? BodyClips.viewTurn(this.motion, strokeTime(tick)) * hand : 0.0F;
+		if (now == 0.0F && this.viewAt != 0.0F) {
+			float left = Mth.wrapDegrees(this.viewAt), step = VIEW_HOME * since;
+			now = Math.abs(left) <= step ? 0.0F : left - Math.copySign(step, left);
+		}
+		return this.viewAt = now;
+	}
+
+	/** Degrees a tick a turned view comes home by. */
+	private static final float VIEW_HOME = 60.0F;
 
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
@@ -390,7 +429,7 @@ public final class SwingAnim {
 		}
 		int tail = switch (this.motion) {
 			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
-			case RECOVERY_04, RECOVERY_05, RECOVERY_06 -> 4;
+			case RECOVERY_04, RECOVERY_05, RECOVERY_06, BARE_RECOVERY -> 4;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {
@@ -400,7 +439,16 @@ public final class SwingAnim {
 				blendTo(this.returnPose, 1 - (clip.duration() - motionTime) / tail);
 			}
 		}
+		hands(this.state == 0 ? 2 : this.hands);
 		return finish(tick);
+	}
+
+	/** Lays the frame on both hands of a pair; at rest both are carried alike. */
+	private void hands(int hands) {
+		if (this.pair) {
+			System.arraycopy(this.pose, 0, this.clipPose, 0, CHANNELS);
+			com.jaymospowers.fight.Wield.split(this.clipPose, hands, com.jaymospowers.fight.Wield.rest(this.style, this.rest), this.pose, this.second);
+		}
 	}
 
 	/**
@@ -416,6 +464,15 @@ public final class SwingAnim {
 	}
 
 	private static final float SETTLE = 6.0F;
+	/** How far a boxer is into being spent (0 to 1), and when that was last asked. */
+	private float spent, spentAt;
+
+	/** How spent a boxer looks at {@code tick}: into it and out of it over half a second. */
+	float spent(float tick, boolean gassed) {
+		float since = Math.clamp((tick - this.spentAt) / 10.0F, 0.0F, 1.0F);
+		this.spentAt = tick;
+		return this.spent = Math.clamp(this.spent + (gassed ? since : -since), 0.0F, 1.0F);
+	}
 
 	/** How far into (or out of) a guard the pose is at {@code tick}, 0 to 1. */
 	float guarding(float tick) {
@@ -428,9 +485,9 @@ public final class SwingAnim {
 
 	/** The guard held: its pose, breathing a little, the feet left to the walk, and a bash's shove over it. */
 	private float[] guardPose(float tick) {
-		System.arraycopy(this.shieldGuard ? this.guard.shieldPose(this.style.grip) : this.guard.pose(this.style.grip), 0, this.pose, 0, CHANNELS);
+		System.arraycopy(this.shieldGuard ? this.guard.shieldPose(this.grip) : this.guard.pose(this.grip), 0, this.pose, 0, CHANNELS);
 		if (this.ownView && this.style != Style.FIST) {
-			GuardView.place(this.guard, this.style.grip, this.pose);
+			GuardView.place(this.guard, this.grip, this.pose);
 		}
 		float breath = Mth.sin((tick - this.guardAt) * 0.12F);
 		this.pose[REACH_LIFT] += breath * 0.8F;
@@ -438,14 +495,19 @@ public final class SwingAnim {
 		if (this.movement != Motion.IDLE && this.movement != Motion.CROUCH_IDLE) {
 			this.pose[STRIDE] = 0.0F;
 		}
-		GuardStance.bash(tick - this.bashAt, this.pose, this.style.grip);
+		GuardStance.bash(tick - this.bashAt, this.pose, this.grip);
+		System.arraycopy(this.pose, 0, this.second, 0, CHANNELS);
 		return finish(tick);
 	}
 
 	/** Eases {@link #pose} out of the pose it left, and jolts it if a blow has just met it. */
 	private float[] finish(float tick) {
 		if (this.blendTicks > 0 && tick - this.blendStart < this.blendTicks) {
-			blendTo(this.from, 1 - (tick - this.blendStart) / this.blendTicks);
+			float back = 1 - (tick - this.blendStart) / this.blendTicks;
+			blendTo(this.from, back);
+			for (int i = 1; this.pair && i < CHANNELS; i++) {
+				this.second[i] = Mth.lerp(back * back * (3 - 2 * back), this.second[i], this.secondFrom[i]);
+			}
 		}
 		float sinceImpact = tick - this.impactTick;
 		if (this.impactStrength > 0 && sinceImpact >= 0 && sinceImpact < 7) {

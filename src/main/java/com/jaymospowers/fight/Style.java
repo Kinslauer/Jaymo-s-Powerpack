@@ -52,7 +52,15 @@ public enum Style {
 	 */
 	FIST(Grip.FISTS, 0.0F, -0.3F, 0.25F, stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F),
 		stroke(7, 3, 4, 1, 1, 1.0F, 45.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F),
-		stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F), stroke(7, 3, 4, 1, 1, 1.0F, -45.0F, 0.25F));
+		stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F), stroke(7, 3, 4, 1, 1, 1.0F, -45.0F, 0.25F),
+		// then what a style or a power's art throws besides ({@link Fists}, in its order): the kicks, off the lead (off) leg or the rear one
+		kick(Motion.ROUNDHOUSE, true, 45.0F, 0.4F), kick(Motion.REAR_ROUNDHOUSE, false, -45.0F, 0.4F), kick(Motion.BACK_KICK, false, 0.0F, 0.9F),
+		kick(Motion.TORNADO_KICK, false, -45.0F, 0.8F), kick(Motion.FRONT_KICK, false, 0.0F, 0.6F), kick(Motion.SIDE_KICK, true, 0.0F, 0.8F),
+		kick(Motion.AXE_KICK, false, 0.0F, 0.2F), kick(Motion.HOOK_KICK, false, 45.0F, 0.5F), kick(Motion.FLYING_SIDE_KICK, true, 0.0F, 0.9F),
+		kick(Motion.KNEE, false, 0.0F, 0.2F), kick(Motion.LEG_SWEEP, false, -45.0F, 0.0F), kick(Motion.CRESCENT_KICK, false, -45.0F, 0.2F),
+		kick(Motion.FLYING_DOUBLE_KICK, false, 0.0F, 1.0F),
+		// and a power's hand strokes
+		art(Motion.ELBOW, -45.0F, 0.3F), art(Motion.PALM, 0.0F, 0.6F), art(Motion.DOUBLE_PALM, 0.0F, 0.9F), art(Motion.DRAGON_FIST, 0.0F, 0.6F));
 
 	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
 	public static final float REACH = 0.4F;
@@ -81,7 +89,8 @@ public enum Style {
 		boolean fists = grip == Grip.FISTS;
 		for (int i = 0; i < strokes.length; i++) {
 			Stroke s = strokes[i];
-			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : i == 2 ? Motion.ATTACK_03 : i == 3 ? Motion.ATTACK_04 : i == 4 ? Motion.ATTACK_05 : Motion.ATTACK_06,
+			this.moves[i] = s.clip != null ? new Move(i, s.clip, Motion.BARE_RECOVERY, s.duration, s.peak, s.recovery, s.before, s.after, s.damage, s.angle, s.push, s.off)
+				: new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : i == 2 ? Motion.ATTACK_03 : i == 3 ? Motion.ATTACK_04 : i == 4 ? Motion.ATTACK_05 : Motion.ATTACK_06,
 				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : i == 2 ? Motion.RECOVERY_03 : i == 3 ? Motion.RECOVERY_04 : i == 4 ? Motion.RECOVERY_05 : Motion.RECOVERY_06, s.duration, s.peak, s.recovery,
 				s.before, s.after, s.damage, s.angle, s.push, fists && i % 2 == 0);
 		}
@@ -103,16 +112,25 @@ public enum Style {
 		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
 	}
 
-	private record Stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push) {
+	private record Stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push, @Nullable Motion clip, boolean off) {
+	}
+
+	/** A bare fighter's stroke with a clip named for it. */
+	private static Stroke kick(Motion clip, boolean off, float angle, float push) {
+		return new Stroke(10, 5, 5, 1, 1, Fists.KICK_DAMAGE, angle, push, clip, off);
+	}
+
+	private static Stroke art(Motion clip, float angle, float push) {
+		return new Stroke(10, 5, 5, 1, 1, 1.0F, angle, push, clip, false);
 	}
 
 	private static Stroke stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push) {
-		return new Stroke(duration, peak, recovery, before, after, damage, angle, push);
+		return new Stroke(duration, peak, recovery, before, after, damage, angle, push, null, false);
 	}
 
 	/** The stroke that follows {@code move} in the string, or null after the last. */
 	public @Nullable Move after(Move move) {
-		return move.index() + 1 < this.moves.length ? this.moves[move.index() + 1] : null;
+		return move.index() + 1 < (this == FIST ? Fists.PUNCHES : this.moves.length) ? this.moves[move.index() + 1] : null;
 	}
 
 	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge). */

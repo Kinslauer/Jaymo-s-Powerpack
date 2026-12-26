@@ -63,7 +63,29 @@ public final class Boxing {
 	public static final AttachmentType<Integer> LEVELS = AttachmentRegistry.create(JaymosPowers.id("boxing_levels"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
+	/** Client to server: box in the style in that place of {@link Style} plus one, or 0 for none (the ] wheel's ring). */
+	public record Use(int style) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Use> TYPE = new Type<>(JaymosPowers.id("boxing_use_style"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Use> CODEC =
+			net.minecraft.network.codec.StreamCodec.composite(ByteBufCodecs.VAR_INT, Use::style, Use::new);
+
+		@Override
+		public Type<Use> type() {
+			return TYPE;
+		}
+	}
+
 	private Boxing() {
+	}
+
+	static void init() {
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Use.TYPE, Use.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> {
+			Style[] all = Style.values();
+			if (payload.style() >= 0 && payload.style() <= all.length) {
+				use(context.player(), payload.style() == 0 ? null : all[payload.style() - 1]);
+			}
+		});
 	}
 
 	/** The style {@code player} boxes in, or null: none taken up, or one they only had while in creative and don't know now. */
@@ -154,6 +176,40 @@ public final class Boxing {
 		if (level <= 0 && player.getAttachedOrElse(STYLE, 0) == style.ordinal() + 1) {
 			player.setAttached(STYLE, 0);
 		}
+	}
+
+	/** A styled punch's stamina at the first level and the last ({@link com.jaymospowers.stamina.Feathers}' units, at the pace they were set for), and how many times that a kick costs. */
+	static final float COST_FIRST = 2.0F, COST_LAST = 0.5F, WIND_REFERENCE = 11.0F, KICK_COST = 1.5F;
+	/** This little stamina left is tiring (four icons). */
+	public static final int TIRING_FEATHERS = 8 * com.jaymospowers.stamina.Feathers.SCALE;
+	/** The breath of a tiring and of a gassed boxer: a puff every this many ticks, and how many wisps a gassed one is. */
+	static final int TIRING_BREATH = 50, GASSED_BREATH = 20, GASSED_PUFFS = 3;
+
+	/** Whether {@code player} is boxing with nothing left: weak and slow, and no evades, till the bar is back to three tenths. Both sides. */
+	public static boolean gassed(Player player) {
+		return !player.isCreative() && boxing(player) != null && com.jaymospowers.stamina.Feathers.exhausted(player);
+	}
+
+	/** Takes what a punch or a kick costs {@code player} in the style they box in; a gassed one, and one with no style, costs nothing. */
+	public static void wind(ServerPlayer player, boolean kick) {
+		Style style = com.jaymospowers.fight.FightModules.BOXING ? boxing(player) : null;
+		if (style != null) {
+			float cost = Mth.lerp((Math.max(1, level(player, style)) - 1.0F) / (MAX_LEVEL - 1.0F), COST_FIRST, COST_LAST);
+			com.jaymospowers.stamina.Feathers.drain(player, cost * (kick ? KICK_COST : 1.0F) * Math.min(1.0F, com.jaymospowers.fight.Fists.pace(player) / WIND_REFERENCE));
+		}
+	}
+
+	/** Every tick, a boxer's breath: a faint puff now and then when tiring, a clear one with every breath when gassed. No sound. */
+	static void breath(ServerPlayer player) {
+		if (player.tickCount % (TIRING_BREATH / 5) != 0 || player.isCreative() || boxing(player) == null) {
+			return;
+		}
+		boolean gassed = com.jaymospowers.stamina.Feathers.exhausted(player);
+		if (player.tickCount % (gassed ? GASSED_BREATH : TIRING_BREATH) != 0 || !gassed && com.jaymospowers.stamina.Feathers.view(player).feathers() > TIRING_FEATHERS) {
+			return;
+		}
+		net.minecraft.world.phys.Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.35)).add(0.0, -0.2, 0.0);
+		player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, gassed ? GASSED_PUFFS : 1, 0.03, 0.02, 0.03, 0.005);
 	}
 
 	/**
