@@ -4,7 +4,6 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.client.power.zfighter.pod.ShipView;
-import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
@@ -144,7 +143,7 @@ public final class FlightClient {
 			return;
 		}
 		if (state.phase() == PodFlight.PHASE_SPACE) {
-			if (!told && !SpacePlaces.is(state.to())) {
+			if (!told && state.to() < SpacePlaces.COURSE) {
 				told = true;
 				// (0.18.53) the world flown to (or from, on the way home) shines brighter in the night sky for a while
 				com.jaymospowers.client.power.zfighter.sky.SkyPlanets.glow(state.to() == ZFighterSpace.HOME_INDEX ? state.from() : state.to());
@@ -425,6 +424,9 @@ public final class FlightClient {
 		if (index == PodSpace.SUN_ORE) {
 			return Component.translatable("space.jaymospowers.sun");
 		}
+		if (SpacePlaces.post(index)) {
+			return Component.translatable("space.jaymospowers.place.post", place(index - SpacePlaces.POSTS));
+		}
 		if (SpacePlaces.is(index)) {
 			return Component.translatable("space.jaymospowers.place." + SpacePlaces.at(index).key());
 		}
@@ -561,12 +563,11 @@ public final class FlightClient {
 
 	/** The world ahead: bracketed with how far its air is, or, out of sight, an arrow at the glass's edge pointing the way. */
 	private static void course(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
-		boolean place = SpacePlaces.is(s.to());
-		Vec3 centre = place ? SpacePlaces.at(s.to()).centre() : SpaceFlight.centre(s.to());
+		Vec3 centre = SpacePlaces.centre(s.to());
 		if (centre == null) {
 			return;
 		}
-		double size = place ? SpacePlaces.at(s.to()).r() : SpaceFlight.size(s.to());
+		double size = SpacePlaces.size(s.to());
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
 		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", place(s.to()), far);
 		float[] p = view.project(centre);

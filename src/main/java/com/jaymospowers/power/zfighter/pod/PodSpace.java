@@ -83,6 +83,8 @@ public final class PodSpace {
 	/** How near it a place must be (radians), and how long the ship is held still once the autopilot has brought it to one (ticks). */
 	static final double PLACE_PICK = 0.10;
 	static final int REST = 60;
+	/** Bound for a trade stop, a pad is lit from this far (blocks). */
+	static final double PAD_LIT = 260.0;
 	/**
 	 * The fast gear, for empty stretches (Andy's pick: "on a clear run it opens to about five times that, and drops out near a world or
 	 * a fight"): how many times cruise, how long the way must have been clear (ticks), how near a rock ahead or a raider closes it
@@ -170,7 +172,7 @@ public final class PodSpace {
 		N_NO_CANNON = 9, N_NO_BEAM = 10, N_MATCH = 11, N_NOTHING = 12, N_AUTO_ON = 13, N_AUTO_OFF = 14, N_CAN_DOCK = 15, N_WRECK = 16, N_ROCKS = 17,
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
-		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42;
+		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -221,6 +223,8 @@ public final class PodSpace {
 	/** The places that stay put, and which of them the pilot has been near. */
 	private final List<SpaceBody> places = new ArrayList<>();
 	private int known;
+	/** The post or stop to dock at now (a course), or -1; and the trade stop a pad is lit at for this ship, and which pad. */
+	private int docking = -1, lit = -1, pad;
 
 	/**
 	 * Out in deep space from world {@code from} (an index; {@link ZFighterSpace#HOME_INDEX} for home) at {@code start}, facing the
@@ -269,10 +273,10 @@ public final class PodSpace {
 		this.to = index;
 		this.route = Math.max(1.0, toWorldAhead());
 		// (a way past the Hollow is slower: its pull drags at the pod)
-		this.speedScale = this.ownSpeed * (!SpacePlaces.is(index) && ZFighterSpace.skirtsHollow(this.from, index) ? HOLLOW_DRAG : 1.0);
+		this.speedScale = this.ownSpeed * (index < SpacePlaces.COURSE && ZFighterSpace.skirtsHollow(this.from, index) ? HOLLOW_DRAG : 1.0);
 	}
 
-	/** The world flown into, or whose post the pod docked at. */
+	/** The world flown into, or whose post the pod docked at ({@link SpacePlaces#COURSE} and its number for a trade stop). */
 	public int entered() {
 		return this.entered;
 	}
@@ -312,7 +316,7 @@ public final class PodSpace {
 
 	/** The middle of the course. */
 	Vec3 ahead() {
-		Vec3 centre = SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).centre() : SpaceFlight.centre(this.to);
+		Vec3 centre = SpacePlaces.centre(this.to);
 		return centre == null ? SpaceFlight.homeCentre() : centre;
 	}
 
@@ -322,7 +326,7 @@ public final class PodSpace {
 
 	/** How far from its middle the course is reached (blocks): a world's air, or as near a place as a ship stops. */
 	double courseSize() {
-		return SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).stand() : SpaceFlight.size(this.to);
+		return SpacePlaces.reach(this.to);
 	}
 
 	/** Where the pod is in deep space. */
@@ -444,7 +448,7 @@ public final class PodSpace {
 
 	/** Whose ores the rocks by the course hold. */
 	private int oreAhead() {
-		return SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : this.to;
+		return SpacePlaces.is(this.to) ? SpacePlaces.at(this.to).ore() : SpacePlaces.post(this.to) ? this.to - SpacePlaces.POSTS : this.to;
 	}
 
 	/** Whether the engine burns this tick, and whether it is boosted. */
@@ -530,7 +534,7 @@ public final class PodSpace {
 	}
 
 	/** Where world {@code index}'s post hangs: off its bright side, a little over it. */
-	private static Vec3 postAt(int index) {
+	public static Vec3 postAt(int index) {
 		Vec3 centre = SpaceFlight.centre(index);
 		double r = SpaceFlight.size(index);
 		Vec3 toSun = SpaceFlight.SUN.subtract(centre).normalize();
@@ -564,7 +568,7 @@ public final class PodSpace {
 		for (int i = 0; i < SpacePlaces.ALL.size(); i++) {
 			SpacePlaces.Place place = SpacePlaces.ALL.get(i);
 			Vec3 centre = place.centre();
-			SpaceBody mark = own(PodFlight.PLACE, centre.x, centre.y, centre.z, place.kind() == SpacePlaces.Kind.HIDEOUT ? place.r() : 0.0);
+			SpaceBody mark = own(PodFlight.PLACE, centre.x, centre.y, centre.z, place.r() > 0.0 && place.kind() != SpacePlaces.Kind.HULK ? place.r() : 0.0);
 			mark.ore = i;
 			this.places.add(mark);
 		}
@@ -695,6 +699,23 @@ public final class PodSpace {
 				notice(N_CAN_DOCK, 0);
 				this.nextHint = this.tick + 160;
 			}
+		}
+		for (SpaceBody place : this.places) {
+			if (SpacePlaces.ALL.get(place.ore).kind() != SpacePlaces.Kind.STOP || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
+				continue;
+			}
+			this.flags |= PodFlight.F_CAN_DOCK;
+			if (this.ship.speed() <= DOCK_SPEED && in.tool()) {
+				this.docking = SpacePlaces.COURSE + place.ore;
+			} else if (this.tick >= this.nextHint) {
+				notice(N_STOP, 0);
+				this.nextHint = this.tick + 160;
+			}
+		}
+		keepPad(level);
+		if (this.docking >= 0) {
+			this.entered = SpacePlaces.post(this.docking) ? this.docking - SpacePlaces.POSTS : this.docking;
+			return Result.DOCKED;
 		}
 		tools(player, level, in, vx, vy, vz);
 		cannon(player, level, in);
@@ -834,7 +855,7 @@ public final class PodSpace {
 		if (this.auto) {
 			double left = toWorldAhead();
 			if (left < AUTO_LAST) {
-				top = Math.min(top, cruise * Mth.lerp(left / AUTO_LAST, SpacePlaces.is(this.to) ? 0.15 : PodFlight.AUTO_SLOW_FLOOR, 1.0));
+				top = Math.min(top, cruise * Mth.lerp(left / AUTO_LAST, this.to >= SpacePlaces.COURSE ? 0.15 : PodFlight.AUTO_SLOW_FLOOR, 1.0));
 			}
 		}
 		if (thrown) {
@@ -917,7 +938,7 @@ public final class PodSpace {
 				case PodFlight.ROCK -> b.r + 16.0;
 				case PodFlight.WRECK -> b.r + 20.0;
 				case PodFlight.HAULER -> b.r + 20.0;
-				case PodFlight.PLACE -> b.r > 0.0 ? b.r + 30.0 : 0.0;
+				case PodFlight.PLACE -> b.r > 0.0 && this.to != SpacePlaces.COURSE + b.ore ? b.r + 30.0 : 0.0;
 				case PodFlight.MAW -> b.r * MAW_SKIM * 1.2;
 				case PodFlight.PLANET -> b.r + WORLD_ROOM;
 				default -> 0.0;
@@ -985,6 +1006,15 @@ public final class PodSpace {
 				best = off;
 			}
 		}
+		for (SpaceBody post : this.posts) {
+			Vec3 rel = post.pos().subtract(shipPos());
+			double d = rel.length();
+			double off = d < 1.0 ? Math.PI : Math.acos(Mth.clamp(rel.dot(look) / d, -1.0, 1.0));
+			if (off <= PLACE_PICK * 0.6 && d < VIEW * 1.5) {
+				// (it hangs right by its world, so looked at straight it's the post that is meant)
+				found = SpacePlaces.POSTS + post.ore;
+			}
+		}
 		return found;
 	}
 
@@ -1003,11 +1033,48 @@ public final class PodSpace {
 			notice(N_CONVOY_SAVED, this.owed);
 			this.owed = 0;
 		}
+		if (this.auto && SpacePlaces.docks(this.to) && toWorldAhead() < 6.0) {
+			// called ahead, and in it goes
+			this.docking = this.to;
+			return;
+		}
 		if (this.auto && SpacePlaces.is(this.to) && toWorldAhead() < 4.0) {
 			this.auto = false;
 			this.resting = REST;
 			notice(N_THERE, this.to + 1);
 		}
+	}
+
+	/** Bound for a trade stop, with it near: a free pad is lit, and stays lit for this ship till it's down or bound somewhere else. */
+	private void keepPad(ServerLevel level) {
+		int want = SpacePlaces.docks(this.to) && !SpacePlaces.post(this.to) && toWorldAhead() < PAD_LIT ? this.to : -1;
+		if (want != this.lit) {
+			padDark(level);
+			this.lit = want;
+			if (want >= 0) {
+				SpaceStops.ensure(level, SpacePlaces.at(want));
+				this.pad = SpaceStops.freePad(level, SpacePlaces.at(want), shipPos());
+				notice(N_PAD, this.pad + 1);
+			}
+		}
+		if (this.lit >= 0 && this.tick % 10 == 0) {
+			SpaceStops.light(level, SpacePlaces.at(this.lit), this.pad, true);
+		}
+	}
+
+	/** The pad lit for this ship goes dark: it's down, or gone somewhere else. */
+	public void padDark(ServerLevel level) {
+		if (this.lit >= 0) {
+			SpaceStops.light(level, SpacePlaces.at(this.lit), this.pad, false);
+			this.lit = -1;
+		}
+	}
+
+	/** Where the ship sets down at the trade stop it docked at: the pad lit for it, or a free one. */
+	public net.minecraft.core.BlockPos padAt(ServerLevel level) {
+		SpacePlaces.Place stop = SpacePlaces.at(this.entered);
+		SpaceStops.ensure(level, stop);
+		return SpaceStops.pad(stop, this.lit == this.entered ? this.pad : SpaceStops.freePad(level, stop, shipPos()));
 	}
 
 	/** Near the sun the pod drinks its light: fuel into the tank, quicker the nearer, while the hull heats; too hot and it's hurt. */

@@ -37,7 +37,7 @@ final class SpaceField {
 	final List<PodSpace> ships = new ArrayList<>();
 	final RandomSource random = RandomSource.create();
 	final SpaceSignals signals = new SpaceSignals(this);
-	private final boolean[] out = new boolean[SpacePlaces.ALL.size()];
+	private final boolean[] out = new boolean[SpacePlaces.ALL.size()], raised = new boolean[SpacePlaces.ALL.size()];
 	private int nextId = 1;
 
 	private SpaceField() {
@@ -45,6 +45,7 @@ final class SpaceField {
 
 	static void init() {
 		SpacePlaces.init();
+		SpaceStops.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> FIELD.tick(server));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FIELD.clear());
 	}
@@ -54,6 +55,7 @@ final class SpaceField {
 		this.ships.clear();
 		this.signals.clear();
 		java.util.Arrays.fill(this.out, false);
+		java.util.Arrays.fill(this.raised, false);
 	}
 
 	// ---------------------------------------------------------------- putting things out
@@ -167,7 +169,12 @@ final class SpaceField {
 	/** What is at a place is put out as somebody nears it, and taken in once everyone has gone. */
 	private void places(ServerLevel space) {
 		for (int i = 0; i < this.out.length; i++) {
-			Vec3 centre = SpacePlaces.ALL.get(i).centre();
+			SpacePlaces.Place at = SpacePlaces.ALL.get(i);
+			Vec3 centre = at.centre();
+			if (at.kind() == SpacePlaces.Kind.STOP && !this.raised[i] && nearest(centre, SpaceStops.RAISES) != null) {
+				this.raised[i] = true;
+				SpaceStops.ensure(space, at);
+			}
 			if (!this.out[i] && nearest(centre, PUT_OUT) != null) {
 				this.out[i] = true;
 				SpacePlaces.fill(this, space, i);

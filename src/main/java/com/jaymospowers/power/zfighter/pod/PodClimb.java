@@ -67,6 +67,8 @@ public final class PodClimb {
 		public final boolean landing;
 		/** The autopilot's flat ground, once found; how hard the pod came down (blocks a tick). */
 		public @Nullable BlockPos flat;
+		/** A landing yard's pad lit for this ship, for the autopilot to take first. */
+		public @Nullable BlockPos pad;
 		public double impact;
 		/** The fuel burned by boosting since it was last asked. */
 		double burned;
@@ -113,7 +115,7 @@ public final class PodClimb {
 			f.auto = !f.auto;
 			f.flat = null;
 			if (f.auto && f.landing) {
-				f.flat = flat(level, pod.blockPosition());
+				f.flat = f.pad != null ? f.pad : flat(level, pod.blockPosition());
 				if (f.flat == null) {
 					f.auto = false;
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.pod.no_flat").withStyle(ChatFormatting.GRAY));

@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.pod;
 import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -128,7 +129,11 @@ public final class PodSpaceClient {
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
 				case PodFlight.PLACE -> {
 					if (o.r() > 0.0F) {
-						hideout(collector, poseStack, rel, o, time);
+						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
+							hideout(collector, poseStack, rel, o, time);
+						} else {
+							stop(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
+						}
 					}
 				}
 				case PodFlight.POST -> post(collector, poseStack, rel, o, time);
@@ -316,6 +321,23 @@ public final class PodSpaceClient {
 			double a = Math.PI * 2.0 * (i + 0.5) / 5.0;
 			lamp(collector, poseStack, rel.add(Math.cos(a) * r * 1.12, r * (0.25 * Math.sin(i * 2.4)), Math.sin(a) * r * 1.12), r * 0.07F * shake, 0xFF7030);
 		}
+	}
+
+	/** A trade stop seen from too far off for its blocks ({@code SpaceStops}) to show: the hall, its keel and roof, and the three pads. */
+	private static final Part[] STOP = {part(-7.5, 0.0, -7.5, 15.0, 6.0, 15.0, COPPER), part(-6.0, 6.0, -6.0, 12.0, 3.0, 12.0, 0x9CC8D8), part(-3.0, 9.0, -3.0, 6.0, 1.5, 6.0, 0x9CC8D8),
+		part(-6.0, -3.0, -6.0, 12.0, 3.0, 12.0, VERDIGRIS), part(-3.0, -7.0, -3.0, 6.0, 4.0, 6.0, DARK), part(-2.5, 0.0, -17.0, 5.0, 1.0, 10.0, COPPER), part(7.0, 0.0, -2.5, 10.0, 1.0, 5.0, COPPER),
+		part(-17.0, 0.0, -2.5, 10.0, 1.0, 5.0, COPPER), part(-4.5, -1.0, -25.5, 9.0, 2.0, 9.0, STEEL), part(16.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL), part(-25.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL)};
+
+	private static void stop(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float time, double blocksTo) {
+		if (rel.length() > blocksTo) {
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y, rel.z);
+			ship(collector, poseStack, STOP, 1.0F);
+			poseStack.popPose();
+		}
+		// its lamps, warm, turned slowly through by the great clock
+		lamp(collector, poseStack, rel.add(0.0, 13.0, 0.0), 1.6F + 0.4F * Mth.sin(time * 0.1F), 0xFFD890);
+		lamp(collector, poseStack, rel.add(0.0, -8.0, 0.0), 1.2F, 0x9FE0C0);
 	}
 
 	// ---------------------------------------------------------------- a Patrol post

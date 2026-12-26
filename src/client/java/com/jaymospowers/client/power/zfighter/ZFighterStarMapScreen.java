@@ -199,9 +199,10 @@ public class ZFighterStarMapScreen extends Screen {
 
 	/** How far off the air of {@code index} is from the world you are on (blocks of deep space), or -1 when either isn't out there. */
 	private static double way(LocalPlayer player, int index) {
+		boolean out = player.level().dimension() == SpaceFlight.DEEP_SPACE;
 		int from = ZFighterSpace.indexOf(player.level().dimension());
-		Vec3 here = SpaceFlight.centre(from), there = SpaceFlight.centre(index);
-		return here == null || there == null ? -1.0 : Math.max(0.0, here.distanceTo(there) - SpaceFlight.size(from) - SpaceFlight.size(index));
+		Vec3 here = out ? player.position() : SpaceFlight.centre(from), there = SpaceFlight.centre(index);
+		return here == null || there == null ? -1.0 : Math.max(0.0, here.distanceTo(there) - (out ? 0.0 : SpaceFlight.size(from)) - SpaceFlight.size(index));
 	}
 
 	// ---------------------------------------------------------------- what the card says
@@ -214,7 +215,8 @@ public class ZFighterStarMapScreen extends Screen {
 	private boolean isHere(LocalPlayer player, int index) {
 		ZFighterSpace.Dest here = ZFighterSpace.here(player.level());
 		if (index == ZFighterSpace.HOME_INDEX) {
-			return here == null;
+			// (out on a trade stop, home is somewhere to go)
+			return here == null && player.level().dimension() != SpaceFlight.DEEP_SPACE;
 		}
 		return here == ZFighterSpace.DESTS[index];
 	}

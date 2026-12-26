@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,11 +13,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The places out in deep space that stay put (Andy's pick: "rock belts, wrecks, a raider hideout, trade stops that stay put"), in the
  * gaps between the worlds' ways round the sun, so none is ever swept up by one: rock belts holding one world's ores, two old
- * hulks to strip, and the raiders' rock with its guard. What is taken from one stays taken for {@link #BACK_DAYS} days
+ * hulks to strip, the raiders' rock with its guard, and two trade stops ({@link SpaceStops}). What is taken from one stays taken for {@link #BACK_DAYS} days
  * ({@link #SPENT}, kept on deep space itself). A pilot who has been near one has it marked on the glass from then on
  * ({@link #KNOWN}), and can set course for it as for a world ({@link #COURSE} and its number).
  */
@@ -24,6 +26,8 @@ public final class SpacePlaces {
 	// ---- tuning ----
 	/** A course for place n is this and n (the worlds' indexes are all below it). */
 	public static final int COURSE = 100;
+	/** A course for the Patrol's post by world n is this and n. */
+	public static final int POSTS = 200;
 	/** What is taken from a place comes back after this many days. */
 	static final int BACK_DAYS = 8;
 	private static final long DAY = 24000L;
@@ -36,7 +40,7 @@ public final class SpacePlaces {
 
 	/** What kind of place. */
 	public enum Kind {
-		BELT, HULK, HIDEOUT
+		BELT, HULK, HIDEOUT, STOP
 	}
 
 	/**
@@ -51,7 +55,7 @@ public final class SpacePlaces {
 
 		/** How near its middle a ship on its way there stops (blocks). */
 		double stand() {
-			return this.kind == Kind.BELT ? 120.0 : this.r + 60.0;
+			return this.kind == Kind.BELT ? 120.0 : this.r + (this.kind == Kind.STOP ? 30.0 : 60.0);
 		}
 	}
 
@@ -62,7 +66,9 @@ public final class SpacePlaces {
 		new Place(Kind.BELT, "frost_belt", 75.0, 2160.0, 300.0, 0.0, ZFighterSpace.GLACIA),
 		new Place(Kind.HULK, "old_hauler", 300.0, 2160.0, -120.0, 14.0, ZFighterSpace.HOME_INDEX),
 		new Place(Kind.HULK, "sun_hulk", 250.0, 600.0, -60.0, 14.0, ZFighterSpace.CINDER),
-		new Place(Kind.HIDEOUT, "hideout", 140.0, 2160.0, -260.0, 40.0, ZFighterSpace.RUSTFALL));
+		new Place(Kind.HIDEOUT, "hideout", 140.0, 2160.0, -260.0, 40.0, ZFighterSpace.RUSTFALL),
+		new Place(Kind.STOP, "halfway_stop", 10.0, 1800.0, -330.0, 28.0, ZFighterSpace.HOME_INDEX),
+		new Place(Kind.STOP, "lamplight_stop", 215.0, 920.0, 60.0, 28.0, ZFighterSpace.CINDER));
 
 	/** What has been taken from place {@code place}: which of its things, and since when (home's game time). */
 	record Spent(int place, List<Integer> slots, long since) {
@@ -93,8 +99,29 @@ public final class SpacePlaces {
 		return ALL.get(index - COURSE);
 	}
 
-	static boolean known(ServerPlayer player, int place) {
-		return (player.getAttachedOrElse(KNOWN, 0) & 1 << place) != 0;
+	/** Whether course {@code index} is a Patrol post. */
+	public static boolean post(int index) {
+		return index >= POSTS;
+	}
+
+	/** Whether course {@code index} is somewhere a ship docks: a post or a trade stop. */
+	public static boolean docks(int index) {
+		return post(index) || is(index) && at(index).kind() == Kind.STOP;
+	}
+
+	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
+	public static @Nullable Vec3 centre(int index) {
+		return post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+	}
+
+	/** How big course {@code index} is, itself (blocks). */
+	public static double size(int index) {
+		return post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+	}
+
+	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */
+	static double reach(int index) {
+		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
 	}
 
 	static void know(ServerPlayer player, int place) {
@@ -166,6 +193,9 @@ public final class SpacePlaces {
 				hulk.slot = 0;
 				hulk.maxHp = hulk.hp = 1.0;
 				hulk.done = gone.contains(0);
+			}
+			case STOP -> {
+				// (built of blocks: SpaceStops)
 			}
 			case HIDEOUT -> {
 				if (gone.contains(0)) {

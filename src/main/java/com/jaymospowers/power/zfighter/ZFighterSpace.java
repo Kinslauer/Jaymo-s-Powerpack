@@ -412,6 +412,10 @@ public final class ZFighterSpace {
 
 	/** What lifting off from {@code from} burns from {@code pod}: the world's own ({@link #LIFTS}), less a grade I discount and a kick stage's fifth. */
 	public static int liftCost(PodEntity pod, ResourceKey<Level> from) {
+		if (from == SpaceFlight.DEEP_SPACE) {
+			// (off a trade stop there's nothing to lift against)
+			return 0;
+		}
 		int at = indexOf(from);
 		int lift = at == HOME_INDEX ? LIFT_HOME : LIFTS[at];
 		return PodModules.kicked(PodGrades.discount(pod.grade(), lift), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
@@ -608,7 +612,7 @@ public final class ZFighterSpace {
 			}
 			// the spot lifted off from is where the next landing here can be
 			PodMarks.lifted(player, indexOf(from), pod.blockPosition());
-		} else if (!PodBeacons.homeIsBeacon(player)) {
+		} else if (from != SpaceFlight.DEEP_SPACE && !PodBeacons.homeIsBeacon(player)) {
 			// a lit landing beacon keeps being home; otherwise it is where this pod stood
 			player.setAttached(HOME, new Home(from.identifier().toString(), pod.blockPosition()));
 		}
@@ -661,8 +665,8 @@ public final class ZFighterSpace {
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
 		boolean solmere = where == Solmere.LEVEL;
-		// (the Farwatch's station has weight of its own)
-		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.farwatch.FarwatchStation.inside(player);
+		// (the Farwatch's station and the trade stops have weight of their own)
+		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player);
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0

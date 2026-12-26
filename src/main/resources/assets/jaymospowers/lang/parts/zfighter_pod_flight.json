@@ -117,5 +117,15 @@
 	"space.jaymospowers.place.frost_belt": "The Frost Belt",
 	"space.jaymospowers.place.old_hauler": "Old hauler",
 	"space.jaymospowers.place.sun_hulk": "Burnt hauler",
-	"space.jaymospowers.place.hideout": "Raiders' rock"
+	"space.jaymospowers.place.hideout": "Raiders' rock",
+	"screen.jaymospowers.pod_flight.notice.43": "A trade stop: slow down and hold sneak to dock.",
+	"screen.jaymospowers.pod_flight.notice.44": "They have you, and pad %s is lit. The autopilot will set down on it.",
+	"space.jaymospowers.place.halfway_stop": "The Halfway Stop",
+	"space.jaymospowers.place.lamplight_stop": "The Lamplight Stop",
+	"space.jaymospowers.place.post": "Patrol post, %s",
+	"screen.jaymospowers.space_stop.fuel": "Fuel and stores",
+	"screen.jaymospowers.space_stop.parts": "Ship parts",
+	"screen.jaymospowers.space_stop.goods": "Goods bought and sold",
+	"message.jaymospowers.pod.docked_stop": "Docked. There is air on the decks, and three counters in the hall.",
+	"message.jaymospowers.pod.yard_lit": "The landing yard at %s has lit a pad for you."
 }

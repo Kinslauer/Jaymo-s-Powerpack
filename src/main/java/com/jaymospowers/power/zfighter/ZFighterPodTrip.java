@@ -17,6 +17,7 @@ import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodPost;
 import com.jaymospowers.power.zfighter.pod.PodReturn;
 import com.jaymospowers.power.zfighter.pod.PodSpace;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.pod.PodTow;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
@@ -158,6 +159,8 @@ public final class ZFighterPodTrip {
 		PodTow.@Nullable Towed towed;
 		/** Whether the descent is coming in from deep space (its first seconds glow with the heat of the air). */
 		boolean fromSpace;
+		/** Set down at a trade stop, out in deep space: no world has been reached. */
+		boolean docked;
 
 		Trip(int dest, int fuel, int fuelBefore, ResourceKey<Level> from, BlockPos origin) {
 			this.dest = dest;
@@ -426,6 +429,11 @@ public final class ZFighterPodTrip {
 					Shakes.send(player, 0.45F, at.add(0.0, -3.0, 0.0));
 				}
 				if (--trip.ticks <= 0) {
+					if (level.dimension() == SpaceFlight.DEEP_SPACE) {
+						// off a trade stop: it's out there already
+						beginSpace(player, trip);
+						return false;
+					}
 					beginClimb(player, trip);
 					if (level.dimensionType().hasCeiling()) {
 						// a world with a roof has no sky to climb: the lift has carried it up through the rock
@@ -449,6 +457,13 @@ public final class ZFighterPodTrip {
 				}
 				if (climb.auto || pod.burn() >= PodEntity.BURNING) {
 					thrust(level, at, climb.auto ? 3 : 2);
+				}
+				if (climb.landing && pod.tickCount % 10 == 0) {
+					// a landing yard under it has a pad lit before it's down
+					climb.pad = pod.tickCount % 20 == 0 ? ZFighterYard.keep(level, player, pod.blockPosition(), climb.pad) : climb.pad;
+					if (climb.pad != null) {
+						ZFighterYard.light(level, climb.pad);
+					}
 				}
 				if (climb.landing && trip.ticks > 0) {
 					glow(player, guest, level, at, trip.ticks--);
@@ -571,7 +586,8 @@ public final class ZFighterPodTrip {
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		trip.from = player.level().dimension();
 		int from = ZFighterSpace.indexOf(trip.from);
-		boolean turned = trip.dest == from;
+		boolean out = trip.from == SpaceFlight.DEEP_SPACE;
+		boolean turned = !out && trip.dest == from;
 		if (turned) {
 			trip.dest = from == ZFighterSpace.HOME_INDEX ? ZFighterSpace.MOON : ZFighterSpace.HOME_INDEX;
 		}
@@ -580,16 +596,18 @@ public final class ZFighterPodTrip {
 			beginDescent(player, trip);
 			return;
 		}
-		Vec3 start = SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
+		Vec3 start = out ? pod.position() : SpaceFlight.podStart(from, target, pod.getX(), pod.getZ());
 		ServerPlayer guest = guest(server, trip);
-		SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
-		if (guest != null) {
-			SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+		if (!out) {
+			SpaceFlight.seamless(player, from, SpaceFlight.SPACE);
+			if (guest != null) {
+				SpaceFlight.seamless(guest, from, SpaceFlight.SPACE);
+			}
 		}
 		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, net.minecraft.world.level.ChunkPos.containing(BlockPos.containing(start)), 2);
 		Vec3 facing = target.subtract(start).normalize();
 		float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
-		Entity moved = pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+		Entity moved = out ? pod : pod.teleport(new TeleportTransition(space, start, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		if (moved instanceof PodEntity there) {
 			trip.pod = there;
 			pod = there;
@@ -724,6 +742,9 @@ public final class ZFighterPodTrip {
 		trip.sim = null;
 		if (sim != null) {
 			trip.fuel = sim.fuel();
+			if (result != PodSpace.Result.DOCKED && player.level() instanceof ServerLevel space) {
+				sim.padDark(space);
+			}
 		}
 		MinecraftServer server = player.level().getServer();
 		ServerPlayer guest = guest(server, trip);
@@ -734,6 +755,17 @@ public final class ZFighterPodTrip {
 		PodFlight.forget(player);
 		switch (result) {
 			case DOCKED -> {
+				if (sim != null && SpacePlaces.docks(sim.entered()) && player.level() instanceof ServerLevel space) {
+					// down on a trade stop's pad, out here in the dark
+					trip.docked = true;
+					trip.to = space.dimension();
+					trip.ground = sim.padAt(space);
+					sim.padDark(space);
+					tell(player, guest, Component.translatable("message.jaymospowers.pod.docked_stop").withStyle(ChatFormatting.AQUA));
+					beginDescent(player, trip);
+					trip.fromSpace = false;
+					return;
+				}
 				// down on the post's deck, in the high sky of its world
 				trip.dest = sim == null ? trip.dest : sim.entered();
 				trip.to = null;
@@ -1064,8 +1096,8 @@ public final class ZFighterPodTrip {
 			trip.towed = null;
 		}
 		PodScanner.wind(player, pod);
-		if (!trip.out) {
-			// up and down again: nowhere has been reached
+		if (!trip.out || trip.docked) {
+			// up and down again: nowhere has been reached (nor any world, at a trade stop)
 			forget(trip);
 			return;
 		}
