@@ -45,6 +45,8 @@ public final class FightModules {
 	public static final boolean ABILITY_LINKS = on("ability_links", "Trigger the power key linked to a stroke");
 	public static final boolean WITHIN_EDITOR = on("within_editor", "Set weapon strings and spar at the Within rack");
 	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");
+	/** Timed links: a click just as your blow lands starts the next stroke at once ({@link Swing}). */
+	public static final boolean TIMED_LINKS = on("timed_links", "Timed links: click just as your blow lands and the next stroke of the string starts at once (needs strings)") && STRINGS;
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */

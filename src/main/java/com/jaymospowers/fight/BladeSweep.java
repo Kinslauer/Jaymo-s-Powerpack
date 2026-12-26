@@ -411,8 +411,8 @@ final class BladeSweep {
 		if (!Float.isFinite(damage) || damage <= 0.0F) {
 			return;
 		}
-		if (fist && target.getLastDamageSource() != null && target.getLastDamageSource().getEntity() == owner) {
-			// the immunity your own last punch left never swallows the next
+		if ((fist || swing.timed) && target.getLastDamageSource() != null && target.getLastDamageSource().getEntity() == owner) {
+			// the immunity your own last blow left never swallows a punch or a linked stroke
 			target.damageCooldownTime = 0;
 		}
 		float health = target.getHealth() + target.getAbsorptionAmount();

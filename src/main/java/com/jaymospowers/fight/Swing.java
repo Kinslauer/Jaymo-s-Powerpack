@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  * server sweeps the blade ({@link BladeSweep}).
  *
  * <p>Every weapon with a {@link Style} fights on it, in combat mode: click for the first stroke, click again near its end
- * or early in its recovery for the next, late in a recovery to start over. Off with {@code swings} in
+ * or early in its recovery for the next, late in a recovery to start over. Click just as a blow lands and the next stroke
+ * starts at once, the follow-through skipped ({@link #links}). Off with {@code swings} in
  * {@code fight.properties}; {@code weapons} off leaves it to the greatsword.
  */
 public final class Swing {
@@ -54,6 +55,9 @@ public final class Swing {
 	static final int CANCEL_RECOVERY = 14;
 	/** How much of its speed a fighter keeps while winding up, while the blade is live, after it, and early in the recovery. */
 	static final double WINDUP_PACE = 0.75, LIVE_PACE = 0.55, FOLLOW_PACE = 0.75, RECOVERY_PACE = 0.85;
+
+	/** A click from this many ticks before a blow lands to this many after it links the next stroke (Absolver's gold links). */
+	static final int LINK_BEFORE = 2, LINK_AFTER = 4;
 
 	private static final Identifier PACE = JaymosPowers.id("swing_pace");
 	private static final Map<LivingEntity, Swing> LIVE = new IdentityHashMap<>();
@@ -77,6 +81,11 @@ public final class Swing {
 	boolean sounded;
 	boolean landed;
 	boolean lifted;
+	/** The tick of this stroke its first click came at and that click's direction, and the tick its blow landed at (-1: not yet). */
+	int pressedAt = -1, pressedDirection = Strings.NONE, landedAt = -1;
+	/** This stroke came out of a timed link ({@link #links}); and the next one begun will have. */
+	boolean timed;
+	private boolean linking;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
 	boolean recoil, parried, fullPace;
 	/** The blow's share: 1, or more for one that won a clash. */
@@ -222,6 +231,10 @@ public final class Swing {
 				swing.open(style, air, direction);
 			}
 			case ATTACK -> {
+				if (swing.pressedAt < 0) {
+					swing.pressedAt = elapsed; // (the first click alone is judged, so mashing never links)
+					swing.pressedDirection = direction;
+				}
 				// (a click any time in a punch is kept for the next: it's over sooner than a hand can time it)
 				if (FightModules.BUFFER && !swing.recoil && swing.move != null && swing.move != style.plunge
 					&& (swing.paced > 0 || swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3))) {
@@ -323,6 +336,9 @@ public final class Swing {
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
+		this.pressedAt = this.landedAt = -1;
+		this.timed = this.linking;
+		this.linking = false;
 		this.lifted = false;
 		this.parried = false;
 		this.recoil = false;
@@ -449,7 +465,26 @@ public final class Swing {
 		}
 		if (!striking.isEmpty()) {
 			BladeSweep.sweep(striking);
+			for (Swing swing : striking) {
+				if (swing.landed && swing.landedAt < 0 && swing.state == State.ATTACK) {
+					swing.landedAt = swing.elapsed();
+				}
+			}
 		}
+	}
+
+	/**
+	 * Whether the next stroke may start now, the rest of this one skipped: its blow landed, and the first click of the stroke
+	 * came as it did. A string's strokes only, and not a flurry's punches, which already follow each other at once.
+	 */
+	private boolean links(int elapsed) {
+		return FightModules.TIMED_LINKS && this.owner instanceof Player && this.beat > 0 && this.paced == 0 && !this.recoil
+			&& this.landedAt >= 0 && elapsed > this.move.liveTo() && inTime(this.pressedAt, this.landedAt);
+	}
+
+	/** Whether a first click at {@code pressed} is on time for a blow that landed at {@code landed} (ticks of the stroke). */
+	static boolean inTime(int pressed, int landed) {
+		return pressed >= 0 && pressed >= landed - LINK_BEFORE && pressed <= landed + LINK_AFTER;
 	}
 
 	private void tick() {
@@ -487,6 +522,15 @@ public final class Swing {
 				float pitch = 1.15F - 0.45F * School.drag(this.style, this.move); // (light ones whistle, heavy ones whoosh)
 				sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.55F + 0.3F * School.drag(this.style, this.move), pitch);
 				sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.4F, pitch - 0.1F);
+			}
+			if (links(elapsed)) {
+				Move next = follow(this.pressedDirection);
+				if (next != null) {
+					this.linking = true;
+					continueWith(next, this.pressedDirection);
+					sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.5F);
+					return;
+				}
 			}
 			if (elapsed >= this.move.duration()) {
 				Move next = this.queued ? follow(this.queuedDirection) : null;
@@ -589,7 +633,7 @@ public final class Swing {
 	Phase phase() {
 		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
 		return new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil, this.running, this.parried, (byte) this.paced);
+			this.recoil, this.running, this.parried, (byte) this.paced, this.timed);
 	}
 
 	void send() {
@@ -617,8 +661,8 @@ public final class Swing {
 		}
 	}
 
-	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, whether it was thrown back, and the ticks it really takes ({@link Swing#paced}). */
-	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried, byte paced) implements CustomPacketPayload {
+	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, whether it was thrown back, the ticks it really takes ({@link Swing#paced}), and whether it came of a timed link. */
+	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried, byte paced, boolean timed) implements CustomPacketPayload {
 		public static final Type<Phase> TYPE = new Type<>(JaymosPowers.id("swing_phase"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Phase> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
@@ -630,7 +674,8 @@ public final class Swing {
 			buf.writeBoolean(p.running);
 			buf.writeBoolean(p.parried);
 			buf.writeByte(p.paced);
-		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readByte()));
+			buf.writeBoolean(p.timed);
+		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readByte(), buf.readBoolean()));
 
 		@Override
 		public Type<Phase> type() {
