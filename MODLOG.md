@@ -19460,3 +19460,14 @@ Not tested in game.
 - `Upfall` keeps how strong the pull is on both sides, by five stages the rest will build on; client `RisingDrops` draws it,
   far fewer in low-end mode. Operators: `/incursion near 10`, 30, 60, 80 or 97 jumps to each stage.
 - Built; not played. Rain is turned by mirroring Particle Rain's drops after they move, which wasn't seen running.
+
+## 0.38.71 (2026-12-26): Under a falling world, light things and small animals float (#4200)
+
+- **From the second day** dropped things near you come off the ground, the lightest first: feathers and paper, then heavier.
+  They hang where you can still reach them.
+- **From the third day** small animals (chickens, rabbits, cats, foxes; nothing over 10 kg) rise too, with pieces of bodies and
+  later whole ones, and everything that's up drifts together. Under a roof they go to the ceiling and stay.
+- Sheep, cattle, monsters and raiders keep their feet. What's on a lead stays on it. An Immense Field pulls everything in it down.
+- Arrows and thrown things fly flatter the nearer the world is.
+- **When it ends:** pushed away, everything comes down gently over half a minute. Broken, it all drops at once.
+- `Adrift` steers them on the server, no more than 64 for each player there. Built; not played.
