@@ -33,7 +33,7 @@ jobs:
           echo eula=true > build/wrothprobe/eula.txt
           printf 'online-mode=false\nlevel-seed=4242\nview-distance=6\nsimulation-distance=6\nmax-tick-time=-1\nspawn-protection=0\n' > build/wrothprobe/server.properties
           timeout 900 bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runWrothprobe --no-daemon --stacktrace > /tmp/run.log 2>&1 || true
-          grep -E "probe\]|^exit" /tmp/run.log || true
+          grep -E "probe\]|(Camp|Village) at |^exit" /tmp/run.log || true
           grep -vE "\[probe\]" /tmp/run.log | grep -iE "error|exception|wroth" | tail -n 60 || true
       - uses: actions/upload-artifact@v4
         if: always()

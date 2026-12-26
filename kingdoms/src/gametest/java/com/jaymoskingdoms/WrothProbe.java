@@ -31,9 +31,9 @@ public final class WrothProbe implements ModInitializer {
 	private final Set<Long> forced = new HashSet<>();
 	private static void say(String s) { System.out.println("[probe] " + s); }
 
+	private int ticks;
 	public void onInitialize() {
 		if (!Boolean.getBoolean("wroth.probe")) return;
-		ServerLifecycleEvents.SERVER_STARTED.register(s -> safe(s, () -> started(s)));
 		ServerTickEvents.END_SERVER_TICK.register(s -> safe(s, () -> tick(s)));
 	}
 	private interface Act { void run() throws Exception; }
@@ -60,6 +60,7 @@ public final class WrothProbe implements ModInitializer {
 		player.teleportTo(level, at.getX() + 0.5, 200, at.getZ() + 0.5, Set.of(), 0, 0, true);
 	}
 	private void tick(MinecraftServer server) throws Exception {
+		if (++ticks == 20) started(server);
 		if (player == null) return;
 		if (player.level() == level) {
 			player.snapTo(at.getX() + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 3, at.getZ() + 0.5, 0, 0);
@@ -89,6 +90,7 @@ public final class WrothProbe implements ModInitializer {
 			case "goto" -> go(new BlockPos(Integer.parseInt(p[1]), 0, Integer.parseInt(p[2])));
 			case "run" -> { wait = Integer.parseInt(p[1]); server.tickRateManager().requestGameToSprint(wait); }
 			case "cmd" -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute as probe at probe run " + l.substring(4));
+			case "jump" -> { server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute as probe at probe run " + l.substring(5)); go(player.blockPosition()); }
 			case "raw" -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), l.substring(4));
 			case "mode" -> player.setGameMode(p[1].equals("survival") ? GameType.SURVIVAL : GameType.CREATIVE);
 			case "who" -> {
@@ -127,5 +129,11 @@ public final class WrothProbe implements ModInitializer {
 		}
 		try (OutputStream o = new GZIPOutputStream(new FileOutputStream("dumps/" + name + ".bin.gz"))) { raw.writeTo(o); }
 		say("dumped " + name + " ground " + g);
+		for (String f : List.of(name + ".txt", name + ".bin.gz")) {
+			byte[] b = Files.readAllBytes(Path.of("dumps/" + f));
+			if (f.endsWith(".txt")) { ByteArrayOutputStream z = new ByteArrayOutputStream(); try (OutputStream o = new GZIPOutputStream(z)) { o.write(b); } b = z.toByteArray(); f += ".gz"; }
+			String t = Base64.getEncoder().encodeToString(b);
+			for (int i = 0; i < t.length(); i += 4000) say("file " + f + " " + t.substring(i, Math.min(t.length(), i + 4000)));
+		}
 	}
 }
