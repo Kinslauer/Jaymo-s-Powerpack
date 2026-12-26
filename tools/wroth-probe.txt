@@ -1,0 +1,15 @@
+cmd wroth go
+run 20
+village
+run 400
+water
+who
+dump village 48 8 40
+biome ocean
+run 300
+water
+dump sea 64 30 30
+biome river
+run 300
+water
+dump river 48 20 30

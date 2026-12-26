@@ -1,0 +1,44 @@
+# Scratch: counts the fish round a player in a stacked world, before and after the fix. Never merge.
+name: Wroth probe
+on:
+  push:
+    branches: [claude/wroth-probe]
+concurrency:
+  group: wroth-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Fetch Gradle
+        run: for t in 1 2 3 4 5; do sh ./gradlew --version --no-daemon && exit 0; sleep $((t*20)); done; exit 1
+      - name: Build Kitchen
+        working-directory: kitchen
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
+      - name: Build Powers
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
+      - name: Run it
+        working-directory: kingdoms
+        run: |
+          mkdir -p build/wrothprobe
+          echo eula=true > build/wrothprobe/eula.txt
+          printf 'online-mode=false\nlevel-seed=4242\nview-distance=6\nsimulation-distance=6\nmax-tick-time=-1\nspawn-protection=0\n' > build/wrothprobe/server.properties
+          timeout 900 bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runWrothprobe --no-daemon --stacktrace > /tmp/run.log 2>&1 || true
+          grep -E "probe\]|^exit" /tmp/run.log || true
+          grep -vE "\[probe\]" /tmp/run.log | grep -iE "error|exception|wroth" | tail -n 60 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dumps
+          path: |
+            kingdoms/build/wrothprobe/dumps
+            /tmp/run.log

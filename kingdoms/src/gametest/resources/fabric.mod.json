@@ -5,6 +5,7 @@
 	"name": "Jaymo's Kingdoms game tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": ["com.jaymoskingdoms.WrothProbe"],
 		"fabric-gametest": [
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.IslesTests",

@@ -248,6 +248,14 @@ loom {
 		}
 	}
 	runs {
+		wrothprobe {
+			server()
+			name "Wroth Probe"
+			source sourceSets.gametest
+			runDir "build/wrothprobe"
+			vmArg "-Xmx7G"
+			property "wroth.probe", "true"
+		}
 		gametest {
 			server()
 			name "Game Test"
