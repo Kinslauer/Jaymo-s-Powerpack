@@ -19887,3 +19887,28 @@ Andy's pick: big schools show as dark patches moving under the water.
 - A linked stroke always hurts, however soon after your last blow.
 - Switch: `timed_links` in `config/jaymospowers/fight.properties` (needs `strings`). Classes: `fight/Swing#links`, `SwingTrails`; tests in `fight/LinkTests`.
 - Built, all 324 game tests run; not played.
+
+## 0.39.11 (2026-12-26): the eastern weapons reach as far as they look (#4249)
+
+- The katana, tachi, wakizashi, ninjato, naginata, jian, dao, dadao, sai, scimitar, arming sword, bardiche, scythe and bo staff
+  of Kingdoms' eastern set have their own measured lengths on the fight core, in every metal. Before, each used its kind's general
+  length: 0.75 blocks for a sword. A katana's blade now cuts 1.43 blocks past the hand, a tachi's 1.82.
+- The bardiche and the scythe come out a little shorter than before (1.21 and 1.37 blocks, was 1.45), as they are drawn.
+- `tools/weapon_lengths.py`. Built and game tested; not played.
+
+## 0.39.12 (2026-12-26): the Wroth has dried up (#4251)
+
+- **No water** (Andy's pick, 2026-12-26: "everything else dried up"): the Wroth's rivers, lakes and seas are beds of cracked mud,
+  clay and white crust you can walk across, with the ribs of something big in one here and there and any wrecks lying where they
+  sank. Springs are dry. The only water left is far down in the rock, below height 0. `WrothLand.drain`, `ZFighterWrothDryMixin`.
+- Only land nobody has seen yet: what's already been made keeps its water.
+- The land is emptied as it's made, on the threads that make it, so it costs the server's own tick next to nothing.
+- Built and game-tested; not played.
+
+## 0.39.13 (2026-12-26): the Wroth's ground is ash at last (#4252)
+
+- The Wroth was still green: burning it passed over every grass block, because 26.3 no longer counts grass among the game's "dirt"
+  blocks, so only the soil under it was burnt. Grass, podzol, mud and fields now go to ash with the rest, and herbs and other small
+  plants burn too. `WrothLand.soil`.
+- Land already seen there goes to ash the next time it loads; nothing built on it is touched.
+- Found by drawing a map of it from a test server. Not played.

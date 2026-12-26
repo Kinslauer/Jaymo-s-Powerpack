@@ -34,6 +34,14 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void itsGrassBurnsToo(final GameTestHelper helper) {
+		check(helper, WrothLand.soil(Blocks.GRASS_BLOCK.defaultBlockState()) && WrothLand.earth(Blocks.GRASS_BLOCK.defaultBlockState()), "grass should burn to ash");
+		check(helper, WrothLand.soil(Blocks.DIRT.defaultBlockState()) && WrothLand.soil(Blocks.PODZOL.defaultBlockState()) && !WrothLand.soil(Blocks.STONE.defaultBlockState()), "so should other soil, but not stone");
+		check(helper, WrothLand.burnt(Blocks.SHORT_GRASS.defaultBlockState(), RandomSource.create(2L), true).isAir(), "nothing should be left growing");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void itsBeastsAreLeftBe(final GameTestHelper helper) {
 		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1);
 		final Pig pig = helper.spawn(EntityTypes.PIG, 1, 2, 2);
@@ -43,6 +51,14 @@ public final class WrothTests {
 		check(helper, Wroth.monster(husk) && Wroth.monster(skeleton) && !Wroth.beast(husk), "a husk and a skeleton should be monsters");
 		check(helper, !Wroth.goesFor(husk, cow) && !Wroth.goesFor(husk, skeleton), "a husk should leave a cow and a skeleton be");
 		check(helper, !Wroth.beast(villager) && Wroth.goesFor(husk, villager), "a husk should go for one of its people");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void nothingThereHoldsWater(final GameTestHelper helper) {
+		check(helper, WrothLand.dry(Blocks.WATER.defaultBlockState()).isAir() && WrothLand.dry(Blocks.KELP.defaultBlockState()).isAir(), "water and what grows in it should be gone");
+		final var wet = Blocks.OAK_FENCE.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true);
+		check(helper, WrothLand.dry(wet).is(Blocks.OAK_FENCE) && WrothLand.dry(wet).getFluidState().isEmpty(), "a sunken fence should only be dry");
 		helper.succeed();
 	}
 
