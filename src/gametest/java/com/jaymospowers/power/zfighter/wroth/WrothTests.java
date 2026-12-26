@@ -34,6 +34,14 @@ public final class WrothTests {
 	}
 
 	@GameTest
+	public void itsGrassBurnsToo(final GameTestHelper helper) {
+		check(helper, WrothLand.soil(Blocks.GRASS_BLOCK.defaultBlockState()) && WrothLand.earth(Blocks.GRASS_BLOCK.defaultBlockState()), "grass should burn to ash");
+		check(helper, WrothLand.soil(Blocks.DIRT.defaultBlockState()) && WrothLand.soil(Blocks.PODZOL.defaultBlockState()) && !WrothLand.soil(Blocks.STONE.defaultBlockState()), "so should other soil, but not stone");
+		check(helper, WrothLand.burnt(Blocks.SHORT_GRASS.defaultBlockState(), RandomSource.create(2L), true).isAir(), "nothing should be left growing");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void itsBeastsAreLeftBe(final GameTestHelper helper) {
 		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1);
 		final Pig pig = helper.spawn(EntityTypes.PIG, 1, 2, 2);
