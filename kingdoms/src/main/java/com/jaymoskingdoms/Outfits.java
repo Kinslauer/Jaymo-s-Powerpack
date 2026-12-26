@@ -196,6 +196,13 @@ public final class Outfits {
 					arms.armoury(), -1);
 			}
 		}
+		BlossomClans.Clan clan = server == null ? null : BlossomClans.of(server, faction);
+		if (clan != null) {
+			// (ck-3) a Blossom clan's arms for every realm and village of it, bordered for all but the clan's own realm
+			boolean sworn = BlossomClans.ownClan(faction) == null || faction.overlord() >= 0;
+			return new Heraldry(clan.color, clan.charge, clan.ordinary, sworn, arms.pattern(), Outfits.material(clan.color), arms.harness(),
+				arms.armoury(), clan.device);
+		}
 		if (server != null && RealmFaiths.patron(server, faction) == Patron.TRUTH) {
 			// The Truth's realms bear its cross on shield, surcoat and banner (Andy: "the truth should get that templar cross sigil for everything")
 			return new Heraldry(arms.field(), arms.charge(), TRUTH_CROSS, vassal, arms.pattern(), arms.material(), arms.harness(), arms.armoury(), -1);

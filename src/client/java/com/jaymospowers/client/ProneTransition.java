@@ -156,14 +156,14 @@ public final class ProneTransition {
 			// on the feet: standing or crouched on dry land, not sliding (a slide that ends prone is low already); a dodge's
 			// roll counts, as it's drawn upright though its box is low, so a held roll going on into prone goes down gradually
 			Pose pose = player.getPose();
-			if ((pose == Pose.STANDING || pose == Pose.CROUCHING || false) && !player.hasAttached(Slide.SLIDING) && !player.isInWater()
+			if ((pose == Pose.STANDING || pose == Pose.CROUCHING || com.jaymospowers.fight.Dodge.rollingLow(player)) && !player.hasAttached(Slide.SLIDING) && !player.isInWater()
 				&& !com.jaymospowers.freerun.moves.Leap.diving(player)) {
 				ON_FEET.add(id);
 			} else {
 				ON_FEET.remove(id);
 			}
 			LAST_EYE.put(id, player.getEyeHeight());
-			if (false) {
+			if (com.jaymospowers.fight.Dodge.rollingLow(player)) {
 				ROLLED.put(id, now);
 			}
 		}

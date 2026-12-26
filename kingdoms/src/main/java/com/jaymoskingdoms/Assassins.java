@@ -408,7 +408,7 @@ final class Assassins {
 			Skills.Pillar alignment = Renown.alignment(Skills.of(player));
 			Faction grudge = null;
 			for (Faction f : Factions.all(server)) {
-				if (f.type().isRealm() && !f.fallen() && Reputation.get(player, f.id()) <= Reputation.HOSTILE
+				if (f.type().isRealm() && !f.fallen() && Reputation.get(player, f.id()) <= Reputation.HOSTILE && !BlossomClans.wary(player, f)
 					&& (grudge == null || Reputation.get(player, f.id()) < Reputation.get(player, grudge.id()))) {
 					grudge = f;
 				}

@@ -27,7 +27,7 @@ import net.minecraft.world.level.biome.Biome;
 /**
  * (0.15.5) Feathers: the pack's stamina, our own after the ideas of Elenai's Feathers and Darkona's Feathers of
  * Fatigue (both Forge/NeoForge only and GPL / NC-SA, so nothing of theirs is copied; see {@code docs/dodge.md}). A row
- * of feathers above the hunger bar, two to an icon, that dodges ({@link Dodge}) and powers spend.
+ * of feathers above the hunger bar, two to an icon, that dodges ({@link com.jaymospowers.fight.Dodge}) and powers spend.
  * <ul>
  * <li><b>One bar</b> (Andy, 2026-11-30: "having two stamina systems doesnt make sense"): sprinting spends it too, in place
  * of Jaymo's Kitchen's own wind ({@link #breathe}), down to {@link #SPRINT_FLOOR}, so a run never leaves you unable to

@@ -7,6 +7,8 @@ pixels and degrees; yaw is positive toward the main hand, lift is positive up, r
 side, 90 leads down, 180 toward the main hand). One-handed styles place the hand from its own shoulder, two-handed ones
 place the middle of the grip from the neck (fight/Style says which). A stroke's times must match its Move in fight/Style:
 fight/StyleTests checks that they do.
+
+The dodge's own motions (EVADE) go to evade.json, in channels of their own.
 """
 import json
 import os
@@ -71,11 +73,11 @@ def thrust(g, back_lift=-112.0, level=6.0, lean=0.0, roll=60.0, r=None):
 
 
 def upper(g):
-    """Low on the main side, rising across."""
+    """Low on the main side, rising forward and across (stays clear of the floor while crouched)."""
     return (
-        pose(g, twist=30, lean=9, ry=44, rl=-74, by=74, bl=-52, roll=-52, stride=10, bank=-4, hy=6, hp=10),
-        pose(g, twist=-2, lean=3, ry=4, rl=-14, by=4, bl=6, roll=-58, stride=11, bank=0, hy=0, hp=0),
-        pose(g, twist=-26, lean=-7, ry=-34, rl=38, by=-46, bl=62, roll=-62, stride=8, bank=5, hy=-6, hp=-10))
+        pose(g, twist=30, lean=7, ry=42, rl=-44, by=86, bl=-12, roll=-52, stride=10, bank=-4, hy=6, hp=8),
+        pose(g, twist=-4, lean=10, ry=2, rl=-4, r="+2", by=4, bl=6, roll=-58, stride=12, bank=0, hy=0, hp=0),
+        pose(g, twist=-26, lean=-2, ry=-30, rl=34, by=-42, bl=52, roll=-62, stride=9, bank=4, hy=-6, hp=-8))
 
 
 def stroke(start, parts, peak, duration):
@@ -176,6 +178,20 @@ STYLES = {
 }
 
 
+TWO_HANDED = {"hammer", "staff", "spear", "polearm"}
+
+
+def plunge_clip(g, two_handed):
+    """11-tick hang overhead, then drive straight down to the ground (duration 17)."""
+    up = pose(g, twist=6, lean=-10, ry=6, rl=58, by=4, bl=126, roll=90, stride=14, bank=0, hy=0, hp=-14)
+    down = pose(g, twist=-4, lean=18, ry=-2, rl=-46, by=0, bl=-52, roll=90, stride=16, bank=0, hy=0, hp=18)
+    if two_handed:
+        up, down = two((up, down))
+    rise = {n: g[n] + (up[n] - g[n]) * 0.72 for n in NAMES}
+    drive = {n: up[n] + (down[n] - up[n]) * 0.65 for n in NAMES}
+    return [key(0, g), key(4, rise), key(8, up), key(11, up), key(14, drive), key(17, down)]
+
+
 def build(name):
     g, strokes = STYLES[name]
     clips = carry(g)
@@ -186,16 +202,78 @@ def build(name):
         end = unkey(clip[-1])
         clips["recovery_%02d" % n] = recovery(end, g, rest)
         start = end
+    two_handed = name in TWO_HANDED
+    _, base_peak, base_dur, _ = strokes[0]
+    u = two(upper(g)) if two_handed else upper(g)
+    a1 = two(cut(g, wide=1.05)) if two_handed else cut(g, wide=1.05)
+    a2 = two(back(g, wide=1.05)) if two_handed else back(g, wide=1.05)
+    clips["rising_attack"] = stroke(g, u, base_peak, base_dur)
+    clips["aerial_attack"] = stroke(g, a1, base_peak + 1, base_dur + 2)
+    clips["aerial_attack_combo"] = stroke(unkey(clips["aerial_attack"][-1]), a2, base_peak + 1, base_dur + 2)
+    plunge = plunge_clip(g, two_handed)
+    clips["plunge"] = plunge
+    clips["plunge_recovery"] = recovery(unkey(plunge[-1]), g, 32)
     return clips
+
+
+# ------------------------------------------------------------------------------------------------ the dodge
+# client/fight/EvadeKeys reads these: ticks, then radians (hop: pixels). spin tips the whole body forward about the hips (a full
+# turn is the roll), lean bends the upper body past that; thighs and arms swing forward on a minus; head + is chin down.
+# Between rows it flows on a Hermite curve. tools/evade_preview.py draws them and fails on a limb in the ground.
+EVADE_NAMES = ["t", "spin", "lean", "thigh_r", "thigh_l", "knee_r", "knee_l", "arm_r", "arm_l", "out", "elbow_r", "elbow_l", "head", "hop"]
+EVADE = {
+    # a drop into a deep, low lunge the way you go, held as it slides, then up
+    "step": [
+        (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (2, 0.1, 0.45, 0.62, -1.15, 0.12, 1.1, 0.45, -0.75, 0.3, 0.5, 0.7, -0.35, 0),
+        (4, 0.12, 0.55, 0.74, -1.32, 0.1, 1.3, 0.55, -0.85, 0.35, 0.55, 0.8, -0.45, 0),
+        (8, 0.08, 0.42, 0.62, -1.08, 0.12, 1.05, 0.25, -0.65, 0.28, 0.6, 0.75, -0.32, 0),
+        (14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    ],
+    # sat back over the rear leg, the front one out ahead, the guard up, eyes still on the foe
+    "back": [
+        (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (2, -0.1, 0.3, 0.1, -0.75, 0.75, 0.45, -0.6, -0.85, 0.22, 0.7, 0.8, -0.18, 0),
+        (4, -0.12, 0.4, 0.05, -0.9, 1.05, 0.5, -0.7, -0.95, 0.25, 0.8, 0.9, -0.25, 0),
+        (8, -0.06, 0.3, 0.05, -0.65, 0.8, 0.45, -0.5, -0.7, 0.2, 0.65, 0.75, -0.18, 0),
+        (14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    ],
+    # out of the step's lunge: a dive onto the hands, over the shoulders, onto the feet low, then up
+    "roll": [
+        (0, 0.12, 0.5, 0.68, -1.22, 0.12, 1.18, -0.3, -0.9, 0.28, 0.4, 0.55, -0.3, 0),
+        (1.5, 0.75, 0.45, 0.35, -0.65, 0.35, 0.6, -2.1, -2.25, 0.2, 0.25, 0.25, -0.15, 1),
+        (3, 1.65, 0.45, 0.1, -0.4, 0.45, 0.6, -2.45, -2.45, 0.18, 0.35, 0.35, 0.75, 0),
+        (4.5, 2.65, 0.95, -0.75, -1.1, 0.95, 1.05, -1.85, -1.85, 0.3, 1, 1, 1.15, 0),
+        (6, 3.85, 0.95, -1.25, -1.45, 1.35, 1.45, -1.15, -1.15, 0.38, 0.95, 0.95, 1, 0),
+        (8, 5.25, 0.75, -1.4, -1.6, 1.8, 1.85, -0.95, -0.95, 0.4, 0.6, 0.6, 0.5, 0),
+        (10, 6.33, 0.65, -1.05, -1.55, 1.85, 1.75, -0.75, -0.9, 0.35, 0.4, 0.45, -0.1, 0),
+        (12, 6.4, 0.6, -0.55, -1.4, 1.5, 1.45, -0.4, -0.7, 0.28, 0.4, 0.5, -0.3, 0),
+        (19, 6.2832, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    ],
+    # the dash in the air: the body thrown flat along its way, arms and legs trailing
+    "air": [
+        (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (1.5, 0.45, 0.25, 0.55, 0.15, 0.35, 0.6, 0.75, 0.6, 0.3, 0.35, 0.35, -0.45, 0),
+        (4, 0.5, 0.2, 0.65, 0.3, 0.4, 0.55, 0.9, 0.75, 0.32, 0.3, 0.3, -0.5, 0),
+        (8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    ],
+    # the upright step (to the side or back): lean, stance, arms up, arms out, the share of it to get in, and to get out
+    "lunge": [(0.3, 0.45, -0.9, 0.25, 0.2, 0.55)],
+}
+
+
+def write(name, clips):
+    with open(os.path.join(ROOT, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("{\n" + ",\n".join('\t"%s": %s' % (k, json.dumps(v)) for k, v in clips.items()) + "\n}\n")
+    print(name, len(clips), "clips")
 
 
 def main():
     os.makedirs(ROOT, exist_ok=True)
     for name in STYLES:
-        clips = build(name)
-        with open(os.path.join(ROOT, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
-            f.write("{\n" + ",\n".join('\t"%s": %s' % (k, json.dumps(v)) for k, v in clips.items()) + "\n}\n")
-        print(name, len(clips), "clips")
+        write(name, build(name))
+    assert all(len(row) == len(EVADE_NAMES) for clip in ("step", "back", "roll", "air") for row in EVADE[clip])
+    write("evade", EVADE)
 
 
 if __name__ == "__main__":

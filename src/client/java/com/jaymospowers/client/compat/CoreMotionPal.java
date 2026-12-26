@@ -147,6 +147,19 @@ public final class CoreMotionPal {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
 			}
 		}
+		// the acrobatic's step: the Legends Core's evade the way it goes, over the step as it's drawn
+		com.jaymospowers.fight.Dodge.Rolling dodge = com.jaymospowers.client.fight.EvadePose.acrobatic(player);
+		if (dodge != null) {
+			if (layer.shown != null && layer.shown.group().equals("dodge") && layer.shown.start() == dodge.start()) {
+				// (picked as it started: turning mid-step doesn't start it over)
+				return layer.shown;
+			}
+			Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
+			double along = forward.x * dodge.x() + forward.z * dodge.z();
+			double side = forward.z * dodge.x() - forward.x * dodge.z();
+			String evade = along > LEGENDS_AHEAD ? "evade_one" : along < -LEGENDS_AHEAD ? "evade_two" : "evade_three";
+			return core(evade, "dodge", dodge.start(), com.jaymospowers.fight.Dodge.STEP_TICKS, side > 0.0);
+		}
 		// One clip per slide; a long slide (downhill, water skips) hands back to RunPose's own slide pose after it.
 		if (layer.slideSince >= 0 && now - layer.slideSince < Slide.TICKS) {
 			return core("sprintslide", "slide", layer.slideSince, Slide.TICKS, false);

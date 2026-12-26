@@ -49,6 +49,7 @@
 		"ArmourWearLivingMixin",
 		"PlayerLedgePullMixin",
 		"ArmourWearMobMixin", "BuriedPickMixin", "HuskSpawnMixin", "GreatswordPickupMixin", "SilverSearMixin",
+		"AirFightGravityMixin", "AirFightKnockbackMixin", "AirFightFallMixin",
 		"NpcHolsterMobMixin",
 		"ArmourWearEnchantMixin",
 		"ArmourHolesRepairMixin",

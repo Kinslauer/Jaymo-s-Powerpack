@@ -262,7 +262,20 @@ public final class BodyWeight {
 		if (w == null || avatar.isPassenger || avatar.isFallFlying || avatar.isVisuallySwimming || avatar.swimAmount > 0.0F) {
 			return null;
 		}
-		return PoseTakeover.posedOtherwise(avatar) ? null : w;
+		// a dodge doesn't drop the weight in one frame: it fades out as the dodge's pose comes on and back in as it lets go;
+		// every other pose of ours still has the whole body
+		com.jaymospowers.client.fight.EvadePose.Evade evade = avatar.getData(com.jaymospowers.client.fight.EvadePose.KEY);
+		if (evade == null) {
+			return PoseTakeover.posedOtherwise(avatar) ? null : w;
+		}
+		float kept = com.jaymospowers.client.fight.EvadePose.weightKept(evade);
+		if (kept <= 0.01F) {
+			return null;
+		}
+		avatar.setData(com.jaymospowers.client.fight.EvadePose.KEY, null);
+		boolean other = PoseTakeover.posedOtherwise(avatar);
+		avatar.setData(com.jaymospowers.client.fight.EvadePose.KEY, evade);
+		return other ? null : new Weight(w.lean() * kept, w.squash() * kept, w.tuck() * kept, w.weight(), w.ground(), w.ownView(), kept);
 	}
 
 	/** How far into its stride the walk is, 0 standing to 1 at full speed (on the ground only). */
