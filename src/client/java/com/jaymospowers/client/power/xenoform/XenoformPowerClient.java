@@ -67,7 +67,7 @@ public final class XenoformPowerClient implements PowerClient {
 		ClientTickEvents.START_CLIENT_TICK.register(XenoformPowerClient::putAwayInput);
 		NadirRulesScreen.register();
 		// (0.18.123, patch 7) the band screen
-		BandScreen.register();
+		BandPage.register();
 		// (0.18.126, patch 9) the band's looks, painted from the skins
 		XenoLooks.init();
 		XenoEyes.init();

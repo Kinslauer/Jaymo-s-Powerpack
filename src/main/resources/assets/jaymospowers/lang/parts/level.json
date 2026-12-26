@@ -12,5 +12,12 @@
 	"screen.jaymospowers.level.hidden": "Shows itself when it's next.",
 	"screen.jaymospowers.level.hidden_choice": "Fill your mastery, and you choose which ability opens next.",
 	"screen.jaymospowers.level.rank_locked": "Climb the ranks once you know all four abilities.",
-	"screen.jaymospowers.costume.plan_sub": "Plan a suit here. A Costume Table or a tailor sews it."
+	"screen.jaymospowers.costume.plan_sub": "Plan a suit here. A Costume Table or a tailor sews it.",
+	"screen.jaymospowers.zfighter.goes_on": "Goes on %s",
+	"screen.jaymospowers.zfighter.crit_chance.desc": "How often a blow lands as a critical one, far heavier than the rest. Each buy costs more than the last.",
+	"screen.jaymospowers.zfighter.crit_damage.desc": "How much heavier a critical blow lands. Each buy costs more than the last.",
+	"screen.jaymospowers.zfighter_creator.long": "Create technique",
+	"screen.jaymospowers.zfighter_wheel.plus": "+ Wheel",
+	"screen.jaymospowers.zfighter_wheel.minus": "- Wheel",
+	"screen.jaymospowers.band.as_yourself": "Turn back into yourself to work the band."
 }
