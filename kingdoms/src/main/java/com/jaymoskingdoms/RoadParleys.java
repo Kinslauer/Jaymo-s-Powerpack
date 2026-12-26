@@ -288,6 +288,10 @@ final class RoadParleys {
 		if (m.getLastHurtByMob() == player && m.tickCount - m.getLastHurtByMobTimestamp() < 120) {
 			return false;
 		}
+		if (Highwaymen.is(m)) {
+			// (Mohknee's road bandits, when they're met walking and not lying in wait)
+			return Highwaymen.stops(m, player);
+		}
 		if (Bandits.wears(m)) {
 			return !Bandits.wears(player);
 		}

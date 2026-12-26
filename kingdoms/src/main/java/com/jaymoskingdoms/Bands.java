@@ -68,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class Bands {
 	/** All bands at most, and the most founded at one look. */
-	static final int MOST = 48, FOUND_AT_ONCE = 2;
+	static final int MOST = 56, FOUND_AT_ONCE = 2;
 	/** How often missing bands are founded, and the live ones in the world looked after (ticks). */
 	static final int FOUND_EVERY = 1200, LIVE_EVERY = 20;
 	/** A stay at a place (ticks): at least, and up to this much more. */
@@ -110,6 +110,9 @@ final class Bands {
 		PILGRIMS(new double[] {1, 1, 0, 0, 2, 0, 2, 5, 0, 0, 1, 0}, 2000.0, false, 0.1),
 		MERCHANTS(new double[] {3, 3, 0, 0, 0, 2, 2, 1, 0, 1, 1, 1}, 1500.0, false, 0.1),
 		MONSTERS(new double[] {0, 0, 0, 2, 0, 0, 0, 0, 3, 0, 0, 1}, 400.0, true, 0.15),
+		/** Mohknee's masterless swords ({@link RoadRonin}) and its road bandits ({@link Highwaymen}), who serve no camp. */
+		RONIN(new double[] {1, 2, 0, 1, 2, 2, 3, 2, 0, 0, 2, 4}, 1500.0, true, 0.1),
+		HIGHWAYMEN(new double[] {0, 0, 0, 1, 2, 0, 0, 0, 1, 1, 2, 4}, 700.0, true, 0.12),
 		/** A named party ({@link NamedParties}): the whole land, town to tavern to ruin; founded by NamedParties, not here. */
 		NAMED(new double[] {3, 2, 2, 2, 2, 3, 2, 1, 1, 1, 0, 1}, 2500.0, false, 0.12);
 
@@ -229,6 +232,10 @@ final class Bands {
 			if (k == BandKind.MONSTERS) {
 				return "wild";
 			}
+			if (k == BandKind.HIGHWAYMEN) {
+				// (outlaws of no camp)
+				return "camp:-1";
+			}
 			return this.home >= 0 ? (k == BandKind.BANDITS ? "camp:" : "f:") + this.home : "road";
 		}
 	}
@@ -297,7 +304,7 @@ final class Bands {
 				drop(level.getServer(), id);
 				BandKind k = b.kindOf();
 				// (a named party's end is word of its own: NamedParties)
-				if (k != null && k != BandKind.BANDITS && k != BandKind.MONSTERS && k != BandKind.NAMED) {
+				if (k != null && k != BandKind.BANDITS && k != BandKind.HIGHWAYMEN && k != BandKind.MONSTERS && k != BandKind.NAMED) {
 					RoadWord.neverBack(level, k.key(), b.home(), b.homePos());
 				}
 			} else {
@@ -940,6 +947,11 @@ final class Bands {
 						continue;
 					}
 				}
+				case HIGHWAYMEN -> {
+					if (!Highwaymen.lonely(server, p)) {
+						continue;
+					}
+				}
 				case MERCHANTS, PILGRIMS -> {
 					if (enemy) {
 						w *= 0.2;
@@ -1042,7 +1054,7 @@ final class Bands {
 		}
 		Faction f = b.home() >= 0 ? Factions.get(server, b.home()) : null;
 		List<Faction> enemies = f != null ? Relations.enemies(server, f) : List.of();
-		if (kind == BandKind.BANDITS) {
+		if (kind == BandKind.BANDITS || kind == BandKind.HIGHWAYMEN) {
 			BoardPlaces.Place wild = BoardPlaces.nearest(server, b.at(), NIGHT_REACH, p -> p.kind() == BoardPlaces.Kind.RUIN || p.kind() == BoardPlaces.Kind.HUNTING);
 			return wild != null ? wild : home;
 		}
@@ -1108,12 +1120,17 @@ final class Bands {
 		}
 		BandKind kind = b.kindOf();
 		long now = level.getGameTime();
+		if (kind == BandKind.RONIN && RoadRonin.holds(level, b, here)) {
+			// (one of them has stopped a traveller, or is in a bout with one)
+			PROGRESS.remove(b.id());
+			return;
+		}
 		if (b.phase() == STAY) {
 			if (now >= b.until() && kind != null) {
 				next(level, b, kind);
 				return;
 			}
-			if (ClanPatrols.lieInWait(level, b, here)) {
+			if (LyingInWait.settle(level, b, here)) {
 				return;
 			}
 			for (Mob m : here) {
@@ -1226,6 +1243,15 @@ final class Bands {
 		// (a Blossom clan's sworn villages keep its roads too: ClanPatrols)
 		for (BoardPlaces.Place p : ClanPatrols.villages(server, villages)) {
 			out.add(new Want(BandKind.PATROL, p.faction(), p));
+		}
+		// (Mohknee's ronin and road bandits)
+		if (McaCompat.LOADED) {
+			for (BoardPlaces.Place p : RoadRonin.homes(server)) {
+				out.add(new Want(BandKind.RONIN, -1, p));
+			}
+			for (BoardPlaces.Place p : Highwaymen.homes(server)) {
+				out.add(new Want(BandKind.HIGHWAYMEN, -1, p));
+			}
 		}
 		if (towns.isEmpty()) {
 			return out;
