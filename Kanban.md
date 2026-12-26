@@ -16,6 +16,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · codex-cr6-strings · claimed
 
 
 ## In review
@@ -37,7 +38,6 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
-- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 
 
 ## Done
