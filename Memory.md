@@ -1867,3 +1867,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 ck-7-warlord-oni: Built the Masterless Lord and Pyre Keeper, PR #4241.
 - 2026-12-26 ck-7-warlord-oni: Fixed small checker review points and added Lore.md entries.
 - 2026-12-26 ck-7-warlord-oni: Pending Andy's OK on lore and the unknown licence for boss music.
+- 2026-12-26 ck-7-warlord-oni: PR #4241 was merged into master.
+- 2026-12-26 ck-7-warlord-oni: The task status shifted from in-review to done.
+- 2026-12-26 cr-10-fists-powers: Status changed from claimed to open.
+- 2026-12-26 cr-10-fists-powers: No work was visible for 30 minutes.
+- 2026-12-26 cr-10-fists-powers: Task was handed back to the queue.
