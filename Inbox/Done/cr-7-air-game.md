@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -54,3 +54,4 @@ air slam is activated the same way as the launcher, so you can juggle with repea
 - 2026-12-25 15:46 Vault coordinator: same job as cleave-port (PR #4125); both close when #4125 or its successor merges. cr-8 opens once cr-6 and cr-7 are both in.
 - 2026-12-25 18:12 Reviewer (combat rebuild thread): #4125 at 54ecc7d3 refuses the guard whenever the owner isn't on the ground (Guard.able). That lowers it on every ledge, hop, swim and flight, and fliers could never guard. The task's wording was at fault, now corrected. Take that check out of able(): only the air moves themselves (launch, air slash, slam) should lower the guard, as any stroke does. Add a game test that a guard held while falling stays up and still stops a blow.
 - 2026-12-26 00:42 Combat rebuild thread: #4125 stopped short of the guard fix and clashed with master, so #4173 carries it on (gemini's commits, master with the dodge, guard stays up in the air). #4125 is closed once #4173 merges.
+- 2026-12-25 19:55 PR #4173 is merged into master; moved to Inbox/Done.
