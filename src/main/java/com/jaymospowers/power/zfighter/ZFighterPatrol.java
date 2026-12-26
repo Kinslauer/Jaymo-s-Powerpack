@@ -1087,6 +1087,17 @@ public final class ZFighterPatrol {
 
 	// ---------------------------------------------------------------- warrants
 
+	/** Whether there's a Patrol warrant on {@code player}. */
+	public static boolean wanted(ServerPlayer player) {
+		return PatrolLaw.warrant(player).crimes() > 0;
+	}
+
+	/** {@code player} has shot down one of the Patrol's cutters: on the warrant. */
+	public static void shotOneDown(ServerPlayer player) {
+		PatrolLaw.Warrant w = PatrolLaw.warrant(player);
+		player.setAttached(PatrolLaw.WARRANT, new PatrolLaw.Warrant(w.crimes() + 1, w.lastUntil(), w.nextLanding()));
+	}
+
 	private static boolean licensed(ServerPlayer player) {
 		if (!member(player)) {
 			return false;

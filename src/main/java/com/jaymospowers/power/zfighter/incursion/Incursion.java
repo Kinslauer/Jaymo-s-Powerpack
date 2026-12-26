@@ -161,6 +161,8 @@ public final class Incursion {
 
 	/** The client's: what the server last said, moved on by itself between times. */
 	private static volatile State seen = State.QUIET;
+	/** The server's, for {@link #now}. */
+	private static volatile State live = State.QUIET;
 	/** Whether it has been fought since the clients were last told. */
 	private static boolean fought;
 
@@ -173,6 +175,7 @@ public final class Incursion {
 		Endings.init();
 		Upfall.init();
 		Landing.init();
+		Ferry.init();
 		StarGun.init();
 		Raids.init();
 		Answer.init();
@@ -181,6 +184,7 @@ public final class Incursion {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			seen = State.QUIET;
+			live = State.QUIET;
 			Upfall.forget();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -207,6 +211,11 @@ public final class Incursion {
 	static void fought(MinecraftServer server, State state) {
 		server.overworld().setAttached(STATE, state);
 		fought = true;
+	}
+
+	/** The falling world as whichever side is asking last had it: the server's once a second, or the client's ({@code pod.SpacePlaces}, which both read). */
+	public static State now() {
+		return seen.on() ? seen : live;
 	}
 
 	/** The client's falling world. */
@@ -324,6 +333,7 @@ public final class Incursion {
 			return;
 		}
 		State s = state(server);
+		live = s;
 		if (!s.on() || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}

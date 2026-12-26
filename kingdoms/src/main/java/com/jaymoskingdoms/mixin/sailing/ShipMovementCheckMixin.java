@@ -36,6 +36,22 @@ abstract class ShipMovementCheckMixin {
 		}
 	}
 
+	/**
+	 * Someone on a star ship's deck stands where their own game says they do aboard her ({@code StarShips}), however fast she
+	 * goes: only which way they look is taken from the game's own word of their place in the world, a moment old already.
+	 */
+	@Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$onStarDeck(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
+		ServerPlayer player = ((ServerGamePacketListenerImpl) (Object) this).player;
+		if (player.level().getServer().isSameThread() && !player.isPassenger() && com.jaymoskingdoms.sailing.StarShips.held(player) != null) {
+			player.setYRot(packet.getYRot(player.getYRot()) % 360.0F);
+			player.setXRot(net.minecraft.util.Mth.clamp(packet.getXRot(player.getXRot()), -90.0F, 90.0F));
+			player.setOnGround(packet.isOnGround());
+			player.resetFallDistance();
+			ci.cancel();
+		}
+	}
+
 	@Inject(method = "handleMovePlayer", at = @At("HEAD"))
 	private void jaymoskingdoms$mawStepBegins(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
 		if (((ServerGamePacketListenerImpl) (Object) this).player.level().getServer().isSameThread()) {

@@ -31268,3 +31268,35 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
   out of doors can be carried off and dropped (see Jaymo's Powers).
 - Catch somebody as they fall and they thank you, and their town thinks better of you (15).
 - `UpfallFolk`, called by Powers. Built; not played.
+
+## 0.26.15 (2026-12-26): The Solmeri's raid ship can be met on her way (#4214)
+
+- For the last day before she hangs over a kingdom, the Solmeri's raid ship is out in deep space on her way from Solmere (drawn and
+  flown by Powers). Break her there and the kingdom she was for is let be, as one that was freed is, and the next ship is a long
+  way off. The news tells of burning copper falling out of the sky.
+- `SolmereConquests#crossing` and `#sunk`, asked by Powers' `SpaceTraffic`.
+- Built; not played.
+
+## 0.26.16 (2026-12-26): Ships that fly to the stars (#4215)
+
+- The star engine, one of the Tinkerer's: any hull with one built into it (up to 10,000 blocks) lifts off and flies. Look and hold W,
+  Sprint for more, Space up, S to stop and then let her down, A and D to turn where she hangs. Her deck stays level.
+- Star bells: the engine's fire comes out of every one aboard, longer under boost.
+- At the top of the sky she goes out into deep space (Powers flies her there: `pod.Wayfarers`), everyone aboard with her.
+- You're kept on her deck by where you stand on it, not by where that is in the world, so nobody trails behind or is thrown off however
+  fast she goes (`sailing.StarShips`, `client.StarDecks`). The same goes for animals and dropped things.
+- Creative only for now: the first engine and a ready-made ship come next.
+- Built; not played.
+
+## 0.26.17 (2026-12-26): Man her guns, and get out in an escape pod (#4216)
+
+Star Guns and Escape Hatches for ships with a star engine. Use a Star Gun under way to man it: look to aim, hold Space to fire, sneak to step away. It needs no shot, and hits as hard as round shot in a world's air. An Escape Hatch throws you clear in a pod that flies itself to the nearest world; a block of iron puts another pod in. Star Bells, Star Guns and Escape Hatches can be crafted.
+
+## 0.26.18 (2026-12-26): Raise the Tinkerer's Wayfarer (#4217)
+
+- The Tinkerer's Wayfarer plans: use them on a star engine set down in the open and the whole ship goes up ahead of you in about twenty
+  seconds, from copper, iron, planks and glass in your pack or in chests by the engine. The flames show what's in the way.
+- She has a hold with two bunks and four escape hatches, a cabin with the star engine and a galley, a glass bridge, three star guns and
+  two big engines: some 1,200 blocks, drawn by `tools/gen_wayfarer.py`.
+- `sailing.StarDesigns` also puts out the wreck of one for Powers' deep space.
+- Built; not played.

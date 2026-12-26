@@ -19624,3 +19624,43 @@ Not tested in game.
 - A pod bent in a fight no longer shakes parts loose when it lands; one that lifted off bent, crashed or came down hard still does.
 - `ShipHull`, `ShipPower`, `ShipDamage`, client `ShipModels` (tools/gen_ships.py), keel property `hull`.
 - Built; not played.
+
+## 0.38.84 (2026-12-26): Other people's ships (space travel, part 7) (#4214)
+
+- **Raiders fly tusked hunters**, and fight as you do: their nose has to come round before they can shoot, they break off past you,
+  run out and come round again, and jink with you on their tail.
+- **The Patrol's cutters**, two at a time with their lights going, come when raiders are at you: always near a post or for an
+  officer, now and then elsewhere. They fly beside you a while after. With a Patrol warrant on you they come for you instead, and
+  shooting one down adds to it.
+- **The Solmeri's raid ship** spends the last day before she hangs over a kingdom crossing deep space from Solmere, with two copper
+  outriders. She is marked on the glass from anywhere out there. She shoots at whoever comes near, unless they hold the throne on
+  Solmere. Break her and that kingdom is let be, and her hold is yours.
+- `SpaceFlyer` (how they're flown), `SpaceTraffic` (cutters and the raid ship); Kingdoms `SolmereConquests#crossing` and `#sunk`.
+- Built; not played.
+- **Lifting people off a falling world**: a ship can land on one now (look at it out in space and press the autopilot key, or fly
+  into it). On a living one, people hiding in the ruins run for a ship with room and climb in: a seat each, and two in each empty
+  row of a Mule's hold. Set down anywhere else and they get out, pay and stay. Each one off it is one fewer on whoever breaks it.
+  When it ends, a ship standing near you or flying there comes out into space with you.
+- `incursion/Ferry`, course number `SpacePlaces#FALLING`.
+
+## 0.38.85 (2026-12-26): A ship you walk around in, out in deep space (#4215)
+
+- A ship of blocks with a star engine (Kingdoms) flies through deep space as a pod does, only heavier: the same glass, boost, jump,
+  power points, shield, raiders and autopilot. One of you flies while the other walks the deck, sleeps or cooks.
+- With the autopilot on you can leave the wheel yourself. With nobody at it and no autopilot she brakes and hangs there.
+- On her deck there's air and weight, and no cockpit on the screen: only a warning in a fight, and her hull once it's hurt.
+- She comes into a world's sky and is flown down by hand. A world with a roof (Cinder) is too tight for her. Lost, she falls onto the
+  nearest world and lies there a wreck.
+- `pod.SpaceCraft` is what `PodSpace` flies now: a pod or one of these.
+- Built; not played.
+
+## 0.38.86 (2026-12-26): Guns and escape pods for a ship you walk about in (#4216)
+
+Out in space, the star guns of a ship you walk about in hit raiders, cutters and liners, and whoever is at the wheel fires them ahead. When her hull goes she no longer falls at once: alarms sound and you have forty seconds to reach an escape hatch. An escape pod flies itself to the nearest world with what you're carrying, and falls apart where it lands.
+
+## 0.38.87 (2026-12-26): The lost Wayfarer, out in the dark (#4217)
+
+- A new place out in deep space: the wreck of the Tinkerer's first Wayfarer, with two raiders round her. Set down on a pad the looters
+  laid out to her, walk aboard, and take her star engine and her plans home. What's taken from her is gone for good.
+- The trade stops' parts counter sells another star engine, plans, star guns and escape hatches, dear.
+- Built; not played.

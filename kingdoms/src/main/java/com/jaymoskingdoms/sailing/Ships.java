@@ -33,6 +33,11 @@ public final class Ships {
 		SERVER.remove(ship);
 	}
 
+	/** Every ship under sail on the server. */
+	static List<Ship> server() {
+		return SERVER;
+	}
+
 	public static List<Ship> in(Level level) {
 		List<Ship> out = new ArrayList<>();
 		for (Ship s : level.isClientSide() ? CLIENT : SERVER) {

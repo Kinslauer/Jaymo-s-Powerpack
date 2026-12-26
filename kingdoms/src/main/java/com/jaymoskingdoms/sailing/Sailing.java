@@ -28,6 +28,9 @@ public final class Sailing {
 	public static Item HELM_ITEM, SAIL_ITEM, OAR_ITEM, CANNON_ITEM, ROUND_SHOT, HEAVY_SHOT, SHELL, CHAIN_SHOT, GRAPE_SHOT, STONE_SHOT, FIRE_SHOT, ROWBOAT_KIT, SLOOP_KIT, BRIG_KIT, SHIP_PLANS;
 	/** More blueprints: the cog, frigate, fishing smack and galley kits. */
 	public static Item COG_KIT, FRIGATE_KIT, SMACK_KIT, GALLEY_KIT;
+	/** The Tinkerer's star engine and its bells ({@link StarShips}). */
+	public static Block STAR_ENGINE, STAR_BELL, STAR_GUN, ESCAPE_HATCH;
+	public static Item STAR_ENGINE_ITEM, STAR_BELL_ITEM, STAR_GUN_ITEM, ESCAPE_HATCH_ITEM, WAYFARER_PLANS;
 	/** (medieval picks) A bomb hatch for a balloon's deck. */
 	public static Item BOMB_HATCH_ITEM;
 
@@ -60,6 +63,23 @@ public final class Sailing {
 		BOMB_HATCH = block("bomb_hatch", BombHatchBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS)
 			.strength(3.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
 		BOMB_HATCH_ITEM = blockItem("bomb_hatch", BOMB_HATCH);
+		// a star engine, for ships that fly out into deep space
+		STAR_ENGINE = block("star_engine", StarEngineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(4.0F, 1200.0F).sound(SoundType.COPPER).lightLevel(state -> 10).noOcclusion());
+		STAR_BELL = block("star_bell", StarBellBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(3.0F, 6.0F).sound(SoundType.COPPER).lightLevel(state -> 7).noOcclusion());
+		STAR_ENGINE_ITEM = blockItem("star_engine", STAR_ENGINE);
+		STAR_BELL_ITEM = blockItem("star_bell", STAR_BELL);
+		STAR_GUN = block("star_gun", StarGunBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(3.0F, 6.0F).sound(SoundType.COPPER).lightLevel(state -> 5).noOcclusion());
+		STAR_GUN_ITEM = blockItem("star_gun", STAR_GUN);
+		ESCAPE_HATCH = block("escape_hatch", EscapeHatchBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE)
+			.strength(3.0F, 6.0F).sound(SoundType.METAL).lightLevel(state -> state.getValue(EscapeHatchBlock.SPENT) ? 0 : 6));
+		ESCAPE_HATCH_ITEM = blockItem("escape_hatch", ESCAPE_HATCH);
+		StarShips.register();
+		StarGuns.register();
+		WAYFARER_PLANS = item("wayfarer_plans", StarDesigns.PlansItem::new, new Item.Properties().stacksTo(1));
+		StarDesigns.register();
 		HELM_ITEM = blockItem("ship_helm", HELM);
 		SAIL_ITEM = blockItem("sail", SAIL);
 		OAR_ITEM = blockItem("oar", OAR);
@@ -104,6 +124,11 @@ public final class Sailing {
 			output.insertAfter(SMACK_KIT, GALLEY_KIT);
 			output.insertAfter(GALLEY_KIT, SHIP_PLANS);
 			output.insertAfter(SHIP_PLANS, BOMB_HATCH_ITEM);
+			output.insertAfter(BOMB_HATCH_ITEM, STAR_ENGINE_ITEM);
+			output.insertAfter(STAR_ENGINE_ITEM, STAR_BELL_ITEM);
+			output.insertAfter(STAR_BELL_ITEM, STAR_GUN_ITEM);
+			output.insertAfter(STAR_GUN_ITEM, ESCAPE_HATCH_ITEM);
+			output.insertAfter(ESCAPE_HATCH_ITEM, WAYFARER_PLANS);
 		});
 		Figureheads.register();
 		ShipNet.register();

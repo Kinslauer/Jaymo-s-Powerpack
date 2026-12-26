@@ -116,6 +116,15 @@ public final class PodLoot {
 		give(player, new ItemStack(PodModules.item(random.nextBoolean() ? PodModules.Kind.KI_CANNON : PodModules.Kind.SHIELD)));
 	}
 
+	/** What the Solmeri's raid ship carried: copper off her boiler, and what she'd had from others. */
+	static void liner(ServerPlayer player, RandomSource random) {
+		give(player, new ItemStack(Items.COPPER_INGOT, 48));
+		give(player, new ItemStack(Items.GOLD_INGOT, 24 + random.nextInt(17)));
+		give(player, new ItemStack(Items.EMERALD, 32 + random.nextInt(17)));
+		give(player, new ItemStack(Items.DIAMOND, 6 + random.nextInt(5)));
+		give(player, PodParts.keelOf(ShipHull.DART, false, PodModules.MOST_SOCKETS - 2));
+	}
+
 	/** Somebody adrift taken aboard: they give what they have on them. */
 	static void rescued(ServerPlayer player, RandomSource random) {
 		give(player, new ItemStack(Items.EMERALD, 5 + random.nextInt(6)));

@@ -89,7 +89,7 @@ public final class PodParts {
 	/** How many module sockets a keel has. */
 	public static final IntegerProperty SOCKETS = IntegerProperty.create("sockets", PodModules.FEWEST_SOCKETS, PodModules.MOST_SOCKETS);
 	/** What a keel makes ({@link ShipHull}, by number): the pod, the Dart or the Mule. */
-	public static final IntegerProperty HULL = IntegerProperty.create("hull", 0, ShipHull.values().length - 1);
+	public static final IntegerProperty HULL = IntegerProperty.create("hull", 0, ShipHull.MULE.ordinal());
 	/** The research that teaches the canopy's infusion. */
 	public static final String CANOPY_RESEARCH = "pod_canopy";
 

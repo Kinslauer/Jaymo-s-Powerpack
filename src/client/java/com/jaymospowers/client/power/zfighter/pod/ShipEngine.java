@@ -5,6 +5,7 @@ import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.ShipSounds;
+import com.jaymospowers.power.zfighter.pod.Wayfarers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 
 /**
  * A ship's engine, heard and seen: three loops from every ship under way ({@code PodEntity#burn}), the works ticking over, the
@@ -42,23 +44,26 @@ public final class ShipEngine {
 	private static final int LIGHT = 15728880;
 
 	/** Every ship loaded here, and whether its loops are playing. */
-	private static final Map<PodEntity, Boolean> SHIPS = new HashMap<>();
+	private static final Map<Entity, Boolean> SHIPS = new HashMap<>();
 
 	private ShipEngine() {
 	}
 
 	public static void init() {
 		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof PodEntity pod) {
-				SHIPS.put(pod, false);
+			if (entity instanceof PodEntity || Wayfarers.ship(entity)) {
+				SHIPS.put(entity, false);
 			}
 		});
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-			if (entity instanceof PodEntity pod) {
-				SHIPS.remove(pod);
-			}
+			SHIPS.remove(entity);
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(ShipEngine::tick);
+	}
+
+	/** What {@code ship}'s engine is doing ({@code PodEntity.PARKED} to {@code BOOSTING}). */
+	private static int burn(Entity ship) {
+		return ship instanceof PodEntity pod ? pod.burn() : Wayfarers.burn(ship);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -66,14 +71,14 @@ public final class ShipEngine {
 			SHIPS.clear();
 			return;
 		}
-		for (Iterator<Map.Entry<PodEntity, Boolean>> it = SHIPS.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<PodEntity, Boolean> ship = it.next();
-			PodEntity pod = ship.getKey();
+		for (Iterator<Map.Entry<Entity, Boolean>> it = SHIPS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<Entity, Boolean> ship = it.next();
+			Entity pod = ship.getKey();
 			if (pod.isRemoved() || pod.level() != minecraft.level) {
 				it.remove();
 				continue;
 			}
-			boolean running = pod.burn() != PodEntity.PARKED;
+			boolean running = burn(pod) != PodEntity.PARKED;
 			if (running && !ship.getValue()) {
 				minecraft.getSoundManager().play(new Loop(pod, ShipSounds.HUM, PodEntity.COASTING, HUM));
 				minecraft.getSoundManager().play(new Loop(pod, ShipSounds.BURN, PodEntity.BURNING, BURN));
@@ -120,11 +125,11 @@ public final class ShipEngine {
 
 	/** One of the three loops, on one ship. */
 	private static final class Loop extends AbstractTickableSoundInstance {
-		private final PodEntity ship;
+		private final Entity ship;
 		private final int from;
 		private final float loud;
 
-		Loop(PodEntity ship, SoundEvent sound, int from, float loud) {
+		Loop(Entity ship, SoundEvent sound, int from, float loud) {
 			super(sound, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
 			this.ship = ship;
 			this.from = from;
@@ -137,7 +142,7 @@ public final class ShipEngine {
 
 		private void place() {
 			Minecraft minecraft = Minecraft.getInstance();
-			boolean aboard = minecraft.player != null && minecraft.player.getVehicle() == this.ship;
+			boolean aboard = minecraft.player != null && (minecraft.player.getVehicle() == this.ship || !(this.ship instanceof PodEntity) && Wayfarers.on(minecraft.player, this.ship));
 			this.relative = aboard;
 			this.attenuation = aboard ? SoundInstance.Attenuation.NONE : SoundInstance.Attenuation.LINEAR;
 			this.x = aboard ? 0.0 : this.ship.getX();
@@ -152,7 +157,7 @@ public final class ShipEngine {
 
 		@Override
 		public void tick() {
-			int burn = this.ship.isRemoved() ? PodEntity.PARKED : this.ship.burn();
+			int burn = this.ship.isRemoved() ? PodEntity.PARKED : burn(this.ship);
 			float want = burn >= this.from ? this.loud * (this.relative ? 1.0F : OUTSIDE) : 0.0F;
 			this.volume += (want - this.volume) * (want < this.volume ? FALL : this.from == PodEntity.BOOSTING ? RISE_ROAR : RISE);
 			// the works run quicker the harder it burns

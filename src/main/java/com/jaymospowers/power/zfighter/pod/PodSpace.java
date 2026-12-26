@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.pod;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import java.util.ArrayList;
@@ -172,7 +173,8 @@ public final class PodSpace {
 		N_NO_CANNON = 9, N_NO_BEAM = 10, N_MATCH = 11, N_NOTHING = 12, N_AUTO_ON = 13, N_AUTO_OFF = 14, N_CAN_DOCK = 15, N_WRECK = 16, N_ROCKS = 17,
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
-		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46;
+		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -196,6 +198,8 @@ public final class PodSpace {
 	private final List<SpaceBody> hunters = new ArrayList<>();
 	/** The last server tick it was out here. */
 	int seen;
+	/** Whether the Patrol wants the pilot, and whether they hold the throne on Solmere, looked at now and then. */
+	private boolean wanted, throned;
 	/** What convoys' owners have to thank the pilot for, and the pilot is still to be paid. */
 	private int owed;
 	/** The worlds and the sun, where they are now. */
@@ -206,7 +210,9 @@ public final class PodSpace {
 	private final ShipJump jump;
 	private final ShipPower power = new ShipPower();
 	/** The ship itself, whose parts a blow can bend or tear off; what its hull has lost since the last one went, and those torn off (as {@link PodPart} bits). */
-	private PodEntity craft;
+	private SpaceCraft craft;
+	/** How big it is for what it bumps into. */
+	private final double size;
 	private double strain;
 	private int torn;
 	private double px, py, pz, hull, hullMax, shield, boost = 1.0;
@@ -239,7 +245,13 @@ public final class PodSpace {
 	 */
 	public PodSpace(ServerPlayer player, PodEntity pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
 		double thrift, IntFunction<@Nullable Component> gate) {
+		this(player, new SpaceCraft.PodCraft(pod), from, to, auto, read, towing, flightShare, start, fuel, thrift, gate);
+	}
+
+	PodSpace(ServerPlayer player, SpaceCraft pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
+		double thrift, IntFunction<@Nullable Component> gate) {
 		this.craft = pod;
+		this.size = pod.size();
 		this.make = pod.hull();
 		this.ship = new ShipHandling(this.make.feel);
 		this.random = player.getRandom();
@@ -249,11 +261,11 @@ public final class PodSpace {
 		this.px = start.x;
 		this.py = start.y;
 		this.pz = start.z;
-		this.cannon = this.make.guns || PodModules.has(pod, PodModules.Kind.KI_CANNON);
-		this.shieldFitted = PodModules.has(pod, PodModules.Kind.SHIELD);
-		this.beam = PodModules.has(pod, PodModules.Kind.MINING_BEAM);
+		this.cannon = this.make.guns || pod.fitted(PodModules.Kind.KI_CANNON);
+		this.shieldFitted = pod.fitted(PodModules.Kind.SHIELD);
+		this.beam = pod.fitted(PodModules.Kind.MINING_BEAM);
 		this.towing = towing;
-		this.heightClass = PodClass.of(pod).ordinal();
+		this.heightClass = pod.grade();
 		this.ownSpeed = PodFlight.classSpeed(flightShare) * this.make.cruise * (towing ? PodTow.SLOW : 1.0);
 		this.read = read;
 		this.auto = auto;
@@ -261,7 +273,7 @@ public final class PodSpace {
 		this.hull = this.hullMax;
 		this.shield = this.shieldFitted ? SHIELD_MAX : 0.0;
 		this.fuel = fuel;
-		this.fuelMost = pod.maxFuel();
+		this.fuelMost = pod.tank();
 		this.thrift = thrift;
 		this.leavingMaw = from == ZFighterSpace.MAW;
 		course(to);
@@ -296,7 +308,7 @@ public final class PodSpace {
 		double best = Double.MAX_VALUE;
 		for (SpaceBody world : this.worlds) {
 			double off = world.pos().distanceTo(shipPos()) - world.r;
-			if (world.ore != SUN_ORE && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
+			if (world.ore != SUN_ORE && world.ore != SpacePlaces.FALLING && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
 				found = world.ore;
 				best = off;
 			}
@@ -335,7 +347,30 @@ public final class PodSpace {
 
 	/** How far from its middle the course is reached (blocks): a world's air, or as near a place as a ship stops. */
 	double courseSize() {
+		if (this.craft.walked() && SpacePlaces.is(this.to) && SpacePlaces.at(this.to).decked()) {
+			// (too big for a pad: she lies alongside)
+			return SpacePlaces.at(this.to).r() + this.size + 2.0;
+		}
 		return SpacePlaces.reach(this.to);
+	}
+
+	/** The hull it has left (0 to 1), and to begin with so much. */
+	double hullShare() {
+		return Mth.clamp(this.hull / this.hullMax, 0.0, 1.0);
+	}
+
+	void hullShare(double share) {
+		this.hull = this.hullMax * Mth.clamp(share, 0.05, 1.0);
+	}
+
+	/** {@code much} more in the tank, put there under way. */
+	void fill(double much) {
+		this.fuel = Mth.clamp(this.fuel + much, 0.0, this.fuelMost);
+	}
+
+	/** How fast it goes (blocks a tick). */
+	double speed() {
+		return this.ship.speed();
 	}
 
 	/** Where the pod is in deep space. */
@@ -497,7 +532,7 @@ public final class PodSpace {
 		this.bodies.addAll(this.own);
 		Vec3 ship = shipPos();
 		for (SpaceBody b : SpaceField.FIELD.bodies) {
-			if (b.pos().distanceTo(ship) < NEAR || b.kind == PodFlight.SIGNAL) {
+			if (b.pos().distanceTo(ship) < NEAR || b.kind == PodFlight.SIGNAL || b.kind == PodFlight.LINER) {
 				this.bodies.add(b);
 			}
 		}
@@ -525,9 +560,30 @@ public final class PodSpace {
 	}
 
 	/** The worlds and the posts where they are now: they go round the sun while the pod flies. */
+	/** A world falling on one of ours is a world in the way, and can be landed on, for as long as it's there. */
+	private void falling() {
+		com.jaymospowers.power.zfighter.incursion.Incursion.State state = com.jaymospowers.power.zfighter.incursion.Incursion.now();
+		boolean there = this.worlds.stream().anyMatch(w -> w.ore == SpacePlaces.FALLING);
+		Vec3 at = state.on() ? SpacePlaces.centre(SpacePlaces.FALLING) : null;
+		if (at != null && !there) {
+			SpaceBody world = own(PodFlight.PLANET, at.x, at.y, at.z, state.radius());
+			world.ore = SpacePlaces.FALLING;
+			this.worlds.add(world);
+		} else if (at == null && there) {
+			this.worlds.removeIf(w -> w.ore == SpacePlaces.FALLING);
+			this.own.removeIf(w -> w.kind == PodFlight.PLANET && w.ore == SpacePlaces.FALLING);
+			if (this.to == SpacePlaces.FALLING) {
+				course(ZFighterSpace.HOME_INDEX);
+			}
+		}
+	}
+
 	private void worldsMove() {
+		if (this.tick % 20 == 0) {
+			falling();
+		}
 		for (SpaceBody world : this.worlds) {
-			Vec3 at = world.ore == SUN_ORE ? SpaceFlight.SUN : SpaceFlight.centre(world.ore);
+			Vec3 at = world.ore == SUN_ORE ? SpaceFlight.SUN : SpacePlaces.centre(world.ore);
 			if (at != null) {
 				world.x = at.x;
 				world.y = at.y;
@@ -635,23 +691,34 @@ public final class PodSpace {
 	}
 
 	private Stick stick(ServerPlayer player) {
+		if (!this.craft.steered(player)) {
+			// nobody at the wheel: she holds her head, and brakes (the autopilot goes on by itself)
+			return new Stick(forward(), false, false, !this.auto, false, false, false);
+		}
 		Input keys = player.getLastClientInput();
-		return new Stick(player.getLookAngle(), keys.forward(), keys.sprint(), keys.backward(),
-			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift());
+		boolean walked = this.craft.walked();
+		// (a ship you walk about in turns to the look only with her engine on, so the one at the wheel can look about)
+		return new Stick(walked && !keys.forward() && !keys.sprint() ? forward() : player.getLookAngle(), keys.forward(), keys.sprint(), keys.backward(),
+			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift() && !walked);
 	}
 
 	/** One tick of the crossing, for {@code player} flying {@code pod}; what it came to. */
 	public Result tick(ServerPlayer player, PodEntity pod, @Nullable ServerPlayer guest) {
+		return tick(player, new SpaceCraft.PodCraft(pod), guest == null ? List.of() : List.of(guest));
+	}
+
+	/** One tick of the crossing, for {@code player} flying {@code pod} with {@code others} aboard. */
+	Result tick(ServerPlayer player, SpaceCraft pod, List<ServerPlayer> guest) {
 		this.tick++;
 		this.craft = pod;
-		ShipDamage.maim(this.ship, pod);
-		SpaceField.FIELD.ship(this, ((ServerLevel) pod.level()).getServer().getTickCount());
+		pod.maim(this.ship);
+		SpaceField.FIELD.ship(this, pod.level().getServer().getTickCount());
 		gather();
 		about(player);
 		Stick in = stick(player);
-		if (PodFlight.toggled(player)) {
+		if (pod.steered(player) && PodFlight.toggled(player)) {
 			// looking at a world: it's the course now, and the autopilot takes the pod there
-			int seen = lookedAt(in.look());
+			int seen = lookedAt(player.getLookAngle());
 			if (seen != NOWHERE && (seen != this.to || !this.auto)) {
 				boolean fresh = seen != this.to;
 				course(seen);
@@ -662,19 +729,21 @@ public final class PodSpace {
 				notice(this.auto ? N_AUTO_ON : N_AUTO_OFF, 0);
 			}
 		}
-		if (this.auto && in.any()) {
+		if (this.auto && pod.steered(player) && in.any()) {
 			this.auto = false;
 			notice(N_AUTO_OFF, 0);
 		}
-		power(player);
+		if (pod.steered(player)) {
+			power(player);
+		}
 		this.flags = 0;
 		// (what power the engines have shows more in the boost than at cruise)
 		double engines = this.power.share(ShipPower.ENGINES);
 		double cruise = PodFlight.CRUISE * this.speedScale * (1.0 + (engines - 1.0) * 0.2),
-			fast = PodFlight.BOOST * this.speedScale / this.make.cruise * this.make.boost * (1.0 + (engines - 1.0) * 0.35) * ShipDamage.bell(pod);
+			fast = PodFlight.BOOST * this.speedScale / this.make.cruise * this.make.boost * (1.0 + (engines - 1.0) * 0.35) * pod.bell();
 		fast = Math.max(fast, cruise * 1.2);
 		steer(in, cruise);
-		if (this.jump.tick(player, (ServerLevel) pod.level(), PodFlight.input(player).has(PodFlight.JUMP_KEY), in.brake())) {
+		if (this.jump.tick(player, pod.level(), pod.steered(player) && PodFlight.input(player).has(PodFlight.JUMP_KEY), pod.steered(player) && in.brake())) {
 			// the leap has it, or a snare: it goes nowhere of itself
 			this.boosting = false;
 			this.burning = this.jump.leaping();
@@ -685,7 +754,7 @@ public final class PodSpace {
 		}
 		fly(player, in, cruise, fast);
 		worldsMove();
-		sun((ServerLevel) pod.level());
+		sun(pod.level());
 		// the Maw pulls (and may throw or take)
 		Result maw = mawPull(this.boosting);
 		if (maw != Result.FLYING) {
@@ -696,7 +765,7 @@ public final class PodSpace {
 		this.py += vy;
 		this.pz += vz;
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
-		ServerLevel level = (ServerLevel) pod.level();
+		ServerLevel level = pod.level();
 		edges(level);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
@@ -708,7 +777,7 @@ public final class PodSpace {
 			return hit;
 		}
 		for (SpaceBody post : this.posts) {
-			if (post.pos().distanceTo(shipPos()) - post.r > DOCK_RANGE) {
+			if (pod.walked() || post.pos().distanceTo(shipPos()) - post.r > DOCK_RANGE) {
 				continue;
 			}
 			this.flags |= PodFlight.F_CAN_DOCK;
@@ -722,7 +791,7 @@ public final class PodSpace {
 			}
 		}
 		for (SpaceBody place : this.places) {
-			if (SpacePlaces.ALL.get(place.ore).kind() != SpacePlaces.Kind.STOP || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
+			if (pod.walked() || !SpacePlaces.ALL.get(place.ore).decked() || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
 				continue;
 			}
 			this.flags |= PodFlight.F_CAN_DOCK;
@@ -733,14 +802,18 @@ public final class PodSpace {
 				this.nextHint = this.tick + 160;
 			}
 		}
-		keepPad(level);
+		if (!pod.walked()) {
+			keepPad(level);
+		}
 		if (this.docking >= 0) {
 			this.entered = SpacePlaces.post(this.docking) ? this.docking - SpacePlaces.POSTS : this.docking;
 			return Result.DOCKED;
 		}
-		tools(player, level, in, vx, vy, vz);
+		if (!pod.walked()) {
+			tools(player, level, in, vx, vy, vz);
+		}
 		cannon(player, level, in);
-		raiders();
+		raiders(player);
 		this.shield = Math.min(this.shieldFitted ? SHIELD_MAX : 0.0, this.shield + (this.sinceHit++ > SHIELD_DELAY ? SHIELD_MEND * this.power.share(ShipPower.SHIELDS) * this.power.share(ShipPower.SHIELDS) : 0.0));
 		if (this.hull <= 0.0) {
 			return Result.CRASHED;
@@ -768,7 +841,7 @@ public final class PodSpace {
 	}
 
 	/** The pod after the world's glare, as the client is told, to {@code player} and any passenger. */
-	private void send(ServerPlayer player, @Nullable ServerPlayer guest) {
+	private void send(ServerPlayer player, List<ServerPlayer> guests) {
 		if (this.auto) {
 			this.flags |= PodFlight.F_AUTO;
 		}
@@ -798,7 +871,7 @@ public final class PodSpace {
 			}
 			double off = b.pos().distanceTo(ship) - b.r;
 			boolean marked = switch (b.kind) {
-				case PodFlight.MAW, PodFlight.POST, PodFlight.SIGNAL -> true;
+				case PodFlight.MAW, PodFlight.POST, PodFlight.SIGNAL, PodFlight.LINER -> true;
 				case PodFlight.PLACE -> off < VIEW || (this.known & 1 << b.ore) != 0 || this.to == SpacePlaces.COURSE + b.ore;
 				case PodFlight.ROCK, PodFlight.BOLT -> off < ROCK_VIEW;
 				default -> off < VIEW;
@@ -813,6 +886,9 @@ public final class PodSpace {
 			int tag = switch (b.kind) {
 				case PodFlight.ROCK, PodFlight.PLACE -> b.ore + 1;
 				case PodFlight.WRECK -> b.look;
+				case PodFlight.RAIDER -> SpaceFlyer.packed(b, b.look == SpaceTraffic.LOOK_OUTRIDER ? b.look : b.chief ? SpaceTraffic.LOOK_CHIEF : SpaceTraffic.LOOK_HUNTER);
+				case PodFlight.CUTTER -> SpaceFlyer.packed(b, b.after == this ? 1 : 0);
+				case PodFlight.BOLT -> b.friend ? 1 : 0;
 				default -> b.chief ? 1 : 0;
 			};
 			Vec3 at = b.pos();
@@ -830,10 +906,22 @@ public final class PodSpace {
 			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) (this.fuel / this.fuelMost), (float) this.heat, (float) this.jump.charge(), this.power.packed(), (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
 			this.from, this.to, this.read, this.noticeSeq << 6 | this.notice, this.noticeArg, this.shot, this.shotAt, this.toolTarget,
 			this.toolMax <= 0 ? 0.0F : (float) this.toolProgress / this.toolMax, (float) this.bodyRel, objs);
-		ServerPlayNetworking.send(player, state);
-		if (guest != null) {
-			ServerPlayNetworking.send(guest, state);
+		PodFlight.State deck = null;
+		for (ServerPlayer to : guests.isEmpty() ? List.of(player) : aboard(player, guests)) {
+			if (this.craft.steered(to) || !this.craft.walked()) {
+				ServerPlayNetworking.send(to, state);
+			} else {
+				// (on her deck there's no cockpit: only what is out there, and what matters)
+				deck = deck == null ? state.with(this.flags | PodFlight.F_DECK) : deck;
+				ServerPlayNetworking.send(to, deck);
+			}
 		}
+	}
+
+	private static List<ServerPlayer> aboard(ServerPlayer player, List<ServerPlayer> guests) {
+		List<ServerPlayer> all = new ArrayList<>(guests);
+		all.add(player);
+		return all;
 	}
 
 	void notice(int id, int arg) {
@@ -931,7 +1019,7 @@ public final class PodSpace {
 				continue;
 			}
 			double d = b.pos().distanceTo(ship);
-			if (b.kind == PodFlight.RAIDER && d < GEAR_RAIDER) {
+			if (hostile(b) && d < GEAR_RAIDER) {
 				return true;
 			}
 			if ((b.kind == PodFlight.ROCK || b.kind == PodFlight.WRECK) && d < GEAR_ROCK && d > 1.0) {
@@ -1063,11 +1151,19 @@ public final class PodSpace {
 				}
 			}
 			this.known = player.getAttachedOrElse(SpacePlaces.KNOWN, 0);
+			this.wanted = ZFighterPatrol.wanted(player);
+			this.throned = com.jaymospowers.power.zfighter.solmere.SolmereThrone.holds(player);
 		}
 		if (this.owed > 0) {
 			PodLoot.thanks(player, this.owed, this.random);
 			notice(N_CONVOY_SAVED, this.owed);
 			this.owed = 0;
+		}
+		if (this.auto && this.craft.walked() && SpacePlaces.docks(this.to) && toWorldAhead() < 6.0) {
+			this.auto = false;
+			this.resting = REST;
+			notice(N_THERE, this.to + 1);
+			return;
 		}
 		if (this.auto && SpacePlaces.docks(this.to) && toWorldAhead() < 6.0) {
 			// called ahead, and in it goes
@@ -1161,7 +1257,7 @@ public final class PodSpace {
 			}
 			Vec3 rel = ship.subtract(world.pos());
 			double d = rel.length();
-			double skin = world.r + SHIP_R;
+			double skin = world.r + this.size;
 			if (d >= skin) {
 				continue;
 			}
@@ -1197,6 +1293,14 @@ public final class PodSpace {
 		return false;
 	}
 
+	boolean wanted() {
+		return this.wanted;
+	}
+
+	boolean throned() {
+		return this.throned;
+	}
+
 	private boolean raidersNear() {
 		for (SpaceBody b : raidersAlive()) {
 			if (b.pos().distanceTo(shipPos()) < FIRE_RANGE) {
@@ -1206,10 +1310,15 @@ public final class PodSpace {
 		return false;
 	}
 
+	/** Whether {@code b} is a ship out to hurt this one. */
+	private boolean hostile(SpaceBody b) {
+		return !b.done && (b.kind == PodFlight.RAIDER && (b.with == null || b.with.done || b.with.roused) || b.kind == PodFlight.CUTTER && b.after == this || b.kind == PodFlight.LINER && b.roused);
+	}
+
 	private List<SpaceBody> raidersAlive() {
 		List<SpaceBody> alive = new ArrayList<>();
 		for (SpaceBody b : this.bodies) {
-			if (b.kind == PodFlight.RAIDER && !b.done && b.pos().distanceTo(shipPos()) < LOSE_RANGE * 1.3) {
+			if (hostile(b) && b.pos().distanceTo(shipPos()) < LOSE_RANGE * 1.3) {
 				alive.add(b);
 			}
 		}
@@ -1254,7 +1363,7 @@ public final class PodSpace {
 		if (this.notice != N_MAW && this.tick % 100 == 1) {
 			notice(N_MAW, 0);
 		}
-		if (distance < m.r + SHIP_R) {
+		if (distance < m.r + this.size) {
 			return Result.CRASHED;
 		}
 		double share = 1.0 - distance / range;
@@ -1282,7 +1391,7 @@ public final class PodSpace {
 	/** Whether the pod was taken by the Maw (the last tick's result was a crash with the Maw close). */
 	public boolean caught() {
 		SpaceBody m = this.maw;
-		return m != null && m.pos().distanceTo(shipPos()) < m.r + SHIP_R + 1.0;
+		return m != null && m.pos().distanceTo(shipPos()) < m.r + this.size + 1.0;
 	}
 
 	// ---------------------------------------------------------------- bodies moving, and hitting
@@ -1300,12 +1409,12 @@ public final class PodSpace {
 			}
 		}
 		if (amount > 0.0) {
-			amount *= ShipDamage.open(this.craft);
+			amount *= this.craft.open();
 			this.hull -= amount;
 			this.strain += amount;
 			if (this.strain >= this.hullMax * ShipDamage.A_PIECE) {
 				this.strain = 0.0;
-				int piece = ShipDamage.blow(level, this.craft, this.random, Integer.bitCount(this.torn));
+				int piece = this.craft.blow(this.random, Integer.bitCount(this.torn));
 				if (piece != 0) {
 					this.torn |= Math.max(0, piece);
 					notice(piece > 0 ? N_TORN : N_BENT, Integer.numberOfTrailingZeros(Math.abs(piece)));
@@ -1324,20 +1433,20 @@ public final class PodSpace {
 				continue;
 			}
 			double d = b.pos().distanceTo(ship);
-			if (b.kind == PodFlight.ROCK && d < b.r + SHIP_R) {
+			if (b.kind == PodFlight.ROCK && d < b.r + this.size) {
 				damage(level, Math.min(8.0, 1.0 + b.r * 0.35 + this.ship.speed() * 0.8));
 				this.ship.scale(0.4);
 				b.done = true;
 				Vec3 at = b.pos();
 				MagicFx.burst(level, at.x, at.y, at.z, 0x8B8276, 1.4F, 24, b.r * 0.5, b.r * 0.5, b.r * 0.5);
-			} else if (b.kind == PodFlight.BOLT && d < BOLT_HIT + SHIP_R) {
+			} else if (b.kind == PodFlight.BOLT && !b.friend && d < BOLT_HIT + this.size) {
 				damage(level, BOLT_DAMAGE);
 				MagicFx.blast(level, podAt(), 2.5F, BOLT_RGB);
 				b.done = true;
-			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + SHIP_R * 0.5) {
+			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.LINER || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + this.size * 0.5) {
 				// nudged off: a wreck is not run into twice
 				Vec3 away = ship.subtract(b.pos()).normalize();
-				double out = Math.max(2.0, b.r + SHIP_R * 0.5 - d);
+				double out = Math.max(2.0, b.r + this.size * 0.5 - d);
 				this.px += away.x * out;
 				this.py += away.y * out;
 				this.pz += away.z * out;
@@ -1470,19 +1579,39 @@ public final class PodSpace {
 			return;
 		}
 		if (!this.cannon) {
-			if (this.tick >= this.nextHint) {
+			if (!this.craft.walked() && this.tick >= this.nextHint) {
 				notice(N_NO_CANNON, 0);
 				this.nextHint = this.tick + 160;
 			}
 			return;
 		}
 		this.coolCannon = (int) Math.round((this.make.guns ? DART_WAIT : CANNON_WAIT) / this.power.share(ShipPower.GUNS));
-		Vec3 ship = shipPos();
 		Vec3 f = forward();
+		SpaceBody hit = aimed(f);
+		this.shot++;
+		this.shotAt = hit == null ? -1 : hit.id;
+		Vec3 muzzle = podAt().add(nose().scale(Math.max(3.0, this.size)));
+		if (this.make.guns) {
+			// one side of the fork, then the other
+			Vec3 side = f.cross(new Vec3(0.0, 1.0, 0.0));
+			muzzle = muzzle.add(side.lengthSqr() < 1.0E-4 ? Vec3.ZERO : side.normalize().scale(this.shot % 2 == 0 ? 0.6 : -0.6));
+		}
+		shoot(player, level, hit, muzzle, hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : hit.pos());
+	}
+
+	/** One of the guns on her deck, fired by {@code gunner} from {@code muzzle} the way they look (the one at the wheel has her forward guns). */
+	void gun(ServerPlayer gunner, ServerLevel level, Vec3 muzzle, Vec3 way) {
+		SpaceBody hit = aimed(way);
+		shoot(gunner, level, hit, muzzle, hit == null ? muzzle.add(way.scale(CANNON_RANGE)) : hit.pos());
+	}
+
+	/** What a gun laid along {@code f} would hit, or null. */
+	private @Nullable SpaceBody aimed(Vec3 f) {
+		Vec3 ship = shipPos();
 		SpaceBody hit = null;
 		double best = Double.MAX_VALUE;
 		for (SpaceBody b : this.bodies) {
-			if (b.kind != PodFlight.RAIDER || b.done) {
+			if (b.kind != PodFlight.RAIDER && b.kind != PodFlight.LINER && !hostile(b) || b.done) {
 				continue;
 			}
 			Vec3 rel = b.pos().subtract(ship);
@@ -1496,15 +1625,10 @@ public final class PodSpace {
 				hit = b;
 			}
 		}
-		this.shot++;
-		this.shotAt = hit == null ? -1 : hit.id;
-		Vec3 muzzle = podAt().add(nose().scale(3.0));
-		if (this.make.guns) {
-			// one side of the fork, then the other
-			Vec3 side = f.cross(new Vec3(0.0, 1.0, 0.0));
-			muzzle = muzzle.add(side.lengthSqr() < 1.0E-4 ? Vec3.ZERO : side.normalize().scale(this.shot % 2 == 0 ? 0.6 : -0.6));
-		}
-		Vec3 end = hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : hit.pos();
+		return hit;
+	}
+
+	private void shoot(ServerPlayer player, ServerLevel level, @Nullable SpaceBody hit, Vec3 muzzle, Vec3 end) {
 		MagicFx.beam(level, muzzle, end, 0.35F, CANNON_RGB, 4);
 		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8F, 1.4F);
 		if (hit != null) {
@@ -1512,7 +1636,15 @@ public final class PodSpace {
 			MagicFx.blast(level, end, 2.0F, CANNON_RGB);
 			if (hit.hp <= 0.0) {
 				SpaceField.FIELD.shotDown(level, hit);
-				PodLoot.raider(player, hit.chief);
+				if (hit.kind == PodFlight.LINER) {
+					SpaceField.FIELD.traffic.broken(level, hit, player);
+					notice(N_LINER_BROKEN, 0);
+				} else if (hit.kind == PodFlight.CUTTER) {
+					// (one more on the warrant)
+					ZFighterPatrol.shotOneDown(player);
+				} else {
+					PodLoot.raider(player, hit.chief);
+				}
 			}
 		}
 	}
@@ -1520,11 +1652,12 @@ public final class PodSpace {
 	// ---------------------------------------------------------------- the raiders
 
 	/** The band on this way: it comes when it comes, and then it's beaten or it has lost the ship. What they do is {@link SpaceField}'s. */
-	private void raiders() {
+	private void raiders(ServerPlayer player) {
 		Vec3 ship = shipPos();
 		if (!this.raidSpawned && this.band > 0 && this.flown >= this.raidAt * Math.max(LONG_WAY * 0.5, this.route)) {
 			band(ship, forward().scale(-RAID_BEHIND), this.band);
 			notice(N_RAIDERS, this.band);
+			SpaceField.FIELD.traffic.raided(this, player);
 		}
 		if (this.hunters.isEmpty()) {
 			return;

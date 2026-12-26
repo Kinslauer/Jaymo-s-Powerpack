@@ -37,10 +37,10 @@ public final class PodSpaceClient {
 	/** A rock's lumps: rings and segments round it, and how far its face rises and falls (share of its size). */
 	static final int ROCK_RINGS = 6, ROCK_SEGMENTS = 10;
 	static final float ROCK_LUMP = 0.32F;
-	/** How much bigger a raider's pod and a derelict are drawn than a pod you fly (they are seen far off). */
-	static final float RAIDER_SCALE = 2.6F, WRECK_SCALE = 2.4F;
-	/** A raider's red, a derelict's grey, a stripped one's darker grey. */
-	static final int RAIDER_TINT = 0xFFE0706A, WRECK_TINT = 0xFF9A9A9A, GUTTED_TINT = 0xFF5A5A5A;
+	/** How much bigger a derelict is drawn than a pod you fly (it is seen far off). */
+	static final float WRECK_SCALE = 2.4F;
+	/** A derelict's grey, a stripped one's darker grey. */
+	static final int WRECK_TINT = 0xFF9A9A9A, GUTTED_TINT = 0xFF5A5A5A;
 	/** A bolt of raider fire: its colour and size. */
 	static final int BOLT_RGB = 0xFF8A40;
 	static final float BOLT_SIZE = 1.2F;
@@ -61,7 +61,12 @@ public final class PodSpaceClient {
 		mc("calcite"), mc("blackstone")};
 	private static final Identifier IRON = mc("iron_block"), PANEL = mc("light_blue_stained_glass"), WHITE = mc("white_concrete"),
 		BONE = mc("bone_block_side");
-	private static final String[] RAIDER_PARTS = {"keel", "fin_l", "fin_r", "fin_b", "bell", "tank", "plate_f", "plate_r", "plate_b", "plate_l", "mast"};
+	/** Other people's ships ({@code SpaceFlyer#packed}'s looks): which pieces of their models are drawn, how many times life size, and their tints. */
+	private static final int CHIEF = 1, OUTRIDER = 2;
+	private static final float FLYER_SCALE = 2.6F;
+	private static final int CHIEF_TINT = 0xFFFFC890, OUTRIDER_TINT = 0xFFF0A070, PATROL_BOLT = 0x9FD0FF;
+	private static final String[] HUNTER_PARTS = {"hull", "glow"}, CUTTER_LIT_L = {"hull", "glow", "siren_l"}, CUTTER_LIT_R = {"hull", "glow", "siren_r"},
+		OUTRIDER_PARTS = {"keel", "fin_l", "fin_r", "fin_b", "bell", "tank", "plate_f", "plate_r", "plate_b", "plate_l", "mast", "canopy"};
 	private static final String[] WRECK_PARTS = {"keel", "fin_r", "bell", "plate_f", "plate_b", "gash_f", "gash_b"};
 
 	private PodSpaceClient() {
@@ -94,7 +99,6 @@ public final class PodSpaceClient {
 		PoseStack poseStack = context.poseStack();
 		SubmitNodeCollector collector = context.submitNodeCollector();
 		float time = minecraft.level.getGameTime() + partial;
-		Vec3 pod = new Vec3(state.x(), state.y(), state.z());
 		for (PodFlight.Obj o : state.objs()) {
 			PodFlight.Obj p = was.getOrDefault(o.id(), o);
 			Vec3 at = new Vec3(Mth.lerp(t, p.x(), o.x()), Mth.lerp(t, p.y(), o.y()), Mth.lerp(t, p.z(), o.z()));
@@ -121,16 +125,27 @@ public final class PodSpaceClient {
 					}
 				}
 				case PodFlight.RAIDER -> {
-					Vec3 face = pod.subtract(at);
-					float yaw = (float) Math.toDegrees(Math.atan2(-face.x, face.z));
-					pod(collector, poseStack, rel, RAIDER_PARTS, RAIDER_SCALE * (o.tag() == 1 ? 1.25F : 1.0F), RAIDER_TINT, yaw, 0.0F);
+					int look = o.tag() & 15;
+					if (look == OUTRIDER) {
+						flyer(collector, poseStack, rel, "dart", OUTRIDER_PARTS, FLYER_SCALE * 1.15F, OUTRIDER_TINT, o, p, t, time, 13.0F, -32.0F);
+					} else {
+						flyer(collector, poseStack, rel, "raider", HUNTER_PARTS, FLYER_SCALE * (look == CHIEF ? 1.3F : 1.0F), look == CHIEF ? CHIEF_TINT : 0xFFFFFFFF, o, p, t, time, 13.5F, -32.0F);
+					}
 				}
-				case PodFlight.BOLT -> bolt(collector, poseStack, rel);
+				case PodFlight.CUTTER -> {
+					boolean red = (int) (time / 5.0F) % 2 == 0;
+					flyer(collector, poseStack, rel, "cutter", red ? CUTTER_LIT_L : CUTTER_LIT_R, FLYER_SCALE, 0xFFFFFFFF, o, p, t, time, 13.0F, -33.0F);
+					lamp(collector, poseStack, rel.add(0.0, 3.4, 0.0), 1.1F, red ? 0xFF4038 : 0x4080FF);
+				}
+				case PodFlight.LINER -> liner(collector, poseStack, rel, o, p, time);
+				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
 				case PodFlight.PLACE -> {
 					if (o.r() > 0.0F) {
 						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
 							hideout(collector, poseStack, rel, o, time);
+						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DERELICT) {
+							derelict(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						} else {
 							stop(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						}
@@ -208,14 +223,48 @@ public final class PodSpaceClient {
 		poseStack.popPose();
 	}
 
+	/** A ship somebody else flies, nose and lean as it flies, its fire behind it; {@code up} and {@code back} are its engine's mouth (pixels). */
+	private static void flyer(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, String name, String[] parts, float scale, int tint, PodFlight.Obj o, PodFlight.Obj p,
+		float t, float time, float up, float back) {
+		ShipModels.Ship ship = ShipModels.of(name);
+		if (ship == null) {
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		poseStack.rotate(Axis.YP.rotationDegrees(-turn(p.tag(), o.tag(), 4, t)));
+		poseStack.rotate(Axis.XP.rotationDegrees(turn(p.tag(), o.tag(), 12, t)));
+		poseStack.rotate(Axis.ZP.rotationDegrees(-turn(p.tag(), o.tag(), 20, t)));
+		poseStack.scale(scale, scale, scale);
+		poseStack.translate(0.0F, -0.9F, 0.0F);
+		poseStack.pushPose();
+		poseStack.translate(0.0F, up / 16.0F, back / 16.0F);
+		ShipEngine.flame(collector, poseStack, 1.0F, time + o.id() * 7.0F);
+		poseStack.popPose();
+		poseStack.scale(-1.0F, -1.0F, 1.0F);
+		RenderType solid = RenderTypes.entityCutout(ship.texture());
+		for (String part : parts) {
+			ModelPart model = ship.part(part);
+			if (model != null) {
+				collector.submitModelPart(model, poseStack, part.equals("canopy") ? RenderTypes.entityTranslucent(ship.texture()) : solid, LIGHT, OverlayTexture.NO_OVERLAY, null, tint);
+			}
+		}
+		poseStack.popPose();
+	}
+
+	/** An angle out of two packed looks ({@code SpaceFlyer#packed}), between them (degrees). */
+	private static float turn(int was, int now, int shift, float t) {
+		return Mth.rotLerp(t, (was >> shift & 255) * 360.0F / 256.0F, (now >> shift & 255) * 360.0F / 256.0F);
+	}
+
 	// ---------------------------------------------------------------- bolts
 
-	/** A bolt of raider fire: a hot core in a glow, turned to the camera. */
-	private static void bolt(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel) {
+	/** A bolt of fire, the raiders' or the Patrol's: a hot core in a glow, turned to the camera. */
+	private static void bolt(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, int rgb) {
 		RenderType glow = RenderTypes.entityTranslucentEmissive(WHITE);
 		collector.submitCustomGeometry(poseStack, glow, (pose, buffer) -> {
-			billboard(buffer, pose, rel, BOLT_SIZE * 2.4F, 0x60 << 24 | BOLT_RGB);
-			billboard(buffer, pose, rel, BOLT_SIZE, 0xFF << 24 | 0xFFE0A0);
+			billboard(buffer, pose, rel, BOLT_SIZE * 2.4F, 0x60 << 24 | rgb);
+			billboard(buffer, pose, rel, BOLT_SIZE, 0xFF << 24 | (rgb == BOLT_RGB ? 0xFFE0A0 : 0xE0F4FF));
 		});
 	}
 
@@ -287,6 +336,43 @@ public final class PodSpaceClient {
 		}
 	}
 
+	/** The Solmeri's raid ship: a copper boiler and her decks slung under a hooped bag, four funnels, two great screws astern (nose along +z). */
+	private static final int CLOTH = 0xC9B58A, HOOP = 0x7A5230;
+	private static final Part[] LINER = {
+		part(-7.0, 6.0, -22.0, 14.0, 12.0, 44.0, CLOTH), part(-9.0, 8.0, -18.0, 18.0, 8.0, 36.0, CLOTH), part(-5.0, 18.0, -17.0, 10.0, 2.0, 34.0, CLOTH),
+		part(-5.0, 8.0, 22.0, 10.0, 8.0, 5.0, CLOTH), part(-5.0, 8.0, -27.0, 10.0, 8.0, 5.0, CLOTH), part(-2.0, 10.0, 27.0, 4.0, 4.0, 3.0, BRASS),
+		part(-9.4, 5.6, -13.0, 18.8, 12.8, 1.0, HOOP), part(-9.4, 5.6, -1.0, 18.8, 12.8, 1.0, HOOP), part(-9.4, 5.6, 11.0, 18.8, 12.8, 1.0, HOOP),
+		part(-0.6, 16.0, -30.0, 1.2, 9.0, 9.0, CLOTH), part(-12.0, 11.0, -30.0, 24.0, 1.0, 8.0, CLOTH),
+		part(-5.0, -8.0, -17.0, 10.0, 7.0, 34.0, COPPER), part(-6.0, -1.5, -18.0, 12.0, 1.0, 36.0, 0x6B4A2E), part(-3.5, -10.0, -14.0, 7.0, 2.0, 28.0, VERDIGRIS),
+		part(-3.5, -7.0, 17.0, 7.0, 5.5, 5.0, COPPER), part(-1.6, -6.0, 22.0, 3.2, 3.4, 4.0, BRASS), part(-4.0, -0.5, -15.0, 8.0, 4.0, 8.0, 0x8A5A2C),
+		part(-5.3, -8.3, -9.0, 10.6, 7.6, 1.0, BRASS), part(-5.3, -8.3, 3.0, 10.6, 7.6, 1.0, BRASS), part(-5.3, -8.3, 13.0, 10.6, 7.6, 1.0, BRASS),
+		part(-7.6, -3.0, 2.0, 1.8, 8.0, 1.8, DARK), part(5.8, -3.0, 2.0, 1.8, 8.0, 1.8, DARK), part(-7.6, -3.0, 7.0, 1.8, 8.0, 1.8, DARK), part(5.8, -3.0, 7.0, 1.8, 8.0, 1.8, DARK),
+		part(-5.5, -0.5, 14.0, 0.5, 7.0, 0.5, HOOP), part(5.0, -0.5, 14.0, 0.5, 7.0, 0.5, HOOP), part(-5.5, -0.5, -14.0, 0.5, 7.0, 0.5, HOOP), part(5.0, -0.5, -14.0, 0.5, 7.0, 0.5, HOOP),
+		part(-4.4, -7.6, -20.0, 2.6, 2.6, 3.0, DARK), part(1.8, -7.6, -20.0, 2.6, 2.6, 3.0, DARK)};
+	private static final Part[] SCREW = {part(-3.4, -0.4, 0.0, 6.8, 0.8, 0.4, BRASS), part(-0.4, -3.4, 0.0, 0.8, 6.8, 0.4, BRASS)};
+
+	private static void liner(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, PodFlight.Obj before, float time) {
+		double dx = o.x() - before.x(), dz = o.z() - before.z();
+		// (standing still for a moment, she keeps her head toward home)
+		Vec3 home = com.jaymospowers.power.zfighter.SpaceFlight.homeCentre();
+		boolean still = dx * dx + dz * dz < 1.0E-6;
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		poseStack.rotate(Axis.YP.rotation((float) Math.atan2(still ? home.x - o.x() : dx, still ? home.z - o.z() : dz)));
+		poseStack.scale(1.25F, 1.25F, 1.25F);
+		ship(collector, poseStack, LINER, 1.0F);
+		for (int side = -1; side <= 1; side += 2) {
+			poseStack.pushPose();
+			poseStack.translate(side * 3.1F, -6.3F, -20.4F);
+			poseStack.rotate(Axis.ZP.rotationDegrees(time * 14.0F * side));
+			ship(collector, poseStack, SCREW, 1.0F);
+			poseStack.popPose();
+		}
+		poseStack.popPose();
+		lamp(collector, poseStack, rel.add(0.0, -14.0, 0.0), 2.0F, 0xFF9040);
+		lamp(collector, poseStack, rel.add(0.0, 26.0, 0.0), 1.6F, 0xFF5030);
+	}
+
 	/** The raiders' hoard: crates and a strongbox lashed together, a red lamp on them. */
 	private static final Part[] HOARDED = {part(-2.0, -1.0, -2.0, 1.9, 2.0, 1.9, 0x8A5A2C), part(0.1, -1.0, -1.8, 2.0, 1.6, 2.0, 0x9A6A38), part(-1.0, -1.0, 0.2, 2.2, 2.2, 1.8, 0x74491F),
 		part(-0.6, 1.2, -0.8, 1.6, 1.0, 1.4, 0xD8B040), part(-2.2, -0.2, -0.2, 4.4, 0.25, 0.25, DARK)};
@@ -338,6 +424,23 @@ public final class PodSpaceClient {
 		// its lamps, warm, turned slowly through by the great clock
 		lamp(collector, poseStack, rel.add(0.0, 13.0, 0.0), 1.6F + 0.4F * Mth.sin(time * 0.1F), 0xFFD890);
 		lamp(collector, poseStack, rel.add(0.0, -8.0, 0.0), 1.2F, 0x9FE0C0);
+	}
+
+	/** The lost Wayfarer from too far off for her blocks to show: her hull, broken off forward, her cabin, bridge and engines, and the looters' pads. */
+	private static final Part[] DERELICT = {part(-4.5, -3.0, -12.0, 9.0, 3.0, 23.0, COPPER), part(-4.5, 0.0, -12.0, 9.0, 1.0, 23.0, 0xCFB03C), part(-3.5, 1.0, -11.0, 7.0, 4.0, 8.0, 0xE8E2D8),
+		part(-0.5, 5.0, -12.0, 1.0, 4.0, 4.0, 0xE8E2D8), part(-2.5, 1.0, 6.0, 5.0, 2.0, 5.0, 0x9CC8D8), part(4.5, -3.0, -12.0, 3.0, 3.0, 9.0, 0xE8E2D8), part(-7.5, -3.0, -10.0, 3.0, 2.0, 7.0, 0xE8E2D8),
+		part(0.5, -4.0, 16.0, 5.0, 3.0, 5.0, COPPER), part(5.0, 0.0, -2.5, 12.0, 1.0, 5.0, STEEL), part(-17.0, 0.0, -2.5, 12.0, 1.0, 5.0, STEEL),
+		part(16.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL), part(-25.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL)};
+
+	private static void derelict(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float time, double blocksTo) {
+		if (rel.length() > blocksTo) {
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y, rel.z);
+			ship(collector, poseStack, DERELICT, 1.0F);
+			poseStack.popPose();
+		}
+		// her engine still burns in her, faint and unsteady
+		lamp(collector, poseStack, rel.add(0.0, 3.0, -9.0), 1.0F + 0.5F * Mth.sin(time * 0.31F) * Mth.sin(time * 0.07F), 0xFFC060);
 	}
 
 	// ---------------------------------------------------------------- a Patrol post

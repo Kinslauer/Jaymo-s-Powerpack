@@ -52,15 +52,19 @@ public final class PodFlight {
 	public static final int F_DRINK = 4096, F_LANDING = 8192;
 	/** The fast gear is open; leaping; held in a raiders' snare ({@code ShipJump}). */
 	public static final int F_GEAR = 16384, F_LEAP = 32768, F_SNARED = 65536;
+	/** You're aboard a ship you walk about in, and not at its wheel: what is out there is drawn, but no cockpit. */
+	public static final int F_DECK = 131072;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
 	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds; a ring is where the nose must be kept to win out of a snare; a
 	 * place is one that stays put, {@link SpacePlaces}; a signal is something not yet seen for what it is; a hauler is one of a convoy). */
-	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10;
+	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10,
+		/** One of the Patrol's cutters; the Solmeri's raid ship ({@link SpaceTraffic}). */
+		CUTTER = 11, LINER = 12;
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
-	 * a tag (a rock: the world it broke from, plus one; a raider: 1 for the band's chief).
+	 * a tag (a rock: the world it broke from, plus one; a raider or a cutter: its look and how it flies, {@link SpaceFlyer#packed}; a bolt: 1 for the Patrol's).
 	 */
 	public record Obj(int id, int kind, float x, float y, float z, float r, float f, int tag) {
 	}
@@ -75,6 +79,11 @@ public final class PodFlight {
 	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float charge, int power, float x, float y, float z,
 		float yaw, float pitch, int from, int to, int charts, int notice, int noticeArg, int shot, int shotAt, int toolTarget, float toolProgress, float rel,
 		List<Obj> objs) implements CustomPacketPayload {
+		/** The same with other flags. */
+		State with(int flags) {
+			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, charge, power, x, y, z, yaw, pitch, from, to, charts, notice, noticeArg, shot, shotAt, toolTarget, toolProgress, rel, objs);
+		}
+
 		public static final Type<State> TYPE = new Type<>(JaymosPowers.id("pod_flight_state"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.phase);
