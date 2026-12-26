@@ -31244,3 +31244,15 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 ## 0.26.11 (2026-12-26): Shield-bearing monsters mind their shields in the new fighting (#4194)
 
 - With Powers' `armed_humanoids` or `zombie_swords` switch on, a monster with a shield still raises it between its strokes, and never in the middle of one. With both switches off nothing changes.
+
+## 0.26.12 (2026-12-26): class trees in the leveling window (#4197)
+
+- With Jaymo's Powers in the pack, your class and your second class are tabs of its leveling window (H > Powers > Leveling, the
+  inventory's side tab), beside your power. The tree inside is today's: the same perks in the same places, the same prices, the wheel
+  scrolls it, click a perk to see it and again (or Learn this, or Enter) to learn it.
+- You stand on the right with the picked perk's words under you; the class's level, the way to the next and the points to spend run along
+  the foot. Change path opens the Class page.
+- K's Class tab and a hint that names a class perk open the window too. No class: the tab is locked and says how to come by one.
+- Without Powers (or with an older one) K keeps its own class tab as it was.
+- Classes: `ClassLevelPage` (by reflection into Powers' `LevelPages`), `ClassTreeTab.tree` / `clickTree`, `SkillScreen.page`.
+- Built; not played.
