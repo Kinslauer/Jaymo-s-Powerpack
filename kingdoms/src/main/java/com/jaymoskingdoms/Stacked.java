@@ -36,6 +36,8 @@ public final class Stacked {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("customchunks");
 	private static boolean ready;
 	private static Method dimensionAt, stacksOf, bandOf, bandShift, bandMin, bandMax, enter, leave, bandGenerator, bandRandomState, bandHeight, bandStructures;
+	/** CustomChunks' {@code BandSpawning.spawning()}: the band whose mobs are being spawned now, or null if it can't be read. */
+	private static @Nullable Method spawningBand;
 	/** CustomChunks' own "searching this band" mark ({@code StackedChunkGenerator.SEARCHING}), or null if it can't be read. */
 	private static @Nullable ThreadLocal<Object> searching;
 
@@ -74,6 +76,11 @@ public final class Stacked {
 					searching = local;
 				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 					searching = null;
+				}
+				try {
+					spawningBand = Class.forName("codx.customchunks.BandSpawning").getMethod("spawning");
+				} catch (ReflectiveOperationException | LinkageError e) {
+					spawningBand = null;
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				dimensionAt = null;
@@ -266,6 +273,42 @@ public final class Stacked {
 	public static @Nullable Ground overworldBand(ServerLevel level) {
 		return BANDS.computeIfAbsent(level, l -> l.dimension() == Level.OVERWORLD && band(l.getServer(), Level.OVERWORLD) != null
 			? Optional.of(overworldGround(l)) : Optional.empty()).orElse(null);
+	}
+
+	/**
+	 * The Overworld's sea level in {@code level} (the first height above the sea's top block), in the level's own heights.
+	 * A stacked level's own {@code getSeaLevel} is its top band's, hundreds of blocks up in the sky, so anything that asks
+	 * it where the sea is looks for water there; this is the Overworld band's. An ordinary world gives the level's own.
+	 */
+	public static int seaLevel(ServerLevel level) {
+		Ground band = overworldBand(level);
+		if (band == null) {
+			return level.getSeaLevel();
+		}
+		// (the band's generator can still answer with the sea as it was before the higher sea: HighSea#top)
+		return Math.max(band.generator().getSeaLevel(), com.jaymoskingdoms.seas.HighSea.top()) + band.shift();
+	}
+
+	/**
+	 * The sea level a spawn rule should be told while CustomChunks spawns the mobs of one band of {@code level}: that band's
+	 * own; {@code given} (the level's answer) when no band is being spawned.
+	 */
+	public static int spawningSeaLevel(ServerLevel level, int given) {
+		if (!api() || spawningBand == null) {
+			return given;
+		}
+		try {
+			Object band = spawningBand.invoke(null);
+			if (band == null) {
+				return given;
+			}
+			if (band == band(level.getServer(), Level.OVERWORLD)) {
+				return seaLevel(level);
+			}
+			return ((ChunkGenerator) bandGenerator.invoke(band)).getSeaLevel() + read(band, bandShift, 0);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return given;
+		}
 	}
 
 	/**
