@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -302,7 +303,8 @@ public final class Incursion {
 			return;
 		}
 		boolean was = s.closing();
-		State now = s.at(Math.max(0.0, s.gap - PACE * EVERY));
+		// (the Farwatch may slow it, hold it, or wind it back)
+		State now = s.at(Math.clamp(s.gap - PACE * EVERY * FarwatchMeetings.pace(server, s.near(), EVERY) + FarwatchMeetings.woundBack(server, s.near()) * FAR, 0.0, FAR));
 		if (now.gap <= 0.0) {
 			if (Answer.holds(server, now)) {
 				// the empowered stopped it by themselves, at the last
@@ -315,6 +317,7 @@ public final class Incursion {
 		server.overworld().setAttached(STATE, now);
 		if (!was && now.closing()) {
 			toll(server, now.target, 1.0F);
+			FarwatchMeetings.closing(server);
 			tell(server, now);
 		} else if (server.getTickCount() % SYNC_EVERY == 0) {
 			tell(server, now);

@@ -1,0 +1,56 @@
+package com.jaymospowers.power.zfighter.farwatch;
+
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/** {@code /farwatch}, for operators: brings one of them, to try them out. */
+final class FarwatchCommand {
+	private FarwatchCommand() {
+	}
+
+	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("farwatch")
+			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.then(Commands.literal("beside").then(Commands.argument("who", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Farwatch.Who.values()).map(Farwatch.Who::key), b))
+				.executes(c -> beside(c.getSource(), StringArgumentType.getString(c, "who")))))
+			.then(Commands.literal("fall").then(Commands.argument("who", StringArgumentType.greedyString())
+				.executes(c -> fall(c.getSource(), StringArgumentType.getString(c, "who")))))
+			.then(Commands.literal("whole").executes(c -> {
+				Farwatch.set(c.getSource().getServer(), Farwatch.Roll.FULL);
+				c.getSource().sendSuccess(() -> Component.literal("All fourteen of the Farwatch are alive again."), true);
+				return 1;
+			})));
+	}
+
+	private static int beside(CommandSourceStack source, String who) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		Farwatch.Who one = Farwatch.Who.byKey(who);
+		if (one == null || player.level().dimension() != SpaceFlight.DEEP_SPACE || !FarwatchMeetings.join(player, one)) {
+			source.sendFailure(Component.literal("Be out in deep space, and name one who's alive and not about already (they need MCA)."));
+			return 0;
+		}
+		return 1;
+	}
+
+	private static int fall(CommandSourceStack source, String names) {
+		List<String> there = Arrays.stream(names.split("[ ,]+")).filter(n -> Farwatch.Who.byKey(n) != null).distinct().toList();
+		if (there.isEmpty() || !Incursion.falling(source.getServer())) {
+			source.sendFailure(Component.literal("Nothing is falling, or none of those is one of them."));
+			return 0;
+		}
+		FarwatchMeetings.come(source.getServer(), there);
+		source.sendSuccess(() -> Component.literal("At the falling world: " + String.join(", ", there)), true);
+		return there.size();
+	}
+}

@@ -168,6 +168,11 @@ public final class Blows {
 		}
 	}
 
+	/** One of the Farwatch hits it (farwatch.FarwatchMeetings): a push. */
+	public static void lend(MinecraftServer server, float weight) {
+		push(server, null, weight);
+	}
+
 	static void crack(MinecraftServer server, @Nullable ServerPlayer by, float weight) {
 		Incursion.State state = Incursion.state(server);
 		if (!state.on() || weight <= 0.0F) {
