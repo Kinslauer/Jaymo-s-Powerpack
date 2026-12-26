@@ -29,3 +29,4 @@ Leave `pr:` empty until the last part's PR: the sync files a task as done once i
 - 2026-12-26 06:27 Implemented Powers & Kingdoms fixes (shared walkIn, ordered fighter/striking, cached MethodHandles, core-backed BetterCombatBridge, HollowCaptains/McaMeleeSwingMixin/MeleeAttackGoalMixin/BladeClash) and wrote comprehensive PeopleFightTests; running targeted gametests.
 - 2026-12-26 06:57 gemini-cr8-npcs-3's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-26 07:23 Merged latest origin/master (0c86275387, Powers 0.38.79 / Kingdoms 0.26.14). Running final full Powers + Kingdoms builds and full runGametest suites before pushing and opening PR.
+- 2026-12-26 07:33 Part 3 complete and pushed on gemini/cr8-npcs-3 (head 6a7866d4ee); opened PR #4212 to master. Powers 282/282, Kingdoms 248/248, 60-person mean whole-tick 9.64ms on vs 11.40ms off, pr_checks passed (42 files), 184/184 mixin JSONs valid. Not merged; ready for review.
