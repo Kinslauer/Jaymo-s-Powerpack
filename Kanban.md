@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 14:46). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 14:47). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · open
 
 
 ## Being built
@@ -32,6 +31,7 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
+- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
 
 
