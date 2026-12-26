@@ -31136,3 +31136,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 
 - Someone with your own face and name can live in one of our towns, for a Vile soul from the Wroth. Made by `WrothSoul.twin`, moved by Jaymo's Powers
   when they come for you. Built; not played.
+
+## 0.26.0 (2026-12-26): a world's own against the Wroth (#4180)
+
+- People who stand up for a world the Wroth has come to take, with that world's blood where it has one (`WrothFolk.defender`). Moved by Jaymo's
+  Powers. Built; not played.
