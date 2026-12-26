@@ -251,15 +251,20 @@ public final class MohkneeGang {
 		made.addTag(TAG);
 		made.setAttached(Crooks.CROOK, true);
 		made.setPersistenceRequired();
-		if (made instanceof VillagerEntityMCA v) {
-			List<String> kosode = v.getGenetics().getGender() == Gender.FEMALE ? Uniforms.BLOSSOM_WOMEN : Uniforms.BLOSSOM_MEN;
-			v.setClothes(kosode.get(level.getRandom().nextInt(kosode.size())));
-			v.setClothingLocked(true);
-		}
+		kosode(level, made);
 		Outfits.ronin(made, DyeColor.RED);
 		arm(level, made);
 		LOADED.add(made);
 		return made;
+	}
+
+	/** {@code villager}, one of MCA's, in a kosode of the blossom land's, and kept in it. */
+	static void kosode(ServerLevel level, Villager villager) {
+		if (villager instanceof VillagerEntityMCA v) {
+			List<String> kosode = v.getGenetics().getGender() == Gender.FEMALE ? Uniforms.BLOSSOM_WOMEN : Uniforms.BLOSSOM_MEN;
+			v.setClothes(kosode.get(level.getRandom().nextInt(kosode.size())));
+			v.setClothingLocked(true);
+		}
 	}
 
 	/** Their stars and bombs, in their pockets. */

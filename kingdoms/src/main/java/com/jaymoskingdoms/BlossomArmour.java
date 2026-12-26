@@ -35,7 +35,8 @@ import org.jspecify.annotations.Nullable;
  * theblackchimera's worn pieces. His Chimera's Knights (blossom_armour.json, tools/chimera_armour.py): Mohknee's lamellar,
  * road clothes and standards, one chest item carrying the whole suit and its moving skirt. His Epic Knights
  * (eastern_armour.json, tools/chimera_eastern.py): the samurai's and the ashigaru's armour with its own leggings, the steppe's,
- * the Saracens' and the mountain pattern, and the helms, coats and cloaks the Java Epic Knights hasn't got. What a piece is
+ * the Saracens' and the mountain pattern, and the helms, coats and cloaks the Java Epic Knights hasn't got. His road folk's own clothes (road_armour.json,
+ * tools/chimera_folk.py): the bandits' rags. What a piece is
  * made of is the name of its equipment asset, and Jaymo's Powers' smithing anvil reads that: {@code blossom_steel} takes
  * folded steel, {@code knights_steel} steel, {@code knights_iron} iron. Cloth is sewn by a tailor ({@link TailorWear}).
  */
@@ -72,6 +73,7 @@ public final class BlossomArmour {
 	static void register(List<Item> all) {
 		register("/blossom_armour.json", all);
 		register("/eastern_armour.json", all);
+		register("/road_armour.json", all);
 	}
 
 	private static void register(String catalogue, List<Item> all) {

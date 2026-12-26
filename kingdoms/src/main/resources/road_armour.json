@@ -1,0 +1,26 @@
+{
+  "road_rags_earth": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "road_rags_indigo": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "road_rags_indigo_scarf": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "road_rags_moss": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "road_rags_earth_scarf": {
+    "model": "road_clothes",
+    "kind": "robes"
+  },
+  "road_rags_ash": {
+    "model": "road_clothes",
+    "kind": "robes"
+  }
+}
