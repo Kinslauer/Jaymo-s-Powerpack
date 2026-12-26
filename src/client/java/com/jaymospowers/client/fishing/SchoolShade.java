@@ -129,7 +129,7 @@ final class SchoolShade {
 		Vec3 eye = minecraft.player.getEyePosition();
 		List<Entity> loose = new ArrayList<>();
 		for (Entity e : level.entitiesForRendering()) {
-			if (FishMind.lives(e) && e.isInWater() && e.distanceToSqr(eye) < SEEN * SEEN) {
+			if (FishMind.lives(e) && !(e instanceof com.jaymospowers.fishing.CloudFish) && e.isInWater() && e.distanceToSqr(eye) < SEEN * SEEN) {
 				loose.add(e);
 			}
 		}
