@@ -30,7 +30,7 @@ public final class Sailing {
 	public static Item COG_KIT, FRIGATE_KIT, SMACK_KIT, GALLEY_KIT;
 	/** The Tinkerer's star engine and its bells ({@link StarShips}). */
 	public static Block STAR_ENGINE, STAR_BELL, STAR_GUN, ESCAPE_HATCH;
-	public static Item STAR_ENGINE_ITEM, STAR_BELL_ITEM, STAR_GUN_ITEM, ESCAPE_HATCH_ITEM;
+	public static Item STAR_ENGINE_ITEM, STAR_BELL_ITEM, STAR_GUN_ITEM, ESCAPE_HATCH_ITEM, WAYFARER_PLANS;
 	/** (medieval picks) A bomb hatch for a balloon's deck. */
 	public static Item BOMB_HATCH_ITEM;
 
@@ -78,6 +78,8 @@ public final class Sailing {
 		ESCAPE_HATCH_ITEM = blockItem("escape_hatch", ESCAPE_HATCH);
 		StarShips.register();
 		StarGuns.register();
+		WAYFARER_PLANS = item("wayfarer_plans", StarDesigns.PlansItem::new, new Item.Properties().stacksTo(1));
+		StarDesigns.register();
 		HELM_ITEM = blockItem("ship_helm", HELM);
 		SAIL_ITEM = blockItem("sail", SAIL);
 		OAR_ITEM = blockItem("oar", OAR);
@@ -126,6 +128,7 @@ public final class Sailing {
 			output.insertAfter(STAR_ENGINE_ITEM, STAR_BELL_ITEM);
 			output.insertAfter(STAR_BELL_ITEM, STAR_GUN_ITEM);
 			output.insertAfter(STAR_GUN_ITEM, ESCAPE_HATCH_ITEM);
+			output.insertAfter(ESCAPE_HATCH_ITEM, WAYFARER_PLANS);
 		});
 		Figureheads.register();
 		ShipNet.register();

@@ -64,6 +64,12 @@ public final class StarEngineBlock extends Block implements DeckUse {
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (stack.is(Sailing.WAYFARER_PLANS)) {
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer by) {
+				StarDesigns.raise(server, pos, by);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (StarShips.worth(stack) <= 0) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}

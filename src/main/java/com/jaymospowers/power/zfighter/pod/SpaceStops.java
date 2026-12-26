@@ -1,10 +1,15 @@
 package com.jaymospowers.power.zfighter.pod;
 
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * The trade stops ({@link SpacePlaces.Kind#STOP}): stations of the Tinkerer's, built of blocks out in deep space itself, where a
  * ship really stands on a pad and you really walk about, with air and weight of their own ({@link SpaceDecks}). A round hall under
  * a glass roof with three counters in it, and three gangways out to three landing pads. Each is raised the first time a ship
- * comes near, and what players do to it stays done.
+ * comes near, and what players do to it stays done. The lost Wayfarer ({@link SpacePlaces.Kind#DERELICT}) is another, with two pads the
+ * looters have laid out to her.
  * <p>
  * Calling ahead (looking at it and pressing the autopilot key) gets a free pad lit for you; the autopilot sets down on it by itself.
  * By hand, slow beside the stop and hold sneak. The counters are the vanilla trade screen: fuel and stages, pod parts, and one that
@@ -55,7 +61,11 @@ public final class SpaceStops {
 	/** How many of each trade before it's out of stock (each time the counter is opened it is full again, as the Patrol's is). */
 	private static final int STOCK = 12;
 	/** Which way each pad lies. */
-	private static final Direction[] ARMS = {Direction.NORTH, Direction.EAST, Direction.WEST};
+	private static final Direction[] ARMS = {Direction.NORTH, Direction.EAST, Direction.WEST}, SIDES = {Direction.EAST, Direction.WEST};
+	/** The lost Wayfarer's deck reaches this far out to where the gangways looters have laid to her begin. */
+	private static final int HER_SIDE = 5;
+	/** On deep space: the wrecks that have been put out, a bit for each place (what is taken out of one is gone for good). */
+	private static final AttachmentType<Integer> WRECKED = AttachmentRegistry.create(JaymosPowers.id("space_wrecks_raised"), b -> b.persistent(Codec.INT));
 	/** The light over a pad kept for somebody. */
 	private static final int GUIDE_RGB = 0x9FE0C0;
 
@@ -104,7 +114,7 @@ public final class SpaceStops {
 			return false;
 		}
 		for (SpacePlaces.Place place : SpacePlaces.ALL) {
-			if (place.kind() != SpacePlaces.Kind.STOP) {
+			if (!place.decked()) {
 				continue;
 			}
 			Vec3 off = entity.position().subtract(Vec3.atCenterOf(centre(place)));
@@ -119,14 +129,18 @@ public final class SpaceStops {
 
 	/** Pad {@code i}'s middle: the block a pod stands in. */
 	static BlockPos pad(SpacePlaces.Place stop, int i) {
-		return centre(stop).relative(ARMS[i], PAD_OFF).above();
+		return centre(stop).relative(arms(stop)[i], PAD_OFF).above();
+	}
+
+	private static Direction[] arms(SpacePlaces.Place stop) {
+		return stop.kind() == SpacePlaces.Kind.DERELICT ? SIDES : ARMS;
 	}
 
 	/** A pad with nothing standing on it, the nearest {@code from} (any pad, when they are all taken). */
 	static int freePad(ServerLevel space, SpacePlaces.Place stop, Vec3 from) {
 		int found = 0;
 		double best = Double.MAX_VALUE;
-		for (int i = 0; i < ARMS.length; i++) {
+		for (int i = 0; i < arms(stop).length; i++) {
 			BlockPos pad = pad(stop, i);
 			double d = from.distanceTo(Vec3.atCenterOf(pad)) + (space.getEntitiesOfClass(PodEntity.class, new AABB(pad).inflate(TAKEN), pod -> true).isEmpty() ? 0.0 : 1.0E5);
 			if (d < best) {
@@ -176,13 +190,24 @@ public final class SpaceStops {
 				space.getChunk(x, z);
 			}
 		}
+		if (stop.kind() == SpacePlaces.Kind.DERELICT) {
+			int bit = 1 << SpacePlaces.ALL.indexOf(stop), put = space.getAttachedOrElse(WRECKED, 0);
+			if ((put & bit) == 0) {
+				space.setAttached(WRECKED, put | bit);
+				for (Direction side : SIDES) {
+					arm(space, c, side, HER_SIDE);
+				}
+				KingdomsCompat.call("sailing.StarDesigns", "wreck", new Class<?>[] {ServerLevel.class, BlockPos.class}, null, space, c);
+			}
+			return;
+		}
 		// (its keystone, under the middle of the hall, says it has been built)
 		if (space.getBlockState(c.below(4)).is(Blocks.LODESTONE)) {
 			return;
 		}
 		BlockState copper = Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState(), green = Blocks.CUT_COPPER.waxed().weathered().defaultBlockState(),
-			plank = Blocks.SPRUCE_PLANKS.defaultBlockState(), iron = Blocks.POLISHED_ANDESITE.defaultBlockState(), dark = Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
-			bars = Blocks.IRON_BARS.defaultBlockState(), glass = Blocks.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE).defaultBlockState(), brass = Blocks.GOLD_BLOCK.defaultBlockState(),
+			plank = Blocks.SPRUCE_PLANKS.defaultBlockState(), dark = Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
+			glass = Blocks.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE).defaultBlockState(), brass = Blocks.GOLD_BLOCK.defaultBlockState(),
 			log = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
 		// the hull under the hall, drawn in to a point, and the keystone
 		for (int d = 1; d <= 6; d++) {
@@ -233,46 +258,7 @@ public final class SpaceStops {
 		set(space, c.offset(0, WALLS + 2, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 		// the gangways and the pads
 		for (Direction arm : ARMS) {
-			Direction side = arm.getClockWise();
-			for (int out = HALL - 1; out < PAD_OFF - PAD; out++) {
-				for (int w = -2; w <= 2; w++) {
-					BlockPos at = c.relative(arm, out).relative(side, w);
-					set(space, at, Math.abs(w) == 2 ? copper : iron);
-					if (Math.abs(w) < 2 || out >= HALL) {
-						set(space, at.above(), Math.abs(w) == 2 ? bars : Blocks.AIR.defaultBlockState());
-					}
-					for (int y = 2; y <= 3; y++) {
-						if (Math.abs(w) < 2) {
-							set(space, at.above(y), Blocks.AIR.defaultBlockState());
-						}
-					}
-				}
-			}
-			BlockPos pad = c.relative(arm, PAD_OFF);
-			for (int x = -PAD; x <= PAD; x++) {
-				for (int z = -PAD; z <= PAD; z++) {
-					int edge = Math.max(Math.abs(x), Math.abs(z));
-					if (Math.abs(x) + Math.abs(z) > PAD * 2 - 1) {
-						continue;
-					}
-					set(space, pad.offset(x, 0, z), edge == PAD ? copper : edge == 2 && (x == 0 || z == 0) ? brass : iron);
-					set(space, pad.offset(x, -1, z), edge < PAD ? dark : green);
-					BlockPos rail = pad.offset(x, 1, z);
-					boolean way = new BlockPos(x, 0, z).relative(arm).distManhattan(BlockPos.ZERO) < Math.abs(x) + Math.abs(z);
-					if (edge == PAD && !(way && Math.abs(side.getAxis() == Direction.Axis.X ? x : z) <= 1)) {
-						set(space, rail, bars);
-					}
-				}
-			}
-			for (int[] at : LAMPS) {
-				set(space, pad.offset(at[0], 0, at[1]), lamp(false));
-			}
-			// two lamp posts where the gangway meets it
-			for (int w : new int[] {-2, 2}) {
-				BlockPos post = c.relative(arm, PAD_OFF - PAD - 1).relative(side, w);
-				set(space, post.above(), Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
-				set(space, post.above(2), Blocks.LANTERN.defaultBlockState());
-			}
+			arm(space, c, arm, HALL - 1);
 		}
 		// the counters, each with what it deals in behind it
 		for (int i = 0; i < 3; i++) {
@@ -291,6 +277,53 @@ public final class SpaceStops {
 		for (int w : new int[] {-1, 1}) {
 			set(space, c.offset(5 * w, 1, -4), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, w > 0 ? Direction.EAST : Direction.WEST));
 			set(space, c.offset(4 * w, 1, -5), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+		}
+	}
+
+	/** A gangway out {@code arm} from {@code from} blocks off {@code c}, and a landing pad at the end of it. */
+	private static void arm(ServerLevel space, BlockPos c, Direction arm, int from) {
+		BlockState copper = Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState(), green = Blocks.CUT_COPPER.waxed().weathered().defaultBlockState(),
+			iron = Blocks.POLISHED_ANDESITE.defaultBlockState(), dark = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), bars = Blocks.IRON_BARS.defaultBlockState(),
+			brass = Blocks.GOLD_BLOCK.defaultBlockState();
+		Direction side = arm.getClockWise();
+		for (int out = from; out < PAD_OFF - PAD; out++) {
+			for (int w = -2; w <= 2; w++) {
+				BlockPos at = c.relative(arm, out).relative(side, w);
+				set(space, at, Math.abs(w) == 2 ? copper : iron);
+				if (Math.abs(w) < 2 || out > from) {
+					set(space, at.above(), Math.abs(w) == 2 ? bars : Blocks.AIR.defaultBlockState());
+				}
+				for (int y = 2; y <= 3; y++) {
+					if (Math.abs(w) < 2) {
+						set(space, at.above(y), Blocks.AIR.defaultBlockState());
+					}
+				}
+			}
+		}
+		BlockPos pad = c.relative(arm, PAD_OFF);
+		for (int x = -PAD; x <= PAD; x++) {
+			for (int z = -PAD; z <= PAD; z++) {
+				int edge = Math.max(Math.abs(x), Math.abs(z));
+				if (Math.abs(x) + Math.abs(z) > PAD * 2 - 1) {
+					continue;
+				}
+				set(space, pad.offset(x, 0, z), edge == PAD ? copper : edge == 2 && (x == 0 || z == 0) ? brass : iron);
+				set(space, pad.offset(x, -1, z), edge < PAD ? dark : green);
+				BlockPos rail = pad.offset(x, 1, z);
+				boolean way = new BlockPos(x, 0, z).relative(arm).distManhattan(BlockPos.ZERO) < Math.abs(x) + Math.abs(z);
+				if (edge == PAD && !(way && Math.abs(side.getAxis() == Direction.Axis.X ? x : z) <= 1)) {
+					set(space, rail, bars);
+				}
+			}
+		}
+		for (int[] at : LAMPS) {
+			set(space, pad.offset(at[0], 0, at[1]), lamp(false));
+		}
+		// two lamp posts where the gangway meets it
+		for (int w : new int[] {-2, 2}) {
+			BlockPos post = c.relative(arm, PAD_OFF - PAD - 1).relative(side, w);
+			set(space, post.above(), Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
+			set(space, post.above(2), Blocks.LANTERN.defaultBlockState());
 		}
 	}
 
@@ -342,6 +375,11 @@ public final class SpaceStops {
 				list.add(sells(PodPost.cost(PodModules.Kind.HOLD) + 2, new ItemStack(PodModules.item(PodModules.Kind.HOLD))));
 				list.add(sells(PodPost.cost(PodModules.Kind.MINING_BEAM) + 4, new ItemStack(PodModules.item(PodModules.Kind.MINING_BEAM))));
 				list.add(sells(PodPost.cost(PodModules.Kind.KI_CANNON) + 6, new ItemStack(PodModules.item(PodModules.Kind.KI_CANNON))));
+				// (for a ship of blocks: Kingdoms')
+				kingdoms(list, 48, "star_engine");
+				kingdoms(list, 16, "wayfarer_plans");
+				kingdoms(list, 10, "star_gun");
+				kingdoms(list, 8, "escape_hatch");
 			}
 			default -> {
 				title = "goods";
@@ -360,6 +398,11 @@ public final class SpaceStops {
 		offers.addAll(list);
 		player.level().playSound(null, at, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.1F);
 		new PodPost.Counter(offers, at).openTradingScreen(player, Component.translatable("screen.jaymospowers.space_stop." + title), 1);
+	}
+
+	private static void kingdoms(List<MerchantOffer> list, int emeralds, String item) {
+		net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", item))
+			.ifPresent(found -> list.add(sells(emeralds, new ItemStack(found))));
 	}
 
 	private static MerchantOffer sells(int emeralds, ItemStack gives) {
