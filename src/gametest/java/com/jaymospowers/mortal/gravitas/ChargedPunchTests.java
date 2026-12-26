@@ -123,4 +123,38 @@ public final class ChargedPunchTests {
 			helper.succeed();
 		});
 	}
+
+	/** Held on with the whole arm gold: the trench, everyone in it struck, a chest in its way left standing. */
+	@GameTest(maxTicks = 140, padding = 16)
+	public void theSeacarverTearsATrench(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.BEDROCK);
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+			}
+		}
+		helper.setBlock(new BlockPos(4, 1, 6), Blocks.CHEST);
+		final Mob user = husk(helper, 1.0, 0.0F), foe = husk(helper, 5.0, 180.0F);
+		user.snapTo(user.getX(), user.getY() + 1.0, user.getZ(), 0.0F, 0.0F);
+		foe.snapTo(foe.getX(), foe.getY() + 1.0, foe.getZ(), 180.0F, 0.0F);
+		ChargedPunch.testCarver = true;
+		ChargedPunch.start(helper.getLevel(), user, 1.0F, ChargedPunch.CARVES);
+		final double off = foe.getZ() - user.getZ();
+		helper.runAfterDelay(ChargedPunch.CARVES + 3, () -> {
+			check(helper, foe.getZ() - user.getZ() < off - 0.5, "the air should have dragged them in: %s off, %s before", foe.getZ() - user.getZ(), off);
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
+			check(helper, user.getAttached(ChargedPunch.WIND).stage() == 2, "as the Seacarver");
+			ChargedPunch.testCarver = false;
+		});
+		helper.runAfterDelay(ChargedPunch.CARVES + 25, () -> {
+			check(helper, lost(foe) > 55.0F, "it takes %s", lost(foe));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 4));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 4));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(1, 1, 4));
+			helper.assertBlockPresent(Blocks.CHEST, new BlockPos(4, 1, 6));
+			check(helper, GravitasActs.waiting(user, GravitasMove.SONIC_PUNCH) > 100L, "and it waits longer after");
+			foe.discard();
+			helper.succeed();
+		});
+	}
 }

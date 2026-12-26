@@ -187,9 +187,9 @@ public final class GravitasActs {
 		return went;
 	}
 
-	/** {@code move} can't be thrown again until its wait is over, from now (a charged punch is Sonic Punch's key and its wait). */
-	static void spent(LivingEntity user, GravitasMove move) {
-		LIVE.computeIfAbsent(user, u -> new Live()).ready[move.ordinal()] = user.level().getGameTime() + move.wait;
+	/** {@code move} can't be thrown again for {@code wait} ticks (a charged punch is Sonic Punch's key and takes up its wait). */
+	static void spent(LivingEntity user, GravitasMove move, int wait) {
+		LIVE.computeIfAbsent(user, u -> new Live()).ready[move.ordinal()] = user.level().getGameTime() + wait;
 	}
 
 	/** {@code user} let go of {@code move}'s key: a held move finishes. */
@@ -754,8 +754,8 @@ public final class GravitasActs {
 		return user instanceof ServerPlayer || level.getGameRules().get(GameRules.MOB_GRIEFING);
 	}
 
-	/** Breaks the block at {@code pos} if it may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
-	static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+	/** Whether the block at {@code pos} may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
+	static boolean canBreak(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
 		BlockState state = level.getBlockState(pos);
 		if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.getCollisionShape(level, pos).isEmpty()) {
 			return false;
@@ -764,9 +764,15 @@ public final class GravitasActs {
 		if (hard < 0.0F || hard > HARDEST * strength && !SoftBreak.soft(state)) {
 			return false;
 		}
-		if (user instanceof ServerPlayer player && !BreakCheck.mayBreak(player, level, pos, state)) {
+		return !(user instanceof ServerPlayer player) || BreakCheck.mayBreak(player, level, pos, state);
+	}
+
+	/** Breaks the block at {@code pos} if it may go ({@link #canBreak}). */
+	static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+		if (!canBreak(level, user, pos, strength)) {
 			return false;
 		}
+		BlockState state = level.getBlockState(pos);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.1);
 		return level.destroyBlock(pos, level.getRandom().nextFloat() < 0.25F, user);
 	}

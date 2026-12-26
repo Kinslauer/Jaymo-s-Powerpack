@@ -319,8 +319,9 @@ public final class GravitasKit {
 		if (!charged && !GravitasActs.use(level, player, GravitasMove.SONIC_PUNCH, strength(player, GravitasMove.SONIC_PUNCH))) {
 			return;
 		}
-		player.sendOverlayMessage((charged ? Component.translatable("gravitas.jaymospowers.charged_punch") : name(GravitasMove.SONIC_PUNCH).copy())
-			.withStyle(ChatFormatting.GOLD));
+		ChargedPunch.Wind wind = player.getAttached(ChargedPunch.WIND);
+		player.sendOverlayMessage((!charged ? name(GravitasMove.SONIC_PUNCH).copy() : wind != null && wind.stage() == 2 ? Component.translatable("gravitas.jaymospowers.seacarver")
+			: Component.translatable("gravitas.jaymospowers.charged_punch")).withStyle(ChatFormatting.GOLD));
 		used(player, pace, level.getGameTime());
 	}
 
