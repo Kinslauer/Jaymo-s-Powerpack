@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 01:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
 - [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
+- [ ] #4186 Four-stroke strings and the Within rack (Powers, 2026-12-26)
 - [ ] #4185 The Solmeri take up polearms, javelins and rocks (Powers, Kingdoms, 2026-12-26)
 - [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
 - [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
@@ -88,8 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4111 Talking to someone with nothing to say but goodbye no longer crashes the game (Kingdoms, 2026-12-25)
 - [ ] #4108 the auto-updating Prism pack gets Immersive Aircraft and Immersive Machinery (Powers, Kingdoms, 2026-12-24)
 - [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4105 Every symbiote host swings and fights on the tendrils (Powers, 2026-12-24)
-- …and 1618 older ones.
+- …and 1619 older ones.
 
 ## Health
 
