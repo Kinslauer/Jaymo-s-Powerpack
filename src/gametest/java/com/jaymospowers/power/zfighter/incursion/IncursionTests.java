@@ -57,11 +57,14 @@ public final class IncursionTests {
 
 	@GameTest
 	public void hasACityToComeDownOn(final GameTestHelper helper) {
-		final net.minecraft.server.level.ServerLevel level = helper.getLevel().getServer().getLevel(Landing.WORLD);
-		check(helper, level != null, "the falling world should have a dimension");
+		// (the test server has only its Overworld, so the city is raised there, far off from the other tests)
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
 		for (final int side : new int[] {0, Landing.APART}) {
-			level.getChunk(Landing.APART, side);
-			level.getChunk(Landing.APART + 2, side + 1);
+			for (final int[] chunk : new int[][] {{0, 0}, {2, 1}}) {
+				final int x = Landing.APART + chunk[0], z = side + chunk[1];
+				level.getChunk(x, z);
+				new FallingWorldFeature().place(level, level.getChunkSource().getGenerator(), level.getRandom(), new net.minecraft.core.BlockPos(x * 16, 0, z * 16));
+			}
 			final net.minecraft.core.BlockPos heart = Landing.heart(Landing.APART, side);
 			check(helper, !level.getBlockState(heart.atY(Landing.FLOOR)).isAir(), "there should be ground under the heart at %s", heart);
 			check(helper, level.getBlockState(heart).isAir(), "nothing should stand where the heart goes, at %s", heart);
