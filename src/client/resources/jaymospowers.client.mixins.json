@@ -127,11 +127,7 @@
 		"MeditateAvatarRendererMixin",
 		"MeditateModelFeatureRendererMixin",
 		"TendAvatarRendererMixin",
-<<<<<<< HEAD
-		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "MobSwingRendererMixin", "SwingInputMixin", "SwingItemInHandLayerMixin",
-=======
-		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "SwingInputMixin", "RaisedJavelinItemInHandLayerMixin", "SwingItemInHandLayerMixin",
->>>>>>> origin/master
+		"TendModelFeatureRendererMixin", "SwingAvatarRendererMixin", "MobSwingRendererMixin", "SwingInputMixin", "RaisedJavelinItemInHandLayerMixin", "SwingItemInHandLayerMixin",
 		"DismemberLivingEntityRendererMixin",
 		"DismemberModelFeatureRendererMixin",
 		"DismemberGeoEntityRendererMixin",
