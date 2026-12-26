@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 17:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 17:26). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,7 +15,7 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · 💻 Odysseus · #4254 · claimed
 
 
 ## In review
@@ -45,7 +45,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 - [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
-- [x] [[Inbox/Done/ck-5-places|ck-5-places]]
+- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 
 
 %% kanban:settings
