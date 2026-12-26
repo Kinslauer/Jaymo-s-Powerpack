@@ -74,11 +74,13 @@ public final class Wroth {
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register(WrothLand::onLoad);
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
+		WrothHolds.init();
 		ServerEntityEvents.ENTITY_LOAD.register(Wroth::loaded);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STALE.clear();
 			GROUND.clear();
 			WrothLand.clear();
+			WrothHolds.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> WrothCommand.register(dispatcher));
 	}
@@ -87,6 +89,7 @@ public final class Wroth {
 		List.copyOf(STALE).forEach(Entity::discard);
 		STALE.clear();
 		WrothLand.tick(server);
+		WrothHolds.tick(server);
 	}
 
 	public static @Nullable ServerLevel level(MinecraftServer server) {
@@ -125,7 +128,14 @@ public final class Wroth {
 	// ---------------------------------------------------------------- everything goes for everything
 
 	private static void loaded(Entity entity, ServerLevel level) {
-		if (level.dimension() != LEVEL || entity.entityTags().contains(FOLK)) {
+		if (level.dimension() != LEVEL) {
+			return;
+		}
+		if (entity.entityTags().contains(FOLK)) {
+			// (one left standing when the world was last saved: the hold has them, and puts them out again)
+			if (WrothHolds.id(entity) != null && !WrothHolds.about(entity)) {
+				STALE.add(entity);
+			}
 			return;
 		}
 		if (entity instanceof AbstractVillager || entity instanceof AbstractGolem) {

@@ -56,7 +56,10 @@ final class WrothLand {
 	}
 
 	static void onLoad(ServerLevel level, LevelChunk chunk, boolean generated) {
-		if (level.dimension() == Wroth.LEVEL && !chunk.getAttachedOrElse(BURNT, false) && QUEUED.add(chunk.getPos())) {
+		if (level.dimension() != Wroth.LEVEL) {
+			return;
+		}
+		if (!chunk.getAttachedOrElse(BURNT, false) && QUEUED.add(chunk.getPos())) {
 			QUEUE.add(chunk.getPos());
 		}
 	}
@@ -75,6 +78,7 @@ final class WrothLand {
 			QUEUED.remove(pos);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
 			if (chunk != null && !chunk.getAttachedOrElse(BURNT, false)) {
+				WrothHolds.found(level, chunk);
 				burn(level, chunk, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
 				Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).get(BIOME).orElse(null);
 				if (biome != null) {

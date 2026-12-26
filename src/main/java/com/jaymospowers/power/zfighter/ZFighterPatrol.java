@@ -858,7 +858,15 @@ public final class ZFighterPatrol {
 	 * ki} if they throw it. Whatever else they can do is their gift's own business.
 	 */
 	public static void champion(ServerLevel level, PathfinderMob mob, LivingEntity foe, float damage, boolean ki) {
-		int top = BRAWL_RANKS.length - 1;
+		brawl(level, mob, foe, damage, BRAWL_RANKS.length - 1);
+		if (ki && !ZFighterStrings.rushing(mob)) {
+			ZFighterNpcKi.decide(level, mob, foe, damage, PATROL_KI_COLOR);
+		}
+	}
+
+	/** {@code mob} closes on {@code foe} and fights it with fists or what's in their hand, as well as a patrolman of {@code rank} (0-4) would. */
+	public static void brawl(ServerLevel level, PathfinderMob mob, LivingEntity foe, float damage, int rank) {
+		int top = Math.clamp(rank, 0, BRAWL_RANKS.length - 1);
 		mob.setTarget(foe);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 		Brawl.tick(level, mob, foe, Brawl.Profile.gifted(BRAWL_RANKS[top], mob), ZFighterStrings.engaged(mob) || mob.distanceTo(foe) <= REACH,
@@ -874,9 +882,6 @@ public final class ZFighterPatrol {
 			mob.getNavigation().stop();
 		}
 		ZFighterStrings.engage(level, mob, foe, ZFighterStrings.Cfg.patrol(damage, top));
-		if (ki) {
-			ZFighterNpcKi.decide(level, mob, foe, damage, PATROL_KI_COLOR);
-		}
 	}
 
 	/** The nearest of {@code from} within {@code range} of him, or null. */
