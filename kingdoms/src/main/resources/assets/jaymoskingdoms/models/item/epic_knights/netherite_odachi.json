@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/netherite_odachi"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        55
+      ],
+      "translation": [
+        0,
+        11.791,
+        -0.874
+      ],
+      "scale": [
+        1.875,
+        1.875,
+        0.9375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        0,
+        11.791,
+        -0.874
+      ],
+      "scale": [
+        1.875,
+        1.875,
+        0.9375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        9.147,
+        3.295
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        0.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        9.147,
+        3.295
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        0.75
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.5
+      ]
+    }
+  }
+}

@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Dege (2026-12-13): "firing a musket in a city for example should alert guards and scare villagers, same with loud monster
- * noises or crashing block noises". A loud noise ({@link #loud}) sends the villagers who hear it running and hiding, as a blast
+ * noises or crashing block noises". A loud noise ({@link #loud}) sends the villagers who can see where it came from (Andy,
+ * 2026-12-25) running and hiding, as a blast
  * does ({@link Frights#blast}; guards, archers, soldiers and anyone fighting stand their ground, {@link BlastFright#standsGround}),
  * and brings the guards who hear it over to see ({@link Footsteps#heard}, a realm's and MCA's own). The loud noises:
  * <ul>

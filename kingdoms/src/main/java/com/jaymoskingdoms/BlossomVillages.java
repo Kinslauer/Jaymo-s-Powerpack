@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import com.jaymoskingdoms.seas.Mohknee;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -416,6 +417,12 @@ public final class BlossomVillages {
 			}
 		}
 		WalledTowns.front(server, id, gate);
+		// (ck-3) it is of one of the two clans: its own realm, or sworn to the nearer
+		BlossomClans.join(level, Factions.get(server, id));
+		BlossomClans.Clan clan = BlossomClans.of(server, Factions.get(server, id));
+		if (clan != null) {
+			BlossomClans.standards(level, bell, clan);
+		}
 		JaymosKingdoms.LOGGER.info("A Blossom town, {}, rose at {}; its keep's throne at {}", kingdom.name(), bell, keep.throne());
 		return Factions.get(server, id);
 	}
@@ -445,6 +452,10 @@ public final class BlossomVillages {
 			bell, KingdomEvents.claim(server, bell, Villages.CLAIM_RADIUS));
 		Factions.put(server, village);
 		int id = village.id();
+		// (ck-3) it swears to the nearest of the clans' realms, if any stands yet (else when one does: BlossomClans)
+		if (Mohknee.on(level, bell)) {
+			BlossomClans.swear(level, village);
+		}
 		// what's drawn the same every time, then what's drawn from the village's own kit
 		place(level, Blossom.shrine(), SHRINE, bell, gate, null);
 		place(level, Blossom.torii(), TORII, bell, gate, null);
@@ -665,7 +676,7 @@ public final class BlossomVillages {
 
 	/**
 	 * With MCA: every settlement among the cherry trees arms its MCA guards its own way. One in {@link #SWORN_ONE_IN}
-	 * is a sworn man in the ronin harness, in its colour; the rest are the levy, in straw hats with spears.
+	 * is a sworn man, half of them in the ronin harness in its colour and half in a samurai's armour in the lacquer nearest it; the rest are the levy, in straw hats with spears.
 	 */
 	private static void dressGuards(ServerLevel level) {
 		if (!McaCompat.LOADED) {
@@ -677,10 +688,19 @@ public final class BlossomVillages {
 				continue;
 			}
 			DyeColor colour = f.styleColor(server);
+			BlossomClans.Clan clan = BlossomClans.of(server, f);
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(GUARD_RANGE),
 				v -> v.isAlive() && !v.isBaby() && McaCompat.isGuard(v))) {
-				if (sworn(v)) {
-					if (!Outfits.wearsRonin(v)) {
+				if (clan != null) {
+					// (ck-3) a clan's men in its lacquer, by rank
+					BlossomClans.dress(v, clan);
+				} else if (sworn(v)) {
+					if (EasternWear.wearsSamurai(v) || Outfits.wearsRonin(v)) {
+						continue;
+					}
+					if (EasternWear.wears(v.getUUID().hashCode())) {
+						EasternWear.dress(v, colour);
+					} else {
 						Outfits.ronin(v, colour);
 					}
 				} else if (!v.getItemBySlot(EquipmentSlot.HEAD).is(com.jaymoskingdoms.blossomland.BlossomDress.STRAW_HAT)) {

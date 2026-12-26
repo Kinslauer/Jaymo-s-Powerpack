@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:stone_tool_materials",
+    "B": "jaymoskingdoms:stone_katana_blade",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "  M",
+    " B ",
+    "S  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:stone_katana"
+  }
+}

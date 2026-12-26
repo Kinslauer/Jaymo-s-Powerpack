@@ -101,6 +101,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Disguise.register();
 		// 0.7.250: Blossom villages rising among the cherry trees, and the Blossom land's guards in the ronin harness
 		BlossomVillages.register();
+		BlossomClans.register();
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
@@ -514,7 +515,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-25) each player's story, and what folk say of it in passing
 		PlayerStory.register();
 		StoryRemarks.register();
+		PassingLines.register();
 		RopeMarks.register();
+		TakenHome.register();
+		CampRaids.register();
+		CampRaidEnds.register();
+		RaidNotices.register();
 		WoreTheRope.register();
 		OwnWord.register();
 		RaisedHands.register();
@@ -2014,6 +2020,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		RisenLooks.register();
 		// and the bodies some of them rose in (the Gravebound, the Starveling, the Fallen Soldier), with their eggs
 		RisenBodies.register();
+		BoneBodies.register();
 		// the Awakening picks: the Warding Hush (the Lantern Warden's, and a scroll) and Rot (the Ash Whisperer's)
 		HushWard.register();
 		// chat, toasts and advancement lines wait till a joining player can see the world

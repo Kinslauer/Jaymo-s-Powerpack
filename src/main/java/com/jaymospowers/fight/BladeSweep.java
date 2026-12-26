@@ -300,6 +300,7 @@ final class BladeSweep {
 
 	private static void bodies(Swing swing, Vec3[][] edges, int k) {
 		Vec3[] from = edges[k - 1], to = edges[k];
+		Dodge.wouldHave(swing, from, to);
 		LivingEntity owner = swing.owner;
 		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(0.5);
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
@@ -328,8 +329,12 @@ final class BladeSweep {
 
 	/** The part of {@code target} the edge's sweep from {@code from} to {@code to} lands on (its torso for a plain box), or null for a miss. */
 	static @Nullable Integer struckPart(LivingEntity target, Vec3[] from, Vec3[] to) {
-		List<LimbBoxes.Box> boxes = LimbBoxes.of(target);
-		AABB plain = target.getBoundingBox().inflate(0.05);
+		return struckPart(LimbBoxes.of(target), target.getBoundingBox(), from, to);
+	}
+
+	/** The same for a body laid out as {@code boxes}, or with none, filling {@code whole}. */
+	static @Nullable Integer struckPart(List<LimbBoxes.Box> boxes, AABB whole, Vec3[] from, Vec3[] to) {
+		AABB plain = whole.inflate(0.05);
 		double best = Double.MAX_VALUE;
 		Integer part = null;
 		for (int j = 0; j <= EDGE_POINTS; j++) {
@@ -426,6 +431,7 @@ final class BladeSweep {
 		Vec3[] axes = {right, new Vec3(0.0, 1.0, 0.0), forward};
 		double[] half = {BOX_WIDTH * 0.5, BOX_HEIGHT * 0.5, BOX_LENGTH * 0.5};
 		AABB area = new AABB(center, center).inflate(BOX_LENGTH);
+		Dodge.wouldHave(swing, center, axes, half);
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
 			Vec3 offset = target.getBoundingBox().getCenter().subtract(owner.getEyePosition());
 			boolean inside = LimbBoxes.applies(target) ? LimbBoxes.overlaps(target, center, axes, half)
@@ -443,7 +449,7 @@ final class BladeSweep {
 		}
 	}
 
-	private static boolean boxOverlaps(AABB box, Vec3 center, Vec3[] axes, double[] half) {
+	static boolean boxOverlaps(AABB box, Vec3 center, Vec3[] axes, double[] half) {
 		LimbBoxes.Box plain = new LimbBoxes.Box(LimbBoxes.TORSO, box.getCenter(),
 			new Vec3[] {new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1)},
 			new double[] {box.getXsize() * 0.5, box.getYsize() * 0.5, box.getZsize() * 0.5});

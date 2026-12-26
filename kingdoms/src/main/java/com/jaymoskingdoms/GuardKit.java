@@ -119,6 +119,9 @@ public final class GuardKit {
 		PREVIEW_USED.merge(what, count, Integer::sum);
 	}
 
+	/** Cloth worn as armour: a guard's is paid for in wool. */
+	private static final net.minecraft.tags.TagKey<Item> CLOTH_WEAR = net.minecraft.tags.TagKey.create(Registries.ITEM,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "cloth_armor"));
 	/** Who: a rank of the troop ladder, an archer, a gunner. */
 	static final int MIL = 1, SOL = 2, KN = 4, VET = 8, LEAD = 16, ARCH = 32, GUN = 64;
 	/** The kinds of settlement. */
@@ -262,6 +265,11 @@ public final class GuardKit {
 	/** From {@code McaEquipmentMixin}: {@code villager} is one of a settlement's guards, so their kit is this class's. */
 	public static boolean handles(LivingEntity villager) {
 		return serves(villager) != null;
+	}
+
+	/** {@code e} is a settlement's archer, a folk one or one of MCA's by trade. */
+	static boolean archer(LivingEntity e) {
+		return role(e) == Folk.ARCHER;
 	}
 
 	/** {@link Folk#GUARD} or {@link Folk#ARCHER} (MCA's own guards by their trade), or -1. */
@@ -891,6 +899,20 @@ public final class GuardKit {
 	private static List<Option> armour(Ctx c, int i, ItemStack given) {
 		List<Option> out = new ArrayList<>();
 		ArmorType type = TYPES[i];
+		// the eastern lands' own (theblackchimera's), for the half of their men who wear it
+		// (ck-3) every man of a Blossom clan, its spearmen among the sworn in a samurai's armour and its kensei faced
+		BlossomClans.Clan clan = c.land() == Climate.CHERRY ? BlossomClans.of(c.level().getServer(), c.f()) : null;
+		if (!c.templar() && !c.is(GUN) && (clan != null || EasternWear.wears(c.mobHash()))) {
+			boolean levy = c.is(MIL | ARCH), knight = c.is(KN | VET | LEAD) || clan != null && c.is(SOL);
+			ItemStack eastern = EasternWear.piece(c.land(), i, levy, knight, c.is(LEAD), clan != null && c.is(VET), c.field(), c.mobHash());
+			if (eastern.is(CLOTH_WEAR)) {
+				add(out, eastern, WOOL, MAIL_INGOTS[i], CLOTH_CHEST);
+			} else if (knight) {
+				add(out, eastern, IRON, INGOTS[i], ARMORY_PRICE[i]);
+			} else {
+				add(out, eastern, IRON, MAIL_INGOTS[i], MAIL_PRICE[i]);
+			}
+		}
 		// whole sets: the Templars', the gunners' harness, the land's champions', the villages' settler gear
 		// (Andy: "only melee guards should get this plate, its too heavy for gunners or archers")
 		if (c.is(SOL | KN | VET | LEAD) && c.templar()) {
@@ -1292,6 +1314,15 @@ public final class GuardKit {
 				return out;
 			}
 		}
+		// (ck-3) a Blossom clan's men carry its own arms first: the levy and the spearmen the yari, the swordsmen the katana,
+		// a kensei the odachi or the katana, a captain the tachi
+		String eastern = clanArm(c);
+		if (eastern != null) {
+			if (c.steel() && c.is(SOL | KN | VET | LEAD)) {
+				add(out, plain(given, EasternArms.stack("steel_" + eastern)), STEEL, WEAPON_INGOTS[0], IRON_WEAPON[0] + STEEL_EXTRA);
+			}
+			add(out, plain(given, EasternArms.stack("iron_" + eastern)), IRON, WEAPON_INGOTS[0], IRON_WEAPON[0]);
+		}
 		// (Andy 2026-12-16, j1) the catalogue by rank, leaning to their armour and (j14) their realm's school; about 7 in 10 on their
 		// rank's favourites ({@link Arsenal})
 		Arsenal.Arm arm = arm(c, m, lean);
@@ -1331,6 +1362,20 @@ public final class GuardKit {
 		add(out, plain(given, iron[old]), IRON, WEAPON_INGOTS[old], IRON_WEAPON[old]);
 		add(out, plain(given, copper[old]), COPPER, WEAPON_INGOTS[old], COPPER_WEAPON[old]);
 		return out;
+	}
+
+	/** The eastern arm ({@link EasternArms}, after its metal) a Blossom clan gives {@code c}'s guard by rank, or null. */
+	private static @Nullable String clanArm(Ctx c) {
+		if (c.land() != Climate.CHERRY || BlossomClans.of(c.level().getServer(), c.f()) == null) {
+			return null;
+		}
+		if (c.is(LEAD)) {
+			return "tachi";
+		}
+		if (c.is(VET)) {
+			return Math.floorMod(c.mobHash() >>> 3, 2L) == 0 ? "odachi" : "katana";
+		}
+		return c.is(KN) ? "katana" : c.is(MIL | SOL) ? "yari" : null;
 	}
 
 	/** {@code c}'s guard's pick from the catalogue, by rank (j1). */

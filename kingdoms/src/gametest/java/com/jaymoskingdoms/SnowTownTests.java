@@ -146,10 +146,15 @@ public final class SnowTownTests {
 		snow(helper, 2);
 		final Villager child = child(helper, 3.5, 3.5);
 		final Method packed = kitchen("SnowHooks").getMethod("snowUnder", ServerLevel.class, BlockPos.class);
-		helper.runAfterDelay(20, () -> check(helper, SnowYards.lieDown(helper.getLevel(), child, helper.getLevel().getGameTime()), "they lie down"));
+		// (they may take a few steps of their own first)
+		final Vec3[] spot = {child.position()};
+		helper.runAfterDelay(20, () -> {
+			spot[0] = child.position();
+			check(helper, SnowYards.lieDown(helper.getLevel(), child, helper.getLevel().getGameTime()), "they lie down");
+		});
 		helper.runAfterDelay(60, () -> {
 			check(helper, SnowYards.lying(child) && child.getPose() == Pose.SLEEPING, "on their back (%s)", child.getPose());
-			check(helper, child.position().distanceTo(helper.absoluteVec(new Vec3(3.5, child.getY(), 3.5)).with(Direction.Axis.Y, child.getY())) < 1.5, "where they lay down");
+			check(helper, child.position().with(Direction.Axis.Y, spot[0].y).distanceTo(spot[0]) < 1.5, "where they lay down (%s, not %s)", child.position(), spot[0]);
 		});
 		helper.runAfterDelay(200, step(helper, () -> {
 			check(helper, !SnowYards.lying(child) && child.getPose() != Pose.SLEEPING, "up again (%s)", child.getPose());

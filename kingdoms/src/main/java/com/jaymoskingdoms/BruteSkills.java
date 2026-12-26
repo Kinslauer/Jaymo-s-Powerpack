@@ -414,7 +414,7 @@ public final class BruteSkills {
 	 * The execution: as a finisher ends ({@code Finishers}' killing beat), the head first if {@code brute} holds something that cuts
 	 * and has learned Executioner, then the death, credited to {@code brute} ({@code Downed.execute}). Without Powers, a killing blow.
 	 */
-	private static void execute(ServerLevel level, ServerPlayer brute, LivingEntity target) {
+	static void execute(ServerLevel level, ServerPlayer brute, LivingEntity target) {
 		ItemStack held = brute.getMainHandItem();
 		boolean cuts = held.is(Forms.AXES) || held.is(Forms.BLADES) || held.is(ItemTags.SWORDS);
 		boolean headsman = cuts && (brute.isCreative() || Skills.rank(brute, Skills.Perk.EXECUTIONER) > 0);

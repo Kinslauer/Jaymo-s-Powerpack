@@ -44,6 +44,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * (0.7.449) "Accuse them of theft" ({@link com.jaymoskingdoms.Crooks#ACCUSE_ANSWER}) shows only after you've found you were robbed.
  * (0.7.555) On one of Powers' Z Fighter characters ({@link com.jaymoskingdoms.ZFighterFolk#keeps}) only their own menu, training,
  * a chat (and for a pilot or patrolman a joke and a story).
+ * (Andy 2026-12-25) "I was taken" ({@link com.jaymoskingdoms.TakenHome#ANSWER}) shows only where you've an escape to tell.
  * (0.7.20) To a foreigner ({@link Languages}) a menu offers only what needs no words ({@link Languages#simpleDialogue}).
  */
 @Mixin(Question.class)
@@ -72,6 +73,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !Rulers.is(villager) && !Audiences.canAsk(villager)) {
 			// (0.7.138) only a ruler holds court; (0.7.184) a guard takes you to them
 			cir.getReturnValue().remove(Rulers.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TakenHome.offered(player, villager)) {
+			// (Andy 2026-12-25) "I was taken" only to a guard, ruler or lord at home with an escape still to tell
+			cir.getReturnValue().remove(com.jaymoskingdoms.TakenHome.ANSWER);
 		}
 		if ("main".equals(name) && com.jaymoskingdoms.Withholding.refused(player, villager)) {
 			// (Andy's refusal picks n2) they've said no today: not asked again by mistake, only pressed

@@ -30881,3 +30881,222 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - **Dying with it** takes the gold away for good (Andy's row): the plates, the flight and the moves, with a line saying so. A new life (a child lived on as) is born whole.
 - New: `Scourge`, `client/ScourgeClient`, lang part `scourge.json`, items `solmeri_blood_sample` and `scourge_concentrate`, three textures from Viltrumite, recipe `scourge_concentrate`. Changed: `Gravitas#left` (bare while failing), `GravitasPlayers` (`strip`, `failed`, no take-off while failing, no new gold once burnt).
 - Brewing is data: `recipe/brewing/` (potion, splash and lingering, with gunpowder and dragon's breath). Not played.
+
+## 0.25.72 (2026-12-25): the grave knight's plate, altar and icons have their own art (#4133)
+
+- Grave plate is a harness of dark iron: a skull-faced helm under a crown of spikes, spiked pauldrons, a skull at the breast, a
+  ragged tabard and half cape. Its three finishes change more than the colour: blood grows blades along the shoulders and
+  forearms, frost a crown of ice and icicles, plague swellings, a mask and flasks at the belt. The eyes show in the finish's
+  colour. Icons, worn layers and raised pieces.
+- The grave altar is a slab on a pier on a plinth, with a violet sigil on top and a lit rune on each side; the carving stone
+  is a slab on a foot with a blade's groove, a mallet and a chisel on it. Their outlines to stand on and point at are unchanged.
+- New icons for the ten grave knight skills.
+- Drawn by `tools/rpg_art/grave.py`; `tools/gen_grave_knight_art.py` is gone.
+- Built; not played.
+
+## 0.25.73 (2026-12-25): the 72 element staves and wands have their own art (#4133)
+
+- Each of the nine elements has a head of its own on its staff: water a wave curled round a pearl, fire a flame in a brazier,
+  earth a mossy boulder held by roots, air a hoop hung with feathers, lightning a spark between copper prongs, ice a cluster of
+  crystals, restoration a small sun, death a crowned skull with lit eyes, blood a red stone between bat's wings.
+- Wands have a lesser one: a drop, an ember, a sprouting clod, a feather, a crooked bolt, an icicle, a star, a bone claw, a small
+  winged stone.
+- They are 3D in the hand and a picture everywhere else, and the stones, flames and sparks glow in the dark. The shaft tells the
+  make: wood bound in rope, iron in leather, steel in violet leather, netherite in gold; the metal ones have a collar and a shoe.
+- Drawn by `tools/rpg_art/staves.py`; `tools/gen_element_arts.py` keeps their recipes.
+- Built; not played.
+
+## 0.25.74 (2026-12-25): the nine element robes have their own art (#4134)
+
+- The hood, robe, trousers and shoes of each element are cut alike (a deep hood, wide sleeves, a shoulder cape, long skirts) and
+  told apart by cloth, trim and what they carry: water a fin and a pearl, earth moss and leaves, air a long scarf and feathers,
+  fire tongues of flame, ice icicles and fur, lightning pointed shoulders and rods, restoration a sun behind the head and a stole,
+  death a beast's skull, ribs and a ragged cape, blood a tall collar, horns and a cape cut like a wing.
+- Icons, worn layers and raised pieces, drawn by `tools/rpg_art/robes.py`; `tools/gen_seven_arts.py` keeps their recipes and
+  tags, and `tools/gen_force_art.py` is gone.
+- Built; not played.
+
+## 0.25.75 (2026-12-25): the element arts' icons and scrolls, the earth golem and the stone ring have their own art (#4135)
+
+- Every element art has its own skill bar icon that shows what it does: 63 of them, from the tidal wave to the vine hook. The
+  Hunter's four are redrawn to match.
+- Every art's scroll is an open sheet between two rods capped in the element's colour, with the art's sign inked on it, so no two
+  scrolls look alike.
+- The earth golem is packed earth and roots with amber light in its eyes and breast, with boulders for shoulders, fists and feet, a
+  hump of turf and a sapling on its head, in place of a tinted iron golem.
+- The stone ring's wall is rough stones bedded in earth, in place of packed mud.
+- Drawn by `tools/rpg_art/spells.py`, `golem.py` and `rig.py`; `gen_element_arts.py`, `gen_seven_arts.py` and
+  `gen_sorcery_picks.py` keep their data, and `gen_hunter_ways.py` is gone.
+- Built; not played.
+
+## 0.25.76 (2026-12-25): each summoned spirit has a body of its own (#4136)
+
+- The seven spirits a Sorcerer calls were all a tinted vex. Now the fire spirit is a flame with a coal in its breast, the frost
+  wraith a hooded robe with claws of ice, the storm hawk a hawk of cloud and spark, the dawn wisp a small sun in a turning ring, the
+  grave shade a ragged shadow with a lantern, the blood fiend a horned imp with a bat's wings, and the wild sprite a winged flower.
+- Each hovers in its own way and has a movement for its work: the hawk stoops, the fiend rakes, the wisp's ring flares.
+- How they fight, how long they stay and how big a target they are is unchanged.
+- Models, skins and movements by `tools/rpg_art/spirits.py`.
+- Built; not played.
+
+## 0.25.77 (2026-12-25): talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (#4152)
+
+- **Simple replies first**: on the root talk ring the first two rows are always a plain yes (Thank you, Yes, Nod)
+  and a plain no in red, worded for what the NPC just said (a gift, a warning, a question, a greeting, weather, a
+  rebuff, or anything else). Yes is +1 heart once a day unless they're cold to you; no is -1, or -2 from a proud or
+  hotheaded NPC. They answer in their own tone (gentle, sharp, timid, odd, child, cold). The root page shows 7 rows.
+- **Gifts**: a line handing you something ("Here, I knitted this", "take this", blanket notices) is read as a gift,
+  not as a remark about you, so you get "Thank them" instead of "What do you mean?".
+- **Say that again?**: last row of the Reply part and of NPC question screens. They repeat their last line; asked
+  again inside 30 s, a sharp or cold NPC sighs it ("*sighs* I said: ..."). Nothing is lost on the question screen.
+- **Refusals in red** on NPC question screens (refuse, decline, deny, reject, never).
+- **Talks not cut by fright**: an NPC hiding, wary or frightened no longer ends the talk (the tax collector's question
+  stays open), a question waiting holds the talk still, and danger that breaks talk must be in sight of you or them.
+- Classes: Replies (GIFT, YES/NO, AGAIN), TalkFirst, TalkList, TreeWheel, McaDialogueBoxMixin, TalkScreen,
+  RefusalHints, Conversations; lang parts/talk-simple-replies.json.
+- Built; not played.
+
+## 0.25.78 (2026-12-25): Townsfolk react only to danger they could see or hear (#4146)
+
+- Andy (12-25, a cellar of townsfolk "Running scared" and "busy (hiding)" with nothing in sight): "they need to keep a realistic sightline to react to". New `Sightlines`: seen = nothing solid between their eyes and it; heard = only as much as the walls and ground between let through (`SoundRay`, the walls monsters already hear by).
+- **Monsters**: one hunting someone near them no longer counts as seen through the ground; unseen, only if the fight is heard there (`Emergencies.dangerous`, so `Panics.watching`, talk refusals and approaches too).
+- **Loud noises** (Andy's pick: only noises they can also see the source of): blasts, gunshots, monster roars and crashes (`Frights.blast`, `Uproar`), door pounding, a camp's racket and a minotaur's roar send running only those who can see where the noise comes from (`Sightlines.seesSource`). Guards still come over to see by hearing.
+- **Word of an attack**: the passed-on cry and the town bell (`Frights.hear`) reach only those who hear them through what's between; a wither scatters only those who see or hear it.
+- **Bloodshed panic**: a zone sends into hiding only those within 24 who see the spot or hear it (`Panics.aware`, looked at again every 3 s); only people's bodies count, once one of the townsfolk has seen them (beasts' and monsters' carcasses never), and the downed once seen.
+- **Bell runner**: rings only for a monster he can see; folk who hear the bell go home or away from the monster (they were sent to the monster's spot).
+- **Swinging a weapon in town** scares only those who see it (`ArmedFright`).
+- Built; not played. Cause in the clip unproven (Deck server log not read).
+
+## 0.25.79 (2026-12-25): Telling home you were taken (camp raids, part 1) (#4153)
+
+- Andy (2026-12-25): "getting captured and escaping/ returning to your village or kingdom should allow you to tell them what happened and allow you the chance to lead a raid on the camp." All his picks on the suggestion; this is the telling, being believed and the answer. The muster, march and fight come next.
+- **What you saw**: getting loose of a camp's chains (picked, slipped, cut, broken, a key, the lead dropped or cut, a pearl out) remembers the camp, its chief or captain, how many of the band were about it, who was still in chains and their families. Broken out by others there's nothing to tell. Every kind of camp counts; cellars and crypts don't. Worth telling for ten days, or until the camp falls (`TakenHome`).
+- **Home** is the realm you're sworn to, anywhere friendly or better with you, and anywhere your MCA family lives. The first guard there who sees you hails you ("Where've you been?"). You can also tell any guard, ruler or lord yourself with the new hail **Tell what happened** (Know), or **I was taken** on the talk screen. In a village with no guards of its own, any grown villager hears you out.
+- **Your account** names the camp, which way and how far it lies, how many you counted and who's still in chains. Friendly or better believe you. Neutral want proof: **Look at me** (rope marks showing, or badly hurt), **Ask** one who got out with you standing by, or **Name their chief**. Hostile laugh you off. Not home: they believe you and send nobody, and point you to the notice board or a tavern.
+- **Believed**: a guard takes you to the ruler (as an audience does, by day). Standing before the ruler, they hear it and answer by temper: one man for every two of the band you counted (4 to 10, 6 with no count), a warlord 3 more, a paranoid ruler half, a realm at war half, old news (over 3 days) half, never more guards than are round the seat. A tyrant or reveller asks 3 silver a man or a favour owed. A purist won't send men for one not of his blood. A village raises a levy (half its grown people round its seat, up to 6) and sends word to its overlord.
+- What they'll send is kept for the muster (`TakenHome.OFFER`), and the camp shows on the journal's map with how the telling stands.
+- **Home again**: one of your MCA family comes to you, glad you're back, with hearts over them. Kin of those still in chains beg you when you pass. Someone near the telling talks of it.
+- While the escape is fresh (ten days, camp standing) a guard's "Which camp?" from the escaped-prisoner story picks stays quiet for that camp: the telling and the answer come through this instead. Older escapes still get the question and the march.
+- New: `TakenHome`, lang part `taken-home.json`, MCA main answer `jaymoskingdoms_taken_home`, `Hails.Act#TELL_TAKEN`. Changed: `StoryHard` (`free`, `vanish`), `Hails`, `Journal`, MCA answer/dialogue mixins, `WoreTheRope` (leaves a fresh escape to this). Not played.
+
+## 0.25.80 (2026-12-25): Fewer skeletons wear quivers; those that do never run out of arrows (#4155)
+
+- Andy (12-25): "less skeletons should spawn with quivers, those that do have unlimited arrows, all else keep up to 16 or whatever they pick up". Goes for skeletons, strays, bogged and parched.
+- **Quivers**: 1 bow skeleton in 4 wears one (`MobAmmo.QUIVER_ONE_IN`, was all of them), picked as it spawns and kept; one with no bow never does. Existing skeletons are picked as they load.
+- **With one**: it never runs out until the quiver is broken off its back or emptied by a player who has it down. What it shoots can't be picked up, so it isn't an arrow farm.
+- **Without**: it starts with 8 to 16 arrows (was 6 to 12), and takes every arrow it finds when short, whole stacks too. Out of arrows it still fights with what's in its hands and goes looking for more.
+- Only a skeleton wearing a quiver drops one, and only its back can be hit there.
+- Built; not played. Classes: MobAmmo, QuiverLayer; game tests: SkeletonArrowsTests.
+
+## 0.25.81 (2026-12-25): Leading a raid on the camp that held you (camp raids, part 2) (#4157)
+
+- Andy's camp raid picks (2026-12-25), the raid itself: what a realm says it will send (part 1) now comes out and goes (`CampRaids`).
+- **The muster**: the realm's men come out to its front gate over the hour, about one every 3 seconds, its captain first (32 blocks out from the seat, the way its front faces). A village's levy answers as a call to arms does (`CallToArms.raise`), its kit and orders included. A village's overlord sends 4 of its own. Up to 4 **volunteers** come forward from round you: kin of those still in that camp's chains, your MCA family, and friends at 50 hearts or more. Your company and hires come as always.
+- **The plan**: the captain asks how you'll go at them: **storm it at dawn**, **a quiet raid by night** (they hold low till your signal: a wave or a shout of Help), **free the captives first**, or **parley**. No plan picked: a dawn storm.
+- **Setting out**: the Go quick order, or walk off from the gate (40 blocks). They follow you and take your orders like the levy. With you gone or down, their captain takes them straight on to the camp.
+- **The march**: anyone of the camp who's awake and sees the column within 40 blocks (half that for a quiet raid at night) blows the horn. Set on by the camp, they go in whatever the plan.
+- **At the camp** (56 blocks out): a storm waits for first light, a quiet raid for your signal (or Go).
+- **Free the captives first**: two of the men (the nearest to you) slip in with you, crouched at your heels, and free each captive they get to; the rest wait till the camp's horn goes (or your signal, or Go). In the fight those two keep at the chains.
+- **Parley**: the captain walks up and offers coin for the captives, and the chief's temper decides. A hothead or a spiteful one won't sell; a proud one only if he's outnumbered two to one. The rest name a price: 4 emeralds' worth a head, twice that from a greedy one, half from a kindhearted or timid one, and half again when he's outnumbered. The captain calls it out; talk to him to pay it (from your purse, in the camp's coin) or to go in. Paid, the captives are let go and the camp is left standing. Waited on two minutes, the chief calls it off and it's a fight.
+- **The fight**: down yourself, they fight on if they're holding, or the captain carries you out and they fall back. Down to a third of those who set out (and fewer than the camp), they fall back. Won (nobody of the camp on their feet about it): every captive freed, any player in its chains loose.
+- **Without you**: not off by the next morning, the men go on their own (a levy of townsfolk stays home). If someone's near the camp when they arrive, they come in from the road and fight it there; if not, it's settled unseen, the odds their number to the camp's band (15% to 90%).
+- Raids aren't saved; what the realm said it would send is, so after a restart they muster again. Men brought for a raid go home and vanish out of sight.
+- New: `CampRaids`, lang part `camp-raids.json`. Changed: `TakenHome` (starts the muster), `CallToArms#raise`, `Followers#takesOrders`, `QuickOrders` (Go), `Hearing` (wave) and `Hails` (Help) as the quiet raid's signal. Not played.
+
+## 0.25.82 (2026-12-25): Gold hands get words (#4151)
+
+- **On the ground, people say something about the gold.** Most don't know what they saw. One in six has half a story about it.
+- **Covering up works.** Gloves hide golden hands, and gloves with sleeves or a chestplate hide more.
+- **The ones who come for a town know you.** If you're of the blood, one of them speaks to you first: stand aside, go in with them for a share, or stand with the town and fight them.
+
+## 0.25.83 (2026-12-25): Passing remarks that are true of you (#4154)
+
+- Guards and townsfolk only say an old passing line if it fits. A guard who's heard of you says so instead of calling you a stranger, folk who've seen you fly stop being surprised, and "thou art still a hero" is for people who've done something.
+- New lines for anyone raised by greenskins or a wizard, for mages they've heard of, and for getting up when nobody saw.
+- If you smell because you've been fishing, butchering or at the forge, they say which. If you still haven't washed a day later, the same person asks.
+- Stock gossip is only told when it's so: goblins and raiders' camps come with a direction, the smith has a name, the caravan really was lost, someone really is in the king's cells. If raiders once held you, they're careful how they tell you. News of the dragon's death gets round.
+- At dusk a friend uses your name, and a guard who saw you defend a town doesn't bother. Children ask about what they've heard you did.
+- Two lines about nothing in particular are gone, and the one about the lamp is now said between neighbours.
+
+## 0.25.84 (2026-12-25): Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (#4156)
+
+- Andy (12-25): "Can we give skeletons the same treatment?" (as the zombies' Gravebound, Starveling and Fallen Soldier); all four of the New skeleton picks page. Each is still the game's skeleton underneath, with its own name and a spawn egg.
+- **Where**: at home 1 skeleton in 3 has that place's body, anywhere else 1 in 12 has one or another, twice as many under a blood moon. Cavegrown: below y 0 with no sky. Bronze Guard: deserts, badlands, near a spawner and in old ruins (`bronze_guard_homes` structure tag). Stagbone: forests and taiga.
+- **Cavegrown**: its crust takes three blows or shots, a layer of stone breaking off at each; a pickaxe breaks it all at once and lands. Fire and blasts go through.
+- **Ragbones**: every zombie that rotted down to bone and got up (`jaymoskitchen.risen_bones`), and nothing else. 35% faster while its hands are empty.
+- **Bronze Guard**: a sword instead of a bow; its shield stops every arrow from the front, while it has its left arm and no other shield.
+- **Stagbone**: shoots from 24 blocks (the game's: 15), sees 10 further, and butts anyone who gets close (3 damage and a shove, every 3 s).
+- **Strays, bogged and parched** get them too, frosted, mossy or sun-dried. Wither skeletons don't.
+- Drawn as the risen dead's are (`BoneBodyLayer`, pieces that follow the bones like armour and give way to real armour); three looks of each. Art and shapes from `kingdoms/tools/gen_bone_bodies.py`.
+- **Fixed**: a Gravebound's coffin lid stopped an avalanche brought down by a power (and anything else thrown with nothing flying), when it stood with its back to whoever called it. That is also why the game test "cryo brings the slope above down" failed now and then.
+- Built; not played. Classes: BoneBodies, BoneBodyLayer, BoneBodyShapes, BoneSkinMixin, StagboneShotMixin; `PowersCompat.lostParts`; game tests: BoneBodiesTests.
+
+## 0.25.85 (2026-12-25): The camp's side of a raid, and winning it (camp raids, part 3) (#4158)
+
+- Andy's camp raid picks (2026-12-25), the camp's side and the after.
+- **A camp that lost a captive** (c1): for two days after someone gets loose from its chains it doubles its watch (a second man at each watch post's foot, two at the gate by day and four by night, the wall pair by night too) and keeps its other captives tighter: no outings off the stake, and slipping a shackle takes twice as long (`CampWatch`).
+- **Captives rise** (c2): when the fight starts, those held there who trust you as much as they'd need to make a scene are off their chains. The brave, hotheaded and proud pick up what they can and fight beside you (a call to arms); the rest run for it and follow you home. The others stay down and wait to be freed.
+- **The chief kneels** (c3): once most of his band is down, the chief may kneel (likelier the calmer he is). The rest of the camp breaks. His chest key and what he wears are handed to you. Talk to him and choose: **the realm's cells** (the raid's captain walks him back to the gate and he's held for a hearing, for kidnap), **execute him** (by your own hand; his Captured Plans are drawn as when any chief falls), or **let him go** (he walks off and is gone once nobody sees him). No word in two minutes: the captain takes him to the cells. A fallen captain frees his toll ground as before.
+- **Won** (a1): every captive is freed and follows you home (their families thank you as any rescue). Half of the camp's stores is carried back by the raid to the realm's stores at its gate, a quarter goes to you, and the rest goes as when any camp is cleared. The camp is cleared (its people scatter, its tents rot), so a new one has to rise elsewhere. A chief killed in the fight counts as won. A raid won unseen clears the camp too. A camp bought off at a parley is left standing.
+- New: `CampWatch`, `CampRaidEnds`, lang part `camp-raid-ends.json`. Changed: `CampRaids`, `Camps` (`clearCamp` can run with no chief about; `chiefSlain` lets a raid take its share first), `CampPosts`, `StoryHard`, `CaptiveOutings`, `TakenHome`, `BruteSkills#execute`. Not played.
+
+## 0.25.86 (2026-12-25): Arrows from a skeleton's quiver always break when pulled out (#4159)
+
+- Andy (12-25): "quiver skeleton arrows should always break, not just be impossible to pick up", then "they break when pulled out", "not on hit". Goes for skeletons, strays, bogged and parched that wear a quiver.
+- Their arrows stick where they hit, as any arrow does. Go to pick one up off the ground and it snaps, with a crack and a few splinters, instead of lying there out of reach. Pulled out of a corpse, or out of yourself (with Jaymo's Powers), it always snaps too.
+- A skeleton without a quiver is as it was: its arrows can be picked up and pulled out.
+- Built; not played. Classes: MobAmmo, SnappingArrowMixin; game tests: SkeletonArrowsTests.
+
+## 0.25.87 (2026-12-25): Epic Knights for the realms (#4121)
+
+- **Folk** can wear their existing Epic Knights outfits now that the pack includes the mod. Checked the equipment names in KnightsCompat against the linked build. Slavic Armory remains optional.
+- No in-game outfit check.
+
+## 0.25.88 (2026-12-25): Mohknee's lord's armour and shadow suit (#4123)
+
+- theblackchimera's Daimyo and Ashen suits join the Ronin in Armory, with 25 kabuto and 12 masks. BlossomArmourLayer follows the wearer's limbs and MCA's captured pose.
+- Ask a tailor for any of 14 ronin outfits, the mino or six sashimono. Plant a standard on solid ground or carry it in the leggings slot. Masks and the mino use the boots slot so you can keep your helmet and coat.
+- The mino joins the existing straw cape. Our straw hat stays. Models and textures checked against the source. In-game fit, placement and performance await playtesting.
+
+## 0.25.89 (2026-12-25): What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (#4160)
+
+- Andy's camp raid picks (2026-12-25), the after and the other ways in.
+- **Standing and rewards** (a2): a raid won with you at its head is worth 100 standing with the realm, on top of every town's thanks for a camp cleared. If you're sworn to the realm you step up its ranks (to at least the next rank's standing). The town talks about it for three days, new lines each day. The families of those freed thank you as any rescue's do when you bring them home.
+- **If you lose** (a3): the camp holds a grudge against that realm for ten days. It raids them sooner (half the wait) and likelier (half as often again), and goes for them before the nearest town, from half as far again. You can ask the realm again after three days, for fewer men: half for one raid lost, a quarter for two. The captain says so on the way home, and the town talks of the loss.
+- **Not believed, or turned down** (r4): you're handed paper (or write it up yourself) for a raid notice: "Hands wanted: a raid on (camp)". Pin it on any notice board. While you're about the board, after half a minute up to 3 of the adventurers and drifters looking for work round it come over and join you as hired hands, for no pay (with none about, a traveller comes in off the road for it). The notice comes down then, or once the camp's gone. Anyone else who pulls it off has the paper. Tavern sellswords can be hired as before.
+- New: `RaidNotices`, lang part `camp-raid-after.json`. Changed: `CampRaids`, `CampRaidEnds`, `CampWatch` (grudges), `Raids` (a grudge picks the target), `TakenHome` (`Retry`, the paper), `TownNotices` (raid notices). Not played.
+
+## 0.25.90 (2026-12-25): The Solmeri scouts at camps, and a raid's scout who counts the camp (camp raids, part 5) (#4161)
+
+- Andy's picks m1, m2, m4 and m5 (2026-12-25).
+- **Over chains** (m1): once a minute, one chance in 160 (about one day in eight held) that the Solmeri scouts come for one of the blood held in a camp's chains (Powers' `SolmereScouts`). The camp's people about, awake, go for them. The chains come off ("A Solmeri scout snaps the chain in one hand and drops it."), which counts as getting loose: you can tell of it at home. Three new scenes open on the chains, one for each kind of the blood.
+- **Solmere as home** (m2): Powers is told which camp you have still to tell of, while it stands and you have no raid on it, and whether it has fallen yet.
+- **Over a raid** (m4): a raid led by one of the blood, as it comes up on the camp, has one chance in three of two scouts watching. They're told whether it was won, broke, or was bought off.
+- **The realm's scout** (m5): as the first of the men reach the gate, one of the realm's guards says they'll go and count them, and runs off toward the camp. Out of sight, they're gone the time there and back at a run (half a minute to three minutes). Then they come up to you wherever the raid is. They tell you how many can fight and how many are held, and hand you a map of the camp with a red X and the count written on it. The count goes on your scout reports too ("Barbarian camp, 7 fighters, 3 held"). Then they go with the raid.
+- New lang part `camp-raid-solmeri.json`, scenes `solmeri_scouts_chains_<city|isles|stayed>`. Changed: `SolmeriScouts`, `CampRaids`, `ScoutReports` (`counted`). New gametest `TakenHomeTests.aScoutsCountIsKeptAndShown` (not run here). Not played.
+- **Fix, skeleton bodies:** a skeleton given a body after it had rolled one when it came into the world (the bone-body spawn items, the gametests) kept the old one's long sight or quick legs, and an ex-Stagbone kept butting with antlers it no longer has. Giving a body now clears those first. This is what made `BoneBodiesTests.ragbonesRushesEmptyHandedAndTheStagboneShootsFar` fail about one run in 36.
+
+## 0.25.91 (2026-12-25): Eastern armour and arms, and the knights' missing pieces (#4162)
+
+- 93 eastern pieces by theblackchimera (Bedrock Epic Knights) join the Armory: samurai armour, three weights of ashigaru armour and 40 kabuto in black, blue, red and white, menpo and masks, ninja and travellers' clothes, straw hats, Mongolian lamellar and the deel, Saracen and Mamluk gear, the mountain pattern armour and seven jinbaori.
+- 63 medieval pieces the Java Epic Knights hasn't got: eight royal helms, the barrel greathelm, closed and enclosed helms, Milanese barbute, Greenwich and XIII-century armour, a cowl, a tunic, 16 cloaks and 30 crested surcoats. Cloaks, surcoats, jinbaori and menpo go in the boots slot, so they sit over your armour.
+- 15 weapons in wood, stone, iron, gold, steel, diamond and netherite: katana, tachi, odachi, wakizashi, ninjato, naginata, yari, jian, dao, dadao, sai, scimitar, arming sword, bardiche and scythe. Also a noble arming sword, two bo staves, the yumi and the Saracen bow. Iron and up are forged at the Smithing Anvil; steel ones take netherite at a smithing table; diamond ones can't be made or found.
+- Tailors sew the cloth. Straw hats and crested surcoats can also be made at the bench, from bundles of straw and armour patterns. The headband, deel, Mongolian lamellar and mountain pattern armour take dye.
+- Half the guards of cherry, savanna, desert and badlands settlements wear their land's pieces, in cherry lands in the colour nearest their realm's (EasternWear, GuardKit, BlossomVillages).
+- Checked by build, game tests and script. Not seen in game: the fit on MCA bodies, how the weapons sit in the hand, and dyeing.
+
+## 0.25.92 (2026-12-26): The Blossom clans: the Akane and the Sumi, and their ranks (ck-3) (#4165)
+
+- **Two clans** among Mohknee's cherry trees, after theblackchimera's two samurai clans in Chimera's Knights, under our own names (Andy's pick): the **Akane** fly red, keep a noble temper and think well of a stranger from the first (standing 100, "friendly"); the **Sumi** fly black, keep a warlord's temper (drilled guards, war parties twice as often) and take any stranger for a foe (standing -150: their guards attack on sight until you earn better). A Sumi's dislike of a mere stranger sends no hunting party or assassin's contract; only a grudge you earn does.
+- **Who joins**: the first Blossom realm on Mohknee is the Akane's own, the second the Sumi's (the two are rivals); every realm after swears to the nearer clan as its fiefdom. Every Blossom village swears to the nearest clan realm (a village still, the realm its lord, drawn into its wars), takes the clan's colour, and raises the clan's two great sashimono standards by its bell. Villages that rose before any clan realm swear once one stands. A player's own realm never joins.
+- **Crests**: the Akane bear a white sun within a scalloped border on red, the Sumi a red disc on black, on every banner, shield and surcoat of theirs; a fiefdom's and a village's bordered.
+- **Ranks**, in theblackchimera's eastern armour in the clan's lacquer: the **daimyo** (the clan realm's ruler) arms in the horned daimyo kabuto and the lord's armour; **kensei** (veterans) in a samurai's armour under a faced kabuto, with the odachi or the katana; **samurai swordsmen** (knights) with the katana and **spearmen** (soldiers) with the yari, both in a samurai's armour; the captain under the horned kabuto with the tachi; the **ashigaru** levy in light ashigaru armour under the sandogasa with the yari, and the **ashigaru archers** the same with the yumi. MCA guards of clan villages are dressed the same way (sworn men as samurai, one in four of them a kensei).
+- `/kingdom list` says which clan a faction is of.
+- Classes: BlossomClans (new), BlossomVillages, GuardKit, EasternWear, EasternArms, Reputation, Identities, Tempers, Outfits, RoyalDress, Hunts, Assassins, KingdomCommands, Faction (withColor). Game test BlossomClansTests checks every piece, arm and standard the clans use exists.
+- They fight as NPCs fight today (no new combat). Built; not played. His samurai entity skins as Folk looks were left for later.
+
+## 0.25.93 (2026-12-26): starts on a destroyed world are closed (#4169)
+
+- The Pale Moon, Verdant World and Rustfall starts can't be taken once Powers' incursions have destroyed that world.
+- `Doomsday#struck`: another world falling on the Overworld begins the world's ending. `PowersCompat#worldGone`.
+- Built; not played.

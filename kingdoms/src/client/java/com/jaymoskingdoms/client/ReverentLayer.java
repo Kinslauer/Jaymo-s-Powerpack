@@ -134,6 +134,7 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 	public static void register() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer.getModel() instanceof HumanoidModel<?>) {
+				helper.register(blossom(renderer));
 				helper.register(create(renderer, new Set("reverent_warplate", Armory.REVERENT_PIECES)));
 				helper.register(create(renderer, new Set("heavenly_mantle", Armory.HEAVENLY_PIECES)));
 				helper.register(create(renderer, new Set("kintsugi_armour", Armory.KINTSUGI_PIECES)));
@@ -148,6 +149,11 @@ public final class ReverentLayer<S extends HumanoidRenderState> extends RenderLa
 					Map.of(ArmorType.HELMET, com.jaymoskingdoms.FrontierArmour.SETTLER_HAT), null)));
 			}
 		});
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static BlossomArmourLayer<?> blossom(LivingEntityRenderer<?, ?, ?> renderer) {
+		return new BlossomArmourLayer((RenderLayerParent) renderer);
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})

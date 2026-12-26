@@ -220,8 +220,8 @@ public final class DivineSense {
 		if (!(entity instanceof ServerPlayer player) || amount <= 0.0F || !is(player) || !player.isAlive() || player.isCreative() || player.isSpectator()) {
 			return true;
 		}
-		// a web slinger's own sense goes first, a dodge already misses, and Alight leaves them open
-		if (Powers.has(player, WebPower.INSTANCE) || false || ALIGHTING.containsKey(player.getUUID()) || player.isSleeping()) {
+		// a web slinger's own sense goes first, and Alight leaves them open
+		if (Powers.has(player, WebPower.INSTANCE) || ALIGHTING.containsKey(player.getUUID()) || player.isSleeping()) {
 			return true;
 		}
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.IS_EXPLOSION)) {

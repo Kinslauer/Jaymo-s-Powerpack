@@ -232,6 +232,32 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle worldGone;
+	private static boolean lookedForWorldGone;
+
+	/** Whether another world has fallen on the far world {@code key} ("moon", "rustfall", ...) and destroyed it; false without Powers. */
+	public static boolean worldGone(net.minecraft.server.MinecraftServer server, String key) {
+		if (!lookedForWorldGone) {
+			lookedForWorldGone = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					worldGone = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.incursion.LostWorlds"), "gone",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' lost worlds aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (worldGone == null) {
+			return false;
+		}
+		try {
+			return (boolean)worldGone.invokeExact(server, key);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 
@@ -4792,6 +4818,33 @@ public final class PowersCompat {
 		return futureWaiting != null && player.getAttached(futureWaiting) != null;
 	}
 
+	/** Powers' {@code Dismember.missing(Entity)}. */
+	private static java.lang.invoke.@Nullable MethodHandle lostParts;
+	private static boolean lookedForLostParts;
+
+	/** Which parts {@code entity} has lost (Powers' Dismember part bits: head 1, right arm 2, left arm 4, right leg 8, left leg 16). 0 without Powers. */
+	public static int lostParts(net.minecraft.world.entity.Entity entity) {
+		if (!lookedForLostParts) {
+			lookedForLostParts = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					lostParts = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Dismember"), "missing",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lost parts (older Powers?)", e);
+				}
+			}
+		}
+		if (lostParts == null) {
+			return 0;
+		}
+		try {
+			return (int)lostParts.invoke(entity);
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
+
 	/** Powers' {@code Dismember.bornWithout(LivingEntity, int)}. */
 	private static java.lang.invoke.@Nullable MethodHandle bornWithout;
 	private static boolean lookedForBornWithout;
@@ -8953,21 +9006,21 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle dodgingOf;
 	private static boolean lookedForDodging;
 
-	/** Whether {@code player} is in the first ticks of a dodge (Powers' {@code Dodge.evading}); false without Powers. */
+	/** Whether {@code player} is being carried along by a dodge (Powers' {@code Dodge.moving}); false without Powers. */
 	public static boolean dodging(net.minecraft.server.level.ServerPlayer player) {
 		if (!lookedForDodging) {
 			lookedForDodging = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Dodge"),
-						"evading", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fight.Dodge"),
+						"moving", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no dodge", e);
 				}
 			}
 		}
 		try {
-			return dodgingOf != null && (boolean) dodgingOf.invoke(player);
+			return dodgingOf != null && (boolean) dodgingOf.invoke((LivingEntity) player);
 		} catch (Throwable e) {
 			return false;
 		}

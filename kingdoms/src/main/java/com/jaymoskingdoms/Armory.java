@@ -116,7 +116,7 @@ public final class Armory {
 	private Armory() {
 	}
 
-	private static ArmorMaterial material(
+	static ArmorMaterial material(
 		String name, int durability, int boots, int legs, int chest, int helm, int enchant, Holder<SoundEvent> sound, float toughness, float knockback,
 		TagKey<Item> repair
 	) {
@@ -129,6 +129,8 @@ public final class Armory {
 		register("paladin", PALADIN, all);
 		register("gladiator", GLADIATOR, all);
 		register("ronin", RONIN, all);
+		BlossomArmour.register(all);
+		EasternArms.register();
 		register("warlord", WARLORD, all);
 		register("crested_bronze", CRESTED_BRONZE, all);
 		register("heavy_bronze", HEAVY_BRONZE, all);

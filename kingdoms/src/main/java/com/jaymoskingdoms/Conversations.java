@@ -630,6 +630,10 @@ public final class Conversations {
 				if (over) {
 					it.remove();
 					release(player, mob, true, pull);
+				} else if (player != null && Menus.askedBy(player, mob)) {
+					// (Andy 2026-12-25, pick w1) their question waits on you: they stay to hear your answer, fright or not (a monster
+					// close and in sight still breaks it off, above)
+					still(mob, player);
 				}
 				continue;
 			}
@@ -701,6 +705,12 @@ public final class Conversations {
 		}
 		if (mob instanceof PathfinderMob pm) {
 			TalkBusy.Why why = TalkBusy.why(pm, player);
+			if (why == TalkBusy.Why.DANGER || why == TalkBusy.Why.HIDING || why == TalkBusy.Why.WARY) {
+				// (Andy 2026-12-25, pick w1: the tax collector took fright and hid while her question was up, and the talk shut
+				// before he could answer) their own fright, hiding or watching for danger doesn't end a talk they're in: only a
+				// monster close and in sight does (the look below), or a fight, fire, a hurt or sleep
+				why = null;
+			}
 			if (why != null && (!talk.watched || why != talk.busyAtStart)) {
 				return new Pull(switch (why) {
 					case FIGHT -> CutTalks.Cause.FIGHT;
@@ -726,12 +736,18 @@ public final class Conversations {
 		return dangerFrom(mob, player) != null;
 	}
 
-	/** The monster close to {@code mob}, or near and after either of them ({@link #danger}); null if none. */
+	/**
+	 * The monster close to {@code mob}, or near and after either of them ({@link #danger}); null if none. (Andy 2026-12-25:
+	 * "they need to keep a realistic sightline to react to") Only one that either of them can see: a monster behind a wall or
+	 * under the floor isn't danger to a talk.
+	 */
 	private static @Nullable Mob dangerFrom(Mob mob, ServerPlayer player) {
 		boolean kin = mob instanceof Enemy;
 		for (Mob m : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(DANGER_RANGE), m -> m != mob && m instanceof Enemy
 			&& m.isAlive() && (m.getTarget() == player || m.getTarget() == mob || !kin && m.distanceTo(mob) < DANGER_CLOSE))) {
-			return m;
+			if (mob.hasLineOfSight(m) || player.hasLineOfSight(m)) {
+				return m;
+			}
 		}
 		return null;
 	}

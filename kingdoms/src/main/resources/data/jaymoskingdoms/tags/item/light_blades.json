@@ -81,6 +81,27 @@
     {
       "id": "weaponmod:knife.diamond",
       "required": false
-    }
+    },
+    "jaymoskingdoms:wooden_wakizashi",
+    "jaymoskingdoms:wooden_ninjato",
+    "jaymoskingdoms:wooden_sai",
+    "jaymoskingdoms:stone_wakizashi",
+    "jaymoskingdoms:stone_ninjato",
+    "jaymoskingdoms:stone_sai",
+    "jaymoskingdoms:iron_wakizashi",
+    "jaymoskingdoms:iron_ninjato",
+    "jaymoskingdoms:iron_sai",
+    "jaymoskingdoms:golden_wakizashi",
+    "jaymoskingdoms:golden_ninjato",
+    "jaymoskingdoms:golden_sai",
+    "jaymoskingdoms:steel_wakizashi",
+    "jaymoskingdoms:steel_ninjato",
+    "jaymoskingdoms:steel_sai",
+    "jaymoskingdoms:diamond_wakizashi",
+    "jaymoskingdoms:diamond_ninjato",
+    "jaymoskingdoms:diamond_sai",
+    "jaymoskingdoms:netherite_wakizashi",
+    "jaymoskingdoms:netherite_ninjato",
+    "jaymoskingdoms:netherite_sai"
   ]
 }

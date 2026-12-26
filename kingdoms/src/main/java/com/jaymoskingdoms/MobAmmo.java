@@ -62,12 +62,18 @@ import org.jspecify.annotations.Nullable;
  * who throws their weapon loses it until they pick it up or replenish otherwise." Nothing in the pack shoots or throws
  * for free any more (the players' side is Powers' {@code compat/SpellThrows}).
  * <ul>
- * <li><b>What they carry</b> ({@link #AMMO}, saved on the mob): arrows (skeletons in their {@link #TATTERED_QUIVER},
+ * <li><b>What they carry</b> ({@link #AMMO}, saved on the mob): arrows (skeletons,
  * pillagers, piglins, illusioners, the folk's archers, MCA's archers, guards and crewmen with a bow or crossbow, Scalebane
  * archers, the Gorgon), javelins (a guard's
  * javelins, tridents or rocks) and shot (muskets and pistols). Each kind is filled once, the first time it's asked
  * for ({@link #full}), and every shot or throw spends one ({@link #spend}). With none left the mob can't loose that kind:
  * skeletons and pillagers fight with what's in their hands, the folk draw their blades.</li>
+ * <li><b>Quivers on skeletons</b> (Andy, 2026-12-25: "less skeletons should spawn with quivers, those that do have unlimited
+ * arrows, all else keep up to 16 or whatever they pick up"): one bow skeleton in {@link #QUIVER_ONE_IN} wears one
+ * ({@link #QUIVER}) and never runs out ({@link #endless}); so that it isn't a mine of arrows, what it shoots
+ * sticks like any arrow but always breaks when it's pulled out, of the ground or of a body (Andy, 2026-12-25: "quiver skeleton
+ * arrows should always break, not just be impossible to pick up"; {@link #snap}). The rest carry
+ * {@link #SKELETON_ARROWS} loose, and all they can gather besides.</li>
  * <li><b>Getting them back</b>: what they shoot and throw can be picked up now, by anyone. A mob short of something
  * picks up what it walks over (its own arrows, a player's, a dropped stack), and one that's run dry goes looking for
  * them within {@link #FETCH_RANGE} once it has no foe ({@link #tick}). The folk and the villages' guards also restock
@@ -106,8 +112,8 @@ public final class MobAmmo {
 		}
 	}
 
-	/** Arrows in a skeleton's tattered quiver, a pillager's, a piglin's, an illusioner's: least and most. */
-	static final int[] SKELETON_ARROWS = {6, 12}, PILLAGER_BOLTS = {8, 14}, PIGLIN_BOLTS = {6, 10}, ILLUSIONER_ARROWS = {12, 18};
+	/** Arrows on a skeleton with no quiver, a pillager's, a piglin's, an illusioner's: least and most. */
+	static final int[] SKELETON_ARROWS = {8, 16}, PILLAGER_BOLTS = {8, 14}, PIGLIN_BOLTS = {6, 10}, ILLUSIONER_ARROWS = {12, 18};
 	/**
 	 * The folk's archers; crewmen and every other villager with a bow or crossbow (MCA's archers and guards draw the crewmen's quiver);
 	 * a Scalebane archer; the Gorgon (her volleys come out of it too); anyone else.
@@ -140,12 +146,20 @@ public final class MobAmmo {
 	public static final int SHOT_PER_POWDER = 4, BALLS_PER_POWDER = 2;
 	/** A realm's gunman draws powder from its powder magazine within this far of it (blocks). */
 	static final double GARRISON_RANGE = 48.0;
+	/**
+	 * On an arrow that always breaks when it's pulled out: the tag Kitchen and Powers read an arrow's chance to come out of a
+	 * body whole from, at none.
+	 */
+	static final String SNAP_TAG = RogueExtras.SALVAGE_TAG + "0";
 	/** A resting arrow or javelin (one this slow) can be picked up. */
 	static final double RESTING = 0.01;
 
 	/** What each kind of ammo a mob has left, and what it started with ({@code <kind>_full}). */
 	public static final AttachmentType<Map<String, Integer>> AMMO = AttachmentRegistry.create(JaymosKingdoms.id("ammo"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	/** On a bow skeleton: whether it came with a quiver on its back ({@link #loaded}). Saved, synced so clients draw it. */
+	public static final AttachmentType<Boolean> QUIVER = AttachmentRegistry.create(JaymosKingdoms.id("skeleton_quiver"),
+		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	/** Remaining durability of a bow skeleton's worn quiver against direct hits to its back hitbox. */
 	static final AttachmentType<Integer> QUIVER_HP = AttachmentRegistry.create(JaymosKingdoms.id("quiver_hp"),
 		builder -> builder.persistent(Codec.INT));
@@ -153,13 +167,15 @@ public final class MobAmmo {
 	public static final AttachmentType<Boolean> QUIVER_BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("quiver_broken"),
 		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
-	/** Worn on every bow skeleton's back and dropped in its inventory (heavily worn, to be scrapped for materials). */
+	/** Worn on some bow skeletons' backs and dropped in their inventory (heavily worn, to be scrapped for materials). */
 	public static Item TATTERED_QUIVER;
 	/** Durability of a tattered quiver (so its worn bar shows how ruined it is). */
 	static final int TATTERED_QUIVER_DURABILITY = 64;
 	/** Live hit points of a skeleton's quiver: tattered ones break easily (4-12), rare intact ones take more (32). */
 	static final int TATTERED_QUIVER_HP_MIN = 4, TATTERED_QUIVER_HP_MAX = 12, INTACT_QUIVER_HP = 32;
-	/** Bow skeletons that carry a tattered quiver (matches {@code client/QuiverLayer}). */
+	/** Of the bow skeletons, one in this many wears a quiver. */
+	static final int QUIVER_ONE_IN = 4;
+	/** Bow skeletons that may wear a tattered quiver (matches {@code client/QuiverLayer}). */
 	static final Set<EntityType<?>> QUIVER_CARRIERS = Set.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED);
 	/** Rare chance a dying bow skeleton's quiver is still usable (Kitchen's real quiver) instead of tattered scrap. */
 	static final float USABLE_QUIVER_CHANCE = 0.02F;
@@ -194,7 +210,7 @@ public final class MobAmmo {
 
 		// Shared hooks for Jaymo's Powers' quiver hitbox (no compile dependency between mods)
 		FabricLoader.getInstance().getObjectShare().put(SHARE_HAS_SKELETON_QUIVER,
-			(Predicate<LivingEntity>) entity -> QUIVER_CARRIERS.contains(entity.getType()) && !quiverBroken(entity));
+			(Predicate<LivingEntity>) MobAmmo::wearsQuiver);
 		FabricLoader.getInstance().getObjectShare().put(SHARE_DAMAGE_SKELETON_QUIVER,
 			(BiConsumer<LivingEntity, Object[]>) (entity, args) -> {
 				if (entity instanceof Mob mob && mob.level() instanceof ServerLevel level && args != null && args.length >= 2
@@ -209,12 +225,22 @@ public final class MobAmmo {
 		return Boolean.TRUE.equals(entity.getAttached(QUIVER_BROKEN));
 	}
 
+	/** Whether this skeleton has a quiver on its back, still whole. */
+	public static boolean wearsQuiver(Entity entity) {
+		return QUIVER_CARRIERS.contains(entity.getType()) && Boolean.TRUE.equals(entity.getAttached(QUIVER)) && !quiverBroken(entity);
+	}
+
+	/** Whether {@code mob}'s arrows never run out: a skeleton with its quiver on, until someone empties it ({@link #emptyQuiver}). */
+	static boolean endless(Mob mob, Kind kind) {
+		return kind == Kind.ARROWS && wearsQuiver(mob) && left(mob, kind) > 0;
+	}
+
 	/**
 	 * Direct hit to a bow skeleton's quiver hitbox on its back: wears its remaining durability and, if low enough,
 	 * snaps it off, scattering all remaining arrows and preventing the skeleton from firing.
 	 */
 	public static void damageQuiver(ServerLevel level, Mob mob, float damage, Vec3 at) {
-		if (!QUIVER_CARRIERS.contains(mob.getType()) || quiverBroken(mob)) {
+		if (!wearsQuiver(mob)) {
 			return;
 		}
 		Integer current = mob.getAttached(QUIVER_HP);
@@ -251,7 +277,7 @@ public final class MobAmmo {
 	 * (captured onto its corpse by Jaymo's Kitchen). Almost always heavily damaged scrap to deconstruct; only rarely a usable quiver.
 	 */
 	public static void died(ServerLevel level, LivingEntity entity) {
-		if (!QUIVER_CARRIERS.contains(entity.getType()) || quiverBroken(entity)) {
+		if (!wearsQuiver(entity)) {
 			return;
 		}
 		ItemStack quiver = null;
@@ -293,8 +319,11 @@ public final class MobAmmo {
 		return left(mob, kind) > 0;
 	}
 
-	/** Spends one of {@code kind} for a shot or throw; false (and nothing spent) when there's none left. */
+	/** Spends one of {@code kind} for a shot or throw ({@link #endless} ones aside); false (and nothing spent) when there's none left. */
 	public static boolean spend(Mob mob, Kind kind) {
+		if (endless(mob, kind)) {
+			return true;
+		}
 		int left = left(mob, kind);
 		if (left <= 0) {
 			return false;
@@ -471,6 +500,9 @@ public final class MobAmmo {
 	 * of bolts clubs with its crossbow (a skeleton out of arrows already fights with its bow: {@code SkeletonQuiverMixin}).
 	 */
 	private static void loaded(Entity entity, ServerLevel level) {
+		if (QUIVER_CARRIERS.contains(entity.getType()) && entity instanceof Mob bones && !bones.hasAttached(QUIVER)) {
+			bones.setAttached(QUIVER, ranged(bones.getMainHandItem()) && bones.getRandom().nextInt(QUIVER_ONE_IN) == 0);
+		}
 		if (entity instanceof Pillager pillager && ARMED.add(pillager)) {
 			((com.jaymoskingdoms.mixin.MobAccessor) pillager).jaymoskingdoms$goals().addGoal(3,
 				new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(pillager, 1.0, false) {
@@ -487,9 +519,27 @@ public final class MobAmmo {
 		}
 		if (entity instanceof AbstractArrow arrow && arrow.getOwner() instanceof Mob owner && (owner instanceof AbstractSkeleton
 			|| owner instanceof Pillager || owner instanceof Piglin || owner instanceof Illusioner || owner instanceof Drowned)) {
-			arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+			if (endless(owner, Kind.ARROWS)) {
+				arrow.addTag(SNAP_TAG);
+			}
+			// (the tag is saved: one that comes back with its chunk breaks all the same, whatever has become of the quiver)
+			arrow.pickup = snaps(arrow) ? AbstractArrow.Pickup.DISALLOWED : AbstractArrow.Pickup.ALLOWED;
 		} else if (entity instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.DISALLOWED && McaCompat.isMca(arrow.getOwner())) {
 			arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+		}
+	}
+
+	/** Whether {@code arrow} always breaks when it's pulled out: one shot from a quiver that never runs out ({@link #endless}). */
+	public static boolean snaps(AbstractArrow arrow) {
+		return arrow.entityTags().contains(SNAP_TAG);
+	}
+
+	/** Someone tries to pull {@code arrow} up from where it stuck, and it breaks: a crack, splinters, nothing left of it. */
+	public static void snap(AbstractArrow arrow) {
+		if (arrow.level() instanceof ServerLevel level) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.STICK), arrow.getX(), arrow.getY(), arrow.getZ(), 6, 0.05, 0.05, 0.05, 0.06);
+			level.playSound(null, arrow.getX(), arrow.getY(), arrow.getZ(), SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 0.5F, 1.6F);
+			arrow.discard();
 		}
 	}
 
@@ -526,7 +576,7 @@ public final class MobAmmo {
 
 	/** A shot of a mob's that should lie where it lands for anyone to pick up (the folk's, crewmen's, Scalebane's). */
 	public static void canBePickedUp(Projectile shot) {
-		if (shot instanceof AbstractArrow arrow) {
+		if (shot instanceof AbstractArrow arrow && !(arrow.getOwner() instanceof Mob owner && endless(owner, Kind.ARROWS))) {
 			arrow.pickup = AbstractArrow.Pickup.ALLOWED;
 		}
 	}
@@ -643,7 +693,7 @@ public final class MobAmmo {
 		if (e instanceof ItemEntity item) {
 			return item.hasPickUpDelay() ? null : item.getItem();
 		}
-		if (e instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED
+		if (e instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED && !snaps(arrow)
 			&& arrow.getDeltaMovement().lengthSqr() < RESTING) {
 			return arrow.getPickupItemStackOrigin();
 		}
@@ -677,6 +727,16 @@ public final class MobAmmo {
 				Integer left = ammo.get(kind.key);
 				if (left == null || !is(stack, kind)) {
 					continue;
+				}
+				if (kind == Kind.ARROWS && mob instanceof AbstractSkeleton skeleton) {
+					// (a skeleton keeps all it finds)
+					int found = e instanceof ItemEntity ? stack.getCount() : 1;
+					set(mob, kind, left + found, fullOf(mob, kind));
+					if (left == 0) {
+						skeleton.reassessWeaponGoal();
+					}
+					used(e, stack, found);
+					break;
 				}
 				int room = fullOf(mob, kind) - left;
 				int per = perItem(kind);

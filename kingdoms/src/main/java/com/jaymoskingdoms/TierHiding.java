@@ -153,7 +153,7 @@ public final class TierHiding {
 				}
 			}
 			tier = Math.max(tier, NAMESPACE_TIER.getOrDefault(BuiltInRegistries.ITEM.getKey(item).getNamespace(), 0));
-			if (stack.is(never) || item instanceof SpawnEggItem || item instanceof RisenBodies.Egg) {
+			if (stack.is(never) || item instanceof SpawnEggItem || item instanceof RisenBodies.Egg || item instanceof BoneBodies.Egg) {
 				tier = NEVER;
 			}
 			int know = item instanceof BlockItem block ? Knowledge.needed(block.getBlock().defaultBlockState()) : 0;

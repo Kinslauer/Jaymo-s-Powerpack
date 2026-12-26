@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bone",
+    "S": "minecraft:stick",
+    "L": "minecraft:leather",
+    "T": "minecraft:string"
+  },
+  "pattern": [
+    "BST",
+    "L T",
+    "BST"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:saracen_bow"
+  }
+}

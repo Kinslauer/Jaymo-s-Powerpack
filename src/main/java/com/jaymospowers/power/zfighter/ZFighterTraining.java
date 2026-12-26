@@ -363,7 +363,7 @@ public final class ZFighterTraining {
 	}
 
 	/** A gift of TP (the Keeper, a wish): straight in, no rate. */
-	static void grant(ServerPlayer player, int amount) {
+	public static void grant(ServerPlayer player, int amount) {
 		Data data = of(player);
 		player.setAttached(DATA, data.withTp(data.tp() + amount));
 	}

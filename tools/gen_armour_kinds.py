@@ -80,6 +80,15 @@ def kingdoms():
     # neither metal nor cloth: bone, dragon scales, a living crown
     k["none"] += sets("ember_scale", "rime_scale", "venom_scale", "storm_scale") + ["northman_bone_helm", "northman_bone_jerkin",
         "northman_bone_leggings", "northman_bone_boots", "crown_of_the_bloom"]
+    with open("kingdoms/src/main/resources/blossom_armour.json", encoding="utf8") as catalogue:
+        for piece, look in json.load(catalogue).items():
+            if look["kind"] != "banner":
+                k["cloth" if look["kind"] in ("robes", "mino") else "mail"].append(piece)
+    with open("kingdoms/src/main/resources/eastern_armour.json", encoding="utf8") as catalogue:
+        for piece, look in json.load(catalogue).items():
+            k[look["make"]].append(piece)
+            if look["kind"] == "coat":
+                SHADES_ARMOUR.append(piece)
     return k
 
 

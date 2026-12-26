@@ -75,6 +75,8 @@ public final class Quips {
 		odds("horse_wit", 8);
 		odds("speak_plain", 6);
 		odds("goblin_smell", 10);
+		// (PassingLines) to someone the greenskins raised, disguise or none
+		odds("goblin_raised", 20);
 		odds("crowd", 5);
 		// magic and monsters
 		odds("witch", 12);
@@ -95,8 +97,7 @@ public final class Quips {
 		odds("still_hero", 3);
 		odds("my_tone", 8);
 		// idle talk, rolled every sweep a player is near
-		odds("mirror", 900);
-		odds("no_fool", 900);
+		odds("mirror", 60);
 		odds("robes", 3);
 		// the old-tongued knight's own (OldKnights), said to whoever pays him
 		odds("one_knight", 20);
@@ -116,7 +117,7 @@ public final class Quips {
 	 * an answer: these take their turn with every other remark ({@link Mentions}), unless it's your own companion saying them.
 	 */
 	static final Set<String> REMARKS = Set.of("what_monster", "look_where", "goblin_smell", "hold_stranger", "unarmoured", "horse_wit",
-		"thing_on_wall", "stranger_day", "ceiling_torch", "robes", "mirror", "no_fool", "sorcery", "witch", "science", "still_hero");
+		"thing_on_wall", "stranger_day", "robes", "mirror", "goblin_raised", "sorcery", "witch", "science", "still_hero");
 
 	private static void odds(String id, int oneIn) {
 		ODDS.put(id, oneIn);
@@ -286,11 +287,16 @@ public final class Quips {
 		if (!due(player, id, now) || !free(speaker, now) || !roll(speaker, id)) {
 			return false;
 		}
+		// (Andy's picks on the old passing lines) the way of putting it that's true of this player, if any is
+		String way = PassingLines.wording(player, speaker, id);
+		if (way == null) {
+			return false;
+		}
 		boolean remark = REMARKS.contains(id) && !(speaker instanceof Mob m && companion(m, player));
 		if (remark && !Mentions.may(level, speaker, player)) {
 			return false;
 		}
-		Component words = words(speaker, id);
+		Component words = words(speaker, way);
 		if (plainly) {
 			Speech.sayPlainly(level, speaker, player, words, Speech.GOLD);
 		} else {
@@ -299,6 +305,7 @@ public final class Quips {
 		if (remark) {
 			Mentions.made(level, speaker, player, words);
 		}
+		PassingLines.said(player, speaker, id);
 		heard(player, id, now);
 		SPEAKER_LAST.put(speaker.getUUID(), now);
 		return true;
@@ -398,6 +405,8 @@ public final class Quips {
 				}
 				if (Disguise.wearsDisguise(player) && d < 8) {
 					moment(g, player, "goblin_smell", held, was);
+				} else if (d < 6 && PassingLines.greenRaised(player)) {
+					moment(g, player, "goblin_raised", held, was);
 				}
 				if (foe == null && d < 6) {
 					if (!Introductions.knows(player, g) && d < 4) {
@@ -406,8 +415,9 @@ public final class Quips {
 						moment(g, player, "unarmoured", held, was);
 					}
 				}
-				if (knight && g.getVehicle() instanceof AbstractHorse horse && horse.distanceTo(player) < 1.6) {
-					moment(g, player, "horse_wit", held, was);
+				if (knight && g.getVehicle() instanceof AbstractHorse horse && horse.distanceTo(player) < 6.0) {
+					// (only just after a fall or a burn of your own doing: PassingLines)
+					quip(g, player, "horse_wit");
 				}
 				for (LivingEntity s : near) {
 					if (s instanceof Spider spider && spider.getTarget() == player && spider.distanceTo(player) < 10) {
@@ -440,13 +450,16 @@ public final class Quips {
 					}
 				}
 				if (d < 6 && lampOver(level, e.blockPosition())) {
-					moment(e, player, "ceiling_torch", held, was);
+					// (it isn't about you: they say it to each other)
+					if (held.add("ceiling_torch") && !was.contains("ceiling_torch") && near.stream().anyMatch(o -> o != e && townsfolk(o) && o.distanceTo(e) < 6.0)) {
+						aloud(e, "ceiling_torch");
+					}
 				}
 				if (d < 8 && Hermits.is(e)) {
 					moment(e, player, "robes", held, was);
 				} else if (d < 8) {
-					// (idle talk: rolled every sweep, so its odds are long)
-					quip(e, player, e.getRandom().nextBoolean() ? "mirror" : "no_fool");
+					// (only of one who wears the face of someone they knew: PassingLines; rolled every sweep, so its odds are long)
+					quip(e, player, "mirror");
 				}
 			} else if (FortressKnight.is(e) && d < 12 && sees) {
 				moment(e, player, "back_lest", held, was);

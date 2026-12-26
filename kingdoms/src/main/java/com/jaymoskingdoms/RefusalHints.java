@@ -194,6 +194,11 @@ public final class RefusalHints {
 
 	// ---- what they say -----------------------------------------------------------------------------------------------
 
+	/** {@link #tone}, for the client (a question screen's sighed "Say that again", TalkScreen). */
+	public static String toneOf(LivingEntity who) {
+		return tone(who);
+	}
+
 	/** How {@code who} words a no: gentle, sharp, timid, odd, or a child's; sharp for anyone without MCA's personality. */
 	static String tone(LivingEntity who) {
 		if (who.isBaby()) {

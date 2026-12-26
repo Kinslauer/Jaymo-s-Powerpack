@@ -220,6 +220,11 @@ public final class Doomsday {
 		stop(server);
 	}
 
+	/** (Jaymo's Powers' {@code LostWorlds}, by name) Another world has fallen on this one: it begins at once. */
+	public static void struck(MinecraftServer server) {
+		start(server, "world", DAYS, 0L);
+	}
+
 	/** (The Last Bell) Rung to its end: it begins. */
 	static void rung(MinecraftServer server) {
 		start(server, "bell", DAYS, Signs.GATHER);

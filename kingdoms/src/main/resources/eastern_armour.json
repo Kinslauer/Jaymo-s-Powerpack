@@ -1,0 +1,942 @@
+{
+  "samurai_armour_black": {
+    "model": "ek_samurai_armour",
+    "kind": "suit",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_leggings_black": {
+    "model": "ek_samurai_leggings",
+    "kind": "legs",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "light_ashigaru_armour_black": {
+    "model": "ek_light_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_light",
+    "make": "mail"
+  },
+  "ashigaru_armour_black": {
+    "model": "ek_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "heavy_ashigaru_armour_black": {
+    "model": "ek_heavy_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_heavy",
+    "make": "mail"
+  },
+  "ashigaru_leggings_black": {
+    "model": "ek_ashigaru_leggings",
+    "kind": "legs",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "kabuto_black": {
+    "model": "ek_kabuto",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_halfmask": {
+    "model": "ek_kabuto_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_menpo": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_menpo_moustache": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_menpo_beard": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_horned": {
+    "model": "ek_kabuto_horned",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_horned_halfmask": {
+    "model": "ek_kabuto_horned_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_horned_menpo": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_horned_menpo_moustache": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_black_horned_menpo_beard": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_armour_blue": {
+    "model": "ek_samurai_armour",
+    "kind": "suit",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_leggings_blue": {
+    "model": "ek_samurai_leggings",
+    "kind": "legs",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "light_ashigaru_armour_blue": {
+    "model": "ek_light_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_light",
+    "make": "mail"
+  },
+  "ashigaru_armour_blue": {
+    "model": "ek_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "heavy_ashigaru_armour_blue": {
+    "model": "ek_heavy_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_heavy",
+    "make": "mail"
+  },
+  "ashigaru_leggings_blue": {
+    "model": "ek_ashigaru_leggings",
+    "kind": "legs",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "kabuto_blue": {
+    "model": "ek_kabuto",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_halfmask": {
+    "model": "ek_kabuto_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_menpo": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_menpo_moustache": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_menpo_beard": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_horned": {
+    "model": "ek_kabuto_horned",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_horned_halfmask": {
+    "model": "ek_kabuto_horned_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_horned_menpo": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_horned_menpo_moustache": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_blue_horned_menpo_beard": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_armour_red": {
+    "model": "ek_samurai_armour",
+    "kind": "suit",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_leggings_red": {
+    "model": "ek_samurai_leggings",
+    "kind": "legs",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "light_ashigaru_armour_red": {
+    "model": "ek_light_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_light",
+    "make": "mail"
+  },
+  "ashigaru_armour_red": {
+    "model": "ek_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "heavy_ashigaru_armour_red": {
+    "model": "ek_heavy_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_heavy",
+    "make": "mail"
+  },
+  "ashigaru_leggings_red": {
+    "model": "ek_ashigaru_leggings",
+    "kind": "legs",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "kabuto_red": {
+    "model": "ek_kabuto",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_halfmask": {
+    "model": "ek_kabuto_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_menpo": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_menpo_moustache": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_menpo_beard": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_horned": {
+    "model": "ek_kabuto_horned",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_horned_halfmask": {
+    "model": "ek_kabuto_horned_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_horned_menpo": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_horned_menpo_moustache": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_red_horned_menpo_beard": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_armour_white": {
+    "model": "ek_samurai_armour",
+    "kind": "suit",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "samurai_leggings_white": {
+    "model": "ek_samurai_leggings",
+    "kind": "legs",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "light_ashigaru_armour_white": {
+    "model": "ek_light_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_light",
+    "make": "mail"
+  },
+  "ashigaru_armour_white": {
+    "model": "ek_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "heavy_ashigaru_armour_white": {
+    "model": "ek_heavy_ashigaru_armour",
+    "kind": "suit",
+    "stuff": "ashigaru_heavy",
+    "make": "mail"
+  },
+  "ashigaru_leggings_white": {
+    "model": "ek_ashigaru_leggings",
+    "kind": "legs",
+    "stuff": "ashigaru",
+    "make": "mail"
+  },
+  "kabuto_white": {
+    "model": "ek_kabuto",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_halfmask": {
+    "model": "ek_kabuto_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_menpo": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_menpo_moustache": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_menpo_beard": {
+    "model": "ek_kabuto_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_horned": {
+    "model": "ek_kabuto_horned",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_horned_halfmask": {
+    "model": "ek_kabuto_horned_halfmask",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_horned_menpo": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_horned_menpo_moustache": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "kabuto_white_horned_menpo_beard": {
+    "model": "ek_kabuto_horned_menpo",
+    "kind": "helm",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "menpo": {
+    "model": "ek_menpo",
+    "kind": "mask",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "menpo_moustache": {
+    "model": "ek_menpo",
+    "kind": "mask",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "menpo_beard": {
+    "model": "ek_menpo",
+    "kind": "mask",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "half_mask": {
+    "model": "ek_halfmask",
+    "kind": "mask",
+    "stuff": "samurai",
+    "make": "mail"
+  },
+  "tengu_mask": {
+    "model": "ek_tengumask",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "ninja_armour": {
+    "model": "ek_ninja_armour",
+    "kind": "robes",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "ninja_leggings": {
+    "model": "ek_leggings",
+    "kind": "legs",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "headband": {
+    "model": "ek_headband",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth",
+    "dyed": true
+  },
+  "roningasa": {
+    "model": "ek_roningasa",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "sandogasa": {
+    "model": "ek_sandogasa",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "toroigasa": {
+    "model": "ek_toroigasa",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "mongolian_lamellar_armour": {
+    "model": "ek_mongolian_lamellar",
+    "kind": "suit",
+    "stuff": "steppe",
+    "make": "mail",
+    "dyed": true
+  },
+  "mongolian_lamellar_leggings": {
+    "model": "ek_leggings",
+    "kind": "legs",
+    "stuff": "steppe",
+    "make": "mail"
+  },
+  "mongolian_lamellar_helm": {
+    "model": "ek_lamellar_helm",
+    "kind": "helm",
+    "stuff": "steppe",
+    "make": "mail"
+  },
+  "mongol_deel": {
+    "model": "ek_mongol_deel",
+    "kind": "robes",
+    "stuff": "cloth",
+    "make": "cloth",
+    "dyed": true
+  },
+  "saracen_armour": {
+    "model": "ek_saracen_armour",
+    "kind": "suit",
+    "stuff": "iron",
+    "make": "mail"
+  },
+  "saracen_helm": {
+    "model": "ek_saracen_helm",
+    "kind": "helm",
+    "stuff": "iron",
+    "make": "mail"
+  },
+  "mamluk_helm": {
+    "model": "ek_mamluk_helm",
+    "kind": "helm",
+    "stuff": "iron",
+    "make": "mail"
+  },
+  "mountain_pattern_armour": {
+    "model": "ek_mountain_pattern_armour",
+    "kind": "suit",
+    "stuff": "mountain",
+    "make": "plate",
+    "dyed": true
+  },
+  "mountain_pattern_helm": {
+    "model": "ek_mountain_pattern_helm",
+    "kind": "helm",
+    "stuff": "mountain",
+    "make": "plate"
+  },
+  "travellers_robe": {
+    "model": "ek_travellers_robe",
+    "kind": "robes",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "travellers_leggings": {
+    "model": "ek_leggings",
+    "kind": "legs",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_black": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_blue": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_green": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_orange": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_purple": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_red": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "jinbaori_yellow": {
+    "model": "ek_jinbaori",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "royal_barrel_greathelm": {
+    "model": "ek_royal_barrel_greathelm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_bascinet_helm": {
+    "model": "ek_royal_bascinet_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_closed_helm": {
+    "model": "ek_royal_closed_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_grand_bascinet_helm": {
+    "model": "ek_royal_grand_bascinet_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_great_helm": {
+    "model": "ek_royal_great_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_jousting_helm": {
+    "model": "ek_royal_jousting_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_maximilian_helm": {
+    "model": "ek_royal_maximilian_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "royal_sallet_helm": {
+    "model": "ek_royal_sallet_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "barrel_greathelm": {
+    "model": "ek_barrel_greathelm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "closed_helm": {
+    "model": "ek_closed_helm",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "enclosed_helm": {
+    "model": "ek_enclosed_helm",
+    "kind": "helm",
+    "stuff": "iron",
+    "make": "plate"
+  },
+  "milanese_barbute": {
+    "model": "ek_milanese_barbute",
+    "kind": "helm",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "greenwich_armour": {
+    "model": "ek_greenwich_armour",
+    "kind": "suit",
+    "stuff": "plate",
+    "make": "plate"
+  },
+  "xiii_century_knight_armour": {
+    "model": "ek_chainmail_plate_armour",
+    "kind": "suit",
+    "stuff": "iron",
+    "make": "mail"
+  },
+  "xiii_century_knight_leggings": {
+    "model": "ek_leggings",
+    "kind": "legs",
+    "stuff": "iron",
+    "make": "mail"
+  },
+  "hooded_cowl": {
+    "model": "ek_hooded_cowl",
+    "kind": "hat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "tunic": {
+    "model": "ek_tunic",
+    "kind": "robes",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_white": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_orange": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_magenta": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_light_blue": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_yellow": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_lime": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_pink": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_gray": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_light_gray": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_cyan": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_purple": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_blue": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_brown": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_green": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_red": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "cloak_black": {
+    "model": "ek_cloak",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_blue": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_brown": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_cyan": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_green": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_light_blue": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_light_gray": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_lime": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_magenta": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_orange": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_pink": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_purple": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_red": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_white": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_dragon_yellow": {
+    "model": "ek_surcoat_black_dragon",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_blue": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_brown": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_cyan": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_green": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_light_blue": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_light_gray": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_lime": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_magenta": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_orange": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_pink": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_purple": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_red": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_white": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_black_eagle_yellow": {
+    "model": "ek_surcoat_black_eagle",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_cross_crusader": {
+    "model": "ek_crusader_surcoat",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  },
+  "surcoat_cross_hospitaller": {
+    "model": "ek_crusader_surcoat",
+    "kind": "coat",
+    "stuff": "cloth",
+    "make": "cloth"
+  }
+}

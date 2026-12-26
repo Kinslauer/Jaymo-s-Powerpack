@@ -2,6 +2,7 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.fight.Dodge;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -57,7 +58,17 @@ public final class WebSenseCue {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(WebSenseCue::tick);
-		// a blow the dodge itself made miss, in a taken window, still opens the counter
+		Dodge.onDodge((player, way) -> {
+			if (Powers.has(player, WebPower.INSTANCE) && cued(player, player.level().getGameTime())) {
+				SLIP_UNTIL.put(player.getUUID(), player.level().getGameTime() + SLIP_TICKS);
+			}
+		});
+		// a blade the dodge itself left cutting the air, in a taken window, still opens the counter
+		Dodge.onPerfect((player, source) -> {
+			if (slipping(player)) {
+				WebAscension.slip(player, source, false);
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SLIP_UNTIL.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SLIP_UNTIL.clear());
 	}

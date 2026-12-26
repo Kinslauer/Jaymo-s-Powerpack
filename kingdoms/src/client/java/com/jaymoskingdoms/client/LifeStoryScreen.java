@@ -633,11 +633,11 @@ final class LifeStoryScreen extends Screen {
 	 * story picked so far opens (a secret past). The server checks again when the answer arrives ({@link RoadLocks#allowed}).
 	 */
 	private static boolean earned(Answer a) {
-		if (RoadLocks.basic(a.start())) {
-			return true;
-		}
 		if (shutRoads.contains(a.key())) {
 			return false;
+		}
+		if (RoadLocks.basic(a.start())) {
+			return true;
 		}
 		return unlockedRoads.contains(a.key()) || RoadLocks.pastOpens(a.start(), q -> {
 			Answer answered = picked(q);

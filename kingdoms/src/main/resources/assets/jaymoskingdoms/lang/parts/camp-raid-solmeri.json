@@ -1,0 +1,19 @@
+{
+  "message.jaymoskingdoms.hard.chains.solmeri": "A Solmeri scout snaps the chain in one hand and drops it.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.city.open": "Iron. On you. I had to look twice. Hold still, I'm not going to break your wrist, only the iron.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.city.found": "We were passing over. Then something shone in the middle of a grounders' camp, chained to a stake like a goat. I said a word I won't repeat and we came down.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.isles.open": "There. It was a bad knot and a worse chain. Whoever tied it has had a long nap to think about it.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.isles.found": "Dark gold in a pen with the goats. I said, that's somebody off the islands, and they've let themselves be caught, and the city is never going to hear the end of it.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.stayed.open": "That's the chain off. Don't rub at it, the skin's raw. Give it a day.",
+  "story.jaymoskingdoms.solmeri_scouts.chains.stayed.found": "They'd tied you where everyone could see, and your sleeve had come up. Grounders don't know what they were looking at. We did.",
+  "camp_raid.jaymoskingdoms.scout.off.0": "I'll go ahead and count them. Don't start without me.",
+  "camp_raid.jaymoskingdoms.scout.off.1": "Give me a head start. I'll come back and tell you how many.",
+  "camp_raid.jaymoskingdoms.scout.off.2": "I'm going to have a look at them first. Wait for me.",
+  "camp_raid.jaymoskingdoms.scout.back.0": "I counted %1$s of them about the camp, and %2$s held in chains. It's all on the map.",
+  "camp_raid.jaymoskingdoms.scout.back.1": "%1$s that can fight. %2$s held. I've marked the camp for you.",
+  "camp_raid.jaymoskingdoms.scout.back.2": "Back. %1$s of them, and %2$s in chains. Here, I drew it out.",
+  "item.jaymoskingdoms.raid_scout_map": "Scout's map of %s",
+  "item.jaymoskingdoms.raid_scout_map.fighters": "Fighters counted: %s",
+  "item.jaymoskingdoms.raid_scout_map.held": "Held in chains: %s",
+  "menu.jaymoskingdoms.scout_reports.counted": "%1$s, %2$s fighters, %3$s held"
+}

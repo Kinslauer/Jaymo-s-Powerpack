@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/blood_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/netherite_blood_staff"
+  }
+}

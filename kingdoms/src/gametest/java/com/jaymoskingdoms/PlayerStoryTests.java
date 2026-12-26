@@ -127,4 +127,43 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void goldHandsGetWordsOnce(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		player.snapTo(v.getX() + 2.0, v.getY(), v.getZ(), 0.0F, 0.0F);
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(0, 0));
+		check(helper, SolmeriKin.remark(player, v).isEmpty(), "he has seen nothing yet");
+		SolmeriKin.seen(player);
+		check(helper, SolmeriKin.minds(v, player) > 0, "he saw it");
+		check(helper, SolmeriKin.remark(player, v).size() == SolmeriKin.GOLD_LINES, "and has something to say");
+		SolmeriKin.spoke(player, v);
+		check(helper, SolmeriKin.remark(player, v).isEmpty(), "once");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyLinesThatAreSo(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		check(helper, "hold_stranger".equals(PassingLines.wording(player, v, "hold_stranger")), "a stranger is a stranger");
+		check(helper, "nobody_saw".equals(PassingLines.wording(player, v, "still_hero")), "no hero yet");
+		check(helper, PassingLines.wording(player, v, "horse_wit") == null, "nothing foolish done");
+		check(helper, PassingLines.wording(player, v, "mirror") == null, "nobody else's face");
+		PlayerStory.write(player, raid(level, "A", v.blockPosition(), 0L));
+		check(helper, "hold_known".equals(PassingLines.wording(player, v, "hold_stranger")), "they've heard of you now");
+		check(helper, "still_hero".equals(PassingLines.wording(player, v, "still_hero")), "and what you did");
+		check(helper, PassingLines.sawFight(player, v), "they were there");
+		PassingLines.said(player, v, "stranger_day");
+		check(helper, "fly_again".equals(PassingLines.wording(player, v, "stranger_day")), "a second flight is no surprise");
+		check(helper, PassingLines.stock(level, v, player, null, null).stream().noneMatch(t -> t.line().getString().contains("caravan")),
+			"no caravan talk from someone with no town");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
 }

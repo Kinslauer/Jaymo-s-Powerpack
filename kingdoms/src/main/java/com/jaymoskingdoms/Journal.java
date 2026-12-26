@@ -333,6 +333,8 @@ public final class Journal {
 		entries.addAll(Careers.journal(player));
 		// (0.7.431) your sworn foes among the tribes' captains, and the captains you know something of
 		entries.addAll(Captains.journal(player));
+		// the camp that held you, while it's worth telling at home
+		entries.addAll(TakenHome.journal(player));
 		// (0.7.523) your promises to villagers
 		entries.addAll(Promises.journal(player));
 		// the great foes you have seen

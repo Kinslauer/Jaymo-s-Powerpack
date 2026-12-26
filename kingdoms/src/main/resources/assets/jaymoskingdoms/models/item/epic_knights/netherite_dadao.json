@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/netherite_dadao"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        55
+      ],
+      "translation": [
+        0,
+        13.749,
+        -1.219
+      ],
+      "scale": [
+        2.0508,
+        2.0508,
+        0.9375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        0,
+        13.749,
+        -1.219
+      ],
+      "scale": [
+        2.0508,
+        2.0508,
+        0.9375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        10.642,
+        3.839
+      ],
+      "scale": [
+        1.6406,
+        1.6406,
+        0.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        10.642,
+        3.839
+      ],
+      "scale": [
+        1.6406,
+        1.6406,
+        0.75
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.875,
+        0.875,
+        0.5
+      ]
+    }
+  }
+}

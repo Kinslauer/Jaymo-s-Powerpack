@@ -50,7 +50,7 @@ final class ChronoPromptMarks {
 		LocalPlayer player = minecraft.player;
 		List<ChronoFlow.Mark> marks = player == null ? null : player.getAttached(ChronoFlow.MARKS);
 		KeyMapping key = com.jaymospowers.client.fight.GuardKeyClient.key();
-		KeyMapping dodge = null;
+		KeyMapping dodge = com.jaymospowers.client.fight.DodgeClient.key();
 		if (marks == null || key == null) {
 			return;
 		}

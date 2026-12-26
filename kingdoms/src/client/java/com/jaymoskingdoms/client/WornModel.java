@@ -41,8 +41,13 @@ public class WornModel extends HumanoidModel<HumanoidRenderState> {
 		resetPose();
 		HumanoidModel parent = this.wearer.get();
 		parent.setupAnim(state);
+		copyPose(parent, this);
+		loadKeptBody(state, this);
+	}
+
+	protected static void copyPose(HumanoidModel<?> parent, HumanoidModel<?> model) {
 		ModelPart[] from = parts(parent);
-		ModelPart[] to = parts(this);
+		ModelPart[] to = parts(model);
 		for (int i = 0; i < to.length; i++) {
 			to[i].loadPose(from[i].storePose());
 			to[i].xScale = from[i].xScale;
@@ -50,7 +55,6 @@ public class WornModel extends HumanoidModel<HumanoidRenderState> {
 			to[i].zScale = from[i].zScale;
 			to[i].visible = from[i].visible;
 		}
-		loadKeptBody(state, this);
 	}
 
 	/**

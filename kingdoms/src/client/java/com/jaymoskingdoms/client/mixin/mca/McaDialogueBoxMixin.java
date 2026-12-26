@@ -346,7 +346,8 @@ abstract class McaDialogueBoxMixin extends Screen {
 			// (Andy's pick t8) the first list: the trees in their colours, each opening its own; (Andy 2026-12-11) a row standing
 			// for one option shows that option's whole label, worded as on a tree's list (an MCA answer's from its question)
 			String label = (first && opens ? TalkFirst.word(spoke) : jaymoskingdoms$text(spoke)).getString();
-			int accent = first ? TalkFirst.accent(spoke) : opens ? TalkFirst.ringAccent() : 0;
+			// (Andy 2026-12-25) the negative simple reply in red, on any list
+			int accent = first || com.jaymoskingdoms.Replies.negative(spoke) ? TalkFirst.accent(spoke) : opens ? TalkFirst.ringAccent() : 0;
 			entries.add(new TalkList.Entry(label, accent, opens, false));
 		}
 		// (Andy's picks t6, t7) who they are in one line over the list, Gift and Trade small at its end, the full card on pointing
@@ -361,7 +362,7 @@ abstract class McaDialogueBoxMixin extends Screen {
 		String keyed = pressed ? this.jaymoskingdoms$keyed : null;
 		int litRow = keyed == null ? -1 : keyed.equals(hub) ? TreeWheel.HUB : spokes.indexOf(keyed);
 		int at = TalkList.draw(g, this.font, this.width, this.height, entries, hubLabel, TreeWheel.PLAIN, head, mouseX, mouseY, litRow,
-			this.jaymoskingdoms$openedAt, pressed && (keyed != null || TalkList.over(mouseX, mouseY)));
+			this.jaymoskingdoms$openedAt, pressed && (keyed != null || TalkList.over(mouseX, mouseY)), first ? TalkList.ROOT_PAGE : TalkList.PER_PAGE);
 		String lit = at == TreeWheel.HUB ? hub : at >= 0 ? spokes.get(at) : null;
 		this.jaymoskingdoms$morePointed = at == TalkList.MORE;
 		this.jaymoskingdoms$rows = List.copyOf(spokes);

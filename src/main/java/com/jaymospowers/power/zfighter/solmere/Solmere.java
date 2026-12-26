@@ -88,6 +88,7 @@ public final class Solmere {
 		ServerTickEvents.END_SERVER_TICK.register(Solmere::tick);
 		Solmeri.init();
 		SolmereVisitors.init();
+		SolmereReturn.init();
 		SolmereDuel.init();
 		SolmereThrone.init();
 		SolmereTesters.init();
@@ -97,6 +98,7 @@ public final class Solmere {
 		SolmereBell.init();
 		SolmereCampaign.init();
 		SolmereScouts.init();
+		SolmereWatch.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> commands(dispatcher));
 	}
 

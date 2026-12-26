@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:planks"
+  },
+  "pattern": [
+    "  M",
+    " M ",
+    "M  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:wooden_katana_blade"
+  }
+}

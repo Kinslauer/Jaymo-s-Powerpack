@@ -198,6 +198,11 @@ public final class Necropolis {
 		return cache;
 	}
 
+	/** Whether a crypt whose master isn't done with is within {@code reach} (blocks) of {@code pos}. */
+	static boolean standsNear(MinecraftServer server, BlockPos pos, double reach) {
+		return crypts(server).stream().anyMatch(c -> !c.done() && Math.hypot(c.hall().getX() - pos.getX(), c.hall().getZ() - pos.getZ()) <= reach);
+	}
+
 	private static void save(MinecraftServer server) {
 		if (cache != null) {
 			server.overworld().setAttached(CRYPTS, List.copyOf(cache));

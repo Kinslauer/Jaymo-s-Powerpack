@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#minecraft:planks",
+    "B": "jaymoskingdoms:wooden_katana_blade",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "  M",
+    " BM",
+    "S  "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:wooden_odachi"
+  }
+}

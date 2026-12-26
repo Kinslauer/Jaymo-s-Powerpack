@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/mountain_pattern_armour",
+    "layer1": "jaymoskingdoms:item/epic_knights/mountain_pattern_armour_dyed"
+  }
+}

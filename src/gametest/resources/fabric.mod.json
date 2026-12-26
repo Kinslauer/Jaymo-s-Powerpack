@@ -28,8 +28,11 @@
 			"com.jaymospowers.test.SalvageTests",
 			"com.jaymospowers.test.TinkeringTests",
 			"com.jaymospowers.fight.SwingTests",
+			"com.jaymospowers.fight.AirFightTests",
+			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
-			"com.jaymospowers.fight.AirFightTests"
+			"com.jaymospowers.core.wounds.PulledArrowTests",
+			"com.jaymospowers.power.zfighter.incursion.IncursionTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",

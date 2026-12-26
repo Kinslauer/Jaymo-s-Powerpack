@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/earth_staff_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_earth_staff"
+  }
+}

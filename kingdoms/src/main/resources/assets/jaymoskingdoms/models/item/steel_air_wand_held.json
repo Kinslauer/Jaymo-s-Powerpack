@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/air_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/steel_air_wand"
+  }
+}

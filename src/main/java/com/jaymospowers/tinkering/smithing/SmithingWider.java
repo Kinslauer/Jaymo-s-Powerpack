@@ -17,6 +17,7 @@ public final class SmithingWider {
 		ArmourForging.register();
 		FrontierForging.register();
 		KnightArmorForging.register();
+		EpicKnightsForging.register();
 		HeraldryForging.register();
 		ProstheticForging.register();
 	}

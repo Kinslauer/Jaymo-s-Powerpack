@@ -1,6 +1,7 @@
 package com.jaymospowers.client.jei;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.tinkering.smithing.FoldedSteel;
 import com.jaymospowers.tinkering.smithing.Forging;
 import com.jaymospowers.tinkering.smithing.HeraldryForging;
 import com.jaymospowers.tinkering.smithing.HotMetal;
@@ -47,7 +48,8 @@ public final class HarnessForgingJei implements IModPlugin {
 	public void registerRecipes(IRecipeRegistration registration) {
 		List<SimpleCategory.Recipe> recipes = new ArrayList<>();
 		for (Forging.Option option : HeraldryForging.options()) {
-			ItemStack ingots = HotMetal.ingot(option.metal(), option.ingots());
+			boolean folded = HeraldryForging.blossom(option);
+			ItemStack ingots = folded ? new ItemStack(FoldedSteel.INGOT, option.ingots()) : HotMetal.ingot(option.metal(), option.ingots());
 			if (ingots.isEmpty()) {
 				continue;
 			}
@@ -55,7 +57,8 @@ public final class HarnessForgingJei implements IModPlugin {
 			inputs.add(List.of(ingots));
 			inputs.addAll(HeraldryForging.extras(option));
 			List<Component> notes = new ArrayList<>();
-			notes.add(Component.translatable("jei.jaymospowers.harness_forging.how", option.ingots(), option.metal().displayName(), option.hits()));
+			notes.add(Component.translatable("jei.jaymospowers.harness_forging.how", option.ingots(),
+				folded ? Component.translatable("jei.jaymospowers.harness_forging.folded") : option.metal().displayName(), option.hits()));
 			if (HeraldryForging.gildedOption(option)) {
 				notes.add(Component.translatable("jei.jaymospowers.harness_forging.gilded"));
 			} else if (Forging.difficulty(option.metal()) >= SmithTiers.HARD_METAL) {

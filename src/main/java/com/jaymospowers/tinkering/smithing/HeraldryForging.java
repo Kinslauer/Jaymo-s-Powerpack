@@ -118,6 +118,41 @@ public final class HeraldryForging {
 		EXTRA_FINISHES.put("embossed_cuirass", List.of(PAINTED, "etched"));
 	}
 	private static final String PREFIX = "heraldry/";
+	/** Kingdoms' pieces of theblackchimera's: his armour in folded steel, the rest of it, and his arms. */
+	private static final String BLOSSOM = "blossom/", KNIGHTS = "knights/", KNIGHTS_ARM = "knights_arm/";
+	private static final Identifier BLOSSOM_STEEL = Identifier.fromNamespaceAndPath("jaymoskingdoms", "blossom_steel");
+	private static final Map<Identifier, Molten> CHIMERA_METAL = Map.of(BLOSSOM_STEEL, Molten.STEEL,
+		Identifier.fromNamespaceAndPath("jaymoskingdoms", "knights_steel"), Molten.STEEL,
+		Identifier.fromNamespaceAndPath("jaymoskingdoms", "knights_iron"), Molten.IRON);
+	/** The metals his arms are forged in, by the word their ids begin with. */
+	private static final Map<String, Molten> ARM_METALS = new LinkedHashMap<>();
+	/** His arms, and the ingots each takes. */
+	private static final Map<String, Integer> CHIMERA_ARMS = new LinkedHashMap<>();
+	/** The blossom land's own blades: in steel they are hammered from folded steel only. */
+	private static final java.util.Set<String> FOLDED_ARMS = java.util.Set.of("katana_blade", "katana", "tachi", "odachi", "wakizashi", "ninjato",
+		"naginata", "yari");
+	static {
+		ARM_METALS.put("iron", Molten.IRON);
+		ARM_METALS.put("golden", Molten.GOLD);
+		ARM_METALS.put("steel", Molten.STEEL);
+		CHIMERA_ARMS.put("katana_blade", 3);
+		CHIMERA_ARMS.put("katana", 4);
+		CHIMERA_ARMS.put("tachi", 5);
+		CHIMERA_ARMS.put("odachi", 5);
+		CHIMERA_ARMS.put("wakizashi", 3);
+		CHIMERA_ARMS.put("ninjato", 4);
+		CHIMERA_ARMS.put("naginata", 2);
+		CHIMERA_ARMS.put("yari", 3);
+		CHIMERA_ARMS.put("jian", 2);
+		CHIMERA_ARMS.put("dao", 3);
+		CHIMERA_ARMS.put("dadao", 4);
+		CHIMERA_ARMS.put("sai", 2);
+		CHIMERA_ARMS.put("scimitar", 3);
+		CHIMERA_ARMS.put("arming_sword", 2);
+		CHIMERA_ARMS.put("bardiche", 3);
+		CHIMERA_ARMS.put("scythe", 3);
+		CHIMERA_ARMS.put("bo_staff", 2);
+	}
 	private static final String GILDED = "gilded";
 
 	/** Whether {@code smith} is a royal or a lord, for whom plate is gilded. Jaymo's Kingdoms sets this at server start; without it nobody is. */
@@ -128,6 +163,8 @@ public final class HeraldryForging {
 
 	static void register() {
 		Forging.PROVIDERS.add(HeraldryForging::options);
+		Forging.CHECKS.add((smith, anvil, option) -> blossom(option) && anvil.work().is(Smithing.HOT_INGOT)
+			&& !FoldedSteel.folded(anvil.work()) ? Component.translatable("message.jaymospowers.smithing.blossom_steel") : null);
 		Forging.CHECKS.add((smith, anvil, option) -> furLined(option) && count(smith.getInventory(), s -> s.is(HIDES)) < FUR_HIDES
 			? Component.translatable("message.jaymospowers.smithing.fur_lining", FUR_HIDES) : null);
 		Forging.FINISHES.add((smith, anvil, option, result) -> {
@@ -136,7 +173,7 @@ public final class HeraldryForging {
 			}
 		});
 		Forging.CHECKS.add((smith, anvil, option) -> {
-			if (!goldFinish(option)) {
+			if (!goldFinish(option) && !crowned(option)) {
 				return null;
 			}
 			// (the etched and gilt-banded finishes are gold finishes too: they take the gold, but are not a noble's alone)
@@ -147,7 +184,7 @@ public final class HeraldryForging {
 				? Component.translatable("message.jaymospowers.smithing.gilding_gold", GILD_GOLD) : null;
 		});
 		Forging.FINISHES.add((smith, anvil, option, result) -> {
-			if (goldFinish(option) && !smith.getAbilities().instabuild) {
+			if ((goldFinish(option) || crowned(option)) && !smith.getAbilities().instabuild) {
 				take(smith.getInventory(), s -> s.is(Items.GOLD_INGOT), GILD_GOLD);
 			}
 		});
@@ -202,7 +239,7 @@ public final class HeraldryForging {
 			BuiltInRegistries.ITEM.getTagOrEmpty(HIDES).forEach(item -> hides.add(new ItemStack(item, FUR_HIDES)));
 			out.add(hides.isEmpty() ? List.of(new ItemStack(Items.RABBIT_HIDE, FUR_HIDES)) : hides);
 		}
-		if (goldFinish(option)) {
+		if (goldFinish(option) || crowned(option)) {
 			out.add(List.of(new ItemStack(Items.GOLD_INGOT, GILD_GOLD)));
 		}
 		if (covered(option)) {
@@ -216,6 +253,16 @@ public final class HeraldryForging {
 	/** Whether {@code option} is gilded (done only for a royal or a lord). */
 	public static boolean gildedOption(Forging.Option option) {
 		return gilded(option);
+	}
+
+	public static boolean blossom(Forging.Option option) {
+		String[] parts = option.id().split("/");
+		return option.id().startsWith(BLOSSOM) || option.metal() == Molten.STEEL && option.id().startsWith(KNIGHTS_ARM) && FOLDED_ARMS.contains(parts[1]);
+	}
+
+	/** Whether {@code option} is one of the royal helms: the crown on it takes the gold. */
+	private static boolean crowned(Forging.Option option) {
+		return option.id().startsWith(KNIGHTS + "royal_");
 	}
 
 	private static boolean furLined(Forging.Option option) {
@@ -259,6 +306,31 @@ public final class HeraldryForging {
 			mail(out, MAIL[i], MAIL_INGOTS[i]);
 		}
 		MORE_MAIL.forEach((name, ingots) -> mail(out, name, ingots));
+		// theblackchimera's armour: the piece's equipment asset says what it is hammered from. His crests and lacquer are already on it.
+		for (Item item : BuiltInRegistries.ITEM) {
+			var worn = item.components().get(DataComponents.EQUIPPABLE);
+			Molten metal = worn == null || worn.assetId().isEmpty() ? null : CHIMERA_METAL.get(worn.assetId().get().identifier());
+			if (metal == null) continue;
+			String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+			int ingots = switch (worn.slot()) {
+				case CHEST -> name.startsWith("light_") ? 6 : 8;
+				case LEGS -> 6;
+				case HEAD -> 5;
+				default -> 2;
+			};
+			out.add(new Forging.Option((worn.assetId().get().identifier().equals(BLOSSOM_STEEL) ? BLOSSOM : KNIGHTS) + name, new ItemStack(item),
+				metal, ingots, Forging.hitsFor(ingots)));
+		}
+		CHIMERA_ARMS.forEach((name, ingots) -> {
+			for (var metal : ARM_METALS.entrySet()) {
+				Item item = item(metal.getKey() + "_" + name);
+				if (item != null) {
+					// (the metal is the id's last part, so an arm has one blueprint for them all: Blueprints.shape)
+					out.add(new Forging.Option(KNIGHTS_ARM + name + "/" + metal.getValue().id, new ItemStack(item), metal.getValue(),
+						ingots, Forging.hitsFor(ingots)));
+				}
+			}
+		});
 		return out;
 	}
 

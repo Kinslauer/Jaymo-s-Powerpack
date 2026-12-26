@@ -1,0 +1,23 @@
+{
+  "camp_raid.jaymoskingdoms.again.0": "We'll lick our wounds. Give it three days and ask again.",
+  "camp_raid.jaymoskingdoms.again.1": "Back home. Three days, and we'll try it again, if they'll send us.",
+  "camp_raid.jaymoskingdoms.again.2": "They beat us this time. Come back in three days.",
+  "speech.jaymoskingdoms.raid_notice.join.0": "Saw your notice. Point me at the camp.",
+  "speech.jaymoskingdoms.raid_notice.join.1": "You the one who pinned up the raid? Count me in.",
+  "speech.jaymoskingdoms.raid_notice.join.2": "A camp full of slavers? I'm in. What's my share?",
+  "message.jaymoskingdoms.raid_notice.written": "You write it up on a sheet of paper, for a notice board.",
+  "quest.jaymoskingdoms.town.raid.title": "Hands wanted: a raid on %s",
+  "quest.jaymoskingdoms.town.raid.text": "People are held in chains at %s. Whoever will fight, come and find the one who pinned this up. A share of whatever's taken.",
+  "talk.jaymoskingdoms.camp_raid.won.0": "Did you hear? %1$s led the raid on %2$s. Every one of them freed.",
+  "talk.jaymoskingdoms.camp_raid.won.0.reply": "I heard. My cousin was one of them.",
+  "talk.jaymoskingdoms.camp_raid.won.1": "They say %1$s went back into %2$s, the very camp that held them.",
+  "talk.jaymoskingdoms.camp_raid.won.1.reply": "Takes some nerve, that.",
+  "talk.jaymoskingdoms.camp_raid.won.2": "%2$s stands empty now, its tents falling in. That's %1$s's doing.",
+  "talk.jaymoskingdoms.camp_raid.won.2.reply": "Good riddance to it.",
+  "talk.jaymoskingdoms.camp_raid.lost.0": "The raid on %2$s went badly. %1$s barely got back.",
+  "talk.jaymoskingdoms.camp_raid.lost.0.reply": "Those poor souls still in chains.",
+  "talk.jaymoskingdoms.camp_raid.lost.1": "%2$s beat our lads off. They'll come for us now, mark me.",
+  "talk.jaymoskingdoms.camp_raid.lost.1.reply": "Lock your doors at night, then.",
+  "talk.jaymoskingdoms.camp_raid.lost.2": "Folk are saying %1$s will try %2$s again.",
+  "talk.jaymoskingdoms.camp_raid.lost.2.reply": "With what men? We lost enough."
+}

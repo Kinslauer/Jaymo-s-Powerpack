@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/blood_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/iron_blood_wand"
+  }
+}

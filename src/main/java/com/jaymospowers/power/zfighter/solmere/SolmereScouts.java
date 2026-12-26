@@ -5,6 +5,7 @@ import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Knockout;
 import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.core.wounds.TakenCare;
 import com.jaymospowers.power.zfighter.SpaceFlight;
@@ -43,15 +44,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -72,6 +77,12 @@ import org.jspecify.annotations.Nullable;
  * server flies all three; {@code HomeFlightClient} films it. Nothing hurts whoever is carried. Skipped, logged out of or broken off,
  * it ends as it would have: in the city.</li>
  * <li><b>There.</b> Set on your feet in the city's square, Solmere on your star map. Nobody takes you back.</li>
+ * <li><b>Over chains</b> (Andy's pick m1): now and then while one of the blood is held in a grounders' camp (Jaymo's Kingdoms rolls
+ * it, {@link #overChains}), the two of them come down out of the sky by the chains. The camp fights them and mostly falls
+ * senseless; the chains are struck off, and they ask as after a fall, with a word about the chains.</li>
+ * <li><b>Back down</b> (Andy's picks m2, m3, {@link #sendBack}): one of the blood who tells anyone on Solmere of the camp that
+ * chained them is scoffed at, and the ruler sends two to fly them back the other way (the city, space, down through the clouds),
+ * set down out of the camp's sight. Then the two watch from over it ({@link SolmereWatch}).</li>
  * </ul>
  */
 public final class SolmereScouts {
@@ -100,6 +111,14 @@ public final class SolmereScouts {
 	/** The way ahead kept loaded: every this many blocks, this far round (chunks). */
 	private static final int KEEP_EVERY = 44, KEEP_ROUND = 4;
 	private static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+	/**
+	 * Over chains: from how high they come down and how long it takes (ticks); how far about you the camp's people are put down
+	 * (blocks); between blows, and how long it may take at most (ticks); one in this many struck is killed, not knocked cold.
+	 */
+	static final double DROP_HIGH = 46.0, FIGHT_RANGE = 36.0;
+	static final int DROP_TICKS = 50, STRIKE_GAP = 9, STRIKES_MOST = 900, KILLED_ONE_IN = 6;
+	/** The way back down: set down this far from the camp, out of its sight; the last leg begun this far out beyond that, this high over it at least. */
+	static final double SET_DOWN = 96.0, BACK_FAR = 420.0, BACK_HIGH = 150.0;
 	/** Someone logged back in mid-flight is set down in the city; if it can't be entered this long (ticks), back where they left from. */
 	private static final int GIVES_UP = 1200;
 
@@ -109,13 +128,18 @@ public final class SolmereScouts {
 	/** On a player being flown home, till they are set down (kept over a logout). */
 	static final AttachmentType<Boolean> FLOWN = AttachmentRegistry.create(JaymosPowers.id("solmere_scouts_flown"),
 		builder -> builder.persistent(Codec.BOOL));
+	/** On a player being flown back down to a camp: where they are to be set down (kept over a logout). */
+	static final AttachmentType<GlobalPos> BACK = AttachmentRegistry.create(JaymosPowers.id("solmere_scouts_back"),
+		builder -> builder.persistent(GlobalPos.CODEC));
 	/** On the scouts while they fly: every client lays them along their way ({@code ScoutPose}), and whoever they carry lies still. */
 	public static final AttachmentType<Boolean> ALOFT = AttachmentRegistry.create(JaymosPowers.id("solmere_scout_aloft"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	private enum Phase {
 		/** Out cold; asking (or waiting for an answer); about to go; in the air; seeing you stand in the square. */
-		OUT, ASKS, GOES, FLIES, THERE
+		OUT, ASKS, GOES, FLIES, THERE,
+		/** Over chains: coming down out of the sky; putting the camp down. */
+		DROPS, STRIKES
 	}
 
 	/** The two who came for one player. The first of each pair carries and kneels, the second leads and stands. */
@@ -132,6 +156,17 @@ public final class SolmereScouts {
 		int from, leg, at;
 		Vec3 ground = Vec3.ZERO, exit = Vec3.ZERO;
 		List<Vec3> way = List.of();
+		// over chains: the camp's people about, put down one by one; where each of the two comes down from, and to
+		boolean chains;
+		final List<LivingEntity> foes = new ArrayList<>();
+		int struck;
+		long next;
+		final Vec3[] high = {Vec3.ZERO, Vec3.ZERO}, low = {Vec3.ZERO, Vec3.ZERO};
+		// back down to a camp: where you are set down, the camp's middle and Kingdoms' id; the world the flight is to
+		boolean down;
+		Vec3 back = Vec3.ZERO;
+		BlockPos camp = BlockPos.ZERO;
+		int campId = -1, to = ZFighterSpace.SOLMERE;
 	}
 
 	private static final Map<UUID, Visit> HERE = new HashMap<>();
@@ -180,7 +215,7 @@ public final class SolmereScouts {
 
 	/** One of them left over from before the server stopped, or a player went. */
 	static boolean astray(PathfinderMob mob) {
-		return !making && is(mob) && whose(mob) == null;
+		return !making && is(mob) && whose(mob) == null && !SolmereWatch.has(mob);
 	}
 
 	private static @Nullable UUID whose(Entity mob) {
@@ -194,10 +229,15 @@ public final class SolmereScouts {
 
 	/** Whether {@code mob} is here for somebody: it stands, kneels and flies by this class alone. */
 	static boolean leads(PathfinderMob mob) {
-		return is(mob) && whose(mob) != null;
+		return is(mob) && (whose(mob) != null || SolmereWatch.has(mob));
 	}
 
-	private static @Nullable PathfinderMob guest(ServerLevel level, Vec3 at, float yaw, boolean female) {
+	/** Whether two of them are here for {@code player} now. */
+	static boolean busy(ServerPlayer player) {
+		return HERE.containsKey(player.getUUID());
+	}
+
+	static @Nullable PathfinderMob guest(ServerLevel level, Vec3 at, float yaw, boolean female) {
 		making = true;
 		try {
 			PathfinderMob mob = Solmeri.make(level, at, yaw, Solmeri.WARRIOR, female);
@@ -219,14 +259,14 @@ public final class SolmereScouts {
 		}
 	}
 
-	private static void face(PathfinderMob mob, float yaw) {
+	static void face(PathfinderMob mob, float yaw) {
 		mob.setYRot(yaw);
 		mob.setYHeadRot(yaw);
 		mob.yBodyRot = yaw;
 		mob.setXRot(0.0F);
 	}
 
-	private static float yaw(Vec3 way) {
+	static float yaw(Vec3 way) {
 		return (float)(Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F;
 	}
 
@@ -318,12 +358,12 @@ public final class SolmereScouts {
 	}
 
 	/** Which of the three kinds of the blood {@code player} is, as Kingdoms has it: {@code city}, {@code isles} or {@code stayed}. */
-	private static String kind(ServerPlayer player) {
+	static String kind(ServerPlayer player) {
 		return KingdomsCompat.call("SolmeriScouts", "kind", new Class<?>[] {Player.class}, "city", player) instanceof String s ? s : "city";
 	}
 
 	/** Somewhere to stand {@code off} blocks from {@code at}, as near the way {@code yaw} from it as there is room; else at {@code at} itself. */
-	private static Vec3 beside(ServerLevel level, Vec3 at, float yaw, double off) {
+	static Vec3 beside(ServerLevel level, Vec3 at, float yaw, double off) {
 		for (int i = 0; i < 12; i++) {
 			Vec3 way = Vec3.directionFromRotation(0.0F, yaw + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 30.0F);
 			for (int up : new int[] {0, 1, -1}) {
@@ -338,6 +378,207 @@ public final class SolmereScouts {
 		return at;
 	}
 
+	// ---- over chains -----------------------------------------------------------------------------------------------------
+
+	/**
+	 * Called by Kingdoms (reflection), now and then while {@code player}, of the blood, is held in a camp's chains: the two of them
+	 * come down out of the sky by the chains, put down the camp's people about ({@code foes}), strike the chains off and ask as
+	 * after a fall. The two who came (for the camp to fight), or none if they can't come.
+	 */
+	public static List<Mob> overChains(ServerPlayer player, List<? extends LivingEntity> foes) {
+		ServerLevel level = player.level();
+		if (!player.entityTags().contains(SolmereVisitors.BLOOD_TAG) || HERE.containsKey(player.getUUID()) || SolmereWatch.watching(player) || !player.isAlive()
+			|| player.isCreative() || player.isSpectator() || Downed.isDowned(player) || level.dimensionType().hasCeiling() || from(player) == SpaceFlight.NONE
+			|| Solmere.closed(level.getServer()) != null) {
+			return List.of();
+		}
+		Visit v = new Visit();
+		v.kind = kind(player);
+		v.chains = true;
+		v.phase = Phase.DROPS;
+		v.since = level.getGameTime();
+		v.foes.addAll(foes);
+		double top = (level.dimension() == Level.OVERWORLD ? Stacked.maxY(level.getServer(), Level.OVERWORLD) : level.getMaxY()) - UNDER_TOP;
+		for (int i = 0; i < 2; i++) {
+			float turn = player.getYRot() + (i == 0 ? 55.0F : -40.0F);
+			v.low[i] = beside(level, player.position(), turn, i == 0 ? 1.7 : 2.8);
+			Vec3 out = Vec3.directionFromRotation(0.0F, turn).scale(14.0);
+			v.high[i] = new Vec3(v.low[i].x + out.x, Math.min(top, v.low[i].y + DROP_HIGH), v.low[i].z + out.z);
+			v.female[i] = level.getRandom().nextBoolean();
+			PathfinderMob mob = guest(level, v.high[i], yaw(v.low[i].subtract(v.high[i])), v.female[i]);
+			if (mob == null) {
+				discard(v);
+				return List.of();
+			}
+			mob.setAttached(ALOFT, true);
+			v.mobs[i] = mob;
+			v.names[i] = mob.getName().getString();
+			v.looks[i] = Solmeri.look(mob);
+		}
+		HERE.put(player.getUUID(), v);
+		return List.of(v.mobs[0], v.mobs[1]);
+	}
+
+	/** Over chains: coming down, then the camp put down about you one by one, then the chains struck off. */
+	private static void chains(ServerPlayer player, Visit v) {
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		if (v.mobs[0].isRemoved() || v.mobs[1].isRemoved() || !player.isAlive() || level != v.mobs[0].level()) {
+			HERE.remove(player.getUUID());
+			discard(v);
+			return;
+		}
+		if (v.phase == Phase.DROPS) {
+			double u = Mth.clamp((double)(now - v.since) / DROP_TICKS, 0.0, 1.0), k = 1.0 - (1.0 - u) * (1.0 - u);
+			for (int i = 0; i < 2; i++) {
+				Vec3 at = v.high[i].lerp(v.low[i], k);
+				v.mobs[i].setPos(at.x, at.y, at.z);
+				v.mobs[i].setDeltaMovement(Vec3.ZERO);
+				face(v.mobs[i], yaw(v.low[i].subtract(v.high[i])));
+			}
+			if (u >= 1.0) {
+				for (PathfinderMob mob : v.mobs) {
+					mob.removeAttached(ALOFT);
+					level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.1, mob.getZ(), 30, 0.6, 0.1, 0.6, 0.1);
+				}
+				sound(level, v.low[0], "solmeri_flight.boom", 2.0F);
+				v.phase = Phase.STRIKES;
+				v.since = now;
+				v.next = now + STRIKE_GAP * 2L;
+			}
+			return;
+		}
+		v.foes.removeIf(f -> f.isRemoved() || !f.isAlive() || Downed.isDowned(f) || f.hasAttached(Downed.KNOCKED) || f.level() != level
+			|| f.distanceTo(player) > FIGHT_RANGE);
+		if (v.foes.isEmpty() || now - v.since > STRIKES_MOST) {
+			unchained(player, v);
+			return;
+		}
+		if (now < v.next) {
+			return;
+		}
+		v.next = now + STRIKE_GAP;
+		PathfinderMob by = v.mobs[v.struck++ % 2];
+		LivingEntity foe = v.foes.getFirst();
+		for (LivingEntity f : v.foes) {
+			if (f.distanceToSqr(by) < foe.distanceToSqr(by)) {
+				foe = f;
+			}
+		}
+		strike(level, by, foe);
+	}
+
+	/** {@code by} is beside {@code foe} in a blur, and it goes down: knocked cold, now and then killed. */
+	private static void strike(ServerLevel level, PathfinderMob by, LivingEntity foe) {
+		level.sendParticles(ParticleTypes.CLOUD, by.getX(), by.getY() + 0.8, by.getZ(), 8, 0.3, 0.4, 0.3, 0.05);
+		Vec3 off = by.position().subtract(foe.position()).horizontal();
+		off = off.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : off.normalize();
+		Vec3 at = foe.position().add(off.scale(1.1));
+		float turn = yaw(foe.position().subtract(at));
+		by.snapTo(at.x, foe.getY(), at.z, turn, 0.0F);
+		face(by, turn);
+		by.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, 0.8F);
+		foe.knockback(0.6, off.x, off.z, level.damageSources().mobAttack(by), 1.0F);
+		if (!Downed.downable(foe) || foe.getRandom().nextInt(KILLED_ONE_IN) == 0
+			|| !Downed.knockOut(level, foe, Knockout.npcTicks(foe.getRandom()), true, "message.jaymospowers.downed.knocked_out")) {
+			foe.hurtServer(level, level.damageSources().mobAttack(by), foe.getMaxHealth() * 4.0F);
+		}
+	}
+
+	/** The camp is down (or what is left of it isn't near): Kingdoms strikes the chains off, and the one who carries kneels by you. */
+	private static void unchained(ServerPlayer player, Visit v) {
+		ServerLevel level = player.level();
+		KingdomsCompat.call("SolmeriScouts", "unchain", new Class<?>[] {ServerPlayer.class}, null, player);
+		for (int i = 0; i < 2; i++) {
+			Vec3 at = beside(level, player.position(), player.getYRot() + (i == 0 ? 55.0F : -40.0F), i == 0 ? 1.7 : 2.8);
+			v.mobs[i].snapTo(at.x, at.y, at.z, yaw(player.position().subtract(at)), 0.0F);
+		}
+		v.mobs[0].setShiftKeyDown(true);
+		v.phase = Phase.OUT;
+		v.woke = false;
+		v.since = level.getGameTime();
+	}
+
+	// ---- back down ---------------------------------------------------------------------------------------------------------
+
+	/**
+	 * {@code player}, of the blood, on Solmere, has told of the grounders' camp {@code campId} (its middle {@code camp}) that chained
+	 * them: the ruler sends two, who come to them and fly them back down to it. Whether they came.
+	 */
+	static boolean sendBack(ServerPlayer player, BlockPos camp, int campId) {
+		ServerLevel level = player.level();
+		if (level.dimension() != Solmere.LEVEL || HERE.containsKey(player.getUUID()) || SolmereWatch.watching(player) || player.isSpectator()
+			|| level.getServer().getLevel(SpaceFlight.DEEP_SPACE) == null) {
+			return false;
+		}
+		Visit v = new Visit();
+		v.kind = kind(player);
+		v.down = true;
+		v.camp = camp.immutable();
+		v.campId = campId;
+		v.to = SpaceFlight.HOME;
+		v.phase = Phase.GOES;
+		v.since = level.getGameTime();
+		for (int i = 0; i < 2; i++) {
+			Vec3 at = beside(level, player.position(), player.getYRot() + (i == 0 ? 140.0F : -150.0F), i == 0 ? 2.2 : 3.0);
+			v.female[i] = level.getRandom().nextBoolean();
+			PathfinderMob mob = guest(level, at, yaw(player.position().subtract(at)), v.female[i]);
+			if (mob == null) {
+				discard(v);
+				return false;
+			}
+			v.mobs[i] = mob;
+			v.names[i] = mob.getName().getString();
+			v.looks[i] = Solmeri.look(mob);
+		}
+		HERE.put(player.getUUID(), v);
+		Solmeri.say(v.mobs[1], words("back.sent"));
+		return true;
+	}
+
+	/** Open ground {@link #SET_DOWN} from the camp at {@code camp}, out of its sight; null if there is none. */
+	private static @Nullable Vec3 setDown(ServerLevel level, BlockPos camp) {
+		double start = level.getRandom().nextDouble() * Math.PI * 2.0;
+		for (int i = 0; i < 12; i++) {
+			double turn = start + Math.PI * 2.0 * i / 12.0;
+			int x = camp.getX() + (int)Math.round(Math.cos(turn) * SET_DOWN), z = camp.getZ() + (int)Math.round(Math.sin(turn) * SET_DOWN);
+			level.getChunk(x >> 4, z >> 4);
+			BlockPos feet = Mortality.ground(level, x, z, false);
+			if (feet != null) {
+				return Vec3.atBottomCenterOf(feet);
+			}
+		}
+		return null;
+	}
+
+	/** Where the last leg down to {@code v}'s landing begins: far out beyond it from the camp, up over the clouds. */
+	private static Vec3 backFrom(ServerLevel level, Visit v) {
+		Vec3 out = v.back.subtract(Vec3.atBottomCenterOf(v.camp)).horizontal();
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : out.normalize();
+		double top = Stacked.maxY(level.getServer(), Level.OVERWORLD) - UNDER_TOP;
+		Vec3 far = v.back.add(out.scale(BACK_FAR));
+		return new Vec3(far.x, Math.min(top, Math.max(SEA_HIGH, v.back.y + BACK_HIGH)), far.z);
+	}
+
+	/** Where the way in begins: off toward Solmere, or (back down) out beyond home's face over the landing. */
+	private static Vec3 inFrom(Visit v) {
+		if (v.down) {
+			Vec3 entry = SpaceFlight.homeExit(v.back.x, v.back.z);
+			return entry.add(toward(SpaceFlight.homeCentre(), entry).scale(IN_FROM - IN_TO));
+		}
+		Vec3 centre = Solmere.centre();
+		return centre.subtract(toward(v.exit, centre).scale(IN_FROM));
+	}
+
+	private static Vec3 inTo(Visit v) {
+		if (v.down) {
+			return SpaceFlight.homeExit(v.back.x, v.back.z);
+		}
+		Vec3 centre = Solmere.centre();
+		return centre.subtract(toward(v.exit, centre).scale(IN_TO));
+	}
+
 	// ---- every tick ------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
@@ -349,6 +590,8 @@ public final class SolmereScouts {
 				discard(v);
 			} else if (v.phase == Phase.FLIES) {
 				fly(player, v);
+			} else if (v.phase == Phase.DROPS || v.phase == Phase.STRIKES) {
+				chains(player, v);
 			} else {
 				stand(player, v);
 			}
@@ -427,7 +670,10 @@ public final class SolmereScouts {
 	private static void ask(ServerPlayer player, Visit v) {
 		v.phase = Phase.ASKS;
 		v.since = player.level().getGameTime();
-		if (Boolean.TRUE.equals(KingdomsCompat.call("SolmeriScouts", "talk", new Class<?>[] {ServerPlayer.class, Vec3.class}, false, player, v.mobs[0].getEyePosition()))) {
+		Object played = v.chains
+			? KingdomsCompat.call("SolmeriScouts", "talk", new Class<?>[] {ServerPlayer.class, Vec3.class, boolean.class}, false, player, v.mobs[0].getEyePosition(), true)
+			: KingdomsCompat.call("SolmeriScouts", "talk", new Class<?>[] {ServerPlayer.class, Vec3.class}, false, player, v.mobs[0].getEyePosition());
+		if (Boolean.TRUE.equals(played)) {
 			return;
 		}
 		ZFighterNpcs.ask(player, v.mobs[0], words("asks"), List.of(
@@ -435,7 +681,7 @@ public final class SolmereScouts {
 			Option.of("talk.jaymospowers.solmeri.ask.scouts_no", true, () -> answered(player, false))));
 	}
 
-	private static Component words(String key) {
+	static Component words(String key) {
 		return Component.translatable("talk.jaymospowers.solmeri.scouts." + key);
 	}
 
@@ -497,6 +743,10 @@ public final class SolmereScouts {
 
 	/** Up on a shoulder and away. */
 	private static void off(ServerPlayer player, Visit v) {
+		if (v.down) {
+			offBack(player, v);
+			return;
+		}
 		v.from = from(player);
 		if (v.from == SpaceFlight.NONE || player.level().getServer().getLevel(SpaceFlight.DEEP_SPACE) == null || Solmere.closed(player.level().getServer()) != null) {
 			leave(player, v);
@@ -513,6 +763,24 @@ public final class SolmereScouts {
 		begin(player, v, ScoutFlight.LIFT);
 	}
 
+	/** Up off Solmere and away, back down to the camp. */
+	private static void offBack(ServerPlayer player, Visit v) {
+		MinecraftServer server = player.level().getServer();
+		Vec3 back = player.level().dimension() == Solmere.LEVEL && server.getLevel(SpaceFlight.DEEP_SPACE) != null ? setDown(server.overworld(), v.camp) : null;
+		if (back == null) {
+			leave(player, v);
+			return;
+		}
+		v.back = back;
+		v.from = ZFighterSpace.SOLMERE;
+		v.phase = Phase.FLIES;
+		v.ground = player.position();
+		player.stopRiding();
+		player.setAttached(FLOWN, true);
+		player.setAttached(BACK, GlobalPos.of(Level.OVERWORLD, BlockPos.containing(back)));
+		begin(player, v, ScoutFlight.LIFT);
+	}
+
 	/** {@code leg} begins: the three of them where it starts, in its world, and the film told. */
 	private static void begin(ServerPlayer player, Visit v, int leg) {
 		MinecraftServer server = player.level().getServer();
@@ -523,42 +791,49 @@ public final class SolmereScouts {
 		}
 		v.leg = leg;
 		v.at = 0;
-		Vec3 centre = Solmere.centre(), mark;
+		// (the world flown to, as it hangs in deep space: Solmere, or home on the way back down)
+		Vec3 bound = v.down ? SpaceFlight.homeCentre() : Solmere.centre(), mark;
 		ServerLevel level;
 		switch (leg) {
 			case ScoutFlight.LIFT -> {
 				level = player.level();
 				Vec3 heading = Vec3.directionFromRotation(0.0F, player.getYRot());
 				v.way = ScoutFlight.lift(v.ground, heading, height(level, v.ground, v.from));
-				v.exit = SpaceFlight.podStart(v.from, centre, v.ground.x, v.ground.z);
+				v.exit = SpaceFlight.podStart(v.from, bound, v.ground.x, v.ground.z);
 				mark = v.ground;
 			}
 			case ScoutFlight.OUT -> {
 				level = space;
 				// (asked again: the worlds have moved on a little)
-				v.exit = SpaceFlight.podStart(v.from, centre, v.ground.x, v.ground.z);
-				v.way = ScoutFlight.straight(v.exit, v.exit.add(toward(v.exit, centre).scale(OUT)));
+				v.exit = SpaceFlight.podStart(v.from, bound, v.ground.x, v.ground.z);
+				v.way = ScoutFlight.straight(v.exit, v.exit.add(toward(v.exit, bound).scale(OUT)));
 				Vec3 left = SpaceFlight.centre(v.from);
 				mark = left == null ? v.exit : left;
 			}
 			case ScoutFlight.IN -> {
 				level = space;
-				Vec3 way = toward(v.exit, centre);
-				v.way = ScoutFlight.straight(centre.subtract(way.scale(IN_FROM)), centre.subtract(way.scale(IN_TO)));
-				mark = centre;
+				v.way = ScoutFlight.straight(inFrom(v), inTo(v));
+				mark = bound;
 			}
 			default -> {
-				level = solmere;
-				Vec3 to = Vec3.atBottomCenterOf(square(solmere));
-				v.way = ScoutFlight.descent(sea(), to, (x, z) -> roof(solmere, x, z), OVER_ROOFS);
-				mark = to;
+				if (v.down) {
+					ServerLevel home = server.overworld();
+					level = home;
+					v.way = ScoutFlight.descent(backFrom(home, v), v.back, (x, z) -> roof(home, x, z), OVER_ROOFS);
+					mark = v.back;
+				} else {
+					level = solmere;
+					Vec3 to = Vec3.atBottomCenterOf(square(solmere));
+					v.way = ScoutFlight.descent(sea(), to, (x, z) -> roof(solmere, x, z), OVER_ROOFS);
+					mark = to;
+				}
 			}
 		}
 		Vec3 start = v.way.get(0);
 		putDown(player, v);
 		if (leg != ScoutFlight.LIFT) {
 			if (level != player.level()) {
-				SpaceFlight.seamless(player, leg == ScoutFlight.OUT ? v.from : SpaceFlight.SPACE, leg == ScoutFlight.OUT ? SpaceFlight.SPACE : ZFighterSpace.SOLMERE);
+				SpaceFlight.seamless(player, leg == ScoutFlight.OUT ? v.from : SpaceFlight.SPACE, leg == ScoutFlight.OUT ? SpaceFlight.SPACE : v.to);
 			}
 			player.teleportTo(level, start.x, start.y, start.z, Set.of(), yaw(ScoutFlight.heading(v.way)), 0.0F, true);
 			discard(v);
@@ -612,6 +887,14 @@ public final class SolmereScouts {
 
 	/** What the two say on {@code leg}, to one of {@code v}'s kind: the one who carries you, then the one ahead. */
 	private static List<ScoutFlight.Line> lines(Visit v, int leg) {
+		if (v.down) {
+			return switch (leg) {
+				case ScoutFlight.LIFT -> List.of(line(v, 0, "up", 74, 110));
+				case ScoutFlight.OUT -> List.of(line(v, 1, "out", 14, 105));
+				case ScoutFlight.IN -> List.of(line(v, 0, "in", 40, 120));
+				default -> List.of(line(v, 1, "clouds", 24, 125), line(v, 0, "near", 175, 130));
+			};
+		}
 		return switch (leg) {
 			case ScoutFlight.LIFT -> List.of(line(v, 0, "up", 74, 110));
 			case ScoutFlight.OUT -> List.of(line(v, 1, "out", 14, 105));
@@ -621,7 +904,7 @@ public final class SolmereScouts {
 	}
 
 	private static ScoutFlight.Line line(Visit v, int who, String key, int at, int ticks) {
-		return new ScoutFlight.Line(at, ticks, Component.literal(v.names[who]), words(v.kind + "." + key));
+		return new ScoutFlight.Line(at, ticks, Component.literal(v.names[who]), words((v.down ? "back" : v.kind) + "." + key));
 	}
 
 	/** One tick of it. */
@@ -657,7 +940,7 @@ public final class SolmereScouts {
 	}
 
 	/** Kingdoms' {@code name}, if it is there. */
-	private static void sound(ServerLevel level, Vec3 at, String name, float volume) {
+	static void sound(ServerLevel level, Vec3 at, String name, float volume) {
 		SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.fromNamespaceAndPath("jaymoskingdoms", name));
 		if (sound != null) {
 			level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, 1.0F);
@@ -688,14 +971,14 @@ public final class SolmereScouts {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE), solmere = server.getLevel(Solmere.LEVEL);
 		if (space != null && v.leg < ScoutFlight.IN) {
-			Vec3 centre = Solmere.centre();
-			keep(space, v.leg == ScoutFlight.LIFT ? v.exit : centre.subtract(toward(v.exit, centre).scale(IN_FROM)));
+			keep(space, v.leg == ScoutFlight.LIFT ? v.exit : inFrom(v));
 		}
-		if (solmere != null && v.leg != ScoutFlight.LIFT) {
-			Vec3 from = sea(), to = Vec3.atBottomCenterOf(SQUARE);
-			int n = (int)(to.subtract(from).horizontalDistance() / KEEP_EVERY);
+		ServerLevel last = v.down ? server.overworld() : solmere;
+		if (last != null && v.leg != ScoutFlight.LIFT) {
+			Vec3 from = v.down ? backFrom(last, v) : sea(), to = v.down ? v.back : Vec3.atBottomCenterOf(SQUARE);
+			int n = Math.max(1, (int)(to.subtract(from).horizontalDistance() / KEEP_EVERY));
 			for (int i = 0; i <= n; i++) {
-				keep(solmere, from.lerp(to, (double)i / n));
+				keep(last, from.lerp(to, (double)i / n));
 			}
 		}
 	}
@@ -763,6 +1046,10 @@ public final class SolmereScouts {
 	/** Set on their feet in the city ({@code flown}: the way was flown to its end, so they are there already). */
 	private static void land(ServerPlayer player, Visit v, boolean flown) {
 		putDown(player, v);
+		if (v.down) {
+			landBack(player, v, flown);
+			return;
+		}
 		ServerLevel level = player.level().getServer().getLevel(Solmere.LEVEL);
 		if (level == null || Solmere.closed(player.level().getServer()) != null) {
 			// (never so once they have set off; whoever flies on without them is found by {@link #found})
@@ -774,6 +1061,20 @@ public final class SolmereScouts {
 		Vec3 at = flown ? v.way.get(v.way.size() - 1) : Vec3.atBottomCenterOf(square(level));
 		float yaw = player.level() == level ? yaw(ScoutFlight.heading(v.way)) : 180.0F;
 		arrive(player, level, at, yaw);
+		if (!standBy(level, v, at, yaw)) {
+			HERE.remove(player.getUUID());
+			discard(v);
+			tell(player, flown);
+			return;
+		}
+		tell(player, flown);
+		Solmeri.say(v.mobs[0], words(v.kind + ".there"));
+		v.phase = Phase.THERE;
+		v.since = level.getGameTime();
+	}
+
+	/** The two of them on their feet by {@code at} in {@code level} (made again there if they were left behind), facing you; false if they can't be. */
+	private static boolean standBy(ServerLevel level, Visit v, Vec3 at, float yaw) {
 		for (int i = 0; i < 2; i++) {
 			Vec3 by = beside(level, at, yaw + (i == 0 ? -28.0F : 32.0F), i == 0 ? 2.6 : 3.2);
 			if (v.mobs[i] == null || v.mobs[i].isRemoved() || v.mobs[i].level() != level) {
@@ -782,10 +1083,7 @@ public final class SolmereScouts {
 				}
 				v.mobs[i] = guest(level, by, yaw + 180.0F, v.female[i]);
 				if (v.mobs[i] == null) {
-					HERE.remove(player.getUUID());
-					discard(v);
-					tell(player, flown);
-					return;
+					return false;
 				}
 				Solmeri.seenBefore(v.mobs[i], v.names[i], v.looks[i]);
 			} else {
@@ -794,10 +1092,33 @@ public final class SolmereScouts {
 			v.mobs[i].removeAttached(ALOFT);
 			face(v.mobs[i], yaw + 180.0F);
 		}
+		return true;
+	}
+
+	/** Back down: set on their feet out of the camp's sight, the camp that way; then the two go up to watch it ({@link SolmereWatch}). */
+	private static void landBack(ServerPlayer player, Visit v, boolean flown) {
+		ServerLevel level = player.level().getServer().overworld();
+		Vec3 at = flown ? v.way.get(v.way.size() - 1) : v.back;
+		float yaw = yaw(Vec3.atBottomCenterOf(v.camp).subtract(at));
+		if (player.level() != level) {
+			SpaceFlight.seamless(player, SpaceFlight.SPACE, SpaceFlight.HOME);
+		}
+		level.getChunk(BlockPos.containing(at));
+		player.teleportTo(level, at.x, at.y, at.z, Set.of(), yaw, 0.0F, true);
+		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
+		player.removeAttached(FLOWN);
+		player.removeAttached(BACK);
+		LOST.remove(player.getUUID());
+		HERE.remove(player.getUUID());
+		boolean by = standBy(level, v, at, yaw);
 		tell(player, flown);
-		Solmeri.say(v.mobs[0], words(v.kind + ".there"));
-		v.phase = Phase.THERE;
-		v.since = level.getGameTime();
+		if (!by) {
+			discard(v);
+			return;
+		}
+		Solmeri.say(v.mobs[0], words("back.there"));
+		SolmereWatch.watch(player, v.mobs, v.camp, v.campId);
 	}
 
 	private static void tell(ServerPlayer player, boolean eased) {
@@ -822,6 +1143,19 @@ public final class SolmereScouts {
 	/** {@code player} logged out in the air (or the server stopped) and is back: to the city, as they were going. */
 	private static void found(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
+		GlobalPos back = player.getAttached(BACK);
+		ServerLevel down = back == null ? null : server.getLevel(back.dimension());
+		if (down != null) {
+			// (on the way back down to a camp: set down where they were going)
+			player.removeAttached(BACK);
+			player.removeAttached(FLOWN);
+			LOST.remove(player.getUUID());
+			BlockPos at = back.pos();
+			down.getChunk(at.getX() >> 4, at.getZ() >> 4);
+			player.teleportTo(down, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), player.getYRot(), 0.0F, true);
+			player.resetFallDistance();
+			return;
+		}
 		ServerLevel level = server.getLevel(Solmere.LEVEL);
 		if (level != null && Solmere.closed(server) == null) {
 			arrive(player, level, Vec3.atBottomCenterOf(square(level)), 180.0F);

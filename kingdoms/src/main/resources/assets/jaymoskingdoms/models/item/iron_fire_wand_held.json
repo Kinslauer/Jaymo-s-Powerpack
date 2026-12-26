@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:item/fire_wand_shape",
+  "textures": {
+    "t": "jaymoskingdoms:item/held/iron_fire_wand"
+  }
+}

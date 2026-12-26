@@ -44,8 +44,7 @@ final class GolemGearModel extends Model<IronGolemRenderState> {
 	private static final int RIGHT_ARM = 2, LEFT_ARM = 3;
 	/** The game's own textures some pieces are drawn with, as the generator names them (gen_golem_gear.py's GAME). */
 	private static final Map<String, String> GAME = Map.of("lantern", "block/lantern", "chain", "block/iron_chain", "keg", "block/barrel_side",
-		"keg_top", "block/barrel_top", "bell", "entity/bell/bell_body", "bark", "block/spruce_log", "moss", "block/moss_block",
-		"stone", "block/mossy_cobblestone", "mud", "block/packed_mud");
+		"keg_top", "block/barrel_top", "bell", "entity/bell/bell_body", "bark", "block/spruce_log", "moss", "block/moss_block");
 
 	/** The set that plants its blade; how far its arms reach out over it (radians), and in toward each other. */
 	private static final String PLANTS = "noble_tyrant";

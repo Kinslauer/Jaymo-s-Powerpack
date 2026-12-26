@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/epic_knights/mongol_deel",
+    "layer1": "jaymoskingdoms:item/epic_knights/mongol_deel_dyed"
+  }
+}

@@ -510,6 +510,27 @@ public final class ScoutReports {
 		return fresh;
 	}
 
+	/**
+	 * (Andy's pick m5, {@link CampRaids}) A raid's scout counted camp {@code camp} at {@code at} for {@code owner}: kept as a sighting
+	 * of it (in place of any earlier one), named with the count ({@code count:fighters:held}), so the Companions page and the town
+	 * plan show it.
+	 */
+	static void counted(MinecraftServer server, UUID owner, String kind, int camp, BlockPos at, int fighters, int held, String dim, long now) {
+		String key = "camp:" + camp;
+		List<Sighting> kept = new ArrayList<>(of(server, owner.toString(), now));
+		kept.removeIf(k -> k.key().equals(key));
+		kept.add(new Sighting(kind, key, COUNT + fighters + ":" + held, at.getX(), at.getZ(), dim, now));
+		while (kept.size() > MOST) {
+			kept.removeFirst();
+		}
+		Map<String, List<Sighting>> map = new HashMap<>(all(server));
+		map.put(owner.toString(), List.copyOf(kept));
+		Factions.level(server).setAttached(SEEN, Map.copyOf(map));
+	}
+
+	/** A counted camp's name: {@code count:} and then its fighters and those held. */
+	private static final String COUNT = "count:";
+
 	/** {@code player}'s newest sightings to their Companions page (with the roster: {@link CompanionRoster#send}). */
 	static void send(ServerPlayer player) {
 		if (!ServerPlayNetworking.canSend(player, Words.TYPE)) {
@@ -676,6 +697,11 @@ public final class ScoutReports {
 					return Component.translatable("menu.jaymoskingdoms.scout_reports.soldiers_of", s.name());
 				}
 				default -> {
+					String[] count = s.name().startsWith(COUNT) ? s.name().substring(COUNT.length()).split(":") : new String[0];
+					if (count.length == 2) {
+						return Component.translatable("menu.jaymoskingdoms.scout_reports.counted", Component.translatable("menu.jaymoskingdoms.scout_reports.kind." + s.kind()),
+							count[0], count[1]);
+					}
 				}
 			}
 		}

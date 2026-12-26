@@ -153,8 +153,8 @@ public final class HunterLink {
 			return;
 		}
 		try {
-			Class<?> dodge = Class.forName("com.jaymospowers.stamina.Dodge");
-			Class<?> type = Class.forName("com.jaymospowers.stamina.Dodge$Listener");
+			Class<?> dodge = Class.forName("com.jaymospowers.fight.Dodge");
+			Class<?> type = Class.forName("com.jaymospowers.fight.Dodge$Listener");
 			Object proxy = java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, (self, method, args) -> {
 				if ("dodged".equals(method.getName()) && args != null && args.length == 2) {
 					listener.accept((ServerPlayer) args[0], (net.minecraft.world.phys.Vec3) args[1]);

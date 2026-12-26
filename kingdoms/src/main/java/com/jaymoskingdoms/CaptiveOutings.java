@@ -268,7 +268,9 @@ final class CaptiveOutings {
 	private static boolean free(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && CaptiveConduct.behaving(player) && CaptiveConduct.settled(player) && !Downed.isDowned(player)
 			&& player.hasAttached(Shackles.TETHER) && !player.hasAttached(OUT) && Lasso.holderOf(player) == null && !CaptiveLeads.posted(player.getUUID())
-			&& player.level() == Factions.level(player.level().getServer());
+			&& player.level() == Factions.level(player.level().getServer())
+			// (Andy's camp raid pick c1) not from a camp that lost a captive in the last two days
+			&& !CampWatch.wary(player.level().getServer(), StoryHard.shackleCamp(player));
 	}
 
 	/** The middle of the camp holding {@code player}, or null. */

@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The air game on the new fight core (cr-7, Andy 2026-12-25): Rising launch is open to everyone across all ten weapon
- * kinds, air follow-ups (rising lift, aerial slashes, enemy step, plunge slam) require flight or double jump, guards
- * drop in the air, and each module does nothing when switched off.
+ * kinds, air follow-ups (rising lift, aerial slashes, enemy step, plunge slam) require flight or double jump, an air
+ * stroke lowers the guard as any stroke does, and each module does nothing when switched off.
  */
 public final class AirFightTests {
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
@@ -161,15 +161,17 @@ public final class AirFightTests {
 	}
 
 	@GameTest
-	public void guardDropsInTheAir(final GameTestHelper helper) {
+	public void anAirStrokeLowersTheGuardAsAnyDoes(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = fighter(helper, new Vec3(4.5, 1.0, 3.0), 0.0F, new ItemStack(Items.IRON_SWORD), true);
-		Guard.hold(player, true, GuardStance.MIDDLE);
-		run(helper, 2, player);
-		check(helper, Guard.guards(player), "guard comes up on the ground");
 		player.setOnGround(false);
-		run(helper, 2, player);
-		check(helper, !Guard.guards(player), "guard drops in the air");
+		Swing.press(player);
+		check(helper, Swing.of(player).move == Style.SWORD.aerial, "a click in the air is the air slash: %s", Swing.of(player).move);
+		Guard.hold(player, true, GuardStance.MIDDLE);
+		run(helper, Style.SWORD.aerial.duration() - 1, player);
+		check(helper, !Guard.guards(player), "the guard stays down through the air slash");
+		run(helper, Style.SWORD.aerial.recovery() + 2, player);
+		check(helper, Guard.guards(player), "and comes up after it, still in the air");
 		Guard.hold(player, false, GuardStance.MIDDLE);
 		run(helper, 2, player);
 		helper.succeed();

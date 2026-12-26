@@ -19124,3 +19124,78 @@ Not tested in game.
 
 - While Kingdoms' scourge makes a Solmeri's gold fail, and for good once it has taken it, their Gravitas moves don't go: a player is told "The gold won't come. Something in your blood is eating it.", and a Solmeri in a fight just doesn't throw it (`SolmereArms#failing`, checked in `GravitasActs#use`). Credits list the scourge under baranhan's Viltrumite.
 - Not played.
+
+## 0.38.38 (2026-12-25): Coming home to Solmere (#4151)
+
+- **They talk to you as one of theirs.** Born to the blood, you no longer hear about a duel you never fought, and their children stop asking if you can fly. They have things to say about who raised you and which of the blood you are.
+- **Win a duel anyway.** You can now ask a warrior for one. Beat them and you hear about that too, and it's true.
+- **The first day home.** The first time you stand among them the street stops, and someone comes over and turns your hands to the light.
+- **Someone lost a child.** One of them went down to light ground, and would be about your age. They ask, and come back another day for the answer. Say yes and their house is yours to use.
+
+## 0.38.39 (2026-12-25): A quiver skeleton's arrow always snaps when you pull it out of yourself (#4159)
+
+- The ] wheel's Pull out used to draw any arrow out whole 3 times in 4. One shot by a skeleton wearing a quiver (Jaymo's Kingdoms marks them) now always snaps on the way; every other arrow does as before. With some of each in you, those come out first.
+- Built; not played. Classes: BrittleArrows, BrittleArrowMixin, TakenCare; game tests: PulledArrowTests.
+
+## 0.38.40 (2026-12-25): Epic Knights at the Smithing Anvil (#4121)
+
+- **Smithing** brings Magistu's Epic Knights to the pack. Hammer out metal weapons, shields and armour at the Smithing Anvil. A shortsword takes two hot ingots and a knight's breastplate takes eight steel.
+- **Metals** use the same tin, bronze, silver and steel as the rest of the forge. Reclaim steel nuggets from worn gear in the blast furnace. Folded steel still comes from iron sand.
+- EpicKnightsForging supplies the patterns and loads the recipe overrides. Built without a playtest.
+
+## 0.38.41 (2026-12-25): Forging Mohknee's armour (#4123)
+
+- Heat folded steel from the Blossom smiths' lessons and hammer it at the Smithing Anvil. Masks take two ingots, kabuto five and a suit eight. HeraldryForging checks the steel and HarnessForgingJei lists the pieces.
+- theblackchimera appears first in Credits & attribution. Anvil use and JEI have not been checked in play.
+
+## 0.38.42 (2026-12-25): The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (#4161)
+
+- Andy's picks m1 to m4 (2026-12-25), where the Solmeri scouts meet a camp raid.
+- **Over chains** (m1): about one day in eight that one of the blood is held in a camp's chains, the two scouts come down out of the sky by the chains. The camp fights them. Every nine ticks one of them is beside one of the camp's people in a blur and puts them down: knocked cold, one in six killed. Then the chains are struck off, the carrier kneels, and they ask as after a fall, with a scene that opens on the chains (Kingdoms rolls it and plays the scene). Yes flies you to Solmere, no leaves food.
+- **Solmere as home** (m2): one of the blood with a camp still to tell of can say "Grounders chained me in a camp below" to anyone on Solmere but a child. They believe it, scoff, and the ruler sends two. The two come up beside you and fly you back down. Each camp is told of once.
+- **The flight back down** (m3): the same filmed flight over a scout's shoulder the other way: up off Solmere, out into space looking back at it, in toward home, and down through the clouds from far out beyond the landing. You're set down 96 blocks from the camp, out of its sight. Nobody else comes. Skip, logout and the rest end where you were going.
+- **Watching** (`SolmereWatch`): the two stand by you a moment, then go up and circle 30 blocks over the camp. They won't fight it. If you go down within 80 blocks of it, one comes down, takes you over a shoulder and sets you down 110 blocks out the other way. Beat the camp while they watch and they come down to say so. Run (200 blocks off) and they tell everyone. After two days they go.
+- **Over a raid** (m4): one raid in three led by one of the blood has the two over it as it comes up on the camp. Won, they come down to you. Broken, they carry you off. Bought off, they go.
+- **What Solmere hears**: Solmere has no standing number for a player, so "standing" is how they speak to you. Half the time, anyone there brings up the camp you beat, or the one you ran from.
+- New: `SolmereWatch`, lang part `solmere_watch.json`. Changed: `SolmereScouts` (over chains, back down), `SolmereTalk`, `HomeFlightClient` (the last leg can be home). Not played.
+
+## 0.38.43 (2026-12-25): Forging the eastern armour and arms (#4162)
+
+- The Smithing Anvil forges Kingdoms' new eastern and knightly armour and its 17 kinds of arm in iron, gold and steel, one blueprint per arm. In steel, the katana, tachi, odachi, wakizashi, ninjato, naginata and yari take Mohknee's folded steel. A royal helm also takes two gold ingots for its crown. JEI's Smithing Anvil page lists them all.
+- Blueprints for theblackchimera's armour now have a proper name.
+- The credits name his Epic Knights pieces as well.
+
+## 0.38.44 (2026-12-26): incursions, part 1 - another world falls toward one of ours (#4167)
+
+- **A falling world**: another world comes in from the dark toward one of ours (Overworld, Pale Moon, Rustfall, Glacia,
+  Cinder, Verdant World, Solmere) over four days of play. It hangs in deep space, marked, and in the sky of the world it's
+  falling on, from a second moon to most of the sky. For its last two days that sky goes red, with a low roar as it starts.
+  The star map rings the world in danger. A living world has cities lit on it, a dead one is split with fire.
+- **Not dangerous yet**: none comes by itself, and it stops just short. Its air throws you back. Operators bring one with
+  `/incursion start <world> [living|dead]`, then `near <percent>`, `status` and `stop`.
+- `power.zfighter.incursion.Incursion`, `FallingSky`, `IncursionCommand`; client `FallingWorldClient`; picture by
+  `tools/gen_falling_world.py`; plan in `docs/Incursions-Plan.md`.
+- Built; not played.
+
+## 0.38.45 (2026-12-26): incursions, part 2 - push the other world away, or break it (#4168)
+
+- **Push it away**: in deep space, hold a wave (Ki Wave and its kin) on the falling world's face. Every wave throws it back a
+  little, and enough of them send it back into the dark with its people alive.
+- **Break it**: any blast on its face cracks it, the big ones most by far (Spirit Bomb, full Meteor, bombs, TNT). Fire spreads
+  through the cracks, then it comes apart, and star metal rains on the world it was falling on. If it was a living world, that
+  weighs on you as killing everyone on it.
+- **From the ground**: once it's closing in, a wave or a Spirit Bomb aimed at it in the sky reaches it for a third of that.
+- The more players online, the more it takes. TP (or levels) and coin are shared by what each did. How far along it is shows
+  under its mark in deep space.
+- `incursion.Blows` (every blast through `ZFighterFallingBlastMixin`), `incursion.Endings`, client `FallingWorldClient`.
+- Still only brought by operators (`/incursion`). Built; not played, and its numbers are first guesses.
+
+## 0.38.46 (2026-12-26): incursions, part 3 - a world nobody saves is gone (#4169)
+
+- **It lands**: a falling world nobody stops now hits. The world under it is destroyed for good: broken like the Maw in deep
+  space and on the star map, gone from the night sky, with no landing there and no pod that will fly to it. Whoever was on it is
+  thrown out into the dark beside the wreck, and a bed there no longer wakes you.
+- **On the Overworld** the world's ending begins instead, as the Last Bell brings it, for its three days.
+- `incursion.LostWorlds`; `/incursion near 100` brings one down, `/incursion restore` (operators) makes lost worlds whole again.
+- Not done: the Pale Moon still hangs in the Overworld's own sky, and still turns the tides, after it's lost.
+- Still only brought by operators. Built; not played.

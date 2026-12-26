@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "jaymoskingdoms:bundle_of_straw",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " B ",
+    "BSB",
+    "B B"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:toroigasa"
+  }
+}

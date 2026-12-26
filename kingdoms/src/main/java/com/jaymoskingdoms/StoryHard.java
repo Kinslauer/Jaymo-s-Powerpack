@@ -413,11 +413,13 @@ public final class StoryHard {
 			return;
 		}
 		int held = SLIPPING.merge(player.getUUID(), SLIP_CHECK, Integer::sum);
-		if (held >= SLIP_TICKS) {
+		// (Andy's camp raid pick c1) a camp that lost a captive in the last two days keeps the rest tighter
+		int need = CampWatch.wary(level.getServer(), shackleCamp(player)) ? SLIP_TICKS * 2 : SLIP_TICKS;
+		if (held >= need) {
 			free(player, level.isDarkOutside() ? "slipped" : "slipped_day");
 			return;
 		}
-		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / SLIP_TICKS).withStyle(ChatFormatting.GRAY));
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / need).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** (u1) Whether {@code player} is in a shackle, on either side: the client knows its own (the ] wheel's Slip the shackle). */
@@ -468,6 +470,10 @@ public final class StoryHard {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.chains." + how).withStyle(ChatFormatting.GREEN));
 		RopeMarks.slipped(player, shackle.camp(), true);
+		if (!"rescued".equals(how)) {
+			// ((Andy 2026-12-25) what you saw of the camp is yours to tell at home)
+			TakenHome.escaped(player, shackle.camp(), shackle.at());
+		}
 		LOOSE.put(player.getUUID(), new Loose(shackle.at(), shackle.camp(), level.getServer().getTickCount() + LifeStory.HUNT_TICKS));
 		// ((Andy, 2026-12-03) the captives who trust you beg to come; your chain off is a breakout's signal: PrisonTalk)
 		PrisonTalk.gotLoose(player, shackle.camp(), shackle.at());
@@ -578,6 +584,7 @@ public final class StoryHard {
 	 * people who come on the empty chain that day are left wondering aloud ({@link #baffled}).
 	 */
 	private static void vanish(ServerPlayer player, Shackle shackle, ServerLevel level) {
+		TakenHome.escaped(player, shackle.camp(), shackle.at());
 		release(player);
 		LOOSE.remove(player.getUUID());
 		PEARLED.remove(player.getUUID());
