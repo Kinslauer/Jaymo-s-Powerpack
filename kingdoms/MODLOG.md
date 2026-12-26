@@ -31100,3 +31100,10 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - The Pale Moon, Verdant World and Rustfall starts can't be taken once Powers' incursions have destroyed that world.
 - `Doomsday#struck`: another world falling on the Overworld begins the world's ending. `PowersCompat#worldGone`.
 - Built; not played.
+
+## 0.25.94 (2026-12-26): The Hunter's rolls and the dodge checks find Powers' new dodge (#4163)
+
+- The Hunter's learned dodge tricks (`HunterRolls`, through `HunterLink`) start with the new dodge.
+- Forms, scythe forms and openings that ask whether someone is mid-dodge (`PowersCompat.dodging`) now ask whether the dodge is carrying them along. They can still be hit.
+- A vampire's cloud of bats still starts with the roll, but no longer makes blows miss.
+- Needs the Powers from the same release. Not played.
