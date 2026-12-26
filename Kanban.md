@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:49). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:52). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,11 +16,11 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
-- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · codex-cr6-strings · #4186 · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · codex-cr6-strings · #4186 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
