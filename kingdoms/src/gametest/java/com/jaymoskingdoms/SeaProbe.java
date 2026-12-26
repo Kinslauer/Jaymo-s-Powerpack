@@ -21,10 +21,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Scratch: counts what the spawner puts in the water round a player. */
 public final class SeaProbe implements ModInitializer {
-	private static final int PHASE = Integer.getInteger("sea.phase", 1200);
+	private static final int PHASE = Integer.getInteger("sea.phase", 2400);
 	private ServerPlayer player;
 	private final List<BlockPos> spots = new ArrayList<>();
 	private int ticks, phase;
+	private BlockPos forced;
 	private static void say(String s) { System.out.println("[seaprobe] " + s); }
 
 	public void onInitialize() {
@@ -42,23 +43,12 @@ public final class SeaProbe implements ModInitializer {
 		Stacked.Ground g = Stacked.overworldGround(level);
 		int sea = 71;
 		BlockPos deep = null, coast = null, river = null;
-		for (int r = 0; r < 12000 && (deep == null); r += 128) {
-			for (int i = 0; i < Math.max(1, r / 64) && deep == null; i++) {
-				double a = Math.PI * 2 * i / Math.max(1, r / 64);
-				int x = (int)(Math.cos(a) * r), z = (int)(Math.sin(a) * r);
-				int h = g.generator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, g.heights(), g.randomState());
-				if (h < sea - 25) deep = new BlockPos(x, sea + g.shift() + 1, z);
-			}
-		}
+		var found = level.findClosestBiome3d(h -> h.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN), new BlockPos(0, 60, 0), 6400, 64, 64);
+		if (found != null) deep = new BlockPos(found.getFirst().getX(), 72, found.getFirst().getZ());
+		found = level.findClosestBiome3d(h -> h.is(net.minecraft.tags.BiomeTags.IS_RIVER), new BlockPos(0, 60, 0), 6400, 64, 64);
+		if (found != null) coast = new BlockPos(found.getFirst().getX(), 72, found.getFirst().getZ());
 		say("deep " + deep);
-		if (deep != null) {
-			for (int k = 1; k < 400 && coast == null; k++) {
-				double t = k * 16.0 / Math.max(1.0, Math.sqrt((double)deep.getX() * deep.getX() + (double)deep.getZ() * deep.getZ()));
-				int x = (int)(deep.getX() * (1 - t)), z = (int)(deep.getZ() * (1 - t));
-				if (g.generator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, g.heights(), g.randomState()) >= sea) coast = new BlockPos(x, sea + g.shift() + 1, z);
-			}
-		}
-		say("coast " + coast);
+		say("river " + coast);
 		if (deep != null) spots.add(deep);
 		if (coast != null) spots.add(coast);
 		if (spots.isEmpty()) { server.halt(false); return; }
@@ -85,6 +75,12 @@ public final class SeaProbe implements ModInitializer {
 		ServerLevel level = server.overworld();
 		BlockPos at = spots.get(phase < 2 ? 0 : Math.min(1, spots.size() - 1));
 		player.snapTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 0, 0);
+		level.getChunkSource().move(player);
+		if (forced != at) {
+			forced = at;
+			for (int cx = -6; cx <= 6; cx++) for (int cz = -6; cz <= 6; cz++) level.setChunkForced((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz, true);
+		}
+		if (!level.isPositionEntityTicking(at) || !level.isPositionEntityTicking(at.offset(64, 0, 64)) || !level.isPositionEntityTicking(at.offset(-64, 0, -64))) return;
 		if (ticks == 0) server.tickRateManager().requestGameToSprint(PHASE);
 		ticks++;
 		if (ticks % (PHASE / 4) == 0) count(level, at);
@@ -95,7 +91,7 @@ public final class SeaProbe implements ModInitializer {
 			for (Entity e : level.getAllEntities()) if (water(e)) { e.discard(); gone++; }
 			say("cleared " + gone);
 			if (phase == 1) { System.setProperty("sea.off", "true"); say("phase 1: as the pack has it now, same place"); }
-			else if (phase == 2) { System.setProperty("sea.off", "false"); say("phase 2: with the fix, at the coast"); }
+			else if (phase == 2) { System.setProperty("sea.off", "false"); say("phase 2: with the fix, at the river"); }
 						else { player = null; Runtime.getRuntime().halt(0); }
 		}
 	}
