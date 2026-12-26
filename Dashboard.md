@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4174 the Farwatch (Powers, Kingdoms, 2026-12-26)
+- [ ] #4172 incursions, part 6 - the empowered answer, and worlds come by themselves (Powers, Kingdoms, 2026-12-26)
+- [ ] #4171 incursions, part 5 - raids on the ground, and the star gun (Powers, 2026-12-26)
 - [ ] #4170 incursions, part 4 - land on it, and break its heart (Powers, 2026-12-26)
 - [ ] #4169 incursions, part 3 - a world nobody saves is gone (Powers, Kingdoms, 2026-12-26)
 - [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
@@ -85,10 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4089 Wind: Call the Storm (Powers, Kingdoms, 2026-12-24)
 - [ ] #4088 Cold Sweat picks, wave 3 - the chameleon and its molt armour (Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4087 Cold Sweat picks, wave 2b - soulspring lamp and soul stalk (Kitchen, 2026-12-24)
-- [ ] #4086 Cold Sweat picks, wave 2a - goat fur and hoglin hide armour (Kitchen, 2026-12-24)
-- [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
-- [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
-- …and 1658 older ones.
+- …and 1661 older ones.
 
 ## Health
 
