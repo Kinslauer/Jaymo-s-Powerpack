@@ -1,6 +1,5 @@
 ---
-status: in-review
-pr: 4186
+status: stalled
 task: cr-6-strings-within
 branch: codex/cr6-strings
 mods: Powers
@@ -14,5 +13,5 @@ owns:
 # Combo strings and Within
 Build on merged CR-5. Restore steering, editing and practice using the live blade.
 
-## Done
-PR #4186 adds four-stroke strings, steering, sprint openers, riposte chains, the Within rack and sparring. Build, all 248 required Powers tests and repository PR checks passed. Older ability links map to power key taps where possible. Not played or profiled.
+## Notes
+- 2026-12-25 23:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
