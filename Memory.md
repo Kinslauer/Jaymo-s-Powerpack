@@ -1746,3 +1746,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-5-places: The task status moved to Done.
 - 2026-12-25 cr-6-strings-within: Reserved codex-cr6-strings for CR-6 after CR-5 merges.
 - 2026-12-25 cr-6-strings-within: Keep the task blocked until that merge completes.
+- 2026-12-25 ck-5-places: PR #4183 was merged into master.
+- 2026-12-25 ck-5-places: The task was moved to Inbox or Done.
