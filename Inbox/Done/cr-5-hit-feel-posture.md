@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -30,3 +30,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 ## Notes
 - The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - 2026-12-26 00:45 Opened by the vault coordinator: cr-4 merged (#4163).
+- 2026-12-25 22:57 PR #4184 is merged into master; moved to Inbox/Done.
