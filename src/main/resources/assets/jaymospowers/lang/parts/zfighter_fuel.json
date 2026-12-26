@@ -9,7 +9,7 @@
   "item.jaymospowers.sealed_helm.tooltip": "Air that never tears. It adds to a worn air skin's.",
   "item.jaymospowers.helm_seal": "Helm Seal",
   "tooltip.jaymospowers.air_left": "Air left: %1$s:%2$s",
-  "message.jaymospowers.space_grade": "The trip needs grade %1$s fuel. The tank holds grade %2$s.",
+  "message.jaymospowers.space_grade": "That world asks grade %1$s fuel. The tank holds grade %2$s.",
   "message.jaymospowers.air.thin": "The air is thin.",
   "message.jaymospowers.air.spent": "Your air is spent.",
   "message.jaymospowers.air.torn": "The air skin tore.",

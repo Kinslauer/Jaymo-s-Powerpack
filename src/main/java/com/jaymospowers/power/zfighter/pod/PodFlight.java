@@ -52,6 +52,8 @@ public final class PodFlight {
 		F_ALERT = 512, F_THROWN = 1024;
 	/** The engine is cut, and the ship slides on the way it was going. */
 	public static final int F_COAST = 2048;
+	/** Fuel is coming in from the sun; coming down through a world's sky, to land. */
+	public static final int F_DRINK = 4096, F_LANDING = 8192;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
 	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds). */
@@ -65,12 +67,13 @@ public final class PodFlight {
 	}
 
 	/**
-	 * Server to client, every tick of the crossing (every other tick of the climb): everything the HUD and the pod's surroundings
-	 * draw (where the pod is, its heading as an entity's yaw and pitch). {@code notice} is a line to show ({@code PodSpace.N_*}),
+	 * Server to client, every tick of the crossing (every other tick in a world's sky): everything the HUD and the pod's surroundings
+	 * draw (where the pod is, its heading as an entity's yaw and pitch, how full its tank is and how hot its hull). In a world's sky
+	 * {@code rel} is how high it is over the ground (blocks; less than 0 for not known). {@code notice} is a line to show ({@code PodSpace.N_*}),
 	 * {@code shot} counts the cannon's shots and {@code shotAt} is the id of what the
 	 * last one hit (-1 for a miss).
 	 */
-	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float x, float y, float z,
+	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float fuel, float heat, float x, float y, float z,
 		float yaw, float pitch, int from, int to, int charts, int notice, int noticeArg, int shot, int shotAt, int toolTarget, float toolProgress, float rel,
 		List<Obj> objs) implements CustomPacketPayload {
 		public static final Type<State> TYPE = new Type<>(JaymosPowers.id("pod_flight_state"));
@@ -83,6 +86,8 @@ public final class PodFlight {
 			buf.writeFloat(p.hull);
 			buf.writeFloat(p.shield);
 			buf.writeFloat(p.boost);
+			buf.writeFloat(p.fuel);
+			buf.writeFloat(p.heat);
 			buf.writeFloat(p.x);
 			buf.writeFloat(p.y);
 			buf.writeFloat(p.z);
@@ -113,7 +118,7 @@ public final class PodFlight {
 			int phase = buf.readVarInt(), flags = buf.readVarInt();
 			float speed = buf.readFloat(), progress = buf.readFloat();
 			int eta = buf.readVarInt();
-			float hull = buf.readFloat(), shield = buf.readFloat(), boost = buf.readFloat();
+			float hull = buf.readFloat(), shield = buf.readFloat(), boost = buf.readFloat(), fuel = buf.readFloat(), heat = buf.readFloat();
 			float x = buf.readFloat(), y = buf.readFloat(), z = buf.readFloat(), yaw = buf.readFloat(), pitch = buf.readFloat();
 			int from = buf.readVarInt() - 1, to = buf.readVarInt() - 1, charts = buf.readVarInt(), notice = buf.readVarInt(), arg = buf.readVarInt(), shot = buf.readVarInt();
 			int shotAt = buf.readVarInt() - 1, tool = buf.readVarInt() - 1;
@@ -124,7 +129,7 @@ public final class PodFlight {
 				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
 					buf.readVarInt()));
 			}
-			return new State(phase, flags, speed, progress, eta, hull, shield, boost, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
+			return new State(phase, flags, speed, progress, eta, hull, shield, boost, fuel, heat, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
 				toolProgress, rel, objs);
 		});
 

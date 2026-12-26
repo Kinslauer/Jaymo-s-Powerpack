@@ -104,10 +104,16 @@ public final class ZFighterSpace {
 	/** How far from the pod a launch may start (blocks), and how long the open star map stays good (ticks). */
 	static final double POD_REACH = 10.0;
 	static final int OPEN_TICKS = 1200;
-	/** (0.18.6) The fuel a pod holds at most, and what each trip burns, by destination index (Home burns what the world you are on costs). */
+	/** (0.18.6) The fuel a pod holds at most, and how long the way to each world is (leagues from home), by destination index. */
 	public static final int MAX_FUEL = 12;
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
 	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8};
+	/**
+	 * What lifting a pod off a world burns, by index (Andy, 2026-12-26: "pay for taking off and boosting; cruising free"): the heavier
+	 * the world, the more. {@link #LIFT_HOME} from home and anywhere that isn't a far world.
+	 */
+	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4};
+	public static final int LIFT_HOME = 2;
 	/** The blue giant's ring from its own moon, the Verdant World, and back: a short hop. */
 	public static final int GIANT_HOP_COST = 1;
 	/** What Home burns from anywhere that isn't a far world (the overworld, the Nether...). */
@@ -361,10 +367,10 @@ public final class ZFighterSpace {
 		ResourceKey<Level> from = level.dimension();
 		List<Integer> there = new ArrayList<>(), back = new ArrayList<>();
 		for (int i = 0; i < DESTS.length; i++) {
-			there.add(tripCost(pod, i, from));
-			back.add(tripCost(pod, HOME_INDEX, DESTS[i].level()));
+			there.add(liftCost(pod, from));
+			back.add(liftCost(pod, DESTS[i].level()));
 		}
-		there.add(tripCost(pod, HOME_INDEX, from));
+		there.add(liftCost(pod, from));
 		int flags = (PodModules.has(pod, PodModules.Kind.KICK_STAGE) ? Open.KICK : 0) | (PodMarks.wantsNew(player) ? Open.NEW_SPOT : 0);
 		ServerPlayNetworking.send(player, new Open(pod.fuel(), pod.maxFuel(), PodFuel.effective(pod), readCharts(player), PodReturn.packed(player, pod), flags,
 			PodMarks.marked(player), PodClass.of(pod).ordinal(), there, back));
@@ -404,18 +410,20 @@ public final class ZFighterSpace {
 		return HOME_INDEX;
 	}
 
-	/** What a trip to {@code index} (or Home) from {@code from} burns from {@code pod}: the way's cost, less a grade I discount and a kick stage's fifth. */
-	public static int tripCost(PodEntity pod, int index, ResourceKey<Level> from) {
-		return PodModules.kicked(PodGrades.discount(pod.grade(), cost(index, from)), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
+	/** What lifting off from {@code from} burns from {@code pod}: the world's own ({@link #LIFTS}), less a grade I discount and a kick stage's fifth. */
+	public static int liftCost(PodEntity pod, ResourceKey<Level> from) {
+		int at = indexOf(from);
+		int lift = at == HOME_INDEX ? LIFT_HOME : LIFTS[at];
+		return PodModules.kicked(PodGrades.discount(pod.grade(), lift), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
 	}
 
-	/** Whether lifting off from {@code level} needs a return stage: it is one of the far worlds. */
+	/** Whether a return stage lifts a pod with too little fuel off {@code level}: it is one of the far worlds. */
 	public static boolean needsStage(ResourceKey<Level> level) {
 		return far(level);
 	}
 
 	/**
-	 * The fuel a trip to {@code index} (or Home) from {@code from} burns, before a pod's discounts: the way's own cost ({@link
+	 * How long the way to {@code index} (or Home) from {@code from} is (leagues): the way's own length ({@link
 	 * #COSTS}), stretched or shrunk by how far apart the two ends are now in deep space against how far the world is from home
 	 * on average (Andy: "Real distance and fuel"), as the worlds go round the sun ({@code Solar.mapPlace}). Never under one, nor
 	 * over a full tank. The Pale Moon goes with home and the giant's hop stays short, so those keep their cost.
@@ -566,11 +574,17 @@ public final class ZFighterSpace {
 			return;
 		}
 		int fuel = pod.fuel();
-		int cost = player.isCreative() ? 0 : tripCost(pod, index, player.level().dimension()) + (towed != null ? PodTow.EXTRA_FUEL : 0);
+		int cost = player.isCreative() ? 0 : liftCost(pod, player.level().dimension()) + (towed != null ? PodTow.EXTRA_FUEL : 0);
 		// (0.18.56) a thrifty meal: this launch burns one less, once (the meal is used up when the trip starts)
 		boolean thrifty = cost > 0 && com.jaymospowers.power.zfighter.backhome.FarFood.thrifty(player);
 		if (thrifty) {
 			cost--;
+		}
+		// a return stage lifts a pod off a far world when its own tank can't
+		boolean spare = fuel < cost && far(player.level().dimension()) && PodReturn.packed(player, pod) > 0;
+		if (spare) {
+			cost = 0;
+			thrifty = false;
 		}
 		if (fuel < cost) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_no_fuel", cost, fuel).withStyle(ChatFormatting.RED));
@@ -579,22 +593,17 @@ public final class ZFighterSpace {
 		// (0.18.50) the tank's fuel must be fine enough for the world
 		int need = PodFuel.needed(index);
 		int grade = PodFuel.effective(pod);
-		if (!player.isCreative() && grade < need) {
+		if (!player.isCreative() && grade < need && !spare) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_grade", PodFuel.roman(need), PodFuel.roman(grade))
 				.withStyle(ChatFormatting.RED));
 			return;
 		}
 		ResourceKey<Level> from = player.level().dimension();
-		// lifting off from a far world takes a return stage
-		if (far(from) && !player.isCreative() && PodReturn.packed(player, pod) < 1) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_no_stage").withStyle(ChatFormatting.RED));
-			return;
-		}
 		if (player.isPassenger()) {
 			player.stopRiding();
 		}
 		if (far(from)) {
-			if (!player.isCreative()) {
+			if (spare) {
 				PodReturn.spend(player, pod);
 			}
 			// the spot lifted off from is where the next landing here can be

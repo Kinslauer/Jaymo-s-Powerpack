@@ -55,6 +55,8 @@ public final class FlightClient {
 	static final float SWING = 0.22F, SWING_MOST = 0.05F;
 	/** A ship's bars: how wide, and how far apart down the dock; and how long into a flight the keys are shown (ticks). */
 	static final int GAUGE_W = 92, GAUGE_ROW = 17, HINT_TICKS = 500;
+	/** Under this height the ground is near (blocks), and a landing slower than this is gentle (blocks a tick, as {@code PodClimb}'s). */
+	static final float LOW = 32.0F, GENTLE = 0.6F;
 	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
 
 	static PodFlight.@Nullable State last, prev;
@@ -200,13 +202,29 @@ public final class FlightClient {
 			canopy(graphics, View.of(minecraft, w, h, partial), state, w, h, partial);
 		}
 		Font font = minecraft.font;
-		gauges(graphics, font, List.of(
-			new Gauge("climb", state.progress(), LIT),
-			new Gauge("speed", state.speed() / (float) PodFlight.CLIMB_BOOST, (state.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT)));
-		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2, 24, w - 80, (state.flags() & PodFlight.F_AUTO) != 0 ? GREEN : UiStyle.DIM);
-		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, 14, w - 80, UiStyle.DIM);
-		hints(graphics, font, List.of(Component.translatable("screen.jaymospowers.pod_flight.key.engine"),
-			Component.translatable("screen.jaymospowers.pod_flight.key.boost"), Component.translatable("screen.jaymospowers.pod_flight.key.brake")));
+		boolean landing = (state.flags() & PodFlight.F_LANDING) != 0;
+		List<Gauge> gauges = new ArrayList<>();
+		if (!landing) {
+			gauges.add(new Gauge("climb", state.progress(), LIT));
+		}
+		gauges.add(new Gauge("speed", state.speed() / (float) PodFlight.CLIMB_BOOST, (state.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT));
+		gauges.add(new Gauge("fuel", state.fuel(), state.fuel() < 0.15F ? WARN : FUEL));
+		gauges(graphics, font, gauges);
+		boolean auto = (state.flags() & PodFlight.F_AUTO) != 0;
+		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2, 24, w - 80, auto ? GREEN : UiStyle.DIM);
+		if (!landing) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, 14, w - 80, UiStyle.DIM);
+		}
+		if (state.rel() >= 0.0F && (landing || state.rel() < LOW)) {
+			// how high over the ground, and whether you'd set down gently now
+			boolean fast = state.rel() < LOW && state.speed() > GENTLE;
+			UiStyle.lineCentred(graphics, font, Component.translatable(fast ? "screen.jaymospowers.pod_flight.height_fast" : "screen.jaymospowers.pod_flight.height",
+				Math.round(state.rel())), w / 2, 14, w - 80, fast ? WARN : state.rel() < LOW ? GREEN : LIT);
+		}
+		hints(graphics, font, List.of(Component.translatable("screen.jaymospowers.pod_flight.key.fly"),
+			Component.translatable("screen.jaymospowers.pod_flight.key.boost"), Component.translatable("screen.jaymospowers.pod_flight.key.brake"),
+			Component.translatable("screen.jaymospowers.pod_flight.key.lift"),
+			Component.translatable(landing ? "screen.jaymospowers.pod_flight.key.land" : "screen.jaymospowers.pod_flight.key.auto", autoName())));
 	}
 
 	/** One of the ship's bars: its name's key, how full it is and its colour. */
@@ -324,7 +342,11 @@ public final class FlightClient {
 		List<Gauge> gauges = new ArrayList<>();
 		gauges.add(new Gauge((s.flags() & PodFlight.F_COAST) != 0 ? "speed_off" : "speed", s.speed() / (float) PodFlight.BOOST,
 			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT));
-		gauges.add(new Gauge("boost", s.boost(), FUEL));
+		gauges.add(new Gauge("boost", s.boost(), LIT));
+		gauges.add(new Gauge("fuel", s.fuel(), s.fuel() < 0.15F ? WARN : (s.flags() & PodFlight.F_DRINK) != 0 ? GOLD : FUEL));
+		if (s.heat() > 0.02F) {
+			gauges.add(new Gauge("heat", s.heat(), s.heat() > 0.75F ? WARN : 0xFFFFB040));
+		}
 		if ((s.flags() & PodFlight.F_SHIELD) != 0) {
 			gauges.add(new Gauge("shield", s.shield(), 0xFF60C0FF));
 		}
@@ -336,7 +358,7 @@ public final class FlightClient {
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.boost"));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.brake"));
 		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.slide", InputConstants.Type.KEYBOARD.getOrCreate(slideCode()).getDisplayName()));
-		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.auto", autoName()));
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.key.course", autoName()));
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}
@@ -360,7 +382,7 @@ public final class FlightClient {
 		// the line to show
 		if (noticeAge < NOTICE_TICKS) {
 			int fade = noticeAge > NOTICE_TICKS - 20 ? 255 * (NOTICE_TICKS - noticeAge) / 20 : 255;
-			Object arg = noticeId == PodSpace.N_OFF_COURSE ? place(noticeArg - 1) : noticeArg;
+			Object arg = noticeId == PodSpace.N_OFF_COURSE || noticeId == PodSpace.N_COURSE ? place(noticeArg - 1) : noticeArg;
 			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.notice." + noticeId, arg),
 				w / 2, Math.round(h * 0.62F), w - 80, Math.max(0, fade) << 24 | GOLD & 0xFFFFFF);
 		}

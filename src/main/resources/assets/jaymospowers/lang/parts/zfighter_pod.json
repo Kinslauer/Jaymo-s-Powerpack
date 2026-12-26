@@ -55,7 +55,7 @@
   "jei.jaymospowers.salvage.scrap": "Sneak and strike to break it up for scrap instead.",
   "jei.jaymospowers.mending": "Pod Mending",
   "jei.jaymospowers.mending.how": "Sneak and use it on a finished pod, grade by grade.",
-  "jei.jaymospowers.mending.grade.1": "Grade I: a trip that burns 3 fuel or more burns 1 less.",
+  "jei.jaymospowers.mending.grade.1": "Grade I: a lift-off that burns 3 fuel or more burns 1 less.",
   "jei.jaymospowers.mending.grade.2": "Grade II: a second seat for a passenger.",
   "jei.jaymospowers.mending.grade.3": "Grade III: a hard landing shakes no part loose.",
   "jei.jaymospowers.mending.from": "The prize for settling %1$s (shown: the keel that remembers the grade).",
