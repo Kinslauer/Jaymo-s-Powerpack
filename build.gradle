@@ -1903,9 +1903,11 @@ dependencies {
 	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
 	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
 	// (EarlyGunTests: our TaCZ guns' reloads, as the pack has them, with the Overhaul port; TaCZ needs Forge Config API Port)
+	if (System.getenv("PUNCH_SHOTS") == null) {
 	gametestMods "maven.modrinth:tacz-refabricated-unofficial-port:3BP2Kc1r"
 	gametestMods "maven.modrinth:forge-config-api-port:JpKvrr9J"
 	gametestMods taczOverhaulJar
+	}
 	// (SwingShots films first person as the pack draws it, on the First-person Model's body)
 	if (System.getenv("SWING_SHOTS") != null || System.getenv("PUNCH_SHOTS") != null) {
 		gametestMods "maven.modrinth:first-person-model:Z05WZTy2"
