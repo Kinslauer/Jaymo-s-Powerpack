@@ -40,6 +40,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -245,7 +246,7 @@ public final class WrothBlood {
 			beasts.removeLast().discard();
 		}
 		if (beasts.size() < Math.min(BEASTS, hold.life().herd())) {
-			EntityType<?>[] kinds = {EntityType.PIG, EntityType.GOAT, EntityType.COW, EntityType.SHEEP};
+			EntityType<?>[] kinds = {EntityTypes.PIG, EntityTypes.GOAT, EntityTypes.COW, EntityTypes.SHEEP};
 			Entity made = kinds[Math.floorMod(hold.at().hashCode(), kinds.length)].create(level, EntitySpawnReason.EVENT);
 			if (made instanceof Animal beast) {
 				RandomSource random = level.getRandom();
