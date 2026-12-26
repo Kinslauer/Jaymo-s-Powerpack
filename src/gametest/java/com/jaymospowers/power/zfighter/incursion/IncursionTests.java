@@ -21,7 +21,7 @@ public final class IncursionTests {
 	@GameTest
 	public void hangsItsGapOffTheWorldItFallsOn(final GameTestHelper helper) {
 		for (final int world : WORLDS) {
-			for (final double gap : new double[] {Incursion.FAR, Incursion.CLOSING, Incursion.HELD}) {
+			for (final double gap : new double[] {Incursion.FAR, Incursion.CLOSING, 0.0}) {
 				final Incursion.State state = new Incursion.State(world, 0, gap, Incursion.MOST_TURN, 0.0F, 0.0F);
 				final Vec3 centre = Incursion.centre(state), target = SpaceFlight.centre(world);
 				check(helper, centre != null && target != null, "world %s should have a place in deep space", world);
@@ -35,7 +35,7 @@ public final class IncursionTests {
 
 	@GameTest
 	public void growsAndClosesIn(final GameTestHelper helper) {
-		final Incursion.State far = new Incursion.State(ZFighterSpace.GLACIA, 1, Incursion.FAR, 0.0, 0.0F, 0.0F), near = far.at(Incursion.HELD);
+		final Incursion.State far = new Incursion.State(ZFighterSpace.GLACIA, 1, Incursion.FAR, 0.0, 0.0F, 0.0F), near = far.at(20.0);
 		check(helper, far.what() == Incursion.Kind.DEAD, "kind 1 should be a dead world");
 		check(helper, !far.closing() && near.closing(), "it should close in only on the second half of its way");
 		check(helper, Incursion.halfWidth(near) > 10.0 * Incursion.halfWidth(far), "it should fill far more of the sky near than far: %s and %s",
@@ -76,7 +76,14 @@ public final class IncursionTests {
 			check(helper, Incursion.state(server).pushed() > 0.49F && Incursion.state(server).gap() > 500.0, "a push should count and throw it back");
 			Blows.push(server, null, Blows.PUSH * all * 0.6F);
 			check(helper, !Incursion.state(server).on(), "all the pushing should send it away");
+			// nobody stops this one
+			check(helper, Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "another should come");
+			Endings.struck(server, Incursion.state(server));
+			check(helper, LostWorlds.is(server, ZFighterSpace.CINDER) && LostWorlds.gone(server, "cinder"), "Cinder should be gone");
+			check(helper, !LostWorlds.is(server, ZFighterSpace.GLACIA), "Glacia should still be there");
+			check(helper, !Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "nothing should fall on a world that's gone");
 		} finally {
+			LostWorlds.restore(server);
 			Incursion.end(server);
 		}
 		check(helper, !Incursion.state(server).on(), "it should be gone once ended");

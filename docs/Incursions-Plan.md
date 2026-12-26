@@ -32,7 +32,8 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    face cracks it by the square of its size (Spirit Bombs and full Meteors are what count). From the ground, once it's
    closing in, a wave or a Spirit Bomb aimed at it in the sky counts for a third. The prize is shared by what each did.
    Breaking a living world weighs as killing its people, and star metal rains on ours.
-2b. **Losing**: what happens when it lands, and a planet gone for good.
+2b. **Losing** (`LostWorlds`): it lands, and the world under it is wreckage for good, closed to landings, pods and starts. On
+   the Overworld the world's ending begins. The Pale Moon isn't taken out of the Overworld's own sky yet.
 3. **Landing**: a dimension for the falling world, its broken city, its champions and its heart.
 4. **The ground**: sirens, bombers, landing parties, the cannon.
 5. **The empowered answer**, the odds when nobody goes, and incursions beginning by themselves.

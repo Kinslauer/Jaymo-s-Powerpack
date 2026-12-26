@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.sky.PodScope;
 import com.jaymospowers.power.zfighter.sky.Sky;
@@ -120,7 +121,7 @@ public final class SkyPlanets {
 		double turn = turn(level, 0.0F);
 		Vec3 eye = player.getEyePosition();
 		for (int world = 0; world < Charts.WORLDS; world++) {
-			if ((read & 1 << world) == 0 || world == MOON) {
+			if ((read & 1 << world) == 0 || world == MOON || LostWorlds.seen(world)) {
 				SEEN[world] = 0.0F;
 				continue;
 			}

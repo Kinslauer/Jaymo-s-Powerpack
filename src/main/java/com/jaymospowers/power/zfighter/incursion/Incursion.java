@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * night side, or a dead one that a tyrant has harnessed.</li>
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
  * </ul>
- * Beams push it away and big blasts break it ({@link Blows}); either ends it ({@link Endings}). For now only an operator
- * brings one ({@code /incursion}), and it stops at the last moment: what it does when it gets there comes next. The client
- * is told of it now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
+ * Beams push it away and big blasts break it ({@link Blows}); either ends it ({@link Endings}). If nothing does, the world it
+ * falls on is gone ({@link LostWorlds}). For now only an operator brings one ({@code /incursion}). The client is told of it
+ * now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
  */
 public final class Incursion {
 	// ---- tuning ----
@@ -51,8 +51,6 @@ public final class Incursion {
 	static final double PACE = FAR / TICKS;
 	/** It is closing in, and no longer only seen, from this near. */
 	public static final double CLOSING = FAR / 2.0;
-	/** It is held this far off, for now. */
-	static final double HELD = 24.0;
 	/** Its size (radius, blocks): its target's own, but at least this. */
 	static final double LEAST_RADIUS = 80.0;
 	/** Out from the sun, turned up to this far either way (radians), and rising this much. */
@@ -127,8 +125,8 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: the falling world as it stands. */
-	public record Sync(State state) implements CustomPacketPayload {
+	/** Server → client: the falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each). */
+	public record Sync(State state, int lost) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -139,8 +137,9 @@ public final class Incursion {
 				buf.writeDouble(p.state.turn);
 				buf.writeFloat(p.state.pushed);
 				buf.writeFloat(p.state.cracked);
+				buf.writeInt(p.lost);
 			},
-			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat())));
+			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()), buf.readInt()));
 
 		@Override
 		public Type<Sync> type() {
@@ -163,7 +162,7 @@ public final class Incursion {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
 		Endings.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
 	}
@@ -191,16 +190,17 @@ public final class Incursion {
 		return seen;
 	}
 
-	/** (Client) What the server says of it. */
-	public static void seen(State state) {
+	/** (Client) What the server says of it, and of the worlds gone. */
+	public static void seen(State state, int lost) {
 		seen = state;
+		LostWorlds.seenAll(lost);
 	}
 
 	/** (Client, every tick the game runs) On a little further, as the server has it. */
 	public static void drift() {
 		State s = seen;
 		if (s.on()) {
-			seen = s.at(Math.max(HELD, s.gap - PACE));
+			seen = s.at(Math.max(0.0, s.gap - PACE));
 		}
 	}
 
@@ -245,7 +245,7 @@ public final class Incursion {
 
 	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one is on already or there's no such world. */
 	static boolean begin(MinecraftServer server, int target, Kind kind) {
-		if (state(server).on() || SpaceFlight.centre(target) == null) {
+		if (state(server).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)) {
 			return false;
 		}
 		double turn = (server.overworld().getRandom().nextDouble() * 2.0 - 1.0) * MOST_TURN;
@@ -261,6 +261,7 @@ public final class Incursion {
 	}
 
 	private static void tick(MinecraftServer server) {
+		LostWorlds.tick(server);
 		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
 			fought = false;
 			tell(server, state(server));
@@ -273,7 +274,11 @@ public final class Incursion {
 			return;
 		}
 		boolean was = s.closing();
-		State now = s.at(Math.max(HELD, s.gap - PACE * EVERY));
+		State now = s.at(Math.max(0.0, s.gap - PACE * EVERY));
+		if (now.gap <= 0.0) {
+			Endings.struck(server, now);
+			return;
+		}
 		server.overworld().setAttached(STATE, now);
 		if (!was && now.closing()) {
 			toll(server, now.target, 1.0F);
@@ -284,7 +289,7 @@ public final class Incursion {
 	}
 
 	private static void tell(MinecraftServer server, State state) {
-		Sync sync = new Sync(state);
+		Sync sync = new Sync(state, LostWorlds.all(server));
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}

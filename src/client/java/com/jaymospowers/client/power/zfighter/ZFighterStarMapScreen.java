@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import java.util.List;
@@ -231,6 +232,9 @@ public class ZFighterStarMapScreen extends Screen {
 		if (inFuture(player)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.dead");
 		}
+		if (LostWorlds.seen(index)) {
+			return Component.translatable("screen.jaymospowers.zfighter_space.gone");
+		}
 		if (index != ZFighterSpace.HOME_INDEX && isHere(player, index)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.you_are_here");
 		}
@@ -352,7 +356,7 @@ public class ZFighterStarMapScreen extends Screen {
 				continue;
 			}
 			float[] p = at(index);
-			ZFighterSpaceArt.world(graphics, index, p[0], p[1], p[2], cx, cy);
+			ZFighterSpaceArt.world(graphics, LostWorlds.seen(index) ? ZFighterSpace.MAW : index, p[0], p[1], p[2], cx, cy);
 			if (index != ZFighterSpace.HOME_INDEX && !isHere(player, index) && tooCoarse(player, index)) {
 				// (0.18.50) the tank's fuel can't reach it: greyed over
 				ZFighterSpaceArt.disc(graphics, p[0], p[1], p[2], 0xB0101018);
@@ -420,7 +424,7 @@ public class ZFighterStarMapScreen extends Screen {
 		// the world, big
 		graphics.fill(x, y, x + w, y + 46, 0xFF05060E);
 		ZFighterSpaceArt.stars(graphics, x, y, w, 46, 22, 77 + index);
-		ZFighterSpaceArt.world(graphics, index, x + 26, y + 23, 18, x - 20, y);
+		ZFighterSpaceArt.world(graphics, LostWorlds.seen(index) ? ZFighterSpace.MAW : index, x + 26, y + 23, 18, x - 20, y);
 		UiStyle.line(graphics, this.font, Component.translatable("space.jaymospowers.dest." + key(index)), x + 50, y + 8, w - 54, here ? GOLD : ACCENT);
 		UiStyle.line(graphics, this.font, Component.translatable("space.jaymospowers." + key(index) + ".gravity"), x + 50, y + 20, w - 54, UiStyle.DIM);
 		if (here) {
