@@ -116,6 +116,41 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theirPullGrowsByStages(final GameTestHelper helper) {
+		Upfall.Stage was = null;
+		for (int i = 0; i <= 100; i++) {
+			final Upfall.Stage stage = Upfall.Stage.at(i / 100.0F);
+			check(helper, was == null || stage.ordinal() == was.ordinal() || stage.ordinal() == was.ordinal() + 1, "at %s%% it should go one stage at a time, from %s to %s", i, was, stage);
+			was = stage;
+		}
+		check(helper, Upfall.Stage.at(0.0F) == Upfall.Stage.DROPS && was == Upfall.Stage.SURGES, "it should begin with drops and end with surges");
+		final Upfall.Pull pull = new Upfall.Pull(0.625F, 1.0F);
+		check(helper, pull.stage() == Upfall.Stage.GATHERING && Math.abs(pull.into(Upfall.Stage.GATHERING) - 0.5F) < 0.01F, "it should be half through the third day, is %s", pull.into(Upfall.Stage.GATHERING));
+		check(helper, pull.into(Upfall.Stage.FOLK) == 0.0F && pull.into(Upfall.Stage.LEAVES) == 1.0F, "days gone should be whole and days to come nothing");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theirPullLetsGoAsItEnds(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel().getServer().overworld();
+		final Incursion.State state = new Incursion.State(SpaceFlight.HOME, 0, Incursion.FAR * 0.3, 0.0, 0.0F, 0.0F);
+		try {
+			Upfall.over(state, false);
+			final Upfall.Pull gentle = Upfall.on(level);
+			check(helper, gentle != null && gentle.left() > 0.9F && gentle.has(Upfall.Stage.GATHERING), "pushed away, it should let go gently, was %s", gentle);
+			for (int i = 0; i < Upfall.SETTLE; i++) {
+				Upfall.tick();
+			}
+			check(helper, Upfall.on(level) == null, "it should have let go by then");
+			Upfall.over(state, true);
+			check(helper, Upfall.on(level) == null, "broken, it should let go at once");
+		} finally {
+			Upfall.forget();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);

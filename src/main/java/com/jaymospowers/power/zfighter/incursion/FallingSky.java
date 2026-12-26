@@ -33,7 +33,8 @@ public final class FallingSky {
 		return (float) Mth.clamp(1.0 - state.gap() / Incursion.CLOSING, 0.0, 1.0);
 	}
 
-	private static boolean on(Level level, int target) {
+	/** Whether {@code level} is the world {@code target}. */
+	static boolean on(Level level, int target) {
 		if (target == SpaceFlight.HOME) {
 			return level.dimension() == Level.OVERWORLD;
 		}

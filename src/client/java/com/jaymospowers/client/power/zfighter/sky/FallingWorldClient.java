@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.incursion.Endings;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.incursion.Upfall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -77,14 +78,17 @@ public final class FallingWorldClient {
 			over = payload.state();
 			broken = payload.broken();
 			overFor = 0;
+			Upfall.seenOver(payload.state(), payload.broken());
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			Incursion.seen(Incursion.State.QUIET, 0);
 			over = null;
+			Upfall.unseen();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level != null && !minecraft.isPaused()) {
 				Incursion.drift();
+				Upfall.drift();
 				if (over != null && ++overFor >= OVER_TICKS) {
 					over = null;
 				}

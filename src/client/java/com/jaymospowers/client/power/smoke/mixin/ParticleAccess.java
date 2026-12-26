@@ -13,6 +13,9 @@ public interface ParticleAccess {
 	@Accessor("y")
 	double jaymospowers$y();
 
+	@Accessor("yo")
+	double jaymospowers$yo();
+
 	@Accessor("z")
 	double jaymospowers$z();
 
