@@ -33,3 +33,4 @@ weapons like bullets, so javelins and rocks become a primary combat option for t
 - 2026-12-26 00:27 2026-12-26: ck-3 merged (#4165, BlossomClans), so this is open now.
 - 2026-12-26 03:16 2026-12-26 survey done, waiting on Andy's picks: https://claude.ai/artifact/1ZBuWxAtMvaaP3rnv73XgK
 - 2026-12-26 03:27 Andy saved the picks 12-25 10:24 PM ET. Building in three PRs: Solmeri arms and throwing, then guards'/kings'/camps'/peoples' armour, then weapons and shields.
+- 2026-12-26 04:01 First of three: PR #4185 (Solmeri polearms, javelins, rocks). Next: guards', kings' and peoples' armour; then weapons and shields.
