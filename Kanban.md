@@ -20,10 +20,10 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · in-review
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
 - [ ] [[Inbox/cr-7-air-game|cr-7-air-game]] · ☁️ Cloud · #4173 · in-review
+- [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4173 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
