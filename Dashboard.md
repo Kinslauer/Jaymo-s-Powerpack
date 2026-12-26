@@ -16,13 +16,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
+- [[Agents/codex-cr6-strings|codex-cr6-strings]]: stalled, last change 2026-12-25. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
 
 ## On the board
 
-3 waiting for a bot, 2 being built, 1 in review: see [[Kanban]].
+4 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -92,7 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-12 problems in the notes: [[Health]].
+13 problems in the notes: [[Health]].
 
 ## Last week
 
