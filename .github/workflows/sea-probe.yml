@@ -33,5 +33,5 @@ jobs:
           echo eula=true > build/seaprobe/eula.txt
           printf 'online-mode=false\nlevel-seed=4242\nview-distance=7\nsimulation-distance=7\nmax-tick-time=-1\nspawn-protection=0\n' > build/seaprobe/server.properties
           (timeout 1300 bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runSeaprobe --no-daemon --stacktrace > /tmp/run.log 2>&1; echo "exit $?" >> /tmp/run.log) || true
-          grep -E "seaprobe\\]|Higher sea|One Dimension stack|^exit" /tmp/run.log || true
-          grep -vE "seaprobe\\]" /tmp/run.log | tail -n 60
+          grep -E "seaprobe\]|Higher sea|One Dimension stack|^exit" /tmp/run.log || true
+          grep -vE "seaprobe\]" /tmp/run.log | tail -n 60
