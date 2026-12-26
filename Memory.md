@@ -1730,3 +1730,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 armour-loadouts-solmeri: No other facts were added to the note.
 - 2026-12-25 cr-5-hit-feel-posture: STATUS changed from open to claimed.
 - 2026-12-25 cr-5-hit-feel-posture: No other facts were added to the note.
+- 2026-12-25 cr-5-hit-feel-posture: Implemented and checked the fifth combat rebuild step.
+- 2026-12-25 cr-5-hit-feel-posture: Task status changed from new to running.
+- 2026-12-25 armour-loadouts-solmeri: Survey completed on 2026-12-26.
+- 2026-12-25 armour-loadouts-solmeri: Waiting on Andy's picks to finalize the loadouts.
