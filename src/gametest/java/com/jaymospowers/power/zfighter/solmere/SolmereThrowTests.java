@@ -54,6 +54,13 @@ public final class SolmereThrowTests {
 		return mark;
 	}
 
+	/** What the first blow on {@code mark} takes, once one lands (the cut it opens may bleed them a little after it). */
+	private static float[] first(final GameTestHelper helper, final LivingEntity mark) {
+		final float[] took = {0.0F};
+		helper.onEachTick(() -> took[0] = took[0] > 0.0F ? took[0] : 1000.0F - mark.getHealth());
+		return took;
+	}
+
 	@GameTest
 	public void eachIsArmedForTheirStanding(final GameTestHelper helper) {
 		final PathfinderMob folk = one(helper, new Vec3(1.5, 1.0, 1.5), Solmeri.ORDINARY);
@@ -79,12 +86,13 @@ public final class SolmereThrowTests {
 	public void theArmDrawsBackAndTheJavelinGoes(final GameTestHelper helper) {
 		final PathfinderMob mob = one(helper, new Vec3(1.5, 1.0, 1.5), Solmeri.WARRIOR);
 		final LivingEntity mark = mark(helper, new Vec3(1.5, 1.0, 7.0));
+		final float[] took = first(helper, mark);
 		SolmereThrows.wind(helper.getLevel(), mob, mark, true);
 		check(helper, mob.hasAttached(ThrownRocks.THROW) && mob.getOffhandItem().is(OldAgeArms.BRONZE_LEAF_SPEAR), "the arm should draw back with it in hand");
 		check(helper, SolmereGear.stock(mob).javelins() == 2, "it comes off the back");
 		helper.runAfterDelay(SolmereThrows.WIND_UP - 3, () -> check(helper, mark.getHealth() == 1000.0F, "not before the arm has come back"));
 		helper.runAfterDelay(SolmereThrows.WIND_UP + 25, () -> {
-			check(helper, Math.abs(1000.0F - mark.getHealth() - SolmereThrows.JAVELIN) < 0.1F, "it should have hit for %s, not %s", SolmereThrows.JAVELIN, 1000.0F - mark.getHealth());
+			check(helper, Math.abs(took[0] - SolmereThrows.JAVELIN) < 0.1F, "it should have hit for %s, not %s", SolmereThrows.JAVELIN, took[0]);
 			check(helper, mob.getOffhandItem().isEmpty() && !mob.hasAttached(ThrownRocks.THROW) && !mob.isUsingItem(), "the hand should be empty and the arm down");
 			helper.succeed();
 		});
@@ -94,11 +102,12 @@ public final class SolmereThrowTests {
 	public void aRockHitsAsHardAsItsThrower(final GameTestHelper helper) {
 		final PathfinderMob mob = one(helper, new Vec3(1.5, 1.0, 1.5), Solmeri.ORDINARY), other = one(helper, new Vec3(5.5, 1.0, 1.5), Solmeri.RULER);
 		final LivingEntity mark = mark(helper, new Vec3(1.5, 1.0, 6.0)), second = mark(helper, new Vec3(5.5, 1.0, 6.0));
+		final float[] took = first(helper, mark), ruled = first(helper, second);
 		SolmereThrows.wind(helper.getLevel(), mob, mark, false);
 		SolmereThrows.wind(helper.getLevel(), other, second, false);
 		helper.runAfterDelay(SolmereThrows.WIND_UP + 20, () -> {
-			check(helper, Math.abs(1000.0F - mark.getHealth() - SolmereThrows.ROCK[Solmeri.ORDINARY]) < 0.1F, "an ordinary one's hit for %s", 1000.0F - mark.getHealth());
-			check(helper, Math.abs(1000.0F - second.getHealth() - SolmereThrows.ROCK[Solmeri.RULER]) < 0.1F, "the ruler's hit for %s", 1000.0F - second.getHealth());
+			check(helper, Math.abs(took[0] - SolmereThrows.ROCK[Solmeri.ORDINARY]) < 0.1F, "an ordinary one's hit for %s", took[0]);
+			check(helper, Math.abs(ruled[0] - SolmereThrows.ROCK[Solmeri.RULER]) < 0.1F, "the ruler's hit for %s", ruled[0]);
 			helper.succeed();
 		});
 	}
