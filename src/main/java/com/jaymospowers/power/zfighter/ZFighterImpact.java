@@ -89,6 +89,7 @@ public final class ZFighterImpact {
 	/** A finisher just sent {@code target} flying: it slams into whatever it meets for {@code damage} more. */
 	static void launched(LivingEntity target, @Nullable Entity by, float damage) {
 		FLYING.put(target, new Flight(by, damage, target.level().getGameTime(), target.position()));
+		com.jaymospowers.mortal.gravitas.Pursuit.launched(target, by);
 	}
 
 	/**
@@ -224,7 +225,7 @@ public final class ZFighterImpact {
 	 * One tick of a rush after a foe (through the air, at up to {@code speed} blocks a tick), with a streak behind;
 	 * true once he's within {@code reach} of it (centre to its edge), and he stops there.
 	 */
-	static boolean rush(LivingEntity mover, LivingEntity target, double speed, double reach) {
+	public static boolean rush(LivingEntity mover, LivingEntity target, double speed, double reach) {
 		Vec3 to = target.getBoundingBox().getCenter().subtract(mover.getBoundingBox().getCenter());
 		double gap = to.length() - target.getBbWidth() * 0.5;
 		mover.resetFallDistance();
@@ -244,7 +245,7 @@ public final class ZFighterImpact {
 	}
 
 	/** The rush's whoosh off the mark. */
-	static void rushSound(LivingEntity mover) {
+	public static void rushSound(LivingEntity mover) {
 		mover.level().playSound(null, mover.getX(), mover.getY(), mover.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.8F, 1.4F);
 	}
 }

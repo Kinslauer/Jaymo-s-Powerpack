@@ -637,7 +637,7 @@ public final class ChargedPunch {
 	}
 
 	/** {@code target} is thrown at {@code motion}, limp if they can be, and slams into what they meet; into the ground at once if they stand on it. */
-	private static void send(LivingEntity user, LivingEntity target, Vec3 motion, float harm) {
+	static void send(LivingEntity user, LivingEntity target, Vec3 motion, float harm) {
 		motion = motion.scale(1.0 - Math.min(1.0, target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)));
 		if (motion.lengthSqr() < 1.0E-4) {
 			return;

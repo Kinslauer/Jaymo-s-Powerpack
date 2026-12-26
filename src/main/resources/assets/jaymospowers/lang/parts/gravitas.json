@@ -4,7 +4,7 @@
   "screen.jaymospowers.gravitas.next": "Next: %s (%s%%)",
   "screen.jaymospowers.gravitas.wait": "%s waits until the gold reaches %s",
   "screen.jaymospowers.gravitas.all": "Every move learned",
-  "screen.jaymospowers.gravitas.learn_tip": "A new move comes with time, and faster while you use the ones you have. Each one waits until the gold has climbed far enough up your arm for it.",
+  "screen.jaymospowers.gravitas.learn_tip": "A new move comes with time, and faster while you use the ones you have. Each one waits until the gold has climbed far enough up your arm for it.\nWhoever you send flying you can go after: attack while they are still in the air, up to three times.",
   "screen.jaymospowers.gravitas.keys": "Keys",
   "screen.jaymospowers.gravitas.sneak_keys": "Sneak + keys",
   "screen.jaymospowers.gravitas.empty": "Nothing",
