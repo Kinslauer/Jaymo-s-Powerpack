@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 17:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 18:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4255 the holds of the Wroth drink blood (Powers, Kitchen, 2026-12-26)
 - [ ] #4253 holds and camps of the Wroth live, grow and starve (Powers, 2026-12-26)
 - [ ] #4252 the Wroth's ground is ash at last (Powers, 2026-12-26)
 - [ ] #4251 the Wroth has dried up (Powers, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4178 waking in the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4177 the Wroth's holds (Powers, Kingdoms, 2026-12-26)
 - [ ] #4176 the Wroth (Powers, 2026-12-26)
-- [ ] #4175 joining the Farwatch (Powers, 2026-12-26)
-- …and 1664 older ones.
+- …and 1665 older ones.
 
 ## Health
 
