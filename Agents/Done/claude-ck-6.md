@@ -1,14 +1,14 @@
 ---
 status: done
 task: ck-6-patrols-ronin-bandits-monks
-branch: claude/ck-6-patrols
+branch: claude/ck-6-monks
 with: 
-pr: 
+pr: 4189
 mods: Kingdoms
 versions: 
 started: 2026-12-26
 owns:
-  - kingdoms/src/main/java/com/jaymoskingdoms/blossomland/ (new road-folk classes)
+  - kingdoms/src/main/java/com/jaymoskingdoms/ (ClanPatrols, HidingSpots, LyingInWait, Highwaymen, RoadRonin, GuardianMonks)
 ---
 # ck-6: patrols, ronin, bandits and monks
 
