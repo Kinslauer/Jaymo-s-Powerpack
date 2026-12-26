@@ -2,18 +2,22 @@ cmd wroth go
 run 20
 village
 run 1500
-raw wroth days 6
 mode survival
 raw effect give probe minecraft:resistance infinite 5
 raw effect give probe minecraft:invisibility infinite 1
 raw wroth holds
 cmd wroth raid
-run 400
+run 300
 who
-run 1000
+run 300
+who
+run 600
 who
 raw wroth holds
-cmd wroth raid monsters
-run 900
+run 1200
+raw wroth holds
+who
+cmd wroth raid
+run 1500
 who
 raw wroth holds

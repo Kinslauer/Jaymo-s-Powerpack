@@ -110,6 +110,17 @@ public final class WrothProbe implements ModInitializer {
 					by.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + (side.isEmpty() ? "" : "/" + side + "/" + VillagerHeritage.of(e)), 1, Integer::sum);
 				}
 				say("player " + player + " removed " + player.isRemoved() + " " + player.getRemovalReason() + " level " + player.level().dimension() + " in list " + level.players().contains(player) + " spectator " + player.isSpectator() + " alive " + player.isAlive());
+				int hung = 0, carried = 0, asleep = 0; TreeMap<String, Integer> hands = new TreeMap<>(); StringBuilder caps = new StringBuilder();
+				for (Entity e : level.getAllEntities()) if (e.distanceToSqr(at.getX(), e.getY(), at.getZ()) < 96 * 96) {
+					if (e instanceof com.jaymoskitchen.corpse.CorpseEntity c) { hung += c.hook() != null ? 1 : 0; carried += c.carrier() != null ? 1 : 0; if (c.hook() != null) caps.append(" stage" + c.butcherStage()); }
+					if (e instanceof LivingEntity l && e.entityTags().stream().anyMatch(t -> t.startsWith("jaymospowers_wroth_"))) {
+						if (l.getPose() == Pose.SLEEPING) asleep++;
+						if (!l.getMainHandItem().isEmpty()) hands.merge(BuiltInRegistries.ITEM.getKey(l.getMainHandItem().getItem()).getPath(), 1, Integer::sum);
+						if (!l.getOffhandItem().isEmpty()) hands.merge("off:" + BuiltInRegistries.ITEM.getKey(l.getOffhandItem().getItem()).getPath(), 1, Integer::sum);
+						if (e.entityTags().stream().anyMatch(t -> t.contains("captive"))) caps.append(" captive@" + e.blockPosition().toShortString());
+					}
+				}
+				say("doing: hung " + hung + " carried " + carried + " asleep " + asleep + " hands " + hands + caps + " clock " + level.getOverworldClockTime() % 24000);
 				say("who " + by + " mspt " + server.getAverageTickTimeNanos() / 1e6);
 			}
 			case "water" -> {
