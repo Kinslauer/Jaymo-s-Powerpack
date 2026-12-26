@@ -1861,3 +1861,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-10-fists-powers: The merge is on hold until Andy play-tests its shields.
 - 2026-12-26 cr-9-shields: The status changed from blocked to done.
 - 2026-12-26 cr-9-shields: No other facts were added to the note.
+- 2026-12-26 cr-10-fists-powers: Step 10 of the combat rebuild was ordered.
+- 2026-12-26 cr-10-fists-powers: cr-9 merged with Andy approving a 2026-12-26 start for fists first.
+- 2026-12-26 cr-10-fists-powers: The status is blocked and claimed for the cr-10-fists task.
