@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
-claimed_by: 
+claimed_by: claude (cr-10-boxing, branch claude/cr10-boxing)
 pr: 
 ---
 
@@ -27,3 +27,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 
 ## Notes
 - 2026-12-26 15:30 claude's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-26 claude: fists merged (#4244), follow-up hits (#4247), timed links (#4250). Andy: "start now" on boxing. Order: bare guard, then styles, then kicks, one PR each. Then the powers' melee.
