@@ -19446,3 +19446,8 @@ Not tested in game.
 - Both are also on H > Powers > Leveling, beside your power's map.
 - Classes: `RowsPage` (a list tab), `ZFighterTrainingPage` and `BandPage` in place of `ZFighterTrainingScreen` and `BandScreen`.
 - Built; not played.
+
+## 0.38.69 (2026-12-26): Solmeri Powers screen description: drop Xeno-Band mention (#4195)
+
+- Removed "Only the Xeno-Band still closes on your wrist." from `screen.jaymospowers.heavy_blood` (`src/main/resources/assets/jaymospowers/lang/parts/core.json`). Behaviour in `HeavyBlood` is unchanged.
+- Built (`processResources`); not played in-game.

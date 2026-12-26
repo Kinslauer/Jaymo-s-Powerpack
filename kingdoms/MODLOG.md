@@ -31256,3 +31256,8 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 - Without Powers (or with an older one) K keeps its own class tab as it was.
 - Classes: `ClassLevelPage` (by reflection into Powers' `LevelPages`), `ClassTreeTab.tree` / `clickTree`, `SkillScreen.page`.
 - Built; not played.
+
+## 0.26.13 (2026-12-26): Solmeri life story description: drop Xeno-Band mention (#4195)
+
+- Removed "; only the Xeno-Band still closes on your wrist" from `heritage.jaymoskingdoms.solmeri.flaw` (`kingdoms/src/main/resources/assets/jaymoskingdoms/lang/parts/solmeri-kin.json`).
+- Built (`processResources`); not played in-game.
