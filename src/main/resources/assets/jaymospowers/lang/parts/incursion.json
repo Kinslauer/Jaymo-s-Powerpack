@@ -22,6 +22,7 @@
  "talk.jaymospowers.incursion.back.5": "We did what we could. Let me sit down a while.",
  "entity.jaymospowers.raid_bomber": "Bomber of another world",
  "entity.jaymospowers.raid_bomb": "Falling bomb",
+ "entity.jaymospowers.upfall_clump": "Torn-up ground",
  "block.jaymospowers.star_gun": "Star gun",
  "message.jaymospowers.star_gun.quiet": "There is nothing in the sky to fire at.",
  "message.jaymospowers.star_gun.empty": "It wants star metal. Its hull is at %3$s%%.",

@@ -167,7 +167,7 @@ final class Adrift {
 	}
 
 	/** One of {@code steps} (as each stage begins, and at the end), as far along as the pull is. */
-	private static double along(double[] steps, Pull pull) {
+	static double along(double[] steps, Pull pull) {
 		Stage stage = pull.stage();
 		return Mth.lerp((double) pull.into(stage), steps[stage.ordinal()], steps[stage.ordinal() + 1]);
 	}
