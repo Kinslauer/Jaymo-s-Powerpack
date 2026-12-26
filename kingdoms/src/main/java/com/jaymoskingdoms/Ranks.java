@@ -334,7 +334,11 @@ public final class Ranks {
 			wear(v, EquipmentSlot.CHEST, trim(level, step >= VETERAN ? new ItemStack(Items.CHAINMAIL_CHESTPLATE) : Outfits.dyed(Items.LEATHER_CHESTPLATE, field), arms));
 			wear(v, EquipmentSlot.LEGS, Outfits.dyed(Items.LEATHER_LEGGINGS, arms == null ? LEVY_BROWN : Outfits.rgb(arms.charge())));
 			wear(v, EquipmentSlot.FEET, Outfits.dyed(Items.LEATHER_BOOTS, LEVY_BROWN));
-			wear(v, EquipmentSlot.MAINHAND, new ItemStack((h >>> 3 & 1) == 0 ? Items.BOW : Items.CROSSBOW));
+			ItemStack bow = new ItemStack((h >>> 3 & 1) == 0 ? Items.BOW : Items.CROSSBOW);
+			wear(v, EquipmentSlot.MAINHAND, realm == null ? bow : RankArms.bow(level, realm, bow));
+			if (realm != null) {
+				RankArms.take(level, v, realm);
+			}
 			if (step == LEADER) {
 				standard(level, v);
 			}

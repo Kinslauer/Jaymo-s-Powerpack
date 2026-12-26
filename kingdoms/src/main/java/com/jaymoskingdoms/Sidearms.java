@@ -183,7 +183,7 @@ public final class Sidearms {
 		if (stack.isEmpty()) {
 			return false;
 		}
-		if (Arsenal.sidearm(stack)) {
+		if (Arsenal.sidearm(stack) || RankArms.stylet(stack)) {
 			return true;
 		}
 		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -250,7 +250,11 @@ public final class Sidearms {
 			|| mob instanceof Folk f && f.role() != Folk.GUARD && f.role() != Folk.ARCHER;
 		if (!(mob instanceof Pillager)) {
 			// (Andy 2026-12-16, j2, w10) one of the short weapons from the catalogue: dagger, knife, hatchet, machete, saber, cudgel
-			ItemStack own = Arsenal.sidearm(mob, camp ? Arsenal.Metal.FLINT : metal(mob) ? Arsenal.Metal.IRON : Arsenal.Metal.STONE);
+			ItemStack own = camp || !metal(mob) || gunner(mob) ? ItemStack.EMPTY : RankArms.sidearm(mob);
+			if (!own.isEmpty()) {
+				return own;
+			}
+			own = Arsenal.sidearm(mob, camp ? Arsenal.Metal.FLINT : metal(mob) ? Arsenal.Metal.IRON : Arsenal.Metal.STONE);
 			if (!own.isEmpty()) {
 				return own;
 			}
