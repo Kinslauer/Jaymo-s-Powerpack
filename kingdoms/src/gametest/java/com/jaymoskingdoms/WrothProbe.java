@@ -99,6 +99,7 @@ public final class WrothProbe implements ModInitializer {
 					String side = e.entityTags().stream().filter(t -> t.startsWith("jaymospowers_wroth_side_")).map(t -> t.substring(24)).findFirst().orElse("");
 					by.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + (side.isEmpty() ? "" : "/" + side + "/" + VillagerHeritage.of(e)), 1, Integer::sum);
 				}
+				say("player " + player + " removed " + player.isRemoved() + " " + player.getRemovalReason() + " level " + player.level().dimension() + " in list " + level.players().contains(player) + " spectator " + player.isSpectator() + " alive " + player.isAlive());
 				say("who " + by + " mspt " + server.getAverageTickTimeNanos() / 1e6);
 			}
 			case "water" -> {

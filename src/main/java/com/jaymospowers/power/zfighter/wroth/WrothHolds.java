@@ -536,6 +536,9 @@ public final class WrothHolds {
 	static void tick(MinecraftServer server) {
 		ServerLevel level = Wroth.level(server);
 		int now = server.getTickCount();
+		if (level != null && now % 400 == 0) {
+			System.out.println("[probe] holds tick " + now + " players " + level.players() + " all " + server.getPlayerList().getPlayers());
+		}
 		if (level == null || now % THINKS_EVERY != 0 || level.players().isEmpty() && ABOUT.isEmpty()) {
 			return;
 		}
@@ -600,7 +603,7 @@ public final class WrothHolds {
 			BlockPos n = hold.at().offset(9, 0, 9);
 			System.out.println("[probe] mind " + hold.at() + " near " + near + " ground " + WrothBuilds.ground(level, n.getX(), n.getZ()) + " top "
 				+ (level.hasChunk(n.getX() >> 4, n.getZ() >> 4) ? level.getBlockState(new BlockPos(n.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, n.getX(), n.getZ()) - 1, n.getZ())) + " burnt "
-				+ level.getChunk(n.getX() >> 4, n.getZ() >> 4).getAttached(WrothLand.BURNT) : "no chunk") + " about " + ABOUT.size() + " built " + hold.life().built().size() + " kingdoms " + com.jaymospowers.compat.KingdomsCompat.LOADED + " players " + level.players().size() + " time " + time);
+				+ level.getChunk(n.getX() >> 4, n.getZ() >> 4).getAttached(WrothLand.BURNT) : "no chunk") + " about " + ABOUT.size() + " built " + hold.life().built().size() + " players " + level.players().size() + " time " + time);
 		}
 		Member ruler = hold.ruler();
 		if (ruler != null && ruler.player()) {
