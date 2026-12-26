@@ -472,6 +472,7 @@ public final class SpaceFlight {
 				ServerLevel space = server.getLevel(DEEP_SPACE);
 				if (space != null && player.getY() >= exitY(level) && airborne(player)) {
 					keep(space, out);
+					Landing.left(player);
 					cross(player, space, out, new Vec3(0.0, EXIT_SPEED, 0.0), now);
 				}
 				continue;

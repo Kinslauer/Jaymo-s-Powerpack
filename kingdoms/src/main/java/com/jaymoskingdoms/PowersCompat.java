@@ -258,6 +258,32 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle worldFalling;
+	private static boolean lookedForWorldFalling;
+
+	/** Whether another world is falling on one of ours just now; false without Powers. */
+	public static boolean worldFalling(net.minecraft.server.MinecraftServer server) {
+		if (!lookedForWorldFalling) {
+			lookedForWorldFalling = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					worldFalling = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.incursion.Incursion"), "falling",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' falling worlds aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (worldFalling == null) {
+			return false;
+		}
+		try {
+			return (boolean)worldFalling.invokeExact(server);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 

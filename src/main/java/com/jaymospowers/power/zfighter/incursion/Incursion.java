@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Beams push it away and big blasts break it ({@link Blows}), or it can be come down on ({@link Landing}); any of them ends
  * it ({@link Endings}). As it closes in it sends down {@link Raids}, and a {@link StarGun great gun} answers. If nothing does, the world it
- * falls on is gone ({@link LostWorlds}). For now only an operator brings one ({@code /incursion}). The client is told of it
+ * falls on is gone ({@link LostWorlds}). One comes every so often by itself ({@link Comings}), and the empowered answer it unasked
+ * ({@link Answer}). Operators bring one with {@code /incursion}. The client is told of it
  * now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
  */
 public final class Incursion {
@@ -168,6 +169,8 @@ public final class Incursion {
 		Landing.init();
 		StarGun.init();
 		Raids.init();
+		Answer.init();
+		Lifts.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -267,6 +270,11 @@ public final class Incursion {
 		return true;
 	}
 
+	/** Whether a world is falling on one of ours (Jaymo's Kingdoms asks, by name). */
+	public static boolean falling(MinecraftServer server) {
+		return state(server).on();
+	}
+
 	/** It's gone. */
 	static void end(MinecraftServer server) {
 		int target = state(server).target();
@@ -279,6 +287,9 @@ public final class Incursion {
 		LostWorlds.tick(server);
 		Landing.tick(server);
 		Raids.tick(server);
+		Answer.tick(server);
+		Lifts.tick(server, state(server));
+		Comings.tick(server);
 		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
 			fought = false;
 			tell(server, state(server));
@@ -293,7 +304,12 @@ public final class Incursion {
 		boolean was = s.closing();
 		State now = s.at(Math.max(0.0, s.gap - PACE * EVERY));
 		if (now.gap <= 0.0) {
-			Endings.struck(server, now);
+			if (Answer.holds(server, now)) {
+				// the empowered stopped it by themselves, at the last
+				Endings.pushedAway(server, now);
+			} else {
+				Endings.struck(server, now);
+			}
 			return;
 		}
 		server.overworld().setAttached(STATE, now);

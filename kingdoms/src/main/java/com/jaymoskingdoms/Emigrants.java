@@ -705,6 +705,11 @@ public final class Emigrants {
 			|| Tales.inTale(level.getServer(), v.getUUID()) || leads(level, v.getUUID());
 	}
 
+	/** Whether {@code v} is packing up or on the road. */
+	static boolean moving(Villager v) {
+		return v.hasAttached(MOVE);
+	}
+
 	/** Whether {@code id} leads any town or realm. */
 	static boolean leads(ServerLevel level, UUID id) {
 		for (Faction f : Factions.all(level.getServer())) {

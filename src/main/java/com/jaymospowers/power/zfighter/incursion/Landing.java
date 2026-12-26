@@ -183,6 +183,11 @@ public final class Landing {
 		return new Vec3(heart.x - flat.x * IN_FAR, FLOOR + IN_HIGH, heart.z - flat.z * IN_FAR);
 	}
 
+	/** {@code player} flies out of its air by themselves: no lift is waiting on them any more. */
+	public static void left(ServerPlayer player) {
+		player.removeAttached(Lifts.WAY);
+	}
+
 	/** Where you come out into deep space, up out of its air. */
 	public static Vec3 out(MinecraftServer server) {
 		Vec3 now = Incursion.beside(Incursion.state(server));
@@ -250,7 +255,10 @@ public final class Landing {
 		fighters.forEach(Entity::discard);
 		Vec3 at = out(server);
 		for (ServerPlayer player : List.copyOf(level.players())) {
-			LostWorlds.adrift(server, player, at);
+			// (whoever came by the Patrol's lift is taken back by it)
+			if (!Lifts.back(player)) {
+				LostWorlds.adrift(server, player, at);
+			}
 		}
 	}
 

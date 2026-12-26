@@ -176,6 +176,7 @@ public final class StarGun {
 		Gun gun = of(server, world);
 		if (level != null && gun != null && level.isLoaded(gun.at()) && level.getBlockState(gun.at()).is(BLOCK)) {
 			arm(level, gun.at(), level.getBlockState(gun.at()), false);
+			Lifts.leave(level, gun.at());
 		}
 	}
 

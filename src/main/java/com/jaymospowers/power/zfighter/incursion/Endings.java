@@ -78,12 +78,14 @@ public final class Endings {
 
 	/** Back out into the dark it came from. */
 	static void pushedAway(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		over(server, state, false, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
 	}
 
 	/** In pieces. */
 	static void broken(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		over(server, state, true, living ? KILLED : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
 		rainOn = state.target();
@@ -92,6 +94,7 @@ public final class Endings {
 
 	/** It landed. Both are broken, and nobody has earned anything. */
 	static void struck(MinecraftServer server, Incursion.State state) {
+		Answer.over(server, true, true);
 		server.overworld().removeAttached(Blows.DEEDS);
 		LostWorlds.strike(server, state.target());
 		over(server, state, true, 0.0F, "");

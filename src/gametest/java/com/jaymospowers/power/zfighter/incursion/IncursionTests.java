@@ -106,6 +106,16 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void theyWinSometimesByThemselves(final GameTestHelper helper) {
+		final float two = Answer.chance(2, false, 0.0F);
+		check(helper, two > 0.2F && two < 0.32F, "two of them alone should win about one time in four, not %s", two);
+		check(helper, Answer.chance(4, false, 0.0F) > two && Answer.chance(2, true, 0.0F) > two && Answer.chance(2, false, 0.5F) > two, "more of them, the Solmeri and help should each better it");
+		check(helper, Answer.chance(4, true, 1.0F) <= Answer.MOST, "it should never be sure");
+		check(helper, !Comings.worlds(helper.getLevel().getServer()).contains(ZFighterSpace.MAW), "nothing should fall on the Maw");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
