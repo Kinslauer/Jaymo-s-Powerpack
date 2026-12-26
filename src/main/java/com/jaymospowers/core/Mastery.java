@@ -4,8 +4,13 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.Power;
 import com.jaymospowers.api.PowerKey;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -31,6 +36,10 @@ import net.minecraft.world.entity.player.Player;
  * Training in someone else's Immense Field (Gravity's Z) pushes past that, to half a day; the field's own owner gets
  * that only while sparring inside it (GravityTrainingField). A power picked in creative, or given with
  * {@code /power set}, comes with every ability.
+ *
+ * <p>The first ability comes by itself, the one the starter grows into. After that a full bar lets the player choose which
+ * ability opens next (Andy's leveling picks, 2026-12-26: "you choose which ability opens next"), on the leveling page of
+ * the H menu ({@link #choose}); the last one left opens by itself.
  */
 public final class Mastery {
 	/**
@@ -50,8 +59,21 @@ public final class Mastery {
 	public static final AttachmentType<Integer> RANK_POINTS = AttachmentRegistry.create(JaymosPowers.id("mastery_rank"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * The abilities learned so far, first to last, by key id ({@link PowerKey#id}), once the player has chosen one. Absent:
+	 * they came in the power's own order ({@link Power#unlockOrder}).
+	 */
+	public static final AttachmentType<List<String>> CHOSEN = AttachmentRegistry.create(JaymosPowers.id("mastery_chosen"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath()
+			.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
+
 	/** Every ability. */
 	public static final int ALL = 4;
+	/**
+	 * With this many abilities learned, the next is the player's to choose. The first isn't (it's the one the starter grows
+	 * into), and there is only one left for the last.
+	 */
+	public static final int FIRST_CHOICE = 1, LAST_CHOICE = ALL - 2;
 	/**
 	 * Mastery needed to have {@code i} abilities unlocked (the starter at 0; then the 1st-4th in unlock order). (0.19.29)
 	 * Each costs more than the last: 60, 90, 120, 150 (3, 4.5, 6 and 7.5 days from time alone; a third of that at the
@@ -116,10 +138,74 @@ public final class Mastery {
 		return false;
 	}
 
-	/** The player's power's unlock order (key order if there's no power). */
-	private static PowerKey[] order(Player player) {
+	/** The order the abilities open in: the ones the player chose, then the rest as the power has them (key order if there's no power). */
+	public static PowerKey[] order(Player player) {
 		Power power = Powers.of(player);
-		return power == null ? PowerKey.values() : power.unlockOrder();
+		PowerKey[] usual = power == null ? PowerKey.values() : power.unlockOrder();
+		List<String> chosen = player.getAttached(CHOSEN);
+		if (chosen == null || chosen.isEmpty()) {
+			return usual;
+		}
+		Set<PowerKey> order = new LinkedHashSet<>();
+		for (String id : chosen) {
+			for (PowerKey key : usual) {
+				if (key.id().equals(id)) {
+					order.add(key);
+				}
+			}
+		}
+		order.addAll(Arrays.asList(usual));
+		return order.toArray(PowerKey[]::new);
+	}
+
+	/** Whether the next ability is the player's to choose (once the mastery for it is there: {@link #choosing}). */
+	public static boolean nextIsChosen(Player player) {
+		int unlocked = unlocked(player);
+		return unlocked >= FIRST_CHOICE && unlocked <= LAST_CHOICE && Powers.of(player) != null;
+	}
+
+	/** Whether the player has the mastery for another ability and hasn't chosen which. Works on both sides. */
+	public static boolean choosing(Player player) {
+		return nextIsChosen(player) && points(player) >= UNLOCK_AT[unlocked(player) + 1];
+	}
+
+	/**
+	 * Learns the ability on the key named {@code id} as the next one, if there's one to choose and it isn't known yet. The
+	 * mastery earned while it waited counts on: it may leave the next one to choose too, or open the last.
+	 */
+	public static boolean choose(ServerPlayer player, String id) {
+		if (!choosing(player) || !player.isAlive() || player.isSpectator()) {
+			return false;
+		}
+		int unlocked = unlocked(player);
+		PowerKey[] order = order(player);
+		PowerKey picked = null;
+		List<String> learned = new ArrayList<>();
+		for (int i = 0; i < order.length; i++) {
+			if (i < unlocked) {
+				learned.add(order[i].id());
+			} else if (order[i].id().equals(id)) {
+				picked = order[i];
+			}
+		}
+		if (picked == null) {
+			return false;
+		}
+		learned.add(picked.id());
+		player.setAttached(CHOSEN, List.copyOf(learned));
+		learn(player, false);
+		if (unlocked(player) == ALL - 1 && points(player) >= UNLOCK_AT[ALL]) {
+			learnLast(player);
+		}
+		return true;
+	}
+
+	/** Test help ({@code /power ready}): the mastery the next ability needs, at once. */
+	public static void ready(ServerPlayer player) {
+		int unlocked = unlocked(player);
+		if (unlocked < ALL && !choosing(player) && Powers.of(player) != null) {
+			addPoints(player, UNLOCK_AT[unlocked + 1] - Math.max(points(player), UNLOCK_AT[unlocked]));
+		}
 	}
 
 	public static int points(Player player) {
@@ -169,6 +255,7 @@ public final class Mastery {
 	static void startFresh(ServerPlayer player) {
 		player.setAttached(UNLOCKED, 0);
 		player.setAttached(POINTS, 0);
+		player.removeAttached(CHOSEN);
 		player.removeAttached(RANK_POINTS);
 	}
 
@@ -176,6 +263,7 @@ public final class Mastery {
 	static void unlockAll(ServerPlayer player) {
 		player.removeAttached(UNLOCKED);
 		player.removeAttached(POINTS);
+		player.removeAttached(CHOSEN);
 		player.removeAttached(RANK_POINTS);
 	}
 
@@ -188,6 +276,7 @@ public final class Mastery {
 		} else {
 			player.setAttached(UNLOCKED, level);
 			player.setAttached(POINTS, UNLOCK_AT[level]);
+			player.removeAttached(CHOSEN);
 		}
 		Power power = Powers.of(player);
 		if (power != null && level > before) {
@@ -280,35 +369,69 @@ public final class Mastery {
 	private static void addPoints(ServerPlayer player, int amount) {
 		int unlocked = unlocked(player);
 		if (unlocked >= ALL) {
-			// (0.19.29) past the four abilities: the Mastery ranks
-			int was = rank(player);
-			player.setAttached(RANK_POINTS, Math.min(Training.RANK_AT[Training.RANKS], rankPoints(player) + amount));
-			int now = rank(player);
-			Power power = Powers.of(player);
-			if (power != null) {
-				for (int r = was + 1; r <= now; r++) {
-					Training.announceRank(player, power, r);
-				}
-			}
+			addRankPoints(player, amount);
 			return;
 		}
 		// older saves earned abilities on a quicker scale: start them at the floor of what they already have
-		int floor = unlocked < ALL ? UNLOCK_AT[unlocked] : 0;
-		int points = Math.max(points(player), floor) + amount;
+		int was = Math.max(points(player), UNLOCK_AT[unlocked]);
+		int points = was + amount;
 		player.setAttached(POINTS, points);
-		if (unlocked < ALL && points >= UNLOCK_AT[unlocked + 1]) {
-			player.setAttached(UNLOCKED, unlocked + 1);
-			PowerKey[] order = order(player);
-			announce(player, order[Math.min(unlocked, order.length - 1)]);
-			Power power = Powers.of(player);
-			if (power != null) {
-				power.onLevelUp(player, unlocked + 1);
+		int needed = UNLOCK_AT[unlocked + 1];
+		if (points < needed) {
+			return;
+		}
+		if (nextIsChosen(player)) {
+			// the player picks it (the leveling page); what's earned till then isn't lost
+			if (was < needed) {
+				Power power = Powers.of(player);
+				Milestones.fanfare(player, Component.translatable("message.jaymospowers.choose_ability"),
+					Component.translatable("message.jaymospowers.choose_ability.how", Component.keybind("key.jaymospowers.menu")), null,
+					power.color(), Milestones.MAJOR);
 			}
-			Roads.learned(player);
+		} else if (unlocked == ALL - 1) {
+			learnLast(player);
+		} else {
+			learn(player, true);
 		}
 	}
 
-	private static void announce(ServerPlayer player, PowerKey key) {
+	/** (0.19.29) Past the four abilities: the Mastery ranks. */
+	private static void addRankPoints(ServerPlayer player, int amount) {
+		int was = rank(player);
+		player.setAttached(RANK_POINTS, Math.min(Training.RANK_AT[Training.RANKS], rankPoints(player) + amount));
+		int now = rank(player);
+		Power power = Powers.of(player);
+		if (power != null) {
+			for (int r = was + 1; r <= now; r++) {
+				Training.announceRank(player, power, r);
+			}
+		}
+	}
+
+	/** Opens the next ability in the player's order ({@code told}: with its line in chat; not when they just picked it themselves). */
+	private static void learn(ServerPlayer player, boolean told) {
+		int unlocked = unlocked(player);
+		PowerKey[] order = order(player);
+		player.setAttached(UNLOCKED, unlocked + 1);
+		announce(player, order[Math.min(unlocked, order.length - 1)], told);
+		Power power = Powers.of(player);
+		if (power != null) {
+			power.onLevelUp(player, unlocked + 1);
+		}
+		Roads.learned(player);
+	}
+
+	/** Opens the last ability; mastery earned past it (while a choice waited) goes to the ranks. */
+	private static void learnLast(ServerPlayer player) {
+		int over = points(player) - UNLOCK_AT[ALL];
+		learn(player, true);
+		if (over > 0) {
+			player.setAttached(POINTS, UNLOCK_AT[ALL]);
+			addRankPoints(player, over);
+		}
+	}
+
+	private static void announce(ServerPlayer player, PowerKey key, boolean told) {
 		Power power = Powers.of(player);
 		if (power == null) {
 			return;
@@ -324,7 +447,7 @@ public final class Mastery {
 		if (last) {
 			chat = chat.copy().append(" ").append(Component.translatable("training.jaymospowers.all_learned", power.name()));
 		}
-		Milestones.fanfare(player, Component.translatable(last ? "training.jaymospowers.mastered_title" : "message.jaymospowers.unlocked"), ability, chat,
+		Milestones.fanfare(player, Component.translatable(last ? "training.jaymospowers.mastered_title" : "message.jaymospowers.unlocked"), ability, told ? chat : null,
 			power.color(), last ? Milestones.GRAND : Milestones.MAJOR);
 	}
 }

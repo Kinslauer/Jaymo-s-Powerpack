@@ -150,6 +150,8 @@ public final class MenuCompat {
 				() -> Minecraft.getInstance().gui.setScreen(new TitlesScreen()), s -> s instanceof TitlesScreen, s -> ((TitlesScreen)s).corner());
 			tab(register, "rewards", ORDER_REWARDS, () -> new ItemStack(Items.CHEST), "menu.jaymoskingdoms.tab.rewards",
 				() -> Minecraft.getInstance().gui.setScreen(new RewardsScreen()), s -> s instanceof RewardsScreen, s -> ((RewardsScreen)s).corner());
+			// (Andy's leveling picks) your classes' trees, in Powers' leveling window beside your power
+			ClassLevelPage.register();
 			PapersScreen.link(menu);
 			// your hair (Andy: "this should be accessed from the character page"): a link on the Character page, not a tab of its own
 			com.jaymoskingdoms.client.hair.HairScreen.link(menu);

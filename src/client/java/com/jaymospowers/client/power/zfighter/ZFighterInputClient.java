@@ -28,6 +28,7 @@ public final class ZFighterInputClient {
 	}
 
 	static void init() {
+		ZFighterTrainingPage.register();
 		ClientTickEvents.START_CLIENT_TICK.register(ZFighterInputClient::input);
 	}
 
@@ -95,7 +96,7 @@ public final class ZFighterInputClient {
 			return;
 		}
 		if (pressed && !player.isShiftKeyDown()) {
-			minecraft.gui.setScreen(new ZFighterTrainingScreen());
+			ZFighterTrainingPage.open();
 		}
 	}
 }

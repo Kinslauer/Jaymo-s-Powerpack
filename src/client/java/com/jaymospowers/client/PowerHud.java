@@ -84,15 +84,20 @@ final class PowerHud {
 		}
 		// one pip per ability: lit once unlocked; a thin bar under the badge fills toward the next one
 		int unlocked = Mastery.unlocked(player);
+		// (an ability to choose, on the leveling page: the next pip and the full bar pulse until it's picked)
+		boolean choosing = Mastery.choosing(player);
+		float beat = choosing ? 0.5F + 0.5F * net.minecraft.util.Mth.sin((player.tickCount + delta.getGameTimeDeltaPartialTick(false)) * 0.2F) : 0.0F;
 		for (int i = 0; i < 4; i++) {
 			int px = ox + right + i * 5;
-			graphics.fill(px, oy + 10, px + 3, oy + 13, i < unlocked ? accent : 0x50FFFFFF);
+			graphics.fill(px, oy + 10, px + 3, oy + 13, i < unlocked ? accent
+				: choosing && i == unlocked ? UiStyle.mix(0x50FFFFFF, 0xFFFFFFFF, beat) : 0x50FFFFFF);
 		}
 		float progress = Mastery.progress(player);
 		int barY = oy + 22;
 		if (progress >= 0.0F) {
 			graphics.fill(ox + 2, barY, ox + right + pips + 2, barY + 2, HudStyle.PLATE_SOFT);
-			graphics.fill(ox + 2, barY, ox + 2 + Math.round((right + pips) * progress), barY + 2, accent);
+			graphics.fill(ox + 2, barY, ox + 2 + Math.round((right + pips) * progress), barY + 2,
+				choosing ? UiStyle.mix(accent, 0xFFFFFFFF, beat) : accent);
 			barY += 2;
 		}
 		// something creeping in: a dark sliver that grows (only once there's something to see)

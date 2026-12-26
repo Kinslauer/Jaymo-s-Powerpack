@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  * it ({@link Endings}). As it closes in it sends down {@link Raids}, and a {@link StarGun great gun} answers. If nothing does, the world it
  * falls on is gone ({@link LostWorlds}). One comes every so often by itself ({@link Comings}), and the empowered answer it unasked
  * ({@link Answer}). Operators bring one with {@code /incursion}. The client is told of it
- * now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
+ * now and then ({@link Sync}) and works out the rest itself ({@link #seen}). All the while its pull turns gravity over on
+ * the world under it, a little more each day ({@link Upfall}).
  */
 public final class Incursion {
 	// ---- tuning ----
@@ -170,6 +171,7 @@ public final class Incursion {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
 		Endings.init();
+		Upfall.init();
 		Landing.init();
 		StarGun.init();
 		Raids.init();
@@ -177,7 +179,10 @@ public final class Incursion {
 		Lifts.init();
 		Wroth.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			seen = State.QUIET;
+			Upfall.forget();
+		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
 	}
 
@@ -304,6 +309,7 @@ public final class Incursion {
 	}
 
 	private static void tick(MinecraftServer server) {
+		Upfall.tick(server);
 		LostWorlds.tick(server);
 		Landing.tick(server);
 		Raids.tick(server);

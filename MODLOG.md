@@ -19418,3 +19418,56 @@ Not tested in game.
 - Set `armed_humanoids=true` in `config/jaymospowers/fight.properties` and restart to try melee strokes, blocks, parries and clashes on adult zombies and their variants, skeletons and their variants, piglins, piglin brutes and vindicators. Ranged attacks stay vanilla. The switch starts off. The existing `zombie_swords` switch still works for ordinary adult sword zombies alone.
 - They guard close to their target and pause after a stroke. A bystander no longer takes the hit or stops it with a guard. A stun interrupts the stroke. Players arriving mid-fight see the current guard or stroke.
 - Piglins walk in until their weapon can really reach you. Wither skeletons' strokes still wither. A mob's weapon doesn't wear out from its strokes and blocks. A vindicator turned against its own band can hit them.
+
+## 0.38.67 (2026-12-26): leveling window - a hub map for your power, and you choose which ability opens next (#4196)
+
+- **You choose**: the first ability still comes by itself (it is the one your starter grows into). After that a full mastery bar
+  waits for you: the leveling page shows the abilities you may take, and the one you pick opens. The last one left opens by itself.
+  Mastery earned while it waits is kept: it can leave the next one to choose at once, and past the fourth it goes to the ranks.
+  The badge's next pip and its bar pulse while a choice waits, and H opens the page once. Everybody keeps what they know.
+- **Leveling page** (H > Powers > Leveling, the inventory's power tab, and the Mastery tab of the Powers page): your power in the middle,
+  a hub for each key (R, G, V, B, Z, X, C) and that key's moves round it. What isn't yours yet is a question mark; what comes next shows
+  itself. On the right you as you stand, the picked move's keys and words, and Customize; under the map your mastery and the five ranks,
+  with what each gives in its hover box.
+- **Customize** opens the costume designer to plan a suit anywhere. It is still sewn at a Costume Table or by a tailor.
+- Classes: `Mastery` (`CHOSEN`, `choosing`, `choose`), `PowerPayloads.LearnAbility`, client `level/` (`LevelScreen`, `LevelPages`, `PowerPage`,
+  `HubLayout`, `MoveIcons`), `PowerControls.moves`, `CostumeScreen.plan`. Op test: `/power ready <player>` fills the bar to the next ability.
+- Cost: nothing while the page is shut but one pulse on the badge; open, the map is worked out once a tick and laid out only when it changes.
+- Built; not played.
+
+## 0.38.68 (2026-12-26): Z Fighter training and the Xeno-Band in the leveling window (#4198)
+
+- **Z Fighter**: X opens the leveling window on Training, a tab beside your power: Stats (and critical blows), Forms (and Limit Break)
+  and Techniques, with the same Training Points and the same prices as the old training screen. Pick a row to read about it under your
+  character; its buttons are at its right and there too. HUD is beside the points, Create technique at the foot.
+- **Xeno-Band**: B as yourself opens the window on the band's tab: Skills (band points), Modules, Aliens and Looks, same points, same prices,
+  same double check before an alien is forgotten or the band wiped. The band only listens while you are yourself, so the buttons rest
+  while you are an alien.
+- Both are also on H > Powers > Leveling, beside your power's map.
+- Classes: `RowsPage` (a list tab), `ZFighterTrainingPage` and `BandPage` in place of `ZFighterTrainingScreen` and `BandScreen`.
+- Built; not played.
+
+## 0.38.69 (2026-12-26): Solmeri Powers screen description: drop Xeno-Band mention (#4195)
+
+- Removed "Only the Xeno-Band still closes on your wrist." from `screen.jaymospowers.heavy_blood` (`src/main/resources/assets/jaymospowers/lang/parts/core.json`). Behaviour in `HeavyBlood` is unchanged.
+- Built (`processResources`); not played in-game.
+
+## 0.38.70 (2026-12-26): Falling worlds turn gravity over, first signs - drops, dust and rain rise (#4199)
+
+- **What you see:** from when another world first shows in the sky, drops of water leave the grass, leaves and ponds and
+  rise, with grains of dust off bare ground. It's thin at first and thick by the end. Rain and drips go up as well.
+- **When it ends:** push the world away and it dies down over half a minute. Break it and it stops at once.
+- `Upfall` keeps how strong the pull is on both sides, by five stages the rest will build on; client `RisingDrops` draws it,
+  far fewer in low-end mode. Operators: `/incursion near 10`, 30, 60, 80 or 97 jumps to each stage.
+- Built; not played. Rain is turned by mirroring Particle Rain's drops after they move, which wasn't seen running.
+
+## 0.38.71 (2026-12-26): Under a falling world, light things and small animals float (#4200)
+
+- **From the second day** dropped things near you come off the ground, the lightest first: feathers and paper, then heavier.
+  They hang where you can still reach them.
+- **From the third day** small animals (chickens, rabbits, cats, foxes; nothing over 10 kg) rise too, with pieces of bodies and
+  later whole ones, and everything that's up drifts together. Under a roof they go to the ceiling and stay.
+- Sheep, cattle, monsters and raiders keep their feet. What's on a lead stays on it. An Immense Field pulls everything in it down.
+- Arrows and thrown things fly flatter the nearer the world is.
+- **When it ends:** pushed away, everything comes down gently over half a minute. Broken, it all drops at once.
+- `Adrift` steers them on the server, no more than 64 for each player there. Built; not played.

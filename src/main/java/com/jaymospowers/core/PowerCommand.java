@@ -67,6 +67,14 @@ public final class PowerCommand {
 							c.getSource().sendSuccess(() -> Component.translatable("commands.jaymospowers.level", abilities, players.size()), true);
 							return players.size();
 						}))))
+			.then(Commands.literal("ready")
+				.then(Commands.argument("targets", EntityArgument.players())
+					.executes(c -> {
+						Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "targets");
+						players.forEach(Mastery::ready);
+						c.getSource().sendSuccess(() -> Component.translatable("commands.jaymospowers.ready", players.size()), true);
+						return players.size();
+					})))
 			.then(Commands.literal("affinity")
 				.then(Commands.argument("targets", EntityArgument.players())
 					.then(Commands.argument("affinity", StringArgumentType.word())

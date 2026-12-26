@@ -90,6 +90,19 @@ public final class PowerPayloads {
 		}
 	}
 
+	/** Client → server: learn the ability on this key ({@link com.jaymospowers.api.PowerKey#id}) next (the leveling page). */
+	public record LearnAbility(String key) implements CustomPacketPayload {
+		public static final Type<LearnAbility> TYPE = new Type<>(JaymosPowers.id("learn_ability"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LearnAbility> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeUtf(p.key),
+			buf -> new LearnAbility(buf.readUtf(64)));
+
+		@Override
+		public Type<LearnAbility> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server → client: {@code /unlockall} owes a pick of any power; open the powers screen on it. */
 	public record OpenPowerPick() implements CustomPacketPayload {
 		public static final Type<OpenPowerPick> TYPE = new Type<>(JaymosPowers.id("open_power_pick"));
@@ -104,6 +117,7 @@ public final class PowerPayloads {
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(KeyInput.TYPE, KeyInput.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChoosePower.TYPE, ChoosePower.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(LearnAbility.TYPE, LearnAbility.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(UltimateKey.TYPE, UltimateKey.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ModeKey.TYPE, ModeKey.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseAffinity.TYPE, ChooseAffinity.CODEC);
