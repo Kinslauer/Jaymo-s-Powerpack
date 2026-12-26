@@ -1849,3 +1849,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Part 3 was reviewed and fixed by Claude to handle crew footing and idle weapon guards.
 - 2026-12-26 cr-8-npcs-rest: Part 4 was sent to Claude on a branch named claude/cr8-npcs-4 sitting atop part 3.
 - 2026-12-26 cr-8-npcs-rest: Part 4 merges once GitHub passes, after which part 4 will proceed.
+- 2026-12-26 cr-8-npcs-rest: Part 3 merged and Part 4 merged with monster_blows, fighter_skill, and zombie_lunge off by default.
+- 2026-12-26 cr-8-npcs-rest: Powers reached 296/296 while the Kingdoms test passed on its own except for one cassowary.
+- 2026-12-26 cr-8-npcs-rest: Yellow sweeps handled the core's violet attacks, leaving Andy to tune chances, reactions, wind-ups, and red damage.
