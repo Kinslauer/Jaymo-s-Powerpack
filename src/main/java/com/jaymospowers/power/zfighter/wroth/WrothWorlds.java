@@ -203,7 +203,13 @@ public final class WrothWorlds {
 	}
 
 	private static boolean about(Entity e) {
-		return WARS.values().stream().anyMatch(w -> w.champion == e || w.foes.contains(e) || w.crew.containsValue(e)) || SERVED.stream().anyMatch(s -> s.mob() == e);
+		return WARS.values().stream().anyMatch(w -> w.champion == e || w.foes.contains(e) || w.crew.containsValue(e)) || SERVED.stream().anyMatch(s -> s.mob() == e)
+			|| WrothHunted.about(e);
+	}
+
+	/** Whether {@code player} is taking a world just now. */
+	static boolean busy(ServerPlayer player) {
+		return WARS.containsKey(player.getUUID());
 	}
 
 	static List<Kept> kept(MinecraftServer server) {
@@ -329,7 +335,7 @@ public final class WrothWorlds {
 		return null;
 	}
 
-	private static @Nullable Vec3 around(ServerLevel level, Vec3 at, double least, double most) {
+	static @Nullable Vec3 around(ServerLevel level, Vec3 at, double least, double most) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 12; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, r = Mth.lerp(random.nextDouble(), least, most);
@@ -529,7 +535,7 @@ public final class WrothWorlds {
 		}
 	}
 
-	private static @Nullable PathfinderMob defender(ServerLevel level, int world, @Nullable Vec3 at, boolean female, String name, CompoundTag look) {
+	static @Nullable PathfinderMob defender(ServerLevel level, int world, @Nullable Vec3 at, boolean female, String name, CompoundTag look) {
 		String blood = world == ZFighterSpace.SOLMERE ? "solmeri" : world == ZFighterSpace.GLACIA ? "frostborn" : "";
 		if (at != null && KingdomsCompat.call("WrothFolk", "defender",
 			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null, level, at,
@@ -540,7 +546,7 @@ public final class WrothWorlds {
 		return null;
 	}
 
-	private static void champion(PathfinderMob mob, String gift, double health) {
+	static void champion(PathfinderMob mob, String gift, double health) {
 		health(mob, health);
 		arm(mob, Items.DIAMOND_SWORD, Items.IRON_CHESTPLATE);
 		if (Gifted.giftable().contains(gift)) {
@@ -641,6 +647,7 @@ public final class WrothWorlds {
 		CompoundTag look = KingdomsCompat.call("ZFighterFolk", "look", new Class<?>[] {Entity.class}, null, war.champion) instanceof CompoundTag tag ? tag : new CompoundTag();
 		keep(server, war.world, new Kept(war.world, player.getStringUUID(), war.champion.getName().getString(), war.female, look, war.gift, server.overworld().getGameTime()));
 		say(war.champion, "kept");
+		WrothHunted.held(player, WrothHunted.KEPT);
 		WARS.remove(war.player);
 		ends(war);
 	}
@@ -677,6 +684,7 @@ public final class WrothWorlds {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 2.0F, 0.5F);
 			player.level().sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 60, 0.5, 1.0, 0.5, 0.05);
 			stronger(player);
+			WrothHunted.broke(player);
 		}
 	}
 
@@ -750,7 +758,7 @@ public final class WrothWorlds {
 	private static void struck(ServerPlayer player, LivingEntity by) {
 		MinecraftServer server = player.level().getServer();
 		int now = server.getTickCount();
-		if (!player.hasAttached(Wroth.OF_IT) || about(by) || !reachable(player) || now < CALLED.getOrDefault(player.getUUID(), Integer.MIN_VALUE)) {
+		if (!player.hasAttached(Wroth.OF_IT) || !reachable(player) || now < CALLED.getOrDefault(player.getUUID(), Integer.MIN_VALUE)) {
 			return;
 		}
 		for (Kept kept : kept(server)) {

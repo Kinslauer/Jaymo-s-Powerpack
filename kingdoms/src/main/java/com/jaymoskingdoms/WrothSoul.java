@@ -37,6 +37,8 @@ public final class WrothSoul {
 	/** A town is this many of its people this near (blocks); one of them this fond of a player trusts them (MCA's hearts). */
 	private static final int TOWN = 4, FOND = 40;
 	private static final double NEAR = 40.0;
+	/** A realm this near has heard of them (blocks). */
+	private static final double HEARD = 1200.0;
 
 	/** On a player who's one, for good; everyone sees it. */
 	public static final AttachmentType<Boolean> SOUL = AttachmentRegistry.create(JaymosKingdoms.id("wroth_soul"),
@@ -80,6 +82,17 @@ public final class WrothSoul {
 		if (McaCompat.LOADED) {
 			people(level, at, NEAR * 2.0).forEach(v -> McaBridge.hearts(v, player, hearts));
 		}
+	}
+
+	/** The realm nearest {@code player} puts {@code emeralds} more on their head. False with no realm near enough to have heard. */
+	public static boolean price(ServerPlayer player, int emeralds) {
+		ServerLevel level = player.level();
+		Faction near = Bounties.court(level.getServer(), Factions.near(level.getServer(), player.blockPosition(), HEARD));
+		if (near == null) {
+			return false;
+		}
+		Bounties.bill(player, level, near, Theft.Crime.VILLAGER.cry, emeralds);
+		return true;
 	}
 
 	/** Whether {@code who} is fond of {@code player}. */

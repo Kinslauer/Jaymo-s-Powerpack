@@ -156,7 +156,7 @@ public final class FarwatchMeetings {
 		ServerLevel level = player.level();
 		MinecraftServer server = level.getServer();
 		List<Farwatch.Who> free = Farwatch.free(server);
-		if (who != null ? !free.contains(who) : free.isEmpty()) {
+		if ((who != null ? !free.contains(who) : free.isEmpty()) || com.jaymospowers.power.zfighter.wroth.WrothHunted.shunned(player)) {
 			return false;
 		}
 		Farwatch.Who comes = who != null ? who : free.get(level.getRandom().nextInt(free.size()));

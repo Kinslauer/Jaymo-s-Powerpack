@@ -294,6 +294,7 @@ public final class WrothUrge {
 	private static void fed(ServerPlayer player) {
 		Urge urge = player.getAttachedOrElse(URGE, new Urge(-1, 0L, 0L, 0L, 0));
 		player.setAttached(URGE, urge.fed(time(player), later(player)));
+		WrothHunted.held(player, WrothHunted.FED);
 		strong(player, true);
 		says(player, "fed");
 	}
