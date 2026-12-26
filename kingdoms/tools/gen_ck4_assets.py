@@ -640,6 +640,10 @@ def gen_worldgen():
         "ck4_larch_trees": (own("ck4_larch_tree"), [{"type": "minecraft:count", "count": 5}, sq, dry, motion, bm]),
         "ck4_meadow_bushes": (own("ck4_meadow_bush"), [{"type": "minecraft:rarity_filter", "chance": 3}, sq, dry, motion, bm]),
         "ck4_forest_bushes": (own("ck4_forest_bush"), [{"type": "minecraft:count", "count": 2}, sq, dry, motion, bm]),
+        # (the maples and ginkgos BlossomWilds adds to vanilla's biomes from code, under names of their own: the game puts what code
+        # adds after a biome's own list, so one feature in both ways goes in two orders and no land generates)
+        "ck4_maples": (own("maple"), [{"type": "jaymoskingdoms:on_mohknee"}, {"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}, {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": "jaymoskingdoms:maple_sapling"}}]),
+        "ck4_ginkgos": (own("ginkgo"), [{"type": "jaymoskingdoms:on_mohknee"}, {"type": "minecraft:rarity_filter", "chance": 5}, {"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}, {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": "jaymoskingdoms:ginkgo_sapling"}}]),
         "ck4_mossy_rocks": (own("ck4_mossy_rock"), [{"type": "minecraft:rarity_filter", "chance": 4}, sq, dry, motion, bm]),
         "ck4_fallen_logs": (own("ck4_fallen_log"), [{"type": "minecraft:rarity_filter", "chance": 5}, sq, dry, motion, bm]),
         "ck4_pampas_dense": (own("ck4_pampas_grass"), [{"type": "minecraft:count", "count": 8}, sq, surf, bm] + patch(48, 7)),
@@ -733,7 +737,7 @@ def gen_worldgen():
         "banner_meadows": make_biome(
             0.7, 0.55, "#7ea8ff", "#3f76e4", "#050533", "#7db556", "#66a344",
             [own("ck4_fir_trees_sparse"), own("ck4_meadow_bushes"),
-             own("mohknee_maples"), own("mohknee_ginkgos"), own("ck4_mossy_rocks"),
+             own("ck4_maples"), own("ck4_ginkgos"), own("ck4_mossy_rocks"),
              "minecraft:flower_plains", "minecraft:patch_grass_plain", "minecraft:patch_pumpkin"],
             horse_animals,
         ),
@@ -760,7 +764,7 @@ def gen_worldgen():
         "spider_lily_vale": make_biome(
             0.6, 0.9, "#7ea3d9", "#3b6e8c", "#0a1f2b", "#5c8c4a", "#4e7a3f",
             [own("ck4_dark_bamboo_thicket"), own("ck4_spider_lilies_dense"), own("ck4_forest_bushes"),
-             own("mohknee_maples"), own("ck4_mossy_rocks"),
+             own("ck4_maples"), own("ck4_mossy_rocks"),
              "minecraft:patch_large_fern", "minecraft:patch_grass_forest", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal"],
             std_animals,
         ),
