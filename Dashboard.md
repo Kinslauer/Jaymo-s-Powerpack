@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 22:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 03:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-3 waiting for a bot, 3 being built, 1 in review: see [[Kanban]].
+3 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -88,7 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
 - [ ] #4097 Win over a beaten champion (Kingdoms, 2026-12-24)
 - [ ] #4096 The Druid's beast swarm (Kingdoms, 2026-12-24)
-- …and 1668 older ones.
+- …and 1611 older ones.
 
 ## Health
 
