@@ -1769,3 +1769,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-6-patrols-ronin-bandits-monks: The hold on the task is over after merging ck-5 as #4183.
 - 2026-12-25 ck-6-patrols-ronin-bandits-monks: The status changed from blocked to claimed by claude-cloud.
 - 2026-12-25 ck-6-patrols-ronin-bandits-monks: This occurred during Andy's "Start CK 6" session.
+- 2026-12-25 cr-6-strings-within: No sign of work for 30 minutes.
+- 2026-12-25 cr-6-strings-within: Task marked stalled because the runner stopped.
+- 2026-12-25 cr-6-strings-within: The claim for codex-cr6-strings was handed back to open status.
+- 2026-12-25 cr-6-strings-within: It had gone unworked for thirty minutes before the update.
+- 2026-12-25 cr-6-strings-within: The date of this status change was December 25, 2026.
