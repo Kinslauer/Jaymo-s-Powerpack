@@ -1326,7 +1326,7 @@ public final class Whalers {
 		WhaleCarcass near = null;
 		double bestD = CARCASS_NEAR * CARCASS_NEAR;
 		double range = boats.isEmpty() ? CARCASS_NEAR : BOAT_RANGE;
-		for (WhaleCarcass c : level.getEntitiesOfClass(WhaleCarcass.class, ship.getBoundingBox().inflate(range), c -> c.isAlive() && c.left() > 0.0F)) {
+		for (WhaleCarcass c : level.getEntitiesOfClass(WhaleCarcass.class, ship.getBoundingBox().inflate(range), c -> c.isAlive() && c.left() > 0.0F && !c.rested())) {
 			for (Harpoon h : lines(level, c)) {
 				Entity a = h.anchor();
 				if (a == ship || a instanceof AbstractBoat boat && boats.contains(boat)) {

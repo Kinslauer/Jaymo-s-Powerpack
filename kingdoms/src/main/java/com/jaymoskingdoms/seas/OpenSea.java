@@ -2,6 +2,7 @@ package com.jaymoskingdoms.seas;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Stacked;
+import com.jaymoskingdoms.whaling.WhaleFall;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -35,6 +36,7 @@ public final class OpenSea {
 
 	public static void register() {
 		WhalePods.register();
+		WhaleFall.register();
 		// (test hooks for gamemasters: one of the sea's sights by you, now)
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("sea").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -53,18 +55,20 @@ public final class OpenSea {
 	}
 
 	/** What the gamemasters' command can call up. */
-	private static final List<String> SIGHTS = List.of("whales");
+	private static final List<String> SIGHTS = List.of("whales", "fall", "bones");
 
 	private static boolean call(ServerPlayer player, String what) {
 		ServerLevel level = player.level();
 		return switch (what) {
 			case "whales" -> WhalePods.come(level, player, true);
+			case "fall" -> WhaleFall.lay(level, player, false);
+			case "bones" -> WhaleFall.lay(level, player, true);
 			default -> false;
 		};
 	}
 
 	/** Whether {@code player} is out on the open sea (on it, over it or down in it). */
-	static boolean out(ServerLevel level, ServerPlayer player) {
+	public static boolean out(ServerLevel level, ServerPlayer player) {
 		if (player.isSpectator() || level.dimension() != Level.OVERWORLD) {
 			return false;
 		}
@@ -72,7 +76,7 @@ public final class OpenSea {
 		return over < OVER && over > -UNDER && Offshore.far(level, player.getBlockX(), player.getBlockZ()) >= FAR;
 	}
 
-	static boolean water(ServerLevel level, BlockPos pos) {
+	public static boolean water(ServerLevel level, BlockPos pos) {
 		return level.getFluidState(pos).is(FluidTags.WATER);
 	}
 
@@ -92,7 +96,7 @@ public final class OpenSea {
 	}
 
 	/** The top of the sea's floor under (x, z), its first water block over it, or null where it isn't within {@code most} of the surface. */
-	static @Nullable BlockPos floor(ServerLevel level, int x, int z, int most) {
+	public static @Nullable BlockPos floor(ServerLevel level, int x, int z, int most) {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, Stacked.seaLevel(level) - 1, z);
 		if (!level.isPositionEntityTicking(at) || !water(level, at)) {
 			return null;
@@ -107,12 +111,12 @@ public final class OpenSea {
 	}
 
 	/** The mob kind {@code id} ("mod:name"), or null when its mod isn't here. */
-	static @Nullable EntityType<?> kind(String id) {
+	public static @Nullable EntityType<?> kind(String id) {
 		return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id)).orElse(null);
 	}
 
 	/** One of {@code id}'s kind made at a spot (not yet in the world), or null. */
-	static @Nullable Mob make(ServerLevel level, String id, double x, double y, double z) {
+	public static @Nullable Mob make(ServerLevel level, String id, double x, double y, double z) {
 		EntityType<?> type = kind(id);
 		if (type == null) {
 			return null;
