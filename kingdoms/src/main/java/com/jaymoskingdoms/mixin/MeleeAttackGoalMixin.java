@@ -5,6 +5,7 @@ import com.jaymoskingdoms.CreedTactics;
 import com.jaymoskingdoms.MobCombat;
 import com.jaymoskingdoms.MobShields;
 import com.jaymoskingdoms.NpcDodge;
+import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.ShieldSense;
 import com.jaymoskingdoms.Turns;
 import net.minecraft.world.InteractionHand;
@@ -71,8 +72,9 @@ abstract class MeleeAttackGoalMixin {
 		if (MobShields.countering(this.mob)) {
 			this.ticksUntilNextAttack = 0;
 		}
-		// (ml-crit) never sooner than a full charge, and a heavy weapon's blow may wait for the fall of a jump
-		if (this.ticksUntilNextAttack <= 0 && Blows.holds(this.mob, target)) {
+		// (ml-crit) never sooner than a full charge, and a heavy weapon's blow may wait for the fall of a jump (one who fights
+		// with Powers' strokes has their own pace, and no falling blow to jump for)
+		if (this.ticksUntilNextAttack <= 0 && !PowersCompat.armedFighter(this.mob) && Blows.holds(this.mob, target)) {
 			ci.cancel();
 			return;
 		}

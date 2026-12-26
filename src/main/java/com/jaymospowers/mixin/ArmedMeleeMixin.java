@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Let other mods veto the vanilla attack first (shields, dodges, and orders to hold back).
-@Mixin(value = MeleeAttackGoal.class, priority = 900)
+// At a method's head the higher number runs later: other mods' vetoes (shields, dodges, orders to hold back) come first.
+@Mixin(value = MeleeAttackGoal.class, priority = 1100)
 abstract class ArmedMeleeMixin {
 	@Shadow @Final protected PathfinderMob mob;
 	@Shadow protected abstract boolean isTimeToAttack();

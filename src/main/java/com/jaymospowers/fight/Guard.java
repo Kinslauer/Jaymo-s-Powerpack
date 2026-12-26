@@ -180,9 +180,10 @@ public final class Guard {
 			return;
 		}
 		for (Guard guard : new ArrayList<>(LIVE.values())) {
-			if (guard.held && guard.owner instanceof net.minecraft.world.entity.Mob mob && (ArmedHumanoids.ordered(mob) ? ArmedHumanoids.interrupted(mob, true) : ArmedHumanoids.supported(mob)
-				&& (ArmedHumanoids.disabled(mob) || mob.getTarget() == null || !ArmedHumanoids.close(mob, mob.getTarget())
-					|| !ArmedHumanoids.nearby(mob)))) {
+			if (guard.held && guard.owner instanceof net.minecraft.world.entity.Mob mob && (ArmedHumanoids.ordered(mob)
+				? mob.isUsingItem() || ArmedHumanoids.interrupted(mob, true)
+				: ArmedHumanoids.supported(mob) && (ArmedHumanoids.disabled(mob) || mob.isUsingItem() || mob.getTarget() == null
+					|| !ArmedHumanoids.close(mob, mob.getTarget()) || !ArmedHumanoids.nearby(mob)))) {
 				guard.held = false;
 			}
 			guard.tick();
@@ -368,7 +369,7 @@ public final class Guard {
 				this.owner.syncVelocity = true;
 			}
 			ItemStack weapon = this.owner.getMainHandItem();
-			if (weapon.isDamageableItem() && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
+			if (weapon.isDamageableItem() && !ArmedHumanoids.fighter(this.owner) && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
 				weapon.hurtAndBreak(1 + (int) (power / 6.0F), this.owner, InteractionHand.MAIN_HAND);
 			}
 		}
