@@ -88,6 +88,12 @@ public final class ArmedHumanoids {
 		return peopleEnabled() && ORDERS.containsKey(mob);
 	}
 
+	/** Whom {@code mob} is fighting on the core: the one it's told to, or its own target. */
+	static LivingEntity foe(Mob mob) {
+		Order order = ORDERS.get(mob);
+		return order != null && peopleEnabled() ? order.foe.get() : mob.getTarget();
+	}
+
 	static boolean permitted(Mob mob, LivingEntity target) {
 		Order order = ORDERS.get(mob);
 		return order != null && order.allows(mob, target) && !disabled(mob);
@@ -213,9 +219,9 @@ public final class ArmedHumanoids {
 			return false;
 		}
 		double start = reach(mob);
-		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0)
+		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0) && !Fencer.answers(mob)
 			|| mob.distanceToSqr(target) > start * start || !mob.getSensing().hasLineOfSight(target)) {
-			Guard.hold(mob, true, GuardStance.MIDDLE);
+			Guard.hold(mob, true, Fencer.guard(mob, target));
 			return false;
 		}
 		release(mob);

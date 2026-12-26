@@ -49,6 +49,12 @@ public final class FightModules {
 	public static final boolean ARMED_PEOPLE = on("armed_people", "Nearby armed people use strokes and guards", false) && SWINGS;
 	public static final boolean ARMED_HUMANOIDS = on("armed_humanoids", "Adult vanilla humanoids use weapon strokes and close guard nearby", false) && SWINGS;
 	public static final boolean ZOMBIE_SWORDS = on("zombie_swords", "Adult zombies use sword strokes and middle guard nearby", false) && SWINGS;
+	/** Claws, jaws and fists come along the monster's own limb, clash and glance off walls ({@link MonsterBlows}). */
+	public static final boolean MONSTER_BLOWS = on("monster_blows", "Monsters' claws, jaws and fists come from their own model: guards meet them there, blades clash with them, and the game's own monsters wind up", false) && SWINGS;
+	/** People and armed monsters choose guards and strokes by how well they fight ({@link Fencer}). */
+	public static final boolean FIGHTER_SKILL = on("fighter_skill", "Better fighters read your line, change guard, strike round yours and feint (needs armed_people or armed_humanoids)", false) && SWINGS;
+	/** Zombies leap from a few blocks off, a violet blow ({@link ZombieLunge}). */
+	public static final boolean ZOMBIE_LUNGE = on("zombie_lunge", "Zombies and husks crouch and leap at you: parry it or dodge it, a held guard won't stop it", false) && SWINGS;
 	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
 	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */
 	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");

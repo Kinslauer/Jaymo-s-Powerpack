@@ -110,7 +110,7 @@
 		"ArmlessLivingMixin",
 		"ArmlessRangedGoalMixin",
 		"ArmlessBehaviorMixin",
-		"ArmedMeleeMixin", "ArmedSpearGoalMixin", "ArmedSpearBrainMixin", "PiglinMeleeMixin",
+		"ArmedMeleeMixin", "MonsterMeleeMixin", "ZombieLungeMixin", "ArmedSpearGoalMixin", "ArmedSpearBrainMixin", "PiglinMeleeMixin",
 		"LyingArrowMixin",
 		"WrestleMobMixin",
 		"DismemberMobMixin",

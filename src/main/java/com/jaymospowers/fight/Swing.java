@@ -113,7 +113,12 @@ public final class Swing {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Swing::tickAll);
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			LIVE.clear();
+			MonsterBlows.clear();
+			Fencer.clear();
+			ZombieLunge.clear();
+		});
 	}
 
 	/** Whether {@code stack} fights on the new core. */
@@ -151,7 +156,7 @@ public final class Swing {
 		}
 		Swing swing = LIVE.computeIfAbsent(body, Swing::new);
 		if (opponent == null || !FightModules.STRINGS) {
-			swing.begin(style.moves[0]);
+			swing.begin(body instanceof net.minecraft.world.entity.Mob mob ? Fencer.stroke(mob, style) : style.moves[0]);
 			return;
 		}
 		swing.practiceRow = Strings.row(opponent, style, body.getMainHandItem());
@@ -298,6 +303,30 @@ public final class Swing {
 		send();
 	}
 
+	/** A feint: this stroke is drawn back in its wind-up and {@code real} thrown from there, {@code ahead} ticks into it. */
+	void turnInto(Move real, int ahead) {
+		begin(real);
+		this.start -= ahead;
+		send();
+	}
+
+	/** Where a stroke's edge would go through its live ticks, from {@code owner} as it stands now: every half tick, from just before. */
+	static List<Vec3[]> preview(LivingEntity owner, Style style, ItemStack weapon, Move move, boolean running) {
+		Swing swing = new Swing(owner);
+		swing.style = style;
+		swing.weapon = weapon;
+		swing.edgeTo = style.edgeTo(weapon);
+		swing.move = move;
+		swing.running = running;
+		List<Vec3[]> edges = new ArrayList<>();
+		for (float tick = move.liveFrom() - 1; tick <= move.liveTo(); tick += 0.5F) {
+			Vec3[] edge = new Vec3[2];
+			swing.edge(tick, edge);
+			edges.add(edge);
+		}
+		return edges;
+	}
+
 	/** Out of the stroke into its recovery, jolted ({@code recoil}: a wall, or a clash lost) or not. */
 	void recover(boolean recoil) {
 		recover(recoil, false);
@@ -362,6 +391,8 @@ public final class Swing {
 
 	static void tickAll(MinecraftServer server) {
 		Guard.tickAll();
+		MonsterBlows.tickAll();
+		ZombieLunge.tickAll();
 		if (LIVE.isEmpty()) {
 			return;
 		}
@@ -450,6 +481,9 @@ public final class Swing {
 			}
 			if (elapsed < this.move.liveFrom()) {
 				if (this.owner instanceof net.minecraft.world.entity.Mob mob) {
+					if (Fencer.feint(mob, this, elapsed)) {
+						return;
+					}
 					ArmedHumanoids.face(mob);
 				}
 				pace(this.running && elapsed < 6 ? 1.0 : WINDUP_PACE);

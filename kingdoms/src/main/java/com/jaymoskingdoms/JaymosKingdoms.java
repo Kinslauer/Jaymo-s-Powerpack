@@ -496,6 +496,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		StrongBodies.register();
 		SkeletonBodies.register();
 		FightStances.register();
+		BetterCombatBridge.register();
 		Pondering.register();
 		DayPlans.register();
 		Outings.register();

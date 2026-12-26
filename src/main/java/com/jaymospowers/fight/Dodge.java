@@ -541,6 +541,19 @@ public final class Dodge {
 		}
 	}
 
+	/** How near (blocks) a monster's box must come to where the body stood for its blow to have been meant for there. */
+	private static final double SLIPPED = 0.9;
+
+	/** {@code by}'s wound-up blow or leap came to where {@code body} stood and found it gone: slipped, if it moved just now. */
+	static void slipped(LivingEntity by, LivingEntity body) {
+		Dodge dodge = perfects ? LIVE.get(body) : null;
+		if (dodge != null && dodge.stoodIn != null && !dodge.rewarded && body.tickCount - dodge.left <= PERFECT_TICKS
+			&& by.getBoundingBox().inflate(SLIPPED).intersects(dodge.stoodIn)) {
+			dodge.rewarded = true;
+			dodge.reward(by);
+		}
+	}
+
 	/** The strokes that went through where the body stood: one whose blade is spent without having struck it was slipped. */
 	private void settle() {
 		this.through.entrySet().removeIf(entry -> {
