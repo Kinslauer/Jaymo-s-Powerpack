@@ -205,6 +205,19 @@ public final class BoxingGear {
 		return (blockCostShare(Wrists.get(player, Wrists.MAIN)) + blockCostShare(Wrists.get(player, Wrists.OFF))) / 2.0F;
 	}
 
+	/** {@code player}'s bare arms stopped a blow: the gear strapped on both wrists wears by {@code wear}. */
+	public static void blocked(net.minecraft.world.entity.player.Player player, int wear) {
+		if (!player.getMainHandItem().isEmpty()) {
+			return; // (a weapon over the fist takes it)
+		}
+		for (int wrist = Wrists.MAIN; wrist <= Wrists.OFF; wrist++) {
+			ItemStack piece = Wrists.get(player, wrist);
+			if (isGear(piece)) {
+				piece.hurtAndBreak(wear, player, Wrists.hand(wrist));
+			}
+		}
+	}
+
 	/** What {@code stack} adds to a styled punch (a cestus; 0 for anything else). */
 	public static float punchBonus(ItemStack stack) {
 		return PUNCH.getOrDefault(stack.getItem(), 0.0F);

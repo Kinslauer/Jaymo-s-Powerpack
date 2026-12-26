@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Your side of the guard ({@link Guard}): the guard key ({@link GuardKeyClient}), in combat mode, holds up your shield or
- * your weapon; the wheel, while it's held, steps through the guards it has. It always comes up on the middle guard (Andy,
+ * your weapon, or your bare arms; the wheel, while it's held, steps through the guards it has. It always comes up on the middle guard (Andy,
  * 2026-12-17: "whenever players raise guard with F, they take the middle stance"). Right click raises nothing (Andy,
  * 2026-12-26: "shields should only be raised when you block, and our block should be F"): it is all the held item's.
  */
@@ -109,7 +109,14 @@ public final class GuardClient {
 	private static @Nullable Style style(Minecraft client) {
 		LocalPlayer player = client.player;
 		return player != null && player.isAlive() && client.gui.screen() == null && FightModeClient.active() && !player.isSpectator() && !player.isUsingItem()
-			? Style.of(player.getMainHandItem()) : null;
+			? bare(player, com.jaymospowers.fight.Fists.style(player)) : null;
+	}
+
+	/** {@code style}, unless it is bare hands whose guard key is a power's own: Arsenal's stances, a web shield, time flow's counter. */
+	private static @Nullable Style bare(LocalPlayer player, @Nullable Style style) {
+		return style == Style.FIST && (com.jaymospowers.power.arsenal.ArsenalLeaning.ownsGuardKey(player)
+			|| player.getAttachedOrElse(com.jaymospowers.power.web.WebStrength.FISTS, false) || com.jaymospowers.power.web.WebCounter.ready(player)
+			|| com.jaymospowers.power.chrono.ChronoFlow.on(player)) ? null : style;
 	}
 
 	private static void tick(Minecraft client) {
@@ -165,7 +172,7 @@ public final class GuardClient {
 		stance = next;
 		steppedAt = now;
 		send(client);
-		client.gui.hud.setOverlayMessage(Component.translatable("message.jaymospowers.guard_stance." + stance.id()).withStyle(ChatFormatting.GOLD), false);
+		client.gui.hud.setOverlayMessage(Component.translatable("message.jaymospowers.guard_stance." + (style == Style.FIST ? "bare." : "") + stance.id()).withStyle(ChatFormatting.GOLD), false);
 		return true;
 	}
 
