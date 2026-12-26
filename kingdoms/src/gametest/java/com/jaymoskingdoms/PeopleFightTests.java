@@ -322,9 +322,9 @@ public final class PeopleFightTests {
 				} else {
 					// Stage 2: a fresh uninjured real player parries a real brain-started stroke from an MCA guard.
 					if (active[0] == null) {
-						ServerPlayer defender = realPlayer(helper, new Vec3(4.5, 1, 3.8));
+						ServerPlayer defender = realPlayer(helper, new Vec3(4.5, 1, 4.1));
 						defender.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-						Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
+						Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 4.1));
 						defender.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
 						defender.setYHeadRot(180);
 						defender.yBodyRot = 180;
@@ -350,7 +350,7 @@ public final class PeopleFightTests {
 					g.snapTo(gAt.x, gAt.y, gAt.z, 0, 0);
 					g.setYHeadRot(0);
 					g.yBodyRot = 0;
-					Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
+					Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 4.1));
 					defender.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
 					defender.setYHeadRot(180);
 					defender.yBodyRot = 180;
