@@ -26,4 +26,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - Punches show in first person: the First-person Model body sat too far back for that before (12-19).
 
 ## Notes
-- 2026-12-26 15:28 claude's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-26 15:30 claude's claim had no sign of work for 30 min: handed back as open.
