@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 claude-ck-2b: for the list of who wears what. ck-2b's `EasternWear` already dresses half the guards of four lands: cherry (ashigaru for levy and sol…
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
@@ -24,13 +23,15 @@ Nothing stuck.
 
 ## On the board
 
-3 waiting for a bot, 1 being built, 5 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
 - [ ] #4167 incursions, part 1 - another world falls toward one of ours (Powers, 2026-12-26)
+- [ ] #4165 The Blossom clans: the Akane and the Sumi, and their ranks (ck-3) (Kingdoms, 2026-12-26)
 - [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
 - [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
 - [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
@@ -88,9 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
 - [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
 - [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
-- [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
-- [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
-- …and 1653 older ones.
+- …and 1598 older ones.
 
 ## Health
 
