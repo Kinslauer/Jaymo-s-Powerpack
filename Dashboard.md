@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #4241 eastern sword schools on the fight core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4240 Bodies no longer fly off when swung and let go, lie their own way, and butchered frames lie on their ragdoll (Kitchen, 2026-12-26)
+- [ ] #4239 Tab enters and leaves combat mode (Powers, Kingdoms, 2026-12-26)
 - [ ] #4238 /unlockall gives a Solmeri free flight and all their gold (Kingdoms, 2026-12-26)
 - [ ] #4237 CR-9: shields on the combat core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4236 Monsters and better fighters (Powers, Kingdoms, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4163 Dodge, dash and perfect dodge on the new fight core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
 - [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
-- [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
-- …and 1652 older ones.
+- …and 1653 older ones.
 
 ## Health
 
