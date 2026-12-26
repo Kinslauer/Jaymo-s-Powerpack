@@ -362,7 +362,8 @@ public final class PeopleFightTests {
 					}
 					sawRecoil[0] |= swingRecoil(parrySwing[0]);
 					if (guardParried(defender) && sawRecoil[0]) {
-						check(helper, defender.getHealth() == startHealth[0], "parry prevented damage");
+						check(helper, defender.getHealth() == defender.getMaxHealth() && defender.getLastHurtByMob() == null,
+							"parry prevented damage (hp=%s/%s, hurtBy=%s)", defender.getHealth(), defender.getMaxHealth(), defender.getLastHurtByMob());
 						guardHold(defender, false);
 						setCombatMode(defender, false);
 						g.discard();
