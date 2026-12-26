@@ -51,6 +51,26 @@ public final class MonsterBlowTests {
 		return met;
 	}
 
+	/** One marked for the core has its blows there with the monsters' switch off, and is red only when it says so. */
+	@GameTest
+	public void aMarkedOneIsAlwaysOnTheCore(GameTestHelper helper) {
+		floor(helper);
+		Mob one = monster(helper, EntityTypes.IRON_GOLEM, 2.6);
+		Boolean before = MonsterBlows.test;
+		MonsterBlows.test = false;
+		try {
+			check(helper, !MonsterBlows.on(one) && MonsterBlows.red(one, 50.0F) && !MonsterBlows.red(one, 1.0F), "an ordinary one: off, and red by its weight");
+			one.addTag(ArmedHumanoids.ALWAYS);
+			check(helper, MonsterBlows.on(one) && !MonsterBlows.red(one, 50.0F), "a marked one: on, and a heavy blow it doesn't call red isn't");
+			one.addTag(Unparryable.TAG);
+			check(helper, MonsterBlows.red(one, 1.0F), "and one it does call red is");
+		} finally {
+			MonsterBlows.test = before;
+		}
+		one.discard();
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 200)
 	public void aBlowComesAlongItsOwnLimb(GameTestHelper helper) {
 		floor(helper);

@@ -82,7 +82,7 @@ public final class FightSkill {
 
 	/** What {@code mob}'s step is, from its rank, its grade, its days and its kind. */
 	static int judge(Mob mob) {
-		if (WeaponForms.experienced(mob)) {
+		if (WeaponForms.experienced(mob) || OutlawLords.is(mob)) {
 			return MASTER;
 		}
 		int code = Ranks.of(mob);
@@ -99,7 +99,7 @@ public final class FightSkill {
 				return learned >= LEARNED_MASTER ? MASTER : learned >= LEARNED_VETERAN ? VETERAN : TRAINED;
 			}
 		}
-		if (mob instanceof AbstractIllager) {
+		if (mob instanceof AbstractIllager || OutlawLords.man(mob)) {
 			return TRAINED;
 		}
 		if (mob instanceof Worker w) {

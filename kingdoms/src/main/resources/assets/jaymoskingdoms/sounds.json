@@ -9714,5 +9714,32 @@
 			"jaymoskingdoms:chameleon/chameleon_shed_ready"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.chameleon.shed.ready"
+	},
+	"pyre_keeper.growl": {
+		"sounds": [
+			"jaymoskingdoms:pyre_keeper/growl"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pyre_keeper.growl"
+	},
+	"pyre_keeper.death": {
+		"sounds": [
+			"jaymoskingdoms:pyre_keeper/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pyre_keeper.death"
+	},
+	"pyre_keeper.laugh": {
+		"sounds": [
+			"jaymoskingdoms:pyre_keeper/laugh"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pyre_keeper.laugh"
+	},
+	"pyre_keeper.fire_swing": {
+		"sounds": [
+			"jaymoskingdoms:pyre_keeper/fire_swing_1",
+			"jaymoskingdoms:pyre_keeper/fire_swing_2",
+			"jaymoskingdoms:pyre_keeper/fire_swing_3",
+			"jaymoskingdoms:pyre_keeper/fire_swing_4"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pyre_keeper.fire_swing"
 	}
 }
