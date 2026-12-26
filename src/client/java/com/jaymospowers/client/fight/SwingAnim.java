@@ -53,6 +53,8 @@ public final class SwingAnim {
 	private int blendTicks;
 	private float lastSwing;
 	private boolean running;
+	/** This stroke came of a timed link: its trail is gold. */
+	boolean timed;
 	private float heldAt = -1;
 
 	static void hold(Entity entity, float now) {
@@ -215,10 +217,12 @@ public final class SwingAnim {
 		anim.state = phase.state();
 		anim.move = next;
 		boolean fists = style == Style.FIST;
-		int blend = fists ? 1 : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
+		// (a linked stroke leaves from the last one's follow-through, further off than its end)
+		int blend = fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
 		anim.rate = Swing.pace(phase.paced(), next);
 		anim.running = phase.running();
+		anim.timed = phase.timed();
 		anim.guard = null;
 		anim.lowering = guarding;
 		if (FightModules.HIT_FEEL && phase.recoil()) {

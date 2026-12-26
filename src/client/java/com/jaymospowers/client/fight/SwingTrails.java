@@ -20,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The blade's trail through a stroke (Cleave's weapon trails, adapted: DH1120's Cleave, MIT): the edge's path over the
  * last {@link #LIFETIME} ticks, a pale ribbon from where the edge starts to the tip that fades behind the blade. Worked
- * out from the same clip and rig the body is drawn with, every frame, for everyone in a stroke. A bare fist leaves none.
+ * out from the same clip and rig the body is drawn with, every frame, for everyone in a stroke. A bare fist leaves none, and a stroke that came of a
+ * timed link leaves a gold one.
  */
 final class SwingTrails {
 	/** How long a stretch of trail lasts (ticks), and how far before and after the live blade it's drawn. */
@@ -30,7 +31,11 @@ final class SwingTrails {
 	static final float ALPHA = 0.55F;
 	private static final Identifier TEXTURE = JaymosPowers.id("textures/fx/stroke.png");
 
-	private record Sample(float time, Vec3 from, Vec3 to) {
+	/** A timed link's stroke: gold, and stronger. */
+	static final int TIMED_COLOUR = 0xFFC23A;
+	static final float TIMED_ALPHA = 0.85F;
+
+	private record Sample(float time, Vec3 from, Vec3 to, boolean timed) {
 	}
 
 	private static final Int2ObjectOpenHashMap<ArrayDeque<Sample>> TRAILS = new Int2ObjectOpenHashMap<>();
@@ -101,7 +106,7 @@ final class SwingTrails {
 		RIG.standing().apply(pose, hand, headYaw, player.getXRot(partial), 0.0F, player.onGround(), player.isCrouching(), player.isPassenger(), false,
 			anim.style.grip, !player.getOffhandItem().isEmpty());
 		RIG.blade(player.getPosition(partial), bodyYaw, player.getScale(), anim.style.edgeFrom, anim.edgeTo, EDGE);
-		samples.addLast(new Sample(time, EDGE[0], EDGE[1]));
+		samples.addLast(new Sample(time, EDGE[0], EDGE[1], anim.timed));
 	}
 
 	private static void draw(LevelRenderContext context, PoseStack poses, Sample[] samples, float now, Vec3 camera) {
@@ -111,7 +116,7 @@ final class SwingTrails {
 		context.submitNodeCollector().submitCustomGeometry(poses, RenderTypes.beaconBeam(TEXTURE, true), (pose, buffer) -> {
 			for (int i = 0; i < samples.length - 1; i++) {
 				Sample a = samples[i], b = samples[i + 1];
-				int ca = colour(now - a.time), cb = colour(now - b.time);
+				int ca = colour(now - a.time, a.timed), cb = colour(now - b.time, b.timed);
 				float ua = (now - a.time) / LIFETIME, ub = (now - b.time) / LIFETIME;
 				Vec3 a0 = a.from.subtract(camera), a1 = a.to.subtract(camera), b0 = b.from.subtract(camera), b1 = b.to.subtract(camera);
 				vertex(buffer, pose, a0, ca & 0x00FFFFFF, ua, 0.0F);
@@ -127,9 +132,9 @@ final class SwingTrails {
 		});
 	}
 
-	private static int colour(float age) {
+	private static int colour(float age, boolean timed) {
 		float fade = Mth.clamp(1.0F - age / LIFETIME, 0.0F, 1.0F);
-		return (int) (ALPHA * fade * fade * 255.0F) << 24 | COLOUR;
+		return (int) ((timed ? TIMED_ALPHA : ALPHA) * fade * fade * 255.0F) << 24 | (timed ? TIMED_COLOUR : COLOUR);
 	}
 
 	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 p, int colour, float u, float v) {
