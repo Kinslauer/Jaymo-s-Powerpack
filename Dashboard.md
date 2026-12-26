@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 04:59). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -16,7 +16,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Agents/codex-cr6-strings|codex-cr6-strings]]: stalled, last change 2026-12-25. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-cr6-strings|codex-cr6-strings]]: stalled, last change 2026-12-26. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
 - [[Agents/gemini-ck-4|gemini-ck-4]]: still `in-review`, but its task `ck-4-land-blocks-animals` is in Inbox/Done/.
 - [[Agents/gemini-ck-5|gemini-ck-5]]: still `in-review`, but its task `ck-5-places` is in Inbox/Done/.
@@ -29,6 +29,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
 - [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4185 The Solmeri take up polearms, javelins and rocks (Powers, Kingdoms, 2026-12-26)
@@ -88,8 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4105 Every symbiote host swings and fights on the tendrils (Powers, 2026-12-24)
 - [ ] #4104 Solmeri blood: lodestones (Powers, Kingdoms, 2026-12-24)
 - [ ] #4102 Perfect dodges pay back stamina, and an optional health bar for the locked foe (Powers, 2026-12-24)
-- [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
-- …and 1672 older ones.
+- …and 1616 older ones.
 
 ## Health
 
