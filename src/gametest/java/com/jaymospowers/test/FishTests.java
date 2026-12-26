@@ -211,6 +211,7 @@ public final class FishTests {
 	public void aCarpComesToBreadAndEatsIt(final GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
 				for (int y = 1; y < 4; y++) {
 					helper.setBlock(new BlockPos(x, y, z), x == 0 || z == 0 || x == 7 || z == 7 ? Blocks.GLASS : Blocks.WATER);
 				}
@@ -229,7 +230,9 @@ public final class FishTests {
 		bread.setThrower(player);
 		bread.setPickUpDelay(32767);
 		helper.getLevel().addFreshEntity(bread);
-		helper.succeedWhen(() -> check(helper, bread.isRemoved(), "the loaf is eaten (%s blocks from the carp; carp alive %s)",
-			carp.distanceTo(bread), carp.isAlive()));
+		helper.succeedWhen(() -> check(helper, bread.isRemoved(), "the loaf is eaten (%s in all, in water %s, thrown by %s, at %s; carp at %s, in water %s, doing %s)",
+			bread.getItem(), bread.isInWater(), bread.getOwner(), helper.relativeVec(bread.position()), helper.relativeVec(carp.position()),
+			carp.isInWater(), ((com.jaymospowers.mixin.MobGoalsAccessor) carp).jaymospowers$goals().getAvailableGoals().stream()
+				.map(g -> g.getGoal().getClass().getSimpleName() + (g.isRunning() ? "*" : "")).toList()));
 	}
 }
