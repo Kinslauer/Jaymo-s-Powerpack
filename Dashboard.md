@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 07:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 07:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4213 The Dart and the Mule, power points, and ships that come apart (space travel, part 6) (Powers, 2026-12-26)
 - [ ] #4211 One deep space for both of you, with places in it (space travel, part 5) (Powers, 2026-12-26)
 - [ ] #4208 A fast gear, and a jump (space travel, part 4) (Powers, 2026-12-26)
 - [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4136 each summoned spirit has a body of its own (Kingdoms, 2026-12-25)
 - [ ] #4135 the element arts' icons and scrolls, the earth golem and the stone ring have their own art (Kingdoms, 2026-12-25)
 - [ ] #4134 the nine element robes have their own art (Kingdoms, 2026-12-25)
-- [ ] #4133 the grave knight's plate, altar and icons have their own art (Kingdoms, 2026-12-25)
-- …and 1634 older ones.
+- …and 1635 older ones.
 
 ## Health
 
