@@ -1846,3 +1846,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Part 3 completed and pushed to gemini/cr8-npcs-3 with all powers and kingdoms counts matching.
 - 2026-12-26 cr-8-npcs-rest: A PR #4212 was opened to master and passed pr_checks for 42 files and 184 valid mixin JSONs.
 - 2026-12-26 cr-8-npcs-rest: Claude is reviewing the PR and rerunning test suites before merging and starting Part 4.
+- 2026-12-26 cr-8-npcs-rest: Part 3 was reviewed and fixed by Claude to handle crew footing and idle weapon guards.
+- 2026-12-26 cr-8-npcs-rest: Part 4 was sent to Claude on a branch named claude/cr8-npcs-4 sitting atop part 3.
+- 2026-12-26 cr-8-npcs-rest: Part 4 merges once GitHub passes, after which part 4 will proceed.
