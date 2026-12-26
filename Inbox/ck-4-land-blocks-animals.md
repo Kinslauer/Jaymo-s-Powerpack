@@ -1,10 +1,11 @@
 ---
-status: in-review
+status: changes
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: gemini-ck-4
 pr: 4164
+text_pass: 
 ---
 
 # ck-4: his land, blocks and animals on Mohknee (picks w1, w2, w3)
