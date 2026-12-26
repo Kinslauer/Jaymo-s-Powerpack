@@ -28,7 +28,11 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
 1. **The falling world** (`power/zfighter/incursion/Incursion`, `client/.../sky/FallingWorldClient`): its clock, its place
    in deep space, its look there, in its target's sky and on the star map, and the sky going red. Only an operator starts
    one, and it stops just short, until there's a way to win or lose.
-2. **Pushing, breaking and losing**: attacks from outside add up; what each player did is counted; a planet can be lost.
+2. **Pushing and breaking** (`Blows`, `Endings`): in deep space a wave held on its face pushes it away, and any blast on its
+   face cracks it by the square of its size (Spirit Bombs and full Meteors are what count). From the ground, once it's
+   closing in, a wave or a Spirit Bomb aimed at it in the sky counts for a third. The prize is shared by what each did.
+   Breaking a living world weighs as killing its people, and star metal rains on ours.
+2b. **Losing**: what happens when it lands, and a planet gone for good.
 3. **Landing**: a dimension for the falling world, its broken city, its champions and its heart.
 4. **The ground**: sirens, bombers, landing parties, the cannon.
 5. **The empowered answer**, the odds when nobody goes, and incursions beginning by themselves.

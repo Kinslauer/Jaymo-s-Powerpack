@@ -1,5 +1,10 @@
 {
  "space.jaymospowers.falling_world": "Another world",
  "hud.jaymospowers.incursion.off": "%1$s blocks from %2$s, and falling",
+ "hud.jaymospowers.incursion.fought": "Pushed away %1$s%%, broken %2$s%%",
+ "message.jaymospowers.incursion.pushed": "The other world goes back into the dark, and its people live.",
+ "message.jaymospowers.incursion.pushed_dead": "The dead world goes back into the dark.",
+ "message.jaymospowers.incursion.broken": "The other world comes apart, and everyone on it is gone.",
+ "message.jaymospowers.incursion.broken_dead": "The dead world comes apart.",
  "message.jaymospowers.incursion.shut": "The air of another world throws you back."
 }

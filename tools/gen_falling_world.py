@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): two discs side by side, a
-living world with its cities lit, and a dead one split with fire.
+"""Draws the world an incursion brings (Powers client.power.zfighter.sky.FallingWorldClient): three discs side by side,
+a living world with its cities lit, a dead one split with fire, and only the cracks, laid over either as it breaks.
 
 Each cell is 64x64 with its disc 60 across. A few flat colours, lit from the upper left, with hard pixel edges.
 Run: python3 tools/gen_falling_world.py
@@ -114,10 +114,22 @@ def dead(image):
                     image.putpixel((CELL + cx + x, cy + y), (*((DEAD_PLAIN[3] if x + y > 0 else DEAD_ROCK[0]) if edge else DEAD_ROCK[1]), 255))
 
 
+def cracks(image):
+    split = noise(77)
+
+    def paint(x, y, nx, ny, nz, bx, by):
+        crack = abs(layered(split, bx * 2.4 + 2, by * 2.4 + 6))
+        if crack < 0.13:
+            image.putpixel((CELL * 2 + x, y), (*FIRE[2 if crack < 0.05 else 1 if crack < 0.09 else 0], 255))
+
+    disc(paint)
+
+
 def main():
-    image = Image.new("RGBA", (CELL * 2, CELL), (0, 0, 0, 0))
+    image = Image.new("RGBA", (CELL * 3, CELL), (0, 0, 0, 0))
     living(image)
     dead(image)
+    cracks(image)
     image.save(OUT, optimize=True)
 
 

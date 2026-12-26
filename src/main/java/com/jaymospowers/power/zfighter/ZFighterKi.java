@@ -5,6 +5,7 @@ import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Soundscape;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.incursion.Blows;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -179,6 +180,8 @@ public final class ZFighterKi {
 	static final int SPIRIT_FALL_AFTER = 200;
 	static final int SPIRIT_FALL_LIMIT = 400;
 	static final double SPIRIT_FALL_SPEED = 1.2;
+	/** Thrown at a world falling out of the sky, all its blasts together are this many times its middle one ({@link Blows}). */
+	static final float SPIRIT_SKY_SHARE = 5.0F;
 	/** The ring of blasts round the main one: how many, how far out (in its sizes) and how strong (of the main one). */
 	static final int SPIRIT_RING = 8;
 	static final double SPIRIT_RING_AT = 0.7;
@@ -750,6 +753,19 @@ public final class ZFighterKi {
 			}
 			return true;
 		}
+		Vec3 skin = Blows.meets(level, from, to, bolt.kind == SPIRIT ? bolt.size * SPIRIT_LEAD : 0.0);
+		if (skin != null) {
+			// another world, falling on one of ours: it goes off on its face
+			if (bolt.kind == BOMB || bolt.kind == SPIRIT) {
+				burst(owner, bolt, skin);
+			} else {
+				pop(level, skin, MagicFx.wisp(bolt.color, 1.8F));
+				if (bolt.burst > 0.0F) {
+					detonate(owner, bolt, skin, null);
+				}
+			}
+			return false;
+		}
 		// the Spirit Bomb is huge: it lands when its leading edge meets the ground, not its middle
 		Vec3 lead = bolt.kind == SPIRIT ? bolt.velocity.normalize().scale(bolt.size * SPIRIT_LEAD) : Vec3.ZERO;
 		BlockHitResult block = level.clip(new ClipContext(from.add(lead), to.add(lead), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
@@ -827,6 +843,12 @@ public final class ZFighterKi {
 		}
 		bolt.pos = to;
 		if (bolt.kind == SPIRIT && ++bolt.age < SPIRIT_FALL_LIMIT) {
+			if (bolt.age == SPIRIT_FALL_AFTER && Blows.aimedAt(level, to, bolt.velocity)) {
+				// thrown at the other world in the sky: on out to it
+				Blows.fromGround(owner, bolt.burst * bolt.burst * SPIRIT_SKY_SHARE);
+				burst(owner, bolt, to);
+				return false;
+			}
 			if (bolt.age == SPIRIT_FALL_AFTER) {
 				// thrown at the sky: it comes down to earth instead of bursting in the air
 				bolt.velocity = new Vec3(0.0, -SPIRIT_FALL_SPEED, 0.0);
