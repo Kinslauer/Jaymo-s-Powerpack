@@ -7,7 +7,6 @@
 		{ "id": "jaymospowers:future_android", "required": false },
 		{ "id": "jaymospowers:worky_drone", "required": false },
 		{ "id": "jaymospowers:star_probe", "required": false },
-		{ "id": "jaymospowers:raid_bomber", "required": false },
 		{ "id": "jaymospowers:detonation_sentry", "required": false }
 	]
 }
