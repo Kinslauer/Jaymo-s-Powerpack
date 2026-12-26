@@ -29,6 +29,9 @@ public final class FishCues {
 	/** A ring lying flat on the water; its x speed is how wide it spreads (blocks across). */
 	public static final SimpleParticleType RING = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("fish_ring"),
 		FabricParticleTypes.simple(true));
+	/** The dark patch over a big school. Never sent: each client makes its own from the fish it sees. */
+	public static final SimpleParticleType SHADE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("fish_shade"),
+		FabricParticleTypes.simple(true));
 	/** How far these are sent (blocks), and the most gulps, nips and bubbles in one tick. */
 	private static final double SEEN = 48.0;
 	private static final int A_TICK = 4;
