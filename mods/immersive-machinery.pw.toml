@@ -1,0 +1,8 @@
+name = "Immersive Machinery"
+filename = "immersive-machinery-0.2.3-26.3-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/immersive-machinery-0.2.3-26.3-jaymo.1-a8f600ae217b.jar"
+hash-format = "sha256"
+hash = "630388069a890ccaa4e5110dd364f8574fecd57099ff8128d9ed71f2e2f9531d"

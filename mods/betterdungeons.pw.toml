@@ -1,0 +1,8 @@
+name = "YUNG's Better Dungeons"
+filename = "betterdungeons-6.1.1+26.3.jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/betterdungeons-6.1.1-26.3.jaymo.1-c22de147d12e.jar"
+hash-format = "sha256"
+hash = "d8d0204a5c372bd01d7f4fe4ff5eac9bfd161f27a7de260f766a412b4994c145"

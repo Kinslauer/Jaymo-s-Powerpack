@@ -1,0 +1,8 @@
+name = "Superfort"
+filename = "superfort-1.0.0+jaymo.26.3.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/superfort-1.0.0-jaymo.26.3-47508382cdb8.jar"
+hash-format = "sha256"
+hash = "9480bdf3d04d39d2b6c22b96bb5eb7dd385958a09bf1115a53ec44a17397bef3"
