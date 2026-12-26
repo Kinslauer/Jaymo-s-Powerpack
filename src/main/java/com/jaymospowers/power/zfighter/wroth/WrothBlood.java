@@ -4,11 +4,11 @@ import com.jaymoskitchen.butchery.BloodGrateBlock;
 import com.jaymoskitchen.butchery.Butchery;
 import com.jaymoskitchen.climate.Thirst;
 import com.jaymoskitchen.corpse.CorpseEntity;
-import com.jaymoskitchen.corpse.CorpseKind;
 import com.jaymoskitchen.corpse.Hanging;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.core.wounds.Straps;
+import com.jaymospowers.power.web.KitchenCompat;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -469,7 +469,7 @@ public final class WrothBlood {
 				if (body.isRemoved() || body.carrier() != m) {
 					return;
 				}
-				if (hook == null || !Hanging.drain(level, body, hook)) {
+				if (hook == null || !KitchenCompat.drain(level, body, hook)) {
 					body.throwAt(m.position().add(m.getLookAngle().scale(2.0)));
 				}
 			})), body);
@@ -522,7 +522,7 @@ public final class WrothBlood {
 					DRAINED.remove(body.getUUID());
 					return body;
 				}
-			} else if (room && body.hook() == null && body.butcherStage() == Hanging.FRESH && body.kind() != CorpseKind.PLAYER && Hanging.canHang(body)) {
+			} else if (room && body.hook() == null && body.butcherStage() == Hanging.FRESH && KitchenCompat.canHang(body)) {
 				return body;
 			}
 		}

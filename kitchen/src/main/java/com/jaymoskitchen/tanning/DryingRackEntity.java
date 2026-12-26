@@ -105,7 +105,7 @@ public class DryingRackEntity extends BlockEntity {
 	}
 
 	/**
-	 * (For Jaymo's Powers: the holds of the Wroth.) Puts {@code by} more of {@code of}, dried already, up there, or takes that
+	 * (For Jaymo's Powers, by reflection: the holds of the Wroth.) Puts {@code by} more of {@code of}, dried already, up there, or takes that
 	 * many down. False if something else hangs there, there's no room, or there aren't so many.
 	 */
 	public boolean stock(ItemStack of, int by) {

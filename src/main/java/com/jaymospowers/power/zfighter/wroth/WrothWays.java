@@ -4,6 +4,7 @@ import com.jaymoskitchen.butchery.Butchery;
 import com.jaymoskitchen.climate.Thirst;
 import com.jaymoskitchen.tanning.DryingRackEntity;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.web.KitchenCompat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -174,7 +175,7 @@ public final class WrothWays {
 				return true;
 			}
 			case "rack" -> {
-				return level.getBlockEntity(at) instanceof DryingRackEntity rack && rack.stock(new ItemStack(WrothThings.MONSTER_JERKY), more ? 1 : -1);
+				return level.getBlockEntity(at) instanceof DryingRackEntity rack && KitchenCompat.stock(rack, new ItemStack(WrothThings.MONSTER_JERKY), more ? 1 : -1);
 			}
 			default -> {
 				BlockState full = WrothPlan.state(kind);
