@@ -1,10 +1,10 @@
 ---
-status: in-progress
+status: in-review
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
 claimed_by: claude
-pr: 
+pr: 4241
 ---
 
 # ck-7: the warlord and the Oni (picks k6, k7, k8)
