@@ -1586,8 +1586,28 @@ public final class PodSpace {
 			return;
 		}
 		this.coolCannon = (int) Math.round((this.make.guns ? DART_WAIT : CANNON_WAIT) / this.power.share(ShipPower.GUNS));
-		Vec3 ship = shipPos();
 		Vec3 f = forward();
+		SpaceBody hit = aimed(f);
+		this.shot++;
+		this.shotAt = hit == null ? -1 : hit.id;
+		Vec3 muzzle = podAt().add(nose().scale(Math.max(3.0, this.size)));
+		if (this.make.guns) {
+			// one side of the fork, then the other
+			Vec3 side = f.cross(new Vec3(0.0, 1.0, 0.0));
+			muzzle = muzzle.add(side.lengthSqr() < 1.0E-4 ? Vec3.ZERO : side.normalize().scale(this.shot % 2 == 0 ? 0.6 : -0.6));
+		}
+		shoot(player, level, hit, muzzle, hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : hit.pos());
+	}
+
+	/** One of the guns on her deck, fired by {@code gunner} from {@code muzzle} the way they look (the one at the wheel has her forward guns). */
+	void gun(ServerPlayer gunner, ServerLevel level, Vec3 muzzle, Vec3 way) {
+		SpaceBody hit = aimed(way);
+		shoot(gunner, level, hit, muzzle, hit == null ? muzzle.add(way.scale(CANNON_RANGE)) : hit.pos());
+	}
+
+	/** What a gun laid along {@code f} would hit, or null. */
+	private @Nullable SpaceBody aimed(Vec3 f) {
+		Vec3 ship = shipPos();
 		SpaceBody hit = null;
 		double best = Double.MAX_VALUE;
 		for (SpaceBody b : this.bodies) {
@@ -1605,15 +1625,10 @@ public final class PodSpace {
 				hit = b;
 			}
 		}
-		this.shot++;
-		this.shotAt = hit == null ? -1 : hit.id;
-		Vec3 muzzle = podAt().add(nose().scale(3.0));
-		if (this.make.guns) {
-			// one side of the fork, then the other
-			Vec3 side = f.cross(new Vec3(0.0, 1.0, 0.0));
-			muzzle = muzzle.add(side.lengthSqr() < 1.0E-4 ? Vec3.ZERO : side.normalize().scale(this.shot % 2 == 0 ? 0.6 : -0.6));
-		}
-		Vec3 end = hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : hit.pos();
+		return hit;
+	}
+
+	private void shoot(ServerPlayer player, ServerLevel level, @Nullable SpaceBody hit, Vec3 muzzle, Vec3 end) {
 		MagicFx.beam(level, muzzle, end, 0.35F, CANNON_RGB, 4);
 		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8F, 1.4F);
 		if (hit != null) {

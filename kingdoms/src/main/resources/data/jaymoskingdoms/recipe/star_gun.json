@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glowstone",
+    "C": "minecraft:copper_block",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "IGI",
+    "CRC",
+    " I "
+  ],
+  "result": {
+    "id": "jaymoskingdoms:star_gun"
+  }
+}

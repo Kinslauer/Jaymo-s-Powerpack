@@ -172,6 +172,67 @@ def bell():
     loot("star_bell")
 
 
+def gun():
+    """Twin barrels on a turning post, a glowing coil round each, and a shield plate with a slit to look through."""
+    e = [box([3, 0, 3], [13, 2, 13], "iron", u="brass"), box([5, 2, 5], [11, 5, 11], "band"),
+         box([4, 5, 5], [12, 11, 13], "iron", n="wheel"), box([5, 11, 6.5], [11, 12.5, 12], "brass"),
+         box([1.5, 4, 3.6], [14.5, 7.4, 4.6], "brass"), box([1.5, 9.8, 3.6], [14.5, 13.5, 4.6], "brass"),
+         box([1.5, 7.4, 3.6], [3.4, 9.8, 4.6], "brass"), box([12.6, 7.4, 3.6], [14.5, 9.8, 4.6], "brass")]
+    for x in (4.2, 9.2):
+        e.append(box([x, 7.3, -7], [x + 2.6, 9.9, 5], "iron"))
+        e.append(box([x - 0.4, 6.9, -5], [x + 3, 10.3, -3.6], "copper"))
+        e.append(box([x - 0.3, 7, -1.6], [x + 2.9, 10.2, 1.4], "glow", 13))
+        e.append(box([x + 0.5, 7.8, -7.2], [x + 2.1, 9.4, -7], "glow", 15, "n"))
+        # the grips behind
+        e.append(box([x + 0.8, 6, 13], [x + 1.8, 9.5, 14], "copper"))
+    model("star_gun", {"particle": "star_iron", "brass": "star_brass", "iron": "star_iron", "copper": "star_copper", "band": "star_band", "glow": "star_glow", "wheel": "star_wheel"}, e)
+    turned("star_gun", False)
+    loot("star_gun")
+
+
+def hatch_face(spent):
+    """A round door in riveted iron: brass rim, a wheel to turn, and a lamp over it, lit while there is a pod behind."""
+    img = plate(IRON, 41, 2)
+    for y in range(16):
+        for x in range(16):
+            far = ((x - 7.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if 5.6 < far <= 6.8:
+                img.putpixel((x, y), BRASS[4 if x + y < 14 else 2] + (255,))
+            elif far <= 5.6:
+                k = 0 if spent else 3 if far < 5 and x + y < 15 else 2
+                img.putpixel((x, y), (IRON if spent else COPPER)[k] + (255,))
+                if not spent and (2.4 < far < 3.5 or far < 3.5 and (abs(x - 7.5) < 0.6 or abs(y - 8.5) < 0.6)):
+                    img.putpixel((x, y), BRASS[4] + (255,))
+    for x in (7, 8):
+        img.putpixel((x, 1), ((90, 34, 30) if spent else (122, 224, 160)) + (255,))
+    return img
+
+
+def hatch():
+    for name in ("escape_hatch", "escape_hatch_spent"):
+        write_json(os.path.join(ASSETS, "models", "block", name + ".json"), {
+            "parent": "minecraft:block/orientable",
+            "textures": {"front": "jaymoskingdoms:block/" + name, "side": "jaymoskingdoms:block/star_iron", "top": "jaymoskingdoms:block/star_iron"}})
+    write_json(os.path.join(ASSETS, "items", "escape_hatch.json"), {"model": {"type": "minecraft:model", "model": "jaymoskingdoms:block/escape_hatch"}})
+    ways = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}}
+    write_json(os.path.join(ASSETS, "blockstates", "escape_hatch.json"), {"variants": {
+        f"facing={w},spent={s}": {"model": "jaymoskingdoms:block/escape_hatch" + ("_spent" if s == "true" else ""), **turn}
+        for w, turn in ways.items() for s in ("false", "true")}})
+    loot("escape_hatch")
+
+
+def recipe(name, pattern, key):
+    write_json(os.path.join(DATA, "recipe", name + ".json"),
+               {"type": "minecraft:crafting_shaped", "category": "misc", "key": key, "pattern": pattern, "result": {"id": "jaymoskingdoms:" + name}})
+
+
+def recipes():
+    # (the star engine itself is only ever found, or bought)
+    recipe("star_bell", ["CCC", "IGI", "CCC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "G": "minecraft:glowstone"})
+    recipe("star_gun", ["IGI", "CRC", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:glowstone", "C": "minecraft:copper_block", "R": "minecraft:redstone_block"})
+    recipe("escape_hatch", ["IPI", "CBC", "III"], {"I": "minecraft:iron_ingot", "P": "minecraft:glass_pane", "C": "minecraft:copper_ingot", "B": "minecraft:iron_block"})
+
+
 def wheel():
     img = plate(IRON, 21, 2, rivets=False)
     for y in range(16):
@@ -209,8 +270,13 @@ def main():
     save(bell_inside(), "star_glow")
     save(heat(), "star_heat")
     save(wheel(), "star_wheel")
+    save(hatch_face(False), "escape_hatch")
+    save(hatch_face(True), "escape_hatch_spent")
     engine()
     bell()
+    gun()
+    hatch()
+    recipes()
 
 
 if __name__ == "__main__":

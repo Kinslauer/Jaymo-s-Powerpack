@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "jaymoskingdoms:block/escape_hatch",
+    "side": "jaymoskingdoms:block/star_iron",
+    "top": "jaymoskingdoms:block/star_iron"
+  }
+}
