@@ -1,9 +1,0 @@
-# Bare hands guard: the Arrow Slit, the Long Guard and the Bastion
-- (Andy, 2026-12-26: "start now") In combat mode, F with empty hands raises your bare arms, and the wheel steps through three guards. They are the boxing styles' own poses, learnt or not (Andy, 2026-12-18): **high is the Arrow Slit** (elbows in, both forearms before the face), **middle the Long Guard** (both arms out, hands together), **low the Bastion** (side on, one forearm across the belly, the other fist under the chin).
-- **A blow is stopped only where it meets a forearm**, blade, fist, claw or arrow alike; one that comes round the arms lands. An arm stops only what its own thickness meets, so each guard leaves something: the Arrow Slit and the Long Guard your legs, the Bastion your head. An arm you've lost guards nothing (a fitted one does). Armed fighters who read your guard go for the gaps. A block costs stamina and wears your stance like a weapon's. Wraps, cesti and bracers strapped on make it cheaper (steel bracers most) and wear with it.
-- **Parry** a blow just as the arms come up: free, the attacker is thrown back and your next punch lands harder. Attack with the arms up shoves; the next click punches.
-- A block on the arms is a dull thud, not a ring. Fist weapons held over the hand (knuckles) guard the same way.
-- Powers whose F is their own with empty hands keep it: Arsenal's stances, the web shield and its counter, time flow's counter.
-- Not in yet: the styles themselves, their evades, and kicks.
-- Switch: `guard` (with `fists`) in `config/jaymospowers/fight.properties`. Classes: `fight/Guard#lines`, `GuardStance`, `BodyRig#forearms`, `BoxingGear#blocked`; tests in `fight/BareGuardTests`.
-- Checked: all 335 Powers game tests, twice in a row, and the client compiles. The poses were drawn outside the game; nobody has played it yet.
