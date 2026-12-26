@@ -31107,3 +31107,10 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - Forms, scythe forms and openings that ask whether someone is mid-dodge (`PowersCompat.dodging`) now ask whether the dodge is carrying them along. They can still be hit.
 - A vampire's cloud of bats still starts with the roll, but no longer makes blows miss.
 - Needs the Powers from the same release. Not played.
+
+## 0.25.95 (2026-12-26): townsfolk go up against falling worlds (#4172)
+
+- Gifted townsfolk with nothing to keep them (no rulers, companions, captives, kin of yours or anyone in a running tale) may leave by pod
+  to fight a falling world, and come home after, alive or dead.
+- The Solmeri don't set out for a kingdom while another world is falling; they wait for it to be over.
+- `StarMuster`, for Jaymo's Powers. Built; not played.
