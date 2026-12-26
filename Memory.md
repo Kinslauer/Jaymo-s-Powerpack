@@ -1818,3 +1818,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: First slice merged as #4192 with zombie_swords opt-in.
 - 2026-12-26 cr-8-npcs: Part 2 branch codex-cr8-npcs-2 targets other humanoids and MCA villagers.
 - 2026-12-26 cr-8-npcs: Pending checks include brain melee, spear priority, and mixed timing.
+- 2026-12-26 cr-8-npcs: Merged client mixin hotfix b41cad3450 for cr-8-npcs.
+- 2026-12-26 cr-8-npcs: Shared vanilla melee goal and piglin brain path with thirteen types and ten styles.
+- 2026-12-26 cr-8-npcs: Kept MCA and Kingdoms bridge pending the next PR with dedicated rules tests.
