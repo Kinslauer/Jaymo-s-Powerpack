@@ -84,6 +84,7 @@ public final class WrothStart {
 		crew.add(WrothHolds.Member.of(player));
 		WrothHolds.put(level, hold.with(crew));
 		player.setAttached(Wroth.OF_IT, true);
+		WrothUrge.begin(player);
 		Vec3 wake = wake(level, player, hold.at());
 		player.teleportTo(level, wake.x, wake.y, wake.z, Set.of(), player.getRandom().nextFloat() * 360.0F, 0.0F, true);
 		player.resetFallDistance();

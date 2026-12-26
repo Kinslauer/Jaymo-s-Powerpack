@@ -45,6 +45,7 @@
 		"TextRoomMixin",
 		"TextRoomScreenMixin",
 		"FaintInputMixin",
+		"WrothTakenInputMixin",
 		"CombatHotbarKeysMixin",
 		"CombatHotbarScrollMixin",
 		"AutoWalkInputMixin",
