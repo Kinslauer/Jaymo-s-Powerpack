@@ -264,6 +264,12 @@ final class ClassScreen extends Screen {
 		return kit.isEmpty() ? ItemStack.EMPTY : kit.getFirst();
 	}
 
+	/** The class's sign wherever it's listed: the first thing its kit gives. */
+	static ItemStack sign(PlayerClass cls) {
+		List<ItemStack> kit = Classes.gear(cls, cls.options.isEmpty() ? "" : cls.options.getFirst());
+		return kit.isEmpty() ? ItemStack.EMPTY : kit.getFirst();
+	}
+
 	private static int colour(PlayerClass cls) {
 		return 0xFF000000 | ClassTrees.colour(cls);
 	}
