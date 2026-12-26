@@ -9,6 +9,7 @@ From version 1.6.2 (Fabric, 26.3), in Jaymo's Powers:
 
 - `src/main/java/com/jaymospowers/power/zfighter/incursion/FallingCity.java`: the city builder (`Plot`), without its people and
   signs, its middle square replaced and its decay changed.
+- `RaidBomber.java`, `RaidBomb.java` and the bombers' flight in `Raids.java` beside it: its air raids (`Bomber`, `AirBomb`, `Raids`).
 - `FallingWorldFeature.java` beside it: the craters (`Ruin`), rewritten on our own noise.
 
 The idea of another world falling on ours is the mod's too. Its round world, ships, universes and Marvel names are not used, nor
