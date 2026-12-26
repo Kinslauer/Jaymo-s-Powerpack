@@ -1843,3 +1843,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Merged latest origin/master branch with Powers 0.38.79 and Kingdoms 0.26.14.
 - 2026-12-26 cr-8-npcs-rest: Running final full builds and full runGametest suites before pushing.
 - 2026-12-26 cr-8-npcs-rest: Pending PR opening after test suites complete.
+- 2026-12-26 cr-8-npcs-rest: Part 3 completed and pushed to gemini/cr8-npcs-3 with all powers and kingdoms counts matching.
+- 2026-12-26 cr-8-npcs-rest: A PR #4212 was opened to master and passed pr_checks for 42 files and 184 valid mixin JSONs.
+- 2026-12-26 cr-8-npcs-rest: Claude is reviewing the PR and rerunning test suites before merging and starting Part 4.
