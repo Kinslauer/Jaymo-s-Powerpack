@@ -164,6 +164,16 @@ public final class FishFood {
 		FedSpots.fed(level, fish, item.blockPosition());
 	}
 
+	/** Nips taken so far from {@code item}'s top one. */
+	static int nips(ItemEntity item) {
+		return NIPPED.getOrDefault(item, 0);
+	}
+
+	/** Why {@code fish} isn't eating {@code item} just now, in words for a test that failed. */
+	public static String why(Mob fish, ItemEntity item) {
+		return FeedGoal.why(fish, item);
+	}
+
 	private static void fed(ServerLevel level, Vec3 at) {
 		long now = level.getGameTime();
 		FED.removeIf(f -> f.until < now || f.level == level.dimension() && f.at.distanceToSqr(at) < 4.0);
