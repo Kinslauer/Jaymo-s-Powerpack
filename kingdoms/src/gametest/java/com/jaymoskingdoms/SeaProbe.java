@@ -30,8 +30,8 @@ public final class SeaProbe implements ModInitializer {
 
 	public void onInitialize() {
 		if (!Boolean.getBoolean("sea.probe")) return;
-		ServerLifecycleEvents.SERVER_STARTED.register(s -> { try { started(s); } catch (Throwable t) { t.printStackTrace(); s.halt(false); } });
-		ServerTickEvents.END_SERVER_TICK.register(s -> { try { tick(s); } catch (Throwable t) { t.printStackTrace(); s.halt(false); } });
+		ServerLifecycleEvents.SERVER_STARTED.register(s -> { try { started(s); } catch (Throwable t) { for (Throwable c = t; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(14, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } });
+		ServerTickEvents.END_SERVER_TICK.register(s -> { try { tick(s); } catch (Throwable t) { for (Throwable c = t; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(14, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } });
 	}
 
 	private void started(MinecraftServer server) {
