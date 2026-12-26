@@ -62,7 +62,7 @@ abstract class MeleeAttackGoalMixin {
 			ci.cancel();
 			return;
 		}
-		if (MobCombat.ENABLED && MobCombat.handles(this.mob)) {
+		if (MobCombat.ENABLED && !com.jaymoskingdoms.BetterCombatBridge.nearby(this.mob) && MobCombat.handles(this.mob)) {
 			MobCombat.attackTick(this.mob, target);
 			ci.cancel();
 			return;
@@ -84,6 +84,10 @@ abstract class MeleeAttackGoalMixin {
 		if (this.ticksUntilNextAttack <= 0 && NpcDodge.dodged(target, this.mob)) {
 			this.resetAttackCooldown();
 			this.mob.swingForAttack(InteractionHand.MAIN_HAND);
+			ci.cancel();
+			return;
+		}
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(this.mob, target, this.ticksUntilNextAttack <= 0)) {
 			ci.cancel();
 		}
 	}

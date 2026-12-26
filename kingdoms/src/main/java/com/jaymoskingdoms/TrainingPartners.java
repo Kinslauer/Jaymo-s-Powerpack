@@ -374,6 +374,10 @@ public final class TrainingPartners {
 		return s != null && s.partner == a ? s : null;
 	}
 
+	static boolean active(Entity a, Entity b) {
+		return sessionOf(a, b) != null;
+	}
+
 	private static boolean justEnded(Entity a, Entity b) {
 		if (ENDED.isEmpty()) {
 			return false;
@@ -759,6 +763,9 @@ public final class TrainingPartners {
 
 	/** {@code mob} throws one of its own blows at {@code player}: its weapon's move, else a plain blow (as any fight has it). */
 	private static void blow(ServerLevel level, Mob mob, ServerPlayer player) {
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, player, true)) {
+			return;
+		}
 		if (MobCombat.ENABLED) {
 			if (MobCombat.handles(mob)) {
 				MobCombat.attackTick(mob, player);

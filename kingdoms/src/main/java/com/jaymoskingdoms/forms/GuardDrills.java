@@ -282,6 +282,10 @@ public final class GuardDrills {
 		if (justSparred(a, b) || com.jaymoskingdoms.TrainingPartners.training(a, b)) {
 			return true;
 		}
+		return activeSpar(a, b);
+	}
+
+	public static boolean activeSpar(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
 		if (RUNS.isEmpty()) {
 			return false;
 		}
@@ -691,13 +695,18 @@ public final class GuardDrills {
 				return;
 			}
 		}
-		if (now >= run.nextBlow) {
+		if (now < run.nextBlow) {
+			com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, false);
+		} else {
 			run.nextBlow = now + SPAR_EVERY;
 			strike(level, guard, player, SPAR_HARM);
 		}
 	}
 
 	private static void strike(ServerLevel level, PathfinderMob guard, ServerPlayer player, float harm) {
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(guard, player, true)) {
+			return;
+		}
 		guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.hurtServer(level, level.damageSources().mobAttack(guard), harm);
 	}

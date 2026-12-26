@@ -53,7 +53,7 @@ abstract class McaMeleeSwingMixin {
 			BehaviorUtils.lookAtEntity(mob, target);
 			return;
 		}
-		if (!MobCombat.ENABLED) {
+		if (!MobCombat.ENABLED || com.jaymoskingdoms.BetterCombatBridge.nearby(mob)) {
 			// (MCA's own blow: not before a full charge, and a heavy weapon's maybe from a jump's fall)
 			if (Blows.holds(mob, target)) {
 				ci.cancel();
@@ -64,6 +64,9 @@ abstract class McaMeleeSwingMixin {
 				ci.cancel();
 				mob.swingForAttack(mob instanceof VillagerLike<?> villager ? villager.getDominantHand() : InteractionHand.MAIN_HAND);
 				mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, this.interval);
+			} else if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, target, true)) {
+				BehaviorUtils.lookAtEntity(mob, target);
+				ci.cancel();
 			}
 			return;
 		}

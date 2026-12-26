@@ -318,7 +318,7 @@ public final class Swing {
 	}
 
 	void stop() {
-		if (this.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob)) {
+		if (this.owner instanceof net.minecraft.world.entity.Mob mob && (ArmedHumanoids.supported(mob) || ArmedHumanoids.ordered(mob))) {
 			ArmedHumanoids.recovered(mob);
 		}
 		this.beat = 0;
@@ -391,7 +391,7 @@ public final class Swing {
 			return;
 		}
 		if (!(this.owner instanceof Player) && (Stagger.reeling(this.owner) || this.owner.getMainHandItem() != this.weapon
-			|| this.owner instanceof net.minecraft.world.entity.Mob mob && ArmedHumanoids.supported(mob) && ArmedHumanoids.disabled(mob))) {
+			|| this.owner instanceof net.minecraft.world.entity.Mob mob && (ArmedHumanoids.ordered(mob) ? ArmedHumanoids.interrupted(mob, false) : ArmedHumanoids.supported(mob) && ArmedHumanoids.disabled(mob)))) {
 			stop();
 			return;
 		}
@@ -504,7 +504,7 @@ public final class Swing {
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
 			this.owner.isPassenger(), false, this.style.grip, !this.owner.getOffhandItem().isEmpty());
-		this.rig.blade(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), this.style.edgeFrom, this.edgeTo, out);
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, this.style.edgeFrom, this.edgeTo, out);
 	}
 
 	/** Include elapsed body ticks so a late viewer starts at the current frame. */

@@ -1214,6 +1214,9 @@ public final class RoadTraders {
 			if (man.getNavigation().isDone() || man.tickCount % 10 == 0) {
 				man.getNavigation().moveTo(foe, CHARGE_PACE);
 			}
+			if (com.jaymoskingdoms.BetterCombatBridge.fight(man, foe, now >= d.nextBlow)) {
+				return;
+			}
 			if (MobCombat.handles(man)) {
 				MobCombat.attackTick(man, foe);
 			} else if (dist <= REACH && now >= d.nextBlow && man.getSensing().hasLineOfSight(foe)) {

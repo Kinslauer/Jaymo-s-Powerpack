@@ -15,6 +15,14 @@ import org.jspecify.annotations.Nullable;
 public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 
+	public static float personDamage(net.minecraft.world.entity.Mob mob, float damage) {
+		return (float) call("Blows", "dealt", new Class<?>[] {net.minecraft.world.entity.Mob.class, float.class}, damage, mob, damage);
+	}
+
+	public static void personHit(net.minecraft.world.entity.Mob mob, LivingEntity target) {
+		call("BetterCombatBridge", "landed", new Class<?>[] {net.minecraft.world.entity.Mob.class, LivingEntity.class}, null, mob, target);
+	}
+
 	public static boolean bound(Entity body) {
 		return LOADED && Boolean.TRUE.equals(call("Captives", "bound", new Class<?>[] {Entity.class}, false, body));
 	}

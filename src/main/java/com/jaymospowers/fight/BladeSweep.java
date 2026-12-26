@@ -255,7 +255,7 @@ final class BladeSweep {
 		}
 		LivingEntity owner = swing.owner;
 		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(1.5);
-		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && mayStrike(owner, e) && !swing.struck.contains(e))) {
+		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && guardsAgainst(e, owner) && mayStrike(owner, e) && !swing.struck.contains(e))) {
 			Guard guard = Guard.up(target);
 			Vec3 at = guard == null ? null : Guard.meets(guard.line(), from, to, Guard.BLADE_GAP);
 			if (at != null && guard.take(swing, at)) {
@@ -271,7 +271,7 @@ final class BladeSweep {
 	 * first; the eye sees that as blocked.
 	 */
 	private static boolean aboutToMeet(Swing swing, LivingEntity target, Vec3[][] edges, int k) {
-		Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+		Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.up(target) : null;
 		if (guard == null) {
 			return false;
 		}
@@ -320,7 +320,14 @@ final class BladeSweep {
 		}
 	}
 
+	private static boolean guardsAgainst(LivingEntity body, LivingEntity attacker) {
+		return !(body instanceof net.minecraft.world.entity.Mob mob) || !ArmedHumanoids.ordered(mob) || ArmedHumanoids.permitted(mob, attacker);
+	}
+
 	private static boolean intended(LivingEntity owner, LivingEntity target) {
+		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
+			return ArmedHumanoids.permitted(person, target);
+		}
 		return !(owner instanceof net.minecraft.world.entity.Mob mob) || !ArmedHumanoids.supported(mob)
 			|| mob.getTarget() == target && mob.canAttack(target) && !com.jaymospowers.compat.KingdomsCompat.bound(target);
 	}
@@ -385,7 +392,10 @@ final class BladeSweep {
 		ServerLevel level = (ServerLevel) owner.level();
 		ItemStack weapon = swing.weapon;
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
-		float damage = (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float damage = owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
+			damage = com.jaymospowers.compat.KingdomsCompat.personDamage(person, damage);
+		}
 		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus;
 		if (!Float.isFinite(damage) || damage <= 0.0F) {
 			return;
@@ -403,6 +413,10 @@ final class BladeSweep {
 			return;
 		}
 		owner.setLastHurtMob(target);
+		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
+			com.jaymospowers.compat.McaBladeCompat.landed(person, target);
+			com.jaymospowers.compat.KingdomsCompat.personHit(person, target);
+		}
 		weapon.hurtEnemy(target, owner);
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
@@ -452,7 +466,7 @@ final class BladeSweep {
 			if (offset.dot(forward) < 0.0 || !owner.hasLineOfSight(target) || !inside) {
 				continue;
 			}
-			Guard guard = FightModules.GUARD ? Guard.up(target) : null;
+			Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.up(target) : null;
 			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0
 				&& guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3))) {
 				return;

@@ -624,6 +624,9 @@ public final class ValorFolk {
 			mob.getNavigation().moveTo(foe, 1.0);
 			return;
 		}
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(mob, foe, true)) {
+			return;
+		}
 		mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		foe.hurtServer(level, level.damageSources().mobAttack(mob), harm);
 	}

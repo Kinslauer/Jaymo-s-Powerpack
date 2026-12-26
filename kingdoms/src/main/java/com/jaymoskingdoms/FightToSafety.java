@@ -355,6 +355,9 @@ public final class FightToSafety {
 
 	/** A blow at {@code foe}: the one every NPC fighter swings ({@link MobCombat}), else a plain one. */
 	private static void strike(ServerLevel level, Mob m, LivingEntity foe, long now) {
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(m, foe, true)) {
+			return;
+		}
 		if (MobCombat.ENABLED && MobCombat.humanoid(m)) {
 			if (MobCombat.handles(m)) {
 				MobCombat.attackTick(m, foe);

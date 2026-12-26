@@ -871,6 +871,9 @@ final class Assassins {
 			return;
 		}
 		a.getNavigation().stop();
+		if (BetterCombatBridge.fight(a, victim, a.tickCount % 20 == 0)) {
+			return;
+		}
 		if (a.tickCount % 20 == 0) {
 			a.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			a.doHurtTarget(level, victim);

@@ -1039,6 +1039,54 @@ public final class GuardTests {
 	}
 
 	@GameTest
+	public void orderedPeople(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer viewer = fighter(helper, new Vec3(4.5, 1, 3.8), 180, stack(Style.SWORD));
+		helper.getLevel().addNewPlayer(viewer);
+		ArmedHumanoids.testPeople = true;
+		try {
+			for (boolean player : new boolean[] {true, false}) {
+				Mob person = armed(helper, EntityTypes.VINDICATOR, new Vec3(4.5, 1, 2.5), 0, Style.SWORD);
+				LivingEntity foe = player ? viewer : armed(helper, EntityTypes.SKELETON, new Vec3(4.5, 1, 3.8), 180, Style.SWORD);
+				if (!player) {
+					viewer.snapTo(person.getX() + 6, person.getY(), person.getZ(), 0, 0);
+				}
+				boolean[] allowed = {true};
+				check(helper, ArmedHumanoids.person(person, foe, true, (a, b) -> allowed[0]) && Swing.busy(person), "ordered stroke");
+				check(helper, !BladeSweep.mayStrike(person, player ? person : viewer), "no bystander");
+				allowed[0] = false;
+				run(helper, 1, person, foe);
+				check(helper, !Swing.busy(person), "revoked during windup");
+				allowed[0] = true;
+				run(helper, 12, person, foe);
+				float health = foe.getHealth();
+				ArmedHumanoids.person(person, foe, true, (a, b) -> true);
+				check(helper, Swing.busy(person) && BladeSweep.mayStrike(person, foe), "second order can hit");
+				var stroke = Swing.of(person);
+				run(helper, 4, person, foe);
+				if (player) {
+					Guard.hold(foe, true, GuardStance.MIDDLE);
+				}
+				run(helper, 8, person, foe);
+				if (player) {
+					check(helper, Guard.up(foe) != null && Guard.up(foe).parried && stroke.recoil, "player parries ordered stroke");
+				} else {
+					check(helper, foe.getHealth() < health, "ordered hit, struck=%s recoil=%s", stroke.struck.contains(foe), stroke.recoil);
+				}
+				done(helper, person, foe);
+				person.discard();
+				if (!player) {
+					foe.discard();
+				}
+			}
+		} finally {
+			ArmedHumanoids.testPeople = false;
+			unwatch(helper, viewer);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void sixtyMixedFighters(GameTestHelper helper) {
 		floor(helper);
 		ServerPlayer viewer = watch(helper);

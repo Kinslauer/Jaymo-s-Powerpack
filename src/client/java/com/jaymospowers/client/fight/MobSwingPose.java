@@ -71,6 +71,10 @@ public final class MobSwingPose {
 			net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, entity.getMainHandItem(),
 				net.minecraft.world.item.ItemDisplayContext.NONE, entity);
 		}
+		// MCA submits its skin and clothing separately. Item submission can precede both model draws.
+		posed.rig.standing().apply(pose, posed.hand, entity.getYHeadRot() - entity.yBodyRot, entity.getXRot(), 0.0F,
+			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, style.grip, posed.offFree);
+		posed.ready = true;
 		state.setData(SwingPose.KEY, posed);
 	}
 }

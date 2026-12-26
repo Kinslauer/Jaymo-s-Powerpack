@@ -214,6 +214,9 @@ public final class Opportunity {
 			player.attack(mover);
 		} else if (striker instanceof Mob mob) {
 			STRUCK.put(striker.getId(), time);
+			if (BetterCombatBridge.fight(mob, mover, true)) {
+				return;
+			}
 			mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			mob.doHurtTarget(level, mover);
 		} else {

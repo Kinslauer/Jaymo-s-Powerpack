@@ -499,11 +499,15 @@ public final class Duels {
 		}
 		foe.getNavigation().stop();
 		if (now < duel.nextBlow) {
+			com.jaymoskingdoms.BetterCombatBridge.fight(foe, player, false);
 			return;
 		}
 		// (the school's style sets the rhythm: a wild one is quick and tires, Styles)
 		duel.nextBlow = now + Math.round(duel.pace * Styles.tempo(duel.school, duel.blows));
 		duel.blows++;
+		if (com.jaymoskingdoms.BetterCombatBridge.fight(foe, player, true)) {
+			return;
+		}
 		if (level.getRandom().nextFloat() < FORM_CHANCE && SchooledGuards.showForm(level, foe, player, true)) {
 			return;
 		}

@@ -983,6 +983,9 @@ public final class Banes {
 			return;
 		}
 		a.getNavigation().stop();
+		if (BetterCombatBridge.fight(a, foe, a.tickCount % SWING_TICKS == 0)) {
+			return;
+		}
 		if (a.tickCount % SWING_TICKS == 0) {
 			a.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			a.doHurtTarget(level, foe);

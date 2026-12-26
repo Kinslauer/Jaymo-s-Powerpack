@@ -22,6 +22,60 @@ public final class ArmedHumanoids {
 	static final int REST = 8;
 	private static final Map<Mob, Integer> NEXT = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
+	private record Order(java.lang.ref.WeakReference<LivingEntity> foe, java.util.function.BiPredicate<Mob, LivingEntity> permitted,
+		boolean targeted, int tick) {
+		boolean allows(Mob mob, LivingEntity target) {
+			return foe.get() == target && (!targeted || mob.getTarget() == target) && target.isAlive()
+				&& target.level() == mob.level() && !target.isRemoved()
+				&& !Downed.isDowned(target) && permitted.test(mob, target);
+		}
+	}
+
+	private static final Map<Mob, Order> ORDERS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+	static boolean testPeople;
+
+	/** The caller owns pursuit and cadence. A scripted bout may deliberately clear the vanilla target. */
+	public static boolean person(Mob mob, LivingEntity target, boolean ready, java.util.function.BiPredicate<Mob, LivingEntity> permitted) {
+		if (!peopleNearby(mob)) {
+			return Swing.busy(mob) && ORDERS.containsKey(mob);
+		}
+		Order old = ORDERS.get(mob);
+		if (Swing.busy(mob)) {
+			if (old != null && old.foe.get() == target && old.allows(mob, target)) {
+				fight(mob, target, false);
+			}
+			return true;
+		}
+		Order order = new Order(new java.lang.ref.WeakReference<>(target), permitted, mob.getTarget() == target, mob.tickCount);
+		ORDERS.put(mob, order);
+		if (order.allows(mob, target)) {
+			fight(mob, target, ready);
+		} else {
+			release(mob);
+		}
+		return true;
+	}
+
+	public static boolean peopleNearby(Mob mob) {
+		return (FightModules.ARMED_PEOPLE || testPeople) && !mob.isBaby() && Style.of(mob.getMainHandItem()) != null
+			&& mob.level().hasNearbyAlivePlayer(mob.getX(), mob.getY(), mob.getZ(), PLAYER_RANGE);
+	}
+
+	static boolean ordered(Mob mob) {
+		return (FightModules.ARMED_PEOPLE || testPeople) && ORDERS.containsKey(mob);
+	}
+
+	static boolean permitted(Mob mob, LivingEntity target) {
+		Order order = ORDERS.get(mob);
+		return order != null && order.allows(mob, target) && !disabled(mob);
+	}
+
+	static boolean interrupted(Mob mob, boolean guarding) {
+		Order order = ORDERS.get(mob);
+		LivingEntity target = order == null ? null : order.foe.get();
+		return target == null || !permitted(mob, target) || guarding && (mob.tickCount - order.tick > REST || !close(mob, target) || !peopleNearby(mob));
+	}
+
 	static boolean supported(Mob mob) {
 		var type = mob.getType();
 		return type == EntityTypes.ZOMBIE || type == EntityTypes.HUSK || type == EntityTypes.DROWNED
@@ -64,7 +118,10 @@ public final class ArmedHumanoids {
 	}
 
 	public static boolean fight(Mob mob, boolean ready) {
-		LivingEntity target = mob.getTarget();
+		return fight(mob, mob.getTarget(), ready);
+	}
+
+	private static boolean fight(Mob mob, LivingEntity target, boolean ready) {
 		if (target == null || !close(mob, target) || disabled(mob) || mob.isUsingItem()) {
 			release(mob);
 			return false;

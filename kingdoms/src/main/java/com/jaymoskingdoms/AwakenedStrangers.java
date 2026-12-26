@@ -450,6 +450,9 @@ public final class AwakenedStrangers {
 			mob.getNavigation().moveTo(quarry, 1.1);
 		} else if (mob.tickCount % BLOW_EVERY < 10) {
 			mob.getNavigation().stop();
+			if (BetterCombatBridge.fight(mob, quarry, true)) {
+				return;
+			}
 			mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			if (mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) != null) {
 				mob.doHurtTarget(level, quarry);

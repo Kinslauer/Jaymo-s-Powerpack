@@ -91,6 +91,11 @@ final class FieldRansoms {
 		put(level.getServer(), v.getUUID(), new Ransom(captor.id(), home.id(), price, level.getGameTime(), false, 0));
 	}
 
+	static boolean heldForRansom(net.minecraft.world.entity.Entity body) {
+		return body instanceof Villager && body.level() instanceof ServerLevel level
+			&& all(level.getServer()).containsKey(body.getUUID().toString());
+	}
+
 	private static Map<String, Ransom> all(MinecraftServer server) {
 		return Factions.level(server).getAttachedOrElse(RANSOMS, Map.of());
 	}
