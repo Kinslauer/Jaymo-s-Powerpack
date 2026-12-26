@@ -271,6 +271,7 @@ public final class PeopleFightTests {
 		pen(helper);
 		ServerPlayer player = realPlayer(helper, new Vec3(6.0, 1, 6.0));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+		ServerPlayer[] parryPlayer = new ServerPlayer[1];
 		List<ItemStack> weapons = List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_SPEAR));
 		Villager[] active = new Villager[1];
 		int[] state = {0, 0}; // [stage: 0=sword, 1=spear, 2=parry, ticksInStage]
@@ -319,19 +320,17 @@ public final class PeopleFightTests {
 							state[0], gap, sawStroke[0], player.getHealth(), startHealth[0]);
 					}
 				} else {
-					// Stage 2: a fresh real player parries the MCA guard's ordered stroke (no leftover stagger or bleed from stage 1).
+					// Stage 2: a fresh uninjured real player parries the MCA guard's ordered stroke.
 					if (active[0] == null) {
+						ServerPlayer defender = realPlayer(helper, new Vec3(4.5, 1, 3.8));
+						defender.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 						Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
-						player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
-						player.setYHeadRot(180);
-						player.yBodyRot = 180;
-						player.removeAllEffects();
-						player.setHealth(player.getMaxHealth());
-						setCombatMode(player, true);
-						if (staggered(player)) {
-							return;
-						}
-						startHealth[0] = player.getHealth();
+						defender.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
+						defender.setYHeadRot(180);
+						defender.yBodyRot = 180;
+						setCombatMode(defender, true);
+						parryPlayer[0] = defender;
+						startHealth[0] = defender.getHealth();
 						Villager g = guard(helper, 4.5, 2.5, 0, new ItemStack(Items.IRON_SWORD));
 						if (g instanceof VillagerEntityMCA vm) {
 							vm.getGenetics().setGene(Genetics.SIZE, 0.5F);
@@ -340,48 +339,52 @@ public final class PeopleFightTests {
 						}
 						g.setPersistenceRequired();
 						active[0] = g;
-						Comrades.aim(g, player);
-						BetterCombatBridge.fight(g, player, true);
+						Comrades.aim(g, defender);
+						BetterCombatBridge.fight(g, defender, true);
 						parrySwing[0] = swingOf(g);
 						sawRecoil[0] = false;
 						check(helper, swingBusy(g) && PowersCompat.striking(g), "guard opens stroke for parry check");
 					}
+					ServerPlayer defender = parryPlayer[0];
 					Villager g = active[0];
-					Comrades.aim(g, player);
+					Comrades.aim(g, defender);
 					Vec3 gAt = helper.absoluteVec(new Vec3(4.5, 1, 2.5));
 					g.snapTo(gAt.x, gAt.y, gAt.z, 0, 0);
 					g.setYHeadRot(0);
 					g.yBodyRot = 0;
 					Vec3 pAt = helper.absoluteVec(new Vec3(4.5, 1, 3.8));
-					player.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
-					player.setYHeadRot(180);
-					player.yBodyRot = 180;
+					defender.snapTo(pAt.x, pAt.y, pAt.z, 180, 0);
+					defender.setYHeadRot(180);
+					defender.yBodyRot = 180;
 					state[1]++;
 					if (state[1] == 3) {
-						guardHold(player, true);
+						guardHold(defender, true);
 					}
 					sawRecoil[0] |= swingRecoil(parrySwing[0]);
-					if (guardParried(player) && sawRecoil[0]) {
-						guardHold(player, false);
-						setCombatMode(player, false);
+					if (guardParried(defender) && sawRecoil[0]) {
+						check(helper, defender.getHealth() == startHealth[0], "parry prevented damage");
+						guardHold(defender, false);
+						setCombatMode(defender, false);
 						g.discard();
 						active[0] = null;
 						state[0] = 3;
 						setTestPeople(null);
+						removePlayer(helper, defender);
 						removePlayer(helper, player);
 						helper.succeed();
 						return;
 					}
 					if (state[1] >= 25) {
-						guardHold(player, false);
-						setCombatMode(player, false);
+						guardHold(defender, false);
+						setCombatMode(defender, false);
 						g.discard();
 						active[0] = null;
 						state[0] = 3;
 						setTestPeople(null);
+						removePlayer(helper, defender);
 						removePlayer(helper, player);
 						throw helper.assertionException("player failed to parry MCA guard stroke (parried=%s, recoil=%s, hp=%s/%s)",
-							guardParried(player), sawRecoil[0], player.getHealth(), startHealth[0]);
+							guardParried(defender), sawRecoil[0], defender.getHealth(), startHealth[0]);
 					}
 				}
 			} catch (ReflectiveOperationException e) {
@@ -392,6 +395,9 @@ public final class PeopleFightTests {
 				try {
 					setTestPeople(null);
 				} catch (ReflectiveOperationException ignored) {
+				}
+				if (parryPlayer[0] != null) {
+					removePlayer(helper, parryPlayer[0]);
 				}
 				removePlayer(helper, player);
 				throw new IllegalStateException(e);
