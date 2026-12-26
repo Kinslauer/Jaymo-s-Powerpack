@@ -21,8 +21,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · ☁️ Cloud · #4182 · in-review
+- [ ] [[Inbox/ck-5-places|ck-5-places]] · ☁️ Cloud · #4183 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
