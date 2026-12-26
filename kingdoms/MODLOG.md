@@ -31094,3 +31094,9 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
 - `/kingdom list` says which clan a faction is of.
 - Classes: BlossomClans (new), BlossomVillages, GuardKit, EasternWear, EasternArms, Reputation, Identities, Tempers, Outfits, RoyalDress, Hunts, Assassins, KingdomCommands, Faction (withColor). Game test BlossomClansTests checks every piece, arm and standard the clans use exists.
 - They fight as NPCs fight today (no new combat). Built; not played. His samurai entity skins as Folk looks were left for later.
+
+## 0.25.93 (2026-12-26): starts on a destroyed world are closed (#4169)
+
+- The Pale Moon, Verdant World and Rustfall starts can't be taken once Powers' incursions have destroyed that world.
+- `Doomsday#struck`: another world falling on the Overworld begins the world's ending. `PowersCompat#worldGone`.
+- Built; not played.
