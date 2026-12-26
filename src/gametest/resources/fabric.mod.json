@@ -37,6 +37,7 @@
 			"com.jaymospowers.fight.SchoolTests",
 			"com.jaymospowers.fight.MonsterBlowTests",
 			"com.jaymospowers.core.MasteryTests",
+			"com.jaymospowers.core.VariantNbtMatchTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
