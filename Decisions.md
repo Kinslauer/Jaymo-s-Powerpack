@@ -1545,3 +1545,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-25 (Andy, Combat rebuild / Cleave air moves): Rising (launch), aerial slash and plunge (slam) are open to everyone (no Wind Burst enchantment gating), "but you cannot followup until you have any kind of flight or double jump".
 - 2026-12-25 Andy (card): approved "The four lacquers" lore; merge ck-2b (#4162) once checks are green.
+
+- 2026-12-25 11:11 PM ET (Andy, lore review in the castle designs thread): "approve them all, I had a bot read aloud the document, and i didnt have any issues so far". All 249 lore paragraphs still marked for approval are canon. "The kiln road" (a second telling of "The Kiln Road") and the untitled Luki's settlements rule left Lore.md. The rule still holds for building: Luki's settlements are Overworld villages of the present age under the usual village and alliance rules, not kingdoms by name.
