@@ -41,6 +41,11 @@ public class LevelScreen extends Screen {
 
 	public LevelScreen() {
 		super(Component.translatable("menu.jaymospowers.tab.leveling"));
+		// (the tab last open, unless it's about something you don't have)
+		LevelPages.Page page = page();
+		if (page != null && !LevelPages.has(page)) {
+			last = LevelPages.first().id();
+		}
 	}
 
 	/** Opens on the tab named {@code id}. */
