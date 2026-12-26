@@ -15,8 +15,8 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · codex-cr6-strings · claimed
+- [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 
 
 ## In review
