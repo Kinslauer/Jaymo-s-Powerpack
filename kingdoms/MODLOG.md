@@ -31460,3 +31460,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - The hints on the belt say what Tab does now (into and out of combat mode).
 - Classes: `Heritage` (`solmeriFists`); test in `SolmeriTests`.
 - Built, game tests run; not played.
+
+## 0.26.36 (2026-12-26): the odachi and the yari on Powers' fight core (#4246)
+
+- An **odachi** is a great sword to Powers' fight now, but still asks only what a katana does (Might 10, Finesse 16, Agility 4).
+- A **yari** is a spear, and asks what a spear does (Might 12, Finesse 14). Guards given either carry no shield on the arm.
+- `WeaponNeeds`. Built and game tested; not played.
