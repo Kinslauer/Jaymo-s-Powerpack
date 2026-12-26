@@ -38,7 +38,9 @@ final class WrothBuilds {
 	/** Only with a player this near its middle (blocks). */
 	static final double NEAR = 120.0;
 	/** How many places are tried for a thing at once, and how long before it's looked for again (ticks). */
-	private static final int TRIES = 40, AGAIN = 2400;
+	private static final int TRIES = 60, AGAIN = 2400;
+	/** The most its ground can rise under one thing (blocks): what's under it is filled in. */
+	private static final int SLOPE = 3;
 	/** A ring wall is put up in so many pieces, with a way in this wide (blocks) at each quarter. */
 	private static final int PARTS = 16;
 	private static final double GATE = 2.6;
@@ -271,7 +273,7 @@ final class WrothBuilds {
 				}
 				least = Math.min(least, y);
 				most = Math.max(most, y);
-				if (most - least > 2) {
+				if (most - least > SLOPE) {
 					return null;
 				}
 				sum += y;
