@@ -29,6 +29,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
 - [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
@@ -88,8 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4101 Solmeri blood: the Gravitas moves (Powers, 2026-12-24)
 - [ ] #4100 Solmeri blood never takes a power (Powers, Kingdoms, 2026-12-24)
 - [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
-- [ ] #4097 Win over a beaten champion (Kingdoms, 2026-12-24)
-- …and 1669 older ones.
+- …and 1670 older ones.
 
 ## Health
 
