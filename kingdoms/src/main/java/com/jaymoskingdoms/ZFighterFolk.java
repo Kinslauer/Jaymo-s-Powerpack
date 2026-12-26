@@ -54,7 +54,7 @@ public final class ZFighterFolk {
 	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
-	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk", FarwatchFolk.KIND);
+	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk", FarwatchFolk.KIND, WrothFolk.KIND);
 	static final Set<String> SMALL_TALK = Set.of("joke", "story");
 	/** How far they may be pushed from their post before they step back (blocks), and how far they look for someone to face. */
 	static final double POST_SLACK = 1.5, LOOK_RANGE = 8.0;
@@ -135,6 +135,7 @@ public final class ZFighterFolk {
 		Map.entry(SOUL_TAG, SOUL_KIND),
 		Map.entry(DEMON_TAG, DEMON_KIND),
 		Map.entry(FarwatchFolk.TAG, FarwatchFolk.KIND),
+		Map.entry(WrothFolk.TAG, WrothFolk.KIND),
 		Map.entry(SOLMERI_TAG, SOLMERI_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
@@ -396,7 +397,7 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
 			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG) || mob.entityTags().contains(SOLMERI_TAG)
-			|| mob.entityTags().contains(FarwatchFolk.TAG)) {
+			|| mob.entityTags().contains(FarwatchFolk.TAG) || mob.entityTags().contains(WrothFolk.TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -448,7 +449,7 @@ public final class ZFighterFolk {
 		}
 		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || ANDROID_KIND.equals(kind)
-			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) || FarwatchFolk.KIND.equals(kind) ? List.of()
+			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) || FarwatchFolk.KIND.equals(kind) || WrothFolk.KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 

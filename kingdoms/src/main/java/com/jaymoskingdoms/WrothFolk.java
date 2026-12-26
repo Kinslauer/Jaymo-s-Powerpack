@@ -1,0 +1,50 @@
+package com.jaymoskingdoms;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The people of the Wroth, our Overworld's evil double (Andy, 2026-12-26), as MCA villagers for Jaymo's Powers ({@code
+ * wroth.WrothHolds}), which moves, fights and talks for them. Each has a face and name of MCA's own, kept by Powers from the
+ * first time they're seen; their clothes are ours. They're hurt and killed like anyone.
+ */
+public final class WrothFolk {
+	/** On each of them; Powers' {@code wroth.Wroth.FOLK} is the same. */
+	static final String TAG = "jaymospowers_wroth_folk";
+	/** Which character {@link ZFighterFolk} takes them for. */
+	static final String KIND = "wroth";
+	private static final String CLOTHES = "jaymoskingdoms:skins/clothing/wroth/%s_%d.png";
+	private static final int CREW = 4, RULERS = 2;
+
+	private WrothFolk() {
+	}
+
+	/**
+	 * Called by Powers (by name): one of them at {@code at} facing {@code yaw}, a woman if {@code female}, in a {@code ruler}'s
+	 * clothes or a crew's; with the name and look they were given before ({@link ZFighterFolk#look}), or new ones for an empty
+	 * {@code name}. Null without MCA.
+	 */
+	public static @Nullable LivingEntity spawn(ServerLevel level, Vec3 at, float yaw, boolean female, boolean ruler, String name, CompoundTag look) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		PathfinderMob mob = McaBridge.tagged(level, at, yaw, female, TAG);
+		if (mob == null) {
+			return null;
+		}
+		if (!name.isEmpty()) {
+			McaBridge.rename(mob, name);
+			McaBridge.wear(mob, look);
+		}
+		if (mob instanceof Villager v) {
+			int which = Math.floorMod(mob.getName().getString().hashCode(), ruler ? RULERS : CREW);
+			McaCompat.look(v, java.util.Map.of(), String.format(java.util.Locale.ROOT, CLOTHES, ruler ? "ruler" : "crew", which));
+		}
+		return mob;
+	}
+}

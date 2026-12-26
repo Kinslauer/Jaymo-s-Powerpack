@@ -46,4 +46,29 @@ public final class WrothTests {
 		check(helper, state.what() == Incursion.Kind.WROTH, "a falling Wroth should read back as one, not %s", state.what());
 		helper.succeed();
 	}
+
+	private static WrothHolds.Member member(final String id, final boolean player) {
+		return new WrothHolds.Member(id, id, false, new net.minecraft.nbt.CompoundTag(), player);
+	}
+
+	private static String ladder(final WrothHolds.Hold hold) {
+		return String.join(" ", hold.crew().stream().map(WrothHolds.Member::id).toList());
+	}
+
+	@GameTest
+	public void theLadderIsClimbedOneAtATime(final GameTestHelper helper) {
+		final WrothHolds.Member you = member("you", true);
+		final WrothHolds.Hold hold = new WrothHolds.Hold(net.minecraft.core.BlockPos.ZERO, java.util.List.of(member("a", false), member("b", false), you), 0L, 0L, 0L, 0L);
+		final WrothHolds.Hold up = hold.beaten("b", you);
+		check(helper, ladder(up).equals("a you"), "you should have b's place, not %s", ladder(up));
+		final WrothHolds.Hold ruler = up.beaten("a", you);
+		check(helper, ladder(ruler).equals("you") && ruler.ruler().player(), "you should rule it, not %s", ladder(ruler));
+		// and somebody who takes it off a player sends them to the bottom
+		final WrothHolds.Hold lost = ruler.with(java.util.List.of(you, member("c", false), member("d", false))).beaten("you", member("c", false));
+		check(helper, ladder(lost).equals("c d you"), "c should rule and you should be at the bottom, not %s", ladder(lost));
+		// a stranger takes a ruler's place from outside
+		check(helper, ladder(hold.beaten("a", member("x", true))).equals("x b you"), "a stranger should have the ruler's place");
+		check(helper, WrothHolds.up(0, 8) == 1.0F && WrothHolds.up(7, 8) == 0.0F, "the ruler should be at the top");
+		helper.succeed();
+	}
 }
