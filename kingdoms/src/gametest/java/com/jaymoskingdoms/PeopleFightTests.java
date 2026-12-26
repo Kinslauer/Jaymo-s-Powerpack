@@ -38,14 +38,6 @@ import org.jspecify.annotations.Nullable;
 public final class PeopleFightTests {
 	/** Ticks a guard just made needs before its senses and brain are up. */
 	private static final int SETTLED = 45;
-	/** Times of day (ticks): one when guards are at their work, and one when they idle. */
-	private static final int WORK_HOUR = 2000, IDLE_HOUR = 9300;
-
-	/** Sets the time of day, which decides what a villager not yet fighting does with themselves. */
-	private static void hour(GameTestHelper helper, int ticks) {
-		var server = helper.getLevel().getServer();
-		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + ticks);
-	}
 
 	private static void check(GameTestHelper helper, boolean value, String what, Object... args) {
 		if (!value) {
@@ -290,7 +282,7 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
-		hour(helper, WORK_HOUR);
+		Leftovers.realmsAround(helper);
 		pen(helper, 8);
 		ServerPlayer player = realPlayer(helper, new Vec3(5.5, 1, 5.5));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -450,7 +442,8 @@ public final class PeopleFightTests {
 
 	/**
 	 * The bouts nobody means harm in, each run by its own rules on real server ticks, with the core on: an honour duel (a short
-	 * axe, begun out of its reach), Ten Parries to its end, a Valor spar and a lesson. Each does its own harm whatever the weapon, and keeps its beat.
+	 * axe, begun out of its reach), Ten Parries to its end, a Valor spar and a lesson. It's an idle hour (people_bouts.json), when a
+	 * villager shows the player beside them their trades and mustn't empty a fighter's hand for it. Each does its own harm whatever the weapon, and keeps its beat.
 	 */
 	@GameTest(environment = "jaymoskingdoms-test:people_bouts", maxTicks = 2200)
 	public void boutsKeepTheirOwnHarmAndBeat(GameTestHelper helper) throws ReflectiveOperationException {
@@ -458,6 +451,7 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
+		Leftovers.realmsAround(helper);
 		pen(helper, 8);
 		Bout[] now = new Bout[1];
 		int[] stage = {0};
@@ -468,8 +462,6 @@ public final class PeopleFightTests {
 			try {
 				setTestPeople(true);
 				if (now[0] == null) {
-					// (an idle hour: a villager shows the player beside them their trades, and must not empty a fighter's hand for it)
-					hour(helper, IDLE_HOUR);
 					now[0] = new Bout(helper, Bout.KINDS.get(stage[0]));
 				}
 				if (now[0].tick()) {
@@ -981,6 +973,7 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
+		Leftovers.realmsAround(helper);
 		pen(helper, 8);
 		// Keep a live creative watcher above the field so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
 		ServerPlayer watcher = realPlayer(helper, new Vec3(4.5, 8, 4.5));
@@ -996,8 +989,6 @@ public final class PeopleFightTests {
 			try {
 				if (in == 0) {
 					setTestPeople(phase == 1);
-					// (the same hour for both)
-					hour(helper, WORK_HOUR);
 					crowd[0] = new FieldCrowd(helper);
 				}
 				crowd[0].tick(in);
