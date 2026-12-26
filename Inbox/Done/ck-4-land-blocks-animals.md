@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
@@ -34,3 +34,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
 - 2026-12-26 00:43 Reviewer (combat rebuild thread, only the red checks were read): #4164 stops the server from starting. (1) worldgen/feature/ck4_pampas_grass.json and ck4_tall_pampas_grass.json don't parse in 26.3 (type minecraft:random_patch): copy the shape of a grass patch feature already in Kingdoms or vanilla 26.3. (2) loot_table/blocks/fir_door, fir_slab and tall_pampas_grass use condition minecraft:block_state_property, which isn't a 26.3 loot name: run tools/check_data_refs.py and copy another slab's table. Then run the Kingdoms game tests. #4166 (ck-5) sits on this branch and also clashes with master in BlossomVillages.java.
+- 2026-12-26 03:19 PR #4182 is merged into master; moved to Inbox/Done.
