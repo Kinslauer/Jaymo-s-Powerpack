@@ -11,11 +11,11 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/cr-8-npcs-rest|cr-8-npcs-rest]] · for any · open
 
 
 ## Being built
 
+- [ ] [[Inbox/cr-8-npcs-rest|cr-8-npcs-rest]] · gemini-cr8-npcs-3 · claimed
 
 
 ## In review
