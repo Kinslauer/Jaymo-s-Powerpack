@@ -27,3 +27,4 @@ Leave `pr:` empty until the last part's PR: the sync files a task as done once i
 
 ## Notes
 - 2026-12-26 06:27 Implemented Powers & Kingdoms fixes (shared walkIn, ordered fighter/striking, cached MethodHandles, core-backed BetterCombatBridge, HollowCaptains/McaMeleeSwingMixin/MeleeAttackGoalMixin/BladeClash) and wrote comprehensive PeopleFightTests; running targeted gametests.
+- 2026-12-26 06:54 All 5 PeopleFightTests and 36 GuardTests pass; completed 3 negative-verification checks (ordered fighter/striking, employerAllied, MCA blade scale); merged origin/master (05a130421a); running full Powers and Kingdoms builds and gametest suites.
