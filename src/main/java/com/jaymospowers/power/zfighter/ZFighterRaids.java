@@ -87,6 +87,10 @@ public final class ZFighterRaids {
 		if (now % 600 != 0 || !ZFighterKingdoms.present()) {
 			return;
 		}
+		if (com.jaymospowers.power.zfighter.incursion.Incursion.state(server).on() && !ZFighterInvasions.about(server)) {
+			// (no tyrant sets out while another world is falling)
+			return;
+		}
 		Long next = level.getAttached(NEXT);
 		if (next == null) {
 			level.setAttached(NEXT, now + RAID_DAYS * DAY + level.getRandom().nextInt((int)RAID_SPREAD));

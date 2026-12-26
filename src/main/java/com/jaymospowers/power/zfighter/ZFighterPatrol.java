@@ -584,6 +584,23 @@ public final class ZFighterPatrol {
 		return land(level, ground, 0, f -> landed.accept(f.pod)).pod;
 	}
 
+	/** A Patrol pod hanging at {@code at} in deep space (incursion.Answer moves it). */
+	public static PodEntity guardPod(ServerLevel level, Vec3 at) {
+		PodEntity pod = pod(level, at);
+		pod.setHovering(true);
+		return pod;
+	}
+
+	/** A patrolman comes down after {@code foe}, one of a falling world's raiders by {@code near} (incursion.Answer). */
+	public static boolean answer(ServerLevel level, BlockPos near, UUID foe) {
+		return ZFighterNpcs.villagers() && arrive(level, near, level.getRandom().nextInt(NAMES), Cause.SHOWDOWN, foe, SHOWDOWN_LINGER * 2);
+	}
+
+	/** Whether {@code e} is a patrolman. */
+	public static boolean patrol(Entity e) {
+		return patrolman(e);
+	}
+
 	/** (Black Panther r7) A parked pod lifts off and is gone. */
 	public static void liftOff(ServerLevel level, PodEntity pod) {
 		takeOff(level, pod);

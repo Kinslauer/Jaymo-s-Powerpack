@@ -1,0 +1,118 @@
+package com.jaymospowers.power.zfighter.incursion;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterInvasions;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.solmere.Solmere;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+
+/**
+ * When another world comes, and over which of ours (Andy's picks): about every {@link #EVERY_DAYS} days of play, beginning after
+ * somebody's first trip to another planet. The Pale Moon, Rustfall, Glacia, Cinder and the Verdant World may be under it, Solmere
+ * once somebody has found it, and the Overworld once somebody there has reached the Dread tier; never the Maw, nor a world that's
+ * gone. It waits while a tyrant's siege, a Solmeri conquest or the world's ending is on.
+ */
+final class Comings {
+	// ---- tuning ----
+	private static final int DAY = 24000, EVERY_DAYS = 40, GIVE_DAYS = 8, FIRST_DAYS = 20;
+	/** How often it's counted (ticks). */
+	private static final int COUNT = 200;
+	/** The Overworld is at risk from this world tier (Dread). */
+	private static final int DREAD = 3;
+	/** A world somebody has been to is this many times as likely. */
+	private static final int KNOWN = 3;
+	private static final int[] PLANETS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.VERDANT};
+
+	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
+	public static final AttachmentType<Integer> DUE = AttachmentRegistry.create(JaymosPowers.id("incursion_due"), b -> b.persistent(Codec.INT));
+
+	private Comings() {
+	}
+
+	static void tick(MinecraftServer server) {
+		if (server.getTickCount() % COUNT != 0 || Incursion.state(server).on() || server.getPlayerList().getPlayers().isEmpty()) {
+			return;
+		}
+		ServerLevel home = server.overworld();
+		RandomSource random = home.getRandom();
+		Integer due = home.getAttached(DUE);
+		if (due == null) {
+			if (travelled(server)) {
+				home.setAttached(DUE, days(random, FIRST_DAYS));
+			}
+			return;
+		}
+		if (due > COUNT) {
+			home.setAttached(DUE, due - COUNT);
+			return;
+		}
+		// (it waits its turn: never over a siege, a conquest or the world's ending)
+		if (!quiet(server)) {
+			return;
+		}
+		List<Integer> worlds = worlds(server);
+		home.setAttached(DUE, days(random, EVERY_DAYS));
+		if (!worlds.isEmpty()) {
+			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
+		}
+	}
+
+	private static int days(RandomSource random, int about) {
+		return (about + random.nextInt(GIVE_DAYS * 2 + 1) - GIVE_DAYS) * DAY;
+	}
+
+	private static boolean travelled(MinecraftServer server) {
+		for (int world : PLANETS) {
+			if (been(server, world)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether anyone has set down there (its landing ground is there). */
+	private static boolean been(MinecraftServer server, int world) {
+		ServerLevel level = Incursion.level(server, world);
+		return level != null && level.hasAttached(ZFighterSpace.PAD);
+	}
+
+	private static boolean quiet(MinecraftServer server) {
+		return !ZFighterInvasions.about(server)
+			&& !(KingdomsCompat.call("StarMuster", "trouble", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean trouble && trouble);
+	}
+
+	/** The worlds one may fall on, the likelier ones more than once. */
+	static List<Integer> worlds(MinecraftServer server) {
+		List<Integer> worlds = new ArrayList<>();
+		for (int world : PLANETS) {
+			if (Incursion.level(server, world) != null && !LostWorlds.is(server, world)) {
+				for (int i = 0; i < (been(server, world) ? KNOWN : 1); i++) {
+					worlds.add(world);
+				}
+			}
+		}
+		boolean dread = false, solmere = false;
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			dread |= ZFighterKingdoms.worldTier(player) >= DREAD;
+			solmere |= player.getAttachedOrElse(Solmere.CHARTED, false);
+		}
+		if (solmere && !LostWorlds.is(server, ZFighterSpace.SOLMERE)) {
+			worlds.add(ZFighterSpace.SOLMERE);
+		}
+		if (dread) {
+			worlds.add(SpaceFlight.HOME);
+		}
+		return worlds;
+	}
+}

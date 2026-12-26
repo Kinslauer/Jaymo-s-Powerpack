@@ -46,6 +46,11 @@ final class IncursionCommand {
 					return 0;
 				}
 				double gap = Incursion.FAR * (1.0 - IntegerArgumentType.getInteger(c, "percent") / 100.0);
+				if (gap <= 0.0) {
+					// (all the way is all the way: nobody stops this one)
+					Endings.struck(c.getSource().getServer(), s.at(0.0));
+					return 1;
+				}
 				Incursion.set(c.getSource().getServer(), s.at(gap));
 				return status(c.getSource());
 			})))

@@ -37,11 +37,16 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
 3. **Landing** (`Landing`, `FallingWorldFeature`, `FallingCity`, `HeartBlock`): fly into it and you're over its broken city, in
    a dimension of its own (`jaymospowers:falling_world`; each incursion gets fresh ground 256 chunks along, dead worlds on the
    other side). Three champions by the square: three with powers on a living world, three tyrants on a dead one. Then the heart
-   opens: break it, or stand by it for thirty seconds to still it and send the world back whole. Pods can't land there until
-   the fifth patch, so only fliers reach it.
+   opens: break it, or stand by it for thirty seconds to still it and send the world back whole. The
+   Patrol's lift (the fifth patch) takes those who can't fly.
 4. **The ground** (`Raids`, `RaidBomber`, `RaidBomb`, `StarGun`): while it closes in, horns every few minutes, then three
    bombers or a landing party. A star gun is set up by the planet's landing ground, or the kingdom's seat nearest you on the
    Overworld; it fires star metal, each piece a twelfth or so of the push, and the raids go for it. Iron mends it.
-5. **The empowered answer**, the odds when nobody goes, and incursions beginning by themselves.
+5. **The empowered answer** (`Answer`, `Lifts`, `Comings`; Kingdoms `StarMuster`): pods come down for up to four of the gifted
+   near you, who go up and are seen firing on it in deep space; the rest turn on landing parties, and a patrolman may come
+   down. If it's still coming at the end they stop it about one time in four, better the more went and the more you did.
+   Some are brought home dead. A Patrol pod by the star gun takes whoever can't fly up to its city and back. One now comes by
+   itself about every 40 days of play after somebody's first trip to a planet, never over a siege, a conquest or the
+   world's ending.
 6. **The force** that hunts falling worlds, met rarely, that a player can join (its characters are on Andy's picks page).
 7. **The dark world**: an evil Overworld that is, very rarely, the one that falls, and the Vile soul start inside it.

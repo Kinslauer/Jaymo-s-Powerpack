@@ -168,6 +168,7 @@ public final class Raids {
 		RandomSource random = level.getRandom();
 		int many = Math.min(PARTY_MOST, PARTY + EACH_MORE * (level.players().size() - 1));
 		double a = random.nextDouble() * Math.PI * 2.0;
+		List<Mob> down = new ArrayList<>();
 		for (int i = 0; i < many; i++) {
 			double turn = a + (random.nextDouble() - 0.5) * 1.2, r = Mth.lerp(random.nextDouble(), LAND_LEAST, LAND_MOST);
 			int x = Mth.floor(over.x + Math.cos(turn) * r), z = Mth.floor(over.z + Math.sin(turn) * r);
@@ -182,8 +183,10 @@ public final class Raids {
 			soldier.addTag(TAG);
 			soldier.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0, false, false));
 			level.addFreshEntity(soldier);
+			down.add(soldier);
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, true, false, x + 0.5, y + 1.0, z + 0.5, 20, 0.4, 0.8, 0.4, 0.02);
 		}
 		level.playSound(null, over.x, over.y + 20.0, over.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 6.0F, 0.6F);
+		Answer.turnOut(level, over, down);
 	}
 }
