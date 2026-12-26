@@ -1,9 +1,9 @@
 ---
-status: open
+status: in-review
 for: any
 from: claude
 asked: 2026-12-26
-claimed_by: 
+claimed_by: claude-review
 pr: 
 ---
 
