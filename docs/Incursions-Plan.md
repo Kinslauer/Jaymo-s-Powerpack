@@ -60,3 +60,12 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    you lives on our side. Built so far: the land, `WrothHolds`, `WrothUrge`, `WrothTwin`, `WrothWorlds`, `WrothHunted`, and the start
    (`WrothStart`; Kingdoms `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`). Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
    conquered. Our worlds hunt you harder the more you do.
+8. **Gravity turning over** (`incursion/Upfall`; Andy, 2026-12-26, with a clip of drops rising under a huge planet: "incursions
+   should gradually cause the gravity to invert, pulling lighter things off the ground and into each other, but starting with
+   water/dust particles"). Five stages by how near it is (`Upfall.Stage`; an operator jumps to one with `/incursion near
+   10|30|60|80|97`). His picks: it builds from the first hour; only small animals ever float (people are a question of their
+   own); you get lighter, then surges pull you up near the end; globes of water rise and real water stays; clumps grow as big
+   as a house and come down when it ends; pieces of the wild ground tear out and the holes stay; pushed away it settles over
+   half a minute, broken everything drops; people take cover but it can kill them; Gravity holders stand against it, and
+   Dunna holds a whole street down.
+   - Built: the pull's clock, and rising drops, dust and rain (client `RisingDrops`).
