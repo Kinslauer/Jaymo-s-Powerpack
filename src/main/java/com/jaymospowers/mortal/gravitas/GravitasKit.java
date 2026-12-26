@@ -48,7 +48,8 @@ import org.jspecify.annotations.Nullable;
  * ({@code mortal.MortalKit}) would be. What the moves do is {@link GravitasActs}.
  * <ul>
  * <li><b>Eight slots</b> ({@link #SLOTS}): R, G, V and B, and Sneak with each. Which move sits in which is set on the Gravitas
- * page of the powers screen ({@link SetSlot}); a move just learned goes into the first empty one.</li>
+ * page of the powers screen ({@link SetSlot}, and {@link DefaultSlots} puts them all back); a move just learned goes into the first
+ * empty one.</li>
  * <li><b>Learned as you go</b>, the way a power's abilities come (Andy: "like powers do now"): Sonic Punch from the start, then
  * one more each time enough has been earned ({@link #LEARN_AT}), from time with the blood and from using the moves you have, at
  * the pace {@code core.Mastery} keeps. Only a move the gold has climbed far enough up the arm for can be learned
@@ -76,6 +77,8 @@ public final class GravitasKit {
 	static final int SKILL_SPACING = 200;
 	/** A move's least strength, new. */
 	public static final float LEAST = 0.1F;
+	/** A lodestone's moves that start on Sneak with R, G, V and B. */
+	private static final LodeMove[] LODE_FIRST = {LodeMove.PULL, LodeMove.REPEL, LodeMove.LIFT, LodeMove.FIELD};
 	/** Kingdoms' early weakness of the Warrior-born and the Solmeri, on attack damage. */
 	private static final Identifier GREEN = Identifier.fromNamespaceAndPath("jaymoskingdoms", "heritage_green");
 
@@ -129,6 +132,17 @@ public final class GravitasKit {
 		}
 	}
 
+	/** Client to server: put every move back on the key it starts on ({@link #defaults}). */
+	public record DefaultSlots() implements CustomPacketPayload {
+		public static final Type<DefaultSlots> TYPE = new Type<>(JaymosPowers.id("gravitas_default_slots"));
+		public static final StreamCodec<ByteBuf, DefaultSlots> CODEC = StreamCodec.unit(new DefaultSlots());
+
+		@Override
+		public Type<DefaultSlots> type() {
+			return TYPE;
+		}
+	}
+
 	/** Each player's time towards the next point, practice allowance, last practice and last landing of each move (game time). */
 	private static final class Pace {
 		int ticks;
@@ -153,6 +167,8 @@ public final class GravitasKit {
 		Lodestones.init();
 		PayloadTypeRegistry.serverboundPlay().register(SetSlot.TYPE, SetSlot.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetSlot.TYPE, (payload, ctx) -> setSlot(ctx.player(), payload.slot(), payload.move()));
+		PayloadTypeRegistry.serverboundPlay().register(DefaultSlots.TYPE, DefaultSlots.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DefaultSlots.TYPE, (payload, ctx) -> defaultSlots(ctx.player()));
 		ServerTickEvents.END_SERVER_TICK.register(GravitasKit::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			PACE.remove(handler.player.getUUID());
@@ -294,20 +310,54 @@ public final class GravitasKit {
 		Kit kit = start(player);
 		GravitasMove move = GravitasMove.byId(id);
 		LodeMove lode = LodeMove.byId(id);
-		if (move != null && !kit.knows(move) || lode != null && !Lodestones.is(player)) {
+		if (move == null && lode == null && !id.isEmpty() || move != null && !kit.knows(move) || lode != null && !Lodestones.is(player)) {
 			return;
 		}
-		String put = move != null ? move.id() : lode != null ? lode.id() : "";
-		List<String> slots = new ArrayList<>(kit.slots());
-		String was = slots.get(slot);
-		if (!put.isEmpty()) {
-			int other = slots.indexOf(put);
+		player.setAttached(KIT, new Kit(kit.points(), kit.skill(), placed(kit.slots(), slot, id), kit.lode()));
+	}
+
+	/** {@code slots} with {@code id} ("" for nothing) in {@code slot}; if it sat in another, the two change places. */
+	static List<String> placed(List<String> slots, int slot, String id) {
+		List<String> out = new ArrayList<>(slots);
+		if (!id.isEmpty()) {
+			int other = out.indexOf(id);
 			if (other >= 0) {
-				slots.set(other, was);
+				out.set(other, out.get(slot));
 			}
 		}
-		slots.set(slot, put);
-		player.setAttached(KIT, new Kit(kit.points(), kit.skill(), List.copyOf(slots), kit.lode()));
+		out.set(slot, id);
+		return List.copyOf(out);
+	}
+
+	private static void defaultSlots(ServerPlayer player) {
+		if (!has(player)) {
+			return;
+		}
+		Kit kit = start(player);
+		player.setAttached(KIT, new Kit(kit.points(), kit.skill(), defaults(kit, Lodestones.is(player)), kit.lode()));
+	}
+
+	/**
+	 * Where {@code kit}'s moves sit if nobody moves them, as {@link #start}, {@link #learn} and {@link #unlockAll} fill the slots:
+	 * Sonic Punch on R, a lodestone's four on Sneak, and the rest of the known moves in the order they're learned in what is left.
+	 */
+	public static List<String> defaults(Kit kit, boolean lodestone) {
+		List<String> slots = new ArrayList<>(java.util.Collections.nCopies(SLOTS, ""));
+		if (lodestone) {
+			for (int i = 0; i < LODE_FIRST.length; i++) {
+				slots.set(4 + i, LODE_FIRST[i].id());
+			}
+		}
+		for (GravitasMove move : GravitasMove.all()) {
+			int empty = slots.indexOf("");
+			if (empty < 0) {
+				break;
+			}
+			if (kit.knows(move)) {
+				slots.set(empty, move.id());
+			}
+		}
+		return List.copyOf(slots);
 	}
 
 	/**
@@ -338,14 +388,13 @@ public final class GravitasKit {
 			}
 		}
 		if (seed) {
-			LodeMove[] first = {LodeMove.PULL, LodeMove.REPEL, LodeMove.LIFT, LodeMove.FIELD};
-			for (int i = 0; i < first.length; i++) {
-				if (slots.contains(first[i].id())) {
+			for (int i = 0; i < LODE_FIRST.length; i++) {
+				if (slots.contains(LODE_FIRST[i].id())) {
 					continue;
 				}
 				int at = slots.get(4 + i).isEmpty() ? 4 + i : slots.indexOf("");
 				if (at >= 0) {
-					slots.set(at, first[i].id());
+					slots.set(at, LODE_FIRST[i].id());
 				}
 			}
 		}

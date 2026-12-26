@@ -6,6 +6,10 @@ import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.mortal.gravitas.GravitasKit;
+import com.jaymospowers.mortal.gravitas.GravitasMove;
+import com.jaymospowers.mortal.gravitas.LodeMove;
+import com.jaymospowers.mortal.gravitas.Lodestones;
 import com.jaymospowers.net.PowerPayloads;
 import com.jaymospowers.power.chrono.ChronoDirectives;
 import com.jaymospowers.power.chrono.ChronoPower;
@@ -13,15 +17,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.jaymospowers.client.menu.MenuTabs;
 import com.jaymospowers.client.ui.FlatButton;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -71,6 +80,8 @@ public class PowerScreen extends Screen {
 	/** The inner canvas: inset from the window's edges, below the title. */
 	private static final int CANVAS_X = 7, CANVAS_Y = 18;
 	private static final int ROW = 18;
+	/** A Gravitas drop-down's row, and its least width: a move's name and "Sneak + R" side by side. */
+	private static final int DROP_ROW = 14, DROP_W = 144;
 
 	enum Tab {
 		OVERVIEW, ABILITIES, CHRONO, MASTERY, POWERS, GRAVITAS;
@@ -86,7 +97,9 @@ public class PowerScreen extends Screen {
 	private Tab tab = Tab.OVERVIEW;
 	/** How many rows of the creative list are scrolled past. */
 	private int scroll;
-	private @Nullable Button useButton, chooseButton, clearButton;
+	private @Nullable Button useButton, chooseButton, clearButton, defaultsButton;
+	/** The Gravitas slot whose drop-down is open (-1: none), and how many of its rows are scrolled past. */
+	private int openSlot = -1, dropScroll;
 	/** The Abilities tab: the power guide (Andy's picks, 2026-12-12), a picture and a paragraph for each ability. */
 	private final com.jaymospowers.client.guide.GuidePanel guide = new com.jaymospowers.client.guide.GuidePanel(() -> this);
 
@@ -150,7 +163,7 @@ public class PowerScreen extends Screen {
 
 	/** Whether {@code player} has the Gravitas moves (one born to the Solmeri blood, with no power on them). */
 	private static boolean gravitas(Player player) {
-		return com.jaymospowers.mortal.gravitas.GravitasKit.has(player);
+		return GravitasKit.has(player);
 	}
 
 	/** The tabs there are for the power shown. */
@@ -226,10 +239,20 @@ public class PowerScreen extends Screen {
 		this.useButton = null;
 		this.chooseButton = null;
 		this.clearButton = null;
+		this.defaultsButton = null;
+		this.openSlot = -1;
 		int bottom = cy() + canvasH() - 20;
 		if (this.tab == Tab.ABILITIES) {
 			this.useButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.use"), b -> use())
 				.bounds(cx() + canvasW() - 64, bottom, 60, 16).build());
+		} else if (this.tab == Tab.GRAVITAS) {
+			// (beside the title: the page's rows fill the window at its least size)
+			Component label = Component.translatable("screen.jaymospowers.gravitas.defaults");
+			int bw = this.font.width(label) + 12;
+			this.defaultsButton = addRenderableWidget(FlatButton.builder(label, b -> {
+				this.openSlot = -1;
+				ClientPlayNetworking.send(new GravitasKit.DefaultSlots());
+			}).bounds(left() + w() - 7 - bw, top() + 3, bw, 13).tooltip(UiStyle.tipOf(Component.translatable("screen.jaymospowers.gravitas.defaults.tip"))).build());
 		} else if (this.tab == Tab.POWERS) {
 			this.chooseButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.choose"), b -> {
 				if (this.selected != null) {
@@ -309,6 +332,23 @@ public class PowerScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int mx = (int)event.x(), my = (int)event.y();
+		Drop drop = drop();
+		if (drop != null) {
+			if (over(mx, my, drop.x(), drop.y(), drop.w(), drop.h())) {
+				int row = Math.floorDiv(my - drop.y() - 2, DROP_ROW);
+				if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && row >= 0 && row < drop.rows()) {
+					setGravitas(this.openSlot, drop.moves().get(row + this.dropScroll));
+					this.openSlot = -1;
+				}
+				return true;
+			}
+			// a click anywhere else closes it (one on another key goes on to that key)
+			int was = this.openSlot, at = gravitasAt(mx, my);
+			this.openSlot = -1;
+			if (at < 0 || at == was && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+				return true;
+			}
+		}
 		List<Tab> tabs = tabs();
 		for (int i = 0; i < tabs.size(); i++) {
 			if (over(mx, my, left() + TAB_LEFT + i * TAB_STEP, top() - TAB_OUT, TAB_W, TAB_OUT)) {
@@ -339,11 +379,16 @@ public class PowerScreen extends Screen {
 				}
 			}
 			case GRAVITAS -> {
-				for (int slot = 0; slot < com.jaymospowers.mortal.gravitas.GravitasKit.SLOTS; slot++) {
-					if (over(mx, my, gravitasX(slot), gravitasY(slot), gravitasW(), SLOT)) {
-						cycle(slot, event.button() == 1);
-						return true;
-					}
+				int slot = gravitasAt(mx, my);
+				if (slot >= 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+					clickSound();
+					this.openSlot = slot;
+					this.dropScroll = 0;
+					return true;
+				}
+				if (slot >= 0 && event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+					setGravitas(slot, "");
+					return true;
 				}
 			}
 			case POWERS -> {
@@ -366,7 +411,20 @@ public class PowerScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (this.openSlot >= 0 && event.isEscape()) {
+			this.openSlot = -1;
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (drop() != null) {
+			this.dropScroll -= (int)Math.signum(scrollY);
+			return true;
+		}
 		if (this.tab == Tab.ABILITIES) {
 			return this.guide.scroll((int)x, (int)y, scrollY);
 		}
@@ -384,6 +442,19 @@ public class PowerScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		Drop drop = drop();
+		if (drop != null && over(mouseX, mouseY, drop.x(), drop.y(), drop.w(), drop.h())) {
+			// (the page under an open drop-down doesn't feel the mouse)
+			page(graphics, -1, -1, a);
+		} else {
+			page(graphics, mouseX, mouseY, a);
+		}
+		if (drop != null) {
+			drop(graphics, drop, mouseX, mouseY);
+		}
+	}
+
+	private void page(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top();
 		List<Tab> tabs = tabs();
 		// the tabs not picked sit behind the window
@@ -886,59 +957,139 @@ public class PowerScreen extends Screen {
 		return gravitasTop() + slot % 4 * (SLOT + 4);
 	}
 
-	/**
-	 * A slot clicked: the next move learned goes in it, then (a lodestone's) Polestar's, then nothing (one sitting elsewhere changes
-	 * places); right click empties it.
-	 */
-	private void cycle(int slot, boolean clear) {
-		if (this.minecraft.player == null) {
+	/** The Gravitas slot under the mouse, or -1. */
+	private int gravitasAt(int mx, int my) {
+		for (int slot = 0; slot < GravitasKit.SLOTS; slot++) {
+			if (over(mx, my, gravitasX(slot), gravitasY(slot), gravitasW(), SLOT)) {
+				return slot;
+			}
+		}
+		return -1;
+	}
+
+	/** Puts {@code move} ("" for nothing) on Gravitas slot {@code slot}. */
+	private void setGravitas(int slot, String move) {
+		clickSound();
+		ClientPlayNetworking.send(new GravitasKit.SetSlot(slot, move));
+	}
+
+	private void clickSound() {
+		this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+	}
+
+	/** A Gravitas slot's open drop-down: where it is, how many rows show, and every move it lists. */
+	private record Drop(int x, int y, int w, int h, int rows, List<String> moves) {
+	}
+
+	/** The open drop-down, under its slot (over it where there's more room), or null: every move learned, then a lodestone's. */
+	private @Nullable Drop drop() {
+		Player player = this.minecraft.player;
+		if (this.tab != Tab.GRAVITAS || this.openSlot < 0 || player == null) {
+			return null;
+		}
+		GravitasKit.Kit kit = GravitasKit.of(player);
+		List<String> moves = new ArrayList<>();
+		for (GravitasMove move : GravitasMove.all()) {
+			if (kit.knows(move)) {
+				moves.add(move.id());
+			}
+		}
+		if (Lodestones.is(player)) {
+			for (LodeMove move : LodeMove.all()) {
+				moves.add(move.id());
+			}
+		}
+		if (moves.isEmpty()) {
+			return null;
+		}
+		int slotY = gravitasY(this.openSlot), under = slotY + SLOT + 1;
+		int roomUnder = this.height - 2 - under, roomOver = slotY - 1 - MenuTabs.ROOM - 2;
+		boolean up = moves.size() * DROP_ROW + 4 > roomUnder && roomOver > roomUnder;
+		int rows = Mth.clamp(((up ? roomOver : roomUnder) - 4) / DROP_ROW, 1, moves.size());
+		int h = rows * DROP_ROW + 4, w = Math.max(DROP_W, gravitasW());
+		int x = Math.max(MenuTabs.SIDE + 2, Math.min(gravitasX(this.openSlot), this.width - w - 2));
+		this.dropScroll = Mth.clamp(this.dropScroll, 0, moves.size() - rows);
+		return new Drop(x, up ? slotY - 1 - h : under, w, h, rows, moves);
+	}
+
+	/** The key slot {@code slot} is on, as it is bound now. */
+	private static Component gravitasKey(int slot) {
+		Component key = JaymosPowersClient.keyMapping(PowerKey.byIndex(slot % 4)).getTranslatedKeyMessage();
+		return slot < 4 ? key : Component.translatable("screen.jaymospowers.gravitas.sneak_key", key);
+	}
+
+	/** The open drop-down: each move, and the key it sits on now (picking it there swaps the two). */
+	private void drop(GuiGraphicsExtractor graphics, Drop d, int mouseX, int mouseY) {
+		Player player = this.minecraft.player;
+		if (player == null) {
 			return;
 		}
-		var kit = com.jaymospowers.mortal.gravitas.GravitasKit.of(this.minecraft.player);
-		List<String> order = new ArrayList<>();
-		for (var move : com.jaymospowers.mortal.gravitas.GravitasMove.all()) {
-			if (kit.knows(move)) {
-				order.add(move.id());
+		GravitasKit.Kit kit = GravitasKit.of(player);
+		int reach = GravitasKit.reach(player);
+		graphics.nextStratum();
+		graphics.fill(d.x(), d.y(), d.x() + d.w(), d.y() + d.h(), COLOR_GOLD);
+		graphics.fill(d.x() + 1, d.y() + 1, d.x() + d.w() - 1, d.y() + d.h() - 1, COLOR_WELL);
+		boolean bar = d.moves().size() > d.rows();
+		int inner = d.w() - 4 - (bar ? 4 : 0);
+		for (int i = 0; i < d.rows(); i++) {
+			String id = d.moves().get(i + this.dropScroll);
+			GravitasMove move = GravitasMove.byId(id);
+			LodeMove lode = LodeMove.byId(id);
+			int on = kit.slots().indexOf(id), ry = d.y() + 2 + i * DROP_ROW;
+			boolean open = move == null || move.reach <= reach, hot = over(mouseX, mouseY, d.x() + 2, ry, inner, DROP_ROW);
+			if (hot || on == this.openSlot) {
+				graphics.fill(d.x() + 2, ry, d.x() + 2 + inner, ry + DROP_ROW, hot ? 0x40FFFFFF : 0x20FFFFFF);
+			}
+			Component name = lode != null ? Lodestones.name(player, lode) : GravitasKit.name(move);
+			int nameW = inner - 6;
+			if (on >= 0) {
+				Component key = gravitasKey(on);
+				int keyW = this.font.width(key);
+				graphics.text(this.font, key, d.x() + inner - 1 - keyW, ry + 3, on == this.openSlot ? COLOR_GOLD : COLOR_DIM, false);
+				nameW -= keyW + 4;
+			}
+			line(graphics, name, d.x() + 5, ry + 3, nameW, on == this.openSlot ? COLOR_GOLD : lode != null ? LODE_COLOR : open ? COLOR_TEXT : COLOR_DIM);
+			if (hot) {
+				List<Component> detail = new ArrayList<>();
+				boolean star = lode != null && Lodestones.grown(player) && !lode.staysPolestar();
+				detail.add(Component.translatable("gravitas.jaymospowers." + id + (star ? ".grown" : "") + ".desc"));
+				if (!open) {
+					detail.add(Component.translatable("screen.jaymospowers.gravitas.needs", Component.translatable("screen.jaymospowers.heavy_blood.reach." + move.reach)));
+				}
+				if (on >= 0 && on != this.openSlot) {
+					detail.add(Component.translatable("screen.jaymospowers.gravitas.swap", gravitasKey(on)));
+				}
+				UiStyle.hover(graphics, this.font, name, detail, mouseX, mouseY);
 			}
 		}
-		if (com.jaymospowers.mortal.gravitas.Lodestones.is(this.minecraft.player)) {
-			for (var move : com.jaymospowers.mortal.gravitas.LodeMove.all()) {
-				order.add(move.id());
-			}
+		if (bar) {
+			UiStyle.scrollbar(graphics, d.x() + d.w() - 4, d.y() + 2, d.h() - 4, d.rows(), d.moves().size(), this.dropScroll);
 		}
-		String next = "";
-		if (!clear) {
-			String now = slot < kit.slots().size() ? kit.slots().get(slot) : "";
-			int from = order.indexOf(now);
-			if (from + 1 < order.size()) {
-				next = order.get(from + 1);
-			}
-		}
-		ClientPlayNetworking.send(new com.jaymospowers.mortal.gravitas.GravitasKit.SetSlot(slot, next));
 	}
 
 	/**
 	 * The Gravitas page (Andy's picks, 2026-12-24): what sits on each of the eight keys (R, G, V, B, and Sneak with each), how strong
-	 * each move has grown, and what comes next. A click puts the next move learned in a slot, a right click empties it.
+	 * each move has grown, and what comes next. A click on one opens a drop-down of every move unlocked ({@link #drop()}), a right
+	 * click empties it, and the Defaults button puts them all back.
 	 */
 	private void gravitas(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		Player player = this.minecraft.player;
 		if (player == null) {
 			return;
 		}
-		var kit = com.jaymospowers.mortal.gravitas.GravitasKit.of(player);
+		var kit = GravitasKit.of(player);
 		int x = cx() + 4, y = cy() + 4, w = canvasW() - 8;
-		int reach = com.jaymospowers.mortal.gravitas.GravitasKit.reach(player);
+		int reach = GravitasKit.reach(player);
 		wrapped(graphics, Component.translatable("screen.jaymospowers.gravitas.intro",
 			Component.translatable("screen.jaymospowers.heavy_blood.reach." + Mth.clamp(reach, 0, 4))), x, y, w, 2, COLOR_DIM);
 		y += 22;
 		Component hoverTitle = null;
 		List<Component> hover = new ArrayList<>();
 		// what comes next, and how near it is
-		var next = com.jaymospowers.mortal.gravitas.GravitasKit.next(player);
-		var waiting = com.jaymospowers.mortal.gravitas.GravitasKit.nextAny(player);
+		var next = GravitasKit.next(player);
+		var waiting = GravitasKit.nextAny(player);
 		int learned = kit.learned();
-		int[] at = com.jaymospowers.mortal.gravitas.GravitasKit.LEARN_AT;
+		int[] at = GravitasKit.LEARN_AT;
 		if (waiting == null) {
 			line(graphics, Component.translatable("screen.jaymospowers.gravitas.all"), x, y, w, COLOR_GOLD);
 			bar(graphics, x, y + 10, w, 1.0F, COLOR_GOLD);
@@ -946,8 +1097,8 @@ public class PowerScreen extends Screen {
 			float from = learned == 0 ? 0 : at[learned - 1], to = at[learned];
 			float progress = Mth.clamp((kit.points() - from) / Math.max(1.0F, to - from), 0.0F, 1.0F);
 			Component text = next != null
-				? Component.translatable("screen.jaymospowers.gravitas.next", com.jaymospowers.mortal.gravitas.GravitasKit.name(next), Math.round(progress * 100.0F))
-				: Component.translatable("screen.jaymospowers.gravitas.wait", com.jaymospowers.mortal.gravitas.GravitasKit.name(waiting),
+				? Component.translatable("screen.jaymospowers.gravitas.next", GravitasKit.name(next), Math.round(progress * 100.0F))
+				: Component.translatable("screen.jaymospowers.gravitas.wait", GravitasKit.name(waiting),
 					Component.translatable("screen.jaymospowers.heavy_blood.reach." + waiting.reach));
 			line(graphics, text, x, y, w, next != null ? COLOR_TEXT : COLOR_DIM);
 			bar(graphics, x, y + 10, w, progress, COLOR_GOLD);
@@ -959,10 +1110,17 @@ public class PowerScreen extends Screen {
 		y += 22;
 		line(graphics, Component.translatable("screen.jaymospowers.gravitas.keys"), gravitasX(0), y, gravitasW(), COLOR_DIM);
 		line(graphics, Component.translatable("screen.jaymospowers.gravitas.sneak_keys"), gravitasX(4), y, gravitasW(), COLOR_DIM);
-		boolean lodestone = com.jaymospowers.mortal.gravitas.Lodestones.is(player);
-		boolean grown = com.jaymospowers.mortal.gravitas.Lodestones.grown(player);
-		for (int slot = 0; slot < com.jaymospowers.mortal.gravitas.GravitasKit.SLOTS; slot++) {
+		boolean lodestone = Lodestones.is(player);
+		if (this.defaultsButton != null) {
+			this.defaultsButton.active = !kit.slots().equals(GravitasKit.defaults(kit, lodestone));
+		}
+		boolean grown = Lodestones.grown(player);
+		for (int slot = 0; slot < GravitasKit.SLOTS; slot++) {
 			int sx = gravitasX(slot), sy = gravitasY(slot);
+			// a small arrow: there's a list to open
+			for (int i = 0; i < 3; i++) {
+				graphics.fill(sx + gravitasW() - 7 + i, sy + 8 + i, sx + gravitasW() - 2 - i, sy + 9 + i, slot == this.openSlot ? COLOR_GOLD : COLOR_DIM);
+			}
 			var lode = lodestone ? kit.lode(slot) : null;
 			if (lode != null) {
 				// a lodestone's: Polestar's kit, as strong as the alien's (Lodestar's over the shoulder)
@@ -972,14 +1130,14 @@ public class PowerScreen extends Screen {
 				well(graphics, sx, sy);
 				graphics.centeredText(this.font, JaymosPowersClient.keyMapping(PowerKey.byIndex(slot % 4)).getTranslatedKeyMessage(), sx + SLOT / 2, sy + 5,
 					LODE_COLOR);
-				int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 3;
+				int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 12;
 				boolean star = grown && !lode.staysPolestar();
-				line(graphics, com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode), tx, sy + 1, tw, COLOR_TEXT);
+				line(graphics, Lodestones.name(player, lode), tx, sy + 1, tw, COLOR_TEXT);
 				line(graphics, Component.translatable(star ? "screen.jaymospowers.gravitas.lodestar" : "screen.jaymospowers.gravitas.polestar"), tx, sy + 10, tw,
 					LODE_COLOR);
 				if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
 					hover.clear();
-					hoverTitle = com.jaymospowers.mortal.gravitas.Lodestones.name(player, lode);
+					hoverTitle = Lodestones.name(player, lode);
 					hover.add(Component.translatable("gravitas.jaymospowers." + lode.id() + (star ? ".grown" : "") + ".desc"));
 					if (!star && !lode.staysPolestar()) {
 						hover.add(Component.translatable("screen.jaymospowers.gravitas.grows", Component.translatable("gravitas.jaymospowers." + lode.id() + ".grown")));
@@ -997,12 +1155,12 @@ public class PowerScreen extends Screen {
 			PowerKey key = PowerKey.byIndex(slot % 4);
 			graphics.centeredText(this.font, JaymosPowersClient.keyMapping(key).getTranslatedKeyMessage(), sx + SLOT / 2, sy + 5,
 				move == null ? COLOR_DIM : open ? COLOR_GOLD : COLOR_DIM);
-			int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 3;
+			int tx = sx + SLOT + 3, tw = gravitasW() - SLOT - 12;
 			if (move == null) {
 				line(graphics, Component.translatable("screen.jaymospowers.gravitas.empty"), tx, sy + 5, tw, COLOR_DIM);
 			} else {
 				int strength = Math.round(kit.strength(move) * 100.0F);
-				line(graphics, com.jaymospowers.mortal.gravitas.GravitasKit.name(move), tx, sy + 1, tw, open ? COLOR_TEXT : COLOR_DIM);
+				line(graphics, GravitasKit.name(move), tx, sy + 1, tw, open ? COLOR_TEXT : COLOR_DIM);
 				line(graphics, Component.translatable("screen.jaymospowers.gravitas.strength", strength), tx, sy + 10, tw, open ? COLOR_GOLD : COLOR_DIM);
 			}
 			if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
@@ -1010,7 +1168,7 @@ public class PowerScreen extends Screen {
 				if (move == null) {
 					hoverTitle = Component.translatable("screen.jaymospowers.gravitas.empty");
 				} else {
-					hoverTitle = com.jaymospowers.mortal.gravitas.GravitasKit.name(move);
+					hoverTitle = GravitasKit.name(move);
 					hover.add(Component.translatable("gravitas.jaymospowers." + move.id() + ".desc"));
 					if (!open) {
 						hover.add(Component.translatable("screen.jaymospowers.gravitas.needs", Component.translatable("screen.jaymospowers.heavy_blood.reach." + move.reach)));

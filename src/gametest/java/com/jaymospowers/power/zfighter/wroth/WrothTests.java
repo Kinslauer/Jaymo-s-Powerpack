@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.level.block.Blocks;
@@ -33,10 +34,15 @@ public final class WrothTests {
 	}
 
 	@GameTest
-	public void beastsGoForEachOther(final GameTestHelper helper) {
-		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1), other = helper.spawn(EntityTypes.COW, 2, 2, 1);
+	public void itsBeastsAreLeftBe(final GameTestHelper helper) {
+		final Cow cow = helper.spawn(EntityTypes.COW, 1, 2, 1);
 		final Pig pig = helper.spawn(EntityTypes.PIG, 1, 2, 2);
-		check(helper, Wroth.goesFor(cow, pig) && !Wroth.goesFor(cow, other), "a cow there should go for a pig, and not for a cow");
+		final Mob husk = helper.spawn(EntityTypes.HUSK, 2, 2, 1), skeleton = helper.spawn(EntityTypes.SKELETON, 2, 2, 2);
+		final Mob villager = helper.spawn(EntityTypes.VILLAGER, 1, 2, 3);
+		check(helper, Wroth.beast(cow) && Wroth.beast(pig) && !Wroth.monster(cow), "a cow and a pig there should be beasts");
+		check(helper, Wroth.monster(husk) && Wroth.monster(skeleton) && !Wroth.beast(husk), "a husk and a skeleton should be monsters");
+		check(helper, !Wroth.goesFor(husk, cow) && !Wroth.goesFor(husk, skeleton), "a husk should leave a cow and a skeleton be");
+		check(helper, !Wroth.beast(villager) && Wroth.goesFor(husk, villager), "a husk should go for one of its people");
 		helper.succeed();
 	}
 

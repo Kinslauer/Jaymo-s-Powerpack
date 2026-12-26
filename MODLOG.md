@@ -19786,3 +19786,61 @@ Andy's pick: big schools show as dark patches moving under the water.
 - One mob can be marked (`jaymospowers.core_fighter`) to fight on the core whatever the switches for people and monsters say:
   its blows come along its own limbs or blade, and are red only when it says so. Used by Kingdoms' outlaw lord and Pyre Keeper.
 - Built and game tested; not played.
+
+## 0.39.2 (2026-12-26): Tab enters and leaves combat mode (#4239)
+
+- (Andy, 2026-12-26: "tab should enter and exit combat mode now too") **A tap of Tab** takes you into combat mode, and the next takes you out. Going in, a weapon already in your hand stays there; with none, the belt's comes to hand (the one last used first), and its shield to an empty off hand. A pickaxe or other tool trades places with the weapon. Going out, everything goes back on the belt, as before. With nothing on the belt you go in with what you hold.
+- This takes the place of the tap that swapped hand and belt; hold Tab for the menu to swap. Caps Lock, the ] wheel and a hit still put combat mode on.
+- **Arsenal and Darktide** (with a form out): a tap goes in like anyone's, and in combat mode it still swaps stance or form. Sneak + Tab leaves.
+- F still blocks only in combat mode.
+- Classes: `ToolbeltScreen`, `Toolbelt` (`DRAW`, in place of `TAP`), `FightModeClient`; tests in `armory/ToolbeltTests`.
+- Built, game tests run; not played.
+
+## 0.39.3 (2026-12-26): the Wroth's animals are peaceful again (#4243)
+
+- **Animals** (Andy, 2026-12-26: "Wroth peaceful mobs should stay peaceful"): every animal in the Wroth was given a bite and
+  sent at whatever wasn't its own kind. They graze, wander and flee there now as they do anywhere, and a wolf or a bear is as
+  wild as at home, no more. The holds' people and the monsters leave them be. `Wroth.beast`, `WrothHolds.goes`.
+- **Monsters** there no longer go for each other (a husk for a spider): only for people and players. `Wroth.monster`, `goesFor`.
+- The holds still go for strangers, each other and the monsters, and still fight over their ladder.
+- Animals already there calm down when their chunk next loads.
+- Built and game-tested; not played.
+
+## 0.39.4 (2026-12-26): Stellarity's End-animal check no longer saves every farm animal every tick (#4242)
+
+- **Less server lag where animals are loaded.** Twenty times a second, Stellarity's tick function asks of every loaded cat,
+  chicken, cow, frog, pig and wolf whether it is one of its End animals, with an NBT check (`{variant:"stellarity:end"}`).
+  An NBT check saves the whole mob, with every mod's attached data, just to read that one string back. On the Deck on
+  12-26 the datapack functions went from about 1% to 8% of the server's time once Andy was out exploring (from about
+  2:37 PM ET), most of it `stellarity:main` (1 s per 5 minutes before, 9 to 14 s after).
+- Such a check is now answered from the animal's variant itself (`core/VariantNbtMatch`, `VariantNbtPredicateMixin` for
+  an entity predicate's `nbt` field, `VariantEntityNbtPredicateMixin` for its `"minecraft:nbt"` entry). The answer is the
+  same: those six animals save `variant` as their variant's id, from the same variant the check now reads. Only those six
+  vanilla animals, and only a check of the variant alone, take the short way; everything else is still saved and compared.
+- Game test `VariantNbtMatchTests`: for each of the six, the short answer equals the full save's for its own variant,
+  Stellarity's End variant and a made-up one, through both kinds of predicate; checks of more than the variant, and other
+  animals, are left to the full save.
+- The build now fetches Incendium from its renamed Modrinth page (`incendium-legacy`); the old address answers 404, so a
+  build without the jar already saved failed.
+- Not measured in game yet: the size of the saving shows in the `[functions]` lines and in the next spark profile.
+
+## 0.39.5 (2026-12-26): the Gravitas page's clicks work: pick from a list, clear a key, Defaults (#4245)
+
+- The page (H, Powers, for a Solmeri) read the mouse buttons by their old numbers. Minecraft 26.3 counts the left button as 1
+  and the right as 3, so a left click emptied the key and a right click stepped to the next move.
+- **Left click** on a key opens a drop-down of every move unlocked, a lodestone's magnet moves too, with the key each one
+  sits on now. Picking one that is on another key swaps the two. It scrolls when it's long, opens upwards when there's no
+  room below, and closes on Esc or a click outside it. **Right click** leaves the key empty.
+- **Defaults**, at the top right, puts every unlocked move back on the key it started on: the layout learning the moves or
+  `/unlockall` gives.
+- `PowerScreen` (the page), `GravitasKit` (`DefaultSlots`, `defaults`, `placed`; a move the server doesn't know is turned
+  away), `GravitasSlotTests`.
+- Built and game-tested; not played.
+
+## 0.39.6 (2026-12-26): the yari fights as a spear, the odachi as a great sword (#4246)
+
+- **Yari**: thrusts like a spear, held in two hands, and reaches as far as it's drawn; it was swung like a short sword.
+- **Odachi**: swung like a great sword, in two hands, heavy on guards, and reaches as far as it's drawn.
+- Everything else that asks what a weapon is (wounds, weight, how it's carried) sees a spear and a great sword too (`WeaponKind`).
+- People holding a claymore, longsword or odachi no longer have it drawn as the greatsword's flat picture (`MobSwingPose`).
+- `tools/weapon_lengths.py` measures Kingdoms' yari and odachi too. Built and game tested; not played.

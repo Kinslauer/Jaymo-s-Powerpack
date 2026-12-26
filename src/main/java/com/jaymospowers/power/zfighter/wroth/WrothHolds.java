@@ -48,7 +48,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The {@link Wroth}'s holds (Andy's picks): every village there is one, with a ruler at its head and a crew under them, each
- * standing on the one below. Nothing's sold there and nobody's asked in. They go for anyone who isn't theirs, on sight.
+ * standing on the one below. Nothing's sold there and nobody's asked in. They go for anyone who isn't theirs, on sight, and leave
+ * the beasts be.
  * <ul>
  * <li><b>The ladder.</b> A hold is the list of who's in it, its ruler first ({@link Hold}). Whoever kills the one above them has
  * their place. Now and then two of them settle it by themselves.</li>
@@ -544,7 +545,7 @@ public final class WrothHolds {
 			return false;
 		}
 		String id = id(other);
-		return id != null ? hold.rung(id) < 0 : other instanceof net.minecraft.world.entity.Mob;
+		return id != null ? hold.rung(id) < 0 : other instanceof net.minecraft.world.entity.Mob && !Wroth.beast(other);
 	}
 
 	// ---------------------------------------------------------------- the ladder

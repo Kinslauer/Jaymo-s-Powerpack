@@ -31453,3 +31453,16 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Both have their own bar art (`BossBarArtMixin`). Model, animations, art and sounds by theblackchimera, with permission; his
   boss music isn't used.
 - Built and game tested; not played.
+
+## 0.26.35 (2026-12-26): Solmeri fists hit like a stone sword (#4239)
+
+- (Andy, 2026-12-26: "Solmeri punches should hit as hard as a stone sword to start and only increase from there") A player of the Solmeri blood hits with a bare hand as hard as a stone sword from level 1 (it was weaker than anyone's), and harder as they grow out of the blood's early weakness: about 8 by level 20, with Might, worn fists and the rest on top. Only while the hand is empty: a weapon hits as it did.
+- The hints on the belt say what Tab does now (into and out of combat mode).
+- Classes: `Heritage` (`solmeriFists`); test in `SolmeriTests`.
+- Built, game tests run; not played.
+
+## 0.26.36 (2026-12-26): the odachi and the yari on Powers' fight core (#4246)
+
+- An **odachi** is a great sword to Powers' fight now, but still asks only what a katana does (Might 10, Finesse 16, Agility 4).
+- A **yari** is a spear, and asks what a spear does (Might 12, Finesse 14). Guards given either carry no shield on the arm.
+- `WeaponNeeds`. Built and game tested; not played.
