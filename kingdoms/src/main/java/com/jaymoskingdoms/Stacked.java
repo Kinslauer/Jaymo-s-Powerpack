@@ -343,7 +343,7 @@ public final class Stacked {
 	 * in a stacked one the Overworld's, or while CustomChunks spawns the mobs of one band, that band's own.
 	 */
 	public static int seaLevelAsked(ServerLevel level, int given) {
-		if (!LOADED || overworldBand(level) == null) {
+		if (!LOADED || Boolean.getBoolean("sea.off") || overworldBand(level) == null) {
 			return given;
 		}
 		try {

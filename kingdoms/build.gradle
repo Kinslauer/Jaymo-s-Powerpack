@@ -232,6 +232,10 @@ dependencies {
 	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
 	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
 	// (Epic Knights, whose sets the guards are dressed in: RankWearTests; the pack's own build of it)
+	gametestMods "curse.maven:one-dimension-1633224:9101534"
+	gametestMods "curse.maven:customchunks-1727847:9101536"
+	gametestMods "curse.maven:codxlib-1633207:8893340"
+	gametestMods files("../ports/planeshift/dist/planeshift-1.1.1-jaymo.1.jar")
 	gametestMods "maven.modrinth:epic-knights-shields-armor-and-weapons:Z7zQJhDS"
 }
 sourceSets {
@@ -248,6 +252,14 @@ loom {
 		}
 	}
 	runs {
+		seaprobe {
+			server()
+			name "Sea Probe"
+			source sourceSets.gametest
+			runDir "build/seaprobe"
+			vmArg "-Xmx7G"
+			property "sea.probe", "true"
+		}
 		gametest {
 			server()
 			name "Game Test"

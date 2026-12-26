@@ -56,6 +56,9 @@
 			"com.jaymoskingdoms.RankWearTests",
 			"com.jaymoskingdoms.RankArmsTests",
 			"com.jaymoskingdoms.ArmedShieldTests"
+		],
+		"main": [
+			"com.jaymoskingdoms.SeaProbe"
 		]
 	},
 	"mixins": [
