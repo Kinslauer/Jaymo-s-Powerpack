@@ -53,6 +53,7 @@
 		"jaymospowers": "*"
 	},
 	"mixins": [
+		"jaymospowers-test.server.mixins.json",
 		{
 			"config": "jaymospowers-test.mixins.json",
 			"environment": "client"

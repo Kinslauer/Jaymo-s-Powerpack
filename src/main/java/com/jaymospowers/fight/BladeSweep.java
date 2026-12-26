@@ -329,7 +329,8 @@ final class BladeSweep {
 		if (!intended(owner, target)) {
 			return false;
 		}
-		if (target == owner || !target.isAlive() || !target.isAttackable() || target.isSpectator() || owner.isAlliedTo(target)
+		if (target == owner || !target.isAlive() || !target.isAttackable() || target.isSpectator()
+			|| !ArmedHumanoids.fighter(owner) && owner.isAlliedTo(target)
 			|| owner.isPassengerOfSameVehicle(target) || target instanceof OwnableEntity pet && pet.getOwner() == owner) {
 			return false;
 		}
@@ -405,6 +406,7 @@ final class BladeSweep {
 		owner.setLastHurtMob(target);
 		weapon.hurtEnemy(target, owner);
 		EnchantmentHelper.doPostAttackEffects(level, target, source);
+		ArmedHumanoids.onHit(owner, target);
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
 		if (target.isAlive() && swing.move.knockback() > 0.0F) {
 			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
@@ -417,7 +419,7 @@ final class BladeSweep {
 		}
 		if (!swing.landed) {
 			swing.landed = true;
-			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon) {
+			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon && !ArmedHumanoids.fighter(owner)) {
 				weapon.postHurtEnemy(target, owner);
 			}
 		}

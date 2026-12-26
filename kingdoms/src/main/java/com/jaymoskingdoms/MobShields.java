@@ -118,7 +118,7 @@ public final class MobShields {
 		long[] s = state(mob);
 		s[SEEN] = now;
 		// (Andy's KingdomCome pick n2) out of wind, no guard till it has its breath back (NpcStamina)
-		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)
+		if (now < s[DISABLED] || striking(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)
 			|| NpcStamina.winded(mob)) {
 			if (raised) {
 				lower(mob, s, now);
@@ -188,6 +188,11 @@ public final class MobShields {
 		}
 		raise(mob, hand, s, now, GUARD_MIN_TICKS + mob.getRandom().nextInt(GUARD_MAX_TICKS - GUARD_MIN_TICKS + 1));
 		return true;
+	}
+
+	/** Mid-swing, its own or one of Powers' strokes: the shield stays down till it's over. */
+	private static boolean striking(Mob mob) {
+		return MobCombat.swinging(mob) || PowersCompat.striking(mob);
 	}
 
 	/** (sh-counter) Lowers the raised guard unless it has been up less than {@link #MIN_HOLD_TICKS}; true if it came down. */
@@ -379,7 +384,7 @@ public final class MobShields {
 	 */
 	static boolean canRaise(Mob mob) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob) || !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
-			|| !shieldHand(mob) || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
+			|| !shieldHand(mob) || striking(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
 			|| HitStop.stopped(mob) || NpcStamina.winded(mob)) {
 			return false;
 		}
@@ -449,7 +454,7 @@ public final class MobShields {
 	/** Raises or holds {@code mob}'s off-hand shield during {@link ShieldSense}'s melee guard cycle (works for both Folk and MCA guards). */
 	static void cycleRaise(Mob mob, int ticks) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob)
-			|| !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) || !shieldHand(mob) || MobCombat.swinging(mob)
+			|| !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) || !shieldHand(mob) || striking(mob)
 			|| ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)) {
 			return;
 		}
