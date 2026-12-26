@@ -11,6 +11,9 @@
 - a written start whose build lacks a mark its tale points at (it would never be raised: WrittenStarts.missingMarks);
 - an equipment look (assets/<mod>/equipment) with no layers: 26.3 logs "Map must have contents" for it on every launch.
   An armour drawn by its own model needs no equipment file (the game then draws no layer), so leave the file out.
+- two biomes of one land that list the same features in opposite orders ("Feature order cycle found": no chunk with either
+  biome's features generates, so the land stops there; banner_meadows and spider_lily_vale did, 2026-12-26). Checked with
+  vanilla's own orders (tools/vanilla_feature_order.json); the Moon and Solmere are lands of their own.
 An item exists if it has assets/<mod>/items/<id>.json or blockstates/<id>.json, or its id appears as a string in the
 mod's Java (items registered without a model file). Run by the PR checks workflow; exits 1 on any finding."""
 import glob, json, os, re, sys
@@ -229,6 +232,64 @@ for f in sorted(glob.glob('kingdoms/src/main/resources/data/jaymoskingdoms/writt
 	missing = sorted(need - have) or ([] if have else ['any mark at all'])
 	if missing:
 		problems.append(f'{f}: its build {nbt} lacks the marks {missing}, so it would never be raised')
+
+
+def order_cycles(name, lists):
+	"""lists: (biome, step, features). Any loop in "this comes before that", per step, is one the game refuses."""
+	after = {}
+	for biome, step, features in lists:
+		for a, b in zip(features, features[1:]):
+			after.setdefault((step, a), {}).setdefault((step, b), biome)
+	state = {}
+	for root in list(after):
+		stack = [(root, iter(after.get(root, ())))] if root not in state else []
+		if stack:
+			state[root] = 1
+		while stack:
+			node, nexts = stack[-1]
+			for b in nexts:
+				if state.get(b) == 1:
+					loop = [n for n, _ in stack]
+					loop = loop[loop.index(b):] + [b]
+					problems.append(f'{name}: features in opposite orders, so its land would not generate: ' + ', '.join(
+						f'{x[1]} before {y[1]} in {after[x][y]}' for x, y in zip(loop, loop[1:])))
+				elif b not in state:
+					state[b] = 1
+					stack.append((b, iter(after.get(b, ()))))
+					break
+			else:
+				state[node] = 2
+				stack.pop()
+
+
+def full(feature):
+	return feature if ':' in feature else 'minecraft:' + feature
+
+
+lands = {'Overworld': [('vanilla', int(step), [full(x) for x in features])
+	for step, lists in json.load(open('tools/vanilla_feature_order.json')).items() for features in lists], 'the Moon': [], 'Solmere': []}
+for root in ('src', 'kingdoms/src', 'kitchen/src'):
+	for f in sorted(glob.glob(f'{root}/main/resources/data/*/worldgen/biome/**/*.json', recursive=True)):
+		land = 'the Moon' if stem(f).startswith('moon_') else 'Solmere' if stem(f).startswith('solmere_') else 'Overworld'
+		for step, features in enumerate(json.load(open(f, encoding='utf-8-sig')).get('features', [])):
+			if isinstance(features, list):
+				lands[land].append((stem(f), step, [full(x) for x in features if isinstance(x, str)]))
+for land, lists in lands.items():
+	order_cycles(land, lists)
+
+# what code adds to biomes goes after each biome's own list, in order of name: a feature that a biome of ours lists too would
+# stand in two orders (spider_lily_vale's mohknee_maples and cherry_grove's, 2026-12-26)
+by_code = set()
+for root in ('src', 'kingdoms/src', 'kitchen/src'):
+	for f in glob.glob(f'{root}/main/java/**/*.java', recursive=True):
+		text = open(f, encoding='utf-8', errors='ignore').read()
+		if 'BiomeModifications.addFeature(' in text:
+			for call in re.findall(r'BiomeModifications\.addFeature\((.*?)\);', text, re.S) + re.findall(r'String\[\] SCATTERED = \{(.*?)\}', text, re.S):
+				by_code |= set(re.findall(r'"([a-z0-9_/]+)"', call))
+for biome, step, features in lands['Overworld']:
+	for x in features:
+		if biome != 'vanilla' and x.startswith('jaymos') and x.split(':')[1] in by_code:
+			problems.append(f'{biome} lists {x}, which code adds to other biomes too: give the biome a copy of it under another name')
 
 for p in problems:
 	print(p)
