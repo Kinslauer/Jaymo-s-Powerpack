@@ -2,7 +2,7 @@
 
     python tools/weapon_lengths.py             # rewrites assets/jaymospowers/fight/weapon_lengths.json
 
-Reads every item model of ours, vanilla's and Balkon's WeaponMod's (from Gradle's caches: build once first), lays it in
+Reads every item model of ours, the yari and odachi of Jaymo's Kingdoms (KINGDOMS), vanilla's and Balkon's WeaponMod's (from Gradle's caches: build once first), lays it in
 the right hand by its third-person display, and writes the distance from the hand to its top in blocks at a player's
 size. Items drawn by code (the trident) aren't in the file: they take their style's length.
 """
@@ -20,6 +20,9 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets")
 OUT = os.path.join(ASSETS, "jaymospowers", "fight", "weapon_lengths.json")
+KINGDOMS_ASSETS = os.path.join(HERE, "..", "kingdoms", "src", "main", "resources", "assets")
+# Kingdoms' arms that are measured: ones whose drawn length is far from their style's.
+KINGDOMS = re.compile(r"_(yari|odachi)$")
 CACHE = os.path.expanduser("~/.gradle/caches")
 PLAYER_SCALE = 0.9375
 WORDS = re.compile(r"sword|axe|dagger|mace|hammer|spear|halberd|glaive|staff|rapier|knife|blade|pike|katana|sickle|flail|club|lance|falchion|sab(er|re)|"
@@ -29,10 +32,11 @@ JARS = []
 
 
 def read(ns, path):
-    file = os.path.join(ASSETS, ns, path)
-    if os.path.isfile(file):
-        with open(file, "rb") as f:
-            return f.read()
+    for assets in (ASSETS, KINGDOMS_ASSETS):
+        file = os.path.join(assets, ns, path)
+        if os.path.isfile(file):
+            with open(file, "rb") as f:
+                return f.read()
     for jar in JARS:
         try:
             return jar.read("assets/%s/%s" % (ns, path))
@@ -161,9 +165,12 @@ def main():
             match = re.fullmatch(r"assets/([a-z_]+)/items/(.+)\.json", entry)
             if match:
                 names.add("%s:%s" % match.groups())
+    theirs = os.path.join(KINGDOMS_ASSETS, "jaymoskingdoms", "items")
+    chosen = {"jaymoskingdoms:" + f[:-5] for f in os.listdir(theirs) if KINGDOMS.search(f[:-5])}
+    names |= chosen
     out = {}
     for name in sorted(names):
-        if WORDS.search(name.split(":")[1]) and not NOT.search(name):
+        if name in chosen or WORDS.search(name.split(":")[1]) and not NOT.search(name):
             blocks = length(*name.split(":"))
             if blocks is not None and blocks >= 0.3:
                 out[name] = min(blocks, 2.4)

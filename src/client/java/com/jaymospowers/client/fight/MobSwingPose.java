@@ -82,7 +82,8 @@ public final class MobSwingPose {
 	}
 
 	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose) {
-		boolean great = style == Style.GREATSWORD;
+		// (the greatsword's own sprite; a claymore or an odachi is drawn as the hand holds it)
+		boolean great = com.jaymospowers.gear.Greatsword.is(entity.getMainHandItem());
 		var grip = School.grip(entity, style);
 		SwingPose.Posed posed = new SwingPose.Posed(pose, state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
 			false, state.yRot, state.xRot, grip, !entity.getOffhandItem().isEmpty(), great);

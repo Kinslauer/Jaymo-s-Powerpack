@@ -90,8 +90,8 @@ public enum WeaponKind {
 		CLAW_WORDS = {"claw", "fang_gauntlets", "talon", "sickle", "kama"},
 		FIST_WORDS = {"cestus", "knuckle", "gauntlet"},
 		RAPIER_WORDS = {"rapier", "estoc", "skewer", "foil", "armour_piercing"},
-		GREAT_WORDS = {"claymore", "greatsword", "great_sword", "zweihander", "longsword", "bastardsword", "flamebladedsword"},
-		SPEAR_WORDS = {"spear", "lance", "javelin", "trident", "harpoon", "pitchfork"},
+		GREAT_WORDS = {"claymore", "greatsword", "great_sword", "zweihander", "longsword", "bastardsword", "flamebladedsword", "odachi"},
+		SPEAR_WORDS = {"spear", "lance", "javelin", "trident", "harpoon", "pitchfork", "yari"},
 		HAMMER_WORDS = {"hammer", "maul", "sledge", "anchor"},
 		AXE_WORDS = {"axe", "hatchet", "cleaver"},
 		POLEHAMMER_WORDS = {"bec_de_corbin", "polehammer", "pole_hammer", "lucern"};
@@ -261,7 +261,7 @@ public enum WeaponKind {
 
 	/** Words in an item's id that make it a polearm. */
 	private static final Set<String> POLE_WORDS = Set.of("spear", "halberd", "glaive", "twinblade", "pike", "lance", "staff", "quarterstaff", "javelin",
-		"trident", "naginata", "scythe", "poleaxe", "partisan", "bardiche", "corbin", "polehammer", "pitchfork",
+		"trident", "naginata", "yari", "scythe", "poleaxe", "partisan", "bardiche", "corbin", "polehammer", "pitchfork",
 		// (Epic Knights write theirs as one word)
 		"concavehalberd", "ranseur", "guisarme", "ahlspiess", "lochaberaxe", "chivalrylance");
 
