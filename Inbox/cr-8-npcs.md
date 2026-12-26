@@ -32,3 +32,6 @@ clashes, same clips on their bodies. So they can clash with you, glance off wall
 - Two NPCs can fight, clash and block each other; you can block, parry and clash with each kind.
 - Game tests with an NPC on either side. A field battle of 60 doesn't slow the server: sweeping costs more than vanilla
   melee, so measure it, and let far-off fights use plain hits.
+
+## Notes
+- 2026-12-25 23:40 Andy asked for Codex to take the next step after CR-6's review. Reserved for Codex; starts once the fixes on #4186 are in. Keep blocked until then.
