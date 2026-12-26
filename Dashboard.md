@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 16:33). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 16:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4247 Follow-up hits land (Powers, Kingdoms, Kitchen, 2026-12-26)
 - [ ] #4246 the yari fights as a spear, the odachi as a great sword (Powers, Kingdoms, 2026-12-26)
 - [ ] #4245 the Gravitas page's clicks work: pick from a list, clear a key, Defaults (Powers, 2026-12-26)
 - [ ] #4244 Bare hands on the new fight core (Powers, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4170 incursions, part 4 - land on it, and break its heart (Powers, 2026-12-26)
 - [ ] #4169 incursions, part 3 - a world nobody saves is gone (Powers, Kingdoms, 2026-12-26)
 - [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
-- [ ] #4167 incursions, part 1 - another world falls toward one of ours (Powers, 2026-12-26)
-- …and 1657 older ones.
+- …and 1658 older ones.
 
 ## Health
 
