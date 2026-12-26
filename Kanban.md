@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 22:22). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 22:23). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,13 +15,13 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · codex-cr5-posture · claimed
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · ☁️ Cloud · #4183 · in-review
+- [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · codex-cr5-posture · #4184 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
