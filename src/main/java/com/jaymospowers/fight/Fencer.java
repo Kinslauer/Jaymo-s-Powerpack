@@ -53,8 +53,8 @@ final class Fencer {
 		/** Whether it will read this one's line, and whether it will snap a parry at it (each till it has). */
 		boolean read, snap;
 		GuardStance answer = GuardStance.MIDDLE;
-		boolean feinting;
-		int nextFeint;
+		/** When the stroke that is a feint began, and when the next may be. */
+		int feint = -1, nextFeint;
 	}
 
 	private static final Map<Mob, Mind> MINDS = new MapMaker().weakKeys().makeMap();
@@ -182,8 +182,9 @@ final class Fencer {
 		}
 		Mind mind = mind(mob);
 		LivingEntity foe = ArmedHumanoids.foe(mob);
-		mind.feinting = foe instanceof Player && mob.tickCount >= mind.nextFeint && style.drag < 0.9F
+		boolean feint = foe instanceof Player && mob.tickCount >= mind.nextFeint && style.drag < 0.9F
 			&& !mob.entityTags().contains(Unparryable.TAG) && !mob.entityTags().contains(Unparryable.VIOLET) && chance(mob, FEINT[mind.step]);
+		mind.feint = feint ? mob.tickCount : -1;
 		return pick(mob, foe, style, mind.step, chance(mob, READ[mind.step]), null);
 	}
 
@@ -210,10 +211,10 @@ final class Fencer {
 	/** {@code swing} is {@code elapsed} ticks into its wind-up: true if it was a feint, drawn back now for the real stroke. */
 	static boolean feint(Mob mob, Swing swing, int elapsed) {
 		Mind mind = on() ? MINDS.get(mob) : null;
-		if (mind == null || !mind.feinting || swing.move == null || elapsed < Math.max(1, swing.move.liveFrom() - FEINT_LEAD)) {
+		if (mind == null || mind.feint != swing.start || swing.move == null || elapsed < Math.max(1, swing.move.liveFrom() - FEINT_LEAD)) {
 			return false;
 		}
-		mind.feinting = false;
+		mind.feint = -1;
 		mind.nextFeint = mob.tickCount + FEINT_GAP;
 		Move real = pick(mob, ArmedHumanoids.foe(mob), swing.style, mind.step, true, swing.move);
 		swing.turnInto(real, Math.round(real.liveFrom() * QUICK));

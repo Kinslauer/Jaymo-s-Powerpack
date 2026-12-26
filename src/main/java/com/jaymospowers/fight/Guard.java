@@ -98,6 +98,9 @@ public final class Guard {
 
 	static void init() {
 		if (!FightModules.GUARD) {
+			if (FightModules.MONSTER_BLOWS) {
+				ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !MonsterBlows.met(entity, source, amount));
+			}
 			return;
 		}
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);

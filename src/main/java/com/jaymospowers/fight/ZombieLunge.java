@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -75,13 +77,14 @@ public final class ZombieLunge extends Goal {
 	}
 
 	public static boolean on() {
-		return test != null ? test : FightModules.ZOMBIE_LUNGE;
+		return test != null ? test : FightModules.ZOMBIE_LUNGE && FightModules.UNBLOCKABLE;
 	}
 
 	@Override
 	public boolean canUse() {
 		LivingEntity target = this.mob.getTarget();
-		if (!on() || !(target instanceof Player) || !target.isAlive() || this.mob.tickCount < this.readyAt || !this.mob.onGround()
+		EntityType<?> type = this.mob.getType(); // (not everything made from a zombie: orcs, buds and the like fight their own way)
+		if (!on() || type != EntityTypes.ZOMBIE && type != EntityTypes.HUSK && type != EntityTypes.ZOMBIE_VILLAGER || !(target instanceof Player) || !target.isAlive() || this.mob.tickCount < this.readyAt || !this.mob.onGround()
 			|| this.mob.isPassenger() || this.mob.isInWater() || !Dismember.canAttack(this.mob) || !Dismember.hasLegs(this.mob)
 			|| sprawled(this.mob) || HuskBurrow.hidden(this.mob) || Swing.busy(this.mob) || MonsterBlows.busy(this.mob) || Stagger.reeling(this.mob)
 			|| ArmedHumanoids.disabled(this.mob)) {

@@ -44,7 +44,11 @@ public final class BlowLines {
 	}
 
 	private static final Body NONE = new Body(null, Map.of());
-	private static final Map<String, Body> ALL = read();
+	/** Read the first time a blow asks. */
+	private static final class Table {
+		static final Map<String, Body> ALL = read();
+	}
+
 	private static final Map<EntityType<?>, Body> BY_TYPE = new java.util.IdentityHashMap<>();
 
 	/** The move a monster is making as {@code name@tick}, or null: Kingdoms tells its own monsters' ({@link #moves}). */
@@ -83,7 +87,7 @@ public final class BlowLines {
 	}
 
 	private static Body of(LivingEntity body) {
-		return BY_TYPE.computeIfAbsent(body.getType(), type -> ALL.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), NONE));
+		return BY_TYPE.computeIfAbsent(body.getType(), type -> Table.ALL.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), NONE));
 	}
 
 	/** Whether {@code body}'s own model says where it strikes from. */

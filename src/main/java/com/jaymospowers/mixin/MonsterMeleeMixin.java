@@ -21,9 +21,8 @@ abstract class MonsterMeleeMixin {
 	@Inject(method = "checkAndPerformAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$windUp(LivingEntity target, CallbackInfo ci) {
 		if (MonsterBlows.nearby(this.mob)) {
-			if (!MonsterBlows.busy(this.mob) && this.canPerformAttack(target)) {
+			if (!MonsterBlows.busy(this.mob) && this.canPerformAttack(target) && MonsterBlows.begin(this.mob, target)) {
 				this.resetAttackCooldown();
-				MonsterBlows.begin(this.mob, target);
 			}
 			ci.cancel();
 		}

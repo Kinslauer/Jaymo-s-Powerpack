@@ -74,10 +74,10 @@ public final class MonsterBlows {
 		return LIVE.containsKey(mob);
 	}
 
-	/** {@code mob} begins a blow at {@code target}: it lands {@link #WIND_UP} ticks on, a red one later and under its tell. */
-	public static void begin(PathfinderMob mob, LivingEntity target) {
+	/** {@code mob} begins a blow at {@code target}: it lands {@link #WIND_UP} ticks on, a red one later and under its tell. False if it can't now. */
+	public static boolean begin(PathfinderMob mob, LivingEntity target) {
 		if (busy(mob) || ArmedHumanoids.disabled(mob) || !(mob.level() instanceof ServerLevel level)) {
-			return;
+			return false;
 		}
 		boolean red = FightModules.HEAVIES && mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
 			&& mob.getAttributeValue(Attributes.ATTACK_DAMAGE) >= RED;
@@ -86,6 +86,7 @@ public final class MonsterBlows {
 		if (red) {
 			AttackTells.red(level, mob.getEyePosition().add(0.0, 0.5, 0.0), lands);
 		}
+		return true;
 	}
 
 	/** The blow {@code mob} has coming, as its limb will bring it to its foe, or null. */
@@ -118,7 +119,7 @@ public final class MonsterBlows {
 			Mob mob = entry.getKey();
 			Stroke stroke = entry.getValue();
 			LivingEntity target = stroke.target().get();
-			if (mob.isRemoved() || ArmedHumanoids.disabled(mob) || Stagger.reeling(mob) || target == null || !target.isAlive() || target.level() != mob.level()) {
+			if (mob.isRemoved() || ArmedHumanoids.disabled(mob) || Stagger.reeling(mob) || mob.getTarget() == null || target == null || !target.isAlive() || target.level() != mob.level()) {
 				LIVE.remove(mob);
 				continue;
 			}

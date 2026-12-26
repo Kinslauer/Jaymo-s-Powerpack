@@ -54,7 +54,7 @@ public final class FightModules {
 	/** People and armed monsters choose guards and strokes by how well they fight ({@link Fencer}). */
 	public static final boolean FIGHTER_SKILL = on("fighter_skill", "Better fighters read your line, change guard, strike round yours and feint (needs armed_people or armed_humanoids)", false) && SWINGS;
 	/** Zombies leap from a few blocks off, a violet blow ({@link ZombieLunge}). */
-	public static final boolean ZOMBIE_LUNGE = on("zombie_lunge", "Zombies and husks crouch and leap at you: parry it or dodge it, a held guard won't stop it", false) && SWINGS;
+	public static final boolean ZOMBIE_LUNGE = on("zombie_lunge", "Zombies and husks crouch and leap at you: parry it or dodge it, a held guard won't stop it (needs unblockable)", false) && SWINGS;
 	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
 	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */
 	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");

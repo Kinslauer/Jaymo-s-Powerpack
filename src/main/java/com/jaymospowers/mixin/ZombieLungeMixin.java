@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Zombies and husks lunge ({@link ZombieLunge}): the goal goes in with the melee goal, so every zombie that keeps the game's
- * own goals has it (drowned and zombified piglins set their own and don't).
+ * Zombies, zombie villagers and husks lunge ({@link ZombieLunge}, which leaves out the rest made from a zombie): the goal
+ * goes in with the melee goal.
  */
 @Mixin(Zombie.class)
 abstract class ZombieLungeMixin {

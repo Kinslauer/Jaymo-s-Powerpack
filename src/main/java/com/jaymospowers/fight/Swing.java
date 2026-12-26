@@ -305,7 +305,9 @@ public final class Swing {
 
 	/** A feint: this stroke is drawn back in its wind-up and {@code real} thrown from there, {@code ahead} ticks into it. */
 	void turnInto(Move real, int ahead) {
+		float won = this.bonus; // (a parry answered through a feint still lands the harder)
 		begin(real);
+		this.bonus = Math.max(this.bonus, won);
 		this.start -= ahead;
 		send();
 	}
