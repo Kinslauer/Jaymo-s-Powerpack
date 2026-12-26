@@ -18,6 +18,8 @@ Fails (exit 1) when:
      tools/predicate_check.py);
   6. an item or block texture the PR adds or changes looks script-made: per-pixel noise, soft gradients, far more
      colours than vanilla uses, half-transparent pixels (tools/art_audit.py, the Reason look's art check).
+  7. a changed file still has merge conflict markers in it, or any *.mixins.json is not valid JSON (the game would crash
+     at launch, and the server game tests never load the client ones).
 
 A deliberate exception for 3, 4 or 6: add the file's repo path to tools/pr_checks_allow.txt with a short reason. A path
 ending in "/" lets a whole folder through: only for another mod's art that Andy has said to ship as it is.
@@ -199,6 +201,17 @@ def main():
             if same:
                 errors.append(f"{rel} uses exactly the same models as {', '.join(same)}. Each item (or stage) "
                               f"should point at its own model.")
+
+    # 5. leftover conflict markers, and mixin configs the game can't read (a client-only one is loaded by no other check)
+    for rel in sorted(changed):
+        f = ROOT / rel
+        if f.is_file() and re.search(rb"^(<<<<<<<|>>>>>>>) ", f.read_bytes(), re.M):
+            errors.append(f"{rel} still has merge conflict markers in it.")
+    for f in ROOT.glob("**/src/*/resources/*.mixins.json"):
+        try:
+            json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            errors.append(f"{f.relative_to(ROOT).as_posix()} is not valid JSON, so the game would crash at launch: {e}")
 
     if errors:
         print("PR checks failed:\n")
