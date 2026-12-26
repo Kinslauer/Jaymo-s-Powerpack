@@ -82,8 +82,8 @@ public final class BodyRig {
 	private final Vector3f scratch = new Vector3f();
 	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
-	/** Each arm's elbow (model space), the main arm's first; fists only. */
-	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
+	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, shoulder = {new Vector3f(), new Vector3f()};
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
 
@@ -275,6 +275,7 @@ public final class BodyRig {
 		}
 		this.fist[which].set(along).mul(reach).add(from);
 		float x = from.x, y = from.y, z = from.z;
+		this.shoulder[which].set(from);
 
 		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
 		float upper = ELBOW, fore = FIST - ELBOW;
@@ -311,6 +312,35 @@ public final class BodyRig {
 			arms[i] = new Vec3[] {world(this.elbow[i], feet, bodyYaw, scale), world(end, feet, bodyYaw, scale)};
 		}
 		return arms;
+	}
+
+	/** Fists only, after {@link #apply}: both arms in the world, the main one first, each its shoulder, elbow and fist. */
+	public Vec3[][] arms(Vec3 feet, float bodyYaw, float scale) {
+		Vec3[][] arms = new Vec3[2][];
+		for (int i = 0; i < 2; i++) {
+			arms[i] = new Vec3[] {world(this.shoulder[i], feet, bodyYaw, scale), world(this.elbow[i], feet, bodyYaw, scale), world(this.fist[i], feet, bodyYaw, scale)};
+		}
+		return arms;
+	}
+
+	/** After {@link #apply}: the middle of the torso in the world, and of the head. */
+	public Vec3 torso(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.torso.transform(0, 6, 0, this.scratch).add(this.body.x, this.body.y, this.body.z), feet, bodyYaw, scale);
+	}
+
+	public Vec3 head(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.scratch.set(this.head.x, this.head.y - 4, this.head.z), feet, bodyYaw, scale);
+	}
+
+	/** After {@link #apply}: which ways across, along and through the torso lie in the world. */
+	public Vec3[] torsoAxes(float bodyYaw) {
+		Vec3[] axes = new Vec3[3];
+		for (int i = 0; i < 3; i++) {
+			Vector3f way = this.torso.getColumn(i, this.scratch);
+			way.set(-way.x, -way.y, way.z).rotateY((180.0F - bodyYaw) * Mth.DEG_TO_RAD);
+			axes[i] = new Vec3(way.x, way.y, way.z);
+		}
+		return axes;
 	}
 
 	/** A point of the model's in the world: flipped on x and y, lifted 1.501 blocks and turned, as the renderer does. */

@@ -5,6 +5,7 @@ import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.fight.Dodge;
+import com.jaymospowers.fight.Evade;
 import com.jaymospowers.power.zfighter.ZFighterCombo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
@@ -36,6 +37,7 @@ import org.jspecify.annotations.Nullable;
  * <li>Cancels are hard cuts, both ways (Andy, 2026-12-03: "dont try to blend it"). A dodge out of a swing has the whole body,
  * weapon arm and all, from its first frame; a blow thrown out of a dodge takes the body back the frame it starts.</li>
  * <li>The acrobatic's step is the Legends Core's evade ({@code CoreMotionPal}): the body is left to it.</li>
+ * <li>A boxer's evades are the fists' own poses, laid on the body with them ({@link SwingPose}); only the view is moved here.</li>
  * <li>Your own view in first person stays upright and keeps the weapon where the fight's clips have it ({@link SwingPose});
  * the view dips and leans with a step, and goes over with a roll ({@link #applyCamera}).</li>
  * </ul>
@@ -62,6 +64,8 @@ public final class EvadePose {
 	static final float DRAWN = 0.9375F, HIPS = (1.501F - 12.0F / 16.0F) * DRAWN;
 	/** First person: how far the view dips in a dash and a roll (blocks), and leans into a dash to the side (radians). */
 	static final float VIEW_DIP_DASH = 0.14F, VIEW_DIP_ROLL = 0.35F, VIEW_TILT = 0.06F;
+	/** First person, a boxer's evades: how far the view goes aside, down and back (blocks), and tilts (radians). */
+	static final float SLIP_SIDE = 0.22F, SLIP_DIP = 0.1F, SLIP_TILT = 0.07F, BOB_DIP = 0.48F, PULL_BACK = 0.18F;
 	/** The stretch of Rubber-folk and Verdants: the lean, longer, thinner, and the arms thrown up along it. */
 	static final float STRETCH_LEAN = 0.95F, STRETCH_LONGER = 0.7F, STRETCH_THINNER = 0.18F, STRETCH_ARMS = -2.9F;
 	/** A dash further round than this from ahead is the upright lunge (radians). */
@@ -82,14 +86,14 @@ public final class EvadePose {
 	 * way; {@code frame}: the keyed body ({@link EvadeKeys}); {@code body}: how much of it shows; {@code limbs}: the limbs';
 	 * {@code lunge}: the upright lunge's own, or null for a keyed one.
 	 */
-	public record Evade(int kind, float t, float share, float x, float z, float[] frame, float body, float limbs, boolean stretch, @Nullable Lunge lunge) {
+	public record Drawn(int kind, float t, float share, float x, float z, float[] frame, float body, float limbs, boolean stretch, @Nullable Lunge lunge) {
 	}
 
 	/** The upright lunge's: how far into its stance ({@code e}, 0 to 1), each leg's spread out to its side, and the body's tip to it (radians). */
 	public record Lunge(float e, float sideR, float sideL, float tip) {
 	}
 
-	public static final RenderStateDataKey<Evade> KEY = RenderStateDataKey.create(() -> "jaymospowers:evade");
+	public static final RenderStateDataKey<Drawn> KEY = RenderStateDataKey.create(() -> "jaymospowers:evade");
 
 	/** How one player's dodges run on into each other. */
 	private static final class Track {
@@ -125,7 +129,23 @@ public final class EvadePose {
 	private record Now(int kind, long start, float x, float z, boolean acrobatic) {
 	}
 
+	/** A boxer's evade {@code player} is in, how far into its lean (0 to 1), or null; a punch thrown out of it takes the body back at once. */
+	record Boxer(Evade evade, float lean) {
+	}
+
+	static @Nullable Boxer boxer(Player player, float partialTicks) {
+		Now now = any(player);
+		Evade evade = now == null || SwingAnim.swinging(player) ? null : Evade.of(now.kind());
+		return evade == null ? null : new Boxer(evade, evade.lean(player.level().getGameTime() + partialTicks - now.start()));
+	}
+
+	/** The dodge drawn here: not a boxer's evade ({@link #boxer}). */
 	private static @Nullable Now now(Player player) {
+		Now now = any(player);
+		return now == null || Evade.of(now.kind()) != null ? null : now;
+	}
+
+	private static @Nullable Now any(Player player) {
 		if (player.isPassenger() || player.isSwimming() || player.isFallFlying()) {
 			return null;
 		}
@@ -201,7 +221,7 @@ public final class EvadePose {
 		boolean stretch = now.kind() != Dodge.AIR && Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY));
 		float[] frame = new float[EvadeKeys.SLOTS];
 		if (stretch) {
-			state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, 1.0F, 1.0F, stretch, null));
+			state.setData(KEY, new Drawn(now.kind(), t, t / length, now.x(), now.z(), frame, 1.0F, 1.0F, stretch, null));
 			return;
 		}
 		Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
@@ -318,7 +338,7 @@ public final class EvadePose {
 			// the eyes stay on what they were on, as far as a neck turns; in a roll they go with it
 			state.yRot = roll ? state.yRot * (1.0F - limbs) : Mth.clamp(Mth.wrapDegrees(state.yRot - degrees), -75.0F, 75.0F);
 		}
-		state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false, lunge));
+		state.setData(KEY, new Drawn(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false, lunge));
 	}
 
 	/** How far into its stance the upright lunge is {@code share} of the way through (0 to 1): in fast, out slower. */
@@ -373,12 +393,12 @@ public final class EvadePose {
 
 	/** Whether a dodge has the whole body: other poses and Fresh Animations stand aside ({@code PoseTakeover}). */
 	public static boolean takesOver(AvatarRenderState state) {
-		Evade evade = state.getData(KEY);
+		Drawn evade = state.getData(KEY);
 		return evade != null && evade.body() > 0.5F;
 	}
 
 	/** How much of the weighty walk ({@code BodyWeight}) is kept under {@code evade} (0 to 1). */
-	public static float weightKept(Evade evade) {
+	public static float weightKept(Drawn evade) {
 		return evade.stretch() ? 1.0F - Mth.sin(Mth.PI * evade.share()) : 1.0F - evade.limbs();
 	}
 
@@ -386,7 +406,7 @@ public final class EvadePose {
 
 	/** From setupRotations, after the body has been turned to face its way ({@code bodyRot}, degrees). */
 	public static void rotate(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
-		Evade evade = state.getData(KEY);
+		Drawn evade = state.getData(KEY);
 		if (evade == null || CombatAnimCompat.firstPersonPass(state) || ownFirstPerson(state)) {
 			return;
 		}
@@ -422,7 +442,7 @@ public final class EvadePose {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		Evade evade = living.getData(KEY);
+		Drawn evade = living.getData(KEY);
 		if (evade == null) {
 			return;
 		}
@@ -480,7 +500,7 @@ public final class EvadePose {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		Evade evade = living.getData(KEY);
+		Drawn evade = living.getData(KEY);
 		if (evade == null || evade.stretch()) {
 			return;
 		}
@@ -507,10 +527,32 @@ public final class EvadePose {
 		return minecraft.player != null && state.id == minecraft.player.getId() && FirstPersonCompat.bodyShown();
 	}
 
+	/** Your view in a boxer's evade goes with the head: off to the side, down under, back, or a touch behind the shoulder. */
+	private static void boxerView(Boxer boxer, PoseStack poseStack) {
+		float e = boxer.lean();
+		switch (boxer.evade()) {
+			case SLIP_LEFT, SLIP_RIGHT -> {
+				float side = boxer.evade() == Evade.SLIP_RIGHT ? 1.0F : -1.0F;
+				poseStack.translate(-side * SLIP_SIDE * e, SLIP_DIP * e, 0.0F);
+				poseStack.rotate(new Quaternionf().rotateZ(SLIP_TILT * side * e));
+			}
+			case BOB -> poseStack.translate(0.0F, BOB_DIP * e, 0.0F);
+			case PULL -> poseStack.translate(0.0F, SLIP_DIP * e, -PULL_BACK * e);
+			case SHOULDER -> poseStack.translate(0.0F, SLIP_DIP * e, 0.0F);
+		}
+	}
+
 	/** First person, with the hurt bob (ScreenShakeMixin): the view dips and leans with a dash, and goes over with a roll. */
 	public static void applyCamera(PoseStack poseStack, float partialTicks) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Player player = minecraft.player;
+		if (player != null && minecraft.options.getCameraType().isFirstPerson() && any(player) != null) {
+			Boxer boxer = boxer(player, partialTicks);
+			if (boxer != null) {
+				boxerView(boxer, poseStack);
+				return;
+			}
+		}
 		Now now = player == null || !minecraft.options.getCameraType().isFirstPerson() ? null : now(player);
 		if (now == null || Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY)) && now.kind() != Dodge.AIR) {
 			return;

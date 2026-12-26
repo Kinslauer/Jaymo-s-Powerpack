@@ -264,7 +264,7 @@ public final class BodyWeight {
 		}
 		// a dodge doesn't drop the weight in one frame: it fades out as the dodge's pose comes on and back in as it lets go;
 		// every other pose of ours still has the whole body
-		com.jaymospowers.client.fight.EvadePose.Evade evade = avatar.getData(com.jaymospowers.client.fight.EvadePose.KEY);
+		com.jaymospowers.client.fight.EvadePose.Drawn evade = avatar.getData(com.jaymospowers.client.fight.EvadePose.KEY);
 		if (evade == null) {
 			return PoseTakeover.posedOtherwise(avatar) ? null : w;
 		}

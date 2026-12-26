@@ -13,6 +13,7 @@ import com.jaymospowers.client.water.DivePose;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Crawl;
 import com.jaymospowers.fight.Dodge;
+import com.jaymospowers.fight.Evade;
 import com.jaymospowers.fight.FightModules;
 import com.jaymospowers.freerun.LandingRoll;
 import com.jaymospowers.freerun.moves.Acrobatics;
@@ -37,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * keys point (back with none held) at once, and the server is told. Let go before {@link Dodge#ROLL_HOLD_TICKS} it's the
  * step; held, it goes on into the roll, once till you're upright; still held as the roll comes onto its feet, down into
  * prone. A press in the last {@link #BUFFER} ticks of the wait, or while a stroke is about to give way, is kept and goes as
- * it can. In the air in combat mode it's the dash, once a jump. Jump just after a backward step is the backflip.
+ * it can. A boxer's fists throw their style's own evade in place of the step ({@link Evade}). In the air in combat mode it's the dash, once a jump. Jump just after a backward step is the backflip.
  *
  * <p>The same key is also the zoom's with Sneak ({@link SneakZoom}), and in the air or in their own moments the dives', the
  * tricks', Chrono's and a felled body's roll back up, each asked in turn before the dodge.
@@ -246,11 +247,15 @@ public final class DodgeClient {
 			cooldown = Dodge.COOLDOWN;
 			return;
 		}
-		if (!Feathers.canSpend(player, Dodge.SHORT_COST)) {
+		// (Andy, 2026-12-18: "pressing alt wihtout a movement input should always do the quick backdodge ... hold should still roll as now")
+		Vec3 way = way(player, landing ? 1.0F : -1.0F), asked = way;
+		Evade evade = landing ? null : Evade.thrown(player, way);
+		if (!Feathers.canSpend(player, evade != null ? Evade.cost(player) : Dodge.SHORT_COST)) {
 			return;
 		}
-		// (Andy, 2026-12-18: "pressing alt wihtout a movement input should always do the quick backdodge ... hold should still roll as now")
-		Vec3 way = way(player, landing ? 1.0F : -1.0F);
+		if (evade != null) {
+			way = evade.way(player.getYRot());
+		}
 		double ahead = way.dot(Vec3.directionFromRotation(0.0F, player.getYRot()));
 		long now = player.level().getGameTime();
 		if (start == Long.MIN_VALUE || now - start >= Dodge.drawn(kind)) {
@@ -258,14 +263,14 @@ public final class DodgeClient {
 		}
 		player.setSprinting(false);
 		boolean carried = landing && Dodge.spiritCarries(player);
-		begin(player, landing && !carried ? Dodge.ROLL : Dodge.STEP, way, now);
-		cooldown = landing ? Dodge.COOLDOWN : Dodge.nextGap(player, RUN, now);
+		begin(player, evade != null ? evade.kind() : landing && !carried ? Dodge.ROLL : Dodge.STEP, way, now);
+		cooldown = evade != null ? Evade.COOLDOWN : landing ? Dodge.COOLDOWN : Dodge.nextGap(player, RUN, now);
 		holding = keyDown();
 		pulled = carried;
 		rolled |= landing;
-		stepping = !landing && Dodge.shortStep(player, ahead);
-		backStepAt = !landing && ahead < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
-		ClientPlayNetworking.send(new Dodge.Start((float) way.x, (float) way.z, landing));
+		stepping = evade == null && !landing && Dodge.shortStep(player, ahead);
+		backStepAt = evade == null && !landing && ahead < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
+		ClientPlayNetworking.send(new Dodge.Start((float) asked.x, (float) asked.z, landing));
 	}
 
 	/** Our dodge starts now, along {@code way}: a stroke and the guard are cut here, not when the server's word is back. */
@@ -310,8 +315,9 @@ public final class DodgeClient {
 			}
 			return;
 		}
-		if (kind == Dodge.STEP && holding && !stepping && !rolled && t >= Dodge.ROLL_HOLD_TICKS && player.onGround() && SwingAnim.yields(player)
-			&& Feathers.canSpend(player, Dodge.ROLL_COST - Dodge.STEP_COST)) {
+		Evade evade = Evade.of(kind);
+		if ((kind == Dodge.STEP || evade != null) && holding && !stepping && !rolled && t >= Dodge.ROLL_HOLD_TICKS && player.onGround() && SwingAnim.yields(player)
+			&& Feathers.canSpend(player, Dodge.ROLL_COST - (evade != null ? Evade.cost(player) : Dodge.STEP_COST))) {
 			boolean spirit = Dodge.spiritCarries(player);
 			begin(player, spirit ? Dodge.STEP : Dodge.ROLL, new Vec3(wayX, 0.0, wayZ), now);
 			rolled = true;
@@ -321,8 +327,12 @@ public final class DodgeClient {
 			backStepAt = Long.MIN_VALUE;
 			ClientPlayNetworking.send(new Dodge.Extend());
 			t = 0;
+			evade = null;
 		}
-		double[] speeds = kind == Dodge.ROLL ? Dodge.ROLL_SPEED : pulled ? Dodge.PULL_SPEED : Dodge.STEP_SPEED;
+		if (evade != null && SwingAnim.swinging(player)) {
+			return; // (a punch thrown out of it takes the body back)
+		}
+		double[] speeds = evade != null ? evade.speed : kind == Dodge.ROLL ? Dodge.ROLL_SPEED : pulled ? Dodge.PULL_SPEED : Dodge.STEP_SPEED;
 		if (t < speeds.length && (player.onGround() || t < 2)) {
 			// (across its way a little of your own motion is kept, so a wall still turns you along it)
 			double across = (motion.x * -wayZ + motion.z * wayX) * 0.3;

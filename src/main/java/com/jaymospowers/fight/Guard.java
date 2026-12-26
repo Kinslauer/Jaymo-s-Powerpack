@@ -681,6 +681,12 @@ public final class Guard {
 		return true;
 	}
 
+	/** Whether a blow is struck by hand, claw or weapon, and so has a line of its own. */
+	static boolean melee(DamageSource source) {
+		return source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING)
+			|| source.is(DamageTypes.SPEAR);
+	}
+
 	/** The line a blow that isn't the core's comes in along: a mob's limb, a fist from the eyes, an arrow's flight. */
 	private record Way(Vec3 from, Vec3 to, Vec3[] @Nullable [] limb, double gap) {
 		/** {@code source}'s way to {@code entity}, or null for one with no line of its own (a blast, a breath, a power's blow). */
@@ -694,8 +700,7 @@ public final class Guard {
 				way = way.normalize();
 				return new Way(arrow.position().subtract(way.scale(1.5)), arrow.position().add(way), null, ARROW_GAP);
 			}
-			if (!(direct instanceof LivingEntity foe) || direct != source.getEntity() || !(source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
-				|| source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.STING) || source.is(DamageTypes.SPEAR))) {
+			if (!(direct instanceof LivingEntity foe) || direct != source.getEntity() || !melee(source)) {
 				return null;
 			}
 			if (foe instanceof Player player) {

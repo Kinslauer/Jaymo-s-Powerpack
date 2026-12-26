@@ -56,19 +56,9 @@ public final class Strings {
 		};
 	}
 
-	/**
-	 * The fists' punch at {@code number} in the string: the off hand's first, then the main's, in turn whatever way it's
-	 * steered. Straight ones to begin with and going forward or back, hooks and uppercuts to the sides and after.
-	 */
-	private static int punch(int number, int direction) {
-		boolean steered = FightModules.STEERING && direction != NONE;
-		boolean round = number == FINISH || (steered ? direction == A || direction == D : number > 2);
-		return (round ? 2 : 0) + (number - 1) % 2;
-	}
-
 	static Move choose(LivingEntity body, Style style, int number, int direction) {
 		if (style == Style.FIST) {
-			return style.moves[punch(number, direction)];
+			return Fists.choose(body, number, direction);
 		}
 		int slot = place(number, direction);
 		int pick = body instanceof ServerPlayer player ? row(player, style, body.getMainHandItem()).get(slot) : NONE;

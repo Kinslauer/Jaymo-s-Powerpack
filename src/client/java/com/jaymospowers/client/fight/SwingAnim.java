@@ -75,6 +75,8 @@ public final class SwingAnim {
 	/** Drawn for your own eyes, in first person. */
 	boolean ownView;
 	private int guardAt, bashAt = Integer.MIN_VALUE / 2;
+	/** How far a boxer at rest has settled into their style's stance (0 to 1), and when that was last asked. */
+	private float settled, settledAt;
 
 	private SwingAnim(int tick, Style style) {
 		this.started = tick;
@@ -388,7 +390,7 @@ public final class SwingAnim {
 		}
 		int tail = switch (this.motion) {
 			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;
-			case RECOVERY_04 -> 4;
+			case RECOVERY_04, RECOVERY_05, RECOVERY_06 -> 4;
 			default -> 0;
 		};
 		if (this.movement != Motion.IDLE && tail > 0 && motionTime > clip.duration() - tail) {
@@ -400,6 +402,20 @@ public final class SwingAnim {
 		}
 		return finish(tick);
 	}
+
+	/**
+	 * How far {@code #pose} goes toward a boxing style's own stance at {@code tick}: all the way at rest, eased into over
+	 * {@link #SETTLE} ticks, and dropped as a punch or a guard starts.
+	 */
+	float settle(float tick) {
+		float since = Math.clamp(tick - this.settledAt, 0.0F, SETTLE);
+		this.settledAt = tick;
+		boolean rest = this.state == 0 && this.guard == null;
+		this.settled = Math.clamp(this.settled + (rest ? since / SETTLE : -since), 0.0F, 1.0F);
+		return this.settled * this.settled * (3.0F - 2.0F * this.settled);
+	}
+
+	private static final float SETTLE = 6.0F;
 
 	/** How far into (or out of) a guard the pose is at {@code tick}, 0 to 1. */
 	float guarding(float tick) {
