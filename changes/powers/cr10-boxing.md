@@ -6,3 +6,4 @@
 - Powers whose F is their own with empty hands keep it: Arsenal's stances, the web shield and its counter, time flow's counter.
 - Not in yet: the styles themselves, their evades, and kicks.
 - Switch: `guard` (with `fists`) in `config/jaymospowers/fight.properties`. Classes: `fight/Guard#lines`, `GuardStance`, `BodyRig#forearms`, `BoxingGear#blocked`; tests in `fight/BareGuardTests`.
+- Checked: all 335 Powers game tests, twice in a row, and the client compiles. The poses were drawn outside the game; nobody has played it yet.

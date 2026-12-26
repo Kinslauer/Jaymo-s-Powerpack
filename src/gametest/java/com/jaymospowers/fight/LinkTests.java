@@ -28,8 +28,8 @@ public final class LinkTests {
 		return post;
 	}
 
-	/** When the second stroke began (ticks from the first's start, -1: not within 60), and the first stroke it followed. */
-	private record Follow(int tick, Move first) {
+	/** When the second stroke began (ticks from the first's start, -1: not within 60), the first stroke it followed, and whether it struck the foe. */
+	private record Follow(int tick, Move first, boolean struck) {
 	}
 
 	/** Throws a stroke and follows it, clicking whenever {@code click} says. */
@@ -40,6 +40,7 @@ public final class LinkTests {
 		Swing swing = Swing.of(player);
 		Move first = swing.move; // (a string may open with a stroke other than the style's first)
 		int took = -1;
+		boolean struck = false;
 		for (int tick = 1; tick <= 60 && took < 0; tick++) {
 			run(helper, 1, player);
 			if (swing.beat == 2) {
@@ -49,7 +50,9 @@ public final class LinkTests {
 					// the linked blow hurts too, however soon after the first
 					float before = post.getHealth();
 					run(helper, swing.move.liveTo() + 1, player);
-					check(helper, post.getHealth() < before, "%s: the linked stroke hurts", style);
+					// (a first blow may have felled the foe or taken its head: then there's nobody up to strike)
+					struck = swing.struck.contains(post);
+					check(helper, !struck || post.getHealth() < before, "%s: the linked stroke hurts: %s of %s", style, post.getHealth(), before);
 				}
 			} else if (click.test(swing)) {
 				Swing.press(player);
@@ -59,17 +62,20 @@ public final class LinkTests {
 			post.discard();
 		}
 		done(helper, player);
-		return new Follow(took, first);
+		return new Follow(took, first, struck);
 	}
 
 	@GameTest
 	public void aClickAsTheBlowLandsLinksEveryWeapon(GameTestHelper helper) {
 		floor(helper);
+		int struck = 0;
 		for (Style style : Style.WEAPONS) {
 			Follow linked = second(helper, style, true, s -> s.landedAt >= 0 && s.pressedAt < 0);
+			struck += linked.struck ? 1 : 0;
 			check(helper, linked.tick > 0 && linked.tick <= linked.first.liveTo() + 2 && linked.tick < linked.first.duration(),
 				"%s links by tick %s, not its full %s: %s", style, linked.first.liveTo() + 2, linked.first.duration(), linked.tick);
 		}
+		check(helper, struck * 2 > Style.WEAPONS.size(), "most linked strokes find their foe: %s", struck);
 		helper.succeed();
 	}
 
