@@ -1,5 +1,6 @@
 package com.jaymospowers.client.fight;
 
+import com.jaymospowers.fight.GuardStance;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.fight.anim.BodyRig.Grip;
@@ -60,6 +61,13 @@ public final class SwingPose {
 		final boolean sprite;
 		/** Your own arms left out of the view (both would be before your eyes). */
 		boolean armless;
+		/** Shield arm side (-1 right, +1 left, 0 none), stance, bash progress, and whether drawn in own first-person view. */
+		int shieldSide;
+		@Nullable GuardStance shieldStance;
+		float shieldBash;
+		boolean ownView;
+		/** Whether the main hand holds a fighting weapon (otherwise leave main-hand item submission to vanilla). */
+		boolean mainWeapon = true;
 		boolean ready;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
@@ -89,15 +97,21 @@ public final class SwingPose {
 		}
 		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		anim.ownView = own;
-		float[] pose = anim.sample(player.tickCount + partialTicks, state.walkAnimationPos);
+		boolean shielding = anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.hand(player) != null;
+		if (own && shielding && com.jaymospowers.fight.Shields.vanillaLook(com.jaymospowers.fight.Shields.held(player))) {
+			// Vanilla & tower shields keep vanilla's first-person look via FirstPersonModelMountedHandsMixin + ShieldFirstPersonMixin.
+			return;
+		}
+		float tick = player.tickCount + partialTicks;
+		float[] pose = anim.sample(tick, state.walkAnimationPos);
 		if (pose == null) {
 			return;
 		}
 		pose = pose.clone();
 		boolean armless = false;
-		if (own) {
+		if (own && !shielding) {
 			// your own hands carried a little higher, so the blade's path crosses the view
-			float guard = anim.guarding(player.tickCount + partialTicks);
+			float guard = anim.guarding(tick);
 			armless = guard > 0.4F && anim.guard != null && GuardView.armless(anim.guard, anim.style.grip);
 			float[] held = guard > 0.0F ? pose.clone() : pose;
 			if (guard < 1.0F) {
@@ -112,6 +126,17 @@ public final class SwingPose {
 		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
 		Posed posed = new Posed(pose, hand, slim, state.yRot, state.xRot, anim.style.grip, !player.getOffhandItem().isEmpty(), Greatsword.is(stack));
 		posed.armless = armless;
+		posed.ownView = own;
+		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
+		if (shielding) {
+			net.minecraft.world.InteractionHand sh = com.jaymospowers.fight.Shields.hand(player);
+			if (sh != null) {
+				HumanoidArm shieldArm = sh == net.minecraft.world.InteractionHand.MAIN_HAND ? state.mainArm : state.mainArm.getOpposite();
+				posed.shieldSide = shieldArm == HumanoidArm.RIGHT ? -1 : 1;
+				posed.shieldStance = anim.guard;
+				posed.shieldBash = anim.bashProgress(tick);
+			}
+		}
 		if (posed.sprite) {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, stack, ItemDisplayContext.NONE, player);
 		}
@@ -176,6 +201,9 @@ public final class SwingPose {
 		read(leftLeg, rig.leftLeg);
 		rig.apply(posed.pose, posed.hand, posed.headYaw, posed.headPitch, state.walkAnimationSpeed, !state.isPassenger && state.pose != Pose.FALL_FLYING,
 			state.isCrouching, state.isPassenger, posed.slim, posed.hold, posed.offFree);
+		if (posed.shieldSide != 0 && posed.shieldStance != null) {
+			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
+		}
 		write(rig.head, head);
 		write(rig.body, body);
 		write(rig.rightArm, rightArm);
@@ -209,7 +237,7 @@ public final class SwingPose {
 			return false;
 		}
 		Posed posed = state.getData(KEY);
-		if (posed == null || !posed.ready || (posed.sprite ? posed.blade : item).isEmpty()) {
+		if (posed == null || !posed.ready || !posed.mainWeapon || (posed.sprite ? posed.blade : item).isEmpty()) {
 			return false;
 		}
 		BodyRig rig = posed.rig;

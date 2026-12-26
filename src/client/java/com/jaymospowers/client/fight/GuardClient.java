@@ -5,6 +5,7 @@ import com.jaymospowers.client.ScreenShake;
 import com.jaymospowers.fight.FightModules;
 import com.jaymospowers.fight.Guard;
 import com.jaymospowers.fight.GuardStance;
+import com.jaymospowers.fight.Shields;
 import com.jaymospowers.fight.Style;
 import com.jaymospowers.fight.Swing;
 import com.jaymospowers.gear.shield.NetheriteShield;
@@ -16,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +45,8 @@ public final class GuardClient {
 	 */
 	static final int STEP_COOLDOWN = 6, FORM_AFTER = 10, FRESH_SCROLL = 4;
 
-	private static boolean held, clicked;
+	private static boolean held, clicked, shielding;
+	private static @Nullable InteractionHand shieldHand;
 	private static GuardStance stance = GuardStance.MIDDLE;
 	private static double wheel;
 	private static int now, steppedAt = -1000, notchedAt = -1000;
@@ -57,7 +60,8 @@ public final class GuardClient {
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(GuardClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			held = clicked = false;
+			held = clicked = shielding = false;
+			shieldHand = null;
 			MobSwingPose.clear();
 		});
 		ClientPlayNetworking.registerGlobalReceiver(Guard.State.TYPE, (payload, context) -> {
@@ -82,6 +86,39 @@ public final class GuardClient {
 		return held;
 	}
 
+	/** Whether you are holding up a shield on the new core. */
+	public static boolean shielding() {
+		return held && shielding;
+	}
+
+	/** Which hand holds the raised shield, or null. */
+	public static @Nullable InteractionHand shieldHand() {
+		return held && shielding ? shieldHand : null;
+	}
+
+	/** Whether you are raising a vanilla or tower shield that keeps its vanilla first-person look. */
+	public static boolean vanillaShieldUp() {
+		if (!held || !shielding || shieldHand == null) {
+			return false;
+		}
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && Shields.vanillaLook(player.getItemInHand(shieldHand));
+	}
+
+	/** Whether a left click now should send a shield bash. */
+	static boolean bashClaim(Minecraft client) {
+		return held && shielding && FightModules.shieldBashOn() && client.player != null && client.gui.screen() == null && !client.player.isSpectator();
+	}
+
+	private static @Nullable InteractionHand shield(Minecraft client) {
+		if (!FightModules.shieldsOn()) {
+			return null;
+		}
+		LocalPlayer player = client.player;
+		return player != null && player.isAlive() && client.gui.screen() == null && !player.isSpectator() && !player.isUsingItem()
+			? Shields.hand(player) : null;
+	}
+
 	private static @Nullable Style style(Minecraft client) {
 		LocalPlayer player = client.player;
 		return player != null && player.isAlive() && client.gui.screen() == null && FightModeClient.active() && !player.isSpectator() && !player.isUsingItem()
@@ -90,15 +127,20 @@ public final class GuardClient {
 
 	private static void tick(Minecraft client) {
 		now++;
-		Style style = style(client);
+		InteractionHand sh = shield(client);
+		Style style = sh == null ? style(client) : null;
 		if (!client.options.keyUse.isDown()) {
 			clicked = false;
 		}
-		boolean want = style != null && (clicked || GuardKeyClient.down());
-		if (want == held && (!held || stance.fits(style))) {
+		boolean want = (sh != null || style != null) && (clicked || GuardKeyClient.down());
+		boolean wantShield = want && sh != null;
+		if (want == held && wantShield == shielding && (!wantShield || sh == shieldHand)
+			&& (!held || (wantShield ? Shields.fits(stance) : style != null && stance.fits(style)))) {
 			return;
 		}
 		held = want;
+		shielding = wantShield;
+		shieldHand = wantShield ? sh : null;
 		stance = GuardStance.MIDDLE;
 		wheel = 0.0;
 		steppedAt = now - STEP_COOLDOWN;
@@ -111,15 +153,30 @@ public final class GuardClient {
 		}
 		ClientPlayNetworking.send(new Guard.Hold(held, (byte) stance.ordinal()));
 		// drawn at once, not a round trip later; the server's word on it follows
-		SwingAnim.predictGuard(client.player, held ? stance : null);
+		SwingAnim.predictGuard(client.player, held ? stance : null, shielding);
 	}
 
-	/** A right click: true if it raises the guard (and nothing else is done with it). */
+	/** A right click: true if it raises the guard or shield (and nothing else is done with it). */
 	static boolean use(Minecraft client) {
-		if (!FightModules.GUARD || style(client) == null || client.player.isShiftKeyDown()) {
+		if (!FightModules.GUARD || client.player == null || client.player.isShiftKeyDown()) {
 			return false;
 		}
 		LocalPlayer player = client.player;
+		InteractionHand sh = shield(client);
+		if (sh != null) {
+			if (clicked) {
+				return true;
+			}
+			ItemUseAnimation mainUse = player.getMainHandItem().getUseAnimation();
+			if (sh == InteractionHand.OFF_HAND && mainUse != ItemUseAnimation.NONE && mainUse != ItemUseAnimation.BLOCK || busy(client, client.hitResult)) {
+				return false;
+			}
+			clicked = true;
+			return true;
+		}
+		if (style(client) == null) {
+			return false;
+		}
 		if (clicked) {
 			return true;
 		}
@@ -152,8 +209,12 @@ public final class GuardClient {
 	/** The wheel turned: true if your raised guard took it. */
 	public static boolean scroll(double amount) {
 		Minecraft client = Minecraft.getInstance();
-		Style style = held && amount != 0.0 ? style(client) : null;
-		if (style == null || JaymosPowersClient.modeKey().isDown()) {
+		if (!held || amount == 0.0 || JaymosPowersClient.modeKey().isDown()) {
+			return false;
+		}
+		boolean shieldUp = shielding && shield(client) != null;
+		Style style = shieldUp ? null : style(client);
+		if (!shieldUp && style == null) {
 			return false;
 		}
 		boolean fresh = now - notchedAt > FRESH_SCROLL;
@@ -162,7 +223,7 @@ public final class GuardClient {
 		if (Math.abs(wheel) < 1.0 || now - steppedAt < STEP_COOLDOWN) {
 			return true;
 		}
-		GuardStance next = next(style, stance, wheel > 0.0 ? 1 : -1);
+		GuardStance next = shieldUp ? nextShield(stance, wheel > 0.0 ? 1 : -1) : next(style, stance, wheel > 0.0 ? 1 : -1);
 		wheel = 0.0;
 		if (next == null || (next == GuardStance.LONG || next == GuardStance.HANGING) && !fresh && now - steppedAt < FORM_AFTER) {
 			return true;
@@ -172,6 +233,12 @@ public final class GuardClient {
 		send(client);
 		client.gui.hud.setOverlayMessage(Component.translatable("message.jaymospowers.guard_stance." + stance.id()).withStyle(ChatFormatting.GOLD), false);
 		return true;
+	}
+
+	private static @Nullable GuardStance nextShield(GuardStance from, int way) {
+		int i = from.ordinal() + way;
+		GuardStance[] all = GuardStance.values();
+		return i >= 0 && i < all.length && Shields.fits(all[i]) ? all[i] : null;
 	}
 
 	private static @Nullable GuardStance next(Style style, GuardStance from, int way) {
