@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:50). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**9 problems.**
+**10 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -14,9 +14,13 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/talk-hails-quieter-draft|talk-hails-quieter-draft]]: `status: waiting-on-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
+## Agent notes whose task is done
+
+- [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]]: still `in-review`, but its task `cleave-port` is in Inbox/Done/.
+
 ## Questions waiting on Andy
 
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-12-19: 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]]: blocked since 2026-12-20: 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-12-02: 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Tasks for nobody
