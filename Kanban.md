@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:31). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 23:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -35,17 +35,17 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
+- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
-- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 
 
 ## Done
 
 **Complete**
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
-- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
+- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 - [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
 - [x] [[Inbox/Done/cleave-port|cleave-port]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
