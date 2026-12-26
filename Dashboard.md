@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
+- [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4179 the urge, and the other one of you (Powers, Kingdoms, 2026-12-26)
 - [ ] #4178 waking in the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4177 the Wroth's holds (Powers, Kingdoms, 2026-12-26)
@@ -86,9 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4098 Polestar: Pin and Ride (Powers, 2026-12-24)
 - [ ] #4097 Win over a beaten champion (Kingdoms, 2026-12-24)
 - [ ] #4096 The Druid's beast swarm (Kingdoms, 2026-12-24)
-- [ ] #4095 The ape's last stand, and wild apes in the Verdant World (Powers, Kingdoms, 2026-12-24)
-- [ ] #4093 Rubber-folk: slingshot and parachute (Powers, 2026-12-24)
-- …and 1666 older ones.
+- …and 1668 older ones.
 
 ## Health
 
