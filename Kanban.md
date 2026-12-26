@@ -38,6 +38,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
 - [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
 - [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]

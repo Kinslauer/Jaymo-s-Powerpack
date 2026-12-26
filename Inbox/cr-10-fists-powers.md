@@ -9,7 +9,7 @@ pr:
 
 # cr-10: fists, boxing and the powers' melee
 
-**Order:** step 10 of the combat rebuild. ON HOLD till cr-9 merges.
+**Order:** step 10 of the combat rebuild. cr-9 merged (#4237); on hold till Andy has play-tested its shields or says go.
 
 Read `Picklists/CombatRebuild-Plan.md` first.
 
