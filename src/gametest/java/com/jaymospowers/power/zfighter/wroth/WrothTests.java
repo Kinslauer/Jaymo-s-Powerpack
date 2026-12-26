@@ -1,14 +1,23 @@
 package com.jaymospowers.power.zfighter.wroth;
 
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.Vec3;
 
 /** The Wroth: what burning does to things, and who goes for whom. (Its dimension isn't on this server.) */
 public final class WrothTests {
@@ -224,6 +233,54 @@ public final class WrothTests {
 		check(helper, WrothHunted.known(WrothHunted.PRICE, 0) == WrothHunted.Known.REALMS, "then the realms should");
 		check(helper, WrothHunted.known(WrothHunted.HEROES, 0) == WrothHunted.Known.HEROES, "then the heroes and the Patrol");
 		check(helper, WrothHunted.known(0.0F, 1) == WrothHunted.Known.FARWATCH, "a world destroyed should bring the Farwatch, whatever else you've done");
+		helper.succeed();
+	}
+
+	private static ServerPlayer visitor(final GameTestHelper helper) {
+		final UUID id = UUID.randomUUID();
+		return FakePlayer.get(helper.getLevel(), new GameProfile(id, "visit" + id.toString().substring(0, 8)));
+	}
+
+	private static void sleepsInTheWroth(final ServerPlayer player) {
+		player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(Wroth.LEVEL, new BlockPos(0, 64, 0), 0.0F, 0.0F), true), false);
+	}
+
+	@GameTest
+	public void aVisitorKeepsTheirWayHome(final GameTestHelper helper) {
+		check(helper, Wroth.WORMHOLE_HOME.copyOnDeath(), "the way home should last through a death");
+		final ServerPlayer player = visitor(helper);
+		check(helper, !Wroth.stays(player) || player.isCreative(), "nobody stays without a reason to");
+		player.setAttached(Wroth.WORMHOLE_HOME, Vec3.ZERO);
+		check(helper, Wroth.stays(player), "a visitor with a way home should stay");
+		sleepsInTheWroth(player);
+		Wroth.visited(player);
+		check(helper, !player.hasAttached(Wroth.WORMHOLE_HOME) && player.getRespawnConfig() == null, "home again, neither the way back nor a bed there should be left");
+		// whoever is from there keeps their bed
+		player.setAttached(Wroth.OF_IT, true);
+		player.setAttached(Wroth.WORMHOLE_HOME, Vec3.ZERO);
+		sleepsInTheWroth(player);
+		Wroth.visited(player);
+		check(helper, !player.hasAttached(Wroth.WORMHOLE_HOME) && player.getRespawnConfig() != null, "one of its own should still wake there");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theWayHomeIsDry(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos lake = new BlockPos(5000, 100, 5000);
+		level.getChunk(lake);
+		// a lone lava lake in the air, too wide to step off
+		for (final BlockPos at : BlockPos.betweenClosed(lake.offset(-5, 0, -5), lake.offset(5, 0, 5))) {
+			level.setBlock(at, Blocks.LAVA.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		final Vec3 far = Wroth.homeGround(level, Vec3.atBottomCenterOf(lake.above()));
+		level.setBlock(lake.offset(3, 0, 0), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+		final Vec3 near = Wroth.homeGround(level, Vec3.atBottomCenterOf(lake.above()));
+		for (final BlockPos at : BlockPos.betweenClosed(lake.offset(-5, 0, -5), lake.offset(5, 0, 5))) {
+			level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		check(helper, far.distanceTo(Vec3.atBottomCenterOf(lake)) > 100.0, "with only lava there it should be where the world begins, not %s", far);
+		check(helper, near.equals(Vec3.atBottomCenterOf(lake.offset(3, 1, 0))), "the stone in the lake should be the place, not %s", near);
 		helper.succeed();
 	}
 }

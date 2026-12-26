@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.wroth;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.mixin.MobGoalsAccessor;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.mojang.serialization.Codec;
@@ -11,6 +12,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -21,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -59,9 +62,9 @@ public final class Wroth {
 	/** On a player who's from there (the Vile soul's start) or was put there by an operator: they aren't thrown out of it. */
 	public static final AttachmentType<Boolean> OF_IT = AttachmentRegistry.create(JaymosPowers.id("wroth_of_it"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
-	/** A visiting runner's way home. Separate from being native and from the Future's return point. */
+	/** A visiting runner's way home, kept through a death there. Separate from being native and from the Future's return point. */
 	public static final AttachmentType<Vec3> WORMHOLE_HOME = AttachmentRegistry.create(JaymosPowers.id("wroth_wormhole_home"),
-		b -> b.persistent(Vec3.CODEC));
+		b -> b.persistent(Vec3.CODEC).copyOnDeath());
 
 	/** On everyone of its holds ({@code WrothHolds}): they do their own fighting. */
 	public static final String FOLK = "jaymospowers_wroth_folk";
@@ -79,8 +82,14 @@ public final class Wroth {
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register(WrothLand::onLoad);
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> {
-			if (to.dimension() == Level.OVERWORLD && player.hasAttached(WORMHOLE_HOME)) {
-				player.removeAttached(WORMHOLE_HOME);
+			if (to.dimension() == Level.OVERWORLD) {
+				visited(player);
+			}
+		});
+		// (waking somewhere else after a death isn't always a change of level)
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
+			if (now.level().dimension() != LEVEL) {
+				visited(now);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
@@ -137,6 +146,31 @@ public final class Wroth {
 			int y = level.getChunkSource().getGenerator().getBaseHeight(middle.getX(), middle.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
 			return Math.max(y, level.getSeaLevel());
 		});
+	}
+
+	/** A visiting runner's visit is over: the way home is used up, and a bed there no longer calls them back. */
+	static void visited(ServerPlayer player) {
+		if (player.removeAttached(WORMHOLE_HOME) != null && !player.getAttachedOrElse(OF_IT, false)) {
+			forgetBed(player);
+		}
+	}
+
+	/** {@code player} no longer wakes in the Wroth: whoever can't stay would only be thrown out again each time. */
+	public static void forgetBed(ServerPlayer player) {
+		ServerPlayer.RespawnConfig bed = player.getRespawnConfig();
+		if (bed != null && bed.respawnData().dimension() == LEVEL) {
+			player.setRespawnPosition(null, false);
+		}
+	}
+
+	/** Dry ground to come home to, at {@code left} or near it; where the world begins if there's only lava or the void there. */
+	public static Vec3 homeGround(ServerLevel home, Vec3 left) {
+		BlockPos spot = Mortality.safe(home, BlockPos.containing(left));
+		if (home.getFluidState(spot).is(FluidTags.LAVA) || home.getFluidState(spot.below()).is(FluidTags.LAVA)
+			|| home.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ()) <= home.getMinY()) {
+			spot = Mortality.safe(home, home.getRespawnData().pos());
+		}
+		return Vec3.atBottomCenterOf(spot);
 	}
 
 	/** Whether {@code player} stays there whatever hangs in our sky. */

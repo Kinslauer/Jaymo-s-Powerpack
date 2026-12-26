@@ -47,6 +47,7 @@ import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -78,6 +79,8 @@ public final class ChronoWormhole {
 	static final double AHEAD = 14.0, MIN_AHEAD = 5.0, ENTER = 2.0, HEIGHT = 1.2;
 	/** The wait after one opens or fails before the next can build (ticks), and after a failed leap. */
 	static final int COOLDOWN = 400, FAILED_WAIT = 200;
+	/** How often a visitor to the Wroth is looked at, in case they lost the power there (ticks). */
+	static final int STRANDED_EVERY = 20;
 	/** Runners this close (blocks) and sprinting come too. */
 	static final double FOLLOW_RADIUS = 8.0;
 	/** The wormhole film's length (ticks), and the arrival's own wait before the timer finishes it regardless. */
@@ -170,6 +173,8 @@ public final class ChronoWormhole {
 	/** A runner's build-up to a wormhole, the hole once open, and when the next can open. */
 	private static final class Run {
 		int flat;
+		/** The last solid ground under them: the way back leads here, not onto lava or water they were running over. */
+		@Nullable MarkAt footing;
 		@Nullable Hole hole;
 		long readyAt;
 	}
@@ -281,6 +286,10 @@ public final class ChronoWormhole {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
 			Run run = RUNS.get(id);
+			if (now % STRANDED_EVERY == 0 && stranded(player)) {
+				goHome(server, player);
+				continue;
+			}
 			boolean blur = player.getAttached(ChronoMomentum.BLUR) != null;
 			if (run == null && !blur || MEMBERS.containsKey(id)) {
 				continue;
@@ -297,6 +306,12 @@ public final class ChronoWormhole {
 			if (run == null) {
 				run = new Run();
 				RUNS.put(id, run);
+			}
+			if (player.onGround()) {
+				BlockState under = player.level().getBlockState(player.getOnPos());
+				if (!under.isAir() && under.getFluidState().isEmpty()) {
+					run.footing = new MarkAt(player.level().dimension(), player.blockPosition());
+				}
 			}
 			if (run.hole != null) {
 				Hole hole = run.hole;
@@ -335,9 +350,33 @@ public final class ChronoWormhole {
 		}
 	}
 
-	/** The air ahead of {@code player} tears open. */
+	/** Whether {@code player} is in the Wroth with a way home saved. */
 	private static boolean returning(ServerPlayer player) {
 		return player.level().dimension() == Wroth.LEVEL && player.hasAttached(Wroth.WORMHOLE_HOME);
+	}
+
+	/** A visitor who lost the power there can't open the way home themselves any more. */
+	private static boolean stranded(ServerPlayer player) {
+		return returning(player) && player.isAlive() && !player.isSpectator() && !Powers.has(player, ChronoPower.INSTANCE)
+			&& !player.getAttachedOrElse(Wroth.OF_IT, false);
+	}
+
+	/** Back to dry ground where {@code runner} left the Overworld. False if they didn't go. */
+	private static boolean goHome(MinecraftServer server, ServerPlayer runner) {
+		Vec3 left = runner.getAttached(Wroth.WORMHOLE_HOME);
+		if (left == null) {
+			return false;
+		}
+		if (runner.isPassenger()) {
+			runner.stopRiding();
+		}
+		Vec3 home = Wroth.homeGround(server.overworld(), left);
+		if (!runner.teleportTo(server.overworld(), home.x, home.y, home.z, Set.of(), runner.getYRot(), runner.getXRot(), true)) {
+			return false;
+		}
+		runner.resetFallDistance();
+		MagicFx.blast(runner.level(), runner.position().add(0, 1, 0), 1.6F, GOLD);
+		return true;
 	}
 
 	/** Lock the fork when the opening appears. A marked run always keeps its destination. */
@@ -349,6 +388,7 @@ public final class ChronoWormhole {
 		return FATE_FUTURE;
 	}
 
+	/** The air ahead of {@code player} tears open. */
 	private static void open(ServerPlayer player, Run run, long now) {
 		ServerLevel level = player.level();
 		Vec3 look = player.getLookAngle().horizontal();
@@ -392,9 +432,8 @@ public final class ChronoWormhole {
 		ServerLevel level = leader.level();
 		MarkAt mark = markHere(leader);
 		int fate = hole.crossing();
-		if (fate == FATE_MARKED && mark == null) return;
-		if (fate == FATE_FUTURE && !Future.allowed(leader)) {
-			// told why (as Sneak + B tells it); the hole closes
+		if (fate == FATE_MARKED && mark == null || fate == FATE_FUTURE && !Future.allowed(leader)) {
+			// the mark was cleared, or the future refuses (told why, as Sneak + B tells it): the hole closes
 			sendOpen(leader, level, hole, 0);
 			run.hole = null;
 			run.flat = 0;
@@ -409,7 +448,10 @@ public final class ChronoWormhole {
 		trip.leader = leader.getUUID();
 		trip.fate = fate;
 		trip.mark = mark;
-		if (fate == FATE_WROTH) trip.departure = leader.position();
+		if (fate == FATE_WROTH) {
+			trip.departure = run.footing != null && run.footing.dim().equals(level.dimension())
+				? Vec3.atBottomCenterOf(run.footing.pos()) : leader.position();
+		}
 		trip.start = now;
 		trip.due = now + FILM_TICKS + FINISH_GRACE;
 		trip.going.add(leader.getUUID());
@@ -480,9 +522,10 @@ public final class ChronoWormhole {
 	private static void cross(MinecraftServer server, ServerPlayer runner, Trip trip) {
 		if (!Powers.has(runner, ChronoPower.INSTANCE)) return;
 		if (trip.fate == FATE_HOME) {
-			Vec3 home = runner.getAttached(Wroth.WORMHOLE_HOME);
-			if (home == null || !returning(runner)) return;
-			if (!runner.teleportTo(server.overworld(), home.x, home.y, home.z, Set.of(), runner.getYRot(), runner.getXRot(), true)) return;
+			if (returning(runner)) {
+				goHome(server, runner);
+			}
+			return;
 		} else {
 			ServerLevel there = Wroth.level(server);
 			if (there == null || trip.departure == null || runner.level() != server.overworld() || !Future.mayLeap(runner)) return;

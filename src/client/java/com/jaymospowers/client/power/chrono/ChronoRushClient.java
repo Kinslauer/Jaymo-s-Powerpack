@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.chrono;
 
 import com.jaymospowers.client.LowEndMode;
+import com.jaymospowers.client.fight.SwingPose;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.chrono.ChronoRush;
 import com.jaymospowers.power.chrono.ChronoRush.Action;
@@ -177,6 +178,8 @@ final class ChronoRushClient {
 		state.bodyRot = yaw;
 		state.yRot = state.xRot = 0.0F;
 		state.setData(ChronoFlowPose.KEY, null);
+		// (the weapon's stance is laid last, and would draw the runner's own blade over what the copy carries)
+		state.setData(SwingPose.KEY, null);
 		float run = rush.foe == null ? 1.0F : 1.0F - travel;
 		boolean right = state.mainArm == HumanoidArm.RIGHT;
 		if (!rush.weapon.isEmpty()) {
