@@ -297,8 +297,6 @@ public final class OutlawLords {
 			}
 			return;
 		}
-		// (his next fight begins its own count)
-		SWAPS.remove(lord.getUUID());
 		Facing facing = FACING.get(lord.getUUID());
 		if (facing == null) {
 			if ((now + lord.getId()) % LOOK_EVERY != 0) {
@@ -311,6 +309,8 @@ public final class OutlawLords {
 				BossBars.hunting(lord, came);
 				Speech.say(level, lord, Component.translatable("speech.jaymoskingdoms.outlaw_lord.meet." + level.getRandom().nextInt(LINES)), Speech.RED, WATCH);
 			} else {
+				// (left alone: his next fight begins its own count)
+				SWAPS.remove(lord.getUUID());
 				if (lord.getHealth() >= lord.getMaxHealth()) {
 					RAGED.remove(lord.getUUID());
 				}
