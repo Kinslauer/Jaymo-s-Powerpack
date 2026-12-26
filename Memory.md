@@ -1673,3 +1673,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 ck-5-places: The status changed from blocked to claimed.
 - 2026-12-25 ck-5-places: No other facts were added to the report.
 - 2026-12-25 ck-5-places: The task remains otherwise unchanged.
+- 2026-12-25 ck-4-land-blocks-animals: Five new Mohknee wilds and twenty-seven converted natural features were added.
+- 2026-12-25 ck-4-land-blocks-animals: The Great Bear with cubs and the Blossom Charger warhorse breed were included.
+- 2026-12-25 ck-4-land-blocks-animals: The build compiles cleanly but remains unplayed in-game.
+- 2026-12-25 ck-5-places: Converted 36 Mohknee structures including clan forts, a high castle, war camps, and ruined cemeteries to Java .nbt.
+- 2026-12-25 ck-5-places: Added Blossom markets, wells, animal pens, decors, and clan cemeteries beside Blossom villages.
+- 2026-12-25 ck-5-places: PR #4166 is open and passes checks, though it has not yet been played in-game.
+- 2026-12-25 ck-3-clans-ranks: The status changed from claimed to in-review.
+- 2026-12-25 ck-3-clans-ranks: No other facts were added to the note.
