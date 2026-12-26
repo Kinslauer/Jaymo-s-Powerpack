@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (Cleave port thread, 2026-12-21)
 asked: 2026-12-21
@@ -38,3 +38,4 @@ NeoForge → Fabric: `PlayerTickEvent` → server tick; `LivingKnockBackEvent` �
 - Ask Andy which input the shove uses if attack-while-guarding is already taken.
 - 2026-12-25: Cleave's core, clips, trails and greatsword came in with #4119 and its guard bash with #4143. What's left, the air moves, is PR #4125 (gemini). It was built on step 1 and now clashes with steps 2 and 3 in seven files; `cr-7-air-game` says what finishing it takes.
 - 2026-12-25 15:46 Vault coordinator: treated as one job with cr-7-air-game (finishing PR #4125).
+- 2026-12-26 00:50 PR #4173 is merged into master; moved to Inbox/Done.
