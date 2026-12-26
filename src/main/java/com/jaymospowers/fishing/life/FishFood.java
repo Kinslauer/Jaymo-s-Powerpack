@@ -146,7 +146,7 @@ public final class FishFood {
 	}
 
 	/** One nip at {@code item}: the last of enough of them takes one from the stack. */
-	static void nip(ServerLevel level, ItemEntity item) {
+	static void nip(ServerLevel level, Mob fish, ItemEntity item) {
 		ItemStack stack = item.getItem();
 		Tackle.Cat cat = cat(stack);
 		int needs = cat == Tackle.Cat.WORM ? NIPS_WORM : cat == Tackle.Cat.PLANT && !stack.has(net.minecraft.core.component.DataComponents.FOOD)
@@ -161,6 +161,7 @@ public final class FishFood {
 			item.setItem(stack.copyWithCount(stack.getCount() - 1));
 		}
 		fed(level, item.position());
+		FedSpots.fed(level, fish, item.blockPosition());
 	}
 
 	private static void fed(ServerLevel level, Vec3 at) {

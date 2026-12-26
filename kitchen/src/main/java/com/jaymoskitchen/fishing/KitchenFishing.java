@@ -14,7 +14,7 @@ import com.jaymoskitchen.freerun.KitchenFreerun;
  */
 public final class KitchenFishing {
 	/** Classes whose static attachment types must exist before the first world loads (so saved ones are read back). */
-	private static final String[] HOLDERS = {"fishing.FishingReal", "fishing.LureDepth", "fishing.SalmonRun"};
+	private static final String[] HOLDERS = {"fishing.FishingReal", "fishing.LureDepth", "fishing.SalmonRun", "fishing.life.FedSpots"};
 
 	private KitchenFishing() {
 	}
