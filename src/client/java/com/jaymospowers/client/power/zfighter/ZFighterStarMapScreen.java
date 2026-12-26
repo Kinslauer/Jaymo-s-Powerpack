@@ -238,11 +238,8 @@ public class ZFighterStarMapScreen extends Screen {
 		if (index != ZFighterSpace.HOME_INDEX && isHere(player, index)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.you_are_here");
 		}
-		if (needsStage(player) && !player.isCreative() && this.stages < 1) {
-			return Component.translatable("screen.jaymospowers.zfighter_space.no_stage");
-		}
 		int cost = cost(player, index);
-		if (this.fuel < cost) {
+		if (this.fuel < cost && !(spareLift(player) && this.stages > 0)) {
 			return Component.translatable("screen.jaymospowers.zfighter_space.short", cost - this.fuel);
 		}
 		if (tooCoarse(player, index)) {
@@ -256,8 +253,8 @@ public class ZFighterStarMapScreen extends Screen {
 		return !player.isCreative() && this.grade < PodFuel.needed(index);
 	}
 
-	/** Lifting off from a far world takes a return stage. */
-	private boolean needsStage(LocalPlayer player) {
+	/** Whether a return stage would lift the pod off this world with a dry tank. */
+	private boolean spareLift(LocalPlayer player) {
 		return ZFighterSpace.needsStage(player.level().dimension());
 	}
 
@@ -461,12 +458,12 @@ public class ZFighterStarMapScreen extends Screen {
 			ty += 10;
 		}
 		if (index != ZFighterSpace.HOME_INDEX && !here && !dark && index < this.back.size()) {
-			// what it takes to lift off again from there: fuel for the way home, and a return stage
+			// what it takes to lift off again from there: fuel, or a return stage
 			int home = player.isCreative() ? 0 : this.back.get(index);
 			int need = cost(player, index) + home;
 			boolean shortFuel = this.maxFuel < need;
-			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.back", home, player.isCreative() ? 0 : 1, this.stages),
-				x + 2, ty, w - 6, !player.isCreative() && (this.stages < 1 || this.fuel < need) ? RED : UiStyle.DIM);
+			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.back", home, this.stages),
+				x + 2, ty, w - 6, !player.isCreative() && this.stages < 1 && this.fuel < need ? RED : UiStyle.DIM);
 			ty += 10;
 			if (shortFuel) {
 				UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.back_tank", need), x + 2, ty, w - 6, RED);

@@ -8,7 +8,10 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.IntFunction;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,18 +23,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The crossing between two worlds, flown by hand through deep space itself ({@link SpaceFlight#DEEP_SPACE}; Patch 9, track B:
+ * Flying a pod by hand through deep space itself ({@link SpaceFlight#DEEP_SPACE}; Patch 9, track B:
  * tr_cockpit, tr_map, tr_sling, tr_raiders, tr_wrecks, tr_rocks, tr_patrol). Andy: "the pod flight should be simulated like the
  * gif and this mod" (No Mine's Sky, ideas only). The pod climbs out of the world it leaves and comes out in deep space as a flyer
  * would ({@link SpaceFlight#podStart}), and the pilot flies it there for real: every world hangs where it is ({@link SpaceFlight#centre}),
- * and the trip ends by flying into the air of the world it's bound for. The look is the nose, forward is the engine, sprint boosts,
+ * and it goes on till the pod flies into the air of a world, any world (Andy, 2026-12-26: "take off, fly into any world you can see,
+ * turn back, stop, visit several in one go"). One world is marked as the course, from the star map or by looking at it and pressing
+ * the autopilot key; the mark only shows the way. The look is the nose, forward is the engine, sprint boosts,
  * back brakes, and with the engine cut the pod slides on the way it was going ({@link ShipHandling}), so it can turn and shoot
  * behind it; holding the slide key does the same with the engine key down. With the autopilot on it flies the straight way itself,
- * steering round rocks, the other worlds and the Maw, and any flying key takes the stick back. Flying into any other world's air bounces the pod off it: the fuel was burned for one way.
+ * steering round rocks, the other worlds and the Maw, and any flying key takes the stick back. A world that won't have the pod
+ * ({@link #gate}: gone, closed, or asking a finer fuel) bounces it off its air, as the sun does.
  * <p>
- * The way is worked out along a line from where the pod came out to the middle of the world ahead (the trip's own frame: across,
- * up and along the way), and everything in it is set in deep space on that line ({@link #world}). What is out there, made when the
- * trip begins and nowhere else (so it never grows over a long flight):
+ * Cruising is free. The boost burns the tank ({@link #BOOST_BURN}), and close to the sun the pod drinks fuel from its light while the
+ * hull heats ({@link #sun}).
+ * <p>
+ * Everything here is in deep space's own coordinates. What is out there, made when the pod comes out and nowhere else:
  * <ul>
  * <li><b>Rock fields</b> hold the ores of a world they broke from; the MINING_BEAM module reaches {@link #BEAM_RANGE} blocks.</li>
  * <li>A <b>derelict pod</b> drifts across the way now and then: slow beside it and hold sneak to strip it (a keel, plates, a
@@ -39,17 +46,17 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Raider pods</b> of the warrior-born ({@link ZFighterRaiders}) catch you in the dark: the KI_CANNON module shoots them
  * (jump), the SHIELD module takes their bolts, and boost outruns them.</li>
  * <li>The <b>Maw</b> is where it hangs in deep space, and its pull reaches far round it ({@link #MAW_REACH} of its size). Skim it
- * on boost and it throws you on: a fuel saved. Touch it and it takes you. (A trip to or from the Maw itself goes in and out
- * through its pull as through any world's air.)</li>
- * <li>A <b>Patrol post</b> hangs beside a few worlds: slow beside it and hold sneak to dock.</li>
+ * on boost and it throws you on: a fuel saved. Touch it and it takes you. (With the course set for the Maw itself, or just out of
+ * it, the pod goes through its pull as through any world's air.)</li>
+ * <li>A <b>Patrol post</b> hangs beside a few worlds: slow beside one and hold sneak to dock.</li>
  * </ul>
  * Everything here is the server's; the client draws the {@link PodFlight.State} sent each tick (where things are in deep space).
  * Loot goes to the pilot's pack ({@link PodLoot}).
  */
 public final class PodSpace {
 	// ---- tuning: the pod ----
-	/** The steepest the nose may point (off the way's level). How the pod flies is {@link ShipHandling#POD}. */
-	static final double PITCH_MAX = 80.0;
+	/** The steepest the nose may point (off level). How the pod flies is {@link ShipHandling#POD}. */
+	static final double PITCH_MAX = 88.0;
 	/** The autopilot's hand: how fast it gains speed and how fast it kills a slide (blocks a tick, a tick; it holds its line). */
 	static final double AUTO_PUSH = 0.05, AUTO_GRIP = 0.3;
 	/** The pod's size for what it bumps into. */
@@ -63,11 +70,22 @@ public final class PodSpace {
 	static final double EDGE = 40.0;
 	/** Another world's air: the pod is bounced off it this fast (blocks a tick), keeping this share of its way along it, and the autopilot gives a world this much room (blocks past its air). */
 	static final double BOUNCE = 1.2, SKID = 0.6, WORLD_ROOM = 40.0;
+	/** The fuel a tick of boost burns (one for each twenty seconds of it). */
+	static final double BOOST_BURN = 1.0 / 400.0;
+	/**
+	 * Fuel from the sun: how near its middle the light can be drunk (blocks), the most a tick gives (deep in, just off where it
+	 * throws the pod back), how fast the hull heats there and cools again (a tick, 1 is too hot), and what too hot costs the hull a tick.
+	 */
+	public static final double SUN_DRINK = 420.0;
+	static final double DRINK = 1.0 / 30.0, HEAT_UP = 1.0 / 90.0, HEAT_DOWN = 1.0 / 240.0, TOO_HOT = 0.12;
+	/** How near the middle of the look a world must be for the autopilot key to mark it (cosine), past its own edge. */
+	static final double PICK_COS = 0.985;
 	/** A crossing that skirts the Hollow is flown this much slower: its pull drags at the pod the whole way. */
 	static final double HOLLOW_DRAG = 1.0 / PodFlight.HOLLOW_STRETCH;
 	// ---- tuning: rocks ----
-	/** Rock fields on a way (one more on a long way), rocks in each, how big they are, and how wide a field spreads and sits off the line. */
+	/** Rock fields on a way (one more on a way over {@link #LONG_WAY} blocks), rocks in each, how big they are, and how wide a field spreads and sits off the line. */
 	static final int FIELDS = 1, ROCKS_MIN = 8, ROCKS_MAX = 14;
+	static final double LONG_WAY = 1200.0;
 	static final double ROCK_R_MIN = 3.0, ROCK_R_MAX = 9.0, FIELD_SPREAD = 130.0, FIELD_OFF = 70.0;
 	/** The mining beam: how far it reaches (blocks, from the rock's face), how wide a cone it needs the rock in (cosine), and the rock's strength per radius. */
 	public static final double BEAM_RANGE = 24.0;
@@ -113,7 +131,7 @@ public final class PodSpace {
 	public static final int[] POST_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA};
 	/** How far out things are sent to be drawn (blocks): further ones are left out. */
 	static final double VIEW = 900.0;
-	/** Every place in deep space a pod might bounce off: home, the six far worlds, the giant, the Black Reef and Solmere. */
+	/** Every place in deep space a pod can fly into: home, the six far worlds, the giant, the Black Reef and Solmere. */
 	static final int[] WORLDS = {ZFighterSpace.HOME_INDEX, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
 		ZFighterSpace.MAW, ZFighterSpace.VERDANT, ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE};
 
@@ -125,11 +143,11 @@ public final class PodSpace {
 	/** The lines the HUD shows ({@code State.notice}'s low six bits). */
 	public static final int N_RAIDERS = 1, N_LOST = 2, N_BEATEN = 3, N_STRIPPED = 4, N_MINED = 5, N_THROWN = 6, N_CAUGHT = 7, N_SHIELD_DOWN = 8,
 		N_NO_CANNON = 9, N_NO_BEAM = 10, N_MATCH = 11, N_NOTHING = 12, N_AUTO_ON = 13, N_AUTO_OFF = 14, N_CAN_DOCK = 15, N_WRECK = 16, N_ROCKS = 17,
-		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21;
+		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
-	/** One body out there, in the trip's own frame. */
+	/** One body out there. */
 	private static final class Body {
 		final int id;
 		final int kind;
@@ -156,116 +174,147 @@ public final class PodSpace {
 	}
 
 	private final RandomSource random;
-	public final int from, to, leagues;
-	/** The trip's frame in deep space: where the pod came out, and the across, up and along-the-way directions. */
-	private final Vec3 origin, axisX, axisY, axisZ;
-	private final double route, ahead, arriveR;
+	public final int from;
+	/** The world marked as the course, and the one flown into (or docked at) at the end. */
+	private int to, entered;
+	/** Why the pod can't come down on a world (by index), or null when it can. */
+	private final IntFunction<@Nullable Component> gate;
+	/** How far off the course was when it was set (blocks), and how far the pod has flown. */
+	private double route, flown;
 	private final boolean cannon, shieldFitted, beam, towing;
-	private final double speedScale;
+	private final double ownSpeed;
+	private double speedScale;
 	private final int read;
 	private final int heightClass;
 	private final List<Body> bodies = new ArrayList<>();
-	/** The worlds the pod may bounce off (every world but the one ahead). */
+	/** The worlds and the sun, where they are now. */
 	private final List<Body> worlds = new ArrayList<>();
 	private int nextId = 1;
 	// the pod
 	private final ShipHandling ship = new ShipHandling(ShipHandling.POD);
 	private double px, py, pz, hull, hullMax, shield, boost = 1.0;
+	/** What is in the tank and the most it holds, the share of a boost's fuel it burns, and how hot the hull is (0 to 1). */
+	private double fuel, heat;
+	private final double fuelMost, thrift;
 	private double pullX, pullY, pullZ;
 	private boolean auto, boosting, burning;
 	private int sinceHit = 1000, throwTicks, skimTicks, shot, shotAt = -1, toolTarget = -1, toolProgress, toolMax = 1, noticeSeq, notice, noticeArg;
 	private int tick, coolCannon, nextHint, nextBounce;
 	private int flags;
-	private boolean thrown, saved, raidSpawned, raidBeaten, raidLost;
+	private boolean thrown, raidSpawned, raidBeaten, raidLost;
 	private double raidAt;
 	private int band, farBehind;
+	/** Just out of the Maw: its pull lets the pod go. */
+	private boolean leavingMaw;
 	private double bodyRel;
-	private @Nullable Body maw, post;
+	private @Nullable Body maw;
+	private final List<Body> posts = new ArrayList<>();
 
 	/**
-	 * A crossing from world {@code from} to {@code to} (indices; {@link ZFighterSpace#HOME_INDEX} for home), for {@code leagues} of
-	 * the star map's way. The pod came out in deep space at {@code start}, facing the way; the world ahead hangs at {@code target},
-	 * its air {@code targetR} from its middle. {@code read} is the pilot's read charts.
+	 * Out in deep space from world {@code from} (an index; {@link ZFighterSpace#HOME_INDEX} for home) at {@code start}, facing the
+	 * course, world {@code to}. {@code read} is the pilot's read charts, {@code fuel} what is in the tank, {@code thrift} the share of
+	 * a boost's fuel this pod burns, and {@code gate} says why a world won't have it.
 	 */
-	public PodSpace(ServerPlayer player, PodEntity pod, int from, int to, int leagues, boolean auto, int read, boolean towing, boolean hollow, float flightShare,
-		Vec3 start, Vec3 target, double targetR) {
+	public PodSpace(ServerPlayer player, PodEntity pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
+		double thrift, IntFunction<@Nullable Component> gate) {
 		this.random = player.getRandom();
 		this.from = from;
-		this.to = to;
-		this.leagues = leagues;
-		this.origin = start;
-		Vec3 along = target.subtract(start);
-		double length = along.length();
-		this.axisZ = length < 1.0E-3 ? new Vec3(0.0, 0.0, 1.0) : along.scale(1.0 / length);
-		Vec3 up = new Vec3(0.0, 1.0, 0.0).subtract(this.axisZ.scale(this.axisZ.y));
-		this.axisY = up.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : up.normalize();
-		this.axisX = this.axisY.cross(this.axisZ).normalize();
-		this.arriveR = targetR;
-		this.ahead = PodFlight.START + length;
-		this.route = Math.max(1.0, length - targetR);
+		this.gate = gate;
+		this.px = start.x;
+		this.py = start.y;
+		this.pz = start.z;
 		this.cannon = PodModules.has(pod, PodModules.Kind.KI_CANNON);
 		this.shieldFitted = PodModules.has(pod, PodModules.Kind.SHIELD);
 		this.beam = PodModules.has(pod, PodModules.Kind.MINING_BEAM);
 		this.towing = towing;
 		this.heightClass = PodClass.of(pod).ordinal();
-		this.speedScale = PodFlight.classSpeed(flightShare) * (towing ? PodTow.SLOW : 1.0) * (hollow ? HOLLOW_DRAG : 1.0);
+		this.ownSpeed = PodFlight.classSpeed(flightShare) * (towing ? PodTow.SLOW : 1.0);
 		this.read = read;
 		this.auto = auto;
-		this.px = 0.0;
-		this.py = 0.0;
-		this.pz = PodFlight.START;
 		this.hullMax = HULL_BASE + HULL_PER_CLASS * this.heightClass;
 		this.hull = this.hullMax;
 		this.shield = this.shieldFitted ? SHIELD_MAX : 0.0;
-		this.ship.vz = PodFlight.CRUISE * 0.4;
+		this.fuel = fuel;
+		this.fuelMost = pod.maxFuel();
+		this.thrift = thrift;
+		this.leavingMaw = from == ZFighterSpace.MAW;
+		course(to);
+		Vec3 way = ahead().subtract(start);
+		if (way.lengthSqr() > 1.0E-4) {
+			way = way.normalize();
+			this.ship.yaw = Math.toDegrees(Math.atan2(way.x, way.z));
+			this.ship.pitch = Math.toDegrees(Math.asin(Mth.clamp(way.y, -1.0, 1.0)));
+			this.ship.vx = way.x * PodFlight.CRUISE * 0.4;
+			this.ship.vy = way.y * PodFlight.CRUISE * 0.4;
+			this.ship.vz = way.z * PodFlight.CRUISE * 0.4;
+		}
 		fill(player);
 	}
 
-	/** Whether the throw has saved a fuel that has not yet been paid back to the pod. */
-	public boolean takeSaving() {
-		if (this.thrown && !this.saved) {
-			this.saved = true;
-			return true;
-		}
-		return false;
+	/** Marks world {@code index} as the course. */
+	private void course(int index) {
+		this.to = index;
+		this.route = Math.max(1.0, toWorldAhead());
+		// (a way past the Hollow is slower: its pull drags at the pod)
+		this.speedScale = this.ownSpeed * (ZFighterSpace.skirtsHollow(this.from, index) ? HOLLOW_DRAG : 1.0);
 	}
 
-	/** How far along the way the pod is, 0 to 1: how much nearer the world ahead's air it is than when it came out. */
+	/** The world flown into, or whose post the pod docked at. */
+	public int entered() {
+		return this.entered;
+	}
+
+	/** The nearest world to the pod that will have it ({@code or} when none will). */
+	public int nearest(int or) {
+		int found = or;
+		double best = Double.MAX_VALUE;
+		for (Body world : this.worlds) {
+			double off = world.pos().distanceTo(shipPos()) - world.r;
+			if (world.ore != SUN_ORE && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
+				found = world.ore;
+				best = off;
+			}
+		}
+		return found;
+	}
+
+	/** The world marked as the course. */
+	public int course() {
+		return this.to;
+	}
+
+	public boolean auto() {
+		return this.auto;
+	}
+
+	/** What is left in the tank. */
+	public double fuel() {
+		return this.fuel;
+	}
+
+	/** How far along the way the pod is, 0 to 1: how much nearer the course's air it is than when it was set. */
 	public double progress() {
 		return Mth.clamp(1.0 - toWorldAhead() / this.route, 0.0, 1.0);
 	}
 
+	/** The middle of the course. */
+	private Vec3 ahead() {
+		Vec3 centre = SpaceFlight.centre(this.to);
+		return centre == null ? SpaceFlight.homeCentre() : centre;
+	}
+
 	private double toWorldAhead() {
-		return Math.max(0.0, Math.sqrt(this.px * this.px + this.py * this.py + (this.pz - this.ahead) * (this.pz - this.ahead)) - this.arriveR);
-	}
-
-	// ---------------------------------------------------------------- the frame
-
-	/** Where the point ({@code x}, {@code y}, {@code z}) of the trip's frame is in deep space. */
-	public Vec3 world(double x, double y, double z) {
-		return this.origin.add(this.axisX.scale(x)).add(this.axisY.scale(y)).add(this.axisZ.scale(z - PodFlight.START));
-	}
-
-	/** Where the deep space point {@code at} is in the trip's frame. */
-	private Vec3 local(Vec3 at) {
-		Vec3 d = at.subtract(this.origin);
-		return new Vec3(d.dot(this.axisX), d.dot(this.axisY), d.dot(this.axisZ) + PodFlight.START);
-	}
-
-	/** A direction in deep space, in the trip's frame. */
-	private Vec3 localDir(Vec3 dir) {
-		return new Vec3(dir.dot(this.axisX), dir.dot(this.axisY), dir.dot(this.axisZ));
+		return Math.max(0.0, ahead().distanceTo(shipPos()) - SpaceFlight.size(this.to));
 	}
 
 	/** Where the pod is in deep space. */
 	public Vec3 podAt() {
-		return world(this.px, this.py, this.pz);
+		return shipPos();
 	}
 
 	/** Which way the pod's nose points in deep space. */
 	public Vec3 nose() {
-		Vec3 f = forward();
-		return this.axisX.scale(f.x).add(this.axisY.scale(f.y)).add(this.axisZ.scale(f.z));
+		return forward();
 	}
 
 	/** How far the pod leans (degrees; its left side down when it is more than 0). */
@@ -309,44 +358,83 @@ public final class PodSpace {
 		return m == null || m.pos().distanceTo(new Vec3(x, y, z)) >= m.r * MAW_SKIM;
 	}
 
+	/** The worlds and the posts where they are now: they go round the sun while the pod flies. */
+	private void worldsMove() {
+		for (Body world : this.worlds) {
+			Vec3 at = world.ore == SUN_ORE ? SpaceFlight.SUN : SpaceFlight.centre(world.ore);
+			if (at != null) {
+				world.x = at.x;
+				world.y = at.y;
+				world.z = at.z;
+			}
+			if (world.ore == ZFighterSpace.MAW && this.maw != null) {
+				this.maw.x = world.x;
+				this.maw.y = world.y;
+				this.maw.z = world.z;
+			}
+		}
+		for (Body post : this.posts) {
+			Vec3 at = postAt(post.ore);
+			post.x = at.x;
+			post.y = at.y;
+			post.z = at.z;
+		}
+	}
+
+	/** Where world {@code index}'s post hangs: off its bright side, a little over it. */
+	private static Vec3 postAt(int index) {
+		Vec3 centre = SpaceFlight.centre(index);
+		double r = SpaceFlight.size(index);
+		Vec3 toSun = SpaceFlight.SUN.subtract(centre).normalize();
+		return centre.add(toSun.scale(r * 2.1)).add(0.0, r * 0.4, 0.0);
+	}
+
 	private void fill(ServerPlayer player) {
-		// the worlds: the one ahead is the way's end, the Maw (when the way doesn't start or end there) pulls, the rest are in the way
-		boolean mawPulls = this.from != ZFighterSpace.MAW && this.to != ZFighterSpace.MAW;
-		// the sun, in the middle of deep space: no way goes through it
-		Vec3 sun = local(SpaceFlight.SUN);
-		Body star = new Body(0, PodFlight.PLANET, sun.x, sun.y, sun.z, SpaceFlight.SUN_RADIUS);
+		Body star = new Body(0, PodFlight.PLANET, 0.0, 0.0, 0.0, SpaceFlight.SUN_RADIUS);
 		star.ore = SUN_ORE;
 		this.worlds.add(star);
 		for (int index : WORLDS) {
 			Vec3 centre = SpaceFlight.centre(index);
-			if (index == this.to || centre == null) {
+			if (centre == null) {
 				continue;
 			}
-			Vec3 at = local(centre);
-			double r = SpaceFlight.size(index);
-			if (index == ZFighterSpace.MAW && mawPulls) {
-				this.maw = add(PodFlight.MAW, at.x, at.y, at.z, r);
-				continue;
-			}
-			Body world = new Body(0, PodFlight.PLANET, at.x, at.y, at.z, r);
+			Body world = new Body(0, PodFlight.PLANET, centre.x, centre.y, centre.z, SpaceFlight.size(index));
 			world.ore = index;
 			this.worlds.add(world);
+			if (index == ZFighterSpace.MAW) {
+				this.maw = add(PodFlight.MAW, centre.x, centre.y, centre.z, world.r);
+			}
 		}
-		int fields = FIELDS + (this.leagues >= 3 ? 1 : 0) + (this.random.nextInt(3) == 0 ? 1 : 0);
+		for (int world : POST_WORLDS) {
+			if (ZFighterSpace.charted(this.read, world)) {
+				Vec3 at = postAt(world);
+				Body post = add(PodFlight.POST, at.x, at.y, at.z, POST_R);
+				post.ore = world;
+				this.posts.add(post);
+			}
+		}
+		worldsMove();
+		// the rest lies along the way to the course: across it, up from it, and so far along
+		Vec3 start = shipPos(), along = ahead().subtract(start).normalize();
+		Vec3 up = new Vec3(0.0, 1.0, 0.0).subtract(along.scale(along.y));
+		up = up.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : up.normalize();
+		Vec3 across = up.cross(along).normalize();
+		int fields = FIELDS + (this.route >= LONG_WAY ? 1 : 0) + (this.random.nextInt(3) == 0 ? 1 : 0);
 		for (int f = 0; f < fields; f++) {
 			double share = 0.15 + 0.7 * (f + this.random.nextDouble() * 0.6) / fields;
 			double cx = (this.random.nextDouble() * 2.0 - 1.0) * FIELD_OFF;
 			double cy = (this.random.nextDouble() * 2.0 - 1.0) * FIELD_OFF * 0.6;
-			double cz = PodFlight.START + this.route * share;
+			double cz = this.route * share;
 			int ore = this.random.nextBoolean() ? this.from : this.to;
 			int count = ROCKS_MIN + this.random.nextInt(ROCKS_MAX - ROCKS_MIN + 1);
 			for (int i = 0; i < count; i++) {
 				double r = ROCK_R_MIN + this.random.nextDouble() * (ROCK_R_MAX - ROCK_R_MIN);
-				double x = cx + gauss() * FIELD_SPREAD * 0.5, y = cy + gauss() * FIELD_SPREAD * 0.35, z = cz + gauss() * FIELD_SPREAD * 0.7;
-				if (!clear(x, y, z, CLEAR_OF_WORLDS + r)) {
+				Vec3 at = start.add(across.scale(cx + gauss() * FIELD_SPREAD * 0.5)).add(up.scale(cy + gauss() * FIELD_SPREAD * 0.35))
+					.add(along.scale(cz + gauss() * FIELD_SPREAD * 0.7));
+				if (!clear(at.x, at.y, at.z, CLEAR_OF_WORLDS + r)) {
 					continue;
 				}
-				Body rock = add(PodFlight.ROCK, x, y, z, r);
+				Body rock = add(PodFlight.ROCK, at.x, at.y, at.z, r);
 				rock.ore = ore;
 				rock.maxHp = rock.hp = r * ROCK_HP;
 			}
@@ -354,23 +442,19 @@ public final class PodSpace {
 		if (this.random.nextFloat() < WRECK_CHANCE) {
 			double share = WRECK_FROM + this.random.nextDouble() * (WRECK_TO - WRECK_FROM);
 			double side = this.random.nextBoolean() ? 1.0 : -1.0;
-			double x = side * (90.0 + this.random.nextDouble() * 50.0), y = (this.random.nextDouble() - 0.5) * 60.0, z = PodFlight.START + this.route * share;
-			if (clear(x, y, z, CLEAR_OF_WORLDS + WRECK_R)) {
-				Body wreck = add(PodFlight.WRECK, x, y, z, WRECK_R);
-				wreck.vx = -side * WRECK_DRIFT;
-				wreck.vy = (this.random.nextDouble() - 0.5) * 0.1;
+			Vec3 at = start.add(across.scale(side * (90.0 + this.random.nextDouble() * 50.0))).add(up.scale((this.random.nextDouble() - 0.5) * 60.0))
+				.add(along.scale(this.route * share));
+			if (clear(at.x, at.y, at.z, CLEAR_OF_WORLDS + WRECK_R)) {
+				Body wreck = add(PodFlight.WRECK, at.x, at.y, at.z, WRECK_R);
+				Vec3 drift = across.scale(-side * WRECK_DRIFT).add(up.scale((this.random.nextDouble() - 0.5) * 0.1));
+				wreck.vx = drift.x;
+				wreck.vy = drift.y;
+				wreck.vz = drift.z;
 				wreck.maxHp = wreck.hp = 1.0;
 			}
 		}
 		this.band = ZFighterRaiders.spaceBand(player, this.random);
 		this.raidAt = RAID_FROM + this.random.nextDouble() * (RAID_TO - RAID_FROM);
-		for (int world : POST_WORLDS) {
-			if (world == this.to && ZFighterSpace.charted(this.read, world)) {
-				// beside the world ahead, on the side the pod comes in from
-				double r = this.arriveR;
-				this.post = add(PodFlight.POST, -r * 1.1, r * 0.3, this.ahead - r * 2.1, POST_R);
-			}
-		}
 	}
 
 	private double gauss() {
@@ -388,7 +472,7 @@ public final class PodSpace {
 
 	private Stick stick(ServerPlayer player) {
 		Input keys = player.getLastClientInput();
-		return new Stick(localDir(player.getLookAngle()), keys.forward(), keys.sprint(), keys.backward(),
+		return new Stick(player.getLookAngle(), keys.forward(), keys.sprint(), keys.backward(),
 			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift());
 	}
 
@@ -397,8 +481,17 @@ public final class PodSpace {
 		this.tick++;
 		Stick in = stick(player);
 		if (PodFlight.toggled(player)) {
-			this.auto = !this.auto;
-			notice(this.auto ? N_AUTO_ON : N_AUTO_OFF, 0);
+			// looking at a world: it's the course now, and the autopilot takes the pod there
+			int seen = lookedAt(in.look());
+			if (seen != NOWHERE && (seen != this.to || !this.auto)) {
+				boolean fresh = seen != this.to;
+				course(seen);
+				this.auto = true;
+				notice(fresh ? N_COURSE : N_AUTO_ON, seen + 1);
+			} else {
+				this.auto = !this.auto;
+				notice(this.auto ? N_AUTO_ON : N_AUTO_OFF, 0);
+			}
 		}
 		if (this.auto && in.any()) {
 			this.auto = false;
@@ -408,6 +501,8 @@ public final class PodSpace {
 		double cruise = PodFlight.CRUISE * this.speedScale, fast = PodFlight.BOOST * this.speedScale;
 		steer(in, cruise);
 		fly(player, in, cruise, fast);
+		worldsMove();
+		sun((ServerLevel) pod.level());
 		// the Maw pulls (and may throw or take)
 		Result maw = mawPull(this.boosting);
 		if (maw != Result.FLYING) {
@@ -417,9 +512,12 @@ public final class PodSpace {
 		this.px += vx;
 		this.py += vy;
 		this.pz += vz;
+		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
 		ServerLevel level = (ServerLevel) pod.level();
 		edges(level);
-		bounce(player, level);
+		if (touch(player, level)) {
+			return Result.ARRIVED;
+		}
 		// bodies
 		bodiesMove();
 		this.bodyRel = 0.0;
@@ -427,18 +525,18 @@ public final class PodSpace {
 		if (hit != Result.FLYING) {
 			return hit;
 		}
-		Body near = this.post;
-		if (near != null) {
-			double d = near.pos().distanceTo(shipPos()) - near.r;
-			if (d <= DOCK_RANGE) {
-				this.flags |= PodFlight.F_CAN_DOCK;
-				if (this.ship.speed() <= DOCK_SPEED && in.tool()) {
-					return Result.DOCKED;
-				}
-				if (this.tick >= this.nextHint) {
-					notice(N_CAN_DOCK, 0);
-					this.nextHint = this.tick + 160;
-				}
+		for (Body post : this.posts) {
+			if (post.pos().distanceTo(shipPos()) - post.r > DOCK_RANGE) {
+				continue;
+			}
+			this.flags |= PodFlight.F_CAN_DOCK;
+			if (this.ship.speed() <= DOCK_SPEED && in.tool()) {
+				this.entered = post.ore;
+				return Result.DOCKED;
+			}
+			if (this.tick >= this.nextHint) {
+				notice(N_CAN_DOCK, 0);
+				this.nextHint = this.tick + 160;
 			}
 		}
 		tools(player, level, in, vx, vy, vz);
@@ -447,10 +545,6 @@ public final class PodSpace {
 		this.shield = Math.min(this.shieldFitted ? SHIELD_MAX : 0.0, this.shield + (this.sinceHit++ > SHIELD_DELAY ? SHIELD_MEND : 0.0));
 		if (this.hull <= 0.0) {
 			return Result.CRASHED;
-		}
-		// where we are
-		if (toWorldAhead() <= 0.0) {
-			return Result.ARRIVED;
 		}
 		if (this.hull < this.hullMax * 0.3 && this.tick % 200 == 0) {
 			notice(N_HULL_LOW, 0);
@@ -496,7 +590,7 @@ public final class PodSpace {
 				f = b.done ? 0.0F : (float) b.progress / STRIP_TICKS;
 			}
 			int tag = b.kind == PodFlight.ROCK ? b.ore + 1 : b.chief ? 1 : 0;
-			Vec3 at = world(b.x, b.y, b.z);
+			Vec3 at = b.pos();
 			objs.add(new PodFlight.Obj(b.id, b.kind, (float) at.x, (float) at.y, (float) at.z, (float) b.r, f, tag));
 		}
 		int eta = (int) Math.round(toWorldAhead() / Math.max(0.3, PodFlight.CRUISE * this.speedScale));
@@ -504,7 +598,7 @@ public final class PodSpace {
 		Vec3 nose = nose();
 		float yawDeg = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z)), pitchDeg = (float) -Math.toDegrees(Math.asin(Mth.clamp(nose.y, -1.0, 1.0)));
 		PodFlight.State state = new PodFlight.State(PodFlight.PHASE_SPACE, this.flags, (float) this.ship.speed(), (float) progress(), eta, (float) (this.hull / this.hullMax),
-			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
+			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) (this.fuel / this.fuelMost), (float) this.heat, (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
 			this.from, this.to, this.read, this.noticeSeq << 6 | this.notice, this.noticeArg, this.shot, this.shotAt, this.toolTarget,
 			this.toolMax <= 0 ? 0.0F : (float) this.toolProgress / this.toolMax, (float) this.bodyRel, objs);
 		ServerPlayNetworking.send(player, state);
@@ -536,7 +630,12 @@ public final class PodSpace {
 		boolean braking = in.brake() && !this.auto;
 		boolean asked = !braking && (in.boost() && !this.auto || this.auto && raidersNear());
 		boolean was = this.boosting;
-		this.boosting = asked && this.boost > (was ? 0.0 : BOOST_LEAST);
+		boolean dry = this.fuel <= 0.0 && !player.isCreative();
+		this.boosting = asked && !dry && this.boost > (was ? 0.0 : BOOST_LEAST);
+		if (asked && dry && !this.auto && this.tick >= this.nextHint) {
+			notice(N_DRY, 0);
+			this.nextHint = this.tick + 200;
+		}
 		if (this.boosting && !was) {
 			// it lights at once: a shove in the back and a roar
 			this.boost = Math.max(0.0, this.boost - BOOST_LIGHT);
@@ -572,6 +671,9 @@ public final class PodSpace {
 		}
 		if (this.boosting) {
 			this.boost = Math.max(0.0, this.boost - 1.0 / BOOST_DRAIN);
+			if (!player.isCreative()) {
+				this.fuel = Math.max(0.0, this.fuel - BOOST_BURN * this.thrift);
+			}
 			this.flags |= PodFlight.F_BOOST;
 		} else {
 			this.boost = Math.min(1.0, this.boost + 1.0 / BOOST_REFILL);
@@ -581,12 +683,13 @@ public final class PodSpace {
 	/** The autopilot's heading: for the world ahead, bent round rocks, wrecks and worlds in the way and out of the Maw's band. */
 	private Vec3 autoHeading() {
 		Vec3 ship = shipPos();
-		Vec3 go = new Vec3(0.0, 0.0, this.ahead).subtract(ship).normalize();
+		Vec3 go = ahead().subtract(ship).normalize();
 		Vec3 f = forward();
 		List<Body> round = new ArrayList<>(this.bodies);
 		round.addAll(this.worlds);
 		for (Body b : round) {
-			if (b.done) {
+			if (b.done || b.kind == PodFlight.PLANET && (b.ore == this.to || b.ore == ZFighterSpace.MAW) || b.kind == PodFlight.MAW && this.to == ZFighterSpace.MAW) {
+				// (the course itself is flown into; the Maw is given its own, wider room)
 				continue;
 			}
 			double clear = switch (b.kind) {
@@ -621,22 +724,90 @@ public final class PodSpace {
 		Vec3 at = podAt();
 		double y = Mth.clamp(at.y, level.getMinY() + EDGE, level.getMaxY() - EDGE);
 		if (y != at.y) {
-			Vec3 back = local(new Vec3(at.x, y, at.z));
-			this.px = back.x;
-			this.py = back.y;
-			this.pz = back.z;
+			this.py = y;
+			this.ship.vy = 0.0;
 		}
 	}
 
-	/** Any other world's air bounces the pod off it: the fuel was burned for the way ahead. */
-	private void bounce(ServerPlayer player, ServerLevel level) {
+	/** Nothing to mark where the pilot looks. */
+	private static final int NOWHERE = Integer.MIN_VALUE;
+
+	/** The world the pilot looks at (the nearest the middle of the view), or {@link #NOWHERE}. */
+	private int lookedAt(Vec3 look) {
+		int found = NOWHERE;
+		double best = 0.0;
+		for (Body world : this.worlds) {
+			Vec3 rel = world.pos().subtract(shipPos());
+			double d = rel.length();
+			if (world.ore == SUN_ORE || d < 1.0) {
+				continue;
+			}
+			// how far off its edge the look is, as an angle; a world that fills the view is looked at anywhere on it
+			double off = Math.acos(Mth.clamp(rel.dot(look) / d, -1.0, 1.0)) - Math.asin(Math.min(1.0, world.r / d));
+			if (off <= Math.acos(PICK_COS) && (found == NOWHERE || off < best)) {
+				found = world.ore;
+				best = off;
+			}
+		}
+		return found;
+	}
+
+	/** Near the sun the pod drinks its light: fuel into the tank, quicker the nearer, while the hull heats; too hot and it's hurt. */
+	private void sun(ServerLevel level) {
+		double near = shipPos().distanceTo(SpaceFlight.SUN);
+		double share = Mth.clamp((SUN_DRINK - near) / (SUN_DRINK - SpaceFlight.SUN_RADIUS), 0.0, 1.0);
+		if (share > 0.0) {
+			boolean room = this.fuel < this.fuelMost;
+			this.fuel = Math.min(this.fuelMost, this.fuel + share * share * DRINK);
+			this.heat = Math.min(1.0, this.heat + share * HEAT_UP);
+			if (room) {
+				this.flags |= PodFlight.F_DRINK;
+				if (this.tick >= this.nextHint && this.heat < 0.75) {
+					notice(N_DRINK, 0);
+					this.nextHint = this.tick + 300;
+				}
+			}
+			if (this.heat >= 1.0) {
+				this.hull -= TOO_HOT;
+				this.sinceHit = 0;
+				if (this.tick % 10 == 0) {
+					Vec3 at = podAt();
+					level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 0.6F);
+				}
+			}
+			if (this.heat > 0.8 && this.tick % 60 == 0) {
+				notice(N_HOT, 0);
+			}
+		}
+		this.heat = Math.max(0.0, this.heat - HEAT_DOWN);
+	}
+
+	/** Whether the pod goes through the Maw's pull as through any world's air: bound for it, or just out of it. */
+	private boolean mawOpen() {
+		return this.leavingMaw || this.to == ZFighterSpace.MAW;
+	}
+
+	/**
+	 * The air of the worlds: true when the pod has flown into one that will have it. The sun, and a world that won't, bounce it
+	 * off, and the pilot is told why.
+	 */
+	private boolean touch(ServerPlayer player, ServerLevel level) {
 		Vec3 ship = shipPos();
 		for (Body world : this.worlds) {
+			if (world.ore == ZFighterSpace.MAW && !mawOpen()) {
+				// (its pull has the say: mawPull)
+				continue;
+			}
 			Vec3 rel = ship.subtract(world.pos());
 			double d = rel.length();
 			double skin = world.r + SHIP_R;
 			if (d >= skin) {
 				continue;
+			}
+			Component refused = world.ore == SUN_ORE ? null : this.gate.apply(world.ore);
+			if (world.ore != SUN_ORE && refused == null) {
+				this.entered = world.ore;
+				return true;
 			}
 			Vec3 out = d < 1.0E-3 ? new Vec3(0.0, 1.0, 0.0) : rel.scale(1.0 / d);
 			this.px = world.x + out.x * skin;
@@ -650,11 +821,15 @@ public final class PodSpace {
 			if (this.tick >= this.nextBounce) {
 				this.nextBounce = this.tick + 60;
 				notice(N_OFF_COURSE, world.ore + 1);
+				if (refused != null) {
+					player.sendOverlayMessage(refused.copy().withStyle(ChatFormatting.GRAY));
+				}
 				Vec3 at = podAt();
 				Shakes.send(player, 0.5F, at);
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 0.5F);
 			}
 		}
+		return false;
 	}
 
 	private boolean raidersNear() {
@@ -685,6 +860,13 @@ public final class PodSpace {
 			return Result.FLYING;
 		}
 		Vec3 to = m.pos().subtract(shipPos());
+		if (this.leavingMaw && to.length() > m.r * MAW_REACH) {
+			this.leavingMaw = false;
+		}
+		if (mawOpen()) {
+			this.pullX = this.pullY = this.pullZ = 0.0;
+			return Result.FLYING;
+		}
 		double distance = to.length();
 		double range = m.r * MAW_REACH;
 		this.pullX *= PULL_DRAG;
@@ -699,6 +881,7 @@ public final class PodSpace {
 				// out the far side of the band, boosted: the Maw throws the pod on
 				this.thrown = true;
 				this.throwTicks = THROW_TICKS;
+				this.fuel = Math.min(this.fuelMost, this.fuel + SLING_SAVES);
 				notice(N_THROWN, SLING_SAVES);
 			}
 			this.skimTicks = 0;
@@ -779,7 +962,7 @@ public final class PodSpace {
 				damage(level, Math.min(8.0, 1.0 + b.r * 0.35 + this.ship.speed() * 0.8));
 				this.ship.scale(0.4);
 				b.done = true;
-				Vec3 at = world(b.x, b.y, b.z);
+				Vec3 at = b.pos();
 				MagicFx.burst(level, at.x, at.y, at.z, 0x8B8276, 1.4F, 24, b.r * 0.5, b.r * 0.5, b.r * 0.5);
 			} else if (b.kind == PodFlight.BOLT && d < BOLT_HIT + SHIP_R) {
 				damage(level, BOLT_DAMAGE);
@@ -844,7 +1027,7 @@ public final class PodSpace {
 			this.toolMax = (int) Math.ceil(rock.maxHp);
 			rock.hp -= 1.0;
 			this.toolProgress = (int) Math.round(rock.maxHp - rock.hp);
-			Vec3 at = world(rock.x, rock.y, rock.z);
+			Vec3 at = rock.pos();
 			if (this.tick % 2 == 0) {
 				MagicFx.beam(level, podAt().add(nose().scale(2.5)), at, 0.18F, BEAM_RGB, 3);
 			}
@@ -881,7 +1064,7 @@ public final class PodSpace {
 			}
 			wreck.progress++;
 			this.toolProgress = wreck.progress;
-			Vec3 at = world(wreck.x, wreck.y, wreck.z);
+			Vec3 at = wreck.pos();
 			if (this.tick % 4 == 0) {
 				MagicFx.burst(level, at.x, at.y, at.z, MagicFx.CRACKLE_COLOR, 0.4F, 3, wreck.r * 0.4, wreck.r * 0.3, wreck.r * 0.4);
 			}
@@ -943,7 +1126,7 @@ public final class PodSpace {
 		this.shot++;
 		this.shotAt = hit == null ? -1 : hit.id;
 		Vec3 muzzle = podAt().add(nose().scale(3.0));
-		Vec3 end = hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : world(hit.x, hit.y, hit.z);
+		Vec3 end = hit == null ? podAt().add(nose().scale(CANNON_RANGE)) : hit.pos();
 		MagicFx.beam(level, muzzle, end, 0.35F, CANNON_RGB, 4);
 		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8F, 1.4F);
 		if (hit != null) {
@@ -962,7 +1145,7 @@ public final class PodSpace {
 
 	private void raiders(ServerPlayer player, ServerLevel level) {
 		Vec3 ship = shipPos();
-		if (!this.raidSpawned && this.band > 0 && progress() >= this.raidAt) {
+		if (!this.raidSpawned && this.band > 0 && this.flown >= this.raidAt * Math.max(LONG_WAY * 0.5, this.route)) {
 			this.raidSpawned = true;
 			Vec3 f = forward();
 			for (int i = 0; i < this.band; i++) {
@@ -1011,7 +1194,7 @@ public final class PodSpace {
 				bolt.vy = dir.y;
 				bolt.vz = dir.z;
 				bolt.life = BOLT_LIFE;
-				Vec3 at = world(b.x, b.y, b.z);
+				Vec3 at = b.pos();
 				level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.2F, 0.7F);
 			}
 			if (d < LOSE_RANGE) {
@@ -1030,7 +1213,7 @@ public final class PodSpace {
 
 	/** The state the client is sent when the crossing is over, so its HUD closes. */
 	public static PodFlight.State end() {
-		return new PodFlight.State(PodFlight.PHASE_END, 0, 0.0F, 1.0F, 0, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1, -1, 0, 0, 0, 0, -1, -1, 0.0F, 0.0F,
+		return new PodFlight.State(PodFlight.PHASE_END, 0, 0.0F, 1.0F, 0, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1, -1, 0, 0, 0, 0, -1, -1, 0.0F, 0.0F,
 			List.of());
 	}
 }
