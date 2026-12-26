@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:dark_bamboo"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/dark_bamboo"
+}

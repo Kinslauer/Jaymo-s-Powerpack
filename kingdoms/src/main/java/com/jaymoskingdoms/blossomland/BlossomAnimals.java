@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.blossomland;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.lands.Lands;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -44,14 +46,15 @@ public final class BlossomAnimals {
 	public static EntityType<Serow> SEROW;
 	public static EntityType<Hornet> HORNET;
 	public static EntityType<Salamander> SALAMANDER;
+	public static EntityType<GreatBear> GREAT_BEAR;
 	public static Block HORNET_NEST;
-	public static Item PAPER_PULP;
+	public static Item PAPER_PULP, RAW_BEAR_MEAT, COOKED_BEAR_MEAT;
 	static final List<Item> EGGS = new ArrayList<>();
 
 	/** Natural spawning: koi, in the cherry groves' waters (and then only inside a settlement, {@link Koi#checkSpawn}). */
 	static final int KOI_WEIGHT = 6;
 	/** The land animals' weights and group sizes among the cherry and on Mohknee ({@link BlossomAnimal#checkSpawn}). */
-	static final int MONKEY_WEIGHT = 4, CRANE_WEIGHT = 3, DEER_WEIGHT = 6, RACCOON_DOG_WEIGHT = 3, SEROW_WEIGHT = 2, SALAMANDER_WEIGHT = 2;
+	static final int MONKEY_WEIGHT = 4, CRANE_WEIGHT = 3, DEER_WEIGHT = 6, RACCOON_DOG_WEIGHT = 3, SEROW_WEIGHT = 2, SALAMANDER_WEIGHT = 2, BEAR_WEIGHT = 3;
 
 	private BlossomAnimals() {
 	}
@@ -83,6 +86,24 @@ public final class BlossomAnimals {
 		SpawnPlacements.register(SALAMANDER, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Salamander::checkSpawn);
 		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.RIVER), MobCategory.WATER_CREATURE, SALAMANDER, SALAMANDER_WEIGHT, 1, 1);
 		egg("giant_salamander", SALAMANDER);
+
+		GREAT_BEAR = type("great_bear", EntityType.Builder.of(GreatBear::new, MobCategory.CREATURE).sized(1.55F, 1.55F).clientTrackingRange(10));
+		FabricDefaultAttributeRegistry.register(GREAT_BEAR, GreatBear.createAttributes());
+		SpawnPlacements.register(GREAT_BEAR, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlossomAnimal::checkSpawn);
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Lands.HIGH_FIR_WOODS, Lands.RIMELEAF_WOODS, Biomes.CHERRY_GROVE),
+			MobCategory.CREATURE, GREAT_BEAR, BEAR_WEIGHT, 1, 1);
+		egg("great_bear", GREAT_BEAR);
+
+		ResourceKey<Item> rawBear = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("raw_bear_meat"));
+		RAW_BEAR_MEAT = Registry.register(BuiltInRegistries.ITEM, rawBear, new Item(new Item.Properties().setId(rawBear)
+			.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build())));
+		ResourceKey<Item> cookedBear = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("cooked_bear_meat"));
+		COOKED_BEAR_MEAT = Registry.register(BuiltInRegistries.ITEM, cookedBear, new Item(new Item.Properties().setId(cookedBear)
+			.food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8F).build())));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
+			output.accept(RAW_BEAR_MEAT);
+			output.accept(COOKED_BEAR_MEAT);
+		});
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> EGGS.forEach(output::accept));
 	}

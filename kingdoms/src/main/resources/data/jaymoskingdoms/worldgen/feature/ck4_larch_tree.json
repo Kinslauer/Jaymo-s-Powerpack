@@ -1,0 +1,14 @@
+{
+  "type": "jaymoskingdoms:blossom_template",
+  "templates": [
+    "jaymoskingdoms:ck4/larch_tree_01",
+    "jaymoskingdoms:ck4/larch_tree_02",
+    "jaymoskingdoms:ck4/larch_tree_03",
+    "jaymoskingdoms:ck4/larch_tree_04",
+    "jaymoskingdoms:ck4/larch_tree_05",
+    "jaymoskingdoms:ck4/larch_tree_06",
+    "jaymoskingdoms:ck4/pine_tree_01"
+  ],
+  "y_offset": 0,
+  "require_soil": true
+}

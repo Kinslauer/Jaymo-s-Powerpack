@@ -1,0 +1,15 @@
+{
+  "type": "jaymoskingdoms:blossom_template",
+  "templates": [
+    "jaymoskingdoms:ck4/fir_tree_01",
+    "jaymoskingdoms:ck4/fir_tree_02",
+    "jaymoskingdoms:ck4/fir_tree_03",
+    "jaymoskingdoms:ck4/fir_tree_04",
+    "jaymoskingdoms:ck4/fir_tree_05",
+    "jaymoskingdoms:ck4/fir_tree_06",
+    "jaymoskingdoms:ck4/fir_tree_07",
+    "jaymoskingdoms:ck4/fir_tree_08"
+  ],
+  "y_offset": 0,
+  "require_soil": true
+}

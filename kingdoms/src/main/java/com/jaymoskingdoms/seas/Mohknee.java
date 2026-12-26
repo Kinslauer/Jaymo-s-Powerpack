@@ -323,6 +323,16 @@ public final class Mohknee {
 	private static int colour(String biome) {
 		if (biome.contains("cherry")) {
 			return 0xF2A6C8;
+		} else if (biome.equals("banner_meadows")) {
+			return 0x7DB556;
+		} else if (biome.equals("plume_plains")) {
+			return 0xC8B86A;
+		} else if (biome.equals("high_fir_woods")) {
+			return 0x2B5B3F;
+		} else if (biome.equals("rimeleaf_woods")) {
+			return 0xA8C4B8;
+		} else if (biome.equals("spider_lily_vale")) {
+			return 0x9C3542;
 		} else if (biome.contains("river")) {
 			return 0x4F86C6;
 		} else if (biome.contains("beach") || biome.contains("shore")) {

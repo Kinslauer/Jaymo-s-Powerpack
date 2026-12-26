@@ -52,8 +52,11 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public final class Lands {
 	public static final ResourceKey<Biome> STEAM_VALLEY = key("steam_valley"), ASHLANDS = key("ashlands"), SALT_PANS = key("salt_desert"),
 		STEPPE = key("steppe_plains"), CINDER_FIELDS = key("cinder_fields"), SMOKING_CRAGS = key("smoking_crags"),
-		THORNWILD = key("thornwild"), MOUND_VELD = key("mound_veld");
-	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE, CINDER_FIELDS, SMOKING_CRAGS, THORNWILD, MOUND_VELD);
+		THORNWILD = key("thornwild"), MOUND_VELD = key("mound_veld"),
+		BANNER_MEADOWS = key("banner_meadows"), PLUME_PLAINS = key("plume_plains"), HIGH_FIR_WOODS = key("high_fir_woods"),
+		RIMELEAF_WOODS = key("rimeleaf_woods"), SPIDER_LILY_VALE = key("spider_lily_vale");
+	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE, CINDER_FIELDS, SMOKING_CRAGS, THORNWILD, MOUND_VELD,
+		BANNER_MEADOWS, PLUME_PLAINS, HIGH_FIR_WOODS, RIMELEAF_WOODS, SPIDER_LILY_VALE);
 
 	// ---- tuning ----
 	/** A slow noise's value (about -0.8 to 0.8) a land needs, which sets its share of its host biomes, and the noise's blocks per wave. */
@@ -97,6 +100,16 @@ public final class Lands {
 		Biomes.TAIGA, Biomes.SAVANNA, Biomes.MEADOW);
 	private static final Set<ResourceKey<Biome>> CRAG_HOSTS = Set.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST,
 		Biomes.WINDSWEPT_SAVANNA, Biomes.STONY_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SAVANNA_PLATEAU);
+
+	/** The five Mohknee wilds (ck-4): slow noises that split Mohknee's forests, highlands and plains while leaving cherry groves intact. */
+	static final double MOHKNEE_WAVE = 420.0, FIR_FROM = 0.05, RIME_FROM = 0.0, VALE_FROM = 0.25, PLUME_FROM = 0.1, MEADOW_FROM = -0.15;
+	private static final Set<ResourceKey<Biome>> RIME_HOSTS = Set.of(Biomes.SNOWY_TAIGA, Biomes.SNOWY_SLOPES, Biomes.GROVE, Biomes.WINDSWEPT_FOREST);
+	private static final Set<ResourceKey<Biome>> FIR_HOSTS = Set.of(Biomes.FOREST, Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.DARK_FOREST);
+	private static final Set<ResourceKey<Biome>> VALE_HOSTS = Set.of(Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.FLOWER_FOREST, Biomes.FOREST);
+	private static final Set<ResourceKey<Biome>> MEADOW_HOSTS = Set.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.MEADOW);
+	private static final SimplexNoise MOHKNEE_WOODS_NOISE = new SimplexNoise(new LegacyRandomSource(0xB105501L)),
+		MOHKNEE_PLAINS_NOISE = new SimplexNoise(new LegacyRandomSource(0xB105502L)),
+		MOHKNEE_VALE_NOISE = new SimplexNoise(new LegacyRandomSource(0xB105503L));
 
 	private static final Set<ResourceKey<Biome>> VELD_HOSTS = Set.of(Biomes.SAVANNA),
 		THORN_HOSTS = Set.of(Biomes.SAVANNA, Biomes.SPARSE_JUNGLE);
@@ -203,6 +216,24 @@ public final class Lands {
 			if (VOLCANO_HOSTS.contains(host) && field(VOLCANO_NOISE, x, z, VOLCANO_WAVE) > VOLCANO_FROM
 				&& Climate.unquantizeCoord(sampler.sample(qx, qy, qz).continentalness()) > VOLCANO_INLAND) {
 				return ours.getOrDefault(ASHLANDS, base);
+			}
+			if (RIME_HOSTS.contains(host) && field(MOHKNEE_WOODS_NOISE, x, z, MOHKNEE_WAVE) > RIME_FROM) {
+				return ours.getOrDefault(RIMELEAF_WOODS, base);
+			}
+			if (VALE_HOSTS.contains(host) && field(MOHKNEE_VALE_NOISE, x, z, MOHKNEE_WAVE) > VALE_FROM) {
+				return ours.getOrDefault(SPIDER_LILY_VALE, base);
+			}
+			if (FIR_HOSTS.contains(host) && field(MOHKNEE_WOODS_NOISE, x, z, MOHKNEE_WAVE) > FIR_FROM) {
+				return ours.getOrDefault(HIGH_FIR_WOODS, base);
+			}
+			if (MEADOW_HOSTS.contains(host)) {
+				double p = field(MOHKNEE_PLAINS_NOISE, x, z, MOHKNEE_WAVE);
+				if (p > PLUME_FROM) {
+					return ours.getOrDefault(PLUME_PLAINS, base);
+				}
+				if (p > MEADOW_FROM) {
+					return ours.getOrDefault(BANNER_MEADOWS, base);
+				}
 			}
 			return base;
 		}

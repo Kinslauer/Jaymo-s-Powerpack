@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#jaymoskingdoms:fir_logs"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:fir_planks",
+    "count": 4
+  }
+}

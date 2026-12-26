@@ -62,7 +62,7 @@ public final class HorseLooks {
 			state.setData(MODEL, MOONLIT_BUILD);
 		} else {
 			path = e.breed().id() + "/" + e.coatName();
-			state.setData(MODEL, e.breed() == Breed.NIGHTMARE ? "courser" : e.breed().id());
+			state.setData(MODEL, e.breed() == Breed.NIGHTMARE ? "courser" : e.breed() == Breed.CLAN_CHARGER ? "destrier" : e.breed().id());
 		}
 		state.setData(TEXTURE, texture("textures/entity/breed_horse/" + path + ".png"));
 		// Icy's sculpted breed models carry their own proportions, so don't apply BreedHorseModel build stretching to them

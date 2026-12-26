@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:blossom_template",
+  "templates": [
+    "jaymoskingdoms:ck4/forest_bush1",
+    "jaymoskingdoms:ck4/forest_bush2",
+    "jaymoskingdoms:ck4/forest_bush3"
+  ],
+  "y_offset": 0,
+  "require_soil": true
+}

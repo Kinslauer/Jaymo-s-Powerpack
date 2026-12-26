@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jaymoskingdoms:item/great_bear_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2498588
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 7230786
+      }
+    ]
+  }
+}

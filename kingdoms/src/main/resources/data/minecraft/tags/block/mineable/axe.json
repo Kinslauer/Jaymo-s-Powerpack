@@ -197,6 +197,17 @@
     "jaymoskingdoms:cassowary_nest",
     "jaymoskingdoms:litchi_tree",
     "jaymoskingdoms:starfruit_tree",
-    "jaymoskingdoms:reinforced_chest"
+    "jaymoskingdoms:reinforced_chest",
+    "jaymoskingdoms:fir_log",
+    "jaymoskingdoms:fir_wood",
+    "jaymoskingdoms:stripped_fir_log",
+    "jaymoskingdoms:stripped_fir_wood",
+    "jaymoskingdoms:fir_planks",
+    "jaymoskingdoms:fir_slab",
+    "jaymoskingdoms:fir_stairs",
+    "jaymoskingdoms:fir_fence",
+    "jaymoskingdoms:fir_fence_gate",
+    "jaymoskingdoms:fir_door",
+    "jaymoskingdoms:dark_bamboo"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "jaymoskingdoms:tall_pampas_grass",
+    "properties": {
+      "half": "lower"
+    }
+  }
+}

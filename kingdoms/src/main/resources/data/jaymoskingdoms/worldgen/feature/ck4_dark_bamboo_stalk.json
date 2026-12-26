@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "direction": "up",
+  "prioritize_tip": true,
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 11
+      },
+      "provider": {
+        "id": "jaymoskingdoms:dark_bamboo",
+        "properties": {
+          "leaves": "none"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "jaymoskingdoms:dark_bamboo",
+        "properties": {
+          "leaves": "small"
+        }
+      }
+    },
+    {
+      "height": 2,
+      "provider": {
+        "id": "jaymoskingdoms:dark_bamboo",
+        "properties": {
+          "leaves": "large"
+        }
+      }
+    }
+  ]
+}
