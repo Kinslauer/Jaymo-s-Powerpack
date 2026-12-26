@@ -675,7 +675,7 @@ public final class ZFighterPodTrip {
 	}
 
 	/** Why world {@code index} won't have {@code player}'s pod, fuelled to {@code grade}, or null when it will. */
-	private static @Nullable Component refused(ServerPlayer player, int index, int grade) {
+	public static @Nullable Component refused(ServerPlayer player, int index, int grade) {
 		MinecraftServer server = player.level().getServer();
 		if (index == SpacePlaces.FALLING) {
 			// (anyone may set down on a falling world)
@@ -1064,7 +1064,7 @@ public final class ZFighterPodTrip {
 	}
 
 	/** Open ground anywhere on a far world: a random flat dry spot (a cave floor on Cinder, a wreck's deck in the Maw). */
-	static BlockPos ground(ServerLevel level, ZFighterSpace.Dest dest, ServerPlayer player) {
+	public static BlockPos ground(ServerLevel level, ZFighterSpace.Dest dest, ServerPlayer player) {
 		RandomSource random = level.getRandom();
 		// where the pilot last lifted off from this world, unless they asked for somewhere new
 		BlockPos marked = PodMarks.landing(level, dest, player);

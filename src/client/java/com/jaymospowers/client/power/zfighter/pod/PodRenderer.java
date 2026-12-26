@@ -235,7 +235,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	private static Layout layout(ShipHull hull) {
 		return switch (hull) {
-			case POD -> POD;
+			// (a ship of blocks is never drawn as one of these)
+			case POD, WAYFARER -> POD;
 			case DART -> DART;
 			case MULE -> MULE;
 		};

@@ -32,6 +32,7 @@ public final class ShipClient {
 	}
 
 	static void init() {
+		StarDecks.init();
 		Ship.clientTick = ShipClient::tick;
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (useCooldown > 0) {
@@ -44,6 +45,10 @@ public final class ShipClient {
 		float turned = Mth.wrapDegrees(ship.getYRot() - ship.yRotO);
 		ship.heelO = ship.heel;
 		ship.heel += (Mth.clamp(turned * HEEL_PER_TURN, -MOST_HEEL, MOST_HEEL) - ship.heel) * HEEL_EASE;
+		if (ship.star() > 0) {
+			// (a star ship keeps her deck level)
+			ship.heel = 0.0F;
+		}
 		LocalPlayer you = Minecraft.getInstance().player;
 		if (you == null || you.level() != ship.level()) {
 			return;
@@ -75,7 +80,7 @@ public final class ShipClient {
 	 * against her side (clinging to it with Powers' freerunning, or a moment off it): she carries you as she carries
 	 * those on her deck. Not swimming beside her.
 	 */
-	private static boolean clinging(LocalPlayer you, Ship ship, Vec3 local) {
+	static boolean clinging(LocalPlayer you, Ship ship, Vec3 local) {
 		if (you.onGround() || you.isInWater() || you.getAbilities().flying || !ship.aboard(local, CLING_MARGIN)) {
 			return false;
 		}
@@ -158,7 +163,7 @@ public final class ShipClient {
 					continue;
 				}
 				if (!(state.getBlock() instanceof HelmBlock) && !(state.getBlock() instanceof EntityBlock)
-					&& !(state.getBlock() instanceof com.jaymoskingdoms.sailing.ShipCannonBlock)
+					&& !(state.getBlock() instanceof com.jaymoskingdoms.sailing.ShipCannonBlock) && !(state.getBlock() instanceof com.jaymoskingdoms.sailing.DeckUse)
 					&& !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
 					return false;
 				}

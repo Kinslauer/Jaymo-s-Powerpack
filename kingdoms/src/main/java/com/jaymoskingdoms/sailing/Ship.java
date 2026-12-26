@@ -150,6 +150,31 @@ public final class Ship extends Entity {
 	/** How hard the wind at her height (layers and gusts, {@link Winds#aloft}) pushes a balloon ship that is under way (blocks a tick, at a fresh wind). */
 	static final double LAYER_PUSH = 0.012;
 
+	/**
+	 * A star ship ({@link StarEngineBlock}) in a world's air: how fast she cruises and goes under boost (blocks a tick, W and
+	 * Sprint), how fast her engine gets her there (a tick), how much of her way she keeps with it off, how fast she rises on
+	 * Space, how hard S slows her and how fast she lets herself down on it once she's still, how fast she can turn (degrees a
+	 * tick; a longer ship than this slower) and the steepest she climbs or dives. Her deck stays level whatever she does.
+	 */
+	static final double STAR_CRUISE = 0.95, STAR_BOOST = 2.2, STAR_PUSH = 0.03, STAR_BOOST_PUSH = 0.07, STAR_KEEPS = 0.985, STAR_RISE = 0.45, STAR_BRAKE = 0.92, STAR_DOWN = 0.16;
+	static final float STAR_TURN = 2.4F, STAR_LENGTH = 28.0F, STAR_STEEP = 60.0F;
+	/** Faster than this her move is looked at in halves, so she never passes through anything (blocks a tick). */
+	static final double STAR_HALVES = 0.9;
+	/** With more than this share of her blocks shot away her engine can't hold her up. */
+	static final double STAR_BROKEN = 0.45;
+
+	/**
+	 * Where something stands on a star ship's deck, in her frame: sent to everyone near, whose games draw them there however
+	 * fast she goes. {@code ship} is her entity's number.
+	 */
+	public record OnDeck(int ship, float x, float y, float z) {
+		public static final StreamCodec<ByteBuf, OnDeck> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.INT, OnDeck::ship,
+			ByteBufCodecs.FLOAT, OnDeck::x, ByteBufCodecs.FLOAT, OnDeck::y, ByteBufCodecs.FLOAT, OnDeck::z, OnDeck::new);
+	}
+
+	public static final AttachmentType<OnDeck> DECK = AttachmentRegistry.create(JaymosKingdoms.id("star_deck"),
+		builder -> builder.syncWith(OnDeck.STREAM_CODEC, AttachmentSyncPredicate.all()));
+
 	/** One block of the ship, in its own frame. */
 	public record Piece(int state, int x, int y, int z) {
 		public static final StreamCodec<ByteBuf, Piece> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Piece::state,
@@ -264,6 +289,13 @@ public final class Ship extends Entity {
 	private static final EntityDataAccessor<Boolean> FOUNDERING = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BOOLEAN);
 	/** How many blocks of water lie in her hold ({@link Flooding}: a raised wreck's, till it's pumped out). */
 	private static final EntityDataAccessor<Integer> FLOODED = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
+	/** How her star engine burns: 0 she isn't flying on one, 1 hanging still, 2 under way, 3 under boost. */
+	private static final EntityDataAccessor<Byte> STAR = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BYTE);
+	/** Server: a star ship's way (blocks a tick), how many blocks she cast off with, and what is on her deck now. */
+	private Vec3 starWay = Vec3.ZERO;
+	private int whole;
+	private @Nullable Vec3 stepsOff;
+	private final java.util.Set<Entity> onDeck = new java.util.HashSet<>();
 	/** (0.7.18) Server: ticks since she began to go down (0: afloat), and the guns of a broadside still to fire (piece, tick). */
 	private int sinking;
 	/** A balloon ship in the air: the height her keel is making for (NaN: she isn't flying). */
@@ -613,6 +645,7 @@ public final class Ship extends Entity {
 			ship.setAttached(LINES, laid < 0.0F ? sea + 0.9F - y0 : laid);
 		}
 		ship.setAttached(PIECES, hull.pieces);
+		ship.whole = pieces.size();
 		ship.hull();
 		ship.cargoTags.putAll(tags);
 		ship.loadCargo(level);
@@ -874,7 +907,12 @@ public final class Ship extends Entity {
 			return;
 		}
 		if (this.sinking > 0) {
+			this.star(0);
 			this.goDown(level, h);
+			return;
+		}
+		if (StarShips.deep(level)) {
+			this.outInTheDark(level, h);
 			return;
 		}
 		Vec3 from = this.position();
@@ -926,6 +964,11 @@ public final class Ship extends Entity {
 			}
 		}
 		boolean flying = this.flying();
+		if (flying && h.engine >= 0) {
+			this.onStarEngine(level, h, pilot, input, helmed, drifting, from, yawFrom);
+			return;
+		}
+		this.star(0);
 		if (flying) {
 			oars = false;
 		}
@@ -1092,6 +1135,213 @@ public final class Ship extends Entity {
 		this.adrift = manned || flying && drifting && !this.settled ? 0 : this.adrift + 1;
 		if (this.adrift > ADRIFT && this.adrift % 40 == 1) {
 			this.anchor(null);
+		}
+	}
+
+	// ---- on a star engine ----
+
+	/** Client and server: how her star engine burns (0: she isn't flying on one; 1 hanging still, 2 under way, 3 under boost). */
+	public int star() {
+		return this.entityData.get(STAR);
+	}
+
+	void star(int burn) {
+		this.entityData.set(STAR, (byte)burn);
+	}
+
+	/** Which way she goes on her star engine from now (blocks a tick): just come out over a world. */
+	void under(Vec3 way) {
+		this.starWay = way;
+		this.aloft = this.getY();
+	}
+
+	/** Out in deep space Powers flies her ({@link StarShips#put}): this is only what goes on aboard. */
+	private void outInTheDark(ServerLevel level, Hull h) {
+		if (!this.flying()) {
+			this.aloft = this.getY();
+		}
+		this.fireVolley(level, h);
+		this.runOut(h);
+		Berths.tick(level, this, h);
+		this.work(level, h);
+		// (going fast, her lamps don't light what she passes: there's nothing there to light, and she'd leave a trail of work behind)
+		if (this.drift.lengthSqr() < 1.0) {
+			this.shine(level, h);
+		} else if (!this.lit.isEmpty()) {
+			this.unshine(level);
+		}
+		if (this.tickCount % 5 == 0) {
+			this.decks(level, h);
+		}
+		if (this.tickCount % 40 == 0 && StarShips.people(this).isEmpty()) {
+			this.star(1);
+			this.drift = Vec3.ZERO;
+		}
+	}
+
+	/** Moves her to {@code to}, turned to {@code yaw}, and everyone aboard with her. */
+	void moved(ServerLevel level, Hull h, Vec3 to, float yaw) {
+		Vec3 from = this.position();
+		float yawFrom = this.getYRot();
+		this.setYRot(yaw);
+		this.setPos(to);
+		this.drift = to.subtract(from);
+		this.aloft = to.y;
+		this.carry(level, h, from, yawFrom);
+		this.decks(level, h);
+		StarShips.carried(this);
+	}
+
+	/** Tells everyone near where on her deck each thing aboard stands ({@link #DECK}). */
+	private void decks(ServerLevel level, Hull h) {
+		java.util.Set<Entity> now = new java.util.HashSet<>();
+		for (Entity e : level.getEntities(this, this.getBoundingBox().inflate(1.0), e -> !(e instanceof Ship) && !e.isPassenger() && !e.noPhysics)) {
+			boolean held = e instanceof ServerPlayer player && StarShips.held(player) == this;
+			Vec3 local = this.toLocal(e.position());
+			if (!held && (e instanceof Player || !this.aboard(local, 0.3) || !resting(h, local, e instanceof LivingEntity))) {
+				continue;
+			}
+			now.add(e);
+			OnDeck was = e.getAttached(DECK);
+			if (was == null || was.ship() != this.getId() || Math.abs(was.x() - local.x) + Math.abs(was.y() - local.y) + Math.abs(was.z() - local.z) > 0.01) {
+				e.setAttached(DECK, new OnDeck(this.getId(), (float)local.x, (float)local.y, (float)local.z));
+			}
+		}
+		for (Entity e : this.onDeck) {
+			if (!now.contains(e)) {
+				e.removeAttached(DECK);
+			}
+		}
+		this.onDeck.clear();
+		this.onDeck.addAll(now);
+	}
+
+	/**
+	 * One tick of flying on her star engine in a world's air. W takes her the way her pilot looks, Sprint with it faster; with
+	 * neither she slides on a while and hangs there. Space lifts her; S stops her and then lets her down. A and D turn her where
+	 * she hangs. Only with W held does she turn to the look, so the one at the wheel can look about.
+	 */
+	private void onStarEngine(ServerLevel level, Hull h, @Nullable ServerPlayer pilot, Input input, boolean helmed, boolean drifting, Vec3 from, float yawFrom) {
+		float nimble = Mth.clamp(STAR_LENGTH / Math.max(1, h.maxZ - h.minZ + 1), 0.4F, 1.0F), most = STAR_TURN * nimble, want = 0.0F;
+		boolean ahead = helmed && input.forward(), boost = ahead && input.sprint();
+		if (ahead && pilot != null) {
+			want = Mth.clamp(Mth.wrapDegrees(pilot.getYRot() - yawFrom) * 0.12F, -most, most);
+		}
+		if (helmed && input.left() != input.right()) {
+			want = input.left() ? -most : most;
+		}
+		this.turn += (want - this.turn) * 0.15F;
+		float yaw = yawFrom + this.turn;
+		if (ahead) {
+			float pitch = pilot == null ? 0.0F : Mth.clamp(pilot.getXRot(), -STAR_STEEP, STAR_STEEP);
+			Vec3 to = Vec3.directionFromRotation(pitch, yaw).scale(boost ? STAR_BOOST : STAR_CRUISE).subtract(this.starWay);
+			double push = boost ? STAR_BOOST_PUSH : STAR_PUSH, off = to.length();
+			this.starWay = this.starWay.add(off <= push ? to : to.scale(push / off));
+		} else if (helmed && input.backward()) {
+			this.starWay = this.starWay.scale(STAR_BRAKE);
+			if (this.starWay.horizontalDistanceSqr() < STILL * STILL) {
+				this.starWay = new Vec3(0.0, Math.max(-STAR_DOWN, this.starWay.y - 0.02), 0.0);
+			}
+		} else {
+			this.starWay = this.starWay.multiply(STAR_KEEPS, 0.9, STAR_KEEPS);
+			if (this.starWay.lengthSqr() < 1.0E-5) {
+				this.starWay = Vec3.ZERO;
+			}
+		}
+		if (helmed && input.jump()) {
+			this.starWay = new Vec3(this.starWay.x, Math.min(STAR_RISE, Math.max(0.0, this.starWay.y) + 0.03), this.starWay.z);
+		}
+		if (drifting) {
+			this.starWay = new Vec3(this.starWay.x, Math.max(-0.12, this.starWay.y - 0.01), this.starWay.z);
+		}
+		if (this.riding > 0 || this.heldFast > 0) {
+			this.riding = Math.max(0, this.riding - 1);
+			this.heldFast = Math.max(0, this.heldFast - 1);
+			this.starWay = Vec3.ZERO;
+			this.towed = Vec3.ZERO;
+		}
+		Vec3 step = this.starWay.add(this.towed);
+		this.towed = Vec3.ZERO;
+		Vec3 to = from.add(step);
+		this.fireVolley(level, h);
+		this.runOut(h);
+		// down onto the water: a hull that floats lies on it as any ship, and lifts off it again on Space
+		if (step.y < 0.0) {
+			double water = surface(level, from.x, from.y + h.draft + 3.0, from.z, h.lavaProof);
+			double lies = h.floats ? water - h.draft - h.minY : water - h.minY;
+			if (water != Double.NEGATIVE_INFINITY && to.y <= lies) {
+				to = new Vec3(to.x, lies, to.z);
+				this.starWay = this.starWay.multiply(0.9, 0.0, 0.9);
+				if (h.floats) {
+					this.aloft = Double.NaN;
+					this.speed = Math.min(FASTEST, this.starWay.horizontalDistance());
+					this.starWay = Vec3.ZERO;
+				}
+			}
+		}
+		this.settled = false;
+		if (this.meets(level, h, from, to, yaw, 0)) {
+			int wedged = this.hits(level, h, from, yawFrom);
+			Vec3 flat = new Vec3(to.x, from.y, to.z), up = new Vec3(from.x, to.y, from.z);
+			if (!this.meets(level, h, from, to, yaw, wedged)) {
+				// (she's coming off something she lay in)
+			} else {
+				if (this.starWay.length() > 0.5) {
+					level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.BLOCKS, 1.4F, 0.5F);
+				}
+				this.settled = to.y < from.y;
+				if (!this.meets(level, h, from, to, yawFrom, wedged)) {
+					yaw = yawFrom;
+				} else if (!this.meets(level, h, from, flat, yaw, wedged)) {
+					// along the ground
+					to = flat;
+					this.starWay = this.starWay.multiply(0.9, 0.0, 0.9);
+				} else if (!this.meets(level, h, from, up, yaw, wedged)) {
+					to = up;
+					this.starWay = new Vec3(0.0, this.starWay.y, 0.0);
+				} else {
+					to = from;
+					yaw = yawFrom;
+					this.starWay = Vec3.ZERO;
+				}
+				this.turn = yaw == yawFrom ? 0.0F : this.turn;
+			}
+		}
+		boolean still = Double.isNaN(this.aloft);
+		this.moved(level, h, to, yaw);
+		if (still) {
+			this.aloft = Double.NaN;
+		}
+		this.speed = still ? this.speed : this.starWay.length();
+		this.star(boost ? 3 : ahead || input.jump() ? 2 : 1);
+		Berths.tick(level, this, h);
+		this.shine(level, h);
+		this.work(level, h);
+		if (pilot != null && this.tickCount % 10 == 0) {
+			pilot.sendOverlayMessage(this.tickCount / 80 % 2 == 1 && this.speed < STILL ? Component.translatable("ship.jaymoskingdoms.keys.star")
+				: Component.translatable("ship.jaymoskingdoms.star.readout", String.format("%.0f", this.speed * 20.0), Mth.floor(this.getY()), StarShips.fuel(this),
+					StarEngineBlock.TANK));
+		}
+		boolean manned = helmed || !StarShips.people(this).isEmpty();
+		this.adrift = manned ? 0 : this.adrift + 1;
+		if (this.adrift > ADRIFT && this.adrift % 40 == 1) {
+			this.anchor(null);
+		}
+	}
+
+	/** Whether she'd run into more than {@code wedged} blocks going from {@code from} to {@code to}, turned to {@code yaw}. */
+	private boolean meets(ServerLevel level, Hull h, Vec3 from, Vec3 to, float yaw, int wedged) {
+		return this.strikes(level, h, to, yaw, wedged) || from.distanceToSqr(to) > STAR_HALVES * STAR_HALVES && this.strikes(level, h, from.lerp(to, 0.5), yaw, wedged);
+	}
+
+	/** Her engine dies in the air: she comes down, and lies where she falls ({@link #wreck}). */
+	void falls() {
+		if (this.sinking == 0) {
+			this.sinking = 1;
+			this.entityData.set(FOUNDERING, true);
+			if (!this.flying()) {
+				this.aloft = this.getY();
+			}
 		}
 	}
 
@@ -1335,7 +1585,7 @@ public final class Ship extends Entity {
 	/** (0.7.42) The player at her wheel (null: none; a crewed ship's captain steers her without being one). */
 	public @Nullable ServerPlayer pilot() {
 		for (Entity e : this.getPassengers()) {
-			if (e instanceof ServerPlayer p) {
+			if (e instanceof ServerPlayer p && !p.hasAttached(SEAT)) {
 				return p;
 			}
 		}
@@ -1345,7 +1595,7 @@ public final class Ship extends Entity {
 	/** (0.7.42) The player at her wheel, on either side. */
 	public @Nullable Player helmsman() {
 		for (Entity e : this.getPassengers()) {
-			if (e instanceof Player p) {
+			if (e instanceof Player p && !p.hasAttached(SEAT)) {
 				return p;
 			}
 		}
@@ -1388,14 +1638,14 @@ public final class Ship extends Entity {
 	@Override
 	protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
 		// (0.7.42) her crew at their stations
-		Vec3 seat = passenger instanceof Player ? null : passenger.getAttached(SEAT);
+		Vec3 seat = passenger.getAttached(SEAT);
 		Vec3 at = seat != null ? this.toWorld(seat.x, seat.y, seat.z) : this.helmStand();
 		moveFunction.accept(passenger, at.x, at.y, at.z);
 	}
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		if (passenger instanceof Player) {
+		if (passenger instanceof Player && !passenger.hasAttached(SEAT)) {
 			// one at her wheel, and (a crewed ship's) not while her captain still has it
 			return this.helmsman() == null && (this.crew == null || !this.crew.captained(this)) && (skyfaring == null || !skyfaring.keepsWheel(this));
 		}
@@ -1406,12 +1656,26 @@ public final class Ship extends Entity {
 	@Override
 	protected void removePassenger(Entity passenger) {
 		super.removePassenger(passenger);
-		if (!(passenger instanceof Player)) {
+		if (StarShips.crossing) {
+			return;
+		}
+		if (passenger instanceof Player) {
+			// (a gunner steps off where they stood, not at her wheel)
+			this.stepsOff = passenger.getAttached(SEAT);
+			if (this.stepsOff != null) {
+				if (!this.level().isClientSide()) {
+					passenger.removeAttached(SEAT);
+				}
+				return;
+			}
+		} else {
 			passenger.removeAttached(SEAT);
 		}
 		// leaving the wheel of a ship lying still drops anchor; under way, she drifts (sails furling) with you on deck
 		if (this.level() instanceof ServerLevel && !this.isRemoved() && passenger instanceof ServerPlayer player && player.isShiftKeyDown()) {
-			if (Math.abs(this.speed) > STILL || this.crew == null && helmsmanship != null && helmsmanship.posted(this)) {
+			if (StarShips.deep(this.level())) {
+				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.star.left_helm"));
+			} else if (Math.abs(this.speed) > STILL || this.crew == null && helmsmanship != null && helmsmanship.posted(this)) {
 				player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.left_helm"));
 			} else {
 				this.anchor(player);
@@ -1421,7 +1685,8 @@ public final class Ship extends Entity {
 
 	@Override
 	public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-		Vec3 seat = passenger instanceof Player ? null : passenger.getAttached(SEAT);
+		Vec3 seat = passenger instanceof Player ? this.stepsOff : passenger.getAttached(SEAT);
+		this.stepsOff = null;
 		return (seat != null ? this.toWorld(seat.x, seat.y, seat.z) : this.helmStand()).add(0.0, 0.05, 0.0);
 	}
 
@@ -1432,7 +1697,8 @@ public final class Ship extends Entity {
 	 * with them. False (and {@code by} is told why) if something is in the way.
 	 */
 	boolean anchor(@Nullable ServerPlayer by) {
-		if (!(this.level() instanceof ServerLevel level)) {
+		if (!(this.level() instanceof ServerLevel level) || StarShips.deep(level)) {
+			// (nothing to lie on out in the dark)
 			return false;
 		}
 		this.unshine(level);
@@ -1481,7 +1747,7 @@ public final class Ship extends Entity {
 		List<Vec3> spots = new ArrayList<>();
 		for (Entity e : level.getEntities(this, this.getBoundingBox().inflate(1.0), e -> !(e instanceof Ship))) {
 			Vec3 local = this.toLocal(e.position());
-			Vec3 seat = e.getVehicle() == this && !(e instanceof Player) ? e.getAttached(SEAT) : null;
+			Vec3 seat = e.getVehicle() == this ? e.getAttached(SEAT) : null;
 			if (seat != null) {
 				// (0.7.179) her crew where they stood, not all heaped at her wheel
 				local = seat;
@@ -1785,6 +2051,10 @@ public final class Ship extends Entity {
 			com.jaymoskingdoms.SkyShips.hatch(level, this, x, y, z, player);
 			return;
 		}
+		if (state.getBlock() instanceof DeckUse used) {
+			used.usedAboard(this, i, state, player);
+			return;
+		}
 		BlockEntity be = this.cargo.get(i);
 		// (0.7.42) a crewed ship's hold: each player's own share, once the crew can't keep them out of it
 		if (this.crew != null && this.crew.hold == BlockPos.asLong(x, y, z) && captaincy != null && this.level() instanceof ServerLevel level) {
@@ -1924,7 +2194,7 @@ public final class Ship extends Entity {
 	// ---- her guns ----
 
 	/** One of her blocks becomes {@code state} (a gun loaded or fired). */
-	private void setPiece(int i, BlockState state) {
+	void setPiece(int i, BlockState state) {
 		Hull h = this.hull();
 		if (h == null || i < 0 || i >= h.pieces.size()) {
 			return;
@@ -2297,7 +2567,7 @@ public final class Ship extends Entity {
 		}
 		for (int j = 0; j < h.pieces.size(); j++) {
 			Piece p = h.pieces.get(j);
-			if (j != h.helm && l.distanceTo(new Vec3(p.x(), p.y() + 0.5, p.z())) <= HOLE) {
+			if (j != h.helm && j != h.engine && l.distanceTo(new Vec3(p.x(), p.y() + 0.5, p.z())) <= HOLE) {
 				gone.add(j);
 			}
 		}
@@ -2385,7 +2655,7 @@ public final class Ship extends Entity {
 		Hull now = this.hull();
 		// holed at the waterline, her hold floods and she founders (and so does one too heavy to float at all)
 		// (a balloon in the air comes down once too much of her cloth is shot away to carry her)
-		boolean lost = now != null && (this.flying() ? !this.airworthy(now) : !now.floats || dryBefore > 0 && dryBelowWaterline(now) * 2 < dryBefore);
+		boolean lost = now != null && (this.flying() ? !this.airworthy(now) || now.engine >= 0 && now.pieces.size() < this.whole * (1.0 - STAR_BROKEN) : !now.floats || dryBefore > 0 && dryBelowWaterline(now) * 2 < dryBefore);
 		if (lost && this.sinking == 0) {
 			this.sinking = 1;
 			this.entityData.set(FOUNDERING, true);
@@ -2595,6 +2865,7 @@ public final class Ship extends Entity {
 		entityData.define(ROWING, (byte)0);
 		entityData.define(FOUNDERING, false);
 		entityData.define(FLOODED, 0);
+		entityData.define(STAR, (byte)0);
 	}
 
 	/** Client: how far its sails are set (0 furled to 1 full). */
@@ -2665,6 +2936,7 @@ public final class Ship extends Entity {
 		this.crew = input.read("Crew", Crew.CODEC).orElse(null);
 		this.sinking = input.getIntOr("Sinking", 0);
 		this.setFlooded(input.getIntOr("Flooded", 0));
+		this.whole = input.getIntOr("Whole", pieces.size());
 		this.aloft = input.getDoubleOr("Aloft", Double.NaN);
 		this.lit.clear();
 		for (long key : input.read("Lit", com.mojang.serialization.Codec.LONG.listOf()).orElse(List.of())) {
@@ -2713,6 +2985,7 @@ public final class Ship extends Entity {
 		}
 		output.putInt("Sinking", this.sinking);
 		output.putInt("Flooded", this.flooded());
+		output.putInt("Whole", this.whole);
 		if (this.flying()) {
 			output.putDouble("Aloft", this.aloft);
 		}

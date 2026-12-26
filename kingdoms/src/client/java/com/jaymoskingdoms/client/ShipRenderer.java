@@ -94,6 +94,10 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 		final List<BlockEntityRenderState> shown = new ArrayList<>();
 		/** (gb-sails) Each block's belly (sails only, else NaN): how far its cloth stands out from where it hangs. */
 		final List<Float> belly = new ArrayList<>();
+		/** How her star engine burns ({@link Ship#star()}), its bells' places and the way each one's fire goes, and the time. */
+		int star;
+		float time;
+		final List<Ship.Piece> bells = new ArrayList<>();
 	}
 
 	/** (gb-sails) Each ship's sails as the wind has them: {the tick last eased, how full}. */
@@ -144,6 +148,7 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 		state.blocks.clear();
 		state.pieces.clear();
 		state.belly.clear();
+		state.bells.clear();
 		state.oars.clear();
 		state.oarAngles.clear();
 		state.oarBlocks.clear();
@@ -214,11 +219,67 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 			state.dryMask = (Model.Simple)cached[1];
 		}
 		state.yaw = Mth.rotLerp(partialTicks, ship.yRotO, ship.getYRot());
+		state.star = ship.star();
+		state.time = ship.tickCount + partialTicks;
+		if (state.star > 0) {
+			for (int bell : h.bells) {
+				state.bells.add(h.pieces.get(bell));
+			}
+			// (on her star engine she keeps level)
+			state.heel = state.pitch = 0.0F;
+			return;
+		}
 		float storm = level.getThunderLevel(partialTicks), t = (ship.tickCount + partialTicks) * SWELL_SPEED;
 		// a bigger ship rocks less
 		float size = 10.0F / Math.max(10.0F, h.waterline);
 		state.heel = Mth.lerp(partialTicks, ship.heelO, ship.heel) + Mth.sin(t) * Mth.lerp(storm, ROLL_FAIR, ROLL_STORM) * size;
 		state.pitch = Mth.sin(t * 0.73F + 1.3F) * Mth.lerp(storm, PITCH_FAIR, PITCH_STORM) * size;
+	}
+
+	private static final net.minecraft.resources.Identifier WHITE = net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/white_concrete.png");
+	/** A bell's fire: how long it is hanging still, under way and under boost (blocks), and the colours of its glow and its heart. */
+	private static final float[] FIRE = {0.0F, 0.5F, 2.2F, 4.6F};
+	private static final int FIRE_GLOW = 0x5AFF9A40, FIRE_HEART = 0xD0D8F4FF;
+
+	/** The fire out of the star bell at {@code p}: a long glow round a short bright heart, flickering. */
+	private static void fire(Ship.Piece p, State state, PoseStack poseStack, SubmitNodeCollector collector) {
+		Direction way = p.blockState().getValue(com.jaymoskingdoms.sailing.StarBellBlock.FACING);
+		float flicker = 0.88F + 0.12F * Mth.sin(state.time * 1.9F + p.x() * 2.0F + p.y()), length = FIRE[Mth.clamp(state.star, 0, 3)] * flicker;
+		poseStack.pushPose();
+		poseStack.translate(p.x(), p.y() + 0.5F, p.z());
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(WHITE), (pose, buffer) -> {
+			cone(buffer, pose, way, 0.36F, length, FIRE_GLOW);
+			cone(buffer, pose, way, 0.2F, length * 0.55F, FIRE_HEART);
+		});
+		poseStack.popPose();
+	}
+
+	/** A four-sided spike {@code wide} across its foot, half a block out along {@code way}, {@code length} long; seen from both sides. */
+	private static void cone(com.mojang.blaze3d.vertex.VertexConsumer buffer, PoseStack.Pose pose, Direction way, float wide, float length, int colour) {
+		float fx = way.getStepX(), fy = way.getStepY(), fz = way.getStepZ();
+		// two ways across it
+		float ax = way.getAxis() == Direction.Axis.X ? 0.0F : 1.0F, ay = way.getAxis() == Direction.Axis.X ? 1.0F : 0.0F;
+		float by = way.getAxis() == Direction.Axis.Z ? 1.0F : 0.0F, bz = way.getAxis() == Direction.Axis.Z ? 0.0F : 1.0F;
+		float[][] foot = new float[4][];
+		for (int i = 0; i < 4; i++) {
+			float a = (i == 0 || i == 3 ? -wide : wide), b = (i < 2 ? -wide : wide);
+			foot[i] = new float[] {fx * 0.42F + ax * a, fy * 0.42F + ay * a + by * b, fz * 0.42F + bz * b};
+		}
+		float tx = fx * (0.42F + length), ty = fy * (0.42F + length), tz = fz * (0.42F + length);
+		for (int i = 0; i < 4; i++) {
+			float[] p = foot[i], q = foot[(i + 1) % 4];
+			for (int side = 0; side < 2; side++) {
+				float[] one = side == 0 ? p : q, two = side == 0 ? q : p;
+				point(buffer, pose, one[0], one[1], one[2], colour, 0.0F, 1.0F);
+				point(buffer, pose, two[0], two[1], two[2], colour, 1.0F, 1.0F);
+				point(buffer, pose, tx, ty, tz, colour & 0xFFFFFF, 1.0F, 0.0F);
+				point(buffer, pose, tx, ty, tz, colour & 0xFFFFFF, 0.0F, 0.0F);
+			}
+		}
+	}
+
+	private static void point(com.mojang.blaze3d.vertex.VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, int colour, float u, float v) {
+		buffer.addVertex(pose, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0F, 1.0F, 0.0F);
 	}
 
 	/** (gb-sails) Her sails this frame: {how full (eased), the gust's share, how hard they flap}. */
@@ -410,7 +471,10 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 			collector.submitMovingBlock(poseStack, state.oarBlocks.get(i), state.outlineColor);
 			poseStack.popPose();
 		}
-		if (state.dryMask != null) {
+		for (Ship.Piece p : state.bells) {
+			fire(p, state, poseStack, collector);
+		}
+		if (state.dryMask != null && state.star == 0) {
 			collector.submitModel(state.dryMask, Unit.INSTANCE, poseStack, RenderTypes.waterMask(), state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 		}
 		poseStack.popPose();

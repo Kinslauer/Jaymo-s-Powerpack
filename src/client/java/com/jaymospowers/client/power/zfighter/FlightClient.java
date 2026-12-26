@@ -204,6 +204,13 @@ public final class FlightClient {
 		if (hitFlash > 0) {
 			hitFlash--;
 		}
+		if ((last.flags() & PodFlight.F_DECK) != 0) {
+			// (somebody else is at the wheel, or nobody)
+			autoWas = slideWas = jumpWas = false;
+			powerWas = 0;
+			veil = (last.flags() & PodFlight.F_LEAP) != 0 ? Math.min(1.0F, veil + 1.0F / VEIL_IN) : Math.max(0.0F, veil - 1.0F / VEIL_OUT);
+			return;
+		}
 		boolean free = minecraft.gui.screen() == null;
 		boolean auto = free ? held(autoCode()) : autoWas, slide = free && held(slideCode()), jump = free && held(jumpCode());
 		int power = 0;
@@ -382,6 +389,10 @@ public final class FlightClient {
 	/** The cockpit out in deep space: what is near marked on the glass, the way ahead, the gauges and the keys. */
 	private static void space(Minecraft minecraft, GuiGraphicsExtractor graphics, PodFlight.State s, int w, int h, float partial) {
 		Font font = minecraft.font;
+		if ((s.flags() & PodFlight.F_DECK) != 0) {
+			deck(graphics, font, s, w, h);
+			return;
+		}
 		View view = View.of(minecraft, w, h, partial);
 		if (view != null) {
 			marks(graphics, font, s, view);
@@ -397,7 +408,8 @@ public final class FlightClient {
 		if (hitFlash > 0) {
 			graphics.fill(0, 0, w, h, (hitFlash * 12) << 24 | 0xFF2010);
 		}
-		if (minecraft.options.getCameraType().isFirstPerson()) {
+		boolean walked = ShipView.wheel() != null;
+		if (minecraft.options.getCameraType().isFirstPerson() && !walked) {
 			canopy(graphics, view, s, w, h, partial);
 		}
 		// where to
@@ -444,8 +456,12 @@ public final class FlightClient {
 		if ((s.flags() & PodFlight.F_CANNON) != 0) {
 			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
 		}
-		keys.add(Component.translatable((s.flags() & PodFlight.F_BEAM) != 0 ? "screen.jaymospowers.pod_flight.keys_beam" : "screen.jaymospowers.pod_flight.keys_strip"));
-		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_dock"));
+		if (walked) {
+			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_wheel"));
+		} else {
+			keys.add(Component.translatable((s.flags() & PodFlight.F_BEAM) != 0 ? "screen.jaymospowers.pod_flight.keys_beam" : "screen.jaymospowers.pod_flight.keys_strip"));
+			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_dock"));
+		}
 		hints(graphics, font, keys);
 		if (s.toolTarget() >= 0) {
 			int bw = 60;
@@ -461,7 +477,26 @@ public final class FlightClient {
 					Math.round(h * 0.70F), w - 80, s.rel() <= 0.7F ? GREEN : 0xFFFFB040);
 			}
 		}
-		// the line to show
+		line(graphics, font, w, h);
+	}
+
+	/** Aboard a ship you walk about in and not at her wheel: where she's bound, a fight, and her hull once it's hurt. */
+	private static void deck(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, int w, int h) {
+		if (veil > 0.0F) {
+			int most = com.jaymospowers.client.MotionSettings.reduced() ? VEIL_MOST / 3 : VEIL_MOST;
+			graphics.fill(0, 0, w, h, Math.round(most * veil * veil * veil) << 24 | 0xDCE8FF);
+		}
+		if ((s.flags() & PodFlight.F_ALERT) != 0 && ticks / 6 % 2 == 0) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.alert"), w / 2, 12, w - 80, WARN);
+		}
+		if ((s.flags() & PodFlight.F_ALERT) != 0 || s.hull() < 0.999F) {
+			gauges(graphics, font, List.of(new Gauge("shield", s.shield(), 0xFF60C0FF), new Gauge("hull", s.hull(), s.hull() < 0.3F ? WARN : GREEN)));
+		}
+		line(graphics, font, w, h);
+	}
+
+	/** The line to show. */
+	private static void line(GuiGraphicsExtractor graphics, Font font, int w, int h) {
 		if (noticeAge < NOTICE_TICKS) {
 			int fade = noticeAge > NOTICE_TICKS - 20 ? 255 * (NOTICE_TICKS - noticeAge) / 20 : 255;
 			Object arg = PodSpace.namesWorld(noticeId) ? place(noticeArg - 1)
