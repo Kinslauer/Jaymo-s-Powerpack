@@ -8,7 +8,8 @@
 		"FishingRodItemMixin",
 		"TinkerRodCastMixin",
 		"BiomeFreezeMixin",
-		"FishSeenFarMixin"
+		"FishSeenFarMixin",
+		"AvoidGoalAccess"
 	],
 	"injectors": {
 		"defaultRequire": 1

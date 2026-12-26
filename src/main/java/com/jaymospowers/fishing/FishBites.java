@@ -271,7 +271,7 @@ public final class FishBites {
 			return null;
 		}
 		BlockPos at = BlockPos.containing(line.bait());
-		float keen = rod.keen * FishingGear.groundbait(level, at) * FishSchools.keen(level, at) * IceFishing.keen(level, at) * line.keen();
+		float keen = rod.keen * FishingGear.groundbait(level, at) * com.jaymospowers.fishing.life.FishFood.keen(level, line.bait()) * FishSchools.keen(level, at) * IceFishing.keen(level, at) * line.keen();
 		if (line.trolling()) {
 			keen *= line.onHook() == Tackle.TROLLING_SQUID ? FishingGear.TROLL_LURE_KEEN : FishingGear.TROLL_KEEN;
 		}
@@ -338,7 +338,7 @@ public final class FishBites {
 	}
 
 	/** {@code e} is already coming to a hook, or on a line. */
-	static boolean taken(LivingEntity e) {
+	public static boolean taken(LivingEntity e) {
 		for (Drawn d : DRAWN.values()) {
 			if (d.fish.equals(e.getUUID())) {
 				return true;
