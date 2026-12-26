@@ -139,13 +139,13 @@ public final class Hanging {
 			&& corpse.rigShape() == RagdollRig.Shape.HUMANOID && !corpse.isMachine() && !corpse.isHeavy();
 	}
 
-	/** (For Jaymo's Powers: the holds of the Wroth.) Whether {@code corpse} can be hung and bled at all. */
+	/** (For Jaymo's Powers, by reflection: the holds of the Wroth.) Whether {@code corpse} can be hung and bled at all; never a player's, which has their things on it. */
 	public static boolean canHang(CorpseEntity corpse) {
-		return hangable(corpse) || Butchery.on() && hangsAsPerson(corpse);
+		return corpse.kind() != CorpseKind.PLAYER && (hangable(corpse) || Butchery.on() && hangsAsPerson(corpse));
 	}
 
 	/**
-	 * (For Jaymo's Powers: the holds of the Wroth.) Somebody who isn't a player hangs {@code corpse} on the hook at
+	 * (For Jaymo's Powers, by reflection: the holds of the Wroth.) Somebody who isn't a player hangs {@code corpse} on the hook at
 	 * {@code hook} and opens its throat there. False if it won't hang.
 	 */
 	public static boolean drain(ServerLevel level, CorpseEntity corpse, BlockPos hook) {
