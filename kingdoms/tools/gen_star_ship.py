@@ -195,7 +195,7 @@ def heat():
             r, g, b, _ = img.getpixel((x, y))
             t = (x % 16) / 15.0
             tint = (96, 84, 120) if (x + y // 3) % 7 < 3 else (170, 96, 50)
-            m = 0.35 + 0.2 * rng.random()
+            m = rng.choice((0.35, 0.45, 0.55))
             img.putpixel((x, y), tuple(int(a * (1 - m) + c * m) for a, c in zip((r, g, b), tint)) + (255,))
     return img
 
