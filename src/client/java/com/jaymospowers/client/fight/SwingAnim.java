@@ -412,7 +412,7 @@ public final class SwingAnim {
 
 	/** The guard held: its pose, breathing a little, the feet left to the walk, and a bash's shove over it. */
 	private float[] guardPose(float tick) {
-		System.arraycopy(this.guard.pose(this.style.grip), 0, this.pose, 0, CHANNELS);
+		System.arraycopy(this.shieldGuard ? this.guard.shieldPose(this.style.grip) : this.guard.pose(this.style.grip), 0, this.pose, 0, CHANNELS);
 		if (this.ownView && this.style != Style.FIST) {
 			GuardView.place(this.guard, this.style.grip, this.pose);
 		}

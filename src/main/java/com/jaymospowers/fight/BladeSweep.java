@@ -281,7 +281,7 @@ final class BladeSweep {
 			return false;
 		}
 		Shields.Face face = guard.shield ? guard.shieldFace() : null;
-		Vec3[] line = guard.shield ? null : guard.line();
+		Vec3[][] lines = guard.shield ? null : guard.lines();
 		if (guard.shield && face == null) {
 			return false;
 		}
@@ -299,7 +299,7 @@ final class BladeSweep {
 				edge = new Vec3[2];
 				swing.edge(tick, edge);
 			}
-			Vec3 at = face != null ? face.meets(before, edge) : Guard.meets(line, before, edge, Guard.BLADE_GAP);
+			Vec3 at = face != null ? face.meets(before, edge) : Guard.meets(lines, before, edge, guard.bladeGap());
 			if (at != null && guard.take(swing, at)) {
 				return true;
 			}

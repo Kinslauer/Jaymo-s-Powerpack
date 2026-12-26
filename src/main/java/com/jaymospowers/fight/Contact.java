@@ -57,8 +57,15 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		if (!FightModules.HIT_FEEL || !(defender.level() instanceof ServerLevel level)) {
 			return;
 		}
-		boolean fist = fist(attacker) || fist(defender);
+		boolean arms = Guard.bare(defender);
+		boolean fist = arms || fist(attacker) || fist(defender);
 		new Contact(attacker.getId(), defender.getId(), at, fist ? 0 : parry ? 12 : 8).send(level);
+		if (arms) {
+			// (a blow taken on the forearms: a dull leathery thud, never a punch landing)
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.9F, parry ? 0.85F : 0.55F);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.7F, parry ? 1.1F : 0.75F);
+			return;
+		}
 		if (fist) {
 			// (knuckles on knuckles, or on a blade's flat: no ring, no sparks)
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, parry ? 1.3F : 1.0F);

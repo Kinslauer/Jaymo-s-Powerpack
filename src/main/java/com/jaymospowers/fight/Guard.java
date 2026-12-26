@@ -1,6 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Dismember;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.fight.anim.BodyRig.Grip;
@@ -49,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * blow of the core's is stopped where its edge's sweep meets that line ({@link BladeSweep}); a plain mob's, which has no
  * blade drawn, comes as a straight blow from its striking height at the same height on you, and an arrow along its flight
  * ({@link #plain}). Inside {@link #PARRY_TICKS} of the raise it's a parry: the attacker is thrown back as from a clash
- * lost, and your next stroke lands harder. Attack with the guard up shoves (Cleave's guard bash).
+ * lost, and your next stroke lands harder. With nothing in hand both forearms guard, as a boxer's do. Attack with the guard up shoves (Cleave's guard bash).
  *
  * <p>Modules: {@code guard}, {@code parry}, {@code guard_bash}.
  */
@@ -61,12 +62,16 @@ public final class Guard {
 	private static final int LIMB_STEPS = 4;
 	/** How near (blocks) the guarding weapon a blade, a plain blow or an arrow has to pass to be met. */
 	static final double BLADE_GAP = 0.3, BLOW_GAP = 0.45, ARROW_GAP = 0.3;
+	/** The same for a bare forearm: no more than its own thickness and the blade's, so there's a way round it. */
+	static final double ARM_GAP = 0.12;
 	/** Ticks past the moment a blade would reach the body that it's still met by the guard, if it is about to be. */
 	static final int LENIENCE = 1;
 	/** A plain mob strikes from this share of its own height. */
 	static final double STRIKE_HEIGHT = 0.7;
 	/** The haft behind the hands guards as well as the head before them (blocks). */
 	static final float HAFT_BEHIND = 0.75F;
+	/** How far past a fist's middle its knuckles still guard (pixels). */
+	private static final float KNUCKLES = 2.0F;
 	/** How much of its speed a guarding fighter keeps. */
 	static final double PACE = 0.65;
 	/** A recovery this many ticks old gives way to a held guard. */
@@ -133,7 +138,7 @@ public final class Guard {
 		if (shielding) {
 			to = Shields.clampStance(stance);
 		} else {
-			Style style = Style.of(entity.getMainHandItem());
+			Style style = Fists.style(entity);
 			to = style != null && stance.fits(style) ? stance : GuardStance.MIDDLE;
 		}
 		if (up && to != guard.stance) {
@@ -195,7 +200,7 @@ public final class Guard {
 		if (guard == null || Stagger.reeling(owner) || !owner.isAlive() || owner.isSpectator()) {
 			return false;
 		}
-		if (Ripostes.ready(owner) && Swing.fights(owner.getMainHandItem())) {
+		if (Ripostes.ready(owner) && Fists.style(owner) != null) {
 			guard.lower();
 			return false;
 		}
@@ -292,8 +297,7 @@ public final class Guard {
 		if (FightModules.shieldsOn() && Shields.hand(owner) != null && !(owner instanceof Player player && !FightMode.on(player)) && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUsingItem()) {
 			return true;
 		}
-		// (a bare fist has no guard of its own yet)
-		return Swing.fights(owner.getMainHandItem()) && (!(owner instanceof Player player) || Swing.ready(player));
+		return Fists.style(owner) != null && (!(owner instanceof Player player) || Swing.ready(player));
 	}
 
 	private void raise() {
@@ -310,7 +314,7 @@ public final class Guard {
 		this.raised = now;
 		this.stepped = now - GuardStance.STEP;
 		pace(true);
-		sound(this.shield ? SoundEvents.SHIELD_BLOCK.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), this.shield ? 0.25F : 0.4F, this.shield ? 1.4F : 1.3F);
+		sound(this.shield ? SoundEvents.SHIELD_BLOCK.value() : bare() ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), this.shield ? 0.25F : 0.4F, this.shield ? 1.4F : 1.3F);
 		send(Event.NONE);
 	}
 
@@ -361,9 +365,50 @@ public final class Guard {
 
 	// ---------------------------------------------------------------- where it is, and what it meets
 
+	/** Whether this is the guard of bare arms. */
+	private boolean bare() {
+		return !this.shield && Fists.style(this.owner) == Style.FIST;
+	}
+
+	/** Whether {@code entity} has its bare arms up in a guard. */
+	static boolean bare(LivingEntity entity) {
+		Guard guard = up(entity);
+		return guard != null && guard.bare();
+	}
+
+	/** What guards now: the weapon's line, or both forearms. */
+	Vec3[][] lines() {
+		return bare() ? arms() : new Vec3[][] {line()};
+	}
+
+	/** How near what guards a blade has to pass to be met. */
+	double bladeGap() {
+		return bare() ? ARM_GAP : BLADE_GAP;
+	}
+
+	/** Both forearms as they are held now, elbow to knuckles; one cut off, with nothing fitted for it, guards nothing. */
+	private Vec3[][] arms() {
+		lay(this.before, this.stance, stepped(), Grip.FISTS);
+		Vec3[][] arms = this.rig.forearms(this.owner.position(), this.owner.yBodyRot, this.owner.getScale(), KNUCKLES);
+		int lost = Dismember.missing(this.owner);
+		lost = lost == 0 ? 0 : lost & ~Dismember.standIn(this.owner) & Dismember.ARMS;
+		if (lost == 0) {
+			return arms;
+		}
+		boolean right = (lost & Dismember.RIGHT_ARM) != 0, left = (lost & Dismember.LEFT_ARM) != 0;
+		if (right && left) {
+			return new Vec3[0][];
+		}
+		return new Vec3[][] {arms[left == (this.owner.getMainArm() == HumanoidArm.RIGHT) ? 0 : 1]};
+	}
+
+	private float stepped() {
+		return Math.clamp((this.owner.tickCount - this.stepped) / (float) GuardStance.STEP, 0.0F, 1.0F);
+	}
+
 	/** Where the guarding weapon is now: from by the hands (or behind them, a haft) to its drawn tip. */
 	Vec3[] line() {
-		return line(this.before, this.stance, Math.clamp((this.owner.tickCount - this.stepped) / (float) GuardStance.STEP, 0.0F, 1.0F));
+		return line(this.before, this.stance, stepped());
 	}
 
 	/** Where it would be, settled on {@code stance}. */
@@ -392,6 +437,15 @@ public final class Guard {
 			style = Style.SWORD;
 		}
 		Grip grip = School.grip(this.owner, style);
+		lay(before, stance, t, grip);
+		Vec3[] line = new Vec3[2];
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
+			style.drawnLength(this.owner.getMainHandItem()), line);
+		return line;
+	}
+
+	/** Lays the guard {@code t} of the way from {@code before} to {@code stance} on the body. */
+	private void lay(GuardStance before, GuardStance stance, float t, Grip grip) {
 		float[] to = stance.pose(grip), from = before.pose(grip);
 		t = t * t * (3 - 2 * t);
 		for (int i = 1; i < this.pose.length; i++) {
@@ -401,10 +455,28 @@ public final class Guard {
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
 			this.owner.isPassenger(), false, grip, !this.owner.getOffhandItem().isEmpty());
-		Vec3[] line = new Vec3[2];
-		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
-			style.drawnLength(this.owner.getMainHandItem()), line);
-		return line;
+	}
+
+	/** {@link #meets(Vec3[], Vec3[], Vec3[], double)} for whichever of {@code lines} is met first. */
+	static @Nullable Vec3 meets(Vec3[][] lines, Vec3[] from, Vec3[] to, double gap) {
+		for (Vec3[] line : lines) {
+			Vec3 at = meets(line, from, to, gap);
+			if (at != null) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/** {@link #meetsLimb(Vec3[], Vec3[][], double)} for whichever of {@code lines} is met first. */
+	private static @Nullable Vec3 anyMeetsLimb(Vec3[][] lines, Vec3[][] limb, double gap) {
+		for (Vec3[] line : lines) {
+			Vec3 at = meetsLimb(line, limb, gap);
+			if (at != null) {
+				return at;
+			}
+		}
+		return null;
 	}
 
 	/** Where a line's sweep from {@code from} to {@code to} comes within {@code gap} of the guarding weapon {@code line}, or null. */
@@ -491,7 +563,7 @@ public final class Guard {
 			Shields.Face face = shieldFace();
 			return face == null ? null : face.meets(from, to);
 		}
-		return meets(line(), from, to, BLADE_GAP);
+		return meets(lines(), from, to, bladeGap());
 	}
 
 	/** Whether a blow now is parried rather than blocked. */
@@ -529,6 +601,9 @@ public final class Guard {
 				this.owner.push(away.x, 0.0, away.z);
 				this.owner.syncVelocity = true;
 			}
+			if (bare() && this.owner instanceof Player player) {
+				com.jaymospowers.boxing.BoxingGear.blocked(player, 1 + (int) (power / 6.0F));
+			}
 			InteractionHand hand = kind != null && this.shieldHand != null ? this.shieldHand : InteractionHand.MAIN_HAND;
 			ItemStack item = this.owner.getItemInHand(hand);
 			if (item.isDamageableItem() && !ArmedHumanoids.fighter(this.owner) && !(attacker instanceof com.jaymospowers.core.within.WithinShadow)) {
@@ -537,7 +612,8 @@ public final class Guard {
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
 		if (!parry) {
-			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare : power, heavy, true);
+			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare
+				: bare() && this.owner instanceof Player player ? power * com.jaymospowers.boxing.BoxingGear.wornBlockCostShare(player) : power, heavy, true);
 		}
 	}
 
@@ -584,8 +660,9 @@ public final class Guard {
 			Shields.Face face = guard.shieldFace();
 			at = face == null ? null : way.meets(face);
 		} else {
-			Vec3[] line = guard.line(), blow = {way.from, way.to};
-			at = limb == null ? meets(line, blow, blow, way.gap) : meetsLimb(line, limb, way.gap);
+			Vec3[][] lines = guard.lines();
+			Vec3[] blow = {way.from, way.to};
+			at = limb == null ? meets(lines, blow, blow, way.gap) : anyMeetsLimb(lines, limb, way.gap);
 		}
 		if (at == null) {
 			return false;

@@ -82,6 +82,8 @@ public final class BodyRig {
 	private final Vector3f scratch = new Vector3f();
 	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
+	/** Each arm's elbow (model space), the main arm's first; fists only. */
+	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
 
@@ -282,6 +284,7 @@ public final class BodyRig {
 		float armPitch = (float) Mth.atan2(line.z, line.y);
 		float armRoll = (float) Mth.atan2(-line.x, Mth.sqrt(line.y * line.y + line.z * line.z));
 		this.armRotation.set(this.torso).rotateX(armPitch).rotateZ(armRoll).rotateY(side * (0.25F + 1.2F * flare)).rotateX(off);
+		this.armRotation.transform(0, ELBOW, 0, this.elbow[which]).add(x, y, z);
 		// (a player's arm turns on a pivot one pixel off its middle, half a pixel for slim arms)
 		this.armRotation.transform(side * (slim ? 0.5F : 1.0F), 0, 0, this.offset);
 		setRotation(arm, this.armRotation);
@@ -295,6 +298,26 @@ public final class BodyRig {
 	public void strikeWith(boolean off) {
 		this.grip.set(this.fist[off ? 1 : 0]);
 		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
+	}
+
+	/**
+	 * Fists only, after {@link #apply}: both forearms in the world, the main arm's first, each from its elbow to
+	 * {@code past} pixels beyond the fist's middle, for a body at {@code feet} facing {@code bodyYaw} at {@code scale}.
+	 */
+	public Vec3[][] forearms(Vec3 feet, float bodyYaw, float scale, float past) {
+		Vec3[][] arms = new Vec3[2][];
+		for (int i = 0; i < 2; i++) {
+			Vector3f end = this.scratch.set(this.fist[i]).sub(this.elbow[i]).normalize(past).add(this.fist[i]);
+			arms[i] = new Vec3[] {world(this.elbow[i], feet, bodyYaw, scale), world(end, feet, bodyYaw, scale)};
+		}
+		return arms;
+	}
+
+	/** A point of the model's in the world: flipped on x and y, lifted 1.501 blocks and turned, as the renderer does. */
+	private static Vec3 world(Vector3f at, Vec3 feet, float bodyYaw, float scale) {
+		Vector3f p = new Vector3f(-at.x / 16.0F, -(at.y / 16.0F - 1.501F), at.z / 16.0F).mul(PLAYER_SCALE * scale)
+			.rotateY((180.0F - bodyYaw) * Mth.DEG_TO_RAD);
+		return feet.add(p.x, p.y, p.z);
 	}
 
 	private static final Vector3f NORTH = new Vector3f(0, 0, -1);

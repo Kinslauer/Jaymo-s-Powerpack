@@ -151,7 +151,7 @@ final class Fencer {
 			if (!stance.fits(style) || !any && stance != GuardStance.MIDDLE) {
 				continue;
 			}
-			float met = edges != null ? met(foe, guard.line(stance), edges)
+			float met = edges != null ? met(foe, new Vec3[][] {guard.line(stance)}, Guard.BLADE_GAP, edges)
 				: limb != null && Guard.meetsLimb(guard.line(stance), limb, Guard.BLOW_GAP) != null ? 0.0F : -1.0F;
 			if (met < 0.0F) {
 				continue;
@@ -168,10 +168,10 @@ final class Fencer {
 		mind.answer = pick;
 	}
 
-	/** Ticks into {@code edges} (every half tick) till they meet {@code line}, or -1. */
-	private static float met(LivingEntity owner, Vec3[] line, List<Vec3[]> edges) {
+	/** Ticks into {@code edges} (every half tick) till they come within {@code gap} of one of {@code lines}, or -1. */
+	private static float met(LivingEntity owner, Vec3[][] lines, double gap, List<Vec3[]> edges) {
 		for (int i = 1; i < edges.size(); i++) {
-			if (BladeSweep.ahead(owner, edges.get(i)[1]) && Guard.meets(line, edges.get(i - 1), edges.get(i), Guard.BLADE_GAP) != null) {
+			if (BladeSweep.ahead(owner, edges.get(i)[1]) && Guard.meets(lines, edges.get(i - 1), edges.get(i), gap) != null) {
 				return i * 0.5F;
 			}
 		}
@@ -204,14 +204,14 @@ final class Fencer {
 		int known = school != null ? strings(school, step) : step == GREEN ? Math.min(2, style.moves.length) : style.moves.length;
 		List<Move> all = new ArrayList<>(), round = new ArrayList<>();
 		Guard guard = read && foe != null ? Guard.up(foe) : null;
-		Vec3[] line = guard == null ? null : guard.line();
+		Vec3[][] lines = guard == null ? null : guard.lines();
 		for (int i = 0; i < known; i++) {
 			Move move = school != null ? school.strings.get(i).getFirst() : style.moves[i];
 			if (move == not) {
 				continue;
 			}
 			all.add(move);
-			if (line != null && met(mob, line, Swing.preview(mob, style, mob.getMainHandItem(), move, false)) < 0.0F) {
+			if (lines != null && met(mob, lines, guard.bladeGap(), Swing.preview(mob, style, mob.getMainHandItem(), move, false)) < 0.0F) {
 				round.add(move);
 			}
 		}
