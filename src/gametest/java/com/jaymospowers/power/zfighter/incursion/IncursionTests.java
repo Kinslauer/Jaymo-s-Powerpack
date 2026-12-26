@@ -204,6 +204,40 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void groundTearsLooseAndLiesWhereItFalls(final GameTestHelper helper) {
+		final java.util.List<net.minecraft.core.BlockPos> patch = new java.util.ArrayList<>();
+		for (int x = 2; x < 5; x++) {
+			for (int z = 2; z < 5; z++) {
+				helper.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.STONE);
+				helper.setBlock(x, 2, z, net.minecraft.world.level.block.Blocks.DIRT);
+				patch.add(helper.absolutePos(new net.minecraft.core.BlockPos(x, 2, z)));
+			}
+		}
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		final Clump clump = Upheaval.take(level, patch, patch.get(4));
+		check(helper, clump.pieces().size() == 9, "all nine should have come up, was %s", clump.pieces().size());
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, 3, 2, 3);
+		// one more runs into it, and sticks on beside the rest
+		final Clump other = Clump.of(level, java.util.List.of(new com.jaymospowers.core.BlockCluster.Piece(
+			net.minecraft.world.level.block.Block.getId(net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()), 0, 0, 0)), clump.position().add(0.0, 3.0, 0.0));
+		clump.join(level, other);
+		check(helper, clump.pieces().size() == 10 && other.isRemoved(), "the two should be one, of ten, not %s", clump.pieces().size());
+		check(helper, clump.pieces().stream().map(p -> new net.minecraft.core.BlockPos(p.x(), p.y(), p.z())).distinct().count() == 10, "no two of its blocks should share a place");
+		clump.land(level, 0.0);
+		check(helper, clump.isRemoved(), "it should be gone once it has come down");
+		int laid = 0;
+		for (int x = 1; x < 6; x++) {
+			for (int y = 2; y < 6; y++) {
+				for (int z = 1; z < 6; z++) {
+					laid += helper.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).is(net.minecraft.world.level.block.Blocks.DIRT) ? 1 : 0;
+				}
+			}
+		}
+		check(helper, laid == 10, "all ten should lie there again, %s do", laid);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
