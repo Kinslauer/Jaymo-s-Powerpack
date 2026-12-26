@@ -1,0 +1,20 @@
+{
+  "values": [
+    "jaymospowers:earthworm",
+    "jaymospowers:maggots",
+    "jaymospowers:lugworm",
+    "minecraft:spider_eye",
+    {
+      "id": "fishofthieves:earthworms",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:grubs",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:leeches",
+      "required": false
+    }
+  ]
+}

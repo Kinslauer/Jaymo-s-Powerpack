@@ -31320,3 +31320,28 @@ Star Guns and Escape Hatches for ships with a star engine. Use a Star Gun under 
   refill set before now do what they were set to. Everything else spawned by height is put right too: drowned only
   come up in water 6 or more deep, turtles on beaches, glow squid in deep caves, bogres above the waterline.
 - An ordinary world, and Vanilla+, are unchanged. Not played.
+
+## 0.26.21 (2026-12-26): the sea's ships, whales, sharks and sea events look for the sea where it is (#4221)
+
+- In a One Dimension world (Andy's) the level's own sea level is its top band's, hundreds of blocks up in the sky, and
+  everything of ours that asked it where the sea is looked for water there and found none. These now ask
+  `Stacked.seaLevel`, the Overworld's own: harbours and the ships launched from them (`Navies`, `PirateCoves`, `Fleet`),
+  fishing smacks, merchantmen and rovers met at sea (`Fishers`, `SeaPassers`), island ferries, ship rounds and trader
+  rafts, storms and other sea events (`SeaEvents`), great whales keeping to the surface (`GreatWhale`), sharks in a
+  ship's wake (`SharkWake`), treasure wrecks, the thing under the wreck, sea temples, cliff haunts, the black swell and
+  what rises from the deep. This is also why a realm on the coast could be told it had a shore and then build no harbour.
+- Tsunamis and undersea quakes are left as they are (they never form in a One Dimension world) until Andy says.
+- An ordinary world, and Vanilla+, are unchanged. Built; not played.
+
+## 0.26.22 (2026-12-26): high ground is cold again, and the sea is where the sea is (#4226)
+
+Andy's picks: "fix cold/snow on high ground, keep phantoms away" and tsunamis on.
+- In a One Dimension (stacked) world the game was told the sea's level is the top realm's, hundreds of blocks up, so nothing ever
+  got colder with height. Now the level answers with the Overworld's own sea: mountains get colder as they rise (snow instead of
+  rain, frozen water, snow caps on land made from now on; Kitchen's cold and thin air up high count too). The Cloud Sea, the
+  Aether and the sky keep their own warmth.
+- **Tsunamis** can come: a strong quake under the sea sends one, with its warning signs first. They looked for the sea up in the
+  sky too. So did the sea swell, sea fog and wind on the water, which now show in a stacked world as well.
+- **Phantoms** stay away in a stacked world, as until now.
+- `SeaLevelMixin` (was `SpawnSeaLevelMixin`), `BiomeHeightMixin`, `PhantomsStayAwayMixin`, `Stacked.seaLevelAsked`. Reason only
+  (Vanilla+ has no stacked world). Built; not played.

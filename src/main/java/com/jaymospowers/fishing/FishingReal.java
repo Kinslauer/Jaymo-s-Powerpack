@@ -165,6 +165,8 @@ public final class FishingReal {
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         FishLegends.init();
+        // fish come to food, scatter at a fright, gulp, leap and grub
+        com.jaymospowers.fishing.life.FishLife.init();
         // Track B's leftovers and Track D: ice holes, rod pods, crab pots, keepnets, plaques, the fish log, the market
         IceFishing.init();
         Flotsam.init();
