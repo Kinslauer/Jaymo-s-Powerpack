@@ -674,10 +674,12 @@ public final class Corpses {
 		RagdollBody body = lyingFrom(mob, rig);
 		if (body != null) {
 			down = true;
+			// (Andy, 2026-12-26: "most corpses sit flat where they died"): laid out as they lay, it goes limp there
+			body.slump(random.nextLong());
 		} else if (down) {
 			// (one down on its belly from a leg shot stays face down)
 			boolean faceUp = !com.jaymoskitchen.archery.LegShots.isCrawling(mob) && random.nextBoolean();
-			body = RagdollBody.lying(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, faceUp, random.nextLong());
+			body = RagdollBody.lying(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, faceUp, random.nextLong()).slump(random.nextLong());
 		} else {
 			body = RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot);
 		}

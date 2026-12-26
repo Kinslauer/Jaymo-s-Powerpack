@@ -21,6 +21,12 @@
   "item.jaymoskingdoms.snow_widow_spawn_egg": "Snow Widow Spawn Egg",
   "entity.jaymoskingdoms.unburied": "The Unburied",
   "item.jaymoskingdoms.unburied_spawn_egg": "The Unburied Spawn Egg",
+  "entity.jaymoskingdoms.pyre_keeper": "The Pyre Keeper",
+  "item.jaymoskingdoms.pyre_keeper_spawn_egg": "The Pyre Keeper Spawn Egg",
+  "subtitles.jaymoskingdoms.pyre_keeper.growl": "The Pyre Keeper growls",
+  "subtitles.jaymoskingdoms.pyre_keeper.laugh": "The Pyre Keeper laughs",
+  "subtitles.jaymoskingdoms.pyre_keeper.death": "The Pyre Keeper falls",
+  "subtitles.jaymoskingdoms.pyre_keeper.fire_swing": "Fire roars off a blade",
   "entity.jaymoskingdoms.black_swell": "Black Swell",
   "item.jaymoskingdoms.black_swell_spawn_egg": "Black Swell Spawn Egg"
 }

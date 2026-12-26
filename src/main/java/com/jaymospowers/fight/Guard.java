@@ -101,7 +101,7 @@ public final class Guard {
 
 	static void init() {
 		if (!FightModules.GUARD) {
-			if (FightModules.MONSTER_BLOWS) {
+			if (FightModules.SWINGS) {
 				ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !MonsterBlows.met(entity, source, amount));
 			}
 			return;
@@ -390,7 +390,8 @@ public final class Guard {
 		if (style == null) {
 			style = Style.SWORD;
 		}
-		float[] to = stance.pose(style.grip), from = before.pose(style.grip);
+		Grip grip = School.grip(this.owner, style);
+		float[] to = stance.pose(grip), from = before.pose(grip);
 		t = t * t * (3 - 2 * t);
 		for (int i = 1; i < this.pose.length; i++) {
 			this.pose[i] = Mth.lerp(t, from[i], to[i]);
@@ -398,9 +399,9 @@ public final class Guard {
 		int hand = this.owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		this.rig.standing().apply(this.pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false, style.grip, !this.owner.getOffhandItem().isEmpty());
+			this.owner.isPassenger(), false, grip, !this.owner.getOffhandItem().isEmpty());
 		Vec3[] line = new Vec3[2];
-		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, style.grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, grip == Grip.HAFT ? -HAFT_BEHIND : 0.0F,
 			style.drawnLength(this.owner.getMainHandItem()), line);
 		return line;
 	}
@@ -589,7 +590,7 @@ public final class Guard {
 			return false;
 		}
 		boolean heavy = FightModules.HEAVIES && (direct.entityTags().contains(Unparryable.TAG)
-			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG) || limb != null && amount >= MonsterBlows.RED);
+			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG) || limb != null && MonsterBlows.red((LivingEntity) direct, amount));
 		boolean parry = guard.parries(heavy) && !(heavy && direct instanceof Projectile);
 		if (guard.passes(direct, parry)) {
 			return false;
@@ -623,7 +624,7 @@ public final class Guard {
 				Vec3 eye = player.getEyePosition();
 				return new Way(eye, eye.add(player.getViewVector(1.0F).scale(Math.sqrt(player.distanceToSqr(entity)) + 0.1)), null, BLOW_GAP);
 			}
-			Vec3[][] limb = MonsterBlows.on() ? BlowLines.path(foe, entity) : null;
+			Vec3[][] limb = MonsterBlows.on(foe) ? BlowLines.path(foe, entity) : null;
 			if (limb != null && !Swing.fights(foe.getMainHandItem())) {
 				return new Way(foe.position(), limb[1][1], limb, BLOW_GAP);
 			}

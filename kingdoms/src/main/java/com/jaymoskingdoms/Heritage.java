@@ -514,6 +514,12 @@ public final class Heritage {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload.kind(), payload.variant()));
 		ServerTickEvents.END_SERVER_TICK.register(Heritage::tick);
+		// (a Solmeri's fists are theirs only while the hand is empty, from the tick it empties to the tick it fills)
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, next) -> {
+			if (slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && entity instanceof ServerPlayer player) {
+				solmeriFists(player, of(player));
+			}
+		});
 		// (0.7.645) a heritage's own blood, for Powers' bleeding
 		PowersCompat.heritageBlood();
 		// (0.7.490) the risen are forgotten with the world, so singleplayer's next world never wakes a Hollow from this one
@@ -728,6 +734,7 @@ public final class Heritage {
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_hoard", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
 		green(player, kind);
+		solmeriFists(player, kind);
 		// (0.7.262) the Bio-built's form, the Rubber-folk's stretch and burn (taken off everyone else)
 		BioBuilt.attributes(player, kind);
 		RubberFolk.attributes(player, kind);
@@ -924,6 +931,26 @@ public final class Heritage {
 		if (player.getHealth() > player.getMaxHealth()) {
 			player.setHealth(player.getMaxHealth());
 		}
+	}
+
+	/**
+	 * What a Solmeri's bare hand adds to their blows (Andy, 2026-12-26: "Solmeri punches should hit as hard as a stone sword to
+	 * start and only increase from there"): enough that the punch lands with a stone sword's blow while their early weakness
+	 * ({@link #green}) is whole, so growing out of it only adds. Nothing while they hold anything.
+	 */
+	private static void solmeriFists(ServerPlayer player, @Nullable Kind kind) {
+		double more = 0.0;
+		if (kind == Kind.SOLMERI && player.getMainHandItem().isEmpty()) {
+			double bare = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+			more = Math.max(0.0, stoneSword(bare) / (1.0 - WARRIOR_GREEN_DAMAGE) - bare);
+		}
+		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_solmeri_fists", more, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/** A stone sword's blow in a hand that hits for {@code bare} on its own. */
+	static double stoneSword(double bare) {
+		return new ItemStack(Items.STONE_SWORD).getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+			net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).compute(Attributes.ATTACK_DAMAGE, bare, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
 	}
 
 	/** Night where they stand, or a dark place. */

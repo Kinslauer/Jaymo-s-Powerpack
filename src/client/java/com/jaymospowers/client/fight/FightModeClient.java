@@ -18,9 +18,10 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Combat mode's switch, on our side ({@link FightMode}). Caps Lock (or the ] wheel's Combat Mode slot) turns it on and
- * off; a blow at anything living puts it on (Andy, 2026-12-20: "put everyone in combat mode as soon as they hit an
- * entity"), and Tab sheathing to bare hands, or tapped with them already bare, ends it ({@link #sheathed}). Chrono's Time
+ * Combat mode's switch, on our side ({@link FightMode}). A tap of Tab ({@code ToolbeltScreen}), Caps Lock and the
+ * ] wheel's Combat Mode slot turn it on and off; a blow at anything living puts it on (Andy, 2026-12-20: "put everyone
+ * in combat mode as soon as they hit an
+ * entity"). Tab draws your weapon going in and sheathes it going out ({@link #sheathed}). Chrono's Time
  * Flow holds it on while it lasts. Off when you join. Nothing here changes a blow: they are vanilla's until the new fight
  * core lands.
  */
@@ -28,7 +29,7 @@ public final class FightModeClient {
 	/** Combat mode's own key (Caps Lock), or null before {@link #init}. */
 	public static @Nullable KeyMapping KEY;
 
-	/** Turned on by its key, the wheel or a hit, till Tab or its key ends it. */
+	/** Turned on by Tab, its key, the wheel or a hit, till Tab or its key ends it. */
 	private static boolean engaged;
 	/** Combat mode now, and what the server was last told. */
 	private static boolean on, sent;
@@ -66,7 +67,7 @@ public final class FightModeClient {
 		return !on;
 	}
 
-	/** Whether we're in combat mode by its key, the wheel or a hit, waiting on Tab to end it. */
+	/** Whether we're in combat mode by Tab, its key, the wheel or a hit, waiting on Tab to end it. */
 	public static boolean engaged() {
 		return engaged;
 	}

@@ -221,6 +221,11 @@ public final class CharredBones {
 		float scale = lookScale(body.look());
 		CorpseEntity left = lay(level, body.getX(), y, body.getZ(), body.getYRot(), type.getDimensions().height() * scale, type,
 			body.look(), charred, body.missing(), scraps, gear, pockets);
+		if (left != null && Skeletons.hasFrame(type)) {
+			// (Andy, 2026-12-26: "the skeletons that drop from butchered animals should have a ragdoll for the model too"):
+			// an animal's frame lies as its body lay, moving as it moved (off a hook it's let down to the floor instead)
+			left.layBones(body.onHook() ? null : body.physicsBody());
+		}
 		if (left != null && !charred && body.kind() == CorpseKind.ZOMBIE) {
 			left.bonesRise(body);
 		}
@@ -274,7 +279,7 @@ public final class CharredBones {
 		bones.snapTo(x, y, z, yaw, 0.0F);
 		bones.setUp(bonesLook, CorpseKind.SKELETON, pockets, count);
 		RagdollRig rig = RagdollShapes.rig(EntityTypes.SKELETON, 0.6F * scale, SKELETON_HEIGHT * scale);
-		bones.startRagdoll(RagdollBody.lying(rig, x, y, z, yaw, random.nextBoolean(), random.nextLong()));
+		bones.startRagdoll(RagdollBody.lying(rig, x, y, z, yaw, random.nextBoolean(), random.nextLong()).slump(random.nextLong()));
 		bones.setMissing(missing);
 		finish(level, bones, charred, scraps);
 		return bones;

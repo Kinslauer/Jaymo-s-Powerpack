@@ -1015,6 +1015,26 @@ public class CorpseEntity extends Entity {
 		this.ragdoll = new CorpseRagdoll(this, body, keel);
 	}
 
+	/**
+	 * Server: an animal's bones left where its body was (butchered to the bone, eaten bare, rotted away): they lie as the
+	 * body lay, from its own points ({@code was}, moving as they moved), or, with none to go by (it hung on a hook), laid
+	 * out where they are and let go limp ({@link RagdollBody#slump}). Bare bones don't twitch.
+	 */
+	void layBones(@Nullable RagdollBody was) {
+		RagdollBody body;
+		if (was != null && was.rig.shape == rig().shape && was.sane()) {
+			body = was.copy();
+			this.rigCache = body.rig;
+			this.rigShape = body.rig.shape.ordinal();
+			this.rigWidth = body.rig.width;
+			this.rigHeight = body.rig.height;
+			this.rigMeasure = body.rig.measure;
+		} else {
+			body = lyingBody().slump(poseSeed());
+		}
+		this.ragdoll = new CorpseRagdoll(this, body);
+	}
+
 	/** Still keeling over after dying (synced): its sway and tip are in its points, so nothing eases it onto its side yet. */
 	public boolean keeling() {
 		return this.entityData.get(KEELING);
@@ -4600,7 +4620,8 @@ public class CorpseEntity extends Entity {
 		RagdollBody body = ragdoll.body;
 		int point = gripPoint(body.rig);
 		Vec3 hand = holdHand(player, body, point);
-		body.grip(0, point, hand.x, hand.y, hand.z);
+		// (no faster than an arm swings it: RagdollBody#HAND_SPEED)
+		body.swing(0, point, hand.x, hand.y, hand.z);
 		ragdoll.tick(this, level);
 		if (tickCount % 20 == 0) {
 			// hauling slows you when the body is larger than you, eased by your brawn

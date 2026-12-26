@@ -62,6 +62,19 @@ public final class MonsterBlows {
 		return test != null ? test : FightModules.MONSTER_BLOWS;
 	}
 
+	/**
+	 * Whether {@code foe}'s blows come along its limbs: every monster's with the switch on, and always one's that is marked for the
+	 * core ({@link ArmedHumanoids#ALWAYS}), whose fight is made for it.
+	 */
+	static boolean on(LivingEntity foe) {
+		return on() || foe instanceof Mob mob && ArmedHumanoids.always(mob);
+	}
+
+	/** Whether a limb's blow of {@code amount} is red: by its weight, or, one marked for the core, only when it says so itself ({@link Unparryable#TAG}). */
+	static boolean red(LivingEntity foe, float amount) {
+		return foe instanceof Mob mob && ArmedHumanoids.always(mob) ? foe.entityTags().contains(Unparryable.TAG) : amount >= RED;
+	}
+
 	/** Whether {@code mob}'s blows wind up on the core just now: one of the game's own, its limbs known, a player near. */
 	public static boolean nearby(Mob mob) {
 		return on() && "minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace())
@@ -159,7 +172,7 @@ public final class MonsterBlows {
 
 	/** A blow of claws, jaws or fists is being dealt to {@code body}: whether a wall or its own live blade ends it first. */
 	static boolean met(LivingEntity body, DamageSource source, float amount) {
-		if (!on() || BladeSweep.striking || amount <= 0.0F || !(source.getEntity() instanceof LivingEntity foe) || foe instanceof Player
+		if (BladeSweep.striking || amount <= 0.0F || !(source.getEntity() instanceof LivingEntity foe) || foe instanceof Player || !on(foe)
 			|| source.getDirectEntity() != foe || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
 			|| !source.is(DamageTypes.MOB_ATTACK) && !source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) && !source.is(DamageTypes.STING)
 			|| Swing.fights(foe.getMainHandItem())) {
@@ -211,7 +224,7 @@ public final class MonsterBlows {
 			BladeSweep.won(swing);
 		}
 		if (blade < limb && !even) {
-			Posture.strain(target, foe, limb, limb >= RED && FightModules.HEAVIES, false);
+			Posture.strain(target, foe, limb, red(foe, limb) && FightModules.HEAVIES, false);
 			return false;
 		}
 		Vec3 away = foe.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);

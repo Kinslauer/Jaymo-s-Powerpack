@@ -292,6 +292,32 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** A Solmeri's bare hand hits as hard as a stone sword from the first level, and only a bare hand of that blood does. */
+	@GameTest
+	public void theirFistsHitLikeAStoneSword(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final var blow = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		Heritage.set(player, Heritage.Kind.HEARTLANDER);
+		final double bare = player.getAttributeValue(blow), sword = Heritage.stoneSword(player.getAttributeBaseValue(blow));
+		check(helper, sword >= 4.0 && bare < sword, "a stone sword hits for %s, a Heartlander's fist for %s", sword, bare);
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		final double young = player.getAttributeValue(blow);
+		check(helper, Heritage.greenLeft(player) > 0.9 && young >= sword - 1.0E-6 && young < sword * 1.1, "a new Solmeri's fist hits for %s, a stone sword for %s (weakness left %s)",
+			young, sword, Heritage.greenLeft(player));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		player.doTick();
+		check(helper, player.getAttributeValue(blow) < sword, "with a stick in hand it still hits for %s", player.getAttributeValue(blow));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		player.doTick();
+		check(helper, player.getAttributeValue(blow) >= sword - 1.0E-6, "the hand emptied, it hits for %s", player.getAttributeValue(blow));
+		Heritage.set(player, Heritage.Kind.HEARTLANDER);
+		check(helper, Math.abs(player.getAttributeValue(blow) - bare) < 1.0E-6, "another blood kept the fists: %s", player.getAttributeValue(blow));
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** Anyone may be born to them from their first life; only the throne wakes the blood for one's children. */
 	@GameTest
 	public void theirBloodIsOpenFromTheStart(final GameTestHelper helper) {

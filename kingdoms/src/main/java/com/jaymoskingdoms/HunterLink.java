@@ -39,7 +39,7 @@ public final class HunterLink {
 	private static @Nullable MethodHandle eyes, knows, learn, leanKnows, leanLearn, leanById, lay;
 
 	private static boolean lookedFight;
-	private static @Nullable MethodHandle silverBlade, steelBlade, yellowTell, stains;
+	private static @Nullable MethodHandle silverBlade, steelBlade, yellowTell, redTell, shake, stains;
 	private static net.fabricmc.fabric.api.attachment.v1.@Nullable AttachmentType<List<ItemStack>> belt;
 
 	private HunterLink() {
@@ -61,6 +61,10 @@ public final class HunterLink {
 			steelBlade = lookup.findStatic(sear, "steel", MethodType.methodType(boolean.class, ItemStack.class));
 			yellowTell = lookup.findStatic(Class.forName("com.jaymospowers.combat.AttackTells"), "yellow",
 				MethodType.methodType(void.class, ServerLevel.class, net.minecraft.world.phys.Vec3.class, int.class));
+			redTell = lookup.findStatic(Class.forName("com.jaymospowers.combat.AttackTells"), "red",
+				MethodType.methodType(void.class, ServerLevel.class, net.minecraft.world.phys.Vec3.class, int.class));
+			shake = lookup.findStatic(Class.forName("com.jaymospowers.core.Shakes"), "around",
+				MethodType.methodType(void.class, ServerLevel.class, net.minecraft.world.phys.Vec3.class, double.class, float.class));
 			stains = lookup.findStatic(Class.forName("com.jaymospowers.core.blood.BloodTrail"), "stains",
 				MethodType.methodType(List.class, ServerLevel.class, net.minecraft.world.phys.Vec3.class, double.class, int.class));
 			belt = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<ItemStack>>) Class.forName("com.jaymospowers.armory.Toolbelt").getField("SLOTS").get(null);
@@ -107,6 +111,32 @@ public final class HunterLink {
 			return true;
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** The red tell of a heavy blow (Powers' {@code AttackTells.red}) at {@code at}, held {@code windup} ticks; false without Powers. */
+	public static boolean redTell(ServerLevel level, net.minecraft.world.phys.Vec3 at, int windup) {
+		lookFight();
+		if (redTell == null) {
+			return false;
+		}
+		try {
+			redTell.invoke(level, at, windup);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Shakes the view of everyone within {@code range} of {@code at}, weaker with distance (Powers' {@code Shakes.around}); nothing without Powers. */
+	public static void shake(ServerLevel level, net.minecraft.world.phys.Vec3 at, double range, float strength) {
+		lookFight();
+		if (shake != null) {
+			try {
+				shake.invoke(level, at, range, strength);
+			} catch (Throwable e) {
+				shake = null;
+			}
 		}
 	}
 

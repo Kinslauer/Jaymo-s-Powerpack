@@ -47,6 +47,8 @@ public final class CreaturesClient {
 		// drawn as the dead it is made of (the bone giant when it has none)
 		CreatureModel.Spec unburied = CreatureModel.load("unburied");
 		EntityRenderers.register(com.jaymoskingdoms.blossomland.NightThings.UNBURIED, context -> new UnburiedRenderer(context, unburied));
+		EntityRenderers.register(com.jaymoskingdoms.blossomland.NightThings.PYRE_KEEPER, PyreKeeperRenderer::new);
+		PyreParticles.register();
 		creature(com.jaymoskingdoms.blossomland.NightThings.BLACK_SWELL, "black_swell", 0.0F, -1, -1, false);
 		// the peak harpy, on Mythos & Mortals' own model
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(

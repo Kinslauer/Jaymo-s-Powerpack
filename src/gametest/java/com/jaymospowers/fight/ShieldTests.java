@@ -366,6 +366,7 @@ public final class ShieldTests {
 	/** A mob facing the striker with a vanilla shield up long enough to block. */
 	private static Mob shieldMob(GameTestHelper helper) {
 		Mob mob = helper.spawn(EntityTypes.HUSK, new Vec3(4.5, 1.0, 4.1), EntitySpawnReason.MOB_SUMMONED);
+		mob.setBaby(false); // (one in twenty spawns small, with its shield down where the low arrow goes)
 		mob.setNoAi(true);
 		stand(helper, mob, new Vec3(4.5, 1.0, 4.1), 180.0F, ItemStack.EMPTY);
 		mob.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));

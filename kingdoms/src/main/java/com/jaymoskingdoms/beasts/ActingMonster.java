@@ -123,6 +123,7 @@ public abstract class ActingMonster extends Monster implements Acting {
 			DamageSource source = this.damageSources().mobAttack(this);
 			if (e.hurtServer(level, source, this.blowOn(e, source, damage))) {
 				hit++;
+				this.landed(e);
 				e.knockback(knock, this.getX() - e.getX(), this.getZ() - e.getZ(), source, damage);
 				if (up > 0.0) {
 					e.setDeltaMovement(e.getDeltaMovement().add(0.0, up, 0.0));
@@ -131,6 +132,10 @@ public abstract class ActingMonster extends Monster implements Acting {
 			}
 		}
 		return hit;
+	}
+
+	/** (Server) one of its blows has hurt {@code e}. */
+	protected void landed(LivingEntity e) {
 	}
 
 	/** What one of its blows of {@code damage} does to {@code e}; by default just that. */
