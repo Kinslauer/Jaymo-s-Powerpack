@@ -221,6 +221,7 @@ public final class ZFighterStarts {
 				case "solmere_isles" -> solmere(server, player, true);
 				case "maw" -> maw(server, player, free);
 				case "demon" -> demon(server, player, random, free);
+				case "wroth" -> com.jaymospowers.power.zfighter.wroth.WrothStart.land(player);
 				case "afterlife" -> ZFighterAfterlife.strand(player, server.overworld(), back, free);
 				default -> false;
 			};

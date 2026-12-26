@@ -57,5 +57,6 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
 7. **The Wroth** (`wroth/Wroth`, `WrothLand`; Andy's picks): an evil Overworld, one falling world in twenty. The land is your own for about 3,000 blocks and
    ruin past it; every village is a hold run by its strongest. The Vile soul start swaps whoever you made for their evil
    alternate, shown on the last screen, at the bottom of a hold's crew. The urge takes you over if you refuse it. A good other
-   you lives on our side. Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
+   you lives on our side. Built so far: the land, `WrothHolds`, and the start
+   (`WrothStart`; Kingdoms `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`). Conquered worlds pay tribute, destroyed ones make you stronger for good; the Overworld can only be
    conquered. Our worlds hunt you harder the more you do.

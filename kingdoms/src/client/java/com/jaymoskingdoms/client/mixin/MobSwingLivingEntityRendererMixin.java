@@ -74,6 +74,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.spirits.KneePose.extract(entity, state, partialTicks);
 		VerdantLook.extract(entity, state);
 		com.jaymoskingdoms.client.EmberLook.extract(entity, state);
+		com.jaymoskingdoms.client.WrothLook.extract(entity, state);
 		com.jaymoskingdoms.client.BlightLook.extract(entity, state);
 		com.jaymoskingdoms.client.KarmaLook.extract(entity, state);
 		// a hand held (HandInHand)

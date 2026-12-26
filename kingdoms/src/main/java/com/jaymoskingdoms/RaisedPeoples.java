@@ -75,7 +75,9 @@ public final class RaisedPeoples {
 		/** Born an illager: wakes by an illager camp or outpost. */
 		ILLAGER("illager", Heritage.Kind.ILLAGER, false),
 		/** Born Scalebound (a Beastfolk), raised by the scalebane sellswords at a camp that keeps them. */
-		SCALEBANE("scalebane", Heritage.Kind.BEASTFOLK, false);
+		SCALEBANE("scalebane", Heritage.Kind.BEASTFOLK, false),
+		/** (Andy 2026-12-26) Yourself, as the Wroth made you: your own blood, woken at the bottom of a hold's crew there (WrothSoul). */
+		WROTH("wroth", null, false);
 
 		/** Who has to be met to open it. */
 		public final String met;
@@ -110,7 +112,7 @@ public final class RaisedPeoples {
 		 * goblin-raised and the Scalebound.
 		 */
 		public boolean vile() {
-			return this == ORC || this == GOBLIN || this == HORNKIN || this == ILLAGER;
+			return this == ORC || this == GOBLIN || this == HORNKIN || this == ILLAGER || this == WROTH;
 		}
 
 		/** A greenskin people: the orc camp's or the goblin village's. */

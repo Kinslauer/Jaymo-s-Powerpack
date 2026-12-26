@@ -1423,6 +1423,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Veterans.register();
 		// (medieval picks) the troop ladder, formations and the shield wall, keeps in their holders' colours, the realms' map
 		LOGGER.debug("troop attachments: {} {} {} {} {}", Ranks.RANK, Ranks.REALM, Ranks.CREST, KeepColours.FLOWN, GuardKit.KIT);
+		LOGGER.debug("the Wroth's own: {}", WrothSoul.SOUL);
 		Ranks.register();
 		Formations.register();
 		Sorties.register();
