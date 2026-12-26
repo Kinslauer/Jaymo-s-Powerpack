@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * road clothes and standards, one chest item carrying the whole suit and its moving skirt. His Epic Knights
  * (eastern_armour.json, tools/chimera_eastern.py): the samurai's and the ashigaru's armour with its own leggings, the steppe's,
  * the Saracens' and the mountain pattern, and the helms, coats and cloaks the Java Epic Knights hasn't got. His road folk's own clothes (road_armour.json,
- * tools/chimera_folk.py): the bandits' rags. What a piece is
+ * tools/chimera_folk.py): the bandits' rags, the monks' habits. What a piece is
  * made of is the name of its equipment asset, and Jaymo's Powers' smithing anvil reads that: {@code blossom_steel} takes
  * folded steel, {@code knights_steel} steel, {@code knights_iron} iron. Cloth is sewn by a tailor ({@link TailorWear}).
  */
