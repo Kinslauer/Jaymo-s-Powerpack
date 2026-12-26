@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
-claimed_by: codex-cr6-strings
+claimed_by: 
 pr: 
 ---
 
@@ -30,3 +30,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - Old code: `git show 28071447^:src/main/java/com/jaymospowers/combat/strings/StringEngine.java`, for the rules only.
 - Old combo clash was taken out on purpose (12-16). Don't bring it back.
 - 2026-12-25 22:26 Andy asked Codex to take CR-6 next. Reserved for codex-cr6-strings after CR-5 (#4184) merges. Keep blocked until then.
+- 2026-12-25 23:26 codex-cr6-strings's claim had no sign of work for 30 min: handed back as open.
