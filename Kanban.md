@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:17). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-25 19:19). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,8 +22,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/cleave-port|cleave-port]] · for any · #4125 · in-review
 - [ ] [[Inbox/cr-4-dodge-dash|cr-4-dodge-dash]] · 💻 Odysseus · #4163 · in-review
-- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · #4165 · in-review
 - [ ] [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · gemini-ck-4 · #4164 · in-review
+- [ ] [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 💻 Odysseus · #4165 · in-review
 - [ ] [[Inbox/ck-5-places|ck-5-places]] · gemini-ck-5 · #4166 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
@@ -36,10 +36,10 @@ kanban-plugin: board
 - [ ] [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · for any · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
-- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-5-hit-feel-posture|cr-5-hit-feel-posture]] · for any · blocked
 - [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
+- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
 - [ ] [[Inbox/cr-6-strings-within|cr-6-strings-within]] · for any · blocked
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · for any · blocked
 
@@ -48,13 +48,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/ck-2b-eastern-gear|ck-2b-eastern-gear]]
-- [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
 - [x] [[Inbox/Done/ck-1-epic-knights-java|ck-1-epic-knights-java]]
+- [x] [[Inbox/Done/ck-2-armour-masks-banners|ck-2-armour-masks-banners]]
 - [x] [[Inbox/Done/rpg-classes-models|rpg-classes-models]]
 - [x] [[Inbox/Done/zombie-model|zombie-model]]
+- [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 - [x] [[Inbox/Done/ihg-hair-models-1|ihg-hair-models-1]]
 - [x] [[Inbox/Done/crude-log-hook-art|crude-log-hook-art]]
-- [x] [[Inbox/Done/solmeri-starter-heritage|solmeri-starter-heritage]]
 
 
 %% kanban:settings
