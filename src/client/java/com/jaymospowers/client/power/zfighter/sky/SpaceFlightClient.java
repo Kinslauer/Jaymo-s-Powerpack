@@ -129,7 +129,9 @@ public final class SpaceFlightClient {
 		}
 		double aspect = width / (double) height;
 		Vec3 eye = camera.position();
-		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
+		Vec3[] axes = com.jaymospowers.client.power.zfighter.pod.ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()),
+			minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		Vec3 forward = vec(camera.forwardVector()), left = axes[0], up = axes[1];
 		LocalPlayer player = minecraft.player;
 		Projection view = new Projection(eye, forward, left, up, tan, aspect, width, height);
 		boolean podded = FlightClient.inSpace();

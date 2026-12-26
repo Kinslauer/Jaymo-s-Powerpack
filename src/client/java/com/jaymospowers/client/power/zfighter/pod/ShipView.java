@@ -129,6 +129,16 @@ public final class ShipView {
 		return ship.bank(partialTicks) * (type.isFirstPerson() ? LEAN : LEAN_BEHIND) * sway();
 	}
 
+	/** The left and up of the picture on the screen, for a camera whose own are {@code left} and {@code up}: turned with the lean, which the camera itself doesn't know of. */
+	public static Vec3[] axes(Vec3 left, Vec3 up, float partialTicks) {
+		double roll = Math.toRadians(roll(partialTicks));
+		if (roll == 0.0) {
+			return new Vec3[] {left, up};
+		}
+		double cos = Math.cos(roll), sin = Math.sin(roll);
+		return new Vec3[] {left.scale(cos).subtract(up.scale(sin)), up.scale(cos).add(left.scale(sin))};
+	}
+
 	/** How far the cockpit's frame leans on the glass (degrees, its left side down when more than 0). */
 	public static float frameLean(float partialTicks) {
 		PodEntity ship = ship();

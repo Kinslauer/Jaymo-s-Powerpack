@@ -434,8 +434,7 @@ public final class FlightClient {
 		}
 		// off the glass: an arrow round the middle, pointing toward it
 		Vec3 to = centre.subtract(view.eye);
-		double across = -to.dot(view.left), over = to.dot(view.up);
-		double x = across * view.cos + over * view.sin, y = over * view.cos - across * view.sin;
+		double x = -to.dot(view.left), y = to.dot(view.up);
 		double angle = Math.atan2(-y, x);
 		float cx = view.w / 2.0F, cy = view.h / 2.0F, reach = Math.min(view.w, view.h) * 0.3F;
 		float ax = cx + (float) Math.cos(angle) * reach, ay = cy + (float) Math.sin(angle) * reach;
@@ -450,17 +449,15 @@ public final class FlightClient {
 	}
 
 	/** The camera's view, for finding where a point in the world is on the glass. */
-	private record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h, double cos, double sin) {
+	private record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h) {
 		static @Nullable View of(Minecraft minecraft, int w, int h, float partial) {
 			Camera camera = minecraft.gameRenderer.mainCamera();
 			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 			if (tan <= 0.0 || w <= 0 || h <= 0) {
 				return null;
 			}
-			// (the lean isn't the camera's own: ShipView rolls what it draws)
-			double roll = Math.toRadians(ShipView.roll(partial));
-			return new View(camera.position(), vec(camera.forwardVector()), vec(camera.leftVector()), vec(camera.upVector()), h / 2.0 / tan, w, h,
-				Math.cos(roll), Math.sin(roll));
+			Vec3[] axes = ShipView.axes(vec(camera.leftVector()), vec(camera.upVector()), partial);
+			return new View(camera.position(), vec(camera.forwardVector()), axes[0], axes[1], h / 2.0 / tan, w, h);
 		}
 
 		/** (screen x, screen y, pixels per block, depth) of {@code at}, or null behind the camera. */
@@ -471,8 +468,7 @@ public final class FlightClient {
 				return null;
 			}
 			double sx = -to.dot(this.left) / depth, sy = to.dot(this.up) / depth;
-			double rx = sx * this.cos + sy * this.sin, ry = sy * this.cos - sx * this.sin;
-			return new float[] {(float) (this.w / 2.0 + rx * this.focal), (float) (this.h / 2.0 - ry * this.focal), (float) (this.focal / depth), (float) depth};
+			return new float[] {(float) (this.w / 2.0 + sx * this.focal), (float) (this.h / 2.0 - sy * this.focal), (float) (this.focal / depth), (float) depth};
 		}
 
 		private static Vec3 vec(org.joml.Vector3fc v) {
