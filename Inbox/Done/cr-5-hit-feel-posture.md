@@ -30,4 +30,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 ## Notes
 - The freeze must not stop the server's sweep, or the drawn blade and the real one drift apart. That was the old fault.
 - 2026-12-26 00:45 Opened by the vault coordinator: cr-4 merged (#4163).
-- 2026-12-25 22:54 PR #4184 is merged into master; moved to Inbox/Done.
+- 2026-12-26 04:01 PR #4184 is merged into master; moved to Inbox/Done.

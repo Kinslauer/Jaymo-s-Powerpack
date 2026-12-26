@@ -1748,3 +1748,24 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-6-strings-within: Keep the task blocked until that merge completes.
 - 2026-12-25 ck-5-places: PR #4183 was merged into master.
 - 2026-12-25 ck-5-places: The task was moved to Inbox or Done.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to the Agents/Done folder.
+- 2026-12-25 cr-6-strings-within: Built on merged CR-5 to restore steering, editing, and practice functions.
+- 2026-12-25 cr-6-strings-within: Uses the live blade for the combo strings and within task.
+- 2026-12-25 cr-6-strings-within: Status changed from new to running.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox/Done status.
+- 2026-12-25 cr-6-strings-within: Status changed from blocked to claimed.
+- 2026-12-25 cr-6-strings-within: Task cr-6-strings-within remains otherwise unchanged.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task was moved to Agents/Done.
+- 2026-12-25 armour-loadouts-solmeri: PR #4185 was created for Solmeri's polearms, javelins, and rocks.
+- 2026-12-25 armour-loadouts-solmeri: This is the first of three planned updates to the team's armour loadouts.
+- 2026-12-25 armour-loadouts-solmeri: Next steps include guards', kings', and peoples' armour, plus weapons and shields.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox or Done status.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: No combat code was used for the unit fights.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: Clan patrols, wandering ronin, road bandits, and monks are now active.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The hold on the task is over after merging ck-5 as #4183.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: The status changed from blocked to claimed by claude-cloud.
+- 2026-12-25 ck-6-patrols-ronin-bandits-monks: This occurred during Andy's "Start CK 6" session.
