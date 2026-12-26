@@ -29,7 +29,8 @@
 			"com.jaymospowers.test.TinkeringTests",
 			"com.jaymospowers.fight.SwingTests",
 			"com.jaymospowers.fight.GuardTests",
-			"com.jaymospowers.core.wounds.PulledArrowTests"
+			"com.jaymospowers.core.wounds.PulledArrowTests",
+			"com.jaymospowers.power.zfighter.incursion.IncursionTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",

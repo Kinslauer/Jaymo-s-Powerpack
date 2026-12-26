@@ -2,10 +2,12 @@ package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.core.Solar;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterAtlas;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,6 +49,8 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final int GOLD = 0xFFFFD866;
 	private static final int RED = 0xFFFF7060;
 	private static final int BUTTON_H = 16;
+	/** How far off the world it falls on an incursion's world starts on the map (pixels). */
+	private static final double FALLING_FROM = 34.0;
 	/** Each world's size on the map (pixels), by destination index (the Verdant World is the small moon round its giant). */
 	private static final float[] SIZES = {3, 6, 6, 5, 8, 4};
 	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 6.0F, SOLMERE_SIZE = 6.0F;
@@ -371,6 +376,7 @@ public class ZFighterStarMapScreen extends Screen {
 				graphics.fill(tx, ty + 2, tx + 1, ty + 3, 0xFF7CFF7C);
 			}
 		}
+		falling(graphics);
 		graphics.disableScissor();
 		if (this.read == 0) {
 			// (0.18.53) no chart read yet: only Home is on the map
@@ -387,6 +393,23 @@ public class ZFighterStarMapScreen extends Screen {
 			UiStyle.lineCentred(graphics, this.font, Component.translatable("space.jaymospowers.dest." + key(hover)), Math.round(p[0]),
 				Math.round(p[1] + p[2] + 4), 90, UiStyle.TEXT);
 		}
+	}
+
+	/** The world an incursion is falling on, ringed in red, and the other world coming in at it from its own side. */
+	private void falling(GuiGraphicsExtractor graphics) {
+		Incursion.State state = Incursion.seen();
+		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
+		if (from == null || to == null || !shown(state.target())) {
+			return;
+		}
+		float[] p = at(state.target());
+		double turn = Math.toRadians(MAP_TURN), c = Math.cos(turn), s = Math.sin(turn);
+		double dx = from.x - to.x, dz = from.z - to.z, length = Math.max(1.0E-3, Math.sqrt(dx * dx + dz * dz));
+		double off = p[2] + 4.0 + FALLING_FROM * (1.0 - state.near());
+		float x = p[0] + (float)((dx * c - dz * s) / length * off), y = p[1] + (float)((dx * s + dz * c) / length * off);
+		ZFighterSpaceArt.ring(graphics, p[0], p[1], p[2] + 1.5F + (float)Math.abs(Math.sin(System.currentTimeMillis() / 600.0)) * 1.5F, RED, 1);
+		ZFighterSpaceArt.disc(graphics, x, y, 3.0F, 0xFF6A2A22);
+		ZFighterSpaceArt.disc(graphics, x, y, 1.5F, RED);
 	}
 
 	private void card(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my, boolean dark) {
