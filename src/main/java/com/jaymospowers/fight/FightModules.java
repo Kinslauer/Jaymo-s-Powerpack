@@ -46,6 +46,7 @@ public final class FightModules {
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */
+	public static final boolean ZOMBIE_SWORDS = on("zombie_swords", "Adult zombies use sword strokes and middle guard nearby", false) && SWINGS;
 	public static final boolean GUARD = on("guard", "Guard: hold right click or the guard key; a blow is stopped only where it meets the raised weapon (needs swings)") && SWINGS;
 	/** Parries: a blow met as the guard comes up throws the attacker back ({@link Guard}). */
 	public static final boolean PARRY = on("parry", "Parry: a blow met just as your guard comes up throws the attacker back, and your next stroke lands harder");
@@ -110,11 +111,15 @@ public final class FightModules {
 
 	/** Whether module {@code key} is on (default on), writing it into the file when it's missing. */
 	static synchronized boolean on(String key, String about) {
+		return on(key, about, true);
+	}
+
+	private static boolean on(String key, String about, boolean initial) {
 		String value = FILE.getProperty(key);
 		if (value != null) {
 			return !"false".equalsIgnoreCase(value.trim());
 		}
-		FILE.setProperty(key, "true");
+		FILE.setProperty(key, Boolean.toString(initial));
 		Path path = path();
 		try {
 			Files.createDirectories(path.getParent());
@@ -124,6 +129,6 @@ public final class FightModules {
 		} catch (IOException e) {
 			LOG.warn("Couldn't write {}", path, e);
 		}
-		return true;
+		return initial;
 	}
 }
