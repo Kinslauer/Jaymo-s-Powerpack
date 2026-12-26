@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
 
@@ -78,6 +79,11 @@ public final class EasternArms {
 		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> addAfter(Items.NETHERITE_SWORD, arms, output::insertAfter));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> makings.forEach(output::accept));
+	}
+
+	/** One of his arms by its id ({@code iron_katana}, {@code yumi}), or empty where there is none by that name. */
+	static ItemStack stack(String name) {
+		return BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id(name)).map(ItemStack::new).orElse(ItemStack.EMPTY);
 	}
 
 	private static void addAfter(Item first, List<Item> items, java.util.function.BiConsumer<Item, Item> insert) {

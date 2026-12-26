@@ -1,5 +1,6 @@
 package com.jaymospowers.freerun;
 
+import com.jaymospowers.fight.Dodge;
 import com.jaymospowers.freerun.gear.TraceurBoots;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
@@ -107,6 +108,20 @@ public final class LandingRoll {
 				heroLanding(player);
 			}
 			return false;
+		});
+		Dodge.onDodge((player, way) -> {
+			long now = player.level().getGameTime();
+			ROLLED.put(player.getUUID(), now);
+			Pending pending = PENDING.remove(player.getUUID());
+			if (pending != null) {
+				// rolled out of it: the hero landing that started at touchdown gives way to the roll
+				CoreMotion.landingTaken(player);
+				WebPose pose = player.getAttached(WebPower.POSE);
+				if (pose != null && pose.kind() == WebPose.HERO_LAND && now - pose.start() <= LATE_TICKS + SLACK_TICKS) {
+					player.removeAttached(WebPower.POSE);
+				}
+				rolled(player);
+			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(LandingRoll::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

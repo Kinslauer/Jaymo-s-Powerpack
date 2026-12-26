@@ -19176,3 +19176,119 @@ Not tested in game.
 - `power.zfighter.incursion.Incursion`, `FallingSky`, `IncursionCommand`; client `FallingWorldClient`; picture by
   `tools/gen_falling_world.py`; plan in `docs/Incursions-Plan.md`.
 - Built; not played.
+
+## 0.38.45 (2026-12-26): incursions, part 2 - push the other world away, or break it (#4168)
+
+- **Push it away**: in deep space, hold a wave (Ki Wave and its kin) on the falling world's face. Every wave throws it back a
+  little, and enough of them send it back into the dark with its people alive.
+- **Break it**: any blast on its face cracks it, the big ones most by far (Spirit Bomb, full Meteor, bombs, TNT). Fire spreads
+  through the cracks, then it comes apart, and star metal rains on the world it was falling on. If it was a living world, that
+  weighs on you as killing everyone on it.
+- **From the ground**: once it's closing in, a wave or a Spirit Bomb aimed at it in the sky reaches it for a third of that.
+- The more players online, the more it takes. TP (or levels) and coin are shared by what each did. How far along it is shows
+  under its mark in deep space.
+- `incursion.Blows` (every blast through `ZFighterFallingBlastMixin`), `incursion.Endings`, client `FallingWorldClient`.
+- Still only brought by operators (`/incursion`). Built; not played, and its numbers are first guesses.
+
+## 0.38.46 (2026-12-26): incursions, part 3 - a world nobody saves is gone (#4169)
+
+- **It lands**: a falling world nobody stops now hits. The world under it is destroyed for good: broken like the Maw in deep
+  space and on the star map, gone from the night sky, with no landing there and no pod that will fly to it. Whoever was on it is
+  thrown out into the dark beside the wreck, and a bed there no longer wakes you.
+- **On the Overworld** the world's ending begins instead, as the Last Bell brings it, for its three days.
+- `incursion.LostWorlds`; `/incursion near 100` brings one down, `/incursion restore` (operators) makes lost worlds whole again.
+- Not done: the Pale Moon still hangs in the Overworld's own sky, and still turns the tides, after it's lost.
+- Still only brought by operators. Built; not played.
+
+## 0.38.47 (2026-12-26): Dodge, dash and perfect dodge on the new fight core (#4163)
+
+- Step 4 of the combat rebuild. A dodge works because the blade misses the body that moved. There is no moment where nothing can hurt you: one caught late, or stepping into the cut, is hit.
+- **Dodge** (Left Alt, `dodge` in `config/jaymospowers/fight.properties`): a quick step of about 2.6 blocks the way you're moving, for 11 stamina, back with no key held. Held, it goes on into a roll (about 4.1 blocks, 13 in all), and held through that, down into prone. Pressed as you land it's the landing roll. Jump just after a step back is still the only backflip.
+- **Dash** (`dash`): the same key in the air in combat mode, once a jump, about 2.3 blocks: to the side, back, or ahead.
+- **Perfect dodge** (`perfect_dodge`): a blade that goes through where you stood no more than 5 ticks after you moved, and would have hit you there, gives the stamina back and makes your next stroke within 1.5 seconds land 1.3x as hard. Only blades of the new core count, not arrows or a plain mob's blow.
+- **Strokes and guard**: a dodge can cut a stroke's wind-up and the end of its recovery, never the live blade or its follow-through. It drops the guard, which comes back up unable to parry if you kept holding it.
+- With `dodge` off the key does nothing on the ground, and the dive off an edge and the landing roll are off too. Zoom, the tricks in the air and Chrono's moves stay on the key.
+- Back on the dodge: the landing roll, the backflip, the leap off a mount, the Arsenal's quick feet, Darktide's and the Web's, Corrupted mode's blink, Spell Engine's roll and evasion, the mana spirit's pull, the low gap a roll fits through, and the poses that give way to it.
+- New: `fight/Dodge`, `client/fight/DodgeClient`, `client/fight/EvadePose`, clips in `fight/clips/evade.json` (`tools/gen_fight_clips.py`), `DodgeTests`.
+- Game tests pass. Not played, and first person not seen.
+
+## 0.38.48 (2026-12-26): combat rebuild, step 7 - the air game: launch, air slash, enemy step and plunge slam (#4173)
+
+- Brings Cleave's air moves (`fight/AirFight`, `client/fight/AirFightClient`, `client/fight/EnemyStepClient`) onto the
+  rebuilt fight core across all ten weapon kinds (`Style`), with Cleave's own clips for the greatsword and generated
+  clips (`tools/gen_fight_clips.py`) for the other nine styles.
+- **Separate switches** in `config/jaymospowers/fight.properties`: `launch`, `air_slash`, `plunge`, `enemy_step`.
+- **Launch (`launch`):** Shift + attack on the ground launches struck foes upward (with Kitchen ragdoll throws when
+  present). Open to everyone (no Wind Burst gating); with any kind of flight or double jump (`AirFight.canFollow`), you
+  rise alongside the foe without overshooting past it and keep launched foes spaced 2.4–3.0 blocks in front.
+- **Air slash (`air_slash`):** Mid-air click (requires flight or double jump) chains two aerial strokes with 0.1×
+  gravity (easing back over 6 ticks), 0.2× incoming knockback, repeat juggle lifts, and an apex hang.
+- **Enemy step (`enemy_step`):** Mid-air Jump (requires flight or double jump) near a launched/juggled foe kicks off it
+  without spending your double jump or steam jet, dipping the foe and resetting its juggle count.
+- **Plunge (`plunge`):** Shift + attack in mid-air (requires flight or double jump) hangs 11 ticks, dives at −0.9 to
+  −1.2 dragging foes in front and everyone in the combo down, lands in a 5.5-block shockwave (+20% damage per block
+  fallen up to +100%, plus per-juggle bonus and ragdoll throws), spares fall damage when it lands a hit, and recovers
+  over 32 ticks.
+- **Guards in the air:** a guard stays up off the ground and still stops blows. Only the air strokes themselves lower it, as
+  any stroke does.
+- Game tests: `fight/AirFightTests` (5 tests covering all parts, non-greatsword styles, the guard through an air slash, and each switch
+  off), and `GuardTests.aGuardHoldsWhileYouFall`.
+
+## 0.38.49 (2026-12-26): incursions, part 4 - land on it, and break its heart (#4170)
+
+- **Come down on it**: fly into the falling world in deep space and you're in its air, over a broken city: towers, flats, shops
+  and streets, half fallen in, with craters and rubble all round. Fly back up out of its air to leave.
+- **Its people**: its soldiers come at you through the streets, and three champions hold the ground round the square. A living
+  world's have powers of their own (wind, ice, gravity...); a dead world's are three tyrants.
+- **Its heart**: sealed over the square while a champion stands. Then it's your choice. Break it (a pickaxe, or a big enough
+  blast) and the world goes with it. Or lay a hand on it and stay by it for thirty seconds while they come for you, and the world
+  goes back where it came from with its people alive.
+- Beating a champion and seeing to the heart both count toward the shared prize. When it's over, whoever is still on it is out
+  in the dark beside it.
+- `incursion.Landing`, `FallingWorldFeature`, `HeartBlock`, and `FallingCity`, ported from Incursions: Colliding Worlds by davit
+  with their permission (`licenses/incursions/PERMISSION.md`). Operators: `/incursion land`.
+- Not done: pods can't land on it yet, so you need to fly.
+- Built; not played, and its numbers are first guesses.
+
+## 0.38.50 (2026-12-26): incursions, part 5 - raids on the ground, and the star gun (#4171)
+
+- **Raids**: while another world closes in, horns sound over someone on the planet under it every few minutes. Then either three
+  bombers cross over abreast, dropping bombs all the way, or a party of its soldiers floats down out of the sky. Bombers can be
+  shot down with anything that hurts a creature, and fall apart into iron and star metal. Bombs break blocks.
+- **The star gun**: while something is falling, a great gun stands by the planet's landing ground, or by the seat of the kingdom
+  nearest you on the Overworld. Put star metal in it (sneak for the whole stack) and it fires by itself, each piece pushing the
+  other world back. Raids go for it; iron ingots mend it. It stays standing afterwards, and can be mined then.
+- So whoever can't fly has a way to win from the ground.
+- `incursion.Raids`, `RaidBomber`, `RaidBomb`, `StarGun`, client `RaidBomberRenderer`; art from `tools/gen_raid_bomber.py`. The bombers
+  are ported from Incursions: Colliding Worlds by davit with their permission. Operators: `/incursion raid bombers` or `party`.
+- Built; not played, and its numbers are first guesses.
+
+## 0.38.51 (2026-12-26): incursions, part 6 - the empowered answer, and worlds come by themselves (#4172)
+
+- **They go up**: as another world closes in, Patrol pods come down for the gifted folk near you, up to four, those who fight with
+  ki first. They say their piece and go. Out in deep space you'll find their pods off its face, firing on it.
+- **The rest hold the ground**: when raiders land, the gifted near turn on them, and sometimes a patrolman comes down too.
+- **If nobody else stops it**, they do about one time in four. More of them, whatever you did to it, and the Solmeri behind you
+  (you hold their throne, or it's their world) all make it likelier.
+- **Afterwards** the pods bring them home. Not all of them come home alive.
+- **A lift for those who can't fly**: a Patrol pod waits by the star gun. It sets you down at the edge of the other world's city, and
+  one there takes you back.
+- **They come by themselves now**: about every 40 days of play, the first about 20 days after somebody's first trip to another
+  planet. The Overworld is only at risk once a player online has reached Dread, Solmere once a player online has found it. Never during a tyrant's siege, a
+  Solmeri conquest or the world's ending, and none of those start under a falling world.
+- `incursion.Answer`, `Lifts`, `Comings`. `/incursion near 100` (operators) still always brings one down.
+- Not done: the Last Bell can still be rung under a falling world. Built; not played, and its numbers are first guesses.
+
+## 0.38.52 (2026-12-26): the Farwatch (#4174)
+
+- **Fourteen people who fight falling worlds**, each for a reason of their own: Serrat, Ondric and Tarrow of the Solmeri, Karrow,
+  Dunna, Nerin, Halla, Sissel, Tobin, Pell, Lowen, Idris, Oskar and Vesna.
+- **Where you meet them**: about one flight in twenty into deep space, one of them falls in beside you for a while. And at half of
+  all falling worlds one to three of them are there, hitting it out in the dark, or beside you in the streets once you've landed.
+- **What they do to it**: Dunna, Halla and Sissel each slow it. Oskar winds it back, once. Ondric can stop it dead for half a day, but
+  he has the strength for that only twice.
+- **Talk to them** as to any of the townsfolk ("Talk about work"). They'll tell you what's wrong once they know you.
+- **They can die**, for good. A month later somebody new has the empty place, with a story of their own.
+- `farwatch.Farwatch`, `FarwatchMeetings`, `FarwatchTalk`. Operators: `/farwatch beside <who>` (in deep space), `/farwatch fall <who>...`,
+  `/farwatch whole`.
+- Not done yet: joining them, their token and their station. They need MCA. Built; not played.

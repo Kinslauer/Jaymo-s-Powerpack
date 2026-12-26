@@ -297,7 +297,7 @@ public final class SneakZoom {
 			// double Sneak with two webs on small things is Web's yank, not a zoom
 			|| player.tickCount - com.jaymospowers.client.power.web.WebSwing.reelReadyTick <= 1;
 		if (blocked) {
-			if (!sneak || !false) {
+			if (!sneak || !com.jaymospowers.client.fight.DodgeClient.keyDown()) {
 				told = null;
 			} else {
 				tell(afterCling ? "just off a wall or bar" : player.hasAttached(Slide.SLIDING) || FreerunClient.active() ? "in a freerun move"
@@ -308,7 +308,7 @@ public final class SneakZoom {
 			return;
 		}
 		held = sneak ? held + 1 : 0;
-		boolean alt = false;
+		boolean alt = com.jaymospowers.client.fight.DodgeClient.keyDown();
 		if (zooming) {
 			// (0.20.98) Andy: "releasing shift shouldnt stop your zoom but alt does": Shift + Alt's zoom lasts while Alt is
 			// held, Shift or not

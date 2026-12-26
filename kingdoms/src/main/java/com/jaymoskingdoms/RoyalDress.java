@@ -324,6 +324,19 @@ final class RoyalDress {
 					set[i] = new ItemStack(Regalia.plate(ruler, role, f, female, SLOTS[i]));
 				}
 				Outfits.Heraldry arms = Outfits.heraldry(f, ruler.level().getServer());
+				// (ck-3) a Blossom clan's lord arms as a daimyo, in the lord's armour of his clan's lacquer
+				BlossomClans.Clan clan = BlossomClans.ownClan(f);
+				if (clan != null) {
+					for (EquipmentSlot slot : SLOTS) {
+						ItemStack piece = BlossomClans.daimyo(clan, ruler, slot);
+						if (piece != null && piece.isEmpty()) {
+							ruler.setItemSlot(slot, ItemStack.EMPTY);
+						} else if (piece != null) {
+							Regalia.put(ruler, slot, piece);
+						}
+					}
+					return;
+				}
 				for (int i = 0; i < SLOTS.length; i++) {
 					Regalia.put(ruler, SLOTS[i], Regalia.trimmed(ruler, set[i], arms.pattern(), TrimMaterials.GOLD));
 				}

@@ -153,7 +153,7 @@ public final class MountLeap {
 		Vec3 moved = player.position().subtract(leap.last);
 		Vec3 way = new Vec3(moved.x, 0.0, moved.z);
 		way = way.lengthSqr() > 1.0E-4 ? way.normalize() : leap.way;
-		if (player.isAlive()) {
+		if (com.jaymospowers.fight.Dodge.dodgeBy(player, way, com.jaymospowers.fight.Dodge.ROLL) || player.isAlive()) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
 		}
 	}

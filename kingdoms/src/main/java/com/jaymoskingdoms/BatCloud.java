@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * The bat cloud. Andy (2026-12-02): "vamp dodge roll, should be a bat cloud once unlocked, the dash remains." A full vampire
  * who has learned a bat gift (the Bat shape or the Batstep, {@link BloodPage.Gift}) no longer tumbles when the Dodge key is
  * held into a roll (Powers' {@code Dodge}): they burst into bats where they stood, are carried along the roll's way as a
- * cloud of them, nothing landing on them, and come together again at its end. The tap's dash is untouched.
+ * cloud of them (a blow that finds the cloud still lands), and come together again at its end. The tap's dash is untouched.
  * <p>Powers asks {@link #roll} (by reflection) as the roll starts and keeps its own movement and timing; here is only the
  * body: it's hidden for every client while {@link #CLOUD} lasts (the client's {@code NightFormsClient#shaped}), bats burst out
  * where it went and where it comes back ({@link NightForms#burst}), and a red-black haze with bat wings in it trails along.
