@@ -139,6 +139,27 @@ public final class Hanging {
 			&& corpse.rigShape() == RagdollRig.Shape.HUMANOID && !corpse.isMachine() && !corpse.isHeavy();
 	}
 
+	/** (For Jaymo's Powers: the holds of the Wroth.) Whether {@code corpse} can be hung and bled at all. */
+	public static boolean canHang(CorpseEntity corpse) {
+		return hangable(corpse) || Butchery.on() && hangsAsPerson(corpse);
+	}
+
+	/**
+	 * (For Jaymo's Powers: the holds of the Wroth.) Somebody who isn't a player hangs {@code corpse} on the hook at
+	 * {@code hook} and opens its throat there. False if it won't hang.
+	 */
+	public static boolean drain(ServerLevel level, CorpseEntity corpse, BlockPos hook) {
+		if (corpse.isRemoved() || corpse.strung() != null || !canHang(corpse) || !Butchery.isHook(level.getBlockState(hook))) {
+			return false;
+		}
+		corpse.hangOn(hook);
+		level.playSound(null, hook, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+		if (corpse.butcherStage() == FRESH) {
+			startBleeding(corpse, level, null, ItemStack.EMPTY);
+		}
+		return true;
+	}
+
 	/** {@code player} hangs {@code corpse} (carried or dragged) on the hook at {@code hook}. */
 	public static boolean hang(CorpseEntity corpse, Player player, BlockPos hook) {
 		if (!Butchery.on()) {

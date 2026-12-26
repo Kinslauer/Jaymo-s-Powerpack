@@ -28,6 +28,8 @@ final class WrothLife {
 	private static final float COOL = 0.3F;
 	/** What a beast in the pen gives a day, and a captive. */
 	private static final float BEAST_DRINK = 1.4F, BEAST_FOOD = 0.4F, CAPTIVE = 1.5F;
+	/** A captive lasts about this many days. */
+	private static final int DRAINS = 9;
 	/** One village in so many has a deep well. */
 	private static final int WELLS = 5;
 
@@ -98,6 +100,11 @@ final class WrothLife {
 		return new float[] {drink, food};
 	}
 
+	/** The most {@code people} can put by of either. */
+	static float keeps(int people) {
+		return KEEPS * Math.max(people, 4);
+	}
+
 	/** How many beasts a hold of that step keeps. */
 	static int pens(WrothHolds.Life life) {
 		return life.camp() && life.step() == 0 ? 1 : 2 + life.step();
@@ -110,7 +117,7 @@ final class WrothLife {
 		}
 		float[] in = brings(life);
 		int kills = random.nextInt(KILLS + 1);
-		float need = thirst(life, people), keeps = KEEPS * Math.max(people, 4);
+		float need = thirst(life, people), keeps = keeps(people);
 		float drink = life.drink() + in[0] + kills - need, food = life.food() + in[1] + kills * 0.5F - people;
 		int leaving = 0, step = life.step(), herd = life.herd();
 		if (drink < 0.0F || food < 0.0F) {
@@ -138,8 +145,14 @@ final class WrothLife {
 		if (herd < pens(life) && drink > need && food > people && random.nextInt(3) == 0) {
 			herd++;
 		}
+		int captives = life.captives();
+		if (captives > 0 && random.nextInt(DRAINS) == 0) {
+			// (bled dry at last)
+			captives--;
+			food += life.has(Way.DEAD) ? 4.0F : 0.0F;
+		}
 		people = Math.max(0, people);
-		return new Day(life.day(step, Mth.clamp(drink, 0.0F, keeps), Mth.clamp(food, 0.0F, keeps), herd), people, leaving);
+		return new Day(life.day(step, Mth.clamp(drink, 0.0F, keeps), Mth.clamp(food, 0.0F, keeps), herd).captives(captives), people, leaving);
 	}
 
 	/** How many days it could go on with nothing more coming in: by its drink or its food, whichever's shorter. */

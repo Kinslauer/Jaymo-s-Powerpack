@@ -91,7 +91,7 @@ public final class WrothTests {
 	@GameTest
 	public void everythingTheyPutUpIsThere(final GameTestHelper helper) {
 		for (final boolean human : new boolean[] {true, false}) {
-			for (final String what : new String[] {"fire", "tent", "hut", "tower"}) {
+			for (final String what : new String[] {"fire", "tent", "hut", "tower", "cistern", "basin", "pen"}) {
 				final WrothPlan plan = WrothBuilds.plan(what, human);
 				final int[] size = WrothBuilds.size(what);
 				check(helper, plan.blocks.size() > 5, "%s should have blocks in it", what);
@@ -100,6 +100,30 @@ public final class WrothTests {
 		}
 		check(helper, WrothPlan.state("spruce_stairs[facing=east,half=top]").getValue(net.minecraft.world.level.block.StairBlock.FACING) == net.minecraft.core.Direction.EAST, "a state should be read as it's written");
 		check(helper, WrothBuilds.wanted(WrothHolds.Life.NONE).size() > 16, "a village's hold should want a palisade");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theCisternHoldsTheirBlood(final GameTestHelper helper) {
+		final WrothPlan plan = WrothBuilds.plan("cistern", true);
+		check(helper, plan.blocks.values().stream().filter(s -> s.is(com.jaymoskitchen.butchery.Butchery.BLOOD_GRATE)).count() == 9, "a cistern should have nine grates");
+		check(helper, plan.blocks.entrySet().stream().filter(e -> com.jaymoskitchen.butchery.Butchery.isHook(e.getValue()))
+			.allMatch(e -> plan.blocks.containsKey(e.getKey().above()) && !plan.blocks.get(e.getKey().above()).isAir()), "its hooks should hang from something");
+		for (final String what : new String[] {"cistern", "basin"}) {
+			for (final net.minecraft.core.BlockPos post : WrothBlood.posts(new WrothBuilds.Built(what, net.minecraft.core.BlockPos.ZERO, 0))) {
+				check(helper, !WrothBuilds.plan(what, false).blocks.containsKey(post), "a captive should have room to stand by a %s", what);
+			}
+		}
+		final net.minecraft.server.level.ServerPlayer visitor = helper.makeMockServerPlayerInLevel();
+		visitor.setAttached(Wroth.OF_IT, true);
+		visitor.setAttached(com.jaymoskitchen.climate.Thirst.WATER, 5);
+		check(helper, WrothBlood.drinks(visitor, 5) && com.jaymoskitchen.climate.Thirst.water(visitor) == 10 && !visitor.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA),
+			"one born there should drink it like water, not %s", com.jaymoskitchen.climate.Thirst.water(visitor));
+		visitor.removeAttached(Wroth.OF_IT);
+		check(helper, !WrothBlood.drinks(visitor, 5), "at home a stranger to it should still retch");
+		visitor.setAttached(WrothBlood.DRUNK, WrothBlood.USED_TO_IT);
+		check(helper, WrothBlood.drinks(visitor, 5) && !visitor.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA), "one used to it should keep it down");
+		visitor.discard();
 		helper.succeed();
 	}
 
