@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4190 The realms put on the new armour (Kingdoms, 2026-12-26)
 - [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
 - [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4107 our own Tinkers' remake gives way to the real one (Powers, Kingdoms, Kitchen, 2026-12-24)
 - [ ] #4105 Every symbiote host swings and fights on the tendrils (Powers, 2026-12-24)
 - [ ] #4104 Solmeri blood: lodestones (Powers, Kingdoms, 2026-12-24)
-- [ ] #4102 Perfect dodges pay back stamina, and an optional health bar for the locked foe (Powers, 2026-12-24)
-- …and 1616 older ones.
+- …and 1617 older ones.
 
 ## Health
 
