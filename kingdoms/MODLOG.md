@@ -31131,3 +31131,8 @@ Andy's Cold Sweat picks (2026-12-24), ported from Cold Sweat by Mikul (GPL-3.0; 
   made them: eyes like coals, red cracks down the face and arms, soot on the hands. The page shows you that one, and in the world everyone sees it.
 - You wake in the Wroth at the bottom of a hold's crew, and go back there when you die.
 - `WrothSoul`, `RaisedPeoples.People.WROTH`, client `WrothLook`, art from `tools/gen_wroth_look.py`. Built; not played.
+
+## 0.25.99 (2026-12-26): the other one of you (#4179)
+
+- Someone with your own face and name can live in one of our towns, for a Vile soul from the Wroth. Made by `WrothSoul.twin`, moved by Jaymo's Powers
+  when they come for you. Built; not played.
