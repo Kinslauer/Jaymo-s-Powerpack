@@ -4,7 +4,7 @@
 	"message.jaymospowers.pod.tow_home": "Your friend's pod came home on a tow line.",
 	"message.jaymospowers.pod.tow_home_only": "You cannot tow a crashed pod anywhere but home.",
 	"message.jaymospowers.pod.climb": "Up through the sky. Look to steer; forward to fly, sprint to boost, back to brake.",
-	"message.jaymospowers.pod.space": "Out in deep space. Look to steer; sprint to boost, back to brake, jump to fire, hold sneak to mine, strip or dock.",
+	"message.jaymospowers.pod.space": "Out in deep space. Look to steer; forward to fly, let go to slide, sprint to boost, back to brake, jump to fire, hold sneak to mine, strip or dock.",
 	"message.jaymospowers.pod.space_auto": "Out in deep space on autopilot. Press the autopilot key (I) to take the stick.",
 	"message.jaymospowers.pod.climb_auto": "Up through the sky on autopilot. Press the autopilot key (I) to take the stick.",
 	"message.jaymospowers.pod.docked": "Docked at the Patrol post. The console on the deck is the quartermaster's.",
@@ -20,6 +20,9 @@
 	"screen.jaymospowers.pod_flight": "Pod",
 	"screen.jaymospowers.pod_flight.climb": "Climb",
 	"screen.jaymospowers.pod_flight.speed": "Speed",
+	"screen.jaymospowers.pod_flight.speed_off": "Speed, engine off",
+	"screen.jaymospowers.pod_flight.sliding": "Sliding",
+	"screen.jaymospowers.pod_flight.sliding_back": "Sliding backward",
 	"screen.jaymospowers.pod_flight.boost": "Boost",
 	"screen.jaymospowers.pod_flight.hull": "Hull",
 	"screen.jaymospowers.pod_flight.shield": "Shield",
@@ -31,7 +34,7 @@
 	"screen.jaymospowers.pod_flight.pull": "The Maw is pulling you in",
 	"screen.jaymospowers.pod_flight.thrown": "Flung clear by the Maw",
 	"screen.jaymospowers.pod_flight.rel": "Closing at %s blocks a second",
-	"screen.jaymospowers.pod_flight.keys_fly": "Look to steer  Sprint boost  Back brake  %s autopilot",
+	"screen.jaymospowers.pod_flight.keys_fly": "Look to steer  Forward engine  Sprint boost  Back brake  %s slide  %s autopilot",
 	"screen.jaymospowers.pod_flight.keys_fire": "Jump fire",
 	"screen.jaymospowers.pod_flight.keys_beam": "Sneak mining beam",
 	"screen.jaymospowers.pod_flight.keys_strip": "Sneak strip a wreck",
@@ -60,5 +63,6 @@
 	"screen.jaymospowers.zfighter_space.auto_on": "Autopilot: on",
 	"screen.jaymospowers.zfighter_space.auto_off": "Autopilot: off (fly by hand)",
 	"screen.jaymospowers.zfighter_space.eta": "%s leagues: %s s cruising, %s s boosted",
-	"key.jaymospowers.pod_autopilot": "Pod autopilot"
+	"key.jaymospowers.pod_autopilot": "Pod autopilot",
+	"key.jaymospowers.ship_slide": "Ship slide (hold)"
 }

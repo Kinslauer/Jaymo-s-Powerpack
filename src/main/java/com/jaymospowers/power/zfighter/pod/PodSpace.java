@@ -24,9 +24,10 @@ import org.jspecify.annotations.Nullable;
  * tr_cockpit, tr_map, tr_sling, tr_raiders, tr_wrecks, tr_rocks, tr_patrol). Andy: "the pod flight should be simulated like the
  * gif and this mod" (No Mine's Sky, ideas only). The pod climbs out of the world it leaves and comes out in deep space as a flyer
  * would ({@link SpaceFlight#podStart}), and the pilot flies it there for real: every world hangs where it is ({@link SpaceFlight#centre}),
- * and the trip ends by flying into the air of the world it's bound for. The look is the nose, sprint boosts, back brakes; with the
- * autopilot on it flies the straight way itself, steering round rocks, the other worlds and the Maw, and forward, back or sprint
- * takes the stick back. Flying into any other world's air bounces the pod off it: the fuel was burned for one way.
+ * and the trip ends by flying into the air of the world it's bound for. The look is the nose, forward is the engine, sprint boosts,
+ * back brakes, and with the engine cut the pod slides on the way it was going ({@link ShipHandling}), so it can turn and shoot
+ * behind it; holding the slide key does the same with the engine key down. With the autopilot on it flies the straight way itself,
+ * steering round rocks, the other worlds and the Maw, and any flying key takes the stick back. Flying into any other world's air bounces the pod off it: the fuel was burned for one way.
  * <p>
  * The way is worked out along a line from where the pod came out to the middle of the world ahead (the trip's own frame: across,
  * up and along the way), and everything in it is set in deep space on that line ({@link #world}). What is out there, made when the
@@ -47,20 +48,21 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PodSpace {
 	// ---- tuning: the pod ----
-	/** Turn rates (degrees a tick) toward where the pilot looks, and the autopilot's; the steepest the nose may point (off the way's level). */
-	static final double TURN = 4.0, PITCH_TURN = 3.0, AUTO_TURN = 4.0, PITCH_MAX = 80.0;
-	/** How fast the pod gains or loses speed (blocks a tick, a tick), and the speed a brake settles at (share of cruise). */
-	static final double ACCEL = 0.05, BRAKE_SHARE = 0.15;
+	/** The steepest the nose may point (off the way's level). How the pod flies is {@link ShipHandling#POD}. */
+	static final double PITCH_MAX = 80.0;
+	/** The autopilot's hand: how fast it gains speed and how fast it kills a slide (blocks a tick, a tick; it holds its line). */
+	static final double AUTO_PUSH = 0.05, AUTO_GRIP = 0.3;
 	/** The pod's size for what it bumps into. */
 	static final double SHIP_R = 4.0;
-	/** How long a full boost lasts, and how long it takes to come back (ticks). */
+	/** How long a full boost lasts, and how long it takes to come back (ticks); what lighting it takes at once, and the least it lights on (shares). */
 	static final int BOOST_DRAIN = 200, BOOST_REFILL = 400;
+	static final double BOOST_LIGHT = 0.05, BOOST_LEAST = 0.12;
 	/** The hull a pod has: a base, and more for each class (C to S); the shield a SHIELD module holds, its wait after a hit and its mend (a tick). */
 	static final double HULL_BASE = 16.0, HULL_PER_CLASS = 4.0, SHIELD_MAX = 10.0, SHIELD_DELAY = 80.0, SHIELD_MEND = 0.06;
 	/** Deep space's floor and roof: the pod is kept this far in from them. */
 	static final double EDGE = 40.0;
-	/** Another world's air: the pod is bounced off it this fast (blocks a tick), and the autopilot gives a world this much room (blocks past its air). */
-	static final double BOUNCE = 1.2, WORLD_ROOM = 40.0;
+	/** Another world's air: the pod is bounced off it this fast (blocks a tick), keeping this share of its way along it, and the autopilot gives a world this much room (blocks past its air). */
+	static final double BOUNCE = 1.2, SKID = 0.6, WORLD_ROOM = 40.0;
 	/** A crossing that skirts the Hollow is flown this much slower: its pull drags at the pod the whole way. */
 	static final double HOLLOW_DRAG = 1.0 / PodFlight.HOLLOW_STRETCH;
 	// ---- tuning: rocks ----
@@ -167,9 +169,10 @@ public final class PodSpace {
 	private final List<Body> worlds = new ArrayList<>();
 	private int nextId = 1;
 	// the pod
-	private double px, py, pz, yaw, pitch, speed, hull, hullMax, shield, boost = 1.0;
+	private final ShipHandling ship = new ShipHandling(ShipHandling.POD);
+	private double px, py, pz, hull, hullMax, shield, boost = 1.0;
 	private double pullX, pullY, pullZ;
-	private boolean auto;
+	private boolean auto, boosting, burning;
 	private int sinceHit = 1000, throwTicks, skimTicks, shot, shotAt = -1, toolTarget = -1, toolProgress, toolMax = 1, noticeSeq, notice, noticeArg;
 	private int tick, coolCannon, nextHint, nextBounce;
 	private int flags;
@@ -214,7 +217,7 @@ public final class PodSpace {
 		this.hullMax = HULL_BASE + HULL_PER_CLASS * this.heightClass;
 		this.hull = this.hullMax;
 		this.shield = this.shieldFitted ? SHIELD_MAX : 0.0;
-		this.speed = PodFlight.CRUISE * 0.4;
+		this.ship.vz = PodFlight.CRUISE * 0.4;
 		fill(player);
 	}
 
@@ -265,17 +268,22 @@ public final class PodSpace {
 		return this.axisX.scale(f.x).add(this.axisY.scale(f.y)).add(this.axisZ.scale(f.z));
 	}
 
-	private double heading(int axis) {
-		double yawRad = Math.toRadians(this.yaw), pitchRad = Math.toRadians(this.pitch);
-		return switch (axis) {
-			case 0 -> Math.sin(yawRad) * Math.cos(pitchRad);
-			case 1 -> Math.sin(pitchRad);
-			default -> Math.cos(yawRad) * Math.cos(pitchRad);
-		};
+	/** How far the pod leans (degrees; its left side down when it is more than 0). */
+	public float lean() {
+		return (float) this.ship.bank;
+	}
+
+	/** Whether the engine burns this tick, and whether it is boosted. */
+	public boolean burning() {
+		return this.burning;
+	}
+
+	public boolean boosting() {
+		return this.boosting;
 	}
 
 	private Vec3 forward() {
-		return new Vec3(heading(0), heading(1), heading(2));
+		return new Vec3(this.ship.nose(0), this.ship.nose(1), this.ship.nose(2));
 	}
 
 	private Vec3 shipPos() {
@@ -372,15 +380,16 @@ public final class PodSpace {
 	// ---------------------------------------------------------------- one tick
 
 	/** What the pilot asks of the pod this tick: from their keys (in the world, as any rider) and the autopilot key. */
-	private record Stick(Vec3 look, boolean forward, boolean boost, boolean brake, boolean fire, boolean tool) {
+	private record Stick(Vec3 look, boolean forward, boolean boost, boolean brake, boolean slide, boolean fire, boolean tool) {
 		boolean any() {
-			return this.forward || this.boost || this.brake;
+			return this.forward || this.boost || this.brake || this.slide;
 		}
 	}
 
 	private Stick stick(ServerPlayer player) {
 		Input keys = player.getLastClientInput();
-		return new Stick(localDir(player.getLookAngle()), keys.forward(), keys.sprint(), keys.backward(), keys.jump(), keys.shift());
+		return new Stick(localDir(player.getLookAngle()), keys.forward(), keys.sprint(), keys.backward(),
+			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift());
 	}
 
 	/** One tick of the crossing, for {@code player} flying {@code pod}; what it came to. */
@@ -396,39 +405,15 @@ public final class PodSpace {
 			notice(N_AUTO_OFF, 0);
 		}
 		this.flags = 0;
-		steer(in);
-		double boostable = this.boost > 0.02 ? 1.0 : 0.0;
-		boolean boosting = (in.boost() && !this.auto || this.auto && raidersNear()) && boostable > 0.0;
-		boolean braking = in.brake() && !this.auto;
-		double cruise = PodFlight.CRUISE * this.speedScale;
-		double top = boosting ? PodFlight.BOOST * this.speedScale : cruise;
-		if (braking) {
-			top = cruise * BRAKE_SHARE;
-		}
-		if (this.auto) {
-			double left = toWorldAhead() / this.route;
-			if (left < PodFlight.AUTO_SLOW_SHARE) {
-				top = Math.min(top, cruise * Mth.lerp(Math.max(0.0, left) / PodFlight.AUTO_SLOW_SHARE, PodFlight.AUTO_SLOW_FLOOR, 1.0));
-			}
-		}
-		if (this.throwTicks > 0) {
-			this.throwTicks--;
-			top = Math.max(top, THROW_SPEED);
-			this.flags |= PodFlight.F_THROWN;
-		}
-		this.speed += Mth.clamp(top - this.speed, -ACCEL * 2.0, ACCEL);
-		if (boosting && this.speed > cruise * 1.05) {
-			this.boost = Math.max(0.0, this.boost - 1.0 / BOOST_DRAIN);
-			this.flags |= PodFlight.F_BOOST;
-		} else {
-			this.boost = Math.min(1.0, this.boost + 1.0 / BOOST_REFILL);
-		}
+		double cruise = PodFlight.CRUISE * this.speedScale, fast = PodFlight.BOOST * this.speedScale;
+		steer(in, cruise);
+		fly(player, in, cruise, fast);
 		// the Maw pulls (and may throw or take)
-		Result maw = mawPull(boosting);
+		Result maw = mawPull(this.boosting);
 		if (maw != Result.FLYING) {
 			return maw;
 		}
-		double vx = heading(0) * this.speed + this.pullX, vy = heading(1) * this.speed + this.pullY, vz = heading(2) * this.speed + this.pullZ;
+		double vx = this.ship.vx + this.pullX, vy = this.ship.vy + this.pullY, vz = this.ship.vz + this.pullZ;
 		this.px += vx;
 		this.py += vy;
 		this.pz += vz;
@@ -447,7 +432,7 @@ public final class PodSpace {
 			double d = near.pos().distanceTo(shipPos()) - near.r;
 			if (d <= DOCK_RANGE) {
 				this.flags |= PodFlight.F_CAN_DOCK;
-				if (this.speed <= DOCK_SPEED && in.tool()) {
+				if (this.ship.speed() <= DOCK_SPEED && in.tool()) {
 					return Result.DOCKED;
 				}
 				if (this.tick >= this.nextHint) {
@@ -518,7 +503,7 @@ public final class PodSpace {
 		Vec3 at = podAt();
 		Vec3 nose = nose();
 		float yawDeg = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z)), pitchDeg = (float) -Math.toDegrees(Math.asin(Mth.clamp(nose.y, -1.0, 1.0)));
-		PodFlight.State state = new PodFlight.State(PodFlight.PHASE_SPACE, this.flags, (float) this.speed, (float) progress(), eta, (float) (this.hull / this.hullMax),
+		PodFlight.State state = new PodFlight.State(PodFlight.PHASE_SPACE, this.flags, (float) this.ship.speed(), (float) progress(), eta, (float) (this.hull / this.hullMax),
 			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
 			this.from, this.to, this.read, this.noticeSeq << 6 | this.notice, this.noticeArg, this.shot, this.shotAt, this.toolTarget,
 			this.toolMax <= 0 ? 0.0F : (float) this.toolProgress / this.toolMax, (float) this.bodyRel, objs);
@@ -537,18 +522,60 @@ public final class PodSpace {
 	// ---------------------------------------------------------------- steering
 
 	/** By hand the nose turns toward where the pilot looks; on the autopilot, toward the way. */
-	private void steer(Stick in) {
+	private void steer(Stick in, double cruise) {
 		Vec3 want = this.auto ? autoHeading() : in.look();
 		if (want.lengthSqr() < 1.0E-6) {
 			return;
 		}
 		want = want.normalize();
-		double wantYaw = Math.toDegrees(Math.atan2(want.x, want.z));
-		double wantPitch = Math.toDegrees(Math.asin(Mth.clamp(want.y, -1.0, 1.0)));
-		double turn = this.auto ? AUTO_TURN : TURN, pitchTurn = this.auto ? AUTO_TURN : PITCH_TURN;
-		this.yaw = Mth.wrapDegrees(this.yaw + Mth.clamp(Mth.wrapDegrees(wantYaw - this.yaw), -turn, turn));
-		this.pitch += Mth.clamp(wantPitch - this.pitch, -pitchTurn, pitchTurn);
-		this.pitch = Mth.clamp(this.pitch, -PITCH_MAX, PITCH_MAX);
+		this.ship.steer(Math.toDegrees(Math.atan2(want.x, want.z)), Math.toDegrees(Math.asin(Mth.clamp(want.y, -1.0, 1.0))), PITCH_MAX, cruise);
+	}
+
+	/** The engine, the boost and the brakes: which way the pod goes, and how fast. With none of them it slides on. */
+	private void fly(ServerPlayer player, Stick in, double cruise, double fast) {
+		boolean braking = in.brake() && !this.auto;
+		boolean asked = !braking && (in.boost() && !this.auto || this.auto && raidersNear());
+		boolean was = this.boosting;
+		this.boosting = asked && this.boost > (was ? 0.0 : BOOST_LEAST);
+		if (this.boosting && !was) {
+			// it lights at once: a shove in the back and a roar
+			this.boost = Math.max(0.0, this.boost - BOOST_LIGHT);
+			this.ship.kick(fast);
+			PodFlight.roar(player, podAt(), nose());
+		}
+		boolean thrown = this.throwTicks > 0;
+		if (thrown) {
+			this.throwTicks--;
+			this.flags |= PodFlight.F_THROWN;
+		}
+		ShipHandling.Feel feel = this.ship.feel;
+		this.burning = !braking && (this.boosting || thrown || this.auto || in.forward() && !in.slide());
+		double top = this.boosting ? fast : cruise;
+		if (this.auto) {
+			double left = toWorldAhead() / this.route;
+			if (left < PodFlight.AUTO_SLOW_SHARE) {
+				top = Math.min(top, cruise * Mth.lerp(Math.max(0.0, left) / PodFlight.AUTO_SLOW_SHARE, PodFlight.AUTO_SLOW_FLOOR, 1.0));
+			}
+		}
+		if (thrown) {
+			top = Math.max(top, THROW_SPEED);
+		}
+		if (braking) {
+			this.ship.brake(0.0);
+		} else if (this.burning) {
+			boolean hard = this.boosting || thrown;
+			this.ship.engine(top, hard ? feel.boostPush() : this.auto ? AUTO_PUSH : feel.push(),
+				this.auto ? AUTO_GRIP : in.slide() ? 0.0 : hard ? feel.boostGrip() : feel.grip());
+		} else {
+			this.ship.coast(cruise);
+			this.flags |= PodFlight.F_COAST;
+		}
+		if (this.boosting) {
+			this.boost = Math.max(0.0, this.boost - 1.0 / BOOST_DRAIN);
+			this.flags |= PodFlight.F_BOOST;
+		} else {
+			this.boost = Math.min(1.0, this.boost + 1.0 / BOOST_REFILL);
+		}
 	}
 
 	/** The autopilot's heading: for the world ahead, bent round rocks, wrecks and worlds in the way and out of the Maw's band. */
@@ -615,11 +642,11 @@ public final class PodSpace {
 			this.px = world.x + out.x * skin;
 			this.py = world.y + out.y * skin;
 			this.pz = world.z + out.z * skin;
-			// the nose is turned off the world, and the pod slowed
-			double wantYaw = Math.toDegrees(Math.atan2(out.x, out.z));
-			this.yaw = Mth.wrapDegrees(this.yaw + Mth.clamp(Mth.wrapDegrees(wantYaw - this.yaw), -30.0, 30.0));
-			this.pitch = Mth.clamp(this.pitch + Mth.clamp(Math.toDegrees(Math.asin(Mth.clamp(out.y, -1.0, 1.0))) - this.pitch, -20.0, 20.0), -PITCH_MAX, PITCH_MAX);
-			this.speed = Math.min(this.speed, BOUNCE);
+			// what was going in goes back out, and it keeps some of its way along the air
+			double in = this.ship.vx * out.x + this.ship.vy * out.y + this.ship.vz * out.z;
+			this.ship.vx = (this.ship.vx - out.x * in) * SKID + out.x * BOUNCE;
+			this.ship.vy = (this.ship.vy - out.y * in) * SKID + out.y * BOUNCE;
+			this.ship.vz = (this.ship.vz - out.z * in) * SKID + out.z * BOUNCE;
 			if (this.tick >= this.nextBounce) {
 				this.nextBounce = this.tick + 60;
 				notice(N_OFF_COURSE, world.ore + 1);
@@ -690,7 +717,7 @@ public final class PodSpace {
 		this.pullZ += pulling.z;
 		this.flags |= PodFlight.F_SKIM;
 		if (distance <= m.r * MAW_SKIM) {
-			if (boosting && this.speed > PodFlight.CRUISE * this.speedScale * 1.05) {
+			if (boosting && this.ship.speed() > PodFlight.CRUISE * this.speedScale * 1.05) {
 				this.skimTicks++;
 			} else {
 				this.skimTicks = Math.max(0, this.skimTicks - 2);
@@ -749,8 +776,8 @@ public final class PodSpace {
 			}
 			double d = b.pos().distanceTo(ship);
 			if (b.kind == PodFlight.ROCK && d < b.r + SHIP_R) {
-				damage(level, Math.min(8.0, 1.0 + b.r * 0.35 + this.speed * 0.8));
-				this.speed *= 0.4;
+				damage(level, Math.min(8.0, 1.0 + b.r * 0.35 + this.ship.speed() * 0.8));
+				this.ship.scale(0.4);
 				b.done = true;
 				Vec3 at = world(b.x, b.y, b.z);
 				MagicFx.burst(level, at.x, at.y, at.z, 0x8B8276, 1.4F, 24, b.r * 0.5, b.r * 0.5, b.r * 0.5);
@@ -764,7 +791,7 @@ public final class PodSpace {
 				this.px += away.x * 2.0;
 				this.py += away.y * 2.0;
 				this.pz += away.z * 2.0;
-				this.speed *= 0.6;
+				this.ship.scale(0.6);
 			}
 		}
 		return this.hull <= 0.0 ? Result.CRASHED : Result.FLYING;
@@ -975,7 +1002,7 @@ public final class PodSpace {
 			if (--b.wait <= 0 && d < FIRE_RANGE) {
 				b.wait = FIRE_BASE + this.random.nextInt(FIRE_SPREAD);
 				double lead = d / BOLT_SPEED;
-				Vec3 vel = new Vec3(heading(0), heading(1), heading(2)).scale(this.speed);
+				Vec3 vel = new Vec3(this.ship.vx, this.ship.vy, this.ship.vz);
 				Vec3 aim = ship.add(vel.scale(lead)).add((this.random.nextDouble() - 0.5) * 14.0, (this.random.nextDouble() - 0.5) * 14.0,
 					(this.random.nextDouble() - 0.5) * 14.0).subtract(b.pos());
 				Vec3 dir = aim.normalize().scale(BOLT_SPEED);

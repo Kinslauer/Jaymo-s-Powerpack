@@ -16,25 +16,27 @@ import org.jspecify.annotations.Nullable;
 /**
  * The climb (Patch 9, tr_cockpit): after the lift the pilot flies the pod up through the sky bands of the world they leave, in
  * the real world, until it clears the top and the world falls away below. The server moves the pod (collisions and all: a floating
- * isle is something to steer round); the pilot's look is the nose, forward is cruise, sprint is boost, back is brake. With
- * nothing held the pod drifts on slowly. The autopilot climbs straight up and sidesteps what is in the way. Aerclouds and
+ * isle is something to steer round); the pilot's look is the nose, forward is the engine, sprint is boost, back is brake. It
+ * flies as it does out in the dark ({@link ShipHandling}: the nose swings, the pod leans and slides), but in the air a slide
+ * dies away sooner, and with nothing held the pod drifts on slowly the way it points. The autopilot climbs straight up and sidesteps what is in the way. Aerclouds and
  * Cloudbank let a pod through ({@code AercloudBlock}), so the Cloud Sea's overcast and the cloudbed under the Aether are no wall.
  */
 public final class PodClimb {
 	// ---- tuning ----
-	/** How fast the climb gains speed (blocks a tick, a tick), and the share of cruise it drifts at with no key held. */
-	static final double ACCEL = 0.04, IDLE_SHARE = 0.35;
+	/** How fast the climb gains speed, boosted, and how fast the air kills a slide (blocks a tick, a tick); the share of cruise it drifts at with no key held. */
+	static final double PUSH = 0.05, BOOST_PUSH = 0.18, AIR_GRIP = 0.08, IDLE_SHARE = 0.35;
+	/** The steepest the nose points, and how far up it points on the autopilot (degrees; the pilot sees out level then). */
+	static final double STEEPEST = 89.0, AUTO_NOSE = 25.0;
 	/** How far ahead (ticks of travel) the autopilot looks for something in the way, how long a sidestep holds (ticks), how far round it tries (steps of 30 degrees). */
 	static final double LOOK_AHEAD = 8.0;
 	static final int SIDESTEP_TICKS = 30, SIDESTEP_TRIES = 12;
-	/** How fast the pod turns to face where the pilot looks (share of the way a tick). */
-	static final float TURN_EASE = 0.2F;
 
 	/** One climb in progress. */
 	public static final class Flight {
 		final double startY;
-		double speed;
+		final ShipHandling ship = new ShipHandling(ShipHandling.POD);
 		public boolean auto;
+		boolean boosting;
 		int sidestep;
 		Vec3 side = Vec3.ZERO;
 		int bumps;
@@ -50,43 +52,60 @@ public final class PodClimb {
 
 	/** One tick of the climb; true once the pod is above {@code top}. */
 	public static boolean step(ServerPlayer player, ServerLevel level, PodEntity pod, Flight f, double top, float flightShare, @Nullable ServerPlayer guest) {
-		PodFlight.Input in = PodFlight.input(player);
 		if (PodFlight.toggled(player)) {
 			f.auto = !f.auto;
 		}
 		Input keys = player.getLastClientInput();
 		double scale = PodFlight.classSpeed(flightShare);
 		double cruise = PodFlight.CLIMB_CRUISE * scale, boost = PodFlight.CLIMB_BOOST * scale;
-		boolean boosting = !f.auto && keys.forward() && keys.sprint();
+		boolean boosting = !f.auto && keys.sprint() && !keys.backward();
 		double target;
-		if (f.auto) {
-			target = cruise;
+		if (boosting) {
+			target = boost;
 		} else if (keys.forward()) {
-			target = boosting ? boost : cruise;
-		} else if (keys.backward()) {
-			target = 0.0;
+			target = cruise;
 		} else {
 			target = cruise * IDLE_SHARE;
 		}
-		f.speed += Mth.clamp(target - f.speed, -ACCEL * 2.0, ACCEL);
-		Vec3 dir = f.auto ? upward(level, pod, f) : player.getLookAngle();
-		if (f.speed > 0.01) {
+		// (the ship's yaw grows to the left, an entity's to the right)
+		ShipHandling ship = f.ship;
+		ship.yaw = -pod.getYRot();
+		if (f.auto) {
+			Vec3 dir = upward(level, pod, f);
+			ship.steer(ship.yaw, AUTO_NOSE, STEEPEST, cruise);
+			double pace = Math.min(cruise, ship.speed() + PUSH);
+			ship.vx = dir.x * pace;
+			ship.vy = dir.y * pace;
+			ship.vz = dir.z * pace;
+		} else {
+			ship.steer(-player.getYRot(), -player.getXRot(), STEEPEST, cruise);
+			if (boosting && !f.boosting) {
+				ship.kick(boost);
+				PodFlight.roar(player, pod.position(), new Vec3(ship.nose(0), ship.nose(1), ship.nose(2)));
+			}
+			if (keys.backward()) {
+				ship.brake(0.0);
+			} else {
+				ship.engine(target, boosting ? BOOST_PUSH : PUSH, PodFlight.input(player).has(PodFlight.SLIDE_KEY) ? 0.0 : AIR_GRIP);
+			}
+		}
+		f.boosting = boosting;
+		double speed = ship.speed();
+		if (speed > 0.01) {
 			Vec3 before = pod.position();
-			Vec3 step = dir.scale(f.speed);
-			pod.move(MoverType.SELF, step);
+			pod.move(MoverType.SELF, new Vec3(ship.vx, ship.vy, ship.vz));
 			pod.setDeltaMovement(Vec3.ZERO);
 			double moved = pod.position().subtract(before).length();
-			if (moved < f.speed * 0.5) {
+			if (moved < speed * 0.5) {
 				// scraped against an isle or a wall: slows to a crawl and rattles
-				f.speed *= 0.3;
+				ship.scale(0.3);
 				if (f.bumps++ % 10 == 0) {
 					Shakes.send(player, 0.4F, pod.position());
 				}
 			}
 		}
-		if (!f.auto) {
-			pod.setYRot(Mth.rotLerp(TURN_EASE, pod.getYRot(), player.getYRot()));
-		}
+		pod.setYRot((float) -ship.yaw);
+		pod.tilt((float) -ship.pitch, (float) ship.bank);
 		if (boosting && pod.tickCount % 3 == 0) {
 			MagicFx.burst(level, pod.getX(), pod.getY() - 0.3, pod.getZ(), MagicFx.EMBER_COLOR, 0.5F, 4, 0.3, 0.1, 0.3);
 		}
@@ -95,8 +114,8 @@ public final class PodClimb {
 			double left = Math.max(0.0, top - pod.getY());
 			int eta = (int)Math.round(left / Math.max(0.3, cruise));
 			int flags = (f.auto ? PodFlight.F_AUTO : 0) | (boosting ? PodFlight.F_BOOST : 0);
-			PodFlight.State state = new PodFlight.State(PodFlight.PHASE_CLIMB, flags, (float)f.speed, (float)Mth.clamp((pod.getY() - f.startY) / span, 0.0, 1.0),
-				eta, 1.0F, 0.0F, 1.0F, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), player.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1, 0.0F,
+			PodFlight.State state = new PodFlight.State(PodFlight.PHASE_CLIMB, flags, (float)f.ship.speed(), (float)Mth.clamp((pod.getY() - f.startY) / span, 0.0, 1.0),
+				eta, 1.0F, 0.0F, 1.0F, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), pod.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1, 0.0F,
 				0.0F, List.of());
 			ServerPlayNetworking.send(player, state);
 			if (guest != null) {
