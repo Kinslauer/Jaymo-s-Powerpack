@@ -1837,3 +1837,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: Part 3 builds MCA villagers and Kingdoms people on the core with a BetterCombatBridge.
 - 2026-12-26 cr-8-npcs-rest: Part 4 remains unstarted, waiting for GeckoLib monsters and specific combat mechanics.
 - 2026-12-26 cr-8-npcs-rest: New NPC fighting stays off by default until Andy plays it.
+- 2026-12-26 cr-8-npcs-rest: The claim for gemini-cr8-npcs-3 was handed back to open status.
+- 2026-12-26 cr-8-npcs-rest: It had shown no sign of work for thirty minutes.
+- 2026-12-26 cr-8-npcs-rest: The date of this status change was 2026-12-26.
