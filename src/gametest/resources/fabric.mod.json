@@ -41,7 +41,7 @@
 			"com.jaymospowers.fight.SchoolTests",
 			"com.jaymospowers.fight.MonsterBlowTests",
 			"com.jaymospowers.core.MasteryTests",
-      "com.jaymospowers.core.RestedTests",
+			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
 			"com.jaymospowers.core.VariantNbtMatchTests",
