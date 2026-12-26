@@ -70,7 +70,7 @@ final class WrothSides {
 
 	/** Whether somebody on {@code mine} goes for {@code other}: anyone on another side, and any stranger, but never a beast. */
 	static boolean foes(Side mine, LivingEntity other) {
-		if (!other.isAlive() || !(other instanceof Player || other instanceof Mob) || Wroth.beast(other)
+		if (!other.isAlive() || !(other instanceof Player || other instanceof Mob) || Wroth.beast(other) || WrothBlood.captive(other)
 			|| other instanceof Player player && (player.isCreative() || player.isSpectator())) {
 			return false;
 		}

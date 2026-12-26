@@ -19912,3 +19912,48 @@ Andy's pick: big schools show as dark patches moving under the water.
   plants burn too. `WrothLand.soil`.
 - Land already seen there goes to ash the next time it loads; nothing built on it is touched.
 - Found by drawing a map of it from a test server. Not played.
+
+## 0.39.14 (2026-12-26): Bare hands guard: the Arrow Slit, the Long Guard and the Bastion (#4254)
+
+- (Andy, 2026-12-26: "start now") In combat mode, F with empty hands raises your bare arms, and the wheel steps through three guards. They are the boxing styles' own poses, learnt or not (Andy, 2026-12-18): **high is the Arrow Slit** (elbows in, both forearms before the face), **middle the Long Guard** (both arms out, hands together), **low the Bastion** (side on, one forearm across the belly, the other fist under the chin).
+- **A blow is stopped only where it meets a forearm**, blade, fist, claw or arrow alike; one that comes round the arms lands. An arm stops only what its own thickness meets, so each guard leaves something: the Arrow Slit and the Long Guard your legs, the Bastion your head. An arm you've lost guards nothing (a fitted one does). Armed fighters who read your guard go for the gaps. A block costs stamina and wears your stance like a weapon's. Wraps, cesti and bracers strapped on make it cheaper (steel bracers most) and wear with it.
+- **Parry** a blow just as the arms come up: free, the attacker is thrown back and your next punch lands harder. Attack with the arms up shoves; the next click punches.
+- A block on the arms is a dull thud, not a ring. Fist weapons held over the hand (knuckles) guard the same way.
+- Powers whose F is their own with empty hands keep it: Arsenal's stances, the web shield and its counter, time flow's counter.
+- Not in yet: the styles themselves, their evades, and kicks.
+- Switch: `guard` (with `fists`) in `config/jaymospowers/fight.properties`. Classes: `fight/Guard#lines`, `GuardStance`, `BodyRig#forearms`, `BoxingGear#blocked`; tests in `fight/BareGuardTests`.
+- Checked: all 335 Powers game tests, twice in a row, and the client compiles. The poses were drawn outside the game; nobody has played it yet.
+
+## 0.39.15 (2026-12-26): holds and camps of the Wroth live, grow and starve (#4253)
+
+- **Every hold lives a day at a time** (Andy's picks, 2026-12-26: "as far as blood and food carry them. No fixed top"): its people
+  need drink and food, and each has two to four ways of its own to come by them (Andy: "they can choose from any of those, so not
+  everyone eats the dead or lives by night"). With enough put by it takes in more people, and when it's full it puts up more. With
+  nothing left it loses them one by one, and then it stands empty until somebody moves in. Worked out in numbers, so holds nobody's
+  near go on living too (20 days at most are caught up at once). `WrothLife`.
+- **What they put up**: a camp has a fire and tents; then a palisade and a hut; then more huts; then a stone wall and a tower; then
+  huts for as long as there's level ground. A few blocks at a time while you watch, at once when you're not there. Nothing goes
+  where anything already stands. Humans build in spruce and stone, the others in dark oak, mud and bone. `WrothBuilds`, `WrothPlan`.
+- **Camps**: five stand already when somebody first comes. A full hold sends some of its people off to pitch another, or into a hold
+  that stands empty, and grows the same way. At most 14 camps.
+- **Losing a fight over the ladder** no longer kills: at under a third of their health they give up their place and walk off, and
+  three of them pitch a camp.
+- Ask any of a hold how long what they've got will last.
+- At most 20 of them are ever out and about at once, all holds together.
+- Op tests: `/wroth holds` lists every one, `/wroth days 10` has them all live ten days, `/wroth camp` takes you to the nearest camp.
+- Built and tried on a test server; not played.
+
+## 0.39.16 (2026-12-26): the holds of the Wroth drink blood (#4255)
+
+- **A cistern in the middle of every hold** (Andy, 2026-12-26: "they probably drink blood for their water intake, as everything
+  else dried up"; his picks): Kitchen's grates under its hooks, as full as the hold's stores are. A camp starts with one grate and
+  one hook. Bottle it, sip it with an empty hand, or pour your own kills into it: what you take or add is theirs.
+- **Three ways in**: what's been killed near a hold is carried in, hung, drained, and thrown out past the wall after a while; the
+  beasts in its pen are bled alive; and so are captives of the other side, chained by the cistern. Skeletons have none to give.
+- **Captives**: let one go with a click. They run, and the hold turns on you. Struck down by a hold's crew and left for dead, you
+  wake in its chains one time in two: they bleed you there and don't kill you, and the struggle keys work you loose. A friend can
+  let you out with a click too.
+- **Drinking it**: a Vile soul born there drinks blood like water, anywhere. A visitor's thirst goes down too, but it turns their
+  stomach, less each time, and after a dozen drinks not at all.
+- You can see them at it: they drink there, carry bodies in and bleed the beasts. `WrothBlood`, `WrothChores`.
+- Built and tried on a test server; not played.

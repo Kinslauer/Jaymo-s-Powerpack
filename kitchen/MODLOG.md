@@ -5536,3 +5536,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - (Andy, 2026-12-26: "yes", fix it everywhere) Kitchen's fast follow-up blows are no longer swallowed by the pause after a hit: `damageCooldownTime = 0` in place of `setInvulnerableTime(0)`.
 - Built; not played.
+
+## 0.10.27 (2026-12-26): others can hang and bleed a body (#4255)
+
+- `Hanging.canHang` and `Hanging.drain`: somebody who isn't a player hangs a body on a meat hook and opens its throat there, for the
+  people of Jaymo's Powers' Wroth. Nothing changes in Vanilla+.

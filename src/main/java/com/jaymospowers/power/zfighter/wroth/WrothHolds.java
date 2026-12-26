@@ -59,17 +59,31 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Being one of the crew</b> (the Vile soul's start): they leave you be as long as you go up a rung at a time. Kill one out of
  * your turn and they all turn on you.</li>
  * </ul>
+ * How a hold lives and grows is {@link WrothLife}'s, and what it puts up {@link WrothBuilds}'. One that's too full, and those who've lost
+ * a fight over its ladder, go off and pitch a camp of their own ({@link #splits}), which grows the same way.
  * Their bodies are MCA villagers of Jaymo's Kingdoms ({@code WrothFolk}): without MCA the holds stand empty.
  */
 public final class WrothHolds {
 	// ---- tuning ----
-	/** How many a hold keeps, with its ruler; one more comes a day while it's short. */
-	static final int FULL = 8;
+	/** How many a village's hold and a camp begin with, their rulers too. */
+	static final int FULL = 8, BAND = 5;
+	/** With nobody there it's lived through at most so many days at once when somebody comes back. */
+	private static final int CATCHES_UP = 20;
+	/** So many who've lost a fight over the ladder go off together. The most camps there are, how far from home one's pitched, and how far it keeps from everybody else (blocks). */
+	private static final int OUTCASTS = 3, CAMPS = 14;
+	private static final double CAMP_LEAST = 170.0, CAMP_MOST = 420.0, APART = 130.0;
+	/** So many camps stand already when somebody first comes, this far round them. */
+	private static final int FIRST_CAMPS = 5;
+	/** How far out a camp reaches. */
+	private static final int CAMP_REACH = 20;
+	/** One of them who's down to this share of their health in a fight over the ladder gives it up, and is gone this soon (ticks). */
+	private static final float YIELDS = 0.3F;
+	private static final int GOES = 600;
 	private static final long DAY = 24000L;
 	/** They're out with somebody this near its middle, gone with nobody this near, and stand this far round it (blocks). */
 	private static final double OUT = 88.0, GONE = 128.0;
-	private static final double NEAR = 5.0, FAR = 26.0;
-	/** How far they see, how far from home they'll chase, and how near one has to be to be one of the hold's own fights (blocks). */
+	private static final double NEAR = 5.0;
+	/** How far they see, how far from home they'll chase at least, and how near one has to be to be one of the hold's own fights (blocks). */
 	private static final double SEES = 22.0, CHASES = 72.0, QUITS = 56.0;
 	private static final int THINKS_EVERY = 5;
 	/** Their blows and health, bottom rung to ruler. */
@@ -113,19 +127,70 @@ public final class WrothHolds {
 		}
 	}
 
-	/** How a hold lives: its side, and the blood most of them are of. */
-	record Life(boolean human, String kin) {
-		static final Life NONE = new Life(true, "");
+	/**
+	 * How a hold lives ({@link WrothLife}): its side, the blood most of them are of, whether it began as a camp, how far it's grown,
+	 * what it has put by, its ways of living, the day it was last worked out for (the game's time), how many are in it besides its
+	 * crew, its beasts and its captives, how far out it reaches, how many have left it to found their own, and what it's put up.
+	 */
+	record Life(boolean human, String kin, boolean camp, int step, float drink, float food, List<String> ways, long lived, int more, int herd, int captives,
+		int reach, int outcasts, List<WrothBuilds.Built> built) {
+		static final Life NONE = new Life(true, "", false, 1, 20.0F, 20.0F, List.of(), 0L, 0, 0, 0, 40, 0, List.of());
 		static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("human", true).forGetter(Life::human),
-			Codec.STRING.optionalFieldOf("kin", "").forGetter(Life::kin)).apply(i, Life::new));
+			Codec.STRING.optionalFieldOf("kin", "").forGetter(Life::kin),
+			Codec.BOOL.optionalFieldOf("camp", false).forGetter(Life::camp),
+			Codec.INT.optionalFieldOf("step", 1).forGetter(Life::step),
+			Codec.FLOAT.optionalFieldOf("drink", 20.0F).forGetter(Life::drink),
+			Codec.FLOAT.optionalFieldOf("food", 20.0F).forGetter(Life::food),
+			Codec.STRING.listOf().optionalFieldOf("ways", List.of()).forGetter(Life::ways),
+			Codec.LONG.optionalFieldOf("lived", 0L).forGetter(Life::lived),
+			Codec.INT.optionalFieldOf("more", 0).forGetter(Life::more),
+			Codec.INT.optionalFieldOf("herd", 0).forGetter(Life::herd),
+			Codec.INT.optionalFieldOf("captives", 0).forGetter(Life::captives),
+			Codec.INT.optionalFieldOf("reach", 40).forGetter(Life::reach),
+			Codec.INT.optionalFieldOf("outcasts", 0).forGetter(Life::outcasts),
+			WrothBuilds.Built.CODEC.listOf().optionalFieldOf("built", List.of()).forGetter(Life::built)).apply(i, Life::new));
 
-		static Life of(WrothSides.Side side, RandomSource random) {
-			return new Life(side == WrothSides.Side.HUMAN, WrothSides.kin(side, random));
+		static Life of(WrothSides.Side side, boolean camp, int reach, RandomSource random, long now) {
+			return new Life(side == WrothSides.Side.HUMAN, WrothSides.kin(side, random), camp, camp ? 0 : 1, camp ? 12.0F : 24.0F, camp ? 12.0F : 24.0F,
+				WrothLife.ways(camp, random), now, 0, camp ? 1 : 2, random.nextInt(camp ? 2 : 3), reach, 0, List.of());
 		}
 
 		WrothSides.Side side() {
 			return this.human ? WrothSides.Side.HUMAN : WrothSides.Side.OTHER;
+		}
+
+		boolean has(WrothLife.Way way) {
+			return this.ways.contains(way.key());
+		}
+
+		/** After another day. */
+		Life day(int step, float drink, float food, int herd) {
+			return new Life(this.human, this.kin, this.camp, step, drink, food, this.ways, this.lived, this.more, herd, this.captives, this.reach, this.outcasts, this.built);
+		}
+
+		Life lived(long now) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, now, this.more, this.herd, this.captives, this.reach, this.outcasts, this.built);
+		}
+
+		Life more(int more) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, more, this.herd, this.captives, this.reach, this.outcasts, this.built);
+		}
+
+		Life drink(float drink) {
+			return this.day(this.step, drink, this.food, this.herd);
+		}
+
+		Life captives(int captives) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, this.more, this.herd, captives, this.reach, this.outcasts, this.built);
+		}
+
+		Life outcasts(int outcasts) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, this.more, this.herd, this.captives, this.reach, outcasts, this.built);
+		}
+
+		Life built(List<WrothBuilds.Built> built) {
+			return new Life(this.human, this.kin, this.camp, this.step, this.drink, this.food, this.ways, this.lived, this.more, this.herd, this.captives, this.reach, this.outcasts, List.copyOf(built));
 		}
 	}
 
@@ -143,10 +208,10 @@ public final class WrothHolds {
 			Codec.LONG.optionalFieldOf("paid", 0L).forGetter(Hold::paid),
 			Life.CODEC.optionalFieldOf("life", Life.NONE).forGetter(Hold::life)).apply(i, Hold::new));
 
-		static Hold founded(BlockPos at, RandomSource random, long now, WrothSides.Side side) {
-			Life life = Life.of(side, random);
+		static Hold founded(BlockPos at, RandomSource random, long now, WrothSides.Side side, boolean camp, int reach) {
+			Life life = Life.of(side, camp, reach, random, now);
 			List<Member> crew = new ArrayList<>();
-			for (int i = 0; i < FULL; i++) {
+			for (int i = 0; i < (camp ? BAND : FULL); i++) {
 				crew.add(Member.newcomer(random, life));
 			}
 			return new Hold(at, List.copyOf(crew), now, now, now, now, life);
@@ -170,6 +235,35 @@ public final class WrothHolds {
 
 		Hold paid(long now) {
 			return new Hold(this.at, this.crew, this.came, this.tried, this.minded, now, this.life);
+		}
+
+		Hold living(Life life) {
+			return new Hold(this.at, this.crew, this.came, this.tried, this.minded, this.paid, life);
+		}
+
+		Hold moved(BlockPos at) {
+			return new Hold(at, this.crew, this.came, this.tried, this.minded, this.paid, this.life);
+		}
+
+		/** How many live there, players aside. */
+		int people() {
+			return (int) this.crew.stream().filter(m -> !m.player()).count() + this.life.more();
+		}
+
+		/** With {@code people} in it: its crew made up from the rest of them, or gone from its last rung up. */
+		Hold peopled(int people, RandomSource random) {
+			List<Member> crew = new ArrayList<>(this.crew);
+			int out = Math.min(people, WrothLife.BODIES), has = (int) crew.stream().filter(m -> !m.player()).count();
+			for (; has < out; has++) {
+				crew.add(Member.newcomer(random, this.life));
+			}
+			for (int i = crew.size() - 1; i >= 0 && has > out; i--) {
+				if (!crew.get(i).player()) {
+					crew.remove(i);
+					has--;
+				}
+			}
+			return this.with(crew).living(this.life.more(Math.max(0, people - has)));
 		}
 
 		/** Which rung {@code id} is on, the ruler's 0; -1 for nobody of this hold's. */
@@ -216,6 +310,11 @@ public final class WrothHolds {
 	/** On the Wroth: every hold found so far. */
 	public static final AttachmentType<List<Hold>> HOLDS = AttachmentRegistry.create(JaymosPowers.id("wroth_holds"), b -> b.persistent(Hold.CODEC.listOf()));
 
+	/** On the Wroth, once its first camps are pitched. */
+	public static final AttachmentType<Boolean> PITCHED = AttachmentRegistry.create(JaymosPowers.id("wroth_pitched"), b -> b.persistent(Codec.BOOL));
+
+	/** Those who've lost their place and are walking off, and till when. */
+	private static final Map<PathfinderMob, Integer> GOING = new HashMap<>();
 	/** Those about just now, by their id, and whom each is settling something with. */
 	private static final Map<String, PathfinderMob> ABOUT = new HashMap<>();
 	private static final Map<String, UUID> SETTLING = new HashMap<>();
@@ -223,7 +322,7 @@ public final class WrothHolds {
 	private static final Set<String> AWAY_WITH = new HashSet<>();
 	/** Players a crew has turned on ("the player|the hold"), and till when. */
 	private static final Map<String, Long> AGAINST = new HashMap<>();
-	private static final String ID = "jaymospowers_wroth_id_";
+	static final String ID = "jaymospowers_wroth_id_";
 
 	private WrothHolds() {
 	}
@@ -235,6 +334,10 @@ public final class WrothHolds {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof PathfinderMob mob && source.getEntity() != null && entity.getHealth() < entity.getMaxHealth() * YIELDS && id(entity) instanceof String loser
+				&& id(source.getEntity()) instanceof String winner && source.getEntity().getUUID().equals(SETTLING.get(loser)) && level(entity) instanceof ServerLevel level) {
+				yields(level, mob, loser, winner);
+			}
 			// one of the crew struck by one of its own, or of its own side, who has no business with them: they all see it
 			if (source.getEntity() instanceof ServerPlayer player && id(entity) instanceof String id && level(player) instanceof ServerLevel level) {
 				Hold hold = of(level, id);
@@ -250,6 +353,19 @@ public final class WrothHolds {
 		SETTLING.clear();
 		AGAINST.clear();
 		AWAY_WITH.clear();
+		GOING.clear();
+		WrothBuilds.clear();
+		WrothBlood.clear();
+	}
+
+	/** {@code mob}, one of nobody's now, makes off, and is gone when it's out of sight. */
+	static void leaves(ServerLevel level, PathfinderMob mob) {
+		GOING.put(mob, level.getServer().getTickCount() + GOES);
+	}
+
+	/** {@code hold}'s crew turns on {@code player} for a while. */
+	static void against(ServerLevel level, Hold hold, ServerPlayer player) {
+		AGAINST.put(player.getStringUUID() + "|" + hold.at().asLong(), level.getGameTime() + TURNED);
 	}
 
 	/** Up to {@code many} of {@code hold} who are out just now go with their ruler, the best of them first: they're gone from here till they're {@link #back}. */
@@ -288,6 +404,10 @@ public final class WrothHolds {
 		return level.getAttachedOrElse(HOLDS, List.of());
 	}
 
+	static @Nullable Hold at(ServerLevel level, BlockPos at) {
+		return all(level).stream().filter(h -> h.at().equals(at)).findFirst().orElse(null);
+	}
+
 	/** Puts {@code hold} in the place of the one at the same spot, or adds it. */
 	static void put(ServerLevel level, Hold hold) {
 		List<Hold> all = new ArrayList<>(all(level));
@@ -298,7 +418,7 @@ public final class WrothHolds {
 
 	/** Whether {@code e} is one of those about just now. */
 	static boolean about(Entity e) {
-		return ABOUT.containsValue(e);
+		return ABOUT.containsValue(e) || e instanceof PathfinderMob mob && GOING.containsKey(mob);
 	}
 
 	/** The id of one of a hold's own, or null for anybody else. */
@@ -342,9 +462,11 @@ public final class WrothHolds {
 		}
 		for (Map.Entry<Structure, StructureStart> start : chunk.getAllStarts().entrySet()) {
 			if (start.getValue().isValid() && level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(start.getKey()).is(StructureTags.VILLAGE)) {
-				BlockPos middle = start.getValue().getBoundingBox().getCenter();
-				if (Wroth.stands(level.getServer(), middle.getX(), middle.getZ())) {
-					found(level, middle);
+				net.minecraft.world.level.levelgen.structure.BoundingBox box = start.getValue().getBoundingBox();
+				BlockPos middle = box.getCenter();
+				if (Wroth.stands(level.getServer(), middle.getX(), middle.getZ()) && near(level, middle, 48.0) == null) {
+					put(level, Hold.founded(middle.immutable(), level.getRandom(), level.getGameTime(), WrothSides.roll(level.getRandom()), false,
+						Mth.clamp(Math.max(box.getXSpan(), box.getZSpan()) / 2 + 4, 24, 64)));
 				}
 			}
 		}
@@ -354,7 +476,7 @@ public final class WrothHolds {
 	static Hold found(ServerLevel level, BlockPos at) {
 		Hold near = near(level, at, 48.0);
 		if (near == null) {
-			near = Hold.founded(at.immutable(), level.getRandom(), level.getGameTime(), WrothSides.roll(level.getRandom()));
+			near = Hold.founded(at.immutable(), level.getRandom(), level.getGameTime(), WrothSides.roll(level.getRandom()), false, 40);
 			put(level, near);
 		}
 		return near;
@@ -368,7 +490,9 @@ public final class WrothHolds {
 				mob.discard();
 			}
 		}
-		Hold turned = Hold.founded(hold.at(), level.getRandom(), level.getGameTime(), side);
+		Hold turned = Hold.founded(hold.at(), level.getRandom(), level.getGameTime(), side, hold.life().camp(), hold.life().reach());
+		Life life = turned.life();
+		turned = turned.living(life.day(hold.life().step(), life.drink(), life.food(), life.herd()).built(hold.life().built()));
 		put(level, turned);
 		return turned;
 	}
@@ -382,17 +506,33 @@ public final class WrothHolds {
 			return;
 		}
 		ABOUT.values().removeIf(Entity::isRemoved);
+		going(level, now);
+		WrothBlood.tick(level, now);
 		long time = level.getGameTime();
 		if (now % 40 == 0) {
 			AGAINST.values().removeIf(till -> till < time);
-			for (Hold hold : all(level)) {
-				mind(level, hold, time);
+			if (!level.players().isEmpty()) {
+				pitched(level, time);
+			}
+			for (BlockPos at : all(level).stream().map(Hold::at).toList()) {
+				// (one before it may have sent people there)
+				Hold hold = at(level, at);
+				if (hold != null) {
+					mind(level, hold, time);
+				}
+			}
+		}
+		for (Hold hold : all(level)) {
+			if (nearest(level, hold.at()) < WrothBuilds.NEAR) {
+				WrothBuilds.tick(level, hold);
 			}
 		}
 		for (Map.Entry<String, PathfinderMob> one : List.copyOf(ABOUT.entrySet())) {
 			Hold hold = of(level, one.getKey());
 			if (hold == null) {
-				one.getValue().discard();
+				// (they've had to leave)
+				ABOUT.remove(one.getKey());
+				GOING.put(one.getValue(), now + GOES);
 			} else {
 				think(level, hold, one.getKey(), one.getValue());
 			}
@@ -413,14 +553,14 @@ public final class WrothHolds {
 	private static void mind(ServerLevel level, Hold hold, long time) {
 		Hold was = hold;
 		RandomSource random = level.getRandom();
-		if (hold.crew().size() >= FULL) {
-			hold = hold.came(time);
-		} else if (time - hold.came() > DAY) {
-			List<Member> crew = new ArrayList<>(hold.crew());
-			crew.add(Member.newcomer(random, hold.life()));
-			hold = hold.with(crew).came(time);
-		}
+		hold = lives(level, hold, time);
 		double near = nearest(level, hold.at());
+		if (near < WrothBuilds.NEAR) {
+			hold = settled(level, hold);
+			if (hold.at().getY() != 0) {
+				hold = WrothBlood.mind(level, WrothBuilds.mind(level, hold, time));
+			}
+		}
 		Member ruler = hold.ruler();
 		if (ruler != null && ruler.player()) {
 			ServerPlayer owner = level.getServer().getPlayerList().getPlayer(UUID.fromString(ruler.id()));
@@ -436,7 +576,7 @@ public final class WrothHolds {
 				}
 			}
 		}
-		if (near < OUT) {
+		if (near < OUT && hold.at().getY() != 0) {
 			hold = out(level, hold, random);
 		} else if (near > GONE) {
 			for (Member member : hold.crew()) {
@@ -447,7 +587,157 @@ public final class WrothHolds {
 			}
 		}
 		if (!hold.equals(was)) {
+			if (!hold.at().equals(was.at())) {
+				drop(level, was);
+			}
 			put(level, hold);
+		}
+	}
+
+	private static void drop(ServerLevel level, Hold hold) {
+		level.setAttached(HOLDS, all(level).stream().filter(h -> !h.at().equals(hold.at())).toList());
+	}
+
+	/** The days gone by since {@code hold} was last looked at, lived through. */
+	private static Hold lives(ServerLevel level, Hold hold, long time) {
+		RandomSource random = level.getRandom();
+		if (hold.life().ways().isEmpty()) {
+			// (one from before they had any)
+			Life life = Life.of(hold.life().side(), hold.life().camp(), hold.life().reach(), random, time);
+			hold = hold.living(hold.life().kin().isEmpty() ? life : new Life(life.human(), hold.life().kin(), life.camp(), life.step(), life.drink(), life.food(), life.ways(), time, 0, life.herd(), 0, life.reach(), 0, List.of()));
+		}
+		if (hold.life().lived() > time || time - hold.life().lived() > (CATCHES_UP + 1) * DAY) {
+			hold = hold.living(hold.life().lived(hold.life().lived() > time ? time : time - CATCHES_UP * DAY));
+		}
+		while (time - hold.life().lived() >= DAY) {
+			hold = day(level, hold.living(hold.life().lived(hold.life().lived() + DAY)));
+		}
+		if (hold.life().outcasts() >= OUTCASTS && splits(level, hold, hold.life().outcasts())) {
+			hold = hold.living(hold.life().outcasts(0));
+		}
+		return hold;
+	}
+
+	/** One day more for {@code hold}. */
+	static Hold day(ServerLevel level, Hold hold) {
+		RandomSource random = level.getRandom();
+		int people = hold.people();
+		if (people == 0) {
+			// (only somebody who's theirs already draws anybody back)
+			return hold.crew().isEmpty() ? hold : hold.peopled(1, random);
+		}
+		WrothLife.Day day = WrothLife.day(hold.life(), people, random);
+		Hold after = hold.living(day.life());
+		if (day.people() != people) {
+			after = after.peopled(day.leaving() > 0 && !splits(level, hold, day.leaving()) ? people : day.people(), random);
+		}
+		return after;
+	}
+
+	// ---------------------------------------------------------------- camps
+
+	/** So many of {@code from} go off: into a hold that stands empty, or to pitch a camp. False if there's nowhere left. */
+	private static boolean splits(ServerLevel level, Hold from, int many) {
+		RandomSource random = level.getRandom();
+		for (Hold empty : all(level)) {
+			if (empty.people() == 0 && empty.crew().isEmpty() && !empty.at().equals(from.at()) && Math.hypot(empty.at().getX() - from.at().getX(), empty.at().getZ() - from.at().getZ()) < CAMP_MOST * 2.0) {
+				Life was = empty.life(), life = Life.of(from.life().side(), was.camp(), was.reach(), random, level.getGameTime());
+				put(level, empty.living(life.day(was.step(), life.drink(), life.food(), life.herd()).built(was.built())).peopled(many, random));
+				return true;
+			}
+		}
+		return camp(level, from.at(), from.life(), many) != null;
+	}
+
+	/** A camp of {@code many} of {@code like}'s blood somewhere round {@code about}; null if there's no room for one. */
+	static @Nullable Hold camp(ServerLevel level, BlockPos about, Life like, int many) {
+		List<Hold> all = all(level);
+		RandomSource random = level.getRandom();
+		if (all.stream().filter(h -> h.life().camp()).count() >= CAMPS) {
+			return null;
+		}
+		for (int i = 0; i < 24; i++) {
+			double a = random.nextDouble() * Math.PI * 2.0, r = Mth.lerp(random.nextDouble(), CAMP_LEAST, CAMP_MOST);
+			int x = Mth.floor(about.getX() + Math.cos(a) * r), z = Mth.floor(about.getZ() + Math.sin(a) * r);
+			if (Wroth.stands(level.getServer(), x, z) && all.stream().noneMatch(h -> Math.hypot(h.at().getX() - x, h.at().getZ() - z) < APART + h.life().reach()) && nearest(level, new BlockPos(x, 0, z)) > OUT) {
+				// (how high its ground is, is seen when somebody comes near)
+				Hold camp = Hold.founded(new BlockPos(x, 0, z), random, level.getGameTime(), like.side(), true, CAMP_REACH);
+				Life life = camp.life();
+				camp = camp.living(new Life(life.human(), like.kin().isEmpty() ? life.kin() : like.kin(), true, 0, life.drink(), life.food(), life.ways(), life.lived(), 0, life.herd(), 0, CAMP_REACH, 0, List.of()));
+				camp = camp.with(List.of()).peopled(many, random);
+				put(level, camp);
+				return camp;
+			}
+		}
+		return null;
+	}
+
+	/** The camps that are there before anybody comes, of both sides. */
+	private static void pitched(ServerLevel level, long time) {
+		if (level.getAttachedOrElse(PITCHED, false)) {
+			return;
+		}
+		level.setAttached(PITCHED, true);
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < FIRST_CAMPS; i++) {
+			WrothSides.Side side = i % 2 == 0 ? WrothSides.Side.HUMAN : WrothSides.Side.OTHER;
+			Hold camp = camp(level, level.players().getFirst().blockPosition(), new Life(side == WrothSides.Side.HUMAN, "", true, 0, 0.0F, 0.0F, List.of(), time, 0, 0, 0, CAMP_REACH, 0, List.of()), BAND);
+			if (camp != null) {
+				// (they've been there a while)
+				for (int day = random.nextInt(12); day > 0; day--) {
+					camp = day(level, camp);
+				}
+				put(level, camp);
+			}
+		}
+	}
+
+	/** A camp whose ground is there to be seen now: on the levellest bit of it. */
+	private static Hold settled(ServerLevel level, Hold hold) {
+		if (hold.at().getY() != 0) {
+			return hold;
+		}
+		for (int i = 0; i < 30; i++) {
+			double a = i * 2.4, r = i * 1.3;
+			BlockPos near = hold.at().offset(Mth.floor(Math.cos(a) * r), 0, Mth.floor(Math.sin(a) * r));
+			BlockPos spot = WrothBuilds.spot(level, near, new int[] {5, 5}, 0);
+			if (spot != null) {
+				return hold.moved(spot);
+			}
+		}
+		int y = WrothBuilds.ground(level, hold.at().getX(), hold.at().getZ());
+		return y == Integer.MIN_VALUE || y == 0 ? hold : hold.moved(hold.at().atY(y));
+	}
+
+	/** {@code loser} has had enough of the fight over the ladder: {@code winner} has their place, and they walk off with nothing. */
+	private static void yields(ServerLevel level, PathfinderMob mob, String loser, String winner) {
+		Hold hold = of(level, loser);
+		if (hold == null || hold.rung(winner) < 0) {
+			return;
+		}
+		SETTLING.remove(loser);
+		SETTLING.remove(winner);
+		ABOUT.remove(loser);
+		GOING.put(mob, level.getServer().getTickCount() + GOES);
+		mob.setTarget(null);
+		int rung = hold.rung(loser), by = hold.rung(winner);
+		hold = by > rung ? hold.beaten(loser, hold.crew().get(by)) : hold.without(loser);
+		put(level, hold.living(hold.life().outcasts(hold.life().outcasts() + 1)));
+		WrothTalk.say(mob, "leaves");
+	}
+
+	/** Those who've lost their place walk off, and are gone once nobody's near to see. */
+	private static void going(ServerLevel level, int now) {
+		for (Map.Entry<PathfinderMob, Integer> one : List.copyOf(GOING.entrySet())) {
+			PathfinderMob mob = one.getKey();
+			if (mob.isRemoved() || now > one.getValue() && nearest(level, mob.blockPosition()) > 24.0 || now > one.getValue() + GOES) {
+				mob.discard();
+				GOING.remove(mob);
+			} else if (mob.getNavigation().isDone()) {
+				double a = Math.floorMod(mob.getId() * 37, 360) * Mth.DEG_TO_RAD;
+				int x = Mth.floor(mob.getX() + Math.cos(a) * 14.0), z = Mth.floor(mob.getZ() + Math.sin(a) * 14.0);
+				mob.getNavigation().moveTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0.7);
+			}
 		}
 	}
 
@@ -459,7 +749,10 @@ public final class WrothHolds {
 			if (member.player() || ABOUT.containsKey(member.id()) || AWAY_WITH.contains(member.id())) {
 				continue;
 			}
-			double a = random.nextDouble() * Math.PI * 2.0, r = i == 0 ? NEAR : Mth.lerp(random.nextDouble(), NEAR, FAR);
+			if (ABOUT.size() >= WrothLife.BODIES) {
+				break;
+			}
+			double a = random.nextDouble() * Math.PI * 2.0, r = i == 0 ? NEAR : Mth.lerp(random.nextDouble(), NEAR, roams(hold));
 			int x = Mth.floor(hold.at().getX() + Math.cos(a) * r), z = Mth.floor(hold.at().getZ() + Math.sin(a) * r);
 			if (!level.hasChunk(x >> 4, z >> 4)) {
 				continue;
@@ -479,6 +772,11 @@ public final class WrothHolds {
 			ABOUT.put(member.id(), mob);
 		}
 		return crew.equals(hold.crew()) ? hold : hold.with(crew);
+	}
+
+	/** How far from its middle they go about (blocks). */
+	private static double roams(Hold hold) {
+		return Math.max(12.0, hold.life().reach() - 6.0);
 	}
 
 	static @Nullable PathfinderMob body(ServerLevel level, Member member, WrothSides.Side side, int rung, int of, Vec3 at, float yaw) {
@@ -518,6 +816,7 @@ public final class WrothHolds {
 		int rung = hold.rung(id);
 		LivingEntity foe = foe(level, hold, id, mob);
 		if (foe != null) {
+			WrothChores.drop(mob);
 			float up = up(rung, hold.crew().size());
 			ZFighterPatrol.brawl(level, mob, foe, rung == 0 ? RULER_BLOW : Mth.lerp(up, LEAST_BLOW, MOST_BLOW), Math.round(up * 4.0F));
 			return;
@@ -533,8 +832,11 @@ public final class WrothHolds {
 				return;
 			}
 		}
+		if (rung > 0 && WrothChores.tick(level, hold, mob)) {
+			return;
+		}
 		if (mob.getNavigation().isDone() && level.getRandom().nextInt(24) == 0) {
-			double a = level.getRandom().nextDouble() * Math.PI * 2.0, r = level.getRandom().nextDouble() * FAR;
+			double a = level.getRandom().nextDouble() * Math.PI * 2.0, r = level.getRandom().nextDouble() * roams(hold);
 			int x = Mth.floor(hold.at().getX() + Math.cos(a) * r), z = Mth.floor(hold.at().getZ() + Math.sin(a) * r);
 			mob.getNavigation().moveTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0.6);
 		}
@@ -567,7 +869,7 @@ public final class WrothHolds {
 	/** Whether {@code hold}'s crew goes for {@code other}: anyone of another side, any stranger, and one of its own side it's turned on. */
 	private static boolean goes(ServerLevel level, Hold hold, LivingEntity other) {
 		if (other instanceof Player player) {
-			if (player.isCreative() || player.isSpectator()) {
+			if (player.isCreative() || player.isSpectator() || WrothBlood.captive(player)) {
 				return false;
 			}
 			int rung = hold.rung(player.getStringUUID());

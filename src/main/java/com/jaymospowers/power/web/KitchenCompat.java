@@ -50,6 +50,36 @@ public final class KitchenCompat {
 		return 1.0F;
 	}
 
+	/** Kitchen's methods looked up by {@link #newer}, by class and name (empty: this Kitchen hasn't got it). */
+	private static final java.util.Map<String, java.util.Optional<java.lang.reflect.Method>> NEWER = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** Calls a public method of Kitchen's that the jar we're built against may not have yet; {@code otherwise} without it. */
+	private static @Nullable Object newer(String cls, String method, Class<?>[] types, @Nullable Object on, Object otherwise, Object... args) {
+		java.util.Optional<java.lang.reflect.Method> m = !LOADED ? java.util.Optional.empty() : NEWER.computeIfAbsent(cls + "#" + method, key -> {
+			try {
+				return java.util.Optional.of(Class.forName("com.jaymoskitchen." + cls).getMethod(method, types));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				return java.util.Optional.empty();
+			}
+		});
+		try {
+			return m.isEmpty() ? otherwise : m.get().invoke(on, args);
+		} catch (ReflectiveOperationException e) {
+			return otherwise;
+		}
+	}
+
+	/** Kitchen's {@code Hanging.canHang}: whether {@code corpse} is one that can be hung on a hook and bled. */
+	public static boolean canHang(com.jaymoskitchen.corpse.CorpseEntity corpse) {
+		return Boolean.TRUE.equals(newer("corpse.Hanging", "canHang", new Class<?>[] {com.jaymoskitchen.corpse.CorpseEntity.class}, null, false, corpse));
+	}
+
+	/** Kitchen's {@code Hanging.drain}: {@code corpse} hung on the hook at {@code hook} and its throat opened, by nobody's hand but a mob's. */
+	public static boolean drain(net.minecraft.server.level.ServerLevel level, com.jaymoskitchen.corpse.CorpseEntity corpse, net.minecraft.core.BlockPos hook) {
+		return Boolean.TRUE.equals(newer("corpse.Hanging", "drain", new Class<?>[] {net.minecraft.server.level.ServerLevel.class,
+			com.jaymoskitchen.corpse.CorpseEntity.class, net.minecraft.core.BlockPos.class}, null, false, level, corpse, hook));
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle bodyTop;
 	private static boolean bodyTopLooked;
 

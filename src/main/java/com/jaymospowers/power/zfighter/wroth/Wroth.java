@@ -75,6 +75,7 @@ public final class Wroth {
 		ServerChunkEvents.CHUNK_LOAD.register(WrothLand::onLoad);
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
 		WrothHolds.init();
+		WrothBlood.init();
 		WrothUrge.init();
 		WrothTwin.init();
 		WrothWorlds.init();
@@ -137,6 +138,11 @@ public final class Wroth {
 
 	private static void loaded(Entity entity, ServerLevel level) {
 		if (level.dimension() != LEVEL || entity.entityTags().contains(DEFENDER)) {
+			return;
+		}
+		if (WrothBlood.stale(entity)) {
+			// (a hold's beast or captive from when the world was last saved: put out again the same way)
+			STALE.add(entity);
 			return;
 		}
 		if (entity.entityTags().contains(FOLK)) {
