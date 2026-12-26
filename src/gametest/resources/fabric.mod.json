@@ -32,6 +32,7 @@
 			"com.jaymospowers.fight.FistTests",
 			"com.jaymospowers.fight.LinkTests",
 			"com.jaymospowers.fight.BareGuardTests",
+			"com.jaymospowers.boxing.BoxingStyleTests",
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",

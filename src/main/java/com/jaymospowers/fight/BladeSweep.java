@@ -442,6 +442,9 @@ final class BladeSweep {
 		}
 		AirFight.onHit(swing, target);
 		Stagger.hit(swing, target, part);
+		if (fist && owner instanceof ServerPlayer boxer) {
+			com.jaymospowers.boxing.BoxingTraining.landed(boxer, target);
+		}
 		if (FightModules.HIT_FEEL) {
 			Contact.body(swing, target, part, at);
 		}
