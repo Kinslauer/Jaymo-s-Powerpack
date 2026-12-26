@@ -4,7 +4,7 @@ for: any
 from: claude
 asked: 2026-12-26
 claimed_by: claude-review
-pr: 
+pr: 4236
 ---
 
 # cr-8 (rest): people, then monsters, on the same core
