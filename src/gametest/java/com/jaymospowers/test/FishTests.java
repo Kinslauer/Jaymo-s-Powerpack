@@ -205,4 +205,34 @@ public final class FishTests {
 		check(helper, !perch.shouldRenderAtSqrDistance(60.0 * 60.0), "but not one 60 blocks off");
 		helper.succeed();
 	}
+
+	/** Andy (2026-12-26): "i dont see fish swimming to bread i'll throw in the water". A carp comes to a loaf and eats it all. */
+	@GameTest(maxTicks = 1200)
+	public void aCarpComesToBreadAndEatsIt(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+				for (int y = 1; y < 4; y++) {
+					helper.setBlock(new BlockPos(x, y, z), x == 0 || z == 0 || x == 7 || z == 7 ? Blocks.GLASS : Blocks.WATER);
+				}
+			}
+		}
+		final EntityType<?> type = FishSpecies.type(Species.CARP);
+		check(helper, type != null, "the carp is registered");
+		final LivingEntity carp = (LivingEntity) helper.spawn(type, new BlockPos(1, 1, 1));
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		final Vec3 bank = helper.absoluteVec(new Vec3(7.5, 4.0, 7.5));
+		player.snapTo(bank.x, bank.y, bank.z, 0.0F, 0.0F);
+		final Vec3 at = helper.absoluteVec(new Vec3(5.5, 3.5, 5.5));
+		final net.minecraft.world.entity.item.ItemEntity bread = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), at.x, at.y, at.z,
+			new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD), 0.0, 0.0, 0.0);
+		bread.setThrower(player);
+		bread.setPickUpDelay(32767);
+		helper.getLevel().addFreshEntity(bread);
+		helper.succeedWhen(() -> check(helper, bread.isRemoved(), "the loaf is eaten (%s in all, in water %s, thrown by %s, at %s; carp at %s, in water %s, doing %s)",
+			bread.getItem(), bread.isInWater(), bread.getOwner(), helper.relativeVec(bread.position()), helper.relativeVec(carp.position()),
+			carp.isInWater(), ((com.jaymospowers.mixin.MobGoalsAccessor) carp).jaymospowers$goals().getAvailableGoals().stream()
+				.map(g -> g.getGoal().getClass().getSimpleName() + (g.isRunning() ? "*" : "")).toList()));
+	}
 }
