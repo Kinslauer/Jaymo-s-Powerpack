@@ -182,7 +182,9 @@
 		"NanRotationDiagnosticMixin",
 		"PenguinSwimPitchMixin",
 		"EntityTypeIndexMixin",
-		"SelectorTypeScanMixin"
+		"SelectorTypeScanMixin",
+		"VariantNbtPredicateMixin",
+		"VariantEntityNbtPredicateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
