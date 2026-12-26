@@ -8,7 +8,8 @@
 		"FishingHookAccess",
 		"FishingRodItemMixin",
 		"BiomeFreezeMixin",
-		"FishSeenFarMixin"
+		"FishSeenFarMixin",
+		"AvoidGoalAccess"
 	],
 	"injectors": {
 		"defaultRequire": 1

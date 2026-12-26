@@ -1,0 +1,42 @@
+{
+  "values": [
+    "minecraft:bread",
+    "minecraft:cookie",
+    "minecraft:wheat_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:torchflower_seeds",
+    {
+      "id": "#c:seeds",
+      "required": false
+    },
+    {
+      "id": "#c:foods/bread",
+      "required": false
+    },
+    "jaymospowers:dough_bait",
+    "jaymospowers:boilie",
+    "jaymospowers:groundbait",
+    {
+      "id": "jaymoskitchen:dough",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:corn",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:rice",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:fish_bait",
+      "required": false
+    },
+    {
+      "id": "#jaymoskitchen:cooking/bread",
+      "required": false
+    }
+  ]
+}
