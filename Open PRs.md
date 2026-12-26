@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-26 18:21
+updated: 2026-12-26 18:27
 ---
 # Open PRs
 
-2 open, as of 2026-12-26 18:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-26 18:27. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4258](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4258) Boxing styles: their own strings, evades that really move the body, and counters
@@ -13,5 +13,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#4259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4259) Show Chrono outrunning the camera and add a solo wormhole to the Wroth
 - **Branch:** `codex/chrono-rush-wroth` · **Updated:** 2026-12-26 (today)
-- **Checks:** ⏳ 4 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
