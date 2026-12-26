@@ -93,6 +93,11 @@ public final class BareGuardTests {
 					table.append(' ').append(theirs).append(' ');
 					for (Move move : theirs.moves) {
 						int got = bout(helper, a, b, theirs, move, LINES[g], AIMS[h]);
+						if (got == 1 && (Dismember.missing(b) != 0 || b.getHealth() == b.getMaxHealth())) {
+							// (a blow took a part off, or felled them: the next is thrown at someone whole)
+							gone(helper, b);
+							b = boxer(helper);
+						}
 						tally[g][h][got]++;
 						table.append("#x.".charAt(got));
 					}
