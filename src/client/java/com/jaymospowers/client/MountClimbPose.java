@@ -130,6 +130,7 @@ public final class MountClimbPose {
 				WAITING.remove(p.player());
 				if (Kind.of(p.kind()) == Kind.OFF_LEAP && player == Minecraft.getInstance().player) {
 					// the server threw the roll at the end of this leap: draw that one, not an old roll of ours
+					com.jaymospowers.client.fight.DodgeClient.forgetRoll();
 				}
 				CLIMBS.put(p.player(), new Climb(Kind.of(p.kind()), p.mount(), Math.max(1, p.ticks()), player.position(), bodyYaw(player)));
 			}

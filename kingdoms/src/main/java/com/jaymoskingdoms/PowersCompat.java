@@ -9006,21 +9006,21 @@ public final class PowersCompat {
 	private static java.lang.invoke.@Nullable MethodHandle dodgingOf;
 	private static boolean lookedForDodging;
 
-	/** Whether {@code player} is in the first ticks of a dodge (Powers' {@code Dodge.evading}); false without Powers. */
+	/** Whether {@code player} is being carried along by a dodge (Powers' {@code Dodge.moving}); false without Powers. */
 	public static boolean dodging(net.minecraft.server.level.ServerPlayer player) {
 		if (!lookedForDodging) {
 			lookedForDodging = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
-					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Dodge"),
-						"evading", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
+					dodgingOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fight.Dodge"),
+						"moving", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no dodge", e);
 				}
 			}
 		}
 		try {
-			return dodgingOf != null && (boolean) dodgingOf.invoke(player);
+			return dodgingOf != null && (boolean) dodgingOf.invoke((LivingEntity) player);
 		} catch (Throwable e) {
 			return false;
 		}

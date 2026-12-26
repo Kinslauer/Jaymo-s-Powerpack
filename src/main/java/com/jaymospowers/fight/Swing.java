@@ -166,7 +166,7 @@ public final class Swing {
 		this.sounded = false;
 		this.landed = false;
 		this.recoil = false;
-		this.bonus = Guard.riposte(this.owner);
+		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
 		this.struck.clear();
 		this.last = null;
 		send();
@@ -191,6 +191,31 @@ public final class Swing {
 		this.weapon = ItemStack.EMPTY;
 		pace(1.0);
 		send();
+	}
+
+	/**
+	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, and late in the recovery (as late
+	 * as a new first stroke may cut it, {@link #CANCEL_RECOVERY}). Never while the blade is live, in the follow-through or
+	 * early in the recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
+	 * drops the guard too ({@link Guard#drop}).
+	 */
+	static boolean yields(LivingEntity owner) {
+		Swing swing = LIVE.get(owner);
+		return swing == null || swing.state == State.IDLE || swing.move == null
+			|| yields(swing.state == State.RECOVERY, swing.move, owner.tickCount - swing.start);
+	}
+
+	/** The same rule for a stroke of {@code move} known to be {@code elapsed} ticks in (either side). */
+	public static boolean yields(boolean recovering, Move move, int elapsed) {
+		return recovering ? move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, move.recovery() * 3 / 5) : elapsed < move.liveFrom();
+	}
+
+	/** {@code owner}'s stroke ends here, for a dodge. */
+	static void cut(LivingEntity owner) {
+		Swing swing = LIVE.get(owner);
+		if (swing != null && swing.state != State.IDLE) {
+			swing.stop();
+		}
 	}
 
 	static void tickAll(MinecraftServer server) {
