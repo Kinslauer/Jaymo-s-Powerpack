@@ -7,7 +7,7 @@
     },
     {
       "when": {
-        "laid": "keel",
+        "laid": "keel|dart_keel|mule_keel",
         "mended": "false"
       },
       "apply": {
@@ -16,7 +16,7 @@
     },
     {
       "when": {
-        "laid": "keel",
+        "laid": "keel|dart_keel|mule_keel",
         "mended": "true"
       },
       "apply": {

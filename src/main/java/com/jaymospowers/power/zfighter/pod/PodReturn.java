@@ -42,7 +42,7 @@ public final class PodReturn {
 	/** How many return stages {@code player} has packed: in the hold of {@code pod} (when it has one) and in their pack. */
 	public static int packed(ServerPlayer player, PodEntity pod) {
 		int count = 0;
-		if (PodModules.has(pod, PodModules.Kind.HOLD)) {
+		if (pod.holdRows() > 0) {
 			count += countIn(pod.holdContainer());
 		}
 		Inventory inventory = player.getInventory();
@@ -66,7 +66,7 @@ public final class PodReturn {
 
 	/** Spends one return stage, the hold's first; false when there is none. */
 	public static boolean spend(ServerPlayer player, PodEntity pod) {
-		if (PodModules.has(pod, PodModules.Kind.HOLD) && spendFrom(pod.holdContainer())) {
+		if (pod.holdRows() > 0 && spendFrom(pod.holdContainer())) {
 			return true;
 		}
 		Inventory inventory = player.getInventory();

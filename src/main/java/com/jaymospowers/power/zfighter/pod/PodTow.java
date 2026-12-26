@@ -34,7 +34,7 @@ public final class PodTow {
 	public static final double SLOW = 0.8;
 
 	/** A towed pod's record: what the pod that lands is made from, and who rides home with it. */
-	public record Towed(PodEntity.Extras extras, int filled, int damaged, boolean finished, int grade, boolean lens, int fuelGrade, float yaw, @Nullable UUID owner,
+	public record Towed(PodEntity.Extras extras, int filled, int damaged, boolean finished, int grade, boolean lens, int fuelGrade, int fuel, float yaw, @Nullable UUID owner,
 		@Nullable UUID rider) {
 	}
 
@@ -42,6 +42,11 @@ public final class PodTow {
 	private static final Map<UUID, UUID> HOOKED = new HashMap<>();
 
 	private PodTow() {
+	}
+
+	/** Whether {@code pod} can take another away: with a tow line fitted, or a Mule with its cradle. */
+	static boolean tows(PodEntity pod) {
+		return pod.hull().hauls || PodModules.has(pod, PodModules.Kind.TOW_LINE);
 	}
 
 	/** Whether {@code pod} crashed and waits for a tow. */
@@ -78,19 +83,25 @@ public final class PodTow {
 		return null;
 	}
 
-	/** {@code player} sneaking at {@code crashed} with an empty hand: makes the line of their nearest towing pod fast to it. False if it is not a crashed pod at all. */
+	/** {@code player} sneaking at {@code crashed} with an empty hand: makes the line of their nearest towing pod fast to it. A Mule takes a sound pod or a Dart too, lashed on its back. False if it is neither. */
 	static boolean hook(ServerPlayer player, PodEntity crashed) {
-		if (!crashed(crashed)) {
+		boolean wreck = crashed(crashed);
+		if (!wreck && (crashed.hull() == ShipHull.MULE || crashed.getUUID().equals(HOOKED.get(player.getUUID())))) {
+			// (a sound ship already lashed on is cast off, and climbed into as ever)
+			HOOKED.remove(player.getUUID());
 			return false;
 		}
 		PodEntity own = null;
 		double best = HOOK_RANGE * HOOK_RANGE;
 		for (PodEntity pod : player.level().getEntitiesOfClass(PodEntity.class, player.getBoundingBox().inflate(HOOK_RANGE))) {
 			double d = pod.distanceToSqr(player);
-			if (pod != crashed && !pod.locked() && !crashed(pod) && PodModules.has(pod, PodModules.Kind.TOW_LINE) && d < best) {
+			if (pod != crashed && !pod.locked() && !crashed(pod) && tows(pod) && (wreck || pod.hull().hauls) && d < best) {
 				best = d;
 				own = pod;
 			}
+		}
+		if (own == null && !wreck) {
+			return false;
 		}
 		if (own == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.pod.tow_no_line").withStyle(ChatFormatting.GRAY));
@@ -101,7 +112,7 @@ public final class PodTow {
 		Vec3 mid = own.position().add(crashed.position()).scale(0.5).add(0.0, 1.0, 0.0);
 		MagicFx.stroke(level, own.position().add(0.0, 1.0, 0.0), crashed.position().add(0.0, 1.0, 0.0), 0.1F, MagicFx.CRACKLE_COLOR);
 		level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 1.0F);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.pod.tow_fast").withStyle(ChatFormatting.GOLD));
+		player.sendOverlayMessage(Component.translatable(own.hull().hauls ? "message.jaymospowers.pod.tow_lashed" : "message.jaymospowers.pod.tow_fast").withStyle(ChatFormatting.GOLD));
 		return true;
 	}
 
@@ -112,7 +123,7 @@ public final class PodTow {
 			return null;
 		}
 		Entity found = player.level().getEntity(id);
-		if (found instanceof PodEntity pod && pod.isAlive() && crashed(pod) && PodModules.has(own, PodModules.Kind.TOW_LINE) && pod.distanceTo(own) <= TOW_RANGE) {
+		if (found instanceof PodEntity pod && pod.isAlive() && pod != own && tows(own) && (crashed(pod) || own.hull().hauls) && pod.distanceTo(own) <= TOW_RANGE) {
 			return pod;
 		}
 		HOOKED.remove(player.getUUID());
@@ -134,14 +145,14 @@ public final class PodTow {
 				rider = owner;
 			}
 		}
-		Towed record = new Towed(towed.extras(), towed.filled(), towed.damagedMask(), towed.finished(), towed.grade(), towed.lens(), towed.fuelGrade(), towed.getYRot(), owner,
+		Towed record = new Towed(towed.extras(), towed.filled(), towed.damagedMask(), towed.finished(), towed.grade(), towed.lens(), towed.fuelGrade(), crashed(towed) ? 0 : towed.fuel(), towed.getYRot(), owner,
 			rider);
 		HOOKED.remove(player.getUUID());
 		towed.discard();
 		return record;
 	}
 
-	/** The towed pod stands at {@code feet} in {@code level}, empty of fuel and no longer crashed; its pilot, if they came, comes down beside it. */
+	/** The towed pod stands at {@code feet} in {@code level}, no longer crashed (a wreck's tank empty); its pilot, if they came, comes down beside it. */
 	public static PodEntity land(ServerLevel level, Vec3 feet, Towed towed) {
 		PodEntity pod = PodEntity.spawn(level, feet, false, 0);
 		pod.setFuelGrade(towed.fuelGrade());
@@ -150,7 +161,7 @@ public final class PodTow {
 		pod.setGrade(towed.grade());
 		pod.setLens(towed.lens());
 		pod.applyExtras(towed.extras());
-		pod.setFuel(0);
+		pod.setFuel(towed.fuel());
 		pod.setYRot(towed.yaw());
 		if (towed.rider() != null) {
 			ServerPlayer friend = level.getServer().getPlayerList().getPlayer(towed.rider());

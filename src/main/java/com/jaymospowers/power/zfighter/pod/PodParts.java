@@ -88,6 +88,8 @@ public final class PodParts {
 	public static final IntegerProperty FORGED = IntegerProperty.create("forged", 0, Grade.values().length);
 	/** How many module sockets a keel has. */
 	public static final IntegerProperty SOCKETS = IntegerProperty.create("sockets", PodModules.FEWEST_SOCKETS, PodModules.MOST_SOCKETS);
+	/** What a keel makes ({@link ShipHull}, by number): the pod, the Dart or the Mule. */
+	public static final IntegerProperty HULL = IntegerProperty.create("hull", 0, ShipHull.values().length - 1);
 	/** The research that teaches the canopy's infusion. */
 	public static final String CANOPY_RESEARCH = "pod_canopy";
 
@@ -131,6 +133,8 @@ public final class PodParts {
 			for (PodPart part : PodPart.ORDER) {
 				output.accept(BLOCKS.get(part));
 			}
+			output.accept(keelOf(ShipHull.DART, false, PodModules.FEWEST_SOCKETS));
+			output.accept(keelOf(ShipHull.MULE, false, PodModules.FEWEST_SOCKETS));
 		});
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!(entity instanceof PodEntity pod) || player.isSpectator() || !player.getItemInHand(hand).is(HAMMERS)) {
@@ -216,6 +220,30 @@ public final class PodParts {
 			stack.set(DataComponents.BLOCK_STATE, props);
 		}
 		return stack;
+	}
+
+	/** The keel of a {@code hull} as an item, as it is found. */
+	public static ItemStack keelOf(ShipHull hull, boolean damaged, int sockets) {
+		return keel(stackOf(PodPart.KEEL, damaged, 0, 0, sockets), hull);
+	}
+
+	private static ItemStack keel(ItemStack stack, ShipHull hull) {
+		if (hull != ShipHull.POD) {
+			stack.set(DataComponents.BLOCK_STATE, stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).with(HULL, hull.ordinal()));
+		}
+		return stack;
+	}
+
+	/** A piece shot off {@code ship}, bent, on the ground some way from it. */
+	public static void fallen(ServerLevel level, PodEntity ship, PodPart part) {
+		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+		drop(level, ship.position().add(Math.cos(angle) * 4.0, 1.5, Math.sin(angle) * 4.0), stackOf(part, true, 0, 0, 0));
+	}
+
+	/** What keel {@code stack} makes. */
+	public static ShipHull hullOf(ItemStack stack) {
+		Integer hull = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(HULL);
+		return hull == null ? ShipHull.POD : ShipHull.of(hull);
 	}
 
 	/** The block of a part as the pod gives it up: worn or sound, a keel with its grade. */
@@ -324,7 +352,7 @@ public final class PodParts {
 			carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.salvage.full").withStyle(ChatFormatting.GRAY));
 			return Attach.REFUSED;
 		}
-		SalvageRack.lay(level, hit.getBlockPos(), rack, part);
+		SalvageRack.lay(level, hit.getBlockPos(), rack, part, part == PodPart.KEEL ? ShipHull.of(CarryBlock.stateOf(carried).getValue(HULL)) : ShipHull.POD);
 		carried.discard();
 		carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.salvage.laid", nameOf(part)).withStyle(ChatFormatting.GRAY));
 		return Attach.DONE;
@@ -358,6 +386,7 @@ public final class PodParts {
 		int grade = pod.grade();
 		int forged = bit == 0 ? 0 : pod.forgedAt(bit);
 		int sockets = pod.sockets();
+		ShipHull hull = pod.hull();
 		PodPart part = bit == 0 ? null : pod.detach(bit, wasDamaged);
 		if (part == null) {
 			if (bit == 0) {
@@ -371,12 +400,14 @@ public final class PodParts {
 			boolean keel = part == PodPart.KEEL;
 			settingKeel = keel;
 			try {
-				level.setBlock(spot, stateOf(part, wasDamaged[0], grade, forged, sockets), Block.UPDATE_ALL);
+				BlockState off = stateOf(part, wasDamaged[0], grade, forged, sockets);
+				level.setBlock(spot, keel ? off.setValue(HULL, hull.ordinal()) : off, Block.UPDATE_ALL);
 			} finally {
 				settingKeel = false;
 			}
 		} else {
-			drop(level, at, stackOf(part, wasDamaged[0], grade, forged, sockets));
+			ItemStack off = stackOf(part, wasDamaged[0], grade, forged, sockets);
+			drop(level, at, part == PodPart.KEEL ? keel(off, hull) : off);
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, wasDamaged[0] ? 1.3F : 1.0F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 0.5F, 1.2F);
@@ -402,15 +433,16 @@ public final class PodParts {
 		level.addFreshEntity(item);
 	}
 
-	/** The nearest free, standable spot to {@code near} in a ring one to two blocks out from the pod's feet, or null. */
-	private static @Nullable BlockPos freeSpot(ServerLevel level, PodEntity pod, ServerPlayer near) {
+	/** The nearest free, standable spot to {@code near} in a ring just out from the pod's feet, or null. */
+	static @Nullable BlockPos freeSpot(ServerLevel level, PodEntity pod, ServerPlayer near) {
+		int from = pod.hull() == ShipHull.POD ? 2 : 3;
 		BlockPos centre = pod.blockPosition();
 		BlockPos best = null;
 		double bestDistance = Double.MAX_VALUE;
-		for (int dx = -3; dx <= 3; dx++) {
-			for (int dz = -3; dz <= 3; dz++) {
+		for (int dx = -from - 1; dx <= from + 1; dx++) {
+			for (int dz = -from - 1; dz <= from + 1; dz++) {
 				int ring = Math.max(Math.abs(dx), Math.abs(dz));
-				if (ring < 2) {
+				if (ring < from) {
 					continue;
 				}
 				for (int dy = -1; dy <= 1; dy++) {
@@ -471,12 +503,23 @@ public final class PodParts {
 			super(block, properties);
 		}
 
+		/** A Dart's or a Mule's keel by its own name. */
+		@Override
+		public Component getName(ItemStack stack) {
+			ShipHull hull = hullOf(stack);
+			return hull == ShipHull.POD ? super.getName(stack) : Component.translatable("block.jaymospowers.pod_keel." + hull.key);
+		}
+
 		@Override
 		@SuppressWarnings("deprecation")
 		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 			BlockItemStateProperties props = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
 			if (Boolean.TRUE.equals(props.get(DAMAGED))) {
 				builder.accept(Component.translatable("tooltip.jaymospowers.pod.worn").withStyle(ChatFormatting.GRAY));
+			}
+			ShipHull hull = hullOf(stack);
+			if (hull != ShipHull.POD) {
+				builder.accept(Component.translatable("tooltip.jaymospowers.pod.keel." + hull.key).withStyle(ChatFormatting.GRAY));
 			}
 			Integer grade = props.get(GRADE);
 			if (grade != null && grade > 0) {
@@ -514,13 +557,13 @@ public final class PodParts {
 	private static final class KeelBlock extends PartBlock {
 		KeelBlock(BlockBehaviour.Properties properties, VoxelShape shape) {
 			super(properties, shape);
-			registerDefaultState(defaultBlockState().setValue(GRADE, 0).setValue(SOCKETS, PodModules.FEWEST_SOCKETS));
+			registerDefaultState(defaultBlockState().setValue(GRADE, 0).setValue(SOCKETS, PodModules.FEWEST_SOCKETS).setValue(HULL, 0));
 		}
 
 		@Override
 		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 			super.createBlockStateDefinition(builder);
-			builder.add(GRADE, SOCKETS);
+			builder.add(GRADE, SOCKETS, HULL);
 		}
 
 		@Override
@@ -530,6 +573,7 @@ public final class PodParts {
 			}
 			PodEntity pod = new PodEntity(PodEntity.TYPE, server);
 			pod.setPos(Vec3.atBottomCenterOf(pos));
+			pod.setHull(ShipHull.of(state.getValue(HULL)));
 			pod.attach(PodPart.KEEL, false, state.getValue(FORGED));
 			pod.setGrade(state.getValue(GRADE));
 			pod.setSockets(state.getValue(SOCKETS));

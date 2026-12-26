@@ -22,6 +22,8 @@ public final class PodLoot {
 	// ---- tuning ----
 	/** The odds a stripped derelict gives its keel (the others always give plates and a tank). */
 	static final float KEEL_CHANCE = 0.4F;
+	/** How many of those keels are a Dart's. (An old hauler's is a Mule's; the raiders keep a sound Dart's in their hoard.) */
+	static final float DART_CHANCE = 0.35F;
 	/** A stripped derelict's plates (how many), and the share of its parts that are worn. */
 	static final int PLATES_MIN = 1, PLATES_MAX = 3;
 	static final float WORN_SHARE = 0.6F;
@@ -77,7 +79,7 @@ public final class PodLoot {
 	/** A derelict pod stripped: its keel (sometimes), plates and its tank, mostly worn. */
 	static void strip(ServerPlayer player, RandomSource random) {
 		if (random.nextFloat() < KEEL_CHANCE) {
-			give(player, PodParts.stackOf(PodPart.KEEL, true, 0, 0, PodWrecks.WRECK_SOCKETS));
+			give(player, PodParts.keelOf(random.nextFloat() < DART_CHANCE ? ShipHull.DART : ShipHull.POD, true, PodWrecks.WRECK_SOCKETS));
 		}
 		int plates = PLATES_MIN + random.nextInt(PLATES_MAX - PLATES_MIN + 1);
 		for (int i = 0; i < plates; i++) {
@@ -94,7 +96,7 @@ public final class PodLoot {
 
 	/** An old hulk stripped: a keel for certain, plates and tanks, its engine's fuel and what was left in its hold. */
 	static void hulk(ServerPlayer player, RandomSource random) {
-		give(player, PodParts.stackOf(PodPart.KEEL, true, 0, 0, PodWrecks.WRECK_SOCKETS));
+		give(player, PodParts.keelOf(ShipHull.MULE, true, PodWrecks.WRECK_SOCKETS));
 		for (int i = 0; i < HULK_PLATES; i++) {
 			give(player, PodParts.itemOf(PodPart.PLATE, random.nextFloat() < WORN_SHARE));
 		}
@@ -106,6 +108,7 @@ public final class PodLoot {
 
 	/** The raiders' hoard, off everyone they've robbed. */
 	static void hoard(ServerPlayer player, RandomSource random) {
+		give(player, PodParts.keelOf(ShipHull.DART, false, PodWrecks.WRECK_SOCKETS));
 		give(player, new ItemStack(Items.EMERALD, 16 + random.nextInt(17)));
 		give(player, new ItemStack(Items.GOLD_INGOT, 8 + random.nextInt(9)));
 		give(player, new ItemStack(Items.DIAMOND, 2 + random.nextInt(4)));

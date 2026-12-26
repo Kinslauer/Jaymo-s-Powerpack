@@ -31,6 +31,22 @@
       "apply": {
         "model": "jaymospowers:block/pod_keel_g3"
       }
+    },
+    {
+      "when": {
+        "hull": "1"
+      },
+      "apply": {
+        "model": "jaymospowers:block/pod_keel_dart"
+      }
+    },
+    {
+      "when": {
+        "hull": "2"
+      },
+      "apply": {
+        "model": "jaymospowers:block/pod_keel_mule"
+      }
     }
   ]
 }
