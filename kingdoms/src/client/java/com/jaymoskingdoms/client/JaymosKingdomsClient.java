@@ -581,6 +581,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.6.12: storm clouds, tornado funnels and the rain under a storm
 		com.jaymoskingdoms.client.disasters.StormsClient.register();
 		// the sea's own weather: fog banks, whirlpools, the glowing tide
+		StackTop.register();
 		SeaEventsClient.register();
 		SeaSwell.register();
 		// 0.7.31: sandstorms, blizzards and hail (stage 2)

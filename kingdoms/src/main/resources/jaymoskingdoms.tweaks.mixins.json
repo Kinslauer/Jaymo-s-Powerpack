@@ -2,6 +2,8 @@
 	"required": true,
 	"package": "com.jaymoskingdoms.mixin.tweaks",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["CreeperAccessor", "GolemLiveryMixin", "GolemGearMixin", "GolemBuiltMixin", "DeathNamesMixin", "DeerHerdMixin", "DeerSpawnMixin", "GiantsDeepWaterMixin", "EndermanThunderMixin", "MonsterCapMixin", "SeaCapsGlobalMixin", "SeaCapsMixin", "SeaFloorSpawnMixin", "SeaRefillMixin", "SpawnSeaLevelMixin", "HarshCapsGlobalMixin", "HarshCapsMixin", "JoinHushAwardMixin", "JoinHushBroadcastMixin", "JoinHushSendMixin", "NoStartGuideMixin", "PhantomHurtMixin", "PigeonQuietMixin", "WorldgenFishMixin", "SchoolSpawnMixin", "PoiTypeAccessor", "PoiTypesInvoker", "TansuNameMixin", "WolfBreedMixin", "CatBreedMixin", "FilmFreeActorMixin", "ChunkWakesMixin"],
+	"mixins": ["CreeperAccessor", "GolemLiveryMixin", "GolemGearMixin", "GolemBuiltMixin", "DeathNamesMixin", "DeerHerdMixin", "DeerSpawnMixin", "GiantsDeepWaterMixin", "EndermanThunderMixin", "MonsterCapMixin", "SeaCapsGlobalMixin", "SeaCapsMixin", "SeaFloorSpawnMixin", "SeaRefillMixin", "SeaLevelMixin",
+		"BiomeHeightMixin",
+		"PhantomsStayAwayMixin", "HarshCapsGlobalMixin", "HarshCapsMixin", "JoinHushAwardMixin", "JoinHushBroadcastMixin", "JoinHushSendMixin", "NoStartGuideMixin", "PhantomHurtMixin", "PigeonQuietMixin", "WorldgenFishMixin", "SchoolSpawnMixin", "PoiTypeAccessor", "PoiTypesInvoker", "TansuNameMixin", "WolfBreedMixin", "CatBreedMixin", "FilmFreeActorMixin", "ChunkWakesMixin"],
 	"injectors": { "defaultRequire": 1 }
 }
