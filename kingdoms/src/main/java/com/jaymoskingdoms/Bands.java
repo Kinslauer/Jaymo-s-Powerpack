@@ -63,11 +63,12 @@ import org.jspecify.annotations.Nullable;
  * {@link Board#LEAVE}; those down or in chains are left behind, and a band with nobody left is gone.</li>
  * </ul>
  * Joined up with the rest (Andy's b1 note): patrols favour the roads where caravans are passing, so a caravan on a
- * dangerous road often has the realm's men about it; hunters carry their game back and sell it to their town's stores.
+ * dangerous road often has the realm's men about it; the two Blossom clans' patrols ride, lie in wait and fight each other
+ * ({@link ClanPatrols}); hunters carry their game back and sell it to their town's stores.
  */
 final class Bands {
 	/** All bands at most, and the most founded at one look. */
-	static final int MOST = 48, FOUND_AT_ONCE = 2;
+	static final int MOST = 56, FOUND_AT_ONCE = 2;
 	/** How often missing bands are founded, and the live ones in the world looked after (ticks). */
 	static final int FOUND_EVERY = 1200, LIVE_EVERY = 20;
 	/** A stay at a place (ticks): at least, and up to this much more. */
@@ -90,6 +91,9 @@ final class Bands {
 	/** Times of day: dusk, night's start and end, morning. */
 	static final long DUSK = 11500L, NIGHT = 13000L, DAWN = 23000L, MORNING = 1000L;
 
+	/** A villager's pace on the road, and in the saddle (a share of the horse's own speed, which is less than a man's on paper). */
+	static final float WALK = 0.6F, RIDE = 1.0F;
+
 	/** On the road this long since setting out (ticks) before a band stops at another's fire by day. */
 	static final long ROAD_LEAST = 2400L;
 
@@ -106,6 +110,9 @@ final class Bands {
 		PILGRIMS(new double[] {1, 1, 0, 0, 2, 0, 2, 5, 0, 0, 1, 0}, 2000.0, false, 0.1),
 		MERCHANTS(new double[] {3, 3, 0, 0, 0, 2, 2, 1, 0, 1, 1, 1}, 1500.0, false, 0.1),
 		MONSTERS(new double[] {0, 0, 0, 2, 0, 0, 0, 0, 3, 0, 0, 1}, 400.0, true, 0.15),
+		/** Mohknee's masterless swords ({@link RoadRonin}) and its road bandits ({@link Highwaymen}), who serve no camp. */
+		RONIN(new double[] {1, 2, 0, 1, 2, 2, 3, 2, 0, 0, 2, 4}, 1500.0, true, 0.1),
+		HIGHWAYMEN(new double[] {0, 0, 0, 1, 2, 0, 0, 0, 1, 1, 2, 4}, 700.0, true, 0.12),
 		/** A named party ({@link NamedParties}): the whole land, town to tavern to ruin; founded by NamedParties, not here. */
 		NAMED(new double[] {3, 2, 2, 2, 2, 3, 2, 1, 1, 1, 0, 1}, 2500.0, false, 0.12);
 
@@ -225,6 +232,10 @@ final class Bands {
 			if (k == BandKind.MONSTERS) {
 				return "wild";
 			}
+			if (k == BandKind.HIGHWAYMEN) {
+				// (outlaws of no camp)
+				return "camp:-1";
+			}
 			return this.home >= 0 ? (k == BandKind.BANDITS ? "camp:" : "f:") + this.home : "road";
 		}
 	}
@@ -293,7 +304,7 @@ final class Bands {
 				drop(level.getServer(), id);
 				BandKind k = b.kindOf();
 				// (a named party's end is word of its own: NamedParties)
-				if (k != null && k != BandKind.BANDITS && k != BandKind.MONSTERS && k != BandKind.NAMED) {
+				if (k != null && k != BandKind.BANDITS && k != BandKind.HIGHWAYMEN && k != BandKind.MONSTERS && k != BandKind.NAMED) {
 					RoadWord.neverBack(level, k.key(), b.home(), b.homePos());
 				}
 			} else {
@@ -443,7 +454,8 @@ final class Bands {
 			BlockPos spot = BlockPos.containing(to.x + Math.cos(a) * 3.0, to.y, to.z + Math.sin(a) * 3.0);
 			BlockPos ground = Construction.standable(level, level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), 3);
 			mob.getNavigation().stop();
-			mob.teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+			// (a rider with his horse)
+			mob.getRootVehicle().teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
 			any = true;
 		}
 		if (any) {
@@ -451,6 +463,29 @@ final class Bands {
 			PROGRESS.remove(b.id());
 		}
 		return any;
+	}
+
+	/** The bands with someone in the world now. */
+	static List<Band> inWorld(MinecraftServer server) {
+		List<Band> out = new ArrayList<>();
+		for (String id : LIVE) {
+			Band b = bands(server).get(id);
+			if (b != null) {
+				out.add(b);
+			}
+		}
+		return out;
+	}
+
+	/** Those of band {@code b} in the world and alive (not a trader's beasts). */
+	static List<Mob> here(ServerLevel level, Band b) {
+		List<Mob> out = new ArrayList<>();
+		for (Member m : b.members()) {
+			if (m.inWorld() && !PACK.equals(m.kind()) && level.getEntity(UUID.fromString(m.uuid())) instanceof Mob mob && mob.isAlive() && !mob.isRemoved()) {
+				out.add(mob);
+			}
+		}
+		return out;
 	}
 
 	/** The band {@code e} belongs to, if it's one of a board band's people. */
@@ -593,6 +628,8 @@ final class Bands {
 			if (e instanceof Mob mob) {
 				mob.setPersistenceRequired();
 			}
+			// (a clan's patrol: dressed, its riders in the saddle)
+			ClanPatrols.appeared(level, b, m.kind(), e);
 			next.add(new Member(m.kind(), e.getUUID().toString(), new CompoundTag(), m.power()));
 			any = true;
 		}
@@ -626,6 +663,8 @@ final class Bands {
 				}
 				continue;
 			}
+			// (a patrol's rider: the horse lent for the ride goes with him, and a fresh one comes with him next time)
+			Cavalry.dismiss(mob);
 			mob.stopRiding();
 			CompoundTag body = save(level, mob);
 			if (body == null) {
@@ -880,10 +919,12 @@ final class Bands {
 			}
 		}
 		BlockPos from = kind.fromHome ? b.homePos() : b.at();
+		boolean clan = kind == BandKind.PATROL && ClanPatrols.clan(server, b.home()) != null;
+		double range = clan ? ClanPatrols.RANGE : kind.range;
 		List<Object[]> scored = new ArrayList<>();
 		for (BoardPlaces.Place p : BoardPlaces.all(server)) {
 			double w = kind.weights[p.kind().ordinal()];
-			if (w <= 0.0 || p.key().equals(b.goalKey()) || p.dist(from) > kind.range) {
+			if (w <= 0.0 || p.key().equals(b.goalKey()) || p.dist(from) > range) {
 				continue;
 			}
 			Faction owner = p.faction() >= 0 ? Factions.get(server, p.faction()) : null;
@@ -896,10 +937,18 @@ final class Bands {
 					if (enemy && p.kind().town()) {
 						continue;
 					}
+					if (clan) {
+						w *= ClanPatrols.pull(server, b, p);
+					}
 				}
 				case BANDITS, MONSTERS -> {
 					// ((l1) beasts keep to their territory)
 					if (p.kind() == BoardPlaces.Kind.CAMP || kind == BandKind.MONSTERS && !BoardLairs.inTerritory(b, p)) {
+						continue;
+					}
+				}
+				case HIGHWAYMEN -> {
+					if (!Highwaymen.lonely(server, p)) {
 						continue;
 					}
 				}
@@ -1005,7 +1054,7 @@ final class Bands {
 		}
 		Faction f = b.home() >= 0 ? Factions.get(server, b.home()) : null;
 		List<Faction> enemies = f != null ? Relations.enemies(server, f) : List.of();
-		if (kind == BandKind.BANDITS) {
+		if (kind == BandKind.BANDITS || kind == BandKind.HIGHWAYMEN) {
 			BoardPlaces.Place wild = BoardPlaces.nearest(server, b.at(), NIGHT_REACH, p -> p.kind() == BoardPlaces.Kind.RUIN || p.kind() == BoardPlaces.Kind.HUNTING);
 			return wild != null ? wild : home;
 		}
@@ -1014,7 +1063,7 @@ final class Bands {
 				return false;
 			}
 			Faction owner = p.faction() >= 0 ? Factions.get(server, p.faction()) : null;
-			return owner == null || !enemies.contains(owner);
+			return owner == null || !enemies.contains(owner) && !ClanPatrols.foes(server, b.home(), owner.id());
 		});
 		return roof != null ? roof : home;
 	}
@@ -1036,13 +1085,8 @@ final class Bands {
 
 	/** A band in the world: on its way for real, about its place, or back on paper with nobody near. */
 	private static void live(ServerLevel level, Band b) {
-		List<Mob> here = new ArrayList<>();
-		for (Member m : b.members()) {
-			// (a trader's beasts keep with him on their own)
-			if (m.inWorld() && !PACK.equals(m.kind()) && level.getEntity(UUID.fromString(m.uuid())) instanceof Mob mob && mob.isAlive() && !mob.isRemoved()) {
-				here.add(mob);
-			}
-		}
+		// (a trader's beasts keep with him on their own)
+		List<Mob> here = here(level, b);
 		Mob lead = null;
 		for (Mob m : here) {
 			if (!Downed.isDowned(m) && !Captives.bound(m)) {
@@ -1076,9 +1120,17 @@ final class Bands {
 		}
 		BandKind kind = b.kindOf();
 		long now = level.getGameTime();
+		if (kind == BandKind.RONIN && RoadRonin.holds(level, b, here)) {
+			// (one of them has stopped a traveller, or is in a bout with one)
+			PROGRESS.remove(b.id());
+			return;
+		}
 		if (b.phase() == STAY) {
 			if (now >= b.until() && kind != null) {
 				next(level, b, kind);
+				return;
+			}
+			if (LyingInWait.settle(level, b, here)) {
 				return;
 			}
 			for (Mob m : here) {
@@ -1113,7 +1165,7 @@ final class Bands {
 			Vec3 hop = lead.position().add(next.subtract(lead.position()).multiply(1.0, 0.0, 1.0).normalize().scale(HOP));
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(hop));
 			if (!Board.inPlainView(level, ground)) {
-				lead.teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+				lead.getRootVehicle().teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
 			}
 			best[1] = now;
 			return;
@@ -1142,7 +1194,7 @@ final class Bands {
 			return;
 		}
 		if (m instanceof Villager v) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, at, 0.6F, 1);
+			BehaviorUtils.setWalkAndLookTargetMemories(v, at, Cavalry.mounted(v) ? RIDE : WALK, 1);
 		} else {
 			m.getNavigation().moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 1.0);
 		}
@@ -1157,7 +1209,7 @@ final class Bands {
 	/** The bands the land should have: by kind, at which homes. */
 	private static List<Want> wanted(MinecraftServer server) {
 		List<Want> out = new ArrayList<>();
-		List<BoardPlaces.Place> towns = new ArrayList<>(), taverns = new ArrayList<>(), wilds = new ArrayList<>();
+		List<BoardPlaces.Place> villages = new ArrayList<>(), towns = new ArrayList<>(), taverns = new ArrayList<>(), wilds = new ArrayList<>();
 		for (BoardPlaces.Place p : BoardPlaces.all(server)) {
 			switch (p.kind()) {
 				case SEAT -> {
@@ -1168,7 +1220,10 @@ final class Bands {
 						out.add(new Want(BandKind.PATROL, p.faction(), p));
 					}
 				}
-				case VILLAGE -> towns.add(p);
+				case VILLAGE -> {
+					towns.add(p);
+					villages.add(p);
+				}
 				case CAMP -> {
 					if (BanditCamps.is(server, p.faction())) {
 						out.add(new Want(BandKind.BANDITS, p.faction(), p));
@@ -1183,6 +1238,19 @@ final class Bands {
 				}
 				default -> {
 				}
+			}
+		}
+		// (a Blossom clan's sworn villages keep its roads too: ClanPatrols)
+		for (BoardPlaces.Place p : ClanPatrols.villages(server, villages)) {
+			out.add(new Want(BandKind.PATROL, p.faction(), p));
+		}
+		// (Mohknee's ronin and road bandits)
+		if (McaCompat.LOADED) {
+			for (BoardPlaces.Place p : RoadRonin.homes(server)) {
+				out.add(new Want(BandKind.RONIN, -1, p));
+			}
+			for (BoardPlaces.Place p : Highwaymen.homes(server)) {
+				out.add(new Want(BandKind.HIGHWAYMEN, -1, p));
 			}
 		}
 		if (towns.isEmpty()) {
@@ -1247,7 +1315,8 @@ final class Bands {
 				continue;
 			}
 			List<Member> members = new ArrayList<>();
-			for (String k : BandKits.roll(w.kind(), random)) {
+			boolean clan = w.kind() == BandKind.PATROL && ClanPatrols.clan(server, w.faction()) != null;
+			for (String k : clan ? ClanPatrols.roll(random) : BandKits.roll(w.kind(), random)) {
 				members.add(new Member(k, "", new CompoundTag(), BandKits.power(k)));
 			}
 			Temperaments.Temperament[] tempers = Temperaments.Temperament.values();

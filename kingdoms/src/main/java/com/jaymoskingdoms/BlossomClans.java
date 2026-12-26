@@ -312,8 +312,15 @@ public final class BlossomClans {
 		if (who == 0 || who == GuardKit.GUN) {
 			who = GuardKit.MIL;
 		}
-		Rank rank = rank(who, v.getUUID().hashCode());
-		boolean iron = IronVeins.near(level, f);
+		dress(v, clan, rank(who, v.getUUID().hashCode()), IronVeins.near(level, f));
+	}
+
+	/** A clan's man out on the roads ({@link ClanPatrols}), away from any kit: a sworn samurai, some of them kensei, or the levy. */
+	static void dress(Villager v, Clan clan) {
+		dress(v, clan, !BlossomVillages.sworn(v) ? Rank.LEVY : kensei(v) ? Rank.KENSEI : Rank.SWORN, false);
+	}
+
+	private static void dress(Villager v, Clan clan, Rank rank, boolean iron) {
 		// (his coat or his mask is put on him once: one that was taken off him since stays taken)
 		boolean face = v.getItemBySlot(EquipmentSlot.FEET).isEmpty() && !wear(clan, rank, 3, v.getUUID().hashCode(), iron).isEmpty() && v.addTag(FACE_TAG);
 		if (face || !v.getItemBySlot(EquipmentSlot.CHEST).is(wear(clan, rank, 1, v.getUUID().hashCode(), iron).getItem())) {

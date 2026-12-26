@@ -331,6 +331,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Elders.register();
 		Board.register();
 		Bands.register();
+		LyingInWait.register();
+		ClanPatrols.register();
 		Meetings.register();
 		Aftermaths.register();
 		FieldBattles.register();

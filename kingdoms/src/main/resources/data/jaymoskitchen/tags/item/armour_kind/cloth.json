@@ -768,6 +768,30 @@
 		{
 			"id": "jaymoskingdoms:surcoat_cross_hospitaller",
 			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_earth",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_indigo",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_indigo_scarf",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_moss",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_earth_scarf",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:road_rags_ash",
+			"required": false
 		}
 	]
 }

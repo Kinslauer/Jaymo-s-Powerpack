@@ -121,10 +121,14 @@ final class Cavalry {
 		return mount(level, rider, f, lent, breedFor(level, rider, f));
 	}
 
-	/** (0.5.34) The breed {@code rider} of {@code f} rides: a carter or coachman a draft, an archer a courser, a guard a destrier; in a desert realm, desert horses. */
+	/** (0.5.34) The breed {@code rider} of {@code f} rides: a carter or coachman a draft, an archer a courser, a guard a destrier; in a desert realm, desert horses; a Blossom clan's, its chargers. */
 	static Breed breedFor(ServerLevel level, Worker rider, Faction f) {
 		if (rider.role() == Caravans.CARTER) {
 			return Breed.DRAFT;
+		}
+		if (BlossomClans.of(level.getServer(), f) != null) {
+			// (Mohknee's two clans ride their own chargers)
+			return Breed.CLAN_CHARGER;
 		}
 		if (Climate.at(level, f.seat()).arid() && (rider.role() == Folk.ARCHER || level.getRandom().nextBoolean())) {
 			return Breed.DESERT_HORSE;
