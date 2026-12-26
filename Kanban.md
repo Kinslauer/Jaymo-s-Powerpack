@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 06:17). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,7 +19,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · gemini-cr8-npcs-3 · #4194 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
@@ -41,6 +40,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 - [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
@@ -48,7 +48,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
 - [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
 - [x] [[Inbox/Done/cleave-port|cleave-port]]
-- [x] [[Inbox/Done/zombie-model|zombie-model]]
 
 
 %% kanban:settings
