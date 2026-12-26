@@ -167,11 +167,11 @@
       "minecraft:glow_lichen",
       "jaymoskingdoms:ck4_fir_trees_sparse",
       "jaymoskingdoms:ck4_meadow_bushes",
-      "jaymoskingdoms:ck4_mossy_rocks",
       "jaymoskingdoms:mohknee_maples",
       "jaymoskingdoms:mohknee_ginkgos",
-      "minecraft:patch_grass_plain",
+      "jaymoskingdoms:ck4_mossy_rocks",
       "minecraft:flower_plains",
+      "minecraft:patch_grass_plain",
       "minecraft:patch_pumpkin"
     ],
     [
