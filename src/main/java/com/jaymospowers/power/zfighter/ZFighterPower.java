@@ -539,6 +539,7 @@ public final class ZFighterPower implements Power {
 		ZFighterForms.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ZFighterDebugCommand.register(dispatcher));
 		ZFighterGrowth.init();
+		ZFighterTraining.init();
 		// Ki Shell: reduce ki damage for players who have it
 		// (handled in ZFighterHooks.modifyDamage)
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

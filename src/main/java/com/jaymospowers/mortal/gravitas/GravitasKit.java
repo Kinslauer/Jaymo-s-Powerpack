@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.HeavyBlood;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.Rested;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
@@ -164,7 +165,17 @@ public final class GravitasKit {
 	private GravitasKit() {
 	}
 
+	/** Practice waits for the night's sleep ({@link Rested}): toward the next move, and each move's own strength; at most this much a day. */
+	private static final String WAITS_LEARN = "gravitas_learn", WAITS_MOVE = "gravitas_move";
+	static final float LEARN_A_DAY = 40.0F, MOVE_A_DAY = 25.0F;
+
 	public static void init() {
+		Rested.kind(WAITS_LEARN, LEARN_A_DAY, true, (player, due) -> {
+			Kit kit = of(player);
+			player.setAttached(KIT, new Kit(kit.points() + Math.round(due.getValue()), kit.skill(), kit.slots(), kit.lode()));
+			learn(player);
+		});
+		Rested.kind(WAITS_MOVE, MOVE_A_DAY, true, (player, due) -> stronger(player, GravitasMove.byId(due.getKey()), Math.round(due.getValue())));
 		GravitasActs.init();
 		ChargedPunch.init();
 		Pursuit.init();
@@ -485,19 +496,19 @@ public final class GravitasKit {
 		}
 	}
 
-	/** Practice: a move was used; one earned point, if the time allows it. */
+	/** Practice: a move was used; one earned point, if the time allows it, with the next night's sleep. */
 	private static void used(ServerPlayer player, Pace pace, long now) {
 		if (now - pace.used < USE_SPACING || pace.allowance <= 0) {
 			return;
 		}
 		pace.used = now;
 		pace.allowance--;
-		Kit kit = of(player);
-		player.setAttached(KIT, new Kit(kit.points() + 1, kit.skill(), kit.slots(), kit.lode()));
-		learn(player);
+		if (nextAny(player) != null) {
+			Rested.bank(player, WAITS_LEARN, 1.0F);
+		}
 	}
 
-	/** {@code move} was thrown; {@code landed}: it hit someone, and it grows a little stronger. */
+	/** {@code move} was thrown; {@code landed}: it hit someone, and it grows a little stronger with the next night's sleep. */
 	static void practised(ServerPlayer player, GravitasMove move, boolean landed) {
 		if (!landed) {
 			return;
@@ -508,15 +519,23 @@ public final class GravitasKit {
 			return;
 		}
 		pace.landed[move.ordinal()] = now;
+		if (of(player).skill().getOrDefault(move.id(), FULL) < FULL) {
+			Rested.bank(player, WAITS_MOVE + "/" + move.id(), 1.0F);
+		}
+	}
+
+	/** Slept on: {@code landings} more of {@code move} count. */
+	static void stronger(ServerPlayer player, @Nullable GravitasMove move, int landings) {
 		Kit kit = of(player);
-		Integer had = kit.skill().get(move.id());
-		if (had == null || had >= FULL) {
+		Integer had = move == null ? null : kit.skill().get(move.id());
+		if (had == null || had >= FULL || landings <= 0) {
 			return;
 		}
+		int now = Math.min(FULL, had + landings);
 		Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
-		skill.put(move.id(), had + 1);
+		skill.put(move.id(), now);
 		player.setAttached(KIT, new Kit(kit.points(), Map.copyOf(skill), kit.slots(), kit.lode()));
-		if (had + 1 == FULL) {
+		if (now == FULL) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.gravitas.full", name(move)).withStyle(ChatFormatting.GOLD));
 		}
 	}
