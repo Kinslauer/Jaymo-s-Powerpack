@@ -76,9 +76,9 @@ public final class ChronoWormholeArt {
 	/** Stand-in world: the disc's radius and how far it is at the start and end of its act (blocks). */
 	static final float DISC_RADIUS = 52.0F;
 	static final double DISC_FAR = 130.0, DISC_NEAR = 62.0;
-	/** The window: half its width and height, how far across the tunnel and up its middle is, how square its corners are, how wide its hot edge spreads (of its size). */
-	static final float WINDOW_WIDE = 1.3F, WINDOW_HIGH = 0.81F, WINDOW_SQUARE = 0.58F, WINDOW_EDGE = 0.2F;
-	static final double WINDOW_ACROSS = 2.0, WINDOW_UP = 0.15;
+	/** The window: half its width and height, how far across the tunnel and up its middle is, how square its corners are (2 is round), how wide its hot edge spreads (of its size). */
+	static final float WINDOW_WIDE = 1.3F, WINDOW_HIGH = 0.81F, WINDOW_SQUARE = 3.4F, WINDOW_EDGE = 0.2F;
+	static final double WINDOW_ACROSS = 1.55, WINDOW_UP = 0.15;
 	/** Going through it: how near it ends (blocks ahead of the camera) and how big, so it covers the widest view. */
 	static final double WINDOW_END = 1.2;
 	static final float WINDOW_GROWS = 2.9F;
@@ -222,7 +222,9 @@ public final class ChronoWormholeArt {
 			}
 			drawSphere(collector, poseStack, frame, time, u, heat);
 		}
-		drawRunner(collector, poseStack, run, time);
+		if (shot != UltimateFilm.WORMHOLE || ChronoWindow.through(partial) < 0.4F) {
+			drawRunner(collector, poseStack, run, time);
+		}
 	}
 
 	/** The wall of the tunnel: dark light the world can't be seen through (deep black in space). */
@@ -341,7 +343,8 @@ public final class ChronoWormholeArt {
 			Vec3 last = null;
 			float lu = 0.0F, lv = 0.0F;
 			for (int i = 0; i <= steps; i++) {
-				float x = oval(Mth.cos(i * Mth.TWO_PI / steps)), y = oval(Mth.sin(i * Mth.TWO_PI / steps));
+				float a = i * Mth.TWO_PI / steps, r = oval(a);
+				float x = Mth.cos(a) * r, y = Mth.sin(a) * r;
 				Vec3 p = onWindow(run, c, x, y, size);
 				float u = 0.5F + 0.5F * x, v = 0.5F - 0.5F * y;
 				if (last != null) {
@@ -359,7 +362,8 @@ public final class ChronoWormholeArt {
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true), (pose, buffer) -> {
 			for (int i = 0; i < steps; i++) {
 				float a0 = i * Mth.TWO_PI / steps, a1 = (i + 1) * Mth.TWO_PI / steps;
-				float x0 = oval(Mth.cos(a0)), y0 = oval(Mth.sin(a0)), x1 = oval(Mth.cos(a1)), y1 = oval(Mth.sin(a1));
+				float r0 = oval(a0), r1 = oval(a1);
+				float x0 = Mth.cos(a0) * r0, y0 = Mth.sin(a0) * r0, x1 = Mth.cos(a1) * r1, y1 = Mth.sin(a1) * r1;
 				float flare0 = 1.0F + WINDOW_EDGE * beat * (1.0F + 0.35F * Mth.sin(a0 * 5.0F + time * 0.4F));
 				float flare1 = 1.0F + WINDOW_EDGE * beat * (1.0F + 0.35F * Mth.sin(a1 * 5.0F + time * 0.4F));
 				band(buffer, pose, run, lip, size, x0, y0, x1, y1, 0.9F, 0.9F, heart & 0xFFFFFF, 1.0F, 1.0F, 0xF0000000 | heart);
@@ -369,9 +373,9 @@ public final class ChronoWormholeArt {
 		});
 	}
 
-	/** A cosine or sine bent toward the corners, so a circle of them makes the window's shape. */
-	private static float oval(float f) {
-		return Math.signum(f) * (float)Math.pow(Math.abs(f), WINDOW_SQUARE);
+	/** How far out the window's edge is at {@code angle}: 1 along its middle lines, more toward its square shoulders. */
+	private static float oval(float angle) {
+		return (float)Math.pow(Math.pow(Math.abs(Mth.cos(angle)), WINDOW_SQUARE) + Math.pow(Math.abs(Mth.sin(angle)), WINDOW_SQUARE), -1.0 / WINDOW_SQUARE);
 	}
 
 	private static Vec3 onWindow(Frame run, Vec3 c, float x, float y, float size) {
@@ -389,10 +393,13 @@ public final class ChronoWormholeArt {
 	private static void drawRunner(SubmitNodeCollector collector, PoseStack poseStack, Frame frame, float time) {
 		Vec3 back = frame.at(0.0, -0.3, CAMERA_BACK - 0.4);
 		int phase = (int)(time / 2.0F);
-		for (int i = 0; i < 6; i++) {
-			double sx = (i - 2.5) * 0.35, sy = Math.sin(i * 2.1 + phase) * 0.5;
-			Vec3 end = frame.at(sx * 2.0, sy - 0.2, -7.0 - i);
-			MagicFxClient.drawBolt(collector, poseStack, back, end, 0.12F, look.bolt(), 4100 + i * 17, phase, 0.15F + 0.1F * (i % 3));
+		// out to the walls round the view, not across it: the way ahead and the window stay clear
+		// (and half of them once it's near)
+		int step = shot == UltimateFilm.WORMHOLE && ChronoWindow.along(UltimateCinematic.progress(0.0F)) < 20.0 ? 2 : 1;
+		for (int i = 0; i < 6; i += step) {
+			float angle = Mth.TWO_PI * (i + 0.5F) / 6.0F + 0.3F * Mth.sin(i * 2.1F + phase);
+			Vec3 end = frame.radial(angle, 3.0, 0.4 - 0.3 * i);
+			MagicFxClient.drawBolt(collector, poseStack, back, end, 0.035F, look.bolt(), 4100 + i * 17, phase, 0.15F + 0.1F * (i % 3));
 		}
 		if (foeId >= 0) {
 			// the foe dragged along beside the runner: a dark shape on a lightning leash (no art for it, only its size)

@@ -12,8 +12,8 @@ import net.minecraft.world.level.material.MapColor;
 final class ChronoGlimpsePainter {
 	/** The eye: how far behind the landing and how high over it (blocks); how wide it sees (the tangent of half of it). */
 	private static final double BACK = 9.0, UP = 4.5, WIDE = 0.95;
-	/** How far down it looks at least and at most (radians); from high up, down at the land {@link #AHEAD} blocks on. */
-	private static final double LEAST_DOWN = 0.12, MOST_DOWN = 0.75, AHEAD = 34.0;
+	/** How far down it looks at least and at most (radians); from high up, {@link #SHARE} of the way down to the land {@link #AHEAD} blocks on, so the sky stays in it. */
+	private static final double LEAST_DOWN = 0.1, MOST_DOWN = 0.4, AHEAD = 34.0, SHARE = 0.55;
 	/** Leaves hang this deep under a column's top (blocks). */
 	private static final int CROWN = 4;
 	/** Where the fog has taken everything (blocks). */
@@ -30,7 +30,7 @@ final class ChronoGlimpsePainter {
 		double ex = half + 0.5 - fx * BACK, ez = half + 0.5 - fz * BACK;
 		int land = view.floor(half, half);
 		double ey = Math.max(UP, view.top((int)ex, (int)ez) + 2.0);
-		double down = Mth.clamp(Math.atan((ey - land) / AHEAD), LEAST_DOWN, MOST_DOWN);
+		double down = Mth.clamp(Math.atan((ey - land) / AHEAD) * SHARE, LEAST_DOWN, MOST_DOWN);
 		double cos = Math.cos(down), sin = Math.sin(down);
 		int[] pixels = new int[w * h];
 		for (int py = 0; py < h; py++) {
@@ -97,7 +97,7 @@ final class ChronoGlimpsePainter {
 		int rgb = MapColor.byId(id).col;
 		// a touch of difference from block to block, or a meadow is one flat green
 		int speck = (i * 73856093 ^ j * 19349663) >>> 3 & 7;
-		float bright = face * (0.94F + speck * 0.016F) * Mth.lerp(view.light() / 100.0F, 0.3F, 1.0F);
+		float bright = face * (0.94F + speck * 0.016F) * Mth.lerp(view.light() / 100.0F, 0.5F, 1.0F);
 		double fog = Mth.clamp(far / FAR, 0.0, 1.0);
 		return mix(scale(rgb, bright), view.fog(), (float)(fog * fog));
 	}

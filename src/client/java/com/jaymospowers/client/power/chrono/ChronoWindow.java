@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 final class ChronoWindow {
 	/** The shares of the film at which it shows in the distance and draws level, and how far along the tunnel it is then (blocks). */
 	private static final float SEEN = 0.2F, LEVEL = 0.875F;
-	private static final double FAR = 60.0, NEAR = 9.0;
+	private static final double FAR = 60.0, NEAR = 7.0;
 	/** Near enough to steer into (blocks), how far you must lean at it (of 1), and how quickly a lean builds (a tick). */
 	private static final double REACH = 34.0;
 	private static final float LEAN = 0.6F, LEAN_EASE = 0.28F;
@@ -109,7 +109,9 @@ final class ChronoWindow {
 
 	/** Where the window is along the tunnel (blocks ahead of the camera), {@code t} through the film. */
 	static double along(float t) {
-		return Mth.lerp(Mth.clamp((t - SEEN) / (LEVEL - SEEN), 0.0F, 1.0F), FAR, NEAR);
+		// up fast out of the distance, then slower as it draws level, so there's time to see in and to lean at it
+		double left = 1.0 - Mth.clamp((t - SEEN) / (LEVEL - SEEN), 0.0F, 1.0F);
+		return NEAR + (FAR - NEAR) * left * left;
 	}
 
 	/** How far open it is (0-1), {@code t} through the film. */
