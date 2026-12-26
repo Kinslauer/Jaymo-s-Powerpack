@@ -30,8 +30,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
-- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
+- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
 
 
@@ -46,7 +46,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
 - [x] [[Inbox/Done/ck-5-places|ck-5-places]]
 - [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
-- [x] [[Inbox/Done/cr-7-air-game|cr-7-air-game]]
 
 
 %% kanban:settings
