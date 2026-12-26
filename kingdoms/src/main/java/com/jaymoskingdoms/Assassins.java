@@ -636,12 +636,22 @@ final class Assassins {
 	}
 
 	/** The cloak off: black leathers, a blade (0.7.101: a hidden blade, sprung from his bracer). */
-	private static void reveal(ServerLevel level, PathfinderMob a) {
+	static void reveal(ServerLevel level, PathfinderMob a, Plot p) {
 		a.setItemSlot(EquipmentSlot.HEAD, leathers(Items.LEATHER_HELMET));
 		a.setItemSlot(EquipmentSlot.CHEST, leathers(Items.LEATHER_CHESTPLATE));
 		a.setItemSlot(EquipmentSlot.LEGS, leathers(Items.LEATHER_LEGGINGS));
 		a.setItemSlot(EquipmentSlot.FEET, leathers(Items.LEATHER_BOOTS));
-		if (HiddenBlade.ITEM != null && Math.floorMod(Arsenal.hash(a, 101), 2L) == 0) {
+		boolean blossom = TownWear.blossom(level, a) || blossom(level, p.contract.hirer()) || blossom(level, p.contract.realm());
+		boolean sai = false;
+		if (blossom) {
+			// (Andy, 2026-12-26) hired by a Blossom realm, or sent into one: the ninja's clothes, with a ninjato or a pair of sai
+			a.setItemSlot(EquipmentSlot.HEAD, GuardKit.dyed(BlossomArmour.piece("headband"), LEATHERS));
+			a.setItemSlot(EquipmentSlot.CHEST, BlossomArmour.piece("ninja_armour"));
+			a.setItemSlot(EquipmentSlot.LEGS, BlossomArmour.piece("ninja_leggings"));
+			sai = Math.floorMod(Arsenal.hash(a, 101), 2L) == 0;
+			a.setItemSlot(EquipmentSlot.MAINHAND, EasternArms.stack(sai ? "iron_sai" : "iron_ninjato"));
+			a.setItemSlot(EquipmentSlot.OFFHAND, sai ? EasternArms.stack("iron_sai") : ItemStack.EMPTY);
+		} else if (HiddenBlade.ITEM != null && Math.floorMod(Arsenal.hash(a, 101), 2L) == 0) {
 			a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(HiddenBlade.ITEM));
 			a.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DAMAGE + BLADE_MAKEUP);
 		} else {
@@ -651,12 +661,20 @@ final class Assassins {
 			Arsenal.give(a, Arsenal.Job.ASSASSIN, Arsenal.Metal.IRON);
 		}
 		// (fighting AI patch 7, st-dodge) a second blade, maybe a shield on his back (DualBlades); none of it drops
-		DualBlades.arm(a, true);
+		if (!sai) {
+			DualBlades.arm(a, true);
+		}
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			a.setDropChance(slot, 0.0F);
 		}
 		a.setCustomName(Component.translatable("entity.jaymoskingdoms.assassin"));
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, a.getX(), a.getY() + 1.0, a.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+	}
+
+	/** Realm {@code id} stands among the cherry trees. */
+	private static boolean blossom(ServerLevel level, int id) {
+		Faction f = id < 0 ? null : Factions.get(level.getServer(), id);
+		return f != null && BlossomVillages.blossom(Factions.level(level.getServer()), f);
 	}
 
 	private static ItemStack leathers(net.minecraft.world.item.Item item) {
@@ -695,7 +713,7 @@ final class Assassins {
 				}
 				if (a.getLastHurtByMob() != null && a.tickCount - a.getLastHurtByMobTimestamp() < 5) {
 					// found out before he could strike
-					reveal(level, a);
+					reveal(level, a, p);
 					flee(level, a, p, now);
 					return;
 				}
@@ -754,7 +772,7 @@ final class Assassins {
 	}
 
 	private static void strike(ServerLevel level, PathfinderMob a, Plot p, LivingEntity victim, long now) {
-		reveal(level, a);
+		reveal(level, a, p);
 		a.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		a.getLookControl().setLookAt(victim, 30.0F, 30.0F);
 		p.struckAt = victim.position();

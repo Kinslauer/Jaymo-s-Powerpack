@@ -231,6 +231,8 @@ dependencies {
 	gametestMods "maven.modrinth:ambient-creatures:sJb88U80"
 	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
 	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
+	// (Epic Knights, whose sets the guards are dressed in: RankWearTests; the pack's own build of it)
+	gametestMods "maven.modrinth:epic-knights-shields-armor-and-weapons:Z7zQJhDS"
 }
 sourceSets {
 	gametest {

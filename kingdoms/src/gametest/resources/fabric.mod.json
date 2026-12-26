@@ -52,7 +52,8 @@
 			"com.jaymoskingdoms.SnowTownTests",
 			"com.jaymoskingdoms.RisenBodiesTests",
 			"com.jaymoskingdoms.TakenHomeTests",
-			"com.jaymoskingdoms.EasternGearTests"
+			"com.jaymoskingdoms.EasternGearTests",
+			"com.jaymoskingdoms.RankWearTests"
 		]
 	},
 	"mixins": [

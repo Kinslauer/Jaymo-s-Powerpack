@@ -175,7 +175,17 @@ public final class FrontierWear {
 			|| Camps.illager(server, faction.id()) || Camps.pirate(server, faction.id())) {
 			return;
 		}
+		ItemStack[] rusted = new ItemStack[TYPES.length];
+		for (int i = 0; i < TYPES.length; i++) {
+			rusted[i] = folk.getItemBySlot(TYPES[i].getSlot()).copy();
+		}
 		FrontierArmour.dress(folk, "primalist", false);
+		// (Andy, 2026-12-26: the rusted sets "mixed with their furs") half of what rusted armour he had stays on over the wrappings
+		for (int i = 0; i < TYPES.length; i++) {
+			if (KnightsCompat.is(rusted[i]) && (folk.getUUID().hashCode() >>> 8 + i & 1) == 0) {
+				folk.setItemSlot(TYPES[i].getSlot(), rusted[i]);
+			}
+		}
 		for (ArmorType type : TYPES) {
 			folk.setDropChance(type.getSlot(), PRIMALIST_DROP);
 		}
@@ -279,7 +289,7 @@ public final class FrontierWear {
 		// (a Templar piece on someone it isn't for comes off, unless it's their own, from their pack: plateFit)
 		String set = FrontierArmour.setOf(worn);
 		boolean ours = set != null && !(guardsOnly(set) && !plateFit(villager, slot) && !packed(villager, worn));
-		return !guard && (ours || straw) || FantasyArmorCompat.keeps(villager, slot);
+		return !guard && (ours || straw || TownWear.ours(worn)) || FantasyArmorCompat.keeps(villager, slot);
 	}
 
 	/** {@code villager} carries {@code worn}'s like in its own inventory (it was given it, or picked it up): it's theirs to wear. */
@@ -330,7 +340,10 @@ public final class FrontierWear {
 			} else {
 				String job = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
 				if (job.equals("farmer")) {
-					hatAndCoat(v, true);
+					// (a Blossom land's go in its own straw and robes)
+					if (!TownWear.blossom(level, v)) {
+						hatAndCoat(v, true);
+					}
 				} else if (job.equals("fletcher")) {
 					wear(v, EquipmentSlot.CHEST, FrontierArmour.stack("foxshade", ArmorType.CHESTPLATE));
 				}
