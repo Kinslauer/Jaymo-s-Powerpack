@@ -112,7 +112,7 @@ public final class WrothProbe implements ModInitializer {
 				say("player " + player + " removed " + player.isRemoved() + " " + player.getRemovalReason() + " level " + player.level().dimension() + " in list " + level.players().contains(player) + " spectator " + player.isSpectator() + " alive " + player.isAlive());
 				int hung = 0, carried = 0, asleep = 0; TreeMap<String, Integer> hands = new TreeMap<>(); StringBuilder caps = new StringBuilder();
 				for (Entity e : level.getAllEntities()) if (e.distanceToSqr(at.getX(), e.getY(), at.getZ()) < 96 * 96) {
-					if (e instanceof com.jaymoskitchen.corpse.CorpseEntity c) { hung += c.hook() != null ? 1 : 0; carried += c.carrier() != null ? 1 : 0; if (c.hook() != null) caps.append(" stage" + c.butcherStage()); }
+					if (e.getClass().getSimpleName().equals("CorpseEntity")) { Object hook = e.getClass().getMethod("hook").invoke(e), carrier = e.getClass().getMethod("carrier").invoke(e); hung += hook != null ? 1 : 0; carried += carrier != null ? 1 : 0; if (hook != null) caps.append(" stage" + e.getClass().getMethod("butcherStage").invoke(e)); }
 					if (e instanceof LivingEntity l && e.entityTags().stream().anyMatch(t -> t.startsWith("jaymospowers_wroth_"))) {
 						if (l.getPose() == Pose.SLEEPING) asleep++;
 						if (!l.getMainHandItem().isEmpty()) hands.merge(BuiltInRegistries.ITEM.getKey(l.getMainHandItem().getItem()).getPath(), 1, Integer::sum);
