@@ -19653,3 +19653,14 @@ Not tested in game.
   nearest world and lies there a wreck.
 - `pod.SpaceCraft` is what `PodSpace` flies now: a pod or one of these.
 - Built; not played.
+
+## 0.38.86 (2026-12-26): Guns and escape pods for a ship you walk about in (#4216)
+
+Out in space, the star guns of a ship you walk about in hit raiders, cutters and liners, and whoever is at the wheel fires them ahead. When her hull goes she no longer falls at once: alarms sound and you have forty seconds to reach an escape hatch. An escape pod flies itself to the nearest world with what you're carrying, and falls apart where it lands.
+
+## 0.38.87 (2026-12-26): The lost Wayfarer, out in the dark (#4217)
+
+- A new place out in deep space: the wreck of the Tinkerer's first Wayfarer, with two raiders round her. Set down on a pad the looters
+  laid out to her, walk aboard, and take her star engine and her plans home. What's taken from her is gone for good.
+- The trade stops' parts counter sells another star engine, plans, star guns and escape hatches, dear.
+- Built; not played.
