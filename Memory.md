@@ -1832,3 +1832,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Agent took over part 3 of the NPC task.
 - 2026-12-26 cr-8-npcs: Merged part 2 final code into the current build.
 - 2026-12-26 cr-8-npcs: Audited MCA and Kingdoms fight path for test failures.
+- 2026-12-26 cr-8-npcs: PR #4194 was merged into the master branch.
+- 2026-12-26 cr-8-npcs: The task status shifted from in-review to done.
