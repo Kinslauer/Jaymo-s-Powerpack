@@ -1803,3 +1803,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs: Branched codex-cr8-npcs from c6031b6a98 for armed vanilla humanoids.
 - 2026-12-26 cr-8-npcs: Implemented opt-in zombie_swords using Swing, Guard, and shared figure poses.
 - 2026-12-26 cr-8-npcs: Build and game tests are underway pending a goal versus player.
+- 2026-12-26 cr-8-npcs: Pushed codex/cr8-npcs with opt-in adult vanilla sword zombies and shared Swing and Guard mechanics.
+- 2026-12-26 cr-8-npcs: Build and 260 game tests passed, but live field and visual checks remain pending.
+- 2026-12-26 cr-8-npcs: Blocked on PR #4186 while Andy tests 2.8-block starts and 32-block cutoffs.
