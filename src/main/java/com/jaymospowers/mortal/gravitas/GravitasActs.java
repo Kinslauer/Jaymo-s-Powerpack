@@ -163,7 +163,7 @@ public final class GravitasActs {
 		}
 		Live live = LIVE.computeIfAbsent(user, u -> new Live());
 		long now = level.getGameTime();
-		if (now < live.ready[move.ordinal()] || live.holding != null) {
+		if (now < live.ready[move.ordinal()] || live.holding != null || ChargedPunch.winding(user)) {
 			return false;
 		}
 		boolean went = switch (move) {
@@ -185,6 +185,11 @@ public final class GravitasActs {
 			live.ready[move.ordinal()] = now + move.wait;
 		}
 		return went;
+	}
+
+	/** {@code move} can't be thrown again for {@code wait} ticks (a charged punch is Sonic Punch's key and takes up its wait). */
+	static void spent(LivingEntity user, GravitasMove move, int wait) {
+		LIVE.computeIfAbsent(user, u -> new Live()).ready[move.ordinal()] = user.level().getGameTime() + wait;
 	}
 
 	/** {@code user} let go of {@code move}'s key: a held move finishes. */
@@ -210,6 +215,7 @@ public final class GravitasActs {
 
 	/** {@code user} is gone, dead or stopped: everything they had running stops, Super Speed too. */
 	static void stop(LivingEntity user) {
+		ChargedPunch.stop(user);
 		Live live = LIVE.remove(user);
 		if (live != null && live.speed) {
 			unspeed(user);
@@ -690,7 +696,7 @@ public final class GravitasActs {
 	}
 
 	/** Who stands in a cone from {@code eye} along {@code way}: Viltrumite's shape, its tip a little behind the eye. */
-	private static List<LivingEntity> cone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, double scale) {
+	static List<LivingEntity> cone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, double scale) {
 		Vec3 tip = eye.subtract(way.scale(2.0));
 		double inner = scale, close = Math.cos(Math.toRadians(45.0));
 		List<LivingEntity> out = new ArrayList<>();
@@ -707,7 +713,7 @@ public final class GravitasActs {
 	}
 
 	/** The blocks in a narrow cone ahead break, the soft ones always. */
-	private static void breakCone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, float strength) {
+	static void breakCone(ServerLevel level, LivingEntity user, Vec3 eye, Vec3 way, double length, float strength) {
 		if (!mayBreak(level, user)) {
 			return;
 		}
@@ -744,12 +750,12 @@ public final class GravitasActs {
 	}
 
 	/** Whether {@code user}'s moves break blocks at all: a player's do; one of the Solmeri's only with {@code mobGriefing} on. */
-	private static boolean mayBreak(ServerLevel level, LivingEntity user) {
+	static boolean mayBreak(ServerLevel level, LivingEntity user) {
 		return user instanceof ServerPlayer || level.getGameRules().get(GameRules.MOB_GRIEFING);
 	}
 
-	/** Breaks the block at {@code pos} if it may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
-	private static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+	/** Whether the block at {@code pos} may go: not too hard for {@code strength}, holding nothing, and where the player could dig. */
+	static boolean canBreak(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
 		BlockState state = level.getBlockState(pos);
 		if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.getCollisionShape(level, pos).isEmpty()) {
 			return false;
@@ -758,15 +764,21 @@ public final class GravitasActs {
 		if (hard < 0.0F || hard > HARDEST * strength && !SoftBreak.soft(state)) {
 			return false;
 		}
-		if (user instanceof ServerPlayer player && !BreakCheck.mayBreak(player, level, pos, state)) {
+		return !(user instanceof ServerPlayer player) || BreakCheck.mayBreak(player, level, pos, state);
+	}
+
+	/** Breaks the block at {@code pos} if it may go ({@link #canBreak}). */
+	static boolean breaks(ServerLevel level, LivingEntity user, BlockPos pos, float strength) {
+		if (!canBreak(level, user, pos, strength)) {
 			return false;
 		}
+		BlockState state = level.getBlockState(pos);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.1);
 		return level.destroyBlock(pos, level.getRandom().nextFloat() < 0.25F, user);
 	}
 
 	/** The top solid block at or under {@code pos} (a step up or three down), with air over it. */
-	private static @Nullable BlockPos surface(ServerLevel level, BlockPos pos) {
+	static @Nullable BlockPos surface(ServerLevel level, BlockPos pos) {
 		for (int dy = 1; dy >= -3; dy--) {
 			BlockPos at = pos.above(dy);
 			if (!level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
@@ -806,7 +818,7 @@ public final class GravitasActs {
 	}
 
 	/** Facing, flat. */
-	private static Vec3 forward(LivingEntity user) {
+	static Vec3 forward(LivingEntity user) {
 		float yaw = user.getYRot() * Mth.DEG_TO_RAD;
 		return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 	}
@@ -820,7 +832,7 @@ public final class GravitasActs {
 		user.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
-	private static void practised(LivingEntity user, GravitasMove move, boolean landed) {
+	static void practised(LivingEntity user, GravitasMove move, boolean landed) {
 		if (user instanceof ServerPlayer player) {
 			GravitasKit.practised(player, move, landed);
 		}
