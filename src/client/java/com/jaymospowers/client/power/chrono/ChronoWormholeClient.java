@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.chrono;
 
 import com.jaymospowers.client.JaymosPowersClient;
+import com.jaymospowers.power.chrono.ChronoGlimpse;
 import com.jaymospowers.power.chrono.ChronoMomentum;
 import com.jaymospowers.power.chrono.ChronoSpeed;
 import com.jaymospowers.power.chrono.ChronoWormhole;
@@ -34,7 +35,7 @@ public final class ChronoWormholeClient {
 	/** Ticks a hole takes to tear open and to close. */
 	static final float OPEN_TICKS = 8.0F;
 
-	private record Hole(Vec3 at, Vec3 dir, long from, long until, boolean wroth) {
+	private record Hole(Vec3 at, Vec3 dir, long from, long until, int kind) {
 	}
 
 	private static final Int2ObjectMap<Hole> HOLES = new Int2ObjectOpenHashMap<>();
@@ -50,12 +51,17 @@ public final class ChronoWormholeClient {
 			if (level == null || payload.life() <= 0) {
 				HOLES.remove(payload.owner());
 			} else {
-				HOLES.put(payload.owner(), new Hole(payload.at(), payload.dir(), level.getGameTime(), level.getGameTime() + payload.life(), payload.wroth()));
+				HOLES.put(payload.owner(), new Hole(payload.at(), payload.dir(), level.getGameTime(), level.getGameTime() + payload.life(), payload.kind()));
 			}
 		}));
+		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.Bound.TYPE, (payload, context) -> ChronoWormholeArt.bound(payload.kind()));
+		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.View.TYPE, (payload, context) -> ChronoWindow.show(payload));
 		LevelRenderEvents.COLLECT_SUBMITS.register(ChronoWormholeClient::render);
 		ClientTickEvents.END_CLIENT_TICK.register(ChronoWormholeClient::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HOLES.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+			HOLES.clear();
+			ChronoWindow.end();
+		}));
 		ChronoWormholeArt.init();
 	}
 
@@ -100,7 +106,7 @@ public final class ChronoWormholeClient {
 		PoseStack poseStack = context.poseStack();
 		for (Hole hole : HOLES.values()) {
 			float open = Mth.clamp(Math.min((now - hole.from()) / OPEN_TICKS, (hole.until() - now) / OPEN_TICKS), 0.0F, 1.0F);
-			ChronoWormholeArt.drawHole(collector, poseStack, hole.at().subtract(camera), hole.dir(), now, open, hole.wroth());
+			ChronoWormholeArt.drawHole(collector, poseStack, hole.at().subtract(camera), hole.dir(), now, open, ChronoTunnelLook.of(hole.kind()));
 		}
 	}
 }
