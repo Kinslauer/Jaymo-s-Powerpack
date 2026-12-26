@@ -1173,4 +1173,13 @@ public final class KingdomsCompat {
 			return false;
 		}
 	}
+
+	/**
+	 * {@code taken} fish were landed at {@code at} (below 0: put back). Kingdoms' waters hold only so many, and come back
+	 * slowly from those left ({@code seas.Nursery}). Nothing without Kingdoms.
+	 */
+	public static void fishStock(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at, int taken) {
+		call("seas.Nursery", "taken", new Class<?>[] {net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class, int.class}, null,
+			level, at, taken);
+	}
 }

@@ -27,6 +27,7 @@
 			"com.jaymoskingdoms.RoadFolkTests",
 			"com.jaymoskingdoms.GolemGearTests",
 			"com.jaymoskingdoms.ShoreSpawnTests",
+			"com.jaymoskingdoms.seas.NurseryTests",
 			"com.jaymoskingdoms.MaxWorldTests",
 			"com.jaymoskingdoms.ShipHelmTests",
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
