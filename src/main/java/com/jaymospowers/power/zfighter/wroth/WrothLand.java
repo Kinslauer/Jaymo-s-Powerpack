@@ -57,6 +57,9 @@ public final class WrothLand {
 	/** On a chunk that's been burnt. */
 	public static final AttachmentType<Boolean> BURNT = AttachmentRegistry.create(JaymosPowers.id("wroth_burnt"), b -> b.persistent(Codec.BOOL));
 
+	/** On a chunk whose grass has gone to ash too (those burnt before 2026-12-26 kept theirs). */
+	public static final AttachmentType<Boolean> ASHED = AttachmentRegistry.create(JaymosPowers.id("wroth_ashed"), b -> b.persistent(Codec.BOOL));
+
 	private static final ArrayDeque<ChunkPos> QUEUE = new ArrayDeque<>();
 	private static final Set<ChunkPos> QUEUED = new HashSet<>();
 
@@ -72,7 +75,7 @@ public final class WrothLand {
 		if (level.dimension() != Wroth.LEVEL) {
 			return;
 		}
-		if (!chunk.getAttachedOrElse(BURNT, false) && QUEUED.add(chunk.getPos())) {
+		if (!chunk.getAttachedOrElse(ASHED, false) && QUEUED.add(chunk.getPos())) {
 			QUEUE.add(chunk.getPos());
 		}
 	}
@@ -90,7 +93,9 @@ public final class WrothLand {
 			ChunkPos pos = QUEUE.poll();
 			QUEUED.remove(pos);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
-			if (chunk != null && !chunk.getAttachedOrElse(BURNT, false)) {
+			if (chunk != null && chunk.getAttachedOrElse(BURNT, false) && !chunk.getAttachedOrElse(ASHED, false)) {
+				grass(level, chunk, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
+			} else if (chunk != null && !chunk.getAttachedOrElse(BURNT, false)) {
 				WrothHolds.found(level, chunk);
 				burn(level, chunk, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
 				Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).get(BIOME).orElse(null);
@@ -240,7 +245,7 @@ public final class WrothLand {
 					}
 					if (earth(state)) {
 						BlockState ash = ground == 0 ? ash(random, stands) : null;
-						if (ash != null && state.is(BlockTags.DIRT)) {
+						if (ash != null && soil(state)) {
 							level.setBlock(at, ash, FLAGS);
 							BlockPos over = at.above();
 							if (stands && level.getBlockState(over).isAir()) {
@@ -265,14 +270,46 @@ public final class WrothLand {
 			}
 		}
 		chunk.setAttached(BURNT, true);
+		chunk.setAttached(ASHED, true);
+		chunk.markUnsaved();
+	}
+
+	/** Only the grass left green on a chunk that was burnt already goes to ash: whatever's been built there since stays as it is. */
+	private static void grass(ServerLevel level, LevelChunk chunk, boolean stands) {
+		ChunkPos pos = chunk.getPos();
+		RandomSource random = RandomSource.create(pos.pack() * 31L + 0x475253L);
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				at.set(pos.getMinBlockX() + x, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), pos.getMinBlockZ() + z);
+				for (int i = 0; i < DEEP && !level.getBlockState(at).is(BlockTags.GRASS_BLOCKS); i++) {
+					at.move(0, -1, 0);
+				}
+				if (level.getBlockState(at).is(BlockTags.GRASS_BLOCKS)) {
+					level.setBlock(at, ash(random, stands), FLAGS);
+				}
+			}
+		}
+		chunk.setAttached(ASHED, true);
 		chunk.markUnsaved();
 	}
 
 	/** Whether {@code state} is the ground itself and not something on it. */
+<<<<<<< HEAD
 	static boolean earth(BlockState state) {
 		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.TERRACOTTA)
+=======
+	private static boolean earth(BlockState state) {
+		return soil(state) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.TERRACOTTA)
+>>>>>>> claude/wroth-ash
 			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE) || state.is(Blocks.CLAY)
 			|| state.is(Blocks.PACKED_MUD) || state.is(Blocks.CALCITE) || !state.getFluidState().isEmpty();
+	}
+
+	/** Whether {@code state} is soil, grass or bare: what burns to ash. (Grass is no longer among {@link BlockTags#DIRT}, so it was passed over and stayed green.) */
+	static boolean soil(BlockState state) {
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.MUD) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)
+			|| state.is(Blocks.FARMLAND);
 	}
 
 	/** What a grassy top has become (null: left as it is). */
@@ -299,7 +336,7 @@ public final class WrothLand {
 		if (state.hasBlockEntity()) {
 			return state;
 		}
-		boolean plant = state.canBeReplaced() || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS) || state.is(BlockTags.SAPLINGS);
+		boolean plant = state.canBeReplaced() || state.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS) || state.is(BlockTags.SAPLINGS);
 		return plant || state.ignitedByLava() && random.nextFloat() < HOLES ? gone : state;
 	}
 }
