@@ -15,11 +15,11 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · codex-cr8-npcs-2 · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · codex-cr8-npcs-2 · #4194 · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
