@@ -31188,3 +31188,31 @@ Credit: structures ported with permission from theblackchimera's *Chimera's Knig
 - Test commands for operators: `/kingdom clanpatrol ride`, `walk`, `meet` and `ambush` (both clans' realms must stand).
 - Classes: `ClanPatrols`, `HidingSpots`; hooks in `Bands`, `BandKits`, `Meetings`, `BoardLand`, `Cavalry`, `McaCompat`. Game tests: `ClanPatrolsTests`.
 - Built and game-tested in part (who patrols, the horse, the cover); not played.
+
+## 0.26.6 (2026-12-26): ronin and road bandits on Mohknee's roads (#4188)
+
+- **Ronin** (Andy's Chimera's Knights pick k4, theblackchimera's ronin and ronin archer): up to four bands of one or two walk Mohknee's roads, from crossroads to inn to shrine, in the ronin attire and road hats with a katana or a yumi. Come within 6 blocks and one stops you, once a day each. Half of those with a sword ask for a fair bout: nobody is killed and nothing is staked. The rest offer their sword for coin at an old hand's price, and so does anyone you beat. Coin in hand hires one too, as it does any drifter. They wait while you make up your mind.
+- **Road bandits** (pick k4, his bandits and bandit archers in their own clothes): up to four bands of three to five, one in three with a yumi, homed at lonely spots away from towns. Wherever they stop they lie in wait: each hides in cover off the road, crouched and still, and all spring at once on a traveller, trader, pilgrim, ronin or patrol that comes within 9 blocks. Met walking in the open, they may stop a lone traveller for a toll first, as road bandits do elsewhere. They serve no camp, guards take them for outlaws, and the clans' patrols hunt them.
+- **New clothes**: six Road Rags, converted from his bandits' skins (the skin itself is cut out, so the wearer's own shows through the tears). Bandits wear them, and a tailor sews them.
+- The board keeps up to 56 bands now (was 48), so these don't crowd out the home continent's.
+- They fight as the pack's people fight: no new combat.
+- Test commands for operators: `/kingdom roadfolk ronin` and `/kingdom roadfolk bandits`.
+- Classes: `RoadRonin`, `Highwaymen`, `LyingInWait` (the clans' ambushes moved into it), hooks in `Bands`, `BandKits`, `Meetings`, `RoadParleys`, `WorldTiers`, `Ambushes`, `FrontierCast`. Tool: `tools/chimera_folk.py`. Game tests: `RoadFolkTests`.
+- Built and game-tested in part (their gear, whose side they're on); not played.
+
+## 0.26.7 (2026-12-26): The Solmeri's armour (#4185)
+
+- A Solmeri warrior wears a bronze muscle cuirass over the uniform, the golden arms bare, and their ruler a gold laurel crown (`ZFighterFolk.solmeriArmour`, called by Powers). Ordinary folk and children wear none. Neither piece drops.
+- Game test: `SolmeriTests.theyAreArmedAndThrowHard`. Not played.
+
+## 0.26.8 (2026-12-26): Monks with glaives guard Mohknee's shrines and pagodas (#4189)
+
+- **Guardian monks** (Andy's Chimera's Knights pick k4, theblackchimera's monk): people of Mohknee in his monk's habit, brown, grey or blue, with an iron naginata. One keeps the shrine by the bell of every Blossom village, up to four keep the shrines and pagodas of a Blossom town, and three keep each lone pagoda out in the wild: one inside, two out on the terrace.
+- They stay within 7 blocks of their post day and night. They fight whoever strikes one of them, bandits and other outlaws who come within 16 blocks of the post, and the monsters guards fight. They leave the clans' quarrel alone.
+- **Don't rob a lone pagoda in front of one**: break something there or open its chests where a monk can see and you're warned. Do it again within a minute and the monks come for you.
+- A monk who falls is replaced after two days, while nobody is near to see.
+- A click gives you a word from them. **Three Guardian Habits** can be sewn by a tailor.
+- Places already standing in a world get their monks too, the next time you come near.
+- Test command for operators: `/kingdom monk` puts one where you stand.
+- Classes: `GuardianMonks`; `FarSites` now also keeps builds placed as ready steadings. Game test in `RoadFolkTests`. Cost: once every two seconds, the monks who are loaded; each loaded Blossom settlement's shrines are looked for once a day.
+- Built and game-tested in part (a monk, his post, his glaive and habit); not played.

@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The downloaded builds that are nobody's capital but somebody's home: when a player first comes near one its people move in
  * ({@link Keeper#settle}, once for good), and while one is about they live there ({@link Keeper#live}, every two seconds). What
- * each place is, and who lives in it, is its keeper's: {@link SwordSchool}, {@link QuietPlaces}, {@link Agnoia}, {@link FarTowns}.
+ * each place is, and who lives in it, is its keeper's: {@link SwordSchool}, {@link QuietPlaces}, {@link Agnoia}, {@link FarTowns},
+ * {@link GuardianMonks}.
  * <p>
  * Cost: every two seconds, the starts of the chunks round each player are looked through for these (as {@link MapHolds} does), and
  * each settled place with a player within {@link #WAKE} blocks is seen to. Kept in the Overworld attachment {@code far_sites}.
@@ -201,6 +202,10 @@ final class FarSites {
 			if (piece instanceof MapBuilds.Piece p) {
 				box = box == null ? p.getBoundingBox() : BoundingBox.encapsulating(box, p.getBoundingBox());
 				ground = p.ground();
+			} else if (piece instanceof ReadySteadings.Piece r && !r.id().endsWith("bamboo_patch")) {
+				// (a build placed as a ready steading: the build itself, not the bamboo planted about it)
+				box = box == null ? r.getBoundingBox() : BoundingBox.encapsulating(box, r.getBoundingBox());
+				ground = r.getBoundingBox().minY();
 			}
 		}
 		if (box == null) {

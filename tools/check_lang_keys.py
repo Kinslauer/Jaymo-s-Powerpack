@@ -101,6 +101,9 @@ FAMILIES = [
 	('speech.jaymoskingdoms.ronin.{0}.{1}', [['duel', 'work', 'won', 'lost', 'draw', 'leave', 'not_now'], ['0', '1', '2']]),
 	('speech.jaymoskingdoms.highwaymen.spring.{0}', [['0', '1', '2']]),
 	('word.jaymoskingdoms.who.{0}', [['ronin', 'ronin.of', 'highwaymen', 'highwaymen.of']]),
+	# GuardianMonks: a click (nextInt(LINES * 2 = 6)), a warning and a thief (nextInt(LINES = 3))
+	('talk.jaymoskingdoms.guardian_monk.{0}', [['0', '1', '2', '3', '4', '5']]),
+	('speech.jaymoskingdoms.guardian_monk.{0}.{1}', [['warn', 'robber'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
 	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
 	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),
