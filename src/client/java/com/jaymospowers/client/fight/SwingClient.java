@@ -30,12 +30,16 @@ public final class SwingClient {
 			return;
 		}
 		SwingAnim.init();
+		ContactClient.init();
 		SwingTrails.init();
 		GuardClient.init();
 		AirFightClient.init();
 		EnemyStepClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Phase.TYPE, (payload, context) -> SwingAnim.phase(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Swing.Landed.TYPE, (payload, context) -> {
+			if (!FightModules.HIT_FEEL) {
+				return;
+			}
 			float bodies = Math.min(3, Math.max(1, payload.count()));
 			ScreenShake.add((KICK + KICK_EACH * (bodies - 1)) * payload.weight(), KICK_TICKS, null);
 		});

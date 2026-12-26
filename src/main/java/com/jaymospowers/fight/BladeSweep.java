@@ -140,20 +140,18 @@ final class BladeSweep {
 			return;
 		}
 		float pa = power(a), pb = power(b);
-		ServerLevel level = (ServerLevel) a.owner.level();
-		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 14, 0.1, 0.1, 0.1, 0.4);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 10, 0.08, 0.08, 0.08, 0.25);
-		a.sound(SoundEvents.ANVIL_HIT, 0.55F, 1.2F);
-		a.sound(SoundEvents.METAL_HIT, 0.4F, 0.8F);
+		Contact.edges(a.owner, b.owner, at, false);
 		if (Math.abs(pa - pb) <= EVEN * Math.max(pa, pb)) {
 			thrownBack(a, b.owner);
 			thrownBack(b, a.owner);
 		} else if (pa > pb) {
 			won(a);
 			thrownBack(b, a.owner);
+			Posture.strain(b.owner, a.owner, pa, Unparryable.heavy(a), false);
 		} else {
 			won(b);
 			thrownBack(a, b.owner);
+			Posture.strain(a.owner, b.owner, pb, Unparryable.heavy(b), false);
 		}
 	}
 
@@ -235,8 +233,12 @@ final class BladeSweep {
 		}
 		ServerLevel level = (ServerLevel) owner.level();
 		Vec3 at = hit.getLocation();
+		if (!FightModules.HIT_FEEL) {
+			swing.recover(true);
+			return true;
+		}
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 10, 0.05, 0.05, 0.05, 0.1);
-		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.05, 0.05, 0.05, 0.3);
+		Contact.wall(owner, at);
 		owner.level().playSound(null, pos, state.getSoundType().getHitSound(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.8F);
 		swing.sound(SoundEvents.ANVIL_HIT, 0.25F, 1.4F);
 		swing.recover(true);
@@ -255,8 +257,7 @@ final class BladeSweep {
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> Guard.guards(e) && mayStrike(owner, e) && !swing.struck.contains(e))) {
 			Guard guard = Guard.up(target);
 			Vec3 at = guard == null ? null : Guard.meets(guard.line(), from, to, Guard.BLADE_GAP);
-			if (at != null) {
-				guard.take(swing, at);
+			if (at != null && guard.take(swing, at)) {
 				return true;
 			}
 		}
@@ -289,8 +290,7 @@ final class BladeSweep {
 				swing.edge(tick, edge);
 			}
 			Vec3 at = Guard.meets(line, before, edge, Guard.BLADE_GAP);
-			if (at != null) {
-				guard.take(swing, at);
+			if (at != null && guard.take(swing, at)) {
 				return true;
 			}
 			before = edge;
@@ -304,15 +304,15 @@ final class BladeSweep {
 		LivingEntity owner = swing.owner;
 		AABB area = new AABB(from[0], from[1]).minmax(new AABB(to[0], to[1])).inflate(0.5);
 		for (LivingEntity target : owner.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayStrike(owner, e) && !swing.struck.contains(e))) {
-			Integer part = struckPart(target, from, to);
-			if (part == null) {
+			Hit hit = hit(LimbBoxes.of(target), target.getBoundingBox(), from, to);
+			if (hit == null) {
 				continue;
 			}
 			if (aboutToMeet(swing, target, edges, k)) {
 				return;
 			}
 			swing.struck.add(target);
-			strike(swing, target, part);
+			strike(swing, target, hit.part(), hit.at());
 			if (swing.state != Swing.State.ATTACK) {
 				return;
 			}
@@ -327,22 +327,26 @@ final class BladeSweep {
 		return !(owner instanceof Player player && target instanceof Player other && !player.canHarmPlayer(other));
 	}
 
-	/** The part of {@code target} the edge's sweep from {@code from} to {@code to} lands on (its torso for a plain box), or null for a miss. */
-	static @Nullable Integer struckPart(LivingEntity target, Vec3[] from, Vec3[] to) {
-		return struckPart(LimbBoxes.of(target), target.getBoundingBox(), from, to);
+	private record Hit(int part, Vec3 at) {
 	}
 
-	/** The same for a body laid out as {@code boxes}, or with none, filling {@code whole}. */
+	/** The dodge checks the body left behind using the same sweep. */
 	static @Nullable Integer struckPart(List<LimbBoxes.Box> boxes, AABB whole, Vec3[] from, Vec3[] to) {
+		Hit hit = hit(boxes, whole, from, to);
+		return hit == null ? null : hit.part();
+	}
+
+	private static @Nullable Hit hit(List<LimbBoxes.Box> boxes, AABB whole, Vec3[] from, Vec3[] to) {
 		AABB plain = whole.inflate(0.05);
 		double best = Double.MAX_VALUE;
-		Integer part = null;
+		Hit hit = null;
 		for (int j = 0; j <= EDGE_POINTS; j++) {
 			double f = j / (double) EDGE_POINTS;
 			Vec3 a = from[0].lerp(from[1], f), b = to[0].lerp(to[1], f);
 			if (boxes.isEmpty()) {
-				if (plain.contains(b) || plain.clip(a, b).isPresent()) {
-					return LimbBoxes.TORSO;
+				Vec3 at = plain.clip(a, b).orElse(plain.contains(b) ? b : null);
+				if (at != null) {
+					return new Hit(LimbBoxes.TORSO, at);
 				}
 				continue;
 			}
@@ -350,23 +354,24 @@ final class BladeSweep {
 				double t = box.clip(a, b);
 				if (t >= 0.0 && t < best) {
 					best = t;
-					part = box.part();
+					hit = new Hit(box.part(), a.lerp(b, t));
 				}
 			}
 		}
-		if (part == null && !boxes.isEmpty()) {
+		if (hit == null && !boxes.isEmpty()) {
 			// and the edge as it lies now
 			for (LimbBoxes.Box box : boxes) {
-				if (box.clip(to[0], to[1]) >= 0.0) {
-					return box.part();
+				double t = box.clip(to[0], to[1]);
+				if (t >= 0.0) {
+					return new Hit(box.part(), to[0].lerp(to[1], t));
 				}
 			}
 		}
-		return part;
+		return hit;
 	}
 
 	/** {@code swing}'s blade lands on {@code target}'s {@code part}. */
-	private static void strike(Swing swing, LivingEntity target, int part) {
+	private static void strike(Swing swing, LivingEntity target, int part, Vec3 at) {
 		LivingEntity owner = swing.owner;
 		ServerLevel level = (ServerLevel) owner.level();
 		ItemStack weapon = swing.weapon;
@@ -397,18 +402,17 @@ final class BladeSweep {
 			target.knockback(0.4F * swing.move.knockback() * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);
-		AABB box = target.getBoundingBox();
-		level.sendParticles(ParticleTypes.SWEEP_ATTACK, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 1, 0.0, 0.0, 0.0, 0.0);
-		level.sendParticles(ParticleTypes.CRIT, box.getCenter().x, box.minY + box.getYsize() * 0.6, box.getCenter().z, 10, 0.3, 0.3, 0.3, 0.2);
+		Stagger.hit(swing, target, part);
+		if (FightModules.HIT_FEEL) {
+			Contact.body(swing, target, part, at);
+		}
 		if (!swing.landed) {
 			swing.landed = true;
-			swing.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.85F, 1.1F - 0.25F * swing.style.drag);
-			swing.sound(SoundEvents.IRON_GOLEM_ATTACK, 0.2F + 0.25F * swing.style.drag, 0.95F - 0.3F * swing.style.drag);
 			if (!weapon.isEmpty() && owner.getMainHandItem() == weapon) {
 				weapon.postHurtEnemy(target, owner);
 			}
 		}
-		if (owner instanceof ServerPlayer player) {
+		if (FightModules.HIT_FEEL && owner instanceof ServerPlayer player) {
 			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus));
 		}
 	}
@@ -440,12 +444,12 @@ final class BladeSweep {
 				continue;
 			}
 			Guard guard = FightModules.GUARD ? Guard.up(target) : null;
-			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0) {
-				guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3));
+			if (guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(owner.position().subtract(target.position())) > 0.0
+				&& guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3))) {
 				return;
 			}
 			swing.struck.add(target);
-			strike(swing, target, LimbBoxes.TORSO);
+			strike(swing, target, LimbBoxes.TORSO, target.getBoundingBox().getCenter());
 		}
 	}
 

@@ -1,0 +1,76 @@
+package com.jaymospowers.fight;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.ArmourKind;
+import com.jaymospowers.core.Dismember;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Only send the point of contact. Each viewer chooses a spark budget and whether to hold a pose. */
+public record Contact(int first, int second, Vec3 at, int sparks) implements CustomPacketPayload {
+	public static final Type<Contact> TYPE = new Type<>(JaymosPowers.id("fight_contact"));
+	private static final StreamCodec<RegistryFriendlyByteBuf, Contact> CODEC = CustomPacketPayload.codec((p, buf) -> {
+		buf.writeVarInt(p.first);
+		buf.writeVarInt(p.second);
+		buf.writeDouble(p.at.x);
+		buf.writeDouble(p.at.y);
+		buf.writeDouble(p.at.z);
+		buf.writeByte(p.sparks);
+	}, buf -> new Contact(buf.readVarInt(), buf.readVarInt(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readUnsignedByte()));
+
+	@Override
+	public Type<Contact> type() {
+		return TYPE;
+	}
+
+	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
+	}
+
+	private void send(ServerLevel level) {
+		for (ServerPlayer viewer : PlayerLookup.around(level, this.at, 32)) {
+			ServerPlayNetworking.send(viewer, this);
+		}
+	}
+
+	static void wall(LivingEntity owner, Vec3 at) {
+		new Contact(owner.getId(), owner.getId(), at, 4).send((ServerLevel) owner.level());
+	}
+
+	static void edges(LivingEntity attacker, LivingEntity defender, Vec3 at, boolean parry) {
+		if (!FightModules.HIT_FEEL || !(defender.level() instanceof ServerLevel level)) {
+			return;
+		}
+		new Contact(attacker.getId(), defender.getId(), at, parry ? 12 : 8).send(level);
+		Style style = Style.of(attacker.getMainHandItem());
+		float pitch = (parry ? 1.8F : 1.35F) - (style == null ? 0.2F : style.drag * 0.45F);
+		level.playSound(null, at.x, at.y, at.z, style == Style.STAFF ? SoundEvents.WOOD_HIT : SoundEvents.ANVIL_HIT,
+			SoundSource.PLAYERS, 0.65F, pitch);
+	}
+
+	static void body(Swing swing, LivingEntity target, int part, Vec3 at) {
+		EquipmentSlot slot = switch (part) {
+			case Dismember.HEAD -> EquipmentSlot.HEAD;
+			case Dismember.LEFT_LEG, Dismember.RIGHT_LEG -> EquipmentSlot.LEGS;
+			default -> EquipmentSlot.CHEST;
+		};
+		ArmourKind armour = ArmourKind.worn(target, slot);
+		boolean metal = armour == ArmourKind.PLATE || armour == ArmourKind.MAIL || ArmourKind.metalBody(target);
+		boolean blunt = swing.style == Style.MACE || swing.style == Style.HAMMER || swing.style == Style.STAFF;
+		ServerLevel level = (ServerLevel) target.level();
+		new Contact(swing.owner.getId(), target.getId(), at, metal ? 6 : 0).send(level);
+		level.playSound(null, at.x, at.y, at.z, metal ? SoundEvents.METAL_HIT : armour == ArmourKind.CLOTH ? SoundEvents.WOOL_HIT
+			: blunt ? SoundEvents.IRON_GOLEM_ATTACK : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.85F, 1.35F - 0.55F * swing.style.drag);
+	}
+}

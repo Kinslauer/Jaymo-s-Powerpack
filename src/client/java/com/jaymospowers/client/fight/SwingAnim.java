@@ -49,6 +49,15 @@ public final class SwingAnim {
 	private int blendStart;
 	private int blendTicks;
 	private float lastSwing;
+	private float heldAt = -1;
+
+	static void hold(Entity entity, float now) {
+		SwingAnim anim = of(entity);
+		if (anim != null && now - anim.heldAt > 2) {
+			anim.heldAt = now;
+		}
+	}
+
 	private int impactTick = Integer.MIN_VALUE;
 	private float impactStrength;
 	/** The guard held up, or null; when it was raised or stepped, and when its last bash began. */
@@ -173,7 +182,7 @@ public final class SwingAnim {
 		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
 		anim.guard = null;
 		anim.lowering = guarding;
-		if (phase.recoil()) {
+		if (FightModules.HIT_FEEL && phase.recoil()) {
 			anim.impactTick = tick;
 			anim.impactStrength = 1.4F;
 		}
@@ -195,6 +204,9 @@ public final class SwingAnim {
 		switch (state.event()) {
 			case BASH -> anim.bashAt = tick;
 			case BLOCK, PARRY -> {
+				if (!FightModules.HIT_FEEL) {
+					return;
+				}
 				anim.impactTick = tick;
 				anim.impactStrength = state.event() == Guard.Event.PARRY ? 0.6F : 1.0F;
 			}
@@ -305,6 +317,11 @@ public final class SwingAnim {
 
 	/** The pose at {@code tick} (game ticks with the partial), the legs at {@code limbSwing}. */
 	float @Nullable [] sample(float tick, float limbSwing) {
+		// Hold for one tick, then catch up over one. Never change the start of a stroke or its server clock.
+		float age = tick - this.heldAt;
+		if (this.heldAt >= 0 && age >= 0 && age < 2) {
+			tick = this.heldAt + Math.max(0, age - 1) * 2;
+		}
 		Clip clip = this.style.clips.get(this.motion);
 		if (clip == null) {
 			return null;
