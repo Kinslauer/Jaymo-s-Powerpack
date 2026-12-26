@@ -24,6 +24,17 @@ final class SpaceBody {
 	@Nullable SpaceBody haul;
 	@Nullable Vec3 keeps;
 	int lost;
+	/** A flying ship's ({@link SpaceFlyer}): how it flies, how much longer it runs out for and where to, and its jinking. */
+	@Nullable ShipHandling fly;
+	int running, jinkFor;
+	@Nullable Vec3 runTo;
+	Vec3 jink = Vec3.ZERO;
+	/** A bolt of the Patrol's, which only finds raiders. */
+	boolean friend;
+	/** A cutter's: the pilot it has come for (null: here to help). An outrider's: the raid ship it's with; and hers, whether she's been roused. */
+	@Nullable PodSpace after;
+	@Nullable SpaceBody with;
+	boolean roused;
 
 	SpaceBody(int id, int kind, double x, double y, double z, double r) {
 		this.id = id;
@@ -32,6 +43,11 @@ final class SpaceBody {
 		this.y = y;
 		this.z = z;
 		this.r = r;
+	}
+
+	/** Whether it is a ship flown by somebody of its own. */
+	boolean flies() {
+		return this.kind == PodFlight.RAIDER || this.kind == PodFlight.CUTTER;
 	}
 
 	Vec3 pos() {

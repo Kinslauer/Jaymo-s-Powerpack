@@ -56,11 +56,13 @@ public final class PodFlight {
 
 	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds; a ring is where the nose must be kept to win out of a snare; a
 	 * place is one that stays put, {@link SpacePlaces}; a signal is something not yet seen for what it is; a hauler is one of a convoy). */
-	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10;
+	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10,
+		/** One of the Patrol's cutters; the Solmeri's raid ship ({@link SpaceTraffic}). */
+		CUTTER = 11, LINER = 12;
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
-	 * a tag (a rock: the world it broke from, plus one; a raider: 1 for the band's chief).
+	 * a tag (a rock: the world it broke from, plus one; a raider or a cutter: its look and how it flies, {@link SpaceFlyer#packed}; a bolt: 1 for the Patrol's).
 	 */
 	public record Obj(int id, int kind, float x, float y, float z, float r, float f, int tag) {
 	}

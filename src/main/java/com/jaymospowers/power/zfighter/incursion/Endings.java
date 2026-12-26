@@ -87,7 +87,7 @@ public final class Endings {
 	static void broken(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), false);
 		boolean living = state.what() == Incursion.Kind.LIVING;
-		over(server, state, true, living ? KILLED : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		over(server, state, true, living ? KILLED * Ferry.left(server) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
 		rainOn = state.target();
 		rainLeft = RAIN_TICKS;
 	}
@@ -104,6 +104,7 @@ public final class Endings {
 	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {
 		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
 		Incursion.end(server);
+		server.overworld().removeAttached(Ferry.LIFTED);
 		Upfall.over(state, broken);
 		Over told = new Over(state, broken);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
