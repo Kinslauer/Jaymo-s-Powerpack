@@ -269,7 +269,7 @@ public final class WrothLand {
 	}
 
 	/** Whether {@code state} is the ground itself and not something on it. */
-	private static boolean earth(BlockState state) {
+	static boolean earth(BlockState state) {
 		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.TERRACOTTA)
 			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE) || state.is(Blocks.CLAY)
 			|| state.is(Blocks.PACKED_MUD) || state.is(Blocks.CALCITE) || !state.getFluidState().isEmpty();
