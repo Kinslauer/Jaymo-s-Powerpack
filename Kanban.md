@@ -34,9 +34,9 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · for any · blocked
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
-- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
+- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 
 
 ## Done
