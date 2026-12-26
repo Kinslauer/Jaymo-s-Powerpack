@@ -347,7 +347,7 @@ public final class PodSpace {
 
 	/** How far from its middle the course is reached (blocks): a world's air, or as near a place as a ship stops. */
 	double courseSize() {
-		if (this.craft.walked() && SpacePlaces.is(this.to) && SpacePlaces.at(this.to).kind() == SpacePlaces.Kind.STOP) {
+		if (this.craft.walked() && SpacePlaces.is(this.to) && SpacePlaces.at(this.to).decked()) {
 			// (too big for a pad: she lies alongside)
 			return SpacePlaces.at(this.to).r() + this.size + 2.0;
 		}
@@ -791,7 +791,7 @@ public final class PodSpace {
 			}
 		}
 		for (SpaceBody place : this.places) {
-			if (pod.walked() || SpacePlaces.ALL.get(place.ore).kind() != SpacePlaces.Kind.STOP || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
+			if (pod.walked() || !SpacePlaces.ALL.get(place.ore).decked() || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
 				continue;
 			}
 			this.flags |= PodFlight.F_CAN_DOCK;

@@ -233,6 +233,32 @@ def recipes():
     recipe("escape_hatch", ["IPI", "CBC", "III"], {"I": "minecraft:iron_ingot", "P": "minecraft:glass_pane", "C": "minecraft:copper_ingot", "B": "minecraft:iron_block"})
 
 
+def plans():
+    """A sheet of the Tinkerer's blue paper, curled at its foot, with a ship on it in white line."""
+    paper = [(24, 48, 92), (32, 64, 116), (44, 84, 144), (62, 108, 172)]
+    line, faint = (222, 236, 250), (120, 160, 206)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(1, 15):
+        for x in range(1, 15):
+            k = 2 if (x + y) % 5 else 1
+            k = 3 if x == 1 or y == 1 else 0 if x == 14 or y == 14 else k
+            img.putpixel((x, y), paper[k] + (255,))
+    ship = ["............", "....#.......", "....##......", "..######....", "..#.#.#..##.", ".###########", ".#.......##.", "..#######...", "###.........", "............"]
+    for y, row in enumerate(ship):
+        for x, c in enumerate(row):
+            if c == "#":
+                img.putpixel((x + 2, y + 2), line + (255,))
+    for x in (3, 5, 7, 9, 11):
+        img.putpixel((x, 12), faint + (255,))
+    # brass at its corners
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        img.putpixel((x, y), BRASS[3] + (255,))
+    folder = os.path.join(ASSETS, "textures", "item")
+    img.save(os.path.join(folder, "wayfarer_plans.png"))
+    write_json(os.path.join(ASSETS, "models", "item", "wayfarer_plans.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/wayfarer_plans"}})
+    write_json(os.path.join(ASSETS, "items", "wayfarer_plans.json"), {"model": {"type": "minecraft:model", "model": "jaymoskingdoms:item/wayfarer_plans"}})
+
+
 def wheel():
     img = plate(IRON, 21, 2, rivets=False)
     for y in range(16):
@@ -277,6 +303,7 @@ def main():
     gun()
     hatch()
     recipes()
+    plans()
 
 
 if __name__ == "__main__":

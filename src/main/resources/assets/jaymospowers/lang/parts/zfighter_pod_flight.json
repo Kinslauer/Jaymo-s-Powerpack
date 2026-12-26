@@ -165,6 +165,7 @@
 	"screen.jaymospowers.pod_flight.notice.44": "They have you, and pad %s is lit. The autopilot will set down on it.",
 	"space.jaymospowers.place.halfway_stop": "The Halfway Stop",
 	"space.jaymospowers.place.lamplight_stop": "The Lamplight Stop",
+	"space.jaymospowers.place.first_wayfarer": "Lost Wayfarer",
 	"space.jaymospowers.place.post": "Patrol post, %s",
 	"screen.jaymospowers.space_stop.fuel": "Fuel and stores",
 	"screen.jaymospowers.space_stop.parts": "Ship parts",

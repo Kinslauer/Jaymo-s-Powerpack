@@ -144,6 +144,8 @@ public final class PodSpaceClient {
 					if (o.r() > 0.0F) {
 						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
 							hideout(collector, poseStack, rel, o, time);
+						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DERELICT) {
+							derelict(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						} else {
 							stop(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						}
@@ -422,6 +424,23 @@ public final class PodSpaceClient {
 		// its lamps, warm, turned slowly through by the great clock
 		lamp(collector, poseStack, rel.add(0.0, 13.0, 0.0), 1.6F + 0.4F * Mth.sin(time * 0.1F), 0xFFD890);
 		lamp(collector, poseStack, rel.add(0.0, -8.0, 0.0), 1.2F, 0x9FE0C0);
+	}
+
+	/** The lost Wayfarer from too far off for her blocks to show: her hull, broken off forward, her cabin, bridge and engines, and the looters' pads. */
+	private static final Part[] DERELICT = {part(-4.5, -3.0, -12.0, 9.0, 3.0, 23.0, COPPER), part(-4.5, 0.0, -12.0, 9.0, 1.0, 23.0, 0xCFB03C), part(-3.5, 1.0, -11.0, 7.0, 4.0, 8.0, 0xE8E2D8),
+		part(-0.5, 5.0, -12.0, 1.0, 4.0, 4.0, 0xE8E2D8), part(-2.5, 1.0, 6.0, 5.0, 2.0, 5.0, 0x9CC8D8), part(4.5, -3.0, -12.0, 3.0, 3.0, 9.0, 0xE8E2D8), part(-7.5, -3.0, -10.0, 3.0, 2.0, 7.0, 0xE8E2D8),
+		part(0.5, -4.0, 16.0, 5.0, 3.0, 5.0, COPPER), part(5.0, 0.0, -2.5, 12.0, 1.0, 5.0, STEEL), part(-17.0, 0.0, -2.5, 12.0, 1.0, 5.0, STEEL),
+		part(16.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL), part(-25.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL)};
+
+	private static void derelict(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, float time, double blocksTo) {
+		if (rel.length() > blocksTo) {
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y, rel.z);
+			ship(collector, poseStack, DERELICT, 1.0F);
+			poseStack.popPose();
+		}
+		// her engine still burns in her, faint and unsteady
+		lamp(collector, poseStack, rel.add(0.0, 3.0, -9.0), 1.0F + 0.5F * Mth.sin(time * 0.31F) * Mth.sin(time * 0.07F), 0xFFC060);
 	}
 
 	// ---------------------------------------------------------------- a Patrol post

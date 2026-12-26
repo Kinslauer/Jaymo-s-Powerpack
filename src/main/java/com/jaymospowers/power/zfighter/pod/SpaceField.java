@@ -180,7 +180,7 @@ final class SpaceField {
 		for (int i = 0; i < this.out.length; i++) {
 			SpacePlaces.Place at = SpacePlaces.ALL.get(i);
 			Vec3 centre = at.centre();
-			if (at.kind() == SpacePlaces.Kind.STOP && !this.raised[i] && nearest(centre, SpaceStops.RAISES) != null) {
+			if (at.decked() && !this.raised[i] && nearest(centre, SpaceStops.RAISES) != null) {
 				this.raised[i] = true;
 				SpaceStops.ensure(space, at);
 			}
