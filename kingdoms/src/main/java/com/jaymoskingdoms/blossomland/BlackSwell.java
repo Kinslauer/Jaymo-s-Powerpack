@@ -53,13 +53,13 @@ public class BlackSwell extends Mob implements Looks {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
-		double surface = level.getSeaLevel() - 6.0 + RISEN;
+		double surface = com.jaymoskingdoms.Stacked.seaLevel(level) - 6.0 + RISEN;
 		if (!this.sinking && (this.tickCount > STAYS || level.isBrightOutside())) {
 			this.sinking = true;
 		}
 		if (this.sinking) {
 			this.setPos(this.getX(), this.getY() - SINK, this.getZ());
-			if (this.getY() < level.getSeaLevel() - 6.0 - DEPTH) {
+			if (this.getY() < com.jaymoskingdoms.Stacked.seaLevel(level) - 6.0 - DEPTH) {
 				this.discard();
 			}
 			return;
@@ -71,7 +71,7 @@ public class BlackSwell extends Mob implements Looks {
 			given.get(0).discard();
 			this.sinking = true;
 			level.playSound(null, this.blockPosition(), SoundEvents.ELDER_GUARDIAN_AMBIENT, SoundSource.HOSTILE, 4.0F, 0.5F);
-			level.sendParticles(ParticleTypes.BUBBLE_POP, this.getX(), level.getSeaLevel(), this.getZ(), 80, 3.0, 0.2, 3.0, 0.02);
+			level.sendParticles(ParticleTypes.BUBBLE_POP, this.getX(), com.jaymoskingdoms.Stacked.seaLevel(level), this.getZ(), 80, 3.0, 0.2, 3.0, 0.02);
 			return;
 		}
 		double y = Math.min(surface, this.getY() + RISE);

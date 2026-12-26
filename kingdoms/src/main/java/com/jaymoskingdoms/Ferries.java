@@ -218,7 +218,7 @@ public final class Ferries {
 			for (int r = 0; r <= SHORE_REACH; r += SHORE_STEP) {
 				for (int i = 0; i < (r == 0 ? 1 : SHORE_POINTS); i++) {
 					double a = i * Math.PI * 2.0 / SHORE_POINTS;
-					BlockPos p = new BlockPos(pos.getX() + (int)(Math.cos(a) * r), level.getSeaLevel(), pos.getZ() + (int)(Math.sin(a) * r));
+					BlockPos p = new BlockPos(pos.getX() + (int)(Math.cos(a) * r), Stacked.seaLevel(level), pos.getZ() + (int)(Math.sin(a) * r));
 					if (Loaded.biome(level, p).is(BiomeTags.IS_OCEAN)) {
 						return true;
 					}
@@ -714,7 +714,7 @@ public final class Ferries {
 
 	/** A chart of the nearest isle: a map centred on its village, the village marked. */
 	private static void chart(ServerLevel level, ServerPlayer player, LivingEntity seller, Isle isle) {
-		BlockPos at = new BlockPos(isle.at().getX(), level.getSeaLevel(), isle.at().getZ());
+		BlockPos at = new BlockPos(isle.at().getX(), Stacked.seaLevel(level), isle.at().getZ());
 		ItemStack map = MapItem.create(level, at.getX(), at.getZ(), CHART_SCALE, true, true);
 		MapItem.renderBiomePreviewMap(level, map);
 		MapItemSavedData.addTargetDecoration(map, at, "+", MapDecorationTypes.RED_X);

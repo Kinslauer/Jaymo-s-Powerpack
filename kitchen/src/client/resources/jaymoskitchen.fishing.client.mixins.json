@@ -16,7 +16,8 @@
 		"RodTipLayerMixin",
 		"RodSwingPreviewMixin",
 		"FishCarryArmMixin",
-		"FishCarryLivingRendererMixin"
+		"FishCarryLivingRendererMixin",
+		"FishLeanMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

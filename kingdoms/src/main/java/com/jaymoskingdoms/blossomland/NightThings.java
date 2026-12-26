@@ -240,13 +240,13 @@ public final class NightThings {
 			return;
 		}
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(SWELL_AHEAD);
-		BlockPos rise = BlockPos.containing(at.x + ahead.x, level.getSeaLevel() - 1, at.z + ahead.z);
+		BlockPos rise = BlockPos.containing(at.x + ahead.x, com.jaymoskingdoms.Stacked.seaLevel(level) - 1, at.z + ahead.z);
 		if (!com.jaymoskingdoms.Loaded.made(level, rise) || !level.getFluidState(rise).is(net.minecraft.tags.FluidTags.WATER)) {
 			return;
 		}
 		BlackSwell swell = BLACK_SWELL.create(level, EntitySpawnReason.EVENT);
 		if (swell != null) {
-			swell.snapTo(rise.getX() + 0.5, level.getSeaLevel() - BlackSwell.DEPTH, rise.getZ() + 0.5, player.getYRot() + 180.0F, 0.0F);
+			swell.snapTo(rise.getX() + 0.5, com.jaymoskingdoms.Stacked.seaLevel(level) - BlackSwell.DEPTH, rise.getZ() + 0.5, player.getYRot() + 180.0F, 0.0F);
 			level.addFreshEntity(swell);
 		}
 	}

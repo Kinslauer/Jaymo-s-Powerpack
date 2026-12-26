@@ -1,0 +1,18 @@
+{
+  "values": [
+    "minecraft:rotten_flesh",
+    "minecraft:beef",
+    "minecraft:porkchop",
+    "minecraft:mutton",
+    "minecraft:rabbit",
+    "minecraft:chicken",
+    {
+      "id": "#c:foods/raw_meat",
+      "required": false
+    },
+    {
+      "id": "#jaymoskitchen:raw_meats",
+      "required": false
+    }
+  ]
+}

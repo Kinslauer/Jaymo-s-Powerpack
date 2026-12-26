@@ -13,7 +13,8 @@
 		"RodTipHandsMixin",
 		"RodTipItemMixin",
 		"RodTipLayerMixin",
-		"RodSwingPreviewMixin"
+		"RodSwingPreviewMixin",
+		"FishLeanMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

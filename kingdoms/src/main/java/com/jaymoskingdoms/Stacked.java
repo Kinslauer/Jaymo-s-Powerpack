@@ -36,6 +36,8 @@ public final class Stacked {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("customchunks");
 	private static boolean ready;
 	private static Method dimensionAt, stacksOf, bandOf, bandShift, bandMin, bandMax, enter, leave, bandGenerator, bandRandomState, bandHeight, bandStructures;
+	/** CustomChunks' {@code BandSpawning.spawning()}: the band whose mobs are being spawned now, or null if it can't be read. */
+	private static @Nullable Method spawningBand;
 	/** CustomChunks' own "searching this band" mark ({@code StackedChunkGenerator.SEARCHING}), or null if it can't be read. */
 	private static @Nullable ThreadLocal<Object> searching;
 
@@ -74,6 +76,11 @@ public final class Stacked {
 					searching = local;
 				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 					searching = null;
+				}
+				try {
+					spawningBand = Class.forName("codx.customchunks.BandSpawning").getMethod("spawning");
+				} catch (ReflectiveOperationException | LinkageError e) {
+					spawningBand = null;
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				dimensionAt = null;
@@ -264,8 +271,90 @@ public final class Stacked {
 	 * from worker threads too.
 	 */
 	public static @Nullable Ground overworldBand(ServerLevel level) {
-		return BANDS.computeIfAbsent(level, l -> l.dimension() == Level.OVERWORLD && band(l.getServer(), Level.OVERWORLD) != null
-			? Optional.of(overworldGround(l)) : Optional.empty()).orElse(null);
+		Optional<Ground> kept = BANDS.get(level);
+		if (kept == null) {
+			boolean stacked = level.dimension() == Level.OVERWORLD && band(level.getServer(), Level.OVERWORLD) != null;
+			kept = stacked ? Optional.of(overworldGround(level)) : Optional.empty();
+			if (stacked) {
+				overworldTop = maxY(level.getServer(), Level.OVERWORLD);
+			}
+			if (stacked || !LOADED || level.getServer().isReady()) {
+				// (asked while the worlds are still being made, a stack that isn't there yet may still come)
+				BANDS.put(level, kept);
+			}
+		}
+		return kept.orElse(null);
+	}
+
+	/** The top of the Overworld in a stacked world ({@link #overworldTop()}). */
+	private static volatile int overworldTop = Integer.MAX_VALUE;
+
+	/** The highest block of the Overworld where other realms are stacked over it; no height is over it in an ordinary world. */
+	public static int overworldTop() {
+		return overworldTop;
+	}
+
+	/** The stack is read as soon as a server's worlds are there, before its first land is made, and forgotten when it stops. */
+	public static void register() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents.LOAD.register((server, level) -> {
+			if (level.dimension() == Level.OVERWORLD) {
+				overworldBand(level);
+			}
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> overworldBand(server.overworld()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> overworldTop = Integer.MAX_VALUE);
+	}
+
+	/** Works {@link #overworldTop()} out from {@code level}'s own bands (a player's game, which has no stack of its own to ask). */
+	public static void readTop(Level level) {
+		if (!LOADED || level.dimension() != Level.OVERWORLD) {
+			return;
+		}
+		int top = Integer.MAX_VALUE;
+		boolean found = false;
+		for (int y = level.getMinY(); y <= level.getMaxY(); y++) {
+			boolean here = realm(level, y) == Level.OVERWORLD;
+			if (found && !here) {
+				top = y - 1;
+				break;
+			}
+			found |= here;
+		}
+		overworldTop = top;
+	}
+
+	/**
+	 * The Overworld's sea level in {@code level} (the first height above the sea's top block), in the level's own heights.
+	 * A stacked level's own {@code getSeaLevel} is its top band's, hundreds of blocks up in the sky, so anything that asks
+	 * it where the sea is looks for water there; this is the Overworld band's. An ordinary world gives the level's own.
+	 */
+	public static int seaLevel(ServerLevel level) {
+		Ground band = overworldBand(level);
+		if (band == null) {
+			// (not getSeaLevel, which asks here: SeaLevelMixin)
+			return level.getChunkSource().getGenerator().getSeaLevel();
+		}
+		// (the band's generator can still answer with the sea as it was before the higher sea: HighSea#top)
+		return Math.max(band.generator().getSeaLevel(), com.jaymoskingdoms.seas.HighSea.top()) + band.shift();
+	}
+
+	/**
+	 * What {@code level} should answer when it's asked for its sea level ({@code given} is its own answer, right in an ordinary world):
+	 * in a stacked one the Overworld's, or while CustomChunks spawns the mobs of one band, that band's own.
+	 */
+	public static int seaLevelAsked(ServerLevel level, int given) {
+		if (!LOADED || overworldBand(level) == null) {
+			return given;
+		}
+		try {
+			Object band = spawningBand == null ? null : spawningBand.invoke(null);
+			if (band != null && band != band(level.getServer(), Level.OVERWORLD)) {
+				return ((ChunkGenerator) bandGenerator.invoke(band)).getSeaLevel() + read(band, bandShift, 0);
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// fall through to the Overworld's
+		}
+		return seaLevel(level);
 	}
 
 	/**
