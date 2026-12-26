@@ -77,6 +77,11 @@ public final class ChronoRunPose {
 		if (!(state instanceof AvatarRenderState avatar) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
+		ChronoRushClient.Pose rush = avatar.getData(ChronoRushClient.KEY);
+		if (rush != null) {
+			rush.apply(h);
+			return;
+		}
 		Float boxed = avatar.getData(KEY);
 		if (boxed == null) {
 			return;
