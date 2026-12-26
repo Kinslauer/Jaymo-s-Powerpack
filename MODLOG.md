@@ -19528,3 +19528,84 @@ Not tested in game.
 - It takes hold far more often as it surges in the last four minutes. At most three people for each player there at once.
 - Children, rulers, companions and anyone in the middle of a tale are never taken. Near Dunna, or in an Immense Field, nobody is.
 - `Swept` (Powers) and `UpfallFolk` (Kingdoms). Built; not played. Operators: `/incursion near 97` in a village.
+
+## 0.38.77 (2026-12-26): Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (#4206)
+
+- **From the seat**: the frame covers about a tenth of the view instead of a quarter, a thin brass-edged one that leans with the
+  ship and swings after your look as the nose comes round. The view leans into turns too.
+- **From behind** (the game's own view key): the camera hangs eight blocks back, trails when the ship darts and falls five
+  blocks further back as the boost burns.
+- **Speed**: boost widens the view, with a jolt as it lights (the game's FOV Effects slider counts), shakes it a little, and
+  draws the dust out into long streaks.
+- **Sound**: the works tick over while a ship is under way, the engine burns when it pushes, and boost roars over it. All made
+  for this (`tools/gen_ship_sounds.py`). Others hear it from the ship. Its fire is drawn out of the bell, longer on boost, none
+  with the engine cut.
+- **The bars** (speed, boost, shield, hull) moved to the dock right of the hotbar, where they were half hidden behind it, and
+  the keys are a short list at the left for the first 25 seconds of a flight.
+- **Setting**: "Ship lean and shake" in Settings, camera and motion, from off to 150%. Reduced motion turns it off too.
+- `client/.../pod/ShipView`, `ShipEngine`, `FlightClient#canopy`, `pod/ShipSounds`, `ZFighterShipCameraMixin`.
+- Cost: one map of loaded ships ticked, three loops a ship under way, at most two spikes of fire a ship (one in low-end mode).
+- Built; not played.
+
+## 0.38.78 (2026-12-26): Fly anywhere, land by hand (space travel, part 3) (#4207)
+
+- **Any world**: a trip no longer ends at the world you picked. Fly into any world you can see, turn back, stop, or fly back up
+  out of a sky without landing and go on to another. The star map only sets the course. Out in space, look at a world and press
+  the autopilot key: it becomes the course and the autopilot takes you there.
+- **Landing**: flying into a world by hand brings you out at the top of its sky, nose down, and you fly the pod down onto any
+  spot. Jump rises, sneak sinks (gently near the ground), and with no key held it hovers level. Too fast and it's a hard landing.
+  Water won't hold it. The autopilot key finds flat ground under you and lands by itself. Home is the part of home under where
+  you flew in. Cinder has a roof, so it still lands you itself, and leaving it no longer catches on that roof.
+- **Fuel**: only lifting off (1 to 4, by the world's weight) and boosting (one for each 20 seconds) burn it. Cruising is free.
+  A return stage is now a spare: it lifts a pod with a dry tank off a far world. The Kick Stage saves a fifth of both.
+- **Fuel from the sun**: fly near it and the tank fills, quicker the closer, while the hull heats. Too hot and the hull goes.
+- **Worlds that won't have you** (gone, closed, asking a finer fuel) throw the pod off and say why. A shot-down pod now limps to
+  the nearest world. The Patrol's three posts are all out there at once.
+- Trips no longer need the way's length in fuel; the way's length still shows on the star map.
+- `PodSpace` (deep space's own coordinates now), `PodClimb`, `ZFighterPodTrip#beginArrival`, `ZFighterSpace#LIFTS`.
+- Built; not played.
+
+## 0.38.79 (2026-12-26): Solmeri don't throw the very moment a fight starts (#4209)
+
+- One in some dozens drew its arm back in the same instant it first kept off from you. They now always take at least a moment.
+- This also made a game test fail now and then.
+
+## 0.38.80 (2026-12-26): A fast gear, and a jump (space travel, part 4) (#4208)
+
+- **Fast gear**: hold the engine on a clear run and the ship opens up to five times its cruise, so a two-minute way takes about
+  half a minute. It eases off near a world, the sun or the Maw's pull, and drops out for rocks ahead or raiders near. By hand it
+  can't quite keep up as you come in: brake in time, or the world's air throws you off and takes a bite of the hull. The
+  autopilot slows in good time.
+- **Jump**: hold G with the nose on the world you are set for. The drive hums higher for four seconds, counting down, then
+  leaps and brings you out just off that world. It takes 1 fuel, 500 blocks of way and a clear line: a world, the sun or a rock
+  between stops it. The autopilot can be left to hold the nose on.
+- **Together**: when a ship close by winds up, hold G to go along with it, wherever your own nose points.
+- **Snared**: raiders waiting on your way may pull you out halfway. Keep the nose on the drifting ring for a few seconds to
+  break free and leap on, or brake to drop out among rocks and fight.
+- The star map now tells the real distance and about how long a clear run takes.
+- `ShipJump`, `PodSpace#fly`, three new sounds from `tools/gen_ship_sounds.py`.
+- Built; not played.
+
+## 0.38.81 (2026-12-26): One deep space for both of you, with places in it (space travel, part 5) (#4211)
+
+- **Shared**: both players see and fight the same rocks, wrecks and raiders. Raiders go for whichever ship is nearer.
+- **Places that stay put**: three rock belts (Cinder's, Rustfall's and Glacia's ores), two old haulers to strip (a keel for
+  certain, a module and fuel), and the raiders' rock, with four on guard and a hoard beside it once they are beaten. What you
+  take is back after eight days. Once you've been near a place it is marked on the glass from anywhere, and looking at it and
+  pressing the autopilot key takes you there. You can jump to one too.
+- **Strange signals**: every few minutes a violet mark with only a distance. It turns out to be a derelict pod, somebody adrift
+  to take aboard, a convoy with raiders at it whose owners pay for each hauler you save, or a trap.
+- `SpaceField`, `SpacePlaces`, `SpaceSignals`, `SpaceBody`; `PodSpaceClient` draws haulers, hulks, the hoard and the raiders' rock.
+- Built; not played.
+
+## 0.38.82 (2026-12-26): Trade stops, and calling ahead to dock (space travel, part 5b) (#4211)
+
+- **Trade stops**: the Halfway Stop (far under home's way round the sun) and the Lamplight Stop (between Cinder's way and the
+  moon's) are real stations built of blocks out in deep space. Your ship stands on a pad and you walk about, with air and
+  weight on the decks. Three counters: fuel and stores, ship parts, and one that buys what you dig out of the belts.
+- **Calling ahead**: look at a trade stop or a Patrol post and press the autopilot key. A stop lights a free pad for you, with a
+  light standing over it, and the autopilot sets you down on it. By hand, slow beside it and hold sneak.
+- **Landing yards**: coming down over a town with a landing yard, a free pad is lit for you, and the autopilot takes it.
+- Lifting off from a stop burns no fuel, and starts you out in space where you are.
+- `SpaceStops`, `SpaceDecks` (where there is air), `ZFighterYard#keep`.
+- Built; not played.
