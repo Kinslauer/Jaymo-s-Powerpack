@@ -198,7 +198,7 @@ final class Adrift {
 	}
 
 	/** Whether the pull gets to it: its own band of the world, not deep underground, and nothing holding the ground's pull there. */
-	private static boolean open(ServerLevel level, Entity entity) {
+	static boolean open(ServerLevel level, Entity entity) {
 		return Upfall.reaches(level, entity.getY()) && entity.getY() > ground(level, entity) - DEEP && !Upfall.held(level, entity.position());
 	}
 

@@ -340,6 +340,9 @@ public final class Incursion {
 			return;
 		}
 		server.overworld().setAttached(STATE, now);
+		if (s.near() < Upfall.Stage.FOLK.from && now.near() >= Upfall.Stage.FOLK.from) {
+			FarwatchMeetings.lastDay(server);
+		}
 		if (!was && now.closing()) {
 			toll(server, now.target, 1.0F);
 			FarwatchMeetings.closing(server);
