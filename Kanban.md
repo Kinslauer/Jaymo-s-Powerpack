@@ -16,6 +16,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · codex-cr8-npcs · claimed
 
 
 ## In review
@@ -36,7 +37,6 @@ kanban-plugin: board
 - [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · blocked
 - [ ] [[Inbox/cr-9-shields|cr-9-shields]] · for any · blocked
 - [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · for any · blocked
-- [ ] [[Inbox/cr-8-npcs|cr-8-npcs]] · for any · blocked
 
 
 ## Done
