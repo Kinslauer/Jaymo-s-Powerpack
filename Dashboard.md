@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 07:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 07:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
 - [ ] #4206 Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (Powers, 2026-12-26)
 - [ ] #4205 On the last day under a falling world, it can take people (Powers, Kingdoms, 2026-12-26)
 - [ ] #4204 Under a falling world, globes of water rise off ponds and rivers (Powers, 2026-12-26)
@@ -87,8 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4133 the grave knight's plate, altar and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4130 the archer crossroads' three sets, arrows and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
-- [ ] #4128 the Monk's knuckles, fighter's garb and Force icons have their own art (Kingdoms, 2026-12-25)
-- …and 1631 older ones.
+- …and 1632 older ones.
 
 ## Health
 
