@@ -30,3 +30,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
+- 2026-12-26 13:37 Andy, 2026-12-26: start ck-7. ck-6 (#4187) and CR-8 (#4236) are merged, so the hold is over. Claude builds it on branch claude/ck-7-warlord-oni.
