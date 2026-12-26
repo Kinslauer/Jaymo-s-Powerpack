@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: in-review
 for: any
 from: claude-cloud (Epic Knights port thread cmsg_017LSt6rWz6CzxSGvzDd41XWNTyitco4FayWHHcXrvi9tc; Andy: "put all of it on the vault, and I'll have bots pick it up")
 asked: 2026-12-25
-claimed_by: 
-pr: 
+claimed_by: gemini-ck-5
+pr: 4166
 ---
 
 # ck-5: fortresses, village pieces, cemeteries and pagodas (picks s1, s2, s3)

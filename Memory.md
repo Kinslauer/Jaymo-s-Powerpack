@@ -1570,3 +1570,124 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-9-shields: The shield scope defines a real face in space posed by the body's guard line.
 - 2026-12-25 cr-9-shields: Parry and bash are set as distinct switches for shield usage.
 - 2026-12-25 cr-9-shields: The step is blocked pending Andy's decision on whether vanilla shields keep their look or take the new face.
+- 2026-12-25 cleave-port: Cleave's core, clips, trails, and greatsword arrived with PR #4119 and guard bash with #4143.
+- 2026-12-25 cleave-port: The remaining air moves are PR #4125, which clashes with steps 2 and 3 in seven files.
+- 2026-12-25 cleave-port: The Vault coordinator treats the job as one unit with cr-7-air-game to finish PR #4125.
+- 2026-12-25 cr-4-dodge-dash: Hooked back into the old stamina/Dodge system while XenoDash compiles but currently does nothing.
+- 2026-12-25 cr-4-dodge-dash: Opened cr-4 and cr-7, both of which touch Swing and require merging one at a time.
+- 2026-12-25 cr-4-dodge-dash: Blocked until the second merge brings the master branch in first.
+- 2026-12-25 cr-6-strings-within: Old code was examined from a specific git commit for the rules only.
+- 2026-12-25 cr-6-strings-within: The focus remained strictly on the StringEngine class within the main source.
+- 2026-12-25 cr-6-strings-within: No new features were built, only the existing logic was reviewed.
+- 2026-12-25 cr-7-air-game: Bring PR #4125 onto master, fitting air moves to existing steps 2 and 3.
+- 2026-12-25 cr-7-air-game: Make the air moves work for all ten weapon kinds and drop the air guard.
+- 2026-12-25 cr-7-air-game: Keep cr-4 and cr-7 open, merging them one at a time to bring master in.
+- 2026-12-25 ihg-hair-models-2: All 34 stand-in styles and fringes are now owned by the team.
+- 2026-12-25 ihg-hair-models-2: Only the curly styles remain locked with stand-ins.
+- 2026-12-25 ihg-hair-models-2: The rest of the work is done and built.
+- 2026-12-25 zombie-model: PR #4139 was merged into the master branch.
+- 2026-12-25 zombie-model: The task moved to Inbox status.
+- 2026-12-25 crude-log-hook-art: PR #4124 was merged into master.
+- 2026-12-25 crude-log-hook-art: The item moved to Inbox/Done.
+- 2026-12-25 ihg-hair-models-1: Status changed from done to open.
+- 2026-12-25 ihg-hair-models-1: Claude-cloud's claim showed no work signs for 30 minutes.
+- 2026-12-25 ihg-hair-models-1: Task was handed back to the queue.
+- 2026-12-25 rpg-classes-models: Claude-cloud's claim was handed back to open status after 30 minutes of no visible work.
+- 2026-12-25 rpg-classes-models: The task remains open pending further activity from the agent.
+- 2026-12-25 solmeri-starter-heritage: PR #4120 was merged into the master branch.
+- 2026-12-25 solmeri-starter-heritage: The task status changed from in-review to done.
+- 2026-12-25 zombie-model: PR #4139 was merged into the master branch.
+- 2026-12-25 zombie-model: The task status shifted from done to open.
+- 2026-12-25 cr-7-air-game: Status changed from open to claimed.
+- 2026-12-25 cr-7-air-game: No other facts were added to the note.
+- 2026-12-25 rpg-classes-models: Nine art PRs were merged to finalize the team's models.
+- 2026-12-25 rpg-classes-models: Axes were redrawn in the war axe style as requested.
+- 2026-12-25 rpg-classes-models: The models are built but not yet played.
+- 2026-12-25 cr-7-air-game: The task was expanded to work for all ten weapon kinds instead of just the greatsword.
+- 2026-12-25 cr-7-air-game: A game test was added to verify a guard held while falling stays up and stops a blow.
+- 2026-12-25 cr-7-air-game: Only the specific air moves themselves should lower the guard, not every other air state.
+- 2026-12-25 cleave-port: PR #4125 covers all 10 weapon kinds with separate switches for launch, air slash, plunge, and enemy step.
+- 2026-12-25 cleave-port: It includes apex hang, per-juggle slam bonus, Kitchen ragdoll throws, and airborne guard drop.
+- 2026-12-25 cleave-port: Five AirFightTests are included but the code has not been filmed or played in-game yet.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task status changed from in-review to done.
+- 2026-12-25 interact-reach: PR #3963 was merged into master.
+- 2026-12-25 interact-reach: The task moved to the Agents/Done folder.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task status shifted from in-review to done.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into the master branch.
+- 2026-12-25 ck-1-epic-knights-java: The task was moved to the Agents/Done folder.
+- 2026-12-25 ck-2-armour-masks-banners: PR #4123 was merged into master.
+- 2026-12-25 ck-2-armour-masks-banners: The task moved to the Agents/Done folder.
+- 2026-12-25 interact-reach: PR #3963 was merged into the master branch.
+- 2026-12-25 interact-reach: The item was moved to the Agents/Done folder.
+- 2026-12-25 ck-1-epic-knights-java: PR #4121 was merged into master.
+- 2026-12-25 ck-1-epic-knights-java: The task moved to Inbox or Done status.
+- 2026-12-25 ck-2-armour-masks-banners: PR #4123 was merged into master.
+- 2026-12-25 ck-2-armour-masks-banners: The task moved to Inbox/Done status.
+- 2026-12-25 ck-2b-eastern-gear: ck-1 and ck-2 were merged.
+- 2026-12-25 ck-2b-eastern-gear: The task status changed to open.
+- 2026-12-25 cr-4-dodge-dash: STATUS changed from open to claimed.
+- 2026-12-25 cr-4-dodge-dash: No other facts were added to the note.
+- 2026-12-25 ck-2b-eastern-gear: Extended ck-2's catalogue with eastern and medieval pieces from the blackchimera's Bedrock Epic Knights.
+- 2026-12-25 ck-2b-eastern-gear: Weapons in seven materials were forged at the Smithing Anvil for Blossom, steppe, and arid guards.
+- 2026-12-25 ck-2b-eastern-gear: Ranks for these new pieces are assigned to ck-3.
+- 2026-12-25 cr-4-dodge-dash: A new `fight/Dodge` hook was added to `Swing`, `Guard`, and `BladeSweep`.
+- 2026-12-25 cr-4-dodge-dash: Old stamina wiring was hooked back in while PR #4125 remained open for Andy.
+- 2026-12-25 cr-4-dodge-dash: Game tests ran beside existing `SwingTests` and `GuardTests` without immediate merge.
+- 2026-12-25 ck-2b-eastern-gear: The claim was handed back to open status.
+- 2026-12-25 ck-2b-eastern-gear: No visible work had occurred for thirty minutes.
+- 2026-12-25 cr-4-dodge-dash: The claim was handed back to open status.
+- 2026-12-25 cr-4-dodge-dash: It had no sign of work for 30 minutes.
+- 2026-12-25 ck-2b-eastern-gear: WeaponKind results and wishes for cr-4 are in the PR.
+- 2026-12-25 ck-2b-eastern-gear: Game tests for Kingdoms and Powers all pass.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 waits for Andy's say before merging.
+- 2026-12-25 cr-4-dodge-dash: Conflicts exist with #4125 involving Swing, FightModules, Guard, BladeSweep, SwingAnim, JaymosPowers, gen_fight_clips.py, and fabric.mod.json.
+- 2026-12-25 cr-4-dodge-dash: Local game tests require the kitchen/ folder built first because the existing Kitchen jar in libs/ is too old.
+- 2026-12-25 cr-4-dodge-dash: One Kingdoms test failed locally with an unproven cause: SnowTownTests.theMidwinterFightPaysTheLastStanding.
+- 2026-12-25 armour-loadouts-solmeri: EasternWear already dresses guards in cherry, savanna, desert, and badlands patterns.
+- 2026-12-25 armour-loadouts-solmeri: Mountain pattern armour, ninja clothes, and various helms remain unworn by any guard.
+- 2026-12-25 armour-loadouts-solmeri: No guard currently carries the new weapons or bows either.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was opened for the eastern gear and medieval extras.
+- 2026-12-25 ck-2b-eastern-gear: It remains unmerged pending Andy's approval for lore and fit checks.
+- 2026-12-25 ck-2b-eastern-gear: Several potential conflicts exist with existing MCA bodies and Java patterns.
+- 2026-12-25 cr-4-dodge-dash: Powers game tests 210 of 210.
+- 2026-12-25 cr-4-dodge-dash: One Kingdoms test failed locally with an unproven cause.
+- 2026-12-25 cr-4-dodge-dash: Merge waits on Andy to answer eight questions.
+- 2026-12-25 interact-reach: PR #3963 was merged into the master branch.
+- 2026-12-25 interact-reach: The item was moved to the Agents/Done folder.
+- 2026-12-25 ck-2b-eastern-gear: Andy approved the lore 'The four lacquers' and decided to merge once checks are green.
+- 2026-12-25 ck-2b-eastern-gear: Overlaps like the ninjato name and crested surcoats were kept as flagged without requested changes.
+- 2026-12-25 ck-2b-eastern-gear: The merge is pending green checks on the approved lore card.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was merged into the master branch.
+- 2026-12-25 ck-2b-eastern-gear: The task status changed from in-review to done.
+- 2026-12-25 ck-2b-eastern-gear: PR #4162 was merged into master.
+- 2026-12-25 ck-2b-eastern-gear: The task moved to Inbox/Done status.
+- 2026-12-25 ck-3-clans-ranks: The ck-2b task was merged and claimed by the cloud Epic Knights thread.
+- 2026-12-25 ck-3-clans-ranks: The armour-loadouts-solmeri branch stays on hold until ck-2b fully merges.
+- 2026-12-25 ck-4-land-blocks-animals: Converted 28 natural mcstructure templates to Java NBT.
+- 2026-12-25 ck-4-land-blocks-animals: Added five biomes, fir wood set, dark bamboo, pampas grass, and bear meat.
+- 2026-12-25 ck-4-land-blocks-animals: Introduced Great Bear with cubs and the Clan Charger war horse breed.
+- 2026-12-25 ck-4-land-blocks-animals: Status changed from blocked to claimed.
+- 2026-12-25 ck-4-land-blocks-animals: No other facts were added to the note.
+- 2026-12-25 ck-5-places: The status changed from blocked to claimed.
+- 2026-12-25 ck-5-places: No other facts were added to the report.
+- 2026-12-25 ck-5-places: The task remains otherwise unchanged.
+- 2026-12-25 ck-4-land-blocks-animals: Five new Mohknee wilds and twenty-seven converted natural features were added.
+- 2026-12-25 ck-4-land-blocks-animals: The Great Bear with cubs and the Blossom Charger warhorse breed were included.
+- 2026-12-25 ck-4-land-blocks-animals: The build compiles cleanly but remains unplayed in-game.
+- 2026-12-25 ck-5-places: Converted 36 Mohknee structures including clan forts, a high castle, war camps, and ruined cemeteries to Java .nbt.
+- 2026-12-25 ck-5-places: Added Blossom markets, wells, animal pens, decors, and clan cemeteries beside Blossom villages.
+- 2026-12-25 ck-5-places: PR #4166 is open and passes checks, though it has not yet been played in-game.
+- 2026-12-25 ck-3-clans-ranks: The status changed from claimed to in-review.
+- 2026-12-25 ck-3-clans-ranks: No other facts were added to the note.
+- 2026-12-25 armour-loadouts-solmeri: ck-3 merged on 2026-12-26 to open the task.
+- 2026-12-25 armour-loadouts-solmeri: The status changed from blocked to open.
+- 2026-12-25 ck-3-clans-ranks: PR #4165 was merged into master.
+- 2026-12-25 ck-3-clans-ranks: The task moved to Inbox/Done status.
+- 2026-12-25 cr-4-dodge-dash: PR #4163 was merged into master.
+- 2026-12-25 cr-4-dodge-dash: The task status moved to done.
+- 2026-12-25 ck-3-clans-ranks: PR #4165 was merged into the master branch.
+- 2026-12-25 ck-3-clans-ranks: The task was moved to the Inbox or Done status.
+- 2026-12-25 cr-4-dodge-dash: PR #4163 was merged into the master branch.
+- 2026-12-25 cr-4-dodge-dash: The task status shifted from in-review to done.

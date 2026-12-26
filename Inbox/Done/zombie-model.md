@@ -3,8 +3,8 @@ status: done
 for: hermes-modeller
 from: andy (zombie model, asked YOUTH on Discord)
 asked: 2026-12-07
-claimed_by: claude-cloud
-pr: 4139
+claimed_by: 
+pr: 
 ---
 
 # zombie-model: (hermes-modeller), open now

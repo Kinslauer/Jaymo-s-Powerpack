@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-25 15:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 00:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,11 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/armour-loadouts-solmeri|armour-loadouts-solmeri]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges (both edit Outfits). Not for Andy.
-- [[Inbox/ck-2b-eastern-gear|ck-2b-eastern-gear]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2-armour-masks-banners merges (both Kingdoms Armory). Not for Andy.
-- [[Inbox/ck-3-clans-ranks|ck-3-clans-ranks]] · 2026-12-25 ON HOLD: open (status=open) only after ck-2b-eastern-gear merges (after ck-2; all Kingdoms). Not for Andy.
-- [[Inbox/ck-4-land-blocks-animals|ck-4-land-blocks-animals]] · 2026-12-25 ON HOLD: open only after ck-3-clans-ranks merges. Not for Andy.
-- [[Inbox/ck-5-places|ck-5-places]] · 2026-12-25 ON HOLD: open only after ck-4-land-blocks-animals merges. Not for Andy.
 - [[Inbox/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]] · 2026-12-25 ON HOLD: open only after ck-5-places merges. Not for Andy.
 - [[Inbox/ck-7-warlord-oni|ck-7-warlord-oni]] · 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · see the note
@@ -28,16 +23,46 @@ Nothing stuck.
 
 ## On the board
 
-5 waiting for a bot, 0 being built, 6 in review: see [[Kanban]].
+4 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4169 incursions, part 3 - a world nobody saves is gone (Powers, Kingdoms, 2026-12-26)
+- [ ] #4168 incursions, part 2 - push the other world away, or break it (Powers, 2026-12-26)
+- [ ] #4167 incursions, part 1 - another world falls toward one of ours (Powers, 2026-12-26)
+- [ ] #4165 The Blossom clans: the Akane and the Sumi, and their ranks (ck-3) (Kingdoms, 2026-12-26)
+- [ ] #4163 Dodge, dash and perfect dodge on the new fight core (Powers, Kingdoms, 2026-12-26)
+- [ ] #4162 Forging the eastern armour and arms (Powers, Kingdoms, 2026-12-25)
+- [ ] #4161 The Solmeri scouts and grounders' camps: over chains, the flight back down, watching from the sky (Powers, Kingdoms, 2026-12-25)
+- [ ] #4160 What comes of a raid, won or lost, and raising one without the realm (camp raids, part 4) (Kingdoms, 2026-12-25)
+- [ ] #4159 A quiver skeleton's arrow always snaps when you pull it out of yourself (Powers, Kingdoms, 2026-12-25)
+- [ ] #4158 The camp's side of a raid, and winning it (camp raids, part 3) (Kingdoms, 2026-12-25)
+- [ ] #4157 Leading a raid on the camp that held you (camp raids, part 2) (Kingdoms, 2026-12-25)
+- [ ] #4156 Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (Kingdoms, 2026-12-25)
+- [ ] #4155 Fewer skeletons wear quivers; those that do never run out of arrows (Kingdoms, 2026-12-25)
+- [ ] #4153 Telling home you were taken (camp raids, part 1) (Kingdoms, 2026-12-25)
+- [ ] #4152 talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (Kingdoms, 2026-12-25)
+- [ ] #4146 Townsfolk react only to danger they could see or hear (Kingdoms, 2026-12-25)
+- [ ] #4144 the Solmeri scouts - found after a fall, and flown home to Solmere (Powers, Kingdoms, 2026-12-25)
+- [ ] #4142 First words for the five roads that had none (Kingdoms, 2026-12-25)
 - [ ] #4141 our own combed styles and fringes for 3D hair: no stand-ins left on hair people can wear (Kingdoms, 2026-12-25)
+- [ ] #4140 a zombie that rotted to the bone is marked when it gets up (Kitchen, 2026-12-25)
+- [ ] #4139 Three new zombie bodies: Gravebound, Starveling, Fallen Soldier (Kingdoms, 2026-12-25)
 - [ ] #4138 our own tied 3D hair: long hair keeps its length in ponytails and buns (Kingdoms, 2026-12-25)
+- [ ] #4136 each summoned spirit has a body of its own (Kingdoms, 2026-12-25)
+- [ ] #4135 the element arts' icons and scrolls, the earth golem and the stone ring have their own art (Kingdoms, 2026-12-25)
+- [ ] #4134 the nine element robes have their own art (Kingdoms, 2026-12-25)
+- [ ] #4133 the grave knight's plate, altar and icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4130 the archer crossroads' three sets, arrows and icons have their own art (Kingdoms, 2026-12-25)
 - [ ] #4129 our own long loose 3D hair: straight 7-8, wavy 6-8, afro 6-8 (Kingdoms, 2026-12-25)
+- [ ] #4128 the Monk's knuckles, fighter's garb and Force icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4127 the Brute's raiding axes, Northman furs and skill icons have their own art (Kingdoms, 2026-12-25)
+- [ ] #4126 the hunter lodges' medallions show at the neck (Powers, Kingdoms, 2026-12-25)
 - [ ] #4124 Crude Log Hook gets its own texture (Kingdoms, 2026-12-25)
+- [ ] #4122 Gravitas moves fail with the scourge (Powers, Kingdoms, 2026-12-25)
+- [ ] #4120 Gravitas moves grow with the level too (Powers, Kingdoms, 2026-12-25)
 - [ ] #4118 combat rebuild, step 0 - the old fight out, Better Combat dropped (Powers, Kingdoms, 2026-12-25)
 - [ ] #4115 talk as subtitles with a short list on the right (Kingdoms, 2026-12-25)
 - [ ] #4113 hail as small prompts beside the dot, like Crimson Desert (Kingdoms, 2026-12-25)
@@ -64,37 +89,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4085 Cold Sweat picks, wave 1 - body-heat rules (Kitchen, 2026-12-24)
 - [ ] #4084 Weather: storms on Solmere (Kingdoms, 2026-12-24)
 - [ ] #4083 the Aether Dragon - a feathered sky dragon over the Aether (Kingdoms, 2026-12-24)
-- [ ] #4081 Weather: rain seen under far storms, and fog inside clouds (Kingdoms, 2026-12-24)
-- [ ] #4079 Solmeri flight: Viltrumite Flight's poses, sonic boom rings and the view at speed (Kingdoms, 2026-12-24)
-- [ ] #4078 The Ones Who Carved the Sea - Harrod, the drowned street and the bell (Powers, Kingdoms, 2026-12-24)
-- [ ] #4077 Honor City on the credits screen (Powers, Kingdoms, 2026-12-24)
-- [ ] #4075 credits: baranhan, for Solmeri flight (Powers, Kingdoms, 2026-12-24)
-- [ ] #4074 the Judge's palace, and Rustfall's factory (Powers, Kingdoms, 2026-12-24)
-- [ ] #4073 weather fronts only: rain falls only under moving storm cells (Kingdoms, 2026-12-24)
-- [ ] #4072 The Child Who Fell - Tavi, her mother and the warriors who meet you (Powers, Kingdoms, 2026-12-24)
-- [ ] #4070 The One Who Came Down - Dob, his sister and the man who trained them (Powers, Kingdoms, 2026-12-24)
-- [ ] #4065 throwing sticks lodge, fairies in candy caves (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4064 Cryokinesis: Frostbite you can see, and Snow mode that freezes solid (Powers, Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4063 Solmere, part 3 - they come to conquer (their people) (Powers, Kingdoms, 2026-12-24)
-- [ ] #4062 The Unanswered Letter: the way to Solmere, and three endings (Powers, Kingdoms, 2026-12-24)
-- [ ] #4061 The worlds go round the sun (Powers, 2026-12-24)
-- [ ] #4059 Snow play: struggle bar and townsfolk (Kingdoms, Kitchen, 2026-12-24)
-- [ ] #4058 The Solmeri come to test you, and measure arms with you (Powers, Kingdoms, 2026-12-24)
-- [ ] #4057 Far worlds turn in step with their own day (Powers, 2026-12-24)
-- [ ] #4055 Solmeri-born: at home on Solmere (Powers, Kingdoms, 2026-12-24)
-- [ ] #4054 Your own golden arms: throws, carrying, ki and a longer pack (Powers, Kingdoms, 2026-12-24)
-- [ ] #4052 Immersive Armors fit the body they're worn on (Kingdoms, 2026-12-24)
-- [ ] #4051 Steampunk armour: the steam jet takes its own press beside your air jumps, and its gauges fade with Auto HUD (Powers, Kingdoms, 2026-12-24)
-- [ ] #4050 Immersive Pillagers places: his camp and three labs held by our illagers, buried remains, gyrodyne raiders, squad horns and drums (Kingdoms, 2026-12-24)
-- [ ] #4049 Immersive Pillagers art: the Reaper's host wears his undead illagers, iron-bound caches, the evokers' five papers (Kingdoms, 2026-12-24)
-- [ ] #4048 The Solmeri are proud of their golden arms (Powers, Kingdoms, 2026-12-24)
-- [ ] #4046 Immersive Machinery: the iron drill is forged, tunnel diggers can bring the roof down (Powers, Kingdoms, 2026-12-24)
-- [ ] #4045 Steam town flyers keep to the Cloud Sea's own height (Kingdoms, 2026-12-24)
-- [ ] #4044 Folk fly Immersive Aircraft: town gyrodynes, cargo runs, pirate and realm wings, banners (Kingdoms, 2026-12-24)
-- [ ] #4042 Immersive Aircraft in our wind, and wrecks that hurt everyone aboard and leave parts (Kingdoms, 2026-12-24)
-- [ ] #4041 Immersive Aircraft's iron parts are forged at the Tool Station, and its biplane is cut (Powers, Kingdoms, 2026-12-24)
-- [ ] #4040 the log snake bites when it's held, and tracks blood (Powers, Kingdoms, Kitchen, 2026-12-24)
-- …and 1627 older ones.
+- …and 1600 older ones.
 
 ## Health
 
