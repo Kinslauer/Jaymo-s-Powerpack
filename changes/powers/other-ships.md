@@ -9,3 +9,8 @@
   Solmere. Break her and that kingdom is let be, and her hold is yours.
 - `SpaceFlyer` (how they're flown), `SpaceTraffic` (cutters and the raid ship); Kingdoms `SolmereConquests#crossing` and `#sunk`.
 - Built; not played.
+- **Lifting people off a falling world**: a ship can land on one now (look at it out in space and press the autopilot key, or fly
+  into it). On a living one, people hiding in the ruins run for a ship with room and climb in: a seat each, and two in each empty
+  row of a Mule's hold. Set down anywhere else and they get out, pay and stay. Each one off it is one fewer on whoever breaks it.
+  When it ends, a ship standing near you or flying there comes out into space with you.
+- `incursion/Ferry`, course number `SpacePlaces#FALLING`.

@@ -204,6 +204,22 @@ public final class Landing {
 		return new Vec3(heart.x - flat.x * IN_FAR, floor(server, state) + IN_HIGH, heart.z - flat.z * IN_FAR);
 	}
 
+	/** Flat open ground near its city for a ship to be set down on, by the way in. */
+	public static @Nullable BlockPos ground(MinecraftServer server, ServerLevel level) {
+		Vec3 heart = Vec3.atCenterOf(heart(server, Incursion.state(server)));
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 40; i++) {
+			double a = random.nextDouble() * Math.PI * 2.0, r = 50.0 + random.nextDouble() * 60.0;
+			int x = Mth.floor(heart.x + Math.cos(a) * r), z = Mth.floor(heart.z + Math.sin(a) * r);
+			level.getChunk(x >> 4, z >> 4);
+			BlockPos spot = com.jaymospowers.power.zfighter.ZFighterSpace.surface(level, x, z);
+			if (spot != null) {
+				return spot;
+			}
+		}
+		return null;
+	}
+
 	/** {@code player} flies out of its air by themselves: no lift is waiting on them any more. */
 	public static void left(ServerPlayer player) {
 		player.removeAttached(Lifts.WAY);
@@ -282,7 +298,7 @@ public final class Landing {
 		Vec3 at = out(server);
 		for (ServerPlayer player : List.copyOf(level.players())) {
 			// (whoever's from the Wroth stays there; whoever came by the Patrol's lift is taken back by it)
-			if (!stays(player) && !Lifts.back(player)) {
+			if (!stays(player) && !Lifts.back(player) && !com.jaymospowers.power.zfighter.ZFighterPodTrip.thrownOff(player)) {
 				LostWorlds.adrift(server, player, at);
 			}
 		}

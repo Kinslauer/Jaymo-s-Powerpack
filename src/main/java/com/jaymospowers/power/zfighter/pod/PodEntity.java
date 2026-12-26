@@ -81,6 +81,8 @@ public class PodEntity extends Entity {
 	/** A Mule's load, to be drawn: a bit for each row of its hold with something in it, and over them what it carries on its back (a hull's number and one). Not saved. */
 	static final EntityDataAccessor<Integer> LOAD = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.INT);
 	static final int BACK_SHIFT = 4;
+	/** People taken off a falling world, in its seats and its hold ({@code incursion.Ferry}). Server only, saved. */
+	private int people;
 	/** How far it leans in the air, in steps of {@link #BANK_STEP} degrees (its left side down when more than 0). Not saved. */
 	static final EntityDataAccessor<Byte> BANK = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
 	static final float BANK_STEP = 1.0F;
@@ -111,7 +113,7 @@ public class PodEntity extends Entity {
 	static final double DISMOUNT = 2.4;
 
 	/** The sockets a pod made from nothing has, and the slots the cargo hold can have at most (a Mule's four rows). */
-	static final int DEFAULT_SOCKETS = PodModules.FEWEST_SOCKETS, HOLD_SLOTS = 36;
+	static final int DEFAULT_SOCKETS = PodModules.FEWEST_SOCKETS, HOLD_SLOTS = 36, PEOPLE_A_ROW = 2;
 	/** A pod saved before modules had its legs, and this many sockets. */
 	static final int LEGACY_SOCKETS = 3;
 	/** Bits a part slot's forging grade takes in {@link #FORGED}. */
@@ -228,6 +230,30 @@ public class PodEntity extends Entity {
 	/** What it carries on its back ({@code null}: nothing), to be drawn. */
 	public void setOnBack(@Nullable ShipHull hull) {
 		entityData.set(LOAD, entityData.get(LOAD) & (1 << BACK_SHIFT) - 1 | (hull == null ? 0 : hull.ordinal() + 1) << BACK_SHIFT);
+	}
+
+	/** How many people off a falling world are aboard. */
+	public int people() {
+		return this.people;
+	}
+
+	public void setPeople(int people) {
+		this.people = Math.max(0, people);
+	}
+
+	/** How many it can take, besides its pilot: a seat each, and two in each empty row of a Mule's hold. */
+	public int peopleMost() {
+		int most = Math.max(0, seats() - 1);
+		if (hull().hauls) {
+			for (int row = 0; row < holdRows(); row++) {
+				boolean empty = true;
+				for (int i = 0; i < 9; i++) {
+					empty &= hold.getItem(row * 9 + i).isEmpty();
+				}
+				most += empty ? PEOPLE_A_ROW : 0;
+			}
+		}
+		return most;
 	}
 
 	/** Which rows of a Mule's hold are full enough to show their crates. */
@@ -502,6 +528,7 @@ public class PodEntity extends Entity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		setHull(ShipHull.of(input.getIntOr("hull", 0)));
+		this.people = input.getIntOr("people", 0);
 		entityData.set(GRADE, Mth.clamp(input.getIntOr("grade", 0), 0, PodGrades.MAX_GRADE));
 		entityData.set(FILLED, input.getIntOr("filled", 0));
 		entityData.set(DAMAGED, input.getIntOr("damaged", 0));
@@ -526,6 +553,7 @@ public class PodEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putInt("hull", entityData.get(HULL));
+		output.putInt("people", this.people);
 		output.putInt("grade", entityData.get(GRADE));
 		output.putBoolean("finished", entityData.get(FINISHED));
 		output.putInt("filled", entityData.get(FILLED));
@@ -817,8 +845,8 @@ public class PodEntity extends Entity {
 
 	// ---------------------------------------------------------------- what a trip carries
 
-	/** What a trip must carry from one pod to the pod that lands: what it is, the sockets and modules, the forging, the hold. */
-	public record Extras(ShipHull hull, int sockets, int modules, long forged, List<ItemStack> hold) {
+	/** What a trip must carry from one pod to the pod that lands: what it is, the sockets and modules, the forging, the hold and whoever is in it. */
+	public record Extras(ShipHull hull, int sockets, int modules, long forged, List<ItemStack> hold, int people) {
 	}
 
 	public Extras extras() {
@@ -826,11 +854,12 @@ public class PodEntity extends Entity {
 		for (int i = 0; i < HOLD_SLOTS; i++) {
 			held.add(hold.getItem(i).copy());
 		}
-		return new Extras(hull(), sockets(), entityData.get(MODULES), entityData.get(FORGED), held);
+		return new Extras(hull(), sockets(), entityData.get(MODULES), entityData.get(FORGED), held, this.people);
 	}
 
 	public void applyExtras(Extras extras) {
 		setHull(extras.hull());
+		this.people = extras.people();
 		entityData.set(SOCKETS, extras.sockets());
 		entityData.set(MODULES, extras.modules());
 		entityData.set(FORGED, extras.forged());

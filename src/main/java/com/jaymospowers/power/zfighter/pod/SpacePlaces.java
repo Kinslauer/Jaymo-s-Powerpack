@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -26,6 +27,8 @@ public final class SpacePlaces {
 	// ---- tuning ----
 	/** A course for place n is this and n (the worlds' indexes are all below it). */
 	public static final int COURSE = 100;
+	/** The course number of a world that's falling on one of ours ({@code incursion.Incursion}). */
+	public static final int FALLING = 300;
 	/** A course for the Patrol's post by world n is this and n. */
 	public static final int POSTS = 200;
 	/** What is taken from a place comes back after this many days. */
@@ -101,7 +104,7 @@ public final class SpacePlaces {
 
 	/** Whether course {@code index} is a Patrol post. */
 	public static boolean post(int index) {
-		return index >= POSTS;
+		return index >= POSTS && index < FALLING;
 	}
 
 	/** Whether course {@code index} is somewhere a ship docks: a post or a trade stop. */
@@ -111,12 +114,12 @@ public final class SpacePlaces {
 
 	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
 	public static @Nullable Vec3 centre(int index) {
-		return post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+		return index == FALLING ? Incursion.centre(Incursion.now()) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
 	}
 
 	/** How big course {@code index} is, itself (blocks). */
 	public static double size(int index) {
-		return post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+		return index == FALLING ? Incursion.now().radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
 	}
 
 	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */

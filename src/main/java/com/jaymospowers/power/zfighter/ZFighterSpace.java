@@ -417,7 +417,7 @@ public final class ZFighterSpace {
 			return 0;
 		}
 		int at = indexOf(from);
-		int lift = at == HOME_INDEX ? LIFT_HOME : LIFTS[at];
+		int lift = from == com.jaymospowers.power.zfighter.incursion.Landing.WORLD ? LIFTS[MOON] : at == HOME_INDEX ? LIFT_HOME : LIFTS[at];
 		return PodModules.kicked(PodGrades.discount(pod.grade(), pod.liftOf(lift)), PodModules.has(pod, PodModules.Kind.KICK_STAGE));
 	}
 
