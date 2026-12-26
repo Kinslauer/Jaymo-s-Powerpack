@@ -64,6 +64,9 @@ public final class Wroth {
 	/** On everyone of its holds ({@code WrothHolds}): they do their own fighting. */
 	public static final String FOLK = "jaymospowers_wroth_folk";
 
+	/** On those of other worlds who stand up to it ({@code WrothWorlds}; Kingdoms' {@code WrothFolk} has the same). */
+	static final String DEFENDER = "jaymospowers_wroth_defender";
+
 	private static final List<Entity> STALE = new ArrayList<>();
 	/** The ground's height under the heart, worked out once a run. */
 	private static final Map<ResourceKey<Level>, Integer> GROUND = new HashMap<>();
@@ -77,6 +80,7 @@ public final class Wroth {
 		WrothHolds.init();
 		WrothUrge.init();
 		WrothTwin.init();
+		WrothWorlds.init();
 		ServerEntityEvents.ENTITY_LOAD.register(Wroth::loaded);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STALE.clear();
@@ -94,6 +98,7 @@ public final class Wroth {
 		WrothHolds.tick(server);
 		WrothUrge.tick(server);
 		WrothTwin.tick(server);
+		WrothWorlds.tick(server);
 	}
 
 	public static @Nullable ServerLevel level(MinecraftServer server) {
@@ -132,7 +137,7 @@ public final class Wroth {
 	// ---------------------------------------------------------------- everything goes for everything
 
 	private static void loaded(Entity entity, ServerLevel level) {
-		if (level.dimension() != LEVEL) {
+		if (level.dimension() != LEVEL || entity.entityTags().contains(DEFENDER)) {
 			return;
 		}
 		if (entity.entityTags().contains(FOLK)) {

@@ -31,6 +31,9 @@ public final class WrothTalk {
 
 	/** {@code player} talks to {@code npc}. False if they aren't one of a hold's. */
 	public static boolean talk(ServerPlayer player, LivingEntity npc) {
+		if (WrothWorlds.talk(player, npc)) {
+			return true;
+		}
 		String id = WrothHolds.id(npc);
 		if (id == null || !(npc instanceof PathfinderMob mob) || !(npc.level() instanceof ServerLevel level)) {
 			return false;
@@ -44,6 +47,7 @@ public final class WrothTalk {
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		if (mine == 0) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.takings", true, () -> takings(player, npc, id, level)));
+			WrothWorlds.options(player, npc, options);
 		} else if (theirs == mine - 1) {
 			options.add(ZFighterNpcs.Option.of(KEY + (theirs == 0 ? "opt.rule" : "opt.place"), true, () -> {
 				say(mob, "fights");

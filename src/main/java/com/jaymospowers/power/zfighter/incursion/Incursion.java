@@ -269,7 +269,7 @@ public final class Incursion {
 	// ---------------------------------------------------------------- its clock
 
 	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one is on already or there's no such world. */
-	static boolean begin(MinecraftServer server, int target, Kind kind) {
+	public static boolean begin(MinecraftServer server, int target, Kind kind) {
 		if (state(server).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)) {
 			return false;
 		}
@@ -277,6 +277,15 @@ public final class Incursion {
 		set(server, new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F));
 		Landing.fresh(server);
 		toll(server, target, 0.5F);
+		return true;
+	}
+
+	/** The Wroth is brought down on {@code target} by somebody who's beaten it ({@code wroth.WrothWorlds}): the days of warning are gone already. */
+	public static boolean bring(MinecraftServer server, int target) {
+		if (!begin(server, target, Kind.WROTH)) {
+			return false;
+		}
+		set(server, state(server).at(CLOSING + PACE * EVERY));
 		return true;
 	}
 
@@ -288,6 +297,7 @@ public final class Incursion {
 	/** It's gone. */
 	static void end(MinecraftServer server) {
 		int target = state(server).target();
+		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false);
 		server.overworld().removeAttached(Blows.DEEDS);
 		set(server, State.QUIET);
 		StarGun.rest(server, target);

@@ -18,6 +18,8 @@ public final class WrothFolk {
 	static final String TAG = "jaymospowers_wroth_folk";
 	/** Which character {@link ZFighterFolk} takes them for. */
 	static final String KIND = "wroth";
+	/** On one of another world's own, stood up to them (Powers' {@code wroth.Wroth} has the same). */
+	static final String DEFENDER_TAG = "jaymospowers_wroth_defender", DEFENDER_KIND = "wroth_defender";
 	private static final String CLOTHES = "jaymoskingdoms:skins/clothing/wroth/%s_%d.png";
 	private static final int CREW = 4, RULERS = 2;
 
@@ -44,6 +46,27 @@ public final class WrothFolk {
 		if (mob instanceof Villager v) {
 			int which = Math.floorMod(mob.getName().getString().hashCode(), ruler ? RULERS : CREW);
 			McaCompat.look(v, java.util.Map.of(), String.format(java.util.Locale.ROOT, CLOTHES, ruler ? "ruler" : "crew", which));
+		}
+		return mob;
+	}
+
+	/**
+	 * Called by Powers (by name): one of another world's own at {@code at} facing {@code yaw}, come to stand up for it against
+	 * the Wroth: of the blood {@code heritage} ({@link Heritage.Kind#byKey}, or whatever that land gives), with the name and look
+	 * they were given before, or new ones for an empty {@code name}. Null without MCA.
+	 */
+	public static @Nullable LivingEntity defender(ServerLevel level, Vec3 at, float yaw, boolean female, String heritage, String name, CompoundTag look) {
+		PathfinderMob mob = McaCompat.LOADED ? McaBridge.tagged(level, at, yaw, female, DEFENDER_TAG) : null;
+		if (mob == null) {
+			return null;
+		}
+		Heritage.Kind kind = heritage.isEmpty() ? null : Heritage.Kind.byKey(heritage);
+		if (kind != null) {
+			VillagerHeritage.born(mob, kind, null);
+		}
+		if (!name.isEmpty()) {
+			McaBridge.rename(mob, name);
+			McaBridge.wear(mob, look);
 		}
 		return mob;
 	}
