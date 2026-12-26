@@ -15,11 +15,23 @@
       "id": "#c:foods/bread",
       "required": false
     },
-    "jaymoskitchen:dough_bait",
-    "jaymoskitchen:boilie",
-    "jaymoskitchen:groundbait",
+    {
+      "id": "jaymoskitchen:dough_bait",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:boilie",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:groundbait",
+      "required": false
+    },
     "jaymoskitchen:dough",
-    "jaymoskitchen:corn",
+    {
+      "id": "jaymoskitchen:corn",
+      "required": false
+    },
     "jaymoskitchen:rice",
     "jaymoskitchen:fish_bait",
     "#jaymoskitchen:cooking/bread"

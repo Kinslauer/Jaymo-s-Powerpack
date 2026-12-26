@@ -7,17 +7,53 @@
       "id": "#c:foods/raw_fish",
       "required": false
     },
-    "jaymoskitchen:herring",
-    "jaymoskitchen:grayling",
-    "jaymoskitchen:shrimp",
-    "jaymoskitchen:mountain_whitefish",
-    "jaymoskitchen:bluegill_sunfish",
-    "jaymoskitchen:rock_bass",
-    "jaymoskitchen:crappie",
-    "jaymoskitchen:creek_chub",
-    "jaymoskitchen:longnose_dace",
-    "jaymoskitchen:threadfin_shad",
-    "jaymoskitchen:goldeye",
-    "jaymoskitchen:capelin"
+    {
+      "id": "jaymoskitchen:herring",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:grayling",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:shrimp",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:mountain_whitefish",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:bluegill_sunfish",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:rock_bass",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:crappie",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:creek_chub",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:longnose_dace",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:threadfin_shad",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:goldeye",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:capelin",
+      "required": false
+    }
   ]
 }

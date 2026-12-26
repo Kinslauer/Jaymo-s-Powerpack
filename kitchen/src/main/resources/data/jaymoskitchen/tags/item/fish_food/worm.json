@@ -1,8 +1,17 @@
 {
   "values": [
-    "jaymoskitchen:earthworm",
-    "jaymoskitchen:maggots",
-    "jaymoskitchen:lugworm",
+    {
+      "id": "jaymoskitchen:earthworm",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:maggots",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:lugworm",
+      "required": false
+    },
     "minecraft:spider_eye",
     {
       "id": "fishofthieves:earthworms",
