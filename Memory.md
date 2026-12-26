@@ -1856,3 +1856,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-8-npcs-rest: The task status shifted from in-review to done.
 - 2026-12-26 ck-7-warlord-oni: The hold on task ck-7 is over after merging ck-6 and CR-8.
 - 2026-12-26 ck-7-warlord-oni: Andy builds the feature on branch claude/ck-7-warlord-oni.
+- 2026-12-26 cr-10-fists-powers: Step 10 of the combat rebuild was ordered.
+- 2026-12-26 cr-10-fists-powers: cr-9 merged from ticket #4237.
+- 2026-12-26 cr-10-fists-powers: The merge is on hold until Andy play-tests its shields.
+- 2026-12-26 cr-9-shields: The status changed from blocked to done.
+- 2026-12-26 cr-9-shields: No other facts were added to the note.
