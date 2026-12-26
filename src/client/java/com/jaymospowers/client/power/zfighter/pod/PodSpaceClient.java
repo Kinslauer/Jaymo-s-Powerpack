@@ -138,6 +138,7 @@ public final class PodSpaceClient {
 					lamp(collector, poseStack, rel.add(0.0, 3.4, 0.0), 1.1F, red ? 0xFF4038 : 0x4080FF);
 				}
 				case PodFlight.LINER -> liner(collector, poseStack, rel, o, p, time);
+				case PodFlight.BREACHER -> breacher(collector, poseStack, rel, o, was.getOrDefault(o.id(), o), time);
 				case PodFlight.RAID_SHIP -> raidShip(collector, poseStack, rel, o, time, Math.min(150.0, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0));
 				case PodFlight.BOLT -> bolt(collector, poseStack, rel, o.tag() == 1 ? PATROL_BOLT : BOLT_RGB);
 				case PodFlight.HAULER -> hauler(collector, poseStack, rel, o, was.getOrDefault(o.id(), o));
@@ -390,6 +391,24 @@ public final class PodSpaceClient {
 			poseStack.popPose();
 		}
 		lamp(collector, poseStack, rel.add(0.0, 4.0, 0.0), flying ? 1.6F : 0.6F + 0.5F * Mth.sin(time * 0.5F) * Mth.sin(time * 0.13F), 0xFF5030);
+	}
+
+	/** A breaching pod: a blunt iron slug with a ring of teeth, and the lamp in its nose that gives it away. */
+	private static final Part[] SLUG = {part(-1.2, -1.2, -2.4, 2.4, 2.4, 4.4, 0x5B1C1F), part(-1.5, -1.5, 0.6, 3.0, 3.0, 0.8, DARK), part(-0.8, -0.8, -3.0, 1.6, 1.6, 0.6, DARK),
+		part(-1.3, 0.9, 2.0, 0.5, 0.5, 1.2, 0xD8C9A6), part(0.8, 0.9, 2.0, 0.5, 0.5, 1.2, 0xD8C9A6), part(-1.3, -1.4, 2.0, 0.5, 0.5, 1.2, 0xD8C9A6), part(0.8, -1.4, 2.0, 0.5, 0.5, 1.2, 0xD8C9A6)};
+
+	private static void breacher(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, PodFlight.Obj before, float time) {
+		double dx = o.x() - before.x(), dy = o.y() - before.y(), dz = o.z() - before.z();
+		poseStack.pushPose();
+		poseStack.translate(rel.x, rel.y, rel.z);
+		if (dx * dx + dz * dz > 1.0E-6) {
+			poseStack.rotate(Axis.YP.rotation((float) Math.atan2(dx, dz)));
+			poseStack.rotate(Axis.XP.rotation((float) -Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+		}
+		poseStack.rotate(Axis.ZP.rotationDegrees(time * 9.0F));
+		ship(collector, poseStack, SLUG, 1.0F);
+		poseStack.popPose();
+		lamp(collector, poseStack, rel, 2.6F + 0.8F * Mth.sin(time * 0.8F), 0xFFB050);
 	}
 
 	/** The raiders' hoard: crates and a strongbox lashed together, a red lamp on them. */

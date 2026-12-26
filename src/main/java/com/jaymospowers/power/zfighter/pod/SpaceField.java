@@ -48,6 +48,7 @@ final class SpaceField {
 	static void init() {
 		SpacePlaces.init();
 		SpaceStops.init();
+		SpaceLine.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> FIELD.tick(server));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FIELD.clear());
 	}
@@ -127,6 +128,7 @@ final class SpaceField {
 			switch (b.kind) {
 				case PodFlight.RAIDER -> raider(space, b);
 				case PodFlight.CUTTER -> this.traffic.cutter(space, b);
+				case PodFlight.BREACHER -> this.raidShips.breacher(space, b);
 				case PodFlight.BOLT -> {
 					move(b);
 					if (--b.life <= 0) {

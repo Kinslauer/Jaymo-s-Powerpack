@@ -55,6 +55,8 @@ public final class Wayfarers {
 	/** With her hull gone, this long to reach an escape hatch before she falls to the nearest world (ticks), and how fast she drifts (blocks a tick). */
 	static final int BREAKS_UP = 20 * 40;
 	static final double DRIFTS = 0.35;
+	/** With nobody left aboard but raiders, she's theirs after this long (ticks). */
+	static final int TAKES = 160;
 	/** A pod out of an escape hatch goes for a raiders' ship hanging dead within this of her (blocks), and what is in its tank then. */
 	static final double BREACHES = 240.0;
 	static final int ESCAPE_FUEL = 6;
@@ -75,6 +77,8 @@ public final class Wayfarers {
 		@Nullable BlockPos ground;
 		/** Her hull is gone: she breaks up at this tick (0: she's sound), drifting this way meanwhile. */
 		int breaksUp;
+		/** How long raiders have had her to themselves (ticks). */
+		int raiders;
 		Vec3 drift = Vec3.ZERO;
 
 		Voyage(int from) {
@@ -116,6 +120,11 @@ public final class Wayfarers {
 	/** How {@code ship}'s star engine burns, on either side ({@code PodEntity.PARKED} to {@code BOOSTING}; parked for a ship under sail). */
 	public static int burn(Entity ship) {
 		return ask("burn", SHIP, 0, ship) instanceof Integer n ? n : 0;
+	}
+
+	/** The ship of blocks {@code who} is aboard, or null. */
+	static @Nullable Entity shipOf(Entity who) {
+		return ask("on", new Class<?>[] {Entity.class}, null, who) instanceof Entity ship ? ship : null;
 	}
 
 	/** Whether {@code who} stands on {@code ship}, on either side. */
@@ -316,6 +325,11 @@ public final class Wayfarers {
 		}
 
 		@Override
+		public Entity built() {
+			return this.ship;
+		}
+
+		@Override
 		public boolean steered(ServerPlayer player) {
 			return player == this.pilot;
 		}
@@ -424,6 +438,29 @@ public final class Wayfarers {
 			return;
 		}
 		if (people.isEmpty()) {
+			if (RaidShips.crewed(ship)) {
+				if (voyage == null) {
+					voyage = new Voyage(SpaceFlight.HOME);
+					OUT.put(ship.getUUID(), voyage);
+				}
+				voyage.seen = now;
+				if (now % READY_EVERY == 0) {
+					ready(space, ship.position());
+				}
+				if (++voyage.raiders > TAKES) {
+					// they have her, and off they go
+					RaidShips.take(space, ship);
+					ServerPlayer was = voyage.captain == null ? null : server.getPlayerList().getPlayer(voyage.captain);
+					if (was != null) {
+						was.sendOverlayMessage(Component.translatable("message.jaymospowers.wayfarer.taken").withStyle(ChatFormatting.RED));
+					}
+					OUT.remove(ship.getUUID());
+				}
+				if (voyage.sim != null) {
+					voyage.sim = null;
+				}
+				return;
+			}
 			if (voyage != null) {
 				voyage.sim = null;
 			}
@@ -434,6 +471,7 @@ public final class Wayfarers {
 			OUT.put(ship.getUUID(), voyage);
 		}
 		voyage.seen = now;
+		voyage.raiders = 0;
 		ServerPlayer pilot = pilot(ship), captain = pilot;
 		for (ServerPlayer player : people) {
 			captain = captain == null && player.getUUID().equals(voyage.captain) ? player : captain;

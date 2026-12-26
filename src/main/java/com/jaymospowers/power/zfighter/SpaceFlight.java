@@ -729,6 +729,10 @@ public final class SpaceFlight {
 		if (com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player) || com.jaymospowers.power.zfighter.farwatch.FarwatchJoining.breathes(player)) {
 			return;
 		}
+		if (com.jaymospowers.power.zfighter.pod.SpaceLine.on(player)) {
+			// (air comes down the line)
+			return;
+		}
 		UUID id = player.getUUID();
 		if (kiPays(player, KI_AIR)) {
 			if (TOLD_KI.add(id)) {

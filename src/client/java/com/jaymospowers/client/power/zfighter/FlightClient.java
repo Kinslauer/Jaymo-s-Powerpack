@@ -563,6 +563,12 @@ public final class FlightClient {
 					bracket(graphics, p[0], p[1], r * 1.3F + 4.0F, 0xFFE08850);
 					named(graphics, font, view, p, Component.translatable("space.jaymospowers.raid_ship"), 0xFFE08850);
 				}
+				case PodFlight.BREACHER -> {
+					if (ticks / 4 % 2 == 0) {
+						bracket(graphics, p[0], p[1], r * 1.4F + 6.0F, WARN);
+					}
+					named(graphics, font, view, p, Component.translatable("space.jaymospowers.breacher"), WARN);
+				}
 				case PodFlight.RAID_SHIP -> {
 					int look = o.tag() & 15, colour = look == 0 ? WARN : GREEN;
 					bracket(graphics, p[0], p[1], r * 1.3F + 4.0F, colour);

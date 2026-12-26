@@ -49,6 +49,16 @@ final class RaidShips {
 	static final double CREW_HP = 60.0, CAPTAIN_HP = 160.0;
 	/** What is left of her hull once she's yours (share). */
 	static final double LEFT = 0.4;
+	/** Against a ship you walk about in: how often she sends a breaching pod (ticks), how near she must be and how many at once. */
+	static final int SENDS_EVERY = 20 * 28, PODS = 2, BOARDERS = 3;
+	static final double SENDS_AT = 420.0;
+	/** A breaching pod: how tough, how fast, how sharply it can turn (share of the way toward its mark a tick) and how long it flies (ticks). */
+	static final double POD_HP = 3.0, POD_SPEED = 2.3, POD_TURN = 0.045, POD_R = 4.0, BOARDER_HP = 45.0;
+	static final int POD_FLIES = 20 * 22;
+	/** She comes this much sooner for a ship you walk about in. */
+	static final double SOONER = 0.5;
+	/** What a breaching pod does to a hull (share). */
+	static final double HOLES = 0.06;
 	/** {@code SpaceBody.look}: under way, hanging dead, taken from somebody and held. */
 	static final int FLYING = 0, DEAD = 1, TAKEN = 2;
 	private static final Class<?>[] SHIP = {Entity.class};
@@ -101,7 +111,7 @@ final class RaidShips {
 			return;
 		}
 		if (this.next < 0) {
-			this.next = EVERY + this.field.random.nextInt(SPREAD);
+			this.next = (int) ((EVERY + this.field.random.nextInt(SPREAD)) * (this.field.ships.stream().anyMatch(ship -> ship.built() != null) ? SOONER : 1.0));
 		} else if (--this.next == 0) {
 			this.next = -1;
 			PodSpace ship = this.field.ships.get(this.field.random.nextInt(this.field.ships.size()));
@@ -156,6 +166,10 @@ final class RaidShips {
 			this.field.shoot(space, b, ship.shipPos(), ship.velocity(), d, false);
 			b.wait = WAIT;
 		}
+		if (ship.built() != null && d < SENDS_AT && ++b.progress >= SENDS_EVERY) {
+			b.progress = 0;
+			send(space, b, ship);
+		}
 		if (b.built == null && d < BUILT) {
 			build(space, b);
 		} else if (b.built != null && d > UNBUILT) {
@@ -194,6 +208,107 @@ final class RaidShips {
 
 	private static void keep(ServerLevel space, Vec3 at) {
 		space.getChunkSource().addTicketWithRadius(SpaceFlight.KEEP, ChunkPos.containing(BlockPos.containing(at)), 3);
+	}
+
+	// ---------------------------------------------------------------- her breaching pods
+
+	/** A pod of hers for {@code ship}'s side: its lamp gives it away, it can't turn sharply, and a shot or two breaks it. */
+	private void send(ServerLevel space, SpaceBody b, PodSpace ship) {
+		int out = 0;
+		for (SpaceBody other : this.field.bodies) {
+			out += other.kind == PodFlight.BREACHER && !other.done ? 1 : 0;
+		}
+		if (out >= PODS || crew(ship.built()).size() >= BOARDERS * 2) {
+			return;
+		}
+		SpaceBody pod = this.field.add(PodFlight.BREACHER, b.x, b.y - 6.0, b.z, POD_R);
+		pod.maxHp = pod.hp = POD_HP;
+		pod.life = POD_FLIES;
+		pod.after = ship;
+		pod.drift(ship.shipPos().subtract(pod.pos()).normalize().scale(POD_SPEED));
+		ship.notice(PodSpace.N_POD_COMING, 0);
+		space.playSound(null, b.x, b.y, b.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.HOSTILE, 4.0F, 0.5F);
+	}
+
+	/** One tick of a breaching pod. */
+	void breacher(ServerLevel space, SpaceBody b) {
+		PodSpace ship = b.after;
+		b.x += b.vx;
+		b.y += b.vy;
+		b.z += b.vz;
+		if (ship == null || !this.field.ships.contains(ship) || --b.life <= 0) {
+			// (missed, and out of fuel)
+			b.done = b.life <= 0 || ship == null;
+			return;
+		}
+		Vec3 way = new Vec3(b.vx, b.vy, b.vz).normalize(), to = ship.shipPos().subtract(b.pos());
+		double d = to.length();
+		if (d < ship.size() + POD_R && ship.built() != null) {
+			b.done = true;
+			boarded(space, b, ship);
+			return;
+		}
+		b.drift(way.add(to.scale(POD_TURN / Math.max(1.0, d))).normalize().scale(POD_SPEED));
+		if (b.life % 3 == 0) {
+			space.sendParticles(ParticleTypes.FLAME, b.x, b.y, b.z, 3, 0.4, 0.4, 0.4, 0.02);
+		}
+	}
+
+	/** It has gone through {@code ship}'s side, and the raiders in it are aboard. */
+	private void boarded(ServerLevel space, SpaceBody b, PodSpace ship) {
+		Entity built = ship.built();
+		List<Entity> boarders = new ArrayList<>();
+		for (int i = 0; i < BOARDERS; i++) {
+			ZFighterRaiders.aboard(space, b.x, b.y, b.z, false, this.field.random.nextInt(64), BOARDER_HP, "jaymoskingdoms.star_crew", boarders::add);
+		}
+		Class<?>[] types = {Entity.class, Vec3.class, List.class};
+		if (ask("StarCrews", "breach", types, null, built, b.pos(), boarders) == null && !Boolean.TRUE.equals(ask("StarCrews", "board", types, false, built, b.pos(), boarders))) {
+			boarders.forEach(Entity::discard);
+			return;
+		}
+		ship.hullShare(Math.max(0.05, ship.hullShare() - HOLES));
+		MagicFx.blast(space, b.pos(), 4.0F, MagicFx.EMBER_COLOR);
+		space.playSound(null, b.x, b.y, b.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3.0F, 0.7F);
+		for (ServerPlayer player : space.players()) {
+			if (player.position().distanceTo(b.pos()) < 80.0) {
+				com.jaymospowers.core.Shakes.send(player, 1.0F, b.pos());
+			}
+		}
+		ship.notice(PodSpace.N_BOARDED, boarders.size());
+	}
+
+	private static List<?> crew(@Nullable Entity ship) {
+		return ship != null && ask("StarCrews", "crew", SHIP, List.of(), ship) instanceof List<?> crew ? crew : List.of();
+	}
+
+	/** Whether there are raiders aboard {@code ship}. */
+	static boolean crewed(Entity ship) {
+		return !crew(ship).isEmpty();
+	}
+
+	/** The raiders have {@code ship}: they fly her off to lie by their rock, one of them her captain now, with the key. */
+	static void take(ServerLevel space, Entity ship) {
+		Vec3 lies = ship.position();
+		for (SpacePlaces.Place place : SpacePlaces.ALL) {
+			if (place.kind() == SpacePlaces.Kind.HIDEOUT) {
+				lies = place.centre().add(0.0, 0.0, place.r() + 55.0);
+			}
+		}
+		keep(space, ship.position());
+		keep(space, lies);
+		List<?> crew = crew(ship);
+		if (!crew.isEmpty() && crew.get(0) instanceof net.minecraft.world.entity.LivingEntity first) {
+			first.addTag("jaymoskingdoms.star_captain");
+			first.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(CAPTAIN_HP);
+			first.setHealth((float) CAPTAIN_HP);
+		}
+		List<Entity> more = new ArrayList<>();
+		for (int i = crew.size(); i < CREW; i++) {
+			ZFighterRaiders.aboard(space, ship.getX(), ship.getY(), ship.getZ(), false, i, CREW_HP, "jaymoskingdoms.star_crew", more::add);
+		}
+		ask("StarCrews", "man", new Class<?>[] {Entity.class, List.class}, null, ship, more);
+		ask("StarCrews", "lock", new Class<?>[] {Entity.class, int.class}, null, ship, TAKEN);
+		ask("StarShips", "put", new Class<?>[] {Entity.class, Vec3.class, float.class, int.class}, null, ship, lies, 0.0F, 0);
 	}
 
 	// ---------------------------------------------------------------- battered

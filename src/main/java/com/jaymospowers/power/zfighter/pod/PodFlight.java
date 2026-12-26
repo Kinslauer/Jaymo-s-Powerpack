@@ -60,7 +60,7 @@ public final class PodFlight {
 	 * place is one that stays put, {@link SpacePlaces}; a signal is something not yet seen for what it is; a hauler is one of a convoy). */
 	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6, RING = 7, PLACE = 8, SIGNAL = 9, HAULER = 10,
 		/** One of the Patrol's cutters; the Solmeri's raid ship ({@link SpaceTraffic}). */
-		CUTTER = 11, LINER = 12, RAID_SHIP = 13;
+		CUTTER = 11, LINER = 12, RAID_SHIP = 13, BREACHER = 14;
 
 	/**
 	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and

@@ -175,7 +175,7 @@ public final class PodSpace {
 		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
 		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
 		N_TOO_FAST = 35, N_ADRIFT = 36, N_CONVOY = 37, N_AMBUSH = 38, N_RESCUED = 39, N_CONVOY_SAVED = 40, N_CONVOY_LOST = 41, N_THERE = 42, N_STOP = 43, N_PAD = 44, N_BENT = 45, N_TORN = 46,
-		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54;
+		N_PATROL = 47, N_PATROL_AFTER = 48, N_LINER = 49, N_LINER_BROKEN = 50, N_RAID_SHIP = 51, N_BATTERED = 52, N_BREACH = 53, N_BOARD = 54, N_POD_COMING = 55, N_BOARDED = 56;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -546,6 +546,15 @@ public final class PodSpace {
 	}
 
 	/** Which way and how fast it goes (blocks a tick). */
+	/** The ship of blocks this flies, or null for a pod. */
+	@Nullable Entity built() {
+		return this.craft.built();
+	}
+
+	double size() {
+		return this.size;
+	}
+
 	Vec3 velocity() {
 		return new Vec3(this.ship.vx, this.ship.vy, this.ship.vz);
 	}
@@ -1636,7 +1645,7 @@ public final class PodSpace {
 		SpaceBody hit = null;
 		double best = Double.MAX_VALUE;
 		for (SpaceBody b : this.bodies) {
-			if (b.kind != PodFlight.RAIDER && b.kind != PodFlight.LINER && !(b.kind == PodFlight.RAID_SHIP && b.look == RaidShips.FLYING) && !hostile(b) || b.done) {
+			if (b.kind != PodFlight.RAIDER && b.kind != PodFlight.LINER && b.kind != PodFlight.BREACHER && !(b.kind == PodFlight.RAID_SHIP && b.look == RaidShips.FLYING) && !hostile(b) || b.done) {
 				continue;
 			}
 			Vec3 rel = b.pos().subtract(ship);
@@ -1669,7 +1678,7 @@ public final class PodSpace {
 				} else if (hit.kind == PodFlight.CUTTER) {
 					// (one more on the warrant)
 					ZFighterPatrol.shotOneDown(player);
-				} else {
+				} else if (hit.kind != PodFlight.BREACHER) {
 					PodLoot.raider(player, hit.chief);
 				}
 			}
