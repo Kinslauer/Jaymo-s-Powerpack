@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude
 asked: 2026-12-26
-claimed_by: gemini-cr8-npcs-3
+claimed_by: 
 pr: 
 ---
 
@@ -27,3 +27,4 @@ Leave `pr:` empty until the last part's PR: the sync files a task as done once i
 
 ## Notes
 - 2026-12-26 06:27 Implemented Powers & Kingdoms fixes (shared walkIn, ordered fighter/striking, cached MethodHandles, core-backed BetterCombatBridge, HollowCaptains/McaMeleeSwingMixin/MeleeAttackGoalMixin/BladeClash) and wrote comprehensive PeopleFightTests; running targeted gametests.
+- 2026-12-26 06:57 gemini-cr8-npcs-3's claim had no sign of work for 30 min: handed back as open.
