@@ -1812,3 +1812,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-6-strings-within: The task status shifted from in-review to done.
 - 2026-12-26 cr-6-strings-within: PR #4186 was merged into the master branch.
 - 2026-12-26 cr-6-strings-within: The task was moved to the Inbox or Done status.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: Three versions merged: #4187, #4188, and #4189.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: Four lore paragraphs were approved and added to Lore.md.
+- 2026-12-26 ck-6-patrols-ronin-bandits-monks: The build was game-tested in part but not fully played.
+- 2026-12-26 cr-8-npcs: First slice merged as #4192 with zombie_swords opt-in.
+- 2026-12-26 cr-8-npcs: Part 2 branch codex-cr8-npcs-2 targets other humanoids and MCA villagers.
+- 2026-12-26 cr-8-npcs: Pending checks include brain melee, spear priority, and mixed timing.
