@@ -5531,3 +5531,8 @@ Andy's pick: big schools show as dark patches moving under the water.
   mob's model does, is moved onto the ragdoll, and its legs and neck each turn the way the body's are drawn
   (`AnimalFrame#submitPosed`, `RagdollPose#drawnDirection`). Held, slung, in a cart or nailed up, it's drawn as before.
 - Built; `RagdollSimCheck` and `RagdollRealismCheck` all good. Not played: how the posed skeletons look in game is unchecked.
+
+## 0.10.26 (2026-12-26): Follow-up hits land (#4247)
+
+- (Andy, 2026-12-26: "yes", fix it everywhere) Kitchen's fast follow-up blows are no longer swallowed by the pause after a hit: `damageCooldownTime = 0` in place of `setInvulnerableTime(0)`.
+- Built; not played.
