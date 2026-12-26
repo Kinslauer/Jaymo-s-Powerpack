@@ -80,6 +80,9 @@ public final class WrothBlood {
 	private static final int TAKEN_IN = 2, HEAVES = 22, BLED_EVERY = 500;
 	private static final float BLED = 2.0F, BLED_TO = 6.0F;
 
+	/** What a body is worth to those who eat the dead (a day's food for one). */
+	private static final float EATEN = 3.0F;
+
 	/** On a player: how many times they've drunk it without being of the Wroth. */
 	public static final AttachmentType<Integer> DRUNK = AttachmentRegistry.create(JaymosPowers.id("wroth_drunk"), b -> b.persistent(Codec.INT).copyOnDeath());
 
@@ -431,14 +434,14 @@ public final class WrothBlood {
 			Animal beast = beasts.get(random.nextInt(beasts.size()));
 			WrothBuilds.Built pen = hold.life().built().stream().filter(b -> b.what().equals("pen")).findFirst().orElse(cistern);
 			BlockPos gate = pen.at().offset(new BlockPos(0, 0, 4).rotate(Rotation.values()[pen.turn() & 3]));
-			return new WrothChores.Chore(List.of(new WrothChores.Stop(() -> gate, 2.5, 30, "stone_axe", m -> bled(level, beast)), pours(level, side)));
+			return new WrothChores.Chore(List.of(new WrothChores.Stop(() -> gate, 2.5, 30, "", "stone_axe", m -> bled(level, beast)), pours(level, side)));
 		}
 		if (roll == 1 && !chained.isEmpty()) {
 			PathfinderMob captive = chained.get(random.nextInt(chained.size()));
-			return new WrothChores.Chore(List.of(new WrothChores.Stop(captive::blockPosition, 2.0, 30, "stone_axe", m -> bled(level, captive)), pours(level, side)));
+			return new WrothChores.Chore(List.of(new WrothChores.Stop(captive::blockPosition, 2.0, 30, "", "stone_axe", m -> bled(level, captive)), pours(level, side)));
 		}
 		// (the rest of the time they come for a drink)
-		return hold.life().drink() < 1.0F ? null : new WrothChores.Chore(List.of(new WrothChores.Stop(() -> side, 1.8, 30, "glass_bottle", m -> {
+		return hold.life().drink() < 1.0F ? null : new WrothChores.Chore(List.of(new WrothChores.Stop(() -> side, 1.8, 30, "", "glass_bottle", m -> {
 			level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.7F, 0.8F);
 			drips(level, m.getEyePosition().add(m.getLookAngle().scale(0.4)));
 		})));
@@ -450,7 +453,7 @@ public final class WrothBlood {
 	}
 
 	private static WrothChores.Stop pours(ServerLevel level, BlockPos side) {
-		return new WrothChores.Stop(() -> side, 1.8, 20, "bucket", m -> {
+		return new WrothChores.Stop(() -> side, 1.8, 20, "", "bucket", m -> {
 			level.playSound(null, side, SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.7F, 0.6F);
 			drips(level, Vec3.atCenterOf(side));
 		});
@@ -459,8 +462,8 @@ public final class WrothBlood {
 	/** {@code body} fetched in, hung and its throat opened. */
 	private static WrothChores.Chore hauled(ServerLevel level, WrothBuilds.Built cistern, CorpseEntity body, BlockPos side) {
 		return new WrothChores.Chore(List.of(
-			new WrothChores.Stop(body::blockPosition, 2.5, 10, "", body::carryBy),
-			new WrothChores.Stop(() -> side, 2.0, 15, "", m -> {
+			new WrothChores.Stop(body::blockPosition, 2.5, 10, "", "", body::carryBy),
+			new WrothChores.Stop(() -> side, 2.0, 15, "", "", m -> {
 				BlockPos hook = freeHook(level, cistern);
 				if (body.isRemoved() || body.carrier() != m) {
 					return;
@@ -473,14 +476,30 @@ public final class WrothBlood {
 
 	/** {@code body}, drained, taken off its hook and thrown out past the hold's bounds. */
 	private static WrothChores.Chore takenDown(ServerLevel level, WrothHolds.Hold hold, CorpseEntity body, BlockPos side) {
+		if (hold.life().has(WrothLife.Way.DEAD)) {
+			// (these eat what's left)
+			return new WrothChores.Chore(List.of(new WrothChores.Stop(() -> side, 2.0, 60, "", "stone_axe", m -> {
+				if (!body.isRemoved() && body.hook() != null) {
+					level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
+					drips(level, body.position().add(0.0, 0.6, 0.0));
+					body.discard();
+					Block.popResource(level, side, new ItemStack(net.minecraft.world.item.Items.BONE, 2));
+					WrothHolds.Hold now = WrothHolds.at(level, hold.at());
+					if (now != null) {
+						WrothHolds.Life life = now.life();
+						WrothHolds.put(level, now.living(life.day(life.step(), life.drink(), Math.min(WrothLife.keeps(now.people()), life.food() + EATEN), life.herd())));
+					}
+				}
+			})), body);
+		}
 		double a = level.getRandom().nextDouble() * Math.PI * 2.0, r = hold.life().reach() + 5.0;
 		BlockPos out = BlockPos.containing(hold.at().getX() + Math.cos(a) * r, hold.at().getY(), hold.at().getZ() + Math.sin(a) * r);
 		return new WrothChores.Chore(List.of(
-			new WrothChores.Stop(() -> side, 2.0, 10, "", m -> {
+			new WrothChores.Stop(() -> side, 2.0, 10, "", "", m -> {
 				body.unhook();
 				body.carryBy(m);
 			}),
-			new WrothChores.Stop(() -> out, 5.0, 5, "", m -> {
+			new WrothChores.Stop(() -> out, 5.0, 5, "", "", m -> {
 				if (body.carrier() == m) {
 					body.throwAt(m.position().add(Math.cos(a) * 3.0, 0.5, Math.sin(a) * 3.0));
 				}

@@ -59,6 +59,8 @@ final class WrothBuilds {
 			case "tower" -> new int[] {3, 3};
 			case "cistern", "pen" -> new int[] {3, 3};
 			case "basin" -> new int[] {1, 1};
+			case "well", "racks", "nets", "icehouse" -> new int[] {2, 2};
+			case "cellar" -> new int[] {3, 3};
 			default -> new int[] {3, 3};
 		};
 	}
@@ -94,10 +96,15 @@ final class WrothBuilds {
 		List<String> out = new ArrayList<>();
 		int step = life.step();
 		if (life.camp()) {
-			out.addAll(List.of("fire", "tent", "basin", "tent", "tent"));
+			out.addAll(List.of("fire", "tent", "basin"));
+			out.addAll(WrothWays.builds(life));
+			out.addAll(List.of("tent", "tent"));
 		}
 		if (step >= 1) {
 			out.addAll(List.of("cistern", "pen"));
+			if (!life.camp()) {
+				out.addAll(WrothWays.builds(life));
+			}
 			ring(out, "palisade");
 			out.add("hut");
 		}
@@ -376,6 +383,11 @@ final class WrothBuilds {
 			case "cistern" -> cistern(p, human);
 			case "basin" -> basin(p, human);
 			case "pen" -> pen(p, human);
+			case "well" -> well(p, human);
+			case "racks" -> racks(p, human);
+			case "nets" -> nets(p, human);
+			case "icehouse" -> icehouse(p, human);
+			case "cellar" -> cellar(p, human);
 			default -> {
 			}
 		}
@@ -438,6 +450,79 @@ final class WrothBuilds {
 		p.put(0, 0, 3, wood + "_fence_gate[facing=south]");
 		p.fill(-2, 0, -2, 2, 0, 2, "air");
 		p.put(-2, 0, -2, "hay_block[axis=x]").put(2, 0, -2, "composter[level=4]");
+	}
+
+	/** A stone lip round a shaft that goes down a long way, a winch over it, and what's been drawn standing by it. */
+	private static void well(WrothPlan p, boolean human) {
+		String lip = human ? "cobblestone" : "blackstone", post = human ? "spruce_fence" : "dark_oak_fence";
+		for (int y = -20; y <= 0; y++) {
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					p.put(x, y, z, x != 0 || z != 0 ? y == 0 ? lip + "_wall" : lip : y == -20 ? lip : y <= -18 ? "water" : "air");
+				}
+			}
+		}
+		p.fill(-1, 1, 0, -1, 2, 0, post).fill(1, 1, 0, 1, 2, 0, post).fill(-1, 3, 0, 1, 3, 0, human ? "stripped_spruce_log[axis=x]" : "stripped_dark_oak_log[axis=x]");
+		p.fill(0, -2, 0, 0, 2, 0, "iron_chain[axis=y]");
+		p.put(2, 0, 0, "water_cauldron[level=2]").put(-2, 0, 1, "barrel[facing=up]");
+	}
+
+	/** Three of Kitchen's drying racks round a smoking pot. */
+	private static void racks(WrothPlan p, boolean human) {
+		p.put(-1, 0, -1, "jaymoskitchen:drying_rack[facing=north]").put(1, 0, -1, "jaymoskitchen:drying_rack[facing=north]").put(0, 0, 1, "jaymoskitchen:drying_rack[facing=north]");
+		p.put(-2, 0, 1, human ? "barrel[facing=up]" : "decorated_pot").put(2, 0, 1, "bone_block[axis=x]");
+	}
+
+	/** Cloth hung between poles, and what it drips into. */
+	private static void nets(WrothPlan p, boolean human) {
+		String post = human ? "stripped_spruce_log[axis=y]" : "stripped_dark_oak_log[axis=y]";
+		p.put(-1, 0, 0, "cauldron").put(1, 0, 0, "cauldron");
+		for (int x = -2; x <= 2; x += 2) {
+			p.fill(x, 0, 0, x, 3, 0, post);
+		}
+		p.fill(-1, 1, 0, -1, 3, 0, "jaymospowers:mist_net[east=true,west=true]").fill(1, 1, 0, 1, 3, 0, "jaymospowers:mist_net[east=true,west=true]");
+	}
+
+	/** Ice from the peaks, stacked under a low roof of mud. */
+	private static void icehouse(WrothPlan p, boolean human) {
+		String wall = human ? "packed_mud" : "mud_bricks";
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				boolean edge = Math.abs(x) == 2 || Math.abs(z) == 2, corner = Math.abs(x) == 2 && Math.abs(z) == 2;
+				p.put(x, -1, z, "packed_mud");
+				if (edge && !corner && (x != 0 || z != 2)) {
+					p.fill(x, 0, z, x, 1, z, wall);
+				} else {
+					p.fill(x, 0, z, x, 1, z, "air");
+				}
+				if (!edge) {
+					p.put(x, 2, z, wall);
+				}
+			}
+		}
+		p.put(0, 0, 0, "packed_ice").put(-1, 0, 0, "packed_ice").put(0, 0, -1, "packed_ice").put(0, 1, 0, "packed_ice");
+	}
+
+	/** A hatch and a ladder down to a damp room of glowing caps. */
+	private static void cellar(WrothPlan p, boolean human) {
+		String wall = human ? "mossy_cobblestone" : "packed_mud", roof = human ? "spruce_planks" : "mud_bricks";
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -3; z <= 3; z++) {
+				boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
+				p.put(x, -6, z, edge ? wall : Math.floorMod(x * 3 + z * 5, 7) == 0 ? "mud" : "podzol[snowy=false]");
+				for (int y = -5; y <= -3; y++) {
+					p.put(x, y, z, edge ? wall : "air");
+				}
+				p.put(x, -2, z, roof).put(x, -1, z, "coarse_dirt");
+			}
+		}
+		p.put(-3, -1, 0, wall).put(-3, 0, 0, human ? "cobblestone" : "blackstone");
+		for (int y = -5; y <= -1; y++) {
+			p.put(-2, y, 0, "ladder[facing=east]");
+		}
+		p.put(-2, 0, 0, (human ? "spruce" : "dark_oak") + "_trapdoor[facing=east,half=bottom,open=false]");
+		WrothWays.shelves("cellar").forEach((at, what) -> p.put(at.getX(), at.getY(), at.getZ(), what));
+		p.put(-2, -5, -2, "water_cauldron[level=1]").put(0, -3, 0, human ? "lantern[hanging=true]" : "soul_lantern[hanging=true]");
 	}
 
 	/** Hides over a ridge pole, open at one end. */
