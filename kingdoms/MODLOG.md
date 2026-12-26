@@ -31393,3 +31393,21 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 ## 0.26.28 (2026-12-26): Tests for the cloud fish (#4233)
 
 - Checks only: Powers' cloud fish are tried out in the Aether, and the test of a realm's bows allows for a Sylvan realm. Nothing changes in play.
+
+## 0.26.29 (2026-12-26): Armed people (#4212)
+
+- With `armed_people` on in Powers (it's off to begin with), Kingdoms' people fight with Powers' weapon strokes: town guards, soldiers, bandits, ronin, assassins, Banes, captains, crews, road traders and adventurers swing, guard, parry and clash with the blade you see.
+- Duels, guard drills, Ten Parries, Valor spars and lessons are fought that way too, and keep their own harm and pace whatever weapon is held.
+- A guard in a bout keeps their weapon in hand: in their idle hours the game emptied it to show you their trades, and when their watch ended it was put away in the middle of a duel.
+- Who may hurt whom is asked until the blade lands: friends, hirers and their party, captives, the bound, the downed and those held for ransom are spared, and a stroke stops if that changes.
+- With it off, people and every rule about a weapon are as they were. Fixed blows stay as they were either way (a mugging, an arrest, a flogging, an assassin's stab, a captive's fair fight, a hunter's kill, a free blow at one who turns away), and a second blade in the off hand isn't swung on Powers' strokes yet.
+- Not played in a client.
+
+## 0.26.30 (2026-12-26): Overworld land generates again (#4234)
+
+- **Banner meadows and the spider lily vale** (new on Dec 25) listed their maples and mossy rocks in opposite orders, and the
+  meadows had their grass and flowers the other way round from the plains. The game refuses that ("Feature order cycle
+  found") and no new Overworld land could be made. Both now go by one order.
+- Their maples and ginkgos are copies with names of their own, as the same ones are added to cherry groves and forests by code,
+  which put them in another order again.
+- The data check in every pull request now finds this itself, against vanilla's own orders.

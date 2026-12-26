@@ -19750,3 +19750,10 @@ Andy's pick: big schools show as dark patches moving under the water.
   nine blocks of line and hangs there in a wisp of cloud (or catches in a cloud it falls through), and cloud fish come to the
   bait as others do in water. The fight, the baits and the rods are the same (`fishing/CloudFishing`, `CloudFish`).
 - Two new torn scraps hint at the gale char and the thunderjack.
+
+## 0.38.98 (2026-12-26): Armed people (#4212)
+
+- Added the `armed_people` switch (off to begin with, in `fight.properties`): MCA villagers and Kingdoms people fight with the same weapon strokes as you, with guards, parries and clashes, and their weapons don't wear.
+- They step in to where their blade reaches, stop short of walking onto you, and turn to face you as they wind up.
+- Blades and guards fit each MCA villager's height and width, and their skin, clothes and armour follow the stroke.
+- Not played in a client.
