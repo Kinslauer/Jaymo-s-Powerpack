@@ -65,6 +65,8 @@ public final class ZFighterImpact {
 		Vec3 before = Vec3.ZERO;
 		/** How many walls they go through yet ({@link WallBreak}). */
 		int walls;
+		/** Limp in Kitchen's ragdoll, which moves them itself: a wall shows only as a dead stop. */
+		boolean limp;
 
 		Flight(@Nullable Entity by, float damage, long from, Vec3 at) {
 			this.by = by;
@@ -95,6 +97,22 @@ public final class ZFighterImpact {
 	 */
 	public static void flung(LivingEntity target, @Nullable Entity by, float damage) {
 		launched(target, by, damage);
+	}
+
+	/** {@link #flung}, for one already thrown limp ({@code fight.VioletBlow#limp}): their ragdoll does the flying. */
+	public static void flungLimp(LivingEntity target, @Nullable Entity by, float damage) {
+		launched(target, by, damage);
+		FLYING.get(target).limp = true;
+	}
+
+	/** Whether a limp body going {@code was} a tick ago has all but stopped with something solid just ahead of it. */
+	private static boolean stopped(ServerLevel level, LivingEntity entity, Vec3 was, Vec3 moved) {
+		Vec3 way = new Vec3(was.x, 0.0, was.z);
+		double speed = way.length();
+		if (speed <= WALL_SPEED || moved.x * way.x + moved.z * way.z > speed * speed * 0.5) {
+			return false;
+		}
+		return !level.noCollision(entity, entity.getBoundingBox().deflate(0.05, 0.2, 0.05).move(way.scale(0.8 / speed)));
 	}
 
 	/** Somebody carried is thrown by {@code by}'s own strength (Gravitas): through walls, if they're strong enough for it. */
@@ -130,11 +148,15 @@ public final class ZFighterImpact {
 			if (moved.lengthSqr() > PLOW_SPEED * PLOW_SPEED) {
 				com.jaymospowers.core.brawl.SoftBreak.plow(level, entity.getBoundingBox().move(0.0, 0.3, 0.0).expandTowards(moved.x * PLOW_AHEAD, 0.0, moved.z * PLOW_AHEAD).inflate(0.1, 0.0, 0.1), flight.by);
 			}
-			boolean wall = entity.horizontalCollision && sideways > WALL_SPEED;
+			boolean wall = sideways > WALL_SPEED && (entity.horizontalCollision || flight.limp && stopped(level, entity, was, moved));
 			boolean ground = entity.onGround() && was.y < -GROUND_SPEED && level.getGameTime() - flight.from > LIFT_OFF_TICKS;
 			if (wall && flight.walls > 0 && WallBreak.through(level, entity, new Vec3(was.x, 0.0, was.z).normalize(), flight.walls, flight.by)) {
 				flight.walls--;
 				flight.from = level.getGameTime();
+				if (flight.limp) {
+					Vec3 on = new Vec3(was.x, 0.0, was.z).normalize().scale(WallBreak.ON);
+					com.jaymospowers.fight.VioletBlow.limp(entity, new Vec3(on.x, WallBreak.LIFT, on.z));
+				}
 				hurt(level, entity, flight, flight.damage * WALL_SHARE);
 				continue;
 			}
