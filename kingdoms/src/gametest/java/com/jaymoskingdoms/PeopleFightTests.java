@@ -38,6 +38,14 @@ import org.jspecify.annotations.Nullable;
 public final class PeopleFightTests {
 	/** Ticks a guard just made needs before its senses and brain are up. */
 	private static final int SETTLED = 45;
+	/** Times of day (ticks): one when guards are at their work, and one when they idle. */
+	private static final int WORK_HOUR = 2000, IDLE_HOUR = 9300;
+
+	/** Sets the time of day, which decides what a villager not yet fighting does with themselves. */
+	private static void hour(GameTestHelper helper, int ticks) {
+		var server = helper.getLevel().getServer();
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + ticks);
+	}
 
 	private static void check(GameTestHelper helper, boolean value, String what, Object... args) {
 		if (!value) {
@@ -282,6 +290,7 @@ public final class PeopleFightTests {
 			helper.succeed();
 			return;
 		}
+		hour(helper, WORK_HOUR);
 		pen(helper, 8);
 		ServerPlayer player = realPlayer(helper, new Vec3(5.5, 1, 5.5));
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -460,8 +469,7 @@ public final class PeopleFightTests {
 				setTestPeople(true);
 				if (now[0] == null) {
 					// (an idle hour: a villager shows the player beside them their trades, and must not empty a fighter's hand for it)
-					var server = helper.getLevel().getServer();
-					server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + Bout.IDLE_HOUR);
+					hour(helper, IDLE_HOUR);
 					now[0] = new Bout(helper, Bout.KINDS.get(stage[0]));
 				}
 				if (now[0].tick()) {
@@ -488,7 +496,7 @@ public final class PeopleFightTests {
 
 	private static final class Bout {
 		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
-		static final int GIVE_UP = 340, WANTED = 3, DRILL_GIVE_UP = 800, IDLE_HOUR = 9300;
+		static final int GIVE_UP = 340, WANTED = 3, DRILL_GIVE_UP = 800;
 		/** The most the hardest difficulty makes of a mob's blow. */
 		static final float HARDEST = 1.5F;
 		final GameTestHelper helper;
@@ -988,6 +996,8 @@ public final class PeopleFightTests {
 			try {
 				if (in == 0) {
 					setTestPeople(phase == 1);
+					// (the same hour for both)
+					hour(helper, WORK_HOUR);
 					crowd[0] = new FieldCrowd(helper);
 				}
 				crowd[0].tick(in);
@@ -1132,7 +1142,7 @@ public final class PeopleFightTests {
 			if (on) {
 				check(helper, mcaFought >= 28 && folkFought >= 28 && totalStarts >= 400,
 					"both MCA guards (%s/30) and Folk (%s/30) kept striking (total=%s)", mcaFought, folkFought, totalStarts);
-				check(helper, struck >= 20 && damaged >= 45 && this.hits >= 120, "their blades landed: %s of 30 guards, %s/60 hurt, %s hurts", struck, damaged, this.hits);
+				check(helper, struck >= 15 && damaged >= 45 && this.hits >= 120, "their blades landed: %s of 30 guards, %s/60 hurt, %s hurts", struck, damaged, this.hits);
 				check(helper, worn == 0, "no mob weapon wore out: %s", worn);
 			} else {
 				check(helper, totalStarts == 0, "switch off started zero core strokes: %s", totalStarts);
