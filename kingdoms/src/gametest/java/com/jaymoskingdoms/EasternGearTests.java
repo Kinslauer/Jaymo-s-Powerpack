@@ -52,6 +52,8 @@ public final class EasternGearTests {
 				check(helper, Math.abs(length - (arm.getKey().equals("yari") ? 1.55F : 1.8F)) < 0.01F, "%s is %s long", held, length);
 			}
 		}
+		check(helper, WeaponNeeds.kind(stack(helper, "steel_odachi")) == WeaponNeeds.Kind.KATANA, "an odachi asks what a katana does");
+		check(helper, WeaponNeeds.kind(stack(helper, "steel_yari")) == WeaponNeeds.Kind.SPEAR, "a yari asks what a spear does");
 		helper.succeed();
 	}
 
