@@ -31479,3 +31479,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - For the Wroth's three sides (Jaymo's Powers): `WrothFolk.spawn` makes one of a hold of a given blood (an orc or a goblin gets a
   name of their own kind), and `WrothFolk.human` says whether somebody is of a human blood.
 - Built; not played.
+
+## 0.26.39 (2026-12-26): a test for how far the eastern weapons reach (#4249)
+
+- Nothing new to see from Kingdoms itself: a game test (`EasternGearTests`) holds every eastern arm, in every metal, to the length
+  it is drawn at. The reach itself changes in Powers' fight core.

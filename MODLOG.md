@@ -19887,3 +19887,11 @@ Andy's pick: big schools show as dark patches moving under the water.
 - A linked stroke always hurts, however soon after your last blow.
 - Switch: `timed_links` in `config/jaymospowers/fight.properties` (needs `strings`). Classes: `fight/Swing#links`, `SwingTrails`; tests in `fight/LinkTests`.
 - Built, all 324 game tests run; not played.
+
+## 0.39.11 (2026-12-26): the eastern weapons reach as far as they look (#4249)
+
+- The katana, tachi, wakizashi, ninjato, naginata, jian, dao, dadao, sai, scimitar, arming sword, bardiche, scythe and bo staff
+  of Kingdoms' eastern set have their own measured lengths on the fight core, in every metal. Before, each used its kind's general
+  length: 0.75 blocks for a sword. A katana's blade now cuts 1.43 blocks past the hand, a tachi's 1.82.
+- The bardiche and the scythe come out a little shorter than before (1.21 and 1.37 blocks, was 1.45), as they are drawn.
+- `tools/weapon_lengths.py`. Built and game tested; not played.
