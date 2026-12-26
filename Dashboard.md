@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 11:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 11:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,6 +28,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4226 high ground is cold again, and the sea is where the sea is (Kingdoms, 2026-12-26)
+- [ ] #4225 fish come in where you can see them (Kingdoms, 2026-12-26)
 - [ ] #4224 big schools show as dark patches on the water (Powers, Kitchen, 2026-12-26)
 - [ ] #4223 fish learn where they're fed (Powers, Kitchen, 2026-12-26)
 - [ ] #4222 fish live: they come to bread, stay while you're calm, and show at the top (Powers, Kitchen, 2026-12-26)
@@ -86,9 +88,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4156 Skeletons with bodies of their own: Cavegrown, Ragbones, Bronze Guard, Stagbone (Kingdoms, 2026-12-25)
 - [ ] #4155 Fewer skeletons wear quivers; those that do never run out of arrows (Kingdoms, 2026-12-25)
 - [ ] #4153 Telling home you were taken (camp raids, part 1) (Kingdoms, 2026-12-25)
-- [ ] #4152 talk: simple thank-you and red no replies first, "Say that again?", talks not cut by fright (Kingdoms, 2026-12-25)
-- [ ] #4146 Townsfolk react only to danger they could see or hear (Kingdoms, 2026-12-25)
-- …and 1644 older ones.
+- …and 1646 older ones.
 
 ## Health
 
