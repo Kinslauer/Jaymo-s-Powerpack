@@ -93,8 +93,10 @@ public final class Wroth {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Wroth::tick);
+		WrothThings.register();
 		WrothHolds.init();
 		WrothBlood.init();
+		WrothWays.init();
 		WrothUrge.init();
 		WrothTwin.init();
 		WrothWorlds.init();

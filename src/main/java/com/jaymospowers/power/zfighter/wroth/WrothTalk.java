@@ -46,6 +46,9 @@ public final class WrothTalk {
 		}
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		options.add(ZFighterNpcs.Option.of(KEY + "opt.stores", true, () -> ZFighterNpcs.ask(player, npc, line(npc, "stores." + stores(hold)), List.of())));
+		if (WrothWays.ready(level, hold)) {
+			options.add(ZFighterNpcs.Option.of(KEY + "opt.ice", true, () -> say(mob, WrothWays.send(level, hold, player) ? "ice.goes" : "stores.enough")));
+		}
 		if (mine == 0) {
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.takings", true, () -> takings(player, npc, id, level)));
 			WrothWorlds.options(player, npc, options);
