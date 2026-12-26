@@ -31,3 +31,4 @@ cloud folder `/mnt/project-files/epic-knights-port/source/`.
 ## Notes
 - 2026-12-25 ON HOLD: open only after ck-6 merges AND the combat rebuild's NPC step (step 8) is in master. Not for Andy.
 - 2026-12-26 13:37 Andy, 2026-12-26: start ck-7. ck-6 (#4187) and CR-8 (#4236) are merged, so the hold is over. Claude builds it on branch claude/ck-7-warlord-oni.
+- 2026-12-26 15:24 Claude: built as the Masterless Lord and the Pyre Keeper, PR #4241; checker review had no must-fix points, its small ones are fixed. Lore for both is in Lore.md as (new), waiting for Andy's OK. Left out: his boss music (licence unknown), steel scrap. Not played.
