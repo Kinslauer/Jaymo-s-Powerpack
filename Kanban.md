@@ -4,14 +4,14 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 17:27). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 17:33). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · for any · open
+- [ ] [[Inbox/cr-10-fists-powers|cr-10-fists-powers]] · 💻 Odysseus · open
 
 
 ## Being built
@@ -45,7 +45,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 - [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
-- [x] [[Inbox/Done/ck-5-places|ck-5-places]]
+- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 
 
 %% kanban:settings
