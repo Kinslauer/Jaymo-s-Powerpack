@@ -213,7 +213,7 @@ public final class PodClimb {
 			int eta = (int)Math.round(left / Math.max(0.3, cruise));
 			int flags = (f.auto ? PodFlight.F_AUTO : 0) | (boosting ? PodFlight.F_BOOST : 0) | (f.landing ? PodFlight.F_LANDING : 0);
 			PodFlight.State state = new PodFlight.State(PodFlight.PHASE_CLIMB, flags, (float)f.ship.speed(), (float)Mth.clamp((pod.getY() - f.startY) / span, 0.0, 1.0),
-				eta, 1.0F, 0.0F, 1.0F, fuel, 0.0F, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), pod.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1,
+				eta, 1.0F, 0.0F, 1.0F, fuel, 0.0F, 0.0F, (float)pod.getX(), (float)pod.getY(), (float)pod.getZ(), pod.getYRot(), pod.getXRot(), -1, -1, 0, 0, 0, 0, -1, -1,
 				0.0F, (float)height, List.of());
 			ServerPlayNetworking.send(player, state);
 			if (guest != null) {

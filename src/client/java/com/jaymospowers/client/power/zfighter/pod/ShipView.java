@@ -27,14 +27,14 @@ public final class ShipView {
 	public static final int SWAY_MAX = 150;
 	/** The share of the ship's lean the view takes, from the seat and from behind; the rest is seen as the cockpit (or the ship) leaning. */
 	static final float LEAN = 0.45F, LEAN_BEHIND = 0.15F, LEAN_FRAME = 0.22F;
-	/** How much wider the view is at full boost, and for a moment as it lights (share of its angle). */
-	static final float WIDEN = 0.13F, WIDEN_LIT = 0.10F;
+	/** How much wider the view is at full boost, for a moment as it lights, and through a jump (share of its angle). */
+	static final float WIDEN = 0.13F, WIDEN_LIT = 0.10F, WIDEN_LEAP = 0.40F;
 	/** The shake at full boost (degrees). */
 	static final float RUMBLE = 0.22F;
 	/** From behind: how far back and up the view hangs (blocks), how much further at full boost, how much it trails a change of speed (blocks for each block a tick) and at most. */
 	static final double BACK = 8.0, UP = 2.0, BACK_BOOST = 5.0, TRAIL = 2.2, TRAIL_MOST = 3.0;
 
-	private static float rush, rushWas, lit, litWas;
+	private static float rush, rushWas, lit, litWas, leap, leapWas;
 	private static Vec3 way = Vec3.ZERO, trail = Vec3.ZERO, trailWas = Vec3.ZERO;
 	private static boolean boosted;
 	private static int clock;
@@ -62,7 +62,7 @@ public final class ShipView {
 		PodEntity ship = ship();
 		PodFlight.State state = FlightClient.state(), before = FlightClient.previous();
 		if (ship == null || state == null) {
-			rush = lit = 0.0F;
+			rush = lit = leap = leapWas = 0.0F;
 			trail = trailWas = way = Vec3.ZERO;
 			boosted = false;
 			return;
@@ -73,6 +73,8 @@ public final class ShipView {
 		rush += (want - rush) * (want > rush ? 0.35F : 0.12F);
 		boolean boost = (state.flags() & PodFlight.F_BOOST) != 0;
 		lit = boost && !boosted ? 1.0F : lit * 0.82F;
+		leapWas = leap;
+		leap += ((state.flags() & PodFlight.F_LEAP) != 0 ? 1.0F - leap : -leap) * 0.14F;
 		boosted = boost;
 		// the way it goes a tick, and how far behind that the view still is
 		Vec3 now = before == null ? way : new Vec3(state.x() - before.x(), state.y() - before.y(), state.z() - before.z());
@@ -80,7 +82,7 @@ public final class ShipView {
 			// (heard from every other tick)
 			now = now.scale(0.5);
 		}
-		if (now.lengthSqr() > 64.0) {
+		if (now.lengthSqr() > PodSpaceClient.FASTEST * PodSpaceClient.FASTEST) {
 			now = way;
 		}
 		way = way.add(now.subtract(way).scale(0.12));
@@ -94,9 +96,14 @@ public final class ShipView {
 		return Mth.lerp(partialTicks, rushWas, rush);
 	}
 
+	/** How far into a jump's leap the view is, 0 to 1. */
+	public static float leap(float partialTicks) {
+		return Mth.lerp(partialTicks, leapWas, leap);
+	}
+
 	/** How much wider the view is than it would be (1: no wider). */
 	public static float widen() {
-		return 1.0F + WIDEN * Math.min(1.0F, rush) + WIDEN_LIT * lit;
+		return 1.0F + WIDEN * Math.min(1.0F, rush) + WIDEN_LIT * lit + WIDEN_LEAP * leap;
 	}
 
 	/** Whether you see your ship from behind. */

@@ -1,7 +1,9 @@
 package com.jaymospowers.client.power.zfighter.pod;
 
 import com.jaymospowers.client.LowEndMode;
+import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.ShipSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -33,6 +35,9 @@ public final class ShipEngine {
 	static final float RISE = 0.18F, RISE_ROAR = 0.5F, FALL = 0.07F;
 	/** The fire: how long (blocks) with the engine on and boosted, and how wide where it leaves the bell. */
 	static final float FLAME = 1.1F, FLAME_BOOST = 3.4F, FLAME_WIDE = 0.26F;
+	/** A jump winding up: how loud it gets, and its pitch from the start to the leap. */
+	static final float CHARGE = 0.75F, CHARGE_LOW = 0.6F, CHARGE_HIGH = 1.7F;
+	private static @org.jspecify.annotations.Nullable Charge charging;
 	private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/block/white_concrete.png");
 	private static final int LIGHT = 15728880;
 
@@ -75,6 +80,41 @@ public final class ShipEngine {
 				minecraft.getSoundManager().play(new Loop(pod, ShipSounds.ROAR, PodEntity.BOOSTING, ROAR));
 			}
 			ship.setValue(running);
+		}
+		// a jump winding up, heard aboard: it climbs as it charges
+		PodFlight.State state = FlightClient.state();
+		if (state != null && state.charge() > 0.02F && (charging == null || charging.isStopped())) {
+			charging = new Charge();
+			minecraft.getSoundManager().play(charging);
+		}
+	}
+
+	/** The jump's hum, all round you: louder and higher the further it is wound up. */
+	private static final class Charge extends AbstractTickableSoundInstance {
+		Charge() {
+			super(ShipSounds.CHARGE, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+			this.looping = true;
+			this.delay = 0;
+			this.relative = true;
+			this.attenuation = SoundInstance.Attenuation.NONE;
+			this.volume = 0.0001F;
+			this.pitch = CHARGE_LOW;
+		}
+
+		@Override
+		public boolean canStartSilent() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			PodFlight.State state = FlightClient.state();
+			float charge = state == null || (state.flags() & PodFlight.F_LEAP) != 0 ? 0.0F : state.charge();
+			this.volume = Math.max(0.0001F, this.volume + (charge * CHARGE - this.volume) * 0.3F);
+			this.pitch = CHARGE_LOW + (CHARGE_HIGH - CHARGE_LOW) * charge;
+			if (charge <= 0.0F && this.volume < 0.01F) {
+				this.stop();
+			}
 		}
 	}
 

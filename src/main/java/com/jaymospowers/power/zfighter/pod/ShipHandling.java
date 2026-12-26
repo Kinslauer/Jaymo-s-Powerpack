@@ -37,6 +37,8 @@ public final class ShipHandling {
 
 	/** The share of the way left to the look that the nose tries to cover each tick: it slows into where you look. */
 	static final double EASE = 0.25;
+	/** The share of what a coasting ship has over cruise it loses a tick, when that is more than its own bleed. */
+	static final double BLEED_SHARE = 0.008;
 	/** How quickly the lean follows the turn (share a tick). */
 	static final double LEAN_EASE = 0.18;
 
@@ -117,7 +119,8 @@ public final class ShipHandling {
 	public void coast(double cruise) {
 		double now = speed();
 		if (now > cruise) {
-			scale(Math.max(cruise, now - this.feel.bleed) / now);
+			// (far over it, sooner)
+			scale(Math.max(cruise, now - Math.max(this.feel.bleed, (now - cruise) * BLEED_SHARE)) / now);
 		}
 	}
 

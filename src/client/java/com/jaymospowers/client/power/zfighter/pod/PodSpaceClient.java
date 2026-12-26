@@ -45,6 +45,10 @@ public final class PodSpaceClient {
 	static final double DUST_CELL = 9.0;
 	static final int DUST_REACH = 3;
 	static final float DUST_SIZE = 0.05F, DUST_STREAK = 1.6F;
+	/** Faster than this (blocks a tick) isn't flying: a jump's end, or a snare's. */
+	static final double FASTEST = 14.0;
+	/** How fast the dark seems to run past in a jump (blocks a tick), for the streaks. */
+	static final double LEAP_RUSH = 7.0;
 	/** How much longer the streaks are at full boost (times as long again). */
 	static final float DUST_RUSH = 2.2F;
 
@@ -218,8 +222,13 @@ public final class PodSpaceClient {
 	/** Specks fixed in the dark round the camera, each drawn as a short streak back along the pod's way. */
 	private static void dust(SubmitNodeCollector collector, PoseStack poseStack, Vec3 camera, PodFlight.State now, PodFlight.State before) {
 		Vec3 motion = new Vec3(now.x() - before.x(), now.y() - before.y(), now.z() - before.z());
-		if (motion.lengthSqr() > 64.0) {
+		if (motion.lengthSqr() > FASTEST * FASTEST) {
 			motion = Vec3.ZERO;
+		}
+		// through a jump the ship stands still, and the dark runs past it instead
+		float leap = ShipView.leap(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		if (leap > 0.02F) {
+			motion = motion.add(Vec3.directionFromRotation(now.pitch(), now.yaw()).scale(LEAP_RUSH * leap));
 		}
 		// boosted, it hangs further out and is drawn out into long streaks
 		float rush = Math.min(1.0F, ShipView.rush(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));

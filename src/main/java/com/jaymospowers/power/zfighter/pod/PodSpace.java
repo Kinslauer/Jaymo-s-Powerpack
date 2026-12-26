@@ -57,8 +57,8 @@ public final class PodSpace {
 	// ---- tuning: the pod ----
 	/** The steepest the nose may point (off level). How the pod flies is {@link ShipHandling#POD}. */
 	static final double PITCH_MAX = 88.0;
-	/** The autopilot's hand: how fast it gains speed and how fast it kills a slide (blocks a tick, a tick; it holds its line). */
-	static final double AUTO_PUSH = 0.05, AUTO_GRIP = 0.3;
+	/** The autopilot's hand: how fast it kills a slide (blocks a tick, a tick; it holds its line), and how near the air it slows to go in (blocks). */
+	static final double AUTO_GRIP = 0.3, AUTO_LAST = 100.0;
 	/** The pod's size for what it bumps into. */
 	static final double SHIP_R = 4.0;
 	/** How long a full boost lasts, and how long it takes to come back (ticks); what lighting it takes at once, and the least it lights on (shares). */
@@ -80,6 +80,24 @@ public final class PodSpace {
 	static final double DRINK = 1.0 / 30.0, HEAT_UP = 1.0 / 90.0, HEAT_DOWN = 1.0 / 240.0, TOO_HOT = 0.12;
 	/** How near the middle of the look a world must be for the autopilot key to mark it (cosine), past its own edge. */
 	static final double PICK_COS = 0.985;
+	/**
+	 * The fast gear, for empty stretches (Andy's pick: "on a clear run it opens to about five times that, and drops out near a world or
+	 * a fight"): how many times cruise, how long the way must have been clear (ticks), how near a rock ahead or a raider closes it
+	 * (blocks), and how fast it closes for them (blocks a tick, a tick).
+	 */
+	public static final double GEAR = 5.0;
+	static final double GEAR_ROCK = 420.0, GEAR_RAIDER = 900.0, GEAR_DROP = 0.35;
+	static final int GEAR_WAIT = 30;
+	/**
+	 * Near a world it eases off: the most over cruise it holds for each block still to go to the air there. By hand the engine
+	 * can't quite keep to it, so brake late and you overshoot; the autopilot starts sooner and slows harder.
+	 */
+	static final double WELL = 0.020, WELL_AUTO = 0.013, AUTO_SLOWS = 0.16;
+	/** Faster than this (blocks a tick) a world's air throws the pod off, and this much of its hull with it. */
+	static final double ENTRY_FAST = 4.6, ENTRY_HURT = 3.0;
+	/** Pulled out of a jump: how many rocks are about, and how far off the band waits (blocks). */
+	static final int SNARE_ROCKS = 16;
+	static final double SNARE_OFF = 230.0;
 	/** A crossing that skirts the Hollow is flown this much slower: its pull drags at the pod the whole way. */
 	static final double HOLLOW_DRAG = 1.0 / PodFlight.HOLLOW_STRETCH;
 	// ---- tuning: rocks ----
@@ -143,7 +161,9 @@ public final class PodSpace {
 	/** The lines the HUD shows ({@code State.notice}'s low six bits). */
 	public static final int N_RAIDERS = 1, N_LOST = 2, N_BEATEN = 3, N_STRIPPED = 4, N_MINED = 5, N_THROWN = 6, N_CAUGHT = 7, N_SHIELD_DOWN = 8,
 		N_NO_CANNON = 9, N_NO_BEAM = 10, N_MATCH = 11, N_NOTHING = 12, N_AUTO_ON = 13, N_AUTO_OFF = 14, N_CAN_DOCK = 15, N_WRECK = 16, N_ROCKS = 17,
-		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25;
+		N_MAW = 18, N_HULL_LOW = 20, N_OFF_COURSE = 21, N_COURSE = 22, N_DRINK = 23, N_HOT = 24, N_DRY = 25,
+		N_JUMP_AIM = 26, N_JUMP_BLOCKED = 27, N_JUMP_NEAR = 28, N_JUMP_FUEL = 29, N_JUMPED = 30, N_SNARED = 31, N_FREE = 32, N_DROPPED = 33, N_TOGETHER = 34,
+		N_TOO_FAST = 35;
 	/** The sun's mark among the worlds in the way (a world's index otherwise): it bounces the pod off as a world does. */
 	public static final int SUN_ORE = -2;
 
@@ -192,6 +212,7 @@ public final class PodSpace {
 	private int nextId = 1;
 	// the pod
 	private final ShipHandling ship = new ShipHandling(ShipHandling.POD);
+	private final ShipJump jump;
 	private double px, py, pz, hull, hullMax, shield, boost = 1.0;
 	/** What is in the tank and the most it holds, the share of a boost's fuel it burns, and how hot the hull is (0 to 1). */
 	private double fuel, heat;
@@ -199,7 +220,7 @@ public final class PodSpace {
 	private double pullX, pullY, pullZ;
 	private boolean auto, boosting, burning;
 	private int sinceHit = 1000, throwTicks, skimTicks, shot, shotAt = -1, toolTarget = -1, toolProgress, toolMax = 1, noticeSeq, notice, noticeArg;
-	private int tick, coolCannon, nextHint, nextBounce;
+	private int clearFor, tick, coolCannon, nextHint, nextBounce;
 	private int flags;
 	private boolean thrown, raidSpawned, raidBeaten, raidLost;
 	private double raidAt;
@@ -218,6 +239,7 @@ public final class PodSpace {
 	public PodSpace(ServerPlayer player, PodEntity pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
 		double thrift, IntFunction<@Nullable Component> gate) {
 		this.random = player.getRandom();
+		this.jump = new ShipJump(this, this.random);
 		this.from = from;
 		this.gate = gate;
 		this.px = start.x;
@@ -298,12 +320,12 @@ public final class PodSpace {
 	}
 
 	/** The middle of the course. */
-	private Vec3 ahead() {
+	Vec3 ahead() {
 		Vec3 centre = SpaceFlight.centre(this.to);
 		return centre == null ? SpaceFlight.homeCentre() : centre;
 	}
 
-	private double toWorldAhead() {
+	double toWorldAhead() {
 		return Math.max(0.0, ahead().distanceTo(shipPos()) - SpaceFlight.size(this.to));
 	}
 
@@ -322,6 +344,107 @@ public final class PodSpace {
 		return (float) this.ship.bank;
 	}
 
+	/** How long a jump winds up (ticks), and how near the nose must keep to a snare's ring (cosine): for the client's cockpit. */
+	public static final int WIND_UP = ShipJump.WIND_UP;
+	public static final double RING_COS = ShipJump.RING_COS;
+
+	/** Whether notice {@code id}'s number is a world's (its index and one). */
+	public static boolean namesWorld(int id) {
+		return switch (id) {
+			case N_OFF_COURSE, N_COURSE, N_JUMP_AIM, N_JUMP_BLOCKED, N_JUMP_NEAR, N_JUMP_FUEL, N_JUMPED, N_TOO_FAST -> true;
+			default -> false;
+		};
+	}
+
+	// ---------------------------------------------------------------- for the jump (ShipJump)
+
+	/** The course is world {@code index} now, as the ship gone along with has it. */
+	void follow(int index) {
+		if (index != this.to) {
+			course(index);
+		}
+		byHand();
+	}
+
+	/** The autopilot lets go. */
+	void byHand() {
+		this.auto = false;
+	}
+
+	/** How many raiders wait on this way and haven't come yet (0: none). */
+	int snareBand() {
+		return this.raidSpawned ? 0 : this.band;
+	}
+
+	void burn(double much) {
+		this.fuel = Math.max(0.0, this.fuel - much);
+	}
+
+	/** Puts the ship at {@code at}, going {@code way}. */
+	void put(Vec3 at, Vec3 way) {
+		this.px = at.x;
+		this.py = at.y;
+		this.pz = at.z;
+		this.ship.vx = way.x;
+		this.ship.vy = way.y;
+		this.ship.vz = way.z;
+		this.pullX = this.pullY = this.pullZ = 0.0;
+		this.clearFor = 0;
+	}
+
+	/** Whether anything stands on the line along {@code way} for {@code far} blocks, but for the course at its end: a world, the sun or a rock, {@code room} past its edge. */
+	boolean blocked(Vec3 way, double far, double room) {
+		List<Body> all = new ArrayList<>(this.worlds);
+		all.addAll(this.bodies);
+		for (Body b : all) {
+			if (b.done || b.kind != PodFlight.ROCK && b.kind != PodFlight.PLANET || b.kind == PodFlight.PLANET && b.ore == this.to) {
+				continue;
+			}
+			Vec3 rel = b.pos().subtract(shipPos());
+			double along = rel.dot(way);
+			if (along > 0.0 && along < far && rel.subtract(way.scale(along)).length() < b.r + room) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Dropped out of a jump with raiders round it ({@code least} of them at the fewest), among rocks; {@code ready} when the pilot chose to. */
+	void ambush(ServerPlayer player, int least, boolean ready) {
+		Vec3 at = shipPos();
+		rocks(at, new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, 0.0, 1.0), this.to, SNARE_ROCKS, 2.2);
+		band(at, forward().scale(-SNARE_OFF * (ready ? 1.2 : 0.8)), Math.max(least, this.band));
+		notice(N_DROPPED, 0);
+	}
+
+	/** {@code count} raiders come at the ship from {@code off}, spread out; the first is their chief. */
+	private void band(Vec3 ship, Vec3 off, int count) {
+		this.raidSpawned = true;
+		this.band = count;
+		for (int i = 0; i < count; i++) {
+			Vec3 at = ship.add(off).add((this.random.nextDouble() - 0.5) * 160.0, (this.random.nextDouble() - 0.5) * 100.0, (this.random.nextDouble() - 0.5) * 80.0);
+			Body raider = add(PodFlight.RAIDER, at.x, at.y, at.z, RAIDER_R);
+			raider.chief = i == 0;
+			raider.maxHp = raider.hp = raider.chief ? CHIEF_HP : RAIDER_HP;
+			raider.wait = FIRE_BASE + this.random.nextInt(FIRE_SPREAD);
+		}
+	}
+
+	/** A field of rocks round {@code middle}, {@code wide} times as spread out as one on the way, the ore of world {@code ore} in them; none on the ship or in a world's air. */
+	private void rocks(Vec3 middle, Vec3 across, Vec3 up, Vec3 along, int ore, int count, double wide) {
+		for (int i = 0; i < count; i++) {
+			double r = ROCK_R_MIN + this.random.nextDouble() * (ROCK_R_MAX - ROCK_R_MIN);
+			Vec3 at = middle.add(across.scale(gauss() * FIELD_SPREAD * 0.5 * wide)).add(up.scale(gauss() * FIELD_SPREAD * 0.35 * wide))
+				.add(along.scale(gauss() * FIELD_SPREAD * 0.7 * wide));
+			if (!clear(at.x, at.y, at.z, CLEAR_OF_WORLDS + r) || at.distanceTo(shipPos()) < r + 40.0) {
+				continue;
+			}
+			Body rock = add(PodFlight.ROCK, at.x, at.y, at.z, r);
+			rock.ore = ore;
+			rock.maxHp = rock.hp = r * ROCK_HP;
+		}
+	}
+
 	/** Whether the engine burns this tick, and whether it is boosted. */
 	public boolean burning() {
 		return this.burning;
@@ -331,11 +454,11 @@ public final class PodSpace {
 		return this.boosting;
 	}
 
-	private Vec3 forward() {
+	Vec3 forward() {
 		return new Vec3(this.ship.nose(0), this.ship.nose(1), this.ship.nose(2));
 	}
 
-	private Vec3 shipPos() {
+	Vec3 shipPos() {
 		return new Vec3(this.px, this.py, this.pz);
 	}
 
@@ -427,17 +550,7 @@ public final class PodSpace {
 			double cz = this.route * share;
 			int ore = this.random.nextBoolean() ? this.from : this.to;
 			int count = ROCKS_MIN + this.random.nextInt(ROCKS_MAX - ROCKS_MIN + 1);
-			for (int i = 0; i < count; i++) {
-				double r = ROCK_R_MIN + this.random.nextDouble() * (ROCK_R_MAX - ROCK_R_MIN);
-				Vec3 at = start.add(across.scale(cx + gauss() * FIELD_SPREAD * 0.5)).add(up.scale(cy + gauss() * FIELD_SPREAD * 0.35))
-					.add(along.scale(cz + gauss() * FIELD_SPREAD * 0.7));
-				if (!clear(at.x, at.y, at.z, CLEAR_OF_WORLDS + r)) {
-					continue;
-				}
-				Body rock = add(PodFlight.ROCK, at.x, at.y, at.z, r);
-				rock.ore = ore;
-				rock.maxHp = rock.hp = r * ROCK_HP;
-			}
+			rocks(start.add(across.scale(cx)).add(up.scale(cy)).add(along.scale(cz)), across, up, along, ore, count, 1.0);
 		}
 		if (this.random.nextFloat() < WRECK_CHANCE) {
 			double share = WRECK_FROM + this.random.nextDouble() * (WRECK_TO - WRECK_FROM);
@@ -500,6 +613,15 @@ public final class PodSpace {
 		this.flags = 0;
 		double cruise = PodFlight.CRUISE * this.speedScale, fast = PodFlight.BOOST * this.speedScale;
 		steer(in, cruise);
+		if (this.jump.tick(player, (ServerLevel) pod.level(), PodFlight.input(player).has(PodFlight.JUMP_KEY), in.brake())) {
+			// the leap has it, or a snare: it goes nowhere of itself
+			this.boosting = false;
+			this.burning = this.jump.leaping();
+			this.flags |= this.jump.leaping() ? PodFlight.F_LEAP : PodFlight.F_SNARED;
+			worldsMove();
+			send(player, guest);
+			return Result.FLYING;
+		}
 		fly(player, in, cruise, fast);
 		worldsMove();
 		sun((ServerLevel) pod.level());
@@ -593,12 +715,16 @@ public final class PodSpace {
 			Vec3 at = b.pos();
 			objs.add(new PodFlight.Obj(b.id, b.kind, (float) at.x, (float) at.y, (float) at.z, (float) b.r, f, tag));
 		}
-		int eta = (int) Math.round(toWorldAhead() / Math.max(0.3, PodFlight.CRUISE * this.speedScale));
+		if (this.jump.snared()) {
+			Vec3 ring = this.jump.ring();
+			objs.add(new PodFlight.Obj(0, PodFlight.RING, (float) ring.x, (float) ring.y, (float) ring.z, 8.0F, (float) this.jump.hold(), 0));
+		}
+		int eta = PodFlight.runTicks(toWorldAhead(), PodFlight.CRUISE * this.speedScale);
 		Vec3 at = podAt();
 		Vec3 nose = nose();
 		float yawDeg = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z)), pitchDeg = (float) -Math.toDegrees(Math.asin(Mth.clamp(nose.y, -1.0, 1.0)));
 		PodFlight.State state = new PodFlight.State(PodFlight.PHASE_SPACE, this.flags, (float) this.ship.speed(), (float) progress(), eta, (float) (this.hull / this.hullMax),
-			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) (this.fuel / this.fuelMost), (float) this.heat, (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
+			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) (this.fuel / this.fuelMost), (float) this.heat, (float) this.jump.charge(), (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
 			this.from, this.to, this.read, this.noticeSeq << 6 | this.notice, this.noticeArg, this.shot, this.shotAt, this.toolTarget,
 			this.toolMax <= 0 ? 0.0F : (float) this.toolProgress / this.toolMax, (float) this.bodyRel, objs);
 		ServerPlayNetworking.send(player, state);
@@ -607,7 +733,7 @@ public final class PodSpace {
 		}
 	}
 
-	private void notice(int id, int arg) {
+	void notice(int id, int arg) {
 		this.notice = id;
 		this.noticeArg = arg;
 		this.noticeSeq = (this.noticeSeq + 1) & 0xFFFF;
@@ -650,10 +776,19 @@ public final class PodSpace {
 		ShipHandling.Feel feel = this.ship.feel;
 		this.burning = !braking && (this.boosting || thrown || this.auto || in.forward() && !in.slide());
 		double top = this.boosting ? fast : cruise;
+		boolean danger = danger();
+		this.clearFor = danger || !this.burning || in.slide() || this.jump.charge() > 0.0 ? 0 : this.clearFor + 1;
+		if (this.clearFor > GEAR_WAIT) {
+			// a clear run: the fast gear, as far as the worlds near let it
+			top = Math.max(top, Math.min(cruise * GEAR, cruise + room() * (this.auto ? WELL_AUTO : WELL)));
+			if (top > fast) {
+				this.flags |= PodFlight.F_GEAR;
+			}
+		}
 		if (this.auto) {
-			double left = toWorldAhead() / this.route;
-			if (left < PodFlight.AUTO_SLOW_SHARE) {
-				top = Math.min(top, cruise * Mth.lerp(Math.max(0.0, left) / PodFlight.AUTO_SLOW_SHARE, PodFlight.AUTO_SLOW_FLOOR, 1.0));
+			double left = toWorldAhead();
+			if (left < AUTO_LAST) {
+				top = Math.min(top, cruise * Mth.lerp(left / AUTO_LAST, PodFlight.AUTO_SLOW_FLOOR, 1.0));
 			}
 		}
 		if (thrown) {
@@ -663,10 +798,14 @@ public final class PodSpace {
 			this.ship.brake(0.0);
 		} else if (this.burning) {
 			boolean hard = this.boosting || thrown;
-			this.ship.engine(top, hard ? feel.boostPush() : this.auto ? AUTO_PUSH : feel.push(),
+			boolean slowing = this.ship.speed() > top;
+			this.ship.engine(top, slowing ? danger ? GEAR_DROP : this.auto ? AUTO_SLOWS : feel.push() : hard ? feel.boostPush() : feel.push(),
 				this.auto ? AUTO_GRIP : in.slide() ? 0.0 : hard ? feel.boostGrip() : feel.grip());
 		} else {
 			this.ship.coast(cruise);
+			if (danger && this.ship.speed() > fast) {
+				this.ship.brake(fast);
+			}
 			this.flags |= PodFlight.F_COAST;
 		}
 		if (this.boosting) {
@@ -678,6 +817,38 @@ public final class PodSpace {
 		} else {
 			this.boost = Math.min(1.0, this.boost + 1.0 / BOOST_REFILL);
 		}
+	}
+
+	/** Whether a fight or a rock ahead is too near for the fast gear. */
+	private boolean danger() {
+		Vec3 ship = shipPos(), f = forward();
+		for (Body b : this.bodies) {
+			if (b.done) {
+				continue;
+			}
+			double d = b.pos().distanceTo(ship);
+			if (b.kind == PodFlight.RAIDER && d < GEAR_RAIDER) {
+				return true;
+			}
+			if ((b.kind == PodFlight.ROCK || b.kind == PodFlight.WRECK) && d < GEAR_ROCK && d > 1.0) {
+				Vec3 rel = b.pos().subtract(ship);
+				double along = rel.dot(f);
+				if (along > 0.0 && rel.subtract(f.scale(along)).length() < b.r + 60.0) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** How far the nearest world's air is, or the sun's light, or the Maw's pull (blocks). */
+	private double room() {
+		double least = Double.MAX_VALUE;
+		for (Body world : this.worlds) {
+			double skin = world.ore == ZFighterSpace.MAW && !mawOpen() ? world.r * MAW_REACH : world.r;
+			least = Math.min(least, world.pos().distanceTo(shipPos()) - skin);
+		}
+		return Math.max(0.0, least);
 	}
 
 	/** The autopilot's heading: for the world ahead, bent round rocks, wrecks and worlds in the way and out of the Maw's band. */
@@ -805,7 +976,8 @@ public final class PodSpace {
 				continue;
 			}
 			Component refused = world.ore == SUN_ORE ? null : this.gate.apply(world.ore);
-			if (world.ore != SUN_ORE && refused == null) {
+			boolean fast = world.ore != SUN_ORE && refused == null && this.ship.speed() > ENTRY_FAST;
+			if (world.ore != SUN_ORE && refused == null && !fast) {
 				this.entered = world.ore;
 				return true;
 			}
@@ -820,7 +992,10 @@ public final class PodSpace {
 			this.ship.vz = (this.ship.vz - out.z * in) * SKID + out.z * BOUNCE;
 			if (this.tick >= this.nextBounce) {
 				this.nextBounce = this.tick + 60;
-				notice(N_OFF_COURSE, world.ore + 1);
+				notice(fast ? N_TOO_FAST : N_OFF_COURSE, world.ore + 1);
+				if (fast) {
+					damage(level, ENTRY_HURT);
+				}
 				if (refused != null) {
 					player.sendOverlayMessage(refused.copy().withStyle(ChatFormatting.GRAY));
 				}
@@ -1146,16 +1321,7 @@ public final class PodSpace {
 	private void raiders(ServerPlayer player, ServerLevel level) {
 		Vec3 ship = shipPos();
 		if (!this.raidSpawned && this.band > 0 && this.flown >= this.raidAt * Math.max(LONG_WAY * 0.5, this.route)) {
-			this.raidSpawned = true;
-			Vec3 f = forward();
-			for (int i = 0; i < this.band; i++) {
-				Vec3 at = ship.subtract(f.scale(RAID_BEHIND)).add((this.random.nextDouble() - 0.5) * 160.0, (this.random.nextDouble() - 0.5) * 100.0,
-					(this.random.nextDouble() - 0.5) * 80.0);
-				Body raider = add(PodFlight.RAIDER, at.x, at.y, at.z, RAIDER_R);
-				raider.chief = i == 0;
-				raider.maxHp = raider.hp = raider.chief ? CHIEF_HP : RAIDER_HP;
-				raider.wait = FIRE_BASE + this.random.nextInt(FIRE_SPREAD);
-			}
+			band(ship, forward().scale(-RAID_BEHIND), this.band);
 			notice(N_RAIDERS, this.band);
 		}
 		List<Body> alive = raidersAlive();
@@ -1213,7 +1379,7 @@ public final class PodSpace {
 
 	/** The state the client is sent when the crossing is over, so its HUD closes. */
 	public static PodFlight.State end() {
-		return new PodFlight.State(PodFlight.PHASE_END, 0, 0.0F, 1.0F, 0, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1, -1, 0, 0, 0, 0, -1, -1, 0.0F, 0.0F,
+		return new PodFlight.State(PodFlight.PHASE_END, 0, 0.0F, 1.0F, 0, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1, -1, 0, 0, 0, 0, -1, -1, 0.0F, 0.0F,
 			List.of());
 	}
 }

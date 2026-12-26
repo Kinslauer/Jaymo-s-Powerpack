@@ -65,7 +65,7 @@ public final class KeyClashes {
 	static final List<String> ASKS_FIRST = List.of("key.jaymoskingdoms.");
 	/** Keys that only work in one moment (a cutscene, limbo, a pod's flight, being swallowed, a gun's laser): never a clash. */
 	static final Set<String> SITUATIONAL = Set.of("key.jaymospowers.skip_cinematic", "key.jaymospowers.limbo_leave",
-		"key.jaymospowers.swallowed", "key.jaymospowers.pod_autopilot", "key.jaymospowers.ship_slide", "key.jaymospowers.laser");
+		"key.jaymospowers.swallowed", "key.jaymospowers.pod_autopilot", "key.jaymospowers.ship_slide", "key.jaymospowers.ship_jump", "key.jaymospowers.laser");
 
 	private static final Set<String> SEEN = new HashSet<>();
 	private static final Deque<String> QUEUE = new ArrayDeque<>();
