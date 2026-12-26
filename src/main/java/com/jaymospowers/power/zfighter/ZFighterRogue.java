@@ -205,6 +205,16 @@ public class ZFighterRogue extends Monster {
 		this.entityData.set(DATA_LOOK, look);
 	}
 
+	/** A tyrant called {@code name} at {@code at}, not yet put into {@code level} (a falling world's champions, incursion.Landing). */
+	public static @org.jspecify.annotations.Nullable ZFighterRogue foe(ServerLevel level, Vec3 at, Component name) {
+		ZFighterRogue foe = ZFighterRaids.ROGUE.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		if (foe != null) {
+			foe.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+			foe.become(TYRANT, name);
+		}
+		return foe;
+	}
+
 	/** Makes him a tyrant (named, Super, a boss bar) or a champion. */
 	void become(int kind, Component name) {
 		this.entityData.set(DATA_KIND, kind);

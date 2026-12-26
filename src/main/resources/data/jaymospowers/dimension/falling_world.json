@@ -1,0 +1,30 @@
+{
+  "type": "jaymospowers:falling_world",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "jaymospowers:falling_world",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:deepslate",
+          "height": 63
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 56
+        },
+        {
+          "block": "minecraft:coarse_dirt",
+          "height": 6
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}
