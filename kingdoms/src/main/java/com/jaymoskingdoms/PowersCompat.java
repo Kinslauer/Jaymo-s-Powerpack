@@ -8488,6 +8488,63 @@ public final class PowersCompat {
 		}
 	}
 
+	private static boolean lookedForRested;
+	private static java.lang.invoke.@Nullable MethodHandle restedKind, restedBank, restedWaiting;
+
+	private static boolean rested() {
+		if (!lookedForRested) {
+			lookedForRested = true;
+			try {
+				Class<?> rested = Class.forName("com.jaymospowers.core.Rested");
+				java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+				restedKind = lookup.unreflect(rested.getMethod("kind", String.class, float.class, boolean.class, java.util.function.BiConsumer.class));
+				restedBank = lookup.unreflect(rested.getMethod("bank", net.minecraft.server.level.ServerPlayer.class, String.class, float.class));
+				restedWaiting = lookup.unreflect(rested.getMethod("waiting", net.minecraft.world.entity.player.Player.class, String.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				restedKind = null;
+				restedBank = null;
+				restedWaiting = null;
+			}
+		}
+		return restedKind != null && restedBank != null && restedWaiting != null;
+	}
+
+	/** Powers' {@code core.Rested.kind}: a sort of training that waits for the night's sleep ({@link Slept}). */
+	static void restedKind(String id, float most, boolean whole, java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<String, Float>> pays) {
+		if (rested()) {
+			try {
+				restedKind.invoke(id, most, whole, pays);
+			} catch (Throwable e) {
+				restedKind = null;
+			}
+		}
+	}
+
+	/** Powers' {@code core.Rested.bank}: false without it. */
+	static boolean restedBank(net.minecraft.server.level.ServerPlayer player, String id, float amount) {
+		if (!rested()) {
+			return false;
+		}
+		try {
+			restedBank.invoke(player, id, amount);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code core.Rested.waiting}: 0 without it. */
+	static float restedWaiting(net.minecraft.world.entity.player.Player player, String id) {
+		if (!rested()) {
+			return 0.0F;
+		}
+		try {
+			return (float)restedWaiting.invoke(player, id);
+		} catch (Throwable e) {
+			return 0.0F;
+		}
+	}
+
 	/** Whether Jaymo's Powers and its boxing are there to teach. */
 	public static boolean boxing() {
 		lookForBoxing();

@@ -115,7 +115,18 @@ public final class AttributePractice {
 	private AttributePractice() {
 	}
 
+	/** Practice waits for the night's sleep ({@link Slept}), about the first free point's worth of each attribute a day. */
+	private static final String WAITS = "attribute";
+	static final float A_DAY = 1200.0F;
+
 	static void register() {
+		Slept.kind(WAITS, A_DAY, true, (player, due) -> {
+			for (Stats.Stat stat : Stats.Stat.values()) {
+				if (stat.key().equals(due.getKey())) {
+					grow(player, stat, Math.round(due.getValue()));
+				}
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(AttributePractice::damaged);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
@@ -134,6 +145,11 @@ public final class AttributePractice {
 	public static int xp(Player player, Stats.Stat stat) {
 		List<Integer> all = player.getAttachedOrElse(PRACTICE, List.of());
 		return stat.ordinal() < all.size() ? all.get(stat.ordinal()) : 0;
+	}
+
+	/** Practice in {@code stat} waiting for {@code player}'s next night's sleep. */
+	public static int waiting(Player player, Stats.Stat stat) {
+		return (int)Slept.waiting(player, WAITS, stat.key());
 	}
 
 	/** Practice that makes {@code n} free points. */
@@ -168,7 +184,7 @@ public final class AttributePractice {
 
 	// ---- earning -----------------------------------------------------------------------------------------------
 
-	/** Adds {@code amount} of practice to {@code stat}; a point made goes on at once, with the small fanfare. */
+	/** Adds {@code amount} of practice to {@code stat}, for the night. */
 	static void add(ServerPlayer player, Stats.Stat stat, double amount, double[] fraction, int slot) {
 		if (amount <= 0.0 || player.isSpectator()) {
 			return;
@@ -183,15 +199,20 @@ public final class AttributePractice {
 		}
 	}
 
-	/** Adds {@code amount} whole practice to {@code stat}. */
+	/** Adds {@code amount} whole practice to {@code stat}, with the next night's sleep. */
 	static void add(ServerPlayer player, Stats.Stat stat, int amount) {
 		if (amount <= 0 || (stat == Stats.Stat.ARCANA && !Mana.hasMana(player))) {
 			return;
 		}
 		// nothing to gain once the attribute is at the tier's cap: the bar waits
-		if (Stats.total(player, Skills.of(player), stat) >= Stats.cap(player)) {
+		if (Stats.total(player, Skills.of(player), stat) >= Stats.cap(player) || xp(player, stat) >= cumulative(MAX_POINTS)) {
 			return;
 		}
+		Slept.bank(player, WAITS, stat.key(), amount);
+	}
+
+	/** Slept on: {@code amount} into {@code stat}'s bar; a point made goes on at once, with the small fanfare. */
+	private static void grow(ServerPlayer player, Stats.Stat stat, int amount) {
 		List<Integer> all = lists(player);
 		int before = all.get(stat.ordinal());
 		int after = Math.min(cumulative(MAX_POINTS), before + amount);

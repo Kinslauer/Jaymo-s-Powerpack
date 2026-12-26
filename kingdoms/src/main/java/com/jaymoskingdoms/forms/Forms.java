@@ -313,7 +313,12 @@ public final class Forms {
 	private Forms() {
 	}
 
+	/** Practice waits for the night's sleep ({@link com.jaymoskingdoms.Slept}): this much on a form a day at the most. */
+	private static final String WAITS = "form";
+	static final float PRACTICE_A_DAY = 80.0F;
+
 	public static void register() {
+		com.jaymoskingdoms.Slept.kind(WAITS, PRACTICE_A_DAY, true, (player, due) -> grown(player, due.getKey(), Math.round(due.getValue())));
 		PayloadTypeRegistry.serverboundPlay().register(HoldAttack.TYPE, HoldAttack.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Assign.TYPE, Assign.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenBelt.TYPE, OpenBelt.CODEC);
@@ -434,21 +439,31 @@ public final class Forms {
 		return true;
 	}
 
-	/** Practice {@code amount} on the form (rank ups are announced). Nothing if they don't know it. */
+	/** Practice {@code amount} on the form, with the next night's sleep. Nothing if they don't know it. */
 	public static void practice(ServerPlayer player, String formId, int amount) {
 		Book before = book(player);
 		Form form = FORMS.get(formId);
 		if (form == null || amount <= 0 || !before.knows(formId)) {
 			return;
 		}
-		Map<String, Integer> practice = new HashMap<>(before.practice());
-		practice.merge(formId, amount, Integer::sum);
-		Book after = before.with(practice);
-		player.setAttached(BOOK, after);
 		// (0.7.384) practice in a joined school's family is standing there, but only from real fights and teachers (a post or dummy alone earns none)
 		if (amount >= FOE_PRACTICE) {
 			Schools.practiced(player, form.family(), amount);
 		}
+		com.jaymoskingdoms.Slept.bank(player, WAITS, formId, amount);
+	}
+
+	/** Slept on: {@code amount} more practice of the form (rank ups are announced). */
+	private static void grown(ServerPlayer player, String formId, int amount) {
+		Book before = book(player);
+		Form form = FORMS.get(formId);
+		if (form == null || !before.knows(formId)) {
+			return;
+		}
+		Map<String, Integer> practice = new HashMap<>(before.practice());
+		practice.merge(formId, amount, Integer::sum);
+		Book after = before.with(practice);
+		player.setAttached(BOOK, after);
 		if (after.rank(formId) > before.rank(formId)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.form.rank", form.name(), after.rank(formId)).withStyle(ChatFormatting.GOLD));
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.8F);

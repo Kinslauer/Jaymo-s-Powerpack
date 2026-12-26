@@ -173,7 +173,12 @@ public final class Stats {
 	private Stats() {
 	}
 
+	/** Might from the weights waits for the night's sleep ({@link Slept}), this much a day at the most. */
+	private static final String WAITS_WEIGHTS = "weights";
+	static final float WEIGHTS_A_DAY = 4.0F;
+
 	static void register() {
+		Slept.kind(WAITS_WEIGHTS, WEIGHTS_A_DAY, false, (player, due) -> mightTrained(player, due.getValue()));
 		PayloadTypeRegistry.serverboundPlay().register(Raise.TYPE, Raise.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Raise.TYPE, (payload, context) -> raise(context.player(), payload.stat(), payload.count()));
 		PayloadTypeRegistry.serverboundPlay().register(Redistribute.TYPE, Redistribute.CODEC);
@@ -523,12 +528,17 @@ public final class Stats {
 	/**
 	 * {@code points} of Might trained (a fraction of one, mostly): called every second of shadowboxing in training weights by
 	 * Jaymo's Powers ({@code core.Training}, by reflection), which sets the pace. Nothing once Might is at the world tier's
-	 * cap. A whole point landing goes on at once, with the small fanfare.
+	 * cap. It comes with the next night's sleep.
 	 */
 	public static void trainMight(ServerPlayer player, double points) {
 		if (points <= 0.0 || total(player, Skills.of(player), Stat.MIGHT) >= cap(player)) {
 			return;
 		}
+		Slept.bank(player, WAITS_WEIGHTS, "might", (float)points);
+	}
+
+	/** Slept on: {@code points} of Might from the weights. A whole point landing goes on at once, with the small fanfare. */
+	private static void mightTrained(ServerPlayer player, double points) {
 		double before = trained(player), after = before + points;
 		player.setAttached(TRAINED_MIGHT, after);
 		if ((int)Math.floor(after) > (int)Math.floor(before)) {

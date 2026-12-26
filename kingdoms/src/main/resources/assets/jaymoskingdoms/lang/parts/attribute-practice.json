@@ -4,6 +4,7 @@
   "message.jaymoskingdoms.practice.unlock.chat": "Your %s reaches %s: %s.",
   "gui.jaymoskingdoms.stats.practice": "Practice: %s/%s free points, the next %s%% there (%s)",
   "gui.jaymoskingdoms.stats.unlock": "At %s: %s",
+  "gui.jaymoskingdoms.stats.practice.waiting": "%s more practice comes when you sleep",
   "stat.jaymoskingdoms.might.practice": "blows landed",
   "stat.jaymoskingdoms.agility.practice": "sprinting and jumping",
   "stat.jaymoskingdoms.finesse.practice": "clean hits and head shots",

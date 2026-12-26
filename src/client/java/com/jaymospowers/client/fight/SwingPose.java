@@ -68,6 +68,13 @@ public final class SwingPose {
 		boolean ownView;
 		/** Whether the main hand holds a fighting weapon (otherwise leave main-hand item submission to vanilla). */
 		boolean mainWeapon = true;
+		/**
+		 * (Charged punch, {@link ChargedPunchPose}) how much of this pose shows (0-1), over {@code under} (another fight pose) or
+		 * the body as it stood; and the legs: the front one's and the back one's turn (degrees, + forward), the body's lift (pixels).
+		 */
+		float weight = 1.0F;
+		@Nullable Posed under;
+		float @Nullable [] legs;
 		boolean ready;
 
 		Posed(float[] pose, int hand, boolean slim, float headYaw, float headPitch, Grip hold, boolean offFree, boolean sprite) {
@@ -194,6 +201,16 @@ public final class SwingPose {
 
 	private static void apply(HumanoidRenderState state, Posed posed, ModelPart head, ModelPart body,
 		ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
+		if (posed.legs != null) {
+			ChargedPunchPose.apply(state, posed, head, body, rightArm, leftArm, rightLeg, leftLeg);
+			return;
+		}
+		lay(state, posed, head, body, rightArm, leftArm, rightLeg, leftLeg);
+	}
+
+	/** Lays {@code posed} over the parts as they stand. */
+	static void lay(HumanoidRenderState state, Posed posed, ModelPart head, ModelPart body,
+		ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg) {
 		BodyRig rig = posed.rig;
 		read(head, rig.head);
 		read(body, rig.body);
@@ -202,7 +219,7 @@ public final class SwingPose {
 		read(rightLeg, rig.rightLeg);
 		read(leftLeg, rig.leftLeg);
 		rig.apply(posed.pose, posed.hand, posed.headYaw, posed.headPitch, state.walkAnimationSpeed, !state.isPassenger && state.pose != Pose.FALL_FLYING,
-			state.isCrouching, state.isPassenger, posed.slim, posed.hold, posed.offFree);
+			state.isCrouching && posed.legs == null, state.isPassenger, posed.slim, posed.hold, posed.offFree);
 		if (posed.shieldSide != 0 && posed.shieldStance != null) {
 			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
 		}
@@ -233,11 +250,11 @@ public final class SwingPose {
 		com.jaymospowers.client.KneeBend.bend(h.leftArm, -posed.rig.leftArm.bend, BodyRig.ELBOW, false);
 	}
 
-	private static void read(ModelPart part, BodyRig.Part to) {
+	static void read(ModelPart part, BodyRig.Part to) {
 		to.set(part.x, part.y, part.z, part.xRot, part.yRot, part.zRot);
 	}
 
-	private static void write(BodyRig.Part from, ModelPart part) {
+	static void write(BodyRig.Part from, ModelPart part) {
 		part.x = from.x;
 		part.y = from.y;
 		part.z = from.z;

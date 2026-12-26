@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.Rested;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
  * hardship lived through;</li>
  * <li>the tiers of <b>Limit Break</b>, the form that stacks on top of the others and burns your health.</li>
  * </ul>
+ * All of it waits for the night's sleep ({@link Rested}).
  * <b>Mastery</b> is per form (0-100%), earned only while in it: every blow landed (four times as much for a heavy one)
  * and time spent in it. A quarter opens the next form; half lets you go into it for free; and it lifts the form's
  * power while easing its drain. Saved, kept through death, synced to the owner (the training screen, the HUD).
@@ -368,7 +370,28 @@ public final class ZFighterTraining {
 		player.setAttached(DATA, data.withTp(data.tp() + amount));
 	}
 
+	/** TP and form mastery wait for the night's sleep under these ({@link Rested}), a day's worth at the most. */
+	private static final String WAITS_TP = "zfighter_tp", WAITS_FORM = "zfighter_form";
+	private static final float TP_A_DAY = 3000.0F, FORM_A_DAY = 2500.0F;
+
+	static void init() {
+		Rested.kind(WAITS_TP, TP_A_DAY, false, (player, due) -> {
+			if (Powers.has(player, ZFighterPower.INSTANCE)) {
+				paid(player, due.getValue());
+			}
+		});
+		Rested.kind(WAITS_FORM, FORM_A_DAY, true, (player, due) -> {
+			if (Powers.has(player, ZFighterPower.INSTANCE)) {
+				mastered(player, Integer.parseInt(due.getKey()), Math.round(due.getValue()));
+			}
+		});
+	}
+
 	private static void add(ServerPlayer player, float amount) {
+		Rested.bank(player, WAITS_TP, amount);
+	}
+
+	private static void paid(ServerPlayer player, float amount) {
 		ZFighterPower.Live live = ZFighterPower.live(player);
 		live.tpFraction += amount;
 		int whole = (int)live.tpFraction;
@@ -397,20 +420,28 @@ public final class ZFighterTraining {
 			|| ZFighterGravityMachine.heavy(player);
 	}
 
-	/** Mastery for the form he's in. */
+	/** Mastery for the form he's in: his after the night's sleep. */
 	static void master(ServerPlayer player, int form, int amount) {
-		// (0.17.50) the god form keeps its own mastery; a legendary line's forms count as Super's 1-3
+		// a legendary line's forms count as Super's 1-3
+		int kept = form == ZFighterForms.GOD ? form : ZFighterLegendary.chain(form);
+		boolean open = kept == ZFighterForms.GOD ? ZFighterGod.mastery(player) < MASTERY_MAX : kept >= 1 && kept <= FORMS && of(player).mastery(kept) < MASTERY_MAX;
+		if (open && amount > 0) {
+			Rested.bank(player, WAITS_FORM + "/" + kept, amount * rate(player));
+		}
+	}
+
+	private static void mastered(ServerPlayer player, int form, int amount) {
+		// (0.17.50) the god form keeps its own mastery
 		if (form == ZFighterForms.GOD) {
-			ZFighterGod.master(player, Math.round(amount * rate(player)));
+			ZFighterGod.master(player, amount);
 			return;
 		}
-		form = ZFighterLegendary.chain(form);
 		if (form < 1 || form > FORMS || amount <= 0) {
 			return;
 		}
 		Data data = of(player);
 		int before = data.mastery(form);
-		int after = Math.min(MASTERY_MAX, before + Math.round(amount * rate(player)));
+		int after = Math.min(MASTERY_MAX, before + amount);
 		if (after == before) {
 			return;
 		}

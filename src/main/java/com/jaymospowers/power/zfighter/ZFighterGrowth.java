@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Meditate;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.Rested;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -42,7 +43,7 @@ import net.minecraft.world.entity.player.Player;
  * <li>Ki Power: ki techniques that hit, holding a beam or barrage, shadowboxing (his meditation).</li>
  * <li>Energy: charging ki, spending it down low and filling back up, flying on ki.</li>
  * </ul>
- * Weights, the Time Chamber and an Earthling's blood speed it up like TP; hungry, half. Saved, kept through death,
+ * What it gives waits for the night's sleep ({@link Rested}). Weights, the Time Chamber and an Earthling's blood speed it up like TP; hungry, half. Saved, kept through death,
  * synced to the owner (the training screen).
  */
 public final class ZFighterGrowth {
@@ -160,6 +161,12 @@ public final class ZFighterGrowth {
 			return Math.max(DAILY_FLOOR, (float)Math.pow(0.5, today(method, day) / DAILY_HALF));
 		}
 
+		/** {@code stat}'s bar and trained levels, the day's tiredness as it was. */
+		Data withProgress(int stat, float value, int trainedLevels) {
+			Data set = with(stat, value, trainedLevels, day, 0, 0.0F);
+			return new Data(set.progress, set.trained, day, today);
+		}
+
 		Data with(int stat, float value, int trainedLevels, long day, int method, float given) {
 			List<Float> p = new ArrayList<>(progress);
 			while (p.size() < ZFighterTraining.STATS) {
@@ -199,7 +206,12 @@ public final class ZFighterGrowth {
 	private ZFighterGrowth() {
 	}
 
+	/** Each stat's training waits for the night's sleep under this ({@link Rested}), this much at the most. */
+	static final String WAITS = "zfighter_stat";
+	static final float A_DAY = 150.0F;
+
 	static void init() {
+		Rested.kind(WAITS, A_DAY, false, (player, due) -> grow(player, Integer.parseInt(due.getKey()), due.getValue()));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (cutting || !(player instanceof ServerPlayer server) || !Powers.has(server, ZFighterPower.INSTANCE)) {
 				return;
@@ -255,6 +267,21 @@ public final class ZFighterGrowth {
 		Data data = of(player);
 		long day = day(player);
 		float given = points * data.factor(method, day);
+		player.setAttached(DATA, data.with(stat, data.progress(stat), data.trained(stat), day, method, given));
+		Rested.bank(player, WAITS + "/" + stat, given);
+	}
+
+	/** A night's sleep: {@code given} points into {@code stat}'s bar, and the levels they make. */
+	private static void grow(ServerPlayer player, int stat, float given) {
+		if (stat < 0 || stat > METHOD_STAT[METHODS - 1] || !Powers.has(player, ZFighterPower.INSTANCE)) {
+			return;
+		}
+		ZFighterTraining.Data training = ZFighterTraining.of(player);
+		int level = training.stat(stat);
+		if (level >= ZFighterTraining.STAT_CAP) {
+			return;
+		}
+		Data data = of(player);
 		float progress = data.progress(stat) + given;
 		int trained = data.trained(stat);
 		boolean grew = false;
@@ -267,7 +294,7 @@ public final class ZFighterGrowth {
 		if (level >= ZFighterTraining.STAT_CAP) {
 			progress = 0.0F;
 		}
-		player.setAttached(DATA, data.with(stat, progress, trained, day, method, given));
+		player.setAttached(DATA, data.withProgress(stat, progress, trained));
 		if (grew) {
 			player.setAttached(ZFighterTraining.DATA, training.withStat(stat, level));
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_stat_trained",
