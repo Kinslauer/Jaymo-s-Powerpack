@@ -28,14 +28,18 @@ final class WrothChores {
 	private static final int GIVES_UP = 500;
 	private static final double WALKS = 0.65;
 
-	/** One place: where, how near is near enough (blocks), how long they're at it (ticks), what they have in hand, and what comes of it. */
-	record Stop(Supplier<BlockPos> at, double near, int takes, String holds, Consumer<PathfinderMob> does) {
+	/** One place: where, how near is near enough (blocks), how long they're at it (ticks), what they carry on the way and have in hand there (their own weapon if ""), and what comes of it. */
+	record Stop(Supplier<BlockPos> at, double near, int takes, String carries, String holds, Consumer<PathfinderMob> does) {
 	}
 
-	/** The places in turn, and the body it's about if there is one. */
-	record Chore(List<Stop> stops, @Nullable CorpseEntity body) {
+	/** The places in turn, the body it's about if there is one, and whether it takes them away from home. */
+	record Chore(List<Stop> stops, @Nullable CorpseEntity body, boolean trip) {
 		Chore(List<Stop> stops) {
-			this(stops, null);
+			this(stops, null, false);
+		}
+
+		Chore(List<Stop> stops, CorpseEntity body) {
+			this(stops, body, false);
 		}
 	}
 
@@ -65,11 +69,32 @@ final class WrothChores {
 		return DOING.values().stream().anyMatch(d -> d.chore.body() != null && d.chore.body().getUUID().equals(body));
 	}
 
+	/** Whether {@code mob} is away from home on something. */
+	static boolean trip(PathfinderMob mob) {
+		Doing doing = DOING.get(mob.getUUID());
+		return doing != null && doing.chore.trip();
+	}
+
+	static void give(PathfinderMob mob, Chore chore) {
+		DOING.put(mob.getUUID(), new Doing(chore, mob.getMainHandItem().copy(), mob.level().getServer().getTickCount()));
+		carry(mob, chore.stops().getFirst().carries());
+		mob.getNavigation().stop();
+	}
+
+	private static void carry(PathfinderMob mob, String item) {
+		if (!item.isEmpty()) {
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item))));
+			// (what they're bringing home is there to be taken off them)
+			mob.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
+		}
+	}
+
 	/** {@code mob} has something better to do: what they carried is let fall, and what they held is back in hand. */
 	static void drop(PathfinderMob mob) {
 		Doing doing = DOING.remove(mob.getUUID());
 		if (doing != null) {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, doing.hand);
+			mob.setDropChance(EquipmentSlot.MAINHAND, 0.1F);
 			CorpseEntity body = doing.chore.body();
 			if (body != null && body.carrier() == mob) {
 				body.throwAt(mob.position().add(mob.getLookAngle().scale(1.2)));
@@ -86,12 +111,14 @@ final class WrothChores {
 			if (level.getRandom().nextInt(FINDS) != 0) {
 				return false;
 			}
-			Chore chore = WrothBlood.chore(level, hold, mob);
+			Chore chore = level.getRandom().nextBoolean() ? WrothWays.chore(level, hold, mob) : null;
+			if (chore == null) {
+				chore = WrothBlood.chore(level, hold, mob);
+			}
 			if (chore == null) {
 				return false;
 			}
-			DOING.put(mob.getUUID(), new Doing(chore, mob.getMainHandItem().copy(), now));
-			mob.getNavigation().stop();
+			give(mob, chore);
 			return true;
 		}
 		Stop stop = doing.chore.stops().get(doing.stop);
@@ -103,6 +130,8 @@ final class WrothChores {
 				doing.since = now;
 				if (++doing.stop >= doing.chore.stops().size()) {
 					drop(mob);
+				} else {
+					carry(mob, doing.chore.stops().get(doing.stop).carries());
 				}
 			}
 			return true;
@@ -116,7 +145,7 @@ final class WrothChores {
 				mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			}
 			doing.till = now + stop.takes();
-		} else if (now - doing.since > GIVES_UP) {
+		} else if (now - doing.since > (doing.chore.trip() ? GIVES_UP * 5 : GIVES_UP)) {
 			drop(mob);
 		} else if (mob.getNavigation().isDone()) {
 			mob.getNavigation().moveTo(to.x, to.y, to.z, WALKS);

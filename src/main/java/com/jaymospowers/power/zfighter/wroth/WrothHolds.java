@@ -355,7 +355,13 @@ public final class WrothHolds {
 		AWAY_WITH.clear();
 		GOING.clear();
 		WrothBuilds.clear();
+		WrothWays.clear();
 		WrothBlood.clear();
+	}
+
+	/** Those of {@code hold} who are about and at home, its ruler apart, the best of them first. */
+	static List<PathfinderMob> out(Hold hold) {
+		return hold.crew().stream().skip(1).filter(m -> !m.player()).map(m -> ABOUT.get(m.id())).filter(m -> m != null && !WrothChores.trip(m)).toList();
 	}
 
 	/** {@code mob}, one of nobody's now, makes off, and is gone when it's out of sight. */
@@ -558,7 +564,7 @@ public final class WrothHolds {
 		if (near < WrothBuilds.NEAR) {
 			hold = settled(level, hold);
 			if (hold.at().getY() != 0) {
-				hold = WrothBlood.mind(level, WrothBuilds.mind(level, hold, time));
+				hold = WrothWays.mind(level, WrothBlood.mind(level, WrothBuilds.mind(level, hold, time)), time);
 			}
 		}
 		Member ruler = hold.ruler();
@@ -817,11 +823,17 @@ public final class WrothHolds {
 		LivingEntity foe = foe(level, hold, id, mob);
 		if (foe != null) {
 			WrothChores.drop(mob);
+			if (mob.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+				mob.setPose(net.minecraft.world.entity.Pose.STANDING);
+			}
 			float up = up(rung, hold.crew().size());
 			ZFighterPatrol.brawl(level, mob, foe, rung == 0 ? RULER_BLOW : Mth.lerp(up, LEAST_BLOW, MOST_BLOW), Math.round(up * 4.0F));
 			return;
 		}
 		mob.setTarget(null);
+		if (!WrothChores.trip(mob) && WrothWays.rests(level, hold, mob)) {
+			return;
+		}
 		// two of them settle it between themselves
 		if (rung > 0 && !hold.crew().get(rung - 1).player() && level.getRandom().nextInt(SETTLES) == 0) {
 			PathfinderMob above = ABOUT.get(hold.crew().get(rung - 1).id());
@@ -851,7 +863,7 @@ public final class WrothHolds {
 			}
 			SETTLING.remove(id);
 		}
-		if (mob.position().distanceTo(Vec3.atCenterOf(hold.at())) > CHASES) {
+		if (!WrothChores.trip(mob) && mob.position().distanceTo(Vec3.atCenterOf(hold.at())) > CHASES) {
 			return null;
 		}
 		LivingEntity best = mob.getTarget() != null && mob.getTarget().isAlive() && goes(level, hold, mob.getTarget()) && mob.getTarget().distanceTo(mob) < SEES * 1.5 ? mob.getTarget() : null;
@@ -859,9 +871,13 @@ public final class WrothHolds {
 			return best;
 		}
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES, SEES * 0.5, SEES), e -> e != mob && e.isAlive())) {
-			if ((best == null || other.distanceToSqr(mob) < best.distanceToSqr(mob)) && goes(level, hold, other) && mob.hasLineOfSight(other)) {
+			if ((best == null || other.distanceToSqr(mob) < best.distanceToSqr(mob)) && goes(level, hold, other) && other.distanceTo(mob) < WrothWays.sees(level, hold, other, SEES * 1.8)
+				&& mob.hasLineOfSight(other)) {
 				best = other;
 			}
+		}
+		if (best != null && WrothWays.sleeps(level, hold)) {
+			WrothWays.wakes(level, hold);
 		}
 		return best;
 	}
