@@ -73,7 +73,7 @@ public final class Hull {
 	private final float eased;
 	/** Its length at the waterline (blocks, along local z), its sails, and (0.7.18) its oars. */
 	public final int waterline, sails, oars;
-	/** Whether the cloth over her is balloon enough to carry her weight through the air. */
+	/** Whether the cloth over her is balloon enough to carry her weight through the air, or she has a star engine, which carries any. */
 	public final boolean airworthy;
 	/** (0.7.18) Its guns' pieces, and its oars'; (0.7.28) the pieces that give light (torches, lanterns, glowstone...). */
 	public final int[] cannons, oarPieces, lights;
@@ -81,8 +81,10 @@ public final class Hull {
 	public final int[] skin;
 	/** Whether she can lie on lava ({@link LavaSea#proof}). */
 	public final boolean lavaProof;
-	/** The helm's piece (-1: none). */
-	public final int helm;
+	/** The helm's piece (-1: none), and her star engine's ({@link StarEngineBlock}). */
+	public final int helm, engine;
+	/** Where her star engine's fire comes out: the pieces of its bells. */
+	public final int[] bells;
 	/** Its reach from its own origin (blocks, across). */
 	public final double radius;
 
@@ -99,7 +101,8 @@ public final class Hull {
 		this.hi = new float[n];
 		this.steps = new AABB[n][];
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
-		int h = -1, sailCount = 0;
+		int h = -1, star = -1, sailCount = 0;
+		IntArrayList bellList = new IntArrayList();
 		IntArrayList guns = new IntArrayList(), oarList = new IntArrayList(), lightList = new IntArrayList();
 		double r = 1.0;
 		float[] fill = new float[n];
@@ -142,6 +145,12 @@ public final class Hull {
 			if (state.getBlock() instanceof HelmBlock && h < 0) {
 				h = i;
 			}
+			if (state.getBlock() instanceof StarEngineBlock && star < 0) {
+				star = i;
+			}
+			if (state.getBlock() instanceof StarBellBlock) {
+				bellList.add(i);
+			}
 			if (state.getBlock() instanceof SailBlock) {
 				sailCount++;
 			}
@@ -166,6 +175,8 @@ public final class Hull {
 		this.maxY = y1;
 		this.maxZ = z1;
 		this.helm = h;
+		this.engine = star;
+		this.bells = bellList.toIntArray();
 		// (0.7.112) wool sails (Jaki's ships', or anyone's): wool with nothing under it but more wool, or air
 		int cloth = 0;
 		for (int i = 0; i < n; i++) {
@@ -178,7 +189,7 @@ public final class Hull {
 			}
 		}
 		this.sails = sailCount + cloth / CLOTH_PER_SAIL;
-		this.airworthy = cloth >= BALLOON_LEAST && cloth * LIFT_PER_CLOTH >= m;
+		this.airworthy = star >= 0 || cloth >= BALLOON_LEAST && cloth * LIFT_PER_CLOTH >= m;
 		this.radius = r;
 		this.mass = m;
 		// layer by layer: the walls, and the dry space they close in (what the water can't reach from outside)

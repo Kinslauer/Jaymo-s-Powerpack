@@ -210,7 +210,9 @@ public final class PodSpace {
 	private final ShipJump jump;
 	private final ShipPower power = new ShipPower();
 	/** The ship itself, whose parts a blow can bend or tear off; what its hull has lost since the last one went, and those torn off (as {@link PodPart} bits). */
-	private PodEntity craft;
+	private SpaceCraft craft;
+	/** How big it is for what it bumps into. */
+	private final double size;
 	private double strain;
 	private int torn;
 	private double px, py, pz, hull, hullMax, shield, boost = 1.0;
@@ -243,7 +245,13 @@ public final class PodSpace {
 	 */
 	public PodSpace(ServerPlayer player, PodEntity pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
 		double thrift, IntFunction<@Nullable Component> gate) {
+		this(player, new SpaceCraft.PodCraft(pod), from, to, auto, read, towing, flightShare, start, fuel, thrift, gate);
+	}
+
+	PodSpace(ServerPlayer player, SpaceCraft pod, int from, int to, boolean auto, int read, boolean towing, float flightShare, Vec3 start, double fuel,
+		double thrift, IntFunction<@Nullable Component> gate) {
 		this.craft = pod;
+		this.size = pod.size();
 		this.make = pod.hull();
 		this.ship = new ShipHandling(this.make.feel);
 		this.random = player.getRandom();
@@ -253,11 +261,11 @@ public final class PodSpace {
 		this.px = start.x;
 		this.py = start.y;
 		this.pz = start.z;
-		this.cannon = this.make.guns || PodModules.has(pod, PodModules.Kind.KI_CANNON);
-		this.shieldFitted = PodModules.has(pod, PodModules.Kind.SHIELD);
-		this.beam = PodModules.has(pod, PodModules.Kind.MINING_BEAM);
+		this.cannon = this.make.guns || pod.fitted(PodModules.Kind.KI_CANNON);
+		this.shieldFitted = pod.fitted(PodModules.Kind.SHIELD);
+		this.beam = pod.fitted(PodModules.Kind.MINING_BEAM);
 		this.towing = towing;
-		this.heightClass = PodClass.of(pod).ordinal();
+		this.heightClass = pod.grade();
 		this.ownSpeed = PodFlight.classSpeed(flightShare) * this.make.cruise * (towing ? PodTow.SLOW : 1.0);
 		this.read = read;
 		this.auto = auto;
@@ -265,7 +273,7 @@ public final class PodSpace {
 		this.hull = this.hullMax;
 		this.shield = this.shieldFitted ? SHIELD_MAX : 0.0;
 		this.fuel = fuel;
-		this.fuelMost = pod.maxFuel();
+		this.fuelMost = pod.tank();
 		this.thrift = thrift;
 		this.leavingMaw = from == ZFighterSpace.MAW;
 		course(to);
@@ -339,7 +347,30 @@ public final class PodSpace {
 
 	/** How far from its middle the course is reached (blocks): a world's air, or as near a place as a ship stops. */
 	double courseSize() {
+		if (this.craft.walked() && SpacePlaces.is(this.to) && SpacePlaces.at(this.to).kind() == SpacePlaces.Kind.STOP) {
+			// (too big for a pad: she lies alongside)
+			return SpacePlaces.at(this.to).r() + this.size + 2.0;
+		}
 		return SpacePlaces.reach(this.to);
+	}
+
+	/** The hull it has left (0 to 1), and to begin with so much. */
+	double hullShare() {
+		return Mth.clamp(this.hull / this.hullMax, 0.0, 1.0);
+	}
+
+	void hullShare(double share) {
+		this.hull = this.hullMax * Mth.clamp(share, 0.05, 1.0);
+	}
+
+	/** {@code much} more in the tank, put there under way. */
+	void fill(double much) {
+		this.fuel = Mth.clamp(this.fuel + much, 0.0, this.fuelMost);
+	}
+
+	/** How fast it goes (blocks a tick). */
+	double speed() {
+		return this.ship.speed();
 	}
 
 	/** Where the pod is in deep space. */
@@ -660,23 +691,34 @@ public final class PodSpace {
 	}
 
 	private Stick stick(ServerPlayer player) {
+		if (!this.craft.steered(player)) {
+			// nobody at the wheel: she holds her head, and brakes (the autopilot goes on by itself)
+			return new Stick(forward(), false, false, !this.auto, false, false, false);
+		}
 		Input keys = player.getLastClientInput();
-		return new Stick(player.getLookAngle(), keys.forward(), keys.sprint(), keys.backward(),
-			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift());
+		boolean walked = this.craft.walked();
+		// (a ship you walk about in turns to the look only with her engine on, so the one at the wheel can look about)
+		return new Stick(walked && !keys.forward() && !keys.sprint() ? forward() : player.getLookAngle(), keys.forward(), keys.sprint(), keys.backward(),
+			PodFlight.input(player).has(PodFlight.SLIDE_KEY), keys.jump(), keys.shift() && !walked);
 	}
 
 	/** One tick of the crossing, for {@code player} flying {@code pod}; what it came to. */
 	public Result tick(ServerPlayer player, PodEntity pod, @Nullable ServerPlayer guest) {
+		return tick(player, new SpaceCraft.PodCraft(pod), guest == null ? List.of() : List.of(guest));
+	}
+
+	/** One tick of the crossing, for {@code player} flying {@code pod} with {@code others} aboard. */
+	Result tick(ServerPlayer player, SpaceCraft pod, List<ServerPlayer> guest) {
 		this.tick++;
 		this.craft = pod;
-		ShipDamage.maim(this.ship, pod);
-		SpaceField.FIELD.ship(this, ((ServerLevel) pod.level()).getServer().getTickCount());
+		pod.maim(this.ship);
+		SpaceField.FIELD.ship(this, pod.level().getServer().getTickCount());
 		gather();
 		about(player);
 		Stick in = stick(player);
-		if (PodFlight.toggled(player)) {
+		if (pod.steered(player) && PodFlight.toggled(player)) {
 			// looking at a world: it's the course now, and the autopilot takes the pod there
-			int seen = lookedAt(in.look());
+			int seen = lookedAt(player.getLookAngle());
 			if (seen != NOWHERE && (seen != this.to || !this.auto)) {
 				boolean fresh = seen != this.to;
 				course(seen);
@@ -687,19 +729,21 @@ public final class PodSpace {
 				notice(this.auto ? N_AUTO_ON : N_AUTO_OFF, 0);
 			}
 		}
-		if (this.auto && in.any()) {
+		if (this.auto && pod.steered(player) && in.any()) {
 			this.auto = false;
 			notice(N_AUTO_OFF, 0);
 		}
-		power(player);
+		if (pod.steered(player)) {
+			power(player);
+		}
 		this.flags = 0;
 		// (what power the engines have shows more in the boost than at cruise)
 		double engines = this.power.share(ShipPower.ENGINES);
 		double cruise = PodFlight.CRUISE * this.speedScale * (1.0 + (engines - 1.0) * 0.2),
-			fast = PodFlight.BOOST * this.speedScale / this.make.cruise * this.make.boost * (1.0 + (engines - 1.0) * 0.35) * ShipDamage.bell(pod);
+			fast = PodFlight.BOOST * this.speedScale / this.make.cruise * this.make.boost * (1.0 + (engines - 1.0) * 0.35) * pod.bell();
 		fast = Math.max(fast, cruise * 1.2);
 		steer(in, cruise);
-		if (this.jump.tick(player, (ServerLevel) pod.level(), PodFlight.input(player).has(PodFlight.JUMP_KEY), in.brake())) {
+		if (this.jump.tick(player, pod.level(), pod.steered(player) && PodFlight.input(player).has(PodFlight.JUMP_KEY), pod.steered(player) && in.brake())) {
 			// the leap has it, or a snare: it goes nowhere of itself
 			this.boosting = false;
 			this.burning = this.jump.leaping();
@@ -710,7 +754,7 @@ public final class PodSpace {
 		}
 		fly(player, in, cruise, fast);
 		worldsMove();
-		sun((ServerLevel) pod.level());
+		sun(pod.level());
 		// the Maw pulls (and may throw or take)
 		Result maw = mawPull(this.boosting);
 		if (maw != Result.FLYING) {
@@ -721,7 +765,7 @@ public final class PodSpace {
 		this.py += vy;
 		this.pz += vz;
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
-		ServerLevel level = (ServerLevel) pod.level();
+		ServerLevel level = pod.level();
 		edges(level);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
@@ -733,7 +777,7 @@ public final class PodSpace {
 			return hit;
 		}
 		for (SpaceBody post : this.posts) {
-			if (post.pos().distanceTo(shipPos()) - post.r > DOCK_RANGE) {
+			if (pod.walked() || post.pos().distanceTo(shipPos()) - post.r > DOCK_RANGE) {
 				continue;
 			}
 			this.flags |= PodFlight.F_CAN_DOCK;
@@ -747,7 +791,7 @@ public final class PodSpace {
 			}
 		}
 		for (SpaceBody place : this.places) {
-			if (SpacePlaces.ALL.get(place.ore).kind() != SpacePlaces.Kind.STOP || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
+			if (pod.walked() || SpacePlaces.ALL.get(place.ore).kind() != SpacePlaces.Kind.STOP || place.pos().distanceTo(shipPos()) - place.r > DOCK_RANGE) {
 				continue;
 			}
 			this.flags |= PodFlight.F_CAN_DOCK;
@@ -758,12 +802,16 @@ public final class PodSpace {
 				this.nextHint = this.tick + 160;
 			}
 		}
-		keepPad(level);
+		if (!pod.walked()) {
+			keepPad(level);
+		}
 		if (this.docking >= 0) {
 			this.entered = SpacePlaces.post(this.docking) ? this.docking - SpacePlaces.POSTS : this.docking;
 			return Result.DOCKED;
 		}
-		tools(player, level, in, vx, vy, vz);
+		if (!pod.walked()) {
+			tools(player, level, in, vx, vy, vz);
+		}
 		cannon(player, level, in);
 		raiders(player);
 		this.shield = Math.min(this.shieldFitted ? SHIELD_MAX : 0.0, this.shield + (this.sinceHit++ > SHIELD_DELAY ? SHIELD_MEND * this.power.share(ShipPower.SHIELDS) * this.power.share(ShipPower.SHIELDS) : 0.0));
@@ -793,7 +841,7 @@ public final class PodSpace {
 	}
 
 	/** The pod after the world's glare, as the client is told, to {@code player} and any passenger. */
-	private void send(ServerPlayer player, @Nullable ServerPlayer guest) {
+	private void send(ServerPlayer player, List<ServerPlayer> guests) {
 		if (this.auto) {
 			this.flags |= PodFlight.F_AUTO;
 		}
@@ -858,10 +906,22 @@ public final class PodSpace {
 			(float) (this.shieldFitted ? this.shield / SHIELD_MAX : 0.0), (float) this.boost, (float) (this.fuel / this.fuelMost), (float) this.heat, (float) this.jump.charge(), this.power.packed(), (float) at.x, (float) at.y, (float) at.z, yawDeg, pitchDeg,
 			this.from, this.to, this.read, this.noticeSeq << 6 | this.notice, this.noticeArg, this.shot, this.shotAt, this.toolTarget,
 			this.toolMax <= 0 ? 0.0F : (float) this.toolProgress / this.toolMax, (float) this.bodyRel, objs);
-		ServerPlayNetworking.send(player, state);
-		if (guest != null) {
-			ServerPlayNetworking.send(guest, state);
+		PodFlight.State deck = null;
+		for (ServerPlayer to : guests.isEmpty() ? List.of(player) : aboard(player, guests)) {
+			if (this.craft.steered(to) || !this.craft.walked()) {
+				ServerPlayNetworking.send(to, state);
+			} else {
+				// (on her deck there's no cockpit: only what is out there, and what matters)
+				deck = deck == null ? state.with(this.flags | PodFlight.F_DECK) : deck;
+				ServerPlayNetworking.send(to, deck);
+			}
 		}
+	}
+
+	private static List<ServerPlayer> aboard(ServerPlayer player, List<ServerPlayer> guests) {
+		List<ServerPlayer> all = new ArrayList<>(guests);
+		all.add(player);
+		return all;
 	}
 
 	void notice(int id, int arg) {
@@ -1099,6 +1159,12 @@ public final class PodSpace {
 			notice(N_CONVOY_SAVED, this.owed);
 			this.owed = 0;
 		}
+		if (this.auto && this.craft.walked() && SpacePlaces.docks(this.to) && toWorldAhead() < 6.0) {
+			this.auto = false;
+			this.resting = REST;
+			notice(N_THERE, this.to + 1);
+			return;
+		}
 		if (this.auto && SpacePlaces.docks(this.to) && toWorldAhead() < 6.0) {
 			// called ahead, and in it goes
 			this.docking = this.to;
@@ -1191,7 +1257,7 @@ public final class PodSpace {
 			}
 			Vec3 rel = ship.subtract(world.pos());
 			double d = rel.length();
-			double skin = world.r + SHIP_R;
+			double skin = world.r + this.size;
 			if (d >= skin) {
 				continue;
 			}
@@ -1297,7 +1363,7 @@ public final class PodSpace {
 		if (this.notice != N_MAW && this.tick % 100 == 1) {
 			notice(N_MAW, 0);
 		}
-		if (distance < m.r + SHIP_R) {
+		if (distance < m.r + this.size) {
 			return Result.CRASHED;
 		}
 		double share = 1.0 - distance / range;
@@ -1325,7 +1391,7 @@ public final class PodSpace {
 	/** Whether the pod was taken by the Maw (the last tick's result was a crash with the Maw close). */
 	public boolean caught() {
 		SpaceBody m = this.maw;
-		return m != null && m.pos().distanceTo(shipPos()) < m.r + SHIP_R + 1.0;
+		return m != null && m.pos().distanceTo(shipPos()) < m.r + this.size + 1.0;
 	}
 
 	// ---------------------------------------------------------------- bodies moving, and hitting
@@ -1343,12 +1409,12 @@ public final class PodSpace {
 			}
 		}
 		if (amount > 0.0) {
-			amount *= ShipDamage.open(this.craft);
+			amount *= this.craft.open();
 			this.hull -= amount;
 			this.strain += amount;
 			if (this.strain >= this.hullMax * ShipDamage.A_PIECE) {
 				this.strain = 0.0;
-				int piece = ShipDamage.blow(level, this.craft, this.random, Integer.bitCount(this.torn));
+				int piece = this.craft.blow(this.random, Integer.bitCount(this.torn));
 				if (piece != 0) {
 					this.torn |= Math.max(0, piece);
 					notice(piece > 0 ? N_TORN : N_BENT, Integer.numberOfTrailingZeros(Math.abs(piece)));
@@ -1367,20 +1433,20 @@ public final class PodSpace {
 				continue;
 			}
 			double d = b.pos().distanceTo(ship);
-			if (b.kind == PodFlight.ROCK && d < b.r + SHIP_R) {
+			if (b.kind == PodFlight.ROCK && d < b.r + this.size) {
 				damage(level, Math.min(8.0, 1.0 + b.r * 0.35 + this.ship.speed() * 0.8));
 				this.ship.scale(0.4);
 				b.done = true;
 				Vec3 at = b.pos();
 				MagicFx.burst(level, at.x, at.y, at.z, 0x8B8276, 1.4F, 24, b.r * 0.5, b.r * 0.5, b.r * 0.5);
-			} else if (b.kind == PodFlight.BOLT && !b.friend && d < BOLT_HIT + SHIP_R) {
+			} else if (b.kind == PodFlight.BOLT && !b.friend && d < BOLT_HIT + this.size) {
 				damage(level, BOLT_DAMAGE);
 				MagicFx.blast(level, podAt(), 2.5F, BOLT_RGB);
 				b.done = true;
-			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.LINER || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + SHIP_R * 0.5) {
+			} else if ((b.kind == PodFlight.WRECK && b.look != SpaceSignals.LOOK_HOARD || b.kind == PodFlight.HAULER || b.kind == PodFlight.LINER || b.kind == PodFlight.PLACE && b.r > 0.0) && d < b.r + this.size * 0.5) {
 				// nudged off: a wreck is not run into twice
 				Vec3 away = ship.subtract(b.pos()).normalize();
-				double out = Math.max(2.0, b.r + SHIP_R * 0.5 - d);
+				double out = Math.max(2.0, b.r + this.size * 0.5 - d);
 				this.px += away.x * out;
 				this.py += away.y * out;
 				this.pz += away.z * out;
@@ -1513,7 +1579,7 @@ public final class PodSpace {
 			return;
 		}
 		if (!this.cannon) {
-			if (this.tick >= this.nextHint) {
+			if (!this.craft.walked() && this.tick >= this.nextHint) {
 				notice(N_NO_CANNON, 0);
 				this.nextHint = this.tick + 160;
 			}

@@ -371,7 +371,7 @@ public final class SpaceFlight {
 	}
 
 	/** The place of home (x, z) under the point {@code at} of deep space, coming in to home from there (the way out, backwards). */
-	static Vec3 homeSpot(Vec3 at) {
+	public static Vec3 homeSpot(Vec3 at) {
 		Vec3 facing = at.subtract(homeCentre());
 		facing = facing.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : facing.normalize();
 		double lean = Math.max(facing.y, MOST_LEAN);
@@ -387,7 +387,7 @@ public final class SpaceFlight {
 	}
 
 	/** The height of the way out of a far world: past its build height, or up under the roof of a world with one (Cinder). */
-	static double exitY(ServerLevel level) {
+	public static double exitY(ServerLevel level) {
 		if (level.dimensionType().hasCeiling()) {
 			return level.getMinY() + level.dimensionType().logicalHeight() - ROOF_EXIT;
 		}
@@ -400,9 +400,9 @@ public final class SpaceFlight {
 		return !body.onGround() && !body.isInWater() && !player.onGround();
 	}
 
-	/** Whether {@code player} is in or on a pod (the pod trip flies its own way). */
+	/** Whether {@code player} is in or on a pod (the pod trip flies its own way), or aboard a ship that goes in and out of worlds herself. */
 	private static boolean podded(ServerPlayer player) {
-		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity;
+		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity || com.jaymospowers.power.zfighter.pod.Wayfarers.aboard(player);
 	}
 
 	/** Jaymo's Kingdoms' {@code StoryStasis.holding(ServerPlayer)}, looked up once (null without Kingdoms). */
@@ -819,8 +819,10 @@ public final class SpaceFlight {
 	/** Set down in {@code world} by someone who flew them there: its chart read and the arrival told, with no fall and no burn. */
 	public static void broughtDown(ServerPlayer player, int world) {
 		COOLDOWN.put(player.getUUID(), player.level().getServer().getTickCount() + COOLDOWN_TICKS);
-		Charts.mark(player, world);
-		ZFighterSpace.arrived(player, ZFighterSpace.DESTS[world]);
+		if (world != ZFighterSpace.HOME_INDEX) {
+			Charts.mark(player, world);
+		}
+		ZFighterSpace.arrived(player, world == ZFighterSpace.HOME_INDEX ? null : ZFighterSpace.DESTS[world]);
 	}
 
 	// ---------------------------------------------------------------- reentry

@@ -6,6 +6,7 @@ import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.ShipHull;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -13,6 +14,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -54,12 +56,27 @@ public final class ShipView {
 		return player != null && state != null && state.phase() != PodFlight.PHASE_END && player.getVehicle() instanceof PodEntity pod ? pod : null;
 	}
 
+	/** The ship you walk about in, while you're at her wheel out in deep space, or null. */
+	public static @Nullable Entity wheel() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		PodFlight.State state = FlightClient.state();
+		return player != null && state != null && state.phase() == PodFlight.PHASE_SPACE && (state.flags() & PodFlight.F_DECK) == 0 && player.getVehicle() != null
+			&& !(player.getVehicle() instanceof PodEntity) ? player.getVehicle() : null;
+	}
+
+	/** Whether you fly something, or stand on its deck. */
+	private static @Nullable ShipHull flown() {
+		PodEntity ship = ship();
+		PodFlight.State state = FlightClient.state();
+		return ship != null ? ship.hull() : wheel() != null || state != null && (state.flags() & PodFlight.F_DECK) != 0 ? ShipHull.WAYFARER : null;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		clock++;
 		rushWas = rush;
 		litWas = lit;
 		trailWas = trail;
-		PodEntity ship = ship();
+		ShipHull ship = flown();
 		PodFlight.State state = FlightClient.state(), before = FlightClient.previous();
 		if (ship == null || state == null) {
 			rush = lit = leap = leapWas = 0.0F;
@@ -68,8 +85,8 @@ public final class ShipView {
 			return;
 		}
 		boolean climb = state.phase() == PodFlight.PHASE_CLIMB;
-		double cruise = (climb ? PodFlight.CLIMB_CRUISE : PodFlight.CRUISE) * ship.hull().cruise,
-			fast = (climb ? PodFlight.CLIMB_BOOST : PodFlight.BOOST) * ship.hull().boost;
+		double cruise = (climb ? PodFlight.CLIMB_CRUISE : PodFlight.CRUISE) * ship.cruise,
+			fast = (climb ? PodFlight.CLIMB_BOOST : PodFlight.BOOST) * ship.boost;
 		float want = (float) Mth.clamp((state.speed() - cruise * 1.02) / (fast - cruise), 0.0, 1.2);
 		rush += (want - rush) * (want > rush ? 0.35F : 0.12F);
 		boolean boost = (state.flags() & PodFlight.F_BOOST) != 0;
@@ -110,13 +127,21 @@ public final class ShipView {
 	/** Whether you see your ship from behind. */
 	public static boolean behind() {
 		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK && minecraft.getCameraEntity() == minecraft.player && ship() != null;
+		return minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK && minecraft.getCameraEntity() == minecraft.player && (ship() != null || wheel() != null);
 	}
 
 	/** Where the view goes from behind the ship, or null when it isn't there. */
 	public static @Nullable Vec3 position(Minecraft minecraft, float partialTicks) {
 		LocalPlayer player = minecraft.player;
 		PodEntity ship = ship();
+		Entity wheel = wheel();
+		if (player != null && wheel != null && behind()) {
+			// her whole length in view, from over her stern
+			Vec3 look = player.getViewVector(partialTicks);
+			double far = Math.max(ShipHull.WAYFARER.back, wheel.getBbWidth() * 0.9) + BACK_BOOST * 2.0 * Math.min(1.0F, rush(partialTicks));
+			Vec3 middle = wheel.getPosition(partialTicks).add(0.0, 6.0, 0.0);
+			return GiantCamera.clipped(player, middle, middle.subtract(look.scale(far)).add(player.getUpVector(partialTicks).scale(UP * 3.0)).subtract(trailWas.lerp(trail, partialTicks)));
+		}
 		if (player == null || ship == null || !behind()) {
 			return null;
 		}

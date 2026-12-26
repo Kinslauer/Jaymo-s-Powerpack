@@ -5,7 +5,7 @@ import com.jaymospowers.power.zfighter.pod.ShipHandling.Feel;
 /**
  * What a keel makes: the pod, the Dart (a one-seat fighter, two guns in a forked nose, the quickest boost and the tightest turns,
  * little fuel and no room for cargo) or the Mule (a slow four-seat hauler whose cargo comes off as crates, and that can carry a
- * Dart or a wrecked pod home). All three are built from the same parts round a found keel, and the keel says which
+ * Dart or a wrecked pod home). All of these are built from the same parts round a found keel, and the keel says which
  * ({@code PodParts.HULL}). Never reorder: keels and ships are saved by number.
  */
 public enum ShipHull {
@@ -14,7 +14,10 @@ public enum ShipHull {
 	DART("dart", 2.6F, 1.9F, new Feel(7.4, 6.4, 1.15, 0.9, 0.62, 56.0, 0.11, 0.42, 1.35, 0.055, 0.16, 0.16, 0.010), 1.12, 1.28, 12.0, 0.5F, -1, true, false, 1.3F,
 		9.0, -0.12, new double[][] {{0.0, 0.32}}),
 	MULE("mule", 3.2F, 2.1F, new Feel(3.2, 2.5, 0.42, 0.9, 0.6, 16.0, 0.04, 0.13, 0.55, 0.05, 0.10, 0.08, 0.006), 0.82, 0.76, 34.0, 1.5F, 1, false, true, 1.0F,
-		14.0, -0.15, new double[][] {{-0.42, 2.75}, {0.42, 2.75}, {-0.42, 2.1}, {0.42, 2.1}});
+		14.0, -0.15, new double[][] {{-0.42, 2.75}, {0.42, 2.75}, {-0.42, 2.1}, {0.42, 2.1}}),
+	/** The Wayfarer, or any hull of blocks built round a star engine (Kingdoms' {@code sailing.StarShips}): heavy on the helm, and never leans. No keel makes one. */
+	WAYFARER("wayfarer", 1.0F, 1.0F, new Feel(2.3, 1.8, 0.22, 0.9, 0.65, 0.0, 0.045, 0.12, 0.6, 0.05, 0.10, 0.08, 0.006), 0.92, 0.86, 70.0, 1.0F, 0, false, false, 1.0F,
+		34.0, 0.0, new double[][] {{0.0, 0.0}});
 
 	public final String key;
 	/** Its box (blocks). */

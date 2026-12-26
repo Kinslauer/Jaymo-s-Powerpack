@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/star_bell"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/star_bell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/star_bell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/star_bell",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "jaymoskingdoms:block/star_bell",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "jaymoskingdoms:block/star_bell",
+      "x": 90
+    }
+  }
+}
