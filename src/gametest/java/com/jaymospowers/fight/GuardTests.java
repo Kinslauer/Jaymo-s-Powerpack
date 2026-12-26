@@ -304,9 +304,17 @@ public final class GuardTests {
 		return foe;
 	}
 
+	/** Fake players are outside the world. Feed an actual stroke to the same contact handler the sweep calls. */
+	private static void meet(GameTestHelper helper, ServerPlayer foe, ServerPlayer defender) {
+		Swing.cut(foe);
+		Swing.press(foe);
+		Guard guard = Guard.up(defender);
+		check(helper, guard != null && guard.take(Swing.of(foe), guard.line()[0]), "the raised blade met the stroke");
+	}
+
 	private static int blocksUntilBreak(GameTestHelper helper, boolean heavy) {
 		ServerPlayer defender = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
-		Mob foe = attacker(helper);
+		ServerPlayer foe = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
 		if (heavy) {
 			foe.addTag(Unparryable.TAG);
 		}
@@ -315,7 +323,7 @@ public final class GuardTests {
 		int before = Feathers.view(defender).spendable();
 		int count = 0;
 		while (Guard.guards(defender) && count < 12) {
-			defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+			meet(helper, foe, defender);
 			check(helper, defender.getHealth() == defender.getMaxHealth(), "a block stops the blow");
 			count++;
 			run(helper, 1, defender);
@@ -326,8 +334,7 @@ public final class GuardTests {
 		check(helper, !Guard.guards(defender), "holding guard cannot skip the break");
 		run(helper, 1, defender);
 		check(helper, Guard.guards(defender), "the guard returns after two seconds");
-		foe.discard();
-		done(helper, defender);
+		done(helper, defender, foe);
 		return count;
 	}
 
@@ -344,15 +351,14 @@ public final class GuardTests {
 	public void aParryCostsNeitherFeathersNorPosture(final GameTestHelper helper) {
 		floor(helper);
 		ServerPlayer defender = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
-		Mob foe = attacker(helper);
+		ServerPlayer foe = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
 		Guard.hold(defender, true, GuardStance.MIDDLE);
 		run(helper, 1, defender);
 		int before = Feathers.view(defender).spendable();
-		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		meet(helper, foe, defender);
 		check(helper, Guard.riposte(defender) > 1, "the blow was parried");
 		check(helper, Posture.wear(defender) == 0 && Feathers.view(defender).spendable() == before, "a parry is free");
-		foe.discard();
-		done(helper, defender);
+		done(helper, defender, foe);
 		helper.succeed();
 	}
 

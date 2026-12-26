@@ -3,4 +3,4 @@
 - Blocks cost feathers. Blocks and lost clashes wear down posture, which starts to recover after a quiet second. A parry costs neither. Lose your footing and the guard comes down for two seconds. Heavy hits can send a broken fighter limp with Kitchen.
 - Head, arm and leg blows interrupt you differently. Heavy strikes have a shorter parry window. Parry violet blows or get out of the way.
 - Separate switches in fight.properties for hit_feel, stagger, posture, guard_cost, heavies, unblockable, heavy_ragdolls and attack_buffer. Contact, Stagger and Posture run on the existing Swing, BladeSweep and Guard paths.
-- Not played. First-person timing, sound balance, accessibility settings and Kitchen recovery still need a play check.
+- Built and passed all 242 required Powers game tests. Not played. First-person timing, sound balance, accessibility settings and Kitchen recovery still need a play check.
