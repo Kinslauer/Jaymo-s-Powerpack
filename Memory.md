@@ -1748,3 +1748,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-25 cr-6-strings-within: Keep the task blocked until that merge completes.
 - 2026-12-25 ck-5-places: PR #4183 was merged into master.
 - 2026-12-25 ck-5-places: The task was moved to Inbox or Done.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to the Agents/Done folder.
+- 2026-12-25 cr-6-strings-within: Built on merged CR-5 to restore steering, editing, and practice functions.
+- 2026-12-25 cr-6-strings-within: Uses the live blade for the combo strings and within task.
+- 2026-12-25 cr-6-strings-within: Status changed from new to running.
+- 2026-12-25 cr-5-hit-feel-posture: PR #4184 was merged into master.
+- 2026-12-25 cr-5-hit-feel-posture: The task moved to Inbox/Done status.
+- 2026-12-25 cr-6-strings-within: Status changed from blocked to claimed.
+- 2026-12-25 cr-6-strings-within: Task cr-6-strings-within remains otherwise unchanged.
