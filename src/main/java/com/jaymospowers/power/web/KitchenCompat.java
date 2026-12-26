@@ -80,6 +80,11 @@ public final class KitchenCompat {
 			com.jaymoskitchen.corpse.CorpseEntity.class, net.minecraft.core.BlockPos.class}, null, false, level, corpse, hook));
 	}
 
+	/** Kitchen's {@code DryingRackEntity.stock}: {@code by} more (or fewer) of {@code of}, dried already, on {@code rack}. */
+	public static boolean stock(net.minecraft.world.level.block.entity.BlockEntity rack, net.minecraft.world.item.ItemStack of, int by) {
+		return Boolean.TRUE.equals(newer("tanning.DryingRackEntity", "stock", new Class<?>[] {net.minecraft.world.item.ItemStack.class, int.class}, rack, false, of, by));
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle bodyTop;
 	private static boolean bodyTopLooked;
 
