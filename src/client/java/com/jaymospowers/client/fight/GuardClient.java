@@ -60,7 +60,7 @@ public final class GuardClient {
 		ClientPlayNetworking.registerGlobalReceiver(Guard.State.TYPE, (payload, context) -> {
 			SwingAnim.guard(payload);
 			LocalPlayer player = context.client().player;
-			if (player != null && payload.id() == player.getId()) {
+			if (FightModules.HIT_FEEL && player != null && payload.id() == player.getId()) {
 				if (payload.event() == Guard.Event.PARRY) {
 					ScreenShake.add(1.1F, 5, null);
 				} else if (payload.event() == Guard.Event.BLOCK) {

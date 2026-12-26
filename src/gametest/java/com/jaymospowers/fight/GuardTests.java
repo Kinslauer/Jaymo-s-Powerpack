@@ -1,6 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.stamina.Feathers;
 import com.mojang.authlib.GameProfile;
 import java.util.EnumMap;
 import java.util.Map;
@@ -293,6 +294,101 @@ public final class GuardTests {
 		run(helper, 1, b);
 		check(helper, Guard.up(b) != null && !Guard.up(b).fresh, "a guard mashed up can't parry");
 		done(helper, a, b);
+		helper.succeed();
+	}
+
+	private static Mob attacker(GameTestHelper helper) {
+		var foe = helper.spawn(EntityTypes.ZOMBIE, new Vec3(4.5, 1, 2.8), EntitySpawnReason.MOB_SUMMONED);
+		foe.setNoAi(true);
+		foe.setBaby(false);
+		return foe;
+	}
+
+	private static int blocksUntilBreak(GameTestHelper helper, boolean heavy) {
+		ServerPlayer defender = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Mob foe = attacker(helper);
+		if (heavy) {
+			foe.addTag(Unparryable.TAG);
+		}
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, Guard.PARRY_TICKS + 2, defender);
+		int before = Feathers.view(defender).spendable();
+		int count = 0;
+		while (Guard.guards(defender) && count < 12) {
+			defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+			check(helper, defender.getHealth() == defender.getMaxHealth(), "a block stops the blow");
+			count++;
+			run(helper, 1, defender);
+		}
+		check(helper, Posture.broken(defender) && !Guard.guards(defender), "repeated blocks break the guard");
+		check(helper, Feathers.view(defender).spendable() < before, "blocks spend feathers");
+		run(helper, Posture.BREAK_TICKS - 2, defender);
+		check(helper, !Guard.guards(defender), "holding guard cannot skip the break");
+		run(helper, 1, defender);
+		check(helper, Guard.guards(defender), "the guard returns after two seconds");
+		foe.discard();
+		done(helper, defender);
+		return count;
+	}
+
+	@GameTest
+	public void aHeavyBreaksTheGuardSooner(final GameTestHelper helper) {
+		floor(helper);
+		int light = blocksUntilBreak(helper, false);
+		int heavy = blocksUntilBreak(helper, true);
+		check(helper, heavy > 0 && heavy < light, "heavy takes fewer blocks: %s vs %s", heavy, light);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aParryCostsNeitherFeathersNorPosture(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer defender = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Mob foe = attacker(helper);
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, 1, defender);
+		int before = Feathers.view(defender).spendable();
+		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		check(helper, Guard.riposte(defender) > 1, "the blow was parried");
+		check(helper, Posture.wear(defender) == 0 && Feathers.view(defender).spendable() == before, "a parry is free");
+		foe.discard();
+		done(helper, defender);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void violetPassesAHeldGuardButNotAParry(final GameTestHelper helper) {
+		floor(helper);
+		Mob foe = attacker(helper);
+		foe.addTag(Unparryable.VIOLET);
+		LivingEntity defender = dummy(helper);
+		stand(helper, defender, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
+		Guard.hold(defender, true, GuardStance.MIDDLE);
+		run(helper, 1, defender);
+		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		check(helper, Guard.riposte(defender) > 1, "a fresh guard parries violet");
+		run(helper, Guard.PARRY_TICKS + 1, defender);
+		defender.hurtServer(helper.getLevel(), defender.damageSources().mobAttack(foe), 5);
+		check(helper, !Guard.guards(defender) && defender.getHealth() < defender.getMaxHealth(), "violet passes a held guard");
+		foe.discard();
+		done(helper, defender);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLatePressStartsTheNextStroke(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
+		Swing.press(player);
+		Swing swing = Swing.of(player);
+		Move first = swing.move;
+		Swing.press(player);
+		check(helper, !swing.queued, "extra press during the opening is ignored");
+		run(helper, first.duration() - 1, player);
+		Swing.press(player);
+		run(helper, 1, player);
+		check(helper, swing.move == Style.SWORD.after(first) && !swing.queued, "a late press is used once");
+		done(helper, player);
 		helper.succeed();
 	}
 

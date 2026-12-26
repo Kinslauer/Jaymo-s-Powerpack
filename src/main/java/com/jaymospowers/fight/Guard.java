@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -57,6 +56,7 @@ import org.jspecify.annotations.Nullable;
 public final class Guard {
 	/** Ticks from the raise a blow is parried in; a raise this soon after an unused one can't parry (no mashing). */
 	static final int PARRY_TICKS = 8, EAGER_TICKS = 12;
+	static final int HEAVY_PARRY_TICKS = 2, ASIDE_TICKS = 30;
 	/** How near (blocks) the guarding weapon a blade, a plain blow or an arrow has to pass to be met. */
 	static final double BLADE_GAP = 0.3, BLOW_GAP = 0.45, ARROW_GAP = 0.3;
 	/** Ticks past the moment a blade would reach the body that it's still met by the guard, if it is about to be. */
@@ -84,7 +84,7 @@ public final class Guard {
 	boolean held, up;
 	GuardStance stance = GuardStance.MIDDLE, before = GuardStance.MIDDLE;
 	/** The owner's ticks when it was raised, last stepped, let down and last bashed. */
-	int raised, stepped, lowered = -1000, bashed = -1000, riposteUntil = -1000;
+	int asideUntil, raised, stepped, lowered = -1000, bashed = -1000, riposteUntil = -1000;
 	/** Whether this raise can parry, and whether it did. */
 	boolean fresh, parried;
 	private final BodyRig rig = new BodyRig();
@@ -179,7 +179,7 @@ public final class Guard {
 			guard.tick();
 			int now = guard.owner.tickCount;
 			if (guard.owner.isRemoved() || !guard.owner.isAlive() || !guard.held && !guard.up && now - guard.lowered > EAGER_TICKS
-				&& now - guard.bashed > BASH_COOLDOWN && now > guard.riposteUntil) {
+				&& now >= guard.asideUntil && now - guard.bashed > BASH_COOLDOWN && now > guard.riposteUntil) {
 				LIVE.remove(guard.owner);
 			}
 		}
@@ -200,7 +200,7 @@ public final class Guard {
 			this.lowered = this.owner.tickCount;
 			this.parried = false;
 		}
-		boolean want = this.held && !carried && this.owner.isAlive() && able(this.owner);
+		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
 			if (swing.state == Swing.State.RECOVERY && !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY) {
@@ -313,35 +313,42 @@ public final class Guard {
 	}
 
 	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there. */
-	void take(Swing swing, Vec3 at) {
+	boolean take(Swing swing, Vec3 at) {
+		boolean heavy = Unparryable.heavy(swing);
+		boolean parry = parries(heavy);
+		if (passes(swing.owner, parry)) {
+			return false;
+		}
 		swing.struck.add(this.owner);
-		boolean parry = parries();
 		float power = BladeSweep.power(swing);
-		met(swing.owner, at, parry, power);
+		met(swing.owner, at, parry, power, heavy);
 		swing.recover(true);
 		if (parry) {
 			reel(swing.owner);
 		}
+		return true;
+	}
+
+	private boolean passes(Entity attacker, boolean parry) {
+		if (FightModules.UNBLOCKABLE && !parry && attacker.entityTags().contains(Unparryable.VIOLET)) {
+			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
+			lower();
+			return true;
+		}
+		return false;
 	}
 
 	/** Whether a blow now is parried rather than blocked. */
-	private boolean parries() {
-		return FightModules.PARRY && this.fresh && this.owner.tickCount - this.raised <= PARRY_TICKS;
+	private boolean parries(boolean heavy) {
+		return FightModules.PARRY && this.fresh && this.owner.tickCount - this.raised <= (heavy ? HEAVY_PARRY_TICKS : PARRY_TICKS);
 	}
 
-	private void met(LivingEntity attacker, Vec3 at, boolean parry, float power) {
-		if (this.owner.level() instanceof ServerLevel level) {
-			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, parry ? 18 : 8, 0.1, 0.1, 0.1, parry ? 0.45 : 0.25);
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, parry ? 14 : 4, 0.08, 0.08, 0.08, 0.25);
-		}
+	private void met(LivingEntity attacker, Vec3 at, boolean parry, float power, boolean heavy) {
+		Contact.edges(attacker, this.owner, at, parry);
 		if (parry) {
 			this.parried = true;
 			this.riposteUntil = this.owner.tickCount + RIPOSTE_TICKS;
-			sound(SoundEvents.ANVIL_HIT, 0.6F, 1.7F);
-			sound(SoundEvents.METAL_HIT, 0.6F, 1.3F);
 		} else {
-			sound(SoundEvents.ANVIL_HIT, 0.4F, 1.05F);
-			sound(SoundEvents.METAL_HIT, 0.5F, 0.8F);
 			Vec3 away = this.owner.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
 			if (away.lengthSqr() > 1.0E-6) {
 				away = away.normalize().scale(Math.min(0.5, 0.08 + power * 0.015));
@@ -354,6 +361,9 @@ public final class Guard {
 			}
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
+		if (!parry) {
+			Posture.strain(this.owner, attacker, power, heavy, true);
+		}
 	}
 
 	/** {@code attacker}, parried, is thrown back; one without strokes of its own to lose reels. */
@@ -415,9 +425,14 @@ public final class Guard {
 		if (at == null) {
 			return false;
 		}
-		boolean parry = guard.parries();
+		boolean heavy = FightModules.HEAVIES && (direct.entityTags().contains(Unparryable.TAG)
+			|| source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(Unparryable.TAG));
+		boolean parry = guard.parries(heavy) && !(heavy && direct instanceof Projectile);
+		if (guard.passes(direct, parry)) {
+			return false;
+		}
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-		guard.met(attacker == null ? entity : attacker, at, parry, amount);
+		guard.met(attacker == null ? entity : attacker, at, parry, amount, heavy);
 		if (parry && attacker != null && direct == attacker) {
 			guard.reel(attacker);
 		}
