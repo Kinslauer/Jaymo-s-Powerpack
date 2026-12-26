@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * night side, or a dead one that a tyrant has harnessed.</li>
  * <li><b>Counted in play.</b> Its clock only runs with someone on the server.</li>
  * </ul>
- * Beams push it away and big blasts break it ({@link Blows}); either ends it ({@link Endings}). If nothing does, the world it
+ * Beams push it away and big blasts break it ({@link Blows}), or it can be come down on ({@link Landing}); any of them ends
+ * it ({@link Endings}). If nothing does, the world it
  * falls on is gone ({@link LostWorlds}). For now only an operator brings one ({@code /incursion}). The client is told of it
  * now and then ({@link Sync}) and works out the rest itself ({@link #seen}).
  */
@@ -61,6 +62,8 @@ public final class Incursion {
 	private static final int FOUGHT_EVERY = 5;
 	/** How high it hangs in its target's sky when it first shows and as it touches (degrees above the horizon). */
 	static final double LOW = 24.0, HIGH = 68.0;
+	/** Leaving it, you come out this far off its face (blocks). */
+	private static final double BESIDE = 30.0;
 
 	/** What is falling. */
 	public enum Kind {
@@ -162,6 +165,7 @@ public final class Incursion {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Incursion::tick);
 		Endings.init();
+		Landing.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> seen = State.QUIET);
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -229,6 +233,12 @@ public final class Incursion {
 		return new Vec3(x * c - z * s, RISE, x * s + z * c).normalize();
 	}
 
+	/** Out in the dark just off it, on its far side from the world it falls on; or null. */
+	static @Nullable Vec3 beside(State state) {
+		Vec3 centre = centre(state), target = SpaceFlight.centre(state.target);
+		return centre == null || target == null ? null : centre.add(way(state, target).scale(state.radius() + BESIDE));
+	}
+
 	/** The way to it in its target's sky (unit): it climbs as it comes. */
 	public static Vec3 sky(State state) {
 		double e = Math.toRadians(Mth.lerp((double) state.near() * state.near(), LOW, HIGH)), a = Math.PI * 1.25 + state.turn;
@@ -250,6 +260,7 @@ public final class Incursion {
 		}
 		double turn = (server.overworld().getRandom().nextDouble() * 2.0 - 1.0) * MOST_TURN;
 		set(server, new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F));
+		Landing.fresh(server);
 		toll(server, target, 0.5F);
 		return true;
 	}
@@ -262,6 +273,7 @@ public final class Incursion {
 
 	private static void tick(MinecraftServer server) {
 		LostWorlds.tick(server);
+		Landing.tick(server);
 		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
 			fought = false;
 			tell(server, state(server));

@@ -56,6 +56,34 @@ public final class IncursionTests {
 	}
 
 	@GameTest
+	public void hasACityToComeDownOn(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel().getServer().getLevel(Landing.WORLD);
+		check(helper, level != null, "the falling world should have a dimension");
+		for (final int side : new int[] {0, Landing.APART}) {
+			level.getChunk(Landing.APART, side);
+			level.getChunk(Landing.APART + 2, side + 1);
+			final net.minecraft.core.BlockPos heart = Landing.heart(Landing.APART, side);
+			check(helper, !level.getBlockState(heart.atY(Landing.FLOOR)).isAir(), "there should be ground under the heart at %s", heart);
+			check(helper, level.getBlockState(heart).isAir(), "nothing should stand where the heart goes, at %s", heart);
+			int built = 0;
+			for (final net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed((Landing.APART + 2) * 16, Landing.FLOOR + 1, (side + 1) * 16,
+				(Landing.APART + 2) * 16 + 15, Landing.FLOOR + 8, (side + 1) * 16 + 15)) {
+				built += level.getBlockState(pos).isAir() ? 0 : 1;
+			}
+			check(helper, built > 20, "something should be built two streets off, only %s blocks are", built);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void opensItsHeartOnceItsChampionsFall(final GameTestHelper helper) {
+		check(helper, !Landing.Site.FIRST.open(), "a fresh heart should be sealed");
+		check(helper, !new Landing.Site(1, true, 7, 3).open(), "one champion left should keep it sealed");
+		check(helper, new Landing.Site(1, true, 7, 7).open(), "it should open once all three are down");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void onlyOneFalls(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);

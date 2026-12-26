@@ -53,6 +53,13 @@ final class IncursionCommand {
 				Incursion.end(c.getSource().getServer());
 				return status(c.getSource());
 			}))
+			.then(Commands.literal("land").executes(c -> {
+				if (!Landing.drop(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("Nothing is falling."));
+					return 0;
+				}
+				return 1;
+			}))
 			.then(Commands.literal("restore").executes(c -> {
 				LostWorlds.restore(c.getSource().getServer());
 				Incursion.set(c.getSource().getServer(), Incursion.state(c.getSource().getServer()));

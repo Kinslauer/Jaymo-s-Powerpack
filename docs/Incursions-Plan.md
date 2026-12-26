@@ -34,7 +34,11 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    Breaking a living world weighs as killing its people, and star metal rains on ours.
 2b. **Losing** (`LostWorlds`): it lands, and the world under it is wreckage for good, closed to landings, pods and starts. On
    the Overworld the world's ending begins. The Pale Moon isn't taken out of the Overworld's own sky yet.
-3. **Landing**: a dimension for the falling world, its broken city, its champions and its heart.
+3. **Landing** (`Landing`, `FallingWorldFeature`, `FallingCity`, `HeartBlock`): fly into it and you're over its broken city, in
+   a dimension of its own (`jaymospowers:falling_world`; each incursion gets fresh ground 256 chunks along, dead worlds on the
+   other side). Three champions by the square: three with powers on a living world, three tyrants on a dead one. Then the heart
+   opens: break it, or stand by it for thirty seconds to still it and send the world back whole. Pods can't land there until
+   the fifth patch, so only fliers reach it.
 4. **The ground**: sirens, bombers, landing parties, the cannon.
 5. **The empowered answer**, the odds when nobody goes, and incursions beginning by themselves.
 6. **The force** that hunts falling worlds, met rarely, that a player can join (its characters are on Andy's picks page).

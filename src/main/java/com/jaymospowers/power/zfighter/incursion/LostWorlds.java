@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -98,9 +97,9 @@ public final class LostWorlds {
 
 	/** Everyone on {@code index}, out into deep space beside what's left of it. */
 	private static void throwOut(MinecraftServer server, int index) {
-		ServerLevel level = Incursion.level(server, index), space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		ServerLevel level = Incursion.level(server, index);
 		Vec3 centre = SpaceFlight.centre(index);
-		if (level == null || space == null || centre == null) {
+		if (level == null || centre == null) {
 			return;
 		}
 		for (ServerPlayer player : List.copyOf(level.players())) {
@@ -109,17 +108,23 @@ public final class LostWorlds {
 				// (or they'd wake there again each time, only to be thrown out)
 				player.setRespawnPosition(null, false);
 			}
-			Entity mount = player.getVehicle();
-			if (mount != null) {
-				player.stopRiding();
-			}
 			double a = player.getRandom().nextDouble() * Math.PI * 2.0;
-			Vec3 way = new Vec3(Math.cos(a), 0.2, Math.sin(a)).normalize(), at = centre.add(way.scale(SpaceFlight.size(index) + OUT));
-			player.teleportTo(space, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
-			player.setDeltaMovement(way.scale(THROWN));
-			player.syncVelocity = true;
-			player.resetFallDistance();
-			player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND, 0, false, false, false));
+			adrift(server, player, centre.add(new Vec3(Math.cos(a), 0.2, Math.sin(a)).normalize().scale(SpaceFlight.size(index) + OUT)));
 		}
+	}
+
+	/** {@code player}, thrown clear of a world that's gone, at {@code at} in deep space. */
+	static void adrift(MinecraftServer server, ServerPlayer player, Vec3 at) {
+		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		if (space == null) {
+			return;
+		}
+		player.stopRiding();
+		double a = player.getRandom().nextDouble() * Math.PI * 2.0;
+		player.teleportTo(space, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+		player.setDeltaMovement(new Vec3(Math.cos(a), 0.2, Math.sin(a)).normalize().scale(THROWN));
+		player.syncVelocity = true;
+		player.resetFallDistance();
+		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND, 0, false, false, false));
 	}
 }

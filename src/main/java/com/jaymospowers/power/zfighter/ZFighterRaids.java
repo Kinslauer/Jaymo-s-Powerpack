@@ -175,6 +175,10 @@ public final class ZFighterRaids {
 		if (tyrant.entityTags().contains(ZFighterSagas.BOSS_TAG)) {
 			return;
 		}
+		// a falling world's champions pay through the incursion
+		if (tyrant.entityTags().contains(com.jaymospowers.power.zfighter.incursion.Landing.TAG)) {
+			return;
+		}
 		// (0.17.62) a planet mission's fighters pay through the mission
 		if (tyrant.entityTags().contains(ZFighterSpaceMissions.FOE_TAG)) {
 			return;

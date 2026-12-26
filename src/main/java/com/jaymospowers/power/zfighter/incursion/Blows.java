@@ -183,7 +183,7 @@ public final class Blows {
 		}
 	}
 
-	private static void remember(MinecraftServer server, @Nullable ServerPlayer by, float share) {
+	static void remember(MinecraftServer server, @Nullable ServerPlayer by, float share) {
 		if (by == null) {
 			return;
 		}

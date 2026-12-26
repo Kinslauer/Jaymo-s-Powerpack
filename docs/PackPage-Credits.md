@@ -79,3 +79,11 @@ in `MAP-BUILDS-CREDITS.md`.
 
 Why: Viltrumite and Viltrumite Flight are All Rights Reserved. baranhan gave Andy leave to port them on 2026-12-24, asking for
 their name in the credits (`licenses/viltrumite/PERMISSION.md`).
+
+## davit (Davitotty1)
+
+> **Falling worlds after Incursions: Colliding Worlds by davit.** Another world falling on ours, and the broken city you fight
+> through on it, come from [Incursions: Colliding Worlds](https://www.curseforge.com/minecraft/mc-mods/incursions-colliding-worlds)
+> by davit (Davitotty1), with their permission. Thank you, davit!
+
+Why: the mod is All Rights Reserved. Its developer gave Andy full permission to spin it off (`licenses/incursions/PERMISSION.md`).
