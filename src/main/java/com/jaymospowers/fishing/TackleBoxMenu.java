@@ -240,7 +240,7 @@ public class TackleBoxMenu extends AbstractContainerMenu {
 			if (!was.isEmpty() && place.mayPickup(player) && place.mayPlace(this.getCarried()) && !ItemStack.isSameItem(was, this.getCarried())) {
 				place.setByPlayer(this.getCarried().split(1));
 				if (!this.moveItemStackTo(was, TRAYS, this.slots.size(), false) && !player.level().isClientSide()) {
-					player.drop(was, false);
+					player.drop(was, false, net.minecraft.util.Prediction.SERVER_ONLY);
 				}
 				return;
 			}
