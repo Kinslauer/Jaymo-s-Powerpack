@@ -133,6 +133,11 @@ public final class RankArmsTests {
 		man.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
 		RankArms.take(level, man, f);
 		check(helper, path(man.getItemBySlot(EquipmentSlot.BODY)).equals("wood_pavese") && man.getMainHandItem().is(Items.CROSSBOW), "a crossbowman's back: %s", man.getItemBySlot(EquipmentSlot.BODY));
+		// (under fire it comes to his hand; no second one is slung behind it)
+		man.setItemSlot(EquipmentSlot.OFFHAND, man.getItemBySlot(EquipmentSlot.BODY));
+		man.setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
+		RankArms.take(level, man, f);
+		check(helper, man.getItemBySlot(EquipmentSlot.BODY).isEmpty(), "a second pavese on his back");
 		final Climate land = Climate.at(level, f.seat());
 		final boolean dry = land == Climate.DESERT || land == Climate.BADLANDS || land == Climate.SAVANNA;
 		check(helper, path(RankArms.bow(level, f, new ItemStack(Items.BOW))).equals(dry ? "saracen_bow" : "bow"), "the bow of %s", land);

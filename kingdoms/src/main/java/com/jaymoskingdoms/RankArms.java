@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -136,7 +137,8 @@ final class RankArms {
 		if (bow != held) {
 			m.setItemSlot(EquipmentSlot.MAINHAND, bow);
 		}
-		if (held.getItem() instanceof CrossbowItem && m.getItemBySlot(EquipmentSlot.BODY).isEmpty()) {
+		// (one he took in hand under fire is his: DualBlades#threat)
+		if (held.getItem() instanceof CrossbowItem && m.getItemBySlot(EquipmentSlot.BODY).isEmpty() && !m.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)) {
 			ItemStack pavese = emblazoned(level, f, "wood_pavese");
 			if (!pavese.isEmpty()) {
 				m.setItemSlot(EquipmentSlot.BODY, pavese);
