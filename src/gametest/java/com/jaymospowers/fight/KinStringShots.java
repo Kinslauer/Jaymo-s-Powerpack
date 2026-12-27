@@ -32,6 +32,9 @@ public class KinStringShots implements FabricClientGameTest {
 			take(context, server, "side-axe", KinStrings.ARM, false, false);
 			take(context, server, "side-knee", KinStrings.FOREARM, false, false);
 			take(context, server, "side-left", KinStrings.FOREARM, false, true);
+			back = true;
+			take(context, server, "side-rush", KinStrings.ARM, false, false);
+			back = false;
 			take(context, server, "own-axe", KinStrings.ARM, true, false);
 			take(context, server, "own-knee", KinStrings.FOREARM, true, false);
 			FixedCamera.active = false;
@@ -39,6 +42,8 @@ public class KinStringShots implements FabricClientGameTest {
 			System.out.println("[kin-shots] done");
 		}
 	}
+
+	private static boolean back;
 
 	private static void take(final ClientGameTestContext context, final TestServerContext server, final String name, final int reach, final boolean own, final boolean left) {
 		KinStrings.testReach = reach;
@@ -64,13 +69,23 @@ public class KinStringShots implements FabricClientGameTest {
 		if (left) {
 			context.getInput().holdKey(options -> options.keyLeft);
 		}
+		if (back) {
+			context.getInput().holdKey(options -> options.keyDown);
+		}
 		for (int tick = 0; tick < 48; tick++) {
-			if (tick % 3 == 0 && tick < 32) {
+			if (tick % 2 == 0 && tick < 40) {
 				context.getInput().pressKey(options -> options.keyAttack);
 			}
 			context.waitTicks(1);
 			SwingShots.clear(context);
 			context.takeScreenshot(name + "-" + String.format(Locale.ROOT, "%02d", tick));
+			final int frame = tick;
+			server.runOnServer(s -> {
+				final var player = s.getPlayerList().getPlayers().getFirst();
+				final Swing swing = Swing.of(player);
+				System.out.println("[kin-shots] " + name + " " + frame + " t" + player.level().getGameTime() + " style " + Fists.style(player) + " hand " + player.getMainHandItem()
+					+ (swing == null ? " none" : " " + swing.state + " beat " + swing.beat + " " + (swing.move == null ? "-" : swing.move.clip()) + " paced " + swing.paced + " rush " + swing.rush));
+			});
 		}
 		final String said = server.computeOnServer(s -> {
 			final Swing swing = Swing.of(s.getPlayerList().getPlayers().getFirst());
@@ -79,6 +94,9 @@ public class KinStringShots implements FabricClientGameTest {
 		System.out.println("[kin-shots] " + name + " " + said);
 		if (left) {
 			context.getInput().releaseKey(options -> options.keyLeft);
+		}
+		if (back) {
+			context.getInput().releaseKey(options -> options.keyDown);
 		}
 		context.waitTicks(20);
 	}
