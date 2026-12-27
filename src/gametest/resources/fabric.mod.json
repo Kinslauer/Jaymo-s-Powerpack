@@ -40,6 +40,7 @@
 			"com.jaymospowers.power.gravity.GravityDyingStarTests",
 			"com.jaymospowers.power.cryo.CryoStillwinterTests",
 			"com.jaymospowers.core.CutStormTests",
+			"com.jaymospowers.power.wind.WindWholeSkyTests",
 			"com.jaymospowers.power.zfighter.ZFighterCoreGuardTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",

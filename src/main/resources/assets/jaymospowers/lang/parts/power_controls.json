@@ -128,7 +128,7 @@
  "power.jaymospowers.wind.key.special.corrupted.hud": "%7$s|Tempest Kick\n%7$s looking down|Spiral Dive\nHold %7$s|Cyclone\n+ tap %11$s|Ride the Cyclone\n%11$s + hold %7$s|Wind Whistle",
  "power.jaymospowers.wind.key.special.hud": "%7$s|Tempest Kick\n%7$s looking down|Spiral Dive\nHold %7$s|Cyclone\n+ tap %11$s|Ride the Cyclone\n%11$s + hold %7$s|Wind Whistle",
  "power.jaymospowers.wind.key.starter.hud": "Hold %13$s in air|Drift down",
- "power.jaymospowers.wind.key.ultimate.hud": "%6$s|Cyclone Lance\n%12$s + %6$s|Airless Dome (master)",
+ "power.jaymospowers.wind.key.ultimate.hud": "%6$s|Cyclone Lance\n%12$s + %6$s|Airless Dome (master)\n%11$s + hold %6$s|The Whole Sky (Stormborn, last rank)",
  "power.jaymospowers.xenoform.key.ability_1.asterion.hud": "Hold %1$s|Charge",
  "power.jaymospowers.xenoform.key.ability_1.billow.hud": "%1$s|Downpour",
  "power.jaymospowers.xenoform.key.ability_1.blight.hud": "%1$s|Skull",
