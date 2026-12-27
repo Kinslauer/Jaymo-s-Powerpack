@@ -9,7 +9,7 @@ get() { for i in 1 2 3 4 5 6; do java -jar /tmp/server/boot.jar --bootstrap-no-u
 get server
 mkdir -p /tmp/client && (cd /tmp/client && get client)
 # the Deck gets every jar but the ones build.gradle's notOnServer names
-rm -f /tmp/client/mods/{sway-,mc2-interactive-foliage-,DistantHorizons-,distanthorizons-,weather-glass-}*.jar
+find /tmp/client/mods -iname "*sway*" -o -iname "*foliage*" -o -iname "distanthorizons*" -o -iname "weather*glass*" | tee /dev/stderr | xargs -d "\n" rm -f
 cp -n /tmp/client/mods/*.jar mods/; rm -rf /tmp/client
 ls mods/*.jar | wc -l
 echo eula=false > eula.txt
