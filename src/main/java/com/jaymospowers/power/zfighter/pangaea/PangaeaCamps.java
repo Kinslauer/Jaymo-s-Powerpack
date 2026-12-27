@@ -68,6 +68,16 @@ final class PangaeaCamps {
 		};
 	}
 
+	/** (For the tests) Every block any of it is made of, for each world: "crimson_stem" and so on. */
+	static List<String> blocks() {
+		List<String> all = new java.util.ArrayList<>();
+		for (World world : World.values()) {
+			Stuff s = stuff(world);
+			all.addAll(List.of(s.frame, s.wall, s.slab, s.stair, s.foot, s.light, s.cloth, s.cloth.replace("wool", "carpet"), s.floor));
+		}
+		return all;
+	}
+
 	/** By a hold's middle, what's still to be placed there. */
 	private static final Map<BlockPos, ArrayDeque<Iterator<Map.Entry<BlockPos, BlockState>>>> JOBS = new HashMap<>();
 
@@ -268,7 +278,7 @@ final class PangaeaCamps {
 		}
 		p.fill(0, 10, -7, 0, 10, 7, s.frame).fill(0, 11, -7, 0, 11, 7, s.slab);
 		p.fill(-1, 1, -6, 1, 3, -6, "air").fill(-1, 0, -7, 1, 0, -7, s.stair + "[facing=south]").put(-1, 4, -6, s.frame).put(0, 4, -6, s.frame).put(1, 4, -6, s.frame);
-		p.put(-2, 2, -7, s.light).put(2, 2, -7, s.light);
+		p.put(-3, 3, -6, s.light).put(3, 3, -6, s.light);
 		// the high seat, and the way up to it
 		p.fill(-3, 1, 4, 3, 1, 5, s.foot).fill(-1, 1, 3, 1, 1, 3, s.stair + "[facing=south]").put(0, 2, 5, s.stair + "[facing=south]");
 		p.put(-1, 2, 5, s.frame).put(1, 2, 5, s.frame).put(-1, 3, 5, s.slab).put(1, 3, 5, s.slab).put(0, 3, 5, s.cloth).put(0, 4, 5, s.cloth);
