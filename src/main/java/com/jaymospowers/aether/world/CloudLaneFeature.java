@@ -2,6 +2,7 @@ package com.jaymospowers.aether.world;
 
 import com.jaymospowers.aether.AetherBlocks;
 import com.jaymospowers.aether.AetherFeatures;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaHeights;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -35,6 +36,9 @@ public record CloudLaneFeature() implements Feature {
 
 	@Override
 	public boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin) {
+		if (PangaeaHeights.dressing()) {
+			return false; // on the joined land the islands hang low, and this cloud would lie over the ground like a lid
+		}
 		int x0 = origin.getX() & ~15;
 		int z0 = origin.getZ() & ~15;
 		long seed = level.getSeed() ^ 0x5DEECE66DL;
