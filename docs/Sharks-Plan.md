@@ -67,14 +67,14 @@ you can read, provoke by accident, turn on something else, and shake off.
 |---|---|---|---|
 | **1** | **Scent + limbs & viscera.** New `seas/BloodScent` in Kingdoms. Wound damage in water (not drowning) and severed limbs (`SeveredPart`) / soft viscera (`Gib`) in water release a slow red wisp toward the nearest shark in 32 blocks. On arrival, that shark hunts or feeds on the limb/viscera. Ranks: undead and guardians, then most mobs and players, then fish/sea life and limbs/viscera; a shark only switches *up*. **Simplest first step: playable alone.** | Accidents, allies, gore chum, and decoys | GameTest on ranks, switching, wounds vs drowning, chainmail, and gore; in game: get hurt, watch the wisp, hit a cod or drop a limb, lose the shark |
 | **2** | **Neutral until blood.** All four wild sharks stop hunting unhurt players. Ship packs still trail. | A fin is tension, not a sentence | Swim beside each kind, unhurt, for two minutes |
-| **3** | **Bite and break off** for the kinds that don't already (Cube Animals' shark, Alex's Mobs' frilled shark). Chainmail cuts bite damage, 15% a piece. | A rhythm you can fight or flee | Compare bite damage with 0 to 4 pieces |
+| **3** | **Bite and break off** for the kinds that don't already (Alex's Mobs' frilled shark; `SharkWays` already circles Cube Animals'). Chainmail cuts bite damage, 15% a piece. | A rhythm you can fight or flee | Compare bite damage with 0 to 4 pieces |
 | **4** | **Ship packs use scent.** `SharkWake` keeps its trailing and frenzy, but picks prey by rank. | One set of rules at sea | Man overboard with and without a fish bleeding |
 | **5** | **Tideborn.** Packs of three or more are left alone. Greyfins see scent from further off. | The approved lore, in play | One swimmer hunted, three not |
 | **6** | **Porbeagle, oceanic whitetip, tiger shark** as Powers `Species`, so they can be fished, weighed and mounted; able to bite. | New kinds by water temperature | Spawn check per ocean; catch one of each |
 | **7** | **Pups**: born small, carried in a bucket, growing by the weight system. | Sharks in your tank | Bucket keeps weight; pup grows |
 | **8** | **Data-driven / reusable breeding**: fish and aquatic breeding designed so trait inheritance, food, eggs, and mutations can apply to other mobs too. | A general breeding system across the pack | One PR |
 
-Steps 1 to 3 are one PR (`gemini/sharks-follow-blood`). Each later row is its own PR (Andy, 2026-11-07: one task per feature).
+Steps 1 to 4 are one PR (`gemini/sharks-follow-blood`). Each later row is its own PR (Andy, 2026-11-07: one task per feature).
 Mats, clear glass panels, walking starfish, sea slugs and seahorses are held per Andy's Q4 answer.
 
 ## 2. The sceptic
@@ -94,6 +94,8 @@ Mats, clear glass panels, walking starfish, sea slugs and seahorses are held per
 ## 3. Keep what works
 
 Must stay:
+- `wild/SharkWays.java`: the leap at the shore, conduit friends, and Cube Animals' shark's circling. Its hunt for anything
+  under 70% health gives way to scent.
 - `whaling/Sharks.java`: sharks come to a whale's carcass and tear at it.
 - `whaling/SharkWake.java`: packs of 3 to 5 trail a ship; blood starts a frenzy of up to 10.
 - `FarGrounds.java:200`: sharks under a whaler's boats, sent straight at the crew.

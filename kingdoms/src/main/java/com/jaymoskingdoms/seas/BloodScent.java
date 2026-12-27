@@ -4,6 +4,8 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.mixin.TargetGoalAccessor;
+import com.jaymoskingdoms.wild.SharkWays;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -22,16 +24,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.monster.Guardian;
@@ -42,18 +44,18 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sharks that follow blood ({@code docs/Sharks-Plan.md}, steps 1 to 3):
+ * Sharks that follow blood ({@code docs/Sharks-Plan.md}, steps 1 to 4):
  * <ul>
- *   <li><b>Neutral until blood:</b> wild sharks in {@link #SHARKS} have their unprovoked target goals stripped when
- *       they load, so an unhurt swimmer can pass them safely. They still defend themselves if struck.</li>
+ *   <li><b>Neutral until blood:</b> wild sharks in {@link #SHARKS} lose the goals that hunt players when they load, so
+ *       an unhurt swimmer can pass them safely. They still hunt fish as they always did, and fight back if struck.</li>
  *   <li><b>Blood scent:</b> wound damage in water (not drowning, not bloodless mobs like skeletons) and edible severed
  *       limbs or soft viscera in water send a slow red wisp toward the nearest shark within {@link #RANGE} blocks.
  *       Only when the wisp arrives does the shark hunt.</li>
  *   <li><b>Prey ranks:</b> undead and guardians ({@link Rank#LOW}), most mobs and players ({@link Rank#MID}), fish and
  *       edible limbs/viscera ({@link Rank#HIGH}). A shark only switches strictly upward, so hurting a fish or dropping
  *       a limb in the water draws a shark off you.</li>
- *   <li><b>Bite and break off:</b> sharks that do not already retreat after a bite (Cube Animals' shark, Alex's Mobs'
- *       frilled shark) peel away briefly after landing a hit, then circle back.</li>
+ *   <li><b>Bite and break off:</b> Alex's Mobs' frilled shark, the one with no such rhythm of its own, peels away
+ *       briefly after landing a hit, then circles back (Cube Animals' shark has {@link SharkWays}' circling).</li>
  *   <li><b>Chainmail:</b> each piece of chainmail worn cuts shark bite damage by {@link #CHAINMAIL_REDUCTION} (15%).</li>
  * </ul>
  */
@@ -67,11 +69,13 @@ public final class BloodScent {
 	/** Mobs that do not bleed (skeletons, golems, constructs). */
 	public static final TagKey<EntityType<?>> NO_BLOOD = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("shark_no_blood"));
 
+	/** The damage that opens a wound (data/jaymoskingdoms/tags/damage_type/draws_blood.json). */
+	public static final TagKey<DamageType> DRAWS_BLOOD = TagKey.create(Registries.DAMAGE_TYPE, JaymosKingdoms.id("draws_blood"));
+
+	/** Alex's Mobs' hammerhead goes for anything at half health, players too, through a goal that names no players. */
+	private static final Set<Identifier> HUNTS_THE_HURT = Set.of(Identifier.fromNamespaceAndPath("alexsmobs", "hammerhead_shark"));
 	/** Sharks that do not already have their own retreat/circle-away bite rhythm. */
-	private static final Set<Identifier> NEEDS_RETREAT = Set.of(
-		Identifier.fromNamespaceAndPath("cubeanimals", "shark"),
-		Identifier.fromNamespaceAndPath("alexsmobs", "frilled_shark")
-	);
+	private static final Set<Identifier> NEEDS_RETREAT = Set.of(Identifier.fromNamespaceAndPath("alexsmobs", "frilled_shark"));
 
 	/** How far blood scent reaches (blocks), wisp speed (blocks/tick), arrival radius, and max lifetime (ticks). */
 	public static final double RANGE = 32.0;
@@ -79,7 +83,7 @@ public final class BloodScent {
 	static final int WISP_LIFE = 160;
 	/** Rate limits and caps to stay light on the server. */
 	static final int SCENT_COOLDOWN = 20, GORE_SCENT_COOLDOWN = 60, GORE_CHECK_EVERY = 20, HUNT_EVERY = 10;
-	static final int MAX_WISPS = 32, MAX_TRACKED_GORE = 128;
+	static final int MAX_WISPS = 32, MAX_TRACKED_GORE = 256;
 	/** Hunt, meal, retreat, and fed timings (ticks). */
 	static final int HUNT_GIVE_UP = 600, MEAL_GIVE_UP = 300, RETREAT_TICKS = 50, FED_TICKS = 100;
 	static final double CHASE_SPEED = 1.4, RETREAT_DIST = 10.0, MEAL_REACH = 2.6;
@@ -148,6 +152,8 @@ public final class BloodScent {
 	private static final class Retreat {
 		final UUID prey;
 		final long until;
+		/** Set once it has turned away: the bite lands in the middle of its own attack goal, so it turns at the tick's end. */
+		boolean away;
 
 		Retreat(UUID prey, long until) {
 			this.prey = prey;
@@ -169,6 +175,12 @@ public final class BloodScent {
 		ServerEntityEvents.ENTITY_LOAD.register(BloodScent::onLoad);
 		ServerEntityEvents.ENTITY_UNLOAD.register(BloodScent::onUnload);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(BloodScent::onDamage);
+		// (AFTER_DAMAGE says nothing of a blow that kills: a cod dead in one hit bleeds here)
+		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
+			if (victim.level() instanceof ServerLevel level) {
+				bleed(level, victim, source, level.getGameTime());
+			}
+		});
 		ServerTickEvents.END_LEVEL_TICK.register(BloodScent::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
 	}
@@ -193,18 +205,19 @@ public final class BloodScent {
 		return incoming.level > current.level;
 	}
 
-	/** Whether {@code source} is a wound that spills blood in water (drowning and non-wound ticks do not). */
+	/** Whether {@code source} is a wound that spills blood in water: a blow, blade, shot or blast, not drowning, poison or cold. */
 	public static boolean isWound(DamageSource source) {
-		if (source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypes.DROWN) || source.is(DamageTypeTags.IS_FREEZING)) {
-			return false;
-		}
-		return !source.is(DamageTypes.STARVE) && !source.is(DamageTypes.IN_WALL) && !source.is(DamageTypes.CRAMMING)
-			&& !source.is(DamageTypes.FELL_OUT_OF_WORLD) && !source.is(DamageTypes.GENERIC_KILL);
+		return source.is(DRAWS_BLOOD);
 	}
 
 	/** Whether {@code entity} is a severed limb or soft viscera chunk that draws sharks in water. */
 	public static boolean isEdibleGore(Entity entity) {
 		return PowersCompat.ediblePart(entity) || KitchenCompat.edibleGib(entity);
+	}
+
+	/** Whether {@code entity} is a limb or viscera at all, even one that can't be eaten just now (carried, burning, nailed up). */
+	private static boolean isGore(Entity entity) {
+		return PowersCompat.isSeveredPart(entity) || KitchenCompat.edibleGib(entity);
 	}
 
 	/** The prey rank of {@code entity}, or {@link Rank#NONE} if it does not draw sharks. */
@@ -263,15 +276,70 @@ public final class BloodScent {
 		if (pieces <= 0) {
 			return amount;
 		}
-		if (victim.level() instanceof ServerLevel level) {
-			level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.9F, 1.1F);
-		}
 		return amount * Math.max(0.0F, 1.0F - CHAINMAIL_REDUCTION * pieces);
 	}
 
-	/** Strips unprovoked target-finding goals from a shark so it stays neutral until something bleeds. */
+	/** Takes a shark's hunting of players from it, so it stays neutral until something bleeds; its hunting of fish stays. */
 	public static void makeNeutral(Mob shark) {
-		((MobAccessor) shark).jaymoskingdoms$targets().removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal<?>);
+		boolean huntsTheHurt = HUNTS_THE_HURT.contains(BuiltInRegistries.ENTITY_TYPE.getKey(shark.getType()));
+		((MobAccessor) shark).jaymoskingdoms$targets().removeAllGoals(goal -> {
+			if (!(goal instanceof NearestAttackableTargetGoal<?>)) {
+				return false;
+			}
+			Class<?> prey = ((TargetGoalAccessor) goal).jaymoskingdoms$targetType();
+			return Player.class.isAssignableFrom(prey) || huntsTheHurt && prey == LivingEntity.class;
+		});
+	}
+
+	/**
+	 * Has {@code shark} drop whoever it's after for good. Clearing its target isn't enough: a fighting-back goal still
+	 * running remembers who struck it and sets them as the target again.
+	 */
+	private static void letGo(Mob shark) {
+		for (WrappedGoal goal : ((MobAccessor) shark).jaymoskingdoms$targets().getAvailableGoals()) {
+			if (goal.isRunning()) {
+				goal.stop();
+			}
+		}
+		shark.setLastHurtByMob(null);
+		shark.setTarget(null);
+	}
+
+	/** Whether {@code shark} is on its way to a meal (a limb, viscera, or where something died). */
+	static boolean feeding(Mob shark) {
+		Hunt hunt = HUNTS.get(shark.getUUID());
+		return hunt != null && hunt.meal;
+	}
+
+	/** Whether {@code shark} is after {@code prey} by its blood. */
+	public static boolean hunting(Mob shark, LivingEntity prey) {
+		Hunt hunt = HUNTS.get(shark.getUUID());
+		return hunt != null && !hunt.meal && prey.getUUID().equals(hunt.prey);
+	}
+
+	/** Whether {@code shark} has just fed and is calm. */
+	static boolean fed(Mob shark) {
+		return FED_UNTIL.getOrDefault(shark.getUUID(), Long.MIN_VALUE) > shark.level().getGameTime();
+	}
+
+	/** Whether {@code shark} is fed, feeding, or after better prey than {@code other}: a ship's pack leaves it to that. */
+	public static boolean busy(Mob shark, @Nullable LivingEntity other) {
+		Hunt hunt = HUNTS.get(shark.getUUID());
+		return fed(shark) || hunt != null && (hunt.meal || other == null || hunt.rank.level > rankOf(other).level);
+	}
+
+	/** Sends {@code shark} to feed where something of {@code rank} died, if that's better than what it's after. */
+	public static void sendToSpot(ServerLevel level, Mob shark, Vec3 spot, Rank rank) {
+		if (isShark(shark) && !fed(shark) && canSwitch(currentRank(level, shark), rank)) {
+			feedOn(shark, null, spot, rank, level.getGameTime());
+		}
+	}
+
+	private static void feedOn(Mob shark, @Nullable UUID gore, Vec3 spot, Rank rank, long now) {
+		RETREATS.remove(shark.getUUID());
+		letGo(shark);
+		HUNTS.put(shark.getUUID(), new Hunt(gore, spot, rank, true, gore != null, now));
+		shark.getNavigation().moveTo(spot.x, spot.y, spot.z, CHASE_SPEED);
 	}
 
 	private static boolean needsRetreat(Mob shark) {
@@ -282,7 +350,7 @@ public final class BloodScent {
 	private static void onLoad(Entity entity, ServerLevel level) {
 		if (entity instanceof Mob mob && isShark(mob)) {
 			makeNeutral(mob);
-		} else if (TRACKED_GORE.size() < MAX_TRACKED_GORE && isEdibleGore(entity)) {
+		} else if (TRACKED_GORE.size() < MAX_TRACKED_GORE && isGore(entity)) {
 			TRACKED_GORE.put(entity.getUUID(), level);
 		}
 	}
@@ -301,11 +369,20 @@ public final class BloodScent {
 			return;
 		}
 		long now = level.getGameTime();
-		// Step 3: sharks that don't already retreat after a bite peel off and circle back
-		if (source.getEntity() instanceof Mob attacker && isShark(attacker) && needsRetreat(attacker)) {
-			startRetreat(level, attacker, victim, now);
+		if (source.getEntity() instanceof Mob attacker && isShark(attacker)) {
+			if (chainmailPieces(victim) > 0) {
+				level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.9F, 1.1F);
+			}
+			// Sharks that don't already retreat after a bite peel off and circle back
+			if (needsRetreat(attacker)) {
+				RETREATS.put(attacker.getUUID(), new Retreat(victim.getUUID(), now + RETREAT_TICKS));
+			}
 		}
-		// Step 1: wound damage in water sends a red scent wisp toward the nearest shark
+		bleed(level, victim, source, now);
+	}
+
+	/** A wound in the water, or a death by one, sends a red wisp of scent toward the nearest shark. */
+	private static void bleed(ServerLevel level, LivingEntity victim, DamageSource source, long now) {
 		if (!victim.isInWater() || !isWound(source)) {
 			return;
 		}
@@ -313,8 +390,12 @@ public final class BloodScent {
 		if (rank == Rank.NONE) {
 			return;
 		}
+		// (a shark at its own fishing calls no others, or one shoal would keep every shark near it feeding without end)
+		if (rank == Rank.HIGH && source.getEntity() instanceof Mob m && isShark(m)) {
+			return;
+		}
 		UUID victimId = victim.getUUID();
-		if (LAST_SCENT.getOrDefault(victimId, Long.MIN_VALUE) + SCENT_COOLDOWN > now) {
+		if (victim.isAlive() && LAST_SCENT.getOrDefault(victimId, Long.MIN_VALUE) + SCENT_COOLDOWN > now) {
 			return;
 		}
 		// If a shark just killed its meal in one bite, don't re-trigger that same shark on the corpse
@@ -325,12 +406,11 @@ public final class BloodScent {
 		}
 	}
 
-	private static void startRetreat(ServerLevel level, Mob shark, LivingEntity victim, long now) {
-		if (!victim.isAlive()) {
+	private static void turnAway(ServerLevel level, Mob shark, @Nullable Entity victim) {
+		letGo(shark);
+		if (victim == null) {
 			return;
 		}
-		RETREATS.put(shark.getUUID(), new Retreat(victim.getUUID(), now + RETREAT_TICKS));
-		shark.setTarget(null);
 		Vec3 away = shark.position().subtract(victim.position());
 		if (away.lengthSqr() < 1.0E-4) {
 			away = new Vec3(1.0, 0.0, 0.0);
@@ -353,7 +433,7 @@ public final class BloodScent {
 		Mob best = null;
 		double bestDist = RANGE * RANGE;
 		for (Mob shark : sharks) {
-			if (FED_UNTIL.getOrDefault(shark.getUUID(), Long.MIN_VALUE) > now) {
+			if (fed(shark)) {
 				continue;
 			}
 			if (!canSwitch(currentRank(level, shark), rank)) {
@@ -392,10 +472,10 @@ public final class BloodScent {
 		if (now % GORE_CHECK_EVERY == 0 && !TRACKED_GORE.isEmpty()) {
 			tickGore(level, now);
 		}
+		if (!RETREATS.isEmpty()) {
+			tickRetreats(level, now);
+		}
 		if (now % HUNT_EVERY == 0) {
-			if (!RETREATS.isEmpty()) {
-				tickRetreats(level, now);
-			}
 			if (!HUNTS.isEmpty()) {
 				tickHunts(level, now);
 			}
@@ -448,26 +528,27 @@ public final class BloodScent {
 		if (!canSwitch(currentRank(level, shark), w.rank)) {
 			return;
 		}
-		RETREATS.remove(shark.getUUID());
 		if (w.gore) {
 			Entity gore = w.prey == null ? null : level.getEntity(w.prey);
 			if (gore == null || gore.isRemoved() || !gore.isInWater() || !isEdibleGore(gore)) {
 				return;
 			}
-			shark.setTarget(null);
-			HUNTS.put(shark.getUUID(), new Hunt(gore.getUUID(), gore.position(), w.rank, true, true, now));
-			shark.getNavigation().moveTo(gore.getX(), gore.getY(), gore.getZ(), CHASE_SPEED);
+			feedOn(shark, gore.getUUID(), gore.position(), w.rank, now);
 			return;
 		}
 		LivingEntity prey = w.prey == null ? null : level.getEntity(w.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater() ? l : null;
+		if (prey instanceof Player player && SharkWays.friend(shark, player)) {
+			// (a conduit's friend may bleed in peace)
+			return;
+		}
 		if (prey != null) {
+			RETREATS.remove(shark.getUUID());
+			letGo(shark);
 			HUNTS.put(shark.getUUID(), new Hunt(prey.getUUID(), prey.position(), w.rank, false, false, now));
 			shark.setTarget(prey);
 		} else {
 			// Dead fish / decoy spot: break off any lower-rank combat target and swim to feed at the spot
-			shark.setTarget(null);
-			HUNTS.put(shark.getUUID(), new Hunt(null, w.spot, w.rank, true, false, now));
-			shark.getNavigation().moveTo(w.spot.x, w.spot.y, w.spot.z, CHASE_SPEED);
+			feedOn(shark, null, w.spot, w.rank, now);
 		}
 	}
 
@@ -478,11 +559,12 @@ public final class BloodScent {
 				continue;
 			}
 			Entity gore = level.getEntity(entry.getKey());
-			if (gore == null || gore.isRemoved() || !isEdibleGore(gore)) {
+			if (gore == null || gore.isRemoved()) {
 				it.remove();
 				continue;
 			}
-			if (!gore.isInWater()) {
+			// (one that's carried now may be let go in the water later: it stays on the list)
+			if (!gore.isInWater() || !isEdibleGore(gore)) {
 				continue;
 			}
 			if (LAST_SCENT.getOrDefault(entry.getKey(), Long.MIN_VALUE) + GORE_SCENT_COOLDOWN > now) {
@@ -506,8 +588,17 @@ public final class BloodScent {
 				continue;
 			}
 			Retreat retreat = entry.getValue();
+			if (!retreat.away) {
+				retreat.away = true;
+				turnAway(level, shark, level.getEntity(retreat.prey));
+				continue;
+			}
+			if (shark.getTarget() != null) {
+				// struck again as it went: it turns and fights
+				it.remove();
+				continue;
+			}
 			if (now < retreat.until) {
-				shark.setTarget(null);
 				continue;
 			}
 			it.remove();
@@ -536,7 +627,8 @@ public final class BloodScent {
 			}
 			Hunt hunt = entry.getValue();
 			if (hunt.meal) {
-				if (now - hunt.started > MEAL_GIVE_UP) {
+				// (struck on its way to the meal, it fights back; or a live fish crossed its path)
+				if (now - hunt.started > MEAL_GIVE_UP || shark.getTarget() != null) {
 					it.remove();
 					continue;
 				}

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.whaling;
 
 import com.jaymoskingdoms.sailing.Ship;
+import com.jaymoskingdoms.seas.BloodScent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -42,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Blood in the water sets them off: anything hurt or killed in the water near the pack ({@link #FRENZY_RANGE}) starts a
  * feeding frenzy. For {@link #FRENZY_TICKS} the whole pack goes for whatever's bleeding, then for anything else swimming
- * near (a man overboard included), the water churns red, and more sharks come to it, up to {@link #FRENZY_MOST}.
+ * near (a man overboard included), the water churns red, and more sharks come to it, up to {@link #FRENZY_MOST}. What
+ * bleeds and what they'd sooner have is {@link BloodScent}'s: hurt a fish and the pack leaves the swimmer for it.
  */
 public final class SharkWake {
 	/** How often (ticks) the packs are steered, and how often a vessel under way rolls for one; the chance it comes. */
@@ -258,6 +260,10 @@ public final class SharkWake {
 		if (type == null || victim.getType() == type) {
 			return;
 		}
+		BloodScent.Rank rank = BloodScent.rankOf(victim);
+		if (rank == BloodScent.Rank.NONE || !BloodScent.isWound(source)) {
+			return;
+		}
 		long now = level.getGameTime();
 		for (Pack pack : PACKS.values()) {
 			if (pack.level != level) {
@@ -273,7 +279,15 @@ public final class SharkWake {
 			}
 			boolean fresh = pack.frenzyUntil <= now;
 			pack.frenzyUntil = now + FRENZY_TICKS;
-			pack.prey = victim.isAlive() ? victim.getUUID() : null;
+			LivingEntity after = bleeding(level, pack);
+			if (after == null || after == victim || BloodScent.canSwitch(BloodScent.rankOf(after), rank)) {
+				pack.prey = victim.isAlive() ? victim.getUUID() : null;
+			}
+			if (!victim.isAlive()) {
+				for (Mob s : sharks) {
+					BloodScent.sendToSpot(level, s, victim.position(), rank);
+				}
+			}
 			level.sendParticles(com.jaymoskingdoms.PowersCompat.blood(0x8A1010, 2.0F), victim.getX(), victim.getY() + 0.5, victim.getZ(), 24, 0.8, 0.5, 0.8, 0.0);
 			if (fresh) {
 				// (more come to the blood)
@@ -291,25 +305,33 @@ public final class SharkWake {
 		}
 	}
 
+	/** What {@code pack} is after, if it's still alive and in the water. */
+	private static @Nullable LivingEntity bleeding(ServerLevel level, Pack pack) {
+		return pack.prey != null && level.getEntity(pack.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater() ? l : null;
+	}
+
 	/** The pack tears at whatever's bleeding, then anything else swimming near; the water churns. */
 	private static void frenzy(ServerLevel level, Pack pack, List<Mob> sharks) {
 		EntityType<?> type = sharks.get(0).getType();
-		LivingEntity prey = pack.prey == null ? null : level.getEntity(pack.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater() ? l : null;
+		LivingEntity prey = bleeding(level, pack);
 		for (Mob s : sharks) {
 			LivingEntity target = prey;
 			if (target == null) {
 				List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, s.getBoundingBox().inflate(PREY_RANGE),
 					e -> e.isAlive() && e.isInWater() && e.getType() != type && !(e instanceof ServerPlayer p && (p.isCreative() || p.isSpectator())));
 				double best = Double.MAX_VALUE;
+				int bestRank = -1;
 				for (LivingEntity e : near) {
 					double d = e.distanceToSqr(s);
-					if (d < best) {
+					int rank = BloodScent.rankOf(e).level;
+					if (rank > bestRank || rank == bestRank && d < best) {
 						best = d;
+						bestRank = rank;
 						target = e;
 					}
 				}
 			}
-			if (target != null) {
+			if (target != null && !BloodScent.busy(s, target)) {
 				s.setTarget(target);
 				s.getNavigation().moveTo(target, CHASE);
 			}

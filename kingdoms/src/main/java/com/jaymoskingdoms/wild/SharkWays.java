@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.seas.BloodScent;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
@@ -31,8 +32,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * Primal's shark ways (Andy's picks {@code ot_shark} and {@code ot_conduit}), on the pack's sharks ({@code nature/sharks}):
  * <ul>
- * <li><b>The wounded.</b> A shark smells whatever is hurt (under {@link #WOUNDED} of its health) in the water within
- * {@link #SMELLS}, the worst hurt first, and goes for it. Naturalist's and Alex's bite and circle by themselves; Cube
+ * <li><b>The wounded.</b> A shark goes for what bleeds in the water, once the scent reaches it ({@link BloodScent}); being
+ * hurt isn't enough by itself. One that doesn't follow scent smells whatever is hurt (under {@link #WOUNDED} of its
+ * health) within {@link #SMELLS}, the worst hurt first. Naturalist's and Alex's bite and circle by themselves; Cube
  * Animals' has no bite of its own, so {@link CircleGoal} gives it one: in, a bite, off round its prey, and in again. It
  * circles someone unhurt, but doesn't bite them unless they hit it.</li>
  * <li><b>The leap.</b> Quarry on the shore, or a beast come down to drink near a hungry one, is leapt at out of the water
@@ -101,7 +103,7 @@ public final class SharkWays {
 	}
 
 	/** Whether a conduit makes {@code p} a friend of {@code shark}'s. */
-	static boolean friend(Mob shark, Player p) {
+	public static boolean friend(Mob shark, Player p) {
 		return p.hasEffect(MobEffects.CONDUIT_POWER) && !p.isSpectator() && !grudge(shark, p);
 	}
 
@@ -157,7 +159,7 @@ public final class SharkWays {
 			}
 		} else {
 			SET_ON.remove(shark);
-			if (target == null || !wounded(target) && !grudge(shark, target)) {
+			if (!BloodScent.isShark(shark) && (target == null || !wounded(target) && !grudge(shark, target))) {
 				LivingEntity hurt = worst(level, shark);
 				if (hurt != null && hurt != target) {
 					shark.setTarget(hurt);
@@ -313,7 +315,7 @@ public final class SharkWays {
 			}
 			this.shark.getLookControl().setLookAt(t, 30.0F, 30.0F);
 			// (blood, a blow or a friend's word: else it only goes round and round them)
-			boolean bites = wounded(t) || grudge(this.shark, t) || SET_ON.get(this.shark) == t;
+			boolean bites = wounded(t) || grudge(this.shark, t) || SET_ON.get(this.shark) == t || BloodScent.hunting(this.shark, t);
 			if (this.circling > 0 || !bites) {
 				this.circling--;
 				if (--this.repath <= 0) {

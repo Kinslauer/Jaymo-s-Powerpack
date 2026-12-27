@@ -9482,6 +9482,12 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Whether {@code entity} is a severed head or limb at all, whatever is being done with it. */
+	public static boolean isSeveredPart(net.minecraft.world.entity.Entity entity) {
+		lookForSexton();
+		return severedPart != null && severedPart.isInstance(entity);
+	}
+
 	/** Whether {@code entity} is an edible severed head or limb (Powers' {@code SeveredPart.edible}). */
 	public static boolean ediblePart(net.minecraft.world.entity.Entity entity) {
 		lookForSexton();

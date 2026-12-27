@@ -1,21 +1,38 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.mixin.MobAccessor;
+import com.jaymoskingdoms.mixin.TargetGoalAccessor;
 import com.jaymoskingdoms.seas.BloodScent.Rank;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.fish.Cod;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
-/** Tests for {@link BloodScent}: prey ranks, strictly upward switching, wounds vs drowning, and chainmail counting. */
+/**
+ * Tests for {@link BloodScent}. The test server has none of the mods whose sharks these are, so its {@code sharks} tag
+ * counts dolphins as sharks: they swim, bite, and fight back as a shark does. Each that swims has a batch of its own (a
+ * wisp goes to the nearest shark within 32 blocks, another test's too).
+ */
 public final class BloodScentTests {
 	private static void check(GameTestHelper helper, boolean ok, String what) {
 		if (!ok) {
@@ -69,6 +86,9 @@ public final class BloodScentTests {
 		check(helper, !BloodScent.isWound(level.damageSources().freeze()), "freezing is not a wound");
 		check(helper, BloodScent.isWound(level.damageSources().mobAttack(attacker)), "mob attack is a wound");
 		check(helper, BloodScent.isWound(level.damageSources().thorns(attacker)), "thorns is a wound");
+		check(helper, !BloodScent.isWound(level.damageSources().magic()), "poison and magic are not wounds");
+		check(helper, !BloodScent.isWound(level.damageSources().wither()), "withering is not a wound");
+		check(helper, !BloodScent.isWound(level.damageSources().onFire()), "burning is not a wound");
 
 		attacker.discard();
 		helper.succeed();
@@ -96,6 +116,135 @@ public final class BloodScentTests {
 		check(helper, BloodScent.chainmailPieces(target) == 4, "4 chainmail pieces");
 
 		target.discard();
+		helper.succeed();
+	}
+
+	/** A tank of water, walled and roofed so nothing leaps out. */
+	private static void tank(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				for (int y = 0; y <= 5; y++) {
+					boolean wall = x == 0 || z == 0 || x == 7 || z == 7 || y == 0 || y == 5;
+					helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+				}
+			}
+		}
+	}
+
+	private static Cow cow(GameTestHelper helper, BlockPos at) {
+		Cow cow = helper.spawn(EntityTypes.COW, at);
+		cow.setNoAi(true);
+		cow.setNoGravity(true);
+		return cow;
+	}
+
+	private static void hit(GameTestHelper helper, LivingEntity victim, Mob by, float amount) {
+		victim.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(by), amount);
+	}
+
+	/** A cod killed in one blow draws the shark off what it was after, and it feeds and calms down. */
+	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_decoy")
+	public void aCodKilledInOneHitIsADecoy(final GameTestHelper helper) {
+		tank(helper);
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Cow prey = cow(helper, new BlockPos(5, 2, 2));
+		Cod cod = helper.spawn(EntityTypes.COD, new BlockPos(5, 2, 5));
+		cod.setNoAi(true);
+		helper.runAfterDelay(10, () -> {
+			shark.setTarget(prey);
+			hit(helper, cod, prey, 100.0F);
+			check(helper, !cod.isAlive(), "the cod died of one blow");
+		});
+		helper.runAfterDelay(12, () -> helper.succeedWhen(() -> {
+			check(helper, BloodScent.fed(shark), "the shark should have fed where the cod died");
+			check(helper, shark.getTarget() == null, "and let its quarry go");
+		}));
+	}
+
+	/** One that was struck still leaves whoever struck it for a dead fish, and doesn't turn back to them. */
+	@GameTest(maxTicks = 500, environment = "jaymoskingdoms-test:sharks_grudge")
+	public void aSharkThatWasStruckStillTakesTheDecoy(final GameTestHelper helper) {
+		tank(helper);
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Cow foe = cow(helper, new BlockPos(5, 2, 2));
+		Cod cod = helper.spawn(EntityTypes.COD, new BlockPos(5, 2, 5));
+		cod.setNoAi(true);
+		helper.runAfterDelay(10, () -> hit(helper, shark, foe, 1.0F));
+		helper.runAfterDelay(16, () -> {
+			check(helper, shark.getTarget() == foe, "struck, it should go for whoever struck it");
+			foe.setPermanentlyInvulnerable(true);
+			hit(helper, cod, foe, 100.0F);
+		});
+		boolean[] took = {false};
+		helper.onEachTick(() -> took[0] |= BloodScent.feeding(shark) || BloodScent.fed(shark));
+		helper.runAfterDelay(200, () -> {
+			check(helper, took[0], "it should have gone to feed on the cod");
+			check(helper, shark.getTarget() == null, "and not have turned back to its foe");
+			helper.succeed();
+		});
+	}
+
+	/** A limb that couldn't be eaten for a while (held) draws the shark once it's let go in the water. */
+	@GameTest(maxTicks = 500, environment = "jaymoskingdoms-test:sharks_limb")
+	public void aLimbLetGoInTheWaterDrawsAShark(final GameTestHelper helper) {
+		tank(helper);
+		ServerLevel level = helper.getLevel();
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Cow holder = cow(helper, new BlockPos(5, 2, 5));
+		Entity limb = limb(level, Vec3.atCenterOf(helper.absolutePos(new BlockPos(5, 2, 4))));
+		check(helper, BloodScent.isEdibleGore(limb), "a fresh arm can be eaten");
+		check(helper, limb.startRiding(holder, true, true), "the arm is held");
+		check(helper, !BloodScent.isEdibleGore(limb), "not while it's held");
+		helper.runAfterDelay(50, () -> {
+			check(helper, !BloodScent.feeding(shark) && !BloodScent.fed(shark), "a held arm draws nothing");
+			limb.stopRiding();
+			Vec3 in = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+			limb.setPos(in.x, in.y, in.z);
+		});
+		helper.runAfterDelay(52, () -> helper.succeedWhen(() -> check(helper, BloodScent.feeding(shark) || BloodScent.fed(shark),
+			"the shark should come to the arm let go in the water")));
+	}
+
+	/** Powers' {@code SeveredPart.drop}: a cow's red-blooded right arm. */
+	private static Entity limb(ServerLevel level, Vec3 at) {
+		try {
+			return (Entity) Class.forName("com.jaymospowers.core.SeveredPart").getMethod("drop", ServerLevel.class, String.class, int.class, float.class,
+				float.class, Vec3.class, Vec3.class, int.class).invoke(null, level, "{id:\"minecraft:zombie\"}", 2, 1.95F, 0.0F, at, Vec3.ZERO, 0x8A1010);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("SeveredPart.drop", e);
+		}
+	}
+
+	/** Poison in the water draws nothing; a blow does. */
+	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_poison")
+	public void poisonDrawsNothingABlowDoes(final GameTestHelper helper) {
+		tank(helper);
+		ServerLevel level = helper.getLevel();
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Cow prey = cow(helper, new BlockPos(5, 2, 5));
+		Cow by = cow(helper, new BlockPos(5, 2, 2));
+		helper.runAfterDelay(10, () -> prey.hurtServer(level, level.damageSources().magic(), 1.0F));
+		helper.runAfterDelay(70, () -> {
+			check(helper, shark.getTarget() == null, "poison should draw no shark");
+			hit(helper, prey, by, 1.0F);
+		});
+		helper.runAfterDelay(72, () -> helper.succeedWhen(() -> check(helper, BloodScent.hunting(shark, prey), "a blow should")));
+	}
+
+	/** Made neutral, it hunts players no more, and fish as before. */
+	@GameTest
+	public void neutralSharksStillHuntFish(final GameTestHelper helper) {
+		Drowned mob = helper.spawn(EntityTypes.DROWNED, new BlockPos(1, 2, 1));
+		mob.setNoAi(true);
+		var targets = ((MobAccessor) mob).jaymoskingdoms$targets();
+		targets.removeAllGoals(goal -> true);
+		targets.addGoal(1, new NearestAttackableTargetGoal<>(mob, Player.class, true));
+		targets.addGoal(2, new NearestAttackableTargetGoal<>(mob, Cod.class, true));
+		BloodScent.makeNeutral(mob);
+		List<Class<?>> left = new ArrayList<>();
+		targets.getAvailableGoals().forEach(g -> left.add(((TargetGoalAccessor) g.getGoal()).jaymoskingdoms$targetType()));
+		check(helper, left.equals(List.of(Cod.class)), "only its fishing should be left, not " + left);
+		mob.discard();
 		helper.succeed();
 	}
 }
