@@ -20,15 +20,15 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: /tmp/mods
-          key: fp-mods-5
-          restore-keys: fp-mods-
+          key: fp-mods2-1
+          restore-keys: fp-mods2-
       - name: Set up the server
         run: bash tools/flightprobe/setup.sh
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: /tmp/mods
-          key: fp-mods-5
+          key: fp-mods2-1
       - name: Which world
         id: w
         run: grep -h '^[WR]=' tools/flightprobe/plan.sh >> "$GITHUB_OUTPUT" || true
