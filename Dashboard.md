@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 18:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 18:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4260 the Solmeri's charged punch (Powers, 2026-12-26)
 - [ ] #4257 the sides of the Wroth raid each other (Powers, 2026-12-26)
 - [ ] #4256 eight other ways to live in the Wroth (Powers, Kitchen, 2026-12-26)
 - [ ] #4255 the holds of the Wroth drink blood (Powers, Kitchen, 2026-12-26)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
 - [ ] #4179 the urge, and the other one of you (Powers, Kingdoms, 2026-12-26)
-- [ ] #4178 waking in the Wroth (Powers, Kingdoms, 2026-12-26)
-- …and 1667 older ones.
+- …and 1668 older ones.
 
 ## Health
 
