@@ -139,6 +139,15 @@ public final class FlightProbe implements ModInitializer {
 		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
 		else if (o instanceof ClientboundDisconnectPacket d) { say("KICKED " + d.reason().getString()); player.level().getServer().halt(false); player = null; }
 	}
+	/** The light layers sent, by list. */
+	static int[] lights(Object packet) throws Exception {
+		for (var f : packet.getClass().getDeclaredFields()) if (f.getType().getSimpleName().contains("LightUpdate")) {
+			f.setAccessible(true); Object d = f.get(packet); int[] n = new int[2]; int i = 0;
+			for (var g : d.getClass().getDeclaredFields()) if (List.class.isAssignableFrom(g.getType()) && i < 2) { g.setAccessible(true); n[i++] = ((List<?>) g.get(d)).size(); }
+			return n;
+		}
+		return new int[2];
+	}
 	long wRaw, wZip, wLight, wSky, wN, wMade;
 	/** How big a chunk's packet is, plain and packed, and how much of it is light. */
 	void weigh(ClientboundLevelChunkWithLightPacket c) {
@@ -146,7 +155,7 @@ public final class FlightProbe implements ModInitializer {
 			var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), player.registryAccess());
 			ClientboundLevelChunkWithLightPacket.STREAM_CODEC.encode(buf, c); byte[] raw = new byte[buf.readableBytes()]; buf.readBytes(raw);
 			var d = new java.util.zip.Deflater(); d.setInput(raw); d.finish(); byte[] out = new byte[raw.length + 100]; int n = 0; while (!d.finished()) n += d.deflate(out); d.end();
-			wRaw += raw.length; wZip += n; wLight += 2048L * (c.getLightData().getBlockUpdates().size() + c.getLightData().getSkyUpdates().size()); wSky += c.getLightData().getSkyUpdates().size(); wN++;
+			wRaw += raw.length; wZip += n; int[] li = lights(c); wLight += 2048L * (li[0] + li[1]); wSky += Math.max(li[0], li[1]); wN++;
 		} catch (Throwable t) { say("weigh " + t); wN++; }
 	}
 	static final ThreadMXBean TH = ManagementFactory.getThreadMXBean();

@@ -18,13 +18,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/mods
+          key: fp-mods-5
+          restore-keys: fp-mods-
       - name: Set up the server
         run: bash tools/flightprobe/setup.sh
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /tmp/mods
+          key: fp-mods-5
       - uses: actions/cache@v4
         with:
           path: /tmp/server/world
           key: fp-world-${{ github.run_id }}
-          restore-keys: fp-world-none
       - name: Fly
         run: bash tools/flightprobe/run.sh
       - uses: actions/upload-artifact@v4
