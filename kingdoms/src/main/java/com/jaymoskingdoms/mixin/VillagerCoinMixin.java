@@ -29,6 +29,10 @@ abstract class VillagerCoinMixin {
 			if (com.jaymoskingdoms.SickShunning.refusesTrade(self, sp)) {
 				return;
 			}
+			// (a storefront's keeper sells over their own counter, while the shop's open)
+			if (com.jaymoskingdoms.Storefronts.refusesTrade(self, sp)) {
+				return;
+			}
 			if (!(self instanceof Villager)) {
 				com.jaymoskingdoms.Currencies.localize(self, sp);
 			}

@@ -513,6 +513,13 @@ public final class EmotePose {
 				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.25F);
 				h.head.yRot = Mth.lerp(k, h.head.yRot, h.head.yRot - out * 0.35F);
 			}
+			case Emotes.KNOCK -> {
+				// the fist up before the face, rapped forward twice
+				float rap = 0.35F * Math.max(0.0F, Mth.sin((t - 3.0F) * 1.05F));
+				main.xRot = Mth.lerp(k, main.xRot, -1.75F + (t > 3.0F && t < 15.0F ? rap : 0.0F));
+				main.yRot = Mth.lerp(k, main.yRot, -out * 0.2F);
+				main.zRot = Mth.lerp(k, main.zRot, 0.0F);
+			}
 			case Emotes.TIE_HAIR -> tieHair(h, t, length, main, off, out);
 			// (the untie: the tie run back, quicker; the pull loosens it, the loops unwind and the hands spread to let it fall)
 			case Emotes.UNTIE_HAIR -> {

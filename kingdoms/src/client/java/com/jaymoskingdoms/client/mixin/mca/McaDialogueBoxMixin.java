@@ -346,9 +346,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 			// (Andy's pick t8) the first list: the trees in their colours, each opening its own; (Andy 2026-12-11) a row standing
 			// for one option shows that option's whole label, worded as on a tree's list (an MCA answer's from its question)
 			String label = (first && opens ? TalkFirst.word(spoke) : jaymoskingdoms$text(spoke)).getString();
-			// (Andy 2026-12-25) the negative simple reply in red, on any list
-			int accent = first || com.jaymoskingdoms.Replies.negative(spoke) ? TalkFirst.accent(spoke) : opens ? TalkFirst.ringAccent() : 0;
-			entries.add(new TalkList.Entry(label, accent, opens, false));
+			// (a plain "no" was red until Andy's pick of 2026-12-27 gave red to cruel replies alone)
+			int accent = first ? TalkFirst.accent(spoke) : opens ? TalkFirst.ringAccent() : 0;
+			entries.add(new TalkList.Entry(label, accent, opens, false, com.jaymoskingdoms.Weighs.answer(spoke)));
 		}
 		// (Andy's picks t6, t7) who they are in one line over the list, Gift and Trade small at its end, the full card on pointing
 		TalkList.Head head = null;

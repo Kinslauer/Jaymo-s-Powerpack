@@ -311,6 +311,9 @@ public final class Introductions {
 	public static boolean learn(ServerPlayer player, Entity e) {
 		boolean fresh = learn(player, e.getUUID());
 		JournalLog.person(player, e);
+		if (fresh) {
+			NameCards.met(player, e);
+		}
 		if (fresh && e instanceof Villager v) {
 			// a fresh cut or hair gone wild is noticed by the tidy-minded (Andy's hair salon pick D2)
 			// one of the few who wear their afro out says so (2026-12-09); else the tidy-minded may speak of yours

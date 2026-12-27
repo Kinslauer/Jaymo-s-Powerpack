@@ -97,6 +97,8 @@ final class Jobs {
 					}
 				} else if (trade.value() == Professions.MILLER || trade.value() == Professions.BAKER) {
 					// (no job-site block: Millers keeps their day at the town's mills, Bakers theirs at its oven)
+				} else if (Storefronts.kind(v) != null) {
+					// (nor these: Storefronts keeps their day at their shop)
 				} else if (trade.value() == Professions.PAINTER) {
 					if (hours) {
 						Painters.work(level, f, v, now);

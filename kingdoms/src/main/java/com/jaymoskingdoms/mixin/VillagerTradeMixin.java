@@ -32,6 +32,8 @@ abstract class VillagerTradeMixin {
 				com.jaymoskingdoms.KnownGoods.traded(v, player);
 				// and what they've dealt in with them goes in the trader's ledger
 				com.jaymoskingdoms.Dealings.traded(v, player, offer);
+				// and what a storefront bought goes to the town's stores, or back on its shelf
+				com.jaymoskingdoms.Storefronts.traded(v, player, offer);
 			}
 		}
 	}

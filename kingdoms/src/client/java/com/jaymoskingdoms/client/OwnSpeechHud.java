@@ -29,7 +29,7 @@ public final class OwnSpeechHud {
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// (what you just said from the talk wheel shows where the wheel was instead: HailsClient#showsOwnLine)
-		if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson() || HailsClient.showsOwnLine()) {
+		if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson() || HailsClient.showsOwnLine() || DialogueCinematic.subtitled()) {
 			return;
 		}
 		int y = graphics.guiHeight() - ABOVE;
