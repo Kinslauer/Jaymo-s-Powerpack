@@ -180,6 +180,16 @@ SPECIES = [
     dict(id="thunderjack", name="Thunderjack", fillet="oily", len=1.25,
          shape=dict(kind="fish", L=14, H=5, W=3.5, Lh=5, Hh=4, Ls=2.5, Hs=2, Lt=5, Ht=9, Hd=4.5, Ld=4, dpos=0.3, pec=11, dorsal2=1, fork=1),
          pal=dict(back=0x26283e, flank=0x4a4e72, belly=0xa8aecb, fin=0x34365a, pattern="spots", pc=0xffe56a, eye=0xffe56a)),
+    # sharks by the water's warmth
+    dict(id="porbeagle", name="Porbeagle", fillet="none", len=2.4,
+         shape=dict(kind="shark", L=15, H=5.5, W=4.5, Lh=5, Hh=4, Ls=4, Hs=2, Lt=4, Ht=8, Hd=4.5, Ld=4, dpos=0.25, pec=5),
+         pal=dict(back=0x3c4a62, flank=0x5a6a84, belly=0xf6f8fa, fin=0x34405a, pattern="countershade", pc=0xb4c4d8, trail=0xeef2f6)),
+    dict(id="oceanic_whitetip", name="Oceanic Whitetip", fillet="none", len=2.5,
+         shape=dict(kind="shark", L=16, H=4, W=4, Lh=5, Hh=3, Ls=4, Hs=2, Lt=4, Ht=7, Hd=5, Ld=4, dpos=0.3, pec=8),
+         pal=dict(back=0x6e6246, flank=0x8a7c5a, belly=0xf4f0e2, fin=0x62563c, pattern="countershade", pc=0xf0f2ee, tip=0xf0f2ee)),
+    dict(id="tiger_shark", name="Tiger Shark", fillet="none", len=3.4,
+         shape=dict(kind="shark", L=16, H=5.5, W=5, Lh=5, Hh=4, Wh=5, Ls=4, Hs=2.5, Lt=4, Ht=9.5, Hd=4.5, Ld=4, dpos=0.25, pec=6),
+         pal=dict(back=0x5c6a6a, flank=0x7a8a88, belly=0xf2f2e8, fin=0x506060, pattern="tiger", pc=0x2a3236)),
 ]
 
 
@@ -442,12 +452,15 @@ def painter(sp, parts):
         # zf 0 head .. 1 tail, yf 0 top .. 1 belly
         if kind in ("crab", "lobster"):
             c = mix(back, flank, yf)
-        elif pattern == "countershade":
+        elif pattern in ("countershade", "tiger"):
             c = back if yf < 0.55 else (mix(back, belly, (yf - 0.55) * 8) if yf < 0.68 else belly)
         else:
             c = mix(back, flank, yf * 2.2) if yf < 0.45 else mix(flank, belly, (yf - 0.45) * 2.4)
         n = rnd.random()
-        if pattern == "scales":
+        if pattern == "tiger":
+            if yf < 0.62 and 0.12 < zf < 0.92 and int(zf * 27) % 3 == 0:
+                c = mix(c, pc, 0.75 - yf * 0.4)
+        elif pattern == "scales":
             if (int(zf * 40) + int(yf * 12)) % 2 == 0:
                 c = mix(c, pc, 0.18)
         elif pattern == "bars" and yf < 0.7:
@@ -512,6 +525,15 @@ def painter(sp, parts):
                     return (0, 0, 0, 0)
             if sp["id"] == "char" and face in ("west", "east") and b > 0.8:
                 return (240, 240, 236, 255)
+            if "tip" in pal:
+                # white where each fin ends: the pectorals' far ends, the dorsal's top, both ends of the tail
+                far = a if part.name == "left_fin" else 1 - a if part.name == "right_fin" else 1 - b
+                if part.name != "anal" and (far > 0.7 or part.name == "tail" and far < 0.15):
+                    return hexc(pal["tip"])
+            if "trail" in pal and part.name == "dorsal" and face in ("west", "east"):
+                # a white patch at the foot of the dorsal's trailing edge
+                if (1 - a if face == "west" else a) > 0.5 and b > 0.55:
+                    return hexc(pal["trail"])
             if sp["id"] == "great_white" and part.name.endswith("_fin"):
                 return mix(fin, (20, 20, 20, 255), a)
             return c
@@ -1041,7 +1063,17 @@ def blocks(lang):
         return None
 
     tex("anglers_ribbon", 16, 16, ribbon).save(os.path.join(idir, "anglers_ribbon.png"))
-    for i in ("ice_auger", "shark_jaw", "anglers_ribbon"):
+
+    # a bucket of water with a pup's back and fin out of it
+    pup = ["................", "................", ".......#........", "......##........", "......###.......", "..o..#####....o.",
+           "..owwb####bwwwo.", "..oWwwwwwwwwwWo.", "..oillmmmmmmdio.", "...olmmmmmmddo..", "...olmmmmmmddo..", "...olmmmmmmddo..",
+           "....olmmmmddo...", "....olmmmmddo...", ".....oooooo.....", "................"]
+    ink = {"#": 0x5a6a84, "b": 0x3c4a62, "o": 0x4a4c50, "w": 0x4896e8, "W": 0x2e76ce, "i": 0x74787e, "l": 0xd8dce0, "m": 0xb0b4ba, "d": 0x8a8e94}
+    tex("shark_pup_bucket", 16, 16, lambda x, y: hexc(ink[pup[y][x]]) if pup[y][x] != "." else None).save(
+        os.path.join(idir, "shark_pup_bucket.png"))
+    lang["item.jaymospowers.shark_pup_bucket"] = "Bucket of Shark Pup"
+    lang["item.jaymospowers.shark_pup_bucket.of"] = "Bucket of %s Pup"
+    for i in ("ice_auger", "shark_jaw", "anglers_ribbon", "shark_pup_bucket"):
         item_model(i)
 
 

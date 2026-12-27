@@ -22,6 +22,7 @@
 			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.StorefrontTests",
+			"com.jaymoskingdoms.DeadEatersTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.SparedMemoryTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
