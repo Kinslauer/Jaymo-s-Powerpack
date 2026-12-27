@@ -1923,6 +1923,11 @@ sourceSets.gametest.runtimeClasspath = sourceSets.gametest.output + sourceSets.m
 sourceSets {
 	stackedGametest {
 		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		// (what both servers are tested for alike)
+		java.srcDir "src/sharedGametest/java"
+	}
+	gametest {
+		java.srcDir "src/sharedGametest/java"
 	}
 }
 configurations {
