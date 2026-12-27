@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 20:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 21:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
 - [ ] #4278 snow, stray cats and patrols no longer make the server wait for new land (Kitchen, 2026-12-27)
 - [ ] #4277 fast flight into new land no longer stops the server (Powers, 2026-12-27)
 - [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4202 Under a falling world, the ground tears loose and gathers overhead (Powers, 2026-12-26)
 - [ ] #4201 Under a falling world, you get lighter, and near the end it lifts you (Powers, 2026-12-26)
 - [ ] #4200 Under a falling world, light things and small animals float (Powers, 2026-12-26)
-- [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
-- …and 1683 older ones.
+- …and 1684 older ones.
 
 ## Health
 
