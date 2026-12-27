@@ -214,7 +214,7 @@ final class BodyPage extends RowsPage {
 			case "kingdoms_attribute" -> {
 				return Component.translatable("stat.jaymoskingdoms." + which);
 			}
-			case "mastery", "gravitas_learn", "zfighter_tp", "zfighter_form", "kingdoms_wings", "kingdoms_weights", "kingdoms_school", "kingdoms_discipline",
+			case "mastery", "boxing", "gravitas_learn", "zfighter_tp", "zfighter_form", "kingdoms_wings", "kingdoms_weights", "kingdoms_school", "kingdoms_discipline",
 				"kingdoms_form" -> {
 				return text("waits." + kind);
 			}
