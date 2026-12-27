@@ -253,7 +253,7 @@
   "quest.jaymoskingdoms.label.active": "In progress",
   "quest.jaymoskingdoms.label.ready": "Ready to turn in",
   "quest.jaymoskingdoms.label.rewards": "Rewards",
-  "quest.jaymoskingdoms.tracker.where": "%s m %s",
+  "quest.jaymoskingdoms.tracker.done": "Done",
   "quest.jaymoskingdoms.tracker.n": "north",
   "quest.jaymoskingdoms.tracker.ne": "north-east",
   "quest.jaymoskingdoms.tracker.e": "east",

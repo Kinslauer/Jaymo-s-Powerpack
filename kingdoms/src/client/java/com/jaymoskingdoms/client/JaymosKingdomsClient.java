@@ -72,6 +72,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CityCardScreen.register();
 		// a shopkeeper's own window, in place of the plain trade screen
 		ShopScreen.register();
+		// the name of someone who matters, as they give it
+		NameCardClient.register();
 		EntityRenderers.register(JaymosKingdoms.FOLK, FolkRenderer::new);
 		// the Mohknee tribes red iron shield
 		RedIronShieldRenderer.init();
