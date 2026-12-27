@@ -85,10 +85,9 @@ public final class PangaeaGenerator extends ChunkGenerator {
 	@Override
 	public void spawnOriginalMobs(WorldGenRegion region) {
 		ChunkPos pos = region.getCenter();
-		Holder<Biome> biome = region.getBiome(pos.getMiddleBlockPosition(region.getMaxY()));
 		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
 		random.setDecorationSeed(region.getSeed(), pos.getMinBlockX(), pos.getMinBlockZ());
-		NaturalSpawner.spawnMobsForChunkGeneration(region, biome, pos, random);
+		NaturalSpawner.spawnMobsForChunkGeneration(region, pos.getMiddleBlockPosition(region.getMaxY()), pos, random);
 	}
 
 	@Override

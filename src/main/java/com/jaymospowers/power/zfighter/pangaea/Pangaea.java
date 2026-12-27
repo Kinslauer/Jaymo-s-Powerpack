@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The joined land: what's left when a falling world isn't stopped and the Overworld is struck. Every world that was lost before
- * it, the Nether and the Aether come together with it into one land (docs/Incursions-Plan.md).
+ * it, the Nether and the Aether come together with it into one land (docs/Pangaea-Plan.md).
  * <p>
  * So far it's only a place of its own to look over ({@link #TRIAL}), which an operator can go to with {@code /pangaea walk}.
  * Nothing in play leads there, and no world is changed by it.
