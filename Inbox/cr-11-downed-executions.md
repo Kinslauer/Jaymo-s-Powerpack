@@ -26,3 +26,4 @@ fight, so nobody can be executed until this lands.
 
 ## Notes
 - Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
+- 2026-12-27 01:04 Started 2026-12-27. Picks page out, waiting on Andy: https://claude.ai/artifact/KfjLx3PLFb96Fvt51Z2rRa (picks are saved in its database, picks/cr11). No code before the picks.
