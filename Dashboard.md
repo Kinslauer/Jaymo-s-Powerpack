@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 23:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4284 a new world's first castle no longer stops the server while its ground is looked for (Kingdoms, 2026-12-27)
+- [ ] #4283 flying over saved land no longer stops the server to ask which structure you're in (Powers, 2026-12-27)
+- [ ] #4282 the bedrock under the land is laid once, not 46 times over (Powers, 2026-12-27)
+- [ ] #4281 new chunks cost the server far less when they first come to life (Powers, 2026-12-27)
+- [ ] #4280 trees' leaves know how far their trunk is from the start (Kingdoms, 2026-12-27)
+- [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
+- [ ] #4278 snow, stray cats and patrols no longer make the server wait for new land (Kitchen, 2026-12-27)
+- [ ] #4277 fast flight into new land no longer stops the server (Powers, 2026-12-27)
+- [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
 - [ ] #4275 an outlaw lord changes weapon however hard you press him (Kingdoms, 2026-12-27)
 - [ ] #4272 a Solmeri comes up to throw a punch in flight (Powers, Kingdoms, 2026-12-27)
 - [ ] #4271 the warrior who tests you remembers you (Powers, 2026-12-27)
@@ -76,16 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
 - [ ] #4206 Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (Powers, 2026-12-26)
 - [ ] #4205 On the last day under a falling world, it can take people (Powers, Kingdoms, 2026-12-26)
-- [ ] #4204 Under a falling world, globes of water rise off ponds and rivers (Powers, 2026-12-26)
-- [ ] #4203 Pods drift, lean and kick (space travel, part 1) (Powers, 2026-12-26)
-- [ ] #4202 Under a falling world, the ground tears loose and gathers overhead (Powers, 2026-12-26)
-- [ ] #4201 Under a falling world, you get lighter, and near the end it lifts you (Powers, 2026-12-26)
-- [ ] #4200 Under a falling world, light things and small animals float (Powers, 2026-12-26)
-- [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
-- [ ] #4198 Z Fighter training and the Xeno-Band in the leveling window (Powers, 2026-12-26)
-- [ ] #4197 class trees in the leveling window (Kingdoms, 2026-12-26)
-- [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
-- …and 1680 older ones.
+- …and 1689 older ones.
 
 ## Health
 
