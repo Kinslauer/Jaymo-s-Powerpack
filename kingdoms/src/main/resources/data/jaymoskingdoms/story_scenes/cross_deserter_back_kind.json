@@ -1,0 +1,32 @@
+{
+  "speaker": "story.jaymoskingdoms.cross_deserter_back_kind.speaker",
+  "color": "7FA0B8",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.cross_deserter_back_kind.open",
+      "next": "more"
+    },
+    "more": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.cross_deserter_back_kind.more",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.cross_deserter_back_kind.r.0",
+          "to": "last"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_deserter_back_kind.r.1",
+          "to": "last"
+        }
+      ]
+    },
+    "last": {
+      "shot": "face",
+      "outcome": "cross.deserter.back",
+      "say": "story.jaymoskingdoms.cross_deserter_back_kind.last",
+      "end": true
+    }
+  }
+}
