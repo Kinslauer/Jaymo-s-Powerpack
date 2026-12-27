@@ -1,0 +1,19 @@
+#!/bin/bash
+set -e
+P=$PWD/tools/flightprobe; mkdir -p /tmp/server && cd /tmp/server
+R="curl -fsSL --retry 6 --retry-all-errors"
+$R -o server.jar https://meta.fabricmc.net/v2/versions/loader/26.3/0.20.1/1.1.0/server/jar
+$R -o boot.jar https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar
+$R -o packwiz-installer.jar https://github.com/packwiz/packwiz-installer/releases/download/v0.5.14/packwiz-installer.jar
+for i in 1 2 3 4 5 6; do java -jar boot.jar --bootstrap-no-update --bootstrap-main-jar packwiz-installer.jar -g -s server https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw.log 2>&1 && break; tail -5 /tmp/pw.log; sleep $((i*15)); done
+ls mods | wc -l
+echo eula=false > eula.txt
+mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); mv hold/mods mods; tail -3 /tmp/first.log
+echo eula=true > eula.txt
+MC=$(find . -name 'server-26.3.jar' | head -1); echo "mc $MC"; find . -maxdepth 3 -name '*.jar' -not -path './mods/*' | head
+mkdir -p /tmp/api && cp mods/fabric-api*.jar /tmp/api/ && (cd /tmp/api && unzip -qo fabric-api*.jar 'META-INF/jars/*')
+CP="$MC:$(find libraries .fabric -name '*.jar' 2>/dev/null | tr '\n' ':')$(find /tmp/api/META-INF/jars -name '*.jar' | tr '\n' ':')"
+echo "$CP" > /tmp/cp
+mkdir -p /tmp/out && if ! javac -proc:none -nowarn -cp "$CP" -d /tmp/out $P/src/fp/*.java; then
+  javap -cp "$CP" net.minecraft.server.level.ServerPlayer net.minecraft.server.network.PlayerChunkSender net.minecraft.server.level.ServerChunkCache net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -E "teleportTo|class|onChunk|Loaded|keepAlive|KeepAlive|snapTo"; exit 1; fi
+cp $P/src/fabric.mod.json /tmp/out/ && (cd /tmp/out && jar cf /tmp/server/mods/flightprobe.jar .)

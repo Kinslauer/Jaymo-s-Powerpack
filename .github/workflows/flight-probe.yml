@@ -1,0 +1,31 @@
+# Scratch: flies a stand-in player on the real server pack and says what holds the ticks up. Never merge.
+name: Flight probe
+on:
+  push:
+    branches: [claude/flight-probe]
+concurrency:
+  group: flight-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/flightprobe
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Set up the server
+        run: bash tools/flightprobe/setup.sh
+      - name: Fly
+        run: bash tools/flightprobe/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fp
+          path: |
+            /tmp/server/fp
+            /tmp/server/run-*.log
