@@ -52,8 +52,13 @@ public final class VioletBlow {
 		return Stagger.reeling(body) || Tripped.tripped(body);
 	}
 
-	/** {@code body} goes limp and flies at {@code motion}, as from a finisher; false if it can't (Kitchen's ragdolls off, water, a body with none). */
+	/** {@code body} goes limp and flies at {@code motion}, as from a finisher; false if it can't (Kitchen's ragdolls off, water, a body with none), or a player who kept their feet ({@link Footing}). */
 	public static boolean limp(LivingEntity body, Vec3 motion) {
+		return !(body instanceof ServerPlayer player && !Footing.falls(player)) && carryOn(body, motion);
+	}
+
+	/** {@link #limp} for a body limp already: it flies on, no feet to keep. */
+	public static boolean carryOn(LivingEntity body, Vec3 motion) {
 		if (!FightModules.RAGDOLLS) {
 			return false;
 		}

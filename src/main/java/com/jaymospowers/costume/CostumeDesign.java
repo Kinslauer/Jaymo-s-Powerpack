@@ -1,5 +1,6 @@
 package com.jaymospowers.costume;
 
+import com.jaymospowers.core.wet.Charred;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -20,13 +21,13 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The costume's wear ({@link #integrity}, 1 whole down to 0, when it is rags and gone: {@link CostumeWear}) and whether a
  * symbiote has made it its own suit ({@link #organic}: it never wears out) ride on the design too, so a torn costume stays
- * torn wherever it goes: taken off, on a stand, on a corpse, worn by a gifted villager.
+ * torn wherever it goes (and a {@link #burnt} one burnt, {@link Charred}): taken off, on a stand, on a corpse, worn by a gifted villager.
  * <p>
  * The emblem is packed: each pixel is one of {@link #EMBLEM_COLOURS} palette entries (3 bits), 256 pixels in 96 bytes,
  * kept as Base64 (128 characters), or empty for a blank emblem.
  */
 public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor secondary, Mask mask, Cape cape, String emblem, CostumeKit kit,
-	float integrity, boolean organic) {
+	float integrity, boolean organic, int burnt) {
 	/** The longest name a costume can have. */
 	public static final int MAX_NAME = 24;
 	/** The emblem's size, in pixels each way. */
@@ -39,7 +40,7 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 	private static final int PACKED_BYTES = EMBLEM_PIXELS * 3 / 8;
 
 	/** A fresh design: a plain blue and white bodysuit. */
-	public static final CostumeDesign DEFAULT = new CostumeDesign("", Cut.BODYSUIT, DyeColor.BLUE, DyeColor.WHITE, Mask.NONE, Cape.NONE, "", CostumeKit.NONE, 1.0F, false);
+	public static final CostumeDesign DEFAULT = new CostumeDesign("", Cut.BODYSUIT, DyeColor.BLUE, DyeColor.WHITE, Mask.NONE, Cape.NONE, "", CostumeKit.NONE, 1.0F, false, 0);
 
 	/**
 	 * How the body is cut: each is a pair of mask textures (where the primary goes, where the secondary goes).
@@ -244,7 +245,9 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		CostumeKit.CODEC.optionalFieldOf("kit", CostumeKit.NONE).forGetter(CostumeDesign::kit),
 		// its wear and whether a symbiote has made it its suit; a design saved before them is whole cloth
 		Codec.FLOAT.optionalFieldOf("integrity", 1.0F).forGetter(CostumeDesign::integrity),
-		Codec.BOOL.optionalFieldOf("organic", false).forGetter(CostumeDesign::organic)
+		Codec.BOOL.optionalFieldOf("organic", false).forGetter(CostumeDesign::organic),
+		// how burnt by speed it is (Charred)
+		Codec.INT.optionalFieldOf("burnt", 0).forGetter(CostumeDesign::burnt)
 	).apply(i, CostumeDesign::new)).xmap(CostumeDesign::sanitized, d -> d);
 
 	public static final StreamCodec<ByteBuf, CostumeDesign> STREAM_CODEC = StreamCodec.composite(
@@ -258,6 +261,7 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		CostumeKit.STREAM_CODEC, CostumeDesign::kit,
 		ByteBufCodecs.FLOAT, CostumeDesign::integrity,
 		ByteBufCodecs.BOOL, CostumeDesign::organic,
+		ByteBufCodecs.VAR_INT, CostumeDesign::burnt,
 		CostumeDesign::new).map(CostumeDesign::sanitized, d -> d);
 
 	/**
@@ -268,23 +272,29 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 		String clean = cleanName(this.name);
 		String packed = pack(unpack(this.emblem));
 		float wear = Float.isNaN(this.integrity) ? 1.0F : Math.max(0.0F, Math.min(1.0F, this.integrity));
-		return clean.equals(this.name) && packed.equals(this.emblem) && wear == this.integrity ? this
-			: new CostumeDesign(clean, this.cut, this.primary, this.secondary, this.mask, this.cape, packed, this.kit, wear, this.organic);
+		int burnt = Math.max(0, Math.min(Charred.MAX, this.burnt));
+		return clean.equals(this.name) && packed.equals(this.emblem) && wear == this.integrity && burnt == this.burnt ? this
+			: new CostumeDesign(clean, this.cut, this.primary, this.secondary, this.mask, this.cape, packed, this.kit, wear, this.organic, burnt);
 	}
 
 	/** The same design as new cloth: whole, and no symbiote's (a costume just sewn). */
 	public CostumeDesign fresh() {
-		return integrity == 1.0F && !organic ? this : new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, 1.0F, false);
+		return integrity == 1.0F && !organic && burnt == 0 ? this : new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, 1.0F, false, 0);
 	}
 
 	/** The same design worn to {@code integrity} (1 whole, 0 gone). */
 	public CostumeDesign withIntegrity(float integrity) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, Math.max(0.0F, Math.min(1.0F, integrity)), organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, Math.max(0.0F, Math.min(1.0F, integrity)), organic, burnt);
+	}
+
+	/** The same design burnt so much by speed (0 not at all, to {@link Charred#MAX}). */
+	public CostumeDesign withBurnt(int burnt) {
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, Math.max(0, Math.min(Charred.MAX, burnt)));
 	}
 
 	/** The same design made a symbiote's own suit, or cloth again. */
 	public CostumeDesign withOrganic(boolean organic) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	/** How torn it looks: {@link CostumeWear#stage}. */
@@ -300,35 +310,35 @@ public record CostumeDesign(String name, Cut cut, DyeColor primary, DyeColor sec
 	}
 
 	public CostumeDesign withName(String name) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withCut(Cut cut) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withPrimary(DyeColor primary) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withSecondary(DyeColor secondary) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withMask(Mask mask) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withCape(Cape cape) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withEmblem(byte[] pixels) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, pack(pixels), kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, pack(pixels), kit, integrity, organic, burnt);
 	}
 
 	public CostumeDesign withKit(CostumeKit kit) {
-		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic);
+		return new CostumeDesign(name, cut, primary, secondary, mask, cape, emblem, kit, integrity, organic, burnt);
 	}
 
 	/** (0.17.60) The trim's dye: the kit's own, or the secondary colour when it follows it. */

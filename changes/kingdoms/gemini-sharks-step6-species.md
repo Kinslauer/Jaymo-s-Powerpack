@@ -1,3 +1,3 @@
-# Powers' sharks join blood scent
+# Powers' sharks follow blood too
 
-- Added Jaymo's Powers' six big shark species (`porbeagle`, `oceanic_whitetip`, `tiger_shark`, `blue_shark`, `hammerhead`, `great_white`) to `jaymoskingdoms:sharks` so `BloodScent` governs them alongside the other mods' sharks.
+- Jaymo's Powers' six big sharks (porbeagle, oceanic whitetip, tiger, blue, hammerhead, great white) hunt by blood scent like the other mods' sharks. The scent goes past pups, which can't bite, to a grown shark.

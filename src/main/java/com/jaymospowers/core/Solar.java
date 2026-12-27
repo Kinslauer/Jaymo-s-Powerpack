@@ -60,7 +60,7 @@ public final class Solar {
 	 */
 	public static final long NEAR_FAR_TICKS = 177600L;
 	/** The moon's middle distance from home (blocks, as in deep space) and how far it swings either way (the real orbit's 0.055). */
-	public static final double MOON_DISTANCE = 900.0, MOON_SWING = 0.055;
+	public static final double MOON_DISTANCE = 580.0, MOON_SWING = 0.055;
 	/** The sun's pull on the sea against the moon's (the real ratio). */
 	public static final double SUN_PULL = 0.46;
 	/** A spring tide's height at the moon's middle distance: moon and sun together. */

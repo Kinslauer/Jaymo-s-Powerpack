@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
 import net.minecraft.world.entity.player.Player;
@@ -59,9 +60,6 @@ public class WildFish extends AbstractSchoolingFish {
 	static final float GROWTH_PER_DAY = 0.01F;
 	/** A shark pup grows faster each day until it reaches adult weight. */
 	static final float PUP_GROWTH_PER_DAY = 0.08F;
-	/** Shark breeding: love duration and cooldown (ticks), and mate search radius (blocks). */
-	static final int LOVE_TICKS = 600, BREED_COOLDOWN = 6000;
-	static final double MATE_RANGE = 12.0;
 
 	private static final EntityDataAccessor<Float> WEIGHT = SynchedEntityData.defineId(WildFish.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> LEGEND = SynchedEntityData.defineId(WildFish.class, EntityDataSerializers.BOOLEAN);
@@ -69,8 +67,6 @@ public class WildFish extends AbstractSchoolingFish {
 
 	private long fedUntil;
 	private long bornDay = -1;
-	private long loveUntil;
-	private long breedCooldownUntil;
 	private String legendName = "";
 	private boolean released;
 
@@ -94,9 +90,24 @@ public class WildFish extends AbstractSchoolingFish {
 	@Override
 	protected void registerGoals() {
 		super.registerGoals();
-		this.goalSelector.addGoal(2, new SharkBite(this));
 		this.goalSelector.addGoal(3, new Hunt(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		if (species().sharkish() && species().big()) {
+			// a big shark fights back (its pups flee, as every other fish does)
+			this.goalSelector.removeAllGoals(goal -> goal instanceof PanicGoal);
+			this.goalSelector.addGoal(0, new PanicGoal(this, 1.25) {
+				@Override
+				protected boolean shouldPanic() {
+					return isPup() && super.shouldPanic();
+				}
+			});
+			this.goalSelector.addGoal(2, new SharkBite(this));
+			this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+				@Override
+				public boolean canUse() {
+					return !isPup() && super.canUse();
+				}
+			});
+		}
 	}
 
 	/** Its weight in kg (drawn the first time it's asked for). */
@@ -269,14 +280,9 @@ public class WildFish extends AbstractSchoolingFish {
 		}
 	}
 
-	private static boolean isFishBucket(ItemStack stack) {
-		return stack.is(Items.COD_BUCKET) || stack.is(Items.SALMON_BUCKET)
-			|| stack.is(Items.TROPICAL_FISH_BUCKET) || stack.is(Items.PUFFERFISH_BUCKET);
-	}
-
 	/**
 	 * Shark pups can be scooped into a {@link SharkPupBucketItem} with a water bucket (preserving species and weight).
-	 * Adult sharks fed a fish bucket enter love mode and breed a pup with a nearby mate of the same species.
+	 * (Grown sharks breed by the pack's breeding rules: data/jaymospowers/breeding/sharks.json.)
 	 */
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -294,44 +300,7 @@ public class WildFish extends AbstractSchoolingFish {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (species().sharkish() && !isPup() && isFishBucket(held)) {
-			if (level() instanceof ServerLevel server) {
-				long now = server.getGameTime();
-				if (now < breedCooldownUntil || now < loveUntil) {
-					return InteractionResult.PASS;
-				}
-				this.loveUntil = now + LOVE_TICKS;
-				server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight(), getZ(), 5, 0.4, 0.3, 0.4, 0.02);
-				if (!player.getAbilities().instabuild) {
-					player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
-				}
-				tryBreedShark(server, now);
-			}
-			return InteractionResult.SUCCESS;
-		}
 		return InteractionResult.PASS;
-	}
-
-	private void tryBreedShark(ServerLevel server, long now) {
-		List<WildFish> mates = server.getEntitiesOfClass(WildFish.class, getBoundingBox().inflate(MATE_RANGE),
-			other -> other != this && other.isAlive() && other.getType() == getType()
-				&& !other.isPup() && other.loveUntil > now && now >= other.breedCooldownUntil);
-		if (mates.isEmpty()) {
-			return;
-		}
-		WildFish mate = mates.get(0);
-		this.loveUntil = 0L;
-		mate.loveUntil = 0L;
-		this.breedCooldownUntil = now + BREED_COOLDOWN;
-		mate.breedCooldownUntil = now + BREED_COOLDOWN;
-		EntityType<?> type = getType();
-		if (type.create(server, net.minecraft.world.entity.EntitySpawnReason.BREEDING) instanceof WildFish pup) {
-			Vec3 mid = position().lerp(mate.position(), 0.5);
-			pup.snapTo(mid.x, mid.y, mid.z, getRandom().nextFloat() * 360.0F, 0.0F);
-			pup.makePup(server);
-			server.addFreshEntity(pup);
-			server.sendParticles(ParticleTypes.HEART, mid.x, mid.y + 0.5, mid.z, 10, 0.5, 0.4, 0.5, 0.05);
-		}
 	}
 
 	@Override
@@ -349,7 +318,6 @@ public class WildFish extends AbstractSchoolingFish {
 		output.putBoolean("Released", released);
 		output.putLong("FedUntil", fedUntil);
 		output.putLong("BornDay", bornDay);
-		output.putLong("BreedCooldown", breedCooldownUntil);
 	}
 
 	@Override
@@ -365,7 +333,6 @@ public class WildFish extends AbstractSchoolingFish {
 		released = input.getBooleanOr("Released", false);
 		fedUntil = input.getLongOr("FedUntil", 0L);
 		bornDay = input.getLongOr("BornDay", -1L);
-		breedCooldownUntil = input.getLongOr("BreedCooldown", 0L);
 	}
 
 	void setBornDay(long day) {

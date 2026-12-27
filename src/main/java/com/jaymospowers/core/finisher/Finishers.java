@@ -1503,7 +1503,7 @@ public final class Finishers {
 	 * False if they couldn't be swept.
 	 */
 	static boolean sweep(ServerLevel level, ServerPlayer player, LivingEntity body, boolean spare, boolean question) {
-		if (!com.jaymospowers.core.wounds.Tripped.knockDown(body, SWEPT_TICKS)) {
+		if (!com.jaymospowers.core.wounds.Tripped.lay(body, SWEPT_TICKS)) {
 			return false;
 		}
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);

@@ -1,5 +1,6 @@
-# Porbeagle, oceanic whitetip, tiger shark, shark biting, and bucketed shark pups
+# Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets
 
-- **Three new shark species (`Species`, `FishSpecies`, `FishShapes`):** added Porbeagle (frozen & cold oceans), Oceanic Whitetip (cold & temperate oceans), and Tiger Shark (temperate & lukewarm oceans) at the end of `Species` so existing ordinals stay unchanged, with procedural models, textures, spawn eggs, fishing/weighing/trophy jaw support, and melee biting (`SharkBite` goal with bite-and-retreat rhythm + `HurtByTargetGoal`).
-- **Shark pups (`WildFish`, `SharkPupBucketItem`):** adult `WildFish` sharks fed fish buckets breed a small shark pup of their species. Pups can be scooped into a `Bucket of Shark Pup` with a water bucket (preserving species and exact weight via `FishCatch.CATCH`), released into a tank or ocean, and grow each day by the weight system until they reach adult size.
-- **GameTests:** added `SharkSpeciesTests` covering ocean temperature spawning, biting attributes, pup bucketing weight preservation, and daily growth to adulthood.
+- **Three new sharks** in deep oceans: the porbeagle where it's frozen or cold, the oceanic whitetip where it's cold or temperate, the tiger shark where it's temperate or lukewarm. They can be fished, weighed and mounted (`Species`, drawn by `tools/gen_fishing_species.py`).
+- **Big sharks bite**: strike one, or bleed near one, and it bites, peels off and comes round again (`WildFish.SharkBite`). Other fish still flee.
+- **Pups**: feed two sharks of a kind a bucket of fish each and they bear a pup. Scoop it up in a water bucket and it keeps its kind and weight; in a tank or the sea it grows by the day (`SharkPupBucketItem`). They breed by the pack's breeding rules (`breeding/sharks.json`), which can now ask for two of the same kind (`same_kind`).
+- Game tests: `SharkSpeciesTests`, `BreedingTests`. Not played.

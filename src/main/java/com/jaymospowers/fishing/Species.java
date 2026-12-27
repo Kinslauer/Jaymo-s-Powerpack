@@ -435,6 +435,6 @@ public enum Species {
 
 	/** How much bigger than its kind's usual a fish of {@code kg} is drawn (the scale attribute). */
 	public float scaleFor(float kg) {
-		return Mth.clamp((float) Math.cbrt(kg / usualKg()), 0.28F, 2.6F);
+		return Mth.clamp((float) Math.cbrt(kg / usualKg()), sharkish() ? 0.28F : 0.45F, 2.6F);
 	}
 }

@@ -3,6 +3,7 @@ package com.jaymospowers.client.blood;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.wet.ArmourGrimeTextures;
 import com.jaymospowers.core.blood.Bloodied;
+import com.jaymospowers.client.wet.CharTextures;
 import com.jaymospowers.core.wet.ArmourGrime;
 import com.jaymospowers.core.wounds.WoundMarks;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -152,6 +153,8 @@ public final class BloodCoatLayer {
 		state.setData(KEY, BloodSettings.off() || BloodSettings.streamerSafe() ? null : Bloodied.coat(entity));
 		state.setData(CORPSE, null);
 		state.setData(GRIME, ArmourGrime.body(entity));
+		int charred = com.jaymospowers.core.wet.Charred.of(entity);
+		state.setData(CharTextures.KEY, charred > 0 ? charred : null);
 		state.setData(WOUNDS, WoundBlood.of(WoundMarks.marks(entity)));
 		// blood running down the side under a torn arm while its stump bleeds (Kitchen draws it, Limb by Limb's)
 		KitchenTear.extract(entity, state);
@@ -170,13 +173,16 @@ public final class BloodCoatLayer {
 			Bloodied.Coat coat = state.getData(KEY);
 			Bloodied.Blood dead = state.getData(CORPSE);
 			ArmourGrime.Grime grime = state.getData(GRIME);
-			if (coat == null && dead == null && grime == null || state.isInvisible) {
+			Integer burnt = state.getData(CharTextures.KEY);
+			int charred = burnt == null || dead != null ? 0 : burnt;
+			if (coat == null && dead == null && grime == null && charred == 0 || state.isInvisible) {
 				return;
 			}
 			int gone = gone(state);
 			WoundBlood wounds = state.getData(WOUNDS);
 			// an MCA body is drawn by MCA's own layers: the dirt and blood go on those, over its skin and clothes
-			if (MCA && McaBlood.submit(this.renderer, state, texture -> paints(texture, coat, dead, grime, true, gone, wounds), poseStack, collector,
+			if (MCA && McaBlood.submit(this.renderer, state, (texture, clothes) -> burnt(paints(texture, coat, dead, grime, true, gone, wounds),
+				clothes ? CharTextures.clothes(texture, charred, true, true) : null, gone), poseStack, collector,
 				lightCoords)) {
 				return;
 			}
@@ -188,7 +194,9 @@ public final class BloodCoatLayer {
 			}
 			// (0.20.66) a body in the player's layout wears the blood over its outer layer too
 			boolean layered = this.getParentModel() instanceof PlayerModel;
-			for (Identifier painted : paints(skin, coat, dead, grime, layered, layered ? gone : 0, wounds)) {
+			List<Identifier> paints = burnt(paints(skin, coat, dead, grime, layered, layered ? gone : 0, wounds),
+				layered ? CharTextures.clothes(skin, charred, true, false) : null, gone);
+			for (Identifier painted : paints) {
 				renderColoredCutoutModel(this.getParentModel(), painted, poseStack, collector, lightCoords, state, -1, 1);
 			}
 		}
@@ -202,6 +210,17 @@ public final class BloodCoatLayer {
 		Integer living = state.getData(com.jaymospowers.client.Dismembered.MISSING);
 		Integer dead = kitchenMissing == null ? null : state.getData(kitchenMissing);
 		return (living == null ? 0 : living) | (dead == null ? 0 : dead);
+	}
+
+	/** {@code paints} with the burnt patches {@code charred} of its clothes (or null) under them, cut as they are. */
+	private static List<Identifier> burnt(List<Identifier> paints, @Nullable Identifier charred, int gone) {
+		if (charred == null) {
+			return paints;
+		}
+		List<Identifier> all = new ArrayList<>(3);
+		all.add(LimbCut.cut(charred, gone));
+		all.addAll(paints);
+		return all;
 	}
 
 	static List<Identifier> paints(@Nullable Identifier skin, Bloodied.@Nullable Coat coat, Bloodied.@Nullable Blood dead,

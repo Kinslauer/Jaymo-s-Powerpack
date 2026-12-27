@@ -60,6 +60,9 @@ public final class Incursion {
 	static final double LEAST_RADIUS = 80.0;
 	/** Out from the sun, turned up to this far either way (radians), and rising this much. */
 	static final double MOST_TURN = 0.7, RISE = 0.18;
+	/** It passes the other worlds with this much room (blocks), looked for this many times over. */
+	static final double ROOM = 20.0;
+	static final int CLEAR_PASSES = 8;
 	/** How often its clock is moved on, and how often the clients are told (ticks). */
 	private static final int EVERY = 20, SYNC_EVERY = 100;
 	/** While it's being fought, how often the clients are told (ticks). */
@@ -245,7 +248,37 @@ public final class Incursion {
 		if (target == null) {
 			return null;
 		}
-		return target.add(way(state, target).scale(SpaceFlight.size(state.target) + state.gap + state.radius()));
+		double off = SpaceFlight.size(state.target) + state.gap + state.radius();
+		return target.add(clear(state, target, way(state, target).scale(off), off));
+	}
+
+	/**
+	 * {@code out} (from the middle of the world it falls on, {@code off} long) lifted or lowered, keeping its length, to pass over
+	 * or under every other world it would cut through on its way in, by {@link #ROOM} blocks.
+	 */
+	private static Vec3 clear(State state, Vec3 target, Vec3 out, double off) {
+		for (int pass = 0; pass < CLEAR_PASSES; pass++) {
+			boolean moved = false;
+			for (int world = SpaceFlight.HOME; world < ZFighterSpace.DESTS.length; world++) {
+				Vec3 other = world == state.target ? null : SpaceFlight.centre(world);
+				if (other == null) {
+					continue;
+				}
+				Vec3 from = target.add(out).subtract(other);
+				double least = SpaceFlight.size(world) + state.radius() + ROOM, flat = from.x * from.x + from.z * from.z;
+				if (flat + from.y * from.y >= least * least) {
+					continue;
+				}
+				double rise = Math.sqrt(least * least - flat) * (from.y < 0.0 ? -1.0 : 1.0);
+				out = out.add(0.0, rise - from.y, 0.0);
+				out = out.scale(off / out.length());
+				moved = true;
+			}
+			if (!moved) {
+				break;
+			}
+		}
+		return out;
 	}
 
 	/**
@@ -313,6 +346,7 @@ public final class Incursion {
 		int target = state(server).target();
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false);
 		server.overworld().removeAttached(Blows.DEEDS);
+		server.overworld().removeAttached(Aftermath.BREAKERS);
 		set(server, State.QUIET);
 		StarGun.rest(server, target);
 	}

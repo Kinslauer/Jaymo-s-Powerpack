@@ -103,6 +103,11 @@ public final class FishSpecies {
 		}
 		ResourceKey<Item> jaw = ResourceKey.create(Registries.ITEM, JaymosPowers.id("shark_jaw"));
 		SHARK_JAW = Registry.register(BuiltInRegistries.ITEM, jaw, new Item(new Item.Properties().setId(jaw).stacksTo(1)));
+		com.jaymospowers.breeding.Breeding.registerTrait(JaymosPowers.id("shark_pup"), (level, a, b, child, spec) -> {
+			if (child instanceof WildFish pup) {
+				pup.makePup(level);
+			}
+		});
 		ResourceKey<Item> pupBucket = ResourceKey.create(Registries.ITEM, JaymosPowers.id("shark_pup_bucket"));
 		SHARK_PUP_BUCKET = Registry.register(BuiltInRegistries.ITEM, pupBucket,
 			new SharkPupBucketItem(new Item.Properties().setId(pupBucket).stacksTo(1)));

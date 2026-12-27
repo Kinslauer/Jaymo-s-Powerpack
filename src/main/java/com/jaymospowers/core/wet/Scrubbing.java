@@ -282,6 +282,6 @@ public final class Scrubbing {
 	}
 
 	private static boolean dirty(ItemStack stack) {
-		return Bloodied.blood(stack) != null || ArmourGrime.grime(stack) != null;
+		return Bloodied.blood(stack) != null || ArmourGrime.grime(stack) != null || Charred.of(stack) > 0;
 	}
 }

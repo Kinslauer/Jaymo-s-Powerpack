@@ -9,7 +9,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -19,6 +22,64 @@ public final class SharkSpeciesTests {
 		if (!ok) {
 			throw helper.assertionException(what);
 		}
+	}
+
+	private static void tank(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				for (int y = 0; y <= 5; y++) {
+					boolean wall = x == 0 || z == 0 || x == 7 || z == 7 || y == 0 || y == 5;
+					helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+				}
+			}
+		}
+	}
+
+	private static WildFish spawn(GameTestHelper helper, Species sp, BlockPos at) {
+		WildFish fish = (WildFish) FishSpecies.type(sp).create(helper.getLevel(), EntitySpawnReason.EVENT);
+		BlockPos pos = helper.absolutePos(at);
+		fish.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+		fish.setWeight(sp.usualKg());
+		fish.setPersistenceRequired();
+		helper.getLevel().addFreshEntity(fish);
+		return fish;
+	}
+
+	/** A big shark that's struck turns and really bites. */
+	@GameTest(maxTicks = 400)
+	public void aStruckSharkBitesBack(final GameTestHelper helper) {
+		tank(helper);
+		WildFish shark = spawn(helper, Species.PORBEAGLE, new BlockPos(2, 2, 2));
+		Cow foe = helper.spawn(EntityTypes.COW, new BlockPos(5, 2, 5));
+		foe.setNoAi(true);
+		foe.setNoGravity(true);
+		helper.runAfterDelay(10, () -> {
+			shark.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(foe), 1.0F);
+			helper.succeedWhen(() -> check(helper, foe.getLastDamageSource() != null && foe.getLastDamageSource().getEntity() == shark,
+				"the shark should have bitten whoever struck it"));
+		});
+	}
+
+	/** Struck, a small fish or a pup takes no one on: it flees. */
+	@GameTest
+	public void smallFishAndPupsTakeNoOneOn(final GameTestHelper helper) {
+		tank(helper);
+		WildFish bream = spawn(helper, Species.BREAM, new BlockPos(2, 2, 2));
+		WildFish pup = spawn(helper, Species.PORBEAGLE, new BlockPos(2, 2, 5));
+		pup.makePup(helper.getLevel());
+		Cow foe = helper.spawn(EntityTypes.COW, new BlockPos(5, 2, 5));
+		foe.setNoAi(true);
+		foe.setNoGravity(true);
+		helper.runAfterDelay(5, () -> {
+			bream.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(foe), 0.1F);
+			pup.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(foe), 0.1F);
+		});
+		helper.runAfterDelay(20, () -> {
+			check(helper, bream.getLastHurtByMob() == foe && pup.getLastHurtByMob() == foe, "both were struck");
+			check(helper, bream.getTarget() == null, "a bream shouldn't take on whoever struck it");
+			check(helper, pup.getTarget() == null, "nor a pup");
+			helper.succeed();
+		});
 	}
 
 	@GameTest

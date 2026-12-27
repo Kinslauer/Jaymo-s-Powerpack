@@ -198,11 +198,11 @@ public final class RiseMoves {
 		}
 	}
 
-	/** At the legs: floored as often as any sweep floors them (a player 1 in 5, an NPC 1 in 2), else slowed a moment. */
+	/** At the legs: floored as often as any sweep floors them (a player 1 in 25, an NPC 1 in 2), else slowed a moment. */
 	private static void sweep(LivingEntity foe, LivingEntity kicker) {
 		boolean floored = false;
 		if (foe instanceof ServerPlayer player) {
-			if (!LivingRagdolls.isLimp(player) && player.getRandom().nextFloat() < LivingRagdolls.PLAYER_FLOOR_CHANCE) {
+			if (!LivingRagdolls.isLimp(player) && LivingRagdolls.floors(player, LivingRagdolls.PLAYER_FLOOR_CHANCE)) {
 				Vec3 away = away(foe, kicker, 0.25);
 				LivingRagdolls.knock(player, away.x, 0.05, away.z);
 				floored = true;

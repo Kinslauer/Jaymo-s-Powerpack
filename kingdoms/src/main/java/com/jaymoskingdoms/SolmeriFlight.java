@@ -263,6 +263,10 @@ public final class SolmeriFlight {
 			for (int y = Mth.floor(next.minY); y <= Mth.floor(next.maxY); y++) {
 				for (int z = Mth.floor(next.minZ); z <= Mth.floor(next.maxZ); z++) {
 					at.set(x, y, z);
+					if (!Loaded.made(level, x, z)) {
+						// (land not made yet: reading it would hold the whole server up till it is)
+						continue;
+					}
 					BlockState state = level.getBlockState(at);
 					if (!state.isAir() && tooHard(level, at, state)) {
 						return false;
@@ -365,20 +369,22 @@ public final class SolmeriFlight {
 		Vec3 line = to.subtract(from);
 		double lineSq = line.lengthSqr(), radiusSq = DRILL_RADIUS * DRILL_RADIUS;
 		AABB scan = new AABB(from, to).inflate(DRILL_RADIUS);
+		int low = Math.max(Mth.floor(scan.minY), level.getMinY()), high = Math.min(Mth.floor(scan.maxY), level.getMaxY());
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		int broken = 0;
 		for (int x = Mth.floor(scan.minX); x <= Mth.floor(scan.maxX) && broken < DRILL_MOST; x++) {
-			for (int y = Mth.floor(scan.minY); y <= Mth.floor(scan.maxY) && broken < DRILL_MOST; y++) {
-				for (int z = Mth.floor(scan.minZ); z <= Mth.floor(scan.maxZ) && broken < DRILL_MOST; z++) {
+			for (int z = Mth.floor(scan.minZ); z <= Mth.floor(scan.maxZ) && broken < DRILL_MOST; z++) {
+				if (!Loaded.made(level, x, z)) {
+					// (isLoaded is true of land still being made, and reading that holds the whole server up till it is)
+					continue;
+				}
+				for (int y = low; y <= high && broken < DRILL_MOST; y++) {
 					Vec3 c = new Vec3(x + 0.5, y + 0.5, z + 0.5);
 					double t = lineSq > 0.0 ? Mth.clamp(c.subtract(from).dot(line) / lineSq, 0.0, 1.0) : 0.0;
 					if (c.distanceToSqr(from.add(line.scale(t))) > radiusSq) {
 						continue;
 					}
 					at.set(x, y, z);
-					if (!level.isLoaded(at)) {
-						continue;
-					}
 					BlockState state = level.getBlockState(at);
 					if (state.isAir() || !state.getFluidState().isEmpty() || tooHard(level, at, state)) {
 						continue;

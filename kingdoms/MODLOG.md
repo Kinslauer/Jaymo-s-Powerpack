@@ -31628,3 +31628,37 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - `WoodWalk`: what was there is kept in the chunk and put back on the same schedule for the floor as for the opening, so a restart mends both.
   Cost: as Wood Walk's, plus one look for shots a tick round a walker.
 - Game tests: what it opens, and which drops it bridges. Not played.
+
+## 0.26.57 (2026-12-27): solmeri flight and burnt clothes - no more hitches, and a tailor who mends (#4311)
+
+- Fast Solmeri flight no longer holds the whole server up while land ahead is being made: it only looks at, and smashes through,
+  land that's already there (`SolmeriFlight`).
+- **A tailor mends clothes burnt by speed**, MCA outfits, costumes and armour: Mend My Costume is now Mend My Clothes, dearer the
+  worse they are (`TailorCostumes`). Picking a new outfit with Change Clothes gets rid of the burnt one (`Tailors`).
+- Built, game tests pass; not played.
+
+## 0.26.58 (2026-12-27): the wroth stacked - kingdoms' heights there (#4312)
+
+- Kingdoms finds the ground, the sea and the realms by height in the Wroth as it does in the Overworld, now that it's stacked
+  too (`Stacked`).
+- Built; not played.
+
+## 0.26.59 (2026-12-27): a test that a plated Solmeri keeps their feet (#4315)
+
+- `SolmeriTests.platesToTheShoulderKeepTheirFeet`: plates to the shoulder leave a player 1 in 20 of the falls Powers' and
+  Kitchen's knocks would give them, cracked or not (the change itself is Powers' and Kitchen's).
+
+## 0.26.60 (2026-12-27): talk of the falling world, and of what you did about it (#4316)
+
+- **Ask anybody about the sky**: while another world falls on ours, and for twelve days after, "What do you make of the sky?" comes
+  first under Town business, Ask something (or type or say it). Then: are there people on it, what would you do, is it the first one,
+  what will you do on the last day, who'd you give a seat in a pod, what does your ruler say.
+- **Everybody has a mind about it**, by their temperament: break it, there must be another way, it was always coming, or there's bread in
+  the oven. Tell them what you'd do and they'll like you a little more or less for it, and remember it.
+- **A ruler can be asked** what the people know, and asks you whether to tell them what stopping it takes. What you say is done, and the
+  town talks accordingly.
+- **Afterwards** those who know you had a hand in it say so. Send it back as you'd promised and they think the world of you. Break a living
+  world after promising to spare it and they trust you a good deal less. You can own up to having broken it.
+- Folk remark on it unasked too: each once as it's first seen, as it closes in and on the last day, within the usual limit of one remark in five minutes.
+- After the events that lead up to Battleworld in Marvel's 2015 Secret Wars, for their shape only: the words are ours, and none of its names are used.
+- `SkyTalk`, `PowersCompat#skyWord`, lang part `sky-talk.json`. Needs Jaymo's Powers. Built; not played.
