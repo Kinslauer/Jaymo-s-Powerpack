@@ -90,6 +90,14 @@ final class StoreStock {
 		"iron_sword", "iron_horse_armor", "fishing_rod", "painting", "item_frame", "music_disc_cat", "music_disc_13", "compass", "brush", "lantern", "jukebox",
 		"jaymoskingdoms:sketchbook", "jaymoskingdoms:broad_kettle", "jaymospowers:lucky_scarf", "jaymoskingdoms:barrow_brooch");
 
+	/** What the travelling hall ({@link CaravanHall}) brings from far away: a few of its trade's each day, and what one costs. */
+	private static final Map<StoreKind, Map<String, Integer>> FAR = Map.of(
+		StoreKind.GENERAL, Map.of("nautilus_shell", 10, "sponge", 16, "blue_ice", 5, "sea_pickle", 3, "shulker_shell", 40, "chorus_fruit", 4),
+		StoreKind.ARMS, Map.of("wolf_armor", 14, "diamond_horse_armor", 32, "spectral_arrow", 2, "turtle_helmet", 18),
+		StoreKind.PAWN, Map.of("heart_of_the_sea", 48, "music_disc_otherside", 30, "disc_fragment_5", 9, "echo_shard", 14, "recovery_compass", 60),
+		StoreKind.JEWELS, Map.of("amethyst_cluster", 5, "prismarine_crystals", 4, "ender_pearl", 8, "golden_apple", 20));
+	private static final int FAR_EACH_DAY = 2;
+
 	private StoreStock() {
 	}
 
@@ -149,6 +157,16 @@ final class StoreStock {
 				if (odd != null && out.stream().noneMatch(o -> o.getResult().is(odd))) {
 					ItemStack stack = new ItemStack(odd);
 					out.add(sells(stack, price(worth(server, stack) * 1.1F), 1, SHELF));
+				}
+			}
+		}
+		if (CaravanHall.is(v)) {
+			List<String> far = new ArrayList<>(new java.util.TreeSet<>(FAR.getOrDefault(kind, Map.of()).keySet()));
+			for (int i = 0; i < FAR_EACH_DAY && !far.isEmpty(); i++) {
+				String id = far.remove(random.nextInt(far.size()));
+				Item item = StoreKind.item(id);
+				if (item != null) {
+					out.add(sells(new ItemStack(item), FAR.get(kind).get(id), 1 + random.nextInt(2), SHELF));
 				}
 			}
 		}

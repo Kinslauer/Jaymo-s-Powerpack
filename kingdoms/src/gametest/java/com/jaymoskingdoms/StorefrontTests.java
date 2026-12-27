@@ -229,4 +229,24 @@ public final class StorefrontTests {
 		check(helper, CityStalls.offer(Currency.SILVER, Currency.SILVER.base * 100L, new ItemStack(Items.BREAD), 1) == null, "over a stack of coin goes on the old card");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 100)
+	public void theCaravanHallPitchesAndPacksUpLeavingTheGroundAsItWas(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		// (high over the test, on a floor of its own, clear of the others)
+		final BlockPos at = helper.absolutePos(new BlockPos(0, 60, 0));
+		for (final Rotation turn : new Rotation[] {Rotation.NONE, Rotation.CLOCKWISE_90}) {
+			final CaravanHall.Visit visit = CaravanHall.pitch(level, -1, at, turn, 0L);
+			check(helper, visit.blocks().size() > 400, "%s blocks of it", visit.blocks().size());
+			final BlockPos door = at.offset(new BlockPos(14, 3, 4).rotate(turn));
+			check(helper, level.getBlockState(door).getBlock() instanceof DoorBlock, "its door is %s", level.getBlockState(door));
+			final var traders = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(visit.middle()).inflate(24.0), CaravanHall::is);
+			check(helper, traders.size() == 4, "%s traders", traders.size());
+			check(helper, traders.stream().noneMatch(v -> v.getOffers().isEmpty()), "each with something to sell");
+			CaravanHall.strike(level, visit);
+			check(helper, visit.blocks().stream().allMatch(p -> level.getBlockState(BlockPos.of(p)).isAir()), "nothing of it left");
+			check(helper, traders.stream().allMatch(net.minecraft.world.entity.Entity::isRemoved), "nor of its traders");
+		}
+		helper.succeed();
+	}
 }

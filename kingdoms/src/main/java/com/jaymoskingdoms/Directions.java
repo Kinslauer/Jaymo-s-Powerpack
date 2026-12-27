@@ -107,6 +107,8 @@ public final class Directions {
 		TAVERN("tavern"),
 		/** (Andy, 2026-12-27: "you can also still ask npcs the way, and they'll tell you if so inclined") the storefronts, by their kind */
 		GENERAL("general"), BAKERY("bakery"), APOTHECARY("apothecary"), ARMS("arms"), PAWN("pawn"), BOOKS("books"), JEWELS("jewels"),
+		/** the great travelling shop, while it camps outside the town ({@link CaravanHall}) */
+		HALL("hall"),
 		STABLES("stables"),
 		RULER("ruler"),
 		/** (0.7.498) a money changer, and someone who still takes emeralds ({@link MoneyTalk}) */
@@ -400,6 +402,11 @@ public final class Directions {
 				// (to its front, where the hatch is)
 				return new Found(Storefronts.front(b).out(), null, Component.translatable("directions.jaymoskingdoms.the." + place.key));
 			}
+			// (none of their own: the caravan hall's, if it's camped outside)
+			CaravanHall.Visit hall = f == null || !CaravanHall.deals(store) ? null : CaravanHall.at(level, f);
+			if (hall != null) {
+				return new Found(hall.door(), null, Component.translatable("directions.jaymoskingdoms.the.hall"));
+			}
 			if (place != Place.TAILOR) {
 				return null;
 			}
@@ -414,6 +421,10 @@ public final class Directions {
 					.min(Comparator.comparingDouble(x -> middle(x).distSqr(v.blockPosition()))).orElse(null);
 				return b == null || middle(b).distSqr(v.blockPosition()) > FIND_RANGE * FIND_RANGE * 4 ? null
 					: new Found(middle(b), null, Component.translatable("directions.jaymoskingdoms.the." + place.key));
+			}
+			case HALL -> {
+				CaravanHall.Visit hall = f == null ? null : CaravanHall.at(level, f);
+				return hall == null ? null : new Found(hall.door(), null, Component.translatable("directions.jaymoskingdoms.the.hall"));
 			}
 			case RULER -> {
 				if (f == null || f.leader().isEmpty()) {

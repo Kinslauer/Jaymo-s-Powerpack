@@ -181,6 +181,9 @@ public final class ShopWindow {
 
 	/** What {@code v}'s shop goes by, or null if they keep none. */
 	private static @Nullable Component name(ServerLevel level, Villager v) {
+		if (CaravanHall.is(v)) {
+			return Component.translatable("shop.jaymoskingdoms.caravan_hall");
+		}
 		StoreKind kind = CityStalls.is(v) ? Storefronts.kind(v) : null;
 		if (kind != null) {
 			return Component.translatable("shop.jaymoskingdoms.city_stall", Component.translatable("storefront.jaymoskingdoms.board." + kind.id));
