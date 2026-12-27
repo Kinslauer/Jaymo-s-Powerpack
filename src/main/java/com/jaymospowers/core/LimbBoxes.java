@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The parts are laid out from the entity alone (its height, body and head turn, pose, and lost parts), in the same
  * proportions as the player model, so the server and every client agree without any models. Standing, crouching,
- * crawling or swimming, flying, and sitting are laid out; anything else (asleep, carried, a Xenoform form, the Great
+ * crawling or swimming, flying, sitting and a boxer's evades ({@code fight/Evade}) are laid out; anything else (asleep, carried, a Xenoform form, the Great
  * Ape) keeps its ordinary box.
  *
  * <p>Used by Better Combat's swings and the crosshair (client, {@code client/mixin/LimbPickMixin} and
@@ -128,6 +128,11 @@ public final class LimbBoxes {
 			&& !DownedLie.satAgainst(living);
 	}
 
+	/** Whether an arrow must meet {@code entity}'s parts themselves: someone lying, or in the middle of a boxer's evade. */
+	private static boolean byParts(Entity entity) {
+		return lying(entity) || entity instanceof LivingEntity living && com.jaymospowers.fight.Dodge.evading(living) && applies(entity);
+	}
+
 	/**
 	 * The first of {@code entity}'s lying parts the line {@code from}→{@code to} (given in full, not as a share) crosses:
 	 * the share along it (0-1), or -1 if it passes over the body.
@@ -145,15 +150,15 @@ public final class LimbBoxes {
 
 	/**
 	 * The nearest of {@code current} (what the game's own box test found: a lying body in it is dropped, as it's judged by
-	 * its parts instead) and the lying bodies in {@code area} whose parts {@code from}→{@code to} crosses: for the crosshair
+	 * its parts instead) and the lying bodies (and those leaning out of a blow's way) in {@code area} whose parts {@code from}→{@code to} crosses: for the crosshair
 	 * and for arrows, which would otherwise aim at a body standing where the downed no longer is. Not further than
 	 * {@code maxSqr} squared blocks (negative: no limit).
 	 */
 	public static @Nullable EntityHitResult lyingHit(Level level, @Nullable Entity skip, Vec3 from, Vec3 to, AABB area,
 		Predicate<Entity> filter, @Nullable EntityHitResult current, double maxSqr) {
-		EntityHitResult best = current != null && lying(current.getEntity()) ? null : current;
+		EntityHitResult best = current != null && byParts(current.getEntity()) ? null : current;
 		double bestSqr = best == null ? Double.MAX_VALUE : from.distanceToSqr(best.getLocation());
-		for (Entity e : level.getEntities(skip, area.inflate(2.0), e -> e instanceof LivingEntity && lying(e) && filter.test(e))) {
+		for (Entity e : level.getEntities(skip, area.inflate(2.0), e -> e instanceof LivingEntity && byParts(e) && filter.test(e))) {
 			double at = lyingClip(e, from, to);
 			if (at < 0.0) {
 				continue;
@@ -230,6 +235,11 @@ public final class LimbBoxes {
 			return boxes;
 		}
 
+		// a boxer's evade under way has the head, chest and arms off the line
+		List<Box> evading = com.jaymospowers.fight.Evade.boxes(living, missing);
+		if (evading != null) {
+			return evading;
+		}
 		Vec3[] body = {right, up, forward};
 		Vec3 headForward = Vec3.directionFromRotation(0.0F, living.yHeadRot);
 		Vec3[] head = {Vec3.directionFromRotation(0.0F, living.yHeadRot + 90.0F), up, headForward};
@@ -265,7 +275,8 @@ public final class LimbBoxes {
 		return boxes;
 	}
 
-	private static void add(List<Box> boxes, int missing, int part, Vec3 center, Vec3[] axes, double x, double y, double z) {
+	/** Adds {@code part}, {@link #SLACK} grown, unless it's one of the {@code missing}. */
+	public static void add(List<Box> boxes, int missing, int part, Vec3 center, Vec3[] axes, double x, double y, double z) {
 		if (part != TORSO && (missing & part) != 0) {
 			return;
 		}

@@ -37,6 +37,30 @@ public final class Strings {
 		return back ? S : left != right ? left ? A : D : forward ? W : NONE;
 	}
 
+	/** How many strokes {@code body}'s string has: four, and what a power's form adds before the last. */
+	static int last(LivingEntity body) {
+		return FINISH + (body instanceof ServerPlayer player ? Math.max(0, com.jaymospowers.power.zfighter.ZFighterCombo.clashExtraBlows(player)) : 0);
+	}
+
+	/** Which of a plain string's four strokes the one at {@code number} of {@code body}'s stands for: the last its fourth, the ones before going round the first three. */
+	static int step(LivingEntity body, int number) {
+		return number < FINISH ? number : number >= last(body) ? FINISH : (number - 1) % (FINISH - 1) + 1;
+	}
+
+	private static boolean steered(int step, int direction) {
+		return step != FINISH && FightModules.STEERING && direction >= W && direction <= S;
+	}
+
+	/** Which hands throw the stroke at {@code number} of {@code body}'s string: a pair's take turns, and both at once cross on the third and sweep on the last. */
+	static byte hands(LivingEntity body, Style style, int number, int direction) {
+		if (!Wield.pair(body)) {
+			return Wield.MAIN;
+		}
+		int step = step(body, number);
+		boolean picked = steered(step, direction) || body instanceof ServerPlayer player && row(player, style, body.getMainHandItem()).get(place(step, direction)) >= 0;
+		return Wield.together(body, style, step, picked) != null ? Wield.BOTH : number % 2 == 0 ? Wield.OFF : Wield.MAIN;
+	}
+
 	static int place(int number, int direction) {
 		if (number == 4) {
 			return FINISH;
@@ -56,23 +80,18 @@ public final class Strings {
 		};
 	}
 
-	/**
-	 * The fists' punch at {@code number} in the string: the off hand's first, then the main's, in turn whatever way it's
-	 * steered. Straight ones to begin with and going forward or back, hooks and uppercuts to the sides and after.
-	 */
-	private static int punch(int number, int direction) {
-		boolean steered = FightModules.STEERING && direction != NONE;
-		boolean round = number == FINISH || (steered ? direction == A || direction == D : number > 2);
-		return (round ? 2 : 0) + (number - 1) % 2;
-	}
-
 	static Move choose(LivingEntity body, Style style, int number, int direction) {
+		number = step(body, number);
 		if (style == Style.FIST) {
-			return style.moves[punch(number, direction)];
+			return Fists.choose(body, number, direction);
 		}
 		int slot = place(number, direction);
 		int pick = body instanceof ServerPlayer player ? row(player, style, body.getMainHandItem()).get(slot) : NONE;
 		if (pick < 0) {
+			Move together = Wield.together(body, style, number, steered(number, direction));
+			if (together != null) {
+				return together;
+			}
 			pick = slot == FINISH || direction >= W && direction <= S && FightModules.STEERING
 				? usual(style, slot) : (number - 1) % style.moves.length;
 		}
@@ -82,7 +101,7 @@ public final class Strings {
 	static void start(Swing swing, int direction) {
 		LivingEntity body = swing.owner;
 		swing.fullPace = FightModules.STEERING && direction == S;
-		int slot = place(swing.beat, direction);
+		int slot = place(step(body, swing.beat), direction);
 		if (body instanceof ServerPlayer player && FightModules.ABILITY_LINKS) {
 			List<Integer> picks = row(player, swing.style, swing.weapon);
 			if (picks.size() == PLACES * 2) {

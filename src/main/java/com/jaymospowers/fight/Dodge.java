@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The dodge</b> ({@code dodge} module): the Dodge key on the ground is a quick step the way you're moving, back with
  * no movement key held. Held {@link #ROLL_HOLD_TICKS} it goes on into a roll the same way, once till you're upright again.
  * Pressed as you land from a fall it's the landing roll.</li>
+ * <li>With a boxing style and bare hands the step is the style's own evade ({@link Evade}), and what it slips opens a counter.</li>
  * <li><b>The dash</b> ({@code dash} module): the same key in the air in combat mode, once a jump: {@link #AIR_TICKS} ticks
  * straight along the way held, ahead with none.</li>
  * <li><b>The perfect dodge</b> ({@code perfect_dodge} module): a blade that would have struck you where you stood when you
@@ -70,7 +71,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #ROLLING} is synced, so everyone sees it.
  */
 public final class Dodge {
-	/** The kinds: the step, the roll, and the dash in the air. */
+	/** The kinds: the step, the roll, and the dash in the air; a boxer's evades come after ({@link Evade#kind}). */
 	public static final int STEP = 0, ROLL = 1, AIR = 2;
 	/** {@link Feathers}' units: a step, a roll in all (a step held into one pays the difference), and the short step ahead while locked on. */
 	public static final int STEP_COST = 11, ROLL_COST = 13, SHORT_COST = 4;
@@ -155,6 +156,8 @@ public final class Dodge {
 	/** The last dodge: when it began (the owner's ticks), its kind, which way, the wait it leaves, and what it took from the bar. */
 	private int began = -1000, kind, gap, paid;
 	private boolean backward;
+	/** When the dodge that a stroke was last thrown out of began. */
+	private int struckOut = -2000;
 	/** A step was held on into a roll, or a landing rolled, since the owner was last upright. */
 	private boolean rolled;
 	/** The dash in the air: spent till the ground, and when the next may go. */
@@ -164,11 +167,14 @@ public final class Dodge {
 	/** The body as it stood when it began to move ({@link #left}; a step held into a roll began with the step), for the blades that come through there. */
 	private List<LimbBoxes.Box> stood = List.of();
 	private @Nullable AABB stoodIn;
+	private Vec3 stoodAt = Vec3.ZERO;
 	private int left = -1000;
 	/** Strokes that went through there, by when they began; settled once each blade is spent. */
 	private final Map<Swing, Integer> through = new IdentityHashMap<>();
 	private boolean rewarded;
 	private int openingUntil = -1000;
+	/** The evade that slipped the blow, whose counter comes next; null out of a plain dodge. */
+	private @Nullable Evade counter;
 
 	private Dodge(LivingEntity owner) {
 		this.owner = owner;
@@ -260,6 +266,10 @@ public final class Dodge {
 
 	/** How long a dodge of this kind is drawn, till the body is back as it was (ticks). */
 	public static int drawn(int kind) {
+		Evade evade = Evade.of(kind);
+		if (evade != null) {
+			return evade.ticks;
+		}
 		return kind == STEP ? STEP_TICKS : kind == AIR ? AIR_DRAWN : ROLL_TICKS + RISE_TICKS;
 	}
 
@@ -331,8 +341,12 @@ public final class Dodge {
 		}
 		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 		Vec3 way = way(x, z, facing.reverse());
+		Evade evade = landing ? null : Evade.thrown(player, way);
+		if (evade != null) {
+			way = evade.way(player.getYRot());
+		}
 		double ahead = way.dot(facing);
-		if (!dodge.pay(player, cost(player, landing ? ROLL_COST : shortStep(player, ahead) ? SHORT_COST : STEP_COST), 0)) {
+		if (!dodge.pay(player, cost(player, landing ? ROLL_COST : evade != null ? Evade.cost(player) : shortStep(player, ahead) ? SHORT_COST : STEP_COST), 0)) {
 			return false;
 		}
 		if (dodge.since() >= drawn(dodge.kind)) {
@@ -340,15 +354,17 @@ public final class Dodge {
 		}
 		dodge.rolled |= landing;
 		// (a landing roll with a spirit out is its pulled dash, upright)
-		int kind = landing && !spiritCarries(player) ? ROLL : STEP;
+		int kind = evade != null ? evade.kind() : landing && !spiritCarries(player) ? ROLL : STEP;
 		dodge.go(kind);
-		dodge.backward = ahead < BACKWARD_COS;
-		dodge.gap = landing ? COOLDOWN : nextGap(player, dodge.run, player.tickCount);
+		dodge.backward = evade == null && ahead < BACKWARD_COS;
+		dodge.gap = evade != null ? Evade.COOLDOWN : landing ? COOLDOWN : nextGap(player, dodge.run, player.tickCount);
 		player.causeFoodExhaustion(EXHAUSTION);
 		dodge.show(player, way, kind);
 		dodge.sound(SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.7F, 1.4F);
 		dodge.sound(SoundEvents.WOOL_STEP, 0.6F, 0.8F);
-		skid(player, way);
+		if (evade == null) {
+			skid(player, way);
+		}
 		tell(player, way);
 		return true;
 	}
@@ -373,6 +389,7 @@ public final class Dodge {
 		this.kind = kind;
 		this.rewarded = false;
 		this.through.clear();
+		this.stoodAt = this.owner.position();
 		this.stood = perfects ? LimbBoxes.of(this.owner) : List.of();
 		this.stoodIn = perfects ? this.owner.getBoundingBox() : null;
 		Swing.cut(this.owner);
@@ -404,8 +421,8 @@ public final class Dodge {
 	static boolean extend(ServerPlayer player) {
 		Dodge dodge = LIVE.get(player);
 		Rolling rolling = player.getAttached(ROLLING);
-		if (!dodges || dodge == null || rolling == null || dodge.kind != STEP || dodge.since() >= STEP_TICKS || dodge.rolled || !Swing.yields(player)
-			|| !dodge.pay(player, cost(player, ROLL_COST - STEP_COST), dodge.paid)) {
+		if (!dodges || dodge == null || rolling == null || dodge.kind != STEP && Evade.of(dodge.kind) == null || dodge.since() >= drawn(dodge.kind) || dodge.rolled
+			|| !Swing.yields(player) || !dodge.pay(player, cost(player, ROLL_COST - (dodge.kind == STEP ? STEP_COST : Evade.cost(player))), dodge.paid)) {
 			return false;
 		}
 		Vec3 way = new Vec3(rolling.x(), 0.0, rolling.z());
@@ -483,7 +500,66 @@ public final class Dodge {
 	/** Whether {@code entity} is being carried along by a dodge or a dash just now. It can still be hit. */
 	public static boolean moving(LivingEntity entity) {
 		Dodge dodge = LIVE.get(entity);
-		return dodge != null && dodge.since() < (dodge.kind == ROLL ? ROLL_SPEED.length : dodge.kind == AIR ? AIR_TICKS : STEP_SPEED.length);
+		return dodge != null && dodge.since() < (dodge.kind == ROLL ? ROLL_SPEED.length : dodge.kind == AIR ? AIR_TICKS : dodge.kind == STEP ? STEP_SPEED.length
+			: drawn(dodge.kind) - 3);
+	}
+
+	/** Whether {@code player} is just out of a step, a roll or a dash straight ahead, or still in it, and hasn't struck out of it yet. */
+	public static boolean ahead(ServerPlayer player) {
+		Dodge dodge = LIVE.get(player);
+		Rolling rolling = player.getAttached(ROLLING);
+		if (dodge == null || rolling == null || dodge.struckOut == dodge.began || dodge.since() > DashBlow.WINDOW && !moving(player) || Evade.of(dodge.kind) != null) {
+			return false;
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+		return rolling.x() * facing.x + rolling.z() * facing.z >= DashBlow.AHEAD;
+	}
+
+	/** {@code player}'s stroke out of the dash is thrown: the next isn't. */
+	static void spent(ServerPlayer player) {
+		Dodge dodge = LIVE.get(player);
+		if (dodge != null) {
+			dodge.struckOut = dodge.began;
+		}
+	}
+
+	/** Whether {@code body} is in one of a boxer's evades. */
+	public static boolean evading(LivingEntity body) {
+		return evade(body) != null;
+	}
+
+	/**
+	 * The boxer's evade {@code body} is in and how far, or null. Over once a punch is thrown out of it: that takes the body
+	 * back. (Asked of every body a blow comes near, on both sides.)
+	 */
+	static Evade.@Nullable Now evade(LivingEntity body) {
+		Evade evade;
+		int t;
+		if (body.level().isClientSide()) {
+			Rolling rolling = body instanceof Player ? body.getAttached(ROLLING) : null;
+			evade = rolling == null ? null : Evade.of(rolling.kind());
+			t = evade == null ? 0 : (int) (body.level().getGameTime() - rolling.start());
+		} else {
+			Dodge dodge = LIVE.isEmpty() ? null : LIVE.get(body);
+			evade = dodge == null ? null : Evade.of(dodge.kind);
+			t = evade == null ? 0 : dodge.since();
+			if (evade != null && Swing.busy(body)) {
+				return null;
+			}
+		}
+		return evade == null || t < 0 || t >= evade.ticks ? null : new Evade.Now(evade, t);
+	}
+
+	/** Whether {@code body} moved so lately that a blow landing now was thrown at where it stood. */
+	static boolean fresh(LivingEntity body) {
+		Dodge dodge = LIVE.get(body);
+		return dodge != null && dodge.owner.tickCount - dodge.left <= PERFECT_TICKS;
+	}
+
+	/** Where {@code body} stood as it began to move. */
+	static Vec3 stoodAt(LivingEntity body) {
+		Dodge dodge = LIVE.get(body);
+		return dodge == null ? body.position() : dodge.stoodAt;
 	}
 
 	// ---------------------------------------------------------------- the dash in the air (server)
@@ -554,6 +630,15 @@ public final class Dodge {
 		}
 	}
 
+	/** {@code by}'s blow was just now slipped, or turned off a shoulder, by {@code body}'s evade. */
+	static void slip(LivingEntity body, LivingEntity by) {
+		Dodge dodge = perfects ? LIVE.get(body) : null;
+		if (dodge != null && !dodge.rewarded && fresh(body)) {
+			dodge.rewarded = true;
+			dodge.reward(by);
+		}
+	}
+
 	/** The strokes that went through where the body stood: one whose blade is spent without having struck it was slipped. */
 	private void settle() {
 		this.through.entrySet().removeIf(entry -> {
@@ -577,6 +662,7 @@ public final class Dodge {
 			return;
 		}
 		this.openingUntil = this.owner.tickCount + OPENING_TICKS;
+		this.counter = Evade.of(this.kind);
 		sound(SoundEvents.BREEZE_SHOOT, 0.65F, 1.65F);
 		if (!(this.owner instanceof ServerPlayer player)) {
 			return;
@@ -594,6 +680,12 @@ public final class Dodge {
 		}
 	}
 
+	/** The evade {@code owner}'s next punch may answer out of, or null. */
+	static @Nullable Evade counter(LivingEntity owner) {
+		Dodge dodge = LIVE.get(owner);
+		return dodge == null || owner.tickCount > dodge.openingUntil ? null : dodge.counter;
+	}
+
 	/** How much harder {@code owner}'s next stroke lands for a perfect dodge just made (and uses it up). */
 	static float opening(LivingEntity owner) {
 		Dodge dodge = LIVE.get(owner);
@@ -601,6 +693,7 @@ public final class Dodge {
 			return 1.0F;
 		}
 		dodge.openingUntil = -1000;
+		dodge.counter = null;
 		return BladeSweep.WIN_BONUS;
 	}
 

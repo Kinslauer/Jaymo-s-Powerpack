@@ -52,7 +52,7 @@ public enum School {
 	SPEAR(0.6F);
 
 	/** The first school stroke's index: past every style's own. */
-	static final int FIRST = 16;
+	static final int FIRST = 40;
 	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
 	private static final List<Stroke> STROKES = new ArrayList<>();
 
@@ -183,7 +183,7 @@ public enum School {
 	/** How {@code body} holds a weapon of {@code style}. */
 	public static Grip grip(LivingEntity body, Style style) {
 		Arm arm = arm(body);
-		return arm == null ? style.grip : arm.grip;
+		return arm == null ? Wield.hold(body, style) : arm.grip;
 	}
 
 	/** How far from the grip {@code body}'s blow lands ({@link Style#edgeTo}): an eastern arm in its people's hands as far as it's drawn. */

@@ -50,12 +50,19 @@ public final class BodyRig {
 	 * model, aimed {@link #AIM_DROP} under the middle of the view, {@link #AIM_DISTANCE} ahead).
 	 */
 	private static final float VIEW_UP = 2.0F, VIEW_AHEAD = 4.5F, VIEW_PUNCH = 4.0F, AIM_DROP = 7.0F, AIM_DISTANCE = 40.0F;
+	/** Your own kicking leg before your own eyes: the hip comes up and ahead as far as this (pixels), so the foot comes into view. */
+	private static final float KICK_UP = 11.0F, KICK_AHEAD = 7.0F, KICK_DROP = 10.0F;
+	/** Meanwhile your own hands go down (pixels) and your body keeps this much of the kick's lean and turn, so neither covers the leg. */
+	private static final float KICK_HANDS = 4.0F, KICK_STEADY = 0.2F;
+	/** How far down a leg its knee and its sole are (pixels), how much of the look's pitch a kick follows, and the lift it is all kick by (degrees). */
+	public static final float KNEE = 6.0F, SOLE = 12.0F;
+	private static final float KICK_LOOK = 0.55F, KICK_IN = 14.0F;
 	private static final float EYE_Y = 24.0F - 1.62F / PLAYER_SCALE * 16.0F, EYE_Z = -0.25F / PLAYER_SCALE * 16.0F;
 
 	/** A model part's place and turn, as a model part keeps them. */
 	public static final class Part {
 		public float x, y, z, xRot, yRot, zRot;
-		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. */
+		/** An arm's forearm (at {@link BodyRig#ELBOW}) or a leg's shin (at {@link BodyRig#KNEE}) folded by this much (radians); only bare fighters bend them. */
 		public float bend;
 
 		public void set(float x, float y, float z, float xRot, float yRot, float zRot) {
@@ -73,6 +80,10 @@ public final class BodyRig {
 	/** Where the main hand grips the hilt (model pixels), and which way the blade points from it. */
 	public final Vector3f grip = new Vector3f();
 	public final Quaternionf blade = new Quaternionf();
+	/** A weapon in each hand: the off hand's frame (its own side's, as a left-hander's), or null; and once laid, where that hand and its blade are. */
+	public float @org.jspecify.annotations.Nullable [] second;
+	public final Vector3f offGrip = new Vector3f();
+	public final Quaternionf offBlade = new Quaternionf();
 
 	private final Matrix3f torso = new Matrix3f();
 	private final Vector3f shoulders = new Vector3f();
@@ -82,10 +93,17 @@ public final class BodyRig {
 	private final Vector3f scratch = new Vector3f();
 	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
-	/** Each arm's elbow (model space), the main arm's first; fists only. */
-	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
+	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, shoulder = {new Vector3f(), new Vector3f()};
+	/** Each leg's knee, sole and the line from its hip to it (model space), the main side's first; fists only. */
+	private final Vector3f[] knee = {new Vector3f(), new Vector3f()}, foot = {new Vector3f(), new Vector3f()}, kick = {new Vector3f(), new Vector3f()};
+	/** How far each leg is out of the walk and in a kick (0 to 1), the main side's first. */
+	public final float[] kicking = new float[2];
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
+	/** In first person: how far a turning stroke has your view round now (radians), and how far your own body is in a kick (0 to 1). */
+	public float viewTurn;
+	private float viewKick;
 
 	/** A standing body (the model's own rest pose), for the server. */
 	public BodyRig standing() {
@@ -107,9 +125,11 @@ public final class BodyRig {
 		boolean slim, Grip hold, boolean offFree) {
 		float look = Mth.clamp(Mth.wrapDegrees(headYaw), -60, 60);
 		float pitch = Mth.clamp(headPitch, -55, 55);
-		float twist = Mth.clamp(pose[TWIST] * hand + look * 0.38F, -60, 60);
-		float lean = pose[LEAN] * (crouching ? 0.25F : 1) * Mth.DEG_TO_RAD;
-		float bank = pose[BANK] * hand * Mth.DEG_TO_RAD;
+		this.viewKick = this.ownView ? Mth.clamp(Math.max(pose[MAIN_LEG + LEG_LIFT], Math.max(pose[OFF_LEG + LEG_LIFT], Math.max(-pose[MAIN_LEG + LEG_LIFT], -pose[OFF_LEG + LEG_LIFT]))) / 45.0F, 0.0F, 1.0F) : 0.0F;
+		float steady = Mth.lerp(this.viewKick, 1.0F, KICK_STEADY);
+		float twist = Mth.clamp(pose[TWIST] * hand * steady + look * 0.38F, -60, 60);
+		float lean = pose[LEAN] * (crouching ? 0.25F : 1) * steady * Mth.DEG_TO_RAD;
+		float bank = pose[BANK] * hand * steady * Mth.DEG_TO_RAD;
 		poseTorso(twist * Mth.DEG_TO_RAD, lean, bank);
 		poseHead(pose, hand, bank);
 		if (!riding) {
@@ -120,6 +140,13 @@ public final class BodyRig {
 			float out = pose[ELBOWS] * 2 - 1;
 			fist(0, hand > 0 ? this.rightArm : this.leftArm, -hand, pose[REACH_YAW], pose[REACH_LIFT], pose[REACH], Math.max(0, out), look, pitch, slim);
 			fist(1, hand > 0 ? this.leftArm : this.rightArm, hand, pose[OFF_YAW], pose[OFF_LIFT], pose[OFF_REACH], Math.max(0, -out), look, pitch, slim);
+			if (!riding) {
+				// (in your own view the body only turns as the view does, and the kicking leg makes up the rest from the hip)
+				float spin = pose[SPIN] * hand, hips = this.ownView ? spin - this.viewTurn * Mth.RAD_TO_DEG : 0.0F;
+				leg(0, hand > 0 ? this.rightLeg : this.leftLeg, -hand, pose, MAIN_LEG, look, pitch, hips);
+				leg(1, hand > 0 ? this.leftLeg : this.rightLeg, hand, pose, OFF_LEG, look, pitch, hips);
+				turn(this.ownView ? this.viewTurn : spin * Mth.DEG_TO_RAD, this.ownView ? 0.0F : pose[RISE]);
+			}
 			strikeWith(false);
 			return;
 		}
@@ -158,12 +185,37 @@ public final class BodyRig {
 				aimArm(hand > 0 ? this.leftArm : this.rightArm, -mainSide, hold.off(), slim);
 			}
 		}
-		if (hold.shoulder() || offFree) {
+		if (this.second != null && hold.shoulder()) {
+			second(this.second, -hand, look, pitch, slim);
+		} else if (hold.shoulder() || offFree) {
 			// the free hand rides before the chest, swinging against the turn of the body
 			this.center.set(-mainSide * 6.5F, 7.5F, -4.5F - 0.05F * Math.max(0, twist * hand));
 			this.offset.set(0, 0, 0);
 			aimArm(hand > 0 ? this.leftArm : this.rightArm, -mainSide, 0, slim);
 		}
+	}
+
+	/** The other hand's weapon: {@code pose}'s arm on the side {@code hand} is of, as {@link #apply} has the main one. */
+	private void second(float[] pose, int hand, float look, float pitch, boolean slim) {
+		float forward = Math.max(0, Mth.cos(pose[BLADE_YAW] * Mth.DEG_TO_RAD)) * Mth.cos(pose[BLADE_LIFT] * Mth.DEG_TO_RAD);
+		float aim = 0.24F + 0.76F * forward * forward;
+		float lift = Math.clamp(pose[REACH_LIFT] - pitch * aim * 0.45F, -65.0F, 55.0F);
+		this.center.set(0, 0, -pose[REACH]).rotateX(-lift * Mth.DEG_TO_RAD).rotateY((pose[REACH_YAW] * hand + look * 0.43F) * Mth.DEG_TO_RAD);
+		this.offBlade.rotationYXZ((pose[BLADE_YAW] * hand + look * (0.16F + 0.84F * aim)) * Mth.DEG_TO_RAD, (pitch * aim - pose[BLADE_LIFT]) * Mth.DEG_TO_RAD,
+			pose[ROLL] * hand * Mth.DEG_TO_RAD);
+		this.offset.set(0, 0, -1).rotate(this.offBlade);
+		this.torso.transform(-hand * (slim ? 5.25F : 5.5F), 0, 0, this.scratch);
+		this.center.add(this.scratch);
+		this.offGrip.set(this.center).fma(-pose[BRACE] * 6, this.offset).add(this.shoulders);
+		this.torso.transformTranspose(this.center);
+		this.torso.transformTranspose(this.offset);
+		aimArm(hand > 0 ? this.rightArm : this.leftArm, -hand, 0, slim);
+	}
+
+	/** With a weapon in each hand, after {@link #apply}: the next {@link #blade} is asked of the off hand's. */
+	public void strikeWithOther() {
+		this.grip.set(this.offGrip);
+		this.blade.set(this.offBlade);
 	}
 
 	private void poseTorso(float twist, float lean, float bank) {
@@ -267,7 +319,8 @@ public final class BodyRig {
 		float shoulder = side * (slim ? 5.25F : 5.5F);
 		Vector3f from = this.scratch.set(this.torso.m00, this.torso.m01, this.torso.m02).mul(shoulder).add(this.shoulders);
 		if (this.ownView) {
-			from.add(0, -VIEW_UP, -VIEW_AHEAD - VIEW_PUNCH * extended);
+			extended *= 1.0F - this.viewKick;
+			from.add(0, -VIEW_UP + KICK_HANDS * this.viewKick, -VIEW_AHEAD - VIEW_PUNCH * extended);
 			Vector3f to = this.offset.set(0, 0, -AIM_DISTANCE).rotateX(pitch * Mth.DEG_TO_RAD).rotateY(look * Mth.DEG_TO_RAD)
 				.add(0, EYE_Y + AIM_DROP, EYE_Z).sub(from).normalize();
 			// (a hook or a rising fist keeps its arc and is only drawn toward the middle)
@@ -275,6 +328,7 @@ public final class BodyRig {
 		}
 		this.fist[which].set(along).mul(reach).add(from);
 		float x = from.x, y = from.y, z = from.z;
+		this.shoulder[which].set(from);
 
 		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
 		float upper = ELBOW, fore = FIST - ELBOW;
@@ -292,6 +346,107 @@ public final class BodyRig {
 		arm.y = y - this.offset.y;
 		arm.z = z - this.offset.z;
 		arm.bend = bend;
+	}
+
+	/**
+	 * Takes a leg ({@code which}: 0 the main side's, 1 the off's) out of the walk into a kick, as far as it's lifted. It goes
+	 * where the fighter looks, most of the way.
+	 */
+	private void leg(int which, Part leg, int side, float[] pose, int from, float look, float pitch, float hips) {
+		float lift = pose[from + LEG_LIFT], fold = pose[from + LEG_FOLD];
+		float amount = Mth.clamp(Math.max(Math.abs(lift), Math.abs(fold) * 0.5F) / KICK_IN, 0.0F, 1.0F);
+		this.kicking[which] = amount;
+		if (amount <= 0.0F) {
+			return;
+		}
+		float out = Mth.clamp(Math.abs(lift) / 80.0F, 0.0F, 1.0F);
+		this.armRotation.rotationY((-side * pose[from + LEG_YAW] + look * out + hips) * Mth.DEG_TO_RAD)
+			.rotateX((Math.copySign(pitch, lift) * KICK_LOOK * out - lift) * Mth.DEG_TO_RAD).rotateY(side * pose[from + LEG_ROLL] * Mth.DEG_TO_RAD);
+		if (this.ownView) {
+			float seen = out * (1.0F - 0.5F * Mth.clamp(fold / 90.0F, 0.0F, 1.0F));
+			leg.y -= KICK_UP * seen;
+			leg.z -= KICK_AHEAD * seen;
+			Vector3f along = this.armRotation.transform(0, 1, 0, this.kick[which]);
+			Vector3f to = this.offset.set(0, 0, -AIM_DISTANCE).rotateX(pitch * Mth.DEG_TO_RAD).rotateY(look * Mth.DEG_TO_RAD)
+				.add(0, EYE_Y + KICK_DROP, EYE_Z).sub(leg.x, leg.y, leg.z).normalize();
+			float ahead = Math.max(0.0F, along.dot(to));
+			Quaternionf bring = this.blade.rotationTo(along, to);
+			bring.slerp(IDENTITY, 1.0F - seen * ahead * 0.7F);
+			this.armRotation.set(new Matrix3f().rotation(bring).mul(this.armRotation));
+		}
+		setRotation(this.kicked, this.armRotation);
+		if (amount < 1.0F) {
+			// (eased out of the walk's own swing)
+			leg.xRot = Mth.lerp(amount, leg.xRot, this.kicked.xRot);
+			leg.yRot = Mth.lerp(amount, leg.yRot, this.kicked.yRot);
+			leg.zRot = Mth.lerp(amount, leg.zRot, this.kicked.zRot);
+		} else {
+			leg.xRot = this.kicked.xRot;
+			leg.yRot = this.kicked.yRot;
+			leg.zRot = this.kicked.zRot;
+		}
+		leg.bend = fold * amount * Mth.DEG_TO_RAD;
+		Vector3f hip = this.scratch.set(leg.x, leg.y, leg.z);
+		this.armRotation.transform(0, KNEE, 0, this.knee[which]).add(hip);
+		this.foot[which].set(0, SOLE - KNEE, 0).rotateX(leg.bend);
+		this.armRotation.transform(this.foot[which]).add(this.knee[which]);
+		this.kick[which].set(this.foot[which]).sub(hip).normalize();
+	}
+
+	/** The whole body turned about the line up through it by {@code angle} (radians) and lifted by {@code rise} pixels. */
+	private void turn(float angle, float rise) {
+		if (angle == 0.0F && rise == 0.0F) {
+			return;
+		}
+		// (with your view: about your eyes, which stand ahead of the body, so it stays where it was in the view)
+		float about = this.ownView ? EYE_Z : 0.0F;
+		for (Part part : new Part[] {this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg}) {
+			this.scratch.set(part.x, part.y - rise, part.z - about).rotateY(angle).add(0, 0, about);
+			part.x = this.scratch.x;
+			part.y = this.scratch.y;
+			part.z = this.scratch.z;
+			if (angle != 0.0F) {
+				this.armRotation.rotationY(angle).rotateZ(part.zRot).rotateY(part.yRot).rotateX(part.xRot);
+				setRotation(part, this.armRotation);
+			}
+		}
+		this.torso.set(new Matrix3f().rotationY(angle).mul(this.torso));
+		for (int i = 0; i < 2; i++) {
+			for (Vector3f at : new Vector3f[] {this.fist[i], this.elbow[i], this.shoulder[i], this.knee[i], this.foot[i]}) {
+				at.sub(0, rise, about).rotateY(angle).add(0, 0, about);
+			}
+			this.along[i].rotateY(angle);
+			this.kick[i].rotateY(angle);
+		}
+	}
+
+	/** Fists only, after {@link #apply}: the leg the next {@link #blade} is asked of, along the line from its hip through its sole. */
+	public void kickWith(boolean off) {
+		int which = off ? 1 : 0;
+		if (this.kicking[which] > 0.0F) {
+			this.grip.set(this.foot[which]);
+			this.blade.rotationTo(NORTH, this.kick[which]);
+		}
+	}
+
+	/** Fists only, after {@link #apply}: the knee of a leg in a kick, leading up and ahead of it. */
+	public void kneeWith(boolean off) {
+		int which = off ? 1 : 0;
+		if (this.kicking[which] > 0.0F) {
+			this.grip.set(this.knee[which]);
+			this.blade.rotationTo(NORTH, this.scratch.set(this.torso.m20, this.torso.m21, this.torso.m22).mul(-1.0F).add(0, -0.35F, 0).normalize());
+		}
+	}
+
+	/** Fists only, after {@link #apply}: both legs in the world, the main side's first, each its hip, knee and sole; null for one that stands. */
+	public Vec3[][] legs(Vec3 feet, float bodyYaw, float scale, int hand) {
+		Vec3[][] legs = new Vec3[2][];
+		for (int i = 0; i < 2; i++) {
+			Part leg = (i == 0) == (hand > 0) ? this.rightLeg : this.leftLeg;
+			legs[i] = this.kicking[i] <= 0.0F ? null : new Vec3[] {world(this.scratch.set(leg.x, leg.y, leg.z), feet, bodyYaw, scale),
+				world(this.knee[i], feet, bodyYaw, scale), world(this.foot[i], feet, bodyYaw, scale)};
+		}
+		return legs;
 	}
 
 	/** Fists only, after {@link #apply}: the hand the next {@link #blade} is asked of, along the line from its shoulder. */
@@ -313,6 +468,35 @@ public final class BodyRig {
 		return arms;
 	}
 
+	/** Fists only, after {@link #apply}: both arms in the world, the main one first, each its shoulder, elbow and fist. */
+	public Vec3[][] arms(Vec3 feet, float bodyYaw, float scale) {
+		Vec3[][] arms = new Vec3[2][];
+		for (int i = 0; i < 2; i++) {
+			arms[i] = new Vec3[] {world(this.shoulder[i], feet, bodyYaw, scale), world(this.elbow[i], feet, bodyYaw, scale), world(this.fist[i], feet, bodyYaw, scale)};
+		}
+		return arms;
+	}
+
+	/** After {@link #apply}: the middle of the torso in the world, and of the head. */
+	public Vec3 torso(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.torso.transform(0, 6, 0, this.scratch).add(this.body.x, this.body.y, this.body.z), feet, bodyYaw, scale);
+	}
+
+	public Vec3 head(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.scratch.set(this.head.x, this.head.y - 4, this.head.z), feet, bodyYaw, scale);
+	}
+
+	/** After {@link #apply}: which ways across, along and through the torso lie in the world. */
+	public Vec3[] torsoAxes(float bodyYaw) {
+		Vec3[] axes = new Vec3[3];
+		for (int i = 0; i < 3; i++) {
+			Vector3f way = this.torso.getColumn(i, this.scratch);
+			way.set(-way.x, -way.y, way.z).rotateY((180.0F - bodyYaw) * Mth.DEG_TO_RAD);
+			axes[i] = new Vec3(way.x, way.y, way.z);
+		}
+		return axes;
+	}
+
 	/** A point of the model's in the world: flipped on x and y, lifted 1.501 blocks and turned, as the renderer does. */
 	private static Vec3 world(Vector3f at, Vec3 feet, float bodyYaw, float scale) {
 		Vector3f p = new Vector3f(-at.x / 16.0F, -(at.y / 16.0F - 1.501F), at.z / 16.0F).mul(PLAYER_SCALE * scale)
@@ -321,6 +505,8 @@ public final class BodyRig {
 	}
 
 	private static final Vector3f NORTH = new Vector3f(0, 0, -1);
+	private static final Quaternionf IDENTITY = new Quaternionf();
+	private final Part kicked = new Part();
 
 	private static void setRotation(Part part, Matrix3f rotation) {
 		float cosYaw = Mth.sqrt(rotation.m12 * rotation.m12 + rotation.m22 * rotation.m22);

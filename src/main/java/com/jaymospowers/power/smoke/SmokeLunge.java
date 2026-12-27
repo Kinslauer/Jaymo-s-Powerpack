@@ -1,6 +1,7 @@
 package com.jaymospowers.power.smoke;
 
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.fight.DashBlow;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 
 /**
  * Power parity 7 (Andy's pick, 2026-12-09), the vapour lunge: while a Smoke user is carried through a dash attack's lunge
- * ({@link DashAttack#lunging}, a quarter of a second), they are half smoke. Every blow and every shot passes through them
+ * ({@link com.jaymospowers.fight.DashBlow#carried}, a quarter of a second), they are half smoke. Every blow and every shot passes through them
  * and they take nothing; smoke trails behind them. A Valor-coated blow still finds the body, as in Vapour Form.
  */
 public final class SmokeLunge {
@@ -23,11 +24,19 @@ public final class SmokeLunge {
 	}
 
 	static void init() {
+		DashBlow.register((player, way, dashed) -> {
+			if (!dashed || !Powers.has(player, SmokePower.INSTANCE) || Powers.silenced(player)) {
+				return false;
+			}
+			DashBlow.carry(player, way, DashBlow.reach(player), 0.0, java.util.Set.of());
+			started(player);
+			return true;
+		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !passes(player, source));
 	}
 
 	/** The lunge started: the body goes half to smoke. */
-	public static void started(ServerPlayer player) {
+	private static void started(ServerPlayer player) {
 		if (!Powers.has(player, SmokePower.INSTANCE) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -39,7 +48,7 @@ public final class SmokeLunge {
 	/** Whether this blow or shot goes through {@code player}, mid-lunge. */
 	private static boolean passes(ServerPlayer player, DamageSource source) {
 		if (source.getEntity() == null && source.getDirectEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-			|| !false || !Powers.has(player, SmokePower.INSTANCE) || com.jaymospowers.core.wounds.ValorSkill.pierces(source)) {
+			|| !DashBlow.carried(player) || !Powers.has(player, SmokePower.INSTANCE) || com.jaymospowers.core.wounds.ValorSkill.pierces(source)) {
 			return false;
 		}
 		ServerLevel level = player.level();

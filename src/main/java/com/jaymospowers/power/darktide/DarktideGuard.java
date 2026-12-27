@@ -28,7 +28,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The guard (right click held: unarmed, a katana or a knife), its parry, the katana's riposte and the blade's reflect.
+ * The guard (the guard key held: unarmed, a katana or a knife), its parry, the katana's riposte and the blade's reflect.
+ * In combat mode the guard itself is the fight core's ({@link com.jaymospowers.fight.Guard}: what the blade or the arms meet
+ * is blocked, or parried as they come up), and this is what the tide makes of it ({@link Art}): Flow pays for a block in
+ * place of stamina, a parry gives Flow, and the katana's riposte is a stroke of the core's own. The shares and the front
+ * below are for a blow with no line to be met on, and for the core's guard switched off.
  * <ul>
  * <li>Blocks {@link #BLOCK_SHARE} of melee and projectile damage from the front {@link #FRONT_DEGREES}° ({@link #STARTER_BLOCK_SHARE}
  * fresh); never falls, fire, magic, explosions or anything from behind. Each blocked hit costs {@link #FLOW_PER_DAMAGE} × its
@@ -82,6 +86,34 @@ public final class DarktideGuard {
 	private DarktideGuard() {
 	}
 
+	/** What the tide makes of the core's guard. */
+	static final class Art implements com.jaymospowers.fight.GuardArt {
+		@Override
+		public boolean met(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Projectile shot, boolean parry, float power) {
+			if (!DarktidePower.has(player) || !DarktideWeapons.canGuard(player)) {
+				return false;
+			}
+			DarktideLive live = DarktidePower.live(player);
+			boolean back = shot != null && blade(player) && reflectable(player, shot);
+			if (parry) {
+				if (player.level().getGameTime() >= live.parryReadyAt) {
+					parry(player, attacker, true);
+				}
+			} else if (!payOrBreak(player, live, back ? REFLECT_FLOW : FLOW_PER_DAMAGE * power, power)) {
+				return true;
+			}
+			if (back) {
+				queueReflection(player, shot);
+			}
+			return true;
+		}
+	}
+
+	/** Whether the core's guard is the one that answers for {@code player} now. */
+	private static boolean core(ServerPlayer player) {
+		return com.jaymospowers.fight.Guard.governs(player);
+	}
+
 	// ---- the guard ----------------------------------------------------------------------------------------------------
 
 	static void setGuard(ServerPlayer player, boolean up) {
@@ -118,7 +150,9 @@ public final class DarktideGuard {
 
 	private static void speed(ServerPlayer player) {
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
+		if (speed != null && core(player)) {
+			speed.removeModifier(GUARD_SPEED_ID); // (the core's guard slows you itself)
+		} else if (speed != null) {
 			double factor = DarktideWeapons.kit(player) == DarktideWeapons.Kit.KATANA ? GUARD_SPEED_KATANA : GUARD_SPEED;
 			speed.addOrUpdateTransientModifier(new AttributeModifier(GUARD_SPEED_ID, factor - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
@@ -177,8 +211,8 @@ public final class DarktideGuard {
 			return -1.0F;
 		}
 		DarktideLive live = DarktidePower.live(player);
-		if (!live.guarding) {
-			return -1.0F;
+		if (!live.guarding || core(player) && com.jaymospowers.fight.Guard.lined(player, source)) {
+			return -1.0F; // (it came round the core's guard)
 		}
 		boolean projectile = source.is(DamageTypeTags.IS_PROJECTILE);
 		Entity direct = source.getDirectEntity();
@@ -198,7 +232,7 @@ public final class DarktideGuard {
 		// a blade turns arrows back at their shooter (those that came through the damage path, like WeaponMod's bullets)
 		if (projectile && direct instanceof Projectile shot && blade(player) && reflectable(player, shot)) {
 			if (parryWindow(player, live, 0)) {
-				parry(player, null);
+				parry(player, null, false);
 			} else if (!payOrBreak(player, live, REFLECT_FLOW, damage)) {
 				return 0.0F;
 			}
@@ -206,7 +240,7 @@ public final class DarktideGuard {
 			return damage;
 		}
 		if (parryWindow(player, live, 0)) {
-			parry(player, melee ? (LivingEntity) direct : null);
+			parry(player, melee ? (LivingEntity) direct : null, false);
 			return damage;
 		}
 		// (guard stances) all of it on the covered line, little on the open one
@@ -242,6 +276,7 @@ public final class DarktideGuard {
 	static void breakGuard(ServerPlayer player) {
 		DarktideLive live = DarktidePower.live(player);
 		drop(player);
+		com.jaymospowers.fight.Guard.broken(player, BREAK_LOCK_TICKS);
 		live.guardLockedUntil = player.level().getGameTime() + BREAK_LOCK_TICKS;
 		DarktideStatus.stun(player, STAGGER_TICKS);
 		DarktideMove.play(player, DarktideMove.STAGGER, DarktideMove.STAGGER_TICKS, 0);
@@ -250,8 +285,8 @@ public final class DarktideGuard {
 		com.jaymospowers.core.Shakes.send(player, 0.8F);
 	}
 
-	/** A parry: nothing taken or spent, Flow gained, the next R empowered; a katana answers. */
-	private static void parry(ServerPlayer player, @Nullable LivingEntity attacker) {
+	/** A parry: nothing taken or spent, Flow gained, the next R empowered; a katana answers. {@code core}: the core's guard made it, and throws the attacker back itself. */
+	private static void parry(ServerPlayer player, @Nullable LivingEntity attacker, boolean core) {
 		DarktideLive live = DarktidePower.live(player);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.parry", 1);
 		ServerLevel level = player.level();
@@ -282,14 +317,20 @@ public final class DarktideGuard {
 		if (katana && Mastery.isUnlocked(player, PowerKey.ABILITY_1)) {
 			if (DarktideStatus.humanoid(attacker)) {
 				DarktideStatus.stun(attacker, RIPOSTE_STUN_TICKS);
-				DarktideStatus.reel(attacker, player.position());
-				riposte(player, attacker);
-			} else {
+				if (!core || !com.jaymospowers.fight.Swing.answer(player, RIPOSTE_DAMAGE, struck -> riposted(player, struck))) {
+					DarktideStatus.reel(attacker, player.position());
+					riposte(player, attacker);
+				}
+			} else if (!core) {
 				shove(player, attacker, PARRY_KNOCKBACK * 1.6);
+				DarktideNet.fx(player, player, new DarktideNet.Fx(DarktideNet.Fx.PARRY, player.getId(), attacker.getId()));
+			} else {
 				DarktideNet.fx(player, player, new DarktideNet.Fx(DarktideNet.Fx.PARRY, player.getId(), attacker.getId()));
 			}
 		} else {
-			shove(player, attacker, PARRY_KNOCKBACK);
+			if (!core) {
+				shove(player, attacker, PARRY_KNOCKBACK);
+			}
 			DarktideNet.fx(player, player, new DarktideNet.Fx(DarktideNet.Fx.PARRY, player.getId(), attacker.getId()));
 		}
 	}
@@ -297,12 +338,18 @@ public final class DarktideGuard {
 	/** The katana's answer: an instant slash from the shoulder across the body, a flash, a streak of darkness, a freeze frame. */
 	private static void riposte(ServerPlayer player, LivingEntity target) {
 		ServerLevel level = player.level();
-		com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.riposte", 1);
 		DarktideMove.play(player, DarktideMove.RIPOSTE, DarktideMove.RIPOSTE_TICKS, 0);
 		player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		float damage = RIPOSTE_DAMAGE + (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		target.damageCooldownTime = 0;
 		target.hurtServer(level, level.damageSources().playerAttack(player), damage);
+		riposted(player, target);
+	}
+
+	/** The riposte has cut {@code target}: the flash, the streak and the freeze frame. */
+	private static void riposted(ServerPlayer player, LivingEntity target) {
+		ServerLevel level = player.level();
+		com.jaymospowers.core.trials.PowerTrials.count(player, "darktide.riposte", 1);
 		DarktideStatus.legHit(player, target);
 		Vec3 mid = target.position().add(0.0, target.getBbHeight() * 0.6, 0.0);
 		MagicFx.blast(level, mid.x, mid.y, mid.z, MagicFx.FLASH_RADIUS, 0xFFFFFF);
@@ -359,11 +406,11 @@ public final class DarktideGuard {
 			return null;
 		}
 		DarktideLive live = DarktidePower.live(player);
-		if (!live.guarding || !blade(player) || !reflectable(player, projectile) || !inFront(player, projectile.position())) {
+		if (!live.guarding || core(player) && !com.jaymospowers.fight.Guard.guards(player) || !blade(player) || !reflectable(player, projectile) || !inFront(player, projectile.position())) {
 			return null;
 		}
 		if (parryWindow(player, live)) {
-			parry(player, null);
+			parry(player, null, false);
 		} else if (!payOrBreak(player, live, REFLECT_FLOW, REFLECT_FLOW)) {
 			return null;
 		}
