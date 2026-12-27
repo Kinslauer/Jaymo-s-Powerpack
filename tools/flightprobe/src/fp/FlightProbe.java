@@ -46,6 +46,7 @@ public final class FlightProbe implements ModInitializer {
 		ServerChunkEvents.CHUNK_LOAD.register((l, c, g) -> { if (g) gen.incrementAndGet(); else load.incrementAndGet(); });
 		ServerChunkEvents.CHUNK_UNLOAD.register((l, c) -> unload.incrementAndGet());
 		ServerEntityEvents.ENTITY_LOAD.register((e, l) -> ents.incrementAndGet());
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.INIT.register((handler, server) -> guard(server, () -> channels(handler)));
 		ServerLifecycleEvents.SERVER_STARTED.register(s -> guard(s, () -> started(s)));
 		ServerTickEvents.START_SERVER_TICK.register(s -> { long n = System.nanoTime(); tickStart = n; if (sampling && lastStart != 0) ticks.add(new long[] {lastStart, n - lastStart, 0}); lastStart = n; guard(s, () -> before(s)); });
 		ServerTickEvents.END_SERVER_TICK.register(s -> guard(s, () -> after(s)));
@@ -70,6 +71,18 @@ public final class FlightProbe implements ModInitializer {
 		next(server);
 		Thread sampler = new Thread(this::sample, "fp-sampler"); sampler.setDaemon(true); sampler.setPriority(Thread.MAX_PRIORITY); sampler.start();
 	}
+	/** Says yes to every channel, as a client with the pack does. */
+	static void channels(ServerGamePacketListenerImpl handler) throws Throwable {
+		Set<net.minecraft.resources.Identifier> ids = new LinkedHashSet<>();
+		Class<?> reg = Class.forName("net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl");
+		for (var f : reg.getDeclaredFields()) {
+			if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != reg) continue;
+			f.setAccessible(true); Object r = f.get(null);
+			for (var g : reg.getDeclaredFields()) { if (!Map.class.isAssignableFrom(g.getType()) || java.lang.reflect.Modifier.isStatic(g.getModifiers())) continue; g.setAccessible(true); for (Object k : ((Map<?, ?>) g.get(r)).keySet()) if (k instanceof net.minecraft.resources.Identifier i) ids.add(i); }
+		}
+		Object addon = Class.forName("net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl").getMethod("getAddon", ServerGamePacketListenerImpl.class).invoke(null, handler);
+		for (Class<?> c = addon.getClass(); c != null; c = c.getSuperclass()) for (var f : c.getDeclaredFields()) if (Collection.class.isAssignableFrom(f.getType()) && f.getName().toLowerCase().contains("channel")) { f.setAccessible(true); @SuppressWarnings("unchecked") Collection<Object> have = (Collection<Object>) f.get(addon); have.addAll(ids); say("channels " + f.getName() + " " + have.size()); }
+	}
 	void next(MinecraftServer server) {
 		leg++;
 		if (leg >= legs.size()) { say("DONE"); player = null; server.halt(false); return; }
@@ -90,7 +103,7 @@ public final class FlightProbe implements ModInitializer {
 	}
 	void after(MinecraftServer server) {
 		if (player == null) return;
-		drain();
+		drain(); if (player == null) return;
 		ServerLevel level = server.overworld();
 		Leg l = legs.get(leg);
 		if (sampling && !ticks.isEmpty()) { /* own work time, filled below */ }
@@ -98,8 +111,8 @@ public final class FlightProbe implements ModInitializer {
 		if (t == 0) {
 			// waits for the view round the start to be there, and for things to calm down
 			settle++;
-			if (settle % 200 == 0) say("settling " + l.name + " " + settle + " view " + view(level)[0] + "% mspt " + server.getAverageTickTimeNanos() / 1000000);
-			if ((view(level)[0] >= 100 && settle > 300) || settle > 3600) { say("start " + l.name + " after " + settle + " ticks, view " + view(level)[0] + "%"); begin(); t = 1; }
+			if (settle % 400 == 0) say("settling " + l.name + " " + settle + " view " + view(level)[0] + "% mspt " + server.getAverageTickTimeNanos() / 1000000);
+			if ((view(level)[0] >= 100 && settle > 300) || settle > Integer.getInteger("fp.settle", 3600)) { say("start " + l.name + " after " + settle + " ticks, view " + view(level)[0] + "%"); begin(); t = 1; }
 			return;
 		}
 		t++;
@@ -115,7 +128,7 @@ public final class FlightProbe implements ModInitializer {
 		return new int[] {have * 100 / n, ahead, level.getChunkSource().getChunkNow(cx, cz) == null ? 0 : 1};
 	}
 	void drain() {
-		for (Object o; (o = channel.readOutbound()) != null; ) one(o);
+		for (Object o; player != null && (o = channel.readOutbound()) != null; ) one(o);
 	}
 	void one(Object o) {
 		if (sampling) packets.merge(o.getClass().getSimpleName(), 1, Integer::sum);
@@ -123,7 +136,7 @@ public final class FlightProbe implements ModInitializer {
 		else if (o instanceof ClientboundChunkBatchFinishedPacket) player.connection.chunkSender.onChunkBatchReceivedByClient(Float.parseFloat(System.getProperty("fp.rate", "20")));
 		else if (o instanceof ClientboundKeepAlivePacket k) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
 		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
-		else if (o instanceof ClientboundDisconnectPacket d) say("KICKED " + d.reason().getString());
+		else if (o instanceof ClientboundDisconnectPacket d) { say("KICKED " + d.reason().getString()); player.level().getServer().halt(false); player = null; }
 	}
 	static final ThreadMXBean TH = ManagementFactory.getThreadMXBean();
 	Map<Long, Long> cpu() { Map<Long, Long> m = new HashMap<>(); for (long id : TH.getAllThreadIds()) m.put(id, TH.getThreadCpuTime(id)); return m; }

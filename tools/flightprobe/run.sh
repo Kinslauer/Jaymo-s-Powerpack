@@ -8,9 +8,12 @@ fly() { # name legs view sim extra
 }
 rep() { for f in fp/$1; do [ -f "$f" ] || continue; echo "----- $f"; python3 -I $P/report.py $f ${2:-1.5} ${3:-tree} $4; done; }
 nproc; free -g | head -2
-fly new "new20,1.0,1200,0,0,1" 12 8
-grep -a -iE "c2me.*(thread|parallel)|Can't keep up|\[stall\]" run-new.log | head -20
+logs() { grep -a -E "Can't keep up|\[functions\]|Executor Parallelism|Paused Chunky|Country ?Roads" run-$1.log | cut -c1-400 | head -${2:-25}; grep -a -A40 "\[stall\]" run-$1.log | cut -c1-200 | head -${3:-90}; }
+T=2100 fly new "new20,1.0,1200,0,0,1" 12 8 "-Dfp.settle=14000"
+logs new
 fly saved "saved48,2.4,440,0,0,1" 12 8
+logs saved
+du -sh world
 ls config | head -400 | tr '\n' ' '; echo; echo "== c2me"; cat config/c2me.toml | grep -v "^\s*#" | grep -v "^$" | head -200
 rep "new-new20-server.txt" 1.5; rep "new-new20-server.txt" 1 flat 60
 rep "saved-saved48-server.txt" 1.5; rep "saved-saved48-server.txt" 1 flat 60

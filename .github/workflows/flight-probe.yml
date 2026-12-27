@@ -9,7 +9,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,6 +20,11 @@ jobs:
           java-version: '25'
       - name: Set up the server
         run: bash tools/flightprobe/setup.sh
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/server/world
+          key: fp-world-${{ github.run_id }}
+          restore-keys: fp-world-none
       - name: Fly
         run: bash tools/flightprobe/run.sh
       - uses: actions/upload-artifact@v4
