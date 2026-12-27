@@ -564,6 +564,7 @@ public final class GravityPower implements Power {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STATES.clear();
 			WELLS.clear();
+			GravityPacking.clear();
 			PINNED.clear();
 			KNEELING.clear();
 			GravityShockwave.clear();
@@ -2109,6 +2110,7 @@ public final class GravityPower implements Power {
 		}
 		Vec3 at = aimPoint(player, SINGULARITY_RANGE).add(0.0, 1.0, 0.0);
 		WELLS.add(new Well(player.level().dimension(), at, player.getUUID(), player.level().getGameTime() + SINGULARITY_TICKS, true));
+		GravityPacking.open(player, at);
 		com.jaymospowers.core.Lens.open(player.level(), at, SINGULARITY_LENS, SINGULARITY_TICKS);
 		// (0.16.24) over the shoulder, pushing in on it
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PUSH_IN, SINGULARITY_FILM_TICKS, at, null, 0.0);
@@ -2495,7 +2497,7 @@ public final class GravityPower implements Power {
 		boolean hit = left % SINGULARITY_HIT_EVERY == 0;
 		for (Entity e : level.getEntities((Entity)null, area, e -> e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand)
 			&& (owner == null || e != owner) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
-			&& !(e instanceof com.jaymospowers.core.BlockCluster cluster && cluster.lingering()))) {
+			&& !(e instanceof com.jaymospowers.core.BlockCluster cluster && (cluster.lingering() || cluster.scripted())))) {
 			Vec3 to = at.subtract(e.getBoundingBox().getCenter());
 			double d = to.length();
 			if (d > radius || d < 0.05) {
@@ -2516,6 +2518,8 @@ public final class GravityPower implements Power {
 				}
 			}
 		}
+		// the ground comes loose and packs round it
+		GravityPacking.tick(level, well.owner(), at, owner, left);
 		level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y, at.z, 6, 0.3, 0.3, 0.3, 0.02);
 		level.sendParticles(MagicFx.VOID, at.x, at.y, at.z, 16, radius * 0.3, radius * 0.3, radius * 0.3, -1.0);
 		if (left % 20 == 0) {
@@ -2559,13 +2563,15 @@ public final class GravityPower implements Power {
 	/** The Singularity's end: it snaps open and throws everything out. */
 	private static void burst(ServerLevel level, Well well, @Nullable ServerPlayer owner) {
 		Vec3 at = well.at();
+		// the shell it packed shatters, and hurts the more for it
+		float packed = GravityPacking.harm(level, well.owner(), at);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(AbilityPower.size(owner, SINGULARITY_CORE) + 1.0),
 			e -> e.isAlive() && !e.isSpectator() && e != owner && !(e instanceof ArmorStand))) {
 			Vec3 away = living.getBoundingBox().getCenter().subtract(at);
 			double d = Math.max(0.3, away.length());
 			living.damageCooldownTime = 0;
 			DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
-			living.hurtServer(level, source, SINGULARITY_BURST);
+			living.hurtServer(level, source, SINGULARITY_BURST + packed);
 			living.setDeltaMovement(away.scale(1.3 / d).add(0.0, 0.5, 0.0));
 			living.needsSync = true;
 			living.syncVelocity = true;
