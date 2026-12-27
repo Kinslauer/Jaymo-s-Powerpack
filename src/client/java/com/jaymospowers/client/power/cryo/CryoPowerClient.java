@@ -55,6 +55,7 @@ public final class CryoPowerClient implements PowerClient {
 		ClientTickEvents.START_CLIENT_TICK.register(CryoPowerClient::input);
 		CryoLaneClient.init();
 		CryoBlizzardClient.init();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(CryoStillwinterRenderer::render);
 		ClientTickEvents.END_CLIENT_TICK.register(CryoPose::tick);
 	}
 

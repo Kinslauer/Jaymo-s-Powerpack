@@ -74,6 +74,8 @@ public final class ZFighterPowerClient implements PowerClient {
 
 	public static void init() {
 		PowerClients.register(ZFighterPower.ID, INSTANCE);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(EightfoldGateRenderer::render);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ZFighterTwinSunsRenderer::render);
 		// (0.18.48) the Divine-born's Flying Sword, drawn as its item
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.power.zfighter.divine.DivineEntities.FLYING_SWORD,
 			FlyingSwordRenderer::new);

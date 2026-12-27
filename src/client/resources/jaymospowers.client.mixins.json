@@ -150,6 +150,7 @@
 		"DownedOrbitCameraMixin",
 		"OutColdTwitchKeysMixin",
 		"LimboSelfHiddenMixin",
+		"EarthDrillHiddenMixin",
 		"LimbKeysMixin",
 		"CarryCameraMixin",
 		"CarriedEyesHudMixin",

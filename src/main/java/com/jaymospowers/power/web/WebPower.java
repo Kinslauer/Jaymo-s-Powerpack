@@ -359,6 +359,7 @@ public final class WebPower implements Power {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			WebTendrils.releaseAll(handler.player, false);
 			WebTendrils.forget(handler.player);
+			com.jaymospowers.core.CutStorm.lost(handler.player);
 			WebWhip.forget(handler.player);
 			WebSlam.forget(handler.player);
 			WebBrute.forget(handler.player);
@@ -503,6 +504,7 @@ public final class WebPower implements Power {
 	@Override
 	public void onDowned(ServerPlayer player) {
 		WebBruteArts.forget(player);
+		com.jaymospowers.core.CutStorm.lost(player);
 		// the lines and ropes are let go, the wings fold, whatever the tendrils hold is dropped (the symbiote acts on its own)
 		player.removeAttached(LINE);
 		player.removeAttached(ROPE);
@@ -515,6 +517,7 @@ public final class WebPower implements Power {
 	@Override
 	public void onLost(ServerPlayer player) {
 		WebBruteArts.forget(player);
+		com.jaymospowers.core.CutStorm.lost(player);
 		AttributeInstance gravity = player.getAttribute(Attributes.GRAVITY);
 		if (gravity != null) {
 			gravity.removeModifier(FLOAT_ID);
@@ -578,7 +581,9 @@ public final class WebPower implements Power {
 	 */
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
-		if (WebSymbioteBody.onUltimate(player, down)) {
+		// (its last cut comes before meat in the hand; bringing it out comes after)
+		if (player.hasAttached(com.jaymospowers.core.CutStorm.STORM) && WebRedHarvest.key(player, down)
+			|| WebSymbioteBody.onUltimate(player, down) || WebRedHarvest.key(player, down)) {
 			return;
 		}
 		if (down && mastered(player) && !player.isShiftKeyDown() && player.getLastClientInput().backward()) {
@@ -706,6 +711,7 @@ public final class WebPower implements Power {
 			ensurePassive(player);
 			WebStrength.physique(player);
 		}
+		com.jaymospowers.core.CutStorm.tick(player, WebRedHarvest.MOVE);
 		State state = player.getAttached(STATE);
 		swingTrial(player, state);
 		WebSymbiote.tick(player);
