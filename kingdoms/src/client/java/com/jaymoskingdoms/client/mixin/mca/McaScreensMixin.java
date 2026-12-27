@@ -54,7 +54,10 @@ abstract class McaScreensMixin {
 
 	/** (0.7.454) Interact's Ask the Way, the page it opens, and the places on it ({@code Directions.Place}). */
 	private static final String WAY = "gui.button.way", WAY_PAGE = "way";
-	private static final String[] PLACES = {"healer", "butcher", "smith", "tailor", "tavern", "stables", "ruler", "changer", "emeralds", "news", "well", "spring", "home"};
+	private static final String[] PLACES = {"healer", "butcher", "smith", "tavern", "stables", "ruler", "changer", "emeralds", "news", "well", "spring", "home"};
+	/** The Shops page Ask the Way opens (Andy's storefronts, 2026-12-27), and what's on it. */
+	private static final String SHOPS = "gui.button.way.shops", SHOPS_PAGE = "way_shops";
+	private static final String[] SHOP_PLACES = {"general", "bakery", "tailor", "apothecary", "arms", "pawn", "books", "jewels"};
 	/** The Interact row Ask the Way goes on: under MCA's own (gift ... professions on row 8). */
 	private static final int WAY_ROW = 8;
 	/** MCA's Follow Me, Stay Here and Go About Your Day, which Orders replaces; the row Orders goes on; the last row of MCA's own that stays put. */
@@ -158,12 +161,20 @@ abstract class McaScreensMixin {
 		}
 		all.addAll(Arrays.asList(Resources.GSON.fromJson(acts.append("]").toString(), MCAButton[].class)));
 		this.buttons.put("interact", all.toArray(MCAButton[]::new));
+		this.buttons.put(WAY_PAGE, jaymoskingdoms$places(",{\"identifier\":\"" + SHOPS + "\",\"x\":-90,\"y\":10,\"row\":0"
+			+ ",\"width\":80,\"height\":20,\"notifyServer\":false,\"targetServer\":false,\"constraints\":\"\"}", 1, PLACES));
+		this.buttons.put(SHOPS_PAGE, jaymoskingdoms$places("", 0, SHOP_PLACES));
+	}
+
+	/** A page of places to ask the way to: a back arrow, {@code first}, and a row for each of {@code places} from {@code row}. */
+	private static MCAButton[] jaymoskingdoms$places(String first, int row, String[] places) {
 		StringBuilder json = new StringBuilder("[{\"identifier\":\"gui.button.backarrow\",\"x\":-113,\"y\":10,\"row\":0,\"width\":20,\"height\":20,"
 			+ "\"notifyServer\":false,\"targetServer\":false,\"constraints\":\"\"}");
-		for (int i = 0; i < PLACES.length; i++) {
-			json.append(",{\"identifier\":\"").append(WAY).append('.').append(PLACES[i]).append("\",\"x\":-90,\"y\":10,\"row\":").append(i)
+		json.append(first);
+		for (int i = 0; i < places.length; i++) {
+			json.append(",{\"identifier\":\"").append(WAY).append('.').append(places[i]).append("\",\"x\":-90,\"y\":10,\"row\":").append(row + i)
 				.append(",\"width\":80,\"height\":20,\"notifyServer\":true,\"targetServer\":false,\"constraints\":\"\"}");
 		}
-		this.buttons.put(WAY_PAGE, Resources.GSON.fromJson(json.append("]").toString(), MCAButton[].class));
+		return Resources.GSON.fromJson(json.append("]").toString(), MCAButton[].class);
 	}
 }

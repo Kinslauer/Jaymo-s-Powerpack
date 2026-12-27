@@ -63,6 +63,9 @@ import org.jspecify.annotations.Nullable;
  * and sets the goods out; at closing time the same the other way round, the lock last. Nobody else locks or unlocks it.
  * The three things on the counter are for sale, and one that sells out goes off it ({@link StoreStock}).
  *
+ * <p>Knock on a shut one ({@link Knocking}) and a keeper who likes you ({@link Knocking#LIKE_HEARTS} hearts) gets up, comes
+ * over and opens it for you a while ({@link #LATE_FOR}), {@link #LATE_DEARER} dearer; anyone else is told when it opens.
+ *
  * <p>It shuts early for a raid, a storm or a festival, or when its keeper is hurt. A dead keeper's shop is shut up, and
  * somebody else takes it over after {@link #MOURNED} days. A shop opens or shuts only what the town built: any part of the
  * front a player put there is left as it is.
@@ -80,6 +83,10 @@ public final class Storefronts {
 	private static final int LEAVING = 300;
 	/** Days a dead keeper's shop stands shut. */
 	private static final int MOURNED = 3;
+	/** How long a shop opened late for someone stays open, how much more things cost then, and how far off its keeper may be to hear of it. */
+	private static final int LATE_FOR = 2400;
+	private static final float LATE_DEARER = 0.25F;
+	private static final double LATE_FROM = 96.0;
 	private static final int LINES = 3;
 	private static final double SPEECH = 12.0;
 	private static final String GOODS_TAG = "jaymoskingdoms.storefront_goods";
@@ -106,6 +113,8 @@ public final class Storefronts {
 		Doing doing = Doing.NOTHING;
 		int step;
 		long since, rest, warned;
+		/** Opened after hours for someone until this (game time; 0: not). */
+		long late;
 		boolean dressed, askedToLeave;
 		@Nullable UUID keeper;
 		final List<Display.ItemDisplay> goods = new ArrayList<>();
@@ -265,6 +274,7 @@ public final class Storefronts {
 			if (v != null) {
 				BUSY.remove(v.getUUID());
 			}
+			shop.late = 0L;
 			if (open && (v == null || !kind.hours(Royals.timeOfDay(level)))) {
 				shutUp(level, f, kind, shop);
 			} else if (!open) {
@@ -273,7 +283,10 @@ public final class Storefronts {
 			return;
 		}
 		String early = early(level, f);
-		boolean hours = kind.hours(Royals.timeOfDay(level)) && early == null;
+		if (shop.late != 0L && (now >= shop.late && !v.isTrading() || early != null)) {
+			shop.late = 0L;
+		}
+		boolean hours = (kind.hours(Royals.timeOfDay(level)) || shop.late != 0L) && early == null;
 		if (shop.doing == Doing.NOTHING) {
 			if (hours && !open) {
 				if (now >= shop.rest && fit(v)) {
@@ -384,7 +397,12 @@ public final class Storefronts {
 		StoreStock.fill(level, f, kind, v);
 		setOut(level, shop, v);
 		use(level, v, at.counter().getFirst(), SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F);
-		say(level, v, "open");
+		if (shop.late != 0L) {
+			shop.late = now + LATE_FOR;
+			say(level, v, "late");
+		} else {
+			say(level, v, "open");
+		}
 		shop.doing = Doing.NOTHING;
 		shop.askedToLeave = false;
 	}
@@ -580,6 +598,82 @@ public final class Storefronts {
 		shop.goods.forEach(Display.ItemDisplay::discard);
 		shop.goods.clear();
 		shop.out = List.of();
+	}
+
+	// ---- a knock after hours ------------------------------------------------------------------------------------------
+
+	/** {@code pos} is a storefront's shutter. */
+	static boolean shutters(BlockPos pos) {
+		return SHOPS.values().stream().anyMatch(s -> s.front.shutters().contains(pos));
+	}
+
+	/** {@code v} is up to open their shop after hours for someone, or keeping it open for them. */
+	public static boolean late(Villager v) {
+		Shop shop = BUSY.get(v.getUUID());
+		return shop != null && shop.late != 0L;
+	}
+
+	/**
+	 * (from {@link Knocking}) {@code player} knocks at {@code door}. True when it's a storefront's and somebody answers for it:
+	 * a keeper who likes them comes and opens up, any other calls down when it opens.
+	 */
+	static boolean knocked(ServerLevel level, ServerPlayer player, BlockPos door) {
+		for (Map.Entry<BlockPos, Shop> e : SHOPS.entrySet()) {
+			Shop shop = e.getValue();
+			if (!shop.front.door().equals(door) && !shop.front.door().equals(door.below()) && !shop.front.shutters().contains(door)) {
+				continue;
+			}
+			if (shop.keeper == null || !(level.getEntity(shop.keeper) instanceof Villager v) || !v.isAlive() || Downed.isDowned(v)
+				|| !v.blockPosition().closerThan(door, LATE_FROM)) {
+				return false;
+			}
+			StoreKind kind = kind(v);
+			Faction f = Quests.settlement(level, v);
+			if (kind == null || f == null) {
+				return false;
+			}
+			if (open(level, shop.front)) {
+				say(level, v, "come_in");
+				return true;
+			}
+			if (shop.doing == Doing.OPENING) {
+				return true;
+			}
+			long now = level.getGameTime();
+			String early = early(level, f);
+			if (early == null && (kind.hours(Royals.timeOfDay(level)) || McaCompat.heartsOf(v, player) >= Knocking.LIKE_HEARTS)) {
+				if (v.isSleeping()) {
+					v.stopSleeping();
+				}
+				shop.late = kind.hours(Royals.timeOfDay(level)) ? 0L : now + LATE_FOR;
+				shop.rest = 0L;
+				begin(shop, v, Doing.OPENING, now);
+				call(player, Component.translatable("storefront.jaymoskingdoms.knock.coming." + level.getRandom().nextInt(LINES)));
+			} else if (early != null) {
+				call(player, Component.translatable("storefront.jaymoskingdoms.knock." + early));
+			} else {
+				call(player, Component.translatable("storefront.jaymoskingdoms.knock.away." + level.getRandom().nextInt(LINES), clock(kind.opens)));
+			}
+			return true;
+		}
+		return false;
+	}
+
+	/** Called down from a window, or through the door. */
+	private static void call(ServerPlayer player, Component words) {
+		player.sendOverlayMessage(Component.translatable("storefront.jaymoskingdoms.knock.voice", words));
+	}
+
+	/** (VillagerPriceMixin, before the prices are set in coin) it's a bit dearer after hours. */
+	public static void latePrices(Villager v) {
+		if (!late(v)) {
+			return;
+		}
+		for (net.minecraft.world.item.trading.MerchantOffer o : v.getOffers()) {
+			if (o.getXp() == StoreStock.SHELF || o.getXp() == StoreStock.USED) {
+				o.addToSpecialPriceDiff(Math.max(1, Math.round(o.getBaseCostA().getCount() * LATE_DEARER)));
+			}
+		}
 	}
 
 	// ---- buying there -------------------------------------------------------------------------------------------------

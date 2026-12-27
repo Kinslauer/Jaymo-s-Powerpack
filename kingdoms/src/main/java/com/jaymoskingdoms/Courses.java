@@ -286,6 +286,10 @@ public final class Courses {
 			|| Downed.isDowned(v)) {
 			return false;
 		}
+		if (Storefronts.late(v)) {
+			// (up out of bed to open the shop for a friend)
+			return true;
+		}
 		Optional<Activity> now = v.getBrain().getActiveNonCoreActivity();
 		if (now.isEmpty() || now.get() != Activity.IDLE && now.get() != Activity.PLAY && now.get() != Activity.WORK && now.get() != Activity.MEET) {
 			return false;
