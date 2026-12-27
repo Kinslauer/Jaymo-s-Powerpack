@@ -65,6 +65,7 @@ final class ChronoBlitz {
 			return;
 		}
 		target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		ChronoRush.show(player, target, ChronoRush.Action.DISARM);
 		ItemEntity item = target.spawnAtLocation(level, held, target.getBbHeight() * 0.5F);
 		if (item != null) {
 			item.setPickUpDelay(DROP_PICKUP_DELAY);

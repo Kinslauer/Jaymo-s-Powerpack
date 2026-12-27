@@ -19986,3 +19986,86 @@ Andy's pick: big schools show as dark patches moving under the water.
 - About one raid every six minutes somewhere, half of them where you are if anybody's near enough to come.
 - Op tests, standing by a hold: `/wroth raid`, `/wroth raid monsters`. `WrothRaids`.
 - Built and tried on a test server; not played.
+
+## 0.39.19 (2026-12-26): Chrono outruns the camera (#4259)
+
+In first person, your own model runs ahead during Overclock, brings a snatched weapon back, alternates punches, circles a dash target and follows through on Time Flow lunges and kicks. ChronoRush carries the server's target and action. ChronoRushClient draws at most one extra body and spaces movement bursts farther apart in low-end mode. Damage, reach and inventory rules stay the same.
+
+ChronoWormholeArt takes you through twisting blue folds towards an amber exit. Once your echo is slain, sprint flat out in top gear for seven seconds without a local mark. A compass in your off hand in the Overworld opens a red passage to the Wroth for you alone. Run again there without a mark to return to the spot you left. Sneak and mark the same block twice to set and clear a mark. The usual Future and marked trips still take nearby sprinters.
+
+ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back across a reconnect or a death there, separately from native status. The way back leads to dry ground, and a visitor who loses Chronokinesis there is taken home. A bed in the Wroth stops being a visitor's spawn once they leave. Clearing a mark closes its wormhole on touch. In-game appearance, timing, low-end performance and multiplayer travel still need a playtest.
+
+## 0.39.20 (2026-12-26): the Solmeri's charged punch (#4260)
+
+- **Hold Sonic Punch's key** (Andy's picks): the arm draws back, and lets go as a charged punch. A tap is still the quick Sonic Punch, and practising either makes both stronger. It works outside combat mode too.
+- **Three ways to throw it**, by how you stand as you let go: standing, straight through them; in the air, over the top and down into the ground; crouched, up off their feet for a blow in the air. Each has its own wind-up, on everyone and in first person.
+- **Half drawn** it is as hard as Sonic Punch (9.5 hearts fully practised), **full** (a second and a half) twice that: it glows violet, no raised guard stops it (a parry or a dodge does), the shockwave goes behind it, and it holds for a beat with the fist in them on black and white (the Flashes setting) before they go, limp and through walls.
+- Half walking speed with the arm back; one blow of three hearts or more knocks it loose.
+- Someone thrown limp now slams into and through walls as one thrown upright does (`ZFighterImpact.flungLimp`).
+- `mortal.gravitas.ChargedPunch`, `fight.VioletBlow`, `client.fight.ChargedPunchPose`, `tools/gen_charged_punch.py` (motions of our own; nothing from any other mod). Reason only.
+- Game tests: a tap, half, full and its beat, the rising one, knocked loose. Built; not played.
+
+## 0.39.21 (2026-12-26): the Seacarver, and the Solmeri throw charged punches too (#4261)
+
+- **The Seacarver** (Andy's picks): once the gold covers the whole arm, keep holding a full charged punch. Your feet lock and the air drags everyone ahead to your fist; about three and a half seconds in, letting go tears a trench straight through them, 12 long and 3 wide, in strips over half a second. 30 hearts to everyone in it, fully practised (a player at full health is knocked down, not killed), and ten seconds before the next.
+- The ground it takes drops nothing and grows back like the other big moves' (`terrain_return`). Chests and anything else that holds something stay, protected land stays, and one of the Solmeri's breaks nothing with mob griefing off.
+- **Solmeri warriors and their ruler throw charged punches at you** (a Farwatch champion of theirs too): the arm goes back in plain sight under a violet star, a second and a half before it can go. Step out of its way, parry it, or hit them hard enough to knock it loose. Now and then the ruler goes on to the Seacarver.
+- `mortal.gravitas.ChargedPunch`. Reason only.
+- Game test: the trench, the drag before it, a chest in its way. Built; not played.
+
+## 0.39.22 (2026-12-27): the Solmeri go after whoever they send flying (#4262)
+
+- **Attack while someone you threw is still in the air** (Andy's picks) and you shoot after them for another blow, up to three times: the first two knock them on ahead, the third drives them into the ground. Whatever threw them counts: a charged punch, Sonic Punch, a chase's own blow, a throw out of your arms.
+- Closer than three and a half blocks attack is still attack. You don't take the fall after one. Each blow is as strong as your Sonic Punch is practised, and practises it.
+- `mortal.gravitas.Pursuit`, `client.PursuitClient`. For players of the blood; the Solmeri themselves already rush after who they throw. Reason only. Built; not played.
+
+## 0.39.23 (2026-12-27): the Solmeri tear up boulders, and Thunderclap sends shots back (#4263)
+
+- **Tear up a boulder** (Andy's picks): Grab and Carry's key with nobody in reach, looking at the ground close by, rips about eight blocks out of it and holds them overhead; the key again throws them where you look. It hurts the same whatever it's made of, as much as Grab is practised, and breaks on what stops it. Both hands are full while you hold one, so of the other moves only Dash and Super Speed go.
+- **Thunderclap throws things back**: arrows, javelins, rocks and boulders flying in through its wave turn round and go for whoever sent them.
+- `mortal.gravitas.Boulders`, `Hands`, `client.fight.HandsPose`. Chests, protected land and blocks too hard for you stay put. Reason only.
+- Built; not played.
+
+## 0.39.24 (2026-12-27): the Solmeri take their foes by the neck (#4264)
+
+- **Grab and Carry on somebody you're fighting** (Andy's picks) takes them by the throat in one hand and holds them out, feet off the ground. In combat mode that's anyone not on your side; out of it, only what's hostile or after you. Friends, pets, animals and the downed are still taken up in both arms.
+- With them in your hand: **attack** punches them with the other, **the key again** throws them where you look and through walls, **flying low** drags them along the ground, and **diving** puts them under you and drives them in where you land, harder the faster you came down.
+- A player tears loose after four seconds, anyone else after ten; a hard blow on you ends it. While you hold somebody only Dash and Super Speed go of your other moves.
+- `mortal.gravitas.NeckGrab`, `client.PursuitClient`, `client.fight.HandsPose`. Reason only. Built; not played.
+
+## 0.39.25 (2026-12-27): training pays off in your sleep (#4265)
+
+- Andy's note on the Solmeri picks: "every training method should only give gains while you sleep". **Practice, shadowboxing, meditating, drills and training weights** now fill up what you've learned that day, and it comes all at once when you wake from a night's sleep. A night on the floor by a fire brings half and keeps the rest; one away from a fire brings nothing and loses nothing.
+- It goes for every power's practice points, a Z Fighter's Training Points, trained stats and form mastery, and the Solmeri's moves (both learning the next one and making each stronger).
+- **There is a day's worth at the most**: past it a line tells you that today can teach you no more. A Solmeri move grows by up to 25 landings a night, so full strength takes four nights at the least. The Time Chamber's day holds twice as much.
+- Time spent with a power, levels, quests, gifts and the gold's climb by won fights are no training and come as before.
+- `core.Rested`. Reason only. Built; not played.
+
+## 0.39.26 (2026-12-27): a Solmeri's next move wakes in a fight, and practice ends in something more (#4267)
+
+- **Waking** (Andy's picks): a move is earned as before, then waits for a moment in a fight that asks for it: Dash when somebody gets away, Thunderclap when you're surrounded, Lethal Chop with two of them on you. The world goes quiet but for a heartbeat and the move's key shows by your crosshair for three and a half seconds. Press it and the move goes, yours from then on. Miss it and another moment comes a minute later at the soonest. Nothing is said in chat; the Gravitas page says what it waits for.
+- **One thing more at full practice**, shown on each move's tip: the charged punch winds up a third faster, a Dash that hits is ready again at once, a neck hold lasts half as long again, the Barrage ends on a punch that sends them flying, Lethal Chop cuts behind you too, Super Speed runs over water, Thunderclap's wave runs out behind you too, and Sky Breaker builds twice as fast.
+- The Gravitas page also says how much of a move's practice is waiting for your sleep.
+- In first person the boulder, the neck grab and being held by the neck move your arms, and the charged punch's arm no longer shows its cut end.
+- `mortal.gravitas.Waking`, `GravitasKit.perfected`, `client.WakingClient`. Reason only. Built; not played.
+
+## 0.39.27 (2026-12-27): broken bones mend tougher (#4269)
+
+- Andy's Solmeri picks: "Each time one breaks and heals it's harder to break again, up to five times". An arm, leg or wing that breaks and heals now takes **a tenth more to break** each time, up to half again as much after five. The line that says it has healed says so.
+- It goes for everyone with bones, not only the Solmeri. A sprained foot learns nothing, and a limb that comes off and grows back starts again.
+- `core.wounds.ToughBones`. Reason only. Built; not played.
+
+## 0.39.28 (2026-12-27): a page that says what you can do (#4270)
+
+- Andy's Solmeri picks: the leveling window has a tab for **your body**. **What you can do** gives the hardest block you break, the heaviest thing you lift, what you carry before it slows you, and what you outrun on foot and in the air, each with what comes next.
+- **Bones** shows how often each arm and leg has mended and how much harder to break it is. **Tonight's sleep** shows everything you've practised today and how near it is to a day's worth.
+- It is there for anyone with gold in their arms, a power, a mended bone or training to sleep on. The button opens your wounds.
+- `client.level.BodyPage`, `mortal.gravitas.Feats`. Reason only. Built; not played.
+
+## 0.39.29 (2026-12-27): the warrior who tests you remembers you (#4271)
+
+- Andy's Solmeri picks: "The same warrior comes back stronger each time and talks about your last fight". The one who comes out of the sky about every twenty days to try your golden arms is now **the same person every time**: same name, same face.
+- They open with **how it went last time**: whether you won, lost, ran from the ground, had help, said no or never answered. After four fights they start keeping count out loud.
+- **Every fight makes them harder**: a full step when you beat them, half a step when they beat you, up to ten steps (80% more health, 60% harder blows and moves, a little armour). Saying no makes them no harder.
+- If they are ever killed, whoever comes next never met you.
+- `SolmereTesters.Rival`, `Solmeri.harden`. Operators: `/solmere tester` brings them now. Reason only. Built; not played.

@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The wormhole on this side ({@link ChronoWormhole}): the holes the server has torn open near you, drawn by
@@ -33,7 +34,7 @@ public final class ChronoWormholeClient {
 	/** Ticks a hole takes to tear open and to close. */
 	static final float OPEN_TICKS = 8.0F;
 
-	private record Hole(Vec3 at, Vec3 dir, long from, long until) {
+	private record Hole(Vec3 at, Vec3 dir, long from, long until, boolean wroth) {
 	}
 
 	private static final Int2ObjectMap<Hole> HOLES = new Int2ObjectOpenHashMap<>();
@@ -49,7 +50,7 @@ public final class ChronoWormholeClient {
 			if (level == null || payload.life() <= 0) {
 				HOLES.remove(payload.owner());
 			} else {
-				HOLES.put(payload.owner(), new Hole(payload.at(), payload.dir(), level.getGameTime(), level.getGameTime() + payload.life()));
+				HOLES.put(payload.owner(), new Hole(payload.at(), payload.dir(), level.getGameTime(), level.getGameTime() + payload.life(), payload.wroth()));
 			}
 		}));
 		LevelRenderEvents.COLLECT_SUBMITS.register(ChronoWormholeClient::render);
@@ -59,9 +60,9 @@ public final class ChronoWormholeClient {
 	}
 
 	/** You marked a place (where you stand): the server is told, so a wormhole can put you there. */
-	static void marked(BlockPos pos) {
+	static void marked(@Nullable BlockPos pos) {
 		if (ClientPlayNetworking.canSend(ChronoWormhole.Mark.TYPE)) {
-			ClientPlayNetworking.send(new ChronoWormhole.Mark(true, pos));
+			ClientPlayNetworking.send(new ChronoWormhole.Mark(pos != null, pos == null ? BlockPos.ZERO : pos));
 		}
 	}
 
@@ -99,7 +100,7 @@ public final class ChronoWormholeClient {
 		PoseStack poseStack = context.poseStack();
 		for (Hole hole : HOLES.values()) {
 			float open = Mth.clamp(Math.min((now - hole.from()) / OPEN_TICKS, (hole.until() - now) / OPEN_TICKS), 0.0F, 1.0F);
-			ChronoWormholeArt.drawHole(collector, poseStack, hole.at().subtract(camera), hole.dir(), now, open);
+			ChronoWormholeArt.drawHole(collector, poseStack, hole.at().subtract(camera), hole.dir(), now, open, hole.wroth());
 		}
 	}
 }

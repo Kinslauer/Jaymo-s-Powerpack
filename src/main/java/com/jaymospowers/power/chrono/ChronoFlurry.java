@@ -164,6 +164,7 @@ public final class ChronoFlurry {
 		ServerLevel level = player.level();
 		LivingEntity target = lands ? target(player) : null;
 		if (target != null) {
+			ChronoRush.show(player, target, ChronoRush.Action.WEAPON);
 			target.damageCooldownTime = 0;
 			((com.jaymospowers.power.chrono.mixin.ChronoAttackStrengthAccessor) player).jaymospowers$setAttackStrengthTicker(1000);
 			landing = true;
@@ -197,6 +198,7 @@ public final class ChronoFlurry {
 		LivingEntity target = target(player);
 		boolean landed = target != null && strike(player, target, jabDamage(player, n));
 		if (landed) {
+			ChronoRush.show(player, target, side > 0 ? ChronoRush.Action.RIGHT : ChronoRush.Action.LEFT);
 			Vec3 at = target.getBoundingBox().getCenter();
 			// held in the moment: the jabs pin them where they stand
 			target.setDeltaMovement(target.getDeltaMovement().scale(0.2));
@@ -213,6 +215,7 @@ public final class ChronoFlurry {
 		LivingEntity target = target(player);
 		boolean landed = target != null && strike(player, target, jabDamage(player, JABS - 1) * FINISH_MULTIPLIER);
 		if (landed) {
+			ChronoRush.show(player, target, ChronoRush.Action.UPPERCUT);
 			Vec3 to = target.position().subtract(player.position()).horizontal();
 			Vec3 away = to.lengthSqr() < 1.0E-4 ? player.getLookAngle().horizontal().normalize() : to.normalize();
 			target.setDeltaMovement(away.scale(FINISH_PUSH).add(0.0, FINISH_LIFT, 0.0));

@@ -297,6 +297,9 @@ public final class Landing {
 		fighters.forEach(Entity::discard);
 		Vec3 at = out(server);
 		for (ServerPlayer player : List.copyOf(level.players())) {
+			if (!stays(player)) {
+				Wroth.forgetBed(player);
+			}
 			// (whoever's from the Wroth stays there; whoever came by the Patrol's lift is taken back by it)
 			if (!stays(player) && !Lifts.back(player) && !com.jaymospowers.power.zfighter.ZFighterPodTrip.thrownOff(player)) {
 				LostWorlds.adrift(server, player, at);
