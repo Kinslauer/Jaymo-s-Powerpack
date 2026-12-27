@@ -80,7 +80,7 @@ public final class PangaeaSource {
 			this.fluid = Blocks.AIR.defaultBlockState();
 		}
 		// (the Aether has no sea to go by: its islands come down to hang low over the ground)
-		this.rise = up + (world == World.AETHER ? sea + 12 : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
+		this.rise = up + (world == World.AETHER ? sea - 26 : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
 	}
 
 	/** Whether its hollows have water or lava in them. */
@@ -165,7 +165,8 @@ public final class PangaeaSource {
 				for (int j = -1; j <= 1; j++) {
 					int y = generator.getBaseHeight(hx + at[0] * 16 + i * 280, hz + at[1] * 16 + j * 280, Heightmap.Types.OCEAN_FLOOR_WG,
 						this.ground.heights(), this.ground.randomState());
-					land += !this.wet() || y > sea ? 1 : 0;
+					// (the Wroth's seas have gone, and left their beds: it's no better to be standing on one)
+					land += !this.wet() && this.world != World.WROTH || y > sea ? 1 : 0;
 				}
 			}
 			double worth = Math.min(land, 8);
