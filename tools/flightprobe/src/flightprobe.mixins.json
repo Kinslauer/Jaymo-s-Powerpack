@@ -1,1 +1,1 @@
-{"required":true,"package":"fp.mixin","compatibilityLevel":"JAVA_25","mixins":["TeleportLog","TickHold","MoveHold","PostCount","MarkWho","DiskWho","StatusHold","WhereYouStandMixin","StructureMobsMixin"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"fp.mixin","compatibilityLevel":"JAVA_25","mixins":["WhoTeleports","TeleportLog","TickHold","MoveHold","PostCount","MarkWho","DiskWho","StatusHold","WhereYouStandMixin","StructureMobsMixin"],"injectors":{"defaultRequire":1}}
