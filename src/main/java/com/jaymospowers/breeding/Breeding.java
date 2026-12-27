@@ -2,6 +2,7 @@ package com.jaymospowers.breeding;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.breeding.BreedingRules.Rule;
+import com.jaymospowers.fishing.WildFish;
 import com.jaymospowers.young.Younglings;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -80,7 +81,7 @@ public final class Breeding {
 		Rule rule = BreedingRules.find(mob, stack);
 		if (rule == null) return InteractionResult.PASS;
 		long now = level.getGameTime();
-		if (mob.isBaby() || Younglings.young(mob) || rule.inWater() && !mob.isInWater()
+		if (mob.isBaby() || Younglings.young(mob) || mob instanceof WildFish fish && fish.isPup() || rule.inWater() && !mob.isInWater()
 			|| mob.getAttachedOrElse(READY, 0L) > now || LOVERS.containsKey(mob) || LOVERS.size() >= MAX_LOVERS) {
 			return InteractionResult.FAIL;
 		}
@@ -116,7 +117,8 @@ public final class Breeding {
 			Mob mate = null;
 			double nearest = 8 * 8;
 			for (Mob b : available) {
-				if (b.level() != a.level() || LOVERS.get(b).rule() != rule || rule.inWater() && !b.isInWater()) continue;
+				if (b.level() != a.level() || LOVERS.get(b).rule() != rule || rule.inWater() && !b.isInWater()
+					|| rule.sameKind() && b.getType() != a.getType()) continue;
 				double distance = a.distanceToSqr(b);
 				if (distance <= nearest && a.hasLineOfSight(b)) {
 					mate = b;
@@ -125,7 +127,9 @@ public final class Breeding {
 			}
 			if (mate == null) continue;
 			available.remove(mate);
-			if (nearest > 2 * 2) {
+			// (big ones can't get their middles within two blocks of each other)
+			double meet = Math.max(2.0, (a.getBbWidth() + mate.getBbWidth()) * 0.75);
+			if (nearest > meet * meet) {
 				a.getNavigation().moveTo(mate, 1.0);
 				mate.getNavigation().moveTo(a, 1.0);
 			} else if (birth((ServerLevel)a.level(), a, mate, rule)) {

@@ -99,6 +99,8 @@ public final class CorpseArteries {
 		if (blood == BladeBlood.NO_BLOOD || left(corpse) <= EMPTY || BloodBurn.burning(corpse)) {
 			return;
 		}
+		// (a body that died whole starts to bleed from the stump, and can be drunk from)
+		com.jaymospowers.core.FeedOnDead.opened(corpse);
 		SPURTING.computeIfAbsent(corpse, c -> new ArrayList<>()).add(new Stump(part, at.subtract(corpse.position()), head, blood));
 		// the first jet as it comes away
 		spurt(level, corpse, SPURTING.get(corpse).getLast());
@@ -149,6 +151,13 @@ public final class CorpseArteries {
 			level.sendParticles(spray, true, false, at.x, at.y, at.z, 0, v.x, v.y, v.z, 1.0);
 		}
 		float now = Math.max(0.0F, left - DRAIN);
+		corpse.setAttached(LEFT, now);
+		paleTo(corpse, Math.round((1.0F - now) * PALEST));
+	}
+
+	/** {@code share} of {@code corpse}'s blood has been drunk from its wounds: it pales, and its stumps spurt the weaker. */
+	public static void drunk(Entity corpse, float share) {
+		float now = Math.max(0.0F, left(corpse) - share);
 		corpse.setAttached(LEFT, now);
 		paleTo(corpse, Math.round((1.0F - now) * PALEST));
 	}
