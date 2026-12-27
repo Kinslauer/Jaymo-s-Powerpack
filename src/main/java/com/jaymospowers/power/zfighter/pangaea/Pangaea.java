@@ -66,7 +66,7 @@ public final class Pangaea {
 				Holder<Biome> fell = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, JaymosPowers.id("falling_world")));
 				Stacked.Ground own = Stacked.overworldGround(running.overworld());
 				trial = new PangaeaLand(new PangaeaPlan(running.overworld().getSeed(), 0, 0, List.of(World.values())), PangaeaSource.of(running),
-					own.generator().getSeaLevel(), deep, fell);
+					PangaeaSource.sea(own), deep, fell);
 			}
 			return trial;
 		}

@@ -6,7 +6,6 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"com.jaymospowers.test.ScratchShapeTests",
 			"com.jaymospowers.test.FollowUpHitTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
@@ -86,7 +85,9 @@
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
-			"com.jaymospowers.power.zfighter.wroth.WrothTests"
+			"com.jaymospowers.power.zfighter.wroth.WrothTests",
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
+			"com.jaymospowers.power.zfighter.pangaea.ScratchPictureTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",

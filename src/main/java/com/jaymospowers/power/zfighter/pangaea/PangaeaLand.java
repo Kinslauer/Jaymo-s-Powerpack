@@ -13,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 /**
  * Lays the joined land a chunk at a time. Each column belongs to one piece ({@link PangaeaPlan}); its ground is that world's
@@ -37,8 +40,6 @@ final class PangaeaLand {
 	private static final int CRACK = 26;
 	/** The Nether's open ground: how high over its lava it may stand before it's cut away, and its roof where that held. */
 	private static final int OPEN = 26, ROOF = 101;
-	/** How low the Aether's islands hang over the ground's common line (blocks, their undersides at the least). */
-	private static final int HANG = 34, ISLES = 74;
 
 	private final PangaeaPlan plan;
 	private final Map<World, PangaeaSource> sources;
@@ -76,8 +77,30 @@ final class PangaeaLand {
 		return out;
 	}
 
-	PangaeaSource source(World world) {
-		return this.sources.get(world);
+	int sea() {
+		return this.sea;
+	}
+
+	/** Which worlds' ground could be read, so could go in. */
+	Set<World> there() {
+		return this.sources.keySet();
+	}
+
+	/** About how high the ground is at (x, z), without making it. */
+	int about(int x, int z) {
+		Spot spot = this.plan.at(x, z);
+		return spot.land() ? this.sea + 1 + (int) ((this.plan.line(x, z) - 1.0) * ease(spot.shore() / SHORE)) : this.sea;
+	}
+
+	/** What grows and lies on this chunk: each world with ground here lays its own, where its own biomes are. */
+	void dress(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		for (World world : this.worlds(chunk.getPos())) {
+			PangaeaSource source = this.sources.get(world);
+			// (the fallen world's city isn't here yet)
+			if (source != null && source.ground.generator() instanceof NoiseBasedChunkGenerator) {
+				PangaeaHeights.during(source.rise, () -> source.ground.generator().applyBiomeDecoration(level, chunk, structures));
+			}
+		}
 	}
 
 	/** Makes the whole of this chunk's ground and says what biomes it has. */
@@ -245,11 +268,11 @@ final class PangaeaLand {
 		double hung = ease((this.plan.patch(x, z) - 0.42) * 7.0) * ease((spot.seam() - 24.0) / 40.0) * ease((spot.shore() - 40.0) / 40.0);
 		if (any && hung > 0.0) {
 			// the islands keep their shapes: only thinned away from below, and gone, towards the edges of where they hang
-			int base = (int) Math.round(this.sea + 18.0 + HANG);
+			int rise = this.sources.get(World.AETHER).rise;
 			int low = ISLE_BOTTOM + (int) Math.round((1.0 - hung) * ISLES);
 			for (int y = low; y < ISLE_BOTTOM + ISLES + 20; y++) {
 				BlockState state = y < of.bottom ? null : of.get(bx, y, bz);
-				int up = base + y - ISLE_BOTTOM;
+				int up = y + rise;
 				if (state != null && !air(state) && up > top + 12) {
 					to.set(bx, up, bz, state);
 				}
@@ -259,8 +282,8 @@ final class PangaeaLand {
 		this.bedrock(to, bx, bz, x, z);
 	}
 
-	/** Where in its own world the Aether's islands start to be taken from. */
-	private static final int ISLE_BOTTOM = 40;
+	/** Where in its own world the Aether's islands start to be taken from, and how tall a slice of them hangs here (blocks). */
+	private static final int ISLE_BOTTOM = 40, ISLES = 74;
 
 	/** How far the seam has cracked open here (blocks down), 0 where it holds. */
 	private int crack(int x, int z, Spot spot, double shore) {

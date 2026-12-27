@@ -68,7 +68,8 @@ public final class PangaeaSource {
 			this.rock = Blocks.DEEPSLATE.defaultBlockState();
 			this.fluid = Blocks.AIR.defaultBlockState();
 		}
-		this.rise = this.wet() ? sea - ground.generator().getSeaLevel() : 0;
+		// (the Aether has no sea to go by: its islands come down to hang low over the ground)
+		this.rise = world == World.AETHER ? sea + 12 : this.wet() ? sea - ground.generator().getSeaLevel() : 0;
 	}
 
 	/** Whether its hollows have water or lava in them. */
@@ -85,7 +86,7 @@ public final class PangaeaSource {
 	static Map<World, PangaeaSource> of(MinecraftServer server) {
 		ServerLevel home = server.overworld();
 		Stacked.Ground own = Stacked.overworldGround(home);
-		int sea = own.generator().getSeaLevel();
+		int sea = sea(own);
 		Map<World, PangaeaSource> out = new EnumMap<>(World.class);
 		out.put(World.OVERWORLD, new PangaeaSource(World.OVERWORLD, home, own, sea));
 		add(out, server, World.NETHER, Level.NETHER, sea);
@@ -98,6 +99,11 @@ public final class PangaeaSource {
 		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea);
 		add(out, server, World.WROTH, Wroth.LEVEL, sea);
 		return out;
+	}
+
+	/** Where the joined land's one sea lies: as high as the Overworld's (63 where that has no ground of its own, a flat world). */
+	static int sea(Stacked.Ground own) {
+		return own.generator() instanceof NoiseBasedChunkGenerator ? own.generator().getSeaLevel() : 63;
 	}
 
 	private static void add(Map<World, PangaeaSource> out, MinecraftServer server, World world, ResourceKey<Level> realm, int sea) {
@@ -180,13 +186,13 @@ public final class PangaeaSource {
 		}
 
 		@Override
-		public List<StructureStart> startsForStructure(ChunkPos pos, Predicate<Structure> wanted) {
+		public List<StructureStart> startsForStructure(int chunkX, int chunkZ, Predicate<Structure> wanted) {
 			return List.of();
 		}
 
 		@Override
-		public boolean hasAnyStructureAt(net.minecraft.core.BlockPos pos) {
-			return false;
+		public List<StructureStart> startsForStructure(int chunkX, int chunkZ, Structure wanted) {
+			return List.of();
 		}
 	}
 }
