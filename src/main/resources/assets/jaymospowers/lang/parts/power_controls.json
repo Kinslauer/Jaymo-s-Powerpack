@@ -43,7 +43,7 @@
  "power.jaymospowers.cryo.key.mode.hud": "%5$s|Snow mode on/off\n%11$s + %5$s|Wake or raise a snowman",
  "power.jaymospowers.cryo.key.special.hud": "%7$s|Ice Wall\n%11$s + %7$s|Glacier Rampart\n%12$s + %7$s on a snowy slope|Avalanche",
  "power.jaymospowers.cryo.key.starter.hud": "%1$s|Faint Ice Slide on/off\nHold %11$s + %1$s|Snowball",
- "power.jaymospowers.cryo.key.ultimate.hud": "%6$s|Blizzard",
+ "power.jaymospowers.cryo.key.ultimate.hud": "%6$s|Blizzard\n%11$s + hold %6$s|Stillwinter (Frostborn, last rank)",
  "power.jaymospowers.darktide.key.ability_1.hud": "%1$s|Undertow\n%11$s + %1$s|Geyser",
  "power.jaymospowers.darktide.key.ability_2.ascended.hud": "%2$s|Crescent / Fang Barrage\n%12$s + hold %13$s|Surf",
  "power.jaymospowers.darktide.key.ability_2.hud": "%2$s|Crescent (katana) / Ink Cross\n%12$s + hold %13$s|Surf",

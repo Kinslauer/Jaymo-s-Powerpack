@@ -156,6 +156,14 @@ identity), and with a Rig Helm and no costume head piece it flips the faceplate;
 | 145 | Ascension | | How | Spend 10 minutes in Stasis or rewound, sleep through a night: you wake holding the Stopped Clock. Use it with everything mastered. | |
 | 146 | Corruption | | How | Shatter one of your echoes in the Nether: it's destroyed for good, and the hole it leaves corrupts you. Needed for Time Flow. | |
 
+## Cryokinesis
+
+Only what isn't written up in the guide's own Cryokinesis chapter.
+
+| # | Tier | Key | Ability | What it does | Notes |
+|---|---|---|---|---|---|
+| 158a | Frostborn, last rank | Sneak + C (hold 2 s, let go) | **Stillwinter** (new) | A dome of ice 48 blocks out closes over you, and for 12 s every foe and every shot in it hangs still while you move freely. C in it is the Long Cut (3): a flat stroke out to 40 blocks, 10 hearts. Then it all breaks, 30 hearts in the middle and half that at the edge: 60 hearts in all, as the other god-tier ultimates. The Dragon, the Wither and a boss that shrugs it off are hurt but not held; another player is slowed, not held, and loses at most 7 hearts; allies, your beasts and peaceful folk are left be. Snow lies and water freezes under it for good (mob griefing, never a settlement). It first offers itself when a fight has you under 30% health during an incursion, with a film; after that it is yours at will, once a Minecraft day. | |
+
 ## Xenoform (0.9.7)
 
 | Line | Form | Key | Ability | What it does now | Change to |

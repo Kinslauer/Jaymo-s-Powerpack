@@ -151,6 +151,13 @@ public final class GodTier {
 		return true;
 	}
 
+	/** Whether the next press or letting go of C is {@code move}'s: for a power whose plain C is held another way ({@code UltimateHold}). */
+	public static boolean takes(ServerPlayer player, Move move) {
+		Charge charge = CHARGING.get(player.getUUID());
+		return charge != null && charge.move() == move || move.running().test(player)
+			|| player.isShiftKeyDown() && !UltimateHold.charging(player) && earned(player, move) && LastAnswer.open(player, move.id());
+	}
+
 	private static void loose(ServerPlayer player, Move move) {
 		Vec3 at = aim(player, move);
 		if (at == null) {
