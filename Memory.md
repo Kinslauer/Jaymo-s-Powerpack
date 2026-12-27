@@ -1890,3 +1890,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 cr-10-fists-powers: The feature is not merged while waiting for Andy's approval.
 - 2026-12-27 cr-10-fists-powers: PR #4258 was merged into master.
 - 2026-12-27 cr-10-fists-powers: The task status changed from open to done.
+- 2026-12-27 cr-11-downed-executions: Picks page was started and picks were saved to the database.
+- 2026-12-27 cr-11-downed-executions: Cr-10 is fully in after merging PRs #4258 and #4289.
+- 2026-12-27 cr-11-downed-executions: Andy is currently testing cr-10 by pbdr.
