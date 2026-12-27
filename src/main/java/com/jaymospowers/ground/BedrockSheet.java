@@ -2,7 +2,6 @@ package com.jaymospowers.ground;
 
 import com.jaymospowers.JaymosPowers;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -28,10 +27,10 @@ public final class BedrockSheet {
 	}
 
 	public static void init() {
-		BiomeModifications.create(JaymosPowers.id("bedrock_sheet")).add(ModificationPhase.REPLACEMENTS, BiomeSelectors.all(), context -> {
-			if (context.getGenerationSettings().removeFeature(GenerationStep.Decoration.RAW_GENERATION, SEAL)) {
-				context.getGenerationSettings().addFeature(GenerationStep.Decoration.RAW_GENERATION, SHEET);
-			}
+		BiomeModifications.create(JaymosPowers.id("bedrock_sheet")).add(ModificationPhase.REPLACEMENTS, land -> land.hasPlacedFeature(SEAL), context -> {
+			// asked only of lands that have the seal: taking out a feature no mod brought stops the game from starting
+			context.getGenerationSettings().removeFeature(GenerationStep.Decoration.RAW_GENERATION, SEAL);
+			context.getGenerationSettings().addFeature(GenerationStep.Decoration.RAW_GENERATION, SHEET);
 		});
 	}
 }
