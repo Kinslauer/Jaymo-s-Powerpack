@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 
 /** The server doesn't make land on the spot for a player who is over it ({@link LandUnder}). */
@@ -25,6 +26,7 @@ public final class LandUnderTests {
 	public void aPlayersTickDoesNotMakeLand(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
 		final double x = player.getX(), y = player.getY(), z = player.getZ();
 		final AABB here = player.getBoundingBox();
 		check(helper, LandUnder.made(level, here), "the land a player stands on is made");
@@ -33,6 +35,7 @@ public final class LandUnderTests {
 		check(helper, !LandUnder.mayMove(player, here, x, z, FAR, FAR), "a move onto land that isn't made isn't taken");
 		// (a burning player's fire burns down by one each tick of their own)
 		player.setRemainingFireTicks(110);
+		check(helper, player.getRemainingFireTicks() == 110, "set alight");
 		player.doTick();
 		check(helper, player.getRemainingFireTicks() < 110, "a player on made land ticks: %s", player.getRemainingFireTicks());
 		player.setRemainingFireTicks(110);
