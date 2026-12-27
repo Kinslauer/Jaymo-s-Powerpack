@@ -20,7 +20,7 @@ public record FallingWorldFeature() implements Feature {
 	public static final MapCodec<FallingWorldFeature> CODEC = MapCodec.unit(FallingWorldFeature::new);
 
 	/** How far the city reaches from its middle (chunks). */
-	static final int REACH = 6;
+	public static final int REACH = 6;
 	/** Craters: one to a square this wide at most, this likely, this wide across (blocks, half), and none so near the heart. */
 	private static final int CELL = 88;
 	private static final double LIKELY = 0.6, LEAST = 5.0, MORE = 17.0, HEART_ROOM = 26.0;
@@ -44,7 +44,7 @@ public record FallingWorldFeature() implements Feature {
 		int dx = chunkX - cityX, dz = chunkZ - cityZ;
 		boolean city = dx * dx + dz * dz <= REACH * REACH;
 		if (city) {
-			new FallingCity(level, cityX, cityZ, seed, dead, chunkX, chunkZ).all();
+			new FallingCity(level, cityX, cityZ, seed, dead, chunkX, chunkZ, Landing.FLOOR).all();
 		}
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		BlockPos heart = Landing.heart(cityX, cityZ);
@@ -59,6 +59,14 @@ public record FallingWorldFeature() implements Feature {
 			}
 		}
 		return true;
+	}
+
+	/** The same broken city where that world came down on ours ({@code pangaea/PangaeaLand}): the part of it on this chunk, its streets at {@code floor}. */
+	public static void city(WorldGenLevel level, int cityX, int cityZ, long seed, boolean dead, int chunkX, int chunkZ, int floor) {
+		int dx = chunkX - cityX, dz = chunkZ - cityZ;
+		if (dx * dx + dz * dz <= REACH * REACH) {
+			new FallingCity(level, cityX, cityZ, seed, dead, chunkX, chunkZ, floor).all();
+		}
 	}
 
 	/** How deep the craters go at (x, z). */
