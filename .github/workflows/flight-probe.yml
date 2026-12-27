@@ -4,8 +4,7 @@ on:
   push:
     branches: ["claude/flight-probe*"]
 concurrency:
-  group: ${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.sha }}
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -30,12 +29,21 @@ jobs:
         with:
           path: /tmp/mods
           key: fp-mods-5
-      - uses: actions/cache@v4
+      - name: Which world
+        id: w
+        run: grep -h '^[WR]=' tools/flightprobe/plan.sh >> "$GITHUB_OUTPUT" || true
+      - uses: actions/cache/restore@v4
+        if: steps.w.outputs.R != ''
         with:
           path: /tmp/server/world
-          key: fp-world-${{ github.run_id }}
+          key: fp-world-${{ steps.w.outputs.R }}
       - name: Fly
         run: bash tools/flightprobe/run.sh
+      - uses: actions/cache/save@v4
+        if: always() && steps.w.outputs.W != ''
+        with:
+          path: /tmp/server/world
+          key: fp-world-${{ steps.w.outputs.W }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

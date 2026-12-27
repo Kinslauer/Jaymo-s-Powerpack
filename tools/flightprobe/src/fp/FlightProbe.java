@@ -24,6 +24,7 @@ import net.minecraft.world.level.GameType;
 public final class FlightProbe implements ModInitializer {
 	static void say(String s) { System.out.println("[fp] " + s); }
 	record Leg(String name, double speed, int ticks, double x, double z, double dx, boolean jump) {}
+	int preTicks, gen0; long lastGen;
 	final List<Leg> legs = new ArrayList<>();
 	int leg = -1, t, settle;
 	double px, pz;
@@ -54,8 +55,23 @@ public final class FlightProbe implements ModInitializer {
 	interface Body { void run() throws Throwable; }
 	static void guard(MinecraftServer s, Body b) { try { b.run(); } catch (Throwable x) { for (Throwable c = x; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(18, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } }
 
+	/** Lets Chunky make a stretch, and says how fast and where the workers' time goes. */
+	void pregen(MinecraftServer server) {
+		Leg l = legs.get(0); preTicks++;
+		if (preTicks == 200) {
+			for (String c : System.getProperty("fp.commands").split(";")) { say("> " + c); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c); }
+			begin(); wall0 = System.nanoTime();
+		}
+		if (preTicks > 200 && preTicks % 600 == 0) {
+			long g = gen.get(); say("made " + g + " chunks, " + String.format("%.2f", g / ((System.nanoTime() - wall0) / 1e9)) + " a second; last 30 s " + (g - lastGen) + "; heap " + ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20));
+			if (g - lastGen == 0 && preTicks > 3000) preTicks = l.ticks; lastGen = g;
+		}
+		if (preTicks == 6200) { end(server, l); sampling = false; samples.clear(); workTimes.clear(); }
+		if (preTicks >= l.ticks) { say("DONE pregen"); server.halt(false); preTicks = Integer.MIN_VALUE; }
+	}
 	void started(MinecraftServer server) throws Throwable {
 		main = Thread.currentThread();
+		if (System.getProperty("fp.commands") != null) { Thread sampler = new Thread(this::sample, "fp-sampler"); sampler.setDaemon(true); sampler.start(); return; }
 		ServerLevel level = server.overworld();
 		say("level y " + level.getMinY() + ".." + level.getMaxY() + " sections " + level.getSectionsCount() + " view " + server.getPlayerList().getViewDistance() + " sim " + server.getPlayerList().getSimulationDistance() + " cpus " + Runtime.getRuntime().availableProcessors());
 		GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes("probe".getBytes()), "probe");
@@ -110,6 +126,7 @@ public final class FlightProbe implements ModInitializer {
 		place(server.overworld());
 	}
 	void after(MinecraftServer server) {
+		if (System.getProperty("fp.commands") != null) { workTimes.add(System.nanoTime() - tickStart); if (preTicks >= 0) pregen(server); return; }
 		if (player == null) return;
 		drain(); if (player == null) return;
 		ServerLevel level = server.overworld();
@@ -171,7 +188,7 @@ public final class FlightProbe implements ModInitializer {
 	static long[] gc() { long a = 0, n = 0; for (var g : ManagementFactory.getGarbageCollectorMXBeans()) { if (g.getName().contains("Concurrent")) continue; a += g.getCollectionTime(); n += g.getCollectionCount(); } return new long[] {a, n}; }
 	void begin() {
 		ticks.clear(); workTimes.clear(); samples.clear(); stacks.clear(); slow.clear(); workers.clear(); packets.clear();
-		chunkPackets = wRaw = wZip = wLight = wSky = wN = 0; gen.set(0); load.set(0); unload.set(0); ents.set(0); viewSum = viewN = aheadSum = noGround = 0;
+		chunkPackets = wRaw = wZip = wLight = wSky = wN = 0; load.set(0); gen0 = gen.get(); unload.set(0); ents.set(0); viewSum = viewN = aheadSum = noGround = 0;
 		long[] g = gc(); gc0 = g[0]; gcN0 = g[1]; cpu0 = cpu(); wall0 = System.nanoTime(); lastStart = 0; sampling = true;
 	}
 	static String group(String n) { return n.replaceAll("[0-9]+", "#").replaceAll("(#[-_ ]?)+$", "#"); }
@@ -182,7 +199,7 @@ public final class FlightProbe implements ModInitializer {
 		long[] w = workTimes.stream().mapToLong(x -> x).sorted().toArray(), iv = ticks.stream().mapToLong(x -> x[1]).sorted().toArray();
 		say("  work a tick ms: mean " + ms(Arrays.stream(w).average().orElse(0)) + " p50 " + ms(q(w, .5)) + " p90 " + ms(q(w, .9)) + " p99 " + ms(q(w, .99)) + " max " + ms(q(w, 1)));
 		say("  tick to tick ms: mean " + ms(Arrays.stream(iv).average().orElse(0)) + " p50 " + ms(q(iv, .5)) + " p90 " + ms(q(iv, .9)) + " p99 " + ms(q(iv, .99)) + " max " + ms(q(iv, 1)) + "; over 60 ms: " + over(iv, 60) + ", over 100: " + over(iv, 100) + ", over 250: " + over(iv, 250) + ", over 1000: " + over(iv, 1000));
-		say("  chunks: new " + gen + ", loaded " + load + ", unloaded " + unload + "; entities in " + ents + "; now loaded " + server.overworld().getChunkSource().getLoadedChunksCount() + "; view there " + viewSum / Math.max(1, viewN) + "%, chunks ready ahead " + String.format("%.1f", aheadSum / (double) Math.max(1, viewN)) + ", no ground underfoot in " + noGround + " of " + viewN + " looks");
+		say("  chunks: new " + (gen.get() - gen0) + ", loaded " + load + ", unloaded " + unload + "; entities in " + ents + "; now loaded " + server.overworld().getChunkSource().getLoadedChunksCount() + "; view there " + viewSum / Math.max(1, viewN) + "%, chunks ready ahead " + String.format("%.1f", aheadSum / (double) Math.max(1, viewN)) + ", no ground underfoot in " + noGround + " of " + viewN + " looks");
 		long[] g = gc(); Runtime r = Runtime.getRuntime();
 		say("  gc " + (g[0] - gc0) + " ms in " + (g[1] - gcN0) + "; heap " + ((r.totalMemory() - r.freeMemory()) >> 20) + " MB");
 		Map<String, Long> by = new HashMap<>(); Map<String, Integer> cnt = new HashMap<>(); long all = 0;
