@@ -35,14 +35,18 @@ jobs:
       - uses: actions/cache/restore@v4
         if: steps.w.outputs.R != ''
         with:
-          path: /tmp/server/world
+          path: |
+            /tmp/server/world
+            /tmp/server/.cache
           key: fp-world-${{ steps.w.outputs.R }}
       - name: Fly
         run: bash tools/flightprobe/run.sh
       - uses: actions/cache/save@v4
         if: always() && steps.w.outputs.W != ''
         with:
-          path: /tmp/server/world
+          path: |
+            /tmp/server/world
+            /tmp/server/.cache
           key: fp-world-${{ steps.w.outputs.W }}
       - uses: actions/upload-artifact@v4
         if: always()

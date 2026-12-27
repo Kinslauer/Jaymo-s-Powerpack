@@ -172,7 +172,7 @@ public final class FlightProbe implements ModInitializer {
 		else if (o instanceof ClientboundLevelChunkWithLightPacket c) { if (sampling && chunkPackets++ % 25 == 0) weigh(c); }
 		else if (o instanceof ClientboundChunkBatchFinishedPacket) player.connection.chunkSender.onChunkBatchReceivedByClient(Float.parseFloat(System.getProperty("fp.rate", "20")));
 		else if (o instanceof ClientboundKeepAlivePacket k) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
-		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+		else if (o instanceof ClientboundPlayerPositionPacket p) { if (Boolean.getBoolean("fp.ack")) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot())); }
 		else if (o instanceof ClientboundDisconnectPacket d) { say("KICKED " + d.reason().getString()); player.level().getServer().halt(false); player = null; }
 	}
 	/** The light layers sent, by list. */
@@ -211,6 +211,7 @@ public final class FlightProbe implements ModInitializer {
 		say("  work a tick ms: mean " + ms(Arrays.stream(w).average().orElse(0)) + " p50 " + ms(q(w, .5)) + " p90 " + ms(q(w, .9)) + " p99 " + ms(q(w, .99)) + " max " + ms(q(w, 1)));
 		say("  tick to tick ms: mean " + ms(Arrays.stream(iv).average().orElse(0)) + " p50 " + ms(q(iv, .5)) + " p90 " + ms(q(iv, .9)) + " p99 " + ms(q(iv, .99)) + " max " + ms(q(iv, 1)) + "; over 60 ms: " + over(iv, 60) + ", over 100: " + over(iv, 100) + ", over 250: " + over(iv, 250) + ", over 1000: " + over(iv, 1000));
 		say("  chunks: new " + (gen.get() - gen0) + ", loaded " + load + ", unloaded " + unload + "; entities in " + ents + "; now loaded " + server.overworld().getChunkSource().getLoadedChunksCount() + "; view there " + viewSum / Math.max(1, viewN) + "%, chunks ready ahead " + String.format("%.1f", aheadSum / (double) Math.max(1, viewN)) + ", no ground underfoot in " + noGround + " of " + viewN + " looks");
+		say("  over unmade land: ticks skipped " + Fix.skipped + ", moves held " + Fix.held + "; teleports " + Fix.tele); Fix.skipped = Fix.held = Fix.tele = 0;
 		long[] g = gc(); Runtime r = Runtime.getRuntime();
 		say("  gc " + (g[0] - gc0) + " ms in " + (g[1] - gcN0) + "; heap " + ((r.totalMemory() - r.freeMemory()) >> 20) + " MB");
 		Map<String, Long> by = new HashMap<>(); Map<String, Integer> cnt = new HashMap<>(); long all = 0;

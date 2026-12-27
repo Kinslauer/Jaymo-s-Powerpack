@@ -1,1 +1,1 @@
-{"schemaVersion":1,"id":"flightprobe","version":"1","environment":"*","entrypoints":{"main":["fp.FlightProbe"]},"depends":{"fabric-api":"*"}}
+{"schemaVersion":1,"id":"flightprobe","version":"1","environment":"*","entrypoints":{"main":["fp.FlightProbe"]},"mixins":["flightprobe.mixins.json"],"depends":{"fabric-api":"*"}}
