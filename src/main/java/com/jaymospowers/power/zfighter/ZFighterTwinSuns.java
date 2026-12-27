@@ -245,7 +245,7 @@ public final class ZFighterTwinSuns {
 			int reach = (int)Math.ceil(TAKES);
 			BlockPos middle = BlockPos.containing(b);
 			for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-reach, -reach, -reach), middle.offset(reach, reach, reach))) {
-				if (pos.getCenter().distanceToSqr(b) <= TAKES * TAKES && GodTier.mayTear(player, level, live.settled, pos)) {
+				if (Vec3.atCenterOf(pos).distanceToSqr(b) <= TAKES * TAKES && GodTier.mayTear(player, level, live.settled, pos)) {
 					level.setBlock(pos.immutable(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				}
 			}
