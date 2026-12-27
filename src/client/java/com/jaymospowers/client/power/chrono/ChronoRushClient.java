@@ -6,7 +6,8 @@ import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.chrono.ChronoRush;
 import com.jaymospowers.power.chrono.ChronoRush.Action;
 import com.jaymospowers.power.chrono.ChronoSpeed;
-import com.jaymospowers.power.chrono.SpeedPrism;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -16,6 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -26,11 +28,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** A single first-person copy outruns the camera, plants beside the foe and fades back into the runner. */
+/** A single first-person copy outruns the camera, plants beside the foe and runs back into the runner, as solid as they are. */
 final class ChronoRushClient {
 	static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "jaymospowers:chrono_rush");
 	private static @Nullable ChronoRushClient current;
 	private static int cooldown;
+	/** The run out (ticks), the disarm's a tick for each two blocks up to {@link #OUT_MOST}; its work at the foe; the run back. */
+	private static final float OUT = 2.5F, OUT_MOST = 6.0F, SNATCH = 4.0F, BACK = 6.0F, HOME = 2.5F;
 
 	private final LocalPlayer owner;
 	private final @Nullable Entity foe;
@@ -39,6 +43,8 @@ final class ChronoRushClient {
 	private @Nullable Action action;
 	private ItemStack weapon = ItemStack.EMPTY;
 	private int age, beat, life;
+	/** How long the run out takes (ticks): longer for a weapon across the way, as fast as ever up close. */
+	private float out = OUT;
 
 	private ChronoRushClient(LocalPlayer owner, @Nullable Entity foe, Vec3 direction) {
 		this.owner = owner;
@@ -83,12 +89,15 @@ final class ChronoRushClient {
 		// Stay planted as the uppercut sends its victim flying.
 		rush.contact = cue.action() == Action.UPPERCUT ? target.position() : null;
 		rush.beat = rush.age;
+		if (cue.action() == Action.DISARM && rush.age == 0) {
+			rush.out = Mth.clamp((float)target.position().subtract(player.position()).horizontalDistance() * 0.5F, OUT, OUT_MOST);
+		}
 		rush.life = rush.age + switch (cue.action()) {
 			case BARRAGE -> ChronoFlow.BARRAGE_PUNCHES * ChronoFlow.BARRAGE_EVERY;
 			case DASH -> 10;
 			case KICK -> ChronoFlow.DURATION[ChronoFlow.KICK];
 			case LUNGE -> ChronoFlow.DURATION[ChronoFlow.LUNGE];
-			case DISARM -> 11;
+			case DISARM -> Math.round((rush.age == 0 ? rush.out : 0.0F) + SNATCH + (cue.weapon().isEmpty() ? HOME : BACK));
 			case UPPERCUT -> 8;
 			default -> 6;
 		};
@@ -134,16 +143,17 @@ final class ChronoRushClient {
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float t = rush.age + partial;
 		float beat = t - rush.beat;
-		boolean carrying = !rush.weapon.isEmpty() && beat >= 3;
-		float back = carrying ? Mth.clamp((beat - 5) / 6, 0, 1) : 0;
-		float fade = Mth.clamp((rush.life - t) / 2.5F, 0.0F, 1.0F);
-		float travel = Mth.clamp(t / 2.5F, 0.0F, 1.0F);
+		boolean carrying = !rush.weapon.isEmpty() && beat >= rush.out;
+		float back = carrying ? Mth.clamp((beat - rush.out - SNATCH) / BACK, 0, 1) : 0;
+		// (they run back into you at the end: a body as solid as this one can't fade out where it stands)
+		float away = Mth.clamp((rush.life - t) / HOME, 0.0F, 1.0F);
+		float travel = Mth.clamp(t / rush.out, 0.0F, 1.0F);
 		float reach = 1.0F - (1.0F - travel) * (1.0F - travel);
 		Vec3 from = rush.owner.getPosition(partial);
 		Vec3 at, facing;
 		if (rush.foe == null) {
 			facing = rush.direction;
-			at = from.add(facing.scale(reach * fade));
+			at = from.add(facing.scale(reach * away));
 		} else {
 			Vec3 target = rush.contact != null ? rush.contact : rush.foe.getPosition(partial);
 			Vec3 delta = target.subtract(from).horizontal();
@@ -165,11 +175,14 @@ final class ChronoRushClient {
 			if (back > 0) {
 				at = at.lerp(from, back * back);
 				facing = facing.normalize().lerp(from.subtract(at).normalize(), Math.min(1, back * 3));
+			} else if (rush.weapon.isEmpty() && away < 1) {
+				at = at.lerp(from, (1 - away) * (1 - away));
+				facing = facing.normalize().lerp(from.subtract(at).normalize(), Math.min(1, (1 - away) * 3));
 			}
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		double distance = at.subtract(camera).horizontalDistance();
-		float alpha = fade * (float)Mth.clamp((distance - 0.72) / 0.65, 0.0, 1.0);
+		float alpha = (float)Mth.clamp((distance - 0.72) / 0.45, 0.0, 1.0);
 		if (alpha < 0.03F) return;
 		var dispatcher = mc.getEntityRenderDispatcher();
 		// A fresh state keeps these angles out of the player's hands, inventory and ordinary streak.
@@ -191,11 +204,30 @@ final class ChronoRushClient {
 				right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND, rush.owner);
 			run = Math.max(run, Math.min(1, back * 3));
 		}
-		state.setData(KEY, new Pose(rush.action, beat, run, right));
-		int colour = SpeedPrism.colour(rush.owner, ChronoDecoyClient.SKIP_TINT);
-		int tint = ARGB.color(Math.round(205 * alpha), SpeedPrism.whiten(colour, 0.55F));
-		ChronoDecoyClient.draw(dispatcher.getRenderer(state), state, context.poseStack(), context.submitNodeCollector(),
-			camera, at, yaw, ChronoRunPose.LEAN_DEGREES * run, tint);
+		// (the snatch is posed from its contact, wherever the run out put that)
+		state.setData(KEY, new Pose(rush.action, rush.action == Action.DISARM ? beat - rush.out + OUT : beat, run, right));
+		float lean = ChronoRunPose.LEAN_DEGREES * run;
+		if (alpha < 1.0F) {
+			// so close that a solid body would black out the view: seen through
+			ChronoDecoyClient.draw(dispatcher.getRenderer(state), state, context.poseStack(), context.submitNodeCollector(),
+				camera, at, yaw, lean, ARGB.white(alpha));
+			return;
+		}
+		solid(dispatcher.getRenderer(state), state, context, at.subtract(camera), yaw, lean);
+	}
+
+	/** The runner as anyone else would see them: your own body, gear and light, nothing see-through. */
+	private static void solid(AvatarRenderer<?> renderer, AvatarRenderState state, LevelRenderContext context, Vec3 at, float yaw, float lean) {
+		PoseStack pose = context.poseStack();
+		pose.pushPose();
+		pose.translate(at.x, at.y, at.z);
+		// the lean goes in under the renderer's own turn to face
+		pose.rotateDegrees(Axis.YP, 180.0F - yaw);
+		pose.rotateDegrees(Axis.XP, -lean);
+		pose.rotateDegrees(Axis.YP, yaw - 180.0F);
+		state.nameTag = null;
+		renderer.submit(state, pose, context.submitNodeCollector(), context.levelState().cameraRenderState);
+		pose.popPose();
 	}
 
 	record Pose(@Nullable Action action, float t, float run, boolean right) {

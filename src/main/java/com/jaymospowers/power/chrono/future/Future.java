@@ -246,6 +246,26 @@ public final class Future {
 		READY_AT.put(leader.getUUID(), now + LEAP_COOLDOWN);
 	}
 
+	/** Shows {@code player}, on their way through the wormhole, where {@link #go} is about to put them. */
+	public static void glimpse(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		if (player.level().dimension() != FUTURE) {
+			ServerLevel future = server.getLevel(FUTURE);
+			if (future != null) {
+				com.jaymospowers.power.chrono.ChronoGlimpse.show(player, future, new Vec3(LosPerrito.spawnX() + 0.5, 0.0, LosPerrito.spawnZ() + 0.5), true, 180.0F);
+			}
+			return;
+		}
+		Return back = player.getAttached(RETURN);
+		ServerLevel to = back != null ? server.getLevel(back.dimension()) : null;
+		if (to == null || to.dimension() == FUTURE) {
+			ServerLevel home = server.overworld();
+			com.jaymospowers.power.chrono.ChronoGlimpse.show(player, home, Vec3.atBottomCenterOf(home.getRespawnData().pos()), false, player.getYRot());
+		} else {
+			com.jaymospowers.power.chrono.ChronoGlimpse.show(player, to, back.pos(), false, back.yaw());
+		}
+	}
+
 	/**
 	 * (0.17.8) Jaymo's Kingdoms (a life story's "lost in time" start, by reflection): {@code player} wakes alone in the
 	 * future's arrival square, with no way home but a Chrono's leap back. Dying doesn't take them out: they wake in the
