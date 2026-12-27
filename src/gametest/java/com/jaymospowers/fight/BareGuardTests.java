@@ -93,8 +93,10 @@ public final class BareGuardTests {
 					table.append(' ').append(theirs).append(' ');
 					for (Move move : theirs.moves) {
 						int got = bout(helper, a, b, theirs, move, LINES[g], AIMS[h]);
-						if (got == 1 && (Dismember.missing(b) != 0 || b.getHealth() == b.getMaxHealth())) {
-							// (a blow took a part off, or felled them: the next is thrown at someone whole)
+						if (got == 1) {
+							// (the next is thrown at someone whole. A cut can take a part off, kill or leave them for dead, by
+							// chance, and someone left for dead isn't as tall: blows at the head then went over them, and the
+							// count for that guard fell short now and then)
 							gone(helper, b);
 							b = boxer(helper);
 						}

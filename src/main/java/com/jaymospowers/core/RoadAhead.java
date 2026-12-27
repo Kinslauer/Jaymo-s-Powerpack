@@ -64,13 +64,14 @@ public final class RoadAhead {
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
+		final int view = server.getPlayerList().getViewDistance(), sim = server.getPlayerList().getSimulationDistance();
 		for (final ServerPlayer player : server.getPlayerList().getPlayers()) {
-			look(player, server.getTickCount());
+			look(player, server.getTickCount(), view, sim);
 		}
 	}
 
-	/** Sees which way {@code player} has gone since the last look and holds the land ahead of them. */
-	static void look(final ServerPlayer player, final int now) {
+	/** Sees which way {@code player} has gone since the last look and holds the land ahead of them ({@code view} and {@code sim}: the server's distances). */
+	static void look(final ServerPlayer player, final int now, final int view, final int sim) {
 		final ServerLevel level = player.level();
 		final Way way = WAYS.computeIfAbsent(player.getUUID(), id -> new Way());
 		final double dx = player.getX() - way.x, dz = player.getZ() - way.z, far = Math.sqrt(dx * dx + dz * dz);
@@ -89,7 +90,6 @@ public final class RoadAhead {
 		} else if (now > way.until) {
 			return;
 		}
-		final int view = level.getServer().getPlayerList().getViewDistance(), sim = level.getServer().getPlayerList().getSimulationDistance();
 		for (final Stretch s : stretches(way.x, way.z, way.dx, way.dz, view, sim)) {
 			level.getChunkSource().addTicketWithRadius(ROAD, s.at(), s.radius());
 		}

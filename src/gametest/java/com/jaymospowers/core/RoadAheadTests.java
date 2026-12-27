@@ -17,8 +17,9 @@ public final class RoadAheadTests {
 		}
 	}
 
-	private static boolean there(final ServerLevel level, final double x, final double z) {
-		return level.getChunkSource().getChunkNow((int) x >> 4, (int) z >> 4) != null;
+	/** the land there is asked for (made or on its way) */
+	private static boolean asked(final ServerLevel level, final double x, final double z) {
+		return level.getChunkSource().hasChunk((int) x >> 4, (int) z >> 4);
 	}
 
 	@GameTest
@@ -35,21 +36,31 @@ public final class RoadAheadTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 400)
-	public void landAheadOfAFastFlightIsMade(final GameTestHelper helper) {
+	@GameTest
+	public void landAheadOfAFastFlightIsAskedFor(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		final double x = player.getX(), y = player.getY(), z = player.getZ();
-		check(helper, !there(level, FAR, FAR), "nothing is made far away to begin with");
+		check(helper, !asked(level, FAR, FAR), "nothing is asked for far away to begin with");
 		// (moved and put back within this tick, so the game itself never asks for the land there)
 		player.setPos(FAR, y, FAR);
-		RoadAhead.look(player, 0);
+		RoadAhead.look(player, 0, 12, 8);
 		player.setPos(FAR + 4.0, y, FAR);
-		RoadAhead.look(player, 10);
-		player.setPos(FAR + 30.0, y, FAR);
-		RoadAhead.look(player, 20);
+		RoadAhead.look(player, 10, 12, 8);
 		player.setPos(x, y, z);
-		player.discard();
-		helper.succeedWhen(() -> check(helper, there(level, FAR + 30.0 + 16.0 * RoadAhead.CHUNKS, FAR), "the land ahead is being made"));
+		helper.runAfterDelay(2, () -> {
+			check(helper, !asked(level, FAR + 4.0, FAR), "someone walking has nothing asked for");
+			player.setPos(FAR + 4.0, y, FAR);
+			RoadAhead.look(player, 20, 12, 8);
+			player.setPos(FAR + 30.0, y, FAR);
+			RoadAhead.look(player, 30, 12, 8);
+			player.setPos(x, y, z);
+			helper.runAfterDelay(2, () -> {
+				check(helper, asked(level, FAR + 30.0 + 16.0 * RoadAhead.CHUNKS, FAR), "the land ahead is on its way");
+				check(helper, !asked(level, FAR + 30.0 - 16.0 * 12, FAR), "and none that far behind");
+				player.discard();
+				helper.succeed();
+			});
+		});
 	}
 }
