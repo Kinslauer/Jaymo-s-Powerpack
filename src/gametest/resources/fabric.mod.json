@@ -42,6 +42,7 @@
 			"com.jaymospowers.fight.MonsterBlowTests",
 			"com.jaymospowers.core.MasteryTests",
 			"com.jaymospowers.core.LandUnderTests",
+			"com.jaymospowers.ground.BedrockSheetTests",
 			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
