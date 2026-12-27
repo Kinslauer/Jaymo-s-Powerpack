@@ -77,7 +77,7 @@
 	"depends": {
 		"jaymospowers": "*"
 	},
-	"mixins": [
+	"mixins": [ "farprobe.mixins.json",
 		"jaymospowers-test.server.mixins.json",
 		{
 			"config": "jaymospowers-test.mixins.json",
