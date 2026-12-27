@@ -28,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>With sneak, a Cooking for Blockheads oven's door opens ({@link BlockChoice#openOvenDoor}).</li>
  * <li>A fire user (Emberborn blood, a Pyre: {@link com.jaymospowers.power.ember.RunningHot#user}) lights a candle with no
  * flame on them: "fire sorcerers or anyone with fire abilities dont need a fire on them, they can conjure it".</li>
+ * <li>(Andy, 2026-12-27) With sneak, a body's open wounds are drunk from while the key is held, and a severed head or limb,
+ * lying there or in your hand, is eaten a bite a press ({@link FeedOnDead}).</li>
  * </ul>
  */
 public final class InteractShare {
@@ -39,6 +41,10 @@ public final class InteractShare {
 
 	public static void init() {
 		BiFunction<Player, Entity, String> entityLabel = (player, entity) -> {
+			String feeding = FeedOnDead.label(player, entity);
+			if (feeding != null) {
+				return feeding;
+			}
 			if (BodyMenu.body(entity)) {
 				return "interact.jaymospowers.body_menu";
 			}
@@ -60,6 +66,9 @@ public final class InteractShare {
 			if (!(player instanceof ServerPlayer server)) {
 				return false;
 			}
+			if (FeedOnDead.press(server, entity)) {
+				return true;
+			}
 			if (com.jaymospowers.fishing.LiveFish.isFish(entity)) {
 				// (a fish it can't take, slipped off or out of reach: nothing else)
 				Carry.grabFish(server, entity);
@@ -75,6 +84,11 @@ public final class InteractShare {
 			return BodyMenu.body(entity) && BodyMenu.openMenu(server, entity);
 		};
 		BiFunction<Player, BlockPos, String> blockLabel = (player, pos) -> {
+			// (a limb in your hand is eaten whatever you're looking at)
+			String eating = FeedOnDead.heldLabel(player);
+			if (eating != null) {
+				return eating;
+			}
 			BlockState state = player.level().getBlockState(pos);
 			// Kitchen performs the same empty-hand use as a right click after checking reach and protection.
 			if (state.getBlock() instanceof com.jaymospowers.ground.LooseStonesBlock.Flint) {
@@ -86,6 +100,9 @@ public final class InteractShare {
 			if (!(player instanceof ServerPlayer server) || !player.isShiftKeyDown()) {
 				return false;
 			}
+			if (FeedOnDead.pressHeld(server)) {
+				return true;
+			}
 			BlockState state = server.level().getBlockState(pos);
 			if (!oven(state)) {
 				return false;
@@ -93,8 +110,10 @@ public final class InteractShare {
 			Direction front = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
 			return BlockChoice.openOvenDoor(server, (ServerLevel) server.level(), pos, new BlockHitResult(Vec3.atCenterOf(pos), front, pos, false));
 		};
+		// (the key still down on a body or a limb: the next gulp, the next bite)
+		BiPredicate<Player, Entity> entityHold = (player, entity) -> player instanceof ServerPlayer server && FeedOnDead.hold(server, entity);
 		var share = FabricLoader.getInstance().getObjectShare();
-		share.put(PROVIDER, new Object[] {entityLabel, entityAct, blockLabel, blockAct});
+		share.put(PROVIDER, new Object[] {entityLabel, entityAct, blockLabel, blockAct, entityHold});
 		Predicate<Player> conjures = com.jaymospowers.power.ember.RunningHot::user;
 		share.put(CONJURES_FIRE, conjures);
 	}

@@ -44,6 +44,7 @@
 			"com.jaymospowers.power.cryo.CryoStillwinterTests",
 			"com.jaymospowers.core.CutStormTests",
 			"com.jaymospowers.core.EarthDrillTests",
+			"com.jaymospowers.core.FeedOnDeadTests",
 			"com.jaymospowers.power.gravity.GravityStonewingsTests",
 			"com.jaymospowers.power.wind.WindWholeSkyTests",
 			"com.jaymospowers.power.smoke.SmokeCinderwingTests",

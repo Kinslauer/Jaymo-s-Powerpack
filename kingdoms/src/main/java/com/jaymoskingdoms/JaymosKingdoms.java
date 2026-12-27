@@ -698,6 +698,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();
+		ShopWindow.register();
+		Storefronts.register();
+		CityStalls.register();
+		CaravanHall.register();
 		HomeTraps.register();
 		// 0.7.126: crooks among the villagers (theft, muggings, arson, pickpockets, scams) and their attachments
 		LOGGER.debug("crook attachments: {} {} {}", Crooks.CROOK, Crooks.NOTORIETY, Crooks.HOME);
@@ -1522,6 +1526,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.581) patron wrath and grace, the cast-out
 		PatronWrath.register();
 		CastOut.register();
+		// (Andy, 2026-12-27) what folk make of a player who drinks from the dead or eats them
+		DeadEaters.register();
 		Rites.register();
 		Sermons.register();
 		Services.register();

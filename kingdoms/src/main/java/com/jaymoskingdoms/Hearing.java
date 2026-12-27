@@ -584,6 +584,8 @@ public final class Hearing {
 			}
 			case "bow" -> Manners.bowed(player);
 			// ((Andy, 2026-12-03) a captive waving to someone passing, silently: CallForHelp)
+			// (Andy, 2026-12-27) the wheel's Knock, on the door before them
+			case "knock" -> Knocking.gestured(player);
 			case "wave" -> {
 				CallForHelp.waved(player);
 				// ((Andy's camp raid pick l3) a quiet raid's signal to go in: CampRaids)

@@ -843,7 +843,7 @@ public final class HeraldryWear {
 		}
 		String job = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
 		MerchantOffers offers = v.getOffers();
-		if (job.equals("shepherd")) {
+		if (Tailors.is(v)) {
 			offer(offers, "arming_doublet", DOUBLET_PRICE);
 			offer(offers, "hood", HOOD_PRICE);
 			offer(offers, "cloak", CLOAK_PRICE);
@@ -854,7 +854,7 @@ public final class HeraldryWear {
 				// (Mordhau harness 3) the long surcoat in the realm's colour
 				offer(offers, dyed(HeraldryArmour.stack("surcoat"), Outfits.rgb(Outfits.heraldry(f, level.getServer()).field())), SURCOAT_PRICE);
 			}
-		} else if (job.equals("armorer") && f.type().isRealm()) {
+		} else if ((job.equals("armorer") || job.equals(StoreKind.ARMS.id)) && f.type().isRealm()) {
 			offer(offers, coatOfPlates(level.getServer(), f), COAT_PRICE);
 			// (Mordhau harness 3) ailettes bearing the realm's arms
 			offer(offers, withArms(dyed(HeraldryArmour.stack("ailettes"), Outfits.rgb(Outfits.heraldry(f, level.getServer()).field())), level.getServer(), f), AILETTES_PRICE);
