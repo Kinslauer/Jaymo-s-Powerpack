@@ -20097,3 +20097,9 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 
 - William Wythers' Overhauled Overworld seals the bottom of its land with a sheet of bedrock, dropping 60 wide discs at random at one height in every chunk of 55 biomes: about 12,000 blocks set where 256 do, and a mark on the block over each for the server to look at again later. On a test server that sheet alone gave most of the 26,000 marks a new chunk carried.
 - Those biomes now get the same sheet, at the same height, from two discs a chunk that fit together without a hole (`ground/BedrockSheet`). New land only. Game test `BedrockSheetTests`. Reason only. Built; not played.
+
+## 0.39.35 (2026-12-27): flying over saved land no longer stops the server to ask which structure you're in (#4283)
+
+- Every second the game asks which structure each player stands in, for the advancements that hang on it, and reads the answer in the chunk that structure starts in, up to 8 chunks off. Flying fast, that chunk often isn't loaded yet, and the whole server waited for it: 12% of its time and one 3.2 second tick on a test flight over saved land.
+- Until that chunk is loaded the place counts as outside the structure (`WhereYouStandMixin`); the next look a second later settles it. The same look-up for each mob about to spawn no longer waits either (`StructureMobsMixin`): the land's own mobs spawn until it is there.
+- Game test `WhereYouStandTests`. Reason only. Built; not played.
