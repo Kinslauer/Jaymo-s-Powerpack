@@ -212,6 +212,9 @@ final class SolmereDuel {
 			if (d.begins == 0L) {
 				if (now - d.asked > WAITS) {
 					over(e.getKey(), d);
+					if (d.test) {
+						SolmereTesters.after(player, SolmereTesters.AWAY);
+					}
 					Solmeri.say(d.warrior, Solmeri.line(d.warrior, "duel.tired", 2));
 				} else if (d.warrior.distanceToSqr(at) < 16.0 && player.distanceTo(d.warrior) < GROUND_THERE) {
 					d.begins = now + COUNT;
@@ -253,7 +256,7 @@ final class SolmereDuel {
 		over(player.getUUID(), d);
 		if (d.test) {
 			SolmereArms.won(player, d.warrior);
-			Solmeri.say(d.warrior, Solmeri.line(d.warrior, "test.won", 3));
+			Solmeri.say(d.warrior, SolmereTesters.ends(d.warrior, true, SolmereTesters.after(player, SolmereTesters.WON)));
 			return;
 		}
 		SolmereVisitors.earn(player);
@@ -270,7 +273,8 @@ final class SolmereDuel {
 				SolmereArms.setBack(player);
 				SolmereArms.glint(d.warrior);
 			}
-			Solmeri.say(d.warrior, line.equals("duel.lost") ? Solmeri.line(d.warrior, "test.lost", 3) : Solmeri.line(d.warrior, line, 2));
+			int bouts = SolmereTesters.after(player, line.equals("duel.lost") ? SolmereTesters.LOST : line.equals("duel.foul") ? SolmereTesters.FOUL : SolmereTesters.LEFT_IT);
+			Solmeri.say(d.warrior, line.equals("duel.lost") ? SolmereTesters.ends(d.warrior, false, bouts) : Solmeri.line(d.warrior, line, 2));
 			return;
 		}
 		player.setAttached(NEXT, d.level.getGameTime() + AGAIN);

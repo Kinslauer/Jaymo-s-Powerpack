@@ -295,7 +295,7 @@ public final class GravitasActs {
 		GravitasMove move = fit.get(mob.getRandom().nextInt(fit.size()));
 		mob.lookAt(foe, 180.0F, 180.0F);
 		mob.getLookControl().setLookAt(foe, 180.0F, 180.0F);
-		use(level, mob, move, NPC_STRENGTH[standing]);
+		use(level, mob, move, NPC_STRENGTH[standing] * Solmeri.harder(mob));
 	}
 
 	// ---- the moves ----------------------------------------------------------------------------------------------------

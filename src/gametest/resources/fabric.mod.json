@@ -50,6 +50,7 @@
 			"com.jaymospowers.core.wounds.ToughBonesTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
+			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests"
 		],
