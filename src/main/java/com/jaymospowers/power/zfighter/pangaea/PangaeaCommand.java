@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * {@code join test-world} puts it in the Overworld's place, whole, in the world you're in: for a world made for testing, so it
  * wants the words typed out. The worlds lost so far go in, with the Nether, the Aether and the one that fell; {@code join
  * test-world all} puts every world in. {@code undo} brings the old land back ({@link PangaeaSwitch}).
+ * {@code raid} sends the next lord's band at the hold you're standing by ({@link PangaeaHolds}).
  */
 final class PangaeaCommand {
 	private PangaeaCommand() {
@@ -55,6 +56,13 @@ final class PangaeaCommand {
 				}
 				PangaeaSwitch.undo();
 				c.getSource().sendSuccess(() -> Component.literal("The old land is coming back. Everyone in the Overworld leaves it for a minute or so."), true);
+				return 1;
+			}))
+			.then(Commands.literal("raid").executes(c -> {
+				if (!PangaeaHolds.raid(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("Nobody can raid here: stand by a hold whose fire is lit."));
+					return 0;
+				}
 				return 1;
 			}))
 			.then(Commands.literal("here").executes(c -> {
