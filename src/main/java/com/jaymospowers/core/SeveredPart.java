@@ -1128,8 +1128,12 @@ public class SeveredPart extends Entity {
 	 * not a dead player's head they're still looking out of (once they're back, it's food like any other).
 	 */
 	public boolean edible() {
-		if (this.isRemoved() || pinned() || this.trophy || this.isOnFire() || this.isPassenger() || Carry.carrierOf(this) != null
-			|| this.blood == BladeBlood.NO_BLOOD) {
+		return !this.isPassenger() && Carry.carrierOf(this) == null && flesh();
+	}
+
+	/** As {@link #edible}, whether or not it's in somebody's hand (a player eats the one they hold: {@link FeedOnDead}). */
+	public boolean flesh() {
+		if (this.isRemoved() || pinned() || this.trophy || this.isOnFire() || this.blood == BladeBlood.NO_BLOOD) {
 			return false;
 		}
 		if (part() == Dismember.HEAD && this.level().getServer() != null) {
