@@ -122,7 +122,7 @@ public final class FlightProbe implements ModInitializer {
 		if (o instanceof ClientboundBundlePacket b) for (var p : b.subPackets()) one(p);
 		else if (o instanceof ClientboundChunkBatchFinishedPacket) player.connection.chunkSender.onChunkBatchReceivedByClient(Float.parseFloat(System.getProperty("fp.rate", "20")));
 		else if (o instanceof ClientboundKeepAlivePacket k) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
-		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id()));
+		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
 		else if (o instanceof ClientboundDisconnectPacket d) say("KICKED " + d.reason().getString());
 	}
 	static final ThreadMXBean TH = ManagementFactory.getThreadMXBean();

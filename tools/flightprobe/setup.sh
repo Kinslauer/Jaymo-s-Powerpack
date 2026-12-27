@@ -11,8 +11,8 @@ echo eula=false > eula.txt
 mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); mv hold/mods mods; tail -3 /tmp/first.log
 echo eula=true > eula.txt
 MC=$(find . -name 'server-26.3.jar' | head -1); echo "mc $MC"; find . -maxdepth 3 -name '*.jar' -not -path './mods/*' | head
-mkdir -p /tmp/api && cp mods/fabric-api*.jar /tmp/api/ && (cd /tmp/api && unzip -qo fabric-api*.jar 'META-INF/jars/*')
-CP="$MC:$(find libraries .fabric -name '*.jar' 2>/dev/null | tr '\n' ':')$(find /tmp/api/META-INF/jars -name '*.jar' | tr '\n' ':')"
+mkdir -p /tmp/api && ls mods/ | grep -i '^fabric-api' && for f in mods/fabric-api*.jar; do unzip -qo $f 'META-INF/*' -d /tmp/api || true; done; find /tmp/api -name '*.jar' | wc -l
+CP="$MC:$(find libraries .fabric -name '*.jar' 2>/dev/null | tr '\n' ':')$(find /tmp/api -name '*.jar' | tr '\n' ':')"
 echo "$CP" > /tmp/cp
 mkdir -p /tmp/out && if ! javac -proc:none -nowarn -cp "$CP" -d /tmp/out $P/src/fp/*.java; then
   javap -cp "$CP" net.minecraft.server.level.ServerPlayer net.minecraft.server.network.PlayerChunkSender net.minecraft.server.level.ServerChunkCache net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -E "teleportTo|class|onChunk|Loaded|keepAlive|KeepAlive|snapTo"; exit 1; fi
