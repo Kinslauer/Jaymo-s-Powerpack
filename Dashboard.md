@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4265 training pays off in your sleep (Powers, 2026-12-27)
+- [ ] #4264 the Solmeri take their foes by the neck (Powers, 2026-12-27)
 - [ ] #4263 the Solmeri tear up boulders, and Thunderclap sends shots back (Powers, 2026-12-27)
 - [ ] #4262 the Solmeri go after whoever they send flying (Powers, 2026-12-27)
 - [ ] #4261 the Seacarver, and the Solmeri throw charged punches too (Powers, 2026-12-26)
@@ -83,9 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
 - [ ] #4186 Four-stroke strings and the Within rack (Powers, 2026-12-26)
-- [ ] #4185 The Solmeri take up polearms, javelins and rocks (Powers, Kingdoms, 2026-12-26)
-- [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
-- …and 1671 older ones.
+- …and 1673 older ones.
 
 ## Health
 
