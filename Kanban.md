@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 02:36). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 02:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,11 +15,11 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · 🪶 Quill · #4290 · writing
 
 
 ## In review
 
+- [ ] [[Inbox/cr-11-downed-executions|cr-11-downed-executions]] · ☀️ Apollo · #4290 · in-review
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
