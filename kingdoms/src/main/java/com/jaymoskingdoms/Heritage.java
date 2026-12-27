@@ -308,7 +308,9 @@ public final class Heritage {
 		// flaws are the blood's). Earned: it wakes in whoever takes their throne ({@link GravitasPlayers#wake}), who may then pass it to
 		// their children; but anyone may be born to it from their first life (Andy, 2026-12-24: "make it accessible from the start",
 		// {@link #FROM_THE_START}). Appended last: ordinals are in packets and life stories.
-		SOLMERI(true, 0, Items.GOLD_INGOT, Stats.Stat.MIGHT, Stats.Stat.GRIT);
+		SOLMERI(true, 0, Items.GOLD_INGOT, Stats.Stat.MIGHT, Stats.Stat.GRIT),
+		// Append to keep the ordinals in saved life stories stable.
+		ELVEN(0, Items.BOW, Stats.Stat.FINESSE, Stats.Stat.WITS);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;
@@ -513,6 +515,13 @@ public final class Heritage {
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload.kind(), payload.variant()));
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.player;
+			if (HeritageVariants.legacyElf(player)) {
+				set(player, Kind.ELVEN, true);
+				HeritageVariants.set(player, HeritageVariants.of(player));
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Heritage::tick);
 		// (a Solmeri's fists are theirs only while the hand is empty, from the tick it empties to the tick it fills)
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, next) -> {

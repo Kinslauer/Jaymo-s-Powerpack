@@ -258,7 +258,7 @@ public final class VillagerHeritage {
 			case EMBERBORN -> W_EMBERBORN;
 			case WARRIORBORN -> W_WARRIORBORN;
 			case STONEBORN -> W_STONEBORN;
-			case SYLVAN -> W_SYLVAN;
+			case SYLVAN, ELVEN -> W_SYLVAN;
 			case NIGHTBORN -> W_NIGHTBORN;
 			case TIDEBORN -> W_TIDEBORN;
 			case RUBBERFOLK -> W_RUBBERFOLK;
@@ -306,7 +306,7 @@ public final class VillagerHeritage {
 				case HEARTLANDER -> W_HEARTLANDER;
 				case STONEBORN -> W_STONEBORN * (stone ? LEAN : 1);
 				case TIDEBORN -> W_TIDEBORN * (water ? LEAN : 1);
-				case SYLVAN -> W_SYLVAN * (forest ? LEAN : 1);
+				case SYLVAN, ELVEN -> W_SYLVAN * (forest ? LEAN : 1);
 				case VERDANT -> W_VERDANT * (biome.is(BiomeTags.IS_JUNGLE) ? LEAN : 1);
 				case EMBERBORN -> W_EMBERBORN * (hot ? LEAN : cold ? SHUN : 1);
 				case FROSTBORN -> W_FROSTBORN * (cold ? LEAN : hot ? SHUN : 1);
@@ -487,6 +487,10 @@ public final class VillagerHeritage {
 			return;
 		}
 		Heritage.Kind kind = of(entity);
+		if (HeritageVariants.legacyElf(living)) {
+			kind = Heritage.Kind.ELVEN;
+			born(living, kind, null);
+		}
 		if (DeepbornSigns.resident(living)) {
 			if (kind != Heritage.Kind.DEEPBORN) {
 				born(living, Heritage.Kind.DEEPBORN, null);

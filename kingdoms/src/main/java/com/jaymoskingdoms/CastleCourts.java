@@ -61,10 +61,10 @@ import org.jspecify.annotations.Nullable;
  * is one of the court from then on. A vampire player is welcome there at any hour, starts with a good name, and may feed and
  * sleep there with nobody minding. Whoever takes the crown frees the town (the vampires are gone in smoke, the people
  * grateful); a vampire may keep the court instead.</li>
- * <li><b>The fantasy castle: high elves.</b> A Sylvan realm that is proud of its blood whatever its ruler's temper
+ * <li><b>The fantasy castle: high elves.</b> An Elven realm that is proud of its blood whatever its ruler's temper
  * ({@link Purists}): outsiders pay {@value #OUTSIDER_PRICE} times the price and are walked out of the castle by its guards,
  * who never draw on them; a mask hides them until they're searched or caught, and then it goes worse. {@value #DEEDS} great
- * deeds, over any length of time, open the gate and bring the price down to one and a half times. Only a Sylvan can take
+ * deeds, over any length of time, open the gate and bring the price down to one and a half times. Only an elf can take
  * work, an oath or the crown there.</li>
  * <li><b>The ice castle</b> is Frostborn ({@link Havens}), <b>Stonehill</b> a realm like any other; all four have
  * townsfolk in some of their beds the day they are founded.</li>
@@ -248,7 +248,7 @@ final class CastleCourts {
 		}
 		List<Villager> folk = people(level, start, castle, had == null);
 		if (castle.equals(FANTASY)) {
-			Havens.make(level, f, "sylvan");
+			Havens.make(level, f, Heritage.Kind.ELVEN.key());
 		} else if (castle.equals(ICE)) {
 			Havens.make(level, f, "frostborn");
 		} else if (FarRealms.ours(castle)) {
@@ -683,9 +683,9 @@ final class CastleCourts {
 		return (thanked(f, p) ? THANKED_PRICE : OUTSIDER_PRICE) - 1.0;
 	}
 
-	/** {@code f} is the high elves' and {@code p} isn't Sylvan (mask or no mask): no work, no oath, no crown there. */
+	/** {@code f} is the high elves' and {@code p} isn't Elven (mask or no mask): no work, no oath, no crown there. */
 	static boolean barred(@Nullable Faction f, Player p) {
-		return elves(f) && !Heritage.is(p, Heritage.Kind.SYLVAN) || FarRealms.sacred(Rulers.server(), f);
+		return elves(f) && !Heritage.is(p, Heritage.Kind.ELVEN) || FarRealms.sacred(Rulers.server(), f);
 	}
 
 	/** As {@link #barred(Faction, Player)}; one who isn't about to be asked is taken for an outsider. */

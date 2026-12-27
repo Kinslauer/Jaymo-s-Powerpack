@@ -472,6 +472,7 @@ final class HeritageScreen extends Screen {
 			case HEARTLANDER -> 0xFF4CAF50;
 			case STONEBORN -> 0xFF9A9A9A;
 			case TIDEBORN -> 0xFF3A8FD0;
+			case ELVEN -> 0xFFBDA5FF;
 			case SYLVAN -> 0xFF6BBF3A;
 			case VERDANT -> 0xFF3E9A55;
 			case EMBERBORN -> 0xFFE07A2A;

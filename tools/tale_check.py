@@ -97,8 +97,14 @@ TRIES = {"persuade", "threaten", "bribe", "dice"}
 DRESS = {"fine", "plain", "ragged", "armoured", "bloodied"}
 TONGUES = {"common", "northern", "southern", "wildwood", "blossom", "old"}
 PATRONS = {"hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "ash_whisperer", "truth", "none"}
-HERITAGES = {"heartlander", "stoneborn", "tideborn", "sylvan", "verdant", "emberborn", "frostborn", "nightborn", "warriorborn", "earthling",
-             "stormborn", "dawnborn", "endborn", "dragonblood", "deepborn", "divine", "biobuilt", "rubberfolk", "solmeri", "goblin", "orc", "beastfolk", "hollow"}
+HERITAGES = {"heartlander", "stoneborn", "tideborn", "sylvan", "elven", "verdant", "emberborn", "frostborn", "nightborn", "warriorborn", "earthling",
+             "stormborn", "dawnborn", "endborn", "dragonblood", "deepborn", "divine", "biobuilt", "rubberfolk", "solmeri", "goblin", "orc", "beastfolk", "hollow", "hornkin", "illager", "swarm"}
+# The role is serialized for a later visit, including the chosen look.
+CAST_LOOKS = {
+    "hollow": {"zombie", "skeleton", "wraith", "reaper"},
+    "orc": {"ashskin", "bloodtusk"},
+    "goblin": {"boggart", "cavegrub", "kobold", "slimeborn"},
+}
 COMPARE = re.compile(r"^(reputation|hearts|coins|since:[a-z0-9_]+)(>=|<)(-?\d+)$")
 REQUIRED = {
     "talk": {"who", "say"}, "go": {"to"}, "search": {"at", "clues"}, "foe": {"who", "slain"},
@@ -695,7 +701,13 @@ def check_tale(path):
             # (night or day, or any other condition: when they are about)
             check_condition(c, where + ".hours", who["hours"], tale)
         unknown = set(who) - {"name", "body", "job", "female", "child", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
-                              "character", "as", "heritage"}
+                              "character", "as", "heritage", "variant", "wroth"}
+        if "heritage" in who and (who["heritage"] not in HERITAGES or who.get("body", "villager") not in ("villager", "fighter")):
+            c.err(where, "expected a known heritage on a villager or fighter")
+        if "variant" in who and who["variant"] not in CAST_LOOKS.get(who.get("heritage"), ()):
+            c.err(where, "variant does not belong to this quest heritage (omit for the base look)")
+        if "wroth" in who and (not isinstance(who["wroth"], bool) or "heritage" not in who):
+            c.err(where, "wroth requires a boolean and a heritage")
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)}")
         for slot in ("hand", "head", "chest"):

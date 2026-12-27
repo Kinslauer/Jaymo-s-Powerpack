@@ -1,13 +1,18 @@
 # Story quests: tales, board work and village life (Kingdoms)
 
-Andy asked whether Mebahel's RPG: Villager Quests and Companions could improve our questing (2026-11-14). That mod is
-All Rights Reserved and has no 26.3 build, so nothing of it is used: no code, no quests, no names. This is our own
+Andy asked whether Mebahel's RPG: Villager Quests and Companions could improve our questing (2026-11-14). At the time
+there was no build for our pack. We wrote our own code, stories and names. This is our own
 version of the ideas he ticked, all 29 rows of the pick list
 (https://claude.ai/artifact/SEdDPJyz5cuPAvaJ3oA1Hj). His follow-up: "these quests sound witcher 3 style, super in depth
 and layered, with multi day or even week involvements. i love it. please expand as you see fit", and "all in one PR".
 
 All code is in `kingdoms/` (package `com.jaymoskingdoms`). Tuning numbers are `static final` constants at the top of
 each class.
+
+On 2026-12-27 Andy shared a Discord reply from [Mebahel](https://www.curseforge.com/members/mebahel/projects)
+welcoming adaptation of [Villager Quests and Companions](https://www.curseforge.com/minecraft/mc-mods/mebahels-rpg-villager-quests-and-companions)
+logic for Hollows and Vile Souls and asking for links in the changelog. Two Knocks and The Last Fare use our own dialogue,
+quest data and code. We did not decompile the mod or import its files.
 
 ## 1. What the player sees
 
@@ -93,6 +98,11 @@ Each role is a person or a creature of the tale. The asker is always the role `g
 - `name`: a name, or a list to pick one from. Our own names; plain folk names, no titles from other works.
 - `body`: `villager` (a townsperson: stands and talks), `fighter` (an armed person: can be fought, yields, can be
   spared), or an entity id (`minecraft:wolf`, `jaymoskingdoms:...`) for a beast or monster.
+- On an MCA `fighter` or `villager`, use `"heritage": "hollow"` with `"variant": "zombie"`, `skeleton`, `wraith` or
+  `reaper`. Omit the variant for Pallid. Vile Soul roles can use `orc` (Ashskin or Bloodtusk), `goblin` (Boggart,
+  Cavegrub, Kobold or Slimeborn), `hornkin` or `illager`. Use lowercase keys. A Wroth double takes a heritage and
+  `"wroth": true` to mark its soul. A returning recruit uses the same role data. Only fighters can return as recruits.
+  See `two_knocks.json` and `the_last_fare.json` for the surrender and return branches.
 - `job` (villager): their trade, for clothes. `female`: true or false, if it matters.
 - `at`: the place they wait. They're set out when the player first comes near it. May be a switch
   (`{ "?mark:fair_in_time": "halt", "?": "winter" }`): where they are when they're set out, and if it changes while

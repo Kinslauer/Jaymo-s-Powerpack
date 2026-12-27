@@ -163,6 +163,7 @@ public final class Peoples {
 			case STONEBORN -> People.STONEBORN;
 			case WARRIORBORN -> People.WARRIORBORN;
 			case SYLVAN -> People.SYLVAN;
+			case ELVEN -> People.OTHER;
 			case BIOBUILT -> People.BIOBUILT;
 			case VERDANT -> People.VERDANT;
 			case EMBERBORN -> People.EMBERBORN;

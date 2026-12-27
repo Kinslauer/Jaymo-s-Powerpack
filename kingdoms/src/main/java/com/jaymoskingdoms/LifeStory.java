@@ -276,7 +276,7 @@ public final class LifeStory {
 		Heritage.Kind.RUBBERFOLK, Heritage.Kind.EMBERBORN, Heritage.Kind.STONEBORN, Heritage.Kind.SYLVAN));
 	/** (0.7.443) The heritages that can take the greenskin road: those that pass for human (not the Tideborn, Stoneborn, Warrior-born, Sylvan, Bio-built, (0.7.490) Beastfolk or Hollow). */
 	static final Set<Heritage.Kind> GREENSKIN_KINDS = java.util.Collections.unmodifiableSet(java.util.EnumSet.complementOf(java.util.EnumSet.of(
-		Heritage.Kind.TIDEBORN, Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN, Heritage.Kind.BIOBUILT, Heritage.Kind.GOBLIN,
+		Heritage.Kind.TIDEBORN, Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN, Heritage.Kind.ELVEN, Heritage.Kind.BIOBUILT, Heritage.Kind.GOBLIN,
 		Heritage.Kind.ORC, Heritage.Kind.BEASTFOLK, Heritage.Kind.HOLLOW, Heritage.Kind.HORNKIN, Heritage.Kind.ILLAGER)));
 	/** (Andy 2026-12-11) The Hornkin-born's war fort: the land made round it before they wake (chunks; a fort rising needs its rivals' too). */
 	static final int HORNKIN_LAND = 8;
@@ -626,6 +626,7 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.STONEBORN, "mountain"),
 				Answer.born(Heritage.Kind.TIDEBORN, "coast"),
 				Answer.born(Heritage.Kind.SYLVAN, "forest"),
+				Answer.born(Heritage.Kind.ELVEN, "archive"),
 				Answer.born(Heritage.Kind.VERDANT, "valley"),
 				Answer.born(Heritage.Kind.EMBERBORN, "forge"),
 				Answer.born(Heritage.Kind.FROSTBORN, "north"),
@@ -3220,7 +3221,7 @@ public final class LifeStory {
 	/** The villages of the land a heritage comes from. */
 	private static TagKey<Structure> villages(Heritage.Kind heritage) {
 		return switch (heritage) {
-			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> StructureTags.ON_TAIGA_VILLAGE_MAPS;
+			case STONEBORN, SYLVAN, ELVEN, NIGHTBORN, HOLLOW -> StructureTags.ON_TAIGA_VILLAGE_MAPS;
 			case BEASTFOLK -> StructureTags.ON_SAVANNA_VILLAGE_MAPS;
 			case FROSTBORN -> StructureTags.ON_SNOWY_VILLAGE_MAPS;
 			case EMBERBORN, WARRIORBORN -> StructureTags.ON_SAVANNA_VILLAGE_MAPS;
@@ -4391,7 +4392,7 @@ public final class LifeStory {
 			case TIDEBORN -> List.of(new ItemStack(Items.FISHING_ROD), new ItemStack(Items.COOKED_COD, 4));
 			case STONEBORN -> List.of(Crude.stack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
 			case WARRIORBORN -> List.of(Crude.stack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
-			case SYLVAN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
+			case SYLVAN, ELVEN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
 			case BEASTFOLK -> List.of(Crude.stack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
 			case EMBERBORN -> List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.BAKED_POTATO, 4));
 			case FROSTBORN -> List.of(Crude.stack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));

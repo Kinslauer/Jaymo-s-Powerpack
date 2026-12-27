@@ -1,0 +1,157 @@
+{
+  "title": "Two Knocks",
+  "start": {
+    "by": "giver",
+    "jobs": [
+      "farmer",
+      "shepherd"
+    ],
+    "weight": 2
+  },
+  "cast": {
+    "stranger": {
+      "name": "Mara Fen",
+      "body": "fighter",
+      "heritage": "hollow",
+      "female": true,
+      "at": "post",
+      "health": 50,
+      "damage": 5,
+      "armor": 4,
+      "hand": "minecraft:iron_axe",
+      "variant": "zombie"
+    }
+  },
+  "places": {
+    "post": {
+      "at": "near",
+      "from": "home",
+      "dist": [
+        65,
+        110
+      ],
+      "name": "the old stile"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "A Hollow waits at the old stile. She's taken a swing at every hand I've sent up there. The sheep are still on the far side.",
+        "There's a thing she does with the haft. Two knocks, then she waits. My sister and I used to do that through the wall when we were little. We buried her last spring."
+      ],
+      "replies": [
+        {
+          "say": "I'll get the path clear.",
+          "i_say": "I'll bring the sheep through.",
+          "then": "stand",
+          "journal": "A Hollow waits at the old stile. She's taken a swing at every hand I've sent up there. The sheep are still on the far side."
+        },
+        {
+          "say": "You'll have to ask someone else.",
+          "i_say": "I'm sorry. I can't help you.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "stand": {
+      "do": "foe",
+      "who": "stranger",
+      "goal": "Confront {stranger} at the old stile",
+      "taunt": "Stay back! I can smell the blood in you.",
+      "plea": "Wait. Two knocks. Will you knock twice for me? I can't feel it in my hand any more.",
+      "mercy": "Twice. There. Your family heard you, Mara.",
+      "thanks": "Then tell them I'll wait on this side till I can bear the smell.",
+      "slain": "after_slain",
+      "spared": "after_spared",
+      "spared_returns": {
+        "days": [
+          2,
+          4
+        ],
+        "say": "We talked through the fence till dawn. It's easier out in the wind. If you'll have me, I'll walk ahead of you. Two knocks on a tree means trouble.",
+        "as": "recruit"
+      }
+    },
+    "peace": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Return to {giver}",
+      "say": [
+        "She'd mended the stile. I knocked twice and she knocked back. Tomorrow I'll bring a stool and sit with her a while."
+      ],
+      "replies": [
+        {
+          "say": "I'll leave you to it.",
+          "i_say": "I'm glad you went.",
+          "then": "end:kept"
+        }
+      ]
+    },
+    "loss": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Return to {giver}",
+      "say": [
+        "I went up to fetch the flock. She'd mended the stile with a bit of blue ribbon. I tied that round her wrist myself, before they shut the lid."
+      ],
+      "replies": [
+        {
+          "say": "I'll leave you to it.",
+          "i_say": "I'm sorry for your loss.",
+          "then": "end:lost"
+        }
+      ]
+    },
+    "after_spared": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "giver",
+      "then": "peace"
+    },
+    "after_slain": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "giver",
+      "then": "loss"
+    }
+  },
+  "endings": {
+    "refused": {
+      "text": "I left {giver} to find someone else."
+    },
+    "kept": {
+      "text": "I spared {stranger}. There's a stool on either side of the stile now.",
+      "karma": {
+        "light": 3
+      },
+      "marks": [
+        "two_knocks_spared"
+      ],
+      "reward": {
+        "hearts": 8,
+        "reputation": 5
+      },
+      "town": [
+        "There's a stool on either side of the stile now."
+      ]
+    },
+    "lost": {
+      "text": "I killed {stranger} at the old stile.",
+      "reward": {
+        "coins": 18
+      },
+      "marks": [
+        "two_knocks_slain"
+      ]
+    }
+  }
+}

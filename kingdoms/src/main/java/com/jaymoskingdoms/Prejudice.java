@@ -146,7 +146,7 @@ public final class Prejudice {
 			case HORNKIN -> HornkinBlood.PREJUDICE;
 			case STONEBORN -> STONEBORN;
 			case WARRIORBORN -> WARRIORBORN;
-			case SYLVAN -> SYLVAN;
+			case SYLVAN, ELVEN -> SYLVAN;
 			case BIOBUILT -> BIOBUILT;
 			case ILLAGER -> IllagerBlood.PREJUDICE;
 			case BEASTFOLK -> BEASTFOLK;

@@ -268,10 +268,10 @@ public final class CastleTests {
 		final ServerLevel level = helper.getLevel();
 		final MinecraftServer server = level.getServer();
 		final BlockPos seat = helper.absolutePos(new BlockPos(3, 1, 3));
-		final Villager ruler = villager(helper, new Vec3(3.5, 1.0, 3.5), Heritage.Kind.SYLVAN);
+		final Villager ruler = villager(helper, new Vec3(3.5, 1.0, 3.5), Heritage.Kind.ELVEN);
 		final Faction f = realm(server, "Whitehall", seat, ruler, CastleCourts.FANTASY, new BoundingBox(seat).inflatedBy(3));
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
-		check(helper, CastleCourts.elves(f) && Purists.is(f) && Purists.blood(f) == Heritage.Kind.SYLVAN, "not proud of their blood");
+		check(helper, CastleCourts.elves(f) && Purists.is(f) && Purists.blood(f) == Heritage.Kind.ELVEN, "not proud of their blood");
 		check(helper, CastleCourts.barred(f, player), "an outsider may serve");
 		check(helper, CastleCourts.markup(f, player) == CastleCourts.OUTSIDER_PRICE - 1.0, "priced at %s over", CastleCourts.markup(f, player));
 		for (int i = 0; i < CastleCourts.DEEDS; i++) {
@@ -280,6 +280,19 @@ public final class CastleTests {
 		}
 		check(helper, CastleCourts.thanked(f, player) && CastleCourts.markup(f, player) == CastleCourts.THANKED_PRICE - 1.0, "three deeds changed nothing");
 		check(helper, CastleCourts.barred(f, player), "the thanked may rule");
+		Heritage.set(player, Heritage.Kind.SYLVAN, true);
+		check(helper, CastleCourts.barred(f, player), "woodland folk passed as elves");
+		Heritage.set(player, Heritage.Kind.ELVEN, true);
+		check(helper, !CastleCourts.barred(f, player), "elves barred from their own court");
+		for (final HeritageVariants.Variant elf : List.of(HeritageVariants.Variant.HIGHELF, HeritageVariants.Variant.MOONELF, HeritageVariants.Variant.BLOODELF)) {
+			check(helper, HeritageVariants.at(Heritage.Kind.ELVEN, elf.index()) == elf, "lost look %s", elf);
+			check(helper, !HeritageVariants.of(Heritage.Kind.SYLVAN).contains(elf), "shared look %s", elf);
+			ruler.setAttached(Heritage.HERITAGE, Heritage.Kind.SYLVAN.key());
+			ruler.setAttached(HeritageVariants.VARIANT, elf.key());
+			check(helper, HeritageVariants.legacyElf(ruler), "missed old elf %s", elf);
+			VillagerHeritage.born(ruler, Heritage.Kind.ELVEN, null);
+			check(helper, HeritageVariants.of(ruler) == elf, "changed saved look %s", elf);
+		}
 		server.getPlayerList().remove(player);
 		Leftovers.clear(helper);
 		helper.succeed();

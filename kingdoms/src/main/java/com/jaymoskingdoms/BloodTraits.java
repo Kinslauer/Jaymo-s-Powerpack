@@ -33,7 +33,7 @@ import net.minecraft.world.entity.player.Player;
  * <ul>
  * <li><b>Stoneborn</b> (the dwarf): {@link Trait#HARDY} poison harms half as much; {@link Trait#BEARER} heavy armour never
  * slows them ({@code ClassPerks}).</li>
- * <li><b>Sylvan</b> (the elf): {@link Trait#FEY_WARD} a charm is saved against twice; {@link Trait#TRANCE} the need for
+ * <li><b>Sylvan and Elven</b>: {@link Trait#FEY_WARD} a charm is saved against twice; {@link Trait#TRANCE} the need for
  * sleep builds at half the pace; {@link Trait#KEEN} an ambush never catches them off guard ({@link Surprise}).</li>
  * <li><b>Heartlander</b> (the halfling): {@link Trait#LUCKY_ESCAPE} a failed save is sometimes rolled again;
  * {@link Trait#BRAVE} fear is saved against twice. (The human's "a little of everything" is the Heartlander's free
@@ -70,6 +70,7 @@ public final class BloodTraits {
 
 	static {
 		TRAITS.put(Heritage.Kind.STONEBORN, EnumSet.of(Trait.HARDY, Trait.BEARER));
+		TRAITS.put(Heritage.Kind.ELVEN, EnumSet.of(Trait.TRANCE, Trait.KEEN));
 		TRAITS.put(Heritage.Kind.SYLVAN, EnumSet.of(Trait.FEY_WARD, Trait.TRANCE, Trait.KEEN));
 		TRAITS.put(Heritage.Kind.HEARTLANDER, EnumSet.of(Trait.LUCKY_ESCAPE, Trait.BRAVE));
 		TRAITS.put(Heritage.Kind.EARTHLING, EnumSet.of(Trait.MIND_WARD));

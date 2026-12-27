@@ -62,7 +62,7 @@ public final class HomeLands {
 			case FROSTBORN -> Land.SNOW;
 			case DAWNBORN -> Land.DESERT;
 			case BEASTFOLK, EMBERBORN, WARRIORBORN -> Land.SAVANNA;
-			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> Land.TAIGA;
+			case STONEBORN, SYLVAN, ELVEN, NIGHTBORN, HOLLOW -> Land.TAIGA;
 			case TIDEBORN -> Land.COAST;
 			case RUBBERFOLK -> Land.WET;
 			case DIVINE -> Land.SKY;
@@ -157,7 +157,7 @@ public final class HomeLands {
 			case FROSTBORN -> HomeLands::snowy;
 			case DAWNBORN -> b -> b.is(ConventionalBiomeTags.IS_DESERT);
 			case BEASTFOLK, EMBERBORN, WARRIORBORN -> b -> b.is(BiomeTags.IS_SAVANNA) || b.is(ConventionalBiomeTags.IS_SAVANNA);
-			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> b -> b.is(BiomeTags.IS_TAIGA) && !snowy(b);
+			case STONEBORN, SYLVAN, ELVEN, NIGHTBORN, HOLLOW -> b -> b.is(BiomeTags.IS_TAIGA) && !snowy(b);
 			// (round two) the sand of the coasts, and the jungles and swamps (a Divine-born's is the Aether: no Overworld start for it)
 			case TIDEBORN -> b -> b.is(BiomeTags.IS_BEACH) && !snowy(b);
 			case RUBBERFOLK -> HomeLands::wet;

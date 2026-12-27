@@ -411,6 +411,7 @@ public final class HeritageKits {
 		kind(Heritage.Kind.HEARTLANDER, Move.STROKE_OF_FORTUNE, Perk.LUCKY, Perk.SOFT);
 		kind(Heritage.Kind.STONEBORN, Move.SHIELD_WALL, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.TIDEBORN, Move.TIDAL_BREATH, Perk.NONE, Perk.LANDBOUND);
+		kind(Heritage.Kind.ELVEN, Move.ARCANE_REFLEX, Perk.QUICK_HANDS, Perk.FRAIL);
 		kind(Heritage.Kind.SYLVAN, Move.ROOT_SNARE, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.VERDANT, Move.STRETCH, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.EMBERBORN, Move.FORGE_BLESSING, Perk.NONE, Perk.HEAVY_WATER);

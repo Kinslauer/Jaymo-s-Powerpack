@@ -226,9 +226,9 @@ public final class HeritageVariants {
 		SPRITE(Heritage.Kind.SYLVAN, 0xC8F0D0, 0.2F, Land.FLOWERS, null, null),
 		NYMPH(Heritage.Kind.SYLVAN, 0x8CD0D8, 0.22F, Land.SWAMP, null, Heritage.Kind.TIDEBORN),
 		FAERIE(Heritage.Kind.SYLVAN, 0xF0C8F0, 0.2F, Land.CHERRY, Element.IRRADIATED, null),
-		HIGHELF(Heritage.Kind.SYLVAN, 0xF4E8D0, 0.18F, Land.HIGH, Element.HIGHFIELD, null),
-		MOONELF(Heritage.Kind.SYLVAN, 0xB4B8E0, 0.25F, Land.DARK, null, Heritage.Kind.NIGHTBORN),
-		BLOODELF(Heritage.Kind.SYLVAN, 0xE0B0A8, 0.18F, Land.HOT, null, Heritage.Kind.EMBERBORN),
+		HIGHELF(Heritage.Kind.ELVEN, 0xF4E8D0, 0.18F, Land.HIGH, Element.HIGHFIELD, null),
+		MOONELF(Heritage.Kind.ELVEN, 0xB4B8E0, 0.25F, Land.DARK, null, Heritage.Kind.NIGHTBORN),
+		BLOODELF(Heritage.Kind.ELVEN, 0xE0B0A8, 0.18F, Land.HOT, null, Heritage.Kind.EMBERBORN),
 		// ---- (0.7.490) Beastfolk, the family (ids stable; abilities come with the next patch)
 		ARACHNID(Heritage.Kind.BEASTFOLK, 0x3A2E3E, 0.2F, Land.DARK, null, null),
 		AVIAN(Heritage.Kind.BEASTFOLK, 0, 0.0F, Land.HIGH, Element.HIGHFIELD, Heritage.Kind.STORMBORN),
@@ -276,9 +276,9 @@ public final class HeritageVariants {
 			return this.hybrid;
 		}
 
-		/** 1 or more: which of its heritage's looks this is (0 is the first). */
+		/** Which of its heritage's looks this is (0 is the first). */
 		public int index() {
-			return of(this.heritage).indexOf(this) + 1;
+			return this == HIGHELF ? 0 : of(this.heritage).indexOf(this) + 1;
 		}
 
 		public Component title() {
@@ -329,15 +329,18 @@ public final class HeritageVariants {
 	public static List<Variant> of(Heritage.Kind kind) {
 		List<Variant> out = new ArrayList<>(2);
 		for (Variant v : Variant.values()) {
-			if (v.heritage == kind) {
+			if (v.heritage == kind && v != Variant.HIGHELF) {
 				out.add(v);
 			}
 		}
 		return out;
 	}
 
-	/** {@code kind}'s look number {@code index} (0: the first, null), or null past its last. */
+	/** {@code kind}'s look number {@code index} (0: the first, High Elf for elves and null otherwise), or null past its last. */
 	public static @Nullable Variant at(Heritage.Kind kind, int index) {
+		if (index == 0 && kind == Heritage.Kind.ELVEN) {
+			return Variant.HIGHELF;
+		}
 		List<Variant> all = of(kind);
 		return index >= 1 && index <= all.size() ? all.get(index - 1) : null;
 	}
@@ -349,6 +352,16 @@ public final class HeritageVariants {
 		return v != null && v.heritage == VillagerHeritage.of(entity) ? v : null;
 	}
 
+	/** Older saves stored all three elven looks under Sylvan. Read the raw key before settle drops it. */
+	static boolean legacyElf(Entity entity) {
+		if (!Heritage.Kind.SYLVAN.key().equals(entity.getAttached(Heritage.HERITAGE))) {
+			return false;
+		}
+		String key = entity.getAttached(VARIANT);
+		Variant v = key == null ? null : Variant.byKey(key);
+		return v != null && v.heritage == Heritage.Kind.ELVEN;
+	}
+
 	/** Whether {@code entity} has a variant settled yet ({@link #BASE} counts). */
 	static boolean settled(Entity entity) {
 		return entity.hasAttached(VARIANT);
@@ -356,6 +369,9 @@ public final class HeritageVariants {
 
 	/** Puts variant {@code v} (null: the first look) on {@code entity}, and its trait. */
 	public static void set(LivingEntity entity, @Nullable Variant v) {
+		if (v == null && VillagerHeritage.of(entity) == Heritage.Kind.ELVEN) {
+			v = Variant.HIGHELF;
+		}
 		entity.setAttached(VARIANT, v == null ? BASE : v.key());
 		traits(entity);
 		// (0.7.490) and the look's own kit attributes (the heritage's were put on before the look was)
@@ -370,7 +386,7 @@ public final class HeritageVariants {
 
 	/** The look name of {@code kind}'s first. */
 	public static Component baseTitle(Heritage.Kind kind) {
-		return Component.translatable("variant.jaymoskingdoms." + kind.key() + "_base");
+		return kind == Heritage.Kind.ELVEN ? Variant.HIGHELF.title() : Component.translatable("variant.jaymoskingdoms." + kind.key() + "_base");
 	}
 
 	/** The name of {@code kind}'s look number {@code index}. */
@@ -436,6 +452,13 @@ public final class HeritageVariants {
 		// (Cogtail picks) the Cogtails are rare at birth: they don't count toward the first look's share either
 		long common = all.stream().filter(v -> !Cogtails.is(v)).count();
 		float base = W_BASE * Math.max(1.0F, common / (float) BASE_SHARE_VARIANTS);
+		if (kind == Heritage.Kind.ELVEN) {
+			// High Elf occupies the first slot but keeps its affinity for heights and Highfield.
+			base = fits(level, pos, Variant.HIGHELF.land) ? W_VARIANT * LEAN : W_VARIANT;
+			if (level instanceof ServerLevel server && Monoliths.near(server, pos, Element.HIGHFIELD, REMNANT_RANGE)) {
+				base *= REMNANT_LEAN;
+			}
+		}
 		float total = base;
 		for (int i = 0; i < all.size(); i++) {
 			Variant v = all.get(i);

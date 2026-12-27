@@ -5,7 +5,7 @@
   "message.jaymoskingdoms.court.keep": "[Keep the court]",
   "message.jaymoskingdoms.court.kept": "Nothing changes in %s but the name on the throne. The court is yours, and so is the town's silence.",
   "message.jaymoskingdoms.court.none": "You wear no crown with such a court to answer for.",
-  "message.jaymoskingdoms.elves.barred": "Only a Sylvan may serve or rule there. They will not discuss it.",
+  "message.jaymoskingdoms.elves.barred": "Only an elf may serve or rule there. They will not discuss it.",
   "message.jaymoskingdoms.elves.caught": "%s has seen the face under the mask. They take the lie harder than the blood.",
   "message.jaymoskingdoms.elves.deed.captive": "You brought one of theirs home to %s. Nobody thanked you aloud. It was noticed.",
   "message.jaymoskingdoms.elves.deed.monster": "The beast that troubled %s is dead by your hand. It was noticed.",
@@ -33,7 +33,7 @@
   "talk.jaymoskingdoms.court.kin.0": "Ah. One of us. Come in out of the sun, the house is yours at any hour.",
   "talk.jaymoskingdoms.court.kin.1": "No need to hide your teeth here. Sleep where you like. Drink where you like.",
   "talk.jaymoskingdoms.court.kin.2": "We thought we smelled an old cellar. Welcome home, cousin.",
-  "talk.jaymoskingdoms.elves.gate.0": "The town is for trade. The castle is for Sylvan. Out.",
+  "talk.jaymoskingdoms.elves.gate.0": "The town is for trade. The castle is for elves. Out.",
   "talk.jaymoskingdoms.elves.gate.1": "You have come through the wrong gate. They are all the wrong gate for you.",
   "talk.jaymoskingdoms.elves.gate.2": "Walk, please. We would rather not touch you twice.",
   "talk.jaymoskingdoms.elves.gate.3": "Mind the floors. They were laid before your people had floors."
