@@ -20567,3 +20567,42 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
   it only means looking in the old place again.
 - For a world made for testing. It still wants: the way it comes about in play, the map from space, portals, what lives there.
 - Built; not played.
+
+## 0.39.69 (2026-12-27): Each piece of the joined land keeps its own world's rules (#4322)
+
+- On Pangaea you weigh about a third as much on the Moon's pieces, more than twice as much on Rustfall's, and half as much again on
+  Solmere's, and Cinder's piece is as hot as Cinder is. Weight comes on over the first steps past a border, so nobody drops out
+  of the air.
+- The sky over each piece is its own world's: red over Rustfall, green over the Verdant World, black with the stars out at noon over the Moon.
+- A Nether portal on it leads nowhere: the Nether is part of the land now. One you're still on the other side of leads back.
+- Built; not played.
+
+## 0.39.70 (2026-12-27): The lands' joining, watched from space (#4322)
+
+- `/pangaea join test-world film` brings the joining about as it will come in play: everyone in the Overworld is thrown out into the
+  dark and held off home's face, safe and with no need of air, while the land under them changes, and then wakes where they
+  stood. Somebody who logs off meanwhile is put back when they return.
+- Home's ball in deep space and on the star map shows the joined land once it's there, and the old land again if it's put back.
+- Once the lands have joined, no other world falls on the Overworld.
+- Nothing in play sets it off yet.
+- Built; not played.
+
+## 0.39.71 (2026-12-27): Lords of the joined land (#4323)
+
+- Each piece of the joined land that came from another world has a hold near its heart: a lord's hall, tents, a fire and a watch post, built of what
+  that world gave them, and seven to twelve people. It's found the first time you come near.
+- Now and then a neighbouring lord sends a band over the border at the hold you're near. If they kill its lord, it answers to them. Put raiders
+  down yourself and the lord pays you for it.
+- They talk: about the place, what was there before, and who raids them. They leave you alone until you strike one of them.
+- The Wroth's hold does as the others do, nearly. Don't stay long.
+- `/pangaea raid` (operators) sends a band at the hold you're standing by.
+- Built; not played.
+
+## 0.39.72 (2026-12-27): Oskar's way back (#4325)
+
+- A day or so after the lands join, Oskar of the Farwatch finds you. He can put the old land back, once, and it will kill him. He tells you so.
+- He won't do it on your word alone. A lord of every world that's in the land has to agree (all but the Wroth), and so does every player who's on.
+  Lords have their reasons: find out what moves each one, or put down five raiders on their wall. A lord who answers to another has to be freed first.
+- His coils stand in the middle of the land. When everyone has agreed, he has to be told to, twice.
+- What was built on the joined land goes with it. It never joins again.
+- Built; not played.
