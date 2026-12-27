@@ -283,6 +283,21 @@ final class StoreStock {
 
 	/** {@code each} of exactly {@code stack} (its enchantments, its gem, its wear), so nothing else passes for it. */
 	@SuppressWarnings({"unchecked", "rawtypes"})
+	/** How many bars (or gems) go into each piece of gear, by the end of its id. */
+	private static final Map<String, Integer> BARS = Map.ofEntries(Map.entry("_helmet", 5), Map.entry("_chestplate", 8), Map.entry("_leggings", 7), Map.entry("_boots", 4),
+		Map.entry("_sword", 2), Map.entry("_axe", 3), Map.entry("_pickaxe", 3), Map.entry("_shovel", 1), Map.entry("_hoe", 2), Map.entry("_spear", 1), Map.entry("_horse_armor", 8));
+	/** What each metal's gear is made of. */
+	private static final Map<String, Item> METAL = Map.of("copper", Items.COPPER_INGOT, "iron", Items.IRON_INGOT, "golden", Items.GOLD_INGOT, "diamond", Items.DIAMOND);
+
+	/** What the metal in vanilla's forged gear is worth: its grid recipes are switched off (Powers' smithing), so {@link Economy#worth} has no price for it. */
+	private static long forged(MinecraftServer server, ItemStack stack) {
+		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		int cut = id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) ? id.getPath().indexOf('_') : -1;
+		Item metal = cut < 0 ? null : METAL.get(id.getPath().substring(0, cut));
+		Integer bars = metal == null ? null : BARS.get(id.getPath().substring(cut));
+		return bars == null ? 0L : Math.round(Economy.worth(server, metal) * bars * (double)Economy.MADE_SHARE);
+	}
+
 	private static ItemCost cost(ItemStack stack, int each) {
 		if (stack.getComponentsPatch().isEmpty()) {
 			return new ItemCost(stack.getItem(), each);
@@ -312,7 +327,7 @@ final class StoreStock {
 
 	/** What one of {@code stack} is worth (milli): a bauble by its rarity at least, and less the more worn it is. */
 	static long worth(MinecraftServer server, ItemStack stack) {
-		long worth = Economy.worth(server, stack.getItem());
+		long worth = Math.max(Economy.worth(server, stack.getItem()), forged(server, stack));
 		if (bauble(stack)) {
 			worth = Math.max(worth, BAUBLE_WORTH[Math.min(BAUBLE_WORTH.length - 1, stack.getRarity().ordinal())]);
 		}
