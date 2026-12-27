@@ -36,6 +36,9 @@ abstract class ArmourGrimeMixin {
 	/** And its rust. */
 	@Unique
 	private static int jaymospowers$rust;
+	/** And how burnt it is. */
+	@Unique
+	private static int jaymospowers$charred;
 	/** And the holes worn into it. */
 	@Unique
 	private static int[] jaymospowers$holes = new int[0];
@@ -48,6 +51,7 @@ abstract class ArmourGrimeMixin {
 		jaymospowers$blood = com.jaymospowers.client.blood.BloodSettings.off() || com.jaymospowers.client.blood.BloodSettings.streamerSafe() ? null
 			: com.jaymospowers.core.blood.Bloodied.blood(stack);
 		jaymospowers$rust = com.jaymospowers.core.wet.Rust.rust(stack);
+		jaymospowers$charred = com.jaymospowers.core.wet.Charred.of(stack);
 		jaymospowers$holes = com.jaymospowers.core.ArmourHoles.spots(stack);
 	}
 
@@ -60,7 +64,7 @@ abstract class ArmourGrimeMixin {
 		var blood = jaymospowers$blood;
 		int rust = jaymospowers$rust;
 		int[] holes = jaymospowers$holes;
-		return (grime != null || blood != null || rust > 0 || holes.length > 0) && texture instanceof Identifier id
-			? ArmourGrimeTextures.armour(id, grime, blood, rust, holes) : texture;
+		return (grime != null || blood != null || rust > 0 || holes.length > 0 || jaymospowers$charred > 0) && texture instanceof Identifier id
+			? com.jaymospowers.client.wet.CharTextures.worn(ArmourGrimeTextures.armour(id, grime, blood, rust, holes), jaymospowers$charred) : texture;
 	}
 }

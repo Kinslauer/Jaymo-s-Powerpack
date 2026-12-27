@@ -384,10 +384,11 @@ public class CostumeScreen extends Screen {
 		this.takeOff.active = !tailoring() && Costume.worn(player) != null;
 		CostumeDesign wornNow = Costume.worn(player);
 		this.maskToggle.active = wornNow != null && wornNow.mask() != CostumeDesign.Mask.NONE;
-		int tears = wornNow == null || wornNow.organic() && Costume.symbioteShape(player) || wornNow.integrity() >= 1.0F ? 0 : wornNow.tear() + 1;
+		int tears = wornNow == null || wornNow.organic() && Costume.symbioteShape(player) ? 0 : com.jaymospowers.costume.CostumeWear.damage(wornNow);
 		this.mend.active = !tailoring() && tears > 0;
 		this.mend.setTooltip(tears > 0 ? net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.jaymospowers.costume.mend_cost",
-			Component.translatable("tooltip.jaymospowers.costume.tear." + Math.max(1, wornNow.tear())), tears * com.jaymospowers.costume.CostumeWear.MEND_STRING,
+			Component.translatable(wornNow.integrity() >= 1.0F ? "tooltip.jaymospowers.charred." + com.jaymospowers.core.wet.Charred.STAGES[tears]
+				: "tooltip.jaymospowers.costume.tear." + Math.max(1, wornNow.tear())), tears * com.jaymospowers.costume.CostumeWear.MEND_STRING,
 			tears * com.jaymospowers.costume.CostumeWear.MEND_WOOL)) : null);
 		this.maskToggle.setMessage(Component.translatable(Costume.unmasked(player) ? "screen.jaymospowers.costume.mask_on"
 			: "screen.jaymospowers.costume.mask_off"));

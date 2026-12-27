@@ -789,7 +789,8 @@ public final class GuardTests {
 			right.stop();
 			done(helper, mob, other);
 			other.discard();
-			player.snapTo(mob.getX() + 40, mob.getY(), mob.getZ(), 0, 0);
+			// (far over every test: the ones beside this have players of their own)
+			mob.snapTo(mob.getX(), mob.getY() + 1000, mob.getZ(), 0, 0);
 			check(helper, !ArmedHumanoids.nearby(mob), "distant fight uses vanilla");
 		} finally {
 			ArmedHumanoids.testEnabled = null;

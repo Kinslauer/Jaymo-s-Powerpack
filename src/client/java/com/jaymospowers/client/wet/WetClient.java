@@ -108,6 +108,10 @@ public final class WetClient {
 				String what = grime.muddiness() > 0.5F ? "mud" : "dust";
 				lines.add(Component.translatable("tooltip.jaymospowers.grime." + how + "." + what).withStyle(ChatFormatting.GOLD));
 			}
+			int charred = com.jaymospowers.core.wet.Charred.of(stack);
+			if (charred > 0) {
+				lines.add(Component.translatable("tooltip.jaymospowers.charred." + com.jaymospowers.core.wet.Charred.STAGES[com.jaymospowers.core.wet.Charred.stage(charred)]).withStyle(ChatFormatting.DARK_GRAY));
+			}
 			int rust = com.jaymospowers.core.wet.Rust.rust(stack);
 			if (rust >= com.jaymospowers.core.wet.Rust.SPOTTED) {
 				String how = rust >= com.jaymospowers.core.wet.Rust.CORRODED ? "corroded" : rust >= com.jaymospowers.core.wet.Rust.RUSTY ? "rusty" : "spotted";

@@ -201,6 +201,7 @@ public final class Breath {
 				continue;
 			}
 			if (player.getVehicle() instanceof PodEntity || com.jaymospowers.power.zfighter.backhome.FarFood.breathing(player)
+				|| com.jaymospowers.power.zfighter.SpaceFlight.needsNoAir(player)
 				|| com.jaymospowers.power.xenoform.BandUpgrades.breathes(player)
 				|| com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)
 				|| com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)

@@ -1,5 +1,6 @@
 package com.jaymospowers.client.costume;
 
+import com.jaymospowers.client.wet.CharTextures;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.power.web.WebSuitGrowth;
 import com.jaymospowers.client.power.web.WebSymbioteClient;
@@ -360,7 +361,7 @@ public final class CostumeClient {
 				PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
 			for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 				if ((passes >> i & 1) != 0) {
-					renderColoredCutoutModel(model, CostumeTears.texture(CostumeModels.texture(kind, name, slim, i), torn), poseStack, collector,
+					renderColoredCutoutModel(model, burnt(CostumeTears.texture(CostumeModels.texture(kind, name, slim, i), torn), state), poseStack, collector,
 						lightCoords, state, colours[i], 1);
 				}
 			}
@@ -399,11 +400,17 @@ public final class CostumeClient {
 			String texture = slim ? key + "_slim" : key;
 			for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 				if ((channels >> i & 1) != 0) {
-					renderColoredCutoutModel(model, CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), torn), poseStack,
+					renderColoredCutoutModel(model, burnt(CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), torn), state), poseStack,
 						collector, lightCoords, state, colours[i], 1);
 				}
 			}
 		}
+	}
+
+	/** {@code sheet} of the costume drawn on {@code state} as burnt as it is ({@link CostumeDesign#burnt}). */
+	private static Identifier burnt(Identifier sheet, AvatarRenderState state) {
+		CostumeDesign design = state.getData(KEY);
+		return design == null || design.burnt() <= 0 ? sheet : CharTextures.worn(sheet, design.burnt());
 	}
 
 	/** First person, after the game draws your arm: the costume's sleeve over it (from the avatar renderer's renderHand). */
@@ -430,7 +437,7 @@ public final class CostumeClient {
 		int passes = CostumeModels.passes(design.cut());
 		for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 			if ((passes >> i & 1) != 0) {
-				collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(CostumeTears.texture(CostumeModels.texture("suit", cut, slim, i), design.tear())), light,
+				collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(CharTextures.worn(CostumeTears.texture(CostumeModels.texture("suit", cut, slim, i), design.tear()), design.burnt())), light,
 					OverlayTexture.NO_OVERLAY, null, sleeveColours[i]);
 			}
 		}
@@ -446,7 +453,7 @@ public final class CostumeClient {
 				for (int i = 0; i < CostumeModels.PASS_NAMES.length; i++) {
 					if ((CostumeModels.channels(key) >> i & 1) != 0) {
 						collector.submitModelPart(hand, poseStack,
-							RenderTypes.entityCutout(CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), design.tear())), light,
+							RenderTypes.entityCutout(CharTextures.worn(CostumeTears.texture(CostumeModels.kitTexture(texture, CostumeModels.PASS_NAMES[i]), design.tear()), design.burnt())), light,
 							OverlayTexture.NO_OVERLAY, null, sleeveColours[i]);
 					}
 				}

@@ -98,7 +98,7 @@ final class SpaceSignals {
 		for (int tries = 0; tries < 12; tries++) {
 			double a = this.field.random.nextDouble() * Math.PI * 2.0, off = FROM + this.field.random.nextDouble() * (TO - FROM);
 			Vec3 at = ship.shipPos().add(Math.cos(a) * off, (this.field.random.nextDouble() - 0.5) * 300.0, Math.sin(a) * off);
-			if (at.y < space.getMinY() + 120.0 || at.y > space.getMaxY() - 120.0 || !ship.clear(at.x, at.y, at.z, CLEAR) || at.distanceTo(SpaceFlight.SUN) < PodSpace.SUN_DRINK * 1.3) {
+			if (!ship.clear(at.x, at.y, at.z, CLEAR) || at.distanceTo(SpaceFlight.SUN) < PodSpace.SUN_DRINK * 1.3) {
 				continue;
 			}
 			SpaceBody signal = this.field.add(PodFlight.SIGNAL, at.x, at.y, at.z, 4.0);

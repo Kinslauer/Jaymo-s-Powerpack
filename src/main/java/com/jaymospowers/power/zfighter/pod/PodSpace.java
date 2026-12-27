@@ -68,8 +68,6 @@ public final class PodSpace {
 	static final double BOOST_LIGHT = 0.05, BOOST_LEAST = 0.12;
 	/** The hull a ship has over its own ({@link ShipHull#hull}): more for each class (C to S); the shield a SHIELD module holds, its wait after a hit and its mend (a tick). */
 	static final double HULL_PER_CLASS = 4.0, SHIELD_MAX = 10.0, SHIELD_DELAY = 80.0, SHIELD_MEND = 0.06;
-	/** Deep space's floor and roof: the pod is kept this far in from them. */
-	static final double EDGE = 40.0;
 	/** Another world's air: the pod is bounced off it this fast (blocks a tick), keeping this share of its way along it, and the autopilot gives a world this much room (blocks past its air). */
 	static final double BOUNCE = 1.2, SKID = 0.6, WORLD_ROOM = 40.0;
 	/** The fuel a tick of boost burns (one for each twenty seconds of it). */
@@ -782,7 +780,6 @@ public final class PodSpace {
 		this.pz += vz;
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
 		ServerLevel level = pod.level();
-		edges(level);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
 		}
@@ -1130,16 +1127,6 @@ public final class PodSpace {
 			go = go.add(away.scale((1.0 - apart / clear) * 1.8)).normalize();
 		}
 		return go;
-	}
-
-	/** Deep space's floor and roof: the pod is held off them. */
-	private void edges(ServerLevel level) {
-		Vec3 at = podAt();
-		double y = Mth.clamp(at.y, level.getMinY() + EDGE, level.getMaxY() - EDGE);
-		if (y != at.y) {
-			this.py = y;
-			this.ship.vy = 0.0;
-		}
 	}
 
 	/** Nothing to mark where the pilot looks. */

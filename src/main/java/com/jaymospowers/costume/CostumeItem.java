@@ -85,6 +85,10 @@ public class CostumeItem extends Item {
 			// (how torn it is: CostumeWear)
 			builder.accept(Component.translatable("tooltip.jaymospowers.costume.tear." + design.tear()).withStyle(ChatFormatting.GOLD));
 		}
+		int burnt = com.jaymospowers.core.wet.Charred.stage(design.burnt());
+		if (burnt > 0) {
+			builder.accept(Component.translatable("tooltip.jaymospowers.charred." + com.jaymospowers.core.wet.Charred.STAGES[burnt]).withStyle(ChatFormatting.DARK_GRAY));
+		}
 		if (design.mask().isHood()) {
 			// (0.14.3) the face shows, but the name tag can't be read from afar (CostumeClient.HOOD_NAME_RANGE)
 			builder.accept(Component.translatable("tooltip.jaymospowers.costume.hooded").withStyle(ChatFormatting.GRAY));
