@@ -126,6 +126,7 @@ public final class FlightProbe implements ModInitializer {
 		if (player == null) return;
 		Leg l = legs.get(leg);
 		if (t > 0) px += l.dx * pace(server.overworld(), l);
+		if (t > 0 && AHEAD > 0 && t % 10 == 1) ahead(server.overworld(), l);
 		place(server.overworld());
 	}
 	/** The speed the pack's own client flies at (TerrainAhead): slowed to reach unready ground no sooner than in a second, never under fp.min. */
@@ -136,6 +137,13 @@ public final class FlightProbe implements ModInitializer {
 		double v = Math.min(l.speed, Math.max(min, ready <= 8 && min == 0 ? 0 : ready / 20)); flown += v; return v;
 	}
 	double flown;
+	static final int AHEAD = Integer.getInteger("fp.ahead", 0);
+	static final net.minecraft.server.level.TicketType ROAD = new net.minecraft.server.level.TicketType(40L, net.minecraft.server.level.TicketType.FLAG_LOADING);
+	/** land straight ahead asked for before the land beside and behind: a chunk i ahead is as urgent as one i / 2 away */
+	void ahead(ServerLevel level, Leg l) {
+		int sim = level.getServer().getPlayerList().getSimulationDistance(), cx = (int) Math.floor(px) >> 4, cz = (int) Math.floor(pz) >> 4, dir = l.dx > 0 ? 1 : -1;
+		for (int i = 1; i <= AHEAD; i++) level.getChunkSource().addTicketWithRadius(ROAD, new net.minecraft.world.level.ChunkPos(cx + dir * i, cz), Math.max(1, sim + 2 - i / 2));
+	}
 	void after(MinecraftServer server) throws Throwable {
 		if (++up < 100) return; if (up == 100) { join(server); return; }
 		if (System.getProperty("fp.commands") != null) { workTimes.add(System.nanoTime() - tickStart); if (preTicks >= 0) pregen(server); return; }
