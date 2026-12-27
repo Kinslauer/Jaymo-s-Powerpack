@@ -140,6 +140,8 @@ public final class StormCellars {
 	private static final Map<BlockPos, Shelter> ACTIVE = new HashMap<>();
 	private static final Map<UUID, Clearer> CLEARING = new HashMap<>();
 	private static final Map<Integer, Long> NO_SITE = new HashMap<>();
+	/** A search for a cellar's site ran out of its share of a tick ({@link Planner#BUDGET_NANOS}): gone on with next tick. */
+	private static boolean searching;
 
 	private StormCellars() {
 	}
@@ -158,6 +160,7 @@ public final class StormCellars {
 			ACTIVE.clear();
 			CLEARING.clear();
 			NO_SITE.clear();
+			searching = false;
 		});
 	}
 
@@ -298,7 +301,12 @@ public final class StormCellars {
 				}
 			}
 			if (project == null) {
-				project = Planner.plan(level, f, true, ID);
+				Planner.Result sited = Planner.plan(level, f, true, ID, System.nanoTime() + Planner.BUDGET_NANOS);
+				if (sited.unfinished()) {
+					searching = true;
+					return;
+				}
+				project = sited.project();
 				if (project == null) {
 					NO_SITE.put(f.id(), now);
 					continue;
@@ -415,7 +423,8 @@ public final class StormCellars {
 		if (now % SWEEP == 0) {
 			sweep(level, now);
 		}
-		if (now % EVERY == 0) {
+		if (searching || now % EVERY == 0) {
+			searching = false;
 			build(level, now);
 		}
 	}
