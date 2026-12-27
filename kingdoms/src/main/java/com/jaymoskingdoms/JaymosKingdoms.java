@@ -1437,6 +1437,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Wayfinding.register();
 		RivalParties.register();
 		PackUse.register();
+		// the water and medicine people carry (and drink), and what chests hold of it
+		PackWater.register();
+		SurvivalLoot.register();
 		Parleys.register();
 		Possession.register();
 		Murmur.register();

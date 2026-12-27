@@ -1,11 +1,15 @@
 package com.jaymoskingdoms;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +28,6 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,10 +45,16 @@ public final class HeritagePhysiology {
 	static final double ENDBORN_BLOCK_REACH = 1.0, ENDBORN_ENTITY_REACH = 0.75;
 	/** How far a Feline Beastfolk keeps creepers at bay (blocks), and how fast they shy back. */
 	static final double FELINE_CREEPER_RANGE = 8.0, FELINE_SHY_SPEED = 0.22;
+	/** The time of day (ticks) after which waking isn't waking to a morning. */
+	static final long DAY_ENDS = 12000L;
 	/** Minimum altitude for an Avian Beastfolk's high-roost morning tailwind. */
 	static final int AVIAN_ROOST_Y = 86;
 	/** Duration (ticks) of the Avian morning tailwind, Elven trance mend, and Sylvan meat queasiness. */
 	static final int AVIAN_TAILWIND_TICKS = 1200, ELVEN_REST_TICKS = 120, QUEASY_TICKS = 80;
+	/** Food a Verdant takes from a bottle of water, and from a sip of a waterskin or a bowl. */
+	static final int VERDANT_BOTTLE = 2, VERDANT_SIP = 1;
+	/** How long (ticks) before a Nightborn's rest by day mends them again: lying down and getting up over and over isn't a cure. */
+	static final long DAY_REST_GAP = 12000L;
 	/** Undead stillness: insomnia ticks shaved every 40 ticks for Hollow players. */
 	static final int HOLLOW_REST_EVERY = 40, HOLLOW_REST_BACK = 10;
 	/** Overhead canopy scan height for Sylvan woodland rest, and water search radius for Tideborn rest. */
@@ -78,11 +86,15 @@ public final class HeritagePhysiology {
 		}
 	}
 
+	/** Nightborn → when a rest by day last mended them (game time). */
+	private static final Map<UUID, Long> DAY_RESTED = new HashMap<>();
+
 	private HeritagePhysiology() {
 	}
 
 	static void register() {
 		EntitySleepEvents.STOP_SLEEPING.register(HeritagePhysiology::woke);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> DAY_RESTED.clear());
 	}
 
 	/** Survival impact rating for {@code kind}. */
@@ -211,8 +223,9 @@ public final class HeritagePhysiology {
 		}
 		HeritageVariants.Variant variant = HeritageVariants.of(player);
 		FoodData food = player.getFoodData();
-		boolean meat = stack.is(ItemTags.MEAT);
-		boolean fish = stack.is(ItemTags.FISHES) || stack.is(Items.DRIED_KELP);
+		boolean meat = stack.is(ItemTags.MEAT) || stack.is(ConventionalItemTags.RAW_MEAT_FOODS) || stack.is(ConventionalItemTags.COOKED_MEAT_FOODS);
+		boolean fish = stack.is(ItemTags.FISHES) || stack.is(ConventionalItemTags.RAW_FISH_FOODS) || stack.is(ConventionalItemTags.COOKED_FISH_FOODS)
+			|| stack.is(Items.DRIED_KELP);
 
 		if (kind == Heritage.Kind.SYLVAN || kind == Heritage.Kind.BEASTFOLK && variant == HeritageVariants.Variant.AVIAN) {
 			if (meat) {
@@ -248,14 +261,15 @@ public final class HeritagePhysiology {
 		}
 	}
 
-	/** Called when a player finishes using a consumable item ({@code MutationEatMixin}): hydrates Verdants on water bottles. */
+	/** Called when a player finishes using a consumable item, the stack still whole ({@code MutationEatMixin}): water feeds a Verdant. */
 	public static void drank(ServerPlayer player, ItemStack stack) {
 		if (Heritage.of(player) != Heritage.Kind.VERDANT) {
 			return;
 		}
-		PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-		if (contents != null && contents.is(Potions.WATER)) {
-			player.getFoodData().eat(2, 2.0F);
+		if (PackWater.bottled(stack)) {
+			player.getFoodData().eat(VERDANT_BOTTLE, 2.0F);
+		} else if (KitchenCompat.waterskinSips(stack) > 0 || KitchenCompat.waterBowl(stack)) {
+			player.getFoodData().eat(VERDANT_SIP, 1.0F);
 		}
 	}
 
@@ -267,7 +281,9 @@ public final class HeritagePhysiology {
 
 	static boolean plantFood(ItemStack stack) {
 		Item item = stack.getItem();
-		return item == Items.APPLE || item == Items.GOLDEN_APPLE || item == Items.ENCHANTED_GOLDEN_APPLE
+		return stack.is(ConventionalItemTags.FRUIT_FOODS) || stack.is(ConventionalItemTags.VEGETABLE_FOODS)
+			|| stack.is(ConventionalItemTags.BERRY_FOODS) || stack.is(ConventionalItemTags.BREAD_FOODS)
+			|| item == Items.APPLE || item == Items.GOLDEN_APPLE || item == Items.ENCHANTED_GOLDEN_APPLE
 			|| item == Items.BREAD || item == Items.CARROT || item == Items.GOLDEN_CARROT
 			|| item == Items.POTATO || item == Items.BAKED_POTATO || item == Items.BEETROOT
 			|| item == Items.BEETROOT_SOUP || item == Items.MELON_SLICE || item == Items.SWEET_BERRIES
@@ -277,7 +293,8 @@ public final class HeritagePhysiology {
 
 	static boolean hotMeal(ItemStack stack) {
 		Item item = stack.getItem();
-		return item == Items.COOKED_BEEF || item == Items.COOKED_PORKCHOP || item == Items.COOKED_MUTTON
+		return stack.is(ConventionalItemTags.COOKED_MEAT_FOODS) || stack.is(ConventionalItemTags.COOKED_FISH_FOODS)
+			|| stack.is(ConventionalItemTags.SOUP_FOODS) || item == Items.COOKED_BEEF || item == Items.COOKED_PORKCHOP || item == Items.COOKED_MUTTON
 			|| item == Items.COOKED_CHICKEN || item == Items.COOKED_RABBIT || item == Items.COOKED_COD
 			|| item == Items.COOKED_SALMON || item == Items.BAKED_POTATO || item == Items.MUSHROOM_STEW
 			|| item == Items.RABBIT_STEW || item == Items.BEETROOT_SOUP || item == Items.SUSPICIOUS_STEW;
@@ -289,7 +306,7 @@ public final class HeritagePhysiology {
 
 	static boolean rawMeat(ItemStack stack) {
 		Item item = stack.getItem();
-		return item == Items.BEEF || item == Items.PORKCHOP || item == Items.MUTTON
+		return stack.is(ConventionalItemTags.RAW_MEAT_FOODS) || stack.is(ConventionalItemTags.RAW_FISH_FOODS) || item == Items.BEEF || item == Items.PORKCHOP || item == Items.MUTTON
 			|| item == Items.CHICKEN || item == Items.RABBIT || item == Items.COD || item == Items.SALMON;
 	}
 
@@ -363,10 +380,15 @@ public final class HeritagePhysiology {
 			return;
 		}
 		ServerLevel level = player.level();
-		boolean restedDay = BedRest.resting(player) && !level.isDarkOutside();
-		boolean sleptNight = player.isSleepingLongEnough() && !BedRest.resting(player) && !level.isDarkOutside();
+		// (by the clock: the level's own brightness is still the night's when a whole night's sleep wakes everyone)
+		boolean day = Royals.timeOfDay(level) < DAY_ENDS;
+		boolean rested = player.isSleepingLongEnough();
+		boolean restedDay = rested && BedRest.resting(player) && day;
+		boolean sleptNight = rested && !BedRest.resting(player) && day;
+		long now = level.getGameTime();
 
-		if (kind == Heritage.Kind.NIGHTBORN && restedDay) {
+		if (kind == Heritage.Kind.NIGHTBORN && restedDay && now - DAY_RESTED.getOrDefault(player.getUUID(), now - DAY_REST_GAP) >= DAY_REST_GAP) {
+			DAY_RESTED.put(player.getUUID(), now);
 			player.removeEffect(FloorSleep.GROGGY);
 			player.heal(2.0F);
 		}

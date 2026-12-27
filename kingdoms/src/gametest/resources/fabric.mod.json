@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymoskingdoms.PeopleFightTests",
+			"com.jaymoskingdoms.PackWaterTests",
 			"com.jaymoskingdoms.IslesTests",
 			"com.jaymoskingdoms.SmithTakesApartTests",
 			"com.jaymoskingdoms.TinkeringTests",

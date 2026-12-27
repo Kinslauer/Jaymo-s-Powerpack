@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  * {@link TownHunger#ate}). Pressing outside mealtimes, they go for a bite, which comes out of the storehouse as a meal
  * does ({@link Meals#snack}).</li>
  * <li><b>thirst</b> rises faster, faster still in hot land; a meal takes some of it, a drink all of it
- * ({@link #drank}): a water cauldron by their bed (it goes down a level, and rain or a bucket fills it again), the
+ * ({@link #drank}): a pull at the skin they carry ({@link PackWater}), a water cauldron by their bed (it goes down a level, and rain or a bucket fills it again), the
  * tavern, else the nearest open water (Routines' drink).</li>
  * <li><b>boredom</b> rises while nothing has them and falls while something does; the more bored, the sooner they take
  * up one of {@link Routines}' pastimes ({@link #startChance}).</li>
@@ -101,6 +101,19 @@ final class Needs {
 		float[] n = NEEDS.get(v.getUUID());
 		if (n != null) {
 			n[Need.HUNGER.ordinal()] = Math.max(0F, n[Need.HUNGER.ordinal()] - amount);
+		}
+	}
+
+	/** Whether {@code v}'s needs are kept (one of a lived-in realm's people, seen lately). */
+	static boolean kept(Villager v) {
+		return NEEDS.containsKey(v.getUUID());
+	}
+
+	/** {@code v} drank from what they carry ({@link PackWater}): this much less thirsty. */
+	static void sipped(Villager v, float amount) {
+		float[] n = NEEDS.get(v.getUUID());
+		if (n != null) {
+			n[Need.THIRST.ordinal()] = Math.max(0F, n[Need.THIRST.ordinal()] - amount);
 		}
 	}
 

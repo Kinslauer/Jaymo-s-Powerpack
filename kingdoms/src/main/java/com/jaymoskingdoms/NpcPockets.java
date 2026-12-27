@@ -30,7 +30,7 @@ import com.mojang.serialization.Codec;
  * <ul>
  * <li><b>Pockets</b> ({@link #POCKETS}, saved on the NPC): every grown villager (MCA's too), every settlement's folk and every illager
  * carries a few real things, rolled the first time anyone looks ({@link #fill}): a purse of their own land's coin (always on a villager or folk, worn at the hip: {@link #showPurse})
- * (fuller on a guard or a merchant), a bite to eat, odds and ends, and what their trade would have on them ({@link #TRADES}:
+ * (fuller on a guard or a merchant), a bite to eat, water and a dressing ({@link PackWater}), odds and ends, and what their trade would have on them ({@link #TRADES}:
  * a farmer's seeds, a fletcher's feathers, a librarian's paper and ink, a smith's coal and nuggets, a guard's bandage); a
  * camp's raider bones, flint and a little gold, a pirate gold and kelp, an illager spare bolts and plunder. A realm's villager with a door to lock carries their
  * house key ({@code NightLocks#houseKeyOf}), given once: one taken isn't made again. What they spend or lose is gone; each
@@ -95,7 +95,9 @@ public final class NpcPockets {
 		Map.entry("fletcher", List.of(new Thing("minecraft:feather", 2, 5), new Thing("minecraft:flint", 1, 3), new Thing("minecraft:stick", 2, 4))),
 		Map.entry("librarian", List.of(new Thing("minecraft:paper", 2, 4), new Thing("minecraft:ink_sac", 1, 1), new Thing("minecraft:book", 1, 1))),
 		Map.entry("cartographer", List.of(new Thing("minecraft:paper", 2, 5), new Thing("minecraft:map", 1, 1))),
-		Map.entry("cleric", List.of(new Thing("minecraft:glass_bottle", 1, 2), new Thing("minecraft:candle", 1, 2))),
+		Map.entry("cleric", List.of(new Thing("minecraft:glass_bottle", 1, 2), new Thing("minecraft:candle", 1, 2), new Thing(StoryMeds.YARROW, 1, 2),
+			new Thing(StoryMeds.BANDAGE, 1, 2))),
+		Map.entry("herbalist", List.of(new Thing(StoryMeds.YARROW, 1, 2), new Thing(StoryMeds.KNITBONE, 1, 1), new Thing(StoryMeds.WILLOW, 1, 1))),
 		Map.entry("butcher", List.of(new Thing("minecraft:beef", 1, 2), new Thing("minecraft:porkchop", 1, 2))),
 		Map.entry("leatherworker", List.of(new Thing("minecraft:leather", 1, 3), new Thing("minecraft:rabbit_hide", 1, 2))),
 		Map.entry("mason", List.of(new Thing("minecraft:clay_ball", 2, 4), new Thing("minecraft:brick", 1, 3))),
@@ -366,6 +368,7 @@ public final class NpcPockets {
 		if (random.nextFloat() < FOOD_CHANCE) {
 			add(out, FOOD.get(random.nextInt(FOOD.size())), random);
 		}
+		out.addAll(PackWater.pocketed(mob, random));
 		List<Thing> trade = trade(mob);
 		for (Thing thing : trade) {
 			if (random.nextBoolean()) {

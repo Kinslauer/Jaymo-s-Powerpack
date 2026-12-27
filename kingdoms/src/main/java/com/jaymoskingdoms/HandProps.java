@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.CustomData;
 
 /**
  * Something held in a free off hand only to be seen, never had: a bandage in the hands of one tending the downed (Andy's
- * pick r4, 2026-12-18: "A tender works with bandages in hand"). Marked {@link #PROP}, it's taken away when the work stops,
+ * pick r4, 2026-12-18: "A tender works with bandages in hand"), or a drink at their lips ({@link PackWater}). Marked {@link #PROP}, it's taken away when the work stops,
  * and wiped from anyone who loads or dies still holding it, so none is ever dropped or kept.
  */
 final class HandProps {
@@ -42,17 +42,21 @@ final class HandProps {
 
 	/** {@code mob} holds a prop of item {@code id} in its off hand, if that hand is free and the item exists. */
 	static void hold(Mob mob, String id) {
-		if (!mob.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()) {
-			return;
-		}
 		Identifier key = Identifier.tryParse(id);
 		Item item = key == null ? null : BuiltInRegistries.ITEM.getOptional(key).orElse(null);
-		if (item == null) {
-			return;
+		if (item != null) {
+			hold(mob, new ItemStack(item));
 		}
-		ItemStack prop = new ItemStack(item);
+	}
+
+	/** {@code mob} holds {@code prop} (a copy, made a prop here) in its off hand; false if that hand isn't free. */
+	static boolean hold(Mob mob, ItemStack prop) {
+		if (!mob.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty()) {
+			return false;
+		}
 		CustomData.update(DataComponents.CUSTOM_DATA, prop, tag -> tag.putBoolean(PROP, true));
 		mob.setItemSlot(EquipmentSlot.OFFHAND, prop);
+		return true;
 	}
 
 	/** {@code mob} puts away a prop it holds (anything real in its hands stays). */

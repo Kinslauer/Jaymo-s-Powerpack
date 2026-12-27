@@ -3861,6 +3861,7 @@ public final class LifeStory {
 			give(player, new ItemStack(Items.WRITABLE_BOOK));
 		}
 		if (raised.key.equals("sentinels") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.BOW));
 			give(player, new ItemStack(Items.ARROW, 12));
 			give(player, new ItemStack(Items.SPYGLASS));
 		}
