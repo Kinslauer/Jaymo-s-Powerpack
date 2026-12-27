@@ -245,7 +245,7 @@ public final class GodTier {
 	/** Friends and the harmless: none of them touches these. */
 	public static boolean spared(ServerPlayer player, LivingEntity e) {
 		if (e == player || !e.isAlive() || e.isSpectator() || e.isInvulnerable() || e instanceof ArmorStand || player.isAlliedTo(e)
-			|| player.getRootVehicle() == e.getRootVehicle()) {
+			|| player.getRootVehicle() == e.getRootVehicle() || com.jaymospowers.power.darktide.DarktidePower.risen(player, e)) {
 			return true;
 		}
 		if (e instanceof Player other) {
