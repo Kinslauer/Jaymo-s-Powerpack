@@ -20048,3 +20048,9 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - The Gravitas page also says how much of a move's practice is waiting for your sleep.
 - In first person the boulder, the neck grab and being held by the neck move your arms, and the charged punch's arm no longer shows its cut end.
 - `mortal.gravitas.Waking`, `GravitasKit.perfected`, `client.WakingClient`. Reason only. Built; not played.
+
+## 0.39.27 (2026-12-27): broken bones mend tougher (#4269)
+
+- Andy's Solmeri picks: "Each time one breaks and heals it's harder to break again, up to five times". An arm, leg or wing that breaks and heals now takes **a tenth more to break** each time, up to half again as much after five. The line that says it has healed says so.
+- It goes for everyone with bones, not only the Solmeri. A sprained foot learns nothing, and a limb that comes off and grows back starts again.
+- `core.wounds.ToughBones`. Reason only. Built; not played.
