@@ -56,6 +56,41 @@ public final class Pangaea {
 			PangaeaJoined.forget();
 		});
 		PangaeaSwitch.init();
+		PangaeaHolds.init();
+		PangaeaSky.init();
+	}
+
+	/**
+	 * The three days since a falling world struck the Overworld are over, and the lands join (Andy's picks): everyone in it is thrown
+	 * out into the dark and watches it happen. The Nether, the Aether, the world that fell (the Wroth itself, if it was that) and
+	 * every world lost before go in. False if they have joined before, or are joining: it never happens twice. Called by Jaymo's
+	 * Kingdoms ({@code disasters.Doomsday}).
+	 */
+	public static boolean fall(MinecraftServer running) {
+		if (PangaeaJoined.last() != null || PangaeaSwitch.busy()) {
+			return false;
+		}
+		PangaeaSwitch.join(running, going(running, com.jaymospowers.power.zfighter.incursion.Aftermath.wroth(running), false), true);
+		return true;
+	}
+
+	/** Whether the Overworld is the joined land now: nothing can fall on it again. */
+	public static boolean joined() {
+		return PangaeaJoined.now() != null;
+	}
+
+	/** The worlds that would go in now; {@code all}: lost or not. */
+	static List<World> going(MinecraftServer running, boolean wroth, boolean all) {
+		List<World> worlds = new java.util.ArrayList<>(List.of(World.NETHER, World.AETHER, wroth ? World.WROTH : World.FELL));
+		PangaeaSource.LOSABLE.forEach((world, index) -> {
+			if (all || com.jaymospowers.power.zfighter.incursion.LostWorlds.is(running, index)) {
+				worlds.add(world);
+			}
+		});
+		if (all) {
+			worlds.add(World.WROTH);
+		}
+		return worlds;
 	}
 
 	/** The land laid in this level, or null if it has none. */

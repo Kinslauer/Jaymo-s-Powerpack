@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * {@code join test-world} puts it in the Overworld's place, whole, in the world you're in: for a world made for testing, so it
  * wants the words typed out. The worlds lost so far go in, with the Nether, the Aether and the one that fell; {@code join
  * test-world all} puts every world in. {@code undo} brings the old land back ({@link PangaeaSwitch}).
+ * {@code raid} sends the next lord's band at the hold you're standing by ({@link PangaeaHolds}).
  */
 final class PangaeaCommand {
 	private PangaeaCommand() {
@@ -45,15 +46,23 @@ final class PangaeaCommand {
 						c.getSource().sendFailure(Component.literal("No such world."));
 						return 0;
 					})))
-			.then(Commands.literal("join").then(Commands.literal("test-world").executes(c -> join(c.getSource(), false))
-				.then(Commands.literal("all").executes(c -> join(c.getSource(), true)))))
+			.then(Commands.literal("join").then(Commands.literal("test-world").executes(c -> join(c.getSource(), false, false))
+				.then(Commands.literal("all").executes(c -> join(c.getSource(), true, false)))
+				.then(Commands.literal("film").executes(c -> join(c.getSource(), false, true)))))
 			.then(Commands.literal("undo").executes(c -> {
 				if (PangaeaSwitch.busy() || PangaeaJoined.now() == null) {
 					c.getSource().sendFailure(Component.literal(PangaeaSwitch.busy() ? "The land is changing already." : "The Overworld is the old land."));
 					return 0;
 				}
-				PangaeaSwitch.undo();
+				PangaeaSwitch.undo(false);
 				c.getSource().sendSuccess(() -> Component.literal("The old land is coming back. Everyone in the Overworld leaves it for a minute or so."), true);
+				return 1;
+			}))
+			.then(Commands.literal("raid").executes(c -> {
+				if (!PangaeaHolds.raid(c.getSource().getPlayerOrException())) {
+					c.getSource().sendFailure(Component.literal("Nobody can raid here: stand by a hold whose fire is lit."));
+					return 0;
+				}
 				return 1;
 			}))
 			.then(Commands.literal("here").executes(c -> {
@@ -70,21 +79,12 @@ final class PangaeaCommand {
 			})));
 	}
 
-	private static int join(CommandSourceStack source, boolean all) {
+	private static int join(CommandSourceStack source, boolean all, boolean seen) {
 		if (PangaeaSwitch.busy() || PangaeaJoined.now() != null) {
 			source.sendFailure(Component.literal(PangaeaSwitch.busy() ? "The land is changing already." : "The lands have joined already."));
 			return 0;
 		}
-		java.util.List<World> worlds = new java.util.ArrayList<>(java.util.List.of(World.NETHER, World.AETHER, World.FELL));
-		PangaeaSource.LOSABLE.forEach((world, index) -> {
-			if (all || com.jaymospowers.power.zfighter.incursion.LostWorlds.is(source.getServer(), index)) {
-				worlds.add(world);
-			}
-		});
-		if (all) {
-			worlds.add(World.WROTH);
-		}
-		PangaeaSwitch.join(source.getServer(), worlds);
+		PangaeaSwitch.join(source.getServer(), Pangaea.going(source.getServer(), false, all), seen);
 		source.sendSuccess(() -> Component.literal("The lands are joining. Everyone in the Overworld leaves it for a minute or so. /pangaea undo brings the old land back."), true);
 		return 1;
 	}

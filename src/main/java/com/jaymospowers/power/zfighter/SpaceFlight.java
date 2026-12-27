@@ -727,7 +727,7 @@ public final class SpaceFlight {
 	 * Solmeri's blood, or one attuned to ki in Jaymo's Kingdoms (a Z Fighter with no such attuning breathes on their ki instead).
 	 */
 	public static boolean needsNoAir(ServerPlayer player) {
-		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player);
+		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaSwitch.out(player);
 	}
 
 	/** A second out in the dark: a fighter breathes on ki, the Sky Mask gives breath, anyone else chokes. */
