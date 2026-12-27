@@ -65,18 +65,20 @@ public final class Aftermath {
 	/**
 	 * (Jaymo's Kingdoms, by name) How the sky stands: {how far on the falling world is (0 none, 1 seen, 2 closing in, 3 the last
 	 * day), the world it's falling on, what it is, how many of ours are gone, how the last one ended (0: none has), the world
-	 * that one fell on, what it was, and how long ago (ticks)}. The worlds are pod destinations, the Overworld -1.
+	 * that one fell on, what it was, how long ago (ticks), and whether the
+	 * lands have joined (1)}. The worlds are pod destinations, the Overworld -1.
 	 */
 	public static int[] word(MinecraftServer server) {
 		Incursion.State s = Incursion.state(server);
 		int stage = !s.on() ? 0 : s.near() >= Upfall.Stage.FOLK.from() ? 3 : s.closing() ? 2 : 1;
 		Last last = server.overworld().getAttached(LAST);
 		int lost = Integer.bitCount(LostWorlds.all(server));
+		int joined = com.jaymospowers.power.zfighter.pangaea.Pangaea.joined() ? 1 : 0;
 		if (last == null) {
-			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0};
+			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0, joined};
 		}
 		long since = Math.clamp(server.overworld().getGameTime() - last.at(), 0L, (long) Integer.MAX_VALUE);
-		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since};
+		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined};
 	}
 
 	/** (Jaymo's Kingdoms, by name) Whether {@code player} had a hand in how the last one ended. */
