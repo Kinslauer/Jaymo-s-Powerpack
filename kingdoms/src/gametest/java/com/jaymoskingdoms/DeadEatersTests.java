@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
 import net.conczin.mca.registry.EntitiesMCA;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,7 +31,9 @@ public final class DeadEatersTests {
 				}
 			}
 		}
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// (the helper's own mock player is always in creative, whom nobody minds)
+		final UUID id = UUID.randomUUID();
+		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "eater" + id.toString().substring(0, 8)));
 		player.setGameMode(GameType.SURVIVAL);
 		final Vec3 spot = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2)));
 		player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
@@ -41,13 +46,13 @@ public final class DeadEatersTests {
 		final Villager one = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
 		final Villager wroth = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 3));
 		wroth.addTag(WrothFolk.TAG);
+		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "they're there to see it");
 		DeadEaters.fed(player, true, EntityTypes.VILLAGER, true);
 		check(helper, Suspicion.strength(one, player) >= DeadEaters.SUSPECT, "they suspect something's in them: %s", Suspicion.strength(one, player));
 		check(helper, Recollections.of(one, player).stream().anyMatch(r -> r.kind().equals(Recollections.Kind.ATE_DEAD.key())), "they remember it");
 		check(helper, DeadEaters.shuns(one, player) || Temperaments.fearless(one), "and won't have anything to do with them");
 		check(helper, Suspicion.strength(wroth, player) == 0 && !DeadEaters.shuns(wroth, player), "one of the Wroth's own thinks nothing of it");
 		check(helper, PlayerStory.of(player).stream().anyMatch(c -> c.kind().equals(PlayerStory.Kind.ATE_DEAD.key())), "word of it goes out");
-		player.discard();
 		one.discard();
 		wroth.discard();
 		helper.succeed();
@@ -57,10 +62,10 @@ public final class DeadEatersTests {
 	public void aBeastOnlySickensThem(final GameTestHelper helper) {
 		final ServerPlayer player = shutIn(helper);
 		final Villager one = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
+		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "they're there to see it");
 		DeadEaters.fed(player, true, EntityTypes.COW, false);
 		check(helper, Suspicion.strength(one, player) == 0 && !DeadEaters.shuns(one, player), "a cow's no reason to run");
 		check(helper, PlayerStory.of(player).isEmpty(), "nor a tale to tell");
-		player.discard();
 		one.discard();
 		helper.succeed();
 	}
