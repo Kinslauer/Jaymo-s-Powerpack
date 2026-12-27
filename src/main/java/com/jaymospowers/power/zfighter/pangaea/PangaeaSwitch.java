@@ -80,6 +80,8 @@ public final class PangaeaSwitch {
 	/** The lands join, {@code worlds} with the Overworld. */
 	static void join(MinecraftServer server, List<World> worlds) {
 		PangaeaSwitch next = new PangaeaSwitch(false, List.copyOf(worlds));
+		// (what's lived in is read off the disk, so land somebody has only just left has to be down on it first)
+		server.saveEverything(true, true, true);
 		next.finding = PangaeaLived.find(server);
 		going = next;
 	}
