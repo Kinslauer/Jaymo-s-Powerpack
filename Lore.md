@@ -2259,3 +2259,5 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 (new) The elves trace their descent to a homeland apart from the Sylvan woods. In the Overworld a Hollow still keeps the knock her family used, and an orc guarding a crossing keeps faith with the ferryman who saved him. Either can take service with someone who spared them.
 
 (new) Sovren Mere still calls the ninth watch at the broken gate. Issen Pennant keeps a place at dinner. Branik Sedge, Veska Flint, Keth Orven and Dovel Marran each have their own reasons to take the road with someone who heard them out.
+
+(new) The three elven lineages keep accounts of their crossing in the archive. Scouts walk the high passes looking for landmarks in those records. Children raised by the archivists carry a compass and a book and quill. The Sylvan grove-keepers teach woodland children among the old trees.
