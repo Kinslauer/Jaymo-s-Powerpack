@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 11:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 15:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4315 stronger guards, and players keep their feet (Powers, Kingdoms, Kitchen, 2026-12-27)
+- [ ] #4312 the wroth stacked - our world's double, all the way up and down (Powers, Kingdoms, 2026-12-27)
+- [ ] #4311 deep space - worlds that hold still, no end to it, breath and burnt clothes (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
 - [ ] #4309 Deepbore - the Worldmaw's and Earth sorcery's god-tier ultimate (Powers, Kingdoms, 2026-12-27)
 - [ ] #4308 Titan's packed shot (Powers, 2026-12-27)
@@ -81,10 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4247 Follow-up hits land (Powers, Kingdoms, Kitchen, 2026-12-26)
 - [ ] #4246 the yari fights as a spear, the odachi as a great sword (Powers, Kingdoms, 2026-12-26)
 - [ ] #4245 the Gravitas page's clicks work: pick from a list, clear a key, Defaults (Powers, 2026-12-26)
-- [ ] #4244 Bare hands on the new fight core (Powers, 2026-12-26)
-- [ ] #4243 the Wroth's animals are peaceful again (Powers, 2026-12-26)
-- [ ] #4241 eastern sword schools on the fight core (Powers, Kingdoms, 2026-12-26)
-- …and 1659 older ones.
+- …and 1662 older ones.
 
 ## Health
 
