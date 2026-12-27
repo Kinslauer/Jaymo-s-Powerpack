@@ -162,16 +162,32 @@ public final class HomeMap {
 		}
 	}
 
+	/** Whether the map being made for the land as it is now is done, and sent. */
+	public static boolean ready() {
+		return build == null || build.over;
+	}
+
+	/** The Overworld's land isn't what it was: its map is made again (or read again, if this land was there before), and sent to everyone. */
+	public static void again(MinecraftServer server) {
+		Build making = build;
+		if (making != null) {
+			making.stopped = true;
+		}
+		start(server);
+	}
+
 	private static void start(MinecraftServer server) {
 		Stacked.Ground ground;
 		try {
-			ground = Stacked.overworldGround(server.overworld());
+			// (the joined land's, once the lands have joined)
+			ground = com.jaymospowers.power.zfighter.pangaea.PangaeaView.now(server, Stacked.overworldGround(server.overworld()));
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Home's map from deep space couldn't read the Overworld's ground", e);
 			return;
 		}
+		int round = com.jaymospowers.power.zfighter.pangaea.PangaeaView.round();
 		Build making = new Build(server, ground, server.overworld().getSeed(),
-			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve("home_map.bin"), SIZE, HomeMap::spot, done -> {
+			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve(round == 0 ? "home_map.bin" : "home_map_pangaea" + round + ".bin"), SIZE, HomeMap::spot, done -> {
 				made = done;
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					send(player, done);
@@ -202,6 +218,8 @@ public final class HomeMap {
 		private final Map<String, Integer> names = new HashMap<>();
 		private final List<String> biomes = new ArrayList<>();
 		volatile boolean stopped;
+		/** Its map has been handed on, or couldn't be made. */
+		volatile boolean over;
 
 		Build(MinecraftServer server, Stacked.Ground ground, long seed, Path file, int size, Spot spot, java.util.function.Consumer<Picture> done) {
 			this.server = server;
@@ -227,6 +245,7 @@ public final class HomeMap {
 			if (picture == null) {
 				picture = this.sample();
 				if (picture == null) {
+					this.over = true;
 					return;
 				}
 				this.write(picture);
@@ -236,6 +255,7 @@ public final class HomeMap {
 				if (!this.stopped) {
 					this.done.accept(finished);
 				}
+				this.over = true;
 			});
 		}
 

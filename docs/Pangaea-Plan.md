@@ -54,6 +54,18 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
 7. The way back: Oskar's quest, the others who must agree, his death.
 8. The new galaxy, below.
 
+## Invented along the way, for Andy to change
+
+- **Holds** ("each piece has a lord"): a hall, tents, a fire and a watch post near each piece's heart, seven to twelve people. Nether: Hornkin.
+  Aether: Dawnborn. Glacia, Cinder, the Verdant World and Solmere: their own bloods.
+- **Raids:** the nearest lord sends four to seven over the border every eight minutes or so while somebody's near. Kill the lord and the hold answers
+  to them.
+- **The Wroth next door** stop all at once to look at you, get ordinary talk slightly wrong, and turn on you after one and a half to four minutes
+  near their hold. Their raids always take somebody home.
+- **Oskar** wants a lord's word from every world in the land but the Wroth, and every player's who is on. A lord is moved by the truth, by duty or by
+  hope, a different one each; five raiders put down on their wall is worth more than any of it. People with no world to go home to are taken
+  in by the Farwatch.
+
 ## The new galaxy (a proposal, for Andy to change)
 
 It's as big as the rest together, and nothing above waits for it. In three parts:
