@@ -79,6 +79,7 @@ public final class Endings {
 	/** Back out into the dark it came from. */
 	static void pushedAway(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), true);
+		Aftermath.write(server, state, Aftermath.PUSHED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		over(server, state, false, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
 	}
@@ -86,6 +87,7 @@ public final class Endings {
 	/** In pieces. */
 	static void broken(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), false);
+		Aftermath.write(server, state, Aftermath.BROKEN, Aftermath.breakers(server));
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		over(server, state, true, living ? KILLED * Ferry.left(server) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
 		rainOn = state.target();
@@ -95,6 +97,7 @@ public final class Endings {
 	/** It landed. Both are broken, and nobody has earned anything. */
 	static void struck(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, true, true, false);
+		Aftermath.write(server, state, Aftermath.LANDED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
 		server.overworld().removeAttached(Blows.DEEDS);
 		LostWorlds.strike(server, state.target());
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);

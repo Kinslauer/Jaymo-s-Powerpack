@@ -185,6 +185,7 @@ public final class Blows {
 		float share = weight / (BREAK * among(server));
 		remember(server, by, share);
 		if (by != null) {
+			Aftermath.breaks(server, by.getUUID(), share);
 			FarwatchJoining.struck(by, share, false);
 		}
 		Incursion.State now = state.fought(state.pushed(), Math.min(1.0F, state.cracked() + share));

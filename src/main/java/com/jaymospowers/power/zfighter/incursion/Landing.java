@@ -136,6 +136,7 @@ public final class Landing {
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (state.is(HEART) && player instanceof ServerPlayer breaker) {
 				Blows.remember(breaker.level().getServer(), breaker, HEART_DEED);
+				Aftermath.breaks(breaker.level().getServer(), breaker.getUUID(), 1.0F);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

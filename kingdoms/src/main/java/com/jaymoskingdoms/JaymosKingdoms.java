@@ -526,6 +526,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		RaidNotices.register();
 		WoreTheRope.register();
 		OwnWord.register();
+		SkyTalk.register();
 		RaisedHands.register();
 		PastLives.register();
 		LastWords.register();
