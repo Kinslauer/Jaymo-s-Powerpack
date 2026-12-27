@@ -7,6 +7,7 @@ import com.jaymospowers.api.Power;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Fate;
+import com.jaymospowers.core.GodTier;
 import com.jaymospowers.core.Roads;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.PowerInput;
@@ -536,6 +537,7 @@ public final class GravityPower implements Power {
 		GravityRocks.init();
 		GravityPicks.init();
 		GravityDyingStar.init();
+		GravityStonewings.init();
 		ServerTickEvents.END_SERVER_TICK.register(GravityPower::serverTick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GravityPower::afterDeath);
 		// surviving a hard fall is a step toward ascension, like a kill by weight
@@ -673,6 +675,7 @@ public final class GravityPower implements Power {
 	@Override
 	public void onDowned(ServerPlayer player) {
 		GravityDyingStar.lost(player);
+		GravityStonewings.lost(player);
 		// a lift lets go, Weightless ends (no cooldown: it wasn't their choice), and every way of moving stops
 		State state = STATES.get(player.getUUID());
 		if (state != null) {
@@ -692,6 +695,7 @@ public final class GravityPower implements Power {
 	@Override
 	public void onLost(ServerPlayer player) {
 		GravityDyingStar.lost(player);
+		GravityStonewings.lost(player);
 		State state = STATES.remove(player.getUUID());
 		if (state != null) {
 			dropLift(player, state, false);
@@ -887,10 +891,12 @@ public final class GravityPower implements Power {
 		return true;
 	}
 
-	/** C: the Meteor (ascended), the black hole (corrupted), Skyfall (both); both at the last rank, Sneak + C held: the Dying Star. */
+	/** C: the Meteor (ascended), the black hole (corrupted), Skyfall (both); both at the last rank, Sneak + C held: the Dying Star; an ascended Sylvan's: Stonewings. */
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
-		if (GravityDyingStar.key(player, down)) {
+		// ascended alone, a Sylvan's Sneak + C is Stonewings
+		boolean wings = GravityStonewings.out(player) || !Fate.isCorrupted(player) && !GravityDyingStar.busy(player);
+		if (wings ? GravityStonewings.key(player, down) : GravityDyingStar.key(player, down)) {
 			return;
 		}
 		if (down && player.isShiftKeyDown() && GravityPicks.unstoppable(player)) {
@@ -2133,6 +2139,7 @@ public final class GravityPower implements Power {
 		smallThings(player);
 		GravityPicks.tick(player);
 		GravityDyingStar.tick(player);
+		GodTier.tick(player, GravityStonewings.MOVE);
 		GravityWeight.tick(player);
 		GravityHeft.tick(player);
 		GravityPlanets.tick(player);

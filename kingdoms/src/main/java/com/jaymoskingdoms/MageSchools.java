@@ -72,6 +72,8 @@ import org.jspecify.annotations.Nullable;
 public final class MageSchools {
 	public static final String CONJURATION = "conjuration", DIVINATION = "divination", ENCHANTMENT = "enchantment", ILLUSION = "illusion",
 		WARDING = "warding", MENDING = "mending";
+	/** Wings of stone, and the dive ({@code GravityStonewings} in Powers): once a day, and only once it has answered them. */
+	static final String STONEWINGS = "stonewings";
 	/** Tagged on what a school's spell calls up (the steed, the hounds): it drops nothing and gives no experience ({@code LivingEntityDeathLootMixin}). */
 	public static final String SUMMONED_TAG = "school_summoned";
 
@@ -95,6 +97,10 @@ public final class MageSchools {
 		spell("spectral_steed", CONJURATION, 0, 4, 2, 30.0F, 20 * 30, Mana.WILL);
 		spell("dimension_door", CONJURATION, 1, 9, 2, 28.0F, 20 * 12, Mana.WILL);
 		spell("spectral_hounds", CONJURATION, 2, 14, 3, 40.0F, 20 * 45, Mana.WARD);
+		// the highest of them is Jaymo's Powers' own ultimate, lent as a spell (Andy, 2026-12-27: "a high tier wizard spell")
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			spell(STONEWINGS, CONJURATION, 3, 22, 4, 60.0F, 20 * 10, Mana.WILL);
+		}
 		// divination
 		spell("seers_sight", DIVINATION, 0, 4, 2, 15.0F, 20 * 20, Mana.WILL);
 		spell("ore_sense", DIVINATION, 1, 9, 2, 20.0F, 20 * 15, Mana.WILL);
@@ -188,6 +194,17 @@ public final class MageSchools {
 	static void register() {
 		Slept.kind(WAITS, CASTS_A_DAY, true, (player, due) -> studied(player, due.getKey(), Math.round(due.getValue())));
 		ServerTickEvents.END_SERVER_TICK.register(MageSchools::tick);
+		// Stonewings first offers itself in a fight they are losing (Powers' LastAnswer looks twice a second)
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (!BY_ID.containsKey(STONEWINGS)) {
+				return;
+			}
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (player.tickCount % 10 == 0 && ClassTrees.has(player, BY_ID.get(STONEWINGS).node()) > 0) {
+					PowersCompat.godTierTick(player, STONEWINGS);
+				}
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SUMMONED.clear();
 			PEACE.clear();
@@ -356,6 +373,7 @@ public final class MageSchools {
 			case "spectral_steed" -> steed(level, player);
 			case "dimension_door" -> door(level, player);
 			case "spectral_hounds" -> hounds(level, player);
+			case STONEWINGS -> player instanceof ServerPlayer mage && PowersCompat.godTierCast(mage, STONEWINGS);
 			case "seers_sight" -> sight(level, player);
 			case "ore_sense" -> ores(level, player);
 			case "read_weakness" -> weakness(level, player);

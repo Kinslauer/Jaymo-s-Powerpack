@@ -41,6 +41,7 @@
 			"com.jaymospowers.power.cryo.CryoStillwinterTests",
 			"com.jaymospowers.core.CutStormTests",
 			"com.jaymospowers.core.EarthDrillTests",
+			"com.jaymospowers.power.gravity.GravityStonewingsTests",
 			"com.jaymospowers.power.wind.WindWholeSkyTests",
 			"com.jaymospowers.power.smoke.SmokeCinderwingTests",
 			"com.jaymospowers.power.zfighter.ZFighterGodTierTests",

@@ -315,6 +315,9 @@ public final class Spellcraft {
 		if (player.getCooldowns().isOnCooldown(staff)) {
 			return;
 		}
+		if (spell.equals(MageSchools.STONEWINGS) && !PowersCompat.godTierReady(player, spell)) {
+			return;
+		}
 		// (0.7.212) mana first: a Mage casts harder than anyone else attuned
 		boolean mage = Classes.is(player, PlayerClass.MAGE);
 		// (0.7.231) blood spells are paid in blood, not mana
