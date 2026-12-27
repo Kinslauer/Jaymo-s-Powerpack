@@ -204,7 +204,7 @@ public final class FloorSleep {
 		long now = player.level().getGameTime();
 		long[] seen = FIRE.get(player.getUUID());
 		if (seen == null || now - seen[0] >= FIRE_LOOK || now < seen[0]) {
-			seen = new long[] {now, fire(player.level(), player.blockPosition()) ? 1L : 0L};
+			seen = new long[] {now, fire(player.level(), player.blockPosition()) || HeritagePhysiology.naturalRest(player) ? 1L : 0L};
 			FIRE.put(player.getUUID(), seen);
 		}
 		return seen[1] == 1L;
@@ -289,7 +289,8 @@ public final class FloorSleep {
 		EntitySleepEvents.START_SLEEPING.invoker().onStartSleeping(player, at);
 		level.updateSleepingPlayerList();
 		if (night) {
-			player.sendOverlayMessage(Component.translatable(fire(level, at) ? "floor.jaymoskingdoms.fire" : "floor.jaymoskingdoms.cold"));
+			boolean warm = fire(level, at) || HeritagePhysiology.naturalRest(player);
+			player.sendOverlayMessage(Component.translatable(warm ? "floor.jaymoskingdoms.fire" : "floor.jaymoskingdoms.cold"));
 		}
 		return true;
 	}

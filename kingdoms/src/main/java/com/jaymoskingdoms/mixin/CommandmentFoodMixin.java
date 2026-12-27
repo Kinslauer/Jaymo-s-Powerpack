@@ -23,11 +23,12 @@ abstract class CommandmentFoodMixin {
 		}
 	}
 
-	/** (the curse of the hungry) ordinary food feeds the cursed by half. */
+	/** (the curse of the hungry) ordinary food feeds the cursed by half; heritage diets adjust nourishment. */
 	@Inject(method = "onConsume", at = @At("TAIL"))
 	private void jaymoskingdoms$poorFeeding(Level level, LivingEntity eater, ItemStack stack, Consumable consumable, CallbackInfo ci) {
 		if (!level.isClientSide()) {
 			com.jaymoskingdoms.hunger.HungerCurse.ateDone(eater);
+			com.jaymoskingdoms.HeritagePhysiology.ate(eater, stack);
 		}
 	}
 }

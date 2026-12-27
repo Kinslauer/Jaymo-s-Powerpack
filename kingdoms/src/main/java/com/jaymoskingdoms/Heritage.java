@@ -394,6 +394,8 @@ public final class Heritage {
 			}
 			// (fifth edition) the race traits our bloods took ({@link BloodTraits})
 			out.addAll(BloodTraits.card(this));
+			// shared everyday physiology (diet, rest habits, reach and world presence)
+			out.addAll(HeritagePhysiology.card(this, variant));
 			// (0.7.221) and how far from human folk think it ({@link Prejudice})
 			int shunned = Prejudice.degree(this);
 			if (shunned > 0) {
@@ -762,6 +764,8 @@ public final class Heritage {
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes
 		HeritageKits.attributes(player);
+		// everyday physiology attributes (such as Endborn reach)
+		HeritagePhysiology.attributes(player);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -845,6 +849,8 @@ public final class Heritage {
 			}
 			// (0.7.490) the kit's gifts and flaws that follow the weather and the land
 			HeritageKits.tick(player, server.getTickCount());
+			// everyday physiology ticks (insomnia pace, creeper aversion)
+			HeritagePhysiology.tick(player, server.getTickCount());
 			if (server.getTickCount() % UNLOCK_EVERY == 0) {
 				unlockChecks(player);
 			}

@@ -17,6 +17,7 @@ abstract class MutationEatMixin {
 	private void jaymoskingdoms$mutatedMeals(Level level, LivingEntity entity, CallbackInfoReturnable<ItemStack> cir) {
 		if (entity instanceof ServerPlayer player) {
 			MutationGifts.ate(player, (ItemStack) (Object) this);
+			com.jaymoskingdoms.HeritagePhysiology.drank(player, (ItemStack) (Object) this);
 		}
 	}
 }

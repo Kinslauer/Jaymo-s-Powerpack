@@ -337,4 +337,47 @@ public final class CastleTests {
 			helper.succeed();
 		});
 	}
+
+	/** Heritage physiology impact ratings, card entries, diet checks and heritage-specific upbringings stay wired. */
+	@GameTest(maxTicks = 40, environment = "jaymoskingdoms-test:castles")
+	public void heritagePhysiologyAndStories(final GameTestHelper helper) {
+		for (final Heritage.Kind kind : Heritage.Kind.playable()) {
+			final HeritagePhysiology.Impact imp = HeritagePhysiology.impact(kind);
+			check(helper, imp != null && imp.dots.length() == 3, "missing impact for %s", kind);
+		}
+		check(helper, HeritagePhysiology.impact(Heritage.Kind.HEARTLANDER) == HeritagePhysiology.Impact.NONE, "heartlander impact");
+		check(helper, HeritagePhysiology.impact(Heritage.Kind.TIDEBORN) == HeritagePhysiology.Impact.HIGH, "tideborn impact");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.SYLVAN, null).isEmpty(), "sylvan physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.ELVEN, HeritageVariants.Variant.HIGHELF).isEmpty(), "elven physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.BEASTFOLK, HeritageVariants.Variant.FELINE).isEmpty(), "feline physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.BEASTFOLK, HeritageVariants.Variant.AVIAN).isEmpty(), "avian physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.HOLLOW, HeritageVariants.Variant.ZOMBIE).isEmpty(), "hollow physiology card");
+		check(helper, HeritagePhysiology.plantFood(new ItemStack(Items.APPLE)), "apple plantFood");
+		check(helper, HeritagePhysiology.hotMeal(new ItemStack(Items.COOKED_BEEF)), "cooked beef hotMeal");
+		check(helper, HeritagePhysiology.rawMeat(new ItemStack(Items.BEEF)), "raw beef rawMeat");
+
+		final Map<String, Heritage.Kind> expected = Map.ofEntries(
+			Map.entry("sentinels", Heritage.Kind.ELVEN),
+			Map.entry("exiledhouse", Heritage.Kind.ELVEN),
+			Map.entry("humanward", Heritage.Kind.ELVEN),
+			Map.entry("twilightborn", Heritage.Kind.SYLVAN),
+			Map.entry("wanderingfae", Heritage.Kind.SYLVAN),
+			Map.entry("allaykin", Heritage.Kind.SYLVAN),
+			Map.entry("remembered", Heritage.Kind.HOLLOW),
+			Map.entry("gravewatch", Heritage.Kind.HOLLOW),
+			Map.entry("delvers", Heritage.Kind.STONEBORN),
+			Map.entry("runesmiths", Heritage.Kind.STONEBORN),
+			Map.entry("reefdivers", Heritage.Kind.TIDEBORN),
+			Map.entry("canopyroost", Heritage.Kind.BEASTFOLK),
+			Map.entry("burrowkin", Heritage.Kind.BEASTFOLK)
+		);
+		for (final var entry : expected.entrySet()) {
+			final LifeStory.Answer answer = LifeStory.Question.RAISED.answers().stream()
+				.filter(a -> a.key().equals(entry.getKey())).findFirst().orElse(null);
+			check(helper, answer != null, "missing raised answer %s", entry.getKey());
+			check(helper, answer.fits(entry.getValue()), "%s should fit %s", entry.getKey(), entry.getValue());
+			check(helper, !answer.fits(Heritage.Kind.HEARTLANDER), "%s should not fit heartlander", entry.getKey());
+		}
+		helper.succeed();
+	}
 }
