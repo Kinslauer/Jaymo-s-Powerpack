@@ -696,6 +696,7 @@ public final class Breaks {
 		for (BodyPart part : BodyPart.values()) {
 			if (!part.vital() && (limb(part) & limbs) != 0) {
 				mask |= bit(part);
+				ToughBones.lost(entity, part);
 			}
 		}
 		int was = broken(entity) & mask;
@@ -782,8 +783,14 @@ public final class Breaks {
 			clearTags(entity, healed);
 			// (0.14.4) the splint comes off as the bone knits
 			unsplint(entity, healed);
+			// (a bone that broke and mended is harder to break again)
+			boolean tougher = false;
+			for (BodyPart part : BodyPart.values()) {
+				tougher |= (healed & bit(part)) != 0 && plan.index(part) >= 0 && ToughBones.knit(entity, part);
+			}
 			if (entity instanceof Player player) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.knit").withStyle(ChatFormatting.GREEN));
+				player.sendOverlayMessage(Component.translatable(tougher ? "message.jaymospowers.wounds.knit_tougher" : "message.jaymospowers.wounds.knit")
+					.withStyle(ChatFormatting.GREEN));
 			}
 		}
 		apply(entity, mask, Dismember.missing(entity));
