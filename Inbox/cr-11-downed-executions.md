@@ -30,3 +30,4 @@ fight, so nobody can be executed until this lands.
 - 2026-12-27 01:06 cr-10 is fully in: #4258 and #4289 merged (2026-12-27). Andy is testing it by pbdr.
 - 2026-12-27 01:26 Andy picked 2026-12-27; all of it is in Decisions.md. One PR, branch claude/cr11-downed-executions.
 - 2026-12-27 02:08 hermes-a's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-27 02:20 Still being built (hermes-a): all of it written, 428 Powers tests pass, Kingdoms tests and PR next.
