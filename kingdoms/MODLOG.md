@@ -31573,3 +31573,10 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - **Neutral until blood:** wild sharks (`naturalist:great_white_shark`, `cubeanimals:shark`, `alexsmobs:hammerhead_shark`, `alexsmobs:frilled_shark`) no longer hunt players unprovoked, nor anything for merely being hurt (that part of `SharkWays` gives way to the scent). They still hunt fish, fight back and trail ships.
 - **Ship packs:** a pack in a frenzy follows the same prey ranks, and only wounds set it off, so a bleeding or dead fish draws it off a swimmer.
 - **Bite-and-retreat & chainmail:** Alex's Mobs' frilled shark, which had no rhythm of its own, peels away briefly after a bite and circles back. Each piece of worn chainmail cuts shark bite damage by 15% (up to 60%).
+
+## 0.26.51 (2026-12-27): the Pyre Keeper no longer crashes the game on joining (#4294)
+
+- Joining a world or server crashed the game: the Pyre Keeper's renderer made its odachi while the game was still loading,
+  before items have their components, and that failure left every entity, the player too, without a renderer. The odachi is
+  now made the first time a Pyre Keeper is drawn (`PyreKeeperRenderer`).
+- Built; not played.
