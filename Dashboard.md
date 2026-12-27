@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 22:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 22:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4282 the bedrock under the land is laid once, not 46 times over (Powers, 2026-12-27)
 - [ ] #4281 new chunks cost the server far less when they first come to life (Powers, 2026-12-27)
 - [ ] #4280 trees' leaves know how far their trunk is from the start (Kingdoms, 2026-12-27)
 - [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4205 On the last day under a falling world, it can take people (Powers, Kingdoms, 2026-12-26)
 - [ ] #4204 Under a falling world, globes of water rise off ponds and rivers (Powers, 2026-12-26)
 - [ ] #4203 Pods drift, lean and kick (space travel, part 1) (Powers, 2026-12-26)
-- [ ] #4202 Under a falling world, the ground tears loose and gathers overhead (Powers, 2026-12-26)
-- …and 1686 older ones.
+- …and 1687 older ones.
 
 ## Health
 
