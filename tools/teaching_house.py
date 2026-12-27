@@ -78,8 +78,9 @@ def house(g):
                 elif edge:
                     low = y == F
                     g.put(x, y, z, ("mossy_cobblestone" if (x + z) % 4 == 0 else "cobblestone") if low else "spruce_planks")
+    # (left open: the keeper walks out through it to the ring)
     for half, y in (("lower", F), ("upper", F + 1)):
-        g.put(11, y, Z1, "spruce_door", {"facing": "north", "half": half, "hinge": "left", "open": "false", "powered": "false"})
+        g.put(11, y, Z1, "spruce_door", {"facing": "north", "half": half, "hinge": "left", "open": "true", "powered": "false"})
     for z in (4, 6):
         for x in (X0, X1):
             g.put(x, F + 1, z, "glass_pane", {"north": "true", "south": "true", "east": "false", "west": "false", "waterlogged": "false"})
