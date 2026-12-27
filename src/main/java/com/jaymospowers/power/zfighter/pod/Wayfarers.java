@@ -588,7 +588,11 @@ public final class Wayfarers {
 	private static @Nullable Sky sky(MinecraftServer server, Voyage voyage, int index, Vec3 at, Vec3 nose, Vec3 size, ServerPlayer captain) {
 		if (index == SpacePlaces.FALLING) {
 			ServerLevel level = Landing.level(server);
-			return level == null ? null : new Sky(level, Landing.arrival(server, nose));
+			if (level == null) {
+				return null;
+			}
+			Vec3 in = Landing.arrival(server, nose);
+			return new Sky(level, new Vec3(in.x, Math.min(in.y, SpaceFlight.exitY(level) - UNDER_TOP - size.y), in.z));
 		}
 		if (index == ZFighterSpace.HOME_INDEX) {
 			ServerLevel level = server.overworld();

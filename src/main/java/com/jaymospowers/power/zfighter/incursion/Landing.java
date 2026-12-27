@@ -195,8 +195,15 @@ public final class Landing {
 		return heart(city[0], city[1]);
 	}
 
-	/** Where you come into its air, by the way you were heading. */
+	/** Where you come into its air from space, by the way you were heading: in the top of the Wroth's sky, which is as deep as ours. */
 	public static Vec3 arrival(MinecraftServer server, Vec3 heading) {
+		Vec3 low = over(server, heading);
+		ServerLevel wroth = Incursion.state(server).what() == Incursion.Kind.WROTH ? Wroth.level(server) : null;
+		return wroth == null ? low : new Vec3(low.x, SpaceFlight.exitY(wroth) - SpaceFlight.HOME_BELOW_GATE, low.z);
+	}
+
+	/** In its air not far over its streets, by the way you were heading. */
+	private static Vec3 over(MinecraftServer server, Vec3 heading) {
 		Incursion.State state = Incursion.state(server);
 		Vec3 heart = Vec3.atCenterOf(heart(server, state));
 		Vec3 flat = new Vec3(heading.x, 0.0, heading.z);
@@ -238,7 +245,7 @@ public final class Landing {
 		if (level == null || !Incursion.state(server).on()) {
 			return false;
 		}
-		Vec3 at = arrival(server, player.getLookAngle());
+		Vec3 at = over(server, player.getLookAngle());
 		player.stopRiding();
 		player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0, false, false, true));
@@ -375,7 +382,7 @@ public final class Landing {
 			int x = (city[0] + STANDS[i][0]) * 16 + 2, z = (city[1] + STANDS[i][1]) * 16 + 2;
 			ServerPlayer near = null;
 			for (ServerPlayer player : level.players()) {
-				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && player.getY() < floor + SHOWS) {
+				if (!player.isSpectator() && Math.hypot(player.getX() - x, player.getZ() - z) < SHOWS && Math.abs(player.getY() - floor) < SHOWS) {
 					near = player;
 				}
 			}
