@@ -69,10 +69,10 @@ public final class Heat {
 			return;
 		}
 		// whoever has left Cinder forgets its heat
-		EXPOSED.keySet().removeIf(id -> !(server.getPlayerList().getPlayer(id) instanceof ServerPlayer p && p.level() == cinder));
+		EXPOSED.keySet().removeIf(id -> !(server.getPlayerList().getPlayer(id) instanceof ServerPlayer p && there(p, cinder)));
 		long now = cinder.getGameTime();
-		for (ServerPlayer player : cinder.players()) {
-			if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!there(player, cinder) || !player.isAlive() || player.isCreative() || player.isSpectator()) {
 				continue;
 			}
 			UUID id = player.getUUID();
@@ -94,12 +94,17 @@ public final class Heat {
 			}
 			if (seconds >= SLOW_AFTER) {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, SLOW_AMPLIFIER, true, false, true));
-				cinder.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getEyeY(), player.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+				player.level().sendParticles(ParticleTypes.SMOKE, player.getX(), player.getEyeY(), player.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
 			}
 			if (seconds >= HURT_AFTER && (seconds - HURT_AFTER) % HURT_EVERY == 0) {
-				player.hurtServer(cinder, player.damageSources().inFire(), quenched(player) ? HURT * QUENCHED_SHARE : HURT);
+				player.hurtServer(player.level(), player.damageSources().inFire(), quenched(player) ? HURT * QUENCHED_SHARE : HURT);
 			}
 		}
+	}
+
+	/** On Cinder, or on its piece of the joined land. */
+	private static boolean there(ServerPlayer player, ServerLevel cinder) {
+		return player.level() == cinder || com.jaymospowers.power.zfighter.pangaea.PangaeaRules.on(player, cinder.dimension());
 	}
 
 	/** Holding something cool, or eating it right now. */

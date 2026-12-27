@@ -112,6 +112,17 @@ public final class PangaeaLand {
 		return out;
 	}
 
+	/** What lies at one place: as {@link #spots}, for a single column. */
+	Spot spot(int x, int z) {
+		Spot spot = this.plan.at(x, z);
+		long[] near = this.kept == null ? new long[0] : this.kept.near(new ChunkPos(x >> 4, z >> 4));
+		return near.length == 0 ? spot : PangaeaKept.at(near, spot, x, z);
+	}
+
+	@Nullable PangaeaSource source(World world) {
+		return this.sources.get(world);
+	}
+
 	/** The worlds with ground in this chunk (the sea counts as the Overworld's), for what grows and lies on it. */
 	Set<World> worlds(ChunkPos pos) {
 		Set<World> out = EnumSet.noneOf(World.class);
@@ -124,6 +135,34 @@ public final class PangaeaLand {
 
 	int sea() {
 		return this.sea;
+	}
+
+	int up() {
+		return this.up;
+	}
+
+	/** About how high the ground is at (x, z), or the bed of the sea there, without making it: for looking at from far off. */
+	int bed(int x, int z) {
+		Spot spot = this.spot(x, z);
+		if (spot.land() || PangaeaKept.own(spot)) {
+			return this.about(x, z);
+		}
+		return (int) Math.max(this.sea - 34.0, this.sea + spot.shore() * 0.3);
+	}
+
+	/** The biome at (x, z), {@code qy} quarters up in the Overworld's own heights; {@code resolvers} reads a world's own biomes. */
+	Holder<Biome> biome(int x, int z, int qy, java.util.function.Function<PangaeaSource, net.minecraft.world.level.biome.BiomeResolver> resolvers) {
+		Spot spot = this.spot(x, z);
+		if (!spot.land() && !PangaeaKept.own(spot)) {
+			return this.deep;
+		}
+		World world = this.world(spot);
+		PangaeaSource source = this.sources.get(world);
+		if (source == null) {
+			return this.fell;
+		}
+		int[] from = source.from(this.plan, spot.cellX(), spot.cellZ());
+		return resolvers.apply(source).getNoiseBiome((x >> 2) + from[0] * 4, world == World.AETHER ? 16 : qy - (source.rise - this.up >> 2), (z >> 2) + from[1] * 4);
 	}
 
 	/** Which worlds' ground could be read, so could go in. */

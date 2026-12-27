@@ -43,7 +43,7 @@ public final class PangaeaJoining {
 				case 0 -> {
 					// (once they've been put away, so the count is read off the disk)
 					if (level.getChunkSource().getChunkNow(lived.getX() >> 4, lived.getZ() >> 4) == null) {
-						PangaeaSwitch.join(server, List.of(World.values()));
+						PangaeaSwitch.join(server, List.of(World.values()), false);
 						step[0]++;
 					}
 				}
