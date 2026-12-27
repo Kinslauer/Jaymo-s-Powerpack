@@ -164,6 +164,13 @@ Only what isn't written up in the guide's own Cryokinesis chapter.
 |---|---|---|---|---|---|
 | 158a | Frostborn, last rank | Sneak + C (hold 2 s, let go) | **Stillwinter** (new) | A dome of ice 48 blocks out closes over you, and for 12 s every foe and every shot in it hangs still while you move freely. C in it is the Long Cut (3): a flat stroke out to 40 blocks, 10 hearts. Then it all breaks, 30 hearts in the middle and half that at the edge: 60 hearts in all, as the other god-tier ultimates. The Dragon, the Wither and a boss that shrugs it off are hurt but not held; another player is slowed, not held, and loses at most 7 hearts; allies, your beasts and peaceful folk are left be. Snow lies and water freezes under it for good (mob griefing, never a settlement). It first offers itself when a fight has you under 30% health during an incursion, with a film; after that it is yours at will, once a Minecraft day. | |
 
+## Darktide and the red symbiote: the storm of cuts
+
+| # | Tier | Key | Ability | What it does | Notes |
+|---|---|---|---|---|---|
+| 158b | Darktide: Nightborn, last rank, by night | Sneak + C (hold 2 s, let go; a tap is still Drown) | **Deadwater** (new) | Black water lies over the ground 32 blocks out for 8 s, and every foe on it (the nearest 24 at a time) is slowed and cut twice a second, 2 hearts a cut. C, or its end, is the Long Wave: one tall blade of water 90 blocks straight ahead, 28 hearts, that leaves a trench. 60 hearts in all. Ores, chests, water and settlements aren't touched. It first offers itself when a fight has you under 30% health during an incursion, with a film; after that it is yours at will, once a Minecraft day. Nothing hurts you meanwhile; another player loses at most 7 hearts; allies, your beasts and peaceful folk are spared. | |
+| 158c | Red symbiote, last rank, any blood | Sneak + C (hold 2 s, let go; a tap is still Web Blossom) | **Red Harvest** (new) | The same storm in red: its flesh goes out through the ground and tendrils come up at every foe. C, or its end, is the Reaping: all of them lashed together and swung 220 degrees round you, 34 blocks out, 28 hearts, leaving three furrows. | |
+
 ## Xenoform (0.9.7)
 
 | Line | Form | Key | Ability | What it does now | Change to |

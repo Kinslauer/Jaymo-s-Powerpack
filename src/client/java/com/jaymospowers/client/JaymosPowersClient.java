@@ -212,6 +212,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.gear.shield.BronzeRoundShieldRenderer.init(); // Pillared bronze dished round shield with realm sigil
 		com.jaymospowers.client.collide.CollisionsClient.init();
 		com.jaymospowers.client.fx.MagicFxClient.init();
+		com.jaymospowers.client.fx.CutStormRenderer.init();
 		com.jaymospowers.client.power.zfighter.RaceHoldClient.register();
 		com.jaymospowers.client.power.ember.EmberKindleClient.init();
 		com.jaymospowers.client.power.ember.FlameAvatarClient.init();

@@ -138,6 +138,9 @@ final class DarktideTide {
 			DarktideShade.absorbToRevive(player);
 			return;
 		}
+		if (DarktideDeadwater.key(player, down)) {
+			return;
+		}
 		if (!DarktidePower.mastered(player)) {
 			if (down) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_locked").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));

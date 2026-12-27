@@ -582,6 +582,7 @@ public final class DarktidePower implements Power {
 		DarktideVessels.forget(player);
 		DarktideBlade.dismiss(player, false);
 		DarktideMaelstrom.end(player, false);
+		com.jaymospowers.core.CutStorm.lost(player);
 		if (running != null && running.tideMode >= 0L) {
 			DarktideMaelstrom.endMode(player, running);
 		}
@@ -656,6 +657,7 @@ public final class DarktidePower implements Power {
 		DarktideSouls.upkeep(player, live);
 		DarktideBlade.tick(player, live);
 		DarktideMaelstrom.tick(player, live);
+		com.jaymospowers.core.CutStorm.tick(player, DarktideDeadwater.MOVE);
 		DarktideDodges.tickEvasion(player, live);
 		sync(player, live);
 	}
