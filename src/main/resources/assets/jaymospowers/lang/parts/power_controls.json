@@ -65,7 +65,7 @@
  "power.jaymospowers.gravity.key.starter.hud": "Hold %1$s|Lift (weak)",
  "power.jaymospowers.gravity.key.ultimate.ascended_corrupted.hud": "%6$s|Skyfall\n%11$s + hold %6$s|Dying Star (last rank)",
  "power.jaymospowers.gravity.key.ultimate.corrupted.hud": "%6$s|Singularity",
- "power.jaymospowers.gravity.key.ultimate.hud": "Hold %6$s, let go|Meteor",
+ "power.jaymospowers.gravity.key.ultimate.hud": "Hold %6$s, let go|Meteor\n%11$s + hold %6$s|Stonewings (Sylvan, last rank)\n%6$s in the air|Fold them and dive",
  "power.jaymospowers.resonance.key.ability_1.corrupted.hud": "%1$s|Sculk Pulse",
  "power.jaymospowers.resonance.key.ability_1.hud": "%1$s|Pulse",
  "power.jaymospowers.resonance.key.ability_2.hud": "Hold %2$s|Shatter",

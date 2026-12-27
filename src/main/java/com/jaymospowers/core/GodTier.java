@@ -301,9 +301,14 @@ public final class GodTier {
 		if (move.range() <= 0.0) {
 			return player.position();
 		}
+		return ground(player, move.range());
+	}
+
+	/** The first solid ground at or under the point {@code player} looks at, up to {@code range} blocks off, or null with none there. */
+	public static @Nullable Vec3 ground(ServerPlayer player, double range) {
 		ServerLevel level = player.level();
 		// a hair back towards them, so a wall's face counts as the ground in front of it
-		Vec3 to = GravityPower.aimPoint(player, move.range()).subtract(player.getViewVector(1.0F).scale(0.05));
+		Vec3 to = GravityPower.aimPoint(player, range).subtract(player.getViewVector(1.0F).scale(0.05));
 		BlockPos from = BlockPos.containing(to);
 		for (int dy = 0; dy <= GROUND_SEARCH && from.getY() - dy > level.getMinY(); dy++) {
 			BlockPos pos = from.below(dy);
