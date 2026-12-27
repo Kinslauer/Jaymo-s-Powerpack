@@ -541,6 +541,12 @@ public final class Fleet {
 		return Ship.castOff(level, helm, null, null);
 	}
 
+	/** As above, borne up whatever her cloth weighs (a steam town's airship: a whole house under her bag, flown by one captain). */
+	public static @Nullable Ship castOffBorne(ServerLevel level, BlockPos helm) {
+		ShipKits.placed(level, helm, null);
+		return Ship.castOff(level, helm, null, null, true);
+	}
+
 	/** Whether there's water {@code depth} blocks deep (or more) below {@code at}. */
 	public static boolean deep(ServerLevel level, BlockPos at, int depth) {
 		boolean lava = LavaSea.lava(level, at);

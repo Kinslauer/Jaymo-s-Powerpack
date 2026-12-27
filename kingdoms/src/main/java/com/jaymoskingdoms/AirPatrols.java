@@ -89,7 +89,7 @@ final class AirPatrols {
 	/** What she carries: rockets, powder, shot. */
 	static final int ROCKETS = 12, POWDER = 10, SHOT = 10;
 	/** Her crew besides her gunner. */
-	static final int HANDS = 1;
+	static final int HANDS = 1, HANDS_BIG = 3;
 	/** She fights a sky pirate's airship this near. */
 	static final double ENGAGE = 64.0;
 
@@ -124,6 +124,7 @@ final class AirPatrols {
 
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("air patrol attachment: {}", PATROLS);
+		Crew.LIFTED.add(SkyShips.PATROL);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerLevel level = Factions.level(server);
 			if (level.getGameTime() % UPKEEP_EVERY == 7) {
@@ -243,6 +244,9 @@ final class AirPatrols {
 		crew.flag = SkyShips.PATROL;
 		List<SkyShips.Placed> design = SkyShips.design(Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SPRUCE_FENCE.defaultBlockState(),
 			Blocks.WOOL.pick(colour).defaultBlockState(), Blocks.WOOL.pick(colour == DyeColor.WHITE ? DyeColor.LIGHT_GRAY : DyeColor.WHITE).defaultBlockState(), 1);
+		// (Andy's pick: the cartographer's ship, her bag in the realm's colour; without the airship village, a small ship of our own)
+		boolean cartographer = VillageShips.there(level, VillageShips.CARTOGRAPHER);
+		Corsairs.Complement company = new Corsairs.Complement(Pirates.SEA_CAPTAIN, Folk.GUARD, Folk.GUARD, cartographer ? HANDS_BIG : HANDS, 0);
 		List<ItemStack> stores = List.of(rockets(colour, ROCKETS), new ItemStack(Items.GUNPOWDER, POWDER), new ItemStack(Sailing.ROUND_SHOT, SHOT));
 		for (int tries = 0; tries < 6; tries++) {
 			double a = random.nextDouble() * Math.PI * 2.0;
@@ -257,8 +261,18 @@ final class AirPatrols {
 				continue;
 			}
 			Direction bow = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-			Ship ship = SkyShips.launch(level, design, middle, bow, crew, realm,
-				new Corsairs.Complement(Pirates.SEA_CAPTAIN, Folk.GUARD, Folk.GUARD, HANDS, 0), stores);
+			Ship ship = null;
+			if (cartographer) {
+				ship = VillageShips.launch(level, VillageShips.CARTOGRAPHER, middle, bow, colour, true, crew, LAUNCH_HIDE);
+				if (ship != null) {
+					Corsairs.man(level, ship, crew, realm, company);
+					for (ItemStack s : stores) {
+						ship.intoHold(s.copy());
+					}
+				}
+			} else {
+				ship = SkyShips.launch(level, design, middle, bow, crew, realm, company, stores);
+			}
 			if (ship != null) {
 				put(server, realm.id(), new Patrol(Optional.of(ship.getUUID()), Optional.of(ship.blockPosition()), -1L));
 				JaymosKingdoms.LOGGER.info("{} took on a patrol airship, {}", realm.name(), crew.name);
@@ -310,14 +324,14 @@ final class AirPatrols {
 			return SkyShips.fly(level, ship, Fleet.bearing(ship, seat.x, seat.z), d < IN_OVER * 2 ? 0.15 : PATROL_CLOTH, seat.y + ROUND_UP);
 		}
 		if (w.band != null) {
-			if (SkyShips.flat(ship, w.band) < OVER) {
+			if (SkyShips.flat(ship, w.band) < SkyShips.ring(ship, OVER) + 4.0) {
 				signal(level, ship, crew, realm, w, now);
 			}
-			return SkyShips.fly(level, ship, SkyShips.circling(ship, w.band, SHADOW_RADIUS), SHADOW_CLOTH, w.band.y + SHADOW_UP);
+			return SkyShips.fly(level, ship, SkyShips.circling(ship, w.band, SkyShips.ring(ship, SHADOW_RADIUS)), SHADOW_CLOTH, w.band.y + SHADOW_UP);
 		}
 		Ship foe = crew.target >= 0 && level.getEntity(crew.target) instanceof Ship s && !s.isRemoved() ? s : null;
 		if (foe != null) {
-			return SkyShips.fly(level, ship, SkyShips.circling(ship, foe.position(), 20.0), SHADOW_CLOTH, foe.getY());
+			return SkyShips.fly(level, ship, SkyShips.circling(ship, foe.position(), SkyShips.ring(ship, 20.0)), SHADOW_CLOTH, foe.getY());
 		}
 		return SkyShips.fly(level, ship, SkyShips.circling(ship, seat, ROUND), PATROL_CLOTH, seat.y + ROUND_UP);
 	}

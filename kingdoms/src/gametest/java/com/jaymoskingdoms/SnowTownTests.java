@@ -319,7 +319,8 @@ public final class SnowTownTests {
 		final Method make = Class.forName("com.jaymospowers.power.cryo.CryoGift").getDeclaredMethod("snowForChildren", ServerLevel.class, PathfinderMob.class);
 		make.setAccessible(true);
 		helper.runAfterDelay(10, step(helper, () -> {
-			check(helper, (boolean) make.invoke(null, helper.getLevel(), gifted), "snow comes down round the child");
+			check(helper, (boolean) make.invoke(null, helper.getLevel(), gifted), "snow comes down round the child (dark %s, sky %s, near %s, on %s)", helper.getLevel().isDarkOutside(),
+				helper.getLevel().canSeeSky(child.blockPosition()), child.distanceTo(gifted), helper.getLevel().getBlockState(child.blockPosition()));
 			check(helper, SnowPlayTests.layers(helper) > 20, "a good patch (%s)", SnowPlayTests.layers(helper));
 			check(helper, !(boolean) make.invoke(null, helper.getLevel(), gifted), "once is enough while it lies");
 			child.discard();

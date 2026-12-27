@@ -71,6 +71,8 @@ public final class SkyShips {
 	static final int CLEAR = 12;
 	/** Circling a mark: how far round the ring ahead of her she steers for (radians). */
 	static final double LEAD = 0.55;
+	/** The tightest ring she circles is this many times her own length across its half. */
+	static final double ROOM_PER_LENGTH = 0.75;
 
 	private SkyShips() {
 	}
@@ -251,6 +253,26 @@ public final class SkyShips {
 		return Math.sqrt(dx * dx + dz * dz);
 	}
 
+	/** A ring round a mark she can hold: {@code radius}, or wider for a long ship, who can't turn so tight. */
+	static double ring(Ship ship, double radius) {
+		Hull h = ship.hull();
+		return h == null ? radius : Math.max(radius, (h.maxZ - h.minZ + 1) * ROOM_PER_LENGTH);
+	}
+
+	/**
+	 * An explosion's wind on every ship in the air near it: the cloth of her bag within the blast's radius is torn away
+	 * (Andy: "destroying their balloons should cause them to crash").
+	 */
+	public static void blast(net.minecraft.world.level.ServerExplosion explosion) {
+		Vec3 at = explosion.center();
+		double reach = explosion.radius();
+		for (Ship ship : List.copyOf(com.jaymoskingdoms.sailing.Ships.in(explosion.level()))) {
+			if (!ship.isRemoved() && ship.flying() && ship.getBoundingBox().distanceToSqr(at) < reach * reach) {
+				ship.torn(at, reach, explosion.getIndirectSourceEntity());
+			}
+		}
+	}
+
 	// ---- powder kegs -----------------------------------------------------------------------------------------------------
 
 	static boolean keg(ItemStack stack) {
@@ -276,15 +298,38 @@ public final class SkyShips {
 	 * as it lands on the ground under her. False (nothing falls) if her hold has none.
 	 */
 	static boolean dropKeg(ServerLevel level, Ship ship, Vec3 local, @Nullable LivingEntity by) {
+		return dropKeg(level, ship, local, by, Double.NaN);
+	}
+
+	/** Where she'd have a keg let fall now come down, off from {@code mark} (blocks, across): it keeps the way she has on. */
+	static double falls(Ship ship, Vec3 local, Vec3 mark, double ground) {
+		Vec3 from = ship.toWorld(local.x, local.y, local.z);
+		double ticks = Math.sqrt(2.0 * Math.max(1.0, from.y - ground) / KEG_GRAVITY), carried = (1.0 - Math.pow(0.98, ticks)) / 0.02;
+		double dx = from.x + ship.drift().x * carried - mark.x, dz = from.z + ship.drift().z * carried - mark.z;
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	/** As above, its fuse cut to burst at the height {@code top} (a ship's bag under her; NaN: the ground). */
+	static boolean dropKeg(ServerLevel level, Ship ship, Vec3 local, @Nullable LivingEntity by, double top) {
 		ItemStack keg = ship.fromHold(SkyShips::keg, 1);
-		Vec3 at = ship.toWorld(local.x, local.y - 0.7, local.z);
+		// (out from under her keel, whatever lies between her deck and that)
+		double low = local.y;
+		Hull hull = ship.hull();
+		if (hull != null) {
+			for (Ship.Piece p : hull.pieces) {
+				if (p.x() == Mth.floor(local.x + 0.5) && p.z() == Mth.floor(local.z + 0.5)) {
+					low = Math.min(low, p.y());
+				}
+			}
+		}
+		Vec3 at = ship.toWorld(local.x, low - 1.2, local.z);
 		level.playSound(null, at.x, at.y + 1.0, at.z, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
 		if (keg.isEmpty()) {
 			level.playSound(null, at.x, at.y + 1.0, at.z, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.9F);
 			return false;
 		}
 		BlockPos column = BlockPos.containing(at);
-		double ground = Loaded.made(level, column) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()) : at.y - 20.0;
+		double ground = !Double.isNaN(top) ? top : Loaded.made(level, column) ? Stacked.top(level, Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ(), column.getY()) : at.y - 20.0;
 		double fall = Math.max(1.0, at.y - ground);
 		int fuse = Mth.clamp(Mth.ceil(Math.sqrt(2.0 * fall / KEG_GRAVITY)) + 3, KEG_FUSE_LEAST, KEG_FUSE_MOST);
 		PrimedTnt tnt = new PrimedTnt(level, at.x, at.y, at.z, by);

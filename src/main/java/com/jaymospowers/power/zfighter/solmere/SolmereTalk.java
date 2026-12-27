@@ -82,6 +82,9 @@ public final class SolmereTalk {
 			ask(player, mob, kin != null ? kin.key() : earned ? "talk.ruler" : "talk.ruler_stranger", kin != null ? kin.ways() : 2, options);
 			return true;
 		}
+		// (Andy: "another talk option to ask what they are doing there")
+		boolean aboard = Solmeri.sails(npc) && npc.isPassenger();
+		options.add(answer(player, mob, "here", aboard ? "here.ship" : player.level().dimension() == Solmere.LEVEL ? "here.home" : "here.away"));
 		options.add(answer(player, mob, "who"));
 		options.add(answer(player, mob, "hidden"));
 		// (Andy, 2026-12-24: they scoff at anyone who would call what others have "power" at all)
@@ -101,6 +104,11 @@ public final class SolmereTalk {
 					Solmeri.say(npc, Solmeri.line(npc, "duel.asked", 3));
 				}
 			}));
+		}
+		if (aboard) {
+			// (one of a ship's crew, at their post: asked what they do up here, they say so first)
+			ask(player, mob, "talk.aboard", 4, options);
+			return true;
 		}
 		Component letter = SolmereHearing.after(player, mob);
 		if (letter == null) {
@@ -141,7 +149,12 @@ public final class SolmereTalk {
 
 	/** Something {@code player} can ask {@code npc}, and what they get for it. */
 	private static Option answer(ServerPlayer player, PathfinderMob npc, String about) {
-		return Option.of("talk.jaymospowers.solmeri.ask." + about, true, () -> ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer." + about, 3),
+		return answer(player, npc, about, about);
+	}
+
+	/** {@link #answer}, where what they say ({@code said}) goes by more than what was asked. */
+	private static Option answer(ServerPlayer player, PathfinderMob npc, String about, String said) {
+		return Option.of("talk.jaymospowers.solmeri.ask." + about, true, () -> ZFighterNpcs.ask(player, npc, Solmeri.line(npc, "answer." + said, 3),
 			List.of(Option.of("talk.jaymospowers.zfighter.back", true, () -> talk(player, npc)))));
 	}
 

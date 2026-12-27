@@ -1,0 +1,14 @@
+# Flying ships hold you, crash, and wear new looks, and talk goes by where you are
+- Flying fast into an airship lands you on her deck or stops you at her side. You used to go straight through.
+- An airship hanging still is as big as her blocks from the moment she's put out.
+- Tear a flying ship's balloon and she comes down: arrows make small holes, explosions and chain shot big ones, and with a third of it gone she crashes. The Solmeri raid ship can't be brought down this way.
+- Illager balloons drop TNT and throw dynamite. They carry 8 TNT and 16 dynamite each and go for players, villagers and golems.
+- Sky pirates fly the fletcher's ship with four cannons and a black balloon.
+- Realm patrols fly the cartographer's ship with a gun each side and a balloon in the realm's colour.
+- Steam towns over the Cloud Sea fly the leatherworker's ship. She lies off the edge of town at the end of a gangway. Steam towns on the ground keep the small airship.
+- The library ship flies. The cargo, cleric and mason ships stay moored.
+- Solmere's three ships sail on the water and no longer fly.
+- "Back" and "Ask something else" show your other options again with nothing said.
+- Asking about work goes by where you are: up here, down here or out here.
+- New question for anyone with no work to talk about: what they're doing here.
+- Built; not played.

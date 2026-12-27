@@ -235,6 +235,11 @@ dependencies {
 	gametestMods "maven.modrinth:quickleafdecay:NRd8xgUY"
 	// (Epic Knights, whose sets the guards are dressed in: RankWearTests; the pack's own build of it)
 	gametestMods "maven.modrinth:epic-knights-shields-armor-and-weapons:Z7zQJhDS"
+	// (Integrated Villages, whose airship village's ships the sky pirates, patrols and steam towns fly: SkyShipTests; and
+	// what it is built on)
+	gametestMods files("../ports/integrated-villages/dist/integrated_villages-1.4.0+jaymo.26.3.jar")
+	gametestMods "maven.modrinth:integrated-api:CWgjuYuN"
+	gametestMods "maven.modrinth:midnightlib:G9RaNHAC"
 }
 sourceSets {
 	gametest {

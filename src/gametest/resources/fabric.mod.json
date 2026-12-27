@@ -7,6 +7,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.FollowUpHitTests",
+			"com.jaymospowers.power.zfighter.CraftTests",
+			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
 			"com.jaymospowers.test.NaniteTests",

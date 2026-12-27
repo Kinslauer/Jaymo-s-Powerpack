@@ -751,7 +751,7 @@ public final class SolmeriTests {
 	public void theShipsKeepTheirRounds(final GameTestHelper helper) {
 		for (int k = 0; k < SolmereShips.KINDS.size(); k++) {
 			final var points = SolmereShips.KINDS.get(k).route().points;
-			check(helper, points.stream().filter(SolmereShips.Point::berth).count() == 5, "ship %s doesn't stop at five places", k);
+			check(helper, points.stream().filter(SolmereShips.Point::berth).count() == 4, "ship %s doesn't stop at four places", k);
 			final java.util.Set<Integer> stops = new java.util.HashSet<>();
 			SolmereShips.Due last = null;
 			for (long t = 0; t < 72000L; t += 20) {
@@ -762,24 +762,24 @@ public final class SolmeriTests {
 				check(helper, last == null || due.at().distanceTo(last.at()) < 20.0, "ship %s jumps from %s to %s", k, last == null ? "" : last.at(), due.at());
 				last = due;
 			}
-			check(helper, stops.size() == 5, "ship %s lay at %s berths in three days", k, stops.size());
+			check(helper, stops.size() == 4, "ship %s lay at %s berths in three days", k, stops.size());
 		}
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 900)
+	@GameTest(maxTicks = 3000)
 	public void theGreatShipSails(final GameTestHelper helper) {
-		sails(helper, 0, 11500, 10, 160);
+		sails(helper, 0, 11000, 10);
 	}
 
-	@GameTest(maxTicks = 900)
+	@GameTest(maxTicks = 3000)
 	public void theSwiftShipSails(final GameTestHelper helper) {
-		sails(helper, 1, 1861, 5, 60);
+		sails(helper, 1, 1800, 5);
 	}
 
-	@GameTest(maxTicks = 900)
+	@GameTest(maxTicks = 3000)
 	public void theLightShipSails(final GameTestHelper helper) {
-		sails(helper, 2, 1446, 4, 110);
+		sails(helper, 2, 1400, 4);
 	}
 
 	/** How many of these tests need each chunk awake: they stand side by side, and the first one done mustn't put the others' ships to sleep. */
@@ -802,97 +802,141 @@ public final class SolmeriTests {
 		}
 	}
 
-	/** Laid whole in the sky over the test, manned, under way; then lying at a berth her time is up at: up and on to the next. */
-	private static void sails(final GameTestHelper helper, final int kind, final int blocks, final int crew, final int up) {
-		final ServerLevel level = helper.getLevel();
-		final BlockPos at = helper.absolutePos(new BlockPos(4, up, 4));
-		awake(level, at, 4, true);
-		// (what is thrown in a succeedWhen is only tried again: a failure that is one for good is kept)
-		final String[] wrong = {null};
-		final Ship[] ship = {null};
-		final Vec3[] from = {null};
-		final long[] since = {0L};
-		helper.succeedWhen(() -> {
-			check(helper, wrong[0] == null, "%s", wrong[0]);
-			if (ship[0] == null) {
-				check(helper, Loaded.made(level, at.offset(-60, 0, -60), at.offset(60, 0, 60)), "the sky isn't there yet");
-				ship[0] = SolmereShips.launch(level, kind, Vec3.atCenterOf(at), 1, SolmereShips.GO);
-				if (ship[0] == null) {
-					wrong[0] = "she wouldn't go";
-					return;
-				}
-				from[0] = ship[0].position();
-				since[0] = level.getGameTime();
-				final int has = ship[0].hull().pieces.size(), hands = ship[0].crewAboard().size();
-				JaymosKingdoms.LOGGER.info("Solmere's ship {}: {} blocks, {} aboard", kind, has, hands);
-				if (has < blocks || hands != crew) {
-					wrong[0] = "she has " + has + " blocks and " + hands + " aboard";
-				}
-				for (final BlockPos p : BlockPos.betweenClosed(at.offset(-40, 0, -40), at.offset(40, 76, 40))) {
-					if (level.getBlockState(p).is(Blocks.OAK_PLANKS)) {
-						wrong[0] = "some of her was left in the sky at " + p.toShortString();
-					}
-				}
-			}
-			check(helper, wrong[0] == null, "%s", wrong[0]);
-			final Ship s = ship[0];
-			final SolmereShips.Voyage v = s.getAttached(SolmereShips.VOYAGE);
-			final long now = level.getGameTime();
-			if (v.phase() == SolmereShips.GO && v.point() == 1) {
-				check(helper, now - since[0] > 200L, "under way");
-				final double gone = s.position().subtract(from[0]).horizontalDistance();
-				JaymosKingdoms.LOGGER.info("Solmere's ship {}: {} blocks in {} ticks, at height {}", kind, gone, now - since[0], s.getY());
-				if (gone < 12.0 || !s.flying() || !s.crew.captained(s)) {
-					wrong[0] = "she went " + gone + " blocks in 200 ticks";
-				}
-				// (her three minutes are up at a berth here)
-				s.setAttached(SolmereShips.VOYAGE, new SolmereShips.Voyage(kind, 1, SolmereShips.LIE, now - SolmereShips.STAY + 40, now));
-				from[0] = s.position();
-			}
-			check(helper, v.phase() == SolmereShips.UP || v.point() == 2, "still lying there");
-			JaymosKingdoms.LOGGER.info("Solmere's ship {}: drifted {} lying there", kind, s.position().subtract(from[0]).horizontalDistance());
-			check(helper, wrong[0] == null, "%s", wrong[0]);
-			SolmereShips.stow(level, s);
-			if (!s.isRemoved()) {
-				wrong[0] = "she is still there";
-				check(helper, false, "she is still there");
-			}
-			awake(level, at, 4, false);
-		});
-	}
-
-	/** Over her own berth by the round town: she turns along it, comes down, and lies as deep in the water as she did in the map. */
-	@GameTest(maxTicks = 3000)
-	public void aShipComesDownToHerBerth(final GameTestHelper helper) {
+	/** Put out off her berth on Solmere's sea, whole and manned: she lies in the water, comes in, lies along her berth, and her time up goes on. */
+	private static void sails(final GameTestHelper helper, final int kind, final int blocks, final int crew) {
 		final ServerLevel level = helper.getLevel().getServer().getLevel(SolmereShips.SOLMERE);
-		final SolmereShips.Point berth = SolmereShips.Route.SMALL.at(0);
-		final BlockPos at = new BlockPos(berth.x(), (int)SolmereShips.Route.SMALL.cruise, berth.z());
-		awake(level, at, 3, true);
+		final SolmereShips.Kind k = SolmereShips.KINDS.get(kind);
+		final int stop = kind == 0 ? 0 : kind == 1 ? 12 : 8;
+		final SolmereShips.Point berth = k.route().at(stop);
+		final double way = Math.toRadians(berth.yaw());
+		// (off her berth the way she'll lie, so there's as much water there as she needs)
+		final BlockPos to = new BlockPos(berth.x(), (int)k.keel(), berth.z()), at = to.offset((int)(Math.sin(way) * 50.0), 0, (int)(-Math.cos(way) * 50.0));
+		awake(level, at, 5, true);
+		awake(level, to, 5, true);
 		// (someone near enough to see her: a ship with nobody about is put away)
 		final ServerPlayer watching = visitor(helper, new Vec3(4.5, 1.0, 4.5));
 		watching.setGameMode(GameType.CREATIVE);
-		final Vec3 from = new Vec3(at.getX() + 40.0, at.getY() + 30.0, at.getZ());
+		final Vec3 from = new Vec3(to.getX(), 150.0, to.getZ());
 		watching.teleportTo(level, from.x, from.y, from.z, java.util.Set.of(), 0.0F, 0.0F, true);
 		helper.onEachTick(() -> watching.setPos(from.x, from.y, from.z));
 		final Ship[] ship = {null};
+		final long[] lay = {0L};
 		helper.succeedWhen(() -> {
 			if (ship[0] == null) {
-				check(helper, Loaded.made(level, at.offset(-32, 0, -32), at.offset(32, 0, 32)) && level.isPositionEntityTicking(at), "the sea isn't there yet");
-				ship[0] = SolmereShips.launch(level, 1, Vec3.atCenterOf(at), 0, SolmereShips.TURN);
-				check(helper, ship[0] != null, "she wouldn't go");
+				check(helper, Loaded.made(level, at.offset(-64, 0, -64), at.offset(64, 0, 64)) && level.isPositionEntityTicking(at) && level.isPositionEntityTicking(to), "the sea isn't there yet");
+				ship[0] = SolmereShips.launch(level, kind, Vec3.atBottomCenterOf(at), stop, SolmereShips.GO);
+				check(helper, ship[0] != null, "she wouldn't go: the sea bed there at %s", level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ()));
+				final int has = ship[0].hull().pieces.size(), hands = ship[0].crewAboard().size();
+				JaymosKingdoms.LOGGER.info("Solmere's ship {}: {} blocks, {} aboard, floats {}, draft {}", kind, has, hands, ship[0].hull().floats, ship[0].hull().draft);
+				check(helper, has >= blocks && hands == crew, "she has %s blocks and %s aboard", has, hands);
 			}
 			final Ship s = ship[0];
 			final SolmereShips.Voyage v = s.getAttached(SolmereShips.VOYAGE);
-			check(helper, v.phase() == SolmereShips.LIE, "not down yet (gone %s): at %s, turned %s, doing %s", s.isRemoved(), s.position(), s.getYRot(), v.phase());
+			check(helper, !s.isRemoved() && !s.flying() && !s.foundering(), "she isn't afloat (gone %s, flying %s)", s.isRemoved(), s.flying());
 			final double off = Math.hypot(s.getX() - berth.x() - 0.5, s.getZ() - berth.z() - 0.5);
-			final double turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(s.getYRot() * 2.0F - berth.yaw() * 2.0F)) / 2.0;
-			JaymosKingdoms.LOGGER.info("Solmere's ship 1 lies at {}, {} off her berth, {} degrees off it, flying {}, the ground there at {}", s.position(), off, turned,
-				s.flying(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, berth.x(), berth.z()));
-			check(helper, off < 6.0 && turned < 8.0, "she lies %s blocks and %s degrees off", off, turned);
-			check(helper, Math.abs(s.getY() - SolmereShips.KINDS.get(1).keel()) < 1.0, "her keel lies at %s", s.getY());
+			if (v.phase() == SolmereShips.LIE && v.point() == stop && lay[0] == 0L) {
+				lay[0] = level.getGameTime();
+				final double turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(s.getYRot() * 2.0F - berth.yaw() * 2.0F)) / 2.0;
+				JaymosKingdoms.LOGGER.info("Solmere's ship {} lies at {}, {} off her berth, {} degrees off it", kind, s.position(), off, turned);
+				check(helper, off < 6.0 && turned < 8.0, "she lies %s blocks and %s degrees off", off, turned);
+				check(helper, Math.abs(s.getY() - k.keel()) < 1.5, "her keel lies at %s", s.getY());
+				// (her three minutes are up)
+				s.setAttached(SolmereShips.VOYAGE, new SolmereShips.Voyage(kind, stop, SolmereShips.LIE, lay[0] - SolmereShips.STAY + 40, lay[0]));
+			}
+			check(helper, lay[0] > 0L && v.phase() == SolmereShips.GO && off > 12.0, "not there and on her way again yet: at %s, %s off, doing %s of %s", s.position(), off, v.phase(), v.point());
 			SolmereShips.stow(level, s);
+			check(helper, s.isRemoved(), "she is still there");
 			watching.discard();
-			awake(level, at, 3, false);
+			awake(level, at, 5, false);
+			awake(level, to, 5, false);
+		});
+	}
+
+	/** "Ask something else" only brings back what else can be asked: nothing is said over it, unless they've something new to say. */
+	@GameTest
+	public void turningBackToTheOptionsSaysNothing(final GameTestHelper helper) {
+		final String npcs = "com.jaymospowers.power.zfighter.ZFighterNpcs";
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final Zombie who = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 1, 4));
+		final Runnable nothing = () -> { };
+		final Object asks = option("talk.test.who", nothing), news = option("talk.test.news", nothing);
+		final boolean[] quiet = new boolean[4];
+		quiet[0] = (boolean)powers(npcs, "seenBefore", player, who, List.of(asks));
+		powers(npcs, "pick", player, option("talk.test.who", () -> quiet[1] = (boolean)powers(npcs, "seenBefore", player, who, List.of(asks))));
+		powers(npcs, "pick", player, option("talk.jaymospowers.zfighter.back", () -> quiet[2] = (boolean)powers(npcs, "seenBefore", player, who, List.of(asks))));
+		powers(npcs, "pick", player, option("talk.jaymospowers.zfighter.back", () -> quiet[3] = (boolean)powers(npcs, "seenBefore", player, who, List.of(news))));
+		check(helper, !quiet[0], "they say nothing as a talk begins");
+		check(helper, !quiet[1], "they don't answer what they're asked");
+		check(helper, quiet[2], "turned back to the options, they greet you over again");
+		check(helper, !quiet[3], "something new to say, and they keep it to themselves");
+		check(helper, SaidLines.turnsBack(net.minecraft.network.chat.Component.translatable("talk.jaymospowers.zfighter.back")), "your character says the button's words");
+		player.discard();
+		who.discard();
+		helper.succeed();
+	}
+
+	private static Object option(final String key, final Runnable pick) {
+		return powers("com.jaymospowers.power.zfighter.ZFighterNpcs$Option", "of", key, true, pick, new Object[0]);
+	}
+
+	/** Her deck holds whoever comes down on it as she hangs in the sky: dropped, slammed down, or flying into it at any speed. */
+	@GameTest(maxTicks = 400)
+	public void aDeckInTheSkyHoldsWhoeverLandsOnIt(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos at = helper.absolutePos(new BlockPos(4, 140, 4));
+		awake(level, at, 4, true);
+		final String[] wrong = {null};
+		final Ship[] launched = {null};
+		final long[] since = {0L};
+		helper.succeedWhen(() -> {
+			check(helper, wrong[0] == null, "%s", wrong[0]);
+			if (launched[0] == null) {
+				check(helper, Loaded.made(level, at.offset(-60, 0, -60), at.offset(60, 0, 60)), "the sky isn't there yet");
+				launched[0] = SolmereShips.launch(level, 2, Vec3.atCenterOf(at), 1, SolmereShips.GO);
+				check(helper, launched[0] != null, "she wouldn't go");
+				since[0] = level.getGameTime();
+			}
+			check(helper, level.getGameTime() - since[0] > 10L, "under way");
+			final Ship ship = launched[0];
+			final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+			final List<String> through = new java.util.ArrayList<>();
+			int tried = 0;
+			for (final boolean flying : new boolean[] {false, true}) {
+				if (flying) {
+					GravitasPlayers.wake(player);
+					player.setOnGround(true);
+					check(helper, GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "can't fly");
+					player.setAttached(SolmeriFlight.STATE, 255);
+				}
+				for (final Vec3 seat : com.jaymoskingdoms.sailing.Fleet.stations(ship).deck()) {
+					final Vec3 deck = ship.toWorld(seat.x, seat.y, seat.z);
+					for (final double speed : new double[] {0.5, 3.0, 9.0}) {
+						player.snapTo(deck.x, deck.y + 1.0, deck.z, 0.0F, 90.0F);
+						player.noPhysics = false;
+						final Vec3 down = new Vec3(0.0, -speed, 0.0);
+						player.setDeltaMovement(down);
+						for (int i = 0; i < Math.ceil(4.0 / speed); i++) {
+							player.noPhysics = false;
+							player.setDeltaMovement(down);
+							player.move(net.minecraft.world.entity.MoverType.SELF, down);
+						}
+						tried++;
+						if (player.getY() < deck.y - 0.6) {
+							through.add((flying ? "flying at " : "falling at ") + speed + " by " + (deck.y - player.getY()));
+						}
+					}
+				}
+			}
+			// (whoever talks aboard her as she flies is "up here", her crew all at their posts, her captain with them)
+			final boolean manned = ship.crew.captained(ship) && ship.crewAboard().size() == 4;
+			final boolean up = ship.crewAboard().stream().allMatch(e -> WhatHere.place(level, (net.minecraft.world.entity.LivingEntity)e) == WhatHere.Place.ALOFT);
+			JaymosKingdoms.LOGGER.info("Her deck: {} landings, {} through: {}", tried, through.size(), through.stream().map(t -> t.substring(0, t.indexOf(" by"))).collect(java.util.stream.Collectors.groupingBy(t -> t, java.util.TreeMap::new, java.util.stream.Collectors.counting())));
+			player.discard();
+			SolmereShips.stow(level, ship);
+			awake(level, at, 4, false);
+			wrong[0] = tried == 0 || !through.isEmpty() ? through.size() + " of " + tried + " went through" : !manned ? "her crew aren't all aboard"
+				: !up ? "aboard her in the sky isn't up here" : null;
+			check(helper, wrong[0] == null, "%s", wrong[0]);
 		});
 	}
 

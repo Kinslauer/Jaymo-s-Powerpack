@@ -76,4 +76,18 @@ public final class DeckTests {
 			.distanceTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 5, 3)))) < 0.6), "nobody sits on the powder");
 		helper.succeed();
 	}
+
+	/** A ship hanging still is as big as her hull from the moment her blocks come: she needn't move first to be stood on. */
+	@GameTest(maxTicks = 20)
+	public void aStillShipIsAsBigAsHerBlocks(final GameTestHelper helper) {
+		final Ship ship = new Ship(Ship.TYPE, helper.getLevel());
+		ship.setPos(helper.absoluteVec(new Vec3(3.5, 3.0, 3.5)));
+		final List<Ship.Piece> pieces = new java.util.ArrayList<>();
+		for (int x = -6; x <= 6; x++) {
+			pieces.add(new Ship.Piece(net.minecraft.world.level.block.Block.getId(Blocks.OAK_PLANKS.defaultBlockState()), x, 0, 0));
+		}
+		ship.setAttached(Ship.PIECES, pieces);
+		check(helper, ship.hull() != null && ship.getBoundingBox().getXsize() > 12.0, "her box is %s wide", ship.getBoundingBox().getXsize());
+		helper.succeed();
+	}
 }

@@ -7,10 +7,13 @@ copper, a clock's care with the joints, whoever flies them now.
   mule     a long spine with a cab at the front, crates slung along it, two great engines
   raider   the raiders' hunter: red plate, a grin of tusks, fire behind
   cutter   the Patrol's: white and teal, a bar of red and blue lamps on its roof
+  drop     a strike team's: a steel shell on four thrusters that falls feet first and opens on every side (four soldiers)
+  lander   the raiders': the same, broader and in their colours, tusks at its corners (half a dozen)
 
 The Dart and the Mule are built from the same slots as the pod (PodPart), so their pieces have the pod's names (keel, fin_l,
 fin_r, fin_b, bell, tank, plate_f/r/b/l, canopy, canopy_low, mast, mast_lit); the Mule's crates are crate_0 to crate_3, drawn as
-its hold fills. The others are drawn whole (one piece, hull) with what glows apart (glow).
+its hold fills. The others are drawn whole (one piece, hull) with what glows apart (glow); a drop pod's
+four sides (door_f, door_b, door_r, door_l) are apart too, as they fall open about their feet (PodLook's hinge).
 
 Sizes are pixels (16 to the block) in the ship's own size; heights above its feet; x its right, z its front. A box may be swept
 about y and tilted about z (radians), about the inner lower front edge, as a wing is. Run from the repository root:
@@ -30,6 +33,7 @@ WHITE, DARK, BRASS, RED = (217, 218, 222), (69, 71, 79), (176, 130, 58), (181, 6
 YELLOW, GLASS, GLOW, COPPER, BLACK = (207, 190, 43), (112, 168, 222), (143, 240, 255), (192, 113, 74), (44, 45, 51)
 STEEL, CREAM, WOOD, LAMP = (77, 125, 151), (233, 223, 198), (138, 106, 69), (255, 226, 110)
 BONE, BLOOD, CLOT, AMBER, EMBER = (216, 201, 166), (110, 30, 34), (74, 30, 34), (232, 145, 60), (255, 122, 58)
+GUN = (96, 101, 110)
 TEAL, SIREN_R, SIREN_B, SCORCH = (47, 143, 140), (255, 106, 90), (106, 184, 255), (52, 42, 38)
 MATERIALS = {k.lower(): v for k, v in dict(globals()).items() if isinstance(v, tuple) and len(v) == 3}
 #: how a material is worked: riveted plate, planks, glass, or a light (flat and bright)
@@ -44,6 +48,31 @@ def both(rows):
         out.append((name.replace("*", "r"), mat, x, y, z, w, h, d, r, t))
         out.append((name.replace("*", "l"), mat, -x - w, y, z, w, h, d, -r, -t))
     return out
+
+
+def turned(rows):
+    """Each box four times over, a quarter turn at a time: what stands at a pod's four corners or sides."""
+    out = []
+    for part, mat, x, y, z, w, h, d in rows:
+        for _ in range(4):
+            out.append((part, mat, x, y, z, w, h, d))
+            x, z, w, d = z, -x - w, d, w
+    return out
+
+
+def doors(wide, high, out, mat, stripe, bars):
+    """A drop pod's four sides, each a panel with its inside, a band of colour and slits of light."""
+    rows = []
+    for name, side in (("door_f", 0), ("door_r", 1), ("door_b", 2), ("door_l", 3)):
+        boxes = [(mat, -wide / 2, 8, out - 3, wide, high, 3), (stripe, -wide / 2, 13, out - 0.4, wide, 4, 1),
+                 ("dark", -wide / 2 + 3, 8 + high - 14, out - 0.4, wide - 6, 9, 1),
+                 *[("ember" if mat == "blood" else "glow", x, 8 + high - 11.5, out + 0.2, 5, 3, 1) for x in bars],
+                 ("dark", -wide / 2 + 2, 12, out - 3.6, wide - 4, high - 8, 1)]
+        for m, x, y, z, w, h, d in boxes:
+            for _ in range(side):
+                x, z, w, d = z, -x - w, d, w
+            rows.append((name, m, x, y, z, w, h, d))
+    return rows
 
 
 SHIPS = {
@@ -101,6 +130,30 @@ SHIPS = {
         ("hull", "dark", -9, 6, -32, 18, 14, 5), ("glow", "glow", -6, 9, -33, 12, 8, 1), ("hull", "brass", -8.5, 6.5, -20, 17, 13, 2),
         *both([("hull", "white", 8, 9, -22, 20, 3, 16, 0, .18), ("hull", "teal", 27, 11, -25, 3, 8, 22), ("hull", "white", 9, 4, 2, 5, 6, 22),
                ("hull", "black", 10, 5, 24, 3, 3, 8), ("hull", "dark", 5, 0, -12, 3, 7, 4), ("hull", "dark", 5, 0, 14, 3, 7, 4)])],
+    "drop": [
+        ("hull", "dark", -14, 6, -14, 28, 3, 28), ("hull", "black", -9, 3, -9, 18, 3, 18),
+        # four thrusters under it, and the feet it lands on
+        *turned([("hull", "brass", 4, 2, 4, 8, 4, 8), ("hull", "black", 5, 0, 5, 6, 2, 6), ("glow", "glow", 6, -.5, 6, 4, 1, 4),
+                 ("hull", "black", 12, 0, 12, 5, 7, 5), ("hull", "dark", 11, 8, 11, 4, 40, 4), ("hull", "yellow", 10.5, 9, 10.5, 5, 3, 5),
+                 ("hull", "brass", 10.5, 43, 10.5, 5, 3, 5), ("hull", "gun", 14, 26, 14, 3, 26, 3), ("hull", "yellow", 13.8, 47, 13.8, 3.5, 2, 3.5)]),
+        # inside: a post down the middle with a harness and a lamp on each side of it
+        ("hull", "dark", -4, 9, -4, 8, 39, 8),
+        *turned([("hull", "black", -4.5, 14, 4, 9, 20, 2), ("hull", "yellow", -3, 16, 5.6, 1, 14, 1), ("hull", "yellow", 2, 16, 5.6, 1, 14, 1),
+                 ("glow", "lamp", -2, 38, 3.6, 4, 2, 1)]),
+        ("hull", "gun", -15, 48, -15, 30, 4, 30), ("hull", "dark", -12, 52, -12, 24, 5, 24), ("hull", "gun", -9, 57, -9, 18, 5, 18), ("hull", "dark", -5, 62, -5, 10, 4, 10),
+        ("glow", "siren_r", -1.5, 66, -1.5, 3, 2, 3),
+        *doors(22, 40, 15, "gun", "yellow", (-7.5, 2.5))],
+    "lander": [
+        ("hull", "black", -22, 6, -22, 44, 3, 44), ("hull", "dark", -15, 3, -15, 30, 3, 30),
+        *turned([("hull", "brass", 8, 2, 8, 11, 4, 11), ("hull", "black", 9.5, 0, 9.5, 8, 2, 8), ("glow", "ember", 10.5, -.5, 10.5, 6, 1, 6),
+                 ("hull", "clot", 20, 0, 20, 5, 8, 5), ("hull", "blood", 17, 8, 17, 6, 42, 6), ("hull", "brass", 16.5, 9, 16.5, 7, 3, 7),
+                 # a tusk up each corner, and out past the roof
+                 ("hull", "bone", 22, 26, 22, 4, 16, 4), ("hull", "bone", 23, 42, 23, 4, 12, 4), ("hull", "bone", 22, 54, 22, 3, 8, 3), ("hull", "brass", 21.5, 30, 21.5, 5, 2, 5)]),
+        ("hull", "clot", -6, 9, -6, 12, 41, 12),
+        *turned([("hull", "black", -12, 13, 6, 10, 22, 2), ("hull", "black", 2, 13, 6, 10, 22, 2), ("glow", "ember", -3, 40, 5.6, 6, 2, 1)]),
+        ("hull", "blood", -23, 50, -23, 46, 5, 46), ("hull", "clot", -17, 55, -17, 34, 5, 34), ("hull", "black", -11, 60, -11, 22, 4, 22),
+        ("hull", "blood", -2, 60, -20, 4, 9, 40),
+        *doors(34, 42, 23, "blood", "bone", (-11, 6))],
 }
 
 

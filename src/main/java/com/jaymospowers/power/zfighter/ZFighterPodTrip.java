@@ -83,6 +83,11 @@ public final class ZFighterPodTrip {
 	static final int ESCAPE_FUEL = 6;
 	static final int COUNTDOWN_TICKS = 60, LIFT_TICKS = 70;
 	static final double LIFT_ACCEL = 0.03, LIFT_TOP = 1.6;
+	/** Off the ground it swings its nose up this far (degrees) between these ticks of the lift. */
+	static final double LIFT_NOSE = 72.0;
+	static final int NOSE_FROM = 12, NOSE_TAKES = 34;
+	/** A landing nobody flies comes in from this far off to one side (blocks), nose down this steep (degrees), level again this high. */
+	static final double GLIDES_IN = 20.0, GLIDE_NOSE = 60.0, GLIDE_FLARE = 14.0;
 	/** How far over the world's top a descent starts from (blocks). */
 	static final int CRUISE_OVER_TOP = PodFlight.CLIMB_OVER_TOP;
 	/** A landing by hand starts this far under the top of a far world's sky (blocks). The descent: how high over the ground it starts, its top and bottom speed, how quickly it slows, and when it gives up. */
@@ -489,6 +494,7 @@ public final class ZFighterPodTrip {
 			case LIFT -> {
 				trip.speed = Math.min(LIFT_TOP, trip.speed + LIFT_ACCEL);
 				move(pod, at.add(0.0, trip.speed, 0.0));
+				pod.tilt((float) (-LIFT_NOSE * Mth.smoothstep((float) Mth.clamp((LIFT_TICKS - trip.ticks - NOSE_FROM) / (double) NOSE_TAKES, 0.0, 1.0))), 0.0F);
 				pod.setBurn(PodEntity.BURNING);
 				thrust(level, at, 10);
 				if (trip.ticks % 4 == 0) {
@@ -601,7 +607,12 @@ public final class ZFighterPodTrip {
 					touchDown(player, trip);
 					return true;
 				}
-				move(pod, at.add(0.0, -speed, 0.0));
+				// in over its landing as it comes down, nose first, and level for the last of it
+				Vec3 over = new Vec3(ground.getX() + 0.5 - at.x, 0.0, ground.getZ() + 0.5 - at.z);
+				move(pod, at.add(over.scale(speed / left)).add(0.0, -speed, 0.0));
+				if (trip.legs) {
+					pod.tilt((float) (GLIDE_NOSE * Mth.smoothstep((float) Mth.clamp((left - 2.0) / GLIDE_FLARE, 0.0, 1.0))), 0.0F);
+				}
 				pod.setBurn(PodEntity.BURNING);
 				thrust(level, at, left < 10 ? 10 : 4);
 				if (trip.fromSpace && DESCENT_MAX_TICKS - trip.ticks < SpaceFlight.REENTRY_TICKS) {
@@ -647,7 +658,7 @@ public final class ZFighterPodTrip {
 		int flown = player.getAttachedOrElse(FLIGHTS, 0);
 		player.setAttached(FLIGHTS, flown + 1);
 		trip.phase = Phase.CLIMB;
-		trip.climb = trip.pod == null ? null : new PodClimb.Flight(trip.pod.hull(), trip.pod.getY(), trip.auto, false);
+		trip.climb = trip.pod == null ? null : new PodClimb.Flight(trip.pod.hull(), trip.pod.getY(), trip.auto, false).rising(-trip.pod.getXRot(), trip.speed);
 		player.sendOverlayMessage(Component.translatable(trip.auto ? "message.jaymospowers.pod.climb_auto" : "message.jaymospowers.pod.climb").withStyle(ChatFormatting.GOLD));
 	}
 
@@ -1167,6 +1178,10 @@ public final class ZFighterPodTrip {
 		}
 		double top = Math.min(ground.getY() + DESCENT_HEIGHT, to.getMaxY() + CRUISE_OVER_TOP);
 		Vec3 start = new Vec3(ground.getX() + 0.5, top, ground.getZ() + 0.5);
+		if (trip.legs) {
+			double back = Math.toRadians(player.getYRot());
+			start = start.add(Math.sin(back) * GLIDES_IN, 0.0, -Math.cos(back) * GLIDES_IN);
+		}
 		into(player, trip, to, start, player.getYRot(), 0.0F);
 		trip.phase = Phase.DESCENT;
 		trip.ticks = DESCENT_MAX_TICKS;

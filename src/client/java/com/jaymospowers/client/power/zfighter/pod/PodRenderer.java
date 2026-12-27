@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter.pod;
 
 import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.jaymospowers.power.zfighter.pod.PodModules;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.jaymospowers.power.zfighter.pod.ShipHull;
@@ -55,7 +56,14 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	/** The pieces of a whole ship, the glass last. */
 	private static final String[] WHOLE = {"keel", "fin_l", "fin_r", "fin_b", "bell", "tank", "plate_f", "plate_r", "plate_b", "plate_l", "mast", "canopy"};
 
+	/** The sides of a drop pod, and which way each falls open: about x ({@code true}) or z, and its sign (y is down in model space). */
+	private static final String[] SIDES = {"door_f", "door_b", "door_r", "door_l"};
+	private static final float[][] FALLS = {{-1.0F, 0.0F}, {1.0F, 0.0F}, {0.0F, 1.0F}, {0.0F, -1.0F}};
+
 	public static class State extends EntityRenderState {
+		/** Whose craft it is, when it isn't a player's; and how far a drop pod's sides are down. */
+		PodLook look = PodLook.OWN;
+		float sides;
 		ShipHull hull = ShipHull.POD;
 		/** A Mule's: which crates are aboard (a bit for each), and what rides on its back (or null). */
 		int crates;
@@ -87,6 +95,10 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(PodEntity entity, float partialTicks) {
+		if (entity.look() != PodLook.OWN) {
+			// (wings, tusks, sides lying open and the fire under it)
+			return entity.getBoundingBox().inflate(3.0);
+		}
 		// the engine pods, wings, nose and thruster reach past its box
 		return entity.hull() == ShipHull.POD ? entity.getBoundingBox().inflate(1.2) : entity.getBoundingBox().inflate(2.6);
 	}
@@ -94,6 +106,8 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 	@Override
 	public void extractRenderState(PodEntity entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		state.look = entity.look();
+		state.sides = entity.sides(partialTicks);
 		state.hull = entity.hull();
 		state.crates = 0;
 		state.load = state.hull.hauls ? entity.onBack() : null;
@@ -119,6 +133,11 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.look != PodLook.OWN) {
+			craft(state, poseStack, collector);
+			super.submit(state, poseStack, collector, camera);
+			return;
+		}
 		poseStack.pushPose();
 		Layout at = layout(state.hull);
 		ShipModels.Ship ship = model(state.hull);
@@ -217,6 +236,68 @@ public class PodRenderer extends EntityRenderer<PodEntity, PodRenderer.State> {
 		}
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
+	}
+
+	/** Somebody else's craft ({@link PodLook}): nose, lean and fire as it flies, or a drop pod on its thrusters with its sides up or down. */
+	private static void craft(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+		PodLook look = state.look;
+		ShipModels.Ship ship = ShipModels.of(look.model);
+		float size = look.drawn, middle = look.height * 0.45F;
+		poseStack.pushPose();
+		poseStack.rotateDegrees(Axis.YP, -state.yaw);
+		poseStack.translate(0.0F, middle, 0.0F);
+		poseStack.rotateDegrees(Axis.XP, state.pitch);
+		poseStack.rotateDegrees(Axis.ZP, -state.bank);
+		poseStack.translate(0.0F, -middle, 0.0F);
+		if (state.fire > 0.0F) {
+			for (int i = 0; i < (look.drops() ? 4 : 1); i++) {
+				poseStack.pushPose();
+				if (look.drops()) {
+					// straight down out of each of the four
+					float out = look.fireUp * size / 16.0F;
+					poseStack.translate(i % 2 == 0 ? out : -out, 0.1F, i < 2 ? out : -out);
+					poseStack.rotateDegrees(Axis.XP, -90.0F);
+				} else {
+					poseStack.translate(0.0F, look.fireUp * size / 16.0F, look.fireBack * size / 16.0F);
+				}
+				ShipEngine.flame(collector, poseStack, state.fire, state.time + i * 5.0F);
+				poseStack.popPose();
+			}
+		}
+		poseStack.scale(-size, -size, size);
+		RenderType solid = RenderTypes.entityCutout(ship.texture()), glass = RenderTypes.entityTranslucent(ship.texture());
+		if (look == PodLook.OUTRIDER) {
+			for (String name : WHOLE) {
+				tinted(collector, poseStack, ship.part(name), name.equals("canopy") ? glass : solid, state.lightCoords, look.tint);
+			}
+		} else {
+			tinted(collector, poseStack, ship.part("hull"), solid, state.lightCoords, look.tint);
+			tinted(collector, poseStack, ship.part("glow"), solid, LightCoordsUtil.FULL_BRIGHT, look.tint);
+			if (look == PodLook.CUTTER) {
+				// its lamps turn about, red and blue
+				boolean red = (int) (state.time / 5.0F) % 2 == 0;
+				tinted(collector, poseStack, ship.part("siren_l"), solid, red ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords, look.tint);
+				tinted(collector, poseStack, ship.part("siren_r"), solid, red ? state.lightCoords : LightCoordsUtil.FULL_BRIGHT, look.tint);
+			}
+			for (int i = 0; look.drops() && i < SIDES.length; i++) {
+				// each about its foot, out and down onto the ground
+				float up = -PodLook.HINGE_UP / 16.0F, out = look.fireBack / 16.0F, x = FALLS[i][1] * out, z = -FALLS[i][0] * out, fall = PodLook.FALLS * state.sides;
+				poseStack.pushPose();
+				poseStack.translate(x, up, z);
+				poseStack.rotateDegrees(Axis.XP, FALLS[i][0] * fall);
+				poseStack.rotateDegrees(Axis.ZP, FALLS[i][1] * fall);
+				poseStack.translate(-x, -up, -z);
+				tinted(collector, poseStack, ship.part(SIDES[i]), solid, state.lightCoords, look.tint);
+				poseStack.popPose();
+			}
+		}
+		poseStack.popPose();
+	}
+
+	private static void tinted(SubmitNodeCollector collector, PoseStack poseStack, @Nullable ModelPart part, RenderType type, int light, int tint) {
+		if (part != null) {
+			collector.submitModelPart(part, poseStack, type, light, OverlayTexture.NO_OVERLAY, null, tint);
+		}
 	}
 
 	/** A whole ship as cargo: every piece of it, none of them moving. */

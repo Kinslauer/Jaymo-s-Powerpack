@@ -79,6 +79,8 @@ final class SkyPirates {
 	static final int DAY_KEGS = 2, DAY_POWDER = 3, DAY_SHOT = 3, DAY_FISH = 3;
 	/** What she takes aboard from its hoard (at most). */
 	static final int SHIP_KEGS = 8, SHIP_POWDER = 16, SHIP_SHOT = 16;
+	/** How many heights over her berth she's tried at, four blocks apart (the mountain may be in her way). */
+	static final int BERTH_TRIES = 6;
 	/** Her crew besides her two gunners. */
 	static final int HANDS = 2, BOYS = 0;
 	/** Her airship lost, another is built after this long (ticks: two days); she's missing after this long unseen where she was. */
@@ -160,6 +162,7 @@ final class SkyPirates {
 
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("sky cove attachment: {}", COVES);
+		Crew.LIFTED.add(SkyShips.PIRATE);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Ship ship && ship.crew != null && SkyShips.PIRATE.equals(ship.crew.flag)) {
 				MinecraftServer server = level.getServer();
@@ -423,12 +426,27 @@ final class SkyPirates {
 				stores.add(s);
 			}
 		}
+		// (Andy's pick: the fletcher's ship with cannons, her bag black; without the airship village, a small ship of our own)
+		boolean fletcher = VillageShips.there(level, VillageShips.FLETCHER);
 		List<SkyShips.Placed> design = SkyShips.design(Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DARK_OAK_FENCE.defaultBlockState(),
 			Blocks.WOOL.pick(DyeColor.BLACK).defaultBlockState(), Blocks.WOOL.pick(DyeColor.RED).defaultBlockState(), 2);
 		Ship ship = null;
+		Corsairs.Complement company = new Corsairs.Complement(Pirates.CAPTAIN, Pirates.GUNNER, Pirates.DECKHAND, HANDS, BOYS);
+		for (int tries = 0; tries < BERTH_TRIES && ship == null && fletcher; tries++) {
+			ship = VillageShips.launch(level, VillageShips.FLETCHER, cove.berth().above(tries * 4), cove.bow(), DyeColor.BLACK, true, crew, 0.0);
+		}
+		if (ship != null) {
+			Corsairs.man(level, ship, crew, camp, company);
+			for (ItemStack s : stores) {
+				ItemStack left = ship.intoHold(s.copy());
+				if (!left.isEmpty()) {
+					Storage.put(level, camp, left);
+				}
+			}
+		}
 		for (int tries = 0; tries < 3 && ship == null; tries++) {
 			ship = SkyShips.launch(level, design, cove.berth().above(tries * 4), cove.bow(), crew, camp,
-				new Corsairs.Complement(Pirates.CAPTAIN, Pirates.GUNNER, Pirates.DECKHAND, HANDS, BOYS), stores);
+				company, stores);
 		}
 		if (ship == null) {
 			for (ItemStack s : stores) {
@@ -548,11 +566,11 @@ final class SkyPirates {
 		Vec3 home = Vec3.atCenterOf(berth);
 		switch (h.phase) {
 			case CIRCLE -> {
-				return SkyShips.fly(level, ship, SkyShips.circling(ship, h.markAt, CIRCLE_RADIUS), CRUISE, h.markAt.y + CIRCLE_UP);
+				return SkyShips.fly(level, ship, SkyShips.circling(ship, h.markAt, SkyShips.ring(ship, CIRCLE_RADIUS)), CRUISE, h.markAt.y + CIRCLE_UP);
 			}
 			case ATTACK -> {
 				if (h.onShip) {
-					return SkyShips.fly(level, ship, SkyShips.circling(ship, h.markAt, ENGAGE_RADIUS), FIGHT, h.markAt.y + ENGAGE_UP);
+					return SkyShips.fly(level, ship, SkyShips.circling(ship, h.markAt, SkyShips.ring(ship, ENGAGE_RADIUS)), FIGHT, h.markAt.y + ENGAGE_UP);
 				}
 				bomb(level, ship, h, now);
 				return SkyShips.fly(level, ship, com.jaymoskingdoms.sailing.Fleet.bearing(ship, h.markAt.x, h.markAt.z), RUN, h.markAt.y + RUN_UP);
@@ -581,9 +599,7 @@ final class SkyPirates {
 		if (hatch == null) {
 			return;
 		}
-		Vec3 under = ship.toWorld(hatch.x, hatch.y, hatch.z);
-		double dx = under.x - h.markAt.x, dz = under.z - h.markAt.z;
-		if (dx * dx + dz * dz > KEG_REACH * KEG_REACH) {
+		if (SkyShips.falls(ship, hatch, h.markAt, h.markAt.y) > KEG_REACH) {
 			return;
 		}
 		h.nextKeg = now + KEG_GAP;

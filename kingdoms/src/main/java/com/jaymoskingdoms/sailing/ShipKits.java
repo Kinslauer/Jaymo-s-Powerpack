@@ -347,7 +347,7 @@ public final class ShipKits {
 		open.add(pos);
 		seen.add(pos.asLong());
 		int left = 0;
-		while (!open.isEmpty() && found.size() <= Ship.MOST_BLOCKS) {
+		while (!open.isEmpty() && found.size() <= Ship.MOST_BLOCKS_LIFTED) {
 			BlockPos p = open.poll();
 			found.add(p);
 			if (level.getBlockState(p).getBlock() instanceof ShipFrameBlock) {

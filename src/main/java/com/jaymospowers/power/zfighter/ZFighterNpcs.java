@@ -2,13 +2,19 @@ package com.jaymospowers.power.zfighter;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.IntConsumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -253,8 +259,66 @@ public final class ZFighterNpcs {
 		return ASK != null;
 	}
 
-	/** {@code npc} says {@code words}, with these answers and a farewell. Without the talk screen, the words go to chat. */
+	/** The answers that only turn back to what else can be asked. */
+	private static final Set<String> BACK = Set.of("talk.jaymospowers.zfighter.back", "talk.jaymospowers.tinkerer.press.more");
+
+	/** A talk going on: who with, and every answer offered in it so far (by its key). */
+	private record Going(int npc, Set<String> offered) {
+	}
+
+	private static final Map<UUID, Going> GOING = new HashMap<>();
+	/** Whose answer is being acted on right now, and whether it was one of {@link #BACK}. */
+	private static @Nullable ServerPlayer answering;
+	private static boolean turnedBack;
+
+	/**
+	 * Whether {@code options} are ones {@code player} has just turned back to: nothing is said over them again (Andy: "it should
+	 * just show my other talk options"). Answers not offered before in this talk are something new they have to say, and are.
+	 */
+	private static boolean seenBefore(ServerPlayer player, LivingEntity npc, List<Option> options) {
+		boolean goesOn = answering == player, back = goesOn && turnedBack;
+		turnedBack = false;
+		Going going = GOING.get(player.getUUID());
+		if (!goesOn || going == null || going.npc() != npc.getId()) {
+			going = new Going(npc.getId(), new HashSet<>());
+			GOING.put(player.getUUID(), going);
+		}
+		boolean seen = false;
+		for (Option o : options) {
+			String key = key(o);
+			if (!BACK.contains(key)) {
+				seen |= going.offered().contains(key);
+				going.offered().add(key);
+			}
+		}
+		return back && seen;
+	}
+
+	private static String key(Option option) {
+		return option.label().getContents() instanceof TranslatableContents t ? t.getKey() : option.label().getString();
+	}
+
+	/** Acts on {@code option}, picked by {@code player}. */
+	private static void pick(ServerPlayer player, Option option) {
+		ServerPlayer before = answering;
+		answering = player;
+		turnedBack = BACK.contains(key(option));
+		try {
+			option.pick().run();
+		} finally {
+			answering = before;
+			turnedBack = false;
+		}
+	}
+
+	/**
+	 * {@code npc} says {@code words}, with these answers and a farewell; only the answers, if the player turned back to them
+	 * ({@link #seenBefore}). Without the talk screen, the words go to chat.
+	 */
 	public static void ask(ServerPlayer player, LivingEntity npc, Component words, List<Option> options) {
+		if (seenBefore(player, npc, options)) {
+			words = Component.empty();
+		}
 		List<Option> all = new ArrayList<>(options);
 		all.add(Option.of("talk.jaymospowers.zfighter.farewell", true, () -> {
 		}));
@@ -270,7 +334,9 @@ public final class ZFighterNpcs {
 		}
 		IntConsumer pick = i -> {
 			if (i >= 0 && i < all.size() && all.get(i).enabled()) {
-				all.get(i).pick().run();
+				pick(player, all.get(i));
+			} else if (i < 0) {
+				GOING.remove(player.getUUID());
 			}
 		};
 		try {

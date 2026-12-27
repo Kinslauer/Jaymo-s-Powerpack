@@ -7,6 +7,7 @@ import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,9 +67,8 @@ public final class StrikeTeams {
 	static final long DUSK = 13000L, LATE = 21000L;
 	/** How far from the player the pod comes down. */
 	static final int LAND_MIN = 24, LAND_MAX = 40;
-	/** A team: its men, its drones, and how high over the pod the drones start. */
-	static final int MEN = 3, DRONES = 2;
-	static final double DRONE_START = 3.0;
+	/** A team: its men at least and at most (a side of the pod each), and its drones. */
+	static final int MEN_LEAST = 2, MEN = 4, DRONES = 2;
 	/** The share of teams that are troopers (the rest androids). */
 	static final float TROOPER_SHARE = 0.6F;
 	/** The pod lifts off this long after it lands; the team is gone this long after (ticks). */
@@ -213,7 +213,7 @@ public final class StrikeTeams {
 			}
 			Team team = new Team(level);
 			TEAMS.add(team);
-			team.pod = ZFighterPatrol.dropPod(level, ground, pod -> stepOut(team, pod));
+			team.pod = ZFighterPatrol.dropPod(level, ground, PodLook.DROP, pod -> stepOut(team, pod));
 			team.pod.addTag(TAG);
 			level.playSound(null, ground.getX(), ground.getY() + 30, ground.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.HOSTILE, 3.0F, 0.5F);
 			return true;
@@ -231,10 +231,12 @@ public final class StrikeTeams {
 		team.until = now + TEAM_TICKS;
 		boolean troopers = random.nextFloat() < TROOPER_SHARE;
 		Vec3 at = pod.position();
-		for (int i = 0; i < MEN; i++) {
-			double angle = Math.PI * 2.0 * i / MEN;
-			Vec3 spot = at.add(Math.cos(angle) * 2.0, 0.0, Math.sin(angle) * 2.0);
-			Mob man = troopers ? FutureTroopers.make(level, spot, (float)Math.toDegrees(angle)) : android(level, spot);
+		int men = MEN_LEAST + random.nextInt(MEN - MEN_LEAST + 1);
+		for (int i = 0; i < men; i++) {
+			// (each off the end of his own side, his back to it)
+			Vec3 spot = ZFighterPatrol.beside(level, pod, i, MEN);
+			float out = (float)Math.toDegrees(Math.atan2(at.x - spot.x, spot.z - at.z));
+			Mob man = troopers ? FutureTroopers.make(level, spot, out) : android(level, spot);
 			if (man != null) {
 				man.addTag(TAG);
 				team.members.add(man.getUUID());
@@ -246,7 +248,7 @@ public final class StrikeTeams {
 			if (drone == null) {
 				continue;
 			}
-			drone.snapTo(at.x + (i == 0 ? -1.0 : 1.0), at.y + DRONE_START, at.z, random.nextFloat() * 360.0F, 0.0F);
+			drone.snapTo(at.x + (i == 0 ? -1.0 : 1.0), at.y + pod.getBbHeight() + 0.5, at.z, random.nextFloat() * 360.0F, 0.0F);
 			drone.addTag(TAG);
 			team.members.add(drone.getUUID());
 			level.addFreshEntity(drone);

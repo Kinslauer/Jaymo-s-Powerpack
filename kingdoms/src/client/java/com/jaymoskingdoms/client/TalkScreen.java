@@ -70,6 +70,14 @@ final class TalkScreen extends Screen {
 	/** The next talk from this entity takes typing ({@link AskTopics.Typable}). */
 	private static int typableId = -1;
 
+	/** When you turned back to the other answers (ms; 0: you haven't): the box stays, its rows dead, till they come. */
+	private long turnedAt;
+	/** How long the box waits for them (ms) before the talk is given up. */
+	private static final long TURNS_MS = AskHails.GOES_ON_MS;
+	/** The last lines anyone said in the box and who, for Say that again on a list that came up with nothing said. */
+	private static List<Component> lastSaid = List.of();
+	private static int lastSaidBy = -1;
+
 	private TalkScreen(TalkNet.Ask ask) {
 		super(IntroNames.hide(ask.speaker()));
 		// (an illager's words, as far as you know their tongue: IllagerWords; one you haven't met goes by what they are: IntroNames)
@@ -79,6 +87,10 @@ final class TalkScreen extends Screen {
 		}
 		this.ask = new TalkNet.Ask(ask.entityId(), IntroNames.hide(ask.speaker()), IllagerWords.resolve(ask.words()), ask.options(), ask.enabled(),
 			more);
+		if (!this.ask.silent()) {
+			lastSaid = this.ask.lines();
+			lastSaidBy = ask.entityId();
+		}
 		this.typed = ask.entityId() == typableId;
 		if (this.typed) {
 			typableId = -1;
@@ -96,6 +108,11 @@ final class TalkScreen extends Screen {
 	static void open(TalkNet.Ask ask) {
 		AskHails.taken(ask.entityId());
 		Minecraft.getInstance().gui.setScreen(new TalkScreen(ask));
+	}
+
+	/** Whether this box waits on {@code entityId}'s other answers. */
+	boolean turning(int entityId) {
+		return this.turnedAt != 0L && this.ask.entityId() == entityId;
 	}
 
 	/** Who this talk is with (their entity id). */
@@ -116,8 +133,10 @@ final class TalkScreen extends Screen {
 				// the talk camera on them, and their words in its box (a talk with them already on keeps its camera)
 				// (each of their lines in turn, clicked through: no "Go on." between them, Andy 2026-12-08)
 				DialogueCinematic.start(Minecraft.getInstance(), this.ask.entityId());
-				DialogueCinematic.saidAll(this.ask.entityId(), this.ask.lines());
-			} else {
+				if (!this.ask.silent()) {
+					DialogueCinematic.saidAll(this.ask.entityId(), this.ask.lines());
+				}
+			} else if (!this.ask.silent()) {
 				// (their murmur under their words, Andy's pick d1)
 				this.line.voice(this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.ask.entityId()));
 				this.line.set(this.ask.words(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
@@ -184,7 +203,7 @@ final class TalkScreen extends Screen {
 
 	/** Whether the answers show: their line is all out and you've clicked on it. */
 	private boolean answersUp() {
-		return MCA ? DialogueCinematic.answersUp() : this.line.acked() && this.rest.isEmpty();
+		return MCA ? DialogueCinematic.answersUp() : (this.ask.silent() || this.line.acked()) && this.rest.isEmpty();
 	}
 
 	/** A click (or Space) on their line: all of it at once while it types, else acknowledged. */
@@ -204,6 +223,10 @@ final class TalkScreen extends Screen {
 
 	@Override
 	public void tick() {
+		if (this.turnedAt != 0L && net.minecraft.util.Util.getMillis() - this.turnedAt > TURNS_MS) {
+			onClose();
+			return;
+		}
 		if (!MCA) {
 			this.line.tick();
 		}
@@ -238,6 +261,9 @@ final class TalkScreen extends Screen {
 
 	/** Picks row {@code row} of the list (or Leave, {@link TreeWheel#HUB}), by click or number key. */
 	private boolean choose(int row) {
+		if (this.turnedAt != 0L && row != TreeWheel.HUB) {
+			return true;
+		}
 		if (row == TalkList.MORE) {
 			return TalkList.more();
 		}
@@ -288,7 +314,10 @@ final class TalkScreen extends Screen {
 		boolean row = againId == this.ask.entityId() && now >= againAt && now - againAt <= com.jaymoskingdoms.Replies.AGAIN_ROW;
 		againAt = now;
 		againId = this.ask.entityId();
-		List<Component> lines = new ArrayList<>(this.ask.lines());
+		List<Component> lines = new ArrayList<>(!this.ask.silent() ? this.ask.lines() : lastSaidBy == this.ask.entityId() ? lastSaid : List.of());
+		if (lines.isEmpty()) {
+			return;
+		}
 		if (row && !lines.isEmpty() && mc.level != null && mc.level.getEntity(this.ask.entityId()) instanceof net.minecraft.world.entity.LivingEntity who
 			&& "sharp".equals(com.jaymoskingdoms.RefusalHints.toneOf(who))) {
 			lines.set(0, Component.translatable(com.jaymoskingdoms.Replies.AGAIN_SIGH + (int) Math.floorMod(now, 2L),
@@ -355,6 +384,13 @@ final class TalkScreen extends Screen {
 
 	private void pick(int option) {
 		this.answered = true;
+		if (SaidLines.turnsBack(this.ask.options().get(option))) {
+			// (Andy: "It shouldnt say 'ask something else' when i click that option, it should just show my other talk options")
+			this.turnedAt = net.minecraft.util.Util.getMillis();
+			ClientPlayNetworking.send(new TalkNet.Answer(this.ask.entityId(), option));
+			AskHails.answeredInBox(this.ask.entityId());
+			return;
+		}
 		if (MCA) {
 			// what you picked, said in a line of its own (SaidLines; Andy 2026-12-09: "the player should always actually say
 			// something different than what is written"), then their reply (DialogueCinematic)
@@ -384,6 +420,11 @@ final class TalkScreen extends Screen {
 			if (MCA) {
 				// (Andy, 2026-12-09: "Esc or Leave always ends the talk at once") shut unanswered, the talk is over, even one
 				// this box was opened from: no waiting on a reply that isn't coming
+				DialogueCinematic.left();
+			}
+		} else if (this.turnedAt != 0L) {
+			AskHails.leftBox(this.ask.entityId());
+			if (MCA) {
 				DialogueCinematic.left();
 			}
 		}

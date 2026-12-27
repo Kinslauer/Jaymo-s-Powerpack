@@ -73,6 +73,8 @@ public final class Hull {
 	private final float eased;
 	/** Its length at the waterline (blocks, along local z), its sails, and (0.7.18) its oars. */
 	public final int waterline, sails, oars;
+	/** How much wool is hung over her (blocks): a balloon's bag, or sails of it. */
+	public final int cloth;
 	/** Whether the cloth over her is balloon enough to carry her weight through the air, or she has a star engine, which carries any. */
 	public final boolean airworthy;
 	/** (0.7.18) Its guns' pieces, and its oars'; (0.7.28) the pieces that give light (torches, lanterns, glowstone...). */
@@ -187,13 +189,11 @@ public final class Hull {
 		int cloth = 0;
 		for (int i = 0; i < n; i++) {
 			Ship.Piece p = pieces.get(i);
-			if (p.blockState().is(BlockTags.WOOL)) {
-				int below = this.index.get(BlockPos.asLong(p.x(), p.y() - 1, p.z()));
-				if (below < 0 || pieces.get(below).blockState().is(BlockTags.WOOL)) {
-					cloth++;
-				}
+			if (this.hung(p)) {
+				cloth++;
 			}
 		}
+		this.cloth = cloth;
 		this.sails = sailCount + cloth / CLOTH_PER_SAIL;
 		this.airworthy = star >= 0 || cloth >= BALLOON_LEAST && cloth * LIFT_PER_CLOTH >= m;
 		this.radius = r;
@@ -355,6 +355,15 @@ public final class Hull {
 			left -= dryHere;
 		}
 		return this.minY + this.dryLayer.length;
+	}
+
+	/** Whether {@code p} is wool hung over her (a bag, a sail), not laid on a floor. */
+	boolean hung(Ship.Piece p) {
+		if (!p.blockState().is(BlockTags.WOOL)) {
+			return false;
+		}
+		int below = this.index.get(BlockPos.asLong(p.x(), p.y() - 1, p.z()));
+		return below < 0 || this.pieces.get(below).blockState().is(BlockTags.WOOL);
 	}
 
 	/** How much water her hold holds when it's full. */

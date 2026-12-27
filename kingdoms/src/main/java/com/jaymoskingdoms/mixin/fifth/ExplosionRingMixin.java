@@ -27,6 +27,8 @@ abstract class ExplosionRingMixin {
 	@Inject(method = "explode", at = @At("RETURN"))
 	private void jaymoskingdoms$wave(CallbackInfoReturnable<Integer> cir) {
 		BlastWave.explosion((ServerExplosion) (Object) this);
+		// a ship in the air has her bag torn by it
+		com.jaymoskingdoms.SkyShips.blast((ServerExplosion) (Object) this);
 		// and its fireball, cloud and dust, Incoming's way
 		com.jaymoskingdoms.BlastSmoke.explosion((ServerExplosion) (Object) this);
 		// (Disasterpiece picks, x-wave) the biggest send a ring out across the land

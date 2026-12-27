@@ -246,7 +246,8 @@ public final class SolmeriFlight {
 	/**
 	 * Whether {@code player}, flying at {@code throttle}, goes through what's ahead this tick instead of hitting it (both sides;
 	 * {@code PlayerFlightGhostMixin} asks it as the player moves): fast enough to break things, and nothing in the way
-	 * this tick too hard to break. The server breaks what's there ({@link #drill}).
+	 * this tick too hard to break. The server breaks what's there ({@link #drill}). A ship under way isn't blocks in the world, so
+	 * nothing of her would break: her deck and sides stop a flyer.
 	 */
 	public static boolean ghosts(Player player, float throttle) {
 		if (throttle < DRILL_AT || player.isSpectator() || !GravitasPlayers.flying(player)) {
@@ -258,6 +259,9 @@ public final class SolmeriFlight {
 			return false;
 		}
 		AABB next = player.getBoundingBox().expandTowards(move).inflate(0.1);
+		if (!com.jaymoskingdoms.sailing.Ships.collisions(player, next, java.util.List.of()).isEmpty()) {
+			return false;
+		}
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = Mth.floor(next.minX); x <= Mth.floor(next.maxX); x++) {
 			for (int y = Mth.floor(next.minY); y <= Mth.floor(next.maxY); y++) {

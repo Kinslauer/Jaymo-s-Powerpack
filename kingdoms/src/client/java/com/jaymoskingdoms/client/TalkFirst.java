@@ -171,7 +171,7 @@ public final class TalkFirst {
 		topic("calm", "hail.defuse", "hail.apologise", "hail.stand_down", "hail.confess");
 		topic("funny", "joke", "rock_paper_scissor", "story", "hail.tease");
 		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
-			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", "ask_after", "tides", "bound",
+			"training", "work", "doing", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", "ask_after", "tides", "bound",
 			"storm_chaser", "druid_wild", "pay_news", "far_places");
 		// (Andy's pick t3) Ask: Ask of them... and the Family Tree straight on its ring
 		topic("ask", FAMILY, INTERACT);
@@ -955,7 +955,9 @@ public final class TalkFirst {
 			int option = answerIndex(spoke);
 			Component shown = AskHails.label(v.getId(), option);
 			Component said = com.jaymoskingdoms.SaidLines.of(shown);
-			DialogueCinematic.mine(said != null ? said : shown);
+			if (!com.jaymoskingdoms.SaidLines.turnsBack(shown)) {
+				DialogueCinematic.mine(said != null ? said : shown);
+			}
 			AskHails.answer(v.getId(), option);
 			return;
 		}

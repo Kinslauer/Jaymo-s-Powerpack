@@ -19,7 +19,8 @@ public final class TalkNet {
 	 * Server → player: {@code entityId} ({@code speaker}) asks {@code words}; the answers, and which can be picked. {@code more}
 	 * is what they go on to say after {@code words} before the answers come up, each line clicked through in the talk box with
 	 * no "Go on." between them (Andy, 2026-12-08: "You should click through these messages without a 'go on' every few
-	 * messages.").
+	 * messages."). With {@code words} empty nothing is said: the answers just come up (you turned back to them,
+	 * {@link SaidLines#turnsBack}).
 	 */
 	public record Ask(int entityId, Component speaker, Component words, List<Component> options, List<Boolean> enabled,
 		List<Component> more) implements CustomPacketPayload {
@@ -61,6 +62,11 @@ public final class TalkNet {
 		/** A question said in one line. */
 		public Ask(int entityId, Component speaker, Component words, List<Component> options, List<Boolean> enabled) {
 			this(entityId, speaker, words, options, enabled, List.of());
+		}
+
+		/** Whether nothing is said with it: only the answers come up. */
+		public boolean silent() {
+			return this.more.isEmpty() && this.words.getString().isEmpty();
 		}
 
 		/** Every line they say, in order: {@code words}, then {@code more}. */

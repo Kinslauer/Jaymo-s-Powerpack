@@ -144,7 +144,8 @@ public final class SteamTowns {
 	/** The windmill at the west end of the cross street, its sails facing the town; the coke yard at the east end. */
 	private static final Spot WINDMILL = new Spot(-20, 0, 1), COKE_YARD = new Spot(20, 0, 3);
 	/** The airfield behind the west row, facing the gate like the town. */
-	private static final Spot AIRFIELD = new Spot(-19, 14, 0);
+	static final int AIRFIELD_X = -19, AIRFIELD_Z = 14;
+	private static final Spot AIRFIELD = new Spot(AIRFIELD_X, AIRFIELD_Z, 0);
 	/** The streets (x0, z0, x1, z1): the high street from the gate to the boiler house, and the cross street. */
 	private static final int[][] STREETS = {{-1, -32, 1, 23}, {-19, -1, 19, 1}, {-11, 13, -2, 13}};
 
@@ -196,9 +197,14 @@ public final class SteamTowns {
 
 	/** The steam town {@code pos} lies in (within {@link #TOWN_REACH} of its bell), or null. */
 	static @Nullable Town at(ServerLevel level, BlockPos pos) {
+		return at(level, pos, TOWN_REACH);
+	}
+
+	/** The steam town with its bell within {@code reach} of {@code pos}, or null. */
+	static @Nullable Town at(ServerLevel level, BlockPos pos, double reach) {
 		for (Town t : all(level)) {
 			Faction f = Factions.get(level.getServer(), t.id());
-			if (f != null && Raids.horizontal(f.seat(), pos) <= TOWN_REACH * TOWN_REACH) {
+			if (f != null && Raids.horizontal(f.seat(), pos) <= reach * reach) {
 				return t;
 			}
 		}

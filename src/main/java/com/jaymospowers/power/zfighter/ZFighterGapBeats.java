@@ -431,6 +431,11 @@ public final class ZFighterGapBeats {
 		CRASHES.add(new Crash(level, ground, pilot.getUUID(), pod.getUUID(), liar, level.getGameTime(), name));
 	}
 
+	/** Whether the pilot who crashed at {@code ground} is a liar: then it's the Patrol who hunt them. */
+	static boolean liar(BlockPos ground) {
+		return CRASHES.stream().anyMatch(c -> c.ground.equals(ground) && c.liar);
+	}
+
 	/** One of the hunters came down ({@link ZFighterGapRaids#hunters}): Patrol-marked after a liar, raiders after an honest pilot. */
 	static void hunterLanded(ServerLevel level, BlockPos crash, ZFighterRogue hunter, PodEntity pod) {
 		for (Crash c : CRASHES) {

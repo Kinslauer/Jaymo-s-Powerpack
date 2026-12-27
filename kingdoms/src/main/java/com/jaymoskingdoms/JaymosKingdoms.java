@@ -754,6 +754,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the plague that eats the Solmeri's strength, its blood samples and its brewing
 		Scourge.register();
 		SolmeriFlight.register();
+		WhatHere.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE, Gravitas.LODESTONE);
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
 		// 0.6.0: player classes (picked on first joining; a Writ of Rebirth unmakes the pick) and their attachments

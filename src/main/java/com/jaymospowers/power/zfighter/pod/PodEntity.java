@@ -81,6 +81,9 @@ public class PodEntity extends Entity {
 	/** A Mule's load, to be drawn: a bit for each row of its hold with something in it, and over them what it carries on its back (a hull's number and one). Not saved. */
 	static final EntityDataAccessor<Integer> LOAD = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.INT);
 	static final int BACK_SHIFT = 4;
+	/** Whose craft it is drawn as, when it isn't a player's ({@link PodLook}), and whether a drop pod's sides are down. */
+	static final EntityDataAccessor<Byte> LOOK = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
+	static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BOOLEAN);
 	/** People taken off a falling world, in its seats and its hold ({@code incursion.Ferry}). Server only, saved. */
 	private int people;
 	/** How far it leans in the air, in steps of {@link #BANK_STEP} degrees (its left side down when more than 0). Not saved. */
@@ -133,6 +136,8 @@ public class PodEntity extends Entity {
 	private float bank, bankBefore;
 	/** Client: how hard its fire burns, now and last tick (0 out, 1 the engine, 2 boosted), eased. */
 	private float fire, fireBefore;
+	/** Client: how far a drop pod's sides are down, now and last tick (0 shut, 1 on the ground). */
+	private float sides, sidesBefore;
 
 	public PodEntity(EntityType<? extends PodEntity> type, Level level) {
 		super(type, level);
@@ -201,15 +206,39 @@ public class PodEntity extends Entity {
 	@Override
 	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
-		if (HULL.equals(key)) {
+		if (HULL.equals(key) || LOOK.equals(key)) {
 			refreshDimensions();
 		}
 	}
 
 	@Override
 	public EntityDimensions getDimensions(Pose pose) {
+		PodLook look = look();
+		if (look != PodLook.OWN) {
+			return EntityDimensions.scalable(look.width, look.height);
+		}
 		ShipHull hull = hull();
 		return EntityDimensions.scalable(hull.width, hull.height);
+	}
+
+	/** Whose craft it is drawn as ({@link PodLook#OWN}: what its hull makes it). */
+	public PodLook look() {
+		return PodLook.of(entityData.get(LOOK));
+	}
+
+	public void setLook(PodLook look) {
+		entityData.set(LOOK, (byte) look.ordinal());
+		refreshDimensions();
+	}
+
+	/** Drops or shuts a drop pod's sides. */
+	public void setOpen(boolean open) {
+		entityData.set(OPEN, open);
+	}
+
+	/** Client: how far its sides are down (0 shut, 1 on the ground). */
+	public float sides(float partialTicks) {
+		return Mth.lerp(partialTicks, sidesBefore, sides);
 	}
 
 	/** How many rows of nine its hold has: a Mule's own four, or a HOLD module's by its class; 0 for none. */
@@ -275,7 +304,7 @@ public class PodEntity extends Entity {
 	/** On a trip, or a Patrol's or raider's pod: nobody can open it or climb in. */
 	public boolean locked() {
 		return entityTags().contains(ZFighterPodTrip.TAG) || entityTags().contains(ZFighterPatrol.POD_TAG) || entityTags().contains(ZFighterPatrol.FLYING_TAG)
-			|| wreckDeck() >= 0;
+			|| wreckDeck() >= 0 || look() != PodLook.OWN;
 	}
 
 	/** (0.18.51) Which Maw wreck deck this pod is the wreck of ({@link PodWrecks}), or -1 for a pod that isn't one. */
@@ -302,6 +331,9 @@ public class PodEntity extends Entity {
 			fireBefore = fire;
 			float want = Math.max(0, burn() - COASTING);
 			fire += (want - fire) * (want > fire ? 0.5F : 0.25F);
+			sidesBefore = sides;
+			// (they fall faster and faster, and are drawn up evenly)
+			sides = entityData.get(OPEN) ? Math.min(1.0F, sides + 0.04F + sides * 0.35F) : Math.max(0.0F, sides - 0.09F);
 			return;
 		}
 		if (hull().hauls && (tickCount + getId()) % REST_CHECK == 0) {
@@ -435,6 +467,9 @@ public class PodEntity extends Entity {
 	/** Blows do nothing (it is attackable so the hammer's callback fires); it is taken apart, not broken. */
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (look() == PodLook.OUTRIDER) {
+			com.jaymospowers.power.zfighter.SkyRiders.hurt(level, this, damage);
+		}
 		return true;
 	}
 
@@ -527,11 +562,15 @@ public class PodEntity extends Entity {
 		builder.define(LOAD, 0);
 		builder.define(BANK, (byte) 0);
 		builder.define(BURN, (byte) PARKED);
+		builder.define(LOOK, (byte) 0);
+		builder.define(OPEN, false);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		setHull(ShipHull.of(input.getIntOr("hull", 0)));
+		setLook(PodLook.of(input.getIntOr("look", 0)));
+		setOpen(input.getBooleanOr("open", false));
 		this.people = input.getIntOr("people", 0);
 		entityData.set(GRADE, Mth.clamp(input.getIntOr("grade", 0), 0, PodGrades.MAX_GRADE));
 		entityData.set(FILLED, input.getIntOr("filled", 0));
@@ -557,6 +596,8 @@ public class PodEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putInt("hull", entityData.get(HULL));
+		output.putInt("look", entityData.get(LOOK));
+		output.putBoolean("open", entityData.get(OPEN));
 		output.putInt("people", this.people);
 		output.putInt("grade", entityData.get(GRADE));
 		output.putBoolean("finished", entityData.get(FINISHED));
