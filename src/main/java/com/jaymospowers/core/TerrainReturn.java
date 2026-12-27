@@ -33,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -154,6 +155,31 @@ public final class TerrainReturn {
 			return false;
 		}
 		hold(level, pos, state, level.getGameTime() + ticks);
+		level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		return true;
+	}
+
+	/**
+	 * Tears the block at {@code pos} out with no drops and no updates to its neighbours, to grow back like the ground a blast takes
+	 * (Skysunder, {@code HeavensArmoury}): anything soft enough, plants and slabs too, those a little after the ground they stand
+	 * on. False, and the block stays, when it is an ore, holds something, is a liquid or half of something two blocks tall (a door), is
+	 * harder than {@code most}, or can't be kept to come back. With the switch off it is gone for good.
+	 */
+	public static boolean tear(ServerLevel level, BlockPos pos, BlockState state, float most) {
+		if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.is(BlockTags.ORES)
+			|| state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+			return false;
+		}
+		float hardness = state.getDestroySpeed(level, pos);
+		if (hardness < 0.0F || hardness > most) {
+			return false;
+		}
+		if (enabled) {
+			int after = state.isCollisionShapeFullBlock(level, pos) ? 0 : JITTER;
+			if (!hold(level, pos, state, level.getGameTime() + DELAY + after + (long)(pos.getY() - level.getMinY()) * PER_HEIGHT + level.getRandom().nextInt(JITTER))) {
+				return false;
+			}
+		}
 		level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		return true;
 	}
