@@ -20,6 +20,7 @@ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * Each piece of the joined land has its own world's sky over it (Andy's pick: "weight, heat and sky change at the border"): the
@@ -121,7 +122,7 @@ public final class PangaeaSky {
 	}
 
 	/** {@code was} under the piece {@code over}: its own colour, as light as the time of day has the sky, {@code much} of it. */
-	private static Vector3f under(Vector3f was, int over, float much, boolean sky) {
+	private static Vector3fc under(Vector3fc was, int over, float much, boolean sky) {
 		Look look = look(over);
 		if (look == null) {
 			return was;
@@ -131,7 +132,7 @@ public final class PangaeaSky {
 		return ARGB.srgbLerp(much, was, own);
 	}
 
-	private static Vector3f tint(Level level, Vector3f was, float much, boolean sky) {
+	private static Vector3fc tint(Level level, Vector3fc was, float much, boolean sky) {
 		if (now == 0 && before == 0 || level.dimension() != Level.OVERWORLD && level.dimension() != Pangaea.TRIAL) {
 			return was;
 		}
@@ -144,8 +145,8 @@ public final class PangaeaSky {
 		if (!level.isClientSide()) {
 			return;
 		}
-		builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (sky, tick) -> tint(level, new Vector3f(sky), SKY, true));
-		builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (fog, tick) -> tint(level, new Vector3f(fog), HAZE, false));
+		builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (sky, tick) -> tint(level, sky, SKY, true));
+		builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (fog, tick) -> tint(level, fog, HAZE, false));
 		builder.addTimeBasedLayer(EnvironmentAttributes.STAR_BRIGHTNESS, (stars, tick) -> {
 			if (level.dimension() != Level.OVERWORLD && level.dimension() != Pangaea.TRIAL) {
 				return stars;
