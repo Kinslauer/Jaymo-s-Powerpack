@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 final class Fencer {
-	static final int GREEN = 0, TRAINED = 1;
+	static final int GREEN = 0, TRAINED = 1, MASTER = 3;
 	/** By step: the chance to snap a parry and to feint (Kingdoms' FightSkill's own), and to read a line. */
 	static final float[] PARRY = {0.05F, 0.12F, 0.25F, 0.35F}, FEINT = {0.0F, 0.10F, 0.30F, 0.40F}, READ = {0.0F, 0.35F, 0.65F, 0.9F};
 	/** By step: ticks from the start of a blow till its reader moves their guard. */
@@ -55,6 +55,8 @@ final class Fencer {
 		GuardStance answer = GuardStance.MIDDLE;
 		/** When the stroke that is a feint began, and when the next may be. */
 		int feint = -1, nextFeint;
+		/** Whether its last stroke with a pair was the off hand's. */
+		boolean off = true;
 	}
 
 	private static final Map<Mob, Mind> MINDS = new MapMaker().weakKeys().makeMap();
@@ -91,6 +93,24 @@ final class Fencer {
 		return mind;
 	}
 
+	/** {@code mob} takes its weapon as one of its skill does ({@link Wield#settle(Mob, int)}), whether or not it fights by it otherwise. */
+	static void grip(Mob mob) {
+		Wield.settle(mob, mind(mob).step);
+	}
+
+	/** Which hands {@code mob} throws stroke {@code number} (from 1) of its string with: a pair's take turns, stroke after stroke, and from the third both. */
+	static byte hands(Mob mob, int number) {
+		if (!Wield.pair(mob)) {
+			return Wield.MAIN;
+		}
+		if (number >= 3) {
+			return Wield.BOTH;
+		}
+		Mind mind = mind(mob);
+		mind.off = !mind.off;
+		return mind.off ? Wield.OFF : Wield.MAIN;
+	}
+
 	/** Whether {@code mob} throws its next stroke without the usual rest: from trained up, for the opening a parry gave it. */
 	static boolean answers(Mob mob) {
 		return on(mob) && Guard.opening(mob) && mind(mob).step >= TRAINED;
@@ -106,7 +126,7 @@ final class Fencer {
 		Mind mind = mind(mob);
 		Swing swing = Swing.of(foe);
 		boolean stroke = swing != null && swing.state == Swing.State.ATTACK && swing.move != null && swing.elapsed() <= swing.move.liveTo();
-		int began = stroke ? swing.start : MonsterBlows.began(foe);
+		int began = stroke ? swing.began : MonsterBlows.began(foe);
 		if (began < 0 && !stroke || mob.distanceToSqr(foe) > MINDED * MINDED) {
 			mind.foe = -1;
 			return GuardStance.MIDDLE;
@@ -227,10 +247,15 @@ final class Fencer {
 	/** How many strokes of a string {@code step} throws before it steps back. */
 	private static final int[] RUN = {1, 2, 3, 8};
 
-	/** The stroke {@code mob} runs on to as {@code swing}'s ends, or null: its school's next, while its skill holds and its foe is still there. */
+	/** The stroke {@code mob} runs on to as {@code swing}'s ends, or null: its school's next, or a pair's (hand, other hand, both crossing, both sweeping), while its skill holds and its foe is still there. */
 	static @Nullable Move next(Mob mob, Swing swing) {
 		Move next = School.after(swing.move);
-		if (next == null || swing.recoil || School.place(next) >= RUN[on(mob) ? mind(mob).step : TRAINED]) {
+		int place = School.place(next);
+		if (next == null && School.place(swing.move) < 0 && swing.run > 0 && swing.run < Strings.FINISH && Wield.pair(mob)) {
+			place = swing.run;
+			next = place < 2 ? swing.style.moves[place % swing.style.moves.length] : Wield.together(mob, swing.style, place + 1, false);
+		}
+		if (next == null || swing.recoil || place >= RUN[on(mob) ? mind(mob).step : TRAINED]) {
 			return null;
 		}
 		LivingEntity foe = ArmedHumanoids.foe(mob);

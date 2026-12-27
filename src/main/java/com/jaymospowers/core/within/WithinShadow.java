@@ -55,7 +55,8 @@ public class WithinShadow extends PathfinderMob {
 
 	public double stoppingDistance() {
 		var weapon = getMainHandItem();
-		return Math.min(2.2, 0.6 + com.jaymospowers.fight.Style.of(weapon).edgeTo(weapon));
+		var style = com.jaymospowers.fight.Fists.style(this);
+		return Math.min(2.2, 0.6 + (style == null ? 1.0F : style.edgeTo(weapon)));
 	}
 
 	public void finish() {

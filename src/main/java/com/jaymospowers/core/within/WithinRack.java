@@ -270,12 +270,15 @@ public final class WithinRack {
 			kind = slot < mine.size() ? mine.get(slot) : null;
 		}
 		level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.6F, 1.1F);
-		if (mine.isEmpty()) {
+		if (kind != null) {
+			WithinEditor.open(player, Style.valueOf(kind));
+		} else if (com.jaymospowers.fight.FightModules.FISTS) {
+			WithinEditor.open(player, Style.FIST); // (an empty peg: your bare hands')
+		} else if (!mine.isEmpty()) {
+			WithinEditor.open(player, Style.valueOf(mine.getFirst()));
+		} else {
 			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.within.rack_empty")
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
-		}
-		if (!mine.isEmpty()) {
-			WithinEditor.open(player, Style.valueOf(kind == null ? mine.getFirst() : kind));
 		}
 	}
 }

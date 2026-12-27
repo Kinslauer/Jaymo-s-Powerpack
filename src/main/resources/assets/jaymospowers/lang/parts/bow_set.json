@@ -1,4 +1,5 @@
 {
   "message.jaymospowers.bow.aimed": "Bow raised to aim",
-  "message.jaymospowers.bow.loose": "Bow held low"
+  "message.jaymospowers.bow.loose": "Bow held low",
+  "message.jaymospowers.bow.empty": "No arrow to loose"
 }

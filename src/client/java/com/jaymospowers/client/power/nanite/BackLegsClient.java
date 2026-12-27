@@ -92,6 +92,11 @@ public final class BackLegsClient {
 		return wall || ceiling;
 	}
 
+	/** Whether the legs have hold of a foe and are pulling. */
+	public static boolean tugging() {
+		return tugging;
+	}
+
 	/** Whether you're hanging on the legs right now (your own client's say, before the world hears it). */
 	public static boolean hanging() {
 		return hanging;

@@ -294,7 +294,7 @@ public final class Guard {
 			this.lowered = this.owner.tickCount;
 			this.parried = false;
 		}
-		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner);
+		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner) && !KatanaSheath.shut(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
 			if (swing.state == Swing.State.RECOVERY && (swing.parried || !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY)) {
@@ -330,6 +330,7 @@ public final class Guard {
 	}
 
 	private void raise() {
+		KatanaSheath.out(this.owner);
 		int now = this.owner.tickCount;
 		this.fresh = now - this.lowered >= EAGER_TICKS || this.parried;
 		this.parried = false;
@@ -812,10 +813,9 @@ public final class Guard {
 			if (guarded) {
 				return false;
 			}
-			int since = swing.owner.tickCount - swing.start;
 			Vec3[] from = new Vec3[2], to = new Vec3[2];
-			swing.edge(swing.time(Math.max(0, since - 1)), from);
-			swing.edge(swing.time(since), to);
+			swing.edge(Math.max(0.0F, swing.within(0.0F)), from);
+			swing.edge(swing.within(1.0F), to);
 			return face.meets(from, to) != null;
 		}
 		Way way = Way.of(entity, source);

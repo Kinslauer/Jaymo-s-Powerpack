@@ -158,7 +158,7 @@ public final class AirFight {
 
 	private static final class Dive {
 		final ServerLevel level;
-		final long startTick;
+		long startTick;
 		final double startY;
 		final Map<LivingEntity, Integer> dragged;
 
@@ -255,7 +255,7 @@ public final class AirFight {
 		}
 		if (FightModules.plungeOn() && player.getAttached(PLUNGE_START) != null) {
 			long age = player.level().getGameTime() - player.getAttached(PLUNGE_START);
-			if (age >= 0 && age < PLUNGE_HANG) {
+			if (age < PLUNGE_HANG) {
 				return 0.0;
 			}
 			return 1.0;
@@ -308,6 +308,35 @@ public final class AirFight {
 			if (DIVES.remove(player.getUUID()) != null) {
 				player.removeAttached(PLUNGE_START);
 			}
+		}
+	}
+
+	/** A stroke stops to wait, held: in the air it hangs there as long as it may. */
+	static void onHold(Swing swing) {
+		if (!swing.airborne || !(swing.owner instanceof ServerPlayer player)) {
+			return;
+		}
+		long until = player.level().getGameTime() + Hold.AIR;
+		if (swing.move == swing.style.plunge) {
+			player.setAttached(PLUNGE_START, until); // (still to come: it hangs till then)
+		} else {
+			player.setAttached(AERIAL_UNTIL, until + swing.move.duration() + AERIAL_EASE_TICKS);
+		}
+	}
+
+	/** ... and goes on, {@code held} ticks later. */
+	static void onLetGo(Swing swing, int held) {
+		if (!swing.airborne || !(swing.owner instanceof ServerPlayer player)) {
+			return;
+		}
+		if (swing.move != swing.style.plunge) {
+			player.setAttached(AERIAL_UNTIL, player.level().getGameTime() + swing.move.duration() - swing.elapsed() + AERIAL_EASE_TICKS);
+			return;
+		}
+		Dive dive = DIVES.get(player.getUUID());
+		if (dive != null) {
+			dive.startTick += held <= Hold.TAP ? 0 : held;
+			player.setAttached(PLUNGE_START, dive.startTick);
 		}
 	}
 
@@ -467,7 +496,7 @@ public final class AirFight {
 			landed(player);
 			return true;
 		}
-		if (age < PLUNGE_HANG) {
+		if (age < PLUNGE_HANG || swing.holding) {
 			setVelocity(player, Vec3.ZERO);
 		} else {
 			double frac = Mth.clamp((age - PLUNGE_HANG) / 8.0, 0.0, 1.0);
@@ -504,7 +533,7 @@ public final class AirFight {
 		Swing swing = Swing.of(player);
 		ServerLevel level = player.level();
 		long age = level.getGameTime() - dive.startTick;
-		if (level != dive.level || age < PLUNGE_HANG || !player.isAlive() || player.isInWater() || player.isPassenger() || player.isSpectator()) {
+		if (level != dive.level || age < PLUNGE_HANG || swing != null && swing.holding || !player.isAlive() || player.isInWater() || player.isPassenger() || player.isSpectator()) {
 			if (swing != null && swing.move == swing.style.plunge) {
 				swing.stop();
 			}
@@ -517,6 +546,7 @@ public final class AirFight {
 		DamageSource source = player.damageSources().playerAttack(player);
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		AABB area = player.getBoundingBox().inflate(PLUNGE_RADIUS, 2.5, PLUNGE_RADIUS);
+		float held = swing != null && swing.move == swing.style.plunge ? Hold.force(swing) : 1.0F;
 		int hits = 0;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> BladeSweep.mayStrike(player, e))) {
 			double dx = target.getX() - player.getX();
@@ -526,7 +556,7 @@ public final class AirFight {
 			}
 			LaunchTrack track = LAUNCHED.get(target);
 			int juggles = Math.max(track != null ? track.juggles : 0, dive.dragged.getOrDefault(target, 0));
-			float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, base) * plungeMove.damage() * fallBonus
+			float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, base) * plungeMove.damage() * fallBonus * held
 				+ juggles * SLAM_PER_JUGGLE;
 			if (!Float.isFinite(damage) || damage <= 0.0F) {
 				continue;
@@ -559,7 +589,7 @@ public final class AirFight {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.65F);
 		Shakes.send(player, hits > 0 ? 1.6F : 1.0F);
 		if (hits > 0) {
-			ServerPlayNetworking.send(player, new Swing.Landed(hits, plungeMove.damage() * fallBonus));
+			ServerPlayNetworking.send(player, new Swing.Landed(hits, plungeMove.damage() * fallBonus * held));
 		}
 		if (swing != null && swing.move == swing.style.plunge) {
 			swing.recover(false);

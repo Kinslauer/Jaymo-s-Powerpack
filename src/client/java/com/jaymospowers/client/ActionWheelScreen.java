@@ -447,7 +447,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case COMBAT -> true;
-			case GRIP -> com.jaymospowers.fight.FightModules.GRIPS && com.jaymospowers.fight.Style.of(player.getMainHandItem()) != null;
+			case GRIP -> com.jaymospowers.fight.FightModules.GRIPS && (com.jaymospowers.fight.Style.of(player.getMainHandItem()) != null
+				|| com.jaymospowers.fight.BowStance.bow(player.getMainHandItem()));
 			case BOXING_STYLE -> com.jaymospowers.fight.FightModules.BOXING && BoxingStyleScreen.available(player);
 			// (the strings, the saved stances, the weapon inspect and the execution camera went with the old
 			// fight, 2026-12-25: hidden till the new one brings them back)
@@ -791,7 +792,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
 		String desc = slot == COMBAT && com.jaymospowers.client.fight.FightModeClient.active() ? "combat.on"
+			: slot == GRIP && com.jaymospowers.fight.BowStance.bow(player.getMainHandItem()) ? com.jaymospowers.fight.BowStance.aimed(player) ? "grip.bow_out" : "grip.bow"
 			: slot == GRIP && com.jaymospowers.fight.Wield.pair(player) ? "grip.pair"
+			: slot == GRIP && com.jaymospowers.fight.KatanaSheath.sheathed(player) ? "grip.home"
 			: slot == GRIP && com.jaymospowers.fight.Wield.swapped(player) ? "grip.on"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc"

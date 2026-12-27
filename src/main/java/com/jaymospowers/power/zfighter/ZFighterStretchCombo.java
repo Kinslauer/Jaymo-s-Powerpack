@@ -94,6 +94,37 @@ public final class ZFighterStretchCombo {
 		return step > 0 && player.getRandom().nextFloat() < FLAIR_CHANCE ? limb : -1;
 	}
 
+	/** Ticks a held blow's limb takes to get there, once it's let go; and the whole of it, out and back, for that. */
+	private static final int HELD_OUT = 3, HELD_TICKS = Math.round(HELD_OUT / (OUT_PEAK - OUT_FROM));
+
+	/**
+	 * In combat mode a Verdant's held blow, let go: the limb shoots out to whoever is in front within {@link #STRETCH_RANGE},
+	 * or as far as it goes at nothing, and strikes what it crosses. The share of its damage it does from there.
+	 */
+	static float held(ServerPlayer player, com.jaymospowers.fight.Move move, boolean finisher) {
+		boolean kick = com.jaymospowers.fight.Fists.kick(com.jaymospowers.fight.Style.FIST, move);
+		boolean both = move.index() == com.jaymospowers.fight.Fists.DOUBLE_PALM || finisher && !kick && move.index() != com.jaymospowers.fight.Fists.DRAGON_FIST;
+		boolean left = move.off() == (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+		LivingEntity target = ZFighterCombo.inFront(player, STRETCH_RANGE);
+		if (target != null && !reaches(player, target)) {
+			target = null;
+		}
+		begin(player, both ? BOTH_ARMS : kick ? left ? LEFT_LEG : RIGHT_LEG : left ? LEFT_ARM : RIGHT_ARM, HELD_TICKS, target);
+		Reach reach = player.getAttached(REACH);
+		// (already on its way out: it's been wound up all this while)
+		player.setAttached(REACH, new Reach(reach.start() - Math.round(OUT_FROM * HELD_TICKS), reach.ticks(), reach.limb(), reach.reach(), reach.target()));
+		com.jaymospowers.fight.Hold.stretch(player, kick, both ? 0 : left ? -1 : 1, target, Math.max(0.5, reach.reach() - 0.3), HELD_OUT);
+		return target != null && !player.isWithinEntityInteractionRange(target, 0.0) ? STRETCH_DAMAGE : 1.0F;
+	}
+
+	/** A blow hurt {@code target}: with a stretched limb, the splat at its end. */
+	static void landed(ServerPlayer player, LivingEntity target, boolean finisher) {
+		Reach reach = player.getAttached(REACH);
+		if (reach != null && player.level().getGameTime() - reach.start() <= reach.ticks()) {
+			impact(player, reach.limb(), aim(target, reach.limb()), finisher);
+		}
+	}
+
 	/** A stretched blow takes a little longer, by a different amount each time. */
 	static int length(ServerPlayer player, int length) {
 		float k = STRETCH_LENGTH_MIN + player.getRandom().nextFloat() * (STRETCH_LENGTH_MAX - STRETCH_LENGTH_MIN);

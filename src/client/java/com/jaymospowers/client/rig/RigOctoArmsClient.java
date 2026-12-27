@@ -73,6 +73,11 @@ public final class RigOctoArmsClient {
 		}
 	}
 
+	/** Whether the arms have hold of a foe and are pulling. */
+	public static boolean tugging() {
+		return tugging;
+	}
+
 	/** Whether you hang on the arms right now (your own client's say). */
 	public static boolean hanging() {
 		return hanging;

@@ -20,6 +20,7 @@ public final class FencerTests {
 		Fencer.test = null;
 		Fencer.testStep = null;
 		Fencer.testLuck = null;
+		Wield.testHalf = null;
 	}
 
 	/** {@link GuardTests#ready} without the clock going back (a parry's lock is told by it). */
@@ -70,6 +71,7 @@ public final class FencerTests {
 		helper.getLevel().addNewPlayer(foe);
 		try {
 			StringBuilder table = new StringBuilder();
+			Wield.testHalf = false; // (one hand on the sword throughout: it's their eye that's judged)
 			Fencer.test = false;
 			int[] off = stopped(helper, foe, 0, false, table.append("\n[fencer] off   "));
 			Fencer.test = true;

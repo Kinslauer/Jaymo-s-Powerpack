@@ -79,6 +79,13 @@ public final class KinStrings {
 		return kept != null && body.tickCount - kept[1] <= WAITS && body.tickCount >= kept[1] && reach(body) >= FOREARM ? kept[0] : 0;
 	}
 
+	/** The blows {@code body}'s gold gives them, to set in a string of their own. */
+	static int[] strokes(LivingEntity body) {
+		int reach = reach(body);
+		return reach < FOREARM ? new int[0] : reach < ARM ? new int[] {Fists.LEAD_ELBOW, Fists.REAR_ELBOW, Fists.BACKFIST, Fists.KNEE}
+			: new int[] {Fists.LEAD_ELBOW, Fists.REAR_ELBOW, Fists.BACKFIST, Fists.KNEE, Fists.AXE_KICK};
+	}
+
 	private static Move stroke(int index) {
 		return FistArt.stroke(index);
 	}
@@ -86,7 +93,7 @@ public final class KinStrings {
 	/** How many punches the blow at {@code number}, steered {@code direction}, is the first of: {@link #RUSH}, or 0 for no rush. */
 	static int rush(LivingEntity body, int number, int direction) {
 		return number == Strings.FINISH && FightModules.STEERING && FightModules.STRINGS && direction == Strings.S && reach(body) >= ARM
-			&& (!(body instanceof ServerPlayer player) || FistArt.pick(player, number, direction) == null) ? RUSH : 0;
+			&& (!(body instanceof ServerPlayer player) || Fists.picked(player, number, direction) == null && FistArt.pick(player, number, direction) == null) ? RUSH : 0;
 	}
 
 	/** Whether {@code move} strikes with the elbow. */

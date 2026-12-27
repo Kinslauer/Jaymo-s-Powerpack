@@ -137,7 +137,9 @@ public final class WithinPractice {
 		WithinShadow shadow = new WithinShadow(SHADOW, player.level());
 		shadow.partner(player);
 		shadow.snapTo(at.x, at.y, at.z, 90, 0);
-		shadow.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon.getItem()));
+		if (!weapon.isEmpty()) {
+			shadow.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon.getItem()));
+		}
 		if (player.level().addFreshEntity(shadow)) {
 			LIVE.put(bout, shadow);
 		}
@@ -151,7 +153,7 @@ public final class WithinPractice {
 			WithinShadow shadow = entry.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey().player());
 			if (player == null || player.level() != shadow.level() || !Within.inside(player) || !player.isAlive() || !shadow.isAlive()
-				|| player.distanceToSqr(shadow) > 32 * 32 || Style.of(shadow.getMainHandItem()) == null) {
+				|| player.distanceToSqr(shadow) > 32 * 32 || com.jaymospowers.fight.Fists.style(shadow) == null) {
 				shadow.finish();
 				return true;
 			}

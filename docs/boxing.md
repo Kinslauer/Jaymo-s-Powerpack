@@ -21,6 +21,9 @@ says otherwise about the punch, its windup and speed, evades or counters, this o
 - **Switching style**: the ] wheel's Boxing style (`BoxingStyleScreen`).
 - **A power's own unarmed string** is a `FistArt` (Z Fighter, Webbed Fists); a blow out of a dash, a `DashBlow.Art`; what its guard
   pays or gives, a `GuardArt`. The core lands every blow.
+- **Held blows**: `Hold` (where each stroke waits, `FULL`, `FIST`, `WEAPON`, `SHOVE`). A power's part in one is `FistArt.held`.
+- **A bare-handed string of your own**: the Within editor (`WithinEditor`, `StringScreen`). `FistArt.offers` says which blows
+  someone may pick, `FistArt.strokes` what a power adds, and `Fists.choose` throws the picks still theirs.
 
 ## Bare fists (Andy, 2026-12-09)
 

@@ -58,7 +58,8 @@ public final class MobSwingPose {
 			GuardStance stance = GUARDS.get(entity);
 			Style held = stance == null ? null : Style.of(entity.getMainHandItem());
 			if (held != null) {
-				pose(entity, state, held, stance.pose(School.grip(entity, held)).clone());
+				float[] pose = stance.pose(School.grip(entity, held)).clone();
+				pose(entity, state, held, pose, com.jaymospowers.fight.Wield.pair(entity) ? pose.clone() : null);
 			}
 			return;
 		}
@@ -70,8 +71,14 @@ public final class MobSwingPose {
 		var clip = School.clip(style, move, stroke.phase.state() != 1);
 		if (clip != null) {
 			float[] pose = new float[BodyClips.CHANNELS];
-			clip.sample(entity.tickCount + partial - stroke.start, pose);
-			pose(entity, state, style, pose);
+			clip.sample((entity.tickCount + partial - stroke.start) * Swing.pace(stroke.phase.paced(), move) + stroke.phase.ahead(), pose);
+			if (com.jaymospowers.fight.Wield.pair(entity)) {
+				float[] body = new float[BodyClips.CHANNELS], other = new float[BodyClips.CHANNELS];
+				com.jaymospowers.fight.Wield.split(pose, stroke.phase.hands(), com.jaymospowers.fight.Wield.rest(style, new float[BodyClips.CHANNELS]), body, other);
+				pose(entity, state, style, body, other);
+			} else {
+				pose(entity, state, style, pose, null);
+			}
 		}
 	}
 
@@ -81,7 +88,8 @@ public final class MobSwingPose {
 		SHIELD_GUARDS.clear();
 	}
 
-	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose) {
+	/** {@code second}: a pair's off hand's frame. */
+	private static void pose(Mob entity, HumanoidRenderState state, Style style, float[] pose, float @org.jspecify.annotations.Nullable [] second) {
 		// (the greatsword's own sprite; a claymore or an odachi is drawn as the hand holds it)
 		boolean great = com.jaymospowers.gear.Greatsword.is(entity.getMainHandItem());
 		var grip = School.grip(entity, style);
@@ -91,6 +99,7 @@ public final class MobSwingPose {
 			net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, entity.getMainHandItem(),
 				net.minecraft.world.item.ItemDisplayContext.NONE, entity);
 		}
+		posed.rig.second = second;
 		// MCA submits its skin and clothing separately. Item submission can precede both model draws.
 		posed.rig.standing().apply(pose, posed.hand, state.yRot, state.xRot, state.walkAnimationSpeed,
 			entity.onGround(), entity.isCrouching(), entity.isPassenger(), false, grip, posed.offFree);

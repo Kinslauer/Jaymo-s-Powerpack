@@ -31,6 +31,10 @@ public final class FightModules {
 	public static final boolean BOXING = on("boxing", "Boxing: a style learnt from a teacher gives your bare hands its own string, and the Dodge key its evades and the counters they open (needs fists and dodge)") && FISTS;
 	/** The other grip, and a weapon in each hand ({@link Wield}). */
 	public static final boolean GRIPS = on("grips", "Grips: switch a one-handed weapon to both hands or a great one to one hand, and fight with a weapon in each hand (needs weapons)") && SWINGS && WEAPONS;
+	/** A katana's scabbard on the grip switch ({@link KatanaSheath}). */
+	public static final boolean SHEATHE = on("sheathe", "Sheathe: the grip switch sends a katana home into its scabbard, and the first cut out of it is quicker and harder (needs grips)") && GRIPS;
+	/** The bow's aimed stance on the grip switch ({@link BowStance}). */
+	public static final boolean BOW_STANCE = on("bow_stance", "Bow stance: the grip switch raises a bow to aim, and the attack button then looses arrows (needs grips and Kingdoms)") && GRIPS;
 	/** Real blade hits: the edge swept against each body's parts, walls glance it off ({@link BladeSweep}). */
 	public static final boolean BLADE_HITS = on("blade_hits", "Blade hits: a stroke lands where its edge meets a body's head, torso, arms or legs, and glances off walls");
 	/** Clashes: two live blades that meet, the stronger blow wins ({@link BladeSweep}). */
@@ -51,6 +55,8 @@ public final class FightModules {
 	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");
 	/** Timed links: a click just as your blow lands starts the next stroke at once ({@link Swing}). */
 	public static final boolean TIMED_LINKS = on("timed_links", "Timed links: click just as your blow lands and the next stroke of the string starts at once (needs strings)") && STRINGS;
+	/** Held blows: keep the attack button down and the stroke waits drawn back, harder the longer ({@link Hold}). */
+	public static final boolean CHARGE = on("charge", "Held blows: keep the attack button down and any stroke waits drawn back; let go and it lands harder, a full one through guards (needs swings)") && SWINGS;
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */

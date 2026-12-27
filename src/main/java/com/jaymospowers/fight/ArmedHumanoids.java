@@ -238,6 +238,9 @@ public final class ArmedHumanoids {
 			release(mob);
 			return false;
 		}
+		if (!Swing.busy(mob)) {
+			Fencer.grip(mob);
+		}
 		double start = reach(mob);
 		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0) && !Fencer.answers(mob)
 			|| mob.distanceToSqr(target) > start * start || !mob.getSensing().hasLineOfSight(target)) {
