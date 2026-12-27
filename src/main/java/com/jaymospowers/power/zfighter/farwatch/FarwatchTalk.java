@@ -56,6 +56,7 @@ public final class FarwatchTalk {
 			options.add(asks(player, npc, who, "who", true));
 			options.add(asks(player, npc, who, "why", true));
 			options.add(asks(player, npc, who, "world", true));
+			options.add(asks(player, npc, who, "choice", true));
 			options.add(asks(player, npc, who, "trouble", Farwatch.met(player, who) >= TRUSTED));
 		}
 		if (FarwatchJoining.asks(player, who)) {

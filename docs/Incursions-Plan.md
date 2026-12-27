@@ -81,3 +81,14 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Built: ground tearing loose (`Upheaval`) and gathering into masses of up to 160 blocks (`Clump`).
    - Built: globes of water (`Globe`).
    - Built: people taking cover, holding on and carried off (`Swept`; Kingdoms `UpfallFolk`).
+9. **Talk about it** (`incursion/Aftermath`, Kingdoms `SkyTalk`; Andy, 2026-12-27: "Can you research the events that led to battleworld and use
+   the influence for our talk options and responses?"). Marvel's 2015 Secret Wars and what led up to it, for its shape only: our words, none of
+   its names. What we took from it:
+   - Two worlds, one sky and a few hours, with people on both: *are there people on it?*
+   - One can be saved by killing the other, and somebody has to be the one to say so: everybody's stand, and yours.
+   - The few who know keep it to themselves: a ruler asks you whether to tell the people.
+   - The one who says there must be another way isn't listened to: the ruler's one adviser; Vesna's world.
+   - Whoever does it when nobody else will is thanked and shunned: what's said to you after.
+   - The last day, and too few seats: *what will you do*, *who'd you give a seat*.
+   - It isn't the first: only said once one of our worlds is gone.
+   Still to come, and hanging on Andy's Pangaea picks: the joined land's own talk (`docs/Pangaea-Talk.md`).

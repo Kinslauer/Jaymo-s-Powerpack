@@ -1,0 +1,14 @@
+{
+  "entity": "minecraft:tropical_fish",
+  "food": ["minecraft:seagrass", "minecraft:kelp", "#jaymospowers:fish_food/worm"],
+  "in_water": true,
+  "traits": [
+    {"handler": "jaymospowers:scale_baby"},
+    {
+      "handler": "jaymospowers:tropical_fish",
+      "inherit": "mix",
+      "mutation_chance": 0.05,
+      "hybrids": {"red+blue": "purple", "red+yellow": "orange"}
+    }
+  ]
+}

@@ -303,4 +303,27 @@ public final class IncursionTests {
 		check(helper, !Incursion.state(server).on(), "it should be gone once ended");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void isRememberedAfterItEnds(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final Aftermath.Last was = server.overworld().getAttached(Aftermath.LAST);
+		final java.util.UUID broke = java.util.UUID.randomUUID(), pushed = java.util.UUID.randomUUID();
+		Aftermath.breaks(server, broke, 0.6F);
+		Aftermath.breaks(server, pushed, 0.01F);
+		final java.util.List<java.util.UUID> breakers = Aftermath.breakers(server);
+		Aftermath.write(server, new Incursion.State(SpaceFlight.HOME, Incursion.Kind.LIVING.ordinal(), 100.0, 0.0, 0.0F, 1.0F), Aftermath.BROKEN, breakers);
+		final int[] word = Aftermath.word(server);
+		final boolean one = Aftermath.hand(server, broke), other = Aftermath.hand(server, pushed);
+		server.overworld().removeAttached(Aftermath.BREAKERS);
+		if (was == null) {
+			server.overworld().removeAttached(Aftermath.LAST);
+		} else {
+			server.overworld().setAttached(Aftermath.LAST, was);
+		}
+		check(helper, word.length == 8 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
+			"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
+		check(helper, one && !other, "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
+		helper.succeed();
+	}
 }

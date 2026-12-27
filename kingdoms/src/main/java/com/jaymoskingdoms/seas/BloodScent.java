@@ -1,8 +1,11 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
 import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.mixin.TargetGoalAccessor;
 import com.jaymoskingdoms.wild.SharkWays;
@@ -22,6 +25,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
@@ -79,11 +83,16 @@ public final class BloodScent {
 
 	/** How far blood scent reaches (blocks), wisp speed (blocks/tick), arrival radius, and max lifetime (ticks). */
 	public static final double RANGE = 32.0;
+	/** Tideborn pack safety: this many Tideborn swimming within {@link #TIDEBORN_PACK_RANGE} blocks are left alone by sharks. */
+	public static final int TIDEBORN_PACK_MIN = 3;
+	public static final double TIDEBORN_PACK_RANGE = 16.0;
+	/** Greyfins ("a shark's nose for blood") see blood scent wisps from this far off (blocks). */
+	public static final double GREYFIN_SENSE_RANGE = 64.0;
 	static final double WISP_SPEED = 0.35, ARRIVE_DIST = 1.8, MAX_WISP_DIST = 48.0;
 	static final int WISP_LIFE = 160;
 	/** Rate limits and caps to stay light on the server. */
 	static final int SCENT_COOLDOWN = 20, GORE_SCENT_COOLDOWN = 60, GORE_CHECK_EVERY = 20, HUNT_EVERY = 10;
-	static final int MAX_WISPS = 32, MAX_TRACKED_GORE = 256;
+	static final int MAX_WISPS = 32, MAX_GREYFIN_WISPS = 16, MAX_TRACKED_GORE = 256;
 	/** Hunt, meal, retreat, and fed timings (ticks). */
 	static final int HUNT_GIVE_UP = 600, MEAL_GIVE_UP = 300, RETREAT_TICKS = 50, FED_TICKS = 100;
 	static final double CHASE_SPEED = 1.4, RETREAT_DIST = 10.0, MEAL_REACH = 2.6;
@@ -161,7 +170,22 @@ public final class BloodScent {
 		}
 	}
 
+	private static final class GreyfinWisp {
+		final ServerLevel level;
+		Vec3 pos;
+		final UUID viewer;
+		final long born;
+
+		GreyfinWisp(ServerLevel level, Vec3 pos, UUID viewer, long born) {
+			this.level = level;
+			this.pos = pos;
+			this.viewer = viewer;
+			this.born = born;
+		}
+	}
+
 	private static final List<Wisp> WISPS = new ArrayList<>();
+	private static final List<GreyfinWisp> GREYFIN_WISPS = new ArrayList<>();
 	private static final Map<UUID, Hunt> HUNTS = new HashMap<>();
 	private static final Map<UUID, Retreat> RETREATS = new HashMap<>();
 	private static final Map<UUID, Long> LAST_SCENT = new HashMap<>();
@@ -188,11 +212,57 @@ public final class BloodScent {
 	/** Clears all runtime state (on server stop or between tests). */
 	public static void clear() {
 		WISPS.clear();
+		GREYFIN_WISPS.clear();
 		HUNTS.clear();
 		RETREATS.clear();
 		LAST_SCENT.clear();
 		FED_UNTIL.clear();
 		TRACKED_GORE.clear();
+	}
+
+	/** Whether {@code entity} is Tideborn (player or villager/NPC). */
+	public static boolean isTideborn(Entity entity) {
+		if (entity instanceof Player player) {
+			return Heritage.is(player, Heritage.Kind.TIDEBORN);
+		}
+		return VillagerHeritage.of(entity) == Heritage.Kind.TIDEBORN;
+	}
+
+	/** Whether {@code entity} is a Greyfin Tideborn ("a shark's nose for blood"). */
+	public static boolean isGreyfin(Entity entity) {
+		return HeritageVariants.of(entity) == HeritageVariants.Variant.GREYFIN;
+	}
+
+	/**
+	 * Whether {@code entity} is a Tideborn swimming in a hunting pack of at least {@link #TIDEBORN_PACK_MIN} Tideborn
+	 * within {@link #TIDEBORN_PACK_RANGE} blocks. Sharks leave a pack alone; a lone Tideborn is still hunted.
+	 */
+	public static boolean inTidebornPack(Entity entity) {
+		if (entity == null || !entity.isAlive() || !entity.isInWater() || !isTideborn(entity)) {
+			return false;
+		}
+		double maxDistSqr = TIDEBORN_PACK_RANGE * TIDEBORN_PACK_RANGE;
+		List<LivingEntity> kin = entity.level().getEntitiesOfClass(LivingEntity.class,
+			entity.getBoundingBox().inflate(TIDEBORN_PACK_RANGE),
+			e -> e.isAlive() && e.isInWater() && !(e instanceof Player p && p.isSpectator())
+				&& isTideborn(e) && e.distanceToSqr(entity) <= maxDistSqr);
+		return kin.size() >= TIDEBORN_PACK_MIN;
+	}
+
+	/** How far {@code viewer} can see blood scent wisps in water (64 blocks for Greyfins, 32 for others). */
+	public static double scentSightRange(Entity viewer) {
+		return isGreyfin(viewer) ? GREYFIN_SENSE_RANGE : RANGE;
+	}
+
+	/** Whether {@code viewer} is within scent-sight range of {@code pos}. */
+	public static boolean seesScentAt(Entity viewer, Vec3 pos) {
+		double range = scentSightRange(viewer);
+		return viewer.position().distanceToSqr(pos) <= range * range;
+	}
+
+	/** Active personal Greyfin scent wisps (for tests). */
+	static int greyfinWispCount() {
+		return GREYFIN_WISPS.size();
 	}
 
 	/** Whether {@code entity} is a wild shark governed by blood scent. */
@@ -226,6 +296,9 @@ public final class BloodScent {
 			return Rank.NONE;
 		}
 		if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
+			return Rank.NONE;
+		}
+		if (inTidebornPack(entity)) {
 			return Rank.NONE;
 		}
 		if (isEdibleGore(entity)) {
@@ -400,8 +473,11 @@ public final class BloodScent {
 		}
 		// If a shark just killed its meal in one bite, don't re-trigger that same shark on the corpse
 		UUID skipShark = !victim.isAlive() && source.getEntity() instanceof Mob m && isShark(m) ? m.getUUID() : null;
-		if (emitWisp(level, victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0), victim.isAlive() ? victimId : null,
-			victim.position(), rank, false, skipShark, now)) {
+		Vec3 origin = victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0);
+		boolean sent = emitWisp(level, origin, victim.isAlive() ? victimId : null,
+			victim.position(), rank, false, skipShark, now);
+		sent |= emitGreyfinWisps(level, origin, victimId, now);
+		if (sent) {
 			LAST_SCENT.put(victimId, now);
 		}
 	}
@@ -464,10 +540,38 @@ public final class BloodScent {
 		return Rank.NONE;
 	}
 
+	/** Sends personal blood-scent wisps to any Greyfin player in water within {@link #GREYFIN_SENSE_RANGE} blocks. */
+	private static boolean emitGreyfinWisps(ServerLevel level, Vec3 origin, @Nullable UUID skipViewer, long now) {
+		if (GREYFIN_WISPS.size() >= MAX_GREYFIN_WISPS) {
+			return false;
+		}
+		boolean any = false;
+		double maxDistSqr = GREYFIN_SENSE_RANGE * GREYFIN_SENSE_RANGE;
+		for (ServerPlayer player : level.players()) {
+			if (GREYFIN_WISPS.size() >= MAX_GREYFIN_WISPS) {
+				break;
+			}
+			if (!player.isAlive() || player.isSpectator() || !player.isInWater() || !isGreyfin(player)) {
+				continue;
+			}
+			if (skipViewer != null && skipViewer.equals(player.getUUID())) {
+				continue;
+			}
+			if (player.position().distanceToSqr(origin) <= maxDistSqr) {
+				GREYFIN_WISPS.add(new GreyfinWisp(level, origin, player.getUUID(), now));
+				any = true;
+			}
+		}
+		return any;
+	}
+
 	private static void tick(ServerLevel level) {
 		long now = level.getGameTime();
 		if (!WISPS.isEmpty()) {
 			tickWisps(level, now);
+		}
+		if (!GREYFIN_WISPS.isEmpty()) {
+			tickGreyfinWisps(level, now);
 		}
 		if (now % GORE_CHECK_EVERY == 0 && !TRACKED_GORE.isEmpty()) {
 			tickGore(level, now);
@@ -515,11 +619,71 @@ public final class BloodScent {
 			}
 			w.pos = w.pos.add(delta.normalize().scale(WISP_SPEED));
 			long age = now - w.born;
+			emitWispParticles(level, w.pos, age);
+		}
+	}
+
+	private static void emitWispParticles(ServerLevel level, Vec3 pos, long age) {
+		boolean blood = age % 2 == 0;
+		boolean bubble = age % 4 == 0;
+		if (!blood && !bubble) {
+			return;
+		}
+		if (blood) {
+			level.sendParticles(PowersCompat.blood(BLOOD_COLOR, 1.1F), pos.x, pos.y, pos.z, 1, 0.05, 0.05, 0.05, 0.0);
+		}
+		if (bubble) {
+			level.sendParticles(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, 1, 0.06, 0.06, 0.06, 0.01);
+		}
+		// Greyfins see wisps beyond vanilla's 32-block particle cutoff, out to GREYFIN_SENSE_RANGE (64 blocks)
+		double minDistSqr = RANGE * RANGE;
+		double maxDistSqr = GREYFIN_SENSE_RANGE * GREYFIN_SENSE_RANGE;
+		for (ServerPlayer player : level.players()) {
+			if (!player.isAlive() || player.isSpectator() || !isGreyfin(player)) {
+				continue;
+			}
+			double d2 = player.position().distanceToSqr(pos);
+			if (d2 > minDistSqr && d2 <= maxDistSqr) {
+				if (blood) {
+					level.sendParticles(player, PowersCompat.blood(BLOOD_COLOR, 1.4F), true, false, pos.x, pos.y, pos.z, 1, 0.05, 0.05, 0.05, 0.0);
+				}
+				if (bubble) {
+					level.sendParticles(player, ParticleTypes.BUBBLE, true, false, pos.x, pos.y, pos.z, 1, 0.06, 0.06, 0.06, 0.01);
+				}
+			}
+		}
+	}
+
+	private static void tickGreyfinWisps(ServerLevel level, long now) {
+		double maxDistSqr = (GREYFIN_SENSE_RANGE + 16.0) * (GREYFIN_SENSE_RANGE + 16.0);
+		for (Iterator<GreyfinWisp> it = GREYFIN_WISPS.iterator(); it.hasNext(); ) {
+			GreyfinWisp w = it.next();
+			if (w.level != level) {
+				continue;
+			}
+			if (now - w.born > WISP_LIFE) {
+				it.remove();
+				continue;
+			}
+			Entity target = level.getEntity(w.viewer);
+			if (!(target instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator() || !player.isInWater() || !isGreyfin(player)) {
+				it.remove();
+				continue;
+			}
+			Vec3 dest = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+			Vec3 delta = dest.subtract(w.pos);
+			double distSqr = delta.lengthSqr();
+			if (distSqr > maxDistSqr || distSqr <= ARRIVE_DIST * ARRIVE_DIST) {
+				it.remove();
+				continue;
+			}
+			w.pos = w.pos.add(delta.normalize().scale(WISP_SPEED * 1.3));
+			long age = now - w.born;
 			if (age % 2 == 0) {
-				level.sendParticles(PowersCompat.blood(BLOOD_COLOR, 1.1F), w.pos.x, w.pos.y, w.pos.z, 1, 0.05, 0.05, 0.05, 0.0);
+				level.sendParticles(player, PowersCompat.blood(BLOOD_COLOR, 1.3F), true, false, w.pos.x, w.pos.y, w.pos.z, 1, 0.05, 0.05, 0.05, 0.0);
 			}
 			if (age % 4 == 0) {
-				level.sendParticles(ParticleTypes.BUBBLE, w.pos.x, w.pos.y, w.pos.z, 1, 0.06, 0.06, 0.06, 0.01);
+				level.sendParticles(player, ParticleTypes.BUBBLE, true, false, w.pos.x, w.pos.y, w.pos.z, 1, 0.06, 0.06, 0.06, 0.01);
 			}
 		}
 	}
@@ -539,6 +703,9 @@ public final class BloodScent {
 		LivingEntity prey = w.prey == null ? null : level.getEntity(w.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater() ? l : null;
 		if (prey instanceof Player player && SharkWays.friend(shark, player)) {
 			// (a conduit's friend may bleed in peace)
+			return;
+		}
+		if (prey != null && inTidebornPack(prey)) {
 			return;
 		}
 		if (prey != null) {
@@ -570,7 +737,10 @@ public final class BloodScent {
 			if (LAST_SCENT.getOrDefault(entry.getKey(), Long.MIN_VALUE) + GORE_SCENT_COOLDOWN > now) {
 				continue;
 			}
-			if (emitWisp(level, gore.position().add(0.0, 0.15, 0.0), entry.getKey(), gore.position(), Rank.HIGH, true, null, now)) {
+			Vec3 goreOrigin = gore.position().add(0.0, 0.15, 0.0);
+			boolean sent = emitWisp(level, goreOrigin, entry.getKey(), gore.position(), Rank.HIGH, true, null, now);
+			sent |= emitGreyfinWisps(level, goreOrigin, null, now);
+			if (sent) {
 				LAST_SCENT.put(entry.getKey(), now);
 			}
 		}
@@ -608,7 +778,7 @@ public final class BloodScent {
 			}
 			Entity prey = level.getEntity(retreat.prey);
 			if (prey instanceof LivingEntity living && living.isAlive() && living.isInWater()
-				&& shark.distanceToSqr(living) <= RANGE * RANGE) {
+				&& !inTidebornPack(living) && shark.distanceToSqr(living) <= RANGE * RANGE) {
 				shark.setTarget(living);
 			}
 		}
@@ -650,10 +820,10 @@ public final class BloodScent {
 				}
 			} else {
 				Entity prey = hunt.prey == null ? null : level.getEntity(hunt.prey);
-				if (!(prey instanceof LivingEntity living) || !living.isAlive() || !living.isInWater()
+				if (!(prey instanceof LivingEntity living) || !living.isAlive() || !living.isInWater() || inTidebornPack(living)
 					|| now - hunt.started > HUNT_GIVE_UP || shark.distanceToSqr(living) > (RANGE * 1.5) * (RANGE * 1.5)) {
 					if (shark.getTarget() == prey) {
-						shark.setTarget(null);
+						letGo(shark);
 					}
 					it.remove();
 					continue;
