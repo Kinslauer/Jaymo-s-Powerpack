@@ -45,6 +45,7 @@ public final class CryoStillwinterTests {
 		check(helper, !CryoPower.INSTANCE.ultimateHeld(player), "one who has it charges it, not the Blizzard");
 		check(helper, CryoStillwinter.key(player, true) && CryoStillwinter.key(player, false), "and it answers the key");
 		check(helper, !CryoStillwinter.busy(player), "but a tap doesn't bring it out");
+		CryoBlizzard.end(player, false);
 		player.setShiftKeyDown(false);
 		check(helper, CryoPower.INSTANCE.ultimateHeld(player), "plain C is the Blizzard's again");
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new Vec3(1.5, 2.0, 1.5), EntitySpawnReason.MOB_SUMMONED);

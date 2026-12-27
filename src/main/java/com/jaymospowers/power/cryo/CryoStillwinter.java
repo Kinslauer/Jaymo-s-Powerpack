@@ -153,7 +153,7 @@ public final class CryoStillwinter {
 		return false;
 	}
 
-	/** Sneak + C held brings it; C while it stands is the Long Cut. */
+	/** Sneak + C held brings it (a tap is still the Blizzard); C while it stands is the Long Cut. */
 	static boolean key(ServerPlayer player, boolean down) {
 		if (busy(player)) {
 			if (down) {
@@ -161,7 +161,7 @@ public final class CryoStillwinter {
 			}
 			return true;
 		}
-		return GodTier.key(player, down, MOVE, null);
+		return GodTier.key(player, down, MOVE, () -> CryoBlizzard.start(player));
 	}
 
 	private static void open(ServerPlayer player, Vec3 at, boolean first) {

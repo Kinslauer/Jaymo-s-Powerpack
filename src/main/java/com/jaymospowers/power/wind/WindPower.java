@@ -266,6 +266,7 @@ public final class WindPower implements Power {
 		WindCyclone.stop(player);
 		WindJet.stop(player);
 		WindSpiralDive.stop(player);
+		WindWholeSky.lost(player);
 	}
 
 	@Override
@@ -273,6 +274,7 @@ public final class WindPower implements Power {
 		WindCyclone.stop(player);
 		WindJet.stop(player);
 		WindSpiralDive.stop(player);
+		WindWholeSky.lost(player);
 		player.removeTag(KINGDOMS_TAG);
 		forgetLance(player);
 		WindMoves.clear(player);
@@ -317,12 +319,19 @@ public final class WindPower implements Power {
 	/** The Lance, the Dome and the Thunder Dive are each one press: they can be held charged and loosed on release (UltimateHold). */
 	@Override
 	public boolean ultimateHeld(Player player) {
-		return true;
+		// (the Whole Sky has its own charge, on Sneak + C)
+		return !(player instanceof ServerPlayer holder) || !com.jaymospowers.core.GodTier.takes(holder, WindWholeSky.MOVE);
 	}
 
 	/** Cyclone Lance (C, ascended only): an instant spear of wind along the look direction. In the Thunderhead, mid-air and looking down, it is the {@link WindThunderDive} instead. */
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		if (!WindWholeSky.key(player, down, () -> this.ultimate(player, true))) {
+			this.ultimate(player, down);
+		}
+	}
+
+	private void ultimate(ServerPlayer player, boolean down) {
 		// (Awakening pick) the Airless Dome: C before the Tempest, sprint + C after
 		if (down && player.isAlive() && (!Fate.isAscended(player) || player.isSprinting()) && AirlessDome.unlocked(player)) {
 			AirlessDome.cast(player, AIRLESS_COLOUR);
@@ -577,6 +586,7 @@ public final class WindPower implements Power {
 		ServerLevel level = player.level();
 		blowShieldAway(player, level);
 		WindJet.tick(player);
+		WindWholeSky.tick(player);
 		WindBolts.tick(player);
 		StormNet.tick(player);
 		boolean statusDirty = !s.synced;

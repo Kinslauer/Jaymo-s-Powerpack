@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * Dug only with {@code mobGriefing} on, never on a kingdom's or settlement's land, and only where the meteor's caller may
  * break blocks (spawn protection, claim mods; checked while they're online).
  */
-final class GravityMeteorCrater {
+public final class GravityMeteorCrater {
 	// ---- tuning ----
 	/** The bowl's radius (blocks) for a tap and for a full charge, and its depth as a share of the radius. */
 	static final double RADIUS_MIN = 5.0, RADIUS_MAX = 24.0, DEPTH_SHARE = 0.35;
@@ -87,8 +87,8 @@ final class GravityMeteorCrater {
 		dig(level, owner, at, Mth.lerp(charge, RADIUS_MIN, RADIUS_MAX), Math.round(Mth.lerp(charge, FIRES_MIN, FIRES_MAX)), false);
 	}
 
-	/** A crater {@code radius} blocks across its half, with this many fires in it; {@code oresStay}: it leaves ores standing (the Dying Star's). */
-	static void dig(ServerLevel level, @Nullable ServerPlayer owner, Vec3 at, double radius, int fires, boolean oresStay) {
+	/** A crater {@code radius} blocks across its half, with this many fires in it; {@code oresStay}: it leaves ores standing (the Dying Star's, the Whole Sky's). */
+	public static void dig(ServerLevel level, @Nullable ServerPlayer owner, Vec3 at, double radius, int fires, boolean oresStay) {
 		BlockPos centre = BlockPos.containing(at);
 		if (!level.getGameRules().get(GameRules.MOB_GRIEFING) || owner != null && !owner.mayBuild()
 			|| com.jaymospowers.power.zfighter.ZFighterKingdoms.protectedLand(level, centre, SETTLEMENT_RADIUS + radius)) {
