@@ -31713,3 +31713,16 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - **No doubled words:** while you're in the talk menu, what they say (and what you say) shows on screen only. No bubble stands over either head until you leave; then the last thing they said stays over theirs for a few seconds. Illagers' talk screen does the same. A hail, which has no words on screen, keeps its bubbles.
 - **Layout:** the name and words are low on the left (three rows at a time), the replies low on the right with no panel behind them, in pale shadowed words on every look. On a screen too narrow for both side by side, the replies sit just over the words.
 - Not tested in play.
+
+## 0.26.68 (2026-12-27): The world's ending gives way to the joined land (#4326)
+
+- The three days that follow a falling world striking the Overworld now end with the lands joining (Jaymo's Powers). The Last Bell's ending and the
+  Super Blood Moon's still pass as they did, and an operator's stop still only stops it.
+- Built; not played.
+
+## 0.26.69 (2026-12-27): Townsfolk on the joined land (#4326)
+
+- Once the lands have joined, ask townsfolk what they make of the sky and they talk about that: where they were, what they miss, whether they go
+  across, the new neighbours, who to stay clear of, and whether they'd have it all put back. Everybody remembers how it was.
+- Each has one thing to say to you about it unasked, by what sort of person they are.
+- Built; not played.

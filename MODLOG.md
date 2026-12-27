@@ -20610,3 +20610,15 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 ## 0.39.73 (2026-12-27): The title card shows a name during a talk (#4327)
 
 - The title card waits while the HUD is hidden, as before, except for someone's name as they give it (Kingdoms' name cards): that shows in the talk, a little higher, clear of their face.
+
+## 0.39.74 (2026-12-27): A lost Overworld leaves the joined land (#4326)
+
+- When a falling world strikes the Overworld and its three days are over, the lands join: everyone there is thrown out into the dark, watches it, and
+  wakes on it. The Nether, the Aether, the world that fell (the Wroth itself, if it was that) and every world lost before go into it.
+- It happens once. What anybody built or lived in comes through where it stood.
+- Built; not played.
+
+## 0.39.75 (2026-12-27): Word of the joined land (#4326)
+
+- Jaymo's Kingdoms can now ask whether the lands have joined, for what townsfolk say.
+- Built; not played.
