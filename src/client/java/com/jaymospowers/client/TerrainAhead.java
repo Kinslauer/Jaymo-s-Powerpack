@@ -1,5 +1,8 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.client.hud.HudBars;
+import com.jaymospowers.core.HudBar;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -19,6 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * Land that hasn't arrived at all is never entered: they wait at its edge. The server takes no moves onto it either
  * ({@code LandUnder}), so going on would only throw them back.
  * Only horizontal speed is held back (chunks are whole columns); momentum is kept, so flight resumes at full speed.
+ * While they're held back, a thin bar under the crosshair (HudBars' hold) fills as the land ahead of them comes in, so a
+ * wait reads as a wait and not as lag (Andy's fast flight picks, 2026-12-27).
  * Applied from {@code TerrainAheadMixin}.
  */
 public final class TerrainAhead {
@@ -33,7 +38,58 @@ public final class TerrainAhead {
 	/** blocks round the player that have to have arrived too (as the server's own check, LandUnder) */
 	static final double MARGIN = 1;
 
+	/** held to less than this share of the speed they asked for counts as held back */
+	static final double HELD_SHARE = 0.9;
+	/** held this many ticks before the bar shows, so a hitch of a moment doesn't flash it */
+	static final int SHOW_AFTER = 6;
+	/** moving freely this many ticks before the bar's wait starts over: land comes in by fits and starts */
+	static final int FORGET_AFTER = 10;
+	/** the bar looks at least this many blocks ahead, however slow they were going */
+	static final double BAR_REACH = 64;
+	private static final String BAR = "terrain_ahead";
+
+	/** how much of the land ahead is ready, when this tick's move was held back; else below 0 */
+	private static float share = -1;
+	private static int heldTicks, freeTicks;
+
 	private TerrainAhead() {
+	}
+
+	public static void init() {
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> tick());
+	}
+
+	/** shows the bar while the moves are held back; it goes by itself a moment after the last time it's shown */
+	private static void tick() {
+		if (share < 0) {
+			if (++freeTicks >= FORGET_AFTER) {
+				heldTicks = 0;
+			}
+			return;
+		}
+		freeTicks = 0;
+		if (++heldTicks >= SHOW_AFTER) {
+			HudBars.show(BAR, HudBar.style(HudBar.HOLD, HudBar.GREY, 0, false), share, null, null);
+		}
+		share = -1;
+	}
+
+	/** how much of the land ahead along {@code dx, dz} is ready: the way they're going, and a chunk to each side of it */
+	private static float share(Minecraft mc, ClientLevel level, Entity entity, double dx, double dz, int y, double reach) {
+		int in = 0;
+		int all = 0;
+		for (double d = 16; d <= reach; d += 16) {
+			for (int side = -16; side <= 16; side += 16) {
+				double x = entity.getX() + dx * d - dz * side;
+				double z = entity.getZ() + dz * d + dx * side;
+				all++;
+				// (only what they're looking along is sure to be drawn soon; land to the sides counts once it's here)
+				if (side == 0 ? ready(mc, level, x, y, z) : arrived(level, Mth.floor(x) >> 4, Mth.floor(z) >> 4)) {
+					in++;
+				}
+			}
+		}
+		return all == 0 ? 0 : (float) in / all;
 	}
 
 	/** {@code delta} cut down to what the terrain ahead allows; {@code entity}'s own momentum is left as it was */
@@ -50,19 +106,22 @@ public final class TerrainAhead {
 		if (level == null || speed < 1.0E-4 || mc.player.isSpectator()) {
 			return delta;
 		}
+		// no further than the chunks the server will send (its view distance) or the client keeps (its render distance)
+		double loaded = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
+		double dx = delta.x / speed;
+		double dz = delta.z / speed;
+		int y = Mth.clamp(Mth.floor(entity.getY()), level.getMinY(), level.getMaxY());
 		AABB box = entity.getBoundingBox();
 		if (!arrived(level, box.expandTowards(delta.x, 0, delta.z)) && arrived(level, box)) {
+			if (mc.levelRenderer != null) {
+				share = share(mc, level, entity, dx, dz, y, Math.min(BAR_REACH, loaded));
+			}
 			return new Vec3(0, delta.y, 0);
 		}
 		if (speed <= FREE_SPEED || mc.levelRenderer == null) {
 			return delta;
 		}
-		// no further than the chunks the server will send (its view distance) or the client keeps (its render distance)
-		double loaded = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
 		double reach = Math.min(speed * LEAD_TICKS, loaded);
-		double dx = delta.x / speed;
-		double dz = delta.z / speed;
-		int y = Mth.clamp(Mth.floor(entity.getY()), level.getMinY(), level.getMaxY());
 		double ready = reach;
 		for (double d = 0; d <= reach; d += STEP) {
 			if (!ready(mc, level, entity.getX() + dx * d, y, entity.getZ() + dz * d)) {
@@ -75,6 +134,9 @@ public final class TerrainAhead {
 			return delta;
 		}
 		double scale = allowed / speed;
+		if (scale < HELD_SHARE) {
+			share = share(mc, level, entity, dx, dz, y, Math.min(Math.max(BAR_REACH, reach), loaded));
+		}
 		return new Vec3(delta.x * scale, delta.y, delta.z * scale);
 	}
 
