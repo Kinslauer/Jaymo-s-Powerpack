@@ -45,8 +45,6 @@ public final class HeritagePhysiology {
 	static final double ENDBORN_BLOCK_REACH = 1.0, ENDBORN_ENTITY_REACH = 0.75;
 	/** How far a Feline Beastfolk keeps creepers at bay (blocks), and how fast they shy back. */
 	static final double FELINE_CREEPER_RANGE = 8.0, FELINE_SHY_SPEED = 0.22;
-	/** The time of day (ticks) after which waking isn't waking to a morning. */
-	static final long DAY_ENDS = 12000L;
 	/** Minimum altitude for an Avian Beastfolk's high-roost morning tailwind. */
 	static final int AVIAN_ROOST_Y = 86;
 	/** Duration (ticks) of the Avian morning tailwind, Elven trance mend, and Sylvan meat queasiness. */
@@ -380,8 +378,7 @@ public final class HeritagePhysiology {
 			return;
 		}
 		ServerLevel level = player.level();
-		// (by the clock: the level's own brightness is still the night's when a whole night's sleep wakes everyone)
-		boolean day = Royals.timeOfDay(level) < DAY_ENDS;
+		boolean day = FloorSleep.morning(level);
 		boolean rested = player.isSleepingLongEnough();
 		boolean restedDay = rested && BedRest.resting(player) && day;
 		boolean sleptNight = rested && !BedRest.resting(player) && day;

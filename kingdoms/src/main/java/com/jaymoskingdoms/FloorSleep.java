@@ -76,6 +76,8 @@ public final class FloorSleep {
 	static final int WAKE_MEMORY = 200;
 	/** How long (ticks) between looks for a fire while asleep. */
 	static final int FIRE_LOOK = 20;
+	/** The time of day (ticks) from which the clock no longer says day ({@link #morning}). */
+	static final long DAY_ENDS = 12000L;
 	/** Waking groggy: this long (ticks), this slow. */
 	static final int GROGGY_TICKS = 20 * 60;
 	static final double GROGGY_SLOW = -0.15;
@@ -295,13 +297,22 @@ public final class FloorSleep {
 		return true;
 	}
 
+	/**
+	 * Whether waking now is waking to the day: it's light out, or the clock says day. When a night's sleep wakes everyone the
+	 * clock has moved on to morning, but the level still reads as dark until later that tick; at first light it's the other way
+	 * round, light with the clock still on the old day.
+	 */
+	static boolean morning(ServerLevel level) {
+		return !level.isDarkOutside() || Royals.timeOfDay(level) < DAY_ENDS;
+	}
+
 	/** Someone got up: off the floor, and a night away from a fire leaves them groggy. */
 	private static void getUp(LivingEntity entity, BlockPos pos) {
 		if (!(entity instanceof ServerPlayer player) || !player.hasAttached(FLOOR)) {
 			return;
 		}
 		ServerLevel level = player.level();
-		boolean night = player.isSleepingLongEnough() && !BedRest.resting(player) && !level.isDarkOutside();
+		boolean night = player.isSleepingLongEnough() && !BedRest.resting(player) && morning(level);
 		float strength = fireNear(player) ? BY_FIRE : AWAY;
 		boolean clears = strength > 0.0F && player.getAttachedOrElse(BANKED, 0) >= 1;
 		WOKE.put(player.getUUID(), new Woke(strength, clears, level.getGameTime()));

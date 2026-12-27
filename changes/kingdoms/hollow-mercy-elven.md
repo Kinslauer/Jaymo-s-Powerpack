@@ -16,4 +16,5 @@
 - **Chests hold water and medicine.** Any chest, from any mod, can hold clean water, a filled leather or iron waterskin, a clay jug, a bladder flask, a water filter, bandages, splints, salves and the like. Homes and camps hold more, desert chests hold more water, and the bonus chest always has both.
 - Villagers and other people now raise their arm to eat or drink.
 - Fixes to the new heritage habits: Elven and Avian morning bonuses come after a full night in a bed; a Nightborn's rest by day mends once every half day, after a proper rest; a Verdant is fed by Kitchen's clean water, waterskins and bowls; diets count other mods' tagged foods; ridge sentinels start with a bow for their arrows.
+- Two nights on the floor by a fire do what one night in a bed does again. A night only counted if you woke by yourself at first light, not when everyone's sleep brought the morning (`FloorSleep.morning`). Sleeping away from a fire now leaves you groggy then too.
 - Classes: `PackWater`, `SurvivalLoot`, `DrinkArmMixin`; tests in `PackWaterTests`. The arm's pose and how often people drink haven't been seen in game.
