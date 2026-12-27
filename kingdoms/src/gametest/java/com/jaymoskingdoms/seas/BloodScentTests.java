@@ -1,5 +1,10 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.Folk;
+import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.HeritageVariants;
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.mixin.TargetGoalAccessor;
 import com.jaymoskingdoms.seas.BloodScent.Rank;
@@ -10,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -245,6 +251,68 @@ public final class BloodScentTests {
 		targets.getAvailableGoals().forEach(g -> left.add(((TargetGoalAccessor) g.getGoal()).jaymoskingdoms$targetType()));
 		check(helper, left.equals(List.of(Cod.class)), "only its fishing should be left, not " + left);
 		mob.discard();
+		helper.succeed();
+	}
+
+	private static Folk tideborn(GameTestHelper helper, BlockPos at) {
+		Folk folk = helper.spawn(JaymosKingdoms.FOLK, Vec3.atBottomCenterOf(at), EntitySpawnReason.MOB_SUMMONED);
+		folk.setNoAi(true);
+		folk.setNoGravity(true);
+		VillagerHeritage.born(folk, Heritage.Kind.TIDEBORN, null);
+		return folk;
+	}
+
+	/** Step 5: a lone Tideborn is hunted when wounded in water, but once three swim together the shark leaves them alone. */
+	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_tideborn")
+	public void aLoneTidebornIsHuntedButThreeAreLeftAlone(final GameTestHelper helper) {
+		tank(helper);
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Folk lone = tideborn(helper, new BlockPos(5, 2, 5));
+		Cow by = cow(helper, new BlockPos(5, 2, 2));
+
+		helper.runAfterDelay(10, () -> {
+			check(helper, lone.isAlive() && lone.isInWater(), "lone Tideborn is alive in water");
+			check(helper, BloodScent.isTideborn(lone), "folk is Tideborn");
+			check(helper, !BloodScent.inTidebornPack(lone), "one Tideborn is not a pack");
+			check(helper, BloodScent.rankOf(lone) == Rank.MID, "lone Tideborn is MID prey");
+			check(helper, lone.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(by), 1.0F), "blow lands on lone Tideborn");
+		});
+		// Wait for the wisp to arrive and the shark to hunt the lone Tideborn, then bring in two more Tideborn
+		helper.runAfterDelay(60, () -> {
+			check(helper, BloodScent.hunting(shark, lone), "a lone bleeding Tideborn should be hunted");
+			Folk mate1 = tideborn(helper, new BlockPos(4, 2, 5));
+			Folk mate2 = tideborn(helper, new BlockPos(5, 2, 4));
+			helper.runAfterDelay(5, () -> {
+				check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack");
+				check(helper, BloodScent.rankOf(lone) == Rank.NONE, "a Tideborn pack of three is left alone");
+				check(helper, BloodScent.inTidebornPack(mate1) && BloodScent.inTidebornPack(mate2), "packmates are safe too");
+			});
+		});
+		helper.runAfterDelay(85, () -> helper.succeedWhen(() -> check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null,
+			"shark should back off once three Tideborn are together")));
+	}
+
+	/** Step 5: Greyfins see blood scent from 64 blocks instead of 32. */
+	@GameTest
+	public void greyfinSeesScentFromFurtherOff(final GameTestHelper helper) {
+		Folk plain = tideborn(helper, new BlockPos(1, 2, 1));
+		HeritageVariants.set(plain, null);
+		Folk greyfin = tideborn(helper, new BlockPos(1, 2, 1));
+		HeritageVariants.set(greyfin, HeritageVariants.Variant.GREYFIN);
+
+		check(helper, !BloodScent.isGreyfin(plain), "plain Tideborn is not Greyfin");
+		check(helper, BloodScent.isGreyfin(greyfin), "Greyfin variant detected");
+		check(helper, BloodScent.scentSightRange(plain) == BloodScent.RANGE, "plain sight range is 32");
+		check(helper, BloodScent.scentSightRange(greyfin) == BloodScent.GREYFIN_SENSE_RANGE, "Greyfin sight range is 64");
+
+		Vec3 far = plain.position().add(48.0, 0.0, 0.0);
+		Vec3 tooFar = plain.position().add(70.0, 0.0, 0.0);
+		check(helper, !BloodScent.seesScentAt(plain, far), "non-Greyfin cannot see scent at 48 blocks");
+		check(helper, BloodScent.seesScentAt(greyfin, far), "Greyfin sees scent at 48 blocks");
+		check(helper, !BloodScent.seesScentAt(greyfin, tooFar), "Greyfin does not see scent past 64 blocks");
+
+		plain.discard();
+		greyfin.discard();
 		helper.succeed();
 	}
 }
