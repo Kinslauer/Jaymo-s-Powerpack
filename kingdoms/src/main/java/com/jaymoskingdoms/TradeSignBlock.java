@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public final class TradeSignBlock extends Block {
 	/** The marks, one for each trade. */
 	public enum Mark implements StringRepresentable {
-		ANVIL, CHISEL, LOAF, MUG, NEEDLE, SCALES, CLEAVER, FISH, HORSESHOE, BOW, SWORD;
+		ANVIL, CHISEL, LOAF, MUG, NEEDLE, SCALES, CLEAVER, FISH, HORSESHOE, BOW, SWORD, SACK, SHEARS, MORTAR, SHIELD, COINS, BOOK, RING;
 
 		@Override
 		public String getSerializedName() {

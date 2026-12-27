@@ -36,6 +36,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.PinkCastle.offers((Villager)(Object)this, player);
 		// what the dark spires' mages and alchemists make, a little cheaper than elsewhere
 		com.jaymoskingdoms.FarTowns.offers((Villager)(Object)this, player);
+		// what a jeweller or a pawnbroker gives for what you carry
+		com.jaymoskingdoms.Storefronts.offers((Villager)(Object)this, player);
 		// (0.7.519) and a trade charter partner's people pay less
 		com.jaymoskingdoms.Treaties.prices((Villager)(Object)this, player);
 		// (0.7.523) and how they feel about you: fond ones charge less, sour ones more
