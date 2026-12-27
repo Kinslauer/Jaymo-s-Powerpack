@@ -31,12 +31,14 @@ public final class LandUnderTests {
 		check(helper, LandUnder.mayMove(player, here, x, z, x + 0.5, z), "and they may move on it");
 		check(helper, !there(level, FAR, FAR), "nothing is made far away to begin with");
 		check(helper, !LandUnder.mayMove(player, here, x, z, FAR, FAR), "a move onto land that isn't made isn't taken");
-		final int ticks = player.tickCount;
+		// (a burning player's fire burns down by one each tick of their own)
+		player.setRemainingFireTicks(110);
 		player.doTick();
-		check(helper, player.tickCount == ticks + 1, "a player on made land ticks: %s", player.tickCount - ticks);
+		check(helper, player.getRemainingFireTicks() < 110, "a player on made land ticks: %s", player.getRemainingFireTicks());
+		player.setRemainingFireTicks(110);
 		player.snapTo(FAR, y, FAR);
 		player.doTick();
-		check(helper, player.tickCount == ticks + 1, "over land that isn't made they wait for it: %s", player.tickCount - ticks);
+		check(helper, player.getRemainingFireTicks() == 110, "over land that isn't made they wait for it: %s", player.getRemainingFireTicks());
 		check(helper, !there(level, FAR, FAR), "and the server didn't stop to make it");
 		player.snapTo(x, y, z);
 		player.discard();
