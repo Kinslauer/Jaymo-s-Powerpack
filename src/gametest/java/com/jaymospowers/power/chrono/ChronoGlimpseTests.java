@@ -29,7 +29,8 @@ public final class ChronoGlimpseTests {
 		helper.setBlock(new BlockPos(x, y, 2), block);
 	}
 
-	@GameTest
+	/** Under open sky: a test gets a barrier roof otherwise, and the window would take it for a room. */
+	@GameTest(skyAccess = true)
 	public void theWindowShowsTreesAndWallsInTheOpen(GameTestHelper helper) {
 		for (int x = 1; x <= 4; x++) {
 			put(helper, Blocks.STONE, x, 1);
