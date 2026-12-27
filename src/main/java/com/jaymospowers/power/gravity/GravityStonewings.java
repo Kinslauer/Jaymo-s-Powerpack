@@ -1,7 +1,6 @@
 package com.jaymospowers.power.gravity;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.Downed;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.GodTier;
 import com.jaymospowers.core.Mastery;
@@ -9,6 +8,7 @@ import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.Training;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.heritage.HeritageMoves;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
