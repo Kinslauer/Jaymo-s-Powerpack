@@ -89,6 +89,15 @@ public final class Stacked {
 		return dimensionAt != null;
 	}
 
+	/** The Wroth: our Overworld's double, stacked with realms of its own over and under it as ours is ({@code WrothStack}). */
+	private static final ResourceKey<Level> WROTH = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "wroth"));
+
+	/** Whether {@code level} is one that may be a stack: the Overworld or the Wroth. Its own land is the band named as it is. */
+	private static boolean mayStack(Level level) {
+		return level.dimension() == Level.OVERWORLD || level.dimension() == WROTH;
+	}
+
 	/** The realm at height y of this level: the band's own dimension in a stacked world, else the level's (client or server). */
 	@SuppressWarnings("unchecked")
 	public static ResourceKey<Level> realm(Level level, double y) {
@@ -122,11 +131,16 @@ public final class Stacked {
 
 	/** The band of the stacked Overworld that holds this realm, or null (no stack, or the realm isn't in it). */
 	private static Object band(MinecraftServer server, ResourceKey<Level> realm) {
-		if (!api() || server == null) {
+		return server == null ? null : band(server.overworld(), realm);
+	}
+
+	/** The band of {@code level}'s own stack that holds this realm, or null (no stack, or the realm isn't in it). */
+	private static Object band(ServerLevel level, ResourceKey<Level> realm) {
+		if (!api() || level == null) {
 			return null;
 		}
 		try {
-			Optional<?> stack = (Optional<?>) stacksOf.invoke(null, server.overworld());
+			Optional<?> stack = (Optional<?>) stacksOf.invoke(null, level);
 			return stack.isPresent() ? bandOf.invoke(stack.get(), realm) : null;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
@@ -238,18 +252,18 @@ public final class Stacked {
 	}
 
 	/**
-	 * The Overworld's ground in {@code level}. A stacked level's own generator answers "how high is the ground here" with
+	 * The Overworld's ground in {@code level} (in the Wroth, the Wroth's own). A stacked level's own generator answers "how high is the ground here" with
 	 * the top band that has any, which over the Overworld is the Cloud Sea's overcast or an Aether island: a town raised
 	 * from that answer is built in the clouds. So in a stacked world this is the Overworld band's own generator, read in its
 	 * own heights (add {@code shift} to place anything in the level); anywhere else the level's own, shift 0.
 	 */
 	public static Ground overworldGround(ServerLevel level) {
-		return ground(level, Level.OVERWORLD);
+		return ground(level, level.dimension());
 	}
 
 	/** {@link #overworldGround}, for any realm's band (the Nether's, the Aether's); a level with no stack gives its own. */
 	public static Ground ground(ServerLevel level, ResourceKey<Level> realm) {
-		Object band = level.dimension() == Level.OVERWORLD ? band(level.getServer(), realm) : null;
+		Object band = mayStack(level) ? band(level, realm) : null;
 		if (band != null) {
 			try {
 				return new Ground((ChunkGenerator) bandGenerator.invoke(band), (RandomState) bandRandomState.invoke(band),
@@ -266,16 +280,16 @@ public final class Stacked {
 	private static final Map<ServerLevel, Optional<Ground>> BANDS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	/**
-	 * The Overworld band's ground when {@code level} is a stacked Overworld, else null (an ordinary world, or any other
-	 * level). Kept per level: other mods' worldgen code (Moog's Paths, mixin/moogspaths) asks for it many times a chunk,
+	 * The Overworld band's ground when {@code level} is a stacked Overworld (the Wroth's own when it's the stacked Wroth), else
+	 * null (an ordinary world, or any other level). Kept per level: other mods' worldgen code (Moog's Paths, mixin/moogspaths) asks for it many times a chunk,
 	 * from worker threads too.
 	 */
 	public static @Nullable Ground overworldBand(ServerLevel level) {
 		Optional<Ground> kept = BANDS.get(level);
 		if (kept == null) {
-			boolean stacked = level.dimension() == Level.OVERWORLD && band(level.getServer(), Level.OVERWORLD) != null;
+			boolean stacked = mayStack(level) && band(level, level.dimension()) != null;
 			kept = stacked ? Optional.of(overworldGround(level)) : Optional.empty();
-			if (stacked) {
+			if (stacked && level.dimension() == Level.OVERWORLD) {
 				overworldTop = maxY(level.getServer(), Level.OVERWORLD);
 			}
 			if (stacked || !LOADED || level.getServer().isReady()) {
@@ -307,13 +321,13 @@ public final class Stacked {
 
 	/** Works {@link #overworldTop()} out from {@code level}'s own bands (a player's game, which has no stack of its own to ask). */
 	public static void readTop(Level level) {
-		if (!LOADED || level.dimension() != Level.OVERWORLD) {
+		if (!LOADED || !mayStack(level)) {
 			return;
 		}
 		int top = Integer.MAX_VALUE;
 		boolean found = false;
 		for (int y = level.getMinY(); y <= level.getMaxY(); y++) {
-			boolean here = realm(level, y) == Level.OVERWORLD;
+			boolean here = realm(level, y) == level.dimension();
 			if (found && !here) {
 				top = y - 1;
 				break;
@@ -348,7 +362,7 @@ public final class Stacked {
 		}
 		try {
 			Object band = spawningBand == null ? null : spawningBand.invoke(null);
-			if (band != null && band != band(level.getServer(), Level.OVERWORLD)) {
+			if (band != null && band != band(level, level.dimension())) {
 				return ((ChunkGenerator) bandGenerator.invoke(band)).getSeaLevel() + read(band, bandShift, 0);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
@@ -364,12 +378,12 @@ public final class Stacked {
 	 * An ordinary world just runs it.
 	 */
 	public static <T> T searchingOverworld(ServerLevel level, java.util.function.Supplier<T> body) {
-		return searching(level, Level.OVERWORLD, body);
+		return searching(level, level.dimension(), body);
 	}
 
 	/** {@link #searchingOverworld}, for any realm's band. */
 	public static <T> T searching(ServerLevel level, ResourceKey<Level> realm, java.util.function.Supplier<T> body) {
-		Object band = level.dimension() == Level.OVERWORLD ? band(level.getServer(), realm) : null;
+		Object band = mayStack(level) ? band(level, realm) : null;
 		ThreadLocal<Object> mark = searching;
 		if (band == null || mark == null) {
 			return body.get();

@@ -1,6 +1,5 @@
 package com.jaymospowers.power.zfighter.mixin;
 
-import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.jaymospowers.power.zfighter.wroth.WrothLand;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -16,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ZFighterWrothDryMixin {
 	@Inject(method = "applyBiomeDecoration", at = @At("HEAD"))
 	private void jaymospowers$dry(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, CallbackInfo ci) {
-		if (level.getLevel().dimension() == Wroth.LEVEL) {
+		if (WrothLand.its(level)) {
 			WrothLand.drain(chunk);
 		}
 	}

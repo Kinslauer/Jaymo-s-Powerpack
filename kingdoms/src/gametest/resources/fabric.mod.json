@@ -67,7 +67,8 @@
 			"com.jaymoskingdoms.OutlawLordTests",
 			"com.jaymoskingdoms.blossomland.PyreKeeperTests",
 			"com.jaymoskingdoms.seas.BloodScentTests",
-			"com.jaymoskingdoms.TimeWalkTests"
+			"com.jaymoskingdoms.TimeWalkTests",
+			"com.jaymoskingdoms.TailorTests"
 		]
 	},
 	"mixins": [

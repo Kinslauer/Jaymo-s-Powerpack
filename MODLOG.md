@@ -20438,3 +20438,63 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - It is a move of the Titan, not an ultimate of its own: no first offer, no wait of a day.
 - Cost: one look for creatures and about 60 blocks looked over a tick, for at most 14 ticks. Code and look are our own.
 - Game test: what stops it. Not played.
+
+## 0.39.60 (2026-12-27): deep space - worlds that hold still, no end to it, breath and burnt clothes (#4311)
+
+- **The worlds in deep space no longer flicker.** Every piece of the sky there (and of the high sky, and of a falling world) was
+  drawn twice in the same place, lit differently each time; now once, facing you. Each world also has a layer of its own, nearest
+  first, so none cuts into another as you see it (`HighSkyClient`, `FallingWorldClient`).
+- **No two worlds touch.** Several passed right through each other on their ways round the sun. They now hang at heights of their
+  own and the Pale Moon keeps closer to home, so there are always at least 60 blocks between any two (`SpaceFlight.HEIGHT`,
+  `Solar.MOON_DISTANCE`; the tides are as they were). A falling world comes in over or under the others (`Incursion`).
+- **Deep space has no end.** The push back at its floor and roof is gone, for flyers and pods, and being far down no longer hurts
+  or loses anything but a stray shot (`DeepSpaceNoFloorMixin`). Sideways it ends only where every Minecraft world does, 30
+  million blocks out.
+- **The Solmeri, and anyone attuned to ki, breathe anywhere**: in deep space, the thin high sky and on the worlds with no air
+  (`SpaceFlight.needsNoAir`). A Z Fighter who isn't attuned still breathes on ki.
+- **Coming down out of space does nothing to the Solmeri.** Their clothes, costume and armour char instead, and at sonic speed
+  in air too: singed, charred, then burnt black after about a hundred seconds of it. It never marks bare skin, netherite doesn't
+  char (`Charred`, `CharTextures`).
+- **Burnt clothes stay burnt till they're mended**, MCA outfits too: a tailor mends them or sells you new ones (Kingdoms), or
+  they're new when you respawn. Only armour washes clean, in water or by scrubbing, not in rain. A costume over your clothes burns
+  in their place, keeps it when it's taken off, and is mended by a tailor or at the Costume Table as tears are
+  (`CostumeDesign.burnt`). You're told as they get singed, charred and burnt black.
+- `/unlockall` says it attunes you to ki, which it always did.
+- Built, game tests pass (`SpaceRoomTests` runs the worlds round for years); not played.
+
+## 0.39.61 (2026-12-27): the wroth stacked - our world's double, all the way up and down (#4312)
+
+- **The Wroth is stacked as our Overworld is**: the high sky, the Aether and the cloud sea over its land and a Nether of its own
+  under it, one world from top to bottom, with the same heights as ours (`WrothStackMixin` gives it the Overworld's stack from
+  One Dimension; its heights are copied to `config/customchunks/jaymospowers_wroth.json` the first time).
+- **Space is as far up there as here**: over the top of its high sky, about 1,370 blocks up instead of just over the clouds
+  (`SpaceFlight.exitY`). You also come back in at the top of it, and champions and pods keep to its heights (`Landing`, `Wayfarers`).
+- **Only its own land is burnt and dry.** The Aether, the clouds and the Nether round it keep their water, grass and air (`WrothLand`).
+- **Its Nether is its own**: a portal lit there, or its obsidian floor dug through, leads to its own Nether, and that Nether's
+  portals lead back to the Wroth, not to our world (`WrothPortalMixin`).
+- **Land of the Wroth already explored stays as it was**, with open sky over it and nothing under it; the realms over and under
+  come with land made from now on.
+- Without One Dimension the Wroth is as it was, but you have to climb 64 blocks over its build height to leave it.
+- New game tests on a server with the realms stacked (`runStackedGametest`, in the PR checks too): the heights, the burning, and
+  old land loading unchanged. Built, all game tests pass; not played.
+
+## 0.39.62 (2026-12-27): stronger guards, and players keep their feet (#4315)
+
+- Andy: "give the solmeri all of that, im trying to increase defense's effectiveness across the board, and I was playing as
+  a max rank solmeri and couldnt not get knocked down. I'd also like player knockdowns to happen 80% less".
+- **Knockdowns** (`fight.Footing`): whatever knocks a player down does so 80% less. A broken guard, a finisher, a violet blow
+  or a power's knock-down, which always did, do 1 time in 5; sweeps, leg blows, throws and wall slams, 1 in 25. Kept on your
+  feet by a knock-down you stumble under half a second; with a broken guard you reel, standing. Might takes off up to half
+  again. Mobs and people go down as before.
+- **Solmeri**: the further up the arm the plates reach, the seldomer they fall: at the shoulder 1 in 20 of what's left (1 in
+  100 for a broken guard). Plates cracked in a fight don't take that away.
+- **Everyone's guard**: a weapon meets blades, claws and arrows from a fifth further off, and bare arms claws and
+  arrows (blades only just: wider, and the low guard kept the head too, so it no longer mattered which you chose); a stance takes half again as much before it
+  breaks, recovers sooner and faster; a block costs a third less stamina; a broken guard is back in 1.5 s (was 2). A guard
+  raised at an explosion or a ki blast takes a fifth of it and strains for it (a shield still does its own).
+- **The Solmeri's guard**, by reach (hands to shoulder): bare forearms cover much more, blocks cost 25% to 65% less stance
+  and stamina, and blasts from the front lose 40% to 75%. Solmeri people have it too.
+- Not changed: violet and fully held blows still go through a held guard. Being thrown out of someone's hands, executions,
+  fainting, and the starts that begin on the ground still put you down.
+- Per tick nothing new: it's all asked when a blow or a blast lands.
+- Game tests: `FootingTests`, and `SolmeriTests.platesToTheShoulderKeepTheirFeet` in Kingdoms. Not played.

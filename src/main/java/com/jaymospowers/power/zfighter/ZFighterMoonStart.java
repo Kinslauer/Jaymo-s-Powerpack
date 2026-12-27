@@ -283,7 +283,7 @@ public final class ZFighterMoonStart {
 		FALLING.add(new Fall(player.getUUID(), pod, start, hit, rest, now));
 		int fallTicks = PRE + FALL + SKID_TICKS + SETTLE;
 		// lying where they were thrown, till the camera comes down to them: then up the heavy way (Kitchen's GetUp)
-		Tripped.knockDown(player, fallTicks + DOWN_TICKS);
+		Tripped.lay(player, fallTicks + DOWN_TICKS);
 		Vec3 you = player.position();
 		Vec3 near = you.add(side.scale(2.5)).add(across.scale(-1.0)).add(0.0, 2.0, 0.0);
 		// (where their eyes will be once they're up: they lie on the ground now)

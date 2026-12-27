@@ -127,7 +127,7 @@ public final class Solmere {
 	/** Its middle in deep space: it holds still against the sun, so its place on the star map never moves. */
 	public static Vec3 centre() {
 		double[] p = Solar.mapPlace(ZFighterSpace.SOLMERE, 0L);
-		return new Vec3(p[0] * Solar.SCALE, SpaceFlight.BASE_Y + DEC * SpaceFlight.RISE_PER_DEGREE, p[1] * Solar.SCALE);
+		return new Vec3(p[0] * Solar.SCALE, SpaceFlight.SOLMERE_HEIGHT, p[1] * Solar.SCALE);
 	}
 
 	public static boolean charted(Player player) {

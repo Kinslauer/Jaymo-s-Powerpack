@@ -104,10 +104,10 @@ public record SkySpringFeature(SpringFeature spring) implements Feature {
 		return true;
 	}
 
-	/** Whether this is the Aether's band of a stacked Overworld (not the Aether as a dimension of its own). */
+	/** Whether this is the Aether's band of a stack (not the Aether as a dimension of its own). */
 	private static boolean stackedAether(WorldGenLevel level) {
 		ServerLevel server = level.getLevel();
-		return server != null && server.dimension() == Level.OVERWORLD && Stacked.joined(server.getServer(), WindAether.AETHER);
+		return server != null && Stacked.holds(server, WindAether.AETHER);
 	}
 
 	/**

@@ -2,6 +2,7 @@ package com.jaymospowers.core.wounds;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.fight.Footing;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import io.netty.buffer.ByteBuf;
 import java.util.Collections;
@@ -56,11 +57,13 @@ public final class Tripped {
 	/** How long it takes to work the cord off and get up once the trip's over (ticks; still stunned meanwhile). */
 	public static final int GET_UP_TICKS = 14;
 	/**
-	 * A sweep puts a player or an NPC on its back only this often (every time before): Andy, "Players are knocked on the
-	 * ground far too easily. lower that chance by 80%", then "npcs can get the same resilience", then "players 1 in 5, npcs 1 in 2". Every sweep is at the legs
-	 * already. Only sweeps: the bolas' bind ({@link #bind}) still always trips.
+	 * A sweep puts an NPC on its back only this often: Andy, "Players are knocked on the ground far too easily. lower that
+	 * chance by 80%", then "npcs can get the same resilience", then "players 1 in 5, npcs 1 in 2". A player's 1 in 5 has since
+	 * come down 80% again ({@link #PLAYER_SWEEP_CHANCE}, then {@code fight.Footing}). Every sweep is at the legs already. Only sweeps: the bolas' bind ({@link #bind}) still always trips.
 	 */
-	public static final float PLAYER_SWEEP_CHANCE = 0.2F, NPC_SWEEP_CHANCE = 0.5F;
+	public static final float NPC_SWEEP_CHANCE = 0.5F;
+	/** Before {@code fight.Footing} takes its share. */
+	public static final float PLAYER_SWEEP_CHANCE = 0.2F;
 	/** Speed and jump lost while tripped (shares), so a shove doesn't send it skating. */
 	public static final double SPEED = -0.9, JUMP = -1.0;
 
@@ -140,14 +143,14 @@ public final class Tripped {
 
 	/**
 	 * A sweep of the legs ({@code ticks} on the ground, kept to {@link #MIN_TICKS}-{@link #MAX_TICKS}): {@code target} goes
-	 * flat on its back, and nothing is broken. Players too ({@link #PLAYER_SWEEP_CHANCE} of the time), and anything built like a person ({@link #NPC_SWEEP_CHANCE} of the
+	 * flat on its back, and nothing is broken. Players too ({@link #PLAYER_SWEEP_CHANCE} of the time, by their footing), and anything built like a person ({@link #NPC_SWEEP_CHANCE} of the
 	 * time. False if it can't be swept (not a person, downed, carried, or down already) or it kept its feet.
 	 */
 	public static boolean sweep(LivingEntity target, int ticks) {
 		if (!sweepable(target) || !(target.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		if (target.getRandom().nextFloat() >= (target instanceof Player ? PLAYER_SWEEP_CHANCE : NPC_SWEEP_CHANCE)) {
+		if (target instanceof Player player ? !Footing.falls(player, PLAYER_SWEEP_CHANCE) : target.getRandom().nextFloat() >= NPC_SWEEP_CHANCE) {
 			// (kept their feet: the caller's fallback, a slow or nothing, has them)
 			return false;
 		}
@@ -156,11 +159,20 @@ public final class Tripped {
 	}
 
 	/**
-	 * Knocked flat on its back for {@code ticks} (kept to {@link #MIN_TICKS}-{@link #MAX_TICKS}), with no roll to keep its
-	 * feet: a charged bash or push that caught its wind-up ({@code combat.Bash}). Players and anything built like a person.
-	 * False if it can't be swept (not a person, downed, carried, or down already).
+	 * Knocked flat on its back for {@code ticks} (kept to {@link #MIN_TICKS}-{@link #MAX_TICKS}): anything built like a person
+	 * always, a player only as often as {@link Footing#falls} says, else they stumble a moment. False if it can't be swept (not
+	 * a person, downed, carried, or down already), or they kept their feet.
 	 */
 	public static boolean knockDown(LivingEntity target, int ticks) {
+		if (target instanceof Player player && sweepable(target) && !Footing.falls(player)) {
+			DarktideStatus.stun(target, Footing.STUMBLE);
+			return false;
+		}
+		return lay(target, ticks);
+	}
+
+	/** {@link #knockDown} with no feet to keep: a scripted fall, an execution's, or one already rolled for. */
+	public static boolean lay(LivingEntity target, int ticks) {
 		if (!sweepable(target) || !(target.level() instanceof ServerLevel level)) {
 			return false;
 		}

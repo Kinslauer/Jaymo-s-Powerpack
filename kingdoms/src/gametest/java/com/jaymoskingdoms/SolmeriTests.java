@@ -178,6 +178,31 @@ public final class SolmeriTests {
 		});
 	}
 
+	/** Powers' knocks hardly ever floor one plated to the shoulder ({@code fight.Footing}), cracked or not, and a raised guard takes most of a blast. */
+	@GameTest
+	public void platesToTheShoulderKeepTheirFeet(final GameTestHelper helper) throws ReflectiveOperationException {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final Method share = Class.forName("com.jaymospowers.fight.Footing").getMethod("share", net.minecraft.world.entity.player.Player.class);
+		player.removeAttached(Gravitas.GRAVITAS);
+		final float anyone = (float) share.invoke(null, player);
+		player.setAttached(Gravitas.GRAVITAS, new Gravitas.Data(0, Gravitas.SHOULDER));
+		final float plated = (float) share.invoke(null, player);
+		check(helper, anyone >= 0.5F && plated > 0.0F && plated <= anyone * 0.051F, "falls left: %s, and %s with plates", anyone, plated);
+		player.setAttached(Gravitas.BROKEN, new Gravitas.Broken(2, Gravitas.day(player)));
+		Gravitas.mend(player);
+		check(helper, (float) share.invoke(null, player) == plated, "cracked plates don't take their footing");
+		// (the same knock as from Kitchen: it asks Powers)
+		final Method floors = Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("floors", net.minecraft.world.entity.player.Player.class, float.class);
+		int fell = 0;
+		for (int i = 0; i < 2000; i++) {
+			fell += (boolean) floors.invoke(null, player, 1.0F) ? 1 : 0;
+		}
+		check(helper, fell < 200, "Kitchen floored them %s times of 2000", fell);
+		player.discard();
+		helper.succeed();
+	}
+
 	/** Every one of them has golden arms, and a hard enough blow knocks a step's plates off till the next day. */
 	@GameTest(maxTicks = 600)
 	public void theirArmsAreGoldAndCrack(final GameTestHelper helper) {

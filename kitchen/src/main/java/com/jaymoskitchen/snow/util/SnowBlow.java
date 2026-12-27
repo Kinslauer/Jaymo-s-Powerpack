@@ -40,7 +40,9 @@ public final class SnowBlow {
 		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
 		double push = Math.min(0.9, 0.2 + size * 0.12);
 		if (target instanceof ServerPlayer player) {
-			LivingRagdolls.knock(player, flat.x * push, 0.25, flat.z * push);
+			if (LivingRagdolls.floors(player, LivingRagdolls.SURE_FLOOR_CHANCE)) {
+				LivingRagdolls.knock(player, flat.x * push, 0.25, flat.z * push);
+			}
 		} else if (target instanceof Mob mob) {
 			MobRagdolls.thrown(mob, flat.x * push, 0.25, flat.z * push);
 		}

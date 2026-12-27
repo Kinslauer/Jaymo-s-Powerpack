@@ -75,7 +75,7 @@ public final class Collisions {
 	public static final float SLAM_PER_SPEED = 10.0F, SLAM_OFFSET = 4.5F, SLAM_DAMAGE_MIN = 1.0F, SLAM_DAMAGE_MAX = 20.0F;
 	/** A slam this hard (damage) knocks a player limp, bounced off the wall this fast... */
 	public static final float SLAM_LIMP = 6.0F;
-	/** ...this often (every time before): Andy, "Players are knocked on the ground far too easily. lower that chance by 80%". */
+	/** ...this often, before {@code fight.Footing} takes its share: Andy, "Players are knocked on the ground far too easily. lower that chance by 80%". */
 	public static final float SLAM_LIMP_CHANCE = 0.2F;
 	public static final double SLAM_BOUNCE = 0.15;
 	/** The stagger after a slam (Slowness II, ticks). */
@@ -227,7 +227,7 @@ public final class Collisions {
 			body.getSoundSource(), Mth.clamp(0.5F + damage * 0.08F, 0.5F, 1.5F), 0.8F);
 		if (body instanceof ServerPlayer player) {
 			Shakes.send(player, Mth.clamp(damage * 0.8F, 1.5F, 8.0F), wall);
-			if (damage >= SLAM_LIMP && player.isAlive() && player.getRandom().nextFloat() < SLAM_LIMP_CHANCE) {
+			if (damage >= SLAM_LIMP && player.isAlive() && com.jaymospowers.fight.Footing.falls(player, SLAM_LIMP_CHANCE)) {
 				KitchenCompat.knockLimp(player, -ux * SLAM_BOUNCE, 0.05, -uz * SLAM_BOUNCE);
 			}
 		}
@@ -302,7 +302,7 @@ public final class Collisions {
 						level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ceiling), top.x, top.y - 0.1, top.z, 5, 0.2, 0.0, 0.2, 0.05);
 					}
 					Shakes.send(player, Mth.clamp(2.0F + damage, 2.0F, 8.0F), top);
-					if (speed >= HEAD_LIMP && player.isAlive()) {
+					if (speed >= HEAD_LIMP && player.isAlive() && com.jaymospowers.fight.Footing.falls(player)) {
 						KitchenCompat.knockLimp(player, 0.0, -0.2, 0.0);
 					}
 				}
@@ -330,7 +330,7 @@ public final class Collisions {
 		level.playSound(null, wall.x, wall.y, wall.z, SoundEvents.HORSE_LAND, SoundSource.NEUTRAL, 1.2F, 0.6F);
 		level.playSound(null, wall.x, wall.y, wall.z, SoundEvents.PLAYER_BIG_FALL, SoundSource.PLAYERS, 1.0F, 0.8F);
 		Shakes.send(rider, 6.0F, wall);
-		if (rider.isAlive()) {
+		if (rider.isAlive() && com.jaymospowers.fight.Footing.falls(rider)) {
 			KitchenCompat.knockLimp(rider, u[0] * speed * THROW_SHARE, THROW_UP, u[1] * speed * THROW_SHARE);
 		}
 	}

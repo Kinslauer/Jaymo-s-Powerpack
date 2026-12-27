@@ -73,9 +73,16 @@ final class Stagger {
 
 	static void fall(LivingEntity body, LivingEntity attacker, boolean heavy) {
 		Swing.cut(body);
-		if (heavy && limp(body, attacker)) {
+		if (body instanceof ServerPlayer player && !Footing.falls(player)) {
+			// (one roll for the whole fall: they reel where they stand)
+			if (FightModules.STAGGER) {
+				DarktideStatus.stun(body, Posture.BREAK_TICKS);
+			}
+			return;
+		}
+		if (heavy && fling(body, attacker)) {
 			DarktideStatus.stun(body, Posture.BREAK_TICKS);
-		} else if (FightModules.STAGGER && !Tripped.knockDown(body, Posture.BREAK_TICKS)) {
+		} else if (FightModules.STAGGER && !Tripped.lay(body, Posture.BREAK_TICKS)) {
 			DarktideStatus.stun(body, Posture.BREAK_TICKS);
 		}
 	}
@@ -96,7 +103,12 @@ final class Stagger {
 			? Math.clamp(Math.round((float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 6), 0, 100) : 0;
 	}
 
+	/** {@link #fling}, if {@code body} doesn't keep its feet. */
 	private static boolean limp(LivingEntity body, LivingEntity attacker) {
+		return !(body instanceof ServerPlayer player && !Footing.falls(player)) && fling(body, attacker);
+	}
+
+	private static boolean fling(LivingEntity body, LivingEntity attacker) {
 		if (!FightModules.RAGDOLLS) {
 			return false;
 		}
