@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -31,3 +31,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - 2026-12-26 claude: bare guard is PR #4254 (waiting for checks and Andy's merge OK). Next: styles with their evades, then kicks.
 - 2026-12-26 claude: bare guard merged (#4254, Andy: "merge and continue"). Now the styles, lessons and evades on claude/cr10-boxing-styles.
 - 2026-12-26 19:10 2026-12-26 claude: Andy: "finish all of it in one PR". Kicks, worn out, style menu, grips, pairs and the powers' melee are all in #4258. Not merged: waiting for his OK.
+- 2026-12-27 00:37 PR #4258 is merged into master; moved to Inbox/Done.
