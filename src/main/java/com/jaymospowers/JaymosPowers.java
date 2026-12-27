@@ -417,6 +417,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.power.web.KitchenCompat.registerCorpseBlood();
 		com.jaymospowers.core.blood.CorpseArteries.register();
 		com.jaymospowers.power.web.KitchenCompat.registerBrawn();
+		com.jaymospowers.power.web.KitchenCompat.registerFooting();
 		com.jaymospowers.power.web.KitchenCompat.registerTemperate();
 		com.jaymospowers.power.web.KitchenCompat.registerNoCorpseZone();
 		com.jaymospowers.core.wounds.HeartCrystals.register();

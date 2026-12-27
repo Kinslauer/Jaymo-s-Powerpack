@@ -150,6 +150,7 @@
 		"WhereYouStandMixin",
 		"StructureMobsMixin",
 		"PvpCapMixin",
+		"GuardBlastMixin",
 		"ImpactShakeMixin",
 		"LeavesEntityMixin",
 		"LedgePacketListenerMixin",
