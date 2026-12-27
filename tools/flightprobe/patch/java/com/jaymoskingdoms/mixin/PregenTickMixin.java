@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(MinecraftServer.class)
 abstract class PregenTickMixin {
-	@Inject(method = "tickServer", at = @At("HEAD"))
+	@Inject(method = "tickChildren", at = @At("HEAD"))
 	private void jaymoskingdoms$pregen(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
 		PregenPacing.tick((MinecraftServer) (Object) this);
 	}
