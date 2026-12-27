@@ -165,13 +165,34 @@ public final class WrothBlood {
 			return false;
 		}
 		Thirst.drink(player, water, false, 0.0F);
+		turns(player, before);
+		return true;
+	}
+
+	/**
+	 * {@code player} has had some of the dead, anywhere: {@code water} off their wounds, or (0) a mouthful of them
+	 * ({@link com.jaymospowers.core.FeedOnDead}). The Wroth-born keep it down, and true is returned for them; it turns anyone
+	 * else's stomach as the blood of the cistern does, less each time.
+	 */
+	public static boolean offTheDead(ServerPlayer player, int water) {
+		boolean born = player.getAttachedOrElse(Wroth.OF_IT, false);
+		if (water > 0) {
+			Thirst.drink(player, water, born, 0.0F);
+		}
+		if (!born) {
+			turns(player, player.getAttachedOrElse(DRUNK, 0));
+		}
+		return born;
+	}
+
+	/** It turns the stomach of one who's had it {@code before} times, less each time. */
+	private static void turns(ServerPlayer player, int before) {
 		player.setAttached(DRUNK, Math.min(USED_TO_IT, before + 1));
 		if (player.getRandom().nextInt(USED_TO_IT) >= before) {
 			float left = 1.0F - before / (float) USED_TO_IT;
 			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, Math.round(NAUSEA * left), 0));
 			player.addEffect(new MobEffectInstance(MobEffects.HUNGER, Math.round(HUNGER * left), 0));
 		}
-		return true;
 	}
 
 	// ---------------------------------------------------------------- the cistern

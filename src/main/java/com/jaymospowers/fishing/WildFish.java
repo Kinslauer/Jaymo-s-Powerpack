@@ -20,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -55,9 +58,12 @@ public class WildFish extends AbstractSchoolingFish {
 	static final double DEPTH_PULL = 0.012;
 	/** A released fish grows this much heavier each day it lives on (a share of its weight). */
 	static final float GROWTH_PER_DAY = 0.01F;
+	/** A shark pup grows faster each day until it reaches adult weight. */
+	static final float PUP_GROWTH_PER_DAY = 0.08F;
 
 	private static final EntityDataAccessor<Float> WEIGHT = SynchedEntityData.defineId(WildFish.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> LEGEND = SynchedEntityData.defineId(WildFish.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> PUP = SynchedEntityData.defineId(WildFish.class, EntityDataSerializers.BOOLEAN);
 
 	private long fedUntil;
 	private long bornDay = -1;
@@ -78,12 +84,30 @@ public class WildFish extends AbstractSchoolingFish {
 		super.defineSynchedData(entityData);
 		entityData.define(WEIGHT, 0.0F);
 		entityData.define(LEGEND, false);
+		entityData.define(PUP, false);
 	}
 
 	@Override
 	protected void registerGoals() {
 		super.registerGoals();
 		this.goalSelector.addGoal(3, new Hunt(this));
+		if (species().sharkish() && species().big()) {
+			// a big shark fights back (its pups flee, as every other fish does)
+			this.goalSelector.removeAllGoals(goal -> goal instanceof PanicGoal);
+			this.goalSelector.addGoal(0, new PanicGoal(this, 1.25) {
+				@Override
+				protected boolean shouldPanic() {
+					return isPup() && super.shouldPanic();
+				}
+			});
+			this.goalSelector.addGoal(2, new SharkBite(this));
+			this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+				@Override
+				public boolean canUse() {
+					return !isPup() && super.canUse();
+				}
+			});
+		}
 	}
 
 	/** Its weight in kg (drawn the first time it's asked for). */
@@ -98,10 +122,51 @@ public class WildFish extends AbstractSchoolingFish {
 
 	public void setWeight(float kg) {
 		this.entityData.set(WEIGHT, kg);
+		if (isPup() && kg >= adultThreshold(species())) {
+			this.entityData.set(PUP, false);
+		}
 		AttributeInstance scale = getAttribute(Attributes.SCALE);
 		if (scale != null) {
 			scale.setBaseValue(species().scaleFor(kg));
 		}
+	}
+
+	/** Starting weight (kg) of a newly born shark pup of {@code sp}. */
+	public static float pupWeight(Species sp) {
+		return Math.max(0.5F, Math.round(sp.kgMin * 0.15F * 10.0F) / 10.0F);
+	}
+
+	/** Weight (kg) at which a shark pup becomes a full-grown shark and can no longer be bucketed. */
+	public static float adultThreshold(Species sp) {
+		return Math.max(1.0F, sp.kgMin * 0.6F);
+	}
+
+	public boolean isPup() {
+		return this.entityData.get(PUP);
+	}
+
+	/** Marks this shark as a newly born pup: small, bucketable, persistent, and growing each day. */
+	public void makePup(ServerLevel level) {
+		restorePup(level, pupWeight(species()));
+	}
+
+	/** Restores a shark pup with an exact saved weight (e.g. released from a {@link SharkPupBucketItem}). */
+	public void restorePup(ServerLevel level, float kg) {
+		this.entityData.set(PUP, kg < adultThreshold(species()));
+		this.released = true;
+		this.bornDay = level.getOverworldClockTime() / 24000L;
+		setPersistenceRequired();
+		setWeight(kg);
+	}
+
+	/** Advances growth by {@code days} in-game days (used by daily ticking and tests). */
+	public void growDays(long days) {
+		if (days <= 0) {
+			return;
+		}
+		float rate = isPup() ? PUP_GROWTH_PER_DAY : GROWTH_PER_DAY;
+		float grown = weight() * (float) Math.pow(1.0 + rate, days);
+		setWeight(Math.min(species().kgMax * 1.2F, grown));
 	}
 
 	public boolean legend() {
@@ -185,11 +250,11 @@ public class WildFish extends AbstractSchoolingFish {
 		if (level() instanceof ServerLevel server && isInWater() && getTarget() == null) {
 			weight();
 			keepDepth(server);
-			if (released && bornDay >= 0 && tickCount % 1200 == 0) {
-				// a fish put back grows on
+			if ((released || isPup()) && bornDay >= 0 && tickCount % 1200 == 0) {
+				// a released fish or shark pup grows on
 				long day = server.getOverworldClockTime() / 24000L;
 				if (day > bornDay) {
-					setWeight(Math.min(species().kgMax * 1.2F, weight() * (1.0F + GROWTH_PER_DAY * (day - bornDay))));
+					growDays(day - bornDay);
 					bornDay = day;
 				}
 			}
@@ -215,15 +280,32 @@ public class WildFish extends AbstractSchoolingFish {
 		}
 	}
 
-	/** Too big for a bucket, and a bucket would lose its weight: use the landing net or the rod. */
+	/**
+	 * Shark pups can be scooped into a {@link SharkPupBucketItem} with a water bucket (preserving species and weight).
+	 * (Grown sharks breed by the pack's breeding rules: data/jaymospowers/breeding/sharks.json.)
+	 */
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (isPup() && held.is(Items.WATER_BUCKET)) {
+			if (level() instanceof ServerLevel server) {
+				ItemStack bucket = SharkPupBucketItem.of(this);
+				server.playSound(null, blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.NEUTRAL, 1.0F, 1.0F);
+				if (!player.getAbilities().instabuild) {
+					player.setItemInHand(hand, bucket);
+				} else if (!player.getInventory().add(bucket)) {
+					player.spawnAtLocation(server, bucket);
+				}
+				discard();
+			}
+			return InteractionResult.SUCCESS;
+		}
 		return InteractionResult.PASS;
 	}
 
 	@Override
 	public ItemStack getBucketItemStack() {
-		return new ItemStack(Items.WATER_BUCKET);
+		return isPup() ? SharkPupBucketItem.of(this) : new ItemStack(Items.WATER_BUCKET);
 	}
 
 	@Override
@@ -231,6 +313,7 @@ public class WildFish extends AbstractSchoolingFish {
 		super.addAdditionalSaveData(output);
 		output.putFloat("Weight", this.entityData.get(WEIGHT));
 		output.putBoolean("Legend", legend());
+		output.putBoolean("Pup", isPup());
 		output.putString("LegendName", legendName);
 		output.putBoolean("Released", released);
 		output.putLong("FedUntil", fedUntil);
@@ -240,6 +323,7 @@ public class WildFish extends AbstractSchoolingFish {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
+		this.entityData.set(PUP, input.getBooleanOr("Pup", false));
 		float kg = input.getFloatOr("Weight", 0.0F);
 		if (kg > 0.0F) {
 			setWeight(kg);
@@ -353,6 +437,68 @@ public class WildFish extends AbstractSchoolingFish {
 					prey.discard();
 					fish.fedUntil = level.getGameTime() + FED_TICKS;
 					prey = null;
+				}
+			}
+		}
+	}
+
+	/** Big sharks bite their combat target (from self-defense or Kingdoms' BloodScent), then peel off briefly before returning. */
+	static final class SharkBite extends Goal {
+		private final WildFish shark;
+		private int retreatTicks;
+		private int biteCooldown;
+
+		SharkBite(WildFish shark) {
+			this.shark = shark;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity target = shark.getTarget();
+			return shark.species().sharkish() && shark.species().big() && !shark.isPup()
+				&& target != null && target.isAlive() && target.isInWater() && shark.isInWater()
+				&& !FishingReal.onLine(shark);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return canUse() && shark.distanceToSqr(shark.getTarget()) <= 40.0 * 40.0;
+		}
+
+		@Override
+		public void stop() {
+			retreatTicks = 0;
+			biteCooldown = 0;
+		}
+
+		@Override
+		public void tick() {
+			LivingEntity target = shark.getTarget();
+			if (target == null) {
+				return;
+			}
+			if (biteCooldown > 0) {
+				biteCooldown--;
+			}
+			if (retreatTicks > 0) {
+				retreatTicks--;
+				if (retreatTicks == 39) {
+					Vec3 away = shark.position().subtract(target.position());
+					away = away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
+					Vec3 dest = shark.position().add(away.scale(8.0));
+					shark.getNavigation().moveTo(dest.x, dest.y, dest.z, CHASE_SPEED);
+				}
+				return;
+			}
+			shark.getLookControl().setLookAt(target, 30.0F, 30.0F);
+			shark.getNavigation().moveTo(target, CHASE_SPEED);
+			double reach = 1.2 + shark.getBbWidth() * 0.6 + target.getBbWidth() * 0.5;
+			if (biteCooldown <= 0 && shark.distanceToSqr(target) <= reach * reach && shark.level() instanceof ServerLevel server) {
+				if (shark.doHurtTarget(server, target)) {
+					server.playSound(null, shark.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE, 1.0F, 0.65F);
+					biteCooldown = 25;
+					retreatTicks = 40;
 				}
 			}
 		}

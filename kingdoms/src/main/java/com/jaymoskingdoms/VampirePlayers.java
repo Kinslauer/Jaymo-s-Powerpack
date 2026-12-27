@@ -139,13 +139,18 @@ public final class VampirePlayers {
 		LAPPED.put(player.getUUID(), now);
 		// (0.7.630) Andy: "is this animated?": down on hands and knees, mouth to the ground, bobbing with each gulp
 		PowersCompat.drinkAtGround(player);
+		drank(player, drawn);
+		level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 0.45F);
+		return true;
+	}
+
+	/** {@code player}, a vampire, has had {@code drawn} (stain size) of blood off the ground, or off the dead ({@link DeadEaters}). */
+	static void drank(ServerPlayer player, float drawn) {
 		player.heal(LAP_HEAL * drawn);
 		VampireBlood.feed(player, Math.max(1, Math.round(LAP_FOOD * drawn)), 0.4F);
 		KitchenCompat.drink(player, Math.max(1, Math.round(LAP_WATER * drawn)));
 		fedFromBottle(player);
 		BloodFever.bit(player);
-		level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.7F, 0.45F);
-		return true;
 	}
 
 	static boolean vampire(Player player) {
