@@ -1314,6 +1314,67 @@ public final class RagdollSimCheck {
 			}
 		}
 
+		System.out.println("No body dances: dropped on flat ground, steps and rough ground, whole or missing a part, each lies still");
+		{
+			// Andy (2026-12-27): a dead horse turned round on the spot for ever (PhysicsWorld#prepareJoint's swing stop)
+			for (Object[] c : measured) {
+				RagdollRig rig = RagdollRig.of((RagdollRig.Shape) c[1], (Float) c[2], (Float) c[3], (String) c[0]);
+				int restless = 0, slow = 0, dropped = 0;
+				double mostTurned = 0, leapt = 0;
+				for (int s = 0; s < 90; s++) {
+					java.util.Random r = new java.util.Random(s * 7919L + 13);
+					World w = new World();
+					int kind = s % 3;
+					if (kind == 0) {
+						w = ground();
+					} else {
+						for (int x = -16; x <= 16; x++) {
+							for (int z = -16; z <= 16; z++) {
+								w.add(x, 60, z, x + 1, 64 + (kind == 1 ? Math.floorMod(x, 3) * 0.5 : r.nextInt(4) == 0 ? 1.0 : 0.0), z + 1);
+							}
+						}
+					}
+					double y = kind == 0 ? 64.0 : 65.1;
+					float yaw = r.nextFloat() * 360.0F;
+					RagdollBody b = s % 2 == 0 ? RagdollBody.held(rig, 0.5, y + 1.0, 0.5, yaw, r.nextBoolean(), 0.45F, 0.75F)
+						: RagdollBody.standing(rig, 0.5, y, 0.5, yaw);
+					if (s % 4 >= 2) {
+						b.setLost(1 << r.nextInt(5));
+					}
+					b.setDead(true, s);
+					double hard = r.nextDouble() * 0.5;
+					b.shove((r.nextDouble() - 0.5) * hard * 2.0, r.nextDouble() * hard * 0.6, (r.nextDouble() - 0.5) * hard * 2.0);
+					double turned = 0;
+					float last = b.yaw();
+					int t = 0;
+					int torn = 5 + r.nextInt(40), tornPart = 1 << r.nextInt(5);
+					for (; t < 600 && !b.asleep(); t++) {
+						if (t == torn && s % 4 == 1) {
+							// (a limb torn off as it falls or lies)
+							b.setLost(tornPart);
+						}
+						double[] was = b.middle();
+						b.step(w);
+						double[] now = b.middle();
+						leapt = Math.max(leapt, Math.hypot(now[0] - was[0], Math.hypot(now[1] - was[1], now[2] - was[2])));
+						double d = b.yaw() - last;
+						if (t > 100) {
+							turned += d - 360.0 * Math.rint(d / 360.0);
+						}
+						last = b.yaw();
+					}
+					dropped++;
+					restless += b.asleep() ? 0 : 1;
+					slow += t > 260 ? 1 : 0;
+					mostTurned = Math.max(mostTurned, Math.abs(turned));
+				}
+				check(c[0] + ": every one lies still", restless == 0, restless + " of " + dropped + " never did");
+				check(c[0] + ": nearly all within 13 seconds", slow <= dropped / 20, slow + " slower");
+				check(c[0] + ": none leaps away as a limb comes off", leapt < 3.0, "most " + f(leapt) + " blocks in a tick");
+				check(c[0] + ": none turns round and round", mostTurned < 1080.0, "most " + f(mostTurned) + " degrees");
+			}
+		}
+
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
 		System.exit(failures == 0 ? 0 : 1);
 	}

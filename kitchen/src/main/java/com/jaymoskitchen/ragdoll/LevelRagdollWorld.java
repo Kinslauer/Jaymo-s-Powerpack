@@ -67,6 +67,10 @@ public final class LevelRagdollWorld implements RagdollWorld {
 
 	@Override
 	public void solids(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+		if (!(minX > -RagdollBody.WORLD_END && maxX < RagdollBody.WORLD_END && minZ > -RagdollBody.WORLD_END && maxZ < RagdollBody.WORLD_END)) {
+			// past the end of the world (see RagdollBody#sane): nothing there, and counting blocks up to it would never end
+			return;
+		}
 		int x0 = (int) Math.floor(minX), y0 = (int) Math.floor(minY), z0 = (int) Math.floor(minZ);
 		int x1 = (int) Math.floor(maxX), y1 = (int) Math.floor(maxY), z1 = (int) Math.floor(maxZ);
 		long volume = (long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
