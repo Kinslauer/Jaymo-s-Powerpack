@@ -2,6 +2,8 @@ package com.jaymospowers.fight;
 
 import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.mortal.gravitas.GravitasKit;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +26,11 @@ public final class KinStrings {
 	static final float RUSH_HARM = 0.5F;
 	/** What an elbow and a backfist hit with, in punches, and how many times a punch's ticks they take: the same, so neither beats plain fists. */
 	static final float ELBOW_DAMAGE = 1.3F, BACKFIST_DAMAGE = 1.15F;
+
+	/** How long after a blow's rest a Solmeri's string is still going (ticks): a punch is over in three or four, and a calm hand clicks slower. */
+	private static final int WAITS = 8;
+	/** Whose string is waiting for the next click: how many blows into it, and since when. */
+	private static final Map<Player, int[]> KEPT = new WeakHashMap<>();
 
 	/** (For the tests.) As if the gold came this far on everyone; -1 for how far it really comes. */
 	static int testReach = -1;
@@ -56,6 +63,20 @@ public final class KinStrings {
 			return stroke(number % 2 == 0 ? Fists.REAR_ELBOW : Fists.LEAD_ELBOW);
 		}
 		return number == 3 ? stroke(Fists.LEAD_ELBOW) : null;
+	}
+
+	/** {@code swing}'s rest is over with no click: a Solmeri's string waits a moment for one. */
+	static void keep(Swing swing) {
+		if (swing.owner instanceof Player player && swing.style == Style.FIST && !swing.recoil && swing.beat > 0 && swing.beat < Strings.last(player)
+			&& FightModules.STRINGS && reach(player) >= FOREARM) {
+			KEPT.put(player, new int[] {swing.beat, player.tickCount});
+		}
+	}
+
+	/** How many blows into a string {@code body} still is as it begins to strike, 0 for a new one. */
+	static int kept(LivingEntity body) {
+		int[] kept = body instanceof Player player ? KEPT.remove(player) : null;
+		return kept != null && body.tickCount - kept[1] <= WAITS && body.tickCount >= kept[1] && reach(body) >= FOREARM ? kept[0] : 0;
 	}
 
 	private static Move stroke(int index) {
