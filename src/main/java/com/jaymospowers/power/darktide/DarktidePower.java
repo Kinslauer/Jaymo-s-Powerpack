@@ -251,6 +251,11 @@ public final class DarktidePower implements Power {
 		return Fate.isCorrupted(player);
 	}
 
+	/** Whether {@code entity} is one of {@code player}'s own risen shadows. Server side. */
+	public static boolean risen(ServerPlayer player, net.minecraft.world.entity.Entity entity) {
+		return DarktideTide.risenOf(entity, player);
+	}
+
 	public static boolean has(Player player) {
 		return Powers.has(player, INSTANCE);
 	}

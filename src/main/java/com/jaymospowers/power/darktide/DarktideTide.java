@@ -960,7 +960,7 @@ final class DarktideTide {
 	}
 
 	/** Whether {@code entity} is one of {@code player}'s risen shadows. */
-	public static boolean risenOf(Entity entity, ServerPlayer player) {
+	static boolean risenOf(Entity entity, ServerPlayer player) {
 		UUID owner = RISEN_OWNER.get(entity.getUUID());
 		return owner != null && owner.equals(player.getUUID());
 	}
