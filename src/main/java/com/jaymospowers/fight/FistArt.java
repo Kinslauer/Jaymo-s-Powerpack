@@ -25,6 +25,11 @@ public interface FistArt {
 	default void landed(ServerPlayer player, LivingEntity target, Move move, float damage, boolean finisher) {
 	}
 
+	/** {@code player} lets go {@code move}, held past a click ({@link Hold}): how many times its damage it does for this art (1: no difference). */
+	default float held(ServerPlayer player, Move move, boolean finisher) {
+		return 1.0F;
+	}
+
 	List<FistArt> ARTS = new ArrayList<>();
 
 	static void register(FistArt art) {
@@ -50,6 +55,14 @@ public interface FistArt {
 		for (FistArt art : ARTS) {
 			art.thrown(player, number, FightModules.STEERING ? direction : Strings.NONE, move);
 		}
+	}
+
+	static float charged(ServerPlayer player, Move move, boolean finisher) {
+		float share = 1.0F;
+		for (FistArt art : ARTS) {
+			share *= art.held(player, move, finisher);
+		}
+		return share;
 	}
 
 	static void land(Swing swing, LivingEntity target, float damage) {

@@ -294,7 +294,7 @@ public final class PowerFightTests {
 				dash(helper, player, yaw);
 				Swing.press(player);
 				boolean carried = DashBlow.carried(player);
-				check(helper, carried == (yaw == 0.0F && !power.equals("none")), "%s, a step %s: carried %s", power, yaw == 0.0F ? "ahead" : "back", carried);
+				check(helper, carried == (yaw == 0.0F), "%s, a step %s: carried %s", power, yaw == 0.0F ? "ahead" : "back", carried);
 				if (carried && power.equals("smoke")) {
 					float whole = player.getHealth();
 					player.hurtServer((ServerLevel) player.level(), player.damageSources().mobAttack(bag), 3.0F);

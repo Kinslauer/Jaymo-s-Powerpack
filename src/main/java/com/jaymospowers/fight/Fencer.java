@@ -106,7 +106,7 @@ final class Fencer {
 		Mind mind = mind(mob);
 		Swing swing = Swing.of(foe);
 		boolean stroke = swing != null && swing.state == Swing.State.ATTACK && swing.move != null && swing.elapsed() <= swing.move.liveTo();
-		int began = stroke ? swing.start : MonsterBlows.began(foe);
+		int began = stroke ? swing.began : MonsterBlows.began(foe);
 		if (began < 0 && !stroke || mob.distanceToSqr(foe) > MINDED * MINDED) {
 			mind.foe = -1;
 			return GuardStance.MIDDLE;

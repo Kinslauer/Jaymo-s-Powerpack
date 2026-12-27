@@ -24,6 +24,9 @@ public final class SwingClient {
 	static final float KICK = 0.9F, KICK_EACH = 0.35F;
 	static final int KICK_TICKS = 5;
 
+	/** The attack button is down on a click that was a swing, and the server hasn't heard it come up. */
+	private static boolean down;
+
 	private SwingClient() {
 	}
 
@@ -32,6 +35,7 @@ public final class SwingClient {
 			return;
 		}
 		SwingAnim.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(SwingClient::tick);
 		ContactClient.init();
 		SwingTrails.init();
 		GuardClient.init();
@@ -83,7 +87,28 @@ public final class SwingClient {
 		var keys = client.options;
 		int direction = com.jaymospowers.fight.Strings.direction(keys.keyUp.isDown(), keys.keyDown.isDown(), keys.keyLeft.isDown(), keys.keyRight.isDown());
 		ClientPlayNetworking.send(new Swing.Press(direction));
+		down = true;
 		return true;
+	}
+
+	/** Lets the held blow go when the button comes up, or when something else of yours has taken the hold. */
+	private static void tick(Minecraft client) {
+		if (!down) {
+			return;
+		}
+		if (client.player == null) {
+			down = false;
+		} else if (!client.options.keyAttack.isDown() || client.gui.screen() != null || elsewhere()) {
+			down = false;
+			ClientPlayNetworking.send(new Swing.Release());
+		}
+	}
+
+	/** A power's or a blood's own hold of the attack button is under way: the click under it stays a click. */
+	private static boolean elsewhere() {
+		return com.jaymospowers.client.power.zfighter.RaceHoldClient.holding() || com.jaymospowers.client.power.nanite.PunchClient.holding()
+			|| com.jaymospowers.client.power.nanite.BackLegsClient.tugging() || com.jaymospowers.client.rig.RigOctoArmsClient.tugging()
+			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong();
 	}
 
 	/** While the button is held: no mining with a weapon in combat mode, or while holding up a shield. */

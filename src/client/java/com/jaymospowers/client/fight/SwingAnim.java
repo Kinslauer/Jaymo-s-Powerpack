@@ -56,6 +56,9 @@ public final class SwingAnim {
 	private int started;
 	/** How fast the clip runs: 1, or a punch's own pace ({@link Swing#pace}). */
 	private float rate = 1.0F;
+	/** How far the stroke's clock is ahead ({@link Swing.Phase#ahead}), and whether it waits there, held. */
+	private float ahead;
+	private boolean waits;
 	private int blendStart;
 	private int blendTicks;
 	private float lastSwing;
@@ -232,8 +235,12 @@ public final class SwingAnim {
 		anim.move = next;
 		boolean fists = style == Style.FIST;
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
-		int blend = fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
-		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding ? 0 : blend);
+		// (a stroke stopping to wait, or going on from there, is the same one: it only eases over what the wire was late by)
+		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
+		int blend = phase.held() ? 2 : on ? 1 : fists ? 1 : striking && phase.timed() ? Math.min(5, next.peak() / 2) : striking ? Math.min(next.index() == 0 ? 5 : 4, next.peak() / 3) : 2;
+		anim.transition(clip, tick, phase.elapsed(), phase.elapsed() > 0 && !guarding && !on && !phase.held() ? 0 : blend);
+		anim.ahead = phase.ahead();
+		anim.waits = phase.held();
 		anim.hands = phase.hands();
 		anim.rate = Swing.pace(phase.paced(), next);
 		anim.running = phase.running();
@@ -371,6 +378,8 @@ public final class SwingAnim {
 		this.motion = next;
 		this.started = tick - elapsed;
 		this.rate = 1.0F;
+		this.ahead = 0.0F;
+		this.waits = false;
 		this.blendStart = tick;
 		this.blendTicks = blend;
 		this.impactStrength = 0;
@@ -388,7 +397,20 @@ public final class SwingAnim {
 
 	/** The time into the current stroke (its move's own ticks), at {@code tick} (with the partial tick). */
 	float strokeTime(float tick) {
-		return (tick - this.started) * this.rate;
+		return this.waits ? this.ahead : (tick - this.started) * this.rate + this.ahead;
+	}
+
+	/** Drawn back and held, the pose sinks a little further into it and shakes as the blow gathers; full, it shakes harder. */
+	private void strain(float tick) {
+		float held = tick - this.started, share = com.jaymospowers.fight.Hold.share((int) held);
+		if (share <= 0.0F) {
+			return;
+		}
+		float shake = Mth.sin(tick * 2.7F) * (share >= 1.0F ? 1.0F : 0.55F * share);
+		this.pose[TWIST] -= 4.0F * share;
+		this.pose[BLADE_LIFT] += shake * 1.6F;
+		this.pose[REACH_LIFT] += shake * 0.9F;
+		this.pose[LEAN] += shake * 0.4F;
 	}
 
 	/** How far your view was round with a turning kick (degrees), and when that was asked. */
@@ -431,6 +453,9 @@ public final class SwingAnim {
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		if (this.running && striking()) {
 			com.jaymospowers.fight.Strings.runningPose(this.pose, motionTime);
+		}
+		if (this.waits && striking()) {
+			strain(tick);
 		}
 		int tail = switch (this.motion) {
 			case EQUIP, RECOVERY_01, RECOVERY_02, RECOVERY_03, PLUNGE_RECOVERY -> 7;

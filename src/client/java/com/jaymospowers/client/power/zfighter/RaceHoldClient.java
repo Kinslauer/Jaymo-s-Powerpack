@@ -130,6 +130,9 @@ public final class RaceHoldClient {
 	 * another power's left-click hold wants the click.
 	 */
 	public static boolean secondary(Player player) {
+		if (com.jaymospowers.client.fight.FightModeClient.active() && com.jaymospowers.fight.FightModules.CHARGE) {
+			return true; // (a plain hold is the held blow's: a Verdant's stretches of itself)
+		}
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			return false;
 		}

@@ -51,6 +51,8 @@ public final class FightModules {
 	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");
 	/** Timed links: a click just as your blow lands starts the next stroke at once ({@link Swing}). */
 	public static final boolean TIMED_LINKS = on("timed_links", "Timed links: click just as your blow lands and the next stroke of the string starts at once (needs strings)") && STRINGS;
+	/** Held blows: keep the attack button down and the stroke waits drawn back, harder the longer ({@link Hold}). */
+	public static final boolean CHARGE = on("charge", "Held blows: keep the attack button down and any stroke waits drawn back; let go and it lands harder, a full one through guards (needs swings)") && SWINGS;
 	public static final boolean RAGDOLLS = on("heavy_ragdolls", "Heavy blows send a broken fighter limp with Kitchen");
 
 	/** The guard: five stances, a blow stopped only where it meets the guarding weapon ({@link Guard}; needs swings). */

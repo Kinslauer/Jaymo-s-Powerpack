@@ -812,10 +812,9 @@ public final class Guard {
 			if (guarded) {
 				return false;
 			}
-			int since = swing.owner.tickCount - swing.start;
 			Vec3[] from = new Vec3[2], to = new Vec3[2];
-			swing.edge(swing.time(Math.max(0, since - 1)), from);
-			swing.edge(swing.time(since), to);
+			swing.edge(Math.max(0.0F, swing.within(0.0F)), from);
+			swing.edge(swing.within(1.0F), to);
 			return face.meets(from, to) != null;
 		}
 		Way way = Way.of(entity, source);

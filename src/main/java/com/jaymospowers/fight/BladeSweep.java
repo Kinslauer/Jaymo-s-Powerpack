@@ -88,14 +88,13 @@ final class BladeSweep {
 			Swing swing = striking.get(i).swing;
 			boolean second = striking.get(i).second;
 			Vec3[] last = second ? swing.lastOff : swing.last;
-			int since = swing.owner.tickCount - swing.start;
 			for (int k = 0; k <= STEPS; k++) {
 				if (k == 0 && last != null) {
 					edges[i][0] = last;
 					continue;
 				}
 				Vec3[] edge = new Vec3[2];
-				swing.edge(swing.time(since - 1 + k / (float) STEPS), edge, second);
+				swing.edge(swing.within(k / (float) STEPS), edge, second);
 				edges[i][k] = edge;
 			}
 		}
@@ -182,7 +181,7 @@ final class BladeSweep {
 	/** How hard a stroke lands in a clash: the weapon's damage, the stroke's share and the weapon's weight. */
 	static float power(Swing swing) {
 		float base = swing.owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) swing.owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		float damage = base * swing.move.damage() * swing.bonus * Fists.force(swing) * Wield.force(swing);
+		float damage = base * swing.move.damage() * swing.bonus * Hold.force(swing) * Fists.force(swing) * Wield.force(swing);
 		WeaponKind.Carry carry = Wield.carry(swing);
 		float weight = carry == WeaponKind.Carry.TWO_HAND ? TWO_HAND : carry == WeaponKind.Carry.POLE ? POLE : ONE_HAND;
 		return damage * weight;
@@ -307,13 +306,12 @@ final class BladeSweep {
 			return false;
 		}
 		Vec3[] before = edges[k];
-		int since = swing.owner.tickCount - swing.start;
 		for (int j = k + 1; j <= STEPS * (1 + Guard.LENIENCE); j++) {
 			Vec3[] edge;
 			if (j <= STEPS) {
 				edge = edges[j];
 			} else {
-				float tick = swing.time(since - 1 + j / (float) STEPS);
+				float tick = swing.within(j / (float) STEPS);
 				if (tick > swing.move.duration()) {
 					return false;
 				}
@@ -428,7 +426,7 @@ final class BladeSweep {
 		ItemStack weapon = fist ? Fists.weapon(owner) : swing.striker();
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
 		float damage = owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus * Fists.force(swing) * Wield.force(swing);
+		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus * Hold.force(swing) * Fists.force(swing) * Wield.force(swing);
 		damage = Fists.capped(swing, damage) + swing.extra;
 		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
 			damage = com.jaymospowers.compat.KingdomsCompat.personDamage(person, target, damage);
@@ -462,9 +460,12 @@ final class BladeSweep {
 		ArmedHumanoids.onHit(owner, target);
 		float yaw = (owner.yBodyRot + swing.move.knockbackAngle()) * Mth.DEG_TO_RAD;
 		float shove = swing.counter != null && swing.counter.shove > 0.0F ? swing.counter.shove : swing.move.knockback();
+		if (shove > 0.0F) {
+			shove = Math.max(shove, Hold.SHOVE * swing.charge);
+		}
 		if (target.isAlive() && shove > 0.0F) {
 			float push = 1.0F + EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F);
-			target.knockback((swing.finisher() ? 0.85F : 0.4F) * shove * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
+			target.knockback((swing.finisher() ? 0.85F : Mth.lerp(swing.charge, 0.4F, 0.85F)) * shove * push, Mth.sin(yaw), -Mth.cos(yaw), source, dealt);
 		}
 		AirFight.onHit(swing, target);
 		Stagger.hit(swing, target, part);
@@ -493,7 +494,7 @@ final class BladeSweep {
 			}
 		}
 		if (FightModules.HIT_FEEL && owner instanceof ServerPlayer player) {
-			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus * (fist ? Fists.KICK : 1.0F)));
+			ServerPlayNetworking.send(player, new Swing.Landed(swing.struck.size(), swing.move.damage() * swing.bonus * Hold.force(swing) * (fist ? Fists.KICK : 1.0F)));
 		}
 	}
 

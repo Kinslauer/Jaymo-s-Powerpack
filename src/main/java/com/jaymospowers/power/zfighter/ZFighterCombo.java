@@ -302,6 +302,9 @@ public final class ZFighterCombo {
 		int paidSerial = -1;
 	}
 
+	/** A held blow's ki, and how much more it does for it. */
+	static final float HELD_KI = 4.0F, HELD_KI_DAMAGE = 0.3F;
+
 	private static final Map<UUID, Clash> CLASH = new HashMap<>();
 
 	/** The core's stroke ({@link Fists}) each of his moves is thrown as, in the moves' order. */
@@ -333,6 +336,7 @@ public final class ZFighterCombo {
 
 		@Override
 		public void thrown(ServerPlayer player, int number, int direction, Move move) {
+			ZFighterStretchCombo.clear(player);
 			Clash clash = CLASH.get(player.getUUID());
 			if (clash == null || !clashes(player)) {
 				return;
@@ -353,8 +357,28 @@ public final class ZFighterCombo {
 			}
 		}
 
+		/** A held blow: a Verdant's limb stretches to the foe; any other Z Fighter's is charged with ki, in a flash of his aura. */
+		@Override
+		public float held(ServerPlayer player, Move move, boolean finisher) {
+			if (ZFighterStretchCombo.verdant(player) && player.getMainHandItem().isEmpty()) {
+				return ZFighterStretchCombo.held(player, move, finisher);
+			}
+			if (!clashes(player)) {
+				return 1.0F;
+			}
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			if (!ZFighterPower.spend(player, live, HELD_KI)) {
+				return 1.0F;
+			}
+			ServerLevel level = player.level();
+			level.sendParticles(ZFighterPower.dust(live), true, false, player.getX(), player.getY() + 1.0, player.getZ(), 14, 0.3, 0.5, 0.3, 0.1);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.4F, 1.6F);
+			return 1.0F + HELD_KI_DAMAGE;
+		}
+
 		@Override
 		public void landed(ServerPlayer player, LivingEntity target, Move move, float damage, boolean finisher) {
+			ZFighterStretchCombo.landed(player, target, finisher);
 			Clash clash = CLASH.get(player.getUUID());
 			if (clash != null && clash.move >= 0 && STROKES[clash.move] == move.index() && clashes(player)) {
 				clashLanded(player, clash, target, damage, finisher);

@@ -29,7 +29,7 @@ final class Stagger {
 		if (!body.isAlive()) {
 			return;
 		}
-		boolean thrown = swing.finisher() && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner);
+		boolean thrown = (swing.finisher() || swing.charge >= 1.0F) && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner);
 		if (thrown) {
 			// Their own stroke and guard end here. The reel below still follows, as a held body may refuse the throw.
 			Tripped.clear(body);
@@ -45,7 +45,7 @@ final class Stagger {
 		if (!FightModules.STAGGER) {
 			return;
 		}
-		if (swing.style == Style.FIST && swing.beat > 0 && !swing.finisher()) {
+		if (swing.style == Style.FIST && swing.beat > 0 && !swing.finisher() && swing.charge < 1.0F) {
 			return; // (a flurry that reeled its foe with every punch would never let them go: the last one does)
 		}
 		float weight = BladeSweep.power(swing);

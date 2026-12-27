@@ -30,6 +30,8 @@ public final class DashBlow {
 	static final int UP_TO = 3;
 	/** The most a carry goes, with a blade, a pole and bare hands, and how far short of the foe it stops (blocks). */
 	public static final double REACH = 4.5, POLE_REACH = 6.5, FIST_REACH = 4.0;
+	/** How far a blow out of a dash carries anyone, whatever is in hand and with no power to it (blocks). */
+	static final double PLAIN = 2.5;
 	static final double STOP = 1.3, POLE_STOP = 2.0, FIST_STOP = 1.0;
 	/** A foe is ahead within this cosine, and this much past the carry's reach. */
 	static final double CONE = 0.82, SEEK_PAST = 2.5;
@@ -41,6 +43,13 @@ public final class DashBlow {
 	public interface Art {
 		boolean thrown(ServerPlayer player, Vec3 way, boolean dashed);
 	}
+
+	/** What a stroke was carried in by, for one that's held and let go later: how far at most, how far past, at whom, and whom not. */
+	record Lunge(double most, double past, @Nullable LivingEntity foe, Set<UUID> skip) {
+	}
+
+	/** Carries stopped while their stroke waits, with the tick each stopped at. */
+	private static final Map<LivingEntity, Run> WAITING = new IdentityHashMap<>();
 
 	/** {@code speed} up to {@code cut}, then {@code after}. */
 	private record Run(Swing swing, Move move, Vec3 way, double speed, double after, int from, int cut, int until) {
@@ -61,16 +70,54 @@ public final class DashBlow {
 
 	static void clear() {
 		RUNS.clear();
+		WAITING.clear();
+	}
+
+	/** {@code swing} waits, held: whatever carried its fighter stops here. */
+	static void wait(Swing swing) {
+		Run run = RUNS.remove(swing.owner);
+		if (run != null && run.swing == swing) {
+			WAITING.put(swing.owner, run);
+			if (swing.owner.tickCount > run.from) {
+				push((ServerPlayer) swing.owner, run.way.scale(run.after * KEEP));
+			}
+		}
+	}
+
+	/** {@code swing} goes on after {@code held} ticks: only a click picks its carry up where it was, a held blow lunges afresh from here. */
+	static void go(Swing swing, int held) {
+		Run was = WAITING.remove(swing.owner);
+		if (held <= Hold.TAP) {
+			if (was != null) {
+				RUNS.put(swing.owner, new Run(was.swing, was.move, was.way, was.speed, was.after, was.from + held, was.cut + held, was.until + held));
+			}
+			return;
+		}
+		Lunge lunge = swing.lunge;
+		if (lunge == null || !(swing.owner instanceof ServerPlayer player)) {
+			return;
+		}
+		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot());
+		double seek = lunge.most + SEEK_PAST;
+		LivingEntity foe = lunge.foe != null && lunge.foe.isAlive() && lunge.foe.level() == player.level() && player.distanceToSqr(lunge.foe) < seek * seek
+			? lunge.foe : foe(player, way, seek, lunge.skip);
+		run(player, swing, way, lunge.most, lunge.past, foe, true);
 	}
 
 	/** {@code player}'s stroke has begun, the string's first or a later one. */
 	static void thrown(ServerPlayer player, boolean first) {
 		boolean dashed = first && Dodge.ahead(player);
 		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot());
+		boolean taken = false;
 		for (Art art : ARTS) {
 			if (art.thrown(player, way, dashed)) {
+				taken = true;
 				break;
 			}
+		}
+		Swing swing = Swing.of(player);
+		if (dashed && !taken && swing != null && swing.lunge == null) {
+			carry(player, way, PLAIN, 0.0, Set.of()); // (no power's own: a dash still carries any blow in a little)
 		}
 		if (dashed) {
 			Dodge.spent(player);
@@ -103,6 +150,12 @@ public final class DashBlow {
 			return null;
 		}
 		LivingEntity foe = foe(player, way, most + SEEK_PAST, skip);
+		swing.lunge = new Lunge(most, past, foe, skip);
+		run(player, swing, way, most, past, foe, false);
+		return foe;
+	}
+
+	private static void run(ServerPlayer player, Swing swing, Vec3 way, double most, double past, @Nullable LivingEntity foe, boolean letGo) {
 		double go = most;
 		if (foe != null) {
 			Vec3 to = foe.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
@@ -112,11 +165,16 @@ public final class DashBlow {
 		}
 		if (go > 0.2) {
 			boolean fist = swing.style == Style.FIST;
-			int ticks = fist ? FIST_TICKS : TICKS;
-			if (fist) {
-				swing.waitFor(ticks);
-			}
 			boolean through = past > 0.0 && foe != null;
+			int ticks = fist ? FIST_TICKS : TICKS;
+			if (fist && letGo) {
+				swing.drawBack(ticks);
+			} else if (fist) {
+				swing.waitFor(ticks);
+			} else if (letGo && !through) {
+				// (drawn back already, the blow is nearer than a fresh one's)
+				ticks = Math.clamp((int) Math.ceil(swing.real(swing.move.peak())) - (player.tickCount - swing.start), FIST_TICKS, TICKS);
+			}
 			int from = Math.max(player.tickCount, swing.start + (int) swing.real(through ? swing.move.peak() : swing.move.liveFrom()) - (through ? UP_TO : ticks));
 			double upTo = through ? Math.max(0.0, Math.min(go, foe.position().subtract(player.position()).horizontalDistance() - STOP)) : 0.0;
 			Run run = new Run(swing, swing.move, way, through ? upTo / UP_TO : go / ticks, through ? (go - upTo) / (ticks - UP_TO) : go / ticks,
@@ -126,7 +184,6 @@ public final class DashBlow {
 				push(player, way.scale(run.at(from)));
 			}
 		}
-		return foe;
 	}
 
 	/** {@code then} is told of whoever the stroke {@code player} has just begun hurts. */

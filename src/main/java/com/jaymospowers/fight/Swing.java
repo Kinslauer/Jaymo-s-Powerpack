@@ -95,6 +95,21 @@ public final class Swing {
 	@Nullable Evade counter;
 	/** Thrown by a boxer with nothing left ({@link Fists#gassed}). */
 	boolean gassed;
+	/** The attack button is down on the last click; the stroke waits drawn back for it ({@link Hold}), or has done and went. */
+	boolean down, holding, waited, let;
+	/** The tick this stroke began at, whatever its clock says since; the tick it stopped to wait; and whether that was off the ground. */
+	int began, heldFrom;
+	boolean airborne;
+	/** The move's ticks this stroke's clock is ahead of the world's (while it waits, where it stands), and how much it gathered (0 to 1). */
+	float ahead, charge;
+	/** Where in the move a click let go late caught up from this tick: the blade is swept from there; -1: nothing to catch up. */
+	private float caughtFrom = -1.0F;
+	/** Ticks the stroke that begins now is already into. */
+	private int owed;
+	/** The limb thrown out long, instead of the clip's edge ({@link Hold#stretch}). */
+	Hold.@Nullable Stretch stretch;
+	/** The carry this stroke was thrown out of a dash with ({@link DashBlow#carry}). */
+	DashBlow.@Nullable Lunge lunge;
 	/** Which hands this stroke is ({@link Wield#MAIN}, {@link Wield#OFF}, {@link Wield#BOTH}), and the grip its weapon is in. */
 	byte hands;
 	int grip;
@@ -125,9 +140,14 @@ public final class Swing {
 			return;
 		}
 		PayloadTypeRegistry.serverboundPlay().register(Press.TYPE, Press.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Release.TYPE, Release.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Phase.TYPE, Phase.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player(), payload.direction()));
+		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> {
+			press(context.player(), payload.direction());
+			Hold.press(context.player());
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, context) -> Hold.release(context.player()));
 		Contact.init();
 		Wield.init();
 		Counters.init();
@@ -154,17 +174,66 @@ public final class Swing {
 
 	/** How far into its move this stroke is (the move's own ticks; a punch runs through them quicker than the world's). */
 	int elapsed() {
-		return (int) time(this.owner.tickCount - this.start);
+		return (int) (this.holding ? this.ahead : time(this.owner.tickCount - this.start));
 	}
 
 	/** The move's own tick, {@code real} of the world's in. */
 	float time(float real) {
-		return real * pace(this.paced, this.move);
+		return real * pace(this.paced, this.move) + this.ahead;
 	}
 
 	/** The world's ticks from this stroke's start to {@code tick} of its move. */
 	float real(float tick) {
-		return tick / pace(this.paced, this.move);
+		return (tick - this.ahead) / pace(this.paced, this.move);
+	}
+
+	/** The move's own tick at {@code share} of the world's tick just gone (past 1, the ones to come). */
+	float within(float share) {
+		float now = time(this.owner.tickCount - this.start), pace = pace(this.paced, this.move);
+		return share < 1.0F && this.caughtFrom >= 0.0F ? net.minecraft.util.Mth.lerp(share, this.caughtFrom, now) : now + (share - 1.0F) * pace;
+	}
+
+	/** The stroke stops {@code at} so far into its move, and waits there. */
+	void hold(float at) {
+		this.holding = this.waited = true;
+		this.ahead = at;
+		this.heldFrom = this.owner.tickCount;
+		this.airborne = !this.owner.onGround() && (this.style.isAerial(this.move) || this.move == this.style.plunge);
+		AirFight.onHold(this);
+		DashBlow.wait(this);
+		send();
+	}
+
+	/** The button is up after {@code held} ticks: the stroke goes on. */
+	void letGo(int held) {
+		float at = this.ahead;
+		this.holding = false;
+		if (held <= Hold.TAP) {
+			// only a click: on to where it would have been, though never past the blow itself
+			this.ahead = 0.0F;
+			float now = time(this.owner.tickCount - this.start);
+			this.ahead = Math.min(0.0F, this.move.liveTo() + 0.01F - now);
+			this.caughtFrom = at;
+		} else {
+			this.start = this.owner.tickCount;
+			this.charge = Hold.share(held);
+		}
+		AirFight.onLetGo(this, held);
+		DashBlow.go(this, held);
+		if (this.charge > 0.0F && this.owner instanceof ServerPlayer player) {
+			if (this.style == Style.FIST) {
+				this.bonus *= FistArt.charged(player, this.move, finisher());
+			}
+		}
+		send();
+	}
+
+	/** The blade goes live no sooner than {@code ticks} from now: the arm draws back a little further first. */
+	void drawBack(int ticks) {
+		float left = real(this.move.liveFrom()) - (this.owner.tickCount - this.start);
+		if (left < ticks) {
+			this.ahead -= (ticks - left) * pace(this.paced, this.move);
+		}
 	}
 
 	/** How many of {@code move}'s ticks go by in one of the world's, for a stroke that really takes {@code paced} (0: its own). */
@@ -367,6 +436,12 @@ public final class Swing {
 	}
 
 	private void begin(Move next, boolean sprint, boolean string) {
+		this.holding = this.waited = this.let = this.airborne = false;
+		this.ahead = this.charge = 0.0F;
+		this.caughtFrom = -1.0F;
+		this.began = this.owner.tickCount;
+		this.stretch = null;
+		this.lunge = null;
 		this.beat = 0;
 		this.fullPace = false;
 		this.running = sprint;
@@ -383,6 +458,12 @@ public final class Swing {
 		this.grip = Wield.grip(this.owner, this.style);
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
 		this.paced = string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
+		if (this.owed > 0) {
+			if ((int) time(this.owed + 1) <= next.liveTo()) {
+				this.start -= this.owed;
+			}
+			this.owed = 0;
+		}
 		this.gassed = this.style == Style.FIST && Fists.gassed(this.owner);
 		this.edgeTo = School.edgeTo(this.owner, this.style, striker()) + Fists.reach(this.style, next);
 		this.queued = false;
@@ -428,6 +509,7 @@ public final class Swing {
 		swing.start -= Math.max(0, (int) swing.real(swing.move.liveFrom()) - ANSWER_WINDUP - (owner.tickCount - swing.start));
 		swing.extra = extra;
 		swing.answered = landed;
+		swing.waited = true; // (it's already on its way)
 		swing.send();
 		return true;
 	}
@@ -468,7 +550,9 @@ public final class Swing {
 		if (recoil) {
 			this.beat = 0;
 		}
-		this.running = false;
+		this.running = this.holding = false;
+		this.ahead = 0.0F;
+		this.owed = 0;
 		this.state = State.RECOVERY;
 		this.start = this.owner.tickCount;
 		this.queued = false;
@@ -482,7 +566,8 @@ public final class Swing {
 			ArmedHumanoids.recovered(mob);
 		}
 		this.beat = 0;
-		this.running = false;
+		this.running = this.holding = false;
+		this.ahead = this.charge = 0.0F;
 		this.state = State.IDLE;
 		this.move = null;
 		this.queued = false;
@@ -548,6 +633,11 @@ public final class Swing {
 		if (!striking.isEmpty()) {
 			BladeSweep.sweep(striking);
 			for (Swing swing : striking) {
+				if (swing.caughtFrom >= 0.0F) {
+					// (a click caught up as far as its blow; that's thrown, so its clock is right again)
+					swing.caughtFrom = -1.0F;
+					swing.ahead = Math.max(0.0F, swing.ahead);
+				}
 				if (swing.landed && swing.landedAt < 0 && swing.state == State.ATTACK) {
 					swing.landedAt = swing.elapsed();
 				}
@@ -593,10 +683,18 @@ public final class Swing {
 			stop();
 			return;
 		}
+		boolean waits = this.state == State.ATTACK && Hold.tick(this);
 		int elapsed = elapsed();
 		if (this.state == State.ATTACK) {
-			if (this.running && elapsed >= 6) {
+			if (this.running && (elapsed >= 6 || waits)) {
 				this.owner.setSprinting(false);
+			}
+			if (waits) {
+				if (this.move == this.style.plunge) {
+					AirFight.tickPlunge(this);
+				}
+				pace(WINDUP_PACE);
+				return;
 			}
 			if (this.linked >= 0 && elapsed >= this.move.liveFrom()) {
 				int key = this.linked;
@@ -626,6 +724,8 @@ public final class Swing {
 				}
 			}
 			if (elapsed >= this.move.duration()) {
+				// (a punch whose button was let go late ends late: the next is that much further on)
+				this.owed = flurry() && this.waited && this.charge == 0.0F ? Math.clamp(this.owner.tickCount - this.start - this.paced, 0, 1) : 0;
 				Move next = this.queued ? follow(this.queuedDirection) : null;
 				Move string = this.owner instanceof net.minecraft.world.entity.Mob mob ? Fencer.next(mob, this) : null;
 				if (string != null) {
@@ -708,6 +808,10 @@ public final class Swing {
 
 	/** {@link #edge(float, Vec3[])}; {@code second}: of a pair's off blade, in a stroke of both. */
 	void edge(float tick, Vec3[] out, boolean second) {
+		if (this.stretch != null) {
+			this.stretch.edge(this, tick, out);
+			return;
+		}
 		BodyClips.Clip clip = School.clip(this.style, this.move, false);
 		if (clip == null) {
 			out[0] = out[1] = this.owner.getEyePosition();
@@ -755,9 +859,9 @@ public final class Swing {
 
 	/** Include elapsed body ticks so a late viewer starts at the current frame. */
 	Phase phase() {
-		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - this.start);
+		int elapsed = this.state == State.IDLE ? 0 : Math.max(0, this.owner.tickCount - (this.holding ? this.heldFrom : this.start));
 		return new Phase(this.owner.getId(), (byte) this.state.ordinal(), (byte) this.style.ordinal(), (byte) (this.move == null ? 0 : this.move.index()), (short) elapsed,
-			this.recoil, this.running, this.parried, (byte) this.paced, this.timed, this.hands);
+			this.recoil, this.running, this.parried, (byte) this.paced, this.timed, this.hands, this.ahead, this.holding);
 	}
 
 	void send() {
@@ -785,8 +889,19 @@ public final class Swing {
 		}
 	}
 
-	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, whether it was thrown back, the ticks it really takes ({@link Swing#paced}), whether it came of a timed link, and which hands it is. */
-	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried, byte paced, boolean timed, byte hands) implements CustomPacketPayload {
+	/** The attack button came up (client to server). */
+	public record Release() implements CustomPacketPayload {
+		public static final Type<Release> TYPE = new Type<>(JaymosPowers.id("swing_release"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Release> CODEC = StreamCodec.unit(new Release());
+
+		@Override
+		public Type<Release> type() {
+			return TYPE;
+		}
+	}
+
+	/** Where a fighter's swing is: its state (0 none, 1 striking, 2 recovering), its move, how many ticks in, whether it was thrown back, the ticks it really takes ({@link Swing#paced}), whether it came of a timed link, which hands it is, how far its clock is ahead (the move's ticks), and whether it waits there, held ({@link Hold}). */
+	public record Phase(int id, byte state, byte style, byte move, short elapsed, boolean recoil, boolean running, boolean parried, byte paced, boolean timed, byte hands, float ahead, boolean held) implements CustomPacketPayload {
 		public static final Type<Phase> TYPE = new Type<>(JaymosPowers.id("swing_phase"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Phase> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.id);
@@ -800,7 +915,9 @@ public final class Swing {
 			buf.writeByte(p.paced);
 			buf.writeBoolean(p.timed);
 			buf.writeByte(p.hands);
-		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readByte()));
+			buf.writeFloat(p.ahead);
+			buf.writeBoolean(p.held);
+		}, buf -> new Phase(buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readShort(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readFloat(), buf.readBoolean()));
 
 		@Override
 		public Type<Phase> type() {

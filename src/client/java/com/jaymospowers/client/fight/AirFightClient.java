@@ -34,9 +34,9 @@ final class AirFightClient {
 			Long plungeStart = player.getAttached(AirFight.PLUNGE_START);
 			if (plungeStart != null) {
 				long age = client.level.getGameTime() - plungeStart;
-				if (age >= 0 && age < AirFight.PLUNGE_HANG) {
+				if (age < AirFight.PLUNGE_HANG) {
 					player.setDeltaMovement(Vec3.ZERO);
-				} else if (age >= AirFight.PLUNGE_HANG) {
+				} else {
 					double frac = Mth.clamp((age - AirFight.PLUNGE_HANG) / 8.0, 0.0, 1.0);
 					double dy = Mth.lerp(frac, AirFight.PLUNGE_SPEED_MIN, AirFight.PLUNGE_SPEED_MAX);
 					player.setDeltaMovement(0.0, dy, 0.0);
