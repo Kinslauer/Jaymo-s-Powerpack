@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4272 a Solmeri comes up to throw a punch in flight (Powers, Kingdoms, 2026-12-27)
+- [ ] #4271 the warrior who tests you remembers you (Powers, 2026-12-27)
+- [ ] #4270 a page that says what you can do (Powers, 2026-12-27)
+- [ ] #4269 broken bones mend tougher (Powers, 2026-12-27)
+- [ ] #4267 a Solmeri's next move wakes in a fight, and practice ends in something more (Powers, 2026-12-27)
+- [ ] #4266 training pays off in your sleep (Kingdoms, 2026-12-27)
 - [ ] #4265 training pays off in your sleep (Powers, 2026-12-27)
 - [ ] #4264 the Solmeri take their foes by the neck (Powers, 2026-12-27)
 - [ ] #4263 the Solmeri tear up boulders, and Thunderclap sends shots back (Powers, 2026-12-27)
@@ -79,13 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4197 class trees in the leveling window (Kingdoms, 2026-12-26)
 - [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
 - [ ] #4195 Solmeri Powers screen description: drop Xeno-Band mention (Powers, Kingdoms, 2026-12-26)
-- [ ] #4191 Epic Knights' heavy weapons fight as what they are (Powers, Kingdoms, 2026-12-26)
-- [ ] #4190 The realms put on the new armour (Kingdoms, 2026-12-26)
-- [ ] #4189 Monks with glaives guard Mohknee's shrines and pagodas (Kingdoms, 2026-12-26)
-- [ ] #4188 ronin and road bandits on Mohknee's roads (Kingdoms, 2026-12-26)
-- [ ] #4187 the clans' patrols: riders, meetings and ambushes on Mohknee's roads (Kingdoms, 2026-12-26)
-- [ ] #4186 Four-stroke strings and the Within rack (Powers, 2026-12-26)
-- …and 1673 older ones.
+- …and 1679 older ones.
 
 ## Health
 
