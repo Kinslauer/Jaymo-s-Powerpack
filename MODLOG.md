@@ -20109,3 +20109,11 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - The game fills in the land round you in rings, a chunk behind you as soon as one ahead, so on a fast flight most of what it made was behind you by the time it was done. Now the land straight ahead of anyone going faster than 10 blocks a second (flight, elytra, a mount, a vehicle) is made and loaded first, and it stays first while you're held at the edge.
 - Five flights on a cloud test server, asking for 48 blocks a second over land nobody had made: 12.4 and 13.0 without it, 19.0, 20.2 and 20.4 with it, all at 20 ticks a second.
 - `core/RoadAhead`: short loading tickets along the way, looked at twice a second for each player; nothing runs on that land. Game test `RoadAheadTests`. Reason only. Built; not played.
+
+## 0.39.37 (2026-12-27): A window in the wormhole (#4268)
+
+The wormhole's tunnel now has a window in its wall, and through it you see the real land you're about to come out in. Hold the strafe key it names to steer in early, or let the tunnel swing you through at the end. ChronoGlimpse loads the landing's chunks in the background as the film starts, never waiting on them, and sends their heights and map colours. ChronoGlimpsePainter paints them once, off the game's thread, at half size in low-end mode.
+
+Each trip has its own colours (ChronoTunnelLook), on the hole as well as in the tunnel: amber through time, blue to a marked place, crimson to the Wroth, green for the way home from it, violet for dragging a foe. The lightning off the runner goes out to the walls instead of across the view.
+
+In first person, the copy of you that outruns the camera is as solid as you are, in your own gear and light. A disarm takes as long as the distance needs, works at the foe for a moment, then runs back to you with the weapon. Other moves end with the runner coming back into you instead of fading. Damage, reach and timing of the blows are unchanged.
