@@ -21,8 +21,10 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 import org.popcraft.chunky.Chunky;
 import org.popcraft.chunky.ChunkyProvider;
+import org.popcraft.chunky.GenerationTask;
+import org.popcraft.chunky.Selection;
 import org.popcraft.chunky.api.ChunkyAPI;
-import org.popcraft.chunky.api.event.task.GenerationCompleteEvent;
+import org.popcraft.chunky.event.task.GenerationTaskFinishEvent;
 
 /**
  * How Chunky's pre-generation shares the server with players (Andy's Calcite picks, 2026-12-11; ideas from Calcite, the
@@ -458,11 +460,13 @@ public final class PregenPacing {
 
 		/** Has every task that ends tell {@link #ENDED}, from Chunky's own threads. */
 		static void listen() {
-			ChunkyAPI api = api();
-			if (api != null) {
-				api.onGenerationComplete(e -> ENDED.add(new Ended(e.world(), e.centerX(), e.centerZ(), e.radiusX(),
-					e.reason() == GenerationCompleteEvent.Reason.COMPLETED, e.reason() == GenerationCompleteEvent.Reason.CANCELLED)));
-			}
+			ChunkyProvider.get().getEventBus().subscribe(GenerationTaskFinishEvent.class, e -> {
+				GenerationTask task = e.generationTask();
+				Selection land = task.getSelection();
+				// (Chunky marks one that ran out as cancelled too, so its saved file isn't carried on)
+				boolean over = task.isCancelled(), left = task.getChunkIterator().hasNext();
+				ENDED.add(new Ended(land.world().getName(), land.centerX(), land.centerZ(), land.radiusX(), over && !left, over && left));
+			});
 		}
 
 		static boolean pause(String world) {
