@@ -482,7 +482,7 @@ public final class ArmourGrime {
 
 	/** Washes {@code amount} off {@code stack}; true if it had any on it. */
 	public static boolean clean(ItemStack stack, int amount) {
-		boolean bloody = com.jaymospowers.core.blood.Bloodied.clean(stack, amount);
+		boolean bloody = com.jaymospowers.core.blood.Bloodied.clean(stack, amount) | Charred.wash(stack, amount);
 		Grime was = grime(stack);
 		if (was == null) {
 			return bloody;
@@ -501,7 +501,7 @@ public final class ArmourGrime {
 			return true;
 		}
 		for (EquipmentSlot slot : SLOTS) {
-			if (grime(body.getItemBySlot(slot)) != null || com.jaymospowers.core.blood.Bloodied.blood(body.getItemBySlot(slot)) != null) {
+			if (grime(body.getItemBySlot(slot)) != null || Charred.of(body.getItemBySlot(slot)) > 0 || com.jaymospowers.core.blood.Bloodied.blood(body.getItemBySlot(slot)) != null) {
 				return true;
 			}
 		}
@@ -533,7 +533,7 @@ public final class ArmourGrime {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (grime(held) != null || com.jaymospowers.core.blood.Bloodied.blood(held) != null) {
+		if (grime(held) != null || Charred.of(held) > 0 || com.jaymospowers.core.blood.Bloodied.blood(held) != null) {
 			// dunk the dirty piece itself: it comes out clean (no water used, like rinsing dye)
 			if (level instanceof ServerLevel server) {
 				clean(held, MAX);

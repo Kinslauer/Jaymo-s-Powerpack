@@ -953,6 +953,19 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Kitchen's own knocks (heavy blows, blasts, hard landings, being run over) ask how well a player keeps their feet ({@code fight.Footing}). */
+	public static void registerFooting() {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			java.util.function.ToDoubleFunction<Player> share = com.jaymospowers.fight.Footing::share;
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addFooting", java.util.function.ToDoubleFunction.class).invoke(null, share);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen: its knocks floor everyone alike
+		}
+	}
+
 	/** (0.17.203) A Z Fighter's hauling brawn. */
 	static final int ZFIGHTER_BRAWN = 2;
 

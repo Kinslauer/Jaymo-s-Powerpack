@@ -156,7 +156,7 @@ public final class ZFighterImpact {
 				flight.from = level.getGameTime();
 				if (flight.limp) {
 					Vec3 on = new Vec3(was.x, 0.0, was.z).normalize().scale(WallBreak.ON);
-					com.jaymospowers.fight.VioletBlow.limp(entity, new Vec3(on.x, WallBreak.LIFT, on.z));
+					com.jaymospowers.fight.VioletBlow.carryOn(entity, new Vec3(on.x, WallBreak.LIFT, on.z));
 				}
 				hurt(level, entity, flight, flight.damage * WALL_SHARE);
 				continue;

@@ -711,6 +711,17 @@ public final class KingdomsCompat {
 		return call("Heritage", "of", new Class<?>[] {Player.class}, null, player) instanceof Enum<?> kind && "SOLMERI".equals(kind.name());
 	}
 
+	/** Whether {@code player} is attuned to ki in Kingdoms ({@code Disciplines.KI} is 1: the attuned, and monks). False without Kingdoms. */
+	public static boolean kiAttuned(Player player) {
+		return Boolean.TRUE.equals(call("Disciplines", "attuned", new Class<?>[] {Player.class, int.class}, false, player, 1));
+	}
+
+	/** Whether {@code player} is at sonic speed on the Solmeri's flight ({@code SolmeriFlight.SONIC_AT} of their throttle). False without Kingdoms. */
+	public static boolean sonic(Player player) {
+		return call("SolmeriFlight", "throttle", new Class<?>[] {net.minecraft.world.entity.Entity.class}, null, player) instanceof Float throttle
+			&& throttle >= 0.8F;
+	}
+
 	/** {@link #solmeriBlood(Player)} for anyone: a player, or a villager or one of the realm's folk by their blood. */
 	public static boolean solmeriBlood(net.minecraft.world.entity.Entity body) {
 		if (body instanceof Player player) {

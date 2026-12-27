@@ -517,7 +517,7 @@ public final class MobExecutions {
 				bestDistance = d;
 			}
 		}
-		if (best == null || !Tripped.knockDown(victim, BROKEN_DOWN_TICKS)) {
+		if (best == null || !Tripped.lay(victim, BROKEN_DOWN_TICKS)) {
 			return;
 		}
 		best.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

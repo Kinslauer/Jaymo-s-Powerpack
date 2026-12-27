@@ -268,13 +268,15 @@ public final class ExecutionLock {
 		}
 	}
 
-	/** After the stagger: down on its back (a player limp in Kitchen's ragdoll, a mob floored and stunned). */
+	/** After the stagger: down on its back (a player who doesn't keep their feet limp in Kitchen's ragdoll, a mob floored and stunned). */
 	private static void fall(ServerLevel level, LivingEntity executioner, Vec3 away) {
 		if (executioner.isRemoved() || !executioner.isAlive()) {
 			return;
 		}
 		if (executioner instanceof ServerPlayer player) {
-			KitchenCompat.knockLimp(player, away.x * FALL_PUSH, FALL_LIFT, away.z * FALL_PUSH);
+			if (com.jaymospowers.fight.Footing.falls(player)) {
+				KitchenCompat.knockLimp(player, away.x * FALL_PUSH, FALL_LIFT, away.z * FALL_PUSH);
+			}
 			player.setDeltaMovement(away.x * FALL_PUSH, FALL_LIFT, away.z * FALL_PUSH);
 			player.needsSync = true;
 			player.syncVelocity = true;

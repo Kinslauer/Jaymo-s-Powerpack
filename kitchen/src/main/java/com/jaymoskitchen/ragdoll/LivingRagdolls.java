@@ -47,7 +47,7 @@ public final class LivingRagdolls {
 	/** A relayed body must be about player-sized and this near the player (blocks), or it's thrown away. */
 	private static final float MIN_SIZE = 0.1F, MAX_SIZE = 8.0F;
 	private static final double MAX_OFFSET = 32.0;
-	/** A landing that really hurt this much (damage taken, half-hearts) knocks them limp. */
+	/** A landing that really hurt this much (damage taken, half-hearts) may knock them limp. */
 	private static final float HARD_LANDING = 6.0F;
 	/**
 	 * (0.5.74) A hit's own push away from where it came from (blocks a tick), and its lift: only a topple, so they fall
@@ -59,9 +59,11 @@ public final class LivingRagdolls {
 	 * A heavy blow floors a player only this often, and only a blast or one that knocks them back
 	 * ({@link #knocksBack}). Andy (2026-11-28): "Players are knocked on the ground far too easily. lower that chance by 80%
 	 * and require targeted hits to the legs, knockback or explosions" (blows to the legs are Powers' LegFell).
-	 * Then (same day): "players 1 in 5, npcs 1 in 2" (NPCs: MobRagdolls).
+	 * Then (same day): "players 1 in 5, npcs 1 in 2" (NPCs: MobRagdolls). Then (2026-12-27): "i'd also like player knockdowns
+	 * to happen 80% less", so 1 in 25; and what always floored them (a hard landing, a big snowball, an elytra crash) does
+	 * 1 time in 5 ({@link #SURE_FLOOR_CHANCE}). Each also asks how well they keep their feet ({@link #addFooting}).
 	 */
-	public static final float PLAYER_FLOOR_CHANCE = 0.2F;
+	public static final float PLAYER_FLOOR_CHANCE = 0.04F, SURE_FLOOR_CHANCE = 0.2F;
 	/** A hard landing tips them forward this fast (their own speed is added on their client). */
 	private static final double LANDING_TIP = 0.2;
 
@@ -83,6 +85,7 @@ public final class LivingRagdolls {
 	private static final List<Predicate<Player>> VETOES = new CopyOnWriteArrayList<>();
 	/** (0.5.13) Anything that keeps a player limp for as long as it says so. */
 	private static final List<Predicate<Player>> HOLDS = new CopyOnWriteArrayList<>();
+	private static final List<java.util.function.ToDoubleFunction<Player>> FOOTING = new CopyOnWriteArrayList<>();
 	private static final List<java.util.function.Function<Player, double @Nullable []>> GRIPS = new CopyOnWriteArrayList<>();
 	/** How hard the local limp player last heaved against a grip (0 to 1), for their client's thrash; and when. */
 	private static volatile float flail;
@@ -223,7 +226,7 @@ public final class LivingRagdolls {
 	 */
 	private static void knockFrom(ServerPlayer player, DamageSource source, float baseDamage, float damageTaken) {
 		if (source.is(DamageTypeTags.IS_FALL)) {
-			if (damageTaken >= HARD_LANDING && !player.hasEffect(MobEffects.SLOW_FALLING)) {
+			if (damageTaken >= HARD_LANDING && floors(player, SURE_FLOOR_CHANCE) && !player.hasEffect(MobEffects.SLOW_FALLING)) {
 				Vec3 look = player.getLookAngle();
 				double flat = Math.hypot(look.x, look.z);
 				if (flat < 1.0E-4) {
@@ -239,7 +242,7 @@ public final class LivingRagdolls {
 			// small hits, and anything that comes from nowhere (fire, drowning, starving, magic)
 			return;
 		}
-		if (!source.is(DamageTypeTags.IS_EXPLOSION) && !knocksBack(player, source) || player.getRandom().nextFloat() >= PLAYER_FLOOR_CHANCE) {
+		if (!source.is(DamageTypeTags.IS_EXPLOSION) && !knocksBack(player, source) || !floors(player, PLAYER_FLOOR_CHANCE)) {
 			// a heavy blow that doesn't throw them back only staggers them; and even a throwing one floors them seldom
 			return;
 		}
@@ -278,6 +281,24 @@ public final class LivingRagdolls {
 	/** Another mod's say: any veto that returns true keeps that player from going limp (and lets them up if they are). */
 	public static void addVeto(Predicate<Player> veto) {
 		VETOES.add(veto);
+	}
+
+	/** Another mod's say: the share of falls left to a player who keeps their feet well (0 never, 1 as anyone). Asked on both sides. */
+	public static void addFooting(java.util.function.ToDoubleFunction<Player> share) {
+		FOOTING.add(share);
+	}
+
+	/** Whether a knock that floors players {@code chance} of the time floors {@code player} now. */
+	public static boolean floors(Player player, float chance) {
+		double c = chance;
+		for (java.util.function.ToDoubleFunction<Player> share : FOOTING) {
+			try {
+				c *= Math.clamp(share.applyAsDouble(player), 0.0, 1.0);
+			} catch (RuntimeException e) {
+				// a broken say changes nothing
+			}
+		}
+		return player.getRandom().nextFloat() < c;
 	}
 
 	public static boolean vetoed(Player player) {

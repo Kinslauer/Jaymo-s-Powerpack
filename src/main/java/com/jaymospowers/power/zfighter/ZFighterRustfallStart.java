@@ -233,7 +233,7 @@ public final class ZFighterRustfallStart {
 			return;
 		}
 		// thrown down on the ground outside, up as the camera comes round to them
-		Tripped.knockDown(player, DARK_TICKS + GRAB_TICKS + FACE_TICKS);
+		Tripped.lay(player, DARK_TICKS + GRAB_TICKS + FACE_TICKS);
 		later(player, 8, () -> {
 			if (miner != null && miner.isAlive()) {
 				miner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

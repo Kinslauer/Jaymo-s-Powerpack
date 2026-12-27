@@ -3,6 +3,7 @@ package com.jaymospowers.costume;
 import com.jaymospowers.gear.WeaponKind;
 import com.jaymospowers.core.ArmourWear;
 import com.jaymospowers.core.gifted.GiftedCostume;
+import com.jaymospowers.core.wet.Charred;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -59,7 +60,7 @@ public final class CostumeWear {
 	/** A symbiote's suit knits its rips closed this much every {@link #KNIT_EVERY} ticks while it is on. */
 	public static final float KNIT = 0.05F;
 	public static final int KNIT_EVERY = 100;
-	/** String and wool a Costume Table's mending takes, each, per stage of tearing (a frayed costume one of each). */
+	/** String and wool a Costume Table's mending takes, each, per stage of tearing or burning (a frayed costume one of each). */
 	public static final int MEND_STRING = 1, MEND_WOOL = 1;
 
 	private CostumeWear() {
@@ -229,21 +230,23 @@ public final class CostumeWear {
 	/** A symbiote's suit knits its rips closed while it is on. */
 	private static void knit(ServerPlayer player) {
 		CostumeDesign worn = Costume.worn(player);
-		if (worn != null && living(player, worn) && worn.integrity() < 1.0F && Costume.shown(player) != null) {
-			player.setAttached(Costume.WORN, worn.withIntegrity(worn.integrity() + KNIT));
+		if (worn != null && living(player, worn) && (worn.integrity() < 1.0F || worn.burnt() > 0) && Costume.shown(player) != null) {
+			player.setAttached(Costume.WORN, worn.withIntegrity(worn.integrity() + KNIT).withBurnt(worn.burnt() - Math.round(KNIT * Charred.MAX)));
 		}
 	}
 
 	/**
-	 * How many stages of tearing the costume {@code player} wears has to mend (0 for a whole one or none, or a symbiote's
+	 * How many stages of tearing or burning ({@link Charred}), whichever is worse, the costume {@code player} wears has to mend (0 for a whole one or none, or a symbiote's
 	 * suit). For Jaymo's Kingdoms' tailors, by reflection.
 	 */
 	public static int tears(ServerPlayer player) {
 		CostumeDesign worn = Costume.worn(player);
-		if (worn == null || living(player, worn) || worn.integrity() >= 1.0F) {
-			return 0;
-		}
-		return worn.tear() + 1;
+		return worn == null || living(player, worn) ? 0 : damage(worn);
+	}
+
+	/** {@link #tears}, of a costume of cloth (either side). */
+	public static int damage(CostumeDesign worn) {
+		return Math.max(worn.integrity() >= 1.0F ? 0 : worn.tear() + 1, Charred.stage(worn.burnt()));
 	}
 
 	/** Whether {@code player} can't have it mended now because they're fighting (and tells them so). */
@@ -264,7 +267,7 @@ public final class CostumeWear {
 		if (tears(player) == 0 || fighting(player)) {
 			return false;
 		}
-		player.setAttached(Costume.WORN, worn.withIntegrity(1.0F));
+		player.setAttached(Costume.WORN, worn.withIntegrity(1.0F).withBurnt(0));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, 1.2F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.costume.mended"));
 		return true;

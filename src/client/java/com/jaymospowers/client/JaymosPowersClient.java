@@ -169,6 +169,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wet.WetClient.init();
 		com.jaymospowers.client.air.AirClient.init();
 		com.jaymospowers.client.wet.ArmourGrimeTextures.init();
+		com.jaymospowers.client.wet.CharTextures.init();
 		com.jaymospowers.client.wounds.DressingsLayer.register();
 		com.jaymospowers.client.armory.LodgedLayer.register();
 		com.jaymospowers.client.armory.LeadLayer.register();
