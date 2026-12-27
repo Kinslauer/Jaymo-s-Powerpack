@@ -4,10 +4,13 @@ import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.core.Debris;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Shakes;
+import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.xenoform.XenoForm;
 import com.jaymospowers.power.xenoform.XenoUltimate;
 import com.jaymospowers.power.xenoform.XenoformPower;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -36,6 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.20.9) Bulwark's Ultimate, Titan: the four-armed brute grown to twice your size in stone plate, with a health bar of its own on
@@ -44,7 +48,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>R, Quake Combo: four blows, one per arm, then a double-fisted hammer that launches the target and breaks the block behind it.</li>
  * <li>G, Wallbreaker Clap: a wider shockwave that also smashes the wall ahead.</li>
  * <li>V, Boulder Hurl: each pair of arms holds a creature; V again throws both. Aimed at the ground, it rips out a big chunk that
- * bursts on landing.</li>
+ * bursts on landing; held instead ({@link #PACK_TICKS}), the four hands pack that chunk into one stone the size of a head and fire it: it
+ * goes through creatures and walls alike (Andy's pick, 2026-12-27, after God Wand's Stone Cannon).</li>
  * <li>B, Meteor Slam: a higher leap and a landing that shakes the screen.</li>
  * <li>C, Earthsplitter: all four fists hammer the ground and a fissure runs along your look.</li>
  * </ul>
@@ -67,6 +72,11 @@ public final class Titan extends XenoUltimate {
 	public static final float HURL_DAMAGE = 8.0F;
 	/** The ticks a thrown chunk is watched for its landing. */
 	public static final int HURL_WATCH = 160;
+	/** The packed shot: let go sooner than this it is the plain hurl; packed after this long; its own cooldown (12 s). */
+	public static final int PACK_TAP = 8, PACK_TICKS = 30, PACK_COOLDOWN = 240;
+	/** How far it goes, how fast (blocks/tick), how wide it hits, what it does to the first it meets, and what each body leaves of that. */
+	public static final double SHOT_RANGE = 56.0, SHOT_SPEED = 4.0, SHOT_RADIUS = 1.3;
+	public static final float SHOT_DAMAGE = 40.0F, SHOT_KEEPS = 0.85F, SHOT_LEAST = 12.0F;
 	/** Meteor Slam: cooldown, the leap's out and up, the landing's radius, damage and shove. */
 	public static final int SLAM_COOLDOWN = 140;
 	public static final double LEAP_OUT = 1.3, LEAP_UP = 1.25, SLAM_RADIUS = 6.0;
@@ -107,8 +117,27 @@ public final class Titan extends XenoUltimate {
 		}
 	}
 
+	/** A packed shot on its way: where from, which way, how far it will get, how far it has got, whom it has been through, and what it has left. */
+	private static final class Packed {
+		final Vec3 origin, dir;
+		final double end;
+		double reached;
+		float damage = SHOT_DAMAGE;
+		final Set<Integer> struck = new HashSet<>();
+
+		Packed(Vec3 origin, Vec3 dir, double end) {
+			this.origin = origin;
+			this.dir = dir;
+			this.end = end;
+		}
+	}
+
 	/** What each Titan has under way (server thread only). */
 	private static final class Work {
+		/** V held over the ground since this tick (-1: not), and what is being packed. */
+		long packing = -1L;
+		@Nullable BlockHitResult chunk;
+		final List<Packed> shots = new ArrayList<>();
 		final List<Hurl> hurls = new ArrayList<>();
 		final List<Fissure> fissures = new ArrayList<>();
 	}
@@ -161,6 +190,9 @@ public final class Titan extends XenoUltimate {
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
 		if (!down) {
+			if (key == PowerKey.ABILITY_3) {
+				unpack(player, live);
+			}
 			return;
 		}
 		switch (key) {
@@ -312,14 +344,15 @@ public final class Titan extends XenoUltimate {
 
 	/** Breaks the block at {@code pos} if it is breakable (hardness up to {@link #BREAK_MAX_HARDNESS}, no contents, no fluid, and the player may touch it). */
 	private static boolean breakBlock(ServerPlayer player, BlockPos pos) {
+		return breakable(player, pos) && player.level().destroyBlock(pos, true, player);
+	}
+
+	static boolean breakable(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.level();
 		BlockState state = level.getBlockState(pos);
 		float hardness = state.getDestroySpeed(level, pos);
-		if (state.isAir() || state.hasBlockEntity() || hardness < 0.0F || hardness > BREAK_MAX_HARDNESS || !state.getFluidState().isEmpty()
-			|| !level.mayInteract(player, pos)) {
-			return false;
-		}
-		return level.destroyBlock(pos, true, player);
+		return !state.isAir() && !state.hasBlockEntity() && hardness >= 0.0F && hardness <= BREAK_MAX_HARDNESS && state.getFluidState().isEmpty()
+			&& level.mayInteract(player, pos);
 	}
 
 	// ---- G: Wallbreaker Clap ----
@@ -408,13 +441,146 @@ public final class Titan extends XenoUltimate {
 			}
 			return true;
 		}
-		// a chunk of the ground, hurled
+		// the ground: hurled or packed is settled as V is let go (unpack)
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(GRAB_REACH + 1.0)), ClipContext.Block.COLLIDER,
 			ClipContext.Fluid.NONE, player));
-		if (hit.getType() != HitResult.Type.BLOCK) {
+		if (hit.getType() == HitResult.Type.BLOCK) {
+			Work work = WORK.computeIfAbsent(player.getUUID(), id -> new Work());
+			work.packing = level.getGameTime();
+			work.chunk = hit;
+		}
+		return false;
+	}
+
+	/** V let go over the ground: a tap (or not yet packed) hurls the chunk, as ever; packed, it is fired. */
+	private static void unpack(ServerPlayer player, XenoformPower.Live live) {
+		Work work = WORK.get(player.getUUID());
+		if (work == null || work.packing < 0L || work.chunk == null) {
+			return;
+		}
+		long held = player.level().getGameTime() - work.packing;
+		BlockHitResult hit = work.chunk;
+		work.packing = -1L;
+		work.chunk = null;
+		if (!ready(player, live, V)) {
+			return;
+		}
+		if (held < PACK_TICKS) {
+			if (hurlChunk(player, hit)) {
+				cooldown(player, live, V, HURL_COOLDOWN);
+			}
+		} else if (firePacked(player, hit, work)) {
+			cooldown(player, live, V, PACK_COOLDOWN);
+		}
+	}
+
+	/** While V is held over the ground: grit drawn in to the hands, tighter and tighter, and a knock when it is packed. */
+	private static void packTick(ServerPlayer player, Work work) {
+		if (work.packing < 0L || work.chunk == null) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long held = level.getGameTime() - work.packing;
+		if (held < PACK_TAP) {
+			return;
+		}
+		BlockState stone = level.getBlockState(work.chunk.getBlockPos());
+		if (stone.isAir()) {
+			work.packing = -1L;
+			work.chunk = null;
+			return;
+		}
+		Vec3 hands = player.getEyePosition().add(player.getLookAngle().scale(1.6)).add(0.0, -0.6, 0.0);
+		double loose = Math.max(0.15, 1.6 * (1.0 - held / (double)PACK_TICKS));
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, stone), hands.x, hands.y, hands.z, 6, loose, loose, loose, 0.02);
+		if (held == PACK_TICKS) {
+			sound(player, SoundEvents.ANVIL_LAND, 0.9F, 0.6F);
+			sound(player, SoundEvents.DEEPSLATE_BREAK, 1.2F, 0.5F);
+		}
+	}
+
+	/** Fires the packed chunk along the look: through creatures and walls, to its range or the first thing it can't break. */
+	private static boolean firePacked(ServerPlayer player, BlockHitResult hit, Work work) {
+		ServerLevel level = player.level();
+		int color = level.getBlockState(hit.getBlockPos()).getMapColor(level, hit.getBlockPos()).col;
+		BlockCluster chunk = BlockCluster.rip(level, hit, CHUNK_BLOCKS, 50.0F, player);
+		if (chunk == null) {
 			return false;
 		}
+		chunk.discard();
+		Vec3 dir = player.getLookAngle(), from = player.getEyePosition().add(dir.scale(1.2)).add(0.0, -0.3, 0.0);
+		double end = SHOT_RANGE;
+		BlockPos seen = null;
+		for (double d = 0.0; d < SHOT_RANGE; d += 0.4) {
+			BlockPos at = BlockPos.containing(from.add(dir.scale(d)));
+			if (at.equals(seen)) {
+				continue;
+			}
+			// (a town's walls stop it: it would go through the houses behind)
+			boolean town = (seen == null || at.getX() >> 4 != seen.getX() >> 4 || at.getZ() >> 4 != seen.getZ() >> 4)
+				&& ZFighterKingdoms.protectedLand(level, at, 0.0);
+			seen = at;
+			if (town || !Loaded.made(level, at)) {
+				end = d;
+				break;
+			}
+			if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty() && !breakable(player, at)) {
+				end = d;
+				break;
+			}
+		}
+		work.shots.add(new Packed(from, dir, end));
+		int ticks = Math.max(2, (int)Math.ceil(end / SHOT_SPEED));
+		MagicFx.boulder(level, from, from.add(dir.scale(end)), 0.9F, color == 0 ? 0x8A8580 : color, ticks);
+		MagicFx.stroke(level, from, from.add(dir.scale(end)), null, 0.5F, 0xE8DFD0, ticks + 6);
+		MagicFx.ring(level, from.add(dir.scale(1.5)), dir, 2.5F, 0xE8DFD0, 8);
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+		player.push(dir.scale(-0.5));
+		player.syncVelocity = true;
+		sound(player, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.3F);
+		sound(player, SoundEvents.WARDEN_SONIC_BOOM, 0.8F, 1.4F);
+		Shakes.heavy(player, player.position(), CLAP_SHAKE_RANGE, CLAP_SHAKE);
+		return true;
+	}
+
+	/** One tick of a packed shot. False when it has gone as far as it will. */
+	private static boolean fly(ServerPlayer player, Packed shot) {
+		ServerLevel level = player.level();
+		double to = Math.min(shot.end, shot.reached + SHOT_SPEED);
+		Vec3 a = shot.origin.add(shot.dir.scale(shot.reached)), b = shot.origin.add(shot.dir.scale(to));
+		List<LivingEntity> met = level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(SHOT_RADIUS + 1.0),
+			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && !spared(player, e) && !shot.struck.contains(e.getId())
+				&& e.getBoundingBox().inflate(SHOT_RADIUS).clip(a, b).isPresent());
+		met.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(shot.origin)));
+		for (LivingEntity living : met) {
+			shot.struck.add(living.getId());
+			living.hurtServer(level, player.damageSources().playerAttack(player), shot.damage);
+			com.jaymospowers.core.Crushing.mark(living);
+			shove(living, a, 1.2, 0.35);
+			shot.damage = Math.max(SHOT_LEAST, shot.damage * SHOT_KEEPS);
+		}
+		for (double d = shot.reached; d <= to; d += 0.5) {
+			BlockPos middle = BlockPos.containing(shot.origin.add(shot.dir.scale(d)));
+			for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+				breakBlock(player, middle.relative(side));
+			}
+			breakBlock(player, middle);
+		}
+		shot.reached = to;
+		if (to < shot.end) {
+			return true;
+		}
+		if (shot.end < SHOT_RANGE) {
+			land(player, b);
+		}
+		return false;
+	}
+
+	/** A chunk of the ground, hurled. */
+	private static boolean hurlChunk(ServerPlayer player, BlockHitResult hit) {
+		ServerLevel level = player.level();
 		BlockCluster chunk = BlockCluster.rip(level, hit, CHUNK_BLOCKS, 50.0F, player);
 		if (chunk == null) {
 			return false;
@@ -532,6 +698,8 @@ public final class Titan extends XenoUltimate {
 
 	private static void workTick(ServerPlayer player, Work work) {
 		ServerLevel level = player.level();
+		packTick(player, work);
+		work.shots.removeIf(shot -> !fly(player, shot));
 		for (java.util.Iterator<Hurl> it = work.hurls.iterator(); it.hasNext();) {
 			Hurl hurl = it.next();
 			Entity chunk = level.getEntity(hurl.id);
@@ -549,7 +717,7 @@ public final class Titan extends XenoUltimate {
 				it.remove();
 			}
 		}
-		if (work.hurls.isEmpty() && work.fissures.isEmpty()) {
+		if (work.hurls.isEmpty() && work.fissures.isEmpty() && work.shots.isEmpty() && work.packing < 0L) {
 			WORK.remove(player.getUUID());
 		}
 	}
