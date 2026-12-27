@@ -1,2 +1,2 @@
-for f in mods/*.jar; do for d in $(unzip -Z1 "$f" 'data/*/worldgen/*' 2>/dev/null | grep json); do unzip -p "$f" "$d" 2>/dev/null | tr -d '\n' | grep -q '"minecraft:disk"' && echo "DISK $f $d $(unzip -p "$f" "$d" | tr -d ' \n\t' | cut -c1-420)"; done; done > /tmp/disks & 
-wait; sort /tmp/disks | head -90
+T=500 X="-Dfp.min=0 -Dfp.fix=true -Dfp.marks=true" fly marks "m,1.0,60,3000,0,1" 6 5 "-Dfp.settle=300"
+crash

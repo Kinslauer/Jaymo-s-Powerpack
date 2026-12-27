@@ -153,7 +153,7 @@ public final class FlightProbe implements ModInitializer {
 		}
 		t++;
 		if (t % 10 == 0) { int[] v = view(level); viewSum += v[0]; aheadSum += v[1]; viewN++; if (v[2] == 0) noGround++; }
-		if (t >= l.ticks) { end(server, l); if (Boolean.getBoolean("fp.post")) Post.say(); if (Marks.ON) Marks.say(); next(server); }
+		if (t >= l.ticks) { end(server, l); if (Boolean.getBoolean("fp.post")) Post.say(); if (Marks.ON) { Marks.say(); Marks.disks(server.registryAccess()); } next(server); }
 	}
 	final List<Long> workTimes = new ArrayList<>();
 	/** % of the player's view that is loaded, how many chunks ahead are loaded in a row, whether the one underfoot is */

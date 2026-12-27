@@ -14,6 +14,15 @@ public final class Marks {
 		String at = W.walk(s -> s.skip(2).limit(9).map(f -> f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName() + ":" + f.getLineNumber()).reduce((a, b) -> a + " < " + b).orElse(""));
 		WHO.computeIfAbsent(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(c.getBlockState(p).getBlock()) + " y" + (p.getY() >> 6 << 6) + "  " + at, k -> new LongAdder()).increment();
 	}
+	static final ConcurrentMap<Object, LongAdder> DISK = new ConcurrentHashMap<>();
+	public static void disk(Object f) { DISK.computeIfAbsent(new Key(f), k -> new LongAdder()).increment(); }
+	record Key(Object f) { public int hashCode() { return System.identityHashCode(f); } public boolean equals(Object o) { return o instanceof Key k && k.f == f; } }
+	static String tell(net.minecraft.core.RegistryAccess r, Object f) {
+		String id = ""; for (var reg : r.registries().toList()) for (var e : reg.value().entrySet()) if (e.getValue() == f || String.valueOf(e.getValue()).contains("DiskFeature") && e.getValue() == f) id += " " + e.getKey().identifier();
+		StringBuilder b = new StringBuilder(id + " |"); for (var x : f.getClass().getDeclaredFields()) try { x.setAccessible(true); if (!java.lang.reflect.Modifier.isStatic(x.getModifiers())) b.append(' ').append(x.getName()).append('=').append(String.valueOf(x.get(f)).replaceAll("\\s+", " "), 0, Math.min(300, String.valueOf(x.get(f)).replaceAll("\\s+", " ").length())); } catch (Throwable t) { b.append(t); }
+		return b.toString();
+	}
+	public static void disks(net.minecraft.core.RegistryAccess r) { DISK.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue().sum(), a.getValue().sum())).limit(12).forEach(e -> System.out.println("[fp]   disk columns " + e.getValue().sum() + tell(r, ((Key) e.getKey()).f))); }
 	public static void who(Class<?> c) { System.out.println("[fp]   in " + c.getName()); for (var m : c.getDeclaredMethods()) if (m.getName().contains("$")) System.out.println("[fp]     " + m.getName()); }
 	public static void say() {
 		who(net.minecraft.world.level.levelgen.feature.TreeFeature.class); who(ProtoChunk.class); who(net.minecraft.world.level.block.LeavesBlock.class); who(net.minecraft.server.level.WorldGenRegion.class);
