@@ -1,7 +1,4 @@
-R=corridor2
-ls mods | grep -i jaymo
-cp -r world /tmp/tpl
-go() { rm -rf world; cp -r /tmp/tpl world; T=700 X="-Dfp.min=0 -Dfp.post=true" fly $1 "$2" $3 $4 "-Dfp.settle=2400"; }
-go s8 "s8f,2.4,550,-160,0,1;s8b,1.0,600,1100,0,-1" 12 8
+rm -rf world config/chunky
+T=1100 X="-Dfp.min=0 -Dfp.post=true" fly fin "n48,2.4,900,3000,0,1;n20,1.0,600,3000,1500,1" 12 8 "-Dfp.settle=1500"
 crash
-for l in s8-s8f s8-s8b; do rep "$l-server.txt" 1 waits; rep "$l-server.txt" 0.4 sub onEndTick; rep "$l-server.txt" 0.3 sub 'postProcessGeneration'; rep "$l-server.txt" 0.3 sub 'LeavesBlock.tick'; rep "$l-server.txt" 1.5; done
+for l in fin-n48 fin-n20; do rep "$l-server.txt" 1 waits; rep "$l-server.txt" 2.5; done
