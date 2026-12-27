@@ -132,9 +132,7 @@ public final class GodTier {
 					tapped(player, tap);
 					return true;
 				}
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.god_tier.wait", Component.translatable(move.name()),
-					String.format("%d:%02d", left / 1200, left / 20 % 60)).withStyle(ChatFormatting.GRAY));
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
+				waits(player, move, left);
 				return true;
 			}
 			CHARGING.put(player.getUUID(), new Charge(move, now));
@@ -181,16 +179,69 @@ public final class GodTier {
 		}
 	}
 
-	private static void loose(ServerPlayer player, Move move) {
+	// ---------------------------------------------------------------- as a spell
+
+	private static @Nullable Move byId(String id) {
+		for (Move move : MOVES) {
+			if (move.id().equals(id)) {
+				return move;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * One of them held as a spell of Kingdoms' (which calls these by name, {@code PowersCompat}): whether {@code player} may cast {@code id}
+	 * now, telling them if not. Whose spell it is, and its mana, are Kingdoms' to say; the first offer and the wait of a day are the same.
+	 */
+	public static boolean spellReady(ServerPlayer player, String id) {
+		Move move = byId(id);
+		if (move == null || !player.isAlive() || move.running().test(player)) {
+			return false;
+		}
+		if (!LastAnswer.open(player, id)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.god_tier.unanswered", Component.translatable(move.name())).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		long left = player.getAttachedOrElse(READY, Map.of()).getOrDefault(id, 0L) - player.level().getGameTime();
+		if (left > 0 && !player.isCreative()) {
+			waits(player, move, left);
+			return false;
+		}
+		return true;
+	}
+
+	/** Casts it where they look. False with no ground there, or not {@link #spellReady}. */
+	public static boolean spell(ServerPlayer player, String id) {
+		Move move = byId(id);
+		return move != null && spellReady(player, id) && loose(player, move);
+	}
+
+	/** Every tick for one who knows it as a spell: the offer, before it has ever answered them. */
+	public static void spellTick(ServerPlayer player, String id) {
+		Move move = byId(id);
+		if (move != null && !move.running().test(player)) {
+			LastAnswer.watch(player, id, Component.translatable(move.name()), true);
+		}
+	}
+
+	private static void waits(ServerPlayer player, Move move, long left) {
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.god_tier.wait", Component.translatable(move.name()),
+			String.format("%d:%02d", left / 1200, left / 20 % 60)).withStyle(ChatFormatting.GRAY));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
+	}
+
+	private static boolean loose(ServerPlayer player, Move move) {
 		Vec3 at = aim(player, move);
 		if (at == null) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.ultimate_nowhere").withStyle(ChatFormatting.GRAY));
-			return;
+			return false;
 		}
 		Map<String, Long> ready = new HashMap<>(player.getAttachedOrElse(READY, Map.of()));
 		ready.put(move.id(), player.level().getGameTime() + COOLDOWN);
 		player.setAttached(READY, Map.copyOf(ready));
 		move.cast().go(player, at, LastAnswer.first(player, move.id()));
+		return true;
 	}
 
 	/** Every tick for a holder of its power: the charge while C is held, and the offer before it has ever answered them. */

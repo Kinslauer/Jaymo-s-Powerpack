@@ -209,6 +209,7 @@ final class MagicScreen extends Screen {
 			case "fire_ring", "fire_pillars", "fire_lance" -> Items.FIRE_CHARGE;
 			case "black_flame" -> Items.SOUL_TORCH;
 			case "storm_cloak" -> Items.TRIDENT;
+			case "deepbore" -> Items.POINTED_DRIPSTONE;
 			default -> Items.ENCHANTED_BOOK;
 		};
 	}

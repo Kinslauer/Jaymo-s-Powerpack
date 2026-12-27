@@ -81,19 +81,24 @@ public final class LastAnswer {
 
 	/** Every tick for one who has earned {@code ultimate}: offers it when the moment comes. {@code name}: what the offer calls it. */
 	public static void watch(ServerPlayer player, String ultimate, Component name) {
+		watch(player, ultimate, name, false);
+	}
+
+	/** The same; {@code spell}: it is cast like any other spell of theirs, not brought out on Sneak + C. */
+	public static void watch(ServerPlayer player, String ultimate, Component name, boolean spell) {
 		if (player.tickCount % LOOK_EVERY != 0 || answered(player, ultimate)) {
 			return;
 		}
 		long now = player.level().getGameTime();
 		if (offered(player, ultimate)) {
 			if ((OFFERS.get(player.getUUID()).until() - now) % SAY_EVERY < LOOK_EVERY) {
-				say(player, name);
+				say(player, name, spell);
 			}
 			return;
 		}
 		OFFERS.remove(player.getUUID());
 		if (moment(player) && Incursion.falling(player.level().getServer())) {
-			offer(player, ultimate, name);
+			offer(player, ultimate, name, spell);
 		}
 	}
 
@@ -105,13 +110,21 @@ public final class LastAnswer {
 
 	/** It offers itself (public for the ultimates' own tests). */
 	public static void offer(ServerPlayer player, String ultimate, Component name) {
+		offer(player, ultimate, name, false);
+	}
+
+	private static void offer(ServerPlayer player, String ultimate, Component name, boolean spell) {
 		ServerLevel level = player.level();
 		OFFERS.put(player.getUUID(), new Offer(ultimate, level.getGameTime() + OFFERED));
-		say(player, name);
+		say(player, name, spell);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.5F, 0.6F);
 	}
 
-	private static void say(ServerPlayer player, Component name) {
+	private static void say(ServerPlayer player, Component name, boolean spell) {
+		if (spell) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.last_answer.spell", name).withStyle(ChatFormatting.GOLD));
+			return;
+		}
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.last_answer", name, Component.keybind("key.sneak"),
 			Component.keybind("key.jaymospowers.ultimate")).withStyle(ChatFormatting.GOLD));
 	}

@@ -1,6 +1,8 @@
 package com.jaymospowers.power.xenoform.forms.ultimate;
 
 import com.jaymospowers.api.PowerKey;
+import com.jaymospowers.core.EarthDrill;
+import com.jaymospowers.core.GodTier;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.power.xenoform.XenoForm;
@@ -57,6 +59,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>B (hold), Spiked Roll: curl into the spiked ball and roll at walking pace; what you roll into is hurt and bounces off.</li>
  * <li>C, Worldmaw: unhinge the jaw and inhale; blocks in the cone are gulped, creatures are dragged in and bitten, then the whole gut
  * comes out as one Gut Blast at double damage.</li>
+ * <li>Sneak + C (hold), Deepbore: it becomes the drill itself, at the last rank ({@link EarthDrill}).</li>
  * </ul>
  * Everything respects {@link #spared} and pvp ({@code canHarmPlayer}); blocks are only eaten where the player may build and interact (so
  * never in adventure mode or a protected spot), the eaten blocks leave nothing behind to farm, and the flying blocks are never placed:
@@ -184,6 +187,8 @@ public final class Worldmaw extends XenoUltimate {
 
 	@Override
 	public void onExit(ServerPlayer player, XenoformPower.Live live) {
+		EarthDrill.lost(player);
+		GodTier.forget(player);
 		State st = STATES.remove(player.getUUID());
 		if (st != null) {
 			clear(st);
@@ -250,6 +255,9 @@ public final class Worldmaw extends XenoUltimate {
 
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
+		if (EarthDrill.busy(player)) {
+			return;
+		}
 		State st = state(player);
 		if (key == PowerKey.ABILITY_4) {
 			if (st.maw > 0 && down) {
@@ -486,6 +494,7 @@ public final class Worldmaw extends XenoUltimate {
 	public void tick(ServerPlayer player, XenoformPower.Live live) {
 		ServerLevel level = player.level();
 		State st = state(player);
+		GodTier.tick(player, EarthDrill.BODY);
 		if (live.rolled) {
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 0, false, false));
 			player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 5, 1, false, false));
