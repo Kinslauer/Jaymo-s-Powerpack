@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * ({@code DarktideDeadwater}) and the red symbiote's Red Harvest ({@code WebRedHarvest}); Andy's picks, 2026-12-27, after God Wand's
  * Crimson Shrine ("give a variation to the red symbiote with tendril swipes").
  * <ul>
- * <li>{@link Kind#WATER}: cuts of black water; the last is the Long Wave, a tall blade of water straight ahead.</li>
+ * <li>{@link Kind#WATER}: a drowned shrine rises behind the caster, and the cuts are black water; the last is the Long Wave, a tall blade of water straight ahead.</li>
  * <li>{@link Kind#FLESH}: tendrils out of the ground; the last is the Reaping, all of them lashed together and swung round.</li>
  * </ul>
  * C looses the last cut early (the storm ends with it); left alone it comes when the storm is spent. Both do 120 in all to a foe who
@@ -62,6 +62,9 @@ public final class CutStorm {
 	public static final int OPEN = 20, SPENT = OPEN + 160, WAIT = SPENT + 100;
 	static final int BEAT = 10, MOST = 24;
 	static final float CUT_DAMAGE = 4.0F, LAST_DAMAGE = 56.0F;
+	/** How likely a cut and the last cut are to take a limb off a mob ({@link Dismember#cut}). */
+	private static final float SEVER = 0.08F, LAST_SEVER = 0.6F;
+	private static final int[] LIMBS = {Dismember.LEFT_ARM, Dismember.RIGHT_ARM, Dismember.LEFT_LEG, Dismember.RIGHT_LEG};
 	/** The last cut: how long its front runs, and until all is over (it is still digging meanwhile). */
 	public static final int RUN = 15, OVER = 40;
 	/** The Long Wave: how far, how wide either side of its line, how deep and how high. */
@@ -87,7 +90,7 @@ public final class CutStorm {
 		}
 	}
 
-	/** One standing: since when, where, the seed clients lay it out by, which, and the last cut (the tick since the start, or -1): from where, which way (radians). */
+	/** One standing: since when, where, the seed clients lay it out by, which, the last cut (the tick since the start, or -1), from where, and which way (radians; until the last cut, the way they faced as it opened). */
 	public record Storm(long start, Vec3 at, int seed, int kind, int last, Vec3 from, float way) {
 		static final StreamCodec<ByteBuf, Storm> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Storm::start,
@@ -143,7 +146,7 @@ public final class CutStorm {
 
 	public static void open(ServerPlayer player, Vec3 at, boolean first, Kind kind) {
 		ServerLevel level = player.level();
-		player.setAttached(STORM, new Storm(level.getGameTime(), at, player.getRandom().nextInt(), kind.ordinal(), -1, Vec3.ZERO, 0.0F));
+		player.setAttached(STORM, new Storm(level.getGameTime(), at, player.getRandom().nextInt(), kind.ordinal(), -1, Vec3.ZERO, (float)Math.toRadians(player.getYRot() + 90.0F)));
 		LIVE.put(player.getUUID(), new Live());
 		if (first) {
 			UltimateFilm.play(player, UltimateFilm.CRANE, FILM_TICKS, RADIUS);
@@ -207,12 +210,18 @@ public final class CutStorm {
 				MagicFx.stroke(level, foot.add(out), foot.subtract(out), new Vec3(0.0, foe.getBbHeight() + 1.0, 0.0), 0.45F, kind.edge, 9);
 			}
 			foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BEAT + 6, 2, false, false), player);
-			GodTier.harm(player, level, foe, CUT_DAMAGE, GodTier.PLAYER_MOST, live.taken, null);
+			cut(player, level, foe, CUT_DAMAGE, live, SEVER);
 		}
 		if (!foes.isEmpty()) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), kind == Kind.WATER ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.SLIME_ATTACK,
 				SoundSource.PLAYERS, 1.2F, 0.6F + random.nextFloat() * 0.5F);
 		}
+	}
+
+	/** A real blade's cut: an arm or a leg may come off by the usual rules. */
+	private static void cut(ServerPlayer player, ServerLevel level, LivingEntity foe, float damage, Live live, float sever) {
+		int part = LIMBS[player.getRandom().nextInt(LIMBS.length)];
+		Dismember.cut(player, foe, part, sever, () -> GodTier.harm(player, level, foe, damage, GodTier.PLAYER_MOST, live.taken, null));
 	}
 
 	static boolean within(Vec3 from) {
@@ -276,7 +285,7 @@ public final class CutStorm {
 				double s = along(kind, foe.getBoundingBox().getCenter().subtract(storm.from()), storm.way(), foe.getBbWidth() * 0.5);
 				if (s >= 0.0 && s <= front) {
 					live.reaped.add(foe.getUUID());
-					GodTier.harm(player, level, foe, LAST_DAMAGE, GodTier.PLAYER_MOST, live.taken, null);
+					cut(player, level, foe, LAST_DAMAGE, live, LAST_SEVER);
 				}
 			}
 		}

@@ -16,15 +16,18 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A storm of cuts, seen by everyone near ({@link CutStorm}). Deadwater: black fins of water standing round the edge and leaning in,
- * and thin bright cuts crossing the air; then the Long Wave, a tall sheet of dark water with a white edge. Red Harvest: great tendrils up out
+ * a drowned shrine risen behind the caster, and thin bright cuts crossing the air; then the Long Wave, a tall sheet of dark water with a white edge. Red Harvest: great tendrils up out
  * of the ground, swaying, and red swipes low across it; then the Reaping, all of them in one cable swung round. The ground itself is a
  * {@code MagicFx} pool, and each cut that lands is shown by the server.
  *
- * <p>Cost a frame, at the most: about 900 quads, and under half that in low-end mode.
+ * <p>Cost a frame, at the most: about 1,000 quads, and under half that in low-end mode.
  */
 public final class CutStormRenderer {
 	private static final double VIEW_DISTANCE = 200.0;
 	private static final int FINS = 11, FINS_LOW = 7, JOINTS = 12, CUTS = 5, CUTS_LOW = 2, CUT_LIFE = 7;
+
+	/** Which way each shrine faces, by its storm's seed. */
+	private static final java.util.Map<Integer, Float> SHRINE_WAY = new java.util.HashMap<>();
 
 	private CutStormRenderer() {
 	}
@@ -55,6 +58,9 @@ public final class CutStormRenderer {
 			float up = Mth.clamp(t / CutStorm.OPEN, 0.0F, 1.0F) * (since < 0.0F ? 1.0F : Math.max(0.0F, 1.0F - since / 8.0F));
 			if (up > 0.0F) {
 				fins(context, storm, level, camera, t, up, low);
+				if (storm.which() == CutStorm.Kind.WATER) {
+					shrine(context, storm, level, camera, up);
+				}
 			}
 			if (since < 0.0F && t >= CutStorm.OPEN && t < CutStorm.SPENT) {
 				cuts(context, storm, camera, t, low);
@@ -112,6 +118,62 @@ public final class CutStormRenderer {
 	private static int mix(int a, int b, float by) {
 		int r = (int)Mth.lerp(by, a >> 16 & 255, b >> 16 & 255), g = (int)Mth.lerp(by, a >> 8 & 255, b >> 8 & 255), l = (int)Mth.lerp(by, a & 255, b & 255);
 		return r << 16 | g << 8 | l;
+	}
+
+	/** The drowned shrine: worn steps, four leaning posts, a heavy roof gone green, and a bell under it. It comes up out of the water, dripping. */
+	private static void shrine(LevelRenderContext context, CutStorm.Storm storm, ClientLevel level, Vec3 camera, float up) {
+		// (once the last cut goes, its way is the cut's; the shrine sinks where it stood)
+		double turn = storm.last() < 0 ? storm.way() : SHRINE_WAY.getOrDefault(storm.seed(), storm.way());
+		if (storm.last() < 0) {
+			if (SHRINE_WAY.size() > 16) {
+				SHRINE_WAY.clear();
+			}
+			SHRINE_WAY.put(storm.seed(), storm.way());
+		}
+		Vec3 ahead = new Vec3(Math.cos(turn), 0.0, Math.sin(turn)), side = Flat.side(ahead), place = storm.at().subtract(ahead.scale(13.0));
+		double ground = Flat.ground(level, place.x, storm.at().y, place.z);
+		Vec3 foot = new Vec3(place.x, ground - 12.0 * (1.0 - up), place.z).subtract(camera);
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
+			int stone = 0x3C4648, weed = 0x2C4A3E, wood = 0x2A2420, bell = 0x5E6A4A;
+			slab(buffer, pose, foot.add(0.0, 0.4, 0.0), ahead, side, 4.6, 0.4, 5.4, 0.0, stone);
+			slab(buffer, pose, foot.add(0.0, 1.1, 0.0), ahead, side, 3.8, 0.35, 4.6, 0.0, Flat.shade(stone, 1.15F));
+			for (int i = 0; i < 4; i++) {
+				double x = i < 2 ? 2.7 : -2.7, z = i % 2 == 0 ? 3.4 : -3.4;
+				slab(buffer, pose, foot.add(ahead.scale(x)).add(side.scale(z)).add(0.0, 4.1, 0.0), ahead, side, 0.38, 2.7, 0.38, i % 2 == 0 ? 0.1 : -0.06, wood);
+			}
+			// the roof, three courses, each smaller and a little askew
+			slab(buffer, pose, foot.add(0.0, 7.0, 0.0), ahead, side, 4.9, 0.35, 5.9, 0.0, weed);
+			slab(buffer, pose, foot.add(ahead.scale(0.15)).add(0.0, 7.8, 0.0), ahead, side, 3.4, 0.5, 4.5, 0.04, Flat.shade(weed, 0.85F));
+			slab(buffer, pose, foot.add(side.scale(0.2)).add(0.0, 8.9, 0.0), ahead, side, 1.6, 0.6, 3.0, -0.05, Flat.shade(weed, 1.1F));
+			// the bell
+			for (int j = 0; j < 3; j++) {
+				Vec3 a = foot.add(0.0, 6.4 - j * 0.7, 0.0), b = foot.add(0.0, 5.7 - j * 0.7, 0.0);
+				tube(buffer, pose, a, b, ahead, side, 0.35 + 0.3 * j, 0.65 + 0.3 * j, Flat.shade(bell, 1.0F - 0.12F * j));
+			}
+		});
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.lightning(), (pose, buffer) -> {
+			// water running off the eaves
+			int wet = ARGB.color((int)(90 * up), storm.which().edge), gone = ARGB.color(0, storm.which().edge);
+			for (int i = 0; i < 18; i++) {
+				double s = (i + Flat.hash(storm.seed(), i, 11)) / 9.0 - 1.0, long_ = 1.5 + 4.0 * Flat.hash(storm.seed(), i, 12);
+				Vec3 a = foot.add(ahead.scale(i % 2 == 0 ? 4.9 : -4.9)).add(side.scale(s * 5.8)).add(0.0, 6.7, 0.0), w = side.scale(0.09);
+				Flat.both(buffer, pose, a.subtract(w), wet, a.add(w), wet, a.add(w).add(0.0, -long_, 0.0), gone, a.subtract(w).add(0.0, -long_, 0.0), gone);
+			}
+		});
+	}
+
+	/** A block of so much either way, leaning {@code lean} sideways from its foot up, each face its own shade. */
+	private static void slab(VertexConsumer buffer, PoseStack.Pose pose, Vec3 c, Vec3 x, Vec3 z, double hx, double hy, double hz, double lean, int rgb) {
+		Vec3 ax = x.scale(hx), az = z.scale(hz), top = c.add(z.scale(lean * hy)).add(0.0, hy, 0.0), foot = c.subtract(z.scale(lean * hy)).add(0.0, -hy, 0.0);
+		Vec3[] round = {ax.add(az), ax.subtract(az), ax.scale(-1.0).subtract(az), az.subtract(ax)};
+		for (int i = 0; i < 4; i++) {
+			Vec3 a = round[i], b = round[(i + 1) % 4];
+			int color = Flat.shade(rgb & 0xFFFFFF, i % 2 == 0 ? 0.8F : 0.62F);
+			Flat.both(buffer, pose, foot.add(a), color, foot.add(b), color, top.add(b), color, top.add(a), color);
+		}
+		int lit = Flat.shade(rgb & 0xFFFFFF, 1.0F), under = Flat.shade(rgb & 0xFFFFFF, 0.45F);
+		Flat.both(buffer, pose, top.add(round[0]), lit, top.add(round[1]), lit, top.add(round[2]), lit, top.add(round[3]), lit);
+		Flat.both(buffer, pose, foot.add(round[0]), under, foot.add(round[1]), under, foot.add(round[2]), under, foot.add(round[3]), under);
 	}
 
 	/** One joint of a tendril: four-sided, each side its own shade. */
