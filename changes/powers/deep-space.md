@@ -12,6 +12,10 @@
   (`SpaceFlight.needsNoAir`). A Z Fighter who isn't attuned still breathes on ki.
 - **Coming down out of space does nothing to the Solmeri.** Their clothes, costume and armour char instead, and at sonic speed
   in air too: singed, charred, then burnt black after about a hundred seconds of it. It never marks bare skin, netherite doesn't
-  char, and it washes off in water or by scrubbing, not in rain (`Charred`, `CharTextures`).
+  char (`Charred`, `CharTextures`).
+- **Burnt clothes stay burnt till they're mended**, MCA outfits too: a tailor mends them or sells you new ones (Kingdoms), or
+  they're new when you respawn. Only armour washes clean, in water or by scrubbing, not in rain. A costume over your clothes burns
+  in their place, keeps it when it's taken off, and is mended by a tailor or at the Costume Table as tears are
+  (`CostumeDesign.burnt`). You're told as they get singed, charred and burnt black.
 - `/unlockall` says it attunes you to ki, which it always did.
 - Built, game tests pass (`SpaceRoomTests` runs the worlds round for years); not played.

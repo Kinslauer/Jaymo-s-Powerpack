@@ -310,10 +310,9 @@ public final class ArmourGrime {
 
 	/** Washes {@code amount} off {@code body}'s own clothes; true if they had any on them. */
 	static boolean washBody(LivingEntity body, int amount) {
-		boolean burnt = Charred.wash(body, amount);
 		Grime was = body(body);
 		if (was == null) {
-			return burnt;
+			return false;
 		}
 		int left = was.amount() - amount;
 		if (left <= 0) {
@@ -498,7 +497,7 @@ public final class ArmourGrime {
 	}
 
 	static boolean anyDirt(LivingEntity body) {
-		if (com.jaymospowers.core.blood.Bloodied.coat(body) != null || body(body) != null || Charred.of(body) > 0) {
+		if (com.jaymospowers.core.blood.Bloodied.coat(body) != null || body(body) != null) {
 			return true;
 		}
 		for (EquipmentSlot slot : SLOTS) {

@@ -1,6 +1,14 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.core.wet.Charred;
+import com.jaymospowers.costume.Costume;
+import com.jaymospowers.costume.CostumeDesign;
+import com.jaymospowers.costume.CostumeWear;
+import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.server.level.ServerPlayer;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -70,7 +78,7 @@ public final class SpaceRoomTests {
 	}
 
 	@GameTest
-	public void clothesCharAndWash(final GameTestHelper helper) {
+	public void clothesCharTillMended(final GameTestHelper helper) {
 		final LivingEntity body = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, 1, 2, 1);
 		body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
 		body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
@@ -84,7 +92,40 @@ public final class SpaceRoomTests {
 		com.jaymospowers.core.wet.ArmourGrime.washAll(body, 3);
 		helper.assertTrue(Charred.of(body) == Charred.MAX, "rain shouldn't take it off");
 		com.jaymospowers.core.wet.ArmourGrime.washAll(body, Charred.MAX);
-		helper.assertTrue(Charred.of(body) == 0 && Charred.of(chest) == 0, "a good wash should");
+		helper.assertTrue(Charred.of(chest) == 0, "a good wash should take it off armour");
+		helper.assertTrue(Charred.of(body) == Charred.MAX, "but burnt cloth should stay burnt");
+		Charred.renew(body);
+		helper.assertTrue(Charred.of(body) == 0, "till it's new");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aTailorMendsWhatBurnt(final GameTestHelper helper) {
+		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "burnt"));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+		helper.assertTrue(Charred.mending(player) == 0 && !Charred.mend(player), "whole clothes should need nothing");
+		int last = 0;
+		for (int burn = 0; burn < Charred.MAX; burn += 4) {
+			Charred.singe(player, 4);
+			final int now = Charred.mending(player);
+			helper.assertTrue(now >= last && now <= 3 && now > 0, "it should cost more the worse it is: " + now + " after " + last);
+			last = now;
+		}
+		helper.assertTrue(last == 3, "burnt black should be the worst: " + last);
+		helper.assertTrue(Charred.mend(player), "a tailor should mend it");
+		helper.assertTrue(Charred.mending(player) == 0 && Charred.of(player) == 0 && Charred.of(player.getItemBySlot(EquipmentSlot.CHEST)) == 0, "all of it");
+
+		// a costume over them burns in their place, carries it, and is mended the same
+		player.setAttached(Costume.WORN, CostumeDesign.DEFAULT);
+		Charred.singe(player, 50);
+		final CostumeDesign worn = Costume.worn(player);
+		helper.assertTrue(worn.burnt() == 50 && Charred.of(player) == 0, "the costume should take it, not what's under it");
+		helper.assertTrue(CostumeWear.tears(player) == 2, "a charred costume should be two stages of mending: " + CostumeWear.tears(player));
+		final var json = CostumeDesign.CODEC.encodeStart(JsonOps.INSTANCE, worn).getOrThrow();
+		helper.assertTrue(CostumeDesign.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(worn), "it should be saved with it");
+		helper.assertTrue(worn.fresh().burnt() == 0, "one newly sewn to its design should be clean");
+		helper.assertTrue(Charred.mend(player) && Costume.worn(player).burnt() == 0 && Charred.mending(player) == 0, "and a tailor should mend it");
+		player.removeAttached(Costume.WORN);
 		helper.succeed();
 	}
 }

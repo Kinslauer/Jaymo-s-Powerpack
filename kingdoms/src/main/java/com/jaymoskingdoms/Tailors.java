@@ -109,7 +109,7 @@ public final class Tailors {
 			return;
 		}
 		FITTINGS.put(player.getUUID(), new Fitting(villager.getUUID(), fee, level.getGameTime()));
-		Speech.tell(level, villager, player, Component.translatable("tailor.jaymoskingdoms.fee", fee), Speech.WHITE);
+		Speech.tell(level, villager, player, Component.translatable(TailorCostumes.mending(player) > 0 ? "tailor.jaymoskingdoms.fee_burnt" : "tailor.jaymoskingdoms.fee", fee), Speech.WHITE);
 		ServerPlayNetworking.send(player, new Open(fee));
 	}
 
@@ -123,6 +123,7 @@ public final class Tailors {
 		// (0.7.498) as much of the fee as they carry, in silver coins
 		Money.chargeUpTo(player, Money.worth(fitting.fee()));
 		Lifestyle.dressed(player);
+		TailorCostumes.renew(player);
 		Entity tailor = level.getEntity(fitting.tailor());
 		if (tailor != null) {
 			Speech.tell(level, tailor, player, Component.translatable("tailor.jaymoskingdoms.done"), Speech.WHITE);

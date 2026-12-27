@@ -110,8 +110,7 @@ public final class WetClient {
 			}
 			int charred = com.jaymospowers.core.wet.Charred.of(stack);
 			if (charred > 0) {
-				String how = charred > 66 ? "black" : charred > 33 ? "charred" : "singed";
-				lines.add(Component.translatable("tooltip.jaymospowers.charred." + how).withStyle(ChatFormatting.DARK_GRAY));
+				lines.add(Component.translatable("tooltip.jaymospowers.charred." + com.jaymospowers.core.wet.Charred.STAGES[com.jaymospowers.core.wet.Charred.stage(charred)]).withStyle(ChatFormatting.DARK_GRAY));
 			}
 			int rust = com.jaymospowers.core.wet.Rust.rust(stack);
 			if (rust >= com.jaymospowers.core.wet.Rust.SPOTTED) {
