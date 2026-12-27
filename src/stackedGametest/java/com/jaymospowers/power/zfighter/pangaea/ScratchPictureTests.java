@@ -101,6 +101,9 @@ public class ScratchPictureTests {
 		long[] began = {System.nanoTime()};
 		short[][] tall = new short[places.size()][WIDE * 16 * WIDE * 16];
 		byte[][] colour = new byte[places.size()][WIDE * 16 * WIDE * 16];
+		short[][] foot = new short[places.size()][WIDE * 16 * WIDE * 16];
+		short[][] ground = new short[places.size()][WIDE * 16 * WIDE * 16];
+		byte[][] under = new byte[places.size()][WIDE * 16 * WIDE * 16];
 		helper.onEachTick(() -> {
 			for (int k = 0; k < 6; k++) {
 				if (n[0] >= places.size()) {
@@ -117,6 +120,30 @@ public class ScratchPictureTests {
 					int o = ((n[1] / WIDE) * 16 + (i >> 4)) * WIDE * 16 + (n[1] % WIDE) * 16 + (i & 15);
 					tall[n[0]][o] = (short) y;
 					colour[n[0]][o] = (byte) state.getMapColor(level, pos).id;
+					// where what's on top ends, and what lies under it: 12 blocks of air or more is a gap
+					int bottom = y, gap = 0, low = y;
+					for (int down = y - 1; down > y - 260 && down > level.getMinY(); down--) {
+						if (chunk.getBlockState(pos.atY(down)).isAir()) {
+							if (++gap == 12) {
+								break;
+							}
+						} else {
+							gap = 0;
+							bottom = down;
+						}
+						if (y - bottom > 70) {
+							break;
+						}
+					}
+					if (gap == 12) {
+						low = bottom - 12;
+						while (low > level.getMinY() && chunk.getBlockState(pos.atY(low)).isAir()) {
+							low--;
+						}
+					}
+					foot[n[0]][o] = (short) bottom;
+					ground[n[0]][o] = (short) low;
+					under[n[0]][o] = (byte) chunk.getBlockState(pos.atY(low)).getMapColor(level, pos.atY(low)).id;
 				}
 				if (++n[1] == WIDE * WIDE) {
 					try {
@@ -126,6 +153,13 @@ public class ScratchPictureTests {
 								out.writeShort(s);
 							}
 							out.write(colour[n[0]]);
+							for (short s : foot[n[0]]) {
+								out.writeShort(s);
+							}
+							for (short s : ground[n[0]]) {
+								out.writeShort(s);
+							}
+							out.write(under[n[0]]);
 						}
 						String text = Base64.getEncoder().encodeToString(raw.toByteArray());
 						System.out.println("PICTURE place " + n[0] + " " + at[0] + " " + at[1] + " " + WIDE * 16 + " " + (System.nanoTime() - began[0]) / 1000000L / n[1] + "ms/chunk " + plan.at(at[0], at[1]));
