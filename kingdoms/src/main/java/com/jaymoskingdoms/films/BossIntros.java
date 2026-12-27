@@ -425,6 +425,10 @@ public final class BossIntros {
 			// it is after them: its bar comes up as the bars go
 			BossBars.met(mob, player);
 		}
+		if (watch.key != null && watch.began && boss instanceof LivingEntity beast && beast.isAlive()) {
+			// (the first sight of its kind: its name, once the film has shown it)
+			com.jaymoskingdoms.NameCards.beast(player, beast);
+		}
 	}
 
 	/** No harm to a player while the film plays; a blow they strike, or leaving the spot, ends that. */

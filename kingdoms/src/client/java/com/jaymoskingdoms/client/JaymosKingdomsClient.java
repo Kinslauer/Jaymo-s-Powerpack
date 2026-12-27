@@ -70,6 +70,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// the trade cities: a market stall's ware on its counter, and the stall's and order board's card
 		ShopStallRenderer.register();
 		CityCardScreen.register();
+		// the name of someone who matters, as they give it
+		NameCardClient.register();
 		EntityRenderers.register(JaymosKingdoms.FOLK, FolkRenderer::new);
 		// the Mohknee tribes red iron shield
 		RedIronShieldRenderer.init();
