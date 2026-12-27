@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 17:59). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 18:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4320 The lands can join in the Overworld's place, and come apart again (operators, test worlds) (Powers, 2026-12-27)
 - [ ] #4319 Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (Powers, Kingdoms, 2026-12-27)
 - [ ] #4317 The joined land, to look over before it can happen (Powers, 2026-12-27)
 - [ ] #4316 falling worlds are remembered, and the Farwatch on breaking them (Powers, Kingdoms, 2026-12-27)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4252 the Wroth's ground is ash at last (Powers, 2026-12-26)
 - [ ] #4251 the Wroth has dried up (Powers, 2026-12-26)
 - [ ] #4250 Timed links: click as your blow lands (Powers, 2026-12-26)
-- [ ] #4249 the eastern weapons reach as far as they look (Powers, Kingdoms, 2026-12-26)
-- …and 1666 older ones.
+- …and 1667 older ones.
 
 ## Health
 
