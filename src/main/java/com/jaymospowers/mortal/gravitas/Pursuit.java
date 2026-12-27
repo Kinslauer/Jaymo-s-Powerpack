@@ -59,7 +59,7 @@ public final class Pursuit {
 	public static final AttachmentType<Integer> QUARRY = AttachmentRegistry.create(JaymosPowers.id("gravitas_quarry"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
-	/** Client to server: attack pressed with somebody to go after. */
+	/** Client to server: attack pressed with somebody to go after, or somebody by the throat ({@link NeckGrab#punch}). */
 	public record Go() implements CustomPacketPayload {
 		public static final Type<Go> TYPE = new Type<>(JaymosPowers.id("gravitas_go_after"));
 		public static final StreamCodec<io.netty.buffer.ByteBuf, Go> CODEC = StreamCodec.unit(new Go());
@@ -145,6 +145,9 @@ public final class Pursuit {
 
 	/** {@code player} shoots after whoever they sent flying; true if they do. */
 	static boolean go(ServerPlayer player) {
+		if (NeckGrab.punch(player)) {
+			return true;
+		}
 		Chase chase = CHASES.get(player.getUUID());
 		if (chase == null || chase.rush >= 0 || chase.blows >= MOST || !able(player) || !flying(chase.quarry)) {
 			return false;
