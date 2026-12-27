@@ -31496,3 +31496,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 
 - Flying fast, a Solmeri lay flat along where they looked even with a charged punch drawn back, a boulder overhead or someone held by the neck, so the arm went into their own back. **They now come up off their belly** while their arms are at it, still leaning into the flight, and lie down again after. At sonic speed the fists-ahead pose waits too.
 - `SolmeriPose`, `PowersCompat.handsBusy` (Powers' `Hands.busy`). Reason only. Built; not played.
+
+## 0.26.42 (2026-12-27): an outlaw lord changes weapon however hard you press him (#4275)
+
+- An outlaw lord takes up his other weapon every sixteen seconds of a fight, but only if he happened to be standing idle just then. Someone who stayed in his reach kept him striking, so he could go a whole fight with the katana. He now changes in the short breath after any string.
+- `OutlawLords.swap`. Reason only. Built; not played.
