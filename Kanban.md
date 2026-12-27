@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 02:54). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 03:08). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,6 +24,7 @@ kanban-plugin: board
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
+- [ ] [[Agents/hollow-mercy-elven|hollow-mercy-elven]] · 💻 Odysseus · #4291 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
