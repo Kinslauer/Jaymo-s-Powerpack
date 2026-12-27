@@ -5,8 +5,13 @@ R="curl -fsSL --retry 6 --retry-all-errors"
 $R -o server.jar https://meta.fabricmc.net/v2/versions/loader/26.3/0.20.1/1.1.0/server/jar
 $R -o boot.jar https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar
 $R -o packwiz-installer.jar https://github.com/packwiz/packwiz-installer/releases/download/v0.5.14/packwiz-installer.jar
-for i in 1 2 3 4 5 6; do java -jar boot.jar --bootstrap-no-update --bootstrap-main-jar packwiz-installer.jar -g -s server https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw.log 2>&1 && break; tail -5 /tmp/pw.log; sleep $((i*15)); done
-ls mods | wc -l
+get() { for i in 1 2 3 4 5 6; do java -jar /tmp/server/boot.jar --bootstrap-no-update --bootstrap-main-jar /tmp/server/packwiz-installer.jar -g -s $1 https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw-$1.log 2>&1 && return 0; tail -5 /tmp/pw-$1.log; sleep $((i*15)); done; return 1; }
+get server
+mkdir -p /tmp/client && (cd /tmp/client && get client)
+# the Deck gets every jar but the ones build.gradle's notOnServer names
+rm -f /tmp/client/mods/{sway-,mc2-interactive-foliage-,DistantHorizons-,distanthorizons-,weather-glass-}*.jar
+cp -n /tmp/client/mods/*.jar mods/; rm -rf /tmp/client
+ls mods/*.jar | wc -l
 echo eula=false > eula.txt
 mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); rm -rf mods; mv hold/mods mods; tail -3 /tmp/first.log
 echo eula=true > eula.txt
