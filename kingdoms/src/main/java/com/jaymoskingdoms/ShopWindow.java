@@ -162,14 +162,38 @@ public final class ShopWindow {
 		Villager v = player.containerMenu instanceof MerchantMenu && ServerPlayNetworking.canSend(player, Open.TYPE) ? keeper(player) : null;
 		if (v != null) {
 			show(player, v, say(player, "welcome"));
+		} else if (CityStalls.rented(player) != null) {
+			showStall(player, "stall");
 		}
+	}
+
+	/** Somebody's rented stall in a trade city's hall: nobody to haggle with, only the goods and their price. */
+	private static void showStall(ServerPlayer player, String say) {
+		CityStalls.Rented stall = CityStalls.rented(player);
+		if (stall == null || !(player.containerMenu instanceof MerchantMenu menu) || !ServerPlayNetworking.canSend(player, Open.TYPE)) {
+			return;
+		}
+		long purse = Money.count(player);
+		Component who = Component.literal(stall.stall.holderName());
+		ServerPlayNetworking.send(player, new Open(menu.containerId, -1, Component.translatable("trade_city.jaymoskingdoms.stall.title_held", who), who, say(player, say), purse,
+			Money.text(player, purse), 0, menu.getOffers()));
+	}
+
+	/** What {@code v}'s shop goes by, or null if they keep none. */
+	private static @Nullable Component name(ServerLevel level, Villager v) {
+		StoreKind kind = CityStalls.is(v) ? Storefronts.kind(v) : null;
+		if (kind != null) {
+			return Component.translatable("shop.jaymoskingdoms.city_stall", Component.translatable("storefront.jaymoskingdoms.board." + kind.id));
+		}
+		Works.Built shop = shopOf(level, v);
+		return shop == null ? null : Component.translatable("shop.jaymoskingdoms." + shop.entry());
 	}
 
 	private static void show(ServerPlayer player, Villager v, Component say) {
 		if (!(v.level() instanceof ServerLevel level) || !(player.containerMenu instanceof MerchantMenu menu) || !ServerPlayNetworking.canSend(player, Open.TYPE)) {
 			return;
 		}
-		Works.Built shop = shopOf(level, v);
+		Component shop = name(level, v);
 		if (shop == null) {
 			return;
 		}
@@ -180,7 +204,7 @@ public final class ShopWindow {
 			}
 		}
 		long purse = Money.count(player);
-		ServerPlayNetworking.send(player, new Open(menu.containerId, v.getId(), Component.translatable("shop.jaymoskingdoms." + shop.entry()),
+		ServerPlayNetworking.send(player, new Open(menu.containerId, v.getId(), shop,
 			Introductions.called(player, v), say, purse, Money.text(player, purse), moves, menu.getOffers()));
 	}
 
@@ -192,7 +216,16 @@ public final class ShopWindow {
 
 	private static void buy(ServerPlayer player, Buy ask) {
 		Villager v = keeper(player);
-		if (v == null || !(player.containerMenu instanceof MerchantMenu menu) || menu.containerId != ask.container() || !menu.stillValid(player)) {
+		CityStalls.Rented stall = v == null ? CityStalls.rented(player) : null;
+		if (v == null && stall == null || !(player.containerMenu instanceof MerchantMenu menu) || menu.containerId != ask.container() || !menu.stillValid(player)) {
+			return;
+		}
+		if (stall != null) {
+			boolean any = buy(player, menu, ask.offer(), ask.count()) > 0;
+			if (any) {
+				stall.sound();
+			}
+			showStall(player, any ? "stall_bought" : "stall_short");
 			return;
 		}
 		int got = buy(player, menu, ask.offer(), ask.count());
@@ -241,7 +274,7 @@ public final class ShopWindow {
 	private static void haggle(ServerPlayer player, Haggle ask) {
 		Villager v = keeper(player);
 		if (v == null || !(player.containerMenu instanceof MerchantMenu menu) || menu.containerId != ask.container() || !menu.stillValid(player)
-			|| ask.move() < 0 || ask.move() >= Persuasion.Move.values().length || !(v.level() instanceof ServerLevel level) || shopOf(level, v) == null) {
+			|| ask.move() < 0 || ask.move() >= Persuasion.Move.values().length || !(v.level() instanceof ServerLevel level) || name(level, v) == null) {
 			return;
 		}
 		Component answer = Persuasion.attempt(player, v, Persuasion.Move.values()[ask.move()]);
