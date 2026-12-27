@@ -44,6 +44,7 @@ public final class SmokePowerClient implements PowerClient {
 		PowerClients.register(SmokePower.ID, INSTANCE);
 		SmokeFieldClient.init();
 		SmokeJetClient.init();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(SmokeCinderwingRenderer::render);
 		SmokeCoilClient.init();
 		SmokeParticlePush.init();
 		SmokeSteam.register();
