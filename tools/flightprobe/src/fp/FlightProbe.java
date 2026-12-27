@@ -110,7 +110,7 @@ public final class FlightProbe implements ModInitializer {
 	void next(MinecraftServer server) {
 		leg++;
 		if (leg >= legs.size()) { say("DONE"); player = null; server.halt(false); return; }
-		Leg l = legs.get(leg); t = 0; settle = 0; px = l.x; pz = l.z;
+		Leg l = legs.get(leg); t = 0; settle = 0; if (l.jump) { begin(); t = 1; return; } px = l.x; pz = l.z;
 	}
 	void place(ServerLevel level) {
 		if (player.level() != level) { say("player is in " + player.level().dimension().identifier()); player.teleportTo(level, px, Y, pz, Set.of(), 0, 0, true); }
