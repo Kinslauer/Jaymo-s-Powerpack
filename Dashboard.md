@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 18:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4263 the Solmeri tear up boulders, and Thunderclap sends shots back (Powers, 2026-12-27)
+- [ ] #4262 the Solmeri go after whoever they send flying (Powers, 2026-12-27)
+- [ ] #4261 the Seacarver, and the Solmeri throw charged punches too (Powers, 2026-12-26)
 - [ ] #4260 the Solmeri's charged punch (Powers, 2026-12-26)
 - [ ] #4257 the sides of the Wroth raid each other (Powers, 2026-12-26)
 - [ ] #4256 eight other ways to live in the Wroth (Powers, Kitchen, 2026-12-26)
@@ -82,14 +85,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4186 Four-stroke strings and the Within rack (Powers, 2026-12-26)
 - [ ] #4185 The Solmeri take up polearms, javelins and rocks (Powers, Kingdoms, 2026-12-26)
 - [ ] #4184 Hit feel, stagger and posture (Powers, 2026-12-26)
-- [ ] #4181 being hunted, as a Vile soul of the Wroth (Powers, Kingdoms, 2026-12-26)
-- [ ] #4180 taking worlds for the Wroth (Powers, Kingdoms, 2026-12-26)
-- [ ] #4179 the urge, and the other one of you (Powers, Kingdoms, 2026-12-26)
-- …and 1668 older ones.
+- …and 1671 older ones.
 
 ## Health
 
-13 problems in the notes: [[Health]].
+14 problems in the notes: [[Health]].
 
 ## Last week
 
