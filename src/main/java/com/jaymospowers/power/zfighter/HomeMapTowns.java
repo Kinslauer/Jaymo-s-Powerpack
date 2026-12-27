@@ -92,6 +92,16 @@ public final class HomeMapTowns {
 		}
 	}
 
+	/** Every standing settlement now: its seat's x and z, and its size (1 to 4, as in {@link Towns}). */
+	public static List<int[]> seats(MinecraftServer server) {
+		Towns now = look(server);
+		List<int[]> out = new ArrayList<>(now.x.length);
+		for (int k = 0; k < now.x.length; k++) {
+			out.add(new int[] {now.x[k], now.z[k], now.size[k]});
+		}
+		return out;
+	}
+
 	private static Towns look(MinecraftServer server) {
 		List<ZFighterKingdoms.Settlement> all = ZFighterKingdoms.settlements(server);
 		List<ZFighterKingdoms.Settlement> kept = new ArrayList<>(all.subList(0, Math.min(all.size(), MOST)));
