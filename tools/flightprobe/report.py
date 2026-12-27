@@ -24,9 +24,13 @@ if mode=="waits":
             w[" < ".join(up[-7:][::-1])]+=v
     print("  server thread waiting on a chunk: %.1f%% of %d samples"%(n*100/total,total))
     for k,v in w.most_common(14): print("  %5.1f%% %s"%(v*100/total,k[:330]))
-elif mode=="tree":
+elif mode in ("tree","sub"):
     root=N()
     for st,v in rows:
+        if mode=="sub":
+            g=[i for i,x in enumerate(st) if sys.argv[4] in x]
+            if not g: continue
+            st=st[g[0]:]
         c=root; c.n+=v
         for x in st:
             x=short(x)
