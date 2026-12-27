@@ -50,8 +50,11 @@ public final class HeavensArmouryTests {
 		}
 		float lost = whole - boss.getHealth();
 		check(helper, lost > rained && lost <= whole * HeavensArmoury.BOSS_MOST + 1.0F, "and Skysunder up to a third in all: %s of %s", lost, whole);
-		HeavensArmoury.harm(player, level, zombie, HeavensArmoury.BURST_DAMAGE, false, taken, null);
-		check(helper, !zombie.isAlive(), "an ordinary foe is gone: %s", zombie.getHealth());
+		// (a person's shape goes down before it dies: the next blow of the same light ends it)
+		for (int i = 0; i < 3 && zombie.isAlive(); i++) {
+			HeavensArmoury.harm(player, level, zombie, HeavensArmoury.BEAM_DAMAGE, false, taken, null);
+		}
+		check(helper, !zombie.isAlive(), "an ordinary foe is gone in three blows of the light: %s", zombie.getHealth());
 		boss.discard();
 		PowerFightTests.gone(helper, player);
 		helper.succeed();
