@@ -20117,3 +20117,9 @@ The wormhole's tunnel now has a window in its wall, and through it you see the r
 Each trip has its own colours (ChronoTunnelLook), on the hole as well as in the tunnel: amber through time, blue to a marked place, crimson to the Wroth, green for the way home from it, violet for dragging a foe. The lightning off the runner goes out to the walls instead of across the view.
 
 In first person, the copy of you that outruns the camera is as solid as you are, in your own gear and light. A disarm takes as long as the distance needs, works at the foe for a moment, then runs back to you with the weapon. Other moves end with the runner coming back into you instead of fading. Damage, reach and timing of the blows are unchanged.
+
+## 0.39.38 (2026-12-27): a thin bar under the crosshair while you wait at the edge of finished land (#4287)
+
+- Andy's fast flight picks (2026-12-27): "Yes, a thin bar under the crosshair". Flying faster than land can be made, you're slowed, and held at the edge of land that hasn't arrived. That looked the same as lag. Now a thin grey bar fills as the land in front of you comes in, and goes once you're moving freely (`TerrainAhead`, drawn by `HudBars` like every other hold).
+- Only while you're held back for more than a third of a second. No text.
+- Reason only. Built; not played.
