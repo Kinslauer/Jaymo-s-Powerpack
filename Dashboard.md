@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 10:00). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 11:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,18 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
+- [ ] #4309 Deepbore - the Worldmaw's and Earth sorcery's god-tier ultimate (Powers, Kingdoms, 2026-12-27)
+- [ ] #4308 Titan's packed shot (Powers, 2026-12-27)
+- [ ] #4307 Wood Walk through anything, for Druids of time (Kingdoms, 2026-12-27)
+- [ ] #4306 Twin Suns and the Eightfold Gate - Z Fighter's god-tier ultimates (Powers, 2026-12-27)
+- [ ] #4305 Cinderwing - Smoke's god-tier ultimate (Powers, 2026-12-27)
+- [ ] #4304 The Whole Sky - Wind Control's god-tier ultimate (Powers, 2026-12-27)
+- [ ] #4303 Deadwater and the Red Harvest - two more god-tier ultimates (Powers, 2026-12-27)
+- [ ] #4302 Stillwinter - Cryokinesis' god-tier ultimate (Powers, 2026-12-27)
+- [ ] #4301 the Singularity packs the ground round what it caught (Powers, 2026-12-27)
+- [ ] #4300 the Dying Star - Gravity's god-tier ultimate (Powers, 2026-12-27)
+- [ ] #4299 Heaven's Armoury - a Divine-born Arsenal user's ultimate (Powers, 2026-12-27)
 - [ ] #4298 Corpses lie still: no more spinning, dancing or creeping bodies (Kitchen, 2026-12-27)
 - [ ] #4297 a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4296 Solmeri take off with the charge jump (Powers, Kingdoms, 2026-12-27)
@@ -72,19 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4244 Bare hands on the new fight core (Powers, 2026-12-26)
 - [ ] #4243 the Wroth's animals are peaceful again (Powers, 2026-12-26)
 - [ ] #4241 eastern sword schools on the fight core (Powers, Kingdoms, 2026-12-26)
-- [ ] #4240 Bodies no longer fly off when swung and let go, lie their own way, and butchered frames lie on their ragdoll (Kitchen, 2026-12-26)
-- [ ] #4239 Tab enters and leaves combat mode (Powers, Kingdoms, 2026-12-26)
-- [ ] #4238 /unlockall gives a Solmeri free flight and all their gold (Kingdoms, 2026-12-26)
-- [ ] #4237 CR-9: shields on the combat core (Powers, Kingdoms, 2026-12-26)
-- [ ] #4236 Monsters and better fighters (Powers, Kingdoms, 2026-12-26)
-- [ ] #4226 high ground is cold again, and the sea is where the sea is (Kingdoms, 2026-12-26)
-- [ ] #4225 fish come in where you can see them (Kingdoms, 2026-12-26)
-- [ ] #4224 big schools show as dark patches on the water (Powers, Kitchen, 2026-12-26)
-- [ ] #4223 fish learn where they're fed (Powers, Kitchen, 2026-12-26)
-- [ ] #4222 fish live: they come to bread, stay while you're calm, and show at the top (Powers, Kitchen, 2026-12-26)
-- [ ] #4221 the sea's ships, whales, sharks and sea events look for the sea where it is (Kingdoms, 2026-12-26)
-- [ ] #4220 fish spawn in a One Dimension world's seas and rivers (Kingdoms, 2026-12-26)
-- …and 1647 older ones.
+- …and 1659 older ones.
 
 ## Health
 
