@@ -7956,6 +7956,24 @@ public final class PowersCompat {
 	}
 
 	/**
+	 * Hands Powers' {@code FeedOnDead} (drinking from the dead, eating what's cut off them) who lives on blood ({@code own}: the player
+	 * and how much they've just had) and who hears of each mouthful ({@code seen}). Nothing without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	static void feedOnDead(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, Float> own, java.util.function.Consumer<Object[]> seen) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> feeding = Class.forName("com.jaymospowers.core.FeedOnDead");
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, Float>>)feeding.getField("OWN").get(null)).add(own);
+			((java.util.List<java.util.function.Consumer<Object[]>>)feeding.getField("SEEN").get(null)).add(seen);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' FeedOnDead (older Powers?)", e);
+		}
+	}
+
+	/**
 	 * Hands Powers' death by cause those the grave won't keep ({@link PallidHollows}): given a dying player, {@code back}
 	 * answers what's done as they get up again (null: they die as anyone does); {@code tint} is the black's vignette (RGB) and
 	 * {@code fading} and {@code woke} its two lines (translation keys). Nothing without Powers (or an older one).
