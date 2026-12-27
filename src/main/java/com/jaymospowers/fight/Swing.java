@@ -295,8 +295,9 @@ public final class Swing {
 			return;
 		}
 		boolean sprint = Strings.sprint(this.owner);
-		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, 1, direction) : style.moves[0];
-		ground(opener, 1, direction, sprint);
+		int number = 1 + (sprint || style != Style.FIST ? 0 : KinStrings.kept(this.owner));
+		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, number, direction) : style.moves[0];
+		ground(opener, number, direction, sprint);
 		if (sprint) {
 			this.bonus *= 1.25F;
 		}
@@ -694,6 +695,7 @@ public final class Swing {
 			return;
 		}
 		if (elapsed >= this.move.recovery()) {
+			KinStrings.keep(this);
 			stop();
 			return;
 		}
