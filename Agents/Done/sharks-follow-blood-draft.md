@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: gemini/sharks-follow-blood
 with: 
@@ -39,3 +39,4 @@ owns:
 PR #4292 opened (`gemini/sharks-follow-blood`), Kingdoms build + `compileGametestJava` + `pr_checks.py` passed. Watching CI checks. Not tested in a live game run.
 
 Review fixes pushed 2026-12-27 (215e8332de): seven faults fixed, `SharkWays`' hunt of the merely hurt gives way to scent, ship packs follow prey ranks (step 4), game tests added. Waiting on CI. Not tried in game.
+- 2026-12-27 07:47 PR #4292 is merged into master; moved to Agents/Done.
