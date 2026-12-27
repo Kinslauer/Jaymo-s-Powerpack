@@ -75,6 +75,25 @@ public final class Loaded {
 	}
 
 	/**
+	 * {@code pos}'s chunk and the first chunk of every structure that reaches into it are loaded, so asking the
+	 * StructureManager about {@code pos} reads no chunk that isn't there.
+	 */
+	public static boolean structureStarts(ServerLevel level, BlockPos pos) {
+		LevelChunk here = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (here == null) {
+			return false;
+		}
+		for (LongSet starts : here.getAllReferences().values()) {
+			for (long ref : starts) {
+				if (level.getChunkSource().getChunkNow(ChunkPos.getX(ref), ChunkPos.getZ(ref)) == null) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * StructureManager.getStructureWithPieceAt over chunks made and loaded only: the start of a structure {@code which}
 	 * accepts with a piece at {@code pos}. The vanilla call gets {@code pos}'s chunk and every start chunk it references
 	 * with getChunk, which loads or makes them on the server thread. INVALID_START when {@code pos}'s chunk isn't loaded;
