@@ -20103,3 +20103,9 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - Every second the game asks which structure each player stands in, for the advancements that hang on it, and reads the answer in the chunk that structure starts in, up to 8 chunks off. Flying fast, that chunk often isn't loaded yet, and the whole server waited for it: 12% of its time and one 3.2 second tick on a test flight over saved land.
 - Until that chunk is loaded the place counts as outside the structure (`WhereYouStandMixin`); the next look a second later settles it. The same look-up for each mob about to spawn no longer waits either (`StructureMobsMixin`): the land's own mobs spawn until it is there.
 - Game test `WhereYouStandTests`. Reason only. Built; not played.
+
+## 0.39.36 (2026-12-27): flying fast into new land gets you about half as far again (#4285)
+
+- The game fills in the land round you in rings, a chunk behind you as soon as one ahead, so on a fast flight most of what it made was behind you by the time it was done. Now the land straight ahead of anyone going faster than 10 blocks a second (flight, elytra, a mount, a vehicle) is made and loaded first, and it stays first while you're held at the edge.
+- Five flights on a cloud test server, asking for 48 blocks a second over land nobody had made: 12.4 and 13.0 without it, 19.0, 20.2 and 20.4 with it, all at 20 ticks a second.
+- `core/RoadAhead`: short loading tickets along the way, looked at twice a second for each player; nothing runs on that land. Game test `RoadAheadTests`. Reason only. Built; not played.
