@@ -1,11 +1,9 @@
-pre() { rm -rf world; T=${3:-420} X="$2" fly $1 "gen,0,3600,0,0,1" 8 5 "-Dfp.commands=chunky world minecraft:overworld;chunky shape square;chunky center 0 0;chunky radius 800;chunky quiet 15;chunky start"
-grep -a -E "Preparing|Done \(|spawn|Task running" run-$1.log | cut -c1-200 | awk 'NR<14 || NR%3==0' | tail -22; grep -a -E "Task running" run-$1.log | tail -1; free -m | head -2; }
-pre plain "" 600
-curl -fsSL --retry 5 -o mods/dh.jar https://api.modrinth.com/maven/maven/modrinth/distanthorizons/TGgEbP9A/distanthorizons-TGgEbP9A.jar; ls -la mods/dh.jar
-mkdir -p config; printf '[common.worldGenerator]\nenableDistantGeneration = false\n' > config/DistantHorizons.toml
-pre dhsend "" 600
-grep -a -i "distant\|horizons\|dh-" run-dhsend.log | cut -c1-220 | sort | uniq -c | sort -rn | head -40
-grep -v '^\s*#' config/DistantHorizons.toml | grep -v '^\s*$' | cut -c1-160 | head -190
-find world -iname "*distant*" -exec ls -la {} \;
-rep "dhsend-gen-workers.txt" 1 flat 30; rep "dhsend-gen-server.txt" 2
+R=corridor2
+[ -d world/dimensions ] || [ -d world/region ] || { echo "no saved world"; ls world; exit 1; }
+du -sh world; cp -r world /tmp/tpl
+go() { rm -rf world; cp -r /tmp/tpl world; T=700 X="-Dfp.min=0 -Dfp.fix=true" fly $1 "$2" $3 $4 "-Dfp.settle=2400"; }
+go s8 "s8f,2.4,550,-160,0,1;s8b,1.0,600,1100,0,-1" 12 8
+go s4 "s4f,2.4,550,-160,0,1" 12 4
 crash
+for l in s8-s8f s8-s8b s4-s4f; do rep "$l-server.txt" 1 waits; rep "$l-server.txt" 1.2; rep "$l-server.txt" 1 flat 45; done
+rep "s8-s8f-workers.txt" 1 flat 45

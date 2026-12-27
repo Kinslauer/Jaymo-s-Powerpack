@@ -35,9 +35,7 @@ jobs:
       - uses: actions/cache/restore@v4
         if: steps.w.outputs.R != ''
         with:
-          path: |
-            /tmp/server/world
-            /tmp/server/.cache
+          path: /tmp/server/world
           key: fp-world-${{ steps.w.outputs.R }}
       - name: Fly
         run: bash tools/flightprobe/run.sh
