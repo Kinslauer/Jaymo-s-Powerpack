@@ -8,7 +8,7 @@ $R -o packwiz-installer.jar https://github.com/packwiz/packwiz-installer/release
 for i in 1 2 3 4 5 6; do java -jar boot.jar --bootstrap-no-update --bootstrap-main-jar packwiz-installer.jar -g -s server https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw.log 2>&1 && break; tail -5 /tmp/pw.log; sleep $((i*15)); done
 ls mods | wc -l
 echo eula=false > eula.txt
-mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); mv hold/mods mods; tail -3 /tmp/first.log
+mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); rm -rf mods; mv hold/mods mods; tail -3 /tmp/first.log
 echo eula=true > eula.txt
 MC=$(find . -name 'server-26.3.jar' | head -1); echo "mc $MC"; find . -maxdepth 3 -name '*.jar' -not -path './mods/*' | head
 mkdir -p /tmp/api && ls mods/ | grep -i '^fabric-api' && for f in mods/fabric-api*.jar; do unzip -qo $f 'META-INF/*' -d /tmp/api || true; done; find /tmp/api -name '*.jar' | wc -l
