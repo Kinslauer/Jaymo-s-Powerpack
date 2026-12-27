@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4298 Corpses lie still: no more spinning, dancing or creeping bodies (Kitchen, 2026-12-27)
+- [ ] #4297 a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4294 the Pyre Keeper no longer crashes the game on joining (Kingdoms, 2026-12-27)
 - [ ] #4290 Going down, being saved and finishing people, rebuilt (Powers, Kingdoms, 2026-12-27)
 - [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4221 the sea's ships, whales, sharks and sea events look for the sea where it is (Kingdoms, 2026-12-26)
 - [ ] #4220 fish spawn in a One Dimension world's seas and rivers (Kingdoms, 2026-12-26)
 - [ ] #4219 The raiders' big ship, and taking her (Powers, Kingdoms, 2026-12-26)
-- [ ] #4217 The lost Wayfarer, out in the dark (Powers, Kingdoms, 2026-12-26)
-- [ ] #4215 A ship you walk around in, out in deep space (Powers, Kingdoms, 2026-12-26)
-- …and 1644 older ones.
+- …and 1646 older ones.
 
 ## Health
 
