@@ -313,6 +313,7 @@ public final class Incursion {
 		int target = state(server).target();
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false);
 		server.overworld().removeAttached(Blows.DEEDS);
+		server.overworld().removeAttached(Aftermath.BREAKERS);
 		set(server, State.QUIET);
 		StarGun.rest(server, target);
 	}
