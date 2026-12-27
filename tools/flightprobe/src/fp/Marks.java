@@ -18,7 +18,7 @@ public final class Marks {
 	public static void disk(Object f) { DISK.computeIfAbsent(new Key(f), k -> new LongAdder()).increment(); }
 	record Key(Object f) { public int hashCode() { return System.identityHashCode(f); } public boolean equals(Object o) { return o instanceof Key k && k.f == f; } }
 	static String tell(net.minecraft.core.RegistryAccess r, Object f) {
-		String id = ""; for (var reg : r.registries().toList()) for (var e : reg.value().entrySet()) if (e.getValue() == f || String.valueOf(e.getValue()).contains("DiskFeature") && e.getValue() == f) id += " " + e.getKey().identifier();
+		String id = ""; for (var reg : r.registries().toList()) for (var e : reg.value().entrySet()) if (e.getValue() == f) id += " " + e.getKey().identifier();
 		StringBuilder b = new StringBuilder(id + " |"); for (var x : f.getClass().getDeclaredFields()) try { x.setAccessible(true); if (!java.lang.reflect.Modifier.isStatic(x.getModifiers())) b.append(' ').append(x.getName()).append('=').append(String.valueOf(x.get(f)).replaceAll("\\s+", " "), 0, Math.min(300, String.valueOf(x.get(f)).replaceAll("\\s+", " ").length())); } catch (Throwable t) { b.append(t); }
 		return b.toString();
 	}
