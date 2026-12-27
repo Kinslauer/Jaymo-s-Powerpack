@@ -19,7 +19,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * a hold, the revive), someone you could execute (a hold of attack), someone you stand behind unseen with a weapon in hand
  * (the stealth kill), a lasso in your hand (throw, hogtie, then the menu),
  * a live maggot (taken for bait with a tap of use), the first head or limb in your hand (tossed, thrown, set down) and the
- * first skeleton's limb looked at (a bone a press; Andy's picks, 2026-12-18), yourself webbed up (tearing free), your first fishing line out (Alt zooms alone then; reeling and letting go), yourself downed (getting up), and yourself downed with a wall beside you (sitting up against it and rising up it). Each
+ * first skeleton's limb looked at (a bone a press; Andy's picks, 2026-12-18), yourself webbed up (tearing free), your first fishing line out (Alt zooms alone then; reeling and letting go), and yourself downed with a wall beside you (sitting up against it and rising up it). Each
  * is shown once per player, flagged {@code body_tip.<player uuid>.<part>} in {@code config/jaymospowers-client.properties};
  * one waits until the card before it is gone, as {@link UiTips}' do. Keys are named by their bindings.
  */
@@ -58,9 +58,8 @@ public final class BodyTips {
 			return;
 		}
 		if (Downed.isDowned(player)) {
-			if (!shown(player, "downed")) {
-				offer(player, "downed", key("key.sneak"));
-			} else if (!shown(player, "wall_sit") && DownedLie.wall(player) != null) {
+			// (getting up is a lesson now: LessonBox)
+			if (!shown(player, "wall_sit") && DownedLie.wall(player) != null) {
 				offer(player, "wall_sit", key("key.jaymospowers.sit"), key("key.sneak"));
 			}
 			return;

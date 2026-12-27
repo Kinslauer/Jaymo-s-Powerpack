@@ -341,6 +341,7 @@ public final class Guard {
 			this.before = this.stance;
 		}
 		this.up = true;
+		com.jaymospowers.core.Lessons.did(this.owner, "fight.guard");
 		this.raised = now;
 		this.stepped = now - GuardStance.STEP;
 		pace(true);
@@ -668,6 +669,7 @@ public final class Guard {
 			}
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
+		com.jaymospowers.core.Lessons.did(this.owner, parry ? "fight.parry" : "fight.block");
 		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, parry, power);
 		if (!parry) {
 			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare

@@ -67,6 +67,7 @@ public final class Variety {
 
 	/** {@code stack} (still whole) was just eaten: a kind not eaten before counts. */
 	static void eaten(ServerPlayer player, ItemStack stack) {
+		com.jaymoskitchen.LessonSteps.did(player, "live.eat");
 		FoodProperties food = stack.get(DataComponents.FOOD);
 		Eaten was = player.getAttached(EATEN);
 		List<Item> foods = was == null ? List.of() : was.foods();

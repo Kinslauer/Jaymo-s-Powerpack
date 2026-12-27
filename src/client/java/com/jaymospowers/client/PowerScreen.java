@@ -233,6 +233,9 @@ public class PowerScreen extends Screen {
 
 	@Override
 	protected void init() {
+		if (this.minecraft.player != null) {
+			com.jaymospowers.client.hud.LessonBox.step(this.minecraft.player, com.jaymospowers.client.hud.LessonBox.Lesson.POWER, "menu");
+		}
 		if (!tabs().contains(this.tab)) {
 			this.tab = tabs().isEmpty() ? Tab.OVERVIEW : tabs().getFirst();
 		}
