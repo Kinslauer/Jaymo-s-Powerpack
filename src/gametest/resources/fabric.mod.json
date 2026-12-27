@@ -41,6 +41,7 @@
 			"com.jaymospowers.fight.SchoolTests",
 			"com.jaymospowers.fight.MonsterBlowTests",
 			"com.jaymospowers.core.MasteryTests",
+			"com.jaymospowers.core.ChunkTidyTests",
 			"com.jaymospowers.core.LandUnderTests",
 			"com.jaymospowers.ground.BedrockSheetTests",
 			"com.jaymospowers.core.RestedTests",

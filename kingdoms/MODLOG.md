@@ -31507,3 +31507,10 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - **Flying over new towns**: a farming town that lacks a mill, a butcher or a healer (and a town in tornado country without a storm cellar) looks for a site for it soon after its land loads. That search tried up to hundreds of sites, three designs each, all in one tick. On a test server with the whole pack, a flight over new land had one of these take a 1.5 s tick by itself. The search now takes about 8 ms of a tick and goes on in the next ones, as the builders' own planning already did, so the same buildings go up on the same kinds of sites, a little later.
 - `TownNeeds` (SEARCHING), `StormCellars`, `Planner.plan` (forced searches keep their own place, so the builders' planning isn't woken by them).
 - Built; not played.
+
+## 0.26.44 (2026-12-27): trees' leaves know how far their trunk is from the start (#4280)
+
+- Every leaf of a tree the game grows (moon, Aether, banyan, oak in some features, saplings too) came into the world marked as far from any wood. Quick Leaf Decay only counts leaves of one kind while a single leaf is being updated, and a whole new tree is measured without one, so it counted none. That's the cause that wasn't found on 2026-12-18.
+- Each of those leaves then found its true distance by ticking when its land loaded: **9 to 14% of the server's time** flying over saved land on a test server. They're now right when the tree is grown (`TreeLeafDistanceMixin`), and fewer should drop saplings and sticks under trees that still stand.
+- New land and new saplings only: trees already in a world still settle the old way, once.
+- Game test `TreeLeafDistanceTests`. Reason only. Built; not played.
