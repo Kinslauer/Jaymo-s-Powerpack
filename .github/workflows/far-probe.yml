@@ -27,7 +27,7 @@ jobs:
           cd /tmp/two; mkdir -p build/farclient/config; printf 'on=false\nchecked-v2=fine\nleaves-v1=true\n' > build/farclient/config/jaymospowers-low-end.properties; printf "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:5\nmaxFps:30\ntutorialStep:none\npauseOnLostFocus:false\n" > build/farclient/options.txt
           export FAR=client XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p -m 700 $XDG_RUNTIME_DIR
           (weston --backend=headless --renderer=gl --width=1280 --height=720 --idle-time=0 > /tmp/weston.log 2>&1 &); sleep 4; export WAYLAND_DISPLAY=wayland-1 SDL_VIDEO_DRIVER=wayland SDL_VIDEODRIVER=wayland; unset DISPLAY; ls $XDG_RUNTIME_DIR
-          timeout 600 bash tools/ci_gradle.sh runFarClient --no-daemon > /tmp/client.log 2>&1; echo "client exit $?"
+          timeout 540 bash tools/ci_gradle.sh runFarClient --no-daemon > /tmp/client.log 2>&1; echo "client exit $?"
       - if: always()
         run: |
           grep -A26 "\[far\]" /tmp/client.log | grep -v "^--" | cut -c1-600 | tail -330; echo ======; grep -v "Error loading class" /tmp/client.log | grep -E "far land|FarLand|ERROR|Exception|Caused|Could not|FAILED|requires|at com.jaymos" | cut -c1-250 | head -60; grep -v "Error loading class" /tmp/client.log | grep -A25 'FATAL\|Crash\|crash' | cut -c1-200 | tail -90; echo =====; grep "\[far\]" /tmp/server.log | tail -25; tail -5 /tmp/server.log; ls -la /tmp/two/build/farclient/Distant*/* 2>/dev/null | head; find /tmp/two/build/farclient -name "*far-land*" | xargs -r ls -la
