@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 00:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -19,12 +19,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+3 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4287 a thin bar under the crosshair while you wait at the edge of finished land (Powers, 2026-12-27)
 - [ ] #4285 flying fast into new land gets you about half as far again (Powers, 2026-12-27)
 - [ ] #4284 a new world's first castle no longer stops the server while its ground is looked for (Kingdoms, 2026-12-27)
 - [ ] #4283 flying over saved land no longer stops the server to ask which structure you're in (Powers, 2026-12-27)
@@ -36,6 +37,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4277 fast flight into new land no longer stops the server (Powers, 2026-12-27)
 - [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
 - [ ] #4275 an outlaw lord changes weapon however hard you press him (Kingdoms, 2026-12-27)
+- [ ] #4274 boxing practice pays off in your sleep too (Powers, 2026-12-27)
+- [ ] #4273 a Solmeri's fists change as the gold climbs (Powers, 2026-12-27)
 - [ ] #4272 a Solmeri comes up to throw a punch in flight (Powers, Kingdoms, 2026-12-27)
 - [ ] #4271 the warrior who tests you remembers you (Powers, 2026-12-27)
 - [ ] #4270 a page that says what you can do (Powers, 2026-12-27)
@@ -82,10 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4213 The Dart and the Mule, power points, and ships that come apart (space travel, part 6) (Powers, 2026-12-26)
 - [ ] #4212 Armed people (Powers, Kingdoms, 2026-12-26)
 - [ ] #4211 One deep space for both of you, with places in it (space travel, part 5) (Powers, 2026-12-26)
-- [ ] #4208 A fast gear, and a jump (space travel, part 4) (Powers, 2026-12-26)
-- [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
-- [ ] #4206 Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (Powers, 2026-12-26)
-- …and 1637 older ones.
+- …and 1640 older ones.
 
 ## Health
 
