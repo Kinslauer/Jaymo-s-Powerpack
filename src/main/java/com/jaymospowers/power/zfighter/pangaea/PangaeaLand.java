@@ -139,12 +139,38 @@ public final class PangaeaLand {
 
 	/** What grows and lies on this chunk: each world with ground here lays its own, where its own biomes are. */
 	public void dress(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
-		for (World world : this.worlds(chunk.getPos())) {
+		Set<World> worlds = this.worlds(chunk.getPos());
+		for (World world : worlds) {
 			PangaeaSource source = this.sources.get(world);
 			if (source != null && source.ground.generator() instanceof NoiseBasedChunkGenerator) {
 				PangaeaHeights.during(source.rise, () -> source.ground.generator().applyBiomeDecoration(level, chunk, structures));
 			} else if (world == World.FELL && this.city != null) {
 				FallingWorldFeature.city(level, this.city[0], this.city[1], this.plan.seed(), false, chunk.getPos().x(), chunk.getPos().z(), this.city[2]);
+			}
+		}
+		if (worlds.size() > 1) {
+			this.snows(level, chunk.getPos());
+		}
+	}
+
+	/**
+	 * Snow and ice where it's cold, column by column: the game lays a chunk's all at once or not at all, by what's at its corner, and
+	 * along a seam that can be somebody else's.
+	 */
+	private void snows(WorldGenLevel level, ChunkPos pos) {
+		for (int i = 0; i < 256; i++) {
+			int x = pos.getMinBlockX() + (i & 15), z = pos.getMinBlockZ() + (i >> 4);
+			BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z), under = at.below();
+			Biome biome = level.getBiome(at).value();
+			if (biome.shouldFreeze(level, under, false)) {
+				level.setBlock(under, Blocks.ICE.defaultBlockState(), 2);
+			}
+			if (biome.shouldSnow(level, at)) {
+				level.setBlock(at, Blocks.SNOW.defaultBlockState(), 2);
+				BlockState ground = level.getBlockState(under);
+				if (ground.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY)) {
+					level.setBlock(under, ground.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY, true), 2);
+				}
 			}
 		}
 	}

@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Scratch, not for merging: writes pictures of the joined land to the log, as heights and map colours. */
 public class ScratchPictureTests {
-	private static final int WIDE = 14;
+	private static final int WIDE = 26;
 
 	static {
 		// (whatever test comes first, a server that never gets done says so and stops, so its log can be read)
