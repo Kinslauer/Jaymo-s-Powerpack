@@ -20012,3 +20012,16 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - **Solmeri warriors and their ruler throw charged punches at you** (a Farwatch champion of theirs too): the arm goes back in plain sight under a violet star, a second and a half before it can go. Step out of its way, parry it, or hit them hard enough to knock it loose. Now and then the ruler goes on to the Seacarver.
 - `mortal.gravitas.ChargedPunch`. Reason only.
 - Game test: the trench, the drag before it, a chest in its way. Built; not played.
+
+## 0.39.22 (2026-12-27): the Solmeri go after whoever they send flying (#4262)
+
+- **Attack while someone you threw is still in the air** (Andy's picks) and you shoot after them for another blow, up to three times: the first two knock them on ahead, the third drives them into the ground. Whatever threw them counts: a charged punch, Sonic Punch, a chase's own blow, a throw out of your arms.
+- Closer than three and a half blocks attack is still attack. You don't take the fall after one. Each blow is as strong as your Sonic Punch is practised, and practises it.
+- `mortal.gravitas.Pursuit`, `client.PursuitClient`. For players of the blood; the Solmeri themselves already rush after who they throw. Reason only. Built; not played.
+
+## 0.39.23 (2026-12-27): the Solmeri tear up boulders, and Thunderclap sends shots back (#4263)
+
+- **Tear up a boulder** (Andy's picks): Grab and Carry's key with nobody in reach, looking at the ground close by, rips about eight blocks out of it and holds them overhead; the key again throws them where you look. It hurts the same whatever it's made of, as much as Grab is practised, and breaks on what stops it. Both hands are full while you hold one, so of the other moves only Dash and Super Speed go.
+- **Thunderclap throws things back**: arrows, javelins, rocks and boulders flying in through its wave turn round and go for whoever sent them.
+- `mortal.gravitas.Boulders`, `Hands`, `client.fight.HandsPose`. Chests, protected land and blocks too hard for you stay put. Reason only.
+- Built; not played.
