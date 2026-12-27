@@ -1,0 +1,105 @@
+package com.jaymospowers.power.zfighter.pangaea;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Whether the Overworld is the joined land, and what of it was kept. It has a file of its own in the world's folder and is read
+ * as the server starts, before any chunk is: a chunk's place on the disk hangs on it ({@code mixin/PangaeaRegionsMixin}).
+ * <p>
+ * The old land is never written over. Chunks that weren't kept are read and written in folders of their own beside the old
+ * ones ({@code region_pangaea1}, a new number each time the lands join), so putting the old land back is only a matter of
+ * looking in the old place again.
+ *
+ * @param round which joining of this world this is, from 1
+ * @param on    whether it's the joined land now, or has been put back
+ */
+record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World> worlds, PangaeaKept kept) {
+	private static final String FILE = "pangaea.dat";
+	/** The last joining of the world that's running, over or not; null if there never was one. Read by the disk's threads too. */
+	private static volatile @Nullable PangaeaJoined last;
+
+	static @Nullable PangaeaJoined last() {
+		return last;
+	}
+
+	/** The joining that holds now, or null. */
+	static @Nullable PangaeaJoined now() {
+		PangaeaJoined joined = last;
+		return joined != null && joined.on ? joined : null;
+	}
+
+	/** Whether this chunk of the Overworld is joined land, not the old. */
+	boolean remade(long chunk) {
+		return !this.kept.has(chunk);
+	}
+
+	PangaeaJoined over() {
+		return new PangaeaJoined(this.round, false, this.seed, this.x, this.z, this.worlds, this.kept);
+	}
+
+	static void set(MinecraftServer server, PangaeaJoined joined) throws IOException {
+		Path file = file(server);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("round", joined.round);
+		tag.putBoolean("on", joined.on);
+		tag.putLong("seed", joined.seed);
+		tag.putInt("x", joined.x);
+		tag.putInt("z", joined.z);
+		tag.putString("worlds", String.join(" ", joined.worlds.stream().map(World::name).toList()));
+		tag.putLongArray("kept", joined.kept.chunks().toLongArray());
+		Files.createDirectories(file.getParent());
+		Path fresh = file.resolveSibling(FILE + "_new");
+		NbtIo.writeCompressed(tag, fresh);
+		Files.move(fresh, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+		last = joined;
+	}
+
+	/** Reads what this world has, as its server starts. Without it the joined land would be read as the old: so if it can't be, the server stops. */
+	static void read(MinecraftServer server) {
+		last = null;
+		Path file = file(server);
+		if (!Files.isRegularFile(file)) {
+			return;
+		}
+		try {
+			CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+			List<World> worlds = new ArrayList<>();
+			for (String name : tag.getStringOr("worlds", "").split(" ")) {
+				Arrays.stream(World.values()).filter(world -> world.name().equals(name)).forEach(worlds::add);
+			}
+			last = new PangaeaJoined(tag.getIntOr("round", 1), tag.getBooleanOr("on", false), tag.getLongOr("seed", 0L), tag.getIntOr("x", 0), tag.getIntOr("z", 0),
+				List.copyOf(worlds), new PangaeaKept(new LongOpenHashSet(tag.getLongArray("kept").orElseGet(() -> new long[0]))));
+		} catch (IOException e) {
+			throw new IllegalStateException("This world's joined land (" + file + ") can't be read; a copy of the world from before is needed", e);
+		}
+	}
+
+	static void forget() {
+		last = null;
+	}
+
+	private static Path file(MinecraftServer server) {
+		return server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve(FILE);
+	}
+
+	/** Where {@code chunk} of a level is on the disk: 0 in the level's own folder, or the number of the joining whose folder it's in. */
+	static int folder(net.minecraft.resources.ResourceKey<Level> level, long chunk) {
+		PangaeaJoined joined = last;
+		return joined != null && joined.on && level == Level.OVERWORLD && joined.remade(chunk) ? joined.round : 0;
+	}
+}
