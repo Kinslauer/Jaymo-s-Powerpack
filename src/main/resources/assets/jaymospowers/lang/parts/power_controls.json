@@ -263,7 +263,7 @@
  "power.jaymospowers.xenoform.key.ability_3.blur.hud": "%3$s|Cyclone",
  "power.jaymospowers.xenoform.key.ability_3.blur_ultimate.hud": "%3$s|Vortex",
  "power.jaymospowers.xenoform.key.ability_3.bulwark.hud": "%3$s|Grab\n%3$s again|Hurl\n%11$s + %3$s again|Suplex",
- "power.jaymospowers.xenoform.key.ability_3.bulwark_ultimate.hud": "%3$s|Boulder Hurl (grab two)\n%3$s again|Hurl both",
+ "power.jaymospowers.xenoform.key.ability_3.bulwark_ultimate.hud": "%3$s|Boulder Hurl (grab two)\n%3$s again|Hurl both\nHold %3$s at the ground|Packed shot",
  "power.jaymospowers.xenoform.key.ability_3.cortex.hud": "%3$s|Mind Lift\n%11$s + %3$s|Visions",
  "power.jaymospowers.xenoform.key.ability_3.croaker.hud": "%3$s|Bound",
  "power.jaymospowers.xenoform.key.ability_3.dud.hud": "%3$s|Play Dead",

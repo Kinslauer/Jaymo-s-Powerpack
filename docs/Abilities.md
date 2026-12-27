@@ -203,6 +203,7 @@ identity), and with a Rig Helm and no costume head piece it flips the faceplate;
 | 190 | Any | passive | Ascension | The power ascends once all 9 aliens are scanned (anyone already ascended stays so) and the power is fully mastered. C then works as an alien. | |
 | 191 | Any | C (ascended) | Ultimate | As an alien: become its Ultimate form for the rest of the timer. C again is the Ultimate's own move where it has one. | |
 | 192 | Bulwark | C | Titan | 2x size, +12 armour, +20 health; the Ground Clap smashes walls up to 3 blocks thick ahead of you. | |
+| 192a | Bulwark, Titan | V at the ground, held 1.5 s, let go | **Packed shot** (new) | Boulder Hurl's chunk packed into one stone and fired: 56 blocks, through creatures (20 hearts to the first, a little less to each after) and through walls as hard as the Wallbreaker's limit. It stops, and bursts, at what it can't break and at the edge of a settlement. 12 s cooldown. A tap is still the hurl (now as you let go), and with a creature in reach V still grabs. | |
 | 193 | Pyre | C | Sunheart | The Flame Jet flies 45% faster; R is a held 12-block beam of fire (2 damage per 4 ticks, lights blocks). | |
 | 194 | Velox | C | Standstill | 6 s: everything living within 24 blocks is nearly frozen, projectiles hang, you get Speed II. C again every 30 s. | |
 | 195 | Prism | C | Geode | Everything within 6 blocks is cased in crystal for 4 s (held, can't strike); projectiles shatter; you get Resistance III. Every 20 s. | |
