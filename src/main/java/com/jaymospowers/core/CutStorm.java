@@ -2,8 +2,6 @@ package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
-import com.jaymospowers.power.arsenal.ArsenalDamocles;
-import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,7 +30,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -74,7 +70,6 @@ public final class CutStorm {
 	/** The furrows the Reaping leaves, by how far out. */
 	private static final double[] FURROWS = {12.0, 20.0, 28.0};
 	static final int DUG = 450;
-	private static final float HARDEST = 50.0F;
 	private static final double LEASH = 24.0;
 	private static final int FILM_TICKS = 50;
 
@@ -293,7 +288,7 @@ public final class CutStorm {
 		for (int n = 0; n < DUG && live.dug < size && live.dug < size * front; n++) {
 			int[] cell = live.ground.get(live.dug++);
 			BlockPos pos = BlockPos.containing(storm.from()).offset(cell[0], cell[1], cell[2]);
-			if (tear(player, level, live, pos)) {
+			if (GodTier.mayTear(player, level, live.settled, pos)) {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
@@ -341,21 +336,6 @@ public final class CutStorm {
 			}
 		}
 		return false;
-	}
-
-	/** Whether the last cut may take this block: not an ore, nothing that holds something, no liquid, nothing as hard as obsidian, and never by a settlement. */
-	private static boolean tear(ServerPlayer player, ServerLevel level, Live live, BlockPos pos) {
-		if (!Loaded.made(level, pos)) {
-			return false;
-		}
-		BlockState state = level.getBlockState(pos);
-		float hardness = state.isAir() ? -1.0F : state.getDestroySpeed(level, pos);
-		if (hardness < 0.0F || hardness >= HARDEST || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.is(BlockTags.ORES)) {
-			return false;
-		}
-		long area = BlockPos.asLong(pos.getX() >> 4, 0, pos.getZ() >> 4);
-		return !live.settled.computeIfAbsent(area, a -> ZFighterKingdoms.protectedLand(level, new BlockPos(pos.getX() & ~15 | 8, pos.getY(), pos.getZ() & ~15 | 8), 16.0))
-			&& ArsenalDamocles.mayBreak(player, level, pos, state);
 	}
 
 	/** Over, downed, gone, or the power went away. */

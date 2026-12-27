@@ -44,6 +44,8 @@ final class ZFighterDivineMoves {
 	static void init() {
 		DivineEntities.init();
 		EightSignCircle.init();
+		com.jaymospowers.power.zfighter.divine.EightfoldGate.init();
+		ZFighterTwinSuns.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			// the blade is never lost to a logout
 			FlyingSword.recall(handler.player);

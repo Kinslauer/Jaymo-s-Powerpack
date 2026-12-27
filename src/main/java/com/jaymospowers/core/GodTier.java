@@ -4,7 +4,9 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Karma;
+import com.jaymospowers.power.arsenal.ArsenalDamocles;
 import com.jaymospowers.power.gravity.GravityPower;
+import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -47,6 +51,8 @@ public final class GodTier {
 	private static final int WAIT = 20 * 20;
 	/** How far below the point aimed at it looks for ground. */
 	private static final int GROUND_SEARCH = 64;
+	/** As hard as this (obsidian), and none of them digs it. */
+	private static final float HARDEST = 50.0F;
 	/** The most health one of them may take from another player. */
 	public static final float PLAYER_MOST = 14.0F;
 
@@ -123,7 +129,7 @@ public final class GodTier {
 			long left = player.getAttachedOrElse(READY, Map.of()).getOrDefault(move.id(), 0L) - now;
 			if (left > 0 && !player.isCreative()) {
 				if (tap != null) {
-					tap.run();
+					tapped(player, tap);
 					return true;
 				}
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.god_tier.wait", Component.translatable(move.name()),
@@ -144,11 +150,17 @@ public final class GodTier {
 		if (held >= CHARGE) {
 			loose(player, move);
 		} else if (held < TAP && tap != null) {
-			tap.run();
+			tapped(player, tap);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ultimate_hold.slipped").withStyle(ChatFormatting.GRAY));
 		}
 		return true;
+	}
+
+	/** Whether {@code player} is charging {@code move} just now. */
+	public static boolean charging(ServerPlayer player, Move move) {
+		Charge charge = CHARGING.get(player.getUUID());
+		return charge != null && charge.move() == move;
 	}
 
 	/** Whether the next press or letting go of C is {@code move}'s: for a power whose plain C is held another way ({@code UltimateHold}). */
@@ -156,6 +168,17 @@ public final class GodTier {
 		Charge charge = CHARGING.get(player.getUUID());
 		return charge != null && charge.move() == move || move.running().test(player)
 			|| player.isShiftKeyDown() && !UltimateHold.charging(player) && earned(player, move) && LastAnswer.open(player, move.id());
+	}
+
+	/** What a tap was before, done as the sneaking it was pressed with, even if they stood up a moment before letting go. */
+	private static void tapped(ServerPlayer player, Runnable tap) {
+		boolean sneaking = player.isShiftKeyDown();
+		player.setShiftKeyDown(true);
+		try {
+			tap.run();
+		} finally {
+			player.setShiftKeyDown(sneaking);
+		}
 	}
 
 	private static void loose(ServerPlayer player, Move move) {
@@ -278,5 +301,23 @@ public final class GodTier {
 			Vaporize.strike(player, zone, () -> foe.hurtServer(level, level.damageSources().playerAttack(player), amount));
 		}
 		taken.put(foe.getUUID(), already + Math.max(0.0F, was - foe.getHealth() - foe.getAbsorptionAmount()));
+	}
+
+	/**
+	 * Whether one of them may take this block, for good: not an ore, nothing that holds something, no liquid, nothing as hard as obsidian,
+	 * never by a settlement. {@code settled}: the caller's own memory of which chunks are. Mob griefing is the caller's to ask.
+	 */
+	public static boolean mayTear(ServerPlayer player, ServerLevel level, Map<Long, Boolean> settled, BlockPos pos) {
+		if (!Loaded.made(level, pos)) {
+			return false;
+		}
+		BlockState state = level.getBlockState(pos);
+		float hardness = state.isAir() ? -1.0F : state.getDestroySpeed(level, pos);
+		if (hardness < 0.0F || hardness >= HARDEST || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.is(BlockTags.ORES)) {
+			return false;
+		}
+		long area = BlockPos.asLong(pos.getX() >> 4, 0, pos.getZ() >> 4);
+		return !settled.computeIfAbsent(area, a -> ZFighterKingdoms.protectedLand(level, new BlockPos(pos.getX() & ~15 | 8, pos.getY(), pos.getZ() & ~15 | 8), 16.0))
+			&& ArsenalDamocles.mayBreak(player, level, pos, state);
 	}
 }
