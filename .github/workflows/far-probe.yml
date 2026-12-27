@@ -23,13 +23,13 @@ jobs:
           mkdir -p build/far && cd build/far && echo eula=true > eula.txt && printf "online-mode=false\nview-distance=5\nsimulation-distance=4\nlevel-seed=4242\nspawn-protection=0\ngamemode=creative\npause-when-empty-seconds=-1\nmax-tick-time=-1\n" > server.properties
           printf '[{"uuid":"%s","name":"Tester","level":4}]' "$(python3 -c "import hashlib,uuid;b=bytearray(hashlib.md5(b'OfflinePlayer:Tester').digest());b[6]=b[6]&15|48;b[8]=b[8]&63|128;print(uuid.UUID(bytes=bytes(b)))")" > ops.json
           cd ../..; (timeout 1500 bash tools/ci_gradle.sh runFarServer --no-daemon > /tmp/server.log 2>&1 &)
-          for i in $(seq 1 60); do [ -f build/far/ready ] && break; sleep 5; done; grep "\[far\]" /tmp/server.log | tail -3; grep -E "ERROR|Exception" /tmp/server.log | head
+          for i in $(seq 1 50); do [ -f build/far/ready ] && break; sleep 5; done; grep -v "Error loading class" /tmp/server.log | cut -c1-300 | tail -60; [ -f build/far/ready ] || exit 1
           cd /tmp/two; mkdir -p build/farclient; printf "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:5\nmaxFps:30\ntutorialStep:none\npauseOnLostFocus:false\n" > build/farclient/options.txt
           export FAR=client XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p $XDG_RUNTIME_DIR
           timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" bash tools/ci_gradle.sh runFarClient --no-daemon > /tmp/client.log 2>&1; echo "client exit $?"
       - if: always()
         run: |
-          grep -A26 "\[far\]" /tmp/client.log | grep -v "^--" | cut -c1-600 | tail -330; echo ======; grep -E "far land|FarLand|ERROR|Exception|Caused|Could not|FAILED" /tmp/client.log | cut -c1-250 | head -60; tail -15 /tmp/client.log; echo =====; grep "\[far\]" /tmp/server.log | tail -25; tail -5 /tmp/server.log; ls -la /tmp/two/build/farclient/Distant*/* 2>/dev/null | head; find /tmp/two/build/farclient -name "*far-land*" | xargs -r ls -la
+          grep -A26 "\[far\]" /tmp/client.log | grep -v "^--" | cut -c1-600 | tail -330; echo ======; grep -v "Error loading class" /tmp/client.log | grep -E "far land|FarLand|ERROR|Exception|Caused|Could not|FAILED|requires|at com.jaymos" | cut -c1-250 | head -60; grep -v "Error loading class" /tmp/client.log | cut -c1-300 | tail -60; echo =====; grep "\[far\]" /tmp/server.log | tail -25; tail -5 /tmp/server.log; ls -la /tmp/two/build/farclient/Distant*/* 2>/dev/null | head; find /tmp/two/build/farclient -name "*far-land*" | xargs -r ls -la
       - uses: actions/upload-artifact@v4
         if: always()
         with:
