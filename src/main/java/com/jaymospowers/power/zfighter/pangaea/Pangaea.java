@@ -66,11 +66,11 @@ public final class Pangaea {
 	 * every world lost before go in. False if they have joined before, or are joining: it never happens twice. Called by Jaymo's
 	 * Kingdoms ({@code disasters.Doomsday}).
 	 */
-	public static boolean fall(MinecraftServer running, boolean wroth) {
+	public static boolean fall(MinecraftServer running) {
 		if (PangaeaJoined.last() != null || PangaeaSwitch.busy()) {
 			return false;
 		}
-		PangaeaSwitch.join(running, going(running, wroth, false), true);
+		PangaeaSwitch.join(running, going(running, com.jaymospowers.power.zfighter.incursion.Aftermath.wroth(running), false), true);
 		return true;
 	}
 

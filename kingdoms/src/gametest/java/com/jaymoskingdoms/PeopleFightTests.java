@@ -1175,7 +1175,8 @@ public final class PeopleFightTests {
 				int pair = i / 2;
 				boolean folkSide = i % 2 == 1;
 				double x = 1.0 + (pair % 6) * 1.2;
-				double z = 1.0 + (pair / 6) * 1.4 + (folkSide ? 1.5 : 0.0);
+				// (within the test's own 8 blocks: past them can be the next chunk, which nobody keeps awake)
+				double z = 0.9 + (pair / 6) * 1.35 + (folkSide ? 1.5 : 0.0);
 				ItemStack weapon = weaponFor(styles[i % styles.length]);
 				PathfinderMob body = folkSide
 					? soldier(helper, x, z, 180, 120, weapon)
