@@ -107,7 +107,7 @@ public final class FeedOnDead {
 	private FeedOnDead() {
 	}
 
-	static void init() {
+	public static void init() {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> FEEDS.clear());
 	}
 
