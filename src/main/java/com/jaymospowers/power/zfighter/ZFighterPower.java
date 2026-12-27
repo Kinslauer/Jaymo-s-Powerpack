@@ -659,11 +659,13 @@ public final class ZFighterPower implements Power {
 		ZFighterWaveBeam.forget(player);
 		ApeMoves.clear(player);
 		ZFighterLegendHeart.downed(player);
+		ZFighterGodTier.lost(player);
 	}
 
 	@Override
 	public void onLost(ServerPlayer player) {
 		ZFighterLegendHeart.forget(player);
+		ZFighterGodTier.lost(player);
 		ZFighterInstantStep.forget(player);
 		ZFighterOverburn.clear(player);
 		ZFighterWaveBeam.forget(player);
@@ -750,6 +752,7 @@ public final class ZFighterPower implements Power {
 		boolean hungry = food <= HUNGRY_FOOD && !creative;
 		boolean starving = food <= 0 && !creative;
 		ZFighterLineage.tick(player, live);
+		ZFighterGodTier.tick(player);
 		ZFighterFury.tick(player);
 		ZFighterSelfDestruct.tick(player, live);
 		// (0.17.56) the lineages' extras: adrenaline, water regen, the ki reserve, the comeback
@@ -1193,6 +1196,14 @@ public final class ZFighterPower implements Power {
 		if (down && ZFighterLineage.ape(player)) {
 			return;
 		}
+		// Sneak + C held is a god-tier ultimate, for the few who have one (but a Spirit Bomb already raised is thrown first)
+		if (!(down && live.spiritFrom >= 0) && ZFighterGodTier.key(player, down, () -> stepForms(player, live(player), true))) {
+			return;
+		}
+		stepForms(player, live, down);
+	}
+
+	private void stepForms(ServerPlayer player, Live live, boolean down) {
 		if (down && !player.isShiftKeyDown() && ZFighterFusion.tryDance(player, live)) {
 			// Z, then C: the fusion dance, not a transformation
 			sync(player, live, maxKi(player));
