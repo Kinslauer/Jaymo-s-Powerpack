@@ -1558,3 +1558,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-26 (Andy, Chrono visuals) Show the player's own model running ahead of their first-person view for speed moves including disarm, flurry and movement. Use the wormhole references for time travel and another way into the Wroth.
 
 - 2026-12-26 (Andy, Chrono wormhole, T3 Code): "yes make those changes": a window in the tunnel wall onto where you land that you steer into, a colour of its own for each kind of trip, and the running copy solid instead of see-through. #4259 merged on his word once its checks passed. He also raised galaxies and differently coloured suns for space travel, with the Wroth explained by its sun being another colour; options put to him, nothing picked yet.
+
+- 2026-12-26 (Andy, combat rebuild, CR-10, T3 Code): "finish all of it in one PR": the rest of step 10 (kicks, style menu, being worn out, the Arrow Slit's dearer block, grips and second weapons, the powers' own melee) goes into #4258 instead of one PR each. Merging it still waits for his word.
