@@ -393,6 +393,14 @@ final class CaravanHall {
 			s.set(17, 0, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
 			s.set(17, 1, z, Blocks.LANTERN.defaultBlockState());
 		}
+		// a canvas porch over the steps with a light under it, and the driver's bench at the front
+		for (int z = 2; z <= 6; z++) {
+			s.set(15, 6, z, stripe);
+		}
+		s.set(15, 5, 6, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		for (int z = 3; z <= 5; z++) {
+			s.set(0, 2, z, Buildings.Sketch.facing(Blocks.SPRUCE_STAIRS, Direction.EAST));
+		}
 		// the counter down the south side, the traders behind it, and the goods along the north
 		for (int x = 2; x <= 13; x++) {
 			s.set(x, 3, 5, x % 3 == 1 ? Blocks.CHISELED_BOOKSHELF.defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState());
