@@ -417,15 +417,35 @@ public final class EarlyGuns {
 			int wait = FrontierPerks.reload(guard, rung.guardReload) + level.getRandom().nextInt(JITTER);
 			e.setValue(now + wait);
 			RangedTactics.reload(guard, wait);
-			guard.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-			// (the ball drops as it flies: aimed a little over him, more the further he is)
-			Vec3 from = guard.getEyePosition();
-			Vec3 to = new Vec3(foe.getX(), foe.getY(0.5), foe.getZ());
-			double flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
-			double time = flat / rung.speed;
-			fire(level, guard, guard.getMainHandItem(), rung, to.add(0.0, 0.5 * GunBall.GRAVITY * time * time, 0.0).subtract(from).normalize(),
-				rung.guardDamage, ShotSense.spread(guard, foe, rung.furthest));
+			aimAndFire(level, guard, foe, rung);
 		}
+	}
+
+	private static void aimAndFire(ServerLevel level, PathfinderMob guard, LivingEntity foe, Rung rung) {
+		guard.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		// (the ball drops as it flies: aimed a little over him, more the further he is)
+		Vec3 from = guard.getEyePosition();
+		Vec3 to = new Vec3(foe.getX(), foe.getY(0.5), foe.getZ());
+		double flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
+		double time = flat / rung.speed;
+		fire(level, guard, guard.getMainHandItem(), rung, to.add(0.0, 0.5 * GunBall.GRAVITY * time * time, 0.0).subtract(from).normalize(),
+			rung.guardDamage, ShotSense.spread(guard, foe, rung.furthest));
+	}
+
+	/** ({@link DownedGuns}) One shot from the floor with the gun in hand, a ball spent; wet or jammed, it fizzles. Ticks to reload. */
+	static int shoot(ServerLevel level, PathfinderMob guard, LivingEntity foe) {
+		Rung rung = Rung.of(guard.getMainHandItem());
+		if (rung == null) {
+			return -1;
+		}
+		if (GunJams.jammed(guard)) {
+			GunJams.misfire(level, guard);
+		} else if (wet(guard)) {
+			fizzle(level, guard);
+		} else if (MobAmmo.spend(guard, MobAmmo.Kind.SHOT)) {
+			aimAndFire(level, guard, foe, rung);
+		}
+		return FrontierPerks.reload(guard, rung.guardReload) + level.getRandom().nextInt(JITTER);
 	}
 
 	// ---- on TaCZ ----------------------------------------------------------------------------------------------------------

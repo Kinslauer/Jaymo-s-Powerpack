@@ -1726,7 +1726,7 @@ public final class Downed {
 		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
-		// (Andy, 2026-12-05) or fighting from the floor: a ranger drawing on you, anyone else kicking at your legs
+		// (Andy, 2026-12-05) or fighting from the floor: a trained one kicking you back a step, a shooter taking aim
 		if (DownedFight.tick(level, mob, source == null ? null : source.getEntity())) {
 			return;
 		}

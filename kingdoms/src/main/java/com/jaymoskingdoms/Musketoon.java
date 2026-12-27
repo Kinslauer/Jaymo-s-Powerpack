@@ -232,15 +232,27 @@ public final class Musketoon {
 				continue;
 			}
 			e.setValue(now + FrontierPerks.reload(guard, GUARD_RELOAD) + level.getRandom().nextInt(JITTER));
-			guard.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-			// (the ball drops as it flies: aimed a little over him, more the further he is)
-			Vec3 from = guard.getEyePosition();
-			Vec3 to = new Vec3(foe.getX(), foe.getY(0.5), foe.getZ());
-			double flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
-			double time = flat / Cannonball.SPEED;
-			Vec3 dir = to.add(0.0, 0.5 * Cannonball.GRAVITY * time * time, 0.0).subtract(from).normalize();
-			fire(level, guard, guard.getMainHandItem(), dir);
+			aimAndFire(level, guard, foe);
 		}
+	}
+
+	private static void aimAndFire(ServerLevel level, PathfinderMob guard, LivingEntity foe) {
+		guard.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		// (the ball drops as it flies: aimed a little over him, more the further he is)
+		Vec3 from = guard.getEyePosition();
+		Vec3 to = new Vec3(foe.getX(), foe.getY(0.5), foe.getZ());
+		double flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
+		double time = flat / Cannonball.SPEED;
+		Vec3 dir = to.add(0.0, 0.5 * Cannonball.GRAVITY * time * time, 0.0).subtract(from).normalize();
+		fire(level, guard, guard.getMainHandItem(), dir);
+	}
+
+	/** ({@link DownedGuns}) One shot from the floor, a ball spent. Ticks to reload. */
+	static int shoot(ServerLevel level, PathfinderMob guard, LivingEntity foe) {
+		if (MobAmmo.spend(guard, MobAmmo.Kind.BALLS)) {
+			aimAndFire(level, guard, foe);
+		}
+		return FrontierPerks.reload(guard, GUARD_RELOAD) + level.getRandom().nextInt(JITTER);
 	}
 
 	// ---- the gun -----------------------------------------------------------------------------------------------------------

@@ -52,7 +52,8 @@ import net.minecraft.world.entity.player.Player;
  * executions plays on it, the body braces, is driven into the ground by each blow, goes rigid on a blade or fights a
  * strangle ({@link ExecutionReact}), in place of its sit-ups.
  * <p>
- * A trained fighter on the floor ({@code DownedFight}) kicks up at whoever stands over it ({@link DownKickPose}).
+ * A trained fighter on the floor ({@code DownedFight}) kicks up at whoever stands over it ({@link DownKickPose}), and a
+ * shooter aims past its feet: sat up a little at the hips, the head up, the weapon out over its boots ({@link #AIM}).
  */
 public final class DownedPose {
 	/** A legless mob's crawl counts as down this long (ticks): long enough that the fall is over and it's flat. */
@@ -128,6 +129,13 @@ public final class DownedPose {
 
 	static final RenderStateDataKey<Down> KEY = RenderStateDataKey.create(() -> "jaymospowers:downed");
 
+	/** How long it has been aiming from the floor (ticks), or not there. */
+	static final RenderStateDataKey<Float> AIM = RenderStateDataKey.create(() -> "jaymospowers:downed_aim");
+	/** On its back aiming: the sit-up at the hips, the head up past the feet, the arms brought up toward them (radians), over so long (ticks). */
+	static final float AIM_SIT = 0.3F, AIM_HEAD = 0.95F, AIM_ARMS = -0.25F, AIM_IN = 0.2F, AIM_RAISE = 8.0F;
+	/** The tremble in arms that hold it up, hurt (radians). */
+	static final float AIM_TREMBLE = 0.02F;
+
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("downed_mob");
 
 	/** (0.16.16) Whether this body is down (its limbs are DownedPose's, not Touch'n Motion's: see TnmFollow). */
@@ -195,6 +203,9 @@ public final class DownedPose {
 		Float threw = ThrowOffPose.of(entity, partialTicks);
 		state.setData(ThrowOffPose.KEY, threw);
 		state.setData(DownKickPose.KEY, person && wall == null ? DownKickPose.of(entity, partialTicks) : null);
+		boolean aims = person && wall == null && threw == null && pose.react() == null && !pose.out()
+			&& com.jaymospowers.core.wounds.DownedFight.act(entity) == com.jaymospowers.core.wounds.DownedFight.Act.AIM;
+		state.setData(AIM, aims ? Math.max(0.0F, entity.level().getGameTime() - com.jaymospowers.core.wounds.DownedFight.actSince(entity) + partialTicks) : null);
 		if (threw != null && !person) {
 			state.walkAnimationPos = state.ageInTicks * PADDLE_RATE;
 			state.walkAnimationSpeed = Math.max(state.walkAnimationSpeed, ThrowOffPose.heave(threw));
@@ -459,6 +470,7 @@ public final class DownedPose {
 		PoseBlend.Frame f = new PoseBlend.Frame(m);
 		pose(f, living, pose);
 		boolean kicking = living.getData(DownKickPose.KEY) != null;
+		Float aim = living.getData(AIM);
 		// ((0.15.142) stiffer while it thrashes, so the beats aren't smoothed away; and while a finisher's blows land on it,
 		// or (2026-12-05) it kicks from the floor)
 		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
@@ -471,7 +483,11 @@ public final class DownedPose {
 			// sat against a wall: the head hung forward off the neck, clear of it
 			m.head.z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
 		}
-		if (pose.style() == Style.BACK && !pose.machine() && pose.react() == null && !kicking) {
+		if (aim != null && (pose.style() == Style.BACK || pose.style() == Style.SHUFFLE) && !com.jaymospowers.client.PosedCopy.of(m)) {
+			// sat up a little at the hips to see over its feet down the shaft or barrel
+			PoseBlend.bend(m, AIM_SIT * raised(aim) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
+		}
+		if (pose.style() == Style.BACK && !pose.machine() && pose.react() == null && !kicking && aim == null) {
 			// now and then it tries to sit up (the upper body lifting at the hips) and sinks back
 			PoseBlend.bend(m, RISE_PITCH * rise(living, pose) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
 		}
@@ -518,6 +534,10 @@ public final class DownedPose {
 		});
 	}
 
+	private static float raised(float aim) {
+		return PoseBlend.smooth(Mth.clamp(aim / AIM_RAISE, 0.0F, 1.0F));
+	}
+
 	/** The frame: crawling or lying, come with the fall (as it goes down the limbs go from standing to lying). */
 	private static void pose(PoseBlend.Frame f, LivingEntityRenderState living, Down pose) {
 		switch (pose.style()) {
@@ -543,6 +563,15 @@ public final class DownedPose {
 		DownKickPose.Kick kick = living.getData(DownKickPose.KEY);
 		if (kick != null) {
 			DownKickPose.pose(f, kick, pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN);
+		}
+		Float aim = living.getData(AIM);
+		if (aim != null && kick == null) {
+			float t = raised(aim), tremble = AIM_TREMBLE * Mth.sin(living.ageInTicks * 1.9F) * t;
+			f.mix(PoseBlend.HEAD, AIM_HEAD, f.vanilla(PoseBlend.HEAD + 1) * 0.3F, 0.0F, t);
+			f.mix(PoseBlend.RIGHT_ARM, AIM_ARMS + tremble, -AIM_IN, 0.05F, t);
+			f.mix(PoseBlend.LEFT_ARM, AIM_ARMS + tremble, AIM_IN + 0.15F, -0.05F, t);
+			f.mix(PoseBlend.RIGHT_LEG, -0.55F, 0.0F, 0.12F, t);
+			f.mix(PoseBlend.LEFT_LEG, -0.1F, 0.0F, -0.12F, t);
 		}
 		Float threw = living.getData(ThrowOffPose.KEY);
 		if (threw != null) {

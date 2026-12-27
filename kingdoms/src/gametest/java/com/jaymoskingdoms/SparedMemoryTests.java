@@ -69,6 +69,25 @@ public final class SparedMemoryTests {
 		leave(helper, v);
 	}
 
+	/** One of the realms' guns goes off from the floor: the glint, then the ball ({@link DownedGuns}). Apart: people in other tests would hear it. */
+	@GameTest(environment = "jaymoskingdoms-test:apart", maxTicks = 100)
+	public void aDownedGunnerStillFires(final GameTestHelper helper) {
+		final Villager v = person(helper, Temperament.CHEERFUL);
+		v.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, EarlyGuns.Rung.ARQUEBUS.stack());
+		final Villager foe = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 7));
+		foe.setNoAi(true);
+		check(helper, DownedGuns.holds(v), "an arquebus is a gun");
+		check(helper, DownedGuns.fire(helper.getLevel(), v, foe) == 0, "it glints first");
+		helper.runAfterDelay(MobCombat.GUN_WINDUP + 2, () -> {
+			final int left = MobAmmo.left(v, MobAmmo.Kind.SHOT);
+			final int wait = DownedGuns.fire(helper.getLevel(), v, foe);
+			check(helper, wait > 0, "then fires, and has to load again: %s", wait);
+			check(helper, MobAmmo.left(v, MobAmmo.Kind.SHOT) == left - 1, "a ball the fewer");
+			foe.discard();
+			leave(helper, v);
+		});
+	}
+
 	private static void leave(final GameTestHelper helper, final Villager v, final ServerPlayer... players) {
 		v.discard();
 		for (final ServerPlayer player : players) {

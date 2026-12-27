@@ -271,15 +271,20 @@ public final class DownedCrawl {
 	 * (not in creative or spectator).
 	 */
 	static @Nullable LivingEntity threat(ServerLevel level, Mob mob, @Nullable Entity felledBy) {
-		if (felledBy instanceof LivingEntity by && near(mob, by, THREAT_RANGE)) {
+		return threat(level, mob, felledBy, THREAT_RANGE);
+	}
+
+	/** The same, as far off as {@code range} (a shooter's). */
+	static @Nullable LivingEntity threat(ServerLevel level, Mob mob, @Nullable Entity felledBy, double range) {
+		if (felledBy instanceof LivingEntity by && near(mob, by, range)) {
 			return by;
 		}
 		LivingEntity last = mob.getLastHurtByMob();
-		if (last != null && near(mob, last, THREAT_RANGE)) {
+		if (last != null && near(mob, last, range)) {
 			return last;
 		}
 		if (mob instanceof Enemy) {
-			Player nearest = level.getNearestPlayer(mob, THREAT_RANGE);
+			Player nearest = level.getNearestPlayer(mob, range);
 			if (nearest != null && !nearest.isCreative() && !nearest.isSpectator() && !Downed.isDowned(nearest)) {
 				return nearest;
 			}

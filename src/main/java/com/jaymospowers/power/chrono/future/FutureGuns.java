@@ -284,6 +284,43 @@ public final class FutureGuns {
 		return AIMING.containsKey(mob);
 	}
 
+	/** Whether {@code mob} has a modern gun in hand. */
+	public static boolean armed(Mob mob) {
+		return held(mob) != null;
+	}
+
+	/** How many rounds {@code mob}'s gun lets go in one burst. */
+	public static int burst(Mob mob) {
+		Gun gun = held(mob);
+		return gun == null ? 0 : gun.kind.burst;
+	}
+
+	/**
+	 * One round from someone down ({@code DownedFight}, which has done the aiming), at {@code foe}. Ticks till the next of
+	 * the burst could go, 0 if it can't go yet (a jam being cleared), -1 with nothing left to shoot.
+	 */
+	public static int downedRound(ServerLevel level, Mob mob, LivingEntity foe) {
+		Gun gun = held(mob);
+		if (gun == null || dry(mob)) {
+			return -1;
+		}
+		ItemStack stack = mob.getMainHandItem();
+		if (TaczGuns.ammo(stack) <= 0) {
+			int spare = mob.getAttachedOrElse(SPARE, 0), rounds = Math.min(spare, gun.magazine);
+			mob.setAttached(SPARE, spare - rounds);
+			TaczGuns.loadRounds(stack, rounds);
+			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), SoundSource.HOSTILE, 0.7F, 1.2F);
+			return gun.kind.reload * RELOAD_SCALE;
+		}
+		if (clearing(level, mob, foe)) {
+			return 0;
+		}
+		fire(level, mob, foe, gun);
+		TaczGuns.spendRound(stack);
+		com.jaymospowers.armory.OverhaulJams.npcShot(mob, stack);
+		return Math.max(1, gun.kind.gap);
+	}
+
 	/** Every couple of ticks for a gunner: fire at its target when loaded, in range and in sight, a burst at a time. */
 	public static void tick(ServerLevel level, Mob mob) {
 		try {

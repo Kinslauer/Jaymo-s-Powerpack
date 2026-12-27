@@ -127,6 +127,48 @@ public final class DownedRulesTests {
 		});
 	}
 
+	@GameTest(maxTicks = 300)
+	public void aDownedArcherAimsAWhileThenShoots(GameTestHelper helper) {
+		aimsAndShoots(helper, new ItemStack(Items.BOW));
+	}
+
+	@GameTest(maxTicks = 300)
+	public void aDownedCrossbowmanAimsAWhileThenShoots(GameTestHelper helper) {
+		aimsAndShoots(helper, new ItemStack(Items.CROSSBOW));
+	}
+
+	private static void aimsAndShoots(GameTestHelper helper, ItemStack weapon) {
+		floor(helper);
+		ServerPlayer player = player(helper, 4.5, 7.0);
+		player.setHealth(player.getMaxHealth());
+		Mob archer = mob(helper, EntityTypes.PILLAGER, 4.5, 1.0, false);
+		archer.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		down(archer, 0);
+		archer.setLastHurtByMob(player);
+		long[] began = {0L};
+		boolean[] shot = {false};
+		helper.onEachTick(() -> {
+			long now = helper.getLevel().getGameTime();
+			if (shot[0]) {
+				return;
+			}
+			if (began[0] == 0L && DownedFight.act(archer) == DownedFight.Act.AIM) {
+				began[0] = DownedFight.actSince(archer);
+				check(helper, DownedLie.onBack(archer) && archer.isUsingItem(), "on its back, the weapon drawn");
+			}
+			var arrows = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, archer.getBoundingBox().inflate(12.0), a -> a.getOwner() == archer);
+			if (!arrows.isEmpty()) {
+				long aimed = now - began[0];
+				check(helper, began[0] > 0L && aimed >= DownedFight.AIM_LEAST - 1 && aimed <= DownedFight.AIM_MOST + 2, "it shoots after three to eight seconds, not %s ticks", aimed);
+				shot[0] = true;
+				archer.discard();
+				arrows.forEach(net.minecraft.world.entity.Entity::discard);
+				helper.getLevel().getServer().getPlayerList().remove(player);
+			}
+		});
+		helper.succeedWhen(() -> check(helper, shot[0], "a shot from the ground"));
+	}
+
 	@GameTest(maxTicks = 160)
 	public void aBlowBreaksOffAReviveAndKeepsWhatWasDone(GameTestHelper helper) {
 		floor(helper);
