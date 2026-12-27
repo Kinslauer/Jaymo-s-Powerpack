@@ -56,6 +56,11 @@ public final class WorldStamp {
 		});
 	}
 
+	/** This server's stamp; empty while none is running. */
+	public static String current() {
+		return current;
+	}
+
 	/** The seed and when the world was made (written now if no time was kept for it yet). */
 	static String stamp(MinecraftServer server) {
 		long seed = server.overworld().getSeed();

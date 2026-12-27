@@ -21,20 +21,25 @@ public final class DhBand {
 	/** The Overworld band {min, max exclusive} of the level this chunk belongs to, or null to leave the chunk whole. */
 	public static int[] of(ChunkAccess chunk) {
 		if (chunk instanceof LevelChunk levelChunk) {
-			Level level = levelChunk.getLevel();
-			if (level != lastLevel) {
-				int[] band = read(level);
-				if (band != null) {
-					// only a found band is kept: a client may not know the stack's layout on its first chunk
-					lastBand = band;
-					lastLevel = level;
-				}
-				return band;
-			}
+			return of(levelChunk.getLevel());
 		}
 		// a chunk with no level (Distant Horizons' own generation) gets the band only if it is as tall as the stacked level
 		Level level = lastLevel;
 		return level != null && chunk.getMinY() == level.getMinY() && chunk.getHeight() == level.getHeight() ? lastBand : null;
+	}
+
+	/** The Overworld band {min, max exclusive} of {@code level}, or null if it isn't a stacked Overworld (or not known to be yet). */
+	public static int[] of(Level level) {
+		if (level != lastLevel) {
+			int[] band = read(level);
+			if (band != null) {
+				// only a found band is kept: a client may not know the stack's layout on its first chunk
+				lastBand = band;
+				lastLevel = level;
+			}
+			return band;
+		}
+		return lastBand;
 	}
 
 	private static int[] read(Level level) {
