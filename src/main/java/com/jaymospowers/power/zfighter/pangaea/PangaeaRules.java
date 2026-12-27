@@ -1,0 +1,47 @@
+package com.jaymospowers.power.zfighter.pangaea;
+
+import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Each piece of the joined land keeps its own world's rules (Andy's pick: "felt as you cross"): what asks which world somebody is
+ * in, for their weight or the heat, asks here first. A rule comes on over the first {@link #EASE} blocks past a seam, so nobody
+ * drops out of the air at a border.
+ */
+public final class PangaeaRules {
+	private static final double EASE = 14.0;
+
+	private PangaeaRules() {
+	}
+
+	/** The world whose piece somebody is on, and how much of its rules they feel (0 to 1). */
+	public record Piece(ResourceKey<Level> world, double strength) {
+	}
+
+	/** Whose piece {@code entity} is on or over; null off the joined land, at sea, and on ground that was kept. */
+	public static @Nullable Piece under(Entity entity) {
+		PangaeaLand land = Pangaea.land(entity.level());
+		if (land == null) {
+			return null;
+		}
+		ChunkPos chunk = entity.chunkPosition();
+		PangaeaJoined joined = PangaeaJoined.now();
+		if (entity.level().dimension() == Level.OVERWORLD && (joined == null || !joined.remade(chunk.pack()))) {
+			return null;
+		}
+		Spot spot = land.spot(entity.getBlockX(), entity.getBlockZ());
+		PangaeaSource source = !spot.land() || spot.world() == World.FELL ? null : land.source(spot.world());
+		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+	}
+
+	/** Whether {@code entity} stands on a piece of {@code world}, well in from its edge. */
+	public static boolean on(Entity entity, ResourceKey<Level> world) {
+		Piece piece = under(entity);
+		return piece != null && piece.world() == world && piece.strength() >= 1.0;
+	}
+}

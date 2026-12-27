@@ -111,6 +111,17 @@ public final class PangaeaLand {
 		return out;
 	}
 
+	/** What lies at one place: as {@link #spots}, for a single column. */
+	Spot spot(int x, int z) {
+		Spot spot = this.plan.at(x, z);
+		long[] near = this.kept == null ? new long[0] : this.kept.near(new ChunkPos(x >> 4, z >> 4));
+		return near.length == 0 ? spot : PangaeaKept.at(near, spot, x, z);
+	}
+
+	@Nullable PangaeaSource source(World world) {
+		return this.sources.get(world);
+	}
+
 	/** The worlds with ground in this chunk (the sea counts as the Overworld's), for what grows and lies on it. */
 	Set<World> worlds(ChunkPos pos) {
 		Set<World> out = EnumSet.noneOf(World.class);
