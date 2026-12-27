@@ -30,6 +30,7 @@ public class JaymosPowers implements ModInitializer {
 		new com.jaymospowers.power.nanite.NaniteBody().onInitialize();
 		com.jaymospowers.core.BlockCluster.register();
 		// (the sling's use on a horse comes before Carry's, which would otherwise lift a horse a Gravity user can carry)
+		com.jaymospowers.core.RoadAhead.init();
 		com.jaymospowers.core.Sling.init();
 		com.jaymospowers.core.Carry.init();
 		// (Andy, 2026-12-13) a small animal hung by the tail: a click shakes loose what it holds, a hold kills it
