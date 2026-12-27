@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 03:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4294 the Pyre Keeper no longer crashes the game on joining (Kingdoms, 2026-12-27)
 - [ ] #4290 Going down, being saved and finishing people, rebuilt (Powers, Kingdoms, 2026-12-27)
 - [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
 - [ ] #4287 a thin bar under the crosshair while you wait at the edge of finished land (Powers, 2026-12-27)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4219 The raiders' big ship, and taking her (Powers, Kingdoms, 2026-12-26)
 - [ ] #4217 The lost Wayfarer, out in the dark (Powers, Kingdoms, 2026-12-26)
 - [ ] #4215 A ship you walk around in, out in deep space (Powers, Kingdoms, 2026-12-26)
-- [ ] #4214 Other people's ships (space travel, part 7) (Powers, Kingdoms, 2026-12-26)
-- …and 1643 older ones.
+- …and 1644 older ones.
 
 ## Health
 
