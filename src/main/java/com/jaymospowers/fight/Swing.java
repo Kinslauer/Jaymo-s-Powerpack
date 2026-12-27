@@ -59,6 +59,9 @@ public final class Swing {
 	/** A click from this many ticks before a blow lands to this many after it links the next stroke (Absolver's gold links). */
 	static final int LINK_BEFORE = 2, LINK_AFTER = 4;
 
+	/** What's left of the wind-up of a stroke that answers a parry by itself (ticks). */
+	static final int ANSWER_WINDUP = 2;
+
 	private static final Identifier PACE = JaymosPowers.id("swing_pace");
 	private static final Map<LivingEntity, Swing> LIVE = new IdentityHashMap<>();
 
@@ -97,6 +100,9 @@ public final class Swing {
 	int grip;
 	/** The blow's share: 1, or more for one that won a clash. */
 	float bonus = 1.0F;
+	/** Damage a power puts on top of this stroke, and who it tells of what it hurts ({@link #answer}). */
+	float extra;
+	java.util.function.@Nullable Consumer<LivingEntity> answered;
 	ItemStack weapon = ItemStack.EMPTY;
 	/** How that weapon fights, and how far from the grip it lands (blocks). */
 	Style style = Style.GREATSWORD;
@@ -142,6 +148,7 @@ public final class Swing {
 			MonsterBlows.clear();
 			Fencer.clear();
 			ZombieLunge.clear();
+			DashBlow.clear();
 		});
 	}
 
@@ -339,6 +346,12 @@ public final class Swing {
 			Strings.start(this, direction);
 			this.queued = !this.practiceRow.isEmpty() && number < 4;
 		}
+		if (this.owner instanceof ServerPlayer player) {
+			if (this.style == Style.FIST) {
+				FistArt.begun(player, Strings.step(player, number), direction, this.move);
+			}
+			DashBlow.thrown(player, number == 1);
+		}
 	}
 
 	/** The hands the stroke about to begin is thrown with. */
@@ -382,6 +395,8 @@ public final class Swing {
 		this.parried = false;
 		this.recoil = false;
 		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
+		this.extra = 0.0F;
+		this.answered = null;
 		this.struck.clear();
 		this.last = this.lastOff = null;
 		AirFight.onBegin(this, next);
@@ -389,6 +404,32 @@ public final class Swing {
 			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), next.liveFrom());
 		}
 		send();
+	}
+
+	/** This stroke's blow lands no sooner than {@code ticks} from now: a punch waits for the body to be carried in. */
+	void waitFor(int ticks) {
+		if (this.move != null && real(this.move.liveFrom()) < ticks) {
+			this.paced = (int) Math.ceil(this.move.duration() * ticks / (float) this.move.liveFrom());
+			send();
+		}
+	}
+
+	/**
+	 * {@code owner} answers a parry at once: the string's first stroke with its wind-up all but over, {@code extra} damage
+	 * harder, {@code landed} told of whoever it hurts. False if they can't strike now.
+	 */
+	public static boolean answer(ServerPlayer owner, float extra, java.util.function.Consumer<LivingEntity> landed) {
+		Style style = Fists.style(owner);
+		if (style == null || !ready(owner)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(owner, Swing::new);
+		swing.ground(FightModules.STRINGS ? Strings.choose(owner, style, 1, Strings.NONE) : style.moves[0], 1, Strings.NONE);
+		swing.start -= Math.max(0, (int) swing.real(swing.move.liveFrom()) - ANSWER_WINDUP - (owner.tickCount - swing.start));
+		swing.extra = extra;
+		swing.answered = landed;
+		swing.send();
+		return true;
 	}
 
 	/** A feint: this stroke is drawn back in its wind-up and {@code real} thrown from there, {@code ahead} ticks into it. */
@@ -484,6 +525,7 @@ public final class Swing {
 		Guard.tickAll();
 		MonsterBlows.tickAll();
 		ZombieLunge.tickAll();
+		DashBlow.tickAll();
 		if (LIVE.isEmpty()) {
 			return;
 		}

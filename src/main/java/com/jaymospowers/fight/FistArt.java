@@ -14,6 +14,13 @@ public interface FistArt {
 	/** The stroke {@code player} throws at {@code number} in the string (1 to 4, the last the finisher), steered by {@code direction}; null if this art isn't theirs. */
 	@Nullable Move choose(ServerPlayer player, int number, int direction);
 
+	/**
+	 * A stroke of {@code player}'s string has begun, chosen for {@code number} and {@code direction} as {@link #choose} was asked.
+	 * That may be asked many times and thrown never, so whatever moves an art's string on belongs here.
+	 */
+	default void thrown(ServerPlayer player, int number, int direction, Move move) {
+	}
+
 	/** {@code player}'s {@code move} has hurt {@code target} by {@code damage}. */
 	default void landed(ServerPlayer player, LivingEntity target, Move move, float damage, boolean finisher) {
 	}
@@ -37,6 +44,12 @@ public interface FistArt {
 			}
 		}
 		return null;
+	}
+
+	static void begun(ServerPlayer player, int number, int direction, Move move) {
+		for (FistArt art : ARTS) {
+			art.thrown(player, number, FightModules.STEERING ? direction : Strings.NONE, move);
+		}
 	}
 
 	static void land(Swing swing, LivingEntity target, float damage) {

@@ -112,7 +112,7 @@ public final class DarktidePose {
 		state.setData(RISEN, entity.getAttached(DarktideState.RISEN) != null || entity.getAttached(DarktideState.SHADE) != null ? Boolean.TRUE : null);
 		state.setData(HOLLOW, entity.getAttached(DarktideState.HOLLOW) != null ? Boolean.TRUE : null);
 		DarktideState.Move move = entity.getAttached(DarktideState.MOVE);
-		boolean guarding = entity.getAttached(DarktideState.GUARD) != null;
+		boolean guarding = entity.getAttached(DarktideState.GUARD) != null && !com.jaymospowers.client.fight.SwingAnim.draws(entity);
 		int line = 0;
 		state.setData(LINE, guarding && line != 0 ? line : null);
 		if (move == null && !guarding) {

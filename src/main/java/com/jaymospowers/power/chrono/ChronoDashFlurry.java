@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Power parity 5 (Andy's picks, 2026-12-09), "Overclock dash flurry": a Chrono's dash attack ({@code combat.DashAttack})
+ * Power parity 5 (Andy's picks, 2026-12-09), "Overclock dash flurry": a Chrono's blow out of a dash ({@link com.jaymospowers.fight.DashBlow})
  * while overclocked, whatever is in hand, is a flurry. {@link #HITS} golden afterimages of you ring the foe and strike it
  * one after another, {@link #EVERY} ticks apart, each for {@link #SHARE} of your attack damage. The dash still carries you
  * in, as a plain cut.
@@ -54,12 +54,22 @@ public final class ChronoDashFlurry {
 	}
 
 	static void init() {
+		com.jaymospowers.fight.DashBlow.register((player, way, dashed) -> {
+			if (!dashed || !Powers.has(player, ChronoPower.INSTANCE) || !ChronoSpeed.overclocked(player)) {
+				return false;
+			}
+			LivingEntity foe = com.jaymospowers.fight.DashBlow.carry(player, way, com.jaymospowers.fight.DashBlow.reach(player), 0.0, java.util.Set.of());
+			if (foe != null) {
+				start(player, foe);
+			}
+			return true;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(ChronoDashFlurry::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> RUNS.clear());
 	}
 
 	/** The dash attack found {@code foe}: true (and the flurry starts) if {@code player} is an overclocked Chrono. */
-	public static boolean start(ServerPlayer player, LivingEntity foe) {
+	static boolean start(ServerPlayer player, LivingEntity foe) {
 		if (!Powers.has(player, ChronoPower.INSTANCE) || !ChronoSpeed.overclocked(player) || RUNS.containsKey(player.getUUID())) {
 			return false;
 		}

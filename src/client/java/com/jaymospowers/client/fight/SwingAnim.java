@@ -111,6 +111,11 @@ public final class SwingAnim {
 		return FightMode.on(player) && !player.isUsingItem() ? Fists.style(player) : null;
 	}
 
+	/** Whether {@code entity}'s strokes and guard are the fight core's to draw now, so a power's own poses for them stand aside. */
+	public static boolean draws(Entity entity) {
+		return entity instanceof Player player && animates(player);
+	}
+
 	static boolean animates(Player player) {
 		if (style(player) != null) {
 			return true;

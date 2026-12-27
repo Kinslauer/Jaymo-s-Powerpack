@@ -290,7 +290,9 @@ final class ZFighterBattle {
 		live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + ZFighterPower.KI_PER_PUNCH);
 		Mastery.used(player);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.punch", player.getMainHandItem().isEmpty() ? 1 : 0);
-		if (live.combo % COMBO_FINISHER != 0 || !target.isAlive() || ZFighterCombo.running(player)) {
+		if (live.combo % COMBO_FINISHER != 0 || !target.isAlive() || ZFighterCombo.running(player)
+			// (in combat mode the string has its own last blow)
+			|| com.jaymospowers.fight.Swing.busy(player)) {
 			return;
 		}
 		// the finisher: one heavy blow that sends it flying

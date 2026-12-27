@@ -16,10 +16,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Power parity 4 (Andy's picks, 2026-12-09): a Gravity user's bare-handed dash attack ({@code combat.DashAttack}'s
- * shoulder) lands with the power's weight behind it. The foe isn't thrown back: it's driven to its knees for
+ * Power parity 4 (Andy's picks, 2026-12-09): a Gravity user's bare-handed blow out of a dash
+ * ({@link com.jaymospowers.fight.DashBlow}) lands with the power's weight behind it. The foe isn't thrown back: it's driven to its knees for
  * {@link #KNEEL_TICKS} (held still, the kneeling pose of the Well's force kneel), and a boss, which never kneels, is
- * held still for {@link #BOSS_TICKS} instead. Dashes with a weapon in hand keep their own thrust, cut or spin.
+ * held still for {@link #BOSS_TICKS} instead.
  */
 public final class GravityShoulder {
 	/** How long the foe kneels (ticks), and how long a boss is held instead. */
@@ -30,21 +30,30 @@ public final class GravityShoulder {
 	private GravityShoulder() {
 	}
 
+	static void init() {
+		com.jaymospowers.fight.DashBlow.register((player, way, dashed) -> {
+			if (!dashed || !heavy(player) || Powers.silenced(player)) {
+				return false;
+			}
+			com.jaymospowers.fight.DashBlow.carry(player, way, com.jaymospowers.fight.DashBlow.reach(player), 0.0, java.util.Set.of());
+			com.jaymospowers.fight.DashBlow.lands(player, foe -> slam(player.level(), player, foe, way));
+			return true;
+		});
+	}
+
 	/** Whether {@code player}'s shoulder dash is Gravity's heavy one (the power, and nothing in the main hand). */
-	public static boolean heavy(ServerPlayer player) {
+	private static boolean heavy(ServerPlayer player) {
 		return player.getMainHandItem().isEmpty() && Powers.has(player, GravityPower.INSTANCE);
 	}
 
 	/** The shoulder lands on {@code foe}, the dash going along {@code dir}. */
-	public static void slam(ServerLevel level, ServerPlayer player, LivingEntity foe, Vec3 dir) {
+	private static void slam(ServerLevel level, ServerPlayer player, LivingEntity foe, Vec3 dir) {
 		foe.push(dir.x * SHOVE, 0.0, dir.z * SHOVE);
 		foe.needsSync = true;
 		GravityPower.touch(foe, player);
 		boolean boss = foe.getType().builtInRegistryHolder().is(BodyPlan.BOSSES) || KingdomsCompat.boss(foe);
 		if (boss) {
-			if (!false) {
-				DarktideStatus.stun(foe, BOSS_TICKS);
-			}
+			DarktideStatus.stun(foe, BOSS_TICKS);
 		} else {
 			DarktideStatus.stun(foe, KNEEL_TICKS);
 			foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, KNEEL_TICKS, GravityPower.CRUSH_PIN_SLOWNESS, false, false, true), player);

@@ -250,6 +250,35 @@ public final class Guard {
 		}
 	}
 
+	/** Whether {@code player} guards with the core's guard, up or not, with what is in hand now: a power's own then only answers what it met ({@link GuardArt}). */
+	public static boolean governs(Player player) {
+		return FightModules.GUARD && FightMode.on(player) && (Fists.style(player) != null || FightModules.shieldsOn() && Shields.hand(player) != null);
+	}
+
+	/** Whether a blow has a line the core's guard could have met, so one that hurts {@code entity} came round it. */
+	public static boolean lined(LivingEntity entity, DamageSource source) {
+		return BladeSweep.striking || Way.of(entity, source) != null;
+	}
+
+	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
+	public static void broken(LivingEntity owner, int ticks) {
+		Guard guard = LIVE.get(owner);
+		if (guard != null) {
+			guard.asideUntil = owner.tickCount + ticks;
+			if (guard.up) {
+				guard.lower();
+			}
+		}
+	}
+
+	/** {@code owner} fell for a feint: this raise can't parry any more. */
+	public static void spoil(LivingEntity owner) {
+		Guard guard = up(owner);
+		if (guard != null) {
+			guard.fresh = false;
+		}
+	}
+
 	/** A dodge: {@code owner}'s guard comes down, and stays down while the body is carried along ({@link Dodge#moving}). */
 	static void drop(LivingEntity owner) {
 		Guard guard = up(owner);
@@ -543,7 +572,7 @@ public final class Guard {
 		}
 		swing.struck.add(this.owner);
 		float power = BladeSweep.power(swing);
-		met(swing.owner, at, parry, power, heavy);
+		met(swing.owner, null, at, parry, power, heavy);
 		swing.recover(true, parry && FightModules.RIPOSTE_CHAINS);
 		if (parry) {
 			reel(swing.owner);
@@ -552,6 +581,9 @@ public final class Guard {
 	}
 
 	private boolean passes(Entity attacker, boolean parry) {
+		if (GuardArt.opened(this.owner)) {
+			return true;
+		}
 		if (FightModules.UNBLOCKABLE && !parry && attacker.entityTags().contains(Unparryable.VIOLET)) {
 			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
 			lower();
@@ -592,7 +624,7 @@ public final class Guard {
 		return FightModules.PARRY && this.fresh && this.owner.tickCount - this.raised <= (heavy ? HEAVY_PARRY_TICKS : PARRY_TICKS);
 	}
 
-	private void met(LivingEntity attacker, Vec3 at, boolean parry, float power, boolean heavy) {
+	private void met(LivingEntity attacker, @Nullable Projectile shot, Vec3 at, boolean parry, float power, boolean heavy) {
 		Contact.edges(attacker, this.owner, at, parry);
 		Shields.Kind kind = shieldKind();
 		if (kind != null) {
@@ -624,9 +656,10 @@ public final class Guard {
 			}
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
+		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, parry, power);
 		if (!parry) {
 			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare
-				: bare() && this.owner instanceof Player player ? power * com.jaymospowers.boxing.BoxingGear.wornBlockCostShare(player) : power, heavy, true);
+				: bare() && this.owner instanceof Player player ? power * com.jaymospowers.boxing.BoxingGear.wornBlockCostShare(player) : power, heavy, !paid);
 		}
 	}
 
@@ -687,7 +720,7 @@ public final class Guard {
 			return false;
 		}
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-		guard.met(attacker == null ? entity : attacker, at, parry, amount, heavy);
+		guard.met(attacker == null ? entity : attacker, direct instanceof Projectile shot ? shot : null, at, parry, amount, heavy);
 		if (parry && attacker != null && direct == attacker) {
 			guard.reel(attacker);
 		}
