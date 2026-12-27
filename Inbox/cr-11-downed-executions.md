@@ -31,3 +31,4 @@ fight, so nobody can be executed until this lands.
 - 2026-12-27 01:26 Andy picked 2026-12-27; all of it is in Decisions.md. One PR, branch claude/cr11-downed-executions.
 - 2026-12-27 02:08 hermes-a's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-27 02:20 Still being built (hermes-a): all of it written, 428 Powers tests pass, Kingdoms tests and PR next.
+- 2026-12-27 02:33 PR #4290 open; Andy said merge when checks pass. Not done: the one doorway in front of Downed.
