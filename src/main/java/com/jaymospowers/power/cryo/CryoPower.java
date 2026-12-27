@@ -95,6 +95,7 @@ public final class CryoPower implements Power {
 		// (power parity 3) the ice blade, the slide kick, the combo shatter
 		CryoBlade.init();
 		CryoShatter.init();
+		CryoStillwinter.init();
 		// (0.17.3) what a gifted villager does with Cryokinesis
 		CryoGift.init();
 		// its corruption (the cold that kills), and its part in Elemental Corruption
@@ -124,6 +125,7 @@ public final class CryoPower implements Power {
 		CryoBreath.stop(player, false);
 		CryoBarrage.release(player);
 		CryoBlizzard.end(player, false);
+		CryoStillwinter.lost(player);
 		CryoMoves.forget(player);
 		CryoGiant.end(player);
 		CryoPicks.end(player);
@@ -199,6 +201,7 @@ public final class CryoPower implements Power {
 		CryoBreath.tick(player);
 		CryoBarrage.tick(player);
 		CryoBlizzard.tick(player);
+		CryoStillwinter.tick(player);
 		CryoMoves.tick(player);
 		CryoGiant.tick(player);
 		CryoReserve.tick(player);
@@ -235,11 +238,15 @@ public final class CryoPower implements Power {
 	/** The Blizzard is one press: it can be held charged and loosed on release (UltimateHold). */
 	@Override
 	public boolean ultimateHeld(Player player) {
-		return true;
+		// (Stillwinter has its own charge, on Sneak + C)
+		return !(player instanceof ServerPlayer holder) || !com.jaymospowers.core.GodTier.takes(holder, CryoStillwinter.MOVE);
 	}
 
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		if (CryoStillwinter.key(player, down)) {
+			return;
+		}
 		if (down) {
 			CryoBlizzard.start(player);
 		}
