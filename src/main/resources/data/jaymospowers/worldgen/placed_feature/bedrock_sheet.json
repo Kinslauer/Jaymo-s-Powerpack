@@ -1,0 +1,56 @@
+{
+  "feature": {
+    "type": "minecraft:overlay",
+    "features": [
+      {
+        "feature": {
+          "type": "minecraft:disk",
+          "state_provider": {
+            "type": "minecraft:simple",
+            "state": {
+              "id": "minecraft:bedrock"
+            }
+          },
+          "target": {
+            "type": "minecraft:true"
+          },
+          "radius": 8,
+          "half_height": 0
+        },
+        "placement": []
+      },
+      {
+        "feature": {
+          "type": "minecraft:disk",
+          "state_provider": {
+            "type": "minecraft:simple",
+            "state": {
+              "id": "minecraft:bedrock"
+            }
+          },
+          "target": {
+            "type": "minecraft:true"
+          },
+          "radius": 8,
+          "half_height": 0
+        },
+        "placement": [
+          {
+            "type": "minecraft:offset",
+            "x": 8,
+            "y": 0,
+            "z": 8
+          }
+        ]
+      }
+    ]
+  },
+  "placement": [
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "above_bottom": 3
+      }
+    }
+  ]
+}
