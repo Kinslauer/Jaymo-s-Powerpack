@@ -331,6 +331,19 @@ public final class PowersCompat {
 		}
 	}
 
+	/** The world that struck the Overworld has had its three days: Powers' {@code pangaea.Pangaea#fall} joins the lands. False without Powers, or if they have joined before. */
+	public static boolean landsJoin(net.minecraft.server.MinecraftServer server) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return false;
+		}
+		try {
+			return (boolean)Class.forName("com.jaymospowers.power.zfighter.pangaea.Pangaea").getMethod("fall", net.minecraft.server.MinecraftServer.class).invoke(null, server);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The lands couldn't be joined (older Powers?)", e);
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 

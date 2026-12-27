@@ -79,6 +79,12 @@ public final class Aftermath {
 		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since};
 	}
 
+	/** Whether the last one to end was the Wroth. */
+	public static boolean wroth(MinecraftServer server) {
+		Last last = server.overworld().getAttached(LAST);
+		return last != null && last.kind() == Incursion.Kind.WROTH.ordinal();
+	}
+
 	/** (Jaymo's Kingdoms, by name) Whether {@code player} had a hand in how the last one ended. */
 	public static boolean hand(MinecraftServer server, UUID player) {
 		Last last = server.overworld().getAttached(LAST);
