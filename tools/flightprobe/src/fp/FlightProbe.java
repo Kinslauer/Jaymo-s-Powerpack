@@ -69,7 +69,9 @@ public final class FlightProbe implements ModInitializer {
 		if (preTicks == 6200) { end(server, l); sampling = false; samples.clear(); workTimes.clear(); }
 		if (preTicks >= l.ticks) { say("DONE pregen"); server.halt(false); preTicks = Integer.MIN_VALUE; }
 	}
-	void started(MinecraftServer server) throws Throwable {
+	void started(MinecraftServer server) throws Throwable { }
+	int up;
+	void join(MinecraftServer server) throws Throwable {
 		main = Thread.currentThread();
 		if (System.getProperty("fp.commands") != null) { Thread sampler = new Thread(this::sample, "fp-sampler"); sampler.setDaemon(true); sampler.start(); return; }
 		ServerLevel level = server.overworld();
@@ -125,7 +127,8 @@ public final class FlightProbe implements ModInitializer {
 		if (t > 0) px += l.dx * l.speed;
 		place(server.overworld());
 	}
-	void after(MinecraftServer server) {
+	void after(MinecraftServer server) throws Throwable {
+		if (++up < 100) return; if (up == 100) { join(server); return; }
 		if (System.getProperty("fp.commands") != null) { workTimes.add(System.nanoTime() - tickStart); if (preTicks >= 0) pregen(server); return; }
 		if (player == null) return;
 		drain(); if (player == null) return;
