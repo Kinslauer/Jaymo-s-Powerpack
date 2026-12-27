@@ -15,7 +15,12 @@ says otherwise about the punch, its windup and speed, evades or counters, this o
   by a window or by luck, a blow lands on the head, chest or limb it meets where the evade has them (`Evade.boxes`).
 - **Counters, daze, blur, combo breaker**: `Counters`. A counter hits `BladeSweep.WIN_BONUS` as hard, as after a parry.
 - **Styles, levels, lessons**: `Boxing`, `BoxingTraining`, as below. Levels only make evades cheaper; they add no damage.
-- **Not built there yet**: Branching's kicks, being gassed, the Arrow Slit's dearer block.
+- **Kicks** (Branching): `Fists` (`ROUNDHOUSE` to `FLYING_DOUBLE_KICK`, `KICK_*`, `BOOTS_*`), clips in `fight/clips/fist.json`.
+  The view turns with a spin (`BodyClips.viewTurn`).
+- **Tiring and gassed**: `Boxing.gassed`, `Fists.GASSED_CUT` and `GASSED_CAP`. **The Arrow Slit's block**: `Fists.ARROW_SLIT_BLOCK`.
+- **Switching style**: the ] wheel's Boxing style (`BoxingStyleScreen`).
+- **A power's own unarmed string** is a `FistArt` (Z Fighter, Webbed Fists); a blow out of a dash, a `DashBlow.Art`; what its guard
+  pays or gives, a `GuardArt`. The core lands every blow.
 
 ## Bare fists (Andy, 2026-12-09)
 

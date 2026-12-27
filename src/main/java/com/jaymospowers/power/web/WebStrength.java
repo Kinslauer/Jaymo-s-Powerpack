@@ -152,6 +152,7 @@ public final class WebStrength {
 	}
 
 	static void register() {
+		com.jaymospowers.fight.FistArt.register(WebFistCombo::stroke);
 		ServerTickEvents.END_SERVER_TICK.register(WebStrength::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BINDS.clear();
@@ -454,7 +455,7 @@ public final class WebStrength {
 				6 * hits, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.02);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.8F, 0.9F + 0.2F * hits);
 		}
-		WebFistCombo.blow(level, player, target, hits, false);
+		WebFistCombo.blow(level, player, target, hits, com.jaymospowers.fight.Swing.busy(player));
 	}
 
 	/** Barbed silk opens a cut on one of {@code target}'s parts (the pack's bleeding). */
@@ -504,11 +505,6 @@ public final class WebStrength {
 				level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.COBWEB_HIT, SoundSource.PLAYERS, 0.8F, 0.6F);
 			}
 		}
-	}
-
-	/** A blow of Webbed Fists in the string landed on {@code target} without the hit event seeing it (WebClash). */
-	static void clashHit(ServerPlayer player, LivingEntity target) {
-		stickyHit(player, target);
 	}
 
 	// ---- web shot stacks --------------------------------------------------------------------------------------------

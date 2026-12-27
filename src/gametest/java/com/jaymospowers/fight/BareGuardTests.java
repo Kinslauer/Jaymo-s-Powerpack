@@ -92,9 +92,12 @@ public final class BareGuardTests {
 					}
 					table.append(' ').append(theirs).append(' ');
 					for (Move move : theirs.moves) {
+						if (theirs == Style.FIST && move.index() >= Fists.PUNCHES) {
+							continue; // (a kick goes at its own height whatever way you look: FistTests has them)
+						}
 						int got = bout(helper, a, b, theirs, move, LINES[g], AIMS[h]);
-						if (got == 1 && (Dismember.missing(b) != 0 || b.getHealth() == b.getMaxHealth())) {
-							// (a blow took a part off, or felled them: the next is thrown at someone whole)
+						if (got == 1) {
+							// (a blow that lands may take a part off, lame or fell them: the next is thrown at someone whole)
 							gone(helper, b);
 							b = boxer(helper);
 						}

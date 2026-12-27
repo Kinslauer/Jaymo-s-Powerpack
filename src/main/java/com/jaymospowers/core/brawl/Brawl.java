@@ -560,7 +560,7 @@ public final class Brawl {
 
 	/** Whether {@code foe} is on the attack against {@code mob}: in a Z Fighter string, or has been trading blows. */
 	private static boolean attacking(Mob mob, LivingEntity foe) {
-		return foe.hasAttached(ZFighterCombo.MOVE)
+		return foe.hasAttached(ZFighterCombo.MOVE) || com.jaymospowers.fight.Swing.busy(foe)
 			|| mob.getLastHurtByMob() == foe && mob.tickCount - mob.getLastHurtByMobTimestamp() < ATTACK_MEMORY
 			|| foe.getLastHurtMob() == mob && foe.tickCount - foe.getLastHurtMobTimestamp() < ATTACK_MEMORY;
 	}

@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Power parity 9 (Andy's picks, 2026-12-09, "Xenoform Dash Picks"): every alien has a dash attack of its own in place
- * of the shared one ({@link DashAttack}). A blow out of a forward dash while in a form carries the alien its own way
+ * of the shared one. It's asked as the fight core begins a stroke out of a dash ({@link com.jaymospowers.fight.DashBlow}). A blow out of a forward dash while in a form carries the alien its own way
  * ({@link #reach}, {@link #through}, {@link #ticks}) and does its own thing on the way ({@link #pass}) and where it
  * stops ({@link #land}). Its own hits are {@link #SHARE} of the alien's fists (the blow itself still lands as ever); the
  * big bodies ({@link #big}) hit {@link #BIG} harder. An alien whose dash isn't built yet keeps the shared one.
@@ -90,6 +90,7 @@ public final class XenoDash {
 	}
 
 	public static void init() {
+		com.jaymospowers.fight.DashBlow.register((player, way, dashed) -> dashed && lunge(player, way));
 		ServerTickEvents.END_SERVER_TICK.register(XenoDash::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RUNS.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -149,7 +150,7 @@ public final class XenoDash {
 		return form.equals("knell") || form.equals("towerback") ? 7 : TICKS;
 	}
 
-	/** From {@link DashAttack#lunge}: true if an alien's own dash went in place of the shared one. */
+	/** A blow has begun out of a forward dash: true if the alien's own dash went with it. */
 	public static boolean lunge(ServerPlayer player, Vec3 look) {
 		XenoForm form = XenoformPower.formOf(player);
 		if (form == null || !(player.level() instanceof ServerLevel level)) {
