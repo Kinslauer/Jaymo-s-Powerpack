@@ -97,7 +97,9 @@ public final class BareGuardTests {
 						}
 						int got = bout(helper, a, b, theirs, move, LINES[g], AIMS[h]);
 						if (got == 1) {
-							// (a blow that lands may take a part off, lame or fell them: the next is thrown at someone whole)
+							// (the next is thrown at someone whole. A cut can take a part off, kill or leave them for dead, by
+							// chance, and someone left for dead isn't as tall: blows at the head then went over them, and the
+							// count for that guard fell short now and then)
 							gone(helper, b);
 							b = boxer(helper);
 						}

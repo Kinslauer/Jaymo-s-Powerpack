@@ -30,6 +30,7 @@ public class JaymosPowers implements ModInitializer {
 		new com.jaymospowers.power.nanite.NaniteBody().onInitialize();
 		com.jaymospowers.core.BlockCluster.register();
 		// (the sling's use on a horse comes before Carry's, which would otherwise lift a horse a Gravity user can carry)
+		com.jaymospowers.core.RoadAhead.init();
 		com.jaymospowers.core.Sling.init();
 		com.jaymospowers.core.Carry.init();
 		// (Andy, 2026-12-13) a small animal hung by the tail: a click shakes loose what it holds, a hold kills it
@@ -270,6 +271,7 @@ public class JaymosPowers implements ModInitializer {
 		// (0.16.3) loose rocks and flint on the ground, and RLCraft's start: knapped flint, plant string, no crafted planks
 		com.jaymospowers.ground.GroundRocks.init();
 		com.jaymospowers.ground.BigVeins.init();
+		com.jaymospowers.ground.BedrockSheet.init();
 		// ores in andesite, diorite, granite and tuff, big coal veins, Nether gold and quartz veins
 		com.jaymospowers.stoneores.StoneOres.init();
 		// an empty bottle takes a bottle of cloud out of the cloud and sky; the bottle lays a short-lived puff

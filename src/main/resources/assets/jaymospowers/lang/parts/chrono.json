@@ -1,6 +1,7 @@
 {
 	"message.jaymospowers.chrono.wroth": "The Wroth - Cross alone",
 	"message.jaymospowers.chrono.home": "Wormhole - Return home",
+	"message.jaymospowers.chrono.window": "%s to steer through the window",
 	"power.jaymospowers.chrono": "Chronokinesis",
 	"power.jaymospowers.chrono.desc": "Bend the flow of time. Rewind your last moments, freeze foes, and fast-forward yourself or the world.",
 	"power.jaymospowers.chrono.key.ability_1": "Rewind 3 seconds. Downed, press it within 3 seconds of falling to be back on your feet with the health you had then",

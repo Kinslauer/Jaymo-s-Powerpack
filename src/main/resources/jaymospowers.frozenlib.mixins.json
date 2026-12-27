@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.frozenlib",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"StructureStatusMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
