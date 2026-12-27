@@ -1865,4 +1865,40 @@ public final class KitchenCompat {
 		lookForHeat();
 		return overheating;
 	}
+
+	/** Kitchen's {@code Gib} entity and its {@code hard()} / {@code piece()} methods, for sharks smelling viscera in water. */
+	private static @Nullable Class<?> gibClass;
+	private static @Nullable Method gibHard, gibPiece;
+	private static boolean lookedForGib;
+
+	private static void lookForGib() {
+		if (lookedForGib) {
+			return;
+		}
+		lookedForGib = true;
+		try {
+			gibClass = Class.forName("com.jaymoskitchen.corpse.Gib");
+			gibHard = gibClass.getMethod("hard");
+			gibPiece = gibClass.getMethod("piece");
+		} catch (ReflectiveOperationException | LinkageError e) {
+			gibClass = null;
+		}
+	}
+
+	/** Whether {@code entity} is a soft flesh or viscera chunk ({@code Gib}: chunk, organ, guts or brain, not bone, ice, candy or cloth). */
+	public static boolean edibleGib(Entity entity) {
+		lookForGib();
+		if (gibClass == null || gibHard == null || gibPiece == null || !gibClass.isInstance(entity)) {
+			return false;
+		}
+		try {
+			if ((boolean) gibHard.invoke(entity)) {
+				return false;
+			}
+			// Gib.TATTERS = 6 (cloth scraps)
+			return (int) gibPiece.invoke(entity) != 6;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
 }
