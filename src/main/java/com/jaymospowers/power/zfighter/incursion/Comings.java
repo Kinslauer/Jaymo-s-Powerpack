@@ -112,7 +112,8 @@ final class Comings {
 		if (solmere && !LostWorlds.is(server, ZFighterSpace.SOLMERE)) {
 			worlds.add(ZFighterSpace.SOLMERE);
 		}
-		if (dread) {
+		// (the joined land is what a loss there leaves, and can't be struck again)
+		if (dread && !com.jaymospowers.power.zfighter.pangaea.Pangaea.joined()) {
 			worlds.add(SpaceFlight.HOME);
 		}
 		return worlds;

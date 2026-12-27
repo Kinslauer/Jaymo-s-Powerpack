@@ -162,6 +162,11 @@ public final class HomeMap {
 		}
 	}
 
+	/** Whether the map being made for the land as it is now is done, and sent. */
+	public static boolean ready() {
+		return build == null || build.over;
+	}
+
 	/** The Overworld's land isn't what it was: its map is made again (or read again, if this land was there before), and sent to everyone. */
 	public static void again(MinecraftServer server) {
 		Build making = build;
@@ -213,6 +218,8 @@ public final class HomeMap {
 		private final Map<String, Integer> names = new HashMap<>();
 		private final List<String> biomes = new ArrayList<>();
 		volatile boolean stopped;
+		/** Its map has been handed on, or couldn't be made. */
+		volatile boolean over;
 
 		Build(MinecraftServer server, Stacked.Ground ground, long seed, Path file, int size, Spot spot, java.util.function.Consumer<Picture> done) {
 			this.server = server;
@@ -238,6 +245,7 @@ public final class HomeMap {
 			if (picture == null) {
 				picture = this.sample();
 				if (picture == null) {
+					this.over = true;
 					return;
 				}
 				this.write(picture);
@@ -247,6 +255,7 @@ public final class HomeMap {
 				if (!this.stopped) {
 					this.done.accept(finished);
 				}
+				this.over = true;
 			});
 		}
 

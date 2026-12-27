@@ -42,9 +42,11 @@ public final class PangaeaRules {
 		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
 	}
 
-	/** Whether a way down to the Nether at {@code pos} is shut: the lands have joined, and it stands on the Overworld's own ground. */
+	/**
+	 * Whether a way down to the Nether at {@code pos} is shut: the lands have joined, and it stands on the Overworld's own ground. Only where the Nether
+	 * lay under the Overworld in one world: where it's a place of its own, so is whatever somebody built there, and the way stays open. */
 	public static boolean closed(ServerLevel level, BlockPos pos) {
-		return level.dimension() == Level.OVERWORLD && PangaeaJoined.now() != null && Stacked.at(level, pos, Level.OVERWORLD);
+		return level.dimension() == Level.OVERWORLD && PangaeaJoined.now() != null && Stacked.joined(level.getServer(), Level.NETHER) && Stacked.at(level, pos, Level.OVERWORLD);
 	}
 
 	/** Whether {@code entity} stands on a piece of {@code world}, well in from its edge. */
