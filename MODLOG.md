@@ -20149,3 +20149,18 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - Gone with the old combos: a Z Fighter's held, ki-charged blows inside the string, as the core has no held blow.
 - Switches: `boxing` and `grips` (with `fists` and `weapons`) in `config/jaymospowers/fight.properties`. Classes: `boxing/Boxing`, `boxing/BoxingTraining`, `fight/Evade`, `fight/Counters`, `fight/Fists`, `fight/Wield`, `fight/FistArt`, `fight/DashBlow`, `fight/GuardArt`, `client/BoxingStyleScreen`; tests in `fight/EvadeTests`, `fight/HandsTests`, `fight/PowerFightTests`.
 - Checked: the client compiles and all 386 Powers game tests pass. One run in four failed a Solmeri charged punch test by 1.75 damage, before the last merge. The poses were drawn outside the game; nobody has played it yet.
+
+## 0.39.40 (2026-12-27): a Solmeri's fists change as the gold climbs (#4273)
+
+- Andy's Solmeri picks: combos that grow with the gold. With gold **on the forearms** a string of bare fists runs jab, cross, elbow, knee; hold left for a backfist and right for an elbow.
+- With **the whole arm gold** the last blow is an axe kick. Hold back as you throw it and it's five straight punches at once instead.
+- Every blow lands where the elbow, knee or foot is drawn, and a guard, a wall or a dodge stops it as it does a punch. Each hits about as hard as fists do for the time it takes, so plain fists stay as strong as they were. The knee and the axe kick are the ones the boxing styles brought.
+- A Solmeri's string waits almost half a second for your next click. Bare fists are so quick that clicking slower than about five times a second started every string over.
+- Anyone boxing in a style keeps that style's string, and a power with fists of its own (the Z Fighter's, the webbed fists') keeps its own.
+- `fight.KinStrings`, clips in `tools/gen_fight_clips.py`. Reason only. Built; not played.
+
+## 0.39.41 (2026-12-27): boxing practice pays off in your sleep too (#4274)
+
+- Punches landed on someone fighting you and drills done with your fists fill a boxing style up as before, but the points come when you wake from a night's sleep, like all other training. A level's worth in each style a day at the most.
+- Learning a style and the teachers' tasks count kills, not practice, so they go on as they did. The body tab lists what boxing waits for you.
+- `boxing.BoxingTraining` through `core.Rested`. Reason only. Built; not played.
