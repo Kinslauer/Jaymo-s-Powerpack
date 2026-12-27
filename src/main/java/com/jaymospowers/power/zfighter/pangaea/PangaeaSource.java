@@ -42,6 +42,13 @@ public final class PangaeaSource {
 	/** How far off a piece's ground is taken from (chunks), and how many places are looked at for one with land. */
 	private static final int FAR = 6000, NEAR = 1500, LOOKS = 14;
 
+	/** The worlds that go in only once they're lost, by their pod destinations. */
+	static final Map<World, Integer> LOSABLE = Map.of(World.MOON, ZFighterSpace.MOON, World.RUSTFALL, ZFighterSpace.RUSTFALL, World.GLACIA, ZFighterSpace.GLACIA, World.CINDER,
+		ZFighterSpace.CINDER, World.VERDANT, ZFighterSpace.VERDANT, World.SOLMERE, ZFighterSpace.SOLMERE);
+
+	/** What's kept has its own country round it, as it always was. */
+	private static final int[] HERE = {0, 0};
+
 	final World world;
 	final Stacked.Ground ground;
 	private final ServerLevel level;
@@ -54,7 +61,7 @@ public final class PangaeaSource {
 	private final long seed;
 	private final Map<Long, int[]> chosen = new ConcurrentHashMap<>();
 
-	private PangaeaSource(World world, ServerLevel level, Stacked.Ground ground, int sea) {
+	private PangaeaSource(World world, ServerLevel level, Stacked.Ground ground, int sea, int up) {
 		this.world = world;
 		this.level = level;
 		this.ground = ground;
@@ -69,7 +76,7 @@ public final class PangaeaSource {
 			this.fluid = Blocks.AIR.defaultBlockState();
 		}
 		// (the Aether has no sea to go by: its islands come down to hang low over the ground)
-		this.rise = world == World.AETHER ? sea + 12 : this.wet() ? sea - ground.generator().getSeaLevel() : 0;
+		this.rise = up + (world == World.AETHER ? sea + 12 : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
 	}
 
 	/** Whether its hollows have water or lava in them. */
@@ -82,22 +89,25 @@ public final class PangaeaSource {
 		return this.world == World.NETHER || this.world == World.CINDER;
 	}
 
-	/** The worlds of this server that can go in; one that isn't there (a mod left out) is passed over. */
-	static Map<World, PangaeaSource> of(MinecraftServer server) {
+	/**
+	 * The worlds of this server that can go in; one that isn't there (a mod left out) is passed over. {@code up}: added to every
+	 * height, where the land they're laid in stands higher than its own ({@link Stacked.Ground#shift}).
+	 */
+	static Map<World, PangaeaSource> of(MinecraftServer server, int up) {
 		ServerLevel home = server.overworld();
 		Stacked.Ground own = Stacked.overworldGround(home);
 		int sea = sea(own);
 		Map<World, PangaeaSource> out = new EnumMap<>(World.class);
-		out.put(World.OVERWORLD, new PangaeaSource(World.OVERWORLD, home, own, sea));
-		add(out, server, World.NETHER, Level.NETHER, sea);
-		add(out, server, World.AETHER, WindAether.AETHER, sea);
-		add(out, server, World.MOON, ZFighterSpace.DESTS[ZFighterSpace.MOON].level(), sea);
-		add(out, server, World.RUSTFALL, ZFighterSpace.DESTS[ZFighterSpace.RUSTFALL].level(), sea);
-		add(out, server, World.GLACIA, ZFighterSpace.DESTS[ZFighterSpace.GLACIA].level(), sea);
-		add(out, server, World.CINDER, ZFighterSpace.DESTS[ZFighterSpace.CINDER].level(), sea);
-		add(out, server, World.VERDANT, ZFighterSpace.DESTS[ZFighterSpace.VERDANT].level(), sea);
-		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea);
-		add(out, server, World.WROTH, Wroth.LEVEL, sea);
+		out.put(World.OVERWORLD, new PangaeaSource(World.OVERWORLD, home, own, sea, up));
+		add(out, server, World.NETHER, Level.NETHER, sea, up);
+		add(out, server, World.AETHER, WindAether.AETHER, sea, up);
+		add(out, server, World.MOON, ZFighterSpace.DESTS[ZFighterSpace.MOON].level(), sea, up);
+		add(out, server, World.RUSTFALL, ZFighterSpace.DESTS[ZFighterSpace.RUSTFALL].level(), sea, up);
+		add(out, server, World.GLACIA, ZFighterSpace.DESTS[ZFighterSpace.GLACIA].level(), sea, up);
+		add(out, server, World.CINDER, ZFighterSpace.DESTS[ZFighterSpace.CINDER].level(), sea, up);
+		add(out, server, World.VERDANT, ZFighterSpace.DESTS[ZFighterSpace.VERDANT].level(), sea, up);
+		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea, up);
+		add(out, server, World.WROTH, Wroth.LEVEL, sea, up);
 		return out;
 	}
 
@@ -106,13 +116,13 @@ public final class PangaeaSource {
 		return own.generator() instanceof NoiseBasedChunkGenerator ? own.generator().getSeaLevel() : 63;
 	}
 
-	private static void add(Map<World, PangaeaSource> out, MinecraftServer server, World world, ResourceKey<Level> realm, int sea) {
+	private static void add(Map<World, PangaeaSource> out, MinecraftServer server, World world, ResourceKey<Level> realm, int sea, int up) {
 		ServerLevel level = Stacked.level(server, realm);
 		if (level == null) {
 			return;
 		}
 		try {
-			out.put(world, new PangaeaSource(world, level, Stacked.ground(level, realm), sea));
+			out.put(world, new PangaeaSource(world, level, Stacked.ground(level, realm), sea, up));
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("The joined land goes without {}: its ground couldn't be read", realm.identifier(), e);
 		}
@@ -123,6 +133,9 @@ public final class PangaeaSource {
 	 * for the most part. Pieces side by side are pulled towards hot and cold by turns, so a desert can lie against a tundra.
 	 */
 	int[] from(PangaeaPlan plan, int cellX, int cellZ) {
+		if (cellX == PangaeaKept.CELL) {
+			return HERE;
+		}
 		return this.chosen.computeIfAbsent(PangaeaPlan.key(cellX, cellZ), k -> this.choose(plan, cellX, cellZ));
 	}
 

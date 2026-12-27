@@ -6,7 +6,7 @@ package com.jaymospowers.power.zfighter.pangaea;
  * run, the heights they name are read as moved ({@code mixin/PangaeaAnchorMixin}). One per thread, 0 the rest of the time.
  */
 public final class PangaeaHeights {
-	private static final ThreadLocal<int[]> MOVED = ThreadLocal.withInitial(() -> new int[1]);
+	private static final ThreadLocal<int[]> MOVED = ThreadLocal.withInitial(() -> new int[2]);
 
 	private PangaeaHeights() {
 	}
@@ -15,14 +15,21 @@ public final class PangaeaHeights {
 		return MOVED.get()[0];
 	}
 
+	/** Whether this thread is laying what grows and lies on the joined land. */
+	public static boolean dressing() {
+		return MOVED.get()[1] > 0;
+	}
+
 	static void during(int up, Runnable work) {
 		int[] moved = MOVED.get();
 		int was = moved[0];
 		moved[0] = up;
+		moved[1]++;
 		try {
 			work.run();
 		} finally {
 			moved[0] = was;
+			moved[1]--;
 		}
 	}
 }

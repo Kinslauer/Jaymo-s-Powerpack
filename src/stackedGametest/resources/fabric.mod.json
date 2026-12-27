@@ -9,7 +9,8 @@
 			"com.jaymospowers.stacktest.StackedWorld"
 		],
 		"fabric-gametest": [
-			"com.jaymospowers.stacktest.WrothStackTests"
+			"com.jaymospowers.stacktest.WrothStackTests",
+			"com.jaymospowers.stacktest.PangaeaStackTests"
 		]
 	},
 	"depends": {
