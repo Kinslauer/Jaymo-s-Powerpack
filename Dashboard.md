@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
 - [ ] #4275 an outlaw lord changes weapon however hard you press him (Kingdoms, 2026-12-27)
 - [ ] #4272 a Solmeri comes up to throw a punch in flight (Powers, Kingdoms, 2026-12-27)
 - [ ] #4271 the warrior who tests you remembers you (Powers, 2026-12-27)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4199 Falling worlds turn gravity over, first signs - drops, dust and rain rise (Powers, 2026-12-26)
 - [ ] #4198 Z Fighter training and the Xeno-Band in the leveling window (Powers, 2026-12-26)
 - [ ] #4197 class trees in the leveling window (Kingdoms, 2026-12-26)
-- [ ] #4196 leveling window - a hub map for your power, and you choose which ability opens next (Powers, 2026-12-26)
-- …and 1680 older ones.
+- …and 1681 older ones.
 
 ## Health
 
