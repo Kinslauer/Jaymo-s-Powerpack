@@ -702,6 +702,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Storefronts.register();
 		CityStalls.register();
 		CaravanHall.register();
+		NameCards.register();
 		HomeTraps.register();
 		// 0.7.126: crooks among the villagers (theft, muggings, arson, pickpockets, scams) and their attachments
 		LOGGER.debug("crook attachments: {} {} {}", Crooks.CROOK, Crooks.NOTORIETY, Crooks.HOME);
