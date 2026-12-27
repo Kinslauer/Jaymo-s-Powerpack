@@ -20073,3 +20073,47 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 ## 0.39.30 (2026-12-27): a Solmeri comes up to throw a punch in flight (#4272)
 
 - `Hands.busy` tells Jaymo's Kingdoms when a Solmeri's arms are at a charged punch, a boulder or someone's neck, so its flight pose brings them upright for it. Reason only. Built; not played.
+
+## 0.39.31 (2026-12-27): fast flight into new land no longer stops the server (#4277)
+
+- Andy: "flying or moving fast lags the server despite chunky and our other remedies". Every tick, the game reads the blocks each player is in. Over land that isn't made yet that read waited for the land, and **the whole server stood still with it**. On a test server flying a stand-in player into new land at 48 blocks a second, 65% of the server's time was that wait, the worst single one 9.9 seconds, and it ran at under 5 ticks a second instead of 20.
+- Now only that player waits: they don't tick over land that isn't made (`LandUnder`, `LandUnderTickMixin`), and a move onto such land, flying or riding, isn't taken (`LandUnderMoveMixin`). The same flight then ran at 18 ticks a second and got nearly three times as far, because the land could be made meanwhile.
+- **What you see:** flying faster than new land can be made, you stop at its edge until it arrives and then go on at full speed; before, you crept on over land the server didn't have (`TerrainAhead`). Land Bobby shows from your own disk counts as not there until the server sends it.
+- Game test `LandUnderTests`. Reason only. Measured on a cloud test server, not on the Deck; the client side is built, not played.
+
+## 0.39.32 (2026-12-27): flying over saved land no longer freezes the server on a structure (#4279)
+
+- FrozenLib looks up every tick which structures each player stands in, and the look-up fetched the chunk each one starts in. Flying fast over land already saved, that chunk was often not loaded yet and **the whole server waited for it**: 30% of its time on one test flight, with a single 11.9 second freeze.
+- It now keeps what it last knew about a player until those chunks have arrived (`mixin/frozenlib/StructureStatusMixin`, `Loaded.structureStarts`). Its structure music and weather may come a moment later on a fast flight, and are the same otherwise.
+- Reason only. Found on a cloud test server; built, not played.
+
+## 0.39.33 (2026-12-27): new chunks cost the server far less when they first come to life (#4281)
+
+- The first time a chunk comes to life the game works through the blocks marked while it was made and fits each to its neighbours. Chunks here came with about **26,000 marks each**, nearly all plain deepslate, dirt and stone put down by discs of ground, which nothing beside them can change. That was 9 to 15 ms of the server's time a chunk on a cloud test server, and a fast flight brings several a tick.
+- Marks on blocks that can't change are now dropped first (`ChunkTidy`, `ChunkTidyMixin`). Fences, water, sand, grass, leaves, chests and everything else with an answer of its own are still looked at.
+- It helps land made before this too, wherever nobody has been yet. Game test `ChunkTidyTests`. Reason only. Built; not played.
+
+## 0.39.34 (2026-12-27): the bedrock under the land is laid once, not 46 times over (#4282)
+
+- William Wythers' Overhauled Overworld seals the bottom of its land with a sheet of bedrock, dropping 60 wide discs at random at one height in every chunk of 55 biomes: about 12,000 blocks set where 256 do, and a mark on the block over each for the server to look at again later. On a test server that sheet alone gave most of the 26,000 marks a new chunk carried.
+- Those biomes now get the same sheet, at the same height, from two discs a chunk that fit together without a hole (`ground/BedrockSheet`). New land only. Game test `BedrockSheetTests`. Reason only. Built; not played.
+
+## 0.39.35 (2026-12-27): flying over saved land no longer stops the server to ask which structure you're in (#4283)
+
+- Every second the game asks which structure each player stands in, for the advancements that hang on it, and reads the answer in the chunk that structure starts in, up to 8 chunks off. Flying fast, that chunk often isn't loaded yet, and the whole server waited for it: 12% of its time and one 3.2 second tick on a test flight over saved land.
+- Until that chunk is loaded the place counts as outside the structure (`WhereYouStandMixin`); the next look a second later settles it. The same look-up for each mob about to spawn no longer waits either (`StructureMobsMixin`): the land's own mobs spawn until it is there.
+- Game test `WhereYouStandTests`. Reason only. Built; not played.
+
+## 0.39.36 (2026-12-27): flying fast into new land gets you about half as far again (#4285)
+
+- The game fills in the land round you in rings, a chunk behind you as soon as one ahead, so on a fast flight most of what it made was behind you by the time it was done. Now the land straight ahead of anyone going faster than 10 blocks a second (flight, elytra, a mount, a vehicle) is made and loaded first, and it stays first while you're held at the edge.
+- Five flights on a cloud test server, asking for 48 blocks a second over land nobody had made: 12.4 and 13.0 without it, 19.0, 20.2 and 20.4 with it, all at 20 ticks a second.
+- `core/RoadAhead`: short loading tickets along the way, looked at twice a second for each player; nothing runs on that land. Game test `RoadAheadTests`. Reason only. Built; not played.
+
+## 0.39.37 (2026-12-27): A window in the wormhole (#4268)
+
+The wormhole's tunnel now has a window in its wall, and through it you see the real land you're about to come out in. Hold the strafe key it names to steer in early, or let the tunnel swing you through at the end. ChronoGlimpse loads the landing's chunks in the background as the film starts, never waiting on them, and sends their heights and map colours. ChronoGlimpsePainter paints them once, off the game's thread, at half size in low-end mode.
+
+Each trip has its own colours (ChronoTunnelLook), on the hole as well as in the tunnel: amber through time, blue to a marked place, crimson to the Wroth, green for the way home from it, violet for dragging a foe. The lightning off the runner goes out to the walls instead of across the view.
+
+In first person, the copy of you that outruns the camera is as solid as you are, in your own gear and light. A disarm takes as long as the distance needs, works at the foe for a moment, then runs back to you with the weapon. Other moves end with the runner coming back into you instead of fading. Damage, reach and timing of the blows are unchanged.

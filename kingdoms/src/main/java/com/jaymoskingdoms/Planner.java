@@ -174,6 +174,8 @@ public final class Planner {
 	static final long SEARCH_KEEP_TICKS = 2400L;
 	/** Each faction's background search under way, or ended with no site, by faction and the building asked for. */
 	private static final Map<String, Search> SEARCHES = new HashMap<>();
+	/** Before the faction in a {@link #SEARCHES} key whose plan was asked for by force ({@link TownNeeds}, {@link StormCellars}). */
+	private static final String FORCED = "forced|";
 	private static final Map<Integer, Long> NEEDS_AT = new HashMap<>();
 
 	private Planner() {
@@ -377,7 +379,7 @@ public final class Planner {
 		static final Result UNFINISHED = new Result(null, true);
 	}
 
-	/** Whether {@code faction} has a background search to go on with. */
+	/** Whether {@code faction}'s own planning has a background search to go on with. */
 	static boolean searching(int faction) {
 		String prefix = faction + "|";
 		for (Map.Entry<String, Search> e : SEARCHES.entrySet()) {
@@ -457,7 +459,8 @@ public final class Planner {
 					variant(level, f, piece.entry(), 0)), false);
 			}
 		}
-		String key = f.id() + "|" + only;
+		// (a search asked for by force has its own place: {@link #searching} tells the crew's own planning to go on with its)
+		String key = (force ? FORCED : "") + f.id() + "|" + only;
 		long stamp = stamp(works);
 		long now = level.getGameTime();
 		Search s = SEARCHES.get(key);
@@ -1215,7 +1218,7 @@ public final class Planner {
 	static void forget(int faction) {
 		NEEDS.remove(faction);
 		NEEDS_AT.remove(faction);
-		SEARCHES.keySet().removeIf(k -> k.startsWith(faction + "|"));
+		SEARCHES.keySet().removeIf(k -> k.startsWith(faction + "|") || k.startsWith(FORCED + faction + "|"));
 	}
 
 	static void clear() {

@@ -60,6 +60,7 @@
     "ScavengerFedMixin",
     "ScavengerSightMixin",
     "SecondaryPoiSensorMixin",
+    "SpawnOnMadeLandMixin",
     "ServerLevelWeatherMixin",
     "SignBlockEntityMixin",
     "SlotOvenToolMixin",

@@ -31496,3 +31496,26 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 
 - Flying fast, a Solmeri lay flat along where they looked even with a charged punch drawn back, a boulder overhead or someone held by the neck, so the arm went into their own back. **They now come up off their belly** while their arms are at it, still leaning into the flight, and lie down again after. At sonic speed the fists-ahead pose waits too.
 - `SolmeriPose`, `PowersCompat.handsBusy` (Powers' `Hands.busy`). Reason only. Built; not played.
+
+## 0.26.42 (2026-12-27): an outlaw lord changes weapon however hard you press him (#4275)
+
+- An outlaw lord takes up his other weapon every sixteen seconds of a fight, but only if he happened to be standing idle just then. Someone who stayed in his reach kept him striking, so he could go a whole fight with the katana. He now changes in the short breath after any string.
+- `OutlawLords.swap`. Reason only. Built; not played.
+
+## 0.26.43 (2026-12-27): New towns no longer hold the server up while they look for a site (#4276)
+
+- **Flying over new towns**: a farming town that lacks a mill, a butcher or a healer (and a town in tornado country without a storm cellar) looks for a site for it soon after its land loads. That search tried up to hundreds of sites, three designs each, all in one tick. On a test server with the whole pack, a flight over new land had one of these take a 1.5 s tick by itself. The search now takes about 8 ms of a tick and goes on in the next ones, as the builders' own planning already did, so the same buildings go up on the same kinds of sites, a little later.
+- `TownNeeds` (SEARCHING), `StormCellars`, `Planner.plan` (forced searches keep their own place, so the builders' planning isn't woken by them).
+- Built; not played.
+
+## 0.26.44 (2026-12-27): trees' leaves know how far their trunk is from the start (#4280)
+
+- Every leaf of a tree the game grows (moon, Aether, banyan, oak in some features, saplings too) came into the world marked as far from any wood. Quick Leaf Decay only counts leaves of one kind while a single leaf is being updated, and a whole new tree is measured without one, so it counted none. That's the cause that wasn't found on 2026-12-18.
+- Each of those leaves then found its true distance by ticking when its land loaded: **9 to 14% of the server's time** flying over saved land on a test server. They're now right when the tree is grown (`TreeLeafDistanceMixin`), and fewer should drop saplings and sticks under trees that still stand.
+- New land and new saplings only: trees already in a world still settle the old way, once.
+- Game test `TreeLeafDistanceTests`. Reason only. Built; not played.
+
+## 0.26.45 (2026-12-27): a new world's first castle no longer stops the server while its ground is looked for (#4284)
+
+- Before a castle is raised beside a new capital's town, its ground is checked for buildings it would cut. A building can start up to 8 chunks outside the land that was loaded for this, and that chunk was read on the spot with everyone waiting: one tick of 5.9 seconds in a brand new world on a test server.
+- Those chunks are now asked for in the background and the capital is founded once they're there (`Loaded.startsRead`), for the story's first capital and for any Epic town you walk up to. Game test `StructureStartsTests`. Reason only. Built; not played.

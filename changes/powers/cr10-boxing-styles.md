@@ -21,4 +21,4 @@
 - Not brought back: a grip button in the Within editor, picking its blows from a boxing or a power's own string, sheathing a katana on the grip switch, the bow stance, and the dash carry for weapons without a power.
 - Gone with the old combos: a Z Fighter's held, ki-charged blows inside the string, as the core has no held blow.
 - Switches: `boxing` and `grips` (with `fists` and `weapons`) in `config/jaymospowers/fight.properties`. Classes: `boxing/Boxing`, `boxing/BoxingTraining`, `fight/Evade`, `fight/Counters`, `fight/Fists`, `fight/Wield`, `fight/FistArt`, `fight/DashBlow`, `fight/GuardArt`, `client/BoxingStyleScreen`; tests in `fight/EvadeTests`, `fight/HandsTests`, `fight/PowerFightTests`.
-- Checked: the client compiles and all 384 Powers game tests pass, in two runs of three (the third failed one Solmeri charged punch test by 1.75 damage). The poses were drawn outside the game; nobody has played it yet.
+- Checked: the client compiles and all 386 Powers game tests pass. One run in four failed a Solmeri charged punch test by 1.75 damage, before the last merge. The poses were drawn outside the game; nobody has played it yet.
