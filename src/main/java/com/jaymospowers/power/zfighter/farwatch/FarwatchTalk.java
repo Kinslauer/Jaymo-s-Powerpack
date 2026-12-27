@@ -36,7 +36,8 @@ public final class FarwatchTalk {
 			menu(player, npc, who, spoken(player, who));
 			return;
 		}
-		menu(player, npc, who, first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
+		Component way = who == Farwatch.Who.OSKAR ? OskarsWay.first(player) : null;
+		menu(player, npc, who, way != null ? way : first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
 	}
 
 	/** What whoever came after {@code who} says of it: about the one before them, or, if a player chose them, of being chosen. */
@@ -79,6 +80,9 @@ public final class FarwatchTalk {
 		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,
 				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
+		}
+		if (who == Farwatch.Who.OSKAR) {
+			options.addAll(0, OskarsWay.options(player, npc));
 		}
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
