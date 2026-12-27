@@ -146,6 +146,8 @@
 		"BombStatusPearlMixin",
 		"WetHurtMixin",
 		"WetIgniteMixin",
+		"WhereYouStandMixin",
+		"StructureMobsMixin",
 		"PvpCapMixin",
 		"ImpactShakeMixin",
 		"LeavesEntityMixin",

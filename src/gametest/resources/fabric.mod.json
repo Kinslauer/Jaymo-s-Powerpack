@@ -43,6 +43,7 @@
 			"com.jaymospowers.core.MasteryTests",
 			"com.jaymospowers.core.ChunkTidyTests",
 			"com.jaymospowers.core.LandUnderTests",
+			"com.jaymospowers.core.WhereYouStandTests",
 			"com.jaymospowers.ground.BedrockSheetTests",
 			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
