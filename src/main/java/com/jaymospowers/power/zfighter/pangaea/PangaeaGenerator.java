@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.JaymosPowers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -69,7 +70,12 @@ public final class PangaeaGenerator extends ChunkGenerator {
 	@Override
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structures,
 		BiomeManager biomes, WorldGenRegion region, Set<Holder<Biome>> possibleBiomes) {
-		return land().fill(chunk);
+		try {
+			return land().fill(chunk);
+		} catch (RuntimeException | LinkageError e) {
+			JaymosPowers.LOGGER.error("The joined land's chunk {} couldn't be begun", chunk.getPos(), e);
+			throw e;
+		}
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.incursion.FallingWorldFeature;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
@@ -153,6 +154,11 @@ final class PangaeaLand {
 		return CompletableFuture.allOf(all.toArray(new CompletableFuture[0])).thenApply(done -> {
 			this.lay(chunk, spots, making);
 			return chunk;
+		}).whenComplete((made, failed) -> {
+			// (the game goes on without saying what went wrong with a chunk made off its own thread)
+			if (failed != null) {
+				JaymosPowers.LOGGER.error("The joined land's chunk {} couldn't be made", pos, failed);
+			}
 		});
 	}
 
