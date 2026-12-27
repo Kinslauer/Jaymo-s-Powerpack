@@ -1896,3 +1896,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-27 cr-11-downed-executions: Andy picked the date 2026-12-27 for the task.
 - 2026-12-27 cr-11-downed-executions: All details are stored in Decisions.md.
 - 2026-12-27 cr-11-downed-executions: A single PR exists on branch claude/cr11-downed-executions.
+- 2026-12-27 hollow-mercy-elven: The original tales and Elven heritage were split.
+- 2026-12-27 hollow-mercy-elven: Kingdoms build and game test compilation passed.
+- 2026-12-27 hollow-mercy-elven: One hundred twelve tale and scene files were checked.
