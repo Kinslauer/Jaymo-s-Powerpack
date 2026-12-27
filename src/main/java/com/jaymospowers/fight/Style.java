@@ -70,6 +70,8 @@ public enum Style {
 	final String stringId = "fight/" + name().toLowerCase(Locale.ROOT);
 	public final Move[] moves;
 	public final Move rising, aerial, aerialCombo, plunge;
+	/** Bare fists only: the Solmeri's own blows ({@link KinStrings}), in no one else's string; indexed after the plunge. */
+	final Move[] kin;
 	public final Map<Motion, Clip> clips;
 
 	Style(Grip grip, float length, float edgeFrom, float drag, Stroke... strokes) {
@@ -100,6 +102,7 @@ public enum Style {
 		this.aerial = new Move(n + 1, Motion.AERIAL_ATTACK, Motion.RECOVERY_01, aDur, aPeak, aRec, base.before, base.after, 1.0F, -70.0F, 0.8F, false);
 		this.aerialCombo = new Move(n + 2, Motion.AERIAL_ATTACK_COMBO, Motion.RECOVERY_02, aDur, a2Peak, aRec, base.before, base.after, 1.15F, 70.0F, 0.8F, fists);
 		this.plunge = new Move(n + 3, Motion.PLUNGE, Motion.PLUNGE_RECOVERY, 17, 11, 32, 0, 6, 1.2F, 0.0F, 0.9F, false);
+		this.kin = fists ? KinStrings.blows(n + 4) : new Move[0];
 		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
 	}
 
@@ -115,7 +118,7 @@ public enum Style {
 		return move.index() + 1 < this.moves.length ? this.moves[move.index() + 1] : null;
 	}
 
-	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge). */
+	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge, and {@link #kin}). */
 	public @Nullable Move move(int index) {
 		if (index >= 0 && index < this.moves.length) {
 			return this.moves[index];
@@ -125,7 +128,7 @@ public enum Style {
 			case 1 -> this.aerial;
 			case 2 -> this.aerialCombo;
 			case 3 -> this.plunge;
-			default -> null;
+			default -> index >= 0 && index - this.moves.length - 4 < this.kin.length ? this.kin[index - this.moves.length - 4] : null;
 		};
 	}
 

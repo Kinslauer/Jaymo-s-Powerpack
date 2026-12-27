@@ -58,7 +58,8 @@ public final class Strings {
 
 	static Move choose(LivingEntity body, Style style, int number, int direction) {
 		if (style == Style.FIST) {
-			return Fists.choose(body, number, direction);
+			Move kin = KinStrings.choose(body, number, direction);
+			return kin != null ? kin : Fists.choose(body, number, direction);
 		}
 		int slot = place(number, direction);
 		int pick = body instanceof ServerPlayer player ? row(player, style, body.getMainHandItem()).get(slot) : NONE;

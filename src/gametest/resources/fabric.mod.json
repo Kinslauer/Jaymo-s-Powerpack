@@ -30,6 +30,7 @@
 			"com.jaymospowers.test.TinkeringTests",
 			"com.jaymospowers.fight.SwingTests",
 			"com.jaymospowers.fight.FistTests",
+			"com.jaymospowers.fight.KinStringsTests",
 			"com.jaymospowers.fight.LinkTests",
 			"com.jaymospowers.fight.BareGuardTests",
 			"com.jaymospowers.fight.EvadeTests",

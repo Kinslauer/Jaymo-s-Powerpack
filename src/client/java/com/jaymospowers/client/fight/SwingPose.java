@@ -1,6 +1,7 @@
 package com.jaymospowers.client.fight;
 
 import com.jaymospowers.fight.GuardStance;
+import com.jaymospowers.fight.KinStrings;
 import com.jaymospowers.fight.anim.BodyClips;
 import com.jaymospowers.fight.anim.BodyRig;
 import com.jaymospowers.fight.anim.BodyRig.Grip;
@@ -64,6 +65,9 @@ public final class SwingPose {
 		final boolean sprite;
 		/** In a boxer's evade: how far the hips sink (pixels), and how far the legs are in its stance (0 to 1). */
 		float sink, stance;
+		/** A Solmeri's knee or axe kick ({@link KinStrings#kick}): how far up the thigh is and how far the knee folds (degrees), and whose leg; null for none. */
+		float @Nullable [] kick;
+		int kickSide;
 		/** Your own arms left out of the view (both would be before your eyes). */
 		boolean armless;
 		/** Shield arm side (-1 right, +1 left, 0 none), stance, bash progress, and whether drawn in own first-person view. */
@@ -156,6 +160,10 @@ public final class SwingPose {
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
 		posed.rig.ownView = own && fists;
+		if (fists && !shielding && anim.striking() && anim.move != null) {
+			posed.kick = KinStrings.kick(anim.move, anim.strokeTime(tick));
+			posed.kickSide = anim.move.off() ? hand : -hand;
+		}
 		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
 		if (shielding) {
 			net.minecraft.world.InteractionHand sh = com.jaymospowers.fight.Shields.hand(player);
@@ -277,6 +285,9 @@ public final class SwingPose {
 		if (posed.shieldSide != 0 && posed.shieldStance != null) {
 			rig.poseShieldArm(posed.shieldSide, posed.shieldStance, posed.shieldBash, posed.ownView, posed.slim);
 		}
+		if (posed.kick != null && !state.isPassenger) {
+			rig.kick(posed.kickSide, posed.kick[0], posed.kick[1], false);
+		}
 		write(rig.head, head);
 		write(rig.body, body);
 		write(rig.rightArm, rightArm);
@@ -314,7 +325,9 @@ public final class SwingPose {
 		// (a shield's arm is straight: its pose came after the fists' and cleared the bend)
 		com.jaymospowers.client.KneeBend.bend(h.rightArm, -posed.rig.rightArm.bend, BodyRig.ELBOW, false);
 		com.jaymospowers.client.KneeBend.bend(h.leftArm, -posed.rig.leftArm.bend, BodyRig.ELBOW, false);
-		if (posed.stance > 0.0F) {
+		if (posed.kick != null) {
+			com.jaymospowers.client.KneeBend.bend(posed.kickSide < 0 ? h.rightLeg : h.leftLeg, posed.kick[1] * Mth.DEG_TO_RAD);
+		} else if (posed.stance > 0.0F) {
 			float knee = 2.0F * fold(posed.sink, com.jaymospowers.fight.Evade.STANCE * posed.stance);
 			com.jaymospowers.client.KneeBend.bend(h.rightLeg, knee);
 			com.jaymospowers.client.KneeBend.bend(h.leftLeg, knee);

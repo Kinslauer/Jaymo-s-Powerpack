@@ -41,6 +41,8 @@ public final class BodyRig {
 
 	/** How far down an arm its elbow is, and its fist's middle (pixels from the shoulder's pivot). */
 	public static final float ELBOW = 4.0F, FIST = 10.0F;
+	/** How far down a leg its knee is, and how far on from that its foot (pixels). */
+	public static final float KNEE = 6.0F;
 	/** The nearest and furthest a fist is brought to its shoulder (pixels). */
 	private static final float FIST_NEAR = 4.0F, FIST_FAR = 9.95F;
 	/**
@@ -55,7 +57,7 @@ public final class BodyRig {
 	/** A model part's place and turn, as a model part keeps them. */
 	public static final class Part {
 		public float x, y, z, xRot, yRot, zRot;
-		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. */
+		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. A kicking leg's shin folded back at {@link BodyRig#KNEE}. */
 		public float bend;
 
 		public void set(float x, float y, float z, float xRot, float yRot, float zRot) {
@@ -299,6 +301,37 @@ public final class BodyRig {
 	public void strikeWith(boolean off) {
 		this.grip.set(this.fist[off ? 1 : 0]);
 		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
+	}
+
+	/** Fists only, after {@link #apply}: the elbow the next {@link #blade} is asked of instead, along its upper arm. */
+	public void strikeWithElbow(boolean off) {
+		int which = off ? 1 : 0;
+		strike(this.shoulder[which], this.elbow[which]);
+	}
+
+	/**
+	 * After {@link #apply}: the leg on {@code side} (-1 right, 1 left) kicks, its thigh {@code thigh} degrees up from hanging (90 level
+	 * ahead) and its knee folded back by {@code knee}; the next {@link #blade} is asked of its knee, along the thigh, or of its foot
+	 * ({@code foot}), along the whole leg.
+	 */
+	public void kick(int side, float thigh, float knee, boolean foot) {
+		Part leg = side < 0 ? this.rightLeg : this.leftLeg;
+		float up = thigh * Mth.DEG_TO_RAD, shin = (thigh - knee) * Mth.DEG_TO_RAD;
+		leg.xRot = -up;
+		leg.yRot = leg.zRot = 0;
+		leg.bend = knee * Mth.DEG_TO_RAD;
+		Vector3f hip = this.shoulder[0].set(leg.x, leg.y, leg.z);
+		Vector3f at = this.elbow[0].set(0, KNEE * Mth.cos(up), -KNEE * Mth.sin(up)).add(hip);
+		if (foot) {
+			at.add(0, KNEE * Mth.cos(shin), -KNEE * Mth.sin(shin));
+		}
+		strike(hip, at);
+	}
+
+	/** The next {@link #blade} is asked of {@code to}, on along the line from {@code from}. */
+	private void strike(Vector3f from, Vector3f to) {
+		this.grip.set(to);
+		this.blade.rotationTo(NORTH, this.scratch.set(to).sub(from).normalize());
 	}
 
 	/**

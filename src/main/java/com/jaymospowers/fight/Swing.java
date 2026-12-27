@@ -75,6 +75,9 @@ public final class Swing {
 	int beat, riposteDepth;
 	/** The ticks this stroke really takes, for a punch ({@link Fists#ticks}), or 0 for a weapon's own; and punches thrown so far. */
 	int paced, punches;
+	/** How many punches of a five-hit rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
+	int rush;
+	private int rushing;
 	java.util.@Nullable UUID answerTo;
 	boolean running;
 	int linked = -1;
@@ -310,6 +313,7 @@ public final class Swing {
 
 	private void ground(Move next, int number, int direction, boolean sprint) {
 		Evade counter = Fists.style(this.owner) == Style.FIST ? Dodge.counter(this.owner) : null;
+		this.rushing = counter == null && this.practiceRow.isEmpty() ? KinStrings.rush(this.owner, number, direction) : 0;
 		begin(counter == null ? next : counter.punch(this.owner), sprint, true);
 		if (counter != null) {
 			this.counter = counter;
@@ -320,6 +324,19 @@ public final class Swing {
 			Strings.start(this, direction);
 			this.queued = !this.practiceRow.isEmpty() && number < 4;
 		}
+		if (this.rush > 0) {
+			this.bonus *= KinStrings.RUSH_HARM;
+			this.beat = Strings.FINISH - 1; // (only its last punch ends the string, and reels them)
+		}
+	}
+
+	/** The next punch of a rush, the hands in turn. */
+	private void rushOn() {
+		float share = this.bonus;
+		this.rushing = this.rush - 1;
+		begin(Fists.punch(Fists.STRAIGHT, this.rushing % 2 == 0), false, true);
+		this.beat = this.rush > 1 ? Strings.FINISH - 1 : Strings.FINISH;
+		this.bonus = share;
 	}
 
 	void begin(Move next) {
@@ -341,7 +358,10 @@ public final class Swing {
 		Style style = Fists.style(this.owner);
 		this.style = style == null ? Style.SWORD : style;
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
-		this.paced = string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner), this.punches++) : 0;
+		this.rush = string && this.style == Style.FIST ? this.rushing : 0;
+		this.rushing = 0;
+		// (an elbow or a kick takes longer than a punch, a rush's punches as little as any can)
+		this.paced = !string || this.style != Style.FIST ? 0 : this.rush > 0 ? Fists.LEAST : Fists.ticks(Fists.cycle(this.owner) * KinStrings.slower(next), this.punches++);
 		this.edgeTo = School.edgeTo(this.owner, this.style, this.weapon);
 		this.queued = false;
 		this.sounded = false;
@@ -543,6 +563,10 @@ public final class Swing {
 				}
 			}
 			if (elapsed >= this.move.duration()) {
+				if (this.rush > 1) {
+					rushOn();
+					return;
+				}
 				Move next = this.queued ? follow(this.queuedDirection) : null;
 				Move string = this.owner instanceof net.minecraft.world.entity.Mob mob ? Fencer.next(mob, this) : null;
 				if (string != null) {
@@ -635,8 +659,9 @@ public final class Swing {
 			this.owner.isPassenger(), false, School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
 		if (this.style == Style.FIST) {
 			this.rig.strikeWith(this.move.off());
+			KinStrings.strike(this.rig, this.move, tick, hand);
 		}
-		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, this.style.edgeFrom, this.edgeTo, out);
+		com.jaymospowers.compat.McaBladeCompat.blade(this.rig, this.owner, this.style.edgeFrom, this.edgeTo - KinStrings.shorter(this.move), out);
 	}
 
 	/** Include elapsed body ticks so a late viewer starts at the current frame. */
