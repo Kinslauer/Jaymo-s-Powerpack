@@ -265,6 +265,8 @@ public final class BleedOut {
 		float left = left(dead);
 		if (left > 0.0F) {
 			corpse.setAttached(CORPSE_LEFT, left);
+			// (Andy, 2026-12-27: "drink from corpses, as their wounds will bleed") the prompt knows it by this
+			corpse.setAttached(com.jaymospowers.core.FeedOnDead.WOUND, true);
 		}
 	}
 

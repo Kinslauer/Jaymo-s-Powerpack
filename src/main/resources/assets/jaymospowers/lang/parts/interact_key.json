@@ -3,5 +3,10 @@
 	"interact.jaymospowers.open_door": "Open the door",
 	"interact.jaymospowers.horse_menu": "See to the horse",
 	"interact.jaymospowers.haul_up": "Haul them up",
-	"interact.jaymospowers.grab_fish": "Grab"
+	"interact.jaymospowers.grab_fish": "Grab",
+	"interact.jaymospowers.drink_wounds": "Hold to drink from the wounds",
+	"interact.jaymospowers.eat_flesh": "Eat it",
+	"message.jaymospowers.feed_on_dead.full": "You can't drink any more.",
+	"message.jaymospowers.feed_on_dead.dry": "There's no blood left in it.",
+	"message.jaymospowers.feed_on_dead.fed": "You can't eat any more."
 }

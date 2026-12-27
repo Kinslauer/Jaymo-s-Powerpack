@@ -127,7 +127,11 @@ public enum Species {
 	GALE_CHAR("gale_char", Water.CLOUD, 0.0F, 0.0F, Feeds.DAY, Depth.MID, 0.8F, 7.0F, 0.6F, Species.OURS | Species.PREDATOR, 2, 4, 4, Fillet.OILY, l(3, 1, 1, 3, 4, 1), s(1, 1, 1.2F, 1), 700),
 	THUNDERJACK("thunderjack", Water.CLOUD, 0.0F, 0.0F, Feeds.DUSK, Depth.MID, 9.0F, 60.0F, 0.9F, Species.OURS | Species.PREDATOR, 1, 2, 1, Fillet.OILY, l(0, 0, 3, 4, 3, 3), s(1, 1.2F, 1, 1), 500),
 	// any other mod's fish we have no species for (True Fishing's idea: their fish count too)
-	OTHER("other", Water.BOTH, -2.0F, 3.0F, Feeds.ALWAYS, Depth.MID, 0.3F, 3.0F, 0.45F, 0, 0, 0, 0, Fillet.NONE, l(2, 2, 2, 1, 2, 0), s(1, 1, 1, 1), 80);
+	OTHER("other", Water.BOTH, -2.0F, 3.0F, Feeds.ALWAYS, Depth.MID, 0.3F, 3.0F, 0.45F, 0, 0, 0, 0, Fillet.NONE, l(2, 2, 2, 1, 2, 0), s(1, 1, 1, 1), 80),
+	// sharks by water temperature (Sharks-Plan step 6: appended after OTHER so existing ordinals never shift)
+	PORBEAGLE("porbeagle", Water.SEA, -0.5F, 0.35F, Feeds.ALWAYS, Depth.MID, 40.0F, 230.0F, 0.9F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.SHARKISH | Species.CLIME, 1, 2, 1, Fillet.NONE, l(0, 0, 3, 4, 0, 3), s(1, 1.1F, 1.1F, 0.9F), 60),
+	OCEANIC_WHITETIP("oceanic_whitetip", Water.SEA, 0.1F, 0.6F, Feeds.ALWAYS, Depth.SURFACE, 45.0F, 170.0F, 0.9F, Species.OURS | Species.BIG | Species.PREDATOR | Species.DEEP | Species.SHARKISH | Species.CLIME, 1, 2, 1, Fillet.NONE, l(0, 0, 3, 4, 0, 3), s(1, 1.2F, 1.0F, 0.7F), 60),
+	TIGER_SHARK("tiger_shark", Water.SEA, 0.4F, 0.85F, Feeds.DUSK, Depth.MID, 150.0F, 750.0F, 0.95F, Species.OURS | Species.BIG | Species.PREDATOR | Species.LEGEND | Species.DEEP | Species.SHARKISH | Species.CLIME, 1, 2, 1, Fillet.NONE, l(0, 0, 4, 4, 0, 3), s(1, 1.2F, 1.1F, 0.7F), 60);
 
 	/** Too big for any rod but the sea rod (the metal rod); hooked, it pulls the angler toward it. */
 	public static final int BIG = 1;
@@ -424,12 +428,13 @@ public enum Species {
 			case CREEK_CHUB -> 15; case LONGNOSE_DACE -> 9; case AMERICAN_SHAD -> 48; case THREADFIN_SHAD -> 11; case GOLDEYE -> 36; case CAPELIN -> 16;
 			case WHITE_STURGEON -> 220; case MAHI_MAHI -> 105; case BLUEFIN_TUNA -> 230; case YELLOWFIN_TUNA -> 150; case SAILFISH -> 240; case TARPON -> 170;
 			case BARRACUDA -> 110; case ALLIGATOR_GAR -> 190; case CLOUD_DACE -> 13; case GALE_CHAR -> 52; case THUNDERJACK -> 120;
+			case PORBEAGLE -> 240; case OCEANIC_WHITETIP -> 250; case TIGER_SHARK -> 340;
 		};
 		return Math.max(1, Math.round(usualCm * (float) Math.cbrt(kg / usualKg())));
 	}
 
 	/** How much bigger than its kind's usual a fish of {@code kg} is drawn (the scale attribute). */
 	public float scaleFor(float kg) {
-		return Mth.clamp((float) Math.cbrt(kg / usualKg()), 0.45F, 2.6F);
+		return Mth.clamp((float) Math.cbrt(kg / usualKg()), sharkish() ? 0.28F : 0.45F, 2.6F);
 	}
 }

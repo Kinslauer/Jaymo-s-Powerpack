@@ -190,6 +190,8 @@ public final class Theft {
 		 * 2026-12-17): its guards take it for the forbidden arts, a small crime.
 		 */
 		BLOOD_WRITING(Weight.LIGHT, "blood_writing"),
+		/** Drinking from the dead or eating them where a realm's people see (Andy, 2026-12-27, {@link DeadEaters}). */
+		DESECRATION(Weight.MEDIUM, "desecration"),
 		/**
 		 * A realm's wall battered by a player's engine or ram while not at war with it (Andy's walled-city pick s4,
 		 * 2026-12-22): its guards come for them and their standing drops ({@link WallCrimes}).

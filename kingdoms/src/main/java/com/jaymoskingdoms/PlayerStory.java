@@ -77,6 +77,8 @@ public final class PlayerStory {
 		OUTLAW(21, 3, 3, 3),
 		/** Out of a realm's cells before the time was up. */
 		BROKE_OUT(21, 3, 3, 3),
+		/** Seen drinking from the dead, or eating them ({@link DeadEaters}). */
+		ATE_DEAD(21, 3, 3, 3),
 		/** A bout won in the fight pit. */
 		PIT(14, 3, 3, 3),
 		/** What they set out to do, done ({@code about}: the aim). */
