@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 23:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 00:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -85,7 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4207 Fly anywhere, land by hand (space travel, part 3) (Powers, 2026-12-26)
 - [ ] #4206 Ships: a thin cockpit, the view from behind, and an engine you can hear (space travel, part 2) (Powers, 2026-12-26)
 - [ ] #4205 On the last day under a falling world, it can take people (Powers, Kingdoms, 2026-12-26)
-- …and 1689 older ones.
+- …and 1636 older ones.
 
 ## Health
 
