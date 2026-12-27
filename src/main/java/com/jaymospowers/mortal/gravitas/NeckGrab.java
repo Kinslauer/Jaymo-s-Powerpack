@@ -67,6 +67,8 @@ public final class NeckGrab {
 	/** The longest it lasts (ticks): anyone, and a player; a blow this hard on the one holding ends it. */
 	static final int HOLDS = 200, HOLDS_PLAYER = 80;
 	static final float BREAKS = 6.0F;
+	/** Fully practised the hold lasts this much longer. */
+	static final float PRACTISED = 1.5F;
 	/** The tallest and widest it can take: a throat and a hand's reach round it. */
 	static final double TALL = 3.2, LOW = 0.9, BROAD = 1.6;
 	/** A punch: its harm (times {@link GravitasActs#BASE}) and the ticks to it and between two. */
@@ -245,7 +247,7 @@ public final class NeckGrab {
 			return false;
 		}
 		long now = level.getGameTime();
-		if (now - hold.since > (body instanceof Player ? HOLDS_PLAYER : HOLDS)) {
+		if (now - hold.since > (body instanceof Player ? HOLDS_PLAYER : HOLDS) * (GravitasKit.perfected(player, GravitasMove.GRAB) ? PRACTISED : 1.0F)) {
 			// (they tear loose)
 			sound(player, body.position(), SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 0.7F);
 			return false;

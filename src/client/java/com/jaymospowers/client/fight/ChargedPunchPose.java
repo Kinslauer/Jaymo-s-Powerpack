@@ -178,7 +178,7 @@ public final class ChargedPunchPose {
 		}
 		Wind wind = seen.wind;
 		Take take = takes[Mth.clamp(wind.take(), 0, takes.length - 1)], before = takes[Mth.clamp(wind.before(), 0, takes.length - 1)];
-		float drawn = Math.min(seen.let < 0.0F ? tick - seen.began : seen.let - seen.began, take.wind.duration());
+		float drawn = Math.min((seen.let < 0.0F ? tick - seen.began : seen.let - seen.began) * wind.pace(), take.wind.duration());
 		wound(take, drawn, own, seen.pose, seen.legs);
 		float turning = (tick - seen.turned) / TURN;
 		if (take != before && turning < 1.0F) {

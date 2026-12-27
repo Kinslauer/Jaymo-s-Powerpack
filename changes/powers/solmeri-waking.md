@@ -1,0 +1,6 @@
+# a Solmeri's next move wakes in a fight, and practice ends in something more
+- **Waking** (Andy's picks): a move is earned as before, then waits for a moment in a fight that asks for it: Dash when somebody gets away, Thunderclap when you're surrounded, Lethal Chop with two of them on you. The world goes quiet but for a heartbeat and the move's key shows by your crosshair for three and a half seconds. Press it and the move goes, yours from then on. Miss it and another moment comes a minute later at the soonest. Nothing is said in chat; the Gravitas page says what it waits for.
+- **One thing more at full practice**, shown on each move's tip: the charged punch winds up a third faster, a Dash that hits is ready again at once, a neck hold lasts half as long again, the Barrage ends on a punch that sends them flying, Lethal Chop cuts behind you too, Super Speed runs over water, Thunderclap's wave runs out behind you too, and Sky Breaker builds twice as fast.
+- The Gravitas page also says how much of a move's practice is waiting for your sleep.
+- In first person the boulder, the neck grab and being held by the neck move your arms, and the charged punch's arm no longer shows its cut end.
+- `mortal.gravitas.Waking`, `GravitasKit.perfected`, `client.WakingClient`. Reason only. Built; not played.
