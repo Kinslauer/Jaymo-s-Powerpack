@@ -107,6 +107,9 @@ public final class SwingPose {
 		if (anim == null) {
 			return;
 		}
+		if (anim.state == 0 && anim.guard == null && com.jaymospowers.client.freerun.CoreMotionClient.playing(player, "katana")) {
+			return; // (the blade is sliding home: the clip has the whole body)
+		}
 		boolean own = player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		anim.ownView = own;
 		boolean shielding = anim.shieldGuard && anim.guard != null && com.jaymospowers.fight.Shields.hand(player) != null;

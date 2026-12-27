@@ -75,7 +75,12 @@ public final class SwingClient {
 			ClientPlayNetworking.send(new Swing.Press(com.jaymospowers.fight.Strings.NONE));
 			return true;
 		}
-		return claims(client) && Fists.style(client.player) != Style.FIST && press(client);
+		return (shoots(client) || claims(client) && Fists.style(client.player) != Style.FIST) && press(client);
+	}
+
+	/** Whether a click now looses an arrow, out of the bow's aimed stance. */
+	private static boolean shoots(Minecraft client) {
+		return client.player != null && client.gui.screen() == null && FightModeClient.active() && com.jaymospowers.fight.BowStance.shoots(client.player);
 	}
 
 	/** A left click with bare hands that nothing else took: true if it was a punch. */
@@ -113,7 +118,7 @@ public final class SwingClient {
 
 	/** While the button is held: no mining with a weapon in combat mode, or while holding up a shield. */
 	public static boolean holdsAttack(Minecraft client) {
-		return claims(client) || GuardClient.bashClaim(client);
+		return claims(client) || shoots(client) || GuardClient.bashClaim(client);
 	}
 
 	/** A right click: true if it picked up a dropped greatsword you were looking at. The guard is the guard key's ({@link GuardKeyClient}). */

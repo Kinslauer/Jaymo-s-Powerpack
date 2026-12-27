@@ -152,7 +152,7 @@ public final class WebStrength {
 	}
 
 	static void register() {
-		com.jaymospowers.fight.FistArt.register(WebFistCombo::stroke);
+		com.jaymospowers.fight.FistArt.register(new WebFistCombo.Art());
 		ServerTickEvents.END_SERVER_TICK.register(WebStrength::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BINDS.clear();

@@ -30,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,6 +49,7 @@ import org.jspecify.annotations.Nullable;
  * strike in turn, the third blow is both blades crossing, and the last both sweeping. A steered blow, or one picked at the
  * Within rack, is one hand's.</li>
  * </ul>
+ * Armed people and monsters who fight on the core hold theirs so too ({@link #settle(Mob, int)}, {@link Fencer#hands}).
  * The strokes are the weapon's own clips, the off hand's mirrored ({@link #split}), so the blade that cuts is the one you see.
  */
 public final class Wield {
@@ -87,6 +89,17 @@ public final class Wield {
 		}
 	}
 
+	/** Client to server: have the other grip, or the weapon's own, whatever is in hand (the Within editor's button). */
+	public record Choose(boolean other) implements CustomPacketPayload {
+		public static final Type<Choose> TYPE = new Type<>(JaymosPowers.id("grip_choose"));
+		public static final StreamCodec<ByteBuf, Choose> CODEC = ByteBufCodecs.BOOL.map(Choose::new, Choose::other);
+
+		@Override
+		public Type<Choose> type() {
+			return TYPE;
+		}
+	}
+
 	private Wield() {
 	}
 
@@ -94,8 +107,12 @@ public final class Wield {
 		if (!FightModules.GRIPS) {
 			return;
 		}
+		KatanaSheath.init();
+		BowStance.init();
 		PayloadTypeRegistry.serverboundPlay().register(Switch.TYPE, Switch.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Switch.TYPE, (payload, context) -> toggle(context.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload.other()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % CHECK_EVERY == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -112,21 +129,55 @@ public final class Wield {
 		return Boolean.TRUE.equals(player.getAttached(SWAPPED));
 	}
 
+	/** {@code player} has chosen the {@code other} grip or not, kept for every weapon that has one. */
+	static void choose(ServerPlayer player, boolean other) {
+		if (!player.isAlive() || player.isSpectator() || Swing.busy(player)) {
+			return;
+		}
+		KatanaSheath.out(player);
+		if (other) {
+			player.setAttached(SWAPPED, true);
+		} else {
+			player.removeAttached(SWAPPED);
+		}
+		settle(player);
+	}
+
 	/** Brings {@link #NOW} in line with what {@code player} holds. */
 	static void settle(ServerPlayer player) {
-		int now = !swapped(player) ? OWN : canTwoHand(player) ? TWO : canOneHand(player) ? ONE : OWN;
-		if (player.getAttachedOrElse(NOW, OWN) != now) {
+		now(player, !swapped(player) ? OWN : canTwoHand(player) ? TWO : canOneHand(player) ? ONE : OWN);
+	}
+
+	/**
+	 * The grip {@code mob}, a fighter of {@code step} ({@link Fencer}), takes: half of those from trained up have a one-hander in
+	 * both hands when the off hand is free, and a master with the Might for it a great weapon in one, all with something in the
+	 * other hand and half of the rest. Whose half it's in is its own for good. One in a school of the east holds its weapon as
+	 * that does.
+	 */
+	static void settle(Mob mob, int step) {
+		if (!FightModules.GRIPS) {
+			return;
+		}
+		Style style = Style.of(mob.getMainHandItem());
+		boolean half = (mob.getUUID().getLeastSignificantBits() & 1L) == 0L;
+		now(mob, style == null || School.arm(mob) != null ? OWN
+			: step >= Fencer.TRAINED && half && canTwoHand(mob) ? TWO
+			: step >= Fencer.MASTER && style.grip.both() && (half || !mob.getOffhandItem().isEmpty()) && KingdomsCompat.canOneHand(mob, mob.getMainHandItem()) ? ONE : OWN);
+	}
+
+	private static void now(LivingEntity body, int now) {
+		if (body.getAttachedOrElse(NOW, OWN) != now) {
 			if (now == OWN) {
-				player.removeAttached(NOW);
+				body.removeAttached(NOW);
 			} else {
-				player.setAttached(NOW, now);
+				body.setAttached(NOW, now);
 			}
 		}
 	}
 
-	private static boolean canTwoHand(Player player) {
-		Style style = Style.of(player.getMainHandItem());
-		return style != null && style.grip == Grip.ONE && style != Style.DAGGER && player.getOffhandItem().isEmpty();
+	private static boolean canTwoHand(LivingEntity body) {
+		Style style = Style.of(body.getMainHandItem());
+		return style != null && style.grip == Grip.ONE && style != Style.DAGGER && body.getOffhandItem().isEmpty();
 	}
 
 	private static boolean canOneHand(Player player) {
@@ -136,11 +187,11 @@ public final class Wield {
 
 	/** The grip {@code body} has a weapon of {@code style} in: {@link #OWN}, {@link #TWO} or {@link #ONE}. Both sides. */
 	static int grip(LivingEntity body, Style style) {
-		if (!FightModules.GRIPS || !(body instanceof Player player)) {
+		if (!FightModules.GRIPS) {
 			return OWN;
 		}
-		int now = player.getAttachedOrElse(NOW, OWN);
-		return now == TWO && style.grip == Grip.ONE && style != Style.DAGGER && player.getOffhandItem().isEmpty() || now == ONE && style.grip.both() ? now : OWN;
+		int now = body.getAttachedOrElse(NOW, OWN);
+		return now == TWO && style.grip == Grip.ONE && style != Style.DAGGER && body.getOffhandItem().isEmpty() || now == ONE && style.grip.both() ? now : OWN;
 	}
 
 	/** How {@code body}'s hands are on a weapon of {@code style}. */
@@ -176,9 +227,9 @@ public final class Wield {
 		return style != null && style.grip == Grip.ONE && !Lash.isFlail(stack);
 	}
 
-	/** Whether {@code body} fights with a weapon in each hand. Both sides; players only. */
+	/** Whether {@code body} fights with a weapon in each hand. Both sides. */
 	public static boolean pair(LivingEntity body) {
-		return FightModules.GRIPS && body instanceof Player && !body.getOffhandItem().isEmpty() && pairs(body.getMainHandItem()) && pairs(body.getOffhandItem());
+		return FightModules.GRIPS && !body.getOffhandItem().isEmpty() && pairs(body.getMainHandItem()) && pairs(body.getOffhandItem());
 	}
 
 	/** How hard an off-hand blow of {@code body}'s pair lands against the main hand's. */
@@ -244,6 +295,10 @@ public final class Wield {
 		if (!player.isAlive() || player.isSpectator() || Swing.busy(player)) {
 			return;
 		}
+		if (BowStance.toggle(player) || KatanaSheath.sheathe(player)) {
+			return;
+		}
+		KatanaSheath.out(player);
 		if (pair(player)) {
 			boolean stowed = stow(player);
 			say(player, stowed ? "stow" : "full", stowed ? 1.2F : 0.0F);

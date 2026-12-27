@@ -155,8 +155,8 @@ public final class Strings {
 		if (saved != null && valid(style, saved)) {
 			return saved;
 		}
-		if (all.isEmpty()) {
-			return DEFAULT;
+		if (all.isEmpty() || style == Style.FIST) {
+			return DEFAULT; // (the old fists' strings were of other blows altogether)
 		}
 		String item = BuiltInRegistries.ITEM.getKey(weapon.getItem()).toString();
 		List<Integer> old = all.get(item);

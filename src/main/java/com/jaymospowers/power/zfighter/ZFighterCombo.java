@@ -325,6 +325,25 @@ public final class ZFighterCombo {
 				: moves[Math.floorMod(clash.light, moves.length)];
 		}
 
+		/** His move that's thrown as the core's {@code stroke}, of those he has unlocked; -1: none. */
+		private static int clash(ServerPlayer player, int stroke) {
+			for (boolean last : new boolean[] {false, true}) {
+				for (int known : clashMoves(player, tier(player), last)) {
+					if (STROKES[known] == stroke) {
+						return known;
+					}
+				}
+			}
+			return -1;
+		}
+
+		@Override
+		public int[] strokes(ServerPlayer player) {
+			int tier = tier(player);
+			return !Powers.has(player, ZFighterPower.INSTANCE) ? new int[0] : java.util.stream.IntStream.concat(java.util.Arrays.stream(clashMoves(player, tier, false)),
+				java.util.Arrays.stream(clashMoves(player, tier, true))).map(known -> STROKES[known]).distinct().toArray();
+		}
+
 		private static boolean leaps(ServerPlayer player, int number, int tier) {
 			return number == 1 && tier >= 1 && player.onGround() && Dodge.ahead(player);
 		}
@@ -344,7 +363,7 @@ public final class ZFighterCombo {
 			clash.move = next(player, number, direction);
 			clash.serial++;
 			if (STROKES[clash.move] != move.index()) {
-				clash.move = -1; // (an evade's counter, or a stroke set in the Within)
+				clash.move = clash(player, move.index()); // (an evade's counter, or a stroke he set in the Within: still his if he knows it)
 			} else if (leaps(player, number, tier(player))) {
 				Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot());
 				if (footing(player, way, DashBlow.FIST_REACH)) {

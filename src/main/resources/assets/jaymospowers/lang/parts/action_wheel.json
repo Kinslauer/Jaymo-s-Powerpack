@@ -222,5 +222,8 @@
  "screen.jaymospowers.action_wheel.hood_down": "Lower hood",
  "screen.jaymospowers.action_wheel.hood_down.desc": "Push your hood back off your head. With it down your face shows, and folk see you at their usual range again.",
  "screen.jaymospowers.action_wheel.hood_up": "Raise hood",
- "screen.jaymospowers.action_wheel.hood_up.desc": "Pull your hood up over your head. Hooded, you're harder to make out from afar, and strangers only know you as a hooded figure."
+ "screen.jaymospowers.action_wheel.hood_up.desc": "Pull your hood up over your head. Hooded, you're harder to make out from afar, and strangers only know you as a hooded figure.",
+ "screen.jaymospowers.action_wheel.grip.bow": "Raise your bow to aim. In combat mode, attack then looses arrows, and holding attack looses them harder.",
+ "screen.jaymospowers.action_wheel.grip.bow_out": "Your bow is raised to aim: pick it again to flip back out of it.",
+ "screen.jaymospowers.action_wheel.grip.home": "Your katana is in its scabbard, and its first cut comes out quicker and harder. Pick it again to take it in both hands."
 }

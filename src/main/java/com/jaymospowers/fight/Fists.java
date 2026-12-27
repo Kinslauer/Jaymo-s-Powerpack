@@ -142,6 +142,11 @@ public final class Fists {
 		}];
 	}
 
+	/** Which of the three the punch at {@code index} is, whichever hand's. */
+	static int shape(int index) {
+		return index == 2 || index == 5 ? HOOK : index == 3 || index == 4 ? UPPERCUT : STRAIGHT;
+	}
+
 	/**
 	 * The punch at {@code number} in the string: the hands in turn whatever way it's steered, the lead one first. A bare
 	 * hand and the Arrow Slit: jab, cross, lead hook, and the uppercut to finish; steered to a side the straight ones are
@@ -151,6 +156,13 @@ public final class Fists {
 	 * A power's own art comes before any of it ({@link FistArt}).
 	 */
 	static Move choose(LivingEntity body, int number, int direction) {
+		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
+			// (their own, set at the Within rack: as long as it's still theirs to throw)
+			int pick = Strings.row(player, Style.FIST, player.getMainHandItem()).get(Strings.place(number, direction));
+			if (pick >= 0 && FistArt.offers(player).contains(pick)) {
+				return pick < PUNCHES ? punch(shape(pick), number % 2 == 0) : Style.FIST.moves[pick];
+			}
+		}
 		Move art = body instanceof net.minecraft.server.level.ServerPlayer player ? FistArt.pick(player, number, direction) : null;
 		if (art != null) {
 			return art;
@@ -172,7 +184,8 @@ public final class Fists {
 	/** The style {@code entity} fights in with what is in hand, or null; a player's empty hand is a fist. */
 	public static @org.jspecify.annotations.Nullable Style style(LivingEntity entity) {
 		ItemStack main = entity.getMainHandItem();
-		return entity instanceof Player player && punches(player, main) ? Style.FIST : Style.of(main);
+		return entity instanceof Player player && punches(player, main) || main.isEmpty() && entity instanceof com.jaymospowers.core.within.WithinShadow && FightModules.FISTS
+			? Style.FIST : Style.of(main);
 	}
 
 	/**

@@ -15,22 +15,28 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class StringScreen extends Screen {
-	private static final int HEIGHT = 188;
+	private static final int HEIGHT = 210;
 	private final Style style;
 	private final List<Integer> picks;
+	/** What each place cycles through: every stroke of a weapon's, or the bare-handed blows its owner has learnt. */
+	private final List<Integer> offers;
+	private boolean otherGrip;
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(WithinEditor.TYPE, (row, ctx) -> {
 			if (row.style() < Style.values().length) {
-				ctx.client().gui.setScreen(new StringScreen(Style.values()[row.style()], row.picks()));
+				ctx.client().gui.setScreen(new StringScreen(Style.values()[row.style()], row.picks(), row.offers()));
 			}
 		});
 	}
 
-	private StringScreen(Style style, List<Integer> picks) {
+	private StringScreen(Style style, List<Integer> picks, List<Integer> offers) {
 		super(text("title", text(style.name().toLowerCase(Locale.ROOT))));
 		this.style = style;
 		this.picks = new ArrayList<>(picks);
+		this.offers = style == Style.FIST ? offers : java.util.stream.IntStream.range(0, style.moves.length).boxed().toList();
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		this.otherGrip = player != null && com.jaymospowers.fight.Wield.swapped(player);
 	}
 
 	private static Component text(String id, Object... args) {
@@ -46,6 +52,9 @@ public final class StringScreen extends Screen {
 		if (i >= Strings.PLACES) {
 			return choice < 0 ? text("none") : text("ability", choice + 1);
 		}
+		if (this.style == Style.FIST) {
+			return choice < 0 ? text("auto") : text("blow." + this.style.moves[choice].clip().name().toLowerCase(Locale.ROOT));
+		}
 		int move = choice < 0 ? Strings.usual(this.style, i) : choice;
 		return choice < 0 ? text("default", move + 1) : text("move", move + 1, this.style.moves[move].duration());
 	}
@@ -59,19 +68,38 @@ public final class StringScreen extends Screen {
 			boolean link = i >= Strings.PLACES;
 			int left = x + 68 + (link ? half + 5 : 0);
 			addRenderableWidget(FlatButton.builder(label(i), button -> {
-				int next = this.picks.get(slot) + 1;
-				this.picks.set(slot, next >= (link ? 4 : this.style.moves.length) ? -1 : next);
+				int now = this.picks.get(slot), at = link ? now : this.offers.indexOf(now);
+				this.picks.set(slot, at + 1 >= (link ? 4 : this.offers.size()) ? -1 : link ? at + 1 : this.offers.get(at + 1));
 				button.setMessage(label(slot));
 			}).bounds(left, y + 38 + i % Strings.PLACES * 21, half, 18).build()).active = !link || FightModules.ABILITY_LINKS;
 		}
+		int wide = (width - 18) / 2;
+		addRenderableWidget(FlatButton.builder(grip(), b -> {
+			this.otherGrip = !this.otherGrip;
+			ClientPlayNetworking.send(new com.jaymospowers.fight.Wield.Choose(this.otherGrip));
+			b.setMessage(grip());
+		}).tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.jaymospowers.within.grip.tip")))
+			.bounds(x + 7, y + 162, wide, 18).build()).active = FightModules.GRIPS;
+		addRenderableWidget(FlatButton.builder(text("bare"), b -> {
+			send(false);
+			ClientPlayNetworking.send(new WithinEditor.Ask(Style.FIST.ordinal()));
+		}).bounds(x + 11 + wide, y + 162, wide, 18).build()).active = FightModules.FISTS && this.style != Style.FIST;
 		int third = (width - 22) / 3;
-		addRenderableWidget(FlatButton.builder(text("cancel"), b -> onClose()).bounds(x + 7, y + 162, third, 18).build());
-		addRenderableWidget(FlatButton.builder(text("spar"), b -> save(true)).bounds(x + 11 + third, y + 162, third, 18).build());
-		addRenderableWidget(FlatButton.builder(text("save"), b -> save(false)).bounds(x + 15 + 2 * third, y + 162, third, 18).build());
+		addRenderableWidget(FlatButton.builder(text("cancel"), b -> onClose()).bounds(x + 7, y + 184, third, 18).build());
+		addRenderableWidget(FlatButton.builder(text("spar"), b -> save(true)).bounds(x + 11 + third, y + 184, third, 18).build());
+		addRenderableWidget(FlatButton.builder(text("save"), b -> save(false)).bounds(x + 15 + 2 * third, y + 184, third, 18).build());
+	}
+
+	private Component grip() {
+		return Component.translatable("screen.jaymospowers.within.grip." + (this.otherGrip ? "other" : "own"));
+	}
+
+	private void send(boolean spar) {
+		ClientPlayNetworking.send(new WithinEditor(this.style.ordinal(), List.copyOf(this.picks), spar, List.of()));
 	}
 
 	private void save(boolean spar) {
-		ClientPlayNetworking.send(new WithinEditor(this.style.ordinal(), List.copyOf(this.picks), spar));
+		send(spar);
 		onClose();
 	}
 

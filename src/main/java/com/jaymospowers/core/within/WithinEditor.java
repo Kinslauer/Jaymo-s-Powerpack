@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** One fixed-size row travels out to the rack screen and back. Never accept a weapon or a target from the client. */
-public record WithinEditor(int style, List<Integer> picks, boolean shadow) implements CustomPacketPayload {
+public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<Integer> offers) implements CustomPacketPayload {
 	static boolean enabled() {
 		return FightModules.WITHIN_EDITOR && FightModules.STRINGS;
 	}
@@ -28,14 +28,33 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow) imple
 			buf.writeByte(packet.picks.get(i));
 		}
 		buf.writeBoolean(packet.shadow);
+		buf.writeByte(packet.offers.size());
+		packet.offers.forEach(buf::writeByte);
 	}, buf -> {
 		int style = buf.readUnsignedByte();
 		List<Integer> picks = new ArrayList<>();
 		for (int i = 0; i < Strings.PLACES * 2; i++) {
 			picks.add((int) buf.readByte());
 		}
-		return new WithinEditor(style, List.copyOf(picks), buf.readBoolean());
+		boolean shadow = buf.readBoolean();
+		List<Integer> offers = new ArrayList<>();
+		for (int left = buf.readUnsignedByte(); left > 0; left--) {
+			offers.add((int) buf.readByte());
+		}
+		return new WithinEditor(style, List.copyOf(picks), shadow, List.copyOf(offers));
 	});
+
+	/** Client to server: open that style's string instead ({@link Style}'s place). */
+	public record Ask(int style) implements CustomPacketPayload {
+		public static final Type<Ask> TYPE = new Type<>(JaymosPowers.id("within_string_ask"));
+		private static final StreamCodec<RegistryFriendlyByteBuf, Ask> CODEC = CustomPacketPayload.codec((packet, buf) -> buf.writeByte(packet.style),
+			buf -> new Ask(buf.readUnsignedByte()));
+
+		@Override
+		public Type<Ask> type() {
+			return TYPE;
+		}
+	}
 
 	@Override
 	public Type<WithinEditor> type() {
@@ -46,6 +65,12 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow) imple
 		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TYPE, (packet, context) -> packet.apply(context.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (packet, context) -> {
+			if (packet.style < Style.values().length && has(context.player(), Style.values()[packet.style])) {
+				open(context.player(), Style.values()[packet.style]);
+			}
+		});
 	}
 
 	private static boolean near(ServerPlayer player) {
@@ -54,13 +79,24 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow) imple
 			&& WithinRack.built(player.level(), Within.realmAt(player.blockPosition()));
 	}
 
+	/** Whether {@code player} has a string of {@code style} to set: bare hands always, a weapon's with one about them. */
+	private static boolean has(ServerPlayer player, Style style) {
+		return style == Style.FIST ? FightModules.FISTS : !WithinRack.shown(player, style.name()).isEmpty();
+	}
+
+	/** Whether {@code picks} are all {@code player}'s to set for {@code style}: a weapon's are anyone's, bare hands' are what they've learnt. */
+	public static boolean allowed(ServerPlayer player, Style style, List<Integer> picks) {
+		return Strings.valid(style, picks)
+			&& (style != Style.FIST || com.jaymospowers.fight.FistArt.offers(player).containsAll(picks.subList(0, Strings.PLACES).stream().filter(pick -> pick >= 0).toList()));
+	}
+
 	static void open(ServerPlayer player, Style style) {
 		if (near(player)) {
 			List<Integer> picks = new ArrayList<>(Strings.row(player, style, WithinRack.shown(player, style.name())));
 			while (picks.size() < Strings.PLACES * 2) {
 				picks.add(Strings.NONE);
 			}
-			ServerPlayNetworking.send(player, new WithinEditor(style.ordinal(), picks, false));
+			ServerPlayNetworking.send(player, new WithinEditor(style.ordinal(), picks, false, style == Style.FIST ? com.jaymospowers.fight.FistArt.offers(player) : List.of()));
 		}
 	}
 
@@ -70,7 +106,7 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow) imple
 		}
 		Style kind = Style.values()[this.style];
 		ItemStack weapon = WithinRack.shown(player, kind.name());
-		if (weapon.isEmpty() || !Strings.valid(kind, this.picks)) {
+		if (!has(player, kind) || !allowed(player, kind, this.picks)) {
 			return;
 		}
 		Strings.save(player, kind, this.picks);

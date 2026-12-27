@@ -33,6 +33,7 @@
 			"com.jaymospowers.fight.LinkTests",
 			"com.jaymospowers.fight.HandsTests",
 			"com.jaymospowers.fight.HoldTests",
+			"com.jaymospowers.fight.StanceTests",
 			"com.jaymospowers.fight.PowerFightTests",
 			"com.jaymospowers.power.zfighter.ZFighterCoreGuardTests",
 			"com.jaymospowers.power.web.WebFistStringTests",

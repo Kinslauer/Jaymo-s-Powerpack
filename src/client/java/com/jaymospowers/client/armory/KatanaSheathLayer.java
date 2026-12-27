@@ -30,7 +30,7 @@ import net.minecraft.world.item.Items;
 /**
  * (Kinslauer's pick, 2026-12-12: "a real scabbard at the hip. The blade stays hidden in it until you cut.") Whoever holds a
  * katana wears its scabbard at the hip of the other side, hung as {@link BodyWeaponsLayer} hangs a sword from the belt.
- * In the Iai stance, while the blade is home ({@code KatanaForms#SHEATHED} for a player; for an NPC, out of a fight),
+ * In the Iai stance, while the blade is home ({@code KatanaSheath#SHEATHED} for a player; for an NPC, out of a fight),
  * the hand is drawn empty and the scabbard with its hilt; once it is out, the empty scabbard.
  */
 public final class KatanaSheathLayer {
@@ -112,7 +112,7 @@ public final class KatanaSheathLayer {
 			return false;
 		}
 		if (entity instanceof Player player) {
-			return false;
+			return com.jaymospowers.fight.KatanaSheath.sheathed(player);
 		}
 		long now = entity.level().getGameTime();
 		if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive()) {

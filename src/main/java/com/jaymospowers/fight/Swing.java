@@ -168,6 +168,8 @@ public final class Swing {
 			MonsterBlows.clear();
 			Fencer.clear();
 			ZombieLunge.clear();
+			KatanaSheath.clear();
+			BowStance.clear();
 			DashBlow.clear();
 		});
 	}
@@ -275,17 +277,40 @@ public final class Swing {
 
 	/** A real fighter takes one stroke. Only a practice shadow copies its partner's string. */
 	static void mobStroke(LivingEntity body, @Nullable ServerPlayer opponent) {
-		Style style = Style.of(body.getMainHandItem());
+		Style style = Fists.style(body);
 		if (style == null || busy(body) || Stagger.reeling(body) || Ripostes.locked(body)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(body, Swing::new);
 		if (opponent == null || !FightModules.STRINGS) {
-			swing.begin(body instanceof net.minecraft.world.entity.Mob mob ? Fencer.stroke(mob, style) : style.moves[0]);
+			if (body instanceof net.minecraft.world.entity.Mob mob) {
+				swing.run(mob, Fencer.stroke(mob, style), 1);
+			} else {
+				swing.begin(style.moves[0]);
+			}
 			return;
 		}
 		swing.practiceRow = Strings.row(opponent, style, body.getMainHandItem());
+		if (style == Style.FIST) {
+			// (bare hands' blows are their boxing's or their power's, whatever isn't picked)
+			List<Integer> thrown = new ArrayList<>(swing.practiceRow);
+			for (int number = 1; number <= 4; number++) {
+				thrown.set(Strings.place(number, Strings.NONE), Fists.choose(opponent, number, Strings.NONE).index());
+			}
+			swing.practiceRow = thrown;
+		}
 		swing.ground(swing.practiceMove(style, 1), 1, Strings.NONE);
+	}
+
+	/** Which stroke of its string an armed mob is at, from 1 (0: none of its own). */
+	int run;
+
+	/** {@code mob}'s stroke {@code number} of its string, with the hand (or both) whose turn it is. */
+	private void run(net.minecraft.world.entity.Mob mob, Move next, int number) {
+		this.throwing = Fencer.hands(mob, number);
+		begin(next);
+		this.throwing = Wield.MAIN;
+		this.run = number;
 	}
 
 	private List<Integer> practiceRow = List.of();
@@ -301,7 +326,7 @@ public final class Swing {
 	}
 
 	static void press(ServerPlayer player, int direction) {
-		if (Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
+		if (BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
@@ -480,6 +505,7 @@ public final class Swing {
 		this.answered = null;
 		this.struck.clear();
 		this.last = this.lastOff = null;
+		KatanaSheath.draw(this);
 		AirFight.onBegin(this, next);
 		if (FightModules.HEAVIES && School.heavy(next) && this.owner.level() instanceof ServerLevel level) {
 			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), next.liveFrom());
@@ -517,7 +543,9 @@ public final class Swing {
 	/** A feint: this stroke is drawn back in its wind-up and {@code real} thrown from there, {@code ahead} ticks into it. */
 	void turnInto(Move real, int ahead) {
 		float won = this.bonus; // (a parry answered through a feint still lands the harder)
+		this.throwing = this.hands; // (it's the same hand's blow, whatever becomes of it)
 		begin(real);
+		this.throwing = Wield.MAIN;
 		this.bonus = Math.max(this.bonus, won);
 		this.start -= ahead;
 		send();
@@ -611,6 +639,8 @@ public final class Swing {
 		MonsterBlows.tickAll();
 		ZombieLunge.tickAll();
 		DashBlow.tickAll();
+		KatanaSheath.tickAll();
+		BowStance.tickAll();
 		if (LIVE.isEmpty()) {
 			return;
 		}
@@ -729,7 +759,7 @@ public final class Swing {
 				Move next = this.queued ? follow(this.queuedDirection) : null;
 				Move string = this.owner instanceof net.minecraft.world.entity.Mob mob ? Fencer.next(mob, this) : null;
 				if (string != null) {
-					begin(string);
+					run((net.minecraft.world.entity.Mob) this.owner, string, this.run + 1);
 				} else if (next != null) {
 					continueWith(next, this.queuedDirection);
 				} else if (this.queued && this.owner instanceof ServerPlayer p && !p.onGround() && AirFight.canFollow(p)) {

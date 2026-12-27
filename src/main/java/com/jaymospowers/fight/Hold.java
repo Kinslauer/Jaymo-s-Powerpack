@@ -68,6 +68,7 @@ public final class Hold {
 	}
 
 	static void release(ServerPlayer player) {
+		BowStance.release(player);
 		Swing swing = Swing.of(player);
 		if (swing != null) {
 			swing.down = false;

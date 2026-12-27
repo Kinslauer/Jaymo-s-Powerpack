@@ -103,6 +103,9 @@ public final class CoreMotionPal {
 					// (a heavy held waits at the end of its wind-up)
 					layer.speed.speed = 1.0F;
 				}
+				if (move != null && move.group().equals("bow")) {
+					layer.speed.speed = bowSpeed(player);
+				}
 				continue;
 			}
 			layer.stopTriggeredAnimation();
@@ -110,7 +113,7 @@ public final class CoreMotionPal {
 			layer.shown = null;
 			if (move != null && PlayerAnimResources.hasAnimation(move.id())) {
 				var animation = PlayerAnimResources.getAnimation(move.id());
-				layer.speed.speed = move.duration() > 0 ? animation.length() / move.duration() : 1.0F;
+				layer.speed.speed = move.group().equals("bow") ? bowSpeed(player) : move.duration() > 0 ? animation.length() / move.duration() : 1.0F;
 				layer.mirror.enabled = move.mirror();
 				layer.forceAnimationReset();
 				layer.triggerAnimation(animation);
@@ -135,6 +138,12 @@ public final class CoreMotionPal {
 		if (clip != null && now - 0.0F < clip.until() && clip.animation().getPath().startsWith("katana_form.")
 			&& com.jaymospowers.power.darktide.DarktideWeapons.isKatana(player.getMainHandItem())) {
 			return new Move(clip.animation(), "katana", clip.until(), 0, player.getMainArm() == HumanoidArm.LEFT);
+		}
+		if (com.jaymospowers.fight.BowStance.bow(player.getMainHandItem()) && com.jaymospowers.fight.FightMode.on(player) && !player.isUsingItem()
+			&& com.jaymospowers.client.fight.EvadePose.acrobatic(player) == null) {
+			com.jaymospowers.fight.BowStance.Playing shot = player.getAttached(com.jaymospowers.fight.BowStance.PLAYING);
+			return new Move(Identifier.fromNamespaceAndPath("jaymoskingdoms", "sof_bow_" + (shot == null ? bowCarry(player) : shot.clip())), "bow",
+				shot == null ? 0 : shot.start(), 0, player.getMainArm() == HumanoidArm.LEFT);
 		}
 		WebPose pose = player.getAttached(WebPower.POSE);
 		if (pose != null && now - pose.start() < pose.ticks()) {
@@ -171,6 +180,29 @@ public final class CoreMotionPal {
 			}
 		}
 		return null;
+	}
+
+	/** How fast the bow's clip runs now: a shot at its archer's own pace, or stood still while it's held. */
+	private static float bowSpeed(Player player) {
+		com.jaymospowers.fight.BowStance.Playing shot = player.getAttached(com.jaymospowers.fight.BowStance.PLAYING);
+		return shot == null ? 1.0F : shot.held() ? 0.0F : shot.pace();
+	}
+
+	/** How a bow is carried in combat mode, held low or raised to aim, by how its archer moves. */
+	private static String bowCarry(Player player) {
+		String way = com.jaymospowers.fight.BowStance.aimed(player) ? "aimed_" : "";
+		if (!player.onGround() && !player.isInWater()) {
+			return way + "jump";
+		}
+		if (player.walkAnimation.speed() <= 0.04F) {
+			return way + "idle";
+		}
+		if (player.isSprinting()) {
+			return way + "sprint";
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+		Vec3 going = player.position().subtract(player.oldPosition());
+		return way + (going.x * facing.x + going.z * facing.z < -1.0E-4 ? "walk_back" : "walk");
 	}
 
 	/** A dash this near straight ahead or behind (cosine off where they face) is the forward or back evade, else the side one. */

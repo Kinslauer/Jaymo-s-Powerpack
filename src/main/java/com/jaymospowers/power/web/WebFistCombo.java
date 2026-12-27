@@ -45,6 +45,19 @@ public final class WebFistCombo {
 			? com.jaymospowers.fight.FistArt.stroke(STROKES[Math.clamp(number, 1, STROKES.length) - 1]) : null;
 	}
 
+	/** These blows as the fight core's string. */
+	static final class Art implements com.jaymospowers.fight.FistArt {
+		@Override
+		public com.jaymospowers.fight.@org.jspecify.annotations.Nullable Move choose(ServerPlayer player, int number, int direction) {
+			return stroke(player, number, direction);
+		}
+
+		@Override
+		public int[] strokes(ServerPlayer player) {
+			return WebStrength.fistsOn(player) ? STROKES : new int[0];
+		}
+	}
+
 	/** Blow {@code n}'s pose (1 to {@link #BLOWS}), for everyone to see. */
 	static void pose(ServerPlayer player, int n) {
 		int i = Math.min(Math.max(n, 1), BLOWS) - 1;

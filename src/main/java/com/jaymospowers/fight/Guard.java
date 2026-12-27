@@ -294,7 +294,7 @@ public final class Guard {
 			this.lowered = this.owner.tickCount;
 			this.parried = false;
 		}
-		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner);
+		boolean want = this.held && this.owner.tickCount >= this.asideUntil && !Stagger.reeling(this.owner) && !carried && this.owner.isAlive() && able(this.owner) && !KatanaSheath.shut(this.owner);
 		Swing swing = Swing.of(this.owner);
 		if (want && swing != null && swing.state != Swing.State.IDLE) {
 			if (swing.state == Swing.State.RECOVERY && (swing.parried || !swing.recoil && this.owner.tickCount - swing.start >= FROM_RECOVERY)) {
@@ -330,6 +330,7 @@ public final class Guard {
 	}
 
 	private void raise() {
+		KatanaSheath.out(this.owner);
 		int now = this.owner.tickCount;
 		this.fresh = now - this.lowered >= EAGER_TICKS || this.parried;
 		this.parried = false;

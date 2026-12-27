@@ -25,6 +25,11 @@ public interface FistArt {
 	default void landed(ServerPlayer player, LivingEntity target, Move move, float damage, boolean finisher) {
 	}
 
+	/** The strokes this art has {@code player} throwing so far ({@link Style#FIST}'s places), for them to set in a string of their own; none if it isn't theirs. */
+	default int[] strokes(ServerPlayer player) {
+		return new int[0];
+	}
+
 	/** {@code player} lets go {@code move}, held past a click ({@link Hold}): how many times its damage it does for this art (1: no difference). */
 	default float held(ServerPlayer player, Move move, boolean finisher) {
 		return 1.0F;
@@ -39,6 +44,28 @@ public interface FistArt {
 	/** {@link Style#FIST}'s stroke of that place ({@link Fists#ROUNDHOUSE} and the rest; the first six are the punches). */
 	static Move stroke(int index) {
 		return Style.FIST.moves[index];
+	}
+
+	/**
+	 * The blows {@code player} may set in their bare hands' string at the Within rack: the three punches, the kicks if they've learnt
+	 * Branching, and what their powers' arts throw. {@link Style#FIST}'s places, a punch by its main hand's.
+	 */
+	static List<Integer> offers(ServerPlayer player) {
+		java.util.LinkedHashSet<Integer> all = new java.util.LinkedHashSet<>();
+		for (int shape : new int[] {Fists.STRAIGHT, Fists.HOOK, Fists.UPPERCUT}) {
+			all.add(Fists.punch(shape, true).index());
+		}
+		if (FightModules.BOXING && com.jaymospowers.boxing.Boxing.known(player, com.jaymospowers.boxing.Boxing.Style.BRANCHING)) {
+			for (int kick : new int[] {Fists.ROUNDHOUSE, Fists.REAR_ROUNDHOUSE, Fists.FRONT_KICK, Fists.SIDE_KICK, Fists.BACK_KICK, Fists.FLYING_SIDE_KICK, Fists.TORNADO_KICK}) {
+				all.add(kick);
+			}
+		}
+		for (FistArt art : ARTS) {
+			for (int stroke : art.strokes(player)) {
+				all.add(stroke < Fists.PUNCHES ? Fists.punch(Fists.shape(stroke), true).index() : stroke);
+			}
+		}
+		return List.copyOf(all);
 	}
 
 	static @Nullable Move pick(ServerPlayer player, int number, int direction) {
