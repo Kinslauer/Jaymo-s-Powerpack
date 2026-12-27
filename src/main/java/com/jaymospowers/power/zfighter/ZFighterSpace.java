@@ -660,7 +660,10 @@ public final class ZFighterSpace {
 
 	/** Gravity and weight for where {@code player} is: the moon and the giant's ring light, Rustfall and Solmere heavy, deep space weightless, everywhere else nothing. */
 	private static void weigh(ServerPlayer player) {
-		ResourceKey<Level> where = player.level().dimension();
+		// (a piece of the joined land weighs you as its own world does, more the farther in you are)
+		com.jaymospowers.power.zfighter.pangaea.PangaeaRules.Piece piece = com.jaymospowers.power.zfighter.pangaea.PangaeaRules.under(player);
+		ResourceKey<Level> where = piece == null ? player.level().dimension() : piece.world();
+		double felt = piece == null ? 1.0 : piece.strength();
 		boolean moon = where == DESTS[MOON].level();
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
@@ -669,12 +672,12 @@ public final class ZFighterSpace {
 		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player);
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
-		set(player, Attributes.GRAVITY, GRAVITY_ID, moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : 0.0,
+		set(player, Attributes.GRAVITY, GRAVITY_ID, (moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
+			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : 0.0) * felt,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0, AttributeModifier.Operation.ADD_VALUE);
-		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, slowed ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, (moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0) * felt, AttributeModifier.Operation.ADD_VALUE);
+		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED * felt : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.JUMP_STRENGTH, JUMP_ID, (slowed ? RUSTFALL_JUMP : solmere ? Solmere.JUMP : 0.0) * felt, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
 	private static void set(ServerPlayer player, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
