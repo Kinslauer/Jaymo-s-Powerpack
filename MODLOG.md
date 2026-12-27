@@ -20511,3 +20511,10 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 Feed two nearby cod, salmon, pufferfish or tropical fish of the same kind in water with kelp, seagrass or worm bait. Hearts mark a successful feed. They have 30 seconds to meet and produce one fry, then rest for five minutes. Fry grow over a game day. Tropical fry inherit their shape and two colours independently, with a 5% mutation chance per trait.
 
 Data packs can add breeding rules and mods can register inheritance handlers through Breeding.registerTrait. In-game behaviour and multiplayer remain untested.
+
+## 0.39.65 (2026-12-27): Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (#4319)
+
+- **Three new sharks** in deep oceans: the porbeagle where it's frozen or cold, the oceanic whitetip where it's cold or temperate, the tiger shark where it's temperate or lukewarm. They can be fished, weighed and mounted (`Species`, drawn by `tools/gen_fishing_species.py`).
+- **Big sharks bite**: strike one, or bleed near one, and it bites, peels off and comes round again (`WildFish.SharkBite`). Other fish still flee.
+- **Pups**: feed two sharks of a kind a bucket of fish each and they bear a pup. Scoop it up in a water bucket and it keeps its kind and weight; in a tank or the sea it grows by the day (`SharkPupBucketItem`). They breed by the pack's breeding rules (`breeding/sharks.json`), which can now ask for two of the same kind (`same_kind`).
+- Game tests: `SharkSpeciesTests`, `BreedingTests`. Not played.
