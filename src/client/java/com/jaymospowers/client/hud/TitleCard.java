@@ -3,8 +3,10 @@ package com.jaymospowers.client.hud;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.LookSwitch;
 import com.jaymospowers.client.UltimateCinematic;
+import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -29,6 +31,10 @@ public final class TitleCard {
 	static final float TITLE_SCALE = 2.0F;
 	/** How far down the screen the card's centre sits (share of its height), and the space inside its edge. */
 	static final float CENTRE_AT = 0.32F;
+	/** The same for someone's name as they give it (Jaymo's Kingdoms' name cards): higher, clear of their face. */
+	static final float NAME_AT = 0.2F;
+	/** Fabric Loader's object share: until when (System.nanoTime) such a name shows, even in a talk, which hides the HUD. */
+	private static final String NAMED = "jaymos:name_card_until";
 	static final int PAD_X = 18, PAD_Y = 8, GAP = 5;
 	/** How far the card drifts up as it fades in (px), and how much of the plate's alpha it keeps. */
 	static final float DRIFT = 8.0F;
@@ -95,7 +101,8 @@ public final class TitleCard {
 			return;
 		}
 		Component title = TitleCard.title, subtitle = TitleCard.subtitle;
-		if (title == null || UltimateCinematic.filming() || HudZones.hidden() || LookSwitch.quiet()) {
+		boolean named = FabricLoader.getInstance().getObjectShare().get(NAMED) instanceof AtomicLong until && System.nanoTime() - until.get() < 0L;
+		if (title == null || UltimateCinematic.filming() || HudZones.hidden() && !named || LookSwitch.quiet()) {
 			return;
 		}
 		long in = fadeIn * 50L, hold = stay * 50L, out = fadeOut * 50L, total = in + hold + out;
@@ -121,7 +128,7 @@ public final class TitleCard {
 		int titleH = Math.round(font.lineHeight * TITLE_SCALE);
 		int h = PAD_Y + titleH + (subtitle == null ? 0 : GAP + font.lineHeight) + PAD_Y;
 		int x = (graphics.guiWidth() - w) / 2;
-		int y = Math.round(graphics.guiHeight() * CENTRE_AT - h / 2.0F - (1.0F - fade) * DRIFT);
+		int y = Math.round(graphics.guiHeight() * (named ? NAME_AT : CENTRE_AT) - h / 2.0F - (1.0F - fade) * DRIFT);
 		HudStyle.plate(graphics, x, y, w, h, withAlpha(HudStyle.PLATE, fade * PLATE_SHARE), 0);
 		int gold = withAlpha(HudStyle.GOLD, fade);
 		graphics.fill(x, y, x + w, y + 1, gold);
