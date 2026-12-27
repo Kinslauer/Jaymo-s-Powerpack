@@ -526,6 +526,7 @@ public final class ZFighterPower implements Power {
 		ZFighterNet.register();
 		ZFighterBattle.init();
 		ZFighterCombo.init();
+		com.jaymospowers.fight.GuardArt.register(new ZFighterGuard.Art());
 		ZFighterImpact.init();
 		ZFighterStrings.init();
 		ZFighterNpcKi.init();
@@ -797,7 +798,7 @@ public final class ZFighterPower implements Power {
 		} else if (!live.superOn() && !hungry && live.waveFrom < 0 && live.barrageFrom < 0 && live.spiritFrom < 0) {
 			live.ki += KI_REGEN * ZFighterRealism.kiRegen() * ZFighterBioForms.regen(player) * ZFighterDivineGrace.regen(player);
 		}
-		if (live.guarding && now % 8 == 0 && !ZFighterHooks.guardStamina(player)) ZFighterGuard.set(player, false);
+		if (live.guarding && now % 8 == 0 && !com.jaymospowers.fight.Guard.governs(player) && !ZFighterHooks.guardStamina(player)) ZFighterGuard.set(player, false);
 
 		ZFighterKi.tickWave(player, live);
 		ZFighterKi.tickBarrage(player, live);
@@ -1895,7 +1896,7 @@ public final class ZFighterPower implements Power {
 		set(player, Attributes.MAX_HEALTH, VITALITY_ID, ZFighterTraining.of(player).stat(ZFighterTraining.VITALITY) * ZFighterTraining.VITALITY_PER_LEVEL,
 			AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.ATTACK_DAMAGE, HUNGRY_ID, hungry ? -HUNGRY_WEAKNESS : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		set(player, Attributes.MOVEMENT_SPEED, SLOW_ID, live.charging || live.guarding || live.waveFrom >= 0 || live.barrageFrom >= 0 || live.spiritFrom >= 0
+		set(player, Attributes.MOVEMENT_SPEED, SLOW_ID, live.charging || live.guarding && !com.jaymospowers.fight.Guard.governs(player) || live.waveFrom >= 0 || live.barrageFrom >= 0 || live.spiritFrom >= 0
 			|| ZFighterDisc.throwing(player) || ZFighterWaveBeam.out(player) ? -CHARGE_SLOW : 0.0,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.MOVEMENT_SPEED, SUPER_SPEED_ID, FORM_SPEED[stat] * edge, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

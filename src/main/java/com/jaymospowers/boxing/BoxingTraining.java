@@ -82,6 +82,11 @@ public final class BoxingTraining {
 				gain(player, style, Math.round(due.getValue()));
 			}
 		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (com.jaymospowers.fight.FightModules.BOXING) {
+				server.getPlayerList().getPlayers().forEach(Boxing::breath);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker && attacker != player
 				&& Boxing.style(player) != null) {

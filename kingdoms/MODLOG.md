@@ -31491,3 +31491,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - **A day's worth at the most**: about one free point's practice in each attribute, 4 Might from the weights, 80 practice on a form, 24 blocks in a discipline, 40 casts in a school, 10 minutes in the air.
 - Levels, skill points, standing with a school, the gold's climb and horses' training are no practice of your own body and come as before.
 - `Slept` puts it by in Powers' `core.Rested`; with an older Powers it comes at once, as it did. Reason only. Built; not played.
+
+## 0.26.41 (2026-12-27): a Solmeri comes up to throw a punch in flight (#4272)
+
+- Flying fast, a Solmeri lay flat along where they looked even with a charged punch drawn back, a boulder overhead or someone held by the neck, so the arm went into their own back. **They now come up off their belly** while their arms are at it, still leaning into the flight, and lie down again after. At sonic speed the fists-ahead pose waits too.
+- `SolmeriPose`, `PowersCompat.handsBusy` (Powers' `Hands.busy`). Reason only. Built; not played.

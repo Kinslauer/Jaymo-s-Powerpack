@@ -21,7 +21,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The guard (right click held, bare-handed): forearms crossed before him.
+ * The guard (the guard key held, bare-handed). In combat mode the guard itself is the fight core's
+ * ({@link com.jaymospowers.fight.Guard}: what the forearms meet is blocked, or parried as they come up), and this is what
+ * his ki makes of it ({@link Art}): a block is paid in ki while he has it, a parry gives ki, arrows go back, the bracers
+ * soak. The rest is for a blow with no line for arms to meet, and for the core's guard switched off: forearms crossed before him.
  * <ul>
  * <li>Melee blows and projectiles from the front {@link #FRONT_DEGREES}° lose {@link #BLOCK_SHARE} of their damage, paid
  * in ki ({@link #KI_PER_DAMAGE} a point blocked); with no ki left the blow goes through whole. Never falls, fire,
@@ -55,6 +58,66 @@ public final class ZFighterGuard {
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	private ZFighterGuard() {
+	}
+
+	/** What his ki makes of the core's guard. */
+	static final class Art implements com.jaymospowers.fight.GuardArt {
+		private static boolean his(ServerPlayer player) {
+			return Powers.has(player, ZFighterPower.INSTANCE) && player.getMainHandItem().isEmpty() && !Powers.silenced(player) && !ZFighterLineage.ape(player);
+		}
+
+		@Override
+		public boolean open(ServerPlayer player) {
+			return his(player) && ZFighterFullCounter.holding(player); // (it takes the blow itself, to turn it back: {@link #guard})
+		}
+
+		@Override
+		public boolean met(ServerPlayer player, LivingEntity attacker, net.minecraft.world.entity.projectile.Projectile shot, boolean parry, float power) {
+			if (!his(player)) {
+				return false;
+			}
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			if (parry) {
+				if (player.level().getGameTime() >= live.parryReadyAt) {
+					parry(player, live, attacker, true);
+				}
+				if (shot instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
+					turned(player, arrow);
+				}
+				ZFighterBracers.soak(player, power);
+				ZFighterGrowth.guarded(player, true);
+				return true;
+			}
+			boolean paid = shot instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && ZFighterBracers.turnBack(player, live, arrow, power);
+			if (!paid) {
+				paid = pay(player, live, power * BLOCK_SHARE);
+				ZFighterBracers.soak(player, power * BLOCK_SHARE);
+			}
+			ZFighterGrowth.guarded(player, false);
+			return paid;
+		}
+	}
+
+	/** Ki for {@code blocked} damage kept off him; false with too little. */
+	private static boolean pay(ServerPlayer player, ZFighterPower.Live live, float blocked) {
+		float cost = blocked * KI_PER_DAMAGE * ZFighterAndroid.costFactor(player);
+		if (player.isCreative() || live.raging()) {
+			return true;
+		}
+		if (live.ki < cost) {
+			return false;
+		}
+		live.ki -= cost;
+		return true;
+	}
+
+	/** A parried arrow is struck back at whoever loosed it (with the ki weapon out, by the weapon). */
+	private static void turned(ServerPlayer player, net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
+		if (ZFighterKiWeapon.out(player) >= 0) {
+			ZFighterKiWeapon.deflect(player, arrow);
+		} else {
+			ZFighterBracers.sendBack(player, arrow);
+		}
 	}
 
 	public static boolean guarding(net.minecraft.world.entity.player.Player player) {
@@ -98,6 +161,7 @@ public final class ZFighterGuard {
 			return;
 		}
 		live.parryReadyAt = now + FEINT_COOLDOWN;
+		com.jaymospowers.fight.Guard.spoil(player);
 		if (!player.isCreative() && !live.raging()) {
 			live.ki = Math.max(0.0F, live.ki - FEINT_KI);
 		}
@@ -128,18 +192,16 @@ public final class ZFighterGuard {
 			|| source.is(DamageTypeTags.IS_FALL) || !projectile && source.is(DamageTypeTags.IS_FIRE) || !inFront(player, source.getSourcePosition())) {
 			return damage;
 		}
+		if (com.jaymospowers.fight.Guard.governs(player) && com.jaymospowers.fight.Guard.lined(player, source)) {
+			return damage; // (it came round his arms, or they weren't up)
+		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		// (guard stances) a longer window on the line the stance covers, a shorter one on the line it leaves open
 		if (now - live.guardStart <= PARRY_TICKS + 0 && now >= live.parryReadyAt) {
-			parry(player, live, melee ? (LivingEntity)direct : null);
+			parry(player, live, melee ? (LivingEntity)direct : null, false);
 			if (direct instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
-				// the arrow is struck back at whoever loosed it (with the ki weapon out, by the weapon)
-				if (ZFighterKiWeapon.out(player) >= 0) {
-					ZFighterKiWeapon.deflect(player, arrow);
-				} else {
-					ZFighterBracers.sendBack(player, arrow);
-				}
+				turned(player, arrow);
 			}
 			ZFighterBracers.soak(player, damage);
 			ZFighterGrowth.guarded(player, true);
@@ -151,13 +213,9 @@ public final class ZFighterGuard {
 			return 0.0F;
 		}
 		float blocked = damage * BLOCK_SHARE;
-		float cost = blocked * KI_PER_DAMAGE * ZFighterAndroid.costFactor(player);
-		if (!player.isCreative() && !live.raging()) {
-			if (live.ki < cost) {
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.6F);
-				return damage;
-			}
-			live.ki -= cost;
+		if (!pay(player, live, blocked)) {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.6F);
+			return damage;
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 1.3F);
 		Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.6));
@@ -167,12 +225,15 @@ public final class ZFighterGuard {
 		return damage - blocked;
 	}
 
-	private static void parry(ServerPlayer player, ZFighterPower.Live live, LivingEntity attacker) {
+	/** {@code core}: the core's guard made it, which throws the attacker back itself and makes the next stroke the harder. */
+	private static void parry(ServerPlayer player, ZFighterPower.Live live, LivingEntity attacker, boolean core) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		live.parryReadyAt = now + PARRY_COOLDOWN;
 		com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.parry", 1);
-		live.counterUntil = now + COUNTER_TICKS;
+		if (!core) {
+			live.counterUntil = now + COUNTER_TICKS;
+		}
 		// the next blow is a riposte, and a technique started now keeps half its wind-up (the special cancel)
 		live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + PARRY_KI);
 		Mastery.used(player);
@@ -182,8 +243,10 @@ public final class ZFighterGuard {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 2.0F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 1.4F);
 		if (attacker != null && attacker.isAlive()) {
-			ZFighterKi.push(attacker, attacker.position().subtract(player.position()), PARRY_KNOCKBACK, 0.25);
-			attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STAGGER_TICKS, 3, false, false), player);
+			if (!core) {
+				ZFighterKi.push(attacker, attacker.position().subtract(player.position()), PARRY_KNOCKBACK, 0.25);
+				attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STAGGER_TICKS, 3, false, false), player);
+			}
 			attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STAGGER_TICKS, 1, false, false), player);
 			ZFighterPoise.wear(attacker, ZFighterPoise.PARRY_WEAR);
 		}
