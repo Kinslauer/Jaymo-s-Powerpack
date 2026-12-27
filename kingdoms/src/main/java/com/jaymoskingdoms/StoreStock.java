@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -287,10 +288,8 @@ final class StoreStock {
 			return new ItemCost(stack.getItem(), each);
 		}
 		DataComponentExactPredicate.Builder exact = DataComponentExactPredicate.builder();
-		for (Map.Entry<DataComponentType<?>, Optional<?>> e : stack.getComponentsPatch().entrySet()) {
-			if (e.getValue().isPresent()) {
-				exact.expect((DataComponentType)e.getKey(), e.getValue().get());
-			}
+		for (TypedDataComponent<?> part : stack.getComponentsPatch().split().added()) {
+			exact.expect((DataComponentType)part.type(), part.value());
 		}
 		return new ItemCost(stack.getItem().builtInRegistryHolder(), each, exact.build());
 	}
