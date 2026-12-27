@@ -104,6 +104,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// biome name, use bar, chat mentions and Shift+T item sharing (client/bits)
 		com.jaymospowers.client.bits.BiomeTitle.init();
 		com.jaymospowers.client.bits.UseBar.init();
+		com.jaymospowers.client.farland.FarLandClient.init();
 		TerrainAhead.init();
 		AfkCinematicFishing.init();
 		HandsOff.register();
