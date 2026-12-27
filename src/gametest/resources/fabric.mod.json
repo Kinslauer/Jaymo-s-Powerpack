@@ -44,6 +44,7 @@
 			"com.jaymospowers.core.RestedTests",
 			"com.jaymospowers.mortal.gravitas.GravitasSlotTests",
 			"com.jaymospowers.mortal.gravitas.ChargedPunchTests",
+			"com.jaymospowers.mortal.gravitas.FeatsTests",
 			"com.jaymospowers.core.VariantNbtMatchTests",
 			"com.jaymospowers.core.wounds.PulledArrowTests",
 			"com.jaymospowers.core.wounds.ToughBonesTests",
