@@ -1,6 +1,9 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.UltimateFilm;
+import com.jaymospowers.power.zfighter.HomeMap;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.mixin.PangaeaChunkMapAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntitiesAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntityManagerAccessor;
@@ -22,6 +25,10 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +54,15 @@ public final class PangaeaSwitch {
 
 	private static @Nullable PangaeaSwitch going;
 
+	/** From space: how far off home's face everyone hangs (blocks), how long at least before the land turns, and after it, so it's seen (ticks). */
+	private static final double OFF = 46.0;
+	private static final int FALLING = 200, SEEN = 140, MAP = 600;
+
 	private final boolean back;
+	/** Whether it's watched from deep space, as when it comes about in play, or only waited out over the trial land. */
+	private final boolean seen;
+	/** Ticks since the land turned, from 1; 0 before it has. */
+	private int turned;
 	private final List<World> worlds;
 	/** The first of them to be taken out: the joined land's middle is where they stood. */
 	private @Nullable Vec3 first;
@@ -55,8 +70,9 @@ public final class PangaeaSwitch {
 	private LongOpenHashSet kept = new LongOpenHashSet();
 	private int waited;
 
-	private PangaeaSwitch(boolean back, List<World> worlds) {
+	private PangaeaSwitch(boolean back, boolean seen, List<World> worlds) {
 		this.back = back;
+		this.seen = seen;
 		this.worlds = worlds;
 	}
 
@@ -77,9 +93,14 @@ public final class PangaeaSwitch {
 		return going != null;
 	}
 
-	/** The lands join, {@code worlds} with the Overworld. */
-	static void join(MinecraftServer server, List<World> worlds) {
-		PangaeaSwitch next = new PangaeaSwitch(false, List.copyOf(worlds));
+	/** Whether {@code player} has been taken out of the Overworld while its land changes: nothing hurts them out there, and they need no air. */
+	public static boolean out(ServerPlayer player) {
+		return player.hasAttached(STOOD);
+	}
+
+	/** The lands join, {@code worlds} with the Overworld; {@code seen}: everyone is thrown out into deep space, and watches. */
+	static void join(MinecraftServer server, List<World> worlds, boolean seen) {
+		PangaeaSwitch next = new PangaeaSwitch(false, seen, List.copyOf(worlds));
 		// (what's lived in is read off the disk, so land somebody has only just left has to be down on it first)
 		server.saveEverything(true, true, true);
 		next.finding = PangaeaLived.find(server);
@@ -87,13 +108,16 @@ public final class PangaeaSwitch {
 	}
 
 	/** The old land comes back. What was built on the joined land stays on the disk, set aside. */
-	static void undo() {
-		going = new PangaeaSwitch(true, List.of());
+	static void undo(boolean seen) {
+		going = new PangaeaSwitch(true, seen, List.of());
 	}
 
 	/** Whether it's done. */
 	private boolean tick(MinecraftServer server) {
 		ServerLevel level = server.overworld();
+		if (this.turned > 0) {
+			return this.after(server);
+		}
 		if (this.finding != null) {
 			if (!this.finding.isDone()) {
 				return false;
@@ -112,27 +136,10 @@ public final class PangaeaSwitch {
 				}
 			}
 		}
-		ServerLevel aside = server.getLevel(Pangaea.TRIAL);
-		// (without the trial land there's nowhere to put them: they stay, and what they're standing on is held, so kept)
-		for (ServerPlayer player : aside == null ? List.<ServerPlayer>of() : List.copyOf(level.players())) {
-			player.setAttached(STOOD, player.position());
-			if (this.first == null) {
-				this.first = player.position();
-			}
-			player.stopRiding();
-			player.teleportTo(aside, 0.5, 200.0, 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
-		}
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (aside != null && player.hasAttached(STOOD) && player.level() == aside) {
-				// (held up there till it's done)
-				player.setDeltaMovement(Vec3.ZERO);
-				player.resetFallDistance();
-				player.teleportTo(aside, 0.5, 200.0, 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
-			}
-		}
+		this.takeOut(server, level);
 		this.waited++;
 		LongOpenHashSet held = this.held(level);
-		if (this.waited < LEAST || !held.isEmpty() && this.waited < PATIENCE) {
+		if (this.waited < (this.seen ? FALLING : LEAST) || !held.isEmpty() && this.waited < PATIENCE) {
 			return false;
 		}
 		if (this.back && !held.isEmpty()) {
@@ -141,7 +148,86 @@ public final class PangaeaSwitch {
 			return true;
 		}
 		this.turn(server, level, held);
-		return true;
+		this.turned = 1;
+		return !this.seen;
+	}
+
+	/** The land has turned: a while longer out there to see it, once its map has reached them. */
+	private boolean after(MinecraftServer server) {
+		this.takeOut(server, server.overworld());
+		if (this.turned == 1 && !HomeMap.ready() && this.waited++ < PATIENCE + MAP) {
+			return false;
+		}
+		if (this.turned++ == 1) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (out(player)) {
+					player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.AMBIENT, 1.4F, 0.4F);
+					film(player);
+				}
+			}
+		}
+		return this.turned > SEEN;
+	}
+
+	/** Everyone still in the Overworld is taken out of it, and everyone who has been is held where they were put. */
+	private void takeOut(MinecraftServer server, ServerLevel level) {
+		ServerLevel aside = server.getLevel(this.seen ? SpaceFlight.DEEP_SPACE : Pangaea.TRIAL);
+		if (aside == null) {
+			// (without it there's nowhere to put them: they stay, and what they're standing on is held, so kept)
+			return;
+		}
+		int n = 0;
+		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+			boolean first = player.level() == level && !out(player);
+			if (player.level() == level) {
+				if (first) {
+					player.setAttached(STOOD, player.position());
+				}
+				if (this.first == null) {
+					this.first = player.position();
+				}
+				player.stopRiding();
+				Vec3 at = this.place(n);
+				float[] look = this.look(at);
+				player.teleportTo(aside, at.x, at.y, at.z, Set.of(), look[0], look[1], true);
+				if (this.seen) {
+					player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false, false));
+					film(player);
+				}
+			}
+			if (out(player) && player.level() == aside) {
+				player.setDeltaMovement(Vec3.ZERO);
+				player.resetFallDistance();
+				player.clearFire();
+				Vec3 at = this.place(n);
+				if (player.position().distanceToSqr(at) > 9.0) {
+					player.teleportTo(aside, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+				}
+				n++;
+			}
+		}
+	}
+
+	/** Where the {@code n}th of them hangs: over the trial land, or side by side off home's lit face. */
+	private Vec3 place(int n) {
+		if (!this.seen) {
+			return new Vec3(0.5, 200.0, 0.5);
+		}
+		Vec3 home = SpaceFlight.centre(SpaceFlight.HOME);
+		return home.add(new Vec3(0.55, 0.62, 0.56).normalize().scale(SpaceFlight.size(SpaceFlight.HOME) + OFF)).add((n - 1) * 3.0, 0.0, (n - 1) * -3.0);
+	}
+
+	/** Which way to look from {@code at} to see it ({yaw, pitch}). */
+	private float[] look(Vec3 at) {
+		if (!this.seen) {
+			return new float[] {0.0F, 30.0F};
+		}
+		Vec3 way = SpaceFlight.centre(SpaceFlight.HOME).subtract(at);
+		return new float[] {(float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)))};
+	}
+
+	private static void film(ServerPlayer player) {
+		UltimateFilm.play(player, UltimateFilm.PUSH_IN, UltimateFilm.MAX_TICKS, SpaceFlight.centre(SpaceFlight.HOME), null, 0.0);
 	}
 
 	/** The chunks still loaded that the land would change under. */
@@ -178,6 +264,7 @@ public final class PangaeaSwitch {
 			return;
 		}
 		forget(level, next);
+		HomeMap.again(server);
 		JaymosPowers.LOGGER.info("The Overworld is {}: {} chunks kept ({} of them because they were held), after {} ticks", this.back ? "the old land again" : "the joined land",
 			next.kept().chunks().size(), held.size(), this.waited);
 	}
@@ -207,7 +294,7 @@ public final class PangaeaSwitch {
 				continue;
 			}
 			player.removeAttached(STOOD);
-			if (player.level().dimension() != Pangaea.TRIAL) {
+			if (player.level().dimension() != Pangaea.TRIAL && player.level().dimension() != SpaceFlight.DEEP_SPACE) {
 				continue;
 			}
 			PangaeaJoined joined = PangaeaJoined.last();
@@ -218,6 +305,7 @@ public final class PangaeaSwitch {
 			}
 			player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
 			player.resetFallDistance();
+			player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, false));
 		}
 	}
 }
