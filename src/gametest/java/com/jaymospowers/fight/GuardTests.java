@@ -340,7 +340,7 @@ public final class GuardTests {
 		run(helper, Posture.BREAK_TICKS - 2, defender);
 		check(helper, !Guard.guards(defender), "holding guard cannot skip the break");
 		run(helper, 1, defender);
-		check(helper, Guard.guards(defender), "the guard returns after two seconds");
+		check(helper, Guard.guards(defender), "the guard returns once the break is over");
 		done(helper, defender, foe);
 		return count;
 	}

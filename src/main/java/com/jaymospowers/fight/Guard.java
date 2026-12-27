@@ -61,9 +61,9 @@ public final class Guard {
 	/** How many steps a monster's limb is followed in. */
 	private static final int LIMB_STEPS = 4;
 	/** How near (blocks) the guarding weapon a blade, a plain blow or an arrow has to pass to be met. */
-	static final double BLADE_GAP = 0.3, BLOW_GAP = 0.45, ARROW_GAP = 0.3;
-	/** The same for a bare forearm: no more than its own thickness and the blade's, so there's a way round it. */
-	static final double ARM_GAP = 0.12;
+	static final double BLADE_GAP = 0.36, BLOW_GAP = 0.54, ARROW_GAP = 0.36;
+	/** The same for a bare forearm: little more than its own thickness and the blade's, so there's a way round it ({@link Footing#cover} more for a Solmeri's). */
+	static final double ARM_GAP = 0.13;
 	/** Ticks past the moment a blade would reach the body that it's still met by the guard, if it is about to be. */
 	static final int LENIENCE = 1;
 	/** A plain mob strikes from this share of its own height. */
@@ -425,7 +425,12 @@ public final class Guard {
 
 	/** How near what guards a blade has to pass to be met. */
 	double bladeGap() {
-		return bare() ? ARM_GAP : BLADE_GAP;
+		return bare() ? ARM_GAP + cover() : BLADE_GAP;
+	}
+
+	/** How much further the arms meet a blow for the plates on them. */
+	private double cover() {
+		return bare() ? Footing.cover(Footing.reach(this.owner)) : 0.0;
 	}
 
 	/** Both forearms as they are held now, elbow to knuckles; one cut off, with nothing fitted for it, guards nothing. */
@@ -715,7 +720,8 @@ public final class Guard {
 		} else {
 			Vec3[][] lines = guard.lines();
 			Vec3[] blow = {way.from, way.to};
-			at = limb == null ? meets(lines, blow, blow, way.gap) : anyMeetsLimb(lines, limb, way.gap);
+			double gap = way.gap + guard.cover();
+			at = limb == null ? meets(lines, blow, blow, gap) : anyMeetsLimb(lines, limb, gap);
 		}
 		if (at == null) {
 			return false;
@@ -732,6 +738,33 @@ public final class Guard {
 			guard.reel(attacker);
 		}
 		return true;
+	}
+
+	/**
+	 * What's left of a blast's {@code amount} for {@code entity}: a guard raised towards it, with no shield (vanilla judges
+	 * those), takes a share ({@link Footing#blast}), and what it takes strains the stance as a block does. A ki blast or beam
+	 * counts as one. Anything else, from behind, or with no place it came from, is left as it was.
+	 */
+	public static float againstBlast(LivingEntity entity, DamageSource source, float amount) {
+		if (LIVE.isEmpty() || amount <= 0.0F || entity.level().isClientSide()
+			|| !source.is(DamageTypeTags.IS_EXPLOSION) && !source.is(com.jaymospowers.core.Vaporize.ENERGY)
+			|| source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return amount;
+		}
+		Guard guard = active(entity);
+		Vec3 from = source.getSourcePosition();
+		if (guard == null || guard.shield || from == null || GuardArt.opened(entity) || guard.bare() && guard.lines().length == 0) {
+			return amount;
+		}
+		Vec3 way = from.subtract(entity.position()).multiply(1.0, 0.0, 1.0);
+		if (way.lengthSqr() > 1.0E-4 && way.dot(Vec3.directionFromRotation(0.0F, entity.getYHeadRot())) <= 0.0) {
+			return amount;
+		}
+		float taken = amount * Footing.blast(Footing.reach(entity));
+		if (Way.of(entity, source) == null && !entity.isInvulnerable() && !(entity instanceof Player player && player.getAbilities().invulnerable)) {
+			Posture.strain(entity, source.getEntity() instanceof LivingEntity attacker ? attacker : entity, taken, false, true);
+		}
+		return amount - taken;
 	}
 
 	/** Whether a blow is struck by hand, claw or weapon, and so has a line of its own. */

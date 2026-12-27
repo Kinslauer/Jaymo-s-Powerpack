@@ -50,6 +50,7 @@
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",
 			"com.jaymospowers.fight.BareGuardTests",
+			"com.jaymospowers.fight.FootingTests",
 			"com.jaymospowers.fight.EvadeTests",
 			"com.jaymospowers.boxing.BoxingStyleTests",
 			"com.jaymospowers.fight.AirFightTests",

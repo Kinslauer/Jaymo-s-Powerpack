@@ -54,7 +54,7 @@ public final class LimpController {
 	 * lower that chance by 80%". One roll per run-over: after it, being run into doesn't roll again for
 	 * {@link #RUN_OVER_ROLL_TICKS}, so a cart pressed against you for a second doesn't get twenty tries.
 	 */
-	private static final float RUN_OVER_CHANCE = 0.2F;
+	private static final float RUN_OVER_CHANCE = LivingRagdolls.PLAYER_FLOOR_CHANCE;
 	private static final int RUN_OVER_ROLL_TICKS = 20;
 	/** Ticks limp at the least and the most, and how still (blocks a tick, for how many ticks) counts as stopped. */
 	private static final int MIN_LIMP = 30, MAX_LIMP = 140;
@@ -301,12 +301,14 @@ public final class LimpController {
 		double startFlat = Math.hypot(startVelocity.x, startVelocity.z), endFlat = Math.hypot(end.x, end.z);
 		// only an elytra crash: a power's dash or zip into a wall isn't one
 		if (startGliding && startFlat >= CRASH_SPEED && startFlat - endFlat >= CRASH_LOSS && player.horizontalCollision) {
-			begin(minecraft, player, new Vec3(startVelocity.x, startVelocity.y * 0.5, startVelocity.z));
+			if (LivingRagdolls.floors(player, LivingRagdolls.SURE_FLOOR_CHANCE)) {
+				begin(minecraft, player, new Vec3(startVelocity.x, startVelocity.y * 0.5, startVelocity.z));
+			}
 		} else {
 			Vec3 run = runOverWait > 0 ? null : runOver(player, end);
 			if (run != null) {
 				runOverWait = RUN_OVER_ROLL_TICKS;
-				if (player.getRandom().nextFloat() < RUN_OVER_CHANCE) {
+				if (LivingRagdolls.floors(player, RUN_OVER_CHANCE)) {
 					// run over while walking: their own way and the vehicle's both
 					begin(minecraft, player, run.add(end));
 				}
