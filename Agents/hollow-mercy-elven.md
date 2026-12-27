@@ -11,3 +11,5 @@ owns:
 Original tales and Elven split.
 
 Local commit f7dc4842ef. Kingdoms build and game test compilation passed. 112 tale and scene files checked. Not played.
+
+6dbc186855 adds 23 tales and 94 repeatable notices. See docs/Mebahel-Quest-Audit.md for the mapping. Kingdoms build, game test compilation, 229 tale and scene checks, recruitment route test and packaged JSON comparison passed. In-world testing remains open.

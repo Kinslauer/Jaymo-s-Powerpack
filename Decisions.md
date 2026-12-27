@@ -1568,3 +1568,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 2026-12-27 Andy requested spared Hollow quests with Hollow or Vile Soul substitutions, followed by separating elves from Sylvan.
 
 2026-12-27 Mebahel welcomed adapting quest logic for Hollows and Vile Souls and requested changelog links. Andy shared the Discord reply. Original code and stories in f7dc4842ef.
+
+2026-12-27 Andy asked to adapt all of Mebahel's quests, beginning with the six recruitment stories, and rename every character. Mebahel confirmed decompilation on Discord. Credit and project links belong in the changelog.

@@ -2257,3 +2257,5 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 **The four near galaxies** (new) (Andy, 2026-12-26). The four nearest galaxies each lead to a universe of their own. Our sun is yellow. The Wroth is our world's double under a sun that has always been red, and the people who grew up in its light learned cruelty. Under the small white sun lies Hail. Its days pass to a different beat, and the Frostborn stabilize the crossing so their ships can keep faith with both clocks. The fourth sun is blue.
 
 (new) The elves trace their descent to a homeland apart from the Sylvan woods. In the Overworld a Hollow still keeps the knock her family used, and an orc guarding a crossing keeps faith with the ferryman who saved him. Either can take service with someone who spared them.
+
+(new) Sovren Mere still calls the ninth watch at the broken gate. Issen Pennant keeps a place at dinner. Branik Sedge, Veska Flint, Keth Orven and Dovel Marran each have their own reasons to take the road with someone who heard them out.
