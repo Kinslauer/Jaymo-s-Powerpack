@@ -20069,3 +20069,7 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - **Every fight makes them harder**: a full step when you beat them, half a step when they beat you, up to ten steps (80% more health, 60% harder blows and moves, a little armour). Saying no makes them no harder.
 - If they are ever killed, whoever comes next never met you.
 - `SolmereTesters.Rival`, `Solmeri.harden`. Operators: `/solmere tester` brings them now. Reason only. Built; not played.
+
+## 0.39.30 (2026-12-27): a Solmeri comes up to throw a punch in flight (#4272)
+
+- `Hands.busy` tells Jaymo's Kingdoms when a Solmeri's arms are at a charged punch, a boulder or someone's neck, so its flight pose brings them upright for it. Reason only. Built; not played.

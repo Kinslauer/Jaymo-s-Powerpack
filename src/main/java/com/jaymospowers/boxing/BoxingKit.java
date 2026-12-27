@@ -28,6 +28,7 @@ public final class BoxingKit {
 	public static void init() {
 		BoxingGear.init();
 		Wrists.init();
+		Boxing.init();
 		BoxingTraining.init();
 		BoxingDebug.register();
 		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, JaymosPowers.id("crush_armour"), CrushArmour.CODEC);

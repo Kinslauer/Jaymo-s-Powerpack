@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /** A Solmeri's strings ({@link KinStrings}) by how far the gold comes. That each blow lands is {@link FistTests}'. */
 public final class KinStringsTests {
 	private static Move kin(final int which) {
-		return Style.FIST.kin[which];
+		return Style.FIST.moves[which];
 	}
 
 	@GameTest
@@ -32,13 +32,13 @@ public final class KinStringsTests {
 			check(helper, KinStrings.choose(player, 3, Strings.NONE) == null, "gold on the hands alone is plain fists");
 			KinStrings.testReach = KinStrings.FOREARM;
 			check(helper, KinStrings.choose(player, 1, Strings.NONE) == null && KinStrings.choose(player, 2, Strings.NONE) == null, "it opens as anyone's does");
-			check(helper, KinStrings.choose(player, 3, Strings.NONE) == kin(KinStrings.ELBOW_OFF), "then the lead elbow");
-			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(KinStrings.KNEE), "and a knee");
-			check(helper, KinStrings.choose(player, 1, Strings.A) == kin(KinStrings.BACKFIST) && KinStrings.choose(player, 2, Strings.D) == kin(KinStrings.ELBOW_MAIN),
+			check(helper, KinStrings.choose(player, 3, Strings.NONE) == kin(Fists.LEAD_ELBOW), "then the lead elbow");
+			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(Fists.KNEE), "and a knee");
+			check(helper, KinStrings.choose(player, 1, Strings.A) == kin(Fists.BACKFIST) && KinStrings.choose(player, 2, Strings.D) == kin(Fists.REAR_ELBOW),
 				"steered, a backfist or an elbow");
 			check(helper, KinStrings.rush(player, 4, Strings.S) == 0, "no rush yet");
 			KinStrings.testReach = KinStrings.ARM;
-			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(KinStrings.AXE), "the whole arm gold, an axe kick");
+			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(Fists.AXE_KICK), "the whole arm gold, an axe kick");
 			check(helper, KinStrings.rush(player, 4, Strings.S) == KinStrings.RUSH && KinStrings.rush(player, 3, Strings.S) == 0, "or, stepping back, the rush");
 		} finally {
 			KinStrings.testReach = -1;
@@ -66,7 +66,7 @@ public final class KinStringsTests {
 				Swing.press(player);
 				run(helper, 1, player, bag);
 			}
-			check(helper, swing.move == kin(KinStrings.ELBOW_OFF), "the third blow is the elbow, not %s", swing.move);
+			check(helper, swing.move == kin(Fists.LEAD_ELBOW), "the third blow is the elbow, not %s", swing.move);
 			for (int t = 0; t < 20 && swing.rush == 0; t++) {
 				Swing.press(player, Strings.S);
 				run(helper, 1, player, bag);

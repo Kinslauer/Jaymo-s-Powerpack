@@ -67,16 +67,13 @@ public final class FistTests {
 		helper.succeed();
 	}
 
-	/** Each punch, launch and air blow, and each of the Solmeri's ({@link KinStrings}), lands on a zombie an arm and a half away, with the hand it says. */
+	/** Each punch, launch and air blow lands on a zombie an arm and a half away, with the hand it says. */
 	@GameTest
 	public void everyPunchLands(GameTestHelper helper) {
 		floor(helper);
 		StringBuilder missed = new StringBuilder();
-		for (int i = 0; Style.FIST.move(i) != null; i++) {
+		for (int i = 0; i < Style.FIST.moves.length + 3; i++) {
 			Move move = Style.FIST.move(i);
-			if (move == Style.FIST.plunge) {
-				continue;
-			}
 			ServerPlayer player = boxer(helper);
 			Zombie bag = bag(helper, 3.9);
 			Swing.press(player);

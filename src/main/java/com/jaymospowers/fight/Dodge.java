@@ -156,6 +156,8 @@ public final class Dodge {
 	/** The last dodge: when it began (the owner's ticks), its kind, which way, the wait it leaves, and what it took from the bar. */
 	private int began = -1000, kind, gap, paid;
 	private boolean backward;
+	/** When the dodge that a stroke was last thrown out of began. */
+	private int struckOut = -2000;
 	/** A step was held on into a roll, or a landing rolled, since the owner was last upright. */
 	private boolean rolled;
 	/** The dash in the air: spent till the ground, and when the next may go. */
@@ -500,6 +502,25 @@ public final class Dodge {
 		Dodge dodge = LIVE.get(entity);
 		return dodge != null && dodge.since() < (dodge.kind == ROLL ? ROLL_SPEED.length : dodge.kind == AIR ? AIR_TICKS : dodge.kind == STEP ? STEP_SPEED.length
 			: drawn(dodge.kind) - 3);
+	}
+
+	/** Whether {@code player} is just out of a step, a roll or a dash straight ahead, or still in it, and hasn't struck out of it yet. */
+	public static boolean ahead(ServerPlayer player) {
+		Dodge dodge = LIVE.get(player);
+		Rolling rolling = player.getAttached(ROLLING);
+		if (dodge == null || rolling == null || dodge.struckOut == dodge.began || dodge.since() > DashBlow.WINDOW && !moving(player) || Evade.of(dodge.kind) != null) {
+			return false;
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+		return rolling.x() * facing.x + rolling.z() * facing.z >= DashBlow.AHEAD;
+	}
+
+	/** {@code player}'s stroke out of the dash is thrown: the next isn't. */
+	static void spent(ServerPlayer player) {
+		Dodge dodge = LIVE.get(player);
+		if (dodge != null) {
+			dodge.struckOut = dodge.began;
+		}
 	}
 
 	/** Whether {@code body} is in one of a boxer's evades. */

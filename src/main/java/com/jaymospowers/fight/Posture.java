@@ -27,9 +27,10 @@ final class Posture {
 		if (broken(body)) {
 			return;
 		}
-		float load = Math.max(1, force) * (heavy ? 1.5F : 1);
+		// (on one leg, they're easier to put down: Andy's Branching pick, 2026-12-17)
+		float load = Math.max(1, force) * (heavy ? 1.5F : 1) * (Fists.kicking(body) ? Fists.MID_KICK_POSTURE : 1);
 		boolean spent = block && FightModules.GUARD_COST && body instanceof ServerPlayer player
-			&& (!Feathers.spend(player, Math.max(1, Math.round(load * 0.6F))) || Feathers.exhausted(player));
+			&& (!Feathers.spend(player, Math.max(1, Math.round(load * 0.6F * Fists.blockCost(body)))) || Feathers.exhausted(player));
 		if (!FightModules.POSTURE && !spent) {
 			return;
 		}

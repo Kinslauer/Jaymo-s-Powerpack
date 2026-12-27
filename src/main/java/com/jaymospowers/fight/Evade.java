@@ -94,7 +94,7 @@ public enum Evade {
 
 	private static float[] pose(float... channels) {
 		float[] pose = new float[BodyClips.CHANNELS];
-		System.arraycopy(channels, 0, pose, 1, BodyClips.CHANNELS - 1);
+		System.arraycopy(channels, 0, pose, 1, channels.length);
 		return pose;
 	}
 
