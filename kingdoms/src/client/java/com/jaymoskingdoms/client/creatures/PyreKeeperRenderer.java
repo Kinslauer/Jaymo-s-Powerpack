@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The pyre keeper, drawn by GeckoLib from theblackchimera's oni ({@code kingdoms/art/pyre_keeper-CREDITS.md}): its great sword is
@@ -32,16 +33,24 @@ public final class PyreKeeperRenderer extends InhabitantRenderer<PyreKeeper> {
 
 	/** The odachi in its hand: always the same one, and only for show (it can't be knocked away or dropped). */
 	private static final class Sword extends BlockAndItemGeoLayer<PyreKeeper, Void, LivingEntityRenderState> {
-		private final ItemStack odachi = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id("steel_odachi")).map(ItemStack::new).orElse(ItemStack.EMPTY);
+		/** Made the first time it's drawn: renderers are built before items have their components, and a stack made then throws. */
+		private @Nullable ItemStack odachi;
 
 		Sword(EntityRendererProvider.Context context, GeoRenderer<PyreKeeper, Void, LivingEntityRenderState> renderer) {
 			super(context, renderer);
 		}
 
+		private ItemStack odachi() {
+			if (this.odachi == null) {
+				this.odachi = BuiltInRegistries.ITEM.getOptional(JaymosKingdoms.id("steel_odachi")).map(ItemStack::new).orElse(ItemStack.EMPTY);
+			}
+			return this.odachi;
+		}
+
 		@Override
 		protected List<RenderData> getRelevantBones(PyreKeeper keeper, Void related, LivingEntityRenderState state, float partialTick) {
 			ItemStackRenderState item = new ItemStackRenderState();
-			this.itemModelResolver.updateForLiving(item, this.odachi, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, keeper);
+			this.itemModelResolver.updateForLiving(item, this.odachi(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, keeper);
 			return List.of(RenderData.item(HAND, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, item));
 		}
 
