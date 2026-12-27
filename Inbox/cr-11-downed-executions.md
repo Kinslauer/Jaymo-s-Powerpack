@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: claimed
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -28,3 +28,4 @@ fight, so nobody can be executed until this lands.
 - Old executions: `git show 28071447^` under `core/finisher` and `client/finisher`.
 - 2026-12-27 01:04 Started 2026-12-27. Picks page out, waiting on Andy: https://claude.ai/artifact/KfjLx3PLFb96Fvt51Z2rRa (picks are saved in its database, picks/cr11). No code before the picks.
 - 2026-12-27 01:06 cr-10 is fully in: #4258 and #4289 merged (2026-12-27). Andy is testing it by pbdr.
+- 2026-12-27 01:26 Andy picked 2026-12-27; all of it is in Decisions.md. One PR, branch claude/cr11-downed-executions.

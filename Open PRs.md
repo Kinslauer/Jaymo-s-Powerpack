@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-27 01:26
+updated: 2026-12-27 01:31
 ---
 # Open PRs
 
-2 open, as of 2026-12-27 01:26. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-27 01:31. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4286](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4286) Kingdoms: make land ahead round where you stay first, then out to 6,000 blocks
