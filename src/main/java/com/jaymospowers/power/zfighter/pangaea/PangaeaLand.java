@@ -300,14 +300,16 @@ public final class PangaeaLand {
 	/** Ground no generator makes: the sea's bed, and the world that fell. */
 	private void bare(Columns to, int bx, int bz, int x, int z, World world, double line, double pull, Spot spot) {
 		boolean sunk = spot.shore() <= 0.0;
-		double top = line;
+		double top = line, pitted = 0.0;
 		if (world == World.FELL && !sunk) {
+			pitted = pit(x, z);
 			double wide = PangaeaPlan.broad(81L, x / 70.0, z / 70.0), fine = PangaeaPlan.broad(82L, x / 9.0, z / 9.0);
-			double rough = (wide - 0.5) * 26.0 + Math.max(0.0, fine - 0.55) * 14.0 - pit(x, z), level = line;
+			double rough = (wide - 0.5) * 26.0 + Math.max(0.0, fine - 0.55) * 14.0 - pitted, level = line;
 			if (this.city != null) {
 				// level under its city, and a little way out
 				double off = Math.hypot(x - (this.city[0] * 16 + 8), z - (this.city[1] * 16 + 8)), flat = 1.0 - ease((off - FallingWorldFeature.REACH * 16.0 - 12.0) / 60.0);
 				rough *= 1.0 - flat;
+				pitted *= 1.0 - flat;
 				level += (this.city[2] - line) * flat;
 			}
 			top = level + (1.0 - pull) * rough;
@@ -317,9 +319,10 @@ public final class PangaeaLand {
 			int deep = at - y;
 			BlockState state;
 			if (world == World.FELL && !sunk && deep < 5) {
-				double roll = PangaeaPlan.hash(83L + y, x, z);
-				state = (roll < 0.3 ? Blocks.COARSE_DIRT : roll < 0.52 ? Blocks.GRAVEL : roll < 0.72 ? Blocks.COBBLESTONE : roll < 0.86 ? Blocks.TUFF
-					: roll < 0.97 ? Blocks.CRACKED_STONE_BRICKS : Blocks.MAGMA_BLOCK).defaultBlockState();
+				// turned earth in great patches, rubble where they meet, and it's still hot down in the deepest craters
+				double roll = PangaeaPlan.hash(83L + y, x, z), patch = PangaeaPlan.broad(83L, x / 19.0, z / 19.0) + (roll - 0.5) * 0.1;
+				state = (pitted > 6.0 && roll < 0.14 ? Blocks.MAGMA_BLOCK : patch < 0.44 ? Blocks.COARSE_DIRT : patch < 0.52 ? Blocks.GRAVEL
+					: patch < 0.6 ? roll < 0.55 ? Blocks.COBBLESTONE : Blocks.CRACKED_STONE_BRICKS : Blocks.TUFF).defaultBlockState();
 			} else if (deep < 4 && sunk) {
 				state = (PangaeaPlan.broad(84L, x / 24.0, z / 24.0) < 0.5 ? Blocks.SAND : Blocks.GRAVEL).defaultBlockState();
 				if (deep == 3) {
