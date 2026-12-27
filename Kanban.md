@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 03:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 03:24). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,6 +25,7 @@ kanban-plugin: board
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
 - [ ] [[Agents/hollow-mercy-elven|hollow-mercy-elven]] · 💻 Odysseus · #4291 · in-review
+- [ ] [[Agents/sharks-follow-blood-draft|sharks-follow-blood-draft]] · 💻 Odysseus · #4292 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 - [ ] [[Agents/teaser-city-in-game|teaser-city-in-game]] · 💻 Odysseus · #4053 · in-review
 
@@ -34,7 +35,6 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
-- [ ] [[Agents/sharks-follow-blood-draft|sharks-follow-blood-draft]] · 💻 Odysseus · blocked
 
 
 ## Done
