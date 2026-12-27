@@ -1,3 +1,0 @@
-# the bedrock under the land is laid once, not 46 times over
-- William Wythers' Overhauled Overworld seals the bottom of its land with a sheet of bedrock, dropping 60 wide discs at random at one height in every chunk of 55 biomes: about 12,000 blocks set where 256 do, and a mark on the block over each for the server to look at again later. On a test server that sheet alone gave most of the 26,000 marks a new chunk carried.
-- Those biomes now get the same sheet, at the same height, from two discs a chunk that fit together without a hole (`ground/BedrockSheet`). New land only. Game test `BedrockSheetTests`. Reason only. Built; not played.
