@@ -305,9 +305,10 @@ public final class SharkWake {
 		}
 	}
 
-	/** What {@code pack} is after, if it's still alive and in the water. */
+	/** What {@code pack} is after, if it's still alive and in the water (and not a Tideborn pack of three or more). */
 	private static @Nullable LivingEntity bleeding(ServerLevel level, Pack pack) {
-		return pack.prey != null && level.getEntity(pack.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater() ? l : null;
+		return pack.prey != null && level.getEntity(pack.prey) instanceof LivingEntity l && l.isAlive() && l.isInWater()
+			&& !BloodScent.inTidebornPack(l) ? l : null;
 	}
 
 	/** The pack tears at whatever's bleeding, then anything else swimming near; the water churns. */
@@ -322,8 +323,11 @@ public final class SharkWake {
 				double best = Double.MAX_VALUE;
 				int bestRank = -1;
 				for (LivingEntity e : near) {
-					double d = e.distanceToSqr(s);
 					int rank = BloodScent.rankOf(e).level;
+					if (rank <= 0) {
+						continue;
+					}
+					double d = e.distanceToSqr(s);
 					if (rank > bestRank || rank == bestRank && d < best) {
 						best = d;
 						bestRank = rank;

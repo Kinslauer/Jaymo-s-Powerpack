@@ -50,6 +50,7 @@ final class ChatTalk {
 		MOOD("how are you", "how're you", "how goes", "you well", "you alright"),
 		FAMILY("family", "wife", "husband", "children", "kids", "parents", "mother", "father", "brother", "sister", "married"),
 		CRIME("crime", "crimes", "thief", "thieves", "theft", "stolen", "murder", "outlaw", "wanted", "trouble"),
+		SKY("the sky", "falling world", "other world", "that world", "falling on us", "coming down", "end of the world"),
 		DIRECTIONS("where is", "which way", "directions", "how do i get", "nearest town", "road"),
 		WEATHER("weather", "rain", "storm", "sunny", "cold today"),
 		WORK("your work", "your job", "what do you do", "work", "job"),
@@ -239,6 +240,9 @@ final class ChatTalk {
 			}
 			case DIRECTIONS -> {
 				return directions(v, random);
+			}
+			case SKY -> {
+				return SkyTalk.first(player, v, random);
 			}
 			case WEATHER -> {
 				String w = v.level().isThundering() ? "storm" : v.level().isRaining() ? "rain" : v.level().isBrightOutside() ? "fair" : "night";
