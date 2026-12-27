@@ -47,6 +47,36 @@ public final class KinStringsTests {
 		helper.succeed();
 	}
 
+	/** Clicking calmly, a blow every seven or eight ticks, still goes through the string; stopping for a while begins it anew. */
+	@GameTest
+	public void aCalmHandStillStrings(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = ready(helper, someone(helper), new Vec3(4.5, 1.0, 2.5), 0.0F, ItemStack.EMPTY);
+		final StringBuilder thrown = new StringBuilder();
+		try {
+			KinStrings.testReach = KinStrings.FOREARM;
+			for (int n = 1; n <= 4; n++) {
+				Swing.press(player);
+				final Swing swing = Swing.of(player);
+				thrown.append(swing.beat).append(' ').append(swing.move.clip()).append("; ");
+				check(helper, swing.beat == n, "blow %s of the string: %s", n, thrown);
+				for (int t = 0; t < 20 && Swing.busy(player); t++) {
+					run(helper, 1, player);
+				}
+				run(helper, 4, player);
+			}
+			Swing.press(player);
+			check(helper, Swing.of(player).beat == 1, "the string over, a new one begins: %s", Swing.of(player).beat);
+			run(helper, 30, player);
+			Swing.press(player);
+			check(helper, Swing.of(player).beat == 1, "and after a pause: %s", Swing.of(player).beat);
+		} finally {
+			KinStrings.testReach = -1;
+		}
+		done(helper, player);
+		helper.succeed();
+	}
+
 	/** The rush: five punches from one click, the hands in turn, each one hurting. */
 	@GameTest
 	public void theRushIsFivePunches(final GameTestHelper helper) {
