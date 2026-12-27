@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 public final class Suspicion {
 	// ---- tuning --------------------------------------------------------------------------------------------------------
 
-	public static final String VAMPIRE = "vampire", WOLF = "wolf", AWAY = "away";
+	public static final String VAMPIRE = "vampire", WOLF = "wolf", AWAY = "away", FIEND = "fiend";
 	/** Points a thrall's kin add for a night it spent away from home. */
 	static final int ADD_AWAY = 1;
 	/** The most a suspicion can reach, and the share from which it is strong. */
@@ -71,7 +71,7 @@ public final class Suspicion {
 
 	// ---- what's kept ---------------------------------------------------------------------------------------------------
 
-	/** What a villager suspects of one player: the name they know them by, what of ("vampire" or "wolf"), how strongly, when they last saw it and last added a point. */
+	/** What a villager suspects of one player: the name they know them by, what of ("vampire", "wolf", "fiend"...), how strongly, when they last saw it and last added a point. */
 	record Mark(String name, String kind, int strength, long seen, long added) {
 		static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("name").forGetter(Mark::name),
@@ -118,6 +118,16 @@ public final class Suspicion {
 				mark(e, player, kind, add, now);
 			}
 		}
+	}
+
+	/**
+	 * {@code who} saw {@code player} at something only a monster does ({@link DeadEaters}): they suspect {@code kind} of them, or if they
+	 * already suspect something of them, all the more of that.
+	 */
+	static void saw(LivingEntity who, ServerPlayer player, String kind, int add) {
+		long now = who.level().getGameTime();
+		Mark old = who.getAttachedOrElse(MARKS, Map.<UUID, Mark>of()).get(Recollections.key(player, who));
+		mark(who, player, old != null && old.now(now) > 0 && kind.equals(FIEND) ? old.kind() : kind, add, now);
 	}
 
 	private static void mark(LivingEntity who, ServerPlayer player, String kind, int add, long now) {

@@ -505,7 +505,7 @@ public final class BloodScent {
 		}
 		List<Mob> sharks = level.getEntitiesOfClass(Mob.class,
 			new net.minecraft.world.phys.AABB(origin, origin).inflate(RANGE),
-			m -> isShark(m) && m.isAlive() && m.isInWater() && (skipShark == null || !skipShark.equals(m.getUUID())));
+			m -> isShark(m) && !PowersCompat.isSharkPup(m) && m.isAlive() && m.isInWater() && (skipShark == null || !skipShark.equals(m.getUUID())));
 		Mob best = null;
 		double bestDist = RANGE * RANGE;
 		for (Mob shark : sharks) {

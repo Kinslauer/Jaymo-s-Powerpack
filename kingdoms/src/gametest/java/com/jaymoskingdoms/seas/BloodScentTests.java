@@ -221,6 +221,41 @@ public final class BloodScentTests {
 		}
 	}
 
+	/** A pup can't bite, so the scent goes past it to a grown shark further off. */
+	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_pup")
+	public void scentGoesPastAPup(final GameTestHelper helper) {
+		tank(helper);
+		ServerLevel level = helper.getLevel();
+		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(1, 2, 1));
+		shark.setNoAi(true);
+		Mob pup = pup(level, Vec3.atCenterOf(helper.absolutePos(new BlockPos(5, 2, 4))));
+		pup.setNoAi(true);
+		Cow prey = cow(helper, new BlockPos(5, 2, 5));
+		Cow by = cow(helper, new BlockPos(5, 2, 1));
+		helper.runAfterDelay(10, () -> {
+			check(helper, BloodScent.isShark(pup) && pup.isInWater(), "the pup is a shark, in the water");
+			hit(helper, prey, by, 1.0F);
+		});
+		helper.runAfterDelay(12, () -> helper.succeedWhen(() -> {
+			check(helper, !BloodScent.hunting(pup, prey), "the pup shouldn't get the scent");
+			check(helper, BloodScent.hunting(shark, prey), "the grown shark should");
+		}));
+	}
+
+	/** Powers' porbeagle, made a pup. */
+	private static Mob pup(ServerLevel level, Vec3 at) {
+		var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "porbeagle"));
+		Mob pup = (Mob) type.create(level, EntitySpawnReason.EVENT);
+		pup.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		try {
+			pup.getClass().getMethod("makePup", ServerLevel.class).invoke(pup, level);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("WildFish.makePup", e);
+		}
+		level.addFreshEntity(pup);
+		return pup;
+	}
+
 	/** Poison in the water draws nothing; a blow does. */
 	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_poison")
 	public void poisonDrawsNothingABlowDoes(final GameTestHelper helper) {

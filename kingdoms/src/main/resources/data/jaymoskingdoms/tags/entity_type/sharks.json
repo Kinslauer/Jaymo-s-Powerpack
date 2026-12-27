@@ -4,6 +4,12 @@
     { "id": "naturalist:great_white_shark", "required": false },
     { "id": "cubeanimals:shark", "required": false },
     { "id": "alexsmobs:hammerhead_shark", "required": false },
-    { "id": "alexsmobs:frilled_shark", "required": false }
+    { "id": "alexsmobs:frilled_shark", "required": false },
+    { "id": "jaymospowers:porbeagle", "required": false },
+    { "id": "jaymospowers:oceanic_whitetip", "required": false },
+    { "id": "jaymospowers:tiger_shark", "required": false },
+    { "id": "jaymospowers:blue_shark", "required": false },
+    { "id": "jaymospowers:hammerhead", "required": false },
+    { "id": "jaymospowers:great_white", "required": false }
   ]
 }

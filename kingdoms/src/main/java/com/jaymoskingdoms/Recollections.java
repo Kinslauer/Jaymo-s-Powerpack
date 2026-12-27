@@ -132,6 +132,9 @@ public final class Recollections {
 		/** {@link PallidHollows}: saw them die, or lie dead, and get up again where they fell (a Pallid). */
 		SAW_DEATHLESS(0, 90, true, true, "You saw %1$s, one of the Pallid, lie dead and get up again where they fell (%3$s times that day).",
 			"%3$s saw %1$s, one of the Pallid, lie dead and get up again."),
+		/** {@link DeadEaters}: saw them drinking from the dead, or eating them. */
+		ATE_DEAD(-8, 120, true, true, "You saw %1$s feeding on the dead (%3$s times). You think %1$s is a monster, or possessed.",
+			"%3$s saw %1$s feeding on the dead, and says %1$s is a monster, or possessed."),
 		/** {@link BlightSpread}: cured them of the Hollow's blight before it turned them. */
 		/** {@link BloodAsk}: a vampire asked to drink, and they let them; or they would not. */
 		LET_DRINK(2, 60, true, false, "%1$s asked to drink your blood, and you let them.", ""),

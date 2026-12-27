@@ -32,13 +32,14 @@ final class BreedingRules extends SimpleJsonResourceReloadListener<BreedingRules
 	}
 
 	record Rule(Either<Identifier, TagKey<EntityType<?>>> entity, List<Either<Identifier, TagKey<Item>>> food,
-				int cooldownTicks, int loveTicks, boolean inWater, Count offspringCount, List<TraitHandler.Spec> traits) {
+				int cooldownTicks, int loveTicks, boolean inWater, boolean sameKind, Count offspringCount, List<TraitHandler.Spec> traits) {
 		static final Codec<Rule> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.either(Identifier.CODEC, TagKey.hashedCodec(Registries.ENTITY_TYPE)).fieldOf("entity").forGetter(Rule::entity),
 			Codec.either(Identifier.CODEC, TagKey.hashedCodec(Registries.ITEM)).listOf().fieldOf("food").forGetter(Rule::food),
 			Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("cooldown_ticks", 6000).forGetter(Rule::cooldownTicks),
 			Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("love_ticks", 600).forGetter(Rule::loveTicks),
 			Codec.BOOL.optionalFieldOf("in_water", false).forGetter(Rule::inWater),
+			Codec.BOOL.optionalFieldOf("same_kind", false).forGetter(Rule::sameKind),
 			Count.CODEC.optionalFieldOf("offspring_count", new Count(1, 1)).forGetter(Rule::offspringCount),
 			TraitHandler.Spec.CODEC.listOf().optionalFieldOf("traits", List.of()).forGetter(Rule::traits)
 		).apply(i, Rule::new));
