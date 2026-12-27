@@ -31686,3 +31686,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Vampire players can drink from the dead (Powers): it feeds them as lapping a pool does. Seen at it, they're suspected as vampires.
 - Code: `DeadEaters`, `Suspicion.FIEND`, `Theft.Crime.DESECRATION`, `Recollections.Kind.ATE_DEAD`, `PlayerStory.Kind.ATE_DEAD`. One new loading hint.
 - Game tests: `DeadEatersTests`. Not played.
+
+## 0.26.64 (2026-12-27): The people of the joined land (#4323)
+
+- The people who live on the joined land's pieces (Jaymo's Powers) are villagers of their own world's blood: Hornkin from the Nether, Dawnborn from
+  the Aether, Frostborn, Emberborn, Verdant and Solmeri from the lost worlds. Their lords dress as lords.
+- Built; not played.
