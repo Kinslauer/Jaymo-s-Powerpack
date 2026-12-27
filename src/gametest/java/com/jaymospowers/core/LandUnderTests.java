@@ -1,0 +1,45 @@
+package com.jaymospowers.core;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
+
+/** The server doesn't make land on the spot for a player who is over it ({@link LandUnder}). */
+public final class LandUnderTests {
+	/** far from every other test, where nothing is made */
+	private static final double FAR = 60_000.5;
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	private static boolean there(final ServerLevel level, final double x, final double z) {
+		return level.getChunkSource().getChunkNow((int) x >> 4, (int) z >> 4) != null;
+	}
+
+	@GameTest
+	public void aPlayersTickDoesNotMakeLand(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final double x = player.getX(), y = player.getY(), z = player.getZ();
+		final AABB here = player.getBoundingBox();
+		check(helper, LandUnder.made(level, here), "the land a player stands on is made");
+		check(helper, LandUnder.mayMove(player, here, x, z, x + 0.5, z), "and they may move on it");
+		check(helper, !there(level, FAR, FAR), "nothing is made far away to begin with");
+		check(helper, !LandUnder.mayMove(player, here, x, z, FAR, FAR), "a move onto land that isn't made isn't taken");
+		final int ticks = player.tickCount;
+		player.doTick();
+		check(helper, player.tickCount == ticks + 1, "a player on made land ticks: %s", player.tickCount - ticks);
+		player.snapTo(FAR, y, FAR);
+		player.doTick();
+		check(helper, player.tickCount == ticks + 1, "over land that isn't made they wait for it: %s", player.tickCount - ticks);
+		check(helper, !there(level, FAR, FAR), "and the server didn't stop to make it");
+		player.snapTo(x, y, z);
+		player.discard();
+		helper.succeed();
+	}
+}

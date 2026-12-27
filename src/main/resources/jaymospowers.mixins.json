@@ -149,6 +149,8 @@
 		"ImpactShakeMixin",
 		"LeavesEntityMixin",
 		"LedgePacketListenerMixin",
+		"LandUnderMoveMixin",
+		"LandUnderTickMixin",
 		"LeavesJumperMixin",
 		"LeavesPathMixin",
 		"LeavesStateMixin",
