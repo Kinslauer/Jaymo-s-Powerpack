@@ -134,9 +134,14 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" jar --no-daemon --stacktrace
       - name: Run the game tests
         run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runGametest --no-daemon --stacktrace
+      # The same server with One Dimension and CustomChunks too, a new world each time: the realms stacked as in the pack.
+      - name: Run the stacked world's game tests
+        run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" runStackedGametest --no-daemon --stacktrace
       - name: Show what failed
         if: failure()
-        run: grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true
+        run: |
+          grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true
+          grep -E "required tests|jaymospowers-stack-test:" build/stackedGametest/logs/latest.log || true
 
   # Kingdoms' own game tests (kingdoms/src/gametest, carrying logs first): a bare server with Kingdoms, Powers and Kitchen
   # built from this checkout and only the mods they need, every test run, red if one fails. Only when Kingdoms changed.

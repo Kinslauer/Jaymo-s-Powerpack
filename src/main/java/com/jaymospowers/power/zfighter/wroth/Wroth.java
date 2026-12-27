@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.wroth;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.mixin.MobGoalsAccessor;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
@@ -145,8 +146,9 @@ public final class Wroth {
 		}
 		return GROUND.computeIfAbsent(LEVEL, key -> {
 			BlockPos middle = middle(server);
-			int y = level.getChunkSource().getGenerator().getBaseHeight(middle.getX(), middle.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
-			return Math.max(y, level.getSeaLevel());
+			Stacked.Ground land = Stacked.ground(level, LEVEL);
+			int y = land.generator().getBaseHeight(middle.getX(), middle.getZ(), Heightmap.Types.WORLD_SURFACE_WG, land.heights(), land.randomState());
+			return Math.max(y, land.generator().getSeaLevel()) + land.shift();
 		});
 	}
 
@@ -206,6 +208,10 @@ public final class Wroth {
 			return;
 		}
 		if (!(entity instanceof PathfinderMob mob) || !monster(mob) && !WrothSides.illager(mob) || entity.entityTags().contains(com.jaymospowers.power.zfighter.incursion.Landing.TAG)) {
+			return;
+		}
+		if (!Stacked.in(entity, LEVEL)) {
+			// (what lives in the realms over and under its land is as it is over and under ours)
 			return;
 		}
 		if (WrothSides.illager(mob)) {

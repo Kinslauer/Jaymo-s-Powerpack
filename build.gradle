@@ -1918,8 +1918,36 @@ def kitchenBuilt = file("kitchen/build/libs/jaymos-kitchen-${kitchenSourceProps.
 sourceSets.gametest.runtimeClasspath = sourceSets.gametest.output + sourceSets.main.output + sourceSets.client.output +
 	sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) + (kitchenBuilt.exists() ? files(kitchenBuilt) : kitchenJar) +
 	configurations.gametestMods
+// The same bare server with CustomChunks and every world of ours, its Overworld stacked as One Dimension stacks it
+// (src/stackedGametest, gradlew runStackedGametest): what only a stacked world has, such as the Wroth's own stack.
+sourceSets {
+	stackedGametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	}
+}
+configurations {
+	stackedGametestMods {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
+}
+dependencies {
+	stackedGametestMods "curse.maven:customchunks-1727847:9101536"
+}
+// (a new world every time: land kept from the last run would be tested instead of land made now)
+tasks.matching { it.name == "runStackedGametest" }.configureEach {
+	doFirst {
+		delete "build/stackedGametest/world"
+	}
+}
+sourceSets.stackedGametest.runtimeClasspath = sourceSets.stackedGametest.output + sourceSets.gametest.runtimeClasspath.minus(sourceSets.gametest.output) +
+	configurations.stackedGametestMods
 loom {
 	mods {
+		"jaymospowers-stack-test" {
+			sourceSet sourceSets.stackedGametest
+		}
 		"jaymospowers-test" {
 			sourceSet sourceSets.gametest
 		}
@@ -1933,6 +1961,15 @@ loom {
 			vmArg "-Xmx1536M"
 			property "fabric-api.gametest"
 			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+		stackedGametest {
+			server()
+			name "Stacked Game Test"
+			source sourceSets.stackedGametest
+			runDir "build/stackedGametest"
+			vmArg "-Xmx2G"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/stackedGametest/junit.xml"
 		}
 		// Nanotech Body's own photo-shoot tests, in a real game window: screenshots land in build/clientgametest/screenshots
 		// and "[nanotech-test]" lines in the log. NANOTECH_ONLY=climb,ball (or NANOTECH_SKIP=...) picks the parts.

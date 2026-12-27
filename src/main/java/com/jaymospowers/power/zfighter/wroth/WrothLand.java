@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.wroth;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.Stacked;
 import com.mojang.serialization.Codec;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -11,6 +12,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -19,6 +22,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -94,18 +98,21 @@ public final class WrothLand {
 			clear();
 			return;
 		}
+		int[] land = Stacked.own(level);
 		for (int i = 0; i < CHUNKS_PER_TICK && !QUEUE.isEmpty(); i++) {
 			ChunkPos pos = QUEUE.poll();
 			QUEUED.remove(pos);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
 			if (chunk != null && chunk.getAttachedOrElse(BURNT, false) && !chunk.getAttachedOrElse(ASHED, false)) {
-				grass(level, chunk, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
+				grass(level, chunk, land, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
 			} else if (chunk != null && !chunk.getAttachedOrElse(BURNT, false)) {
 				WrothHolds.found(level, chunk);
-				burn(level, chunk, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
+				burn(level, chunk, land, Wroth.stands(server, pos.getMiddleBlockX(), pos.getMiddleBlockZ()));
 				Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).get(BIOME).orElse(null);
 				if (biome != null) {
-					chunk.fillBiomesFromNoise((x, y, z) -> biome);
+					// (its own land's: the realms over and under it keep theirs)
+					int low = QuartPos.fromBlock(land[0]), high = QuartPos.fromBlock(land[1]);
+					chunk.fillBiomesFromNoise((x, y, z) -> y >= low && y < high ? biome : chunk.getNoiseBiome(x, y, z));
 					level.getChunkSource().chunkMap.resendBiomesForChunks(List.of(chunk));
 				}
 			}
@@ -133,7 +140,7 @@ public final class WrothLand {
 			beds[i] = under && y > LAST_WATER ? y : Integer.MIN_VALUE;
 			wet += under ? 1 : 0;
 		}
-		empty(chunk, (spot, dry) -> chunk.setBlockState(spot, dry, 0));
+		empty(chunk, chunk.getMaxY() + 1, (spot, dry) -> chunk.setBlockState(spot, dry, 0));
 		if (wet == 0) {
 			return;
 		}
@@ -152,13 +159,13 @@ public final class WrothLand {
 		}
 	}
 
-	/** Every block of water in {@code chunk} above {@link #LAST_WATER}, and what it's to be without. */
-	private static void empty(ChunkAccess chunk, java.util.function.BiConsumer<BlockPos, BlockState> set) {
+	/** Every block of water in {@code chunk} above {@link #LAST_WATER} and under {@code top}, and what it's to be without. */
+	private static void empty(ChunkAccess chunk, int top, java.util.function.BiConsumer<BlockPos, BlockState> set) {
 		LevelChunkSection[] sections = chunk.getSections();
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int i = 0; i < sections.length; i++) {
 			int low = chunk.getMinY() + i * 16;
-			if (low < LAST_WATER || sections[i].hasOnlyAir() || !sections[i].maybeHas(s -> s.getFluidState().is(FluidTags.WATER))) {
+			if (low < LAST_WATER || low >= top || sections[i].hasOnlyAir() || !sections[i].maybeHas(s -> s.getFluidState().is(FluidTags.WATER))) {
 				continue;
 			}
 			for (int y = 0; y < 16; y++) {
@@ -232,17 +239,42 @@ public final class WrothLand {
 		}
 	}
 
+	/** The height of the top block of the Wroth's own {@code land} at (x, z) of {@code chunk}, whatever hangs in the realms over it. */
+	private static int top(LevelChunk chunk, int x, int z, int[] land) {
+		int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+		if (top < land[1]) {
+			return top;
+		}
+		for (int i = chunk.getSectionIndex(land[1] - 1), least = chunk.getSectionIndex(land[0]); i >= least; i--) {
+			LevelChunkSection section = chunk.getSection(i);
+			if (section.hasOnlyAir()) {
+				continue;
+			}
+			for (int y = 15; y >= 0; y--) {
+				if (!section.getBlockState(x, y, z).isAir()) {
+					return SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i)) + y;
+				}
+			}
+		}
+		return land[0] - 1;
+	}
+
+	/** Whether {@code level}, being made, is the Wroth's own land and not a realm stacked over or under it. */
+	public static boolean its(WorldGenLevel level) {
+		return level.getLevel().dimension() == Wroth.LEVEL && level.dimensionType() == level.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE).getValue(Wroth.LEVEL.identifier());
+	}
+
 	/** Burns {@code chunk}: to ash, or, if nothing {@code stands} out there, to bare ground. */
-	static void burn(ServerLevel level, LevelChunk chunk, boolean stands) {
+	static void burn(ServerLevel level, LevelChunk chunk, int[] land, boolean stands) {
 		ChunkPos pos = chunk.getPos();
 		RandomSource random = RandomSource.create(pos.pack() * 31L + 0x57524FL);
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		// (what springs and sunken buildings have put back since)
-		empty(chunk, (spot, dry) -> level.setBlock(spot, dry, FLAGS));
+		empty(chunk, land[1], (spot, dry) -> level.setBlock(spot, dry, FLAGS));
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), ground = 0;
-				for (int y = top; y > top - DEEP && y >= level.getMinY() && ground < GROUND; y--) {
+				int top = top(chunk, x, z, land), ground = 0;
+				for (int y = top; y > top - DEEP && y >= land[0] && ground < GROUND; y--) {
 					at.set(pos.getMinBlockX() + x, y, pos.getMinBlockZ() + z);
 					BlockState state = level.getBlockState(at);
 					if (state.isAir()) {
@@ -280,13 +312,13 @@ public final class WrothLand {
 	}
 
 	/** Only the grass left green on a chunk that was burnt already goes to ash: whatever's been built there since stays as it is. */
-	private static void grass(ServerLevel level, LevelChunk chunk, boolean stands) {
+	private static void grass(ServerLevel level, LevelChunk chunk, int[] land, boolean stands) {
 		ChunkPos pos = chunk.getPos();
 		RandomSource random = RandomSource.create(pos.pack() * 31L + 0x475253L);
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				at.set(pos.getMinBlockX() + x, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), pos.getMinBlockZ() + z);
+				at.set(pos.getMinBlockX() + x, top(chunk, x, z, land), pos.getMinBlockZ() + z);
 				for (int i = 0; i < DEEP && !level.getBlockState(at).is(BlockTags.GRASS_BLOCKS); i++) {
 					at.move(0, -1, 0);
 				}

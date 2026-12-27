@@ -8,7 +8,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * The heights Distant Horizons may turn into far terrain. A One Dimension world stacks the high sky, the Aether and the
  * Cloud Sea over the Overworld (and the Nether under it) in one tall level, and Distant Horizons reads a chunk's whole
  * column, so its far terrain was the Aether's islands and the Cloud Sea's banks hanging overhead instead of the land out to
- * the horizon. In a stacked world it now reads only the Overworld band; anywhere else this answers null and nothing changes.
+ * the horizon. In a stacked world it now reads only the Overworld band (in the Wroth, the Wroth's); anywhere else this answers null and nothing changes.
  */
 public final class DhBand {
 	/** The last stacked level read and its Overworld band {min, max exclusive}; reused for chunks that don't know their level. */
@@ -28,7 +28,7 @@ public final class DhBand {
 		return level != null && chunk.getMinY() == level.getMinY() && chunk.getHeight() == level.getHeight() ? lastBand : null;
 	}
 
-	/** The Overworld band {min, max exclusive} of {@code level}, or null if it isn't a stacked Overworld (or not known to be yet). */
+	/** The own band {min, max exclusive} of {@code level} (the Overworld's, or the Wroth's), or null if it isn't stacked (or not known to be yet). */
 	public static int[] of(Level level) {
 		if (level != lastLevel) {
 			int[] band = read(level);
@@ -43,14 +43,14 @@ public final class DhBand {
 	}
 
 	private static int[] read(Level level) {
-		if (level == null || level.dimension() != Level.OVERWORLD) {
+		if (level == null) {
 			return null;
 		}
 		int min = Integer.MAX_VALUE;
 		int max = Integer.MIN_VALUE;
 		boolean other = false;
 		for (int y = level.getMinY(); y <= level.getMaxY(); y += 16) {
-			if (Stacked.realm(level, y + 8) == Level.OVERWORLD) {
+			if (Stacked.realm(level, y + 8) == level.dimension()) {
 				min = Math.min(min, y);
 				max = Math.max(max, y + 16);
 			} else {

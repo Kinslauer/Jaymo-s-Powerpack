@@ -141,7 +141,8 @@ public final class SpaceFlight {
 	/** How long after a crossing before another can happen (ticks), and how often you're told why a world threw you out. */
 	static final int COOLDOWN_TICKS = 40, WARN_EVERY = 40;
 	/** How high over the landing you come down: open ground, a wreck's deck in the Maw, a cave floor in Cinder. Home: this far under the way out. */
-	static final int ARRIVE_ABOVE = 96, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3, HOME_BELOW_GATE = 24;
+	public static final int HOME_BELOW_GATE = 24;
+	static final int ARRIVE_ABOVE = 96, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3;
 	/** A far world with a roof (Cinder): the way out is this many blocks under the top of its caves. */
 	static final int ROOF_EXIT = 10;
 	/** Leaving a world: you come out this far off its face, moving away at this speed at least (blocks a tick). */
@@ -397,6 +398,10 @@ public final class SpaceFlight {
 
 	/** The height of the way out of a far world: past its build height, or up under the roof of a world with one (Cinder). */
 	public static double exitY(ServerLevel level) {
+		if (level.dimension() == com.jaymospowers.power.zfighter.wroth.Wroth.LEVEL) {
+			// (our own world's double: as far up as ours)
+			return com.jaymospowers.compat.Stacked.holds(level, ZFighterHighSky.HIGH_SKY) ? level.getMaxY() - GATE_BELOW : level.getMaxY() + OPEN_SKY_ABOVE;
+		}
 		if (level.dimensionType().hasCeiling()) {
 			return level.getMinY() + level.dimensionType().logicalHeight() - ROOF_EXIT;
 		}
@@ -597,7 +602,7 @@ public final class SpaceFlight {
 				Vec3 way = new Vec3(heading.x, 0.0, heading.z).normalize();
 				cross(player, strange, over, new Vec3(way.x * 0.5, -0.3, way.z * 0.5), now);
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
-				LANDING.put(id, now + LANDING_TICKS);
+				LANDING.put(id, now + (falling.what() == Incursion.Kind.WROTH ? HOME_LANDING_TICKS : LANDING_TICKS));
 				return;
 			}
 		}

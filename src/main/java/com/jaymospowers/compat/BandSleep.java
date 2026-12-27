@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 /**
  * Keeps distant bands still even when their chunk columns are loaded from the ground.
  * Andy: "The skyroot lizards should only spawn in the aether, and that band should be unloaded until you approach."
- * The Overworld stays awake; unreadable bands do too. Reflection results last until the server stops.
+ * A stacked level's own land (the Overworld, the Wroth) stays awake; unreadable bands do too. Reflection results last until the server stops.
  */
 public final class BandSleep {
 	private static final int REACH = 128 + 16;
@@ -30,18 +30,15 @@ public final class BandSleep {
 	}
 
 	public static boolean asleep(ServerLevel level, double x, double y, double z) {
-		if (level.dimension() != Level.OVERWORLD) {
-			return false;
-		}
 		int height = (int) Math.floor(y);
 		Map<Integer, ResourceKey<Level>> realms = REALMS.computeIfAbsent(level, key -> new HashMap<>());
 		ResourceKey<Level> realm = realms.computeIfAbsent(height, key -> Stacked.realm(level, key));
-		if (realm == null || realm == Level.OVERWORLD) {
+		if (realm == null || realm == level.dimension()) {
 			return false;
 		}
 		Map<ResourceKey<Level>, int[]> ranges = RANGES.computeIfAbsent(level, key -> new HashMap<>());
 		if (!ranges.containsKey(realm)) {
-			ranges.put(realm, Stacked.sleepRange(level.getServer(), realm));
+			ranges.put(realm, Stacked.sleepRange(level, realm));
 		}
 		int[] band = ranges.get(realm);
 		if (band == null || y < band[0] || y >= band[1]) {
