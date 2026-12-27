@@ -338,7 +338,8 @@ public final class OutlawLords {
 	private static void swap(ServerLevel level, Villager lord) {
 		long now = level.getGameTime();
 		Long due = SWAPS.putIfAbsent(lord.getUUID(), now + SWAP);
-		if (due == null || now < due || !BetterCombatBridge.rested(lord)) {
+		// (not once he's rested: with someone in reach he strikes the very tick he is, and this would never see him so)
+		if (due == null || now < due || PowersCompat.striking(lord)) {
 			return;
 		}
 		SWAPS.put(lord.getUUID(), now + SWAP);
