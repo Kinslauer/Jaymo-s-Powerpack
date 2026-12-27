@@ -625,6 +625,7 @@ final class RigidParts {
 			boolean gone = end >= 0 && lost[end];
 			this.gone[part] = gone;
 			Body b = parts[part];
+			b.gone = gone;
 			if (gone) {
 				b.box(0.01, 0.01, 0.01, Math.max(0.05, fullMass[part] * 0.02));
 			} else {
@@ -883,6 +884,14 @@ final class RigidParts {
 			reflexesDone = false;
 			java.util.Arrays.fill(nextTwitch, 0);
 			java.util.Arrays.fill(twitchUntil, 0);
+		}
+	}
+
+	/** Every part keeps {@code keep} of its speed and its spin (see RagdollBody#DONE_TICKS). */
+	void calm(double keep) {
+		for (Body b : parts) {
+			b.velocity(b.vx * keep, b.vy * keep, b.vz * keep);
+			b.spin(b.wx * keep, b.wy * keep, b.wz * keep);
 		}
 	}
 

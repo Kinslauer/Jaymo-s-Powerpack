@@ -76,6 +76,18 @@ public final class RagdollBody {
 	 */
 	private static final float CHAIN_WAKE = 0.05F, CHAIN_SETTLE_DRIFT = 0.03F;
 	private static final int CHAIN_SETTLE_TICKS = 40;
+	/** Further out than this (blocks) there is no world: a body there has been thrown by a fault, not by anything real. */
+	static final double WORLD_END = 3.2E7;
+	/**
+	 * Andy (2026-12-27, a dead horse turning round on the spot, "many corpses have and keep doing this"): a body whose
+	 * middle has stayed within this far (blocks, or this share of its height if that's more) for this many ticks is done falling. Whatever its limbs are still doing
+	 * (shivering wedged on a step, turning on the spot), from half way there it's slowed, keeping this share of its speed
+	 * each tick, and then it's laid to rest until something moves it.
+	 */
+	private static final double DONE_DRIFT = 0.75, DONE_CALM = 0.85;
+	private static final int DONE_TICKS = 100;
+	private double doneX, doneY, doneZ;
+	private int doneFor;
 	/** (0.5.47) How much of a stick's pull a gripping point takes, against a free one's 1. */
 	private static final double GRIP_GIVE = 0.03;
 	/** (0.5.24) Pinned on a table and lying on it, a body loses this much more of its speed each tick (it settles). */
@@ -767,6 +779,7 @@ public final class RagdollBody {
 	public void wake() {
 		asleep = false;
 		quiet = 0;
+		doneFor = 0;
 	}
 
 	/** Still and asleep where it is now: a body put somewhere to rest that the physics wouldn't settle (see WallSlump). */
@@ -1006,7 +1019,8 @@ public final class RagdollBody {
 	/** True if every number is a number (a body that blew up is rebuilt by its owner). */
 	public boolean sane() {
 		for (int i = 0; i < rig.count; i++) {
-			if (!Double.isFinite(x[i]) || !Double.isFinite(y[i]) || !Double.isFinite(z[i])
+			// (written so that NaN fails too)
+			if (!(Math.abs(x[i]) < WORLD_END) || !(Math.abs(y[i]) < WORLD_END) || !(Math.abs(z[i]) < WORLD_END)
 				|| !Double.isFinite(px[i]) || !Double.isFinite(py[i]) || !Double.isFinite(pz[i])) {
 				return false;
 			}
@@ -1222,7 +1236,36 @@ public final class RagdollBody {
 				// place for ever)
 				settleChain();
 			}
+			if (!asleep && doneMoving()) {
+				settle();
+				// (it rests on whatever holds it there, wedged by its sides too: it looks for that block gone, as any does)
+				grounded = true;
+			}
 		}
+	}
+
+	/** See {@link #DONE_TICKS}. Never for a snake ({@link #settleChain}), while it's held, or still jerking as it dies. */
+	private boolean doneMoving() {
+		if (gripped() || rig.chain()) {
+			doneFor = 0;
+			return false;
+		}
+		double[] m = middle();
+		double dx = m[0] - doneX, dy = m[1] - doneY, dz = m[2] - doneZ, near = DONE_DRIFT * Math.max(1.0, rig.height);
+		if (doneFor == 0 || dx * dx + dy * dy + dz * dz > near * near) {
+			doneX = m[0];
+			doneY = m[1];
+			doneZ = m[2];
+			doneFor = 1;
+			return false;
+		}
+		if (rigid != null && rigid.stirring()) {
+			return false;
+		}
+		if (++doneFor > DONE_TICKS / 2 && steppedSolid) {
+			rigid.calm(DONE_CALM);
+		}
+		return doneFor >= DONE_TICKS;
 	}
 
 	/**

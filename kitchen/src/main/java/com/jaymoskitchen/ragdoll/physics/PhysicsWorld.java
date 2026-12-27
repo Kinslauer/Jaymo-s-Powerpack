@@ -240,7 +240,7 @@ public final class PhysicsWorld {
 					b.refresh();
 				}
 				for (Joint j : is.joints) {
-					if (!j.broken) {
+					if (!j.off()) {
 						prepareJoint(j);
 					}
 				}
@@ -258,7 +258,7 @@ public final class PhysicsWorld {
 					integrateVelocity(b, h);
 				}
 				for (Joint j : is.joints) {
-					if (!j.broken) {
+					if (!j.off()) {
 						warmStart(j);
 					}
 				}
@@ -290,7 +290,7 @@ public final class PhysicsWorld {
 					continue;
 				}
 				for (Joint j : is.joints) {
-					if (j.broken) {
+					if (j.off()) {
 						continue;
 					}
 					if (j.damping > 0.0) {
@@ -345,12 +345,16 @@ public final class PhysicsWorld {
 			if (b.im == 0.0) {
 				continue;
 			}
+			if (b.gone) {
+				// (it rides along as it hung at rest)
+				b.rotation(a.qx, a.qy, a.qz, a.qw);
+			}
 			a.refresh();
 			b.refresh();
 			double pax = a.r00 * j.ax + a.r01 * j.ay + a.r02 * j.az, pay = a.r10 * j.ax + a.r11 * j.ay + a.r12 * j.az, paz = a.r20 * j.ax + a.r21 * j.ay + a.r22 * j.az;
 			double pbx = b.r00 * j.bx + b.r01 * j.by + b.r02 * j.bz, pby = b.r10 * j.bx + b.r11 * j.by + b.r12 * j.bz, pbz = b.r20 * j.bx + b.r21 * j.by + b.r22 * j.bz;
 			double dx = a.x + pax - b.x - pbx, dy = a.y + pay - b.y - pby, dz = a.z + paz - b.z - pbz;
-			if (dx * dx + dy * dy + dz * dz <= PROJECT_DISTANCE * PROJECT_DISTANCE) {
+			if (!b.gone && dx * dx + dy * dy + dz * dz <= PROJECT_DISTANCE * PROJECT_DISTANCE) {
 				continue;
 			}
 			b.x += dx;
@@ -367,7 +371,7 @@ public final class PhysicsWorld {
 			b.updateBounds(0.0);
 		}
 		for (Joint j : is.joints) {
-			if (!j.broken && j.type == Joint.Type.HINGE) {
+			if (!j.off() && j.type == Joint.Type.HINGE) {
 				projectHinge(j);
 			}
 		}
@@ -460,7 +464,7 @@ public final class PhysicsWorld {
 				continue;
 			}
 			for (Joint j : is.joints) {
-				if (!j.broken) {
+				if (!j.off()) {
 					solveJoint(j, useBias, invH);
 				}
 			}
@@ -523,7 +527,7 @@ public final class PhysicsWorld {
 		}
 		double[] d = boxes.data;
 		for (Body b : is.bodies) {
-			if (b.im == 0.0) {
+			if (b.im == 0.0 || b.gone) {
 				continue;
 			}
 			col.setA(b);
@@ -651,6 +655,9 @@ public final class PhysicsWorld {
 			next:
 			for (int j = i + 1; j < bodies.length; j++) {
 				Body b = bodies[j];
+				if (a.gone || b.gone) {
+					continue;
+				}
 				boolean near = a.overlaps(b);
 				if (a.untilApart.length > 0 && Island.waitingApart(a, j)) {
 					// Started inside each other: they collide only past the depth they may still be inside each other,
@@ -1003,14 +1010,19 @@ public final class PhysicsWorld {
 				// It pushes back square to that ellipse, not straight back to the middle: a push towards the middle has a
 				// part along the edge wherever the two limits differ, and that part kept a limb resting on its stop
 				// circling round the rim for ever (a cow on its side never lay still).
-				double e2x = tay * saz - taz * say, e2y = taz * sax - tax * saz, e2z = tax * say - tay * sax;
 				double g1 = c1 / (l1 * l1), g2 = c2 / (l2 * l2);
 				// A turn about A's twist axis carries the swing round the rim, to where the ellipse is wider or narrower: on an
 				// ellipse that changes how far past the stop the part is, by c1·c2·(1/l2² - 1/l1²) per unit of turn. Without
 				// this part of the push the limit could not hold back a part sliding round its rim, and a heavy head resting on
 				// its stop (a creeper's, standing or leaning on a wall) kept whirling round it and walked its body along.
-				double gt = c1 * c2 * (1.0 / (l2 * l2) - 1.0 / (l1 * l1));
-				double gx = sax * g1 + e2x * g2 + tax * gt, gy = say * g1 + e2y * g2 + tay * gt, gz = saz * g1 + e2z * g2 + taz * gt;
+				// Jaymo's Kitchen: how fast a turn carries the swing round the rim depends on how far it is swung. A turn about
+				// A's twist axis carries it round in full; one about the way it leans (twist axis x swing axis) by the cotangent
+				// of the swing. Taking both as they are for a tiny swing pushed a leg at its 80 degree stop four times too hard
+				// along the rim: that push did work every lap, so a dead horse span round on the spot for ever.
+				double gt = swing * c1 * c2 * (1.0 / (l2 * l2) - 1.0 / (l1 * l1));
+				double gs = c1 * g1 + c2 * g2, gl = gt * (tax * tbx + tay * tby + taz * tbz) / sin;
+				double lx = tay * nz - taz * ny, ly = taz * nx - tax * nz, lz = tax * ny - tay * nx;
+				double gx = nx * gs + lx * gl + tax * gt, gy = ny * gs + ly * gl + tay * gt, gz = nz * gs + lz * gl + taz * gt;
 				double gLength = Math.sqrt(gx * gx + gy * gy + gz * gz);
 				// The room left, measured square to the edge: (1 - swing / limit) over the size of the slope, limit·|g|.
 				double room = (limit - swing) / (limit * limit * gLength);

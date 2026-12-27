@@ -35,6 +35,11 @@ public final class Joint {
 	public double breakForce;
 	public boolean broken;
 
+	/** Not solved: it has snapped, or its part is gone ({@link Body#gone}). */
+	boolean off() {
+		return broken || b.gone;
+	}
+
 	/** One angle the solver holds or limits: its axis, how the two bodies respond, and the impulse built up. */
 	static final class AngleRow {
 		double nx, ny, nz;
