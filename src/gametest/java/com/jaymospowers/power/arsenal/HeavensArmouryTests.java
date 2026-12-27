@@ -1,6 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
-import com.jaymospowers.core.TerrainReturn;
+import com.jaymospowers.core.LastAnswer;
 import com.jaymospowers.fight.PowerFightTests;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -33,28 +35,27 @@ public final class HeavensArmouryTests {
 		return mob;
 	}
 
+	/** One foe caught in the middle of all of it: about twice the Meteor's 60, a boss the same as anyone. */
 	@GameTest
-	public void aBossKeepsMostOfItsHealth(GameTestHelper helper) {
+	public void allOfItIsTwiceTheMeteor(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
 		Mob boss = still(helper, EntityTypes.WARDEN, 2.5), zombie = still(helper, EntityTypes.ZOMBIE, 5.5);
-		Map<UUID, Float> taken = new HashMap<>();
 		float whole = boss.getHealth();
-		for (int i = 0; i < 40; i++) {
-			HeavensArmoury.harm(player, level, boss, HeavensArmoury.RAIN_DAMAGE, true, taken, null);
-		}
-		float rained = whole - boss.getHealth();
-		check(helper, rained > 0.0F && rained <= whole * HeavensArmoury.BOSS_RAIN + 1.0F, "the rain takes its share and no more: %s of %s", rained, whole);
-		for (int i = 0; i < 20; i++) {
-			HeavensArmoury.harm(player, level, boss, HeavensArmoury.BURST_DAMAGE, false, taken, null);
+		for (Mob foe : new Mob[] {boss, zombie}) {
+			Map<UUID, Float> taken = new HashMap<>();
+			for (int i = 0; i < 11; i++) {
+				HeavensArmoury.harm(player, level, foe, HeavensArmoury.RAIN_DAMAGE, true, taken, null);
+			}
+			for (int i = 0; i < 6; i++) {
+				HeavensArmoury.harm(player, level, foe, HeavensArmoury.BEAM_DAMAGE, false, taken, null);
+			}
+			HeavensArmoury.harm(player, level, foe, HeavensArmoury.BURST_DAMAGE, false, taken, null);
 		}
 		float lost = whole - boss.getHealth();
-		check(helper, lost > rained && lost <= whole * HeavensArmoury.BOSS_MOST + 1.0F, "and Skysunder up to a third in all: %s of %s", lost, whole);
-		// (a person's shape goes down before it dies: the next blow of the same light ends it)
-		for (int i = 0; i < 3 && zombie.isAlive(); i++) {
-			HeavensArmoury.harm(player, level, zombie, HeavensArmoury.BEAM_DAMAGE, false, taken, null);
-		}
-		check(helper, !zombie.isAlive(), "an ordinary foe is gone in three blows of the light: %s", zombie.getHealth());
+		check(helper, lost >= 90.0F && lost <= 125.0F, "about 120 to a boss: %s of %s", lost, whole);
+		// (a person's shape goes down before it dies: the last blow ends it)
+		check(helper, !zombie.isAlive(), "and an ordinary foe is gone: %s", zombie.getHealth());
 		boss.discard();
 		PowerFightTests.gone(helper, player);
 		helper.succeed();
@@ -86,27 +87,38 @@ public final class HeavensArmouryTests {
 			BlockPos at = new BlockPos(1 + i, 2, 1);
 			helper.setBlock(at, stays[i]);
 			BlockPos pos = helper.absolutePos(at);
-			check(helper, !TerrainReturn.tear(level, pos, level.getBlockState(pos), HeavensArmoury.HARDEST), "%s stays", stays[i]);
-			check(helper, level.getBlockState(pos).is(stays[i]), "and stands where it was: %s", level.getBlockState(pos));
+			check(helper, !HeavensArmoury.diggable(level, pos, level.getBlockState(pos)), "%s stays", stays[i]);
 			helper.setBlock(at, Blocks.AIR);
 		}
 		BlockPos at = new BlockPos(3, 2, 3), pos = helper.absolutePos(at);
 		helper.setBlock(at, Blocks.STONE);
-		check(helper, TerrainReturn.tear(level, pos, level.getBlockState(pos), HeavensArmoury.HARDEST), "stone goes");
-		check(helper, level.getBlockState(pos).isAir(), "and leaves air");
-		helper.setBlock(at, Blocks.STONE);
-		check(helper, !TerrainReturn.tear(level, pos, level.getBlockState(pos), HeavensArmoury.HARDEST), "a block set where one is coming back stays");
+		check(helper, HeavensArmoury.diggable(level, pos, level.getBlockState(pos)), "stone goes");
 		helper.succeed();
 	}
 
 	@GameTest
 	public void itIsForTheDivineBorn(GameTestHelper helper) {
 		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
-		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.setGameMode(GameType.SURVIVAL);
 		check(helper, !HeavensArmoury.unlocked(player), "not for just anyone with the Arsenal");
 		player.setShiftKeyDown(true);
 		check(helper, !HeavensArmoury.key(player, true) && !HeavensArmoury.key(player, false), "so their Sneak + C is the Hundred Blades as before");
 		player.setShiftKeyDown(false);
+		PowerFightTests.gone(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void itHasToAnswerOnceFirst(GameTestHelper helper) {
+		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
+		player.setGameMode(GameType.SURVIVAL);
+		String id = HeavensArmoury.ID;
+		check(helper, !LastAnswer.open(player, id), "it isn't theirs yet");
+		LastAnswer.offer(player, id, Component.literal("it"));
+		check(helper, LastAnswer.open(player, id), "offered, it opens");
+		check(helper, LastAnswer.first(player, id), "the first time has its film");
+		check(helper, LastAnswer.open(player, id), "then it is theirs at will");
+		check(helper, !LastAnswer.first(player, id), "with no film again");
 		PowerFightTests.gone(helper, player);
 		helper.succeed();
 	}

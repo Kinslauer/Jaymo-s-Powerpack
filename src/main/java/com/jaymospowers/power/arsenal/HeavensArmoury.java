@@ -6,7 +6,7 @@ import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Shakes;
-import com.jaymospowers.core.TerrainReturn;
+import com.jaymospowers.core.LastAnswer;
 import com.jaymospowers.core.Training;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.Vaporize;
@@ -16,7 +16,6 @@ import com.jaymospowers.core.wounds.Karma;
 import com.jaymospowers.divine.DivineSense;
 import com.jaymospowers.power.gravity.GravityPower;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
-import com.jaymospowers.relics.Relics;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
@@ -37,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +46,8 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
@@ -57,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * <b>Heaven's Armoury</b>, the ultimate of a Divine-born who holds the Pocket Arsenal (Andy, 2026-12-27: port some of God
  * Wand's abilities "to give some abilities some extremely powerful ultimates. Like a divine born arsenal user"). For a
- * Divine-born, ascended, at the last rank of training. Sneak and hold C to charge it while a ring shows where it falls; let go
+ * Divine-born, ascended, at the last rank of training, once it has first answered them ({@link LastAnswer}). Sneak and hold C to charge it while a ring shows where it falls; let go
  * and:
  * <ol>
  * <li>a wall of golden gates opens behind and over them ({@link #GATES_END});</li>
@@ -66,11 +68,12 @@ import org.jspecify.annotations.Nullable;
  * <li>they aim it freely and press C (or it goes by itself, {@link #AIM_MOST}): a cone of light {@link #LENGTH} blocks long
  * ({@link SunderCone}) that hurts all it reaches and tears the ground out.</li>
  * </ol>
- * Nothing hurts the caster while it lasts. A boss loses at most a share of its health to it ({@link #BOSS_MOST}), another
- * player at most {@link #PLAYER_MOST}, and the caster's friends, beasts and peaceful folk are spared ({@link #spared}).
+ * Nothing hurts the caster while it lasts. It deals about twice the Gravity Meteor's worst to anything caught in the middle of all
+ * of it, bosses the same as anyone (Andy's picks, 2026-12-27). Another player loses at most {@link #PLAYER_MOST}, and the caster's
+ * friends, beasts and peaceful folk are spared ({@link #spared}).
  *
  * <p>The ground: only where mobs may grief and never on a settlement's land; no ores, nothing that holds something, no liquid.
- * It all comes back ({@link TerrainReturn#tear}), and drops nothing.
+ * What it takes is gone for good, like the Meteor's crater (his pick), and drops nothing.
  *
  * <p>Cost: no sword is an entity. The server keeps one record a caster ({@link #ARMOURY}, sent once when it opens and once when the
  * blade is loosed), looks for foes twice a second, and digs at most {@link #WRITES} blocks a tick within {@link #DIG_NANOS}. Each
@@ -81,12 +84,14 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HeavensArmoury {
 	// ---- tuning ----
-	/** Ten minutes between two, and how long C is held first. */
-	public static final int COOLDOWN = 20 * 60 * 10;
+	/** Its name to {@link LastAnswer}. */
+	static final String ID = "heavens_armoury";
+	/** Once a Minecraft day (Andy's pick), and how long C is held first. */
+	public static final int COOLDOWN = 24_000;
 	static final int CHARGE_TICKS = 40;
 	/** Held this much longer than a full charge, it fades. */
 	static final int WAIT_TICKS = 20 * 20;
-	/** The film as the gates open (ticks), with bars for everyone this near. */
+	/** The first time only: the film as the gates open (ticks), with bars for everyone this near. */
 	static final int FILM_TICKS = 50;
 	static final double FILM_WITNESSES = 48.0;
 
@@ -97,16 +102,17 @@ public final class HeavensArmoury {
 	/** Ticks after it is loosed: the last great blow, and the end. */
 	public static final int BURST = 60, END = 90;
 
-	/** The rain: how far from the middle it falls, how often it hurts, and how much. */
+	/**
+	 * The rain: how far from the middle it falls, how often it hurts, and how much at the middle (half that at the edge). Caught in
+	 * all of it, the rain (11 blows), the light (6) and the last blow come to 120: twice the Meteor's 60, as much as a full Spirit Bomb.
+	 */
 	public static final double RAIN_RADIUS = 18.0;
 	static final double RAIN_BELOW = 5.0, RAIN_ABOVE = 14.0;
 	static final int HURT_EVERY = 10;
-	static final float RAIN_DAMAGE = 8.0F;
-	/** Skysunder's cone (blocks), and what it does each time and at the last. */
+	static final float RAIN_DAMAGE = 4.0F;
+	/** Skysunder's cone (blocks), and what it does each time and at the last, on its axis (half at its skin). */
 	public static final double LENGTH = 96.0, WIDTH = 22.0;
-	static final float BEAM_DAMAGE = 14.0F, BURST_DAMAGE = 90.0F;
-	/** The most of a boss's whole health the rain may take, and the two together. */
-	static final float BOSS_RAIN = 0.125F, BOSS_MOST = 1.0F / 3.0F;
+	static final float BEAM_DAMAGE = 6.0F, BURST_DAMAGE = 40.0F;
 	/** The most health the rain may take from another player, and the two together. */
 	static final float PLAYER_RAIN = 4.0F, PLAYER_MOST = 14.0F;
 
@@ -171,7 +177,7 @@ public final class HeavensArmoury {
 
 	static void init() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-			!(entity instanceof ServerPlayer player && busy(player)) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+			!(entity instanceof ServerPlayer player && (busy(player) || answering(player))) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LIVE.clear();
 			CHARGING.clear();
@@ -181,6 +187,12 @@ public final class HeavensArmoury {
 	/** A Divine-born, ascended, at the last rank (or anyone in creative). */
 	public static boolean unlocked(Player player) {
 		return player.isCreative() || DivineSense.is(player) && Fate.isAscended(player) && Mastery.rank(player) >= Training.RANKS;
+	}
+
+	/** The first time, nothing hurts them while they answer it either: they are nearly dead. */
+	private static boolean answering(ServerPlayer player) {
+		Long since = CHARGING.get(player.getUUID());
+		return since != null && player.level().getGameTime() - since < CHARGE_TICKS + 20 && !LastAnswer.answered(player, ID);
 	}
 
 	/** Whether {@code player}'s armoury is open (both sides). */
@@ -198,7 +210,7 @@ public final class HeavensArmoury {
 			return true;
 		}
 		if (down) {
-			if (!player.isShiftKeyDown() || !player.isAlive() || !unlocked(player) || ArsenalSeal.busy(player)) {
+			if (!player.isShiftKeyDown() || !player.isAlive() || !unlocked(player) || !LastAnswer.open(player, ID) || ArsenalSeal.busy(player)) {
 				return false;
 			}
 			long left = player.getAttachedOrElse(READY, 0L) - player.level().getGameTime();
@@ -277,7 +289,9 @@ public final class HeavensArmoury {
 		player.setAttached(ARMOURY, new Armoury(now, target, player.position(), player.getYRot() * Mth.DEG_TO_RAD, room, player.getRandom().nextInt(),
 			-1, Vec3.ZERO, Vec3.ZERO));
 		LIVE.put(player.getUUID(), new Live());
-		UltimateFilm.play(player, UltimateFilm.SKYWARD, FILM_TICKS, player.position(), null, FILM_WITNESSES);
+		if (LastAnswer.first(player, ID)) {
+			UltimateFilm.play(player, UltimateFilm.SKYWARD, FILM_TICKS, player.position(), null, FILM_WITNESSES);
+		}
 		MagicFx.sigil(level, player.position().add(0.0, 0.05, 0.0), 5.0F, GOLD, RAIN_END);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 2.0F, 1.3F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 3.0F, 0.5F);
@@ -317,6 +331,9 @@ public final class HeavensArmoury {
 		}
 		Armoury armoury = player.getAttached(ARMOURY);
 		if (armoury == null) {
+			if (since == null && unlocked(player)) {
+				LastAnswer.watch(player, ID, Component.translatable("power.jaymospowers.arsenal.armoury.name"));
+			}
 			return;
 		}
 		Live live = LIVE.get(player.getUUID());
@@ -387,8 +404,9 @@ public final class HeavensArmoury {
 			target.x + RAIN_RADIUS, target.y + RAIN_ABOVE, target.z + RAIN_RADIUS);
 		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spared(player, e))) {
 			double dx = foe.getX() - target.x, dz = foe.getZ() - target.z;
-			if (dx * dx + dz * dz <= RAIN_RADIUS * RAIN_RADIUS) {
-				harm(player, level, foe, RAIN_DAMAGE, true, live.taken, null);
+			double out = Math.sqrt(dx * dx + dz * dz) / RAIN_RADIUS;
+			if (out <= 1.0) {
+				harm(player, level, foe, RAIN_DAMAGE * (float)(1.0 - 0.5 * out), true, live.taken, null);
 			}
 		}
 	}
@@ -406,7 +424,10 @@ public final class HeavensArmoury {
 			Vaporize.Zone zone = new Vaporize.Zone(cone.origin(), end, cone.radius(0.0));
 			for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spared(player, e))) {
 				if (cone.intersects(foe.getBoundingBox(), reach)) {
-					harm(player, level, foe, burst ? BURST_DAMAGE : BEAM_DAMAGE, false, live.taken, zone);
+					Vec3 to = foe.getBoundingBox().getCenter().subtract(cone.origin());
+					double along = Mth.clamp(to.dot(cone.direction()), 0.0, LENGTH);
+					double out = Math.min(1.0, to.subtract(cone.direction().scale(along)).length() / cone.radius(along));
+					harm(player, level, foe, (burst ? BURST_DAMAGE : BEAM_DAMAGE) * (float)(1.0 - 0.5 * out), false, live.taken, zone);
 				}
 			}
 		}
@@ -443,7 +464,15 @@ public final class HeavensArmoury {
 		if (live.settled.computeIfAbsent(area, a -> ZFighterKingdoms.protectedLand(level, new BlockPos(pos.getX() & ~15 | 8, pos.getY(), pos.getZ() & ~15 | 8), 16.0))) {
 			return false;
 		}
-		return ArsenalDamocles.mayBreak(player, level, pos, state) && TerrainReturn.tear(level, pos, state, HARDEST);
+		return diggable(level, pos, state) && ArsenalDamocles.mayBreak(player, level, pos, state)
+			&& level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+	}
+
+	/** Whether the light can take this block at all: not an ore, nothing that holds something, no liquid, nothing as hard as obsidian. */
+	static boolean diggable(ServerLevel level, BlockPos pos, BlockState state) {
+		float hardness = state.getDestroySpeed(level, pos);
+		return hardness >= 0.0F && hardness <= HARDEST && !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity()
+			&& !state.is(BlockTags.ORES);
 	}
 
 	/** Friends and the harmless: nothing here touches them. */
@@ -463,12 +492,9 @@ public final class HeavensArmoury {
 			&& !(e instanceof Mob mob && mob.getTarget() instanceof Player);
 	}
 
-	/** The most health this may take from {@code foe}; no limit (infinity) for anything ordinary. */
+	/** The most health this may take from {@code foe}; no limit (infinity) for anything but a player. */
 	static float most(LivingEntity foe, boolean rain) {
-		if (foe instanceof Player) {
-			return rain ? PLAYER_RAIN : PLAYER_MOST;
-		}
-		return Relics.boss(foe) ? foe.getMaxHealth() * (rain ? BOSS_RAIN : BOSS_MOST) : Float.POSITIVE_INFINITY;
+		return foe instanceof Player ? rain ? PLAYER_RAIN : PLAYER_MOST : Float.POSITIVE_INFINITY;
 	}
 
 	/** One blow on {@code foe}, never past what it may lose in all ({@link #most}), counted by the health that really went. */
