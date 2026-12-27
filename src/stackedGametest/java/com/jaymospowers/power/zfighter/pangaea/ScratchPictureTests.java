@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Scratch, not for merging: writes pictures of the joined land to the log, as heights and map colours. */
 public class ScratchPictureTests {
-	private static final int WIDE = 18;
+	private static final int WIDE = 14;
 
 	@GameTest(maxTicks = 6000)
 	public void pictures(GameTestHelper helper) throws Exception {
@@ -23,7 +23,7 @@ public class ScratchPictureTests {
 		// three places where pieces of different worlds meet, well inland
 		java.util.List<int[]> places = new java.util.ArrayList<>();
 		java.util.Set<PangaeaPlan.World> seen = java.util.EnumSet.noneOf(PangaeaPlan.World.class);
-		for (int k = 0; k < 4; k++) {
+		for (int k = 0; k < 3; k++) {
 			int best = 0;
 			int[] at = null;
 			for (int x = -2200; x <= 2200; x += 100) {
@@ -57,6 +57,33 @@ public class ScratchPictureTests {
 		int[] city = Pangaea.trial().city;
 		places.add(new int[] {city[0] * 16, city[1] * 16});
 		int[] n = {0, 0};
+		Thread watch = new Thread(() -> {
+			int last = -1, still = 0;
+			for (int t = 0; t < 40; t++) {
+				try {
+					Thread.sleep(10000L);
+				} catch (InterruptedException e) {
+					return;
+				}
+				int now = n[0] * 100000 + n[1];
+				System.out.println("PICTURE watch " + n[0] + " " + n[1]);
+				still = now == last ? still + 1 : 0;
+				last = now;
+				if (still == 4) {
+					Thread.getAllStackTraces().forEach((thread, stack) -> {
+						if (thread.getName().contains("Server thread") || thread.getName().contains("Worker")) {
+							System.out.println("PICTURE stack " + thread.getName() + " " + thread.getState());
+							for (int i = 0; i < Math.min(28, stack.length); i++) {
+								System.out.println("PICTURE    " + stack[i]);
+							}
+						}
+					});
+					Runtime.getRuntime().halt(3);
+				}
+			}
+		}, "picture watch");
+		watch.setDaemon(true);
+		watch.start();
 		long[] began = {System.nanoTime()};
 		short[][] tall = new short[places.size()][WIDE * 16 * WIDE * 16];
 		byte[][] colour = new byte[places.size()][WIDE * 16 * WIDE * 16];
