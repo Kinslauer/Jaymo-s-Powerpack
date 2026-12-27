@@ -265,7 +265,8 @@ public final class MonsterBlowTests {
 		zombie.setTarget(body);
 		try {
 			ZombieLunge goal = new ZombieLunge(zombie);
-			check(helper, goal.canUse(), "a zombie a few blocks off lunges");
+			check(helper, goal.canUse(), "a zombie a few blocks off lunges: %s at %s, target %s, ground %s, riding %s, sees %s, legs %s, arms %s, busy %s %s, reeling %s", zombie, zombie.distanceTo(body), zombie.getTarget(), zombie.onGround(),
+				zombie.isPassenger(), zombie.hasLineOfSight(body), com.jaymospowers.core.Dismember.hasLegs(zombie), com.jaymospowers.core.Dismember.canAttack(zombie), Swing.busy(zombie), MonsterBlows.busy(zombie), Stagger.reeling(zombie));
 			goal.start();
 			check(helper, zombie.getPose() == net.minecraft.world.entity.Pose.CROUCHING, "it crouches first");
 			for (int t = 0; t <= ZombieLunge.WINDUP; t++) {

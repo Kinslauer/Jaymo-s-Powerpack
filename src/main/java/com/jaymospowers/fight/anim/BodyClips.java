@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * A weapon's body clips, in Cleave's third-person format (adapted from DH1120's Cleave, MIT; see ports/cleave/PORT.md):
- * each key is a time in ticks and 13 channels that say where the torso, head, hands and blade are, which
+ * each key is a time in ticks and the channels that say where the torso, head, hands, blade and legs are, which
  * {@link BodyRig} turns into the body's pose and the blade's place. The same numbers draw the swing on every client and
  * sweep the blade on the server, so a blow lands where it is seen.
  *
@@ -24,19 +24,48 @@ import org.slf4j.LoggerFactory;
 public final class BodyClips {
 	private static final Logger LOG = LoggerFactory.getLogger("jaymospowers/fight");
 
+	/**
+	 * How far {@code motion} has your own view round {@code time} ticks into it (degrees, to the right): a kick that turns the
+	 * body right round takes the view with it, the head whipping ahead of the hips so your eyes are back on the foe as it lands.
+	 */
+	public static float viewTurn(Motion motion, float time) {
+		float way = motion == Motion.TORNADO_KICK || motion == Motion.DRAGON_FIST ? -360.0F : 360.0F;
+		float from = motion == Motion.DRAGON_FIST ? 5.0F : 0.4F, to = motion == Motion.DRAGON_FIST ? 9.6F : 4.7F;
+		return switch (motion) {
+			case BACK_KICK, HOOK_KICK, TORNADO_KICK, DRAGON_FIST -> {
+				float share = Math.clamp((time - from) / (to - from), 0.0F, 1.0F);
+				yield share >= 1.0F ? 0.0F : way * share * share * (3.0F - 2.0F * share);
+			}
+			default -> 0.0F;
+		};
+	}
+
 	/** The moves a weapon's clips hold. The greatsword has all but the thirds; every style has the first seven and its strokes. */
 	public enum Motion {
 		EQUIP, IDLE, WALK, SPRINT, CROUCH_IDLE, CROUCH_WALK, AIRBORNE,
 		GUARD_ENTER, GUARD_IDLE, GUARD_EXIT, GUARD_BASH,
 		ATTACK_01, ATTACK_02, ATTACK_03, RECOVERY_01, RECOVERY_02, RECOVERY_03,
 		AERIAL_ATTACK, AERIAL_ATTACK_COMBO, RISING_ATTACK, PLUNGE, PLUNGE_RECOVERY,
-		ATTACK_04, RECOVERY_04
+		ATTACK_04, RECOVERY_04, ATTACK_05, RECOVERY_05, ATTACK_06, RECOVERY_06,
+		// the bare body's own: kicks, and the strokes a power's art adds to the fists
+		ROUNDHOUSE, REAR_ROUNDHOUSE, BACK_KICK, TORNADO_KICK, FRONT_KICK, SIDE_KICK, AXE_KICK, HOOK_KICK, FLYING_SIDE_KICK, KNEE, LEG_SWEEP,
+		CRESCENT_KICK, FLYING_DOUBLE_KICK, ELBOW, PALM, DOUBLE_PALM, DRAGON_FIST, LEAD_ELBOW, REAR_ELBOW, BACKFIST, BARE_RECOVERY
 	}
 
 	// Model pixels and degrees. Positive yaw turns toward the main hand, positive lift points up.
 	public static final int TIME = 0, TWIST = 1, LEAN = 2, REACH_YAW = 3, REACH_LIFT = 4, REACH = 5;
 	public static final int BLADE_YAW = 6, BLADE_LIFT = 7, ROLL = 8, STRIDE = 9, BRACE = 10;
-	public static final int BANK = 11, HEAD_YAW = 12, HEAD_PITCH = 13, CHANNELS = 14;
+	public static final int BANK = 11, HEAD_YAW = 12, HEAD_PITCH = 13;
+	/**
+	 * The legs, for kicks; a key without them leaves the legs to the walk. A leg lifted by LEG_LIFT degrees from hanging (90 is
+	 * level) goes LEG_YAW degrees out to its own side of straight ahead; its knee is folded by LEG_FOLD, and LEG_ROLL turns
+	 * the leg about its own line, so the shin folds down (0) or out to the side (90), as a roundhouse's does. The main leg is
+	 * the main hand's side's. SPIN turns the whole body (degrees, the main side going back first) and RISE lifts it (pixels).
+	 */
+	public static final int MAIN_LEG = 14, OFF_LEG = 18, LEG_YAW = 0, LEG_LIFT = 1, LEG_FOLD = 2, LEG_ROLL = 3;
+	public static final int SPIN = 22, RISE = 23, CHANNELS = 24;
+	/** The channels a key must have; the rest are nothing when left out. */
+	private static final int LEAST = 14;
 	/**
 	 * What some channels say for bare fists ({@link BodyRig.Grip#FISTS}). REACH_YAW, REACH_LIFT and REACH place the main fist
 	 * from its own shoulder and these three the off one, each fist's yaw positive away from the body's middle. ELBOWS says
@@ -89,7 +118,11 @@ public final class BodyClips {
 			throw new IllegalArgumentException("Missing clip " + key);
 		}
 		float previous = -1;
-		for (float[] frame : keys) {
+		for (int i = 0; i < keys.length; i++) {
+			if (keys[i] != null && keys[i].length >= LEAST && keys[i].length < CHANNELS) {
+				keys[i] = java.util.Arrays.copyOf(keys[i], CHANNELS);
+			}
+			float[] frame = keys[i];
 			if (frame == null || frame.length != CHANNELS || frame[TIME] <= previous || frame[REACH] <= 0 || frame[BRACE] < 0 || frame[BRACE] > 1) {
 				throw new IllegalArgumentException("Bad key in " + key);
 			}

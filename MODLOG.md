@@ -20109,3 +20109,58 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - The game fills in the land round you in rings, a chunk behind you as soon as one ahead, so on a fast flight most of what it made was behind you by the time it was done. Now the land straight ahead of anyone going faster than 10 blocks a second (flight, elytra, a mount, a vehicle) is made and loaded first, and it stays first while you're held at the edge.
 - Five flights on a cloud test server, asking for 48 blocks a second over land nobody had made: 12.4 and 13.0 without it, 19.0, 20.2 and 20.4 with it, all at 20 ticks a second.
 - `core/RoadAhead`: short loading tickets along the way, looked at twice a second for each player; nothing runs on that land. Game test `RoadAheadTests`. Reason only. Built; not played.
+
+## 0.39.37 (2026-12-27): A window in the wormhole (#4268)
+
+The wormhole's tunnel now has a window in its wall, and through it you see the real land you're about to come out in. Hold the strafe key it names to steer in early, or let the tunnel swing you through at the end. ChronoGlimpse loads the landing's chunks in the background as the film starts, never waiting on them, and sends their heights and map colours. ChronoGlimpsePainter paints them once, off the game's thread, at half size in low-end mode.
+
+Each trip has its own colours (ChronoTunnelLook), on the hole as well as in the tunnel: amber through time, blue to a marked place, crimson to the Wroth, green for the way home from it, violet for dragging a foe. The lightning off the runner goes out to the walls instead of across the view.
+
+In first person, the copy of you that outruns the camera is as solid as you are, in your own gear and light. A disarm takes as long as the distance needs, works at the foe for a moment, then runs back to you with the weapon. Other moves end with the runner coming back into you instead of fading. Damage, reach and timing of the blows are unchanged.
+
+## 0.39.38 (2026-12-27): a thin bar under the crosshair while you wait at the edge of finished land (#4287)
+
+- Andy's fast flight picks (2026-12-27): "Yes, a thin bar under the crosshair". Flying faster than land can be made, you're slowed, and held at the edge of land that hasn't arrived. That looked the same as lag. Now a thin grey bar fills as the land in front of you comes in, and goes once you're moving freely (`TerrainAhead`, drawn by `HudBars` like every other hold).
+- Only while you're held back for more than a third of a second. No text.
+- Reason only. Built; not played.
+
+## 0.39.39 (2026-12-27): Boxing styles, kicks, grips, a weapon in each hand, and the powers' own melee (#4258)
+
+- (Andy, 2026-12-26: "start now") The four boxing styles are back on the new fight core: Arrow Slit, Long Guard, Bastion and Branching. A teacher sets the same lessons as before, fist kills raise a style from level 1 to 10, and a second style can only be learnt once every one you know is mastered. Levels never add damage. With empty hands in combat mode you box in the style you've taken up; no gloves needed.
+- **Each style throws its own string.** Arrow Slit: jab, cross, hook, uppercut. Long Guard: straight punches all the way. Bastion: straight punches led by your main hand. At rest you stand part of the way into your style's guard.
+- **The Dodge key is your style's evade**, in place of the step: a slip to either side and a bob (Arrow Slit), a pull back (Long Guard), a slip and a shoulder roll (Bastion), a slip and a pull (Branching). They cost far less stamina than a step, and less again as the style levels. Held, it still goes into the roll.
+- **Your body really moves** (Andy: "Body really moves"). Your head, chest and arms are hit where you see them, and nothing misses by luck. A slip beats straight punches, thrusts, and a chop if you go away from the weapon's side; wide cuts and hooks still catch it. A bob goes under punches at the head but not a thrust at the chest. A pull leaves a fist, dagger or sword short, but not a spear. Blades, monsters' plain blows and arrows all go by the same body.
+- **Shoulder roll:** a blow that lands on your lead shoulder slides off. In time it's free and opens the counter. Late, it acts as a block: it wears your stance, and a violet blow goes through.
+- **Counters:** a blow evaded just in time makes your next punch hit as hard as one after a parry (Andy: "Same as a parry's bonus"). They differ in the rest: the bob's uppercut and the shoulder roll's straight shove a little and daze for 1 and 2.5 seconds, the pull's straight reaches a block further, shoves hard and dazes for 1.5, and a slip's hook only hits. A dazed player's sight blurs, everyone else is stunned. The undead are never dazed, a boss for 1.5 seconds at most, and nobody twice in 5 seconds.
+- **Combo breaker:** the sixth punch in a row on a player or a boss throws them clear. They can be hit again at once: the old second of safety is gone, as nothing misses by rule now.
+- The blur can be dark edges instead: Settings, Motion, "After a strong blow", or its key in Controls.
+- **Branching kicks.** Its string is a lead roundhouse, a rear roundhouse, a back kick and a spinning tornado kick; steered forward it throws front kicks, and off the ground a flying side kick. Kicks reach half a block further, hit 1.35 times as hard, cost half as much stamina again and are a quarter slower. A blow taken mid-kick wears your stance double. Iron boots or heavier add 15% damage and a tenth more time. The spinning kicks turn your view with them (Andy: "any turning attacks need to really turn the player camera too").
+- **Worn out:** short of breath you puff now and then. With nothing left your hands drop, your blows are 45% weaker and never do more than 2, they come at half the pace, and you can't evade.
+- The Arrow Slit's block costs half as much stamina again as the other styles'.
+- **Switch style** on the ] wheel, among those you know.
+- **Grip** on the ] wheel works again: a one-handed weapon in both hands is slower and harder (1.25 times each), a great weapon or polearm in one hand is quicker and lighter (0.85 times each) and asks twice its Might. Kept until you switch back.
+- **A weapon in each hand:** any two one-handed weapons but flails. The hands strike in turn, the third blow is both blades crossing, the last both sweeping, and both blades guard. An off-hand blow is 0.8 of a main-hand one. For a dagger, Grip draws a partner from the belt or the pack and puts it back.
+- **The powers' own melee is on the fight core.** What cuts is the blade or fist you see, when it gets there:
+  - Z Fighter: the string goes through his own moves, and out of a dash he goes in with the flying double kick. His bare guard is paid in ki, a parry gives ki, and Full Counter still turns a blow back.
+  - Darktide: the Ebb thrust (8 Flow) carries you through the foe with the blade cutting on the way, up to three in a row. Blocks are paid in Flow, and an empty pool breaks the guard. The katana's answer to a parry is a quick stroke of the blade, not harm out of nowhere.
+  - Webbed Fists: jab, front kick, uppercut and a double palm, each with its web.
+  - Blows out of a dash carry Xenoform, Smoke, Gravity, Arsenal and Chrono (in Overclock) in their own ways again. Gravity's shoulder drives down whoever the punch lands on.
+- Not brought back: a grip button in the Within editor, picking its blows from a boxing or a power's own string, sheathing a katana on the grip switch, the bow stance, and the dash carry for weapons without a power.
+- Gone with the old combos: a Z Fighter's held, ki-charged blows inside the string, as the core has no held blow.
+- Switches: `boxing` and `grips` (with `fists` and `weapons`) in `config/jaymospowers/fight.properties`. Classes: `boxing/Boxing`, `boxing/BoxingTraining`, `fight/Evade`, `fight/Counters`, `fight/Fists`, `fight/Wield`, `fight/FistArt`, `fight/DashBlow`, `fight/GuardArt`, `client/BoxingStyleScreen`; tests in `fight/EvadeTests`, `fight/HandsTests`, `fight/PowerFightTests`.
+- Checked: the client compiles and all 386 Powers game tests pass. One run in four failed a Solmeri charged punch test by 1.75 damage, before the last merge. The poses were drawn outside the game; nobody has played it yet.
+
+## 0.39.40 (2026-12-27): a Solmeri's fists change as the gold climbs (#4273)
+
+- Andy's Solmeri picks: combos that grow with the gold. With gold **on the forearms** a string of bare fists runs jab, cross, elbow, knee; hold left for a backfist and right for an elbow.
+- With **the whole arm gold** the last blow is an axe kick. Hold back as you throw it and it's five straight punches at once instead.
+- Every blow lands where the elbow, knee or foot is drawn, and a guard, a wall or a dodge stops it as it does a punch. Each hits about as hard as fists do for the time it takes, so plain fists stay as strong as they were. The knee and the axe kick are the ones the boxing styles brought.
+- A Solmeri's string waits almost half a second for your next click. Bare fists are so quick that clicking slower than about five times a second started every string over.
+- Anyone boxing in a style keeps that style's string, and a power with fists of its own (the Z Fighter's, the webbed fists') keeps its own.
+- `fight.KinStrings`, clips in `tools/gen_fight_clips.py`. Reason only. Built; not played.
+
+## 0.39.41 (2026-12-27): boxing practice pays off in your sleep too (#4274)
+
+- Punches landed on someone fighting you and drills done with your fists fill a boxing style up as before, but the points come when you wake from a night's sleep, like all other training. A level's worth in each style a day at the most.
+- Learning a style and the teachers' tasks count kills, not practice, so they go on as they did. The body tab lists what boxing waits for you.
+- `boxing.BoxingTraining` through `core.Rested`. Reason only. Built; not played.

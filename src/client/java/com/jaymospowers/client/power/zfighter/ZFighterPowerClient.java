@@ -175,7 +175,7 @@ public final class ZFighterPowerClient implements PowerClient {
 			ClientPlayNetworking.send(new ZFighterNet.Guard(guard));
 		}
 		// the hold combo: left mouse held, bare-handed, not at a block (that's digging). In combat mode his
-		// moves are its 4-hit string's instead (ZFighterCombo#clashSwing), so it holds off
+		// moves are its 4-hit string's instead (ZFighterCombo.Art), so it holds off
 		boolean attack = minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& !com.jaymospowers.client.fight.FightModeClient.active()
 			&& player.getMainHandItem().isEmpty() && !guard && !RaceHoldClient.holding() && !ZFighterLineage.ape(player)

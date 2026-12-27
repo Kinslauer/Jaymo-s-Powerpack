@@ -140,6 +140,13 @@ public final class UltimateCinematic {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> stop(client));
 	}
 
+	/** Your own film ends now, as if played out (the wormhole's runner went through its window early). */
+	public static void finish() {
+		if (filming()) {
+			stop(Minecraft.getInstance());
+		}
+	}
+
 	/** How far through your own film is (0-1) this frame; the wormhole's art times itself by it. */
 	public static float progress(float partialTicks) {
 		return Mth.clamp((age + partialTicks) / Math.max(1, length), 0.0F, 1.0F);

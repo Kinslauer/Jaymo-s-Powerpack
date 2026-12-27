@@ -127,6 +127,11 @@ public final class FutureRuins {
 		}
 	}
 
+	/** Whether the chunk at {@code pos} is loaded but still waits its turn to decay. */
+	public static boolean waiting(ChunkPos pos) {
+		return QUEUED.contains(pos);
+	}
+
 	static void tick(MinecraftServer server) {
 		if (QUEUE.isEmpty()) {
 			return;

@@ -105,6 +105,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.bits.BiomeTitle.init();
 		com.jaymospowers.client.bits.UseBar.init();
 		com.jaymospowers.client.farland.FarLandClient.init();
+		TerrainAhead.init();
 		AfkCinematicFishing.init();
 		HandsOff.register();
 		com.jaymospowers.client.bits.Mentions.init();
@@ -358,7 +359,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		PerchClient.init();
 		// (Andy, 2026-12-16) moves that read the sprint key work while running: sprint is off Left Ctrl
 		Running.init();
-		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
+		// boxing: the blur a counter leaves
+		com.jaymospowers.client.boxing.BoxingBlur.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
 		SneakZoom.init();
 		com.jaymospowers.client.stamina.FeathersHud.init();

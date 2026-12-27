@@ -92,6 +92,9 @@ public final class BareGuardTests {
 					}
 					table.append(' ').append(theirs).append(' ');
 					for (Move move : theirs.moves) {
+						if (theirs == Style.FIST && move.index() >= Fists.PUNCHES) {
+							continue; // (a kick goes at its own height whatever way you look: FistTests has them)
+						}
 						int got = bout(helper, a, b, theirs, move, LINES[g], AIMS[h]);
 						if (got == 1) {
 							// (the next is thrown at someone whole. A cut can take a part off, kill or leave them for dead, by

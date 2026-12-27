@@ -37,6 +37,14 @@ public final class WebFistCombo {
 	private WebFistCombo() {
 	}
 
+	/** In combat mode the four strokes of the core's string are these blows: the jab, the kick, the uppercut, and the crush with both hands. */
+	private static final int[] STROKES = {0, com.jaymospowers.fight.Fists.FRONT_KICK, 3, com.jaymospowers.fight.Fists.DOUBLE_PALM};
+
+	static com.jaymospowers.fight.@org.jspecify.annotations.Nullable Move stroke(ServerPlayer player, int number, int direction) {
+		return WebStrength.fistsOn(player) && player.getMainHandItem().isEmpty()
+			? com.jaymospowers.fight.FistArt.stroke(STROKES[Math.clamp(number, 1, STROKES.length) - 1]) : null;
+	}
+
 	/** Blow {@code n}'s pose (1 to {@link #BLOWS}), for everyone to see. */
 	static void pose(ServerPlayer player, int n) {
 		int i = Math.min(Math.max(n, 1), BLOWS) - 1;
@@ -55,8 +63,8 @@ public final class WebFistCombo {
 	}
 
 	/**
-	 * Blow {@code n} (1 to {@link #BLOWS}) of the combo has just landed on {@code target}. {@code inString}: thrown as a blow
-	 * of the string ({@link WebClash}), already posed as it started, and its shove goes on the string's own
+	 * Blow {@code n} (1 to {@link #BLOWS}) of the combo has just landed on {@code target}. {@code inString}: thrown as a stroke
+	 * of the fight core's string ({@link #stroke}), which draws it, and its shove goes on the string's own
 	 * throw; the crush keeps the string's soft finisher throw (a webbed foe goes a little further) rather than its own.
 	 */
 	static void blow(ServerLevel level, ServerPlayer player, LivingEntity target, int n, boolean inString) {

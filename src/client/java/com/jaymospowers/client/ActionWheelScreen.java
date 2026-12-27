@@ -157,7 +157,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		RELOAD = 62,
 		// (Andy's survival picks, 2026-12-21: "Tear a rag from your clothes ... It should be in the utility wheel") with an
 		// open cut and no dressing on you, a dirty rag torn from what you wear (core.wounds.TearRag)
-		TEAR_RAG = 63;
+		TEAR_RAG = 63,
+		// the boxing style you fight in, of those you know (BoxingStyleScreen)
+		BOXING_STYLE = 64;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -167,7 +169,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -209,7 +211,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
-		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW, HOLD_WOUND},
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, BOXING_STYLE, STANCES, EXEC_VIEW, HOLD_WOUND},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
@@ -256,7 +258,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	private static int lastMenu = -2;
 	/** The slots that open a menu of their own. */
 	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES,
-		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC, RIG_MENU);
+		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC, RIG_MENU, BOXING_STYLE);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -445,9 +447,11 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case COMBAT -> true;
-			// (the grip switch, the strings, the saved stances, the weapon inspect and the execution camera went with the old
+			case GRIP -> com.jaymospowers.fight.FightModules.GRIPS && com.jaymospowers.fight.Style.of(player.getMainHandItem()) != null;
+			case BOXING_STYLE -> com.jaymospowers.fight.FightModules.BOXING && BoxingStyleScreen.available(player);
+			// (the strings, the saved stances, the weapon inspect and the execution camera went with the old
 			// fight, 2026-12-25: hidden till the new one brings them back)
-			case GRIP, WEAPON_STRING, STANCES, INSPECT, EXEC_VIEW -> false;
+			case WEAPON_STRING, STANCES, INSPECT, EXEC_VIEW -> false;
 			case TOOLBELT -> player instanceof net.minecraft.client.player.LocalPlayer;
 			case ARSENAL_STANCES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.stancesAvailable(local);
 			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
@@ -787,6 +791,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
 		String desc = slot == COMBAT && com.jaymospowers.client.fight.FightModeClient.active() ? "combat.on"
+			: slot == GRIP && com.jaymospowers.fight.Wield.pair(player) ? "grip.pair"
+			: slot == GRIP && com.jaymospowers.fight.Wield.swapped(player) ? "grip.on"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc"
 			: slot == HOOD ? hoodWord(player) + ".desc"
@@ -819,6 +825,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case HERITAGE -> Items.BLAZE_POWDER;
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
+			case BOXING_STYLE -> Items.LEATHER;
 			case INSPECT -> Items.IRON_SWORD;
 			case RELOAD -> Items.GUNPOWDER;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
@@ -1349,6 +1356,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		switch (slot) {
 			// (Andy, 2026-12-07) combat mode on and off, off Tab
 			case COMBAT -> com.jaymospowers.client.fight.FightModeClient.toggle();
+			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.fight.Wield.Switch());
 			case RELOAD -> com.jaymospowers.client.armory.GunKeys.reloadFromWheel();
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
@@ -1442,6 +1450,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case HOOD -> com.jaymospowers.client.costume.CostumeClient.toggleMask();
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
+			case BOXING_STYLE -> Minecraft.getInstance().schedule(BoxingStyleScreen::open);
 			case RIG_MENU -> menu(slot, com.jaymospowers.client.rig.RigMenuScreen::openFromWheel);
 			case TOOLBELT -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openBelt);
 			case ARSENAL_STANCES -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openStances);

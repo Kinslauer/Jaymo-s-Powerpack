@@ -1,6 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.baubles.HandPlace;
+import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.boxing.BoxingKit;
 import com.jaymospowers.compat.KingdomsCompat;
@@ -37,7 +38,142 @@ public final class Fists {
 	/** The share of a weapon's camera kick a punch gives. */
 	static final float KICK = 0.35F;
 
+	/** The three punches, each thrown by either hand ({@link #punch}). */
+	static final int STRAIGHT = 0, HOOK = 1, UPPERCUT = 2;
+	/** How many of {@link Style#FIST}'s strokes are those punches; then come the kicks and a power's strokes, by their place. */
+	static final int PUNCHES = 6;
+	public static final int ROUNDHOUSE = 6, REAR_ROUNDHOUSE = 7, BACK_KICK = 8, TORNADO_KICK = 9, FRONT_KICK = 10, SIDE_KICK = 11, AXE_KICK = 12, HOOK_KICK = 13,
+		FLYING_SIDE_KICK = 14, KNEE = 15, LEG_SWEEP = 16, CRESCENT_KICK = 17, FLYING_DOUBLE_KICK = 18, ELBOW = 19, PALM = 20, DOUBLE_PALM = 21, DRAGON_FIST = 22,
+		LEAD_ELBOW = 23, REAR_ELBOW = 24, BACKFIST = 25;
+	/**
+	 * Andy's Branching picks (2026-12-17): a kick hits harder and reaches half a block further than a punch ({@link #KICK_PAST}
+	 * is what the leg doesn't make up of that), goes slower, and a blow taken mid-kick wears the kicker's posture double. Boots of
+	 * iron and up hit a bit harder and slow it.
+	 */
+	static final float KICK_DAMAGE = 1.35F, KICK_PAST = 0.38F, KNEE_PAST = 0.25F, KICK_PACE = 1.25F, MID_KICK_POSTURE = 2.0F, BOOTS_DAMAGE = 1.15F, BOOTS_PACE = 1.1F;
+	/** How much armour makes boots heavy, and how low over the ground a kick is swept (blocks). */
+	static final double HEAVY_BOOTS = 2.0, SKIM = 0.06;
+	/** A gassed boxer's blows: this share lost, and never more than this much damage. */
+	static final float GASSED_CUT = 0.45F, GASSED_CAP = 2.0F;
+	/** The Arrow Slit's tight guard costs this many times the stamina a block takes. */
+	static final float ARROW_SLIT_BLOCK = 1.5F;
+
 	private Fists() {
+	}
+
+	/** Whether {@code move} of {@code style} is a kick. */
+	public static boolean kick(@org.jspecify.annotations.Nullable Style style, @org.jspecify.annotations.Nullable Move move) {
+		return style == Style.FIST && move != null && move.index() >= ROUNDHOUSE && move.index() <= FLYING_DOUBLE_KICK;
+	}
+
+	static boolean kick(@org.jspecify.annotations.Nullable Move move) {
+		return kick(Style.FIST, move);
+	}
+
+	/** Whether {@code body} is in a kick, on one leg. */
+	static boolean kicking(LivingEntity body) {
+		Swing swing = Swing.of(body);
+		return swing != null && swing.state == Swing.State.ATTACK && kick(swing.style, swing.move);
+	}
+
+	/** How much further than a punch {@code move} lands (blocks). */
+	public static float reach(Style style, @org.jspecify.annotations.Nullable Move move) {
+		return !kick(style, move) ? 0.0F : move.index() == KNEE ? KNEE_PAST : KICK_PAST;
+	}
+
+	/** Lays {@code rig}'s edge on what {@code move} strikes with: a fist, an elbow, a foot or a knee. */
+	public static void strikeWith(com.jaymospowers.fight.anim.BodyRig rig, Move move) {
+		if (move.index() == KNEE) {
+			rig.kneeWith(move.off());
+		} else if (kick(move)) {
+			rig.kickWith(move.off());
+		} else if (KinStrings.elbow(move)) {
+			rig.elbowWith(move.off());
+		} else {
+			rig.strikeWith(move.off());
+		}
+	}
+
+	/** How many times a punch's ticks {@code body}'s {@code move} takes. */
+	static float slowness(LivingEntity body, Move move) {
+		return !kick(move) ? KinStrings.slowness(move) : heavyBoots(body) ? KICK_PACE * BOOTS_PACE : KICK_PACE;
+	}
+
+	/** Whether {@code body} kicks in heavy boots: iron and up. */
+	static boolean heavyBoots(LivingEntity body) {
+		ItemStack feet = body.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+		if (feet.isEmpty()) {
+			return false;
+		}
+		double armour = 0.0;
+		for (var entry : feet.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).modifiers()) {
+			if (entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) {
+				armour += entry.modifier().amount();
+			}
+		}
+		return armour >= HEAVY_BOOTS;
+	}
+
+	/** Whether {@code body} is a boxer with no stamina left. */
+	static boolean gassed(LivingEntity body) {
+		return body instanceof Player player && FightModules.BOXING && Boxing.gassed(player);
+	}
+
+	/** How many times a block's stamina {@code body}'s guard costs. */
+	static float blockCost(LivingEntity body) {
+		return FightModules.BOXING && body instanceof Player player && Boxing.boxing(player) == Boxing.Style.ARROW_SLIT && Guard.bare(body) ? ARROW_SLIT_BLOCK : 1.0F;
+	}
+
+	/** What {@code swing}'s owner's boots and wind make of its blow. */
+	static float force(Swing swing) {
+		if (swing.style != Style.FIST) {
+			return 1.0F;
+		}
+		return (kick(swing.move) && heavyBoots(swing.owner) ? BOOTS_DAMAGE : 1.0F) * (swing.gassed ? 1.0F - GASSED_CUT : 1.0F);
+	}
+
+	static float capped(Swing swing, float damage) {
+		return swing.gassed ? Math.min(GASSED_CAP, damage) : damage;
+	}
+
+	/** The punch of that {@code shape} by the main hand or the off. */
+	static Move punch(int shape, boolean main) {
+		return Style.FIST.moves[switch (shape) {
+			case HOOK -> main ? 5 : 2;
+			case UPPERCUT -> main ? 3 : 4;
+			default -> main ? 1 : 0;
+		}];
+	}
+
+	/**
+	 * The punch at {@code number} in the string: the hands in turn whatever way it's steered, the lead one first. A bare
+	 * hand and the Arrow Slit: jab, cross, lead hook, and the uppercut to finish; steered to a side the straight ones are
+	 * hooks, and forward or back straight. The Long Guard and the Bastion throw straight ones all the way, the Bastion
+	 * southpaw, off its main hand. Branching kicks: the lead roundhouse, the rear one, the back kick, and the tornado kick to
+	 * finish; steered, a front kick ahead, a roundhouse from the side held, a side kick back; off the ground, the flying one.
+	 * A power's own art comes before any of it ({@link FistArt}), then a Solmeri's strings ({@link KinStrings}).
+	 */
+	static Move choose(LivingEntity body, int number, int direction) {
+		Move art = body instanceof net.minecraft.server.level.ServerPlayer player ? FistArt.pick(player, number, direction) : null;
+		if (art != null) {
+			return art;
+		}
+		Move kin = KinStrings.choose(body, number, direction);
+		if (kin != null) {
+			return kin;
+		}
+		Boxing.Style style = FightModules.BOXING && body instanceof Player player ? Boxing.boxing(player) : null;
+		boolean second = number % 2 == 0, main = style == Boxing.Style.BASTION ? !second : second;
+		boolean steered = FightModules.STEERING && direction != Strings.NONE;
+		if (style == Boxing.Style.BRANCHING) {
+			boolean left = (direction == Strings.A) == (body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+			return Style.FIST.moves[number == Strings.FINISH ? TORNADO_KICK : !body.onGround() ? FLYING_SIDE_KICK
+				: !steered ? number == 1 ? ROUNDHOUSE : number == 2 ? REAR_ROUNDHOUSE : BACK_KICK
+				: direction == Strings.W ? FRONT_KICK : direction == Strings.S ? SIDE_KICK : left ? ROUNDHOUSE : REAR_ROUNDHOUSE];
+		}
+		boolean straight = style == Boxing.Style.LONG_GUARD || style == Boxing.Style.BASTION;
+		boolean round = steered && number != Strings.FINISH ? direction == Strings.A || direction == Strings.D : !straight && number > 2;
+		return punch(!round ? STRAIGHT : second ? UPPERCUT : HOOK, main);
 	}
 
 	/** The style {@code entity} fights in with what is in hand, or null; a player's empty hand is a fist. */
@@ -68,6 +204,11 @@ public final class Fists {
 	/** The weapon whose enchantments and wear a blow is: what's held, or for an empty hand the fist weapon worn. */
 	static ItemStack weapon(LivingEntity owner) {
 		return owner instanceof Player player ? HandPlace.main(player) : owner.getMainHandItem();
+	}
+
+	/** {@link #cycle}, for what a punch's stamina is set against. */
+	public static float pace(Player player) {
+		return cycle(player);
 	}
 
 	/** Ticks {@code body}'s punches take, start to the next, before they're rounded ({@link #ticks}). */

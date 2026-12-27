@@ -80,6 +80,11 @@ public final class WrothLand {
 		}
 	}
 
+	/** Whether the chunk at {@code pos} is loaded but still waits its turn to burn. */
+	public static boolean waiting(ChunkPos pos) {
+		return QUEUED.contains(pos);
+	}
+
 	static void tick(MinecraftServer server) {
 		if (QUEUE.isEmpty()) {
 			return;

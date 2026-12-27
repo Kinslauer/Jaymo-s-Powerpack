@@ -2,7 +2,7 @@
 
     python tools/gen_fight_clips.py            # writes src/main/resources/assets/jaymospowers/fight/clips/<style>.json
 
-Each style below is a guard to stand in and its strokes, in the fourteen channels of fight/anim/BodyClips (ticks, model
+Each style below is a guard to stand in and its strokes, in the channels of fight/anim/BodyClips (ticks, model
 pixels and degrees; yaw is positive toward the main hand, lift is positive up, roll 0 leads with the edge toward the off
 side, 90 leads down, 180 toward the main hand). One-handed styles place the hand from its own shoulder, two-handed ones
 place the middle of the grip from the neck (fight/Style says which). A stroke's times must match its Move in fight/Style:
@@ -15,18 +15,22 @@ import os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "jaymospowers", "fight", "clips")
 NAMES = ["twist", "lean", "ry", "rl", "r", "by", "bl", "roll", "stride", "brace", "bank", "hy", "hp"]
+# A bare fighter's legs (main leg, off leg: yaw out to its side, lift from hanging, knee's fold, roll), then the whole body's
+# turn (the main side going back first) and rise. A key that uses none of them leaves them out.
+LEGS = ["my", "ml", "mf", "mr", "oy", "ol", "of", "or", "spin", "rise"]
 
 
 def pose(base, **changes):
     """base with some channels changed (a number sets it, "+n" / "-n" adds to it)."""
     out = dict(base)
     for key, value in changes.items():
-        out[key] = out[key] + float(value) if isinstance(value, str) else value
+        out[key] = out.get(key, 0) + float(value) if isinstance(value, str) else value
     return out
 
 
 def key(time, p):
-    return [round(time, 2)] + [round(p[n], 2) for n in NAMES]
+    legs = [round(p.get(n, 0), 2) for n in LEGS]
+    return [round(time, 2)] + [round(p[n], 2) for n in NAMES] + (legs if any(legs) else [])
 
 
 def guard(**channels):
@@ -203,10 +207,54 @@ FIST = guard(twist=22, lean=5, ry=-28, rl=14, r=6.0, by=-22, bl=14, roll=7.4, st
 def punch(g, cock, strike, through, peak, duration):
     """Guard -> a short wind-up -> out at peak -> through -> snapped home by duration."""
     def mix(a, b, t):
-        return {n: a[n] + (b[n] - a[n]) * t for n in NAMES}
+        return {n: a.get(n, 0) + (b.get(n, 0) - a.get(n, 0)) * t for n in NAMES + LEGS}
     wound, home = peak * 0.36, duration - peak
     return [key(0, g), key(wound, cock), key(wound + (peak - wound) * 0.5, mix(cock, strike, 0.5)), key(peak, strike),
             key(peak + home * 0.27, through), key(peak + home * 0.65, mix(through, g, 0.72)), key(duration, g)]
+
+
+def kicks(g, other):
+    """A bare fighter's kicks and the rest of the strokes the fists' six don't cover: name -> (cock, strike, through[, home])."""
+    def leg(p, which, yaw, lift, fold, roll=0):
+        return dict(p, **dict(zip([which + c for c in "ylfr"], (yaw, lift, fold, roll))))
+    m = lambda p, *k: leg(p, "m", *k)
+    o = lambda p, *k: leg(p, "o", *k)
+    # (the hands stay up by the chin, the kicking side's flung down and back for balance as the leg goes out)
+    up = pose(g, ry=-24, rl=22, by=-20, bl=20, r=5.6, roll=6.4, stride=6)
+    flung = pose(up, ry=34, rl=-46, r=8.6)
+    rear = (m(pose(up, twist=10, bank=8, spin=-10, hy=8), 66, 62, 108, 70), m(pose(flung, twist=8, lean=-8, bank=24, spin=-58, hy=52, hp=2), 58, 99, 6, 85),
+            m(pose(flung, twist=4, lean=-8, bank=20, spin=-84, hy=70), 52, 88, 26, 80))
+    back = (m(pose(up, twist=20, lean=16, spin=118, hy=46), 0, -14, 104), m(pose(up, twist=8, lean=46, spin=176, hy=66, hp=-16, ry=-10), 4, -92, 4),
+            m(pose(up, twist=8, lean=34, spin=232, hy=20, hp=-8), 4, -64, 34), dict(up, spin=360, hy=0))
+    tornado = (o(m(pose(up, twist=-10, lean=6, spin=-190, hy=-30, rise=4), 10, 30, 80, 20), 0, 34, 70),
+               o(m(pose(flung, twist=6, lean=-6, bank=22, spin=-416, hy=50, rise=9, by=-46, bl=6), 56, 104, 5, 85), 0, 22, 84),
+               o(m(pose(flung, twist=4, bank=16, spin=-446, hy=66, rise=6), 50, 86, 30, 80), 0, 14, 50), dict(up, spin=-360))
+    front = (m(pose(up, lean=-2, spin=-6), 2, 66, 112), m(pose(flung, twist=4, lean=-16, spin=-14, hy=10, hp=10), 12, 100, 3), m(pose(up, lean=-12, spin=-10), 8, 84, 40))
+    side = (o(pose(up, twist=8, spin=40, hy=-36, bank=-8), 40, 72, 122, 40), o(pose(up, twist=10, lean=-4, bank=-30, spin=62, hy=-56, by=30, bl=-20, roll=8.4), 60, 100, 2, 80),
+            o(pose(up, twist=10, bank=-24, spin=60, hy=-54), 58, 92, 30, 70))
+    axe = (m(pose(flung, lean=-18, spin=-8, hp=-8), 12, 158, 6), m(pose(up, lean=12, spin=-12, hp=10), 10, 88, 2), m(pose(up, lean=20, spin=-8, hp=12), 6, 46, 4))
+    hook = (m(pose(up, twist=16, lean=10, spin=150, hy=60), 48, 58, 40, 80), m(pose(flung, twist=8, bank=26, spin=292, hy=60, by=-60, bl=-8, roll=8.6), 66, 104, 4, 85),
+            m(pose(flung, twist=6, bank=18, spin=330, hy=26), 62, 88, 62, 80), dict(up, spin=360))
+    fly_side = tuple(m(pose(p, rise=r), 0, 56, 118) for p, r in zip(side, (5, 9, 8)))
+    grab = pose(up, ry=-14, rl=26, r=8.6, by=-14, bl=26, roll=8.6)
+    knee = (m(pose(grab, twist=4, lean=6, spin=4), 0, 20, 70), m(pose(grab, rl=-28, bl=-28, r=6.4, roll=6.4, twist=-6, lean=-6, spin=-14, hy=10, rise=2), 6, 104, 116),
+            m(pose(grab, rl=-34, bl=-34, r=6.0, roll=6.0, twist=-8, lean=-10, spin=-16, hy=10, rise=2), 6, 112, 118))
+    low = o(pose(up, lean=24, rise=-6, hp=-14), 6, 60, 120)
+    sweep = (m(pose(low, spin=16, twist=16), 60, 60, 70, 40), m(pose(low, spin=-56, twist=8, hy=46), 58, 72, 2, 60), m(pose(low, spin=-92, twist=4, hy=66), 54, 72, 6, 60))
+    crescent = (m(pose(up, spin=8, twist=12), 54, 66, 24, 20), m(pose(flung, lean=-12, bank=8, spin=-22, hy=18, hp=6), 26, 108, 3, 10), m(pose(flung, lean=-8, spin=-38, hy=30), 4, 84, 6))
+    both = (o(m(pose(up, lean=-6, rise=7), 0, 74, 118), 0, 74, 118), o(m(pose(up, lean=-40, rise=11, ry=50, rl=-20, r=8.8, by=50, bl=-20, roll=8.8, hp=26), -2, 100, 2), -2, 100, 2),
+            o(m(pose(up, lean=-30, rise=8, hp=18), 0, 84, 30), 0, 84, 30))
+    elbow = (pose(g, twist=34, lean=5, ry=66, rl=22, r=5.0, brace=1, bank=-3), pose(g, twist=-34, lean=10, ry=-46, rl=14, r=6.8, brace=1, bank=3, hy=-4, hp=5, by=-30, bl=20, roll=5.4, stride=13),
+             pose(g, twist=-50, lean=9, ry=-70, rl=10, r=6.2, brace=1, bank=4, hy=-6, hp=5, by=-30, bl=20, roll=5.4))
+    palm = (pose(g, twist=34, lean=1, ry=-8, rl=-46, r=5.2, by=-14, bl=8, roll=8.6, stride=14), pose(g, twist=-28, lean=14, ry=-13, rl=4, r=9.95, by=-8, bl=-48, roll=5.6, stride=16, hp=4),
+            pose(g, twist=-30, lean=15, ry=-14, rl=4, r=9.9, by=-8, bl=-48, roll=5.6, stride=16, hp=4))
+    palms = (pose(g, twist=0, lean=-4, ry=-8, rl=-20, r=4.6, by=-8, bl=-20, roll=4.6, stride=14), pose(g, twist=0, lean=19, ry=-14, rl=3, r=9.95, by=-14, bl=3, roll=9.95, stride=18, hp=2),
+             pose(g, twist=0, lean=20, ry=-14, rl=2, r=9.8, by=-14, bl=2, roll=9.8, stride=18, hp=2))
+    dragon = (pose(g, twist=36, lean=20, ry=-2, rl=-74, r=6.4, roll=6.0, bank=5, stride=12, hp=0, spin=14, rise=-2), pose(g, twist=-10, lean=6, ry=-14, rl=8, r=9.4, by=-20, bl=-30, roll=6.0, stride=12, hp=-4, spin=-24, rise=4),
+              m(pose(g, twist=-30, lean=-8, ry=-18, rl=72, r=9.9, by=-20, bl=-40, roll=6.0, hp=-20, spin=-120, rise=12), 0, 40, 80), pose(g, spin=-360))
+    return {"roundhouse": [other(p) for p in rear], "rear_roundhouse": rear, "back_kick": back, "tornado_kick": tornado, "front_kick": front, "side_kick": side,
+            "axe_kick": axe, "hook_kick": hook, "flying_side_kick": fly_side, "knee": knee, "leg_sweep": sweep, "crescent_kick": crescent,
+            "flying_double_kick": both, "elbow": elbow, "palm": palm, "double_palm": palms, "dragon_fist": dragon}
 
 
 def fists():
@@ -220,10 +268,37 @@ def fists():
     upper_cut = (pose(g, twist=32, lean=12, ry=-4, rl=-58, r=6.4, roll=6.2, bank=4, hp=0), pose(g, twist=-16, lean=8, ry=-16, rl=4, r=8.8, by=-30, bl=18, roll=5.4, stride=12, hp=0),
                  pose(g, twist=-28, lean=0, ry=-22, rl=46, r=8.6, by=-30, bl=18, roll=5.4, bank=-3, hp=-6))
     clips = carry(g)
-    for n, parts in enumerate((jab, cross, hook, upper_cut), 1):
+    def other(p):
+        """The same pose with each hand doing what the other did."""
+        q = dict(p, ry=p["by"], rl=p["bl"], r=p["roll"], by=p["ry"], bl=p["rl"], roll=p["r"], brace=1 - p["brace"])
+        for n in ("twist", "bank", "hy", "spin"):
+            q[n] = -p.get(n, 0)
+        for c in "ylfr":
+            q["m" + c], q["o" + c] = p.get("o" + c, 0), p.get("m" + c, 0)
+        return q
+    # (the last two are the off hand's uppercut and the main hand's hook)
+    for n, parts in enumerate((jab, cross, hook, upper_cut, [other(p) for p in upper_cut], [other(p) for p in hook]), 1):
         clips["attack_%02d" % n] = punch(g, *parts, 3, 7)
-        settle = pose(g, twist="+3" if n % 2 else "-3", r="-0.3", roll="-0.3", hp="+1")
+        settle = pose(g, twist="+3" if n in (1, 3, 5) else "-3", r="-0.3", roll="-0.3", hp="+1")
         clips["recovery_%02d" % n] = [key(0, g), key(1.8, settle), key(4, g)]
+    for name, (cock, strike, through, *home) in kicks(g, other).items():
+        rows = punch(g, cock, strike, through, 5, 10)
+        if home:
+            # (a whole turn ends where it came round to, not unwound)
+            end = home[0]
+            rows[-2] = key(8.2, {n: through.get(n, 0) + (dict(g, spin=end["spin"]).get(n, 0) - through.get(n, 0)) * 0.72 for n in NAMES + LEGS})
+            rows[-1] = key(10, dict(g, spin=end["spin"]))
+        clips[name] = rows
+    # the Solmeri's (fight/KinStrings): an elbow of either arm, swung from out to the side across the front with the fist kept in by the
+    # chest, and a backfist, from across the body out
+    elbow = (pose(g, twist=-24, lean=4, by=24, bl=22, roll=4.6, r=5.4, brace=0.0, bank=-3), pose(g, twist=26, lean=9, by=-78, bl=26, roll=4.4, r=5.2, brace=0.0, bank=3, hy=4, hp=3),
+             pose(g, twist=44, lean=8, by=-104, bl=24, roll=4.6, r=5.2, brace=0.0, bank=4, hy=6, hp=3))
+    clips["lead_elbow"] = punch(g, *elbow, 3, 7)
+    clips["rear_elbow"] = punch(g, *[other(p) for p in elbow], 3, 7)
+    backfist = (pose(g, twist=34, lean=4, by=-74, bl=12, roll=6.0, r=5.4, brace=0.2, bank=2, hy=4), pose(g, twist=8, lean=6, by=-10, bl=9, roll=9.8, r=5.2, brace=0.3, stride=13, bank=-2, hp=2),
+                pose(g, twist=-20, lean=5, by=46, bl=10, roll=9.4, r=5.2, brace=0.3, stride=13, bank=-4, hy=-5, hp=2))
+    clips["backfist"] = punch(g, *backfist, 3, 7)
+    clips["bare_recovery"] = [key(0, g), key(2, pose(g, lean="+2", stride="-1", hp="+1")), key(5, g)]
     launch = (pose(g, twist=36, lean=18, ry=-2, rl=-70, r=6.6, roll=6.0, bank=5, stride=12, hp=2), pose(g, twist=-14, lean=8, ry=-14, rl=6, r=9.4, by=-26, bl=14, roll=5.6, stride=12, hp=-2),
               pose(g, twist=-32, lean=-8, ry=-18, rl=66, r=9.8, by=-20, bl=4, roll=6.0, bank=-4, stride=6, hp=-14))
     clips["rising_attack"] = punch(g, *launch, 6, 12)

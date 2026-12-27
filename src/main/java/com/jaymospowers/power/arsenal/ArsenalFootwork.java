@@ -91,6 +91,7 @@ public final class ArsenalFootwork {
 	}
 
 	static void init() {
+		com.jaymospowers.fight.DashBlow.register(ArsenalFootwork::riftLunge);
 		com.jaymospowers.fight.Dodge.quickFeet = player -> ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!SPENT.isEmpty()) {
@@ -240,5 +241,25 @@ public final class ArsenalFootwork {
 		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0),
 			e -> e instanceof LivingEntity living && living.isAlive() && !e.isSpectator(), FOE_RANGE * FOE_RANGE);
 		return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+	}
+
+	/** Rift lunge (Andy's pick {@code ar-lunge}): how far the rift takes you on before the carry (blocks). */
+	static final double RIFT_STEP = 2.0;
+
+	/** A stroke out of a forward dash, in any stance: a step through a small rift if there's room, and carried on into the foe from there. */
+	private static boolean riftLunge(ServerPlayer player, Vec3 way, boolean dashed) {
+		if (!dashed || !com.jaymospowers.core.Powers.has(player, ArsenalPower.INSTANCE) || com.jaymospowers.core.Powers.silenced(player)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		Vec3 from = player.position(), to = from.add(way.scale(RIFT_STEP));
+		net.minecraft.world.entity.LivingEntity foe = com.jaymospowers.fight.DashBlow.foe(player, way, RIFT_STEP + 1.0, java.util.Set.of());
+		if (foe == null && level.noCollision(player, player.getBoundingBox().move(to.subtract(from)))) {
+			player.teleportTo(to.x, to.y, to.z);
+			ArsenalBlinks.rifts(level, player, from, to, ArsenalVoid.isVoid(player));
+			level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.4F, 1.8F);
+		}
+		com.jaymospowers.fight.DashBlow.carry(player, way, com.jaymospowers.fight.DashBlow.reach(player), 0.0, java.util.Set.of());
+		return true;
 	}
 }

@@ -164,6 +164,8 @@ public final class DarktidePower implements Power {
 			return InteractionResult.PASS;
 		});
 		DarktideDodges.init();
+		DarktideEbb.init();
+		com.jaymospowers.fight.GuardArt.register(new DarktideGuard.Art());
 		// (Awakening picks) the pit and the lift (a choked player can't use powers)
 		DarktidePit.init();
 		// (Awakening pick, folded in) kills give shadows, the soul menu and its wave, the stamina they cost

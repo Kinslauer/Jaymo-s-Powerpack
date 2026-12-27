@@ -6,6 +6,22 @@ says what is built so far, where the numbers are, and how to test it.
 **Names.** The styles are **Arrow Slit** (Jung's plan's peekaboo), **Long Guard** and **Bastion** (the Philly
 shell): Jung's names, kept by Andy on 2026-11-11 over the brief's Close Guard and Shoulder Guard.
 
+## On the fight core (the combat rebuild, 2026-12-26)
+
+Punches, guards and evades now run on the fight core (`src/main/java/com/jaymospowers/fight/`). Where a section below
+says otherwise about the punch, its windup and speed, evades or counters, this one holds:
+
+- **Strings**: `Fists.choose`. **Evades**: `Evade` (poses, speeds, costs, counters), thrown by `Dodge.start`; nothing misses
+  by a window or by luck, a blow lands on the head, chest or limb it meets where the evade has them (`Evade.boxes`).
+- **Counters, daze, blur, combo breaker**: `Counters`. A counter hits `BladeSweep.WIN_BONUS` as hard, as after a parry.
+- **Styles, levels, lessons**: `Boxing`, `BoxingTraining`, as below. Levels only make evades cheaper; they add no damage.
+- **Kicks** (Branching): `Fists` (`ROUNDHOUSE` to `FLYING_DOUBLE_KICK`, `KICK_*`, `BOOTS_*`), clips in `fight/clips/fist.json`.
+  The view turns with a spin (`BodyClips.viewTurn`).
+- **Tiring and gassed**: `Boxing.gassed`, `Fists.GASSED_CUT` and `GASSED_CAP`. **The Arrow Slit's block**: `Fists.ARROW_SLIT_BLOCK`.
+- **Switching style**: the ] wheel's Boxing style (`BoxingStyleScreen`).
+- **A power's own unarmed string** is a `FistArt` (Z Fighter, Webbed Fists); a blow out of a dash, a `DashBlow.Art`; what its guard
+  pays or gives, a `GuardArt`. The core lands every blow.
+
 ## Bare fists (Andy, 2026-12-09)
 
 Andy: "change this so fist gear is no longer required for styles". `Boxing.fists` decides what boxes: fist gear always
