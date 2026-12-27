@@ -278,12 +278,12 @@
  "talk.jaymospowers.farwatch.way.winds.1": "Oh, it's heavy. Nobody ever wrote down that it's heavy. I'll have to... no. No, I won't, will I.",
  "talk.jaymospowers.farwatch.way.winds.2": "I can see your house! It's all right. It's all still there. Somebody's left the lamp on.",
  "talk.jaymospowers.farwatch.way.winds.3": "That's new. That's never hap",
- "talk.jaymospowers.farwatch.way.where.0": "%s? The nearest of it is off to the north, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.1": "%s? The nearest of it is off to the north-east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.2": "%s? The nearest of it is off to the east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.3": "%s? The nearest of it is off to the south-east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.4": "%s? The nearest of it is off to the south, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.5": "%s? The nearest of it is off to the south-west, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.6": "%s? The nearest of it is off to the west, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
- "talk.jaymospowers.farwatch.way.where.7": "%s? The nearest of it is off to the north-west, about %s blocks. Take a coat. Or don't. It depends whose it is by then."
+ "talk.jaymospowers.farwatch.way.where.0": "The nearest piece of %s is off to the north, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.1": "The nearest piece of %s is off to the north-east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.2": "The nearest piece of %s is off to the east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.3": "The nearest piece of %s is off to the south-east, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.4": "The nearest piece of %s is off to the south, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.5": "The nearest piece of %s is off to the south-west, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.6": "The nearest piece of %s is off to the west, about %s blocks. Take a coat. Or don't. It depends whose it is by then.",
+ "talk.jaymospowers.farwatch.way.where.7": "The nearest piece of %s is off to the north-west, about %s blocks. Take a coat. Or don't. It depends whose it is by then."
 }
