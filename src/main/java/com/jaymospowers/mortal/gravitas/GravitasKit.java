@@ -121,6 +121,10 @@ public final class GravitasKit {
 	public static final AttachmentType<Kit> KIT = AttachmentRegistry.create(JaymosPowers.id("gravitas_kit"),
 		builder -> builder.persistent(Kit.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Kit.CODEC), AttachmentSyncPredicate.targetOnly()));
 
+	/** What {@link #grown} was a second ago, told to its owner's client (attack damage and what weighs on it stay on the server). Not saved. */
+	private static final AttachmentType<Float> GROWN = AttachmentRegistry.create(JaymosPowers.id("gravitas_grown"),
+		builder -> builder.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
+
 	/** Client to server: put {@code move} ("" for nothing) in {@code slot}; if it sat in another, the two change places. */
 	public record SetSlot(int slot, String move) implements CustomPacketPayload {
 		public static final Type<SetSlot> TYPE = new Type<>(JaymosPowers.id("gravitas_set_slot"));
@@ -224,6 +228,9 @@ public final class GravitasKit {
 
 	/** Kingdoms' heritage weakness on {@code player}'s blows (its {@code heritage_green} modifier), as a factor: 1 without it. */
 	static float grown(Player player) {
+		if (player.level().isClientSide()) {
+			return player.getAttachedOrElse(GROWN, 1.0F);
+		}
 		AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
 		AttributeModifier green = damage == null ? null : damage.getModifier(GREEN);
 		return green == null ? 1.0F : Mth.clamp(1.0F + (float)green.amount(), 0.0F, 1.0F);
@@ -485,6 +492,10 @@ public final class GravitasKit {
 					GravitasActs.stop(player);
 				}
 				continue;
+			}
+			float grown = grown(player);
+			if (player.getAttachedOrElse(GROWN, 1.0F) != grown) {
+				player.setAttached(GROWN, grown);
 			}
 			Kit kit = start(player);
 			Pace pace = PACE.computeIfAbsent(player.getUUID(), id -> new Pace());
