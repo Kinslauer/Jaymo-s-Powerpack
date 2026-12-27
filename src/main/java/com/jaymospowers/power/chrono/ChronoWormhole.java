@@ -475,7 +475,7 @@ public final class ChronoWormhole {
 			MEMBERS.put(id, trip.leader);
 			trip.bodies.put(id, p);
 			p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, FILM_TICKS + FINISH_GRACE + 10, 4, false, false, false));
-			ChronoGlimpse.bound(p, fate);
+			ChronoGlimpse.bound(p, fate, p == leader);
 			UltimateFilm.play(p, UltimateFilm.WORMHOLE, FILM_TICKS, ahead, null, 0.0);
 			glimpse(p, trip);
 		}
@@ -523,8 +523,14 @@ public final class ChronoWormhole {
 	/** A player's film is over: if they lead the trip, it finishes now. */
 	private static void ended(ServerPlayer player) {
 		Trip trip = TRIPS.get(player.getUUID());
-		if (trip != null && player.level().getServer().getTickCount() - trip.start >= MIN_FILM) {
+		if (trip == null) {
+			return;
+		}
+		if (player.level().getServer().getTickCount() - trip.start >= MIN_FILM) {
 			finish(player.level().getServer(), trip);
+		} else {
+			// over already (films off): it lands at the soonest it may, not when the whole film would have ended
+			trip.due = Math.min(trip.due, trip.start + MIN_FILM);
 		}
 	}
 
@@ -546,6 +552,10 @@ public final class ChronoWormhole {
 		if (leader == null || leader != trip.bodies.get(trip.leader) || !leader.isAlive()) {
 			release(server, trip);
 			return;
+		}
+		if (trip.fate != FATE_DRAG) {
+			// those who ran in with the leader come out with them, whatever is left of their own films
+			going.forEach(ChronoGlimpse::landed);
 		}
 		switch (trip.fate) {
 			case FATE_FUTURE -> Future.go(leader, going);
@@ -734,6 +744,10 @@ public final class ChronoWormhole {
 		trip.foe = null;
 		for (UUID id : trip.going) {
 			MEMBERS.remove(id);
+			ServerPlayer p = trip.fate == FATE_DRAG || id.equals(trip.leader) ? null : server.getPlayerList().getPlayer(id);
+			if (p != null) {
+				ChronoGlimpse.landed(p);
+			}
 		}
 		TRIPS.remove(trip.leader);
 	}

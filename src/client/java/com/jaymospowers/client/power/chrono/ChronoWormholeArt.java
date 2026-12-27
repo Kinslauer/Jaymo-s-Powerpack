@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.chrono;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.MotionSettings;
 import com.jaymospowers.client.UltimateCinematic;
 import com.jaymospowers.client.fx.MagicFxClient;
 import com.jaymospowers.core.UltimateFilm;
@@ -113,6 +114,7 @@ public final class ChronoWormholeArt {
 	private static boolean artThere;
 	/** Which trip the next film is, as the server said, and the look of the one playing. */
 	private static int bound;
+	private static boolean leads = true;
 	private static ChronoTunnelLook look = ChronoTunnelLook.of(ChronoWormhole.FATE_FUTURE);
 
 	private ChronoWormholeArt() {
@@ -127,9 +129,17 @@ public final class ChronoWormholeArt {
 		});
 	}
 
-	/** The server says which trip the film about to start is ({@code ChronoWormhole.FATE_*}). */
-	static void bound(int kind) {
+	/** The server says which trip the film about to start is ({@code ChronoWormhole.FATE_*}), and whether you lead it. */
+	static void bound(int kind, boolean leading) {
 		bound = kind;
+		leads = leading;
+	}
+
+	/** The trip you're on is over: so is its tunnel, if it still plays. */
+	static void landed() {
+		if (active && shot == UltimateFilm.WORMHOLE) {
+			UltimateCinematic.finish();
+		}
 	}
 
 	/** A film starts for you ({@code at}: a point ahead on the run for the wormhole, the foe for the drag). */
@@ -142,7 +152,7 @@ public final class ChronoWormholeArt {
 		artThere = Minecraft.getInstance().getResourceManager().getResource(WORLD_ART).isPresent();
 		look = ChronoTunnelLook.of(shotKind == UltimateFilm.DRAG ? ChronoWormhole.FATE_DRAG : bound);
 		if (shotKind == UltimateFilm.WORMHOLE) {
-			ChronoWindow.begin(Minecraft.getInstance(), length);
+			ChronoWindow.begin(Minecraft.getInstance(), length, leads);
 		}
 		active = true;
 	}
@@ -171,7 +181,8 @@ public final class ChronoWormholeArt {
 	public static double[] view(LocalPlayer self, float partial, float t) {
 		Vec3 base = self.getPosition(partial);
 		float time = self.tickCount + partial;
-		if (act(t) == 3) {
+		// (the act as it's drawn: with Reduced motion t is only ever the shot's start or its end)
+		if (act(UltimateCinematic.progress(partial)) == 3) {
 			// back in the live world: low and close, sweeping round for the uppercut and the slam
 			double angle = Math.atan2(dir.z, dir.x) + Math.toRadians(150.0 + 70.0 * (t - ACT_LIVE) / (1.0F - ACT_LIVE));
 			Vec3 pos = base.add(Math.cos(angle) * 3.2, 1.3, Math.sin(angle) * 3.2);
@@ -179,8 +190,8 @@ public final class ChronoWormholeArt {
 		}
 		Vec3 pos = base.add(0.0, CAMERA_UP, 0.0).subtract(dir.scale(CAMERA_BACK));
 		Vec3 look = base.add(0.0, CAMERA_UP - 0.1, 0.0).add(dir.scale(10.0));
-		// a slow sway of the horizon
-		float roll = Mth.sin(time * 0.31F) * 4.0F;
+		// a slow sway of the horizon (none with Reduced motion)
+		float roll = MotionSettings.reduced() ? 0.0F : Mth.sin(time * 0.31F) * 4.0F;
 		return UltimateCinematic.aimed(pos, look, roll);
 	}
 
@@ -209,13 +220,15 @@ public final class ChronoWormholeArt {
 		// the camera sits at the origin of this space, a little behind the runner, looking down the run
 		// Each trip's darker colours at the mouth, warming to its bright ones. Keep the drag's orbit intact.
 		float heat = shot == UltimateFilm.WORMHOLE ? Mth.clamp((t - 0.46F) / 0.34F, 0, 1) : 0;
-		drawWall(collector, poseStack, frame, time, act == 1, heat);
+		// with Reduced motion the wall, its ribbons and its folds hold still
+		float flow = MotionSettings.reduced() ? 0.0F : time;
+		drawWall(collector, poseStack, frame, flow, act == 1, heat);
 		if (act == 1) {
 			float u = (t - ACT_WORLD) / (ACT_BACK - ACT_WORLD);
 			drawWorld(collector, poseStack, frame, time, u);
 		} else {
 			float u = shot == UltimateFilm.WORMHOLE ? t : act == 0 ? t / ACT_WORLD * 0.5F : 0.5F + (t - ACT_BACK) / (ACT_LIVE - ACT_BACK) * 0.5F;
-			drawRibbons(collector, poseStack, frame, time, heat);
+			drawRibbons(collector, poseStack, frame, flow, heat);
 			if (shot == UltimateFilm.WORMHOLE) {
 				drawPassage(collector, poseStack, frame, t, heat);
 				drawWindow(collector, poseStack, run, frame, time, t, ChronoWindow.through(partial), heat);
@@ -274,7 +287,7 @@ public final class ChronoWormholeArt {
 		double window = ChronoWindow.along(t);
 		float side = ChronoWindow.side();
 		float clear = ChronoWindow.open(t);
-		float travel = t * (0.6F + 0.4F * t) * 110;
+		float travel = MotionSettings.reduced() ? 0.0F : t * (0.6F + 0.4F * t) * 110;
 		collector.submitCustomGeometry(stack, RenderTypes.beaconBeam(BeaconRenderer.BEAM_LOCATION, true), (pose, buffer) -> {
 			for (int i = 0; i < folds; i++) {
 				float z = Mth.positiveModulo(i * 48.0F / folds - travel, 48.0F);

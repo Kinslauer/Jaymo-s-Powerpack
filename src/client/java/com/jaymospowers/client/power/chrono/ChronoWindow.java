@@ -1,8 +1,10 @@
 package com.jaymospowers.client.power.chrono;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FilmPrefs;
 import com.jaymospowers.client.HandsOff;
 import com.jaymospowers.client.LowEndMode;
+import com.jaymospowers.client.MotionSettings;
 import com.jaymospowers.client.UltimateCinematic;
 import com.jaymospowers.power.chrono.ChronoGlimpse;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -18,12 +20,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * The window in the tunnel's wall: where it is along the wall, the picture in it ({@link ChronoGlimpse}, painted once off the
  * game's thread), and the runner's steering. Lean at it with the strafe keys once it's near and you go through at once;
- * otherwise the tunnel swings you into it as the film ends. {@link ChronoWormholeArt} draws it.
+ * otherwise the tunnel swings you into it as the film ends. Only the trip's leader steers: those who follow land when they do. {@link ChronoWormholeArt} draws it.
  */
 final class ChronoWindow {
 	/** The shares of the film at which it shows in the distance and draws level, and how far along the tunnel it is then (blocks). */
 	private static final float SEEN = 0.2F, LEVEL = 0.875F;
 	private static final double FAR = 60.0, NEAR = 7.0;
+	/** Where it stays with Reduced motion on, opening there instead of rushing up (blocks). */
+	private static final double STILL = 14.0;
 	/** Near enough to steer into (blocks), how far you must lean at it (of 1), and how quickly a lean builds (a tick). */
 	private static final double REACH = 34.0;
 	private static final float LEAN = 0.6F, LEAN_EASE = 0.28F;
@@ -34,21 +38,19 @@ final class ChronoWindow {
 	private static int trips;
 	private static float side = 1.0F, lean, leanO;
 	private static int length, through = -1;
-	private static boolean running;
+	private static boolean running, leads, told;
 
 	private ChronoWindow() {
 	}
 
-	/** A trip's film starts, {@code ticks} long. */
-	static void begin(Minecraft minecraft, int ticks) {
+	/** A trip's film starts, {@code ticks} long; {@code leading}: it's yours to steer. */
+	static void begin(Minecraft minecraft, int ticks, boolean leading) {
 		end();
 		running = true;
+		leads = leading;
+		told = false;
 		length = ticks;
 		side = minecraft.player != null && minecraft.player.getRandom().nextBoolean() ? 1.0F : -1.0F;
-		if (minecraft.player != null) {
-			minecraft.player.sendOverlayMessage(Component.translatable("message.jaymospowers.chrono.window",
-				(side > 0 ? minecraft.options.keyRight : minecraft.options.keyLeft).getTranslatedKeyMessage()));
-		}
 	}
 
 	/** The film is over: the picture goes. */
@@ -92,8 +94,14 @@ final class ChronoWindow {
 		if (!running) {
 			return;
 		}
+		if (leads && !told && minecraft.player != null) {
+			// said here, not as it begins: with films off a trip begins and ends at once, with nothing to steer
+			told = true;
+			minecraft.player.sendOverlayMessage(Component.translatable("message.jaymospowers.chrono.window",
+				(side > 0 ? minecraft.options.keyRight : minecraft.options.keyLeft).getTranslatedKeyMessage()));
+		}
 		leanO = lean;
-		float want = (HandsOff.raw(minecraft.options.keyRight) ? 1.0F : 0.0F) - (HandsOff.raw(minecraft.options.keyLeft) ? 1.0F : 0.0F);
+		float want = !leads ? 0.0F : (HandsOff.raw(minecraft.options.keyRight) ? 1.0F : 0.0F) - (HandsOff.raw(minecraft.options.keyLeft) ? 1.0F : 0.0F);
 		lean += (want - lean) * LEAN_EASE;
 		if (through >= 0) {
 			if (++through >= THROUGH) {
@@ -109,6 +117,9 @@ final class ChronoWindow {
 
 	/** Where the window is along the tunnel (blocks ahead of the camera), {@code t} through the film. */
 	static double along(float t) {
+		if (MotionSettings.reduced()) {
+			return STILL;
+		}
 		// up fast out of the distance, then slower as it draws level, so there's time to see in and to lean at it
 		double left = 1.0 - Mth.clamp((t - SEEN) / (LEVEL - SEEN), 0.0F, 1.0F);
 		return NEAR + (FAR - NEAR) * left * left;
@@ -119,14 +130,14 @@ final class ChronoWindow {
 		return Mth.clamp((t - SEEN) / 0.06F, 0.0F, 1.0F);
 	}
 
-	/** How far through it the runner is (0-1). */
+	/** How far through it the runner is (0-1); with Reduced motion on, a cut from the tunnel to the view. */
 	static float through(float partial) {
-		return through < 0 ? 0.0F : Mth.clamp((through + partial) / THROUGH, 0.0F, 1.0F);
+		return through < 0 ? 0.0F : FilmPrefs.cut(Mth.clamp((through + partial) / THROUGH, 0.0F, 1.0F));
 	}
 
-	/** How far the runner leans (-1 left to 1 right). */
+	/** How far the tunnel leans with the runner (-1 left to 1 right; not at all with Reduced motion on). */
 	static float lean(float partial) {
-		return Mth.lerp(partial, leanO, lean);
+		return MotionSettings.reduced() ? 0.0F : Mth.lerp(partial, leanO, lean);
 	}
 
 	/** Which wall it's in: 1 the right, -1 the left. */

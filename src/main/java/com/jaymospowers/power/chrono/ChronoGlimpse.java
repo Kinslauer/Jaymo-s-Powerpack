@@ -2,6 +2,11 @@ package com.jaymospowers.power.chrono;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Loaded;
+import com.jaymospowers.core.UltimateFilm;
+import com.jaymospowers.power.chrono.future.Future;
+import com.jaymospowers.power.chrono.future.FutureRuins;
+import com.jaymospowers.power.zfighter.wroth.Wroth;
+import com.jaymospowers.power.zfighter.wroth.WrothLand;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -23,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What a runner sees through the window in the wormhole's wall: the land where they are about to come out. The tunnel's film
  * starts at once ({@link Bound} tells it which trip it is, for its colours) while that land's chunks load in the background,
- * never waited on; once they're in, their heights and map colours go to the client ({@link View}), which paints the picture.
+ * never waited on; once they're in (and burnt or ruined, where the land is), their heights and map colours go to the client ({@link View}), which paints the picture.
  * The same chunks are the ones the runner lands in, so they are already there on arrival.
  */
 public final class ChronoGlimpse {
@@ -37,18 +42,34 @@ public final class ChronoGlimpse {
 	/** A roof this far over the feet (blocks) makes the landing an inside one. */
 	private static final int HEADROOM = 4;
 	private static final int DARK = 0x07070C;
+	/** How often land still burning or falling to ruin is looked at again (ticks). */
+	private static final int LOOK_AGAIN = 2;
 
 	private ChronoGlimpse() {
 	}
 
-	/** Server to client: the film about to play is a trip of this {@code kind} ({@code ChronoWormhole.FATE_*}). */
-	public record Bound(int kind) implements CustomPacketPayload {
+	/** Server to client: the film about to play is a trip of this {@code kind} ({@code ChronoWormhole.FATE_*}), which this player {@code leads} or only follows. */
+	public record Bound(int kind, boolean leads) implements CustomPacketPayload {
 		public static final Type<Bound> TYPE = new Type<>(JaymosPowers.id("chrono_wormhole_bound"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Bound> CODEC =
-			CustomPacketPayload.codec((p, buf) -> buf.writeVarInt(p.kind), buf -> new Bound(buf.readVarInt()));
+			CustomPacketPayload.codec((p, buf) -> {
+				buf.writeVarInt(p.kind);
+				buf.writeBoolean(p.leads);
+			}, buf -> new Bound(buf.readVarInt(), buf.readBoolean()));
 
 		@Override
 		public Type<Bound> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: the trip is over, so its film is too (the leader went through the window early). */
+	public record Landed() implements CustomPacketPayload {
+		public static final Type<Landed> TYPE = new Type<>(JaymosPowers.id("chrono_wormhole_landed"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Landed> CODEC = StreamCodec.unit(new Landed());
+
+		@Override
+		public Type<Landed> type() {
 			return TYPE;
 		}
 	}
@@ -97,12 +118,20 @@ public final class ChronoGlimpse {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Bound.TYPE, Bound.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(View.TYPE, View.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
 	}
 
-	/** Tells {@code player}'s film which trip it is. Send it just before the film. */
-	static void bound(ServerPlayer player, int kind) {
+	/** Tells {@code player}'s film which trip it is, and whether it's theirs to steer. Send it just before the film. */
+	static void bound(ServerPlayer player, int kind, boolean leads) {
 		if (ServerPlayNetworking.canSend(player, Bound.TYPE)) {
-			ServerPlayNetworking.send(player, new Bound(kind));
+			ServerPlayNetworking.send(player, new Bound(kind, leads));
+		}
+	}
+
+	/** Ends {@code player}'s tunnel, if it still plays: their trip is over. */
+	static void landed(ServerPlayer player) {
+		if (ServerPlayNetworking.canSend(player, Landed.TYPE)) {
+			ServerPlayNetworking.send(player, new Landed());
 		}
 	}
 
@@ -112,18 +141,43 @@ public final class ChronoGlimpse {
 			return;
 		}
 		BlockPos spot = BlockPos.containing(at);
-		to.getChunkSource().addTicketAndLoadWithRadius(KEEP, ChunkPos.containing(spot), CHUNKS).thenRunAsync(() -> {
-			int half = SIZE / 2;
-			if (player.hasDisconnected() || !ChronoWormhole.inTrip(player)
-				|| !Loaded.made(to, spot.getX() - half, spot.getZ() - half, spot.getX() + half - 1, spot.getZ() + half - 1)) {
-				return;
-			}
-			BlockPos feet = ground ? to.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot) : spot;
-			ServerPlayNetworking.send(player, read(to, feet, yaw));
-		}, to.getServer()).exceptionally(e -> {
+		to.getChunkSource().addTicketAndLoadWithRadius(KEEP, ChunkPos.containing(spot), CHUNKS).thenRunAsync(() -> look(player, to, spot, ground, yaw), to.getServer()).exceptionally(e -> {
 			JaymosPowers.LOGGER.warn("The wormhole's window couldn't show where it leads", e);
 			return null;
 		});
+	}
+
+	/** Sends the land round {@code spot} once it's as they will find it, unless their trip ends first. */
+	private static void look(ServerPlayer player, ServerLevel to, BlockPos spot, boolean ground, float yaw) {
+		int half = SIZE / 2;
+		if (player.hasDisconnected() || !ChronoWormhole.inTrip(player)
+			|| !Loaded.made(to, spot.getX() - half, spot.getZ() - half, spot.getX() + half - 1, spot.getZ() + half - 1)) {
+			return;
+		}
+		if (changing(to, spot)) {
+			UltimateFilm.later(player, LOOK_AGAIN, p -> look(p, to, spot, ground, yaw));
+			return;
+		}
+		BlockPos feet = ground ? to.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot) : spot;
+		ServerPlayNetworking.send(player, read(to, feet, yaw));
+	}
+
+	/** Whether any of the land round {@code spot} is still to burn (the Wroth) or fall to ruin (the future): both start as they were before, a few chunks a tick. */
+	private static boolean changing(ServerLevel level, BlockPos spot) {
+		boolean wroth = level.dimension() == Wroth.LEVEL;
+		if (!wroth && level.dimension() != Future.FUTURE) {
+			return false;
+		}
+		ChunkPos middle = ChunkPos.containing(spot);
+		for (int x = middle.x() - CHUNKS; x <= middle.x() + CHUNKS; x++) {
+			for (int z = middle.z() - CHUNKS; z <= middle.z() + CHUNKS; z++) {
+				ChunkPos pos = new ChunkPos(x, z);
+				if (wroth ? WrothLand.waiting(pos) : FutureRuins.waiting(pos)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** The land round {@code feet}, whose chunks are loaded. */

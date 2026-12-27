@@ -54,7 +54,8 @@ public final class ChronoWormholeClient {
 				HOLES.put(payload.owner(), new Hole(payload.at(), payload.dir(), level.getGameTime(), level.getGameTime() + payload.life(), payload.kind()));
 			}
 		}));
-		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.Bound.TYPE, (payload, context) -> ChronoWormholeArt.bound(payload.kind()));
+		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.Bound.TYPE, (payload, context) -> ChronoWormholeArt.bound(payload.kind(), payload.leads()));
+		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.Landed.TYPE, (payload, context) -> ChronoWormholeArt.landed());
 		ClientPlayNetworking.registerGlobalReceiver(ChronoGlimpse.View.TYPE, (payload, context) -> ChronoWindow.show(payload));
 		LevelRenderEvents.COLLECT_SUBMITS.register(ChronoWormholeClient::render);
 		ClientTickEvents.END_CLIENT_TICK.register(ChronoWormholeClient::tick);
