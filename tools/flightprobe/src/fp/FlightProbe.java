@@ -124,9 +124,17 @@ public final class FlightProbe implements ModInitializer {
 	void before(MinecraftServer server) {
 		if (player == null) return;
 		Leg l = legs.get(leg);
-		if (t > 0) px += l.dx * l.speed;
+		if (t > 0) px += l.dx * pace(server.overworld(), l);
 		place(server.overworld());
 	}
+	/** The speed the pack's own client flies at (TerrainAhead): slowed to reach unready ground no sooner than in a second, never under fp.min. */
+	double pace(ServerLevel level, Leg l) {
+		double min = Double.parseDouble(System.getProperty("fp.min", "-1")); if (min < 0) return l.speed;
+		double reach = Math.min(l.speed * 20, (level.getServer().getPlayerList().getViewDistance() - 1) * 16.0), ready = reach;
+		for (double d = 0; d <= reach; d += 8) if (level.getChunkSource().getChunkNow((int) Math.floor(px + l.dx * d) >> 4, (int) Math.floor(pz) >> 4) == null) { ready = d; break; }
+		double v = Math.min(l.speed, Math.max(min, ready <= 8 && min == 0 ? 0 : ready / 20)); flown += v; return v;
+	}
+	double flown;
 	void after(MinecraftServer server) throws Throwable {
 		if (++up < 100) return; if (up == 100) { join(server); return; }
 		if (System.getProperty("fp.commands") != null) { workTimes.add(System.nanoTime() - tickStart); if (preTicks >= 0) pregen(server); return; }
@@ -198,7 +206,7 @@ public final class FlightProbe implements ModInitializer {
 	void end(MinecraftServer server, Leg l) {
 		sampling = false;
 		double wall = (System.nanoTime() - wall0) / 1e9;
-		say("=== " + l.name + ": " + l.speed * 20 + " blocks/s wanted, " + l.ticks + " ticks in " + String.format("%.1f s (%.1f tps)", wall, l.ticks / wall));
+		say("=== " + l.name + ": " + l.speed * 20 + " blocks/s wanted, " + l.ticks + " ticks in " + String.format("%.1f s (%.1f tps)", wall, l.ticks / wall) + (flown > 0 ? String.format(", flew %.0f blocks = %.1f a second", flown, flown / wall) : "")); flown = 0;
 		long[] w = workTimes.stream().mapToLong(x -> x).sorted().toArray(), iv = ticks.stream().mapToLong(x -> x[1]).sorted().toArray();
 		say("  work a tick ms: mean " + ms(Arrays.stream(w).average().orElse(0)) + " p50 " + ms(q(w, .5)) + " p90 " + ms(q(w, .9)) + " p99 " + ms(q(w, .99)) + " max " + ms(q(w, 1)));
 		say("  tick to tick ms: mean " + ms(Arrays.stream(iv).average().orElse(0)) + " p50 " + ms(q(iv, .5)) + " p90 " + ms(q(iv, .9)) + " p99 " + ms(q(iv, .99)) + " max " + ms(q(iv, 1)) + "; over 60 ms: " + over(iv, 60) + ", over 100: " + over(iv, 100) + ", over 250: " + over(iv, 250) + ", over 1000: " + over(iv, 1000));
@@ -250,7 +258,7 @@ public final class FlightProbe implements ModInitializer {
 			if (++n % 12 == 0) for (var e : Thread.getAllStackTraces().entrySet()) {
 				Thread th = e.getKey(); if (th == main || th.getState() != Thread.State.RUNNABLE || th == Thread.currentThread()) continue;
 				String g = group(th.getName()); StackTraceElement[] s = e.getValue(); if (s.length < 3) continue;
-				if (!(g.toLowerCase().contains("c2me") || g.contains("Worker") || g.contains("orld") || g.contains("IO") || g.contains("hunk"))) continue;
+				String tn = th.getName().toLowerCase(); if (tn.contains("netty") || !(tn.contains("c2me") || tn.contains("overworld") || tn.contains("moogs") || tn.contains("dynamicwaters") || tn.contains("country"))) continue;
 				samples.add(new Object[] {now, null, g + ";" + fold(s, 400)});
 			}
 		}
