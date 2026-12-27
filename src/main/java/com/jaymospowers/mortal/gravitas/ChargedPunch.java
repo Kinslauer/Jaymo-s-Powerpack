@@ -91,6 +91,8 @@ public final class ChargedPunch {
 	/** One blow at least this hard knocks the arm loose (half hearts, after armour). */
 	static final float BREAKS = 6.0F;
 	static final double PACE = -0.5;
+	/** Fully practised the arm goes back this much faster: a third off every wait of it. */
+	static final float PRACTISED = 1.5F;
 	/** The Seacarver: how far up the arm the gold must be, the ticks at which the feet lock and it's ready, and its wait after. */
 	static final int ARM = 3, LOCKS = 40, CARVES = 72, CARVE_WAIT = 200;
 	/** Its harm to everyone in the trench: 30 hearts at full strength. */
@@ -110,10 +112,17 @@ public final class ChargedPunch {
 	/**
 	 * One punch as everyone sees it: when the arm went back, which way ({@code before}: the way it was held until {@code turned}),
 	 * when it was let go (-1: not yet) and how far it was drawn then (0 half, 1 full, 2 the Seacarver).
+	 * {@code pace}: how fast it is drawn back (1; {@link #PRACTISED} once fully practised).
 	 */
-	public record Wind(long start, int take, int before, long turned, long let, int stage) {
+	public record Wind(long start, int take, int before, long turned, long let, int stage, float pace) {
 		static final StreamCodec<ByteBuf, Wind> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Wind::start, ByteBufCodecs.VAR_INT, Wind::take,
-			ByteBufCodecs.VAR_INT, Wind::before, ByteBufCodecs.VAR_LONG, Wind::turned, ByteBufCodecs.VAR_LONG, Wind::let, ByteBufCodecs.VAR_INT, Wind::stage, Wind::new);
+			ByteBufCodecs.VAR_INT, Wind::before, ByteBufCodecs.VAR_LONG, Wind::turned, ByteBufCodecs.VAR_LONG, Wind::let, ByteBufCodecs.VAR_INT, Wind::stage,
+			ByteBufCodecs.FLOAT, Wind::pace, Wind::new);
+
+		/** How far it is drawn at {@code now}, in the ticks an unpractised arm takes. */
+		int drawn(long now) {
+			return (int)((now - this.start) * this.pace + 0.001F);
+		}
 	}
 
 	/** The punch {@code entity} has drawn back or just thrown (not saved; everyone sees it). */
@@ -191,7 +200,7 @@ public final class ChargedPunch {
 	/** How long {@code user}'s arm has been drawn back (ticks), or -1. */
 	static long drawn(LivingEntity user) {
 		Wind wind = winding(user) ? user.getAttached(WIND) : null;
-		return wind == null ? -1L : user.level().getGameTime() - wind.start();
+		return wind == null ? -1L : wind.drawn(user.level().getGameTime());
 	}
 
 	/** {@code user} draws the arm back; false if they can't now, or the last one isn't over. */
@@ -209,7 +218,7 @@ public final class ChargedPunch {
 		LIVE.put(user, live);
 		long now = level.getGameTime();
 		int take = take(user);
-		user.setAttached(WIND, new Wind(now, take, take, now, -1L, 0));
+		user.setAttached(WIND, new Wind(now, take, take, now, -1L, 0, GravitasKit.perfected(user, GravitasMove.SONIC_PUNCH) ? PRACTISED : 1.0F));
 		return true;
 	}
 
@@ -220,7 +229,7 @@ public final class ChargedPunch {
 		if (live == null || live.let >= 0 || wind == null) {
 			return false;
 		}
-		long now = level.getGameTime(), drawn = now - wind.start();
+		long now = level.getGameTime(), drawn = wind.drawn(now);
 		if (drawn < TAP) {
 			stop(user);
 			return false;
@@ -229,7 +238,7 @@ public final class ChargedPunch {
 		live.stage = drawn >= CARVES && carver(user) ? 2 : drawn >= FULL ? 1 : 0;
 		live.take = take(user);
 		slow(user, 0.0);
-		user.setAttached(WIND, new Wind(wind.start(), live.take, live.take == wind.take() ? wind.before() : wind.take(), live.take == wind.take() ? wind.turned() : now, now, live.stage));
+		user.setAttached(WIND, new Wind(wind.start(), live.take, live.take == wind.take() ? wind.before() : wind.take(), live.take == wind.take() ? wind.turned() : now, now, live.stage, wind.pace()));
 		GravitasActs.spent(user, GravitasMove.SONIC_PUNCH, live.stage == 2 ? CARVE_WAIT : GravitasMove.SONIC_PUNCH.wait);
 		live.way = way(user, live.take);
 		if (live.take == COIL && user.onGround()) {
@@ -341,13 +350,13 @@ public final class ChargedPunch {
 			stop(user);
 			return;
 		}
-		long now = level.getGameTime(), drawn = now - wind.start();
+		long now = level.getGameTime(), drawn = wind.drawn(now), was = wind.drawn(now - 1L);
 		if (user instanceof Mob && drawn > live.until + NPC_PATIENCE + 20) {
 			// (whoever it was meant for is gone)
 			stop(user);
 			return;
 		}
-		if (drawn == TAP) {
+		if (drawn >= TAP && was < TAP) {
 			slow(user, PACE);
 			sound(level, user.getEyePosition(), SoundEvents.BREEZE_INHALE, user instanceof Mob ? 1.0F : 0.5F, 0.7F);
 			if (user instanceof Mob) {
@@ -357,9 +366,9 @@ public final class ChargedPunch {
 		}
 		int take = take(user);
 		if (take != wind.take()) {
-			user.setAttached(WIND, new Wind(wind.start(), take, wind.take(), now, -1L, 0));
+			user.setAttached(WIND, new Wind(wind.start(), take, wind.take(), now, -1L, 0, wind.pace()));
 		}
-		if (drawn == FULL) {
+		if (drawn >= FULL && was < FULL) {
 			AttackTells.yellow(level, fist(user, take), 8);
 			AirFx.ring(level, fist(user, take), user.getLookAngle(), 0.8F);
 			Shakes.around(level, user.position(), 5.0, 0.15F);
@@ -368,12 +377,12 @@ public final class ChargedPunch {
 			level.sendParticles(MagicFx.mote(VIOLET, 0.8F), at.x, at.y, at.z, 2, 0.12, 0.12, 0.12, 0.01);
 		}
 		if (drawn >= LOCKS && carver(user) && (user instanceof Player || live.until > FULL)) {
-			gather(level, user, live, (int)drawn);
+			gather(level, user, live, (int)drawn, drawn >= CARVES && was < CARVES);
 		}
 	}
 
 	/** On past full, toward the Seacarver: the feet lock, and the air drags whoever is ahead in toward the fist. */
-	private static void gather(ServerLevel level, LivingEntity user, Live live, int drawn) {
+	private static void gather(ServerLevel level, LivingEntity user, Live live, int drawn, boolean ready) {
 		if (!live.locked) {
 			live.locked = true;
 			slow(user, -1.0);
@@ -404,7 +413,7 @@ public final class ChargedPunch {
 			sound(level, user.position(), SoundEvents.BREEZE_INHALE, 0.8F, 0.5F + 0.3F * grown);
 			Shakes.around(level, user.position(), 12.0, 0.15F + 0.35F * grown);
 		}
-		if (drawn == CARVES) {
+		if (ready) {
 			AttackTells.yellow(level, fist(user, take(user)), 10);
 			AirFx.shockwave(level, user.position(), 4.0F);
 			sound(level, user.position(), SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.9F);

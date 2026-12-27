@@ -37,6 +37,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +49,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -368,6 +370,32 @@ public final class Solmeri {
 		base(mob, Attributes.ARMOR, ARMOR[standing]);
 		base(mob, Attributes.KNOCKBACK_RESISTANCE, STANDS_FIRM[standing]);
 		mob.setHealth(mob.getMaxHealth());
+	}
+
+	/** Each step harder ({@link #harden}): this much more health and harm (shares), and armour. */
+	private static final double MORE_HEALTH = 0.08, MORE_HARM = 0.06, MORE_ARMOUR = 0.5;
+	private static final Identifier HARDER = JaymosPowers.id("solmeri_harder");
+
+	/** {@code mob} has trained {@code steps} for this: hardier and harder-hitting than others of their standing, and whole. */
+	static void harden(LivingEntity mob, float steps) {
+		more(mob, Attributes.MAX_HEALTH, steps * MORE_HEALTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		more(mob, Attributes.ATTACK_DAMAGE, steps * MORE_HARM, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		more(mob, Attributes.ARMOR, steps * MORE_ARMOUR, AttributeModifier.Operation.ADD_VALUE);
+		mob.setHealth(mob.getMaxHealth());
+	}
+
+	private static void more(LivingEntity mob, Holder<Attribute> attribute, double by, AttributeModifier.Operation how) {
+		AttributeInstance instance = mob.getAttribute(attribute);
+		if (instance != null) {
+			instance.addOrReplacePermanentModifier(new AttributeModifier(HARDER, by, how));
+		}
+	}
+
+	/** How much harder {@code mob}'s moves are for it: 1 for everyone who hasn't ({@link #harden}). */
+	public static float harder(LivingEntity mob) {
+		AttributeInstance harm = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+		AttributeModifier more = harm == null ? null : harm.getModifier(HARDER);
+		return more == null ? 1.0F : 1.0F + (float)more.amount();
 	}
 
 	private static void base(PathfinderMob mob, Holder<Attribute> attribute, double value) {
