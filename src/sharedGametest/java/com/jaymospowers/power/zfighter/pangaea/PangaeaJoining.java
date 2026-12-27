@@ -88,7 +88,7 @@ public final class PangaeaJoining {
 				}
 				case 3 -> {
 					if (level.getChunkSource().getChunkNow(wild.getX() >> 4, wild.getZ() >> 4) == null) {
-						PangaeaSwitch.undo();
+						PangaeaSwitch.undo(false);
 						step[0]++;
 					}
 				}
