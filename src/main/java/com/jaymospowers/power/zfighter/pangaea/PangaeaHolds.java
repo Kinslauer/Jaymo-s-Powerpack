@@ -71,7 +71,9 @@ public final class PangaeaHolds {
 	private static final double RAID_FROM = 58.0;
 	/** How far off a lord sends a band from (pieces). */
 	private static final double RAID_REACH = PangaeaPlan.CELL * 2.6;
-	/** The Wroth stop to look at you this often (ticks) and for this long, and turn after so long near them (ticks, told once each five). */
+	/** Before a player's id in a hold's standing: everything they've ever done for it, paid for or not. */
+	static final String EVER = "ever|";
+	/** The Wroth stop to look at you this often (ticks) and for this long, and turn after so long near them (ticks). */
 	private static final int STARES_EVERY = 620, STARES = 70, TURNS_LEAST = 1800, TURNS_MORE = 3000;
 
 	/** One thing that stands in a hold: what, and its middle. */
@@ -139,6 +141,9 @@ public final class PangaeaHolds {
 		Hold stands(UUID player, int more) {
 			Map<String, Integer> all = new HashMap<>(this.standing);
 			all.merge(player.toString(), more, Integer::sum);
+			if (more > 0) {
+				all.merge(EVER + player, more, Integer::sum);
+			}
 			return new Hold(this.world, this.cellX, this.cellZ, this.at, this.lord, this.female, this.look, this.dead, this.men, this.under, this.built, this.grew, Map.copyOf(all));
 		}
 	}
