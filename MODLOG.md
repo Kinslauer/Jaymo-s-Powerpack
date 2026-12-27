@@ -20498,3 +20498,10 @@ In first person, the copy of you that outruns the camera is as solid as you are,
   fainting, and the starts that begin on the ground still put you down.
 - Per tick nothing new: it's all asked when a blow or a blast lands.
 - Game tests: `FootingTests`, and `SolmeriTests.platesToTheShoulderKeepTheirFeet` in Kingdoms. Not played.
+
+## 0.39.63 (2026-12-27): falling worlds are remembered, and the Farwatch on breaking them (#4316)
+
+- How the last falling world ended, and who did it, is kept with the world, so Jaymo's Kingdoms' people can talk of it. Only somebody who did
+  a twentieth or more of the breaking, or broke its heart, counts as having broken it.
+- **Ask any of the Farwatch** "Push it back, or break it?". Fourteen answers.
+- `incursion.Aftermath`, `FarwatchTalk`. Built; not played.
