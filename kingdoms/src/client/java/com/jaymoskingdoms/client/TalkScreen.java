@@ -142,20 +142,10 @@ final class TalkScreen extends Screen {
 		return this.ask.options().size();
 	}
 
-	/**
-	 * (Andy's pick q1, 2026-12-25) Whether answer {@code spoke} turns them down: its words' key says refuse, decline, deny,
-	 * reject or spurn (or "never" as a whole word of it), as the tax collector's "Turn the collector away" does. Shown in red.
-	 */
-	private boolean refusal(int spoke) {
-		if (spoke < 0 || spoke >= this.ask.options().size()
-			|| !(this.ask.options().get(spoke).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc)) {
-			return false;
-		}
-		String key = tc.getKey().toLowerCase(java.util.Locale.ROOT);
-		return REFUSAL.matcher(key).find();
+	/** Which way answer {@code spoke} weighs, if it will be felt ({@link com.jaymoskingdoms.Weighs}). A plain refusal is a plain row. */
+	private int weighs(int spoke) {
+		return spoke < 0 || spoke >= this.ask.options().size() ? 0 : com.jaymoskingdoms.Weighs.of(this.ask.options().get(spoke));
 	}
-
-	private static final java.util.regex.Pattern REFUSAL = java.util.regex.Pattern.compile("(refuse|decline|deny|reject|spurn)|\\.never(\\.|$)");
 
 	/** The spokes shown now: the answers from {@link #from}, with More... to the rest when they don't all fit. */
 	private List<Integer> shown() {
@@ -436,8 +426,8 @@ final class TalkScreen extends Screen {
 		List<TalkList.Entry> entries = new ArrayList<>();
 		for (int spoke : now) {
 			boolean answer = spoke != MORE && spoke != again();
-			entries.add(new TalkList.Entry(labelOf(spoke).getString(), refusal(spoke) ? TreeWheel.NO : 0, spoke == MORE,
-				answer && !this.ask.enabled().get(spoke)));
+			entries.add(new TalkList.Entry(labelOf(spoke).getString(), 0, spoke == MORE,
+				answer && !this.ask.enabled().get(spoke), weighs(spoke)));
 		}
 		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
 		this.pointed = TalkList.draw(graphics, this.font, this.width, this.height, entries, Component.translatable("gui.jaymoskingdoms.talk.leave"),

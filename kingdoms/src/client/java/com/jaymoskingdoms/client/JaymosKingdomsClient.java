@@ -414,6 +414,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		KinshipClient.register();
 		WarriorFury.register();
 		BruteRageHud.register();
+		DeedWordsClient.register();
 		ComposureHud.register();
 		SparkCrystalHud.register();
 		OwnSpeechHud.register();

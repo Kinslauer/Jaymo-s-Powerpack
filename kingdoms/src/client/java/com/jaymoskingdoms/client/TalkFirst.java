@@ -212,9 +212,6 @@ public final class TalkFirst {
 	 * red, wherever they stand.
 	 */
 	public static int accent(String spoke) {
-		if (Replies.negative(spoke)) {
-			return TreeWheel.NO;
-		}
 		if (Replies.simpleReply(spoke)) {
 			return 0;
 		}
