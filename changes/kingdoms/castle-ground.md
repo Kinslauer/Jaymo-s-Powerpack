@@ -1,0 +1,3 @@
+# a new world's first castle no longer stops the server while its ground is looked for
+- Before a castle is raised beside a new capital's town, its ground is checked for buildings it would cut. A building can start up to 8 chunks outside the land that was loaded for this, and that chunk was read on the spot with everyone waiting: one tick of 5.9 seconds in a brand new world on a test server.
+- Those chunks are now asked for in the background and the capital is founded once they're there (`Loaded.startsRead`), for the story's first capital and for any Epic town you walk up to. Game test `StructureStartsTests`. Reason only. Built; not played.

@@ -527,6 +527,11 @@ public final class StoryGround {
 			job().giveUpAt = Math.max(job().giveUpAt, level.getGameTime() + EPIC_GIVE_UP_TICKS);
 			return waitOn("the wider land round its bell is still loading");
 		}
+		if (!Loaded.startsRead(level, b, CITADEL_RADIUS)) {
+			// (a castle's site mustn't cut a building, and one that starts outside that land was read on the spot: 5.9 s of a new world;
+			// the time to give up runs on from the land's last look, so this can't hold a start back for good)
+			return waitOn("the buildings at the edge of that land are still being read");
+		}
 		if (KingdomEvents.foundIn(level, b, found.start()) == null) {
 			// no lone castle beside it: another Epic town is looked for instead (citadelWhenLoaded)
 			JaymosKingdoms.LOGGER.info("The capital's village at {} has no building fit for a king; looking for another Epic town", b);

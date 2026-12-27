@@ -2,12 +2,14 @@ package com.jaymoskingdoms;
 
 import java.util.Map;
 import java.util.function.Predicate;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -76,6 +78,39 @@ public final class Loaded {
 			}
 		}
 		return false;
+	}
+
+	/** Holds a structure's first chunk loaded (made, not run) a little while: {@link #startsRead}. */
+	private static final TicketType START = new TicketType(300L, TicketType.FLAG_LOADING);
+
+	/**
+	 * The first chunk of every structure that reaches into the loaded land within {@code radius} chunks of {@code at} is
+	 * loaded, so that land's buildings can be read without a wait. Any that isn't is asked for, off the server thread: false,
+	 * and another try a little later finds it there. A structure starts up to 8 chunks from land it reaches into, so having
+	 * the land itself doesn't settle it.
+	 */
+	public static boolean startsRead(ServerLevel level, BlockPos at, int radius) {
+		ChunkPos centre = ChunkPos.containing(at);
+		LongSet missing = new LongOpenHashSet();
+		for (int dx = -radius; dx <= radius; dx++) {
+			for (int dz = -radius; dz <= radius; dz++) {
+				LevelChunk here = level.getChunkSource().getChunkNow(centre.x() + dx, centre.z() + dz);
+				if (here == null) {
+					continue;
+				}
+				for (LongSet starts : here.getAllReferences().values()) {
+					for (long ref : starts) {
+						if (level.getChunkSource().getChunkNow(ChunkPos.getX(ref), ChunkPos.getZ(ref)) == null) {
+							missing.add(ref);
+						}
+					}
+				}
+			}
+		}
+		for (long ref : missing) {
+			level.getChunkSource().addTicketWithRadius(START, ChunkPos.unpack(ref), 0);
+		}
+		return missing.isEmpty();
 	}
 
 	/** {@link #made(LevelReader, int, int, int, int)} over the columns between {@code a} and {@code b} (heights unused). */
