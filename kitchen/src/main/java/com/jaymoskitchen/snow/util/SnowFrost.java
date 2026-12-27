@@ -1,6 +1,7 @@
 package com.jaymoskitchen.snow.util;
 
 import org.jspecify.annotations.Nullable;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.climate.BodyHeat;
 import com.jaymoskitchen.snow.SnowHooks;
 import java.util.ArrayList;
@@ -372,6 +373,8 @@ public final class SnowFrost {
             for (LivingEntity livingEntity : List.of(player)) {
                 boolean inPowder;
                 if (!livingEntity.isAlive() || SnowEngulf.isEngulfed(livingEntity) || !seen.add(livingEntity) || !SnowFrost.canAffect(livingEntity)) continue;
+                // someone brought over land still being made: reading it would stop the server until it is
+                if (!Loaded.made(world, livingEntity.blockPosition())) continue;
                 boolean bl = inPowder = world.getBlockState(livingEntity.blockPosition()).is(Blocks.POWDER_SNOW) || world.getBlockState(BlockPos.containing((double)livingEntity.getX(), (double)livingEntity.getEyeY(), (double)livingEntity.getZ())).is(Blocks.POWDER_SNOW);
                 if (!inPowder) continue;
                 Frost f = SnowFrost.get(livingEntity);
