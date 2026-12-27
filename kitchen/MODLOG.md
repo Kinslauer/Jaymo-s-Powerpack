@@ -5552,3 +5552,22 @@ Andy's pick: big schools show as dark patches moving under the water.
 - Every tick the snow looked for powder snow at each player's feet and head. Over land still being made that stopped the whole server until it was: 15% of the server's time on a test flight into new land. It now skips a player whose land isn't there yet (`SnowFrost.chillInPowderSnow`).
 - The game tries a stray cat or a pillager patrol a little way off from a player, on land it takes for loaded while it is still being made: another 5% of the same flight. They're now tried only on land that is made (`SpawnOnMadeLandMixin`).
 - Reason and Vanilla+. Built; not played.
+
+## 0.10.30 (2026-12-27): A grabbed mob stays in your hands (#4297)
+
+- **A mob grabbed while standing no longer vanishes.** Its limp body thought it had just moved all the way from the middle of the
+  world, and was thrown that far again a tick later (`ragdoll.MobRagdolls`).
+- **A teleport onto a body no longer flings it.** Someone teleported beside a limp body counted as running into it at the speed of
+  the whole jump. More than 8 blocks in a tick is no longer a kick (`ragdoll.LevelRagdollWorld`).
+- Built and game tests; not played.
+
+## 0.10.31 (2026-12-27): Corpses lie still: no more spinning, dancing or creeping bodies (#4298)
+
+- **A dead horse no longer turns round on the spot for ever**, and other bodies no longer shiver without end. The stop at a hip, a
+  shoulder or a neck pushed a limb along its rim as well as back, more the further it was swung, and that kept the whole body
+  moving (`ragdoll.physics.PhysicsWorld`).
+- **A body missing a limb no longer creeps along the ground.** The lost limb was still jointed on as a speck the physics couldn't
+  hold; now it's only carried along.
+- **Whatever is left is laid to rest.** A body that has gone nowhere for 5 seconds is slowed and put to sleep until something moves
+  it, which also spares the server from stepping it.
+- Checked in the ragdoll simulator (`tools/ragdoll_sim`, a new check drops 810 bodies) and game tests; not played.

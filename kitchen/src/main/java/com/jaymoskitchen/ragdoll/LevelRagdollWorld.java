@@ -23,6 +23,11 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	/** Something moving slower than this (blocks a tick) doesn't kick a body. */
 	private static final double MOVER_MIN_SPEED = 0.02;
 	/**
+	 * Something that went further than this in a tick (blocks) was put there (a teleport, a portal, just joining), it didn't
+	 * run into the body: kicking with that "speed" sent the body off across the world.
+	 */
+	private static final double MOVER_MOST_SPEED = 8.0;
+	/**
 	 * Andy (2026-12-01, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it
 	 * to loot it shoved it along a little every tick their feet were in it, so it crept off ahead of them. A walker kicks a
 	 * body only going faster than this across the ground (blocks a tick: a sprint is about 0.28, a walk 0.22) or coming
@@ -67,6 +72,10 @@ public final class LevelRagdollWorld implements RagdollWorld {
 
 	@Override
 	public void solids(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+		if (!(minX > -RagdollBody.WORLD_END && maxX < RagdollBody.WORLD_END && minZ > -RagdollBody.WORLD_END && maxZ < RagdollBody.WORLD_END)) {
+			// past the end of the world (see RagdollBody#sane): nothing there, and counting blocks up to it would never end
+			return;
+		}
 		int x0 = (int) Math.floor(minX), y0 = (int) Math.floor(minY), z0 = (int) Math.floor(minZ);
 		int x1 = (int) Math.floor(maxX), y1 = (int) Math.floor(maxY), z1 = (int) Math.floor(maxZ);
 		long volume = (long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
@@ -387,7 +396,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
 		for (Entity entity : level.getEntities(self, area, LevelRagdollWorld::moves)) {
 			double vx = entity.getX() - entity.xo, vy = entity.getY() - entity.yo, vz = entity.getZ() - entity.zo;
-			if (vx * vx + vy * vy + vz * vz < MOVER_MIN_SPEED * MOVER_MIN_SPEED || stepsOver(entity, vx, vy, vz)) {
+			double speed = vx * vx + vy * vy + vz * vz;
+			if (speed < MOVER_MIN_SPEED * MOVER_MIN_SPEED || speed > MOVER_MOST_SPEED * MOVER_MOST_SPEED
+				|| stepsOver(entity, vx, vy, vz)) {
 				continue;
 			}
 			AABB box = entity.getBoundingBox();

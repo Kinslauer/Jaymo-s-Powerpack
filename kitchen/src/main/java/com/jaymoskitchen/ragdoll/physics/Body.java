@@ -18,6 +18,12 @@ public final class Body {
 	/** Inverse inertia about the body's own axes. */
 	public double invIx = 1.0, invIy = 1.0, invIz = 1.0;
 	/** Coulomb friction coefficient; a contact uses the geometric mean of the two sides. */
+	/**
+	 * Jaymo's Kitchen: a part the body has lost. It touches nothing, weighs on nothing and is only carried along with the
+	 * part it hung from. Left jointed on as a speck, it was too light beside the body for the solver, which crept the whole
+	 * body along the ground.
+	 */
+	public boolean gone;
 	public double friction = 0.8;
 	public double restitution;
 	/** Air drag, per second. */

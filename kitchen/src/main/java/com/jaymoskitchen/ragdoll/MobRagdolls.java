@@ -83,11 +83,14 @@ public final class MobRagdolls {
 		final LevelRagdollWorld world;
 		int ticks, still, sinceSent;
 		boolean wasAsleep, gripped;
-		Vec3 wrotePos = Vec3.ZERO, wroteVel = Vec3.ZERO;
+		/** Where the mob was last put, to tell when something else moved it: where it stands to begin with, never the world's middle. */
+		Vec3 wrotePos;
+		Vec3 wroteVel = Vec3.ZERO;
 
 		Limp(Mob mob, RagdollBody body) {
 			this.body = body;
 			this.world = new LevelRagdollWorld(mob.level(), mob);
+			this.wrotePos = mob.position();
 		}
 	}
 

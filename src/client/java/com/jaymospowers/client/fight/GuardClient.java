@@ -123,7 +123,9 @@ public final class GuardClient {
 		now++;
 		InteractionHand sh = shield(client);
 		Style style = sh == null ? style(client) : null;
-		boolean want = (sh != null || style != null) && GuardKeyClient.down();
+		// (hands on somebody hold nothing up)
+		boolean want = (sh != null || style != null) && GuardKeyClient.down() && !com.jaymospowers.fight.Seize.grappling(client.player)
+			&& !client.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD);
 		boolean wantShield = want && sh != null;
 		if (want == held && wantShield == shielding && (!wantShield || sh == shieldHand)
 			&& (!held || (wantShield ? Shields.fits(stance) : style != null && stance.fits(style)))) {

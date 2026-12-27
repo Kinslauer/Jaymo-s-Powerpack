@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Eight slots</b> ({@link #SLOTS}): R, G, V and B, and Sneak with each. Which move sits in which is set on the Gravitas
  * page of the powers screen ({@link SetSlot}, and {@link DefaultSlots} puts them all back); a move just learned goes into the first
  * empty one.</li>
- * <li><b>Learned as you go</b>, the way a power's abilities come (Andy: "like powers do now"): Sonic Punch from the start, then
+ * <li><b>Learned as you go</b>, the way a power's abilities come (Andy: "like powers do now"): Sonic Punch and Grab and Carry from the start, then
  * one more each time enough has been earned ({@link #LEARN_AT}), from time with the blood and from using the moves you have, at
  * the pace {@code core.Mastery} keeps. Only a move the gold has climbed far enough up the arm for can be learned
  * ({@link GravitasMove#reach}); what is earned before then waits.</li>
@@ -67,8 +67,8 @@ import org.jspecify.annotations.Nullable;
 public final class GravitasKit {
 	/** The slots: R, G, V, B, then Sneak with each. */
 	public static final int SLOTS = 8;
-	/** Points earned for having the {@code i}th move (in climb order); Sonic Punch is had at once. */
-	public static final int[] LEARN_AT = {0, 60, 150, 270, 420, 600, 810, 1050};
+	/** Points earned for having the {@code i}th move (in climb order); Sonic Punch and Grab and Carry are had at once. */
+	public static final int[] LEARN_AT = {0, 0, 60, 270, 420, 600, 810, 1050};
 	/** One point a minute of play with the blood; each lets this many practice points through, at most this many banked. */
 	static final int TICKS_PER_POINT = 1200, PRACTICE_PER_POINT = 2, PRACTICE_BANK = 6;
 	/** A move used counts as practice at most once in this many ticks. */
@@ -78,6 +78,10 @@ public final class GravitasKit {
 	static final int SKILL_SPACING = 200;
 	/** A move's least strength, new. */
 	public static final float LEAST = 0.1F;
+	/** The moves known from the start. */
+	private static final GravitasMove[] BORN = {GravitasMove.SONIC_PUNCH, GravitasMove.GRAB};
+	/** Grab and Carry's strength in the hands of one without the blood, who never grows in it. */
+	static final float PLAIN_GRAB = 0.25F;
 	/** A lodestone's moves that start on Sneak with R, G, V and B. */
 	private static final LodeMove[] LODE_FIRST = {LodeMove.PULL, LodeMove.REPEL, LodeMove.LIFT, LodeMove.FIELD};
 	/** Kingdoms' early weakness of the Warrior-born and the Solmeri, on attack damage. */
@@ -331,13 +335,7 @@ public final class GravitasKit {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.reach", name(move)).withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (SolmereArms.failing(player)) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.failing").withStyle(ChatFormatting.DARK_GREEN));
-			return;
-		}
-		long wait = GravitasActs.waiting(player, move);
-		if (wait > 0L) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
+		if (!ready(player, move)) {
 			return;
 		}
 		if (move == GravitasMove.SONIC_PUNCH && ChargedPunch.start(level, player, kit.strength(move) * grown(player))) {
@@ -345,12 +343,51 @@ public final class GravitasKit {
 			pace.punch = k;
 			return;
 		}
-		if (GravitasActs.use(level, player, move, kit.strength(move) * grown(player))) {
+		cast(level, player, pace, move);
+	}
+
+	/** Whether {@code move} can go now, and the line that says why not. */
+	private static boolean ready(ServerPlayer player, GravitasMove move) {
+		if (SolmereArms.failing(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravitas.failing").withStyle(ChatFormatting.DARK_GREEN));
+			return false;
+		}
+		long wait = GravitasActs.waiting(player, move);
+		if (wait > 0L) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortal.wait", name(move), (wait + 19L) / 20L).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		return true;
+	}
+
+	/** {@code move} thrown as strong as {@code player} has it. */
+	private static void cast(ServerLevel level, ServerPlayer player, Pace pace, GravitasMove move) {
+		if (GravitasActs.use(level, player, move, strength(player, move))) {
 			if (move != GravitasMove.SUPER_SPEED) {
 				player.sendOverlayMessage(name(move).copy().withStyle(ChatFormatting.GOLD));
 			}
 			used(player, pace, level.getGameTime());
 		}
+	}
+
+	/** Grab and Carry on F + left click ({@code fight.GrabPick}), for anyone who picked it: as its own key does for one with the blood. */
+	public static void grab(ServerPlayer player) {
+		if (!(player.level() instanceof ServerLevel level) || Powers.paused(player)) {
+			return;
+		}
+		if (!has(player)) {
+			GravitasActs.use(level, player, GravitasMove.GRAB, grabStrength(player));
+			return;
+		}
+		start(player);
+		if (ready(player, GravitasMove.GRAB)) {
+			cast(level, player, PACE.computeIfAbsent(player.getUUID(), id -> new Pace()), GravitasMove.GRAB);
+		}
+	}
+
+	/** How strong {@code player}'s Grab and Carry is: as practised with the blood, {@link #PLAIN_GRAB} without. */
+	static float grabStrength(Player player) {
+		return HeavyBlood.is(player) ? strength(player, GravitasMove.GRAB) : PLAIN_GRAB;
 	}
 
 	/** Sonic Punch's key let go: the quick one if it was only tapped, else the punch as far as it was drawn back. */
@@ -410,7 +447,7 @@ public final class GravitasKit {
 
 	/**
 	 * Where {@code kit}'s moves sit if nobody moves them, as {@link #start}, {@link #learn} and {@link #unlockAll} fill the slots:
-	 * Sonic Punch on R, a lodestone's four on Sneak, and the rest of the known moves in the order they're learned in what is left.
+	 * Sonic Punch on R, Grab and Carry on G, a lodestone's four on Sneak, and the rest of the known moves in the order they're learned in what is left.
 	 */
 	public static List<String> defaults(Kit kit, boolean lodestone) {
 		List<String> slots = new ArrayList<>(java.util.Collections.nCopies(SLOTS, ""));
@@ -432,13 +469,13 @@ public final class GravitasKit {
 	}
 
 	/**
-	 * {@code player}'s kit, made sound: eight slots, and Sonic Punch known (the start of it); a lodestone's Pull, Repel, Lift and Field
+	 * {@code player}'s kit, made sound: eight slots, and Sonic Punch and Grab and Carry known (the start of it); a lodestone's Pull, Repel, Lift and Field
 	 * put on Sneak with R, G, V and B the first time (Pin and Ride wait on the Gravitas page).
 	 */
 	static Kit start(ServerPlayer player) {
 		Kit kit = of(player);
 		boolean seed = !kit.lode() && Lodestones.is(player);
-		if (kit.slots().size() == SLOTS && kit.knows(GravitasMove.SONIC_PUNCH) && !seed) {
+		if (kit.slots().size() == SLOTS && kit.knows(GravitasMove.SONIC_PUNCH) && kit.knows(GravitasMove.GRAB) && !seed) {
 			return kit;
 		}
 		List<String> slots = new ArrayList<>(kit.slots());
@@ -449,12 +486,11 @@ public final class GravitasKit {
 			slots.removeLast();
 		}
 		Map<String, Integer> skill = new LinkedHashMap<>(kit.skill());
-		if (!skill.containsKey(GravitasMove.SONIC_PUNCH.id())) {
-			skill.put(GravitasMove.SONIC_PUNCH.id(), 0);
-			if (!slots.contains(GravitasMove.SONIC_PUNCH.id())) {
+		for (GravitasMove move : BORN) {
+			if (skill.putIfAbsent(move.id(), 0) == null && !slots.contains(move.id())) {
 				int empty = slots.indexOf("");
 				if (empty >= 0) {
-					slots.set(empty, GravitasMove.SONIC_PUNCH.id());
+					slots.set(empty, move.id());
 				}
 			}
 		}

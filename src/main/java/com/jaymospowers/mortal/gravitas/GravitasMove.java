@@ -12,10 +12,10 @@ import org.jspecify.annotations.Nullable;
 public enum GravitasMove {
 	/** A punch whose shockwave breaks blocks in a cone and throws whoever it meets; harder in flight. */
 	SONIC_PUNCH(0, 40, false, true),
+	/** Someone taken up in the arms ({@code core.Carry}); the key again throws them. Known from the start, and on F + left click ({@code fight.GrabPick}). */
+	GRAB(0, 20, false, false),
 	/** A burst forward through blocks and people. */
 	DASH(0, 30, false, true),
-	/** Someone taken up in the arms ({@code core.Carry}); the key again throws them. Andy ticked it without a step: the hands. */
-	GRAB(0, 20, false, false),
 	/** Held: a run of rapid punches, four seconds at the most. */
 	BARRAGE(1, 80, true, true),
 	/** An arm like a blade: a hard cut all round in front, and the cut bleeds. */

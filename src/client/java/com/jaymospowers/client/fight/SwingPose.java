@@ -103,6 +103,9 @@ public final class SwingPose {
 			|| state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || !SwingAnim.animates(player)) {
 			return;
 		}
+		if (GrapplePose.poses(player)) {
+			return; // (the hands are on somebody)
+		}
 		SwingAnim anim = SwingAnim.of(player);
 		if (anim == null) {
 			return;

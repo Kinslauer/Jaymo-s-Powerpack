@@ -20214,3 +20214,23 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - A blunderbuss fired up close mostly takes limbs off again. It had stopped doing so since the guns moved to TaCZ.
 - TaCZ's hit marker no longer shows for these guns.
 - Fixed: a hit from the side counted for the wrong arm or leg, and a limb that came off left from the wrong side of the body.
+
+## 0.39.46 (2026-12-27): a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (#4297)
+
+- **Crash**: a Solmeri taking somebody by the neck or tearing up a boulder crashed the game of everyone who saw it. The body
+  clips had grown from 14 channels to 24 and those poses still had 14 (`HandsPose`).
+- **Narrator**: its Ctrl+B hotkey is switched off at every start, not once per install, as it came back with a reset options
+  file (`KeyConflicts`). The narrator is still in Accessibility Settings.
+- Built; not played.
+
+## 0.39.47 (2026-12-27): F + left click grabs: the grapple is back, Solmeri get Grab and Carry, and anyone can swap (#4297)
+
+- **The grapple is back** on F + left click in combat mode, for everyone but the Solmeri to start with. Tap for a quick grab, or
+  hold and let go. Then click to jab, hold to punch (look down to slam), sneak and hold right click to throw. A held player mashes
+  to get free. A bare-handed tap still takes a fish or a small animal by the tail (`fight.Seize`).
+- **Solmeri know Grab and Carry from the start**, on G and on F + left click. The later moves come when they always did.
+- **Either grab for anyone**: Settings, Fighting, "F + left click" (`fight.GrabPick`). Without the blood, Grab and Carry is a quarter
+  as strong as a master's, doesn't grow, can't tear up boulders, and won't lift what is too big for you.
+- **F + left click no longer shoves with a weapon's or bare hands' guard**: it grabs. A raised shield still bashes, and the click
+  after a parry is still the riposte. Arsenal's stance button, webbed fists, a Darktide guard and Time Flow keep F.
+- Built and game tests; not played.
