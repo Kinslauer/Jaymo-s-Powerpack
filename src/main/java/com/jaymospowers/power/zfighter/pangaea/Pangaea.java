@@ -57,6 +57,7 @@ public final class Pangaea {
 		});
 		PangaeaSwitch.init();
 		PangaeaHolds.init();
+		PangaeaSky.init();
 	}
 
 	/**
