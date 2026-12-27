@@ -1,27 +1,37 @@
 ---
-status: blocked
+status: in-review
 task: 
-branch: 
+branch: gemini/sharks-follow-blood
 with: 
-pr: 
-mods: Kingdoms, Powers
+pr: 4292
+mods: Kingdoms
 versions: 
 started: 2026-12-27
 owns:
   - docs/Sharks-Plan.md
+  - kingdoms/src/main/java/com/jaymoskingdoms/seas/BloodScent.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/whaling/Whaling.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/PowersCompat.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/KitchenCompat.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/mixin/LivingEntityHurtMixin.java
+  - kingdoms/src/main/resources/data/jaymoskingdoms/tags/entity_type/sharks.json
+  - kingdoms/src/main/resources/data/jaymoskingdoms/tags/entity_type/shark_prey_low.json
+  - kingdoms/src/main/resources/data/jaymoskingdoms/tags/entity_type/shark_prey_high.json
+  - kingdoms/src/gametest/java/com/jaymoskingdoms/BloodScentTests.java
+  - changes/kingdoms/gemini-sharks-follow-blood.md
 ---
-# Sharks that follow blood (draft)
+# Sharks that follow blood (steps 1-3)
 
-**Task:** Andy shared the transcript of a video on Angling's coming shark update and asked to build its shark behaviours
-and sea ideas in the meantime.
+**Task:** Implement Steps 1 to 3 of `docs/Sharks-Plan.md` with Andy's 2026-12-27 answers: blood scent wisps from wounds (not drowning) and severed limbs/viscera in water, prey ranks (never stepping down), neutral wild sharks, bite-and-retreat for sharks that don't already retreat, and chainmail bite-damage reduction (15% per piece).
 
 ## Plan
-- `docs/Sharks-Plan.md`, uncommitted in the main checkout. First step: blood scent, prey ranks, sharks neutral until blood.
+- `docs/Sharks-Plan.md` updated with Andy's answers.
+- PR 1 (`gemini/sharks-follow-blood`): Steps 1-3 + limbs & viscera in water.
 
 ## Notes
-- Waiting on Andy's four answers at the end of the plan.
 - Lore paragraph "The red thread" added to Lore.md as (new).
 - Angling 1.0.1 is CC0 (1.19.2). The version in the video isn't public: ideas only.
+- Andy's Q4: only breeding as the later extra, designed to apply elsewhere too.
 
 ## Done
-Draft only. No code, nothing tested in game.
+PR #4292 opened (`gemini/sharks-follow-blood`), Kingdoms build + `compileGametestJava` + `pr_checks.py` passed. Watching CI checks. Not tested in a live game run.

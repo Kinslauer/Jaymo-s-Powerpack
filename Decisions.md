@@ -1574,3 +1574,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 2026-12-27 Andy: downed marksmen and ranged guards ready their rifle, bow or crossbow and still fire, after 3 to 8 s spent aiming. In PR #4290.
 
 2026-12-27 Andy: all the medieval firearms fire real projectiles like Balkon's musket; the blunderbuss still shoots a scatter; shots must be seen embedded in, or ripping through, character models. Next PR after #4290.
+
+- 2026-12-27 (Andy, sharks that follow blood, T3 Code): (1) All wild sharks are neutral until something bleeds (ship packs still trail), and sharks go for severed limbs and viscera in the water too. (2) Start with the four wild sharks already in the pack and add porbeagle, whitetip and tiger later. (3) Drowning does not draw sharks, only wounds. (4) For the extras from Angling, only build breeding—especially if it can apply elsewhere (hold mats, clear glass, walking starfish, sea slugs and seahorses).
