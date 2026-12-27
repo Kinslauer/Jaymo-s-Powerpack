@@ -116,7 +116,8 @@ public final class FeedOnDeadTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	/** (three bites, a second apart: longer than a test is given unless it asks) */
+	@GameTest(maxTicks = 100)
 	public void aSeveredLimbIsEaten(final GameTestHelper helper) {
 		helper.setBlock(new BlockPos(3, 0, 3), Blocks.STONE);
 		final ServerPlayer eater = player(helper, new BlockPos(3, 1, 4));
