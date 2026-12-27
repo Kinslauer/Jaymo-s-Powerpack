@@ -535,6 +535,7 @@ public final class GravityPower implements Power {
 		// (0.21.10) the rock ball and the orbiting rocks (B+G)
 		GravityRocks.init();
 		GravityPicks.init();
+		GravityDyingStar.init();
 		ServerTickEvents.END_SERVER_TICK.register(GravityPower::serverTick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GravityPower::afterDeath);
 		// surviving a hard fall is a step toward ascension, like a kill by weight
@@ -671,6 +672,7 @@ public final class GravityPower implements Power {
 	/** (0.15.31) Downed: what was running ends. */
 	@Override
 	public void onDowned(ServerPlayer player) {
+		GravityDyingStar.lost(player);
 		// a lift lets go, Weightless ends (no cooldown: it wasn't their choice), and every way of moving stops
 		State state = STATES.get(player.getUUID());
 		if (state != null) {
@@ -689,6 +691,7 @@ public final class GravityPower implements Power {
 
 	@Override
 	public void onLost(ServerPlayer player) {
+		GravityDyingStar.lost(player);
 		State state = STATES.remove(player.getUUID());
 		if (state != null) {
 			dropLift(player, state, false);
@@ -884,9 +887,12 @@ public final class GravityPower implements Power {
 		return true;
 	}
 
-	/** C: the Meteor (ascended), the black hole (corrupted), Skyfall (both). */
+	/** C: the Meteor (ascended), the black hole (corrupted), Skyfall (both); both at the last rank, Sneak + C held: the Dying Star. */
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		if (GravityDyingStar.key(player, down)) {
+			return;
+		}
 		if (down && player.isShiftKeyDown() && GravityPicks.unstoppable(player)) {
 			return;
 		}
@@ -2126,6 +2132,7 @@ public final class GravityPower implements Power {
 		State state = state(player);
 		smallThings(player);
 		GravityPicks.tick(player);
+		GravityDyingStar.tick(player);
 		GravityWeight.tick(player);
 		GravityHeft.tick(player);
 		GravityPlanets.tick(player);

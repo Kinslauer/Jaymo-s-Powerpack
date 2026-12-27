@@ -1,5 +1,13 @@
 package com.jaymospowers.client.power.arsenal;
 
+import static com.jaymospowers.client.fx.Flat.around;
+import static com.jaymospowers.client.fx.Flat.both;
+import static com.jaymospowers.client.fx.Flat.ground;
+import static com.jaymospowers.client.fx.Flat.hash;
+import static com.jaymospowers.client.fx.Flat.quad;
+import static com.jaymospowers.client.fx.Flat.shade;
+import static com.jaymospowers.client.fx.Flat.side;
+
 import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.arsenal.HeavensArmoury;
@@ -14,7 +22,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -110,27 +117,6 @@ final class ArsenalArmouryRenderer {
 		float in = Mth.clamp((t - (row + column) * 2.4F) / 10.0F, 0.0F, 1.0F);
 		float out = Mth.clamp((t - HeavensArmoury.RAIN_END - column) / 12.0F, 0.0F, 1.0F);
 		return (1.0F - (1.0F - in) * (1.0F - in) * (1.0F - in)) * (1.0F - out * out);
-	}
-
-	/** 0-1, the same on every client for the same seed, number and use. */
-	private static float hash(int seed, int k, int use) {
-		int h = seed * 31 + k * 0x9E3779B1 + use * 0x85EBCA77;
-		h = (h ^ h >>> 15) * 0x2C1B3C6D;
-		h = (h ^ h >>> 12) * 0x297A2D39;
-		return ((h ^ h >>> 15) & 0xFFFFFF) / (float)0x1000000;
-	}
-
-	/** The top of the ground a sword comes down on, a little above or below the middle of the ring. */
-	private static float ground(ClientLevel level, double x, double y, double z) {
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int middle = Mth.floor(y);
-		for (int dy = 7; dy >= -9; dy--) {
-			pos.set(Mth.floor(x), middle + dy, Mth.floor(z));
-			if (level.getBlockState(pos).isSolid() && !level.getBlockState(pos.above()).isSolid()) {
-				return pos.getY() + 1.0F;
-			}
-		}
-		return (float)y;
 	}
 
 	// ---------------------------------------------------------------- the gates
@@ -346,37 +332,5 @@ final class ArsenalArmouryRenderer {
 				}
 			}
 		});
-	}
-
-	// ---------------------------------------------------------------- shapes
-
-	private static Vec3 around(Vec3 right, Vec3 up, float angle) {
-		return right.scale(Mth.cos(angle)).add(up.scale(Mth.sin(angle)));
-	}
-
-	/** To the right of {@code way}, level with the ground. */
-	private static Vec3 side(Vec3 way) {
-		return way.cross(Math.abs(way.y) > 0.999 ? new Vec3(0.0, 0.0, 1.0) : new Vec3(0.0, 1.0, 0.0)).normalize();
-	}
-
-	private static int shade(int rgb, float by) {
-		return ARGB.color(255, (int)((rgb >> 16 & 255) * by), (int)((rgb >> 8 & 255) * by), (int)((rgb & 255) * by));
-	}
-
-	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, int ca, Vec3 b, int cb, Vec3 c, int cc, Vec3 d, int cd) {
-		vertex(buffer, pose, a, ca);
-		vertex(buffer, pose, b, cb);
-		vertex(buffer, pose, c, cc);
-		vertex(buffer, pose, d, cd);
-	}
-
-	/** Drawn both ways round, so it shows from either side. */
-	private static void both(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, int ca, Vec3 b, int cb, Vec3 c, int cc, Vec3 d, int cd) {
-		quad(buffer, pose, a, ca, b, cb, c, cc, d, cd);
-		quad(buffer, pose, d, cd, c, cc, b, cb, a, ca);
-	}
-
-	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, int color) {
-		buffer.addVertex(pose, (float)at.x, (float)at.y, (float)at.z).setColor(color);
 	}
 }

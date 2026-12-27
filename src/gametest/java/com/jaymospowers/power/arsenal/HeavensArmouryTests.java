@@ -1,5 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
+import com.jaymospowers.core.GodTier;
 import com.jaymospowers.core.LastAnswer;
 import com.jaymospowers.fight.PowerFightTests;
 import java.util.HashMap;
@@ -45,12 +46,12 @@ public final class HeavensArmouryTests {
 		for (Mob foe : new Mob[] {boss, zombie}) {
 			Map<UUID, Float> taken = new HashMap<>();
 			for (int i = 0; i < 11; i++) {
-				HeavensArmoury.harm(player, level, foe, HeavensArmoury.RAIN_DAMAGE, true, taken, null);
+				GodTier.harm(player, level, foe, HeavensArmoury.RAIN_DAMAGE, GodTier.PLAYER_MOST, taken, null);
 			}
 			for (int i = 0; i < 6; i++) {
-				HeavensArmoury.harm(player, level, foe, HeavensArmoury.BEAM_DAMAGE, false, taken, null);
+				GodTier.harm(player, level, foe, HeavensArmoury.BEAM_DAMAGE, GodTier.PLAYER_MOST, taken, null);
 			}
-			HeavensArmoury.harm(player, level, foe, HeavensArmoury.BURST_DAMAGE, false, taken, null);
+			GodTier.harm(player, level, foe, HeavensArmoury.BURST_DAMAGE, GodTier.PLAYER_MOST, taken, null);
 		}
 		float lost = whole - boss.getHealth();
 		check(helper, lost >= 90.0F && lost <= 125.0F, "about 120 to a boss: %s of %s", lost, whole);
@@ -65,13 +66,13 @@ public final class HeavensArmouryTests {
 	public void friendsAndFolkAreSpared(GameTestHelper helper) {
 		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
 		var wolf = still(helper, EntityTypes.WOLF, 2.5);
-		check(helper, !HeavensArmoury.spared(player, wolf), "a wild wolf is not");
+		check(helper, !GodTier.spared(player, wolf), "a wild wolf is not");
 		wolf.tame(player);
-		check(helper, HeavensArmoury.spared(player, wolf), "the caster's own wolf is spared");
+		check(helper, GodTier.spared(player, wolf), "the caster's own wolf is spared");
 		Mob villager = still(helper, EntityTypes.VILLAGER, 4.5), raider = still(helper, EntityTypes.PILLAGER, 6.5);
-		check(helper, HeavensArmoury.spared(player, villager), "a villager is spared");
-		check(helper, !HeavensArmoury.spared(player, raider), "a raider is not");
-		check(helper, HeavensArmoury.spared(player, player), "nor is the caster hurt");
+		check(helper, GodTier.spared(player, villager), "a villager is spared");
+		check(helper, !GodTier.spared(player, raider), "a raider is not");
+		check(helper, GodTier.spared(player, player), "nor is the caster hurt");
 		wolf.discard();
 		villager.discard();
 		raider.discard();
@@ -100,7 +101,7 @@ public final class HeavensArmouryTests {
 	public void itIsForTheDivineBorn(GameTestHelper helper) {
 		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
 		player.setGameMode(GameType.SURVIVAL);
-		check(helper, !HeavensArmoury.unlocked(player), "not for just anyone with the Arsenal");
+		check(helper, !GodTier.earned(player, HeavensArmoury.MOVE), "not for just anyone with the Arsenal");
 		player.setShiftKeyDown(true);
 		check(helper, !HeavensArmoury.key(player, true) && !HeavensArmoury.key(player, false), "so their Sneak + C is the Hundred Blades as before");
 		player.setShiftKeyDown(false);
@@ -112,7 +113,7 @@ public final class HeavensArmouryTests {
 	public void itHasToAnswerOnceFirst(GameTestHelper helper) {
 		ServerPlayer player = PowerFightTests.holder(helper, "arsenal", ItemStack.EMPTY);
 		player.setGameMode(GameType.SURVIVAL);
-		String id = HeavensArmoury.ID;
+		String id = HeavensArmoury.MOVE.id();
 		check(helper, !LastAnswer.open(player, id), "it isn't theirs yet");
 		LastAnswer.offer(player, id, Component.literal("it"));
 		check(helper, LastAnswer.open(player, id), "offered, it opens");

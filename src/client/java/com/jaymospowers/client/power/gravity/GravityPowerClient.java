@@ -55,6 +55,7 @@ public final class GravityPowerClient implements PowerClient {
 		GravityRocksLayer.init();
 		// the rocks away on an order (steered, ringing something, storming)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(GravityRockOrdersRenderer::render);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(GravityDyingStarRenderer::render);
 		ClientTickEvents.START_CLIENT_TICK.register(GravityPowerClient::rocksWheel);
 		// every gravity user's aura, on every client
 		ClientTickEvents.END_CLIENT_TICK.register(GravityPowerClient::auras);
