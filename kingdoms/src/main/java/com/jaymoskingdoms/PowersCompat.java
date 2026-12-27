@@ -9419,8 +9419,8 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code ArmourGrime.washAll(LivingEntity, int)} and {@code SeveredPart} with its {@code litter()}. */
-	private static java.lang.invoke.@Nullable MethodHandle washAllOf, litterOf;
+	/** Powers' {@code ArmourGrime.washAll(LivingEntity, int)} and {@code SeveredPart} with its {@code litter()}, {@code edible()}, and {@code bite()}. */
+	private static java.lang.invoke.@Nullable MethodHandle washAllOf, litterOf, ediblePartOf, bitePartOf;
 	private static @Nullable Class<?> severedPart;
 	private static boolean lookedForSexton;
 
@@ -9442,8 +9442,11 @@ public final class PowersCompat {
 		try {
 			severedPart = Class.forName("com.jaymospowers.core.SeveredPart");
 			litterOf = lookup.findVirtual(severedPart, "litter", java.lang.invoke.MethodType.methodType(boolean.class));
+			ediblePartOf = lookup.findVirtual(severedPart, "edible", java.lang.invoke.MethodType.methodType(boolean.class));
+			bitePartOf = lookup.findVirtual(severedPart, "bite",
+				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.Entity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' severed parts for sextons (older Powers?)", e);
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' severed parts (older Powers?)", e);
 			severedPart = null;
 		}
 	}
@@ -9474,6 +9477,38 @@ public final class PowersCompat {
 		}
 		try {
 			return (boolean)litterOf.invoke(entity);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code entity} is a severed head or limb at all, whatever is being done with it. */
+	public static boolean isSeveredPart(net.minecraft.world.entity.Entity entity) {
+		lookForSexton();
+		return severedPart != null && severedPart.isInstance(entity);
+	}
+
+	/** Whether {@code entity} is an edible severed head or limb (Powers' {@code SeveredPart.edible}). */
+	public static boolean ediblePart(net.minecraft.world.entity.Entity entity) {
+		lookForSexton();
+		if (severedPart == null || ediblePartOf == null || !severedPart.isInstance(entity)) {
+			return false;
+		}
+		try {
+			return (boolean)ediblePartOf.invoke(entity);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** {@code eater} takes a bite out of a severed limb ({@code SeveredPart.bite}); true when the last of it is gone. */
+	public static boolean bitePart(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity part, net.minecraft.world.entity.Entity eater) {
+		lookForSexton();
+		if (severedPart == null || bitePartOf == null || !severedPart.isInstance(part)) {
+			return false;
+		}
+		try {
+			return (boolean)bitePartOf.invoke(part, level, eater);
 		} catch (Throwable e) {
 			return false;
 		}

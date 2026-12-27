@@ -199,6 +199,27 @@ public final class BeastWaysTests {
 		});
 	}
 
+	/** Being hurt draws no shark by itself: something has to bleed (BloodScent). */
+	@GameTest
+	public void hurtButNotBleedingIsLeftAlone(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+				helper.setBlock(new BlockPos(x, 2, z), x == 0 || z == 0 || x == 7 || z == 7 ? Blocks.STONE : Blocks.WATER);
+			}
+		}
+		Mob shark = still(helper, EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
+		Mob prey = still(helper, EntityTypes.COW, new BlockPos(5, 2, 5));
+		prey.setHealth(prey.getMaxHealth() * 0.3F);
+		helper.runAfterDelay(5, () -> {
+			SharkWays.step(helper.getLevel(), shark);
+			if (shark.getTarget() != null) {
+				throw helper.assertionException("it went for %s, which isn't bleeding", shark.getTarget());
+			}
+			helper.succeed();
+		});
+	}
+
 	/** Its weight breaks the ice over water, and leaves ice on stone alone. */
 	@GameTest
 	public void walrusBreaksTheIce(GameTestHelper helper) {
