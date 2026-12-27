@@ -31580,3 +31580,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
   before items have their components, and that failure left every entity, the player too, without a renderer. The odachi is
   now made the first time a Pyre Keeper is drawn (`PyreKeeperRenderer`).
 - Built; not played.
+
+## 0.26.52 (2026-12-27): two loading screen tips say what F + left click does now (#4297)
+
+- They told of the old shove. They now explain the two grabs and how to swap them.
+- Built; not played.
