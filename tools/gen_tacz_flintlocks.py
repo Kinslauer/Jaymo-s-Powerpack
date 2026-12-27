@@ -2252,13 +2252,13 @@ def recoil(pitch, yaw):
 GUNS = {
     "musket": {
         "model": musket_model, "type": "rifle", "ammo": "musket_ball", "pellets": 1, "damage": 20,
-        "falloff": [(32, 20), (56, 14), ("infinite", 9)], "speed": 150, "gravity": 0.22,
+        "falloff": [(32, 20), (56, 14), ("infinite", 9)], "speed": 100, "gravity": 0.22,
         "reload": (2.9, 3.2), "inacc": (4.5, 6, 3, 2, 0.6), "recoil": (5.5, 1.2), "weight": 4.0, "kick": 1.0,
         "aim_time": 0.3, "zoom": 1.5, "sound": "musket",
     },
     "blunderbuss": {
         "model": blunderbuss_model, "type": "shotgun", "ammo": "shot", "pellets": 10, "damage": 4,
-        "falloff": [(8, 4), (16, 2.5), ("infinite", 0.75)], "speed": 90, "gravity": 0.3,
+        "falloff": [(8, 4), (16, 2.5), ("infinite", 0.75)], "speed": 80, "gravity": 0.3,
         "reload": (2.7, 3.0), "inacc": (9, 10, 8, 7, 6.5), "recoil": (7.5, 2.0), "weight": 3.6, "kick": 1.35,
         "aim_time": 0.25, "zoom": 1.2, "sound": "blunderbuss",
     },
@@ -2266,7 +2266,7 @@ GUNS = {
     # put away in a quarter second and less, for the four-pistol string (armory/FlintlockString).
     "flintlock_pistol": {
         "model": pistol_model, "type": "pistol", "ammo": "musket_ball", "pellets": 1, "damage": 10,
-        "falloff": [(16, 10), (32, 7), ("infinite", 4)], "speed": 110, "gravity": 0.25,
+        "falloff": [(16, 10), (32, 7), ("infinite", 4)], "speed": 90, "gravity": 0.25,
         "reload": (2.2, 2.45), "inacc": (3.5, 4.5, 2.5, 2, 0.8), "recoil": (4.0, 1.4), "weight": 1.2, "kick": 0.8,
         "aim_time": 0.15, "zoom": 1.15, "sound": "pistol", "draw": 0.25, "put_away": 0.15,
     },
@@ -2311,7 +2311,7 @@ for _metal, (_blade, _dark, _hit) in METALS.items():
 # The Void Armory's flintlock: the belt pistol out of the rift, the power's rules kept (armory/TaczFlintlocks and
 # power/arsenal/ArsenalFlintlock): it comes loaded, is never reloaded (its ball is the musket's only so TaCZ has one to
 # name: Jaymo's Powers stops the reload), a spent one dropped is a loaded one in the hand. Its shot is the power's own (a
-# 9 through everything in line, the void's share more), fired on TaCZ's, so TaCZ's round is a harmless puff.
+# 9 pistol ball, a real LeadShot, the void's share more), fired on TaCZ's, so TaCZ's round is a harmless puff.
 GUNS["void_flintlock"] = {
     **GUNS["flintlock_pistol"], "geo": "flintlock_pistol", "anim": "flintlock_pistol", "texture": "flintlocks_void", "palette": "void",
     "damage": 0.0, "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,

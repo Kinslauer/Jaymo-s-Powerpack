@@ -198,7 +198,7 @@ public final class BloodCoatLayer {
 	 * The parts {@code state}'s body has lost ({@code Dismember} bits): a living one's ({@link
 	 * com.jaymospowers.client.Dismembered#MISSING}) or a corpse's (Kitchen's, eaten or torn off or faded).
 	 */
-	private static int gone(LivingEntityRenderState state) {
+	public static int gone(LivingEntityRenderState state) {
 		Integer living = state.getData(com.jaymospowers.client.Dismembered.MISSING);
 		Integer dead = kitchenMissing == null ? null : state.getData(kitchenMissing);
 		return (living == null ? 0 : living) | (dead == null ? 0 : dead);

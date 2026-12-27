@@ -561,7 +561,7 @@ public final class Dismember {
 		double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
 		// its right, as it faces
 		Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
-		boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+		boolean onRight = at.subtract(target.position()).dot(right) > 0.0;
 		if (share >= 1.0 - HEAD_SHARE) {
 			return HEAD;
 		}
@@ -1431,7 +1431,7 @@ public final class Dismember {
 			if (at != null) {
 				double share = (at.y - box.minY) / Math.max(0.01, box.getYsize());
 				Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F);
-				boolean onRight = at.subtract(target.position()).dot(right) < 0.0;
+				boolean onRight = at.subtract(target.position()).dot(right) > 0.0;
 				touched = open & (share >= 1.0 - HEAD_SHARE ? HEAD : share <= LEG_SHARE ? (onRight ? RIGHT_LEG : LEFT_LEG) : (onRight ? RIGHT_ARM : LEFT_ARM));
 			}
 		}
@@ -2268,7 +2268,7 @@ public final class Dismember {
 	/** Where a part joins the body (in the world). */
 	static Vec3 stump(LivingEntity target, int part) {
 		double h = target.getBbHeight();
-		Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F).scale(-target.getBbWidth() * 0.6);
+		Vec3 right = Vec3.directionFromRotation(0.0F, target.yBodyRot + 90.0F).scale(target.getBbWidth() * 0.6);
 		return switch (part) {
 			case HEAD -> target.position().add(0.0, h * 0.78, 0.0);
 			case RIGHT_ARM -> target.position().add(0.0, h * 0.72, 0.0).add(right);

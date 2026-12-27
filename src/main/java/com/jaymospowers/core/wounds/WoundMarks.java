@@ -55,7 +55,7 @@ public final class WoundMarks {
 	/** Which side of a part a mark is on: the front, the body's right, its back, its left. */
 	public static final int FRONT = 0, RIGHT = 1, BACK = 2, LEFT = 3;
 	/** A body keeps this many marks at most (the oldest go first). */
-	public static final int MOST = 10;
+	public static final int MOST = 14;
 	/** A hit must take at least this much (health points) to mark: every hit that lands at all (Andy: "every hit"). */
 	public static final float MARK_FROM = 0.01F;
 	/** Burning leaves a scorch no oftener than this on one body (ticks), so a body on fire isn't covered in a turn. */
@@ -110,7 +110,8 @@ public final class WoundMarks {
 	 * side (2), where on that side across and down (8 and 8, 0 to 255) and its angle (8, 0 to 255 for a half turn), and 16
 	 * bits of seed for its own small shape, then its depth ({@link CutDepth}, 2 bits), whether it is a bullet's exit hole
 	 * (1) and how hurt its part was when it was made (4 bits, 0 whole to 15 gone: what its healing is measured against),
-	 * and whether a silver or hot blade seared it ({@link com.jaymospowers.core.damage.SilverSear}, {@link com.jaymospowers.core.damage.FireSear}, 1 bit).
+	 * whether a silver or hot blade seared it ({@link com.jaymospowers.core.damage.SilverSear}, {@link com.jaymospowers.core.damage.FireSear}, 1 bit),
+	 * and the lead still in it (2 bits, 0 none, else {@link com.jaymospowers.armory.LeadShot.Kind}'s place and one: {@link LeadWounds}).
 	 * {@code laid} is the game time it was made.
 	 */
 	public record Mark(long shape, long laid) {
@@ -137,6 +138,17 @@ public final class WoundMarks {
 
 		public boolean isSeared() {
 			return (this.shape >> 56 & 0x1) != 0;
+		}
+
+		/** This mark, a hole, with the shot that made it still in it. */
+		public Mark withLead(com.jaymospowers.armory.LeadShot.Kind kind) {
+			return new Mark(this.shape & ~(0x3L << 57) | (long) (kind.ordinal() + 1) << 57, this.laid);
+		}
+
+		/** The old gun's shot still in this hole, or null. */
+		public com.jaymospowers.armory.LeadShot.@Nullable Kind lead() {
+			int i = (int) (this.shape >> 57 & 0x3);
+			return i == 0 ? null : com.jaymospowers.armory.LeadShot.Kind.values()[i - 1];
 		}
 
 		/** This mark as if it were made at {@code when}. */
@@ -430,6 +442,11 @@ public final class WoundMarks {
 		if (kind == null) {
 			return;
 		}
+		if (kind == Kind.HOLE && LeadWounds.kind(source) != null) {
+			// (an old gun's lead: in it stays, or out it comes)
+			LeadWounds.hit(victim, plan, source, landed, loss);
+			return;
+		}
 		RandomSource random = victim.getRandom();
 		long now = level.getGameTime();
 		if (kind == Kind.SCORCH) {
@@ -497,8 +514,19 @@ public final class WoundMarks {
 		MARKED.put(victim, Boolean.TRUE);
 	}
 
+	/** {@code laid} go on {@code victim}'s body (its oldest going first, past {@link #MOST}). */
+	static void add(LivingEntity victim, List<Mark> laid) {
+		List<Mark> marks = new ArrayList<>(marks(victim));
+		marks.addAll(laid);
+		while (marks.size() > MOST) {
+			marks.remove(0);
+		}
+		victim.setAttached(MARKS, List.copyOf(marks));
+		MARKED.put(victim, Boolean.TRUE);
+	}
+
 	/** A mark on {@code part} of {@code victim}; {@code angle}, {@code across} and {@code down} (0 to 255) are picked at random when under 0. */
-	private static Mark make(LivingEntity victim, BodyPart part, Kind kind, int side, RandomSource random, long now, int depth, int angle, boolean exit,
+	static Mark make(LivingEntity victim, BodyPart part, Kind kind, int side, RandomSource random, long now, int depth, int angle, boolean exit,
 		int across, int down) {
 		// (kept off the very edges of the side, so the mark isn't cut in half by a seam)
 		if (across < 0) {
@@ -521,6 +549,9 @@ public final class WoundMarks {
 		// (Andy's pick: fire, lightning and ki leave scorch marks)
 		if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.LIGHTNING_BOLT) || source.is(KI)) {
 			return Kind.SCORCH;
+		}
+		if (LeadWounds.kind(source) != null) {
+			return Kind.HOLE;
 		}
 		if (source.is(DamageTypeTags.IS_PROJECTILE)) {
 			// a bullet leaves a hole in and a bigger one out; an arrow or bolt a puncture
@@ -570,7 +601,8 @@ public final class WoundMarks {
 		if (Math.abs(rel) >= 135.0F) {
 			return BACK;
 		}
-		return rel > 0.0F ? LEFT : RIGHT;
+		// (a turn to the right is positive: facing south, west is on the right hand)
+		return rel > 0.0F ? RIGHT : LEFT;
 	}
 
 	/**

@@ -34,7 +34,7 @@
         }
       ]
     },
-    "speed": 150,
+    "speed": 100,
     "gravity": 0.22,
     "knockback": 0.6,
     "friction": 0.03,

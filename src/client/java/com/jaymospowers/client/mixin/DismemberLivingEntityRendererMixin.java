@@ -21,6 +21,8 @@ abstract class DismemberLivingEntityRendererMixin {
 		com.jaymospowers.client.wounds.DressingsLayer.extract(entity, state);
 		// (0.18.118) weapons stuck in the body
 		com.jaymospowers.client.armory.LodgedLayer.extract(entity, state);
+		// and an old gun's shot
+		com.jaymospowers.client.armory.LeadLayer.extract(entity, state);
 		// (0.18.82) and a wooden or iron limb standing in for a lost one
 		com.jaymospowers.client.wounds.ProstheticLayer.extract(entity, state);
 		// and the brass implants fitted to it

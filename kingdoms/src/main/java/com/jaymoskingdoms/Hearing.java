@@ -608,6 +608,9 @@ public final class Hearing {
 
 	// ---- decoys --------------------------------------------------------------------------------------------------------
 
+	/** Jaymo's Powers' tag on a ball flying on out of a body ({@code LeadShot.THROUGH_TAG}). */
+	private static final String SHOT_THROUGH = "jaymospowers.shot_through";
+
 	private static void loaded(Entity entity, ServerLevel level) {
 		if (entity instanceof ItemEntity item) {
 			if (item.getOwner() instanceof ServerPlayer player && !silent(player) && !item.onGround()) {
@@ -615,7 +618,8 @@ public final class Hearing {
 			}
 			return;
 		}
-		if (entity instanceof Projectile shot && gun(shot)) {
+		// (a ball that tore through somebody and flies on was heard when it was fired)
+		if (entity instanceof Projectile shot && gun(shot) && !shot.entityTags().contains(SHOT_THROUGH)) {
 			fired(level, shot);
 		}
 	}

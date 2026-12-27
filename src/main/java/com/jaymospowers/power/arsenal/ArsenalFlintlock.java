@@ -31,10 +31,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -51,10 +48,10 @@ import net.minecraft.world.phys.Vec3;
  * eye ({@link ArsenalFar}) and is never spent. This item stays for a pack without TaCZ.
  */
 public final class ArsenalFlintlock {
-	/** The shot: reach, damage (the void adds its share), how far it throws. */
-	static final double RANGE = 48.0;
+	/** The shot: its pace (blocks a tick), damage (the void adds its share), how hard it shoves. */
+	static final double SPEED = 5.0;
 	static final float DAMAGE = 9.0F;
-	static final double KNOCKBACK = 0.5;
+	static final float SHOVE = 0.9F;
 	/** Chance a Reach in the Void Armory brings the pair (unpinned). */
 	static final float PAIR_CHANCE = 0.35F;
 
@@ -284,40 +281,16 @@ public final class ArsenalFlintlock {
 		static void fire(ServerLevel level, Player player, InteractionHand hand, float charge) {
 			Vec3 eye = player.getEyePosition();
 			Vec3 dir = player.getLookAngle();
-			HitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-			double reach = block.getType() == HitResult.Type.MISS ? RANGE : block.getLocation().distanceTo(eye);
-			LivingEntity hit = null;
-			double best = reach;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye.add(dir.scale(reach))).inflate(1.0),
-				e -> e != player && e.isAlive() && !e.isSpectator())) {
-				var clip = e.getBoundingBox().inflate(0.2).clip(eye, eye.add(dir.scale(reach)));
-				if (clip.isPresent() && clip.get().distanceTo(eye) < best) {
-					best = clip.get().distanceTo(eye);
-					hit = e;
-				}
-			}
 			float damage = DAMAGE * (Fate.isCorrupted(player) ? ArsenalVoid.DAMAGE_MULTIPLIER : 1.0F) * ArsenalFar.damageFactor(charge);
-			if (hit != null) {
-				hit.hurtServer(level, level.damageSources().playerAttack(player), damage);
-				// (0.20.41) the ball's blood, in and out the far side
-				if (hit instanceof net.minecraft.world.entity.LivingEntity shot) {
-					com.jaymospowers.core.BladeBlood.shot(shot, player, damage);
+			// a real ball, as every old gun's: it does what the aim gathered where it lands
+			com.jaymospowers.armory.LeadShot ball = com.jaymospowers.armory.LeadShot.of(level, player, com.jaymospowers.armory.LeadShot.Kind.PISTOL, eye,
+				dir.scale(SPEED), at -> damage).biting(1.0F, 0.0F, SHOVE);
+			ball.landing((hit, at) -> {
+				if (charge > 0.0F) {
+					ArsenalFar.landed(level, player, hit, at, charge);
 				}
-				hit.push(dir.x * KNOCKBACK, 0.15, dir.z * KNOCKBACK);
-				hit.syncVelocity = true;
-				level.sendParticles(ParticleTypes.CRIT, hit.getX(), hit.getY() + hit.getBbHeight() * 0.6, hit.getZ(), 12, 0.2, 0.2, 0.2, 0.3);
-			} else if (block.getType() != HitResult.Type.MISS) {
-				Vec3 at = block.getLocation();
-				level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 6, 0.05, 0.05, 0.05, 0.02);
-			}
-			if (charge > 0.0F) {
-				ArsenalFar.landed(level, player, hit, eye.add(dir.scale(best)), charge);
-			}
-			// the trail and the muzzle's flash and smoke
-			for (double d = 1.0; d < best; d += 1.5) {
-				Vec3 at = eye.add(dir.scale(d));
-				level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			}
+			});
+			level.addFreshEntity(ball);
 			// the flash, fire and smoke every flintlock makes (and the pistol's fire animation), with the void's own sparks
 			com.jaymospowers.armory.GunBlast.fired(player, hand, com.jaymospowers.armory.GunBlast.Gun.FLINTLOCK);
 			Vec3 muzzle = eye.add(dir.scale(0.9)).add(0.0, -0.2, 0.0);
