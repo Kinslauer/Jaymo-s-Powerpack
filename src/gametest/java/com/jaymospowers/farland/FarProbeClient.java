@@ -24,12 +24,12 @@ public class FarProbeClient implements ClientModInitializer {
 			if (++all % 200 == 0) say("client " + all + " screen " + mc.gui.screen() + " level " + mc.level);
 			if (mc.player == null || mc.level == null) { if (all > 6000) mc.stop(); return; }
 			t++;
-			if (LowEndMode.on()) { say("low-end was on"); LowEndMode.set(mc, false); }
+			if (t % 200 == 0) say("low-end " + LowEndMode.on() + " fps " + mc.getFps());
 			if (t == 40) { mc.player.connection.sendCommand("gamemode spectator"); mc.player.connection.sendCommand("tp @s 0 170 0 -90 10"); }
-			if (mc.gui.screen() != null && t % 40 == 0) mc.gui.setScreen(null);
-			if (t % 200 == 0) { try { look(mc); } catch (Throwable e) { say("look " + e); e.printStackTrace(); } }
-			if (t % 600 == 0) Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(), m -> say("shot " + m.getString()));
-			if (t >= 2600) { say("DONE"); mc.stop(); }
+			if (mc.gui.screen() != null && t % 20 == 0) mc.gui.setScreen(null);
+			if (t % 400 == 0) { try { look(mc); } catch (Throwable e) { say("look " + e); e.printStackTrace(); } }
+			if (t == 1200 || t == 3300) Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(), m -> say("shot " + m.getString()));
+			if (t >= 3400) { say("DONE"); mc.stop(); }
 		});
 	}
 

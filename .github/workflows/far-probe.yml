@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - run: sudo apt-get update -qq; sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl-mesa0 weston libflite1 > /dev/null
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl-mesa0 weston libflite1 imagemagick > /dev/null
       - run: bash tools/ci_gradle.sh gametestClasses --no-daemon > /tmp/b.log 2>&1 || (grep -E "error|FAILED|wrong|Could not" -A3 /tmp/b.log | head -60; exit 1)
       - run: |
           cp -r . /tmp/two
@@ -24,13 +24,15 @@ jobs:
           printf '[{"uuid":"%s","name":"Tester","level":4}]' "$(python3 -c "import hashlib,uuid;b=bytearray(hashlib.md5(b'OfflinePlayer:Tester').digest());b[6]=b[6]&15|48;b[8]=b[8]&63|128;print(uuid.UUID(bytes=bytes(b)))")" > ops.json
           cd ../..; (timeout 1500 bash tools/ci_gradle.sh runFarServer --no-daemon > /tmp/server.log 2>&1 &)
           for i in $(seq 1 50); do [ -f build/far/ready ] && break; sleep 5; done; grep -v "Error loading class" /tmp/server.log | cut -c1-300 | tail -60; [ -f build/far/ready ] || exit 1
-          cd /tmp/two; mkdir -p build/farclient; printf "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:5\nmaxFps:30\ntutorialStep:none\npauseOnLostFocus:false\n" > build/farclient/options.txt
+          cd /tmp/two; mkdir -p build/farclient/config; printf 'on=false\nchecked-v2=fine\nleaves-v1=true\n' > build/farclient/config/jaymospowers-low-end.properties; printf "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:5\nmaxFps:30\ntutorialStep:none\npauseOnLostFocus:false\n" > build/farclient/options.txt
           export FAR=client XDG_RUNTIME_DIR=/tmp/xdg; mkdir -p -m 700 $XDG_RUNTIME_DIR
           (weston --backend=headless --renderer=gl --width=1280 --height=720 --idle-time=0 > /tmp/weston.log 2>&1 &); sleep 4; export WAYLAND_DISPLAY=wayland-1 SDL_VIDEO_DRIVER=wayland SDL_VIDEODRIVER=wayland; unset DISPLAY; ls $XDG_RUNTIME_DIR
-          timeout 900 bash tools/ci_gradle.sh runFarClient --no-daemon > /tmp/client.log 2>&1; echo "client exit $?"
+          timeout 600 bash tools/ci_gradle.sh runFarClient --no-daemon > /tmp/client.log 2>&1; echo "client exit $?"
       - if: always()
         run: |
           grep -A26 "\[far\]" /tmp/client.log | grep -v "^--" | cut -c1-600 | tail -330; echo ======; grep -v "Error loading class" /tmp/client.log | grep -E "far land|FarLand|ERROR|Exception|Caused|Could not|FAILED|requires|at com.jaymos" | cut -c1-250 | head -60; grep -v "Error loading class" /tmp/client.log | grep -A25 'FATAL\|Crash\|crash' | cut -c1-200 | tail -90; echo =====; grep "\[far\]" /tmp/server.log | tail -25; tail -5 /tmp/server.log; ls -la /tmp/two/build/farclient/Distant*/* 2>/dev/null | head; find /tmp/two/build/farclient -name "*far-land*" | xargs -r ls -la
+      - if: always()
+        run: for f in $(ls /tmp/two/build/farclient/screenshots/*.png | tail -2); do convert $f -resize 800x -quality 55 /tmp/s.jpg; echo "SHOT $(base64 -w0 /tmp/s.jpg)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
