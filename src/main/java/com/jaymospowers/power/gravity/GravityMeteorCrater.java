@@ -62,6 +62,7 @@ final class GravityMeteorCrater {
 		final BlockPos centre;
 		final double radius;
 		final int depth, fires;
+		boolean oresStay;
 		final ArrayDeque<int[]> columns = new ArrayDeque<>();
 		final ArrayDeque<BlockPos> blocks = new ArrayDeque<>();
 		@Nullable BlockPos floor;
@@ -83,14 +84,19 @@ final class GravityMeteorCrater {
 
 	/** A meteor of this charge (0 to 1) has struck at {@code at}: its crater starts being dug. */
 	static void dig(ServerLevel level, @Nullable ServerPlayer owner, Vec3 at, float charge) {
-		double radius = Mth.lerp(charge, RADIUS_MIN, RADIUS_MAX);
+		dig(level, owner, at, Mth.lerp(charge, RADIUS_MIN, RADIUS_MAX), Math.round(Mth.lerp(charge, FIRES_MIN, FIRES_MAX)), false);
+	}
+
+	/** A crater {@code radius} blocks across its half, with this many fires in it; {@code oresStay}: it leaves ores standing (the Dying Star's). */
+	static void dig(ServerLevel level, @Nullable ServerPlayer owner, Vec3 at, double radius, int fires, boolean oresStay) {
 		BlockPos centre = BlockPos.containing(at);
 		if (!level.getGameRules().get(GameRules.MOB_GRIEFING) || owner != null && !owner.mayBuild()
 			|| com.jaymospowers.power.zfighter.ZFighterKingdoms.protectedLand(level, centre, SETTLEMENT_RADIUS + radius)) {
 			return;
 		}
 		Dig dig = new Dig(level.dimension(), owner == null ? new UUID(0L, 0L) : owner.getUUID(), centre, radius,
-			Math.max(1, (int)Math.round(radius * DEPTH_SHARE)), Math.round(Mth.lerp(charge, FIRES_MIN, FIRES_MAX)));
+			Math.max(1, (int)Math.round(radius * DEPTH_SHARE)), fires);
+		dig.oresStay = oresStay;
 		int reach = Mth.ceil(radius) + LIP;
 		List<int[]> columns = new ArrayList<>();
 		for (int dx = -reach; dx <= reach; dx++) {
@@ -121,7 +127,7 @@ final class GravityMeteorCrater {
 					BlockPos pos = dig.blocks.poll();
 					budget--;
 					BlockState state = level.getBlockState(pos);
-					if (!state.isAir() && breakable(level, pos, state, owner)) {
+					if (!state.isAir() && (!dig.oresStay || !state.is(net.minecraft.tags.BlockTags.ORES)) && breakable(level, pos, state, owner)) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 					}
 					continue;
@@ -135,7 +141,7 @@ final class GravityMeteorCrater {
 						pos.move(net.minecraft.core.Direction.DOWN);
 					}
 					BlockState state = level.getBlockState(pos);
-					if (!state.isAir() && breakable(level, pos, state, owner)) {
+					if (!state.isAir() && (!dig.oresStay || !state.is(net.minecraft.tags.BlockTags.ORES)) && breakable(level, pos, state, owner)) {
 						level.setBlock(pos, scorched(random), Block.UPDATE_ALL);
 					}
 					continue;

@@ -1,0 +1,275 @@
+package com.jaymospowers.core;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Karma;
+import com.jaymospowers.power.gravity.GravityPower;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What the god-tier ultimates share (Andy's picks, 2026-12-27, after God Wand's abilities): the key, the wait, the aim, who is hurt
+ * and who is spared. Each is the right blood's with the right power, ascended and at the last rank, comes to them once first
+ * ({@link LastAnswer}), is brought out by Sneak + C held and let go, and is ready again after a Minecraft day. What each does is its
+ * own class's.
+ */
+public final class GodTier {
+	/** Once a Minecraft day; C held this long first, a press shorter than {@link #TAP} being whatever Sneak + C was before. */
+	public static final int COOLDOWN = 24_000;
+	public static final int CHARGE = 40, TAP = 6;
+	/** Held this much longer than a full charge, it fades. */
+	private static final int WAIT = 20 * 20;
+	/** How far below the point aimed at it looks for ground. */
+	private static final int GROUND_SEARCH = 64;
+	/** The most health one of them may take from another player. */
+	public static final float PLAYER_MOST = 14.0F;
+
+	/** One goes off, over {@code at}; {@code first}: the first time they ever have, when it has its film. */
+	@FunctionalInterface
+	public interface Cast {
+		void go(ServerPlayer player, Vec3 at, boolean first);
+	}
+
+	/**
+	 * One of them: its id, its name's key, who has earned it (both sides), whether it is running for them, its colour, how far off it is
+	 * aimed (0: it is brought out where they stand), the ring that marks it (blocks out), and what it does.
+	 */
+	public record Move(String id, String name, Predicate<Player> earned, Predicate<Player> running, int color, double range, double ring, Cast cast) {
+	}
+
+	/** When each is ready again (game time), by id. Kept through death. */
+	public static final AttachmentType<Map<String, Long>> READY = AttachmentRegistry.create(JaymosPowers.id("god_tier_ready"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)).copyOnDeath());
+
+	private record Charge(Move move, long since) {
+	}
+
+	private static final Map<UUID, Charge> CHARGING = new HashMap<>();
+	private static final List<Move> MOVES = new ArrayList<>();
+
+	private GodTier() {
+	}
+
+	public static void init() {
+		LastAnswer.init();
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+			!(entity instanceof ServerPlayer player && untouched(player)) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CHARGING.clear());
+	}
+
+	/** Makes {@code move} known, so nothing hurts its caster while it runs. Once, as the game starts. */
+	public static Move register(Move move) {
+		MOVES.add(move);
+		return move;
+	}
+
+	/** Nothing hurts them while one of theirs runs, nor while they answer one for the first time, nearly dead. */
+	private static boolean untouched(ServerPlayer player) {
+		Charge charge = CHARGING.get(player.getUUID());
+		if (charge != null && player.level().getGameTime() - charge.since() < CHARGE + 20 && !LastAnswer.answered(player, charge.move().id())) {
+			return true;
+		}
+		for (Move move : MOVES) {
+			if (move.running().test(player)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code player} has what {@code move} asks: earned, or in creative. */
+	public static boolean earned(Player player, Move move) {
+		return player.isCreative() || move.earned().test(player);
+	}
+
+	// ---------------------------------------------------------------- the key
+
+	/**
+	 * C pressed or let go. True when it was {@code move}'s. {@code tap}: what Sneak + C did before for this power, still done by a short
+	 * press (or null: a short press just slips away).
+	 */
+	public static boolean key(ServerPlayer player, boolean down, Move move, @Nullable Runnable tap) {
+		long now = player.level().getGameTime();
+		if (down) {
+			if (!player.isShiftKeyDown() || !player.isAlive() || !earned(player, move) || !LastAnswer.open(player, move.id())) {
+				return false;
+			}
+			long left = player.getAttachedOrElse(READY, Map.of()).getOrDefault(move.id(), 0L) - now;
+			if (left > 0 && !player.isCreative()) {
+				if (tap != null) {
+					tap.run();
+					return true;
+				}
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.god_tier.wait", Component.translatable(move.name()),
+					String.format("%d:%02d", left / 1200, left / 20 % 60)).withStyle(ChatFormatting.GRAY));
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
+				return true;
+			}
+			CHARGING.put(player.getUUID(), new Charge(move, now));
+			return true;
+		}
+		Charge charge = CHARGING.get(player.getUUID());
+		if (charge == null || charge.move() != move) {
+			return false;
+		}
+		CHARGING.remove(player.getUUID());
+		bar(player, 0.0F, null);
+		long held = now - charge.since();
+		if (held >= CHARGE) {
+			loose(player, move);
+		} else if (held < TAP && tap != null) {
+			tap.run();
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ultimate_hold.slipped").withStyle(ChatFormatting.GRAY));
+		}
+		return true;
+	}
+
+	private static void loose(ServerPlayer player, Move move) {
+		Vec3 at = aim(player, move);
+		if (at == null) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.ultimate_nowhere").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		Map<String, Long> ready = new HashMap<>(player.getAttachedOrElse(READY, Map.of()));
+		ready.put(move.id(), player.level().getGameTime() + COOLDOWN);
+		player.setAttached(READY, Map.copyOf(ready));
+		move.cast().go(player, at, LastAnswer.first(player, move.id()));
+	}
+
+	/** Every tick for a holder of its power: the charge while C is held, and the offer before it has ever answered them. */
+	public static void tick(ServerPlayer player, Move move) {
+		Charge charge = CHARGING.get(player.getUUID());
+		if (charge != null) {
+			if (charge.move() == move) {
+				charging(player, move, player.level().getGameTime() - charge.since());
+			}
+		} else if (!move.running().test(player) && earned(player, move)) {
+			LastAnswer.watch(player, move.id(), Component.translatable(move.name()));
+		}
+	}
+
+	/** Downed, dead, or the power went away: what was being charged is dropped. */
+	public static void forget(ServerPlayer player) {
+		if (CHARGING.remove(player.getUUID()) != null) {
+			bar(player, 0.0F, null);
+		}
+	}
+
+	private static void bar(ServerPlayer player, float fill, @Nullable Component caption) {
+		HudBar.hold(player, "god_tier", fill, HudBar.GOLD, caption, false);
+	}
+
+	/** C held: the bar fills, a ball of light swells at the chest, and a ring only they see shows where it will come. */
+	private static void charging(ServerPlayer player, Move move, long held) {
+		ServerLevel level = player.level();
+		if (!player.isAlive() || player.isSpectator() || held >= CHARGE + WAIT) {
+			forget(player);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ultimate_hold.faded").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (held == CHARGE) {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
+		}
+		if (held < TAP || held % 4 != 0) {
+			return;
+		}
+		float charge = Math.min(1.0F, held / (float)CHARGE);
+		bar(player, charge, Component.translatable(charge >= 1.0F ? "hud.jaymospowers.ultimate_hold.full" : "hud.jaymospowers.ultimate_hold"));
+		MagicFx.orb(level, player.position().add(0.0, player.getBbHeight() * 0.65, 0.0), 0.3F + 0.7F * charge, move.color(), 6);
+		Vec3 at = aim(player, move);
+		if (at == null) {
+			return;
+		}
+		int points = 36;
+		var marker = MagicFx.wisp(move.color(), 1.6F);
+		for (int i = 0; i < points; i++) {
+			double a = i * Math.PI * 2.0 / points + held * 0.01;
+			level.sendParticles(player, marker, true, false, at.x + Math.cos(a) * move.ring(), at.y + 0.3, at.z + Math.sin(a) * move.ring(), 1, 0.0, 0.0, 0.0, 0.0);
+		}
+	}
+
+	/** Where it is aimed: on the first solid ground at or under the point they look at, or null with none there. Their own feet for a range of 0. */
+	private static @Nullable Vec3 aim(ServerPlayer player, Move move) {
+		if (move.range() <= 0.0) {
+			return player.position();
+		}
+		ServerLevel level = player.level();
+		// a hair back towards them, so a wall's face counts as the ground in front of it
+		Vec3 to = GravityPower.aimPoint(player, move.range()).subtract(player.getViewVector(1.0F).scale(0.05));
+		BlockPos from = BlockPos.containing(to);
+		for (int dy = 0; dy <= GROUND_SEARCH && from.getY() - dy > level.getMinY(); dy++) {
+			BlockPos pos = from.below(dy);
+			if (level.getBlockState(pos).isSolid()) {
+				return new Vec3(to.x, pos.getY() + 1.0, to.z);
+			}
+		}
+		return null;
+	}
+
+	// ---------------------------------------------------------------- who is hurt
+
+	/** Friends and the harmless: none of them touches these. */
+	public static boolean spared(ServerPlayer player, LivingEntity e) {
+		if (e == player || !e.isAlive() || e.isSpectator() || e.isInvulnerable() || e instanceof ArmorStand || player.isAlliedTo(e)
+			|| player.getRootVehicle() == e.getRootVehicle()) {
+			return true;
+		}
+		if (e instanceof Player other) {
+			return other.isCreative() || !player.canHarmPlayer(other) || Downed.isDowned(other);
+		}
+		if (e instanceof OwnableEntity pet && pet.getOwner() instanceof LivingEntity owner) {
+			return owner == player || owner instanceof Player other && !player.canHarmPlayer(other) || player.isAlliedTo(owner);
+		}
+		// villagers and Kingdoms' folk, unless they are outlaws or have turned on a player
+		return (e instanceof AbstractVillager || e.entityTags().contains(Downed.DOWNABLE_TAG)) && Karma.guilt(e) <= 0.0F
+			&& !(e instanceof Mob mob && mob.getTarget() instanceof Player);
+	}
+
+	/**
+	 * One blow on {@code foe}. Another player never loses more than {@code playerMost} in all to one of these: {@code taken} counts the
+	 * health that really went, by who lost it. Anything else, a boss too, takes it all.
+	 */
+	public static void harm(ServerPlayer player, ServerLevel level, LivingEntity foe, float damage, float playerMost, Map<UUID, Float> taken,
+		Vaporize.@Nullable Zone zone) {
+		float already = taken.getOrDefault(foe.getUUID(), 0.0F);
+		float amount = foe instanceof Player ? Math.min(damage, playerMost - already) : damage;
+		if (amount <= 0.0F) {
+			return;
+		}
+		float was = foe.getHealth() + foe.getAbsorptionAmount();
+		foe.damageCooldownTime = 0;
+		if (zone == null) {
+			foe.hurtServer(level, level.damageSources().playerAttack(player), amount);
+		} else {
+			Vaporize.strike(player, zone, () -> foe.hurtServer(level, level.damageSources().playerAttack(player), amount));
+		}
+		taken.put(foe.getUUID(), already + Math.max(0.0F, was - foe.getHealth() - foe.getAbsorptionAmount()));
+	}
+}

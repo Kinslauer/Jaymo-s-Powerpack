@@ -63,7 +63,7 @@
  "power.jaymospowers.gravity.key.ability_4.hud": "Tap %4$s|Crush\nHold %4$s, let go|Gravity Wave\n%4$s while lifting|Inversion\n%12$s + %4$s|Comet Ram",
  "power.jaymospowers.gravity.key.mode.hud": "%5$s|Immense Field\nHold %5$s|Lighter\n%11$s + hold %5$s|Heavier",
  "power.jaymospowers.gravity.key.starter.hud": "Hold %1$s|Lift (weak)",
- "power.jaymospowers.gravity.key.ultimate.ascended_corrupted.hud": "%6$s|Skyfall",
+ "power.jaymospowers.gravity.key.ultimate.ascended_corrupted.hud": "%6$s|Skyfall\n%11$s + hold %6$s|Dying Star (last rank)",
  "power.jaymospowers.gravity.key.ultimate.corrupted.hud": "%6$s|Singularity",
  "power.jaymospowers.gravity.key.ultimate.hud": "Hold %6$s, let go|Meteor",
  "power.jaymospowers.resonance.key.ability_1.corrupted.hud": "%1$s|Sculk Pulse",

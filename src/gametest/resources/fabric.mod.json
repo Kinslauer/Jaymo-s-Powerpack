@@ -37,6 +37,7 @@
 			"com.jaymospowers.fight.StanceTests",
 			"com.jaymospowers.fight.PowerFightTests",
 			"com.jaymospowers.power.arsenal.HeavensArmouryTests",
+			"com.jaymospowers.power.gravity.GravityDyingStarTests",
 			"com.jaymospowers.power.zfighter.ZFighterCoreGuardTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",

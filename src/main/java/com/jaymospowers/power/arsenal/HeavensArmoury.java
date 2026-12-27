@@ -2,21 +2,16 @@ package com.jaymospowers.power.arsenal;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
-import com.jaymospowers.core.HudBar;
+import com.jaymospowers.core.GodTier;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Shakes;
-import com.jaymospowers.core.LastAnswer;
 import com.jaymospowers.core.Training;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.Vaporize;
 import com.jaymospowers.core.fx.MagicFx;
-import com.jaymospowers.core.wounds.Downed;
-import com.jaymospowers.core.wounds.Karma;
 import com.jaymospowers.divine.DivineSense;
-import com.jaymospowers.power.gravity.GravityPower;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
-import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,11 +19,9 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -37,13 +30,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -54,12 +42,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
  * <b>Heaven's Armoury</b>, the ultimate of a Divine-born who holds the Pocket Arsenal (Andy, 2026-12-27: port some of God
  * Wand's abilities "to give some abilities some extremely powerful ultimates. Like a divine born arsenal user"). For a
- * Divine-born, ascended, at the last rank of training, once it has first answered them ({@link LastAnswer}). Sneak and hold C to charge it while a ring shows where it falls; let go
+ * Divine-born, ascended, at the last rank of training, once it has first answered them ({@link GodTier}). Sneak and hold C to
+ * charge it while a ring shows where it falls; let go
  * and:
  * <ol>
  * <li>a wall of golden gates opens behind and over them ({@link #GATES_END});</li>
@@ -69,8 +57,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link SunderCone}) that hurts all it reaches and tears the ground out.</li>
  * </ol>
  * Nothing hurts the caster while it lasts. It deals about twice the Gravity Meteor's worst to anything caught in the middle of all
- * of it, bosses the same as anyone (Andy's picks, 2026-12-27). Another player loses at most {@link #PLAYER_MOST}, and the caster's
- * friends, beasts and peaceful folk are spared ({@link #spared}).
+ * of it, bosses the same as anyone (Andy's picks, 2026-12-27). Another player loses at most {@link GodTier#PLAYER_MOST}, and the caster's
+ * friends, beasts and peaceful folk are spared ({@link GodTier#spared}).
  *
  * <p>The ground: only where mobs may grief and never on a settlement's land; no ores, nothing that holds something, no liquid.
  * What it takes is gone for good, like the Meteor's crater (his pick), and drops nothing.
@@ -84,13 +72,6 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HeavensArmoury {
 	// ---- tuning ----
-	/** Its name to {@link LastAnswer}. */
-	static final String ID = "heavens_armoury";
-	/** Once a Minecraft day (Andy's pick), and how long C is held first. */
-	public static final int COOLDOWN = 24_000;
-	static final int CHARGE_TICKS = 40;
-	/** Held this much longer than a full charge, it fades. */
-	static final int WAIT_TICKS = 20 * 20;
 	/** The first time only: the film as the gates open (ticks), with bars for everyone this near. */
 	static final int FILM_TICKS = 50;
 	static final double FILM_WITNESSES = 48.0;
@@ -113,8 +94,8 @@ public final class HeavensArmoury {
 	/** Skysunder's cone (blocks), and what it does each time and at the last, on its axis (half at its skin). */
 	public static final double LENGTH = 96.0, WIDTH = 22.0;
 	static final float BEAM_DAMAGE = 6.0F, BURST_DAMAGE = 40.0F;
-	/** The most health the rain may take from another player, and the two together. */
-	static final float PLAYER_RAIN = 4.0F, PLAYER_MOST = 14.0F;
+	/** The most health the rain alone may take from another player ({@link GodTier#PLAYER_MOST} with the light). */
+	static final float PLAYER_RAIN = 4.0F;
 
 	/** Digging, each tick: blocks looked at, blocks taken, and the time it may use. */
 	static final int CHECKS = 40_000, WRITES = 400;
@@ -127,7 +108,6 @@ public final class HeavensArmoury {
 
 	/** The gold of it, and its white heart. */
 	public static final int GOLD = 0xFFC94A, HEART = 0xFFF3C8;
-	private static final ParticleOptions MARKER = MagicFx.wisp(GOLD, 1.6F);
 
 	/**
 	 * An armoury open: when, the ground it rains on, where the caster stood and faced (radians), the room over their head (0-1 of
@@ -156,10 +136,6 @@ public final class HeavensArmoury {
 	public static final AttachmentType<Armoury> ARMOURY = AttachmentRegistry.create(JaymosPowers.id("arsenal_armoury"),
 		builder -> builder.syncWith(Armoury.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** When it is ready again (game time). Kept through death. */
-	public static final AttachmentType<Long> READY = AttachmentRegistry.create(JaymosPowers.id("arsenal_armoury_ready"),
-		builder -> builder.persistent(Codec.LONG).copyOnDeath());
-
 	/** The server's side of one: what each foe has lost to it, and the digging. */
 	private static final class Live {
 		final Map<UUID, Float> taken = new HashMap<>();
@@ -169,30 +145,20 @@ public final class HeavensArmoury {
 	}
 
 	private static final Map<UUID, Live> LIVE = new HashMap<>();
-	/** Who is holding C to charge it, and since when. */
-	private static final Map<UUID, Long> CHARGING = new HashMap<>();
+	/** Aimed as far as the Sword of Damocles is. */
+	static final GodTier.Move MOVE = GodTier.register(new GodTier.Move("heavens_armoury", "power.jaymospowers.arsenal.armoury.name",
+		HeavensArmoury::born, HeavensArmoury::busy, GOLD, ArsenalDamocles.RANGE, RAIN_RADIUS, HeavensArmoury::open));
 
 	private HeavensArmoury() {
 	}
 
 	static void init() {
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-			!(entity instanceof ServerPlayer player && (busy(player) || answering(player))) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			LIVE.clear();
-			CHARGING.clear();
-		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIVE.clear());
 	}
 
-	/** A Divine-born, ascended, at the last rank (or anyone in creative). */
-	public static boolean unlocked(Player player) {
-		return player.isCreative() || DivineSense.is(player) && Fate.isAscended(player) && Mastery.rank(player) >= Training.RANKS;
-	}
-
-	/** The first time, nothing hurts them while they answer it either: they are nearly dead. */
-	private static boolean answering(ServerPlayer player) {
-		Long since = CHARGING.get(player.getUUID());
-		return since != null && player.level().getGameTime() - since < CHARGE_TICKS + 20 && !LastAnswer.answered(player, ID);
+	/** A Divine-born, ascended, at the last rank. */
+	private static boolean born(Player player) {
+		return DivineSense.is(player) && Fate.isAscended(player) && Mastery.rank(player) >= Training.RANKS;
 	}
 
 	/** Whether {@code player}'s armoury is open (both sides). */
@@ -202,94 +168,26 @@ public final class HeavensArmoury {
 
 	/** C pressed or let go. True when it was the armoury's: a plain C goes on to the Hundred Blades as ever. */
 	static boolean key(ServerPlayer player, boolean down) {
-		UUID id = player.getUUID();
 		if (busy(player)) {
 			if (down) {
 				loose(player);
 			}
 			return true;
 		}
-		if (down) {
-			if (!player.isShiftKeyDown() || !player.isAlive() || !unlocked(player) || !LastAnswer.open(player, ID) || ArsenalSeal.busy(player)) {
-				return false;
-			}
-			long left = player.getAttachedOrElse(READY, 0L) - player.level().getGameTime();
-			if (left > 0 && !player.isCreative()) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.armoury_wait",
-					String.format("%d:%02d", left / 1200, left / 20 % 60)).withStyle(ChatFormatting.GRAY));
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
-				return true;
-			}
-			CHARGING.put(id, player.level().getGameTime());
-			return true;
-		}
-		Long since = CHARGING.remove(id);
-		if (since == null) {
-			return false;
-		}
-		bar(player, 0.0F, null);
-		if (player.level().getGameTime() - since >= CHARGE_TICKS) {
-			open(player);
-		} else {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ultimate_hold.slipped").withStyle(ChatFormatting.GRAY));
-		}
-		return true;
-	}
-
-	private static void bar(ServerPlayer player, float fill, @Nullable Component caption) {
-		HudBar.hold(player, "heavens_armoury", fill, HudBar.GOLD, caption, false);
-	}
-
-	/** C held: the bar fills, a ball of light swells at the chest, and the ring shows where the swords will fall. */
-	private static void charging(ServerPlayer player, long held) {
-		ServerLevel level = player.level();
-		if (held >= CHARGE_TICKS + WAIT_TICKS) {
-			CHARGING.remove(player.getUUID());
-			bar(player, 0.0F, null);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ultimate_hold.faded").withStyle(ChatFormatting.GRAY));
-			return;
-		}
-		float charge = Math.min(1.0F, held / (float)CHARGE_TICKS);
-		if (held == CHARGE_TICKS) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
-		}
-		if (held % 4 != 0) {
-			return;
-		}
-		bar(player, charge, Component.translatable(charge >= 1.0F ? "hud.jaymospowers.ultimate_hold.full" : "hud.jaymospowers.ultimate_hold"));
-		MagicFx.orb(level, player.position().add(0.0, player.getBbHeight() * 0.65, 0.0), 0.3F + 0.7F * charge, GOLD, 6);
-		BlockPos ground = ArsenalDamocles.aimedGround(player);
-		if (ground == null) {
-			return;
-		}
-		Vec3 to = GravityPower.aimPoint(player, ArsenalDamocles.RANGE);
-		int points = 36;
-		for (int i = 0; i < points; i++) {
-			double a = i * Math.PI * 2.0 / points + held * 0.01;
-			level.sendParticles(player, MARKER, true, false, to.x + Math.cos(a) * RAIN_RADIUS, ground.getY() + 1.3, to.z + Math.sin(a) * RAIN_RADIUS,
-				1, 0.0, 0.0, 0.0, 0.0);
-		}
+		return !(down && ArsenalSeal.busy(player)) && GodTier.key(player, down, MOVE, null);
 	}
 
 	/** Let go, fully charged: the gates open. */
-	private static void open(ServerPlayer player) {
+	private static void open(ServerPlayer player, Vec3 target, boolean first) {
 		ServerLevel level = player.level();
-		BlockPos ground = ArsenalDamocles.aimedGround(player);
-		if (ground == null) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.ultimate_nowhere").withStyle(ChatFormatting.GRAY));
-			return;
-		}
 		long now = level.getGameTime();
-		player.setAttached(READY, now + COOLDOWN);
-		Vec3 at = GravityPower.aimPoint(player, ArsenalDamocles.RANGE);
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult roof = level.clip(new ClipContext(eye, eye.add(0.0, 24.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		float room = roof.getType() == HitResult.Type.MISS ? 1.0F : (float)Mth.clamp((roof.getLocation().y - eye.y) / 24.0, 0.15, 1.0);
-		Vec3 target = new Vec3(at.x, ground.getY() + 1.0, at.z);
 		player.setAttached(ARMOURY, new Armoury(now, target, player.position(), player.getYRot() * Mth.DEG_TO_RAD, room, player.getRandom().nextInt(),
 			-1, Vec3.ZERO, Vec3.ZERO));
 		LIVE.put(player.getUUID(), new Live());
-		if (LastAnswer.first(player, ID)) {
+		if (first) {
 			UltimateFilm.play(player, UltimateFilm.SKYWARD, FILM_TICKS, player.position(), null, FILM_WITNESSES);
 		}
 		MagicFx.sigil(level, player.position().add(0.0, 0.05, 0.0), 5.0F, GOLD, RAIN_END);
@@ -319,21 +217,10 @@ public final class HeavensArmoury {
 
 	/** Every tick for the caster. */
 	static void tick(ServerPlayer player) {
-		Long since = CHARGING.get(player.getUUID());
+		GodTier.tick(player, MOVE);
 		ServerLevel level = player.level();
-		if (since != null) {
-			if (!player.isAlive() || player.isSpectator()) {
-				CHARGING.remove(player.getUUID());
-				bar(player, 0.0F, null);
-			} else {
-				charging(player, level.getGameTime() - since);
-			}
-		}
 		Armoury armoury = player.getAttached(ARMOURY);
 		if (armoury == null) {
-			if (since == null && unlocked(player)) {
-				LastAnswer.watch(player, ID, Component.translatable("power.jaymospowers.arsenal.armoury.name"));
-			}
 			return;
 		}
 		Live live = LIVE.get(player.getUUID());
@@ -402,11 +289,11 @@ public final class HeavensArmoury {
 	private static void rain(ServerPlayer player, ServerLevel level, Vec3 target, Live live) {
 		AABB box = new AABB(target.x - RAIN_RADIUS, target.y - RAIN_BELOW, target.z - RAIN_RADIUS,
 			target.x + RAIN_RADIUS, target.y + RAIN_ABOVE, target.z + RAIN_RADIUS);
-		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spared(player, e))) {
+		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !GodTier.spared(player, e))) {
 			double dx = foe.getX() - target.x, dz = foe.getZ() - target.z;
 			double out = Math.sqrt(dx * dx + dz * dz) / RAIN_RADIUS;
 			if (out <= 1.0) {
-				harm(player, level, foe, RAIN_DAMAGE * (float)(1.0 - 0.5 * out), true, live.taken, null);
+				GodTier.harm(player, level, foe, RAIN_DAMAGE * (float)(1.0 - 0.5 * out), PLAYER_RAIN, live.taken, null);
 			}
 		}
 	}
@@ -422,12 +309,12 @@ public final class HeavensArmoury {
 			Vec3 end = cone.point(reach);
 			AABB box = new AABB(cone.origin(), end).inflate(cone.radius(reach) + 1.0);
 			Vaporize.Zone zone = new Vaporize.Zone(cone.origin(), end, cone.radius(0.0));
-			for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !spared(player, e))) {
+			for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, e -> !GodTier.spared(player, e))) {
 				if (cone.intersects(foe.getBoundingBox(), reach)) {
 					Vec3 to = foe.getBoundingBox().getCenter().subtract(cone.origin());
 					double along = Mth.clamp(to.dot(cone.direction()), 0.0, LENGTH);
 					double out = Math.min(1.0, to.subtract(cone.direction().scale(along)).length() / cone.radius(along));
-					harm(player, level, foe, (burst ? BURST_DAMAGE : BEAM_DAMAGE) * (float)(1.0 - 0.5 * out), false, live.taken, zone);
+					GodTier.harm(player, level, foe, (burst ? BURST_DAMAGE : BEAM_DAMAGE) * (float)(1.0 - 0.5 * out), GodTier.PLAYER_MOST, live.taken, zone);
 				}
 			}
 		}
@@ -475,45 +362,6 @@ public final class HeavensArmoury {
 			&& !state.is(BlockTags.ORES);
 	}
 
-	/** Friends and the harmless: nothing here touches them. */
-	static boolean spared(ServerPlayer player, LivingEntity e) {
-		if (e == player || !e.isAlive() || e.isSpectator() || e.isInvulnerable() || e instanceof ArmorStand || player.isAlliedTo(e)
-			|| player.getRootVehicle() == e.getRootVehicle()) {
-			return true;
-		}
-		if (e instanceof Player other) {
-			return other.isCreative() || !player.canHarmPlayer(other) || Downed.isDowned(other);
-		}
-		if (e instanceof OwnableEntity pet && pet.getOwner() instanceof LivingEntity owner) {
-			return owner == player || owner instanceof Player other && !player.canHarmPlayer(other) || player.isAlliedTo(owner);
-		}
-		// villagers and Kingdoms' folk, unless they are outlaws or have turned on a player
-		return (e instanceof AbstractVillager || e.entityTags().contains(Downed.DOWNABLE_TAG)) && Karma.guilt(e) <= 0.0F
-			&& !(e instanceof Mob mob && mob.getTarget() instanceof Player);
-	}
-
-	/** The most health this may take from {@code foe}; no limit (infinity) for anything but a player. */
-	static float most(LivingEntity foe, boolean rain) {
-		return foe instanceof Player ? rain ? PLAYER_RAIN : PLAYER_MOST : Float.POSITIVE_INFINITY;
-	}
-
-	/** One blow on {@code foe}, never past what it may lose in all ({@link #most}), counted by the health that really went. */
-	static void harm(ServerPlayer player, ServerLevel level, LivingEntity foe, float damage, boolean rain, Map<UUID, Float> taken, Vaporize.@Nullable Zone zone) {
-		float already = taken.getOrDefault(foe.getUUID(), 0.0F);
-		float amount = Math.min(damage, most(foe, rain) - already);
-		if (amount <= 0.0F) {
-			return;
-		}
-		float was = foe.getHealth() + foe.getAbsorptionAmount();
-		foe.damageCooldownTime = 0;
-		if (zone == null) {
-			foe.hurtServer(level, level.damageSources().playerAttack(player), amount);
-		} else {
-			Vaporize.strike(player, zone, () -> foe.hurtServer(level, level.damageSources().playerAttack(player), amount));
-		}
-		taken.put(foe.getUUID(), already + Math.max(0.0F, was - foe.getHealth() - foe.getAbsorptionAmount()));
-	}
-
 	/** It is over. */
 	private static void close(ServerPlayer player) {
 		player.removeAttached(ARMOURY);
@@ -522,9 +370,7 @@ public final class HeavensArmoury {
 
 	/** Downed, or the power went away. */
 	static void onLost(ServerPlayer player) {
-		if (CHARGING.remove(player.getUUID()) != null) {
-			bar(player, 0.0F, null);
-		}
+		GodTier.forget(player);
 		if (busy(player)) {
 			close(player);
 		}
