@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: gemini/sharks-step5-tideborn
 with: 
@@ -24,3 +24,5 @@ owns:
 
 ## Done
 PR #4313 opened (`gemini/sharks-step5-tideborn`). Kingdoms build + `compileGametestJava` + `pr_checks.py` passed. Watching CI checks. Not tested in a live game run.
+
+Merged 2026-12-27 after review. Not played.

@@ -25,3 +25,19 @@ owns:
 ## Done
 Deck, talk and place work built; all 290 Kingdoms gametests pass. Not played.
 - 2026-12-27 15:51 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+
+## Andy's picks
+
+Sky ships (page 1, 2026-12-27):
+- Fly: balloon, cartographer, conquest, farmhouse, fletcher, leatherworker, library, patrol, pirate, skiff, steamer.
+- Sail on water: great, light, swift (Solmere's three). Stay moored: cargo, cleric, mason.
+- Balloon: "They should drop tnt and dynamite from these and destroying their balloons should cause them to crash, part of why collision is so important"
+- Patrol: "Cartographer ship please". Pirate: "Fletcher ship w cannons". Steamer: "Give this the leatherworker ship design".
+
+Space ships (sent in chat, 2026-12-27; page https://claude.ai/artifact/6DpegApZXxNkrU69XFg5d1):
+- Space pod: space and sky ("Let it fly nose forward"). Dart, Mule, Wayfarer: space and sky.
+- Raiders' hunter: space and sky ("They can land like the raider pods"). Raiders' big ship: space only. Breaching pod: space only.
+- Patrol cutter: space only. Solmeri raid ship: space and sky. Solmeri outrider: space and sky. Convoy hauler: space only.
+- Raiders' landing pods: space and sky, new design ("Same as strike team but holds more and is larger").
+- Patrol pods: space and sky, looks like the Patrol cutter.
+- Strike team pod: space and sky, new design ("Like helldiver's drop pods. Thrusters on bottom, they drop in fast and open to up to 4 soldiers").

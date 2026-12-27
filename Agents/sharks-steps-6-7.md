@@ -25,3 +25,5 @@ owns:
 
 ## Done
 PR #4319 opened (`gemini/sharks-step6-species`), Powers build + `compileGametestJava` + `pr_checks.py` passed. Watching CI on #4319 and #4318. Not tested in a live game run.
+
+Reviewed and fixed 2026-12-27 (2eed0c0d1c): only big sharks fight back, scent passes pups, breeding through the shared rules (#4318, merged), art from the generator, pup bucket is a real fish bucket, real bite/breeding tests. Waiting on CI. Not played.
