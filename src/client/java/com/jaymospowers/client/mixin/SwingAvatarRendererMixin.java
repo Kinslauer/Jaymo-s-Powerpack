@@ -1,6 +1,7 @@
 package com.jaymospowers.client.mixin;
 
 import com.jaymospowers.client.fight.ChargedPunchPose;
+import com.jaymospowers.client.fight.HandsPose;
 import com.jaymospowers.client.fight.EvadePose;
 import com.jaymospowers.client.fight.SwingPose;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,6 +20,7 @@ abstract class SwingAvatarRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$swingPose(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		SwingPose.extract(entity, state, partialTicks);
+		HandsPose.extract(entity, state, partialTicks);
 		ChargedPunchPose.extract(entity, state, partialTicks);
 		EvadePose.extract(entity, state, partialTicks);
 	}
