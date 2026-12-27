@@ -1,0 +1,32 @@
+package com.jaymospowers.core;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * The server never stops for the land under a flying player. The game reads the blocks a player is in on every tick and
+ * every move, and where that chunk isn't made yet the read waits for it: a player at the edge of new land held the whole
+ * server still for seconds at a time (over half of its time on a test flight into new land, the worst single wait 9.9 s).
+ * Instead a player over land that isn't made doesn't tick until it is ({@code LandUnderTickMixin}), and a move onto such
+ * land isn't taken ({@code LandUnderMoveMixin}): they stay at its edge for the server, while the land is made on the
+ * worker threads. Their own game stops them at the same edge ({@code TerrainAhead}).
+ */
+public final class LandUnder {
+	/** blocks round a player's box that are read with it (the game looks one block out for collisions) */
+	private static final double MARGIN = 1.0;
+
+	private LandUnder() {
+	}
+
+	/** every chunk that {@code box}, or one block round it, touches is made and loaded */
+	public static boolean made(ServerLevel level, AABB box) {
+		return Loaded.made(level, Mth.floor(box.minX - MARGIN), Mth.floor(box.minZ - MARGIN), Mth.floor(box.maxX + MARGIN), Mth.floor(box.maxZ + MARGIN));
+	}
+
+	/** {@code box} may go from {@code x, z} to {@code toX, toZ}: every chunk under it on the way is made */
+	public static boolean mayMove(ServerPlayer player, AABB box, double x, double z, double toX, double toZ) {
+		return player.isSpectator() || made(player.level(), box.expandTowards(toX - x, 0, toZ - z));
+	}
+}
