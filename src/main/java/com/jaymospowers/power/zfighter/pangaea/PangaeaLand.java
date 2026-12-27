@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.power.zfighter.incursion.FallingWorldFeature;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
 import java.util.ArrayList;
@@ -49,6 +50,7 @@ public final class PangaeaLand {
 	private final int[] heights;
 	private final @Nullable PangaeaKept kept;
 	private final Holder<Biome> deep, fell;
+	final int @Nullable [] city;
 	private final BlockState holystone = block("jaymospowers:holystone", Blocks.STONE);
 	private final BlockState aetherGrass = block("jaymospowers:aether_grass_block", Blocks.GRASS_BLOCK), aetherDirt = block("jaymospowers:aether_dirt", Blocks.DIRT);
 
@@ -61,6 +63,31 @@ public final class PangaeaLand {
 		this.heights = heights;
 		this.deep = deep;
 		this.fell = fell;
+		this.city = this.city();
+	}
+
+	/** Where the fallen world's city stands: the chunk in the thick of its piece (x, z), and the height of its streets; null if it has no piece. */
+	private int @Nullable [] city() {
+		int[] best = null;
+		double most = 0.0;
+		for (Map.Entry<Long, World> piece : this.plan.pieces().entrySet()) {
+			if (piece.getValue() != World.FELL) {
+				continue;
+			}
+			int cellX = (int) (piece.getKey() >> 32), cellZ = piece.getKey().intValue();
+			double[] heart = this.plan.heart(cellX, cellZ);
+			for (int x = (int) heart[0] - 640 >> 5; x <= (int) heart[0] + 640 >> 5; x++) {
+				for (int z = (int) heart[1] - 640 >> 5; z <= (int) heart[1] + 640 >> 5; z++) {
+					Spot spot = this.plan.at((x << 5) + 8, (z << 5) + 8);
+					double room = Math.min(spot.seam(), spot.shore());
+					if (spot.cellX() == cellX && spot.cellZ() == cellZ && room > most) {
+						most = room;
+						best = new int[] {x << 1, z << 1, this.sea + (int) this.plan.line((x << 5) + 8, (z << 5) + 8)};
+					}
+				}
+			}
+		}
+		return best;
 	}
 
 	PangaeaPlan plan() {
@@ -113,9 +140,10 @@ public final class PangaeaLand {
 	public void dress(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		for (World world : this.worlds(chunk.getPos())) {
 			PangaeaSource source = this.sources.get(world);
-			// (the fallen world's city isn't here yet)
 			if (source != null && source.ground.generator() instanceof NoiseBasedChunkGenerator) {
 				PangaeaHeights.during(source.rise, () -> source.ground.generator().applyBiomeDecoration(level, chunk, structures));
+			} else if (world == World.FELL && this.city != null) {
+				FallingWorldFeature.city(level, this.city[0], this.city[1], this.plan.seed(), false, chunk.getPos().x(), chunk.getPos().z(), this.city[2]);
 			}
 		}
 	}
@@ -243,7 +271,14 @@ public final class PangaeaLand {
 		double top = line;
 		if (world == World.FELL && !sunk) {
 			double wide = PangaeaPlan.broad(81L, x / 70.0, z / 70.0), fine = PangaeaPlan.broad(82L, x / 9.0, z / 9.0);
-			top = line + (1.0 - pull) * ((wide - 0.5) * 26.0 + Math.max(0.0, fine - 0.55) * 14.0 - pit(x, z));
+			double rough = (wide - 0.5) * 26.0 + Math.max(0.0, fine - 0.55) * 14.0 - pit(x, z), level = line;
+			if (this.city != null) {
+				// level under its city, and a little way out
+				double off = Math.hypot(x - (this.city[0] * 16 + 8), z - (this.city[1] * 16 + 8)), flat = 1.0 - ease((off - FallingWorldFeature.REACH * 16.0 - 12.0) / 60.0);
+				rough *= 1.0 - flat;
+				level += (this.city[2] - line) * flat;
+			}
+			top = level + (1.0 - pull) * rough;
 		}
 		int at = (int) Math.round(top);
 		for (int y = at; y >= to.bottom; y--) {

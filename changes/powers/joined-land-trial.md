@@ -11,6 +11,7 @@
   scorched and torn, cracked open in places with magma at the bottom, but always at one height, so you can walk across.
 - The Nether's pieces lie open under the sky, with stretches where the roof held. The Aether came down: its turf is under your
   feet, and what stayed up hangs low over it.
-- Not in yet: the fallen world's city, who lives there, each world's own rules, and the joining itself. `docs/Pangaea-Plan.md`
+- The world that fell is broken ground round its city, as it was up in the sky.
+- Not in yet: who lives there, each world's own rules, and the joining itself. `docs/Pangaea-Plan.md`
   has Andy's picks and the parts still to come.
 - Built; not played.

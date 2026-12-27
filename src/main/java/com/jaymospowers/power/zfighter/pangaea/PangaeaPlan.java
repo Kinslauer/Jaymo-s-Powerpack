@@ -54,6 +54,10 @@ public final class PangaeaPlan {
 		return this.pieces;
 	}
 
+	long seed() {
+		return this.seed;
+	}
+
 	public int middleX() {
 		return this.middleX;
 	}
