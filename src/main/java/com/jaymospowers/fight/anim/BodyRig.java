@@ -455,6 +455,13 @@ public final class BodyRig {
 		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
 	}
 
+	/** Fists only, after {@link #apply}: the elbow the next {@link #blade} is asked of, on along the line from its shoulder. */
+	public void elbowWith(boolean off) {
+		int which = off ? 1 : 0;
+		this.grip.set(this.elbow[which]);
+		this.blade.rotationTo(NORTH, this.scratch.set(this.elbow[which]).sub(this.shoulder[which]).normalize());
+	}
+
 	/**
 	 * Fists only, after {@link #apply}: both forearms in the world, the main arm's first, each from its elbow to
 	 * {@code past} pixels beyond the fist's middle, for a body at {@code feet} facing {@code bodyYaw} at {@code scale}.

@@ -60,7 +60,10 @@ public enum Style {
 		kick(Motion.KNEE, false, 0.0F, 0.2F), kick(Motion.LEG_SWEEP, false, -45.0F, 0.0F), kick(Motion.CRESCENT_KICK, false, -45.0F, 0.2F),
 		kick(Motion.FLYING_DOUBLE_KICK, false, 0.0F, 1.0F),
 		// and a power's hand strokes
-		art(Motion.ELBOW, -45.0F, 0.3F), art(Motion.PALM, 0.0F, 0.6F), art(Motion.DOUBLE_PALM, 0.0F, 0.9F), art(Motion.DRAGON_FIST, 0.0F, 0.6F));
+		art(Motion.ELBOW, -45.0F, 0.3F), art(Motion.PALM, 0.0F, 0.6F), art(Motion.DOUBLE_PALM, 0.0F, 0.9F), art(Motion.DRAGON_FIST, 0.0F, 0.6F),
+		// and a Solmeri's ({@link KinStrings})
+		kin(Motion.LEAD_ELBOW, true, 35.0F, 0.45F, KinStrings.ELBOW_DAMAGE), kin(Motion.REAR_ELBOW, false, -35.0F, 0.45F, KinStrings.ELBOW_DAMAGE),
+		kin(Motion.BACKFIST, true, -45.0F, 0.35F, KinStrings.BACKFIST_DAMAGE));
 
 	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
 	public static final float REACH = 0.4F;
@@ -122,6 +125,11 @@ public enum Style {
 
 	private static Stroke art(Motion clip, float angle, float push) {
 		return new Stroke(10, 5, 5, 1, 1, 1.0F, angle, push, clip, false);
+	}
+
+	/** As quick a clip as a punch's: how long it really takes is {@link KinStrings#slowness}'s. */
+	private static Stroke kin(Motion clip, boolean off, float angle, float push, float damage) {
+		return new Stroke(7, 3, 5, 1, 1, damage, angle, push, clip, off);
 	}
 
 	private static Stroke stroke(int duration, int peak, int recovery, int before, int after, float damage, float angle, float push) {

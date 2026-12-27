@@ -49,7 +49,7 @@ public final class BodyClips {
 		ATTACK_04, RECOVERY_04, ATTACK_05, RECOVERY_05, ATTACK_06, RECOVERY_06,
 		// the bare body's own: kicks, and the strokes a power's art adds to the fists
 		ROUNDHOUSE, REAR_ROUNDHOUSE, BACK_KICK, TORNADO_KICK, FRONT_KICK, SIDE_KICK, AXE_KICK, HOOK_KICK, FLYING_SIDE_KICK, KNEE, LEG_SWEEP,
-		CRESCENT_KICK, FLYING_DOUBLE_KICK, ELBOW, PALM, DOUBLE_PALM, DRAGON_FIST, BARE_RECOVERY
+		CRESCENT_KICK, FLYING_DOUBLE_KICK, ELBOW, PALM, DOUBLE_PALM, DRAGON_FIST, LEAD_ELBOW, REAR_ELBOW, BACKFIST, BARE_RECOVERY
 	}
 
 	// Model pixels and degrees. Positive yaw turns toward the main hand, positive lift points up.
