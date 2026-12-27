@@ -258,7 +258,7 @@ public final class ArsenalDamocles {
 	}
 
 	/** Where it's aimed: the first solid block at or below where the crosshair lands, or null if there's no ground there. */
-	private static @Nullable BlockPos aimedGround(ServerPlayer player) {
+	static @Nullable BlockPos aimedGround(ServerPlayer player) {
 		ServerLevel level = player.level();
 		// a hair back towards you, so a wall's face counts as the ground in front of it
 		Vec3 to = GravityPower.aimPoint(player, RANGE).subtract(player.getViewVector(1.0F).scale(0.05));

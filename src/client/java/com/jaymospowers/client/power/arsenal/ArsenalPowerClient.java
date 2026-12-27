@@ -60,6 +60,8 @@ public final class ArsenalPowerClient implements PowerClient {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalReachRenderer::render);
 		// Hundred Blades: the rifts in the sky
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalSkyRenderer::render);
+		// Heaven's Armoury: its gates, swords, blade and light
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalArmouryRenderer::render);
 		// the Void Arsenal's Sword of Damocles: its rift and the sword
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ArsenalDamoclesRenderer::render);
 		// Cannon Battery: the rifts and their cannons, and X held and let go

@@ -686,6 +686,15 @@ public final class XenoformPower implements Power {
 		return form == null ? null : form.id;
 	}
 
+	/** Empties {@code player}'s gut, and says how much was in it. */
+	public static int spendGut(ServerPlayer player) {
+		Live live = live(player);
+		int gut = live.gorge;
+		live.gorge = 0;
+		live.hudDirty = true;
+		return gut;
+	}
+
 	static Live live(ServerPlayer player) {
 		return LIVES.computeIfAbsent(player.getUUID(), id -> {
 			Live live = new Live();
@@ -1219,6 +1228,10 @@ public final class XenoformPower implements Power {
 			return;
 		}
 		if (live.ult != null) {
+			// Worldmaw's Sneak + C, held: the drill (a tap of it is the big move, as ever)
+			if (live.ult instanceof com.jaymospowers.power.xenoform.forms.ultimate.Worldmaw && com.jaymospowers.core.EarthDrill.key(player, down, () -> live.ult.onBigMove(player, live))) {
+				return;
+			}
 			// (0.20.9) the Ultimate: press notes the time, release decides (a tap is the big move, a hold drops back)
 			long now = player.level().getGameTime();
 			if (down) {

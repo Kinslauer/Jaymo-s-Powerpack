@@ -61,6 +61,13 @@ public final class ElementSpells {
 	static final List<String> GLASS = List.of("glass_shards", "glass_spires", "glass_skin", "molten_glass");
 	static final List<String> FIRE = List.of("fire_ring", "fire_pillars", "fire_lance");
 	static final String BLACK_FLAME = "black_flame", STORM_CLOAK = "storm_cloak";
+	/**
+	 * Earth's greatest working (Andy's pick, 2026-12-27: "also give it to Earth sorcery"): the drill Gorger's Worldmaw turns into, called out
+	 * of the ground. No scroll holds it: an Earth Sorcerer grows into it at {@link #DEEPBORE_LEVEL}. The spell itself is Jaymo's Powers'
+	 * ({@code core.EarthDrill}), so without Powers nobody knows it.
+	 */
+	static final String DEEPBORE = "deepbore";
+	static final int DEEPBORE_LEVEL = 22;
 	static final List<String> IDS = List.of("glass_shards", "glass_spires", "glass_skin", "molten_glass", "fire_ring", "fire_pillars", "fire_lance",
 		BLACK_FLAME, STORM_CLOAK);
 
@@ -143,6 +150,14 @@ public final class ElementSpells {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(ElementSpells::tick);
+		// the Deepbore first offers itself in a fight they are losing (Powers' LastAnswer looks twice a second)
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (player.tickCount % 10 == 0 && bores(player)) {
+					PowersCompat.godTierTick(player, DEEPBORE);
+				}
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SKINS.clear();
 			RINGS.clear();
@@ -159,7 +174,7 @@ public final class ElementSpells {
 	}
 
 	static boolean ours(String spell) {
-		return IDS.contains(spell);
+		return IDS.contains(spell) || spell.equals(DEEPBORE);
 	}
 
 	// ---- learning and the Magic screen -------------------------------------------------------------------------------------
@@ -171,6 +186,9 @@ public final class ElementSpells {
 		}
 		if (spell.equals(STORM_CLOAK)) {
 			return "lightning".equals(element);
+		}
+		if (spell.equals(DEEPBORE)) {
+			return "earth".equals(element);
 		}
 		return ours(spell);
 	}
@@ -187,7 +205,16 @@ public final class ElementSpells {
 				out.add(id);
 			}
 		}
+		if (bores(player)) {
+			out.add(DEEPBORE);
+		}
 		return out;
+	}
+
+	/** Whether {@code player} has grown into {@link #DEEPBORE}: a Sorcerer of earth, far enough on (or in creative), with Powers there to cast it. */
+	static boolean bores(Player player) {
+		return fits(Classes.optionOf(player, Classes.PlayerClass.SORCERER), DEEPBORE) && Classes.is(player, Classes.PlayerClass.SORCERER) && PowersCompat.hasGodTier()
+			&& (player.isCreative() || ClassTrees.level(player, Classes.PlayerClass.SORCERER) >= DEEPBORE_LEVEL && Knowledge.has(player, Knowledge.HIGHER_ARTS));
 	}
 
 	/** A Sorcerer reading the scroll of {@code spell}: true if they learned it for good (the scroll is spent). */
@@ -222,7 +249,7 @@ public final class ElementSpells {
 	 * be cast again. True if it went off.
 	 */
 	static boolean castKnown(ServerPlayer player, ServerLevel level, String spell, float power, float wait) {
-		if (!known(player).contains(spell)) {
+		if (!known(player).contains(spell) || spell.equals(DEEPBORE) && !PowersCompat.godTierReady(player, spell)) {
 			return false;
 		}
 		Map<UUID, Long> ready = READY.computeIfAbsent(spell, s -> new HashMap<>());
@@ -301,6 +328,9 @@ public final class ElementSpells {
 				Concentration.hold(caster, spell, LANCE_TICKS, () -> endLance(caster));
 				level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 1.2F);
 				return true;
+			}
+			case DEEPBORE -> {
+				return caster instanceof ServerPlayer sp && bores(sp) && PowersCompat.godTierCast(sp, DEEPBORE);
 			}
 			case BLACK_FLAME -> {
 				LivingEntity target = aimed(level, caster, BLACK_REACH);

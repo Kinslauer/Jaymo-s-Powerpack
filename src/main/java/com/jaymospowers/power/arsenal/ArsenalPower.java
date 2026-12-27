@@ -67,6 +67,7 @@ import org.jspecify.annotations.Nullable;
  * <li>The Void Arsenal's blinks ({@link ArsenalBlinks}), in the Footwork stance: R Blink, B Blink Strike, Z Vanish, X Sky Drop,
  * ascended C Flicker. Its V tapped at a foe is Endless Fall ({@link ArsenalFall}).</li>
  * <li>C - Hundred Blades once ascended; the Rift Seal from the last rank. Both wait for Flourish over 90%.</li>
+ * <li>Sneak + C held - Heaven's Armoury ({@link HeavensArmoury}), for a Divine-born, ascended and at the last rank.</li>
  * </ul>
  */
 public final class ArsenalPower implements Power {
@@ -179,6 +180,7 @@ public final class ArsenalPower implements Power {
 		ArsenalPocket.init();
 		ArsenalArmory.init();
 		HundredBlades.init();
+		HeavensArmoury.init();
 		ArsenalDamocles.init();
 		ArsenalCannons.init();
 		ArsenalWing.init();
@@ -254,6 +256,10 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
+		if (down && HeavensArmoury.busy(player)) {
+			// both hands are the armoury's
+			return;
+		}
 		boolean voided = com.jaymospowers.core.Fate.isCorrupted(player) && !com.jaymospowers.core.Mastery.starterOnly(player);
 		// the Void Arsenal's blinks in Footwork stance: R Blink, B Blink Strike (ArsenalBlinks)
 		if (down && voided && ArsenalBlinks.key(player, key)) {
@@ -342,6 +348,10 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		// a Divine-born's Sneak + C held: Heaven's Armoury, and C again looses its blade
+		if (HeavensArmoury.key(player, down)) {
+			return;
+		}
 		// the ascended Void Arsenal's Footwork C: Flicker (ArsenalBlinks)
 		if (!ArsenalSeal.busy(player) && down && player.isAlive() && ArsenalBlinks.ultimate(player)) {
 			return;
@@ -360,7 +370,7 @@ public final class ArsenalPower implements Power {
 	/** C answers the Hundred Blades once ascended, and from the last rank the Rift Seal ({@link ArsenalSeal}). */
 	@Override
 	public boolean ultimateAnswers(net.minecraft.world.entity.player.Player player) {
-		return com.jaymospowers.core.Fate.isAscended(player) || ArsenalSeal.unlocked(player);
+		return com.jaymospowers.core.Fate.isAscended(player) || ArsenalSeal.unlocked(player) || HeavensArmoury.busy(player);
 	}
 
 	/** Out of the void: its gates close. */
@@ -385,6 +395,7 @@ public final class ArsenalPower implements Power {
 		ArsenalGates.close(player);
 		ArsenalChains.onLost(player);
 		ArsenalDamocles.cancelAim(player);
+		HeavensArmoury.onLost(player);
 		ArsenalRide.home(player);
 		ArsenalBlinks.forget(player);
 	}
@@ -405,6 +416,7 @@ public final class ArsenalPower implements Power {
 		GlassGauntlet.onLost(player);
 		ArsenalAnywhere.release(player);
 		HundredBlades.onLost(player);
+		HeavensArmoury.onLost(player);
 		ArsenalDamocles.onLost(player);
 		ArsenalCannons.onLost(player);
 		ArsenalWing.onLost(player);
@@ -433,6 +445,7 @@ public final class ArsenalPower implements Power {
 		ArsenalEmber.tick(player);
 		ArsenalRelics.tick(player);
 		HundredBlades.tick(player);
+		HeavensArmoury.tick(player);
 		ArsenalDamocles.tick(player);
 		ArsenalCannons.tick(player);
 		ArsenalWing.tick(player);

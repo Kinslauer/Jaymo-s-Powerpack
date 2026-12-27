@@ -9532,6 +9532,70 @@ public final class PowersCompat {
 		return throwingWeapon != null && throwingWeapon.isInstance(stack.getItem());
 	}
 
+	// ---- Powers' god-tier ultimates, held as spells ----------------------------------------------------------------------------
+
+	private static boolean lookedForGodTier;
+	/** Powers' {@code GodTier.spellReady}, {@code spell} and {@code spellTick}, each taking the caster and the ultimate's id. */
+	private static java.lang.invoke.@Nullable MethodHandle godTierReady, godTierCast, godTierTick;
+
+	private static void lookForGodTier() {
+		if (lookedForGodTier) {
+			return;
+		}
+		lookedForGodTier = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		Class<?> sp = net.minecraft.server.level.ServerPlayer.class;
+		try {
+			Class<?> type = Class.forName("com.jaymospowers.core.GodTier");
+			godTierReady = lookup.findStatic(type, "spellReady", java.lang.invoke.MethodType.methodType(boolean.class, sp, String.class));
+			godTierTick = lookup.findStatic(type, "spellTick", java.lang.invoke.MethodType.methodType(void.class, sp, String.class));
+			godTierCast = lookup.findStatic(type, "spell", java.lang.invoke.MethodType.methodType(boolean.class, sp, String.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no god-tier spells (older Powers?)", e);
+		}
+	}
+
+	/** Whether Powers is there to cast them at all. */
+	public static boolean hasGodTier() {
+		lookForGodTier();
+		return godTierCast != null;
+	}
+
+	/** Whether {@code caster} may cast {@code id} now: it has come to them, and a day has gone by. Powers tells them if not. */
+	public static boolean godTierReady(net.minecraft.server.level.ServerPlayer caster, String id) {
+		lookForGodTier();
+		try {
+			return godTierReady != null && (boolean)godTierReady.invoke(caster, id);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Casts {@code id} where {@code caster} looks: true if it went. */
+	public static boolean godTierCast(net.minecraft.server.level.ServerPlayer caster, String id) {
+		lookForGodTier();
+		try {
+			return godTierCast != null && (boolean)godTierCast.invoke(caster, id);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** For one who knows {@code id}: it offers itself when the moment comes. */
+	public static void godTierTick(net.minecraft.server.level.ServerPlayer caster, String id) {
+		lookForGodTier();
+		try {
+			if (godTierTick != null) {
+				godTierTick.invoke(caster, id);
+			}
+		} catch (Throwable e) {
+			// (nothing to offer, then)
+		}
+	}
+
 	// ---- the Fire Lance among Powers' beam clashes -------------------------------------------------------------------------
 
 	private static boolean lookedForLance;

@@ -129,6 +129,14 @@ def icons():
     out["dimension_door"] = cv
 
     cv = Canvas()
+    for s in (1, -1):
+        m = lambda x: 8 + s * (x - 8)
+        cv.add(poly((m(8.5), 6), (m(11), 2.5), (m(15), 2), (m(14.5), 7), (m(12.5), 11), (m(11), 8.5), (m(10), 10.5), (m(9), 8.5)), STEEL)
+        cv.add(line(m(9), 5.5, m(13.5), 3, 0.5), CONJ, False)
+    cv.add(poly((6.8, 7), (9.2, 7), (8, 14.5)), CONJ)
+    out["stonewings"] = cv
+
+    cv = Canvas()
     cv.add(poly((3, 3), (5.5, 6), (10.5, 6), (13, 3), (13.5, 8), (11, 13), (8, 14.5), (5, 13), (2.5, 8)), CONJ)
     cv.add(poly((6, 11), (10, 11), (9, 13), (7, 13)), NIGHT, False)
     cv.add(rect(5, 8, 7, 9), NIGHT, False)

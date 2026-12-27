@@ -48,7 +48,7 @@ public final class NewSpells {
 		Map.entry("calling_back", 70.0F), Map.entry("keeping", 12.0F), Map.entry("rebirth", 80.0F),
 		Map.entry("glass_shards", 14.0F), Map.entry("glass_spires", 20.0F), Map.entry("glass_skin", 24.0F), Map.entry("molten_glass", 26.0F),
 		Map.entry("fire_ring", 22.0F), Map.entry("fire_pillars", 28.0F), Map.entry("fire_lance", 30.0F), Map.entry("black_flame", 26.0F),
-		Map.entry("storm_cloak", 24.0F), Map.entry(HushWard.SPELL, 20.0F), Map.entry(GreenReturn.SPELL, 50.0F),
+		Map.entry("storm_cloak", 24.0F), Map.entry(ElementSpells.DEEPBORE, 60.0F), Map.entry(HushWard.SPELL, 20.0F), Map.entry(GreenReturn.SPELL, 50.0F),
 		Map.entry(MageBands.SPELL, MageBands.COST), Map.entry(BeastSwarm.SPELL, 12.0F));
 	/** The wait after a staff cast of each (ticks). */
 	static final Map<String, Integer> COOLDOWN = Map.ofEntries(
@@ -64,7 +64,7 @@ public final class NewSpells {
 		Map.entry("calling_back", 20 * 60 * 10), Map.entry("keeping", 20 * 30), Map.entry("rebirth", 20 * 60 * 20),
 		Map.entry("glass_shards", 20 * 6), Map.entry("glass_spires", 20 * 12), Map.entry("glass_skin", 20 * 45), Map.entry("molten_glass", 20 * 20),
 		Map.entry("fire_ring", 20 * 30), Map.entry("fire_pillars", 20 * 30), Map.entry("fire_lance", 20 * 25), Map.entry("black_flame", 20 * 40),
-		Map.entry("storm_cloak", 20 * 45), Map.entry(HushWard.SPELL, 20 * 40), Map.entry(GreenReturn.SPELL, 20 * 60 * 3),
+		Map.entry("storm_cloak", 20 * 45), Map.entry(ElementSpells.DEEPBORE, 20 * 10), Map.entry(HushWard.SPELL, 20 * 40), Map.entry(GreenReturn.SPELL, 20 * 60 * 3),
 		Map.entry(MageBands.SPELL, MageBands.COOLDOWN), Map.entry(BeastSwarm.SPELL, 20 * 2));
 	/** What each is for, as {@link Mana} counts it (harm is the default). */
 	static final Map<String, Integer> INTENT = Map.ofEntries(
