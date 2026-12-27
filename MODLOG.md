@@ -20025,3 +20025,18 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - **Thunderclap throws things back**: arrows, javelins, rocks and boulders flying in through its wave turn round and go for whoever sent them.
 - `mortal.gravitas.Boulders`, `Hands`, `client.fight.HandsPose`. Chests, protected land and blocks too hard for you stay put. Reason only.
 - Built; not played.
+
+## 0.39.24 (2026-12-27): the Solmeri take their foes by the neck (#4264)
+
+- **Grab and Carry on somebody you're fighting** (Andy's picks) takes them by the throat in one hand and holds them out, feet off the ground. In combat mode that's anyone not on your side; out of it, only what's hostile or after you. Friends, pets, animals and the downed are still taken up in both arms.
+- With them in your hand: **attack** punches them with the other, **the key again** throws them where you look and through walls, **flying low** drags them along the ground, and **diving** puts them under you and drives them in where you land, harder the faster you came down.
+- A player tears loose after four seconds, anyone else after ten; a hard blow on you ends it. While you hold somebody only Dash and Super Speed go of your other moves.
+- `mortal.gravitas.NeckGrab`, `client.PursuitClient`, `client.fight.HandsPose`. Reason only. Built; not played.
+
+## 0.39.25 (2026-12-27): training pays off in your sleep (#4265)
+
+- Andy's note on the Solmeri picks: "every training method should only give gains while you sleep". **Practice, shadowboxing, meditating, drills and training weights** now fill up what you've learned that day, and it comes all at once when you wake from a night's sleep. A night on the floor by a fire brings half and keeps the rest; one away from a fire brings nothing and loses nothing.
+- It goes for every power's practice points, a Z Fighter's Training Points, trained stats and form mastery, and the Solmeri's moves (both learning the next one and making each stronger).
+- **There is a day's worth at the most**: past it a line tells you that today can teach you no more. A Solmeri move grows by up to 25 landings a night, so full strength takes four nights at the least. The Time Chamber's day holds twice as much.
+- Time spent with a power, levels, quests, gifts and the gold's climb by won fights are no training and come as before.
+- `core.Rested`. Reason only. Built; not played.
