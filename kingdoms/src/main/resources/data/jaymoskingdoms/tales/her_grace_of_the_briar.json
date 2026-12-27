@@ -1,0 +1,127 @@
+{
+  "title": "Her Grace of the Briar",
+  "start": {"by": "giver", "weight": 1, "jobs": ["shepherd", "farmer"]},
+  "cast": {
+    "cow": {"body": "minecraft:cow", "name": "Lady Parsnip", "at": "site", "late": true},
+    "guard": {"body": "villager", "name": "Nemi Tarn", "at": "site", "late": true, "female": true},
+    "stranger": {
+      "body": "fighter",
+      "name": "Urd Bellows",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "goblin",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "boggart"
+    },
+    "boy": {"body": "villager", "name": "Ellis Beck", "at": "home", "late": true, "female": false}
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the cattle fold", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the exchange post", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The cow has rung the alarm bell again. Twice she saved our lives. Once she wanted apples. Best ask her yourself."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Visit Lady Parsnip.",
+          "i_say": "I'll visit Lady Parsnip.",
+          "then": "start",
+          "journal": "The cow has rung the alarm bell again. Twice she saved our lives. Once she wanted apples. Best ask her yourself."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {"do": "talk", "who": "cow", "say": ["Mmmmm. ... MOO."], "goal": "Speak to {cow}", "then": "start_2"},
+    "start_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_3"},
+    "start_3": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a scrap caught in the bell at {place:site}",
+      "clues": [
+        {
+          "name": "A scrap caught in the bell",
+          "lore": ["Three rings at moonrise. Bring the calf or bring the boy."],
+          "item": "minecraft:paper",
+          "journal": "Three rings at moonrise. Bring the calf or bring the boy."
+        }
+      ],
+      "then": "start_4"
+    },
+    "start_4": {
+      "do": "talk",
+      "who": "guard",
+      "say": [
+        "She rang it the first time when my brother went missing. The boy in that note is his son. Go and find out what the raiders really want."
+      ],
+      "goal": "Speak to {guard}",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["Walk the boy here so he can see his father, then take him home. Refuse and the riders come at dusk."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Arrange the meeting.", "i_say": "He goes with me, and comes back with me.", "then": "walk"},
+        {"say": "Refuse the terms.", "i_say": "Send your riders. We'll be waiting.", "then": "raid"}
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "boy",
+      "to": "far",
+      "goal": "Walk with {boy} to {place:far}",
+      "failed": "end:lost",
+      "then": "walk_2",
+      "journal": "I walked with {boy} to {place:far}."
+    },
+    "walk_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["He has his father's ears. Here, take the bell rope. We won't trouble the herd again."],
+      "goal": "Speak to {stranger}",
+      "then": "walk_3"
+    },
+    "walk_3": {
+      "do": "escort",
+      "who": "boy",
+      "to": "home",
+      "goal": "Walk with {boy} to {place:home}",
+      "failed": "end:lost",
+      "then": "end:peace",
+      "journal": "I walked with {boy} to {place:home}."
+    },
+    "raid": {
+      "do": "defend",
+      "at": "home",
+      "foes": "minecraft:pillager",
+      "waves": 3,
+      "stars": 2,
+      "goal": "Defend {place:home} after dark",
+      "then": "raid_2"
+    },
+    "raid_2": {
+      "do": "talk",
+      "who": "guard",
+      "say": ["Three rings, clear as anything. She's earned the whole orchard."],
+      "goal": "Speak to {guard}",
+      "then": "end:herd"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "peace": {"text": "The boy came home with a letter and the road stayed quiet.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "herd": {"text": "Lady Parsnip sounded the alarm in time.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

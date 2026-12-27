@@ -91,7 +91,7 @@ public final class BodySizes {
 		}
 		return switch (kind) {
 			case STONEBORN -> STONEBORN;
-			case SYLVAN -> SYLVAN;
+			case SYLVAN, ELVEN -> SYLVAN;
 			case VERDANT -> VERDANT;
 			case TIDEBORN -> TIDEBORN;
 			case EMBERBORN -> EMBERBORN;

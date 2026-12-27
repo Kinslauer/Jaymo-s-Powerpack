@@ -1,0 +1,313 @@
+{
+  "title": "The Tax on Names",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "librarian", "mason"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Keth Orven",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "skeleton"
+    },
+    "bailiff": {
+      "body": "fighter",
+      "name": "Hesra Tallow",
+      "at": "site",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "reaper"
+    },
+    "judge": {
+      "body": "fighter",
+      "name": "Ulven Brass",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "wraith"
+    }
+  },
+  "places": {
+    "site": {"at": "near", "name": "the school cellar", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the black tollhouse", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "They dug a cellar for the new school and found a row of skulls. Each had a copper number wired to the jaw.",
+        "The tax roll lists the numbers as living tenants."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Trace the payments.",
+          "i_say": "I'll trace the payments.",
+          "then": "start",
+          "journal": "They dug a cellar for the new school and found a row of skulls. Each had a copper number wired to the jaw."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a copper tally at {place:site}",
+      "clues": [
+        {
+          "name": "A copper tally",
+          "lore": ["Households were charged for the years their dead might have lived."],
+          "item": "minecraft:copper_ingot",
+          "journal": "Households were charged for the years their dead might have lived."
+        }
+      ],
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:skeleton",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the skeleton band at {place:site}",
+      "then": "start_3"
+    },
+    "start_3": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:stone_bricks",
+      "count": 3,
+      "goal": "Place 3 x stone bricks at {place:site}",
+      "then": "start_4"
+    },
+    "start_4": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The skull is warm. Someone on the other side is still entering payments. Take the crossing and bring me their red stone."],
+      "goal": "Speak to {giver}",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:netherrack",
+      "count": 4,
+      "goal": "Visit the Nether and return with 4 x netherrack",
+      "then": "start_6",
+      "journal": "I returned from the Nether with the netherrack."
+    },
+    "start_6": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:netherrack",
+      "count": 4,
+      "goal": "Bring 4 x netherrack to {giver}",
+      "say": "The seal comes off in red powder. There is a second name beneath it.",
+      "then": "start_7"
+    },
+    "start_7": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_8"},
+    "start_8": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a strip of black glass at {place:far}",
+      "clues": [
+        {
+          "name": "A strip of black glass",
+          "lore": ["The toll collector paid the judge in names."],
+          "item": "minecraft:obsidian",
+          "journal": "The toll collector paid the judge in names."
+        }
+      ],
+      "then": "start_9"
+    },
+    "start_9": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:quartz",
+      "count": 2,
+      "goal": "Visit the Nether and return with 2 x quartz",
+      "then": "start_10",
+      "journal": "I returned from the Nether with the quartz."
+    },
+    "start_10": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:wither_skeleton",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the wither skeleton band at {place:far}",
+      "then": "start_11"
+    },
+    "start_11": {
+      "do": "talk",
+      "who": "bailiff",
+      "say": ["I carried the roll. I know which pages were scraped clean. Let me show you where he keeps them."],
+      "goal": "Speak to {bailiff}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "names"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "bailiff_dead"}
+      ]
+    },
+    "bailiff_dead": {
+      "do": "foe",
+      "who": "bailiff",
+      "taunt": "The court collects in full.",
+      "goal": "Defeat {bailiff}",
+      "slain": "judge",
+      "spared": "names",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "names": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a rubbing of the erased names at {place:site}",
+      "clues": [
+        {
+          "name": "A rubbing of the erased names",
+          "lore": ["The oldest debtor was the clerk himself. He was nine."],
+          "item": "minecraft:paper",
+          "journal": "The oldest debtor was the clerk himself. He was nine."
+        }
+      ],
+      "then": "judge"
+    },
+    "judge": {
+      "do": "talk",
+      "who": "judge",
+      "say": ["Give me one living signature and I can close every account on this road. The clerk will take your place."],
+      "goal": "Speak to {judge}",
+      "replies": [
+        {"say": "Accept the bargain.", "i_say": "Put your weapon down. I'll hear you out.", "then": "deal"},
+        {"say": "Break the court.", "i_say": "You've had your chance. Draw!", "then": "trial"}
+      ]
+    },
+    "deal": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The bills stopped. The clerk's mother still gets a blank envelope each spring."],
+      "goal": "Speak to {giver}",
+      "then": "end:bargain"
+    },
+    "trial": {
+      "do": "foe",
+      "who": "judge",
+      "taunt": "I shall charge your children for this.",
+      "goal": "Defeat {judge}",
+      "slain": "debt",
+      "spared": "deal",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "debt": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:glowstone_dust",
+      "count": 3,
+      "goal": "Visit the Nether and return with 3 x glowstone dust",
+      "then": "debt_2",
+      "journal": "I returned from the Nether with the glowstone dust."
+    },
+    "debt_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I wrote the names. I'll carry them out if you can get me the last copy. The vault keepers still have it."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "release"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "punish"}
+      ]
+    },
+    "punish": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "I was nine when they gave me this pen.",
+      "goal": "Defeat {stranger}",
+      "slain": "end:burnt",
+      "spared": "release",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "release": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:nether_brick",
+      "count": 4,
+      "goal": "Visit the Nether and return with 4 x nether brick",
+      "then": "release_2",
+      "journal": "I returned from the Nether with the nether brick."
+    },
+    "release_2": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:zombified_piglin",
+      "count": 2,
+      "stars": 2,
+      "goal": "Defeat the zombified piglin band at {place:far}",
+      "then": "release_3"
+    },
+    "release_3": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:nether_brick",
+      "count": 4,
+      "goal": "Bring 4 x nether brick to {stranger}",
+      "say": "Heat the bricks and the names come up through the soot. Help me read them.",
+      "then": "offer"
+    },
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": [
+        "There's room on the last page for a different sort of account. Bread bought. Beds paid for. Miles walked together. Shall I keep it?"
+      ],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "bargain": {"text": "The court took one debtor in place of the village.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "burnt": {"text": "I destroyed the court and its last clerk. The dead remain numbers.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "joined": {
+      "text": "The dead are recorded under their own names. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["the_tax_on_names_joined"],
+      "karma": {"light": 3},
+      "town": ["A clerk left us a hundred names. We read ten at each sitting of the court."]
+    },
+    "free": {
+      "text": "The dead are recorded under their own names. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["the_tax_on_names_free"],
+      "karma": {"light": 3}
+    }
+  }
+}

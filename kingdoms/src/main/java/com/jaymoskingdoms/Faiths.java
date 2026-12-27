@@ -85,7 +85,7 @@ public final class Faiths {
 		return switch (kind) {
 			case TIDEBORN -> Patron.DEEP_MOTHER;
 			case STONEBORN, BIOBUILT, ORC -> Patron.ANVIL_FATHER;
-			case SYLVAN, BEASTFOLK -> Patron.GREEN_HUNTSMAN;
+			case SYLVAN, ELVEN, BEASTFOLK -> Patron.GREEN_HUNTSMAN;
 			case VERDANT -> Patron.HEARTHKEEPER;
 			case WARRIORBORN -> Patron.CROWNED_SUN;
 			case HOLLOW, ENDBORN -> Patron.LANTERN_WARDEN;

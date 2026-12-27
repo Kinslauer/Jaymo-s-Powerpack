@@ -276,7 +276,7 @@ public final class LifeStory {
 		Heritage.Kind.RUBBERFOLK, Heritage.Kind.EMBERBORN, Heritage.Kind.STONEBORN, Heritage.Kind.SYLVAN));
 	/** (0.7.443) The heritages that can take the greenskin road: those that pass for human (not the Tideborn, Stoneborn, Warrior-born, Sylvan, Bio-built, (0.7.490) Beastfolk or Hollow). */
 	static final Set<Heritage.Kind> GREENSKIN_KINDS = java.util.Collections.unmodifiableSet(java.util.EnumSet.complementOf(java.util.EnumSet.of(
-		Heritage.Kind.TIDEBORN, Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN, Heritage.Kind.BIOBUILT, Heritage.Kind.GOBLIN,
+		Heritage.Kind.TIDEBORN, Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN, Heritage.Kind.ELVEN, Heritage.Kind.BIOBUILT, Heritage.Kind.GOBLIN,
 		Heritage.Kind.ORC, Heritage.Kind.BEASTFOLK, Heritage.Kind.HOLLOW, Heritage.Kind.HORNKIN, Heritage.Kind.ILLAGER)));
 	/** (Andy 2026-12-11) The Hornkin-born's war fort: the land made round it before they wake (chunks; a fort rising needs its rivals' too). */
 	static final int HORNKIN_LAND = 8;
@@ -626,6 +626,7 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.STONEBORN, "mountain"),
 				Answer.born(Heritage.Kind.TIDEBORN, "coast"),
 				Answer.born(Heritage.Kind.SYLVAN, "forest"),
+				Answer.born(Heritage.Kind.ELVEN, "archive"),
 				Answer.born(Heritage.Kind.VERDANT, "valley"),
 				Answer.born(Heritage.Kind.EMBERBORN, "forge"),
 				Answer.born(Heritage.Kind.FROSTBORN, "north"),
@@ -694,7 +695,24 @@ public final class LifeStory {
 				// (Andy, 2026-12-24) a Solmeri carried down to light ground: the one who carried them and stayed, or old kin of the blood that stayed
 				Answer.raised("carrier", Items.GOLDEN_SWORD, Stats.Stat.MIGHT, false).onlyBorn(Heritage.Kind.SOLMERI),
 				Answer.raised("sleeves", Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.SOLMERI),
-				Answer.raised("foundling", Items.STRING, null, false)));
+				Answer.raised("foundling", Items.STRING, null, false),
+				Answer.raised("archivists", Items.WRITABLE_BOOK, Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.ELVEN),
+				// Elven heritage upbringings
+				Answer.raised("sentinels", Items.BOW, Stats.Stat.FINESSE, false).onlyBorn(Heritage.Kind.ELVEN),
+				Answer.raised("exiledhouse", Items.GOLDEN_HELMET, Stats.Stat.WITS, true).onlyBorn(Heritage.Kind.ELVEN),
+				Answer.raised("humanward", Items.LANTERN, Stats.Stat.ENDURANCE, false).onlyBorn(Heritage.Kind.ELVEN),
+				// Sylvan heritage upbringings
+				Answer.raised("twilightborn", Items.AMETHYST_SHARD, Stats.Stat.AGILITY, false).onlyBorn(Heritage.Kind.SYLVAN),
+				Answer.raised("wanderingfae", Items.GLOW_LICHEN, Stats.Stat.FINESSE, false).onlyBorn(Heritage.Kind.SYLVAN),
+				Answer.raised("allaykin", Items.NOTE_BLOCK, Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.SYLVAN),
+				// Hollow, Stoneborn, Tideborn and Beastfolk heritage upbringings
+				Answer.raised("remembered", Items.NAME_TAG, Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.HOLLOW),
+				Answer.raised("gravewatch", Items.SOUL_LANTERN, Stats.Stat.GRIT, false).onlyBorn(Heritage.Kind.HOLLOW),
+				Answer.raised("delvers", Items.IRON_PICKAXE, Stats.Stat.GRIT, false).onlyBorn(Heritage.Kind.STONEBORN),
+				Answer.raised("runesmiths", Items.ANVIL, Stats.Stat.MIGHT, false).onlyBorn(Heritage.Kind.STONEBORN),
+				Answer.raised("reefdivers", Items.KELP, Stats.Stat.AGILITY, false).onlyBorn(Heritage.Kind.TIDEBORN),
+				Answer.raised("canopyroost", Items.FEATHER, Stats.Stat.AGILITY, false).onlyBorn(Heritage.Kind.BEASTFOLK),
+				Answer.raised("burrowkin", Items.COBWEB, Stats.Stat.ENDURANCE, false).onlyBorn(Heritage.Kind.BEASTFOLK)));
 			CHILDHOOD.answers.addAll(List.of(
 				Answer.child("roofs", Items.FEATHER, Stats.Stat.AGILITY, "gravity", "skymarked", "blossomkin", "moonpale", "starlit", "avian", "sprite", "wraith"),
 				Answer.child("caves", Items.COBWEB, Stats.Stat.ENDURANCE, "web", "obsidian", "hollow", "arachnid", "changeling", "skeleton"),
@@ -3837,6 +3855,59 @@ public final class LifeStory {
 		if (start == Start.SWORN) {
 			// (0.7.414) a watch recruit's manacles, for walking a downed outlaw to the cells
 			give(player, new ItemStack(Manacles.ITEM, Manacles.RECRUIT_PAIRS));
+		}
+		if (raised.key.equals("archivists") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.COMPASS));
+			give(player, new ItemStack(Items.WRITABLE_BOOK));
+		}
+		if (raised.key.equals("sentinels") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.BOW));
+			give(player, new ItemStack(Items.ARROW, 12));
+			give(player, new ItemStack(Items.SPYGLASS));
+		}
+		if (raised.key.equals("exiledhouse") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.GOLD_NUGGET, 6));
+		}
+		if (raised.key.equals("humanward") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.LANTERN));
+		}
+		if (raised.key.equals("twilightborn") && Heritage.of(player) == Heritage.Kind.SYLVAN) {
+			give(player, new ItemStack(Items.GLOW_BERRIES, 4));
+			give(player, new ItemStack(Items.AMETHYST_SHARD));
+		}
+		if (raised.key.equals("wanderingfae") && Heritage.of(player) == Heritage.Kind.SYLVAN) {
+			give(player, new ItemStack(Items.GLOW_LICHEN, 4));
+			give(player, new ItemStack(Items.SWEET_BERRIES, 4));
+		}
+		if (raised.key.equals("allaykin") && Heritage.of(player) == Heritage.Kind.SYLVAN) {
+			give(player, new ItemStack(Items.NOTE_BLOCK));
+			give(player, new ItemStack(Items.COOKIE, 2));
+		}
+		if (raised.key.equals("remembered") && Heritage.of(player) == Heritage.Kind.HOLLOW) {
+			give(player, new ItemStack(Items.NAME_TAG));
+			give(player, new ItemStack(Items.PAPER, 2));
+		}
+		if (raised.key.equals("gravewatch") && Heritage.of(player) == Heritage.Kind.HOLLOW) {
+			give(player, new ItemStack(Items.SOUL_LANTERN));
+		}
+		if (raised.key.equals("delvers") && Heritage.of(player) == Heritage.Kind.STONEBORN) {
+			give(player, new ItemStack(Items.TORCH, 8));
+			give(player, new ItemStack(Items.COAL, 4));
+		}
+		if (raised.key.equals("runesmiths") && Heritage.of(player) == Heritage.Kind.STONEBORN) {
+			give(player, new ItemStack(Items.IRON_INGOT, 2));
+		}
+		if (raised.key.equals("reefdivers") && Heritage.of(player) == Heritage.Kind.TIDEBORN) {
+			give(player, new ItemStack(Items.DRIED_KELP, 4));
+			give(player, new ItemStack(Items.NAUTILUS_SHELL));
+		}
+		if (raised.key.equals("canopyroost") && Heritage.of(player) == Heritage.Kind.BEASTFOLK) {
+			give(player, new ItemStack(Items.FEATHER, 4));
+			give(player, new ItemStack(Items.SWEET_BERRIES, 4));
+		}
+		if (raised.key.equals("burrowkin") && Heritage.of(player) == Heritage.Kind.BEASTFOLK) {
+			give(player, new ItemStack(Items.STRING, 4));
+			give(player, new ItemStack(Items.TORCH, 4));
 		}
 		if (raised.key.equals("merchants")) {
 			give(player, purse(player, MERCHANT_SILVER));

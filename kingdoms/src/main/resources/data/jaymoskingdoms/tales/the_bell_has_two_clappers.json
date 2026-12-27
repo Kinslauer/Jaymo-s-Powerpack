@@ -1,0 +1,141 @@
+{
+  "title": "The Bell Has Two Clappers",
+  "start": {"by": "giver", "weight": 1, "jobs": ["armorer", "weaponsmith", "toolsmith"]},
+  "cast": {
+    "chief": {
+      "body": "fighter",
+      "name": "Andel Sorn",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the eastern milestone", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the paymaster camp", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The eastern watch has six people and five shields. The officer has sent us an invoice for twelve."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Equip the watch.",
+          "i_say": "I'll equip the watch.",
+          "then": "start",
+          "journal": "The eastern watch has six people and five shields. The officer has sent us an invoice for twelve."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:iron_ingot",
+      "count": 20,
+      "goal": "Bring 20 x iron ingot to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "gather",
+      "at": "home",
+      "target": "minecraft:iron_golem",
+      "count": 2,
+      "goal": "Keep 2 x iron golem within eight blocks of {place:home}",
+      "then": "start_3"
+    },
+    "start_3": {
+      "do": "defend",
+      "at": "home",
+      "foes": "minecraft:pillager",
+      "waves": 3,
+      "stars": 2,
+      "goal": "Defend {place:home} after dark",
+      "then": "start_4"
+    },
+    "start_4": {"do": "wait", "days": [2, 2], "wake": "none", "goal": "Let 2 days pass", "then": "start_5"},
+    "start_5": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Someone paid a bounty for your head. A man with a black thread round his wrist collected half of it."],
+      "goal": "Speak to {giver}",
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a second pay list at {place:site}",
+      "clues": [
+        {
+          "name": "A second pay list",
+          "lore": ["The people hired to defend the road also collected a toll for attacking it."],
+          "item": "minecraft:paper",
+          "journal": "The people hired to defend the road also collected a toll for attacking it."
+        }
+      ],
+      "then": "start_7"
+    },
+    "start_7": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:pillager",
+      "count": 4,
+      "stars": 1,
+      "goal": "Defeat the pillager band at {place:site}",
+      "then": "start_8"
+    },
+    "start_8": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a roll of receipts at {place:far}",
+      "clues": [
+        {
+          "name": "A roll of receipts",
+          "lore": ["The paymaster ordered the bell cast with two clappers so the watch would hear a larger force."],
+          "item": "minecraft:paper",
+          "journal": "The paymaster ordered the bell cast with two clappers so the watch would hear a larger force."
+        }
+      ],
+      "then": "start_9"
+    },
+    "start_9": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:evoker",
+      "count": 1,
+      "stars": 1,
+      "goal": "Defeat the evoker band at {place:far}",
+      "then": "start_10"
+    },
+    "start_10": {"do": "foe", "who": "chief", "taunt": "You liked the sound of victory well enough.", "goal": "Defeat {chief}", "slain": "price"},
+    "price": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Who gets the receipts?"],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Give them to the watch.", "i_say": "Let every guard see the wages they lost.", "then": "end:watch"},
+        {"say": "Give them to the court.", "i_say": "The court can call the officers to account.", "then": "end:court"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "watch": {
+      "text": "The watch sold the second clapper to pay its recruits.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "town": ["Every shield in the watch now carries a stamped wage."]
+    },
+    "court": {"text": "The court impounded the false accounts.", "reward": {"coins": 40, "hearts": 5, "reputation": 4}}
+  }
+}

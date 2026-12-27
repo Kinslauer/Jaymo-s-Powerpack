@@ -1,0 +1,228 @@
+{
+  "title": "The Bent Medal",
+  "start": {"by": "giver", "weight": 1, "jobs": ["armorer", "toolsmith", "cartographer"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Veska Flint",
+      "at": "site",
+      "late": true,
+      "female": true,
+      "heritage": "orc",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "ashskin"
+    },
+    "captain": {
+      "body": "fighter",
+      "name": "Oth Drail",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the ford", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the hill redoubt", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "The reeve wants a second medal struck for Captain Oth Drail. The first has a child's tooth driven into the rim.",
+        "Ask the last survivor of the ford how it got there."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Find the survivor.",
+          "i_say": "I'll find the survivor.",
+          "then": "start",
+          "journal": "The reeve wants a second medal struck for Captain Oth Drail. The first has a child's tooth driven into the rim."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a medal ribbon at {place:site}",
+      "clues": [
+        {
+          "name": "A medal ribbon",
+          "lore": ["The blue ribbon is knotted round an infant tooth."],
+          "item": "minecraft:paper",
+          "journal": "The blue ribbon is knotted round an infant tooth."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Terms of Passage",
+          "pages": [
+            "For the length of one tide no armed horse shall set foot in the ford. The gatekeeper shall admit the families with their goods.",
+            "Below the signature of Oth Drail is a shallow blue dent, the size of a stirrup."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["He promised us safe passage. I carried the little ones. He rode straight through us. Did he send you to finish it?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "proof"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "hush"}
+      ]
+    },
+    "hush": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "I won't be the last to speak.",
+      "goal": "Defeat {stranger}",
+      "slain": "parade",
+      "spared": "proof",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "parade": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "parade_2"},
+    "parade_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Oth wore both medals in the procession. His horse wouldn't go near the water."],
+      "goal": "Speak to {giver}",
+      "then": "end:parade"
+    },
+    "proof": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "goal": "Bring 1 x iron sword to {giver}",
+      "say": "This fits the nick on the medal.",
+      "then": "proof_2"
+    },
+    "proof_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:paper",
+      "count": 2,
+      "goal": "Bring 2 x paper to {giver}",
+      "say": "One copy for the bench. One for the woman at the ford.",
+      "then": "proof_3"
+    },
+    "proof_3": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:pillager",
+      "count": 4,
+      "stars": 1,
+      "goal": "Defeat the pillager band at {place:far}",
+      "then": "proof_4"
+    },
+    "proof_4": {"do": "foe", "who": "captain", "taunt": "Who do you think paid for your bridges?", "goal": "Defeat {captain}", "slain": "ink"},
+    "ink": {"do": "wait", "days": [2, 2], "wake": "none", "goal": "Let 2 days pass", "then": "ink_2"},
+    "ink_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["Your copy left out who opened the gate for him. Me. Let me walk to the bench and put my own name down."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Hear her confession.", "i_say": "Put your weapon down. I'll hear you out.", "then": "walk"},
+        {"say": "Take vengeance.", "i_say": "You've had your chance. Draw!", "then": "sentence"}
+      ]
+    },
+    "sentence": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Then we both die at the ford.",
+      "goal": "Defeat {stranger}",
+      "slain": "end:judged",
+      "spared": "walk",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "walk": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "walk_2",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "walk_2": {
+      "do": "pack",
+      "at": "home",
+      "foes": "minecraft:vindicator",
+      "count": 2,
+      "stars": 1,
+      "goal": "Defeat the vindicator band at {place:home}",
+      "then": "walk_3"
+    },
+    "walk_3": {
+      "do": "search",
+      "at": "home",
+      "goal": "Find a signed deposition at {place:home}",
+      "clues": [
+        {
+          "name": "A signed deposition",
+          "lore": ["The gatekeeper named the men who paid her and surrendered her own share."],
+          "item": "minecraft:paper",
+          "journal": "The gatekeeper named the men who paid her and surrendered her own share."
+        }
+      ],
+      "then": "offer"
+    },
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["They took my gate keys and gave me a year to pay the families. I need honest work. Will you write down every coin?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "parade": {
+      "text": "I silenced the witness. Oth kept his command.",
+      "reward": {"coins": 42, "hearts": 5, "reputation": 4},
+      "town": ["The captain wears two medals for a single crossing."]
+    },
+    "judged": {"text": "The captain fell and I ended the life of his accomplice.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "joined": {
+      "text": "The town struck the ford from the roll of victories. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["the_bent_medal_joined"],
+      "karma": {"light": 3},
+      "town": ["Someone put a child’s tooth where the captain’s statue used to stand."]
+    },
+    "free": {
+      "text": "The town struck the ford from the roll of victories. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["the_bent_medal_free"],
+      "karma": {"light": 3}
+    },
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "title": "Under the Echo",
+  "start": {"by": "giver", "weight": 1, "jobs": ["toolsmith", "librarian"]},
+  "cast": {},
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "mine", "name": "the abandoned lift", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the listening gallery", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The men stopped singing underground. The mine keeps singing the last verse back."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Follow the sound.",
+          "i_say": "I'll follow the sound.",
+          "then": "start",
+          "journal": "The men stopped singing underground. The mine keeps singing the last verse back."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a shift log at {place:site}",
+      "clues": [
+        {
+          "name": "A shift log",
+          "lore": ["A blue growth listens through the floor. Wool quiets it."],
+          "item": "minecraft:paper",
+          "journal": "A blue growth listens through the floor. Wool quiets it."
+        }
+      ],
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:white_wool",
+      "count": 4,
+      "goal": "Bring 4 x white wool to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_3"
+    },
+    "start_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_4"},
+    "start_4": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:skeleton",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the skeleton band at {place:far}",
+      "then": "start_5"
+    },
+    "start_5": {"do": "blast", "at": "far", "goal": "Blast open the obstruction at {place:far}", "then": "start_6"},
+    "start_6": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:zombie",
+      "count": 4,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:far}",
+      "then": "start_7"
+    },
+    "start_7": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The noise has stopped. Do we keep the sample?"],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Study it.", "i_say": "Seal it in glass first.", "then": "glass"},
+        {"say": "Burn it.", "i_say": "We've heard enough.", "then": "end:burn"}
+      ]
+    },
+    "glass": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:glass",
+      "count": 4,
+      "goal": "Place 4 x glass at {place:home}",
+      "then": "end:glass"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "glass": {"text": "The sample taps against the glass in time with the bell.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "burn": {"text": "The miners can sing the last verse again.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

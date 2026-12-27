@@ -1,0 +1,209 @@
+{
+  "title": "The Spare Bedroll",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cartographer", "librarian"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Tollan Greve",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    },
+    "echo": {
+      "body": "fighter",
+      "name": "Orris Lark",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "wraith"
+    },
+    "sixth": {
+      "body": "fighter",
+      "name": "Fara Usk",
+      "at": "home",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "reaper"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the abandoned camp", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the split arch", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Three came back from the expedition carrying four bedrolls. Every time I ask whose the spare is, one of them starts crying."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Read the expedition journal.",
+          "i_say": "I'll read the expedition journal.",
+          "then": "start",
+          "journal": "Three came back from the expedition carrying four bedrolls. Every time I ask whose the spare is, one of them starts crying."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a charcoal sketch at {place:site}",
+      "clues": [
+        {
+          "name": "A charcoal sketch",
+          "lore": ["Three names are written beneath four faces. I recognise my own handwriting."],
+          "item": "minecraft:paper",
+          "journal": "Three names are written beneath four faces. I recognise my own handwriting."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Four on the Road",
+          "pages": [
+            "One blanket apiece. One pot between us. Take turns on watch, two hours each.",
+            "The next page carries three names and a watch lasting eight hours."
+          ]
+        }
+      ]
+    },
+    "start_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_3"},
+    "start_3": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["You were the one who counted us. Tell me you remember the fourth bowl."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "camp"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "silence"}
+      ]
+    },
+    "silence": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Then count again!",
+      "goal": "Defeat {stranger}",
+      "slain": "beyond",
+      "spared": "camp",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "camp": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a page sewn into canvas at {place:far}",
+      "clues": [
+        {
+          "name": "A page sewn into canvas",
+          "lore": ["We left a man at the arch and made a pact to forget him."],
+          "item": "minecraft:paper",
+          "journal": "We left a man at the arch and made a pact to forget him."
+        }
+      ],
+      "then": "camp_2"
+    },
+    "camp_2": {
+      "do": "talk",
+      "who": "echo",
+      "say": ["I took the name you left at the arch. You can have it back. Say it once."],
+      "goal": "Speak to {echo}",
+      "replies": [
+        {"say": "Speak his name.", "i_say": "Put your weapon down. I'll hear you out.", "then": "six"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "echo_dead"}
+      ]
+    },
+    "echo_dead": {
+      "do": "foe",
+      "who": "echo",
+      "taunt": "You remember this part.",
+      "goal": "Defeat {echo}",
+      "slain": "beyond",
+      "spared": "six",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "beyond": {
+      "do": "expedition",
+      "world": "the_end",
+      "item": "minecraft:end_stone",
+      "count": 4,
+      "goal": "Visit the End and return with 4 x end stone",
+      "then": "beyond_2",
+      "journal": "I returned from the End with the end stone."
+    },
+    "beyond_2": {"do": "wait", "days": [2, 2], "wake": "none", "goal": "Let 2 days pass", "then": "beyond_3"},
+    "beyond_3": {
+      "do": "search",
+      "at": "home",
+      "goal": "Find a sixth bowl at {place:home}",
+      "clues": [
+        {
+          "name": "A sixth bowl",
+          "lore": ["The underside of the bowl bears my initials twice."],
+          "item": "minecraft:paper",
+          "journal": "The underside of the bowl bears my initials twice."
+        }
+      ],
+      "then": "six"
+    },
+    "six": {
+      "do": "talk",
+      "who": "sixth",
+      "say": ["I was the last to leave. Let me keep the bedroll. In the morning you may forget all this again."],
+      "goal": "Speak to {sixth}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "keep"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "deny"}
+      ]
+    },
+    "keep": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "keep_2"},
+    "keep_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["There are four signatures on the page today. I have made a copy."],
+      "goal": "Speak to {giver}",
+      "then": "end:memory"
+    },
+    "deny": {
+      "do": "foe",
+      "who": "sixth",
+      "taunt": "Start counting.",
+      "goal": "Defeat {sixth}",
+      "slain": "end:none",
+      "spared": "keep",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "memory": {"text": "We wrote down every name before we could forget again.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "none": {"text": "I have a spare bedroll. I cannot say where it came from.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

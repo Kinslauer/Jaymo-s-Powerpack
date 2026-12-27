@@ -643,6 +643,12 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Whether {@code stack} is one of Kitchen's bowls of water, boiled or not. */
+	static boolean waterBowl(net.minecraft.world.item.ItemStack stack) {
+		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+		return id.getNamespace().equals(MOD) && (id.getPath().equals("water_bowl") || id.getPath().equals("clean_water_bowl"));
+	}
+
 	/** Whether {@code stack} is a bottle of Kitchen's clean (boiled) water. */
 	static boolean cleanWater(net.minecraft.world.item.ItemStack stack) {
 		return !stack.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
@@ -653,14 +659,19 @@ public final class KitchenCompat {
 	 * A villager's own leather waterskin, filled with clean water (Kitchen's {@code WaterskinItem.Water(sips, clean)});
 	 * empty without Kitchen.
 	 */
-	@SuppressWarnings({"unchecked", "rawtypes"})
 	static net.minecraft.world.item.ItemStack filledWaterskin() {
+		return filledWaterskin("waterskin_leather");
+	}
+
+	/** The same for any of Kitchen's water carriers, by id ({@code waterskin_iron}, {@code clay_jug}, {@code bladder_flask}...). */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static net.minecraft.world.item.ItemStack filledWaterskin(String kind) {
 		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
 			return net.minecraft.world.item.ItemStack.EMPTY;
 		}
 		try {
 			net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
-				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_leather"));
+				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, kind));
 			net.minecraft.core.component.DataComponentType type = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE
 				.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, "waterskin_water"));
 			if (item == null || type == null || item == net.minecraft.world.item.Items.AIR) {

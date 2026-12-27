@@ -1,0 +1,127 @@
+{
+  "title": "Embers in the Tongs",
+  "start": {"by": "giver", "weight": 1, "jobs": ["toolsmith", "armorer", "weaponsmith"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Orsa Rowant",
+      "at": "far",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_pickaxe",
+      "variant": "zombie"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "mine", "name": "the collapsed adit", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the furnace pit", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The forge is cold. My apprentice tried to light it and something below knocked back with a hammer."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Relight the forge.",
+          "i_say": "I'll relight the forge.",
+          "then": "start",
+          "journal": "The forge is cold. My apprentice tried to light it and something below knocked back with a hammer."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:coal",
+      "count": 12,
+      "goal": "Bring 12 x coal to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:iron_ingot",
+      "count": 4,
+      "goal": "Bring 4 x iron ingot to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_3"
+    },
+    "start_3": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:blast_furnace",
+      "count": 1,
+      "goal": "Place 1 x blast furnace at {place:home}",
+      "then": "start_4"
+    },
+    "start_4": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_5"},
+    "start_5": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:site}",
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a cracked hammer at {place:site}",
+      "clues": [
+        {
+          "name": "A cracked hammer",
+          "lore": ["The smith stamped a warning on the handle. The flue feeds the lower gallery."],
+          "item": "minecraft:iron_pickaxe",
+          "journal": "The smith stamped a warning on the handle. The flue feeds the lower gallery."
+        }
+      ],
+      "then": "start_7"
+    },
+    "start_7": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I sent the children up first. I can still hear them coughing. Please, brick up the flue before they light it again."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "wall"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "strike"}
+      ]
+    },
+    "wall": {"do": "build", "at": "far", "blocks": "minecraft:bricks", "count": 4, "goal": "Place 4 x bricks at {place:far}", "then": "wall_2"},
+    "wall_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Smoke's coming out of the chimney for the first time in years. Orsa sent a set of little tongs for the apprentice."],
+      "goal": "Speak to {giver}",
+      "then": "end:safe"
+    },
+    "strike": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Cover your mouth!",
+      "goal": "Defeat {stranger}",
+      "slain": "end:cold",
+      "spared": "wall",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "safe": {"text": "Orsa showed us how to run the forge safely.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "cold": {"text": "I silenced the hammer. The lower forge remains shut.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

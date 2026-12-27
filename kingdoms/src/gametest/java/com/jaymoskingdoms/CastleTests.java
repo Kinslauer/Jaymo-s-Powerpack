@@ -268,10 +268,10 @@ public final class CastleTests {
 		final ServerLevel level = helper.getLevel();
 		final MinecraftServer server = level.getServer();
 		final BlockPos seat = helper.absolutePos(new BlockPos(3, 1, 3));
-		final Villager ruler = villager(helper, new Vec3(3.5, 1.0, 3.5), Heritage.Kind.SYLVAN);
+		final Villager ruler = villager(helper, new Vec3(3.5, 1.0, 3.5), Heritage.Kind.ELVEN);
 		final Faction f = realm(server, "Whitehall", seat, ruler, CastleCourts.FANTASY, new BoundingBox(seat).inflatedBy(3));
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
-		check(helper, CastleCourts.elves(f) && Purists.is(f) && Purists.blood(f) == Heritage.Kind.SYLVAN, "not proud of their blood");
+		check(helper, CastleCourts.elves(f) && Purists.is(f) && Purists.blood(f) == Heritage.Kind.ELVEN, "not proud of their blood");
 		check(helper, CastleCourts.barred(f, player), "an outsider may serve");
 		check(helper, CastleCourts.markup(f, player) == CastleCourts.OUTSIDER_PRICE - 1.0, "priced at %s over", CastleCourts.markup(f, player));
 		for (int i = 0; i < CastleCourts.DEEDS; i++) {
@@ -280,6 +280,30 @@ public final class CastleTests {
 		}
 		check(helper, CastleCourts.thanked(f, player) && CastleCourts.markup(f, player) == CastleCourts.THANKED_PRICE - 1.0, "three deeds changed nothing");
 		check(helper, CastleCourts.barred(f, player), "the thanked may rule");
+		Heritage.set(player, Heritage.Kind.SYLVAN, true);
+		check(helper, CastleCourts.barred(f, player), "woodland folk passed as elves");
+		Heritage.set(player, Heritage.Kind.ELVEN, true);
+		check(helper, !CastleCourts.barred(f, player), "elves barred from their own court");
+		check(helper, Peoples.of(Heritage.Kind.ELVEN) == Peoples.People.ELVEN && Peoples.of(Heritage.Kind.SYLVAN) == Peoples.People.SYLVAN, "shared people");
+		check(helper, HomeLands.home(Heritage.Kind.ELVEN) != HomeLands.home(Heritage.Kind.SYLVAN), "shared homeland");
+		for (final Heritage.Kind kind : List.of(Heritage.Kind.ELVEN, Heritage.Kind.SYLVAN)) {
+			final boolean elven = kind == Heritage.Kind.ELVEN;
+			check(helper, LifeStory.Question.BORN.answers().stream().anyMatch(a -> a.heritage() == kind && a.key().equals(elven ? "archive" : "forest")),
+				"missing birthplace for %s", kind);
+			for (final String family : List.of("archivists", "grovekeepers")) {
+				final LifeStory.Answer answer = LifeStory.Question.RAISED.answers().stream().filter(a -> a.key().equals(family)).findFirst().orElseThrow();
+				check(helper, answer.fits(kind) == (elven == family.equals("archivists")), "wrong upbringing %s for %s", family, kind);
+			}
+		}
+		for (final HeritageVariants.Variant elf : List.of(HeritageVariants.Variant.HIGHELF, HeritageVariants.Variant.MOONELF, HeritageVariants.Variant.BLOODELF)) {
+			check(helper, HeritageVariants.at(Heritage.Kind.ELVEN, elf.index()) == elf, "lost look %s", elf);
+			check(helper, !HeritageVariants.of(Heritage.Kind.SYLVAN).contains(elf), "shared look %s", elf);
+			ruler.setAttached(Heritage.HERITAGE, Heritage.Kind.SYLVAN.key());
+			ruler.setAttached(HeritageVariants.VARIANT, elf.key());
+			check(helper, HeritageVariants.legacyElf(ruler), "missed old elf %s", elf);
+			VillagerHeritage.born(ruler, Heritage.Kind.ELVEN, null);
+			check(helper, HeritageVariants.of(ruler) == elf, "changed saved look %s", elf);
+		}
 		server.getPlayerList().remove(player);
 		Leftovers.clear(helper);
 		helper.succeed();
@@ -312,5 +336,48 @@ public final class CastleTests {
 			Leftovers.clear(helper);
 			helper.succeed();
 		});
+	}
+
+	/** Heritage physiology impact ratings, card entries, diet checks and heritage-specific upbringings stay wired. */
+	@GameTest(maxTicks = 40, environment = "jaymoskingdoms-test:castles")
+	public void heritagePhysiologyAndStories(final GameTestHelper helper) {
+		for (final Heritage.Kind kind : Heritage.Kind.playable()) {
+			final HeritagePhysiology.Impact imp = HeritagePhysiology.impact(kind);
+			check(helper, imp != null && imp.dots.length() == 3, "missing impact for %s", kind);
+		}
+		check(helper, HeritagePhysiology.impact(Heritage.Kind.HEARTLANDER) == HeritagePhysiology.Impact.NONE, "heartlander impact");
+		check(helper, HeritagePhysiology.impact(Heritage.Kind.TIDEBORN) == HeritagePhysiology.Impact.HIGH, "tideborn impact");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.SYLVAN, null).isEmpty(), "sylvan physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.ELVEN, HeritageVariants.Variant.HIGHELF).isEmpty(), "elven physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.BEASTFOLK, HeritageVariants.Variant.FELINE).isEmpty(), "feline physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.BEASTFOLK, HeritageVariants.Variant.AVIAN).isEmpty(), "avian physiology card");
+		check(helper, !HeritagePhysiology.card(Heritage.Kind.HOLLOW, HeritageVariants.Variant.ZOMBIE).isEmpty(), "hollow physiology card");
+		check(helper, HeritagePhysiology.plantFood(new ItemStack(Items.APPLE)), "apple plantFood");
+		check(helper, HeritagePhysiology.hotMeal(new ItemStack(Items.COOKED_BEEF)), "cooked beef hotMeal");
+		check(helper, HeritagePhysiology.rawMeat(new ItemStack(Items.BEEF)), "raw beef rawMeat");
+
+		final Map<String, Heritage.Kind> expected = Map.ofEntries(
+			Map.entry("sentinels", Heritage.Kind.ELVEN),
+			Map.entry("exiledhouse", Heritage.Kind.ELVEN),
+			Map.entry("humanward", Heritage.Kind.ELVEN),
+			Map.entry("twilightborn", Heritage.Kind.SYLVAN),
+			Map.entry("wanderingfae", Heritage.Kind.SYLVAN),
+			Map.entry("allaykin", Heritage.Kind.SYLVAN),
+			Map.entry("remembered", Heritage.Kind.HOLLOW),
+			Map.entry("gravewatch", Heritage.Kind.HOLLOW),
+			Map.entry("delvers", Heritage.Kind.STONEBORN),
+			Map.entry("runesmiths", Heritage.Kind.STONEBORN),
+			Map.entry("reefdivers", Heritage.Kind.TIDEBORN),
+			Map.entry("canopyroost", Heritage.Kind.BEASTFOLK),
+			Map.entry("burrowkin", Heritage.Kind.BEASTFOLK)
+		);
+		for (final var entry : expected.entrySet()) {
+			final LifeStory.Answer answer = LifeStory.Question.RAISED.answers().stream()
+				.filter(a -> a.key().equals(entry.getKey())).findFirst().orElse(null);
+			check(helper, answer != null, "missing raised answer %s", entry.getKey());
+			check(helper, answer.fits(entry.getValue()), "%s should fit %s", entry.getKey(), entry.getValue());
+			check(helper, !answer.fits(Heritage.Kind.HEARTLANDER), "%s should not fit heartlander", entry.getKey());
+		}
+		helper.succeed();
 	}
 }

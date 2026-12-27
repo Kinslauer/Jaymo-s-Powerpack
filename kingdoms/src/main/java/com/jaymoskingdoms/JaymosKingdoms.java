@@ -1437,6 +1437,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Wayfinding.register();
 		RivalParties.register();
 		PackUse.register();
+		// the water and medicine people carry (and drink), and what chests hold of it
+		PackWater.register();
+		SurvivalLoot.register();
 		Parleys.register();
 		Possession.register();
 		Murmur.register();
@@ -2015,6 +2018,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// fifth edition picks, the field: sight in the dark, a helping hand, kinds of damage, cover, water, breath, watch, pace, weather
 		Darkvision.register();
 		BloodTraits.register();
+		HeritagePhysiology.register();
 		LendAHand.register();
 		DamageKinds.register();
 		UnderWater.register();

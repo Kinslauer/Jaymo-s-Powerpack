@@ -357,6 +357,18 @@ final class TaleCast {
 		if (mob == null) {
 			return null;
 		}
+		// Use the same person on the road and on their return as a recruit. Escorts keep their own blood.
+		if (!man && mob instanceof Villager && body.has("heritage")) {
+			Heritage.Kind blood = Heritage.Kind.byKey(Tale.string(body, "heritage", ""));
+			if (blood != null && (blood == Heritage.Kind.HOLLOW || RaisedPeoples.vileBlood(blood) || Tale.flag(body, "wroth"))) {
+				HeritageVariants.Variant look = HeritageVariants.Variant.byKey(Tale.string(body, "variant", ""));
+				VillagerHeritage.born(mob, blood, null);
+				HeritageVariants.set(mob, look != null && look.heritage == blood ? look : null);
+			}
+			if (Tale.flag(body, "wroth")) {
+				mob.setAttached(WrothSoul.SOUL, true);
+			}
+		}
 		outfit(mob, body, kind, man);
 		mob.setPersistenceRequired();
 		mob.setCanPickUpLoot(false);

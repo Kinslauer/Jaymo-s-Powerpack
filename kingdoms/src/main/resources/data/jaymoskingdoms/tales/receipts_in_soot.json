@@ -1,0 +1,114 @@
+{
+  "title": "Receipts in Soot",
+  "start": {"by": "giver", "weight": 1, "jobs": ["leatherworker", "cartographer"]},
+  "cast": {
+    "trader": {
+      "body": "fighter",
+      "name": "Zeth Kiln",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "hornkin",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {
+    "site": {"at": "portal", "name": "the customs gate", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the counting house", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The Hornkin merchant sent a bill on fireproof paper. It was still smoking. I need to know whether the contract is real."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Follow the trade road.",
+          "i_say": "I'll follow the trade road.",
+          "then": "start",
+          "journal": "The Hornkin merchant sent a bill on fireproof paper. It was still smoking. I need to know whether the contract is real."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "talk",
+      "who": "trader",
+      "say": ["The receipts are baked into the fortress walls. Bring a piece of brick. We'll wash it in vinegar and read it."],
+      "goal": "Speak to {trader}",
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "The Red Account",
+          "pages": [
+            "The party of the first part owes one bar of gold to the party of the second part.",
+            "The writing on the other side is raised, as if pressed against the page while the wax was hot."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:nether_bricks",
+      "count": 2,
+      "goal": "Visit the Nether and return with 2 x nether bricks",
+      "then": "start_3",
+      "journal": "I returned from the Nether with the nether bricks."
+    },
+    "start_3": {
+      "do": "bring",
+      "who": "trader",
+      "item": "minecraft:nether_bricks",
+      "count": 2,
+      "goal": "Bring 2 x nether bricks to {trader}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_4"
+    },
+    "start_4": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_5"},
+    "start_5": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a reversed seal at {place:far}",
+      "clues": [
+        {
+          "name": "A reversed seal",
+          "lore": ["The seal was pressed through another contract. Both sides signed for the same gold."],
+          "item": "minecraft:paper",
+          "journal": "The seal was pressed through another contract. Both sides signed for the same gold."
+        }
+      ],
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:wither_skeleton",
+      "count": 2,
+      "stars": 1,
+      "goal": "Defeat the wither skeleton band at {place:far}",
+      "then": "start_7"
+    },
+    "start_7": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Do I honour the disputed bill?"],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Pay half.", "i_say": "Both merchants made the mistake.", "then": "end:half"},
+        {"say": "Contest it.", "i_say": "Send the seal to the guild first.", "then": "end:guild"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "half": {"text": "Both caravans resumed trading.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "guild": {"text": "The guild recalled every bill carrying that seal.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

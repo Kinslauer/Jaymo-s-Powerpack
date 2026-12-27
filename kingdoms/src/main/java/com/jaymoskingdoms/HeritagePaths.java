@@ -825,6 +825,7 @@ public final class HeritagePaths {
 	static final Map<Heritage.Kind, Gift> GIFTS = Map.ofEntries(
 		Map.entry(Heritage.Kind.STONEBORN, new Gift(Attributes.BLOCK_BREAK_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)),
 		Map.entry(Heritage.Kind.TIDEBORN, new Gift(Attributes.OXYGEN_BONUS, 1.0, AttributeModifier.Operation.ADD_VALUE)),
+		Map.entry(Heritage.Kind.ELVEN, new Gift(Attributes.ATTACK_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)),
 		Map.entry(Heritage.Kind.SYLVAN, new Gift(Attributes.SAFE_FALL_DISTANCE, 1.0, AttributeModifier.Operation.ADD_VALUE)),
 		Map.entry(Heritage.Kind.VERDANT, new Gift(Attributes.MAX_HEALTH, 2.0, AttributeModifier.Operation.ADD_VALUE)),
 		Map.entry(Heritage.Kind.EMBERBORN, new Gift(Attributes.BURNING_TIME, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)),

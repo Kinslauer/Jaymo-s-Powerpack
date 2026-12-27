@@ -122,10 +122,10 @@ public final class Purists {
 	/** {@code f}'s ruler's blood, drawn from who he is (as his temper is); null without a ruler of its own. */
 	static Heritage.@Nullable Kind blood(@Nullable Faction f) {
 		if (f == null || f.leader().isEmpty()) {
-			return CastleCourts.elves(f) ? Heritage.Kind.SYLVAN : null;
+			return CastleCourts.elves(f) ? Heritage.Kind.ELVEN : null;
 		}
 		if (CastleCourts.elves(f)) {
-			return Heritage.Kind.SYLVAN;
+			return Heritage.Kind.ELVEN;
 		}
 		// (0.7.138) a villager crowned is of their own blood
 		Heritage.Kind crowned = Rulers.blood(f);

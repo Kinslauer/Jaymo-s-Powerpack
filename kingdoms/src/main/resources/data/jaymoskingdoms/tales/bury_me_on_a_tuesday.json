@@ -1,0 +1,103 @@
+{
+  "title": "Bury Me on a Tuesday",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "mason"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Berrit Dill",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "zombie"
+    }
+  },
+  "places": {
+    "site": {"at": "near", "name": "the family plot", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the next parish", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["This is the third time my uncle has posted instructions for his funeral. His handwriting improves with every burial."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Prepare the service.",
+          "i_say": "I'll prepare the service.",
+          "then": "start",
+          "journal": "This is the third time my uncle has posted instructions for his funeral. His handwriting improves with every burial."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:candle",
+      "count": 3,
+      "goal": "Place 3 x candle at {place:site}",
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Arrangements",
+          "pages": [
+            "My good coat is behind the coal scuttle. Do not let anyone cut the back open again. I use it on other occasions.",
+            "Please bring three candles and a bell. The last time I had to knock."
+          ]
+        }
+      ]
+    },
+    "start_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_3"},
+    "start_3": {"do": "build", "at": "site", "blocks": "minecraft:bell", "count": 1, "goal": "Place 1 x bell at {place:site}", "then": "start_4"},
+    "start_4": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["Dreadful turnout. Ring it louder and try again next week. I'll bring the cake."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "cake"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "quiet"}
+      ]
+    },
+    "quiet": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "I paid for an open casket!",
+      "goal": "Defeat {stranger}",
+      "slain": "end:quiet",
+      "spared": "cake",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "cake": {"do": "wait", "days": [2, 2], "wake": "none", "goal": "Let 2 days pass", "then": "cake_2"},
+    "cake_2": {"do": "go", "to": "far", "goal": "Reach {place:far}", "then": "cake_3"},
+    "cake_3": {"do": "build", "at": "far", "blocks": "minecraft:candle", "count": 2, "goal": "Place 2 x candle at {place:far}", "then": "cake_4"},
+    "cake_4": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:cake",
+      "count": 1,
+      "goal": "Bring 1 x cake to {stranger}",
+      "say": "Excellent. Same time next year?",
+      "then": "end:guest"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "quiet": {
+      "text": "Berrit finally stayed buried. Someone still sent an invoice for cake.",
+      "reward": {"coins": 22, "hearts": 5, "reputation": 4}
+    },
+    "guest": {"text": "The guest of honour cut his own funeral cake.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

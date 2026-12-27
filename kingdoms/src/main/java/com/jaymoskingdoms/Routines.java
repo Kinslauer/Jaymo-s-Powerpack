@@ -1434,8 +1434,8 @@ final class Routines {
 				SPEECH_RANGE);
 			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.4F, 0.7F);
 		}
-		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.5F, 1.0F);
+		// (from their waterskin, filled here, held where it's seen)
+		PackWater.atWater(level, v, !d.desperate);
 		Needs.drank(v);
 	}
 

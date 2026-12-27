@@ -1,0 +1,51 @@
+{
+  "title": "An Iron Sentinel",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "An Iron Sentinel",
+      "hand": "The settlement clerk",
+      "lines": ["The bell tower needs an iron guardian.", "Time allowed: 10 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "town", "name": "the town square", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The bell tower needs an iron guardian.", "Finish the work within 10 days. The pay is {coins:36}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "gather",
+      "at": "site",
+      "target": "minecraft:iron_golem",
+      "count": 1,
+      "goal": "Keep 1 x iron golem within eight blocks of {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 10}
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. An Iron Sentinel.", "reward": {"coins": 36, "hearts": 5, "reputation": 4}}
+  }
+}

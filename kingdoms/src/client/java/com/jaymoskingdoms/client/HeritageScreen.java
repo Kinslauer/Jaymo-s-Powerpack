@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.HeritagePhysiology;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.client.ui.FlatButton;
@@ -352,6 +353,8 @@ final class HeritageScreen extends Screen {
 				pills.add(new PickerLayout.Pill(Component.translatable("stat.jaymoskingdoms." + stat.key()).getString(), "+" + n * Stats.GIFT_STEP, Ui.GOLD));
 			}
 		}
+		HeritagePhysiology.Impact impact = HeritagePhysiology.impact(kind);
+		pills.add(new PickerLayout.Pill(Component.translatable("gui.jaymoskingdoms.picker.impact").getString(), impact.dots, impact.color));
 		return pills;
 	}
 
@@ -472,6 +475,7 @@ final class HeritageScreen extends Screen {
 			case HEARTLANDER -> 0xFF4CAF50;
 			case STONEBORN -> 0xFF9A9A9A;
 			case TIDEBORN -> 0xFF3A8FD0;
+			case ELVEN -> 0xFFBDA5FF;
 			case SYLVAN -> 0xFF6BBF3A;
 			case VERDANT -> 0xFF3E9A55;
 			case EMBERBORN -> 0xFFE07A2A;

@@ -1,0 +1,156 @@
+{
+  "title": "The Last Fare",
+  "start": {
+    "by": "giver",
+    "jobs": [
+      "fisherman",
+      "cartographer"
+    ],
+    "weight": 2
+  },
+  "cast": {
+    "stranger": {
+      "name": "Orrel",
+      "body": "fighter",
+      "heritage": "orc",
+      "female": false,
+      "at": "post",
+      "health": 50,
+      "damage": 5,
+      "armor": 4,
+      "hand": "minecraft:iron_axe"
+    }
+  },
+  "places": {
+    "post": {
+      "at": "near",
+      "from": "home",
+      "dist": [
+        65,
+        110
+      ],
+      "name": "the ferryman's path"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "An orc with an axe has closed the ferryman's path. My boy went to collect the old man's boat and came home with a split oar.",
+        "The ferryman died three nights ago. Half the town paid for that boat, and the far bank needs flour."
+      ],
+      "replies": [
+        {
+          "say": "I'll see why he's holding the path.",
+          "i_say": "I'll go down and speak to him.",
+          "then": "stand",
+          "journal": "An orc with an axe has closed the ferryman's path. My boy went to collect the old man's boat and came home with a split oar."
+        },
+        {
+          "say": "You'll have to ask someone else.",
+          "i_say": "I'm sorry. I can't help you.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "stand": {
+      "do": "foe",
+      "who": "stranger",
+      "goal": "Confront {stranger} at the ferryman's path",
+      "taunt": "No one takes his boat!",
+      "plea": "Give me till dusk. He pulled me out when I was nine. He asked me to take him across once more.",
+      "mercy": "Keep your axe down. I'll tell them you owe him a crossing.",
+      "thanks": "His ashes are in my coat. I promised him the far bank.",
+      "slain": "after_slain",
+      "spared": "after_spared",
+      "spared_returns": {
+        "days": [
+          2,
+          4
+        ],
+        "say": "I've paid my fare. Your pack sits crooked, and that strap will go before midday. Give me some of the weight. I can fight, too, as you know.",
+        "as": "recruit"
+      }
+    },
+    "peace": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Return to {giver}",
+      "say": [
+        "He brought the boat back before dark. My boy went along. Says the two of them took turns at the oars so neither had to let go of the urn."
+      ],
+      "replies": [
+        {
+          "say": "I'll leave you to it.",
+          "i_say": "I'm glad you went.",
+          "then": "end:kept"
+        }
+      ]
+    },
+    "loss": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Return to {giver}",
+      "say": [
+        "We found the ferryman's ashes in his coat. My boy's gone to row them over. He took the split oar."
+      ],
+      "replies": [
+        {
+          "say": "I'll leave you to it.",
+          "i_say": "I'm sorry for your loss.",
+          "then": "end:lost"
+        }
+      ]
+    },
+    "after_spared": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "giver",
+      "then": "peace"
+    },
+    "after_slain": {
+      "do": "wait",
+      "days": [
+        1,
+        1
+      ],
+      "wake": "giver",
+      "then": "loss"
+    }
+  },
+  "endings": {
+    "refused": {
+      "text": "I left {giver} to find someone else."
+    },
+    "kept": {
+      "text": "I spared {stranger}. Orrel brought the boat back with a new oar cut to a boy's reach.",
+      "karma": {
+        "light": 3
+      },
+      "marks": [
+        "the_last_fare_spared"
+      ],
+      "reward": {
+        "hearts": 8,
+        "reputation": 5
+      },
+      "town": [
+        "Orrel brought the boat back with a new oar cut to a boy's reach."
+      ]
+    },
+    "lost": {
+      "text": "I killed {stranger} at the ferryman's path.",
+      "reward": {
+        "coins": 18
+      },
+      "marks": [
+        "the_last_fare_slain"
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Under the Lime",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Under the Lime",
+      "hand": "The settlement clerk",
+      "lines": ["Clear the guards and collapse the breach at the white gallery.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "mine", "name": "the white gallery", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Clear the guards and collapse the breach at the white gallery.", "Finish the work within 5 days. The pay is {coins:32}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:skeleton",
+      "count": 3,
+      "stars": 2,
+      "goal": "Defeat the skeleton band at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "blast",
+      "at": "site",
+      "goal": "Blast open the obstruction at {place:site}",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Under the Lime.", "reward": {"coins": 32, "hearts": 5, "reputation": 4}}
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "title": "Another Place at Table",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Another Place at Table",
+      "hand": "The settlement clerk",
+      "lines": ["A family sleeping in the loft needs a house of its own.", "Time allowed: 8 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "near", "name": "the new house plot", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A family sleeping in the loft needs a house of its own.", "Finish the work within 8 days. The pay is {coins:54}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:cobblestone",
+      "count": 42,
+      "goal": "Place 42 x cobblestone at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 8}
+    },
+    "start_2": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_planks",
+      "count": 32,
+      "goal": "Place 32 x oak planks at {place:site}",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_stairs",
+      "count": 16,
+      "goal": "Place 16 x oak stairs at {place:site}",
+      "then": "start_4",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_4": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:glass_pane",
+      "count": 4,
+      "goal": "Place 4 x glass pane at {place:site}",
+      "then": "start_5",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_5": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_door",
+      "count": 1,
+      "goal": "Place 1 x oak door at {place:site}",
+      "then": "start_6",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_6": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:torch",
+      "count": 2,
+      "goal": "Place 2 x torch at {place:site}",
+      "then": "start_7",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_7": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:furnace",
+      "count": 1,
+      "goal": "Place 1 x furnace at {place:site}",
+      "then": "start_8",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_8": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Another Place at Table.", "reward": {"coins": 54, "hearts": 5, "reputation": 4}}
+  }
+}

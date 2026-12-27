@@ -117,7 +117,7 @@ public final class Disciplines {
 		return switch (kind) {
 			case HEARTLANDER, STONEBORN, DEEPBORN, NIGHTBORN -> Set.of(ARMS);
 			case STORMBORN, BEASTFOLK, RUBBERFOLK -> Set.of(KI);
-			case SYLVAN, TIDEBORN, DRAGONBLOOD, DAWNBORN, ENDBORN, DIVINE -> Set.of(ARCANA);
+			case SYLVAN, ELVEN, TIDEBORN, DRAGONBLOOD, DAWNBORN, ENDBORN, DIVINE -> Set.of(ARCANA);
 			case WARRIORBORN, VERDANT, FROSTBORN, EMBERBORN -> Set.of(ARMS, KI);
 			case BIOBUILT -> Set.of(ARMS, KI, ARCANA);
 			case EARTHLING -> variant == HeritageVariants.Variant.INKMARKED ? Set.of(ARCANA) : Set.of();

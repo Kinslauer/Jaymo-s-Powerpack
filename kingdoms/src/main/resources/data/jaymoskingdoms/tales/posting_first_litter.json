@@ -1,0 +1,106 @@
+{
+  "title": "The First Litter",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "The First Litter",
+      "hand": "The settlement clerk",
+      "lines": ["Two sows are loose. Put a pen up and keep the raiders off while we bring them in.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "near", "name": "the pen", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Two sows are loose. Put a pen up and keep the raiders off while we bring them in.",
+        "Finish the work within 5 days. The pay is {coins:36}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_fence",
+      "count": 13,
+      "goal": "Place 13 x oak fence at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_fence_gate",
+      "count": 1,
+      "goal": "Place 1 x oak fence gate at {place:site}",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:hay_block",
+      "count": 1,
+      "goal": "Place 1 x hay block at {place:site}",
+      "then": "start_4",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_4": {
+      "do": "gather",
+      "at": "site",
+      "target": "minecraft:pig",
+      "count": 2,
+      "goal": "Keep 2 x pig within eight blocks of {place:site}",
+      "then": "start_5",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_5": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:pillager",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the pillager band at {place:site}",
+      "then": "start_6",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_6": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:vindicator",
+      "count": 1,
+      "stars": 1,
+      "goal": "Defeat the vindicator band at {place:site}",
+      "then": "start_7",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_7": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. The First Litter.", "reward": {"coins": 36, "hearts": 5, "reputation": 4}}
+  }
+}

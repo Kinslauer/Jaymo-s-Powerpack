@@ -1,0 +1,51 @@
+{
+  "title": "A Chain of Lights",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "A Chain of Lights",
+      "hand": "The settlement clerk",
+      "lines": ["The next settlement needs a safe night route.", "Time allowed: 10 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "other_town", "name": "the neighbouring streets", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The next settlement needs a safe night route.", "Finish the work within 10 days. The pay is {coins:20}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:torch",
+      "count": 10,
+      "goal": "Place 10 x torch at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 10}
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. A Chain of Lights.", "reward": {"coins": 20, "hearts": 5, "reputation": 4}}
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "title": "An Axe on the Step",
+  "start": {"by": "giver", "weight": 1, "jobs": ["fletcher", "farmer", "butcher"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Branik Sedge",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_axe"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the roadside shrine", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the stockade", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Each dawn an axe appears on the shrine step. Leave bread by it and both are gone by noon.",
+        "The cuts on the haft spell the names of the missing."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Leave bread at the shrine.",
+          "i_say": "I'll leave bread at the shrine.",
+          "then": "start",
+          "journal": "Each dawn an axe appears on the shrine step. Leave bread by it and both are gone by noon."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {"do": "stash", "at": "site", "item": "minecraft:bread", "count": 2, "goal": "Leave two loaves at the shrine", "then": "start_2"},
+    "start_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_3"},
+    "start_3": {
+      "do": "talk",
+      "who": "stranger",
+      "say": [
+        "I cut the names so I'd never forget who I locked in. The gaoler sleeps after lunch. I can give evidence if you get me to the bell."
+      ],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "keys"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "axe"}
+      ]
+    },
+    "axe": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "One more name for the haft.",
+      "goal": "Defeat {stranger}",
+      "slain": "prison",
+      "spared": "keys",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "prison": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:pillager",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the pillager band at {place:far}",
+      "then": "prison_2"
+    },
+    "prison_2": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a ring of keys at {place:far}",
+      "clues": [
+        {
+          "name": "A ring of keys",
+          "lore": ["Each cell was open. The prisoners had already been moved."],
+          "item": "minecraft:tripwire_hook",
+          "journal": "Each cell was open. The prisoners had already been moved."
+        }
+      ],
+      "then": "prison_3"
+    },
+    "prison_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The bench won't convict a captain on a piece of wood."],
+      "goal": "Speak to {giver}",
+      "then": "end:ashes"
+    },
+    "keys": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:tripwire_hook",
+      "count": 1,
+      "goal": "Bring 1 x tripwire hook to {stranger}",
+      "say": "That will lift the catch.",
+      "then": "keys_2"
+    },
+    "keys_2": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a roll of prisoners at {place:far}",
+      "clues": [
+        {
+          "name": "A roll of prisoners",
+          "lore": ["Six prisoners were sold to the captain by his own watch."],
+          "item": "minecraft:paper",
+          "journal": "Six prisoners were sold to the captain by his own watch."
+        }
+      ],
+      "then": "keys_3"
+    },
+    "keys_3": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "keys_4",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "keys_4": {
+      "do": "defend",
+      "at": "home",
+      "foes": "minecraft:pillager",
+      "waves": 2,
+      "stars": 2,
+      "goal": "Defend {place:home} after dark",
+      "then": "keys_5"
+    },
+    "keys_5": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["He named himself first. The captain fled before the bench could put the irons on him."],
+      "goal": "Speak to {giver}",
+      "then": "keys_6"
+    },
+    "keys_6": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:ravager",
+      "count": 1,
+      "stars": 2,
+      "goal": "Defeat the ravager band at {place:far}",
+      "then": "keys_7"
+    },
+    "keys_7": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:vindicator",
+      "count": 1,
+      "stars": 3,
+      "goal": "Defeat the vindicator band at {place:far}",
+      "then": "offer"
+    },
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["The court gave me my axe back without the cord in our colours. I like it better this way. Have you room for one more?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "ashes": {"text": "I won the stockade fight and lost my only witness.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "joined": {
+      "text": "The prisoners have their names back. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["an_axe_on_the_step_joined"],
+      "karma": {"light": 3},
+      "town": ["The families came to copy the names off the haft before he left."]
+    },
+    "free": {
+      "text": "The prisoners have their names back. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["an_axe_on_the_step_free"],
+      "karma": {"light": 3}
+    },
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

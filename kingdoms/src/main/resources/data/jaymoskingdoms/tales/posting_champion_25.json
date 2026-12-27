@@ -1,0 +1,60 @@
+{
+  "title": "Wanted: The Hail Matron",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Wanted: The Hail Matron",
+      "hand": "The settlement clerk",
+      "lines": ["The Hail Matron was sighted near the outer farms. Watch for a dangerous stray.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {
+    "chief": {
+      "body": "minecraft:stray",
+      "name": "The Hail Matron",
+      "at": "site",
+      "late": true,
+      "health": 74,
+      "damage": 7,
+      "armor": 6,
+      "hand": "minecraft:bow"
+    }
+  },
+  "places": {
+    "site": {"at": "wild", "name": "the outer farms", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the outer road", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "The Hail Matron was sighted near the outer farms. Watch for a dangerous stray.",
+        "Finish the work within 5 days. The pay is {coins:44}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "foe",
+      "who": "chief",
+      "goal": "Defeat {chief}",
+      "slain": "report",
+      "within": "work",
+      "late": "end:late",
+      "clock": {"work": 5}
+    },
+    "report": {"do": "talk", "who": "giver", "say": ["The scouts confirm it. Take your bounty."], "goal": "Speak to {giver}", "then": "end:paid"}
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Wanted: The Hail Matron.", "reward": {"coins": 44, "hearts": 5, "reputation": 4}}
+  }
+}

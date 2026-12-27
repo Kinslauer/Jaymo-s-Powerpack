@@ -92,7 +92,8 @@ public final class Havens {
 			return NONE;
 		}
 		String entry = entry(server, f);
-		return entry.substring(0, entry.indexOf('|'));
+		// High courts founded before elves had their own blood were recorded as woodland havens.
+		return entry.startsWith("sylvan|") && CastleCourts.elves(f) ? Heritage.Kind.ELVEN.key() : entry.substring(0, entry.indexOf('|'));
 	}
 
 	private static String entry(MinecraftServer server, Faction f) {

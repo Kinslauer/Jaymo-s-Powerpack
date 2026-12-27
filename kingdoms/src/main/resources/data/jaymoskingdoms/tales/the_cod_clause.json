@@ -1,0 +1,85 @@
+{
+  "title": "The Cod Clause",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cartographer", "fisherman"]},
+  "cast": {},
+  "places": {
+    "site": {"at": "near", "name": "the leaning stone", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the broken arch", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["My map says to bring a cod for the ambassador. There hasn't been an ambassador here since the flood."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Test the map.",
+          "i_say": "I'll test the map.",
+          "then": "start",
+          "journal": "My map says to bring a cod for the ambassador. There hasn't been an ambassador here since the flood."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:cod",
+      "count": 1,
+      "goal": "Bring 1 x cod to {giver}",
+      "say": "Fine specimen. The first instruction is under the leaning stone.",
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Envoy’s Handbook",
+          "pages": [
+            "Present one fresh cod, whole. Address the holder of the largest hat. If no hats are visible, address the water.",
+            "In the event that the delegation eats your credentials, consider the negotiations successful."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a fish seal at {place:site}",
+      "clues": [
+        {
+          "name": "A fish seal",
+          "lore": ["Address the delegation after sunset. Stand upwind."],
+          "item": "minecraft:paper",
+          "journal": "Address the delegation after sunset. Stand upwind."
+        }
+      ],
+      "then": "start_3"
+    },
+    "start_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_4"},
+    "start_4": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:zombie",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:far}",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Was there treasure? The surveyor wants a sworn answer."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Show the seal.", "i_say": "There was a treaty with a shoal of fish.", "then": "end:seal"},
+        {"say": "Sell the map.", "i_say": "Call it an unexplored kingdom. Someone will buy it.", "then": "end:sold"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "seal": {"text": "The village recognised fishing rights held by fish.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "sold": {"text": "We sold a very wet kingdom.", "reward": {"coins": 28, "hearts": 5, "reputation": 4}}
+  }
+}
