@@ -108,8 +108,8 @@ public final class PangaeaSwitch {
 	}
 
 	/** The old land comes back. What was built on the joined land stays on the disk, set aside. */
-	static void undo() {
-		going = new PangaeaSwitch(true, false, List.of());
+	static void undo(boolean seen) {
+		going = new PangaeaSwitch(true, seen, List.of());
 	}
 
 	/** Whether it's done. */

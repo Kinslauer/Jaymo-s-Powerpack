@@ -54,7 +54,7 @@ final class PangaeaCommand {
 					c.getSource().sendFailure(Component.literal(PangaeaSwitch.busy() ? "The land is changing already." : "The Overworld is the old land."));
 					return 0;
 				}
-				PangaeaSwitch.undo();
+				PangaeaSwitch.undo(false);
 				c.getSource().sendSuccess(() -> Component.literal("The old land is coming back. Everyone in the Overworld leaves it for a minute or so."), true);
 				return 1;
 			}))

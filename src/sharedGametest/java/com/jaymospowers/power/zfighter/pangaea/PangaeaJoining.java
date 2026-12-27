@@ -73,6 +73,11 @@ public final class PangaeaJoining {
 								check(helper, level.getBlockState(new BlockPos(wild.getX(), up, wild.getZ())).isAir(), "nothing should hang in the realms over it: %s", up);
 							}
 						}
+						List<String> lords = PangaeaWay.askable(server);
+						check(helper, lords.contains("NETHER") && !lords.contains("WROTH") && !lords.contains("OVERWORLD"), "the lords whose word Oskar wants: %s", lords);
+						for (String world : lords) {
+							check(helper, PangaeaWay.nearest(level, wild, world) != null, "he should know where %s's nearest piece is", world);
+						}
 						level.setBlockAndUpdate(wild.above(9), Blocks.EMERALD_BLOCK.defaultBlockState());
 						made.markUnsaved();
 						step[0]++;
@@ -88,7 +93,7 @@ public final class PangaeaJoining {
 				}
 				case 3 -> {
 					if (level.getChunkSource().getChunkNow(wild.getX() >> 4, wild.getZ() >> 4) == null) {
-						PangaeaSwitch.undo();
+						PangaeaSwitch.undo(false);
 						step[0]++;
 					}
 				}

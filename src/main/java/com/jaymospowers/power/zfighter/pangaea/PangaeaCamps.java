@@ -64,6 +64,7 @@ final class PangaeaCamps {
 			case "hall" -> new int[] {5, 7};
 			case "tent" -> new int[] {3, 3};
 			case "post" -> new int[] {2, 2};
+			case "coils" -> new int[] {5, 5};
 			default -> new int[] {2, 2};
 		};
 	}
@@ -183,6 +184,7 @@ final class PangaeaCamps {
 			case "hall" -> hall(drawn, stuff);
 			case "tent" -> tent(drawn, stuff);
 			case "post" -> post(drawn, stuff);
+			case "coils" -> coils(drawn);
 			default -> fire(drawn, stuff, world);
 		}
 		Map<BlockPos, BlockState> plan = drawn.at(at, Rotation.values()[turn & 3]);
@@ -250,6 +252,31 @@ final class PangaeaCamps {
 			p.put(0, y, 1, s.frame).put(0, y, 0, "ladder[facing=north]");
 		}
 		p.fill(-2, 10, -2, 2, 10, 2, s.slab).put(0, 11, 0, s.light).put(0, 9, 0, "lantern[hanging=true]");
+	}
+
+	/** Oskar's: eight leaning coils of copper round a sunk plate, a works bench and too many notebooks. */
+	private static void coils(WrothPlan p) {
+		for (int x = -5; x <= 5; x++) {
+			for (int z = -5; z <= 5; z++) {
+				int far = x * x + z * z;
+				if (far <= 28) {
+					p.put(x, -1, z, far > 18 ? "polished_deepslate" : far > 6 ? "deepslate_tiles" : "waxed_cut_copper");
+				}
+			}
+		}
+		p.put(0, -1, 0, "lodestone").put(0, -2, 0, "sea_lantern");
+		int[][] ring = {{4, 0}, {3, 3}, {0, 4}, {-3, 3}, {-4, 0}, {-3, -3}, {0, -4}, {3, -3}};
+		for (int i = 0; i < ring.length; i++) {
+			int x = ring[i][0], z = ring[i][1], sx = Integer.signum(x), sz = Integer.signum(z), high = 4 + i % 2;
+			p.put(x, 0, z, "waxed_copper_block").put(x, 1, z, i % 3 == 0 ? "waxed_weathered_copper" : "waxed_exposed_copper");
+			for (int y = 2; y < high; y++) {
+				p.put(x, y, z, i % 2 == 0 ? "waxed_copper_block" : "waxed_exposed_copper");
+			}
+			// (each leans in over the plate at its top)
+			p.put(x - sx, high, z - sz, "waxed_cut_copper").put(x, high, z, "waxed_cut_copper_slab[type=bottom]").put(x - sx, high + 1, z - sz, "waxed_lightning_rod[facing=up]");
+		}
+		p.put(5, 0, 2, "smithing_table").put(5, 0, 1, "chiseled_bookshelf[facing=west]").put(5, 1, 1, "lantern").put(5, 0, -2, "barrel[facing=up]").put(-5, 0, 1, "bookshelf")
+			.put(-5, 0, -1, "crafting_table").put(-5, 1, 1, "candle[candles=3,lit=true]");
 	}
 
 	/** The lord's hall: a stone foot, posts proud of its walls, a steep roof out past them, a high seat at the far end of a long floor. */
