@@ -16,6 +16,20 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class ScratchPictureTests {
 	private static final int WIDE = 14;
 
+	static {
+		// (whatever test comes first, a server that never gets done says so and stops, so its log can be read)
+		Thread end = new Thread(() -> {
+			try {
+				Thread.sleep(420000L);
+			} catch (InterruptedException e) {
+				return;
+			}
+			Runtime.getRuntime().halt(3);
+		}, "picture end");
+		end.setDaemon(true);
+		end.start();
+	}
+
 	@GameTest(maxTicks = 6000)
 	public void pictures(GameTestHelper helper) throws Exception {
 		ServerLevel level = helper.getLevel().getServer().getLevel(Pangaea.TRIAL);
