@@ -3,7 +3,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.*;
 /** Who marks blocks for the tidy-up of a new chunk. */
 public final class Marks {
 	public static final boolean ON = Boolean.getBoolean("fp.marks");
@@ -14,7 +14,9 @@ public final class Marks {
 		String at = W.walk(s -> s.skip(2).limit(9).map(f -> f.getClassName().substring(f.getClassName().lastIndexOf('.') + 1) + "." + f.getMethodName() + ":" + f.getLineNumber()).reduce((a, b) -> a + " < " + b).orElse(""));
 		WHO.computeIfAbsent(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(c.getBlockState(p).getBlock()) + " y" + (p.getY() >> 6 << 6) + "  " + at, k -> new LongAdder()).increment();
 	}
+	public static void who(Class<?> c) { System.out.println("[fp]   in " + c.getName()); for (var m : c.getDeclaredMethods()) if (m.getName().contains("$")) System.out.println("[fp]     " + m.getName()); }
 	public static void say() {
+		who(net.minecraft.world.level.levelgen.feature.TreeFeature.class); who(ProtoChunk.class); who(net.minecraft.world.level.block.LeavesBlock.class); who(net.minecraft.server.level.WorldGenRegion.class);
 		System.out.println("[fp]   marks (one in 500): " + N);
 		Map<String, Long> by = new HashMap<>(); WHO.forEach((k, v) -> by.merge(k.substring(k.indexOf("  ") + 2), v.sum(), Long::sum));
 		by.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(10).forEach(e -> System.out.println("[fp]     " + e.getValue() + " " + e.getKey()));
