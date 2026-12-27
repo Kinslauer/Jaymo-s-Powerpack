@@ -19,7 +19,7 @@ public final class TreeLeafDistanceTests {
 		}
 	}
 
-	@GameTest
+	@GameTest(skyAccess = true)
 	public void aGrownTreesLeavesKnowTheirTrunk(final GameTestHelper helper) {
 		final ServerLevel level = helper.getLevel();
 		for (int x = 0; x < 8; x++) {
