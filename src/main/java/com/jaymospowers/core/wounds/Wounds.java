@@ -637,6 +637,11 @@ public final class Wounds {
 		Routed hit = ROUTED.remove(victim);
 		float[] before = hit != null && hit.source() == source ? hit.was() : load(victim, plan);
 		KILLING.put(victim, new Killing(source, amount, before, level.getGameTime()));
+		if (LeadWounds.kind(source) != null) {
+			// (the shot that killed them is in the corpse too, with the rest of its blast)
+			Pellets.layNow(victim);
+			LeadWounds.hit(victim, plan, source, hit != null && hit.source() == source ? hit.landed() : null, amount);
+		}
 	}
 
 	/** Full health, every part whole. */
@@ -853,6 +858,8 @@ public final class Wounds {
 			// a blade on someone lying down may still open a cut (Andy, 2026-12-18: a chance, and blood only with a cut)
 			if (!blocked) {
 				Bleeding.onDownedHit(victim, source, taken);
+				// (an old gun's lead shows in them all the same)
+				LeadWounds.hit(victim, plan, source, null, taken);
 			}
 			// (0.14.1) down: the hits are the health's alone (head and body kept), so only the health running out ends them
 			settle(victim);

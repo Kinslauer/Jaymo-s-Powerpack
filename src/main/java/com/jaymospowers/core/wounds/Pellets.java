@@ -30,6 +30,8 @@ final class Pellets {
 		final BodyPart landed;
 		final Vec3 velocity;
 		float total;
+		/** An old gun's lead: each pellet's own hole ({@link LeadWounds}), up to {@link #MOST_HOLES}. */
+		final List<Hole> holes = new ArrayList<>();
 
 		Blast(LivingEntity victim, BodyPlan plan, DamageSource source, @Nullable BodyPart landed, float loss) {
 			this.victim = victim;
@@ -40,6 +42,13 @@ final class Pellets {
 			this.velocity = victim.getDeltaMovement();
 		}
 	}
+
+	/** One pellet's hit: the part it struck and what it took. */
+	private record Hole(DamageSource source, @Nullable BodyPart landed, float loss) {
+	}
+
+	/** The most holes one blast of an old gun's leaves in one body. */
+	static final int MOST_HOLES = 7;
 
 	private record Key(int victim, UUID shooter) {
 	}
@@ -64,14 +73,41 @@ final class Pellets {
 		Key key = new Key(victim.getId(), source.getEntity().getUUID());
 		Blast blast = BLASTS.get(key);
 		if (blast == null) {
-			BLASTS.put(key, new Blast(victim, plan, source, landed, loss));
+			blast = new Blast(victim, plan, source, landed, loss);
+			blast.holes.add(new Hole(source, landed, loss));
+			BLASTS.put(key, blast);
 			return true;
 		}
 		blast.total += loss;
+		if (blast.holes.size() < MOST_HOLES) {
+			blast.holes.add(new Hole(source, landed, loss));
+		}
 		// one shove: this pellet's knockback comes off again
 		victim.setDeltaMovement(blast.velocity);
 		victim.needsSync = true;
 		return true;
+	}
+
+	/** {@code victim} is dying: what this tick's blasts have put in them so far is laid now, for the corpse to keep. */
+	static void layNow(LivingEntity victim) {
+		BLASTS.values().removeIf(blast -> {
+			if (blast.victim == victim) {
+				lay(blast);
+				return true;
+			}
+			return false;
+		});
+	}
+
+	/** The marks: one for a modern gun's blast, a hole for each pellet of an old gun's. */
+	private static void lay(Blast blast) {
+		if (LeadWounds.kind(blast.source) == null) {
+			WoundMarks.onHit(blast.victim, blast.plan, blast.source, blast.landed, blast.total);
+			return;
+		}
+		for (Hole hole : blast.holes) {
+			WoundMarks.onHit(blast.victim, blast.plan, hole.source(), hole.landed(), hole.loss());
+		}
 	}
 
 	private static void flush() {
@@ -82,7 +118,7 @@ final class Pellets {
 		BLASTS.clear();
 		for (Blast blast : blasts) {
 			if (blast.victim.isAlive() && !blast.victim.isRemoved()) {
-				WoundMarks.onHit(blast.victim, blast.plan, blast.source, blast.landed, blast.total);
+				lay(blast);
 				HitReactions.onHit(blast.victim, blast.source, blast.landed, blast.total);
 			}
 		}

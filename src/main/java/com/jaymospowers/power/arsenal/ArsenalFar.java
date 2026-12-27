@@ -99,9 +99,10 @@ public final class ArsenalFar {
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ArsenalFar::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			// (the void flintlock's TaCZ round is only a puff: its shot is the power's, charged by the aim, ArsenalFlintlock)
+			// (the void flintlock's TaCZ round is only a puff, and its ball already carries what the aim gathered: ArsenalFlintlock)
 			if (entity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player && far(player)
-				&& !ArsenalFlintlock.isTacz(player.getMainHandItem())) {
+				&& !ArsenalFlintlock.isTacz(player.getMainHandItem())
+				&& !(projectile instanceof com.jaymospowers.armory.LeadShot ball && ball.tells())) {
 				shot(level, player, projectile);
 			}
 		});

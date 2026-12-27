@@ -171,6 +171,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wet.ArmourGrimeTextures.init();
 		com.jaymospowers.client.wounds.DressingsLayer.register();
 		com.jaymospowers.client.armory.LodgedLayer.register();
+		com.jaymospowers.client.armory.LeadLayer.register();
+		net.minecraft.client.renderer.entity.EntityRenderers.register(com.jaymospowers.armory.LeadShot.TYPE, com.jaymospowers.client.armory.LeadShotRenderer::new);
 		com.jaymospowers.client.armory.TaczReloadPaceClient.register();
 		// thrown soft things' marks on blocks, and ink in your face (armory.Splats)
 		com.jaymospowers.client.blood.SplatMark.init();

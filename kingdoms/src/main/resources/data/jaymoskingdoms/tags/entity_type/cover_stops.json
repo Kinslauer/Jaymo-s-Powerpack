@@ -3,6 +3,7 @@
     { "id": "jaymoskingdoms:spirit_javelin", "required": false },
     { "id": "jaymoskingdoms:harpoon", "required": false },
     { "id": "weaponmod:bullet", "required": false },
+    { "id": "jaymospowers:lead_shot", "required": false },
     { "id": "jaymoskingdoms:imp_fireball", "required": false },
     { "id": "jaymospowers:arsenal_frost_lance", "required": false },
     { "id": "jaymospowers:thrown_gear", "required": false },

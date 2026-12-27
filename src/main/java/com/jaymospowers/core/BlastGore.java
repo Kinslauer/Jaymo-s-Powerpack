@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * them, {@code Downed}); Rubber-folk it gibs lose every limb but keep their head and go down, to mend with a swallow in
  * time as when cut in half ({@link Dismember#split}); beheading still kills them. Their limbs come off easier, as on a
  * blade ({@link Dismember#RUBBER_SEVER_SCALE}), and Will's Grim Hand counts for whoever is behind the blast.
- * <p>A WeaponMod blunderbuss's shot ({@link #blunderShot}) at close range tears like a blast, its closeness by how near the
+ * <p>A blunderbuss's shot (our TaCZ one's or WeaponMod's: {@link #blunderShot}) at close range tears like a blast, its closeness by how near the
  * shooter stood ({@link #SHOT_REACH}), all its pellets counting as one hit ({@link #SHOT_TICKS}). Most often it takes a
  * limb, from the living or the dead ({@link #SHOT_LIMB_SCALE}); it blows a body apart only when that one shot killed it
  * from full health ({@link #ONE_SHOT_HEALTH}).
@@ -477,7 +477,8 @@ public final class BlastGore {
 	/** A WeaponMod blunderbuss's shot, fired by someone (the closeness is measured from them). */
 	public static boolean blunderShot(DamageSource source) {
 		return source.getDirectEntity() != null && source.getEntity() != null
-			&& BLUNDER_SHOT.equals(BuiltInRegistries.ENTITY_TYPE.getKey(source.getDirectEntity().getType()));
+			&& (source.getDirectEntity() instanceof com.jaymospowers.armory.LeadShot shot && shot.kind() == com.jaymospowers.armory.LeadShot.Kind.PELLET
+			|| BLUNDER_SHOT.equals(BuiltInRegistries.ENTITY_TYPE.getKey(source.getDirectEntity().getType())));
 	}
 
 	/** The blunderbuss shot {@code victim} is under: begun by this pellet if none landed in the last {@link #SHOT_TICKS}. */

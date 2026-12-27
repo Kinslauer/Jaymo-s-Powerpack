@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * The lead ball out of a handgonne or an arquebus ({@link EarlyGuns}): small, fast and dropping as it flies, it hits the
  * first living thing in its way for the blow it was fired with and stops there, or flattens on the first block. Nobody
  * parries it; a shield still stops it. A guard's ball passes his own side by ({@link Javelins#harms}); a player's spares
- * only those in creative. Drawn as Balkon's WeaponMod musket ball when that's loaded, an iron nugget otherwise. Never saved.
+ * only those in creative. With Jaymo's Powers it's left in the body it hits, or
+ * tears through and flies on (its {@code LeadWounds}). Drawn as Balkon's WeaponMod musket ball when that's loaded, an iron nugget otherwise. Never saved.
  */
 public final class GunBall extends Projectile implements ItemSupplier {
 	/** How fast it falls (blocks per tick, per tick), and how long it flies at most (ticks). */
@@ -115,6 +116,8 @@ public final class GunBall extends Projectile implements ItemSupplier {
 				&& harms(shooter, victim), REACH);
 		if (struck != null) {
 			DamageSource source = this.damageSources().mobProjectile(this, shooter);
+			// (where it struck: Jaymo's Powers reads the wound from here, and whether the ball stays in or tears through)
+			this.setPos(struck.getEntity().getBoundingBox().inflate(REACH).clip(pos, next).orElse(struck.getLocation()));
 			struck.getEntity().hurtServer(level, source, this.damage);
 			Hearing.struck(this, struck.getLocation());
 			this.discard();

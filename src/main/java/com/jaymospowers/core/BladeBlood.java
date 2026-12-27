@@ -302,7 +302,8 @@ public final class BladeBlood {
 			if (dir.lengthSqr() < 1.0E-6 && source.getEntity() != null) {
 				dir = target.position().subtract(source.getEntity().position());
 			}
-			bled = pierces(projectile) ? shot(target, dir, damage, bullet(projectile)) : spray(target, damage, 1.0F);
+			bled = pierces(projectile) ? shot(target, dir, damage, bullet(projectile)
+				&& !com.jaymospowers.core.wounds.LeadWounds.stays(target, source, damage)) : spray(target, damage, 1.0F);
 		} else {
 			bled = heavyBlunt(source, damage) ? blunt(target, damage) : spray(target, damage, 1.0F);
 		}
@@ -332,7 +333,7 @@ public final class BladeBlood {
 	public static boolean bullet(Projectile projectile) {
 		String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).getPath();
 		return path.contains("bullet") || path.contains("pellet") || path.contains("musket") || path.contains("buckshot")
-			|| path.equals("shot") || path.endsWith("_shot") || path.contains("round");
+			|| path.equals("gun_ball") || path.equals("shot") || path.endsWith("_shot") || path.contains("round");
 	}
 
 	/**

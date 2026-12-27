@@ -201,7 +201,7 @@ final class HitRouting {
 
 	// ---- where a blow lands ----------------------------------------------------------------------------------------------
 
-	private static BodyPart landed(LivingEntity victim, BodyPlan plan, DamageSource source) {
+	static BodyPart landed(LivingEntity victim, BodyPlan plan, DamageSource source) {
 		Entity direct = source.getDirectEntity();
 		Entity by = source.getEntity();
 		AABB box = victim.getBoundingBox();
@@ -265,10 +265,10 @@ final class HitRouting {
 		double share = (point.y - box.minY) / Math.max(0.01, box.getYsize());
 		double width = Math.max(0.01, box.getXsize());
 		Vec3 rel = point.subtract(victim.position());
-		// its right, as it faces (as Dismember reads it)
+		// its right, as it faces (as LimbBoxes and Dismember have it)
 		Vec3 right = Vec3.directionFromRotation(0.0F, victim.yBodyRot + 90.0F);
 		double side = rel.dot(right);
-		boolean onRight = side < 0.0;
+		boolean onRight = side > 0.0;
 		return switch (plan) {
 			case HUMANOID -> {
 				if (share >= HEAD_FROM) {

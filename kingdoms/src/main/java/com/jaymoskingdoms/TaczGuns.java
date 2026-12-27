@@ -147,10 +147,16 @@ public final class TaczGuns {
 	private static @org.jspecify.annotations.Nullable Class<?> bulletClass;
 	private static boolean bulletLooked;
 
-	/** Whether {@code entity} is a TaCZ bullet in flight. */
+	/** Jaymo's Powers' lead ball, which an old gun on TaCZ fires in place of TaCZ's bullet. */
+	private static final Identifier LEAD_SHOT = Identifier.fromNamespaceAndPath("jaymospowers", "lead_shot");
+
+	/** Whether {@code entity} is a TaCZ gun's shot in flight: TaCZ's bullet, or an old gun's lead ball. */
 	public static boolean bullet(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity entity) {
 		if (!LOADED || entity == null) {
 			return false;
+		}
+		if (LEAD_SHOT.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))) {
+			return true;
 		}
 		if (!bulletLooked) {
 			bulletLooked = true;

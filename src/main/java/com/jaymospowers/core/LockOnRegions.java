@@ -250,7 +250,7 @@ public final class LockOnRegions {
 
 	/**
 	 * Where on {@code target} an arm or leg is: from its limb boxes for a person laid out by them (they say exactly), else
-	 * a step to the side as the wounds' hit routing reads a side (its right being where {@code rel.dot(right) < 0}).
+	 * a step to the side as the wounds' hit routing reads a side (its right being where {@code rel.dot(right) > 0}).
 	 */
 	private static Vec3 sideOf(LivingEntity target, BodyPart part) {
 		int limb = Breaks.limb(part);
@@ -265,7 +265,7 @@ public final class LockOnRegions {
 		boolean arm = part == BodyPart.RIGHT_ARM || part == BodyPart.LEFT_ARM;
 		double y = box.minY + box.getYsize() * (arm ? 0.6 : 0.25);
 		double out = box.getXsize() * (arm ? 0.4 : 0.2);
-		return new Vec3(target.getX(), y, target.getZ()).add(right.scale(onRight ? -out : out));
+		return new Vec3(target.getX(), y, target.getZ()).add(right.scale(onRight ? out : -out));
 	}
 
 	/** The point the lock aims at for {@code region} of {@code target}, seen from {@code from}. */
