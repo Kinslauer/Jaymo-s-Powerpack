@@ -137,6 +137,11 @@ final class IllagerTalkScreen extends Screen {
 		});
 	}
 
+	/** Whether this screen is open on {@code entityId}. */
+	static boolean with(int entityId) {
+		return Minecraft.getInstance().gui.screen() instanceof IllagerTalkScreen open && open.card.entityId() == entityId;
+	}
+
 	/** {@code entityId} said {@code text} (SpeechBubbles): if it's the illager this screen is open on, it goes in the words box. */
 	static void heard(int entityId, Component text) {
 		if (Minecraft.getInstance().gui.screen() instanceof IllagerTalkScreen open && open.card.entityId() == entityId) {
