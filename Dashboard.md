@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 15:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 16:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4319 Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (Powers, Kingdoms, 2026-12-27)
 - [ ] #4316 falling worlds are remembered, and the Farwatch on breaking them (Powers, Kingdoms, 2026-12-27)
 - [ ] #4315 stronger guards, and players keep their feet (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4312 the wroth stacked - our world's double, all the way up and down (Powers, Kingdoms, 2026-12-27)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4249 the eastern weapons reach as far as they look (Powers, Kingdoms, 2026-12-26)
 - [ ] #4248 the Wroth's three sides (Powers, Kingdoms, 2026-12-26)
 - [ ] #4247 Follow-up hits land (Powers, Kingdoms, Kitchen, 2026-12-26)
-- [ ] #4246 the yari fights as a spear, the odachi as a great sword (Powers, Kingdoms, 2026-12-26)
-- …and 1663 older ones.
+- …and 1664 older ones.
 
 ## Health
 

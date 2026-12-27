@@ -29,4 +29,4 @@ PR #4319 opened (`gemini/sharks-step6-species`), Powers build + `compileGametest
 Reviewed and fixed 2026-12-27 (2eed0c0d1c): only big sharks fight back, scent passes pups, breeding through the shared rules (#4318, merged), art from the generator, pup bucket is a real fish bucket, real bite/breeding tests. Waiting on CI. Not played.
 
 ## Notes
-- 2026-12-27 16:31 PR #4319 is merged into master; moved to Agents/Done.
+- 2026-12-27 16:37 PR #4319 is merged into master; moved to Agents/Done.
