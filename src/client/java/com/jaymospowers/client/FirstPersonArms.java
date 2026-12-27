@@ -167,6 +167,11 @@ public final class FirstPersonArms {
 	/** The cup's tremble and the fired beam's shake (blocks, degrees, beats a second). */
 	static final float KI_TREMBLE = 0.006F, KI_TREMBLE_TURN = 1.2F, KI_BEAT = 41.0F, KI_BEAM_SHAKE = 1.6F, KI_BEAM_BEAT = 34.0F;
 
+	/** The Solmeri's charged punch (coil, overhand, rising): the fist drawn back, and thrown; the other hand out at the mark, then pulled back. */
+	static final float[][] CHARGED_BACK = {{-0.05F, -0.06F, -0.28F, 0.0F, -8.0F, 0.0F}, {0.05F, 0.42F, -0.1F, 50.0F, -4.0F, 4.0F}, {0.02F, -0.32F, -0.12F, -12.0F, 0.0F, 0.0F}};
+	static final float[][] CHARGED_THROWN = {{0.34F, 0.18F, 0.62F, 22.0F, 14.0F, 8.0F}, {0.34F, 0.0F, 0.6F, -6.0F, 14.0F, 8.0F}, {0.3F, 0.42F, 0.45F, 52.0F, 10.0F, 6.0F}};
+	static final float[] CHARGED_MARK = {0.2F, 0.06F, 0.25F, 16.0F, 8.0F, 6.0F}, CHARGED_AWAY = {-0.1F, -0.45F, -0.2F, -20.0F, 0.0F, 0.0F};
+
 	private static final PoseBlend.Channel KINDLE = PoseBlend.channel("first_person_kindle");
 	private static final PoseBlend.Channel CHRONO = PoseBlend.channel("first_person_chrono_flow");
 	private static final PoseBlend.Channel GRIP = PoseBlend.channel("first_person_gravity_grip");
@@ -207,6 +212,7 @@ public final class FirstPersonArms {
 		grapple(mix, self, avatar, main, partialTicks);
 		cryo(mix, avatar, main);
 		zfighter(mix, self, avatar, main, right);
+		charged(mix, self, main, partialTicks);
 		float w = mix.weight;
 		if (w > WEIGHT_CAP) {
 			float scale = WEIGHT_CAP / w;
@@ -237,6 +243,17 @@ public final class FirstPersonArms {
 		poseStack.rotateDegrees(Axis.ZP, side * (v[ROLL] + r[ROLL]));
 		poseStack.translate(-side * SHOULDER_X, -SHOULDER_Y, -SHOULDER_Z);
 		return Mth.clamp(w, 0.0F, 1.0F);
+	}
+
+	/** The Solmeri's charged punch, on the hand that throws it and the one that aims. */
+	private static void charged(Mix mix, LocalPlayer self, boolean main, float partial) {
+		com.jaymospowers.client.fight.ChargedPunchPose.Hands hands = com.jaymospowers.client.fight.ChargedPunchPose.hands(self, partial);
+		if (hands == null) {
+			return;
+		}
+		int take = Mth.clamp(hands.take(), 0, CHARGED_BACK.length - 1);
+		mix.add(hands.weight(), main == hands.main() ? lerp(hands.through(), lerp(hands.back(), CHRONO_GUARD, CHARGED_BACK[take]), CHARGED_THROWN[take])
+			: lerp(hands.through(), CHARGED_MARK, CHARGED_AWAY));
 	}
 
 	/** Ember's Kindle, on the main hand (the flame needs it empty). */
