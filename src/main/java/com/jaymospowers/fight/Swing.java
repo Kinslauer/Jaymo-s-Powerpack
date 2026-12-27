@@ -88,6 +88,8 @@ public final class Swing {
 	private boolean linking;
 	/** Thrown back off a wall or out-struck in a clash: the recovery plays with the jolt. */
 	boolean recoil, parried, fullPace;
+	/** The evade this punch answers a slipped blow out of ({@link Evade#punch}), or null. */
+	@Nullable Evade counter;
 	/** The blow's share: 1, or more for one that won a clash. */
 	float bonus = 1.0F;
 	ItemStack weapon = ItemStack.EMPTY;
@@ -113,6 +115,8 @@ public final class Swing {
 		PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> press(context.player(), payload.direction()));
 		Contact.init();
+		Counters.init();
+		Evade.init();
 		Guard.init();
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
 			if (entity instanceof net.minecraft.world.entity.Mob mob) {
@@ -305,7 +309,12 @@ public final class Swing {
 	}
 
 	private void ground(Move next, int number, int direction, boolean sprint) {
-		begin(next, sprint, true);
+		Evade counter = Fists.style(this.owner) == Style.FIST ? Dodge.counter(this.owner) : null;
+		begin(counter == null ? next : counter.punch(this.owner), sprint, true);
+		if (counter != null) {
+			this.counter = counter;
+			this.edgeTo += counter.reach;
+		}
 		if (FightModules.STRINGS) {
 			this.beat = number;
 			Strings.start(this, direction);
@@ -322,6 +331,7 @@ public final class Swing {
 		this.fullPace = false;
 		this.running = sprint;
 		this.linked = -1;
+		this.counter = null;
 		Ripostes.take(this);
 		this.move = next;
 		this.state = State.ATTACK;

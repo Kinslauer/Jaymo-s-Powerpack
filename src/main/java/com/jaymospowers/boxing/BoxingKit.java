@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What stays of boxing while the fight is rebuilt (Andy, 2026-12-25: "can we rebuild it ground up?"; the old punches,
  * styles and evades came out with the rest of the fight): the fist gear itself ({@link BoxingGear}, strapped on with
- * {@link Wrists}) and the Crushing enchantment's effect, which the enchantment's data names. Fists come back on the new
- * fight core in its last step.
+ * {@link Wrists}) and the Crushing enchantment's effect, which the enchantment's data names. Fists are the new fight core's
+ * ({@code fight/Fists}); the styles are {@link Boxing}'s and taught by {@link BoxingTraining}.
  */
 public final class BoxingKit {
 	private BoxingKit() {
@@ -28,6 +28,8 @@ public final class BoxingKit {
 	public static void init() {
 		BoxingGear.init();
 		Wrists.init();
+		BoxingTraining.init();
+		BoxingDebug.register();
 		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, JaymosPowers.id("crush_armour"), CrushArmour.CODEC);
 	}
 

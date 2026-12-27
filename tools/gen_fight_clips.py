@@ -220,9 +220,16 @@ def fists():
     upper_cut = (pose(g, twist=32, lean=12, ry=-4, rl=-58, r=6.4, roll=6.2, bank=4, hp=0), pose(g, twist=-16, lean=8, ry=-16, rl=4, r=8.8, by=-30, bl=18, roll=5.4, stride=12, hp=0),
                  pose(g, twist=-28, lean=0, ry=-22, rl=46, r=8.6, by=-30, bl=18, roll=5.4, bank=-3, hp=-6))
     clips = carry(g)
-    for n, parts in enumerate((jab, cross, hook, upper_cut), 1):
+    def other(p):
+        """The same pose with each hand doing what the other did."""
+        q = dict(p, ry=p["by"], rl=p["bl"], r=p["roll"], by=p["ry"], bl=p["rl"], roll=p["r"], brace=1 - p["brace"])
+        for n in ("twist", "bank", "hy"):
+            q[n] = -p[n]
+        return q
+    # (the last two are the off hand's uppercut and the main hand's hook)
+    for n, parts in enumerate((jab, cross, hook, upper_cut, [other(p) for p in upper_cut], [other(p) for p in hook]), 1):
         clips["attack_%02d" % n] = punch(g, *parts, 3, 7)
-        settle = pose(g, twist="+3" if n % 2 else "-3", r="-0.3", roll="-0.3", hp="+1")
+        settle = pose(g, twist="+3" if n in (1, 3, 5) else "-3", r="-0.3", roll="-0.3", hp="+1")
         clips["recovery_%02d" % n] = [key(0, g), key(1.8, settle), key(4, g)]
     launch = (pose(g, twist=36, lean=18, ry=-2, rl=-70, r=6.6, roll=6.0, bank=5, stride=12, hp=2), pose(g, twist=-14, lean=8, ry=-14, rl=6, r=9.4, by=-26, bl=14, roll=5.6, stride=12, hp=-2),
               pose(g, twist=-32, lean=-8, ry=-18, rl=66, r=9.8, by=-20, bl=4, roll=6.0, bank=-4, stride=6, hp=-14))
