@@ -31647,3 +31647,24 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 
 - `SolmeriTests.platesToTheShoulderKeepTheirFeet`: plates to the shoulder leave a player 1 in 20 of the falls Powers' and
   Kitchen's knocks would give them, cracked or not (the change itself is Powers' and Kitchen's).
+
+## 0.26.60 (2026-12-27): talk of the falling world, and of what you did about it (#4316)
+
+- **Ask anybody about the sky**: while another world falls on ours, and for twelve days after, "What do you make of the sky?" comes
+  first under Town business, Ask something (or type or say it). Then: are there people on it, what would you do, is it the first one,
+  what will you do on the last day, who'd you give a seat in a pod, what does your ruler say.
+- **Everybody has a mind about it**, by their temperament: break it, there must be another way, it was always coming, or there's bread in
+  the oven. Tell them what you'd do and they'll like you a little more or less for it, and remember it.
+- **A ruler can be asked** what the people know, and asks you whether to tell them what stopping it takes. What you say is done, and the
+  town talks accordingly.
+- **Afterwards** those who know you had a hand in it say so. Send it back as you'd promised and they think the world of you. Break a living
+  world after promising to spare it and they trust you a good deal less. You can own up to having broken it.
+- Folk remark on it unasked too: each once as it's first seen, as it closes in and on the last day, within the usual limit of one remark in five minutes.
+- After the events that lead up to Battleworld in Marvel's 2015 Secret Wars, for their shape only: the words are ours, and none of its names are used.
+- `SkyTalk`, `PowersCompat#skyWord`, lang part `sky-talk.json`. Needs Jaymo's Powers. Built; not played.
+
+## 0.26.61 (2026-12-27): Sharks leave Tideborn packs alone; Greyfins see blood scent further off (#4313)
+
+- **Tideborn hunting packs (`BloodScent.inTidebornPack`):** three or more Tideborn (players or villagers/NPCs) swimming within 16 blocks of each other are left alone by wild sharks and ship wake packs (`SharkWake`). A lone Tideborn (or a pair) is still hunted when bleeding, and a shark already chasing one backs off if two more Tideborn swim in to join them.
+- **Greyfin blood-scent sight (`BloodScent.GREYFIN_SENSE_RANGE`):** Greyfins see blood scent wisps out to 64 blocks instead of vanilla's 32-block particle cutoff, and receive personal red scent wisps drifting toward them in water when something bleeds or edible limbs/viscera are in water within 64 blocks, even when no shark is nearby.
+- **GameTests:** added `aLoneTidebornIsHuntedButThreeAreLeftAlone` and `greyfinSeesScentFromFurtherOff` to `BloodScentTests`.

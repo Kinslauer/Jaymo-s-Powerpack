@@ -111,7 +111,8 @@ public final class PangaeaSwitch {
 			}
 		}
 		ServerLevel aside = server.getLevel(Pangaea.TRIAL);
-		for (ServerPlayer player : List.copyOf(level.players())) {
+		// (without the trial land there's nowhere to put them: they stay, and what they're standing on is held, so kept)
+		for (ServerPlayer player : aside == null ? List.<ServerPlayer>of() : List.copyOf(level.players())) {
 			player.setAttached(STOOD, player.position());
 			if (this.first == null) {
 				this.first = player.position();
@@ -120,7 +121,7 @@ public final class PangaeaSwitch {
 			player.teleportTo(aside, 0.5, 200.0, 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player.hasAttached(STOOD) && player.level() == aside) {
+			if (aside != null && player.hasAttached(STOOD) && player.level() == aside) {
 				// (held up there till it's done)
 				player.setDeltaMovement(Vec3.ZERO);
 				player.resetFallDistance();

@@ -103,8 +103,18 @@ public final class AskTopics {
 	/** The first card: what do you want to know? */
 	static void open(ServerPlayer player, LivingEntity speaker) {
 		if (speaker instanceof Villager v) {
-			show(player, v, Component.translatable("talk.jaymoskingdoms.ask.open"), FIRST);
+			show(player, v, Component.translatable("talk.jaymoskingdoms.ask.open"), first(player, v));
 		}
+	}
+
+	/** What's offered first: the sky, ahead of the rest, while there's something in it to talk of ({@link SkyTalk}). */
+	private static List<ChatTalk.Topic> first(ServerPlayer player, Villager v) {
+		if (!SkyTalk.about(v)) {
+			return FIRST;
+		}
+		List<ChatTalk.Topic> first = new ArrayList<>(FIRST);
+		first.addFirst(ChatTalk.Topic.SKY);
+		return first;
 	}
 
 	/** {@code v}'s answer on {@code topic} (null: they didn't follow), with what fits to ask next. */
@@ -113,8 +123,12 @@ public final class AskTopics {
 			Speech.tell(player.level(), v, player, ChatTalk.answer(player, v, topic, v.getRandom()), Speech.WHITE);
 			return;
 		}
+		if (topic == ChatTalk.Topic.SKY && SkyTalk.about(v)) {
+			SkyTalk.open(player, v);
+			return;
+		}
 		Component said = ChatTalk.answer(player, v, topic, v.getRandom());
-		show(player, v, said, topic == null ? FIRST : NEXT.getOrDefault(topic, FIRST));
+		show(player, v, said, topic == null ? first(player, v) : NEXT.getOrDefault(topic, FIRST));
 	}
 
 	private static void show(ServerPlayer player, Villager v, Component words, List<ChatTalk.Topic> next) {
