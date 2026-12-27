@@ -31558,3 +31558,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Fixes to the new heritage habits: Elven and Avian morning bonuses come after a full night in a bed; a Nightborn's rest by day mends once every half day, after a proper rest; a Verdant is fed by Kitchen's clean water, waterskins and bowls; diets count other mods' tagged foods; ridge sentinels start with a bow for their arrows.
 - Two nights on the floor by a fire do what one night in a bed does again. A night only counted if you woke by yourself at first light, not when everyone's sleep brought the morning (`FloorSleep.morning`). Sleeping away from a fire now leaves you groggy then too.
 - Classes: `PackWater`, `SurvivalLoot`, `DrinkArmMixin`; tests in `PackWaterTests`. The arm's pose and how often people drink haven't been seen in game.
+
+## 0.26.49 (2026-12-27): Old guns' real shot (#4293)
+
+- The handgonne's, arquebus's, musketeers' and pirates' balls stay in the bodies they hit, or tear through into whoever is behind.
+- Cover stops the balls of the musket, pistol and blunderbuss, and Marksman perks work with them.
+- A ball that flies on out of somebody isn't heard as a second gunshot.
