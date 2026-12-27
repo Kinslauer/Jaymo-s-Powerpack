@@ -11,8 +11,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
  * should work this way, especially washing rags" (throws and combat charges excepted). A held job's bar (washing a rag,
  * a treatment, a revive, giving up, Second Wind, coming to, a lift) no longer empties when you let go: how far
  * it got is kept here, by player and by job (a job names what it was at, such as the body and part being treated), and
- * the next hold at the same job carries on from there. A job done is forgotten; so is a hold a blow broke off: only stopping
- * keeps it. (Getting up is the exception: let go and you sink back down, see Downed.rise.) Not saved (a restart empties every bar).
+ * the next hold at the same job carries on from there. A job done is forgotten; so is a hold a blow broke off, all but a revive's,
+ * which carries on from where the blow stopped it (Andy's pick, 2026-12-27). (Getting up is the exception: let go and you sink back down, see Downed.rise.) Not saved (a restart empties every bar).
  */
 public final class HoldProgress {
 	/** How many jobs are kept per player; past it, the oldest goes. */

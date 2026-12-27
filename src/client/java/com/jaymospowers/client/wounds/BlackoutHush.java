@@ -29,8 +29,8 @@ import net.minecraft.sounds.SoundSource;
  * Works beside Sound Physics Remastered: it only scales each source's gain, so its reverb and muffling fade with it.
  */
 public final class BlackoutHush {
-	/** How quiet the game gets (0-1 of the way to silent) while down and greyed, and once passed out. Black is all the way. */
-	static final float DOWN_HUSH = 0.3F, OUT_HUSH = 0.6F;
+	/** How quiet the game gets (0-1 of the way to silent) just down, all but bled out, and once passed out. Black is all the way. */
+	static final float DOWN_HUSH = 0.3F, SPENT_HUSH = 0.55F, OUT_HUSH = 0.6F;
 	/** The most the hush moves in a tick going quiet, and coming back (the view sets the pace; these only smooth jumps). */
 	static final float QUIET_STEP = 1.0F / 10.0F, RETURN_STEP = 1.0F / 20.0F;
 	/** Silent is this, not 0: the engine refuses to start a sound at 0, and a loop refused there wouldn't come back. */
@@ -43,6 +43,11 @@ public final class BlackoutHush {
 		Identifier.withDefaultNamespace("entity.camel.step"),
 		// Inside-helmet breathing stays clear over the sealed suit's world muffle.
 		com.jaymospowers.JaymosPowers.id("helm.breath"));
+	/** Whether {@code sound} is one of the black's own ({@link #CUES}), clear over everything. */
+	public static boolean cue(SoundInstance sound) {
+		return CUES.contains(sound.getIdentifier());
+	}
+
 	/** How much a sealed nanite suit muffles the world (helmet + chest on). */
 	static final float SEAL_HUSH = 0.28F;
 
@@ -121,7 +126,7 @@ public final class BlackoutHush {
 		}
 		float dark = DownedHud.darkness();
 		if (Downed.isDowned(player) && !OutOfBodyClient.drifting()) {
-			dark = Math.max(dark, Downed.passedOut(player) ? OUT_HUSH : DOWN_HUSH);
+			dark = Math.max(dark, Downed.passedOut(player) ? OUT_HUSH : net.minecraft.util.Mth.lerp(Downed.strength(player), SPENT_HUSH, DOWN_HUSH));
 		}
 		if (player.isAlive()) {
 			dark = Math.max(dark, FaintHud.shut(player, 0.0F));

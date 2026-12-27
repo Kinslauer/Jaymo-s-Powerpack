@@ -39,6 +39,8 @@ public final class MusicFilter {
 	static final int DIP_RECOVER = 20;
 	/** How fast the hold's sink comes and goes (a share a tick). */
 	static final float HOLD_EASE = 0.15F;
+	/** Lying downed, the world's sounds are dulled again this often (ticks). */
+	static final int WORLD_EVERY = 3;
 	// ================================================================================================================
 
 	/** How muffled (0-1, 1 at the hit), how far into its recovery; the dip: ticks still held down, ticks into its recovery. */
@@ -111,6 +113,39 @@ public final class MusicFilter {
 			ChannelAccess.ChannelHandle handle = access.jaymospowers$channels().get(sound);
 			if (handle != null && !handle.isStopped()) {
 				handle.execute(channel -> set(((ChannelSourceAccessor) channel).jaymospowers$source(), gain, hf));
+			}
+		}
+	}
+
+	/** How dulled the world's sounds were last made (0: not at all), and ticks since they were laid. */
+	private static float worldDull;
+	private static int worldAge;
+
+	/**
+	 * Lying downed ({@code DownFeel}, each tick): every sound but the music, the menus and the heartbeat loses its high end by
+	 * {@code dull} (0-1). Laid again every few ticks, as new sounds start; taken off once, when it's over. Costs nothing
+	 * while nobody's down; down, one pass over the sounds playing every {@code WORLD_EVERY} ticks.
+	 */
+	public static void world(Minecraft minecraft, float dull) {
+		if (dull <= 0.0F && worldDull <= 0.0F || filter < 0) {
+			return;
+		}
+		if (dull > 0.0F && ++worldAge < WORLD_EVERY) {
+			return;
+		}
+		worldAge = 0;
+		worldDull = dull;
+		SoundEngine engine = ((SoundManagerAccessor) minecraft.getSoundManager()).jaymospowers$engine();
+		SoundEngineAccessor access = (SoundEngineAccessor) engine;
+		for (SoundSource source : SoundSource.values()) {
+			if (source == SoundSource.MUSIC || source == SoundSource.UI || source == SoundSource.MASTER) {
+				continue;
+			}
+			for (SoundInstance sound : new ArrayList<>(access.jaymospowers$bySource().get(source))) {
+				ChannelAccess.ChannelHandle handle = access.jaymospowers$channels().get(sound);
+				if (handle != null && !handle.isStopped() && !com.jaymospowers.client.wounds.BlackoutHush.cue(sound)) {
+					handle.execute(channel -> set(((ChannelSourceAccessor) channel).jaymospowers$source(), 1.0F, 1.0F - dull));
+				}
 			}
 		}
 	}

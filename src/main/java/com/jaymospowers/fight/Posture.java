@@ -46,6 +46,7 @@ final class Posture {
 		Posture stance = STANCES.computeIfAbsent(body, key -> new Posture());
 		stance.wear = 0;
 		stance.brokenUntil = body.tickCount + BREAK_TICKS;
+		Opening.broke(body, attacker, BREAK_TICKS);
 		Guard.drop(body);
 		Stagger.fall(body, attacker, heavy);
 	}

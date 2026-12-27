@@ -24,7 +24,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldClick(CallbackInfoReturnable<Boolean> cir) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft) || com.jaymospowers.client.fight.FightModeClient.active()
+		if (HeldInput.locksAttack(minecraft) || com.jaymospowers.client.finisher.FinisherClient.press(minecraft) || com.jaymospowers.client.fight.FightModeClient.active()
 			// (a stroke still goes, whatever stands behind it: only the dig is stopped)
 			&& !com.jaymospowers.client.fight.SwingClient.claims(minecraft)
 			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
@@ -52,9 +52,7 @@ abstract class HeldInputMixin {
 	 */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$kickUse(CallbackInfo ci) {
-		if (false
-			|| false
-			|| false
+		if (com.jaymospowers.client.finisher.TakedownsClient.ownsUse()
 			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)
 			|| com.jaymospowers.client.freerun.WeaponStabClient.owns((Minecraft)(Object)this)) {
 			ci.cancel();

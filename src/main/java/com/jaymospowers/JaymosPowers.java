@@ -146,7 +146,9 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.damage.SilverSear.init();
 		com.jaymospowers.core.damage.FireSear.init();
 		com.jaymospowers.core.mobs.HuskBurrow.init();
-		// (0.21.23, Rivals patch 9) Chrono's and Web's takedowns
+		// (0.21.23, Rivals patch 9) Chrono's and Web's takedowns, and the streak Web's are paid from
+		com.jaymospowers.combat.HitStreak.init();
+		com.jaymospowers.combat.Takedowns.init();
 		com.jaymospowers.core.HiddenArmor.init();
 		// (0.20.68) armour wears fast, absorbs more, breaks without vanishing
 		com.jaymospowers.core.ArmourWear.init();

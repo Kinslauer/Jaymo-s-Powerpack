@@ -49,6 +49,7 @@ public final class ModelPoses {
 		ArsenalArmPose.applyModel(model, state);
 		FreefallPose.applyModel(model, state);
 		com.jaymospowers.client.fight.EvadePose.applyModel(model, state);
+		com.jaymospowers.client.finisher.FinisherPose.applyModel(model, state);
 		com.jaymospowers.client.armory.LashPose.applyModel(model, state);
 		com.jaymospowers.client.freerun.BalancePose.applyModel(model, state);
 		com.jaymospowers.client.water.DivePose.applyModel(model, state);
@@ -64,6 +65,7 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.web.WebHangPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebClimbPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebHeldGrabPose.applyModel(model, state);
+		com.jaymospowers.client.power.web.WebExecutionPose.applyModel(model, state);
 		WebBodyPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebCounterPose.applyModel(model, state);
 		com.jaymospowers.client.power.web.WebSuitTear.applyModel(model, state);

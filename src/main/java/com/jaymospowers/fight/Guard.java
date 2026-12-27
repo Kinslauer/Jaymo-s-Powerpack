@@ -565,6 +565,12 @@ public final class Guard {
 	boolean take(Swing swing, Vec3 at) {
 		boolean heavy = Unparryable.heavy(swing);
 		boolean parry = parries(heavy);
+		if (!parry && HeldBlow.of(swing) != null) {
+			// (the Killing Cleave goes through a held guard, and breaks it as it lands)
+			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
+			lower();
+			return false;
+		}
 		if (passes(swing.owner, parry)) {
 			return false;
 		}

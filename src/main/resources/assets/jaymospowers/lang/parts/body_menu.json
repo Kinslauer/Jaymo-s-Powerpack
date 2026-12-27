@@ -14,7 +14,7 @@
 	"body_tip.jaymospowers.body_menu.title": "Someone down",
 	"body_tip.jaymospowers.body_menu": "Tap %1$s on someone downed, tied up or out cold to pick what to do: revive, untie, lift, go through their pockets. Hold %1$s to drag them. To revive them yourself, kneel beside them (hold %2$s, scroll down, keep still) and hold %1$s, or pick Revive and you kneel on your own.",
 	"body_tip.jaymospowers.execute.title": "Finishing",
-	"body_tip.jaymospowers.execute": "Press %1$s on someone downed to execute them (in a fight, with Sneak held, so a swing never starts one). You're locked in till the blow: knocked off your spot, or thrown off, and they're spared. Every kind of weapon does it its own way, and bare hands snap the neck from their head.",
+	"body_tip.jaymospowers.execute": "Hold Sneak and hold %1$s on someone downed to kill them. A quick press is still an ordinary blow. You're locked in till the killing blow: knocked off your spot, or kicked off, and they're spared. Bare hands snap the neck and any weapon can stamp on the head; the Executioner perk gives each kind of weapon its own move. Sneak and use spares them instead: tap to put them out cold, hold to question them.",
 	"body_tip.jaymospowers.held_part.title": "A head or a limb in hand",
 	"body_tip.jaymospowers.held_part": "Tap %1$s to toss it a short way. Hold %1$s and let go to throw it harder, full after a second: it hurts whoever it hits, and a skull cracks, smashes or splits. %2$s + %1$s sets it down standing on the block you look at, facing you; a head looked at a wall goes up on it.",
 	"body_tip.jaymospowers.bone_limb.title": "Bare bones",

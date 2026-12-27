@@ -16,8 +16,8 @@ import net.minecraft.network.chat.Component;
  * <p>A charge bar is the action-bar line every hold draws ({@code "|".repeat(filled) + ".".repeat(rest)}: pickpocketing,
  * lifting someone, treating wounds, reviving, finishers, butchering a corpse, Nadir's beacon), so new holds are covered
  * without telling this class about them. Holds are now drawn instead ({@code core.HudBar}): one sent with {@code locks}
- * counts as such a line ({@link #bar}). Holds timed on the client join through {@link #locksAttack} (the execution's
- * sneak + left-click, {@link FinisherClient#holdsAttack}).
+ * counts as such a line ({@link #bar}). Holds timed on the client join through {@link #locksAttack} (the kill's
+ * Shift + left click, {@link com.jaymospowers.client.finisher.FinisherClient#holdsAttack}).
  */
 public final class HeldInput {
 	/** A bar this many characters long or more (the shortest, lifting someone and finishers, are 8). */
@@ -81,8 +81,7 @@ public final class HeldInput {
 	 * key is held, where a click shoves and a hold charges a bash ({@code BashClient}).
 	 */
 	public static boolean locksAttack(Minecraft minecraft) {
-		return locked || false || false
-			|| false || DragLetGoClient.holdsAttack(minecraft)
+		return locked || com.jaymospowers.client.finisher.FinisherClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft)
 			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
 			|| TailHoldClient.active(minecraft)
 			|| minecraft.player != null && minecraft.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD);

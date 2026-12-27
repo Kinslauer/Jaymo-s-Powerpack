@@ -23,6 +23,7 @@ public final class StringScreen extends Screen {
 	private boolean otherGrip;
 
 	public static void register() {
+		ExecutionsScreen.register();
 		ClientPlayNetworking.registerGlobalReceiver(WithinEditor.TYPE, (row, ctx) -> {
 			if (row.style() < Style.values().length) {
 				ctx.client().gui.setScreen(new StringScreen(Style.values()[row.style()], row.picks(), row.offers()));
@@ -73,7 +74,7 @@ public final class StringScreen extends Screen {
 				button.setMessage(label(slot));
 			}).bounds(left, y + 38 + i % Strings.PLACES * 21, half, 18).build()).active = !link || FightModules.ABILITY_LINKS;
 		}
-		int wide = (width - 18) / 2;
+		int wide = (width - 22) / 3;
 		addRenderableWidget(FlatButton.builder(grip(), b -> {
 			this.otherGrip = !this.otherGrip;
 			ClientPlayNetworking.send(new com.jaymospowers.fight.Wield.Choose(this.otherGrip));
@@ -84,6 +85,10 @@ public final class StringScreen extends Screen {
 			send(false);
 			ClientPlayNetworking.send(new WithinEditor.Ask(Style.FIST.ordinal()));
 		}).bounds(x + 11 + wide, y + 162, wide, 18).build()).active = FightModules.FISTS && this.style != Style.FIST;
+		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.within.page.executions"), b -> {
+			send(false);
+			ExecutionsScreen.open(this.style);
+		}).bounds(x + 15 + 2 * wide, y + 162, wide, 18).build()).active = FightModules.EXECUTIONS;
 		int third = (width - 22) / 3;
 		addRenderableWidget(FlatButton.builder(text("cancel"), b -> onClose()).bounds(x + 7, y + 184, third, 18).build());
 		addRenderableWidget(FlatButton.builder(text("spar"), b -> save(true)).bounds(x + 11 + third, y + 184, third, 18).build());

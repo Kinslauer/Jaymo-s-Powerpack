@@ -4523,7 +4523,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Powers' {@code Prompts.offer(LivingEntity, boolean)}, {@code Prompts.open(Entity)} and {@code Finishers.targeted(Entity)}. */
+	/** Powers' {@code Opening.offer(LivingEntity, boolean)}, {@code Opening.broken(LivingEntity)} and {@code Finishers.targeted(Entity)}. */
 	private static java.lang.invoke.@Nullable MethodHandle finishOffer, finishOpen, finishTargeted;
 	private static boolean lookedForFinish;
 
@@ -4535,11 +4535,11 @@ public final class PowersCompat {
 		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
 				var lookup = java.lang.invoke.MethodHandles.publicLookup();
-				Class<?> prompts = Class.forName("com.jaymospowers.core.finisher.Prompts");
-				java.lang.invoke.MethodHandle offer = lookup.findStatic(prompts, "offer", java.lang.invoke.MethodType.methodType(void.class,
+				Class<?> opening = Class.forName("com.jaymospowers.fight.Opening");
+				java.lang.invoke.MethodHandle offer = lookup.findStatic(opening, "offer", java.lang.invoke.MethodType.methodType(void.class,
 					net.minecraft.world.entity.LivingEntity.class, boolean.class));
-				java.lang.invoke.MethodHandle open = lookup.findStatic(prompts, "open", java.lang.invoke.MethodType.methodType(boolean.class,
-					net.minecraft.world.entity.Entity.class));
+				java.lang.invoke.MethodHandle open = lookup.findStatic(opening, "broken", java.lang.invoke.MethodType.methodType(boolean.class,
+					net.minecraft.world.entity.LivingEntity.class));
 				finishTargeted = lookup.findStatic(Class.forName("com.jaymospowers.core.finisher.Finishers"), "targeted",
 					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
 				finishOffer = offer;
@@ -4551,7 +4551,7 @@ public final class PowersCompat {
 	}
 
 	/**
-	 * A boss on its knee with little health left may be finished there by Powers' prompted finisher ({@code on}), or is up
+	 * A boss on its knee with little health left may be finished there by a player's Shift + held attack in Powers ({@code on}), or is up
 	 * again. False without a Powers that has them.
 	 */
 	public static boolean finishOffer(net.minecraft.world.entity.LivingEntity boss, boolean on) {
@@ -4570,7 +4570,7 @@ public final class PowersCompat {
 	public static boolean finishOpen(net.minecraft.world.entity.LivingEntity boss) {
 		lookForFinish();
 		try {
-			return finishOpen != null && (boolean) finishOpen.invoke((net.minecraft.world.entity.Entity) boss);
+			return finishOpen != null && (boolean) finishOpen.invoke(boss);
 		} catch (Throwable e) {
 			return false;
 		}

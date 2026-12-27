@@ -116,7 +116,7 @@ public final class WebHanging {
 		if (target == null) {
 			return false;
 		}
-		boolean flat = !(target instanceof LivingEntity living) || Downed.isDowned(living) || false;
+		boolean flat = !(target instanceof LivingEntity living) || Downed.isDowned(living) || com.jaymospowers.core.finisher.Finishers.helpless(living);
 		// the ceiling over it
 		double top = target.getBoundingBox().maxY;
 		BlockPos from = BlockPos.containing(target.getX(), top + 0.1, target.getZ());

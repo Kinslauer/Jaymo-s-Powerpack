@@ -1,6 +1,8 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.combat.HitStreak;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.Downed;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,12 +32,14 @@ import org.jspecify.annotations.Nullable;
  * Each goes at the lock-on foe, else the one in sights, by the same checks as its own key.
  */
 public final class WebBarMoves {
-	public static final String COUNTER = "counter", FISTS = "fists", ARM = "arm", GRAB = "grab",
+	public static final String TAKEDOWN = "takedown", FINISH = "finish", COUNTER = "counter", FISTS = "fists", ARM = "arm", GRAB = "grab",
 		TENDRIL = "tendril", SPIKES = "spikes", CONSUME = "consume", SHROUD = "shroud", LASH = "lash",
-		NIGHTSTEP = "nightstep", ONSLAUGHT = "onslaught";
+		NIGHTSTEP = "nightstep", RUPTURE = "rupture", ONSLAUGHT = "onslaught";
+	/** A finish reaches this far (blocks, past half the body's width). */
+	static final double FINISH_REACH = 3.5;
 
-	private static final List<String> PLAIN = List.of(COUNTER, FISTS);
-	private static final List<String> BONDED = List.of(COUNTER, ARM, GRAB, TENDRIL, SPIKES, CONSUME, SHROUD, LASH);
+	private static final List<String> PLAIN = List.of(TAKEDOWN, FINISH, COUNTER, FISTS);
+	private static final List<String> BONDED = List.of(TAKEDOWN, FINISH, COUNTER, ARM, GRAB, TENDRIL, SPIKES, CONSUME, SHROUD, LASH);
 
 	private WebBarMoves() {
 	}
@@ -48,11 +52,14 @@ public final class WebBarMoves {
 		if (!WebSymbiote.isBonded(player)) {
 			return PLAIN;
 		}
-		// (the moves a strain or a form opens come after the fixed ones: Nightstep for the black one suited, the crowned
-		// onslaught at a whole bond in the big suit)
+		// (the moves a strain or a form opens come after the fixed ones: Nightstep for the black one suited, Rupture for
+		// the red one suited, the crowned onslaught at a whole bond in the big suit)
 		List<String> out = new ArrayList<>(BONDED);
 		if (WebNightstep.available(player)) {
 			out.add(NIGHTSTEP);
+		}
+		if (WebRupture.available(player)) {
+			out.add(RUPTURE);
 		}
 		if (WebOnslaught.available(player)) {
 			out.add(ONSLAUGHT);
@@ -67,6 +74,12 @@ public final class WebBarMoves {
 		}
 		int id = target == null ? -1 : target.getId();
 		switch (move) {
+			case TAKEDOWN -> {
+				return target != null && WebTakedowns.takedown(player, target);
+			}
+			case FINISH -> {
+				return target != null && finish(player, target);
+			}
 			case COUNTER -> {
 				if (!WebCounter.ready(player)) {
 					return false;
@@ -121,6 +134,9 @@ public final class WebBarMoves {
 			case NIGHTSTEP -> {
 				return WebNightstep.use(player);
 			}
+			case RUPTURE -> {
+				return WebRupture.use(player, target);
+			}
 			case ONSLAUGHT -> {
 				return WebOnslaught.use(player);
 			}
@@ -130,4 +146,25 @@ public final class WebBarMoves {
 		}
 	}
 
+	/** A downed foe: one of the symbiote's executions while suited, else a plain finish mid-streak. */
+	private static boolean finish(ServerPlayer player, LivingEntity target) {
+		if (target instanceof Player || !target.isAlive() || !Finishers.helpless(target) || Finishers.targeted(target)
+			|| target.distanceTo(player) - target.getBbWidth() * 0.5 > FINISH_REACH) {
+			return false;
+		}
+		if (player.getMainHandItem().isEmpty() && WebExecutions.applies(player) && !WebExecutions.busy(player)) {
+			WebExecutions.begin(player.level(), player, target);
+			return true;
+		}
+		if (HitStreak.count(player) < WebTakedowns.GROUND_FROM) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.short", WebTakedowns.GROUND_FROM).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		Vec3 at = target.getBoundingBox().getCenter();
+		Downed.execute(player.level(), target, player);
+		HitStreak.add(player);
+		player.level().sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 10, 0.3, 0.2, 0.3, 0.05);
+		player.level().playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.7F);
+		return true;
+	}
 }

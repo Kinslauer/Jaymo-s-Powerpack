@@ -100,9 +100,9 @@ public final class HandsOff {
 		if (self == null) {
 			return false;
 		}
-		return UltimateCinematic.filming() || BeamCinematic.running() || false
+		return UltimateCinematic.filming() || BeamCinematic.running() || com.jaymospowers.client.finisher.ExecutionCamera.running()
 			|| com.jaymospowers.client.wounds.WakeEyes.active() || com.jaymospowers.client.wounds.CarriedEyes.active() || afk()
-			|| Carry.isCarried(self) || Carry.netted(self) || Carry.bound(self) || false;
+			|| Carry.isCarried(self) || Carry.netted(self) || Carry.bound(self) || com.jaymospowers.core.finisher.ExecutionLock.locked(self);
 	}
 
 	/** Whether Ji AFK Cinematic's idle camera is on in its normal mode (not while fishing, not set to stay on in play). */

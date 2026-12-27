@@ -183,8 +183,12 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.implant.ImplantClient.register();
 		// (0.18.71) a bolas' cord on a tripped body's legs
 		com.jaymospowers.client.wounds.TrippedPose.register();
+		com.jaymospowers.client.finisher.FinisherPose.register();
 		// the execution camera's cuts round an execution (yours, or one done to you)
+		com.jaymospowers.client.finisher.ExecutionCamera.register();
+		com.jaymospowers.client.finisher.FinisherClient.register();
 		// (Andy, 2026-12-17) kill and spare: Shift + left click kills, Shift + right click spares
+		com.jaymospowers.client.finisher.TakedownsClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
@@ -398,6 +402,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		StanceHud.init();
 		com.jaymospowers.client.wounds.WoundsHud.init();
 		com.jaymospowers.client.wounds.DownedHud.init();
+		com.jaymospowers.client.wounds.DownFeel.init();
 		// (Andy, 2026-12-17) the eyes opening on every wake, and lying down on the back for it
 		com.jaymospowers.client.wounds.WakeEyes.init();
 		com.jaymospowers.client.wounds.CarriedEyes.init();

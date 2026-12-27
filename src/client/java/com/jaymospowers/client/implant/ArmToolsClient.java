@@ -1,5 +1,6 @@
 package com.jaymospowers.client.implant;
 
+import com.jaymospowers.client.finisher.FinisherClient;
 import com.jaymospowers.implant.ArmTools;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -38,8 +39,8 @@ public final class ArmToolsClient {
 
 	private static boolean free(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		return player != null && minecraft.gui.screen() == null && !player.isShiftKeyDown() && !false
-			&& !false;
+		return player != null && minecraft.gui.screen() == null && !player.isShiftKeyDown()
+			&& !FinisherClient.aimingAtHelpless(minecraft);
 	}
 
 	private static void take(Minecraft minecraft) {

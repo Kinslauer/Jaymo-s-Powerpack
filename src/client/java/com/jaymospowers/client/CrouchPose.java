@@ -253,7 +253,7 @@ public final class CrouchPose {
 
 	/** Another full-body pose has them: tending, a finisher, carrying or being carried, crawling, downed. */
 	private static boolean otherwise(Avatar entity) {
-		return entity.hasAttached(Tending.TEND) || null != null || Carry.isCarrying(entity) || Carry.isCarried(entity)
+		return entity.hasAttached(Tending.TEND) || com.jaymospowers.core.finisher.Finishers.busy(entity) || Carry.isCarrying(entity) || Carry.isCarried(entity)
 			|| Downed.isDowned(entity);
 	}
 
@@ -492,7 +492,7 @@ public final class CrouchPose {
 	/** Whether another full-body pose is drawn on this body (tending, a finisher, carrying, crawling). */
 	private static boolean otherPose(AvatarRenderState state) {
 		return state.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null
-			|| false || state.getData(CarryPose.CARRIER_KEY) != null
+			|| state.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null || state.getData(CarryPose.CARRIER_KEY) != null
 			|| state.getData(CrawlPose.KEY) != null
 			// (0.20.38) sitting down while still holding Sneak: the sit's own legs, not the crouch's
 			|| state.getData(MeditatePose.KEY) != null;

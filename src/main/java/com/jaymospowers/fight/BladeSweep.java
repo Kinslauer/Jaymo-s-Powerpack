@@ -438,6 +438,10 @@ final class BladeSweep {
 			// the immunity your own last blow left never swallows a punch or a linked stroke
 			target.damageCooldownTime = 0;
 		}
+		HeldBlow cleave = HeldBlow.of(swing);
+		if (cleave != null) {
+			cleave.striking((ServerPlayer) owner, target);
+		}
 		float health = target.getHealth() + target.getAbsorptionAmount();
 		final float dealt = damage;
 		Runnable blow = () -> target.hurtServer(level, source, dealt);
@@ -448,6 +452,11 @@ final class BladeSweep {
 			striking = false;
 		}
 		if (target.getHealth() + target.getAbsorptionAmount() >= health) {
+			return;
+		}
+		if (cleave != null && cleave.landed((ServerPlayer) owner, target, dealt)) {
+			// (laid out where it fell, and its execution has begun: no shove, no stagger)
+			swing.landed = true;
 			return;
 		}
 		owner.setLastHurtMob(target);

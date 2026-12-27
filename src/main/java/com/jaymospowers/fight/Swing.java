@@ -156,6 +156,7 @@ public final class Swing {
 		Counters.init();
 		Evade.init();
 		Guard.init();
+		Opening.init();
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
 			if (entity instanceof net.minecraft.world.entity.Mob mob) {
 				Swing swing = of(mob);

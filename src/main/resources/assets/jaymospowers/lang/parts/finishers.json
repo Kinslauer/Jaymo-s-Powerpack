@@ -1,5 +1,8 @@
 {
 	"message.jaymospowers.finisher.holding": "Finishing %s... [%s] keep holding",
+	"gamerule.jaymospowers.player_executions": "Players can execute each other",
+	"gamerule.jaymospowers.player_executions.description": "Off: a downed player can still be spared, revived or struck, never executed by another player.",
+	"message.jaymospowers.finisher.no_players": "Players can't execute each other here",
 	"message.jaymospowers.finisher.stopped": "%s slipped from your finisher.",
 	"message.jaymospowers.execution.thrown_off": "Knocked off %s. They're spared.",
 	"message.jaymospowers.execution.broke_free": "You threw %s off!",

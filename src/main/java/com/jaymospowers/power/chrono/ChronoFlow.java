@@ -731,6 +731,10 @@ public final class ChronoFlow {
 			return;
 		}
 		Fighter fighter = fighter(player);
+		if (style != COUNTER && (ChronoTakedowns.grounded(player, target) || ChronoTakedowns.shieldStun(player, target))) {
+			// (one already down is finished in passing and the flow goes on; a raised guard is slowed and its bearer left reeling)
+			return;
+		}
 		float bonus = Math.min(COMBO_MAX_BONUS, fighter.combo * COMBO_BONUS);
 		float weapon = Math.max(0.0F, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0F) * WEAPON_SHARE;
 		float damage = (DAMAGE[style] + weapon) * (1.0F + bonus);

@@ -14,5 +14,6 @@ abstract class HitPoseModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$hitPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		HitReactionsClient.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.wounds.VictimPose.applyModel(submit.model(), submit.state());
 	}
 }
