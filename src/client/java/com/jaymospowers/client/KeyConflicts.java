@@ -14,8 +14,9 @@ import net.minecraft.client.Minecraft;
  * one of them (at its default) is moved to a free key, or unbound. After that, players' own rebinds are never touched.
  * JEI's hover keys are the exception: R over an item shows its recipe and A bookmarks it, set once per install whatever
  * they were on. They only act over an item in an open screen, so they never clash with R the power key. YDM's Weapon
- * Master's settings key (Y, now the technique wheel) is unbound once per install for everyone, and so is the narrator's
- * Ctrl+B hotkey (B is the fourth ability key). The F3 debug keys are mended at every start ({@link #mendDebugKeys}).
+ * Master's settings key (Y, now the technique wheel) is unbound once per install for everyone. The narrator's Ctrl+B hotkey
+ * (B is the fourth ability key) is switched off ({@link #narratorHotkeyOff}) and the F3 debug keys are mended
+ * ({@link #mendDebugKeys}) at every start.
  */
 final class KeyConflicts {
 	/**
@@ -162,9 +163,6 @@ final class KeyConflicts {
 		"key.keyboard.u", "key.keyboard.unknown",
 		"key.mouse.middle", "key.keyboard.unknown");
 
-	/** Bump to switch the narrator hotkey off again. v1 (0.11.22). */
-	private static final String NARRATOR_MARKER = "jaymospowers-narrator-hotkey-v1";
-
 	private KeyConflicts() {
 	}
 
@@ -173,7 +171,7 @@ final class KeyConflicts {
 		setKeysOnce(minecraft, "jei", JEI_MARKER, JEI_KEYS, "put JEI's Show Recipe on R and left click, Show Uses on right click and Bookmark on A");
 		setKeysOnce(minecraft, "weaponmaster_ydm", WEAPON_MASTER_MARKER, WEAPON_MASTER_KEYS, "unbound YDM's Weapon Master keys");
 		setKeysOnce(minecraft, "hmi_animations", HOLD_MY_ITEMS_MARKER, HOLD_MY_ITEMS_KEYS, "unbound Hold My Items' keys");
-		narratorHotkeyOffOnce(minecraft);
+		narratorHotkeyOff(minecraft);
 		embersAtlasKeysOnce(minecraft);
 		Path marker = FabricLoader.getInstance().getConfigDir().resolve(MARKER);
 		if (Files.exists(marker)) {
@@ -226,20 +224,14 @@ final class KeyConflicts {
 		}
 	}
 
-	/** Switches off the narrator's Ctrl+B hotkey once per install (Accessibility Settings can turn it back on). */
-	private static void narratorHotkeyOffOnce(Minecraft minecraft) {
-		Path marker = FabricLoader.getInstance().getConfigDir().resolve(NARRATOR_MARKER);
-		if (Files.exists(marker)) {
-			return;
-		}
+	/**
+	 * Switches off the narrator's Ctrl+B hotkey, which goes off by accident with B an ability key. Checked at every start: done once
+	 * per install, it came back on with a reset options file. The narrator itself is still there in Accessibility Settings.
+	 */
+	private static void narratorHotkeyOff(Minecraft minecraft) {
 		if (minecraft.options.narratorHotkey().get()) {
 			minecraft.options.narratorHotkey().set(false);
 			minecraft.options.save();
-		}
-		try {
-			Files.writeString(marker, "Jaymo's Powers switched off the narrator hotkey (Ctrl+B). Delete this file to do it again.\n");
-		} catch (IOException e) {
-			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
 		}
 	}
 

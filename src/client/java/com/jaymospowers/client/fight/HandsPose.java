@@ -20,13 +20,14 @@ import net.minecraft.world.entity.player.PlayerModelType;
  * runs into the next without a clip for every pair. Costs one look for the attachment on a body with none.
  */
 public final class HandsPose {
-	/** A place to go to: the fourteen channels of {@link BodyClips} (bare fists), the front and back leg and the body's lift. */
+	/** A place to go to: every channel of {@link BodyClips} (bare fists; those {@link #place} doesn't name are nothing), the front and back leg and the body's lift. */
 	private record Place(float[] pose, float[] legs) {
 	}
 
 	private static Place place(float twist, float lean, float yaw, float lift, float reach, float offYaw, float offLift, float offReach, float elbows, float headPitch,
 		float front, float back, float hop) {
-		return new Place(new float[] {0, twist, lean, yaw, lift, reach, offYaw, offLift, offReach, (front - back) * 0.3F, elbows, 0, 0, headPitch}, new float[] {front, back, hop});
+		float[] pose = {0, twist, lean, yaw, lift, reach, offYaw, offLift, offReach, (front - back) * 0.3F, elbows, 0, 0, headPitch};
+		return new Place(java.util.Arrays.copyOf(pose, BodyClips.CHANNELS), new float[] {front, back, hop});
 	}
 
 	/** Bent to the ground with both hands in it; it over the head; and flung. Yours in first person keep the forearms in view. */

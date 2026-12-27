@@ -6,6 +6,7 @@ import com.jaymospowers.client.power.ember.EmberKindleClient;
 import com.jaymospowers.client.power.zfighter.ZFighterHandsPose;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.fight.Seize;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.cryo.CryoMoves;
 import com.jaymospowers.power.ember.EmberKindle;
@@ -37,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * third-person timing (jab, quick jab, hook, uppercut, lunge, the barrage's alternating fists, the time-stop push and
  * the counters' block and palm strike).</li>
  * <li>Gravity's Lift: the main arm reaches out at the held creature, following it, straining.</li>
- * <li>The grapple (combat.Seize): both hands draw back low to the edges of the view while F + attack is held, then
+ * <li>The grapple (fight.Seize): both hands draw back low to the edges of the view while F + attack is held, then
  * swing out wide and sweep in from the edges (one for a small foe) and hold it once caught, or clap past each other on
  * air; a punch's fist draws back, a throw or slam heaves both up. The blows from the hold play out (Seize.BLOW): the jab
  * snaps the main fist out from the grip, the punch drives it through with the shoulder behind it (and plays on after the
@@ -461,9 +462,76 @@ public final class FirstPersonArms {
 		heavedNanos = System.nanoTime();
 	}
 
-	/** The grapple's hands went with the old fight (2026-12-25); only the struggle against a hold is left. */
+	/** Your own hands in the grapple ({@link Seize}): drawn back, swept in, holding, winding up and throwing its blows. */
 	private static void grapple(Mix mix, LocalPlayer self, AvatarRenderState avatar, boolean main, float partial) {
 		struggle(mix, self, avatar, main);
+		Seize.Grab grab = self.getAttached(Seize.GRAB);
+		float now = self.level().getGameTime() + partial;
+		Seize.Blow blow = self.getAttached(Seize.BLOW);
+		float bt = blow == null ? -1.0F : blow.progress(now);
+		// a punch or a slam that let go of the hold plays out on both hands
+		boolean after = grab == null && bt >= 0.0F && blow.kind() != Seize.BLOW_JAB;
+		boolean on = (grab != null || after) && avatar.deathTime <= 0.0F;
+		PoseBlend.Track track = GRAPPLE.track(avatar.id * 2 + (main ? 0 : 1), on && (main || grab == null || grab.both()));
+		if (track == null) {
+			return;
+		}
+		float w = track.weight();
+		if (grab == null && !after) {
+			mix.add(w, GRAPPLE_REACH);
+			return;
+		}
+		int phase = grab == null ? Seize.HOLD : grab.phase();
+		float age = grab == null ? 0.0F : now - grab.since();
+		if (phase == Seize.READY) {
+			mix.add(w, GRAPPLE_READY);
+			mix.shake(w, PITCH, Mth.sin(avatar.ageInTicks * GRIP_STRAIN_BEAT * 0.5F + (main ? 0.0F : 1.3F)) * GRIP_STRAIN * 0.5F);
+			return;
+		}
+		if (phase == Seize.MISS) {
+			mix.add(w, GRAPPLE_CLAP);
+			return;
+		}
+		float reach = 1.0F;
+		float[] pose = GRAPPLE_REACH;
+		if (grab != null) {
+			float t = phase == Seize.CHARGE ? Mth.clamp(age / Seize.CHARGE_TICKS, 0.0F, 1.0F) : 1.0F;
+			float open = easeOut(t / GRAPPLE_OPEN);
+			reach = t <= GRAPPLE_OPEN ? 0.0F : easeOut((t - GRAPPLE_OPEN) / (1.0F - GRAPPLE_OPEN));
+			pose = lerp(reach, lerp(open, new float[SLOTS], GRAPPLE_WIDE), GRAPPLE_REACH);
+			float wound = grab.wind() == Seize.WIND_NONE ? 0.0F
+				: Mth.clamp((now - grab.windSince()) / Seize.WIND_TICKS, 0.0F, 1.0F);
+			if (phase == Seize.SLAM) {
+				pose = lerp(easeOut(age / Seize.SLAM_LIFT_TICKS), pose, GRAPPLE_HEAVE);
+			} else if (grab.wind() == Seize.WIND_THROW) {
+				pose = lerp(wound * 0.8F, pose, GRAPPLE_HEAVE);
+			} else if (grab.wind() == Seize.WIND_ATTACK && main) {
+				pose = lerp(Math.min(1.0F, wound * 1.5F), pose, GRAPPLE_COCK);
+			}
+		}
+		if (bt >= 0.0F) {
+			pose = blow(pose, blow.kind(), bt, main, phase == Seize.HOLD && grab != null);
+		}
+		mix.add(w, pose);
+		mix.shake(w * reach, PITCH, Mth.sin(avatar.ageInTicks * GRIP_STRAIN_BEAT + (main ? 0.0F : 1.3F)) * GRIP_STRAIN);
+	}
+
+	/** A blow from the hold (Seize.BLOW) laid over the hold's pose, {@code t} of the way through it (0 to 1). */
+	private static float[] blow(float[] pose, int kind, float t, boolean main, boolean holding) {
+		float out = t < GRAPPLE_BLOW_OUT ? easeOut(t / GRAPPLE_BLOW_OUT) : 1.0F - PoseBlend.smooth((t - GRAPPLE_BLOW_OUT) / (1.0F - GRAPPLE_BLOW_OUT));
+		if (kind == Seize.BLOW_JAB) {
+			// the main fist snapped out from the grip and back onto it
+			return main && holding ? lerp(out, pose, GRAPPLE_JAB) : pose;
+		}
+		if (kind == Seize.BLOW_PUNCH) {
+			// the main fist driven through, the other hand let go and brought back
+			return lerp(out, pose, main ? GRAPPLE_PUNCH : GRAPPLE_PUNCH_GUARD);
+		}
+		// the slam: up over the head on the way in, then driven down past the foe
+		float up = t < GRAPPLE_BLOW_OUT ? easeOut(t / GRAPPLE_BLOW_OUT) : 1.0F - PoseBlend.smooth((t - GRAPPLE_BLOW_OUT) / GRAPPLE_SLAM_DRIVE);
+		float down = t < GRAPPLE_BLOW_OUT ? 0.0F : easeOut((t - GRAPPLE_BLOW_OUT) / GRAPPLE_SLAM_DRIVE)
+			* (1.0F - PoseBlend.smooth((t - GRAPPLE_BLOW_OUT - GRAPPLE_SLAM_DRIVE) / (1.0F - GRAPPLE_BLOW_OUT - GRAPPLE_SLAM_DRIVE)));
+		return lerp(down, lerp(up, pose, GRAPPLE_HEAVE), GRAPPLE_SLAM_DOWN);
 	}
 
 	/**
@@ -472,7 +540,7 @@ public final class FirstPersonArms {
 	 */
 	private static void struggle(Mix mix, LocalPlayer self, AvatarRenderState avatar, boolean main) {
 		boolean on = avatar.deathTime <= 0.0F
-			&& com.jaymospowers.core.finisher.ExecutionLock.locked(self);
+			&& (com.jaymospowers.core.finisher.ExecutionLock.locked(self) || com.jaymospowers.client.fight.GrappleClient.pinned());
 		PoseBlend.Track track = STRUGGLE.track(avatar.id * 2 + (main ? 0 : 1), on);
 		if (track == null) {
 			return;

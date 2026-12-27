@@ -3,6 +3,7 @@ package com.jaymospowers.mortal.gravitas;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.HeavyBlood;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.core.brawl.SoftBreak;
@@ -10,6 +11,7 @@ import com.jaymospowers.core.brawl.Spectacle;
 import com.jaymospowers.core.fx.AirFx;
 import com.jaymospowers.core.wounds.Bleeding;
 import com.jaymospowers.core.wounds.BodyPart;
+import com.jaymospowers.fight.Seize;
 import com.jaymospowers.power.gravity.GravityWeight;
 import com.jaymospowers.power.nanite.server.BreakCheck;
 import com.jaymospowers.power.zfighter.ZFighterImpact;
@@ -25,9 +27,11 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -375,11 +379,16 @@ public final class GravitasActs {
 			return Carry.throwChosen(player);
 		}
 		LivingEntity target = aimed(player, 3.0);
+		boolean blood = HeavyBlood.is(player);
 		if (target == null) {
-			// (Andy's picks, 2026-12-26) nobody there, and the ground is: a piece of that
-			return Boulders.tear(player, strength);
+			// (Andy's picks, 2026-12-26) nobody there, and the ground is: a piece of that; only the golden arms can
+			return GravitasKit.has(player) && Boulders.tear(player, strength);
 		}
-		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || target.isPassenger() || target.isVehicle()
+		if (!blood && !Seize.strongEnough(player, target)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || Seize.held(target) || target.isPassenger() || target.isVehicle()
 			|| !Carry.armsFree(player)) {
 			return false;
 		}

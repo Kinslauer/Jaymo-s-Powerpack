@@ -1,5 +1,5 @@
 {
-  "gui.jaymoskingdoms.story.hint.389": "With F held, a quick left click shoves whoever is in front of you: a pommel strike with a weapon, a two-handed push with bare hands. Hold the click instead to drop your guard and wind up a harder bash or push.",
-  "gui.jaymoskingdoms.story.hint.405": "Catch someone mid-attack with a bash or push (F + left click) and they're stunned; land a charged one while they're still winding up and they go down.",
+  "gui.jaymoskingdoms.story.hint.389": "In combat mode, F + left click grabs whoever is in front of you. Once you have them, click to jab, hold to punch, look down as you let go to slam them, or sneak and hold right click to throw them.",
+  "gui.jaymoskingdoms.story.hint.405": "There are two grabs for F + left click, the grapple and Grab and Carry. Solmeri start with the second, everyone else with the first, and anyone can swap them in Settings.",
   "gui.jaymoskingdoms.story.hint.390": "With F held, right click throws a front kick. It can't be charged, but it knocks a raised shield or guard aside, so it's the answer to anyone hiding behind one. Fighters use it on you too: a yellow glint means a kick is coming, so step out of it rather than block."
 }

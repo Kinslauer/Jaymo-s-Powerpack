@@ -2,6 +2,7 @@ package com.jaymospowers.mortal.gravitas;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.HeavyBlood;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.brawl.SoftBreak;
 import com.jaymospowers.core.brawl.Spectacle;
@@ -10,6 +11,8 @@ import com.jaymospowers.core.wounds.BodyPlan;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.fight.FightMode;
+import com.jaymospowers.fight.GrabPick;
+import com.jaymospowers.fight.Seize;
 import com.jaymospowers.fight.VioletBlow;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.gravity.GravityWeight;
@@ -147,7 +150,7 @@ public final class NeckGrab {
 
 	/** {@code player} takes {@code target} by the throat; false if they can't. */
 	static boolean take(ServerPlayer player, LivingEntity target) {
-		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || held(target) || target.isPassenger() || target.isVehicle()) {
+		if (!GravityWeight.liftable(target) || Carry.isCarried(target) || held(target) || Seize.held(target) || target.isPassenger() || target.isVehicle()) {
 			return false;
 		}
 		HOLDS_NOW.put(player, new Hold(target, player.level().getGameTime(), player.position()));
@@ -159,7 +162,8 @@ public final class NeckGrab {
 		return true;
 	}
 
-	private static boolean held(LivingEntity target) {
+	/** Whether somebody has {@code target} by the neck. */
+	public static boolean held(LivingEntity target) {
 		for (Hold hold : HOLDS_NOW.values()) {
 			if (hold.body == target) {
 				return true;
@@ -242,7 +246,7 @@ public final class NeckGrab {
 	private static boolean hold(ServerPlayer player, Hold hold) {
 		LivingEntity body = hold.body;
 		if (!(player.level() instanceof ServerLevel level) || player.isRemoved() || !player.isAlive() || player.isSpectator() || player.isPassenger() || Downed.isDowned(player)
-			|| VioletBlow.reeling(player) || !GravitasKit.has(player) || SolmereArms.failing(player) || body.isRemoved() || !body.isAlive() || body.level() != level
+			|| VioletBlow.reeling(player) || !GravitasKit.has(player) && GrabPick.of(player) != GrabPick.CARRY || SolmereArms.failing(player) || body.isRemoved() || !body.isAlive() || body.level() != level
 			|| Downed.isDowned(body) || Carry.isCarried(body) || body.distanceToSqr(player) > 36.0) {
 			return false;
 		}
@@ -255,7 +259,7 @@ public final class NeckGrab {
 		Vec3 moved = player.position().subtract(hold.last);
 		hold.last = player.position();
 		hold.moving = moved.lengthSqr() > 25.0 ? Vec3.ZERO : hold.moving.lerp(moved, 0.6);
-		float strength = GravitasKit.strength(player, GravitasMove.GRAB);
+		float strength = GravitasKit.grabStrength(player);
 		boolean diving = diving(hold) && !player.onGround();
 		if (diving) {
 			hold.fastest = Math.max(hold.fastest, -hold.moving.y);
@@ -367,11 +371,16 @@ public final class NeckGrab {
 		LivingEntity body = hold.body;
 		float fast = (float)Math.min(1.0, (hold.fastest - DIVE) / (DIVE_FULL - DIVE));
 		drop(player);
-		player.resetFallDistance();
+		boolean blood = HeavyBlood.is(player);
+		if (blood) {
+			player.resetFallDistance();
+		}
 		body.damageCooldownTime = 0;
 		VioletBlow.strike(level, player, body, GravitasActs.BASE * (DRIVE + (DRIVE_FULL - DRIVE) * fast) * strength, true);
 		Vec3 at = body.position();
-		GravitasActs.breakBox(level, player, body.getBoundingBox().inflate(0.6 + fast, 0.0, 0.6 + fast).move(0.0, -1.0, 0.0), strength);
+		if (blood) {
+			GravitasActs.breakBox(level, player, body.getBoundingBox().inflate(0.6 + fast, 0.0, 0.6 + fast).move(0.0, -1.0, 0.0), strength);
+		}
 		Spectacle.impact(level, at, 0.5F + 0.5F * fast);
 		AirFx.shockwave(level, at, 3.0F + 3.0F * fast);
 		if (fast > 0.6F) {
