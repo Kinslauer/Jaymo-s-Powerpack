@@ -122,6 +122,7 @@ public final class FlightProbe implements ModInitializer {
 		player.snapTo(px, Y, pz, legs.get(leg).dx > 0 ? -90 : 90, 10);
 		player.setDeltaMovement(0, 0, 0);
 		level.getChunkSource().move(player);
+		if (player.connection != null) player.connection.resetPosition();
 	}
 	void before(MinecraftServer server) {
 		if (player == null) return;
