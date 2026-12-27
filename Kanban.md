@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 18:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,6 +20,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
@@ -45,7 +46,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
 - [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 - [x] [[Inbox/Done/cr-5-hit-feel-posture|cr-5-hit-feel-posture]]
-- [x] [[Inbox/Done/ck-5-places|ck-5-places]]
+- [x] [[Inbox/Done/ck-4-land-blocks-animals|ck-4-land-blocks-animals]]
 
 
 %% kanban:settings
