@@ -40,4 +40,26 @@ public class PangaeaTests {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHoldIsOfBlocksThereAre(final GameTestHelper helper) {
+		for (String block : PangaeaCamps.blocks()) {
+			check(helper, !com.jaymospowers.power.zfighter.wroth.WrothPlan.state(block).isAir(), "there's no block called %s", block);
+		}
+		helper.succeed();
+	}
+
+	/** What a hold's people think of you outlasts being paid for it. */
+	@GameTest
+	public void aHoldRemembersWhoStoodWithIt(final GameTestHelper helper) {
+		java.util.UUID player = java.util.UUID.randomUUID();
+		PangaeaHolds.Hold hold = new PangaeaHolds.Hold(World.NETHER, 1, -2, net.minecraft.core.BlockPos.ZERO, "Asha", true, new net.minecraft.nbt.CompoundTag(), false, 9, "", List.of(), 0L, Map.of());
+		hold = hold.stands(player, 1).stands(player, 1).stands(player, -2);
+		check(helper, hold.standing().get(player.toString()) == 0, "nothing's owed once it's paid: %s", hold.standing());
+		check(helper, hold.standing().get(PangaeaHolds.EVER + player) == 2, "both raiders are remembered: %s", hold.standing());
+		var saved = PangaeaHolds.Hold.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, hold).getOrThrow();
+		check(helper, PangaeaHolds.Hold.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().equals(hold), "a hold should come back from the disk as it was");
+		check(helper, hold.bereft(false).grown(5L).men() == 10 && !hold.bereft(false).grown(5L).dead(), "somebody new stands up for it when it grows");
+		helper.succeed();
+	}
 }
