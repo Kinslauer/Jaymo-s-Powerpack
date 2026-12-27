@@ -1,7 +1,10 @@
+pg() { # name T E X
+  printf "online-mode=false\nlevel-seed=4242\nview-distance=8\nsimulation-distance=5\nmax-tick-time=-1\nspawn-protection=0\nallow-flight=true\n$3\n" > server.properties
+  rm -f mods/*[eE]asy[aA]uth*.jar
+  timeout $2 java -Xms6G -Xmx6G -XX:+UseG1GC -Dfp.run=$1 $4 "$5" "$6" -jar server.jar nogui > run-$1.log 2>&1 < /dev/null
+  echo "##### $1 (exit $?)"; grep -a -i "Paused Chunky\|carries on\|ahead\|Saved and unloaded\|Chunky\]\|#### \|OutOfMemory\|mixin.*fail\|start l\|settling" run-$1.log | cut -c1-190 | tail -${7:-60}; echo "--- file"; cat world/jaymoskingdoms-pregen.txt; ls -la world/dimensions/minecraft/overworld/region world/region 2>/dev/null | tail -40; ls config/chunky/tasks 2>/dev/null && cat config/chunky/tasks/*; }
 rm -rf world config/chunky
-T=600 X="-Dfp.min=0" fly tpl "t,0,4000,0,0,1" 8 6 "-Dfp.settle=300" | tail -8
-mv world /tmp/tpl
-go() { rm -rf world; cp -r /tmp/tpl world; T=500 X="-Dfp.min=0 -Dfp.ahead=$2" fly $1 "$1,2.4,1200,4000,0,1" 12 8 "-Dfp.settle=3600"; }
-go off 0; go on8 8; go off2 0; go on8b 8; go on12 12
+pg nobody 780 "pause-when-empty-seconds=60" "-Dfp.min=0" "-Dfp.commands=chunky quiet 30" "-Dfp.legs=gen,0,0,0,0,1"
+pg stay 900 "" "-Dfp.settle=400" "-Dfp.legs=l,0,20000,9000,0,0"
+pg again 240 "pause-when-empty-seconds=60" "-Dfp.min=0" "-Dfp.commands=chunky quiet 30" "-Dfp.legs=gen,0,0,0,0,1"
 crash
-rep "off-off-server.txt" 1 waits;  rep "on8-on8-server.txt" 1 waits; rep "on8-on8-server.txt" 2.5
