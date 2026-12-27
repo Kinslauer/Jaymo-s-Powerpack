@@ -56,6 +56,7 @@ public final class Pangaea {
 			PangaeaJoined.forget();
 		});
 		PangaeaSwitch.init();
+		PangaeaSky.init();
 	}
 
 	/** The land laid in this level, or null if it has none. */

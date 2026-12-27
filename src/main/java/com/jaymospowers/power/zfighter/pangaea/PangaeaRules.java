@@ -29,6 +29,14 @@ public final class PangaeaRules {
 	/** Whose piece {@code entity} is on or over; null off the joined land, at sea, and on ground that was kept. */
 	public static @Nullable Piece under(Entity entity) {
 		PangaeaLand land = Pangaea.land(entity.level());
+		Spot spot = spot(entity);
+		PangaeaSource source = spot == null || spot.world() == World.FELL ? null : land.source(spot.world());
+		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+	}
+
+	/** What lies under {@code entity} on the joined land; null off it, at sea, and on ground that was kept. */
+	static @Nullable Spot spot(Entity entity) {
+		PangaeaLand land = Pangaea.land(entity.level());
 		if (land == null) {
 			return null;
 		}
@@ -38,8 +46,7 @@ public final class PangaeaRules {
 			return null;
 		}
 		Spot spot = land.spot(entity.getBlockX(), entity.getBlockZ());
-		PangaeaSource source = !spot.land() || spot.world() == World.FELL ? null : land.source(spot.world());
-		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+		return spot.land() ? spot : null;
 	}
 
 	/** Whether a way down to the Nether at {@code pos} is shut: the lands have joined, and it stands on the Overworld's own ground. */
