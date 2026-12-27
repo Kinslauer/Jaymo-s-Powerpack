@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.mixin;
 
 import com.jaymospowers.core.MagicMoves;
+import com.jaymospowers.mortal.gravitas.GravitasActs;
 import com.jaymospowers.power.chrono.ChronoSpeed;
 import com.jaymospowers.power.xenoform.forms.Velox;
 import net.minecraft.tags.FluidTags;
@@ -26,13 +27,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>(0.11.40) Lava holds you up the same way (see {@link ChronoSpeed#runsOn}).
  *
- * <p>Velox, the Xenoform speedster, also runs across water (water only) while sprinting, not sneaking ({@link Velox#runsOnWater}).
+ * <p>Velox, the Xenoform speedster, also runs across water (water only) while sprinting, not sneaking ({@link Velox#runsOnWater}); so does a Solmeri with Super Speed
+ * practised to the full ({@link GravitasActs#runsOnWater}).
  */
 @Mixin(LivingEntity.class)
 abstract class ChronoWaterRunMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$chronoWaterRun(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof Player player && (ChronoSpeed.runsOn(player, fluid) || fluid.is(FluidTags.WATER) && (Velox.runsOnWater(player) || spellWalk(player)))) {
+		if ((Object) this instanceof Player player && (ChronoSpeed.runsOn(player, fluid) || fluid.is(FluidTags.WATER) && (Velox.runsOnWater(player) || GravitasActs.runsOnWater(player) || spellWalk(player)))) {
 			cir.setReturnValue(true);
 		}
 	}
@@ -45,7 +47,7 @@ abstract class ChronoWaterRunMixin {
 	@Inject(method = "getLiquidCollisionShape", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$chronoWaterRunShape(CallbackInfoReturnable<VoxelShape> cir) {
 		// the fluid itself is checked by canStandOnFluid above (water or lava)
-		if ((Object) this instanceof Player player && (ChronoSpeed.runsOnFluids(player) || Velox.runsOnWater(player) || spellWalk(player))) {
+		if ((Object) this instanceof Player player && (ChronoSpeed.runsOnFluids(player) || Velox.runsOnWater(player) || GravitasActs.runsOnWater(player) || spellWalk(player))) {
 			cir.setReturnValue(Shapes.block());
 		}
 	}

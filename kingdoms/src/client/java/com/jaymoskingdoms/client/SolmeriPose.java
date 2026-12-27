@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  * loop or two; using a hand brings back the first. It leans a little into where you drift, and the arms and legs trail.</li>
  * <li><b>Cruising</b>, it eases into the flying loop and lies along where you look (as an elytra glider does), banking into
  * turns.</li>
+ * <li><b>With the arms at something</b> (a charged punch drawn back, a boulder overhead, someone by the neck; Jaymo's Powers), a
+ * cruising body comes up off its belly, so the arm goes back from the shoulder and not into the ground, and lies down again after.</li>
  * <li><b>Sonic</b> (from {@link SolmeriFlight#SONIC_AT}), both fists go out ahead; sinking slowly with Sneak in a hover, the
  * arms spread to slow the fall.</li>
  * </ul>
@@ -44,6 +46,8 @@ public final class SolmeriPose {
 	static final float PIVOT_Y = 1.05F;
 	/** How much the arms and legs trail as you move. */
 	static final float SWAY = 0.85F;
+	/** Cruising with the arms at something: how far forward the body leans (degrees), how much of the look it follows, and how fast it comes up and goes down (a second). */
+	static final float UP_LEAN = 30.0F, UP_LOOK = 0.45F, UP_IN = 7.0F, UP_OUT = 3.5F;
 	/** Banking into turns: the most (degrees), how quick a turn counts, how much more it banks at sonic speed, and the seconds to
 	 * lean in and to come back level. */
 	static final float BANK_MAX = 100.0F, BANK_SENSE = 0.35F, BANK_BOOST = 0.3F, BANK_IN = 0.15F, BANK_OUT = 0.35F;
@@ -83,7 +87,7 @@ public final class SolmeriPose {
 		boolean active, wasFlying;
 		float pitch, roll, turnSpeed, lastYaw, hoverForward, hoverSideways;
 		float movePitch, movePitchV, moveRoll, moveRollV;
-		float superman, descend;
+		float superman, descend, upright;
 		// the bank: the way you face last frame, and a spring toward how hard you're turning
 		boolean bankHasPrev;
 		double prevX, prevY, prevZ;
@@ -150,10 +154,13 @@ public final class SolmeriPose {
 		f.lastYaw = yaw;
 		float turn = dt > 0.0F ? yawDelta / dt : 0.0F;
 		f.turnSpeed = Mth.lerp(Math.min(1.0F, 10.0F * dt), f.turnSpeed, turn);
+		boolean busy = flying && com.jaymoskingdoms.PowersCompat.handsBusy(player);
+		f.upright = busy ? Math.min(1.0F, f.upright + UP_IN * dt) : Math.max(0.0F, f.upright - UP_OUT * dt);
 		float targetPitch = 0.0F, targetRoll = 0.0F;
 		if (flying) {
 			float hoverPitch = f.hoverForward * -HOVER_TILT, hoverRoll = f.hoverSideways * HOVER_TILT;
-			float cruisePitch = -player.getViewXRot(partialTicks) - 90.0F;
+			float look = player.getViewXRot(partialTicks);
+			float cruisePitch = Mth.lerp(smooth(f.upright), -look - 90.0F, -look * UP_LOOK - UP_LEAN);
 			float cruiseRoll = Mth.clamp(f.turnSpeed * -0.3F, -120.0F, 120.0F);
 			targetPitch = Mth.lerp(cruise, hoverPitch, cruisePitch);
 			targetRoll = Mth.lerp(cruise, hoverRoll, cruiseRoll);
@@ -162,7 +169,7 @@ public final class SolmeriPose {
 			f.pitch = f.roll = 0.0F;
 		}
 		f.wasFlying = flying;
-		float ease = 1.0F - (float)Math.exp(-4.5F * dt);
+		float ease = 1.0F - (float)Math.exp(-Mth.lerp(f.upright, 4.5F, 12.0F) * dt);
 		f.pitch = Mth.lerp(ease, f.pitch, targetPitch);
 		f.roll = Mth.lerp(ease, f.roll, targetRoll);
 		// the bank the body leans by, cruising: the spring's, carried along the body's own length
@@ -174,7 +181,7 @@ public final class SolmeriPose {
 		boolean hover = flying && throttle < 0.1F;
 		boolean sinking = hover && player.isShiftKeyDown() && player.getY() - player.yo <= 0.0;
 		f.descend = sinking ? Math.min(1.0F, f.descend + 3.0F * dt) : Math.max(0.0F, f.descend - 3.0F * dt);
-		f.superman = throttle >= SolmeriFlight.SONIC_AT ? Math.min(1.0F, f.superman + 3.0F * dt) : Math.max(0.0F, f.superman - 3.0F * dt);
+		f.superman = throttle >= SolmeriFlight.SONIC_AT && !busy ? Math.min(1.0F, f.superman + 3.0F * dt) : Math.max(0.0F, f.superman - 3.0F * dt);
 		fr.superman = f.superman;
 		fr.descend = f.descend;
 		// the limbs' trail: the drift's springs, the lean's drag and the turn's pull
