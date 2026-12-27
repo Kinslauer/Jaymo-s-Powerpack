@@ -10,12 +10,11 @@ import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * A chunk that something holds loaded through all this can't be changed under it, so it counts as kept.
  */
-final class PangaeaSwitch {
+public final class PangaeaSwitch {
 	/** How long the Overworld has to put its chunks away before what's left counts as held (ticks). */
 	private static final int PATIENCE = 1200;
 	/** And how long at least, so chunks just left are gone too. */
@@ -43,11 +42,15 @@ final class PangaeaSwitch {
 	/** What's kept has this much of its own country round it, untouched (chunks). */
 	private static final int WIDER = 2;
 
+	/** Where somebody stood when they were taken out of the Overworld: kept with them, so whoever leaves meanwhile is still put back. */
+	public static final AttachmentType<Vec3> STOOD = AttachmentRegistry.create(JaymosPowers.id("pangaea_stood"), b -> b.persistent(Vec3.CODEC));
+
 	private static @Nullable PangaeaSwitch going;
 
 	private final boolean back;
 	private final List<World> worlds;
-	private final Map<UUID, Vec3> stood = new HashMap<>();
+	/** The first of them to be taken out: the joined land's middle is where they stood. */
+	private @Nullable Vec3 first;
 	private @Nullable CompletableFuture<LongOpenHashSet> finding;
 	private LongOpenHashSet kept = new LongOpenHashSet();
 	private int waited;
@@ -62,6 +65,9 @@ final class PangaeaSwitch {
 			PangaeaSwitch now = going;
 			if (now != null && now.tick(server)) {
 				going = null;
+			}
+			if (going == null && server.getTickCount() % 20 == 0) {
+				home(server);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> going = null);
@@ -106,13 +112,15 @@ final class PangaeaSwitch {
 		}
 		ServerLevel aside = server.getLevel(Pangaea.TRIAL);
 		for (ServerPlayer player : List.copyOf(level.players())) {
-			this.stood.putIfAbsent(player.getUUID(), player.position());
+			player.setAttached(STOOD, player.position());
+			if (this.first == null) {
+				this.first = player.position();
+			}
 			player.stopRiding();
 			player.teleportTo(aside, 0.5, 200.0, 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 		}
-		for (UUID id : this.stood.keySet()) {
-			ServerPlayer player = server.getPlayerList().getPlayer(id);
-			if (player != null && player.level() == aside) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (player.hasAttached(STOOD) && player.level() == aside) {
 				// (held up there till it's done)
 				player.setDeltaMovement(Vec3.ZERO);
 				player.resetFallDistance();
@@ -127,11 +135,9 @@ final class PangaeaSwitch {
 		if (this.back && !held.isEmpty()) {
 			JaymosPowers.LOGGER.error("The old land can't come back while {} chunks of the joined land are held loaded, such as {}", held.size(),
 				new ChunkPos(ChunkPos.getX(held.iterator().nextLong()), ChunkPos.getZ(held.iterator().nextLong())));
-			this.home(server, level, false);
 			return true;
 		}
-		boolean done = this.turn(server, level, held);
-		this.home(server, level, done);
+		this.turn(server, level, held);
 		return true;
 	}
 
@@ -145,11 +151,11 @@ final class PangaeaSwitch {
 		return out;
 	}
 
-	private boolean turn(MinecraftServer server, ServerLevel level, LongOpenHashSet held) {
+	private void turn(MinecraftServer server, ServerLevel level, LongOpenHashSet held) {
 		// all of it down on the disk, and nothing left waiting to be written, before the disk is looked at in another place
 		if (!server.saveEverything(true, true, true)) {
 			JaymosPowers.LOGGER.error("The lands were left as they are: the world couldn't be saved first");
-			return false;
+			return;
 		}
 		PangaeaJoined last = PangaeaJoined.last();
 		PangaeaJoined next;
@@ -158,7 +164,7 @@ final class PangaeaSwitch {
 		} else {
 			this.kept.addAll(held);
 			this.kept.trim();
-			BlockPos middle = this.stood.isEmpty() ? level.getRespawnData().pos() : BlockPos.containing(this.stood.values().iterator().next());
+			BlockPos middle = this.first == null ? level.getRespawnData().pos() : BlockPos.containing(this.first);
 			int round = last == null ? 1 : last.round() + 1;
 			next = new PangaeaJoined(round, true, level.getSeed() + 6007L * round, middle.getX(), middle.getZ(), this.worlds, new PangaeaKept(this.kept));
 		}
@@ -166,12 +172,11 @@ final class PangaeaSwitch {
 			PangaeaJoined.set(server, next);
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.error("The lands were left as they are: it couldn't be written down", e);
-			return false;
+			return;
 		}
 		forget(level, next);
 		JaymosPowers.LOGGER.info("The Overworld is {}: {} chunks kept ({} of them because they were held), after {} ticks", this.back ? "the old land again" : "the joined land",
 			next.kept().chunks().size(), held.size(), this.waited);
-		return true;
 	}
 
 	/** What the level remembers of chunks that lie elsewhere on the disk now. */
@@ -190,17 +195,21 @@ final class PangaeaSwitch {
 		}
 	}
 
-	/** Everyone back where they stood: on top of the ground there, if it isn't the ground they left. */
-	private void home(MinecraftServer server, ServerLevel level, boolean changed) {
-		for (Map.Entry<UUID, Vec3> was : this.stood.entrySet()) {
-			ServerPlayer player = server.getPlayerList().getPlayer(was.getKey());
-			if (player == null) {
+	/** Everyone who was taken out is put back where they stood: on top of the ground there, if it isn't ground that was kept. */
+	private static void home(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+			Vec3 at = player.getAttached(STOOD);
+			if (at == null) {
 				continue;
 			}
-			Vec3 at = was.getValue();
+			player.removeAttached(STOOD);
+			if (player.level().dimension() != Pangaea.TRIAL) {
+				continue;
+			}
 			PangaeaJoined joined = PangaeaJoined.last();
 			BlockPos pos = BlockPos.containing(at);
-			if (changed && joined != null && joined.remade(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4))) {
+			if (joined != null && joined.remade(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4))) {
 				level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
 				at = new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) + 1.0, at.z);
 			}
