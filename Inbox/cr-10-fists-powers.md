@@ -30,3 +30,4 @@ Read `Picklists/CombatRebuild-Plan.md` first.
 - 2026-12-26 claude: fists merged (#4244), follow-up hits (#4247), timed links (#4250). Andy: "start now" on boxing. Order: bare guard, then styles, then kicks, one PR each. Then the powers' melee.
 - 2026-12-26 claude: bare guard is PR #4254 (waiting for checks and Andy's merge OK). Next: styles with their evades, then kicks.
 - 2026-12-26 claude: bare guard merged (#4254, Andy: "merge and continue"). Now the styles, lessons and evades on claude/cr10-boxing-styles.
+- 2026-12-26 19:10 2026-12-26 claude: Andy: "finish all of it in one PR". Kicks, worn out, style menu, grips, pairs and the powers' melee are all in #4258. Not merged: waiting for his OK.
