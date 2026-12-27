@@ -7201,8 +7201,8 @@ public final class PowersCompat {
 
 	/**
 	 * A cut at the legs (the scythe's Leg Reap): {@code target} goes flat on its back for {@code ticks}, nothing broken.
-	 * {@code sure}: always (Powers' {@code Tripped.knockDown}); else only as often as Powers lets a sweep fell one
-	 * ({@code Tripped.sweep}: a player 1 in 5, a person 1 in 2). False without Powers, if it isn't built like a person, or it
+	 * {@code sure}: always, but a player seldom (Powers' {@code Tripped.knockDown}); else only as often as Powers lets a sweep fell one
+	 * ({@code Tripped.sweep}: a player 1 in 25 at most, a person 1 in 2). False without Powers, if it isn't built like a person, or it
 	 * kept its feet.
 	 */
 	public static boolean legSweep(LivingEntity target, int ticks, boolean sure) {
