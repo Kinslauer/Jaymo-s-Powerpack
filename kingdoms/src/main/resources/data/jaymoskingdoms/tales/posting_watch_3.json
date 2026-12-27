@@ -1,0 +1,51 @@
+{
+  "title": "Light the Green",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Light the Green",
+      "hand": "The settlement clerk",
+      "lines": ["Torches are out along the common.", "Time allowed: 10 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "town", "name": "the green", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Torches are out along the common.", "Finish the work within 10 days. The pay is {coins:14}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:torch",
+      "count": 6,
+      "goal": "Place 6 x torch at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 10}
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Light the Green.", "reward": {"coins": 14, "hearts": 5, "reputation": 4}}
+  }
+}

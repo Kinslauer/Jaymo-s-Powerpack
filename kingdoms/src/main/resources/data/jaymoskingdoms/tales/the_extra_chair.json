@@ -1,0 +1,192 @@
+{
+  "title": "The Extra Chair",
+  "start": {"by": "giver", "weight": 1, "jobs": ["librarian", "cartographer"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Issen Pennant",
+      "at": "far",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "skeleton"
+    }
+  },
+  "places": {
+    "site": {"at": "near", "name": "the courier stop", "dist": [65, 115]},
+    "far": {"at": "manor", "name": "the old dining hall", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Every winter a letter goes to an empty manor. This year the courier never came back.",
+        "I have the receipt. Somebody signed for supper for thirteen."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Trace the courier.",
+          "i_say": "I'll trace the courier.",
+          "then": "start",
+          "journal": "Every winter a letter goes to an empty manor. This year the courier never came back."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a torn receipt at {place:site}",
+      "clues": [
+        {
+          "name": "A torn receipt",
+          "lore": ["The hand that signed the receipt also signed the burial register two centuries ago."],
+          "item": "minecraft:paper",
+          "journal": "The hand that signed the receipt also signed the burial register two centuries ago."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "The Dining Register",
+          "pages": [
+            "Twelve covers laid. One tray for the stair. The child shall dine with the servants until the question of her parentage is settled.",
+            "On the back, in a smaller hand, one sentence runs down the margin. I am forty now."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": [
+        "Twelve of them at table and I on my feet, as ever. The courier ran when I took his coat. Please let me finish laying the places."
+      ],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "papers"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "cut"}
+      ]
+    },
+    "cut": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Mind the china!",
+      "goal": "Defeat {stranger}",
+      "slain": "silence",
+      "spared": "papers",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "silence": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "silence_2"},
+    "silence_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The courier turned up barefoot. He says someone folded his coat on the step."],
+      "goal": "Speak to {giver}",
+      "then": "end:empty"
+    },
+    "papers": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find the seating plan at {place:far}",
+      "clues": [
+        {
+          "name": "The seating plan",
+          "lore": ["The steward was a daughter of the house. Her name was scraped off the plan."],
+          "item": "minecraft:paper",
+          "journal": "The steward was a daughter of the house. Her name was scraped off the plan."
+        }
+      ],
+      "then": "papers_2"
+    },
+    "papers_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["They told me a servant could stand. For two hundred winters I believed them."],
+      "goal": "Speak to {stranger}",
+      "then": "papers_3"
+    },
+    "papers_3": {
+      "do": "build",
+      "at": "far",
+      "blocks": "minecraft:dark_oak_log",
+      "count": 1,
+      "goal": "Place 1 x dark oak log at {place:far}",
+      "then": "papers_4"
+    },
+    "papers_4": {
+      "do": "build",
+      "at": "far",
+      "blocks": "minecraft:dark_oak_stairs",
+      "count": 1,
+      "goal": "Place 1 x dark oak stairs at {place:far}",
+      "then": "papers_5"
+    },
+    "papers_5": {
+      "do": "build",
+      "at": "far",
+      "blocks": "minecraft:white_carpet",
+      "count": 1,
+      "goal": "Place 1 x white carpet at {place:far}",
+      "then": "papers_6"
+    },
+    "papers_6": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "papers_7"},
+    "papers_7": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:skeleton",
+      "count": 4,
+      "stars": 1,
+      "goal": "Defeat the skeleton band at {place:far}",
+      "then": "papers_8"
+    },
+    "papers_8": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:vindicator",
+      "count": 1,
+      "stars": 2,
+      "goal": "Defeat the vindicator band at {place:far}",
+      "then": "offer"
+    },
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I sat down. Nobody knew how to carve. What a lovely, long silence. May I come and dine with you?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "empty": {"text": "I broke the spell by killing the steward. The hall stands empty.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "joined": {
+      "text": "We set a thirteenth place and survived the family supper. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["the_extra_chair_joined"],
+      "karma": {"light": 3},
+      "town": ["A place for the steward at every table. That was the last order the house ever gave."]
+    },
+    "free": {
+      "text": "We set a thirteenth place and survived the family supper. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["the_extra_chair_free"],
+      "karma": {"light": 3}
+    }
+  }
+}

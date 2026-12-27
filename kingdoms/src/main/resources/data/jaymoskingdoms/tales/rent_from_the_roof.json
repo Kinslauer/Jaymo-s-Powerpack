@@ -1,0 +1,93 @@
+{
+  "title": "Rent from the Roof",
+  "start": {"by": "giver", "weight": 1, "jobs": ["mason", "librarian"]},
+  "cast": {},
+  "places": {
+    "site": {"at": "near", "name": "the vacant plot", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the collection yard", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The collector says the tenant is the building itself. Yesterday someone pushed a handful of coins through the chimney."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Audit the rent.",
+          "i_say": "I'll audit the rent.",
+          "then": "start",
+          "journal": "The collector says the tenant is the building itself. Yesterday someone pushed a handful of coins through the chimney."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a tenancy agreement at {place:site}",
+      "clues": [
+        {
+          "name": "A tenancy agreement",
+          "lore": ["Witnesses signed in the same hand on both sides."],
+          "item": "minecraft:paper",
+          "journal": "Witnesses signed in the same hand on both sides."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "The Roof Lease",
+          "pages": [
+            "Tenant agrees to remain on the plot. Tenant agrees to refrain from shedding tiles upon the agent.",
+            "The signature line contains a perfect impression of the chimney cap."
+          ]
+        }
+      ]
+    },
+    "start_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_3"},
+    "start_3": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:vindicator",
+      "count": 2,
+      "stars": 1,
+      "goal": "Defeat the vindicator band at {place:site}",
+      "then": "start_4"
+    },
+    "start_4": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:pillager",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the pillager band at {place:far}",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The collector's gone. What shall we do with the rent?"],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Repair the roof.", "i_say": "Spend it on oak and nails.", "then": "repair"},
+        {"say": "Claim a fee.", "i_say": "Take out my fee before you count it.", "then": "end:fee"}
+      ]
+    },
+    "repair": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:oak_stairs",
+      "count": 6,
+      "goal": "Place 6 x oak stairs at {place:site}",
+      "then": "end:roof"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "roof": {"text": "The roof no longer leaks and the house has stopped paying rent.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "fee": {"text": "I billed the house for professional advice.", "reward": {"coins": 32, "hearts": 5, "reputation": 4}}
+  }
+}

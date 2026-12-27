@@ -2,15 +2,30 @@
 
 Reviewed [Mebahel's Villager Quests and Companions](https://www.curseforge.com/minecraft/mc-mods/mebahels-rpg-villager-quests-and-companions/files/10634512), Fabric 26.3 release 5.1.2, against Kingdoms at f7dc4842ef. These are adaptation estimates from the released data and decompiled logic. No source files or dialogue were imported. Keep [Mebahel's profile](https://www.curseforge.com/members/mebahel/projects) and the project link in each relevant changelog, as requested on Discord.
 
-## What to build first
+## Kingdoms adaptations
 
-Start with **The Armed Dead**. A soldier keeps guard at a ruined portal. Give the player a chance to hear him before the first blow. Killing him leads to sealing the gate and returning at dawn. Sparing him opens an escort, building a memorial, and fighting to release him from his oath. Only then can he join. Six definitions cover the two routes. A player follows three or four in a single run.
+The table links each original group to its playable definition. The 89 entries became 23 branching tales and seven repeatable jobs. Another 87 board configurations became repeatable notices. These adaptations combine chapters, rewrite dialogue, rename the cast and use Kingdoms objectives and rewards. Two Knocks and The Last Fare remain separate.
 
-Keep **Two Knocks** and **The Last Fare** as separate stories. They prove the data pattern for a returning fighter. The new story needs a persistent identity through several stages. Use a named MCA fighter with Hollow heritage and the zombie look, a talk choice before combat, and a saved outcome. Leave ordinary undead hostile. Keep the memorial and oath as conditions for recruitment. Scheduling a recruit immediately on surrender could bypass those conditions. Check the attack, mercy, abandonment, reload and declined-recruit paths independently.
+### Where to meet the six potential companions
 
-Follow with Blackthorn, No Banner and False Hero. Together with the portal guard these give four different recruitment arcs in 23 definitions. Ash Court and the Undertaker add two more when cross-world travel is ready. The Undertaker finale really has objectives despite its title, *Not Currently Available*.
+Ask villagers in these trades for a story. The offer to join comes at the end of a surviving route. A spared fighter stays in the story without triggering the usual delayed recruitment visit.
 
-## Inventory and fit
+| Companion | Story | Villager trades |
+|---|---|---|
+| Sovren Mere | The Watch at Low Water | armorer, weaponsmith, cleric |
+| Issen Pennant | The Extra Chair | librarian, cartographer |
+| Branik Sedge | An Axe on the Step | fletcher, farmer, butcher |
+| Veska Flint | The Bent Medal | armorer, toolsmith, cartographer |
+| Keth Orven | The Tax on Names | cleric, librarian, mason |
+| Dovel Marran | His Own Spade | cleric, mason |
+
+### Differences to playtest
+
+Expeditions count a visit during the active step and check inventory on return. Proof can be carried in advance. Companions stay in the home world, including the undertaker at the kiln. Structure searches fall back to a wilderness site. The ten optional dragon hunts use local enemies. Books, settlement construction, escorts and battles use the pack’s existing systems. Test surrender, reloads, declined offers and portal travel in a world before release.
+
+## Original assessment
+
+### Inventory and fit
 
 The 89 distinct definitions group into 15 multi-part stories (74 definitions) and 15 single entries. The grouping follows quest links, delayed offers, trait gates and recurring characters. It is an editorial grouping. All 89 can supply material for adaptation. Individual files include alternate endings, so adding the file counts overstates the number of independent adventures.
 
@@ -20,38 +35,38 @@ The 89 distinct definitions group into 15 multi-part stories (74 definitions) an
 
 The mercy and recruit columns give the numbered entries in the index below, not a required play order. Mercy marks 19 definitions across 14 groups where a threat allows sparing, including the witch using the loader default. Some choices are negotiations. Five definitions set a quest-wide recruitment flag. Ledger Without Chains sets one on a specific threat. Recruitment availability depends on the chosen route.
 
-| Group | Fit | Files | Mercy | Recruit | Proposed Kingdoms treatment |
-|---|---|---:|---|---|---|
-| The Armed Dead | Story | 6 | 1 | 6 | Hollow guard. Let players hear him before combat. Preserve both the sealed gate and the memorial route. Recruit after the oath. |
-| Blackthorn | Story | 4 | 2 | 4 | Skeleton Hollow steward. Link the courier to the book in the house. Stage a place at dinner, a vigil and a defence. |
-| No Banner | Story | 6 | 2 | 6 | Vile Soul illager. Let testimony change the trial and earn an ally after the last stand. |
-| False Hero | Story | 7 | 2, 6 | 7 | Vile Soul witness. Tie the later courier and escort to the spared witness. Let the lord keep his public reputation if the witness dies. |
-| The Last Heat | Story | 3 | - | - | Use a village forge and a Hollow smith. Keep the dead miners separate from the named smith. |
-| Mad Scientist | Story | 6 | 4 | - | A Hollow patient can testify. Preserve the two distinct finales even though their display titles match. |
-| The Witch at the Hut | Story | 4 | 1 | - | Keep the healer and use a Vile Soul conspirator. Let mercy open the brewing and investigation route. |
-| The Captain's Share | Story | 2 | 1 | - | A drowned Hollow collects the unpaid crew shares. Tie the reckoning to a delayed visit. |
-| Instructions for My Own Funeral | Story | 3 | 2 | - | Use a returning Hollow and delayed letters. Carry the player's first decision through later funerals. |
-| Among the Dead | Story | 1 | 1 | - | Make recognition matter. Keep the disguised researcher distinct from genuinely turned Hollows. |
-| Please Return the Ship | Story | 1 | 1 | - | Use the wreck as a salvage dispute with a drowned Hollow who can answer for the missing ship. |
-| A Very Reasonable Treasure Map | Story | 1 | - | - | Keep the absurd errands and map clues. Place the encounter at a known ruin. |
-| The House That Owes Me Money | Story | 1 | - | - | Use a vacant village house, records and Vile Soul debt collectors. |
-| The Man Who Buried Himself | Story | 1 | - | - | Use a mine rescue with a blocked passage and a timed search. |
-| The Mine That Listens | Story | 1 | - | - | Use the blast step at a marked obstruction. Exact spawner destruction needs a more specific check. |
-| Village Arrival | Story | 3 | - | - | Preserve a household across three commissions. Let its requests change as it settles in. |
-| Most Important Cow | Story | 6 | 4 | - | Keep the cow. Use a Vile Soul negotiator and diverge into escort or village defence. |
-| Village Defence | Story | 6 | - | - | Use the watch and a staged defence, then investigate the bounty. Substitute a funded guard muster for counting newly created golems. |
-| Ash Court | Travel | 9 | 7, 8, 9 | 9 | Use a skeletal Hollow court and a conditional recruit. Track the Nether crossings and who still owes a debt. |
-| Undertaker of Red Sand | Travel | 4 | 1 | 4 | Use a husk-like Hollow. Keep the same escort through the Nether and back. The final entry has objectives and recruitment. |
-| The Fourth Member | Travel | 5 | 2, 3, 5 | - | Link a remembered companion across deaths, delayed encounters and the End. Preserve the conditional order. |
-| The Ash Merchant | Travel | 1 | - | - | Use Hornkin traders. Track the trip through the portal and the bastion search. |
-| The Man Who Came Back Warm | Travel | 1 | - | - | Tie the written trail to travel into the Nether, a fortress and the return journey. |
-| Flame in the Mineshaft | Job | 1 | - | - | A mine clearance job. Keep the blaze as a hazard. |
-| Stone and Timber | Job | 1 | - | - | A delivery to another settlement, with a named recipient. |
-| Skeleton Patrol | Job | 1 | - | - | Fold into a patrol contract. |
-| Zombie Cleanup | Job | 1 | - | - | Use hostile dead for the quota. Exclude named and recruited Hollows. |
-| Creeper Problem | Job | 1 | - | - | A settlement defence bounty. |
-| Room for New Neighbors | Job | 1 | - | - | A construction commission. Check the completed home. |
-| A Pen for the First Herd | Job | 1 | - | - | An enclosure and livestock delivery. Validate that the animals arrive alive. |
+| Group | Fit | Files | Mercy | Recruit | Proposed Kingdoms treatment | Kingdoms adaptation |
+|---|---|---:|---|---|---|---|
+| The Armed Dead | Story | 6 | 1 | 6 | Hollow guard. Let players hear him before combat. Preserve both the sealed gate and the memorial route. Recruit after the oath. | [The Watch at Low Water](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_watch_at_low_water.json) |
+| Blackthorn | Story | 4 | 2 | 4 | Skeleton Hollow steward. Link the courier to the book in the house. Stage a place at dinner, a vigil and a defence. | [The Extra Chair](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_extra_chair.json) |
+| No Banner | Story | 6 | 2 | 6 | Vile Soul illager. Let testimony change the trial and earn an ally after the last stand. | [An Axe on the Step](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/an_axe_on_the_step.json) |
+| False Hero | Story | 7 | 2, 6 | 7 | Vile Soul witness. Tie the later courier and escort to the spared witness. Let the lord keep his public reputation if the witness dies. | [The Bent Medal](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_bent_medal.json) |
+| The Last Heat | Story | 3 | - | - | Use a village forge and a Hollow smith. Keep the dead miners separate from the named smith. | [Embers in the Tongs](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/embers_in_the_tongs.json) |
+| Mad Scientist | Story | 6 | 4 | - | A Hollow patient can testify. Preserve the two distinct finales even though their display titles match. | [The Thirteenth Cup](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_thirteenth_cup.json) |
+| The Witch at the Hut | Story | 4 | 1 | - | Keep the healer and use a Vile Soul conspirator. Let mercy open the brewing and investigation route. | [Bitter in the Cup](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/bitter_in_the_cup.json) |
+| The Captain's Share | Story | 2 | 1 | - | A drowned Hollow collects the unpaid crew shares. Tie the reckoning to a delayed visit. | [Twelve Empty Hammocks](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/twelve_empty_hammocks.json) |
+| Instructions for My Own Funeral | Story | 3 | 2 | - | Use a returning Hollow and delayed letters. Carry the player's first decision through later funerals. | [Bury Me on a Tuesday](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/bury_me_on_a_tuesday.json) |
+| Among the Dead | Story | 1 | 1 | - | Make recognition matter. Keep the disguised researcher distinct from genuinely turned Hollows. | [A Poor Imitation](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/a_poor_imitation.json) |
+| Please Return the Ship | Story | 1 | 1 | - | Use the wreck as a salvage dispute with a drowned Hollow who can answer for the missing ship. | [Overdue by a Tide](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/overdue_by_a_tide.json) |
+| A Very Reasonable Treasure Map | Story | 1 | - | - | Keep the absurd errands and map clues. Place the encounter at a known ruin. | [The Cod Clause](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_cod_clause.json) |
+| The House That Owes Me Money | Story | 1 | - | - | Use a vacant village house, records and Vile Soul debt collectors. | [Rent from the Roof](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/rent_from_the_roof.json) |
+| The Man Who Buried Himself | Story | 1 | - | - | Use a mine rescue with a blocked passage and a timed search. | [Behind Four Stones](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/behind_four_stones.json) |
+| The Mine That Listens | Story | 1 | - | - | Use the blast step at a marked obstruction. Exact spawner destruction needs a more specific check. | [Under the Echo](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/under_the_echo.json) |
+| Village Arrival | Story | 3 | - | - | Preserve a household across three commissions. Let its requests change as it settles in. | [A Clock Above the Door](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/a_clock_above_the_door.json) |
+| Most Important Cow | Story | 6 | 4 | - | Keep the cow. Use a Vile Soul negotiator and diverge into escort or village defence. | [Her Grace of the Briar](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/her_grace_of_the_briar.json) |
+| Village Defence | Story | 6 | - | - | Use the watch and a staged defence, then investigate the bounty. Substitute a funded guard muster for counting newly created golems. | [The Bell Has Two Clappers](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_bell_has_two_clappers.json) |
+| Ash Court | Travel | 9 | 7, 8, 9 | 9 | Use a skeletal Hollow court and a conditional recruit. Track the Nether crossings and who still owes a debt. | [The Tax on Names](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_tax_on_names.json) |
+| Undertaker of Red Sand | Travel | 4 | 1 | 4 | Use a husk-like Hollow. Keep the same escort through the Nether and back. The final entry has objectives and recruitment. | [His Own Spade](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/his_own_spade.json) |
+| The Fourth Member | Travel | 5 | 2, 3, 5 | - | Link a remembered companion across deaths, delayed encounters and the End. Preserve the conditional order. | [The Spare Bedroll](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_spare_bedroll.json) |
+| The Ash Merchant | Travel | 1 | - | - | Use Hornkin traders. Track the trip through the portal and the bastion search. | [Receipts in Soot](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/receipts_in_soot.json) |
+| The Man Who Came Back Warm | Travel | 1 | - | - | Tie the written trail to travel into the Nether, a fortress and the return journey. | [Snow on a Hot Coat](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/snow_on_a_hot_coat.json) |
+| Flame in the Mineshaft | Job | 1 | - | - | A mine clearance job. Keep the blaze as a hazard. | [A Hot Seam](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_hot_seam.json) |
+| Stone and Timber | Job | 1 | - | - | A delivery to another settlement, with a named recipient. | [Roof Beams for the Neighbours](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_roof_beams.json) |
+| Skeleton Patrol | Job | 1 | - | - | Fold into a patrol contract. | [Bent Arrows](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_bent_arrows.json) |
+| Zombie Cleanup | Job | 1 | - | - | Use hostile dead for the quota. Exclude named and recruited Hollows. | [Cold Hands](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_cold_hands.json) |
+| Creeper Problem | Job | 1 | - | - | A settlement defence bounty. | [Broken Wall](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_broken_wall.json) |
+| Room for New Neighbors | Job | 1 | - | - | A construction commission. Check the completed home. | [Another Place at Table](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_new_hearth.json) |
+| A Pen for the First Herd | Job | 1 | - | - | An enclosure and livestock delivery. Validate that the animals arrive alive. | [The First Litter](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/posting_first_litter.json) |
 
 ## Repeatable board work
 

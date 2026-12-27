@@ -1,0 +1,109 @@
+{
+  "title": "Overdue by a Tide",
+  "start": {"by": "giver", "weight": 1, "jobs": ["fisherman"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Bessa Sound",
+      "at": "site",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "zombie"
+    }
+  },
+  "places": {"site": {"at": "wreck", "name": "the wreck", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A ship hired for one tide has been gone twenty years. Somebody is still paying the hire in shells."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Recover the ship.",
+          "i_say": "I'll recover the ship.",
+          "then": "start",
+          "journal": "A ship hired for one tide has been gone twenty years. Somebody is still paying the hire in shells."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a charter at {place:site}",
+      "clues": [
+        {
+          "name": "A charter",
+          "lore": ["The hull must be returned. The charter says nothing about how many pieces."],
+          "item": "minecraft:paper",
+          "journal": "The hull must be returned. The charter says nothing about how many pieces."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Late Returns",
+          "pages": [
+            "A ship may be hired for a single tide. After that, a shell a day. The office will accept no more limpets.",
+            "To the person sent out for the hull. Take a large sack."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["The keel is a nursery for fish. Take the planks above the water and leave the rest to me."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "float"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "sink"}
+      ]
+    },
+    "float": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "float_2"},
+    "float_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:oak_planks",
+      "count": 12,
+      "goal": "Bring 12 x oak planks to {giver}",
+      "say": "Twelve instalments. All square.",
+      "then": "end:reef"
+    },
+    "sink": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Then bring a very large cart.",
+      "goal": "Defeat {stranger}",
+      "slain": "haul",
+      "spared": "float",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "haul": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "haul_2"},
+    "haul_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:oak_log",
+      "count": 6,
+      "goal": "Bring 6 x oak log to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "end:haul"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "reef": {"text": "The keel stayed with Bessa and the fish.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "haul": {"text": "The salvage yard took delivery of what remained.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

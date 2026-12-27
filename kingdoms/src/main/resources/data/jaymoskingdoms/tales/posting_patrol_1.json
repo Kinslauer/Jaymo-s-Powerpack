@@ -1,0 +1,66 @@
+{
+  "title": "Clear The Dry Ditch",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Clear The Dry Ditch",
+      "hand": "The settlement clerk",
+      "lines": ["Scouts at the dry ditch report zombie, husk. Sweep the route before the wagons leave.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {},
+  "places": {"site": {"at": "wild", "name": "the dry ditch", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Scouts at the dry ditch report zombie, husk. Sweep the route before the wagons leave.",
+        "Finish the work within 5 days. The pay is {coins:26}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 2,
+      "stars": 2,
+      "goal": "Defeat the zombie band at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:husk",
+      "count": 2,
+      "stars": 2,
+      "goal": "Defeat the husk band at {place:site}",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Clear The Dry Ditch.", "reward": {"coins": 26, "hearts": 5, "reputation": 4}}
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "title": "Wanted: Clinker Jack",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Wanted: Clinker Jack",
+      "hand": "The settlement clerk",
+      "lines": ["Clinker Jack was sighted near the broken gateway. Watch for a dangerous zombie.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {"chief": {"body": "minecraft:zombie", "name": "Clinker Jack", "at": "site", "late": true, "health": 62, "damage": 7, "armor": 6}},
+  "places": {"site": {"at": "portal", "name": "the broken gateway", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Clinker Jack was sighted near the broken gateway. Watch for a dangerous zombie.",
+        "Finish the work within 5 days. The pay is {coins:35}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:husk",
+      "count": 1,
+      "stars": 2,
+      "goal": "Defeat the husk band at {place:site}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {"do": "foe", "who": "chief", "goal": "Defeat {chief}", "slain": "report", "within": "work", "late": "end:late"},
+    "report": {"do": "talk", "who": "giver", "say": ["The scouts confirm it. Take your bounty."], "goal": "Speak to {giver}", "then": "end:paid"}
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Wanted: Clinker Jack.", "reward": {"coins": 35, "hearts": 5, "reputation": 4}}
+  }
+}

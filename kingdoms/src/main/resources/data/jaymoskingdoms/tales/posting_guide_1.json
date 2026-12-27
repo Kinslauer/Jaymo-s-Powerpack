@@ -1,0 +1,64 @@
+{
+  "title": "Safe Conduct for Rolda Linn",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Safe Conduct for Rolda Linn",
+      "hand": "The settlement clerk",
+      "lines": ["A midwife has been called across the border.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {"charge": {"body": "villager", "name": "Rolda Linn", "at": "home", "late": true, "female": true}},
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "other_town", "name": "the neighbouring settlement", "dist": [65, 115]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A midwife has been called across the border.", "Finish the work within 5 days. The pay is {coins:24}."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "talk",
+      "who": "charge",
+      "say": ["I'll follow your lead. Stop if you lose sight of me."],
+      "goal": "Speak to {charge}",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "escort",
+      "who": "charge",
+      "to": "site",
+      "goal": "Walk with {charge} to {place:site}",
+      "failed": "end:lost",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Safe Conduct for Rolda Linn.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

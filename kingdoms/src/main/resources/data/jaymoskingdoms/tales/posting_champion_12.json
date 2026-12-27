@@ -1,0 +1,48 @@
+{
+  "title": "Wanted: The Velvet Butcher",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Wanted: The Velvet Butcher",
+      "hand": "The settlement clerk",
+      "lines": ["The Velvet Butcher was sighted near the manor orchard. Watch for a dangerous vindicator.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {
+    "chief": {"body": "minecraft:vindicator", "name": "The Velvet Butcher", "at": "site", "late": true, "health": 62, "damage": 7, "armor": 6}
+  },
+  "places": {"site": {"at": "manor", "name": "the manor orchard", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "The Velvet Butcher was sighted near the manor orchard. Watch for a dangerous vindicator.",
+        "Finish the work within 5 days. The pay is {coins:35}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "foe",
+      "who": "chief",
+      "goal": "Defeat {chief}",
+      "slain": "report",
+      "within": "work",
+      "late": "end:late",
+      "clock": {"work": 5}
+    },
+    "report": {"do": "talk", "who": "giver", "say": ["The scouts confirm it. Take your bounty."], "goal": "Speak to {giver}", "then": "end:paid"}
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Wanted: The Velvet Butcher.", "reward": {"coins": 35, "hearts": 5, "reputation": 4}}
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "title": "Twelve Empty Hammocks",
+  "start": {"by": "giver", "weight": 1, "jobs": ["fisherman", "cartographer"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Noll Tern",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "zombie"
+    }
+  },
+  "places": {"site": {"at": "wreck", "name": "the wreck timbers", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A dead sailor lays out twelve cups on the quay and bites any hand that moves them. Our captain sailed away rich."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Count the cups.",
+          "i_say": "I'll count the cups.",
+          "then": "start",
+          "journal": "A dead sailor lays out twelve cups on the quay and bites any hand that moves them. Our captain sailed away rich."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a waterlogged payroll at {place:site}",
+      "clues": [
+        {
+          "name": "A waterlogged payroll",
+          "lore": ["Twelve thumbprints. One purse. Nothing was ever paid out."],
+          "item": "minecraft:paper",
+          "journal": "Twelve thumbprints. One purse. Nothing was ever paid out."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Pay Day at Sea",
+          "pages": [
+            "The captain collects no share before the hands. Upon death a sailor’s portion goes to the next of kin.",
+            "A thumbprint beside each name. No signatures in the column for payment."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["Twelve went down. I keep the cups here so he can still count us. Will you bring us what he owes?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "debt"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "axe"}
+      ]
+    },
+    "debt": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "debt_2"},
+    "debt_2": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:gold_ingot",
+      "count": 12,
+      "goal": "Bring 12 x gold ingot to {stranger}",
+      "say": "One for each cup. Listen. The ropes have stopped creaking.",
+      "then": "end:settled"
+    },
+    "axe": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "You can have my cup last.",
+      "goal": "Defeat {stranger}",
+      "slain": "forgotten",
+      "spared": "debt",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "forgotten": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "forgotten_2"},
+    "forgotten_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["He's gone. The cups fill with salt water every morning."],
+      "goal": "Speak to {giver}",
+      "then": "end:forgotten"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "settled": {
+      "text": "I returned twelve shares to the drowned.",
+      "reward": {"coins": 55, "hearts": 5, "reputation": 4},
+      "town": ["Twelve families found gold on their doorsteps."]
+    },
+    "forgotten": {"text": "The captain kept the gold.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

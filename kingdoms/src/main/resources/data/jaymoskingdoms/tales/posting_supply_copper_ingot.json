@@ -1,0 +1,55 @@
+{
+  "title": "Freight for Simma Orsh",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Freight for Simma Orsh",
+      "hand": "The settlement clerk",
+      "lines": ["Take 8 x copper ingot to Simma Orsh at the next settlement. The roofers have run short.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {"agent": {"body": "villager", "name": "Simma Orsh", "at": "site", "late": true, "female": true}},
+  "places": {"site": {"at": "other_town", "name": "the receiving post", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Take 8 x copper ingot to Simma Orsh at the next settlement. The roofers have run short.",
+        "Finish the work within 5 days. The pay is {coins:18}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "agent",
+      "item": "minecraft:copper_ingot",
+      "count": 8,
+      "goal": "Bring 8 x copper ingot to {agent}",
+      "say": "I've counted it twice. Tell them the cart came through.",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Freight for Simma Orsh.", "reward": {"coins": 18, "hearts": 5, "reputation": 4}}
+  }
+}

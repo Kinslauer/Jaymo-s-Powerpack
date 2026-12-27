@@ -42,6 +42,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
@@ -681,6 +682,14 @@ public final class Tales {
 				at = other == null ? null : other.seat();
 			}
 			case "ruin" -> at = Rumours.place(level, from);
+			// Scout works from structure placements without loading distant chunks. Keep the usual wild fallback.
+			case "portal" -> at = Scout.nearest(level, StructureTags.RUINED_PORTAL, from, Rumours.SEARCH_CHUNKS);
+			case "mine" -> at = Scout.nearest(level, StructureTags.ON_MINESHAFT_MAPS, from, Rumours.SEARCH_CHUNKS);
+			case "manor" -> at = Scout.nearest(level, StructureTags.ON_WOODLAND_MANSION_MAPS, from, Rumours.SEARCH_CHUNKS);
+			case "hut" -> at = Scout.nearest(level, StructureTags.ON_SWAMP_HUT_MAPS, from, Rumours.SEARCH_CHUNKS);
+			case "jungle_temple" -> at = Scout.nearest(level, StructureTags.ON_JUNGLE_PYRAMID_MAPS, from, Rumours.SEARCH_CHUNKS);
+			case "sand_temple" -> at = Scout.nearest(level, StructureTags.ON_DESERT_PYRAMID_MAPS, from, Rumours.SEARCH_CHUNKS);
+			case "wreck" -> at = Scout.nearest(level, StructureTags.DOLPHIN_LOCATED, from, Rumours.SEARCH_CHUNKS);
 			// (a written start's mark the build didn't have: its start's own place)
 			case "written" -> at = home;
 			case "camp" -> {
@@ -866,7 +875,7 @@ public final class Tales {
 	private static boolean fits(ServerPlayer player, Tale tale) {
 		State s = stateOrNull(player);
 		if (s != null) {
-			if (s.done.containsKey(tale.id)) {
+			if (s.done.containsKey(tale.id) && !repeatable(tale)) {
 				return false;
 			}
 			for (Run r : s.runs) {
@@ -909,6 +918,8 @@ public final class Tales {
 	 */
 	private static @Nullable Tale pick(String by, @Nullable String job, @Nullable ServerPlayer player, RandomSource random, boolean later, @Nullable LivingEntity asker) {
 		List<Tale> suit = new ArrayList<>();
+		// Keep a large set of repeatable jobs from crowding the original authored notices off the board.
+		List<Tale> jobsOnBoard = by.equals("notice") ? new ArrayList<>() : List.of();
 		int total = 0;
 		for (Tale tale : Tale.all()) {
 			boolean needs = !Tale.strings(tale.start().get("needs")).isEmpty();
@@ -922,8 +933,15 @@ public final class Tales {
 			if (job != null && !jobs.isEmpty() && !jobs.contains(job)) {
 				continue;
 			}
+			if (repeatable(tale)) {
+				jobsOnBoard.add(tale);
+				continue;
+			}
 			suit.add(tale);
 			total += Math.max(1, Tale.number(tale.start(), "weight", 1));
+		}
+		if (!jobsOnBoard.isEmpty() && (suit.isEmpty() || random.nextBoolean())) {
+			return jobsOnBoard.get(random.nextInt(jobsOnBoard.size()));
 		}
 		if (suit.isEmpty()) {
 			return null;
@@ -981,6 +999,10 @@ public final class Tales {
 		}
 		start(level, player, tale, giver, f.id(), giver.blockPosition(), giver);
 		return true;
+	}
+
+	private static boolean repeatable(Tale tale) {
+		return tale.by().equals("notice") && Tale.flag(tale.start(), "repeatable");
 	}
 
 	/** ({@link TownNotices}) A tale that starts by a notice and suits {@code poster}'s trade, for them to pin up (unless it's {@code up} already); its id, or null. */
@@ -2717,7 +2739,13 @@ public final class Tales {
 			Witnesses.saw(player, foe, "spared", name, foe);
 			each(player, run, r -> r.vars.put("~spared", name));
 			// (who they come back as: the step says, or else it's in their nature)
-			backFor(player, run, step.has("spared_returns") ? step.get("spared_returns") : sparedBack(foe), role);
+			if (Tale.flag(step, "stay") && foe instanceof Mob mob) {
+				// The next scene still needs this actor. Clear surrender without scheduling a second visitor.
+				TaleCast.adopt(mob, run.instance, role);
+				mob.setPermanentlyInvulnerable(true);
+			} else {
+				backFor(player, run, step.has("spared_returns") ? step.get("spared_returns") : sparedBack(foe), role);
+			}
 		} else if (slain && yielded && foe != null) {
 			// (cut down after they'd yielded: whoever saw it won't forget)
 			for (LivingEntity seen : level.getEntitiesOfClass(LivingEntity.class, foe.getBoundingBox().inflate(TaleCast.WITNESS_RANGE),
@@ -2895,6 +2923,20 @@ public final class Tales {
 		ServerLevel level = Factions.level(server);
 		long today = day(level);
 		for (ServerPlayer player : new ArrayList<>(server.getPlayerList().getPlayers())) {
+			if (player.level() != level && !player.isSpectator() && player.isAlive()) {
+				// Only record the crossing. The cast, quest markers and next step stay in the home world.
+				State away = stateOrNull(player);
+				if (away != null) {
+					for (Run run : away.runs) {
+						Tale tale = run.taken ? Tale.get(run.tale) : null;
+						JsonObject step = tale == null ? null : tale.step(run.step);
+						if (step != null && "expedition".equals(Tale.string(step, "do", ""))
+							&& player.level().dimension().identifier().toString().equals("minecraft:" + Tale.string(step, "world", ""))) {
+							run.scratch.putIfAbsent("crossed", "1");
+						}
+					}
+				}
+			}
 			if (player.level().dimension() == SOLMERE && !player.isSpectator() && player.isAlive()) {
 				onSolmere(level, player);
 			}
@@ -2999,6 +3041,24 @@ public final class Tales {
 				Quest q = Quests.quest(player, run.quest());
 				if (q != null && q.counted()) {
 					go(player, run, step.get("then"), null);
+				}
+			}
+			case "expedition" -> {
+				if (run.scratch.containsKey("crossed")) {
+					Item proof = item(Tale.string(step, "item", ""));
+					if (proof != null && count(player, run, proof) >= Tale.number(step, "count", 1)) {
+						go(player, run, step.get("then"), null);
+					}
+				}
+			}
+			case "gather" -> {
+				BlockPos at = place(level, run, tale, Tale.string(step, "at", ""));
+				if (flat(player, at) <= GO_RADIUS) {
+					String target = Tale.string(step, "target", "");
+					if (level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(8.0), mob -> mob.isAlive()
+						&& target.equals(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType())))).size() >= Tale.number(step, "count", 1)) {
+						go(player, run, step.get("then"), null);
+					}
 				}
 			}
 			case "wait" -> rest(level, player, run, step, today);

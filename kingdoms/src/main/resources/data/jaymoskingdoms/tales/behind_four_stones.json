@@ -1,0 +1,105 @@
+{
+  "title": "Behind Four Stones",
+  "start": {"by": "giver", "weight": 1, "jobs": ["mason", "toolsmith"]},
+  "cast": {"miner": {"body": "villager", "name": "Rennick Dow", "at": "site", "late": true, "female": false}},
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "mine", "name": "the closed shaft", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the old workings", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A note came up the ore chute. A miner has bricked himself in to escape the dead. He left his pick outside."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Open the shaft.",
+          "i_say": "I'll open the shaft.",
+          "then": "start",
+          "journal": "A note came up the ore chute. A miner has bricked himself in to escape the dead. He left his pick outside."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a knocking code at {place:site}",
+      "clues": [
+        {
+          "name": "A knocking code",
+          "lore": ["Three slow blows mean the air is thin."],
+          "item": "minecraft:paper",
+          "journal": "Three slow blows mean the air is thin."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Air and Timber",
+          "pages": [
+            "When the gallery fills with dead men, seal the gap. Four stones hold long enough to knock for help.",
+            "Do remember which side you left your pick on."
+          ]
+        }
+      ]
+    },
+    "start_2": {"do": "blast", "at": "site", "goal": "Blast open the obstruction at {place:site}", "then": "start_3"},
+    "start_3": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:site}",
+      "then": "start_4"
+    },
+    "start_4": {
+      "do": "escort",
+      "who": "miner",
+      "to": "home",
+      "goal": "Walk with {miner} to {place:home}",
+      "failed": "end:lost",
+      "then": "start_5",
+      "journal": "I walked with {miner} to {place:home}."
+    },
+    "start_5": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_6"},
+    "start_6": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Rennick says the south seam is full of them. Should we close it?"],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Seal it.", "i_say": "Leave the ore where it lies.", "then": "seal"},
+        {"say": "Clear the seam.", "i_say": "Pay the crew. I'll go first.", "then": "clear"}
+      ]
+    },
+    "seal": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:cobblestone",
+      "count": 4,
+      "goal": "Place 4 x cobblestone at {place:site}",
+      "then": "end:seal"
+    },
+    "clear": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:zombie",
+      "count": 5,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:far}",
+      "then": "end:clear"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "seal": {"text": "Rennick laid the last stone himself.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "clear": {"text": "We recovered the seam and the crew.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

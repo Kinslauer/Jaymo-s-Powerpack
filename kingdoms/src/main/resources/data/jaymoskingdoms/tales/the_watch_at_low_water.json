@@ -1,0 +1,196 @@
+{
+  "title": "The Watch at Low Water",
+  "start": {"by": "giver", "weight": 1, "jobs": ["armorer", "weaponsmith", "cleric"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Sovren Mere",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "zombie"
+    }
+  },
+  "places": {"home": {"at": "home", "name": "the meeting place"}, "site": {"at": "portal", "name": "the broken gate", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "The ferry lights went out in the flood. Someone up at the broken gate still calls the watch every hour.",
+        "My father knew the call. He says the last man on that watch drowned before I was born."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Find the sentry.",
+          "i_say": "I'll find the sentry.",
+          "then": "start",
+          "journal": "The ferry lights went out in the flood. Someone up at the broken gate still calls the watch every hour."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a watch token at {place:site}",
+      "clues": [
+        {
+          "name": "A watch token",
+          "lore": ["The ninth notch has been worn smooth by a thumb."],
+          "item": "minecraft:iron_nugget",
+          "journal": "The ninth notch has been worn smooth by a thumb."
+        }
+      ],
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": [
+        "Ninth watch. Give the countersign.",
+        "I knew the answer once. The house with the blue door, is it still there? There was a child in the window."
+      ],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Show him the token.", "i_say": "Put your weapon down. I'll hear you out.", "then": "road"},
+        {"say": "End his watch.", "i_say": "You've had your chance. Draw!", "then": "strike"}
+      ]
+    },
+    "strike": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Then you go through me.",
+      "goal": "Defeat {stranger}",
+      "slain": "seal",
+      "spared": "road",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "seal": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:cobblestone",
+      "count": 6,
+      "goal": "Place 6 x cobblestone at {place:site}",
+      "then": "seal_2"
+    },
+    "seal_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "seal_3"},
+    "seal_3": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombified_piglin",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombified piglin band at {place:site}",
+      "then": "seal_4"
+    },
+    "seal_4": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["You stopped the crossings. I'll tell the child. She's eighty now."],
+      "goal": "Speak to {giver}",
+      "then": "end:sealed"
+    },
+    "road": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "road_2",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "road_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["That was my mother's window. The soldiers got a stone apiece. He never did. Will you give him one?"],
+      "goal": "Speak to {giver}",
+      "then": "road_3"
+    },
+    "road_3": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:cobblestone",
+      "count": 2,
+      "goal": "Place 2 x cobblestone at {place:home}",
+      "then": "road_4"
+    },
+    "road_4": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:stone_slab",
+      "count": 1,
+      "goal": "Place 1 x stone slab at {place:home}",
+      "then": "road_5"
+    },
+    "road_5": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:iron_bars",
+      "count": 1,
+      "goal": "Place 1 x iron bars at {place:home}",
+      "then": "road_6"
+    },
+    "road_6": {"do": "build", "at": "home", "blocks": "minecraft:poppy", "count": 1, "goal": "Place 1 x poppy at {place:home}", "then": "road_7"},
+    "road_7": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "road_8"},
+    "road_8": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I remember her waving. I stayed so the last boat could get away. Three came through behind me. I can hear them still."],
+      "goal": "Speak to {stranger}",
+      "then": "road_9"
+    },
+    "road_9": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombified_piglin",
+      "count": 3,
+      "stars": 2,
+      "goal": "Defeat the zombified piglin band at {place:site}",
+      "then": "offer"
+    },
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["The child grew old. That's what I stood there for. Do you need a watchman who doesn't sleep?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "sealed": {
+      "text": "I sealed the gate over the old watchman.",
+      "reward": {"coins": 26, "hearts": 5, "reputation": 4},
+      "town": ["The ferry bell has fallen silent."]
+    },
+    "joined": {
+      "text": "The ninth watch finally ended. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["the_watch_at_low_water_joined"],
+      "karma": {"light": 3},
+      "town": ["The ninth watchman came through the square. He saluted an old woman and she waved like a girl."]
+    },
+    "free": {
+      "text": "The ninth watch finally ended. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["the_watch_at_low_water_free"],
+      "karma": {"light": 3}
+    },
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

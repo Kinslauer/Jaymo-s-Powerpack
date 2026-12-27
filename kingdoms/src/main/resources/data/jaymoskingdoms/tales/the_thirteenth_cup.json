@@ -1,0 +1,177 @@
+{
+  "title": "The Thirteenth Cup",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "librarian"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Meira Rindle",
+      "at": "far",
+      "late": true,
+      "female": true,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "zombie"
+    },
+    "doctor": {
+      "body": "fighter",
+      "name": "Pevran Doss",
+      "at": "home",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the test ward", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the abandoned shaft", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["Doctor Pevran has twelve empty beds and thirteen doses ready. His assistant stopped collecting her wages last week."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Check the dispensary.",
+          "i_say": "I'll check the dispensary.",
+          "then": "start",
+          "journal": "Doctor Pevran has twelve empty beds and thirteen doses ready. His assistant stopped collecting her wages last week."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:glass_bottle",
+      "count": 3,
+      "goal": "Bring 3 x glass bottle to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:spider_eye",
+      "count": 2,
+      "goal": "Bring 2 x spider eye to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_3"
+    },
+    "start_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_4"},
+    "start_4": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:site}",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a control chart at {place:site}",
+      "clues": [
+        {
+          "name": "A control chart",
+          "lore": ["The patients marked cured were never sick. The missing assistant drew a map to the shaft."],
+          "item": "minecraft:paper",
+          "journal": "The patients marked cured were never sick. The missing assistant drew a map to the shaft."
+        }
+      ],
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a note from the assistant at {place:far}",
+      "clues": [
+        {
+          "name": "A note from the assistant",
+          "lore": ["The thirteenth dose went to the person who asked to see the results."],
+          "item": "minecraft:paper",
+          "journal": "The thirteenth dose went to the person who asked to see the results."
+        }
+      ],
+      "then": "start_7"
+    },
+    "start_7": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["He put it in my tea. My hands have been cold ever since. Get me milk before he pours the rest into the well."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "milk"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "dose"}
+      ]
+    },
+    "dose": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Then keep away from the well!",
+      "goal": "Defeat {stranger}",
+      "slain": "outbreak",
+      "spared": "milk",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "outbreak": {
+      "do": "defend",
+      "at": "home",
+      "foes": "minecraft:zombie",
+      "waves": 3,
+      "stars": 2,
+      "goal": "Defend {place:home} after dark",
+      "then": "outbreak_2"
+    },
+    "outbreak_2": {
+      "do": "foe",
+      "who": "doctor",
+      "taunt": "You saw the dead walk. What more proof do you need?",
+      "goal": "Defeat {doctor}",
+      "slain": "end:outbreak"
+    },
+    "milk": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:milk_bucket",
+      "count": 1,
+      "goal": "Bring 1 x milk bucket to {stranger}",
+      "say": "I can feel the handle. Quick, to the square.",
+      "then": "milk_2"
+    },
+    "milk_2": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "milk_3",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "milk_3": {"do": "foe", "who": "doctor", "taunt": "She signed the consent ledger herself!", "goal": "Defeat {doctor}", "slain": "end:witness"}
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "outbreak": {"text": "The village paid for the demonstration in blood.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "witness": {
+      "text": "Meira tipped the mixture into the fire and testified.",
+      "reward": {"coins": 34, "hearts": 5, "reputation": 4},
+      "town": ["The woman with the cold hands saved the well."]
+    },
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

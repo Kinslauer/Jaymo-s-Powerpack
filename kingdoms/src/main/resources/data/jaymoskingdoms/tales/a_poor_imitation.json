@@ -1,0 +1,102 @@
+{
+  "title": "A Poor Imitation",
+  "start": {"by": "giver", "weight": 1, "jobs": ["librarian", "cleric"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Jory Plim",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {"home": {"at": "home", "name": "the meeting place"}, "site": {"at": "mine", "name": "the sinkhole", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["My field assistant went to study the dead dressed as one of them. He forgot to tell the watch."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Find the impostor.",
+          "i_say": "I'll find the impostor.",
+          "then": "start",
+          "journal": "My field assistant went to study the dead dressed as one of them. He forgot to tell the watch."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a damp notebook at {place:site}",
+      "clues": [
+        {
+          "name": "A damp notebook",
+          "lore": ["Day four. The dead do not appear to sneeze. Must remember this."],
+          "item": "minecraft:paper",
+          "journal": "Day four. The dead do not appear to sneeze. Must remember this."
+        }
+      ],
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["It's flour and pond weed! Give me a moment to get the stuff off my face."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "wash"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "rush"}
+      ]
+    },
+    "wash": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 4,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:site}",
+      "then": "wash_2"
+    },
+    "wash_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "wash_3"},
+    "wash_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["He brought his notes home. The first page now says to tell somebody before beginning fieldwork."],
+      "goal": "Speak to {giver}",
+      "then": "end:rescued"
+    },
+    "rush": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Look at my hands!",
+      "goal": "Defeat {stranger}",
+      "slain": "truth",
+      "spared": "wash",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "truth": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "truth_2"},
+    "truth_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["His mother recognised the stitching on his gloves."],
+      "goal": "Speak to {giver}",
+      "then": "end:mistake"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "rescued": {"text": "I saved the researcher from his own disguise.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "mistake": {"text": "I mistook a disguise for a turning.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

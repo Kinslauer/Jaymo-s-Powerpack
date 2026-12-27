@@ -549,3 +549,11 @@ tale's own people is refused (they are gone by then, and a settler is someone ne
 it, and the poster is its asker (it opens with a talk with `giver`). `"arc": "The Black Candle"` at the top of a tale
 lists it under that name in the journal; its parts are linked by `needs` on `done:` and marks, with `since:` to space
 them, and each part's start can switch on how the last one ended.
+
+### Continuing after surrender and travelling abroad
+
+- On a `foe` step, `"stay": true` keeps the spared fighter in the cast and suppresses their delayed visitor. Use `joins` on a later ending for recruitment. See [The Watch at Low Water](../kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_watch_at_low_water.json).
+- An `expedition` records a visit to `world` (`the_nether` or `the_end`) during this step. Back home, carry `count` of `item` to advance to `then`. The check accepts existing stock and leaves it in inventory.
+- A `gather` checks for `count` live mobs of type `target` within eight blocks on each axis of `at` when the player approaches. It does not check ownership.
+- Place kinds `portal`, `mine`, `manor`, `hut`, `jungle_temple`, `sand_temple` and `wreck` seek nearby structures with a wilderness fallback. A wreck search can also find ocean ruins.
+- Set `repeatable` on a `notice` start to allow another run after completion. When both pools have options, the board flips a coin between ordinary notices and repeatable jobs. It chooses uniformly within repeatable jobs.

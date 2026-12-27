@@ -1,0 +1,66 @@
+{
+  "title": "Roof Beams for the Neighbours",
+  "start": {
+    "by": "notice",
+    "weight": 1,
+    "notice": {
+      "title": "Roof Beams for the Neighbours",
+      "hand": "The settlement clerk",
+      "lines": ["A storm took the roof off the meeting hall. The mason is waiting with a dry cart.", "Time allowed: 5 days."]
+    },
+    "repeatable": true
+  },
+  "cast": {"mason": {"body": "villager", "name": "Inga Chalk", "at": "site", "late": true, "female": false}},
+  "places": {"site": {"at": "other_town", "name": "the receiving yard", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "A storm took the roof off the meeting hall. The mason is waiting with a dry cart.",
+        "Finish the work within 5 days. The pay is {coins:26}."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Take the work.", "i_say": "I'll see to it. Keep my pay until I'm back.", "then": "start"},
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "mason",
+      "item": "minecraft:cobblestone",
+      "count": 32,
+      "goal": "Bring 32 x cobblestone to {mason}",
+      "say": "That's the lot. Thank you.",
+      "within": "work",
+      "late": "end:late",
+      "then": "start_2",
+      "clock": {"work": 5}
+    },
+    "start_2": {
+      "do": "bring",
+      "who": "mason",
+      "item": "minecraft:oak_log",
+      "count": 16,
+      "goal": "Bring 16 x oak log to {mason}",
+      "say": "Enough for rafters and two courses of wall.",
+      "then": "start_3",
+      "within": "work",
+      "late": "end:late"
+    },
+    "start_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["All accounted for. Here's what the board owes you."],
+      "goal": "Speak to {giver}",
+      "then": "end:paid"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "late": {"text": "The deadline passed. The posting went back up.", "failed": true},
+    "paid": {"text": "I finished the job for {giver}. Roof Beams for the Neighbours.", "reward": {"coins": 26, "hearts": 5, "reputation": 4}}
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "title": "Snow on a Hot Coat",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "leatherworker"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Halen Whit",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword",
+      "variant": "wraith"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "portal", "name": "the glassy footprints", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the abandoned shelter", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "My brother came home through the gate in a snowstorm. Snow melted on his coat for three days. On the fourth he left his boots and walked out barefoot."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Track the barefoot traveller.",
+          "i_say": "I'll track the barefoot traveller.",
+          "then": "start",
+          "journal": "My brother came home through the gate in a snowstorm. Snow melted on his coat for three days. On the fourth he left his boots and walked out barefoot."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a blistered map at {place:site}",
+      "clues": [
+        {
+          "name": "A blistered map",
+          "lore": ["A straight line connects the gate to a fortress in the Nether."],
+          "item": "minecraft:paper",
+          "journal": "A straight line connects the gate to a fortress in the Nether."
+        }
+      ],
+      "then": "start_2",
+      "give": [
+        {
+          "item": "minecraft:written_book",
+          "name": "Notes on the Cold",
+          "pages": [
+            "Ice melts in my coat pocket. The mirror gives off steam. People on the road say they saw me at home yesterday.",
+            "I have been here for six weeks."
+          ]
+        }
+      ]
+    },
+    "start_2": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:blaze_rod",
+      "count": 1,
+      "goal": "Visit the Nether and return with 1 x blaze rod",
+      "then": "start_3",
+      "journal": "I returned from the Nether with the blaze rod."
+    },
+    "start_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_4"},
+    "start_4": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a wax tablet at {place:far}",
+      "clues": [
+        {
+          "name": "A wax tablet",
+          "lore": ["The writing is backwards. Someone copied it from inside the glass."],
+          "item": "minecraft:paper",
+          "journal": "The writing is backwards. Someone copied it from inside the glass."
+        }
+      ],
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:wither_skeleton",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the wither skeleton band at {place:far}",
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I can only go inside if the hearth goes out. Will you tell them?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Bring him home.", "i_say": "I'll ask them to bank the fire.", "then": "walk"},
+        {"say": "Leave him here.", "i_say": "I'll bring you what you need.", "then": "shelter"}
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "end:walk",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "shelter": {
+      "do": "build",
+      "at": "far",
+      "blocks": "minecraft:white_wool",
+      "count": 4,
+      "goal": "Place 4 x white wool at {place:far}",
+      "then": "end:shelter"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "walk": {"text": "We let the hearth go cold. Halen recognised the house.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "shelter": {"text": "We lined the shelter and his family took turns visiting.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

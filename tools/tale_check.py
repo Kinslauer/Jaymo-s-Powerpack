@@ -21,7 +21,7 @@ STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "
 # ("solmeri": a warrior from Solmere, in their uniform: CameDown, and Jaymo's Powers)
 BODIES = {"villager", "fighter", "solmeri"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
+PLACES = {"portal", "mine", "manor", "hut", "jungle_temple", "sand_temple", "wreck", "home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
 # (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
 BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
 # (DobsWall) and of the wall a place "at": "wall" can
@@ -38,6 +38,8 @@ ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
                      r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|child:sky|step>=\d+)$")
 STEP_FIELDS = {
+    "expedition": {"world", "item", "count"},
+    "gather": {"at", "target", "count"},
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
     "vigil": {"at", "radius", "lines", "gap", "left"},
@@ -45,7 +47,7 @@ STEP_FIELDS = {
     "reap": {"at", "count", "crop"},
     "go": {"to", "radius"},
     "search": {"at", "clues", "need"},
-    "foe": {"who", "slain", "spared", "taunt", "plea", "mercy", "thanks", "yield_at", "spared_returns", "weak_to", "bestiary_kind"},
+    "foe": {"who", "slain", "spared", "taunt", "plea", "mercy", "thanks", "yield_at", "stay", "spared_returns", "weak_to", "bestiary_kind"},
     "bring": {"who", "item", "count", "say", "not_now"},
     "slay": {"target", "count"},
     "wait": {"days", "wake", "letter"},
@@ -107,6 +109,8 @@ CAST_LOOKS = {
 }
 COMPARE = re.compile(r"^(reputation|hearts|coins|since:[a-z0-9_]+)(>=|<)(-?\d+)$")
 REQUIRED = {
+    "expedition": {"world", "item", "count"},
+    "gather": {"at", "target", "count"},
     "talk": {"who", "say"}, "go": {"to"}, "search": {"at", "clues"}, "foe": {"who", "slain"},
     "bring": {"who", "item", "count"}, "slay": {"target", "count"}, "wait": {"days"}, "defend": {"at"},
     "escort": {"who", "to"}, "pack": {"at", "foes", "count"}, "build": {"at", "blocks", "count"}, "blast": {"at"},
@@ -616,6 +620,8 @@ def check_tale(path):
 
     start = tale["start"]
     by = start.get("by")
+    if "repeatable" in start and (by != "notice" or not isinstance(start["repeatable"], bool)):
+        c.err("start", "repeatable is a boolean for board notices only")
     if by not in STARTS:
         c.err("start", f"'by' must be one of {sorted(STARTS)}")
     for cond in start.get("needs", []) + start.get("bars", []):
@@ -999,6 +1005,8 @@ def check_tale(path):
                 c.err(where, "'need' is more than the clues that are always there")
         elif do == "foe":
             check_role(c, where, step["who"], tale)
+            if "stay" in step and (not isinstance(step["stay"], bool) or "spared" not in step or "spared_returns" in step):
+                c.err(where, "stay needs a spare path without a separate return visit")
             if "spared_returns" in step:
                 check_returns(c, where + ".spared_returns", step["spared_returns"], tale, step["who"] if isinstance(step["who"], str) else None)
             for w in branches(step["who"]):
@@ -1058,6 +1066,16 @@ def check_tale(path):
         elif do == "bring":
             check_role(c, where, step["who"], tale)
             check_item(c, where, step["item"])
+        elif do in ("expedition", "gather"):
+            if do == "expedition":
+                check_item(c, where, step["item"])
+                if step["world"] not in ("the_nether", "the_end"):
+                    c.err(where, "expected the_nether or the_end")
+            else:
+                check_place(c, where, step["at"], tale)
+                check_item(c, where, step["target"])
+            if not isinstance(step["count"], int) or step["count"] < 1:
+                c.err(where, "expected a positive count")
         elif do == "wait":
             has_wait = True
             check_days(c, where + ".days", step["days"])

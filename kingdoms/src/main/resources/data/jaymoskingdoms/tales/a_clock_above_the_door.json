@@ -1,0 +1,109 @@
+{
+  "title": "A Clock Above the Door",
+  "start": {"by": "giver", "weight": 1, "jobs": ["mason", "toolsmith"]},
+  "cast": {},
+  "places": {"site": {"at": "near", "name": "the new cottage", "dist": [65, 115]}},
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Our new neighbours brought a clock with no hands, a suit of armour with no stand, and a stove with no chimney. Which would you fix first?"
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Start with the clock.",
+          "i_say": "I'll start with the clock.",
+          "then": "start",
+          "journal": "Our new neighbours brought a clock with no hands, a suit of armour with no stand, and a stove with no chimney. Which would you fix first?"
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:redstone",
+      "count": 4,
+      "goal": "Bring 4 x redstone to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:clock",
+      "count": 1,
+      "goal": "Bring 1 x clock to {giver}",
+      "say": "Listen to that tick. Now the hall needs a sentry.",
+      "then": "start_3"
+    },
+    "start_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "start_4"},
+    "start_4": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:armor_stand",
+      "count": 1,
+      "goal": "Bring 1 x armor stand to {giver}",
+      "say": "This will do handsomely.",
+      "then": "start_5"
+    },
+    "start_5": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The little one salutes it on the way to bed. Can you do something about the cold?"],
+      "goal": "Speak to {giver}",
+      "then": "start_6"
+    },
+    "start_6": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["There is room for a stove or an open hearth."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {"say": "Fit a stove.", "i_say": "A furnace will hold the heat.", "then": "stove"},
+        {"say": "Build a hearth.", "i_say": "Leave space for a pot.", "then": "hearth"}
+      ]
+    },
+    "stove": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:furnace",
+      "count": 1,
+      "goal": "Place 1 x furnace at {place:site}",
+      "then": "stove_2"
+    },
+    "stove_2": {
+      "do": "bring",
+      "who": "giver",
+      "item": "minecraft:coal",
+      "count": 6,
+      "goal": "Bring 6 x coal to {giver}",
+      "say": "That's the lot. Thank you.",
+      "then": "end:stove"
+    },
+    "hearth": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:campfire",
+      "count": 1,
+      "goal": "Place 1 x campfire at {place:site}",
+      "then": "hearth_2"
+    },
+    "hearth_2": {
+      "do": "build",
+      "at": "site",
+      "blocks": "minecraft:bricks",
+      "count": 4,
+      "goal": "Place 4 x bricks at {place:site}",
+      "then": "end:hearth"
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "stove": {"text": "The new household invited me in for the first loaf.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "hearth": {"text": "The chimney draws and the soup is on.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}

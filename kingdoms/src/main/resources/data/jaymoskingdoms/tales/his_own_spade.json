@@ -1,0 +1,211 @@
+{
+  "title": "His Own Spade",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "mason"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Dovel Marran",
+      "at": "site",
+      "late": true,
+      "female": false,
+      "heritage": "hollow",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_shovel",
+      "variant": "zombie"
+    }
+  },
+  "places": {
+    "home": {"at": "home", "name": "the meeting place"},
+    "site": {"at": "near", "name": "the sand graves", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the old kiln", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Someone is digging graves for the raiders. The last one had a cradle song cut into the lid.",
+        "Follow the line of mounds. Take water, the sand blows hard out there."
+      ],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Follow the graves.",
+          "i_say": "I'll follow the graves.",
+          "then": "start",
+          "journal": "Someone is digging graves for the raiders. The last one had a cradle song cut into the lid."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "search",
+      "at": "site",
+      "goal": "Find a burial slip at {place:site}",
+      "clues": [
+        {
+          "name": "A burial slip",
+          "lore": ["A bell was rung for each of them, even the ones who carried torches."],
+          "item": "minecraft:paper",
+          "journal": "A bell was rung for each of them, even the ones who carried torches."
+        }
+      ],
+      "then": "start_2"
+    },
+    "start_2": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:husk",
+      "count": 2,
+      "stars": 1,
+      "goal": "Defeat the husk band at {place:site}",
+      "then": "start_3"
+    },
+    "start_3": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["You can see how dry I am. The fever took me before I could finish my last grave. I have to know where they sent the bodies."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "walk"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "buried"}
+      ]
+    },
+    "buried": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "Don't leave me above ground.",
+      "goal": "Defeat {stranger}",
+      "slain": "earth",
+      "spared": "walk",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "earth": {"do": "build", "at": "site", "blocks": "minecraft:sand", "count": 3, "goal": "Place 3 x sand at {place:site}", "then": "earth_2"},
+    "earth_2": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "earth_3"},
+    "earth_3": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["A year from now there'll be no one left who knows which grave is which."],
+      "goal": "Speak to {giver}",
+      "then": "end:dust"
+    },
+    "walk": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "far",
+      "goal": "Walk with {stranger} to {place:far}",
+      "failed": "end:lost",
+      "then": "walk_2",
+      "journal": "I walked with {stranger} to {place:far}."
+    },
+    "walk_2": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a kiln manifest at {place:far}",
+      "clues": [
+        {
+          "name": "A kiln manifest",
+          "lore": ["The carts went through a gate with the sick still breathing."],
+          "item": "minecraft:paper",
+          "journal": "The carts went through a gate with the sick still breathing."
+        }
+      ],
+      "then": "walk_3"
+    },
+    "walk_3": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I'll wait here and keep the lamps burning. Cross over for me. Bring back some of that sand that cries underfoot."],
+      "goal": "Speak to {stranger}",
+      "then": "walk_4"
+    },
+    "walk_4": {
+      "do": "expedition",
+      "world": "the_nether",
+      "item": "minecraft:soul_sand",
+      "count": 4,
+      "goal": "Visit the Nether and return with 4 x soul sand",
+      "then": "walk_5",
+      "journal": "I returned from the Nether with the soul sand."
+    },
+    "walk_5": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:soul_sand",
+      "count": 4,
+      "goal": "Bring 4 x soul sand to {stranger}",
+      "say": "I know those voices. We can go home now.",
+      "then": "walk_6"
+    },
+    "walk_6": {
+      "do": "escort",
+      "who": "stranger",
+      "to": "home",
+      "goal": "Walk with {stranger} to {place:home}",
+      "failed": "end:lost",
+      "then": "walk_7",
+      "journal": "I walked with {stranger} to {place:home}."
+    },
+    "walk_7": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:cut_sandstone",
+      "count": 1,
+      "goal": "Place 1 x cut sandstone at {place:home}",
+      "then": "walk_8"
+    },
+    "walk_8": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:chiseled_sandstone",
+      "count": 1,
+      "goal": "Place 1 x chiseled sandstone at {place:home}",
+      "then": "walk_9"
+    },
+    "walk_9": {
+      "do": "build",
+      "at": "home",
+      "blocks": "minecraft:lantern",
+      "count": 1,
+      "goal": "Place 1 x lantern at {place:home}",
+      "then": "walk_10"
+    },
+    "walk_10": {"do": "build", "at": "home", "blocks": "minecraft:sand", "count": 1, "goal": "Place 1 x sand at {place:home}", "then": "walk_11"},
+    "walk_11": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "offer"},
+    "offer": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["I wrote my name and both dates. The days from here on are my own. Is there a place beside you for a man with a spade?"],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Join me.", "i_say": "We'll take the road together.", "then": "end:joined"},
+        {"say": "Go in peace.", "i_say": "You owe me nothing. Choose your own road.", "then": "end:free"}
+      ]
+    }
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "dust": {"text": "I buried the grave keeper with the people he tended.", "reward": {"coins": 24, "hearts": 5, "reputation": 4}},
+    "joined": {
+      "text": "We finally marked the final resting place. {stranger} joined me.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "joins": "stranger",
+      "marks": ["his_own_spade_joined"],
+      "karma": {"light": 3},
+      "town": ["The grave keeper came by with flowers for his own stone."]
+    },
+    "free": {
+      "text": "We finally marked the final resting place. We parted as friends.",
+      "reward": {"coins": 36, "hearts": 5, "reputation": 4},
+      "marks": ["his_own_spade_free"],
+      "karma": {"light": 3}
+    },
+    "lost": {"text": "I lost the person in my care on the road.", "failed": true}
+  }
+}

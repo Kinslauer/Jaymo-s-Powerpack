@@ -1,0 +1,139 @@
+{
+  "title": "Bitter in the Cup",
+  "start": {"by": "giver", "weight": 1, "jobs": ["cleric", "farmer"]},
+  "cast": {
+    "stranger": {
+      "body": "fighter",
+      "name": "Hestra Fenwicke",
+      "at": "site",
+      "late": true,
+      "female": true,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:stick"
+    },
+    "master": {
+      "body": "fighter",
+      "name": "Chann Fallow",
+      "at": "far",
+      "late": true,
+      "female": false,
+      "heritage": "illager",
+      "health": 48,
+      "damage": 6,
+      "armor": 5,
+      "hand": "minecraft:iron_sword"
+    }
+  },
+  "places": {
+    "site": {"at": "hut", "name": "the reed beds", "dist": [65, 115]},
+    "far": {"at": "wild", "name": "the meeting oak", "dist": [145, 230]}
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["They blame the woman in the reed beds for the fever. Yet nobody who took her bitter tea got sick."],
+      "goal": "Speak to {giver}",
+      "replies": [
+        {
+          "say": "Question the healer.",
+          "i_say": "I'll question the healer.",
+          "then": "start",
+          "journal": "They blame the woman in the reed beds for the fever. Yet nobody who took her bitter tea got sick."
+        },
+        {"say": "Decline", "i_say": "I'm going to pass this time.", "then": "end:refused"}
+      ]
+    },
+    "start": {
+      "do": "talk",
+      "who": "stranger",
+      "say": ["Look under the lids of the well jars. Blue dust. Bring me sugar and the red caps from the wood and I can buy us a night."],
+      "goal": "Speak to {stranger}",
+      "replies": [
+        {"say": "Listen.", "i_say": "Put your weapon down. I'll hear you out.", "then": "tea"},
+        {"say": "Attack.", "i_say": "You've had your chance. Draw!", "then": "hunt"}
+      ]
+    },
+    "hunt": {
+      "do": "foe",
+      "who": "stranger",
+      "taunt": "You brought your own fever here.",
+      "goal": "Defeat {stranger}",
+      "slain": "fever",
+      "spared": "tea",
+      "stay": true,
+      "plea": "Enough! Let me finish what I was saying.",
+      "mercy": "All right. Tell me.",
+      "thanks": "Give me a moment to catch my breath."
+    },
+    "fever": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "fever_2"},
+    "fever_2": {
+      "do": "talk",
+      "who": "giver",
+      "say": ["The fever came back. Nobody here knows what she put in that pot."],
+      "goal": "Speak to {giver}",
+      "then": "end:hunter"
+    },
+    "tea": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:sugar",
+      "count": 3,
+      "goal": "Bring 3 x sugar to {stranger}",
+      "say": "That's the lot. Thank you.",
+      "then": "tea_2"
+    },
+    "tea_2": {
+      "do": "bring",
+      "who": "stranger",
+      "item": "minecraft:red_mushroom",
+      "count": 2,
+      "goal": "Bring 2 x red mushroom to {stranger}",
+      "say": "That's the lot. Thank you.",
+      "then": "tea_3"
+    },
+    "tea_3": {"do": "wait", "days": [1, 1], "wake": "none", "goal": "Let a day pass", "then": "tea_4"},
+    "tea_4": {
+      "do": "pack",
+      "at": "site",
+      "foes": "minecraft:zombie",
+      "count": 3,
+      "stars": 1,
+      "goal": "Defeat the zombie band at {place:site}",
+      "then": "tea_5"
+    },
+    "tea_5": {
+      "do": "search",
+      "at": "far",
+      "goal": "Find a stained lid at {place:far}",
+      "clues": [
+        {
+          "name": "A stained lid",
+          "lore": ["The blue dust matches the wax on the letters of the conjurer."],
+          "item": "minecraft:paper",
+          "journal": "The blue dust matches the wax on the letters of the conjurer."
+        }
+      ],
+      "then": "tea_6"
+    },
+    "tea_6": {
+      "do": "pack",
+      "at": "far",
+      "foes": "minecraft:evoker",
+      "count": 1,
+      "stars": 1,
+      "goal": "Defeat the evoker band at {place:far}",
+      "then": "tea_7"
+    },
+    "tea_7": {"do": "foe", "who": "master", "taunt": "Every cure needs a good market.", "goal": "Defeat {master}", "slain": "end:cure"}
+  },
+  "endings": {
+    "refused": {"text": "I left the matter with {giver}."},
+    "hunter": {"text": "I killed the healer and left the source of the illness untouched.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}},
+    "cure": {"text": "Hestra had the well scrubbed. The poison buyers fled.", "reward": {"coins": 22, "hearts": 5, "reputation": 4}}
+  }
+}
