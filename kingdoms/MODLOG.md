@@ -31628,3 +31628,17 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - `WoodWalk`: what was there is kept in the chunk and put back on the same schedule for the floor as for the opening, so a restart mends both.
   Cost: as Wood Walk's, plus one look for shots a tick round a walker.
 - Game tests: what it opens, and which drops it bridges. Not played.
+
+## 0.26.57 (2026-12-27): solmeri flight and burnt clothes - no more hitches, and a tailor who mends (#4311)
+
+- Fast Solmeri flight no longer holds the whole server up while land ahead is being made: it only looks at, and smashes through,
+  land that's already there (`SolmeriFlight`).
+- **A tailor mends clothes burnt by speed**, MCA outfits, costumes and armour: Mend My Costume is now Mend My Clothes, dearer the
+  worse they are (`TailorCostumes`). Picking a new outfit with Change Clothes gets rid of the burnt one (`Tailors`).
+- Built, game tests pass; not played.
+
+## 0.26.58 (2026-12-27): the wroth stacked - kingdoms' heights there (#4312)
+
+- Kingdoms finds the ground, the sea and the realms by height in the Wroth as it does in the Overworld, now that it's stacked
+  too (`Stacked`).
+- Built; not played.

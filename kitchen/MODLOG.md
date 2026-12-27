@@ -5571,3 +5571,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 - **Whatever is left is laid to rest.** A body that has gone nowhere for 5 seconds is slowed and put to sleep until something moves
   it, which also spares the server from stepping it.
 - Checked in the ragdoll simulator (`tools/ragdoll_sim`, a new check drops 810 bodies) and game tests; not played.
+
+## 0.10.32 (2026-12-27): the pale moon closer to home (#4311)
+
+- Kitchen's copy of the sky (`Solar`) keeps the moon's new distance from home in step with Powers; tides are unchanged.
+- Built; not played.
