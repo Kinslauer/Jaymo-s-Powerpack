@@ -387,7 +387,7 @@ final class Frontierfolk {
 				continue;
 			}
 			Villager keeper = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(7.0),
-					v -> v.isAlive() && !v.isSleeping() && isMerchantVillager(v) && !Trespass.belongs(player, v)
+					v -> v.isAlive() && !v.isSleeping() && isMerchantVillager(v) && !Storefronts.late(v) && !Trespass.belongs(player, v)
 						&& !level.canSeeSky(v.blockPosition().above()))
 				.stream().min(Comparator.comparingDouble(v -> v.distanceToSqr(player))).orElse(null);
 			if (keeper == null) {

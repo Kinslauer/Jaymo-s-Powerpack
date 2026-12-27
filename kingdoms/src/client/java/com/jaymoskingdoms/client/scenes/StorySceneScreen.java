@@ -174,16 +174,16 @@ public final class StorySceneScreen extends Screen {
 			for (int i = 0; i < b.replies().size(); i++) {
 				int index = i;
 				Component text = b.replies().get(i);
-				addRenderableWidget(FlatButton.builder(text, button -> reply(index, text)).bounds(x, y, REPLY_W, Ui.BUTTON_H).build().accent(0xFF000000 | b.color()));
+				addRenderableWidget(FlatButton.builder(text, button -> reply(index, text)).bounds(x, y, REPLY_W, Ui.BUTTON_H).build().accent(tint(text, 0xFF000000 | b.color())));
 				y += Ui.BUTTON_H + 3;
 			}
 		}
 		if (b.kind() == Shot.ASK && this.answersUp) {
 			int cx = this.width / 2, y = this.height / 2 + 14;
 			addRenderableWidget(FlatButton.builder(Component.translatable("story.jaymoskingdoms.scene.yes"), button -> ask(StoryScenes.YES))
-				.bounds(cx - 74, y, 70, Ui.BUTTON_H).build().accent(Ui.GOOD));
+				.bounds(cx - 74, y, 70, Ui.BUTTON_H).build().accent(tint(answer(b, StoryScenes.YES), Ui.DIM)));
 			addRenderableWidget(FlatButton.builder(Component.translatable("story.jaymoskingdoms.scene.no"), button -> ask(StoryScenes.NO))
-				.bounds(cx + 4, y, 70, Ui.BUTTON_H).build().accent(Ui.BAD));
+				.bounds(cx + 4, y, 70, Ui.BUTTON_H).build().accent(tint(answer(b, StoryScenes.NO), Ui.DIM)));
 		}
 		if ((b.kind() == Shot.ASK || b.kind() == Shot.RITE) && VoiceEars.possible()) {
 			Component mic = Component.translatable(VoiceEars.enabled() ? "story.jaymoskingdoms.scene.mic_on" : "story.jaymoskingdoms.scene.mic_off");
@@ -193,6 +193,40 @@ public final class StorySceneScreen extends Screen {
 				listen();
 				rebuild();
 			}).bounds(this.width - MARGIN - w, Math.max(bar, (int)(this.height * StorySceneClient.BAR_SHARE)) + 6, w, Ui.BUTTON_H).build());
+		}
+	}
+
+	/** A question's yes or no, as it was sent: tinted where it weighs. */
+	private static Component answer(Shot b, int which) {
+		return which < b.replies().size() ? b.replies().get(which) : Component.empty();
+	}
+
+	/** The colour of an answer that weighs ({@link com.jaymoskingdoms.Weighs}), else {@code plain}. */
+	private static int tint(Component answer, int plain) {
+		int way = com.jaymoskingdoms.Weighs.of(answer);
+		return way == 0 ? plain : 0xFF000000 | (way > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
+	}
+
+	/** (Andy's pick, 2026-12-27) Over the answer pointed at, if it weighs: which way, and that it follows you. */
+	private void warn(GuiGraphicsExtractor g, Shot b, int mouseX, int mouseY) {
+		if (this.mine != null || !this.answersUp || b.kind() != Shot.ASK && b.kind() != Shot.REPLIES) {
+			return;
+		}
+		int i = 0;
+		for (net.minecraft.client.gui.components.events.GuiEventListener w : children()) {
+			if (i >= b.replies().size() || !(w instanceof FlatButton button)) {
+				return;
+			}
+			Component answer = b.replies().get(i++);
+			if (com.jaymoskingdoms.Weighs.of(answer) != 0 && button.isMouseOver(mouseX, mouseY)) {
+				Component line = Component.translatable(com.jaymoskingdoms.Weighs.of(answer) > 0 ? "karma.jaymoskingdoms.warn.kind" : "karma.jaymoskingdoms.warn.cruel");
+				int wide = this.font.width(line), x = b.kind() == Shot.ASK ? this.width / 2 - wide / 2 : button.getX();
+				int y = b.kind() == Shot.ASK ? button.getY() + Ui.BUTTON_H + 6 : ((FlatButton)children().getFirst()).getY() - 14;
+				g.fill(x - 4, y - 3, x + wide + 4, y + 10, 0x90000000);
+				g.fill(x - 4, y + 10, x + wide + 4, y + 11, tint(answer, 0));
+				g.text(this.font, line, x, y, Ui.mix(tint(answer, 0), 0xFFFFFFFF, 0.25F));
+				return;
+			}
 		}
 	}
 
@@ -400,6 +434,7 @@ public final class StorySceneScreen extends Screen {
 			if (b.kind() == Shot.ASK || b.kind() == Shot.RITE) {
 				micNote(g, bar);
 			}
+			warn(g, b, mouseX, mouseY);
 			Component hint = Component.translatable("story.jaymoskingdoms.scene.leave");
 			g.text(this.font, hint, this.width - this.font.width(hint) - 8, this.height - bar / 2 - 4, 0xFF777777);
 		}

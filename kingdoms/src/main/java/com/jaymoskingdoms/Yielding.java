@@ -106,6 +106,7 @@ public final class Yielding {
 			KNELT.clear();
 			BEGGING.clear();
 			ROLLED.clear();
+			STAGED.clear();
 		});
 	}
 
@@ -261,6 +262,7 @@ public final class Yielding {
 		if (level.getRandom().nextFloat() >= chance) {
 			return;
 		}
+		STAGED.remove(mob.getUUID());
 		BEGGING.put(mob, new Begging(player.getUUID(), level.getGameTime() + KNEELS));
 		Retaliation.letGo(player, level, mob);
 		mob.setTarget(null);
@@ -276,6 +278,40 @@ public final class Yielding {
 		return Temperaments.humanoid(mob) && !mob.isBaby() && !refuses(mob) && !Downed.isGuard(mob) && !Captives.bound(mob)
 			&& !TrainingPartners.training(mob, player) && !TrainingPartners.busy(mob.getUUID()) && !GuardDrills.busy(mob.getUUID())
 			&& !Duels.busy(mob.getUUID()) && !ValorFolk.sparring(mob, player) && !TaleCast.yielded(mob) && !mob.hasAttached(TaleCast.CAST);
+	}
+
+	/** The kneeling whose moment has been staged for whoever beat them ({@link #stage}). */
+	private static final Set<UUID> STAGED = new HashSet<>();
+	/** How long they kneel before the talk opens on them (ticks), and nobody else after you this near while it does. */
+	private static final int STAGE_AFTER = 24;
+	private static final double STAGE_CLEAR = 16.0;
+
+	/**
+	 * (Andy's pick, 2026-12-27: sparing and finishing staged, in place of the quick wheel) The camera comes in on the one who
+	 * yielded and they ask it of you: let them go, turn out their pockets, or finish it. Only once nobody else is fighting
+	 * you; walk off, or shut it, and they kneel on till the time runs out, the hails as they were.
+	 */
+	private static void stage(ServerLevel level, ServerPlayer player, Mob mob, Begging b) {
+		if (level.getGameTime() < b.until() - KNEELS + STAGE_AFTER || STAGED.contains(mob.getUUID()) || player.distanceTo(mob) > Menus.REACH
+			|| Menus.asking(player) || StoryScenes.playing(player) || Downed.isDowned(player)
+			|| !level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(STAGE_CLEAR), m -> m != mob && m.isAlive() && m.getTarget() == player).isEmpty()) {
+			return;
+		}
+		STAGED.add(mob.getUUID());
+		Menus.askNow(player, mob, Component.translatable("yield.jaymoskingdoms.stage.ask." + level.getRandom().nextInt(LINES)), List.of(), List.of(
+			Menus.Choice.of(Weighs.kind(Component.translatable("yield.jaymoskingdoms.stage.spare")), p -> hailed(level, p, mob, Hails.Act.YIELD_SPARE)),
+			Menus.Choice.of(Component.translatable("yield.jaymoskingdoms.stage.rob"), p -> hailed(level, p, mob, Hails.Act.YIELD_ROB)),
+			Menus.Choice.of(Weighs.cruel(Component.translatable("yield.jaymoskingdoms.stage.finish")), p -> finish(level, p, mob))));
+	}
+
+	/** The end of one who had yielded, by {@code player}'s own hand. */
+	private static void finish(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (!begs(player, mob) || !mob.isAlive()) {
+			return;
+		}
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		mob.setInvulnerableTime(0);
+		mob.hurtServer(level, level.damageSources().playerAttack(player), mob.getMaxHealth() * 20.0F);
 	}
 
 	/** One who yielded, kneeling: held there till spared (by you, the time running out, or your going). */
@@ -304,6 +340,7 @@ public final class Yielding {
 			mob.setPose(Pose.CROUCHING);
 		}
 		mob.getLookControl().setLookAt(player);
+		stage(level, player, mob, b);
 	}
 
 	private static void getUp(Mob mob) {

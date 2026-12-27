@@ -71,6 +71,8 @@ final class Buildings {
 			realm(type, "infirmary", JobHalls::infirmary, 1, 12);
 			// the herbalist's stall: where a town's herbalist keeps their table ({@link Herbalists})
 			hall(type, "herbalist_stall", JobHalls::herbalistStall, 1, 14);
+			// (Andy's Storefront picks) the town's shopping street, a shop at a time ({@link StoreKind#mayBuild} says which)
+			storefronts(type);
 			// a full fenced livestock yard upgrading the starter pen ({@link CivicHalls})
 			realm(type, CivicHalls.RANCH, JobHalls::ranch, 1, 16);
 			// village schoolhouse for children and a town teacher, distinct from Weapon Forms' training_hall ({@link CivicHalls})
@@ -167,6 +169,7 @@ final class Buildings {
 		hall(FactionType.VILLAGE, "butcher", JobHalls::butcher, 1, 6);
 		realm(FactionType.VILLAGE, "infirmary", JobHalls::infirmary, 1, 8);
 		hall(FactionType.VILLAGE, "herbalist_stall", JobHalls::herbalistStall, 1, 10);
+		storefronts(FactionType.VILLAGE);
 		realm(FactionType.VILLAGE, CivicHalls.RANCH, JobHalls::ranch, 1, 10);
 		realm(FactionType.VILLAGE, CivicHalls.SCHOOLHOUSE, JobHalls::schoolhouse, 1, 12);
 		hall(FactionType.VILLAGE, "hunting_lodge", JobHalls::huntingLodge, 1, 14);
@@ -229,6 +232,13 @@ final class Buildings {
 			Blueprint modular = Modules.draw(level, faction, variant, id);
 			return modular != null ? modular : CtovHalls.draw(level, faction, variant, id, design);
 		}), max, minSize));
+	}
+
+	/** The eight storefronts ({@link Storefronts}), one of each at most. */
+	private static void storefronts(FactionType type) {
+		for (StoreKind kind : StoreKind.values()) {
+			realm(type, kind.id, k -> Storefronts.design(kind, k), 1, 8);
+		}
 	}
 
 	/** A piece of the town's defences: one look for the whole settlement (so they join up), its own details. */

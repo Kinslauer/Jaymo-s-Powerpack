@@ -18,7 +18,9 @@
       "ask": {
         "question": "story.jaymoskingdoms.moment_raider.question",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "yes_weighs": "kind",
+        "no_weighs": "cruel"
       }
     },
     "yes": {

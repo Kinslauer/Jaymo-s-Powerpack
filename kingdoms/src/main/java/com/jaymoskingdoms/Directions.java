@@ -105,6 +105,10 @@ public final class Directions {
 		SMITH("smith", VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH, VillagerProfession.TOOLSMITH),
 		TAILOR("tailor", VillagerProfession.SHEPHERD),
 		TAVERN("tavern"),
+		/** (Andy, 2026-12-27: "you can also still ask npcs the way, and they'll tell you if so inclined") the storefronts, by their kind */
+		GENERAL("general"), BAKERY("bakery"), APOTHECARY("apothecary"), ARMS("arms"), PAWN("pawn"), BOOKS("books"), JEWELS("jewels"),
+		/** the great travelling shop, while it camps outside the town ({@link CaravanHall}) */
+		HALL("hall"),
 		STABLES("stables"),
 		RULER("ruler"),
 		/** (0.7.498) a money changer, and someone who still takes emeralds ({@link MoneyTalk}) */
@@ -117,6 +121,21 @@ public final class Directions {
 		SPRING("spring"),
 		/** (Andy 2026-12-18, h1) their own home ({@link HomeWay}) */
 		HOME(HomeWay.KEY);
+
+		/** The storefront this is, or null. */
+		@Nullable StoreKind store() {
+			return switch (this) {
+				case GENERAL -> StoreKind.GENERAL;
+				case BAKERY -> StoreKind.BAKER;
+				case APOTHECARY -> StoreKind.APOTHECARY;
+				case ARMS -> StoreKind.ARMS;
+				case PAWN -> StoreKind.PAWN;
+				case BOOKS -> StoreKind.BOOKS;
+				case JEWELS -> StoreKind.JEWELS;
+				case TAILOR -> StoreKind.TAILOR;
+				default -> null;
+			};
+		}
 
 		final String key;
 		final List<ResourceKey<VillagerProfession>> jobs;
@@ -376,6 +395,22 @@ public final class Directions {
 	static @Nullable Found find(ServerLevel level, Villager v, Place place) {
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.around(server, level, v.blockPosition(), FIND_RANGE);
+		StoreKind store = place.store();
+		if (store != null) {
+			Works.Built b = f == null ? null : CivicHalls.nearestBuilt(server, f, store.id, v.blockPosition());
+			if (b != null && middle(b).distSqr(v.blockPosition()) <= FIND_RANGE * FIND_RANGE * 4) {
+				// (to its front, where the hatch is)
+				return new Found(Storefronts.front(b).out(), null, Component.translatable("directions.jaymoskingdoms.the." + place.key));
+			}
+			// (none of their own: the caravan hall's, if it's camped outside)
+			CaravanHall.Visit hall = f == null || !CaravanHall.deals(store) ? null : CaravanHall.at(level, f);
+			if (hall != null) {
+				return new Found(hall.door(), null, Component.translatable("directions.jaymoskingdoms.the.hall"));
+			}
+			if (place != Place.TAILOR) {
+				return null;
+			}
+		}
 		switch (place) {
 			case TAVERN, STABLES -> {
 				if (f == null) {
@@ -386,6 +421,10 @@ public final class Directions {
 					.min(Comparator.comparingDouble(x -> middle(x).distSqr(v.blockPosition()))).orElse(null);
 				return b == null || middle(b).distSqr(v.blockPosition()) > FIND_RANGE * FIND_RANGE * 4 ? null
 					: new Found(middle(b), null, Component.translatable("directions.jaymoskingdoms.the." + place.key));
+			}
+			case HALL -> {
+				CaravanHall.Visit hall = f == null ? null : CaravanHall.at(level, f);
+				return hall == null ? null : new Found(hall.door(), null, Component.translatable("directions.jaymoskingdoms.the.hall"));
 			}
 			case RULER -> {
 				if (f == null || f.leader().isEmpty()) {

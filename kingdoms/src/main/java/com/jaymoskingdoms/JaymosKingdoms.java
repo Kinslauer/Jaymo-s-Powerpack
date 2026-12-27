@@ -574,6 +574,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hostages.register();
 		PowerTouch.register();
 		Moments.register();
+		Crossroads.register();
 		TwoStrangers.register();
 		// (spirit-stands f6) keepers met on the road
 		RoadKeepers.register();
@@ -698,6 +699,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();
+		ShopWindow.register();
+		Storefronts.register();
+		CityStalls.register();
+		CaravanHall.register();
+		NameCards.register();
 		HomeTraps.register();
 		// 0.7.126: crooks among the villagers (theft, muggings, arson, pickpockets, scams) and their attachments
 		LOGGER.debug("crook attachments: {} {} {}", Crooks.CROOK, Crooks.NOTORIETY, Crooks.HOME);
@@ -1514,6 +1520,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PatronBooks.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
+		DeedWords.register();
 		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
 		KarmaMarks.register();
 		Purity.register();

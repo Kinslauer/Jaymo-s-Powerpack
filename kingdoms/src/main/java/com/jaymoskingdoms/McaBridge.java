@@ -860,6 +860,10 @@ final class McaBridge {
 		ResourceKey<VillagerProfession> sculptor = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SCULPTOR).orElseThrow();
 		ProfessionsMCA.IS_IMPORTANT.add(sculptor);
 		ProfessionsMCA.CAN_NOT_TRADE.add(sculptor);
+		// and the keepers of its storefronts (StoreStock sets their shelves)
+		for (StoreKind store : StoreKind.values()) {
+			ProfessionsMCA.IS_IMPORTANT.add(Storefronts.trade(store));
+		}
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {

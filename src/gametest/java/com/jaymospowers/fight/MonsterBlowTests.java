@@ -27,6 +27,11 @@ public final class MonsterBlowTests {
 		Mob foe = helper.spawn(type, new Vec3(4.5, 1, z), EntitySpawnReason.MOB_SUMMONED);
 		foe.setNoAi(true);
 		foe.setBaby(false);
+		// (now and then one is spawned riding something, and nothing leaps from a saddle)
+		if (foe.getVehicle() instanceof net.minecraft.world.entity.Entity mount) {
+			foe.stopRiding();
+			mount.discard();
+		}
 		foe.tickCount = 100;
 		stand(helper, foe, new Vec3(4.5, 1, z), 0, ItemStack.EMPTY);
 		return foe;
