@@ -55,7 +55,7 @@ public final class FarLand {
 	/** chunks being read at once */
 	static final int AT_ONCE = 4;
 	/** an average tick this long (ms) is a busy server; 50 is the most that keeps up */
-	static final double BUSY_MS = 35;
+	static final double BUSY_MS = 45;
 	/** how often (ticks) players are looked at for land still to come */
 	static final int LOOK_EVERY = 20;
 	/** rings at the edge of a player's view that aren't waited for: the outer one fills last as a matter of course */
