@@ -1,5 +1,11 @@
-T=1500 X="-Dfp.min=0 -Dfp.fix=true" fly v5 "v5a,2.4,600,3000,0,1;v5b,1.0,600,3000,3000,1" 5 5 "-Dfp.settle=3000"
-T=1500 X="-Dfp.min=0 -Dfp.fix=true" fly v12 "v12a,2.4,600,3000,6000,1;v12b,1.0,600,3000,9000,1" 12 8 "-Dfp.settle=6000"
-crash; du -sh world
-for l in v5-v5a v5-v5b v12-v12a v12-v12b; do rep "$l-server.txt" 1 waits; done
-rep "v12-v12a-server.txt" 1.5; rep "v5-v5a-server.txt" 1.5
+pre() { rm -rf world; T=${3:-420} X="$2" fly $1 "gen,0,3600,0,0,1" 8 5 "-Dfp.commands=chunky world minecraft:overworld;chunky shape square;chunky center 0 0;chunky radius 800;chunky quiet 15;chunky start"
+grep -a -E "Preparing|Done \(|spawn|Task running" run-$1.log | cut -c1-200 | awk 'NR<14 || NR%3==0' | tail -22; grep -a -E "Task running" run-$1.log | tail -1; free -m | head -2; }
+pre plain "" 600
+curl -fsSL --retry 5 -o mods/dh.jar https://api.modrinth.com/maven/maven/modrinth/distanthorizons/TGgEbP9A/distanthorizons-TGgEbP9A.jar; ls -la mods/dh.jar
+mkdir -p config; printf '[common.worldGenerator]\nenableDistantGeneration = false\n' > config/DistantHorizons.toml
+pre dhsend "" 600
+grep -a -i "distant\|horizons\|dh-" run-dhsend.log | cut -c1-220 | sort | uniq -c | sort -rn | head -40
+grep -v '^\s*#' config/DistantHorizons.toml | grep -v '^\s*$' | cut -c1-160 | head -190
+find world -iname "*distant*" -exec ls -la {} \;
+rep "dhsend-gen-workers.txt" 1 flat 30; rep "dhsend-gen-server.txt" 2
+crash
