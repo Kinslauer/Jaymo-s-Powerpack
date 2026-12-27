@@ -48,7 +48,7 @@ public interface FistArt {
 
 	/**
 	 * The blows {@code player} may set in their bare hands' string at the Within rack: the three punches, the kicks if they've learnt
-	 * Branching, and what their powers' arts throw. {@link Style#FIST}'s places, a punch by its main hand's.
+	 * Branching, a Solmeri's own, and what their powers' arts throw. {@link Style#FIST}'s places, a punch by its main hand's.
 	 */
 	static List<Integer> offers(ServerPlayer player) {
 		java.util.LinkedHashSet<Integer> all = new java.util.LinkedHashSet<>();
@@ -59,6 +59,9 @@ public interface FistArt {
 			for (int kick : new int[] {Fists.ROUNDHOUSE, Fists.REAR_ROUNDHOUSE, Fists.FRONT_KICK, Fists.SIDE_KICK, Fists.BACK_KICK, Fists.FLYING_SIDE_KICK, Fists.TORNADO_KICK}) {
 				all.add(kick);
 			}
+		}
+		for (int stroke : KinStrings.strokes(player)) {
+			all.add(stroke);
 		}
 		for (FistArt art : ARTS) {
 			for (int stroke : art.strokes(player)) {

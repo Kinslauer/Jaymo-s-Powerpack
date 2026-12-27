@@ -159,11 +159,14 @@ public final class Wield {
 			return;
 		}
 		Style style = Style.of(mob.getMainHandItem());
-		boolean half = (mob.getUUID().getLeastSignificantBits() & 1L) == 0L;
+		boolean half = testHalf != null ? testHalf : (mob.getUUID().getLeastSignificantBits() & 1L) == 0L;
 		now(mob, style == null || School.arm(mob) != null ? OWN
 			: step >= Fencer.TRAINED && half && canTwoHand(mob) ? TWO
 			: step >= Fencer.MASTER && style.grip.both() && (half || !mob.getOffhandItem().isEmpty()) && KingdomsCompat.canOneHand(mob, mob.getMainHandItem()) ? ONE : OWN);
 	}
+
+	/** (Tests) whether an NPC is of the half that takes the other grip. */
+	static @Nullable Boolean testHalf;
 
 	private static void now(LivingEntity body, int now) {
 		if (body.getAttachedOrElse(NOW, OWN) != now) {

@@ -50,5 +50,8 @@
   "screen.jaymospowers.string.blow.elbow": "Elbow",
   "screen.jaymospowers.string.blow.palm": "Palm",
   "screen.jaymospowers.string.blow.double_palm": "Double palm",
+  "screen.jaymospowers.string.blow.lead_elbow": "Lead elbow",
+  "screen.jaymospowers.string.blow.rear_elbow": "Rear elbow",
+  "screen.jaymospowers.string.blow.backfist": "Backfist",
   "screen.jaymospowers.string.blow.dragon_fist": "Dragon fist"
 }

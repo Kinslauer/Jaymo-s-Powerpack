@@ -173,6 +173,47 @@ public final class StanceTests {
 		helper.succeed();
 	}
 
+	/** A Solmeri's rush is held as one blow, and gives way to a blow picked for the last place. */
+	@GameTest
+	public void aHeldRushGathersAsOne(GameTestHelper helper) {
+		floor(helper);
+		KinStrings.testReach = KinStrings.ARM;
+		try {
+			ServerPlayer player = with(helper, ItemStack.EMPTY, ItemStack.EMPTY);
+			check(helper, FistArt.offers(player).contains(Fists.BACKFIST) && FistArt.offers(player).contains(Fists.AXE_KICK), "the gold's blows are offered");
+			check(helper, KinStrings.rush(player, Strings.FINISH, Strings.S) == KinStrings.RUSH, "a rush");
+			Swing.press(player, Strings.S);
+			Swing swing = Swing.of(player);
+			for (int t = 0; t < 60 && swing.rush == 0; t++) {
+				if (!swing.queued) {
+					Swing.press(player, Strings.S);
+				}
+				run(helper, 1, player);
+			}
+			check(helper, swing.rush == KinStrings.RUSH, "it begins: %s", swing.rush);
+			Hold.press(player);
+			run(helper, 30, player);
+			check(helper, swing.holding && swing.rush == KinStrings.RUSH, "it waits on the first punch: %s", swing.rush);
+			Hold.release(player);
+			run(helper, 1, player);
+			for (int left = KinStrings.RUSH; left >= 1; left--) {
+				for (int t = 0; t < 20 && swing.rush > left; t++) {
+					run(helper, 1, player);
+				}
+				check(helper, swing.rush == left && swing.charge >= 1.0F && !swing.holding, "punch %s has it all: %s", left, swing.charge);
+			}
+			done(helper, player);
+			List<Integer> picks = row(-1, -1);
+			picks.set(Strings.place(4, Strings.NONE), Fists.punch(Fists.HOOK, true).index());
+			Strings.save(player, Style.FIST, picks);
+			check(helper, KinStrings.rush(player, Strings.FINISH, Strings.S) == 0, "a picked last blow is thrown in its place");
+			done(helper, player);
+		} finally {
+			KinStrings.testReach = -1;
+		}
+		helper.succeed();
+	}
+
 	/** The shadow in the Within boxes with whoever set a bare-handed string, and throws it. */
 	@GameTest
 	public void theShadowBoxesToo(GameTestHelper helper) {

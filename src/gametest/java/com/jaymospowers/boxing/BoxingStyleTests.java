@@ -1,5 +1,6 @@
 package com.jaymospowers.boxing;
 
+import com.jaymospowers.core.Rested;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -63,8 +64,13 @@ public final class BoxingStyleTests {
 		ServerPlayer player = someone(helper);
 		Boxing.learn(player, Boxing.Style.LONG_GUARD);
 		BoxingTraining.trained(player, BoxingTraining.XP_PER_LEVEL);
+		check(helper, Boxing.level(player, Boxing.Style.LONG_GUARD) == 1, "practice waits for the night");
+		Rested.slept(player, 1.0F);
 		check(helper, Boxing.level(player, Boxing.Style.LONG_GUARD) == 2, "a level's points are a level");
-		BoxingTraining.trained(player, 900);
+		for (int night = 0; night < 4; night++) {
+			BoxingTraining.trained(player, 900);
+			Rested.slept(player, 1.0F);
+		}
 		check(helper, Boxing.level(player, Boxing.Style.LONG_GUARD) == 3, "held at 3 for the teacher's task: %s", Boxing.level(player, Boxing.Style.LONG_GUARD));
 		check(helper, "task_0".equals(BoxingTraining.lesson(player, "long_guard")) && BoxingTraining.lessonCount(player) == 5, "five armoured zombies");
 		for (int i = 0; i < 5; i++) {

@@ -1,6 +1,7 @@
 package com.jaymospowers.boxing;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Rested;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -71,7 +72,16 @@ public final class BoxingTraining {
 	private BoxingTraining() {
 	}
 
+	/** Punches landed and drills done wait for the night's sleep ({@link Rested}), a level's worth in each style a day at the most. */
+	private static final String WAITS = "boxing";
+
 	static void init() {
+		Rested.kind(WAITS, XP_PER_LEVEL, true, (player, due) -> {
+			Boxing.Style style = Boxing.Style.byId(due.getKey());
+			if (style != null) {
+				gain(player, style, Math.round(due.getValue()));
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (com.jaymospowers.fight.FightModules.BOXING) {
 				server.getPlayerList().getPlayers().forEach(Boxing::breath);
@@ -163,14 +173,19 @@ public final class BoxingTraining {
 
 	// ---- levels ------------------------------------------------------------------------------------------------------
 
-	/** Gives {@code player} points in the style they box in, and the levels they come to (never past a task not done). */
-	private static void gain(ServerPlayer player, int points) {
+	/** {@code points} of practice in the style {@code player} boxes in, theirs once they've slept. */
+	private static void practised(ServerPlayer player, int points) {
 		Boxing.Style style = Boxing.style(player);
-		if (style == null || points <= 0) {
-			return;
+		if (style != null && points > 0 && Boxing.level(player, style) > 0 && Boxing.level(player, style) < Boxing.MAX_LEVEL
+			&& xp(player, style) < ceiling(player, style) * XP_PER_LEVEL) {
+			Rested.bank(player, WAITS + "/" + style.id, points);
 		}
+	}
+
+	/** Gives {@code player} points in {@code style}, and the levels they come to (never past a task not done). */
+	private static void gain(ServerPlayer player, Boxing.Style style, int points) {
 		int level = Boxing.level(player, style);
-		if (level <= 0 || level >= Boxing.MAX_LEVEL) {
+		if (points <= 0 || level <= 0 || level >= Boxing.MAX_LEVEL) {
 			return;
 		}
 		int ceiling = ceiling(player, style);
@@ -196,7 +211,7 @@ public final class BoxingTraining {
 		Map<Integer, Long> by = HIT_BY.get(boxer.getUUID());
 		Long hit = by == null ? null : by.get(target.getId());
 		if (hit != null && now - hit <= RECENT_TICKS) {
-			gain(boxer, 1);
+			practised(boxer, 1);
 		}
 	}
 
@@ -205,7 +220,7 @@ public final class BoxingTraining {
 		Boxing.Style style = Boxing.style(player);
 		// (a drill done with fists, gear or bare: Andy, 2026-12-09)
 		if (style != null && Boxing.level(player, style) > 0 && Boxing.bareOrGear(player)) {
-			gain(player, points);
+			practised(player, points);
 		}
 	}
 

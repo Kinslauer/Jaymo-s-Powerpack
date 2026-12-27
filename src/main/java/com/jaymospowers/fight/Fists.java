@@ -43,7 +43,8 @@ public final class Fists {
 	/** How many of {@link Style#FIST}'s strokes are those punches; then come the kicks and a power's strokes, by their place. */
 	static final int PUNCHES = 6;
 	public static final int ROUNDHOUSE = 6, REAR_ROUNDHOUSE = 7, BACK_KICK = 8, TORNADO_KICK = 9, FRONT_KICK = 10, SIDE_KICK = 11, AXE_KICK = 12, HOOK_KICK = 13,
-		FLYING_SIDE_KICK = 14, KNEE = 15, LEG_SWEEP = 16, CRESCENT_KICK = 17, FLYING_DOUBLE_KICK = 18, ELBOW = 19, PALM = 20, DOUBLE_PALM = 21, DRAGON_FIST = 22;
+		FLYING_SIDE_KICK = 14, KNEE = 15, LEG_SWEEP = 16, CRESCENT_KICK = 17, FLYING_DOUBLE_KICK = 18, ELBOW = 19, PALM = 20, DOUBLE_PALM = 21, DRAGON_FIST = 22,
+		LEAD_ELBOW = 23, REAR_ELBOW = 24, BACKFIST = 25;
 	/**
 	 * Andy's Branching picks (2026-12-17): a kick hits harder and reaches half a block further than a punch ({@link #KICK_PAST}
 	 * is what the leg doesn't make up of that), goes slower, and a blow taken mid-kick wears the kicker's posture double. Boots of
@@ -80,12 +81,14 @@ public final class Fists {
 		return !kick(style, move) ? 0.0F : move.index() == KNEE ? KNEE_PAST : KICK_PAST;
 	}
 
-	/** Lays {@code rig}'s edge on what {@code move} strikes with: a fist, a foot or a knee. */
+	/** Lays {@code rig}'s edge on what {@code move} strikes with: a fist, an elbow, a foot or a knee. */
 	public static void strikeWith(com.jaymospowers.fight.anim.BodyRig rig, Move move) {
 		if (move.index() == KNEE) {
 			rig.kneeWith(move.off());
 		} else if (kick(move)) {
 			rig.kickWith(move.off());
+		} else if (KinStrings.elbow(move)) {
+			rig.elbowWith(move.off());
 		} else {
 			rig.strikeWith(move.off());
 		}
@@ -93,7 +96,7 @@ public final class Fists {
 
 	/** How many times a punch's ticks {@code body}'s {@code move} takes. */
 	static float slowness(LivingEntity body, Move move) {
-		return !kick(move) ? 1.0F : heavyBoots(body) ? KICK_PACE * BOOTS_PACE : KICK_PACE;
+		return !kick(move) ? KinStrings.slowness(move) : heavyBoots(body) ? KICK_PACE * BOOTS_PACE : KICK_PACE;
 	}
 
 	/** Whether {@code body} kicks in heavy boots: iron and up. */
@@ -153,19 +156,20 @@ public final class Fists {
 	 * hooks, and forward or back straight. The Long Guard and the Bastion throw straight ones all the way, the Bastion
 	 * southpaw, off its main hand. Branching kicks: the lead roundhouse, the rear one, the back kick, and the tornado kick to
 	 * finish; steered, a front kick ahead, a roundhouse from the side held, a side kick back; off the ground, the flying one.
-	 * A power's own art comes before any of it ({@link FistArt}).
+	 * A power's own art comes before any of it ({@link FistArt}), then a Solmeri's strings ({@link KinStrings}).
 	 */
 	static Move choose(LivingEntity body, int number, int direction) {
-		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
-			// (their own, set at the Within rack: as long as it's still theirs to throw)
-			int pick = Strings.row(player, Style.FIST, player.getMainHandItem()).get(Strings.place(number, direction));
-			if (pick >= 0 && FistArt.offers(player).contains(pick)) {
-				return pick < PUNCHES ? punch(shape(pick), number % 2 == 0) : Style.FIST.moves[pick];
-			}
+		Move picked = body instanceof net.minecraft.server.level.ServerPlayer player ? picked(player, number, direction) : null;
+		if (picked != null) {
+			return picked;
 		}
 		Move art = body instanceof net.minecraft.server.level.ServerPlayer player ? FistArt.pick(player, number, direction) : null;
 		if (art != null) {
 			return art;
+		}
+		Move kin = KinStrings.choose(body, number, direction);
+		if (kin != null) {
+			return kin;
 		}
 		Boxing.Style style = FightModules.BOXING && body instanceof Player player ? Boxing.boxing(player) : null;
 		boolean second = number % 2 == 0, main = style == Boxing.Style.BASTION ? !second : second;
@@ -179,6 +183,12 @@ public final class Fists {
 		boolean straight = style == Boxing.Style.LONG_GUARD || style == Boxing.Style.BASTION;
 		boolean round = steered && number != Strings.FINISH ? direction == Strings.A || direction == Strings.D : !straight && number > 2;
 		return punch(!round ? STRAIGHT : second ? UPPERCUT : HOOK, main);
+	}
+
+	/** The blow {@code player} set for that place of their string at the Within rack, as long as it's still theirs to throw; else null. */
+	static @org.jspecify.annotations.Nullable Move picked(net.minecraft.server.level.ServerPlayer player, int number, int direction) {
+		int pick = Strings.row(player, Style.FIST, player.getMainHandItem()).get(Strings.place(number, direction));
+		return pick < 0 || !FistArt.offers(player).contains(pick) ? null : pick < PUNCHES ? punch(shape(pick), number % 2 == 0) : Style.FIST.moves[pick];
 	}
 
 	/** The style {@code entity} fights in with what is in hand, or null; a player's empty hand is a fist. */

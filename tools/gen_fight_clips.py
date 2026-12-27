@@ -289,6 +289,15 @@ def fists():
             rows[-2] = key(8.2, {n: through.get(n, 0) + (dict(g, spin=end["spin"]).get(n, 0) - through.get(n, 0)) * 0.72 for n in NAMES + LEGS})
             rows[-1] = key(10, dict(g, spin=end["spin"]))
         clips[name] = rows
+    # the Solmeri's (fight/KinStrings): an elbow of either arm, swung from out to the side across the front with the fist kept in by the
+    # chest, and a backfist, from across the body out
+    elbow = (pose(g, twist=-24, lean=4, by=24, bl=22, roll=4.6, r=5.4, brace=0.0, bank=-3), pose(g, twist=26, lean=9, by=-78, bl=26, roll=4.4, r=5.2, brace=0.0, bank=3, hy=4, hp=3),
+             pose(g, twist=44, lean=8, by=-104, bl=24, roll=4.6, r=5.2, brace=0.0, bank=4, hy=6, hp=3))
+    clips["lead_elbow"] = punch(g, *elbow, 3, 7)
+    clips["rear_elbow"] = punch(g, *[other(p) for p in elbow], 3, 7)
+    backfist = (pose(g, twist=34, lean=4, by=-74, bl=12, roll=6.0, r=5.4, brace=0.2, bank=2, hy=4), pose(g, twist=8, lean=6, by=-10, bl=9, roll=9.8, r=5.2, brace=0.3, stride=13, bank=-2, hp=2),
+                pose(g, twist=-20, lean=5, by=46, bl=10, roll=9.4, r=5.2, brace=0.3, stride=13, bank=-4, hy=-5, hp=2))
+    clips["backfist"] = punch(g, *backfist, 3, 7)
     clips["bare_recovery"] = [key(0, g), key(2, pose(g, lean="+2", stride="-1", hp="+1")), key(5, g)]
     launch = (pose(g, twist=36, lean=18, ry=-2, rl=-70, r=6.6, roll=6.0, bank=5, stride=12, hp=2), pose(g, twist=-14, lean=8, ry=-14, rl=6, r=9.4, by=-26, bl=14, roll=5.6, stride=12, hp=-2),
               pose(g, twist=-32, lean=-8, ry=-18, rl=66, r=9.8, by=-20, bl=4, roll=6.0, bank=-4, stride=6, hp=-14))

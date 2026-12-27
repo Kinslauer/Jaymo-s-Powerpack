@@ -78,6 +78,9 @@ public final class Swing {
 	int beat, riposteDepth;
 	/** The ticks this stroke really takes, for a punch ({@link Fists#ticks}), or 0 for a weapon's own; and punches thrown so far. */
 	int paced, punches;
+	/** How many punches of a rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
+	int rush;
+	private int rushing;
 	java.util.@Nullable UUID answerTo;
 	boolean running;
 	int linked = -1;
@@ -386,8 +389,9 @@ public final class Swing {
 			return;
 		}
 		boolean sprint = Strings.sprint(this.owner);
-		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, 1, direction) : style.moves[0];
-		ground(opener, 1, direction, sprint);
+		int number = 1 + (sprint || style != Style.FIST ? 0 : KinStrings.kept(this.owner));
+		Move opener = FightModules.STRINGS ? Strings.choose(this.owner, style, number, direction) : style.moves[0];
+		ground(opener, number, direction, sprint);
 		if (sprint) {
 			this.bonus *= 1.25F;
 		}
@@ -426,6 +430,7 @@ public final class Swing {
 	private void ground(Move next, int number, int direction, boolean sprint) {
 		Evade counter = Fists.style(this.owner) == Style.FIST ? Dodge.counter(this.owner) : null;
 		this.throwing = sprint || !FightModules.STRINGS || !(this.owner instanceof Player) ? Wield.MAIN : Strings.hands(this.owner, style(this.owner), number, direction);
+		this.rushing = counter == null && this.practiceRow.isEmpty() && this.owner instanceof Player ? KinStrings.rush(this.owner, Strings.step(this.owner, number), direction) : 0;
 		begin(counter == null ? next : counter.punch(this.owner), sprint, true);
 		this.throwing = Wield.MAIN;
 		if (counter != null) {
@@ -440,12 +445,29 @@ public final class Swing {
 			Strings.start(this, direction);
 			this.queued = !this.practiceRow.isEmpty() && number < 4;
 		}
+		if (this.rush > 0) {
+			this.bonus *= KinStrings.RUSH_HARM;
+			this.beat = number - 1; // (only its last punch ends the string, and reels them)
+		}
 		if (this.owner instanceof ServerPlayer player) {
 			if (this.style == Style.FIST) {
 				FistArt.begun(player, Strings.step(player, number), direction, this.move);
 			}
 			DashBlow.thrown(player, number == 1);
 		}
+	}
+
+	/** The next punch of a rush, the hands in turn. */
+	private void rushOn() {
+		float share = this.bonus, held = this.charge;
+		int at = this.beat;
+		this.rushing = this.rush - 1;
+		begin(Fists.punch(Fists.STRAIGHT, this.rushing % 2 == 0), false, true);
+		this.beat = this.rush > 1 ? at : at + 1;
+		this.bonus = share;
+		// (held, the whole rush gathers behind its first punch; the rest follow at once)
+		this.charge = held;
+		this.waited = true;
 	}
 
 	/** The hands the stroke about to begin is thrown with. */
@@ -482,7 +504,9 @@ public final class Swing {
 		this.hands = this.throwing;
 		this.grip = Wield.grip(this.owner, this.style);
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
-		this.paced = string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
+		this.rush = string && this.style == Style.FIST ? this.rushing : 0;
+		this.rushing = 0;
+		this.paced = this.rush > 0 ? Fists.LEAST : string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
 		if (this.owed > 0) {
 			if ((int) time(this.owed + 1) <= next.liveTo()) {
 				this.start -= this.owed;
@@ -754,6 +778,10 @@ public final class Swing {
 				}
 			}
 			if (elapsed >= this.move.duration()) {
+				if (this.rush > 1) {
+					rushOn();
+					return;
+				}
 				// (a punch whose button was let go late ends late: the next is that much further on)
 				this.owed = flurry() && this.waited && this.charge == 0.0F ? Math.clamp(this.owner.tickCount - this.start - this.paced, 0, 1) : 0;
 				Move next = this.queued ? follow(this.queuedDirection) : null;
@@ -800,6 +828,7 @@ public final class Swing {
 			return;
 		}
 		if (elapsed >= this.move.recovery()) {
+			KinStrings.keep(this);
 			stop();
 			return;
 		}
