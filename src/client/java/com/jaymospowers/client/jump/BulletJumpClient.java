@@ -2,6 +2,7 @@ package com.jaymospowers.client.jump;
 
 import com.jaymospowers.client.freerun.FreerunClient;
 import com.jaymospowers.client.freerun.moves.CoyoteTimeClient;
+import com.jaymospowers.client.freerun.moves.RunMovesClient;
 import com.jaymospowers.freerun.moves.BulletJump;
 import com.jaymospowers.freerun.moves.RunMoves;
 import com.jaymospowers.stamina.Feathers;
@@ -56,7 +57,7 @@ public final class BulletJumpClient {
 	public static boolean takes(LocalPlayer player) {
 		if (!Minecraft.getInstance().options.keyShift.isDown() || player.isInWater() || player.isInLava()
 			|| player.getAbilities().flying || player.isPassenger() || player.onClimbable()
-			|| false || CoyoteTimeClient.justTook(player)) {
+			|| RunMovesClient.barUp(player) || CoyoteTimeClient.justTook(player)) {
 			return false;
 		}
 		if (FreerunClient.onLaunchWall()) {
@@ -80,7 +81,7 @@ public final class BulletJumpClient {
 		return charge >= 0 || chordReady(player);
 	}
 
-	/** The ground charge jump yields to Sneak + Jump when a bullet launch is available. */
+	/** The ground charge jump yields to Sneak + Jump when a bullet launch is available (but not for one who takes off with it: {@code RunMovesClient#tickCharge}). */
 	public static boolean chordReady(LocalPlayer player) {
 		return Minecraft.getInstance().options.keyShift.isDown() && used < 0 && ready(player, true);
 	}

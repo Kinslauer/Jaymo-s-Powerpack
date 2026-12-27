@@ -18,6 +18,7 @@ import com.jaymospowers.freerun.moves.RunMoves;
 import com.jaymospowers.freerun.moves.SkyDive;
 import com.jaymospowers.freerun.moves.SwimBurst;
 import com.jaymospowers.freerun.moves.TrickJump;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Crawl;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.stamina.Feathers;
@@ -43,7 +44,8 @@ import net.minecraft.world.phys.Vec3;
  * stays the slide's, two taps the zoom's, and the air flip's wait for its tap is called off.</li>
  * <li>Charge jump: Sneak held still on the ground for {@link ChargeJump#START_TICKS} first (and never when that press
  * came right after a tap, the zoom's double tap) puts a horse's jump bar in place of the XP bar; then Jump is held to fill
- * it and let go to leap ({@code ChargeJumpMixin} keeps the plain jump off meanwhile). Web keeps its own.</li>
+ * it and let go to leap ({@code ChargeJumpMixin} keeps the plain jump off meanwhile). Web keeps its own. One who flies as
+ * the Solmeri do (Kingdoms' Gravitas) launches into flight instead if they let go in the orange.</li>
  * <li>Sky dive: Jump in a long fall, and only if a moment later you're still plainly falling (nothing else took it).</li>
  * <li>Safety tap: {@code DodgeClient} asks {@link #safetyTap} before rolling.</li>
  * <li>Swim burst: a fresh press of Sprint while swimming surges you along your look ({@link SwimBurst}).</li>
@@ -298,14 +300,18 @@ public final class RunMovesClient {
 	/**
 	 * Standing still with Sneak held: the jump bar is up. Holding Jump fills it, letting go leaps at what it shows. Moving,
 	 * a power's body, water, or letting go of Sneak loses the charge (and a Jump still held then is a plain jump).
+	 * <p>(Andy, 2026-12-27: "It should be attached to their charge meter, and do the launch if they release in the orange") For one
+	 * who flies as the Solmeri do, letting go in the orange is their take-off ({@link KingdomsCompat#takeOff}) in place of the leap.
+	 * So the bar comes up for them even where Sneak + Jump would be a bullet jump, and letting go of both keys at once counts.
 	 */
 	private static void tickCharge(LocalPlayer player, long now, boolean sneak, boolean jump, boolean onGround) {
 		Input input = player.input.keyPresses;
-		armed = onGround && sneak && !doubleTap && sneakHeld > ChargeJump.START_TICKS && !input.forward() && !input.backward()
+		boolean bothLetGo = charge > 0 && !jump && !sneak && sneakWas;
+		boolean still = onGround && (sneak && sneakHeld > ChargeJump.START_TICKS || bothLetGo) && !doubleTap && !input.forward() && !input.backward()
 			&& !input.left() && !input.right() && player.getDeltaMovement().horizontalDistance() < ChargeJump.MOVE_CANCEL
-			&& !player.isInWater() && ChargeJump.allowed(player)
-			&& !com.jaymospowers.client.jump.BulletJumpClient.chordReady(player);
-		if (!armed) {
+			&& !player.isInWater() && ChargeJump.allowed(player);
+		armed = still && sneak && (!com.jaymospowers.client.jump.BulletJumpClient.chordReady(player) || KingdomsCompat.canTakeOff(player));
+		if (!armed && !(still && bothLetGo && KingdomsCompat.canTakeOff(player))) {
 			charge = 0;
 			return;
 		}
@@ -323,6 +329,11 @@ public final class RunMovesClient {
 		// let go of Jump: leap at the charge the bar shows (a short one is a plain jump)
 		int ticks = charge;
 		charge = 0;
+		if (ticks >= ChargeJump.MIN_TICKS && ChargeJump.share(fill(ticks), peak) >= 1.0F && KingdomsCompat.takeOff(player)) {
+			// in the orange, and they fly: the launch, not the leap (nor its feathers)
+			sprintJumpAt = Long.MIN_VALUE / 2;
+			return;
+		}
 		player.jumpFromGround();
 		jumpedAt = now;
 		sprintJumpAt = Long.MIN_VALUE / 2;
@@ -333,6 +344,11 @@ public final class RunMovesClient {
 			player.setDeltaMovement(v.x, up, v.z);
 			send(RunMoves.CHARGE_JUMP, ticks);
 		}
+	}
+
+	/** Whether the charge jump's bar is up, so Jump is its ({@code BulletJumpClient}). */
+	public static boolean barUp(LocalPlayer player) {
+		return armed && player.onGround();
 	}
 
 	/** Whether Jump is filling the charge bar now, so it mustn't jump yet ({@code ChargeJumpMixin}). */
