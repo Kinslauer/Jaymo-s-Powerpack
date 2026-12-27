@@ -1,8 +1,11 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -37,6 +40,11 @@ public final class PangaeaRules {
 		Spot spot = land.spot(entity.getBlockX(), entity.getBlockZ());
 		PangaeaSource source = !spot.land() || spot.world() == World.FELL ? null : land.source(spot.world());
 		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+	}
+
+	/** Whether a way down to the Nether at {@code pos} is shut: the lands have joined, and it stands on the Overworld's own ground. */
+	public static boolean closed(ServerLevel level, BlockPos pos) {
+		return level.dimension() == Level.OVERWORLD && PangaeaJoined.now() != null && Stacked.at(level, pos, Level.OVERWORLD);
 	}
 
 	/** Whether {@code entity} stands on a piece of {@code world}, well in from its edge. */
