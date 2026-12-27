@@ -327,6 +327,7 @@ public final class ChronoRapid {
 		}
 		ItemStack weapon = best.getMainHandItem();
 		best.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		ChronoRush.show(player, best, ChronoRush.Action.DISARM, weapon);
 		SNATCHED.put(player.getUUID(), player.tickCount + SNATCH_GAP);
 		if (player.getMainHandItem().isEmpty()) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
