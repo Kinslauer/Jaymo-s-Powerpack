@@ -20348,3 +20348,81 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - Cost: one synced record a caster; foes looked for every fourth tick for four and a half seconds; about 1,100 flat quads a frame at the most,
   under half that in low-end mode. Its light is softened by the flash setting. Code, look and name are our own; the idea is God Wand's.
 - Game tests: how hard it strikes and whose it is. Not played: the look, the feel and the frame rate on the Deck are unchecked.
+
+## 0.39.54 (2026-12-27): the Singularity packs the ground round what it caught (#4301)
+
+- **Gravity's Singularity** (corrupted C; Andy's pick, 2026-12-27, the part of God Wand's Singularity ours lacked): while the black hole
+  hangs, loose ground within 9 blocks comes away, flies in and packs into a turning shell round whatever it caught, up to 32 lumps. As
+  it bursts the shell shatters, and hurts whoever was in it up to 6.4 more, by how much ground it got (`power/gravity/GravityPacking`).
+- Only soft ground (dirt, sand, wood, plain stone), never an ore or anything that holds something, and nothing with mob griefing off.
+  It takes every other column, so it pocks the ground and doesn't strip it.
+- Cost: at most 2 blocks torn out every other tick, 32 block lumps for three seconds. Not played.
+
+## 0.39.55 (2026-12-27): Cinderwing - Smoke's god-tier ultimate (#4305)
+
+- **Cinderwing** (`power/smoke/SmokeCinderwing`), after God Wand's Fuga, to Andy's picks of 2026-12-27. For a corrupted Emberborn with Smoke at
+  the last rank of training (or anyone in creative). Like the others it first offers itself in a fight you are losing during an incursion, with
+  a film, and is yours at will after that, once a Minecraft day.
+- Sneak + hold C for two seconds and let go. A tap of Sneak + C is what it was. With both fates and a storm to feed overhead, holding it is still
+  the feeding.
+- A bow of flame looses an arrow up to 96 blocks that opens into a bird of ash. It burns whoever it passes through (24), calls a burning stone
+  down where it lands (80 at the middle, nothing at 30 blocks) and leaves a pillar of fire for three seconds (16): 120 in all.
+- The crater is 32 blocks across, with fires in it, and stays: not ores, chests, water or settlements, and nothing with mob griefing off. It
+  smokes for three minutes, plain smoke and not the caster's poison. At most four craters smoke at a time.
+- Another player loses at most 7 hearts. Allies, your own beasts, villagers and peaceful folk are spared. Nothing hurts you meanwhile.
+- Cost: one synced record a caster; foes looked for each tick the bird flies, once for the stone and four times for the pillar; one puff of smoke
+  a second a crater; about 700 flat quads a frame at the most, half that in low-end mode. Code, look and name are our own; the idea is God Wand's.
+- Game tests: that the bird gets where it was sent, how hard it all is, and whose it is. Not played: the look, the feel and the frame rate on
+  the Deck are unchecked.
+
+## 0.39.56 (2026-12-27): Twin Suns and the Eightfold Gate - Z Fighter's god-tier ultimates (#4306)
+
+- After God Wand's Purple and Silent Gate, to Andy's picks of 2026-12-27. Sneak + hold C for two seconds and let go; a tap of Sneak + C is still
+  a form down (or Corrupted mode in base form), now as you let go for those who have one of these. Like the others each first offers itself in a
+  fight you are losing during an incursion, with a film, and is yours at will after that, once a Minecraft day.
+- **Twin Suns** (`power/zfighter/ZFighterTwinSuns`): from Super 3 up at the last rank, any blood, all of it in the fighter's own ki colour (Andy).
+  One ball from the left hand hangs where you look and draws foes in; one from the right follows it, by itself or on C. Where they meet they
+  are one, and it goes on 84 blocks, unmaking what is in its path: 104 to a foe, and a tunnel 8 across that stays.
+- **Eightfold Gate** (`power/zfighter/divine/EightfoldGate`): an ascended Divine-born at the last rank, in base, a lower form or their Light and
+  Dark forms. Eight signs write themselves across the sky, 80 circles in all. Beams come down on whatever is hostile within 48 blocks for eight
+  seconds (60 to a foe alone, shared in a crowd), then all of them as one golden beam where you look (60).
+- A Divine-born in Super 3 or up has Twin Suns there and the Gate in every other form.
+- Never ores, chests, water or settlements, and nothing with mob griefing off. Another player loses at most 7 hearts. Allies, your own beasts,
+  villagers and peaceful folk are spared; the Gate leaves animals alone too. Nothing hurts you meanwhile.
+- `core/GodTier`: what may be dug is asked in one place now, and a tap counts as the sneaking press it was even if you stood up first.
+- Cost: one synced record a caster each. Gate: at most 8 beams every 8 ticks, about 2,900 flat quads a frame, a third in low-end mode. Suns: about
+  700 blocks looked over a tick while it runs, about 900 quads. Code, looks and names are our own; the ideas are God Wand's.
+- Game tests: that the suns meet and go on, where the circles hang, and that Sneak + C is still a form down. Not played: the look, the feel and
+  the frame rate on the Deck are unchecked.
+
+## 0.39.57 (2026-12-27): Deepbore - the Worldmaw's and Earth sorcery's god-tier ultimate (#4309)
+
+- **Deepbore** (`core/EarthDrill`), after God Wand's Earth Drill, to Andy's picks of 2026-12-27.
+- Gorger's Worldmaw at the last rank: Sneak + hold C for two seconds and let go. It becomes the drill, goes under at its own feet and comes up
+  under what it was aimed at, up to 64 blocks off. A tap of Sneak + C is the inhale. The gut goes into it: 0.75 of the size and the harm empty,
+  1.25 full, and it is empty after.
+- 80 as it breaks through (nothing at 22 blocks) and four grinds of 10: 120 in all at the middle.
+- The crater stays: not ores, chests, water or settlements, and nothing with mob griefing off. A Worldmaw under a roof too low for it comes up
+  where it went down.
+- Like the others it first offers itself in a fight you are losing during an incursion, and is once a Minecraft day after. Another player loses at
+  most 7 hearts. Allies, your own beasts, villagers and peaceful folk are spared. Nothing hurts you meanwhile.
+- `GodTier` can be held as a spell now (`spellReady`, `spell`, `spellTick`), for Kingdoms to call.
+- Cost: one synced record a caster; foes looked for five times; 24 blocks of shaft a tick; about 500 flat quads a frame at the most, half that in
+  low-end mode. Code, look and name are our own; the idea is God Wand's.
+- Game tests: how hard it is, that the gut feeds it, the shaft, and whose it is. Not played.
+
+## 0.39.58 (2026-12-27): Stonewings - the Sylvan's god-tier Gravity ultimate (#4310)
+
+- **Stonewings** (`power/gravity/GravityStonewings`), after the wings and the meteor dive of God Wand's Block Dominion, to Andy's picks of 2026-12-27.
+  For an ascended Sylvan with Gravity at the last rank, not corrupted (or anyone in creative who isn't). Corrupted as well, it is the Dying Star.
+- Sneak + hold C for two seconds and let go. Rocks out about you go into the wings. You fly for up to 15 seconds; C again, or Jump twice, and you
+  dive where you look, up to 96 blocks. When the time is up the dive comes by itself.
+- 120 at the middle of the landing, nothing 28 blocks out. The crater is 28 across and stays: not ores, chests, water or settlements, and nothing
+  with mob griefing off.
+- You can be hurt while you fly, not while you rise or dive. If the wings are lost in the air you come down slowly.
+- Like the others it first offers itself in a fight you are losing during an incursion, and is once a Minecraft day after. Another player loses at
+  most 7 hearts. Allies, your own beasts, villagers and peaceful folk are spared.
+- In creative and not corrupted, Sneak + hold C is now this and not the Dying Star.
+- Cost: one synced record a caster; one look for foes, as they land; about 450 flat quads a frame at the most, half that in low-end mode. Code,
+  look and name are our own; the idea is God Wand's.
+- Game tests: how hard it lands, whose it is, and that no flight is left behind. Not played.
