@@ -31692,3 +31692,24 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - The people who live on the joined land's pieces (Jaymo's Powers) are villagers of their own world's blood: Hornkin from the Nether, Dawnborn from
   the Aether, Frostborn, Emberborn, Verdant and Solmeri from the lost worlds. Their lords dress as lords.
 - Built; not played.
+
+## 0.26.65 (2026-12-27): One goal on screen, and rough words for the way (#4324)
+
+- **The goal box (`QuestClient`):** the list of up to three quests at the top right is gone. One goal shows on the left instead: the quest pinned in the journal, or else the one that last moved on.
+- A step you finish is ticked in green before the next takes its place, a quest ready to hand in turns green, and handing it in shows "Done".
+- After 12 seconds with nothing new it fades out. It comes back when something changes, when you get a good deal nearer or further, or while you hold the player list key.
+- **The way:** always in rough words ("Near, to the north"), on screen and in the journal. The exact distances in blocks are gone.
+- It sits on the left rail with the other pieces, so it can be moved on the arrange screen.
+- Not tested in play.
+
+## 0.26.66 (2026-12-27): A name across the screen when someone who matters gives it (#4327)
+
+- **People (`NameCards`):** the moment a ruler, a tribe's captain, a camp's warlord or a quest's champion gives you their name, it comes up large near the top of the screen with what they are under it ("King of Reno"). Once each, never before you know the name, and it shows during a talk. Everyone else is simply met, with no card.
+- **Great beasts (`BossIntros`):** the first film of each kind now ends on its name. The film itself still has no words.
+- Not tested in play.
+
+## 0.26.67 (2026-12-27): The talk menu: words low on the left, replies low on the right, nothing said twice (#4328)
+
+- **No doubled words:** while you're in the talk menu, what they say (and what you say) shows on screen only. No bubble stands over either head until you leave; then the last thing they said stays over theirs for a few seconds. Illagers' talk screen does the same. A hail, which has no words on screen, keeps its bubbles.
+- **Layout:** the name and words are low on the left (three rows at a time), the replies low on the right with no panel behind them, in pale shadowed words on every look. On a screen too narrow for both side by side, the replies sit just over the words.
+- Not tested in play.

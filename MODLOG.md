@@ -20606,3 +20606,7 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - His coils stand in the middle of the land. When everyone has agreed, he has to be told to, twice.
 - What was built on the joined land goes with it. It never joins again.
 - Built; not played.
+
+## 0.39.73 (2026-12-27): The title card shows a name during a talk (#4327)
+
+- The title card waits while the HUD is hidden, as before, except for someone's name as they give it (Kingdoms' name cards): that shows in the talk, a little higher, clear of their face.
