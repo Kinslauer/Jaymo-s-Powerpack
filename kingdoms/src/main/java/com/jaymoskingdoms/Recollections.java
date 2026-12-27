@@ -680,6 +680,13 @@ public final class Recollections {
 	/** {@code r} in {@code who}'s words to {@code player}: carried on from if it only just happened, else recalled. */
 	private static Component say(LivingEntity who, ServerPlayer player, Recollection r, RandomSource random) {
 		Component name = nameTo(player, who);
+		if (r.type() == Kind.SPARED && !r.heard()) {
+			// (how they take being let live is their temperament's)
+			Component own = SparedMemory.talk(who, name);
+			if (own != null) {
+				return own;
+			}
+		}
 		if (!justNow(who, player, r)) {
 			return line(r, name, random);
 		}

@@ -1455,6 +1455,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Recollections.register();
 		PeopleLedger.register();
 		Foes.register();
+		SparedMemory.register();
 		Funerals.register();
 		FoeHabits.register();
 		Truces.register();

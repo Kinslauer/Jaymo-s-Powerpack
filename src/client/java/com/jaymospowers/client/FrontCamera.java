@@ -64,8 +64,8 @@ public final class FrontCamera {
 
 	/** Whether a film or a power holds the camera now. */
 	private static boolean held() {
-		return UltimateCinematic.filming() || BeamCinematic.running() || ChronoFlowClient.holdsView() || false
-			|| false;
+		return UltimateCinematic.filming() || BeamCinematic.running() || ChronoFlowClient.holdsView() || com.jaymospowers.client.finisher.FinisherPose.holdsView()
+			|| com.jaymospowers.client.finisher.ExecutionCamera.running();
 	}
 
 	private static void toggle(Minecraft minecraft) {

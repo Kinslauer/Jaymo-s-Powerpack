@@ -367,6 +367,11 @@ public final class KingdomsCompat {
 		return call("Skills", "strengthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
 	}
 
+	/** {@code player}'s Stealth level (Kingdoms' {@code Skills.stealthLevel}, 0 to 25); 0 without Kingdoms. */
+	public static int stealthLevel(Player player) {
+		return call("Skills", "stealthLevel", new Class<?>[] {Player.class}, 0, player) instanceof Integer level ? level : 0;
+	}
+
 	/** Whether {@code stack} is under the clinging curse, so {@code player} can't let go of it (false without Kingdoms). */
 	public static boolean clings(Player player, net.minecraft.world.item.ItemStack stack) {
 		return Boolean.TRUE.equals(call("RelicCurses", "clings", new Class<?>[] {Player.class, net.minecraft.world.item.ItemStack.class}, false, player, stack));

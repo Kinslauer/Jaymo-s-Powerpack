@@ -231,10 +231,13 @@ public final class Wounds {
 		Revival.register();
 		Limbo.register();
 		// (0.19.20) hostiles walk up and finish a downed player off, filmed for them
+		MobExecutions.register();
+		DownKick.register();
 		// (0.15.82) up from the downed, but battered
 		Battered.register();
 		// (0.18.71) tripped by a bolas: a leg broken, face down on the ground a while
 		Tripped.register();
+		com.jaymospowers.core.finisher.Finishers.register();
 		Pain.register();
 		// (survival picks) a night's sleep heals every part
 		PartStrain.register();

@@ -114,7 +114,7 @@ public final class UndeadFortitude {
 				it.remove();
 				continue;
 			}
-			if (level.getGameTime() < e.getValue() || false
+			if (level.getGameTime() < e.getValue() || com.jaymospowers.core.finisher.Finishers.targeted(zombie)
 				|| com.jaymospowers.core.Carry.carrierOf(zombie) != null) {
 				continue;
 			}

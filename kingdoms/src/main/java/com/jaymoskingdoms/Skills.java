@@ -998,6 +998,11 @@ public final class Skills {
 		return of(player).level(Pillar.STRENGTH);
 	}
 
+	/** {@code player}'s Stealth level: for other mods, by reflection (Jaymo's Powers' DropAttacks). */
+	public static int stealthLevel(Player player) {
+		return of(player).level(Pillar.STEALTH);
+	}
+
 	/** {@code player}'s rank in the perk named {@code key} (0 for an unknown one): for other mods, by reflection (Jaymo's Powers' Meditate). */
 	public static int rank(Player player, String key) {
 		for (Perk perk : Perk.values()) {

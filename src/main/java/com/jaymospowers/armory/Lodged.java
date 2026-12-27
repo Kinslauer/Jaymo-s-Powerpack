@@ -59,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
  * where it struck ({@link #SPOTS}: the face, the back of the head, the chest, the back), until somebody pulls it out.</li>
  * <li>Whatever is stuck in a living body ({@link #LODGED}, shown to all) is pulled free by an empty hand's use, which
  * hurts them; it drops where they die.</li>
- * <li>A finisher's killing stroke can leave your weapon stuck in the body: Run Through {@link #RUN_THROUGH}, Stabbed
+ * <li>A finisher's killing stroke can leave your weapon stuck in the body: Stabbed
  * Through {@link #STAB_THROUGH}, Executioner {@link #EXECUTIONER}, each shrinking with the bladed kills you've made
  * ({@link #KILLS}). It stays standing in the body until you go and take it.</li>
  * </ul>
@@ -83,7 +83,7 @@ public final class Lodged {
 	/** Pulling one free hurts them this much. */
 	static final float PULL_HURT = 2.0F;
 	/** Chances a killing stroke leaves the weapon in them, by finisher, before experience. */
-	static final float RUN_THROUGH = 0.05F, STAB_THROUGH = 0.08F, EXECUTIONER = 0.12F;
+	static final float STAB_THROUGH = 0.08F, EXECUTIONER = 0.12F;
 	/** The chance halves after this many bladed finisher kills, thirds after twice as many, and so on. */
 	static final int EXPERIENCE = 12;
 	/** What zombies rise with in them. */
@@ -549,4 +549,34 @@ public final class Lodged {
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, mob.getX(), mob.getY(0.6), mob.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
 	}
 
+
+	/**
+	 * An execution's killing stroke landed: the blade may stay in the body, left standing in it where it falls, until
+	 * {@code player} takes it.
+	 */
+	public static void killingStroke(ServerLevel level, ServerPlayer player, LivingEntity body, com.jaymospowers.core.finisher.Finishers.Kind kind) {
+		float chance = switch (kind) {
+			case IMPALE -> STAB_THROUGH;
+			case AXE -> EXECUTIONER;
+			default -> 0.0F;
+		};
+		ItemStack weapon = player.getMainHandItem();
+		if (chance <= 0.0F || weapon.isEmpty() || player.isCreative()) {
+			return;
+		}
+		int kills = player.getAttachedOrElse(KILLS, 0);
+		player.setAttached(KILLS, kills + 1);
+		if (level.getRandom().nextFloat() >= chance / (1.0F + kills / (float) EXPERIENCE)) {
+			return;
+		}
+		ThrownWeapon stuck = new ThrownWeapon(level, player, weapon.copy());
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		stuck.pickup = AbstractArrow.Pickup.ALLOWED;
+		stuck.spent();
+		stuck.setPos(body.getX(), body.getY() + body.getBbHeight() * 0.5 + 0.6, body.getZ());
+		stuck.setDeltaMovement(0.0, -1.0, 0.0);
+		level.addFreshEntity(stuck);
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.9F, 0.6F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.lodged.stuck", weapon.getHoverName()).withStyle(ChatFormatting.GRAY));
+	}
 }

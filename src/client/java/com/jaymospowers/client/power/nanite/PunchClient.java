@@ -83,7 +83,7 @@ public final class PunchClient {
 	 */
 	public static boolean claims(final Minecraft minecraft, final Player player) {
 		final HitResult hit = minecraft.hitResult;
-		if (hit != null && hit.getType() == HitResult.Type.BLOCK || false) {
+		if (hit != null && hit.getType() == HitResult.Type.BLOCK || com.jaymospowers.client.finisher.FinisherClient.aimingAtHelpless(minecraft)) {
 			return false;
 		}
 		if (player.isShiftKeyDown() && NanoAttachments.get(player).feature(NanoFeatures.KINETIC)

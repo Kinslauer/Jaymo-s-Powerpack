@@ -74,7 +74,7 @@ public final class WebGlideKick {
 		LivingEntity hit = null;
 		double best = Double.MAX_VALUE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, reach, e -> e != player && e.isAlive() && !e.isSpectator() && !e.isPassengerOfSameVehicle(player)
-			&& (!(e instanceof Player other) || player.canHarmPlayer(other)) && !Downed.isDowned(e) && !false)) {
+			&& (!(e instanceof Player other) || player.canHarmPlayer(other)) && !Downed.isDowned(e) && !com.jaymospowers.core.finisher.Finishers.helpless(e))) {
 			Vec3 to = e.getBoundingBox().getCenter().subtract(player.getBoundingBox().getCenter());
 			if (to.dot(dir) <= 0.0) {
 				continue;

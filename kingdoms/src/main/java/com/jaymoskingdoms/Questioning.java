@@ -341,6 +341,7 @@ public final class Questioning {
 			// (0.7.431) a captain remembers being let go
 			Captains.spared(player, body, !session.asked.isEmpty());
 			Recollections.remember(body, player, Recollections.Kind.SPARED, Component.empty());
+			SparedMemory.letGo(player, body);
 			if (session.fear >= SCARED && session.talks()) {
 				// (f3) a scared one let go may leave his side, and take a kinsman or a friend with him
 				Foes.deserts(body, player);

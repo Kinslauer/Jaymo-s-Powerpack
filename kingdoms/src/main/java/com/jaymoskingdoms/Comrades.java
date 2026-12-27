@@ -163,9 +163,9 @@ public final class Comrades {
 	 * that found them set the whole camp on a captive in chains (Andy, 2026-12-18).
 	 */
 	static void aim(Mob m, LivingEntity foe) {
-		if (CaptiveConduct.spares(m, foe) || CampNights.asleep(m) || Drummers.holdsBack(m)) {
+		if (CaptiveConduct.spares(m, foe) || CampNights.asleep(m) || Drummers.holdsBack(m) || SparedMemory.spares(m, foe)) {
 			// ((Andy, 2026-12-18) nor one still asleep at a camp's night: up at the cry first, CampNights.cry)
-			// (nor a drummer nobody has come at: Drummers)
+			// (nor a drummer nobody has come at: Drummers; nor one they let live, for a day: SparedMemory)
 			return;
 		}
 		if (m instanceof Villager || m instanceof AbstractPiglin) {

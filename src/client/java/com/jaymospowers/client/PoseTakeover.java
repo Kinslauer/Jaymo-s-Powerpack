@@ -65,7 +65,7 @@ public final class PoseTakeover {
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
-			|| false || false || false
+			|| s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.NpcHolsterClient.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY) != null
 			|| kitchenPosed(s) || kingdomsPosed(s);
@@ -343,7 +343,8 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
 			|| com.jaymospowers.client.fight.EvadePose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null
-			|| false
+			|| s.getData(com.jaymospowers.client.finisher.FinisherPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.RockThrowPose.KEY) != null
 			|| com.jaymospowers.client.wounds.TrippedPose.tripped(s)
 			|| s.getData(CarryPose.CARRIER_KEY) != null || s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
@@ -355,7 +356,7 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.web.WebHangPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebClimbPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
-			|| false
+			|| s.getData(com.jaymospowers.client.power.web.WebExecutionPose.KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(WebSymbioteClient.SLAM) != null || s.getData(WebSymbioteClient.CHARGE) != null
 			|| s.getData(com.jaymospowers.client.power.web.WebBrutePose.KEY) != null
 			|| s.getData(WebSymbioteClient.ROAR) != null || s.getData(WebSymbioteClient.EATING) != null
@@ -383,8 +384,6 @@ public final class PoseTakeover {
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterSwayPose.KEY) != null
 			|| s.getData(ArsenalArmPose.KEY) != null || s.getData(ArsenalArmPose.AIM_KEY) != null
 			|| s.getData(ArsenalArmPose.DRAW_KEY) != null
-			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null
-			// one of the fight's own motions (a dash or the evasive, FightingClient#motion) is on this player
-			|| false;
+			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null;
 	}
 }

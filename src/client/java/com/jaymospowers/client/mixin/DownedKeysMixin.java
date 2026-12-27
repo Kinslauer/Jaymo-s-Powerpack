@@ -30,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ({@link com.jaymospowers.client.LockOnClient#downedHails}), to hold someone for the hail wheel; and while that wheel is up
  * ({@link com.jaymospowers.client.LockOnClient#hailWheelUp}) a press of attack or use gets through to it (to pick, and to
  * go back), though neither reads as held.
+ * A press of attack is the one kick a downed player has ({@link com.jaymospowers.core.wounds.DownKick}).
  */
 @Mixin(KeyMapping.class)
 abstract class DownedKeysMixin {
@@ -65,6 +66,9 @@ abstract class DownedKeysMixin {
 	@Inject(method = "consumeClick", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$downedClick(CallbackInfoReturnable<Boolean> cir) {
 		if (this.deadWhileDown() && !this.forHailWheel()) {
+			if (this.clickCount > 0 && "key.attack".equals(this.name)) {
+				com.jaymospowers.client.wounds.DownKickClient.press();
+			}
 			// (the press is spent, not saved for when they're up)
 			this.clickCount = 0;
 			cir.setReturnValue(false);

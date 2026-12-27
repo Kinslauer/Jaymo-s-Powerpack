@@ -1,6 +1,7 @@
 package com.jaymospowers.client.armory;
 
 import com.jaymospowers.armory.Lash;
+import com.jaymospowers.core.finisher.Finishers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
@@ -209,6 +210,9 @@ public final class LashRenderer {
 	 * out), the wrist turning with the ball while it whirls.
 	 */
 	public static float @Nullable [] arm(Player player, double time) {
+		if (Finishers.of(player) != null) {
+			return null;
+		}
 		Lash.State state = shown(player, (long)Math.floor(time));
 		if (state == null || state.kind() != Lash.FLAIL || state.phase() == Lash.SWEEP) {
 			// (0.16.24) a swipe is the arm's own swing
@@ -226,6 +230,19 @@ public final class LashRenderer {
 
 	/** What the head of {@code player}'s flail or whip ({@code flail}) is held to at {@code time}, from its handle at {@code handle}. */
 	private static Pull pull(ClientLevel level, Player player, boolean flail, Vec3 handle, double time, float partialTick) {
+		Finishers.Finish finish = Finishers.of(player);
+		if (finish != null && finish.type() == (flail ? Finishers.Kind.FLAIL : Finishers.Kind.WHIP)
+			&& level.getEntity(finish.target()) instanceof LivingEntity body) {
+			double t = finish.at((long)Math.floor(time), (float)(time - Math.floor(time)));
+			if (flail) {
+				Vec3 ball = executionBall(player, body.getPosition(partialTick).add(0.0, 0.25, 0.0), t, partialTick);
+				return new Pull(ball, ball == null ? CHAIN_IDLE : Math.max(CHAIN_LENGTH * 0.6, handle.distanceTo(ball) + 0.1), null);
+			}
+			Vec3 neck = Finishers.headAt(body);
+			boolean round = t >= Finishers.Kind.WHIP_CRACK;
+			Vec3 tip = round ? neck : handle.lerp(neck, Math.max(0.0, t) / Finishers.Kind.WHIP_CRACK);
+			return new Pull(tip, Math.max(WHIP_IDLE, handle.distanceTo(tip) * 1.03), round ? neck : null);
+		}
 		Lash.State state = shown(player, (long)Math.floor(time));
 		if (state == null || state.kind() != (flail ? Lash.FLAIL : Lash.WHIP)) {
 			return new Pull(null, flail ? CHAIN_IDLE : WHIP_IDLE, null);
@@ -255,6 +272,35 @@ public final class LashRenderer {
 			}
 		}
 		return 0.25F;
+	}
+
+	/**
+	 * Ball and Chain's ball ({@link Finishers.Kind#FLAIL}), {@code t} ticks in: paid out and whirled round the raised
+	 * hand, down on them at the first blow (18), up and round again, down at the kill (36), lying there; (0.16.11) then
+	 * let go (null), to swing back to the handle on its chain.
+	 */
+	private static @Nullable Vec3 executionBall(Player player, Vec3 at, double t, float partialTick) {
+		Vec3 over = Lash.armHand(player, partialTick, EXEC_RAISE, EXEC_OUT).add(0.0, -EXEC_DROOP, 0.0);
+		java.util.function.DoubleFunction<Vec3> orbit = s -> over.add(Math.cos(s * 0.8) * EXEC_RADIUS, 0.0, Math.sin(s * 0.8) * EXEC_RADIUS);
+		Vec3 hand = Lash.armHand(player, partialTick, executionRaise(t), 0.0);
+		if (t < 3.0) {
+			return hand.lerp(orbit.apply(t), Math.max(0.0, t) / 3.0);
+		} else if (t < 14.0 || t >= 26.0 && t < 32.0) {
+			return orbit.apply(t);
+		} else if (t < 18.0) {
+			double s = (t - 14.0) / 4.0;
+			return orbit.apply(14.0).lerp(at, s * s);
+		} else if (t < 23.0) {
+			return at;
+		} else if (t < 26.0) {
+			return at.lerp(orbit.apply(26.0), (t - 23.0) / 3.0);
+		} else if (t < 36.0) {
+			double s = (t - 32.0) / 4.0;
+			return orbit.apply(32.0).lerp(at, s * s);
+		} else if (t < 42.0) {
+			return at;
+		}
+		return null;
 	}
 
 	// ---- the handle ------------------------------------------------------------------------------------------------------

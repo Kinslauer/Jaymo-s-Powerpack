@@ -37,7 +37,7 @@ public final class DownedHud {
 	 * it's drawn in (more is smoother). It breathes in and out with the heartbeat by this much.
 	 */
 	static final int RING = 0x3A0000, RING_BANDS = 14;
-	static final float RING_STRONG = 0.12F, RING_SPENT = 0.42F, RING_EDGE_STRONG = 70.0F, RING_EDGE_SPENT = 210.0F, RING_PULSE = 0.08F;
+	static final float RING_STRONG = 0.12F, RING_SPENT = 0.48F, RING_EDGE_STRONG = 90.0F, RING_EDGE_SPENT = 245.0F, RING_PULSE = 0.08F;
 	/** (0.19.55) Awake: a heartbeat every this many ticks at full strength (racing) and spent, this loud at each. */
 	static final float BEAT_STRONG = 14.0F, BEAT_SPENT = 44.0F, BEAT_VOLUME_STRONG = 0.3F, BEAT_VOLUME_SPENT = 0.65F;
 	/** (0.19.55) Passed out: slower still. */
@@ -301,6 +301,7 @@ public final class DownedHud {
 		if (pulse > 0.0F) {
 			ring(graphics, 0.0F, pulse, pulse);
 		}
+		DownFeel.render(graphics, delta.getGameTimeDeltaPartialTick(false));
 		if (player != null && OutOfBodyClient.drifting()) {
 			// a ghost's eyes: the world a little pale and blue, not the grey of the dying
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), GHOST_ALPHA << 24 | GHOST);

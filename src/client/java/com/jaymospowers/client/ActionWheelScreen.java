@@ -792,6 +792,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
 		String desc = slot == COMBAT && com.jaymospowers.client.fight.FightModeClient.active() ? "combat.on"
+			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
 			: slot == GRIP && com.jaymospowers.fight.BowStance.bow(player.getMainHandItem()) ? com.jaymospowers.fight.BowStance.aimed(player) ? "grip.bow_out" : "grip.bow"
 			: slot == GRIP && com.jaymospowers.fight.Wield.pair(player) ? "grip.pair"
 			: slot == GRIP && com.jaymospowers.fight.KatanaSheath.sheathed(player) ? "grip.home"
@@ -1387,6 +1388,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 				}
 			}
 			// (Andy, 2026-12-07: "same with the vision") the grey screen on or off, as the Character page's button does
+			case EXEC_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymospowers.view.exec_camera."
+				+ (com.jaymospowers.client.finisher.ExecutionCamera.toggle() ? "on" : "off")));
 			case DARKVISION -> {
 				if (darkvision(player) && FabricLoader.getInstance().getObjectShare().get(DARKVISION_FLIP) instanceof Runnable flip) {
 					flip.run();

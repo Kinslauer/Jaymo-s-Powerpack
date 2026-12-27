@@ -179,6 +179,7 @@ public final class ChronoPower implements Power {
 		ChronoFlow.init();
 		ChronoWindDay.init();
 		// (0.21.23, Rivals patch 9) takedowns, the shadow-strike blink
+		ChronoTakedowns.init();
 		// Time Stop (sneak + C, Timeless): the whole server's tick freeze
 		ChronoTimeStop.init();
 		com.jaymospowers.power.chrono.future.Future.init();

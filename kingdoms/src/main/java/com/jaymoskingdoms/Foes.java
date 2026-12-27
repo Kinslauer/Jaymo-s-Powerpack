@@ -126,7 +126,8 @@ public final class Foes {
 		JAILED = "jailed", TRUCE_BROKEN = "broke_truce", DEFILED = "defiled", FRIEND_HURT = "friend_hurt", FRIEND_KILLED = "friend_killed",
 		UNMASKED = "unmasked", GREETED = "greeted", DEFUSED = "defused", RESPECTS = "respects", PAID = "paid", ESCAPED = "escaped",
 		BACKED = "backed_off", HEARD_DEATH = "heard_death", TRUCE_MADE = "truce", WATCHED = "watched", OWES_YOU = "owes_you", HEARD_OF = "heard_of",
-		PURSE = "purse_taken", DESERTED = "deserted", WROTE_PEACE = "wrote_peace", WROTE_THREAT = "wrote_threat", WROTE_COIN = "wrote_coin";
+		PURSE = "purse_taken", DESERTED = "deserted", WROTE_PEACE = "wrote_peace", WROTE_THREAT = "wrote_threat", WROTE_COIN = "wrote_coin",
+		SHAMED = "shamed";
 	/** One who's leaving their side for good (Questioning's f3): gone this long after they turn to go (ticks), from within this far (blocks). */
 	static final int LEAVES_AFTER = 200;
 	static final double LEAVES_WITH = 24.0;
@@ -141,6 +142,7 @@ public final class Foes {
 		Map.entry("set_guard_on", 3), Map.entry("saw_turned", 2), Map.entry(DOWNED, 5), Map.entry(HOGTIED, 6), Map.entry(PET_HURT, 4),
 		Map.entry(PET_KILLED, 8), Map.entry(HOME_ROBBED, 5), Map.entry(JAILED, 8), Map.entry(TRUCE_BROKEN, 8), Map.entry(DEFILED, 6),
 		Map.entry(FRIEND_HURT, 3), Map.entry(FRIEND_KILLED, 8), Map.entry(HEARD_DEATH, 12), Map.entry(PURSE, 3), Map.entry(WROTE_THREAT, 2),
+		Map.entry(SHAMED, 8),
 		// kindness
 		Map.entry("gift", -3), Map.entry("fed", -3), Map.entry("kind", -1), Map.entry("chatted", -1), Map.entry("hugged", -1),
 		Map.entry("played", -1), Map.entry("saved", -8), Map.entry("mended", -3), Map.entry("freed", -6), Map.entry("home", -6),
@@ -997,6 +999,21 @@ public final class Foes {
 		FIGHTS.remove(who.getUUID());
 		ledger.change(who.getUUID(), key, was -> was.withCounts(was.grudge(), was.fights(), was.hurts(), was.wins(), was.escapes() + 1));
 		rival(level, ledger, who.getUUID(), key, who);
+	}
+
+	/** ({@link SparedMemory}) A hotheaded or spiteful {@code who} was let live by {@code player}, and hates them for it: a foe from now on. */
+	static void shamed(LivingEntity who, ServerPlayer player) {
+		wronged(who, player, SHAMED);
+	}
+
+	/** They've found {@code player}: they start it. */
+	static void come(Mob mob, ServerPlayer player) {
+		if (mob.level() instanceof ServerLevel level && !busy(mob, player)) {
+			long now = level.getGameTime();
+			NEXT.put(mob.getUUID(), now + COME_GAP);
+			PLAYER_NEXT.put(player.getUUID(), now + PLAYER_GAP);
+			begin(level, mob, player, true);
+		}
 	}
 
 	// ---- rivals (b1, b3, b4) --------------------------------------------------------------------------------------------

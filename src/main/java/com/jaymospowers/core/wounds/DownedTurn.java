@@ -39,6 +39,7 @@ public final class DownedTurn {
 	static void fell(ServerLevel level, ServerPlayer player) {
 		SNEAK.remove(player.getUUID());
 		LAST.remove(player.getUUID());
+		DownKick.ready(player);
 		if (player.hasAttached(Crawl.CRAWLING)) {
 			// already flat (prone, crawling, felled): they stay as they lay
 			return;
@@ -89,7 +90,7 @@ public final class DownedTurn {
 	static boolean canTurn(ServerPlayer player, boolean out) {
 		return !out && !Carry.isCarried(player) && Crawl.canCrawl(player) && player.hasAttached(Crawl.CRAWLING) && !player.hasAttached(Downed.RISING)
 			&& !player.hasAttached(DownedLie.PROPPED)
-			&& !false;
+			&& !MobExecutions.pinned(player) && !com.jaymospowers.core.finisher.ExecutionLock.locked(player);
 	}
 
 	/**

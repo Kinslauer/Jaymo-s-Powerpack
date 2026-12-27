@@ -2,6 +2,7 @@ package com.jaymospowers.client.hud;
 
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.jaymospowers.core.BodyMenu;
+import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.DownedLie;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -87,11 +88,11 @@ public final class BodyTips {
 				offer(player, "body_menu", key("key.use"), key("key.sneak"));
 				return;
 			}
-			if (false && !shown(player, "execute")) {
+			if (Finishers.helpless(body) && !shown(player, "execute")) {
 				offer(player, "execute", key("key.attack"));
 				return;
 			}
-			if (!shown(player, "stealth_kill") && false) {
+			if (!shown(player, "stealth_kill") && Finishers.stealthKillable(player, body)) {
 				offer(player, "stealth_kill", key("key.sneak"), key("key.attack"));
 				return;
 			}

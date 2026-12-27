@@ -62,6 +62,7 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<
 	}
 
 	static void init() {
+		WithinExecutions.init();
 		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TYPE, (packet, context) -> packet.apply(context.player()));
@@ -73,14 +74,14 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<
 		});
 	}
 
-	private static boolean near(ServerPlayer player) {
+	static boolean near(ServerPlayer player) {
 		return enabled() && player.isAlive() && !player.isSpectator() && Within.inside(player)
 			&& player.distanceToSqr(Vec3.atCenterOf(Within.rack(Within.realmAt(player.blockPosition())))) <= 64
 			&& WithinRack.built(player.level(), Within.realmAt(player.blockPosition()));
 	}
 
 	/** Whether {@code player} has a string of {@code style} to set: bare hands always, a weapon's with one about them. */
-	private static boolean has(ServerPlayer player, Style style) {
+	static boolean has(ServerPlayer player, Style style) {
 		return style == Style.FIST ? FightModules.FISTS : !WithinRack.shown(player, style.name()).isEmpty();
 	}
 

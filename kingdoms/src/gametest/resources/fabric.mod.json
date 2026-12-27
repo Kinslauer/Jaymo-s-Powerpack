@@ -20,6 +20,7 @@
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
 			"com.jaymoskingdoms.FoeTests",
+			"com.jaymoskingdoms.SparedMemoryTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
 			"com.jaymoskingdoms.TemptRangeTests",
 			"com.jaymoskingdoms.BlossomClansTests",

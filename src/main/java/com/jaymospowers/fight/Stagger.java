@@ -29,6 +29,9 @@ final class Stagger {
 		if (!body.isAlive()) {
 			return;
 		}
+		if (HeldBlow.armoured(body)) {
+			return; // (the Killing Cleave swings on through a blow)
+		}
 		boolean thrown = (swing.finisher() || swing.charge >= 1.0F) && FightModules.RAGDOLLS && might(swing.owner) - might(body) >= 40 && limp(body, swing.owner);
 		if (thrown) {
 			// Their own stroke and guard end here. The reel below still follows, as a held body may refuse the throw.

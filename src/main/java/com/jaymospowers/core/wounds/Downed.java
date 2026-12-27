@@ -421,7 +421,7 @@ public final class Downed {
 	 * (0.21.39) A revive's job in {@link HoldProgress}: this body, this time down (a bar left half full stays with that
 	 * downing, not the next).
 	 */
-	private static String reviveJob(LivingEntity body) {
+	static String reviveJob(LivingEntity body) {
 		return "revive:" + body.getUUID() + ":" + since(body);
 	}
 
@@ -1707,7 +1707,7 @@ public final class Downed {
 			// (Dege's pick: down to 30% of its blood, it lies still, no crawl and no fight, till its clock runs out)
 			mob.setAttached(OUT, true);
 		}
-		if (Carry.isCarried(mob) || false) {
+		if (Carry.isCarried(mob) || com.jaymospowers.core.finisher.Finishers.targeted(mob)) {
 			// ((0.15.98) and lying still under a finisher)
 			mob.removeTag(KNOCKED_TAG);
 			mob.getNavigation().stop();
@@ -1726,7 +1726,7 @@ public final class Downed {
 		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
-		// (Andy, 2026-12-05) or fighting from the floor: a ranger drawing on you, anyone else kicking at your legs
+		// (Andy, 2026-12-05) or fighting from the floor: a trained one kicking you back a step, a shooter taking aim
 		if (DownedFight.tick(level, mob, source == null ? null : source.getEntity())) {
 			return;
 		}
@@ -1927,7 +1927,7 @@ public final class Downed {
 		Rise r = RISES.get(player.getUUID());
 		// (Andy, 2026-11-26: an execution should finish) pinned under an executioner's blow, they can't get up either
 		// ((Andy, 2026-12-01) sneak counts as held only past a tap, which rolls them over: DownedTurn)
-		if (!held) {
+		if (!held || MobExecutions.pinned(player) || com.jaymospowers.core.finisher.ExecutionLock.locked(player)) {
 			if (r != null && r.ticks > 0 && !r.knocked && !DownedLie.satAgainst(player)) {
 				// (0.21.39) the body drops back down (up a wall, it slides back down it instead); it lands (the thud and the dust) as the drawing does
 				SINKING.put(player.getUUID(), now + SINK_TICKS);
@@ -2068,10 +2068,14 @@ public final class Downed {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.rise_knocked").withStyle(ChatFormatting.RED));
 		}
 		Revive revive = REVIVING.get(player.getUUID());
-		if (revive != null && revive.begun && !revive.over && ++revive.hits >= most) {
+		// (Andy's pick, 2026-12-27) one hit is enough to break a revive off (Unflinching still shrugs off as many more as it
+		// does for the rest), but the progress made is kept: hold again and it goes on from there
+		boolean kept = com.jaymospowers.fight.FightModules.REVIVE_BREAK;
+		if (revive != null && revive.begun && !revive.over && ++revive.hits >= (kept ? 1 + most - HOLD_HITS : most)) {
 			revive.over = true;
-			// (0.21.39) broken off by blows: that bar starts again
-			HoldProgress.forget(player.getUUID(), reviveJob(revive.body));
+			if (!kept) {
+				HoldProgress.forget(player.getUUID(), reviveJob(revive.body));
+			}
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.revive_broken", revive.body.getDisplayName())
 				.withStyle(ChatFormatting.RED));
 		}

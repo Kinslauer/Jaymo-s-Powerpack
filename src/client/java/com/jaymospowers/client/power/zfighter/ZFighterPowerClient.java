@@ -180,8 +180,8 @@ public final class ZFighterPowerClient implements PowerClient {
 			&& !com.jaymospowers.client.fight.FightModeClient.active()
 			&& player.getMainHandItem().isEmpty() && !guard && !RaceHoldClient.holding() && !ZFighterLineage.ape(player)
 			&& !(ZFighterLineage.of(player) == ZFighterLineage.VERDANT && RaceHoldClient.yielded(player))
-			// (0.17.7) left-click held on someone downed is the execution's
-			&& !false;
+			// left click held on someone downed is the execution's
+			&& !com.jaymospowers.client.finisher.FinisherClient.aimingAtHelpless(minecraft);
 		attackHeld = attack ? attackHeld + 1 : 0;
 		boolean combo = comboOn ? attack
 			: attackHeld >= COMBO_HOLD_TICKS && (minecraft.hitResult == null || minecraft.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK);

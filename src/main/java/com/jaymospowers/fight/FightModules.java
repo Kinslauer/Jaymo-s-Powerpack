@@ -99,6 +99,31 @@ public final class FightModules {
 	/** Whether any air-combat module is enabled. */
 	public static final boolean AIR_COMBAT = LAUNCH || AIR_SLASH || PLUNGE || ENEMY_STEP;
 
+	/** Finishing the downed: Shift + held attack ({@code core.finisher.Finishers}). */
+	public static final boolean EXECUTIONS = on("executions", "Executions: Shift and hold attack finishes a downed foe with your weapon's own move");
+	/** One standing foe whose guard you broke can be finished too. */
+	public static final boolean STANDING_FINISHERS = on("standing_finishers", "Standing finishers: a foe whose guard you just broke can be finished on their feet (needs executions and posture)") && EXECUTIONS;
+	/** Stealth kills and quiet takedowns, from behind or on a sleeper. */
+	public static final boolean STEALTH_KILLS = on("stealth_kills", "Stealth: the same two inputs kill or choke out someone who hasn't seen you, from behind or asleep");
+	/** A power's own finishers on empty hands. */
+	public static final boolean POWER_FINISHERS = on("power_finishers", "Power finishers: with empty hands, your power finishes the downed its own way (needs executions)") && EXECUTIONS;
+	/** An orc's or a raging Brute's tears. */
+	public static final boolean TEARS = on("tears", "Tears: an orc's or a raging Brute's bare hands can tear a downed foe apart (needs executions)") && EXECUTIONS;
+	/** The Killing Cleave (Kingdoms' Combat Arts). */
+	public static final boolean KILLING_CLEAVE = on("killing_cleave", "Killing Cleave: with the perk, a held blow that kills carries on into an execution, and breaks guards (needs executions and swings)") && EXECUTIONS && SWINGS;
+	/** Landing on a foe from a height. */
+	public static final boolean DROP_ATTACKS = on("drop_attacks", "Drop attacks: fall onto a foe to put them down or kill them");
+	/** Enemies finish a downed player who's left lying. */
+	public static final boolean MOB_EXECUTIONS = on("mob_executions", "Enemies' executions: after ten seconds one of them comes to finish a downed player, one at a time");
+	/** Players may execute each other. */
+	public static final boolean PLAYER_EXECUTIONS = on("player_executions", "Players can execute each other, where players can hurt each other");
+	/** The kick from the ground, yours and trained fighters'. */
+	public static final boolean DOWN_KICK = on("down_kick", "Kick from the ground: attack while down kicks whoever stands over you back a step; trained fighters do it too");
+	/** What going down looks and sounds like to you. */
+	public static final boolean FALL_FEEL = on("fall_feel", "Going down: a hard fall, the world muffled, the edges closing in, dark while you lie face down");
+	/** A hit on whoever is reviving breaks it off. */
+	public static final boolean REVIVE_BREAK = on("revive_break", "A hit on whoever is reviving you breaks it off; what they'd done is kept");
+
 	static @org.jspecify.annotations.Nullable Boolean testLaunch, testAirSlash, testPlunge, testEnemyStep;
 	static @org.jspecify.annotations.Nullable Boolean testShields, testShieldParry, testShieldBash;
 

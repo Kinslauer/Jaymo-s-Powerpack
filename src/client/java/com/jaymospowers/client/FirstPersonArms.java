@@ -472,7 +472,7 @@ public final class FirstPersonArms {
 	 */
 	private static void struggle(Mix mix, LocalPlayer self, AvatarRenderState avatar, boolean main) {
 		boolean on = avatar.deathTime <= 0.0F
-			&& (false || false);
+			&& com.jaymospowers.core.finisher.ExecutionLock.locked(self);
 		PoseBlend.Track track = STRUGGLE.track(avatar.id * 2 + (main ? 0 : 1), on);
 		if (track == null) {
 			return;
