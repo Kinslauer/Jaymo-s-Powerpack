@@ -26,5 +26,7 @@
 	"training.jaymospowers.spot.hourglass": "The sand runs. You count every grain.",
 	"training.jaymospowers.spot.tuning": "The ring of it settles into your bones.",
 	"training.jaymospowers.spot.drills": "Weapon drills.",
-	"item.jaymospowers.weighted_gi.desc": "Lead-lined training gi. Slows you down; Z Fighters and Gravity users train harder in it."
+	"item.jaymospowers.weighted_gi.desc": "Lead-lined training gi. Slows you down; Z Fighters and Gravity users train harder in it.",
+  "message.jaymospowers.training.rested": "Your training took hold while you slept",
+  "message.jaymospowers.training.enough": "That's all today can teach you. Sleep on it."
 }
