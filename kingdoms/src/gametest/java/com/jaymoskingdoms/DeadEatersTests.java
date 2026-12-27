@@ -42,13 +42,22 @@ public final class DeadEatersTests {
 		return player;
 	}
 
+	/** (walkers made under a test's lid are put out on top of it, out of sight: OffRoofs; so they're stood where they're wanted after) */
+	private static Villager villager(final GameTestHelper helper, final BlockPos at) {
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, at);
+		final Vec3 spot = Vec3.atBottomCenterOf(helper.absolutePos(at));
+		v.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+		return v;
+	}
+
 	@GameTest
 	public void whoeverSeesItThinksThemAMonsterButTheWrothDont(final GameTestHelper helper) {
 		final ServerPlayer player = shutIn(helper);
-		final Villager one = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
-		final Villager wroth = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 3));
+		final Villager one = villager(helper, new BlockPos(5, 1, 5));
+		final Villager wroth = villager(helper, new BlockPos(5, 1, 3));
 		wroth.addTag(WrothFolk.TAG);
-		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "they're there to see it");
+		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "nobody's there to see it: creative %s, minds %s, in sight %s, stands at %s",
+			player.isCreative(), DeadEaters.minds(one), one.hasLineOfSight(player), helper.relativeVec(one.position()));
 		DeadEaters.fed(player, true, EntityTypes.VILLAGER, true);
 		check(helper, Suspicion.strength(one, player) >= DeadEaters.SUSPECT, "they suspect something's in them: %s", Suspicion.strength(one, player));
 		check(helper, Recollections.of(one, player).stream().anyMatch(r -> r.kind().equals(Recollections.Kind.ATE_DEAD.key())), "they remember it");
@@ -63,8 +72,9 @@ public final class DeadEatersTests {
 	@GameTest
 	public void aBeastOnlySickensThem(final GameTestHelper helper) {
 		final ServerPlayer player = shutIn(helper);
-		final Villager one = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(5, 1, 5));
-		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "they're there to see it");
+		final Villager one = villager(helper, new BlockPos(5, 1, 5));
+		check(helper, !player.isCreative() && DeadEaters.minds(one) && one.hasLineOfSight(player), "nobody's there to see it: creative %s, minds %s, in sight %s, stands at %s",
+			player.isCreative(), DeadEaters.minds(one), one.hasLineOfSight(player), helper.relativeVec(one.position()));
 		DeadEaters.fed(player, true, EntityTypes.COW, false);
 		check(helper, Suspicion.strength(one, player) == 0 && !DeadEaters.shuns(one, player), "a cow's no reason to run");
 		check(helper, PlayerStory.of(player).isEmpty(), "nor a tale to tell");
