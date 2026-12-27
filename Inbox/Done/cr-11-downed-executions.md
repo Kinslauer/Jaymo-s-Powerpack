@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-cloud (combat rebuild thread cmsg_017LSt6rWz6CzxSGvzDd41XWHkdBSvujxaAA72HjgYVoxk; Andy: put the rest on the vault so another agent can pick it up)
 asked: 2026-12-25
@@ -36,3 +36,4 @@ fight, so nobody can be executed until this lands.
 - 2026-12-27 02:33 PR #4290 open; Andy said merge when checks pass. Not done: the one doorway in front of Downed.
 - 2026-12-27 02:53 Text pass: Reviewed lang changes in PR #4290 (cr11-downed-executions): body_menu.json execute tip rewritten for clarity; within.json execution names standardized (Woodcutter→Executioner, Laid to rest→Staff strike); wounds.json down message simplified; shields_streaks.json hit streak messages added; finishers.json some gamerule messages removed. All changes maintain mod voice: direct, no purple prose, no modern slang, no em dashes, format codes preserved. Build compiled successfully with pr_checks.py passed.
 - 2026-12-27 03:04 Andy, 2026-12-27: downed marksmen/ranged guards ready their rifle, bow or crossbow and still fire, after 3 to 8 s spent aiming. Added to #4290.
+- 2026-12-27 03:47 PR #4290 is merged into master; moved to Inbox/Done.

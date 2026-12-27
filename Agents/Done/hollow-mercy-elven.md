@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 pr: 4291
 task: Hollow mercy tales and Elven heritage
 branch: codex/hollow-mercy-elven
@@ -20,3 +20,6 @@ Local commit f7dc4842ef. Kingdoms build and game test compilation passed. 112 ta
 Added HeritagePhysiology (impact ratings, diets, natural floor-rest habits, Endborn reach, Feline creeper aversion, Avian/Elven/Nightborn wake bonuses), Impact rating pill on HeritageScreen/LifeStoryScreen, and 13 heritage-specific life story upbringings with keepsakes. Kingdoms build, game test compilation and packaged JAR lang verification (75/75 keys) passed. In-game playtesting remains open.
 
 2026-12-27 (Claude Code): PR #4291. Reviewed the heritage habits and fixed the morning bonuses, the Nightborn heal, Verdant water, food tags and the sentinels' bow. Added PackWater (people carry and drink water, carry medicine), SurvivalLoot (both in chests) and DrinkArmMixin. Built; game tests left to CI; not played.
+
+## Notes
+- 2026-12-27 03:47 PR #4291 is merged into master; moved to Agents/Done.
