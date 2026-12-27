@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,14 +36,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.5.29) The client half of {@link Quests}: the giver's screen ({@link QuestScreen}), the marks over givers' heads (a
- * gold <b>!</b>: work on offer; a <b>?</b>: one of your quests, gold once it's ready to turn in) and the quest tracker on
- * the right of the screen. A quest pinned in the journal ({@link JournalScreen}) is tracked alone: its name, its step
- * and roughly which way it lies.
+ * gold <b>!</b>: work on offer; a <b>?</b>: one of your quests, gold once it's ready to turn in) and the goal box on
+ * the left of the screen: one quest at a time, the one pinned in the journal ({@link JournalScreen}) or else the one that
+ * last moved on, with its step and roughly which way it lies.
  */
 public final class QuestClient {
-	/** Tracker: how many quests it lists, its width, how far down the right edge it starts (under the effect icons). */
-	static final int TRACKED = 3, WIDTH = 150, TOP = 52;
-	/** The pinned quest's rough way: under this many blocks it's "close by", then "near", "some way", "far", and past the last "very far". */
+	/** The goal box: its text's width, and its row on the left rail (under the power badge). */
+	static final int WIDTH = 140, ROW = 15;
+	/** How long the box stays after a change and takes to fade, how long a finished step shows ticked, and a finished quest its "Done" (ms). */
+	static final long STAY_MS = 12000L, FADE_MS = 1500L, TICK_MS = 2500L, OVER_MS = 4000L;
+	/** A goal's rough way: under this many blocks it's "close by", then "near", "some way", "far", and past the last "very far". */
 	static final double ROUGH_HERE = 24.0, ROUGH_NEAR = 100.0, ROUGH_SOME = 400.0, ROUGH_FAR = 1200.0;
 	/** Marks: how big; how far over the name tag spot their foot is (blocks), clear of the name tag; over a speech bubble, this much more per line. */
 	static final float MARK_SCALE = 0.065F;
@@ -53,6 +56,8 @@ public final class QuestClient {
 	private static List<QuestNet.Tracked> log = List.of();
 	/** The id of the quest tracked alone, or "". */
 	private static String pinned = "";
+	/** Whether a log has come since joining: the first one is no news. */
+	private static boolean joined;
 	/** Givers of the player's quests → whether one's ready. */
 	private static final Map<UUID, Boolean> GIVERS = new HashMap<>();
 
@@ -74,8 +79,11 @@ public final class QuestClient {
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(QuestNet.Open.TYPE, (payload, context) -> context.client().gui.setScreen(new QuestScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(QuestNet.Log.TYPE, (payload, context) -> {
+			List<QuestNet.Tracked> before = log;
 			log = List.copyOf(payload.quests());
 			pinned = payload.pinned();
+			follow(before, log, !joined);
+			joined = true;
 			GIVERS.clear();
 			for (QuestNet.Tracked t : log) {
 				GIVERS.merge(t.giver(), t.ready(), Boolean::logicalOr);
@@ -91,6 +99,11 @@ public final class QuestClient {
 			log = List.of();
 			pinned = "";
 			GIVERS.clear();
+			goal = null;
+			finished = null;
+			over = false;
+			joined = false;
+			off = -1;
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MOB_EFFECTS, JaymosKingdoms.id("quest_tracker"), QuestClient::tracker);
 	}
@@ -179,68 +192,151 @@ public final class QuestClient {
 
 	// ---- the tracker ---------------------------------------------------------------------------------------------------
 
+	/** A quest that was tracked, as the box shows it, and when its step last changed (ms). */
+	private static QuestNet.@Nullable Tracked goal;
+	/** The step just finished (its line shows ticked for {@link #TICK_MS}), or null. */
+	private static @Nullable Component finished;
+	/** The whole quest is over: the box says so, in green, for {@link #OVER_MS}. */
+	private static boolean over;
+	private static long changedAt, finishedAt;
+	/** How far off it was when last shown, in {@link #far}'s steps (-1: not known): a step nearer or further shows the box again. */
+	private static int off = -1;
+
+	/** Fresh news of the log: which goal to show, and whether it has moved on ({@code first}: the first log after joining). */
+	private static void follow(List<QuestNet.Tracked> before, List<QuestNet.Tracked> now, boolean first) {
+		long ms = Util.getMillis();
+		QuestNet.Tracked next = null;
+		// the one pinned in the journal, else the one whose step has just changed (or is new), else the one shown already
+		for (QuestNet.Tracked t : now) {
+			if (!pinned.isEmpty() && t.id().equals(pinned)) {
+				next = t;
+			}
+		}
+		if (next == null && !first) {
+			for (QuestNet.Tracked t : now) {
+				if (moved(before, t)) {
+					next = t;
+					break;
+				}
+			}
+		}
+		if (next == null && goal != null) {
+			for (QuestNet.Tracked t : now) {
+				if (t.id().equals(goal.id())) {
+					next = t;
+				}
+			}
+		}
+		if (over && !first) {
+			return;
+		}
+		boolean gone = goal != null && now.stream().noneMatch(t -> t.id().equals(goal.id()));
+		if (gone && goal.ready() && !first) {
+			// (handed in: "Done", then on to the next)
+			over = true;
+			finished = null;
+			changedAt = finishedAt = ms;
+			return;
+		}
+		if (next == null) {
+			next = now.isEmpty() ? null : now.getFirst();
+		}
+		boolean same = goal != null && next != null && next.id().equals(goal.id());
+		if (same && !next.objective().getString().equals(goal.objective().getString())) {
+			// (a count going up is the same step, further on: only a step left behind is ticked)
+			if (next.ready() || !words(next.objective()).equals(words(goal.objective()))) {
+				finished = goal.objective();
+				finishedAt = ms;
+			}
+			changedAt = ms;
+		} else if (!same || next.ready() != goal.ready()) {
+			finished = null;
+			changedAt = ms;
+			off = -1;
+		}
+		over = false;
+		goal = next;
+	}
+
+	private static boolean moved(List<QuestNet.Tracked> before, QuestNet.Tracked t) {
+		for (QuestNet.Tracked old : before) {
+			if (old.id().equals(t.id())) {
+				return old.ready() != t.ready() || !old.objective().getString().equals(t.objective().getString());
+			}
+		}
+		return true;
+	}
+
+	/** A step's words without its numbers. */
+	private static String words(Component step) {
+		return step.getString().replaceAll("[0-9]+", "");
+	}
+
+	/**
+	 * The goal box (Andy's screen pick, 2026-12-27): one goal, on the left: its name, its step and roughly which way. A
+	 * step done is ticked before the next takes its place, one ready to hand in turns green, and when nothing has changed for
+	 * a while the box fades out. It comes back when something does, or while the player list key is held.
+	 */
 	private static void tracker(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player == null || log.isEmpty()) {
+		long ms = Util.getMillis();
+		if (over && ms - finishedAt > OVER_MS) {
+			over = false;
+			goal = null;
+			follow(log, log, true);
+		}
+		if (player == null || goal == null) {
 			return;
 		}
 		Font font = mc.font;
-		int x = graphics.guiWidth() - WIDTH - 4;
-		int y = TOP;
-		int shown = 0;
-		// (a pinned quest is listed alone, its way in rough words)
-		QuestNet.Tracked only = null;
-		for (QuestNet.Tracked t : log) {
-			if (!pinned.isEmpty() && t.id().equals(pinned)) {
-				only = t;
-			}
+		boolean ticking = !over && finished != null && ms - finishedAt < TICK_MS;
+		Component where = over || ticking ? null : goal.target().map(pos -> rough(player, pos)).orElse(null);
+		int now = where == null ? off : far(player, goal.target().get());
+		if (now != off) {
+			changedAt = off >= 0 ? ms : changedAt;
+			off = now;
 		}
-		boolean alone = only != null;
-		for (QuestNet.Tracked t : alone ? List.of(only) : log) {
-			if (shown++ >= TRACKED) {
-				break;
-			}
-			List<FormattedCharSequence> title = font.split(t.title(), WIDTH);
-			List<FormattedCharSequence> goal = font.split(t.objective(), WIDTH);
-			Component where = t.target().map(pos -> alone ? rough(player, pos) : direction(player, pos)).orElse(null);
-			int lines = Math.min(1, title.size()) + Math.min(2, goal.size()) + (where == null ? 0 : 1);
-			graphics.fill(x - 3, y - 2, x + WIDTH + 2, y + lines * 10, HudStyle.PLATE_SOFT);
-			graphics.text(font, title.get(0), x, y, t.royal() ? ROYAL : GOLD);
-			y += 10;
-			for (int i = 0; i < Math.min(2, goal.size()); i++) {
-				graphics.text(font, goal.get(i), x, y, t.ready() ? 0xFF66EE66 : 0xFFDDDDDD);
-				y += 10;
-			}
-			if (where != null) {
-				graphics.text(font, where, x, y, GREY);
-				y += 10;
-			}
-			y += 4;
+		Component step = over ? Component.translatable("quest.jaymoskingdoms.tracker.done") : ticking ? finished : goal.objective();
+		boolean green = over || ticking || goal.ready();
+		List<FormattedCharSequence> lines = font.split(green ? Component.literal("\u2714 ").append(step) : step, WIDTH);
+		int rows = Math.min(2, lines.size()), h = 14 + (rows + (where == null ? 0 : 1)) * 10, w = WIDTH + 8;
+		float a = mc.options.keyPlayerList.isDown() ? 1.0F : Ui.clamp01(1.0F - (ms - changedAt - STAY_MS) / (float)FADE_MS);
+		if (a < 0.06F) {
+			HudZones.rest(HudZones.RAIL, "jaymoskingdoms:goal", ROW, w, h);
+			return;
+		}
+		int[] at = HudZones.place(HudZones.RAIL, "jaymoskingdoms:goal", ROW, w, h);
+		if (at == null) {
+			return;
+		}
+		int x = at[0], y = at[1], accent = green ? HudStyle.opaque(Ui.GOOD) : goal.royal() ? ROYAL : GOLD;
+		graphics.fill(x, y, x + w, y + h, Ui.fade(HudStyle.PLATE_SOFT, a));
+		graphics.fill(x, y, x + 1, y + h, Ui.fade(accent, a));
+		graphics.text(font, font.split(goal.title(), WIDTH).getFirst(), x + 5, y + 3, Ui.fade(accent, a));
+		int ty = y + 13;
+		for (int i = 0; i < rows; i++, ty += 10) {
+			graphics.text(font, lines.get(i), x + 5, ty, Ui.fade(green ? 0xFF66EE66 : 0xFFDDDDDD, a));
+		}
+		if (where != null) {
+			graphics.text(font, where, x + 5, ty, Ui.fade(GREY, a));
 		}
 	}
 
-	/** How far and which way {@code pos} lies from the player. */
-	private static Component direction(LocalPlayer player, BlockPos pos) {
+	/** How many steps off {@code pos} is, from 0 (close by) to 4 (very far). */
+	private static int far(LocalPlayer player, BlockPos pos) {
 		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
-		int distance = (int)Math.round(Math.sqrt(dx * dx + dz * dz));
-		// (0 = south in Minecraft's yaw; eight points of the compass)
-		double angle = Math.toDegrees(Math.atan2(dx, dz));
-		String[] points = {"s", "se", "e", "ne", "n", "nw", "w", "sw"};
-		int i = (int)Math.floorMod(Math.round(angle / 45.0), 8L);
-		return Component.translatable("quest.jaymoskingdoms.tracker.where", distance, Component.translatable("quest.jaymoskingdoms.tracker." + points[i]));
+		double distance = Math.sqrt(dx * dx + dz * dz);
+		return distance < ROUGH_HERE ? 0 : distance < ROUGH_NEAR ? 1 : distance < ROUGH_SOME ? 2 : distance < ROUGH_FAR ? 3 : 4;
 	}
 
 	/** Roughly how far and which way {@code pos} lies from the player, in words. */
-	private static Component rough(LocalPlayer player, BlockPos pos) {
-		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
-		double distance = Math.sqrt(dx * dx + dz * dz);
-		if (distance < ROUGH_HERE) {
-			return Component.translatable("quest.jaymoskingdoms.tracker.rough.here");
-		}
+	static Component rough(LocalPlayer player, BlockPos pos) {
+		String[] words = {"here", "near", "some", "far", "very_far"};
+		// (0 = south in Minecraft's yaw; eight points of the compass)
 		String[] points = {"s", "se", "e", "ne", "n", "nw", "w", "sw"};
+		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
 		int i = (int)Math.floorMod(Math.round(Math.toDegrees(Math.atan2(dx, dz)) / 45.0), 8L);
-		String far = distance < ROUGH_NEAR ? "near" : distance < ROUGH_SOME ? "some" : distance < ROUGH_FAR ? "far" : "very_far";
-		return Component.translatable("quest.jaymoskingdoms.tracker.rough." + far, Component.translatable("quest.jaymoskingdoms.tracker." + points[i]));
+		return Component.translatable("quest.jaymoskingdoms.tracker.rough." + words[far(player, pos)], Component.translatable("quest.jaymoskingdoms.tracker." + points[i]));
 	}
 }
