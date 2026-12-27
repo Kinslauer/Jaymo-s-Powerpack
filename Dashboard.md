@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -26,6 +26,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
 - [ ] #4309 Deepbore - the Worldmaw's and Earth sorcery's god-tier ultimate (Powers, Kingdoms, 2026-12-27)
+- [ ] #4308 Titan's packed shot (Powers, 2026-12-27)
 - [ ] #4306 Twin Suns and the Eightfold Gate - Z Fighter's god-tier ultimates (Powers, 2026-12-27)
 - [ ] #4305 Cinderwing - Smoke's god-tier ultimate (Powers, 2026-12-27)
 - [ ] #4304 The Whole Sky - Wind Control's god-tier ultimate (Powers, 2026-12-27)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4243 the Wroth's animals are peaceful again (Powers, 2026-12-26)
 - [ ] #4241 eastern sword schools on the fight core (Powers, Kingdoms, 2026-12-26)
 - [ ] #4240 Bodies no longer fly off when swung and let go, lie their own way, and butchered frames lie on their ragdoll (Kitchen, 2026-12-26)
-- [ ] #4239 Tab enters and leaves combat mode (Powers, Kingdoms, 2026-12-26)
-- …and 1657 older ones.
+- …and 1658 older ones.
 
 ## Health
 
