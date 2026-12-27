@@ -31519,3 +31519,11 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 
 - Before a castle is raised beside a new capital's town, its ground is checked for buildings it would cut. A building can start up to 8 chunks outside the land that was loaded for this, and that chunk was read on the spot with everyone waiting: one tick of 5.9 seconds in a brand new world on a test server.
 - Those chunks are now asked for in the background and the capital is founded once they're there (`Loaded.startsRead`), for the story's first capital and for any Epic town you walk up to. Game test `StructureStartsTests`. Reason only. Built; not played.
+
+## 0.26.46 (2026-12-27): land is made ahead round where you're staying first, then out to 6,000 blocks from spawn (#4286)
+
+- Andy's fast flight picks (2026-12-27): "Round where you two are first, then on out to 6,000 blocks from spawn". It was one square of 3,000 blocks round spawn. Now it goes a region file (512 blocks) at a time and asks where to go next after each: within 1,500 blocks of where a player is staying now (five minutes without going more than 256 blocks), then round places you stayed before, then from spawn out (`PregenPlan`). A restart goes on with the next one.
+- About 26 GB of world and 26 hours of making by the end, against 6.5 of each. It stops while less than 15 GB is free on the disk. It still pauses whenever a player waits on land.
+- With nobody on, the game puts itself to sleep a minute after the last player leaves, but Chunky works on. The guard that pauses it before memory runs out slept too, so it never ran at the time it was written for (the 2026-12-24 crash was with nobody on). It now runs either way (`PregenTickMixin`).
+- To stop it in a world, put the word `off` on a line of its own in `jaymoskingdoms-pregen.txt` in the world folder. A Chunky task you start, pause or cancel yourself is left alone.
+- Reason only. Game tests in `PregenPacingTests`. Built; not played.
