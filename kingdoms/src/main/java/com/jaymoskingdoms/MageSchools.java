@@ -181,7 +181,12 @@ public final class MageSchools {
 		OFFERED.put(id, s);
 	}
 
+	/** Casts practised wait for the night's sleep ({@link Slept}): this many in a school a day at the most. */
+	private static final String WAITS = "school";
+	static final float CASTS_A_DAY = 40.0F;
+
 	static void register() {
+		Slept.kind(WAITS, CASTS_A_DAY, true, (player, due) -> studied(player, due.getKey(), Math.round(due.getValue())));
 		ServerTickEvents.END_SERVER_TICK.register(MageSchools::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SUMMONED.clear();
@@ -305,14 +310,19 @@ public final class MageSchools {
 			return;
 		}
 		LAST_PRACTICE.put(player.getUUID(), now);
+		Slept.bank(player, WAITS, s.school(), 1.0F);
+	}
+
+	/** Slept on: {@code casts} more in {@code school}. */
+	private static void studied(ServerPlayer player, String school, int casts) {
 		Skills.Progress p = Skills.of(player);
 		Map<String, Integer> xp = new HashMap<>(p.xp());
-		int before = xp.getOrDefault(XP_PREFIX + s.school(), 0);
-		xp.put(XP_PREFIX + s.school(), before + 1);
+		int before = xp.getOrDefault(XP_PREFIX + school, 0);
+		xp.put(XP_PREFIX + school, before + casts);
 		player.setAttached(Skills.PROGRESS, new Skills.Progress(Map.copyOf(xp), p.ranks()));
-		if ((before + 1) % CASTS_PER_POINT == 0) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.point", Component.translatable("school.jaymoskingdoms." + s.school()),
-				points(player, s.school())).withColor(colour(s.school())));
+		if ((before + casts) / CASTS_PER_POINT > before / CASTS_PER_POINT) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.point", Component.translatable("school.jaymoskingdoms." + school),
+				points(player, school)).withColor(colour(school)));
 		}
 	}
 

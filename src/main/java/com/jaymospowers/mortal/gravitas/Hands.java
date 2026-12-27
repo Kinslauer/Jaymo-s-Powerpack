@@ -22,6 +22,14 @@ public record Hands(int doing, long since) {
 	public static final AttachmentType<Hands> HANDS = AttachmentRegistry.create(JaymosPowers.id("gravitas_hands"),
 		builder -> builder.syncWith(CODEC, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Called by Jaymo's Kingdoms (reflection): whether {@code body}'s arms are at something seen best standing up (a punch drawn back or
+	 * thrown, a boulder overhead, someone held by the neck), so its flight doesn't lay it flat meanwhile. Works on both sides.
+	 */
+	public static boolean busy(LivingEntity body) {
+		return body.hasAttached(ChargedPunch.WIND) || body.hasAttached(HANDS);
+	}
+
 	static void set(LivingEntity user, int doing) {
 		user.setAttached(HANDS, new Hands(doing, user.level().getGameTime()));
 	}

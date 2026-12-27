@@ -31,6 +31,8 @@
 			"com.jaymoskingdoms.MaxWorldTests",
 			"com.jaymoskingdoms.ShipHelmTests",
 			"com.jaymoskingdoms.sailing.ShipJoinTests",
+			"com.jaymoskingdoms.TreeLeafDistanceTests",
+			"com.jaymoskingdoms.StructureStartsTests",
 			"com.jaymoskingdoms.CastleTests",
 			"com.jaymoskingdoms.FarPlacesTests",
 			"com.jaymoskingdoms.HonorCityTests",

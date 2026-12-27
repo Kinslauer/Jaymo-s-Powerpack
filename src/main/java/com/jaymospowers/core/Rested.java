@@ -108,6 +108,17 @@ public final class Rested {
 		return player.getAttachedOrElse(WAITING, Map.of()).getOrDefault(id, 0.0F);
 	}
 
+	/** Everything that waits for {@code player}'s next night's sleep, by {@code kind} or {@code kind/which}. Works on both sides. */
+	public static Map<String, Float> all(Player player) {
+		return player.getAttachedOrElse(WAITING, Map.of());
+	}
+
+	/** How much of a day's worth of {@code id} waits (0 to 1, or -1 for a kind this side doesn't know). Works on both sides. */
+	public static float share(Player player, String id) {
+		Kind kind = of(id);
+		return kind == null ? -1.0F : Math.min(1.0F, waiting(player, id) / most(player, kind));
+	}
+
 	/** What waits of {@code id} is gone (the power it was for is another now). */
 	static void forget(ServerPlayer player, String id) {
 		Map<String, Float> had = player.getAttachedOrElse(WAITING, Map.of());

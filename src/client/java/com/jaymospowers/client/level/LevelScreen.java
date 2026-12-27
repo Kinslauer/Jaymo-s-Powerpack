@@ -56,6 +56,7 @@ public class LevelScreen extends Screen {
 
 	public static void register() {
 		PowerPage.register();
+		BodyPage.register();
 		MenuTabs.register("leveling", 11, () -> new ItemStack(Items.EXPERIENCE_BOTTLE), Component.translatable("menu.jaymospowers.tab.leveling"),
 			() -> Minecraft.getInstance().gui.setScreen(new LevelScreen()), s -> s instanceof LevelScreen, s -> ((LevelScreen)s).corner(), () -> true);
 		MenuTabs.group("leveling", "powers");

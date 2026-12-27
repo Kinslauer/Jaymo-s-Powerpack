@@ -1100,7 +1100,11 @@ public class PowerScreen extends Screen {
 				? Component.translatable("screen.jaymospowers.gravitas.next", GravitasKit.name(next), Math.round(progress * 100.0F))
 				: Component.translatable("screen.jaymospowers.gravitas.wait", GravitasKit.name(waiting),
 					Component.translatable("screen.jaymospowers.heavy_blood.reach." + waiting.reach));
-			line(graphics, text, x, y, w, next != null ? COLOR_TEXT : COLOR_DIM);
+			var waking = GravitasKit.waking(player);
+			if (waking != null) {
+				text = Component.translatable("screen.jaymospowers.gravitas.waking", GravitasKit.name(waking), Component.translatable("gravitas.jaymospowers." + waking.id() + ".wakes"));
+			}
+			line(graphics, text, x, y, w, waking != null ? COLOR_GOLD : next != null ? COLOR_TEXT : COLOR_DIM);
 			bar(graphics, x, y + 10, w, progress, COLOR_GOLD);
 			if (over(mouseX, mouseY, x, y - 1, w, 16)) {
 				hoverTitle = Component.translatable("screen.jaymospowers.tab.gravitas");
@@ -1161,7 +1165,9 @@ public class PowerScreen extends Screen {
 			} else {
 				int strength = Math.round(kit.strength(move) * 100.0F);
 				line(graphics, GravitasKit.name(move), tx, sy + 1, tw, open ? COLOR_TEXT : COLOR_DIM);
-				line(graphics, Component.translatable("screen.jaymospowers.gravitas.strength", strength), tx, sy + 10, tw, open ? COLOR_GOLD : COLOR_DIM);
+				int slept = Math.round(com.jaymospowers.core.Rested.waiting(player, GravitasKit.WAITS_MOVE + "/" + move.id()) * 90.0F / GravitasKit.FULL);
+				line(graphics, slept > 0 ? Component.translatable("screen.jaymospowers.gravitas.strength_waiting", strength, slept)
+					: Component.translatable("screen.jaymospowers.gravitas.strength", strength), tx, sy + 10, tw, open ? COLOR_GOLD : COLOR_DIM);
 			}
 			if (over(mouseX, mouseY, sx, sy, gravitasW(), SLOT)) {
 				hover.clear();
@@ -1170,6 +1176,9 @@ public class PowerScreen extends Screen {
 				} else {
 					hoverTitle = GravitasKit.name(move);
 					hover.add(Component.translatable("gravitas.jaymospowers." + move.id() + ".desc"));
+					boolean perfected = GravitasKit.perfected(player, move);
+					hover.add(Component.translatable(perfected ? "screen.jaymospowers.gravitas.full" : "screen.jaymospowers.gravitas.full_later",
+						Component.translatable("gravitas.jaymospowers." + move.id() + ".full")).withStyle(perfected ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.DARK_GRAY));
 					if (!open) {
 						hover.add(Component.translatable("screen.jaymospowers.gravitas.needs", Component.translatable("screen.jaymospowers.heavy_blood.reach." + move.reach)));
 					}

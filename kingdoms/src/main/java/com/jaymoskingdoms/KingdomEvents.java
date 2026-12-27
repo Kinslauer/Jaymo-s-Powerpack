@@ -220,6 +220,10 @@ public final class KingdomEvents {
 			// a seat compound: a kingdom in its castle far from any realm, else a fiefdom of the kingdom near, or a village ({@link SeatCompounds#found})
 			founded = SeatCompounds.found(level, bell.get(), village.start());
 		} else if (Seats.epic(village.id()) && Factions.realmNear(server, bell.get(), CAPITAL_SPACING) == null && !Isles.small(level, bell.get())) {
+			if (!Loaded.startsRead(level, b, StoryGround.CITADEL_RADIUS)) {
+				// (its castle's site is looked for among the buildings there: the next check finds them read)
+				return;
+			}
 			founded = foundIn(level, bell.get(), village.start());
 			// (walled-city pick c4) now and then a walled capital is a free city instead
 			FreeCities.consider(level, founded);
