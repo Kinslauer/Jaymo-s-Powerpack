@@ -1,12 +1,12 @@
 ---
-updated: 2026-12-27 08:52
+updated: 2026-12-27 10:00
 ---
 # Open PRs
 
-1 open, as of 2026-12-27 08:52. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-27 10:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4295](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4295) A Solmeri's grab no longer crashes the game; the narrator's hotkey stays off
-- **Branch:** `claude/solmeri-hands-crash` · **Updated:** 2026-12-27 (today)
-- **Checks:** ✅ 9 passed
+## [#4299](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4299) Heaven's Armoury: a Divine-born Arsenal user's ultimate
+- **Branch:** `heavens-armoury` · **Updated:** 2026-12-27 (today)
+- **Checks:** ⏳ 4 of 5 running
 - **Agent:** no agent note
