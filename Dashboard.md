@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 01:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 01:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4288 finished land out to 1,000 blocks is sent for Distant Horizons to draw (Powers, 2026-12-27)
 - [ ] #4287 a thin bar under the crosshair while you wait at the edge of finished land (Powers, 2026-12-27)
 - [ ] #4285 flying fast into new land gets you about half as far again (Powers, 2026-12-27)
 - [ ] #4284 a new world's first castle no longer stops the server while its ground is looked for (Kingdoms, 2026-12-27)
@@ -83,12 +84,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4214 Other people's ships (space travel, part 7) (Powers, Kingdoms, 2026-12-26)
 - [ ] #4213 The Dart and the Mule, power points, and ships that come apart (space travel, part 6) (Powers, 2026-12-26)
 - [ ] #4212 Armed people (Powers, Kingdoms, 2026-12-26)
-- [ ] #4211 One deep space for both of you, with places in it (space travel, part 5) (Powers, 2026-12-26)
-- …and 1640 older ones.
+- …and 1641 older ones.
 
 ## Health
 
-14 problems in the notes: [[Health]].
+15 problems in the notes: [[Health]].
 
 ## Last week
 

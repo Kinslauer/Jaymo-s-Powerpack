@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-26 19:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 01:53). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**14 problems.**
+**15 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -12,6 +12,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
+- [[Agents/hollow-mercy-elven|hollow-mercy-elven]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/talk-hails-quieter-draft|talk-hails-quieter-draft]]: `status: waiting-on-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Missing PR numbers
