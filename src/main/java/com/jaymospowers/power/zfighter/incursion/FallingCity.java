@@ -33,6 +33,7 @@ final class FallingCity {
 	private final boolean ruined;
 	private final int x0;
 	private final int z0;
+	private final int floor;
 	private final int dx;
 	private final int dz;
 	private final Random random;
@@ -51,7 +52,9 @@ final class FallingCity {
 		"barrel[facing=up]"
 	};
 
-	FallingCity(WorldGenLevel level, int cityX, int cityZ, long seed, boolean ruined, int chunkX, int chunkZ) {
+	/** {@code floor}: the height of its streets. */
+	FallingCity(WorldGenLevel level, int cityX, int cityZ, long seed, boolean ruined, int chunkX, int chunkZ, int floor) {
+		this.floor = floor;
 		this.level = level;
 		this.ruined = ruined;
 		this.x0 = chunkX * 16;
@@ -123,7 +126,7 @@ final class FallingCity {
 	}
 
 	private void raw(int x, int y, int z, BlockState state, String said) {
-		this.pos.set(this.x0 + x, Landing.FLOOR + y, this.z0 + z);
+		this.pos.set(this.x0 + x, this.floor + y, this.z0 + z);
 		if (this.ruined && said.contains("leaves")) {
 			return;
 		}

@@ -54,7 +54,8 @@ public class ScratchPictureTests {
 			}
 			places.add(at);
 		}
-		ByteArrayOutputStream[] bytes = {new ByteArrayOutputStream()};
+		int[] city = Pangaea.trial().city;
+		places.add(new int[] {city[0] * 16, city[1] * 16});
 		int[] n = {0, 0};
 		long[] began = {System.nanoTime()};
 		short[][] tall = new short[places.size()][WIDE * 16 * WIDE * 16];
