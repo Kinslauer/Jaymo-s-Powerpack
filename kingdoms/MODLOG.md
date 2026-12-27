@@ -31672,3 +31672,17 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 ## 0.26.62 (2026-12-27): Powers' sharks follow blood too (#4319)
 
 - Jaymo's Powers' six big sharks (porbeagle, oceanic whitetip, tiger, blue, hammerhead, great white) hunt by blood scent like the other mods' sharks. The scent goes past pups, which can't bite, to a grown shark.
+
+## 0.26.63 (2026-12-27): folk who see you feed on the dead think you a monster (#4314)
+
+- Andy, 2026-12-27: "everyone outside of the wroth and vampires look down on this vehemently, and will think you are a monster or possessed".
+- **Drink from one of the people's bodies, or eat part of one, where someone sees**: they cry out that you're a monster or possessed and
+  run (guards and the brave stand). Each of them likes you 15 hearts less, remembers it for 120 days, gossips about you by name, and
+  won't speak or trade with you for a day, up to three if they keep seeing it. Your own companions are horrified but still take your word.
+- **Where a realm's law holds** it's a crime, feeding on the dead, of medium weight: guards come for you and there's a bounty. Not for a
+  monster's or an undead's body. Word of it goes to other towns with your story for three weeks.
+- **A beast's body** only sickens them: a remark, and 4 hearts. No crime.
+- **Who doesn't mind**: the Wroth's own, vampires, and anyone on a vampire court's land. A mask fools them as it does for anything else.
+- Vampire players can drink from the dead (Powers): it feeds them as lapping a pool does. Seen at it, they're suspected as vampires.
+- Code: `DeadEaters`, `Suspicion.FIEND`, `Theft.Crime.DESECRATION`, `Recollections.Kind.ATE_DEAD`, `PlayerStory.Kind.ATE_DEAD`. One new loading hint.
+- Game tests: `DeadEatersTests`. Not played.
