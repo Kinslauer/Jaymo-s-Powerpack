@@ -41,6 +41,7 @@ public final class FlightProbe implements ModInitializer {
 	final ConcurrentLinkedQueue<Object[]> samples = new ConcurrentLinkedQueue<>();
 
 	@Override public void onInitialize() {
+    if (Boolean.getBoolean("fp.sheet")) Sheet.init();
 		String spec = System.getProperty("fp.legs", "");
 		if (spec.isEmpty()) return;
 		for (String s : spec.split(";")) { String[] p = s.split(","); legs.add(new Leg(p[0], Double.parseDouble(p[1]), Integer.parseInt(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5]), p.length > 6)); }

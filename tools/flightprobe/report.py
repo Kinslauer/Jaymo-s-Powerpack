@@ -21,9 +21,9 @@ if mode=="waits":
         g=[i for i,x in enumerate(st) if "ServerChunkCache.getChunk" in x and "Now" not in x]
         if g and any("managedBlock" in x for x in st[g[0]:]):
             n+=v; up=[short(x) for x in st[:g[0]] if not any(k in x for k in skip)]
-            w[" < ".join(up[-7:][::-1])]+=v
+            w[" < ".join(up[-13:][::-1])]+=v
     print("  server thread waiting on a chunk: %.1f%% of %d samples"%(n*100/total,total))
-    for k,v in w.most_common(14): print("  %5.1f%% %s"%(v*100/total,k[:330]))
+    for k,v in w.most_common(14): print("  %5.1f%% %s"%(v*100/total,k[:760]))
 elif mode in ("tree","sub"):
     root=N()
     for st,v in rows:

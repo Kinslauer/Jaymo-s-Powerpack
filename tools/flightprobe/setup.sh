@@ -23,4 +23,4 @@ CP="$MC:$(find libraries .fabric -name '*.jar' 2>/dev/null | tr '\n' ':')$(find 
 echo "$CP" > /tmp/cp
 mkdir -p /tmp/out && if ! javac -proc:none -nowarn -cp "$CP" -d /tmp/out $P/src/fp/*.java $P/src/fp/mixin/*.java; then
   javap -cp "$CP" net.minecraft.server.level.ServerPlayer net.minecraft.server.network.PlayerChunkSender net.minecraft.server.level.ServerChunkCache net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -E "teleportTo|class|onChunk|Loaded|keepAlive|KeepAlive|snapTo"; exit 1; fi
-cp $P/src/*.json /tmp/out/ && (cd /tmp/out && jar cf /tmp/server/mods/flightprobe.jar .)
+cp -r $P/src/*.json $P/src/data /tmp/out/ && (cd /tmp/out && jar cf /tmp/server/mods/flightprobe.jar .)
