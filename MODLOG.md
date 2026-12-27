@@ -20536,3 +20536,34 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - Code: `core/FeedOnDead`, its hooks in `InteractShare`, `BleedOut`, `CorpseArteries`, `WoundMarks`, `SeveredPart#flesh` and
   `WrothBlood#offTheDead`. Kingdoms adds its vampires (`OWN`) and hears of each mouthful (`SEEN`).
 - Game tests: `FeedOnDeadTests`. Not played: the prompts, the pose and how it feels to hold the key weren't seen.
+
+## 0.39.67 (2026-12-27): The joined land, to look over before it can happen (#4317)
+
+- New for operators: `/pangaea walk` puts you on Pangaea, the one continent that will be left when a falling world strikes
+  the Overworld. `/pangaea walk nether` (or `aether`, `moon`, `fell` and so on) goes to the nearest piece of that world, and
+  asking again goes on to the next. `/pangaea here` says whose piece you're on. It's a place of its own: nothing in play leads
+  to it yet, and it changes nothing in your world.
+- The continent is about 6,000 blocks across, in one sea, in pieces about 800 across. About a third are the Overworld's, and a
+  desert can lie against a tundra. The rest are the Nether, the Aether, every far world, the Wroth, and one of the world that
+  fell.
+- Each piece's ground is made by its own world's generator, so it looks as that world does. Where two pieces meet the ground is
+  scorched and torn, cracked open in places with magma at the bottom, but always at one height, so you can walk across.
+- The Nether's pieces lie open under the sky, with stretches where the roof held. The Aether came down: its turf is under your
+  feet, and what stayed up hangs low over it.
+- The world that fell is broken ground round its city, as it was up in the sky.
+- Not in yet: who lives there, each world's own rules, and the joining itself. `docs/Pangaea-Plan.md`
+  has Andy's picks and the parts still to come.
+- Built; not played.
+
+## 0.39.68 (2026-12-27): The lands can join in the Overworld's place, and come apart again (operators, test worlds) (#4320)
+
+- New for operators: `/pangaea join test-world` puts Pangaea in the Overworld's place, in the world you're in. The Nether, the
+  Aether and every world lost so far go in; add `all` for every world. `/pangaea undo` brings the old land back. Everyone in
+  the Overworld is held above the trial land for a minute or so while it changes, then put back where they stood.
+- **Bases and towns come through whole**: every chunk somebody has spent ten minutes near, every town with the land round it,
+  and round every bed, just as they were, with some of their own country round them. What was built over or under them in a
+  stacked world stays too. The rest of the world is Pangaea, and nothing lies above or below it.
+- **The old land is never written over.** Joined land is kept in folders of its own beside the old (`region_pangaea1`), so undoing
+  it only means looking in the old place again.
+- For a world made for testing. It still wants: the way it comes about in play, the map from space, portals, what lives there.
+- Built; not played.
