@@ -2253,3 +2253,5 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 
 **The second north** (new) (proposed for Andy's Chrono wormhole request, beside Chronokinesis). A Chrono who has beaten their echo can feel two worlds tugging at a compass on a flat-out run. Follow the ember-red opening and the needle leads to the Wroth, the burnt double of the land they left. It takes one runner across. The way back opens over the ground where that runner vanished.
+
+**The four near galaxies** (new) (Andy, 2026-12-26). The four nearest galaxies each lead to a universe of their own. Our sun is yellow. The Wroth is our world's double under a sun that has always been red, and the people who grew up in its light learned cruelty. Under the small white sun lies Hail. Its days pass to a different beat, and the Frostborn stabilize the crossing so their ships can keep faith with both clocks. The fourth sun is blue.
