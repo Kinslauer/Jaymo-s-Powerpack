@@ -204,6 +204,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.fight.DodgeClient.init();
 		com.jaymospowers.client.fight.GuardKeyClient.init();
 		com.jaymospowers.client.fight.SwingClient.init();
+		com.jaymospowers.client.fight.GrabKeyClient.init();
 		com.jaymospowers.client.tundra.SnowMote.register();
 		com.jaymospowers.client.tundra.TundraGrass.register();
 		com.jaymospowers.client.body.BodyClient.init();

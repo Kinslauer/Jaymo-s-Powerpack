@@ -27,6 +27,7 @@ import com.jaymospowers.client.sound.SoundBrowserScreen;
 import com.jaymospowers.client.sound.SoundTuning;
 import com.jaymospowers.client.wounds.WoundColours;
 import com.jaymospowers.core.Sitting;
+import com.jaymospowers.fight.GrabPick;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.web.WebSymbiote;
 import java.util.ArrayList;
@@ -209,6 +210,13 @@ final class SettingsCatalog {
 		choice("hud", "power_controls", controls, () -> PowerControls.mode().ordinal(), i -> PowerControls.setMode(PowerControls.Mode.values()[i]), ALWAYS,
 			false);
 		link("hud", "arrange_hud", HudArrange::open, () -> player() != null);
+
+		// ---- fighting ----
+		choice("fighting", "grab", new String[] {"grapple", "carry"}, () -> player() == null ? 0 : GrabPick.of(player()), i -> {
+			if (ClientPlayNetworking.canSend(GrabPick.Pick.TYPE)) {
+				ClientPlayNetworking.send(new GrabPick.Pick(i));
+			}
+		}, () -> player() != null && ClientPlayNetworking.canSend(GrabPick.Pick.TYPE), false);
 
 		// ---- moving ----
 		MenuTabs.setting(section("moving"), t("fall_pose"), t("fall_pose.tip"), () -> {

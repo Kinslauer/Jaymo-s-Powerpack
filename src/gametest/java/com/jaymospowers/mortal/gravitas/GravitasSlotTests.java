@@ -41,6 +41,16 @@ public final class GravitasSlotTests {
 		final GravitasKit.Kit all = GravitasKit.of(unlocked);
 		check(helper, all.slots().equals(GravitasKit.defaults(all, false)), "/unlockall fills %s, the defaults are %s", all.slots(), GravitasKit.defaults(all, false));
 
+		final ServerPlayer newborn = someone(helper);
+		final GravitasKit.Kit born = GravitasKit.start(newborn);
+		check(helper, born.slots().equals(List.of(PUNCH, GRAB, "", "", "", "", "", "")) && born.learned() == 2, "a Solmeri starts with %s", born.slots());
+		// (one from before Grab and Carry was theirs from the start keeps what they had, where they had it)
+		final ServerPlayer older = someone(helper);
+		older.setAttached(GravitasKit.KIT, new GravitasKit.Kit(100, Map.of(PUNCH, 12, DASH, 3), List.of(DASH, PUNCH, "", "", "", "", "", ""), false));
+		final GravitasKit.Kit kept = GravitasKit.start(older);
+		check(helper, kept.slots().equals(List.of(DASH, PUNCH, GRAB, "", "", "", "", "")) && kept.skill().get(PUNCH) == 12, "an older kit became %s", kept);
+		check(helper, GravitasKit.waking(older) == null, "and shouldn't have earned another move by it");
+
 		final ServerPlayer learner = someone(helper);
 		learner.setAttached(GravitasKit.KIT, new GravitasKit.Kit(GravitasKit.LEARN_AT[2], Map.of(), List.of(), false));
 		GravitasKit.start(learner);
@@ -50,10 +60,10 @@ public final class GravitasSlotTests {
 		final GravitasKit.Kit some = GravitasKit.of(learner);
 		check(helper, some.learned() == 3, "%s moves learned, not 3", some.learned());
 		check(helper, some.slots().equals(GravitasKit.defaults(some, false)), "learning fills %s, the defaults are %s", some.slots(), GravitasKit.defaults(some, false));
-		check(helper, some.slots().equals(List.of(PUNCH, DASH, GRAB, "", "", "", "", "")), "three moves sit at %s", some.slots());
+		check(helper, some.slots().equals(List.of(PUNCH, GRAB, DASH, "", "", "", "", "")), "three moves sit at %s", some.slots());
 
 		final List<String> lode = GravitasKit.defaults(all, true);
-		check(helper, lode.equals(List.of(PUNCH, DASH, GRAB, BARRAGE, LodeMove.PULL.id(), LodeMove.REPEL.id(), LodeMove.LIFT.id(), LodeMove.FIELD.id())),
+		check(helper, lode.equals(List.of(PUNCH, GRAB, DASH, BARRAGE, LodeMove.PULL.id(), LodeMove.REPEL.id(), LodeMove.LIFT.id(), LodeMove.FIELD.id())),
 			"a lodestone's defaults are %s", lode);
 		helper.succeed();
 	}

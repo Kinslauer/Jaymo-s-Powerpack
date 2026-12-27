@@ -62,7 +62,8 @@ public final class Counters {
 		}
 	}
 
-	private static void daze(LivingEntity target, int ticks) {
+	/** {@code target} dazed for {@code ticks}: a player's sight blurs, anyone else is stunned; never the undead, nor again too soon. */
+	static void daze(LivingEntity target, int ticks) {
 		Integer last = DAZED.get(target);
 		if (last != null && target.tickCount - last < AGAIN || target.is(EntityTypeTags.UNDEAD)) {
 			return;
