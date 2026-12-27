@@ -726,6 +726,19 @@ public final class KingdomsCompat {
 		return top instanceof Float t && most instanceof Float m ? t * m : 0.0F;
 	}
 
+	/**
+	 * Client: whether a charge jump let go in the orange now would launch {@code player} into the Solmeri's flight ({@code GravitasClient}).
+	 * False without Kingdoms.
+	 */
+	public static boolean canTakeOff(Player player) {
+		return Boolean.TRUE.equals(call("client.GravitasClient", "canTakeOff", new Class<?>[] {Player.class}, null, player));
+	}
+
+	/** Client: a charge jump let go in the orange launches {@code player} into the Solmeri's flight. False if they can't: it stays a leap. */
+	public static boolean takeOff(Player player) {
+		return Boolean.TRUE.equals(call("client.GravitasClient", "takeOff", new Class<?>[] {Player.class}, null, player));
+	}
+
 	/** How much keener fish are for {@code player}'s bait: Kingdoms' Saltblood heritage path. 1 without Kingdoms. */
 	public static float fishKeen(net.minecraft.server.level.ServerPlayer player) {
 		Object keen = call("HeritagePaths", "fishKeen", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, 1.0F, player);

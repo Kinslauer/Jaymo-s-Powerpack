@@ -48,7 +48,8 @@ import net.minecraft.world.phys.Vec3;
  * of the top speed ({@link #TOP}, by how far the plates reach); from {@link #SONIC_AT} on you are at sonic speed.</li>
  * <li><b>Speed lock.</b> Sneak while cruising holds the throttle where it is, Sneak again lets it go.</li>
  * <li><b>The boom.</b> Crossing {@link #BOOM_AT} cracks the air.</li>
- * <li><b>Take-off.</b> Sneak and double-tap Jump on the ground: you shoot up and the ground round you breaks up and flies.</li>
+ * <li><b>Take-off.</b> The charge jump (Powers: stand still, hold Sneak, hold Jump) let go in the orange of its bar: you shoot up
+ * and the ground round you breaks up and flies. Let go anywhere else it is only a leap.</li>
  * <li><b>Through walls.</b> From {@link #DRILL_AT} on, what's ahead of you is smashed out of the way ({@link #drill}), and you
  * fly on through it; anything too hard to break stops you, as the ground does at any speed (you drop to a hover).</li>
  * </ul>
@@ -116,7 +117,7 @@ public final class SolmeriFlight {
 		}
 	}
 
-	/** Client to server: Sneak and a double-tapped Jump on the ground. */
+	/** Client to server: a charge jump let go in the orange of its bar. */
 	public record Takeoff() implements CustomPacketPayload {
 		public static final Type<Takeoff> TYPE = new Type<>(JaymosKingdoms.id("solmeri_takeoff"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Takeoff> CODEC = StreamCodec.unit(new Takeoff());
@@ -289,9 +290,9 @@ public final class SolmeriFlight {
 		}
 	}
 
-	/** Sneak and a double-tapped Jump on the ground: up, and the ground round you torn up. */
+	/** A charge jump let go in the orange: up, and the ground round you torn up. */
 	private static void takeoff(ServerPlayer player) {
-		if (!player.isShiftKeyDown() || !GravitasPlayers.takeoff(player, TAKEOFF_GRACE)) {
+		if (!GravitasPlayers.takeoff(player, TAKEOFF_GRACE)) {
 			return;
 		}
 		ServerLevel level = player.level();

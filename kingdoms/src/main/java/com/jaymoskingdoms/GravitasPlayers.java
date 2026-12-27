@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * hands to the shoulder ({@link #STEPS}), fewer against the strong. With help a win counts for little.</li>
  * <li><b>It slips</b> a step for a day when you go down or run from a fight, and a step at a time once you have been away from
  * heavy ground for long ({@link #AWAY}); never below the hands, and heavy ground puts that right.</li>
- * <li><b>Flight</b>: jump double-tapped in the air. Short at first, then you must land; free once the plates cover the forearm.</li>
+ * <li><b>Flight</b>: jump double-tapped in the air, or a charge jump let go in the orange. Short at first, then you must land; free once the plates cover the forearm.</li>
  * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
  * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
  * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
@@ -538,20 +538,27 @@ public final class GravitasPlayers {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.6F);
 	}
 
+	/** Whether {@code player} stands where, and as, one who flies by it could take off from the ground (either side). */
+	public static boolean mayTakeOff(Player player) {
+		return Gravitas.of(player) != null && player.isAlive() && !player.isSpectator() && !Scourge.failing(player) && player.onGround() && !player.isPassenger()
+			&& !player.isFallFlying() && !player.isInWater() && !player.getAbilities().mayfly && !Downed.isDowned(player);
+	}
+
 	/**
-	 * A take-off from the ground ({@link SolmeriFlight}: Sneak and a double-tapped Jump): flying, as {@link #toggle} starts it from the
-	 * air, with {@code grace} ticks before the ground can land them. False if they can't fly now.
+	 * A take-off from the ground ({@link SolmeriFlight}: the charge jump let go in the orange): flying, as {@link #toggle} starts it
+	 * from the air, with {@code grace} ticks before the ground can land them. False if they can't fly now. (One tired of flying only
+	 * has to touch the ground, and they stand on it.)
 	 */
 	static boolean takeoff(ServerPlayer player, int grace) {
-		if (Gravitas.of(player) == null || !player.isAlive() || player.isSpectator()) {
+		if (!mayTakeOff(player)) {
 			return false;
 		}
 		Live live = live(player);
-		if (Scourge.failing(player) || live.flying || live.tired || !player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater()
-			|| player.getAbilities().mayfly || Downed.isDowned(player)) {
+		if (live.flying) {
 			return false;
 		}
 		live.flying = true;
+		live.tired = false;
 		live.flown = 0;
 		live.grounded = 0;
 		live.lift = player.level().getGameTime() + grace;

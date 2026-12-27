@@ -12,17 +12,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Flying by {@link Gravitas}, on your own client, the way Viltrumite Flight flies ({@link SolmeriFlight}, ported with its
- * author's leave). Jump double-tapped in the air starts or stops it; with Sneak held on the ground it's a take-off. At no
- * throttle you hover: WASD where you look, Jump climbs, Sneak sinks. Sprint opens the throttle and you cruise where you look,
- * faster and faster to sonic speed; let go and it eases off back to a hover. Sneak while cruising holds the speed. The ground,
- * or a wall too hard to break, drops you to a hover. The server says whether you fly, and for how long ({@link GravitasPlayers}).
+ * author's leave). Jump double-tapped in the air starts or stops it. On the ground it's Powers' charge jump, let go in the
+ * orange of its bar, that takes off ({@link #takeOff}). At no throttle you hover: WASD where you look, Jump climbs, Sneak
+ * sinks. Sprint opens the throttle and you cruise where you look, faster and faster to sonic speed; let go and it eases off
+ * back to a hover. Sneak while cruising holds the speed. The ground, or a wall too hard to break, drops you to a hover. The
+ * server says whether you fly, and for how long ({@link GravitasPlayers}).
  */
-final class GravitasClient {
+public final class GravitasClient {
 	private static boolean jumpWas, sneakWas;
 	private static int lastTap = -100;
 	/** The throttle this client flies by (0..1), whether Sneak holds it, and the ticks of take-off left. */
@@ -40,6 +42,28 @@ final class GravitasClient {
 		ClientTickEvents.END_CLIENT_TICK.register(GravitasClient::tick);
 	}
 
+	/** Whether a charge jump let go in the orange now would launch {@code player} into flight. Called by Powers (reflection). */
+	public static boolean canTakeOff(Player player) {
+		Valor.Data valor = Valor.of(player);
+		return GravitasPlayers.mayTakeOff(player) && !GravitasPlayers.flying(player) && !(valor != null && ValorWings.canFly(valor))
+			&& ClientPlayNetworking.canSend(SolmeriFlight.Takeoff.TYPE);
+	}
+
+	/**
+	 * A charge jump let go in the orange: up hard, and the ground torn up (the server's part). False if {@code player} can't take
+	 * off now, and it stays a leap. Called by Powers (reflection).
+	 */
+	public static boolean takeOff(Player player) {
+		if (!canTakeOff(player)) {
+			return false;
+		}
+		ClientPlayNetworking.send(new SolmeriFlight.Takeoff());
+		lift = SolmeriFlight.TAKEOFF_TICKS;
+		lastTap = -100;
+		SolmeriView.kick(0.8F);
+		return true;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.isPaused() || Gravitas.of(player) == null) {
@@ -52,14 +76,7 @@ final class GravitasClient {
 		}
 		if (jump && !jumpWas && minecraft.gui.screen() == null && !(valor != null && ValorWings.canFly(valor))) {
 			if (!player.getAbilities().mayfly && !player.isPassenger() && player.tickCount - lastTap <= ValorClient.DOUBLE_TAP) {
-				if (!flying && player.onGround() && sneak) {
-					// take-off: up hard, and the ground torn up (the server's part)
-					if (ClientPlayNetworking.canSend(SolmeriFlight.Takeoff.TYPE)) {
-						ClientPlayNetworking.send(new SolmeriFlight.Takeoff());
-						lift = SolmeriFlight.TAKEOFF_TICKS;
-						SolmeriView.kick(0.8F);
-					}
-				} else if ((flying || !player.onGround()) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
+				if ((flying || !player.onGround()) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
 					ClientPlayNetworking.send(new GravitasPlayers.Fly());
 				}
 				lastTap = -100;

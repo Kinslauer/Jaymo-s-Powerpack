@@ -434,6 +434,27 @@ public final class SolmeriTests {
 		helper.succeed();
 	}
 
+	/** The launch at the end of a charge jump: only for one with the gold, who stands on the ground and isn't flying already. */
+	@GameTest
+	public void theChargeJumpLaunchesOnlyWhoCanFly(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		player.setOnGround(true);
+		check(helper, !GravitasPlayers.mayTakeOff(player) && !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "a stranger took off");
+		Heritage.set(player, Heritage.Kind.SOLMERI);
+		player.setOnGround(false);
+		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off from the air");
+		player.setOnGround(true);
+		player.setAttached(Scourge.FAILS, helper.getLevel().getGameTime() + 100L);
+		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off with the gold failing");
+		player.removeAttached(Scourge.FAILS);
+		check(helper, GravitasPlayers.mayTakeOff(player) && !player.isShiftKeyDown() && GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "a new Solmeri can't take off");
+		check(helper, GravitasPlayers.flying(player), "took off, and doesn't fly");
+		check(helper, !GravitasPlayers.takeoff(player, SolmeriFlight.TAKEOFF_GRACE), "took off twice");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
+
 	/** One who comes to test a player's arms: turned away it is talked about, beaten it is worth a win, and losing costs a step for a day. */
 	@GameTest
 	public void oneComesToTestYourArms(final GameTestHelper helper) {
