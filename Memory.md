@@ -1893,3 +1893,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-27 cr-11-downed-executions: Picks page was started and picks were saved to the database.
 - 2026-12-27 cr-11-downed-executions: Cr-10 is fully in after merging PRs #4258 and #4289.
 - 2026-12-27 cr-11-downed-executions: Andy is currently testing cr-10 by pbdr.
+- 2026-12-27 cr-11-downed-executions: Andy picked the date 2026-12-27 for the task.
+- 2026-12-27 cr-11-downed-executions: All details are stored in Decisions.md.
+- 2026-12-27 cr-11-downed-executions: A single PR exists on branch claude/cr11-downed-executions.
