@@ -37,12 +37,16 @@ ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_
           "bell_asked", "bell_up", "bell_told", "bell_say", "bell_end"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
                      r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|moon_seen|letter:ended|letter:read|child:sky|step>=\d+)$")
+# (LessonSteps.java) what a "lesson" step can wait for: the steps Powers' Lessons hears of on the server
+LESSONS = {"fight.guard", "fight.block", "fight.parry", "fight.dodge", "hurt.bind", "down.rise", "talk.talk", "talk.greet", "talk.name",
+           "live.drink", "live.eat", "live.heat"}
 STEP_FIELDS = {
     "expedition": {"world", "item", "count"},
     "gather": {"at", "target", "count"},
     "talk": {"who", "say", "replies", "voices", "not_now", "speaks_up"},
     "name": {"who", "say", "suspects", "none", "not_now"},
     "vigil": {"at", "radius", "lines", "gap", "left"},
+    "lesson": {"lesson", "count", "who", "wait", "at"},
     "tail": {"who", "to", "near", "far", "seen", "lost"},
     "reap": {"at", "count", "crop"},
     "go": {"to", "radius"},
@@ -65,7 +69,7 @@ STEP_FIELDS = {
     "zfighter": {"op", "arg"},
 }
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
-UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use"}
+UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
 # ("opens": gates of a written start's build that open once the step is done)
 COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens",
           "scene", "scene_talk", "scene_near", "scene_done"}
@@ -118,6 +122,7 @@ REQUIRED = {
     "rescue": {"who", "at"}, "capture": {"who", "at"}, "await": {"who"},
     "name": {"who", "suspects"}, "vigil": {"at", "lines"}, "tail": {"who", "to", "seen", "lost"}, "reap": {"at", "count"},
     "use": {"item"},
+    "lesson": {"lesson"},
     "zfighter": {"op"},
 }
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
@@ -945,6 +950,13 @@ def check_tale(path):
                         check_condition(c, lw, line["until"], tale)
             if "left" in step:
                 check_then(c, where + ".left", step["left"], tale, edges)
+        elif do == "lesson":
+            if step["lesson"] not in LESSONS:
+                c.err(where, f"'{step['lesson']}' is no lesson the server hears of: {sorted(LESSONS)}")
+            if "who" in step:
+                check_role(c, where, step["who"], tale)
+            if "at" in step:
+                check_place(c, where, step["at"], tale)
         elif do == "use":
             check_item(c, where, step["item"])
             if "at" in step:

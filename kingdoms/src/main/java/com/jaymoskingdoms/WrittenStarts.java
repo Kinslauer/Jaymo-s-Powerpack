@@ -93,7 +93,7 @@ public final class WrittenStarts {
 	static final int GATE_MOST = 64;
 
 	/** A written start as read from its file. */
-	record Def(String id, Identifier structure, int ground, int weight, String tale, boolean bare, boolean shared, @Nullable BlockPos at, boolean atGround) {
+	record Def(String id, Identifier structure, int ground, int weight, String tale, boolean bare, boolean shared, @Nullable BlockPos at, boolean atGround, boolean guided) {
 	}
 
 	private static Map<String, Def> all = Map.of();
@@ -185,7 +185,8 @@ public final class WrittenStarts {
 			}
 		}
 		return new Def(id, structure, Math.max(0, GsonHelper.getAsInt(o, "ground", 0)), Math.max(1, GsonHelper.getAsInt(o, "weight", 1)),
-			GsonHelper.getAsString(o, "tale", ""), GsonHelper.getAsBoolean(o, "bare", false), GsonHelper.getAsBoolean(o, "shared", false), at, atGround);
+			GsonHelper.getAsString(o, "tale", ""), GsonHelper.getAsBoolean(o, "bare", false), GsonHelper.getAsBoolean(o, "shared", false), at, atGround,
+			GsonHelper.getAsBoolean(o, "guided", false));
 	}
 
 	/** Whether any written start is loaded (with none, the road is shut: {@link RoadLocks#shutKeys}). */
@@ -193,18 +194,24 @@ public final class WrittenStarts {
 		return !all.isEmpty();
 	}
 
-	/** A written start by weight, or null with none. */
-	static @Nullable Def pick(RandomSource random) {
+	/**
+	 * A written start by weight, or null with none. The {@code guided} ones are only for who asked for a guided first hour
+	 * ({@link LifeStory#GUIDED}), and they get one of those as long as there is one that stands.
+	 */
+	static @Nullable Def pick(RandomSource random, boolean guided) {
 		int total = 0;
 		for (Def d : all.values()) {
-			total += BROKEN.contains(d.id()) ? 0 : d.weight();
+			total += BROKEN.contains(d.id()) || d.guided() != guided ? 0 : d.weight();
+		}
+		if (total <= 0 && guided) {
+			return pick(random, false);
 		}
 		if (total <= 0) {
 			return null;
 		}
 		int lot = random.nextInt(total);
 		for (Def d : all.values()) {
-			if (BROKEN.contains(d.id())) {
+			if (BROKEN.contains(d.id()) || d.guided() != guided) {
 				continue;
 			}
 			lot -= d.weight();
@@ -232,7 +239,7 @@ public final class WrittenStarts {
 		// (the build an earlier try drew is kept, so the land asked for then is the land it needs now)
 		Def def = wanted != null && wanted.writtenDef != null ? all.get(wanted.writtenDef) : null;
 		if (def == null) {
-			def = pick(random);
+			def = pick(random, player.hasAttached(LifeStory.GUIDED));
 			if (def == null) {
 				return null;
 			}
@@ -744,6 +751,7 @@ public final class WrittenStarts {
 
 	/** {@code player}'s written start's tale is begun ({@link Tales#written}), if it names one. */
 	static void begin(ServerPlayer player) {
+		player.removeAttached(LifeStory.GUIDED);
 		Placed placed = player.getAttached(PLACED);
 		Def def = placed == null ? null : all.get(placed.start());
 		if (def == null || def.tale().isEmpty()) {

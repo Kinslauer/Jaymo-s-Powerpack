@@ -54,7 +54,9 @@ same and `/reload` picks it up.
 
    `ground`: which layer (from 0 at the bottom of the save) sits on the ground's top block. `weight`: how often this one is
    drawn when there are several. `bare`: true wakes them with nothing of the story's own kit (no bread, purse or class
-   gear), only what the build and the tale give. `shared` and `at`: see "One place for everyone" below.
+   gear), only what the build and the tale give. `guided`: true keeps it for those who pick "A guided first hour" when they
+   skip the life story (`LifeStory.GUIDED`); the road never draws it otherwise. The one that ships is the teaching house
+   (`tools/teaching_house.py`, `tales/the_first_hour.json`). `shared` and `at`: see "One place for everyone" below.
 5. **Write the tale**, `data/jaymoskingdoms/tales/my_start_tale.json`, as any tale, with:
    - `"start": { "by": "written" }`: only a written start begins it; nobody offers it.
    - places `{ "at": "written", "mark": "cellar", "name": "the cellar" }`: the build's `place:cellar` mark, exactly

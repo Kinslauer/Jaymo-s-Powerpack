@@ -1234,6 +1234,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-11-25) starts built by hand, as an adventure map is (and their attachment)
 		LOGGER.debug("written start attachment: {}", WrittenStarts.PLACED);
 		WrittenStarts.register();
+		LessonSteps.init();
 		// 0.7.103: roads are quicker going, sand, snow and leaves slower
 		RoadPace.register();
 		LOGGER.debug("charted road attachment: {}", Milestones.CHARTED);

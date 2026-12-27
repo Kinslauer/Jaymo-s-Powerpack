@@ -1,0 +1,9 @@
+{
+  "title": "The teaching house, a guided first hour",
+  "structure": "jaymoskingdoms:written_starts/teaching_house",
+  "ground": 2,
+  "weight": 1,
+  "tale": "the_first_hour",
+  "bare": false,
+  "guided": true
+}

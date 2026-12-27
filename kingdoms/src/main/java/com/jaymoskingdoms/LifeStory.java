@@ -873,6 +873,13 @@ public final class LifeStory {
 	public static final AttachmentType<Boolean> SKIPPED = AttachmentRegistry.create(JaymosKingdoms.id("story_skipped"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 	/**
+	 * (Andy 2026-12-27: "Id also like a guided first hour start as another option in the second thought window of the life
+	 * story") The story skipped for a guided first hour: the road is {@link Start#WRITTEN}'s, to the written start that says
+	 * it's guided ({@link WrittenStarts}). Gone once they've woken there, or once they'd sooner have it otherwise.
+	 */
+	public static final AttachmentType<Boolean> GUIDED = AttachmentRegistry.create(JaymosKingdoms.id("story_guided"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+	/**
 	 * (Andy 2026-12-04: "it should always load your start, and you can skip later") A noble family's story told while no realm
 	 * stood: their title is in the first realm to stand, given once one does and they've begun their journey
 	 * ({@link #nobleTitles}). Saved, kept through death.
@@ -1142,6 +1149,18 @@ public final class LifeStory {
 		}
 	}
 
+	/** Player → server: the story is skipped for a guided first hour ({@link #GUIDED}), or isn't after all. */
+	public record Guide(boolean on) implements CustomPacketPayload {
+		public static final Type<Guide> TYPE = new Type<>(JaymosKingdoms.id("story_guide"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Guide> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.on), buf -> new Guide(buf.readBoolean()));
+
+		@Override
+		public Type<Guide> type() {
+			return TYPE;
+		}
+	}
+
 	/**
 	 * (0.7.356) Player → server: the road, told after MCA's creator ({@link #roadOwed}). {@code road}: the answer's index;
 	 * {@code roadRealm}: the realm named for a banished or sworn start (-1: none); {@code look}: the look of a heritage the
@@ -1278,6 +1297,15 @@ public final class LifeStory {
 				McaCompat.fateLook(player, payload.live().gender(), Heritage.of(player));
 			}
 		});
+		PayloadTypeRegistry.serverboundPlay().register(Guide.TYPE, Guide.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Guide.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (payload.on() && (untold(player) || roadOwed(player))) {
+				player.setAttached(GUIDED, true);
+			} else if (!payload.on()) {
+				player.removeAttached(GUIDED);
+			}
+		});
 		PayloadTypeRegistry.serverboundPlay().register(Road.TYPE, Road.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Road.TYPE, (payload, context) -> road(context.player(), payload));
 		PayloadTypeRegistry.serverboundPlay().register(Retell.TYPE, Retell.CODEC);
@@ -1395,9 +1423,12 @@ public final class LifeStory {
 			// a skipped story's start is fate's: the "let fate decide" road, taken for them (asked as ever if that can't be)
 			if (player.hasAttached(SKIPPED)) {
 				player.removeAttached(SKIPPED);
-				for (int i = 0; i < Question.ROAD.answers.size(); i++) {
-					if (Question.ROAD.answers.get(i).start == Start.FATE) {
-						road(player, new Road(i, -1, 0, GreenskinLife.TONE_DEFAULT, -1));
+				// (a guided first hour's is the teaching house, and fate's only if that can't be)
+				for (Start start : player.hasAttached(GUIDED) ? List.of(Start.WRITTEN, Start.FATE) : List.of(Start.FATE)) {
+					for (int i = 0; i < Question.ROAD.answers.size() && roadOwed(player); i++) {
+						if (Question.ROAD.answers.get(i).start == start) {
+							road(player, new Road(i, -1, 0, GreenskinLife.TONE_DEFAULT, -1));
+						}
 					}
 				}
 				if (!roadOwed(player)) {
@@ -4858,6 +4889,7 @@ public final class LifeStory {
 		p.removeAttached(CALLING);
 		p.removeAttached(STRANDED);
 		p.removeAttached(SKIPPED);
+		p.removeAttached(GUIDED);
 		p.removeAttached(NOBLE_OWED);
 		p.removeAttached(RaisedPeoples.PEOPLE);
 		StoryHomes.clear(p);

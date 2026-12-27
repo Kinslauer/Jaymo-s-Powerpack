@@ -3035,6 +3035,7 @@ public final class Tales {
 				}
 			}
 			case "vigil" -> TaleWays.vigil(level, player, run, tale, step);
+			case "lesson" -> LessonSteps.watch(level, player, run, step);
 			case "tail" -> TaleWays.tail(level, player, run, tale, step);
 			case "reap" -> TaleWays.reap(level, player, run, tale, step);
 			case "slay" -> {

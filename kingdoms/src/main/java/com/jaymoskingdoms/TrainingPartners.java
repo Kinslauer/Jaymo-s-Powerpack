@@ -508,6 +508,32 @@ public final class TrainingPartners {
 		return true;
 	}
 
+	/**
+	 * (The guided first hour) {@code mob}, one of a tale's people teaching {@code player}, throws one blow over and over, light
+	 * and never red, for them to stop: nobody has to ask for it, and it's begun again if it was broken off.
+	 */
+	static void teach(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (SESSIONS.containsKey(player.getUUID()) || !mob.isAlive() || Downed.isDowned(mob) || Downed.isDowned(player) || occupied(player, mob)) {
+			return;
+		}
+		Session s = new Session(mob, Mode.SPAR);
+		s.nextBlow = level.getGameTime() + FIRST_BLOW * 4;
+		ENDED.remove(player.getUUID());
+		SESSIONS.put(player.getUUID(), s);
+		combatMode(player, mob);
+		into(level, player, s, Mode.REPEAT);
+	}
+
+	/** {@code mob}'s lesson for {@code player} is over: they lower their weapon, without a word (the tale has its own). */
+	static void taught(ServerLevel level, ServerPlayer player, Mob mob) {
+		Session s = SESSIONS.get(player.getUUID());
+		if (s != null && s.partner == mob) {
+			SESSIONS.remove(player.getUUID());
+			ENDED.put(player.getUUID(), new Ended(mob.getUUID(), level.getGameTime() + GRACE));
+			standDown(player, s);
+		}
+	}
+
 	/** The session goes over to {@code mode} (or starts in it), and they say so. */
 	private static void into(ServerLevel level, ServerPlayer player, Session s, Mode mode) {
 		Mob mob = s.partner;

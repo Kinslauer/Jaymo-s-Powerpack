@@ -78,7 +78,7 @@ final class LifeStoryScreen extends Screen {
 	 */
 	static final long SUB_DELAY_MS = 10_000L;
 	/** (0.7.275) The skip-the-story ask: its box's size, and the height its words may take (the buttons go under them). */
-	static final int ASK_W = 240, ASK_H = 140, ASK_TEXT_H = 70;
+	static final int ASK_W = 240, ASK_H = 160, ASK_TEXT_H = 70;
 	/** (0.7.282) The figure of you at the foot of the left side ({@link StoryFigure}): its most height, and the least room it's drawn in. */
 	static final int FIGURE_H = 96, FIGURE_MIN_H = 48;
 	/**
@@ -147,6 +147,8 @@ final class LifeStoryScreen extends Screen {
 		 * page here.
 		 */
 		boolean explicit;
+		/** Skipped for a guided first hour ({@link LifeStory#GUIDED}): the road is the teaching house's. */
+		boolean guided;
 		/** The look drawn at random for each heritage the story has shown, kept till a choice rules it out ({@link #rolledLook}). */
 		final java.util.Map<Heritage.Kind, Integer> rolls = new java.util.EnumMap<>(Heritage.Kind.class);
 
@@ -190,7 +192,7 @@ final class LifeStoryScreen extends Screen {
 	/** (0.7.275) Whether "On second thought..." is asking if they'd skip the story. */
 	private boolean asking;
 	/** The ask's leave-it-all-to-fate and wear-a-kept-face buttons, and the kept-face ask's two ({@link Doppelgangers}). */
-	private @Nullable Button fateAll, pastFace, keepFace, dropFace;
+	private @Nullable Button guidedHour, fateAll, pastFace, keepFace, dropFace;
 	/** The life that just ended, offered to keep as a doppelganger preset (null: none, or answered). */
 	private static Doppelgangers.@Nullable Offer offered;
 
@@ -1053,24 +1055,36 @@ final class LifeStoryScreen extends Screen {
 			CreatorTab.build(this.width, this.height, this.font, this::addRenderableWidget, this::rebuildWidgets, null);
 		}
 		int ax = (this.width - ASK_W) / 2, ay = top() + (panelH() - ASK_H) / 2;
-		this.skipYes = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip.yes"), b -> skipStory(null)).bounds(ax + 10, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
+		this.skipYes = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip.yes"), b -> {
+			guide(false);
+			skipStory(null);
+		}).bounds(ax + 10, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
 		this.skipNo = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip.no"), b -> this.asking = false)
 			.bounds(ax + ASK_W / 2 + 4, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
+		// (Andy 2026-12-27: "a guided first hour start as another option in the 'second thought' window") the character is made as
+		// with any skipped story, and wakes in the teaching house
+		this.guidedHour = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.guided"), b -> {
+			guide(true);
+			skipStory(null);
+		}).bounds(ax + 10, ay + ASK_TEXT_H + 4, ASK_W - 20, 16).build());
+		this.guidedHour.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.story.guided.desc")));
 		// Andy: "add another option to the origin story, after choosing gender and skipping, to TRULY randomize, everything
 		// else. then you start. nothing else is told or chosen."
 		this.fateAll = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.fate_all"), b -> {
 			this.asking = false;
+			guide(false);
 			leaveAllToFate();
-		}).bounds(ax + 10, ay + ASK_TEXT_H + 4, ASK_W - 20, 16).build());
+		}).bounds(ax + 10, ay + ASK_TEXT_H + 24, ASK_W - 20, 16).build());
 		this.fateAll.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.story.fate_all.desc")));
 		// a face kept from a life that ended: skipped as ever, with that face and that life's picks on the creator
 		CharacterPresets.Preset face = CharacterPresets.lastFace();
 		this.pastFace = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.past_face", face == null ? "" : face.name), b -> {
 			CharacterPresets.Preset kept = CharacterPresets.lastFace();
 			if (kept != null) {
+				guide(false);
 				skipStory(kept);
 			}
-		}).bounds(ax + 10, ay + ASK_TEXT_H + 24, ASK_W - 20, 16).build());
+		}).bounds(ax + 10, ay + ASK_TEXT_H + 44, ASK_W - 20, 16).build());
 		this.pastFace.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.story.past_face.desc")));
 		this.keepFace = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.doppel.keep"), b -> keepFace(true))
 			.bounds(ax + 10, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
@@ -1078,6 +1092,14 @@ final class LifeStoryScreen extends Screen {
 			.bounds(ax + ASK_W / 2 + 4, ay + ASK_H - 24, ASK_W / 2 - 14, 16).build());
 		// Andy: "can you make a button in the story to squelch the narrator?" (placed as the page is drawn)
 		this.squelch = addRenderableWidget(NarratorSetting.button(this.width - 4 - NarratorSetting.SIZE, 4));
+	}
+
+	/** Whether the skipped story is to begin with a guided first hour: kept, and the server told. */
+	private static void guide(boolean on) {
+		draft.guided = on;
+		if (ClientPlayNetworking.canSend(LifeStory.Guide.TYPE)) {
+			ClientPlayNetworking.send(new LifeStory.Guide(on));
+		}
 	}
 
 	/**
@@ -1758,6 +1780,7 @@ final class LifeStoryScreen extends Screen {
 			Minecraft minecraft = Minecraft.getInstance();
 			creatorScreen = minecraft.gui.screen();
 			draft.explicit = false;
+			guide(false);
 			draft.step = 0;
 			minecraft.gui.setScreen(new LifeStoryScreen(true));
 		}
@@ -2179,6 +2202,9 @@ final class LifeStoryScreen extends Screen {
 		}
 		if (this.fateAll != null) {
 			this.fateAll.visible = asked;
+		}
+		if (this.guidedHour != null) {
+			this.guidedHour.visible = asked && ClientPlayNetworking.canSend(LifeStory.Guide.TYPE);
 		}
 		if (this.pastFace != null) {
 			this.pastFace.visible = asked && CharacterPresets.lastFace() != null && ClientPlayNetworking.canSend(Doppelgangers.Wear.TYPE);
@@ -3245,7 +3271,7 @@ final class LifeStoryScreen extends Screen {
 			// a skipped story's start is fate's: the "let fate decide" road
 			if (q == Question.ROAD) {
 				for (int i = 0; i < q.answers().size(); i++) {
-					if (q.answers().get(i).start() == LifeStory.Start.FATE) {
+					if (q.answers().get(i).start() == (draft.guided ? LifeStory.Start.WRITTEN : LifeStory.Start.FATE)) {
 						draft.answers[q.ordinal()] = i;
 					}
 				}
