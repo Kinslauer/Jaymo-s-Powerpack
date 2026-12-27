@@ -5,12 +5,14 @@ R="curl -fsSL --retry 6 --retry-all-errors"
 $R -o server.jar https://meta.fabricmc.net/v2/versions/loader/26.3/0.20.1/1.1.0/server/jar
 $R -o boot.jar https://github.com/packwiz/packwiz-installer-bootstrap/releases/download/v0.0.3/packwiz-installer-bootstrap.jar
 $R -o packwiz-installer.jar https://github.com/packwiz/packwiz-installer/releases/download/v0.5.14/packwiz-installer.jar
-get() { for i in 1 2 3 4 5 6; do java -jar /tmp/server/boot.jar --bootstrap-no-update --bootstrap-main-jar /tmp/server/packwiz-installer.jar -g -s $1 https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw-$1.log 2>&1 && return 0; tail -5 /tmp/pw-$1.log; sleep $((i*15)); done; return 1; }
+get() { for i in 1 2 3 4 5 6 7 8 9 10; do java -jar /tmp/server/boot.jar --bootstrap-no-update --bootstrap-main-jar /tmp/server/packwiz-installer.jar -g -s $1 https://raw.githubusercontent.com/Kinslauer/Jaymo-s-Powerpack/tester-pack-next/pack.toml > /tmp/pw-$1.log 2>&1 && return 0; grep -v '^\sat ' /tmp/pw-$1.log | tail -15 | cut -c1-300; sleep $((i*15)); done; return 1; }
+if [ -f /tmp/mods/done ]; then mkdir -p mods && cp /tmp/mods/*.jar mods/; else
 get server
 mkdir -p /tmp/client && (cd /tmp/client && get client)
 # the Deck gets every jar but the ones build.gradle's notOnServer names
 find /tmp/client/mods -iname "*sway*" -o -iname "*foliage*" -o -iname "distanthorizons*" -o -iname "weather*glass*" | tee /dev/stderr | xargs -d "\n" rm -f
 cp -n /tmp/client/mods/*.jar mods/; rm -rf /tmp/client
+mkdir -p /tmp/mods && cp mods/*.jar /tmp/mods/ && touch /tmp/mods/done; fi
 ls mods/*.jar | wc -l
 echo eula=false > eula.txt
 mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); rm -rf mods; mv hold/mods mods; tail -3 /tmp/first.log
