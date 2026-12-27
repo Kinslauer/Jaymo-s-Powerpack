@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -78,6 +79,12 @@ final class TownNeeds {
 	private static final Set<Integer> DONE = new HashSet<>();
 	/** When a settlement's builders last found no site for a missing building (by id and entry; game time). */
 	private static final Map<String, Long> NO_SITE = new HashMap<>();
+	/**
+	 * Settlements whose search for a site ran out of its share of a tick ({@link Planner#BUDGET_NANOS}), with what they
+	 * need: gone on with every tick till it's done. Each search looks over hundreds of sites, so a flight over a few new
+	 * towns, each lacking a building or two, used to hold the server up for a second or more at every {@link #EVERY}.
+	 */
+	private static final Map<Integer, List<Need>> SEARCHING = new LinkedHashMap<>();
 
 	private TownNeeds() {
 	}
@@ -87,6 +94,7 @@ final class TownNeeds {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DONE.clear();
 			NO_SITE.clear();
+			SEARCHING.clear();
 		});
 	}
 
@@ -100,16 +108,38 @@ final class TownNeeds {
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
-		if (level.getGameTime() % EVERY != 0) {
+		boolean turn = level.getGameTime() % EVERY == 0;
+		if (!turn && SEARCHING.isEmpty()) {
+			return;
+		}
+		long deadline = System.nanoTime() + Planner.BUDGET_NANOS;
+		if (!turn) {
+			// one settlement's search a tick
+			Map.Entry<Integer, List<Need>> next = SEARCHING.entrySet().iterator().next();
+			SEARCHING.remove(next.getKey());
+			Faction f = Factions.get(server, next.getKey());
+			if (f != null && lacks(level, f)) {
+				check(level, f, next.getValue(), deadline);
+			}
 			return;
 		}
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || f.type() == FactionType.BARBARIAN || DONE.contains(f.id()) || !level.isPositionEntityTicking(f.seat())
-				|| !Mills.farming(level, f)) {
+			if (!lacks(level, f) || SEARCHING.containsKey(f.id())) {
 				continue;
 			}
-			check(level, f, needs(level, f));
+			if (System.nanoTime() > deadline) {
+				// (the rest of this turn's settlements take the next ticks)
+				SEARCHING.put(f.id(), needs(level, f));
+				continue;
+			}
+			check(level, f, needs(level, f), deadline);
 		}
+	}
+
+	/** {@code f} is one to look at now: a loaded farming settlement not yet seen to have everything. */
+	private static boolean lacks(ServerLevel level, Faction f) {
+		return !f.fallen() && f.type() != FactionType.BARBARIAN && !DONE.contains(f.id()) && level.isPositionEntityTicking(f.seat())
+			&& Mills.farming(level, f);
 	}
 
 	/**
@@ -135,8 +165,11 @@ final class TownNeeds {
 		return out;
 	}
 
-	/** Puts up the first thing {@code f} lacks (one a check); remembers it once it lacks nothing. */
-	private static void check(ServerLevel level, Faction f, List<Need> needs) {
+	/**
+	 * Puts up the first thing {@code f} lacks (one a check); remembers it once it lacks nothing. A search for its site not
+	 * done by {@code deadline} is gone on with next tick ({@link #SEARCHING}).
+	 */
+	private static void check(ServerLevel level, Faction f, List<Need> needs, long deadline) {
 		Seats.Found found = Seats.structureAt(level, f.seat(), Seats::village);
 		if (found.status() == Seats.Status.UNREADY) {
 			return;
@@ -167,7 +200,12 @@ final class TownNeeds {
 				if (now - NO_SITE.getOrDefault(key, -NO_SITE_WAIT) < NO_SITE_WAIT) {
 					continue;
 				}
-				project = Planner.plan(level, f, true, need.entry);
+				Planner.Result sited = Planner.plan(level, f, true, need.entry, deadline);
+				if (sited.unfinished()) {
+					SEARCHING.put(f.id(), needs);
+					return;
+				}
+				project = sited.project();
 				if (project == null) {
 					// nowhere for it yet: the next one is looked at, and this again in a while
 					NO_SITE.put(key, now);
