@@ -1,14 +1,14 @@
 ---
-updated: 2026-12-26 19:56
+updated: 2026-12-26 20:08
 ---
 # Open PRs
 
-4 open, as of 2026-12-26 19:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-26 20:08. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4258](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4258) Finish step 10 of the combat rebuild: boxing, kicks, grips, pairs and the powers' own melee
 - **Branch:** `claude/cr10-boxing-styles` · **Updated:** 2026-12-27 (today)
-- **Checks:** no checks
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4268](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4268) A window in the wormhole onto where you land, a colour for each trip, and a solid runner
@@ -18,7 +18,7 @@ Andy merges only on "merge", one at a time.
 
 ## [#4273](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4273) A Solmeri's strings grow with the gold: elbows, backfist, knee, axe kick, rush
 - **Branch:** `claude/solmeri-strings` · **Updated:** 2026-12-27 (today)
-- **Checks:** ⏳ 1 of 5 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4274](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4274) Boxing practice pays off in your sleep too
