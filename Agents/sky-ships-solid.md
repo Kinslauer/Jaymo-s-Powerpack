@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: 
 branch: claude/sky-ships-solid
 with: 
@@ -24,3 +24,4 @@ owns:
 
 ## Done
 Deck, talk and place work built; all 290 Kingdoms gametests pass. Not played.
+- 2026-12-27 15:51 No sign of work for 30 min: marked stalled (whoever ran it stopped).
