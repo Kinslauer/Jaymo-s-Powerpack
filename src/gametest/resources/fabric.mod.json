@@ -79,6 +79,7 @@
 			"com.jaymospowers.core.LimbSidesTests",
 			"com.jaymospowers.core.wounds.LeadWoundsTests",
 			"com.jaymospowers.core.finisher.ExecutionTests",
+			"com.jaymospowers.power.zfighter.SpaceRoomTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",

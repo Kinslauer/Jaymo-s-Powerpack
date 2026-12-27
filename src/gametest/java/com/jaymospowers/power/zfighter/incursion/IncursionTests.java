@@ -27,7 +27,6 @@ public final class IncursionTests {
 				check(helper, centre != null && target != null, "world %s should have a place in deep space", world);
 				final double off = centre.distanceTo(target) - SpaceFlight.size(world) - state.radius();
 				check(helper, Math.abs(off - gap) < 0.01, "over world %s it should hang %s off, hangs %s", world, gap, off);
-				check(helper, centre.y < 1024.0 && centre.y > -512.0, "over world %s it should stay inside deep space, is at %s", world, centre);
 			}
 		}
 		helper.succeed();

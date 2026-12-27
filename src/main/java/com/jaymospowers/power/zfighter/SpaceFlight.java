@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
@@ -65,11 +66,15 @@ import org.jspecify.annotations.Nullable;
  * world asks a vanilla experience level ({@link #LEVELS}); short of it, its air throws you back out. Arriving reads its chart.</li>
  * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it, facing home. Fly back to home and
  * into its air, and you come down into the top of the high sky over the part of home you went in at ({@link #homeSpot}).</li>
- * <li><b>No air out there.</b> A Z Fighter breathes on ki ({@link #KI_AIR} a second); anyone else, or a fighter run dry, chokes
+ * <li><b>No air out there.</b> The Solmeri and those attuned to ki need no air ({@link #needsNoAir}). A Z Fighter breathes on ki ({@link #KI_AIR} a
+ * second); anyone else, or a fighter run dry, chokes
  * ({@link #VACUUM_DAMAGE} a second) for as long as they're out there. The Sky Mask still gives breath, as in the high sky.</li>
  * <li><b>Reentry burns.</b> For {@link #REENTRY_TICKS} after coming down into a world's air (a far world's, or home's), a body
  * with no ki to shell it is set alight and burned ({@link #REENTRY_DAMAGE} a second); a Z Fighter spends {@link #KI_SHELL} ki a
- * second to come through untouched. Fire resistance keeps the flames off as it does any fire.</li>
+ * second to come through untouched. Fire resistance keeps the flames off as it does any fire. One of the Solmeri's blood is hardy
+ * to it, and only their clothes char ({@link com.jaymospowers.core.wet.Charred}).</li>
+ * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
+ * ({@code DeepSpaceNoFloorMixin}).</li>
  * </ul>
  * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
  * With no high sky (a world that isn't stacked), the way up is {@link #OPEN_SKY_ABOVE} over the Overworld's build height.
@@ -99,22 +104,26 @@ public final class SpaceFlight {
 	static final int OPEN_SKY_ABOVE = 64;
 	/** Deep space's pull: a share of normal gravity. None: nothing falls out there. */
 	public static final double GRAVITY = 0.0;
-	/** Deep space's floor and roof are this far in from its edges: a body drifting there is turned back, not lost to the void. */
-	static final double EDGE = 48.0, EDGE_PUSH = 0.4;
 	/**
 	 * The far worlds' size in deep space (radius, blocks), by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw,
 	 * the Verdant World). Where they are is their place on the star map ({@link Solar#mapPlace}, {@link Solar#SCALE} blocks a
-	 * pixel), and how high their light's declination on the sky ({@link Solar#SKY}).
+	 * pixel), and how high {@link #HEIGHT}.
 	 */
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
-	/** How high a world hangs: this, plus its declination times {@link #RISE_PER_DEGREE}. */
-	public static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
+	/**
+	 * How high each far world hangs (blocks, by destination index; the Pale Moon over home, the Verdant World {@link #GIANT_RISE}
+	 * under its giant), and the blue giant, the Black Reef and Solmere. Their ways round the sun cross, so they are kept apart by
+	 * height: whatever the day, no two worlds ever touch ({@code SpaceRoomTests} runs the clock on to see).
+	 */
+	static final double[] HEIGHT = {230.0, 490.0, 258.0, 490.0, 340.0, 620.0};
+	static final double GIANT_HEIGHT = 680.0, REEF_HEIGHT = 90.0;
+	public static final double SOLMERE_HEIGHT = 210.0;
 	/**
 	 * The two places only a pod goes: the blue giant, with the Verdant World going round it (this far out from it, the giant this
-	 * much higher, this big), and the Black Reef, alone out past the Hollow (declination, how big).
+	 * much higher, this big), and the Black Reef, alone out past the Hollow (how big).
 	 */
-	static final double GIANT_BEYOND = 420.0, GIANT_RISE = 60.0, GIANT_RADIUS = 170.0;
-	static final double REEF_DEC = -10.0, REEF_RADIUS = 60.0;
+	static final double GIANT_BEYOND = 420.0, GIANT_RISE = GIANT_HEIGHT - HEIGHT[ZFighterSpace.VERDANT], GIANT_RADIUS = 170.0;
+	static final double REEF_RADIUS = 60.0;
 	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
 	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Vanilla experience levels each far world asks, by destination index. */
@@ -253,7 +262,7 @@ public final class SpaceFlight {
 
 	/**
 	 * The middle of far world {@code world} in deep space at home clock time {@code time}: its place on the star map ({@link
-	 * Solar#mapPlace}, {@link Solar#SCALE} blocks a pixel), as high as its light's declination. The Pale Moon goes round home on
+	 * Solar#mapPlace}, {@link Solar#SCALE} blocks a pixel), as high as its {@link #HEIGHT}. The Pale Moon goes round home on
 	 * its month, out the way the moon is from the sun ({@link Solar#elongation}), swinging nearer and farther with the tides
 	 * ({@link Solar#moonDistance}); the Verdant World goes round its blue giant ({@link #GIANT_BEYOND}) once a Verdant day.
 	 */
@@ -261,7 +270,7 @@ public final class SpaceFlight {
 		if (world == ZFighterSpace.MOON) {
 			Vec3 home = homeCentre(time);
 			double ra = Solar.sunBearing(time) + Math.toRadians(Solar.elongation(time)), distance = Solar.moonDistance(time);
-			return home.add(Math.sin(ra) * distance, BASE_Y, Math.cos(ra) * distance);
+			return home.add(Math.sin(ra) * distance, HEIGHT[ZFighterSpace.MOON], Math.cos(ra) * distance);
 		}
 		if (world == ZFighterSpace.VERDANT) {
 			Vec3 giant = centre(ZFighterSpace.GIANT, time);
@@ -269,7 +278,7 @@ public final class SpaceFlight {
 			double a = Math.atan2(v[0] - g[0], v[1] - g[1]);
 			return giant.add(Math.sin(a) * GIANT_BEYOND, -GIANT_RISE, Math.cos(a) * GIANT_BEYOND);
 		}
-		return onMap(world, time, BASE_Y + Solar.SKY[world][1] * RISE_PER_DEGREE);
+		return onMap(world, time, HEIGHT[world]);
 	}
 
 	/** {@code index}'s place on the star map at {@code time}, laid out in deep space at height {@code y}. */
@@ -318,10 +327,10 @@ public final class SpaceFlight {
 			return planet(index, time);
 		}
 		if (index == ZFighterSpace.GIANT) {
-			return onMap(ZFighterSpace.GIANT, time, BASE_Y + Solar.SKY[ZFighterSpace.VERDANT][1] * RISE_PER_DEGREE + GIANT_RISE);
+			return onMap(ZFighterSpace.GIANT, time, GIANT_HEIGHT);
 		}
 		if (index == ZFighterSpace.REEF) {
-			return onMap(ZFighterSpace.REEF, time, BASE_Y + REEF_DEC * RISE_PER_DEGREE);
+			return onMap(ZFighterSpace.REEF, time, REEF_HEIGHT);
 		}
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
@@ -534,7 +543,7 @@ public final class SpaceFlight {
 
 	// ---------------------------------------------------------------- in deep space
 
-	/** A tick out in deep space: breath, the edges, the worlds ahead (home among them) made ready and entered. */
+	/** A tick out in deep space: breath, the worlds ahead (home among them) made ready and entered. */
 	private static void inSpace(ServerPlayer player, ServerLevel space, int now, boolean ready) {
 		UUID id = player.getUUID();
 		if (podded(player)) {
@@ -551,7 +560,6 @@ public final class SpaceFlight {
 		}
 		Vec3 at = player.position();
 		MinecraftServer server = space.getServer();
-		edges(player, space);
 		if (sunHeat(player, space, at, now)) {
 			return;
 		}
@@ -652,18 +660,6 @@ public final class SpaceFlight {
 		return new Vec3(spot.x, gateY(server) - HOME_BELOW_GATE, spot.z);
 	}
 
-	/** Near deep space's floor or roof: turned gently back (it has no end you can fall off). */
-	private static void edges(ServerPlayer player, ServerLevel space) {
-		Entity body = player.getRootVehicle();
-		double push = body.getY() < space.getMinY() + EDGE ? EDGE_PUSH : body.getY() > space.getMaxY() - EDGE ? -EDGE_PUSH : 0.0;
-		if (push != 0.0) {
-			Vec3 motion = body.getDeltaMovement();
-			body.setDeltaMovement(motion.x, push, motion.z);
-			body.syncVelocity = true;
-			player.syncVelocity = true;
-		}
-	}
-
 	/** Where you come down over far world {@code world}'s landing {@code ground}: high over open ground, low over a deck or a cave floor. */
 	private static Vec3 landing(ServerLevel level, int world, BlockPos ground) {
 		int above = switch (ZFighterSpace.DESTS[world].kind()) {
@@ -720,9 +716,17 @@ public final class SpaceFlight {
 		}
 	}
 
+	/**
+	 * Whether {@code player} lives without air, out in space, in the high sky and on the worlds that have none: one born with the
+	 * Solmeri's blood, or one attuned to ki in Jaymo's Kingdoms (a Z Fighter with no such attuning breathes on their ki instead).
+	 */
+	public static boolean needsNoAir(ServerPlayer player) {
+		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player);
+	}
+
 	/** A second out in the dark: a fighter breathes on ki, the Sky Mask gives breath, anyone else chokes. */
 	private static void breathe(ServerPlayer player) {
-		if (player.isCreative()) {
+		if (player.isCreative() || needsNoAir(player)) {
 			return;
 		}
 		// (there's air in the Farwatch's station and on a trade stop, and their token keeps some round whoever's earned it)
@@ -842,6 +846,17 @@ public final class SpaceFlight {
 			return;
 		}
 		ServerLevel level = player.level();
+		if (KingdomsCompat.solmeriBlood(player)) {
+			// they fly as fast as this themselves: it does nothing to them, only to what they wear (and what they ride)
+			if (now >= reentry.next) {
+				reentry.next = now + 20;
+				com.jaymospowers.core.wet.Charred.singe(player, com.jaymospowers.core.wet.Charred.REENTRY);
+				if (player.getRootVehicle() != player) {
+					player.getRootVehicle().setRemainingFireTicks(Math.max(player.getRootVehicle().getRemainingFireTicks(), REENTRY_FIRE));
+				}
+			}
+			return;
+		}
 		if (now < reentry.next) {
 			if (com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player) <= 0.0F) {
 				level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.4, player.getZ(), 3, 0.4, 0.3, 0.4, 0.04);

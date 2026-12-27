@@ -59,6 +59,8 @@ public final class FallingWorldClient {
 	/** Broken, how many pieces it comes apart into, their size (of its own), how far each has gone at the end (of its radius). */
 	static final int PIECES = 34;
 	static final double PIECE_LEAST = 0.08, PIECE_MOST = 0.3, FLUNG = 5.0;
+	/** Its pieces are laid this much nearer than one another (blocks, in deep space), nearest first. */
+	static final float PIECE_STEP = 0.018F;
 	/** The three pictures' middles across, and half of one's width. */
 	private static final float LIVING = 1.0F / 8.0F, DEAD = 3.0F / 8.0F, CRACKS = 5.0F / 8.0F, WROTH = 7.0F / 8.0F, HALF_CELL = 1.0F / 8.0F;
 
@@ -116,8 +118,14 @@ public final class FallingWorldClient {
 		return state.cracked() <= 0.0F ? 0.0F : 0.2F + 0.8F * state.cracked();
 	}
 
+	/** The one to be seen in deep space now: falling, or beaten and going; null for none. */
+	static Incursion.@Nullable State falling() {
+		Incursion.State state = Incursion.seen();
+		return state.on() ? state : over == null || broken ? over : off(over);
+	}
+
 	/** In deep space: its ball, lit by the sun as the others are, or what's left of it. */
-	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, int alpha) {
+	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, float shell, int alpha) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {
 			return;
@@ -125,9 +133,9 @@ public final class FallingWorldClient {
 		double turn = level.getGameTime() * TURN % (Math.PI * 2.0);
 		Incursion.State state = Incursion.seen();
 		if (state.on()) {
-			whole(context, poseStack, state, camera, alpha, turn);
+			whole(context, poseStack, state, camera, shell, alpha, turn);
 		} else if (over != null && !broken) {
-			whole(context, poseStack, off(over), camera, alpha, turn);
+			whole(context, poseStack, off(over), camera, shell, alpha, turn);
 		} else if (over != null) {
 			Incursion.State was = over;
 			Vec3 centre = Incursion.centre(was);
@@ -135,33 +143,44 @@ public final class FallingWorldClient {
 				return;
 			}
 			float mid = middle(was), gone = overFor / (float) OVER_TICKS;
+			Vec3[] at = new Vec3[PIECES];
+			double[] far = new double[PIECES];
+			for (int i = 0; i < PIECES; i++) {
+				Piece piece = Piece.of(i);
+				at[i] = centre.add(piece.way().scale(was.radius() * (0.45 + piece.pace() * flung(gone))));
+				far[i] = at[i].distanceToSqr(camera);
+			}
 			context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(PICTURE), (pose, buffer) -> {
 				for (int i = 0; i < PIECES; i++) {
 					Piece piece = Piece.of(i);
-					Vec3 at = centre.add(piece.way().scale(was.radius() * (0.45 + piece.pace() * flung(gone))));
-					ball(buffer, pose, at, was.radius() * piece.size() * (1.0F - gone), i % 3 == 0 ? CRACKS : mid, camera, alpha, turn * piece.pace() * 40.0 + i);
+					// each piece a little nearer than those behind it, so none flickers against another
+					int behind = 0;
+					for (double other : far) {
+						behind += other > far[i] ? 1 : 0;
+					}
+					ball(buffer, pose, at[i], was.radius() * piece.size() * (1.0F - gone), i % 3 == 0 ? CRACKS : mid, camera, shell - PIECE_STEP * behind, alpha, turn * piece.pace() * 40.0 + i);
 				}
 			});
 		}
 	}
 
-	private static void whole(LevelRenderContext context, PoseStack poseStack, Incursion.State state, Vec3 camera, int alpha, double turn) {
+	private static void whole(LevelRenderContext context, PoseStack poseStack, Incursion.State state, Vec3 camera, float shell, int alpha, double turn) {
 		Vec3 centre = Incursion.centre(state);
 		if (centre == null) {
 			return;
 		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(PICTURE), (pose, buffer) ->
-			ball(buffer, pose, centre, state.radius(), middle(state), camera, alpha, turn));
+			ball(buffer, pose, centre, state.radius(), middle(state), camera, shell, alpha, turn));
 		int cracks = Math.round(alpha * cracks(state));
 		if (cracks > 0) {
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(PICTURE), (pose, buffer) ->
-				ball(buffer, pose, centre, state.radius() * 1.004, CRACKS, camera, cracks, turn));
+				ball(buffer, pose, centre, state.radius() * 1.004, CRACKS, camera, shell - 0.1F, cracks, turn));
 		}
 	}
 
-	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float mid, Vec3 camera, int alpha, double turn) {
+	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, float mid, Vec3 camera, float shell, int alpha, double turn) {
 		float across = DISC * HighSkyClient.BALL_RIM;
-		HighSkyClient.ball(buffer, pose, centre, radius, mid, 0.5F, HALF_CELL * across, 0.5F * across, camera, alpha, true, turn);
+		HighSkyClient.ball(buffer, pose, centre, radius, mid, 0.5F, HALF_CELL * across, 0.5F * across, camera, shell, alpha, true, turn);
 	}
 
 	/** How far through its flight a piece is, {@code gone} (0-1) of the time after: quick at first, then slower. */
@@ -231,7 +250,7 @@ public final class FallingWorldClient {
 					double out = half * (0.45 + piece.pace() * flung(gone));
 					Vec3 at = to.add(side.scale(piece.way().x * Math.tan(Math.min(1.2, out)))).add(up.scale(piece.way().y * Math.tan(Math.min(1.2, out)))).normalize();
 					Vec3 across = at.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
-					disc(buffer, pose, at, across, across.cross(at).normalize(), half * piece.size() * (1.0F - gone), distance, i % 3 == 0 ? CRACKS : mid,
+					disc(buffer, pose, at, across, across.cross(at).normalize(), half * piece.size() * (1.0F - gone), distance * (1.0F - 0.002F * i), i % 3 == 0 ? CRACKS : mid,
 						alpha << 24 | 0xFFFFFF);
 				}
 			});
@@ -260,9 +279,11 @@ public final class FallingWorldClient {
 		}
 		for (int r = 0; r < RINGS; r++) {
 			for (int g = 0; g < SEGMENTS; g++) {
-				// drawn both ways round, so it shows whichever way the piece faces
-				for (int i = 0; i < 8; i++) {
-					int k = i < 4 ? i : 7 - i, ring = k < 2 ? r : r + 1, piece = k == 1 || k == 2 ? g + 1 : g;
+				// turned to face the camera, and drawn once: drawn both ways round it flickers bright and dark against itself
+				Vec3 a = at[r][g], b = at[r][g + 1], c = at[r + 1][g + 1], d = at[r + 1][g];
+				boolean front = HighSkyClient.faces(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z);
+				for (int i = 0; i < 4; i++) {
+					int k = front ? i : 3 - i, ring = k < 2 ? r : r + 1, piece = k == 1 || k == 2 ? g + 1 : g;
 					vertex(buffer, pose, at[ring][piece], uv[ring][piece], colour);
 				}
 			}

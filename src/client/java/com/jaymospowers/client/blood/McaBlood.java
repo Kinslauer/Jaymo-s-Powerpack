@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import net.conczin.mca.client.render.VillagerStateHolder;
 import net.conczin.mca.client.render.layer.ClothingLayer;
 import net.conczin.mca.client.render.layer.SkinLayer;
@@ -36,11 +36,11 @@ final class McaBlood {
 	}
 
 	/**
-	 * Lays {@code paints} of each texture MCA draws {@code state} with over that layer's model. False when MCA isn't
+	 * Lays {@code paints} of each texture MCA draws {@code state} with (and whether it is its clothes) over that layer's model. False when MCA isn't
 	 * drawing this body itself (the caller then draws on the body's own model).
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	static boolean submit(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, Function<Identifier, List<Identifier>> paints,
+	static boolean submit(LivingEntityRenderer<?, ?, ?> renderer, LivingEntityRenderState state, BiFunction<Identifier, Boolean, List<Identifier>> paints,
 		PoseStack poseStack, SubmitNodeCollector collector, int light) {
 		if (broken || !(state instanceof HumanoidRenderState body) || !(state instanceof VillagerStateHolder holder)
 			|| !holder.mca$isVillagerRendererActive()) {
@@ -57,7 +57,7 @@ final class McaBlood {
 				if (!layer.canUse(texture)) {
 					continue;
 				}
-				for (Identifier painted : paints.apply(texture)) {
+				for (Identifier painted : paints.apply(texture, layer instanceof ClothingLayer<?, ?>)) {
 					collector.order(1).submitModel(layer.model, body, poseStack, RenderTypes.entityCutout(painted), light, overlay, state.outlineColor);
 				}
 			}
