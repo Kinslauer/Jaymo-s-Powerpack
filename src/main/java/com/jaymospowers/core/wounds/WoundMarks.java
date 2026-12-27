@@ -369,6 +369,10 @@ public final class WoundMarks {
 			crush(corpse, mark, CORPSE_CRUSHES, CRUSHES_CORPSE);
 			return;
 		}
+		if (kind == Kind.CUT || kind == Kind.CLAW || kind == Kind.STAB) {
+			// (a body that died whole bleeds from the wound, and can be drunk from)
+			com.jaymospowers.core.FeedOnDead.opened(corpse);
+		}
 		if (kind == null || kind == Kind.BLAST || !gouges(kind, source, damage)) {
 			return;
 		}
