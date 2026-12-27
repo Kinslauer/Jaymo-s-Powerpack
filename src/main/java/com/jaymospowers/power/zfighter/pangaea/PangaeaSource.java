@@ -27,6 +27,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
@@ -175,8 +176,12 @@ public final class PangaeaSource {
 		ChunkGenerator generator = this.ground.generator();
 		ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, this.ground.heights(), this.containers, null);
 		return generator.createBiomes(this.ground.randomState(), Blender.empty(), this.noStructures, chunk)
-			.thenCompose(made -> generator.buildTerrain(made, Blender.empty(), this.ground.randomState(), this.noStructures,
-				new BiomeManager(made, BiomeManager.obfuscateSeed(this.level.getSeed())), null, generator.getBiomeSource().possibleBiomes()));
+			.thenCompose(made -> {
+				// (it won't say what its biomes are until it's been told it has them)
+				chunk.setPersistedStatus(ChunkStatus.BIOMES);
+				return generator.buildTerrain(made, Blender.empty(), this.ground.randomState(), this.noStructures,
+					new BiomeManager(made, BiomeManager.obfuscateSeed(this.level.getSeed())), null, generator.getBiomeSource().possibleBiomes());
+			});
 	}
 
 	/** Says there's nothing built anywhere: a piece's ground is made without the buildings of the place it's taken from. */
