@@ -1,9 +1,12 @@
 ---
-updated: 2026-12-27 02:07
+updated: 2026-12-27 02:38
 ---
 # Open PRs
 
-0 open, as of 2026-12-27 02:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-27 02:38. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-Nothing open.
+## [#4290](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4290) CR-11: going down, being saved and finishing people, rebuilt
+- **Branch:** `claude/cr11-downed-executions` · **Updated:** 2026-12-27 (today)
+- **Checks:** ⏳ 2 of 9 running
+- **Agent:** no agent note
