@@ -96,6 +96,8 @@
 	"message.jaymospowers.arsenal.ultimate_nowhere": "There is nothing there to fall on",
 	"power.jaymospowers.arsenal.armoury.name": "Heaven's Armoury",
 	"message.jaymospowers.last_answer": "%s is answering you. Hold %s + %s, then let go",
+	"message.jaymospowers.last_answer.spell": "%s is answering you. Cast it now",
+	"message.jaymospowers.god_tier.unanswered": "%s has not come to you yet. It answers in a fight you are losing, while another world is falling",
 	"message.jaymospowers.god_tier.wait": "%s can come again in %s",
 	"message.jaymospowers.arsenal.armoury_blade": "Skysunder is in your hand. Aim it, then press %s",
 	"message.jaymospowers.arsenal.damocles_recharging": "Sword of Damocles recharging: %ss",

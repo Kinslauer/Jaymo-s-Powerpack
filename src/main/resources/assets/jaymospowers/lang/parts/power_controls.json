@@ -412,6 +412,7 @@
  "power.jaymospowers.xenoform.key.mode.mirage.hud": "Hold %5$s, let go|Turn back\nHold %5$s + scroll|Quick change",
  "power.jaymospowers.xenoform.key.mode.murk.hud": "Hold %5$s, let go|Turn back\nHold %5$s + scroll|Quick change",
  "power.jaymospowers.xenoform.key.mode.nadir.hud": "Hold %5$s|Turn back",
+ "power.jaymospowers.xenoform.key.ultimate.gorger_ultimate.hud": "%6$s|Worldmaw\nHold %6$s|Drop back to Gorger\n%11$s + hold %6$s|Deepbore (last rank)",
  "power.jaymospowers.xenoform.key.ultimate.nadir.hud": "%6$s|Three Worlds Film\n%11$s + tap %6$s at sun or moon|Celestial Hold\n%11$s + %6$s, drag, let go|Celestial Turn\n%11$s + hold %6$s on sun or moon|Pull it down\n%12$s + %6$s|Reality wave",
  "power.jaymospowers.xenoform.key.mode.ooze.hud": "Hold %5$s, let go|Turn back\nHold %5$s + scroll|Quick change",
  "power.jaymospowers.xenoform.key.mode.polestar.hud": "Hold %5$s, let go|Turn back\nHold %5$s + scroll|Quick change",
