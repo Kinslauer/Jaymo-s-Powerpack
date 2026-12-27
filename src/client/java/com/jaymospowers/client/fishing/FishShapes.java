@@ -186,6 +186,45 @@ final class FishShapes {
 			new P("anal", null, 22, 32, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 22F, 0.1F, 0F, 0F, 0F, 0, 0)));
 	}
 
+	/** Porbeagle: stocky cold-water mackerel shark (great white's smaller, stouter cousin). */
+	private static Shape PORBEAGLE() {
+		return new Shape(64, 64, List.of(
+			new P("body", null, 0, 0, -2.25F, -2.75F, 0F, 4.5F, 5.5F, 15F, 0F, 19.3F, -9F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 0, 22, -2.0F, -2.0F, -4.6F, 4.0F, 4.0F, 4.6F, 0F, 18.8F, -9F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 28, 22, -1.1F, -1.1F, 0F, 2.2F, 2.2F, 3.8F, 0F, 19.0F, 6.0F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 42, 0, 0F, -6.2F, 0F, 0F, 8.2F, 3.8F, 0F, 0F, 3.3F, 0.42F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 20, 22, 0F, -4.6F, 0F, 0F, 4.6F, 3.6F, 0F, 16.55F, -5.2F, -0.14F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 42, 22, 0F, 0F, 0F, 5.5F, 0F, 4.4F, 2.25F, 20.6F, -8.5F, 0F, 0F, 0.25F, 3, 0),
+			new P("right_fin", null, 0, 32, -5.5F, 0F, 0F, 5.5F, 0F, 4.4F, -2.25F, 20.6F, -8.5F, 0F, 0F, -0.25F, 4, 0),
+			new P("anal", null, 22, 32, 0F, 0F, 0F, 0F, 1.4F, 1.8F, 0F, 21.8F, 0.1F, 0F, 0F, 0F, 0, 0)));
+	}
+
+	/** Oceanic whitetip: sleek open-ocean cruiser with long, broad paddle-like pectoral fins and tall rounded dorsal. */
+	private static Shape OCEANIC_WHITETIP() {
+		return new Shape(64, 64, List.of(
+			new P("body", null, 0, 0, -1.9F, -2.0F, 0F, 3.8F, 4.0F, 16F, 0F, 20.2F, -9.75F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 0, 20, -1.7F, -1.4F, -4.6F, 3.4F, 2.8F, 4.6F, 0F, 19.9F, -9.75F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 24, 20, -0.95F, -1.05F, 0F, 1.9F, 2.1F, 4F, 0F, 20.1F, 6.25F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 40, 0, 0F, -5.0F, 0F, 0F, 6.8F, 4F, 0F, 0F, 3.5F, 0.45F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 18, 20, 0F, -4.4F, 0F, 0F, 4.4F, 3.5F, 0F, 18.2F, -5.0F, -0.1F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 36, 20, 0F, 0F, 0F, 8.2F, 0F, 6.2F, 1.9F, 21.1F, -9.0F, 0F, 0F, 0.22F, 3, 0),
+			new P("right_fin", null, 0, 28, -8.2F, 0F, 0F, 8.2F, 0F, 6.2F, -1.9F, 21.1F, -9.0F, 0F, 0F, -0.22F, 4, 0),
+			new P("anal", null, 20, 28, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 21.9F, -0.1F, 0F, 0F, 0F, 0, 0)));
+	}
+
+	/** Tiger shark: heavy-bodied, blunt-snouted predator with a long sweeping upper tail lobe. */
+	private static Shape TIGER_SHARK() {
+		return new Shape(64, 64, List.of(
+			new P("body", null, 0, 0, -2.4F, -2.7F, 0F, 4.8F, 5.4F, 16.5F, 0F, 19.3F, -9.5F, 0F, 0F, 0F, 0, 0),
+			new P("head", null, 0, 22, -2.35F, -2.1F, -4.4F, 4.7F, 4.2F, 4.4F, 0F, 18.8F, -9.5F, 0F, 0F, 0F, 0, 0),
+			new P("stalk", null, 28, 22, -1.15F, -1.2F, 0F, 2.3F, 2.4F, 4.4F, 0F, 19.0F, 7.0F, 0F, 0F, 0F, 1, 0),
+			new P("tail", "stalk", 42, 0, 0F, -7.2F, 0F, 0F, 9.6F, 4.2F, 0F, 0F, 3.8F, 0.52F, 0F, 0F, 2, 0),
+			new P("dorsal", null, 20, 22, 0F, -4.4F, 0F, 0F, 4.4F, 3.8F, 0F, 16.6F, -5.6F, -0.18F, 0F, 0F, 0, 0),
+			new P("left_fin", null, 42, 22, 0F, 0F, 0F, 6.4F, 0F, 5.0F, 2.4F, 20.6F, -9.0F, 0F, 0F, 0.25F, 3, 0),
+			new P("right_fin", null, 0, 32, -6.4F, 0F, 0F, 6.4F, 0F, 5.0F, -2.4F, 20.6F, -9.0F, 0F, 0F, -0.25F, 4, 0),
+			new P("anal", null, 22, 32, 0F, 0F, 0F, 0F, 1.5F, 2F, 0F, 21.8F, 0.3F, 0F, 0F, 0F, 0, 0)));
+	}
+
 	private static Shape SHRIMP() {
 		return new Shape(64, 32, List.of(
 			new P("head", null, 28, 0, -1F, -1F, -3F, 2F, 2F, 3F, 0F, 22.5F, -1F, 0F, 0F, 0F, 0, 0),
@@ -406,5 +445,8 @@ final class FishShapes {
 		Map.entry("ember_tilapia", EMBER_TILAPIA()),
 		Map.entry("cloud_dace", CLOUD_DACE()),
 		Map.entry("gale_char", GALE_CHAR()),
-		Map.entry("thunderjack", THUNDERJACK()));
+		Map.entry("thunderjack", THUNDERJACK()),
+		Map.entry("porbeagle", PORBEAGLE()),
+		Map.entry("oceanic_whitetip", OCEANIC_WHITETIP()),
+		Map.entry("tiger_shark", TIGER_SHARK()));
 }

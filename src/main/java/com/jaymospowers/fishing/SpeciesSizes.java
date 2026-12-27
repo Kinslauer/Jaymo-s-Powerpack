@@ -96,5 +96,8 @@ public final class SpeciesSizes {
 		Map.entry("sailfish", new Size(1.68F, 1.096F, 0.835F)),
 		Map.entry("tarpon", new Size(1.19F, 0.773F, 0.618F)),
 		Map.entry("barracuda", new Size(0.77F, 0.33F, 0.587F)),
-		Map.entry("alligator_gar", new Size(1.33F, 0.498F, 0.724F)));
+		Map.entry("alligator_gar", new Size(1.33F, 0.498F, 0.724F)),
+		Map.entry("porbeagle", new Size(1.9F, 0.95F, 1.55F)),
+		Map.entry("oceanic_whitetip", new Size(1.85F, 0.85F, 1.5F)),
+		Map.entry("tiger_shark", new Size(2.35F, 1.25F, 1.9F)));
 }

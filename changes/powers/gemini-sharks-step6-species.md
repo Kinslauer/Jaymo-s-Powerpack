@@ -1,0 +1,5 @@
+# Porbeagle, oceanic whitetip, tiger shark, shark biting, and bucketed shark pups
+
+- **Three new shark species (`Species`, `FishSpecies`, `FishShapes`):** added Porbeagle (frozen & cold oceans), Oceanic Whitetip (cold & temperate oceans), and Tiger Shark (temperate & lukewarm oceans) at the end of `Species` so existing ordinals stay unchanged, with procedural models, textures, spawn eggs, fishing/weighing/trophy jaw support, and melee biting (`SharkBite` goal with bite-and-retreat rhythm + `HurtByTargetGoal`).
+- **Shark pups (`WildFish`, `SharkPupBucketItem`):** adult `WildFish` sharks fed fish buckets breed a small shark pup of their species. Pups can be scooped into a `Bucket of Shark Pup` with a water bucket (preserving species and exact weight via `FishCatch.CATCH`), released into a tank or ocean, and grow each day by the weight system until they reach adult size.
+- **GameTests:** added `SharkSpeciesTests` covering ocean temperature spawning, biting attributes, pup bucketing weight preservation, and daily growth to adulthood.

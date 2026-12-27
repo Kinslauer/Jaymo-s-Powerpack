@@ -67,6 +67,8 @@ public final class FishSpecies {
 	private static final Map<Item, Species> BY_ITEM = new HashMap<>();
 	/** A big shark's jaw: the trophy kept from one cut up on the shore (carries the catch, so it mounts on a plaque). */
 	public static Item SHARK_JAW;
+	/** A bucket carrying a shark pup with its species and exact weight preserved. */
+	public static Item SHARK_PUP_BUCKET;
 
 	private FishSpecies() {
 	}
@@ -101,6 +103,11 @@ public final class FishSpecies {
 		}
 		ResourceKey<Item> jaw = ResourceKey.create(Registries.ITEM, JaymosPowers.id("shark_jaw"));
 		SHARK_JAW = Registry.register(BuiltInRegistries.ITEM, jaw, new Item(new Item.Properties().setId(jaw).stacksTo(1)));
+		ResourceKey<Item> pupBucket = ResourceKey.create(Registries.ITEM, JaymosPowers.id("shark_pup_bucket"));
+		SHARK_PUP_BUCKET = Registry.register(BuiltInRegistries.ITEM, pupBucket,
+			new SharkPupBucketItem(new Item.Properties().setId(pupBucket).stacksTo(1)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
+			output.insertAfter(net.minecraft.world.item.Items.COD_BUCKET, SHARK_PUP_BUCKET));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
 			for (Species sp : Species.values()) {
 				if (RAW.containsKey(sp)) {
@@ -121,8 +128,12 @@ public final class FishSpecies {
 				: sp.cloud() ? EntityType.Builder.<WildFish>of(CloudFish::new, category(sp))
 				: EntityType.Builder.<WildFish>of(WildFish::new, category(sp))).sized(size.width(), size.height())
 				.eyeHeight(size.height() * 0.6F).clientTrackingRange(sp.big() ? 8 : 4).build(key));
-		FabricDefaultAttributeRegistry.register(type, AbstractFish.createAttributes().add(Attributes.MAX_HEALTH, health(sp))
-			.add(Attributes.MOVEMENT_SPEED, sp.big() ? 1.1 : 0.8));
+		var attrs = AbstractFish.createAttributes().add(Attributes.MAX_HEALTH, health(sp))
+			.add(Attributes.MOVEMENT_SPEED, sp.big() ? 1.1 : 0.8);
+		if (sp.sharkish() && sp.big()) {
+			attrs.add(Attributes.ATTACK_DAMAGE, sharkDamage(sp));
+		}
+		FabricDefaultAttributeRegistry.register(type, attrs);
 		SpawnPlacements.register(type, sp.lava() ? SpawnPlacementTypes.IN_LAVA : sp.cloud() ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.IN_WATER,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FishSpecies::canSpawn);
 		spawns(sp, type);
@@ -144,6 +155,10 @@ public final class FishSpecies {
 
 	private static double health(Species sp) {
 		return Math.min(HEALTH_MOST, Math.max(2.0, 3.0 * Math.cbrt(sp.usualKg() / 4.0) * (sp.big() ? 2.0 : 1.0)));
+	}
+
+	private static double sharkDamage(Species sp) {
+		return sp == Species.GREAT_WHITE ? 8.0 : sp == Species.TIGER_SHARK || sp == Species.HAMMERHEAD ? 7.0 : 6.0;
 	}
 
 	private static void spawns(Species sp, EntityType<? extends Mob> type) {
