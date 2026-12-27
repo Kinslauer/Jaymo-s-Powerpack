@@ -20054,3 +20054,18 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - Andy's Solmeri picks: "Each time one breaks and heals it's harder to break again, up to five times". An arm, leg or wing that breaks and heals now takes **a tenth more to break** each time, up to half again as much after five. The line that says it has healed says so.
 - It goes for everyone with bones, not only the Solmeri. A sprained foot learns nothing, and a limb that comes off and grows back starts again.
 - `core.wounds.ToughBones`. Reason only. Built; not played.
+
+## 0.39.28 (2026-12-27): a page that says what you can do (#4270)
+
+- Andy's Solmeri picks: the leveling window has a tab for **your body**. **What you can do** gives the hardest block you break, the heaviest thing you lift, what you carry before it slows you, and what you outrun on foot and in the air, each with what comes next.
+- **Bones** shows how often each arm and leg has mended and how much harder to break it is. **Tonight's sleep** shows everything you've practised today and how near it is to a day's worth.
+- It is there for anyone with gold in their arms, a power, a mended bone or training to sleep on. The button opens your wounds.
+- `client.level.BodyPage`, `mortal.gravitas.Feats`. Reason only. Built; not played.
+
+## 0.39.29 (2026-12-27): the warrior who tests you remembers you (#4271)
+
+- Andy's Solmeri picks: "The same warrior comes back stronger each time and talks about your last fight". The one who comes out of the sky about every twenty days to try your golden arms is now **the same person every time**: same name, same face.
+- They open with **how it went last time**: whether you won, lost, ran from the ground, had help, said no or never answered. After four fights they start keeping count out loud.
+- **Every fight makes them harder**: a full step when you beat them, half a step when they beat you, up to ten steps (80% more health, 60% harder blows and moves, a little armour). Saying no makes them no harder.
+- If they are ever killed, whoever comes next never met you.
+- `SolmereTesters.Rival`, `Solmeri.harden`. Operators: `/solmere tester` brings them now. Reason only. Built; not played.
