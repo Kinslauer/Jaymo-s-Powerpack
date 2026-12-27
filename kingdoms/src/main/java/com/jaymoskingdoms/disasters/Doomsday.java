@@ -110,13 +110,17 @@ public final class Doomsday {
 			end(level, s);
 			return;
 		}
-		level.setAttached(STATE, new State(true, s.start(), Math.min(s.end(), now + FADE), s.cause(), s.rolled()));
+		level.setAttached(STATE, new State(true, s.start(), Math.min(s.end(), now + FADE), s.cause().equals("world") ? "test" : s.cause(), s.rolled()));
 	}
 
 	private static void end(ServerLevel level, State s) {
 		level.setAttached(STATE, new State(false, 0L, 0L, "", s.rolled()));
 		if (s.cause().equals("bell")) {
 			LastBell.passed(level);
+		}
+		if (s.cause().equals("world") && com.jaymoskingdoms.PowersCompat.landsJoin(level.getServer())) {
+			// (the world that struck this one has done its work: every land there was comes together, and nobody hears a bell)
+			return;
 		}
 		toll(level, 0.6F);
 	}
