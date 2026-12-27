@@ -20080,3 +20080,9 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - Now only that player waits: they don't tick over land that isn't made (`LandUnder`, `LandUnderTickMixin`), and a move onto such land, flying or riding, isn't taken (`LandUnderMoveMixin`). The same flight then ran at 18 ticks a second and got nearly three times as far, because the land could be made meanwhile.
 - **What you see:** flying faster than new land can be made, you stop at its edge until it arrives and then go on at full speed; before, you crept on over land the server didn't have (`TerrainAhead`). Land Bobby shows from your own disk counts as not there until the server sends it.
 - Game test `LandUnderTests`. Reason only. Measured on a cloud test server, not on the Deck; the client side is built, not played.
+
+## 0.39.32 (2026-12-27): flying over saved land no longer freezes the server on a structure (#4279)
+
+- FrozenLib looks up every tick which structures each player stands in, and the look-up fetched the chunk each one starts in. Flying fast over land already saved, that chunk was often not loaded yet and **the whole server waited for it**: 30% of its time on one test flight, with a single 11.9 second freeze.
+- It now keeps what it last knew about a player until those chunks have arrived (`mixin/frozenlib/StructureStatusMixin`, `Loaded.structureStarts`). Its structure music and weather may come a moment later on a fast flight, and are the same otherwise.
+- Reason only. Found on a cloud test server; built, not played.
