@@ -162,16 +162,27 @@ public final class HomeMap {
 		}
 	}
 
+	/** The Overworld's land isn't what it was: its map is made again (or read again, if this land was there before), and sent to everyone. */
+	public static void again(MinecraftServer server) {
+		Build making = build;
+		if (making != null) {
+			making.stopped = true;
+		}
+		start(server);
+	}
+
 	private static void start(MinecraftServer server) {
 		Stacked.Ground ground;
 		try {
-			ground = Stacked.overworldGround(server.overworld());
+			// (the joined land's, once the lands have joined)
+			ground = com.jaymospowers.power.zfighter.pangaea.PangaeaView.now(server, Stacked.overworldGround(server.overworld()));
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Home's map from deep space couldn't read the Overworld's ground", e);
 			return;
 		}
+		int round = com.jaymospowers.power.zfighter.pangaea.PangaeaView.round();
 		Build making = new Build(server, ground, server.overworld().getSeed(),
-			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve("home_map.bin"), SIZE, HomeMap::spot, done -> {
+			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve(round == 0 ? "home_map.bin" : "home_map_pangaea" + round + ".bin"), SIZE, HomeMap::spot, done -> {
 				made = done;
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 					send(player, done);

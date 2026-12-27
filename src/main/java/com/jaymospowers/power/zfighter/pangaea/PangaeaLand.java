@@ -137,6 +137,34 @@ public final class PangaeaLand {
 		return this.sea;
 	}
 
+	int up() {
+		return this.up;
+	}
+
+	/** About how high the ground is at (x, z), or the bed of the sea there, without making it: for looking at from far off. */
+	int bed(int x, int z) {
+		Spot spot = this.spot(x, z);
+		if (spot.land() || PangaeaKept.own(spot)) {
+			return this.about(x, z);
+		}
+		return (int) Math.max(this.sea - 34.0, this.sea + spot.shore() * 0.3);
+	}
+
+	/** The biome at (x, z), {@code qy} quarters up in the Overworld's own heights; {@code resolvers} reads a world's own biomes. */
+	Holder<Biome> biome(int x, int z, int qy, java.util.function.Function<PangaeaSource, net.minecraft.world.level.biome.BiomeResolver> resolvers) {
+		Spot spot = this.spot(x, z);
+		if (!spot.land() && !PangaeaKept.own(spot)) {
+			return this.deep;
+		}
+		World world = this.world(spot);
+		PangaeaSource source = this.sources.get(world);
+		if (source == null) {
+			return this.fell;
+		}
+		int[] from = source.from(this.plan, spot.cellX(), spot.cellZ());
+		return resolvers.apply(source).getNoiseBiome((x >> 2) + from[0] * 4, world == World.AETHER ? 16 : qy - (source.rise - this.up >> 2), (z >> 2) + from[1] * 4);
+	}
+
 	/** Which worlds' ground could be read, so could go in. */
 	Set<World> there() {
 		return this.sources.keySet();

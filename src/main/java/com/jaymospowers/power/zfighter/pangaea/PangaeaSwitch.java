@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.HomeMap;
 import com.jaymospowers.power.zfighter.mixin.PangaeaChunkMapAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntitiesAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntityManagerAccessor;
@@ -176,6 +177,7 @@ public final class PangaeaSwitch {
 			return;
 		}
 		forget(level, next);
+		HomeMap.again(server);
 		JaymosPowers.LOGGER.info("The Overworld is {}: {} chunks kept ({} of them because they were held), after {} ticks", this.back ? "the old land again" : "the joined land",
 			next.kept().chunks().size(), held.size(), this.waited);
 	}
