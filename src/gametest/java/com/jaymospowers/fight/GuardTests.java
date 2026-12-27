@@ -600,7 +600,9 @@ public final class GuardTests {
 	@GameTest
 	public void aFinisherThatThrowsEndsTheirStroke(final GameTestHelper helper) {
 		floor(helper);
-		for (boolean strong : new boolean[] {true, false}) {
+		// a much stronger foe's, against one who doesn't keep their feet and one who does; then an even foe's
+		for (int i = 0; i < 3; i++) {
+			boolean strong = i < 2, thrown = i == 0;
 			ServerPlayer a = fighter(helper, new Vec3(4.5, 1, 2.5), 0, stack(Style.SWORD));
 			ServerPlayer b = fighter(helper, new Vec3(4.5, 1, 4.1), 180, stack(Style.SWORD));
 			// Strength is Might here: 25 a level, and a throw takes a lead of 40
@@ -608,8 +610,13 @@ public final class GuardTests {
 			Swing.press(a);
 			Swing.press(b);
 			Swing.of(a).beat = 4;
-			Stagger.hit(Swing.of(a), b, com.jaymospowers.core.LimbBoxes.TORSO);
-			check(helper, Swing.busy(b) != strong, "only a thrown foe loses the stroke at once (strong %s)", strong);
+			Footing.testFalls = i != 1;
+			try {
+				Stagger.hit(Swing.of(a), b, com.jaymospowers.core.LimbBoxes.TORSO);
+			} finally {
+				Footing.testFalls = null;
+			}
+			check(helper, Swing.busy(b) != thrown, "only a thrown foe loses the stroke at once (strong %s, thrown %s)", strong, thrown);
 			check(helper, Stagger.reeling(b), "either way the blow staggers (strong %s)", strong);
 			done(helper, a, b);
 		}

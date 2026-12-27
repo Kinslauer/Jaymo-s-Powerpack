@@ -33,6 +33,8 @@ public final class Footing {
 
 	/** Tests: everyone's plates reach this far (set and put back within one tick). */
 	static @Nullable Integer testReach;
+	/** Tests: every roll floors them, or none does (set and put back within one tick). */
+	static @Nullable Boolean testFalls;
 
 	private Footing() {
 	}
@@ -44,7 +46,7 @@ public final class Footing {
 
 	/** Whether a knock that would have floored {@code player} {@code chance} of the time does now. */
 	public static boolean falls(Player player, float chance) {
-		return player.getRandom().nextFloat() < chance * FALLS * share(player);
+		return testFalls != null ? testFalls : player.getRandom().nextFloat() < chance * FALLS * share(player);
 	}
 
 	/** The share of falls left to {@code player} by what they are (1 for an ordinary body). Works on both sides. */
