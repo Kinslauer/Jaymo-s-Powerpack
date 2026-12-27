@@ -18,9 +18,11 @@ owns:
   - kingdoms/src/main/resources/data/jaymoskingdoms/tags/entity_type/shark_prey_low.json
   - kingdoms/src/main/resources/data/jaymoskingdoms/tags/entity_type/shark_prey_high.json
   - kingdoms/src/gametest/java/com/jaymoskingdoms/BloodScentTests.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/whaling/SharkWake.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/wild/SharkWays.java
   - changes/kingdoms/gemini-sharks-follow-blood.md
 ---
-# Sharks that follow blood (steps 1-3)
+# Sharks that follow blood (steps 1-4)
 
 **Task:** Implement Steps 1 to 3 of `docs/Sharks-Plan.md` with Andy's 2026-12-27 answers: blood scent wisps from wounds (not drowning) and severed limbs/viscera in water, prey ranks (never stepping down), neutral wild sharks, bite-and-retreat for sharks that don't already retreat, and chainmail bite-damage reduction (15% per piece).
 
@@ -35,3 +37,5 @@ owns:
 
 ## Done
 PR #4292 opened (`gemini/sharks-follow-blood`), Kingdoms build + `compileGametestJava` + `pr_checks.py` passed. Watching CI checks. Not tested in a live game run.
+
+Review fixes pushed 2026-12-27 (215e8332de): seven faults fixed, `SharkWays`' hunt of the merely hurt gives way to scent, ship packs follow prey ranks (step 4), game tests added. Waiting on CI. Not tried in game.
