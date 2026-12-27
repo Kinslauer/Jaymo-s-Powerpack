@@ -14,6 +14,11 @@ welcoming adaptation of [Villager Quests and Companions](https://www.curseforge.
 logic for Hollows and Vile Souls and asking for links in the changelog. Two Knocks and The Last Fare use our own dialogue,
 quest data and code. We did not decompile the mod or import its files.
 
+Andy then asked about "decompilation and wholesale reuse of dialogue". At 1:54 AM Mebahel replied on Discord,
+"Haha, that's the spirit! Decompile away if the words need the surgery, I'll just check the grammar later."
+This explicitly allows decompilation for dialogue adaptation. The reply leaves wholesale publication of unchanged
+dialogue unclear. Keep the author and project links in the changelog for adaptations.
+
 ## 1. What the player sees
 
 - **Tales.** A few villagers with work have more than an errand: a tale. It starts as a talk, not a list. You're told
