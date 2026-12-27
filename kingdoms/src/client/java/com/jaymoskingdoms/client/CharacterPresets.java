@@ -53,6 +53,17 @@ final class CharacterPresets {
 	private CharacterPresets() {
 	}
 
+	private static void elven(Preset p, HeritageVariants.Variant elf) {
+		p.heritage = Heritage.Kind.ELVEN.key();
+		p.look = elf.index();
+		if ("forest".equals(p.born)) {
+			p.born = "archive";
+			if ("grovekeepers".equals(p.raised)) {
+				p.raised = "archivists";
+			}
+		}
+	}
+
 	private static Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("jaymoskingdoms-characters.json");
 	}
@@ -68,6 +79,14 @@ final class CharacterPresets {
 					if (read != null) {
 						for (Preset p : read) {
 							if (p != null && p.name != null && !p.name.isBlank()) {
+								if (Heritage.Kind.SYLVAN.key().equals(p.heritage)) {
+									// Presets saved the old Sylvan look number. The first eight still belong to woodland folk.
+									switch (p.look) {
+										case 8 -> elven(p, HeritageVariants.Variant.HIGHELF);
+										case 9 -> elven(p, HeritageVariants.Variant.MOONELF);
+										case 10 -> elven(p, HeritageVariants.Variant.BLOODELF);
+									}
+								}
 								presets.add(p);
 							}
 						}
@@ -118,7 +137,14 @@ final class CharacterPresets {
 		p.turn = keyAt(story, LifeStory.Question.TURN);
 		p.cls = offer.cls();
 		p.option = offer.option();
-		Heritage.Kind kind = Heritage.Kind.byKey(offer.heritage());
+		// Kept faces carry a named variant, including faces saved before the split.
+		if (Heritage.Kind.SYLVAN.key().equals(p.heritage)) {
+			HeritageVariants.Variant v = HeritageVariants.Variant.byKey(offer.variant());
+			if (v != null && v.heritage == Heritage.Kind.ELVEN) {
+				elven(p, v);
+			}
+		}
+		Heritage.Kind kind = Heritage.Kind.byKey(p.heritage);
 		if (kind != null) {
 			for (int i = 0; i <= HeritageVariants.of(kind).size(); i++) {
 				HeritageVariants.Variant v = HeritageVariants.at(kind, i);

@@ -695,7 +695,8 @@ public final class LifeStory {
 				// (Andy, 2026-12-24) a Solmeri carried down to light ground: the one who carried them and stayed, or old kin of the blood that stayed
 				Answer.raised("carrier", Items.GOLDEN_SWORD, Stats.Stat.MIGHT, false).onlyBorn(Heritage.Kind.SOLMERI),
 				Answer.raised("sleeves", Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.SOLMERI),
-				Answer.raised("foundling", Items.STRING, null, false)));
+				Answer.raised("foundling", Items.STRING, null, false),
+				Answer.raised("archivists", Items.WRITABLE_BOOK, Stats.Stat.WITS, false).onlyBorn(Heritage.Kind.ELVEN)));
 			CHILDHOOD.answers.addAll(List.of(
 				Answer.child("roofs", Items.FEATHER, Stats.Stat.AGILITY, "gravity", "skymarked", "blossomkin", "moonpale", "starlit", "avian", "sprite", "wraith"),
 				Answer.child("caves", Items.COBWEB, Stats.Stat.ENDURANCE, "web", "obsidian", "hollow", "arachnid", "changeling", "skeleton"),
@@ -3221,7 +3222,7 @@ public final class LifeStory {
 	/** The villages of the land a heritage comes from. */
 	private static TagKey<Structure> villages(Heritage.Kind heritage) {
 		return switch (heritage) {
-			case STONEBORN, SYLVAN, ELVEN, NIGHTBORN, HOLLOW -> StructureTags.ON_TAIGA_VILLAGE_MAPS;
+			case STONEBORN, SYLVAN, NIGHTBORN, HOLLOW -> StructureTags.ON_TAIGA_VILLAGE_MAPS;
 			case BEASTFOLK -> StructureTags.ON_SAVANNA_VILLAGE_MAPS;
 			case FROSTBORN -> StructureTags.ON_SNOWY_VILLAGE_MAPS;
 			case EMBERBORN, WARRIORBORN -> StructureTags.ON_SAVANNA_VILLAGE_MAPS;
@@ -3839,6 +3840,10 @@ public final class LifeStory {
 			// (0.7.414) a watch recruit's manacles, for walking a downed outlaw to the cells
 			give(player, new ItemStack(Manacles.ITEM, Manacles.RECRUIT_PAIRS));
 		}
+		if (raised.key.equals("archivists") && Heritage.of(player) == Heritage.Kind.ELVEN) {
+			give(player, new ItemStack(Items.COMPASS));
+			give(player, new ItemStack(Items.WRITABLE_BOOK));
+		}
 		if (raised.key.equals("merchants")) {
 			give(player, purse(player, MERCHANT_SILVER));
 		}
@@ -4392,7 +4397,7 @@ public final class LifeStory {
 			case TIDEBORN -> List.of(new ItemStack(Items.FISHING_ROD), new ItemStack(Items.COOKED_COD, 4));
 			case STONEBORN -> List.of(Crude.stack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
 			case WARRIORBORN -> List.of(Crude.stack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
-			case SYLVAN, ELVEN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
+			case SYLVAN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
 			case BEASTFOLK -> List.of(Crude.stack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
 			case EMBERBORN -> List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.BAKED_POTATO, 4));
 			case FROSTBORN -> List.of(Crude.stack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));

@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Weights</b> ({@code W_*}): (0.7.91) {@link #COMMON_SHARE} of folk are plain Heartlanders or Earthlings (between
  * them by their weights); the other bloods share the rest, the Verdant and the Warrior-born rarest. The land leans them ({@link #LEAN}): Frostborn in the cold, Emberborn in the heat (and each shuns the other's,
- * {@link #SHUN}), Tideborn by the sea and the rivers, Sylvan in the forests, Stoneborn in the mountains and badlands,
+ * {@link #SHUN}), Tideborn by the sea and the rivers, Sylvan in the forests, Elven in the hills, Stoneborn in the mountains and badlands,
  * Verdant in the jungle. Everyone born in the Verdant World is Verdant. (0.7.106) Dawnborn lean to the savannas; the earned
  * bloods (Endborn, Dragonblood, Deepborn, (0.7.218) and Stormborn) are never rolled: only a child of one carries it (or a
  * gifted Wind the storm took, {@link GiftedFolk}).</li>
@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class VillagerHeritage {
 	/** How likely each heritage is, before the land leans it (out of their sum). */
-	static final int W_HEARTLANDER = 560, W_STONEBORN = 60, W_TIDEBORN = 50, W_SYLVAN = 50, W_VERDANT = 15, W_EMBERBORN = 35,
+	static final int W_HEARTLANDER = 560, W_STONEBORN = 60, W_TIDEBORN = 50, W_SYLVAN = 50, W_ELVEN = 50, W_VERDANT = 15, W_EMBERBORN = 35,
 		W_FROSTBORN = 35, W_NIGHTBORN = 30, W_WARRIORBORN = 25, W_EARTHLING = 70, W_DAWNBORN = 30;
 	/**
 	 * (0.7.262) The new bloods among the rarer ones: the Rubber-folk fairly common (they lean to the swamps and the jungle), the
@@ -258,7 +258,7 @@ public final class VillagerHeritage {
 			case EMBERBORN -> W_EMBERBORN;
 			case WARRIORBORN -> W_WARRIORBORN;
 			case STONEBORN -> W_STONEBORN;
-			case SYLVAN, ELVEN -> W_SYLVAN;
+			case SYLVAN -> W_SYLVAN;
 			case NIGHTBORN -> W_NIGHTBORN;
 			case TIDEBORN -> W_TIDEBORN;
 			case RUBBERFOLK -> W_RUBBERFOLK;
@@ -292,7 +292,8 @@ public final class VillagerHeritage {
 		boolean hot = heat >= Heritage.HOT, cold = heat <= Heritage.COLD;
 		boolean water = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH);
 		boolean forest = biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE);
-		boolean stone = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_BADLANDS) || pos.getY() < DEEP_Y;
+		boolean highland = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL);
+		boolean stone = highland || biome.is(BiomeTags.IS_BADLANDS) || pos.getY() < DEEP_Y;
 		float[] weights = new float[kinds.length];
 		float total = 0.0F;
 		// (0.7.91) most are plain folk; the rest roll among the rarer bloods only
@@ -306,7 +307,8 @@ public final class VillagerHeritage {
 				case HEARTLANDER -> W_HEARTLANDER;
 				case STONEBORN -> W_STONEBORN * (stone ? LEAN : 1);
 				case TIDEBORN -> W_TIDEBORN * (water ? LEAN : 1);
-				case SYLVAN, ELVEN -> W_SYLVAN * (forest ? LEAN : 1);
+				case SYLVAN -> W_SYLVAN * (forest ? LEAN : 1);
+				case ELVEN -> W_ELVEN * (highland ? LEAN : 1);
 				case VERDANT -> W_VERDANT * (biome.is(BiomeTags.IS_JUNGLE) ? LEAN : 1);
 				case EMBERBORN -> W_EMBERBORN * (hot ? LEAN : cold ? SHUN : 1);
 				case FROSTBORN -> W_FROSTBORN * (cold ? LEAN : hot ? SHUN : 1);

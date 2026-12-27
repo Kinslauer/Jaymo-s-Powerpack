@@ -20,5 +20,22 @@
   "title.jaymoskingdoms.haven.elven.king": "High King",
   "title.jaymoskingdoms.haven.elven.queen": "High Queen",
   "title.jaymoskingdoms.haven.elven.lord": "High Lord",
-  "title.jaymoskingdoms.haven.elven.lady": "High Lady"
+  "title.jaymoskingdoms.haven.elven.lady": "High Lady",
+  "story.jaymoskingdoms.raised.archivists": "Keepers of the crossing records",
+  "story.jaymoskingdoms.raised.archivists.tale": "The archivists gave you a stool so you could reach the copying desk. When two accounts disagreed, you learned to leave room for both.",
+  "story.jaymoskingdoms.raised.archivists.short": "Raised at the copying desk.",
+  "story.jaymoskingdoms.as.elven.raised.sub": "Whose account of the crossing did you grow up hearing?",
+  "story.jaymoskingdoms.as.elven.raised.hunters": "Scouts of the high passes",
+  "story.jaymoskingdoms.as.elven.raised.hunters.tale": "Your family walked the passes each spring, looking for a ridge drawn on the oldest map. You learned to find the way back in fog.",
+  "story.jaymoskingdoms.as.elven.raised.hunters.short": "Raised by scouts in the passes.",
+  "story.jaymoskingdoms.as.elven.childhood.books": "Comparing maps of the lost coast",
+  "story.jaymoskingdoms.as.elven.childhood.books.tale": "You held two charts against the window. One showed a harbour where the other showed a cliff. Both bore your grandmother’s seal.",
+  "story.jaymoskingdoms.as.elven.childhood.books.short": "A harbour on one map, a cliff on the other.",
+  "story.jaymoskingdoms.as.elven.childhood.snow": "Keeping watch on the winter road",
+  "story.jaymoskingdoms.as.elven.childhood.snow.tale": "You spent the long watch counting lanterns in the snow. A light on the far side of the pass meant someone needed a guide.",
+  "story.jaymoskingdoms.as.elven.childhood.snow.short": "Winter watches above the pass.",
+  "story.jaymoskingdoms.as.elven.childhood.fights": "Duelling over the family record",
+  "story.jaymoskingdoms.as.elven.childhood.fights.tale": "A cousin called your mother a liar over a line in the record. You broke his nose. She made you sit beside him until the two of you could read it together.",
+  "story.jaymoskingdoms.as.elven.childhood.fights.short": "A duel over a line of family history.",
+  "story.jaymoskingdoms.raised.archivists.tag": "compass and quill"
 }

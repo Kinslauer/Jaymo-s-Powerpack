@@ -284,6 +284,17 @@ public final class CastleTests {
 		check(helper, CastleCourts.barred(f, player), "woodland folk passed as elves");
 		Heritage.set(player, Heritage.Kind.ELVEN, true);
 		check(helper, !CastleCourts.barred(f, player), "elves barred from their own court");
+		check(helper, Peoples.of(Heritage.Kind.ELVEN) == Peoples.People.ELVEN && Peoples.of(Heritage.Kind.SYLVAN) == Peoples.People.SYLVAN, "shared people");
+		check(helper, HomeLands.home(Heritage.Kind.ELVEN) != HomeLands.home(Heritage.Kind.SYLVAN), "shared homeland");
+		for (final Heritage.Kind kind : List.of(Heritage.Kind.ELVEN, Heritage.Kind.SYLVAN)) {
+			final boolean elven = kind == Heritage.Kind.ELVEN;
+			check(helper, LifeStory.Question.BORN.answers().stream().anyMatch(a -> a.heritage() == kind && a.key().equals(elven ? "archive" : "forest")),
+				"missing birthplace for %s", kind);
+			for (final String family : List.of("archivists", "grovekeepers")) {
+				final LifeStory.Answer answer = LifeStory.Question.RAISED.answers().stream().filter(a -> a.key().equals(family)).findFirst().orElseThrow();
+				check(helper, answer.fits(kind) == (elven == family.equals("archivists")), "wrong upbringing %s for %s", family, kind);
+			}
+		}
 		for (final HeritageVariants.Variant elf : List.of(HeritageVariants.Variant.HIGHELF, HeritageVariants.Variant.MOONELF, HeritageVariants.Variant.BLOODELF)) {
 			check(helper, HeritageVariants.at(Heritage.Kind.ELVEN, elf.index()) == elf, "lost look %s", elf);
 			check(helper, !HeritageVariants.of(Heritage.Kind.SYLVAN).contains(elf), "shared look %s", elf);
