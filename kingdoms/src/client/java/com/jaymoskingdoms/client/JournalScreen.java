@@ -788,15 +788,11 @@ final class JournalScreen extends Screen {
 		Ui.detail(graphics, this.font, x, detailY(), w, DETAIL_LINES, shown.title(), questColor(shown), text);
 	}
 
-	/** How far and which way {@code pos} lies from the player. */
+	/** Roughly how far and which way {@code pos} lies from the player, in words as the goal box has it. */
 	static Component where(LocalPlayer player, BlockPos pos) {
-		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
-		int distance = (int)Math.round(Math.sqrt(dx * dx + dz * dz));
-		double angle = Math.toDegrees(Math.atan2(dx, dz));
-		String[] points = {"s", "se", "e", "ne", "n", "nw", "w", "sw"};
-		int i = (int)Math.floorMod(Math.round(angle / 45.0), 8L);
-		return Component.translatable("quest.jaymoskingdoms.tracker.where", distance, Component.translatable("quest.jaymoskingdoms.tracker." + points[i]));
+		return QuestClient.rough(player, pos);
 	}
+
 
 	// ---- stories ---------------------------------------------------------------------------------------------------------
 
