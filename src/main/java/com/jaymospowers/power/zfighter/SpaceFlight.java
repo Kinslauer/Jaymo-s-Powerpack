@@ -218,6 +218,7 @@ public final class SpaceFlight {
 		HomeMap.init();
 		FarMap.init();
 		Incursion.init();
+		com.jaymospowers.power.zfighter.pangaea.Pangaea.init();
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
