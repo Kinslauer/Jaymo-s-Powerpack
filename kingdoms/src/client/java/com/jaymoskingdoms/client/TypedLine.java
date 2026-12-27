@@ -422,12 +422,12 @@ public final class TypedLine {
 	}
 
 	/**
-	 * This line as a subtitle (Andy's picks t1 and t3, 2026-12-25): centred on {@code cx}, its foot at {@code y1}, at most
+	 * This line as a subtitle (Andy's picks t1 and t3, 2026-12-25): its left edge at {@code left}, its foot at {@code y1}, at most
 	 * {@link #window} rows at once (the rows typing now; the earlier ones roll off), on a soft dark backing with no frame,
 	 * drawn {@code scale} times as big (the Talk size, {@link TalkSettings}). Once it's all out, "Click to continue" pulses
 	 * in the bar under it, its middle at {@code hintY} (no prompt if that's under the foot). Returns the backing's top.
 	 */
-	public int drawSubtitle(GuiGraphicsExtractor g, Font font, float partial, int cx, int y1, float scale, int hintY) {
+	public int drawSubtitle(GuiGraphicsExtractor g, Font font, float partial, int left, int y1, float scale, int hintY) {
 		if (this.text == null || this.rows.isEmpty()) {
 			return y1;
 		}
@@ -449,9 +449,9 @@ public final class TypedLine {
 		float fade = this.rise.done();
 		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
 		g.pose().pushMatrix();
-		g.pose().translate(cx, y1 + this.rise.dy());
+		g.pose().translate(left, y1 + this.rise.dy());
 		g.pose().scale(scale, scale);
-		int x0 = -w / 2, y0 = -h;
+		int x0 = 0, y0 = -h;
 		// the backing: dark in the middle, fading out at each end
 		int back = Math.round(SUB_ALPHA * fade);
 		g.fill(x0, y0, x0 + w, 0, back << 24);
@@ -473,8 +473,7 @@ public final class TypedLine {
 					int[] room = { visible };
 					return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
 				};
-				// (centred on the whole row's width, so the words don't slide while they type)
-				int rx = -font.width(row) / 2 + dx;
+				int rx = SUB_PAD_X + dx;
 				if (TalkMarks.moves(row)) {
 					drawMoving(g, font, part, rx, y + dy, ink);
 				} else {
@@ -488,7 +487,7 @@ public final class TypedLine {
 			Component hint = Component.translatable(PROMPT);
 			float beat = 0.75F + 0.25F * Mth.sin((float) (net.minecraft.util.Util.getMillis() % 2000L) / 2000.0F * Mth.TWO_PI);
 			int grey = (int) (0xA8 * beat);
-			int right = cx + Math.round(w * scale / 2.0F);
+			int right = left + Math.round(w * scale);
 			g.text(font, hint, right - font.width(hint), hintY - font.lineHeight / 2, 0xFF000000 | grey << 16 | grey << 8 | grey, false);
 		}
 		return Math.round(y1 + this.rise.dy() - h * scale);
