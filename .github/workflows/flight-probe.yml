@@ -1,15 +1,12 @@
-# Scratch: flies a stand-in player on the real server pack and says what holds the ticks up. Never merge.
+# Scratch: reads the game's classes. Never merge.
 name: Flight probe
 on:
   push:
-    branches: ["claude/flight-probe*"]
-concurrency:
-  group: ${{ github.ref }}
-  cancel-in-progress: true
+    branches: ["claude/flight-probe2"]
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,28 +15,4 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: actions/cache/restore@v4
-        with:
-          path: /tmp/mods
-          key: fp-mods-5
-          restore-keys: fp-mods-
-      - name: Set up the server
-        run: bash tools/flightprobe/setup.sh
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: /tmp/mods
-          key: fp-mods-5
-      - uses: actions/cache@v4
-        with:
-          path: /tmp/server/world
-          key: fp-world-${{ github.run_id }}
-      - name: Fly
-        run: bash tools/flightprobe/run.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fp
-          path: |
-            /tmp/server/fp
-            /tmp/server/run-*.log
+      - run: bash tools/flightprobe/javap.sh
