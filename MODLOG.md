@@ -20248,3 +20248,103 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - Nobody else's charge jump or bullet jump changes. Kitchen's own copy (Vanilla+) isn't touched.
 - Code: `RunMovesClient#tickCharge` and `#barUp`, `BulletJumpClient#takes`, `KingdomsCompat#canTakeOff` and `#takeOff`.
 - Built by CI; not played.
+
+## 0.39.49 (2026-12-27): Heaven's Armoury - a Divine-born Arsenal user's ultimate (#4299)
+
+- **Heaven's Armoury** (`power/arsenal/HeavensArmoury`), after two of God Wand's abilities, to Andy's picks of 2026-12-27. For a
+  Divine-born with the Pocket Arsenal, ascended and at the last rank of training (or anyone in creative).
+- **It has to answer you once first** (`core/LastAnswer`, shared by the god-tier ultimates still to come). With an incursion on, a
+  fight that has you at 30% health or less rings a bell and shows the keys for 20 seconds. Answer it and it plays its film; you can't
+  be hurt while you hold the keys that first time. From then on it is yours at will, with no film.
+- Sneak + hold C for two seconds while a gold ring shows where it will fall (up to 64 blocks out), then let go. Plain C is still the
+  Hundred Blades and sprint + C still the Rift Seal. Once a Minecraft day; Sneak + C says how long is left.
+- A wall of six-sided golden gates opens behind you, and swords rain for six seconds over 18 blocks. They rise out of the ground and
+  gather into one blade, **Skysunder**, in your hand. Aim it and press C (it goes by itself after five seconds): a cone of light
+  96 blocks long and 22 across at its far end.
+- About 120 damage in all to a foe caught in the middle of everything: twice the Meteor, as much as a full Spirit Bomb, with no
+  special rule for bosses. Another player loses at most 7 hearts, and nothing where you can't hurt them. Allies, your own beasts,
+  villagers and Kingdoms' folk (unless they are outlaws or after a player) are spared. Nothing hurts you while it lasts.
+- The scar it cuts stays, like the Meteor's crater, and drops nothing. It leaves ores, chests, water, anything as hard as obsidian and
+  all settlement land, and digs nothing with mob griefing off.
+- Cost: no sword is an entity. The server looks for foes twice a second and digs at most 400 blocks a tick, stopping after 3 ms.
+  Clients draw about 9,500 flat quads at the busiest, a quarter of that in low-end mode.
+- `SunderCone` (the cone and the digging) is ported from God Wand 1.11.2 by HyIsNoob, MIT; `licenses/god-wand/LICENSE` is brought up
+  to date. None of its art, sounds, music or names are used.
+- Game tests: its damage to a boss and a zombie, who is spared, what the light may dig, who has it, and that it has to answer once
+  first. Not played: the look, the feel, the offer in a real incursion and the frame rate on the Deck are unchecked.
+
+## 0.39.50 (2026-12-27): the Dying Star - Gravity's god-tier ultimate (#4300)
+
+- **The Dying Star** (`power/gravity/GravityDyingStar`), after God Wand's Supernova, to Andy's picks of 2026-12-27. For a Gravity
+  holder both ascended and corrupted, at the last rank of training (or anyone in creative). Like Heaven's Armoury it first offers
+  itself in a fight you are losing during an incursion, with a film, and is yours at will after that, once a Minecraft day.
+- Sneak + hold C for two seconds and let go. A tap of Sneak + C is still Nothing Stops Me, now as you let go; C is still Skyfall.
+- A black hole opens over where you aimed (up to 64 blocks out) and grows for seven seconds, dragging in every foe within 40 blocks while
+  lumps of the ground wind up into it. It falls in on itself, goes quiet, and bursts 120 blocks across: 120 damage at the middle, twice
+  the Meteor, bosses the same as anyone, falling off to nothing at the edge.
+- Another player loses at most 7 hearts, and nothing where you can't hurt them. Allies, your own beasts, villagers and peaceful folk aren't
+  pulled or hurt. Nothing hurts you while it lasts.
+- The crater is 60 blocks across and stays, dug as the Meteor's is. It leaves ores, chests, water and settlements, and digs nothing with
+  mob griefing off.
+- `core/GodTier` now holds what these ultimates share (the key, the wait, the aim, who is hurt); Heaven's Armoury runs on it with no
+  change in play. `client/fx/Flat` holds the shapes both draw with.
+- Cost: one synced record a caster; foes looked for every other tick for seven seconds; about 2,200 flat quads a frame at the most, a
+  third in low-end mode. How a foe is dragged is ported from God Wand 1.11.2 by HyIsNoob (MIT, `licenses/god-wand/LICENSE`); none of its
+  art, sounds or names are used.
+- Game tests: how hard it bursts, that what it pulls ends in the middle, and whose it is. Not played: the look, the feel and the frame rate
+  on the Deck are unchecked.
+
+## 0.39.51 (2026-12-27): Stillwinter - Cryokinesis' god-tier ultimate (#4302)
+
+- **Stillwinter** (`power/cryo/CryoStillwinter`), after God Wand's Ice Domain, to Andy's picks of 2026-12-27. For a Frostborn with
+  Cryokinesis at the last rank of training (or anyone in creative). Like the others it first offers itself in a fight you are losing
+  during an incursion, with a film, and is yours at will after that, once a Minecraft day.
+- Sneak + hold C for two seconds and let go. The Blizzard is still C, held or tapped, as before.
+- A dome of ice 48 blocks out closes over you, and for twelve seconds every foe and every shot in it hangs still. You walk about in it with
+  all your other moves. C in it is the Long Cut, three times: a flat stroke out to 40 blocks, 20 damage. Then it breaks, 60 in the middle
+  and 30 at the edge: 120 in all.
+- The Dragon, the Wither and a boss that shrugs it off are hurt but not held. Another player is slowed, not held, and loses at most 7
+  hearts. Allies, your own beasts, villagers and peaceful folk are left be. Nothing hurts you while it stands; walk 20 blocks out of it and
+  it breaks early.
+- Snow lies and water freezes as the dome goes out, and stays. Not with mob griefing off, nor by a settlement.
+- Cost: one synced record a caster; foes looked for every fourth tick; at most 160 columns of ground a tick for about two seconds; about
+  2,300 flat quads a frame at the most, a third in low-end mode. The code, look and name are our own; the idea is God Wand's.
+- Game tests: where the Long Cut reaches, how hard it all is, whose it is, and that plain C is still the Blizzard's. Not played: the look, the
+  feel and the frame rate on the Deck are unchecked.
+
+## 0.39.52 (2026-12-27): Deadwater and the Red Harvest - two more god-tier ultimates (#4303)
+
+- Two storms of cuts on the same machinery (`core/CutStorm`), after God Wand's Crimson Shrine, to Andy's picks of 2026-12-27.
+- **Deadwater** (`power/darktide/DarktideDeadwater`): Darktide, for a Nightborn at the last rank of training, by night. A drowned shrine
+  rises behind you out of black water, which lies over the ground 32 blocks out for eight seconds and cuts every foe on it twice a second. C, or its end, is the Long Wave: one tall blade of
+  water 90 blocks straight ahead. A tap of Sneak + C is still Drown (now as you let go); holding C alone is still the Maelstrom.
+- **Red Harvest** (`power/web/WebRedHarvest`): a red symbiote's host at the last rank, any blood. Tendrils come up out of the ground at every
+  foe; C, or its end, is the Reaping, all of them lashed together and swung 220 degrees round, 34 blocks out. A tap of Sneak + C is still the
+  Web Blossom (now as you let go).
+- Like the others each first offers itself in a fight you are losing during an incursion, with a film, and is yours at will after that, once a
+  Minecraft day. In creative both answer at once.
+- 120 damage in all: 16 cuts of 4 and a last one of 56. They are real cuts: limbs come off by the usual rules, seldom to one of the small ones,
+  often to the last. Another player loses at most 7 hearts. Allies, your own beasts, villagers and peaceful
+  folk are spared. Nothing hurts you while it lasts.
+- The last cut leaves a scar for good: a trench three wide, or three shallow furrows. Not ores, chests, water or settlements, and nothing with
+  mob griefing off.
+- Cost: one synced record a caster; at most 24 foes cut (and drawn cut) every half second; at most 450 blocks dug a tick; about 1,000 flat quads a
+  frame, under half that in low-end mode. Code, look and names are our own; the idea is God Wand's.
+- Game tests: where the last cuts go, what ground they take, how hard it all is, whose Sneak + C stays as it was. Not played: the look, the feel
+  and the frame rate on the Deck are unchecked.
+
+## 0.39.53 (2026-12-27): The Whole Sky - Wind Control's god-tier ultimate (#4304)
+
+- **The Whole Sky** (`power/wind/WindWholeSky`), after God Wand's I am Atomic, to Andy's picks of 2026-12-27. For an ascended Stormborn with
+  Wind Control at the last rank of training (or anyone in creative). Like the others it first offers itself in a fight you are losing during an
+  incursion, with a film, and is yours at will after that, once a Minecraft day.
+- Sneak + hold C for two seconds and let go. A tap of Sneak + C is still the Cyclone Lance (now as you let go); C is as it was.
+- Every wind within 52 blocks comes in to you for four and a half seconds, dragging foes with it, under a wheel of black cloud. Everything
+  stops for a breath. Then all the lightning comes down as one column: 120 damage at the middle, twice the Meteor, nothing at 52 blocks.
+- Another player loses at most 7 hearts. Allies, your own beasts, villagers and peaceful folk are spared. Nothing hurts you meanwhile, and you
+  come down softly into the crater.
+- The crater is 48 blocks across and stays, dug as the Meteor's is: not ores, chests, water or settlements, and nothing with mob griefing off.
+- Stillwinter: a tap of Sneak + C is still the Blizzard.
+- Cost: one synced record a caster; foes looked for every fourth tick for four and a half seconds; about 1,100 flat quads a frame at the most,
+  under half that in low-end mode. Its light is softened by the flash setting. Code, look and name are our own; the idea is God Wand's.
+- Game tests: how hard it strikes and whose it is. Not played: the look, the feel and the frame rate on the Deck are unchecked.
