@@ -31662,3 +31662,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Folk remark on it unasked too: each once as it's first seen, as it closes in and on the last day, within the usual limit of one remark in five minutes.
 - After the events that lead up to Battleworld in Marvel's 2015 Secret Wars, for their shape only: the words are ours, and none of its names are used.
 - `SkyTalk`, `PowersCompat#skyWord`, lang part `sky-talk.json`. Needs Jaymo's Powers. Built; not played.
+
+## 0.26.61 (2026-12-27): Sharks leave Tideborn packs alone; Greyfins see blood scent further off (#4313)
+
+- **Tideborn hunting packs (`BloodScent.inTidebornPack`):** three or more Tideborn (players or villagers/NPCs) swimming within 16 blocks of each other are left alone by wild sharks and ship wake packs (`SharkWake`). A lone Tideborn (or a pair) is still hunted when bleeding, and a shark already chasing one backs off if two more Tideborn swim in to join them.
+- **Greyfin blood-scent sight (`BloodScent.GREYFIN_SENSE_RANGE`):** Greyfins see blood scent wisps out to 64 blocks instead of vanilla's 32-block particle cutoff, and receive personal red scent wisps drifting toward them in water when something bleeds or edible limbs/viscera are in water within 64 blocks, even when no shark is nearby.
+- **GameTests:** added `aLoneTidebornIsHuntedButThreeAreLeftAlone` and `greyfinSeesScentFromFurtherOff` to `BloodScentTests`.
