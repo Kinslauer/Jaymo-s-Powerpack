@@ -133,17 +133,28 @@ public final class FlightProbe implements ModInitializer {
 	void one(Object o) {
 		if (sampling) packets.merge(o.getClass().getSimpleName(), 1, Integer::sum);
 		if (o instanceof ClientboundBundlePacket b) for (var p : b.subPackets()) one(p);
+		else if (o instanceof ClientboundLevelChunkWithLightPacket c) { if (sampling && chunkPackets++ % 25 == 0) weigh(c); }
 		else if (o instanceof ClientboundChunkBatchFinishedPacket) player.connection.chunkSender.onChunkBatchReceivedByClient(Float.parseFloat(System.getProperty("fp.rate", "20")));
 		else if (o instanceof ClientboundKeepAlivePacket k) player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
 		else if (o instanceof ClientboundPlayerPositionPacket p) player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
 		else if (o instanceof ClientboundDisconnectPacket d) { say("KICKED " + d.reason().getString()); player.level().getServer().halt(false); player = null; }
+	}
+	long wRaw, wZip, wLight, wSky, wN, wMade;
+	/** How big a chunk's packet is, plain and packed, and how much of it is light. */
+	void weigh(ClientboundLevelChunkWithLightPacket c) {
+		try {
+			var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), player.registryAccess());
+			ClientboundLevelChunkWithLightPacket.STREAM_CODEC.encode(buf, c); byte[] raw = new byte[buf.readableBytes()]; buf.readBytes(raw);
+			var d = new java.util.zip.Deflater(); d.setInput(raw); d.finish(); byte[] out = new byte[raw.length + 100]; int n = 0; while (!d.finished()) n += d.deflate(out); d.end();
+			wRaw += raw.length; wZip += n; wLight += 2048L * (c.getLightData().getBlockUpdates().size() + c.getLightData().getSkyUpdates().size()); wSky += c.getLightData().getSkyUpdates().size(); wN++;
+		} catch (Throwable t) { say("weigh " + t); wN++; }
 	}
 	static final ThreadMXBean TH = ManagementFactory.getThreadMXBean();
 	Map<Long, Long> cpu() { Map<Long, Long> m = new HashMap<>(); for (long id : TH.getAllThreadIds()) m.put(id, TH.getThreadCpuTime(id)); return m; }
 	static long[] gc() { long a = 0, n = 0; for (var g : ManagementFactory.getGarbageCollectorMXBeans()) { if (g.getName().contains("Concurrent")) continue; a += g.getCollectionTime(); n += g.getCollectionCount(); } return new long[] {a, n}; }
 	void begin() {
 		ticks.clear(); workTimes.clear(); samples.clear(); stacks.clear(); slow.clear(); workers.clear(); packets.clear();
-		gen.set(0); load.set(0); unload.set(0); ents.set(0); viewSum = viewN = aheadSum = noGround = 0;
+		chunkPackets = wRaw = wZip = wLight = wSky = wN = 0; gen.set(0); load.set(0); unload.set(0); ents.set(0); viewSum = viewN = aheadSum = noGround = 0;
 		long[] g = gc(); gc0 = g[0]; gcN0 = g[1]; cpu0 = cpu(); wall0 = System.nanoTime(); lastStart = 0; sampling = true;
 	}
 	static String group(String n) { return n.replaceAll("[0-9]+", "#").replaceAll("(#[-_ ]?)+$", "#"); }
@@ -161,6 +172,7 @@ public final class FlightProbe implements ModInitializer {
 		for (var e : cpu().entrySet()) { ThreadInfo i = TH.getThreadInfo(e.getKey()); long d = e.getValue() - cpu0.getOrDefault(e.getKey(), 0L); all += d; if (i == null) continue; by.merge(group(i.getThreadName()), d, Long::sum); cnt.merge(group(i.getThreadName()), 1, Integer::sum); }
 		long os = 0; 
 		say("  cpu cores in use (java threads) " + String.format("%.2f", all / 1e9 / wall) + ": " + top(by, 9, wall * 1e9 / 100, cnt));
+		if (wN > 0) say("  a chunk's packet: " + wRaw / wN / 1024 + " KB (" + wZip / wN / 1024 + " KB packed), light " + wLight / wN / 1024 + " KB of it, sky sections " + wSky / wN);
 		say("  packets: " + new TreeMap<>(packets).entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12).toList());
 		Map<String, Integer> ec = new HashMap<>(); int en = 0; for (Entity e : server.overworld().getAllEntities()) { en++; ec.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum); }
 		say("  entities " + en + ": " + ec.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(14).toList());

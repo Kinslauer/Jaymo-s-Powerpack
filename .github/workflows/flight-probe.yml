@@ -2,9 +2,9 @@
 name: Flight probe
 on:
   push:
-    branches: [claude/flight-probe]
+    branches: ["claude/flight-probe*"]
 concurrency:
-  group: flight-probe
+  group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
   probe:
