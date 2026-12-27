@@ -20073,3 +20073,10 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 ## 0.39.30 (2026-12-27): a Solmeri comes up to throw a punch in flight (#4272)
 
 - `Hands.busy` tells Jaymo's Kingdoms when a Solmeri's arms are at a charged punch, a boulder or someone's neck, so its flight pose brings them upright for it. Reason only. Built; not played.
+
+## 0.39.31 (2026-12-27): fast flight into new land no longer stops the server (#4277)
+
+- Andy: "flying or moving fast lags the server despite chunky and our other remedies". Every tick, the game reads the blocks each player is in. Over land that isn't made yet that read waited for the land, and **the whole server stood still with it**. On a test server flying a stand-in player into new land at 48 blocks a second, 65% of the server's time was that wait, the worst single one 9.9 seconds, and it ran at under 5 ticks a second instead of 20.
+- Now only that player waits: they don't tick over land that isn't made (`LandUnder`, `LandUnderTickMixin`), and a move onto such land, flying or riding, isn't taken (`LandUnderMoveMixin`). The same flight then ran at 18 ticks a second and got nearly three times as far, because the land could be made meanwhile.
+- **What you see:** flying faster than new land can be made, you stop at its edge until it arrives and then go on at full speed; before, you crept on over land the server didn't have (`TerrainAhead`). Land Bobby shows from your own disk counts as not there until the server sends it.
+- Game test `LandUnderTests`. Reason only. Measured on a cloud test server, not on the Deck; the client side is built, not played.
