@@ -1,4 +1,0 @@
-# new chunks cost the server far less when they first come to life
-- The first time a chunk comes to life the game works through the blocks marked while it was made and fits each to its neighbours. Chunks here came with about **26,000 marks each**, nearly all plain deepslate, dirt and stone put down by discs of ground, which nothing beside them can change. That was 9 to 15 ms of the server's time a chunk on a cloud test server, and a fast flight brings several a tick.
-- Marks on blocks that can't change are now dropped first (`ChunkTidy`, `ChunkTidyMixin`). Fences, water, sand, grass, leaves, chests and everything else with an answer of its own are still looked at.
-- It helps land made before this too, wherever nobody has been yet. Game test `ChunkTidyTests`. Reason only. Built; not played.

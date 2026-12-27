@@ -20086,3 +20086,9 @@ ChronoWormhole records the route as it opens. Wroth keeps the visitor's way back
 - FrozenLib looks up every tick which structures each player stands in, and the look-up fetched the chunk each one starts in. Flying fast over land already saved, that chunk was often not loaded yet and **the whole server waited for it**: 30% of its time on one test flight, with a single 11.9 second freeze.
 - It now keeps what it last knew about a player until those chunks have arrived (`mixin/frozenlib/StructureStatusMixin`, `Loaded.structureStarts`). Its structure music and weather may come a moment later on a fast flight, and are the same otherwise.
 - Reason only. Found on a cloud test server; built, not played.
+
+## 0.39.33 (2026-12-27): new chunks cost the server far less when they first come to life (#4281)
+
+- The first time a chunk comes to life the game works through the blocks marked while it was made and fits each to its neighbours. Chunks here came with about **26,000 marks each**, nearly all plain deepslate, dirt and stone put down by discs of ground, which nothing beside them can change. That was 9 to 15 ms of the server's time a chunk on a cloud test server, and a fast flight brings several a tick.
+- Marks on blocks that can't change are now dropped first (`ChunkTidy`, `ChunkTidyMixin`). Fences, water, sand, grass, leaves, chests and everything else with an answer of its own are still looked at.
+- It helps land made before this too, wherever nobody has been yet. Game test `ChunkTidyTests`. Reason only. Built; not played.
