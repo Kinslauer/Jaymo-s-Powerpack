@@ -4,13 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 14:23). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 09:27). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 
 
 ## Being built
@@ -29,22 +29,22 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Agents/codex-cr6-strings|codex-cr6-strings]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zombie-model|zombie-model]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
+- [x] [[Inbox/Done/cr-11-downed-executions|cr-11-downed-executions]]
+- [x] [[Inbox/Done/cr-10-fists-powers|cr-10-fists-powers]]
+- [x] [[Inbox/Done/ck-7-warlord-oni|ck-7-warlord-oni]]
+- [x] [[Inbox/Done/cr-9-shields|cr-9-shields]]
+- [x] [[Inbox/Done/cr-8-npcs-rest|cr-8-npcs-rest]]
+- [x] [[Inbox/Done/cr-8-npcs|cr-8-npcs]]
+- [x] [[Inbox/Done/cr-6-strings-within|cr-6-strings-within]]
+- [x] [[Inbox/Done/ck-6-patrols-ronin-bandits-monks|ck-6-patrols-ronin-bandits-monks]]
 
 
 %% kanban:settings
