@@ -95,6 +95,9 @@ public final class ChronoFlowPose {
 		if (!(state instanceof AvatarRenderState avatar) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
+		if (avatar.getData(ChronoRushClient.KEY) != null) {
+			return; // the lead copy must never change the real player's pose blend
+		}
 		Pose pose = avatar.getData(KEY);
 		PoseBlend.Track track = BLEND.track(avatar.id, pose != null, LINGER, WEIGHT_SPEED);
 		if (track == null) {

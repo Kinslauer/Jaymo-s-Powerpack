@@ -28,8 +28,8 @@ public final class KinStrings {
 	static final float RUSH_HARM = 0.5F;
 	/** How much longer than a punch each takes, in {@link Style#kin}'s order. */
 	private static final float[] SLOWER = {1.3F, 1.3F, 1.15F, 1.6F, 2.8F};
-	/** How much less than a fist's reach past itself an axe kick carries: a leg is long enough (blocks). */
-	private static final float FOOT_SHORTER = 0.15F;
+	/** How much less than a fist's reach past itself an axe kick carries, a leg being long enough, and how much more a knee, a thigh being short (blocks). */
+	private static final float FOOT_SHORTER = 0.15F, KNEE_LONGER = 0.25F;
 	/** The kicks: the move's tick, how far up the thigh is (90 level ahead) and how far the knee folds back (degrees). */
 	private static final float[][] KNEE_KEYS = {{0, 0, 0}, {1.2F, 25, 95}, {2, 62, 118}, {3, 98, 120}, {4, 104, 118}, {5.4F, 45, 70}, {7, 0, 0}},
 		AXE_KEYS = {{0, 0, 0}, {1.6F, 60, 70}, {3, 122, 34}, {4.4F, 156, 6}, {5, 138, 2}, {6, 92, 0}, {7, 74, 0}, {8, 64, 0}, {9.4F, 22, 8}, {12, 0, 0}};
@@ -95,7 +95,8 @@ public final class KinStrings {
 	}
 
 	static float shorter(Move move) {
-		return at(move) == AXE ? FOOT_SHORTER : 0.0F;
+		int at = at(move);
+		return at == AXE ? FOOT_SHORTER : at == KNEE ? -KNEE_LONGER : 0.0F;
 	}
 
 	/** Where the leg of {@code move} is {@code tick} of its own ticks in: how far up the thigh is and how far the knee folds back (degrees); null for a blow of the arms. */
