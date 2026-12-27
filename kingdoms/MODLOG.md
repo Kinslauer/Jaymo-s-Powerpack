@@ -31642,3 +31642,8 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Kingdoms finds the ground, the sea and the realms by height in the Wroth as it does in the Overworld, now that it's stacked
   too (`Stacked`).
 - Built; not played.
+
+## 0.26.59 (2026-12-27): a test that a plated Solmeri keeps their feet (#4315)
+
+- `SolmeriTests.platesToTheShoulderKeepTheirFeet`: plates to the shoulder leave a player 1 in 20 of the falls Powers' and
+  Kitchen's knocks would give them, cracked or not (the change itself is Powers' and Kitchen's).
