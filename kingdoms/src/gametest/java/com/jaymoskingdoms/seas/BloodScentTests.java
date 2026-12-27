@@ -1,7 +1,9 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
+import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.VillagerHeritage;
 import com.jaymoskingdoms.mixin.MobAccessor;
 import com.jaymoskingdoms.mixin.TargetGoalAccessor;
@@ -13,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +28,6 @@ import net.minecraft.world.entity.animal.fish.Cod;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Drowned;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -252,12 +254,12 @@ public final class BloodScentTests {
 		helper.succeed();
 	}
 
-	private static Villager tideborn(GameTestHelper helper, BlockPos at) {
-		Villager v = helper.spawn(EntityTypes.VILLAGER, at);
-		v.setNoAi(true);
-		v.setNoGravity(true);
-		VillagerHeritage.born(v, Heritage.Kind.TIDEBORN, null);
-		return v;
+	private static Folk tideborn(GameTestHelper helper, BlockPos at) {
+		Folk folk = helper.spawn(JaymosKingdoms.FOLK, Vec3.atBottomCenterOf(at), EntitySpawnReason.MOB_SUMMONED);
+		folk.setNoAi(true);
+		folk.setNoGravity(true);
+		VillagerHeritage.born(folk, Heritage.Kind.TIDEBORN, null);
+		return folk;
 	}
 
 	/** Step 5: a lone Tideborn is hunted when wounded in water, but once three swim together the shark leaves them alone. */
@@ -265,35 +267,37 @@ public final class BloodScentTests {
 	public void aLoneTidebornIsHuntedButThreeAreLeftAlone(final GameTestHelper helper) {
 		tank(helper);
 		Dolphin shark = helper.spawn(EntityTypes.DOLPHIN, new BlockPos(2, 2, 2));
-		Villager lone = tideborn(helper, new BlockPos(5, 2, 5));
+		Folk lone = tideborn(helper, new BlockPos(5, 2, 5));
 		Cow by = cow(helper, new BlockPos(5, 2, 2));
 
-		helper.runAfterDelay(5, () -> {
-			check(helper, BloodScent.isTideborn(lone), "villager is Tideborn");
+		helper.runAfterDelay(10, () -> {
+			check(helper, lone.isAlive() && lone.isInWater(), "lone Tideborn is alive in water");
+			check(helper, BloodScent.isTideborn(lone), "folk is Tideborn");
 			check(helper, !BloodScent.inTidebornPack(lone), "one Tideborn is not a pack");
 			check(helper, BloodScent.rankOf(lone) == Rank.MID, "lone Tideborn is MID prey");
-			hit(helper, lone, by, 1.0F);
+			check(helper, lone.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(by), 1.0F), "blow lands on lone Tideborn");
 		});
 		// Wait for the wisp to arrive and the shark to hunt the lone Tideborn, then bring in two more Tideborn
-		helper.runAfterDelay(55, () -> {
+		helper.runAfterDelay(60, () -> {
 			check(helper, BloodScent.hunting(shark, lone), "a lone bleeding Tideborn should be hunted");
-			Villager mate1 = tideborn(helper, new BlockPos(4, 2, 5));
-			Villager mate2 = tideborn(helper, new BlockPos(5, 2, 4));
+			Folk mate1 = tideborn(helper, new BlockPos(4, 2, 5));
+			Folk mate2 = tideborn(helper, new BlockPos(5, 2, 4));
 			helper.runAfterDelay(5, () -> {
 				check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack");
 				check(helper, BloodScent.rankOf(lone) == Rank.NONE, "a Tideborn pack of three is left alone");
 				check(helper, BloodScent.inTidebornPack(mate1) && BloodScent.inTidebornPack(mate2), "packmates are safe too");
 			});
 		});
-		helper.runAfterDelay(80, () -> helper.succeedWhen(() -> check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null,
+		helper.runAfterDelay(85, () -> helper.succeedWhen(() -> check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null,
 			"shark should back off once three Tideborn are together")));
 	}
 
 	/** Step 5: Greyfins see blood scent from 64 blocks instead of 32. */
 	@GameTest
 	public void greyfinSeesScentFromFurtherOff(final GameTestHelper helper) {
-		Villager plain = tideborn(helper, new BlockPos(1, 2, 1));
-		Villager greyfin = tideborn(helper, new BlockPos(1, 2, 1));
+		Folk plain = tideborn(helper, new BlockPos(1, 2, 1));
+		HeritageVariants.set(plain, null);
+		Folk greyfin = tideborn(helper, new BlockPos(1, 2, 1));
 		HeritageVariants.set(greyfin, HeritageVariants.Variant.GREYFIN);
 
 		check(helper, !BloodScent.isGreyfin(plain), "plain Tideborn is not Greyfin");
