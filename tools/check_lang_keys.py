@@ -42,7 +42,7 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
 	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
-	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
+	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'ate_dead', 'pit', 'aim'], ['there', 'heard', 'far'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),
 	# RopeMarks: what's said of the marks by tone, and what raiders have against you (LINES = 3)
 	('story.jaymoskingdoms.marks.{0}.{1}', [['kind', 'hard', 'plain', 'child'], ['0', '1', '2']]),
@@ -105,6 +105,13 @@ FAMILIES = [
 	('talk.jaymoskingdoms.guardian_monk.{0}', [['0', '1', '2', '3', '4', '5']]),
 	('speech.jaymoskingdoms.guardian_monk.{0}.{1}', [['warn', 'robber'], ['0', '1', '2']]),
 	('talk.jaymoskingdoms.gossip.odd.meteor_by.{0}', [['0', '1', '2', '3']]),
+	# DeadEaters: the cries (nextInt(CRIES = 6)), a beast's (SICKENED = 4), refusals (REFUSALS = 4); Suspicion.gossip (LINES = 8)
+	('speech.jaymoskingdoms.dead_eater.cry.{0}.{1}', [['drink', 'eat'], ['0', '1', '2', '3', '4', '5']]),
+	('speech.jaymoskingdoms.dead_eater.{0}.{1}', [['beast', 'refuse'], ['0', '1', '2', '3']]),
+	('talk.jaymoskingdoms.gossip.suspect.fiend.{0}', [['0', '1', '2', '3', '4', '5', '6', '7']]),
+	('recall.jaymoskingdoms.ate_dead.{0}', [['0', '1', '2']]),
+	('recall.jaymoskingdoms.{0}.ate_dead.{1}', [['heard', 'about'], ['0', '1']]),
+	('message.jaymoskingdoms.theft.cry.desecration.{0}', [['0', '1']]),
 	('memory.jaymoskingdoms.strike.{0}', [['0', '1', 'by.0', 'by.1']]),
 	('emigrant.jaymoskingdoms.farewell.fear.{0}', [['0', '1', '2']]),
 	('emigrant.jaymoskingdoms.story.fear.{0}', [['0', '1']]),
