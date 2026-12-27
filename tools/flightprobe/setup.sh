@@ -21,10 +21,13 @@ MC=$(find . -name 'server-26.3.jar' | head -1); echo "mc $MC"; find . -maxdepth 
 mkdir -p /tmp/api && ls mods/ | grep -i '^fabric-api' && for f in mods/fabric-api*.jar; do unzip -qo $f 'META-INF/*' -d /tmp/api || true; done; find /tmp/api -name '*.jar' | wc -l
 CP="$MC:$(find libraries .fabric -name '*.jar' 2>/dev/null | tr '\n' ':')$(find /tmp/api -name '*.jar' | tr '\n' ':')"
 echo "$CP" > /tmp/cp
-mkdir -p /tmp/out && if ! javac -proc:none -nowarn -cp "$CP" -d /tmp/out $P/src/fp/*.java $P/src/fp/mixin/*.java; then
-  javap -cp "$CP" net.minecraft.server.level.ServerPlayer net.minecraft.server.network.PlayerChunkSender net.minecraft.server.level.ServerChunkCache net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -E "teleportTo|class|onChunk|Loaded|keepAlive|KeepAlive|snapTo"; exit 1; fi
-cp -r $P/src/*.json $P/src/data /tmp/out/ && (cd /tmp/out && jar cf /tmp/server/mods/flightprobe.jar .)
 KJ=$(ls mods/jaymos-kingdoms-*.jar | head -1); mkdir -p /tmp/pout
 javac -proc:none -nowarn -cp "$CP:$KJ:$(ls mods/[cC]hunky*.jar | head -1):$(find libraries -name '*jspecify*.jar' | head -1)" -d /tmp/pout $(find $P/patch/java -name '*.java')
 cp $P/patch/*.json /tmp/pout/ && (cd /tmp/pout && jar uf /tmp/server/$KJ .)
 echo "patched $KJ"
+PJ=$(ls mods/jaymos-powers-*.jar | head -1); mkdir -p /tmp/ppout
+javac -proc:none -nowarn -cp "$CP:$PJ:$(find libraries -name '*jspecify*.jar' | head -1)" -d /tmp/ppout $(find $P/patchp -name '*.java')
+(cd /tmp/ppout && jar uf /tmp/server/$PJ .); echo "patched $PJ"; CP="$CP:$PJ"
+mkdir -p /tmp/out && if ! javac -proc:none -nowarn -cp "$CP" -d /tmp/out $P/src/fp/*.java $P/src/fp/mixin/*.java; then
+  javap -cp "$CP" net.minecraft.server.level.ServerPlayer net.minecraft.server.network.PlayerChunkSender net.minecraft.server.level.ServerChunkCache net.minecraft.server.network.ServerCommonPacketListenerImpl | grep -E "teleportTo|class|onChunk|Loaded|keepAlive|KeepAlive|snapTo"; exit 1; fi
+cp -r $P/src/*.json $P/src/data /tmp/out/ && (cd /tmp/out && jar cf /tmp/server/mods/flightprobe.jar .)

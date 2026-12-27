@@ -42,6 +42,7 @@ public final class FlightProbe implements ModInitializer {
 
 	@Override public void onInitialize() {
     if (Boolean.getBoolean("fp.sheet")) Sheet.init();
+		com.jaymospowers.farland.FarLand.init();
 		String spec = System.getProperty("fp.legs", "");
 		if (spec.isEmpty()) return;
 		for (String s : spec.split(";")) { String[] p = s.split(","); legs.add(new Leg(p[0], Double.parseDouble(p[1]), Integer.parseInt(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]), Double.parseDouble(p[5]), p.length > 6)); }
@@ -160,7 +161,7 @@ public final class FlightProbe implements ModInitializer {
 			if ((view(level)[0] >= 100 && settle > 300) || settle > Integer.getInteger("fp.settle", 3600)) { say("start " + l.name + " after " + settle + " ticks, view " + view(level)[0] + "%"); begin(); t = 1; }
 			return;
 		}
-		t++;
+		t++; if (Boolean.getBoolean("fp.far")) far();
 		if (t % 10 == 0) { int[] v = view(level); viewSum += v[0]; aheadSum += v[1]; viewN++; if (v[2] == 0) noGround++; }
 		if (t >= l.ticks) { end(server, l); if (Boolean.getBoolean("fp.post")) Post.say(); if (Marks.ON) { Marks.say(); Marks.disks(server.registryAccess()); } next(server); }
 	}
@@ -175,7 +176,19 @@ public final class FlightProbe implements ModInitializer {
 	void drain() {
 		for (Object o; player != null && (o = channel.readOutbound()) != null; ) one(o);
 	}
+	final Set<Long> farHave = new HashSet<>(), farAsked = new HashSet<>(); long farBytes, farMost; int farDone, farNone, farPacked;
+	void far() throws Throwable {
+		if (t % 400 == 0) say("far: " + farDone + " chunks, " + farNone + " not finished, " + (farDone == 0 ? 0 : farBytes / farDone) + " bytes each (" + (farDone == 0 ? 0 : farPacked / farDone) + " packed), most " + farMost + ", mspt " + player.level().getServer().getAverageTickTimeNanos() / 1000000.0);
+		if (!farAsked.isEmpty() || t % 10 != 0) return;
+		int cx = (int) Math.floor(px) >> 4, cz = (int) Math.floor(pz) >> 4; List<long[]> all = new ArrayList<>();
+		for (int x = -64; x <= 64; x++) for (int z = -64; z <= 64; z++) if (x * x + z * z <= 64 * 64) { long k = net.minecraft.world.level.ChunkPos.pack(cx + x, cz + z); if (!farHave.contains(k)) all.add(new long[] {x * x + z * z, k}); }
+		all.sort((a, b) -> Long.compare(a[0], b[0])); for (int i = 0; i < Math.min(32, all.size()); i++) farAsked.add(all.get(i)[1]);
+		var m = com.jaymospowers.farland.FarLand.class.getDeclaredMethod("asked", ServerPlayer.class, List.class); m.setAccessible(true); List<Long> l = new ArrayList<>(); for (int i = 0; i < Math.min(32, all.size()); i++) l.add(all.get(i)[1]); m.invoke(null, player, l);
+	}
 	void one(Object o) {
+		if (o instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c && c.payload() instanceof com.jaymospowers.farland.FarLand.Land l) {
+			farAsked.remove(l.chunk()); farHave.add(l.chunk()); int n = l.land().length; if (n == 0) farNone++; else { farDone++; farBytes += n; farMost = Math.max(farMost, n); java.util.zip.Deflater d = new java.util.zip.Deflater(); d.setInput(l.land()); d.finish(); farPacked += d.deflate(new byte[1 << 20]); d.end(); }
+		}
 		if (sampling) packets.merge(o.getClass().getSimpleName(), 1, Integer::sum);
 		if (o instanceof ClientboundBundlePacket b) for (var p : b.subPackets()) one(p);
 		else if (o instanceof ClientboundLevelChunkWithLightPacket c) { if (sampling && chunkPackets++ % 25 == 0) weigh(c); }
