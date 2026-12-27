@@ -1,6 +1,7 @@
 package com.jaymospowers.fight;
 
 import com.jaymospowers.baubles.HandPlace;
+import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.boxing.BoxingKit;
 import com.jaymospowers.compat.KingdomsCompat;
@@ -37,7 +38,34 @@ public final class Fists {
 	/** The share of a weapon's camera kick a punch gives. */
 	static final float KICK = 0.35F;
 
+	/** The three punches, each thrown by either hand ({@link #punch}). */
+	static final int STRAIGHT = 0, HOOK = 1, UPPERCUT = 2;
+
 	private Fists() {
+	}
+
+	/** The punch of that {@code shape} by the main hand or the off. */
+	static Move punch(int shape, boolean main) {
+		return Style.FIST.moves[switch (shape) {
+			case HOOK -> main ? 5 : 2;
+			case UPPERCUT -> main ? 3 : 4;
+			default -> main ? 1 : 0;
+		}];
+	}
+
+	/**
+	 * The punch at {@code number} in the string: the hands in turn whatever way it's steered, the lead one first. A bare
+	 * hand and the Arrow Slit: jab, cross, lead hook, and the uppercut to finish; steered to a side the straight ones are
+	 * hooks, and forward or back straight. The Long Guard and the Bastion throw straight ones all the way, the Bastion
+	 * southpaw, off its main hand.
+	 */
+	static Move choose(LivingEntity body, int number, int direction) {
+		Boxing.Style style = FightModules.BOXING && body instanceof Player player ? Boxing.boxing(player) : null;
+		boolean second = number % 2 == 0, main = style == Boxing.Style.BASTION ? !second : second;
+		boolean steered = FightModules.STEERING && direction != Strings.NONE;
+		boolean straight = style == Boxing.Style.LONG_GUARD || style == Boxing.Style.BASTION;
+		boolean round = steered && number != Strings.FINISH ? direction == Strings.A || direction == Strings.D : !straight && number > 2;
+		return punch(!round ? STRAIGHT : second ? UPPERCUT : HOOK, main);
 	}
 
 	/** The style {@code entity} fights in with what is in hand, or null; a player's empty hand is a fist. */

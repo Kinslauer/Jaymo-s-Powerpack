@@ -169,8 +169,13 @@ public final class FirstPersonArms {
 
 	/** The Solmeri's charged punch (coil, overhand, rising): the fist drawn back, and thrown; the other hand out at the mark, then pulled back. */
 	static final float[][] CHARGED_BACK = {{-0.05F, -0.06F, -0.28F, 0.0F, -8.0F, 0.0F}, {0.05F, 0.42F, -0.1F, 50.0F, -4.0F, 4.0F}, {0.02F, -0.32F, -0.12F, -12.0F, 0.0F, 0.0F}};
-	static final float[][] CHARGED_THROWN = {{0.34F, 0.18F, 0.62F, 22.0F, 14.0F, 8.0F}, {0.34F, 0.0F, 0.6F, -6.0F, 14.0F, 8.0F}, {0.3F, 0.42F, 0.45F, 52.0F, 10.0F, 6.0F}};
+	static final float[][] CHARGED_THROWN = {{0.34F, 0.12F, 0.36F, 16.0F, 14.0F, 8.0F}, {0.34F, -0.06F, 0.36F, -4.0F, 14.0F, 8.0F}, {0.3F, 0.3F, 0.2F, 42.0F, 10.0F, 6.0F}};
 	static final float[] CHARGED_MARK = {0.2F, 0.06F, 0.25F, 16.0F, 8.0F, 6.0F}, CHARGED_AWAY = {-0.1F, -0.45F, -0.2F, -20.0F, 0.0F, 0.0F};
+
+	/** A Solmeri's hands otherwise busy ({@code Hands}): down in the ground, a boulder overhead, flung; and by the throat. */
+	static final float[] GROUND = {0.2F, -0.25F, 0.3F, -22.0F, 8.0F, 0.0F}, OVERHEAD = {0.1F, 0.5F, 0.05F, 64.0F, 4.0F, 0.0F}, FLUNG = {0.2F, 0.02F, 0.36F, 4.0F, 8.0F, 0.0F};
+	static final float[] NECK_OUT = {0.3F, 0.12F, 0.34F, 18.0F, 10.0F, 4.0F}, NECK_COCK = {-0.05F, -0.08F, -0.25F, 0.0F, -6.0F, 0.0F}, NECK_HIT = {0.42F, 0.14F, 0.36F, 18.0F, 22.0F, 10.0F},
+		NECK_CAST = {-0.25F, 0.14F, 0.3F, 18.0F, -28.0F, -8.0F}, NECK_UNDER = {0.26F, -0.12F, 0.32F, -14.0F, 8.0F, 0.0F}, THROAT = {0.42F, -0.1F, -0.1F, 28.0F, 34.0F, 18.0F};
 
 	private static final PoseBlend.Channel KINDLE = PoseBlend.channel("first_person_kindle");
 	private static final PoseBlend.Channel CHRONO = PoseBlend.channel("first_person_chrono_flow");
@@ -213,6 +218,7 @@ public final class FirstPersonArms {
 		cryo(mix, avatar, main);
 		zfighter(mix, self, avatar, main, right);
 		charged(mix, self, main, partialTicks);
+		busy(mix, self, main, partialTicks);
 		float w = mix.weight;
 		if (w > WEIGHT_CAP) {
 			float scale = WEIGHT_CAP / w;
@@ -254,6 +260,24 @@ public final class FirstPersonArms {
 		int take = Mth.clamp(hands.take(), 0, CHARGED_BACK.length - 1);
 		mix.add(hands.weight(), main == hands.main() ? lerp(hands.through(), lerp(hands.back(), CHRONO_GUARD, CHARGED_BACK[take]), CHARGED_THROWN[take])
 			: lerp(hands.through(), CHARGED_MARK, CHARGED_AWAY));
+	}
+
+	/** What else a Solmeri's hands are at: a boulder, or somebody by the throat. */
+	private static void busy(Mix mix, LocalPlayer self, boolean main, float partial) {
+		com.jaymospowers.mortal.gravitas.Hands hands = self.getAttached(com.jaymospowers.mortal.gravitas.Hands.HANDS);
+		if (hands == null) {
+			return;
+		}
+		float since = self.level().getGameTime() - hands.since() + partial;
+		mix.add(1.0F, switch (hands.doing()) {
+			case com.jaymospowers.mortal.gravitas.Hands.BOULDER -> since < 4.0F ? GROUND : OVERHEAD;
+			case com.jaymospowers.mortal.gravitas.Hands.HURL -> FLUNG;
+			case com.jaymospowers.mortal.gravitas.Hands.NECK_PUNCH -> main ? NECK_OUT : since < 3.0F ? NECK_COCK : since < 7.0F ? NECK_HIT : CHRONO_GUARD;
+			case com.jaymospowers.mortal.gravitas.Hands.NECK_THROW -> main ? NECK_CAST : CHRONO_GUARD;
+			case com.jaymospowers.mortal.gravitas.Hands.NECK_DIVE, com.jaymospowers.mortal.gravitas.Hands.NECK_DRAG -> main ? NECK_UNDER : CHRONO_GUARD;
+			case com.jaymospowers.mortal.gravitas.Hands.CHOKED -> THROAT;
+			default -> main ? NECK_OUT : CHRONO_GUARD;
+		});
 	}
 
 	/** Ember's Kindle, on the main hand (the flame needs it empty). */

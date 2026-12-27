@@ -220,10 +220,33 @@ def fists():
     upper_cut = (pose(g, twist=32, lean=12, ry=-4, rl=-58, r=6.4, roll=6.2, bank=4, hp=0), pose(g, twist=-16, lean=8, ry=-16, rl=4, r=8.8, by=-30, bl=18, roll=5.4, stride=12, hp=0),
                  pose(g, twist=-28, lean=0, ry=-22, rl=46, r=8.6, by=-30, bl=18, roll=5.4, bank=-3, hp=-6))
     clips = carry(g)
-    for n, parts in enumerate((jab, cross, hook, upper_cut), 1):
+    def other(p):
+        """The same pose with each hand doing what the other did."""
+        q = dict(p, ry=p["by"], rl=p["bl"], r=p["roll"], by=p["ry"], bl=p["rl"], roll=p["r"], brace=1 - p["brace"])
+        for n in ("twist", "bank", "hy"):
+            q[n] = -p[n]
+        return q
+    # (the last two are the off hand's uppercut and the main hand's hook)
+    for n, parts in enumerate((jab, cross, hook, upper_cut, [other(p) for p in upper_cut], [other(p) for p in hook]), 1):
         clips["attack_%02d" % n] = punch(g, *parts, 3, 7)
-        settle = pose(g, twist="+3" if n % 2 else "-3", r="-0.3", roll="-0.3", hp="+1")
+        settle = pose(g, twist="+3" if n in (1, 3, 5) else "-3", r="-0.3", roll="-0.3", hp="+1")
         clips["recovery_%02d" % n] = [key(0, g), key(1.8, settle), key(4, g)]
+    # the Solmeri's (fight/KinStrings): an elbow of either arm, swung from out to the side across the front with the fist kept in by the
+    # chest; a backfist, from across the body out; a knee, the hands pulling down on what it meets; an axe kick, arms out for balance (the
+    # legs of the last two are KinStrings' own)
+    elbow = (pose(g, twist=-24, lean=4, by=24, bl=22, roll=4.6, r=5.4, brace=0.0, bank=-3), pose(g, twist=26, lean=9, by=-78, bl=26, roll=4.4, r=5.2, brace=0.0, bank=3, hy=4, hp=3),
+             pose(g, twist=44, lean=8, by=-104, bl=24, roll=4.6, r=5.2, brace=0.0, bank=4, hy=6, hp=3))
+    clips["attack_07"] = punch(g, *elbow, 3, 7)
+    clips["attack_08"] = punch(g, *[other(p) for p in elbow], 3, 7)
+    backfist = (pose(g, twist=34, lean=4, by=-74, bl=12, roll=6.0, r=5.4, brace=0.2, bank=2, hy=4), pose(g, twist=8, lean=6, by=-10, bl=9, roll=9.8, r=5.2, brace=0.3, stride=13, bank=-2, hp=2),
+                pose(g, twist=-20, lean=5, by=46, bl=10, roll=9.4, r=5.2, brace=0.3, stride=13, bank=-4, hy=-5, hp=2))
+    clips["attack_09"] = punch(g, *backfist, 3, 7)
+    knee = (pose(g, twist=10, lean=12, ry=-14, rl=26, r=9.0, by=-14, bl=26, roll=9.0, stride=4), pose(g, twist=-8, lean=-8, ry=-16, rl=-18, r=7.0, by=-16, bl=-18, roll=7.0, stride=4, hp=6),
+            pose(g, twist=-10, lean=-10, ry=-14, rl=-28, r=6.6, by=-14, bl=-28, roll=6.6, stride=4, hp=6))
+    clips["attack_10"] = punch(g, *knee, 3, 7)
+    axe = (pose(g, twist=14, lean=-14, ry=20, rl=-4, r=7.4, by=20, bl=4, roll=7.4, stride=3, hp=4), pose(g, twist=-6, lean=6, ry=26, rl=-22, r=8.0, by=16, bl=-10, roll=8.0, stride=6, hp=6),
+           pose(g, twist=-12, lean=16, ry=22, rl=-34, r=7.6, by=10, bl=-16, roll=7.4, stride=8, hp=9))
+    clips["attack_11"] = punch(g, *axe, 6, 12)
     launch = (pose(g, twist=36, lean=18, ry=-2, rl=-70, r=6.6, roll=6.0, bank=5, stride=12, hp=2), pose(g, twist=-14, lean=8, ry=-14, rl=6, r=9.4, by=-26, bl=14, roll=5.6, stride=12, hp=-2),
               pose(g, twist=-32, lean=-8, ry=-18, rl=66, r=9.8, by=-20, bl=4, roll=6.0, bank=-4, stride=6, hp=-14))
     clips["rising_attack"] = punch(g, *launch, 6, 12)

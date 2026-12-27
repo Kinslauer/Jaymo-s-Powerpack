@@ -52,6 +52,7 @@
 	"message.jaymospowers.wounds.sprained": "%s's sprained... it'll mend as I heal",
 	"message.jaymospowers.wounds.set": "Your broken bones are set: they can heal now",
 	"message.jaymospowers.wounds.knit": "A broken bone or sprain has healed",
+	"message.jaymospowers.wounds.knit_tougher": "A broken bone has healed, harder to break than it was",
 	"message.jaymospowers.wounds.slept_set": "Your %s has set in your sleep",
 	"message.jaymospowers.wounds.sleep_setting": "Your %1$s is %2$s%% set: sleep in a bed again to finish setting it",
 	"commands.jaymospowers.wounds.broke": "Broke: %s",

@@ -84,7 +84,8 @@ public final class HeldInput {
 		return locked || false || false
 			|| false || DragLetGoClient.holdsAttack(minecraft)
 			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
-			|| TailHoldClient.active(minecraft);
+			|| TailHoldClient.active(minecraft)
+			|| minecraft.player != null && minecraft.player.hasAttached(com.jaymospowers.mortal.gravitas.NeckGrab.HELD);
 	}
 
 	/** Whether a hold has the use key: its repeats still go to the server, but don't swing the arm. */

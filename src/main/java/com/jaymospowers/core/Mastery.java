@@ -102,7 +102,19 @@ public final class Mastery {
 	/** Practice points each player may still earn (see {@link #PRACTICE_PER_TIME_POINT}). */
 	private static final Map<UUID, Integer> ALLOWANCE = new HashMap<>();
 
+	/** Practice put by for the night ({@link Rested}): the most of it (one in another's field does three times a day's). */
+	private static final String PRACTICE = "mastery";
+	private static final float PRACTICE_A_DAY = 120.0F;
+
 	private Mastery() {
+	}
+
+	public static void init() {
+		Rested.kind(PRACTICE, PRACTICE_A_DAY, true, (player, due) -> {
+			if (!done(player) && Powers.of(player) != null) {
+				addPoints(player, Math.round(due.getValue()));
+			}
+		});
 	}
 
 	public static int unlocked(Player player) {
@@ -257,6 +269,7 @@ public final class Mastery {
 		player.setAttached(POINTS, 0);
 		player.removeAttached(CHOSEN);
 		player.removeAttached(RANK_POINTS);
+		Rested.forget(player, PRACTICE);
 	}
 
 	/** Everything unlocked (creative pick, /power set, losing the power). */
@@ -310,7 +323,7 @@ public final class Mastery {
 		ALLOWANCE.merge(player.getUUID(), amount, (a, b) -> Math.min(PRACTICE_BANK, a + b));
 	}
 
-	/** Practice points, as far as the allowance goes (doubled in a field). */
+	/** Practice points, as far as the allowance goes (doubled in a field); they come with the next night's sleep. */
 	private static void practise(ServerPlayer player, int amount) {
 		int wanted = amount * (fieldBoosted(player) ? FIELD_PRACTICE_MULTIPLIER : 1);
 		int allowed = Math.min(wanted, ALLOWANCE.getOrDefault(player.getUUID(), 0));
@@ -318,7 +331,7 @@ public final class Mastery {
 			return;
 		}
 		ALLOWANCE.put(player.getUUID(), ALLOWANCE.get(player.getUUID()) - allowed);
-		addPoints(player, allowed);
+		Rested.bank(player, PRACTICE, allowed);
 	}
 
 	/** An unlocked ability (or the starter) was used: that's practice (rate-limited). Powers with passive starters call it too. */

@@ -41,6 +41,8 @@ public final class BodyRig {
 
 	/** How far down an arm its elbow is, and its fist's middle (pixels from the shoulder's pivot). */
 	public static final float ELBOW = 4.0F, FIST = 10.0F;
+	/** How far down a leg its knee is, and how far on from that its foot (pixels). */
+	public static final float KNEE = 6.0F;
 	/** The nearest and furthest a fist is brought to its shoulder (pixels). */
 	private static final float FIST_NEAR = 4.0F, FIST_FAR = 9.95F;
 	/**
@@ -55,7 +57,7 @@ public final class BodyRig {
 	/** A model part's place and turn, as a model part keeps them. */
 	public static final class Part {
 		public float x, y, z, xRot, yRot, zRot;
-		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. */
+		/** An arm's forearm folded up toward the shoulder by this much (radians) at {@link BodyRig#ELBOW}; only fists bend it. A kicking leg's shin folded back at {@link BodyRig#KNEE}. */
 		public float bend;
 
 		public void set(float x, float y, float z, float xRot, float yRot, float zRot) {
@@ -82,8 +84,8 @@ public final class BodyRig {
 	private final Vector3f scratch = new Vector3f();
 	/** Where each fist is and the line it goes along from its shoulder (model space), the main hand's first; fists only. */
 	private final Vector3f[] fist = {new Vector3f(), new Vector3f()}, along = {new Vector3f(), new Vector3f()};
-	/** Each arm's elbow (model space), the main arm's first; fists only. */
-	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()};
+	/** Each arm's elbow and shoulder (model space), the main arm's first; fists only. */
+	private final Vector3f[] elbow = {new Vector3f(), new Vector3f()}, shoulder = {new Vector3f(), new Vector3f()};
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
 
@@ -275,6 +277,7 @@ public final class BodyRig {
 		}
 		this.fist[which].set(along).mul(reach).add(from);
 		float x = from.x, y = from.y, z = from.z;
+		this.shoulder[which].set(from);
 
 		// the elbow: the upper arm turned off the fist's line by what the forearm makes up, in the plane the flare stands it in
 		float upper = ELBOW, fore = FIST - ELBOW;
@@ -300,6 +303,37 @@ public final class BodyRig {
 		this.blade.rotationTo(NORTH, this.along[off ? 1 : 0]);
 	}
 
+	/** Fists only, after {@link #apply}: the elbow the next {@link #blade} is asked of instead, along its upper arm. */
+	public void strikeWithElbow(boolean off) {
+		int which = off ? 1 : 0;
+		strike(this.shoulder[which], this.elbow[which]);
+	}
+
+	/**
+	 * After {@link #apply}: the leg on {@code side} (-1 right, 1 left) kicks, its thigh {@code thigh} degrees up from hanging (90 level
+	 * ahead) and its knee folded back by {@code knee}; the next {@link #blade} is asked of its knee, along the thigh, or of its foot
+	 * ({@code foot}), along the whole leg.
+	 */
+	public void kick(int side, float thigh, float knee, boolean foot) {
+		Part leg = side < 0 ? this.rightLeg : this.leftLeg;
+		float up = thigh * Mth.DEG_TO_RAD, shin = (thigh - knee) * Mth.DEG_TO_RAD;
+		leg.xRot = -up;
+		leg.yRot = leg.zRot = 0;
+		leg.bend = knee * Mth.DEG_TO_RAD;
+		Vector3f hip = this.shoulder[0].set(leg.x, leg.y, leg.z);
+		Vector3f at = this.elbow[0].set(0, KNEE * Mth.cos(up), -KNEE * Mth.sin(up)).add(hip);
+		if (foot) {
+			at.add(0, KNEE * Mth.cos(shin), -KNEE * Mth.sin(shin));
+		}
+		strike(hip, at);
+	}
+
+	/** The next {@link #blade} is asked of {@code to}, on along the line from {@code from}. */
+	private void strike(Vector3f from, Vector3f to) {
+		this.grip.set(to);
+		this.blade.rotationTo(NORTH, this.scratch.set(to).sub(from).normalize());
+	}
+
 	/**
 	 * Fists only, after {@link #apply}: both forearms in the world, the main arm's first, each from its elbow to
 	 * {@code past} pixels beyond the fist's middle, for a body at {@code feet} facing {@code bodyYaw} at {@code scale}.
@@ -311,6 +345,35 @@ public final class BodyRig {
 			arms[i] = new Vec3[] {world(this.elbow[i], feet, bodyYaw, scale), world(end, feet, bodyYaw, scale)};
 		}
 		return arms;
+	}
+
+	/** Fists only, after {@link #apply}: both arms in the world, the main one first, each its shoulder, elbow and fist. */
+	public Vec3[][] arms(Vec3 feet, float bodyYaw, float scale) {
+		Vec3[][] arms = new Vec3[2][];
+		for (int i = 0; i < 2; i++) {
+			arms[i] = new Vec3[] {world(this.shoulder[i], feet, bodyYaw, scale), world(this.elbow[i], feet, bodyYaw, scale), world(this.fist[i], feet, bodyYaw, scale)};
+		}
+		return arms;
+	}
+
+	/** After {@link #apply}: the middle of the torso in the world, and of the head. */
+	public Vec3 torso(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.torso.transform(0, 6, 0, this.scratch).add(this.body.x, this.body.y, this.body.z), feet, bodyYaw, scale);
+	}
+
+	public Vec3 head(Vec3 feet, float bodyYaw, float scale) {
+		return world(this.scratch.set(this.head.x, this.head.y - 4, this.head.z), feet, bodyYaw, scale);
+	}
+
+	/** After {@link #apply}: which ways across, along and through the torso lie in the world. */
+	public Vec3[] torsoAxes(float bodyYaw) {
+		Vec3[] axes = new Vec3[3];
+		for (int i = 0; i < 3; i++) {
+			Vector3f way = this.torso.getColumn(i, this.scratch);
+			way.set(-way.x, -way.y, way.z).rotateY((180.0F - bodyYaw) * Mth.DEG_TO_RAD);
+			axes[i] = new Vec3(way.x, way.y, way.z);
+		}
+		return axes;
 	}
 
 	/** A point of the model's in the world: flipped on x and y, lifted 1.501 blocks and turned, as the renderer does. */

@@ -715,6 +715,12 @@ public final class KingdomsCompat {
 			&& "SOLMERI".equals(kind.name());
 	}
 
+	/** The most {@code player} flies on the Solmeri's flight as they are now (blocks a tick, {@code SolmeriFlight}). Works on both sides. 0 without Kingdoms. */
+	public static float solmeriTop(Player player) {
+		Object top = call("SolmeriFlight", "top", new Class<?>[] {Player.class}, null, player), most = call("SolmeriFlight", "most", new Class<?>[] {Player.class}, null, player);
+		return top instanceof Float t && most instanceof Float m ? t * m : 0.0F;
+	}
+
 	/** How much keener fish are for {@code player}'s bait: Kingdoms' Saltblood heritage path. 1 without Kingdoms. */
 	public static float fishKeen(net.minecraft.server.level.ServerPlayer player) {
 		Object keen = call("HeritagePaths", "fishKeen", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, 1.0F, player);

@@ -57,7 +57,7 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		if (!FightModules.HIT_FEEL || !(defender.level() instanceof ServerLevel level)) {
 			return;
 		}
-		boolean arms = Guard.bare(defender);
+		boolean arms = Guard.bare(defender) || Evade.shouldered(defender);
 		boolean fist = arms || fist(attacker) || fist(defender);
 		new Contact(attacker.getId(), defender.getId(), at, fist ? 0 : parry ? 12 : 8).send(level);
 		if (arms) {

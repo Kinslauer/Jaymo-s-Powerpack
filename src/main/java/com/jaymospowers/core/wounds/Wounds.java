@@ -303,14 +303,14 @@ public final class Wounds {
 		return entity.getHealth() < entity.getMaxHealth();
 	}
 
-	/** Part {@code index}'s whole pool, in health points (base share of max health plus stat-scaled limb hearts). */
+	/** Part {@code index}'s whole pool, in health points (base share of max health plus stat-scaled limb hearts, bigger for a bone that has mended). */
 	public static float cap(LivingEntity entity, BodyPlan plan, int index) {
 		return cap(entity, plan, index, poolMax(entity), LimbHearts.of(entity));
 	}
 
 	/** {@link #cap} with the most health and the stat bonus already looked up (once for a loop over every part). */
 	private static float cap(LivingEntity entity, BodyPlan plan, int index, float max, LimbHearts.Bonus bonus) {
-		return plan.share(index, entity) * max + bonus.points(plan.part(index));
+		return (plan.share(index, entity) * max + bonus.points(plan.part(index))) * ToughBones.factor(entity, plan.part(index));
 	}
 
 	/** Every part's pool cap added up, in health points. */

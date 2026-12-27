@@ -133,7 +133,12 @@ public final class SolmeriFlight {
 	private SolmeriFlight() {
 	}
 
+	/** Flight practised waits for the night's sleep ({@link Slept}): this many ticks in the air a day at the most. */
+	private static final String WAITS = "wings";
+	static final float WINGS_A_DAY = 12000.0F;
+
 	static void register() {
+		Slept.kind(WAITS, WINGS_A_DAY, true, (player, due) -> grown(player, Math.round(due.getValue())));
 		BOOM = sound("solmeri_flight.boom");
 		WIND = sound("solmeri_flight.wind");
 		TAKEOFF = sound("solmeri_flight.takeoff");
@@ -215,13 +220,20 @@ public final class SolmeriFlight {
 		}
 	}
 
-	/** A second of {@code player}'s flight, for one of the blood: learned, and told when it opens the boom and free flight. */
+	/** A second of {@code player}'s flight, for one of the blood: learned with the next night's sleep. */
 	static void learn(ServerPlayer player) {
+		if (learns(player) && wings(player) < 1.0F) {
+			Slept.bank(player, WAITS, "air", 20.0F);
+		}
+	}
+
+	/** Slept on: {@code ticks} more in the air count for {@code player}, told when it opens the boom and free flight. */
+	private static void grown(ServerPlayer player, int ticks) {
 		if (!learns(player)) {
 			return;
 		}
 		float was = wings(player);
-		player.setAttached(WINGS, Math.min(WINGS_FULL, player.getAttachedOrElse(WINGS, 0) + 20));
+		player.setAttached(WINGS, Math.min(WINGS_FULL, player.getAttachedOrElse(WINGS, 0) + ticks));
 		float now = wings(player);
 		String grown = was < BOOM_WINGS && now >= BOOM_WINGS ? "boom" : was < FREE_WINGS && now >= FREE_WINGS ? "free" : was < 1.0F && now >= 1.0F ? "full" : null;
 		if (grown != null) {

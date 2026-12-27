@@ -47,11 +47,12 @@ public enum Style {
 	POLEARM(Grip.HAFT, 1.45F, 0.4F, 0.9F, stroke(21, 12, 15, 3, 1, 1.0F, -60.0F, 1.2F), stroke(21, 12, 15, 3, 1, 1.0F, 60.0F, 1.2F),
 		stroke(23, 13, 16, 3, 1, 1.25F, 0.0F, 1.3F)),
 	/**
-	 * Bare hands ({@link Fists}): the off hand's jab, the main hand's cross, the off hand's hook, the main hand's uppercut. Its
+	 * Bare hands ({@link Fists#punch}): straight, straight, hook, uppercut, uppercut, hook, the off hand's and the main's in turn. Its
 	 * ticks are its clips' own; how long a punch really takes is {@link Fists#cycle}'s.
 	 */
 	FIST(Grip.FISTS, 0.0F, -0.3F, 0.25F, stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.25F),
-		stroke(7, 3, 4, 1, 1, 1.0F, 45.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F));
+		stroke(7, 3, 4, 1, 1, 1.0F, 45.0F, 0.25F), stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F),
+		stroke(7, 3, 4, 1, 1, 1.0F, 0.0F, 0.6F), stroke(7, 3, 4, 1, 1, 1.0F, -45.0F, 0.25F));
 
 	/** How far past the drawn tip a blow still lands (blocks), for the step nobody takes: the trail is drawn out to it. */
 	public static final float REACH = 0.4F;
@@ -69,6 +70,8 @@ public enum Style {
 	final String stringId = "fight/" + name().toLowerCase(Locale.ROOT);
 	public final Move[] moves;
 	public final Move rising, aerial, aerialCombo, plunge;
+	/** Bare fists only: the Solmeri's own blows ({@link KinStrings}), in no one else's string; indexed after the plunge. */
+	final Move[] kin;
 	public final Map<Motion, Clip> clips;
 
 	Style(Grip grip, float length, float edgeFrom, float drag, Stroke... strokes) {
@@ -80,8 +83,8 @@ public enum Style {
 		boolean fists = grip == Grip.FISTS;
 		for (int i = 0; i < strokes.length; i++) {
 			Stroke s = strokes[i];
-			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : i == 2 ? Motion.ATTACK_03 : Motion.ATTACK_04,
-				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : i == 2 ? Motion.RECOVERY_03 : Motion.RECOVERY_04, s.duration, s.peak, s.recovery,
+			this.moves[i] = new Move(i, i == 0 ? Motion.ATTACK_01 : i == 1 ? Motion.ATTACK_02 : i == 2 ? Motion.ATTACK_03 : i == 3 ? Motion.ATTACK_04 : i == 4 ? Motion.ATTACK_05 : Motion.ATTACK_06,
+				i == 0 ? Motion.RECOVERY_01 : i == 1 ? Motion.RECOVERY_02 : i == 2 ? Motion.RECOVERY_03 : i == 3 ? Motion.RECOVERY_04 : i == 4 ? Motion.RECOVERY_05 : Motion.RECOVERY_06, s.duration, s.peak, s.recovery,
 				s.before, s.after, s.damage, s.angle, s.push, fists && i % 2 == 0);
 		}
 		int n = strokes.length;
@@ -99,6 +102,7 @@ public enum Style {
 		this.aerial = new Move(n + 1, Motion.AERIAL_ATTACK, Motion.RECOVERY_01, aDur, aPeak, aRec, base.before, base.after, 1.0F, -70.0F, 0.8F, false);
 		this.aerialCombo = new Move(n + 2, Motion.AERIAL_ATTACK_COMBO, Motion.RECOVERY_02, aDur, a2Peak, aRec, base.before, base.after, 1.15F, 70.0F, 0.8F, fists);
 		this.plunge = new Move(n + 3, Motion.PLUNGE, Motion.PLUNGE_RECOVERY, 17, 11, 32, 0, 6, 1.2F, 0.0F, 0.9F, false);
+		this.kin = fists ? KinStrings.blows(n + 4) : new Move[0];
 		this.clips = BodyClips.load(name().toLowerCase(Locale.ROOT));
 	}
 
@@ -114,7 +118,7 @@ public enum Style {
 		return move.index() + 1 < this.moves.length ? this.moves[move.index() + 1] : null;
 	}
 
-	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge). */
+	/** Any move of this style by index (0..moves.length-1 ground, then rising, aerial, aerialCombo, plunge, and {@link #kin}). */
 	public @Nullable Move move(int index) {
 		if (index >= 0 && index < this.moves.length) {
 			return this.moves[index];
@@ -124,7 +128,7 @@ public enum Style {
 			case 1 -> this.aerial;
 			case 2 -> this.aerialCombo;
 			case 3 -> this.plunge;
-			default -> null;
+			default -> index >= 0 && index - this.moves.length - 4 < this.kin.length ? this.kin[index - this.moves.length - 4] : null;
 		};
 	}
 

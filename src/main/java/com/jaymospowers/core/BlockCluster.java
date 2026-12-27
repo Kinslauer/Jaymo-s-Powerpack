@@ -146,6 +146,8 @@ public class BlockCluster extends Entity {
 
 	private @Nullable UUID thrower;
 	private boolean thrown;
+	/** What it hits for whatever it is made of ({@link #heft}); 0: by its weight, hardness and speed. */
+	private float heft;
 	private Vec3 lastVelocity = Vec3.ZERO;
 	private final Set<Integer> struck = new HashSet<>();
 	private int idle;
@@ -591,6 +593,22 @@ public class BlockCluster extends Entity {
 		this.discard();
 	}
 
+	/** Its hit does {@code harm} whatever it is made of (one of the Solmeri's boulders: it is the arm behind it that hurts). */
+	public BlockCluster heft(float harm) {
+		this.heft = harm;
+		return this;
+	}
+
+	/** Whether it has been thrown and is on its way. */
+	public boolean flying() {
+		return this.thrown && !this.isRemoved();
+	}
+
+	/** Who threw it, or null. */
+	public @Nullable Entity thrower() {
+		return this.thrower == null || !(this.level() instanceof ServerLevel level) ? null : level.getEntity(this.thrower);
+	}
+
 	/** Thrown (by whoever): it now batters what it flies into, and breaks on what stops it. */
 	public void launch(@Nullable Entity by) {
 		this.thrown = true;
@@ -772,7 +790,7 @@ public class BlockCluster extends Entity {
 					e -> e.isAlive() && !e.isSpectator() && e != by && !this.struck.contains(e.getId()))) {
 					this.struck.add(hit.getId());
 					float hard = this.hardBonus();
-					float damage = Math.min(soft ? SOFT_HIT_DAMAGE : HIT_DAMAGE_MAX * hard, (HIT_DAMAGE_BASE + HIT_DAMAGE_PER_SPEED * (float)speed) * weight * hard);
+					float damage = this.heft > 0.0F ? this.heft : Math.min(soft ? SOFT_HIT_DAMAGE : HIT_DAMAGE_MAX * hard, (HIT_DAMAGE_BASE + HIT_DAMAGE_PER_SPEED * (float)speed) * weight * hard);
 					DamageSource source = by instanceof Player p ? level.damageSources().mobProjectile(this, p) : level.damageSources().fallingBlock(this);
 					hit.hurtServer(level, source, damage);
 					hit.setDeltaMovement(hit.getDeltaMovement().add(this.lastVelocity.scale(0.5)).add(0.0, 0.25, 0.0));

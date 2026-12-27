@@ -59,8 +59,9 @@ public final class ChargedPunchTests {
 			check(helper, ChargedPunch.start(helper.getLevel(), user, 1.0F), "and back it goes");
 		});
 		helper.runAfterDelay(12, () -> check(helper, ChargedPunch.release(helper.getLevel(), user), "half drawn it goes"));
+		// (as it lands: a few ticks on, whatever they fly into hurts them too)
+		helper.runAfterDelay(12 + ChargedPunch.HIT + 1, () -> check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.HALF_HARM) < 1.0F, "half drawn it's as hard as Sonic Punch, not %s", lost(foe)));
 		helper.runAfterDelay(20, () -> {
-			check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.HALF_HARM) < 1.0F, "half drawn it's as hard as Sonic Punch, not %s", lost(foe));
 			check(helper, !user.entityTags().contains(Unparryable.VIOLET), "its mark is gone after");
 		});
 		helper.runAfterDelay(40, () -> {
@@ -79,8 +80,10 @@ public final class ChargedPunchTests {
 			at[0] = foe.position();
 			check(helper, ChargedPunch.release(helper.getLevel(), user), "full it goes");
 		});
+		// (as it lands: a husk's fist can open a cut, and that bleeds on after)
+		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 1, () -> check(helper,
+			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.0F, "a full one takes %s", lost(foe)));
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.THROUGH - 1, () -> {
-			check(helper, Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.0F, "a full one takes %s", lost(foe));
 			check(helper, foe.position().distanceTo(at[0]) < 1.2, "the fist holds them for a beat: they are %s off", foe.position().distanceTo(at[0]));
 		});
 		helper.runAfterDelay(ChargedPunch.FULL + 24, () -> {
@@ -120,6 +123,40 @@ public final class ChargedPunchTests {
 			user.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(foe), 9.0F);
 			check(helper, !ChargedPunch.winding(user) && !user.hasAttached(ChargedPunch.WIND), "a hard one does");
 			check(helper, GravitasActs.waiting(user, GravitasMove.SONIC_PUNCH) > 0L, "and its wait is spent");
+			helper.succeed();
+		});
+	}
+
+	/** Held on with the whole arm gold: the trench, everyone in it struck, a chest in its way left standing. */
+	@GameTest(maxTicks = 140, padding = 16)
+	public void theSeacarverTearsATrench(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.BEDROCK);
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+			}
+		}
+		helper.setBlock(new BlockPos(4, 1, 6), Blocks.CHEST);
+		final Mob user = husk(helper, 1.0, 0.0F), foe = husk(helper, 5.0, 180.0F);
+		user.snapTo(user.getX(), user.getY() + 1.0, user.getZ(), 0.0F, 0.0F);
+		foe.snapTo(foe.getX(), foe.getY() + 1.0, foe.getZ(), 180.0F, 0.0F);
+		ChargedPunch.testCarver = true;
+		ChargedPunch.start(helper.getLevel(), user, 1.0F, ChargedPunch.CARVES);
+		final double off = foe.getZ() - user.getZ();
+		helper.runAfterDelay(ChargedPunch.CARVES + 3, () -> {
+			check(helper, foe.getZ() - user.getZ() < off - 0.5, "the air should have dragged them in: %s off, %s before", foe.getZ() - user.getZ(), off);
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
+			check(helper, user.getAttached(ChargedPunch.WIND).stage() == 2, "as the Seacarver");
+			ChargedPunch.testCarver = false;
+		});
+		helper.runAfterDelay(ChargedPunch.CARVES + 25, () -> {
+			check(helper, lost(foe) > 55.0F, "it takes %s", lost(foe));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 4));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 4));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(1, 1, 4));
+			helper.assertBlockPresent(Blocks.CHEST, new BlockPos(4, 1, 6));
+			check(helper, GravitasActs.waiting(user, GravitasMove.SONIC_PUNCH) > 100L, "and it waits longer after");
+			foe.discard();
 			helper.succeed();
 		});
 	}
