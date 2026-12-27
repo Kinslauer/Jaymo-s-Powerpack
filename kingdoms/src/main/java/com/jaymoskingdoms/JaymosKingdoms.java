@@ -526,6 +526,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		RaidNotices.register();
 		WoreTheRope.register();
 		OwnWord.register();
+		SkyTalk.register();
 		RaisedHands.register();
 		PastLives.register();
 		LastWords.register();
@@ -1521,6 +1522,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.581) patron wrath and grace, the cast-out
 		PatronWrath.register();
 		CastOut.register();
+		// (Andy, 2026-12-27) what folk make of a player who drinks from the dead or eats them
+		DeadEaters.register();
 		Rites.register();
 		Sermons.register();
 		Services.register();

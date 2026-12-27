@@ -20438,3 +20438,119 @@ In first person, the copy of you that outruns the camera is as solid as you are,
 - It is a move of the Titan, not an ultimate of its own: no first offer, no wait of a day.
 - Cost: one look for creatures and about 60 blocks looked over a tick, for at most 14 ticks. Code and look are our own.
 - Game test: what stops it. Not played.
+
+## 0.39.60 (2026-12-27): deep space - worlds that hold still, no end to it, breath and burnt clothes (#4311)
+
+- **The worlds in deep space no longer flicker.** Every piece of the sky there (and of the high sky, and of a falling world) was
+  drawn twice in the same place, lit differently each time; now once, facing you. Each world also has a layer of its own, nearest
+  first, so none cuts into another as you see it (`HighSkyClient`, `FallingWorldClient`).
+- **No two worlds touch.** Several passed right through each other on their ways round the sun. They now hang at heights of their
+  own and the Pale Moon keeps closer to home, so there are always at least 60 blocks between any two (`SpaceFlight.HEIGHT`,
+  `Solar.MOON_DISTANCE`; the tides are as they were). A falling world comes in over or under the others (`Incursion`).
+- **Deep space has no end.** The push back at its floor and roof is gone, for flyers and pods, and being far down no longer hurts
+  or loses anything but a stray shot (`DeepSpaceNoFloorMixin`). Sideways it ends only where every Minecraft world does, 30
+  million blocks out.
+- **The Solmeri, and anyone attuned to ki, breathe anywhere**: in deep space, the thin high sky and on the worlds with no air
+  (`SpaceFlight.needsNoAir`). A Z Fighter who isn't attuned still breathes on ki.
+- **Coming down out of space does nothing to the Solmeri.** Their clothes, costume and armour char instead, and at sonic speed
+  in air too: singed, charred, then burnt black after about a hundred seconds of it. It never marks bare skin, netherite doesn't
+  char (`Charred`, `CharTextures`).
+- **Burnt clothes stay burnt till they're mended**, MCA outfits too: a tailor mends them or sells you new ones (Kingdoms), or
+  they're new when you respawn. Only armour washes clean, in water or by scrubbing, not in rain. A costume over your clothes burns
+  in their place, keeps it when it's taken off, and is mended by a tailor or at the Costume Table as tears are
+  (`CostumeDesign.burnt`). You're told as they get singed, charred and burnt black.
+- `/unlockall` says it attunes you to ki, which it always did.
+- Built, game tests pass (`SpaceRoomTests` runs the worlds round for years); not played.
+
+## 0.39.61 (2026-12-27): the wroth stacked - our world's double, all the way up and down (#4312)
+
+- **The Wroth is stacked as our Overworld is**: the high sky, the Aether and the cloud sea over its land and a Nether of its own
+  under it, one world from top to bottom, with the same heights as ours (`WrothStackMixin` gives it the Overworld's stack from
+  One Dimension; its heights are copied to `config/customchunks/jaymospowers_wroth.json` the first time).
+- **Space is as far up there as here**: over the top of its high sky, about 1,370 blocks up instead of just over the clouds
+  (`SpaceFlight.exitY`). You also come back in at the top of it, and champions and pods keep to its heights (`Landing`, `Wayfarers`).
+- **Only its own land is burnt and dry.** The Aether, the clouds and the Nether round it keep their water, grass and air (`WrothLand`).
+- **Its Nether is its own**: a portal lit there, or its obsidian floor dug through, leads to its own Nether, and that Nether's
+  portals lead back to the Wroth, not to our world (`WrothPortalMixin`).
+- **Land of the Wroth already explored stays as it was**, with open sky over it and nothing under it; the realms over and under
+  come with land made from now on.
+- Without One Dimension the Wroth is as it was, but you have to climb 64 blocks over its build height to leave it.
+- New game tests on a server with the realms stacked (`runStackedGametest`, in the PR checks too): the heights, the burning, and
+  old land loading unchanged. Built, all game tests pass; not played.
+
+## 0.39.62 (2026-12-27): stronger guards, and players keep their feet (#4315)
+
+- Andy: "give the solmeri all of that, im trying to increase defense's effectiveness across the board, and I was playing as
+  a max rank solmeri and couldnt not get knocked down. I'd also like player knockdowns to happen 80% less".
+- **Knockdowns** (`fight.Footing`): whatever knocks a player down does so 80% less. A broken guard, a finisher, a violet blow
+  or a power's knock-down, which always did, do 1 time in 5; sweeps, leg blows, throws and wall slams, 1 in 25. Kept on your
+  feet by a knock-down you stumble under half a second; with a broken guard you reel, standing. Might takes off up to half
+  again. Mobs and people go down as before.
+- **Solmeri**: the further up the arm the plates reach, the seldomer they fall: at the shoulder 1 in 20 of what's left (1 in
+  100 for a broken guard). Plates cracked in a fight don't take that away.
+- **Everyone's guard**: a weapon meets blades, claws and arrows from a fifth further off, and bare arms claws and
+  arrows (blades only just: wider, and the low guard kept the head too, so it no longer mattered which you chose); a stance takes half again as much before it
+  breaks, recovers sooner and faster; a block costs a third less stamina; a broken guard is back in 1.5 s (was 2). A guard
+  raised at an explosion or a ki blast takes a fifth of it and strains for it (a shield still does its own).
+- **The Solmeri's guard**, by reach (hands to shoulder): bare forearms cover much more, blocks cost 25% to 65% less stance
+  and stamina, and blasts from the front lose 40% to 75%. Solmeri people have it too.
+- Not changed: violet and fully held blows still go through a held guard. Being thrown out of someone's hands, executions,
+  fainting, and the starts that begin on the ground still put you down.
+- Per tick nothing new: it's all asked when a blow or a blast lands.
+- Game tests: `FootingTests`, and `SolmeriTests.platesToTheShoulderKeepTheirFeet` in Kingdoms. Not played.
+
+## 0.39.63 (2026-12-27): falling worlds are remembered, and the Farwatch on breaking them (#4316)
+
+- How the last falling world ended, and who did it, is kept with the world, so Jaymo's Kingdoms' people can talk of it. Only somebody who did
+  a twentieth or more of the breaking, or broke its heart, counts as having broken it.
+- **Ask any of the Farwatch** "Push it back, or break it?". Fourteen answers.
+- `incursion.Aftermath`, `FarwatchTalk`. Built; not played.
+
+## 0.39.64 (2026-12-27): Raising fish in aquariums (#4318)
+
+Feed two nearby cod, salmon, pufferfish or tropical fish of the same kind in water with kelp, seagrass or worm bait. Hearts mark a successful feed. They have 30 seconds to meet and produce one fry, then rest for five minutes. Fry grow over a game day. Tropical fry inherit their shape and two colours independently, with a 5% mutation chance per trait.
+
+Data packs can add breeding rules and mods can register inheritance handlers through Breeding.registerTrait. In-game behaviour and multiplayer remain untested.
+
+## 0.39.65 (2026-12-27): Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (#4319)
+
+- **Three new sharks** in deep oceans: the porbeagle where it's frozen or cold, the oceanic whitetip where it's cold or temperate, the tiger shark where it's temperate or lukewarm. They can be fished, weighed and mounted (`Species`, drawn by `tools/gen_fishing_species.py`).
+- **Big sharks bite**: strike one, or bleed near one, and it bites, peels off and comes round again (`WildFish.SharkBite`). Other fish still flee.
+- **Pups**: feed two sharks of a kind a bucket of fish each and they bear a pup. Scoop it up in a water bucket and it keeps its kind and weight; in a tank or the sea it grows by the day (`SharkPupBucketItem`). They breed by the pack's breeding rules (`breeding/sharks.json`), which can now ask for two of the same kind (`same_kind`).
+- Game tests: `SharkSpeciesTests`, `BreedingTests`. Not played.
+
+## 0.39.66 (2026-12-27): drink from a corpse's wounds, and eat a severed limb (#4314)
+
+- Andy, 2026-12-27: "i need to have the ability to drink from corpses, as their wounds will bleed, or they can cut a limb off and eat that".
+- **Drinking**: sneak and hold the interact key (X) on a dead body with an open wound. A gulp a second, kneeling, a man's body about six
+  gulps. It comes out of the blood that body still holds and then the pool beside it, the same blood a vampire laps and a blood sorcerer
+  draws, so a body drunk dry has none left for them. It goes pale as it empties, and its stumps spurt the weaker. X without sneaking
+  still searches the body.
+- **Wounds**: a body that died without one bleeds once it's cut with a blade, claw or point, or has a part cut off it. It bleeds once:
+  not again after it's empty, nor if it was bled on a hook, burned, or has rotted.
+- **Eating**: sneak and press the interact key on a severed head or limb, lying there or in your hand. Three bites a limb, four a head. X
+  without sneaking still picks it up. Limbs are cut off as before (search the body, pick the limb, hold right-click with a blade or axe).
+- **Who it's good for**: the Wroth-born and vampires are fed and watered by it with no harm. Anyone else gets less food from it, and nausea and
+  hunger, less each time, sharing the count the Wroth's cisterns already kept (a dozen mouthfuls and they're used to it).
+- A player's body can be drunk from too. Nothing on it is touched, and limbs still can't be cut off it.
+- Code: `core/FeedOnDead`, its hooks in `InteractShare`, `BleedOut`, `CorpseArteries`, `WoundMarks`, `SeveredPart#flesh` and
+  `WrothBlood#offTheDead`. Kingdoms adds its vampires (`OWN`) and hears of each mouthful (`SEEN`).
+- Game tests: `FeedOnDeadTests`. Not played: the prompts, the pose and how it feels to hold the key weren't seen.
+
+## 0.39.67 (2026-12-27): The joined land, to look over before it can happen (#4317)
+
+- New for operators: `/pangaea walk` puts you on Pangaea, the one continent that will be left when a falling world strikes
+  the Overworld. `/pangaea walk nether` (or `aether`, `moon`, `fell` and so on) goes to the nearest piece of that world, and
+  asking again goes on to the next. `/pangaea here` says whose piece you're on. It's a place of its own: nothing in play leads
+  to it yet, and it changes nothing in your world.
+- The continent is about 6,000 blocks across, in one sea, in pieces about 800 across. About a third are the Overworld's, and a
+  desert can lie against a tundra. The rest are the Nether, the Aether, every far world, the Wroth, and one of the world that
+  fell.
+- Each piece's ground is made by its own world's generator, so it looks as that world does. Where two pieces meet the ground is
+  scorched and torn, cracked open in places with magma at the bottom, but always at one height, so you can walk across.
+- The Nether's pieces lie open under the sky, with stretches where the roof held. The Aether came down: its turf is under your
+  feet, and what stayed up hangs low over it.
+- The world that fell is broken ground round its city, as it was up in the sky.
+- Not in yet: who lives there, each world's own rules, and the joining itself. `docs/Pangaea-Plan.md`
+  has Andy's picks and the parts still to come.
+- Built; not played.

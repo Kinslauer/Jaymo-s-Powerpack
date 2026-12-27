@@ -3,6 +3,7 @@
 	"package": "com.jaymospowers.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"DeepSpaceNoFloorMixin",
 		"ThrownTridentLodgeMixin",
 		"ArmorStandSplinterMixin",
 		"ButterfingersCraftMixin",
@@ -149,6 +150,7 @@
 		"WhereYouStandMixin",
 		"StructureMobsMixin",
 		"PvpCapMixin",
+		"GuardBlastMixin",
 		"ImpactShakeMixin",
 		"LeavesEntityMixin",
 		"LedgePacketListenerMixin",

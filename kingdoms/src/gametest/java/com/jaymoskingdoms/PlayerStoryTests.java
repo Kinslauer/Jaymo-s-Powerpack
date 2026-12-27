@@ -166,4 +166,26 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void whatYouSaidOfTheSkyIsRemembered(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Villager v = (Villager)helper.spawn(EntitiesMCA.MALE_VILLAGER, new BlockPos(3, 1, 3));
+		check(helper, SkyTalk.stand(v) == SkyTalk.stand(v), "they're of one mind about it");
+		check(helper, !SkyTalk.about(v) && !SkyTalk.hasWord(v, player), "nothing's falling, so there's nothing to say");
+		SkyTalk.meant(player, v, "unsure");
+		check(helper, !Recollections.bearingOf(v, player).talks().containsKey(SkyTalk.MEANT_BREAK), "not knowing isn't a promise");
+		SkyTalk.meant(player, v, "break");
+		SkyTalk.meant(player, v, "spare");
+		check(helper, Recollections.bearingOf(v, player).talks().containsKey(SkyTalk.MEANT_SPARE)
+			&& !Recollections.bearingOf(v, player).talks().containsKey(SkyTalk.MEANT_BREAK), "the last thing said is what counts");
+		check(helper, SkyTalk.verdict("broken", false, true, SkyTalk.Stand.WORK).equals("betrayed"), "you said you'd spare them");
+		check(helper, SkyTalk.verdict("pushed", false, true, SkyTalk.Stand.WORK).equals("kept"), "and if you do, you kept your word");
+		check(helper, SkyTalk.verdict("pushed", true, false, SkyTalk.Stand.BREAK).equals("better"), "better than you said");
+		check(helper, SkyTalk.verdict("broken", false, false, SkyTalk.Stand.SPARE).equals("horror"), "a kind soul is horrified");
+		check(helper, SkyTalk.verdict("dead", false, true, SkyTalk.Stand.SPARE).equals("dead"), "nobody mourns a dead world");
+		player.discard();
+		v.discard();
+		helper.succeed();
+	}
 }

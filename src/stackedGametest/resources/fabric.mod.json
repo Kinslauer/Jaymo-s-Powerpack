@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymospowers-stack-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Powers stacked world tests",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.jaymospowers.stacktest.StackedWorld"
+		],
+		"fabric-gametest": [
+			"com.jaymospowers.stacktest.WrothStackTests",
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaWalkTests"
+		]
+	},
+	"depends": {
+		"jaymospowers": "*",
+		"customchunks": "*"
+	},
+	"mixins": [
+		"jaymospowers-stack-test.mixins.json"
+	]
+}

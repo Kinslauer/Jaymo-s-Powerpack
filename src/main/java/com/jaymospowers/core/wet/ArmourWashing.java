@@ -70,7 +70,7 @@ public final class ArmourWashing {
 
 	/** Whether {@code stack} has grime or blood on it to wash off. */
 	public static boolean dirty(ItemStack stack) {
-		return ArmourGrime.grime(stack) != null || Bloodied.blood(stack) != null;
+		return ArmourGrime.grime(stack) != null || Charred.of(stack) > 0 || Bloodied.blood(stack) != null;
 	}
 
 	/** Whether {@code body} is washing a piece of armour just now (seen the same on every side: the held use is synced). */
@@ -142,7 +142,7 @@ public final class ArmourWashing {
 		}
 		if (used % 2 == 0) {
 			// how clean it is, eased toward the next dip's share
-			int left = Math.max(amount(ArmourGrime.grime(stack)), blood(stack));
+			int left = Math.max(Math.max(amount(ArmourGrime.grime(stack)), Charred.of(stack)), blood(stack));
 			float toward = ((used - DIP_BOTTOM) % DIP_TICKS + DIP_TICKS) % DIP_TICKS / (float) DIP_TICKS;
 			float fill = 1.0F - Math.max(0.0F, left - DIP_WASH * toward) / ArmourGrime.MAX;
 			HudBar.hold(player, "armour_wash", Mth.clamp(fill, 0.0F, 1.0F), HudBar.AQUA, Component.translatable("bar.jaymospowers.armour_wash"), true);

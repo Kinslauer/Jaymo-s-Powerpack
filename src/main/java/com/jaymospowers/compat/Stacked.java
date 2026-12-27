@@ -100,6 +100,15 @@ public final class Stacked {
 		return dimensionAt != null;
 	}
 
+	/** The Wroth: our Overworld's double, stacked with realms of its own over and under it as ours is ({@code WrothStack}). */
+	private static final ResourceKey<Level> WROTH = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "wroth"));
+
+	/** Whether {@code level} is one that may be a stack: the Overworld or the Wroth. Its own land is the band named as it is. */
+	private static boolean mayStack(Level level) {
+		return level.dimension() == Level.OVERWORLD || level.dimension() == WROTH;
+	}
+
 	/** The realm at height y of this level: the band's own dimension in a stacked world, else the level's (client or server). */
 	@SuppressWarnings("unchecked")
 	public static ResourceKey<Level> realm(Level level, double y) {
@@ -188,7 +197,7 @@ public final class Stacked {
 
 	/**
 	 * Whether this entity is in that realm or within {@code margin} blocks above or below its band: its own level is
-	 * that realm, or it is in the stacked Overworld within the band's heights widened by the margin. For skipping work
+	 * that realm, or it is in a stacked level (the Overworld, the Wroth) within the band's heights widened by the margin. For skipping work
 	 * that only matters in one realm, where a few extra blocks at the edge don't hurt. As {@link #inQuick} otherwise.
 	 */
 	public static boolean near(Entity entity, ResourceKey<Level> realm, int margin) {
@@ -199,11 +208,10 @@ public final class Stacked {
 		if (!(level instanceof ServerLevel serverLevel) || realm == Level.OVERWORLD) {
 			return in(entity, realm);
 		}
-		if (level.dimension() != Level.OVERWORLD) {
-			// only the Overworld is ever stacked
+		if (!mayStack(level)) {
 			return false;
 		}
-		int[] heights = bandHeights(serverLevel.getServer(), realm);
+		int[] heights = bandHeights(serverLevel, realm);
 		if (heights == UNREADABLE) {
 			return in(entity, realm);
 		}
@@ -214,21 +222,24 @@ public final class Stacked {
 		return y >= heights[0] - margin && y < heights[1] + margin;
 	}
 
-	/** A realm that isn't a band of the stacked Overworld (or no stack at all). */
+	/** A realm that isn't a band of the level (or no stack at all). */
 	private static final int[] NO_BAND = new int[0];
 	/** A band whose heights couldn't be read: ask CustomChunks each time instead. */
 	private static final int[] UNREADABLE = new int[0];
-	private static final java.util.Map<ResourceKey<Level>, int[]> BANDS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** By level, then by realm. */
+	private static final java.util.Map<ResourceKey<Level>, java.util.Map<ResourceKey<Level>, int[]>> BANDS = new java.util.concurrent.ConcurrentHashMap<>();
 	/** The server {@link #BANDS} is for; weak, so a closed singleplayer world's server isn't kept in memory by it. */
 	private static volatile java.lang.ref.WeakReference<MinecraftServer> bandsFor = new java.lang.ref.WeakReference<>(null);
 
-	/** The realm's band heights in the stacked Overworld ({min, max exclusive}), NO_BAND or UNREADABLE; kept per server. */
-	private static int[] bandHeights(MinecraftServer server, ResourceKey<Level> realm) {
+	/** The realm's band heights in {@code level} ({min, max exclusive}), NO_BAND or UNREADABLE; kept per server. */
+	private static int[] bandHeights(ServerLevel level, ResourceKey<Level> realm) {
+		MinecraftServer server = level.getServer();
 		if (bandsFor.get() != server) {
 			BANDS.clear();
 			bandsFor = new java.lang.ref.WeakReference<>(server);
 		}
-		int[] heights = BANDS.get(realm);
+		java.util.Map<ResourceKey<Level>, int[]> bands = BANDS.computeIfAbsent(level.dimension(), key -> new java.util.concurrent.ConcurrentHashMap<>());
+		int[] heights = bands.get(realm);
 		if (heights != null) {
 			return heights;
 		}
@@ -236,7 +247,7 @@ public final class Stacked {
 			// still starting: nothing to read yet, and nothing kept
 			return UNREADABLE;
 		}
-		Object band = band(server, realm);
+		Object band = band(level, realm);
 		if (band == null) {
 			heights = NO_BAND;
 		} else {
@@ -244,17 +255,33 @@ public final class Stacked {
 			int max = read(band, bandMax, Integer.MIN_VALUE);
 			heights = min == Integer.MIN_VALUE || max == Integer.MIN_VALUE ? UNREADABLE : new int[] {min, max};
 		}
-		BANDS.put(realm, heights);
+		bands.put(realm, heights);
 		return heights;
+	}
+
+	/** Whether {@code level} is a stack that has {@code realm} as another of its bands, over or under its own land. */
+	public static boolean holds(ServerLevel level, ResourceKey<Level> realm) {
+		return mayStack(level) && realm != level.dimension() && bandHeights(level, realm).length > 0;
+	}
+
+	/** The heights of {@code level}'s own land ({min, max exclusive}): its own band's in a stack, else all of it. */
+	public static int[] own(ServerLevel level) {
+		int[] heights = mayStack(level) ? bandHeights(level, level.dimension()) : NO_BAND;
+		return heights.length > 0 ? heights : new int[] {level.getMinY(), level.getMaxY() + 1};
 	}
 
 	/** The band of the stacked Overworld that holds this realm, or null (no stack, or the realm isn't in it). */
 	private static Object band(MinecraftServer server, ResourceKey<Level> realm) {
-		if (!api() || server == null) {
+		return server == null ? null : band(server.overworld(), realm);
+	}
+
+	/** The band of {@code level}'s own stack that holds this realm, or null (no stack, or the realm isn't in it). */
+	private static Object band(ServerLevel level, ResourceKey<Level> realm) {
+		if (!api() || level == null) {
 			return null;
 		}
 		try {
-			Optional<?> stack = (Optional<?>) stacksOf.invoke(null, server.overworld());
+			Optional<?> stack = (Optional<?>) stacksOf.invoke(null, level);
 			return stack.isPresent() ? bandOf.invoke(stack.get(), realm) : null;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
@@ -275,8 +302,8 @@ public final class Stacked {
 	}
 
 	/** Band bounds ({min, max exclusive}), or null when absent or unreadable, so sleeping never uses vanilla fallbacks. */
-	static int[] sleepRange(MinecraftServer server, ResourceKey<Level> realm) {
-		Object band = band(server, realm);
+	static int[] sleepRange(ServerLevel level, ResourceKey<Level> realm) {
+		Object band = band(level, realm);
 		if (band == null) {
 			return null;
 		}
@@ -320,7 +347,7 @@ public final class Stacked {
 	 * The ground height at (x, z) for {@code Level.getHeight(type, x, z)} in a stacked world (StackedHeightMixin), or null to
 	 * leave it to the game. A stacked level's heightmaps see the whole column, so with the Aether's islands over the Overworld
 	 * every "top of the ground" would be an island's top. This answers the top of the band being ticked (a mob in the Nether
-	 * band gets the Nether's), and outside one (server ticks, commands, our own sweeps) the Overworld's, which is what nearly
+	 * band gets the Nether's), and outside one (server ticks, commands, our own sweeps) the level's own land's, which is what nearly
 	 * every caller means. Server only; the client keeps the game's answer.
 	 */
 	public static Integer surface(Level level, Heightmap.Types type, int x, int z) {
@@ -337,7 +364,7 @@ public final class Stacked {
 			ResourceKey<Level> realm = (ResourceKey<Level>) contextDimension.invoke(null, level);
 			Object band = realm == null ? null : bandOf.invoke(stack.get(), realm);
 			if (band == null) {
-				band = bandOf.invoke(stack.get(), Level.OVERWORLD);
+				band = bandOf.invoke(stack.get(), level.dimension());
 			}
 			if (band == null) {
 				return null;
@@ -363,48 +390,48 @@ public final class Stacked {
 	}
 
 	/**
-	 * The Overworld's ground in {@code level}. A stacked level's own generator answers "how high is the ground here" with
+	 * The Overworld's ground in {@code level} (in the Wroth, the Wroth's own). A stacked level's own generator answers "how high is the ground here" with
 	 * the top band that has any (the Cloud Sea's overcast, an Aether island), and its own structure state has no placements
 	 * at all. So in a stacked world this is the Overworld band's own, read in its own heights (add {@code shift} to place
 	 * anything in the level); anywhere else the level's own, shift 0. The same as Kingdoms' {@code Stacked.overworldGround}.
 	 */
 	public static Ground overworldGround(ServerLevel level) {
-		return ground(level, Level.OVERWORLD);
+		return ground(level, level.dimension());
 	}
 
 	/**
-	 * The Overworld's sea level in {@code level}, in the level's own heights: in a stacked world the Overworld band's own
+	 * The Overworld's sea level in {@code level} (or the Wroth's, in it), in the level's own heights: in a stacked world the Overworld band's own
 	 * (the level's generator gives the top band's, the Cloud Sea's -64), shifted into place; anywhere else, and on the
 	 * client, the level's own. Kept per server once worked out. Safe off the server thread too (Flowing Fluids asks it from
 	 * world generation): the server and its sea level are kept together in one record.
 	 */
 	public static int seaLevel(Level level) {
-		if (!(level instanceof ServerLevel server) || level.dimension() != Level.OVERWORLD) {
+		if (!(level instanceof ServerLevel server) || !mayStack(level)) {
 			return level.getSeaLevel();
 		}
 		MinecraftServer owner = server.getServer();
-		Sea kept = sea;
+		Sea kept = SEAS.get(level.dimension());
 		if (kept == null || kept.server().get() != owner) {
-			if (band(owner, Level.OVERWORLD) == null) {
+			if (band(server, level.dimension()) == null) {
 				// not stacked, or the stack isn't readable yet: the level's own, and not kept, so a stack read later still counts
 				return level.getSeaLevel();
 			}
 			Ground ground = overworldGround(server);
 			kept = new Sea(new java.lang.ref.WeakReference<>(owner), ground.generator().getSeaLevel() + ground.shift());
-			sea = kept;
+			SEAS.put(level.dimension(), kept);
 		}
 		return kept.level();
 	}
 
-	/** The Overworld's sea level worked out for a server, held weakly so a closed singleplayer world's server can go. */
+	/** A level's own sea level worked out for a server, held weakly so a closed singleplayer world's server can go. */
 	private record Sea(java.lang.ref.WeakReference<MinecraftServer> server, int level) {
 	}
 
-	private static volatile Sea sea;
+	private static final java.util.Map<ResourceKey<Level>, Sea> SEAS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** {@link #overworldGround}, for any realm's band (the Nether's, for its castles): the level's own when it isn't stacked. */
 	public static Ground ground(ServerLevel level, ResourceKey<Level> realm) {
-		Object band = level.dimension() == Level.OVERWORLD ? band(level.getServer(), realm) : null;
+		Object band = mayStack(level) ? band(level, realm) : null;
 		if (band != null) {
 			try {
 				return new Ground((ChunkGenerator) bandGenerator.invoke(band), (RandomState) bandRandomState.invoke(band),
@@ -422,12 +449,12 @@ public final class Stacked {
 	 * runs, the level's structure checks are worked out by that band's generator. An ordinary world just runs it.
 	 */
 	public static <T> T searchingOverworld(ServerLevel level, java.util.function.Supplier<T> body) {
-		return searching(level, Level.OVERWORLD, body);
+		return searching(level, level.dimension(), body);
 	}
 
 	/** {@link #searchingOverworld}, for any realm's band. */
 	public static <T> T searching(ServerLevel level, ResourceKey<Level> realm, java.util.function.Supplier<T> body) {
-		Object band = level.dimension() == Level.OVERWORLD ? band(level.getServer(), realm) : null;
+		Object band = mayStack(level) ? band(level, realm) : null;
 		ThreadLocal<Object> mark = searching;
 		if (band == null || mark == null) {
 			return body.get();

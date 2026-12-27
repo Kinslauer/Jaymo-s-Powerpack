@@ -1,0 +1,16 @@
+{
+  "entity": "#jaymospowers:breeding_sharks",
+  "food": [
+    "minecraft:cod_bucket",
+    "minecraft:salmon_bucket",
+    "minecraft:tropical_fish_bucket",
+    "minecraft:pufferfish_bucket"
+  ],
+  "in_water": true,
+  "same_kind": true,
+  "traits": [
+    {
+      "handler": "jaymospowers:shark_pup"
+    }
+  ]
+}

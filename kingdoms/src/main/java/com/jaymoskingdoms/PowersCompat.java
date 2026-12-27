@@ -284,6 +284,53 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle skyWord, skyHand;
+	private static boolean lookedForSky;
+
+	private static void lookForSky() {
+		if (lookedForSky) {
+			return;
+		}
+		lookedForSky = true;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				Class<?> aftermath = Class.forName("com.jaymospowers.power.zfighter.incursion.Aftermath");
+				skyWord = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "word",
+					java.lang.invoke.MethodType.methodType(int[].class, net.minecraft.server.MinecraftServer.class));
+				skyHand = java.lang.invoke.MethodHandles.publicLookup().findStatic(aftermath, "hand",
+					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.MinecraftServer.class, java.util.UUID.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Powers' word of the sky isn't there (older Powers?)", e);
+			}
+		}
+	}
+
+	/** How the sky stands, as Powers' {@code incursion.Aftermath#word} gives it (the falling world, the lost ones, the last ending); null without Powers. */
+	public static int @Nullable [] skyWord(net.minecraft.server.MinecraftServer server) {
+		lookForSky();
+		if (skyWord == null) {
+			return null;
+		}
+		try {
+			return (int[])skyWord.invokeExact(server);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** Whether {@code player} had a hand in how the last falling world ended; false without Powers. */
+	public static boolean skyHand(net.minecraft.server.MinecraftServer server, java.util.UUID player) {
+		lookForSky();
+		if (skyHand == null) {
+			return false;
+		}
+		try {
+			return (boolean)skyHand.invokeExact(server, player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 
@@ -7201,8 +7248,8 @@ public final class PowersCompat {
 
 	/**
 	 * A cut at the legs (the scythe's Leg Reap): {@code target} goes flat on its back for {@code ticks}, nothing broken.
-	 * {@code sure}: always (Powers' {@code Tripped.knockDown}); else only as often as Powers lets a sweep fell one
-	 * ({@code Tripped.sweep}: a player 1 in 5, a person 1 in 2). False without Powers, if it isn't built like a person, or it
+	 * {@code sure}: always, but a player seldom (Powers' {@code Tripped.knockDown}); else only as often as Powers lets a sweep fell one
+	 * ({@code Tripped.sweep}: a player 1 in 25 at most, a person 1 in 2). False without Powers, if it isn't built like a person, or it
 	 * kept its feet.
 	 */
 	public static boolean legSweep(LivingEntity target, int ticks, boolean sure) {
@@ -7905,6 +7952,24 @@ public final class PowersCompat {
 			((java.util.List<java.util.function.Function<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<Integer, Runnable>>>)list).add(mid);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Mortality mid-turns (older Powers?)", e);
+		}
+	}
+
+	/**
+	 * Hands Powers' {@code FeedOnDead} (drinking from the dead, eating what's cut off them) who lives on blood ({@code own}: the player
+	 * and how much they've just had) and who hears of each mouthful ({@code seen}). Nothing without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	static void feedOnDead(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, Float> own, java.util.function.Consumer<Object[]> seen) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> feeding = Class.forName("com.jaymospowers.core.FeedOnDead");
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, Float>>)feeding.getField("OWN").get(null)).add(own);
+			((java.util.List<java.util.function.Consumer<Object[]>>)feeding.getField("SEEN").get(null)).add(seen);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' FeedOnDead (older Powers?)", e);
 		}
 	}
 
@@ -9421,7 +9486,8 @@ public final class PowersCompat {
 
 	/** Powers' {@code ArmourGrime.washAll(LivingEntity, int)} and {@code SeveredPart} with its {@code litter()}, {@code edible()}, and {@code bite()}. */
 	private static java.lang.invoke.@Nullable MethodHandle washAllOf, litterOf, ediblePartOf, bitePartOf;
-	private static @Nullable Class<?> severedPart;
+	private static @Nullable Class<?> severedPart, wildFish;
+	private static java.lang.invoke.@Nullable MethodHandle isPupOf;
 	private static boolean lookedForSexton;
 
 	private static void lookForSexton() {
@@ -9448,6 +9514,13 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' severed parts (older Powers?)", e);
 			severedPart = null;
+		}
+		try {
+			wildFish = Class.forName("com.jaymospowers.fishing.WildFish");
+			isPupOf = lookup.findVirtual(wildFish, "isPup", java.lang.invoke.MethodType.methodType(boolean.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' shark pups (older Powers?)", e);
+			wildFish = null;
 		}
 	}
 
@@ -9477,6 +9550,19 @@ public final class PowersCompat {
 		}
 		try {
 			return (boolean)litterOf.invoke(entity);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code entity} is a shark pup (Powers' {@code WildFish.isPup}): too small to bite. */
+	public static boolean isSharkPup(net.minecraft.world.entity.Entity entity) {
+		lookForSexton();
+		if (wildFish == null || isPupOf == null || !wildFish.isInstance(entity)) {
+			return false;
+		}
+		try {
+			return (boolean)isPupOf.invoke(entity);
 		} catch (Throwable e) {
 			return false;
 		}

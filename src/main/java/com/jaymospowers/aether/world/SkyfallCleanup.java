@@ -44,10 +44,14 @@ public final class SkyfallCleanup {
 
 	/** The floor water may not fall through (Integer.MIN_VALUE: none, not a stacked world). Read by fluid ticks. */
 	private static volatile int floor = Integer.MIN_VALUE;
-	private static final ArrayDeque<ChunkPos> QUEUE = new ArrayDeque<>();
-	private static final Set<ChunkPos> QUEUED = new HashSet<>();
+	private static final ArrayDeque<Spot> QUEUE = new ArrayDeque<>();
+	private static final Set<Spot> QUEUED = new HashSet<>();
 	/** Whether this server's start was logged. */
 	private static boolean announced;
+
+	/** A chunk of a stacked level: the Overworld, or the Wroth, whose sky bands lie at the same heights ({@code WrothStack}). */
+	private record Spot(ServerLevel level, ChunkPos pos) {
+	}
 
 	private SkyfallCleanup() {
 	}
@@ -73,12 +77,17 @@ public final class SkyfallCleanup {
 		if (at == Integer.MIN_VALUE || target.getY() != at - 1 && target.getY() != at) {
 			return false;
 		}
-		if (!(level instanceof ServerLevel server) || server.dimension() != Level.OVERWORLD) {
+		if (!(level instanceof ServerLevel server) || !stacked(server)) {
 			return false;
 		}
 		boolean through = direction == Direction.DOWN && target.getY() == at - 1;
 		boolean sheet = direction.getAxis().isHorizontal() && target.getY() == at && server.getBlockState(target.below()).isAir();
 		return (through || sheet) && !open(server, target);
+	}
+
+	/** Whether {@code level} has sky bands over it. */
+	private static boolean stacked(ServerLevel level) {
+		return Stacked.holds(level, CloudSea.REALM) || Stacked.holds(level, WindAether.AETHER);
 	}
 
 	/** Whether falls may pour here: Dread reached, and a heavenfall chunk. */
@@ -87,13 +96,16 @@ public final class SkyfallCleanup {
 	}
 
 	private static void onLoad(ServerLevel level, LevelChunk chunk, boolean generated) {
-		if (level.dimension() == Level.OVERWORLD && floor != Integer.MIN_VALUE && QUEUED.add(chunk.getPos())) {
-			QUEUE.add(chunk.getPos());
+		if (floor == Integer.MIN_VALUE || !stacked(level)) {
+			return;
+		}
+		Spot spot = new Spot(level, chunk.getPos());
+		if (QUEUED.add(spot)) {
+			QUEUE.add(spot);
 		}
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.overworld();
 		if (!announced || server.getTickCount() % SWEEP_TICKS == 0) {
 			floor = Stacked.joined(server, CloudSea.REALM) ? Stacked.minY(server, CloudSea.REALM)
 				: Stacked.joined(server, WindAether.AETHER) ? Stacked.minY(server, WindAether.AETHER) : Integer.MIN_VALUE;
@@ -103,13 +115,17 @@ public final class SkyfallCleanup {
 					: "Skyfall stop on: no water falls below Y " + floor + " before Dread");
 			}
 			if (floor != Integer.MIN_VALUE) {
-				for (ServerPlayer player : level.players()) {
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					ServerLevel level = player.level();
+					if (!stacked(level)) {
+						continue;
+					}
 					ChunkPos at = player.chunkPosition();
 					for (int dx = -SWEEP_RADIUS; dx <= SWEEP_RADIUS; dx++) {
 						for (int dz = -SWEEP_RADIUS; dz <= SWEEP_RADIUS; dz++) {
-							ChunkPos pos = new ChunkPos(at.x() + dx, at.z() + dz);
-							if (QUEUED.add(pos)) {
-								QUEUE.add(pos);
+							Spot spot = new Spot(level, new ChunkPos(at.x() + dx, at.z() + dz));
+							if (QUEUED.add(spot)) {
+								QUEUE.add(spot);
 							}
 						}
 					}
@@ -118,10 +134,11 @@ public final class SkyfallCleanup {
 		}
 		int at = floor;
 		for (int i = 0; i < PER_TICK && !QUEUE.isEmpty(); i++) {
-			ChunkPos pos = QUEUE.poll();
-			QUEUED.remove(pos);
-			if (at != Integer.MIN_VALUE && Loaded.made(level, pos.getMinBlockX(), pos.getMinBlockZ())) {
-				cut(level, pos, at);
+			Spot spot = QUEUE.poll();
+			QUEUED.remove(spot);
+			ChunkPos pos = spot.pos();
+			if (at != Integer.MIN_VALUE && Loaded.made(spot.level(), pos.getMinBlockX(), pos.getMinBlockZ())) {
+				cut(spot.level(), pos, at);
 			}
 		}
 	}

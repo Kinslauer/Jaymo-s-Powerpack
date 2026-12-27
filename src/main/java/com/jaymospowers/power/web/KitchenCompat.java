@@ -572,6 +572,16 @@ public final class KitchenCompat {
 		return LOADED ? Kitchen.water(player) : FULL_WATER;
 	}
 
+	/** Whether {@code corpse} has rotted to {@code dark} or {@code bare} (Kitchen's stages, 0 to 4). Both sides. */
+	public static boolean rotted(Entity corpse, int dark, int bare) {
+		return LOADED && Kitchen.rotted(corpse, dark, bare);
+	}
+
+	/** Whether {@code corpse} has been bled on a meat hook. The server's to say. */
+	public static boolean bledOnHook(Entity corpse) {
+		return LOADED && Kitchen.bledOnHook(corpse);
+	}
+
 	/** Kitchen's full water, and the water at which it stops you sprinting (its thirsty point). */
 	public static final int FULL_WATER = 20, THIRSTY_WATER = 6;
 
@@ -660,6 +670,16 @@ public final class KitchenCompat {
 
 		static int water(Player player) {
 			return com.jaymoskitchen.climate.Thirst.water(player);
+		}
+
+		static boolean rotted(Entity entity, int dark, int bare) {
+			return entity instanceof com.jaymoskitchen.corpse.CorpseEntity corpse
+				&& (com.jaymoskitchen.corpse.Wear.get(corpse.wear(), com.jaymoskitchen.corpse.Wear.DARK) >= dark
+				|| com.jaymoskitchen.corpse.Wear.get(corpse.wear(), com.jaymoskitchen.corpse.Wear.BARE) >= bare);
+		}
+
+		static boolean bledOnHook(Entity entity) {
+			return entity instanceof com.jaymoskitchen.corpse.CorpseEntity corpse && corpse.butcherStage() > com.jaymoskitchen.corpse.Hanging.FRESH;
 		}
 
 		static boolean spirits(net.minecraft.world.item.ItemStack stack) {
@@ -950,6 +970,19 @@ public final class KitchenCompat {
 			// an older Kitchen (before 0.5.61): bodies are left there as anywhere, and rise. (0.20.78) Said aloud now: a pack
 			// that shipped the stale Kitchen in libs/ had player zombies rising in heaven with nothing in the log
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Jaymo's Kitchen has no Other World rule (Kitchen 0.5.61+ needed): bodies there will rise", e);
+		}
+	}
+
+	/** Kitchen's own knocks (heavy blows, blasts, hard landings, being run over) ask how well a player keeps their feet ({@code fight.Footing}). */
+	public static void registerFooting() {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			java.util.function.ToDoubleFunction<Player> share = com.jaymospowers.fight.Footing::share;
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addFooting", java.util.function.ToDoubleFunction.class).invoke(null, share);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen: its knocks floor everyone alike
 		}
 	}
 

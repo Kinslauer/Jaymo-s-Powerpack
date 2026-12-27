@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:pufferfish",
+  "food": ["minecraft:seagrass", "minecraft:kelp", "#jaymospowers:fish_food/worm"],
+  "in_water": true,
+  "traits": [
+    {"handler": "jaymospowers:scale_baby"}
+  ]
+}

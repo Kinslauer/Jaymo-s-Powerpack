@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.wroth;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.mojang.serialization.Codec;
@@ -498,7 +499,7 @@ public final class WrothHolds {
 			if (start.getValue().isValid() && level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(start.getKey()).is(StructureTags.VILLAGE)) {
 				net.minecraft.world.level.levelgen.structure.BoundingBox box = start.getValue().getBoundingBox();
 				BlockPos middle = box.getCenter();
-				if (Wroth.stands(level.getServer(), middle.getX(), middle.getZ()) && near(level, middle, 48.0) == null) {
+				if (Stacked.at(level, middle, Wroth.LEVEL) && Wroth.stands(level.getServer(), middle.getX(), middle.getZ()) && near(level, middle, 48.0) == null) {
 					put(level, Hold.founded(middle.immutable(), level.getRandom(), level.getGameTime(), WrothSides.roll(level.getRandom()), false,
 						Mth.clamp(Math.max(box.getXSpan(), box.getZSpan()) / 2 + 4, 24, 64)));
 				}

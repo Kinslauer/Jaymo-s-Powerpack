@@ -20,6 +20,7 @@
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
+			"com.jaymoskingdoms.DeadEatersTests",
 			"com.jaymoskingdoms.FoeTests",
 			"com.jaymoskingdoms.SparedMemoryTests",
 			"com.jaymoskingdoms.FightToSafetyTests",
@@ -67,7 +68,8 @@
 			"com.jaymoskingdoms.OutlawLordTests",
 			"com.jaymoskingdoms.blossomland.PyreKeeperTests",
 			"com.jaymoskingdoms.seas.BloodScentTests",
-			"com.jaymoskingdoms.TimeWalkTests"
+			"com.jaymoskingdoms.TimeWalkTests",
+			"com.jaymoskingdoms.TailorTests"
 		]
 	},
 	"mixins": [
