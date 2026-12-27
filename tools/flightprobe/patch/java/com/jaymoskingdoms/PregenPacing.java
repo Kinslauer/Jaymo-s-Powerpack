@@ -100,7 +100,7 @@ public final class PregenPacing {
 	/** File in the world folder that keeps what has been made ({@link PregenPlan}). */
 	static final String MARKER = "jaymoskingdoms-pregen.txt";
 	/** Someone who hasn't gone further than {@link #STAY_WITHIN} blocks for this long (ticks) is staying there. */
-	static final int STAY_TICKS = 5 * 60 * 20;
+	static final int STAY_TICKS = 30 * 20;
 	static final int STAY_WITHIN = 256;
 	/** Half-width (blocks) of the one square every world was given before there were tiles. */
 	static final int OLD_RADIUS = 3000;

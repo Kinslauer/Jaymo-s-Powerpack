@@ -149,6 +149,7 @@ public final class FlightProbe implements ModInitializer {
 		if (++up < 100) return; if (up == 100) { join(server); return; }
 		if (System.getProperty("fp.commands") != null) { workTimes.add(System.nanoTime() - tickStart); if (preTicks >= 0) pregen(server); return; }
 		if (player == null) return;
+		if (up % 600 == 0) say("up " + up + " probe at " + player.blockPosition() + " removed " + player.isRemoved() + " on the list " + server.getPlayerList().getPlayers().stream().map(p -> p == player ? "same" : "other " + p.blockPosition()).toList() + " view " + view(server.overworld())[0]);
 		drain(); if (player == null) return;
 		ServerLevel level = server.overworld();
 		Leg l = legs.get(leg);
