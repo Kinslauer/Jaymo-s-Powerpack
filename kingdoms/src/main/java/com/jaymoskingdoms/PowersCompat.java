@@ -8488,6 +8488,30 @@ public final class PowersCompat {
 		}
 	}
 
+	private static boolean lookedForHands;
+	private static java.lang.invoke.@Nullable MethodHandle handsBusy;
+
+	/** Powers' {@code mortal.gravitas.Hands.busy}: whether {@code body} has a punch drawn back, a boulder up or someone by the neck. Either side; false without it. */
+	public static boolean handsBusy(LivingEntity body) {
+		if (!lookedForHands) {
+			lookedForHands = true;
+			try {
+				handsBusy = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.mortal.gravitas.Hands"), "busy",
+					java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				handsBusy = null;
+			}
+		}
+		if (handsBusy == null) {
+			return false;
+		}
+		try {
+			return (boolean)handsBusy.invokeExact(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static boolean lookedForRested;
 	private static java.lang.invoke.@Nullable MethodHandle restedKind, restedBank, restedWaiting;
 
