@@ -51,6 +51,8 @@ public final class PangaeaSource {
 	private static final int[] HERE = {0, 0};
 
 	final World world;
+	/** That world, as the game knows it. */
+	final ResourceKey<Level> realm;
 	final Stacked.Ground ground;
 	private final ServerLevel level;
 	private final StructureManager noStructures;
@@ -62,8 +64,9 @@ public final class PangaeaSource {
 	private final long seed;
 	private final Map<Long, int[]> chosen = new ConcurrentHashMap<>();
 
-	private PangaeaSource(World world, ServerLevel level, Stacked.Ground ground, int sea, int up) {
+	private PangaeaSource(World world, ResourceKey<Level> realm, ServerLevel level, Stacked.Ground ground, int sea, int up) {
 		this.world = world;
+		this.realm = realm;
 		this.level = level;
 		this.ground = ground;
 		this.seed = level.getSeed() * 13L + world.ordinal();
@@ -99,7 +102,7 @@ public final class PangaeaSource {
 		Stacked.Ground own = Stacked.overworldGround(home);
 		int sea = sea(own);
 		Map<World, PangaeaSource> out = new EnumMap<>(World.class);
-		out.put(World.OVERWORLD, new PangaeaSource(World.OVERWORLD, home, own, sea, up));
+		out.put(World.OVERWORLD, new PangaeaSource(World.OVERWORLD, Level.OVERWORLD, home, own, sea, up));
 		add(out, server, World.NETHER, Level.NETHER, sea, up);
 		add(out, server, World.AETHER, WindAether.AETHER, sea, up);
 		add(out, server, World.MOON, ZFighterSpace.DESTS[ZFighterSpace.MOON].level(), sea, up);
@@ -123,7 +126,7 @@ public final class PangaeaSource {
 			return;
 		}
 		try {
-			out.put(world, new PangaeaSource(world, level, Stacked.ground(level, realm), sea, up));
+			out.put(world, new PangaeaSource(world, realm, level, Stacked.ground(level, realm), sea, up));
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("The joined land goes without {}: its ground couldn't be read", realm.identifier(), e);
 		}

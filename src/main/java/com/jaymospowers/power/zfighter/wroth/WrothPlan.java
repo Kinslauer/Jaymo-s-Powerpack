@@ -12,15 +12,15 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
-/** One thing the {@link Wroth}'s people put up ({@link WrothBuilds}), drawn a block at a time about its own middle, then turned to stand anywhere. */
-final class WrothPlan {
+/** One thing the {@link Wroth}'s people put up ({@link WrothBuilds}), or a piece of the joined land's ({@code pangaea.PangaeaCamps}), drawn a block at a time about its own middle, then turned to stand anywhere. */
+public final class WrothPlan {
 	private static final Map<String, BlockState> STATES = new HashMap<>();
 
 	/** The blocks, from the lowest up, by where they stand from its middle (y 0 stands on the ground). */
 	final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
 
 	/** "minecraft:oak_log[axis=x]", "stone": the block state, or null if there's no such block here. */
-	static BlockState state(String text) {
+	public static BlockState state(String text) {
 		return STATES.computeIfAbsent(text, key -> {
 			int open = key.indexOf('[');
 			String id = open < 0 ? key : key.substring(0, open);
@@ -46,7 +46,7 @@ final class WrothPlan {
 		return property.getValue(value).map(v -> state.setValue(property, v)).orElse(state);
 	}
 
-	WrothPlan put(int x, int y, int z, String block) {
+	public WrothPlan put(int x, int y, int z, String block) {
 		BlockState state = state(block);
 		// (a mod's own block may not be there)
 		if (!state.isAir() || block.equals("air")) {
@@ -56,7 +56,7 @@ final class WrothPlan {
 	}
 
 	/** {@code block} from (x0, y0, z0) to (x1, y1, z1). */
-	WrothPlan fill(int x0, int y0, int z0, int x1, int y1, int z1, String block) {
+	public WrothPlan fill(int x0, int y0, int z0, int x1, int y1, int z1, String block) {
 		for (int y = y0; y <= y1; y++) {
 			for (int z = z0; z <= z1; z++) {
 				for (int x = x0; x <= x1; x++) {
@@ -68,7 +68,7 @@ final class WrothPlan {
 	}
 
 	/** Where each block goes with its middle at {@code at}, turned by {@code turn}, the lowest first. */
-	Map<BlockPos, BlockState> at(BlockPos at, Rotation turn) {
+	public Map<BlockPos, BlockState> at(BlockPos at, Rotation turn) {
 		Map<BlockPos, BlockState> out = new LinkedHashMap<>();
 		this.blocks.entrySet().stream().sorted(java.util.Comparator.comparingInt(e -> e.getKey().getY()))
 			.forEach(e -> out.put(at.offset(e.getKey().rotate(turn)), e.getValue().rotate(turn)));
