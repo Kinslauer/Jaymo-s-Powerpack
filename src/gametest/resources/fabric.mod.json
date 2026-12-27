@@ -89,7 +89,8 @@
 			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
-			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests"
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",
