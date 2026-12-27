@@ -85,6 +85,7 @@ public final class SmokePower implements Power {
 		SmokeBomb.init();
 		SmokeJet.init();
 		SmokePyroclasm.init();
+		SmokeCinderwing.init();
 		SmokeCloudshaper.init();
 		SmokeBanish.init();
 		SmokeParticles.init();
@@ -116,6 +117,7 @@ public final class SmokePower implements Power {
 		SmokeSight.off(player);
 		SmokeSmog.forget(player);
 		SmokePyroclasm.forget(player);
+		SmokeCinderwing.lost(player);
 		SmokeCloudshaper.forget(player);
 		SmokeAshStorm.forget(player);
 		SmokeField.forget(player);
@@ -187,6 +189,7 @@ public final class SmokePower implements Power {
 		SmokeVapour.disarm(player);
 		SmokeBomb.forget(player);
 		SmokeDouble.forget(player);
+		SmokeCinderwing.lost(player);
 	}
 
 	@Override
@@ -204,6 +207,7 @@ public final class SmokePower implements Power {
 		SmokeSight.tick(player);
 		SmokeSmog.tick(player);
 		SmokePyroclasm.gathering(player);
+		SmokeCinderwing.tick(player);
 		SmokeCloudshaper.tick(player);
 		SmokeAshStorm.tick(player);
 		SmokeMoves.tick(player);
@@ -232,6 +236,16 @@ public final class SmokePower implements Power {
 			}
 			return;
 		}
+		// Sneak + C held is Cinderwing, for the few who have it; a tap of it is what it was
+		if (!SmokeCinderwing.key(player, down, () -> {
+			own(player, true);
+			own(player, false);
+		})) {
+			own(player, down);
+		}
+	}
+
+	private static void own(ServerPlayer player, boolean down) {
 		if (com.jaymospowers.core.Fate.isCorrupted(player) && !com.jaymospowers.core.Fate.isAscended(player)) {
 			SmokePyroclasm.key(player, down);
 		} else {
