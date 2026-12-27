@@ -1979,6 +1979,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Necropolis.register();
 		Presence.register();
 		AttributePractice.register();
+		Disciplines.register();
 		Sparks.register();
 		StartPerks.register();
 		FoeStudy.register();

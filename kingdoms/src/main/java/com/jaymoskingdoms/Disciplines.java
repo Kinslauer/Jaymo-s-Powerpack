@@ -234,10 +234,24 @@ public final class Disciplines {
 		return Skills.rank(player, IRON) > 0;
 	}
 
-	/** A block caught in discipline {@code d}: experience toward its next level, by how fast it trains. */
+	/** Blocks caught wait for the night's sleep ({@link Slept}): this many (at full speed) in a discipline a day at the most. */
+	private static final String WAITS = "discipline";
+	static final float CAUGHT_A_DAY = 24.0F;
+
+	static void register() {
+		Slept.kind(WAITS, CAUGHT_A_DAY, false, (player, due) -> grown(player, Integer.parseInt(due.getKey()), due.getValue()));
+	}
+
+	/** A block caught in discipline {@code d}: experience toward its next level, by how fast it trains, with the next night's sleep. */
 	public static void trained(ServerPlayer player, int d) {
 		float speed = speed(player, d);
-		if (speed <= 0.0F || d < 0 || d >= KINDS) {
+		if (speed > 0.0F && d >= 0 && d < KINDS && of(player).level(d) < MAX_LEVEL) {
+			Slept.bank(player, WAITS, String.valueOf(d), speed);
+		}
+	}
+
+	private static void grown(ServerPlayer player, int d, float caught) {
+		if (d < 0 || d >= KINDS) {
 			return;
 		}
 		Data data = of(player);
@@ -247,9 +261,9 @@ public final class Disciplines {
 		if (level >= MAX_LEVEL) {
 			return;
 		}
-		float next = xp.get(d) + speed;
+		float next = xp.get(d) + caught;
 		if (next >= XP_BASE + XP_STEP * level) {
-			next = 0.0F;
+			next = Math.min(next - XP_BASE - XP_STEP * level, XP_BASE + XP_STEP * (level + 1) - 1.0F);
 			levels.set(d, level + 1);
 			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskingdoms.discipline_level",
 				net.minecraft.network.chat.Component.translatable("discipline.jaymoskingdoms." + KEYS[d]), level + 1)
