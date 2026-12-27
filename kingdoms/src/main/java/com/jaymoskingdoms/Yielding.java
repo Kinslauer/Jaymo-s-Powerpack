@@ -310,7 +310,7 @@ public final class Yielding {
 			return;
 		}
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		mob.invulnerableTime = 0;
+		mob.setInvulnerableTime(0);
 		mob.hurtServer(level, level.damageSources().playerAttack(player), mob.getMaxHealth() * 20.0F);
 	}
 
