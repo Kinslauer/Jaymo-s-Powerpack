@@ -1886,3 +1886,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-26 chrono-tunnel-windows: PR #4268 was merged after PR #4259.
 - 2026-12-26 chrono-tunnel-windows: The tunnel was drawn outside the game for inspection.
 - 2026-12-26 chrono-tunnel-windows: Two new game tests were added to the PR checks.
+- 2026-12-26 cr-10-fists-powers: All fist powers, kicks, grips, and style menus are in PR #4258.
+- 2026-12-26 cr-10-fists-powers: The feature is not merged while waiting for Andy's approval.
