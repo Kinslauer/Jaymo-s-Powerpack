@@ -37,6 +37,8 @@ public final class DeadEatersTests {
 		player.setGameMode(GameType.SURVIVAL);
 		final Vec3 spot = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2)));
 		player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+		// (it's pitch dark shut in here, and folk need light to see by: NightLights)
+		player.setGlowingTag(true);
 		return player;
 	}
 
