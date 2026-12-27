@@ -30,7 +30,7 @@ public final class PowerFightTests {
 	private static final Vec3 HERE = new Vec3(4.5, 1.0, 2.5);
 
 	/** A real player with {@code power}, all of it unlocked, facing +z with {@code weapon}. */
-	private static ServerPlayer holder(GameTestHelper helper, String power, ItemStack weapon) {
+	public static ServerPlayer holder(GameTestHelper helper, String power, ItemStack weapon) {
 		ServerPlayer player = MonsterBlowTests.real(helper);
 		player.setAttached(Powers.POWER, JaymosPowers.id(power));
 		Mastery.setLevel(player, Mastery.ALL);
@@ -39,13 +39,13 @@ public final class PowerFightTests {
 		return player;
 	}
 
-	private static void gone(GameTestHelper helper, ServerPlayer player) {
+	public static void gone(GameTestHelper helper, ServerPlayer player) {
 		done(helper, player);
 		player.removeAttached(Powers.POWER);
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
 
-	private static void dash(GameTestHelper helper, ServerPlayer player, float yaw) {
+	public static void dash(GameTestHelper helper, ServerPlayer player, float yaw) {
 		Vec3 way = Vec3.directionFromRotation(0.0F, yaw);
 		check(helper, Dodge.start(player, (float) way.x, (float) way.z, false), "the step goes");
 		run(helper, 2, player);
@@ -125,7 +125,7 @@ public final class PowerFightTests {
 	}
 
 	/** {@code foe}'s stroke meets the guard {@code player} has had up for {@code ticks}. */
-	private static Swing meet(GameTestHelper helper, ServerPlayer player, ServerPlayer foe, int ticks) {
+	static Swing meet(GameTestHelper helper, ServerPlayer player, ServerPlayer foe, int ticks) {
 		ready(helper, foe, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
 		Guard.hold(player, true, GuardStance.MIDDLE);
 		run(helper, ticks, player, foe);
@@ -321,5 +321,67 @@ public final class PowerFightTests {
 		bag.discard();
 		gone(helper, player);
 		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- for the powers' own packages' tests
+
+	/** A body of {@code health} that stands still, {@code ahead} blocks before a {@link #holder}. */
+	public static Mob target(GameTestHelper helper, double ahead) {
+		return HandsTests.bag(helper, HERE.z + ahead);
+	}
+
+	/** The block floor they stand on. */
+	public static void ground(GameTestHelper helper) {
+		floor(helper);
+	}
+
+	/** {@code ticks} go by for {@code bodies}. */
+	public static void pass(GameTestHelper helper, int ticks, net.minecraft.world.entity.LivingEntity... bodies) {
+		run(helper, ticks, bodies);
+	}
+
+	/** {@code player} attacks; the index of the stroke it began, or -1. */
+	public static int press(ServerPlayer player) {
+		Feathers.fill(player);
+		if (Swing.of(player) == null || !Swing.busy(player)) {
+			Swing.press(player);
+		}
+		return Swing.of(player) == null ? -1 : Swing.of(player).move.index();
+	}
+
+	/** Up to {@code strokes} strokes of {@code player}'s string at {@code foe}, which is held where it stands: their indexes. */
+	public static java.util.List<Integer> string(GameTestHelper helper, ServerPlayer player, Mob foe, int strokes) {
+		java.util.List<Integer> thrown = new java.util.ArrayList<>();
+		Vec3 at = foe.position();
+		Swing.press(player);
+		Swing swing = Swing.of(player);
+		while (thrown.size() < strokes && swing.state == Swing.State.ATTACK) {
+			thrown.add(swing.move.index());
+			int beat = swing.beat;
+			for (int t = 0; t < 40 && swing.beat == beat && swing.state != Swing.State.IDLE; t++) {
+				run(helper, 1, player, foe);
+				foe.setPos(at);
+				foe.damageCooldownTime = 0;
+				if (!swing.queued && swing.beat == beat && thrown.size() < strokes) {
+					Swing.press(player);
+				}
+			}
+		}
+		return thrown;
+	}
+
+	/** A sword's cut by a foe met by {@code player}'s guard, up {@code ticks} by then; whether the guard took it. */
+	public static boolean meets(GameTestHelper helper, ServerPlayer player, ServerPlayer foe, int ticks) {
+		ready(helper, foe, new Vec3(4.5, 1.0, 4.1), 180.0F, stack(Style.SWORD));
+		Guard.hold(player, true, GuardStance.MIDDLE);
+		run(helper, ticks, player, foe);
+		Guard guard = Guard.up(player);
+		Swing.press(foe);
+		return guard != null && guard.take(Swing.of(foe), guard.lines()[0][0]);
+	}
+
+	/** Someone else to fight, not in the world's lists. */
+	public static ServerPlayer rival(GameTestHelper helper) {
+		return GuardTests.someone(helper);
 	}
 }
