@@ -262,6 +262,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.armory.Toolbelt.init();
 		com.jaymospowers.armory.GunBlast.init();
 		// (0.21.53) realistic fishing: a bite hooks a live fish and the player reels it in tug-of-war style
+		com.jaymospowers.breeding.Breeding.init();
 		com.jaymospowers.fishing.FishingReal.init();
 		com.jaymospowers.fishing.FishRun.init(); // (Track A) the rod's drag and fish runs
 		com.jaymospowers.tinkering.Tinkering.init();
@@ -449,6 +450,7 @@ public class JaymosPowers implements ModInitializer {
 	 */
 	private static void registerAttachments() {
 		String[] holders = {
+			"breeding.Breeding",
 			"boxing.Wrists", "fight.FightMode", "fight.GrabPick", "fight.Seize", "fight.Dodge", "fight.AirFight", "core.FreefallDive", "mortal.gravitas.GravitasKit", "mortal.gravitas.ChargedPunch", "mortal.gravitas.Pursuit", "mortal.gravitas.Hands", "mortal.gravitas.NeckGrab", "core.wounds.LastHold", "core.wounds.BrittleArrows", "mutation.ConjoinedTwins", "mutation.TwoHeads", "fishing.LureDepth", "fishing.SalmonRun", "fishing.life.FedSpots", "water.SeaTides",
 			"implant.ImplantMoves", "core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn", "core.LastAnswer", "core.GodTier",
 			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "core.wet.Charred", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.Rested", "core.TestUnlocks", "core.Meditate", "core.within.Within", "fight.Strings", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Straps", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.ToughBones", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "armory.Twinblade", "armory.TwinBatons",

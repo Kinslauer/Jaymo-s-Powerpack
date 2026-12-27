@@ -1,0 +1,8 @@
+{
+  "entity": "minecraft:cod",
+  "food": ["minecraft:seagrass", "minecraft:kelp", "#jaymospowers:fish_food/worm"],
+  "in_water": true,
+  "traits": [
+    {"handler": "jaymospowers:scale_baby"}
+  ]
+}
