@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -66,6 +67,9 @@ import org.jspecify.annotations.Nullable;
  * <p>Knock on a shut one ({@link Knocking}) and a keeper who likes you ({@link Knocking#LIKE_HEARTS} hearts) gets up, comes
  * over and opens it for you a while ({@link #LATE_FOR}), {@link #LATE_DEARER} dearer; anyone else is told when it opens.
  *
+ * <p>The old workplaces (smithy, mason, butcher and the rest) get a front of their own cut into them and are opened and shut
+ * the same way by whoever works there, who then goes about their trade as before ({@link Workfronts}).
+ *
  * <p>It shuts early for a raid, a storm or a festival, or when its keeper is hurt. A dead keeper's shop is shut up, and
  * somebody else takes it over after {@link #MOURNED} days. A shop opens or shuts only what the town built: any part of the
  * front a player put there is left as it is.
@@ -101,6 +105,22 @@ public final class Storefronts {
 
 	/** Where everything of a shop's front is: {@code out} is where its keeper stands to work the front, {@code in} behind the counter. */
 	record Front(BlockPos door, List<BlockPos> shutters, List<BlockPos> counter, BlockPos board, BlockPos lantern, BlockPos out, BlockPos in, Direction way) {
+		static final Codec<Front> CODEC = RecordCodecBuilder.create(i -> i.group(
+			BlockPos.CODEC.fieldOf("door").forGetter(Front::door), BlockPos.CODEC.listOf().fieldOf("shutters").forGetter(Front::shutters),
+			BlockPos.CODEC.listOf().fieldOf("counter").forGetter(Front::counter), BlockPos.CODEC.fieldOf("board").forGetter(Front::board),
+			BlockPos.CODEC.fieldOf("lantern").forGetter(Front::lantern), BlockPos.CODEC.fieldOf("out").forGetter(Front::out),
+			BlockPos.CODEC.fieldOf("in").forGetter(Front::in), Direction.CODEC.fieldOf("way").forGetter(Front::way)).apply(i, Front::new));
+	}
+
+	/** A shop's name on its board, its hours by the clock, and which of the storefronts it is (null: an old workplace, {@link Workfronts}). */
+	record Terms(String id, int opens, int shuts, @Nullable StoreKind store) {
+		static Terms of(StoreKind k) {
+			return new Terms(k.id, k.opens, k.shuts, k);
+		}
+
+		boolean hours(long time) {
+			return time >= StoreKind.tick(this.opens) && time < StoreKind.tick(this.shuts);
+		}
 	}
 
 	/** What a keeper is doing about the front. */
@@ -110,6 +130,7 @@ public final class Storefronts {
 
 	private static final class Shop {
 		final Front front;
+		final Terms terms;
 		Doing doing = Doing.NOTHING;
 		int step;
 		long since, rest, warned;
@@ -120,8 +141,9 @@ public final class Storefronts {
 		final List<Display.ItemDisplay> goods = new ArrayList<>();
 		List<ItemStack> out = List.of();
 
-		Shop(Front front) {
+		Shop(Front front, Terms terms) {
 			this.front = front;
+			this.terms = terms;
 		}
 	}
 
@@ -148,6 +170,7 @@ public final class Storefronts {
 
 	static void register() {
 		StoreStock.register();
+		Workfronts.register();
 		ServerTickEvents.END_SERVER_TICK.register(Storefronts::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Villager v && v.level() instanceof ServerLevel level) {
@@ -164,6 +187,7 @@ public final class Storefronts {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SHOPS.clear();
 			BUSY.clear();
+			Workfronts.clear();
 		});
 	}
 
@@ -231,14 +255,24 @@ public final class Storefronts {
 			List<Villager> keepers = null;
 			for (Works.Built b : Works.of(server, f.id()).built()) {
 				StoreKind kind = StoreKind.of(b.entry());
-				if (kind == null || b.ruined() != 0L || !level.isPositionEntityTicking(b.min()) || !level.isPositionEntityTicking(b.max())) {
+				if (kind == null && !Workfronts.is(b.entry()) || b.ruined() != 0L || !level.isPositionEntityTicking(b.min()) || !level.isPositionEntityTicking(b.max())) {
+					continue;
+				}
+				if (kind == null) {
+					// (an old workplace, with the front its town's builders gave it)
+					Front at = Workfronts.front(level, f, b);
+					if (at == null) {
+						continue;
+					}
+					Shop shop = SHOPS.computeIfAbsent(b.min(), x -> new Shop(at, Workfronts.terms(b.entry())));
+					step(level, f, shop, Workfronts.keeper(level, b, shop.keeper));
 					continue;
 				}
 				if (keepers == null) {
 					keepers = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE), v -> v.isAlive() && !Visitors.is(v) && kind(v) != null);
 				}
-				Shop shop = SHOPS.computeIfAbsent(b.min(), at -> new Shop(front(b)));
-				step(level, f, kind, shop, keeper(level, kind, shop, keepers));
+				Shop shop = SHOPS.computeIfAbsent(b.min(), at -> new Shop(front(b), Terms.of(kind)));
+				step(level, f, shop, keeper(level, kind, shop, keepers));
 			}
 		}
 	}
@@ -260,7 +294,11 @@ public final class Storefronts {
 		return Economy.underAttack(level.getServer(), f) || TownAlert.on(level, f.id()) ? "raid" : level.isThundering() ? "storm" : Festivals.keeping(level, f) ? "festival" : null;
 	}
 
-	private static void step(ServerLevel level, Faction f, StoreKind kind, Shop shop, @Nullable Villager v) {
+	private static void step(ServerLevel level, Faction f, Shop shop, @Nullable Villager v) {
+		Terms kind = shop.terms;
+		if (kind.store() == null) {
+			shop.keeper = v == null ? null : v.getUUID();
+		}
 		long now = level.getGameTime();
 		boolean open = open(level, shop.front);
 		if (!shop.dressed) {
@@ -276,7 +314,7 @@ public final class Storefronts {
 			}
 			shop.late = 0L;
 			if (open && (v == null || !kind.hours(Royals.timeOfDay(level)))) {
-				shutUp(level, f, kind, shop);
+				shutUp(level, f, shop);
 			} else if (!open) {
 				lock(level, f, shop.front);
 			}
@@ -303,7 +341,7 @@ public final class Storefronts {
 					say(level, v, early == null ? "closing" : early);
 				}
 				if (now - shop.warned > SHUT_FOR) {
-					shutUp(level, f, kind, shop);
+					shutUp(level, f, shop);
 				} else if (!v.isTrading() && fit(v) && (early != null || now - shop.warned > LEAVING || !customers(level, shop.front))) {
 					begin(shop, v, Doing.SHUTTING, now);
 				}
@@ -314,7 +352,7 @@ public final class Storefronts {
 				lock(level, f, shop.front);
 				return;
 			}
-			keep(level, f, kind, shop, v);
+			keep(level, f, shop, v);
 			return;
 		}
 		if (!fit(v)) {
@@ -325,9 +363,9 @@ public final class Storefronts {
 			return;
 		}
 		if (shop.doing == Doing.OPENING) {
-			opening(level, f, kind, shop, v, now);
+			opening(level, f, shop, v, now);
 		} else {
-			shutting(level, f, kind, shop, v, now);
+			shutting(level, f, shop, v, now);
 		}
 	}
 
@@ -367,7 +405,8 @@ public final class Storefronts {
 		return dx * dx + dz * dz <= AT * AT && Math.abs(v.getY() - to.getY()) < 1.6;
 	}
 
-	private static void opening(ServerLevel level, Faction f, StoreKind kind, Shop shop, Villager v, long now) {
+	private static void opening(ServerLevel level, Faction f, Shop shop, Villager v, long now) {
+		Terms kind = shop.terms;
 		Front at = shop.front;
 		int folds = at.shutters().size();
 		if (shop.step <= folds + 2) {
@@ -394,7 +433,9 @@ public final class Storefronts {
 		if (!walk(shop, v, at.in(), now)) {
 			return;
 		}
-		StoreStock.fill(level, f, kind, v);
+		if (kind.store() != null) {
+			StoreStock.fill(level, f, kind.store(), v);
+		}
 		setOut(level, shop, v);
 		use(level, v, at.counter().getFirst(), SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F);
 		if (shop.late != 0L) {
@@ -407,7 +448,8 @@ public final class Storefronts {
 		shop.askedToLeave = false;
 	}
 
-	private static void shutting(ServerLevel level, Faction f, StoreKind kind, Shop shop, Villager v, long now) {
+	private static void shutting(ServerLevel level, Faction f, Shop shop, Villager v, long now) {
+		Terms kind = shop.terms;
 		Front at = shop.front;
 		int folds = at.shutters().size();
 		if (shop.step == 0) {
@@ -438,12 +480,20 @@ public final class Storefronts {
 	}
 
 	/** While it's open: behind the counter, with what's for sale out on it. */
-	private static void keep(ServerLevel level, Faction f, StoreKind kind, Shop shop, Villager v) {
+	private static void keep(ServerLevel level, Faction f, Shop shop, Villager v) {
+		if (shop.terms.store() == null) {
+			// (at their own work: only what's out on the counter is seen to)
+			if (shop.late == 0L) {
+				BUSY.remove(v.getUUID());
+			}
+			setOut(level, shop, v);
+			return;
+		}
 		if (!fit(v)) {
 			return;
 		}
 		BUSY.put(v.getUUID(), shop);
-		StoreStock.fill(level, f, kind, v);
+		StoreStock.fill(level, f, shop.terms.store(), v);
 		setOut(level, shop, v);
 		if (!there(v, shop.front.in())) {
 			Courses.keep(v, shop.front.in(), WALK, 0);
@@ -453,14 +503,14 @@ public final class Storefronts {
 	}
 
 	/** Shut without its keeper (dead, away or asleep): whoever's passing sees to it. */
-	private static void shutUp(ServerLevel level, Faction f, StoreKind kind, Shop shop) {
+	private static void shutUp(ServerLevel level, Faction f, Shop shop) {
 		takeIn(shop);
-		set(level, f, kind, shop.front, false);
+		set(level, f, shop.terms, shop.front, false);
 		shop.doing = Doing.NOTHING;
 	}
 
 	/** The whole of the front opened or shut at once. */
-	static void set(ServerLevel level, Faction f, StoreKind kind, Front at, boolean open) {
+	static void set(ServerLevel level, Faction f, Terms kind, Front at, boolean open) {
 		if (open) {
 			unlock(level, f, at);
 		}
@@ -529,11 +579,11 @@ public final class Storefronts {
 	}
 
 	/** Whose shop, open or shut, and its hours. */
-	private static void board(ServerLevel level, Front at, StoreKind kind, boolean open) {
+	private static void board(ServerLevel level, Front at, Terms kind, boolean open) {
 		if (!(level.getBlockEntity(at.board()) instanceof SignBlockEntity sign) || Placed.any(level, at.board())) {
 			return;
 		}
-		List<Component> rows = List.of(Component.translatable("storefront.jaymoskingdoms.board." + kind.id), Component.translatable("storefront.jaymoskingdoms.board." + (open ? "open" : "shut")),
+		List<Component> rows = List.of(Component.translatable("storefront.jaymoskingdoms.board." + kind.id()), Component.translatable("storefront.jaymoskingdoms.board." + (open ? "open" : "shut")),
 			hoursText(kind), Component.empty());
 		sign.setText(new SignText(rows, rows, open ? DyeColor.BLACK : DyeColor.BROWN, false), SignTextSlot.FRONT);
 		sign.setWaxed(true);
@@ -542,8 +592,8 @@ public final class Storefronts {
 	}
 
 	/** "7 AM to 5 PM". */
-	static Component hoursText(StoreKind kind) {
-		return Component.translatable("storefront.jaymoskingdoms.hours", clock(kind.opens), clock(kind.shuts));
+	static Component hoursText(Terms kind) {
+		return Component.translatable("storefront.jaymoskingdoms.hours", clock(kind.opens()), clock(kind.shuts()));
 	}
 
 	private static Component clock(int hour) {
@@ -602,6 +652,22 @@ public final class Storefronts {
 
 	// ---- a knock after hours ------------------------------------------------------------------------------------------
 
+	/** {@code door} is a shop's that its keeper locks and unlocks ({@link NightLocks} leaves it alone). */
+	static boolean keeps(BlockPos door) {
+		return SHOPS.values().stream().anyMatch(s -> s.front.door().equals(door));
+	}
+
+	/** (the front of the building at {@code corner} is gone: it was rebuilt) */
+	static void forget(BlockPos corner) {
+		Shop shop = SHOPS.remove(corner);
+		if (shop != null) {
+			takeIn(shop);
+			if (shop.keeper != null) {
+				BUSY.remove(shop.keeper);
+			}
+		}
+	}
+
 	/** {@code pos} is a storefront's shutter. */
 	static boolean shutters(BlockPos pos) {
 		return SHOPS.values().stream().anyMatch(s -> s.front.shutters().contains(pos));
@@ -627,9 +693,9 @@ public final class Storefronts {
 				|| !v.blockPosition().closerThan(door, LATE_FROM)) {
 				return false;
 			}
-			StoreKind kind = kind(v);
+			Terms kind = shop.terms;
 			Faction f = Quests.settlement(level, v);
-			if (kind == null || f == null) {
+			if (f == null) {
 				return false;
 			}
 			if (open(level, shop.front)) {
@@ -652,7 +718,7 @@ public final class Storefronts {
 			} else if (early != null) {
 				call(player, Component.translatable("storefront.jaymoskingdoms.knock." + early));
 			} else {
-				call(player, Component.translatable("storefront.jaymoskingdoms.knock.away." + level.getRandom().nextInt(LINES), clock(kind.opens)));
+				call(player, Component.translatable("storefront.jaymoskingdoms.knock.away." + level.getRandom().nextInt(LINES), clock(kind.opens())));
 			}
 			return true;
 		}
