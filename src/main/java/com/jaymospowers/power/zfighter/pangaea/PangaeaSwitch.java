@@ -101,6 +101,8 @@ public final class PangaeaSwitch {
 	/** The lands join, {@code worlds} with the Overworld; {@code seen}: everyone is thrown out into deep space, and watches. */
 	static void join(MinecraftServer server, List<World> worlds, boolean seen) {
 		PangaeaSwitch next = new PangaeaSwitch(false, seen, List.copyOf(worlds));
+		// (what's lived in is read off the disk, so land somebody has only just left has to be down on it first)
+		server.saveEverything(true, true, true);
 		next.finding = PangaeaLived.find(server);
 		going = next;
 	}
