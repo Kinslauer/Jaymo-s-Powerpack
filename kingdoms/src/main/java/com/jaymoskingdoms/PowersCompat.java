@@ -9468,7 +9468,8 @@ public final class PowersCompat {
 
 	/** Powers' {@code ArmourGrime.washAll(LivingEntity, int)} and {@code SeveredPart} with its {@code litter()}, {@code edible()}, and {@code bite()}. */
 	private static java.lang.invoke.@Nullable MethodHandle washAllOf, litterOf, ediblePartOf, bitePartOf;
-	private static @Nullable Class<?> severedPart;
+	private static @Nullable Class<?> severedPart, wildFish;
+	private static java.lang.invoke.@Nullable MethodHandle isPupOf;
 	private static boolean lookedForSexton;
 
 	private static void lookForSexton() {
@@ -9495,6 +9496,13 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' severed parts (older Powers?)", e);
 			severedPart = null;
+		}
+		try {
+			wildFish = Class.forName("com.jaymospowers.fishing.WildFish");
+			isPupOf = lookup.findVirtual(wildFish, "isPup", java.lang.invoke.MethodType.methodType(boolean.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' shark pups (older Powers?)", e);
+			wildFish = null;
 		}
 	}
 
@@ -9524,6 +9532,19 @@ public final class PowersCompat {
 		}
 		try {
 			return (boolean)litterOf.invoke(entity);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code entity} is a shark pup (Powers' {@code WildFish.isPup}): too small to bite. */
+	public static boolean isSharkPup(net.minecraft.world.entity.Entity entity) {
+		lookForSexton();
+		if (wildFish == null || isPupOf == null || !wildFish.isInstance(entity)) {
+			return false;
+		}
+		try {
+			return (boolean)isPupOf.invoke(entity);
 		} catch (Throwable e) {
 			return false;
 		}
