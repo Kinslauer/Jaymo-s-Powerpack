@@ -97,7 +97,7 @@ import org.jspecify.annotations.Nullable;
  * answers in a numbered list low in the middle ({@link TalkList}, l2).
  *
  * <p>Andy's picks (2026-12-25, after "the talk and hails screen are too large and distracting ... how does crimson desert do
- * it?"): their words are subtitles low in the middle (t1, t3: the speaker's name in colour, then their words, two rows at a
+ * it?"): their words are subtitles low on the left (t1, t3; the middle until 2026-12-27: the speaker's name in colour, then their words, three rows at a
  * time on a soft dark backing, no frame, {@link TypedLine#drawSubtitle}), long speeches still split into paragraphs with Cut
  * in and Leave; the answers a short list on the right ({@link TalkList}); the letterbox bars half as tall (t4); the camera's
  * cuts as they were (t5). And ("the screens also drop early due to mistaken left click inputs, please prevent that so
@@ -119,7 +119,9 @@ public final class DialogueCinematic {
 	 * (Andy's picks t1 and t3) The subtitle: its widest wrap (GUI pixels, before the Talk size), how far its foot is over the
 	 * bottom bar, and how many rows show at once.
 	 */
-	static final int SUB_WIDTH = 400, SUB_GAP = 6, SUB_ROWS = 2;
+	static final int SUB_WIDTH = 400, SUB_GAP = 6, SUB_ROWS = 3;
+	/** How far in from the left the subtitle stands (its backing fades out over the space before it). */
+	static final int SUB_LEFT = 18;
 	/**
 	 * (Andy 2026-12-25: mistaken clicks) Cut in or Leave is picked only once the pointer has rested on it this long, and not
 	 * this soon after the little wheel comes up (ms); a hail's moment on camera can be clicked away only once their answer
@@ -187,7 +189,9 @@ public final class DialogueCinematic {
 
 	/** The subtitle's wrap on a screen {@code guiWidth} wide at {@code scale} (the Talk size). */
 	static int subWrap(int guiWidth, float scale) {
-		return Math.max(TOP_NARROWEST, Math.min(SUB_WIDTH, Math.round((guiWidth - 40) / scale)));
+		// (on the left, the answers on the right: the room the list leaves)
+		return Math.max(TOP_NARROWEST, Math.min(SUB_WIDTH,
+			Math.round((guiWidth - SUB_LEFT - TalkList.EDGE) / scale) - TalkList.WIDE - TypedLine.SUB_PAD_X * 2 - TypedLine.SUB_SOFT - TalkList.GAP));
 	}
 	/** How far up from the bottom the action bar's line is drawn (vanilla's), and the room kept between it and the box (GUI pixels). */
 	static final int OVERLAY_Y = 68, OVERLAY_GAP = 3;
@@ -722,6 +726,11 @@ public final class DialogueCinematic {
 		return running && villager == entityId;
 	}
 
+	/** Whether a talk's words are on screen: the talk camera is running, and not only for a hail (whose words stay in their bubble). */
+	static boolean subtitled() {
+		return running && !hailCut;
+	}
+
 	/** Whether the talk camera is running. */
 	public static boolean on() {
 		return running;
@@ -792,7 +801,7 @@ public final class DialogueCinematic {
 		Entity them = own || minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		// (their murmur under their words, and their head with them: Andy's picks d1, d3)
 		LINE.voice(them);
-		// (Andy's picks t1, t3) a subtitle: the speaker's name in colour, then the words, two rows at a time
+		// (Andy's picks t1, t3) a subtitle: the speaker's name in colour, then the words, three rows at a time
 		Entity speaking = own ? minecraft.player : them;
 		Component lead = speaking == null ? null : Component.empty().withColor(NAME_COLOR & 0xFFFFFF).append(IntroNames.hide(speaking.getDisplayName())).append(": ");
 		LINE.set(text, minecraft.font, subWrap(minecraft.getWindow().getGuiScaledWidth(), TalkSettings.scale()), lead, SUB_ROWS);
@@ -1515,15 +1524,15 @@ public final class DialogueCinematic {
 
 
 	/**
-	 * The speaker's name and words, typed out, as a subtitle low in the middle, {@link #SUB_GAP} over the bottom bar, the
-	 * prompt in the bar (Andy's picks t1 and t3, 2026-12-25; from 2026-12-17 it was a box at the top, before that low on the
+	 * The speaker's name and words, typed out, as a subtitle low on the left, {@link #SUB_GAP} over the bottom bar, the
+	 * prompt in the bar (Andy's pick, 2026-12-27; low in the middle from 2026-12-25; from 2026-12-17 it was a box at the top, before that low on the
 	 * left).
 	 */
 	private static void box(GuiGraphicsExtractor graphics, float partial, int bar) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int height = graphics.guiHeight();
 		int foot = height - bar - SUB_GAP;
-		subTop = LINE.drawSubtitle(graphics, minecraft.font, partial, graphics.guiWidth() / 2, foot, TalkSettings.scale(),
+		subTop = LINE.drawSubtitle(graphics, minecraft.font, partial, SUB_LEFT, foot, TalkSettings.scale(),
 			bar >= minecraft.font.lineHeight ? height - bar / 2 : Integer.MIN_VALUE);
 	}
 }
