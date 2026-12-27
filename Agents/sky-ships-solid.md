@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: building
 task: 
 branch: claude/sky-ships-solid
 with: 
@@ -18,13 +18,13 @@ owns:
 **Task:** Andy: a picks page for which ships fly; decks solid in mid air; "Ask something else" not spoken; work question goes by place, plus "what are you doing here".
 
 ## Notes
-- Picks page: https://claude.ai/artifact/LFMZfWvvTWCdSSu4ctDq7A (private to Andy). Picks are in its database, one document per ship: `picks/<ship>` with `choice` (fly, sail, moor) and `note`. Blank = as it is now.
-- No ship's flying has been changed yet: waits on the picks.
-- Worktree `C:/Users/toopo/wt/sky-ships`, not committed.
+- Page 1 (sky ships): https://claude.ai/artifact/LFMZfWvvTWCdSSu4ctDq7A . Page 2 (space ships): https://claude.ai/artifact/6DpegApZXxNkrU69XFg5d1 . Both private to Andy.
+- Worktree `C:/Users/toopo/wt/sky-ships`, not committed: Andy hasn't said yet whether he wants a pull request.
+- Village ships are flown from Integrated Villages' own templates (`VillageShips`); Kingdoms' gametests now load that mod.
+- Other people's craft in the sky are `PodEntity` with a `PodLook`; the two new models come from `tools/gen_ships.py`.
 
 ## Done
-Deck, talk and place work built; all 290 Kingdoms gametests pass. Not played.
-- 2026-12-27 15:51 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+Solid decks, talk by place, all sky ship picks, all space ship picks. Not played.
 
 ## Andy's picks
 
