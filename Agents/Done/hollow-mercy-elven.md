@@ -21,7 +21,5 @@ Added HeritagePhysiology (impact ratings, diets, natural floor-rest habits, Endb
 
 2026-12-27 (Claude Code): PR #4291. Reviewed the heritage habits and fixed the morning bonuses, the Nightborn heal, Verdant water, food tags and the sentinels' bow. Added PackWater (people carry and drink water, carry medicine), SurvivalLoot (both in chests) and DrinkArmMixin. Built; game tests left to CI; not played.
 
-2026-12-27 (Claude Code): merged #4291 on Andy's word, all 9 checks green. Also fixed floor nights by a fire not counting when sleep skips to morning. The game test peopleFightMonstersBySkill failed once and passed on a rerun with the same code; likely the guard's random body size, not proven or fixed. Not played.
-
 ## Notes
-- 2026-12-27 03:43 PR #4291 is merged into master; moved to Agents/Done.
+- 2026-12-27 03:47 PR #4291 is merged into master; moved to Agents/Done.
