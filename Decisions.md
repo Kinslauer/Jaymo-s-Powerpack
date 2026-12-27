@@ -1570,3 +1570,7 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 2026-12-27 Mebahel welcomed adapting quest logic for Hollows and Vile Souls and requested changelog links. Andy shared the Discord reply. Original code and stories in f7dc4842ef.
 
 2026-12-27 Andy asked to adapt all of Mebahel's quests, beginning with the six recruitment stories, and rename every character. Mebahel confirmed decompilation on Discord. Credit and project links belong in the changelog.
+
+2026-12-27 Andy: downed marksmen and ranged guards ready their rifle, bow or crossbow and still fire, after 3 to 8 s spent aiming. In PR #4290.
+
+2026-12-27 Andy: all the medieval firearms fire real projectiles like Balkon's musket; the blunderbuss still shoots a scatter; shots must be seen embedded in, or ripping through, character models. Next PR after #4290.
