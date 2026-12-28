@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.pangaea;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.Spot;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,19 @@ public final class PangaeaRules {
 		Spot spot = spot(entity);
 		PangaeaSource source = spot == null || spot.world() == World.FELL ? null : land.source(spot.world());
 		return source == null ? null : new Piece(source.realm, Math.min(1.0, Math.min(spot.seam(), spot.shore()) / EASE));
+	}
+
+	/** The Far Shore's world whose piece {@code entity} is on, or null: its beasts came down with it ({@code farshore.life.ShoreLife}). */
+	public static @Nullable ShoreWorld shore(Entity entity) {
+		Spot spot = spot(entity);
+		return spot == null ? null : spot.world().shore();
+	}
+
+	/** Whether (x, z) of {@code level} is well in on a piece of {@code world}. */
+	public static boolean shore(Level level, int x, int z, ShoreWorld world) {
+		PangaeaLand land = Pangaea.land(level);
+		Spot spot = land == null ? null : land.spot(x, z);
+		return spot != null && spot.world().shore() == world && spot.seam() > EASE && spot.shore() > EASE;
 	}
 
 	/** What lies under {@code entity} on the joined land; null off it, at sea, and on ground that was kept. */

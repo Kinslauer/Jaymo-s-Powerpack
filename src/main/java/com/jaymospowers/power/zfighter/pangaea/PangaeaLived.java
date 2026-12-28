@@ -100,7 +100,7 @@ final class PangaeaLived {
 	}
 
 	/** Every chunk that's on the disk, from the tables at the head of the region files. */
-	private static LongArrayList onDisk(Path folder) {
+	static LongArrayList onDisk(Path folder) {
 		LongArrayList out = new LongArrayList();
 		if (!Files.isDirectory(folder)) {
 			return out;

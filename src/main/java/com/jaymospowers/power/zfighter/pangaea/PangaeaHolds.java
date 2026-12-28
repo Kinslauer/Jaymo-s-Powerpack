@@ -313,7 +313,7 @@ public final class PangaeaHolds {
 	/** The piece {@code player} is on has its hold found, if they're near its heart and it's all there to be stood on. */
 	private static void founds(ServerLevel level, PangaeaPlan plan, ServerPlayer player) {
 		PangaeaPlan.Spot spot = plan.at(player.getBlockX(), player.getBlockZ());
-		if (!spot.land() || spot.world() == World.OVERWORLD || PangaeaKept.own(spot) || of(level, spot.cellX() + "," + spot.cellZ()) != null) {
+		if (!spot.land() || !spot.world().peopled() || PangaeaKept.own(spot) || of(level, spot.cellX() + "," + spot.cellZ()) != null) {
 			return;
 		}
 		double[] heart = plan.heart(spot.cellX(), spot.cellZ());
@@ -572,7 +572,7 @@ public final class PangaeaHolds {
 		for (Map.Entry<Long, World> piece : plan.pieces().entrySet()) {
 			int cellX = (int) (piece.getKey() >> 32), cellZ = (int) (long) piece.getKey();
 			World world = piece.getValue();
-			if (world == World.OVERWORLD || world == target.world()) {
+			if (!world.peopled() || world == target.world()) {
 				continue;
 			}
 			double[] heart = plan.heart(cellX, cellZ);

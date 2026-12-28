@@ -36,10 +36,10 @@ public final class PangaeaView extends ChunkGenerator {
 		this.land = land;
 	}
 
-	/** Which joining the Overworld is the land of now (0: none, the old land). A map made for one doesn't fit another. */
+	/** Which joining the Overworld is the land of now and what has come down on it since (0: none, the old land). A map made for one doesn't fit another. */
 	public static int round() {
 		PangaeaJoined joined = PangaeaJoined.now();
-		return joined == null ? 0 : joined.round();
+		return joined == null ? 0 : joined.round() * 100 + joined.landed().size();
 	}
 
 	/** The Overworld's ground as it is now: {@code own}, or the joined land's if the lands have joined. */

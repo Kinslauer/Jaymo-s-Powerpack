@@ -1,10 +1,14 @@
 package com.jaymospowers.power.zfighter.pangaea;
 
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Where everything lies on the joined land: one continent in one sea, broken into pieces about {@link #CELL} blocks across,
@@ -25,7 +29,21 @@ public final class PangaeaPlan {
 
 	/** The worlds a piece can be of. */
 	public enum World {
-		OVERWORLD, NETHER, AETHER, FELL, MOON, RUSTFALL, GLACIA, CINDER, VERDANT, SOLMERE, WROTH
+		OVERWORLD, NETHER, AETHER, FELL, MOON, RUSTFALL, GLACIA, CINDER, VERDANT, SOLMERE, WROTH, HALFDAY, FATHOM, TWAIN, CULLET, LONGBONE, WORKS;
+
+		/** The Far Shore's world this is, or null for one of our own. */
+		public @Nullable ShoreWorld shore() {
+			return this.ordinal() < HALFDAY.ordinal() ? null : ShoreWorld.valueOf(this.name());
+		}
+
+		/** Whether a piece of it has people on it, and a lord: nobody lived on the Far Shore's but beasts, and they came along. */
+		public boolean peopled() {
+			return this != OVERWORLD && this.shore() == null;
+		}
+	}
+
+	/** A world that came down after the lands had joined, and which piece it took. */
+	public record Landed(World world, int cellX, int cellZ) {
 	}
 
 	/**
@@ -42,11 +60,55 @@ public final class PangaeaPlan {
 	private final int middleX, middleZ;
 	private final Map<Long, World> pieces;
 
+	/** Of the pieces that came later, those that came down in the sea and made land of their own there. */
+	private final Set<Long> risen = new HashSet<>();
+
 	public PangaeaPlan(long seed, int middleX, int middleZ, List<World> joined) {
+		this(seed, middleX, middleZ, joined, List.of());
+	}
+
+	public PangaeaPlan(long seed, int middleX, int middleZ, List<World> joined, List<Landed> landed) {
 		this.seed = seed * 31L + 7L;
 		this.middleX = middleX;
 		this.middleZ = middleZ;
-		this.pieces = this.deal(joined);
+		Map<Long, World> dealt = this.deal(joined);
+		if (!landed.isEmpty()) {
+			dealt = new HashMap<>(dealt);
+			for (Landed one : landed) {
+				double[] heart = this.heart(one.cellX, one.cellZ);
+				if (this.shore((int) heart[0], (int) heart[1]) < INLAND) {
+					this.risen.add(key(one.cellX, one.cellZ));
+				}
+				dealt.put(key(one.cellX, one.cellZ), one.world);
+			}
+			dealt = Map.copyOf(dealt);
+		}
+		this.pieces = dealt;
+	}
+
+	/** A piece whose heart is this far in from the sea is on the land already; one that isn't makes its own, this far in from its edge (blocks). */
+	static final double INLAND = 120.0;
+	private static final double RIM = 46.0;
+
+	/** The pieces a world could come down on: the Overworld's own, well inland; and, for when there's none of those left, those in the sea off the coast, nearest first. */
+	List<int[]> wild() {
+		List<int[]> land = new ArrayList<>(), sea = new ArrayList<>();
+		int most = REACH / CELL + 4;
+		for (int i = -most; i <= most; i++) {
+			for (int j = -most; j <= most; j++) {
+				double[] at = this.heart(i, j);
+				double shore = this.shore((int) at[0], (int) at[1]);
+				World world = this.pieces.get(key(i, j));
+				if (world == World.OVERWORLD && shore > INLAND * 2.0) {
+					land.add(new int[] {i, j});
+				} else if (world == null && shore < -CELL * 0.5) {
+					sea.add(new int[] {i, j});
+				}
+			}
+		}
+		sea.sort(Comparator.comparingDouble(c -> -this.shore((int) this.heart(c[0], c[1])[0], (int) this.heart(c[0], c[1])[1])));
+		land.addAll(sea);
+		return land;
 	}
 
 	/** Every piece with land in it, and whose it is. */
@@ -105,7 +167,8 @@ public final class PangaeaPlan {
 		// the way to the line halfway between the two nearest middles
 		double apart = Math.sqrt((ox - hx) * (ox - hx) + (oz - hz) * (oz - hz));
 		double seam = apart < 1.0 ? 0.0 : (next - near) / (2.0 * apart);
-		return new Spot(this.pieces.getOrDefault(key(nx, nz), World.OVERWORLD), nx, nz, seam, this.shore(x, z));
+		return new Spot(this.pieces.getOrDefault(key(nx, nz), World.OVERWORLD), nx, nz, seam,
+			this.risen.contains(key(nx, nz)) ? Math.max(this.shore(x, z), seam - RIM + (broad(this.seed + 43L, x / 170.0, z / 170.0) - 0.5) * 50.0) : this.shore(x, z));
 	}
 
 	/** How far inland (x, z) is, less than 0 at sea. */

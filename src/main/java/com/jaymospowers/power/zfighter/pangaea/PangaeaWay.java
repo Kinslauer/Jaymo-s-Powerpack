@@ -33,7 +33,7 @@ public final class PangaeaWay {
 		List<String> out = new ArrayList<>();
 		if (land != null) {
 			for (World world : World.values()) {
-				if (world != World.OVERWORLD && world != World.WROTH && land.plan().pieces().containsValue(world)) {
+				if (world.peopled() && world != World.WROTH && land.plan().pieces().containsValue(world)) {
 					out.add(world.name());
 				}
 			}

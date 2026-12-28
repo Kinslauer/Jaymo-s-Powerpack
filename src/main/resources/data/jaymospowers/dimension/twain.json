@@ -1,0 +1,11 @@
+{
+  "type": "jaymospowers:twain",
+  "generator": {
+    "type": "jaymospowers:far_shore",
+    "world": "twain",
+    "biomes": [
+      "jaymospowers:twain_green",
+      "jaymospowers:twain_red"
+    ]
+  }
+}

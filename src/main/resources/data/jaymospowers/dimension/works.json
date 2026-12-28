@@ -1,0 +1,10 @@
+{
+  "type": "jaymospowers:works",
+  "generator": {
+    "type": "jaymospowers:far_shore",
+    "world": "works",
+    "biomes": [
+      "jaymospowers:works"
+    ]
+  }
+}

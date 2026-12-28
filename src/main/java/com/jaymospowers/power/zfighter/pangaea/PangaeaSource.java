@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.wind.aether.WindAether;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.ShoreGenerator;
+import com.jaymospowers.power.zfighter.farshore.ShoreLand;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaPlan.World;
 import com.jaymospowers.power.zfighter.wroth.Wroth;
 import java.util.EnumMap;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One world that goes into the joined land, and how its ground is made: by that world's own generator, into a chunk nobody
@@ -44,8 +47,19 @@ public final class PangaeaSource {
 	private static final int FAR = 6000, NEAR = 1500, LOOKS = 14;
 
 	/** The worlds that go in only once they're lost, by their pod destinations. */
-	static final Map<World, Integer> LOSABLE = Map.of(World.MOON, ZFighterSpace.MOON, World.RUSTFALL, ZFighterSpace.RUSTFALL, World.GLACIA, ZFighterSpace.GLACIA, World.CINDER,
-		ZFighterSpace.CINDER, World.VERDANT, ZFighterSpace.VERDANT, World.SOLMERE, ZFighterSpace.SOLMERE);
+	static final Map<World, Integer> LOSABLE = losable();
+
+	private static Map<World, Integer> losable() {
+		Map<World, Integer> out = new EnumMap<>(Map.of(World.MOON, ZFighterSpace.MOON, World.RUSTFALL, ZFighterSpace.RUSTFALL, World.GLACIA, ZFighterSpace.GLACIA, World.CINDER,
+			ZFighterSpace.CINDER, World.VERDANT, ZFighterSpace.VERDANT, World.SOLMERE, ZFighterSpace.SOLMERE));
+		for (World world : World.values()) {
+			if (world.shore() != null) {
+				out.put(world, world.shore().dest());
+			}
+		}
+		return out;
+	}
+
 
 	/** What's kept has its own country round it, as it always was. */
 	private static final int[] HERE = {0, 0};
@@ -61,6 +75,8 @@ public final class PangaeaSource {
 	final BlockState rock, fluid;
 	/** Added to one of its heights to bring its sea to the joined land's. */
 	final int rise;
+	/** One of the Far Shore's: its own land, which can say how high it is anywhere. */
+	final @Nullable ShoreLand land;
 	private final long seed;
 	private final Map<Long, int[]> chosen = new ConcurrentHashMap<>();
 
@@ -76,11 +92,19 @@ public final class PangaeaSource {
 			this.rock = noise.generatorSettings().value().defaultBlock();
 			this.fluid = world == World.WROTH ? Blocks.AIR.defaultBlockState() : noise.generatorSettings().value().defaultFluid();
 		} else {
-			this.rock = Blocks.DEEPSLATE.defaultBlockState();
+			this.rock = (world == World.LONGBONE ? Blocks.NETHERRACK : world == World.WORKS ? Blocks.BLACKSTONE : world.shore() != null ? Blocks.STONE : Blocks.DEEPSLATE).defaultBlockState();
 			this.fluid = Blocks.AIR.defaultBlockState();
 		}
 		// (the Aether has no sea to go by: its islands come down to hang low over the ground)
-		this.rise = up + (world == World.AETHER ? sea - 26 : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
+		if (world.shore() != null) {
+			this.land = ShoreLand.of(world.shore(), level.getSeed());
+			if (ground.generator() instanceof ShoreGenerator shore) {
+				shore.knows(this.land);
+			}
+		} else {
+			this.land = null;
+		}
+		this.rise = up + (world == World.AETHER ? sea - 26 : world.shore() != null ? sea - ShoreLand.seaOf(world.shore()) : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
 	}
 
 	/** Whether its hollows have water or lava in them. */
@@ -112,6 +136,11 @@ public final class PangaeaSource {
 		add(out, server, World.VERDANT, ZFighterSpace.DESTS[ZFighterSpace.VERDANT].level(), sea, up);
 		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea, up);
 		add(out, server, World.WROTH, Wroth.LEVEL, sea, up);
+		for (World world : World.values()) {
+			if (world.shore() != null) {
+				add(out, server, world, world.shore().level(), sea, up);
+			}
+		}
 		return out;
 	}
 
@@ -146,6 +175,11 @@ public final class PangaeaSource {
 	private int[] choose(PangaeaPlan plan, int cellX, int cellZ) {
 		double[] heart = plan.heart(cellX, cellZ);
 		int hx = (int) heart[0], hz = (int) heart[1];
+		if (this.land != null) {
+			// (out where nothing's built, and whichever part of that world is most itself)
+			int[] at = ShoreLand.part(this.world.shore(), PangaeaPlan.hash(this.seed, cellX, cellZ), PangaeaPlan.hash(this.seed + 31L, cellX, cellZ));
+			return new int[] {at[0] - hx >> 4, at[1] - hz >> 4};
+		}
 		int[] best = null;
 		double most = -Double.MAX_VALUE;
 		ChunkGenerator generator = this.ground.generator();

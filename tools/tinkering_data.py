@@ -123,7 +123,8 @@ def modifiers():
     path = "tinkering/modifiers/"
     ours(path + "starlit", {"level_display": "tconstruct:default", "modules": [boost("attack_speed", "multiply_base", each_level=0.1)]})
     # what these do to a foe is in our own events (Trait.java)
-    for name in ("nulling", "ember_marrow", "rime_marrow", "venom_marrow", "storm_marrow", "hooked"):
+    for name in ("nulling", "ember_marrow", "rime_marrow", "venom_marrow", "storm_marrow", "hooked",
+                 "duskward", "tidal", "twinned", "gathering", "knitting", "wound"):
         ours(path + name, {"level_display": "tconstruct:no_levels"})
     # the grades, as smithing/Grade.java has them: durability times, attack plus, attack speed plus, mining times, armour plus
     source = open(os.path.join(JAVA, "smithing/Grade.java"), encoding="utf-8").read()
@@ -363,6 +364,12 @@ FLAVOR = {
     "cinder_bronze": "Still a little warm.",
     "void_shard": "The edge is hard to look at.",
     "amber_bronze": "The colour of late afternoon.",
+    "duskiron": "Half of it is always in the light.",
+    "tidesteel": "It looks wet. It isn't.",
+    "twinsilver": "Two pieces of it always try to touch.",
+    "stormglass": "There's a line of light caught in it.",
+    "marrowsteel": "The grain isn't always where you left it.",
+    "gearbrass": "Warm to the touch, and it ticks.",
     "ember_dragon_bone": "Warm to the touch, long after.",
     "rime_dragon_bone": "Your breath shows near it.",
     "venom_dragon_bone": "Wash your hands.",
@@ -378,6 +385,12 @@ MODIFIERS = {
     "venom_marrow": ("Venom Marrow", "It remembers the bite", "Poisons what it strikes."),
     "storm_marrow": ("Storm Marrow", "It remembers the sky", "Now and then a hit shocks what it strikes."),
     "hooked": ("Hooked", "It misses the water", "Hits harder on anything in water."),
+    "duskward": ("Duskward", "It knows the hour", "Hits harder in daylight. In the dark it swings and digs quicker."),
+    "tidal": ("Tidal", "It never notices the water", "Digs and hits at full speed under water, and a hit there hurts more."),
+    "twinned": ("Twinned", "It wants to come back", "Sneak and right-click to throw it. It strikes what it meets and comes back to your hand."),
+    "gathering": ("Gathering", "Count to ten", "Every tenth hit lets go of the charge it has saved, at whatever stands near too."),
+    "knitting": ("Knitting", "It heals", "Mends itself a little with each hit you land."),
+    "wound": ("Wound", "It ticks", "Sneak and right-click to wind it up. For half a minute it digs and swings far faster, and then it has to rest."),
     "honed": ("Honed", "Thinner every time", "Each time a worn edge is honed back, the tool lasts a little less."),
     "lashed_string": ("Lashed with String", "Knots, mostly", "Its parts are tied on with string."),
     "lashed_vine": ("Lashed with Vine", "Green, then brown", "Its parts are tied on with vine."),
@@ -394,6 +407,12 @@ THROWN = {
     "bright_steel": "Too good to throw, but nobody will argue once you have.",
     "cinder_bronze": "It was never quite cold, so it's hardly a change.",
     "deep_steel": "Heavier than it looks. It doesn't splash so much as land.",
+    "duskiron": "It pours dark on one side and gold on the other.",
+    "gearbrass": "You can still hear it ticking, only faster.",
+    "marrowsteel": "It pulls itself together as it lands, and it's hot while it does.",
+    "stormglass": "It throws sparks before you do.",
+    "tidesteel": "It runs like water. It isn't water.",
+    "twinsilver": "Throw some and the rest leans after it.",
     "glimmer": "It hums louder when it's molten, and it burns all the same.",
     "ice_iron": "You'd think it would be cooler than the others. It isn't.",
     "null_iron": "Nothing sticks to it, and it won't stick to them either. The burn does.",

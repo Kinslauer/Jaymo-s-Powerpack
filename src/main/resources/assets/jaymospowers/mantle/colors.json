@@ -11,6 +11,12 @@
     "cinder_bronze": "#F09E41",
     "void_shard": "#9A69E1",
     "amber_bronze": "#F0BD50",
+    "duskiron": "#D88D5B",
+    "tidesteel": "#80C8C4",
+    "twinsilver": "#D3CEC0",
+    "stormglass": "#B5E8F0",
+    "marrowsteel": "#E3CEB4",
+    "gearbrass": "#DFB559",
     "ember_dragon_bone": "#E7BA91",
     "rime_dragon_bone": "#CEE7F3",
     "venom_dragon_bone": "#CDDB98",
@@ -31,6 +37,12 @@
     "grade_expert": "#55FF55",
     "grade_perfect": "#55FFFF",
     "grade_master": "#FFAA00",
-    "grade_legendary": "#FF55FF"
+    "grade_legendary": "#FF55FF",
+    "duskward": "#E8A060",
+    "tidal": "#6FC8C0",
+    "twinned": "#D8D0C0",
+    "gathering": "#A8F0F8",
+    "knitting": "#D89080",
+    "wound": "#E8C060"
   }
 }

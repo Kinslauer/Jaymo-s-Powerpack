@@ -300,6 +300,10 @@ public final class PangaeaLand {
 			this.fallen(to, of, bx, bz, x, z, line, pull, spot);
 			return;
 		}
+		if (source.land != null) {
+			this.shore(to, of, source, bx, bz, x, z, line, pull, spot);
+			return;
+		}
 		int ceiling = of.top;
 		if (source.roofed()) {
 			// (its own bottom is at 0, its lava at its sea level) open to the sky but where the roof held, well in from the seams
@@ -333,6 +337,44 @@ public final class PangaeaLand {
 			this.beach(to, bx, bz, x, z, top, shore);
 		}
 		this.tear(to, bx, bz, x, z, top, crack, spot);
+		this.bedrock(to, bx, bz, x, z);
+	}
+
+	/**
+	 * One of the Far Shore's worlds: its ground as everyone else's, and with it whatever stands on that (ribs, halls, spires, trees), but for
+	 * a strip along the seams, where it came off. Fathom's is a piece of its sea, weed and all.
+	 */
+	private void shore(Columns to, Columns of, PangaeaSource source, int bx, int bz, int x, int z, double line, double pull, Spot spot) {
+		int ground = Math.clamp(source.land.ground(of.x0 + bx, of.z0 + bz), of.bottom + 4, of.top - 1);
+		int top = Math.max(to.bottom + 8, (int) Math.round(ground + source.rise + (line - ground - source.rise) * pull)), move = top - ground;
+		for (int y = top; y >= to.bottom; y--) {
+			BlockState state = y - move >= of.bottom ? of.get(bx, y - move, bz) : null;
+			to.set(bx, y, bz, state == null || state.is(Blocks.BEDROCK) ? source.rock : state);
+		}
+		// (Fathom's sea keeps its own level, whatever its bed has done)
+		boolean sea = source.world == World.FATHOM;
+		int up = sea ? source.rise : move, most = source.land.over(ground);
+		for (int y = top + 1; y - up <= most && y <= to.top; y++) {
+			BlockState state = of.get(bx, y - up, bz);
+			if (state == null) {
+				break;
+			}
+			boolean water = sea && !state.getFluidState().isEmpty();
+			if (!state.isAir() && (water || pull <= (y < top + 3 ? 0.4 : 0.04))) {
+				to.set(bx, y, bz, water && y >= this.sea ? Blocks.AIR.defaultBlockState() : state);
+			} else if (sea && y < this.sea) {
+				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 6.0) {
+			for (int y = top + 1; y < this.sea; y++) {
+				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 14.0 && pull > 0.5) {
+			this.beach(to, bx, bz, x, z, top, spot.shore());
+		}
+		this.tear(to, bx, bz, x, z, top, this.crack(x, z, spot, spot.shore()), spot);
 		this.bedrock(to, bx, bz, x, z);
 	}
 

@@ -1,0 +1,342 @@
+{
+	"spots": [
+		{
+			"who": "reader",
+			"at": [
+				27,
+				0,
+				11
+			],
+			"yaw": 90
+		},
+		{
+			"who": "smith",
+			"at": [
+				0,
+				0,
+				-15
+			],
+			"yaw": 0
+		},
+		{
+			"who": "trader",
+			"at": [
+				-10,
+				0,
+				5
+			],
+			"yaw": 180
+		},
+		{
+			"who": "thrower",
+			"at": [
+				-32,
+				0,
+				-5
+			],
+			"yaw": 0
+		},
+		{
+			"who": "thrower",
+			"at": [
+				30,
+				0,
+				-11
+			],
+			"yaw": 0
+		},
+		{
+			"who": "thrower",
+			"at": [
+				-20,
+				0,
+				26
+			],
+			"yaw": 0
+		},
+		{
+			"who": "keeper",
+			"at": [
+				3,
+				0,
+				4
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				-5,
+				0,
+				-3
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				5,
+				0,
+				-6
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				6,
+				0,
+				2
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				-3,
+				0,
+				7
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				-18,
+				0,
+				0
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				14,
+				0,
+				0
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				0,
+				0,
+				14
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				-14,
+				0,
+				-18
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				22,
+				0,
+				2
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				-4,
+				0,
+				18
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				1,
+				0,
+				-7
+			],
+			"yaw": 0
+		},
+		{
+			"who": "folk",
+			"at": [
+				8,
+				0,
+				14
+			],
+			"yaw": 0
+		}
+	],
+	"houses": [
+		{
+			"kind": "orr",
+			"door": [
+				-10,
+				0,
+				-11
+			],
+			"facing": "west",
+			"bed": [
+				-17,
+				0,
+				-13
+			]
+		},
+		{
+			"kind": "orr",
+			"door": [
+				-8,
+				0,
+				-23
+			],
+			"facing": "north",
+			"bed": [
+				-10,
+				0,
+				-30
+			]
+		},
+		{
+			"kind": "orr",
+			"door": [
+				-23,
+				0,
+				-16
+			],
+			"facing": "west",
+			"bed": [
+				-30,
+				0,
+				-18
+			],
+			"empty": true,
+			"door_block": "oak_door"
+		},
+		{
+			"kind": "orr",
+			"door": [
+				7,
+				0,
+				-19
+			],
+			"facing": "north",
+			"bed": [
+				5,
+				0,
+				-26
+			]
+		},
+		{
+			"kind": "veth",
+			"door": [
+				15,
+				0,
+				-5
+			],
+			"facing": "east",
+			"bed": [
+				18,
+				6,
+				-3
+			]
+		},
+		{
+			"kind": "veth",
+			"door": [
+				25,
+				0,
+				-4
+			],
+			"facing": "east",
+			"bed": [
+				28,
+				6,
+				-2
+			]
+		},
+		{
+			"kind": "veth",
+			"door": [
+				12,
+				0,
+				10
+			],
+			"facing": "east",
+			"bed": [
+				15,
+				6,
+				12
+			],
+			"empty": true,
+			"door_block": "dark_oak_door"
+		},
+		{
+			"kind": "sarn",
+			"door": [
+				-11,
+				0,
+				23
+			],
+			"facing": "south",
+			"bed": [
+				-13,
+				0,
+				31
+			]
+		},
+		{
+			"kind": "sarn",
+			"door": [
+				11,
+				0,
+				22
+			],
+			"facing": "south",
+			"bed": [
+				9,
+				0,
+				30
+			]
+		},
+		{
+			"kind": "sarn",
+			"door": [
+				-17,
+				0,
+				10
+			],
+			"facing": "west",
+			"bed": [
+				-25,
+				0,
+				12
+			],
+			"empty": true,
+			"door_block": "spruce_door"
+		}
+	],
+	"throwers": [
+		[
+			-35,
+			6,
+			-5
+		],
+		[
+			33,
+			6,
+			-12
+		],
+		[
+			-22,
+			6,
+			28
+		]
+	],
+	"middle": 48,
+	"ground": 5
+}

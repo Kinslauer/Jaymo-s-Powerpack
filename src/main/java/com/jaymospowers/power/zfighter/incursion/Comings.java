@@ -6,6 +6,9 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterInvasions;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -21,7 +24,8 @@ import net.minecraft.util.RandomSource;
  * When another world comes, and over which of ours (Andy's picks): about every {@link #EVERY_DAYS} days of play, beginning after
  * somebody's first trip to another planet. The Pale Moon, Rustfall, Glacia, Cinder and the Verdant World may be under it, Solmere
  * once somebody has found it, and the Overworld once somebody there has reached the Dread tier; never the Maw, nor a world that's
- * gone. It waits while a tyrant's siege, a Solmeri conquest or the world's ending is on.
+ * gone. Half of them fall on the Far Shore's worlds instead, once somebody's been there ({@link #shore}), and none fall anywhere while
+ * the cradle's brake is held ({@code farshore.ShoreCradle}). It waits while a tyrant's siege, a Solmeri conquest or the world's ending is on.
  */
 final class Comings {
 	// ---- tuning ----
@@ -43,7 +47,7 @@ final class Comings {
 	}
 
 	static void tick(MinecraftServer server) {
-		if (server.getTickCount() % COUNT != 0 || Incursion.state(server).on() || server.getPlayerList().getPlayers().isEmpty()) {
+		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || Incursion.state(server).on() || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
 		ServerLevel home = server.overworld();
@@ -63,10 +67,14 @@ final class Comings {
 		if (!quiet(server)) {
 			return;
 		}
-		List<Integer> worlds = worlds(server);
+		List<Integer> worlds = worlds(server), shore = shore(server);
+		// (one clock for both, and half of them out there once somebody's been)
+		if (!shore.isEmpty() && (worlds.isEmpty() || random.nextBoolean())) {
+			worlds = shore;
+		}
 		home.setAttached(DUE, days(random, EVERY_DAYS));
 		if (!worlds.isEmpty()) {
-			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
+			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 && worlds != shore ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
 		}
 	}
 
@@ -80,7 +88,7 @@ final class Comings {
 				return true;
 			}
 		}
-		return false;
+		return server.getPlayerList().getPlayers().stream().anyMatch(FarShore::been);
 	}
 
 	/** Whether anyone has set down there (its landing ground is there). */
@@ -92,6 +100,28 @@ final class Comings {
 	private static boolean quiet(MinecraftServer server) {
 		return !ZFighterInvasions.about(server)
 			&& !(KingdomsCompat.call("StarMuster", "trouble", new Class<?>[] {MinecraftServer.class}, false, server) instanceof Boolean trouble && trouble);
+	}
+
+	/**
+	 * The Far Shore's worlds one may fall on: none till somebody has been out there, or once the way there has shut; Halfday the likeliest,
+	 * since there are people on it to notice; and the Works, which lets them go, only when it's the last one left.
+	 */
+	static List<Integer> shore(MinecraftServer server) {
+		if (!FarShore.open() || server.getPlayerList().getPlayers().stream().noneMatch(FarShore::been)) {
+			return List.of();
+		}
+		List<Integer> worlds = new ArrayList<>();
+		for (ShoreWorld world : ShoreWorld.values()) {
+			if (world != ShoreWorld.WORKS && Incursion.level(server, world.dest()) != null && !LostWorlds.is(server, world.dest())) {
+				for (int i = 0; i < (world == ShoreWorld.HALFDAY ? KNOWN : 1); i++) {
+					worlds.add(world.dest());
+				}
+			}
+		}
+		if (worlds.isEmpty() && Incursion.level(server, ShoreWorld.WORKS.dest()) != null && !LostWorlds.is(server, ShoreWorld.WORKS.dest())) {
+			worlds.add(ShoreWorld.WORKS.dest());
+		}
+		return worlds;
 	}
 
 	/** The worlds one may fall on, the likelier ones more than once. */

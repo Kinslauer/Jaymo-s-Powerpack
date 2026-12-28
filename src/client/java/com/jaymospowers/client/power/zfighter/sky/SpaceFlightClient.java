@@ -5,6 +5,7 @@ import com.jaymospowers.client.power.zfighter.FlightClient;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.sky.Charts;
@@ -71,6 +72,7 @@ public final class SpaceFlightClient {
 		FarMapClient.init();
 		FallingWorldClient.init();
 		FarShoreSky.init();
+		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;
@@ -146,7 +148,16 @@ public final class SpaceFlightClient {
 			shore(minecraft, graphics, view);
 		}
 		if (FarShore.over(eye)) {
-			// (none of ours is anywhere near)
+			// (none of ours is anywhere near: theirs)
+			for (ShoreWorld world : ShoreWorld.values()) {
+				int[] spot = view.place(world.centre(), world.radius());
+				if (spot != null) {
+					mark(minecraft, graphics, world.dest(), SHORE_RGB, spot, podded);
+				}
+			}
+			if (ShoreWorld.is(Incursion.seen().target())) {
+				falling(minecraft, graphics, view);
+			}
 			return;
 		}
 		for (int world = 0; world < Charts.WORLDS; world++) {
@@ -171,7 +182,20 @@ public final class SpaceFlightClient {
 			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
 				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
 		}
-		// a world that isn't one of ours, falling on one that is
+		if (!ShoreWorld.is(Incursion.seen().target())) {
+			falling(minecraft, graphics, view);
+		}
+		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
+		if (home != null) {
+			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
+			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
+				colour(HOME_RGB, 0.85F));
+		}
+	}
+
+	/** A world that isn't one of ours, falling on one that is. */
+	private static void falling(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
 		Incursion.State falling = Incursion.seen();
 		Vec3 stranger = Incursion.centre(falling);
 		int[] other = stranger == null ? null : view.place(stranger, falling.radius());
@@ -185,13 +209,6 @@ public final class SpaceFlightClient {
 				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.fought", (int) (falling.pushed() * 100.0F),
 					(int) (falling.cracked() * 100.0F)), other[0], other[1] + other[2] + 24, 0xFFFFD866);
 			}
-		}
-		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
-		if (home != null) {
-			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
-			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
-			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
-				colour(HOME_RGB, 0.85F));
 		}
 	}
 

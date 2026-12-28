@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "jaymospowers:stormglass",
+  "result": {
+    "amount": 90,
+    "tag": "c:molten_stormglass"
+  },
+  "temperature": 1400
+}

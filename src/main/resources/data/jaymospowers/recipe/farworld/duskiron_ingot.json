@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "jaymospowers:halfday_rock",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "RRR",
+    " I "
+  ],
+  "result": {
+    "id": "jaymospowers:duskiron_ingot"
+  }
+}

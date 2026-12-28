@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:twinsilver_ingot",
+  "material": "jaymospowers:twinsilver",
+  "needed": 1,
+  "value": 1
+}

@@ -15,6 +15,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -60,6 +62,8 @@ public final class FarShore {
 	/** On the Overworld: when the tear closes (the game's time); {@link #SHUT} once it has; absent while it's open for good. */
 	public static final AttachmentType<Long> CLOSING = AttachmentRegistry.create(JaymosPowers.id("far_shore_closing"), b -> b.persistent(Codec.LONG));
 	private static final long SHUT = -1L;
+	/** On a player: they've been out there, so its worlds are on their star map. Kept through death. */
+	public static final AttachmentType<Boolean> BEEN = AttachmentRegistry.create(JaymosPowers.id("far_shore_been"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
 	/** Server → client: whether the tear is open. */
 	public record Open(boolean open) implements CustomPacketPayload {
@@ -80,6 +84,14 @@ public final class FarShore {
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("far_shore"), ShoreGenerator.CODEC);
+		TwainWeight.init();
+		ShoreWeather.init();
+		ShoreCradle.init();
+		com.jaymospowers.power.zfighter.farshore.town.ShoreFolk.init();
+		com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.init();
+		com.jaymospowers.power.zfighter.farshore.town.ShoreThrowers.init();
+		com.jaymospowers.power.zfighter.farshore.life.ShoreLife.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> open = closing(server) != SHUT);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> open = true);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell(handler.player));
@@ -92,6 +104,11 @@ public final class FarShore {
 	/** Whether {@code at} (in deep space) is out by the Far Shore, rather than by our own sun. */
 	public static boolean over(Vec3 at) {
 		return at.x > SUN.x * 0.5;
+	}
+
+	/** Whether {@code entity} is out there: in the dark by the red sun, or on one of its worlds. */
+	public static boolean there(net.minecraft.world.entity.Entity entity) {
+		return ShoreWorld.of(entity.level()) != null || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
 	/** The sun {@code at} is by, how big it is, and how near its middle it burns. */
@@ -128,6 +145,11 @@ public final class FarShore {
 	}
 
 	// ---------------------------------------------------------------- through it
+
+	/** Whether {@code player} has ever been out there. */
+	public static boolean been(ServerPlayer player) {
+		return player.getAttachedOrElse(BEEN, false);
+	}
 
 	/** Whether it's open. */
 	public static boolean open() {
@@ -174,6 +196,9 @@ public final class FarShore {
 	/** {@code player} has gone through and is at {@code at}: the sound of it, a ring of its light, and where they are now. */
 	public static void came(ServerPlayer player, Vec3 at) {
 		ServerLevel space = player.level();
+		if (over(at)) {
+			player.setAttached(BEEN, true);
+		}
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.AMBIENT, 1.2F, 0.5F);
 		space.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 1.6F, 0.5F);
 		MagicFx.ring(space, at, at.subtract(end(at)).normalize(), 12.0F, over(at) ? 0xFF6A3A : 0x9FD0FF, 20);
@@ -252,12 +277,8 @@ public final class FarShore {
 
 	/** Anyone still out there with the way shut wakes at home. (Whoever flies a pod or a ship is put out by our end of it, ship and all: {@code pod.PodSpace}.) */
 	private static void sendHome(MinecraftServer server) {
-		ServerLevel space = server.getLevel(SpaceFlight.DEEP_SPACE);
-		if (space == null) {
-			return;
-		}
-		for (ServerPlayer player : List.copyOf(space.players())) {
-			if (over(player.position()) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
+		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+			if (there(player) && player.isAlive() && !player.isSpectator() && !player.isCreative() && !SpaceFlight.podded(player)) {
 				player.stopRiding();
 				player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
 				player.resetFallDistance();

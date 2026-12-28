@@ -2,7 +2,10 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +89,13 @@ public final class FarwatchTalk {
 		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
 		if (who == Farwatch.Who.OSKAR) {
 			options.addAll(0, OskarsWay.options(player, npc));
+		}
+		if (who == Farwatch.Who.VESNA && first(player, who) && ShoreCradle.seen(player)) {
+			// (she wants to know who let go of hers)
+			MinecraftServer server = player.level().getServer();
+			boolean stopped = ShoreCradle.stayed(server);
+			String says = LostWorlds.is(server, ZFighterSpace.WORKS) ? "cradle.dark" : stopped ? "cradle.stopped" : "cradle";
+			options.addFirst(ZFighterNpcs.Option.of(key(who, stopped ? "cradle.stopped.opt" : "cradle.opt"), true, () -> menu(player, npc, who, Component.translatable(key(who, says)))));
 		}
 		ZFighterNpcs.ask(player, npc, words, options);
 	}

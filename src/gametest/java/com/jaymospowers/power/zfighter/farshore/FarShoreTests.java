@@ -39,8 +39,14 @@ public final class FarShoreTests {
 			final long time = step * 1733L;
 			for (int world = SpaceFlight.HOME; world < ZFighterSpace.DESTS.length; world++) {
 				final Vec3 at = SpaceFlight.centre(world, time);
-				if (at != null && at.distanceTo(FarShore.NEAR) - SpaceFlight.size(world) < FarShore.TEAR + 200.0) {
+				if (at != null && at.distanceTo(FarShore.end(at)) - SpaceFlight.size(world) < FarShore.TEAR + 200.0) {
 					throw helper.assertionException("world %s comes too near the tear at %s: %s", world, time, at);
+				}
+				if (at != null && ShoreWorld.is(world)) {
+					final Vec3 post = SpacePlaces.ALL.get(SpacePlaces.SHORE_WATCH).centre();
+					if (at.distanceTo(post) - SpaceFlight.size(world) < 120.0 || at.distanceTo(FarShore.SUN) - SpaceFlight.size(world) < FarShore.SUN_HEAT) {
+						throw helper.assertionException("world %s comes too near the post or its sun at %s: %s", world, time, at);
+					}
 				}
 			}
 		}

@@ -114,6 +114,12 @@ public final class PangaeaSky {
 		out[World.VERDANT.ordinal() + 1] = Look.of(0x8FE3A0, 0xB8F0C0, 0.0F);
 		out[World.SOLMERE.ordinal() + 1] = Look.of(0x78A7FF, 0xC0D8FF, 0.0F);
 		out[World.WROTH.ordinal() + 1] = Look.of(0x6E1C14, 0x5A1F16, 0.0F);
+		out[World.HALFDAY.ordinal() + 1] = Look.of(0xD08A78, 0xE0A080, 0.25F);
+		out[World.FATHOM.ordinal() + 1] = Look.of(0x7FA8B0, 0x9FC0BE, 0.0F);
+		out[World.TWAIN.ordinal() + 1] = Look.of(0xC9A0B0, 0xD8B8B0, 0.0F);
+		out[World.CULLET.ordinal() + 1] = Look.of(0xA8B4C8, 0xC8D0DA, 0.0F);
+		out[World.LONGBONE.ordinal() + 1] = Look.of(0xB07A6A, 0xB88A74, 0.0F);
+		out[World.WORKS.ordinal() + 1] = Look.of(0x6A5A50, 0x7A6452, 0.0F);
 		return out;
 	}
 

@@ -351,6 +351,14 @@ public final class HighSkyClient {
 		if (!deep && alpha >= 255) {
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> planet(buffer, pose, slideX, slideZ, sunY, alpha));
 		}
+		if (over) {
+			// (theirs, and one falling on one of them)
+			float[] laid = FarShoreSky.shells(camera);
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> FarShoreSky.worlds(buffer, pose, camera, laid, level.getGameTime() + partial));
+			if (FallingWorldClient.falling() != null && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(FallingWorldClient.falling().target())) {
+				FallingWorldClient.deep(context, poseStack, camera, laid[laid.length - 1], alpha);
+			}
+		}
 		if (deep && !over) {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
@@ -665,7 +673,7 @@ public final class HighSkyClient {
 
 	/** The way to the sun from {@code centre} in deep space (a unit vector). */
 	static Vec3 sunFrom(Vec3 centre) {
-		Vec3 way = SpaceFlight.SUN.subtract(centre);
+		Vec3 way = FarShore.sun(centre).subtract(centre);
 		return way.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : way.normalize();
 	}
 

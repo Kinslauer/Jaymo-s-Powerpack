@@ -255,7 +255,7 @@ public final class PangaeaSwitch {
 			this.kept.trim();
 			BlockPos middle = this.first == null ? level.getRespawnData().pos() : BlockPos.containing(this.first);
 			int round = last == null ? 1 : last.round() + 1;
-			next = new PangaeaJoined(round, true, level.getSeed() + 6007L * round, middle.getX(), middle.getZ(), this.worlds, new PangaeaKept(this.kept));
+			next = new PangaeaJoined(round, true, level.getSeed() + 6007L * round, middle.getX(), middle.getZ(), this.worlds, new PangaeaKept(this.kept), List.of());
 		}
 		try {
 			PangaeaJoined.set(server, next);
