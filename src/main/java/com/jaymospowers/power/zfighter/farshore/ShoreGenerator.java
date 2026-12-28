@@ -89,6 +89,8 @@ public final class ShoreGenerator extends ChunkGenerator {
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		if (this.world == ShoreWorld.HALFDAY) {
 			ShoreTown.lay(level, chunk);
+		} else {
+			ShoreCamp.of(this.world).lay(level, chunk);
 		}
 	}
 
