@@ -5,17 +5,37 @@
     "left": {
       "type": "minecraft:sub",
       "left": {
-        "type": "minecraft:add",
-        "left": 76.0,
-        "right": {
-          "type": "minecraft:mul",
-          "left": {
-            "type": "minecraft:noise",
-            "noise": "jaymospowers:maw/rolling",
-            "xz_scale": 1.0,
-            "y_scale": 0.0
+        "type": "minecraft:cache",
+        "input": {
+          "type": "minecraft:lerp",
+          "alpha": {
+            "type": "minecraft:blend_alpha"
           },
-          "right": 18.0
+          "first": {
+            "type": "minecraft:add",
+            "left": 128.0,
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:blend_offset"
+              },
+              "right": 128.0
+            }
+          },
+          "second": {
+            "type": "minecraft:add",
+            "left": 76.0,
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:noise",
+                "noise": "jaymospowers:maw/rolling",
+                "xz_scale": 1.0,
+                "y_scale": 0.0
+              },
+              "right": 18.0
+            }
+          }
         }
       },
       "right": "minecraft:y"

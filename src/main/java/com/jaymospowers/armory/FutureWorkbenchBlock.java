@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The Future Workbench: the courier shop's bench of Los Perrito, the only place a hoverboard is put together. Use it
+ * The Future Workbench: the courier shop's bench of Mosslorn, the only place a hoverboard is put together. Use it
  * with the parts in your pack (it takes them from there) and the board comes out charged for a minute.
  */
 public final class FutureWorkbenchBlock extends Block {

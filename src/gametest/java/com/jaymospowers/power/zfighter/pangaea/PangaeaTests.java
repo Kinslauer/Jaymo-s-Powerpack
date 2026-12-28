@@ -53,7 +53,7 @@ public class PangaeaTests {
 					made.add(net.minecraft.world.level.ChunkPos.pack(x, z));
 				}
 			}
-			int[] cell = PangaeaLanding.where(plan, made);
+			int[] cell = PangaeaLanding.where(plan, made, World.CULLET);
 			check(helper, cell != null && plan.pieces().get(PangaeaPlan.key(cell[0], cell[1])) == World.OVERWORLD, "seed %s: it should come down on a piece of the old land", seed);
 			// (and with all of the land walked over, in the sea)
 			for (int x = -300; x <= 300; x += 3) {
@@ -63,7 +63,7 @@ public class PangaeaTests {
 					}
 				}
 			}
-			int[] sea = PangaeaLanding.where(plan, made);
+			int[] sea = PangaeaLanding.where(plan, made, World.CULLET);
 			check(helper, sea != null && !plan.pieces().containsKey(PangaeaPlan.key(sea[0], sea[1])), "seed %s: with no land left it should make its own", seed);
 			PangaeaPlan after = new PangaeaPlan(seed * 7919L, 0, 0, joined, List.of(new PangaeaPlan.Landed(World.CULLET, cell[0], cell[1]), new PangaeaPlan.Landed(World.WORKS, sea[0], sea[1])));
 			int dry = 0;
@@ -80,6 +80,41 @@ public class PangaeaTests {
 			check(helper, dry > 20, "seed %s: there should be land where it came down in the sea, not %s", seed, dry);
 		}
 		helper.succeed();
+	}
+
+	/** The Maw's ruins and Los Perrito have a piece each, side by side, and lands that joined without them are as they were. */
+	@GameTest
+	public void theMawAndItsCityLieSideBySide(final GameTestHelper helper) {
+		List<World> before = List.of(World.NETHER, World.AETHER, World.FELL, World.MOON), after = List.of(World.NETHER, World.AETHER, World.FELL, World.MOON, World.MAW, World.PERRITO);
+		check(helper, World.WORKS.ordinal() == 16 && World.WORKS.shore() != null && World.MAW.shore() == null && !World.PERRITO.peopled(), "the Maw's two come after every world there was, and nobody lives on them");
+		for (long seed = 1; seed < 9; seed++) {
+			PangaeaPlan with = new PangaeaPlan(seed * 7919L, 0, 0, after);
+			int[] maw = piece(with, World.MAW), city = piece(with, World.PERRITO);
+			check(helper, maw != null && city != null && Math.abs(maw[0] - city[0]) + Math.abs(maw[1] - city[1]) == 1, "seed %s: they should lie side by side", seed);
+			for (int[] cell : new int[][] {maw, city}) {
+				double[] heart = with.heart(cell[0], cell[1]);
+				check(helper, with.shore((int) heart[0], (int) heart[1]) > 400.0, "seed %s: a city needs land round it", seed);
+			}
+			// (on lands that joined before there were any, one comes down and then the other by it)
+			PangaeaPlan without = new PangaeaPlan(seed * 7919L, 0, 0, before);
+			it.unimi.dsi.fastutil.longs.LongArrayList made = new it.unimi.dsi.fastutil.longs.LongArrayList();
+			made.add(net.minecraft.world.level.ChunkPos.pack(0, 0));
+			int[] first = PangaeaLanding.where(without, made, World.MAW);
+			PangaeaPlan one = new PangaeaPlan(seed * 7919L, 0, 0, before, List.of(new PangaeaPlan.Landed(World.MAW, first[0], first[1])));
+			int[] second = PangaeaLanding.where(one, made, World.PERRITO);
+			PangaeaPlan both = new PangaeaPlan(seed * 7919L, 0, 0, before, List.of(new PangaeaPlan.Landed(World.MAW, first[0], first[1]), new PangaeaPlan.Landed(World.PERRITO, second[0], second[1])));
+			int changed = 0;
+			for (Map.Entry<Long, World> piece : without.pieces().entrySet()) {
+				changed += both.pieces().get(piece.getKey()) == piece.getValue() ? 0 : 1;
+			}
+			check(helper, changed <= 2, "seed %s: %s pieces changed when two came down", seed, changed);
+		}
+		helper.succeed();
+	}
+
+	private static int[] piece(final PangaeaPlan plan, final World world) {
+		return plan.pieces().entrySet().stream().filter(piece -> piece.getValue() == world).map(piece -> new int[] {(int) (piece.getKey() >> 32), piece.getKey().intValue()})
+			.findFirst().orElse(null);
 	}
 
 	@GameTest

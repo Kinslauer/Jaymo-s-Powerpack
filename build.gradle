@@ -68,7 +68,7 @@ def packMods = [
 	// include it if it credits "VECTOR" and links curseforge.com/minecraft/mc-mods/butterfingers. Never reuploaded or
 	// mirrored, and none of its code, geometry or art copied into ours: fetched by CurseForge from its own page, and our
 	// code only drives its machines. Its turrets, Spider Quads, Cradles, Nightjars, rail and the UDF Combat Jacket are for
-	// the Los Perrito survivors in the Chrono future (docs/Butterfingers-Faction-Plan.md). Server and client.
+	// the Mosslorn survivors in the Chrono future (docs/Butterfingers-Faction-Plan.md). Server and client.
 	[dep: "curse.maven:butterfingers-1674395:9886805", cf: [1674395, 9886805]],
 	// the extras from the friends' server (Modrinth version ids, matched by file hash)
 	[dep: "maven.modrinth:pantry-for-blockheads:JsGFynFi", cf: [1514716, 8893586]],
@@ -346,7 +346,7 @@ def packMods = [
 	// H menu (KeyConflicts frees its B key).
 	[dep: "maven.modrinth:field-guide:6TD05fyJ", cf: [1470590, 10103520]],
 	// The Lost Cities (MIT, McJty; github.com/McJtyMods/LostCities; shipped unchanged): only in the Chrono future, where
-	// its "ancient" ruined cities run on past Los Perrito (power/chrono/future/FutureCities); the overworld is left alone
+	// its "ancient" ruined cities run on past Mosslorn (power/chrono/future/FutureCities); the overworld is left alone
 	// unless someone picks a Lost Cities profile when making a world. Needs Forge Config API Port (above). McJty's own
 	// 26.3 Fabric build, 26.3-12.0.0-fabric (Modrinth version xuEuPjKk).
 	[dep: "maven.modrinth:the-lost-cities:xuEuPjKk", cf: [269024, 9277225]],

@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The survivors of Los Perrito (docs/Butterfingers-Faction-Plan.md, patch 2; Andy, 2026-11-29: "another faction in the
+ * The survivors of Mosslorn (docs/Butterfingers-Faction-Plan.md, patch 2; Andy, 2026-11-29: "another faction in the
  * future that fights the zombies and frostborn"): the city's people who never left, living in holdouts in its buildings
  * ({@link FutureHoldouts}). With MCA and Jaymo's Kingdoms each one is an MCA villager with a name and face of MCA's own
  * (Kingdoms' {@code ZFighterFolk.survivor}); without them a plain villager. The Omens' pilots count as survivors too.
@@ -184,7 +184,7 @@ public final class FutureSurvivors {
 		return MawHoldouts.in(player.level()) && MawCrew.vouched(player) ? Math.max(trust, TRUSTED) : trust;
 	}
 
-	/** Whose trust counts on {@code level}: the Maw's holdouts keep their own ({@link MawHoldouts#TRUST}), Los Perrito's this. */
+	/** Whose trust counts on {@code level}: the Maw's holdouts keep their own ({@link MawHoldouts#TRUST}), Mosslorn's this. */
 	static AttachmentType<Integer> trustOf(net.minecraft.world.level.Level level) {
 		return MawHoldouts.in(level) ? MawHoldouts.TRUST : TRUST;
 	}

@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * About a third of the pieces are the Overworld's ({@link #HOME}); the world that fell has one, by the middle; the rest are
  * dealt out evenly, the Nether and the Aether twice as often as a lost world, and no world is laid beside itself where that
- * can be helped.
+ * can be helped. The Maw's two, its ruins and Los Perrito, have a piece each, inland and side by side.
  */
 public final class PangaeaPlan {
 	/** How wide a piece is, and how far from the middle the land runs (blocks). */
@@ -29,16 +29,26 @@ public final class PangaeaPlan {
 
 	/** The worlds a piece can be of. */
 	public enum World {
-		OVERWORLD, NETHER, AETHER, FELL, MOON, RUSTFALL, GLACIA, CINDER, VERDANT, SOLMERE, WROTH, HALFDAY, FATHOM, TWAIN, CULLET, LONGBONE, WORKS;
+		OVERWORLD, NETHER, AETHER, FELL, MOON, RUSTFALL, GLACIA, CINDER, VERDANT, SOLMERE, WROTH, HALFDAY, FATHOM, TWAIN, CULLET, LONGBONE, WORKS,
+		// (told apart by their places here in every joined land there is already: a new one goes last)
+		MAW, PERRITO;
 
 		/** The Far Shore's world this is, or null for one of our own. */
 		public @Nullable ShoreWorld shore() {
-			return this.ordinal() < HALFDAY.ordinal() ? null : ShoreWorld.valueOf(this.name());
+			return this.ordinal() < HALFDAY.ordinal() || this.maw() ? null : ShoreWorld.valueOf(this.name());
 		}
 
-		/** Whether a piece of it has people on it, and a lord: nobody lived on the Far Shore's but beasts, and they came along. */
+		/** The Maw's ground, its ruins or its city: cut out of the Maw as it stands, not made afresh ({@link PangaeaCut}). */
+		public boolean maw() {
+			return this == MAW || this == PERRITO;
+		}
+
+		/**
+		 * Whether a piece of it has people on it, and a lord: nobody lived on the Far Shore's but beasts, and they came along; and
+		 * nobody has lived in the Maw's streets since it broke.
+		 */
 		public boolean peopled() {
-			return this != OVERWORLD && this.shore() == null;
+			return this != OVERWORLD && this.shore() == null && !this.maw();
 		}
 	}
 
@@ -207,7 +217,7 @@ public final class PangaeaPlan {
 		Map<Long, World> dealt = new HashMap<>();
 		List<World> others = new ArrayList<>();
 		for (World world : joined) {
-			if (world == World.FELL || world == World.OVERWORLD || others.contains(world)) {
+			if (world == World.FELL || world == World.OVERWORLD || world.maw() || others.contains(world)) {
 				continue;
 			}
 			others.add(world);
@@ -220,6 +230,7 @@ public final class PangaeaPlan {
 		}
 		dealt.putIfAbsent(key(cells.getFirst()[0], cells.getFirst()[1]), World.OVERWORLD);
 		cells.removeIf(c -> dealt.containsKey(key(c[0], c[1])));
+		this.maw(joined, cells, dealt);
 		cells.sort(Comparator.comparingDouble(c -> hash(this.seed + 24L, c[0], c[1])));
 		Map<World, Double> owed = new java.util.EnumMap<>(World.class);
 		double shares = 0.0;
@@ -254,6 +265,43 @@ public final class PangaeaPlan {
 			owed.merge(best, -1.0, Double::sum);
 		}
 		return Map.copyOf(dealt);
+	}
+
+	/** The Maw's ruins and its city, side by side and well in from the sea, taken out of {@code cells} before the rest are dealt. */
+	private void maw(List<World> joined, List<int[]> cells, Map<Long, World> dealt) {
+		List<World> going = joined.stream().filter(World::maw).distinct().sorted().toList();
+		if (going.isEmpty()) {
+			return;
+		}
+		int[] first = null, second = null;
+		double most = -Double.MAX_VALUE;
+		for (int[] one : cells) {
+			for (int[] two : cells) {
+				if (Math.abs(one[0] - two[0]) + Math.abs(one[1] - two[1]) != 1) {
+					continue;
+				}
+				double worth = Math.min(this.inland(one), this.inland(two)) + hash(this.seed + 27L, one[0] * 64 + two[0], one[1] * 64 + two[1]);
+				if (worth > most) {
+					most = worth;
+					first = one;
+					second = two;
+				}
+			}
+		}
+		if (first == null) {
+			return;
+		}
+		dealt.put(key(first[0], first[1]), going.getFirst());
+		if (going.size() > 1) {
+			dealt.put(key(second[0], second[1]), going.get(1));
+		}
+		cells.removeIf(c -> dealt.containsKey(key(c[0], c[1])));
+	}
+
+	/** How far in from the sea a piece's middle is, as far as that matters to a city (0 to 1). */
+	private double inland(int[] cell) {
+		double[] at = this.heart(cell[0], cell[1]);
+		return Math.clamp(this.shore((int) at[0], (int) at[1]) / (CELL * 0.9), 0.0, 1.0) * 4.0;
 	}
 
 	public static long key(int cellX, int cellZ) {

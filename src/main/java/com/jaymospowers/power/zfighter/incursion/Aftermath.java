@@ -81,6 +81,12 @@ public final class Aftermath {
 		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined};
 	}
 
+	/** Whether the last one to end struck the Overworld: the lands join three days after. */
+	public static boolean struck(MinecraftServer server) {
+		Last last = server.overworld().getAttached(LAST);
+		return last != null && last.how() == LANDED && last.target() == com.jaymospowers.power.zfighter.SpaceFlight.HOME;
+	}
+
 	/** Whether the last one to end was the Wroth. */
 	public static boolean wroth(MinecraftServer server) {
 		Last last = server.overworld().getAttached(LAST);

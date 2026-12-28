@@ -14,13 +14,16 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,8 +64,12 @@ public final class PangaeaSource {
 	}
 
 
+	/** How high over the sea Los Perrito's streets lie (blocks). */
+	private static final int STREETS = 11;
 	/** What's kept has its own country round it, as it always was. */
 	private static final int[] HERE = {0, 0};
+	/** Where the Maw's bare ground is taken from while there's no cut (chunks). */
+	private static final int[] BARE = {-230, -PangaeaCut.WIDE / 2};
 
 	final World world;
 	/** That world, as the game knows it. */
@@ -77,6 +84,9 @@ public final class PangaeaSource {
 	final int rise;
 	/** One of the Far Shore's: its own land, which can say how high it is anywhere. */
 	final @Nullable ShoreLand land;
+	/** One of the Maw's two: the square of it that a piece is laid from, or null while it isn't cut (its bare ground, then); and its air. */
+	final @Nullable PangaeaCut cut;
+	final @Nullable Holder<Biome> air;
 	private final long seed;
 	private final Map<Long, int[]> chosen = new ConcurrentHashMap<>();
 
@@ -104,7 +114,11 @@ public final class PangaeaSource {
 		} else {
 			this.land = null;
 		}
-		this.rise = up + (world == World.AETHER ? sea - 26 : world.shore() != null ? sea - ShoreLand.seaOf(world.shore()) : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
+		this.cut = world.maw() ? PangaeaCuts.of(world) : null;
+		this.air = world.maw() ? level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME,
+			JaymosPowers.id(world == World.PERRITO ? "los_perrito" : "maw_void"))) : null;
+		// (the Maw has no sea: its ruins stand as high as they do there, over home's, and the city's streets a little way up from the shore)
+		this.rise = world.maw() ? up + sea + (this.cut != null && world == World.PERRITO ? STREETS - this.cut.street() : -63) : up + (world == World.AETHER ? sea - 26 : world.shore() != null ? sea - ShoreLand.seaOf(world.shore()) : this.wet() ? sea - ground.generator().getSeaLevel() : 0);
 	}
 
 	/** Whether its hollows have water or lava in them. */
@@ -136,6 +150,8 @@ public final class PangaeaSource {
 		add(out, server, World.VERDANT, ZFighterSpace.DESTS[ZFighterSpace.VERDANT].level(), sea, up);
 		add(out, server, World.SOLMERE, ZFighterSpace.DESTS[ZFighterSpace.SOLMERE].level(), sea, up);
 		add(out, server, World.WROTH, Wroth.LEVEL, sea, up);
+		add(out, server, World.MAW, ZFighterSpace.DESTS[ZFighterSpace.MAW].level(), sea, up);
+		add(out, server, World.PERRITO, ZFighterSpace.DESTS[ZFighterSpace.MAW].level(), sea, up);
 		for (World world : World.values()) {
 			if (world.shore() != null) {
 				add(out, server, world, world.shore().level(), sea, up);
@@ -175,6 +191,11 @@ public final class PangaeaSource {
 	private int[] choose(PangaeaPlan plan, int cellX, int cellZ) {
 		double[] heart = plan.heart(cellX, cellZ);
 		int hx = (int) heart[0], hz = (int) heart[1];
+		if (this.world.maw()) {
+			// (the middle of the cut under the middle of the piece: there's only ever one)
+			int[] corner = this.cut == null ? BARE : new int[] {this.cut.x(), this.cut.z()};
+			return new int[] {corner[0] + PangaeaCut.WIDE / 2 - (hx >> 4), corner[1] + PangaeaCut.WIDE / 2 - (hz >> 4)};
+		}
 		if (this.land != null) {
 			// (out where nothing's built, and whichever part of that world is most itself)
 			int[] at = ShoreLand.part(this.world.shore(), PangaeaPlan.hash(this.seed, cellX, cellZ), PangaeaPlan.hash(this.seed + 31L, cellX, cellZ));
@@ -224,6 +245,10 @@ public final class PangaeaSource {
 
 	/** A chunk of this world as its own generator makes it: ground, its dressing and its caves, and nothing standing on it. */
 	CompletableFuture<ChunkAccess> make(ChunkPos pos) {
+		ProtoChunk kept = this.cut == null ? null : this.cut.chunk(pos, this.ground.heights(), this.containers, this.air);
+		if (kept != null) {
+			return CompletableFuture.completedFuture(kept);
+		}
 		ChunkGenerator generator = this.ground.generator();
 		ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, this.ground.heights(), this.containers, null);
 		return generator.createBiomes(this.ground.randomState(), Blender.empty(), this.noStructures, chunk)

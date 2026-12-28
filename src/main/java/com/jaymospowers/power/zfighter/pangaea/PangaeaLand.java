@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The Nether's pieces lie open under the sky for the most part, with stretches where the roof held; its lava lies level with
  * the sea. The Aether came down: its ground is under your feet, and what of it stayed up hangs low over it. The world that fell
- * is broken ground. Round it all is one sea.
+ * is broken ground. The Maw's ruins and Los Perrito stand as they do in the Maw, cut off along the seams ({@link PangaeaCut}).
+ * Round it all is one sea.
  */
 public final class PangaeaLand {
 	/** How far from a seam, and from the shore, a piece's ground is drawn to the common line (blocks). */
@@ -161,6 +162,9 @@ public final class PangaeaLand {
 		if (source == null) {
 			return this.fell;
 		}
+		if (source.air != null) {
+			return source.air;
+		}
 		int[] from = source.from(this.plan, spot.cellX(), spot.cellZ());
 		return resolvers.apply(source).getNoiseBiome((x >> 2) + from[0] * 4, world == World.AETHER ? 16 : qy - (source.rise - this.up >> 2), (z >> 2) + from[1] * 4);
 	}
@@ -181,6 +185,10 @@ public final class PangaeaLand {
 		Set<World> worlds = this.worlds(chunk.getPos());
 		for (World world : worlds) {
 			PangaeaSource source = this.sources.get(world);
+			if (world.maw()) {
+				// (all there is on it is in the cut)
+				continue;
+			}
 			if (source != null && source.ground.generator() instanceof NoiseBasedChunkGenerator) {
 				PangaeaHeights.during(source.rise, () -> source.ground.generator().applyBiomeDecoration(level, chunk, structures));
 			} else if (world == World.FELL && this.city != null) {
@@ -304,6 +312,10 @@ public final class PangaeaLand {
 			this.shore(to, of, source, bx, bz, x, z, line, pull, spot);
 			return;
 		}
+		if (world.maw()) {
+			this.streets(to, of, source, bx, bz, x, z, line, pull, spot);
+			return;
+		}
 		int ceiling = of.top;
 		if (source.roofed()) {
 			// (its own bottom is at 0, its lava at its sea level) open to the sky but where the roof held, well in from the seams
@@ -364,6 +376,49 @@ public final class PangaeaLand {
 				to.set(bx, y, bz, water && y >= this.sea ? Blocks.AIR.defaultBlockState() : state);
 			} else if (sea && y < this.sea) {
 				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 6.0) {
+			for (int y = top + 1; y < this.sea; y++) {
+				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 14.0 && pull > 0.5) {
+			this.beach(to, bx, bz, x, z, top, spot.shore());
+		}
+		this.tear(to, bx, bz, x, z, top, this.crack(x, z, spot, spot.shore()), spot);
+		this.bedrock(to, bx, bz, x, z);
+	}
+
+	/**
+	 * The Maw's ruins and its city: all of a cut moved up or down as one, so no street or wall is sheared, but for a strip along the
+	 * seams and the shore, where nothing stands and the ground runs down or up to the common line.
+	 */
+	private void streets(Columns to, Columns of, PangaeaSource source, int bx, int bz, int x, int z, double line, double pull, Spot spot) {
+		boolean cut = source.cut != null && source.cut.has(of.x0 >> 4, of.z0 >> 4), stands = pull <= 0.04;
+		int ground;
+		if (cut) {
+			// the street's height, or whatever of it is left there: a hole in it, or the foot of a wall
+			int street = (int) Math.round(source.cut.street(of.x0 + bx, of.z0 + bz));
+			ground = Math.clamp(of.ground(bx, bz, street + 2), street - 8, street + 2);
+		} else {
+			ground = of.ground(bx, bz, of.top);
+		}
+		int top = stands ? ground + source.rise : (int) Math.round(ground + source.rise + (line - ground - source.rise) * pull), move = top - ground;
+		for (int y = top; y >= to.bottom; y--) {
+			BlockState state = y - move >= (cut ? PangaeaCut.FLOOR : of.bottom) ? of.get(bx, y - move, bz) : null;
+			// (cellars and holes stay as they are where the city stands, and are filled where it doesn't)
+			if (state == null || state.is(Blocks.BEDROCK) || !stands && air(state)) {
+				state = y == top ? Blocks.GRAVEL.defaultBlockState() : y < this.up ? Blocks.DEEPSLATE.defaultBlockState() : source.rock;
+			}
+			to.set(bx, y, bz, state);
+		}
+		if (stands) {
+			for (int y = top + 1; y - move <= of.top && y <= to.top; y++) {
+				BlockState state = of.get(bx, y - move, bz);
+				if (!air(state)) {
+					to.set(bx, y, bz, state);
+				}
 			}
 		}
 		if (spot.shore() <= 6.0) {

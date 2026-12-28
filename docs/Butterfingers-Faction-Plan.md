@@ -1,4 +1,4 @@
-# The Los Perrito survivors: a machine faction from Butterfingers (plan, 2026-11-29)
+# The Mosslorn survivors: a machine faction from Butterfingers (plan, 2026-11-29)
 
 Andy: "another faction in the future that fights the zombies and frostborn", built on Butterfingers
 (https://www.curseforge.com/minecraft/mc-mods/butterfingers).
@@ -11,7 +11,7 @@ Andy: "another faction in the future that fights the zombies and frostborn", bui
   finds in the jar.
 - **Before building anything a player meets**, follow `new-gameplay`. Questions Andy hasn't answered are under "Open
   questions": ask them instead of guessing.
-- Lore goes in `docs/vault/Live/Lore.md` under *The future: Los Perrito*, marked `(new)`.
+- Lore goes in `docs/vault/Live/Lore.md` under *The future: Mosslorn*, marked `(new)`.
 
 ## What Butterfingers is (from its CurseForge page only; the jar hasn't been opened)
 - By **VECTOR** (CurseForge account CEOofNEXTTECH), project id **1674395**. Latest is 0.8.7 (2026-11-29), with a file
@@ -36,7 +36,7 @@ Andy: "another faction in the future that fights the zombies and frostborn", bui
 ## Andy's picks
 | Question | Pick |
 |---|---|
-| Who they are | **Los Perrito survivors, with the Omen pilots** |
+| Who they are | **Mosslorn survivors, with the Omen pilots** |
 | Where they're found | **The future only** |
 | How they treat you | **Wary until you earn it** |
 | The androids | **Enemies too**, so they fight the Warrior-born dead, the Frostborn troopers and the androids |
@@ -71,7 +71,7 @@ All in `src/main/java/com/jaymospowers/power/chrono/future/`. Read `docs/codemap
 - `FutureOmens`, `FutureOmen`, `FutureOmenPilots`: the Omens (the red and the blue) and their pilots, who are MCA
   villagers.
 - `FutureGuns`, `GunGear`, `MuzzleFlash`, `FutureWorky`, `FutureCars`.
-- Lore: `docs/vault/Live/Lore.md`, *The future: Los Perrito*, *The three-sided war*, *The troopers*, *The last pilots*.
+- Lore: `docs/vault/Live/Lore.md`, *The future: Mosslorn*, *The three-sided war*, *The troopers*, *The last pilots*.
 
 ## Patches
 

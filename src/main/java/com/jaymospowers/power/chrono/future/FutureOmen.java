@@ -316,7 +316,7 @@ public class FutureOmen extends PathfinderMob implements GeoEntity {
 	static ItemStack log(boolean blue) {
 		String[] pages = blue
 			? new String[] {
-				"Blue Two, whatever day this is.\n\nLos Perrito's lights went out district by district. From the hatch you could watch the dark come up Main Street.",
+				"Blue Two, whatever day this is.\n\nMosslorn's lights went out district by district. From the hatch you could watch the dark come up Main Street.",
 				"Worky mapped three clear streets. Two are not clear any more.\n\nThe dead come in at night. The tin ones come in always.",
 				"My lunch is still on the dash.\n\nI will finish the sortie. Somebody has to be standing when the last bus gets out."}
 			: new String[] {

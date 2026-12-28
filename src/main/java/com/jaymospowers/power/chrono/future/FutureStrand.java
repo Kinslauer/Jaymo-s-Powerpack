@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Strand (Andy's grand castle pick m2, 2026-12-19: PaleoTech's Seaside Plaza as "The future: a ruined seaside district
- * on the coast past Los Perrito, with hordes, like the city"). The map's whole seafront, cut by
+ * on the coast past Mosslorn, with hordes, like the city"). The map's whole seafront, cut by
  * {@code tools/paleotech_steadings/cut.py strand_0..2.json} into {@code structure/strand/part_0..2.nbt} (credits in
  * {@code licenses/paleotech/CREDITS.md}): its row of shops, the hall over the square, the tram road, the beach and the
  * fairground pier with its sea; the jungle hill behind it is left out, so the ruined city runs right up to the shops' backs.

@@ -41,6 +41,13 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
 - **The trial** (`Pangaea.TRIAL`, `/pangaea walk [world]`, `/pangaea here`, operators only): the land of every world, by
   itself, touching nothing. Look at this first.
 
+- **The Maw's two** (Andy, 2026-12-28: "yes add both, as los perrito should now be part of the maw"; and the Lost Cities still
+  spawn too): its ruins and Los Perrito, a piece each, side by side. Neither can be made by a generator, so a square 72 chunks
+  wide of each is cut out of the Maw as it stands (`PangaeaCuts`, `PangaeaCut`, kept in the world's `jaymospowers/pangaea_maw`
+  and `pangaea_perrito`) and laid from that, whole, but for a strip along the seams. The Maw can't be lost, so they go in with
+  every joining once they're cut; on lands that joined without them they come down as the Far Shore's worlds do
+  (`PangaeaLanding`). `World`'s order is in every joined land's sums: a new world goes last.
+
 ## In parts, each its own pull request
 
 1. The land by itself, in the trial.
@@ -62,6 +69,7 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
   to them.
 - **The Wroth next door** stop all at once to look at you, get ordinary talk slightly wrong, and turn on you after one and a half to four minutes
   near their hold. Their raids always take somebody home.
+- **The Maw's pieces** have nobody on them and no lord, so Oskar needs no word from there.
 - **The other way back** (Andy, 2026-12-28): the Gatekeeper, beaten in earnest, takes the land apart again and Oskar lives. Oskar says so himself if asked, and
   where the gate is. `docs/Incursions-Plan.md`, 10.
 - **Oskar** wants a lord's word from every world in the land but the Wroth, and every player's who is on. A lord is moved by the truth, by duty or by

@@ -65,7 +65,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Maw's holdouts (Z Fighter's beat sheet, Y4; Andy, 2026-12-02: "the Maw should be inhabited (check Lore): future humans
  * with mechs fighting androids and zombies, not all future tech, maybe one prototype walker"; the Lore's "The Maw's
- * holdouts"; his picks, 2026-12-09). Some of Los Perrito's holdouts followed the androids back down the years to the Maw's last
+ * holdouts"; his picks, 2026-12-09). Some of Mosslorn's holdouts followed the androids back down the years to the Maw's last
  * days, came out under the broken world and stayed. They are the future's survivors ({@link FutureSurvivors}): MCA's people,
  * driven the same way, fighting the same foes.
  * <ul>
@@ -81,10 +81,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Air.</b> The Maw has none, but their walls hold it: inside a base's wall you breathe, and air gear fills again as it
  * does by a pod ({@link #breathable}, read by {@code Breath}). Outside the wall they wear sealed helms ({@link #dress}), and
  * mended plate carriers always.</li>
- * <li><b>Their foes.</b> The Warrior-born dead come out of hives in the ruins as in Los Perrito ({@link #HIVES}, through
+ * <li><b>Their foes.</b> The Warrior-born dead come out of hives in the ruins as in Mosslorn ({@link #HIVES}, through
  * {@link FutureHives}); the androids arrive in a flash out of time, a few at a time near a player and now and then in a push
  * on a base ({@link #androids}).</li>
- * <li><b>Trust.</b> Their own ({@link #TRUST}), earned as with Los Perrito's: put down the dead or the machines near them.
+ * <li><b>Trust.</b> Their own ({@link #TRUST}), earned as with Mosslorn's: put down the dead or the machines near them.
  * Trusted fully in one, the other starts you halfway ({@link FutureSurvivors#earn}). A Warrior-born earns it at half the rate
  * and gets hard words. A stranger may come in out of the dust to breathe, but not into the shack.</li>
  * </ul>
@@ -195,7 +195,7 @@ public final class MawHoldouts {
 
 	// ---------------------------------------------------------------- where
 
-	/** The spot of square ({@code cellX}, {@code cellZ}), or null if it has no base. */
+	/** The spot of square ({@code cellX}, {@code cellZ}), or null if it has no base (none stands in Los Perrito: its streets are the dead's). */
 	static @Nullable BlockPos anchor(ServerLevel level, int cellX, int cellZ) {
 		long h = level.getSeed() ^ cellX * 0x9E3779B97F4A7C15L ^ cellZ * 0xC2B2AE3D27D4EB4FL ^ 0x4D41574241534553L;
 		RandomSource random = RandomSource.create(h);
@@ -204,7 +204,8 @@ public final class MawHoldouts {
 		}
 		int x = cellX * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
 		int z = cellZ * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
-		if (flat(x, z, 0, 0) < CLEAR_OF_MIDDLE * CLEAR_OF_MIDDLE || flat(x, z, WALKER_SPOT.getX(), WALKER_SPOT.getZ()) < WALKER_APART * WALKER_APART) {
+		if (flat(x, z, 0, 0) < CLEAR_OF_MIDDLE * CLEAR_OF_MIDDLE || flat(x, z, WALKER_SPOT.getX(), WALKER_SPOT.getZ()) < WALKER_APART * WALKER_APART
+			|| com.jaymospowers.power.zfighter.perrito.PerritoMap.covers(new ChunkPos(x >> 4, z >> 4))) {
 			return null;
 		}
 		return new BlockPos(x, 0, z);
