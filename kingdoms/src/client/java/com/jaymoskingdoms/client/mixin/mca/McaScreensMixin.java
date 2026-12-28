@@ -57,7 +57,7 @@ abstract class McaScreensMixin {
 	private static final String[] PLACES = {"healer", "butcher", "smith", "tavern", "stables", "ruler", "changer", "emeralds", "news", "well", "spring", "home"};
 	/** The Shops page Ask the Way opens (Andy's storefronts, 2026-12-27), and what's on it. */
 	private static final String SHOPS = "gui.button.way.shops", SHOPS_PAGE = "way_shops";
-	private static final String[] SHOP_PLACES = {"general", "bakery", "tailor", "apothecary", "arms", "pawn", "books", "jewels"};
+	private static final String[] SHOP_PLACES = {"general", "bakery", "tailor", "apothecary", "arms", "pawn", "books", "jewels", "hall"};
 	/** The Interact row Ask the Way goes on: under MCA's own (gift ... professions on row 8). */
 	private static final int WAY_ROW = 8;
 	/** MCA's Follow Me, Stay Here and Go About Your Day, which Orders replaces; the row Orders goes on; the last row of MCA's own that stays put. */
