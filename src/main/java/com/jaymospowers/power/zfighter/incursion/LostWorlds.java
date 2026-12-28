@@ -81,6 +81,13 @@ public final class LostWorlds {
 		throwOut(server, target);
 	}
 
+	/** The first of them that was lost is whole again, made of its own pieces. */
+	static void mend(MinecraftServer server) {
+		int lost = all(server);
+		server.overworld().setAttached(LOST, lost & lost - 1);
+		Incursion.set(server, Incursion.state(server));
+	}
+
 	/** (An operator's) it's whole again. */
 	static void restore(MinecraftServer server) {
 		server.overworld().removeAttached(LOST);

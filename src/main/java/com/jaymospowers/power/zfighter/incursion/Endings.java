@@ -103,11 +103,13 @@ public final class Endings {
 		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
 		over(server, state, true, 0.0F, "");
+		Impact.struck(state);
 	}
 
 	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {
 		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
 		Incursion.end(server);
+		server.overworld().setAttached(Orchestrator.SEEN, true);
 		server.overworld().removeAttached(Ferry.LIFTED);
 		Upfall.over(state, broken);
 		Over told = new Over(state, broken);

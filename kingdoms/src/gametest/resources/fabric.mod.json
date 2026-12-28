@@ -5,6 +5,9 @@
 	"name": "Jaymo's Kingdoms game tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"com.jaymoskingdoms.CloseWatch"
+		],
 		"fabric-gametest": [
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.PackWaterTests",
@@ -15,6 +18,7 @@
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",
 			"com.jaymoskingdoms.CrouchOverlayTests",
+			"com.jaymoskingdoms.starlight.boss.GatekeeperTests",
 			"com.jaymoskingdoms.BoatCompanionTests",
 			"com.jaymoskingdoms.HomeTrapTests",
 			"com.jaymoskingdoms.StreetLifeTests",

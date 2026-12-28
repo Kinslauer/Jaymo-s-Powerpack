@@ -161,7 +161,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		// the boxing style you fight in, of those you know (BoxingStyleScreen)
 		BOXING_STYLE = 64,
 		// (Andy, 2026-12-27: "knocking should be enabled with a gesture or interacting with a locked door") Kingdoms' Knocking
-		KNOCK = 65;
+		KNOCK = 65,
+		// (Andy: "You can gain the ... world breaking/creating power by killing him") for whoever killed the Gatekeeper (WorldPower)
+		WORLD_BREAK = 66, WORLD_MAKE = 67;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -171,7 +173,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock", "world_break", "world_make"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -205,7 +207,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	 * The Heritage slice's tiles from Powers' own slots, after the heritage's own: (Andy's pick) Darkvision moves here off
 	 * Utility, and Fold arms (Illager-born) and the nanite wheel (the Swarm) get a second way in.
 	 */
-	private static final int[] HERITAGE_SLOTS = {DARKVISION, FOLD_ARMS, NANITES};
+	private static final int[] HERITAGE_SLOTS = {DARKVISION, FOLD_ARMS, NANITES, WORLD_BREAK, WORLD_MAKE};
 	/** A brew the pick would take past the harm line: the red its tile and box are tinted. */
 	private static final int HARM_RED = 0xFFE04848;
 	/** The pointer's dots without the light effects: vanilla's label grey on the light grey, near-white on the dark UI. */
@@ -485,6 +487,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
+			case WORLD_BREAK, WORLD_MAKE -> com.jaymospowers.power.zfighter.incursion.WorldPower.has(player);
 			// (with your swarm resting out of you, its pod page: Andy's nanite suit pick a1)
 			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()
 				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE;
@@ -885,6 +888,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case CLASS_ABILITY -> Items.BOOK;
 			case DARKVISION -> Items.ENDER_EYE;
 			case EXEC_VIEW -> Items.PAINTING;
+			case WORLD_BREAK -> Items.MACE;
+			case WORLD_MAKE -> Items.GRASS_BLOCK;
 			case SPIRIT_COMMAND -> Items.AMETHYST_CLUSTER;
 			case SPIRIT_GUARD -> Items.SHIELD;
 			case SPIRIT_READY -> Items.ECHO_SHARD;
@@ -1398,6 +1403,8 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 					flip.run();
 				}
 			}
+			case WORLD_BREAK, WORLD_MAKE -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+				new com.jaymospowers.power.zfighter.incursion.WorldPower.Use(slot == WORLD_MAKE));
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();

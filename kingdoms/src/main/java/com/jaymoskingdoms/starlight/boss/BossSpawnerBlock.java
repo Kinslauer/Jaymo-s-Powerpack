@@ -73,7 +73,8 @@ public class BossSpawnerBlock extends BaseEntityBlock {
 				return;
 			}
 			if (level.getGameTime() % LOOK_EVERY != 0 || level.getDifficulty() == Difficulty.PEACEFUL
-				|| !(this.getBlockState().getBlock() instanceof BossSpawnerBlock block)) {
+				|| !(this.getBlockState().getBlock() instanceof BossSpawnerBlock block)
+				|| block == StarlightBosses.GATEKEEPER_SPAWNER && com.jaymoskingdoms.PowersCompat.orchestratorGone(level.getServer())) {
 				return;
 			}
 			BlockPos pos = this.getBlockPos();

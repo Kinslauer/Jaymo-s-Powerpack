@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * <li>A roof stops you. Sneaking on the ground as it surges, or on a ladder, you hold on and stay.</li>
  * <li>Whoever has the Gravity power keeps their own weight ("steady gravity"), and so does everyone in an Immense Field or
  * near Dunna of the Farwatch ({@link Upfall#held}).</li>
+ * <li>Over the {@link Crossing line} between the two worlds you fall up, onto the other one.</li>
  * </ul>
  */
 final class Footing {
@@ -47,6 +48,8 @@ final class Footing {
 	private static int next = -1, until = -1;
 	/** Whoever is holding on to the ground through one. */
 	private static final Set<UUID> GRIPS = new HashSet<>();
+	/** Whoever is over the {@link Crossing line}, falling up. */
+	private static final Set<UUID> TURNED = new HashSet<>();
 
 	private Footing() {
 	}
@@ -54,6 +57,7 @@ final class Footing {
 	static void forget() {
 		next = until = -1;
 		GRIPS.clear();
+		TURNED.clear();
 	}
 
 	/** Whether it's surging now. */
@@ -63,6 +67,7 @@ final class Footing {
 
 	static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
+		Crossing.tick(server, player -> TURNED.contains(player.getUUID()));
 		if (now % EVERY != 0) {
 			return;
 		}
@@ -100,11 +105,19 @@ final class Footing {
 		ServerLevel level = player.level();
 		Pull pull = Upfall.on(level);
 		boolean light = pull != null && pull.has(Stage.GATHERING) && player.isAlive() && !player.isSpectator() && !own(player) && Adrift.open(level, player);
-		boolean lifts = light && surging() && pull.left() >= 1.0F && !player.isPassenger() && !player.isInWater() && !player.isSleeping() && !flies(player);
+		boolean over = light && player.getY() > Crossing.line(level, pull);
+		boolean lifts = light && (surging() || over) && pull.left() >= 1.0F && !player.isPassenger() && !player.isInWater() && !player.isSleeping() && !flies(player);
 		boolean grips = lifts && (player.onGround() && player.isShiftKeyDown() || player.onClimbable());
 		grip(player, grips && !player.onClimbable());
+		if (over && lifts && !grips) {
+			if (TURNED.add(player.getUUID())) {
+				Crossing.turns(player);
+			}
+		} else {
+			TURNED.remove(player.getUUID());
+		}
 		double off = light ? lighter(pull) : 0.0;
-		set(player, Attributes.GRAVITY, WEIGHT_ID, lifts && !grips ? -SURGE : -off, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		set(player, Attributes.GRAVITY, WEIGHT_ID, lifts && !grips ? over ? -1.0 - Crossing.TURNED : -SURGE : -off, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, FALL_ID, off / LIGHTEST * SOFTER, AttributeModifier.Operation.ADD_VALUE);
 	}
 
