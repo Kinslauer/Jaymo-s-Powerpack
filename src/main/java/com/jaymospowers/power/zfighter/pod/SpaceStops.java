@@ -303,7 +303,9 @@ public final class SpaceStops {
 					int flat = x * x + z * z;
 					double bumps = 0.08 * Math.sin(x * 0.7) + 0.08 * Math.sin(z * 0.6 + 1.0) + 0.06 * Math.sin(y * 0.9 + x * 0.3);
 					double rock = flat / (double) (out * out) + y * y / (double) (high * high);
-					if (rock + bumps >= 1.0 && !(y == 0 && flat <= HALL * HALL)) {
+					// (the bay the window's in stands out from the rock, which is too thin up there to hold it)
+					boolean bay = x > 0 && Math.abs(z) <= 5 && y >= 1 && y <= 6 && flat <= (HALL + 1) * (HALL + 1);
+					if (rock + bumps >= 1.0 && !bay && !(y == 0 && flat <= HALL * HALL)) {
 						continue;
 					}
 					// (hollow over the floor, with a door toward each pad)

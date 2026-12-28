@@ -99,7 +99,17 @@ public final class FarShoreTests {
 			check(helper, level.getBlockState(c.offset(out, 1, 0)).isAir() && level.getBlockState(c.offset(out, 2, 0)).isAir() && !level.getBlockState(c.offset(out, 0, 0)).isAir(),
 				"the way out to the pad should be clear at %s", out);
 		}
-		check(helper, level.getBlockState(c.offset(9, 5, 0)).is(Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.ORANGE)), "it should have its window");
+		// (from the floor up, going out from the middle toward the sun, something should stop you before the dark does)
+		for (int up = 4; up <= 5; up++) {
+			for (int side = -4; side <= 4; side++) {
+				boolean pane = false;
+				for (int out = 1; out <= 12 && !pane; out++) {
+					pane = !level.getBlockState(c.offset(out, up, side)).isAir();
+				}
+				check(helper, pane, "the window should be whole, %s up and %s along", up, side);
+			}
+		}
+		check(helper, level.getBlockState(c.offset(10, 5, 0)).is(Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.ORANGE)), "and of orange glass, not %s", level.getBlockState(c.offset(10, 5, 0)));
 		helper.succeed();
 	}
 }
