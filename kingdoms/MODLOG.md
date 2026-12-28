@@ -31927,3 +31927,7 @@ Built; not played.
   (`ForbiddenArts.wreath`). The magic is the wreath's own, so it leaves no corruption on you.
 - A clinging curse asks Powers whether it holds just now (`ItemBonds.clinging`), so Crimson Wrath lets go near Azure Hope.
 - Game tests: `WreathTests` (the curse with and without Hope near or lifted, the crime, and Plunder on a villager). Not played.
+
+## 0.26.92 (2026-12-28): the future's city is Mosslorn in the notes (#4356)
+
+- Los Perrito is the Maw's city now and the future's is Mosslorn (Powers' change); only comments change here.
