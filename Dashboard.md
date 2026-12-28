@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 16:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 18:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,9 +24,16 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4326 A lost Overworld leaves the joined land (Powers, Kingdoms, 2026-12-27)
+- [ ] #4325 Oskar's way back (Powers, 2026-12-27)
+- [ ] #4323 Lords of the joined land (Powers, Kingdoms, 2026-12-27)
+- [ ] #4322 Each piece of the joined land keeps its own world's rules (Powers, 2026-12-27)
+- [ ] #4320 The lands can join in the Overworld's place, and come apart again (operators, test worlds) (Powers, 2026-12-27)
 - [ ] #4319 Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (Powers, Kingdoms, 2026-12-27)
+- [ ] #4317 The joined land, to look over before it can happen (Powers, 2026-12-27)
 - [ ] #4316 falling worlds are remembered, and the Farwatch on breaking them (Powers, Kingdoms, 2026-12-27)
 - [ ] #4315 stronger guards, and players keep their feet (Powers, Kingdoms, Kitchen, 2026-12-27)
+- [ ] #4314 drink from a corpse's wounds, and eat a severed limb (Powers, Kingdoms, 2026-12-27)
 - [ ] #4312 the wroth stacked - our world's double, all the way up and down (Powers, Kingdoms, 2026-12-27)
 - [ ] #4311 deep space - worlds that hold still, no end to it, breath and burnt clothes (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
@@ -77,14 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4257 the sides of the Wroth raid each other (Powers, 2026-12-26)
 - [ ] #4256 eight other ways to live in the Wroth (Powers, Kitchen, 2026-12-26)
 - [ ] #4255 the holds of the Wroth drink blood (Powers, Kitchen, 2026-12-26)
-- [ ] #4253 holds and camps of the Wroth live, grow and starve (Powers, 2026-12-26)
-- [ ] #4252 the Wroth's ground is ash at last (Powers, 2026-12-26)
-- [ ] #4251 the Wroth has dried up (Powers, 2026-12-26)
-- [ ] #4250 Timed links: click as your blow lands (Powers, 2026-12-26)
-- [ ] #4249 the eastern weapons reach as far as they look (Powers, Kingdoms, 2026-12-26)
-- [ ] #4248 the Wroth's three sides (Powers, Kingdoms, 2026-12-26)
-- [ ] #4247 Follow-up hits land (Powers, Kingdoms, Kitchen, 2026-12-26)
-- …and 1664 older ones.
+- …and 1671 older ones.
 
 ## Health
 
