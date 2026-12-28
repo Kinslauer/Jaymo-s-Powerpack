@@ -1472,7 +1472,12 @@ final class Caravans {
 				pull = wagon;
 			} else {
 				// ((0.7.490) an illager carter on a draft horse of the camp's: TradeRoutes.horse)
-				AbstractHorse horse = w != null ? Cavalry.mount(level, w, home, true) : TradeRoutes.horse(level, carter, home);
+				// Keep the goods on the existing caravan ledger so unloading or spilling never copies cargo.
+				PathfinderMob horse = w != null && c.hold() < 0 && !c.smuggle() && AnimalTowns.kind(level, home).equals("elephant")
+					? NaturalistWork.mount(level, carter, "elephant", TAG) : null;
+				if (horse == null) {
+					horse = w != null ? Cavalry.mount(level, w, home, true) : TradeRoutes.horse(level, carter, home);
+				}
 				if (horse == null) {
 					McaCompat.vanish(carter);
 					continue;

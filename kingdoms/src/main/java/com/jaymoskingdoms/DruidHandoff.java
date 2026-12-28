@@ -106,6 +106,7 @@ public final class DruidHandoff {
 			if (druid == null || Downed.isDowned(druid) || Frights.afraid(druid.getUUID())) {
 				continue;
 			}
+			AnimalBonds.confront(level, druid);
 			Task task = TASKS.get(druid.getUUID());
 			if (task != null) {
 				stepTask(level, druid, task, now);

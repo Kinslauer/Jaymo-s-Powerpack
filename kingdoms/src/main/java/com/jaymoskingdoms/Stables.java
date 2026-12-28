@@ -988,7 +988,7 @@ public final class Stables {
 		if (!pay(player, f, Races.FEE)) {
 			return 0;
 		}
-		if (!Races.start(player, w.mob().position(), course)) {
+		if (!Races.start(player, w.mob().position(), course, f)) {
 			giveSilver(player, Races.FEE);
 			tell(player, Component.translatable("message.jaymoskingdoms.race.no_course").withStyle(ChatFormatting.GRAY));
 			return 0;

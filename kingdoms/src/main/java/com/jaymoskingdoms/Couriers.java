@@ -393,9 +393,9 @@ final class Couriers {
 	// ---- in and out of the world ----------------------------------------------------------------------------------------
 
 	private static void loaded(Entity entity, ServerLevel level) {
-		if (entity instanceof AbstractHorse horse && horse.entityTags().contains(HORSE_TAG) && !horse.isVehicle()) {
+		if (entity.entityTags().contains(HORSE_TAG) && !entity.isVehicle()) {
 			// (a courier's horse left behind: back to its stable)
-			STALE.add(horse);
+			STALE.add(entity);
 			return;
 		}
 		if (!(entity instanceof Villager v)) {
@@ -501,6 +501,10 @@ final class Couriers {
 	/** A saddled courser under {@code courier}. */
 	static void mount(ServerLevel level, Villager courier) {
 		if (courier.isPassenger()) {
+			return;
+		}
+		if (level.getBiome(courier.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
+			&& NaturalistWork.courser(level, courier)) {
 			return;
 		}
 		AbstractHorse horse = Equestrian.create(level, Breed.COURSER, courier.blockPosition(), EntitySpawnReason.MOB_SUMMONED);

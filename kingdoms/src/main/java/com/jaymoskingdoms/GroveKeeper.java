@@ -222,6 +222,9 @@ public final class GroveKeeper {
 		}
 		if ((v.tickCount + v.getId()) % 20 == 0) {
 			Druids.buffs(v, form);
+			if (form.equals(Druids.BEAR)) {
+				ShapeMoves.guard(level, v);
+			}
 		}
 		if (v.distanceToSqr(enemy) > 6.25) {
 			if (now >= nextWalk) {

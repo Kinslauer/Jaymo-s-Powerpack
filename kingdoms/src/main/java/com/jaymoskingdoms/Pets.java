@@ -83,6 +83,7 @@ final class Pets {
 	}
 
 	static void register() {
+		AnimalBonds.register();
 		ServerTickEvents.END_SERVER_TICK.register(Pets::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Pets::died);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Pets::allowDamage);
@@ -95,6 +96,14 @@ final class Pets {
 	/** {@code pet} is one of the townsfolk's. */
 	static boolean villagePet(TamableAnimal pet) {
 		return pet.hasAttached(VILLAGE_PET);
+	}
+
+	private static boolean local(TamableAnimal a) {
+		return switch (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()).toString()) {
+			case "naturalist:bird", "naturalist:capybara", "naturalist:tortoise", "naturalist:hedgehog", "naturalist:crab",
+				"naturalist:giraffe", "naturalist:ostrich", "naturalist:rat" -> true;
+			default -> false;
+		};
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -117,6 +126,9 @@ final class Pets {
 			for (TamableAnimal pet : pets) {
 				if (!(pet.getOwner() instanceof Villager owner) || !owner.isAlive()) {
 					continue;
+				}
+				if (local(pet)) {
+					AnimalMeet.tend(level, f, owner, pet);
 				}
 				if (random.nextFloat() < FUSS_CHANCE && !pet.isBaby() && owner.distanceTo(pet) <= FUSS_NEAR && Routines.free(owner, Royals.timeOfDay(level))
 					&& !Routines.busy(owner) && !Festivals.going(owner)) {
@@ -155,7 +167,9 @@ final class Pets {
 			return;
 		}
 		List<TamableAnimal> strays = level.getEntitiesOfClass(TamableAnimal.class, box,
-			a -> a.isAlive() && !a.isTame() && !a.isBaby() && (a instanceof Cat || a instanceof Wolf w && !w.isAngry()));
+			a -> a.isAlive() && !a.isTame() && !a.isBaby() && (a instanceof Cat || a instanceof Wolf w && !w.isAngry()
+				|| local(a) && !a.isLeashed() && !a.isNoAi() && !a.isPassenger() && !a.hasCustomName()
+				&& !a.isPersistenceRequired() && !a.requiresCustomPersistence() && a.getOwnerReference() == null && a.getMainHandItem().isEmpty()));
 		TamableAnimal pet = strays.isEmpty() ? null : strays.get(random.nextInt(strays.size()));
 		if (pet == null) {
 			if (now - STRAY.getOrDefault(f.id(), -STRAY_TICKS) < STRAY_TICKS) {
@@ -179,7 +193,7 @@ final class Pets {
 		return without.isEmpty() ? null : without.get(random.nextInt(without.size()));
 	}
 
-	private static void keep(ServerLevel level, Faction f, Villager keeper, TamableAnimal pet) {
+	static void keep(ServerLevel level, Faction f, Villager keeper, TamableAnimal pet) {
 		pet.setTame(true, true);
 		pet.setOwner(keeper);
 		pet.setOrderedToSit(false);
@@ -201,6 +215,9 @@ final class Pets {
 		BehaviorUtils.setWalkAndLookTargetMemories(owner, pet, 0.5F, 1);
 		owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getEyeY() + 0.3, pet.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
+		if (local(pet)) {
+			return;
+		}
 		level.playSound(null, pet.getX(), pet.getY(), pet.getZ(), pet instanceof Cat ? SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().value() : SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).adultSounds().pantSound().value(),
 			SoundSource.NEUTRAL, 0.6F, 1.0F);
 		if (random.nextInt(3) == 0) {

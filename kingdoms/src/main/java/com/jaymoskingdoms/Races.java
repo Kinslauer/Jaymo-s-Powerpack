@@ -20,6 +20,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +48,7 @@ public final class Races {
 	/** A Rider's prize, as a share of the course's. */
 	public static final double RIDER_PRIZE = 1.5;
 
-	private record Race(int course, ResourceKey<Level> dimension, Vec3 from, Vec3 finish, long start) {
+	private record Race(UUID mount, int town, int course, ResourceKey<Level> dimension, Vec3 from, Vec3 finish, long start) {
 		double distance() {
 			return Math.sqrt(this.from.distanceToSqr(this.finish));
 		}
@@ -57,6 +60,7 @@ public final class Races {
 	}
 
 	public static void register() {
+		AnimalMeet.register();
 		ServerTickEvents.END_LEVEL_TICK.register(Races::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RACES.clear());
 	}
@@ -65,14 +69,25 @@ public final class Races {
 		return RACES.containsKey(player.getUUID());
 	}
 
-	/** {@code player} on their own horse (or riding one they steer), able to race. */
-	static @Nullable AbstractHorse mount(ServerPlayer player) {
-		return player.getVehicle() instanceof AbstractHorse horse && Equestrian.mount(horse) && horse.getControllingPassenger() == player
-			&& com.jaymoskingdoms.equestrian.Bonding.owner(horse, player) ? horse : null;
+	/** The same steered, owned mount must enter and finish. */
+	static @Nullable Mob mount(ServerPlayer player) {
+		if (!(player.getVehicle() instanceof Mob animal) || animal.isBaby() || animal.getControllingPassenger() != player) {
+			return null;
+		}
+		String id = BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()).toString();
+		if (animal instanceof AbstractHorse horse) {
+			return (Equestrian.mount(horse) || id.equals("naturalist:zebra")) && com.jaymoskingdoms.equestrian.Bonding.owner(horse, player) ? horse : null;
+		}
+		return (id.equals("naturalist:giraffe") || id.equals("naturalist:ostrich")) && animal instanceof TamableAnimal tame
+			&& tame.isTame() && tame.isOwnedBy(player) ? animal : null;
 	}
 
 	/** Sets {@code player} off on course {@code course} from {@code from}. False if no finish could be laid (nothing is charged then). */
-	static boolean start(ServerPlayer player, Vec3 from, int course) {
+	static boolean start(ServerPlayer player, Vec3 from, int course, Faction town) {
+		Mob animal = mount(player);
+		if (animal == null) {
+			return false;
+		}
 		ServerLevel level = player.level();
 		int distance = DISTANCE[Mth.clamp(course, 0, DISTANCE.length - 1)];
 		float angle = level.getRandom().nextFloat() * Mth.TWO_PI;
@@ -86,7 +101,8 @@ public final class Races {
 				continue;
 			}
 			Vec3 finish = new Vec3(x + 0.5, y, z + 0.5);
-			RACES.put(player.getUUID(), new Race(course, level.dimension(), from, finish, level.getGameTime()));
+			RACES.put(player.getUUID(), new Race(animal.getUUID(), town.id(), course, level.dimension(), from, finish, level.getGameTime()));
+			AnimalMeet.start(level, town, animal, player, finish);
 			level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.race.start", distance, x, z).withStyle(ChatFormatting.GOLD));
 			return true;
@@ -119,7 +135,9 @@ public final class Races {
 			}
 			double dx = race.finish.x - player.getX(), dz = race.finish.z - player.getZ();
 			double left = Math.sqrt(dx * dx + dz * dz);
-			if (left <= FINISH_REACH && mount(player) != null) {
+			Mob mount = mount(player);
+			if (left <= FINISH_REACH && mount != null && race.mount.equals(mount.getUUID())) {
+				AnimalMeet.result(level, race.town, player, mount, race.course, ticks);
 				it.remove();
 				finish(level, player, race, ticks);
 				continue;
@@ -150,7 +168,7 @@ public final class Races {
 			.withStyle(ChatFormatting.GOLD));
 	}
 
-	private static String time(long ticks) {
+	static String time(long ticks) {
 		long s = ticks / 20;
 		return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
 	}

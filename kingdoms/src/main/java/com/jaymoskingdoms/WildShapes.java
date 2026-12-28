@@ -80,7 +80,7 @@ public final class WildShapes {
 	static final float ELDER_TIME = 0.5F, TREANT_SIZE = 0.8F, ELEMENTAL_SIZE = 1.2F;
 
 	public static final String SHAPES = "dru_shapes", LONG_KEY = "dru_long", FOXSTAG = "dru_foxstag", MOON = "dru_moon", LAND = "dru_land",
-		PACK = "dru_pack", BARK = "dru_bark", ELDER = "dru_elder", RITES = "dru_rites";
+		INSTINCT = "dru_instinct", PACK = "dru_pack", BARK = "dru_bark", ELDER = "dru_elder", RITES = "dru_rites";
 	public static final String FOX = "fox", STAG = "stag", TREANT = "treant", ELEMENTAL = "elemental";
 	static final Identifier DEER = Identifier.fromNamespaceAndPath("naturalist", "deer");
 

@@ -144,6 +144,7 @@ public final class BigCats {
 		level.sendParticles(ParticleTypes.HEART, cub.getX(), cub.getY() + 0.6, cub.getZ(), meals >= FEEDINGS ? 7 : 2, 0.3, 0.3, 0.3, 0.0);
 		if (meals >= FEEDINGS) {
 			cub.setAttached(KEEPER, keeper.getUUID().toString());
+			AnimalBonds.raised(cub, keeper);
 			cub.removeAttached(ORPHAN);
 		}
 		return InteractionResult.SUCCESS;

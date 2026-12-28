@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,9 +12,13 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +30,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Items;
@@ -32,7 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /** The shore watch. Keep unloaded soldiers on the roll so a chunk boundary never doubles a squad. */
-final class CrabLegion {
+public final class CrabLegion {
 	static final int LIMIT = 30;
 	private static final String CAPTAIN = "jaymoskingdoms_shore_captain";
 	private static final int SQUAD = 6, RANGE = 80;
@@ -42,8 +48,55 @@ final class CrabLegion {
 		JaymosKingdoms.id("shore_town"), b -> b.persistent(Codec.INT));
 	private static final AttachmentType<Long> DRILL_UNTIL = AttachmentRegistry.create(
 		JaymosKingdoms.id("shore_drill"), b -> b.persistent(Codec.LONG));
-	private static final AttachmentType<Integer> WINS = AttachmentRegistry.create(
-		JaymosKingdoms.id("shore_wins"), b -> b.persistent(Codec.INT));
+	public static final AttachmentType<Integer> WINS = AttachmentRegistry.create(
+		JaymosKingdoms.id("shore_wins"), b -> b.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Boolean> DANCE = AttachmentRegistry.create(
+		JaymosKingdoms.id("shore_dance"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	private static final AttachmentType<Long> SCATTER = AttachmentRegistry.create(
+		JaymosKingdoms.id("shore_scatter"), b -> {});
+	private static final AttachmentType<Boolean> CHARGE = AttachmentRegistry.create(
+		JaymosKingdoms.id("shore_charge"), b -> {});
+
+	private record Order(BlockPos at, long until) {}
+	private static final AttachmentType<Order> ORDER = AttachmentRegistry.create(JaymosKingdoms.id("shore_order"), b -> {});
+
+	/** Suppress follow-owner while holding a berth. Retain the owner for defence and awards. */
+	private static final class Detail extends Goal {
+		private final TamableAnimal crab;
+		private long nextPath;
+
+		Detail(TamableAnimal crab) {
+			this.crab = crab;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			Order o = crab.getAttached(ORDER);
+			return o != null && crab.getTarget() == null && crab.level().getGameTime() < o.until
+				&& !crab.isPassenger() && !crab.isLeashed() && !crab.isInWater();
+		}
+
+		@Override
+		public void tick() {
+			Order o = crab.getAttached(ORDER);
+			if (o == null || !(crab.level() instanceof ServerLevel level) || level.getGameTime() < nextPath) {
+				return;
+			}
+			nextPath = level.getGameTime() + 40 + crab.getId() % 20;
+			if (crab.blockPosition().distSqr(o.at) <= 1) {
+				crab.getNavigation().stop();
+			} else if (level.isPositionEntityTicking(o.at)) {
+				crab.getNavigation().moveTo(o.at.getX() + 0.5, o.at.getY(), o.at.getZ() + 0.5, 1.1);
+			}
+		}
+
+		@Override
+		public void stop() {
+			crab.getNavigation().stop();
+			nextPath = 0;
+		}
+	}
 
 	private CrabLegion() {}
 
@@ -51,7 +104,33 @@ final class CrabLegion {
 		if (!FabricLoader.getInstance().isModLoaded("naturalist")) {
 			return;
 		}
+		AnimalTowns.register();
+		ShorePost.register();
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof TamableAnimal a && crab(a) && !a.isNoAi()
+				&& a.getGoalSelector().getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof Detail)) {
+				a.getGoalSelector().addGoal(0, new Detail(a));
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof TamableAnimal a && a.hasAttached(TOWN)
+				&& entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
+				discharge(level.getServer().overworld(), a);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
+			if (dead instanceof Mob officer && (Downed.isGuard(officer) || officer.entityTags().contains(CAPTAIN))
+				&& dead.level() instanceof ServerLevel shore) {
+				for (var a : shore.getEntitiesOfClass(TamableAnimal.class, officer.getBoundingBox().inflate(48),
+					pet -> pet.getAttached(TOWN) != null && pet.isOwnedBy(officer))) {
+					a.setAttached(SCATTER, shore.getGameTime() + 200);
+					a.setTarget(null);
+					a.setOrderedToSit(false);
+					a.setInSittingPose(false);
+					a.setAttached(ORDER, new Order(a.blockPosition().offset(a.getRandom().nextInt(17) - 8,
+						0, a.getRandom().nextInt(17) - 8), shore.getGameTime() + 200));
+				}
+			}
 			if (dead instanceof TamableAnimal pet && pet.getAttached(TOWN) != null && pet.level() instanceof ServerLevel level) {
 				discharge(level.getServer().overworld(), pet);
 			}
@@ -74,7 +153,10 @@ final class CrabLegion {
 				}
 				List<String> roll = roll(level, f.id());
 				long second = now / 20 + f.id();
-				if (roll.isEmpty() && (second % 30 != 0 || Math.floorMod(level.getSeed() + f.id(), 3) != 0)) {
+				if (second % 60 == 0) {
+					AnimalTowns.round(level, f, player, !roll.isEmpty());
+				}
+				if (roll.isEmpty() && (second % 30 != 0 || !AnimalTowns.allowed(level, f))) {
 					continue;
 				}
 				muster(level, f, roll, second);
@@ -166,11 +248,17 @@ final class CrabLegion {
 			villagers.stream().min(Comparator.comparingInt(v -> v.entityTags().contains(CAPTAIN) ? 0 : Downed.isGuard(v) ? 1 : 2))
 				.ifPresent(officers::add);
 		}
+		boolean feast = !raid && Festivals.keeping(level, f);
+		for (var a : unit) {
+			if (a.getAttachedOrElse(DANCE, false) != feast) {
+				a.setAttached(DANCE, feast);
+			}
+		}
 		if (officers.isEmpty()) {
 			return;
 		}
 		officers.sort(Comparator.comparing(Mob::getUUID));
-		if (!raid && second % 30 == 0 && ids.size() < LIMIT) {
+		if (!raid && !feast && second % 30 == 0 && ids.size() < LIMIT) {
 			drill(level, f, ids, unit, officers.getFirst(), box);
 		}
 		if (unit.isEmpty()) {
@@ -178,21 +266,45 @@ final class CrabLegion {
 		}
 		List<Mob> foes = raid ? level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && Raids.isRaider(m)
 			&& Raids.targetOf(Raids.campOfRaider(m)) == f.id() && !Downed.isDowned(m)) : List.of();
+		BlockPos post = ShorePost.at(level, f);
+		Mob lead = officers.getFirst();
+		if (lead.getAttachedOrElse(CHARGE, false) != raid) {
+			lead.setAttached(CHARGE, raid);
+			Speech.say(level, lead, line(raid ? "charge" : "form"), Speech.WHITE, 32);
+		}
+		if (feast && second % 120 == 0) {
+			Speech.say(level, lead, line("dance"), Speech.WHITE, 24);
+		}
 		for (int i = 0; i < unit.size(); i++) {
 			TamableAnimal a = unit.get(i);
 			Mob captain = officers.get(i / SQUAD % officers.size());
 			if (!raid && a.getAttachedOrElse(DRILL_UNTIL, 0L) > level.getGameTime()) {
 				continue;
 			}
+			if (a.getAttachedOrElse(SCATTER, 0L) > level.getGameTime()) {
+				continue;
+			}
 			if (!a.isOwnedBy(captain)) {
 				a.setOwner(captain);
+			}
+			if (!raid && !feast && post != null && i < SQUAD && !a.isBaby()) {
+				a.setAttached(ORDER, new Order(post.offset(i % 3 - 1, 1, 1 + i / 3), level.getGameTime() + 240));
+				continue;
+			}
+			if (feast || (raid && foes.isEmpty())) {
+				a.setAttached(ORDER, new Order(lead.blockPosition().offset(i % 6 - 3, 0, i / 6 + 1), level.getGameTime() + 220));
+			} else if (a.hasAttached(ORDER)) {
+				a.removeAttached(ORDER);
 			}
 			if (a.isBaby() || foes.isEmpty() || a.getTarget() != null) {
 				continue;
 			}
-			Mob foe = foes.get(i / SQUAD % foes.size());
-			if (a.distanceToSqr(foe) < 32 * 32 && a.canAttack(foe)) {
-				a.setTarget(foe);
+			for (int n = 0; n < foes.size(); n++) {
+				Mob foe = foes.get((i / SQUAD + n) % foes.size());
+				if (a.distanceToSqr(foe) < 32 * 32 && a.canAttack(foe)) {
+					a.setTarget(foe);
+					break;
+				}
 			}
 		}
 		if (!raid && second % 30 == 0) {
@@ -219,6 +331,7 @@ final class CrabLegion {
 		TamableAnimal recruit;
 		if (!wild.isEmpty()) {
 			recruit = wild.getFirst();
+			ShorePost.establish(level, f, recruit.blockPosition());
 		} else {
 			// A depleted beach needs help. Two adults and a fish from the stores raise one juvenile.
 			TamableAnimal parent = unit.stream().filter(a -> !a.isBaby()).findFirst().orElseThrow();
@@ -230,6 +343,7 @@ final class CrabLegion {
 			}
 			Storage.take(level, f, Items.TROPICAL_FISH, 1);
 			young.setBaby(true);
+			AnimalBonds.raised(young, druid);
 			recruit = young;
 		}
 		recruit.setTame(true, true);
@@ -273,7 +387,10 @@ final class CrabLegion {
 		if (smiths.isEmpty()) {
 			return;
 		}
-		var blade = Storage.take(level, f, s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES), 1);
+		var blade = ShorePost.issue(level, f);
+		if (blade.isEmpty()) {
+			blade = Storage.take(level, f, s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES), 1);
+		}
 		if (blade.isEmpty()) {
 			if (!Storage.has(level, f, Map.of(Items.IRON_INGOT, 2, Items.STICK, 1))) {
 				return;
@@ -304,6 +421,9 @@ final class CrabLegion {
 				veteran = a;
 			}
 		}
+		if (!unit.isEmpty()) {
+			TownCrier.town(level, f, "shore");
+		}
 		if (veteran == null || defenders == null || !(veteran.getOwner() instanceof Mob captain)) {
 			return;
 		}
@@ -314,6 +434,9 @@ final class CrabLegion {
 			.findFirst().orElse(null);
 		if (winner != null) {
 			discharge(level, veteran);
+			veteran.removeAttached(DANCE);
+			veteran.removeAttached(SCATTER);
+			veteran.removeAttached(ORDER);
 			veteran.setOwner(winner);
 			veteran.setTarget(null);
 			Speech.say(level, captain, Component.translatable("shore.jaymoskingdoms.award", winner.getName(), veteran.getName()), Speech.WHITE, 48);

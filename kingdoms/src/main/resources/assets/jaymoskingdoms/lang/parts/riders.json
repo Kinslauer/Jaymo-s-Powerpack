@@ -14,6 +14,6 @@
   "message.jaymoskingdoms.race.finish.1": "Silver: over the line in %s. Your prize: %s.",
   "message.jaymoskingdoms.race.finish.2": "You finished, in %s. Your prize: %s.",
   "message.jaymoskingdoms.race.already": "You're already in a race.",
-  "message.jaymoskingdoms.race.mount": "You race on your own horse: get in the saddle first.",
+  "message.jaymoskingdoms.race.mount": "Ride your own horse, donkey, mule, war elephant, giraffe, ostrich or zebra to enter.",
   "message.jaymoskingdoms.race.no_course": "There's no open ground for a course from here. Your entry is back."
 }
