@@ -232,7 +232,7 @@ public final class ShoreLife {
 		switch (kind) {
 			case DUSKSTRIDER, SUNBACK, PALEHOUND -> {
 				double day = ShoreWorld.day(x);
-				if (ShoreTown.in(x, z, 12) || kind == ShoreKind.DUSKSTRIDER ? day < 0.36 || day > 0.66 : kind == ShoreKind.SUNBACK ? day < 0.68 : day > 0.34) {
+				if (ShoreTown.in(x, z, 12) || (kind == ShoreKind.DUSKSTRIDER ? day < 0.36 || day > 0.66 : kind == ShoreKind.SUNBACK ? day < 0.68 : day > 0.34)) {
 					return null;
 				}
 			}
