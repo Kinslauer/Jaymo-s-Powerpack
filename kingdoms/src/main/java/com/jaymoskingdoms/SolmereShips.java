@@ -3,10 +3,12 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Fleet;
 import com.jaymoskingdoms.sailing.HelmBlock;
+import com.jaymoskingdoms.sailing.SeaRoutes;
 import com.jaymoskingdoms.sailing.Ship;
 import com.jaymoskingdoms.sailing.Ships;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,16 +49,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The ships of Solmere (Andy's picks, 2026-12-23: the planet's people sail them): the homeland's own three, two small ones and
- * the great white-sailed one, cut out of its map ({@code tools/castle_downloads/cut_ships.py}), flying round its cities with
- * crews of Solmeri.
+ * the great white-sailed one, cut out of its map ({@code tools/castle_downloads/cut_ships.py}), sailing the sea round its
+ * cities (Andy's picks, 2026-12-27: on the water, not in the air) with crews of Solmeri.
  * <ul>
- * <li><b>Their round</b> ({@link Route}): the round town, the great castle, the desert town, the white city, the harbour, and
- * round again, {@link #STAY} at each. A ship crosses over the roofs, stops over her berth, turns along it and comes straight
- * down: onto the water, or where there's none wide enough for the great ship, low over open ground.</li>
+ * <li><b>Their round</b> ({@link Route}): the harbour, the great castle, the river's mouth below the white city, the round town,
+ * and back south well out to sea, {@link #STAY} at each. The white city's own lake and the desert town's are closed to the sea:
+ * the river's mouth and the harbour are the nearest she can come to them. She stops over her berth, turns along it and lies
+ * there.</li>
  * <li><b>Riding</b>: anyone may step or climb aboard ({@code a ladder down each side}) and stay; the captain keeps the
  * wheel. Whoever has crossed the Solmeri is fought by her crew as by anyone there.</li>
- * <li><b>Where they are</b> goes by the clock ({@link #due}): a ship is only in the world with a player about, put out in open
- * sky out of sight where she would be by now, and gone again once nobody is near.</li>
+ * <li><b>Where they are</b> goes by the clock ({@link #due}): a ship is only in the world with a player about, put out on open
+ * water out of sight where she would be by now, and gone again once nobody is near.</li>
  * <li><b>A captain killed</b> leaves her adrift; another crew takes her place on the round after {@link #MANNED_AGAIN}, as for
  * each hand lost.</li>
  * </ul>
@@ -69,59 +73,67 @@ public final class SolmereShips {
 	static final int STAY = 20 * 60 * 3, BELL = 200;
 	/** Put out no nearer any player than this and only with one within reach; gone once none is this near. */
 	static final double HIDE = 96.0, REACH = 224.0, GONE = 256.0;
-	/** One not seen flying for this long (left asleep in an unloaded chunk) is stale: the clock has moved on without her. */
+	/** One not seen under way for this long (left asleep in an unloaded chunk) is stale: the clock has moved on without her. */
 	static final long STALE = 1200L;
 	/** A ship whose captain was killed, and a hand killed, are replaced after this long (ticks). */
 	static final long MANNED_AGAIN = 24000L * 3;
 	/** Her cloth under way, coming up to a berth, and turning in place; how near she begins to ease. */
-	static final double CRUISE = 0.6, EASY = 0.15, CREEP = 0.05, EASE = 70.0;
+	static final double CRUISE = 1.0, EASY = 0.35, CREEP = 0.1, EASE = 70.0;
+	/** Her people push her along with their ki when the wind won't: at least this way under full cloth (blocks a tick), and the most that adds. */
+	static final double KI_WAY = 0.4, KI_MOST = 0.4;
+	/** Easing or turning, the share of the way she has too much of that they hold her back by. */
+	static final double HELD = 0.85;
+	/** A turn of more than this (degrees) is come up to slowly; with her head this far off where she's going she turns where she lies first. */
+	static final double SHARP = 30.0, ABOUT = 25.0;
+	/** She gives way to a bigger one of theirs under way this near, ahead of her. */
+	static final double GIVE_WAY = 80.0;
+	/** Making no way for this long (ticks), she looks for a way round what stops her, for this long. */
+	static final int HELD_UP = 200, ROUND_IT = 600;
+	/** Hauled in over her berth this fast (blocks a tick). */
+	static final double WARP = 0.04;
 	/** A turning point is rounded this near; a berth is reached this near, or this near once she's been about it a while. */
 	static final double ROUNDED = 16.0, BERTHED = 3.0, NEAR_ENOUGH = 8.0;
-	static final int LONG_ABOUT = 1200, SETTLING = 1600;
-	/** For the clock: about how fast she goes (blocks a tick), and how long coming down and going up take. */
-	static final double PACE = 0.4;
-	static final int DOWN_AND_UP = 1200;
+	static final int LONG_ABOUT = 1200;
+	/** For the clock: about how fast she goes (blocks a tick), and how long coming into a berth and out of it takes. */
+	static final double PACE = 0.35;
+	static final int IN_AND_OUT = 600;
 	/** A hand off her this near their post takes it again. */
 	static final double AT_POST = 4.0;
 	/** Hands are looked for at their posts this far from her at most. */
 	static final double RECALL = 160.0;
 
-	/** A place on a round: a berth ({@code yaw}: how she lies there; {@code low}: her keel's height there, NaN on the water), or a turning point. */
-	record Point(int x, int z, float yaw, double low) {
+	/** A place on a round: a berth ({@code yaw}: how she lies there), or a turning point. */
+	record Point(int x, int z, float yaw) {
 		boolean berth() {
 			return !Float.isNaN(this.yaw);
 		}
 	}
 
-	private static Point berth(int x, int z, float yaw, double low) {
-		return new Point(x, z, yaw, low);
+	private static Point berth(int x, int z, float yaw) {
+		return new Point(x, z, yaw);
 	}
 
 	private static Point by(int x, int z) {
-		return new Point(x, z, Float.NaN, 0.0);
+		return new Point(x, z, Float.NaN);
 	}
 
-	/** A berth on the water: her keel as deep in it as she was moored in the map ({@link Kind#keel}). */
-	private static final double AFLOAT = Double.NaN;
-
 	/**
-	 * The rounds, read off the map: every berth clear water (or open ground, {@code low} over the tallest thing on it) for her
-	 * whole length as she lies, every leg clear of the roofs and spires at her cruising height.
+	 * The rounds, read off the map: every berth with water enough for her to turn right round in, every leg with sea room on
+	 * both sides of her for all of her from her keel to her mastheads. Northward along the shore, back south by a
+	 * way of its own further out.
 	 */
 	enum Route {
-		SMALL(112.0, List.of(berth(-178, -448, 0.0F, AFLOAT), berth(-324, -216, 75.0F, AFLOAT), by(-592, -176), by(-624, -128), by(-608, 208),
-			berth(-490, 374, 120.0F, AFLOAT), berth(-566, 478, 60.0F, AFLOAT), by(-512, 384), by(-512, 336), by(-608, 208), by(-624, -144),
-			by(-560, -208), by(-48, -256), berth(-32, -258, 0.0F, AFLOAT), by(-48, -288))),
-		GREAT(124.0, List.of(berth(-148, -562, 150.0F, AFLOAT), berth(-358, -226, 90.0F, AFLOAT), by(-608, -192), by(-656, -112), by(-656, 288),
-			by(-464, 304), berth(-408, 360, 0.0F, 75.0), by(-464, 304), berth(-656, 288, 90.0F, AFLOAT), by(-656, -112), by(-608, -192), by(-576, -224),
-			berth(-62, -258, 60.0F, 66.0)));
+		SMALL(List.of(berth(-600, 284, 90.0F), by(-652, 280), by(-700, 208), by(-700, 180), by(-676, -72), by(-592, -176), by(-556, -200),
+			by(-396, -204), berth(-356, -182, 120.0F), by(-352, -304), by(-264, -404), berth(-212, -391, 105.0F),
+			berth(-172, -512, 15.0F), by(-124, -572), by(-140, -596), by(-164, -616), by(-192, -612), by(-568, -296),
+			by(-740, -112), by(-740, 120), by(-688, 252), by(-640, 272))),
+		GREAT(List.of(berth(-764, 212, 0.0F), by(-788, 72), by(-828, 20), by(-848, -28), by(-824, -72), by(-580, -348), by(-512, -328),
+			berth(-410, -260, 125.0F), by(-324, -420), berth(-308, -439, 30.0F), by(-324, -492), by(-316, -560),
+			berth(-262, -612, 45.0F), by(-316, -560), by(-416, -436), by(-592, -340), by(-848, -36), by(-828, 20), by(-784, 80)));
 
-		/** Her keel's height between cities. */
-		final double cruise;
 		final List<Point> points;
 
-		Route(double cruise, List<Point> points) {
-			this.cruise = cruise;
+		Route(List<Point> points) {
 			this.points = points;
 		}
 
@@ -137,7 +149,7 @@ public final class SolmereShips {
 		private double round() {
 			double all = 0.0;
 			for (int i = 0; i < this.points.size(); i++) {
-				all += this.leg(i) + (this.at(i).berth() ? STAY + DOWN_AND_UP : 0);
+				all += this.leg(i) + (this.at(i).berth() ? STAY + IN_AND_OUT : 0);
 			}
 			return all;
 		}
@@ -155,10 +167,10 @@ public final class SolmereShips {
 		new Kind(JaymosKingdoms.id("download/solmere_ships/swift"), Direction.WEST, 60.0, Route.SMALL, 0.25, 4),
 		new Kind(JaymosKingdoms.id("download/solmere_ships/light"), Direction.WEST, 61.0, Route.SMALL, 0.75, 3));
 
-	/** What she's at: under way to a point, turning over a berth, coming down, lying there, going up. */
-	static final int GO = 0, TURN = 1, DOWN = 2, LIE = 3, UP = 4;
+	/** What she's at: under way to a point, turning along a berth, lying there. */
+	static final int GO = 0, TURN = 1, LIE = 3;
 
-	/** On a ship: which of {@link #KINDS} she is, the point she's bound for or at, what she's at and since when, and when she last flew. */
+	/** On a ship: which of {@link #KINDS} she is, the point she's bound for or at, what she's at and since when, and when she was last under a captain. */
 	record Voyage(int kind, int point, int phase, long since, long seen) {
 		static final Codec<Voyage> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("kind").forGetter(Voyage::kind),
@@ -249,7 +261,8 @@ public final class SolmereShips {
 			}
 			int k = Math.floorMod(v.kind(), KINDS.size());
 			boolean adrift = !manned(level, ship);
-			boolean stale = now - v.seen() > STALE && !adrift;
+			// (one still up in the air, from when they flew, is put away the same)
+			boolean stale = now - v.seen() > STALE && !adrift || ship.flying();
 			if (!near(level, ship.position(), GONE) || (out[k] || stale) && !near(level, ship.position(), HIDE)) {
 				stow(level, ship);
 			} else {
@@ -285,7 +298,7 @@ public final class SolmereShips {
 		}
 	}
 
-	/** Where a ship is by the clock: over which spot (at her cruising height), bound for or over which point. */
+	/** Where a ship is by the clock: at which spot (her keel's height), bound for or at which point. */
 	record Due(Vec3 at, int point, int phase) {
 	}
 
@@ -298,19 +311,19 @@ public final class SolmereShips {
 			double leg = route.leg(i);
 			if (t < leg) {
 				double s = t / leg;
-				return new Due(new Vec3(from.x() + (to.x() - from.x()) * s, route.cruise, from.z() + (to.z() - from.z()) * s), i % route.points.size(), GO);
+				return new Due(new Vec3(from.x() + (to.x() - from.x()) * s, k.keel(), from.z() + (to.z() - from.z()) * s), i % route.points.size(), GO);
 			}
 			t -= leg;
 			if (to.berth()) {
-				if (t < STAY + DOWN_AND_UP) {
-					return new Due(new Vec3(to.x(), route.cruise, to.z()), i % route.points.size(), TURN);
+				if (t < STAY + IN_AND_OUT) {
+					return new Due(new Vec3(to.x(), k.keel(), to.z()), i % route.points.size(), TURN);
 				}
-				t -= STAY + DOWN_AND_UP;
+				t -= STAY + IN_AND_OUT;
 			}
 		}
 	}
 
-	/** {@code kind}'s ship laid in the open sky with her keel at {@code at}, cast off and manned; null (nothing left behind) if she couldn't be. */
+	/** {@code kind}'s ship laid on open water (or in the sky, where {@code at} is) with her keel at {@code at}, cast off and manned; null (nothing left behind) if she couldn't be. */
 	static @Nullable Ship launch(ServerLevel level, int kind, Vec3 at, int point, int phase) {
 		Kind k = KINDS.get(kind);
 		Point to = k.route().at(point);
@@ -337,8 +350,8 @@ public final class SolmereShips {
 	}
 
 	/**
-	 * The ship {@code blocks}, whose bow lies {@code ahead} in them, laid in the open sky with the bottom of them at {@code keel}
-	 * and her bow {@code bow}, and cast off; null (nothing left behind) if there's no room or she wouldn't go.
+	 * The ship {@code blocks}, whose bow lies {@code ahead} in them, laid in the open sky or on open water with the bottom of
+	 * them at {@code keel} and her bow {@code bow}, and cast off; null (nothing left behind) if there's no room or she wouldn't go.
 	 */
 	static @Nullable Ship put(ServerLevel level, Identifier blocks, Direction ahead, BlockPos keel, Direction bow, Crew crew) {
 		Optional<StructureTemplate> found = level.getServer().getStructureTemplateManager().get(blocks);
@@ -362,8 +375,14 @@ public final class SolmereShips {
 		if (!Loaded.made(level, lo, hi) || box.maxY() >= level.getMaxY()) {
 			return null;
 		}
+		LongOpenHashSet wet = new LongOpenHashSet();
+		int sea = Integer.MIN_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
-			if (!level.getBlockState(p).isAir()) {
+			BlockState state = level.getBlockState(p);
+			if (state.getFluidState().is(FluidTags.WATER) && state.getCollisionShape(level, p).isEmpty()) {
+				wet.add(p.asLong());
+				sea = Math.max(sea, p.getY());
+			} else if (!state.isAir()) {
 				return null;
 			}
 		}
@@ -375,19 +394,27 @@ public final class SolmereShips {
 				break;
 			}
 		}
+		boolean afloat = !wet.isEmpty();
+		if (helm != null && afloat) {
+			// (she lies as deep as she was moored in the map)
+			Ship.laidOn(level, helm, sea + 0.9F - lo.getY());
+		}
 		Ship ship = helm == null ? null : Fleet.castOff(level, helm, crew);
-		if (ship != null && !ship.flying()) {
+		if (ship != null && ship.flying() == afloat) {
 			ship.discard();
 			ship = null;
 		}
-		// whatever wasn't joined to her (or all of her, if she wouldn't go) is taken out of the sky again
+		// whatever wasn't joined to her (or all of her, if she wouldn't go) is taken out of the sky again, and the sea closes over it
 		int left = 0;
+		BlockState water = Blocks.WATER.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
 		for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
-			BlockState state = level.getBlockState(p);
-			if (!state.isAir()) {
-				left++;
+			BlockState state = level.getBlockState(p), was = wet.contains(p.asLong()) ? water : air;
+			if (state != was) {
+				if (!state.isAir() && !state.is(Blocks.WATER)) {
+					left++;
+				}
 				level.removeBlockEntity(p);
-				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+				level.setBlock(p, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 			}
 		}
 		if (ship == null || left > 0) {
@@ -517,8 +544,8 @@ public final class SolmereShips {
 			return null;
 		}
 		long now = level.getGameTime();
-		if (!crew.captained(ship)) {
-			// (her captain is off fighting: she waits where she is)
+		if (!crew.captained(ship) || ship.flying()) {
+			// (her captain is off fighting, or she hangs in the air with nowhere to sail: she waits where she is)
 			crew.steady = true;
 			return hold(ship, ship.getYRot(), Double.NaN);
 		}
@@ -531,10 +558,21 @@ public final class SolmereShips {
 		Input input;
 		switch (v.phase()) {
 			case GO -> {
-				float yaw = Fleet.bearing(ship, mark.x, mark.z);
+				if (now - v.seen() > STALE) {
+					// (come back to by someone after a while asleep: she only now goes on)
+					crew.stuck = 0;
+				}
+				Float round = crew.stuck > HELD_UP ? SeaRoutes.steer(level, ship, crew, BlockPos.containing(mark.x, ship.getY(), mark.z)) : null;
+				float yaw = round != null ? round : Fleet.bearing(ship, mark.x, mark.z);
 				double away = Math.abs(Mth.wrapDegrees(yaw - ship.getYRot()));
-				double cloth = away > 50.0 ? CREEP : !to.berth() || off > EASE ? CRUISE : off > 24.0 ? EASY : CREEP;
-				input = SkyShips.fly(level, ship, yaw, cloth, route.cruise);
+				boolean yields = yields(level, ship, v);
+				// (coming up to a berth, or to a turn too sharp to take under full cloth, she eases)
+				Point after = route.at(v.point() + 1);
+				boolean slow = to.berth() || Math.abs(Mth.wrapDegrees(Fleet.bearing(ship, after.x() + 0.5, after.z() + 0.5) - yaw)) > SHARP;
+				double cloth = yields || away > ABOUT ? 0.0 : !slow || off > EASE ? CRUISE : off > 24.0 || !to.berth() ? EASY : CREEP;
+				push(ship, yaw, cloth, slow && off < EASE || away > ABOUT);
+				input = Fleet.steer(ship, yaw, cloth, false, false);
+				crew.stuck = crew.stuck > HELD_UP + ROUND_IT ? 0 : crew.stuck > HELD_UP || !yields && ship.drift().horizontalDistance() < 0.01 ? crew.stuck + 1 : 0;
 				if (!to.berth()) {
 					next = off < ROUNDED ? v.on(now) : v;
 				} else if (off < BERTHED || off < NEAR_ENOUGH && at > LONG_ABOUT) {
@@ -542,36 +580,21 @@ public final class SolmereShips {
 				}
 			}
 			case TURN -> {
-				crew.steady = true;
 				float yaw = along(ship, to.yaw());
-				input = hold(ship, yaw, route.cruise);
-				if (Math.abs(Mth.wrapDegrees(yaw - ship.getYRot())) <= 5.0F && ship.drift().horizontalDistance() < 0.02 || at > LONG_ABOUT) {
-					next = v.to(DOWN, now);
-				}
-			}
-			case DOWN -> {
-				crew.steady = true;
-				double low = Double.isNaN(to.low()) ? v.ship().keel() : to.low();
-				input = hold(ship, along(ship, to.yaw()), low);
-				if (!ship.flying() || ship.getY() <= low + 0.5 || at > 40 && Math.abs(ship.drift().y) < 0.005) {
+				warp(ship, mark);
+				input = hold(ship, yaw, Double.NaN);
+				if (Math.abs(Mth.wrapDegrees(yaw - ship.getYRot())) <= 5.0F && off < BERTHED || at > LONG_ABOUT) {
 					next = v.to(LIE, now);
 					bell(level, ship);
 				}
 			}
-			case LIE -> {
-				crew.steady = true;
+			default -> {
+				warp(ship, mark);
 				input = hold(ship, along(ship, to.yaw()), Double.NaN);
 				if (at == STAY - BELL) {
 					bell(level, ship);
 				}
 				if (at >= STAY) {
-					next = v.to(UP, now);
-				}
-			}
-			default -> {
-				crew.steady = true;
-				input = hold(ship, ship.getYRot(), route.cruise);
-				if (ship.getY() >= route.cruise - 1.0 || at > SETTLING) {
 					next = v.on(now);
 				}
 			}
@@ -583,6 +606,38 @@ public final class SolmereShips {
 			ship.setAttached(VOYAGE, next);
 		}
 		return input;
+	}
+
+	/** Her people's ki at her stern: what way the wind doesn't give her under {@code cloth}, the way her head points; or {@code held}, taking the way off her that's over it. */
+	private static void push(Ship ship, float yaw, double cloth, boolean held) {
+		float off = Mth.wrapDegrees(yaw - ship.getYRot()), heading = ship.getYRot() * Mth.DEG_TO_RAD;
+		double over = KI_WAY * cloth - Math.max(0.0, ship.way());
+		double push = over >= 0.0 ? Math.min(over, KI_MOST) * Math.max(0.0, Mth.cos(off * Mth.DEG_TO_RAD)) : held ? over * HELD : 0.0;
+		if (push != 0.0) {
+			ship.tow(new Vec3(-Mth.sin(heading) * push, 0.0, Mth.cos(heading) * push));
+		}
+	}
+
+	/** At her berth she's hauled in over it, a little at a time, and held there. */
+	private static void warp(Ship ship, Vec3 mark) {
+		Vec3 in = new Vec3(mark.x - ship.getX(), 0.0, mark.z - ship.getZ());
+		double far = in.length();
+		if (far > 0.05) {
+			ship.tow(in.scale(Math.min(WARP, far) / far));
+		}
+	}
+
+	/** Whether a bigger one of theirs under way is close ahead of her: she lets her go by (the bigger never waits, so neither waits on the other). */
+	private static boolean yields(ServerLevel level, Ship ship, Voyage v) {
+		float heading = ship.getYRot() * Mth.DEG_TO_RAD;
+		for (Ship other : Ships.in(level)) {
+			Voyage o = other == ship || other.isRemoved() || other.flying() ? null : other.getAttached(VOYAGE);
+			if (o != null && o.phase() == GO && o.kind() < v.kind() && other.distanceTo(ship) < GIVE_WAY
+				&& (other.getX() - ship.getX()) * -Mth.sin(heading) + (other.getZ() - ship.getZ()) * Mth.cos(heading) > 0.0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code yaw} or the other way about, whichever is less of a turn: her berth is as long either way. */

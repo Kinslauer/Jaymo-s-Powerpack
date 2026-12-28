@@ -5,6 +5,7 @@ import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -306,7 +307,7 @@ public final class ZFighterGapRaids {
         for (int i = 0; i < POD_REINFORCEMENTS; i++) {
             BlockPos ground = findReinforcementSpot(level, crash);
             if (ground == null) continue;
-            ZFighterPatrol.Flier reinf = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(10),
+            ZFighterPatrol.Flier reinf = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(10), ZFighterGapBeats.liar(crash) ? PodLook.CUTTER : PodLook.HUNTER,
                 f -> {
                     ZFighterRogue raider = pilot(level, f.ground, false, f.name, TAG, r -> of.combatants.add(r.getUUID()));
                     if (raider != null) {
@@ -390,7 +391,7 @@ public final class ZFighterGapRaids {
         if (raider == null) {
             return null;
         }
-        raider.snapTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+        raider.snapTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
         Component shown = chief ? Component.translatable("entity.jaymospowers.raider.chief." + Math.floorMod(name, 8))
             : Component.translatable("entity.jaymospowers.raider");
         raider.become(chief ? ZFighterRogue.TYRANT : ZFighterRogue.CHAMPION, shown);

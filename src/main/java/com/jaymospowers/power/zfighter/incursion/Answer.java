@@ -312,7 +312,7 @@ public final class Answer {
 			}
 			BUSY.add(up.id());
 			ZFighterPatrol.dropPod(level, ground, pod -> {
-				Vec3 beside = new Vec3(ground.getX() + 2.5, ground.getY(), ground.getZ() + 0.5);
+				Vec3 beside = ZFighterPatrol.beside(level, pod, 0, 1);
 				Entity body = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), up.body()), level, EntitySpawnReason.LOAD, e -> {
 					e.snapTo(beside.x, beside.y, beside.z, e.getYRot(), e.getXRot());
 					return e;

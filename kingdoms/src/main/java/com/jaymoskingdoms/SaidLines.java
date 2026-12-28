@@ -24,7 +24,19 @@ public final class SaidLines {
 	/** The wrapper {@link #as} makes: its lang line is {@code %1$s}, the button's words, so the second (the line) isn't drawn. */
 	public static final String AS = "talk.jaymoskingdoms.said_as";
 
+	/**
+	 * The rows that only turn back to what else you could ask ("Ask something else", "Back"): your character says nothing
+	 * for one, and the one you're talking to doesn't greet you over again (their words come empty: {@link TalkNet.Ask}).
+	 */
+	private static final java.util.Set<String> BACK = java.util.Set.of("talk.jaymospowers.zfighter.back", "talk.jaymospowers.tinkerer.press.more",
+		"talk.jaymoskingdoms.work.back", "landlord.jaymoskingdoms.back");
+
 	private SaidLines() {
+	}
+
+	/** Whether {@code option} only turns back to the other options ({@link #BACK}). */
+	public static boolean turnsBack(Component option) {
+		return option.getContents() instanceof TranslatableContents t && BACK.contains(t.getKey());
 	}
 
 	/** A choice that shows {@code shown} on its button, and has your character say {@code said} when it's picked. */

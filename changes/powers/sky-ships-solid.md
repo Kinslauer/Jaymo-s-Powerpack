@@ -1,0 +1,12 @@
+# Whose ship is whose, and Solmeri say what they're doing here
+- Strike teams fall out of the sky in a drop pod: fast, feet first, caught by four thrusters at the last moment. All four sides drop open and two to four soldiers step out.
+- Raider bands come down together in one big red lander with tusks at its corners. In half of the bands of four or more, the chief lands beside it in a hunter of his own.
+- Beat a band and the space pod you can keep is left where the lander stood.
+- Raiders hunting a crashed pilot come in hunters. If the pilot was lying, the Patrol comes in cutters.
+- Patrolmen come and go in Patrol cutters, and so does anyone the Patrol carries.
+- Every pod and ship now flies nose first when it lands, takes off or flies itself. Your space pod does too: the autopilot climbs along its nose, not straight up.
+- The Solmeri raid ship's two outriders fly round her over a kingdom as well as in space. Enough blows bring one down.
+- "Ask something else" goes straight back to your other questions: you don't say it aloud and they don't greet you again. If they have something new to tell you, they still say it.
+- New question for the Solmeri: what they're doing here. The answer differs aboard a ship, at home on Solmere and away from it.
+- A ship's crew at their posts open by telling you what they do up there.
+- Built; not played.

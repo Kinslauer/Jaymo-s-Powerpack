@@ -142,6 +142,10 @@ public final class Ship extends Entity {
 	static final int SKY_HEADROOM = 4;
 	/** A balloon shot out of the air: the fastest she falls (blocks a tick), and how quickly she gathers that (a tick). */
 	static final double FALL = 0.45, FALL_GATHER = 0.01;
+	/** A ship borne up under a bag falls with less than this share of its cloth left; an arrow through it tears this far round, a burning one this. */
+	static final double BAG_KEPT = 2.0 / 3.0, TEAR = 0.6, TEAR_BURNING = 1.6;
+	/** What has flown through a bag already, and torn it. */
+	private static final java.util.Set<Entity> TORE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/**
 	 * Nobody at her wheel (her helmsman fallen, or her wheel let go): how fast she drifts on the wind at sea and in the air
 	 * (blocks a tick, at a fresh wind), and how fast a balloon lets down till she lies on the ground or the water (blocks a tick).
@@ -294,6 +298,9 @@ public final class Ship extends Entity {
 	/** Server: a star ship's way (blocks a tick), how many blocks she cast off with, and what is on her deck now. */
 	private Vec3 starWay = Vec3.ZERO;
 	private int whole;
+	/** Server: how much cloth her bag had when she cast off ({@link Hull#cloth}), and whether she's borne up whatever it weighs, crewed or not. */
+	private int bag;
+	private boolean borne;
 	private @Nullable Vec3 stepsOff;
 	private final java.util.Set<Entity> onDeck = new java.util.HashSet<>();
 	/** (0.7.18) Server: ticks since she began to go down (0: afloat), and the guns of a broadside still to fire (piece, tick). */
@@ -376,6 +383,8 @@ public final class Ship extends Entity {
 			this.hull = new Hull(pieces, lines);
 			this.hullOf = pieces;
 			this.hullLines = lines;
+			// (the box is otherwise only measured as she moves: one hanging still would stay a block wide, and hold nobody)
+			this.setBoundingBox(this.makeBoundingBox(this.position()));
 		}
 		return this.hull;
 	}
@@ -502,6 +511,11 @@ public final class Ship extends Entity {
 	 * ship: {@code crew}, launched by {@link Fleet}). The ship, or null (and {@code player} is told why) if it can't.
 	 */
 	static @Nullable Ship castOff(ServerLevel level, BlockPos helm, @Nullable ServerPlayer player, @Nullable Crew crew) {
+		return castOff(level, helm, player, crew, false);
+	}
+
+	/** As above; {@code borne}: she flies whatever her cloth weighs, as the fleets do ({@link Crew#lifted}), with no crew of her own. */
+	static @Nullable Ship castOff(ServerLevel level, BlockPos helm, @Nullable ServerPlayer player, @Nullable Crew crew, boolean borne) {
 		BlockState helmState = level.getBlockState(helm);
 		if (!(helmState.getBlock() instanceof HelmBlock)) {
 			return null;
@@ -519,7 +533,7 @@ public final class Ship extends Entity {
 				laidOn(level, helm, AS_SHE_LIES);
 			}
 		}
-		int most = crew != null && crew.lifted() ? MOST_BLOCKS_LIFTED : MOST_BLOCKS;
+		int most = borne || crew != null && crew.lifted() ? MOST_BLOCKS_LIFTED : MOST_BLOCKS;
 		Object search = joined(level, helm, false, within, most);
 		boolean salvage = false;
 		if (search instanceof String && !"ship.jaymoskingdoms.finish_frame".equals(search)) {
@@ -599,7 +613,7 @@ public final class Ship extends Entity {
 			pieces.add(frame.piece(p, state));
 		}
 		Hull hull = new Hull(List.copyOf(pieces));
-		boolean lifted = hull.airworthy || crew != null && crew.lifted();
+		boolean lifted = hull.airworthy || borne || crew != null && crew.lifted();
 		if (!afloat && !lifted) {
 			tell(player, Component.translatable("ship.jaymoskingdoms.not_afloat"));
 			return null;
@@ -646,6 +660,8 @@ public final class Ship extends Entity {
 		}
 		ship.setAttached(PIECES, hull.pieces);
 		ship.whole = pieces.size();
+		ship.bag = hull.cloth;
+		ship.borne = borne;
 		ship.hull();
 		ship.cargoTags.putAll(tags);
 		ship.loadCargo(level);
@@ -913,6 +929,11 @@ public final class Ship extends Entity {
 		}
 		if (StarShips.deep(level)) {
 			this.outInTheDark(level, h);
+			return;
+		}
+		this.pierced(level, h);
+		h = this.hull();
+		if (h == null || this.isRemoved() || this.sinking > 0) {
 			return;
 		}
 		Vec3 from = this.position();
@@ -1371,9 +1392,82 @@ public final class Ship extends Entity {
 		this.letGo = true;
 	}
 
-	/** Whether her cloth carries her ({@link Hull#airworthy}), or she is one of the fleets borne up anyway ({@link Crew#lifted}). */
+	/**
+	 * Whether her cloth carries her ({@link Hull#airworthy}), or she is one of the ships borne up anyway ({@link Crew#lifted},
+	 * {@link #borne}) and her bag hasn't been shot away.
+	 */
 	private boolean airworthy(Hull h) {
-		return h.airworthy || this.crew != null && this.crew.lifted();
+		return h.airworthy || (this.borne || this.crew != null && this.crew.lifted()) && !this.deflated(h);
+	}
+
+	/**
+	 * A ship borne up under a bag, with less than {@link #BAG_KEPT} of its cloth left: nothing holds her up any more. (The
+	 * Solmeri's ships have no bag: they're carried on ki, and torn sails don't bring them down.)
+	 */
+	private boolean deflated(Hull h) {
+		return this.bag >= Hull.BALLOON_LEAST && h.cloth < this.bag * BAG_KEPT && !(this.crew != null && Crew.KEPT.contains(this.crew.flag));
+	}
+
+	/** Whether there's a bag over her holding her in the air, to be torn. */
+	private boolean underBag(Hull h) {
+		return this.flying() && this.sinking == 0 && h.engine < 0 && h.cloth >= Hull.BALLOON_LEAST && !(this.crew != null && Crew.KEPT.contains(this.crew.flag));
+	}
+
+	/**
+	 * Her bag torn at {@code world}: its cloth within {@code reach} blocks of there gone, by {@code by} (her timbers are left as
+	 * they are). Too much of it gone and she comes down ({@link #goDown}). How many blocks of it tore; 0 on a ship with no bag, or on the ground.
+	 */
+	public int torn(Vec3 world, double reach, @Nullable Entity by) {
+		Hull h = this.hull();
+		if (h == null || this.isRemoved() || !(this.level() instanceof ServerLevel level) || !this.underBag(h)) {
+			return 0;
+		}
+		Vec3 l = this.toLocal(world);
+		java.util.Set<Integer> gone = new java.util.HashSet<>();
+		for (int i = 0; i < h.pieces.size(); i++) {
+			Piece p = h.pieces.get(i);
+			if (l.distanceToSqr(p.x(), p.y() + 0.5, p.z()) <= reach * reach && h.hung(p)) {
+				gone.add(i);
+			}
+		}
+		if (gone.isEmpty()) {
+			return 0;
+		}
+		if (by != null) {
+			this.holedBy = by.getUUID();
+		}
+		this.smash(level, h, gone);
+		level.playSound(null, world.x, world.y, world.z, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 2.0F, 0.6F);
+		level.playSound(null, world.x, world.y, world.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 0.5F);
+		return gone.size();
+	}
+
+	/** Arrows, bolts and the like flying through her bag: each one tears it once, one that burns wider. Her own hands' go clear of it. */
+	private void pierced(ServerLevel level, Hull h) {
+		if (!this.underBag(h)) {
+			return;
+		}
+		for (net.minecraft.world.entity.projectile.Projectile p : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+			this.getBoundingBox(), p -> !(p instanceof ShipShot) && p.getDeltaMovement().lengthSqr() > 0.09 && !TORE.contains(p))) {
+			Entity by = p.getOwner();
+			if (by != null && this.aboard(this.toLocal(by.position()), 1.0)) {
+				continue;
+			}
+			Vec3 from = p.position(), way = p.getDeltaMovement();
+			int steps = Math.max(1, Mth.ceil(way.length() * 2.0));
+			for (int i = 0; i <= steps; i++) {
+				Vec3 at = from.add(way.scale(i / (double)steps));
+				BlockState cloth = this.pieceAt(at);
+				if (cloth != null && cloth.is(net.minecraft.tags.BlockTags.WOOL)) {
+					TORE.add(p);
+					this.torn(at, p.isOnFire() ? TEAR_BURNING : TEAR, by);
+					break;
+				}
+			}
+			if (this.sinking > 0 || this.hull() == null) {
+				return;
+			}
+		}
 	}
 
 	/** Jams her engine for {@code ticks} (a tuning key's): see {@link #jammed}. */
@@ -2576,7 +2670,7 @@ public final class Ship extends Entity {
 	}
 
 	/**
-	 * (0.7.490) Chain shot at {@code world}: her sails within reach of it are torn away (her timbers untouched). 1 if it tore
+	 * (0.7.490) Chain shot at {@code world}: her sails, and a balloon's bag, within reach of it are torn away (her timbers untouched). 1 if it tore
 	 * any, 2 if it met her hull (where it stops), 0 if it's not in her.
 	 */
 	public int rigged(Vec3 world, @Nullable Entity by) {
@@ -2586,10 +2680,11 @@ public final class Ship extends Entity {
 		}
 		Vec3 l = this.toLocal(world);
 		int i = h.at(Mth.floor(l.x + 0.5), Mth.floor(l.y), Mth.floor(l.z + 0.5));
+		boolean balloon = this.underBag(h);
 		java.util.Set<Integer> gone = new java.util.HashSet<>();
 		for (int j = 0; j < h.pieces.size(); j++) {
 			Piece p = h.pieces.get(j);
-			if (p.blockState().getBlock() instanceof SailBlock && l.distanceTo(new Vec3(p.x(), p.y() + 0.5, p.z())) <= CHAIN_REACH) {
+			if ((p.blockState().getBlock() instanceof SailBlock || balloon && h.hung(p)) && l.distanceTo(new Vec3(p.x(), p.y() + 0.5, p.z())) <= CHAIN_REACH) {
 				gone.add(j);
 			}
 		}
@@ -2628,7 +2723,8 @@ public final class Ship extends Entity {
 		ship.setAttached(PIECES, List.copyOf(pieces));
 		ship.whole = pieces.size();
 		ship.aloft = at.y;
-		ship.hull();
+		Hull drawn = ship.hull();
+		ship.bag = drawn == null ? 0 : drawn.cloth;
 		for (int i = 0; i < pieces.size(); i++) {
 			BlockState state = pieces.get(i).blockState();
 			if (state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock block) {
@@ -2752,8 +2848,23 @@ public final class Ship extends Entity {
 		com.jaymoskingdoms.WorldSounds.sinking(level, this);
 	}
 
+	/** She comes down hard: a boom heard far off, dust and splinters thrown up along her keel. */
+	private void crash(ServerLevel level, Hull h) {
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 5.0F, 0.6F);
+		int along = Math.max(2, (h.maxZ - h.minZ) / 3);
+		for (int i = 0; i <= along; i++) {
+			Vec3 at = this.toWorld((this.random.nextDouble() - 0.5) * (h.maxX - h.minX), h.minY + 0.5, h.minZ + (h.maxZ - h.minZ) * (i / (double)along));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 1.0, 0.5, 1.0, 0.0);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 1.0, at.z, 6, 2.0, 0.6, 2.0, 0.03);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, at.x, at.y, at.z, 12, 2.5, 0.4, 2.5, 0.12);
+		}
+	}
+
 	/** She's laid on the bottom where she sank, block for block where there's room, her holds full of what they held. */
 	private void wreck(ServerLevel level, Hull h) {
+		if (this.flying()) {
+			this.crash(level, h);
+		}
 		this.unshine(level);
 		Berths.lost(level, this);
 		int quarter = Math.floorMod(Math.round(this.getYRot() / 90.0F), 4);
@@ -2977,6 +3088,9 @@ public final class Ship extends Entity {
 		this.sinking = input.getIntOr("Sinking", 0);
 		this.setFlooded(input.getIntOr("Flooded", 0));
 		this.whole = input.getIntOr("Whole", pieces.size());
+		Hull kept = this.hull();
+		this.bag = input.getIntOr("Bag", kept == null ? 0 : kept.cloth);
+		this.borne = input.getBooleanOr("Borne", false);
 		this.aloft = input.getDoubleOr("Aloft", Double.NaN);
 		this.lit.clear();
 		for (long key : input.read("Lit", com.mojang.serialization.Codec.LONG.listOf()).orElse(List.of())) {
@@ -3026,6 +3140,8 @@ public final class Ship extends Entity {
 		output.putInt("Sinking", this.sinking);
 		output.putInt("Flooded", this.flooded());
 		output.putInt("Whole", this.whole);
+		output.putInt("Bag", this.bag);
+		output.putBoolean("Borne", this.borne);
 		if (this.flying()) {
 			output.putDouble("Aloft", this.aloft);
 		}

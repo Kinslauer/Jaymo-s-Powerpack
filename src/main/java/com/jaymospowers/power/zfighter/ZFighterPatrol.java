@@ -6,6 +6,7 @@ import com.jaymospowers.core.brawl.Brawl;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -172,6 +173,15 @@ public final class ZFighterPatrol {
 	static final double STREAK_OUT = 50.0, STREAK_LOW = 6.0;
 	static final double ARRIVE_SPEED = 0.7, DEPART_SPEED = 1.2;
 	static final int DEPART_TICKS = 90;
+	/** Anything with a nose comes in from this far off to one side (blocks), nose down along its way, and levels off this high; leaving, it lifts this long (ticks), then goes up this steep (degrees). */
+	static final double APPROACH_OUT = 34.0, FLARE = 12.0;
+	static final int LIFTS = 18;
+	static final float LEAVES_NOSE = 62.0F;
+	/** A drop pod falls from this high, this fast, and its thrusters catch it at the last (its speed, for each block still to fall); its landing shakes whoever is this near. */
+	static final int DROP_HEIGHT = 130;
+	static final double DROP_FAST = 2.8, DROP_CATCH = 0.17, DROP_SLOW = 0.4, DROP_SHAKES = 48.0;
+	/** Its sides shut this long before it lifts off (ticks). */
+	static final int DROP_SHUTS = 16;
 
 	public static final String TAG = "jaymospowers.patrolman";
 	public static final String POD_TAG = "jaymospowers.patrol_pod";
@@ -260,6 +270,8 @@ public final class ZFighterPatrol {
 		final java.util.function.@Nullable Consumer<Flier> landed;
 		/** Where it starts out from over its landing (flat), coming in at a slant: a streak across the sky (null: straight down). */
 		@Nullable Vec3 slant;
+		/** Whether it leaves a trail of fire seen from far away. */
+		boolean streaks;
 		int ticks;
 
 		Flier(PodEntity pod, BlockPos ground, boolean arriving, int name, java.util.function.@Nullable Consumer<Flier> landed) {
@@ -533,7 +545,7 @@ public final class ZFighterPatrol {
 		// (0.18.54) a landing yard within reach: down on a free pad, and the town named for it
 		BlockPos pad = yard ? ZFighterYard.freePad(level, seat) : null;
 		if (pad != null) {
-			streak(level, land(level, pad, name, f -> {
+			streak(level, land(level, pad, name, PodLook.CUTTER, f -> {
 				stepOut((ServerLevel)f.pod.level(), f, cause, target, stay);
 				ZFighterKingdoms.yardTouched((ServerLevel)f.pod.level(), f.ground);
 			}));
@@ -548,7 +560,7 @@ public final class ZFighterPatrol {
 			if (ground == null) {
 				continue;
 			}
-			streak(level, land(level, ground, name, f -> stepOut((ServerLevel)f.pod.level(), f, cause, target, stay)));
+			streak(level, land(level, ground, name, PodLook.CUTTER, f -> stepOut((ServerLevel)f.pod.level(), f, cause, target, stay)));
 			level.playSound(null, ground.getX(), ground.getY() + 20, ground.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.6F);
 			return true;
 		}
@@ -561,32 +573,63 @@ public final class ZFighterPatrol {
 	 */
 	static void streak(ServerLevel level, Flier f) {
 		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
-		f.slant = new Vec3(Math.cos(angle) * STREAK_OUT, 0.0, Math.sin(angle) * STREAK_OUT);
-		Vec3 at = f.pod.position();
-		f.pod.setPos(at.x + f.slant.x, at.y, at.z + f.slant.z);
+		f.streaks = true;
+		slant(f, angle, STREAK_OUT);
 	}
 
-	/** A pod starts down out of the sky over {@code ground}; {@code landed} runs when it sets down. */
+	/** It comes in from {@code out} blocks off in the direction {@code angle}, its nose the way it goes. */
+	private static void slant(Flier f, double angle, double out) {
+		f.slant = new Vec3(Math.cos(angle) * out, 0.0, Math.sin(angle) * out);
+		f.pod.setPos(f.ground.getX() + 0.5 + f.slant.x, f.pod.getY(), f.ground.getZ() + 0.5 + f.slant.z);
+		f.pod.setYRot((float) Math.toDegrees(Math.atan2(f.slant.x, -f.slant.z)));
+		f.pod.tilt((float) Math.toDegrees(Math.atan2(ARRIVE_HEIGHT, out)), 0.0F);
+	}
+
+	/** A space pod starts down out of the sky toward {@code ground}; {@code landed} runs when it sets down. */
 	static Flier land(ServerLevel level, BlockPos ground, int name, java.util.function.Consumer<Flier> landed) {
-		PodEntity pod = pod(level, new Vec3(ground.getX() + 0.5, ground.getY() + ARRIVE_HEIGHT, ground.getZ() + 0.5));
+		return land(level, ground, name, PodLook.OWN, landed);
+	}
+
+	/** The same in a craft that looks like {@code look}: nose first down a slant, or, a drop pod, straight down and fast. */
+	static Flier land(ServerLevel level, BlockPos ground, int name, PodLook look, java.util.function.Consumer<Flier> landed) {
+		PodEntity pod = pod(level, new Vec3(ground.getX() + 0.5, ground.getY() + (look.drops() ? DROP_HEIGHT : ARRIVE_HEIGHT), ground.getZ() + 0.5));
+		pod.setLook(look);
 		Flier flier = new Flier(pod, ground, true, name, landed);
 		FLIERS.add(flier);
 		pod.addTag(FLYING_TAG);
 		pod.setHovering(true);
+		pod.setBurn(look.drops() ? PodEntity.COASTING : PodEntity.BURNING);
+		if (!look.drops()) {
+			slant(flier, level.getRandom().nextDouble() * Math.PI * 2.0, APPROACH_OUT);
+		}
 		return flier;
 	}
 
-	/**
-	 * (Black Panther r7) A drop pod: a locked pod comes down out of the sky over {@code ground}, and {@code landed} runs with it
-	 * when it sets down (Future's strike teams).
-	 */
-	public static PodEntity dropPod(ServerLevel level, BlockPos ground, java.util.function.Consumer<PodEntity> landed) {
-		return land(level, ground, 0, f -> landed.accept(f.pod)).pod;
+	/** Where the {@code i}th of {@code of} who step out of {@code pod} stand: out on its right, or spread round a drop pod's fallen sides. */
+	public static Vec3 beside(ServerLevel level, PodEntity pod, int i, int of) {
+		double a = Math.toRadians(pod.getYRot()) + (pod.look().drops() ? Math.PI * 2.0 * i / Math.max(1, of) : 0.0), out = pod.look().beside();
+		double x = pod.getX() - Math.cos(a) * out, z = pod.getZ() - Math.sin(a) * out;
+		int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+		// (a slope's step up or down; under a roof or by a cliff, level with it)
+		return new Vec3(x, Math.abs(ground - pod.getY()) <= 2.0 ? ground : pod.getY(), z);
 	}
 
-	/** A Patrol pod hanging at {@code at} in deep space (incursion.Answer moves it). */
+	/**
+	 * A Patrol craft comes down out of the sky to {@code ground}, and {@code landed} runs with it when it sets down.
+	 */
+	public static PodEntity dropPod(ServerLevel level, BlockPos ground, java.util.function.Consumer<PodEntity> landed) {
+		return dropPod(level, ground, PodLook.CUTTER, landed);
+	}
+
+	/** The same in somebody else's (Future's strike teams come down in their own). */
+	public static PodEntity dropPod(ServerLevel level, BlockPos ground, PodLook look, java.util.function.Consumer<PodEntity> landed) {
+		return land(level, ground, 0, look, f -> landed.accept(f.pod)).pod;
+	}
+
+	/** A Patrol cutter hanging at {@code at} in deep space (incursion.Answer moves it). */
 	public static PodEntity guardPod(ServerLevel level, Vec3 at) {
 		PodEntity pod = pod(level, at);
+		pod.setLook(PodLook.CUTTER);
 		pod.setHovering(true);
 		return pod;
 	}
@@ -611,6 +654,7 @@ public final class ZFighterPatrol {
 		FLIERS.add(new Flier(pod, pod.blockPosition(), false, 0, null));
 		pod.addTag(FLYING_TAG);
 		pod.setHovering(true);
+		pod.setOpen(false);
 		level.playSound(null, pod.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.5F);
 	}
 
@@ -636,16 +680,39 @@ public final class ZFighterPatrol {
 			}
 			Vec3 at = f.pod.position();
 			f.ticks++;
-			level.sendParticles(ParticleTypes.FLAME, at.x, at.y - 0.1, at.z, 6, 0.3, 0.1, 0.3, 0.05);
-			level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y - 0.4, at.z, 2, 0.4, 0.15, 0.4, 0.02);
+			boolean drops = f.pod.look().drops();
+			if (drops) {
+				if (f.arriving ? at.y - f.ground.getY() < DROP_FAST / DROP_CATCH : f.ticks > DROP_SHUTS) {
+					// (its four thrusters, lit to catch it)
+					level.sendParticles(ParticleTypes.FLAME, at.x, at.y - 0.2, at.z, 14, f.pod.look().width * 0.3, 0.1, f.pod.look().width * 0.3, 0.09);
+					level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y - 0.6, at.z, 5, 0.7, 0.2, 0.7, 0.04);
+				} else if (f.arriving) {
+					level.sendParticles(ParticleTypes.FLAME, true, true, at.x, at.y + f.pod.look().height, at.z, 4, 0.5, 0.6, 0.5, 0.02);
+					level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, at.x, at.y + f.pod.look().height + 1.0, at.z, 1, 0.2, 0.4, 0.2, 0.0);
+				}
+			} else {
+				// (out behind it, whichever way its nose is)
+				Vec3 tail = at.add(0.0, f.pod.getBbHeight() * 0.4, 0.0).subtract(Vec3.directionFromRotation(f.pod.getXRot(), f.pod.getYRot()).scale(f.pod.getBbWidth() * 0.9));
+				level.sendParticles(ParticleTypes.FLAME, tail.x, tail.y, tail.z, 6, 0.25, 0.15, 0.25, 0.05);
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, tail.x, tail.y, tail.z, 2, 0.3, 0.15, 0.3, 0.02);
+			}
+			if (f.arriving && drops) {
+				falls(level, f, at);
+				continue;
+			}
 			if (f.arriving) {
 				double left = at.y - f.ground.getY();
 				double speed = Mth.clamp(left * 0.05, 0.12, ARRIVE_SPEED);
+				if (f.slant != null) {
+					// nose down along its way, level again by the time it's down
+					double steep = Math.toDegrees(Math.atan2(ARRIVE_HEIGHT, f.slant.length()));
+					f.pod.tilt((float) (steep * Mth.smoothstep((float) Mth.clamp((left - 1.0) / FLARE, 0.0, 1.0))), 0.0F);
+				}
 				if (f.slant != null && left > speed && f.ticks <= 600) {
 					// at a slant: the way across shrinks with the height, and the streak is drawn for everyone in sight
 					double share = Math.max(0.0, (left - speed) / ARRIVE_HEIGHT);
 					double x = f.ground.getX() + 0.5 + f.slant.x * share, z = f.ground.getZ() + 0.5 + f.slant.z * share;
-					if (left > STREAK_LOW) {
+					if (f.streaks && left > STREAK_LOW) {
 						level.sendParticles(ParticleTypes.FLAME, true, true, at.x, at.y, at.z, 4, 0.2, 0.2, 0.2, 0.01);
 						level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, at.x, at.y + 0.3, at.z, 1, 0.1, 0.1, 0.1, 0.0);
 					}
@@ -653,20 +720,27 @@ public final class ZFighterPatrol {
 					continue;
 				}
 				if (left <= speed || f.ticks > 600) {
-					f.pod.setPos(at.x, f.ground.getY(), at.z);
-					level.sendParticles(ParticleTypes.CLOUD, at.x, f.ground.getY() + 0.2, at.z, 30, 1.4, 0.1, 1.4, 0.1);
+					down(level, f);
 					level.playSound(null, f.ground, SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 1.0F, 0.7F);
-					f.pod.removeTag(FLYING_TAG);
-					f.pod.setHovering(false);
-					if (f.landed != null) {
-						f.landed.accept(f);
-					}
-					FLIERS.remove(f);
 					continue;
 				}
 				f.pod.setPos(at.x, at.y - speed, at.z);
+			} else if (drops) {
+				// its sides drawn up, then straight up, faster and faster
+				int up = f.ticks - DROP_SHUTS;
+				f.pod.setBurn(up > 0 ? PodEntity.BOOSTING : PodEntity.COASTING);
+				f.pod.setPos(at.x, at.y + Mth.clamp(up * 0.05, 0.0, DROP_FAST), at.z);
+				if (up >= DEPART_TICKS) {
+					f.pod.discard();
+					FLIERS.remove(f);
+				}
 			} else {
-				f.pod.setPos(at.x, at.y + Math.min(DEPART_SPEED, 0.1 + f.ticks * 0.03), at.z);
+				// up off the ground, then its nose up and away along it
+				double speed = Math.min(DEPART_SPEED, 0.1 + f.ticks * 0.03), nose = LEAVES_NOSE * Mth.smoothstep((float) Mth.clamp((f.ticks - LIFTS) / 24.0, 0.0, 1.0));
+				Vec3 on = Vec3.directionFromRotation((float) -nose, f.pod.getYRot()), way = new Vec3(0.0, 1.0, 0.0).lerp(on, nose / LEAVES_NOSE).normalize().scale(speed);
+				f.pod.tilt((float) -nose, 0.0F);
+				f.pod.setBurn(f.ticks > LIFTS ? PodEntity.BOOSTING : PodEntity.BURNING);
+				f.pod.setPos(at.x + way.x, at.y + way.y, at.z + way.z);
 				if (f.ticks >= DEPART_TICKS) {
 					f.pod.discard();
 					FLIERS.remove(f);
@@ -675,10 +749,50 @@ public final class ZFighterPatrol {
 		}
 	}
 
-	/** Down: the patrolman steps out beside his pod, with his gift, for a stay. */
+	/** On the ground: it stands there level with its fire out, and whoever it brought steps out. */
+	private static void down(ServerLevel level, Flier f) {
+		f.pod.setPos(f.ground.getX() + 0.5, f.ground.getY(), f.ground.getZ() + 0.5);
+		f.pod.tilt(0.0F, 0.0F);
+		f.pod.setBurn(PodEntity.PARKED);
+		f.pod.removeTag(FLYING_TAG);
+		f.pod.setHovering(false);
+		level.sendParticles(ParticleTypes.CLOUD, f.ground.getX() + 0.5, f.ground.getY() + 0.2, f.ground.getZ() + 0.5, 30, 1.4, 0.1, 1.4, 0.1);
+		// (first off the list: what steps out may send it straight back up)
+		FLIERS.remove(f);
+		if (f.landed != null) {
+			f.landed.accept(f);
+		}
+	}
+
+	/** A drop pod on its way down: falling, caught by its thrusters at the last, down with a thump that shakes the ground, its sides falling open. */
+	private static void falls(ServerLevel level, Flier f, Vec3 at) {
+		double left = at.y - f.ground.getY(), speed = Mth.clamp(left * DROP_CATCH, DROP_SLOW, DROP_FAST);
+		if (left > speed && f.ticks <= 600) {
+			f.pod.setBurn(speed < DROP_FAST ? PodEntity.BOOSTING : PodEntity.COASTING);
+			f.pod.setPos(at.x, at.y - speed, at.z);
+			return;
+		}
+		BlockPos under = f.ground.below();
+		if (!level.getBlockState(under).isAir()) {
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(under)), at.x, f.ground.getY() + 0.2, at.z, 60, 1.6, 0.2, 1.6, 0.3);
+		}
+		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, f.ground.getY() + 0.3, at.z, 16, 1.5, 0.1, 1.5, 0.03);
+		level.playSound(null, f.ground, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 2.0F, 0.6F);
+		level.playSound(null, f.ground, SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 1.6F, 0.6F);
+		for (ServerPlayer player : level.players()) {
+			double far = player.position().distanceTo(at);
+			if (far < DROP_SHAKES) {
+				com.jaymospowers.core.Shakes.send(player, (float) (1.0 - far / DROP_SHAKES), Vec3.atBottomCenterOf(f.ground));
+			}
+		}
+		f.pod.setOpen(true);
+		down(level, f);
+	}
+
+	/** Down: the patrolman steps out beside his cutter, with his gift, for a stay. */
 	private static void stepOut(ServerLevel level, Flier f, Cause cause, UUID target, int stay) {
 		BlockPos ground = f.ground;
-		Vec3 feet = new Vec3(ground.getX() + 2.5, ground.getY(), ground.getZ() + 0.5);
+		Vec3 feet = beside(level, f.pod, 0, 1);
 		LivingEntity man = ZFighterNpcs.villager(level, feet, level.getRandom().nextFloat() * 360.0F, TAG, "entity.jaymospowers.patrolman_" + f.name,
 			f.name % 4 == 1);
 		if (man == null) {
@@ -936,6 +1050,7 @@ public final class ZFighterPatrol {
 		}
 		if (pod == null) {
 			pod = pod(level, at);
+			pod.setLook(PodLook.CUTTER);
 		}
 		man.discard();
 		takeOff(level, pod);
@@ -1247,7 +1362,7 @@ public final class ZFighterPatrol {
 
 	/** A pod (nobody can take it) comes down over {@code ground}; {@code landed} runs when it sets down. */
 	public static void writLand(ServerLevel level, BlockPos ground, java.util.function.Consumer<PodEntity> landed) {
-		land(level, ground, 0, f -> landed.accept(f.pod));
+		land(level, ground, 0, PodLook.CUTTER, f -> landed.accept(f.pod));
 		level.playSound(null, ground.getX(), ground.getY() + 20, ground.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.6F);
 	}
 

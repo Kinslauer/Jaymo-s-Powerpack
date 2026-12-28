@@ -1807,7 +1807,7 @@ public final class Careers {
 			}
 			case "hand" -> hand(level, player, speaker, f);
 			case "mine" -> mine(player, speaker, f);
-			case "back" -> main(player, speaker, f);
+			case "back" -> main(player, speaker, f, Component.empty());
 			case "tell" -> {
 				Component asked = WorkTalk.greeting(player, speaker, f, offers(level, player, f));
 				main(player, speaker, f, TalkAsk.answer(asked));

@@ -415,6 +415,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.WhatHere.ANSWER.equals(answer)) {
+			// one with no work to speak of, asked what they're doing here; then back to the wheel
+			villager.getInteractions().stopInteracting();
+			villager.sendChatMessage(com.jaymoskingdoms.WhatHere.answer(player.level(), villager), player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.TideTables.ANSWER.equals(answer)) {
 			// (Solar day 8) a Tideborn elder asked about the tides: a written tide table, or why not
 			villager.getInteractions().stopInteracting();

@@ -72,12 +72,40 @@ final class SolmereRaidShip {
 	/** Those on their way out, and since when. */
 	private static final Map<Ship, Long> LEAVING = new WeakHashMap<>();
 
+	/** Powers' {@code SkyRiders.escort(ServerLevel, Entity)}: her two outriders, round her in the sky as out in the dark. Null without it. */
+	private static java.lang.invoke.@Nullable MethodHandle escort;
+
 	private SolmereRaidShip() {
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle escortOf() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return null;
+		}
+		try {
+			return java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.SkyRiders"), "escort",
+				java.lang.invoke.MethodType.methodType(void.class, ServerLevel.class, net.minecraft.world.entity.Entity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return null;
+		}
+	}
+
+	private static void escorted(ServerLevel level, Ship ship) {
+		if (escort == null) {
+			return;
+		}
+		try {
+			escort.invoke(level, (net.minecraft.world.entity.Entity)ship);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("The Solmeri's outriders can't fly", e);
+			escort = null;
+		}
 	}
 
 	static void register() {
 		Crew.LIFTED.add(FLAG);
 		Crew.KEPT.add(FLAG);
+		escort = escortOf();
 		JaymosKingdoms.LOGGER.debug("The Solmeri's raid ship: {}", REALM);
 	}
 
@@ -255,6 +283,7 @@ final class SolmereRaidShip {
 	/** Her helm this tick ({@link Corsairs#helm}). */
 	static @Nullable Input helm(ServerLevel level, Ship ship, Crew crew) {
 		smoke(level, ship);
+		escorted(level, ship);
 		crew.shore = null;
 		Vec3 mark = MARKS.get(ship);
 		if (LEAVING.containsKey(ship)) {

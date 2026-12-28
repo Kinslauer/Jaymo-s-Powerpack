@@ -33,6 +33,11 @@ public final class TalkWheel {
 			return oneOf(answer + ".future", base + ".future", language);
 		}
 		if (self != null) {
+			// (asking about work, or what they do here: "up here", "down here" or "out here", by where you both are)
+			String place = com.jaymoskingdoms.WhatHere.Place.values()[self.getAttachedOrElse(com.jaymoskingdoms.WhatHere.PLACE, 0)].key();
+			if (language.has(base + "." + place + ".v.0")) {
+				return oneOf(answer + "." + place, base + "." + place, language);
+			}
 			Heritage.Kind heritage = Heritage.of(self);
 			if (heritage != null && language.has(base + "." + heritage.key())) {
 				return Component.translatable(base + "." + heritage.key());
