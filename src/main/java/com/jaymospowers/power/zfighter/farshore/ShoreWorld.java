@@ -3,8 +3,10 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -119,6 +121,12 @@ public enum ShoreWorld {
 			case LONGBONE -> 0.85F;
 			default -> 0.95F;
 		};
+	}
+
+	/** Where somebody coming down here for the first time stands: open ground near the middle of it, found without making any land. */
+	public BlockPos landing(ServerLevel level) {
+		// (Twain: beside the Eye, so there's a way back up near by)
+		return ShoreLand.of(this, level.getSeed()).landing(this == TWAIN ? 60 : this == WORKS ? 40 : 0, this == WORKS ? 40 : 0);
 	}
 
 	/** Its place on the pod's clock. */

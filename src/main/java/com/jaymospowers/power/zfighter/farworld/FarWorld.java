@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (0.18.55, SevTech: far worlds restart the stone age) The six far worlds, in the star map's order, each with the first metal
+ * (0.18.55, SevTech: far worlds restart the stone age) The six far worlds, in the star map's order, and after them the Far Shore's six, each with the first metal
  * that bites its ore, the rock lying about on it, and the stone its veiled ore passes for.
  */
 public enum FarWorld {
@@ -19,7 +19,14 @@ public enum FarWorld {
 	GLACIA("glacia", ZFighterSpace.GLACIA, Molten.ICE_IRON, VeiledOreBlock.Host.STONE),
 	CINDER("cinder", ZFighterSpace.CINDER, Molten.CINDER_BRONZE, VeiledOreBlock.Host.NETHERRACK),
 	MAW("maw", ZFighterSpace.MAW, Molten.VOID_SHARD, VeiledOreBlock.Host.BLACKSTONE),
-	VERDANT("verdant", ZFighterSpace.VERDANT, Molten.AMBER_BRONZE, VeiledOreBlock.Host.STONE);
+	VERDANT("verdant", ZFighterSpace.VERDANT, Molten.AMBER_BRONZE, VeiledOreBlock.Host.STONE),
+	/** The Far Shore's six: any of their metals, once made, works the ore of all of them (Andy's pick). */
+	HALFDAY("halfday", ZFighterSpace.HALFDAY, Molten.DUSKIRON, VeiledOreBlock.Host.STONE),
+	FATHOM("fathom", ZFighterSpace.FATHOM, Molten.TIDESTEEL, VeiledOreBlock.Host.STONE),
+	TWAIN("twain", ZFighterSpace.TWAIN, Molten.TWINSILVER, VeiledOreBlock.Host.STONE),
+	CULLET("cullet", ZFighterSpace.CULLET, Molten.STORMGLASS, VeiledOreBlock.Host.STONE),
+	LONGBONE("longbone", ZFighterSpace.LONGBONE, Molten.MARROWSTEEL, VeiledOreBlock.Host.NETHERRACK),
+	WORKS("works", ZFighterSpace.WORKS, Molten.GEARBRASS, VeiledOreBlock.Host.BLACKSTONE);
 
 	public final String key;
 	/** Its place on the pod's map ({@link ZFighterSpace#MOON} and the rest), also its chart's number. */
@@ -33,6 +40,11 @@ public enum FarWorld {
 		this.dest = dest;
 		this.molten = molten;
 		this.host = host;
+	}
+
+	/** Whether it's one of the Far Shore's. */
+	public boolean shore() {
+		return dest >= ZFighterSpace.HALFDAY;
 	}
 
 	/** The first metal as a tool material. */

@@ -107,15 +107,17 @@ public final class ZFighterSpace {
 	/** (0.18.6) The fuel a pod holds at most, and how long the way to each world is (leagues from home), by destination index. */
 	public static final int MAX_FUEL = 12;
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
-	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8};
+	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8, 10, 10, 10, 10, 10, 10};
 	/**
 	 * What lifting a pod off a world burns, by index (Andy, 2026-12-26: "pay for taking off and boosting; cruising free"): the heavier
 	 * the world, the more. {@link #LIFT_HOME} from home and anywhere that isn't a far world.
 	 */
-	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4};
+	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4, 3, 3, 2, 2, 3, 3};
 	public static final int LIFT_HOME = 2;
 	/** The blue giant's ring from its own moon, the Verdant World, and back: a short hop. */
 	public static final int GIANT_HOP_COST = 1;
+	/** A trip between two worlds of the Far Shore burns this. */
+	public static final int SHORE_HOP_COST = 3;
 	/** What Home burns from anywhere that isn't a far world (the overworld, the Nether...). */
 	public static final int HOME_COST = 1;
 	/** The landing pad's radius, and how far (blocks) the search for a flat place widens each try; how many tries. */
@@ -170,6 +172,8 @@ public final class ZFighterSpace {
 	}
 
 	public static final int MOON = 0, RUSTFALL = 1, GLACIA = 2, CINDER = 3, MAW = 4, VERDANT = 5, FUTURE = 6, GIANT = 7, REEF = 8, SOLMERE = 9;
+	/** The Far Shore's six, by the red sun ({@code farshore/ShoreWorld}, in its order). */
+	public static final int HALFDAY = 10, FATHOM = 11, TWAIN = 12, CULLET = 13, LONGBONE = 14, WORKS = 15;
 
 	private static ResourceKey<Level> dimension(String name) {
 		return ResourceKey.create(Registries.DIMENSION, JaymosPowers.id(name));
@@ -186,6 +190,12 @@ public final class ZFighterSpace {
 		new Dest("giant", dimension("giant_ring"), Kind.SURFACE, Blocks.CALCITE, Blocks.SEA_LANTERN),
 		new Dest("reef", dimension("black_reef"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
 		new Dest("solmere", Solmere.LEVEL, Kind.SURFACE, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN),
+		new Dest("halfday", dimension("halfday"), Kind.SURFACE, Blocks.STONE_BRICKS, Blocks.SEA_LANTERN),
+		new Dest("fathom", dimension("fathom"), Kind.SURFACE, Blocks.MOSSY_STONE_BRICKS, Blocks.SEA_LANTERN),
+		new Dest("twain", dimension("twain"), Kind.SURFACE, Blocks.CALCITE, Blocks.SEA_LANTERN),
+		new Dest("cullet", dimension("cullet"), Kind.SURFACE, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN),
+		new Dest("longbone", dimension("longbone"), Kind.SURFACE, Blocks.CALCITE, Blocks.SHROOMLIGHT),
+		new Dest("works", dimension("works"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
 	};
 
 	/** Where a player came from before the far places, kept through death: the dimension and the pod he used. */
@@ -381,8 +391,11 @@ public final class ZFighterSpace {
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
 	public static int readCharts(ServerPlayer player) {
 		return (player.isCreative() ? Charts.ALL : Charts.readMask(player)) | (player.isCreative() || com.jaymospowers.power.web.ReefWorld.charted(player) ? 1 << REEF : 0)
-			| (Solmere.charted(player) ? 1 << SOLMERE : 0);
+			| (Solmere.charted(player) ? 1 << SOLMERE : 0) | (player.isCreative() || com.jaymospowers.power.zfighter.farshore.FarShore.been(player) ? SHORE : 0);
 	}
+
+	/** The Far Shore's six, a bit each. */
+	private static final int SHORE = 0b111111 << HALFDAY;
 
 	/** How much fuel one of {@code stack} puts in a pod (0: none). (0.18.48) The numbers and grades are {@link PodFuel}'s. */
 	public static int fuelWorth(ItemStack stack) {
@@ -440,6 +453,15 @@ public final class ZFighterSpace {
 			return GIANT_HOP_COST;
 		}
 		int at = indexOf(from);
+		boolean shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(at);
+		if (shore && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(index)) {
+			// (from one of the Far Shore's to another: near neighbours)
+			return SHORE_HOP_COST;
+		}
+		if (shore && index != HOME_INDEX) {
+			// (back through the tear)
+			return COSTS[at];
+		}
 		int base;
 		if (index != HOME_INDEX) {
 			base = index >= 0 && index < COSTS.length ? COSTS[index] : HOME_COST;
@@ -483,12 +505,13 @@ public final class ZFighterSpace {
 				return true;
 			}
 		}
-		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level;
+		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level
+			|| com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(indexOf(level));
 	}
 
-	/** Whether {@code index} is on {@code read}'s star map: a read chart, or the giant, seen over the Verdant World whose chart is read, the Black Reef, found in a beaten hive's heart, or Solmere, found by whoever nears it. */
+	/** Whether {@code index} is on {@code read}'s star map: a read chart, or the giant, seen over the Verdant World whose chart is read, the Black Reef, found in a beaten hive's heart, Solmere, found by whoever nears it, or one of the Far Shore's, for whoever has been through the tear. */
 	public static boolean charted(int read, int index) {
-		return index == GIANT ? (read & 1 << VERDANT) != 0 : index == REEF || index == SOLMERE ? (read & 1 << index) != 0 : index >= 0 && index < Charts.WORLDS && (read & 1 << index) != 0;
+		return index == GIANT ? (read & 1 << VERDANT) != 0 : index == REEF || index >= SOLMERE && index < DESTS.length ? (read & 1 << index) != 0 : index >= 0 && index < Charts.WORLDS && (read & 1 << index) != 0;
 	}
 
 	/** The share of training Rustfall's weight gives a Z Fighter. */
@@ -668,12 +691,14 @@ public final class ZFighterSpace {
 		boolean rustfall = where == DESTS[RUSTFALL].level();
 		boolean giant = where == DESTS[GIANT].level();
 		boolean solmere = where == Solmere.LEVEL;
+		// (Twain pulls less the nearer the middle)
+		double twain = where == DESTS[TWAIN].level() ? com.jaymospowers.power.zfighter.farshore.TwainWeight.pull(player.getY()) - 1.0 : 0.0;
 		// (the Farwatch's station and the trade stops have weight of their own)
 		boolean deep = where == SpaceFlight.DEEP_SPACE && !com.jaymospowers.power.zfighter.pod.SpaceDecks.sheltered(player);
 		// (someone with the Solmeri's Gravitas is at home on heavy ground)
 		boolean slowed = rustfall && !com.jaymospowers.power.zfighter.solmere.SolmereArms.strong(player);
 		set(player, Attributes.GRAVITY, GRAVITY_ID, (moon ? MOON_GRAVITY - 1.0 : giant ? GIANT_GRAVITY - 1.0 : rustfall ? RUSTFALL_GRAVITY - 1.0
-			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : 0.0) * felt,
+			: solmere ? Solmere.GRAVITY - 1.0 : deep ? SpaceFlight.GRAVITY - 1.0 : twain) * felt,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID, (moon ? MOON_SAFE_FALL : giant ? GIANT_SAFE_FALL : 0.0) * felt, AttributeModifier.Operation.ADD_VALUE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, slowed ? RUSTFALL_SPEED * felt : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

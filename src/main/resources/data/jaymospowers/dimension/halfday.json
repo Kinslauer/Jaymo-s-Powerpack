@@ -1,0 +1,14 @@
+{
+  "type": "jaymospowers:halfday",
+  "generator": {
+    "type": "jaymospowers:far_shore",
+    "world": "halfday",
+    "biomes": [
+      "jaymospowers:halfday_night",
+      "jaymospowers:halfday_frost",
+      "jaymospowers:halfday_evening",
+      "jaymospowers:halfday_dry",
+      "jaymospowers:halfday_noon"
+    ]
+  }
+}

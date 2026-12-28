@@ -43,6 +43,8 @@ public final class ShoreLand {
 	static final int SPINE = 640, RIB = 96, RIBS = 88;
 	/** How far apart the wells of Twain are: where the air goes up. */
 	static final int WELL = 150;
+	/** How wide Twain's Eye is: the hole in the land overhead, right over its middle (a radius). */
+	static final double EYE = 24.0;
 
 	private static final ShoreLand[] LAST = new ShoreLand[ShoreWorld.values().length];
 
@@ -457,6 +459,16 @@ public final class ShoreLand {
 	private void twainLand(Pen pen, int x, int z, int lz, int which, boolean hung) {
 		int top = this.twain(which, x, lz), thick = this.thick(x, lz);
 		if (top < -100) {
+			return;
+		}
+		double eye = Math.hypot(x, lz) + this.soft(64, x / 6.0, lz / 6.0) * 3.0;
+		if (eye < EYE) {
+			// (from under it a hole in the sky, from over it a pool: how anyone gets out)
+			if (!hung) {
+				for (int deep = 0; deep <= thick; deep++) {
+					pen.set(x, top - deep, z, deep < 5 && eye < EYE - 1.5 ? Of.WATER : deep < 8 ? Of.CALCITE : Of.STONE);
+				}
+			}
 			return;
 		}
 		BlockState skin = which == 0 ? hung ? Of.MOSS : Of.GRASS : hung ? Of.RUST : Of.GRASS;

@@ -1,0 +1,10 @@
+{
+  "type": "jaymospowers:cullet",
+  "generator": {
+    "type": "jaymospowers:far_shore",
+    "world": "cullet",
+    "biomes": [
+      "jaymospowers:cullet"
+    ]
+  }
+}

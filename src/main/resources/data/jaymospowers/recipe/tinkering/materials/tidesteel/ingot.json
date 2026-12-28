@@ -1,0 +1,7 @@
+{
+  "type": "tconstruct:material",
+  "ingredient": "jaymospowers:tidesteel_ingot",
+  "material": "jaymospowers:tidesteel",
+  "needed": 1,
+  "value": 1
+}

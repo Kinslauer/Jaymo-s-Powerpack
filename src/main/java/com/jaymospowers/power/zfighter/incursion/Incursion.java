@@ -287,7 +287,7 @@ public final class Incursion {
 	 */
 	static Vec3 way(State state, Vec3 target) {
 		Vec3 round = state.target == ZFighterSpace.MOON ? SpaceFlight.homeCentre()
-			: state.target == ZFighterSpace.VERDANT ? SpaceFlight.centre(ZFighterSpace.GIANT) : SpaceFlight.SUN;
+			: state.target == ZFighterSpace.VERDANT ? SpaceFlight.centre(ZFighterSpace.GIANT) : com.jaymospowers.power.zfighter.farshore.FarShore.sun(target);
 		Vec3 out = round == null ? target : target.subtract(round);
 		double length = Math.sqrt(out.x * out.x + out.z * out.z);
 		double x = length < 1.0E-3 ? 1.0 : out.x / length, z = length < 1.0E-3 ? 0.0 : out.z / length;
