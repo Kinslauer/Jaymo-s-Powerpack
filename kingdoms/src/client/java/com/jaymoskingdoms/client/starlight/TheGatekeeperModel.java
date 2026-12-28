@@ -20,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[24];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[25];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -98,6 +98,8 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 				this.seizes(state.ageInTicks - g.moveAt);
 			} else if (move == FalseGatekeeper.REPULSE) {
 				this.palms(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.ABSORB) {
+				this.absorbs(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.STALK) {
 				this.rides(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move > 0 && move < this.moves.length && this.moves[move] != null) {
@@ -125,6 +127,24 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.body.xRot += (out * 0.2F - (up - thrown) * 0.45F + thrown * 0.3F) * left;
 		this.leftLeg.xRot -= (0.3F * out + 0.2F * thrown) * left;
 		this.rightLeg.xRot += (0.35F * out + 0.15F * thrown) * left;
+	}
+
+	/** His Power Absorber: feet apart and arms spread low, palms open to it; then he folds round what he's taken, throws it out, and hangs there spent. */
+	private void absorbs(float t, float age) {
+		float end = TheGatekeeper.ABSORB_OPEN + TheGatekeeper.ABSORB_TICKS, gone = 1.0F - ease(end + TheGatekeeper.ABSORB_SPENT - 10, end + TheGatekeeper.ABSORB_SPENT, t);
+		float plants = ease(0.0F, 12.0F, t) * gone, folds = ease(end - 14.0F, end - 3.0F, t) - ease(end - 2.0F, end + 2.0F, t);
+		float out = ease(end - 2.0F, end + 2.0F, t) - ease(end + 8.0F, end + 18.0F, t), spent = ease(end + 8.0F, end + 18.0F, t) * gone;
+		float open = plants * (1.0F - spent) * (1.0F - folds), shakes = t < end ? Mth.sin(age * 1.9F) * 0.025F * open : 0.0F;
+		this.leftLeg.zRot -= plants * 0.22F;
+		this.rightLeg.zRot += plants * 0.22F;
+		this.leftArm.zRot -= open * 0.85F + out * 0.5F - shakes;
+		this.rightArm.zRot += open * 0.85F + out * 0.5F + shakes;
+		this.leftArm.xRot -= open * 0.35F + folds * 1.25F - spent * 0.15F;
+		this.rightArm.xRot -= open * 0.35F + folds * 1.25F - spent * 0.15F;
+		this.leftArm.yRot += folds * 0.7F;
+		this.rightArm.yRot -= folds * 0.7F;
+		this.body.xRot += folds * 0.4F - out * 0.3F + spent * 0.45F + shakes;
+		this.head.xRot += spent * 0.4F - open * 0.12F;
 	}
 
 	/** Both palms brought up to its chest, and out. */

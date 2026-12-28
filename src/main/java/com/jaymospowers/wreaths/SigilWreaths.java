@@ -483,6 +483,40 @@ public final class SigilWreaths {
 		}
 	}
 
+	/**
+	 * Something takes {@code amount} of the charge out of every wreath {@code player} wears, and it's seen going to {@code to} (the Gatekeeper
+	 * of Jaymo's Kingdoms, {@code starlight.boss.TheGatekeeper}, who asks by name). A suit whose wreath runs dry goes back at once. Returns how
+	 * much there was to take: nothing from a creative player, or one who wears none.
+	 */
+	public static int drained(ServerPlayer player, int amount, Vec3 to) {
+		if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+			return 0;
+		}
+		int taken = 0;
+		for (ItemStack stack : Baubles.worn(player)) {
+			if (!(stack.getItem() instanceof SigilWreathItem item)) {
+				continue;
+			}
+			int was = charge(stack);
+			addCharge(stack, -amount);
+			int left = charge(stack);
+			if (left == was) {
+				continue;
+			}
+			taken += was - left;
+			MagicFx.stroke(player.level(), WreathWork.chest(player), to, new Vec3(0.0, 1.2, 0.0), 0.2F, item.wreath.color, 16);
+			player.sendOverlayMessage(Component.translatable(left > 0 ? "message.jaymospowers.sigil_wreath.left" : "message.jaymospowers.sigil_wreath.drained",
+				stack.getHoverName(), SigilWreathItem.percent(stack)).withColor(item.wreath.color));
+		}
+		if (taken > 0) {
+			SigilWreath wreath = working(player);
+			if (WreathSuit.on(player) && (wreath == null || charge(worn(player, wreath)) == 0)) {
+				WreathSuit.putAway(player);
+			}
+		}
+		return taken;
+	}
+
 	// ---- charge --------------------------------------------------------------------------------------------------------
 
 	public static int charge(ItemStack wreath) {

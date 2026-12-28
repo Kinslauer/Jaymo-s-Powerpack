@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Step 1 is built (branch
-`claude/false-gatekeepers`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Step 1 is in the game (PR #4355)
+and step 2 is built (branch `claude/power-absorber`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -65,7 +65,13 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 2: The Power Absorber
 
-*Can start now.*
+*Built.* As built:
+
+- Only the real one has it, once he has stepped out: never the machine, and never in the trial.
+- The ring is 8 blocks. A blow gives him two fifths of what it would have done, and he holds 16 damage at the most. The burst never takes more than 70% of anybody's whole health.
+- Fed nothing, nothing comes out. What he drains from a wreath feeds him a little too: standing by with a full one is worth about 6 damage.
+- He's spent for two seconds afterwards and doesn't parry. Then 45 seconds, from when he began, before he can do it again.
+- Force Field (step 4) has to keep clear of it when it's built.
 
 **In play:** He plants his feet and a dark ring opens round him for 8 seconds. Every blow you land in that time feeds him, and he lets it all out in one burst at the end. Wreaths within 16 blocks lose 8% of their charge a second.
 

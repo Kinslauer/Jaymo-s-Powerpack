@@ -3,6 +3,7 @@ package com.jaymoskingdoms.starlight.boss;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
+import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PackAdvancements;
@@ -90,11 +91,14 @@ import org.jspecify.annotations.Nullable;
  * <p>In earnest it isn't him at first: at two thirds his hood splits, a machine is in it ({@link FalseGatekeeper}), and he steps out
  * behind it ({@link #UNMASK}). From then on he calls two of them at a time ({@link #CALL}), and twice in a fight one stands in for a
  * blow that would have beaten him ({@link #tradesPlaces}).
+ *
+ * <p>The real one has a Power Absorber ({@link #ABSORB}): for eight seconds nothing hurts him, and every blow, and the charge of every sigil
+ * wreath near, goes into what he lets out at the end of it. Leave him be, or get out of his ring.
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
 		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18,
-		UNMASK = 19, CALL = 20;
+		UNMASK = 19, CALL = 20, ABSORB = 24;
 	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
 	/** His answers in the talk screen. */
 	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3, ACCUSE = 4, FREE = 5, SLAY = 6;
@@ -129,6 +133,21 @@ public class TheGatekeeper extends StarlightBoss {
 	static final int TRADES = 2;
 	static final double TRADES_WITHIN = 16.0;
 	static final float TRADED = 0.08F;
+	/**
+	 * The Power Absorber: when it opens (ticks into the move, after he's planted his feet), how long it's open, how long he's spent after it,
+	 * and how long till he may again (from when he began).
+	 */
+	public static final int ABSORB_OPEN = 24, ABSORB_TICKS = 160, ABSORB_SPENT = 40;
+	private static final int ABSORB_REST = 900;
+	/** His ring (blocks): the burst at the end reaches everyone in it. */
+	static final double ABSORB_RING = 8.0;
+	/** What a blow gives him (a share of it), the most he can hold, and the most of anybody's whole health it takes when he lets it out. */
+	static final float ABSORB_SHARE = 0.4F, ABSORB_MOST = 16.0F, ABSORB_CEILING = 0.7F;
+	/** Wreaths: how near one must be, what each loses a second (of its 1000), and how much of that he gets. */
+	static final double ABSORB_DRAINS_WITHIN = 16.0;
+	static final int ABSORB_DRAINS = 80;
+	private static final float ABSORB_DRAINED_SHARE = 0.01F;
+	static final int ABSORB_COLOR = 0x7A4BE0;
 	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
 	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
 		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
@@ -166,12 +185,15 @@ public class TheGatekeeper extends StarlightBoss {
 	int traded;
 	/** Ticks till he may call more of them. */
 	int callRest;
+	/** What his Power Absorber has taken in (the damage it'll do), and the tick a blow was last seen going into it. */
+	float absorbed;
+	private int absorbedAt;
 	private final List<FalseGatekeeper> machines = new ArrayList<>();
 
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
-		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call());
+		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call(), new Absorb());
 	private @Nullable UUID foe;
 	private int noTarget, healCount, healInterruptedCount, restock;
 	boolean healInterrupted, healInterruptedIndirect;
@@ -505,6 +527,10 @@ public class TheGatekeeper extends StarlightBoss {
 			if (source.getEntity() instanceof FalseGatekeeper || this.behaviorState() == UNMASK) {
 				return false;
 			}
+			if (this.absorbing()) {
+				this.absorbs(level, source, amount);
+				return false;
+			}
 			if (this.parries(source)) {
 				if (this.activated()) {
 					if (this.behaviorState() == 0 && source.getEntity() != null) {
@@ -538,6 +564,34 @@ public class TheGatekeeper extends StarlightBoss {
 	/** Between moves (or not fighting) he parries everything. */
 	protected boolean parries(DamageSource source) {
 		return source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0;
+	}
+
+	/** Whether his Power Absorber is open. */
+	public boolean absorbing() {
+		return this.behaviorState() == ABSORB && this.behaviorTicks() >= ABSORB_OPEN && this.behaviorTicks() < ABSORB_OPEN + ABSORB_TICKS;
+	}
+
+	/** A blow goes into him instead of hurting him. */
+	private void absorbs(ServerLevel level, DamageSource source, float amount) {
+		if (source.getEntity() == null || amount <= 0.0F) {
+			return;
+		}
+		this.feeds(amount * ABSORB_SHARE);
+		if (this.tickCount - this.absorbedAt >= 4) {
+			this.absorbedAt = this.tickCount;
+			Vec3 chest = this.chest(), from = source.getSourcePosition() == null ? source.getEntity().getEyePosition() : source.getSourcePosition();
+			Fx.stroke(level, chest.add(from.subtract(chest).normalize().scale(2.0)), chest, 0.25F, ABSORB_COLOR);
+			level.sendParticles(Fx.spark(ABSORB_COLOR, 1.0F), chest.x, chest.y, chest.z, 6, 0.3, 0.4, 0.3, 0.05);
+			this.playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.0F, 0.7F + 0.8F * this.absorbed / ABSORB_MOST);
+		}
+	}
+
+	private void feeds(float power) {
+		this.absorbed = Math.min(ABSORB_MOST, this.absorbed + power);
+	}
+
+	private Vec3 chest() {
+		return this.position().add(0.0, this.getBbHeight() * 0.65, 0.0);
 	}
 
 	/** In earnest, a third of him gone: his hood splits, and it was a machine all along. However hard the blow, it takes no more than that. */
@@ -670,6 +724,7 @@ public class TheGatekeeper extends StarlightBoss {
 		this.unmasked = false;
 		this.traded = 0;
 		this.callRest = 0;
+		this.absorbed = 0.0F;
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
 	}
@@ -1593,6 +1648,108 @@ public class TheGatekeeper extends StarlightBoss {
 					}
 				}
 			}
+		}
+	}
+
+	/**
+	 * He plants his feet and a dark ring opens round him. For eight seconds nothing hurts him: every blow, and the charge of every wreath near,
+	 * goes into him. At the end he lets it all out at whoever's still in the ring, and then he's spent, and can be hurt. Fed nothing, nothing comes.
+	 */
+	private static final class Absorb extends Move {
+		Absorb() {
+			super(ABSORB, 1, ABSORB_OPEN + ABSORB_TICKS + ABSORB_SPENT, ABSORB_REST);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && g.earnest() && g.unmasked && target != null && g.onGround() && g.reaches(ABSORB_RING - 1.0) && g.hasLineOfSight(target);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.absorbed = 0.0F;
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.playSound(SoundEvents.BEACON_POWER_SELECT, 1.4F, 0.5F);
+			if (g.level() instanceof ServerLevel level) {
+				Fx.ring(level, g.position().add(0.0, 0.1, 0.0), (float) ABSORB_RING, ABSORB_COLOR);
+			}
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (!(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			int t = g.behaviorTicks(), open = t - ABSORB_OPEN;
+			g.setDeltaMovement(0.0, Math.min(0.0, g.getDeltaMovement().y), 0.0);
+			if (open < 0) {
+				face(g);
+				return;
+			}
+			if (open == 0) {
+				g.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 1.5F, 0.6F);
+				Fx.sigil(level, g.position().add(0.0, 0.05, 0.0), (float) ABSORB_RING, ABSORB_COLOR, ABSORB_TICKS);
+			}
+			if (open < ABSORB_TICKS) {
+				if (open % 3 == 0) {
+					// drawn in to him along the ground from the ring's edge
+					double turn = t * 0.7;
+					level.sendParticles(ParticleTypes.SQUID_INK, g.getX() + Math.cos(turn) * ABSORB_RING, g.getY() + 0.3, g.getZ() + Math.sin(turn) * ABSORB_RING, 0,
+						-Math.cos(turn), 0.05, -Math.sin(turn), 0.5);
+				}
+				if (open % 20 == 0) {
+					Fx.orb(level, g.chest(), 0.35F + 0.5F * g.absorbed / ABSORB_MOST, ABSORB_COLOR, 22);
+				}
+				if (open % 20 == 10) {
+					this.drains(g, level);
+				}
+			} else if (open == ABSORB_TICKS) {
+				this.letsOut(g, level);
+			}
+		}
+
+		/** Every wreath near loses some of its charge to him: eight times while it's open. */
+		private void drains(TheGatekeeper g, ServerLevel level) {
+			for (ServerPlayer player : level.players()) {
+				if (player.distanceTo(g) <= ABSORB_DRAINS_WITHIN) {
+					int taken = PowersCompat.drainWreaths(player, ABSORB_DRAINS, g.chest());
+					if (taken > 0) {
+						g.feeds(taken * ABSORB_DRAINED_SHARE);
+					}
+				}
+			}
+		}
+
+		private void letsOut(TheGatekeeper g, ServerLevel level) {
+			float power = g.absorbed;
+			g.absorbed = 0.0F;
+			if (power < 0.5F) {
+				g.playSound(SoundEvents.BEACON_DEACTIVATE, 1.2F, 0.8F);
+				return;
+			}
+			Fx.blast(level, g.chest(), 1.5F + 2.5F * power / ABSORB_MOST, ABSORB_COLOR);
+			Fx.ring(level, g.position().add(0.0, 0.1, 0.0), (float) ABSORB_RING, ABSORB_COLOR);
+			g.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 0.7F);
+			DamageSource source = level.damageSources().mobAttack(g);
+			List<LivingEntity> struck = new ArrayList<>(g.strikeable(ABSORB_RING, true, 180.0F));
+			for (ServerPlayer player : level.players()) {
+				if (!struck.contains(player) && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+					struck.add(player);
+				}
+			}
+			for (LivingEntity e : struck) {
+				if (g.distanceTo(e) <= ABSORB_RING && g.hasLineOfSight(e) && e.hurtServer(level, source, Math.min(power, e.getMaxHealth() * ABSORB_CEILING))) {
+					Vec3 out = away(g, e);
+					StarlightBoss.shove(e, new Vec3(out.x, 0.0, out.z).normalize().scale(0.6 + power / ABSORB_MOST).add(0.0, 0.45, 0.0));
+					e.syncVelocity = true;
+				}
+			}
+		}
+
+		@Override
+		public void onStop(TheGatekeeper g) {
+			g.absorbed = 0.0F;
 		}
 	}
 
