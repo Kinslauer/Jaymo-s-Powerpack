@@ -750,6 +750,10 @@ public final class Storefronts {
 		if (kind == null || !(merchant.level() instanceof ServerLevel level)) {
 			return false;
 		}
+		if (merchant instanceof Villager v && CityStalls.is(v)) {
+			// (behind a stall of a trade city's hall, all day)
+			return false;
+		}
 		Shop shop = shopOf(merchant.getUUID());
 		if (shop != null && open(level, shop.front) && shop.doing != Doing.SHUTTING && merchant.blockPosition().closerThan(shop.front.in(), 5.0)) {
 			return false;

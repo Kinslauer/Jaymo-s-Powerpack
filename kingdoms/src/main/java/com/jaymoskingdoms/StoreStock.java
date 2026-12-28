@@ -100,17 +100,17 @@ final class StoreStock {
 
 	// ---- the morning's shelves ----------------------------------------------------------------------------------------
 
-	/** {@code v} fills the shelves for the day, unless they have already. */
-	static void fill(ServerLevel level, Faction f, StoreKind kind, Villager v) {
+	/** {@code v} fills the shelves for the day, unless they have already. With no town (a trade city's stall) it all comes by caravan. */
+	static void fill(ServerLevel level, @Nullable Faction f, StoreKind kind, Villager v) {
 		long day = Quests.day(level);
 		if (v.getAttachedOrElse(FILLED, -1L) == day && !v.getOffers().isEmpty()) {
 			return;
 		}
 		v.setAttached(FILLED, day);
-		v.setOffers(shelves(level, f, kind, v, RandomSource.create(day * 341873128712L ^ f.id() * 132897987541L ^ kind.ordinal())));
+		v.setOffers(shelves(level, f, kind, v, RandomSource.create(day * 341873128712L ^ (f == null ? v.getUUID().getLeastSignificantBits() : f.id()) * 132897987541L ^ kind.ordinal())));
 	}
 
-	private static MerchantOffers shelves(ServerLevel level, Faction f, StoreKind kind, Villager v, RandomSource random) {
+	private static MerchantOffers shelves(ServerLevel level, @Nullable Faction f, StoreKind kind, Villager v, RandomSource random) {
 		MinecraftServer server = level.getServer();
 		Map<Item, Integer> left = new HashMap<>();
 		for (MerchantOffer o : v.getOffers()) {
@@ -118,8 +118,8 @@ final class StoreStock {
 				left.merge(o.getResult().getItem(), Math.max(0, o.getMaxUses() - o.getUses()), Integer::sum);
 			}
 		}
-		boolean stores = Storage.loaded(level, f);
-		float come = Economy.underAttack(server, f) ? 0.0F : switch (Wealth.of(server, f)) {
+		boolean stores = f != null && Storage.loaded(level, f);
+		float come = f == null ? 1.0F : Economy.underAttack(server, f) ? 0.0F : switch (Wealth.of(server, f)) {
 			case POOR -> 0.35F;
 			case PROSPEROUS -> 0.7F;
 			case WEALTHY -> 1.0F;
@@ -131,7 +131,7 @@ final class StoreStock {
 				continue;
 			}
 			int had = Math.min(w.most(), left.getOrDefault(item, 0)), room = w.most() - had, got = 0;
-			if (from == null) {
+			if (from == null || f == null) {
 				got = random.nextFloat() < CAME_IN ? Math.min(room, Math.round(w.most() * come)) : 0;
 			} else if (stores && room > 0) {
 				got = Math.min(room, Math.max(0, Storage.count(level, f, from) - KEPT_BACK) / w.each());

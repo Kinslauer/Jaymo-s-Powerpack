@@ -217,4 +217,16 @@ public final class StorefrontTests {
 		check(helper, over != null && over.shutters().size() == 4, "shutters over the butcher's counter, and none over its gate: %s", over);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aRentedStallAsksItsPriceInCoinAndBits(final GameTestHelper helper) {
+		final long price = Currency.SILVER.base * 3L + Currency.BIT.base * 2L;
+		final MerchantOffer o = CityStalls.offer(Currency.SILVER, price, new ItemStack(Items.BREAD, 4), 5);
+		check(helper, o != null && o.getMaxUses() == 5 && o.getResult().getCount() == 4, "four bread at a time, five times");
+		long asked = o.getItemCostA().count() * (long)Currency.byItem(o.getItemCostA().item().value()).base;
+		asked += o.getItemCostB().map(b -> b.count() * (long)Currency.byItem(b.item().value()).base).orElse(0L);
+		check(helper, asked == price, "asks %s, not %s", price, asked);
+		check(helper, CityStalls.offer(Currency.SILVER, Currency.SILVER.base * 100L, new ItemStack(Items.BREAD), 1) == null, "over a stack of coin goes on the old card");
+		helper.succeed();
+	}
 }
