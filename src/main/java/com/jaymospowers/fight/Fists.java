@@ -11,8 +11,15 @@ import com.jaymospowers.implant.SpringBlades;
 import com.jaymospowers.power.nanite.form.NanoTools;
 import com.jaymospowers.power.zfighter.ZFighterLineage;
 import com.jaymospowers.stamina.Feathers;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -246,6 +253,40 @@ public final class Fists {
 	static ItemStack weapon(LivingEntity owner) {
 		return owner instanceof Player player ? HandPlace.main(player) : owner.getMainHandItem();
 	}
+	/** Whether {@code swing} is the guard key's kick with a weapon in the hand: the weapon has no part in it. */
+	static boolean armedKick(Swing swing) {
+		return swing.guardKick && style(swing.owner) != Style.FIST;
+	}
+
+	/** The attack damage {@code swing} starts from: its owner's, without the held weapon's share if the blow is a kick. */
+	static float base(Swing swing) {
+		AttributeInstance damage = swing.owner.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (damage == null) {
+			return 1.0F;
+		}
+		if (!armedKick(swing)) {
+			return (float) damage.getValue();
+		}
+		Set<Identifier> held = new HashSet<>();
+		swing.owner.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+			if (attribute.is(Attributes.ATTACK_DAMAGE)) {
+				held.add(modifier.id());
+			}
+		});
+		double flat = damage.getBaseValue(), share = 1.0, times = 1.0;
+		for (AttributeModifier modifier : damage.getModifiers()) {
+			if (held.contains(modifier.id())) {
+				continue;
+			}
+			switch (modifier.operation()) {
+				case ADD_VALUE -> flat += modifier.amount();
+				case ADD_MULTIPLIED_BASE -> share += modifier.amount();
+				case ADD_MULTIPLIED_TOTAL -> times *= 1.0 + modifier.amount();
+			}
+		}
+		return (float) Math.max(0.0, flat * share * times);
+	}
+
 
 	/** Keep the stamina cost per blow independent of the longer animation. */
 	public static float pace(Player player) {

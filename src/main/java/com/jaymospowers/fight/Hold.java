@@ -95,7 +95,7 @@ public final class Hold {
 			swing.letGo(held);
 			return false;
 		}
-		if (!swing.down || swing.waited || !FightModules.CHARGE || !(swing.owner instanceof ServerPlayer)) {
+		if (!swing.down || swing.waited || swing.guardKick || !FightModules.CHARGE || !(swing.owner instanceof ServerPlayer)) {
 			return false;
 		}
 		float at = point(swing.move);

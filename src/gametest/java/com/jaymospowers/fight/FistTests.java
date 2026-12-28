@@ -2,11 +2,13 @@ package com.jaymospowers.fight;
 
 import static com.jaymospowers.fight.GuardTests.check;
 import static com.jaymospowers.fight.GuardTests.done;
+import static com.jaymospowers.fight.GuardTests.dummy;
 import static com.jaymospowers.fight.GuardTests.floor;
 import static com.jaymospowers.fight.GuardTests.ready;
 import static com.jaymospowers.fight.GuardTests.run;
 import static com.jaymospowers.fight.GuardTests.someone;
 import static com.jaymospowers.fight.GuardTests.stack;
+import static com.jaymospowers.fight.GuardTests.stand;
 
 import com.jaymospowers.boxing.Wrists;
 import com.jaymospowers.boxing.BoxingGear;
@@ -16,6 +18,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -140,25 +144,65 @@ public final class FistTests {
 		floor(helper);
 		ServerPlayer player = boxer(helper);
 		com.jaymospowers.stamina.Feathers.fill(player);
-		ServerPlayer foe = ready(helper, someone(helper), new Vec3(4.5, 1.0, 3.9), 180.0F, stack(Style.SWORD));
+		LivingEntity foe = dummy(helper);
 		Swing.press(player);
 		check(helper, !FrontKick.press(player), "not in the middle of a punch");
 		Swing.cut(player);
+		kickAside(helper, player, foe);
+		run(helper, 6, player, foe);
+		check(helper, !FrontKick.press(player), "and not again at once");
+		done(helper, player, foe);
+		helper.succeed();
+	}
+
+	/** {@code player} kicks {@code foe}, whose guard is held and no longer fresh: it's knocked aside and the kick hurts; how much. */
+	private static float kickAside(GameTestHelper helper, ServerPlayer player, LivingEntity foe) {
+		stand(helper, foe, new Vec3(4.5, 1.0, 3.9), 180.0F, stack(Style.SWORD));
 		Guard.hold(foe, true, GuardStance.MIDDLE);
 		run(helper, 20, player, foe);
 		check(helper, Guard.up(foe) != null, "a guard held");
 		check(helper, FrontKick.press(player), "the kick goes");
 		Swing swing = Swing.of(player);
-		check(helper, swing.move.index() == Fists.FRONT_KICK && swing.beat == 0, "a front kick, on no string: %s", swing.move.index());
+		check(helper, swing.style == Style.FIST && swing.move.index() == Fists.FRONT_KICK && swing.beat == 0, "a front kick, on no string: %s", swing.move.index());
 		for (int t = 0; t < 8 && Guard.up(foe) != null; t++) {
 			run(helper, 1, player, foe);
 		}
 		check(helper, Guard.up(foe) == null, "the guard is knocked aside (struck %s)", swing.struck.size());
 		run(helper, 1, player, foe);
-		check(helper, swing.struck.contains(foe), "and the kick lands behind it");
-		run(helper, 6, player, foe);
-		check(helper, !FrontKick.press(player), "and not again at once");
-		done(helper, player, foe);
+		check(helper, swing.struck.contains(foe) && foe.getHealth() < foe.getMaxHealth(), "and the kick lands behind it");
+		return foe.getMaxHealth() - foe.getHealth();
+	}
+
+	/** With a sword in hand the kick is the same one: the sword adds no harm to it, takes no wear, and fights on after. */
+	@GameTest
+	public void theKickIsTheSameWithASwordInHand(GameTestHelper helper) {
+		floor(helper);
+		float[] dealt = new float[2];
+		for (int i = 0; i < 2; i++) {
+			ItemStack sword = i == 0 ? ItemStack.EMPTY : stack(Style.SWORD);
+			ServerPlayer player = ready(helper, someone(helper), new Vec3(4.5, 1.0, 2.5), 0.0F, sword);
+			com.jaymospowers.stamina.Feathers.fill(player);
+			sword.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+				if (attribute.is(Attributes.ATTACK_DAMAGE)) {
+					player.getAttribute(Attributes.ATTACK_DAMAGE).addOrUpdateTransientModifier(modifier); // (the game's own tick would)
+				}
+			});
+			LivingEntity foe = dummy(helper);
+			dealt[i] = kickAside(helper, player, foe);
+			if (i == 1) {
+				check(helper, player.getAttributeValue(Attributes.ATTACK_DAMAGE) > 6.0, "the sword's damage is on the player");
+				check(helper, player.getMainHandItem().getDamageValue() == 0, "the sword takes no wear");
+				Swing swing = Swing.of(player);
+				check(helper, swing != null && swing.style == Style.FIST, "a foot coming back");
+				Swing.press(player);
+				check(helper, swing.style == Style.SWORD || swing.queued, "a click goes on to the sword");
+				run(helper, 10, player, foe);
+				check(helper, swing.style == Style.SWORD && !swing.guardKick, "and it's the sword's own stroke: %s", swing.style);
+			}
+			foe.discard();
+			done(helper, player);
+		}
+		check(helper, Math.abs(dealt[0] - dealt[1]) < 0.01F, "as hard as with bare hands: %s, %s", dealt[0], dealt[1]);
 		helper.succeed();
 	}
 

@@ -6,7 +6,6 @@ import com.jaymospowers.fight.FrontKick;
 import com.jaymospowers.fight.GrabPick;
 import com.jaymospowers.fight.Seize;
 import com.jaymospowers.fight.Strings;
-import com.jaymospowers.fight.Style;
 import com.jaymospowers.power.arsenal.ArsenalLeaning;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.darktide.DarktidePower;
@@ -82,9 +81,9 @@ public final class GrabKeyClient {
 		}
 	}
 
-	/** Right click with F held and bare hands: the kick's, so nothing is used or opened under it. */
+	/** Right click with F held, bare hands or a weapon: the kick's, so nothing is used or opened under it. */
 	private static void kick(Minecraft minecraft, LocalPlayer player) {
-		if (Fists.style(player) != Style.FIST || guards(player) || !ClientPlayNetworking.canSend(FrontKick.Press.TYPE)) {
+		if (Fists.style(player) == null || guards(player) || !ClientPlayNetworking.canSend(FrontKick.Press.TYPE)) {
 			return;
 		}
 		boolean pressed = false;

@@ -14,8 +14,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * F + right click with bare hands in combat mode: a front kick out of the guard, on no string. It knocks a held guard aside and lands
+ * F + right click in combat mode, with bare hands or any weapon: a front kick out of the guard, on no string. It knocks a held guard aside and lands
  * behind it, so it answers someone hiding behind one; a fresh guard still parries it. The guard comes back up by itself after, F still held.
+ * It hurts as a bare foot does: a weapon in the hand adds nothing to it and takes no wear.
  */
 public final class FrontKick {
 	/** Stamina it takes, and ticks from one to the next. */
@@ -46,7 +47,7 @@ public final class FrontKick {
 	/** {@code player} kicks, if they can now. */
 	static boolean press(ServerPlayer player) {
 		Integer last = LAST.get(player);
-		if (Fists.style(player) != Style.FIST || !Swing.ready(player) || Ripostes.locked(player) || Seize.grappling(player) || Downed.isDowned(player)
+		if (Fists.style(player) == null || !Swing.ready(player) || Ripostes.locked(player) || Seize.grappling(player) || Downed.isDowned(player)
 			|| Tripped.tripped(player) || last != null && player.tickCount - last < COOLDOWN || Swing.busy(player) && !Swing.of(player).freeRecovery()
 			|| !Feathers.spend(player, FEATHERS)) {
 			return false;
