@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 04:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 23:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4261 the Seacarver, and the Solmeri throw charged punches too (Powers, 2026-12-26)
 - [ ] #4260 the Solmeri's charged punch (Powers, 2026-12-26)
 - [ ] #4257 the sides of the Wroth raid each other (Powers, 2026-12-26)
-- …and 1603 older ones.
+- …and 1673 older ones.
 
 ## Health
 
