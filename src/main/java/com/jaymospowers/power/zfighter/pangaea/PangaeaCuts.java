@@ -45,7 +45,8 @@ final class PangaeaCuts {
 	/** A cut that failed isn't tried again until the server next starts. */
 	private static boolean failed;
 
-	private static final class Job {
+	/** One of them being cut (package-private for the tests). */
+	static final class Job {
 		final World world;
 		final int x, z;
 		final int[] lows = new int[PangaeaCut.WIDE * PangaeaCut.WIDE];
@@ -171,7 +172,7 @@ final class PangaeaCuts {
 	}
 
 	/** The next few chunks; whether that was the last of them. */
-	private static boolean step(MinecraftServer server, ServerLevel maw, Job job) throws IOException {
+	static boolean step(MinecraftServer server, ServerLevel maw, Job job) throws IOException {
 		java.nio.file.Files.createDirectories(PangaeaCut.folder(server, job.world));
 		while (job.asked.size() < AHEAD && !job.left.isEmpty()) {
 			job.asked.add(job.left.poll());

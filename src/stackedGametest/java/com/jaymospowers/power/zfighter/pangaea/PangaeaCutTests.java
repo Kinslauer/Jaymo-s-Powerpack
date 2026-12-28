@@ -27,6 +27,26 @@ public class PangaeaCutTests {
 		}
 	}
 
+	/** The cutting itself goes on with nobody in the Maw: its ground is made and kept, a few chunks at a time. */
+	@GameTest(maxTicks = 1200)
+	public void theCuttingGoesOnByItself(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerLevel maw = server.getLevel(ZFighterSpace.DESTS[ZFighterSpace.MAW].level());
+		PangaeaCuts.Job job = new PangaeaCuts.Job(World.PERRITO, 400, 400);
+		helper.onEachTick(() -> {
+			if (job.kept < 14) {
+				try {
+					check(helper, !PangaeaCuts.step(server, maw, job), "it shouldn't be done yet");
+				} catch (IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+			} else {
+				check(helper, job.lows[0] > 40 && job.lows[0] < 110, "its ground should be the Maw's, not at %s", job.lows[0]);
+				helper.succeed();
+			}
+		});
+	}
+
 	@GameTest(maxTicks = 1200)
 	public void theMawStandsOnTheJoinedLand(final GameTestHelper helper) throws IOException {
 		MinecraftServer server = helper.getLevel().getServer();
