@@ -218,6 +218,10 @@ public final class ZFighterNpcs {
 				// one of the joined land's people
 				return true;
 			}
+			if (com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.talk(player, npc)) {
+				// one of Lastlight's, on the Far Shore
+				return true;
+			}
 			if (com.jaymospowers.power.zfighter.farwatch.Farwatch.who(npc) != null) {
 				// one of the Farwatch
 				com.jaymospowers.power.zfighter.farwatch.FarwatchTalk.talk(player, npc);

@@ -421,7 +421,7 @@ public abstract class ShoreGrazer extends ShoreBeast {
 					default -> new ItemStack(Items.PISTON, 2 + this.random.nextInt(4));
 				};
 				if (!player.getInventory().add(crate)) {
-					player.drop(crate, false);
+					player.drop(crate, false, net.minecraft.util.Prediction.SERVER_ONLY);
 				}
 				level.playSound(null, this.blockPosition(), SoundEvents.BARREL_OPEN, SoundSource.NEUTRAL, 1.0F, 0.8F);
 				level.playSound(null, this.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.0F, 1.6F);

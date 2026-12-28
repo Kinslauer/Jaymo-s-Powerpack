@@ -140,6 +140,9 @@ public final class Endings {
 				player.giveExperienceLevels(Math.max(1, Math.round(LEVELS * share)));
 			}
 			player.sendOverlayMessage(Component.translatable(line));
+			if (com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target())) {
+				com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.saved(player);
+			}
 		}
 	}
 

@@ -132,7 +132,7 @@ public final class ShoreLife {
 	}
 
 	/** One of {@code kind}, stood at {@code at} and as strong as {@code player} makes it; not in the world yet. */
-	static @Nullable ShoreBeast make(ServerLevel level, ShoreKind kind, double x, double y, double z, @Nullable ServerPlayer player) {
+	public static @Nullable ShoreBeast make(ServerLevel level, ShoreKind kind, double x, double y, double z, @Nullable ServerPlayer player) {
 		ShoreBeast beast = kind.type().create(level, EntitySpawnReason.NATURAL);
 		if (beast != null) {
 			beast.snapTo(x, y, z, level.getRandom().nextFloat() * 360.0F, 0.0F);

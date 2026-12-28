@@ -3,10 +3,14 @@ package com.jaymospowers.power.zfighter.farshore;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farwatch.ShoreWatch;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Arrays;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +26,10 @@ final class FarShoreCommand {
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("go").executes(c -> go(c.getSource())))
 			.then(Commands.literal("tear").executes(c -> tear(c.getSource())))
+			.then(Commands.literal("land").then(Commands.argument("world", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(ShoreWorld.values()).map(w -> w.key), b)).executes(c -> land(c.getSource(), StringArgumentType.getString(c, "world")))))
+			.then(Commands.literal("town").executes(c -> to(c.getSource(), ShoreWorld.HALFDAY, ShoreTown.middle().offset(4, 0, 7))))
+			.then(Commands.literal("cradle").executes(c -> to(c.getSource(), ShoreWorld.WORKS, ShoreCradle.brake().offset(6, -1, 0))))
 			.then(Commands.literal("close").executes(c -> {
 				FarShore.closes(c.getSource().getServer());
 				c.getSource().sendSuccess(() -> Component.literal("The tear closes in " + FarShore.daysLeft(c.getSource().getServer()) + " days."), true);
@@ -50,6 +58,29 @@ final class FarShoreCommand {
 		Vec3 at = ShoreWatch.stand(space);
 		player.stopRiding();
 		player.teleportTo(space, at.x, at.y, at.z, Set.of(), -90.0F, 0.0F, true);
+		return 1;
+	}
+
+	/** Down on one of its worlds, where anyone landing there would come down. */
+	private static int land(CommandSourceStack source, String key) throws CommandSyntaxException {
+		ShoreWorld world = Arrays.stream(ShoreWorld.values()).filter(w -> w.key.equals(key)).findFirst().orElse(null);
+		ServerLevel level = world == null ? null : source.getServer().getLevel(world.level());
+		if (level == null) {
+			source.sendFailure(Component.literal("There's no world called " + key + "."));
+			return 0;
+		}
+		return to(source, world, world.landing(level));
+	}
+
+	private static int to(CommandSourceStack source, ShoreWorld world, BlockPos at) throws CommandSyntaxException {
+		ServerPlayer player = source.getPlayerOrException();
+		ServerLevel level = source.getServer().getLevel(world.level());
+		if (level == null) {
+			source.sendFailure(Component.literal(world.key + " isn't in this world."));
+			return 0;
+		}
+		player.stopRiding();
+		player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), 90.0F, 0.0F, true);
 		return 1;
 	}
 

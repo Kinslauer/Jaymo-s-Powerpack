@@ -39,6 +39,8 @@ public final class ShoreLand {
 	/** The Works: its streets' level, how wide a block of it is, and its streets. */
 	public static final int STREET = 64;
 	static final int CELL = 80, ROAD = 12;
+	/** The Works: which block of it the {@link ShoreCradle} has. */
+	static final int CRADLE_X = 3, CRADLE_Z = 1;
 	/** Longbone: how far apart its spines and its ribs are, and how big round the ribs go. */
 	static final int SPINE = 640, RIB = 96, RIBS = 88;
 	/** How far apart the wells of Twain are: where the air goes up. */
@@ -162,6 +164,9 @@ public final class ShoreLand {
 			double deep = ease((0.7 - day) / 0.05) * ease((day - 0.26) / 0.06);
 			h += (Math.min(h, 58.0 + 12.0 * river) - h) * (1.0 - ease(river)) * deep;
 		}
+		// the town's own ground, flat, with the land coming down to it all round
+		double off = Math.hypot(x - ShoreTown.X, z - ShoreTown.Z);
+		h += (ShoreTown.Y - h) * ease((ShoreTown.REACH + 44.0 - off) / 40.0);
 		return (int) Math.round(h);
 	}
 
@@ -322,7 +327,7 @@ public final class ShoreLand {
 	private void halfdayColumn(Pen pen, int x, int z) {
 		int top = this.halfday(x, z), band = band(x, z);
 		double roll = this.at(12, x, z), patch = this.broad(13, x / 24.0, z / 24.0);
-		boolean wet = (band == 1 || band == 2) && top < RIVER;
+		boolean wet = (band == 1 || band == 2) && top < RIVER, town = ShoreTown.in(x, z, 4);
 		for (int y = -63; y <= top; y++) {
 			int deep = top - y;
 			BlockState state = y < 0 ? Of.DEEPSLATE : Of.STONE;
@@ -339,12 +344,15 @@ public final class ShoreLand {
 			} else if (band == 0 && deep < 9) {
 				state = patch > 0.6 ? Of.BLUE : Of.PACKED;
 			}
-			if (!wet && deep > 1 && this.cave(x, y, z, top, 0.0036)) {
+			if (!wet && deep > (town ? 14 : 1) && this.cave(x, y, z, top, 0.0036)) {
 				state = band == 4 && y < 12 || y < -50 ? Of.LAVA : Of.AIR;
 			}
 			pen.set(x, y, z, state);
 		}
 		this.bottom(pen, x, z);
+		if (town) {
+			return;
+		}
 		if (wet) {
 			for (int y = top + 1; y <= RIVER; y++) {
 				pen.set(x, y, z, band == 1 && y == RIVER ? Of.ICE : Of.WATER);
@@ -598,13 +606,60 @@ public final class ShoreLand {
 
 	// ---------------------------------------------------------------- the Works
 
+	/**
+	 * What the Works are for: four legs as high as a tower, leaning in to a ring, and hung from it, over a floor with one brake standing on
+	 * it, a world the size of a house. There's nobody left to say when to let go.
+	 */
+	private void cradle(Pen pen, int x, int z, double mx, double mz) {
+		double r = Math.hypot(mx, mz);
+		pen.set(x, STREET, z, r < 7.0 ? Of.CHISELED : r < 31.0 && Math.floorMod((int) r, 6) == 0 ? Of.WEATHERED : Of.TILES);
+		if (r < 4.0) {
+			pen.set(x, STREET + 1, z, r < 3.0 ? Of.COPPER : Of.TUFF_BRICKS);
+		}
+		if (Math.abs(mx - 0.5) < 0.1 && Math.abs(mz - 0.5) < 0.1) {
+			pen.set(x, STREET + 2, z, ShoreCradle.BRAKE.defaultBlockState());
+		}
+		int top = 92, hung = 46;
+		for (int y = 1; y <= top + 6; y++) {
+			double t = Math.min(1.0, y / (double) top), lean = 29.0 - 20.0 * t * t, wide = 3.6 - 1.4 * t;
+			double leg = Math.hypot(Math.abs(mx) - lean, Math.abs(mz) - lean);
+			BlockState state = null;
+			if (y <= top && leg < wide) {
+				state = y % 14 == 13 ? Of.WEATHERED : leg < 1.0 && y % 14 < 3 ? Of.FROG : Of.BRICKS;
+			}
+			// the ring they lean in to, and the one that holds it
+			double high = Math.hypot(r - 12.7, (y - top) * 0.9), low = Math.hypot(r - 18.6, y - hung);
+			if (high < 3.4) {
+				state = high < 1.4 ? Of.FROG : Of.COPPER;
+			} else if (low < 2.3) {
+				state = low < 1.0 ? Of.CHISELED : Of.WEATHERED;
+			}
+			// four chains between them
+			if (y > hung && y < top && Math.min(Math.abs(mx), Math.abs(mz)) < 0.6 && Math.abs(r - (18.6 - 5.9 * (y - hung) / (top - hung))) < 0.8) {
+				state = Of.BASALT;
+			}
+			// and what's in it
+			double ball = Math.sqrt(r * r + (y - hung) * (y - hung));
+			if (ball < 14.5 && ball > 11.5) {
+				double land = this.solid(65, x / 6.0, y / 6.0, z / 6.0);
+				state = land < 0.42 ? Of.PRISMARINE : land < 0.5 ? Of.SANDSTONE : land < 0.68 ? Of.MOSS : Of.TUFF;
+			}
+			if (state != null) {
+				pen.set(x, STREET + y, z, state);
+			}
+		}
+	}
+
 	/** What stands on each block of the Works. */
 	enum Hall {
-		HALL, GEARS, STACKS, FURNACE, YARD, SQUARE
+		HALL, GEARS, STACKS, FURNACE, YARD, SQUARE, CRADLE
 	}
 
 	/** What stands on block ({@code cx}, {@code cz}) of the Works. Round the middle there's a square to land on. */
 	Hall hall(int cx, int cz) {
+		if (cx == CRADLE_X && cz == CRADLE_Z) {
+			return Hall.CRADLE;
+		}
 		if (Math.floorMod(cx, 4) == 0 && Math.floorMod(cz, 4) == 0) {
 			return Hall.SQUARE;
 		}
@@ -758,6 +813,7 @@ public final class ShoreLand {
 					}
 				}
 			}
+			case CRADLE -> this.cradle(pen, x, z, mx, mz);
 			case SQUARE -> {
 				double r = Math.hypot(mx, mz);
 				pen.set(x, STREET, z, r < 6.0 ? Of.CHISELED : r < 24.0 && Math.abs(r - 20.0) < 1.2 ? Of.WEATHERED : Of.TUFF_BRICKS);
@@ -777,7 +833,7 @@ public final class ShoreLand {
 			for (int cz = Math.floorDiv(pen.z0 - 6, 11); cz <= Math.floorDiv(pen.z0 + 21, 11); cz++) {
 				int x = cx * 11 + (int) (11 * this.at(21, cx, cz)), z = cz * 11 + (int) (11 * this.at(22, cx, cz)), band = band(x, z), top = this.halfday(x, z);
 				double wood = this.broad(23, x / 80.0, z / 80.0), roll = this.at(24, cx, cz);
-				if (band == 0 || band == 4 || top < RIVER) {
+				if (band == 0 || band == 4 || top < RIVER || ShoreTown.in(x, z, 9)) {
 					continue;
 				}
 				if (band == 2 && roll < (wood - 0.4) * 2.6) {

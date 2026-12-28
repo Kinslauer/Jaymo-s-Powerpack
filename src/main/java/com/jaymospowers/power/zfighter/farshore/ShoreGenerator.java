@@ -71,9 +71,12 @@ public final class ShoreGenerator extends ChunkGenerator {
 		}
 	}
 
-	/** Everything that grows is in the ground's own making. */
+	/** Everything that grows is in the ground's own making; only what's built is laid after it. */
 	@Override
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		if (this.world == ShoreWorld.HALFDAY) {
+			ShoreTown.lay(level, chunk);
+		}
 	}
 
 	@Override
