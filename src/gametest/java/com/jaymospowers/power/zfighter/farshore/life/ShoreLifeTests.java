@@ -31,6 +31,8 @@ public final class ShoreLifeTests {
 		final ShoreBeast beast = kind.type().create(level, EntitySpawnReason.COMMAND);
 		final Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
 		beast.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		// (other tests' players stand far off, and a wild one goes when everyone's far)
+		beast.setPersistenceRequired();
 		level.addFreshEntity(beast);
 		return beast;
 	}
@@ -81,7 +83,6 @@ public final class ShoreLifeTests {
 	public void aSunbackShutsAndOpens(final GameTestHelper helper) {
 		floor(helper);
 		final ShoreBeast sunback = put(helper, ShoreKind.SUNBACK, 4.0, 1.0, 4.0);
-		sunback.setPersistenceRequired();
 		helper.runAfterDelay(65, () -> {
 			sunback.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 6.0F);
 			check(helper, sunback.special(), "hurt, it should shut");
