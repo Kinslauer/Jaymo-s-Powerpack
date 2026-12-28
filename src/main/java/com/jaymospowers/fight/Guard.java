@@ -260,6 +260,12 @@ public final class Guard {
 		return BladeSweep.striking || Way.of(entity, source) != null;
 	}
 
+	/** {@link #broken}, for one whose guard may never have been up. */
+	static void aside(LivingEntity owner, int ticks) {
+		LIVE.computeIfAbsent(owner, Guard::new);
+		broken(owner, ticks);
+	}
+
 	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
 	public static void broken(LivingEntity owner, int ticks) {
 		Guard guard = LIVE.get(owner);
@@ -342,6 +348,7 @@ public final class Guard {
 		}
 		this.up = true;
 		com.jaymospowers.core.Lessons.did(this.owner, "fight.guard");
+		Coaching.raised(this.owner);
 		this.raised = now;
 		this.stepped = now - GuardStance.STEP;
 		pace(true);
@@ -561,14 +568,39 @@ public final class Guard {
 		return guard != null && guard.parried && guard.riposteUntil == owner.tickCount + RIPOSTE_TICKS;
 	}
 
+	/** {@code owner} beat a blade aside: their next stroke lands as an answered parry's. */
+	static void won(LivingEntity owner) {
+		LIVE.computeIfAbsent(owner, Guard::new).riposteUntil = owner.tickCount + RIPOSTE_TICKS;
+	}
+
+	/** Whether {@code owner} would have their guard up if their hands were free. */
+	static boolean wanted(LivingEntity owner) {
+		Guard guard = LIVE.get(owner);
+		return guard != null && guard.held;
+	}
+
 	/** Whether {@code owner} has a parry's opening to answer with. */
 	static boolean opening(LivingEntity owner) {
 		Guard guard = LIVE.get(owner);
 		return guard != null && owner.tickCount <= guard.riposteUntil;
 	}
 
-	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there. */
+	/** {@code swing} rings on this guard, which gives: it did what it came for, and carries on. */
+	void ring(Swing swing, Vec3 at) {
+		Contact.edges(swing.owner, this.owner, at, false);
+		send(Event.BLOCK);
+		swing.landed = true;
+		Coaching.landed(swing, this.owner, false);
+	}
+
+	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there, unless the guard is one that gives. */
 	boolean take(Swing swing, Vec3 at) {
+		if (Drill.gives(this.owner)) {
+			if (swing.struck.add(this.owner)) {
+				ring(swing, at);
+			}
+			return false;
+		}
 		boolean heavy = Unparryable.heavy(swing);
 		boolean parry = parries(heavy);
 		if (!parry && HeldBlow.of(swing) != null) {
@@ -589,6 +621,9 @@ public final class Guard {
 		swing.recover(true, parry && FightModules.RIPOSTE_CHAINS);
 		if (parry) {
 			reel(swing.owner);
+			Drill.parried(this.owner, swing);
+		} else {
+			Coaching.covered(swing, this.owner);
 		}
 		return true;
 	}
@@ -626,6 +661,9 @@ public final class Guard {
 
 	/** Whether a blow now is parried rather than blocked. */
 	private boolean parries(boolean heavy) {
+		if (Drill.passive(this.owner)) {
+			return false;
+		}
 		if (this.shield) {
 			Shields.Kind kind = shieldKind();
 			if (kind == null || !FightModules.shieldParryOn() || !this.fresh) {
@@ -670,6 +708,7 @@ public final class Guard {
 		}
 		send(parry ? Event.PARRY : Event.BLOCK);
 		com.jaymospowers.core.Lessons.did(this.owner, parry ? "fight.parry" : "fight.block");
+		Coaching.met(this.owner, attacker, parry, this.owner.tickCount - this.raised <= HEAVY_PARRY_TICKS, this.stance);
 		boolean paid = GuardArt.tell(this.owner, attacker == this.owner ? null : attacker, shot, parry, power);
 		if (!parry) {
 			Posture.strain(this.owner, attacker, kind != null ? power * kind.postureShare

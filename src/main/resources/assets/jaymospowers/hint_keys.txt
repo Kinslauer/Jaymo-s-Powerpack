@@ -367,8 +367,6 @@ talk.jaymoskingdoms.hint.pardon
 work.jaymoskingdoms.blast.more
 work.jaymoskingdoms.capture.away
 work.jaymoskingdoms.undone
-message.jaymospowers.master_strike.taught
-message.jaymospowers.combo.taught
 message.jaymoskingdoms.story.captive
 message.jaymoskingdoms.story.timelost
 message.jaymoskingdoms.story.chained

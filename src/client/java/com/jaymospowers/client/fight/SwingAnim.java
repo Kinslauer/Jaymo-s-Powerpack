@@ -403,15 +403,20 @@ public final class SwingAnim {
 
 	/** Drawn back and held, the pose sinks a little further into it and shakes as the blow gathers; full, it shakes harder. */
 	private void strain(float tick) {
-		float held = tick - this.started, share = com.jaymospowers.fight.Hold.share((int) held);
+		shake(this.pose, tick - this.started, tick);
+	}
+
+	/** {@code pose}, held back or against another blade for {@code held} ticks, at {@code tick}. */
+	static void shake(float[] pose, float held, float tick) {
+		float share = com.jaymospowers.fight.Hold.share((int) held);
 		if (share <= 0.0F) {
 			return;
 		}
 		float shake = Mth.sin(tick * 2.7F) * (share >= 1.0F ? 1.0F : 0.55F * share);
-		this.pose[TWIST] -= 4.0F * share;
-		this.pose[BLADE_LIFT] += shake * 1.6F;
-		this.pose[REACH_LIFT] += shake * 0.9F;
-		this.pose[LEAN] += shake * 0.4F;
+		pose[TWIST] -= 4.0F * share;
+		pose[BLADE_LIFT] += shake * 1.6F;
+		pose[REACH_LIFT] += shake * 0.9F;
+		pose[LEAN] += shake * 0.4F;
 	}
 
 	/** How far your view was round with a turning kick (degrees), and when that was asked. */

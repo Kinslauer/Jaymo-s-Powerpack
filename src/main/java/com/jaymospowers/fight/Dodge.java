@@ -699,6 +699,12 @@ public final class Dodge {
 
 	// ---------------------------------------------------------------- each tick
 
+	/** Ticks since {@code body} last began to dodge. */
+	static int since(LivingEntity body) {
+		Dodge dodge = LIVE.get(body);
+		return dodge == null ? Integer.MAX_VALUE / 2 : body.tickCount - dodge.left;
+	}
+
 	static void tickAll(MinecraftServer server) {
 		if (LIVE.isEmpty()) {
 			return;

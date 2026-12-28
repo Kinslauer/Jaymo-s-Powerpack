@@ -50,6 +50,17 @@ public final class FightMode {
 		}
 	}
 
+	/** Server to client: stand ready to fight (someone has begun to train you). */
+	public record Ready() implements CustomPacketPayload {
+		public static final Type<Ready> TYPE = new Type<>(JaymosPowers.id("combat_ready"));
+		public static final StreamCodec<ByteBuf, Ready> CODEC = StreamCodec.unit(new Ready());
+
+		@Override
+		public Type<Ready> type() {
+			return TYPE;
+		}
+	}
+
 	/** A power is asking whether it may break a block (the server's thread only): combat mode only stops hands and tools. */
 	private static boolean byPower;
 
@@ -69,6 +80,7 @@ public final class FightMode {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Mode.TYPE, Mode.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Ready.TYPE, Ready.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Mode.TYPE, (payload, context) -> {
 			if (payload.on() && FightModules.COMBAT_MODE) {
 				context.player().setAttached(MODE, true);

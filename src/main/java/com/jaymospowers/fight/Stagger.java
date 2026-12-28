@@ -25,8 +25,14 @@ final class Stagger {
 		return Posture.broken(body) || body.tickCount < REEL.getOrDefault(body, 0);
 	}
 
+	/** {@code body} is off balance for {@code ticks}. */
+	static void off(LivingEntity body, int ticks) {
+		REEL.merge(body, body.tickCount + ticks, Math::max);
+		DarktideStatus.stun(body, ticks);
+	}
+
 	static void hit(Swing swing, LivingEntity body, int part) {
-		if (!body.isAlive()) {
+		if (!body.isAlive() || Drill.passive(body)) {
 			return;
 		}
 		if (HeldBlow.armoured(body)) {
@@ -88,7 +94,7 @@ final class Stagger {
 	}
 
 	// Keep the former heavy blow scale for a decisive Might advantage.
-	private static int might(LivingEntity body) {
+	static int might(LivingEntity body) {
 		if (body instanceof ServerPlayer player) {
 			int might = KingdomsCompat.might(player);
 			return might >= 0 ? might : Math.min(100, KitchenCompat.brawn(player) * 25);

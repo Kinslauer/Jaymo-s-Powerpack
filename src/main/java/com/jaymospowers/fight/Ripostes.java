@@ -39,6 +39,12 @@ final class Ripostes {
 		return answer != null && owner.tickCount <= answer.until;
 	}
 
+	/** {@code owner} may answer {@code opponent} at once, {@code depth} deep in their exchange: a partner asked to, whose blow was just parried. */
+	static void ready(LivingEntity owner, LivingEntity opponent, int depth) {
+		LOCKED.remove(owner);
+		ANSWERS.put(owner, new Answer(opponent.getUUID(), depth, owner.tickCount + Guard.RIPOSTE_TICKS));
+	}
+
 	static void take(Swing swing) {
 		Answer answer = ANSWERS.remove(swing.owner);
 		boolean live = answer != null && swing.owner.tickCount <= answer.until;

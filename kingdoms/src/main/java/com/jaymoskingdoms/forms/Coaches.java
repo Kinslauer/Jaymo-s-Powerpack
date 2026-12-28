@@ -1,10 +1,12 @@
 package com.jaymoskingdoms.forms;
 
 import com.jaymoskingdoms.Downed;
+import com.jaymoskingdoms.DrillBridge;
+import com.jaymoskingdoms.FightSkill;
 import com.jaymoskingdoms.Followers;
-import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.Temperaments;
+import com.jaymoskingdoms.Valor;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Andy's Kingdom Come pick t1 (2026-12-17): "The trainer coaches as you fight", and "real-fight companions call short
- * warnings too ("Behind you!", "Red, step out!")". Jaymo's Powers finds the moment and the cue ({@code combat.Coaching});
+ * warnings too ("Behind you!", "Red, step out!")". Jaymo's Powers finds the moment and the cue ({@code fight.Coaching});
  * here is who says it and how:
  * <ul>
  * <li>A <b>coach</b> (a training partner, a drill veteran, a school master dueling their own student, a Valor teacher in a
@@ -25,7 +27,9 @@ import org.jspecify.annotations.Nullable;
  * <li>A <b>warning</b> is shouted by the nearest companion of yours ({@link Followers#takesOrders}) within
  * {@link #WARN_RANGE} blocks, up and not the one swinging. With none near, nobody calls it.</li>
  * </ul>
- * Without Jaymo's Powers there are no cues, so nobody coaches.
+ * Here too is how hard folk push when blades lock: by {@link FightSkill}, and Valor tips anyone's push.
+ *
+ * <p>Without Jaymo's Powers there are no cues, so nobody coaches.
  */
 public final class Coaches {
 	/** How near (blocks) a companion must be to call a warning. */
@@ -42,9 +46,6 @@ public final class Coaches {
 		}
 	}
 
-	/** Master strikes: how often masters and veterans meet your blow with one, and how often they perfectly parry yours. */
-	static final double MASTER_STRIKES = 0.25, VETERAN_STRIKES = 0.15;
-	static final double MASTER_STOPS = 0.3, VETERAN_STOPS = 0.15, TRAINED_STOPS = 0.05;
 	/** A blade bind's push: what each Valor rank adds, and as much again with the coat up. */
 	static final double VALOR_TIP = 0.08;
 
@@ -52,32 +53,10 @@ public final class Coaches {
 	}
 
 	public static void register() {
-		PowersCompat.onCoach(Coaches::speak);
-		// (Andy's Kingdom Come pick m1) masters and veterans meet your blows with master strikes, and sometimes perfectly parry yours
-		PowersCompat.masterStrikers(Coaches::masterStrikes, (npc, player) -> npc.getRandom().nextDouble() < masterStops(npc));
+		DrillBridge.onCoach(Coaches::speak);
 		// (Andy's Kingdom Come pick m3) in a blade bind NPCs push by their skill, and Valor tips anyone's push
-		PowersCompat.bladeBinders(npc -> com.jaymoskingdoms.FightSkill.of(npc) / (double) com.jaymoskingdoms.FightSkill.MASTER,
-			body -> com.jaymoskingdoms.Valor.has(body) ? VALOR_TIP * (com.jaymoskingdoms.Valor.rank(body) + 1)
-				+ (com.jaymoskingdoms.Valor.armed(body) ? VALOR_TIP : 0.0) : 0.0);
-	}
-
-	/** How often {@code npc} meets a player's string blow with a master strike: school masters and the masterful most, veterans some. */
-	static double masterStrikes(LivingEntity npc) {
-		if (Schools.isMaster(npc) || com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.MASTER)) {
-			return MASTER_STRIKES;
-		}
-		return com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.VETERAN) || GuardDrills.isVeteran(npc) ? VETERAN_STRIKES : 0.0;
-	}
-
-	/** How often {@code npc} perfectly parries a player's master strike. */
-	static double masterStops(LivingEntity npc) {
-		if (Schools.isMaster(npc) || com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.MASTER)) {
-			return MASTER_STOPS;
-		}
-		if (com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.VETERAN) || GuardDrills.isVeteran(npc)) {
-			return VETERAN_STOPS;
-		}
-		return com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.TRAINED) ? TRAINED_STOPS : 0.0;
+		DrillBridge.bladeBinders(npc -> FightSkill.of(npc) / (double) FightSkill.MASTER,
+			body -> Valor.has(body) ? VALOR_TIP * (Valor.rank(body) + 1) + (Valor.armed(body) ? VALOR_TIP : 0.0) : 0.0);
 	}
 
 	/** Says {@code call}'s cue to {@code player}: a coach's line, or a companion's warning. True if it was said. */

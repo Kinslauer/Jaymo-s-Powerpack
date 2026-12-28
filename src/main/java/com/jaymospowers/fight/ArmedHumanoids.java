@@ -56,7 +56,7 @@ public final class ArmedHumanoids {
 	public static final String ALWAYS = "jaymospowers.core_fighter";
 
 	static boolean always(Mob mob) {
-		return FightModules.SWINGS && mob.entityTags().contains(ALWAYS);
+		return FightModules.SWINGS && (mob.entityTags().contains(ALWAYS) || Drill.on(mob));
 	}
 
 	/** Whether {@code mob} is one of the people the core fights for. */
@@ -187,6 +187,11 @@ public final class ArmedHumanoids {
 			|| (mob.level().isClientSide() ? KingdomsCompat.bound(mob) : Wrestle.stunned(mob) || KingdomsCompat.cannotFight(mob));
 	}
 
+	/** How near {@code mob}'s blade covers its foe from any side (blocks). */
+	static double sure(Mob mob) {
+		return reach(mob) * SURE;
+	}
+
 	static double reach(Mob mob) {
 		ItemStack held = mob.getMainHandItem();
 		Style style = Style.of(held);
@@ -242,9 +247,12 @@ public final class ArmedHumanoids {
 			Fencer.grip(mob);
 		}
 		double start = reach(mob);
-		if (!ready || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0) && !Fencer.answers(mob)
+		// (a parry's opening is answered at once, whatever pace the caller keeps)
+		boolean answers = Fencer.answers(mob);
+		if (!(ready || answers) || Drill.passive(mob) || Drill.replying(mob) || Swing.busy(mob) || mob.tickCount < NEXT.getOrDefault(mob, 0) && !answers
 			|| mob.distanceToSqr(target) > start * start || !mob.getSensing().hasLineOfSight(target)) {
-			Guard.hold(mob, true, Fencer.guard(mob, target));
+			GuardStance stance = Fencer.guard(mob, target);
+			Guard.hold(mob, !Drill.unguarded(mob), stance);
 			return false;
 		}
 		release(mob);

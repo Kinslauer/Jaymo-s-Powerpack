@@ -59,6 +59,7 @@
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.fight.DrillTests",
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",
 			"com.jaymospowers.armory.ToolbeltTests",
