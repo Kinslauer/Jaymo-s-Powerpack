@@ -39,6 +39,8 @@ public final class TalkList {
 	/** How far a row's words start in, after its number. */
 	static final int NUMBER_ROOM = 12;
 	/** The who-they-are line's height; a button's padding across, its height and the gap between two. */
+	/** Room at the end of a row that weighs, for its square. */
+	private static final int WEIGH_ROOM = 8, WARN_H = 13;
 	static final int HEAD_H = 12, CHIP_PAD = 3, CHIP_H = 10, CHIP_GAP = 2;
 	/** The full card's widest and its gap from the list. */
 	static final int CARD_WIDE = 170, CARD_GAP = 4;
@@ -78,7 +80,12 @@ public final class TalkList {
 	}
 
 	/** One row: its words, its colour (0: plain), whether it opens a list of its own, whether it can't be picked now. */
-	public record Entry(String label, int accent, boolean opens, boolean dim) {
+	/** One row. {@code weighs}: 1 for a kind reply, -1 for a cruel one, that will be felt ({@link com.jaymoskingdoms.Weighs}). */
+	public record Entry(String label, int accent, boolean opens, boolean dim, int weighs) {
+		public Entry(String label, int accent, boolean opens, boolean dim) {
+			this(label, accent, opens, dim, 0);
+		}
+
 		public static Entry plain(String label) {
 			return new Entry(label, 0, false, false);
 		}
@@ -137,7 +144,7 @@ public final class TalkList {
 		// how wide: the widest row, the header's line and its buttons
 		int wide = NARROW;
 		for (Entry e : shown) {
-			wide = Math.max(wide, font.width(e.label() + (e.opens() ? OPENS : "")) + NUMBER_ROOM + PAD * 2 + 4);
+			wide = Math.max(wide, font.width(e.label() + (e.opens() ? OPENS : "")) + NUMBER_ROOM + PAD * 2 + 4 + (e.weighs() != 0 ? WEIGH_ROOM : 0));
 		}
 		if (hub != null) {
 			wide = Math.max(wide, font.width(hub) + NUMBER_ROOM + PAD * 2 + 4);
@@ -198,7 +205,13 @@ public final class TalkList {
 			// (a new list rises in row by row)
 			float pop = Ui.spring(Ui.progress(since, i * TreeWheel.STAGGER_MS, TreeWheel.OPEN_MS));
 			int y = rows + i * ROW + Math.round((1.0F - pop) * 3.0F) + (lights && pressed ? 1 : 0);
-			if (lights) {
+			if (e.weighs() != 0 && !e.dim()) {
+				// (Andy's pick, 2026-12-27: "the whole row tinted ... you can't be surprised by it") and a square at its end
+				int tint = 0xFF000000 | (e.weighs() > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
+				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(tint, lights ? pressed ? 0.6F : 0.45F : 0.2F));
+				g.fill(2, y, 3, y + ROW - 1, tint);
+				g.fill(wide - PAD - 4, y + 3, wide - PAD, y + 7, tint);
+			} else if (lights) {
 				int accent = e.accent() != 0 ? e.accent() : TreeWheel.REPLY;
 				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
 				g.fill(2, y, 3, y + ROW - 1, accent);
@@ -206,13 +219,22 @@ public final class TalkList {
 			String number = isHub ? "0" : (i + 1) + "";
 			int ink = e.dim() || pressed && !lights ? FAINT : isHub && !lights ? 0xFFB8BEC8 : TEXT;
 			g.text(font, number, PAD, y + 1, FAINT, true);
-			int room = wide - PAD * 2 - NUMBER_ROOM - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
+			int room = wide - PAD * 2 - NUMBER_ROOM - (e.weighs() != 0 ? WEIGH_ROOM : 0) - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
 			String words = Ui.cut(font, e.label(), room);
 			int colour = e.accent() != 0 && !e.dim() ? lights ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent() : ink;
 			g.text(font, words + (e.opens() ? OPENS : ""), PAD + NUMBER_ROOM, y + 1, colour, true);
 			if (isMore) {
 				g.text(font, pageText, wide - PAD - font.width(pageText), y + 1, FAINT, true);
 			}
+		}
+		int weighed = on >= 0 && on < shown.size() && !shown.get(on).dim() ? shown.get(on).weighs() : 0;
+		if (weighed != 0) {
+			// (the line above, while one that weighs is pointed at)
+			int tint = 0xFF000000 | (weighed > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
+			Component line = Component.translatable(weighed > 0 ? "karma.jaymoskingdoms.warn.kind" : "karma.jaymoskingdoms.warn.cruel");
+			TalkLook.box(g, 0, -WARN_H - 3, Math.max(wide, font.width(line) + PAD * 2), -3);
+			g.text(font, line, PAD, -WARN_H, Ui.mix(tint, 0xFFFFFFFF, 0.25F), true);
+			g.fill(0, -4, Math.max(wide, font.width(line) + PAD * 2), -3, tint);
 		}
 		g.pose().popMatrix();
 		if (at == TreeWheel.NONE) {

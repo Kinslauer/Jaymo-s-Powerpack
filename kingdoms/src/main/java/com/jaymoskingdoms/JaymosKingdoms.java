@@ -1519,6 +1519,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PatronBooks.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
+		DeedWords.register();
 		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
 		KarmaMarks.register();
 		Purity.register();

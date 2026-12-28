@@ -1643,6 +1643,18 @@ public final class Tales {
 		}
 	}
 
+	/** Which way {@code reply} weighs, if it ends {@code tale} in a way that will be felt ({@link Weighs}). */
+	private static int ends(@Nullable Tale tale, JsonObject reply) {
+		JsonElement then = reply.get("then");
+		if (tale == null || then == null || !then.isJsonPrimitive() || !then.getAsString().startsWith("end:")) {
+			return 0;
+		}
+		String id = then.getAsString().substring(4);
+		JsonObject ending = tale.ending(id);
+		JsonObject karma = ending == null ? new JsonObject() : Tale.object(ending, "karma");
+		return Weighs.deed(Tale.number(karma, "light", 0), Tale.number(karma, "malice", 0), Tale.number(karma, "blood", 0), "tale:" + tale.id + "/" + id);
+	}
+
 	// ---- the story map (Andy's pick e1) -------------------------------------------------------------------------------------
 
 	/** What was chosen to leave {@code step} by {@code then}: the reply's words, or kill or mercy; empty where nothing was chosen. */
@@ -2432,7 +2444,8 @@ public final class Tales {
 				label = SaidLines.as(label, text(player, run, price == null ? spoken : spoken.replace("{price}", price)));
 			}
 			int index = n;
-			choices.add(Menus.Choice.of(label, can, p -> {
+			// (Andy's pick, 2026-12-27) a reply that ends the tale in a way that weighs is tinted for it
+			choices.add(Menus.Choice.of(Weighs.by(ends(told, reply), label), can, p -> {
 				if (open(p, run, at) && (!good(reply) || Vows.allows(p, "good", false))) {
 					reply(p, run, step, reply, who, index);
 				}
@@ -3447,7 +3460,7 @@ public final class Tales {
 			s.marks.add(mark);
 			TaleWays.learnt(player, mark);
 		}
-		// (Andy's pick A3) how it ended weighs on Karma, as its own tags say: kind, cruel or bloody. Nothing says what it weighed.
+		// (Andy's pick A3) how it ended weighs on Karma, as its own tags say: kind, cruel or bloody. Nothing says how much it weighed.
 		JsonObject karma = Tale.object(ending, "karma");
 		String why = "tale:" + tale.id + "/" + id;
 		Karma.light(player, Tale.number(karma, "light", 0), why);

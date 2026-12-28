@@ -62,12 +62,12 @@ public final class StoryScenes {
 	/** What the player's answer is (Answer#choice) when it isn't a reply's number. */
 	public static final int GO_ON = -1, LEAVE = -2, YES = 0, NO = 1, SAID = 0, LATE = 1;
 
-	/** One thing to say back, and the node it leads to. */
-	record Reply(String text, String to) {
+	/** One thing to say back, the node it leads to, and which way it weighs ({@link Weighs}: 1 kind, -1 cruel, 0 neither). */
+	record Reply(String text, String to, int weighs) {
 	}
 
 	/** A yes-or-no question and where each answer leads. */
-	record Ask(String question, String yes, String no) {
+	record Ask(String question, String yes, String no, int yesWeighs, int noWeighs) {
 	}
 
 	/** Words said back a line at a time within {@code seconds}, then {@code to}; too slow, {@code fail}. */
@@ -258,7 +258,12 @@ public final class StoryScenes {
 			: node.end() || node.next().isEmpty() ? Shot.LAST : Shot.LINE;
 		List<Component> replies = new ArrayList<>();
 		for (Reply r : node.replies()) {
-			replies.add(Component.translatable(r.text()));
+			replies.add(Weighs.by(r.weighs(), Component.translatable(r.text())));
+		}
+		if (node.ask() != null) {
+			// (a question's yes and no, tinted for which way each weighs)
+			replies.add(Weighs.by(node.ask().yesWeighs(), Component.translatable("story.jaymoskingdoms.scene.yes")));
+			replies.add(Weighs.by(node.ask().noWeighs(), Component.translatable("story.jaymoskingdoms.scene.no")));
 		}
 		List<Component> words = new ArrayList<>();
 		if (node.rite() != null) {
@@ -323,7 +328,7 @@ public final class StoryScenes {
 	/**
 	 * A scene file: {@code speaker} (lang key), {@code color} (hex RGB), {@code start} (a node id) and {@code nodes}, each
 	 * with a {@code shot} (wide, shoulder, face, orbit, low, high), {@code say} (lang key), and one of {@code replies}
-	 * ([{text, to}]), {@code ask} ({question, yes, no}), {@code rite} ({words: [keys], seconds, to, fail}), {@code next},
+	 * ([{text, to, weighs}]), {@code ask} ({question, yes, no, yes_weighs, no_weighs}; a weight is "kind" or "cruel"), {@code rite} ({words: [keys], seconds, to, fail}), {@code next},
 	 * or {@code end}; {@code outcome} names a hook ({@link #outcome}) run as the node opens.
 	 */
 	static @Nullable Scene read(Identifier file, JsonElement json) {
@@ -343,13 +348,13 @@ public final class StoryScenes {
 			List<Reply> replies = new ArrayList<>();
 			for (JsonElement r : GsonHelper.getAsJsonArray(n, "replies", new JsonArray())) {
 				if (r.isJsonObject()) {
-					replies.add(new Reply(GsonHelper.getAsString(r.getAsJsonObject(), "text", ""), GsonHelper.getAsString(r.getAsJsonObject(), "to", "")));
+					replies.add(new Reply(GsonHelper.getAsString(r.getAsJsonObject(), "text", ""), GsonHelper.getAsString(r.getAsJsonObject(), "to", ""), way(r.getAsJsonObject(), "weighs")));
 				}
 			}
 			Ask ask = null;
 			if (n.has("ask") && n.get("ask").isJsonObject()) {
 				JsonObject a = n.getAsJsonObject("ask");
-				ask = new Ask(GsonHelper.getAsString(a, "question", ""), GsonHelper.getAsString(a, "yes", ""), GsonHelper.getAsString(a, "no", ""));
+				ask = new Ask(GsonHelper.getAsString(a, "question", ""), GsonHelper.getAsString(a, "yes", ""), GsonHelper.getAsString(a, "no", ""), way(a, "yes_weighs"), way(a, "no_weighs"));
 			}
 			Rite rite = null;
 			if (n.has("rite") && n.get("rite").isJsonObject()) {
@@ -375,6 +380,15 @@ public final class StoryScenes {
 			color = 0xFFD27A;
 		}
 		return new Scene(id, GsonHelper.getAsString(o, "speaker", ""), color, start, Map.copyOf(nodes));
+	}
+
+	/** {@code "kind"} or {@code "cruel"} at {@code key}: 1 or -1; 0 with neither. */
+	private static int way(JsonObject o, String key) {
+		return switch (GsonHelper.getAsString(o, key, "")) {
+			case "kind" -> 1;
+			case "cruel" -> -1;
+			default -> 0;
+		};
 	}
 
 	private static void writeAll(RegistryFriendlyByteBuf buf, List<Component> list) {
