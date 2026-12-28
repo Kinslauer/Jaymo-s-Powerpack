@@ -6,6 +6,6 @@
 - **F + left click (the grab)** fires on a quick tap as surely as on a hold. A press in the middle of your own blow used to be lost; now it waits for the
   blow to be over, a tap as a tap and a hold as a hold. F and the click tapped together too fast for the game to see F held now grab too.
 - A Z Fighter's string keeps its own finishers. With a weapon in hand F + right click still does nothing.
-- `fight/FrontKick` (new), `Fists`, `KinStrings`, `Swing`, `Guard`, `GrabPick`; client `GrabKeyClient`, `GuardKeyClient`; `FistTests`, `HandsTests`, `KinStringsTests`,
+- `fight/FrontKick` (new), `Fists`, `KinStrings`, `Swing`, `Guard`, `BladeSweep`, `GrabPick`; client `GrabKeyClient`, `GuardKeyClient`; `FistTests`, `HandsTests`, `KinStringsTests`,
   `GrabPickTests`.
 - Built; not played.

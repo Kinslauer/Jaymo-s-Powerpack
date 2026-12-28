@@ -153,7 +153,9 @@ public final class FistTests {
 		for (int t = 0; t < 8 && Guard.up(foe) != null; t++) {
 			run(helper, 1, player, foe);
 		}
-		check(helper, Guard.up(foe) == null, "the guard is knocked aside");
+		check(helper, Guard.up(foe) == null, "the guard is knocked aside (struck %s)", swing.struck.size());
+		run(helper, 1, player, foe);
+		check(helper, swing.struck.contains(foe), "and the kick lands behind it");
 		run(helper, 6, player, foe);
 		check(helper, !FrontKick.press(player), "and not again at once");
 		done(helper, player, foe);

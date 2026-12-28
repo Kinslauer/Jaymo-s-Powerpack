@@ -330,6 +330,16 @@ final class BladeSweep {
 		return false;
 	}
 
+	/**
+	 * The guard key's kick has come to {@code target}'s body, often under the guard: one held up to the kicker answers it all the same,
+	 * parrying it if it's fresh (true: the kick ends there) and knocked aside if it isn't.
+	 */
+	private static boolean kicked(Swing swing, LivingEntity target, Vec3 at) {
+		Guard guard = FightModules.GUARD && guardsAgainst(target, swing.owner) ? Guard.active(target) : null;
+		return guard != null && Vec3.directionFromRotation(0.0F, target.getYHeadRot()).dot(swing.owner.position().subtract(target.position())) > 0.0
+			&& guard.take(swing, at);
+	}
+
 	private static void bodies(Swing swing, Vec3[][] edges, int k, boolean second) {
 		Vec3[] from = edges[k - 1], to = edges[k];
 		Dodge.wouldHave(swing, from, to);
@@ -341,6 +351,9 @@ final class BladeSweep {
 				continue;
 			}
 			if (aboutToMeet(swing, target, edges, k, second)) {
+				return;
+			}
+			if (swing.guardKick && kicked(swing, target, hit.at())) {
 				return;
 			}
 			if (!swing.struck.add(target)) {
