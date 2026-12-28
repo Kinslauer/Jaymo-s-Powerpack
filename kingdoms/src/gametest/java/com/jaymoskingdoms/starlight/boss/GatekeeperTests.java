@@ -364,7 +364,8 @@ public final class GatekeeperTests {
 		}
 		final TheGatekeeper g = keeper(helper);
 		check(helper, !g.behaviors().get(TheGatekeeper.ABSORB).canStart(g, true), "he shouldn't use it with nobody to fight");
-		final ServerPlayer near = WreathTests.wearer(helper, new Vec3(5.5, 1.0, 5.5), "azure_hope");
+		// (neither is one WreathTests wears: there's one of each in a world, and a second does nothing)
+		final ServerPlayer near = WreathTests.wearer(helper, new Vec3(5.5, 1.0, 5.5), "indigo_mercy");
 		final BlockPos off = helper.absolutePos(new BlockPos(2, 0, 21));
 		helper.getLevel().setBlockAndUpdate(off, Blocks.STONE.defaultBlockState());
 		final ServerPlayer far = WreathTests.wearer(helper, new Vec3(2.5, 1.0, 21.5), "ashen_eclipse");
@@ -374,7 +375,6 @@ public final class GatekeeperTests {
 			near.setHealth(near.getMaxHealth());
 			check(helper, into(g) >= TheGatekeeper.ABSORB_TICKS, "wait for it");
 			final int lost = charge[0] - WreathTests.charge(near), lostFar = charge[1] - WreathTests.charge(far);
-			// (Azure Hope mends its wearer by itself, for a little charge)
 			check(helper, lost >= 8 * TheGatekeeper.ABSORB_DRAINS && lost < 9 * TheGatekeeper.ABSORB_DRAINS, "eight seconds should take 64%% of a wreath, not %s of 1000", lost);
 			check(helper, lostFar < 20, "and nothing of one %s blocks off, not %s", far.distanceTo(g), lostFar);
 			helper.getLevel().setBlockAndUpdate(off, Blocks.AIR.defaultBlockState());
