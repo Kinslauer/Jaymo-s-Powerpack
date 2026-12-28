@@ -396,5 +396,6 @@ public final class OskarsWay {
 		Farwatch.died(server, Farwatch.Who.OSKAR);
 		set(server, way.finished());
 		PangaeaWay.back(server);
+		com.jaymospowers.power.zfighter.farshore.FarShore.closes(server);
 	}
 }

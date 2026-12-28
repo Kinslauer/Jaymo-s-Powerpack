@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
@@ -42,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * ship really stands on a pad and you really walk about, with air and weight of their own ({@link SpaceDecks}). A round hall under
  * a glass roof with three counters in it, and three gangways out to three landing pads. Each is raised the first time a ship
  * comes near, and what players do to it stays done. The lost Wayfarer ({@link SpacePlaces.Kind#DERELICT}) is another, with two pads the
- * looters have laid out to her.
+ * looters have laid out to her, and the Farwatch's post at the Far Shore ({@link SpacePlaces.Kind#WATCH}) a third, in rock.
  * <p>
  * Calling ahead (looking at it and pressing the autopilot key) gets a free pad lit for you; the autopilot sets down on it by itself.
  * By hand, slow beside the stop and hold sneak. The counters are the vanilla trade screen: fuel and stages, pod parts, and one that
@@ -100,7 +101,7 @@ public final class SpaceStops {
 	/** The stop whose deck {@code pos} is on or by, or null. */
 	private static SpacePlaces.@Nullable Place at(BlockPos pos) {
 		for (SpacePlaces.Place place : SpacePlaces.ALL) {
-			if (place.kind() == SpacePlaces.Kind.STOP && Math.abs(pos.getX() - place.centre().x) < AIR && Math.abs(pos.getZ() - place.centre().z) < AIR
+			if ((place.kind() == SpacePlaces.Kind.STOP || place.kind() == SpacePlaces.Kind.WATCH) && Math.abs(pos.getX() - place.centre().x) < AIR && Math.abs(pos.getZ() - place.centre().z) < AIR
 				&& Math.abs(pos.getY() - place.centre().y) < AIR_UP) {
 				return place;
 			}
@@ -182,7 +183,7 @@ public final class SpaceStops {
 	// ---------------------------------------------------------------- the station
 
 	/** Raises {@code stop} if it isn't there. */
-	static void ensure(ServerLevel space, SpacePlaces.Place stop) {
+	public static void ensure(ServerLevel space, SpacePlaces.Place stop) {
 		BlockPos c = centre(stop);
 		int reach = PAD_OFF + PAD + 2;
 		for (int x = c.getX() - reach >> 4; x <= c.getX() + reach >> 4; x++) {
@@ -203,6 +204,10 @@ public final class SpaceStops {
 		}
 		// (its keystone, under the middle of the hall, says it has been built)
 		if (space.getBlockState(c.below(4)).is(Blocks.LODESTONE)) {
+			return;
+		}
+		if (stop.kind() == SpacePlaces.Kind.WATCH) {
+			watch(space, c);
 			return;
 		}
 		BlockState copper = Blocks.CUT_COPPER.waxed().unaffected().defaultBlockState(), green = Blocks.CUT_COPPER.waxed().weathered().defaultBlockState(),
@@ -260,7 +265,16 @@ public final class SpaceStops {
 		for (Direction arm : ARMS) {
 			arm(space, c, arm, HALL - 1);
 		}
-		// the counters, each with what it deals in behind it
+		counters(space, c, log);
+		// somewhere to sit
+		for (int w : new int[] {-1, 1}) {
+			set(space, c.offset(5 * w, 1, -4), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, w > 0 ? Direction.EAST : Direction.WEST));
+			set(space, c.offset(4 * w, 1, -5), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+		}
+	}
+
+	/** The counters, each with what it deals in behind it. */
+	private static void counters(ServerLevel space, BlockPos c, BlockState log) {
 		for (int i = 0; i < 3; i++) {
 			BlockPos at = c.offset(counter(i));
 			set(space, at, (i == 0 ? Blocks.BLAST_FURNACE : i == 1 ? Blocks.SMITHING_TABLE : Blocks.CARTOGRAPHY_TABLE).defaultBlockState());
@@ -273,10 +287,73 @@ public final class SpaceStops {
 			Direction back = i == 0 ? Direction.SOUTH : i == 1 ? Direction.EAST : Direction.WEST;
 			set(space, at.relative(back), i == 0 ? log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y) : Blocks.BOOKSHELF.defaultBlockState());
 		}
-		// somewhere to sit
-		for (int w : new int[] {-1, 1}) {
-			set(space, c.offset(5 * w, 1, -4), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, w > 0 ? Direction.EAST : Direction.WEST));
-			set(space, c.offset(4 * w, 1, -5), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+	}
+
+	/**
+	 * The Farwatch's post at the Far Shore: a lump of black rock like the one they live in, hollowed out, with one great window on the
+	 * side the red sun is, the same three counters and pads as a stop has, and room for two to sleep.
+	 */
+	private static void watch(ServerLevel space, BlockPos c) {
+		RandomSource random = RandomSource.create(c.asLong());
+		BlockState floor = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), glass = Blocks.STAINED_GLASS.pick(DyeColor.ORANGE).defaultBlockState();
+		int out = HALL + 3, high = 9;
+		for (int x = -out; x <= out; x++) {
+			for (int z = -out; z <= out; z++) {
+				for (int y = -8; y <= high; y++) {
+					int flat = x * x + z * z;
+					double bumps = 0.08 * Math.sin(x * 0.7) + 0.08 * Math.sin(z * 0.6 + 1.0) + 0.06 * Math.sin(y * 0.9 + x * 0.3);
+					double rock = flat / (double) (out * out) + y * y / (double) (high * high);
+					if (rock + bumps >= 1.0 && !(y == 0 && flat <= HALL * HALL)) {
+						continue;
+					}
+					// (hollow over the floor, with a door toward each pad)
+					boolean hall = y > 0 && flat / (double) (HALL * HALL) + y * y / 49.0 < 1.0;
+					boolean door = y > 0 && y <= 3 && (z < 0 && Math.abs(x) <= 1 || Math.abs(z) <= 1 && x < 0 || Math.abs(z) <= 1 && x > 0 && y <= 3);
+					if (hall || door) {
+						continue;
+					}
+					// the window, over the door toward the sun and to both sides of it
+					boolean pane = x > 0 && y >= 1 && y <= 5 && Math.abs(z) <= 4 && Math.abs(z) >= 2 || x > 0 && (y == 4 || y == 5) && Math.abs(z) <= 1;
+					if (pane) {
+						if (flat > HALL * HALL && flat <= (HALL + 1) * (HALL + 1)) {
+							set(space, c.offset(x, y, z), glass);
+						}
+						continue;
+					}
+					BlockState stone = switch (random.nextInt(9)) {
+						case 0 -> Blocks.BASALT.defaultBlockState();
+						case 1, 2 -> Blocks.SMOOTH_BASALT.defaultBlockState();
+						case 3 -> Blocks.TUFF.defaultBlockState();
+						case 4 -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+						default -> Blocks.BLACKSTONE.defaultBlockState();
+					};
+					set(space, c.offset(x, y, z), y == 0 && flat <= HALL * HALL ? floor : stone);
+				}
+			}
+		}
+		// (its keystone, as a stop's)
+		set(space, c.below(4), Blocks.LODESTONE.defaultBlockState());
+		for (Direction arm : ARMS) {
+			arm(space, c, arm, HALL - 1);
+		}
+		counters(space, c, Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
+		// a small table with two seats, a lamp hung over it, two beds of hay and wool by the back wall, and their books
+		set(space, c.offset(-3, 1, -5), Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState());
+		set(space, c.offset(-4, 1, -5), Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+		set(space, c.offset(-2, 1, -5), Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
+		for (int side : new int[] {3, 5}) {
+			set(space, c.offset(side, 1, -5), Blocks.HAY_BLOCK.defaultBlockState());
+			set(space, c.offset(side, 1, -4), Blocks.HAY_BLOCK.defaultBlockState());
+		}
+		set(space, c.offset(4, 1, -5), Blocks.BOOKSHELF.defaultBlockState());
+		set(space, c.offset(4, 2, -5), Blocks.LANTERN.defaultBlockState());
+		for (int[] lamp : new int[][] {{0, 0}, {-5, -2}, {-2, 5}}) {
+			for (int y = 4; y <= high; y++) {
+				if (!space.getBlockState(c.offset(lamp[0], y, lamp[1])).isAir()) {
+					set(space, c.offset(lamp[0], y - 1, lamp[1]), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+					break;
+				}
+			}
 		}
 	}
 

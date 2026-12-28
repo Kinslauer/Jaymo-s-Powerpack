@@ -5,6 +5,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -74,7 +75,7 @@ import org.jspecify.annotations.Nullable;
  * second to come through untouched. Fire resistance keeps the flames off as it does any fire. One of the Solmeri's blood is hardy
  * to it, and only their clothes char ({@link com.jaymospowers.core.wet.Charred}).</li>
  * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
- * ({@code DeepSpaceNoFloorMixin}).</li>
+ * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}).</li>
  * </ul>
  * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
  * With no high sky (a world that isn't stacked), the way up is {@link #OPEN_SKY_ABOVE} over the Overworld's build height.
@@ -230,6 +231,7 @@ public final class SpaceFlight {
 		Incursion.init();
 		com.jaymospowers.power.zfighter.pangaea.Pangaea.init();
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
+		com.jaymospowers.power.zfighter.farshore.FarShore.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -416,7 +418,7 @@ public final class SpaceFlight {
 	}
 
 	/** Whether {@code player} is in or on a pod (the pod trip flies its own way), or aboard a ship that goes in and out of worlds herself. */
-	private static boolean podded(ServerPlayer player) {
+	public static boolean podded(ServerPlayer player) {
 		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity || com.jaymospowers.power.zfighter.pod.Wayfarers.aboard(player);
 	}
 
@@ -569,6 +571,17 @@ public final class SpaceFlight {
 		if (sunHeat(player, space, at, now)) {
 			return;
 		}
+		FarShore.ready(space, at, now);
+		Vec3 going = player.getRootVehicle().getDeltaMovement(), through = FarShore.through(at, going);
+		if (through != null) {
+			// (the same world still: nothing to load, so nothing to say of it)
+			cross(player, space, through, FarShore.onward(going), now);
+			FarShore.came(player, through);
+			return;
+		}
+		if (FarShore.over(at)) {
+			return;
+		}
 		double home = at.distanceTo(homeCentre());
 		if (home < HOME_RADIUS + READY_OFF) {
 			Vec3 below = homeArrival(server, at);
@@ -688,12 +701,13 @@ public final class SpaceFlight {
 	 * anyone back out. True when thrown back.
 	 */
 	private static boolean sunHeat(ServerPlayer player, ServerLevel space, Vec3 at, int now) {
-		double near = at.distanceTo(SUN);
-		if (near < SUN_RADIUS) {
-			throwBack(player, SUN, Component.translatable("message.jaymospowers.space_flight.sun"), now);
+		Vec3 sun = FarShore.sun(at);
+		double near = at.distanceTo(sun);
+		if (near < FarShore.sunRadius(at)) {
+			throwBack(player, sun, Component.translatable("message.jaymospowers.space_flight.sun"), now);
 			return true;
 		}
-		if (near >= SUN_HEAT || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
+		if (near >= FarShore.sunHeat(at) || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
 			|| com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player)) {
 			return false;
 		}

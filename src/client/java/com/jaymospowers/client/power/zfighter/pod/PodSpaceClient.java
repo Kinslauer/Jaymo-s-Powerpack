@@ -146,6 +146,8 @@ public final class PodSpaceClient {
 					if (o.r() > 0.0F) {
 						if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.HIDEOUT) {
 							hideout(collector, poseStack, rel, o, time);
+						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.WATCH) {
+							watch(collector, poseStack, rel, o, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						} else if (SpacePlaces.ALL.get(o.tag() - 1).kind() == SpacePlaces.Kind.DERELICT) {
 							derelict(collector, poseStack, rel, time, minecraft.options.getEffectiveRenderDistance() * 16.0 - 24.0);
 						} else {
@@ -446,6 +448,22 @@ public final class PodSpaceClient {
 			lamp(collector, poseStack, rel.add(Math.cos(a) * r * 1.12, r * (0.25 * Math.sin(i * 2.4)), Math.sin(a) * r * 1.12), r * 0.07F * shake, 0xFF7030);
 		}
 	}
+
+	/** The Farwatch's post at the Far Shore, from too far off for its blocks to show: a lump of dark rock with one lit window, and its three pads. */
+	private static void watch(SubmitNodeCollector collector, PoseStack poseStack, Vec3 rel, PodFlight.Obj o, float time, double blocksTo) {
+		if (rel.length() > blocksTo) {
+			rock(collector, poseStack, rel, new PodFlight.Obj(o.id(), PodFlight.ROCK, o.x(), o.y(), o.z(), 12.5F, 1.0F, ZFighterSpace.CINDER + 1), 0.0F);
+			poseStack.pushPose();
+			poseStack.translate(rel.x, rel.y, rel.z);
+			ship(collector, poseStack, PADS, 1.0F);
+			poseStack.popPose();
+		}
+		// the light that doesn't twinkle
+		lamp(collector, poseStack, rel.add(12.5, 4.0, 0.0), 1.8F, 0xFFC080);
+	}
+
+	private static final Part[] PADS = {part(-2.5, 0.0, -17.0, 5.0, 1.0, 10.0, STEEL), part(7.0, 0.0, -2.5, 10.0, 1.0, 5.0, STEEL), part(-17.0, 0.0, -2.5, 10.0, 1.0, 5.0, STEEL),
+		part(-4.5, -1.0, -25.5, 9.0, 2.0, 9.0, STEEL), part(16.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL), part(-25.5, -1.0, -4.5, 9.0, 2.0, 9.0, STEEL)};
 
 	/** A trade stop seen from too far off for its blocks ({@code SpaceStops}) to show: the hall, its keel and roof, and the three pads. */
 	private static final Part[] STOP = {part(-7.5, 0.0, -7.5, 15.0, 6.0, 15.0, COPPER), part(-6.0, 6.0, -6.0, 12.0, 3.0, 12.0, 0x9CC8D8), part(-3.0, 9.0, -3.0, 6.0, 1.5, 6.0, 0x9CC8D8),

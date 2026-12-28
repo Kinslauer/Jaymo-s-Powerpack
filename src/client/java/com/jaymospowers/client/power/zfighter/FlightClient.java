@@ -5,6 +5,7 @@ import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.hud.HudZones;
 import com.jaymospowers.client.power.zfighter.pod.ShipView;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
 import com.jaymospowers.power.zfighter.pod.PodPart;
@@ -668,13 +669,15 @@ public final class FlightClient {
 
 	/** The world ahead: bracketed with how far its air is, or, out of sight, an arrow at the glass's edge pointing the way. */
 	private static void course(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
-		Vec3 centre = SpacePlaces.centre(s.to());
-		if (centre == null) {
+		Vec3 there = SpacePlaces.centre(s.to());
+		if (there == null) {
 			return;
 		}
-		double size = SpacePlaces.size(s.to());
+		// (bound for something by the other sun: it's the tear that's ahead)
+		Vec3 centre = FarShore.toward(view.eye, there);
+		double size = centre == there ? SpacePlaces.size(s.to()) : 0.0;
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
-		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", place(s.to()), far);
+		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", centre == there ? place(s.to()) : place(SpacePlaces.COURSE + (FarShore.over(view.eye) ? SpacePlaces.SHORE_TEAR : SpacePlaces.TEAR)), far);
 		float[] p = view.project(centre);
 		if (p != null && p[0] >= 0 && p[0] <= view.w && p[1] >= 0 && p[1] <= view.h) {
 			float r = (float) Mth.clamp(size * p[2] + 3.0, 7.0, view.h / 3.0);

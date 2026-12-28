@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
@@ -45,27 +46,36 @@ public final class SpacePlaces {
 	public enum Kind {
 		BELT, HULK, HIDEOUT, STOP,
 		/** The Tinkerer's first ship of blocks, long lost: a wreck to walk about in ({@link SpaceStops}), her star engine still in her, with raiders round her. */
-		DERELICT
+		DERELICT,
+		/** An end of the tear to the Far Shore ({@code farshore.FarShore}): flown into, not stopped at. */
+		TEAR,
+		/** The Farwatch's post at the Far Shore: a stop of theirs, in a lump of rock ({@link SpaceStops}). */
+		WATCH
 	}
 
 	/**
 	 * One place: its lang key's end, how far round the sun and off it (degrees, blocks), how high, how big it is itself (blocks; a
-	 * belt has no body) and whose ores its rocks hold.
+	 * belt has no body), whose ores its rocks hold, and whether it's the Far Shore's sun it lies round.
 	 */
-	public record Place(Kind kind, String key, double angle, double off, double y, double r, int ore) {
+	public record Place(Kind kind, String key, double angle, double off, double y, double r, int ore, boolean over) {
+		Place(Kind kind, String key, double angle, double off, double y, double r, int ore) {
+			this(kind, key, angle, off, y, r, ore, false);
+		}
+
 		public Vec3 centre() {
 			double a = Math.toRadians(this.angle);
-			return new Vec3(Math.sin(a) * this.off, this.y, Math.cos(a) * this.off);
+			Vec3 at = new Vec3(Math.sin(a) * this.off, this.y, Math.cos(a) * this.off);
+			return this.over ? at.add(FarShore.SUN) : at;
 		}
 
 		/** Whether it's built of blocks, with somewhere to set down and air to walk about in ({@link SpaceStops}). */
 		boolean decked() {
-			return this.kind == Kind.STOP || this.kind == Kind.DERELICT;
+			return this.kind == Kind.STOP || this.kind == Kind.DERELICT || this.kind == Kind.WATCH;
 		}
 
 		/** How near its middle a ship on its way there stops (blocks). */
 		double stand() {
-			return this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
+			return this.kind == Kind.TEAR ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
 		}
 	}
 
@@ -79,7 +89,13 @@ public final class SpacePlaces {
 		new Place(Kind.HIDEOUT, "hideout", 140.0, 2160.0, -260.0, 40.0, ZFighterSpace.RUSTFALL),
 		new Place(Kind.STOP, "halfway_stop", 10.0, 1800.0, -330.0, 28.0, ZFighterSpace.HOME_INDEX),
 		new Place(Kind.STOP, "lamplight_stop", 215.0, 920.0, 60.0, 28.0, ZFighterSpace.CINDER),
-		new Place(Kind.DERELICT, "first_wayfarer", 345.0, 2160.0, 80.0, 28.0, ZFighterSpace.HOME_INDEX));
+		new Place(Kind.DERELICT, "first_wayfarer", 345.0, 2160.0, 80.0, 28.0, ZFighterSpace.HOME_INDEX),
+		// (the tear's ends are where FarShore has them)
+		new Place(Kind.TEAR, "far_tear", 90.0, FarShore.NEAR.x, FarShore.NEAR.y, 0.0, ZFighterSpace.HOME_INDEX),
+		new Place(Kind.TEAR, "shore_tear", 270.0, FarShore.SUN.x - FarShore.FAR.x, FarShore.FAR.y, 0.0, ZFighterSpace.HOME_INDEX, true),
+		new Place(Kind.WATCH, "shore_watch", 262.0, 3180.0, 60.0, 28.0, ZFighterSpace.HOME_INDEX, true));
+	/** Which of them the tear's two ends are, and the post at the Far Shore. */
+	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11;
 
 	/** What has been taken from place {@code place}: which of its things, and since when (home's game time). */
 	record Spent(int place, List<Integer> slots, long since) {
@@ -135,7 +151,8 @@ public final class SpacePlaces {
 		return post(index) ? PodSpace.POST_R + 25.0 : is(index) ? at(index).stand() : SpaceFlight.size(index);
 	}
 
-	static void know(ServerPlayer player, int place) {
+	/** {@code player} has it marked on the glass from now on. */
+	public static void know(ServerPlayer player, int place) {
 		player.setAttached(KNOWN, player.getAttachedOrElse(KNOWN, 0) | 1 << place);
 	}
 
@@ -205,8 +222,8 @@ public final class SpacePlaces {
 				hulk.maxHp = hulk.hp = 1.0;
 				hulk.done = gone.contains(0);
 			}
-			case STOP -> {
-				// (built of blocks: SpaceStops)
+			case TEAR, STOP, WATCH -> {
+				// (nothing loose there: a stop is built of blocks, SpaceStops)
 			}
 			case HIDEOUT, DERELICT -> {
 				if (gone.contains(0)) {
