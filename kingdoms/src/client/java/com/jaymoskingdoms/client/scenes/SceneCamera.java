@@ -34,7 +34,7 @@ final class SceneCamera {
 
 	/** Which side of the line everything's shot from (1 or -1); 0 until the first shot picks. */
 	private int side;
-	private @Nullable Staging.Shot shot;
+	private Staging.@Nullable Shot shot;
 	/** How this shot is taken: raised by, and at how much of its distance. */
 	private double raise, near = 1.0;
 
