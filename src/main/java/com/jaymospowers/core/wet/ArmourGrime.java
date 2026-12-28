@@ -83,9 +83,9 @@ public final class ArmourGrime {
 	/** How far a body must have moved (blocks, sideways) since the last check to kick anything up. */
 	static final double MOVED = 1.5;
 	/** Dirt gained per check while moving: on dusty ground, on mud, and on wet ground (dirt, grass in the rain or a swamp). */
-	static final float DUST_GAIN = 2.0F, MUD_GAIN = 5.0F, WET_GROUND_GAIN = 2.5F;
+	static final float DUST_GAIN = 1.0F, MUD_GAIN = 2.5F, WET_GROUND_GAIN = 1.25F;
 	/** Dry bare earth outside dry country (a forest floor, a path, a field) and the Nether's and the End's dusty rock. */
-	static final float EARTH_DUST_GAIN = 1.0F, ROCK_DUST_GAIN = 1.5F;
+	static final float EARTH_DUST_GAIN = 0.5F, ROCK_DUST_GAIN = 0.75F;
 	/** How far dust's colour goes from the plain dust tan toward the ground's own colour. */
 	static final float GROUND_TINT = 0.5F;
 	/** The plain dust tan, for blending the ground's colour into. */

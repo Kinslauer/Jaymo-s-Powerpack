@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.films;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.PowersCompat;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * place ({@link #arrival}) or one someone pointed you to ({@link #TOLD}), never a guess from the structure's id. Once for the first of each kind (by
  * structure id), kept through death. In the way of {@link BossIntros}:
  * <ul>
- * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
+ * <li>It waits while you are fighting, monsters are near or something is hunting you, then offers again.</li>
  * <li>It waits while you aren't on firm footing ({@link #steady}): swimming, under water, climbing, hanging from a ledge
  * or in the air. Andy, 2026-12-11 (clip: climbing out of the water onto a fishing boat, the film began, held him
  * still and he sank under its hull).</li>
@@ -75,9 +76,10 @@ public final class PlaceIntros {
 	/**
 	 * Andy, 2026-12-11 ("area cutscenes within 30 blocks of each other should play at the same time, so you dont get a
 	 * bunch in a row"): places waiting for a film whose boxes come within GROUP_RANGE blocks of each other (edge to edge)
-	 * are filmed as one; a new place that near one filmed in the last RECENT_TICKS counts as seen with no film.
+	 * are filmed as one. Other discoveries in the surrounding area count as seen once that film starts.
 	 */
 	static final double GROUP_RANGE = 30.0;
+	static final double AREA_RANGE = 500.0;
 	static final long RECENT_TICKS = 20 * 60 * 10;
 	/** A group film runs this much longer for each place past the first (ticks), up to GROUP_MAX_TICKS (Andy: 2 s each, up to 11 s). */
 	static final int GROUP_EXTRA_TICKS = 40, GROUP_MAX_TICKS = 220;
@@ -241,7 +243,7 @@ public final class PlaceIntros {
 		if (recent != null) {
 			recent.removeIf(f -> now - f.at > RECENT_TICKS);
 			for (Filmed f : recent) {
-				if (apart(f.box, place.box) <= GROUP_RANGE) {
+				if (sameArea(f.box, place.box)) {
 					seen(player, place.kind);
 					if (queue.isEmpty()) {
 						PENDING.remove(player.getUUID());
@@ -251,6 +253,14 @@ public final class PlaceIntros {
 			}
 		}
 		queue.add(place);
+	}
+
+	/** Keep the camera group tight, but allow only one automatic film in the surrounding area. */
+	private static boolean sameArea(BoundingBox a, BoundingBox b) {
+		BlockPos first = a.getCenter(), second = b.getCenter();
+		double dx = (double) first.getX() - second.getX();
+		double dz = (double) first.getZ() - second.getZ();
+		return dx * dx + dz * dz <= AREA_RANGE * AREA_RANGE || apart(a, b) <= GROUP_RANGE;
 	}
 
 	/** How far apart two boxes are (blocks), edge to edge: 0 where they touch or overlap. */
@@ -386,9 +396,15 @@ public final class PlaceIntros {
 		return player.isPassenger() || player.getAbilities().flying || player.onGround();
 	}
 
+	/** Recent blows still count when the attacker has fallen or Kingdoms is running alone. */
+	static boolean inCombat(ServerPlayer player) {
+		int last = Math.max(player.getLastHurtMobTimestamp(), player.getLastHurtByMobTimestamp());
+		return last > 0 && player.tickCount - last < 20 * 10 || PowersCompat.inCombat(player);
+	}
+
 	/** Monsters near, or anything hunting them: the film waits. */
 	private static boolean threatened(ServerPlayer player) {
-		return !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HOSTILE_RANGE),
+		return inCombat(player) || !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HOSTILE_RANGE),
 			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player)).isEmpty();
 	}
 
@@ -484,7 +500,17 @@ public final class PlaceIntros {
 				List<Filmed> recent = RECENT.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
 				for (Pending p : watch.group) {
 					if (queue != null) {
-						queue.removeIf(q -> q.kind.equals(p.kind));
+						// Includes discoveries queued during combat or while the client was answering.
+						queue.removeIf(q -> {
+							if (q.kind.equals(p.kind)) {
+								return true;
+							}
+							if (sameArea(p.box, q.box)) {
+								seen(player, q.kind);
+								return true;
+							}
+							return false;
+						});
 					}
 					seen(player, p.kind);
 					recent.add(new Filmed(p.box, now));

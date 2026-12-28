@@ -244,7 +244,7 @@ public final class BossIntros {
 				continue;
 			}
 			LivingEntity met = unmet(player);
-			if (met != null) {
+			if (met != null && !PlaceIntros.inCombat(player)) {
 				offer(player, met, key(met));
 			}
 		}

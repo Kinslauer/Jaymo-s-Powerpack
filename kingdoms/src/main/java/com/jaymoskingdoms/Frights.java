@@ -93,6 +93,8 @@ public final class Frights {
 	}
 
 	private static final Map<UUID, Fright> FRIGHTS = new HashMap<>();
+	/** Even a brave worker who stands their ground puts work aside until the fight goes quiet. */
+	private static final Map<UUID, Long> FIGHT_UNTIL = new HashMap<>();
 
 	// ---- getting nowhere ----
 	/**
@@ -203,6 +205,7 @@ public final class Frights {
 		ServerTickEvents.END_SERVER_TICK.register(Frights::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FRIGHTS.clear();
+			FIGHT_UNTIL.clear();
 			STALLS.clear();
 			ATTACKS.clear();
 			WORD.clear();
@@ -302,6 +305,7 @@ public final class Frights {
 		if (now % EVERY != 0) {
 			return;
 		}
+		FIGHT_UNTIL.values().removeIf(until -> until <= now);
 		FRIGHTS.values().removeIf(f -> f.until() < now);
 		STALLS.keySet().retainAll(FRIGHTS.keySet());
 		if (!ATTACKS.isEmpty() || !WORD.isEmpty()) {
@@ -682,6 +686,38 @@ public final class Frights {
 		// (Andy, 2026-11-23: "running from large animals") and whatever has just hurt someone, a beast as much as a
 		// monster, and the big beasts on sight (Bloodshed)
 		return m instanceof Enemy && !(m instanceof PatronChampion) || Vampires.exposed(m) || Bloodshed.attacker(m) || Bloodshed.feared(m);
+	}
+
+	static boolean unsafeForWork(LivingEntity who) {
+		return scared(who.getUUID()) || FIGHT_UNTIL.containsKey(who.getUUID()) || who.hurtTime > 0
+			|| who instanceof Mob mob && mob.getTarget() != null;
+	}
+
+	static void pauseWork(Villager v, long now) {
+		if (FIGHT_UNTIL.put(v.getUUID(), now + HIDE_TICKS) == null) {
+			WorkScenes.drop(v);
+		}
+	}
+
+	/** People fighting each other, including player attacks, can be just as dangerous as a monster. */
+	static void fight(ServerLevel level, LivingEntity victim, LivingEntity attacker, long now) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, victim.getBoundingBox().inflate(Bloodshed.WITNESS),
+			v -> v.isAlive() && !v.isSleeping() && !Downed.isDowned(v))) {
+			if (v != victim && v != attacker && !v.hasLineOfSight(victim) && !v.hasLineOfSight(attacker)) {
+				continue;
+			}
+			pauseWork(v, now);
+			if (v == attacker || Bloodshed.fighter(v) || McaCompat.isGuard(v) || standsFirm(level.getServer(), v)) {
+				continue;
+			}
+			if (scared(v.getUUID())) {
+				hold(v.getUUID(), now + HIDE_TICKS);
+			} else {
+				Vec3 danger = v == victim || v.distanceToSqr(attacker) < v.distanceToSqr(victim)
+					? attacker.position() : victim.position();
+				flee(level, v, frighten(level, v, danger, now, false));
+			}
+		}
 	}
 
 	/** (0.6.11) Something came down at {@code at} (a meteor, a star): it runs from the spot and hides a while. */
