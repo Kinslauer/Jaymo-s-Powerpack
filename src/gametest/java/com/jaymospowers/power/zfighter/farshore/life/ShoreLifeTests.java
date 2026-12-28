@@ -53,7 +53,7 @@ public final class ShoreLifeTests {
 			check(helper, Math.abs(beast.getMaxHealth() - kind.health) < 0.01, "%s has %s hearts' worth", kind, beast.getMaxHealth());
 			final ResourceKey<LootTable> loot = ResourceKey.create(Registries.LOOT_TABLE, JaymosPowers.id("entities/" + kind.key));
 			check(helper, helper.getLevel().getServer().reloadableRegistries().getLootTable(loot) != LootTable.EMPTY, "%s leaves nothing", kind);
-			beast.setInvulnerable(true);
+			beast.setPermanentlyInvulnerable(true);
 			all.add(beast);
 		}
 		helper.runAfterDelay(60, () -> {
