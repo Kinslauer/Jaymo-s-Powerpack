@@ -59,10 +59,8 @@ public final class CutsceneTests {
 	}
 
 	private static ServerPlayer player(final GameTestHelper helper, final int x, final int z) {
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		final Vec3 at = helper.absoluteVec(new Vec3(x + 0.5, 1.0, z + 0.5));
-		player.teleportTo(at.x, at.y, at.z);
-		return player;
+		// (one with their character made: a new one hangs high over the world till it is, StoryStasis)
+		return SolmeriTests.visitor(helper, new Vec3(x + 0.5, 1.0, z + 0.5));
 	}
 
 	private static Vec3 middle(final GameTestHelper helper) {
@@ -110,7 +108,7 @@ public final class CutsceneTests {
 			ends(helper, you, man, far, off);
 			check(helper, !Staging.held(man) && !StoryScenes.playing(you), "and they're let go");
 			check(helper, man.getMainHandItem().isEmpty(), "with nothing of the scene's left in his hand");
-			you.discard();
+			helper.getLevel().getServer().getPlayerList().remove(you);
 			man.discard();
 			helper.succeed();
 		});
@@ -129,7 +127,7 @@ public final class CutsceneTests {
 			StoryScenes.answer(you, new StoryScenes.Answer("test", "a", StoryScenes.SKIP));
 			check(helper, out.finished && "done".equals(out.result), "skipped, it came out as %s", out.result);
 			ends(helper, you, man, far, off);
-			you.discard();
+			helper.getLevel().getServer().getPlayerList().remove(you);
 			man.discard();
 			helper.succeed();
 		});
@@ -147,7 +145,7 @@ public final class CutsceneTests {
 		StoryScenes.stop(you);
 		check(helper, standIn.isRemoved(), "and is gone when it's over");
 		check(helper, out.result != null && !out.finished, "broken off isn't finished");
-		you.discard();
+		helper.getLevel().getServer().getPlayerList().remove(you);
 		helper.succeed();
 	}
 
@@ -167,7 +165,7 @@ public final class CutsceneTests {
 		StoryScenes.answer(you, new StoryScenes.Answer("test", "a", StoryScenes.SKIP));
 		check(helper, out.finished, "it plays on all the same");
 		ends(helper, you, man, far, off);
-		you.discard();
+		helper.getLevel().getServer().getPlayerList().remove(you);
 		man.discard();
 		helper.succeed();
 	}
@@ -186,8 +184,8 @@ public final class CutsceneTests {
 		StoryScenes.answer(one, new StoryScenes.Answer("test", "torn", 1));
 		check(helper, out.finished && "no".equals(out.result), "agreed, it came out as %s", out.result);
 		check(helper, !StoryScenes.playing(one) && !StoryScenes.playing(two), "for both");
-		one.discard();
-		two.discard();
+		helper.getLevel().getServer().getPlayerList().remove(one);
+		helper.getLevel().getServer().getPlayerList().remove(two);
 		helper.succeed();
 	}
 

@@ -321,7 +321,7 @@ public final class StoryScenes {
 	/** Whether {@code p} can be put in an acted scene now: up, on their own feet, and with a game that can show it. */
 	static boolean fit(ServerPlayer p) {
 		return p.isAlive() && !p.isRemoved() && !p.isSpectator() && !p.isSleeping() && !p.isFallFlying() && !playing(p) && !Downed.isDowned(p)
-			&& ServerPlayNetworking.canSend(p, Shot.TYPE);
+			&& !StoryStasis.owed(p) && ServerPlayNetworking.canSend(p, Shot.TYPE);
 	}
 
 	/** (and for the game tests, whose players have no game of their own to show it on) */
