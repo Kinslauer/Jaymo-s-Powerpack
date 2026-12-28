@@ -66,13 +66,6 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
   hope, a different one each; five raiders put down on their wall is worth more than any of it. People with no world to go home to are taken
   in by the Farwatch.
 
-## The new galaxy (a proposal, for Andy to change)
+## The new galaxy
 
-It's as big as the rest together, and nothing above waits for it. In three parts:
-
-1. **The way there.** The joining leaves a torn place far out in deep space. A pod can go through it, both ways, once you've
-   found it. On the other side is a deep space of its own, with its own sun.
-2. **Its worlds.** Three to begin with, new ones, made with the same tools as the far worlds: ground, a metal of their own, what
-   lives there.
-3. **Its incursions.** Worlds fall on those three as they did on ours, and one lost there is gone for good. The joined land is
-   never struck.
+Andy picked it out on 2026-12-27: it's the Far Shore, and has a plan of its own, `docs/Far-Shore-Plan.md`.

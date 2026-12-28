@@ -113,6 +113,7 @@ public final class FarwatchMeetings {
 		HAILED.clear();
 		FarwatchJoining.forget();
 		FarwatchStation.forget();
+		ShoreWatch.forget();
 	}
 
 	static void stale(Entity entity) {
@@ -129,6 +130,7 @@ public final class FarwatchMeetings {
 		besides(server, now);
 		FarwatchJoining.tick(server);
 		FarwatchStation.tick(server);
+		ShoreWatch.tick(server);
 		StarIronToken.tick(server);
 		if (now % 5 == 0) {
 			fall(server, now);

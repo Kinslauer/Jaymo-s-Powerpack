@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -342,8 +343,19 @@ public final class PodSpace {
 
 	/** The middle of the course. */
 	Vec3 ahead() {
+		// (bound for something by the other sun, the way is by the tear)
+		return FarShore.toward(shipPos(), whole());
+	}
+
+	/** The middle of the course itself, whichever sun it's by. */
+	private Vec3 whole() {
 		Vec3 centre = SpacePlaces.centre(this.to);
 		return centre == null ? SpaceFlight.homeCentre() : centre;
+	}
+
+	/** Whether the course is by the other sun, so what's ahead is the tear. */
+	private boolean byTear() {
+		return !FarShore.together(shipPos(), whole());
 	}
 
 	double toWorldAhead() {
@@ -352,6 +364,9 @@ public final class PodSpace {
 
 	/** How far from its middle the course is reached (blocks): a world's air, or as near a place as a ship stops. */
 	double courseSize() {
+		if (byTear()) {
+			return 0.0;
+		}
 		if (this.craft.walked() && SpacePlaces.is(this.to) && SpacePlaces.at(this.to).decked()) {
 			// (too big for a pad: she lies alongside)
 			return SpacePlaces.at(this.to).r() + this.size + 2.0;
@@ -597,7 +612,10 @@ public final class PodSpace {
 			falling();
 		}
 		for (SpaceBody world : this.worlds) {
-			Vec3 at = world.ore == SUN_ORE ? SpaceFlight.SUN : SpacePlaces.centre(world.ore);
+			Vec3 at = world.ore == SUN_ORE ? FarShore.sun(shipPos()) : SpacePlaces.centre(world.ore);
+			if (world.ore == SUN_ORE) {
+				world.r = FarShore.sunRadius(shipPos());
+			}
 			if (at != null) {
 				world.x = at.x;
 				world.y = at.y;
@@ -780,6 +798,7 @@ public final class PodSpace {
 		this.pz += vz;
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
 		ServerLevel level = pod.level();
+		tear(player, level, guest);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
 		}
@@ -910,6 +929,10 @@ public final class PodSpace {
 				continue;
 			}
 			double off = b.pos().distanceTo(ship) - b.r;
+			if (!FarShore.together(b.pos(), ship) || b.kind == PodFlight.PLACE && SpacePlaces.ALL.get(b.ore).kind() == SpacePlaces.Kind.TEAR && !FarShore.open()) {
+				// (by the other sun, or a way that's shut)
+				continue;
+			}
 			boolean marked = switch (b.kind) {
 				case PodFlight.MAW, PodFlight.POST, PodFlight.SIGNAL, PodFlight.LINER -> true;
 				case PodFlight.RAID_SHIP -> off < VIEW || b.look == RaidShips.TAKEN;
@@ -1139,7 +1162,7 @@ public final class PodSpace {
 		for (SpaceBody world : this.worlds) {
 			Vec3 rel = world.pos().subtract(shipPos());
 			double d = rel.length();
-			if (world.ore == SUN_ORE || d < 1.0) {
+			if (world.ore == SUN_ORE || d < 1.0 || !FarShore.together(world.pos(), shipPos())) {
 				continue;
 			}
 			// how far off its edge the look is, as an angle; a world that fills the view is looked at anywhere on it
@@ -1152,7 +1175,7 @@ public final class PodSpace {
 		for (SpaceBody place : this.places) {
 			Vec3 rel = place.pos().subtract(shipPos());
 			double d = rel.length();
-			if (d < 1.0 || d > VIEW && (this.known & 1 << place.ore) == 0) {
+			if (d < 1.0 || d > VIEW && (this.known & 1 << place.ore) == 0 || !FarShore.together(place.pos(), shipPos())) {
 				continue;
 			}
 			double off = Math.acos(Mth.clamp(rel.dot(look) / d, -1.0, 1.0));
@@ -1243,8 +1266,9 @@ public final class PodSpace {
 
 	/** Near the sun the pod drinks its light: fuel into the tank, quicker the nearer, while the hull heats; too hot and it's hurt. */
 	private void sun(ServerLevel level) {
-		double near = shipPos().distanceTo(SpaceFlight.SUN);
-		double share = Mth.clamp((SUN_DRINK - near) / (SUN_DRINK - SpaceFlight.SUN_RADIUS), 0.0, 1.0);
+		// (as far off its face, whichever sun it is)
+		double near = shipPos().distanceTo(FarShore.sun(shipPos())) - FarShore.sunRadius(shipPos()), drinks = SUN_DRINK - SpaceFlight.SUN_RADIUS;
+		double share = Mth.clamp((drinks - near) / drinks, 0.0, 1.0);
 		if (share > 0.0) {
 			boolean room = this.fuel < this.fuelMost;
 			this.fuel = Math.min(this.fuelMost, this.fuel + share * share * DRINK);
@@ -1323,6 +1347,33 @@ public final class PodSpace {
 			}
 		}
 		return false;
+	}
+
+	/** Through the tear, if it has flown into it: out of the other end, still going, bound for what lies there. With it shut, whoever is still out by the Far Shore is put out by our end. */
+	private void tear(ServerPlayer player, ServerLevel level, List<ServerPlayer> guests) {
+		Vec3 ship = shipPos();
+		FarShore.ready(level, ship, this.tick);
+		Vec3 out = FarShore.through(ship, velocity());
+		boolean put = out == null && FarShore.over(ship) && !FarShore.open() && !player.isCreative();
+		if (put) {
+			out = FarShore.NEAR.add(-FarShore.TEAR * 3.0, 0.0, 0.0);
+		}
+		if (out == null) {
+			return;
+		}
+		boolean there = !byTear();
+		put(out, FarShore.onward(velocity()));
+		worldsMove();
+		for (ServerPlayer each : aboard(player, guests)) {
+			FarShore.came(each, out);
+		}
+		if (there || byTear()) {
+			// (it was the tear itself they were bound for, or something they've just left)
+			course(FarShore.over(out) ? SpacePlaces.COURSE + SpacePlaces.SHORE_WATCH : ZFighterSpace.HOME_INDEX);
+			byHand();
+		} else {
+			course(this.to);
+		}
 	}
 
 	boolean wanted() {

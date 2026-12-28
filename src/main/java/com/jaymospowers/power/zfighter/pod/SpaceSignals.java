@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.pod;
 
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -98,7 +99,7 @@ final class SpaceSignals {
 		for (int tries = 0; tries < 12; tries++) {
 			double a = this.field.random.nextDouble() * Math.PI * 2.0, off = FROM + this.field.random.nextDouble() * (TO - FROM);
 			Vec3 at = ship.shipPos().add(Math.cos(a) * off, (this.field.random.nextDouble() - 0.5) * 300.0, Math.sin(a) * off);
-			if (!ship.clear(at.x, at.y, at.z, CLEAR) || at.distanceTo(SpaceFlight.SUN) < PodSpace.SUN_DRINK * 1.3) {
+			if (!ship.clear(at.x, at.y, at.z, CLEAR) || at.distanceTo(FarShore.sun(at)) - FarShore.sunRadius(at) < PodSpace.SUN_DRINK * 1.3 - SpaceFlight.SUN_RADIUS) {
 				continue;
 			}
 			SpaceBody signal = this.field.add(PodFlight.SIGNAL, at.x, at.y, at.z, 4.0);

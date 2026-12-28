@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.FarMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -184,7 +185,7 @@ public final class HighSkyClient {
 		return colour >>> 24 == 0 ? 0 : colour;
 	}
 	/** The atlas's plain white cell (u, v of its middle). */
-	private static final float WHITE_U = 4.0F / 64.0F, WHITE_V = 36.0F / 64.0F;
+	static final float WHITE_U = 4.0F / 64.0F, WHITE_V = 36.0F / 64.0F;
 	private static final float[][] STAR_DIRS = new float[STARS][4];
 	/** Home's city lights: a place on its face (unit, before it turns) and how bright. */
 	private static final double[][] CITY_DIRS = new double[CITY_LIGHTS][4];
@@ -261,6 +262,8 @@ public final class HighSkyClient {
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		boolean deep = level.dimension() == SpaceFlight.DEEP_SPACE;
+		// (out by the Far Shore: another sky, another sun, and none of our worlds in it)
+		boolean over = deep && FarShore.over(camera);
 		// how far up the high sky: how dark overhead (air), and how much of the planet below (fade)
 		float up = deep ? BAND : above(level, camera.y, BAND);
 		float air = deep ? 1.0F : ease(up / AIR_SPAN), fade = deep ? 1.0F : ease((up - FADE_FROM) / FADE_OVER);
@@ -299,6 +302,11 @@ public final class HighSkyClient {
 		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, sky, alpha, deep);
+			if (over) {
+				stars(buffer, pose, FarShoreSky.TURN_C, FarShoreSky.TURN_S, 1.0F, 1.0F);
+				FarShoreSky.sky(buffer, pose, camera, level.getGameTime() + partial);
+				return;
+			}
 			if (deep) {
 				// out here nothing turns with home's day: the stars and the sun stand still
 				stars(buffer, pose, 1.0F, 0.0F, 1.0F, 1.0F);
@@ -343,7 +351,7 @@ public final class HighSkyClient {
 		if (!deep && alpha >= 255) {
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> planet(buffer, pose, slideX, slideZ, sunY, alpha));
 		}
-		if (deep) {
+		if (deep && !over) {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
 				for (int world = 0; world < FAR_CELLS.length; world++) {
@@ -377,7 +385,7 @@ public final class HighSkyClient {
 				}
 			}
 		}
-		if (deep && HomeMapClient.ready()) {
+		if (deep && !over && HomeMapClient.ready()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.ID),
 				(pose, buffer) -> land(buffer, pose, camera, shells[HOME_SHELL], alpha));
@@ -670,7 +678,7 @@ public final class HighSkyClient {
 	 * Out from the middle of a world {@code to} away (radius {@code radius}), the way to the part of it seen along {@code look}
 	 * (not of length one): where the look meets it, or, past its edge, the part of its edge nearest the look.
 	 */
-	private static Vec3 surface(Vec3 look, Vec3 to, double radius) {
+	static Vec3 surface(Vec3 look, Vec3 to, double radius) {
 		double along = look.dot(to);
 		Vec3 nearest = look.scale(along).subtract(to);
 		double miss = nearest.lengthSqr();
@@ -698,7 +706,7 @@ public final class HighSkyClient {
 	}
 
 	/** A world in deep space as seen from the camera: the way to it, how wide it looks, the plane square to the view, and how far out it's laid. */
-	private record Disc(Vec3 to, double half, Vec3 n, Vec3 side, Vec3 up, float at) {
+	record Disc(Vec3 to, double half, Vec3 n, Vec3 side, Vec3 up, float at) {
 	}
 
 	/**
@@ -737,11 +745,11 @@ public final class HighSkyClient {
 	}
 
 	/** {@code share} (0 to 1) of the way from a disc's middle to its rim, {@code half} (radians) out, on the plane one block off: even steps on the sky, however wide it is, so no piece of it cuts inward. */
-	private static double out(double half, double share) {
+	static double out(double half, double share) {
 		return Math.tan(half * share);
 	}
 
-	private static Disc disc(Vec3 centre, double radius, Vec3 camera, float at) {
+	static Disc disc(Vec3 centre, double radius, Vec3 camera, float at) {
 		Vec3 to = seenTo(centre, radius, camera);
 		double seen = Math.max(to.length(), 1.0E-3);
 		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(seen, radius))), Math.toRadians(FAR_MOST_DEGREES));
@@ -928,7 +936,7 @@ public final class HighSkyClient {
 	}
 
 	/** Smooth noise in three dimensions, about 0 to 1: three layers of value noise, each finer and fainter. */
-	private static float cloudNoise(double x, double y, double z) {
+	static float cloudNoise(double x, double y, double z) {
 		float sum = 0.0F, weight = 0.0F, size = 1.0F;
 		for (int layer = 0; layer < 3; layer++) {
 			sum += size * valueNoise(x, y, z, layer);
@@ -1010,7 +1018,7 @@ public final class HighSkyClient {
 	}
 
 	/** The point (a, b) on the plane square to {@code n} one block out from the camera, put on the sky {@code at} blocks out. */
-	private static float[] onPlane(Vec3 n, Vec3 side, Vec3 up, double a, double b, float at) {
+	static float[] onPlane(Vec3 n, Vec3 side, Vec3 up, double a, double b, float at) {
 		return onSky((float) (n.x + side.x * a + up.x * b), (float) (n.y + side.y * a + up.y * b), (float) (n.z + side.z * a + up.z * b), at);
 	}
 
@@ -1168,7 +1176,7 @@ public final class HighSkyClient {
 	// ---------------------------------------------------------------- drawing
 
 	/** A square {@code size} across at (x, y, z), turned to face the camera (at the origin). */
-	private static void billboard(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float size, int colour, float u0, float v0,
+	static void billboard(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float size, int colour, float u0, float v0,
 		float u1, float v1) {
 		Vec3 n = new Vec3(x, y, z).normalize();
 		Vec3 side = Math.abs(n.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : n.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
@@ -1188,7 +1196,7 @@ public final class HighSkyClient {
 	 * lights the two sides differently, so one drawn both ways round flickers bright and dark against itself. What's see-through is
 	 * made as thick as the two layers it used to be.
 	 */
-	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, float[] p0, int k0, float u0, float v0, float[] p1, int k1, float u1, float v1,
+	static void quad(VertexConsumer buffer, PoseStack.Pose pose, float[] p0, int k0, float u0, float v0, float[] p1, int k1, float u1, float v1,
 		float[] p2, int k2, float u2, float v2, float[] p3, int k3, float u3, float v3) {
 		if (faces(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], p3[0], p3[1], p3[2])) {
 			vertex(buffer, pose, p0, k0, u0, v0);
@@ -1220,7 +1228,7 @@ public final class HighSkyClient {
 			.setNormal(pose, 0.0F, 1.0F, 0.0F);
 	}
 
-	private static int mix(int from, int to, float t) {
+	static int mix(int from, int to, float t) {
 		int r = (int) Mth.lerp(t, from >> 16 & 0xFF, to >> 16 & 0xFF);
 		int g = (int) Mth.lerp(t, from >> 8 & 0xFF, to >> 8 & 0xFF);
 		int b = (int) Mth.lerp(t, from & 0xFF, to & 0xFF);
