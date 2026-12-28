@@ -17,9 +17,9 @@ import net.minecraft.world.entity.HumanoidArm;
  * runs and plays the move the server runs, or his parry between moves. He holds his weapons in his hands.
  */
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
-	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand;
+	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[16];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[19];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -30,6 +30,8 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.rightArm = this.body.getChild("right_arm");
 		this.leftHand = this.leftArm.getChild("left_hand");
 		this.rightHand = this.rightArm.getChild("right_hand");
+		this.leftLeg = this.root.getChild("left_leg");
+		this.rightLeg = this.root.getChild("right_leg");
 		this.sit = bake(TheGatekeeperAnimation.SIT);
 		this.stand = bake(TheGatekeeperAnimation.STAND);
 		this.talk = bake(TheGatekeeperAnimation.TALK);
@@ -48,6 +50,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.BOW_COMBO] = bake(TheGatekeeperAnimation.BOW_COMBO);
 		this.moves[TheGatekeeper.CAST_FIREBALL] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.TELEPORT] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[TheGatekeeper.BURST] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.EAT] = bake(TheGatekeeperAnimation.EAT);
 		this.moves[TheGatekeeper.EAT_FAIL] = bake(TheGatekeeperAnimation.EAT_FAIL);
 	}
@@ -59,7 +62,7 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 	/** The moves he plays standing still (no run under them). */
 	private static boolean planted(int move) {
 		return move == TheGatekeeper.STEP_BACK || move == TheGatekeeper.JUMP_END || move == TheGatekeeper.SWORD || move == TheGatekeeper.GREATSWORD
-			|| move == TheGatekeeper.HAMMER || move == TheGatekeeper.DASH || move == TheGatekeeper.GREATSWORD_COMBO;
+			|| move == TheGatekeeper.HAMMER || move == TheGatekeeper.DASH || move == TheGatekeeper.GREATSWORD_COMBO || move >= TheGatekeeper.SEIZE;
 	}
 
 	@Override
@@ -80,12 +83,47 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 			if (!planted(move)) {
 				this.run.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2.0F, 1.0F);
 			}
-			if (move > 0 && move < this.moves.length && this.moves[move] != null) {
+			if (move == TheGatekeeper.SEIZE) {
+				this.seizes(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.STALK) {
+				this.rides(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move > 0 && move < this.moves.length && this.moves[move] != null) {
 				this.moves[move].apply(g.move, state.ageInTicks);
 			} else {
 				this.block.apply(g.block, state.ageInTicks);
 			}
 		}
+	}
+
+	private static float ease(float from, float to, float t) {
+		float f = Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
+		return f * f * (3.0F - 2.0F * f);
+	}
+
+	/** Seizing somebody: his hand drawn back, flung out after the tendrils, raised with who they hold, and brought down as he throws them. */
+	private void seizes(float t) {
+		float back = ease(0.0F, 8.0F, t) - ease(TheGatekeeper.SEIZE_OUT - 1, TheGatekeeper.SEIZE_OUT + 3, t), out = ease(TheGatekeeper.SEIZE_OUT - 1, TheGatekeeper.SEIZE_OUT + 3, t);
+		float up = ease(TheGatekeeper.SEIZE_CATCH, TheGatekeeper.SEIZE_CATCH + 12, t), thrown = ease(TheGatekeeper.SEIZE_THROW - 3, TheGatekeeper.SEIZE_THROW + 2, t);
+		float left = 1.0F - ease(TheGatekeeper.SEIZE_THROW + 5, TheGatekeeper.SEIZE_THROW + 14, t);
+		this.rightArm.xRot += (back * 0.7F - out * 1.5F - (up - thrown) * 1.3F + thrown * 0.6F) * left;
+		this.leftArm.xRot += (-back * 0.6F - out * 0.5F - (up - thrown) * 1.6F) * left;
+		this.leftArm.zRot -= back * 0.4F * left;
+		this.body.yRot += (back * 0.5F - (out - up) * 0.35F) * left;
+		this.body.xRot += (out * 0.2F - (up - thrown) * 0.45F + thrown * 0.3F) * left;
+		this.leftLeg.xRot -= (0.3F * out + 0.2F * thrown) * left;
+		this.rightLeg.xRot += (0.35F * out + 0.15F * thrown) * left;
+	}
+
+	/** Carried by his tendrils: he leans into it and his legs hang. */
+	private void rides(float t, float age) {
+		float in = ease(0.0F, 8.0F, t), sway = Mth.sin(age * 0.18F) * 0.06F;
+		this.body.xRot += 0.28F * in + sway * 0.5F;
+		this.rightArm.xRot += (-0.55F + sway) * in;
+		this.rightArm.zRot += 0.35F * in;
+		this.leftArm.xRot += (0.35F - sway) * in;
+		this.leftArm.zRot -= 0.5F * in;
+		this.leftLeg.xRot += (0.45F + sway) * in;
+		this.rightLeg.xRot += (0.15F - sway) * in;
 	}
 
 	@Override

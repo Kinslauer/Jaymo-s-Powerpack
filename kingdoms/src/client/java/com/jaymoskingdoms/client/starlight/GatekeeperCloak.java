@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.starlight;
 
+import com.jaymoskingdoms.starlight.boss.TendrilFeet;
 import com.jaymoskingdoms.starlight.boss.TheGatekeeper;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -14,16 +15,19 @@ import net.minecraft.world.phys.Vec3;
  * The Gatekeeper's cloak (Andy: "The long defense film shows a white cloak with a tendril cape. The gatekeeper should fight with a
  * similar one", and "the tendrils stay black"). Made as the film's is ({@code films.FilmActorRenderer}): whole and white on
  * his back while he's calm, and whenever he leaps; in a fight all but its shoulders is apart, in black tendrils that move by themselves, and cords
- * of the same run out from his shoulders to whoever he lashes at ({@link TheGatekeeper#EVENT_LASH}). It's his own model with only
+ * of the same run out from his shoulders to whoever he lashes at ({@link TheGatekeeper#EVENT_LASH}) or holds; four thick ones
+ * carry him ({@link TheGatekeeper#STALK}), and a ring of them goes out when he bursts ({@link TheGatekeeper#BURST}). It's his own model with only
  * the cloak on it, so it goes with every move he makes.
  */
 final class GatekeeperCloak extends TheGatekeeperModel {
-	private static final int FOLDS = 4, TENDRILS = 5, JOINTS = 6, CORDS = 4;
+	private static final int FOLDS = 4, TENDRILS = 5, JOINTS = 6, CORDS = 4, LEGS = TendrilFeet.COUNT, SPIKES = 12;
 	/** How long the cords take to run out, and to come back (ticks). */
 	private static final float OUT = TheGatekeeper.LASH_TICKS, BACK = 8.0F;
 	private static final float JOINT = 4.6F;
 
-	private final ModelPart[] folds = new ModelPart[FOLDS], cords = new ModelPart[CORDS];
+	private final ModelPart[] folds = new ModelPart[FOLDS], cords = new ModelPart[CORDS], spikes = new ModelPart[SPIKES];
+	/** Those that carry him, each in two: from his back to the knee, and on to the tip. */
+	private final ModelPart[][] legs = new ModelPart[LEGS][2];
 	private final ModelPart[][] tendrils = new ModelPart[TENDRILS][JOINTS];
 
 	GatekeeperCloak() {
@@ -41,6 +45,33 @@ final class GatekeeperCloak extends TheGatekeeperModel {
 		for (int c = 0; c < CORDS; c++) {
 			this.cords[c] = this.root().getChild("cord_" + c);
 		}
+		for (int i = 0; i < LEGS; i++) {
+			this.legs[i][0] = this.root().getChild("thigh_" + i);
+			this.legs[i][1] = this.root().getChild("shin_" + i);
+		}
+		for (int i = 0; i < SPIKES; i++) {
+			this.spikes[i] = this.root().getChild("spike_" + i);
+		}
+	}
+
+	/** A limb a block long, going from this wide to that. */
+	private static CubeListBuilder limb(float wide, float tip) {
+		CubeListBuilder limb = CubeListBuilder.create();
+		for (int k = 0; k < 4; k++) {
+			float w = Mth.lerp(k / 3.0F, wide, tip);
+			limb.texOffs(34, k * 9).addBox(-w / 2.0F, -w / 2.0F, -(k + 1) * 4.0F - 0.2F, w, w, 4.4F);
+		}
+		return limb;
+	}
+
+	/** Lays one of {@link #limb}'s from one place to another (both on the model, in its own units). */
+	private static void lay(ModelPart limb, float x, float y, float z, float tx, float ty, float tz) {
+		float dx = tx - x, dy = ty - y, dz = tz - z, length = Math.max(0.5F, Mth.sqrt(dx * dx + dy * dy + dz * dz));
+		limb.visible = true;
+		limb.setPos(x, y, z);
+		limb.yRot = (float) Math.atan2(-dx, -dz);
+		limb.xRot = (float) Math.asin(Mth.clamp(dy / length, -1.0F, 1.0F));
+		limb.zScale = length / 16.0F;
 	}
 
 	private static LayerDefinition mesh() {
@@ -80,12 +111,25 @@ final class GatekeeperCloak extends TheGatekeeperModel {
 			}
 			mesh.getRoot().addOrReplaceChild("cord_" + c, cord, PartPose.offset(c % 2 == 0 ? 3.4F : -3.4F, c < 2 ? 1.0F : 5.0F, 2.0F));
 		}
+		for (int i = 0; i < LEGS; i++) {
+			mesh.getRoot().addOrReplaceChild("thigh_" + i, limb(3.0F, 2.5F), PartPose.ZERO);
+			mesh.getRoot().addOrReplaceChild("shin_" + i, limb(2.4F, 0.8F), PartPose.ZERO);
+		}
+		for (int i = 0; i < SPIKES; i++) {
+			mesh.getRoot().addOrReplaceChild("spike_" + i, limb(2.2F, 0.5F), PartPose.ZERO);
+		}
 		return LayerDefinition.create(mesh, 64, 64);
 	}
 
 	@Override
 	public void setupAnim(GatekeeperState state) {
 		super.setupAnim(state);
+		for (int i = 0; i < LEGS; i++) {
+			this.legs[i][0].visible = this.legs[i][1].visible = false;
+		}
+		for (ModelPart spike : this.spikes) {
+			spike.visible = false;
+		}
 		TheGatekeeper g = state.entity;
 		if (g == null) {
 			return;
@@ -107,32 +151,71 @@ final class GatekeeperCloak extends TheGatekeeperModel {
 				this.folds[i].xRot = breath + (sits ? new float[] {0.26F, 0.12F, 1.0F, 0.32F}[i] : leans ? 0.01F : flies ? new float[] {0.75F, 0.3F, 0.2F, 0.15F}[i] : 0.06F + pace * (0.5F - i * 0.1F));
 			}
 		}
+		// (drawn in under him before they burst out)
+		float into = age - g.moveAt, curl = move == TheGatekeeper.BURST ? Mth.clamp(Math.min(into / 10.0F, (TheGatekeeper.BURST_OUT + 1 - into) / 2.0F), 0.0F, 1.0F) : 0.0F;
 		for (int t = 0; apart && t < TENDRILS; t++) {
 			float side = (t - (TENDRILS - 1) / 2.0F) / 2.0F, own = t * 1.9F;
 			for (int j = 0; j < JOINTS; j++) {
 				ModelPart part = this.tendrils[t][j];
 				float wave = age * (0.13F + 0.012F * t) - j * 0.75F + own;
-				part.xRot = (j == 0 ? 0.95F + pace * 0.35F - Math.abs(side) * 0.15F : 0.1F) + Mth.sin(wave) * (0.1F + j * 0.055F);
+				part.xRot = (j == 0 ? 0.95F + pace * 0.35F - Math.abs(side) * 0.15F : 0.1F) + Mth.sin(wave) * (0.1F + j * 0.055F) - curl * (j == 0 ? 0.7F : 0.45F);
 				part.zRot = (j == 0 ? -side * 0.95F : -side * 0.08F) + Mth.cos(wave * 0.8F) * (0.06F + j * 0.05F);
 			}
 		}
 		float since = age - g.lashAt;
 		float reach = !g.activated() || since < 0.0F || since > OUT + BACK ? 0.0F : since < OUT ? Mth.sin(since / OUT * Mth.HALF_PI) : 1.0F - (since - OUT) / BACK;
+		Vec3 at = g.lashTo;
+		if (g.holding != null) {
+			reach = 1.0F;
+			at = g.holding.getPosition(Mth.clamp(age - g.tickCount, 0.0F, 1.0F)).add(0.0, g.holding.getBbHeight() * 0.5, 0.0);
+		}
 		for (int c = 0; c < CORDS; c++) {
 			ModelPart cord = this.cords[c];
 			// the usual trial's two, and all four when he means it
-			cord.visible = reach > 0.02F && (c < 2 || g.earnest());
+			cord.visible = reach > 0.02F && (c < 2 || g.earnest() || move == TheGatekeeper.SEIZE);
 			if (!cord.visible) {
 				continue;
 			}
 			float yaw = state.bodyRot * Mth.DEG_TO_RAD;
-			Vec3 to = g.lashTo.subtract(state.x, state.y + 1.3 - (c < 2 ? 0.0 : 0.25), state.z);
+			Vec3 to = at.subtract(state.x, state.y + 1.3 - (c < 2 ? 0.0 : 0.25), state.z);
 			double ahead = -Mth.sin(yaw) * to.x + Mth.cos(yaw) * to.z, aside = -Mth.cos(yaw) * to.x - Mth.sin(yaw) * to.z, length = Math.max(0.1, to.length());
 			// (they part on the way and close on him)
 			float bow = Mth.sin(reach * Mth.PI) * (c % 2 == 0 ? 0.3F : -0.3F);
 			cord.yRot = (float) Math.atan2(aside, ahead) - bow;
 			cord.xRot = (float) -Math.asin(Mth.clamp(to.y / length, -1.0, 1.0));
 			cord.zScale = (float) length * reach;
+		}
+		if (move == TheGatekeeper.STALK) {
+			this.carry(g, state);
+		} else if (move == TheGatekeeper.BURST) {
+			this.burst(into, age);
+		}
+	}
+
+	/** The four that carry him, from his back over a raised knee to where each stands. */
+	private void carry(TheGatekeeper g, GatekeeperState state) {
+		float yaw = state.bodyRot * Mth.DEG_TO_RAD, sin = Mth.sin(yaw), cos = Mth.cos(yaw);
+		for (int i = 0; i < LEGS; i++) {
+			Vec3 foot = g.feet.at(i, Mth.clamp(state.ageInTicks - g.tickCount, 0.0F, 1.0F));
+			if (foot == null) {
+				continue;
+			}
+			float x = (float) (foot.x - state.x), y = (float) (foot.y - state.y), z = (float) (foot.z - state.z);
+			float fx = (cos * x + sin * z) * 16.0F, fy = (1.501F - y) * 16.0F, fz = (sin * x - cos * z) * 16.0F;
+			float side = i % 2 == 0 ? 1.0F : -1.0F, fromX = side * 2.6F, fromY = i < 2 ? 2.0F : 5.0F, fromZ = 3.0F;
+			float kneeX = (fromX + fx) * 0.5F + side * 9.0F, kneeY = Math.min(fromY, (fromY + fy) * 0.5F) - 11.0F, kneeZ = (fromZ + fz) * 0.5F + (i < 2 ? -3.0F : 5.0F);
+			lay(this.legs[i][0], fromX, fromY, fromZ, kneeX, kneeY, kneeZ);
+			lay(this.legs[i][1], kneeX, kneeY, kneeZ, fx, fy, fz);
+		}
+	}
+
+	/** The ring of them that goes out all round him, some low and some high, and back. */
+	private void burst(float into, float age) {
+		float t = into - TheGatekeeper.BURST_OUT + 1.0F, out = t < 0.0F ? 0.0F : t < 3.0F ? Mth.sin(t / 3.0F * Mth.HALF_PI) : 1.0F - Mth.clamp((t - 8.0F) / 7.0F, 0.0F, 1.0F);
+		for (int i = 0; out > 0.03F && i < SPIKES; i++) {
+			float turn = i * Mth.TWO_PI / SPIKES + Mth.sin(age * 0.5F + i * 2.0F) * 0.04F, tilt = new float[] {-0.1F, 0.55F, 0.2F, 0.95F}[i % 4];
+			float length = (float) TheGatekeeper.BURST_RANGE * 16.0F * out * (i % 4 == 3 ? 0.75F : 1.0F), flat = Mth.cos(tilt) * length;
+			lay(this.spikes[i], 0.0F, 4.0F, 2.0F, Mth.sin(turn) * flat, 4.0F - Mth.sin(tilt) * length, 2.0F - Mth.cos(turn) * flat);
 		}
 	}
 }
