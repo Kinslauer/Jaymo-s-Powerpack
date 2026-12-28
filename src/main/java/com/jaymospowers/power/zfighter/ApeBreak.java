@@ -37,18 +37,7 @@ public final class ApeBreak {
 			return;
 		}
 		AABB box = struck.getBoundingBox().inflate(0.75, 0.0, 0.75);
-		int broken = 0;
-		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY + 0.01), Mth.floor(box.minZ),
-			Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
-			BlockState state = level.getBlockState(pos);
-			if (state.isAir() || !state.is(SMASHES) || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0.0F) {
-				continue;
-			}
-			level.destroyBlock(pos, false, ape);
-			if (++broken >= MAX) {
-				return;
-			}
-		}
+		breakIn(ape, box, level);
 	}
 
 	static void smash(LivingEntity ape, ServerLevel level) {
@@ -61,6 +50,10 @@ public final class ApeBreak {
 		}
 		Vec3 ahead = move.normalize().scale(AHEAD);
 		AABB box = ape.getBoundingBox().move(ahead.x, 0.0, ahead.z).inflate(0.25, 0.0, 0.25);
+		breakIn(ape, box, level);
+	}
+
+	private static void breakIn(LivingEntity ape, AABB box, ServerLevel level) {
 		int broken = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY + 0.01), Mth.floor(box.minZ),
 			Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {

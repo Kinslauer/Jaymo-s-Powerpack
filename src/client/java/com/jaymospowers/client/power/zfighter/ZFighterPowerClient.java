@@ -407,7 +407,7 @@ public final class ZFighterPowerClient implements PowerClient {
 		ZFighterHudLayout.end(graphics);
 	}
 
-	/** The ki meter over the chips, with the number and, mid-combo, the hit count. */
+	/** The ki meter over the chips, with the number and, mid-combo, the hit count (both off with the settings' "Numbers on the ki HUD"). */
 	private static void kiBar(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, ZFighterState state, int x, int y, int width, boolean super_,
 			float time) {
 		ZFighterHudLayout.begin(graphics, ZFighterHudLayout.Piece.KI_BAR, player);
@@ -415,8 +415,11 @@ public final class ZFighterPowerClient implements PowerClient {
 		int color = super_ ? pulse(SUPER_COLOR, 0xFFF4C0, time * 0.3F) : CHIP_COLOR;
 		graphics.fill(x, y, x + width, y + 4, 0x90000000);
 		graphics.fill(x + 1, y + 1, x + 1 + Math.round((width - 2) * fill), y + 3, 0xFF000000 | color);
-		String ki = state.ki() + "/" + state.maxKi();
-		graphics.text(font, ki, x + width - font.width(ki), y - 9, 0xFF000000 | color);
+		boolean numbers = !ZFighterHudLayout.isHudHideNumbers();
+		if (numbers) {
+			String ki = state.ki() + "/" + state.maxKi();
+			graphics.text(font, ki, x + width - font.width(ki), y - 9, 0xFF000000 | color);
+		}
 		if (!state.has(ZFighterState.RAGE) && state.rage() > 0) {
 			// the fury building: a thin red line under the ki
 			graphics.fill(x + 1, y + 3, x + 1 + Math.round((width - 2) * state.rage() / 100.0F), y + 4, 0xFF000000 | RAGE_COLOR);
@@ -443,7 +446,7 @@ public final class ZFighterPowerClient implements PowerClient {
 			graphics.text(font, label, x, y - 18, 0xFFFFFFFF);
 		}
 		ZFighterHudLayout.end(graphics);
-		if (state.combo() >= 2 && state.form() == 0 && state.limit() == 0) {
+		if (numbers && state.combo() >= 2 && state.form() == 0 && state.limit() == 0) {
 			Component combo = Component.translatable("hud.jaymospowers.zfighter.combo", state.combo());
 			ZFighterHudLayout.begin(graphics, ZFighterHudLayout.Piece.COMBO, player);
 			graphics.text(font, combo, x + width / 2 - font.width(combo) / 2, y - 9, 0xFFFFE08A);

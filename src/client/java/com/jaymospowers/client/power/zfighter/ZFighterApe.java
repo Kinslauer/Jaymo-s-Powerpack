@@ -81,14 +81,7 @@ public final class ZFighterApe {
 		state.setData(HAULING, entity.isSprinting() ? Boolean.TRUE : null);
 		float grab = ApeGrab.phase(entity, partialTicks);
 		state.setData(GRAB, grab >= 0.0F ? grab : null);
-		ApeMoves.Action action = entity.getAttached(ApeMoves.ACTION);
-		if (action != null && action.kind() != ApeMoves.NONE) {
-			float elapsed = Math.max(0.0F, (entity.level().getGameTime() - action.start()) + partialTicks
-				- 0.0F);
-			state.setData(ACTION, new float[] {action.kind(), elapsed});
-		} else {
-			state.setData(ACTION, null);
-		}
+		action(entity, state, partialTicks);
 		state.setData(GOLDEN, ZFighterGoldenApe.golden((Player)entity) ? Boolean.TRUE : null);
 		state.setData(ApeSmashClient.POSE, ApeSmashClient.pose((Player)entity));
 		state.isInvisible = true;
@@ -119,6 +112,13 @@ public final class ZFighterApe {
 		return model;
 	}
 
+	/** The move under way ({@link #ACTION}), a player's or a wild one's. */
+	private static void action(LivingEntity entity, HumanoidRenderState state, float partialTicks) {
+		ApeMoves.Action action = entity.getAttached(ApeMoves.ACTION);
+		state.setData(ACTION, action == null || action.kind() == ApeMoves.NONE ? null
+			: new float[] {action.kind(), Math.max(0.0F, entity.level().getGameTime() - action.start() + partialTicks)});
+	}
+
 	/**
 	 * A villager raging as the wild Great Ape (Jaymo's Kingdoms' Warrior-born villagers, {@code VillagerApe}): the same
 	 * ape in its place, its own body, clothes and gear hidden.
@@ -140,6 +140,7 @@ public final class ZFighterApe {
 		state.setData(HAULING, entity.isSprinting() ? Boolean.TRUE : null);
 		float grab = ApeGrab.phase(entity, partialTicks);
 		state.setData(GRAB, grab >= 0.0F ? grab : null);
+		action(entity, state, partialTicks);
 		state.isInvisible = true;
 		state.isInvisibleToPlayer = true;
 		state.headEquipment = ItemStack.EMPTY;
@@ -457,6 +458,17 @@ public final class ZFighterApe {
 					this.leftArm.zRot -= flare;
 					this.body.xRot += lean;
 					this.head.xRot += -lean * 0.6F;
+				}
+				case ApeMoves.TAIL -> {
+					// crouched and braced, the tail straight out behind and the whole of him turned once round
+					float p = Mth.clamp(t / ApeMoves.TAIL_TICKS, 0.0F, 1.0F);
+					float hold = ease(Math.min(1.0F, Math.min(p, 1.0F - p) / 0.2F));
+					this.root().yRot += ease(p) * Mth.TWO_PI;
+					this.tail.xRot = Mth.lerp(hold, this.tail.xRot, 0.05F);
+					this.tail.yRot = Mth.lerp(hold, this.tail.yRot, -0.45F);
+					this.body.xRot += 0.3F * hold;
+					this.rightArm.zRot = Mth.lerp(hold, this.rightArm.zRot, 0.9F);
+					this.leftArm.zRot = Mth.lerp(hold, this.leftArm.zRot, -0.9F);
 				}
 				case ApeMoves.LEAP_AIR -> {
 					float u = ease(Math.min(1.0F, t / 6.0F));

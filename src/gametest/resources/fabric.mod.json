@@ -52,6 +52,7 @@
 			"com.jaymospowers.power.smoke.SmokeCinderwingTests",
 			"com.jaymospowers.power.zfighter.ZFighterGodTierTests",
 			"com.jaymospowers.power.zfighter.ZFighterCoreGuardTests",
+			"com.jaymospowers.power.zfighter.ZFighterLooseEndsTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",
 			"com.jaymospowers.fight.BareGuardTests",

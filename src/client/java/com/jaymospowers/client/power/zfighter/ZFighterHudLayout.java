@@ -62,19 +62,9 @@ public final class ZFighterHudLayout {
 			return ZFighterClientConfig.getHudHideNumbers();
 		}
 
-		/** Whether HUD values are always visible. */
-		public static boolean isHudAlwaysVisible() {
-			return ZFighterClientConfig.getHudAlwaysVisible();
-		}
-
 		/** The HUD menu scale multiplier. */
 		public static double getHudMenuScale() {
 			return ZFighterClientConfig.getHudMenuScale();
-		}
-
-		/** Whether to show markers over party members. */
-		public static boolean isHudPartyMarkers() {
-			return ZFighterClientConfig.getHudPartyMarkers();
 		}
 
 	private static void load() {
