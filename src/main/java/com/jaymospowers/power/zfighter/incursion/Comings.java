@@ -88,7 +88,7 @@ final class Comings {
 				return true;
 			}
 		}
-		return false;
+		return server.getPlayerList().getPlayers().stream().anyMatch(FarShore::been);
 	}
 
 	/** Whether anyone has set down there (its landing ground is there). */
