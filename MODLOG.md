@@ -20660,3 +20660,31 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - Operators: `/farshore go`, `tear`, `close`, `shut` and `open`.
 - Code: `power/zfighter/farshore/`, `farwatch/ShoreWatch`, `SpacePlaces`, `SpaceStops`, `PodSpace`, `SpaceFlight`, `FarShoreSky`.
 - Built; not played. The test server has no deep space, so the flight through and the look of it are unchecked.
+
+## 0.39.81 (2026-12-28): the Far Shore - six worlds round the red sun (#4340)
+
+- **Six worlds** to land on, on foot, on ki, in a pod or a Wayfarer (Andy's picks, `docs/Far-Shore-Plan.md`):
+  - **Halfday**: one side always noon and burning, the other always night and frozen, a strip of evening between.
+  - **Fathom**: all sea, with mats of weed for land and the ore on drowned peaks.
+  - **Twain**: two lands facing each other. Go up past the middle and you fall onto the other. Rings of pale stone lift you over; the Eye, a round hole overhead, is the way out.
+  - **Cullet**: a desert melted to glass. The ground hums for three seconds before lightning strikes there.
+  - **Longbone**: the body of something, with ribs for bridges. Every four minutes it beats, once, and sweeps its deep caves.
+  - **The Works**: halls without end, still running.
+- **Six metals**, each knapped from its world's loose rocks, for tools, weapons and armour: Duskiron (harder by day, quicker in the dark), Tidesteel (as good
+  under water as out), Twinsilver (thrown, it comes back), Stormglass (every tenth hit lets a charge go), Marrowsteel (mends itself in a fight), Gearbrass (wind it up for half a minute of speed). Your gear starts over once: any one of them works the ore of all six worlds.
+- **Eighteen beasts**, three to a world, as strong as you make them. They begin about where the Maw's leave off:
+  - Halfday: **Duskstriders** to win over with food and ride, **Sunbacks** that shut like an oven when they're hurt, **Palehounds** that hunt by sound and won't come into the light.
+  - Fathom: the **Raftback**, a turtle big enough to stand on, and going somewhere, **Lampjaws** behind a lure like a lantern, **Skimmers** (feed a big one to ride it).
+  - Twain: **Twinhorns** that only ever leap from a well, the great slow **Gapwing** that lets you ride along, **Underlings** that let go of the land overhead when you're under them.
+  - Cullet: **Shardbacks** of clear glass, clouds of **Glasswings**, and the **Chimer**, whose song brings the lightning to whoever's nearest.
+  - Longbone: **Hidewalkers** for wool, milk and meat, **Gorgeticks** asleep in the hide (tread softly), and the **Whitecells** that come if you dig.
+  - The Works: **Porters** that ignore you until you take what they carry, **Lamplegs** whose light calls the rest, and the **Dropforge**, slow until it isn't.
+- **Lastlight**, the survivors' town in Halfday's strip of evening. Three peoples got out of three dead worlds and share a wall and a well: the Orrish (theirs was struck), the Veth (theirs was broken to save somebody else's) and the Sarn (whose grandparents broke it). Sixteen of them to talk to, about their worlds, one another, the six worlds and the tear; if Oskar's winding is closing it, they'll tell you why. A stall, and a smith who sells the six metals and mends what you hold.
+- **Worlds fall there too**, on the one clock, half of them once you've been. When it's Halfday's turn, its people throw three great lights at the falling world and ask you to help them push: stand at one and it throws five times as hard.
+- **Save one and they take you in**: a house of your own out of the three they keep empty, half prices, and mending for nothing.
+- **Lose one and it's gone**, and if the lands have joined at home it comes down on Pangaea as a new piece, beasts and all, only ever where nobody has been. Lose all six and the red sun goes out.
+- **The Cradle**, in the Works: what lets the worlds go. It has a brake and nothing to hold it. A World Stay, made of all six metals round a star metal ingot, does: while it's in, no more worlds fall, here or at home. Something in there minds. Vesna will want to hear about it.
+- Operators: `/farshore land <world>`, `/farshore town`, `/farshore cradle`, and `/incursion start` takes the six worlds.
+- **The star map** has a second side for whoever has been through the tear.
+- Code: `farshore/town/`, `ShoreTown`, `ShoreCradle`, `pangaea/PangaeaLanding`, `farshore/life/` (`ShoreKind` has every beast's numbers), `farshore/ShoreWorld`, `ShoreLand`, `ShoreGenerator`, `TwainWeight`, `ShoreWeather`, `ShoreSky`, `FarShoreSky`, `tinkering/ShoreTraits`; made by `tools/gen_far_shore.py`, `gen_shore_beasts.py`, `gen_shore_town.py` and `gen_shore_cradle.py`.
+- Built; not played. The test server has only the Overworld, so the worlds' skies, landings, weather and Twain's turning over are unchecked there.

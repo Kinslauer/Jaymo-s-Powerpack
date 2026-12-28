@@ -31802,3 +31802,10 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - She points you to the nearest town, and the last lesson is greeting somebody there. You can leave at the first talk, and no lesson keeps you waiting more than four minutes.
 - Tales can now have lesson steps, and hand-built starts can be marked as guided.
 - Not tested: nobody has woken there yet. Check that the house stands level, that the keeper drills you, and that the thief shows up.
+
+## 0.26.80 (2026-12-28): The people of Lastlight, on the Far Shore (#4340)
+
+- **Three peoples live in Lastlight**, the survivors' town on Halfday (see Powers' note on the Far Shore), and they dress as such: the Orrish in undyed wool with a green sash and an apron, the Veth in long dark coats buttoned with glass, the Sarn in striped jerseys and sea boots. Everyone keeps the name and face you first met them with.
+- Code: `ShoreTownFolk` (called by Powers' `farshore/town/ShoreFolk`), clothes drawn by `tools/gen_shore_clothes.py`.
+
+Built; not played.
