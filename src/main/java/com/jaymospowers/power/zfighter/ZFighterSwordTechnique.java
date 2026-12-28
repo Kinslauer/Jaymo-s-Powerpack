@@ -5,6 +5,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.Soundscape;
 import com.jaymospowers.core.brawl.Brawl;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,18 +70,11 @@ public final class ZFighterSwordTechnique {
 	}
 
 	static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(ZFighterSwordTechnique::tick);
 	}
 
 	static void clear() {
 		FLURRIES.clear();
-		CLASH_BURST.clear();
-		CLASH_KI.clear();
-	}
-
-	/** Whether Sword Technique throws {@code player}'s string just now (its own {@code CLASH_SET}'s test). */
-	public static boolean clashes(ServerPlayer player) {
-		return com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) && !com.jaymospowers.core.Powers.silenced(player)
-			&& hasBlade(player) && ZFighterTraining.owns(player, ZFighterTraining.SWORD_TECHNIQUE);
 	}
 
 	/** Whether the player is holding a blade (sword or spear). */
@@ -159,15 +153,6 @@ public final class ZFighterSwordTechnique {
 		// Animate the arm
 		ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
 	}
-
-	// ---- in the string ----
-
-
-	/** The string's burst: its ki, its share of the technique's full burst damage, and how far round the foe it reaches (blocks). */
-	static final float STRING_BURST_KI = 6.0F, STRING_BURST_SHARE = 0.5F;
-	static final double STRING_BURST_RADIUS = 2.5;
-	/** Players whose blow under way is the fourth (the burst to come), and whose held blow has ki behind it. */
-	private static final java.util.Set<UUID> CLASH_BURST = new java.util.HashSet<>(), CLASH_KI = new java.util.HashSet<>();
 
 	private static void burst(Flurry f, ServerPlayer player) {
 		ServerLevel level = f.level;

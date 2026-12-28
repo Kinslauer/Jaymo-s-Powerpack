@@ -88,6 +88,13 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 		ZFighterComboPose.extract(entity, state, partialTicks);
 		// his guard, crossed arms, when the fighter brain raises it
 		ZFighterGuardPose.extract(entity, state);
+		// a raider the full moon took is drawn as the Great Ape, with nothing of his own over it
+		ZFighterApe.extractMob(entity, state, partialTicks);
+		if (Boolean.TRUE.equals(state.getData(ZFighterApe.KEY))) {
+			state.setData(ZFighterHair.KEY, null);
+			state.setData(ZFighterTail.KEY, 0);
+			state.setData(ZFighterMark.KEY, 0);
+		}
 	}
 
 	static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Integer> KIND =

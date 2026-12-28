@@ -352,7 +352,9 @@ public final class Guard {
 		this.raised = now;
 		this.stepped = now - GuardStance.STEP;
 		pace(true);
-		sound(this.shield ? SoundEvents.SHIELD_BLOCK.value() : bare() ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), this.shield ? 0.25F : 0.4F, this.shield ? 1.4F : 1.3F);
+		if (!GuardArt.raise(this.owner)) {
+			sound(this.shield ? SoundEvents.SHIELD_BLOCK.value() : bare() ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), this.shield ? 0.25F : 0.4F, this.shield ? 1.4F : 1.3F);
+		}
 		send(Event.NONE);
 	}
 

@@ -528,6 +528,7 @@ public final class ZFighterPower implements Power {
 		ZFighterBattle.init();
 		ZFighterCombo.init();
 		com.jaymospowers.fight.GuardArt.register(new ZFighterGuard.Art());
+		com.jaymospowers.fight.GuardArt.register(ZFighterKiWard.INSTANCE);
 		ZFighterImpact.init();
 		ZFighterStrings.init();
 		ZFighterNpcKi.init();
@@ -1079,7 +1080,7 @@ public final class ZFighterPower implements Power {
 
 	/**
 	 * Z alone does nothing on the server: flight is hold Z and scroll ({@link #fly}), sent by the client. Sneak+Z on the
-	 * ground: a Warrior-born wraps his tail away or lets it out.
+	 * ground: a Warrior-born wraps his tail away or lets it out; as the Great Ape, he whips it round him.
 	 */
 	@Override
 	public void onMode(ServerPlayer player, boolean down) {
@@ -1090,7 +1091,12 @@ public final class ZFighterPower implements Power {
 		if (down && !player.isShiftKeyDown()) {
 			ZFighterFusion.tappedZ(player);
 		}
-		if (down && player.isShiftKeyDown() && !live(player).flying && !player.onGround() && ZFighterLineage.tailOut(player) && !ZFighterLineage.ape(player)) {
+		if (down && player.isShiftKeyDown() && ZFighterLineage.ape(player)) {
+			// the Great Ape's tail, whipped right round him
+			ApeMoves.tailSweep(player, live(player));
+			return;
+		}
+		if (down && player.isShiftKeyDown() && !live(player).flying && !player.onGround() && ZFighterLineage.tailOut(player)) {
 			// in the air, tail out: the tail sweep (on the ground the same press wraps the tail)
 			com.jaymospowers.power.xenoform.TailSweep.sweep(player, kiColor(player));
 			return;

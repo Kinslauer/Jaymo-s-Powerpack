@@ -85,16 +85,6 @@ public final class ZFighterClientConfig {
 		set("zfighter_hud_hide_numbers", String.valueOf(value));
 	}
 
-	/** Whether HUD values are always visible (not just when the power is active). */
-	public static boolean getHudAlwaysVisible() {
-		return Boolean.parseBoolean(get("zfighter_hud_always_visible", "false"));
-	}
-
-	/** Sets whether HUD values are always visible. */
-	public static void setHudAlwaysVisible(boolean value) {
-		set("zfighter_hud_always_visible", String.valueOf(value));
-	}
-
 	/** The HUD menu scale multiplier. */
 	public static double getHudMenuScale() {
 		return Double.parseDouble(get("zfighter_hud_menu_scale", "1.0"));
@@ -103,27 +93,6 @@ public final class ZFighterClientConfig {
 	/** Sets the HUD menu scale multiplier. */
 	public static void setHudMenuScale(double value) {
 		set("zfighter_hud_menu_scale", String.format(java.util.Locale.ROOT, "%.2f", value));
-	}
-
-	/** Whether to show markers over party members. */
-	public static boolean getHudPartyMarkers() {
-		return Boolean.parseBoolean(get("zfighter_hud_party_markers", "true"));
-	}
-
-	/** Sets whether to show markers over party members. */
-	public static void setHudPartyMarkers(boolean value) {
-		set("zfighter_hud_party_markers", String.valueOf(value));
-	}
-
-	// ---- ki sense damage tally ----
-	/** Whether to show damage tally on ki sense. */
-	public static boolean getKiSenseDamageTally() {
-		return Boolean.parseBoolean(get("zfighter_ki_sense_damage_tally", "true"));
-	}
-
-	/** Sets whether to show damage tally on ki sense. */
-	public static void setKiSenseDamageTally(boolean value) {
-		set("zfighter_ki_sense_damage_tally", String.valueOf(value));
 	}
 
 	// ---- flight mode ----

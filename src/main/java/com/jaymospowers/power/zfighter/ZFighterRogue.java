@@ -266,6 +266,11 @@ public class ZFighterRogue extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (VillagerApe.raging(this)) {
+			// a raider the full moon took: the ape is steered by VillagerApe, not the fighter brain
+			ZFighterStrings.release(this);
+			return;
+		}
 		boolean tyrant = tyrant();
 		if (this.entityTags().contains(ZFighterCrown.YARD_TAG)) {
 			// (H6) the Hollow King, learning again in his old friend's yard: no bout, no foes, he stays
