@@ -334,6 +334,7 @@ public final class Introductions {
 		Set<UUID> next = known == null ? new HashSet<>() : new HashSet<>(known);
 		next.add(id);
 		player.setAttached(KNOWN, next);
+		LessonSteps.did(player, "talk.name");
 		return true;
 	}
 

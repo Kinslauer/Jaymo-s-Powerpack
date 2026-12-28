@@ -99,6 +99,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.bodymenu.BodyMenuClient.init();
 		// (Andy, 2026-11-20) first-time cards for the body menu, executions, the lasso, being downed and the wall sit
 		com.jaymospowers.client.hud.BodyTips.init();
+		com.jaymospowers.client.hud.LessonBox.init();
 		// (Andy, 2026-11-26) first-time cards for loading the Ship's Cannon and the Field Mortar
 		com.jaymospowers.client.hud.GunTips.init();
 		// biome name, use bar, chat mentions and Shift+T item sharing (client/bits)
@@ -640,6 +641,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 			if (down != wasDown[key.ordinal()]) {
 				wasDown[key.ordinal()] = down;
 				ClientPlayNetworking.send(new PowerPayloads.KeyInput(key.ordinal(), down));
+				if (down && key == PowerKey.ABILITY_1) {
+					com.jaymospowers.client.hud.LessonBox.step(player, com.jaymospowers.client.hud.LessonBox.Lesson.POWER, "first");
+				}
 				if (client != null && Mastery.isUsable(player, key)) {
 					// (0.15.136) a broken limb throws the aim off (LimbUse); the server throws its own
 					boolean pressed = down;

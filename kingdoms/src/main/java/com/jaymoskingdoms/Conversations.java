@@ -266,6 +266,7 @@ public final class Conversations {
 		}
 		// (Andy 2026-12-11) a talk with one of a people opens their start (RaisedPeoples)
 		RaisedPeoples.meet(player, mob);
+		LessonSteps.did(player, "talk.talk");
 		long now = mob.level().getGameTime();
 		Talk talk = TALKS.get(player.getUUID());
 		if (talk != null && talk.villager == mob && !talk.watched) {

@@ -141,6 +141,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.fight.Dodge.init();
 		com.jaymospowers.fight.Dodge.onDodge((player, way) -> com.jaymospowers.compat.KingdomsCompat.call("SorcererElements", "dodged",
 			new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, null, player));
+		com.jaymospowers.core.Lessons.init();
 		com.jaymospowers.fight.AirFight.init();
 		com.jaymospowers.boxing.BoxingKit.init();
 		com.jaymospowers.gear.shield.NetheriteShield.init();

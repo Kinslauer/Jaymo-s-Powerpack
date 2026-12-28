@@ -156,6 +156,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.stomach.Bites.register();
 		// (GT New Horizons picks) a heart for a varied diet, its food journal (its attachment is class-loaded here), the lunch box
 		com.jaymoskitchen.stomach.Variety.register();
+		LessonSteps.init();
 		com.jaymoskitchen.stomach.LunchBox.register();
 		com.jaymoskitchen.hardcore.Hardcore.register();
 		com.jaymoskitchen.hardcore.SurvivalPreset.register();
