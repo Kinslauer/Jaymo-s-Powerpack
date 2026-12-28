@@ -1591,3 +1591,15 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-28 (Andy, boxing, T3 Code): "the kick should no longer be the default boxing finisher, the kick stays on f+m2"; "make sure the f+m1 ability fires on a tap as well as a hold". Branch `claude/no-kick-finisher`.
 
 - 2026-12-28 (Andy, boxing, T3 Code): the F + right click kick works with a weapon in hand too ("yes"). It hurts as a bare foot does, no weapon damage or wear (Claude's choice, not asked). Branch `claude/no-kick-finisher`.
+
+## Naturalist animals, Andy?s picks, 2026-12-28
+Start with a complete beach town. All picks accepted except compulsory druid teaching, generic sanctuary building, elder animal teaching, ostrich town specialty, speed breeding and elephant processions.
+- Folk keep pets, birds on heads, ride local mounts, tend animals and fear dangerous ones. Player and town druids train, assign jobs, command groups, raise dangerous young, sell training and specialise locally. Never forgive any player or NPC killing an animal they raised.
+- Player, town and old druid shapes use natural gestures only with a skill enabled or wild spell casting. Crab weapons, rhino charge, tiger stalk and pounce, elephant passengers and cargo, giraffe view and reach, butterfly crops, rat harvest and carry, hippo capsize, vulture find dead, bear forage and guard, ostrich sprint and kick.
+- Permanent companions with orders, names, deeds and local recognition. Choose one large, two medium or four small.
+- About one town in three can earn and lose a fitting specialty. Giraffe races, crab legion, elephant post, tiger sanctuary, rat farms, butterfly orchards and sacred lions.
+- Coastal squads of about thirty crabs (twelve if lag tests fail), smiths, officers, marked named veterans, awards and player squads. Locals dead serious, outsiders laugh. Royal tigers and giraffe scouts.
+- Giraffe, ostrich and zebra races with NPC opponents, championships, audience, named records and druid coaching. Crab festivals and bird shows.
+- Working rats, butterfly orchards, elephant caravans, ostrich couriers and eggs, ant colonies, honey and bears, trained animal exports.
+- Overheard and direct boasts, crier results, rivalries, sore losers, travelling news. Tall tales welcome. Keep all five lines about three summers, Berrin, two raids, diamond sword and three sons.
+- Hippo crossings, vultures marking bodies, rhino hunting rites (everyone else calls it old jungle bullshit), territorial lions, towns living with tigers, depletion and rewarding releases.
