@@ -159,7 +159,9 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		// open cut and no dressing on you, a dirty rag torn from what you wear (core.wounds.TearRag)
 		TEAR_RAG = 63,
 		// the boxing style you fight in, of those you know (BoxingStyleScreen)
-		BOXING_STYLE = 64;
+		BOXING_STYLE = 64,
+		// (Andy, 2026-12-27: "knocking should be enabled with a gesture or interacting with a locked door") Kingdoms' Knocking
+		KNOCK = 65;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -169,7 +171,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload", "tear_rag", "boxing_style", "knock"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -212,7 +214,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, BOXING_STYLE, STANCES, EXEC_VIEW, HOLD_WOUND},
-		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, KNOCK, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
 		{MEDITATE, SLIP_SHACKLE, RELOAD, TEAR_RAG, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
@@ -871,6 +873,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case LAUGH -> Items.SLIME_BALL;
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
+			case KNOCK -> Items.SPRUCE_DOOR;
 			case TIE_HAIR -> Items.LEAD;
 			case HOOD -> Items.LEATHER_HELMET;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
@@ -1451,6 +1454,7 @@ public final class ActionWheelScreen extends Screen implements com.jaymospowers.
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
+			case KNOCK -> ClientPlayNetworking.send(new Emotes.Play(Emotes.KNOCK));
 			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.hairTied(player) ? Emotes.UNTIE_HAIR : Emotes.TIE_HAIR));
 			// (the mask key's own ask: the server lowers or raises whichever hood is worn)
 			case HOOD -> com.jaymospowers.client.costume.CostumeClient.toggleMask();

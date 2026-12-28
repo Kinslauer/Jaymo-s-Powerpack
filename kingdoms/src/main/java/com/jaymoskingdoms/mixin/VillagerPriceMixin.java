@@ -55,6 +55,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.StartPerks.prices((Villager)(Object)this, player);
 		com.jaymoskingdoms.Persuasion.prices((Villager)(Object)this, player);
 		com.jaymoskingdoms.Liars.prices((Villager)(Object)this, player);
+		// a shopkeeper knocked up after hours asks a bit more
+		com.jaymoskingdoms.Storefronts.latePrices((Villager)(Object)this);
 		// (Hunter's Road) and one who is afraid of a known hunter
 		com.jaymoskingdoms.HunterDread.prices((Villager)(Object)this, player);
 		// (gb-customs) a plains realm's market day

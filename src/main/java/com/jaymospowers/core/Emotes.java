@@ -80,15 +80,17 @@ public final class Emotes {
 	public static final int TIE_HAIR = 14;
 	/** The ] wheel's hair tie taken out again, while the hair is tied ({@link #hairTied}). */
 	public static final int UNTIE_HAIR = 15;
-	/** The last of the gestures (snap to untie hair). */
-	public static final int LAST = UNTIE_HAIR;
+	/** The ] wheel's knock (Andy, 2026-12-27: "knocking should be enabled with a gesture"): on the door before you, where Kingdoms' {@code Knocking} hears it. */
+	public static final int KNOCK = 16;
+	/** The last of the gestures (snap to knock). */
+	public static final int LAST = KNOCK;
 	/** Snap to tie hair, by {@code kind - SNAP}: their names (sounds {@code emote.<name>} for snap to stomp, Kingdoms' {@code Hearing#emote}). */
-	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off", "tie_hair", "untie_hair"};
+	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off", "tie_hair", "untie_hair", "knock"};
 	/** Snap to tie hair: how long each shows (ticks), and the least time between two of it (ticks). */
-	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24, 56, 40};
-	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20, 40, 40};
+	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24, 56, 40, 20};
+	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20, 40, 40, 20};
 	/** Snap to tie hair: how loud (16 blocks a unit over 1). The bow, the slights and the hair tie are only a rustle of clothes (a spit its own sound). */
-	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F, 0.35F, 0.35F};
+	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F, 0.35F, 0.35F, 0.3F};
 	/** Flourish meter for a cheer (you and each ally within {@link #CHEER_RANGE}) and a laugh at a downed foe (within {@link #LAUGH_RANGE}), at most every {@link #METER_GAP} ticks. */
 	static final int CHEER_METER = 15, LAUGH_METER = 20, METER_GAP = 200;
 	static final double CHEER_RANGE = 16.0, LAUGH_RANGE = 10.0;
@@ -256,7 +258,7 @@ public final class Emotes {
 			}
 			return;
 		}
-		if (kind < WAVE || kind > STOMP && kind != TIE_HAIR && kind != UNTIE_HAIR || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+		if (kind < WAVE || kind > STOMP && kind != TIE_HAIR && kind != UNTIE_HAIR && kind != KNOCK || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 			return;
 		}
 		switch (kind) {
@@ -313,10 +315,10 @@ public final class Emotes {
 		if (!pose(player, kind, now)) {
 			return;
 		}
-		if (kind == BOW || kind == TIE_HAIR || kind == UNTIE_HAIR) {
+		if (kind == BOW || kind == TIE_HAIR || kind == UNTIE_HAIR || kind == KNOCK) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
 				SoundSource.PLAYERS, VOLUMES[i], kind == BOW ? 0.9F : kind == TIE_HAIR ? 1.3F : 1.1F);
-			if (kind != BOW) {
+			if (kind == TIE_HAIR || kind == UNTIE_HAIR) {
 				HAIR_AT.put(player.getUUID(), new long[] {kind, now + (kind == TIE_HAIR ? TIED_AT : UNTIED_AT), now << 4 | i});
 			}
 		} else {
