@@ -216,6 +216,11 @@ public final class FarmFamily {
 			return true;
 		}
 		s.running = false;
+		if (Frights.unsafeForWork(mob)) {
+			// (a fight near, with no monster to run from: work waits, and their fright moves them)
+			drop(w, s);
+			return false;
+		}
 		if (FarmhandWake.greeting(mob)) {
 			// (come over to greet the farmhand just woken: FarmhandWake walks them)
 			drop(w, s);

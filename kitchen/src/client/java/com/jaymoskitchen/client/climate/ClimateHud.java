@@ -172,12 +172,28 @@ public final class ClimateHud {
 		return player != null && !player.isCreative() && !player.isSpectator();
 	}
 
+	private static final boolean AUTO_HUD = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("autohud");
+
+	private static float foodAlpha(float partial) {
+		var food = mod.crend.autohud.hud.element.HudElements.FOOD_BAR;
+		if (food == null || !food.isActive()) {
+			return 1.0F;
+		}
+		return food.isVisible() ? (float) food.getAlpha(partial) : 0.0F;
+	}
+
 	private static void thirst(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!shown(minecraft)) {
 			return;
 		}
 		LocalPlayer player = minecraft.player;
+		// (low on water it stays up, as Auto HUD keeps a low food bar up)
+		float alpha = AUTO_HUD && Thirst.water(player) > Thirst.NO_SPRINT ? foodAlpha(delta.getGameTimeDeltaPartialTick(false)) : 1.0F;
+		if (alpha <= 0.0F) {
+			return;
+		}
+		int tint = ARGB.multiplyAlpha(0xFFFFFFFF, alpha);
 		int right = graphics.guiWidth() / 2 + 91;
 		int y = graphics.guiHeight() - 49;
 		if (player.getVehicle() instanceof LivingEntity mount) {
@@ -196,11 +212,11 @@ public final class ClimateHud {
 				// parched: the row trembles, as an empty hunger bar does
 				at += (player.tickCount * 3 + i * 7) % 3 - 1;
 			}
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, at, 9, 9);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, at, 9, 9, tint);
 			if (i * 2 + 1 < water) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_FULL : FULL, x, at, 9, 9);
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_FULL : FULL, x, at, 9, 9, tint);
 			} else if (i * 2 + 1 == water) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_HALF : HALF, x, at, 9, 9);
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_HALF : HALF, x, at, 9, 9, tint);
 			}
 		}
 	}

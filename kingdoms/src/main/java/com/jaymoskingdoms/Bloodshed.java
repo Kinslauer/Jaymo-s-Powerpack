@@ -196,9 +196,13 @@ public final class Bloodshed {
 	/** {@code victim} was struck (or killed) by {@code by}: whoever saw it reacts. */
 	private static void witnessed(ServerLevel level, LivingEntity victim, Mob by, boolean killed) {
 		boolean cried = false;
+		if (victim instanceof Villager struck) {
+			Frights.pauseWork(struck, level.getGameTime());
+		}
 		Villager witness = null;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, victim.getBoundingBox().inflate(WITNESS),
 			v -> v != victim && v.isAlive() && !Downed.isDowned(v) && v.hasLineOfSight(victim))) {
+			Frights.pauseWork(v, level.getGameTime());
 			if (witness == null && !v.isSleeping()) {
 				witness = v;
 			}

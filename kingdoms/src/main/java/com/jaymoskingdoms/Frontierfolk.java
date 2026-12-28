@@ -390,7 +390,8 @@ final class Frontierfolk {
 					v -> v.isAlive() && !v.isSleeping() && isMerchantVillager(v) && !Storefronts.late(v) && !Trespass.belongs(player, v)
 						&& !level.canSeeSky(v.blockPosition().above()))
 				.stream().min(Comparator.comparingDouble(v -> v.distanceToSqr(player))).orElse(null);
-			if (keeper == null) {
+			if (keeper == null || Frights.unsafeForWork(keeper) || PowersCompat.inCombat(player)) {
+				CLOSING_WARNS.remove(player.getUUID());
 				continue;
 			}
 			ClosingWarn warn = CLOSING_WARNS.get(player.getUUID());

@@ -244,10 +244,19 @@ public final class BossIntros {
 				continue;
 			}
 			LivingEntity met = unmet(player);
-			if (met != null) {
+			if (met != null && !fightingAnother(player, met)) {
 				offer(player, met, key(met));
 			}
 		}
+	}
+
+	/**
+	 * Whether {@code player} has traded blows lately with anything but {@code boss}. The boss coming for them doesn't count:
+	 * a hostile one is after them from the moment they meet, and that meeting is what the film is for.
+	 */
+	private static boolean fightingAnother(ServerPlayer player, LivingEntity boss) {
+		return PlaceIntros.lately(player, player.getLastHurtMobTimestamp()) && player.getLastHurtMob() != boss
+			|| PlaceIntros.lately(player, player.getLastHurtByMobTimestamp()) && player.getLastHurtByMob() != boss;
 	}
 
 	/** The nearest great creature in plain sight of {@code player} whose entrance they haven't seen. */
