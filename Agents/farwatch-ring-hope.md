@@ -1,16 +1,15 @@
 ---
 status: in-progress
-task: Azure Hope, the first of the nine Farwatch rings (plan step 1)
-branch: claude/farwatch-ring-hope
+task: Azure Hope, the first of the nine sigil wreaths, with its suit (plan step 1)
+branch: claude/azure-hope-wreath
 mods: powers, kingdoms
 started: 2026-12-28
 owns:
-  - docs/Farwatch-Rings-Plan.md
-  - src/main/java/com/jaymospowers/rings/
+  - docs/Farwatch-Wreaths-Plan.md
+  - src/main/java/com/jaymospowers/wreaths/
 ---
 # Azure Hope
 
-Found in a fallen star, worn in the ring slot, bonded, four powers on the skill bar (through `Takedowns.moves`), a passive, charge kept on
-the ring, and the world's count of the nine. Touches `FallenStarBlock`, `Takedowns`, `Baubles`, Kingdoms' `SpellParts`, and the bar's data.
-
-Changed 2026-12-28: Andy wants sigil wreaths, not rings (see Decisions.md). The ring version is committed on the branch, not pushed. Waiting for his word on the suit-up mock-ups before it is reworked.
+A sigil wreath, found in a fallen star, worn in the amulet slot, bonded: it hangs over the chest, puts four powers and its suit on the skill bar
+(through `Takedowns.moves`), and keeps its own charge. All nine suits are drawn and animated, none with headgear; only Azure Hope can be found.
+Touches `FallenStarBlock`, `Takedowns`, `Baubles`, `PoseTakeover`, Kingdoms' `SpellParts`, and the bar's data.
