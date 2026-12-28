@@ -31809,3 +31809,9 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Code: `ShoreTownFolk` (called by Powers' `farshore/town/ShoreFolk`), clothes drawn by `tools/gen_shore_clothes.py`.
 
 Built; not played.
+
+## 0.26.81 (2026-12-28): the survivors keep to their own tongues (#4342)
+
+- The people of the Far Shore no longer make villagers' small talk in plain words: all they say is in their own tongue (Jaymo's Powers), and their
+  window has only what belongs to them. They're "Of the Far Shore" now that some live outside Lastlight.
+- `ZFighterFolk`. Built; not played.
