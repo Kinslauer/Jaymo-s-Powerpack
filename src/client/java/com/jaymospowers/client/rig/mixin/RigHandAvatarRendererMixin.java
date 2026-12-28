@@ -24,5 +24,7 @@ abstract class RigHandAvatarRendererMixin {
 	private void jaymospowers$rigHand(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, Identifier skinTexture, ModelPart arm,
 		boolean hasSleeve, CallbackInfo ci) {
 		RigSuit.renderHand(poseStack, collector, lightCoords, arm, ((AvatarRenderer<?>)(Object)this).getModel());
+		// and the arm of a sigil wreath's suit
+		com.jaymospowers.client.wreaths.WreathLayer.renderHand(poseStack, collector, arm, ((AvatarRenderer<?>)(Object)this).getModel());
 	}
 }

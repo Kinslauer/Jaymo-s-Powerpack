@@ -90,6 +90,7 @@
 			"com.jaymospowers.power.zfighter.SpaceRoomTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
+			"com.jaymospowers.wreaths.HopeWreathTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",

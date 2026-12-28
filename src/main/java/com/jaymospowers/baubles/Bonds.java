@@ -96,6 +96,7 @@ public final class Bonds {
 				} else if (SLEPT.remove(player.getUUID()) && com.jaymospowers.core.NightRest.clears(player)) {
 					// (on Kingdoms' floor: every second night by a fire)
 					rest(player);
+					com.jaymospowers.wreaths.SigilWreaths.slept(player);
 				}
 			}
 		});

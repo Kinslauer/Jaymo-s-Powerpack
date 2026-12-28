@@ -92,6 +92,10 @@ public final class FallenStarBlock extends Block {
 			level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.5F);
 			return;
 		}
+		// one of the Farwatch's sigil wreaths, if it's nowhere in the world
+		if (com.jaymospowers.wreaths.SigilWreaths.fromStar(level, pos, random)) {
+			return;
+		}
 		if (random.nextFloat() < SYMBIOTE_CHANCE && WebPower.GOO != null) {
 			level.setBlock(pos.below(), Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
 			level.setBlock(pos, WebPower.GOO.defaultBlockState(), Block.UPDATE_ALL);
