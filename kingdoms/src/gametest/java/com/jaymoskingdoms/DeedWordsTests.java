@@ -30,4 +30,21 @@ public class DeedWordsTests {
 		check(helper, StoryScenes.exists("moment_raider"), "the raider's scene is read");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void everyCrossroadHasItsSceneAndBothWaysBack(final GameTestHelper helper) {
+		for (final Crossroads.Road r : Crossroads.Road.values()) {
+			for (final String way : new String[] {"", "_back_kind", "_back_cruel"}) {
+				check(helper, StoryScenes.exists("cross_" + r.key() + way), "cross_" + r.key() + way + " is read");
+			}
+			check(helper, DeedWords.told(Crossroads.KIND, DeedWords.LIGHT, "") && DeedWords.told(r.cruel, DeedWords.MALICE, ""), r.key() + " gets its word either way");
+		}
+		final var body = new net.minecraft.nbt.CompoundTag();
+		body.putString("id", "minecraft:villager");
+		final var due = new Crossroads.Due("debt", true, 5L, body);
+		final var past = new Crossroads.Past(java.util.List.of("debt"), java.util.List.of(due));
+		final var kept = Crossroads.Past.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, past).getOrThrow();
+		check(helper, past.equals(Crossroads.Past.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, kept).getOrThrow()), "who's to come back is kept as it was");
+		helper.succeed();
+	}
 }

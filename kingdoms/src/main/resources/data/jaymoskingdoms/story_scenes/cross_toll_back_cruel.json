@@ -1,0 +1,32 @@
+{
+  "speaker": "story.jaymoskingdoms.cross_toll_back_cruel.speaker",
+  "color": "90A878",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.cross_toll_back_cruel.open",
+      "next": "more"
+    },
+    "more": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.cross_toll_back_cruel.more",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.cross_toll_back_cruel.r.0",
+          "to": "last"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_toll_back_cruel.r.1",
+          "to": "last"
+        }
+      ]
+    },
+    "last": {
+      "shot": "face",
+      "outcome": "cross.toll.back",
+      "say": "story.jaymoskingdoms.cross_toll_back_cruel.last",
+      "end": true
+    }
+  }
+}

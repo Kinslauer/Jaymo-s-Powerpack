@@ -1,0 +1,73 @@
+{
+  "speaker": "story.jaymoskingdoms.cross_ring.speaker",
+  "color": "909090",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.cross_ring.open",
+      "next": "plea"
+    },
+    "plea": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.cross_ring.plea",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.ask",
+          "to": "asked"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.kind",
+          "to": "kind",
+          "weighs": "kind"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.walk",
+          "to": "walk"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.cruel",
+          "to": "cruel",
+          "weighs": "cruel"
+        }
+      ]
+    },
+    "asked": {
+      "shot": "face",
+      "say": "story.jaymoskingdoms.cross_ring.asked",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.kind",
+          "to": "kind",
+          "weighs": "kind"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.walk",
+          "to": "walk"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_ring.r.cruel",
+          "to": "cruel",
+          "weighs": "cruel"
+        }
+      ]
+    },
+    "kind": {
+      "shot": "shoulder",
+      "outcome": "cross.ring.kind",
+      "say": "story.jaymoskingdoms.cross_ring.kindly",
+      "end": true
+    },
+    "walk": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.cross_ring.walked",
+      "end": true
+    },
+    "cruel": {
+      "shot": "face",
+      "outcome": "cross.ring.cruel",
+      "say": "story.jaymoskingdoms.cross_ring.cruelly",
+      "end": true
+    }
+  }
+}

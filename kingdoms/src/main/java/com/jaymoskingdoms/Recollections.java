@@ -333,6 +333,7 @@ public final class Recollections {
 	 * grudge) stay with the old life.
 	 */
 	static void bornAnew(ServerPlayer player) {
+		Crossroads.bornAnew(player);
 		ServerLevel over = player.level().getServer().overworld();
 		Map<UUID, Integer> lives = new HashMap<>(over.getAttachedOrElse(LIVES, Map.of()));
 		lives.merge(player.getUUID(), 1, Integer::sum);
