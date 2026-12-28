@@ -1,12 +1,9 @@
 ---
-updated: 2026-12-28 20:42
+updated: 2026-12-28 15:57
 ---
 # Open PRs
 
-1 open, as of 2026-12-28 20:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+0 open, as of 2026-12-28 15:57. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4353](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4353) Azure Hope, the first sigil wreath, and the energy suits of all nine
-- **Branch:** `claude/azure-hope-wreath` · **Updated:** 2026-12-28 (today)
-- **Checks:** ⏳ 7 of 7 running
-- **Agent:** no agent note
+Nothing open.
