@@ -587,7 +587,7 @@ public final class Bouts {
 	/** Whether {@code player} comes in {@code discipline}'s gear. */
 	static boolean fits(ServerPlayer player, Discipline discipline) {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
-		String kind = com.jaymoskingdoms.PowersCompat.heldKind(player);
+		String kind = com.jaymoskingdoms.PowersCompat.weaponKind(main);
 		com.jaymoskingdoms.Arsenal.Arm arm = com.jaymoskingdoms.Arsenal.armOf(main);
 		return switch (discipline) {
 			case LONGSWORD -> off.isEmpty() && (arm == com.jaymoskingdoms.Arsenal.Arm.LONGSWORD || arm == com.jaymoskingdoms.Arsenal.Arm.CLAYMORE

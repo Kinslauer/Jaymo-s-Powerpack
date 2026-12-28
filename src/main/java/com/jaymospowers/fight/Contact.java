@@ -44,6 +44,11 @@ public record Contact(int first, int second, Vec3 at, int sparks) implements Cus
 		}
 	}
 
+	/** Two blades grinding at {@code at}: a few sparks, and no pose held for them. */
+	static void grind(ServerLevel level, Vec3 at) {
+		new Contact(-1, -1, at, 3).send(level);
+	}
+
 	private static boolean fist(LivingEntity body) {
 		Swing swing = Swing.of(body);
 		return swing != null && swing.style == Style.FIST;

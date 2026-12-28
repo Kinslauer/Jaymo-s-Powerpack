@@ -562,7 +562,7 @@ public final class ValorFolk {
 			fighting(teacher);
 			if (now % 20L == 0L) {
 				// (Andy's Kingdom Come pick t1) a Valor teacher coaches you through the spar (Powers' Coaching)
-				PowersCompat.watchBlows(player, teacher, 40);
+				DrillBridge.coach(player, teacher, 40);
 			}
 			Valor.Data data = Valor.of(teacher);
 			float harm = SPAR_HARM + SPAR_HARM_PER_RANK * (data == null ? 0 : data.rank());

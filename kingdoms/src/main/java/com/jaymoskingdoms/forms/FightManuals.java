@@ -4,7 +4,6 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Post;
-import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.money.Money;
 import java.util.List;
@@ -43,7 +42,7 @@ import com.mojang.serialization.Codec;
  * Fight manuals and reading (Andy's Kingdom Come pick w1, as written: "manuals found as loot or sold by scribes teach a combo
  * or forms practice once read; reading itself learnt from a scribe").
  * <ul>
- * <li>Two manuals: the <b>fencing manual</b> teaches one named combo you don't know yet (Jaymo's Powers' {@code Combos}),
+ * <li>Two manuals: the <b>fencing manual</b> teaches a starter form you don't know yet, and practice once you know them all,
  * the <b>book of forms</b> gives a weapon form's practice (a starter form if you know none, else the one you know least, as
  * a veteran's drill does). Read by holding use for {@link #READ_TICKS}; the book is used up once it has taught you
  * something, and kept if there was nothing left in it for you.</li>
@@ -166,12 +165,12 @@ public final class FightManuals {
 	/** {@code player} has read a manual of {@code kind}: what it teaches them, told in their Tidings. False if it taught nothing. */
 	static boolean read(ServerLevel level, ServerPlayer player, Kind kind) {
 		if (kind == Kind.FENCING) {
-			String combo = PowersCompat.teachCombo(player);
-			if (combo == null) {
-				return false;
+			for (String id : Forms.STARTER_FORMS) {
+				if (!Forms.knows(player, id) && Forms.teach(player, id)) {
+					Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.manual.fencing", GuardDrills.formName(id)));
+					return true;
+				}
 			}
-			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.manual.combo", Component.translatable(combo)));
-			return true;
 		}
 		List<String> known = Forms.known(player);
 		if (known.isEmpty()) {

@@ -811,9 +811,11 @@ public final class GuardTests {
 	public void zombieSwordContacts(GameTestHelper helper) {
 		floor(helper);
 		ServerPlayer viewer = watch(helper);
+		BladeBind.test = false;
 		try {
 			contactBouts(helper);
 		} finally {
+			BladeBind.test = null;
 			unwatch(helper, viewer);
 		}
 		helper.succeed();

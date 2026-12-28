@@ -612,6 +612,237 @@ public final class PeopleFightTests {
 		});
 	}
 
+	/** Every coach's line, companion's shout and blade bind has somebody to say or push it: Powers' lists hold Kingdoms' side. */
+	@GameTest
+	public void coachesAndBladeBindersAreHeardByPowers(GameTestHelper helper) throws ReflectiveOperationException {
+		if (powersLoaded()) {
+			for (String list : List.of("Coaching.SPEAKERS", "Coaching.EVENTS", "BladeBind.SKILL", "BladeBind.TIPS")) {
+				int dot = list.indexOf('.');
+				check(helper, !((List<?>) Class.forName("com.jaymospowers.fight." + list.substring(0, dot)).getField(list.substring(dot + 1)).get(null)).isEmpty(), "%s is empty", list);
+			}
+			var lang = net.minecraft.locale.Language.getInstance();
+			for (var step : com.jaymoskingdoms.forms.LessonLadder.Step.values()) {
+				check(helper, lang.has("lesson.jaymoskingdoms.step." + step.key()), "no words for the step %s", step);
+				for (int i = 0; i < 3; i++) {
+					check(helper, lang.has("training.jaymoskingdoms.ladder." + step.key() + "." + i), "nothing said for the step %s", step);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * With the switch for armed people off, whoever trains you still does it on Powers' strokes: they just guard and your blows
+	 * ring, they repeat one blow you can parry and answer it when asked to, and the lessons count what you did, step by step.
+	 */
+	// (an hour of its own: the bouts beside it would turn the people's switch on)
+	@GameTest(environment = "jaymoskingdoms-test:people_training", maxTicks = 900)
+	public void aPartnerTrainsOnTheNewFight(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		Leftovers.realmsAround(helper);
+		pen(helper, 8);
+		new Training(helper).run();
+	}
+
+	private static final class Training {
+		final GameTestHelper helper;
+		final ServerLevel level;
+		final ServerPlayer player;
+		final Villager partner;
+		final List<String> seen = new java.util.ArrayList<>();
+		final java.util.function.BiConsumer<ServerPlayer, Map.Entry<LivingEntity, String>> heard;
+		int stage, ticks, xp;
+		boolean over;
+
+		Training(GameTestHelper helper) {
+			this.helper = helper;
+			this.level = helper.getLevel();
+			this.player = realPlayer(helper, new Vec3(4.5, 1, 4.6));
+			this.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			this.partner = guard(helper, 4.5, 2.6, 0, new ItemStack(Items.IRON_SWORD));
+			this.partner.addTag(ValorFolk.ROLLED);
+			this.partner.setPersistenceRequired();
+			this.heard = (who, e) -> {
+				if (who == this.player) {
+					this.seen.add(e.getValue());
+				}
+			};
+			DrillBridge.onLesson(this.heard);
+		}
+
+		void run() {
+			this.helper.onEachTick(() -> {
+				if (this.over) {
+					return;
+				}
+				try {
+					tick();
+				} catch (Throwable e) {
+					clear();
+					throw e instanceof RuntimeException failed ? failed : new IllegalStateException(e);
+				}
+			});
+		}
+
+		private void clear() {
+			this.over = true;
+			TrainingPartners.taught(this.level, this.player, this.partner);
+			try {
+				((List<?>) Class.forName("com.jaymospowers.fight.Coaching").getField("EVENTS").get(null)).remove(this.heard);
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+			this.partner.discard();
+			removePlayer(this.helper, this.player);
+		}
+
+		private void next() {
+			this.stage++;
+			this.ticks = 0;
+			this.seen.clear();
+		}
+
+		private void press() throws ReflectiveOperationException {
+			Method press = Class.forName("com.jaymospowers.fight.Swing").getDeclaredMethod("press", ServerPlayer.class, int.class);
+			press.setAccessible(true);
+			press.invoke(null, this.player, 0);
+		}
+
+		/** What the partner's drilled to do: {@code Drill}'s answer to one of its questions. */
+		private boolean drill(String question) throws ReflectiveOperationException {
+			Method m = Class.forName("com.jaymospowers.fight.Drill").getDeclaredMethod(question, LivingEntity.class);
+			m.setAccessible(true);
+			return (boolean) m.invoke(null, this.partner);
+		}
+
+		private void hail(Hails.Act act) {
+			check(this.helper, TrainingPartners.hailed(this.level, this.player, this.partner, act), "they answer %s", act);
+		}
+
+		private void face() {
+			Vec3 at = this.helper.absoluteVec(new Vec3(4.5, 1, 4.6)), to = this.partner.position().subtract(at);
+			float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+			this.player.snapTo(at.x, at.y, at.z, yaw, 0);
+			this.player.setYHeadRot(yaw);
+			this.player.yBodyRot = yaw;
+			this.player.setDeltaMovement(Vec3.ZERO);
+			this.player.setOnGround(true);
+			this.player.setHealth(this.player.getMaxHealth());
+			Retaliation.letGo(this.player, this.level, this.partner);
+			this.player.doTick();
+			setQuietly();
+		}
+
+		private void setQuietly() {
+			try {
+				setCombatMode(this.player, true);
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		}
+
+		private void tick() throws ReflectiveOperationException {
+			this.ticks++;
+			face();
+			check(this.helper, !peopleEnabled(), "armed people are off");
+			check(this.helper, this.ticks < 260, "stage %s took too long: %s, partner %s blocks off, guard up %s, still training %s with %s, player swinging %s, striking %s", this.stage, this.seen,
+				this.partner.distanceTo(this.player), guardUp(this.partner), TrainingPartners.active(this.partner, this.player), this.partner.getMainHandItem(), swingBusy(this.player),
+				swingBusy(this.partner));
+			switch (this.stage) {
+				case 0 -> {
+					// (one with something else on their mind says so: asked again a moment later)
+					if (this.ticks >= SETTLED && this.ticks % 10 == 0) {
+						hail(Hails.Act.TRAIN_BLOCK);
+						if (TrainingPartners.active(this.partner, this.player)) {
+							check(this.helper, drill("gives") && BetterCombatBridge.nearby(this.partner), "one who just blocks does it on Powers' guard: told %s, holding %s", drill("gives"),
+								this.partner.getMainHandItem());
+							next();
+						}
+					}
+				}
+				case 1 -> {
+					// (your blow rings on their guard and carries on: it counts, and nobody's hurt)
+					check(this.helper, !swingBusy(this.partner), "they throw nothing");
+					if (this.ticks > 20 && guardUp(this.partner) && !swingBusy(this.player)) {
+						press();
+					}
+					if (this.seen.contains("steer.0")) {
+						check(this.helper, this.partner.getHealth() >= this.partner.getMaxHealth() - 0.01F, "a blow on their guard hurts nobody: %s of %s", this.partner.getHealth(),
+							this.partner.getMaxHealth());
+						hail(Hails.Act.TRAIN_REPEAT);
+						check(this.helper, (TrainingPartners.offered(this.player, this.partner) & Hails.Act.TRAIN_RIPOSTE.hiBit()) != 0L, "and can be asked to riposte");
+						hail(Hails.Act.TRAIN_RIPOSTE);
+						next();
+					}
+				}
+				case 2 -> {
+					// (a parry of the blow, as it comes: then theirs of it back)
+					Object swing = swingOf(this.partner);
+					boolean coming = swingBusy(this.partner) && !swingRecoil(swing);
+					if (coming && !this.seen.contains("met.parry")) {
+						guardHold(this.player, true);
+						Object guard = guardOf(this.player);
+						if (guard != null) {
+							Method take = guard.getClass().getDeclaredMethod("take", swing.getClass(), Vec3.class);
+							take.setAccessible(true);
+							take.invoke(guard, swing, this.player.getEyePosition());
+						}
+					} else if (this.seen.contains("met.parry")) {
+						guardHold(this.player, false);
+						if (coming) {
+							Field depth = swing.getClass().getDeclaredField("riposteDepth");
+							depth.setAccessible(true);
+							check(this.helper, depth.getInt(swing) == 1, "the answer to a parry is a riposte: %s deep", depth.getInt(swing));
+							hail(Hails.Act.TRAIN_STOP);
+							check(this.helper, !drill("on") && !BetterCombatBridge.nearby(this.partner), "and they're as they were once it's over");
+							next();
+						}
+					}
+				}
+				case 3 -> {
+					if (this.ticks < TrainingPartners.GRACE + 5) {
+						return;
+					}
+					// (the lessons: a veteran's, which this one isn't yet)
+					hail(Hails.Act.TRAIN_BLOCK);
+					Field sessions = TrainingPartners.class.getDeclaredField("SESSIONS");
+					sessions.setAccessible(true);
+					Object session = ((Map<?, ?>) sessions.get(null)).get(this.player.getUUID());
+					Class<?> modes = Class.forName("com.jaymoskingdoms.TrainingPartners$Mode");
+					Method into = TrainingPartners.class.getDeclaredMethod("into", ServerLevel.class, ServerPlayer.class, session.getClass(), modes);
+					into.setAccessible(true);
+					into.invoke(null, this.level, this.player, session, Enum.valueOf(modes.asSubclass(Enum.class), "LADDER"));
+					check(this.helper, com.jaymoskingdoms.forms.LessonLadder.place(this.player, this.partner)[0] == 0 && drill("gives"), "the first step");
+					var progress = this.player.getAttached(Skills.PROGRESS);
+					this.xp = progress == null ? 0 : progress.xp().values().stream().mapToInt(Integer::intValue).sum();
+					next();
+				}
+				default -> {
+					if (guardUp(this.partner) && !swingBusy(this.player)) {
+						press();
+					}
+					int[] at = com.jaymoskingdoms.forms.LessonLadder.place(this.player, this.partner);
+					if (at[0] > 0) {
+						check(this.helper, at[0] == 1 && this.seen.stream().filter("steer.0"::equals).count() == 3, "three straight blows and the next step: %s, %s", at[0], this.seen);
+						int now = this.player.getAttached(Skills.PROGRESS).xp().values().stream().mapToInt(Integer::intValue).sum();
+						check(this.helper, now >= this.xp + 10, "a step done is worth something: %s, was %s", now, this.xp);
+						clear();
+						this.helper.succeed();
+					}
+				}
+			}
+		}
+
+		private static @Nullable Object guardOf(LivingEntity body) throws ReflectiveOperationException {
+			Method up = Class.forName("com.jaymospowers.fight.Guard").getDeclaredMethod("up", LivingEntity.class);
+			up.setAccessible(true);
+			return up.invoke(null, body);
+		}
+	}
+
 	private static final class Bout {
 		static final List<String> KINDS = List.of("duel", "parries", "spar", "lesson");
 		static final int GIVE_UP = 340, WANTED = 3, DRILL_GIVE_UP = 800;

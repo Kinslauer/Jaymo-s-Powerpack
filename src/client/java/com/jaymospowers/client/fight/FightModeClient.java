@@ -50,6 +50,7 @@ public final class FightModeClient {
 			}
 			return InteractionResult.PASS;
 		});
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(FightMode.Ready.TYPE, (payload, context) -> engage());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			engaged = false;
 			on = false;

@@ -591,7 +591,7 @@ public final class GuardDrills {
 			}
 			if (now % COACH_EVERY == 0L && run.leadTo == null) {
 				// (Andy's Kingdom Come pick t1) the veteran coaches you through it (Powers' Coaching)
-				com.jaymoskingdoms.PowersCompat.watchBlows(player, guard, COACH_EVERY * 2);
+				com.jaymoskingdoms.DrillBridge.coach(player, guard, COACH_EVERY * 2);
 			}
 			switch (run.kind) {
 				case GATE -> tickGate(level, player, guard, run);

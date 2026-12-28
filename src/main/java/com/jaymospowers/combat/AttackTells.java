@@ -21,6 +21,7 @@ public final class AttackTells {
 			MagicFx.stroke(level, at.subtract(axis), at.add(axis), null, 0.055F, 0xB57BFF, Math.max(1, windup));
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 0.9F, 1.45F);
+		com.jaymospowers.fight.Coaching.sign(level, at, true);
 	}
 
 	/** A heavy blow winding up: the same star in red over a low drum. */
@@ -39,5 +40,6 @@ public final class AttackTells {
 			return;
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, 0.9F, 0.6F);
+		com.jaymospowers.fight.Coaching.sign(level, at, false);
 	}
 }

@@ -29,7 +29,9 @@ import org.jspecify.annotations.Nullable;
 final class Fencer {
 	static final int GREEN = 0, TRAINED = 1, MASTER = 3;
 	/** By step: the chance to snap a parry and to feint (Kingdoms' FightSkill's own), and to read a line. */
-	static final float[] PARRY = {0.05F, 0.12F, 0.25F, 0.35F}, FEINT = {0.0F, 0.10F, 0.30F, 0.40F}, READ = {0.0F, 0.35F, 0.65F, 0.9F};
+	static final float[] PARRY = {0.05F, 0.12F, 0.25F, 0.35F}, FEINT = {0.0F, 0.10F, 0.30F, 0.40F}, READ = {0.0F, 0.35F, 0.65F, 0.9F},
+		/** The same for a parry of the answer to its own parried blow (Andy's riposte chains pick n1): that's how an exchange goes on. */
+		RIPOSTE_PARRY = {0.0F, 0.25F, 0.55F, 0.75F};
 	/** By step: ticks from the start of a blow till its reader moves their guard. */
 	static final int[] REACT = {8, 6, 4, 3};
 	/** A feint is drawn back this many ticks before its blade would be live, and leaves this long before the next. */
@@ -113,7 +115,7 @@ final class Fencer {
 
 	/** Whether {@code mob} throws its next stroke without the usual rest: from trained up, for the opening a parry gave it. */
 	static boolean answers(Mob mob) {
-		return on(mob) && Guard.opening(mob) && mind(mob).step >= TRAINED;
+		return on(mob) && !Drill.passive(mob) && Guard.opening(mob) && mind(mob).step >= TRAINED;
 	}
 
 	// ---------------------------------------------------------------- the guard
@@ -122,6 +124,10 @@ final class Fencer {
 	static GuardStance guard(Mob mob, LivingEntity foe) {
 		if (!on(mob)) {
 			return GuardStance.MIDDLE;
+		}
+		GuardStance told = Drill.held(mob);
+		if (told != null) {
+			return told;
 		}
 		Mind mind = mind(mob);
 		Swing swing = Swing.of(foe);
@@ -136,7 +142,7 @@ final class Fencer {
 			mind.began = began;
 			mind.seen = mob.tickCount;
 			mind.read = chance(mob, READ[mind.step]);
-			mind.snap = chance(mob, PARRY[mind.step]);
+			mind.snap = chance(mob, (stroke && swing.riposteDepth > 0 && mob.getUUID().equals(swing.answerTo) ? RIPOSTE_PARRY : PARRY)[mind.step]);
 			mind.answer = GuardStance.MIDDLE;
 			mind.lands = Float.MAX_VALUE;
 			if (mind.snap) {
@@ -208,6 +214,11 @@ final class Fencer {
 		}
 		Mind mind = mind(mob);
 		LivingEntity foe = ArmedHumanoids.foe(mob);
+		if (Drill.scripted(mob)) {
+			mind.feint = -1;
+			Move told = foe == null ? null : Drill.stroke(mob, foe);
+			return told != null ? told : plain(mob, style);
+		}
 		boolean feint = foe instanceof Player && mob.tickCount >= mind.nextFeint && School.drag(style, school == null ? null : school.strings.getFirst().getFirst()) < 0.8F
 			&& !mob.entityTags().contains(Unparryable.TAG) && !mob.entityTags().contains(Unparryable.VIOLET) && chance(mob, FEINT[mind.step]);
 		mind.feint = feint ? mob.tickCount : -1;
@@ -216,6 +227,52 @@ final class Fencer {
 			mind.feint = -1;
 		}
 		return move;
+	}
+
+	/** The strokes {@code mob} could open with. */
+	private static List<Move> openers(Mob mob, Style style) {
+		School school = School.of(mob);
+		return school == null ? List.of(style.moves) : school.strings.stream().map(List::getFirst).toList();
+	}
+
+	/** One of {@code mob}'s strokes that isn't a heavy one, if its weapon has any. */
+	private static Move plain(Mob mob, Style style) {
+		List<Move> all = openers(mob, style), light = all.stream().filter(move -> !School.heavy(move)).toList();
+		List<Move> from = light.isEmpty() ? all : light;
+		return from.get(mob.getRandom().nextInt(from.size()));
+	}
+
+	/** The stroke of {@code mob}'s that {@code foe}'s guard in {@code stance} meets and the other two lines' guards miss, as far as any does; null if none meets it. */
+	static @Nullable Move along(Mob mob, LivingEntity foe, GuardStance stance) {
+		Style style = Style.of(mob.getMainHandItem());
+		if (style == null) {
+			return null;
+		}
+		Guard guard = Guard.of(foe);
+		boolean bare = Style.of(foe.getMainHandItem()) == null;
+		Move best = null;
+		int bestMissed = -1;
+		for (Move move : openers(mob, style)) {
+			if (School.heavy(move)) {
+				continue;
+			}
+			List<Vec3[]> edges = Swing.preview(mob, style, mob.getMainHandItem(), move, false);
+			// (bare arms and shields aren't a blade's line: any stroke will do for them)
+			if (!bare && met(mob, new Vec3[][] {guard.line(stance)}, Guard.BLADE_GAP, edges) < 0.0F) {
+				continue;
+			}
+			int missed = 0;
+			for (GuardStance other : new GuardStance[] {GuardStance.HIGH, GuardStance.MIDDLE, GuardStance.LOW}) {
+				if (!bare && other != stance && met(mob, new Vec3[][] {guard.line(other)}, Guard.BLADE_GAP, edges) < 0.0F) {
+					missed++;
+				}
+			}
+			if (missed > bestMissed) {
+				bestMissed = missed;
+				best = move;
+			}
+		}
+		return best;
 	}
 
 	/** One of the strokes {@code step} knows but {@code not}, round {@code foe}'s guard if it's {@code read}. */
@@ -255,7 +312,7 @@ final class Fencer {
 			place = swing.run;
 			next = place < 2 ? swing.style.moves[place % swing.style.moves.length] : Wield.together(mob, swing.style, place + 1, false);
 		}
-		if (next == null || swing.recoil || place >= RUN[on(mob) ? mind(mob).step : TRAINED]) {
+		if (next == null || swing.recoil || Drill.scripted(mob) || place >= RUN[on(mob) ? mind(mob).step : TRAINED]) {
 			return null;
 		}
 		LivingEntity foe = ArmedHumanoids.foe(mob);

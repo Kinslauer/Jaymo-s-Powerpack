@@ -5,6 +5,7 @@ import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.jaymospowers.core.Lessons;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.fight.Drill;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,9 @@ import org.jspecify.annotations.Nullable;
  * a while and comes back when something does. The wave-away key puts it off for good; the menu's Notices page lists them all,
  * with how far you got, and brings any of them back.
  *
+ * <p>While someone at the drill yard takes you through a lesson step by step, theirs ({@link Drill.Card}) has the box, till
+ * it's over. It's one you asked for, so it neither fades nor goes with the hints.
+ *
  * <p>Kept per player in {@code config/jaymospowers-client.properties}: {@code lesson.<uuid>.<lesson>}, the counts of each step
  * and whether it was waved away. {@code /hints off} hides these too ({@link TipCard#enabled}).
  */
@@ -44,6 +48,7 @@ public final class LessonBox {
 	/** The lessons, in the order the Notices page lists them. */
 	public enum Lesson {
 		FIGHT(new Step("guard", 1, "key.jaymospowers.guard"), new Step("block", 2), new Step("parry", 1), new Step("dodge", 1, "key.jaymospowers.dodge")),
+		BIND(new Step("win", 1, "key.attack")),
 		HURT(new Step("look", 1, "key.inventory"), new Step("bind", 1, "key.use")),
 		DOWN(new Step("rise", 1, "key.sneak")),
 		TALK(new Step("talk", 1, "key.use"), new Step("greet", 1, "key.jaymospowers.lock_on"), new Step("name", 1)),
@@ -86,6 +91,8 @@ public final class LessonBox {
 	private static final List<Lesson> WAITING = new ArrayList<>();
 	private static long changed, finished;
 	private static KeyMapping away;
+	/** The drill lesson under way, from the server. */
+	private static Drill.@Nullable Card drill;
 
 	private LessonBox() {
 	}
@@ -93,6 +100,7 @@ public final class LessonBox {
 	public static void init() {
 		away = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.lesson_away", InputConstants.KEY_BACKSPACE, JaymosPowersClient.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(Lessons.Did.TYPE, (payload, context) -> did(payload.step()));
+		ClientPlayNetworking.registerGlobalReceiver(Drill.Card.TYPE, (payload, context) -> drill(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(LessonBox::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, JaymosPowers.id("lesson"), LessonBox::draw);
 	}
@@ -191,7 +199,7 @@ public final class LessonBox {
 		if (open == lesson && TipCard.enabled() && ticked) {
 			boolean all = done(player, lesson);
 			finished = all ? Util.getMillis() : 0L;
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(all ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, all ? 1.4F : 1.2F, 0.35F));
+			chime(all);
 		}
 	}
 
@@ -201,6 +209,7 @@ public final class LessonBox {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
 			open = null;
+			drill = null;
 			WAITING.clear();
 			return;
 		}
@@ -227,6 +236,19 @@ public final class LessonBox {
 		if (minecraft.gui.screen() instanceof com.jaymospowers.client.wounds.BodyScreen) {
 			step(player, Lesson.HURT, "look");
 		}
+	}
+
+	/** {@code card} takes the box, or gives it back when it says nothing. */
+	private static void drill(Drill.Card card) {
+		boolean over = card.text().getString().isEmpty();
+		if (!over && drill != null && !drill.text().equals(card.text())) {
+			chime(false);
+		}
+		drill = over ? null : card;
+	}
+
+	private static void chime(boolean all) {
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(all ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, all ? 1.4F : 1.2F, 0.35F));
 	}
 
 	private static void once(LocalPlayer player, Lesson lesson) {
@@ -268,6 +290,10 @@ public final class LessonBox {
 	private static void draw(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
+		if (player != null && drill != null) {
+			drawDrill(g, minecraft.font, drill);
+			return;
+		}
 		if (player == null || open == null || !TipCard.enabled()) {
 			HudZones.rest(HudZones.RAIL, PIECE, ROW, WIDTH + 8, 46);
 			return;
@@ -299,9 +325,7 @@ public final class LessonBox {
 			return;
 		}
 		int x = at[0], y = at[1];
-		g.fill(x, y, x + w, y + h, fade(HudStyle.PLATE_SOFT, a));
-		g.fill(x, y, x + 1, y + h, fade(HudStyle.GOLD, a));
-		g.text(font, open.title(), x + 5, y + 3, fade(HudStyle.GOLD, a));
+		plate(g, font, x, y, w, h, open.title(), a);
 		int ty = y + 14;
 		for (int i = 0; i < n.length; i++) {
 			boolean ticked = n[i] >= open.steps.get(i).need();
@@ -314,6 +338,32 @@ public final class LessonBox {
 		}
 		g.text(font, Component.translatable(finished != 0L ? "lesson.jaymospowers.done" : "lesson.jaymospowers.away", Component.keybind("key.jaymospowers.lesson_away")), x + 5, ty,
 			fade(finished != 0L ? DONE_GREEN : HudStyle.HINT, a));
+	}
+
+	private static void drawDrill(GuiGraphicsExtractor g, Font font, Drill.Card card) {
+		Component count = Component.literal(card.count() + "/" + card.need());
+		boolean counted = card.need() > 1;
+		List<FormattedCharSequence> rows = font.split(card.text(), WIDTH - 2);
+		int w = WIDTH + 8, h = 16 + rows.size() * 10;
+		int[] at = HudZones.place(HudZones.RAIL, PIECE, ROW, w, h);
+		if (at == null) {
+			return;
+		}
+		plate(g, font, at[0], at[1], w, h, card.title(), 1.0F);
+		if (counted) {
+			g.text(font, count, at[0] + w - 4 - font.width(count), at[1] + 3, HudStyle.TEXT);
+		}
+		int ty = at[1] + 14;
+		for (FormattedCharSequence row : rows) {
+			g.text(font, row, at[0] + 5, ty, HudStyle.TEXT);
+			ty += 10;
+		}
+	}
+
+	private static void plate(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, Component title, float a) {
+		g.fill(x, y, x + w, y + h, fade(HudStyle.PLATE_SOFT, a));
+		g.fill(x, y, x + 1, y + h, fade(HudStyle.GOLD, a));
+		g.text(font, title, x + 5, y + 3, fade(HudStyle.GOLD, a));
 	}
 
 	/** A small square, green and filled once it's ticked. */

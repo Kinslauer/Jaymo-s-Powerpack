@@ -102,6 +102,7 @@ public final class Strings {
 		LivingEntity body = swing.owner;
 		swing.fullPace = FightModules.STEERING && direction == S;
 		int slot = place(step(body, swing.beat), direction);
+		swing.steered = steered(step(body, swing.beat), direction) ? direction : NONE;
 		if (body instanceof ServerPlayer player && FightModules.ABILITY_LINKS) {
 			List<Integer> picks = row(player, swing.style, swing.weapon);
 			if (picks.size() == PLACES * 2) {

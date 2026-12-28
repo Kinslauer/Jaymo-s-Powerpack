@@ -111,7 +111,7 @@ final class BladeSweep {
 			}
 			for (int i = 0; i < n; i++) {
 				Swing swing = striking.get(i).swing;
-				if (swing.state != Swing.State.ATTACK) {
+				if (swing.state != Swing.State.ATTACK || swing.bound) {
 					continue;
 				}
 				if (!FightModules.BLADE_HITS) {
@@ -144,7 +144,7 @@ final class BladeSweep {
 	// ---------------------------------------------------------------- clashes
 
 	private static void clash(Swing a, Swing b, Vec3[] a0, Vec3[] a1, Vec3[] b0, Vec3[] b1) {
-		if (a.state != Swing.State.ATTACK || b.state != Swing.State.ATTACK || a.owner.distanceToSqr(b.owner) > 64.0
+		if (a.state != Swing.State.ATTACK || b.state != Swing.State.ATTACK || a.bound || b.bound || a.owner.distanceToSqr(b.owner) > 64.0
 			|| !intended(a.owner, b.owner) || !intended(b.owner, a.owner)) {
 			return;
 		}
@@ -164,6 +164,9 @@ final class BladeSweep {
 		}
 		float pa = power(a), pb = power(b);
 		Contact.edges(a.owner, b.owner, at, false);
+		if (BladeBind.begin(a, b, pa, pb, at)) {
+			return;
+		}
 		if (Math.abs(pa - pb) <= EVEN * Math.max(pa, pb)) {
 			thrownBack(a, b.owner);
 			thrownBack(b, a.owner);
@@ -340,7 +343,9 @@ final class BladeSweep {
 			if (aboutToMeet(swing, target, edges, k, second)) {
 				return;
 			}
-			swing.struck.add(target);
+			if (!swing.struck.add(target)) {
+				continue; // (it rang on a guard that gave)
+			}
 			if (Evade.turned(swing, target, hit.part(), hit.at())) {
 				continue;
 			}
@@ -420,6 +425,12 @@ final class BladeSweep {
 
 	/** {@code swing}'s blade lands on {@code target}'s {@code part}. */
 	private static void strike(Swing swing, LivingEntity target, int part, Vec3 at) {
+		Guard giving = Guard.up(target);
+		if (giving != null && Drill.gives(target)) {
+			// (whichever way it came: they're there to be struck at, and nobody's hurt)
+			giving.ring(swing, at);
+			return;
+		}
 		LivingEntity owner = swing.owner;
 		ServerLevel level = (ServerLevel) owner.level();
 		boolean fist = swing.style == Style.FIST;
@@ -443,13 +454,16 @@ final class BladeSweep {
 			cleave.striking((ServerPlayer) owner, target);
 		}
 		float health = target.getHealth() + target.getAbsorptionAmount();
+		boolean round = Guard.up(target) != null;
 		final float dealt = damage;
 		Runnable blow = () -> target.hurtServer(level, source, dealt);
 		striking = true;
+		Coaching.part = part;
 		try {
 			land(owner, target, part, weapon, blow);
 		} finally {
 			striking = false;
+			Coaching.part = -1;
 		}
 		if (target.getHealth() + target.getAbsorptionAmount() >= health) {
 			return;
@@ -459,6 +473,7 @@ final class BladeSweep {
 			swing.landed = true;
 			return;
 		}
+		Coaching.landed(swing, target, round);
 		owner.setLastHurtMob(target);
 		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
 			com.jaymospowers.compat.McaBladeCompat.landed(person, target);
@@ -538,7 +553,9 @@ final class BladeSweep {
 				&& guard.take(swing, target.getEyePosition().lerp(owner.getEyePosition(), 0.3))) {
 				return;
 			}
-			swing.struck.add(target);
+			if (!swing.struck.add(target)) {
+				continue;
+			}
 			strike(swing, target, LimbBoxes.TORSO, target.getBoundingBox().getCenter());
 		}
 	}
