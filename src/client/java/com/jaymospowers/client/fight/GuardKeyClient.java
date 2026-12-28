@@ -26,7 +26,8 @@ public final class GuardKeyClient {
 
 	public static void init() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.guard", InputConstants.KEY_F, JaymosPowersClient.CATEGORY));
-		ClientTickEvents.START_CLIENT_TICK.register(GuardKeyClient::tick);
+		// (before the clicks made with it are read: GrabKeyClient)
+		ClientTickEvents.START_CLIENT_TICK.register(GrabKeyClient.FIRST, GuardKeyClient::tick);
 	}
 
 	private static void tick(Minecraft minecraft) {

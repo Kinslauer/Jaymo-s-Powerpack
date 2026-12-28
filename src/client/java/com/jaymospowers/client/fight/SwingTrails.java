@@ -83,7 +83,7 @@ final class SwingTrails {
 
 	private static void record(Player player, float partial) {
 		SwingAnim anim = SwingAnim.of(player);
-		if (anim == null || !anim.striking() || anim.style == com.jaymospowers.fight.Style.FIST) {
+		if (anim == null || !anim.striking() || anim.style == com.jaymospowers.fight.Style.FIST || anim.kicking()) {
 			return;
 		}
 		float time = player.tickCount + partial;

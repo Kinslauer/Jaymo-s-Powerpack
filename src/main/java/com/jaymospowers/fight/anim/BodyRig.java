@@ -152,6 +152,11 @@ public final class BodyRig {
 			strikeWith(false);
 			return;
 		}
+		if (!riding) {
+			// (a kick thrown with a weapon in hand: the legs alone, off the hips as they stand)
+			leg(0, hand > 0 ? this.rightLeg : this.leftLeg, -hand, pose, MAIN_LEG, look, pitch, 0.0F);
+			leg(1, hand > 0 ? this.leftLeg : this.rightLeg, hand, pose, OFF_LEG, look, pitch, 0.0F);
+		}
 		float forward = Math.max(0, Mth.cos(pose[BLADE_YAW] * Mth.DEG_TO_RAD)) * Mth.cos(pose[BLADE_LIFT] * Mth.DEG_TO_RAD);
 		float aim = 0.24F + 0.76F * forward * forward;
 		float windup = Math.clamp((pose[BLADE_YAW] - 76) / 50, 0.0F, 1.0F);
