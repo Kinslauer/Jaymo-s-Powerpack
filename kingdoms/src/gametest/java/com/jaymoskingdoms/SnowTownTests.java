@@ -44,6 +44,8 @@ public final class SnowTownTests {
 		v.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		// (the test floor counts as a roof, and whoever idles on a roof is set down beside it)
 		StreetFolk.hold(v, 2000);
+		// (a frail bloodline that comes and goes as they load leaves them short of whole, with nobody having touched them)
+		helper.runAfterDelay(2, () -> v.setHealth(v.getMaxHealth()));
 		return v;
 	}
 
