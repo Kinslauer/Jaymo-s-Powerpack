@@ -201,7 +201,8 @@ public final class GatekeeperTests {
 			check(helper, machines(helper, g, true).isEmpty(), "and what was left of the first should be gone");
 			// (the tests beside this one have players of their own, near enough for a machine to choose)
 			check(helper, machines(helper, g, false).stream().allMatch(m -> m.getTarget() instanceof ServerPlayer p && p.distanceTo(g) <= FalseGatekeeper.SEEKS + 8.0),
-				"and each should be after somebody near, not %s", machines(helper, g, false).stream().map(m -> String.valueOf(m.getTarget())).toList());
+				"and each should be after somebody near, not %s (and could strike them %s)", machines(helper, g, false).stream().map(m -> String.valueOf(m.getTarget())).toList(),
+				machines(helper, g, false).stream().map(m -> m.canAttack(player)).toList());
 			g.discard();
 		});
 	}

@@ -215,8 +215,9 @@ public class FalseGatekeeper extends TheGatekeeper {
 		return player.isAlive() && !player.isSpectator() && !player.isCreative();
 	}
 
+	/** Who it goes for next, of those near its master that it may strike: one who's down, or otherwise spared, would only leave it standing idle. */
 	private @Nullable ServerPlayer finds(ServerLevel level, TheGatekeeper master) {
-		List<ServerPlayer> near = level.players().stream().filter(p -> fair(p) && p.distanceTo(master) <= SEEKS).toList();
+		List<ServerPlayer> near = level.players().stream().filter(p -> fair(p) && p.distanceTo(master) <= SEEKS && this.canAttack(p)).toList();
 		List<FalseGatekeeper> others = master.machines();
 		return picks(near, this, p -> others.stream().anyMatch(m -> m != this && m.getTarget() == p), PowersCompat::wearsWreath, p -> p == master.getTarget());
 	}
