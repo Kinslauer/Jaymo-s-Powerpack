@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
+import com.jaymospowers.power.zfighter.farshore.ShoreCamp;
 import com.jaymospowers.power.zfighter.farshore.ShoreTown;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farshore.life.ShoreBeast;
@@ -43,7 +44,9 @@ import org.jspecify.annotations.Nullable;
  * The people of Lastlight ({@link ShoreTown}), out while somebody's there to see them: the Orrish, whose world was struck and who never
  * saw it coming; the Veth, who watched theirs broken to save somebody else's; and the Sarn, whose grandparents broke it, and whose own
  * fell anyway. They go about by where they belong, fight what comes over the wall, and won't speak to anyone who has struck one of them.
- * Whoever is killed is gone, and after {@link #DAYS} days somebody else has their place.
+ * Whoever is killed is gone, and after {@link #DAYS} days somebody else has their place. Three more of them live in each of the small
+ * camps ({@link ShoreCamp}). No people understands another ({@link ShoreTongue}); only {@link Who#BETWEEN}, who grew up among all three,
+ * can say what one of them said to another, and will go about with whoever asks her to.
  * <p>
  * The bodies are MCA villagers of Jaymo's Kingdoms ({@code ShoreTownFolk}): without them the town stands empty.
  */
@@ -84,14 +87,37 @@ public final class ShoreFolk {
 		NINE("folk", People.SARN, false, "Rafe", "Bosun Ode"),
 		THROWS_ORR("thrower", People.ORR, true, "Marl", "Etta"),
 		THROWS_VETH("thrower", People.VETH, false, "Hesper", "Quill"),
-		THROWS_SARN("thrower", People.SARN, true, "Anwick", "Lune");
+		THROWS_SARN("thrower", People.SARN, true, "Anwick", "Lune"),
+		BETWEEN("between", People.ORR, true, "Merrin", "Juniper"),
+		FATHOM_CHIEF(ShoreWorld.FATHOM, "chief", People.SARN, true, "Halyard", "Brine"),
+		FATHOM_TRADER(ShoreWorld.FATHOM, "camp_trader", People.SARN, false, "Tull", "Spar"),
+		FATHOM_CAMPER(ShoreWorld.FATHOM, "camper", People.SARN, true, "Wade", "Cove"),
+		TWAIN_CHIEF(ShoreWorld.TWAIN, "chief", People.ORR, false, "Hollis", "Burr"),
+		TWAIN_TRADER(ShoreWorld.TWAIN, "camp_trader", People.ORR, true, "Peg", "Maud"),
+		TWAIN_CAMPER(ShoreWorld.TWAIN, "camper", People.VETH, true, "Iselle", "Corvane"),
+		CULLET_CHIEF(ShoreWorld.CULLET, "chief", People.VETH, false, "Aurelin", "Fenwick"),
+		CULLET_TRADER(ShoreWorld.CULLET, "camp_trader", People.VETH, true, "Sable", "Nerys"),
+		CULLET_CAMPER(ShoreWorld.CULLET, "camper", People.VETH, false, "Oriel", "Emeric"),
+		LONGBONE_CHIEF(ShoreWorld.LONGBONE, "chief", People.ORR, true, "Hettie", "Ansa"),
+		LONGBONE_TRADER(ShoreWorld.LONGBONE, "camp_trader", People.ORR, false, "Tam", "Dob"),
+		LONGBONE_CAMPER(ShoreWorld.LONGBONE, "camper", People.ORR, true, "Clover", "Nan"),
+		WORKS_CHIEF(ShoreWorld.WORKS, "chief", People.SARN, true, "Rudder Jo", "Linnet"),
+		WORKS_TRADER(ShoreWorld.WORKS, "camp_trader", People.SARN, false, "Cobb", "Flint"),
+		WORKS_CAMPER(ShoreWorld.WORKS, "camper", People.VETH, false, "Casimir", "Lorne");
 
+		/** Which world they live on: Halfday's are the town's, the rest in the camps. */
+		public final ShoreWorld home;
 		public final String does;
 		public final People people;
 		final boolean female;
 		private final String[] names;
 
 		Who(String does, People people, boolean female, String... names) {
+			this(ShoreWorld.HALFDAY, does, people, female, names);
+		}
+
+		Who(ShoreWorld home, String does, People people, boolean female, String... names) {
+			this.home = home;
 			this.does = does;
 			this.people = people;
 			this.female = female;
@@ -103,8 +129,18 @@ public final class ShoreFolk {
 			return this.names[before % this.names.length];
 		}
 
-		/** Where they belong in the town. */
-		BlockPos spot() {
+		/** Whether they live in one of the camps, and not the town. */
+		public boolean camps() {
+			return this.home != ShoreWorld.HALFDAY;
+		}
+
+		/** Where they belong in the town, or their camp. */
+		public BlockPos spot() {
+			ShoreCamp camp = ShoreCamp.of(this.home);
+			if (camp != null) {
+				String stands = this.does.equals("camper") ? "folk" : this.does.equals("camp_trader") ? "trader" : this.does;
+				return camp.spots().stream().filter(s -> s.who().equals(stands)).findFirst().orElseThrow().at();
+			}
 			int nth = 0;
 			for (Who who : values()) {
 				if (who == this) {
@@ -130,7 +166,7 @@ public final class ShoreFolk {
 	/** On a player: till when nobody there will speak to them (the game's time). */
 	public static final AttachmentType<Long> GRUDGES = AttachmentRegistry.create(JaymosPowers.id("shore_folk_grudge"), b -> b.persistent(Codec.LONG));
 
-	private static final Map<PathfinderMob, Who> ABOUT = new HashMap<>();
+	static final Map<PathfinderMob, Who> ABOUT = new HashMap<>();
 	private static final List<Entity> STALE = new ArrayList<>();
 
 	private ShoreFolk() {
@@ -141,6 +177,7 @@ public final class ShoreFolk {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ABOUT.clear();
 			STALE.clear();
+			with = null;
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(TAG)) {
@@ -190,23 +227,45 @@ public final class ShoreFolk {
 			}
 			return true;
 		});
-		ServerLevel level = server.getLevel(homeless(server) ? SpaceFlight.DEEP_SPACE : ShoreWorld.HALFDAY.level());
-		if (level == null || level.players().isEmpty() && ABOUT.isEmpty()) {
-			return;
-		}
-		ABOUT.keySet().removeIf(mob -> {
-			if (mob.level() != level) {
-				// (their world has gone from under them: they turn up at the Farwatch's post)
-				mob.discard();
+		ABOUT.entrySet().removeIf(one -> {
+			Place place = place(server, one.getValue());
+			if (place == null || one.getKey().level() != place.level) {
+				// (their world has gone from under them: whoever got out turns up somewhere else)
+				one.getKey().discard();
 			}
-			return mob.isRemoved();
+			return one.getKey().isRemoved();
 		});
 		if (now % 40 == 0) {
-			comesAndGoes(level);
+			comesAndGoes(server);
 		}
 		for (Map.Entry<PathfinderMob, Who> one : List.copyOf(ABOUT.entrySet())) {
-			think(level, one.getKey(), one.getValue());
+			if (one.getKey().level() instanceof ServerLevel level) {
+				think(level, one.getKey(), one.getValue());
+			}
 		}
+	}
+
+	/** Where {@code who} belongs now: on which level, by what middle, on what spot; and whether that's the Farwatch's little post. */
+	private record Place(ServerLevel level, BlockPos middle, BlockPos spot, boolean post) {
+	}
+
+	/** That, or null for somebody who has nowhere left. */
+	private static @Nullable Place place(MinecraftServer server, Who who) {
+		boolean town = !homeless(server);
+		if (!LostWorlds.is(server, who.home.dest())) {
+			ServerLevel level = server.getLevel(who.home.level());
+			return level == null ? null : new Place(level, who.camps() ? ShoreCamp.of(who.home).middle() : ShoreTown.middle(), who.spot(), false);
+		}
+		if (who.camps()) {
+			// (their world is gone: they come in to the town, while there is one)
+			ServerLevel level = town ? server.getLevel(ShoreWorld.HALFDAY.level()) : null;
+			List<ShoreTown.Spot> folk = ShoreTown.SPOTS.stream().filter(s -> s.who().equals("folk")).toList();
+			return level == null ? null : new Place(level, ShoreTown.middle(), folk.get(who.ordinal() % folk.size()).at().offset(1, 0, 1), false);
+		}
+		BlockPos off = GOT_OUT.get(who);
+		ServerLevel level = off == null ? null : server.getLevel(SpaceFlight.DEEP_SPACE);
+		BlockPos post = level == null ? null : BlockPos.containing(SpacePlaces.ALL.get(SpacePlaces.SHORE_WATCH).centre());
+		return level == null ? null : new Place(level, post, post.offset(off), true);
 	}
 
 	/** Whether Halfday has been lost, and the town with it. Those of {@link #GOT_OUT} are at the Farwatch's post by the tear from then on. */
@@ -217,44 +276,38 @@ public final class ShoreFolk {
 	/** Who got out again, and where each stands from the middle of the post's deck. */
 	private static final Map<Who, BlockPos> GOT_OUT = Map.of(Who.KEEPER, new BlockPos(-1, 1, 2), Who.READER, new BlockPos(3, 1, 2), Who.TRADER, new BlockPos(1, 1, -3));
 
-	private static BlockPos middle(ServerLevel level) {
-		return homeless(level.getServer()) ? BlockPos.containing(SpacePlaces.ALL.get(SpacePlaces.SHORE_WATCH).centre()) : ShoreTown.middle();
+	/** How many have had {@code who}'s place before whoever has it now. */
+	static int before(MinecraftServer server, Who who) {
+		return server.overworld().getAttachedOrElse(BEFORE, Map.of()).getOrDefault(who.name(), 0);
 	}
 
-	/** Where {@code who} belongs now; null for one who didn't get out. */
-	private static @Nullable BlockPos spot(ServerLevel level, Who who) {
-		if (!homeless(level.getServer())) {
-			return who.spot();
-		}
-		BlockPos off = GOT_OUT.get(who);
-		return off == null ? null : middle(level).offset(off);
-	}
-
-	private static void comesAndGoes(ServerLevel level) {
-		BlockPos middle = middle(level);
-		double near = Double.MAX_VALUE;
-		for (ServerPlayer player : level.players()) {
-			if (!player.isSpectator()) {
-				near = Math.min(near, Math.sqrt(player.blockPosition().distSqr(middle)));
-			}
-		}
-		if (near > GONE) {
-			ABOUT.keySet().forEach(Entity::discard);
-			ABOUT.clear();
-			return;
-		}
-		// (the post is small, and raised only for somebody near)
-		if (near > (homeless(level.getServer()) ? 36.0 : OUT) || !level.isLoaded(middle)) {
-			return;
-		}
-		long time = level.getServer().overworld().getGameTime();
-		Map<String, Long> fell = level.getServer().overworld().getAttachedOrElse(FELL, Map.of());
-		Map<String, Integer> before = level.getServer().overworld().getAttachedOrElse(BEFORE, Map.of());
+	private static void comesAndGoes(MinecraftServer server) {
+		long time = server.overworld().getGameTime();
 		for (Who who : Who.values()) {
-			BlockPos spot = spot(level, who);
-			if (spot == null || ABOUT.containsValue(who)) {
+			Place place = place(server, who);
+			if (place == null) {
 				continue;
 			}
+			ServerLevel level = place.level;
+			double near = Double.MAX_VALUE;
+			for (ServerPlayer player : level.players()) {
+				if (!player.isSpectator()) {
+					near = Math.min(near, Math.sqrt(player.blockPosition().distSqr(place.middle)));
+				}
+			}
+			PathfinderMob mob = about(who);
+			if (mob != null) {
+				if (near > GONE) {
+					mob.discard();
+					ABOUT.remove(mob);
+				}
+				continue;
+			}
+			// (the post is small, and raised only for somebody near)
+			if (near > (place.post ? 36.0 : OUT) || !level.isLoaded(place.spot) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.containing(place.spot).pack())) {
+				continue;
+			}
+			Map<String, Long> fell = server.overworld().getAttachedOrElse(FELL, Map.of());
 			Long when = fell.get(who.name());
 			if (when != null) {
 				if (time - when < DAYS * DAY) {
@@ -262,20 +315,48 @@ public final class ShoreFolk {
 				}
 				Map<String, Long> less = new HashMap<>(fell);
 				less.remove(who.name());
-				fell = Map.copyOf(less);
-				level.getServer().overworld().setAttached(FELL, fell);
-				Map<String, Integer> more = new HashMap<>(before);
+				server.overworld().setAttached(FELL, Map.copyOf(less));
+				Map<String, Integer> more = new HashMap<>(server.overworld().getAttachedOrElse(BEFORE, Map.of()));
 				more.merge(who.name(), 1, Integer::sum);
-				before = Map.copyOf(more);
-				level.getServer().overworld().setAttached(BEFORE, before);
+				server.overworld().setAttached(BEFORE, Map.copyOf(more));
 			}
-			if (!level.isLoaded(spot) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.containing(spot).pack())) {
-				continue;
-			}
-			come(level, who, spot, before.getOrDefault(who.name(), 0));
+			come(level, who, place.spot, before(server, who));
 			// (one at a time: MCA's people aren't cheap to make)
 			return;
 		}
+	}
+
+	// ---------------------------------------------------------------- the one who goes between
+
+	/** Who {@link Who#BETWEEN} is going about with, and till when (the server's ticks). */
+	private static @Nullable java.util.UUID with;
+	private static int until;
+	/** How long she'll come along, how near she has to be to say what somebody said, and how far she'll follow. */
+	private static final int ALONG = 12000;
+	private static final double SAYS = 9.0;
+
+	/** She goes about with {@code player} for a while, and says to them what the others say. */
+	static void along(ServerPlayer player) {
+		with = player.getUUID();
+		until = player.level().getServer().getTickCount() + ALONG;
+	}
+
+	/** She's asked to stay behind. */
+	static void stays() {
+		with = null;
+	}
+
+	static boolean along(java.util.UUID player) {
+		return player.equals(with);
+	}
+
+	/** Whether she's by {@code player} now, saying it all over. */
+	static boolean interprets(ServerPlayer player) {
+		if (!player.getUUID().equals(with)) {
+			return false;
+		}
+		PathfinderMob mob = about(Who.BETWEEN);
+		return mob != null && mob.isAlive() && mob.level() == player.level() && mob.distanceTo(player) < SAYS;
 	}
 
 	private static void come(ServerLevel level, Who who, BlockPos spot, int before) {
@@ -302,7 +383,7 @@ public final class ShoreFolk {
 		Item holds = switch (who.does) {
 			case "smith" -> Items.IRON_AXE;
 			case "reader" -> Items.WRITABLE_BOOK;
-			case "trader", "keeper" -> Items.AIR;
+			case "trader", "keeper", "between", "camp_trader" -> Items.AIR;
 			default -> who.people == People.SARN ? Items.TRIDENT : who.people == People.VETH ? Items.IRON_SWORD : Items.IRON_SHOVEL;
 		};
 		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(holds));
@@ -311,7 +392,7 @@ public final class ShoreFolk {
 
 	private static void think(ServerLevel level, PathfinderMob mob, Who who) {
 		LivingEntity foe = null;
-		if (!who.does.equals("trader")) {
+		if (!who.does.equals("trader") && who != Who.BETWEEN) {
 			for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES, SEES * 0.6, SEES), e -> e != mob && e.isAlive() && unwelcome(e))) {
 				if ((foe == null || other.distanceToSqr(mob) < foe.distanceToSqr(mob)) && mob.hasLineOfSight(other)) {
 					foe = other;
@@ -323,12 +404,28 @@ public final class ShoreFolk {
 			return;
 		}
 		mob.setTarget(null);
-		BlockPos spot = spot(level, who);
-		if (spot == null) {
+		if (who == Who.BETWEEN && with != null) {
+			Player asked = level.getPlayerByUUID(with);
+			if (asked == null || level.getServer().getTickCount() > until || !ShoreTown.in(asked.getBlockX(), asked.getBlockZ(), 14)) {
+				// (she doesn't go far from the wall)
+				with = null;
+			} else {
+				if (mob.distanceTo(asked) > 4.0F) {
+					mob.getNavigation().moveTo(asked, 0.85);
+				} else {
+					mob.getNavigation().stop();
+					mob.getLookControl().setLookAt(asked, 30.0F, 30.0F);
+				}
+				return;
+			}
+		}
+		Place place = place(level.getServer(), who);
+		if (place == null) {
 			return;
 		}
+		BlockPos spot = place.spot;
 		double off = mob.position().distanceTo(Vec3.atBottomCenterOf(spot));
-		double strays = homeless(level.getServer()) ? 1.5 : STRAYS;
+		double strays = place.post ? 1.5 : who.camps() ? STRAYS * 0.6 : STRAYS;
 		boolean throwing = who.does.equals("thrower") && ShoreThrowers.called(level);
 		Player near = level.getNearestPlayer(mob, 5.0);
 		if (near != null && !throwing && off < strays + 3.0) {

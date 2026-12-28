@@ -68,7 +68,7 @@ public final class ShoreTownTests {
 		}
 		check(helper, empty == 3 && ShoreTown.THROWERS.size() == 3, "%s houses to give and %s lights", empty, ShoreTown.THROWERS.size());
 		for (final ShoreFolk.Who who : ShoreFolk.Who.values()) {
-			check(helper, ShoreTown.SPOTS.stream().anyMatch(s -> s.who().equals(who.does)), "%s has nowhere to stand", who);
+			check(helper, who.camps() || ShoreTown.SPOTS.stream().anyMatch(s -> s.who().equals(who.does)), "%s has nowhere to stand", who);
 		}
 		helper.succeed();
 	}
@@ -117,6 +117,39 @@ public final class ShoreTownTests {
 				check(helper, other == house || !house.door().relative(house.in().getOpposite(), 2).equals(other.bed()), "a door opens on a bed");
 			}
 		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theCampsStandOnLevelGround(final GameTestHelper helper) {
+		for (final ShoreCamp camp : ShoreCamp.values()) {
+			final StructureTemplate template = helper.getLevel().getServer().getStructureTemplateManager().get(camp.template()).orElse(null);
+			check(helper, template != null && template.getSize().getX() > 30, "%s isn't there to be laid", camp);
+			check(helper, camp.spots().size() == 3, "%s has %s people", camp, camp.spots().size());
+			for (final long seed : new long[] {3L, 88L, 12345L}) {
+				final ShoreLand land = ShoreLand.of(camp.world, seed);
+				for (int x = -20; x <= 20; x += 5) {
+					for (int z = -20; z <= 20; z += 5) {
+						if (x * x + z * z <= 400) {
+							final int at = camp == ShoreCamp.FATHOM ? land.mat(camp.x + x, camp.z + z) : land.ground(camp.x + x, camp.z + z);
+							check(helper, at == camp.y, "%s: %s, %s is at %s", camp, x, z, at);
+						}
+					}
+				}
+				final BlockPos down = land.landing(camp.x, camp.z);
+				check(helper, camp.off(down.getX(), down.getZ()) > ShoreCamp.REACH, "you'd come down at %s, on the camp at %s, %s", down, camp.x, camp.z);
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theWeedHoldsAir(final GameTestHelper helper) {
+		final net.minecraft.world.entity.LivingEntity one = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.VILLAGER, 2, 2, 2);
+		one.setAirSupply(20);
+		ShoreBladder.BLADDER.finishUsingItem(new net.minecraft.world.item.ItemStack(ShoreBladder.BLADDER), helper.getLevel(), one);
+		check(helper, one.getAirSupply() == one.getMaxAirSupply() && one.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING), "it should fill you with air");
+		one.discard();
 		helper.succeed();
 	}
 }
