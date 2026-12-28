@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 05:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4341 attack tells - the red star is back over big blows (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4340 the Far Shore - six worlds round the red sun (Powers, Kingdoms, 2026-12-28)
 - [ ] #4339 the Far Shore - a tear in the dark, and the galaxy past it (Powers, 2026-12-28)
+- [ ] #4338 Whose ship is whose, and Solmeri say what they're doing here (Powers, Kingdoms, 2026-12-28)
 - [ ] #4326 A lost Overworld leaves the joined land (Powers, Kingdoms, 2026-12-27)
 - [ ] #4325 Oskar's way back (Powers, 2026-12-27)
 - [ ] #4323 Lords of the joined land (Powers, Kingdoms, 2026-12-27)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4269 broken bones mend tougher (Powers, 2026-12-27)
 - [ ] #4267 a Solmeri's next move wakes in a fight, and practice ends in something more (Powers, 2026-12-27)
 - [ ] #4266 training pays off in your sleep (Kingdoms, 2026-12-27)
-- [ ] #4265 training pays off in your sleep (Powers, 2026-12-27)
-- …and 1609 older ones.
+- …and 1610 older ones.
 
 ## Health
 

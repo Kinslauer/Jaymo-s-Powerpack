@@ -41,4 +41,4 @@ Space ships (sent in chat, 2026-12-27; page https://claude.ai/artifact/6DpegApZX
 - Raiders' landing pods: space and sky, new design ("Same as strike team but holds more and is larger").
 - Patrol pods: space and sky, looks like the Patrol cutter.
 - Strike team pod: space and sky, new design ("Like helldiver's drop pods. Thrusters on bottom, they drop in fast and open to up to 4 soldiers").
-- 2026-12-28 11:03 PR #4338 is merged into master; moved to Agents/Done.
+- 2026-12-28 06:12 PR #4338 is merged into master; moved to Agents/Done.
