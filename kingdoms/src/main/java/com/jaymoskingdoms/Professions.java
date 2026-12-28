@@ -117,6 +117,8 @@ public final class Professions {
 		BAKER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("baker"), Bakers.profession());
 		PAINTER = register("painter", SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
 		SCULPTOR = register("sculptor", SoundEvents.VILLAGER_WORK_MASON);
+		// the keepers of a town's eight storefronts
+		Storefronts.professions(Professions::register);
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}
@@ -198,7 +200,13 @@ public final class Professions {
 			case "jaymoskingdoms:teacher" -> "minecraft:librarian";
 			case "jaymoskingdoms:rancher" -> "minecraft:shepherd";
 			// (the flour-dusted apron)
-			case "jaymoskingdoms:miller", "jaymoskingdoms:baker" -> "mca:baker";
+			case "jaymoskingdoms:miller", "jaymoskingdoms:baker", "jaymoskingdoms:shop_baker" -> "mca:baker";
+			case "jaymoskingdoms:shop_tailor" -> "minecraft:shepherd";
+			case "jaymoskingdoms:shop_apothecary" -> "minecraft:cleric";
+			case "jaymoskingdoms:shop_arms" -> "minecraft:armorer";
+			case "jaymoskingdoms:shop_books" -> "minecraft:librarian";
+			case "jaymoskingdoms:shop_general" -> "minecraft:leatherworker";
+			case "jaymoskingdoms:shop_jewels", "jaymoskingdoms:shop_pawn" -> "minecraft:cartographer";
 			default -> null;
 		};
 	}

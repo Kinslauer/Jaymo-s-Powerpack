@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
 public final class ShopWindow {
 	/** The buildings that are shops, by their entry's id. Each has its name at {@code shop.jaymoskingdoms.<id>}. */
 	static final Set<String> SHOPS = Set.of("smithy", "mason", "cookhouse", "butcher", "fishery", "herbalist_stall", "market", "stall", "tavern", "tannery",
-		"hunting_lodge", "infirmary", "studio", "library", "stable");
+		"hunting_lodge", "infirmary", "studio", "library", "stable", "shop_general", "shop_baker", "shop_tailor", "shop_apothecary",
+		"shop_arms", "shop_pawn", "shop_books", "shop_jewels");
 	/** The most of one thing bought at a go. */
 	public static final int MOST = 64;
 	/** How far the keeper may be from the buyer (blocks). */

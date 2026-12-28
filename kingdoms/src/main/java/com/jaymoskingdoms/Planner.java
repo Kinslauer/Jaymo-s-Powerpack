@@ -278,6 +278,11 @@ public final class Planner {
 				// a painter's studio only in the wealthiest third of the realms
 				continue;
 			}
+			StoreKind store = StoreKind.of(e.id());
+			if (store != null && !store.mayBuild(server, f)) {
+				// a storefront only of the kinds a place this size keeps
+				continue;
+			}
 			if (e.id().equals(Modules.GREAT_HALL) && !Wealth.atLeast(server, f, Wealth.Tier.WEALTHY)) {
 				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
 				continue;
@@ -321,7 +326,7 @@ public final class Planner {
 			if (!e.id().equals("house") && !e.id().equals(TAVERN) && !e.id().equals(Banks.ID) && !e.id().equals(Modules.GREAT_HALL) && !Enclosure.piece(e.id()) && !HavenGrowth.isWork(e.id()) && e.minPopulation() < Integer.MAX_VALUE
 				&& !(e.id().equals(HavenBuildings.RING) && !HavenBuildings.ringFor(server, f))
 				&& !(e.id().equals(Temples.GREAT_TEMPLE) && !Temples.greatTempleFor(server, f)) && !Library.unavailable(server, f, e.id())
-				&& !VpBuildings.isJob(e.id())) {
+				&& !VpBuildings.isJob(e.id()) && StoreKind.of(e.id()) == null) {
 				most.merge(e.id(), Focus.max(server, f, e.id(), e.max()), Math::max);
 			}
 		}

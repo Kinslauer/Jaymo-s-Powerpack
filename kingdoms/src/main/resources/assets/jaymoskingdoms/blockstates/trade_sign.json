@@ -164,6 +164,111 @@
     "facing=west,mark=sword": {
       "model": "jaymoskingdoms:block/trade_sign_sword",
       "y": 270
+    },
+    "facing=north,mark=sack": {
+      "model": "jaymoskingdoms:block/trade_sign_sack"
+    },
+    "facing=east,mark=sack": {
+      "model": "jaymoskingdoms:block/trade_sign_sack",
+      "y": 90
+    },
+    "facing=south,mark=sack": {
+      "model": "jaymoskingdoms:block/trade_sign_sack",
+      "y": 180
+    },
+    "facing=west,mark=sack": {
+      "model": "jaymoskingdoms:block/trade_sign_sack",
+      "y": 270
+    },
+    "facing=north,mark=shears": {
+      "model": "jaymoskingdoms:block/trade_sign_shears"
+    },
+    "facing=east,mark=shears": {
+      "model": "jaymoskingdoms:block/trade_sign_shears",
+      "y": 90
+    },
+    "facing=south,mark=shears": {
+      "model": "jaymoskingdoms:block/trade_sign_shears",
+      "y": 180
+    },
+    "facing=west,mark=shears": {
+      "model": "jaymoskingdoms:block/trade_sign_shears",
+      "y": 270
+    },
+    "facing=north,mark=mortar": {
+      "model": "jaymoskingdoms:block/trade_sign_mortar"
+    },
+    "facing=east,mark=mortar": {
+      "model": "jaymoskingdoms:block/trade_sign_mortar",
+      "y": 90
+    },
+    "facing=south,mark=mortar": {
+      "model": "jaymoskingdoms:block/trade_sign_mortar",
+      "y": 180
+    },
+    "facing=west,mark=mortar": {
+      "model": "jaymoskingdoms:block/trade_sign_mortar",
+      "y": 270
+    },
+    "facing=north,mark=shield": {
+      "model": "jaymoskingdoms:block/trade_sign_shield"
+    },
+    "facing=east,mark=shield": {
+      "model": "jaymoskingdoms:block/trade_sign_shield",
+      "y": 90
+    },
+    "facing=south,mark=shield": {
+      "model": "jaymoskingdoms:block/trade_sign_shield",
+      "y": 180
+    },
+    "facing=west,mark=shield": {
+      "model": "jaymoskingdoms:block/trade_sign_shield",
+      "y": 270
+    },
+    "facing=north,mark=coins": {
+      "model": "jaymoskingdoms:block/trade_sign_coins"
+    },
+    "facing=east,mark=coins": {
+      "model": "jaymoskingdoms:block/trade_sign_coins",
+      "y": 90
+    },
+    "facing=south,mark=coins": {
+      "model": "jaymoskingdoms:block/trade_sign_coins",
+      "y": 180
+    },
+    "facing=west,mark=coins": {
+      "model": "jaymoskingdoms:block/trade_sign_coins",
+      "y": 270
+    },
+    "facing=north,mark=book": {
+      "model": "jaymoskingdoms:block/trade_sign_book"
+    },
+    "facing=east,mark=book": {
+      "model": "jaymoskingdoms:block/trade_sign_book",
+      "y": 90
+    },
+    "facing=south,mark=book": {
+      "model": "jaymoskingdoms:block/trade_sign_book",
+      "y": 180
+    },
+    "facing=west,mark=book": {
+      "model": "jaymoskingdoms:block/trade_sign_book",
+      "y": 270
+    },
+    "facing=north,mark=ring": {
+      "model": "jaymoskingdoms:block/trade_sign_ring"
+    },
+    "facing=east,mark=ring": {
+      "model": "jaymoskingdoms:block/trade_sign_ring",
+      "y": 90
+    },
+    "facing=south,mark=ring": {
+      "model": "jaymoskingdoms:block/trade_sign_ring",
+      "y": 180
+    },
+    "facing=west,mark=ring": {
+      "model": "jaymoskingdoms:block/trade_sign_ring",
+      "y": 270
     }
   }
 }

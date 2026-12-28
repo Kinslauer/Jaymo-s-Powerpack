@@ -33,7 +33,11 @@ public final class TradeSigns {
 		Map.entry("infirmary", TradeSignBlock.Mark.NEEDLE), Map.entry("market", TradeSignBlock.Mark.SCALES),
 		Map.entry("butcher", TradeSignBlock.Mark.CLEAVER), Map.entry("fishery", TradeSignBlock.Mark.FISH),
 		Map.entry("stable", TradeSignBlock.Mark.HORSESHOE), Map.entry("hunting_lodge", TradeSignBlock.Mark.BOW),
-		Map.entry("training_hall", TradeSignBlock.Mark.SWORD), Map.entry("barracks", TradeSignBlock.Mark.SWORD));
+		Map.entry("training_hall", TradeSignBlock.Mark.SWORD), Map.entry("barracks", TradeSignBlock.Mark.SWORD),
+		Map.entry(StoreKind.GENERAL.id, StoreKind.GENERAL.mark), Map.entry(StoreKind.BAKER.id, StoreKind.BAKER.mark),
+		Map.entry(StoreKind.TAILOR.id, StoreKind.TAILOR.mark), Map.entry(StoreKind.APOTHECARY.id, StoreKind.APOTHECARY.mark),
+		Map.entry(StoreKind.ARMS.id, StoreKind.ARMS.mark), Map.entry(StoreKind.PAWN.id, StoreKind.PAWN.mark),
+		Map.entry(StoreKind.BOOKS.id, StoreKind.BOOKS.mark), Map.entry(StoreKind.JEWELS.id, StoreKind.JEWELS.mark));
 	/** How far above a door's foot the sign goes: over its top, in the wall's own line. */
 	private static final int OVER_DOOR = 2;
 
