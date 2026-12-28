@@ -40,7 +40,8 @@ public final class PackWaterTests {
 		check(helper, PackWater.drink(helper.getLevel(), v), "had water but didn't drink");
 		check(helper, HandProps.prop(v.getOffhandItem()) && v.isUsingItem(), "nothing lifted to drink");
 		helper.runAfterDelay(PackWater.DRINK_TICKS + 10, () -> {
-			check(helper, v.getOffhandItem().isEmpty(), "still holding the drink: %s", v.getOffhandItem());
+			// (a townsman may since have been handed something else of the town's to hold, such as an umbrella)
+			check(helper, !v.isUsingItem() && !HandProps.prop(v.getOffhandItem()), "still holding the drink: %s", v.getOffhandItem());
 			check(helper, sips(v) == full - 1, "%s sips left of %s", sips(v), full);
 			PackWater.stock(helper.getLevel(), v);
 			check(helper, sips(v) == full - 1, "filled twice in a day");

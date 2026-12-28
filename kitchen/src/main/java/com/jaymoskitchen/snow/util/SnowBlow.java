@@ -8,6 +8,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How hard snow hits (Andy's pick): a hand-sized ball only stings, as the game's own snowballs do here; a big one hurts by
@@ -21,6 +22,9 @@ public final class SnowBlow {
 	/** What a body is always left with (half hearts). */
 	private static final float LEFT = 1.0F;
 
+	/** Whoever a snowball is landing on just now: {@link #least} keeps them that last half heart, whatever else weighs in on the blow. */
+	private static @Nullable LivingEntity landingOn;
+
 	private SnowBlow() {
 	}
 
@@ -28,7 +32,21 @@ public final class SnowBlow {
 	public static void hurt(ServerLevel level, LivingEntity target, DamageSource source, float damage) {
 		float most = target.getHealth() + target.getAbsorptionAmount() - LEFT;
 		// (a body at its last half heart still feels it land: the knock and the flinch, for nothing)
-		target.hurtServer(level, source, Math.max(0.0F, Math.min(damage, most)));
+		LivingEntity before = landingOn;
+		landingOn = target;
+		try {
+			target.hurtServer(level, source, Math.max(0.0F, Math.min(damage, most)));
+		} finally {
+			landingOn = before;
+		}
+	}
+
+	/**
+	 * {@code health}, as {@code body} is about to be given it: never under half a heart while a snowball is landing on them.
+	 * (A head counts double under Jaymo's Powers, and that's reckoned after {@link #hurt} has said how much it may do.)
+	 */
+	public static float least(LivingEntity body, float health) {
+		return body == landingOn ? Math.max(health, Math.min(body.getHealth(), LEFT)) : health;
 	}
 
 	/** Knocks {@code target} off their feet along {@code dir} (flat, any length), harder the bigger the ball; they get up with weight. */
