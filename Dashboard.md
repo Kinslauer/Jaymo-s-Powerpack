@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 12:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4349 Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (Powers, 2026-12-28)
 - [ ] #4346 boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (Powers, 2026-12-28)
 - [ ] #4345 blade binds, coaching and drill lessons on the new fight (Powers, Kingdoms, 2026-12-28)
 - [ ] #4344 Stickier lock-on, a grab that takes the locked foe, Search before Spare (Powers, Kingdoms, Kitchen, 2026-12-28)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4270 a page that says what you can do (Powers, 2026-12-27)
 - [ ] #4269 broken bones mend tougher (Powers, 2026-12-27)
 - [ ] #4267 a Solmeri's next move wakes in a fight, and practice ends in something more (Powers, 2026-12-27)
-- [ ] #4266 training pays off in your sleep (Kingdoms, 2026-12-27)
-- …and 1610 older ones.
+- …and 1611 older ones.
 
 ## Health
 
