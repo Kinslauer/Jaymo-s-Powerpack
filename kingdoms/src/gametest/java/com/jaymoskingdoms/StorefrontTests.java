@@ -102,12 +102,12 @@ public final class StorefrontTests {
 			lay(level, plan, corner, Rotation.NONE);
 			final Storefronts.Front at = Storefronts.front(new Works.Built(StoreKind.BAKER.id, corner, corner.offset(6, 8, 6), Optional.of(Rotation.NONE), 0L, 0L));
 			check(helper, !Storefronts.open(level, at), "it's built shut");
-			Storefronts.set(level, f, StoreKind.BAKER, at, false);
+			Storefronts.set(level, f, Storefronts.Terms.of(StoreKind.BAKER), at, false);
 			check(helper, Locks.entry(level, at.door()) != null, "shut, its door is locked");
-			Storefronts.set(level, f, StoreKind.BAKER, at, true);
+			Storefronts.set(level, f, Storefronts.Terms.of(StoreKind.BAKER), at, true);
 			check(helper, Storefronts.open(level, at) && Locks.entry(level, at.door()) == null, "open, the shutters are up and the door's unlocked");
 			check(helper, level.getBlockState(at.lantern()).is(Blocks.LANTERN), "and the lantern's lit");
-			Storefronts.set(level, f, StoreKind.BAKER, at, false);
+			Storefronts.set(level, f, Storefronts.Terms.of(StoreKind.BAKER), at, false);
 			check(helper, !Storefronts.open(level, at) && level.getBlockState(at.lantern()).is(Blocks.IRON_CHAIN), "shut again, shutters down and the lantern in");
 			Locks.remove(level, at.door());
 		} finally {
@@ -193,6 +193,28 @@ public final class StorefrontTests {
 			player.discard();
 			Factions.update(server, f.id(), x -> x.withFallen(true));
 		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anOldWorkplaceGetsAHatchBesideItsDoorOrShuttersOverItsCounter(final GameTestHelper helper) {
+		final ServerLevel level = helper.getLevel();
+		final BlockPos corner = helper.absolutePos(new BlockPos(0, 0, 1));
+		final Blueprint mason = Buildings.mason(Buildings.Kit.wild(Palette.PLAINS, 3L));
+		lay(level, mason, corner, Rotation.NONE);
+		final Storefronts.Front cut = Workfronts.find(level, new Works.Built("mason", corner, corner.offset(6, 6, 6), Optional.of(Rotation.NONE), 0L, 0L));
+		check(helper, cut != null && cut.shutters().size() == 2, "a hatch two wide beside the mason's door, not %s", cut);
+		check(helper, cut.door().equals(corner.offset(3, 1, 0)) && cut.shutters().stream().allMatch(p -> p.getY() == corner.getY() + 2 && p.getZ() == corner.getZ()), "in the front wall");
+		for (int x = 0; x < 8; x++) {
+			for (int y = 0; y < 8; y++) {
+				for (int z = 0; z < 8; z++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+				}
+			}
+		}
+		lay(level, JobHalls.butcherShop(Buildings.Kit.wild(Palette.PLAINS, 5L)), corner, Rotation.NONE);
+		final Storefronts.Front over = Workfronts.find(level, new Works.Built("butcher", corner, corner.offset(6, 7, 6), Optional.of(Rotation.NONE), 0L, 0L));
+		check(helper, over != null && over.shutters().size() == 4, "shutters over the butcher's counter, and none over its gate: %s", over);
 		helper.succeed();
 	}
 }
