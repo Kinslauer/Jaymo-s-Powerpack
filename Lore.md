@@ -2270,3 +2270,6 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 **The shore watch** (new). In some beach towns the herbalist takes the young crabs down to the tide line for drill. The smith puts an edge on whatever iron the watch can spare. A visitor may laugh once at the little file of swords under the captain's boots. The families who slept above the docks the night the raiders came call the roll by name.
 
 **The second name on the roll** (new). At a savanna stable they give two names for every victory, the rider and the beast. A druid takes an apple for a lesson. A beaten town swears its rival stole a start, then gets up before first light to practise. The same keepers who teach the runners have a place by the granary for the harvest rats. A cub brought up by their hearth can go to a new keeper, but its first keeper never forgets who killed it.
+
+
+**The watch above the cats** (new). The tiger keepers climb a ladder to count the cats at dusk. Further out, the lion keepers leave the ground around a little sandstone shrine to the pride. In the jungle a hunter asks for red on the wrist before walking up on a rhino. Everyone downriver calls it old jungle bullshit. The hunter still waits for the dye.
