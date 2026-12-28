@@ -153,6 +153,8 @@ public final class NightLights {
 	private static final Map<UUID, Fetch> FETCHING = new HashMap<>();
 	/** Who gave up looking, until when (game time). */
 	private static final Map<UUID, Long> WITHOUT = new HashMap<>();
+	/** A brief loss of the target should not send a guard straight back to lighting up. */
+	private static final Map<PathfinderMob, Long> ARMED_UNTIL = new java.util.WeakHashMap<>();
 	private static @Nullable Item pole;
 	private static boolean lookedForPole;
 
@@ -164,6 +166,7 @@ public final class NightLights {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FETCHING.clear();
 			WITHOUT.clear();
+			ARMED_UNTIL.clear();
 		});
 		// a villager's own things in the hand the light took are found on them
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -334,6 +337,13 @@ public final class NightLights {
 		}
 		boolean night = level.isDarkOutside();
 		boolean resting = mob.isSleeping() || Downed.isDowned(mob) || PowersCompat.helpless(mob);
+		if (!resting && fighting(mob, now)) {
+			FETCHING.remove(mob.getUUID());
+			if (c != null) {
+				putAway(mob, c, night);
+			}
+			return;
+		}
 		if (!resting && GuardWatch.investigating(mob)) {
 			// (GuardWatch) a guard going to look keeps the light he lit for it, day or night, till he's done
 			FETCHING.remove(mob.getUUID());
@@ -448,6 +458,14 @@ public final class NightLights {
 		if (keeps(light) || night) {
 			mob.setAttached(KEPT, light);
 		}
+	}
+
+	static boolean fighting(PathfinderMob mob, long now) {
+		if (Comrades.target(mob) != null || mob.isAggressive()) {
+			ARMED_UNTIL.put(mob, now + 60);
+			return true;
+		}
+		return ARMED_UNTIL.getOrDefault(mob, 0L) > now;
 	}
 
 	/** A light kept from one night to the next: a lantern (on a pole or not); a torch burns down. */

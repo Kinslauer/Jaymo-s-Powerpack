@@ -198,6 +198,10 @@ final class Panics {
 				mark(level, entity.position(), now, SCREAM, "scream/" + entity.getUUID(), true, hurter);
 			}
 			blooded(level, entity.position(), now, hurter, entity);
+			// Bloodshed already alerts witnesses to attacks by predators.
+			if (!(hurter instanceof net.minecraft.world.entity.Mob mob && Bloodshed.preys(mob))) {
+				Frights.fight(level, entity, hurter, now);
+			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (!(entity.level() instanceof ServerLevel level) || !Bloodshed.person(entity)) {

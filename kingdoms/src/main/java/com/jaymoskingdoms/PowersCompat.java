@@ -4857,6 +4857,30 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Ask Powers to prepare the map before the story is committed, while the player can still choose another road. */
+	static @Nullable String solmereProblem(net.minecraft.server.MinecraftServer server) {
+		if (server.getLevel(GoldenHand.SOLMERE) == null) {
+			return "solmere_missing";
+		}
+		try {
+			var solmere = Class.forName("com.jaymospowers.power.zfighter.solmere.Solmere");
+			var closed = (net.minecraft.network.chat.Component) solmere.getMethod("closed", net.minecraft.server.MinecraftServer.class).invoke(null, server);
+			if (closed == null) {
+				return null;
+			}
+			if (closed.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text) {
+				return switch (text.getKey()) {
+					case "message.jaymospowers.solmere.restart" -> "solmere_restart";
+					case "message.jaymospowers.solmere.failed" -> "solmere_failed";
+					default -> "solmere_waiting";
+				};
+			}
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't check the Solmere start", e);
+		}
+		return "solmere_missing";
+	}
+
 	private static java.lang.reflect.@Nullable Method solmereLanding;
 	private static boolean lookedForSolmere;
 

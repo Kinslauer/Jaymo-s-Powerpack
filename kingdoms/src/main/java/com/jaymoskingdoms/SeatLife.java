@@ -324,6 +324,9 @@ final class SeatLife {
 	/** {@code v} sits down on the seat it's got to; false if it can't. */
 	static boolean sit(Villager v, Found at) {
 		SitDownTalks.Seat s = at.seat();
+		if (v.level() instanceof ServerLevel level && OffRoofs.onRoof(level, s.pos())) {
+			return false;
+		}
 		return s.height() >= 0.0 ? GroundSeats.sitOn(v, s.pos(), s.height(), s.yaw()) : GroundSeats.sitDown(v, Vec3.atBottomCenterOf(at.focus()));
 	}
 

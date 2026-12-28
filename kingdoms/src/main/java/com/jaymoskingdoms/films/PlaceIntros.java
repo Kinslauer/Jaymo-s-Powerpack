@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.films;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.PowersCompat;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +34,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -47,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * place ({@link #arrival}) or one someone pointed you to ({@link #TOLD}), never a guess from the structure's id. Once for the first of each kind (by
  * structure id), kept through death. In the way of {@link BossIntros}:
  * <ul>
- * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
+ * <li>It waits while you are fighting, monsters are near or something is hunting you, then offers again.</li>
  * <li>It waits while you aren't on firm footing ({@link #steady}): swimming, under water, climbing, hanging from a ledge
  * or in the air. Andy, 2026-12-11 (clip: climbing out of the water onto a fishing boat, the film began, held him
  * still and he sank under its hull).</li>
@@ -75,10 +78,14 @@ public final class PlaceIntros {
 	/**
 	 * Andy, 2026-12-11 ("area cutscenes within 30 blocks of each other should play at the same time, so you dont get a
 	 * bunch in a row"): places waiting for a film whose boxes come within GROUP_RANGE blocks of each other (edge to edge)
-	 * are filmed as one; a new place that near one filmed in the last RECENT_TICKS counts as seen with no film.
+	 * are filmed as one; a new place that near one filmed in the last RECENT_TICKS counts as seen with no film. Farther off, but
+	 * within AREA_RANGE of it, a new place gets no film either, but its kind isn't written down: the next one elsewhere does.
 	 */
 	static final double GROUP_RANGE = 30.0;
+	static final double AREA_RANGE = 500.0;
 	static final long RECENT_TICKS = 20 * 60 * 10;
+	/** A blow given or taken this lately (ticks) is a fight. */
+	static final int COMBAT_TICKS = 20 * 10;
 	/** A group film runs this much longer for each place past the first (ticks), up to GROUP_MAX_TICKS (Andy: 2 s each, up to 11 s). */
 	static final int GROUP_EXTRA_TICKS = 40, GROUP_MAX_TICKS = 220;
 
@@ -129,9 +136,9 @@ public final class PlaceIntros {
 	}
 
 	/** A place waiting for its film, and its heart (see {@link Play#focus}). */
-	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name, BlockPos focus) {
-		Pending(String kind, StructureStart start, long since, boolean replay) {
-			this(kind, start.getBoundingBox(), since, replay, "", heart(start));
+	private record Pending(String kind, ResourceKey<Level> dimension, BoundingBox box, long since, boolean replay, String name, BlockPos focus) {
+		Pending(String kind, ResourceKey<Level> dimension, StructureStart start, long since, boolean replay) {
+			this(kind, dimension, start.getBoundingBox(), since, replay, "", heart(start));
 		}
 
 		/** Named as the journal names its kind if someone pointed {@code player} here ({@link #TOLD}); else left unnamed. */
@@ -139,7 +146,7 @@ public final class PlaceIntros {
 			if (!this.name.isEmpty() || told(player, this.box) == null) {
 				return this;
 			}
-			return new Pending(this.kind, this.box, this.since, this.replay, pretty(this.kind.substring(this.kind.indexOf(':') + 1)), this.focus);
+			return new Pending(this.kind, this.dimension, this.box, this.since, this.replay, pretty(this.kind.substring(this.kind.indexOf(':') + 1)), this.focus);
 		}
 	}
 
@@ -166,8 +173,8 @@ public final class PlaceIntros {
 		}
 	}
 
-	/** A place filmed lately, and when (game time): a new place near it counts as seen quietly ({@link #RECENT_TICKS}). */
-	private record Filmed(BoundingBox box, long at) {
+	/** A place filmed lately, and when (game time): a new place in its area gets no film ({@link #RECENT_TICKS}). */
+	private record Filmed(ResourceKey<Level> dimension, BoundingBox box, long at) {
 	}
 
 	/** The places waiting for a film, oldest first (Andy 2026-12-11: none dropped because another was waiting). */
@@ -222,12 +229,12 @@ public final class PlaceIntros {
 		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
 			return;
 		}
-		wait(player, new Pending(kind, start, player.level().getGameTime(), false));
+		wait(player, new Pending(kind, player.level().dimension(), start, player.level().getGameTime(), false));
 	}
 
 	/**
-	 * {@code place} waits its turn for a film, unless its kind already waits, or it lies near a place filmed lately: then
-	 * it counts as seen, with no film (Andy, 2026-12-11).
+	 * {@code place} waits its turn for a film, unless its kind already waits, or it lies in the area of a place filmed
+	 * lately: then it gets no film ({@link #passOver}).
 	 */
 	private static void wait(ServerPlayer player, Pending place) {
 		List<Pending> queue = PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
@@ -241,8 +248,8 @@ public final class PlaceIntros {
 		if (recent != null) {
 			recent.removeIf(f -> now - f.at > RECENT_TICKS);
 			for (Filmed f : recent) {
-				if (apart(f.box, place.box) <= GROUP_RANGE) {
-					seen(player, place.kind);
+				if (sameArea(f.dimension, f.box, place)) {
+					passOver(player, f.box, place);
 					if (queue.isEmpty()) {
 						PENDING.remove(player.getUUID());
 					}
@@ -251,6 +258,29 @@ public final class PlaceIntros {
 			}
 		}
 		queue.add(place);
+	}
+
+	/** Keep the camera group tight, but allow only one automatic film in the surrounding area. */
+	private static boolean sameArea(ResourceKey<Level> dimension, BoundingBox a, Pending place) {
+		if (!dimension.equals(place.dimension)) {
+			return false;
+		}
+		BoundingBox b = place.box;
+		BlockPos first = a.getCenter(), second = b.getCenter();
+		double dx = (double) first.getX() - second.getX();
+		double dz = (double) first.getZ() - second.getZ();
+		return dx * dx + dz * dz <= AREA_RANGE * AREA_RANGE || apart(a, b) <= GROUP_RANGE;
+	}
+
+	/**
+	 * {@code place} gets no film, being in the area of {@code filmed}. Its kind counts as seen only if it's near enough to have
+	 * been in that film ({@link #GROUP_RANGE}), or it's a tale's place (there's only the one); else the next of its kind,
+	 * somewhere else, still gets its film.
+	 */
+	private static void passOver(ServerPlayer player, BoundingBox filmed, Pending place) {
+		if (apart(filmed, place.box) <= GROUP_RANGE || place.kind.startsWith("tale:")) {
+			seen(player, place.kind);
+		}
 	}
 
 	/** How far apart two boxes are (blocks), edge to edge: 0 where they touch or overlap. */
@@ -302,7 +332,7 @@ public final class PlaceIntros {
 		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
 			return;
 		}
-		wait(player, new Pending(kind, box, player.level().getGameTime(), false, name, box.getCenter()));
+		wait(player, new Pending(kind, player.level().dimension(), box, player.level().getGameTime(), false, name, box.getCenter()));
 	}
 
 	/** "village_plains" as "Village Plains" (the journal's way of naming a place). */
@@ -360,7 +390,7 @@ public final class PlaceIntros {
 		while (grew) {
 			grew = false;
 			for (Pending p : queue) {
-				if (group.contains(p)) {
+				if (group.contains(p) || !p.dimension.equals(group.get(0).dimension)) {
 					continue;
 				}
 				for (Pending g : group) {
@@ -386,9 +416,19 @@ public final class PlaceIntros {
 		return player.isPassenger() || player.getAbilities().flying || player.onGround();
 	}
 
+	/** Recent blows still count when the attacker has fallen or Kingdoms is running alone. */
+	static boolean inCombat(ServerPlayer player) {
+		return lately(player, player.getLastHurtMobTimestamp()) || lately(player, player.getLastHurtByMobTimestamp()) || PowersCompat.inCombat(player);
+	}
+
+	/** Whether a blow struck at {@code stamp} (the player's own ticks; 0 for none) is recent enough to still be a fight. */
+	static boolean lately(ServerPlayer player, int stamp) {
+		return stamp > 0 && player.tickCount - stamp < COMBAT_TICKS;
+	}
+
 	/** Monsters near, or anything hunting them: the film waits. */
 	private static boolean threatened(ServerPlayer player) {
-		return !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HOSTILE_RANGE),
+		return inCombat(player) || !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HOSTILE_RANGE),
 			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player)).isEmpty();
 	}
 
@@ -439,7 +479,7 @@ public final class PlaceIntros {
 			StructureStart start = here.getValue();
 			Identifier id = registry.getKey(structure);
 			if (start != null && start.isValid() && id != null) {
-				offer(player, List.of(new Pending(id.toString(), start, level.getGameTime(), true)));
+				offer(player, List.of(new Pending(id.toString(), level.dimension(), start, level.getGameTime(), true)));
 				return 1;
 			}
 		}
@@ -460,7 +500,7 @@ public final class PlaceIntros {
 			StructureStart start = level.structureManager().getStructureAt(pos, structure);
 			if (start.isValid()) {
 				best = d;
-				found = new Pending(parts[0], start, level.getGameTime(), true);
+				found = new Pending(parts[0], level.dimension(), start, level.getGameTime(), true);
 			}
 		}
 		if (found == null) {
@@ -484,10 +524,20 @@ public final class PlaceIntros {
 				List<Filmed> recent = RECENT.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
 				for (Pending p : watch.group) {
 					if (queue != null) {
-						queue.removeIf(q -> q.kind.equals(p.kind));
+						// Includes discoveries queued during combat or while the client was answering.
+						queue.removeIf(q -> {
+							if (q.kind.equals(p.kind)) {
+								return true;
+							}
+							if (sameArea(p.dimension, p.box, q)) {
+								passOver(player, p.box, q);
+								return true;
+							}
+							return false;
+						});
 					}
 					seen(player, p.kind);
-					recent.add(new Filmed(p.box, now));
+					recent.add(new Filmed(p.dimension, p.box, now));
 				}
 				if (queue != null && queue.isEmpty()) {
 					PENDING.remove(player.getUUID());

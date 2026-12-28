@@ -54,7 +54,7 @@ public final class Rust {
 	static final int CHECK = 200;
 	static final double RANGE = 48.0;
 	/** Rust a check: in water (or an item lying in it, or in the rain), worn soaked, worn wet; sea water times this. */
-	static final float IN_WATER = 1.0F, SOAKED = 0.6F, WET = 0.25F, SEA = 2.0F;
+	static final float IN_WATER = 0.5F, SOAKED = 0.3F, WET = 0.125F, SEA = 2.0F;
 	/** From this much rust it eats the metal: a point of durability a check it grows, at a chance of rust / MAX. */
 	public static final int EATS = 30;
 	/** Rust a mob's armour comes with: the dead's least; how often the living's is clean, and its most otherwise. */

@@ -63,7 +63,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public final class RustingIron {
 	/** The chance a random tick moves wet iron on a step: in or against water, rained on, out in sea air when dry. */
-	static final float IN_WATER = 0.05F, RAINED_ON = 0.03F, SEA_AIR = 0.004F;
+	static final float IN_WATER = 0.025F, RAINED_ON = 0.015F, SEA_AIR = 0.002F;
 	/** How much softer (of its breaking time) each step is: spotted, rusty, corroded. */
 	static final float[] SOFTER = {0.9F, 0.75F, 0.6F};
 

@@ -114,7 +114,7 @@ public final class FistTests {
 			}
 			check(helper, swing.beat == n && swing.state == Swing.State.ATTACK, "punch %s follows on: beat %s, %s", n, swing.beat, swing.state);
 			hands.append(swing.move.off() ? 'o' : 'm');
-			check(helper, swing.paced >= 2 && swing.paced <= 4, "punch %s goes at its own pace, %s ticks", n, swing.paced);
+			check(helper, swing.paced >= Fists.QUICKEST && swing.paced <= Fists.SLOWEST, "punch %s goes at its own pace, %s ticks", n, swing.paced);
 			while (swing.struck.isEmpty() && swing.state == Swing.State.ATTACK && swing.beat == n) {
 				run(helper, 1, player, bag);
 				ticks++;
@@ -128,16 +128,60 @@ public final class FistTests {
 			bag.setPos(helper.absoluteVec(new Vec3(4.5, 1.0, 3.9)));
 		}
 		check(helper, hands.toString().equals("omom"), "the hands take turns: %s", hands);
-		check(helper, ticks <= 16, "four punches in %s ticks", ticks);
+		check(helper, ticks <= 4 * Fists.SLOWEST, "four punches in %s ticks", ticks);
 		bag.discard();
 		done(helper, player);
 		helper.succeed();
 	}
 
-	/** Andy's pace: 3.5 ticks a punch to 1.5, and whole ticks that come to it over a flurry. */
+	/** A blow of the string lands twice as hard as the same blow thrown outside it. */
+	@GameTest
+	public void theStringHitsTwiceAsHard(GameTestHelper helper) {
+		floor(helper);
+		float[] dealt = new float[2];
+		for (int i = 0; i < 2; i++) {
+			ServerPlayer player = boxer(helper);
+			Zombie bag = bag(helper, 3.9);
+			bag.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
+			Swing.press(player);
+			Swing swing = Swing.of(player);
+			if (i == 1) {
+				swing.begin(swing.move);
+			}
+			check(helper, Fists.weight(swing) == (i == 0 ? Fists.STRING_DAMAGE : 1.0F), "blow %s weighs %s", i, Fists.weight(swing));
+			run(helper, i == 0 ? swing.paced : swing.move.duration(), player, bag);
+			dealt[i] = 1000.0F - bag.getHealth();
+			bag.discard();
+			done(helper, player);
+		}
+		check(helper, dealt[1] > 0.0F && Math.abs(dealt[0] / dealt[1] - Fists.STRING_DAMAGE) < 0.05F, "in the string %s, outside it %s", dealt[0], dealt[1]);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void boxingReturnGivesWayImmediately(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = boxer(helper);
+		Swing.press(player);
+		Swing swing = Swing.of(player);
+		Swing.cancelRecovery(player);
+		check(helper, swing.state == Swing.State.ATTACK, "a recovery cancel leaves the punch intact");
+		run(helper, swing.paced, player);
+		check(helper, swing.freeRecovery() && Swing.yields(player), "can dodge on the first tick back");
+		Swing.press(player);
+		check(helper, swing.state == Swing.State.ATTACK && swing.beat == 2, "the next punch chains immediately");
+		run(helper, swing.paced + 4, player);
+		check(helper, swing.freeRecovery() && swing.elapsed() == 2, "four ticks into the slower return");
+		Swing.cancelRecovery(player);
+		check(helper, !Swing.busy(player), "another action ends the return");
+		done(helper, player);
+		helper.succeed();
+	}
+
+	/** Punch pace from low to high Finesse, and whole ticks that come to it over a flurry. */
 	@GameTest
 	public void thePaceComesOut(GameTestHelper helper) {
-		for (float cycle : new float[] {3.5F, 3.0F, 2.6F, 7.0F}) {
+		for (float cycle : new float[] {9.0F, 8.25F, 7.5F, 6.0F}) {
 			int sum = 0;
 			for (int i = 0; i < 20; i++) {
 				sum += Fists.ticks(cycle, i);
@@ -166,7 +210,7 @@ public final class FistTests {
 		ServerPlayer player = boxer(helper);
 		Swing.press(player);
 		Swing swing = Swing.of(player);
-		run(helper, 3, player);
+		run(helper, swing.paced - 1, player);
 		check(helper, swing.recoil || swing.state != Swing.State.ATTACK, "the fist is thrown back off the wall: %s %s", swing.state, swing.recoil);
 		done(helper, player);
 		helper.succeed();
@@ -184,7 +228,7 @@ public final class FistTests {
 		int before = worn.getDamageValue();
 		Zombie bag = bag(helper, 3.9);
 		Swing.press(player);
-		run(helper, 5, player, bag);
+		run(helper, Swing.of(player).paced, player, bag);
 		check(helper, Fists.weapon(player).getDamageValue() == before + 1, "it wears by one: %s to %s", before, Fists.weapon(player).getDamageValue());
 		bag.discard();
 		done(helper, player);

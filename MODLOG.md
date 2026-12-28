@@ -20717,3 +20717,30 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
   frost giants, the Wither and others had only their old dust. A heavy blow shows the red star over its drum again; a light
   one is only heard, in the striker's own voice. The star stands where the blow began and doesn't follow a striker who moves.
 - Built; not played.
+
+## 0.39.84 (2026-12-28): Stickier lock-on, a grab that takes the locked foe, Search before Spare (#4344)
+
+- **Lock-on**: a quick turn away no longer drops it. In a fight you have 0.75 seconds to look back, and the zone it holds in is wider; it also lasts longer behind cover and a little past its range. Talking locks hold for 3 seconds. (`LockOnClient`, `LockOn`)
+- **Solmeri Grab and Carry**: it goes for the foe you are locked onto, and never takes the ground instead when they are blocked or out of reach. Torn-up ground starts at one block and grows to eight with practice. (`GravitasActs`, `Boulders`)
+- **Search or spare**: with an empty hand, Shift + right-click on someone you can search only searches them, however long it's held. (`TakedownsClient`, `ContextHints`)
+- **Dragging someone**: hold right-click to throw, tap to set down, Shift + right-click to lift them into your arms. Two quick clicks are no longer taken for one hold. (`CarryUseMixin`)
+- Built; not played.
+
+## 0.39.85 (2026-12-28): slower rust and dirtiness buildup (#4343)
+
+- **Half-speed rust and grime**: armour dirtiness (`ArmourGrime`), gear rust (`Rust`), and wet iron block rusting (`RustingIron`) now build up at half their previous rates, taking twice as long to accumulate.
+- Built; not played.
+
+## 0.39.86 (2026-12-28): boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (#4346)
+
+- **Slower punches**: a bare-handed blow takes 9 ticks with no Finesse and 6 at 100 (it was 3.5 to 1.5), so you see the wind-up and the swing.
+  The arm is drawn back at half speed too.
+- **Nothing holds you in the recovery**: from its first tick another punch, a dodge or dash, a jump, block, grab, grip change, power key or spell
+  cuts it. Being thrown back off a wall or a parry still holds you.
+- **Heavier punches**: every blow of a player's bare-handed string (punches, kicks, elbows, palms) does double damage, a gassed boxer's cap included.
+  A rush, a launch, an air blow and a plunge were never slowed and hit as they did. Stamina a blow is as it was.
+- **Block with your fists** and in first person both forearms cross in front of you, for as long as you hold it, at every guard height.
+- **Within string screen**: a figure throws the move of the row you point at, with the weapon on the rack or bare hands. Auto shows what your style would throw.
+- `fight/Fists`, `Swing`, `BladeSweep`, `Guard`, `GrabPick`, `Wield`, `anim/BodyRig`, `core/Powers`, `core/within/WithinEditor`; client `StringScreen`, `ExecutionsScreen`,
+  `GuardView`, `SwingAnim`, `SwingPose`; `FistTests`.
+- Built; not played. Not seen on screen: how the crossed arms and the preview figure look.

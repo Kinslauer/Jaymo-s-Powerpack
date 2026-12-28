@@ -16,11 +16,25 @@ abstract class McaWayPageMixin {
 	/** (as McaScreensMixin names them: a mixin class can't be referenced from another) */
 	private static final String WAY = "gui.button.way", WAY_PAGE = "way", SHOPS = "gui.button.way.shops", SHOPS_PAGE = "way_shops";
 
+	private boolean jaymoskingdoms$openingTrade;
+
 	@Inject(method = "buttonPressed", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$wayPage(MCAButton button, CallbackInfo ci) {
 		InteractScreen self = (InteractScreen)(Object)this;
 		String id = button.identifier();
-		if ("gui.button.orders".equals(id) && self instanceof McaInteractScreenAccessor interact) {
+		if ("gui.button.trade".equals(id) && !jaymoskingdoms$openingTrade && self instanceof McaInteractScreenAccessor screen
+			&& com.jaymoskingdoms.client.DialogueCinematic.askTrade(() -> {
+				if (net.minecraft.client.Minecraft.getInstance().gui.screen() == self) {
+					jaymoskingdoms$openingTrade = true;
+					try {
+						screen.jaymoskingdoms$press(button);
+					} finally {
+						jaymoskingdoms$openingTrade = false;
+					}
+				}
+			})) {
+			ci.cancel();
+		} else if ("gui.button.orders".equals(id) && self instanceof McaInteractScreenAccessor interact) {
 			// Orders stands in for MCA's Follow Me and Stay Here: our own orders screen for this villager
 			com.jaymoskingdoms.client.FollowersScreen.open(interact.jaymoskingdoms$villager().asEntity());
 			ci.cancel();

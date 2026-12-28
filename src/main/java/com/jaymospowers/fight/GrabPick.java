@@ -97,6 +97,7 @@ public final class GrabPick {
 			Hold.press(player);
 			return;
 		}
+		Swing.cancelRecovery(player);
 		if (Stagger.reeling(player) || Swing.busy(player)) {
 			return;
 		}

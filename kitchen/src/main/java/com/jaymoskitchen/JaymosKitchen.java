@@ -320,11 +320,15 @@ public class JaymosKitchen implements ModInitializer {
 				carried.tossHold(ctx.player(), payload.down());
 			}
 		});
-		// (Andy's picks, 2026-12-18) Shift + right-click on a body held or dragged: Jaymo's Powers' body menu on it
+		// Shift + right-click lifts a dragged body. In the arms it opens the body menu.
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.HeldMenu.TYPE, (payload, ctx) -> {
 			CorpseEntity body = CorpseEntity.carriedBy(ctx.player());
 			if (body == null) {
-				body = CorpseEntity.draggedBy(ctx.player());
+				CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
+				if (dragged != null) {
+					dragged.liftFromDrag(ctx.player());
+				}
+				return;
 			}
 			if (body != null && net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymos:body_menu_open")
 				instanceof java.util.function.Consumer<?> open) {

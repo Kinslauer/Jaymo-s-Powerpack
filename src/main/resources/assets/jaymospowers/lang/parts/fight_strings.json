@@ -1,6 +1,6 @@
 {
   "screen.jaymospowers.string.title": "%s string",
-  "screen.jaymospowers.string.hint": "Click a move or ability to cycle through your choices.",
+  "screen.jaymospowers.string.hint": "Hover a row to preview its attack. Click to cycle choices.",
   "screen.jaymospowers.string.default": "Auto (move %s)",
   "screen.jaymospowers.string.move": "Move %s  (%s ticks)",
   "screen.jaymospowers.string.none": "No ability",

@@ -3,6 +3,8 @@ package com.jaymospowers.client.finisher;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.Takedowns;
 import com.jaymospowers.core.BodyMenu;
+import com.jaymospowers.core.Carry;
+import com.jaymospowers.power.web.KitchenCompat;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -110,11 +112,11 @@ public final class TakedownsClient {
 
 	private static @Nullable LivingEntity find(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || minecraft.level == null || player.isSpectator() || !player.isAlive() || Finishers.busy(player)) {
+		if (player == null || minecraft.level == null || player.isSpectator() || !player.isAlive() || Finishers.busy(player) || Carry.isCarrying(player)) {
 			return null;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
-			&& (Finishers.lethalTakedown(player, body) || Finishers.quietTakedown(player, body))) {
+			&& (Finishers.lethalTakedown(player, body) || Finishers.quietTakedown(player, body) || searchable(player, body))) {
 			return body;
 		}
 		if (!Takedowns.powerTakedown(player)) {
@@ -134,7 +136,14 @@ public final class TakedownsClient {
 
 	/** Whether the spare's short hold has something for {@code body}: put out cold or choked close by, or the power's takedown in range. */
 	private static boolean out(LocalPlayer player, LivingEntity body) {
-		return Finishers.outColdTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
+		return !searchable(player, body) && (Finishers.outColdTakedown(player, body)
+			|| Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE);
+	}
+
+	/** A searchable body wins over a close spare and over a power aimed at a different foe. */
+	public static boolean searchOwns(LocalPlayer player, LivingEntity victim) {
+		return searchable(player, victim) && !Carry.isCarried(victim) && !Finishers.questionTakedown(player, victim)
+			&& (Finishers.outColdTakedown(player, victim) || Takedowns.powerTakedown(player));
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -159,7 +168,7 @@ public final class TakedownsClient {
 				// let go: filled, and short of the questioning, it's put out cold (or whatever the short hold does there)
 				if (held >= OUT_TICKS && out) {
 					ClientPlayNetworking.send(new Finishers.Takedown(spareOn, false, false));
-				} else if (held <= BodyMenu.TAP_TICKS && searchable(player, body)) {
+				} else if (held < QUESTION_TICKS && searchable(player, body)) {
 					// (Andy, 2026-12-17: "I was unable to search this downed enemy") a tap isn't the spare, which is a
 					// hold: it's the loot gesture's, as Shift + right tap is on any corpse, straight to what they carry
 					ClientPlayNetworking.send(new BodyMenu.Loot(spareOn));
@@ -176,6 +185,17 @@ public final class TakedownsClient {
 		}
 		if (owned || !player.isShiftKeyDown() || Finishers.busy(player)
 			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse(minecraft)) {
+			return;
+		}
+		// Reserve the whole press for the body under the crosshair, even with a different foe locked.
+		// Holding the button through the search must never start a spare.
+		if (Carry.isCarrying(player) || KitchenCompat.isCarryingCorpse(player) || KitchenCompat.draggedCorpse(player) != null) {
+			return;
+		}
+		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity victim
+			&& searchOwns(player, victim) && minecraft.options.keyUse.consumeClick()) {
+			owned = true;
+			ClientPlayNetworking.send(new BodyMenu.Loot(victim.getId()));
 			return;
 		}
 		LivingEntity body = candidate(minecraft);

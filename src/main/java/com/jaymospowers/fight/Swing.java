@@ -78,6 +78,8 @@ public final class Swing {
 	int beat, riposteDepth;
 	/** The ticks this stroke really takes, for a punch ({@link Fists#ticks}), or 0 for a weapon's own; and punches thrown so far. */
 	int paced, punches;
+	/** Whether this is a player's bare-handed blow of the string at their own tempo, not a rush's ({@link Fists#weight}). */
+	boolean measured;
 	/** How many punches of a rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
 	int rush;
 	private int rushing;
@@ -394,7 +396,7 @@ public final class Swing {
 					if (follow != null) {
 						swing.begin(follow);
 					}
-				} else if (swing.move != null && swing.move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, swing.move.recovery() * 3 / 5)) {
+				} else if (swing.freeRecovery() || swing.move != null && yields(true, swing.move, elapsed)) {
 					Move air = AirFight.pickPress(player, style);
 					swing.open(style, air, direction);
 				}
@@ -526,6 +528,7 @@ public final class Swing {
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
 		this.rush = string && this.style == Style.FIST ? this.rushing : 0;
 		this.rushing = 0;
+		this.measured = string && this.style == Style.FIST && this.rush == 0 && this.owner instanceof Player;
 		this.paced = this.rush > 0 ? Fists.LEAST : string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
 		this.paced = Drill.slowed(this.owner, this.paced, next);
 		if (this.owed > 0) {
@@ -632,8 +635,29 @@ public final class Swing {
 		this.start = this.owner.tickCount;
 		this.queued = false;
 		this.recoil = recoil;
+		if (freeRecovery()) {
+			// Run the return clip at half speed on both sides, independent of punch speed.
+			this.paced = this.move.duration() * Fists.RETURN_STRETCH;
+			pace(1.0);
+		}
 		this.last = this.lastOff = null;
 		send();
+	}
+
+	boolean freeRecovery() {
+		return this.state == State.RECOVERY && freeRecovery(this.style, this.move, this.recoil);
+	}
+
+	public static boolean freeRecovery(Style style, Move move, boolean recoil) {
+		return !recoil && style == Style.FIST && move.index() >= 0 && move.index() < style.moves.length;
+	}
+
+	/** A fresh action takes over as soon as a boxer starts drawing back. */
+	public static void cancelRecovery(Player player) {
+		Swing swing = LIVE.get(player);
+		if (swing != null && swing.freeRecovery()) {
+			swing.stop();
+		}
 	}
 
 	void stop() {
@@ -657,15 +681,15 @@ public final class Swing {
 	}
 
 	/**
-	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, and late in the recovery (as late
+	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, throughout a boxing return, or late in other recoveries (as late
 	 * as a new first stroke may cut it, {@link #CANCEL_RECOVERY}). Never while the blade is live, in the follow-through or
-	 * early in the recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
+	 * early in a weapon recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
 	 * drops the guard too ({@link Guard#drop}).
 	 */
 	static boolean yields(LivingEntity owner) {
 		Swing swing = LIVE.get(owner);
 		return swing == null || swing.state == State.IDLE || swing.move == null
-			|| yields(swing.state == State.RECOVERY, swing.move, swing.elapsed());
+			|| swing.freeRecovery() || yields(swing.state == State.RECOVERY, swing.move, swing.elapsed());
 	}
 
 	/** The same rule for a stroke of {@code move} known to be {@code elapsed} ticks in (either side). */
@@ -758,12 +782,17 @@ public final class Swing {
 			stop();
 			return;
 		}
-		if (this.owner instanceof Player player && this.state == State.ATTACK && (!ready(player) || !Fists.same(this.weapon, player.getMainHandItem())
+		if (this.owner instanceof Player player && (this.state == State.ATTACK || freeRecovery()) && (!ready(player) || !Fists.same(this.weapon, player.getMainHandItem())
 			|| this.hands != Wield.MAIN && !Wield.pair(player))) {
 			stop();
 			return;
 		}
 		if (this.bound) {
+			return;
+		}
+		if (freeRecovery() && this.owner instanceof ServerPlayer player
+			&& (player.getLastClientInput().jump() || com.jaymospowers.compat.SpellEngineCompat.casting(player))) {
+			stop();
 			return;
 		}
 		boolean waits = this.state == State.ATTACK && Hold.tick(this);
@@ -864,7 +893,7 @@ public final class Swing {
 			stop();
 			return;
 		}
-		pace(elapsed < this.move.recovery() / 2 ? RECOVERY_PACE : 1.0);
+		pace(!freeRecovery() && elapsed < this.move.recovery() / 2 ? RECOVERY_PACE : 1.0);
 	}
 
 	/** The fighter's speed while it swings ({@code share} of its own; 1 lets it go). */
