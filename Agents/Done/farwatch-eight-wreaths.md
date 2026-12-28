@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 pr: 4354
 task: The other eight sigil wreaths, their powers, ranks and interplay (plan step 2)
 branch: claude/eight-wreaths
@@ -15,4 +15,4 @@ owns:
 Each wreath is a `WreathKit`; `SigilWreaths.cast` runs them all. Outside `wreaths/` it touches `Bonds.clinging`, `ZFighterRiteSkyMixin` and `LightTintMixin`
 (The Long Dark), and Kingdoms' `ForbiddenArts`, `ItemBonds` and `RelicCurses`.
 
-578 game tests pass. Not seen in game. Waiting on Andy: his word to merge, and the lore paragraph "The nine wreaths".
+578 game tests pass. Lore approved by Andy; merged 2026-12-28. Not seen in game.
