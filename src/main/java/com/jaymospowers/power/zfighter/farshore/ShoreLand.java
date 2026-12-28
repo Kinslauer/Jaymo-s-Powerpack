@@ -498,6 +498,30 @@ public final class ShoreLand {
 		return Math.hypot(px, pz) > LAND - EDGE ? null : new double[] {px, pz, Math.hypot(x + 0.5 - px, lz + 0.5 - pz)};
 	}
 
+	/** The same, for whoever's looking for one. */
+	public double[] wellAt(int which, int x, int lz) {
+		return this.well(which, x, lz);
+	}
+
+	/** Twain: the lowest block of the land that hangs over {@code x}, {@code z} (its ground, seen from under it), or a height far down where none does. */
+	public int overhead(int x, int z) {
+		boolean other = z > ShoreWorld.OTHER / 2;
+		int lz = other ? z - ShoreWorld.OTHER : z, top = this.twain(other ? 0 : 1, x, lz);
+		return top < -100 || Math.hypot(x, lz) < EYE + 4.0 ? -200 : ShoreWorld.MIDDLE * 2 - top;
+	}
+
+	/** Fathom: whether there's open water there, and all round it for {@code room} blocks. */
+	public boolean open(int x, int z, int room) {
+		for (int i = -1; i <= 1; i++) {
+			for (int j = -1; j <= 1; j++) {
+				if (this.weed(x + i * room, z + j * room) > -1.5) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	private void culletColumn(Pen pen, int x, int z) {
 		int top = this.dunes(x, z);
 		double crust = this.broad(13, x / 21.0, z / 21.0), roll = this.at(12, x, z);

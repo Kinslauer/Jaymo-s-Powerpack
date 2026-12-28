@@ -635,8 +635,50 @@ def egg(b):
     return img
 
 
+# what each leaves: (item, least, most, chance)
+LEAVES = {
+    "duskstrider": [("minecraft:leather", 1, 3, 1), ("minecraft:mutton", 1, 3, 1)],
+    "sunback": [(NS + ":halfday_rock", 2, 5, 1), ("minecraft:magma_cream", 1, 2, 0.6), (NS + ":duskiron_ingot", 1, 1, 0.12)],
+    "palehound": [("minecraft:bone", 1, 3, 1), ("minecraft:leather", 0, 2, 1)],
+    "raftback": [("minecraft:turtle_scute", 4, 9, 1), ("minecraft:seagrass", 6, 14, 1)],
+    "lampjaw": [("minecraft:glow_ink_sac", 1, 3, 1), ("minecraft:lantern", 1, 1, 0.5), (NS + ":tidesteel_ingot", 1, 1, 0.12)],
+    "skimmer": [("minecraft:salmon", 1, 2, 1)],
+    "twinhorn": [("minecraft:mutton", 1, 3, 1), ("minecraft:goat_horn", 1, 1, 0.1)],
+    "gapwing": [("minecraft:phantom_membrane", 3, 7, 1)],
+    "underling": [("minecraft:rotten_flesh", 1, 3, 1), (NS + ":twain_rock", 1, 4, 1), (NS + ":twinsilver_ingot", 1, 1, 0.12)],
+    "shardback": [("minecraft:amethyst_shard", 2, 5, 1), (NS + ":cullet_rock", 1, 3, 1), (NS + ":stormglass_ingot", 1, 1, 0.15)],
+    "glasswing": [("minecraft:glass_pane", 0, 1, 1)],
+    "chimer": [("minecraft:amethyst_shard", 3, 7, 1), ("minecraft:echo_shard", 1, 1, 0.2)],
+    "hidewalker": [("minecraft:leather", 2, 5, 1), ("minecraft:beef", 3, 6, 1)],
+    "gorgetick": [("minecraft:nether_wart", 2, 6, 1), ("minecraft:porkchop", 1, 3, 1), (NS + ":marrowsteel_ingot", 1, 1, 0.12)],
+    "whitecell": [("minecraft:slime_ball", 1, 3, 1)],
+    "porter": [("minecraft:iron_ingot", 1, 3, 1), ("minecraft:copper_ingot", 1, 4, 1)],
+    "lamplegs": [("minecraft:redstone_lamp", 1, 1, 0.6), ("minecraft:iron_nugget", 3, 9, 1), (NS + ":works_rock", 0, 2, 1)],
+    "dropforge": [("minecraft:iron_block", 1, 2, 1), (NS + ":gearbrass_ingot", 1, 1, 0.6), ("minecraft:piston", 1, 3, 1)],
+}
+
+
+def loot(b):
+    pools = []
+    for item, least, most, chance in LEAVES[b.name]:
+        entry = {"type": "minecraft:item", "name": item, "modifier": [
+            {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": least, "max": most}},
+            {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}, "enchantment": "minecraft:looting"}]}
+        if least == most:
+            del entry["modifier"]
+        pool = {"rolls": 1, "entries": [entry]}
+        if chance < 1:
+            pool["condition"] = {"type": "minecraft:random_chance", "chance": chance}
+        pools.append(pool)
+    write(f"{DATA}/loot_table/entities/{b.name}.json", {"type": "minecraft:entity", "pools": pools, "random_sequence": f"{NS}:entities/{b.name}"})
+
+
 def main():
-    lang = {}
+    lang = {
+        f"message.{NS}.duskstrider.tame": "It lowers its head. It'll carry you now.",
+        f"message.{NS}.hidewalker.bare": "It hasn't grown back yet.",
+        f"message.{NS}.porter.robbed": "It stops. It turns round.",
+    }
     for b in BEASTS:
         geo, anims, img, glow = make(b)
         write(f"{ASSETS}/geckolib/models/entity/{b.name}.geo.json", geo)
@@ -648,6 +690,7 @@ def main():
         egg(b).save(f"{ASSETS}/textures/item/farshore/{b.name}_spawn_egg.png")
         write(f"{ASSETS}/models/item/farshore/{b.name}_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/farshore/{b.name}_spawn_egg"}})
         write(f"{ASSETS}/items/{b.name}_spawn_egg.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/farshore/{b.name}_spawn_egg"}})
+        loot(b)
         lang[f"entity.{NS}.{b.name}"] = b.title
         lang[f"item.{NS}.{b.name}_spawn_egg"] = b.title + " Spawn Egg"
     write(f"{ASSETS}/lang/parts/far_shore_beasts.json", lang)

@@ -72,6 +72,7 @@ public final class SpaceFlightClient {
 		FarMapClient.init();
 		FallingWorldClient.init();
 		FarShoreSky.init();
+		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;

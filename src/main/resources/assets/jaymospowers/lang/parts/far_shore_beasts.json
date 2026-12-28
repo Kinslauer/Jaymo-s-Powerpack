@@ -1,4 +1,7 @@
 {
+  "message.jaymospowers.duskstrider.tame": "It lowers its head. It'll carry you now.",
+  "message.jaymospowers.hidewalker.bare": "It hasn't grown back yet.",
+  "message.jaymospowers.porter.robbed": "It stops. It turns round.",
   "entity.jaymospowers.duskstrider": "Duskstrider",
   "item.jaymospowers.duskstrider_spawn_egg": "Duskstrider Spawn Egg",
   "entity.jaymospowers.sunback": "Sunback",
