@@ -38,6 +38,9 @@ import org.jspecify.annotations.Nullable;
  */
 final class PangaeaLanding {
 	private static final int LOOKS_EVERY = 100;
+	/** After one that couldn't come down, this long till it's tried again (looking saves the whole world first). */
+	private static final int WAITS = 24000;
+	private static int notBefore;
 	/** Which chunks have been made is being read off the disk, for this world. */
 	private static @Nullable CompletableFuture<LongArrayList> reading;
 	private static @Nullable World coming;
@@ -49,6 +52,7 @@ final class PangaeaLanding {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			reading = null;
 			coming = null;
+			notBefore = 0;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % LOOKS_EVERY == 0) {
@@ -74,6 +78,9 @@ final class PangaeaLanding {
 			return;
 		}
 		if (reading == null) {
+			if (server.getTickCount() < notBefore) {
+				return;
+			}
 			coming = next(server, joined);
 			if (coming != null) {
 				// (all of it down on the disk first, so nothing made a moment ago is missed)
@@ -92,6 +99,7 @@ final class PangaeaLanding {
 		} catch (RuntimeException e) {
 			JaymosPowers.LOGGER.warn("{} can't come down yet: what's been made couldn't be read", coming, e);
 			reading = null;
+			notBefore = server.getTickCount() + WAITS;
 			return;
 		}
 		reading = null;
@@ -105,6 +113,8 @@ final class PangaeaLanding {
 		int[] cell = where(land.plan(), made);
 		if (cell != null) {
 			land(server, joined, new Landed(coming, cell[0], cell[1]));
+		} else {
+			notBefore = server.getTickCount() + WAITS;
 		}
 	}
 
@@ -129,6 +139,7 @@ final class PangaeaLanding {
 			PangaeaJoined.set(server, joined.with(one));
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.error("{} couldn't come down: it couldn't be written down", one.world(), e);
+			notBefore = server.getTickCount() + WAITS;
 			return;
 		}
 		HomeMap.again(server);
