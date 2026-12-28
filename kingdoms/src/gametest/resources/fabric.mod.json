@@ -5,6 +5,9 @@
 	"name": "Jaymo's Kingdoms game tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"com.jaymoskingdoms.CloseWatch"
+		],
 		"fabric-gametest": [
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.PackWaterTests",
