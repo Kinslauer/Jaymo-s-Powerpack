@@ -1603,3 +1603,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - Working rats, butterfly orchards, elephant caravans, ostrich couriers and eggs, ant colonies, honey and bears, trained animal exports.
 - Overheard and direct boasts, crier results, rivalries, sore losers, travelling news. Tall tales welcome. Keep all five lines about three summers, Berrin, two raids, diamond sword and three sons.
 - Hippo crossings, vultures marking bodies, rhino hunting rites (everyone else calls it old jungle bullshit), territorial lions, towns living with tigers, depletion and rewarding releases.
+
+- 2026-12-28 (Andy, the Gatekeeper's power, Claude app): the Gatekeeper took his power from the patrons: "he fooled some by faking fealty, or killed the others to take it", "He took it from them". Claude's placement, for Andy to approve: the seven were fooled, the forgotten ones killed (Lore.md, "The man who knelt", marked new). Merged with the Farwatch film's game work (worlds bursting, falling up onto a near world, the Gatekeeper behind the incursions and his tendrils, the Patron Portion) on his "Merge both", PR #4350; not played.
