@@ -690,7 +690,7 @@ public final class Frights {
 
 	static boolean unsafeForWork(LivingEntity who) {
 		return scared(who.getUUID()) || FIGHT_UNTIL.containsKey(who.getUUID()) || who.hurtTime > 0
-			|| who instanceof Mob mob && mob.getTarget() != null;
+			|| who instanceof Mob mob && Comrades.target(mob) != null;
 	}
 
 	static void pauseWork(Villager v, long now) {

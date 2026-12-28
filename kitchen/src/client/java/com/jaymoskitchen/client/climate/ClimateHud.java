@@ -188,7 +188,8 @@ public final class ClimateHud {
 			return;
 		}
 		LocalPlayer player = minecraft.player;
-		float alpha = AUTO_HUD ? foodAlpha(delta.getGameTimeDeltaPartialTick(false)) : 1.0F;
+		// (low on water it stays up, as Auto HUD keeps a low food bar up)
+		float alpha = AUTO_HUD && Thirst.water(player) > Thirst.NO_SPRINT ? foodAlpha(delta.getGameTimeDeltaPartialTick(false)) : 1.0F;
 		if (alpha <= 0.0F) {
 			return;
 		}

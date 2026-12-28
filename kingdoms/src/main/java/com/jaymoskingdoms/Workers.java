@@ -265,7 +265,7 @@ public final class Workers {
 		}
 		if (FarmFamily.is(mob)) {
 			// a farmhand's family (FarmhandHome): wary of monsters, indoors at night, at work on their farm by day
-			return !Frights.unsafeForWork(mob) && FarmFamily.step(level, w);
+			return FarmFamily.step(level, w);
 		}
 		if (w.role() == Pirates.SHIPWRIGHT && !Frights.unsafeForWork(mob) && Shipyards.step(level, w)) {
 			// a harbour's shipwright with a ship on his slip: at the work by day (Shipyards)
