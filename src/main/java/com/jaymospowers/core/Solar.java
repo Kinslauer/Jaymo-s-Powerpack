@@ -217,7 +217,7 @@ public final class Solar {
 		com.jaymospowers.power.zfighter.farshore.ShoreWorld shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.of(index);
 		if (shore != null) {
 			// (on a map of its own, round the red sun)
-			Vec3 at = shore.centre(clock).subtract(com.jaymospowers.power.zfighter.farshore.FarShore.SUN);
+			net.minecraft.world.phys.Vec3 at = shore.centre(clock).subtract(com.jaymospowers.power.zfighter.farshore.FarShore.SUN);
 			return new double[] {at.x / SCALE, at.z / SCALE};
 		}
 		double orbit = orbit(index);
