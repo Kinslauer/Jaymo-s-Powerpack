@@ -18,4 +18,4 @@ Each wreath is a `WreathKit`; `SigilWreaths.cast` runs them all. Outside `wreath
 578 game tests pass. Not seen in game. Waiting on Andy: his word to merge, and the lore paragraph "The nine wreaths".
 
 ## Notes
-- 2026-12-28 17:37 PR #4354 is merged into master; moved to Agents/Done.
+- 2026-12-28 23:52 PR #4354 is merged into master; moved to Agents/Done.
