@@ -345,7 +345,7 @@ public final class Adventurers {
 		}
 		BlockState chair = level.getBlockState(place.seat());
 		boolean stair = chair.getBlock() instanceof StairBlock;
-		if (stair ? GroundSeats.sitOn(v, place.seat(), 0.5, chair.getValue(StairBlock.FACING).getOpposite().toYRot()) : GroundSeats.sitDown(v, table)) {
+		if (stair ? !OffRoofs.onRoof(level, place.seat()) && GroundSeats.sitOn(v, place.seat(), 0.5, chair.getValue(StairBlock.FACING).getOpposite().toYRot()) : GroundSeats.sitDown(v, table)) {
 			SAT.add(v.getUUID());
 			MOVES.put(v.getUUID(), now + SIT + v.getRandom().nextInt(SIT));
 		}

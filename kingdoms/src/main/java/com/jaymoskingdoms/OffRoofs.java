@@ -76,8 +76,8 @@ public final class OffRoofs {
 	/** How often (ticks) the castles' posts are gathered again. */
 	static final int POSTS_EVERY = 600;
 
-	/** Per mob on a roof: when it was first seen idle there, when it set off down (0: not yet), and the spot it walks to. */
-	private record Up(long since, long setOff, @Nullable BlockPos to) {
+	/** Per mob on a roof: when and where it was first seen idle there, when it set off down (0: not yet), and the spot it walks to. */
+	private record Up(long since, long setOff, @Nullable BlockPos to, BlockPos first) {
 	}
 
 	private static final Map<UUID, Up> UP = new HashMap<>();
@@ -405,11 +405,14 @@ public final class OffRoofs {
 					continue;
 				}
 				Up was = UP.get(id);
-				Up up = was != null ? was : new Up(now, 0L, null);
+				Up up = was != null ? was : new Up(now, 0L, null, feet);
 				if (now - up.since() >= IDLE_TICKS) {
+					BlockPos first = up.first();
 					up = walkDown(level, m, up, now);
 					if (up == null) {
-						if (NpcPace.humanoid(m) || m instanceof AbstractHorse) {
+						// (stuck up there in a town, and not going about something: set down in the street)
+						if ((NpcPace.humanoid(m) || m instanceof AbstractHorse) && feet.closerThan(first, 2.0)
+							&& Factions.at(server, level, feet) != null) {
 							m.getNavigation().stop();
 							relocate(level, m, feet);
 						}
@@ -469,7 +472,7 @@ public final class OffRoofs {
 		if (m.getNavigation().isDone()) {
 			m.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, WALK_SPEED);
 		}
-		return new Up(up.since(), up.setOff() != 0L ? up.setOff() : now, to);
+		return new Up(up.since(), up.setOff() != 0L ? up.setOff() : now, to, up.first());
 	}
 
 	/** A ground spot near {@code m} it can walk to ({@code was} first, if it still can), or null. */

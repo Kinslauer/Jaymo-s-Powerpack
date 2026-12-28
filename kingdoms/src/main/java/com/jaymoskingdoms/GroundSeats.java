@@ -99,9 +99,6 @@ public final class GroundSeats {
 		if (!(m.level() instanceof ServerLevel level) || m.isPassenger() || m.isVehicle()) {
 			return m.getVehicle() instanceof Cushion;
 		}
-		if (OffRoofs.onRoof(level, pos)) {
-			return false;
-		}
 		Vec3 at = new Vec3(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5);
 		if (!level.getEntitiesOfClass(Cushion.class, AABB.ofSize(at, 0.6, 0.8, 0.6), c -> c.isAlive() && c.isVehicle()).isEmpty()) {
 			return false;

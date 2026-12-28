@@ -333,7 +333,7 @@ final class BellTime {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, seat.pos(), WALK, 0);
 				return Step.GOING;
 			}
-			if (!GroundSeats.sitOn(v, seat.pos(), seat.height(), seat.yaw())) {
+			if (OffRoofs.onRoof(level, seat.pos()) || !GroundSeats.sitOn(v, seat.pos(), seat.height(), seat.yaw())) {
 				return Step.DONE;
 			}
 			at.sat = true;
