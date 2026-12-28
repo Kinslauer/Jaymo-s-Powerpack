@@ -78,10 +78,17 @@ public final class Swing {
 	int beat, riposteDepth;
 	/** The ticks this stroke really takes, for a punch ({@link Fists#ticks}), or 0 for a weapon's own; and punches thrown so far. */
 	int paced, punches;
+	/** Whether this is a player's bare-handed blow of the string at their own tempo, not a rush's ({@link Fists#weight}). */
+	boolean measured;
+	/** Whether this is the kick off the guard key, which knocks a held guard aside ({@link FrontKick}). */
+	boolean guardKick;
 	/** How many punches of a rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
 	int rush;
 	private int rushing;
 	java.util.@Nullable UUID answerTo;
+	/** Locked in a bind ({@link BladeBind}); answering a parry just made; and which way it was steered, or {@link Strings#NONE}. */
+	boolean bound, riposte;
+	int steered = Strings.NONE;
 	boolean running;
 	int linked = -1;
 	boolean sounded;
@@ -157,6 +164,9 @@ public final class Swing {
 		Evade.init();
 		Guard.init();
 		Opening.init();
+		Drill.init();
+		Coaching.init();
+		BladeBind.init();
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
 			if (entity instanceof net.minecraft.world.entity.Mob mob) {
 				Swing swing = of(mob);
@@ -175,6 +185,9 @@ public final class Swing {
 			KatanaSheath.clear();
 			BowStance.clear();
 			DashBlow.clear();
+			Drill.clear();
+			Coaching.clear();
+			BladeBind.clear();
 		});
 	}
 
@@ -207,6 +220,15 @@ public final class Swing {
 		this.airborne = !this.owner.onGround() && (this.style.isAerial(this.move) || this.move == this.style.plunge);
 		AirFight.onHold(this);
 		DashBlow.wait(this);
+		send();
+	}
+
+	/** This stroke's blade is locked with another's, and stands where it is ({@link BladeBind}). */
+	void lock() {
+		this.ahead = time(this.owner.tickCount - this.start);
+		this.bound = this.holding = true;
+		this.caughtFrom = -1.0F;
+		this.heldFrom = this.owner.tickCount;
 		send();
 	}
 
@@ -324,13 +346,24 @@ public final class Swing {
 		return style.moves[pick < 0 ? (number == 4 ? style.moves.length - 1 : (number - 1) % style.moves.length) : pick];
 	}
 
+	/** {@code player} throws the front kick, on no string. False while another stroke is under way (a boxing return gives way). */
+	static boolean kick(ServerPlayer player) {
+		cancelRecovery(player);
+		if (busy(player)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		swing.begin(Style.FIST.moves[Fists.FRONT_KICK], false, false, true);
+		return true;
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
 		press(player, Strings.NONE);
 	}
 
 	static void press(ServerPlayer player, int direction) {
-		if (BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
+		if (BladeBind.push(player) || BowStance.press(player, direction) || Guard.attack(player) || !ready(player) || Ripostes.locked(player)) {
 			return;
 		}
 		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
@@ -338,7 +371,7 @@ public final class Swing {
 		if (style == null) {
 			return;
 		}
-		if (swing.state != State.IDLE && swing.style != style) {
+		if (swing.state != State.IDLE && swing.style != style && !swing.guardKick) {
 			swing.stop(); // (another weapon in the hand since)
 		}
 		int elapsed = swing.elapsed();
@@ -349,6 +382,14 @@ public final class Swing {
 				swing.open(style, air, direction);
 			}
 			case ATTACK -> {
+				if (swing.guardKick) {
+					// (a click late in the kick is kept: a string opens as the foot comes down)
+					if (FightModules.BUFFER && swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
+						swing.queued = true;
+						swing.queuedDirection = direction;
+					}
+					return;
+				}
 				if (swing.pressedAt < 0) {
 					swing.pressedAt = elapsed; // (the first click alone is judged, so mashing never links)
 					swing.pressedDirection = direction;
@@ -376,7 +417,7 @@ public final class Swing {
 					if (follow != null) {
 						swing.begin(follow);
 					}
-				} else if (swing.move != null && swing.move.recovery() - elapsed <= Math.min(CANCEL_RECOVERY, swing.move.recovery() * 3 / 5)) {
+				} else if (swing.freeRecovery() || swing.move != null && yields(true, swing.move, elapsed)) {
 					Move air = AirFight.pickPress(player, style);
 					swing.open(style, air, direction);
 				}
@@ -399,7 +440,7 @@ public final class Swing {
 	}
 
 	private @Nullable Move follow(int direction) {
-		if (this.move == null || this.recoil) {
+		if (this.move == null || this.recoil || this.guardKick) {
 			return null;
 		}
 		if (this.beat == 0) {
@@ -484,7 +525,14 @@ public final class Swing {
 	}
 
 	private void begin(Move next, boolean sprint, boolean string) {
-		this.holding = this.waited = this.let = this.airborne = false;
+		begin(next, sprint, string, false);
+	}
+
+	/** {@code kick}: the guard key's kick, a bare body's blow whatever is in the hand. */
+	private void begin(Move next, boolean sprint, boolean string, boolean kick) {
+		this.holding = this.waited = this.let = this.airborne = this.bound = false;
+		this.guardKick = kick;
+		this.steered = Strings.NONE;
 		this.ahead = this.charge = 0.0F;
 		this.caughtFrom = -1.0F;
 		this.began = this.owner.tickCount;
@@ -501,13 +549,15 @@ public final class Swing {
 		// A riposte picks up the very same clip closer to contact. Phase sends that offset to every viewer.
 		this.start = this.owner.tickCount - (this.riposteDepth > 0 ? Math.max(0, next.liveFrom() - 8) : 0);
 		this.weapon = this.owner.getMainHandItem();
-		this.style = style(this.owner);
+		this.style = kick ? Style.FIST : style(this.owner);
 		this.hands = this.throwing;
 		this.grip = Wield.grip(this.owner, this.style);
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
 		this.rush = string && this.style == Style.FIST ? this.rushing : 0;
 		this.rushing = 0;
+		this.measured = string && this.style == Style.FIST && this.rush == 0 && this.owner instanceof Player;
 		this.paced = this.rush > 0 ? Fists.LEAST : string && this.style == Style.FIST ? Fists.ticks(Fists.cycle(this.owner) * Fists.slowness(this.owner, next), this.punches++) : Wield.ticks(this.grip, this.style, next);
+		this.paced = Drill.slowed(this.owner, this.paced, next);
 		if (this.owed > 0) {
 			if ((int) time(this.owed + 1) <= next.liveTo()) {
 				this.start -= this.owed;
@@ -515,7 +565,7 @@ public final class Swing {
 			this.owed = 0;
 		}
 		this.gassed = this.style == Style.FIST && Fists.gassed(this.owner);
-		this.edgeTo = School.edgeTo(this.owner, this.style, striker()) + Fists.reach(this.style, next);
+		this.edgeTo = (kick ? Style.FIST.edgeTo(ItemStack.EMPTY) : School.edgeTo(this.owner, this.style, striker())) + Fists.reach(this.style, next);
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
@@ -525,15 +575,19 @@ public final class Swing {
 		this.lifted = false;
 		this.parried = false;
 		this.recoil = false;
-		this.bonus = Math.max(Guard.riposte(this.owner), Dodge.opening(this.owner));
+		float won = Guard.riposte(this.owner);
+		this.riposte = won > 1.0F;
+		this.bonus = Math.max(won, Dodge.opening(this.owner));
 		this.extra = 0.0F;
 		this.answered = null;
 		this.struck.clear();
 		this.last = this.lastOff = null;
-		KatanaSheath.draw(this);
+		if (!kick) {
+			KatanaSheath.draw(this);
+		}
 		AirFight.onBegin(this, next);
-		if (FightModules.HEAVIES && School.heavy(next) && this.owner.level() instanceof ServerLevel level) {
-			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), next.liveFrom());
+		if (FightModules.HEAVIES && (School.heavy(next) || Drill.red(this.owner)) && this.owner.level() instanceof ServerLevel level) {
+			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), Math.max(1, (int) real(next.liveFrom())));
 		}
 		send();
 	}
@@ -603,15 +657,36 @@ public final class Swing {
 		if (recoil) {
 			this.beat = 0;
 		}
-		this.running = this.holding = false;
+		this.running = this.holding = this.bound = false;
 		this.ahead = 0.0F;
 		this.owed = 0;
 		this.state = State.RECOVERY;
 		this.start = this.owner.tickCount;
 		this.queued = false;
 		this.recoil = recoil;
+		if (freeRecovery()) {
+			// Run the return clip at half speed on both sides, independent of punch speed.
+			this.paced = this.move.duration() * Fists.RETURN_STRETCH;
+			pace(1.0);
+		}
 		this.last = this.lastOff = null;
 		send();
+	}
+
+	boolean freeRecovery() {
+		return this.state == State.RECOVERY && freeRecovery(this.style, this.move, this.recoil);
+	}
+
+	public static boolean freeRecovery(Style style, Move move, boolean recoil) {
+		return !recoil && style == Style.FIST && move.index() >= 0 && move.index() < style.moves.length;
+	}
+
+	/** A fresh action takes over as soon as a boxer starts drawing back. */
+	public static void cancelRecovery(Player player) {
+		Swing swing = LIVE.get(player);
+		if (swing != null && swing.freeRecovery()) {
+			swing.stop();
+		}
 	}
 
 	void stop() {
@@ -619,7 +694,7 @@ public final class Swing {
 			ArmedHumanoids.recovered(mob);
 		}
 		this.beat = 0;
-		this.running = this.holding = false;
+		this.running = this.holding = this.bound = false;
 		this.ahead = this.charge = 0.0F;
 		this.state = State.IDLE;
 		this.move = null;
@@ -635,15 +710,15 @@ public final class Swing {
 	}
 
 	/**
-	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, and late in the recovery (as late
+	 * Whether {@code owner}'s stroke gives way to a dodge or a dash now: while it winds up, throughout a boxing return, or late in other recoveries (as late
 	 * as a new first stroke may cut it, {@link #CANCEL_RECOVERY}). Never while the blade is live, in the follow-through or
-	 * early in the recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
+	 * early in a weapon recovery: a stroke thrown is seen through. True with none going. The dodge cuts it ({@link #cut}) and
 	 * drops the guard too ({@link Guard#drop}).
 	 */
 	static boolean yields(LivingEntity owner) {
 		Swing swing = LIVE.get(owner);
 		return swing == null || swing.state == State.IDLE || swing.move == null
-			|| yields(swing.state == State.RECOVERY, swing.move, swing.elapsed());
+			|| swing.freeRecovery() || yields(swing.state == State.RECOVERY, swing.move, swing.elapsed());
 	}
 
 	/** The same rule for a stroke of {@code move} known to be {@code elapsed} ticks in (either side). */
@@ -666,6 +741,9 @@ public final class Swing {
 		DashBlow.tickAll();
 		KatanaSheath.tickAll();
 		BowStance.tickAll();
+		Drill.tickAll();
+		BladeBind.tickAll();
+		Coaching.tickAll(server);
 		if (LIVE.isEmpty()) {
 			return;
 		}
@@ -680,7 +758,7 @@ public final class Swing {
 			swing.tick();
 			if (swing.state == State.IDLE) {
 				LIVE.remove(swing.owner);
-			} else if (swing.state == State.ATTACK && swing.move != null && swing.move != swing.style.plunge
+			} else if (swing.state == State.ATTACK && !swing.bound && swing.move != null && swing.move != swing.style.plunge
 				&& swing.move.live(swing.elapsed())) {
 				striking.add(swing);
 			}
@@ -733,8 +811,16 @@ public final class Swing {
 			stop();
 			return;
 		}
-		if (this.owner instanceof Player player && this.state == State.ATTACK && (!ready(player) || !Fists.same(this.weapon, player.getMainHandItem())
+		if (this.owner instanceof Player player && (this.state == State.ATTACK || freeRecovery()) && (!ready(player) || !Fists.same(this.weapon, player.getMainHandItem())
 			|| this.hands != Wield.MAIN && !Wield.pair(player))) {
+			stop();
+			return;
+		}
+		if (this.bound) {
+			return;
+		}
+		if (freeRecovery() && this.owner instanceof ServerPlayer player
+			&& (player.getLastClientInput().jump() || com.jaymospowers.compat.SpellEngineCompat.casting(player))) {
 			stop();
 			return;
 		}
@@ -781,6 +867,18 @@ public final class Swing {
 			if (elapsed >= this.move.duration()) {
 				if (this.rush > 1) {
 					rushOn();
+					return;
+				}
+				if (!this.landed && this.struck.isEmpty()) {
+					Coaching.missed(this);
+				}
+				if (this.guardKick) {
+					Style hand = this.queued ? Fists.style(this.owner) : null;
+					if (hand != null && this.owner instanceof ServerPlayer player) {
+						open(hand, AirFight.pickPress(player, hand), this.queuedDirection);
+					} else {
+						recover(false);
+					}
 					return;
 				}
 				// (a punch whose button was let go late ends late: the next is that much further on)
@@ -833,7 +931,7 @@ public final class Swing {
 			stop();
 			return;
 		}
-		pace(elapsed < this.move.recovery() / 2 ? RECOVERY_PACE : 1.0);
+		pace(!freeRecovery() && elapsed < this.move.recovery() / 2 ? RECOVERY_PACE : 1.0);
 	}
 
 	/** The fighter's speed while it swings ({@code share} of its own; 1 lets it go). */
@@ -885,7 +983,7 @@ public final class Swing {
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		float[] pose = this.pose;
 		this.rig.second = null;
-		if (Wield.pair(this.owner)) {
+		if (!this.guardKick && Wield.pair(this.owner)) {
 			if (this.pairRest == null) {
 				this.pairBody = new float[BodyClips.CHANNELS];
 				this.pairOff = new float[BodyClips.CHANNELS];
@@ -896,7 +994,7 @@ public final class Swing {
 			this.rig.second = this.pairOff;
 		}
 		this.rig.standing().apply(pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false, School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
+			this.owner.isPassenger(), false, this.guardKick ? com.jaymospowers.fight.anim.BodyRig.Grip.FISTS : School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
 		if (this.style == Style.FIST) {
 			Fists.strikeWith(this.rig, this.move);
 		}

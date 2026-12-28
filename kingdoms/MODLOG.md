@@ -31835,3 +31835,40 @@ Built; not played.
 - **Guards**: in a fight they put the lantern away and leave it for 3 seconds after, and once they draw a blade they keep it at least 2 seconds before going back to the bow. (`NightLights`, `GuardWatch`, `WeaponSense`)
 - **Roofs and houses**: caravans and families on the road are set down on an open street, not on top of a house or, with horse and cart, inside it. Arrivals on top of a crowd spread through the town. Awnings count as roofs, townsfolk don't pick a seat on one (a ruler keeps an open throne), and in a town whoever stands idle up there with no way down is moved to the street. Guards at castle posts stay. (`OffRoofs`, `Caravans`, `Emigrants`, `GroundSeats`)
 - Built; not played.
+
+## 0.26.84 (2026-12-28): civilian combat safety, crouch-only stealth HUD, and combat-safe area intros (#4343)
+
+- **Civilians pause work and flee fights**: villagers witnessing nearby fights (including fights involving players or other villagers) put work aside, drop work scenes, suppress closing-time warnings during combat, and flee while guards and fighters stand firm (`Frights`, `Panics`, `Bloodshed`, `Frontierfolk`, `Jobs`, `WorkScenes`, `Workers`).
+- **Top stealth HUD only while crouching**: the awareness eye and stealth meter at the top of the screen now only show in the ring's low stances, matching the stealth ring (`SensesClient`).
+- **Combat-safe, deduplicated area cutscenes**: area intros now wait while you are in combat, and a boss's entrance waits while you're fighting something else (`PlaceIntros`, `BossIntros`). After an area intro, no other place within 500 blocks gets one for 10 minutes; a kind of place passed over this way still gets its intro elsewhere.
+- Built; not played.
+
+## 0.26.85 (2026-12-28): training, coaching and lessons work with the new fight (#4345)
+
+- **Training partners** fight with Powers' new strokes again whether or not `armed_people` is on: sparring, repeating one blow on a line, just blocking (your string runs to its end on their guard), and **"Riposte when I parry"**, which had done nothing since the old fight went. They only name a line their weapon can really come on.
+- **"Teach me step by step"** is back, sixteen steps from a veteran guard or a school master by daylight: the four steered blows, a full string, guarding the line they call, parries slow to full speed, ripostes, the open line, dodges, blows held till they're full (this was feints), reds, and a new last step, striking again on the beat. The step and count are in the small lesson box. Each step gives 10 experience in Might, and standing in their school if you've joined it. Steps whose part of the fight is switched off are passed over. Places kept on an old ladder still hold.
+- In a lesson, and while they repeat one blow, your blows land on them as lightly as theirs do on you, so they last till you're done. A guard off watch, or an archer, draws the blade they carry before training you.
+- **Coaches and companions** are heard again: trainers, veterans in a drill, masters duelling their own student, Valor teachers in a spar. The yellow blow's lines now say violet, and that a parry turns it.
+- **Blade binds**: people push by their fight skill, and Valor helps anyone.
+- **The bout master** sees what weapon you hold again: a greatsword counts for the longsword bouts, and sword and shield can be entered.
+- **The fencing manual** taught a named combo and nothing at all since those went. It now teaches a starter weapon form you don't know, or practice once you know them all.
+- **Master strikes** and named combos are out for good, with their last text; two loading tips that told of them now tell of blade binds and the lessons.
+- Code: `DrillBridge` (Powers' `Drill`, `Coaching`, `BladeBind`), `TrainingPartners`, `forms.LessonLadder`, `forms.Coaches`.
+- Drills, duels and Valor spars still use the old blows unless `armed_people` is on; you're coached through them either way.
+- Game tests: `PeopleFightTests`. Not played.
+
+## 0.26.86 (2026-12-28): Flying ships hold you, crash, and wear new looks, and talk goes by where you are (#4338)
+
+- Flying fast into an airship lands you on her deck or stops you at her side. You used to go straight through.
+- An airship hanging still is as big as her blocks from the moment she's put out.
+- Tear a flying ship's balloon and she comes down: arrows make small holes, explosions and chain shot big ones, and with a third of it gone she crashes. The Solmeri raid ship can't be brought down this way.
+- Illager balloons drop TNT and throw dynamite. They carry 8 TNT and 16 dynamite each and go for players, villagers and golems.
+- Sky pirates fly the fletcher's ship with four cannons and a black balloon.
+- Realm patrols fly the cartographer's ship with a gun each side and a balloon in the realm's colour.
+- Steam towns over the Cloud Sea fly the leatherworker's ship. She lies off the edge of town at the end of a gangway. Steam towns on the ground keep the small airship.
+- The library ship flies. The cargo, cleric and mason ships stay moored.
+- Solmere's three ships sail on the water and no longer fly.
+- "Back" and "Ask something else" show your other options again with nothing said.
+- Asking about work goes by where you are: up here, down here or out here.
+- New question for anyone with no work to talk about: what they're doing here.
+- Built; not played.

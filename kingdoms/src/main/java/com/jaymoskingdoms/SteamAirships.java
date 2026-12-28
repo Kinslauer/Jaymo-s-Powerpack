@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -58,9 +59,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The steam towns' airships (GT New Horizons picks, patch 9; Andy: "maybe they have airships?"). Each steam town
- * ({@link SteamTowns}) keeps one on its berth at the airfield: a railed deck under a bag of wool, a balloon {@link Ship}
- * of the sailing code's kind, and her captain (the town's aeronaut, {@link SteamTrades}, marked {@link #CAPTAIN}) waits
- * on the landing stage beside her. Standing on her deck, a player buys passage from him on MCA's Interact page ("Buy
+ * ({@link SteamTowns}) keeps one: the airship village's leatherworker ship ({@link VillageShips#STEAMER}, Andy's pick) lying
+ * in the cloud off the edge of the town's deck, a gangway out to her side ({@link #dock}); or, where there's no room for her
+ * (a town on the ground) or no airship village in the game, a small one on its berth at the airfield, a railed deck under a
+ * bag of wool. Either is a balloon {@link Ship} of the sailing code's kind, and her captain (the town's aeronaut, {@link SteamTrades}, marked {@link #CAPTAIN}) waits
+ * by the gangway or on the landing stage beside her. Standing on her deck, a player buys passage from him on MCA's Interact page ("Buy
  * Passage"): to another steam town, or home if she lies away. She casts off with her captain at the wheel (hers while
  * she flies: no player may take it), climbs, and flies there on the wind with her boiler pushing her along
  * ({@link #STEAM_CRUISE}), going up over high ground ahead of her, then comes down onto that town's visitor berth (or her
@@ -93,7 +96,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 	static final double APPROACH = 72.0, EASE_FROM = 32.0, EASE = 0.3;
 	static final int ARRIVE_UP = 18;
 	/** She is over her berth within this (blocks); she only comes down once within {@link #PLUMB} of it, her head within {@link #SQUARE}. */
-	static final double OVER = 2.5, PLUMB = 0.5;
+	static final double OVER = 2.5, OVER_PER_LENGTH = 0.25, PLUMB = 0.5;
 	static final float SQUARE = 4.0F;
 	/** Her crew haul her in over the berth this fast (blocks a tick). */
 	static final double HAUL = 0.05;
@@ -122,6 +125,15 @@ public final class SteamAirships implements Ship.Skyfaring {
 	static final double CATCH_REACH = 64.0;
 	/** How far round where her wheel should be (blocks) it is looked for once she is moored. */
 	static final int FIND_HELM = 4;
+
+	/**
+	 * The great ship's berths, in the town's frame: how far out from the bell her template's own side lies, which row her
+	 * gangway runs out along, how far out the gate in the deck's rail and her captain's place are; how far off the bell her
+	 * deck still counts as at the town.
+	 */
+	static final int GREAT_OUT = 68, GREAT_ALONG = 10, GATE_OUT = 38, STAGE_OUT = 35;
+	static final double MOORED_REACH = 104.0;
+	private static final net.minecraft.resources.Identifier CLOUDBANK = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "cloudbank");
 
 	/** The legs of a flight: up from her berth, across, down onto the berth she is bound for, down onto open ground. */
 	static final int UP = 0, OUT = 1, DOWN = 2, SETTLE = 3;
@@ -162,13 +174,18 @@ public final class SteamAirships implements Ship.Skyfaring {
 	public static final AttachmentType<Integer> CAPTAIN = AttachmentRegistry.create(JaymosKingdoms.id("steam_airship_captain"),
 		builder -> builder.persistent(Codec.INT));
 
-	/** One of a town's two berths: where her wheel stands, where her keel lies and how she lies, every block of her there, its corners, her captain's place. */
-	record Berth(BlockPos helm, Vec3 keel, float yaw, List<BlockPos> blocks, BlockPos min, BlockPos max, BlockPos stage) {
+	/**
+	 * One of a town's two berths: where her wheel stands, where her keel lies and how she lies, every block of her there
+	 * (the great ship's aren't listed: her whole box is kept clear), its corners, how far over her keel her decks begin and end, her captain's place,
+	 * whether it is the great ship's.
+	 */
+	record Berth(BlockPos helm, Vec3 keel, float yaw, List<BlockPos> blocks, BlockPos min, BlockPos max, double deck, double head, BlockPos stage,
+		boolean great) {
 		/** {@code player} stands on her deck (under her bag, inside her rails' square). */
 		boolean holds(ServerPlayer player) {
 			BlockPos at = player.blockPosition();
 			return at.getX() >= this.min.getX() && at.getX() <= this.max.getX() && at.getZ() >= this.min.getZ() && at.getZ() <= this.max.getZ()
-				&& player.getY() >= this.min.getY() + 0.9 && player.getY() < this.min.getY() + 4.0;
+				&& player.getY() >= this.min.getY() + this.deck && player.getY() < this.min.getY() + this.head;
 		}
 	}
 
@@ -239,7 +256,142 @@ public final class SteamAirships implements Ship.Skyfaring {
 	// ---- the berths ----------------------------------------------------------------------------------------------------
 
 	/**
-	 * {@code town}'s home berth or its visitor's: the airship's blocks as {@link #lay} puts them there, and where her keel
+	 * Whether {@code town}'s airship is the great one (Andy's pick: the leatherworker's ship of the airship village): only over
+	 * the Cloud Sea, off the edge of the town's deck, where there is room for her; and only with the airship village in the game.
+	 */
+	private static boolean great(ServerLevel level, SteamTowns.Town town) {
+		return town.field().getY() == SteamTowns.deckHeight(level.getServer()) - 1 && Stacked.joined(level.getServer(), Stacked.CLOUD_SEA)
+			&& VillageShips.there(level, VillageShips.STEAMER);
+	}
+
+	/**
+	 * {@code town}'s home berth or its visitor's as it is now: the great ship's, but the small one's at the airfield while one
+	 * from before still lies there (she flies as she always did, till she is put away unseen: {@link #upkeep}).
+	 */
+	static Berth berth(ServerLevel level, SteamTowns.Town town, boolean home) {
+		Berth small = berth(town, home);
+		if (!great(level, town) || Loaded.made(level, small.helm()) && moored(level, small)) {
+			return small;
+		}
+		return greatBerth(town, home);
+	}
+
+	/** The town's own frame round its bell, worked back from its airfield's. */
+	private static CampBuildings.Placer frame(SteamTowns.Town town) {
+		CampBuildings.Placer field = new CampBuildings.Placer(town.field(), town.facing(), 0);
+		return new CampBuildings.Placer(field.at(-SteamTowns.AIRFIELD_X, 1, -SteamTowns.AIRFIELD_Z), town.facing(), 0);
+	}
+
+	/** Where the great ship's template is laid from on a berth, and how it is turned: off the deck's one side at home, off the other for a visitor. */
+	static BlockPos greatOrigin(SteamTowns.Town town, boolean home) {
+		int down = -1 - VillageShips.GANGWAY.getY();
+		return home ? frame(town).at(-GREAT_OUT, down, GREAT_ALONG - VillageShips.GANGWAY.getZ())
+			: frame(town).at(GREAT_OUT, down, GREAT_ALONG + VillageShips.GANGWAY.getZ() + 1);
+	}
+
+	static Rotation greatTurn(SteamTowns.Town town, boolean home) {
+		Rotation turn = switch (town.facing()) {
+			case EAST -> Rotation.CLOCKWISE_90;
+			case SOUTH -> Rotation.CLOCKWISE_180;
+			case WEST -> Rotation.COUNTERCLOCKWISE_90;
+			default -> Rotation.NONE;
+		};
+		return home ? turn : turn.getRotated(Rotation.CLOCKWISE_180);
+	}
+
+	/** The great ship's berth: she lies in the cloud beside the town, her open deck level with it, at the end of a gangway. */
+	static Berth greatBerth(SteamTowns.Town town, boolean home) {
+		Rotation turn = greatTurn(town, home);
+		BlockPos origin = greatOrigin(town, home);
+		BlockPos helm = origin.offset(VillageShips.STEAMER.helm().rotate(turn));
+		BlockPos a = origin.offset(VillageShips.STEAMER_LOW.rotate(turn)), b = origin.offset(VillageShips.STEAMER_HIGH.rotate(turn));
+		BlockPos min = BlockPos.min(a, b), max = BlockPos.max(a, b);
+		Direction bow = turn.rotate(Direction.SOUTH);
+		return new Berth(helm, keel(helm, bow, List.of(min, max)), bow.toYRot(), List.of(), min, max, 4.9, 16.0,
+			frame(town).at(home ? -STAGE_OUT : STAGE_OUT, 0, GREAT_ALONG + 3), true);
+	}
+
+	/**
+	 * The gangways out to the great ship's two berths, and the cloud cleared from where she lies: the deck's rail opened and a
+	 * gate hung in it, planks out over the cloud to a step short of her side (touching nothing of hers, so her wheel takes
+	 * only her), a rail on the side she leaves room for one.
+	 */
+	static void dock(ServerLevel level, SteamTowns.Town town) {
+		CampBuildings.Placer frame = frame(town);
+		BlockState planks = SteamGoods.planks(), rail = Blocks.SPRUCE_FENCE.defaultBlockState();
+		for (boolean home : new boolean[] {true, false}) {
+			Berth berth = greatBerth(town, home);
+			for (BlockPos p : BlockPos.betweenClosed(berth.min().offset(-2, -2, -2), berth.max().offset(2, 2, 2))) {
+				if (cloud(level.getBlockState(p))) {
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+			int side = home ? -1 : 1;
+			List<BlockPos> rails = new ArrayList<>();
+			for (int out = STAGE_OUT; out <= GREAT_OUT - VillageShips.GANGWAY.getX(); out++) {
+				for (int along = GREAT_ALONG - 1; along <= GREAT_ALONG + 2; along++) {
+					boolean way = along == GREAT_ALONG || along == GREAT_ALONG + 1;
+					BlockPos floor = frame.at(side * out, -1, along), on = floor.above();
+					boolean onDeck = out * out + along * along <= SteamTowns.RADIUS * SteamTowns.RADIUS;
+					if (way) {
+						if (!onDeck) {
+							level.setBlock(floor, planks, Block.UPDATE_CLIENTS);
+						}
+						if (level.getBlockState(on).is(Blocks.IRON_BARS)) {
+							level.setBlock(on, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+						}
+						if (out == GATE_OUT) {
+							level.setBlock(on, frame.turn(Blocks.SPRUCE_FENCE_GATE.defaultBlockState()
+								.setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, Direction.WEST)), Block.UPDATE_CLIENTS);
+						}
+					} else if (out >= GATE_OUT && !onDeck && out <= GREAT_OUT - VillageShips.STEAMER_HIGH.getX() - 2) {
+						// (short of her wings: a rail there would be joined to her)
+						level.setBlock(floor, planks, Block.UPDATE_CLIENTS);
+						level.setBlock(on, rail, Block.UPDATE_CLIENTS);
+						rails.add(on);
+					} else if (out == GATE_OUT) {
+						level.setBlock(on, rail, Block.UPDATE_CLIENTS);
+						level.setBlock(on.above(), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
+						rails.add(on);
+					}
+				}
+			}
+			VillageShips.join(level, rails);
+		}
+	}
+
+	private static boolean cloud(BlockState state) {
+		return !state.isAir() && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(CLOUDBANK);
+	}
+
+	/**
+	 * Where her keel lies, her wheel at {@code helm} facing {@code facing} and her blocks filling the box round {@code blocks},
+	 * worked out as {@link Ship#castOff} does.
+	 */
+	private static Vec3 keel(BlockPos helm, Direction facing, List<BlockPos> blocks) {
+		Rotation turn = Rotation.NONE;
+		for (Rotation r : Rotation.values()) {
+			if (r.rotate(facing) == Direction.SOUTH) {
+				turn = r;
+			}
+		}
+		int y0 = Integer.MAX_VALUE, ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
+		for (BlockPos p : blocks) {
+			y0 = Math.min(y0, p.getY());
+			BlockPos local = p.subtract(helm).rotate(turn);
+			ax = Math.min(ax, local.getX());
+			bx = Math.max(bx, local.getX());
+			az = Math.min(az, local.getZ());
+			bz = Math.max(bz, local.getZ());
+		}
+		BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
+		Rotation back = turn.getRotated(turn).getRotated(turn);
+		BlockPos origin = helm.offset(middle.rotate(back));
+		return new Vec3(origin.getX() + 0.5, origin.getY() + (y0 - helm.getY()), origin.getZ() + 0.5);
+	}
+
+	/**
+	 * {@code town}'s home berth at the airfield or its visitor's there, for the small ship: the airship's blocks as {@link #lay} puts them there, and where her keel
 	 * lies and how she lies, worked out as {@link Ship#castOff} works them out of her blocks, so a ship flown onto it and
 	 * moored there lies exactly as one laid there would.
 	 */
@@ -262,13 +414,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 		if (helm == null) {
 			helm = blocks.getFirst();
 		}
-		Rotation turn = Rotation.NONE;
-		for (Rotation r : Rotation.values()) {
-			if (r.rotate(facing) == Direction.SOUTH) {
-				turn = r;
-			}
-		}
-		int y0 = Integer.MAX_VALUE, ax = Integer.MAX_VALUE, bx = Integer.MIN_VALUE, az = Integer.MAX_VALUE, bz = Integer.MIN_VALUE;
+		int y0 = Integer.MAX_VALUE;
 		int wx0 = Integer.MAX_VALUE, wx1 = Integer.MIN_VALUE, wz0 = Integer.MAX_VALUE, wz1 = Integer.MIN_VALUE, wy1 = Integer.MIN_VALUE;
 		for (BlockPos p : blocks) {
 			y0 = Math.min(y0, p.getY());
@@ -277,22 +423,20 @@ public final class SteamAirships implements Ship.Skyfaring {
 			wx1 = Math.max(wx1, p.getX());
 			wz0 = Math.min(wz0, p.getZ());
 			wz1 = Math.max(wz1, p.getZ());
-			BlockPos local = p.subtract(helm).rotate(turn);
-			ax = Math.min(ax, local.getX());
-			bx = Math.max(bx, local.getX());
-			az = Math.min(az, local.getZ());
-			bz = Math.max(bz, local.getZ());
 		}
-		BlockPos middle = new BlockPos(Math.floorDiv(ax + bx, 2), 0, Math.floorDiv(az + bz, 2));
-		Rotation back = turn.getRotated(turn).getRotated(turn);
-		BlockPos origin = helm.offset(middle.rotate(back));
-		Vec3 keel = new Vec3(origin.getX() + 0.5, origin.getY() + (y0 - helm.getY()), origin.getZ() + 0.5);
-		return new Berth(helm, keel, facing.toYRot(), blocks, new BlockPos(wx0, y0, wz0), new BlockPos(wx1, wy1, wz1), field.at(stage[0], stage[1], stage[2]));
+		return new Berth(helm, keel(helm, facing, blocks), facing.toYRot(), blocks, new BlockPos(wx0, y0, wz0), new BlockPos(wx1, wy1, wz1), 0.9, 4.0,
+			field.at(stage[0], stage[1], stage[2]), false);
 	}
 
 	/** {@code town}'s airship laid on her home berth, her bag in the town's colour. */
 	static void lay(ServerLevel level, SteamTowns.Town town) {
 		Faction f = Factions.get(level.getServer(), town.id());
+		if (great(level, town)) {
+			VillageShips.layAt(level, VillageShips.STEAMER, greatOrigin(town, true), greatTurn(town, true), f != null ? f.color() : null);
+			// (after her: her template's empty corners would take the gangway's end away)
+			dock(level, town);
+			return;
+		}
 		CampBuildings.Placer field = town.placer();
 		int[] b = SteamBuildings.HOME_BERTH;
 		BlockState wool = SteamTowns.wool(f != null ? f.color() : net.minecraft.world.item.DyeColor.WHITE);
@@ -303,7 +447,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 
 	/** {@code town}'s airship lies on her home berth (loaded) with her captain about, not stowed aboard: no aeronaut is wanted in his place. */
 	static boolean home(ServerLevel level, SteamTowns.Town town) {
-		Berth b = berth(town, true);
+		Berth b = berth(level, town, true);
 		return town.captain().isEmpty() && Loaded.made(level, b.helm()) && moored(level, b);
 	}
 
@@ -318,10 +462,12 @@ public final class SteamAirships implements Ship.Skyfaring {
 			&& Loaded.made(level, b.getX(), a.getZ());
 	}
 
-	private static boolean clear(ServerLevel level, Berth berth) {
-		for (BlockPos p : berth.blocks()) {
+	/** Nothing lies on {@code berth} (the end of a great berth's gangway, which reaches in under the ship's side, doesn't count). */
+	static boolean clear(ServerLevel level, Berth berth) {
+		int gangway = berth.min().getY() + VillageShips.GANGWAY.getY() - VillageShips.STEAMER_LOW.getY();
+		for (BlockPos p : berth.great() ? BlockPos.betweenClosed(berth.min(), berth.max()) : berth.blocks()) {
 			BlockState there = level.getBlockState(p);
-			if (!there.isAir() && !there.canBeReplaced()) {
+			if (!there.isAir() && !there.canBeReplaced() && !(berth.great() && p.getY() == gangway && there.is(SteamGoods.planks().getBlock()))) {
 				return false;
 			}
 		}
@@ -330,7 +476,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 
 	/** A moored airship taken off where she lies unseen (she has gone home): her blocks lifted out of the world and gone; false if they wouldn't come away. */
 	private static boolean putAway(ServerLevel level, BlockPos helm) {
-		Ship ship = Fleet.castOff(level, helm);
+		Ship ship = Fleet.castOffBorne(level, helm);
 		if (ship == null) {
 			return false;
 		}
@@ -421,7 +567,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 			if (t == null || f == null) {
 				continue;
 			}
-			Berth home = berth(t, true), visitor = berth(t, false);
+			Berth home = berth(level, t, true), visitor = berth(level, t, false);
 			if (!level.isPositionEntityTicking(home.helm()) || !level.isPositionEntityTicking(visitor.helm()) || !loaded(level, home) || !loaded(level, visitor)) {
 				continue;
 			}
@@ -431,7 +577,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 				if (!moored(level, visitor)) {
 					// she isn't where she was left (taken, or broken up): her town builds another in time
 					SteamTowns.put(level, owner.home().missing(now));
-				} else if (!seen && now - owner.awaySince() > AWAY_STAY) {
+				} else if (!seen && (now - owner.awaySince() > AWAY_STAY || !visitor.great() && great(level, t))) {
 					if (putAway(level, visitor.helm())) {
 						Optional<CompoundTag> body = stow(level, owner.id(), f.seat(), SteamTowns.TOWN_REACH);
 						SteamTowns.put(level, owner.home().missing(now - REBUILD_TICKS).stowed(body.isPresent() ? body : owner.captain()));
@@ -442,6 +588,12 @@ public final class SteamAirships implements Ship.Skyfaring {
 			}
 			t = SteamTowns.get(level, t.id());
 			if (t == null) {
+				continue;
+			}
+			if (!seen && !home.great() && great(level, t) && moored(level, home) && t.captain().isEmpty() && putAway(level, home.helm())) {
+				// (a small ship from before: the great one is laid in her place)
+				lay(level, t);
+				SteamTowns.put(level, t.home());
 				continue;
 			}
 			if (moored(level, home)) {
@@ -516,12 +668,12 @@ public final class SteamAirships implements Ship.Skyfaring {
 	}
 
 	private static @Nullable Mooring mooring(ServerLevel level, ServerPlayer player, LivingEntity captain) {
-		SteamTowns.Town town = SteamTowns.at(level, player.blockPosition());
+		SteamTowns.Town town = SteamTowns.at(level, player.blockPosition(), MOORED_REACH);
 		if (town == null) {
 			return null;
 		}
 		for (boolean home : new boolean[] {true, false}) {
-			Berth b = berth(town, home);
+			Berth b = berth(level, town, home);
 			if (!b.holds(player) || !moored(level, b)) {
 				continue;
 			}
@@ -560,7 +712,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 			if (!home && (visiting(towns, t.id()) != null || bound.contains(t.id()))) {
 				continue;
 			}
-			Berth b = berth(t, home);
+			Berth b = m.berth().great() && great(level, t) ? greatBerth(t, home) : berth(t, home);
 			// a berth seen to be built over is no place to come down (one out of sight is found out on the way)
 			if (loaded(level, b) && !clear(level, b)) {
 				continue;
@@ -641,7 +793,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 
 	/** She casts off from {@code m} with {@code captain} at her wheel and everyone on her deck as her passengers, bound for {@code dest}. */
 	private static boolean launch(ServerLevel level, Mooring m, Villager captain, Dest dest) {
-		Ship ship = Fleet.castOff(level, m.berth().helm());
+		Ship ship = m.berth().great() ? Fleet.castOffBorne(level, m.berth().helm()) : Fleet.castOff(level, m.berth().helm());
 		if (ship == null) {
 			return false;
 		}
@@ -723,7 +875,7 @@ public final class SteamAirships implements Ship.Skyfaring {
 				if (far < APPROACH) {
 					want = Math.max(trip.target().y + ARRIVE_UP, flight.ahead) + flight.extra;
 				}
-				if (far <= OVER) {
+				if (far <= over(ship)) {
 					ship.setAttached(TRIP, trip.on(DOWN));
 				}
 			}
@@ -769,10 +921,22 @@ public final class SteamAirships implements Ship.Skyfaring {
 		return new Input(rudder.forward(), rudder.backward(), rudder.left(), rudder.right(), up, false, down);
 	}
 
+	/** How near over her berth a ship is hauled in from: a long one can't come round on a point. */
+	private static double over(Ship ship) {
+		Hull h = ship.hull();
+		return h == null ? OVER : Math.max(OVER, (h.maxZ - h.minZ + 1) * OVER_PER_LENGTH);
+	}
+
 	/** The berth {@code trip} is bound for, or null if its town is no more. */
 	private static @Nullable Berth berthOf(ServerLevel level, Trip trip) {
 		SteamTowns.Town t = SteamTowns.get(level, trip.to());
-		return t == null ? null : berth(t, trip.to() == trip.owner());
+		if (t == null) {
+			return null;
+		}
+		boolean home = trip.to() == trip.owner();
+		// (whichever ship she is, the berth her course was laid for)
+		Berth small = berth(t, home);
+		return great(level, t) && small.keel().distanceToSqr(trip.target()) > 1.0 ? greatBerth(t, home) : small;
 	}
 
 	/** The berth she is bound for is in sight and built over. */

@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.jaymospowers.power.zfighter.pod.PodPart;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,8 +39,9 @@ import org.jspecify.annotations.Nullable;
  * parties". A Warrior-born raider band: every {@link #BAND_DAYS} days or so, as night falls, {@link #BAND_MIN} to
  * {@link #BAND_MAX} pods come down out of the sky a little way off a town a player is near, and out of each steps a raider
  * (a rogue fighter, {@link ZFighterRogue}), one of them their chief (a tyrant), and they go for the town's people, its golems
- * and anyone who stands with them. Beat the whole band and one of their pods is still sound: it stands where it landed as a
- * pod of your own, with a little fuel in it ({@link #PRIZE_FUEL}); the rest burn out. If the band isn't beaten by
+ * and anyone who stands with them. They come down together in a lander, and now and then the chief beside it in a hunter of his own.
+ * Beat the whole band and a space pod they had carried off is left where the lander stood, a pod of your own with a little fuel in
+ * it ({@link #PRIZE_FUEL}); a hunter burns out. If the band isn't beaten by
  * {@link #BAND_TICKS}, whoever is left climbs back in and they fly off.
  */
 public final class ZFighterRaiders {
@@ -46,8 +49,13 @@ public final class ZFighterRaiders {
 	/** How often a band comes (days, and a spread on top) and how long it stays before giving up. */
 	static final long BAND_DAYS = 5L, BAND_SPREAD = 24000L;
 	static final int BAND_TICKS = 12000;
-	/** How many raiders (each in his pod), how far from the town's seat they land, and how far apart. */
-	static final int BAND_MIN = 3, BAND_MAX = 5, LAND_MIN = 30, LAND_MAX = 45, SPREAD = 7;
+	/** A band of this many or more may have its chief come down in a hunter of his own beside the lander, and how likely that is. */
+	static final int CHIEF_FROM = 4;
+	static final float CHIEF_FLIES = 0.5F;
+	/** How many raiders (all in one lander, but for a chief who flies himself), how far from the town's seat they land, and how far apart. */
+	static final int BAND_MIN = 3, BAND_MAX = 5, LAND_MIN = 30, LAND_MAX = 45, SPREAD = 11;
+	/** How far from the lander a chief's hunter comes down at least (blocks). */
+	static final double APART = 7.0;
 	/** A town is raided only with a player this near its seat (and in this world tier or higher). */
 	static final double NEAR = 160.0;
 	static final int MIN_TIER = 1;
@@ -210,23 +218,23 @@ public final class ZFighterRaiders {
 		int count = BAND_MIN + random.nextInt(BAND_MAX - BAND_MIN + 1);
 		Band band = new Band(level, level.getGameTime() + BAND_TICKS, count);
 		BANDS.add(band);
-		for (int i = 0; i < count; i++) {
-			BlockPos ground = i == 0 ? middle : null;
-			for (int tries = 0; tries < 6 && ground == null; tries++) {
+		BlockPos own = null;
+		if (count >= CHIEF_FROM && random.nextFloat() < CHIEF_FLIES) {
+			for (int tries = 0; tries < 10 && own == null; tries++) {
 				int x = middle.getX() + random.nextInt(SPREAD * 2 + 1) - SPREAD, z = middle.getZ() + random.nextInt(SPREAD * 2 + 1) - SPREAD;
-				ground = ZFighterSpace.surface(level, x, z);
+				BlockPos ground = ZFighterSpace.surface(level, x, z);
+				own = ground != null && ground.distSqr(middle) >= APART * APART ? ground : null;
 			}
-			if (ground == null) {
-				band.coming--;
-				continue;
+		}
+		boolean flies = own != null;
+		int landing = flies ? count - 1 : count;
+		band.pods.add(craft(level, middle, PodLook.LANDER, f -> {
+			for (int i = 0; i < landing; i++) {
+				stepOut(band, f, !flies && i == 0, i, landing);
 			}
-			boolean chief = i == 0;
-			ZFighterPatrol.Flier flier = ZFighterPatrol.land(level, ground, random.nextInt(NAMES), f -> stepOut(band, f, chief));
-			flier.pod.addTag(TAG);
-			// a raider's keel has the fewest sockets
-			flier.pod.setSockets(com.jaymospowers.power.zfighter.pod.PodModules.FEWEST_SOCKETS);
-			strip(flier.pod, random);
-			band.pods.add(flier.pod);
+		}));
+		if (flies) {
+			band.pods.add(craft(level, own, PodLook.CHIEF, f -> stepOut(band, f, true, 0, 1)));
 		}
 		level.playSound(null, middle.getX(), middle.getY() + 30, middle.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 1.5F);
 		// (0.19.1) the Patrol may be on their tail
@@ -236,13 +244,20 @@ public final class ZFighterRaiders {
 		return true;
 	}
 
-	/** A pod down: its raider steps out and goes for the town. */
-	private static void stepOut(Band band, ZFighterPatrol.Flier f, boolean chief) {
+	private static PodEntity craft(ServerLevel level, BlockPos ground, PodLook look, java.util.function.Consumer<ZFighterPatrol.Flier> landed) {
+		PodEntity pod = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(NAMES), look, landed).pod;
+		pod.addTag(TAG);
+		return pod;
+	}
+
+	/** Down: the {@code i}th of {@code of} raiders steps out and goes for the town. */
+	private static void stepOut(Band band, ZFighterPatrol.Flier f, boolean chief, int i, int of) {
 		band.coming--;
 		ServerLevel level = band.level;
 		BlockPos at = f.ground;
 		// (0.20.36) counted as the band's before it is in the world, so the load check never takes it for a leftover
-		ZFighterRogue raider = raider(level, at.getX() + 1.5, at.getY(), at.getZ() + 0.5, chief, f.name, TAG, r -> band.raiders.add(r.getUUID()));
+		Vec3 feet = ZFighterPatrol.beside(level, f.pod, i, of);
+		ZFighterRogue raider = raider(level, feet.x, feet.y, feet.z, chief, f.name, TAG, r -> band.raiders.add(r.getUUID()));
 		if (raider != null) {
 			level.playSound(null, at, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.0F, 1.4F);
 		}
@@ -352,12 +367,24 @@ public final class ZFighterRaiders {
 	/** The band is beaten: one pod is still sound and stays, a pod of whoever finds it; the others burn out, leaving what is sound of them. */
 	private static void beaten(ServerLevel level, Band band) {
 		@Nullable PodEntity kept = null;
-		for (PodEntity pod : band.pods) {
-			if (pod.isRemoved()) {
+		for (PodEntity craft : band.pods) {
+			if (craft.isRemoved()) {
 				continue;
 			}
+			// their own craft goes up, and what it carried off some other world is left standing where it was: a space pod, or what's left of one
+			Vec3 at = craft.position();
+			float yaw = craft.getYRot();
+			craft.discard();
+			PodEntity pod = ZFighterPatrol.pod(level, at);
+			pod.setYRot(yaw);
 			if (kept == null) {
 				kept = pod;
+				// (a raider's keel has the fewest sockets)
+				pod.setSockets(com.jaymospowers.power.zfighter.pod.PodModules.FEWEST_SOCKETS);
+				strip(pod, level.getRandom());
+				level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 2.0, at.z, 6, 1.2, 1.4, 1.2, 0.0);
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 2.0, at.z, 40, 1.2, 1.4, 1.2, 0.04);
+				level.playSound(null, craft.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 1.0F, 0.9F);
 				continue;
 			}
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, pod.getX(), pod.getY() + 1.0, pod.getZ(), 30, 0.6, 0.8, 0.6, 0.04);
@@ -370,7 +397,6 @@ public final class ZFighterRaiders {
 		}
 		// (0.18.47) the kept pod is a pod of your own, no longer locked to the band; (0.18.51) it keeps the gaps it came down with
 		// (no hull door, no glass) and, never having been hammered to a finish, is not flight-ready: mend it, or strip it with a hammer
-		kept.removeTag(TAG);
 		kept.removeTag(ZFighterPatrol.POD_TAG);
 		kept.setFuel(PRIZE_FUEL);
 		BlockPos prize = kept.blockPosition();
@@ -429,7 +455,6 @@ public final class ZFighterRaiders {
 		}
 		pod.setParts(filled, 0);
 		pod.setFuel(0);
-		pod.removeTag(TAG);
 		pod.removeTag(ZFighterPatrol.POD_TAG);
 	}
 }

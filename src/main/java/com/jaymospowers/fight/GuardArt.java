@@ -20,6 +20,11 @@ public interface GuardArt {
 		return false;
 	}
 
+	/** {@code player}'s guard just came up. True if the power sounds it itself. */
+	default boolean raised(ServerPlayer player) {
+		return false;
+	}
+
 	List<GuardArt> ARTS = new ArrayList<>();
 
 	static void register(GuardArt art) {
@@ -34,6 +39,17 @@ public interface GuardArt {
 			}
 		}
 		return paid;
+	}
+
+	/** {@code owner}'s guard came up: true if a power sounded it. */
+	static boolean raise(LivingEntity owner) {
+		boolean sounded = false;
+		if (owner instanceof ServerPlayer player) {
+			for (GuardArt art : ARTS) {
+				sounded |= art.raised(player);
+			}
+		}
+		return sounded;
 	}
 
 	static boolean opened(LivingEntity owner) {

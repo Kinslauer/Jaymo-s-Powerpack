@@ -112,12 +112,6 @@ public final class Duels {
 	/** On a player: the day number each challenger (UUID) last fought them, and each festival bout entered ("bout:realm"). Saved, kept through death. */
 	public static final AttachmentType<Map<String, Long>> DAYS = AttachmentRegistry.create(JaymosKingdoms.id("duel_days"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)).copyOnDeath());
-	/** On a player: how often they've beaten each master with each kind of weapon ("master UUID|KIND"). Saved, kept through death. */
-	public static final AttachmentType<Map<String, Integer>> MASTER_WINS = AttachmentRegistry.create(JaymosKingdoms.id("master_wins"),
-		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
-	/** (Andy's Kingdom Come pick m1) Wins over a master with one kind of weapon before they teach its master strike. */
-	static final int MASTER_STRIKE_WINS = 3;
-
 	/** A challenge waiting to be taken up. */
 	private record Offer(UUID student, School school, long until) {
 	}
@@ -456,7 +450,7 @@ public final class Duels {
 			}
 			if (duel.master && duel.ranked && now % COACH_EVERY == 0L && Schools.joined(player).contains(duel.school)) {
 				// (Andy's Kingdom Come pick t1) a master dueling their own student is teaching: they coach as you fight
-				com.jaymoskingdoms.PowersCompat.watchBlows(player, foe, COACH_EVERY * 2);
+				com.jaymoskingdoms.DrillBridge.coach(player, foe, COACH_EVERY * 2);
 			}
 			fight(level, player, foe, duel, now);
 		}
@@ -691,42 +685,12 @@ public final class Duels {
 			}
 			Post.aside(player.getUUID(), Component.translatable(duel.master ? "tidings.jaymoskingdoms.duel.won_master" : "tidings.jaymoskingdoms.duel.won",
 				foe.getDisplayName(), Rivals.name(mine)));
-			if (duel.master) {
-				masterWin(level, player, foe);
-			}
 		} else if (outcome == Outcome.LOST) {
 			int dock = mood == Mood.WARM ? 0 : mood == Mood.COLD ? LOSS_STANDING * 2 : LOSS_STANDING;
 			if (joined && dock > 0 && Schools.standing(player, mine) > 0) {
 				Schools.addStanding(player, mine, -Math.min(dock, Schools.standing(player, mine)));
 			}
 			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.duel.lost." + mood.key(), foe.getDisplayName()));
-		}
-	}
-
-	/**
-	 * (Andy's Kingdom Come picks m1, m2) A master beaten: they teach you a named combo you don't know yet, and the third time
-	 * with one kind of weapon, the master strike with it (Powers' {@code MasterStrike}).
-	 */
-	private static void masterWin(ServerLevel level, ServerPlayer player, PathfinderMob master) {
-		// (Andy's Kingdom Come pick m2) every win over a master teaches one of the named combos you don't know yet
-		String combo = PowersCompat.teachCombo(player);
-		if (combo != null) {
-			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.duel.combo", master.getDisplayName(), Component.translatable(combo)));
-		}
-		// (only real weapons count toward the master strike: a waster's win doesn't)
-		String kind = Wasters.is(player.getMainHandItem()) ? "" : PowersCompat.heldKind(player);
-		if (kind.isEmpty()) {
-			return;
-		}
-		Map<String, Integer> wins = new HashMap<>(player.getAttachedOrElse(MASTER_WINS, Map.of()));
-		String key = master.getUUID() + "|" + kind;
-		int now = wins.getOrDefault(key, 0) + 1;
-		wins.put(key, now);
-		player.setAttached(MASTER_WINS, wins);
-		if (now >= MASTER_STRIKE_WINS && PowersCompat.teachMasterStrike(player, kind)) {
-			Speech.tell(level, master, player, Component.translatable("duel.jaymoskingdoms.master_strike." + level.getRandom().nextInt(LINES),
-				player.getDisplayName()), Speech.GOLD);
-			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.duel.master_strike", master.getDisplayName()));
 		}
 	}
 

@@ -97,6 +97,17 @@ public final class SwingPose {
 	private SwingPose() {
 	}
 
+	static void preview(AvatarRenderState state, float[] pose, com.jaymospowers.fight.Style style, ItemStack weapon, Player player) {
+		int hand = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
+		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
+		Posed posed = new Posed(pose, hand, slim, 0, 0, com.jaymospowers.fight.School.grip(player, style), false, Greatsword.is(weapon));
+		posed.mainWeapon = !weapon.isEmpty();
+		if (posed.sprite) {
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(posed.blade, weapon, ItemDisplayContext.NONE, player);
+		}
+		state.setData(KEY, posed);
+	}
+
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, null);
 		if (!(entity instanceof Player player) || state.ageInTicks == 0 || state.isVisuallySwimming || state.isFallFlying || state.isAutoSpinAttack
@@ -169,7 +180,8 @@ public final class SwingPose {
 		posed.sink = evading == null || own ? 0.0F : evading.evade().sink * evading.lean();
 		posed.stance = evading == null || own ? 0.0F : evading.lean();
 		posed.ownView = own;
-		posed.rig.ownView = own && fists;
+		posed.rig.ownView = own && (fists || anim.kicking());
+		posed.rig.ownGuard = own && fists && !shielding ? anim.guarding(tick) : 0.0F;
 		posed.rig.second = second;
 		posed.rig.viewTurn = own && fists ? anim.viewTurn(tick, hand) * Mth.DEG_TO_RAD : 0.0F;
 		posed.mainWeapon = com.jaymospowers.fight.Swing.fights(stack);
@@ -357,7 +369,15 @@ public final class SwingPose {
 			return;
 		}
 		Posed posed = state.getData(KEY);
-		if (posed == null || !posed.ready || posed.hold != Grip.FISTS) {
+		if (posed == null || !posed.ready) {
+			return;
+		}
+		if (posed.hold != Grip.FISTS) {
+			// (a kick with a weapon in hand folds the knee alone)
+			if (posed.rig.rightLeg.bend > 0.0F || posed.rig.leftLeg.bend > 0.0F) {
+				com.jaymospowers.client.KneeBend.bend(h.rightLeg, posed.rig.rightLeg.bend);
+				com.jaymospowers.client.KneeBend.bend(h.leftLeg, posed.rig.leftLeg.bend);
+			}
 			return;
 		}
 		// (a shield's arm is straight: its pose came after the fists' and cleared the bend)

@@ -76,6 +76,8 @@ final class VillagerApe {
 	static final double JUMP = 0.9, STEP = 5.0;
 	/** Its fists, at full size (a villager has no attack of its own to scale). */
 	static final float FIST = 14.0F;
+	/** One blow in this many is its tail whipped round it ({@link ApeMoves#tailRound}). */
+	static final int TAIL_ONE_IN = 3;
 	/** Health added while the ape. */
 	static final double HEALTH = 80.0;
 	/** Players this near hear what's become of it. */
@@ -221,6 +223,10 @@ final class VillagerApe {
 		}
 		long now = level.getGameTime();
 		boolean ape = raging(mob);
+		ApeMoves.Action action = mob.getAttached(ApeMoves.ACTION);
+		if (action != null && now - action.start() >= ApeMoves.duration(action.kind())) {
+			mob.removeAttached(ApeMoves.ACTION);
+		}
 		// it hauls only while it chases something far off (berserk sets it again each tick it does)
 		mob.setSprinting(false);
 		grow(mob, live, level, ape);
@@ -409,6 +415,10 @@ final class VillagerApe {
 					// met by another great blow (BlowClash)
 					return;
 				}
+				if (mob.getRandom().nextInt(TAIL_ONE_IN) == 0) {
+					tail(mob, live, level, now);
+					return;
+				}
 				if (target.hurtServer(level, ZFighterLineage.blow(level, mob), FIST * Math.max(0.25F, live.apeSize))) {
 					Vec3 away = target.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
 					target.push(away.x * 0.8, 0.4, away.z * 0.8);
@@ -419,6 +429,12 @@ final class VillagerApe {
 			mob.setSprinting(haul);
 			steer(mob, live, target.position(), haul);
 		}
+	}
+
+	/** Its tail goes round it: whatever it would have hunted, in reach, is struck. */
+	static void tail(Mob mob, ZFighterPower.Live live, ServerLevel level, long now) {
+		ApeMoves.tailRound(mob, level, live.apeSize, ApeMoves.TAIL_REACH * live.apeSize, FIST * ApeMoves.TAIL_DAMAGE * Math.max(0.25F, live.apeSize),
+			e -> ZFighterLineage.quarry(mob, live, e, now));
 	}
 
 	/**
@@ -552,6 +568,7 @@ final class VillagerApe {
 		mob.removeAttached(ZFighterLineage.BERSERK);
 		mob.removeAttached(ZFighterLineage.WILD_GOAL);
 		mob.removeAttached(ApeGrab.GRAB);
+		mob.removeAttached(ApeMoves.ACTION);
 		ZFighterPower.Live none = new ZFighterPower.Live();
 		body(mob, none);
 	}

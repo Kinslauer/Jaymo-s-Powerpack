@@ -69,7 +69,7 @@ public final class ZFighterHooks {
 		return spend(player, LIMIT_STAMINA);
 	}
 
-	/** A ki ward (combat.PassiveBlocks) takes {@code amount} ki; false (nothing taken) if he hasn't that much. */
+	/** The ki ward ({@link ZFighterKiWard}) takes {@code amount} ki; false (nothing taken) if he hasn't that much. */
 	public static boolean spendKi(ServerPlayer player, float amount) {
 		ZFighterPower.Live live = ZFighterPower.live(player);
 		if (live.ki < amount) {

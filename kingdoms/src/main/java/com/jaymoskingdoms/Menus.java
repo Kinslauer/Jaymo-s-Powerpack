@@ -72,7 +72,9 @@ final class Menus {
 		for (Component line : more) {
 			rest.add(Languages.heard(player, speaker, line));
 		}
-		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), title, Languages.heard(player, speaker, words),
+		// (empty words are nothing said, whoever speaks: TalkNet.Ask#silent)
+		boolean silent = more.isEmpty() && words.getString().isEmpty();
+		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), title, silent ? words : Languages.heard(player, speaker, words),
 			labels, enabled, rest));
 	}
 

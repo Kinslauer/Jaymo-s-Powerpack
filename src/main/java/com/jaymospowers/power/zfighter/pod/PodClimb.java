@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * sooner, and with nothing held it slows to a hover, level.
  * <p>
  * Coming down on the ground is a landing: gently (sneak never lowers it faster than that), or hard and the pod pays for it. Water
- * won't take it; it floats off. The autopilot climbs straight up, sidestepping what is in the way, or on the way down finds flat
+ * won't take it; it floats off. The autopilot climbs steeply along its nose, sidestepping what is in the way, or on the way down finds flat
  * ground under it and hands over to the old straight descent ({@code ZFighterPodTrip}). Aerclouds and Cloudbank let a pod through
  * ({@code AercloudBlock}), so the Cloud Sea's overcast and the cloudbed under the Aether are no wall.
  */
@@ -43,8 +43,8 @@ public final class PodClimb {
 	static final double GLIDE = 1.0, OVER = 1.0;
 	/** How far round it looks for flat ground (blocks), in rings this far apart. */
 	static final int FLAT_RANGE = 48, FLAT_STEP = 8;
-	/** The steepest the nose points, and how far up it points on the autopilot (degrees; the pilot sees out level then). */
-	static final double STEEPEST = 89.0, AUTO_NOSE = 25.0;
+	/** The steepest the nose points, and how steeply the autopilot climbs along it (degrees). */
+	static final double STEEPEST = 89.0, AUTO_NOSE = 68.0;
 	/** How far ahead (ticks of travel) the autopilot looks for something in the way, how long a sidestep holds (ticks), how far round it tries (steps of 30 degrees). */
 	static final double LOOK_AHEAD = 8.0;
 	static final int SIDESTEP_TICKS = 30, SIDESTEP_TRIES = 12;
@@ -89,6 +89,13 @@ public final class PodClimb {
 			this.ship.vx = this.ship.nose(0);
 			this.ship.vy = this.ship.nose(1);
 			this.ship.vz = this.ship.nose(2);
+			return this;
+		}
+
+		/** Off the ground already, going straight up at {@code speed} with the nose {@code pitch} degrees up. */
+		public Flight rising(double pitch, double speed) {
+			this.ship.pitch = pitch;
+			this.ship.vy = speed;
 			return this;
 		}
 
@@ -154,7 +161,8 @@ public final class PodClimb {
 			ship.vz = clear ? go.z : 0.0;
 		} else if (f.auto) {
 			Vec3 dir = upward(level, pod, f);
-			ship.steer(ship.yaw, AUTO_NOSE, STEEPEST, cruise);
+			// (nose the way it goes)
+			ship.steer(Math.toDegrees(Math.atan2(dir.x, dir.z)), Math.toDegrees(Math.asin(Mth.clamp(dir.y, -1.0, 1.0))), STEEPEST, cruise);
 			double pace = Math.min(cruise, ship.speed() + PUSH);
 			ship.vx = dir.x * pace;
 			ship.vy = dir.y * pace;
@@ -258,13 +266,14 @@ public final class PodClimb {
 		return null;
 	}
 
-	/** Straight up, unless something is in the way a few ticks on: then to the side a while, round until there is room. */
+	/** Steeply up the way the nose is, unless something is in the way a few ticks on: then to the side a while, round until there is room. */
 	private static Vec3 upward(ServerLevel level, PodEntity pod, Flight f) {
 		if (f.sidestep > 0) {
 			f.sidestep--;
 			return f.side;
 		}
-		Vec3 up = new Vec3(0.0, 1.0, 0.0);
+		double yaw = Math.toRadians(f.ship.yaw), nose = Math.toRadians(AUTO_NOSE);
+		Vec3 up = new Vec3(Math.sin(yaw) * Math.cos(nose), Math.sin(nose), Math.cos(yaw) * Math.cos(nose));
 		if (free(level, pod, up)) {
 			return up;
 		}

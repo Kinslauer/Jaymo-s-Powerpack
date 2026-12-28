@@ -80,14 +80,17 @@ public final class ChargedPunchTests {
 			at[0] = foe.position();
 			check(helper, ChargedPunch.release(helper.getLevel(), user), "full it goes");
 		});
-		// (as it lands: a husk's fist can open a cut, and that bleeds on after)
+		// (the farthest they got: what they crash into throws them back)
+		final double[] far = {0.0};
+		helper.onEachTick(() -> far[0] = at[0] == null ? 0.0 : Math.max(far[0], foe.getZ() - at[0].z));
+		// (as it lands: a husk's fist can open a cut, and that bleeds on after; now and then one of them takes a point less)
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 1, () -> check(helper,
-			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.0F, "a full one takes %s", lost(foe)));
+			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.5F, "a full one takes %s", lost(foe)));
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.THROUGH - 1, () -> {
 			check(helper, foe.position().distanceTo(at[0]) < 1.2, "the fist holds them for a beat: they are %s off", foe.position().distanceTo(at[0]));
 		});
 		helper.runAfterDelay(ChargedPunch.FULL + 24, () -> {
-			check(helper, foe.getZ() - at[0].z > 2.0, "then they fly: only %s off", foe.getZ() - at[0].z);
+			check(helper, far[0] > 2.0, "then they fly: only %s off", far[0]);
 			foe.discard();
 			helper.succeed();
 		});

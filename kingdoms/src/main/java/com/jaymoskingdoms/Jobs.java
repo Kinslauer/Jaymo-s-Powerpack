@@ -83,6 +83,9 @@ final class Jobs {
 			}
 			List<Works.Built> built = Works.of(server, f.id()).built();
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE), v -> v.isAlive() && !v.isBaby() && !Visitors.is(v) && !Envoys.is(v))) {
+				if (Frights.unsafeForWork(v)) {
+					continue;
+				}
 				Holder<VillagerProfession> trade = v.getVillagerData().profession();
 				if (trade.is(VillagerProfession.NONE)) {
 					place(level, v, built);

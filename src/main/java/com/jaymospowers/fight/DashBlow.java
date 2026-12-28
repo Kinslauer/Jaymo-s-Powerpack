@@ -24,7 +24,7 @@ public final class DashBlow {
 	static final int WINDOW = 8;
 	/** How straight ahead that dash went (cosine). */
 	static final double AHEAD = 0.5;
-	/** How long a carry takes (ticks), a bare hand's too: its punch waits for it. */
+	/** How long a carry takes (ticks), and a bare hand's at least: its punch waits for it, and a longer wind-up is carried all through. */
 	static final int TICKS = 5, FIST_TICKS = 3;
 	/** Of a carry through a foe, the ticks up to it; the blade is at its peak as it gets there, {@link #STOP} short, and cuts on the way past. */
 	static final int UP_TO = 3;
@@ -171,6 +171,8 @@ public final class DashBlow {
 				swing.drawBack(ticks);
 			} else if (fist) {
 				swing.waitFor(ticks);
+				// (a kick winds up longer than that: the dash runs on into it, with no stop between)
+				ticks = Math.max(ticks, (int) swing.real(swing.move.liveFrom()) - (player.tickCount - swing.start));
 			} else if (letGo && !through) {
 				// (drawn back already, the blow is nearer than a fresh one's)
 				ticks = Math.clamp((int) Math.ceil(swing.real(swing.move.peak())) - (player.tickCount - swing.start), FIST_TICKS, TICKS);

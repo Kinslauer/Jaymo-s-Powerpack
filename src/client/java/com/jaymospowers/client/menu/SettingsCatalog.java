@@ -199,9 +199,6 @@ final class SettingsCatalog {
 			i -> AimCrosshair.setStyle(false, AimCrosshair.Style.values()[i]), ALWAYS, false);
 		toggle("hud", "crosshair_zoom", AimCrosshair::zoomShrinks, AimCrosshair::setZoom);
 		toggle("hud", "zfighter_numbers", () -> !ZFighterClientConfig.getHudHideNumbers(), on -> ZFighterClientConfig.setHudHideNumbers(!on));
-		toggle("hud", "zfighter_always", ZFighterClientConfig::getHudAlwaysVisible, ZFighterClientConfig::setHudAlwaysVisible);
-		toggle("hud", "party_markers", ZFighterClientConfig::getHudPartyMarkers, ZFighterClientConfig::setHudPartyMarkers);
-		toggle("hud", "ki_tally", ZFighterClientConfig::getKiSenseDamageTally, ZFighterClientConfig::setKiSenseDamageTally);
 		toggle("hud", "zip_marker", WebZipMarker::enabled, WebZipMarker::setEnabled);
 		String[] controls = new String[PowerControls.Mode.values().length];
 		for (PowerControls.Mode m : PowerControls.Mode.values()) {

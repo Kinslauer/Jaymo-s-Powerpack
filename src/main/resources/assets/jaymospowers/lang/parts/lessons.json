@@ -5,6 +5,8 @@
   "lesson.jaymospowers.fight.block": "Block two blows",
   "lesson.jaymospowers.fight.parry": "Parry one: raise it just before it lands",
   "lesson.jaymospowers.fight.dodge": "Dodge: %s and a way to go",
+  "lesson.jaymospowers.bind": "Blades locked",
+  "lesson.jaymospowers.bind.win": "Mash %s to push theirs aside",
   "lesson.jaymospowers.hurt": "Your wounds",
   "lesson.jaymospowers.hurt.look": "Look yourself over: %s, then the body",
   "lesson.jaymospowers.hurt.bind": "Bind one: %s with a bandage or a rag",

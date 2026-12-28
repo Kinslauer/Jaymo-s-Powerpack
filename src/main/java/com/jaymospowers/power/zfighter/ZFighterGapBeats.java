@@ -431,6 +431,11 @@ public final class ZFighterGapBeats {
 		CRASHES.add(new Crash(level, ground, pilot.getUUID(), pod.getUUID(), liar, level.getGameTime(), name));
 	}
 
+	/** Whether the pilot who crashed at {@code ground} is a liar: then it's the Patrol who hunt them. */
+	static boolean liar(BlockPos ground) {
+		return CRASHES.stream().anyMatch(c -> c.ground.equals(ground) && c.liar);
+	}
+
 	/** One of the hunters came down ({@link ZFighterGapRaids#hunters}): Patrol-marked after a liar, raiders after an honest pilot. */
 	static void hunterLanded(ServerLevel level, BlockPos crash, ZFighterRogue hunter, PodEntity pod) {
 		for (Crash c : CRASHES) {
@@ -499,7 +504,8 @@ public final class ZFighterGapBeats {
 				c.coming = ZFighterGapRaids.hunters(level, c.ground);
 			}
 			// the hunters' word, to a fighter near who hasn't picked a side
-			if (!c.hunterAsked && c.helper == null && !c.aside && !c.hunters.isEmpty() && level.getEntity(c.hunters.get(0)) instanceof ZFighterRogue lead && lead.isAlive()) {
+			if (!c.hunterAsked && c.helper == null && !c.aside && !c.hunters.isEmpty() && level.getEntity(c.hunters.get(0)) instanceof ZFighterRogue lead && lead.isAlive()
+				&& !VillagerApe.raging(lead)) {
 				ServerPlayer near = nearest(level, lead, HUNTER_ASK_NEAR);
 				if (near != null) {
 					c.hunterAsked = true;
@@ -537,7 +543,7 @@ public final class ZFighterGapBeats {
 					}
 				}
 				if (now - c.asideAt >= TAKEN_AFTER && (c.coming == 0 && !c.hunters.isEmpty() || now - c.asideAt >= TAKEN_AFTER * 8)) {
-					LivingEntity speaker = c.hunters.isEmpty() || !(level.getEntity(c.hunters.get(0)) instanceof LivingEntity l) ? null : l;
+					LivingEntity speaker = c.hunters.isEmpty() || !(level.getEntity(c.hunters.get(0)) instanceof LivingEntity l) || VillagerApe.raging(l) ? null : l;
 					if (helper != null && speaker != null) {
 						ZFighterTales.tell(helper, speaker, Component.translatable(c.liar ? "gap.jaymospowers.pod.aside.patrol" : "gap.jaymospowers.pod.aside.taken"));
 					}

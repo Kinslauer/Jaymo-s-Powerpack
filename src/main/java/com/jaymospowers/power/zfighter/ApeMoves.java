@@ -48,6 +48,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Ground slam pose</b>: plays a two-handed overhead slam on {@link ApeEarthwork} stomps.</li>
  * <li><b>Leap smash</b> (Sneak+B, or B while airborne): springs forward and high, then crashes down in a cratering
  * shockwave.</li>
+ * <li><b>Tail sweep</b> (Sneak+Z): whips the tail right round him; whoever it strikes is flung, and the soft blocks round them break
+ * ({@link ApeBreak#tailHit}). The wild apes do it too.</li>
  * <li><b>Boulder throw</b> (Sneak+G): scoops a giant chunk of earth overhead and hurls it where he looks.</li>
  * </ul>
  * Each move syncs its {@link Action} to every client so {@code ZFighterApe.Model} poses it distinctly.
@@ -64,6 +66,8 @@ public final class ApeMoves {
 	public static final int BOULDER_THROW = 7;
 	/** The launcher (Shift + attack in combat mode, {@code combat.Launchers}): both arms swung up from the ground together. */
 	public static final int LAUNCH = 8;
+	/** The tail whipped right round, the body turning with it. */
+	public static final int TAIL = 9;
 
 	// ---- durations (ticks) ----
 	public static final int SWIPE_TICKS = 12;
@@ -74,6 +78,7 @@ public final class ApeMoves {
 	public static final int BOULDER_TICKS = 26;
 	/** The launcher pose's length; its arms meet the foe four tenths of the way in, as the launcher clips do. */
 	public static final int LAUNCH_TICKS = 16;
+	public static final int TAIL_TICKS = 14;
 
 	// ---- gating ----
 	/** Minimum ape growth fraction before ape moves may start or resolve. */
@@ -90,6 +95,16 @@ public final class ApeMoves {
 	static final float SWIPE_SHAKE = 0.45F;
 	static final double SWIPE_SHAKE_RANGE = 30.0;
 	static final int SWIPE_COLOR = 0xD8B080;
+
+	// ---- tail sweep ----
+	static final int TAIL_COOLDOWN = 60;
+	/** How far from his middle the tail reaches at full size (blocks), past his own bulk. */
+	static final double TAIL_REACH = 11.0;
+	/** Its blow, as a share of his fists'. */
+	static final float TAIL_DAMAGE = 0.9F;
+	static final double TAIL_THROW = 1.2, TAIL_LIFT = 0.4;
+	static final float TAIL_SHAKE = 0.45F;
+	static final int TAIL_COLOR = 0x8A6238;
 
 	// ---- roar ----
 	static final int ROAR_COOLDOWN = 120;
@@ -136,6 +151,7 @@ public final class ApeMoves {
 	private static final Set<UUID> NEXT_LEFT = new HashSet<>();
 	private static final Map<UUID, Long> ROAR_READY = new HashMap<>();
 	private static final Map<UUID, Long> SWIPE_READY = new HashMap<>();
+	private static final Map<UUID, Long> TAIL_READY = new HashMap<>();
 	private static final Map<UUID, Long> LEAP_START = new HashMap<>();
 
 	private record Boulder(int entityId, long start) {
@@ -152,6 +168,7 @@ public final class ApeMoves {
 			NEXT_LEFT.clear();
 			ROAR_READY.clear();
 			SWIPE_READY.clear();
+			TAIL_READY.clear();
 			LEAP_START.clear();
 			BOULDERS.clear();
 		});
@@ -193,6 +210,7 @@ public final class ApeMoves {
 			case LEAP_LAND -> LEAP_LAND_TICKS;
 			case BOULDER_THROW -> BOULDER_TICKS;
 			case LAUNCH -> LAUNCH_TICKS;
+			case TAIL -> TAIL_TICKS;
 			default -> 0;
 		};
 	}
@@ -269,6 +287,44 @@ public final class ApeMoves {
 			NEXT_LEFT.remove(player.getUUID());
 		}
 		return left;
+	}
+
+	// ---------------------------------------------------------------- tail sweep (Sneak+Z)
+
+	/** Whips his tail round him. False if he can't move just now, or it was only just done. */
+	static boolean tailSweep(ServerPlayer player, ZFighterPower.Live live) {
+		if (!able(player, live) || busy(player)) {
+			return false;
+		}
+		long now = player.level().getGameTime();
+		if (now < TAIL_READY.getOrDefault(player.getUUID(), 0L)) {
+			return false;
+		}
+		TAIL_READY.put(player.getUUID(), now + TAIL_COOLDOWN);
+		tailRound(player, player.level(), live.apeSize, AbilityPower.size(player, TAIL_REACH) * live.apeSize,
+			(float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * TAIL_DAMAGE, e -> eligible(player, e));
+		return true;
+	}
+
+	/** {@code ape}'s tail goes round it, a player's or a wild one's: everyone in {@code reach} that {@code strikes} allows is hit, and the soft blocks round them break. */
+	static void tailRound(LivingEntity ape, ServerLevel level, float size, double reach, float damage, java.util.function.Predicate<LivingEntity> strikes) {
+		ape.setAttached(ACTION, new Action(TAIL, level.getGameTime()));
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, ape.getBoundingBox().inflate(reach, 3.0, reach), strikes)) {
+			Vec3 away = victim.position().subtract(ape.position()).multiply(1.0, 0.0, 1.0);
+			double dist = away.length();
+			if (dist > reach + victim.getBbWidth() * 0.5 || !victim.hurtServer(level, ZFighterLineage.blow(level, ape), damage)) {
+				continue;
+			}
+			ApeBreak.tailHit(ape, victim, level);
+			away = dist < 1.0E-3 ? Vec3.directionFromRotation(0.0F, ape.getYRot() + 180.0F) : away.scale(1.0 / dist);
+			victim.push(away.x * TAIL_THROW, TAIL_LIFT, away.z * TAIL_THROW);
+			victim.syncVelocity = true;
+		}
+		Vec3 at = ape.position().add(0.0, ape.getBbHeight() * 0.2, 0.0);
+		Vec3 back = Vec3.directionFromRotation(0.0F, ape.getYRot() + 180.0F);
+		MagicFx.swing(level, at, back, new Vec3(-back.z, 0.0, back.x), reach * 0.85, 340.0, 0.9F * size, TAIL_COLOR, 8);
+		level.playSound(null, ape.getX(), ape.getY(), ape.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, ape.getSoundSource(), 2.2F, 0.4F);
+		ZFighterLineage.shake(ape, at, SWIPE_SHAKE_RANGE, TAIL_SHAKE * size);
 	}
 
 	// ---------------------------------------------------------------- roar (Sprint+R)

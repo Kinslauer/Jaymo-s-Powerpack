@@ -20725,3 +20725,71 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - **Search or spare**: with an empty hand, Shift + right-click on someone you can search only searches them, however long it's held. (`TakedownsClient`, `ContextHints`)
 - **Dragging someone**: hold right-click to throw, tap to set down, Shift + right-click to lift them into your arms. Two quick clicks are no longer taken for one hold. (`CarryUseMixin`)
 - Built; not played.
+
+## 0.39.85 (2026-12-28): slower rust and dirtiness buildup (#4343)
+
+- **Half-speed rust and grime**: armour dirtiness (`ArmourGrime`), gear rust (`Rust`), and wet iron block rusting (`RustingIron`) now build up at half their previous rates, taking twice as long to accumulate.
+- Built; not played.
+
+## 0.39.86 (2026-12-28): boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (#4346)
+
+- **Slower punches**: a bare-handed blow takes 9 ticks with no Finesse and 6 at 100 (it was 3.5 to 1.5), so you see the wind-up and the swing.
+  The arm is drawn back at half speed too.
+- **Nothing holds you in the recovery**: from its first tick another punch, a dodge or dash, a jump, block, grab, grip change, power key or spell
+  cuts it. Being thrown back off a wall or a parry still holds you.
+- **Heavier punches**: every blow of a player's bare-handed string (punches, kicks, elbows, palms) does double damage, a gassed boxer's cap included.
+  A rush, a launch, an air blow and a plunge were never slowed and hit as they did. Stamina a blow is as it was.
+- **Block with your fists** and in first person both forearms cross in front of you, for as long as you hold it, at every guard height.
+- **Within string screen**: a figure throws the move of the row you point at, with the weapon on the rack or bare hands. Auto shows what your style would throw.
+- `fight/Fists`, `Swing`, `BladeSweep`, `Guard`, `GrabPick`, `Wield`, `anim/BodyRig`, `core/Powers`, `core/within/WithinEditor`; client `StringScreen`, `ExecutionsScreen`,
+  `GuardView`, `SwingAnim`, `SwingPose`; `FistTests`.
+- Built; not played. Not seen on screen: how the crossed arms and the preview figure look.
+
+## 0.39.87 (2026-12-28): blade binds, coaching and drill lessons on the new fight (#4345)
+
+- **Blade binds** (`BladeBind`): when your blow meets another's about evenly, the blades lock. Mash attack, or hold it, to push. The one losing gives ground and the steel grinds higher; get far enough ahead, or be ahead after 3 seconds, and theirs is thrown aside: they can't strike or guard for just over a second and your next blow lands as a riposte does. Nobody ahead: both are thrown back. Might adds up to half to a push, and Valor helps (Kingdoms); fighters push by their skill. Only with a player in it, real weapons, both on their feet, and one against one; anyone else's blow breaks it. The first one opens a small lesson. Switch: `blade_binds`.
+- Blades lock when the two blows are within a quarter of each other, a little wider than the even clash that throws both back, so different weapons can lock too.
+- **Coaching** (`Coaching`): whoever trains you calls a late or forgotten guard, the wrong line, only blocking, a parry you left unanswered, a swing at air, hammering a guard, running out of breath, and now and then something done well. In a real fight a companion shouts for one at your back, a red or violet blow, or a shooter. The words and voices are Kingdoms'. Switch: `coaching`.
+- **Drill lessons** (`Drill`): a training partner can now be told what to do on the new fight: one line over and over, only reds, a guard that gives, a guard held firm, or slowed blows. Their step and count show in the lesson box while a lesson runs. Switch: `drill_lessons`. Training puts you in combat mode. A lesson's blades never cut a limb off, yours or theirs, and outside a spar they never knock the weapon from a hand.
+- **Ripostes**: a partner asked to answers each parry with a riposte, which you can parry in turn. Skilled fighters parry the answer to their own parried blow far more often than any other blow (a quarter, over half, three quarters of the time from trained to master), so an exchange can go on.
+- The old fight's leftover text for master strikes and named combos is gone: neither is part of the new fight.
+- Cost: nothing while nobody trains and no blades are locked, but for one look round each player in combat mode every half second, when Kingdoms is there to shout.
+- Game tests: `DrillTests`. Not played: how it feels in the hand, the bind's looks and sounds, and the lesson box on a real screen.
+
+## 0.39.88 (2026-12-28): Whose ship is whose, and Solmeri say what they're doing here (#4338)
+
+- Strike teams fall out of the sky in a drop pod: fast, feet first, caught by four thrusters at the last moment. All four sides drop open and two to four soldiers step out.
+- Raider bands come down together in one big red lander with tusks at its corners. In half of the bands of four or more, the chief lands beside it in a hunter of his own.
+- Beat a band and the space pod you can keep is left where the lander stood.
+- Raiders hunting a crashed pilot come in hunters. If the pilot was lying, the Patrol comes in cutters.
+- Patrolmen come and go in Patrol cutters, and so does anyone the Patrol carries.
+- Every pod and ship now flies nose first when it lands, takes off or flies itself. Your space pod does too: the autopilot climbs along its nose, not straight up.
+- The Solmeri raid ship's two outriders fly round her over a kingdom as well as in space. Enough blows bring one down.
+- "Ask something else" goes straight back to your other questions: you don't say it aloud and they don't greet you again. If they have something new to tell you, they still say it.
+- New question for the Solmeri: what they're doing here. The answer differs aboard a ship, at home on Solmere and away from it.
+- A ship's crew at their posts open by telling you what they do up there.
+- Built; not played.
+
+## 0.39.89 (2026-12-28): Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (#4349)
+
+- Sword Technique (G, with a sword or spear) deals its five strikes and the ki burst at the end. Before, it took the ki and played the sounds but never hit anything.
+- Ki ward: when a ki user raises their guard, with fists, weapon or shield, a ward comes up with it and has its own sound. An enemy attack on it from the front shows a plain circle of glyphs, like a forcefield. The ward takes 40% of whatever gets past the guard, for ki. Without ki there is no ward.
+- In Kingdoms the ward is also for anyone whose Ki discipline is open and trained enough, Monks included. What it catches trains the discipline.
+- Great Ape: Sneak+Z whips the tail right round. Foes it hits are thrown, and soft blocks round them (wood, leaves, glass, wool, fences) break if mobGriefing is on. Wild apes use it for about one blow in three.
+- Under a real full moon, the raiders hunting a crashed pilot can turn into Great Apes as they step out of their pods (one in three each). The Patrol's men, who come when the pilot was lying, never do.
+- Settings: "Numbers on the ki HUD" now hides the ki and combo counts. "Ki HUD always shown", "Party markers" and "Ki sense damage tally" are gone, because they never did anything.
+- Classes: `ZFighterSwordTechnique`, `ZFighterKiWard`, `ApeMoves`, `ApeBreak`, `ZFighterGapRaids`.
+- Built and covered by game tests for Sword Technique, the ward and the tail; not played. The look and sound of the ward, the ape's tail animation and a raider turning ape have not been seen in game.
+
+## 0.39.90 (2026-12-28): boxing ends in an uppercut, the kick is back on F + right click, and an F + left click tap always counts (#4348)
+
+- **The last blow of a bare-handed string is an uppercut** for every boxing style and for a Solmeri. It was a tornado kick for Branching, and a knee or
+  an axe kick for a Solmeri. Those are still on the Within string screen for whoever has learnt them, and anything already set there stays.
+- **F + right click is the front kick again, with bare hands or any weapon** (it went with the old fight). It costs 2 stamina, once a second. With a weapon
+  in hand it hurts as a bare foot does: no weapon damage, enchantments or wear. It knocks a held guard or shield aside and lands behind it; a guard raised just in time still parries it. Your own guard comes back up after it while you hold F.
+- **F + left click (the grab)** fires on a quick tap as surely as on a hold. A press in the middle of your own blow used to be lost; now it waits for the
+  blow to be over, a tap as a tap and a hold as a hold. F and the click tapped together too fast for the game to see F held now grab too.
+- A Z Fighter's string keeps its own finishers. A shield in hand keeps F and right click for itself, so there's no kick with one.
+- `fight/FrontKick` (new), `Fists`, `KinStrings`, `Swing`, `Guard`, `BladeSweep`, `Hold`, `BodyRig`, `GrabPick`; client `GrabKeyClient`, `GuardKeyClient`, `SwingAnim`, `SwingPose`; `FistTests`, `HandsTests`, `KinStringsTests`,
+  `GrabPickTests`.
+- Built; not played.

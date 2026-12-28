@@ -35,6 +35,7 @@ public final class AttackTells {
 		// Steady violet, distinct from the gold parry window even with flashes switched off.
 		star(level, at, 0xB57BFF, windup);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 0.9F, 1.45F);
+		com.jaymospowers.fight.Coaching.sign(level, at, true);
 	}
 
 	/** A heavy blow winding up: the same star in red over a low drum. */
@@ -53,6 +54,7 @@ public final class AttackTells {
 		star(level, at, 0xE02020, windup);
 		if (heard) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, 0.9F, 0.6F);
+			com.jaymospowers.fight.Coaching.sign(level, at, false);
 		}
 	}
 

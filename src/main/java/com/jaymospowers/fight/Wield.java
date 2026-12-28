@@ -131,6 +131,7 @@ public final class Wield {
 
 	/** {@code player} has chosen the {@code other} grip or not, kept for every weapon that has one. */
 	static void choose(ServerPlayer player, boolean other) {
+		Swing.cancelRecovery(player);
 		if (!player.isAlive() || player.isSpectator() || Swing.busy(player)) {
 			return;
 		}
@@ -295,6 +296,7 @@ public final class Wield {
 	 * dagger, too light for both hands, has a partner drawn for it.
 	 */
 	static void toggle(ServerPlayer player) {
+		Swing.cancelRecovery(player);
 		if (!player.isAlive() || player.isSpectator() || Swing.busy(player)) {
 			return;
 		}

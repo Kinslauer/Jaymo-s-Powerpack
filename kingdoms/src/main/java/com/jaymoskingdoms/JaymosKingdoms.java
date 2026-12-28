@@ -761,6 +761,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the plague that eats the Solmeri's strength, its blood samples and its brewing
 		Scourge.register();
 		SolmeriFlight.register();
+		WhatHere.register();
 		LOGGER.debug("gravitas attachments: {} {} {} {} {}", GravitasPlayers.GROWTH, Gravitas.GRAVITAS, Gravitas.BROKEN, Gravitas.STATE, Gravitas.LODESTONE);
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
 		// 0.6.0: player classes (picked on first joining; a Writ of Rebirth unmakes the pick) and their attachments
@@ -1371,7 +1372,6 @@ public final class JaymosKingdoms implements ModInitializer {
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
 		LOGGER.debug("duel days attachment: {}", com.jaymoskingdoms.forms.Duels.DAYS);
-		LOGGER.debug("master wins attachment: {}", com.jaymoskingdoms.forms.Duels.MASTER_WINS);
 		LOGGER.debug("lesson ladders attachment: {}", com.jaymoskingdoms.forms.LessonLadder.LADDERS);
 		com.jaymoskingdoms.forms.SchooledGuards.register();
 		// (Andy's pick m5, 2026-12-16) veterans and masters use the Combat Arts and finishers now and then

@@ -50,6 +50,12 @@ public final class FightModules {
 	public static final boolean STEERING = on("steering", "Choose a stroke with the movement keys");
 	public static final boolean SPRINT_ATTACKS = on("sprint_attacks", "Running openers carry through the first stroke");
 	public static final boolean RIPOSTE_CHAINS = on("riposte_chains", "Parry an answering blow to continue the exchange");
+	/** Trainers' lines and companions' shouts ({@link Coaching}). */
+	public static final boolean COACHING = on("coaching", "Coaching: whoever trains you calls what you got wrong or right, and companions shout warnings in a real fight (needs swings and Kingdoms)") && SWINGS;
+	/** The drill yard's lessons, step by step ({@link Drill}). */
+	public static final boolean DRILL_LESSONS = on("drill_lessons", "Drill lessons: a veteran or a school master takes you through the fight step by step (needs swings, guard and Kingdoms)") && SWINGS;
+	/** Even blades lock ({@link BladeBind}). */
+	public static final boolean BLADE_BINDS = on("blade_binds", "Blade binds: blows that meet about evenly lock, and whoever pushes harder wins a free blow (needs clashes)") && SWINGS && CLASHES;
 	public static final boolean ABILITY_LINKS = on("ability_links", "Trigger the power key linked to a stroke");
 	public static final boolean WITHIN_EDITOR = on("within_editor", "Set weapon strings and spar at the Within rack");
 	public static final boolean BUFFER = on("attack_buffer", "Keep a late attack press for the next stroke");

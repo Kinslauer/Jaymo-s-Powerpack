@@ -358,6 +358,15 @@ public final class Landlord {
 	// ---- the menus -------------------------------------------------------------------------------------------------
 
 	private static void menu(ServerLevel level, ServerPlayer player, Mob steward, Faction f) {
+		menu(level, player, steward, f, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()));
+	}
+
+	/** Back at the menu from one of its pages: only the choices, the steward's greeting not said again. */
+	private static void again(ServerLevel level, ServerPlayer player, Mob steward, Faction f) {
+		menu(level, player, steward, f, Component.empty());
+	}
+
+	private static void menu(ServerLevel level, ServerPlayer player, Mob steward, Faction f, Component words) {
 		List<Listing> sale = forSale(level, f, steward);
 		long mine = book(level.getServer()).properties().stream().filter(p -> p.heldBy(player.getUUID())).count();
 		long houses = sale.stream().filter(l -> !l.shop()).count(), shops = sale.size() - houses;
@@ -383,7 +392,7 @@ public final class Landlord {
 			boolean on = WalledTowns.walling(level.getServer(), f);
 			choices.add(Menus.Choice.of(Component.translatable("realm_walls.jaymoskingdoms.menu." + (on ? "on" : "off")), p -> walling(level, p, steward, f, !on)));
 		}
-		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()), choices);
+		Menus.ask(player, steward, words, choices);
 	}
 
 	/** The ruler turns their realm's walling on or off; the steward says so, and back to the menu. */
@@ -394,7 +403,7 @@ public final class Landlord {
 		}
 		WalledTowns.setWalling(level.getServer(), now, on);
 		Menus.ask(player, steward, Component.translatable("realm_walls.jaymoskingdoms.words." + (on ? "on" : "off"), now.name()),
-			List.of(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> menu(level, p, steward, now))));
+			List.of(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> again(level, p, steward, now))));
 	}
 
 	// ---- the guild's tavern -----------------------------------------------------------------------------------------
@@ -499,7 +508,7 @@ public final class Landlord {
 				l.box().getCenter().getZ(), Money.text(f, cost));
 			choices.add(Menus.Choice.of(label, Money.canPay(player, f, cost), p -> take(level, p, steward, f, l, rent)));
 		}
-		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> menu(level, p, steward, f)));
+		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> again(level, p, steward, f)));
 		Menus.ask(player, steward, Component.translatable(found.isEmpty() ? "landlord.jaymoskingdoms.none" : "landlord.jaymoskingdoms.pick"), choices);
 	}
 
@@ -548,7 +557,7 @@ public final class Landlord {
 			int next = first / PAGE + 1;
 			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.more"), p -> mine(level, p, steward, f, next)));
 		}
-		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> menu(level, p, steward, f)));
+		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> again(level, p, steward, f)));
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.which"), choices);
 	}
 

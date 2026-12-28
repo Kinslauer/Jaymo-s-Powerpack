@@ -335,6 +335,9 @@ public final class Powers {
 	}
 
 	static void key(ServerPlayer player, PowerKey key, boolean down) {
+		if (down) {
+			com.jaymospowers.fight.Swing.cancelRecovery(player);
+		}
 		// a Wind user's spirit, out of the body, touches nothing
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
@@ -405,6 +408,9 @@ public final class Powers {
 
 	/** The Power Mode key (Z): each power decides what it does (Web: Zip; Wind: its storm or tempest mode). */
 	static void mode(ServerPlayer player, boolean down) {
+		if (down) {
+			com.jaymospowers.fight.Swing.cancelRecovery(player);
+		}
 		// Z again calls a Wind user's spirit home
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			if (down) {
@@ -435,6 +441,9 @@ public final class Powers {
 
 	/** The ascended ability's key: only an ascended power answers it (anyone else's press does nothing at all). */
 	static void ultimate(ServerPlayer player, boolean down) {
+		if (down) {
+			com.jaymospowers.fight.Swing.cancelRecovery(player);
+		}
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
 		}

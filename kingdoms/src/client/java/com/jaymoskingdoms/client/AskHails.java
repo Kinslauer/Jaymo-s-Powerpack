@@ -95,6 +95,22 @@ public final class AskHails {
 
 	/** {@code payload} waits on your answer, over their head and on the wheel. */
 	private static void put(TalkNet.Ask payload) {
+		Minecraft game = Minecraft.getInstance();
+		if (payload.silent()) {
+			// (you turned back to the rest of what you could ask: the new answers take the old ones' place in the same box, and
+			// nobody says anything; the box shut meanwhile, the talk is over; on the wheel, they're its answers now)
+			if (game.gui.screen() instanceof TalkScreen box && box.turning(payload.entityId())) {
+				TalkScreen.open(payload);
+			} else if (payload.entityId() == leftId && Util.getMillis() - leftAt <= GOES_ON_MS) {
+				ClientPlayNetworking.send(new TalkNet.Answer(payload.entityId(), -1));
+			} else {
+				waiting = payload;
+				since = Util.getMillis();
+				asked++;
+				line = 0;
+			}
+			return;
+		}
 		if (waiting != null) {
 			// (the one before is gone by: the server keeps only the newest open)
 			SpeechBubbles.settle(waiting.entityId());
@@ -107,8 +123,9 @@ public final class AskHails {
 		SpeechBubbles.asked(payload.entityId(), payload.words(), Speech.WHITE);
 		// (a talk on with them already: all their lines go in its box, to be clicked through)
 		DialogueCinematic.saidAll(payload.entityId(), payload.lines());
-		Minecraft minecraft = Minecraft.getInstance();
-		if (payload.entityId() == boxedId && Util.getMillis() - boxedAt <= GOES_ON_MS && minecraft.gui.screen() == null) {
+		Minecraft minecraft = game;
+		if (payload.entityId() == boxedId && Util.getMillis() - boxedAt <= GOES_ON_MS
+			&& (minecraft.gui.screen() == null || minecraft.gui.screen() instanceof TalkScreen box && box.turning(payload.entityId()))) {
 			// (Andy 2026-12-15) the next step of a conversation you're answering in the talk box: it goes on there, as you're
 			// in it (the box still never opens on a question by itself)
 			boxedId = -1;
@@ -120,6 +137,16 @@ public final class AskHails {
 	private static int boxedId = -1;
 	private static long boxedAt;
 	static final long GOES_ON_MS = 4_000;
+
+	/** The talk box was shut while it waited on its next answers: they don't open it again. */
+	static void leftBox(int entityId) {
+		boxedId = -1;
+		leftId = entityId;
+		leftAt = Util.getMillis();
+	}
+
+	private static int leftId = -1;
+	private static long leftAt;
 
 	/** You answered {@code entityId}'s question in the talk box. */
 	static void answeredInBox(int entityId) {

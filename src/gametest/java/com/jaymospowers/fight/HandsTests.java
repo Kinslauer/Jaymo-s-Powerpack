@@ -89,9 +89,9 @@ public final class HandsTests {
 	public void branchingKicks(GameTestHelper helper) {
 		floor(helper);
 		String plain = string(helper, boxer(helper, Boxing.Style.BRANCHING), 4, Strings.NONE);
-		check(helper, plain.equals("6m 7m 8m 9m"), "lead roundhouse, rear roundhouse, back kick, tornado kick: %s", plain);
+		check(helper, plain.equals("6m 7m 8m 3m"), "lead roundhouse, rear roundhouse, back kick, uppercut: %s", plain);
 		String ahead = string(helper, boxer(helper, Boxing.Style.BRANCHING), 4, Strings.W);
-		check(helper, ahead.equals("10m 10m 10m 9m"), "forward, front kicks: %s", ahead);
+		check(helper, ahead.equals("10m 10m 10m 3m"), "forward, front kicks: %s", ahead);
 		ServerPlayer leaper = boxer(helper, Boxing.Style.BRANCHING);
 		leaper.setOnGround(false);
 		check(helper, Fists.choose(leaper, 1, Strings.NONE).index() == Fists.FLYING_SIDE_KICK, "off the ground, the flying side kick");

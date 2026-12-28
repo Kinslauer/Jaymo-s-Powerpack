@@ -68,6 +68,24 @@ public final class GrabPickTests {
 		});
 	}
 
+	/** A tap in the middle of a punch isn't lost: it grabs as the punch is over. */
+	@GameTest(maxTicks = 40)
+	public void aTapMidPunchGrabsAfterIt(final GameTestHelper helper) {
+		final ServerPlayer player = fighter(helper);
+		foe(helper, EntityTypes.HUSK);
+		helper.runAfterDelay(2, () -> Swing.press(player));
+		helper.runAfterDelay(4, () -> {
+			GuardTests.check(helper, Swing.busy(player), "the punch should be under way");
+			press(player, GrabPick.Key.DOWN);
+			press(player, GrabPick.Key.UP);
+			GuardTests.check(helper, Swing.busy(player) && !Seize.grappling(player), "the tap waits for it");
+		});
+		helper.runAfterDelay(15, () -> {
+			GuardTests.check(helper, Seize.grappling(player), "then it grabs");
+			done(helper, player);
+		});
+	}
+
 	@GameTest(maxTicks = 80)
 	public void aHeldPressWaitsToBeLetGo(final GameTestHelper helper) {
 		final ServerPlayer player = fighter(helper);

@@ -136,6 +136,9 @@ public final class ZFighterGuard {
 		if (up) {
 			live.guardStart = player.level().getGameTime();
 			player.setAttached(GUARD, true);
+			if (!com.jaymospowers.fight.Guard.governs(player)) {
+				ZFighterKiWard.INSTANCE.raised(player); // (else the core says so as its guard comes up)
+			}
 			if (player.isShiftKeyDown()) {
 				// (Awakening pick) raised with Sneak held: Full Counter
 				ZFighterFullCounter.open(player);
@@ -265,7 +268,7 @@ public final class ZFighterGuard {
 		return damage * (1.0F + COUNTER_BONUS);
 	}
 
-	private static boolean inFront(ServerPlayer player, Vec3 from) {
+	static boolean inFront(ServerPlayer player, Vec3 from) {
 		if (from == null) {
 			return false;
 		}

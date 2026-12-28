@@ -27,7 +27,7 @@ final class Posture {
 	}
 
 	static void strain(LivingEntity body, LivingEntity attacker, float force, boolean heavy, boolean block) {
-		if (broken(body)) {
+		if (broken(body) || Drill.passive(body)) {
 			return;
 		}
 		// (on one leg, they're easier to put down: Andy's Branching pick, 2026-12-17)

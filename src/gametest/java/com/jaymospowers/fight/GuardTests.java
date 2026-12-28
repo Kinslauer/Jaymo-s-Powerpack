@@ -54,8 +54,14 @@ public final class GuardTests {
 		return dummy;
 	}
 
-	static void stand(final GameTestHelper helper, final LivingEntity body, final Vec3 at, final float yaw, final ItemStack weapon) {
+	/** {@code yaw} as the test itself is turned (repeated runs turn it all four ways). */
+	static float turned(final GameTestHelper helper, final float yaw) {
+		return yaw + 90.0F * helper.getTestRotation().ordinal();
+	}
+
+	static void stand(final GameTestHelper helper, final LivingEntity body, final Vec3 at, final float facing, final ItemStack weapon) {
 		final Vec3 pos = helper.absoluteVec(at);
+		final float yaw = turned(helper, facing);
 		body.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
 		body.setYHeadRot(yaw);
 		body.yBodyRot = yaw;
@@ -74,8 +80,9 @@ public final class GuardTests {
 	}
 
 	/** Stands {@code player} at {@code at} facing {@code yaw} with {@code weapon}, whole and in combat mode. */
-	static ServerPlayer ready(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final float yaw, final ItemStack weapon) {
+	static ServerPlayer ready(final GameTestHelper helper, final ServerPlayer player, final Vec3 at, final float facing, final ItemStack weapon) {
 		final Vec3 pos = helper.absoluteVec(at);
+		final float yaw = turned(helper, facing);
 		player.snapTo(pos.x, pos.y, pos.z, yaw, 0.0F);
 		player.setYHeadRot(yaw);
 		player.yBodyRot = yaw;
@@ -811,9 +818,11 @@ public final class GuardTests {
 	public void zombieSwordContacts(GameTestHelper helper) {
 		floor(helper);
 		ServerPlayer viewer = watch(helper);
+		BladeBind.test = false;
 		try {
 			contactBouts(helper);
 		} finally {
+			BladeBind.test = null;
 			unwatch(helper, viewer);
 		}
 		helper.succeed();

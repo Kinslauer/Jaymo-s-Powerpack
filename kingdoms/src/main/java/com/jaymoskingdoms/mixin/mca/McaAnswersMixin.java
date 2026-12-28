@@ -92,6 +92,14 @@ abstract class McaAnswersMixin {
 			// (0.7.220) only a grown villager of a settlement talks work; (0.7.270) or one of a ship's crew
 			cir.getReturnValue().remove(Careers.ANSWER);
 		}
+		if ("main".equals(name)) {
+			// (what you say for the two of them goes by where you both are) and only one with no work to speak of is asked
+			// what they're doing here
+			com.jaymoskingdoms.WhatHere.opens(player, villager);
+			if (!com.jaymoskingdoms.WhatHere.canAsk(villager)) {
+				cir.getReturnValue().remove(com.jaymoskingdoms.WhatHere.ANSWER);
+			}
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.ZFighterFolk.trains(villager)) {
 			// (0.7.319) only a Z Fighter master talks training
 			cir.getReturnValue().remove(com.jaymoskingdoms.ZFighterFolk.TRAINING);

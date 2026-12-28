@@ -7,6 +7,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.FollowUpHitTests",
+			"com.jaymospowers.power.zfighter.CraftTests",
+			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",
 			"com.jaymospowers.test.NaniteTests",
@@ -50,6 +52,7 @@
 			"com.jaymospowers.power.smoke.SmokeCinderwingTests",
 			"com.jaymospowers.power.zfighter.ZFighterGodTierTests",
 			"com.jaymospowers.power.zfighter.ZFighterCoreGuardTests",
+			"com.jaymospowers.power.zfighter.ZFighterLooseEndsTests",
 			"com.jaymospowers.power.web.WebFistStringTests",
 			"com.jaymospowers.power.xenoform.XenoLungeTests",
 			"com.jaymospowers.fight.BareGuardTests",
@@ -59,6 +62,7 @@
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.fight.DrillTests",
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",
 			"com.jaymospowers.armory.ToolbeltTests",

@@ -5,6 +5,7 @@ import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.pod.PodLook;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -60,7 +61,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.26.0, Z Fighter gaps 8) Four themed raids that fill the checklist:
  * <ul>
- * <li><b>Crashed pod raid:</b> a warrior-born pod crashes nearby; its pilot calls for help. Under the full moon the reinforcements turn ape.</li>
+ * <li><b>Crashed pod raid:</b> a warrior-born pod crashes nearby; its pilot calls for help. Under the full moon some of the hunters turn ape.</li>
  * <li><b>Razed Verdant village:</b> a Verdant settlement burned by a tyrant's soldiers; the attackers are still near.</li>
  * <li><b>Demon army camp:</b> a camp in the demon realm; raising its alarm brings the army.</li>
  * <li><b>Machine army and its bases:</b> in the future dimension, built from existing mechs and androids.</li>
@@ -301,21 +302,20 @@ public final class ZFighterGapRaids {
             return 0;
         }
         Raid of = raid;
-        boolean fullMoon = isFullMoon(level);
         int coming = 0;
         for (int i = 0; i < POD_REINFORCEMENTS; i++) {
             BlockPos ground = findReinforcementSpot(level, crash);
             if (ground == null) continue;
-            ZFighterPatrol.Flier reinf = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(10),
+            ZFighterPatrol.Flier reinf = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(10), ZFighterGapBeats.liar(crash) ? PodLook.CUTTER : PodLook.HUNTER,
                 f -> {
                     ZFighterRogue raider = pilot(level, f.ground, false, f.name, TAG, r -> of.combatants.add(r.getUUID()));
                     if (raider != null) {
                         raider.addTag("jaymospowers_reinforcement");
-                        // Under full moon, chance to turn ape
-                        if (fullMoon && level.getRandom().nextInt(POD_APE_CHANCE_DEN) < POD_APE_CHANCE_NUM) {
-                            raider.addTag("jaymospowers_ape_turn");
-                        }
                         ZFighterGapBeats.hunterLanded(level, crash, raider, f.pod);
+                        // under the full moon one may turn ape as he steps out (never the Patrol's men, come for a liar)
+                        if (!ZFighterGapBeats.liar(crash) && VillagerApe.moonNight(level, false) && level.getRandom().nextInt(POD_APE_CHANCE_DEN) < POD_APE_CHANCE_NUM) {
+                            VillagerApe.turn(raider, level, level.getGameTime(), "message.jaymospowers.villager_ape_turn");
+                        }
                     }
                 });
             reinf.pod.addTag(TAG);
@@ -379,18 +379,13 @@ public final class ZFighterGapRaids {
         return null;
     }
 
-    private static boolean isFullMoon(ServerLevel level) {
-        long day = level.getGameTime() / DAY;
-        return day % 8 == 0; // full moon every 8 days
-    }
-
     private static @Nullable ZFighterRogue pilot(ServerLevel level, BlockPos at, boolean chief, int name, String tag,
             java.util.function.Consumer<ZFighterRogue> before) {
         ZFighterRogue raider = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
         if (raider == null) {
             return null;
         }
-        raider.snapTo(at.getX() + 1.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+        raider.snapTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
         Component shown = chief ? Component.translatable("entity.jaymospowers.raider.chief." + Math.floorMod(name, 8))
             : Component.translatable("entity.jaymospowers.raider");
         raider.become(chief ? ZFighterRogue.TYRANT : ZFighterRogue.CHAMPION, shown);

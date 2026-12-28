@@ -147,11 +147,13 @@ public final class SwingTests {
 		Swing.press(a);
 		Swing.press(b);
 		final Swing sa = Swing.of(a), sb = Swing.of(b);
+		BladeBind.test = false; // (they'd lock, one against one)
 		run(helper, 12, a, b);
 		Swing.press(a);
 		Swing.press(b);
 		check(helper, sa.queued && sb.queued, "both queued the next stroke before contact");
 		run(helper, FIRST.liveTo() + 1 - 12, a, b);
+		BladeBind.test = null;
 		check(helper, sa.beat == 0 && sb.beat == 0 && !sa.queued && !sb.queued, "clash clears both strings");
 		check(helper, sa.recoil && sb.recoil, "two even blows that meet both throw back: %s %s", sa.recoil, sb.recoil);
 		check(helper, a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "a clash, not a trade of cuts: %s %s", a.getHealth(),

@@ -137,6 +137,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.gear.Greatsword.init();
 		com.jaymospowers.fight.Swing.init();
 		com.jaymospowers.fight.GrabPick.init();
+		com.jaymospowers.fight.FrontKick.init();
 		// (after the swings: a perfect dodge is settled once the tick's blades have swept)
 		com.jaymospowers.fight.Dodge.init();
 		com.jaymospowers.fight.Dodge.onDodge((player, way) -> com.jaymospowers.compat.KingdomsCompat.call("SorcererElements", "dodged",
