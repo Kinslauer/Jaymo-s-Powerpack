@@ -1,0 +1,116 @@
+# Old branches with something left on them, looked through on 2026-12-28 and not being worked on.
+# tools/branches.py leaves a branch out of its list while its tip is still the one here, and searches these words with
+# --find. One a line: branch, the start of its tip, what it holds. Take a line out when you pick the branch up again.
+1098-pr 3c35383c09a5 Every line is on master; safe to delete.
+ccr-03d9471e-baz6ym 9b685fe7c827 Every line is on master; safe to delete.
+ccr-17b79955-kd7r4u 5378fe691a9e Executions and stealth kills on a double click, no progress bar (Nov 29). Never had a PR. Master went another way: one press, no bars.
+ccr-cd3f9273-8chh1d 151b3b52591b Gear audit from Nov 29: a list of every weapon and armour piece, a pick page and the scripts behind it. Never had a PR, not on master.
+ccr-f2982fb5-g8kt7h 027384014248 Heavy attacks wind up by the weapon's weight, 1.6 s for fists to 3 s for greatswords, key held all the way (Andy's words, Nov 29). Never had a PR, not on master in this form.
+claude/ape-giant-trees-flying-screenshake-dust d0e256700536 Trees fly when an ape or giant runs into them, with shake and dust. Closed for #1260, which is on master.
+claude/ape-giant-trees-text d0e256700536 Text pass of the ape and giant trees work, which is on master through #1260.
+claude/api-probe 9c5c8f83a133 Scratch: prints the game's method names in a check run. Never meant for master.
+claude/astronomy-sky-text 821b40997651 An early build of the night sky (#1193). Master has the finished sky; this one's own star discovery code isn't in it.
+claude/astronomy-telescope-text a72953278172 Every line is on master; safe to delete.
+claude/atroxiia-geckolib-text 829b97013141 Every line is on master; safe to delete.
+claude/block-choice-box 7eb06ecc8963 Choice box for blocks you can lift. Closed for #2369, which is on master.
+claude/blood-pooling d13c0978545d Two commits pushed after #1169 merged: rain spreads and smears blood, rain puddles grow and run together. Not on master.
+claude/bogre-mob-text b1cf56d585bd Text pass for the Bogre and four other features. Nearly all on master; a few reworded lines aren't.
+claude/combo-clash-string-rework 17cb0a98a0e7 Combo Clash rework, part 1 (#2373, closed). Nearly all on master through later combat work.
+claude/conjoined-twin-mutation e8737bc32379 A fix pushed after #1670 merged (riding position, baby zombies, spawn reason). Partly on master.
+claude/dry-hold-and-nether-wood 2acdd16ba97d The sea isn't drawn inside a ship's dry hold, and settlements never build in nether wood (Oct 28). Never had a PR; the dry hold drawing isn't on master.
+claude/dungeon-stone-and-chambers f24047b0d419 A version bump pushed after #1218 merged. Nothing to keep.
+claude/far-land-probe 10de7a4d0ba9 Scratch: far land test runs. Never meant for master.
+claude/farmhand-kind-family-text e96dba418c23 Text pass for the farmhand's family. Nearly all on master; three reworded lines aren't.
+claude/fish-on-fire-1797152575 bdbbf930cb48 Raw meat and fish thrown on a fire cook (#3338). Closed on purpose: Kitchen's spit and campfire grill do it.
+claude/fishing-realism-tideborn 54c54ff16572 Real fish on the line, baited hooks, tuna, shark meat (#1132, closed). Nearly all on master through later fishing work.
+claude/fix-hook-bait-state 2e931145f01f Startup crash fix for baited hooks (#1143, closed). Every line is on master.
+claude/flight-probe c7d5d83c081a Scratch: flight test runs. Never meant for master.
+claude/flight-probe2 ddd83517924e Scratch: flight test runs. Never meant for master.
+claude/frameless-portals-research 48ae31bcf2af Research note on see-through portals for the scrying orb. Not on master; the orb itself is.
+claude/hands-on-cooking-realtime 4a14281af446 A second chop and stir system (#1957). Closed on purpose: master already has hands-on cooking.
+claude/harness-creeds-and-lands-text a46b2b4e8467 Harness for creeds and lands. Nearly all on master; a few finishes and lines aren't.
+claude/hooded-cloak-baubles 0493a20104c5 Brighter ranger cloaks and cleaner drawing code, pushed after #1104 merged. Not on master.
+claude/hunters-road-3-models 6f27622f5cfe First corpse-eater models (#2332). Closed for #2331 and #2428, which are on master.
+claude/intelligent-gates-ahlq6l ae564fa5d566 Every line is on master; safe to delete.
+claude/kitchen-26-4-179687373830604 2127cc6b9d28 The start of Kitchen for Minecraft 26.4 (Vanilla+). A newer copy is in claude/project-thread-1zz2tb.
+claude/kitchen-26-4-jar2-1796894739 433d070770cd Kitchen 0.9.22 for Minecraft 26.4: the one time a newer Kitchen was joined to the Vanilla+ line. Not shipped, not on master.
+claude/kitchen-cookware-melt 1de5806b3d1d A one-line sound fix and a stray backup file pushed after #1163 merged. Nothing to keep.
+claude/long-defence-text-pass 90e9b3866230 Text pass for the Long Defence book. Nearly all on master; one reworded line isn't.
+claude/loose-sticks-on-ground f3c642fcbe9c Every line is on master; safe to delete.
+claude/loose-sticks-on-ground-v2 8892651c1022 Every line is on master; safe to delete.
+claude/medieval-deco-2-wind 9c08dda99c25 Hooded cloaks lean in the wind. Never had a PR; master's cloaks do it another way.
+claude/mutant-zombie-reskin f3878479aee8 Mutant zombie reskin (#1968). Closed for #1997, which is on master.
+claude/mythos-k1 caea8a735362 Bronze armour sets, first try (#2593). Closed for #2621, which is on master.
+claude/mythos-k7 52f888f11a70 Olives, amphora, marble and wine courage, first try (#2594). Closed for #2620, which is on master.
+claude/mythos-p2-boxfed f815e801d0b9 Repeating crossbow with a box magazine, first try (#2598). Closed for #2617, which is on master.
+claude/obsidian-vault 3a62e5ad27ed The first Obsidian vault (#1101, closed). Replaced by #1102's vault, which is on master.
+claude/obsidian-vault-4d9705 63a388be2812 Vault links in the agent guides, pushed after #1102 merged. Nearly all on master.
+claude/power-parity-9-xenoform-dashes-b-179681817032656 2b65af2272c3 Xenoform dash attacks, part 2 (#2999). Closed for #3003, which is on master.
+claude/power-parity-9-xenoform-dashes-c-179681837919695 cdaa7d7b3c84 Xenoform dash attacks, part 3 (#3001). Closed for #3003, which is on master.
+claude/project-thread-0nu9tv b96f2ddbc86e A longer Long Defence film with a burning forest and the Quiet One's slingshot (#1268, closed). Not on master; the film was later redone as one take.
+claude/project-thread-1zz2tb 0b6890e71170 Kitchen 0.8.77.3 for Minecraft 26.4, the newest source of the Vanilla+ pack's Kitchen. Not meant for master (26.3).
+claude/project-thread-3781su bd44d4289d75 Solmere uniform pictures drawn by Codex. The pictures are on master; one line of the art brief isn't.
+claude/project-thread-4a3a31a 0a95b5be7b98 Every line is on master; safe to delete.
+claude/project-thread-7kwvhc be51dfe5e3f4 Plan for fights between townsfolk, lore approved (Nov 19). Only the plan, not on master.
+claude/project-thread-9lmbh9 a18e33ba846c Labyrinth compass plates come from ocean ruins and shipwrecks, as Andy chose on a card on Nov 18 (#1720, closed three minutes after it opened). Not on master: they still come from dungeon chests.
+claude/project-thread-ak8jx8 9085ec5bdb50 A version bump from October. Nothing to keep.
+claude/project-thread-aniy94 be3e969ccd4d Seven Xeno-Band ultimates, work in progress. Nearly all on master.
+claude/project-thread-h4981d 84bccc1bdf1a A joint merge of #473 to #487 (#490, closed). All merged one at a time instead.
+claude/project-thread-hbz7mv 4535b093be47 Discord task board prototype. Parked on purpose: Andy chose the vault board.
+claude/project-thread-hgxy4z 6c019d20c652 The teaser's city half staged inside the game (#4053). Closed on purpose on Dec 24: Andy preferred the drawn films.
+claude/project-thread-i13sx7 5d4e39829ca9 Plan for village mods: Bountiful isn't shipped. Only the plan, not on master.
+claude/project-thread-i1xqpq 6709806c3fdd Mount swap button as an inventory tab (#2310). Closed for #2311, which is on master.
+claude/project-thread-n0dzdm-hunter b991640be3f8 Every line is on master; safe to delete.
+claude/project-thread-ttl8xk c2b734da48aa Plan for the medieval music and decorations. Only the plan, not on master.
+claude/project-thread-uow7np fde1b276a03d Solmeri gold plate pictures drawn by Codex. Nearly all on master; the overview sheet and six lines of the plan aren't.
+claude/project-thread-vkbwq2 c455d630658a RPG Series weapons repainted in the pack's style, part 1 (Nov 4), pushed after #925. Not on master: 23 pictures and their script.
+claude/project-thread-wpxuvy 2d06e0ec210d Creepers stalk villagers and archers shoot creepers (#114, closed in October). Not on master in this form.
+claude/project-thread-xu8vxk c46b3bcee6ab Screenshots and logs from the Nanotech tests on the Deck. Evidence only, never meant for master.
+claude/project-thread-y7n91t d40af2be6508 Smaller, weaker grave-gnawers at half size (#2469, closed). Master made them smaller too, but not this small.
+claude/punch-probe 2f8d88710a5b Scratch: slow motion pictures of punches. Never meant for master.
+claude/punch-shots-out 5c0705facef8 Scratch: the pictures from the punch test. Never meant for master.
+claude/ragdoll-fall-179689645414708 461a39f4973c Every line is on master; safe to delete.
+claude/ragdoll-geo-rigs-17968979375127 98f8b28d1454 Every line is on master; safe to delete.
+claude/ragdoll-knees-179689737525782 f094449fd315 Every line is on master; safe to delete.
+claude/ragdoll-special-bodies-179689920424549 bee955328555 Every line is on master; safe to delete.
+claude/ragdoll-world-contact-179689860424351 42df0397284b Every line is on master; safe to delete.
+claude/realm-banks 7e6103dd41e4 Banks with accounts, loans and letters of credit, unfinished (Nov 23). Banks were finished on master another way.
+claude/reincarnation-full-reset 0bdd16d7b9f0 Review fixes pushed after #1201 merged. Nearly all on master.
+claude/reincarnation-full-reset-text b95d98e759f2 Every line is on master; safe to delete.
+claude/rig-beetle-3-back 20dd404b9e79 Every line is on master; safe to delete.
+claude/rig-beetle-3-back-rig 8bafb1bc0fe3 Rig patch 3, the back rig (#1783). Closed at Andy's request, branch kept on purpose. Master has a later back rig.
+claude/rig-beetle-5-the-mind d46804eafe4e Rig patch 5, the Mind (#1774). Closed for #1773, Andy's choice.
+claude/scavenger-empty-meat-particle-crash c36f4efaf076 Crash fix for animals eating an item that's already gone. Master stops the same crash its own way.
+claude/scrying-orb-design ccab57c5ed14 Design notes for the scrying orb. Not on master; the orb itself is.
+claude/scrying-orb-model 28ae2570a7b6 First model of the scrying orb. Master's orb has its own.
+claude/sea-probe 6e10cbc31f4d Scratch: sea test runs. Never meant for master.
+claude/soften-pixel-shadows-text 5b8e20d0f4bc Every line is on master; safe to delete.
+claude/spirit-manifestation 9d3508a20f7a Spirit figures and the Grue's takeover, pushed after #1209 merged. Nearly all on master.
+claude/startup-crash 93b02ba97471 Rat crash fix (#1245). Closed: master already had it.
+claude/tester-pack-immersive-mods 424bf51b8588 Aircraft and machinery in the tester pack (#4106). Closed for #4108, which is on master.
+claude/vanilla-plus-kitchen-0.8.77.1 b7a77d49ac01 Kitchen 0.8.77.1 for Vanilla+ (Minecraft 26.4). All of it is in claude/project-thread-1zz2tb.
+claude/vanilla-plus-kitchen-0.8.77.2 04000bd64a81 Kitchen 0.8.77.2 for Vanilla+ (Minecraft 26.4). All of it is in claude/project-thread-1zz2tb.
+claude/water-corpse-drag 0b3af4605a91 Drag bodies through water, in Powers (#1106). Closed to redo it in Kitchen.
+claude/wither-model 0ac49203565e A new Wither model waiting on Andy's look (Nov 18). Not on master in this shape.
+claude/wroth-probe 9522cf55c0a5 Scratch: raid test runs. Never meant for master.
+cloud/astronomy-scholar-journal f91ededff923 The Astronomer's Journal (#1236). Closed: already on master.
+cloud/loose-sticks-on-ground 71a8afc20dd9 Loose sticks on the ground, first try (#1244). Closed: a later build is on master.
+cloud/skulk-golem-geckolib 16fc6a763a4e Skulk golem animations (#1221). Closed: already on master.
+cloud/varasuchus-geckolib 75779d47f716 Every line is on master; safe to delete.
+codex/body-plan-skeletons 95552b67cada Every line is on master; safe to delete.
+codex/immersive-combat-feedback 91e6413e6963 Every line is on master; safe to delete.
+codex/legends-p3 006772254b58 Big symbiote combat, 15 commits (Nov 26). Nearly all on master through later web work.
+combat-isolate c1e81cf0fc86 Every line is on master; safe to delete.
+gemini/ck-4-land-blocks-animals 11744ee405e3 Mohknee's wilds, blocks and animals (#4164). Closed for #4182, which is on master.
+gemini/ck-5-places 25d0f75b4ac9 Mohknee's fortresses and villages (#4166). Closed for #4183, which is on master.
+gemini/combat-rebuild-cleave-air 7cd85d1b937d Combat rebuild step 7, the air game (#4125, closed). Nearly all on master.
+hermes/smoothmount-1-climb-on-off 8b65637a2363 Climbing on and off mounts, first try (#1869, closed). Master has its own.
+hermes/smoothmount-6-heave-downed f22728047efb Heave a downed friend onto a horse (#1884, closed). Master slings bodies over a horse its own way.
+jung/boxing-plan 0200b3c6e8e3 Plan for three boxing styles (#1282, closed). Boxing is on master; one line of the plan isn't.
+kingdoms/siege-stack-wip 74dcfa9e21b5 Siege engines, 20 commits (Dec 18). Nearly all on master through its own PRs; six lines differ.
+lethal-dismember f3f5ab3c944c Every line is on master; safe to delete.
+ref/ihg-0.6.0 ad2c61593cb1 A reference copy of the Immersive Hair Growth mod. Never meant for master.
+review/future-machines-base 994bf3cd2ab2 Every line is on master; safe to delete.
+t3/hunters-road-3-models 32b619a32263 Hunter's Road 3 monsters, first try (#2325). Closed on purpose and redone.
+worktree-scythe-plan 7f753f280427 Plan for the war scythe. On master but for two lines.
+worktree-spear-held-model-mob-aggro 3a504fe41cda Spears held long again, and a stuck mob tag (#2890). The spear half is on master through #3135; three lines of the mob half aren't.

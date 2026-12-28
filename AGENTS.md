@@ -15,6 +15,13 @@
 3. Never say something is missing until you've searched every likely name (codemap, grep, Decisions.md, task notes).
 4. Say what you couldn't check.
 
+## Branches (so nobody's work is hidden)
+- Open a draft PR with a branch's first push: work on a branch with no PR is work no other session knows about. For test
+  runs that will never merge, put `probe` or `scratch` in the branch name.
+- Before you say something isn't in Reason, or start on it: `python3 tools/branches.py --find <word>`.
+- Behind master? Merge `origin/master` in. Never rebase or force-push a branch someone else may be on, and don't push to a
+  branch another session is using: tell Andy instead.
+
 ## Do your best work
 The user trusts you so much that they've handed all their important work over to you because they believe in your
 abilities. Don't let them down. Don't half-ass it. Don't slack off. Every session, every piece of work is your chance
