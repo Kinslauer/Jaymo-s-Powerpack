@@ -38,6 +38,13 @@ final class ZFighterSpaceArt {
 			case ZFighterSpace.REEF -> new Look(0xFF16131A, 0xFFD8D0C0, 14, 0xFF040306);
 			// Solmere: one pale land in a carved blue sea
 			case ZFighterSpace.SOLMERE -> new Look(0xFF2A7FB0, 0xFFE8DFC0, 34, 0xFF0A1E30);
+			// the Far Shore's: burning and frozen, all sea, green and red, glass, hide and bone, iron
+			case ZFighterSpace.HALFDAY -> new Look(0xFFD0682C, 0xFF9CC4E0, 45, 0xFF1C1420);
+			case ZFighterSpace.FATHOM -> new Look(0xFF15566A, 0xFF3F7A3A, 24, 0xFF061C26);
+			case ZFighterSpace.TWAIN -> new Look(0xFF5E9A48, 0xFFB45A34, 50, 0xFF1A2412);
+			case ZFighterSpace.CULLET -> new Look(0xFFE2D6B0, 0xFF9FE8EC, 34, 0xFF3A3A40);
+			case ZFighterSpace.LONGBONE -> new Look(0xFF7A4E3A, 0xFFE8DEC4, 24, 0xFF26120E);
+			case ZFighterSpace.WORKS -> new Look(0xFF3A3638, 0xFFE07A2C, 16, 0xFF0C0A0C);
 			default -> new Look(0xFF606060, 0xFF404040, 20, 0xFF101010);
 		};
 	}
@@ -121,6 +128,10 @@ final class ZFighterSpaceArt {
 	private static boolean pattern(int index, int i, int j, int seed) {
 		return switch (index) {
 			// bands across the world, broken up
+			// night to one side, noon to the other; one land over, one under; ribs
+			case ZFighterSpace.HALFDAY -> i < CELLS / 2 + hash(0, j, seed) % 3 - 1;
+			case ZFighterSpace.TWAIN -> j > CELLS / 2;
+			case ZFighterSpace.LONGBONE -> i % 5 == 0;
 			case ZFighterSpace.RUSTFALL -> ((j / 3) % 2 == 0) != (hash(i / 4, j, seed) % 100 < 18);
 			// cracks: thin crossing lines
 			case ZFighterSpace.GLACIA -> (i + j * 2 + seed) % 9 == 0 || (i * 3 - j + seed) % 11 == 0;

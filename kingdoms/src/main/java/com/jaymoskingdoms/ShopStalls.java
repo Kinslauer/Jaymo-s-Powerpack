@@ -65,8 +65,13 @@ public final class ShopStalls {
 	private static void free(ServerLevel level, ServerPlayer player, ShopStallEntity stall) {
 		BlockPos pos = stall.getBlockPos();
 		long rent = Money.worth(RENT);
-		new CityCard.Builder(pos, title(stall))
-			.line(Component.translatable("trade_city.jaymoskingdoms.stall.free", Money.text(level, pos, rent), RENT_DAYS))
+		// (one of the city's own traders may keep it meanwhile: CityStalls)
+		var trader = CityStalls.trader(level, pos);
+		CityCard.Builder card = new CityCard.Builder(pos, title(stall));
+		if (trader != null) {
+			card.option(Component.translatable("trade_city.jaymoskingdoms.stall.browse", Introductions.called(player, trader)), true, () -> CityStalls.browse(player, trader));
+		}
+		card.line(Component.translatable("trade_city.jaymoskingdoms.stall.free", Money.text(level, pos, rent), RENT_DAYS))
 			.about(Component.translatable("trade_city.jaymoskingdoms.stall.how"))
 			.option(Component.translatable("trade_city.jaymoskingdoms.stall.rent", Money.text(level, pos, rent)), Money.canPay(player, rent), () -> {
 				if (stall.held() || stall.isRemoved() || !Money.charge(player, rent)) {
@@ -160,6 +165,10 @@ public final class ShopStalls {
 		BlockPos pos = stall.getBlockPos();
 		ItemStack ware = stall.ware();
 		boolean open = stall.paidTo() >= Quests.day(level);
+		if (open && !ware.isEmpty() && stall.inStock() >= stall.bundle() && CityStalls.open(player, stall)) {
+			// (in the shop window; the card below for one that's shut, sold out or too dear for two stacks of coin)
+			return;
+		}
 		CityCard.Builder card = new CityCard.Builder(pos, title(stall)).icon(ware);
 		if (!open) {
 			card.line(Component.translatable("trade_city.jaymoskingdoms.stall.shut"));

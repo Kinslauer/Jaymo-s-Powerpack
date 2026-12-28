@@ -246,7 +246,7 @@ public final class GuardWatch {
 				top = s;
 			}
 		}
-		if (top == null || !watching(guard)) {
+		if (top == null || !watching(guard) || guard instanceof PathfinderMob watcher && NightLights.fighting(watcher, now)) {
 			return;
 		}
 		if (top.lookUntil > now) {

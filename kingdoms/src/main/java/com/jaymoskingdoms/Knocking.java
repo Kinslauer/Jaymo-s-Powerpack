@@ -37,6 +37,11 @@ import org.jspecify.annotations.Nullable;
  * only if they like you ({@link #LIKE_HEARTS} hearts), and then they wake. Nobody home, or nobody who likes you: a guard
  * within earshot comes instead.
  * <p>
+ * Andy (2026-12-27): "knocking should be enabled with a gesture or interacting with a locked door". So the ] wheel's
+ * Knock knocks on the door before you ({@link #gestured}), and so does an empty hand on a door that's locked to you
+ * ({@link Locks}); kneel and it's the lock you work at. A shut storefront's keeper answers in their own way
+ * ({@link Storefronts#knocked}).
+ * <p>
  * Also here: your blows skip the companions that follow you (sneak and they land), as Powers' pets are spared.
  */
 public final class Knocking {
@@ -48,6 +53,8 @@ public final class Knocking {
 	static final int LIKE_HEARTS = 30;
 	/** Ticks between two knocks by one player, and between the two raps of a knock. */
 	static final int COOLDOWN = 25, RAP_GAP = 6;
+	/** How far the wheel's Knock reaches, in blocks. */
+	static final double GESTURE_REACH = 3.5;
 	/** A walk to the door is given up after this many ticks, or when they are this close. */
 	static final int GIVE_UP = 20 * 20;
 	static final double ARRIVED = 2.0;
@@ -95,7 +102,18 @@ public final class Knocking {
 			&& player.getUUID().equals(Bonds.lordOf(living));
 	}
 
-	private static void knock(ServerLevel level, ServerPlayer player, BlockPos door) {
+	/** (the ] wheel's Knock) {@code player} knocks on the shut door, or the shop's shutters, they're facing, if there is one in reach. */
+	static void gestured(ServerPlayer player) {
+		if (player.pick(GESTURE_REACH, 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			ServerLevel level = player.level();
+			BlockState state = level.getBlockState(hit.getBlockPos());
+			if (state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN) || Storefronts.shutters(hit.getBlockPos())) {
+				knock(level, player, hit.getBlockPos());
+			}
+		}
+	}
+
+	static void knock(ServerLevel level, ServerPlayer player, BlockPos door) {
 		long now = level.getGameTime();
 		Long last = LAST_KNOCK.get(player.getUUID());
 		if (last != null && now - last < COOLDOWN) {
@@ -104,6 +122,9 @@ public final class Knocking {
 		LAST_KNOCK.put(player.getUUID(), now);
 		rap(level, door);
 		RAPS.put(player.getUUID(), new Object[] {level.dimension(), door, now + RAP_GAP});
+		if (Storefronts.knocked(level, player, door)) {
+			return;
+		}
 		if (McaCompat.LOADED) {
 			Villager answering = answering(level, player, door);
 			if (answering != null) {

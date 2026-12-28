@@ -15,6 +15,10 @@ final class GuardView {
 
 	/** Turns {@code pose}, {@code stance}'s as others see it, into your own view's. */
 	static void place(GuardStance stance, Grip grip, float[] pose) {
+		if (grip == Grip.FISTS) {
+			fists(stance, pose);
+			return;
+		}
 		boolean both = grip.both(), haft = grip == Grip.HAFT;
 		switch (stance) {
 			case HIGH -> at(pose, both ? 12 : -4, haft ? 39 : both ? 46 : 41, both ? 15.5F : 15, -86, both ? 3 : 5);
@@ -24,6 +28,25 @@ final class GuardView {
 			case LONG -> {
 			}
 		}
+	}
+
+	/** Both forearms crossed in front of the view, depth-separated so they read clearly at every guard height. */
+	private static void fists(GuardStance stance, float[] pose) {
+		float lift = switch (stance) {
+			case HIGH -> 28.0F;
+			case LOW -> 10.0F;
+			default -> 19.0F;
+		};
+		pose[BodyClips.TWIST] = 0.0F;
+		pose[BodyClips.LEAN] = stance == GuardStance.HIGH ? 4.0F : stance == GuardStance.LOW ? 0.0F : 2.0F;
+		pose[BodyClips.BANK] = 0.0F;
+		pose[BodyClips.REACH_YAW] = -60.0F;
+		pose[BodyClips.REACH_LIFT] = lift;
+		pose[BodyClips.REACH] = 8.4F;
+		pose[BodyClips.OFF_YAW] = -60.0F;
+		pose[BodyClips.OFF_LIFT] = lift + 4.0F;
+		pose[BodyClips.OFF_REACH] = 7.8F;
+		pose[BodyClips.ELBOWS] = 0.5F;
 	}
 
 	/** Whether the arms would only be in the way: both raised before your eyes. */

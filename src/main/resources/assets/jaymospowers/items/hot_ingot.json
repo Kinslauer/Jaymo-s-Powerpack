@@ -393,6 +393,84 @@
             }
           ]
         }
+      },
+      {
+        "when": "duskiron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/duskiron_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "tidesteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/tidesteel_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "twinsilver",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/twinsilver_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "stormglass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/stormglass_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "marrowsteel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/marrowsteel_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
+      },
+      {
+        "when": "gearbrass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/tinkering/gearbrass_ingot",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -26040
+            }
+          ]
+        }
       }
     ],
     "fallback": {

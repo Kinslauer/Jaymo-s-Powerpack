@@ -529,6 +529,11 @@ public final class SpeechBubbles {
 	 * for {@link #AFTER_TALK_MS} (Andy's pick b5), so the talk and the bubble agree.
 	 */
 	static void afterTalk(int entityId, Component words) {
+		// (what they said before that, in the talk, was on screen: only the last is left over their head)
+		Deque<Line> lines = SAID.get(entityId);
+		if (lines != null) {
+			lines.removeIf(line -> !line.said.equals(words.getString()));
+		}
 		put(entityId, words, Speech.WHITE, true, AFTER_TALK_MS, Speech.NO_TINT);
 	}
 
@@ -918,13 +923,21 @@ public final class SpeechBubbles {
 		return Math.sqrt(x * x + y * y);
 	}
 
+	/** Whether {@code entity}'s words are on screen now, in the talk you're in: the one you talk with, or you. */
+	private static boolean inTalk(Entity entity) {
+		return DialogueCinematic.subtitled() && (DialogueCinematic.with(entity.getId()) || entity == Minecraft.getInstance().player)
+			|| IllagerTalkScreen.with(entity.getId());
+	}
+
 	/** Render-state extraction: the entity's lines this frame, with their fade. */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		Deque<Line> lines = SAID.isEmpty() ? null : SAID.get(entity.getId());
 		Long exclaimed = EXCLAIMED.isEmpty() ? null : EXCLAIMED.get(entity.getId());
 		long now = Util.getMillis();
 		long exclaimAge = exclaimed == null || now - exclaimed > EXCLAIM_MS ? -1L : now - exclaimed;
-		if ((lines == null || lines.isEmpty()) && exclaimAge < 0 || entity.isInvisible()) {
+		// (Andy, 2026-12-27: "right now it doubles, shown on screen and in world") in the talk menu their words, and yours, are on
+		// screen only; their last ones stand over their head once it's over ({@link #afterTalk})
+		if ((lines == null || lines.isEmpty()) && exclaimAge < 0 || entity.isInvisible() || inTalk(entity)) {
 			state.setData(KEY, null);
 			return;
 		}

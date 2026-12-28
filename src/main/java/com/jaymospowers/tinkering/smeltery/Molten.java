@@ -35,6 +35,13 @@ public enum Molten {
 	CINDER_BRONZE("cinder_bronze", 0xFFE0782A, TinkerMaterial.CINDER_BRONZE),
 	VOID_SHARD("void_shard", 0xFF7A3FD0, TinkerMaterial.VOID_SHARD),
 	AMBER_BRONZE("amber_bronze", 0xFFE6A82E, TinkerMaterial.AMBER_BRONZE),
+	// the Far Shore's (power/zfighter/farshore)
+	DUSKIRON("duskiron", 0xFFC99648, TinkerMaterial.DUSKIRON),
+	TIDESTEEL("tidesteel", 0xFF2F8F96, TinkerMaterial.TIDESTEEL),
+	TWINSILVER("twinsilver", 0xFFD8DCE4, TinkerMaterial.TWINSILVER),
+	STORMGLASS("stormglass", 0xFFA9E0D4, TinkerMaterial.STORMGLASS),
+	MARROWSTEEL("marrowsteel", 0xFFD3BF9C, TinkerMaterial.MARROWSTEEL),
+	GEARBRASS("gearbrass", 0xFFB8893C, TinkerMaterial.GEARBRASS),
 	SLIME("slime", 0xFF7EBE5A, null, () -> TinkerFluids.earthSlime),
 	HONEY("honey", 0xFFF9A42C, null, () -> slimeknights.mantle.fluid.MantleFluids.honey),
 	BLOOD("blood", 0xFF6B0000, null, () -> TinkerFluids.meatSoup),

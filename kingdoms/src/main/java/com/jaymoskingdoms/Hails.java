@@ -1297,7 +1297,10 @@ public final class Hails {
 			return;
 		}
 		switch (act) {
-			case GREET -> greet(level, player, mob);
+			case GREET -> {
+				LessonSteps.did(player, "talk.greet");
+				greet(level, player, mob);
+			}
 			case COMPLIMENT -> compliment(level, player, mob);
 			case WAVE, THANK, ENCOURAGE, JOKE, TEASE -> social(level, player, mob, act);
 			case ANTAGONIZE -> antagonize(level, player, mob, 1.0F);

@@ -78,6 +78,10 @@ public final class EmoteFirstPerson {
 				float flick = Mth.clamp((g - 6.0F) / 5.0F, 0.0F, 1.0F);
 				yield new Hands(new Place(0.36F, -0.8F, -0.6F, 20.0F, Mth.lerp(flick * flick * (3.0F - 2.0F * flick), 30.0F, -25.0F)), null, k);
 			}
+			case Emotes.KNOCK -> {
+				float rap = g > 3.0F && g < 15.0F ? 12.0F * Math.max(0.0F, Mth.sin((g - 3.0F) * 1.05F)) : 0.0F;
+				yield new Hands(new Place(0.38F, -0.85F, -0.55F, 20.0F - rap, 5.0F), null, k);
+			}
 			case Emotes.BIRD_CALL -> {
 				Place p = new Place(0.30F, -0.88F, -0.45F, 8.0F, 22.0F);
 				yield new Hands(p, p, k);

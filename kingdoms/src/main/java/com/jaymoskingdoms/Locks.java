@@ -666,6 +666,12 @@ public final class Locks {
 		if (!f.locked() || sp.isCreative() || mayPass(sp, f, server)) {
 			return InteractionResult.PASS;
 		}
+		if (hand == InteractionHand.MAIN_HAND && main.isEmpty() && level.getBlockState(pos).getBlock() instanceof DoorBlock && !KneelFirst.kneeling(sp)) {
+			// (Andy, 2026-12-27: "knocking should be enabled with ... interacting with a locked door"; kneel to pick it)
+			sp.sendOverlayMessage(refusal(f));
+			Knocking.knock(server, sp, pos);
+			return InteractionResult.SUCCESS;
+		}
 		server.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
 		if (hand != InteractionHand.MAIN_HAND) {
 			// (the off hand's go at it is refused too, without a second game)

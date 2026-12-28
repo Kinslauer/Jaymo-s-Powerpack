@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
  * Who they are and how they feel ({@link WheelCentre}) sits above the rows when the screen gives it.
  *
  * <p>Andy's picks t1, t2, t6 and t7 (2026-12-25, after "the talk and hails screen are too large and distracting ... how does
- * crimson desert do it?"): the list is short and on the right, half way between the top bar and the subtitles; five rows at a
+ * crimson desert do it?"): the list is short and on the right, and since his pick of 2026-12-27 low, with no panel behind it, the words
+ * spoken low on the left; five rows at a
  * time, then More (the next five; the scroll wheel turns them too), then Leave or Back, numbered 0. Over the rows, one line
  * of who they are ({@link Head}: a dot in their mood's colour, their name, their mood, your hearts) with the screen's own
  * buttons (Gift, Trade) small at its end; pointing at that line opens their full card beside the list. Drawn at the Talk
@@ -38,6 +39,8 @@ public final class TalkList {
 	/** How far a row's words start in, after its number. */
 	static final int NUMBER_ROOM = 12;
 	/** The who-they-are line's height; a button's padding across, its height and the gap between two. */
+	/** Room at the end of a row that weighs, for its square. */
+	private static final int WEIGH_ROOM = 8, WARN_H = 13;
 	static final int HEAD_H = 12, CHIP_PAD = 3, CHIP_H = 10, CHIP_GAP = 2;
 	/** The full card's widest and its gap from the list. */
 	static final int CARD_WIDE = 170, CARD_GAP = 4;
@@ -50,8 +53,8 @@ public final class TalkList {
 	public static final int ROOT_PAGE = 7;
 	/** Rows a page held as last drawn (for the number keys). */
 	private static int perPage = PER_PAGE;
-	/** The list's top, as a share of the screen's height (it sits lower if the top bar is in the way). */
-	static final float TOP_SHARE = 0.30F;
+	/** The words and the faint words: on every look the pale ones, as they stand on the world and not on a box; a button's plate. */
+	private static final int TEXT = 0xFFFFFFFF, FAINT = 0xFFB4B4BC, CHIP_PLATE = 0x90101018;
 	/** A list this new (ms since it came up or turned) takes no click. */
 	static final long SETTLE_MS = 300L;
 	/** What {@link #draw} and {@link #key} give for the More row. */
@@ -77,7 +80,12 @@ public final class TalkList {
 	}
 
 	/** One row: its words, its colour (0: plain), whether it opens a list of its own, whether it can't be picked now. */
-	public record Entry(String label, int accent, boolean opens, boolean dim) {
+	/** One row. {@code weighs}: 1 for a kind reply, -1 for a cruel one, that will be felt ({@link com.jaymoskingdoms.Weighs}). */
+	public record Entry(String label, int accent, boolean opens, boolean dim, int weighs) {
+		public Entry(String label, int accent, boolean opens, boolean dim) {
+			this(label, accent, opens, dim, 0);
+		}
+
 		public static Entry plain(String label) {
 			return new Entry(label, 0, false, false);
 		}
@@ -136,7 +144,7 @@ public final class TalkList {
 		// how wide: the widest row, the header's line and its buttons
 		int wide = NARROW;
 		for (Entry e : shown) {
-			wide = Math.max(wide, font.width(e.label() + (e.opens() ? OPENS : "")) + NUMBER_ROOM + PAD * 2 + 4);
+			wide = Math.max(wide, font.width(e.label() + (e.opens() ? OPENS : "")) + NUMBER_ROOM + PAD * 2 + 4 + (e.weighs() != 0 ? WEIGH_ROOM : 0));
 		}
 		if (hub != null) {
 			wide = Math.max(wide, font.width(hub) + NUMBER_ROOM + PAD * 2 + 4);
@@ -154,15 +162,15 @@ public final class TalkList {
 		int headH = head == null ? 0 : HEAD_H + 2;
 		int high = PAD * 2 + headH + n * ROW;
 
-		// where: on the right, its top a share of the way down, clear of the top bar and the subtitles
+		// where: low on the right, its foot just over the bottom bar, clear of the top bar; over the subtitle instead where the
+		// screen is too narrow for the two side by side
 		int bar = Math.round(height * DialogueCinematic.BAR_SHARE);
-		int subtitles = Math.round((DialogueCinematic.SUB_ROWS * (font.lineHeight + 1) + TypedLine.SUB_PAD_Y * 2) * scale) + DialogueCinematic.SUB_GAP;
 		int ox = Math.round(width - EDGE - wide * scale);
-		int oy = Math.max(bar + GAP, Math.round(height * TOP_SHARE));
-		int bottom = floor(height) - subtitles - GAP;
-		if (oy + high * scale > bottom) {
-			oy = Math.max(bar + 2, Math.round(bottom - high * scale));
+		int bottom = floor(height) - DialogueCinematic.SUB_GAP;
+		if (DialogueCinematic.on() && ox < DialogueCinematic.SUB_LEFT + (DialogueCinematic.subWrap(width, scale) + TypedLine.SUB_PAD_X * 2 + TypedLine.SUB_SOFT) * scale) {
+			bottom -= Math.round((DialogueCinematic.SUB_ROWS * (font.lineHeight + 1) + TypedLine.SUB_PAD_Y * 2) * scale) + GAP;
 		}
+		int oy = Math.max(bar + 2, Math.round(bottom - high * scale));
 		last = new int[] {ox, oy, Math.round(ox + wide * scale), Math.round(oy + high * scale)};
 		lastScale = scale;
 		// the mouse in the list's own pixels
@@ -171,7 +179,7 @@ public final class TalkList {
 		g.pose().pushMatrix();
 		g.pose().translate(ox, oy);
 		g.pose().scale(scale, scale);
-		TalkLook.box(g, 0, 0, wide, high);
+		// (no box behind the rows: words in the world's light, each with its shadow)
 		headPointed = false;
 		chips = new int[0][];
 		if (head != null) {
@@ -197,21 +205,36 @@ public final class TalkList {
 			// (a new list rises in row by row)
 			float pop = Ui.spring(Ui.progress(since, i * TreeWheel.STAGGER_MS, TreeWheel.OPEN_MS));
 			int y = rows + i * ROW + Math.round((1.0F - pop) * 3.0F) + (lights && pressed ? 1 : 0);
-			if (lights) {
+			if (e.weighs() != 0 && !e.dim()) {
+				// (Andy's pick, 2026-12-27: "the whole row tinted ... you can't be surprised by it") and a square at its end
+				int tint = 0xFF000000 | (e.weighs() > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
+				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(tint, lights ? pressed ? 0.6F : 0.45F : 0.2F));
+				g.fill(2, y, 3, y + ROW - 1, tint);
+				g.fill(wide - PAD - 4, y + 3, wide - PAD, y + 7, tint);
+			} else if (lights) {
 				int accent = e.accent() != 0 ? e.accent() : TreeWheel.REPLY;
 				g.fill(2, y, wide - 2, y + ROW - 1, Ui.fade(accent, pressed ? 0.45F : 0.25F));
-				g.fill(2, y, 3, y + ROW - 1, TalkLook.ink(accent));
+				g.fill(2, y, 3, y + ROW - 1, accent);
 			}
 			String number = isHub ? "0" : (i + 1) + "";
-			int ink = e.dim() || pressed && !lights ? TalkLook.FAINT : isHub && !lights ? TalkLook.ink(0xFFB8BEC8) : TalkLook.TEXT;
-			TalkLook.text(g, font, number, PAD, y + 1, TalkLook.FAINT);
-			int room = wide - PAD * 2 - NUMBER_ROOM - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
+			int ink = e.dim() || pressed && !lights ? FAINT : isHub && !lights ? 0xFFB8BEC8 : TEXT;
+			g.text(font, number, PAD, y + 1, FAINT, true);
+			int room = wide - PAD * 2 - NUMBER_ROOM - (e.weighs() != 0 ? WEIGH_ROOM : 0) - (e.opens() ? font.width(OPENS) : 0) - (isMore ? font.width(pageText) + 4 : 0);
 			String words = Ui.cut(font, e.label(), room);
-			int colour = e.accent() != 0 && !e.dim() ? TalkLook.ink(lights ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent()) : ink;
-			TalkLook.text(g, font, words + (e.opens() ? OPENS : ""), PAD + NUMBER_ROOM, y + 1, colour);
+			int colour = e.accent() != 0 && !e.dim() ? lights ? Ui.mix(e.accent(), 0xFFFFFFFF, 0.35F) : e.accent() : ink;
+			g.text(font, words + (e.opens() ? OPENS : ""), PAD + NUMBER_ROOM, y + 1, colour, true);
 			if (isMore) {
-				TalkLook.text(g, font, pageText, wide - PAD - font.width(pageText), y + 1, TalkLook.FAINT);
+				g.text(font, pageText, wide - PAD - font.width(pageText), y + 1, FAINT, true);
 			}
+		}
+		int weighed = on >= 0 && on < shown.size() && !shown.get(on).dim() ? shown.get(on).weighs() : 0;
+		if (weighed != 0) {
+			// (the line above, while one that weighs is pointed at)
+			int tint = 0xFF000000 | (weighed > 0 ? com.jaymoskingdoms.Weighs.KIND : com.jaymoskingdoms.Weighs.CRUEL);
+			Component line = Component.translatable(weighed > 0 ? "karma.jaymoskingdoms.warn.kind" : "karma.jaymoskingdoms.warn.cruel");
+			TalkLook.box(g, 0, -WARN_H - 3, Math.max(wide, font.width(line) + PAD * 2), -3);
+			g.text(font, line, PAD, -WARN_H, Ui.mix(tint, 0xFFFFFFFF, 0.25F), true);
+			g.fill(0, -4, Math.max(wide, font.width(line) + PAD * 2), -3, tint);
 		}
 		g.pose().popMatrix();
 		if (at == TreeWheel.NONE) {
@@ -259,9 +282,9 @@ public final class TalkList {
 			if (over) {
 				lit = i;
 			}
-			g.fill(x0, y0, right, y0 + CHIP_H, over && c.active() ? Ui.fade(TreeWheel.REPLY, 0.45F) : TalkLook.LIGHT ? 0x30000000 : 0x40FFFFFF);
-			g.fill(x0, y0 + CHIP_H - 1, right, y0 + CHIP_H, TalkLook.LIGHT ? 0x40000000 : 0x60000000);
-			TalkLook.text(g, font, c.label().getString(), x0 + CHIP_PAD, y0 + 1, c.active() ? TalkLook.TEXT : TalkLook.FAINT);
+			g.fill(x0, y0, right, y0 + CHIP_H, over && c.active() ? Ui.fade(TreeWheel.REPLY, 0.6F) : CHIP_PLATE);
+			g.fill(x0, y0 + CHIP_H - 1, right, y0 + CHIP_H, 0x60000000);
+			g.text(font, c.label().getString(), x0 + CHIP_PAD, y0 + 1, c.active() ? TEXT : FAINT, true);
 			boxes[i] = new int[] {Math.round(ox + x0 * scale), Math.round(oy + y0 * scale), Math.round(ox + right * scale), Math.round(oy + (y0 + CHIP_H) * scale)};
 			right = x0 - CHIP_GAP;
 		}
@@ -274,20 +297,19 @@ public final class TalkList {
 		int x = PAD + 7;
 		if (line.startsWith(name)) {
 			// (the name in its own colour, the rest plain, the hearts in theirs)
-			TalkLook.text(g, font, name, x, y + 2, TalkLook.NAME);
+			g.text(font, name, x, y + 2, DialogueCinematic.NAME_COLOR, true);
 			String rest = line.substring(name.length());
 			int hearts = b.hearts() == null ? -1 : rest.lastIndexOf(" \u00B7 ");
 			if (hearts >= 0 && hearts + 3 < rest.length()) {
-				TalkLook.text(g, font, rest.substring(0, hearts + 3), x + font.width(name), y + 2, TalkLook.FAINT);
-				TalkLook.text(g, font, rest.substring(hearts + 3), x + font.width(name) + font.width(rest.substring(0, hearts + 3)), y + 2,
-					TalkLook.ink(HEART));
+				g.text(font, rest.substring(0, hearts + 3), x + font.width(name), y + 2, FAINT, true);
+				g.text(font, rest.substring(hearts + 3), x + font.width(name) + font.width(rest.substring(0, hearts + 3)), y + 2, HEART, true);
 			} else {
-				TalkLook.text(g, font, rest, x + font.width(name), y + 2, TalkLook.FAINT);
+				g.text(font, rest, x + font.width(name), y + 2, FAINT, true);
 			}
 		} else {
-			TalkLook.text(g, font, line, x, y + 2, TalkLook.NAME);
+			g.text(font, line, x, y + 2, DialogueCinematic.NAME_COLOR, true);
 		}
-		g.fill(2, y + HEAD_H + 1, wide - 2, y + HEAD_H + 2, TalkLook.LIGHT ? 0x30000000 : 0x40FFFFFF);
+		g.fill(2, y + HEAD_H + 1, wide - 2, y + HEAD_H + 2, 0x60FFFFFF);
 		headPointed = lit < 0 && mx >= 0 && mx < wide && my >= 0 && my < y + HEAD_H + 2;
 		if (headPointed && !head.card().isEmpty()) {
 			// their full card, beside the list

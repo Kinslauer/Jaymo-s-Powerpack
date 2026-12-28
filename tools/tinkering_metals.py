@@ -48,6 +48,25 @@ MATERIALS = {
     "amber_bronze": dict(
         tier=2, head=(460, 6.5, 2, "iron"), handle=(.15, 0, 0, .05), cast=True, temperature=1100, traits=["tconstruct:solar_powered"],
         ramp="764D13 9E6A1A BC8423 DC9F2C F0BD50 FFD66E"),
+    # the Far Shore's first metals (power/zfighter/farshore): one of them made is enough for all six worlds there
+    "duskiron": dict(
+        tier=4, head=(1250, 8, 3.25, "netherite"), handle=(.05, .05, .05, .05), cast=True, temperature=1350, traits=["jaymospowers:duskward"],
+        ramp="231F30 3A344A 554C62 8A6A55 C99648 F2C46A"),
+    "tidesteel": dict(
+        tier=4, head=(1100, 8, 3, "netherite"), handle=(.1, .05, 0, .05), cast=True, temperature=1300, traits=["jaymospowers:tidal"],
+        ramp="0E3338 1C5A61 2F8F96 55B6B4 93DCCD D6F7EC"),
+    "twinsilver": dict(
+        tier=4, head=(980, 7.5, 3, "netherite"), handle=(0, 0, .05, .15), cast=True, arrow=True, temperature=1300, traits=["jaymospowers:twinned"],
+        ramp="4A2C22 75483A 9A8078 B9BCC6 D8DCE4 F6F8FC"),
+    "stormglass": dict(
+        tier=4, head=(760, 9, 3.5, "netherite"), handle=(-.05, .1, .05, .1), cast=True, arrow=True, temperature=1400, traits=["jaymospowers:gathering"],
+        ramp="2E5A56 4F8C84 7FBFB2 A9E0D4 D5F6EE FFFFFF"),
+    "marrowsteel": dict(
+        tier=4, head=(1500, 7, 3.25, "netherite"), handle=(.2, 0, .05, 0), cast=True, temperature=1350, traits=["jaymospowers:knitting"],
+        ramp="4C1E1A 8C3A30 B08C70 D3BF9C EBDDC0 FBF4E4"),
+    "gearbrass": dict(
+        tier=4, head=(1350, 7.5, 2.75, "netherite"), handle=(.1, .1, 0, .05), cast=True, temperature=1300, traits=["jaymospowers:wound"],
+        ramp="33302F 5C534A 8A6A30 B8893C DDB45C F7DD98"),
     "ember_dragon_bone": dict(DRAGON_BONE, traits=["jaymospowers:ember_marrow"], ramp="3A160E 7B361E AB6B49 DA9F72 E7BA91 FAE2BE"),
     "rime_dragon_bone": dict(DRAGON_BONE, traits=["jaymospowers:rime_marrow"], ramp="283E5C 567CA0 87ABC6 B7DAEB CEE7F3 EEFAFF"),
     "venom_dragon_bone": dict(DRAGON_BONE, traits=["jaymospowers:venom_marrow"], ramp="223414 50682A 849952 B7C97A CDDB98 ECF4C4"),

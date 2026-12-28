@@ -58,7 +58,7 @@ public final class SwingAnim {
 	private float rate = 1.0F;
 	/** How far the stroke's clock is ahead ({@link Swing.Phase#ahead}), and whether it waits there, held. */
 	private float ahead;
-	private boolean waits;
+	private boolean waits, freeRecovery;
 	private int blendStart;
 	private int blendTicks;
 	private float lastSwing;
@@ -179,7 +179,7 @@ public final class SwingAnim {
 	/** Whether your stroke, as far as it's known here, gives way to a dodge now ({@link Swing#yields}). */
 	static boolean yields(Player player) {
 		SwingAnim anim = of(player);
-		return anim == null || anim.state == 0 || anim.move == null || Swing.yields(anim.state == 2, anim.move, (int) anim.strokeTime(player.tickCount));
+		return anim == null || anim.state == 0 || anim.move == null || anim.freeRecovery || Swing.yields(anim.state == 2, anim.move, (int) anim.strokeTime(player.tickCount));
 	}
 
 	/** Whether {@code entity} is in a stroke (not its recovery). */
@@ -232,6 +232,7 @@ public final class SwingAnim {
 		}
 		boolean guarding = anim.guard != null || anim.lowering && tick - anim.blendStart < anim.blendTicks;
 		anim.state = phase.state();
+		anim.freeRecovery = !striking && Swing.freeRecovery(style, next, phase.recoil());
 		anim.move = next;
 		boolean fists = style == Style.FIST;
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
@@ -293,7 +294,7 @@ public final class SwingAnim {
 		}
 		SwingAnim anim = get(player);
 		anim.shieldGuard = stance != null && shield;
-		if (stance == null || anim.state == 0) {
+		if (stance == null || anim.state == 0 || anim.freeRecovery) {
 			anim.setGuard(stance, player.tickCount);
 		}
 	}
@@ -402,15 +403,20 @@ public final class SwingAnim {
 
 	/** Drawn back and held, the pose sinks a little further into it and shakes as the blow gathers; full, it shakes harder. */
 	private void strain(float tick) {
-		float held = tick - this.started, share = com.jaymospowers.fight.Hold.share((int) held);
+		shake(this.pose, tick - this.started, tick);
+	}
+
+	/** {@code pose}, held back or against another blade for {@code held} ticks, at {@code tick}. */
+	static void shake(float[] pose, float held, float tick) {
+		float share = com.jaymospowers.fight.Hold.share((int) held);
 		if (share <= 0.0F) {
 			return;
 		}
 		float shake = Mth.sin(tick * 2.7F) * (share >= 1.0F ? 1.0F : 0.55F * share);
-		this.pose[TWIST] -= 4.0F * share;
-		this.pose[BLADE_LIFT] += shake * 1.6F;
-		this.pose[REACH_LIFT] += shake * 0.9F;
-		this.pose[LEAN] += shake * 0.4F;
+		pose[TWIST] -= 4.0F * share;
+		pose[BLADE_LIFT] += shake * 1.6F;
+		pose[REACH_LIFT] += shake * 0.9F;
+		pose[LEAN] += shake * 0.4F;
 	}
 
 	/** How far your view was round with a turning kick (degrees), and when that was asked. */
@@ -516,7 +522,7 @@ public final class SwingAnim {
 	/** The guard held: its pose, breathing a little, the feet left to the walk, and a bash's shove over it. */
 	private float[] guardPose(float tick) {
 		System.arraycopy(this.shieldGuard ? this.guard.shieldPose(this.grip) : this.guard.pose(this.grip), 0, this.pose, 0, CHANNELS);
-		if (this.ownView && this.style != Style.FIST) {
+		if (this.ownView && !this.shieldGuard) {
 			GuardView.place(this.guard, this.grip, this.pose);
 		}
 		float breath = Mth.sin((tick - this.guardAt) * 0.12F);
@@ -543,6 +549,9 @@ public final class SwingAnim {
 		if (this.impactStrength > 0 && sinceImpact >= 0 && sinceImpact < 7) {
 			float recoil = this.impactStrength * Mth.sin(sinceImpact * 0.9F) * (1 - sinceImpact / 7);
 			this.pose[REACH] -= recoil * 1.35F;
+			if (this.grip == com.jaymospowers.fight.anim.BodyRig.Grip.FISTS) {
+				this.pose[OFF_REACH] -= recoil * 1.35F;
+			}
 			this.pose[BLADE_LIFT] += recoil * 8;
 			this.pose[LEAN] -= recoil * 5;
 			this.pose[HEAD_PITCH] -= recoil * 5;

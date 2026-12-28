@@ -194,6 +194,10 @@ public final class NightLocks {
 				}
 				BlockState state = level.getBlockState(p);
 				if (isLowerDoor(state)) {
+					if (Storefronts.keeps(p)) {
+						// (its keeper locks it by hand)
+						continue;
+					}
 					add(night, p, house, shop);
 				} else if (shop && (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock) && state.is(Locks.LOCKABLE) && !stores.contains(p)) {
 					add(night, p, house, true);
@@ -226,7 +230,7 @@ public final class NightLocks {
 					continue;
 				}
 				BlockState state = level.getBlockState(p);
-				if (isLowerDoor(state)) {
+				if (isLowerDoor(state) && !Storefronts.keeps(p)) {
 					add(night, p, house, false);
 				}
 			}

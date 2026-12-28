@@ -156,6 +156,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.stomach.Bites.register();
 		// (GT New Horizons picks) a heart for a varied diet, its food journal (its attachment is class-loaded here), the lunch box
 		com.jaymoskitchen.stomach.Variety.register();
+		LessonSteps.init();
 		com.jaymoskitchen.stomach.LunchBox.register();
 		com.jaymoskitchen.hardcore.Hardcore.register();
 		com.jaymoskitchen.hardcore.SurvivalPreset.register();
@@ -319,11 +320,15 @@ public class JaymosKitchen implements ModInitializer {
 				carried.tossHold(ctx.player(), payload.down());
 			}
 		});
-		// (Andy's picks, 2026-12-18) Shift + right-click on a body held or dragged: Jaymo's Powers' body menu on it
+		// Shift + right-click lifts a dragged body. In the arms it opens the body menu.
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.HeldMenu.TYPE, (payload, ctx) -> {
 			CorpseEntity body = CorpseEntity.carriedBy(ctx.player());
 			if (body == null) {
-				body = CorpseEntity.draggedBy(ctx.player());
+				CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
+				if (dragged != null) {
+					dragged.liftFromDrag(ctx.player());
+				}
+				return;
 			}
 			if (body != null && net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymos:body_menu_open")
 				instanceof java.util.function.Consumer<?> open) {

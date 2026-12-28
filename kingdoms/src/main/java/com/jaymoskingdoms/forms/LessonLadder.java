@@ -1,8 +1,9 @@
 package com.jaymoskingdoms.forms;
 
+import com.jaymoskingdoms.DrillBridge;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Post;
-import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.Skills;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,13 +20,13 @@ import org.jspecify.annotations.Nullable;
  * ({@link GuardDrills#isVeteran}) or a school master ({@link Schools#isMaster}) takes you through counted steps, each
  * opening the next ({@link Step}): each W/A/D/S blow, a steered string finished, blocks on the line he calls, parries
  * slow, then quicker, then at a real fight's pace, ripostes, blows on the open line, slips and dodges slow and then real,
- * feints, and stepping out of a red. The training itself is a {@code TrainingPartners} session in its ladder way (who
+ * blows held till they're full, stepping out of a red, and timed links. The training itself is a {@code TrainingPartners} session in its ladder way (who
  * guards, who swings, how fast); this class knows the steps, where you are on each trainer's ladder, and what it's worth.
  * <ul>
- * <li><b>Progress</b> ({@link #LADDERS}): kept per trainer, through death; stopping part way keeps your place. Shown on
- * the top-right tip card, updated in place (Powers' {@code Coaching#card}).</li>
- * <li><b>What a step gives</b> (t3): a point toward the next move of your weapon you haven't learnt (Powers'
- * {@code Learning#lessonStep}) and {@link #STEP_STANDING} standing in the trainer's school (a master's own, a veteran's
+ * <li><b>Progress</b> ({@link #LADDERS}): kept per trainer, through death; stopping part way keeps your place. Shown in
+ * the small lesson box on the left (Powers' {@code LessonBox}). A step whose part of the fight is switched off in Powers is
+ * passed over.</li>
+ * <li><b>What a step gives</b> (t3): {@link #STEP_XP} experience in Might, and {@link #STEP_STANDING} standing in the trainer's school (a master's own, a veteran's
  * realm's), if you've joined it.</li>
  * <li><b>The whole ladder</b> opens that trainer's next teaching ({@link #finished}): a master's next art of the school,
  * a veteran's what a finished drill gives ({@link GuardDrills#reward}).</li>
@@ -38,6 +39,8 @@ public final class LessonLadder {
 	static final long OPENS = 2000L, SHUTS = 12000L, MEAL_FROM = 6000L, MEAL_TO = 7000L;
 	/** Standing in the trainer's school for each step done. */
 	static final int STEP_STANDING = 3;
+	/** Might's experience for each step done (as much as a lifted purse is worth in Stealth). */
+	static final int STEP_XP = 10;
 	/** A packed step's place: step * this + count. */
 	static final int PACK = 100;
 	/** A ladder finished. */
@@ -47,6 +50,8 @@ public final class LessonLadder {
 	public enum Way {
 		/** Guard up, throwing nothing: your blows to land. */
 		GUARD,
+		/** The same, but held firm on one line, which changes after each blow that gets round it. */
+		FIRM,
 		/** White blows on the line he calls, which changes after each one met. */
 		CALLED,
 		/** White blows on one line, never red. */
@@ -57,17 +62,21 @@ public final class LessonLadder {
 		RED
 	}
 
-	/** The ladder's steps, in order: what to do, how many, how he trains it, and how slow his wind-ups are (1: a real fight). */
+	/**
+	 * The ladder's steps, in order: what to do, how many, how it's trained, and how slowly the blows come (1: a real fight).
+	 * Saved by their place, so a new one goes last.
+	 */
 	public enum Step {
 		BLOW_W(3, Way.GUARD, 1.0F), BLOW_A(3, Way.GUARD, 1.0F), BLOW_D(3, Way.GUARD, 1.0F), BLOW_S(3, Way.GUARD, 1.0F),
 		STRING(3, Way.GUARD, 1.0F),
 		CALLED_LINE(5, Way.CALLED, 1.6F),
 		PARRY_SLOW(5, Way.WHITE, 2.0F), PARRY_MEDIUM(5, Way.WHITE, 1.5F), PARRY_REAL(5, Way.WHITE, 1.0F),
 		RIPOSTE(3, Way.WHITE, 1.25F),
-		OPEN_LINE(3, Way.GUARD, 1.0F),
+		OPEN_LINE(3, Way.FIRM, 1.0F),
 		DODGE_SLOW(3, Way.ANY, 2.0F), DODGE_REAL(3, Way.ANY, 1.0F),
-		FEINT(5, Way.GUARD, 1.0F),
-		RED(3, Way.RED, 1.0F);
+		HELD(3, Way.GUARD, 1.0F),
+		RED(3, Way.RED, 1.0F),
+		LINK(3, Way.GUARD, 1.0F);
 
 		public final int need;
 		public final Way way;
@@ -83,21 +92,31 @@ public final class LessonLadder {
 			return name().toLowerCase(java.util.Locale.ROOT);
 		}
 
-		/** Whether {@code what} (a Powers lesson event, {@code Coaching#EVENTS}) counts toward this step. */
-		public boolean counts(String what, boolean redSwing) {
+		/** What this step counts (one of Powers' {@code Coaching.EVENTS}). */
+		String event() {
 			return switch (this) {
-				case BLOW_W -> what.equals("steer.0");
-				case BLOW_A -> what.equals("steer.1");
-				case BLOW_D -> what.equals("steer.2");
-				case BLOW_S -> what.equals("steer.3");
-				case STRING -> what.equals("finisher");
-				case CALLED_LINE -> what.equals("met.block") || what.equals("met.parry") || what.equals("met.perfect");
-				case PARRY_SLOW, PARRY_MEDIUM, PARRY_REAL -> what.equals("met.parry") || what.equals("met.perfect");
-				case RIPOSTE -> what.equals("riposte");
-				case OPEN_LINE -> what.equals("open_line");
-				case DODGE_SLOW, DODGE_REAL -> what.equals("met.dodge");
-				case FEINT -> what.equals("feint");
-				case RED -> redSwing && (what.equals("met.dodge") || what.equals("red_missed"));
+				case BLOW_W -> "steer.0";
+				case BLOW_A -> "steer.1";
+				case BLOW_D -> "steer.2";
+				case BLOW_S -> "steer.3";
+				case STRING -> "finisher";
+				case CALLED_LINE -> "met.block";
+				case PARRY_SLOW, PARRY_MEDIUM, PARRY_REAL -> "met.parry";
+				case RIPOSTE -> "riposte";
+				case OPEN_LINE -> "open_line";
+				case DODGE_SLOW, DODGE_REAL -> "met.dodge";
+				case HELD -> "held";
+				case RED -> "red_missed";
+				case LINK -> "link";
+			};
+		}
+
+		/** Whether {@code what}, done with them coming on {@code line} (1 high, 0 the middle, -1 low), counts toward this step. */
+		public boolean counts(String what, int line) {
+			return switch (this) {
+				case CALLED_LINE -> what.equals("stance." + (line > 0 ? "high" : line < 0 ? "low" : "middle"));
+				case RED -> what.equals("met.dodge") || what.equals("red_missed");
+				default -> what.equals(event());
 			};
 		}
 	}
@@ -111,9 +130,9 @@ public final class LessonLadder {
 
 	// ---- who and when ------------------------------------------------------------------------------------------------
 
-	/** Whether {@code who} teaches the ladder: a veteran guard or a school master, up and about. */
+	/** Whether {@code who} teaches the ladder: a veteran guard or a school master, up and about (and Powers has a fight to teach). */
 	public static boolean teaches(LivingEntity who) {
-		return who.isAlive() && (GuardDrills.isVeteran(who) || Schools.isMaster(who));
+		return DrillBridge.teaches(Step.CALLED_LINE.event()) && who.isAlive() && (GuardDrills.isVeteran(who) || Schools.isMaster(who));
 	}
 
 	/** The time of day where {@code level} is (0 to 23999, six in the morning at 0). */
@@ -136,12 +155,21 @@ public final class LessonLadder {
 	public static int @Nullable [] place(ServerPlayer player, LivingEntity trainer) {
 		Integer packed = player.getAttachedOrElse(LADDERS, Map.of()).get(trainer.getUUID().toString());
 		if (packed == null) {
-			return new int[] {0, 0};
+			return from(0, 0);
 		}
 		if (packed == DONE) {
 			return null;
 		}
-		return new int[] {Math.min(packed / PACK, Step.values().length - 1), packed % PACK};
+		return from(packed / PACK, packed % PACK);
+	}
+
+	/** {@code step} at {@code count}, or the next that can be taught as things are; null past the last. */
+	private static int @Nullable [] from(int step, int count) {
+		int at = step;
+		while (at < Step.values().length && !DrillBridge.teaches(step(at).event())) {
+			at++;
+		}
+		return at >= Step.values().length ? null : new int[] {at, at == step ? count : 0};
 	}
 
 	private static void keep(ServerPlayer player, LivingEntity trainer, int packed) {
@@ -176,32 +204,29 @@ public final class LessonLadder {
 			return false;
 		}
 		stepDone(player, trainer);
-		int next = at[0] + 1;
-		if (next >= Step.values().length) {
+		int[] next = from(at[0] + 1, 0);
+		if (next == null) {
 			keep(player, trainer, DONE);
-			PowersCompat.lessonCard(player, Component.translatable("lesson.jaymoskingdoms.card.title"),
-				Component.translatable("lesson.jaymoskingdoms.card.done"));
 			finished(level, player, trainer);
 		} else {
-			keep(player, trainer, next * PACK);
-			card(player, next, 0);
+			keep(player, trainer, next[0] * PACK);
+			card(player, next[0], 0);
 		}
 		return true;
 	}
 
-	/** Shows {@code player} where they are: "Step 6 of 15: parry at a slow pace, 2/5". */
+	/** Shows {@code player} where they are: "Lesson, step 7 of 16", 2/5, "Parry slow blows". */
 	public static void card(ServerPlayer player, int stepIndex, int count) {
 		Step step = step(stepIndex);
-		PowersCompat.lessonCard(player, Component.translatable("lesson.jaymoskingdoms.card.title"),
-			Component.translatable("lesson.jaymoskingdoms.card.step", stepIndex + 1, Step.values().length,
-				Component.translatable("lesson.jaymoskingdoms.step." + step.key()), count, step.need));
+		DrillBridge.card(player, Component.translatable("lesson.jaymoskingdoms.card.title", stepIndex + 1, Step.values().length),
+			Component.translatable("lesson.jaymoskingdoms.step." + step.key()), count, step.need);
 	}
 
 	// ---- what it's worth -----------------------------------------------------------------------------------------------
 
-	/** (t3) A step done: a point toward the next move of the weapon in hand, and standing in the trainer's school. */
+	/** (t3) A step done: Might's experience, and standing in the trainer's school. */
 	private static void stepDone(ServerPlayer player, LivingEntity trainer) {
-		PowersCompat.lessonStep(player);
+		Skills.grant(player, Skills.Pillar.STRENGTH, STEP_XP);
 		Schools.School school = schoolOf(trainer);
 		if (school != null) {
 			Schools.addStanding(player, school, STEP_STANDING);
@@ -221,11 +246,6 @@ public final class LessonLadder {
 	private static void finished(ServerLevel level, ServerPlayer player, LivingEntity trainer) {
 		Schools.School school = Schools.masterOf(trainer);
 		if (school != null) {
-			// (Andy's Kingdom Come pick m2) a master's ladder climbed: one of the named combos too
-			String combo = PowersCompat.teachCombo(player);
-			if (combo != null) {
-				Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.lesson.combo", trainer.getDisplayName(), Component.translatable(combo)));
-			}
 			for (String art : school.arts()) {
 				if (!Forms.knows(player, art) && Forms.teach(player, art)) {
 					Forms.Form form = Forms.get(art);

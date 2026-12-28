@@ -1,0 +1,16 @@
+{
+  "trade_city.jaymoskingdoms.stall.browse": "See what %s has",
+  "shop.jaymoskingdoms.city_stall": "%s, Market Hall",
+  "shop.jaymoskingdoms.say.stall.0": "A slate leans on the goods: pay in the box, please.",
+  "shop.jaymoskingdoms.say.stall.1": "The price is chalked on the counter.",
+  "shop.jaymoskingdoms.say.stall.2": "Nobody's here, but the box is locked and the guards are watching.",
+  "shop.jaymoskingdoms.say.stall.3": "Everything out on the counter is for sale.",
+  "shop.jaymoskingdoms.say.stall_bought.0": "The coins drop into the box.",
+  "shop.jaymoskingdoms.say.stall_bought.1": "Paid and done.",
+  "shop.jaymoskingdoms.say.stall_bought.2": "The lid of the box clicks shut.",
+  "shop.jaymoskingdoms.say.stall_bought.3": "One less on the counter.",
+  "shop.jaymoskingdoms.say.stall_short.0": "The box won't open for that much.",
+  "shop.jaymoskingdoms.say.stall_short.1": "You don't have the price on you.",
+  "shop.jaymoskingdoms.say.stall_short.2": "Not enough. The slate is clear about it.",
+  "shop.jaymoskingdoms.say.stall_short.3": "That isn't the price on the slate."
+}

@@ -29,12 +29,12 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A Solmeri tears a boulder out of the ground (Andy's picks, 2026-12-26): Grab and Carry's key with nobody in reach and the ground
- * looked at from close by takes about {@link #BLOCKS} blocks of it up in both hands ({@link BlockCluster}), held overhead; the key
+ * looked at from close by takes one block, growing to {@link #BLOCKS} with practice, up in both hands ({@link BlockCluster}), held overhead; the key
  * again throws it where they look. What it's made of doesn't matter to whoever it hits: it is the arm behind it that hurts. It breaks
  * on what stops it, and some of its blocks drop, as any torn-out chunk's do. As practised as Grab and Carry.
  */
 public final class Boulders {
-	static final int BLOCKS = 8, FEWEST = 3;
+	static final int BLOCKS = 8;
 	/** How near the ground has to be, and the ticks it takes to come up overhead. */
 	static final double NEAR = 4.5;
 	static final int LIFT = 12;
@@ -99,12 +99,14 @@ public final class Boulders {
 		}
 		BlockPos at = hit.getBlockPos();
 		List<BlockPos> taken = new ArrayList<>();
-		for (BlockPos pos : BlockCluster.crater(level, at, BLOCKS, GravitasActs.HARDEST * strength, player)) {
+		int practice = GravitasKit.of(player).skill().getOrDefault(GravitasMove.GRAB.id(), 0);
+		int blocks = 1 + (BLOCKS - 1) * Math.clamp(practice, 0, GravitasKit.FULL) / GravitasKit.FULL;
+		for (BlockPos pos : BlockCluster.crater(level, at, blocks, GravitasActs.HARDEST * strength, player)) {
 			if (GravitasActs.canBreak(level, player, pos, strength)) {
 				taken.add(pos);
 			}
 		}
-		if (taken.size() < FEWEST) {
+		if (taken.isEmpty()) {
 			return false;
 		}
 		BlockState ground = level.getBlockState(at);

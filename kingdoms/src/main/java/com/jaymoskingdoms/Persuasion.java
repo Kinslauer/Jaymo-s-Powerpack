@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Talk that can go wrong: on a villager's Interact page, <b>Talk Them Round</b> offers three moves, each tried once a day
@@ -112,14 +113,12 @@ public final class Persuasion {
 
 	/** The card: three moves. */
 	static void ask(ServerPlayer player, Villager v) {
-		if (!offers(player, v) || !(v.level() instanceof ServerLevel level)) {
+		if (!offers(player, v) || !(v.level() instanceof ServerLevel)) {
 			return;
 		}
-		long day = level.getGameTime() / 24000L;
 		List<Menus.Choice> choices = new java.util.ArrayList<>();
 		for (Move m : Move.values()) {
-			boolean fresh = !TRIED.containsKey(key(player, v, m)) || TRIED.get(key(player, v, m)) < day;
-			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.round." + m.key()), fresh, p -> attempt(p, v, m)));
+			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.round." + m.key()), fresh(player, v, m), p -> attempt(p, v, m)));
 		}
 		Menus.ask(player, v, Component.translatable("talk.jaymoskingdoms.round.ask"), choices);
 	}
@@ -128,15 +127,23 @@ public final class Persuasion {
 		return v.getUUID() + "/" + player.getUUID() + "/" + move;
 	}
 
-	/** {@code player} tries {@code move} on {@code v}: won or lost at the chance, with the world acting on it. */
-	static void attempt(ServerPlayer player, Villager v, Move move) {
+	/** {@code player} may still try {@code move} on {@code v} today. */
+	static boolean fresh(ServerPlayer player, Villager v, Move move) {
+		Long last = TRIED.get(key(player, v, move));
+		return last == null || last < v.level().getGameTime() / 24000L;
+	}
+
+	/**
+	 * {@code player} tries {@code move} on {@code v}: won or lost at the chance, with the world acting on it. What they
+	 * answered (the shop window shows it too, {@link ShopWindow}), or null if it wasn't theirs to try now.
+	 */
+	static @Nullable Component attempt(ServerPlayer player, Villager v, Move move) {
 		if (!offers(player, v) || !(v.level() instanceof ServerLevel level)) {
-			return;
+			return null;
 		}
 		long day = level.getGameTime() / 24000L;
-		Long last = TRIED.get(key(player, v, move));
-		if (last != null && last >= day) {
-			return;
+		if (!fresh(player, v, move)) {
+			return null;
 		}
 		TRIED.put(key(player, v, move), day);
 		if (move == Move.LIE) {
@@ -164,6 +171,7 @@ public final class Persuasion {
 				Reputation.change(player, law, -NobleTyrants.lieOut(v));
 			}
 		}
+		return Component.translatable(say);
 	}
 
 	private static void won(ServerLevel level, ServerPlayer player, Villager v, Move move, long day, Component detail) {

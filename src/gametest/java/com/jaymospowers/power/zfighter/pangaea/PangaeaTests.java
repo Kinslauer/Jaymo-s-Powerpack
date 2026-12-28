@@ -40,4 +40,67 @@ public class PangaeaTests {
 		}
 		helper.succeed();
 	}
+
+	/** A world that comes down later takes one piece nobody has been on, inland or out in the sea, and nothing else about the land changes. */
+	@GameTest
+	public void aWorldComesDownWhereNobodyHasBeen(final GameTestHelper helper) {
+		List<World> joined = List.of(World.NETHER, World.AETHER, World.FELL);
+		for (long seed = 1; seed < 5; seed++) {
+			PangaeaPlan plan = new PangaeaPlan(seed * 7919L, 0, 0, joined);
+			it.unimi.dsi.fastutil.longs.LongArrayList made = new it.unimi.dsi.fastutil.longs.LongArrayList();
+			for (int x = -20; x <= 20; x++) {
+				for (int z = -20; z <= 20; z++) {
+					made.add(net.minecraft.world.level.ChunkPos.pack(x, z));
+				}
+			}
+			int[] cell = PangaeaLanding.where(plan, made);
+			check(helper, cell != null && plan.pieces().get(PangaeaPlan.key(cell[0], cell[1])) == World.OVERWORLD, "seed %s: it should come down on a piece of the old land", seed);
+			// (and with all of the land walked over, in the sea)
+			for (int x = -300; x <= 300; x += 3) {
+				for (int z = -300; z <= 300; z += 3) {
+					if (plan.at(x << 4, z << 4).land()) {
+						made.add(net.minecraft.world.level.ChunkPos.pack(x, z));
+					}
+				}
+			}
+			int[] sea = PangaeaLanding.where(plan, made);
+			check(helper, sea != null && !plan.pieces().containsKey(PangaeaPlan.key(sea[0], sea[1])), "seed %s: with no land left it should make its own", seed);
+			PangaeaPlan after = new PangaeaPlan(seed * 7919L, 0, 0, joined, List.of(new PangaeaPlan.Landed(World.CULLET, cell[0], cell[1]), new PangaeaPlan.Landed(World.WORKS, sea[0], sea[1])));
+			int dry = 0;
+			for (int x = -5200; x <= 5200; x += 80) {
+				for (int z = -5200; z <= 5200; z += 80) {
+					Spot was = plan.at(x, z), is = after.at(x, z);
+					if (is.world() == World.WORKS) {
+						dry += is.land() ? 1 : 0;
+					} else if (is.world() != World.CULLET) {
+						check(helper, was.equals(is), "seed %s: %s %s shouldn't have changed", seed, x, z);
+					}
+				}
+			}
+			check(helper, dry > 20, "seed %s: there should be land where it came down in the sea, not %s", seed, dry);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHoldIsOfBlocksThereAre(final GameTestHelper helper) {
+		for (String block : PangaeaCamps.blocks()) {
+			check(helper, !com.jaymospowers.power.zfighter.wroth.WrothPlan.state(block).isAir(), "there's no block called %s", block);
+		}
+		helper.succeed();
+	}
+
+	/** What a hold's people think of you outlasts being paid for it. */
+	@GameTest
+	public void aHoldRemembersWhoStoodWithIt(final GameTestHelper helper) {
+		java.util.UUID player = java.util.UUID.randomUUID();
+		PangaeaHolds.Hold hold = new PangaeaHolds.Hold(World.NETHER, 1, -2, net.minecraft.core.BlockPos.ZERO, "Asha", true, new net.minecraft.nbt.CompoundTag(), false, 9, "", List.of(), 0L, Map.of());
+		hold = hold.stands(player, 1).stands(player, 1).stands(player, -2);
+		check(helper, hold.standing().get(player.toString()) == 0, "nothing's owed once it's paid: %s", hold.standing());
+		check(helper, hold.standing().get(PangaeaHolds.EVER + player) == 2, "both raiders are remembered: %s", hold.standing());
+		var saved = PangaeaHolds.Hold.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, hold).getOrThrow();
+		check(helper, PangaeaHolds.Hold.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().equals(hold), "a hold should come back from the disk as it was");
+		check(helper, hold.bereft(false).grown(5L).men() == 10 && !hold.bereft(false).grown(5L).dead(), "somebody new stands up for it when it grows");
+		helper.succeed();
+	}
 }

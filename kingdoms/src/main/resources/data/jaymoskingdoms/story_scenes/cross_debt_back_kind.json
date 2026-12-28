@@ -1,0 +1,32 @@
+{
+  "speaker": "story.jaymoskingdoms.cross_debt_back_kind.speaker",
+  "color": "C8A860",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.cross_debt_back_kind.open",
+      "next": "more"
+    },
+    "more": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.cross_debt_back_kind.more",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.cross_debt_back_kind.r.0",
+          "to": "last"
+        },
+        {
+          "text": "story.jaymoskingdoms.cross_debt_back_kind.r.1",
+          "to": "last"
+        }
+      ]
+    },
+    "last": {
+      "shot": "face",
+      "outcome": "cross.debt.back",
+      "say": "story.jaymoskingdoms.cross_debt_back_kind.last",
+      "end": true
+    }
+  }
+}

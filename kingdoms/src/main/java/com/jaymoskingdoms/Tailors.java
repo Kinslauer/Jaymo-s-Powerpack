@@ -69,9 +69,9 @@ public final class Tailors {
 		ServerPlayNetworking.registerGlobalReceiver(Picked.TYPE, (payload, context) -> pay(context.player()));
 	}
 
-	/** Whether {@code villager} tailors: a grown shepherd. */
+	/** Whether {@code villager} tailors: a grown shepherd, or the keeper of a tailor's shop. */
 	public static boolean is(Villager villager) {
-		return !villager.isBaby() && villager.getVillagerData().profession().is(VillagerProfession.SHEPHERD);
+		return !villager.isBaby() && (villager.getVillagerData().profession().is(VillagerProfession.SHEPHERD) || Storefronts.kind(villager) == StoreKind.TAILOR);
 	}
 
 	/** What {@code tailor} charges {@code player} for an outfit. */

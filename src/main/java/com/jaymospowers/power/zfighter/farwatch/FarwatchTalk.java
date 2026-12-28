@@ -2,6 +2,11 @@ package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -13,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class FarwatchTalk {
 	/** They'll say what's on their mind from this many meetings. */
 	private static final int TRUSTED = 2;
-	private static final String ANY = "talk.jaymospowers.farwatch.";
+	private static final String ANY = "talk.jaymospowers.farwatch.", SHORE = ANY + "shore.";
 	private static final int HELLOS = 2, BARKS = 2, COLOR = 0xFFEEDCFF;
 
 	private FarwatchTalk() {
@@ -36,7 +41,8 @@ public final class FarwatchTalk {
 			menu(player, npc, who, spoken(player, who));
 			return;
 		}
-		menu(player, npc, who, first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
+		Component way = who == Farwatch.Who.OSKAR ? OskarsWay.first(player) : null;
+		menu(player, npc, who, way != null ? way : first(player, who) ? Component.translatable(key(who, "hello." + npc.getRandom().nextInt(HELLOS))) : heir(player.level().getServer(), who));
 	}
 
 	/** What whoever came after {@code who} says of it: about the one before them, or, if a player chose them, of being chosen. */
@@ -80,6 +86,39 @@ public final class FarwatchTalk {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,
 				() -> menu(player, npc, who, Component.translatable(ANY + "home." + FarwatchStation.bearing(player.level().getServer())))));
 		}
+		options.add(ZFighterNpcs.Option.of(SHORE + "opt.tear", true, () -> tear(player, npc, who)));
+		if (who == Farwatch.Who.OSKAR) {
+			options.addAll(0, OskarsWay.options(player, npc));
+		}
+		if (who == Farwatch.Who.VESNA && first(player, who) && ShoreCradle.seen(player)) {
+			// (she wants to know who let go of hers)
+			MinecraftServer server = player.level().getServer();
+			boolean stopped = ShoreCradle.stayed(server);
+			String says = LostWorlds.is(server, ZFighterSpace.WORKS) ? "cradle.dark" : stopped ? "cradle.stopped" : "cradle";
+			options.addFirst(ZFighterNpcs.Option.of(key(who, stopped ? "cradle.stopped.opt" : "cradle.opt"), true, () -> menu(player, npc, who, Component.translatable(key(who, says)))));
+		}
+		ZFighterNpcs.ask(player, npc, words, options);
+	}
+
+	/** About the tear, and the Far Shore on the other side of it: where it is (and it's marked on their glass from then on), or that it's closing, or that it's gone. */
+	private static void tear(ServerPlayer player, LivingEntity npc, Farwatch.Who who) {
+		MinecraftServer server = player.level().getServer();
+		int left = FarShore.daysLeft(server);
+		if (FarShore.open()) {
+			SpacePlaces.know(player, ShoreWatch.there(player) ? SpacePlaces.SHORE_TEAR : SpacePlaces.TEAR);
+		}
+		shore(player, npc, who, !FarShore.open() ? Component.translatable(SHORE + "shut")
+			: left > 0 ? left == 1 ? Component.translatable(SHORE + "closing.one") : Component.translatable(SHORE + "closing", left)
+			: Component.translatable(SHORE + (ShoreWatch.there(player) ? "here" : "tear")));
+	}
+
+	private static void shore(ServerPlayer player, LivingEntity npc, Farwatch.Who who, Component words) {
+		boolean open = FarShore.open(), closing = FarShore.daysLeft(player.level().getServer()) > 0;
+		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		for (String what : !open || closing ? new String[] {"why", "there", "left"} : new String[] {"there", "made", "sun", "close"}) {
+			options.add(ZFighterNpcs.Option.of(SHORE + "opt." + what, true, () -> shore(player, npc, who, Component.translatable(SHORE + what))));
+		}
+		options.add(ZFighterNpcs.Option.of(SHORE + "opt.other", true, () -> menu(player, npc, who, Component.translatable(SHORE + "other"))));
 		ZFighterNpcs.ask(player, npc, words, options);
 	}
 

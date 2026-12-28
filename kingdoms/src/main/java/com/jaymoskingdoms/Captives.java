@@ -548,7 +548,7 @@ public final class Captives {
 			}
 		}
 		List<Menus.Choice> choices = new ArrayList<>();
-		choices.add(Menus.Choice.of(take, p -> {
+		choices.add(Menus.Choice.of(Weighs.kind(take), p -> {
 			if (bound(v) && v.isAlive()) {
 				free(level, p, v);
 			}
@@ -557,7 +557,7 @@ public final class Captives {
 		// captive in chains close by has their chains broken too, and they all follow you
 		int others = boundNear(v).size();
 		if (others > 0) {
-			choices.add(Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.free_all", others + 1), p -> {
+			choices.add(Menus.Choice.of(Weighs.kind(Component.translatable("talk.jaymoskingdoms.captive.free_all", others + 1)), p -> {
 				if (bound(v) && v.isAlive()) {
 					List<Villager> rest = boundNear(v);
 					free(level, p, v);
@@ -570,7 +570,7 @@ public final class Captives {
 		choices.addAll(List.of(
 			// (Andy, 2026-11-27: "you should be able to carry prisoners") the chains broken and up into your arms at once (Powers'
 			// Carry; too far off or too heavy in their armour, they follow on foot and can be lifted later: sneak + hold use)
-			Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.carry"), p -> {
+			Menus.Choice.of(Weighs.kind(Component.translatable("talk.jaymoskingdoms.captive.carry")), p -> {
 				if (bound(v) && v.isAlive()) {
 					free(level, p, v);
 					PowersCompat.liftChosen(p, v);

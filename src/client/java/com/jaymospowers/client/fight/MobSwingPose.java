@@ -71,7 +71,11 @@ public final class MobSwingPose {
 		var clip = School.clip(style, move, stroke.phase.state() != 1);
 		if (clip != null) {
 			float[] pose = new float[BodyClips.CHANNELS];
-			clip.sample((entity.tickCount + partial - stroke.start) * Swing.pace(stroke.phase.paced(), move) + stroke.phase.ahead(), pose);
+			float since = entity.tickCount + partial - stroke.start;
+			clip.sample(stroke.phase.held() ? stroke.phase.ahead() : since * Swing.pace(stroke.phase.paced(), move) + stroke.phase.ahead(), pose);
+			if (stroke.phase.held()) {
+				SwingAnim.shake(pose, since, entity.tickCount + partial);
+			}
 			if (com.jaymospowers.fight.Wield.pair(entity)) {
 				float[] body = new float[BodyClips.CHANNELS], other = new float[BodyClips.CHANNELS];
 				com.jaymospowers.fight.Wield.split(pose, stroke.phase.hands(), com.jaymospowers.fight.Wield.rest(style, new float[BodyClips.CHANNELS]), body, other);

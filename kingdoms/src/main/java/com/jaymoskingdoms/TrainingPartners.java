@@ -3,9 +3,6 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
 import com.jaymoskingdoms.forms.LessonLadder;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,7 +11,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * moves, tells, wind-ups and reds, as in any fight, at a real fight's pace with no rest between blows: Andy, 2026-12-17),
  * light at first; "Harder" and "Go easier" change how hard (how much a blow takes).</li>
  * <li><b>Repeat an attack</b> ({@link Hails.Act#TRAIN_REPEAT}): the same blow on the same line, never red and never a
- * feint (Powers' {@code GuardStances.hold}), at a real fight's pace and lightly, for you to practise stopping it. Asked to
+ * feint, at a real fight's pace and lightly, for you to practise stopping it. Asked to
  * ({@link Hails.Act#TRAIN_RIPOSTE}), they riposte each time you parry it, for you to practise parrying that back.</li>
  * <li><b>Just block</b> ({@link Hails.Act#TRAIN_BLOCK}): they stand with their guard up and throw nothing; your blows land
  * soft on their guard, for practising strings.</li>
@@ -46,8 +42,8 @@ import org.jspecify.annotations.Nullable;
  * "That's enough" ({@link Hails.Act#TRAIN_STOP}) ends it, and so does kneeling (crouched and still a second, {@code forms.KneelCall}). Nobody is hurt past {@link #FLOOR} of their health: a blow that
  * would take you there ends the session ("you're spent"), one that would take them there ends it too ("you've the better
  * of me"). Blows between you are no crime ({@link GuardDrills#sparring}), and keep them busy ({@link GuardDrills#busy}).
- * With Jaymo's Powers, every blow they throw is told back to you as you met it (Powers' {@code StopTiming}), and the Within's
- * dummies can fight like them after ({@link #fighterKind}).
+ * With Jaymo's Powers they train you on its fight whatever its switch for armed people says ({@link DrillBridge}), and coach
+ * you as you go ({@code forms.Coaches}); the Within's dummies can fight like them after ({@link #fighterKind}).
  */
 public final class TrainingPartners {
 	// ---- tuning ----
@@ -59,7 +55,7 @@ public final class TrainingPartners {
 	static final int LIGHT = 0, STEADY = 1, HARD = 2;
 	/** The share of a spar's blow that's taken, by how hard. Every way they fight goes at a real fight's pace, with no rest. */
 	static final float[] SPAR_SHARE = {0.25F, 0.5F, 1.0F};
-	/** The share of a repeated attack's blow that's taken. */
+	/** The share of a blow that's taken, either way, while they repeat one attack or take you through a lesson. */
 	static final float REPEAT_SHARE = 0.25F;
 	/** Just blocking: the share of your blow that comes through their guard. */
 	static final float BLOCK_SHARE = 0.1F;
@@ -69,12 +65,14 @@ public final class TrainingPartners {
 	static final float WASTER_SHARE = 0.5F, BEATEN = 2.0F;
 	/** The first blow waits this long after they agree (ticks): long enough to see them ready. */
 	static final int FIRST_BLOW = 10;
-	/** Each blow is told back (Powers) for this long after it's thrown (ticks). */
+	/** They coach you for this long after each time it's said (ticks). */
 	static final int WATCH = 100;
 	/** After a session, blows between the two of you land on nothing for this long (ticks). */
 	static final int GRACE = 60;
 	/** (Andy's riposte chains pick n3) After a riposte asked for, their next repeated blow waits at least this long (ticks). */
 	static final int RIPOSTE_REST = 30;
+	/** No line in particular. */
+	private static final int ANY_LINE = 2;
 	/** How many lines each thing they say has. */
 	static final int LINES = 3;
 
@@ -88,7 +86,7 @@ public final class TrainingPartners {
 		final Mob partner;
 		Mode mode;
 		int intensity = LIGHT;
-		/** The line a repeated attack comes on (Powers' GuardStances: -1 low, 0 middle, 1 high). */
+		/** The line a repeated attack comes on (-1 low, 0 the middle, 1 high). */
 		int line;
 		long nextBlow;
 		/** Set from the hurt chain, acted on in the tick: you're spent, or they've had enough. */
@@ -102,6 +100,8 @@ public final class TrainingPartners {
 		boolean ripostes;
 		/** (Andy's Kingdom Come pick m4) fighting with wasters: what the partner held before they took theirs up (null: not). */
 		net.minecraft.world.item.@Nullable ItemStack kept;
+		/** They've drawn the blade they carry for it ({@link #armed}). */
+		boolean drew;
 
 		Session(Mob partner, Mode mode) {
 			this.partner = partner;
@@ -116,9 +116,6 @@ public final class TrainingPartners {
 	}
 
 	private static final Map<UUID, Ended> ENDED = new HashMap<>();
-
-	private static @Nullable MethodHandle hold, release, watch, unwatch, spar;
-	private static boolean looked;
 
 	private TrainingPartners() {
 	}
@@ -135,112 +132,30 @@ public final class TrainingPartners {
 			SESSIONS.clear();
 			ENDED.clear();
 		});
-		// (Andy's riposte chains pick n3) a partner repeating one attack, asked to, ripostes each time you parry it
-		PowersCompat.riposteAnswers((mob, player) -> {
-			Session s = mob instanceof Mob m ? sessionOf(m) : null;
-			if (s == null || s.mode != Mode.REPEAT || !s.ripostes || SESSIONS.get(player.getUUID()) != s) {
-				return false;
-			}
-			// (their next repeated blow waits for the riposte, and a moment to answer it)
-			s.nextBlow = Math.max(s.nextBlow, mob.level().getGameTime() + RIPOSTE_REST);
-			return true;
-		});
-		// (the ladder) what you did, counted toward its step
-		PowersCompat.onLesson((player, e) -> lessonEvent(player, e.getKey(), e.getValue()));
+		// what you did: on the ladder, counted toward its step
+		DrillBridge.onLesson((player, e) -> lessonEvent(player, e.getKey(), e.getValue()));
 		// a blow still falling as the session ended lands on nothing
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> source.getEntity() == null || !justEnded(entity, source.getEntity()));
 	}
 
 	// ---- Jaymo's Powers ----------------------------------------------------------------------------------------------
 
-	private static void look() {
-		if (looked) {
-			return;
-		}
-		looked = true;
-		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
-			return;
-		}
-		MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-		try {
-			Class<?> stances = Class.forName("com.jaymospowers.combat.GuardStances");
-			hold = lookup.findStatic(stances, "hold", MethodType.methodType(void.class, Mob.class, int.class));
-			release = lookup.findStatic(stances, "release", MethodType.methodType(void.class, Mob.class));
-		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard lines for training partners", e);
-		}
-		try {
-			Class<?> stance = Class.forName("com.jaymospowers.combat.CombatStance");
-			spar = lookup.findStatic(stance, "spar", MethodType.methodType(void.class, net.minecraft.world.entity.player.Player.class, LivingEntity.class));
-		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' combat mode for training partners", e);
-		}
-		try {
-			Class<?> timing = Class.forName("com.jaymospowers.core.within.StopTiming");
-			watch = lookup.findStatic(timing, "watch", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class, int.class));
-			unwatch = lookup.findStatic(timing, "unwatch", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
-		} catch (ReflectiveOperationException | LinkageError e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' stop timing for training partners", e);
-		}
-	}
-
-	private static void hold(Mob mob, int line) {
-		look();
-		if (hold != null) {
-			try {
-				hold.invoke(mob, line);
-			} catch (Throwable e) {
-				JaymosKingdoms.LOGGER.debug("A training partner's line wasn't held", e);
-			}
-		}
-	}
-
-	private static void release(Mob mob) {
-		look();
-		if (release != null) {
-			try {
-				release.invoke(mob);
-			} catch (Throwable e) {
-				JaymosKingdoms.LOGGER.debug("A training partner's line wasn't let go", e);
-			}
-		}
-	}
-
-	/**
-	 * (Andy, 2026-12-15: he sparred out of combat mode without knowing, F swapping hands) Powers' combat mode is on for
-	 * {@code player} while they train with {@code mob}, and as they had it after ({@code null}).
-	 */
-	private static void combatMode(ServerPlayer player, @Nullable Mob mob) {
-		look();
-		if (spar != null) {
-			try {
-				spar.invoke((net.minecraft.world.entity.player.Player)player, (LivingEntity)mob);
-			} catch (Throwable e) {
-				JaymosKingdoms.LOGGER.debug("A training partner's combat mode wasn't set", e);
-			}
-		}
-	}
-
-	private static void watch(ServerPlayer player, Mob mob) {
-		look();
-		if (watch != null) {
-			try {
-				watch.invoke(player, (LivingEntity)mob, WATCH);
-			} catch (Throwable e) {
-				JaymosKingdoms.LOGGER.debug("A training partner's blow wasn't watched", e);
-			}
-		}
-	}
-
-	private static void unwatch(ServerPlayer player, Mob mob) {
-		look();
-		if (unwatch != null) {
-			try {
-				unwatch.invoke(player, (LivingEntity)mob);
-			} catch (Throwable e) {
-				JaymosKingdoms.LOGGER.debug("A training partner's blows weren't let go", e);
-			}
-		}
+	/** Tells the partner, on Powers' fight, how to train {@code player} as the session stands. */
+	private static void order(ServerPlayer player, Session s) {
+		LessonLadder.Step step = s.mode == Mode.LADDER ? LessonLadder.step(s.step) : null;
+		String way = switch (s.mode) {
+			case SPAR -> "SPAR";
+			case REPEAT -> "LINE";
+			case BLOCK -> "GIVE";
+			case LADDER -> switch (step.way) {
+				case GUARD -> "GIVE";
+				case FIRM -> "FIRM";
+				case CALLED, WHITE -> "LINE";
+				case ANY -> "ANY";
+				case RED -> "RED";
+			};
+		};
+		DrillBridge.order(s.partner, player, way, s.line, step == null ? 1.0F : step.pace, s.mode == Mode.REPEAT && s.ripostes);
 	}
 
 	// ---- who -------------------------------------------------------------------------------------------------------
@@ -359,7 +274,7 @@ public final class TrainingPartners {
 
 	/** Whether the session's partner just guards (throws nothing): Just block, or a ladder step for your blows. */
 	private static boolean guards(Session s) {
-		return s.mode == Mode.BLOCK || s.mode == Mode.LADDER && LessonLadder.step(s.step).way == LessonLadder.Way.GUARD;
+		return s.mode == Mode.BLOCK || s.mode == Mode.LADDER && (LessonLadder.step(s.step).way == LessonLadder.Way.GUARD || LessonLadder.step(s.step).way == LessonLadder.Way.FIRM);
 	}
 
 	private static @Nullable Session sessionOf(Entity a, Entity b) {
@@ -411,7 +326,7 @@ public final class TrainingPartners {
 			}
 			acts |= mine.mode != Mode.LADDER && LessonLadder.teaches(mob) ? Hails.Act.TRAIN_LADDER.hiBit() : 0L;
 			acts |= mine.kept == null && partner(mob) ? Hails.Act.TRAIN_WASTER.hiBit() : 0L;
-			if (mine.mode == Mode.REPEAT && partner(mob)) {
+			if (mine.mode == Mode.REPEAT && partner(mob) && DrillBridge.ripostes()) {
 				acts |= mine.ripostes ? Hails.Act.TRAIN_NO_RIPOSTE.hiBit() : Hails.Act.TRAIN_RIPOSTE.hiBit();
 			}
 			if (mine.mode == Mode.SPAR) {
@@ -475,7 +390,7 @@ public final class TrainingPartners {
 			s.nextBlow = level.getGameTime() + FIRST_BLOW;
 			ENDED.remove(player.getUUID());
 			SESSIONS.put(player.getUUID(), s);
-			combatMode(player, mob);
+			armed(level, s);
 		}
 		switch (act) {
 			case TRAIN_SPAR -> into(level, player, s, Mode.SPAR);
@@ -499,6 +414,7 @@ public final class TrainingPartners {
 			case TRAIN_RIPOSTE, TRAIN_NO_RIPOSTE -> {
 				if (s.mode == Mode.REPEAT) {
 					s.ripostes = act == Hails.Act.TRAIN_RIPOSTE;
+					order(player, s);
 					say(level, mob, player, s.ripostes ? "riposte_on" : "riposte_off");
 				}
 			}
@@ -508,11 +424,37 @@ public final class TrainingPartners {
 		return true;
 	}
 
+	/**
+	 * (The guided first hour) {@code mob}, one of a tale's people teaching {@code player}, throws one blow over and over, light
+	 * and never red, for them to stop: nobody has to ask for it, and it's begun again if it was broken off.
+	 */
+	static void teach(ServerLevel level, ServerPlayer player, Mob mob) {
+		if (SESSIONS.containsKey(player.getUUID()) || !mob.isAlive() || Downed.isDowned(mob) || Downed.isDowned(player) || occupied(player, mob)) {
+			return;
+		}
+		Session s = new Session(mob, Mode.SPAR);
+		s.nextBlow = level.getGameTime() + FIRST_BLOW * 4;
+		ENDED.remove(player.getUUID());
+		SESSIONS.put(player.getUUID(), s);
+		armed(level, s);
+		into(level, player, s, Mode.REPEAT);
+	}
+
+	/** {@code mob}'s lesson for {@code player} is over: they lower their weapon, without a word (the tale has its own). */
+	static void taught(ServerLevel level, ServerPlayer player, Mob mob) {
+		Session s = SESSIONS.get(player.getUUID());
+		if (s != null && s.partner == mob) {
+			SESSIONS.remove(player.getUUID());
+			ENDED.put(player.getUUID(), new Ended(mob.getUUID(), level.getGameTime() + GRACE));
+			standDown(player, s);
+		}
+	}
+
 	/** The session goes over to {@code mode} (or starts in it), and they say so. */
 	private static void into(ServerLevel level, ServerPlayer player, Session s, Mode mode) {
 		Mob mob = s.partner;
-		if (s.mode == Mode.REPEAT || s.mode == Mode.LADDER) {
-			release(mob);
+		if (s.mode == Mode.LADDER) {
+			uncard(player);
 		}
 		if (s.mode == Mode.BLOCK || s.mode == Mode.LADDER) {
 			PowersCompat.fieryGuarding(mob, false);
@@ -526,8 +468,7 @@ public final class TrainingPartners {
 				say(level, mob, player, "spar");
 			}
 			case REPEAT -> {
-				s.line = mob.getRandom().nextInt(3) - 1;
-				hold(mob, s.line);
+				s.line = DrillBridge.line(mob, player, ANY_LINE);
 				Speech.tell(level, mob, player, Component.translatable("training.jaymoskingdoms.repeat." + mob.getRandom().nextInt(LINES),
 					Component.translatable("training.jaymoskingdoms.line." + (s.line > 0 ? "high" : s.line < 0 ? "low" : "middle"))), Speech.GOLD);
 			}
@@ -544,6 +485,7 @@ public final class TrainingPartners {
 				stepUp(level, player, s, at == null ? 0 : at[1]);
 			}
 		}
+		order(player, s);
 	}
 
 	// ---- the ladder ----------------------------------------------------------------------------------------------------
@@ -552,21 +494,20 @@ public final class TrainingPartners {
 	private static void stepUp(ServerLevel level, ServerPlayer player, Session s, int count) {
 		Mob mob = s.partner;
 		LessonLadder.Step step = LessonLadder.step(s.step);
-		release(mob);
 		PowersCompat.fieryGuarding(mob, false);
 		switch (step.way) {
-			case GUARD -> {
+			case GUARD, FIRM -> {
 				mob.setAggressive(false);
 				MobCombat.checkBlow(mob);
 				PowersCompat.fieryGuarding(mob, true);
 			}
 			case CALLED, WHITE -> {
-				s.line = mob.getRandom().nextInt(3) - 1;
-				hold(mob, s.line);
+				s.line = DrillBridge.line(mob, player, ANY_LINE);
 			}
 			default -> {
 			}
 		}
+		order(player, s);
 		say(level, mob, player, "ladder." + step.key());
 		if (step.way == LessonLadder.Way.CALLED) {
 			callLine(level, player, s);
@@ -581,10 +522,17 @@ public final class TrainingPartners {
 		say(level, s.partner, player, "call_" + (s.line > 0 ? "high" : s.line < 0 ? "low" : "middle"));
 	}
 
-	/** (Powers' {@code Coaching.EVENTS}) {@code player} did {@code what} with {@code who}: on the ladder, a count toward its step. */
+	/** (Powers' {@code Coaching.EVENTS}) {@code player} did {@code what} with {@code who}: on the ladder, a count toward its step, maybe. */
 	private static void lessonEvent(ServerPlayer player, LivingEntity who, String what) {
 		Session s = SESSIONS.get(player.getUUID());
-		if (s == null || s.mode != Mode.LADDER || who != s.partner || !(player.level() instanceof ServerLevel level)) {
+		if (s == null || who != s.partner || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (s.mode == Mode.REPEAT && s.ripostes && what.equals("met.parry")) {
+			// (their next repeated blow waits for the riposte, and a moment to answer it)
+			s.nextBlow = Math.max(s.nextBlow, level.getGameTime() + RIPOSTE_REST);
+		}
+		if (s.mode != Mode.LADDER) {
 			return;
 		}
 		LessonLadder.Step step = LessonLadder.step(s.step);
@@ -599,7 +547,7 @@ public final class TrainingPartners {
 				return;
 			}
 		}
-		if (red && s.redCounted || !step.counts(what, red)) {
+		if (red && s.redCounted || !step.counts(what, s.line)) {
 			return;
 		}
 		s.redCounted = red;
@@ -614,9 +562,13 @@ public final class TrainingPartners {
 			stepUp(level, player, s, 0);
 		} else if (step.way == LessonLadder.Way.CALLED) {
 			// another line each time, called as it changes
-			s.line = Math.floorMod(s.line + 1 + 1 + s.partner.getRandom().nextInt(2), 3) - 1;
-			hold(s.partner, s.line);
+			s.line = DrillBridge.line(s.partner, player, s.line);
+			order(player, s);
 			callLine(level, player, s);
+		} else if (step.way == LessonLadder.Way.FIRM) {
+			// (a guard can be held on any of the three, whatever they could strike with)
+			s.line = Math.floorMod(s.line + 2 + s.partner.getRandom().nextInt(2), 3) - 1;
+			order(player, s);
 		}
 	}
 
@@ -666,9 +618,11 @@ public final class TrainingPartners {
 			mob.setItemInHand(InteractionHand.MAIN_HAND, s.kept);
 			s.kept = null;
 		}
-		combatMode(player, null);
-		release(mob);
-		unwatch(player, mob);
+		DrillBridge.end(mob);
+		DrillBridge.done(player);
+		if (s.mode == Mode.LADDER) {
+			uncard(player);
+		}
 		PowersCompat.fieryGuarding(mob, false);
 		MobCombat.checkBlow(mob);
 		if (mob.getTarget() == player) {
@@ -676,6 +630,11 @@ public final class TrainingPartners {
 		}
 		mob.setAggressive(false);
 		mob.getNavigation().stop();
+	}
+
+	/** The lesson box goes back to what it had. */
+	private static void uncard(ServerPlayer player) {
+		DrillBridge.card(player, Component.empty(), Component.empty(), 0, 0);
 	}
 
 	private static void say(ServerLevel level, Mob mob, ServerPlayer player, String key) {
@@ -729,12 +688,34 @@ public final class TrainingPartners {
 		}
 	}
 
+	/**
+	 * Whether the partner is ready to go on: a guard off their watch (their hands empty), or an archer, first draws the blade
+	 * they carry, so they train you on Powers' strokes. A monk's bare hands stay as they are, and fight as they always did.
+	 */
+	private static boolean armed(ServerLevel level, Session s) {
+		Mob mob = s.partner;
+		if (s.kept != null || !DrillBridge.trains() || !Downed.isGuard(mob) || BetterCombatBridge.styled(mob.getMainHandItem())) {
+			return true;
+		}
+		if (WeaponSense.swapping(mob)) {
+			return false;
+		}
+		if (s.drew && !mob.getMainHandItem().isEmpty()) {
+			return true; // (it's the best they had)
+		}
+		s.drew = true;
+		return !WeaponSense.drawBlade(level, mob, level.getGameTime()) || BetterCombatBridge.styled(mob.getMainHandItem());
+	}
+
 	private static void step(ServerLevel level, ServerPlayer player, Session s) {
 		Mob mob = s.partner;
 		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (!armed(level, s)) {
+			return;
+		}
 		if (level.getGameTime() % 20L == 0L) {
 			// (Andy's Kingdom Come pick t1) kept watching the whole session, so they coach your blows too, even just blocking
-			watch(player, mob);
+			DrillBridge.coach(player, mob, WATCH);
 		}
 		boolean swinging = MobCombat.swinging(mob) || PowersCompat.striking(mob);
 		if (mob.distanceTo(player) > REACH) {
@@ -746,6 +727,8 @@ public final class TrainingPartners {
 		mob.getNavigation().stop();
 		if (guards(s)) {
 			mob.setAggressive(false);
+			// (with Powers' strokes, their guard is a real one: it has to be kept up)
+			BetterCombatBridge.fight(mob, player, false);
 			return;
 		}
 		mob.setAggressive(true);
@@ -755,7 +738,7 @@ public final class TrainingPartners {
 			BetterCombatBridge.fight(mob, player, false);
 			return;
 		}
-		watch(player, mob);
+		DrillBridge.coach(player, mob, WATCH);
 		s.redCounted = false;
 		blow(level, mob, player);
 		if (MobCombat.swinging(mob) || PowersCompat.striking(mob)) {
@@ -797,9 +780,15 @@ public final class TrainingPartners {
 		}
 		if (target == s.partner) {
 			if (guards(s) && target.level() instanceof ServerLevel level) {
-				PowersCompat.reflexBlock(s.partner, false);
-				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 0.7F, 1.1F);
+				if (!BetterCombatBridge.nearby(s.partner)) {
+					// (on Powers' strokes a blow that met the guard never gets here: this one went round it)
+					PowersCompat.reflexBlock(s.partner, false);
+					level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 0.7F, 1.1F);
+				}
 				amount *= BLOCK_SHARE;
+			} else if (s.mode == Mode.REPEAT || s.mode == Mode.LADDER) {
+				// (a drill's blows are light both ways, or your third riposte would find them beaten by the first two)
+				amount *= REPEAT_SHARE;
 			}
 		} else {
 			amount *= s.mode == Mode.REPEAT || s.mode == Mode.LADDER ? REPEAT_SHARE : SPAR_SHARE[s.intensity];

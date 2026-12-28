@@ -168,6 +168,7 @@ public final class Tinkering {
 		});
 		Starlit.init();
 		TraitHits.init();
+		ShoreTraits.init();
 	}
 
 	private static void registerMetals() {
@@ -186,6 +187,8 @@ public final class Tinkering {
 		for (Molten alloy : List.of(
 			// (0.18.55) the six first metals of the far worlds
 			Molten.PALE_ALLOY, Molten.RUST_IRON, Molten.ICE_IRON, Molten.CINDER_BRONZE, Molten.VOID_SHARD, Molten.AMBER_BRONZE,
+			// the Far Shore's six
+			Molten.DUSKIRON, Molten.TIDESTEEL, Molten.TWINSILVER, Molten.STORMGLASS, Molten.MARROWSTEEL, Molten.GEARBRASS,
 			// (GTNH picks) bronze, alloyed from copper and tin (Tin)
 			Molten.BRONZE,
 			// (Hunter's Road, patch 8) silver steel (steel and silver; its nugget is below)

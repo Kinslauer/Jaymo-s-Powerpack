@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "held=false": {
+      "model": "jaymospowers:block/cradle_brake"
+    },
+    "held=true": {
+      "model": "jaymospowers:block/cradle_brake_held"
+    }
+  }
+}

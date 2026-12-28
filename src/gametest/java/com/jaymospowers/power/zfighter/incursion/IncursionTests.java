@@ -321,7 +321,7 @@ public final class IncursionTests {
 		} else {
 			server.overworld().setAttached(Aftermath.LAST, was);
 		}
-		check(helper, word.length == 8 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
+		check(helper, word.length == 9 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
 			"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
 		check(helper, one && !other, "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
 		helper.succeed();

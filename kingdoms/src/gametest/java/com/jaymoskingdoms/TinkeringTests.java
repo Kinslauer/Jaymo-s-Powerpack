@@ -93,11 +93,12 @@ public final class TinkeringTests {
 				}
 				case 1 -> {
 					if (!TownSmelteries.Reach.melting(level, controller)) {
+						// (on to the next first: a check that fails is run again the next tick, and would tell of that instead)
+						stage[0]++;
 						check(helper, TownSmelteries.Reach.pooled(level, controller) == 90, "%s mB of iron", TownSmelteries.Reach.pooled(level, controller));
 						check(helper, TownSmelteries.Reach.fine(level, controller, SmelteryWork.STEEL), "the iron wasn't fined");
 						check(helper, TownSmelteries.Reach.pours(level, controller), "steel should pour");
 						check(helper, TownSmelteries.Reach.pour(level, faucet[0]), "the faucet didn't open");
-						stage[0]++;
 					}
 				}
 				case 2 -> {

@@ -342,6 +342,7 @@ public final class Wounds {
 		if (plan == null || !(entity.level() instanceof ServerLevel level) || !entity.isAlive() || amount <= 0.0F || Downed.isDowned(entity)) {
 			return;
 		}
+		com.jaymospowers.core.Lessons.did(entity, "hurt");
 		float health = entity.getHealth();
 		boolean out = health - amount <= EPS;
 		// (not to zero: a dead creature has to die through its events)

@@ -54,13 +54,18 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
 7. The way back: Oskar's quest, the others who must agree, his death.
 8. The new galaxy, below.
 
-## The new galaxy (a proposal, for Andy to change)
+## Invented along the way, for Andy to change
 
-It's as big as the rest together, and nothing above waits for it. In three parts:
+- **Holds** ("each piece has a lord"): a hall, tents, a fire and a watch post near each piece's heart, seven to twelve people. Nether: Hornkin.
+  Aether: Dawnborn. Glacia, Cinder, the Verdant World and Solmere: their own bloods.
+- **Raids:** the nearest lord sends four to seven over the border every eight minutes or so while somebody's near. Kill the lord and the hold answers
+  to them.
+- **The Wroth next door** stop all at once to look at you, get ordinary talk slightly wrong, and turn on you after one and a half to four minutes
+  near their hold. Their raids always take somebody home.
+- **Oskar** wants a lord's word from every world in the land but the Wroth, and every player's who is on. A lord is moved by the truth, by duty or by
+  hope, a different one each; five raiders put down on their wall is worth more than any of it. People with no world to go home to are taken
+  in by the Farwatch.
 
-1. **The way there.** The joining leaves a torn place far out in deep space. A pod can go through it, both ways, once you've
-   found it. On the other side is a deep space of its own, with its own sun.
-2. **Its worlds.** Three to begin with, new ones, made with the same tools as the far worlds: ground, a metal of their own, what
-   lives there.
-3. **Its incursions.** Worlds fall on those three as they did on ours, and one lost there is gone for good. The joined land is
-   never struck.
+## The new galaxy
+
+Andy picked it out on 2026-12-27: it's the Far Shore, and has a plan of its own, `docs/Far-Shore-Plan.md`.

@@ -1385,7 +1385,7 @@ final class Caravans {
 			if (len < 1.0E-3) {
 				continue;
 			}
-			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(here.add(flat.scale(Math.min(HOP, len) / len))));
+			BlockPos at = OffRoofs.ahead(level, here, flat.scale(1.0 / len), HOP, len);
 			Cavalry.teleport(g, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		}
 	}
@@ -1398,7 +1398,7 @@ final class Caravans {
 		if (len < 1.0E-3) {
 			return;
 		}
-		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(here.add(flat.scale(Math.min(HOP, len) / len))));
+		BlockPos at = OffRoofs.ahead(level, here, flat.scale(1.0 / len), HOP, len);
 		poof(level, horse);
 		Cavalry.teleport(carter, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		wagon.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, horse.getYRot(), 0.0F);
@@ -1606,7 +1606,7 @@ final class Caravans {
 	}
 
 	static BlockPos ground(ServerLevel level, Vec3 at) {
-		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+		return OffRoofs.street(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at)));
 	}
 
 	/** Its carts' looks brought up to date (loaded again for home, or empty). */
@@ -1881,7 +1881,7 @@ final class Caravans {
 				continue;
 			}
 			Vec3 spot = to.add(back.scale(i++ * 5.0));
-			BlockPos at = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot)), 3);
+			BlockPos at = Construction.standable(level, OffRoofs.street(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot))), 3);
 			Cavalry.teleport(carter, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 			if (horse != carter && carter.getVehicle() != horse) {
 				horse.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -1896,7 +1896,7 @@ final class Caravans {
 			if (level.getEntity(uuid) instanceof PathfinderMob guard && guard.isAlive()) {
 				Vec3 spot = to.add(back.scale((g / 2) * 5.0)).add(right.scale(g % 2 == 0 ? 3.0 : -3.0));
 				g++;
-				BlockPos at = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot)), 3);
+				BlockPos at = Construction.standable(level, OffRoofs.street(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot))), 3);
 				Cavalry.teleport(guard, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 			}
 		}

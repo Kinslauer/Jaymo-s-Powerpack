@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTW",
+    "S*M",
+    "IGI"
+  ],
+  "key": {
+    "D": "jaymospowers:duskiron_ingot",
+    "T": "jaymospowers:tidesteel_ingot",
+    "W": "jaymospowers:twinsilver_ingot",
+    "S": "jaymospowers:stormglass_ingot",
+    "M": "jaymospowers:marrowsteel_ingot",
+    "G": "jaymospowers:gearbrass_ingot",
+    "*": "jaymospowers:star_metal_ingot",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "jaymospowers:world_stay",
+    "count": 1
+  }
+}

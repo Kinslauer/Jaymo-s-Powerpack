@@ -48,10 +48,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LockOn {
 	public static final double RANGE = 32.0;
-	/** The server allows this much more than the client's range, so the two never disagree at the edge. */
-	static final double SLACK = 2.0;
+	/** Extra range for keeping an existing lock at the edge of acquisition range. */
+	public static final double SLACK = 4.0;
 	/** Ticks out of sight before the lock lets go (a pillar flickering past isn't losing sight). */
-	static final int BLIND_TICKS = 15;
+	public static final int BLIND_TICKS = 50;
 
 	/**
 	 * Client to server: lock onto entity {@code id}, or let go (-1), aiming at {@code region} of it

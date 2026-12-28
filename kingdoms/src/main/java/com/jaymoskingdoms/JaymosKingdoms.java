@@ -574,6 +574,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hostages.register();
 		PowerTouch.register();
 		Moments.register();
+		Crossroads.register();
 		TwoStrangers.register();
 		// (spirit-stands f6) keepers met on the road
 		RoadKeepers.register();
@@ -698,6 +699,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();
+		ShopWindow.register();
+		Storefronts.register();
+		CityStalls.register();
+		CaravanHall.register();
+		NameCards.register();
 		HomeTraps.register();
 		// 0.7.126: crooks among the villagers (theft, muggings, arson, pickpockets, scams) and their attachments
 		LOGGER.debug("crook attachments: {} {} {}", Crooks.CROOK, Crooks.NOTORIETY, Crooks.HOME);
@@ -1235,6 +1241,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-11-25) starts built by hand, as an adventure map is (and their attachment)
 		LOGGER.debug("written start attachment: {}", WrittenStarts.PLACED);
 		WrittenStarts.register();
+		LessonSteps.init();
 		// 0.7.103: roads are quicker going, sand, snow and leaves slower
 		RoadPace.register();
 		LOGGER.debug("charted road attachment: {}", Milestones.CHARTED);
@@ -1365,7 +1372,6 @@ public final class JaymosKingdoms implements ModInitializer {
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
 		LOGGER.debug("duel days attachment: {}", com.jaymoskingdoms.forms.Duels.DAYS);
-		LOGGER.debug("master wins attachment: {}", com.jaymoskingdoms.forms.Duels.MASTER_WINS);
 		LOGGER.debug("lesson ladders attachment: {}", com.jaymoskingdoms.forms.LessonLadder.LADDERS);
 		com.jaymoskingdoms.forms.SchooledGuards.register();
 		// (Andy's pick m5, 2026-12-16) veterans and masters use the Combat Arts and finishers now and then
@@ -1515,6 +1521,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PatronBooks.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
+		DeedWords.register();
 		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
 		KarmaMarks.register();
 		Purity.register();

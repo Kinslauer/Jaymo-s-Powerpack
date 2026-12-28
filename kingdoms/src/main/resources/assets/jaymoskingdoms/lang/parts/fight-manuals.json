@@ -15,9 +15,8 @@
   "manual.jaymoskingdoms.scribe.sold_unlettered.0": "Here you are, %1$s. Though it's no good to you till you learn your letters.",
   "manual.jaymoskingdoms.scribe.sold_unlettered.1": "Can you read it? No? I teach letters too, you know.",
   "manual.jaymoskingdoms.scribe.sold_unlettered.2": "A fine book. You'll want to learn to read it.",
-  "tidings.jaymoskingdoms.manual.combo": "You read the fencing manual and learnt the %s.",
   "tidings.jaymoskingdoms.manual.form": "You read the book of forms and learnt %s.",
-  "tidings.jaymoskingdoms.manual.practice": "You read the book of forms and practised %s.",
+  "tidings.jaymoskingdoms.manual.practice": "You read it through and practised %s.",
   "tidings.jaymoskingdoms.manual.lettered": "%s taught you your letters. You can read now.",
   "hail.jaymoskingdoms.act.learn_letters": "Teach me to read",
   "hail.jaymoskingdoms.you.learn_letters.0": "Could you teach me my letters?",
@@ -28,5 +27,6 @@
   "hail.jaymoskingdoms.you.buy_manual.0": "Have you any books on fighting?",
   "hail.jaymoskingdoms.you.buy_manual.1": "I'm after a fencing manual.",
   "hail.jaymoskingdoms.you.buy_manual.2": "Sell me something on swordplay?",
-  "hail.jaymoskingdoms.you.buy_manual.3": "Got any fighting manuals copied out?"
+  "hail.jaymoskingdoms.you.buy_manual.3": "Got any fighting manuals copied out?",
+  "tidings.jaymoskingdoms.manual.fencing": "You read the fencing manual and learnt the %s."
 }

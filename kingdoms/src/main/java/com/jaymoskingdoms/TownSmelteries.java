@@ -732,6 +732,12 @@ public final class TownSmelteries {
 		private static @Nullable MethodHandle formed, fuel, light, insert, melting, pooled, pours, fine, pour, pouring, filling, take, cast,
 			meltable, poured, melterInsert, melterBusy;
 
+		static {
+			// (before the first call of any: a call hands its handle on before it could look for it, and the first table laid
+			// after every start got no cast)
+			look();
+		}
+
 		private Reach() {
 		}
 

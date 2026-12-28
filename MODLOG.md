@@ -20554,3 +20554,204 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - Not in yet: who lives there, each world's own rules, and the joining itself. `docs/Pangaea-Plan.md`
   has Andy's picks and the parts still to come.
 - Built; not played.
+
+## 0.39.68 (2026-12-27): The lands can join in the Overworld's place, and come apart again (operators, test worlds) (#4320)
+
+- New for operators: `/pangaea join test-world` puts Pangaea in the Overworld's place, in the world you're in. The Nether, the
+  Aether and every world lost so far go in; add `all` for every world. `/pangaea undo` brings the old land back. Everyone in
+  the Overworld is held above the trial land for a minute or so while it changes, then put back where they stood.
+- **Bases and towns come through whole**: every chunk somebody has spent ten minutes near, every town with the land round it,
+  and round every bed, just as they were, with some of their own country round them. What was built over or under them in a
+  stacked world stays too. The rest of the world is Pangaea, and nothing lies above or below it.
+- **The old land is never written over.** Joined land is kept in folders of its own beside the old (`region_pangaea1`), so undoing
+  it only means looking in the old place again.
+- For a world made for testing. It still wants: the way it comes about in play, the map from space, portals, what lives there.
+- Built; not played.
+
+## 0.39.69 (2026-12-27): Each piece of the joined land keeps its own world's rules (#4322)
+
+- On Pangaea you weigh about a third as much on the Moon's pieces, more than twice as much on Rustfall's, and half as much again on
+  Solmere's, and Cinder's piece is as hot as Cinder is. Weight comes on over the first steps past a border, so nobody drops out
+  of the air.
+- The sky over each piece is its own world's: red over Rustfall, green over the Verdant World, black with the stars out at noon over the Moon.
+- A Nether portal on it leads nowhere: the Nether is part of the land now. One you're still on the other side of leads back.
+- Built; not played.
+
+## 0.39.70 (2026-12-27): The lands' joining, watched from space (#4322)
+
+- `/pangaea join test-world film` brings the joining about as it will come in play: everyone in the Overworld is thrown out into the
+  dark and held off home's face, safe and with no need of air, while the land under them changes, and then wakes where they
+  stood. Somebody who logs off meanwhile is put back when they return.
+- Home's ball in deep space and on the star map shows the joined land once it's there, and the old land again if it's put back.
+- Once the lands have joined, no other world falls on the Overworld.
+- Nothing in play sets it off yet.
+- Built; not played.
+
+## 0.39.71 (2026-12-27): Lords of the joined land (#4323)
+
+- Each piece of the joined land that came from another world has a hold near its heart: a lord's hall, tents, a fire and a watch post, built of what
+  that world gave them, and seven to twelve people. It's found the first time you come near.
+- Now and then a neighbouring lord sends a band over the border at the hold you're near. If they kill its lord, it answers to them. Put raiders
+  down yourself and the lord pays you for it.
+- They talk: about the place, what was there before, and who raids them. They leave you alone until you strike one of them.
+- The Wroth's hold does as the others do, nearly. Don't stay long.
+- `/pangaea raid` (operators) sends a band at the hold you're standing by.
+- Built; not played.
+
+## 0.39.72 (2026-12-27): Oskar's way back (#4325)
+
+- A day or so after the lands join, Oskar of the Farwatch finds you. He can put the old land back, once, and it will kill him. He tells you so.
+- He won't do it on your word alone. A lord of every world that's in the land has to agree (all but the Wroth), and so does every player who's on.
+  Lords have their reasons: find out what moves each one, or put down five raiders on their wall. A lord who answers to another has to be freed first.
+- His coils stand in the middle of the land. When everyone has agreed, he has to be told to, twice.
+- What was built on the joined land goes with it. It never joins again.
+- Built; not played.
+
+## 0.39.73 (2026-12-27): The title card shows a name during a talk (#4327)
+
+- The title card waits while the HUD is hidden, as before, except for someone's name as they give it (Kingdoms' name cards): that shows in the talk, a little higher, clear of their face.
+
+## 0.39.74 (2026-12-27): A lost Overworld leaves the joined land (#4326)
+
+- When a falling world strikes the Overworld and its three days are over, the lands join: everyone there is thrown out into the dark, watches it, and
+  wakes on it. The Nether, the Aether, the world that fell (the Wroth itself, if it was that) and every world lost before go into it.
+- It happens once. What anybody built or lived in comes through where it stood.
+- Built; not played.
+
+## 0.39.75 (2026-12-27): Word of the joined land (#4326)
+
+- Jaymo's Kingdoms can now ask whether the lands have joined, for what townsfolk say.
+- Built; not played.
+
+## 0.39.76 (2026-12-28): The nanite cube shows on the shop window too (#4321)
+
+- A keeper with nanites in them still gives themselves away: Kingdoms' new shop window has the little cube at its top left corner, as the trade screen has by its title.
+
+## 0.39.77 (2026-12-28): A Knock gesture (#4330)
+
+- The gesture wheel has Knock: a fist up and two raps on the door in front of you. Kingdoms' folk hear it.
+- Not tested: nobody has seen the pose in the game yet.
+
+## 0.39.78 (2026-12-28): Small lessons you do, ticked off one at a time (#4336)
+
+- The first time you're attacked, wounded, downed, thirsty, too hot or cold, given a power, or talk to somebody, a small box on the left gives you one to four things to try. Each is ticked as you do it.
+- It fades when nothing new happens and comes back when something does. Backspace waves it away. The key can be changed in Controls.
+- The menu's Notices page lists all six lessons with how far you are. Click one to bring it up again. Turning hints off hides them too.
+- The tip card about being downed is gone, since a lesson covers it. The cards that explain each power stay.
+- Not tested: nobody has played this yet. Check that the box and the goal box sit well together on a small screen.
+
+## 0.39.79 (2026-12-28): Lessons can be followed by other mods (#4337)
+
+- What a player does in a lesson is now told to Jaymo's Kingdoms too, so the guided first hour knows when you've parried.
+- Not tested: nobody has played this yet.
+
+## 0.39.80 (2026-12-28): the Far Shore - a tear in the dark, and the galaxy past it (#4339)
+
+- **The tear**: out past the last of our worlds, straight out east of the sun, a tall red splinter stands in deep space. Fly into
+  it on ki, on wings, in a pod or aboard a Wayfarer and you come out by another sun, still going. It works both ways, as often as you like,
+  and it's there from the start (Andy's picks, `docs/Far-Shore-Plan.md`).
+- **The Far Shore**: other stars and a huge old red sun, its face slowly boiling. Pods can drink its light as they can ours. There are no worlds to land on yet.
+- **On the glass**: the tear, its other end and the post are marked for pilots who have been near them, and the autopilot takes a course
+  for home (or for the post) by way of the tear. Flyers see them marked from 2,600 blocks.
+- **The Farwatch's post**: a hollowed rock by the far end, with air, three pads, fuel, parts and a counter that buys. Two of the
+  Farwatch keep it (with MCA), Vesna and Lowen before any others.
+- **Ask about it**: any of the Farwatch will say what they know of the tear, and mark it for you.
+- **If Oskar winds the old Overworld back**, the tear closes three days later. Everyone is warned, whoever is still out there goes home, and what they built stays behind.
+- Operators: `/farshore go`, `tear`, `close`, `shut` and `open`.
+- Code: `power/zfighter/farshore/`, `farwatch/ShoreWatch`, `SpacePlaces`, `SpaceStops`, `PodSpace`, `SpaceFlight`, `FarShoreSky`.
+- Built; not played. The test server has no deep space, so the flight through and the look of it are unchecked.
+
+## 0.39.81 (2026-12-28): the Far Shore - six worlds round the red sun (#4340)
+
+- **Six worlds** to land on, on foot, on ki, in a pod or a Wayfarer (Andy's picks, `docs/Far-Shore-Plan.md`):
+  - **Halfday**: one side always noon and burning, the other always night and frozen, a strip of evening between.
+  - **Fathom**: all sea, with mats of weed for land and the ore on drowned peaks.
+  - **Twain**: two lands facing each other. Go up past the middle and you fall onto the other. Rings of pale stone lift you over; the Eye, a round hole overhead, is the way out.
+  - **Cullet**: a desert melted to glass. The ground hums for three seconds before lightning strikes there.
+  - **Longbone**: the body of something, with ribs for bridges. Every four minutes it beats, once, and sweeps its deep caves.
+  - **The Works**: halls without end, still running.
+- **Six metals**, each knapped from its world's loose rocks, for tools, weapons and armour: Duskiron (harder by day, quicker in the dark), Tidesteel (as good
+  under water as out), Twinsilver (thrown, it comes back), Stormglass (every tenth hit lets a charge go), Marrowsteel (mends itself in a fight), Gearbrass (wind it up for half a minute of speed). Your gear starts over once: any one of them works the ore of all six worlds.
+- **Eighteen beasts**, three to a world, as strong as you make them. They begin about where the Maw's leave off:
+  - Halfday: **Duskstriders** to win over with food and ride, **Sunbacks** that shut like an oven when they're hurt, **Palehounds** that hunt by sound and won't come into the light.
+  - Fathom: the **Raftback**, a turtle big enough to stand on, and going somewhere, **Lampjaws** behind a lure like a lantern, **Skimmers** (feed a big one to ride it).
+  - Twain: **Twinhorns** that only ever leap from a well, the great slow **Gapwing** that lets you ride along, **Underlings** that let go of the land overhead when you're under them.
+  - Cullet: **Shardbacks** of clear glass, clouds of **Glasswings**, and the **Chimer**, whose song brings the lightning to whoever's nearest.
+  - Longbone: **Hidewalkers** for wool, milk and meat, **Gorgeticks** asleep in the hide (tread softly), and the **Whitecells** that come if you dig.
+  - The Works: **Porters** that ignore you until you take what they carry, **Lamplegs** whose light calls the rest, and the **Dropforge**, slow until it isn't.
+- **Lastlight**, the survivors' town in Halfday's strip of evening. Three peoples got out of three dead worlds and share a wall and a well: the Orrish (theirs was struck), the Veth (theirs was broken to save somebody else's) and the Sarn (whose grandparents broke it). Sixteen of them to talk to, about their worlds, one another, the six worlds and the tear; if Oskar's winding is closing it, they'll tell you why. A stall, and a smith who sells the six metals and mends what you hold.
+- **Worlds fall there too**, on the one clock, half of them once you've been. When it's Halfday's turn, its people throw three great lights at the falling world and ask you to help them push: stand at one and it throws five times as hard.
+- **Save one and they take you in**: a house of your own out of the three they keep empty, half prices, and mending for nothing.
+- **Lose one and it's gone**, and if the lands have joined at home it comes down on Pangaea as a new piece, beasts and all, only ever where nobody has been. Lose all six and the red sun goes out.
+- **The Cradle**, in the Works: what lets the worlds go. It has a brake and nothing to hold it. A World Stay, made of all six metals round a star metal ingot, does: while it's in, no more worlds fall, here or at home. Something in there minds. Vesna will want to hear about it.
+- Operators: `/farshore land <world>`, `/farshore town`, `/farshore cradle`, and `/incursion start` takes the six worlds.
+- **The star map** has a second side for whoever has been through the tear.
+- Code: `farshore/town/`, `ShoreTown`, `ShoreCradle`, `pangaea/PangaeaLanding`, `farshore/life/` (`ShoreKind` has every beast's numbers), `farshore/ShoreWorld`, `ShoreLand`, `ShoreGenerator`, `TwainWeight`, `ShoreWeather`, `ShoreSky`, `FarShoreSky`, `tinkering/ShoreTraits`; made by `tools/gen_far_shore.py`, `gen_shore_beasts.py`, `gen_shore_town.py` and `gen_shore_cradle.py`.
+- Built; not played. The test server has only the Overworld, so the worlds' skies, landings, weather and Twain's turning over are unchecked there.
+
+## 0.39.82 (2026-12-28): the Far Shore, by the saved picks: three tongues, five camps, a nearer night (#4342)
+
+- **Three tongues**: the Orrish, the Veth and the Sarn each speak their own now, and can't understand one another. What they say to you is in their
+  tongue but for the words you know, so at first you get names and prices. Talk to them, or stand near while they talk, and more of it comes clear, the short
+  words first; you're told as you go from the odd word to all of it. The options you pick from are always plain.
+- **They learn too**: each of them picks up your words from talking to you. Now and then two of different peoples try to say something to each other and
+  the answer is all wrong; every try teaches both of them a little, and one day it's right.
+- **Merrin**, by the well in Lastlight, grew up with all three. She'll come round the town with you and say it all over, or teach you some once a day.
+- **Words to carry**: once you can follow somebody well enough they may ask you to tell something to one of the others. It pays a little, and it's the
+  fastest way for them to learn from each other.
+- **A camp on every world**: Slackwater on Fathom's weed, Overway on Twain with the other land hanging over it, Rodfield inside its lightning rods on
+  Cullet, Ribstead under Longbone's ribs, and the Lamp Room in the Works. Three people in each, one of them with things to sell. Beasts keep off them, and
+  lightning goes to the rods. When a camp's world is lost its people come in to Lastlight.
+- **Halfday** goes from noon to midnight in about 600 blocks instead of 2,000: from the town you see the glow on one side and stars on the other. Ground
+  already seen there keeps its old shape and won't meet the new, and the town stands in a new place.
+- **Fathom's weed holds air**: clusters of bladders hang under the mats and grow on the drowned peaks. Break one, chew a bladder, and you can breathe
+  under water for half a minute.
+- Operators: `/farshore camp <world>`.
+- `farshore/ShoreCamp`, `ShoreBladder`, `town/ShoreTongue`, `ShoreChatter`, `ShoreFolk`, `ShoreFolkTalk`, `ShoreLand`, `ShoreWorld`, `ShoreWeather`, `life/ShoreLife`, client `sky/FarShoreSky`;
+  `tools/gen_shore_camps.py`, `gen_shore_bladder.py`.
+- Built; not played. Not checked by any test: how the camps and the sky look, how the talk reads in the game's window, and Merrin following you.
+
+## 0.39.83 (2026-12-28): attack tells - the red star is back over big blows (#4341)
+
+- **Attack tells**: the combat rebuild had dropped the cue Kingdoms asks Powers for (`AttackTells.glint`), so trolls, brutes,
+  frost giants, the Wither and others had only their old dust. A heavy blow shows the red star over its drum again; a light
+  one is only heard, in the striker's own voice. The star stands where the blow began and doesn't follow a striker who moves.
+- Built; not played.
+
+## 0.39.84 (2026-12-28): Stickier lock-on, a grab that takes the locked foe, Search before Spare (#4344)
+
+- **Lock-on**: a quick turn away no longer drops it. In a fight you have 0.75 seconds to look back, and the zone it holds in is wider; it also lasts longer behind cover and a little past its range. Talking locks hold for 3 seconds. (`LockOnClient`, `LockOn`)
+- **Solmeri Grab and Carry**: it goes for the foe you are locked onto, and never takes the ground instead when they are blocked or out of reach. Torn-up ground starts at one block and grows to eight with practice. (`GravitasActs`, `Boulders`)
+- **Search or spare**: with an empty hand, Shift + right-click on someone you can search only searches them, however long it's held. (`TakedownsClient`, `ContextHints`)
+- **Dragging someone**: hold right-click to throw, tap to set down, Shift + right-click to lift them into your arms. Two quick clicks are no longer taken for one hold. (`CarryUseMixin`)
+- Built; not played.
+
+## 0.39.85 (2026-12-28): slower rust and dirtiness buildup (#4343)
+
+- **Half-speed rust and grime**: armour dirtiness (`ArmourGrime`), gear rust (`Rust`), and wet iron block rusting (`RustingIron`) now build up at half their previous rates, taking twice as long to accumulate.
+- Built; not played.
+
+## 0.39.86 (2026-12-28): boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (#4346)
+
+- **Slower punches**: a bare-handed blow takes 9 ticks with no Finesse and 6 at 100 (it was 3.5 to 1.5), so you see the wind-up and the swing.
+  The arm is drawn back at half speed too.
+- **Nothing holds you in the recovery**: from its first tick another punch, a dodge or dash, a jump, block, grab, grip change, power key or spell
+  cuts it. Being thrown back off a wall or a parry still holds you.
+- **Heavier punches**: every blow of a player's bare-handed string (punches, kicks, elbows, palms) does double damage, a gassed boxer's cap included.
+  A rush, a launch, an air blow and a plunge were never slowed and hit as they did. Stamina a blow is as it was.
+- **Block with your fists** and in first person both forearms cross in front of you, for as long as you hold it, at every guard height.
+- **Within string screen**: a figure throws the move of the row you point at, with the weapon on the rack or bare hands. Auto shows what your style would throw.
+- `fight/Fists`, `Swing`, `BladeSweep`, `Guard`, `GrabPick`, `Wield`, `anim/BodyRig`, `core/Powers`, `core/within/WithinEditor`; client `StringScreen`, `ExecutionsScreen`,
+  `GuardView`, `SwingAnim`, `SwingPose`; `FistTests`.
+- Built; not played. Not seen on screen: how the crossed arms and the preview figure look.
+
+## 0.39.87 (2026-12-28): blade binds, coaching and drill lessons on the new fight (#4345)
+
+- **Blade binds** (`BladeBind`): when your blow meets another's about evenly, the blades lock. Mash attack, or hold it, to push. The one losing gives ground and the steel grinds higher; get far enough ahead, or be ahead after 3 seconds, and theirs is thrown aside: they can't strike or guard for just over a second and your next blow lands as a riposte does. Nobody ahead: both are thrown back. Might adds up to half to a push, and Valor helps (Kingdoms); fighters push by their skill. Only with a player in it, real weapons, both on their feet, and one against one; anyone else's blow breaks it. The first one opens a small lesson. Switch: `blade_binds`.
+- Blades lock when the two blows are within a quarter of each other, a little wider than the even clash that throws both back, so different weapons can lock too.
+- **Coaching** (`Coaching`): whoever trains you calls a late or forgotten guard, the wrong line, only blocking, a parry you left unanswered, a swing at air, hammering a guard, running out of breath, and now and then something done well. In a real fight a companion shouts for one at your back, a red or violet blow, or a shooter. The words and voices are Kingdoms'. Switch: `coaching`.
+- **Drill lessons** (`Drill`): a training partner can now be told what to do on the new fight: one line over and over, only reds, a guard that gives, a guard held firm, or slowed blows. Their step and count show in the lesson box while a lesson runs. Switch: `drill_lessons`. Training puts you in combat mode. A lesson's blades never cut a limb off, yours or theirs, and outside a spar they never knock the weapon from a hand.
+- **Ripostes**: a partner asked to answers each parry with a riposte, which you can parry in turn. Skilled fighters parry the answer to their own parried blow far more often than any other blow (a quarter, over half, three quarters of the time from trained to master), so an exchange can go on.
+- The old fight's leftover text for master strikes and named combos is gone: neither is part of the new fight.
+- Cost: nothing while nobody trains and no blades are locked, but for one look round each player in combat mode every half second, when Kingdoms is there to shout.
+- Game tests: `DrillTests`. Not played: how it feels in the hand, the bind's looks and sounds, and the lesson box on a real screen.

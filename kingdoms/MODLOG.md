@@ -31686,3 +31686,173 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Vampire players can drink from the dead (Powers): it feeds them as lapping a pool does. Seen at it, they're suspected as vampires.
 - Code: `DeadEaters`, `Suspicion.FIEND`, `Theft.Crime.DESECRATION`, `Recollections.Kind.ATE_DEAD`, `PlayerStory.Kind.ATE_DEAD`. One new loading hint.
 - Game tests: `DeadEatersTests`. Not played.
+
+## 0.26.64 (2026-12-27): The people of the joined land (#4323)
+
+- The people who live on the joined land's pieces (Jaymo's Powers) are villagers of their own world's blood: Hornkin from the Nether, Dawnborn from
+  the Aether, Frostborn, Emberborn, Verdant and Solmeri from the lost worlds. Their lords dress as lords.
+- Built; not played.
+
+## 0.26.65 (2026-12-27): One goal on screen, and rough words for the way (#4324)
+
+- **The goal box (`QuestClient`):** the list of up to three quests at the top right is gone. One goal shows on the left instead: the quest pinned in the journal, or else the one that last moved on.
+- A step you finish is ticked in green before the next takes its place, a quest ready to hand in turns green, and handing it in shows "Done".
+- After 12 seconds with nothing new it fades out. It comes back when something changes, when you get a good deal nearer or further, or while you hold the player list key.
+- **The way:** always in rough words ("Near, to the north"), on screen and in the journal. The exact distances in blocks are gone.
+- It sits on the left rail with the other pieces, so it can be moved on the arrange screen.
+- Not tested in play.
+
+## 0.26.66 (2026-12-27): A name across the screen when someone who matters gives it (#4327)
+
+- **People (`NameCards`):** the moment a ruler, a tribe's captain, a camp's warlord or a quest's champion gives you their name, it comes up large near the top of the screen with what they are under it ("King of Reno"). Once each, never before you know the name, and it shows during a talk. Everyone else is simply met, with no card.
+- **Great beasts (`BossIntros`):** the first film of each kind now ends on its name. The film itself still has no words.
+- Not tested in play.
+
+## 0.26.67 (2026-12-27): The talk menu: words low on the left, replies low on the right, nothing said twice (#4328)
+
+- **No doubled words:** while you're in the talk menu, what they say (and what you say) shows on screen only. No bubble stands over either head until you leave; then the last thing they said stays over theirs for a few seconds. Illagers' talk screen does the same. A hail, which has no words on screen, keeps its bubbles.
+- **Layout:** the name and words are low on the left (three rows at a time), the replies low on the right with no panel behind them, in pale shadowed words on every look. On a screen too narrow for both side by side, the replies sit just over the words.
+- Not tested in play.
+
+## 0.26.68 (2026-12-27): The world's ending gives way to the joined land (#4326)
+
+- The three days that follow a falling world striking the Overworld now end with the lands joining (Jaymo's Powers). The Last Bell's ending and the
+  Super Blood Moon's still pass as they did, and an operator's stop still only stops it.
+- Built; not played.
+
+## 0.26.69 (2026-12-27): Townsfolk on the joined land (#4326)
+
+- Once the lands have joined, ask townsfolk what they make of the sky and they talk about that: where they were, what they miss, whether they go
+  across, the new neighbours, who to stay clear of, and whether they'd have it all put back. Everybody remembers how it was.
+- Each has one thing to say to you about it unasked, by what sort of person they are.
+- Built; not played.
+
+## 0.26.70 (2026-12-28): Shopkeepers sell from a window of their own (#4321)
+
+- **Who:** a villager whose job site is in one of a settlement's shop buildings (smithy, mason, cookhouse, butcher, fishery, herbalist's or market stall, market, tavern, tannery, hunting lodge, infirmary, studio, library, stable). Farmers, road folk and everyone else keep the plain trade screen (`ShopWindow.shopOf`).
+- **The window (`ShopScreen`):** sits on the right, so the keeper stays in view. The shop's name and keeper, your purse, tabs for food, arms, wear and goods (number keys pick one), "For sale" and "They buy" side by side, how many are left, and the keeper's words along the bottom. A keeper you haven't met isn't named.
+- **Buying:** a click buys one, Shift + click as many as you can pay for. A price over a quarter of your purse asks for a second click.
+- **Haggling in the window:** Bargain, Lie and Threaten are the same three moves as in talk, at the same odds, each once a day, and prices change on the spot. A threat that works shuts the shop to you.
+- The game's own trade menu stays open underneath, so every price rule and the purse work as before. A nanite-ridden keeper's little cube shows at the window's corner.
+- Not tested in play: how the window looks at each GUI scale, and other mods' buttons on the trade screen, which won't show on this one.
+
+## 0.26.71 (2026-12-28): Storefronts: eight shops whose keepers open and shut them by hand (#4329)
+
+- Towns raise up to eight storefronts: a general store, baker, tailor, apothecary, armourer, pawnbroker, bookseller and jeweller. A capital gets all of them as it grows (the jeweller only in a wealthy one), a fiefdom three and a village two. Towns already in a world build what they're missing, a shop at a time.
+- The keeper walks over, unlocks the door, folds up the shutters, lights the lantern, turns the board and sets out the goods. At closing time they do it all the other way round and lock up.
+- Every trade keeps its own hours, and the board by the door gives them. A raid, a storm or a festival shuts the shops early. When a keeper dies, somebody else takes over the shop after three days.
+- The shelves fill each morning from the town's own stores and its caravans, so a poor, hungry or besieged town has little to sell. What's on the counter is for sale, and what sells out leaves it.
+- The jeweller buys and sells baubles and set gems. The pawnbroker buys nearly anything you carry for less than it's worth, and sells on what others gave up.
+- Shopkeepers only sell over their own counter, while the shop is open, in the new shop window.
+- Seven new trade signs: sack, shears, mortar, shield, coins, book and ring.
+- Not tested: nobody has played this yet. Look at how the shutters, awning and board sit on each land's shop, whether keepers always make it back behind the counter, and whether the prices feel right.
+
+## 0.26.72 (2026-12-28): Knock on a shut shop, and ask the way to one (#4330)
+
+- Knock on a locked door by using it with an empty hand, or with the new Knock gesture. To pick a lock with an empty hand, kneel first.
+- Knock on a shut storefront and a keeper who likes you comes over, opens it by hand and serves you for a while, a quarter dearer than by day. Anyone else is told when it opens.
+- Ask the Way has a page of shops: general store, bakery, tailor, apothecary, armourer, pawnbroker, bookshop and jeweller. They point or walk you there if they feel like it, as before.
+- Not tested: nobody has played this yet. Check a keeper who's asleep really gets up and comes, and that knocking doesn't get in the way of picking locks.
+
+## 0.26.73 (2026-12-28): Hatches and shutters for the old workplaces (#4331)
+
+- A town's builders give the smithy, mason, cookhouse, butcher, fishery, tannery, hunting lodge and studio a proper front, one at a time, for a few planks: shutters over an open counter, or a hatch cut beside the door, and a board with the hours.
+- Whoever works there opens and shuts it by hand and then gets on with their trade. Their doors no longer lock themselves at night.
+- An open forge with no counter stays as it is, and nobody touches a wall a player has built or changed.
+- Not tested: nobody has played this yet. Check the hatches look right on each land's buildings and on the borrowed designs.
+
+## 0.26.74 (2026-12-28): Trade city market halls have traders of their own (#4332)
+
+- Five of the eight stalls in a trade city's market hall are kept by the city's own traders while nobody rents them: general goods, a tailor, an apothecary, a bookseller and a jeweller. Rent one of those stalls and its trader packs up.
+- Buying from a stall somebody rents opens the shop window. A price too big for a stack of coin still uses the old card.
+- Not tested: nobody has played this yet. Check the traders stand in a sensible place behind each stall, in all five kinds of trade city.
+
+## 0.26.75 (2026-12-28): The Caravan Hall, a great shop on wheels (#4333)
+
+- A shop as big as a house, on a wagon bed under a striped canvas roof, camps outside a town for three days, then turns up outside another a few days later. A deep bell sounds when it pulls in.
+- Climb the steps to four traders behind one long counter: general goods, arms, second-hand things and jewels. Each has a few things from far away that no town's shop sells.
+- Ask townsfolk the way to it. They'll also send you there for a trade their own town has no shop for.
+- It never digs or levels the ground, and takes only its own blocks when it leaves.
+- Not tested: nobody has seen it in the game yet.
+
+## 0.26.76 (2026-12-28): A few words when a deed weighs, and replies tinted by it (#4334)
+
+- After a deed that really weighs, one line comes up at the top with a gold or a red rule under it, then it's gone. There's no bar and no number. Small things still pass without a word.
+- A reply that will be felt has its whole row tinted, gold for kind and red for cruel, with a line above it while you point at it. Longer quests, freeing captives and the big street scenes all do this.
+- A plain "no" is no longer red.
+- When someone yields to you and nobody else is fighting you, the camera comes in and they ask you what you'll do: let them go, turn out their pockets, or finish it.
+- Not tested: nobody has played this yet. Check that the line isn't in the way of the bars at the top, and that the yielding scene never opens in the middle of a fight.
+
+## 0.26.77 (2026-12-28): Six people on the road, who come back about what you did (#4335)
+
+- Now and then somebody comes up to you with something only you can settle: a farmer's debt, a soldier who ran, a sick child's medicine, two old enemies, a family held at a toll, a dead man's ring. Each happens once, in a scene of its own.
+- You can help, walk on, or do well out of it. If you chose, somebody finds you again three to six days later. One you helped brings you something. One you wronged tells you what came of it, and the nearest town thinks less of you.
+- A new life starts clean.
+- Not tested: nobody has played this yet. Check that they reach you on rough ground, and that the scenes read well.
+
+## 0.26.78 (2026-12-28): Talking, greeting and learning a name tick a lesson (#4336)
+
+- With Jaymo's Powers installed, your first talks with people tick a small lesson on talking, greeting and names.
+- Not tested: nobody has played this yet.
+
+## 0.26.79 (2026-12-28): A guided first hour, offered when you skip the life story (#4337)
+
+- "On second thought..." in the life story now offers "A guided first hour". You make your character as with any skipped story, then wake in a keeper's house with a walled yard.
+- She teaches by having you do it: drink clean water, eat, raise your guard, block twice, parry, dodge, bind a wound. Then somebody is at her hens, and what you do about him is remembered.
+- She points you to the nearest town, and the last lesson is greeting somebody there. You can leave at the first talk, and no lesson keeps you waiting more than four minutes.
+- Tales can now have lesson steps, and hand-built starts can be marked as guided.
+- Not tested: nobody has woken there yet. Check that the house stands level, that the keeper drills you, and that the thief shows up.
+
+## 0.26.80 (2026-12-28): The people of Lastlight, on the Far Shore (#4340)
+
+- **Three peoples live in Lastlight**, the survivors' town on Halfday (see Powers' note on the Far Shore), and they dress as such: the Orrish in undyed wool with a green sash and an apron, the Veth in long dark coats buttoned with glass, the Sarn in striped jerseys and sea boots. Everyone keeps the name and face you first met them with.
+- Code: `ShoreTownFolk` (called by Powers' `farshore/town/ShoreFolk`), clothes drawn by `tools/gen_shore_clothes.py`.
+
+Built; not played.
+
+## 0.26.81 (2026-12-28): the survivors keep to their own tongues (#4342)
+
+- The people of the Far Shore no longer make villagers' small talk in plain words: all they say is in their own tongue (Jaymo's Powers), and their
+  window has only what belongs to them. They're "Of the Far Shore" now that some live outside Lastlight.
+- `ZFighterFolk`. Built; not played.
+
+## 0.26.82 (2026-12-28): steadier tests, the first smeltery's mould, crews that jam (#4341)
+
+- **Town smelteries**: the first casting table laid after each start of the game got no ingot cast (`TownSmelteries.Reach`
+  hadn't looked Powers' calls up yet). It has one now. The same slip in `ItemBonds` gave one wrong answer after a start.
+- **Ships' crews**: hands who jam against each other on a ladder or a step give up after some 5 to 10 seconds, one after
+  another, not after 30 (`ShipLife`).
+- **Game tests**: the ones that failed now and then no longer hang on the hour, on who stands in the next plot, on a
+  villager's build, or on a zombie that happened to rise with a coffin's lid. Each run starts in a new world.
+- Built; not played.
+
+## 0.26.83 (2026-12-28): You ask to trade, greetings come first, calmer guards, nobody on the roofs (#4344)
+
+- **Trade**: you ask "What do you trade in?" before the shop opens. (`DialogueCinematic`, `McaWayPageMixin`)
+- **Quick talk list**: greeting or introducing yourself comes first, and you aren't offered "what do you like" before you know their name. (`HailsClient`)
+- **Starting on Solmere**: the road "Of another blood" says plainly that Solmeri start there. While Solmere's map is still downloading, or needs a restart, the story screen says so and your journey isn't used up; it used to start you in the wild. (`LifeStory`, `PowersCompat`)
+- **NPC speed**: people's own moves top out at 4 blocks a second for the untrained up to 5.6 for a master (they were 6 to 14). (`TopSpeeds`)
+- **Guards**: in a fight they put the lantern away and leave it for 3 seconds after, and once they draw a blade they keep it at least 2 seconds before going back to the bow. (`NightLights`, `GuardWatch`, `WeaponSense`)
+- **Roofs and houses**: caravans and families on the road are set down on an open street, not on top of a house or, with horse and cart, inside it. Arrivals on top of a crowd spread through the town. Awnings count as roofs, townsfolk don't pick a seat on one (a ruler keeps an open throne), and in a town whoever stands idle up there with no way down is moved to the street. Guards at castle posts stay. (`OffRoofs`, `Caravans`, `Emigrants`, `GroundSeats`)
+- Built; not played.
+
+## 0.26.84 (2026-12-28): civilian combat safety, crouch-only stealth HUD, and combat-safe area intros (#4343)
+
+- **Civilians pause work and flee fights**: villagers witnessing nearby fights (including fights involving players or other villagers) put work aside, drop work scenes, suppress closing-time warnings during combat, and flee while guards and fighters stand firm (`Frights`, `Panics`, `Bloodshed`, `Frontierfolk`, `Jobs`, `WorkScenes`, `Workers`).
+- **Top stealth HUD only while crouching**: the awareness eye and stealth meter at the top of the screen now only show in the ring's low stances, matching the stealth ring (`SensesClient`).
+- **Combat-safe, deduplicated area cutscenes**: area intros now wait while you are in combat, and a boss's entrance waits while you're fighting something else (`PlaceIntros`, `BossIntros`). After an area intro, no other place within 500 blocks gets one for 10 minutes; a kind of place passed over this way still gets its intro elsewhere.
+- Built; not played.
+
+## 0.26.85 (2026-12-28): training, coaching and lessons work with the new fight (#4345)
+
+- **Training partners** fight with Powers' new strokes again whether or not `armed_people` is on: sparring, repeating one blow on a line, just blocking (your string runs to its end on their guard), and **"Riposte when I parry"**, which had done nothing since the old fight went. They only name a line their weapon can really come on.
+- **"Teach me step by step"** is back, sixteen steps from a veteran guard or a school master by daylight: the four steered blows, a full string, guarding the line they call, parries slow to full speed, ripostes, the open line, dodges, blows held till they're full (this was feints), reds, and a new last step, striking again on the beat. The step and count are in the small lesson box. Each step gives 10 experience in Might, and standing in their school if you've joined it. Steps whose part of the fight is switched off are passed over. Places kept on an old ladder still hold.
+- In a lesson, and while they repeat one blow, your blows land on them as lightly as theirs do on you, so they last till you're done. A guard off watch, or an archer, draws the blade they carry before training you.
+- **Coaches and companions** are heard again: trainers, veterans in a drill, masters duelling their own student, Valor teachers in a spar. The yellow blow's lines now say violet, and that a parry turns it.
+- **Blade binds**: people push by their fight skill, and Valor helps anyone.
+- **The bout master** sees what weapon you hold again: a greatsword counts for the longsword bouts, and sword and shield can be entered.
+- **The fencing manual** taught a named combo and nothing at all since those went. It now teaches a starter weapon form you don't know, or practice once you know them all.
+- **Master strikes** and named combos are out for good, with their last text; two loading tips that told of them now tell of blade binds and the lessons.
+- Code: `DrillBridge` (Powers' `Drill`, `Coaching`, `BladeBind`), `TrainingPartners`, `forms.LessonLadder`, `forms.Coaches`.
+- Drills, duels and Valor spars still use the old blows unless `armed_people` is on; you're coached through them either way.
+- Game tests: `PeopleFightTests`. Not played.

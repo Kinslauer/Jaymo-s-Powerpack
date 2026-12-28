@@ -179,5 +179,6 @@ public final class MedicineSkill {
 	/** {@code healer} finished a treatment: Kingdoms reads the tag for the experience. */
 	static void treated(Player healer) {
 		healer.addTag(XP_TAG);
+		com.jaymospowers.core.Lessons.did(healer, "hurt.bind");
 	}
 }

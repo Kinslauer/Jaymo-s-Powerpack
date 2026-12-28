@@ -18,7 +18,8 @@
       "ask": {
         "question": "story.jaymoskingdoms.dark_altar.question",
         "yes": "yes",
-        "no": "no"
+        "no": "no",
+        "yes_weighs": "cruel"
       }
     },
     "yes": {

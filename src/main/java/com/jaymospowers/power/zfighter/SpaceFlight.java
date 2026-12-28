@@ -5,6 +5,8 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -74,7 +76,7 @@ import org.jspecify.annotations.Nullable;
  * second to come through untouched. Fire resistance keeps the flames off as it does any fire. One of the Solmeri's blood is hardy
  * to it, and only their clothes char ({@link com.jaymospowers.core.wet.Charred}).</li>
  * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
- * ({@code DeepSpaceNoFloorMixin}).</li>
+ * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}).</li>
  * </ul>
  * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
  * With no high sky (a world that isn't stacked), the way up is {@link #OPEN_SKY_ABOVE} over the Overworld's build height.
@@ -131,6 +133,8 @@ public final class SpaceFlight {
 	/** Every world a flyer can come down on: the six far worlds, and Solmere. */
 	private static final int[] OPEN_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW,
 		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
+	/** The same by the other sun. */
+	private static final int[] SHORE_WORLDS = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
 	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
 	static final float KI_AIR = 1.0F, VACUUM_DAMAGE = 2.0F;
 	/** Reentry: how long it burns (ticks), the burn a second, how long the flames hang on (ticks), and the ki a second that shells you from it. */
@@ -230,6 +234,7 @@ public final class SpaceFlight {
 		Incursion.init();
 		com.jaymospowers.power.zfighter.pangaea.Pangaea.init();
 		com.jaymospowers.power.zfighter.farwatch.Farwatch.init();
+		com.jaymospowers.power.zfighter.farshore.FarShore.init();
 		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
 			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
@@ -337,7 +342,8 @@ public final class SpaceFlight {
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
 		}
-		return null;
+		ShoreWorld shore = ShoreWorld.of(index);
+		return shore == null ? null : shore.centre(time);
 	}
 
 	/** How big destination {@code index} (or {@link #HOME}) is in deep space (radius, blocks); 0 for none. */
@@ -348,12 +354,14 @@ public final class SpaceFlight {
 		if (index >= 0 && index < RADIUS.length) {
 			return RADIUS[index];
 		}
-		return index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
+		ShoreWorld shore = ShoreWorld.of(index);
+		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
 	}
 
 	/** The vanilla experience level a flyer needs to come down on destination {@code index}. */
 	public static int level(int index) {
-		return index == ZFighterSpace.SOLMERE ? Solmere.FLYER_LEVEL : LEVELS[index];
+		// (whoever can get as far as the Far Shore can land there: Andy's pick)
+		return index == ZFighterSpace.SOLMERE ? Solmere.FLYER_LEVEL : index < LEVELS.length ? LEVELS[index] : 0;
 	}
 
 	/**
@@ -416,7 +424,7 @@ public final class SpaceFlight {
 	}
 
 	/** Whether {@code player} is in or on a pod (the pod trip flies its own way), or aboard a ship that goes in and out of worlds herself. */
-	private static boolean podded(ServerPlayer player) {
+	public static boolean podded(ServerPlayer player) {
 		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity || com.jaymospowers.power.zfighter.pod.Wayfarers.aboard(player);
 	}
 
@@ -539,7 +547,8 @@ public final class SpaceFlight {
 			return;
 		}
 		Vec3 centre = centre(world);
-		Vec3 out = homeCentre().subtract(centre);
+		// (off one of the Far Shore's, toward the tear)
+		Vec3 out = (ShoreWorld.is(world) ? FarShore.FAR : homeCentre()).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
 		Vec3 at = centre.add(out.scale(size(world) + EXIT_OFF));
 		keep(space, at);
@@ -567,6 +576,18 @@ public final class SpaceFlight {
 		Vec3 at = player.position();
 		MinecraftServer server = space.getServer();
 		if (sunHeat(player, space, at, now)) {
+			return;
+		}
+		FarShore.ready(space, at, now);
+		Vec3 going = player.getRootVehicle().getDeltaMovement(), through = FarShore.through(at, going);
+		if (through != null) {
+			// (the same world still: nothing to load, so nothing to say of it)
+			cross(player, space, through, FarShore.onward(going), now);
+			FarShore.came(player, through);
+			return;
+		}
+		if (FarShore.over(at)) {
+			intoWorlds(player, space, at, now, SHORE_WORLDS);
 			return;
 		}
 		double home = at.distanceTo(homeCentre());
@@ -607,7 +628,14 @@ public final class SpaceFlight {
 				return;
 			}
 		}
-		for (int world : OPEN_WORLDS) {
+		intoWorlds(player, space, at, now, OPEN_WORLDS);
+	}
+
+	/** Into the air of whichever of {@code worlds} they've come to, its landing made ready as they near it. */
+	private static void intoWorlds(ServerPlayer player, ServerLevel space, Vec3 at, int now, int[] worlds) {
+		UUID id = player.getUUID();
+		MinecraftServer server = space.getServer();
+		for (int world : worlds) {
 			Vec3 centre = centre(world);
 			double distance = at.distanceTo(centre);
 			if (distance > size(world) + READY_OFF) {
@@ -668,6 +696,10 @@ public final class SpaceFlight {
 
 	/** Where you come down over far world {@code world}'s landing {@code ground}: high over open ground, low over a deck or a cave floor. */
 	private static Vec3 landing(ServerLevel level, int world, BlockPos ground) {
+		if (world == ZFighterSpace.TWAIN) {
+			// (between the two lands, just short of the middle)
+			return new Vec3(ground.getX() + 0.5, ShoreWorld.MIDDLE - 8.0, ground.getZ() + 0.5);
+		}
 		int above = switch (ZFighterSpace.DESTS[world].kind()) {
 			case FORGE -> ARRIVE_ABOVE_FORGE;
 			case WRECKS -> ARRIVE_ABOVE_WRECKS;
@@ -688,12 +720,13 @@ public final class SpaceFlight {
 	 * anyone back out. True when thrown back.
 	 */
 	private static boolean sunHeat(ServerPlayer player, ServerLevel space, Vec3 at, int now) {
-		double near = at.distanceTo(SUN);
-		if (near < SUN_RADIUS) {
-			throwBack(player, SUN, Component.translatable("message.jaymospowers.space_flight.sun"), now);
+		Vec3 sun = FarShore.sun(at);
+		double near = at.distanceTo(sun);
+		if (near < FarShore.sunRadius(at)) {
+			throwBack(player, sun, Component.translatable("message.jaymospowers.space_flight.sun"), now);
 			return true;
 		}
-		if (near >= SUN_HEAT || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
+		if (near >= FarShore.sunHeat(at) || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
 			|| com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player)) {
 			return false;
 		}
@@ -727,7 +760,7 @@ public final class SpaceFlight {
 	 * Solmeri's blood, or one attuned to ki in Jaymo's Kingdoms (a Z Fighter with no such attuning breathes on their ki instead).
 	 */
 	public static boolean needsNoAir(ServerPlayer player) {
-		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player);
+		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaSwitch.out(player);
 	}
 
 	/** A second out in the dark: a fighter breathes on ki, the Sky Mask gives breath, anyone else chokes. */

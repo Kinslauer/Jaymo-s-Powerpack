@@ -1,0 +1,10 @@
+{
+  "type": "jaymospowers:longbone",
+  "generator": {
+    "type": "jaymospowers:far_shore",
+    "world": "longbone",
+    "biomes": [
+      "jaymospowers:longbone"
+    ]
+  }
+}

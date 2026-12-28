@@ -153,6 +153,8 @@ public final class TownTrades {
 		if (Sculptors.wanted(level.getServer(), f)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SCULPTOR).orElseThrow());
 		}
+		// and a keeper for each storefront (Storefronts)
+		Storefronts.needed(level, f, out);
 		return out;
 	}
 

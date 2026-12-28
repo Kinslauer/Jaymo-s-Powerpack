@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * this clip im expeirencing an inability to hit who im looking at because of an old lockon. looking away should break the
  * lock, while it stays magnetic within the deadzone". The lock only pulls the camera while the crosshair is within
  * {@link #DEADZONE_DEGREES} of the point it aims at, or on the target's body ({@link #inDeadzone}). Turn the camera out of
- * that by hand and a fight's lock lets go at once, so a swing hits whoever you look at again; the social lock keeps its 1.5 s
+ * that by hand and a fight's lock gives you a moment to turn back. The social lock keeps its own grace period
  * before it lets go, but never pulls you back either. A target that moves out of the deadzone by itself, while your hand is
  * still, is still followed: only your own turning breaks it.
  * <p>Andy (2026-12-18): "outside combat mode, holding middle mouse should put you in hails mode, bringing the dot on screen
@@ -108,7 +108,7 @@ public final class LockOnClient {
 	static final float EASE = 0.3F;
 	static final float MAX_TURN = 25.0F;
 	/** Ticks out of sight before he lets go (as the server's). */
-	static final int BLIND_TICKS = 15;
+	static final int BLIND_TICKS = LockOn.BLIND_TICKS;
 	/** The colour of the picked region's name under combat mode's dot. */
 	static final int COLOR = 0xFFFFE6A0;
 	/**
@@ -131,11 +131,11 @@ public final class LockOnClient {
 	static final float HAND_STILL_DEGREES = 0.05F;
 	/**
 	 * The deadzone: the lock pulls the camera only while the crosshair is this many degrees from the point it aims at, or on
-	 * the target's body. Turned out of it by his hand, a fight's lock lets go and the social lock starts its 1.5 s.
+	 * the target's body. Turning out of it starts a grace period before the lock lets go.
 	 */
-	static final double DEADZONE_DEGREES = 10.0;
-	/** The social lock lets go after he's looked away this many ticks (1.5 s). */
-	static final int AWAY_TICKS = 30;
+	static final double DEADZONE_DEGREES = 18.0;
+	/** The social lock lets go after he's looked away this many ticks. Combat uses the shorter delay. */
+	static final int AWAY_TICKS = 60, FIGHT_AWAY_TICKS = 15;
 	/** How far round a thing's box the crosshair may pass and still be "right on" it for a swap (blocks). */
 	static final double CROSSHAIR_SLACK = 0.3;
 	/** One step of the region per this much wheel (a notch is 1; smooth wheels and trackpads send parts of one). */
@@ -465,12 +465,14 @@ public final class LockOnClient {
 	private static void snap(Minecraft minecraft, LocalPlayer player) {
 		LivingEntity on = snapTarget(minecraft, player, locked);
 		if (on == null) {
-			if (locked >= 0) {
+			if (locked >= 0 && ++away >= AWAY_TICKS) {
 				release(true);
 			}
 		} else if (on.getId() != locked) {
 			region = Region.TORSO;
 			lock(on);
+		} else {
+			away = 0;
 		}
 	}
 
@@ -716,7 +718,7 @@ public final class LockOnClient {
 			lastLocked = locked;
 		}
 		LivingEntity target = target(minecraft);
-		if (target == null || !target.isAlive() || !player.isAlive() || player.distanceTo(target) > LockOn.RANGE) {
+		if (target == null || !target.isAlive() || !player.isAlive() || player.distanceTo(target) > LockOn.RANGE + LockOn.SLACK) {
 			release(true);
 			return;
 		}
@@ -738,12 +740,11 @@ public final class LockOnClient {
 		}
 		if (soft()) {
 			// (Andy 2026-12-18, picks z5, z6) no pull on the camera out of combat mode: the dot follows them over the screen,
-			// and once they're out of the zone 1.5 s (turned from, or walked off) the hail lets go. While the key is held, the
+			// and once they're out of the zone for three seconds (turned from, or walked off) the hail lets go. While the key is held, the
 			// dot's snapping decides (snap)
 			eased = false;
 			freeLook = 0;
 			if (holding) {
-				away = 0;
 				return;
 			}
 			int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
@@ -761,10 +762,16 @@ public final class LockOnClient {
 			freeLook = FREE_LOOK_TICKS;
 		}
 		boolean outside = !inDeadzone(player, target);
-		// a fight's lock, and his hand took the crosshair out of the deadzone (a flick, or still turning while the camera
-		// is his): it lets go at once, so he hits who he looks at. Out of it with his hand still, the target moved: followed
-		if (outside && (turned || freeLook > 0 && handTurn > HAND_STILL_DEGREES)) {
-			release(true);
+		// Give a flick time to come back. Only manual movement starts the countdown.
+		if (!outside) {
+			away = 0;
+		} else if (away > 0 || turned || freeLook > 0 && handTurn > HAND_STILL_DEGREES) {
+			if (++away >= FIGHT_AWAY_TICKS) {
+				release(true);
+			}
+			easedYaw = player.getYRot();
+			easedPitch = player.getXRot();
+			eased = true;
 			return;
 		}
 		if (freeLook > 0) {

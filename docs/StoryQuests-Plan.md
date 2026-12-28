@@ -463,6 +463,13 @@ Only suspects the player has met are offered, with "I can't say yet". If enough 
 set marks: a clue may have `"mark"`), it goes `then`; if not, `doubted`. `{named}` is whoever was named. A wrong name
 leads wherever the tale sends it, and its ending's `marks` remember it.
 
+### a lesson: `"do": "lesson"`
+
+`{ "do": "lesson", "lesson": "fight.parry", "count": 1, "who": role, "wait": 180 }`: done once the player has done the thing
+`count` times (Powers' `Lessons`: `fight.guard`, `fight.block`, `fight.parry`, `fight.dodge`, `hurt.bind`, `down.rise`,
+`talk.talk`, `talk.greet`, `talk.name`, `live.drink`, `live.eat`, `live.heat`). `who` drills them in it meanwhile, one light
+blow at a time (`TrainingPartners.teach`). After `wait` seconds it goes on anyway, so nobody is stuck. (`LessonSteps.java`)
+
 ### a night's watch: `"do": "vigil"`
 
 `{ "do": "vigil", "at": place, "radius": 12, "gap": 10, "when": "night", "lines": [ { "who": role, "say": ... } |

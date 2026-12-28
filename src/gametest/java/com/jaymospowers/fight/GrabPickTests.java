@@ -96,7 +96,9 @@ public final class GrabPickTests {
 			press(player, GrabPick.Key.UP);
 		});
 		helper.runAfterDelay(8, () -> {
-			GuardTests.check(helper, NeckGrab.body(player) == foe && !Seize.grappling(player), "the husk should hang by its neck from the hand");
+			GuardTests.check(helper, NeckGrab.body(player) == foe && !Seize.grappling(player), "the husk should hang by its neck from the hand (has %s, grappling %s, strong %s, tall %s, at %s, on its feet %s, alive %s)", NeckGrab.body(player),
+				Seize.grappling(player), Seize.strongEnough(player, foe), foe.getBbHeight(), foe.position().subtract(player.position()),
+				!com.jaymospowers.core.wounds.Tripped.tripped(foe), foe.isAlive());
 			GuardTests.check(helper, !Seize.canSeize(player, foe), "one already held can't be taken again");
 		});
 		helper.runAfterDelay(30, () -> {

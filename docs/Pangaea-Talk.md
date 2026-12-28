@@ -1,6 +1,6 @@
-# Talk on the joined land (draft, not in the game)
+# Talk on the joined land
 
-For after the Overworld is lost and the lands join. None of it is built: each part waits on one of Andy's Pangaea picks, named beside it. Our
+The first ideas for it, from before Andy's picks. What was built is in `sky-talk.json` (townsfolk) and `pangaea.json` (the pieces' people). Our
 own words, after what Battleworld's people live with in the 2015 story: a land made of pieces, borders nobody should cross, survivors nobody
 wants, a ruler who says they saved everyone, and people who no longer remember that it was ever otherwise.
 

@@ -69,7 +69,7 @@ public final class SkyTalk {
 	}
 
 	/** How the sky stands ({@link PowersCompat#skyWord}). */
-	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since) {
+	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined) {
 		/** Another world is falling on ours. */
 		boolean falling() {
 			return this.stage > 0 && this.target == HOME;
@@ -113,7 +113,7 @@ public final class SkyTalk {
 
 	static @Nullable Sky sky(ServerLevel level) {
 		int[] w = PowersCompat.skyWord(level.getServer());
-		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]);
+		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w.length > 8 && w[8] != 0);
 	}
 
 	/** The sky as {@code who} could speak of it: they live under it, and something is falling or lately was; else null. */
@@ -122,7 +122,7 @@ public final class SkyTalk {
 			return null;
 		}
 		Sky sky = sky(level);
-		return sky != null && (sky.falling() || sky.after()) ? sky : null;
+		return sky != null && (sky.falling() || sky.after() || sky.joined()) ? sky : null;
 	}
 
 	/** There's something in the sky, or lately was, for {@code who} to talk of. */
@@ -180,6 +180,9 @@ public final class SkyTalk {
 		if (sky == null) {
 			return Component.translatable(K + "none." + random.nextInt(LINES));
 		}
+		if (sky.joined()) {
+			return line(v, "joined", LINES);
+		}
 		if (sky.after()) {
 			return line(v, "after." + sky.ended(), LINES);
 		}
@@ -196,6 +199,8 @@ public final class SkyTalk {
 		List<Menus.Choice> choices = new ArrayList<>();
 		if (sky != null && sky.falling()) {
 			falling(player, v, sky, asked, choices);
+		} else if (sky != null && sky.joined()) {
+			joined(player, v, asked, choices);
 		} else if (sky != null) {
 			after(player, v, sky, asked, choices);
 		}
@@ -328,6 +333,13 @@ public final class SkyTalk {
 		}
 	}
 
+	/** On the joined land (Jaymo's Powers' {@code pangaea}), for good: everybody remembers how it was, and nobody much likes the borders. */
+	private static void joined(ServerPlayer player, Villager v, Set<String> asked, List<Menus.Choice> choices) {
+		for (String q : List.of("j_where", "j_before", "j_across", "j_neighbours", "j_wroth", "j_back")) {
+			ask(player, v, asked, choices, q, () -> line(v, q, LINES));
+		}
+	}
+
 	/** {@code player} says they were one of those who broke it, with people on it: sorry for it, or not. */
 	private static void own(ServerPlayer player, Villager v, Set<String> asked) {
 		Stand stand = stand(v);
@@ -360,6 +372,10 @@ public final class SkyTalk {
 		if (sky.falling()) {
 			Long said = talks.get("sky/" + sky.near());
 			return said != null && today(who) - said <= SAID_BEFORE ? null : "remark." + sky.near() + "." + stand(who).key();
+		}
+		if (sky.joined()) {
+			// (once each, and then they leave you to it)
+			return talks.containsKey("sky/joined") ? null : "remark.joined." + stand(who).key();
 		}
 		if (sky.how() == LANDED || Identities.hiddenFrom(player, who) || !PowersCompat.skyHand(player.level().getServer(), player.getUUID())) {
 			return null;
@@ -396,7 +412,7 @@ public final class SkyTalk {
 		Sky sky = over(who);
 		v.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		Speech.sayTo(level, v, player, words, Speech.WHITE);
-		PlayerStory.tell(v, player, sky != null && sky.falling() ? "sky/" + sky.near() : AFTER);
+		PlayerStory.tell(v, player, sky != null && sky.falling() ? "sky/" + sky.near() : sky != null && sky.joined() ? "sky/joined" : AFTER);
 		int hearts = switch (key) {
 			case "hand.kept", "hand.better" -> KEPT;
 			case "hand.pushed", "hand.dead", "hand.broken" -> THANKS;

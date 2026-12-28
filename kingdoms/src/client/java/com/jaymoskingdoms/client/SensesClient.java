@@ -24,12 +24,12 @@ import net.minecraft.util.Mth;
  * (0.7.111) The awareness gauge ({@link Senses}): a small eye at the top middle. It fills (from the bottom) as the nearest
  * monster that is noticing you gets close to spotting you, opens red when one has spotted you, and half-closes (amber) while
  * one searches for where you went. The server sends its state a few times a second, only when it changes; the eye fades in
- * and out here. The sheet {@code textures/gui/awareness_eye.png} (made by {@code tools/gen_items.py}) has four 16x16
+ * when you crouch. The sheet {@code textures/gui/awareness_eye.png} (made by {@code tools/gen_items.py}) has four 16x16
  * frames: empty, half-closed, open, full.
  * <p>(Medieval picks, Hearing) The stealth meter round it ({@link Senses.Meter}), bars and icons only: on the left how far
  * your noise carries (a bar to {@link #NOISE_FULL} blocks, pale, then amber, then red) with a mouth below it while you
  * whisper, talk or shout; on the right how lit you are (a bar to full light) with a drop of blood below it while you bleed.
- * It shows while the eye does, while you sneak, bleed or talk. Its icons are {@code textures/gui/stealth_meter.png}
+ * It shows with the eye only in the ring's low stances. Its icons are {@code textures/gui/stealth_meter.png}
  * ({@code tools/gen_items.py}): six 8x8 frames, noise, light, blood, whisper, talk, shout.
  * <p>The eye and the meter fade out while the view is zoomed in (Ok Zoomer, a spyglass, a drawn bow), like Powers' aim
  * crosshair shrinks: the camera's FOV over the FOV setting, fully shown at {@link #ZOOM_SHOWN}, gone by {@link #ZOOM_GONE}.
@@ -43,7 +43,7 @@ import net.minecraft.util.Mth;
 public final class SensesClient {
 	/** The eye's size (pixels). */
 	static final int SIZE = 16;
-	/** How fast it fades in and out (per tick). */
+	/** How fast it fades in (per tick). */
 	static final float FADE = 0.12F;
 	private static final Identifier EYE = JaymosKingdoms.id("textures/gui/awareness_eye.png");
 	private static final int FRAMES = 4, EMPTY = 0, HALF = 1, OPEN = 2, FULL = 3;
@@ -85,10 +85,9 @@ public final class SensesClient {
 	/** What the server last said (and a goblin village's suspicion of your disguise), and how visible the eye is now and a tick ago. */
 	private static int state, fill, suspicion;
 	private static float alpha, lastAlpha;
-	/** The meter as last sent, and how visible it is. */
+	/** The meter as last sent. */
 	private static int noise, light, voice, ways;
 	private static boolean bleeding;
-	private static float meterAlpha, lastMeterAlpha;
 	/** (u1) Who's noticing you, as last sent ({@link Noticers.Seen}). */
 	private static int[] noticerIds = new int[0];
 	private static byte[] noticerStates = new byte[0], noticerFills = new byte[0];
@@ -134,15 +133,11 @@ public final class SensesClient {
 			noise = light = voice = ways = 0;
 			StealthRing.clear();
 			bleeding = false;
-			meterAlpha = lastMeterAlpha = 0.0F;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			StealthRing.tick(minecraft);
 			lastAlpha = alpha;
-			alpha = state > 0 || suspicion > 0 || StealthRing.low() ? Math.min(1.0F, alpha + FADE) : Math.max(0.0F, alpha - FADE);
-			lastMeterAlpha = meterAlpha;
-			boolean shown = state > 0 || StealthRing.low() || bleeding || voice > 0 || minecraft.player != null && minecraft.player.isShiftKeyDown();
-			meterAlpha = shown || flashLeft > 0 ? Math.min(1.0F, meterAlpha + FADE) : Math.max(0.0F, meterAlpha - FADE);
+			alpha = StealthRing.low() ? Math.min(1.0F, alpha + FADE) : 0.0F;
 			if (flashLeft > 0) {
 				flashLeft--;
 			}
@@ -165,16 +160,15 @@ public final class SensesClient {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float clear = zoomClear(minecraft);
 		float a = Mth.lerp(partial, lastAlpha, alpha) * clear;
-		float m = Mth.lerp(partial, lastMeterAlpha, meterAlpha) * clear;
 		float room = Float.MAX_VALUE;
-		if (a > 0.01F || m > 0.01F) {
+		if (StealthRing.low() && a > 0.01F) {
 			// the top middle, under the boss bars and the experience meter; the meter's sides either side of the eye
 			float size = StealthHudSettings.EYE[StealthHudSettings.eyeSize()], text = size / StealthHudSettings.EYE[0];
 			int side = Math.round(SIDE_TEXT * text), w = Math.round((SIZE + 2 * SIDE) * size) + 2 * side;
 			int high = Math.round((SIZE + ICON) * size + 13 * text);
 			int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, w, high);
 			if (at != null) {
-				eye(graphics, minecraft, at[0] + side, at[1], size, text, a, m, partial);
+				eye(graphics, minecraft, at[0] + side, at[1], size, text, a, partial);
 				// (the ring stays under it, unless it's been dragged off the middle)
 				if (Math.abs(at[0] + w / 2 - graphics.guiWidth() / 2) < w / 2 && at[1] + high < graphics.guiHeight() / 2) {
 					room = graphics.guiHeight() / 2.0F - at[1] - high - 4.0F;
@@ -188,43 +182,35 @@ public final class SensesClient {
 	}
 
 	/**
-	 * The eye ({@code a}: how visible) and the meter round it ({@code m}), its left edge at {@code x}, {@code size} times its
+	 * The eye and meter at the same opacity ({@code a}), its left edge at {@code x}, {@code size} times its
 	 * 16 pixel drawing; its words {@code text} times the font's size.
 	 */
-	private static void eye(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int y, float size, float text, float a, float m, float partial) {
+	private static void eye(GuiGraphicsExtractor graphics, Minecraft minecraft, int x, int y, float size, float text, float a, float partial) {
 		float middle = x + (SIDE + SIZE / 2) * size;
-		// (t6) standing, the ticks have a row of their own under the eye; it closes up as the ring takes over from them
+		// (t6) the ticks have a row of their own under the eye; it closes up as the ring takes over from them
 		float ticks = 1.0F - StealthRing.shown(partial);
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(size, size);
-		if (m > 0.01F) {
-			meter(graphics, 0, 0, m);
+		meter(graphics, 0, 0, a);
+		if (ticks * a > 0.01F) {
+			ticks(graphics, minecraft, SIDE + SIZE / 2, SIZE + 1, a * ticks, partial);
 		}
-		if (a > 0.01F) {
-			if (ticks * a > 0.01F) {
-				ticks(graphics, minecraft, SIDE + SIZE / 2, SIZE + 1, a * ticks, partial);
-			}
-			lid(graphics, SIDE, 0, a);
-		}
+		lid(graphics, SIDE, 0, a);
 		graphics.pose().popMatrix();
 		float under = y + SIZE * size + 2.0F + ticks * TICK * size;
-		if (m > 0.01F) {
-			// (t3) how far your noise carries, left of its icon; the light on you, right of its own
-			String blocks = Integer.toString(noise);
-			words(graphics, minecraft, Component.literal(blocks), x - 3.0F - minecraft.font.width(blocks) * text, y + 1.0F, text,
-				ARGB.color(m, noiseRgb()));
-			words(graphics, minecraft, Component.translatable("hud.jaymoskingdoms.stealth.light." + LIGHT_WORDS[Mth.clamp(light / 4, 0, 3)]),
-				x + (SIZE + 2 * SIDE) * size + 2.0F, y + 1.0F, text, ARGB.color(m, LIGHT_RGB));
-		}
-		if (a > 0.01F) {
-			Component word = word();
-			int rgb = state == Senses.IDLE && suspicion == 0 ? StealthRing.WHITE
-				: StealthRing.colour(state == Senses.IDLE ? Senses.NOTICING : state, Math.max(fill, suspicion) / (float) Senses.FILL_STEPS);
-			words(graphics, minecraft, word, middle - minecraft.font.width(word) * text / 2.0F, under, text, ARGB.color(a, rgb));
-		}
-		if (m > 0.01F && ways != 0 && (state > 0 || minecraft.player != null && (minecraft.player.isShiftKeyDown() || StealthRing.low()))) {
-			ways(graphics, middle, under + 11.0F * text, size, m);
+		// (t3) how far your noise carries, left of its icon; the light on you, right of its own
+		String blocks = Integer.toString(noise);
+		words(graphics, minecraft, Component.literal(blocks), x - 3.0F - minecraft.font.width(blocks) * text, y + 1.0F, text,
+			ARGB.color(a, noiseRgb()));
+		words(graphics, minecraft, Component.translatable("hud.jaymoskingdoms.stealth.light." + LIGHT_WORDS[Mth.clamp(light / 4, 0, 3)]),
+			x + (SIZE + 2 * SIDE) * size + 2.0F, y + 1.0F, text, ARGB.color(a, LIGHT_RGB));
+		Component word = word();
+		int rgb = state == Senses.IDLE && suspicion == 0 ? StealthRing.WHITE
+			: StealthRing.colour(state == Senses.IDLE ? Senses.NOTICING : state, Math.max(fill, suspicion) / (float) Senses.FILL_STEPS);
+		words(graphics, minecraft, word, middle - minecraft.font.width(word) * text / 2.0F, under, text, ARGB.color(a, rgb));
+		if (ways != 0) {
+			ways(graphics, middle, under + 11.0F * text, size, a);
 		}
 	}
 

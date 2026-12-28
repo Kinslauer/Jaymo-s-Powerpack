@@ -1923,6 +1923,11 @@ sourceSets.gametest.runtimeClasspath = sourceSets.gametest.output + sourceSets.m
 sourceSets {
 	stackedGametest {
 		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		// (what both servers are tested for alike)
+		java.srcDir "src/sharedGametest/java"
+	}
+	gametest {
+		java.srcDir "src/sharedGametest/java"
 	}
 }
 configurations {
@@ -1939,6 +1944,12 @@ dependencies {
 tasks.matching { it.name == "runStackedGametest" }.configureEach {
 	doFirst {
 		delete "build/stackedGametest/world"
+	}
+}
+def lastTestWorld = file("build/gametest/world")
+tasks.matching { it.name == "runGametest" }.configureEach {
+	doFirst {
+		lastTestWorld.deleteDir()
 	}
 }
 sourceSets.stackedGametest.runtimeClasspath = sourceSets.stackedGametest.output + sourceSets.gametest.runtimeClasspath.minus(sourceSets.gametest.output) +

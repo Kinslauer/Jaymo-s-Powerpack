@@ -518,7 +518,9 @@ public final class ZFighterPodTrip {
 				if (climb == null) {
 					climb = trip.climb = new PodClimb.Flight(pod.hull(), at.y, trip.auto, trip.out);
 				}
-				double top = level.getMaxY() + PodFlight.CLIMB_OVER_TOP;
+				// (Twain's other land is overhead: a pod goes in and out by the middle, where nothing weighs anything)
+				double top = level.dimension() == com.jaymospowers.power.zfighter.farshore.ShoreWorld.TWAIN.level() ? com.jaymospowers.power.zfighter.farshore.ShoreWorld.MIDDLE
+					: level.getMaxY() + PodFlight.CLIMB_OVER_TOP;
 				if (!climb.landing && !trip.ambushRolled && at.y >= ZFighterHighSky.ambushY(level.getServer())) {
 					// up through the high sky, and a raider band may be waiting there
 					trip.ambushRolled = true;
@@ -768,7 +770,8 @@ public final class ZFighterPodTrip {
 			target(player, trip);
 			BlockPos ground = trip.ground == null ? BlockPos.ZERO : trip.ground;
 			boolean wrecks = ZFighterSpace.DESTS[trip.dest].kind() == ZFighterSpace.Kind.WRECKS;
-			start = new Vec3(ground.getX() + 0.5, wrecks ? ground.getY() + DESCENT_HEIGHT : to.getMaxY() - ARRIVE_BELOW, ground.getZ() + 0.5);
+			start = new Vec3(ground.getX() + 0.5, wrecks ? ground.getY() + DESCENT_HEIGHT
+				: trip.dest == ZFighterSpace.TWAIN ? com.jaymospowers.power.zfighter.farshore.ShoreWorld.MIDDLE - ARRIVE_BELOW : to.getMaxY() - ARRIVE_BELOW, ground.getZ() + 0.5);
 		}
 		float yaw = way.horizontalDistanceSqr() < 1.0E-6 ? player.getYRot() : (float) Math.toDegrees(Math.atan2(-way.x, way.z));
 		into(player, trip, to, start, yaw, 35.0F);
@@ -1147,6 +1150,10 @@ public final class ZFighterPodTrip {
 		}
 		if (dest.level() == Solmere.LEVEL) {
 			return Solmere.landing(level);
+		}
+		com.jaymospowers.power.zfighter.farshore.ShoreWorld shore = com.jaymospowers.power.zfighter.farshore.ShoreWorld.of(level);
+		if (shore != null) {
+			return shore.landing(level);
 		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {

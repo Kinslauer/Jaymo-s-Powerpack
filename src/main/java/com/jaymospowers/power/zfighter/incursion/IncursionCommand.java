@@ -26,6 +26,9 @@ final class IncursionCommand {
 			ZFighterSpace.SOLMERE}) {
 			WORLDS.put(ZFighterSpace.DESTS[world].key(), world);
 		}
+		for (com.jaymospowers.power.zfighter.farshore.ShoreWorld world : com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()) {
+			WORLDS.put(world.key, world.dest());
+		}
 	}
 
 	private IncursionCommand() {

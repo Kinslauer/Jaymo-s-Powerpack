@@ -267,7 +267,7 @@ public final class Workers {
 			// a farmhand's family (FarmhandHome): wary of monsters, indoors at night, at work on their farm by day
 			return FarmFamily.step(level, w);
 		}
-		if (w.role() == Pirates.SHIPWRIGHT && Shipyards.step(level, w)) {
+		if (w.role() == Pirates.SHIPWRIGHT && !Frights.unsafeForWork(mob) && Shipyards.step(level, w)) {
 			// a harbour's shipwright with a ship on his slip: at the work by day (Shipyards)
 			return true;
 		}
@@ -386,6 +386,7 @@ public final class Workers {
 			return true;
 		}
 		if (!Worker.isWork(w.role()) || Homes.bedtime(level) && !Rickshaws.onDuty(mob) || mob.isSleeping() || mob.isBaby() || Frights.afraid(mob.getUUID())
+			|| Frights.unsafeForWork(mob)
 			|| mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < FLEE_TICKS || McaCompat.busy(mob) || Downed.helping(mob)) {
 			return false;
 		}

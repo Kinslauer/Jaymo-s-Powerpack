@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
  * stone round it. A pick tapped on any block there shows the ore within {@link #TAP_RADIUS}; a read chart of the world shows the ore
  * in sight within {@link #SIGHT_RADIUS} ({@link #sight}).</li>
  * <li><b>Gear doesn't answer</b>: ore on a far world ({@link #FAR_ORE}) takes {@link #SLOWDOWN} times as long, and gives nothing,
- * unless the tool's head is that world's first metal ({@link #answers}). Your gear is kept; you start over to go on.</li>
+ * unless the tool's head is that world's first metal ({@link #answers}; on the Far Shore, any of its six). Your gear is kept; you start over to go on.</li>
  * <li>The world's loose rocks ({@link #ROCKS}, thrown like any rock) are knapped into the first metal's ingot at a
  * {@link #FIELD_ANVIL}; the metal is a Tinkers material, cast and forged only ({@code TinkerMaterial}, {@code Molten}).</li>
  * </ul>
@@ -151,7 +151,20 @@ public final class FarWorlds {
 			return false;
 		}
 		List<TinkerMaterial> materials = ToolStats.materials(held);
-		return !materials.isEmpty() && materials.getFirst() == world.metal();
+		if (materials.isEmpty()) {
+			return false;
+		}
+		TinkerMaterial head = materials.getFirst();
+		if (world.shore()) {
+			// (you start over once for the whole Far Shore)
+			for (FarWorld other : FarWorld.values()) {
+				if (other.shore() && other.metal() == head) {
+					return true;
+				}
+			}
+			return false;
+		}
+		return head == world.metal();
 	}
 
 	private static boolean beforeBreak(Level level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {

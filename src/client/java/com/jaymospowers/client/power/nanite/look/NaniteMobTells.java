@@ -32,6 +32,9 @@ public final class NaniteMobTells {
 	private static final Map<Integer, Integer> HURT = new HashMap<>();
 	/** The mob last right-clicked, and when (a trade screen opening right after is its). */
 	private static int lastUsed = -1;
+	/** Jaymo's Kingdoms' shop window, which takes the trade screen's place at a real shop, and its size (ShopScreen). */
+	private static final String SHOP_SCREEN = "com.jaymoskingdoms.client.ShopScreen";
+	private static final int SHOP_WIDTH = 330, SHOP_HEIGHT = 212;
 	private static long lastUsedAt;
 
 	public static void register() {
@@ -43,10 +46,18 @@ public final class NaniteMobTells {
 			return InteractionResult.PASS;
 		});
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof MerchantScreen merchant && System.currentTimeMillis() - lastUsedAt < 3000L && client.level != null) {
+			final boolean shop = SHOP_SCREEN.equals(screen.getClass().getName());
+			if ((shop || screen instanceof MerchantScreen) && System.currentTimeMillis() - lastUsedAt < 3000L && client.level != null) {
 				final Entity trader = client.level.getEntity(lastUsed);
 				if (trader != null && NaniteMobs.is(trader)) {
-					ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> badge(merchant, graphics));
+					ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> {
+						if (shop) {
+							// (just off the shop window's top left corner)
+							cube(graphics, Math.max(8, shown.width - Math.min(SHOP_WIDTH, shown.width - 16) - 12) - 8, (shown.height - Math.min(SHOP_HEIGHT, shown.height - 16)) / 2);
+						} else {
+							badge((MerchantScreen)shown, graphics);
+						}
+					});
 				}
 			}
 		});
@@ -59,7 +70,10 @@ public final class NaniteMobTells {
 		final int top = (screen.height - 166) / 2;
 		final int titleX = left + 49 + 276 / 2 - minecraft.font.width(screen.getTitle()) / 2;
 		final int x = titleX - 10;
-		final int y = top + 6;
+		cube(graphics, x, top + 6);
+	}
+
+	private static void cube(final net.minecraft.client.gui.GuiGraphicsExtractor graphics, final int x, final int y) {
 		graphics.fill(x, y, x + 7, y + 7, 0xFF10181C);
 		graphics.fill(x + 1, y + 1, x + 6, y + 6, 0xFF3FE6FF);
 		graphics.fill(x + 1, y + 1, x + 6, y + 2, 0xFFFFFFFF);

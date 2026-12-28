@@ -37,7 +37,10 @@ import org.jspecify.annotations.Nullable;
  * karma meter, like in red dead redemption. Your actions should now have consequences and this should all tie into the
  * patrons as well. Actions like wanton murder and unjust killings will weight you toward manifesting the reaper spirit or
  * infusing death with your valor if you have no attunement. Evil actions such as lying cheating stealing and overall chaos,
- * will manifest the grue". Nothing shows it: no bar, no number, no chat text. Players learn it from what answers them.
+ * will manifest the grue". No bar and no number shows it, and nothing
+ * is said in chat. (Andy, 2026-12-27) A deed that really weighs gets a few words on the screen, kind or cruel, never how much
+ * or which dark it was ({@link DeedWords}), and the replies that would are tinted before you pick them ({@link Weighs}).
+ * The rest players learn from what answers them.
  *
  * <p>Three weights are kept (each 0 to {@link #MOST}), because the two kinds of darkness call different things:
  * <ul>
@@ -374,6 +377,7 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light, s.blood + n, s.malice).darkOn(today(sp)));
 		JaymosKingdoms.LOGGER.debug("{} karma blood +{} ({})", sp.getGameProfile().name(), n, why);
+		DeedWords.blood(sp, n, why);
 		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
 		PowersCompat.karma(sp, 1, n);
 		SpiritState spirit = Spirits.state(sp);
@@ -397,6 +401,7 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light, s.blood, s.malice + n).darkOn(today(sp)));
 		JaymosKingdoms.LOGGER.debug("{} karma malice +{} ({})", sp.getGameProfile().name(), n, why);
+		DeedWords.malice(sp, n, why);
 		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
 		PowersCompat.karma(sp, 2, n);
 		if (Spirits.state(sp) != null) {
@@ -415,6 +420,7 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light + n, s.blood - n * WASH_BLOOD, s.malice - n * WASH_MALICE));
 		JaymosKingdoms.LOGGER.debug("{} karma light +{} ({})", sp.getGameProfile().name(), n, why);
+		DeedWords.light(sp, n, why);
 		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
 		PowersCompat.karma(sp, 0, n);
 		if (Spirits.state(sp) != null) {

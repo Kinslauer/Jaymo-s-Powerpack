@@ -5585,3 +5585,24 @@ Andy's pick: big schools show as dark patches moving under the water.
 - `LivingRagdolls.addFooting`: another mod says how well a player keeps their feet (Powers does, by Might and Solmeri plates).
 - Not changed: the fight Kitchen carries for playing without Powers (`pw`), which has its own knockdowns.
 - Built; not played.
+
+## 0.10.34 (2026-12-28): Drinking, eating and warming up tick a lesson (#4336)
+
+- With Jaymo's Powers installed, the first time you're thirsty, chilled or too warm, a small lesson says what to do, and ticks as you do it.
+- Not tested: nobody has played this yet.
+
+## 0.10.35 (2026-12-28): a big snowball to the head never kills (#4341)
+
+- **Snow**: a head counts double under Jaymo's Powers, which was reckoned after the snow's own limit, so a big ball to the
+  head could put down someone already hurt. It leaves the last half heart now, as it always should have (`SnowBlow`, `SnowSparesMixin`).
+- Built; not played.
+
+## 0.10.36 (2026-12-28): Shift + right-click lifts a dragged body (#4344)
+
+- Dragging a body: hold right-click to throw it, tap to put it down, Shift + right-click to lift it into your arms (it opened a menu). Two quick clicks are no longer taken for one hold. (`JaymosKitchen`, `MinecraftUseMixin`)
+- Built; not played.
+
+## 0.10.37 (2026-12-28): thirst bar follows Auto HUD (#4343)
+
+- **Auto HUD fade**: the thirst drop indicator now fades and hides alongside the vanilla food bar when Auto HUD is installed, and stays up when you're low on water (`ClimateHud`, `kitchen/build.gradle`).
+- Built; not played.

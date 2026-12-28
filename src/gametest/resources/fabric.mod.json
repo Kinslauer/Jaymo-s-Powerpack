@@ -61,6 +61,7 @@
 			"com.jaymospowers.fight.AirFightTests",
 			"com.jaymospowers.fight.DodgeTests",
 			"com.jaymospowers.fight.GuardTests",
+			"com.jaymospowers.fight.DrillTests",
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",
 			"com.jaymospowers.armory.ToolbeltTests",
@@ -88,10 +89,16 @@
 			"com.jaymospowers.power.zfighter.SpaceRoomTests",
 			"com.jaymospowers.power.zfighter.incursion.IncursionTests",
 			"com.jaymospowers.power.zfighter.farwatch.FarwatchTests",
+			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
+			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
+			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
+"com.jaymospowers.power.zfighter.farshore.ShoreTownTests",
+			"com.jaymospowers.power.zfighter.farshore.life.ShoreLifeTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
-			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests"
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaJoinTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.SwingShots",

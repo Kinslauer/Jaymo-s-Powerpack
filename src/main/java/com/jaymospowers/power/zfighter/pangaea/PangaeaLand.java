@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * the sea. The Aether came down: its ground is under your feet, and what of it stayed up hangs low over it. The world that fell
  * is broken ground. Round it all is one sea.
  */
-final class PangaeaLand {
+public final class PangaeaLand {
 	/** How far from a seam, and from the shore, a piece's ground is drawn to the common line (blocks). */
 	private static final double SEAM = 72.0, SHORE = 90.0;
 	/** How far down the seams' cracks go, at worst. */
@@ -46,16 +46,22 @@ final class PangaeaLand {
 
 	private final PangaeaPlan plan;
 	private final Map<World, PangaeaSource> sources;
-	private final int sea;
+	/** The height of its sea; how much higher than its own the Overworld's land stands in this level; and the heights it fills ({min, max exclusive}). */
+	private final int sea, up;
+	private final int[] heights;
+	private final @Nullable PangaeaKept kept;
 	private final Holder<Biome> deep, fell;
 	final int @Nullable [] city;
 	private final BlockState holystone = block("jaymospowers:holystone", Blocks.STONE);
 	private final BlockState aetherGrass = block("jaymospowers:aether_grass_block", Blocks.GRASS_BLOCK), aetherDirt = block("jaymospowers:aether_dirt", Blocks.DIRT);
 
-	PangaeaLand(PangaeaPlan plan, Map<World, PangaeaSource> sources, int sea, Holder<Biome> deep, Holder<Biome> fell) {
+	PangaeaLand(PangaeaPlan plan, Map<World, PangaeaSource> sources, @Nullable PangaeaKept kept, int sea, int up, int[] heights, Holder<Biome> deep, Holder<Biome> fell) {
 		this.plan = plan;
 		this.sources = sources;
-		this.sea = sea;
+		this.kept = kept;
+		this.sea = sea + up;
+		this.up = up;
+		this.heights = heights;
 		this.deep = deep;
 		this.fell = fell;
 		this.city = this.city();
@@ -94,20 +100,69 @@ final class PangaeaLand {
 		return spot.world() == World.FELL || this.sources.containsKey(spot.world()) ? spot.world() : World.OVERWORLD;
 	}
 
+	/** What lies at each column of a chunk (z times 16, plus x): the plan's pieces, and round what was kept its own country. */
+	Spot[] spots(ChunkPos pos) {
+		Spot[] out = new Spot[256];
+		long[] near = this.kept == null ? new long[0] : this.kept.near(pos);
+		for (int i = 0; i < 256; i++) {
+			int x = pos.getMinBlockX() + (i & 15), z = pos.getMinBlockZ() + (i >> 4);
+			Spot spot = this.plan.at(x, z);
+			out[i] = near.length == 0 ? spot : PangaeaKept.at(near, spot, x, z);
+		}
+		return out;
+	}
+
+	/** What lies at one place: as {@link #spots}, for a single column. */
+	Spot spot(int x, int z) {
+		Spot spot = this.plan.at(x, z);
+		long[] near = this.kept == null ? new long[0] : this.kept.near(new ChunkPos(x >> 4, z >> 4));
+		return near.length == 0 ? spot : PangaeaKept.at(near, spot, x, z);
+	}
+
+	@Nullable PangaeaSource source(World world) {
+		return this.sources.get(world);
+	}
+
 	/** The worlds with ground in this chunk (the sea counts as the Overworld's), for what grows and lies on it. */
 	Set<World> worlds(ChunkPos pos) {
 		Set<World> out = EnumSet.noneOf(World.class);
-		for (int i = 0; i < 16; i += 5) {
-			for (int j = 0; j < 16; j += 5) {
-				Spot spot = this.plan.at(pos.getMinBlockX() + i, pos.getMinBlockZ() + j);
-				out.add(spot.land() ? this.world(spot) : World.OVERWORLD);
-			}
+		Spot[] spots = this.spots(pos);
+		for (int i = 0; i < 256; i += 5) {
+			out.add(spots[i].land() ? this.world(spots[i]) : World.OVERWORLD);
 		}
 		return out;
 	}
 
 	int sea() {
 		return this.sea;
+	}
+
+	int up() {
+		return this.up;
+	}
+
+	/** About how high the ground is at (x, z), or the bed of the sea there, without making it: for looking at from far off. */
+	int bed(int x, int z) {
+		Spot spot = this.spot(x, z);
+		if (spot.land() || PangaeaKept.own(spot)) {
+			return this.about(x, z);
+		}
+		return (int) Math.max(this.sea - 34.0, this.sea + spot.shore() * 0.3);
+	}
+
+	/** The biome at (x, z), {@code qy} quarters up in the Overworld's own heights; {@code resolvers} reads a world's own biomes. */
+	Holder<Biome> biome(int x, int z, int qy, java.util.function.Function<PangaeaSource, net.minecraft.world.level.biome.BiomeResolver> resolvers) {
+		Spot spot = this.spot(x, z);
+		if (!spot.land() && !PangaeaKept.own(spot)) {
+			return this.deep;
+		}
+		World world = this.world(spot);
+		PangaeaSource source = this.sources.get(world);
+		if (source == null) {
+			return this.fell;
+		}
+		int[] from = source.from(this.plan, spot.cellX(), spot.cellZ());
+		return resolvers.apply(source).getNoiseBiome((x >> 2) + from[0] * 4, world == World.AETHER ? 16 : qy - (source.rise - this.up >> 2), (z >> 2) + from[1] * 4);
 	}
 
 	/** Which worlds' ground could be read, so could go in. */
@@ -122,7 +177,7 @@ final class PangaeaLand {
 	}
 
 	/** What grows and lies on this chunk: each world with ground here lays its own, where its own biomes are. */
-	void dress(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+	public void dress(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		Set<World> worlds = this.worlds(chunk.getPos());
 		for (World world : worlds) {
 			PangaeaSource source = this.sources.get(world);
@@ -160,15 +215,14 @@ final class PangaeaLand {
 	}
 
 	/** Makes the whole of this chunk's ground and says what biomes it has. */
-	CompletableFuture<ChunkAccess> fill(ChunkAccess chunk) {
+	public CompletableFuture<ChunkAccess> fill(ChunkAccess chunk) {
 		ChunkPos pos = chunk.getPos();
-		Spot[] spots = new Spot[256];
+		Spot[] spots = this.spots(pos);
 		Map<Long, CompletableFuture<ChunkAccess>> making = new HashMap<>();
 		for (int i = 0; i < 256; i++) {
-			Spot spot = this.plan.at(pos.getMinBlockX() + (i & 15), pos.getMinBlockZ() + (i >> 4));
-			spots[i] = spot;
+			Spot spot = spots[i];
 			World world = this.world(spot);
-			if (spot.shore() > -20.0 && world != World.FELL) {
+			if ((spot.shore() > -20.0 || PangaeaKept.own(spot)) && world != World.FELL) {
 				PangaeaSource source = this.sources.get(world);
 				making.computeIfAbsent(PangaeaPlan.key(spot.cellX(), spot.cellZ()), k -> {
 					int[] from = source.from(this.plan, spot.cellX(), spot.cellZ());
@@ -189,7 +243,7 @@ final class PangaeaLand {
 	}
 
 	private void lay(ChunkAccess chunk, Spot[] spots, Map<Long, CompletableFuture<ChunkAccess>> made) {
-		Columns to = new Columns(chunk);
+		Columns to = new Columns(chunk, this.heights);
 		for (LevelChunkSection section : chunk.getSections()) {
 			section.acquire();
 		}
@@ -199,6 +253,7 @@ final class PangaeaLand {
 				CompletableFuture<ChunkAccess> from = made.get(PangaeaPlan.key(spot.cellX(), spot.cellZ()));
 				this.column(to, i & 15, i >> 4, spot, from == null ? null : from.join());
 			}
+			this.under(chunk);
 			this.biomes(chunk, spots, made);
 		} finally {
 			for (LevelChunkSection section : chunk.getSections()) {
@@ -207,6 +262,17 @@ final class PangaeaLand {
 			}
 		}
 		Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+	}
+
+	/** In a stacked world, what's under this land's own bedrock is rock all through: nothing lies below it any more. */
+	private void under(ChunkAccess chunk) {
+		BlockState rock = Blocks.DEEPSLATE.defaultBlockState();
+		LevelChunkSection[] sections = chunk.getSections();
+		for (int s = 0; s < this.heights[0] - chunk.getMinY() >> 4; s++) {
+			for (int i = 0; i < 4096; i++) {
+				sections[s].setBlockState(i & 15, i >> 8, i >> 4 & 15, rock, false);
+			}
+		}
 	}
 
 	/** One column, from the bedrock to the top of whatever is there. */
@@ -222,15 +288,20 @@ final class PangaeaLand {
 			double floor = this.sea - 34.0 + (PangaeaPlan.broad(77L, x / 90.0, z / 90.0) - 0.5) * 22.0;
 			line = Math.max(line, floor);
 		}
-		double pull = Math.max(1.0 - ease(spot.seam() / SEAM), 1.0 - ease(shore / SHORE));
-		if (shore <= -20.0 || from == null) {
+		boolean own = PangaeaKept.own(spot);
+		double pull = own ? 1.0 - ease(spot.seam() / SEAM) : Math.max(1.0 - ease(spot.seam() / SEAM), 1.0 - ease(shore / SHORE));
+		if (shore <= -20.0 && !own || from == null) {
 			this.bare(to, bx, bz, x, z, shore <= -20.0 ? World.OVERWORLD : world, line, pull, spot);
 			return;
 		}
 		PangaeaSource source = this.sources.get(world);
-		Columns of = new Columns(from);
+		Columns of = new Columns(from, new int[] {from.getMinY(), from.getMaxY() + 1});
 		if (world == World.AETHER) {
 			this.fallen(to, of, bx, bz, x, z, line, pull, spot);
+			return;
+		}
+		if (source.land != null) {
+			this.shore(to, of, source, bx, bz, x, z, line, pull, spot);
 			return;
 		}
 		int ceiling = of.top;
@@ -242,30 +313,68 @@ final class PangaeaLand {
 			ceiling = (int) Math.round(lava + OPEN * (0.35 + rough) + held * (ROOF - OPEN - lava + 10.0 + (rough - 0.5) * 16.0 + lava));
 			ceiling = Math.min(ceiling, 122);
 		}
-		int own = of.ground(bx, bz, ceiling);
-		int top = (int) Math.round(own + source.rise + (line - own - source.rise) * pull);
-		int move = top - own;
+		int ground = of.ground(bx, bz, ceiling);
+		int top = (int) Math.round(ground + source.rise + (line - ground - source.rise) * pull);
+		int move = top - ground;
 		int crack = this.crack(x, z, spot, shore);
 		int bottom = to.bottom;
 		for (int y = top; y >= bottom; y--) {
 			BlockState state = y - move >= of.bottom ? of.get(bx, y - move, bz) : null;
 			if (state == null || state.is(Blocks.BEDROCK)) {
-				state = y < 0 && source.rock.is(Blocks.STONE) ? Blocks.DEEPSLATE.defaultBlockState() : source.rock;
+				state = y < this.up && source.rock.is(Blocks.STONE) ? Blocks.DEEPSLATE.defaultBlockState() : source.rock;
 			}
 			to.set(bx, y, bz, state);
 		}
-		BlockState above = of.get(bx, own + 1, bz);
+		BlockState above = of.get(bx, ground + 1, bz);
 		int full = source.ground.generator().getSeaLevel() + source.rise;
-		if (source.wet() && above != null && !above.getFluidState().isEmpty() || shore <= 6.0) {
+		if (source.wet() && above != null && !above.getFluidState().isEmpty() || shore <= 6.0 && (!own || pull > 0.0)) {
 			BlockState fluid = shore <= 6.0 ? Blocks.WATER.defaultBlockState() : source.fluid;
 			for (int y = top + 1; y < full; y++) {
 				to.set(bx, y, bz, fluid);
 			}
 		}
-		if (shore <= 14.0 && !source.roofed()) {
+		if (shore <= 14.0 && !source.roofed() && pull > 0.5) {
 			this.beach(to, bx, bz, x, z, top, shore);
 		}
 		this.tear(to, bx, bz, x, z, top, crack, spot);
+		this.bedrock(to, bx, bz, x, z);
+	}
+
+	/**
+	 * One of the Far Shore's worlds: its ground as everyone else's, and with it whatever stands on that (ribs, halls, spires, trees), but for
+	 * a strip along the seams, where it came off. Fathom's is a piece of its sea, weed and all.
+	 */
+	private void shore(Columns to, Columns of, PangaeaSource source, int bx, int bz, int x, int z, double line, double pull, Spot spot) {
+		int ground = Math.clamp(source.land.ground(of.x0 + bx, of.z0 + bz), of.bottom + 4, of.top - 1);
+		int top = Math.max(to.bottom + 8, (int) Math.round(ground + source.rise + (line - ground - source.rise) * pull)), move = top - ground;
+		for (int y = top; y >= to.bottom; y--) {
+			BlockState state = y - move >= of.bottom ? of.get(bx, y - move, bz) : null;
+			to.set(bx, y, bz, state == null || state.is(Blocks.BEDROCK) ? source.rock : state);
+		}
+		// (Fathom's sea keeps its own level, whatever its bed has done)
+		boolean sea = source.world == World.FATHOM;
+		int up = sea ? source.rise : move, most = source.land.over(ground);
+		for (int y = top + 1; y - up <= most && y <= to.top; y++) {
+			BlockState state = of.get(bx, y - up, bz);
+			if (state == null) {
+				break;
+			}
+			boolean water = sea && !state.getFluidState().isEmpty();
+			if (!state.isAir() && (water || pull <= (y < top + 3 ? 0.4 : 0.04))) {
+				to.set(bx, y, bz, water && y >= this.sea ? Blocks.AIR.defaultBlockState() : state);
+			} else if (sea && y < this.sea) {
+				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 6.0) {
+			for (int y = top + 1; y < this.sea; y++) {
+				to.set(bx, y, bz, Blocks.WATER.defaultBlockState());
+			}
+		}
+		if (spot.shore() <= 14.0 && pull > 0.5) {
+			this.beach(to, bx, bz, x, z, top, spot.shore());
+		}
+		this.tear(to, bx, bz, x, z, top, this.crack(x, z, spot, spot.shore()), spot);
 		this.bedrock(to, bx, bz, x, z);
 	}
 
@@ -301,7 +410,7 @@ final class PangaeaLand {
 					state = Blocks.STONE.defaultBlockState();
 				}
 			} else {
-				state = (y < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState();
+				state = (y < this.up ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState();
 			}
 			to.set(bx, y, bz, state);
 		}
@@ -329,7 +438,7 @@ final class PangaeaLand {
 		int top = (int) Math.round(line + (1.0 - pull) * relief);
 		for (int y = top; y >= to.bottom; y--) {
 			int deep = top - y;
-			to.set(bx, y, bz, deep == 0 && top >= this.sea ? this.aetherGrass : deep < 4 ? this.aetherDirt : y < -8 ? Blocks.DEEPSLATE.defaultBlockState() : this.holystone);
+			to.set(bx, y, bz, deep == 0 && top >= this.sea ? this.aetherGrass : deep < 4 ? this.aetherDirt : y < this.up - 8 ? Blocks.DEEPSLATE.defaultBlockState() : this.holystone);
 		}
 		if (spot.shore() <= 6.0) {
 			for (int y = top + 1; y < this.sea; y++) {
@@ -431,7 +540,7 @@ final class PangaeaLand {
 			int up = (first + s) << 2;
 			sections[s].fillBiomesFromNoise((qx, qy, qz) -> {
 				Spot spot = spots[((qz & 3) * 4 + 2) * 16 + (qx & 3) * 4 + 2];
-				if (spot.shore() <= -8.0) {
+				if (spot.shore() <= -8.0 && !PangaeaKept.own(spot)) {
 					return this.deep;
 				}
 				World world = this.world(spot);
@@ -440,7 +549,7 @@ final class PangaeaLand {
 					return this.fell;
 				}
 				ChunkAccess of = from.join();
-				int y = world == World.AETHER ? of.getMinY() + 64 >> 2 : qy - (this.sources.get(world).rise >> 2);
+				int y = world == World.AETHER ? of.getMinY() + 64 >> 2 : Math.clamp(qy - (this.sources.get(world).rise >> 2), of.getMinY() >> 2, of.getMaxY() >> 2);
 				return of.getNoiseBiome(qx, y, qz);
 			}, chunk.getPos().getMinBlockX() >> 2, up, chunk.getPos().getMinBlockZ() >> 2);
 		}
@@ -462,13 +571,16 @@ final class PangaeaLand {
 	/** A chunk's blocks by column, straight from its sections. */
 	private static final class Columns {
 		final int x0, z0, bottom, top;
+		private final int first;
 		private final LevelChunkSection[] sections;
 
-		Columns(ChunkAccess chunk) {
+		/** {@code heights}: how much of the chunk to work in, {min, max exclusive}. */
+		Columns(ChunkAccess chunk, int[] heights) {
 			this.x0 = chunk.getPos().getMinBlockX();
 			this.z0 = chunk.getPos().getMinBlockZ();
-			this.bottom = chunk.getMinY();
-			this.top = chunk.getMaxY();
+			this.bottom = heights[0];
+			this.top = heights[1] - 1;
+			this.first = chunk.getMinY();
 			this.sections = chunk.getSections();
 		}
 
@@ -477,21 +589,21 @@ final class PangaeaLand {
 			if (y < this.bottom || y > this.top) {
 				return null;
 			}
-			return this.sections[y - this.bottom >> 4].getBlockState(bx, y & 15, bz);
+			return this.sections[y - this.first >> 4].getBlockState(bx, y & 15, bz);
 		}
 
 		void set(int bx, int y, int bz, BlockState state) {
 			if (y >= this.bottom && y <= this.top) {
-				this.sections[y - this.bottom >> 4].setBlockState(bx, y & 15, bz, state, false);
+				this.sections[y - this.first >> 4].setBlockState(bx, y & 15, bz, state, false);
 			}
 		}
 
 		/** The highest ground at or under {@code from}; the world's bottom if there's none. */
 		int ground(int bx, int bz, int from) {
 			for (int y = Math.min(from, this.top); y > this.bottom; y--) {
-				LevelChunkSection section = this.sections[y - this.bottom >> 4];
+				LevelChunkSection section = this.sections[y - this.first >> 4];
 				if (section.hasOnlyAir()) {
-					y = (y - this.bottom >> 4 << 4) + this.bottom;
+					y = (y - this.first >> 4 << 4) + this.first;
 					continue;
 				}
 				if (!air(section.getBlockState(bx, y & 15, bz))) {

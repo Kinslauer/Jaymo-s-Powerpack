@@ -397,7 +397,7 @@ public final class FrontierWear {
 		if (f == null) {
 			return;
 		}
-		if (job.equals("armorer")) {
+		if (job.equals("armorer") || job.equals(StoreKind.ARMS.id)) {
 			if (f.type() == FactionType.VILLAGE) {
 				offer(offers, new ItemStack(FrontierArmour.SETTLER_HAT), SETTLER_PRICE[0]);
 				sell(offers, "settler", SETTLER_PRICE, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);

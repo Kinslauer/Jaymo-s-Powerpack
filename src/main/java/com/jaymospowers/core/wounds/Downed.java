@@ -1193,6 +1193,9 @@ public final class Downed {
 	 * (0.15.82) A player gets up battered ({@link Battered}).
 	 */
 	public static void getUp(ServerLevel level, LivingEntity entity) {
+		if (isDowned(entity)) {
+			com.jaymospowers.core.Lessons.did(entity, "down.rise");
+		}
 		getUp(level, entity, true, true);
 	}
 
