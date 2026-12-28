@@ -22,6 +22,11 @@ jobs:
       - run: python3 tools/pr_checks.py origin/${{ github.base_ref }}
       - run: python3 tools/check_data_refs.py
       - run: python3 tools/check_lang_keys.py
+      # Warnings only, never red: other unmerged branches that change the same files, and files master has changed since.
+      - name: Who else changes these files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/branches.py --pr ${{ github.event.pull_request.number }}
 
   # Each pack mod's declared needs (loader, Minecraft, other mods) met, as Fabric Loader checks them at start; only when
   # the pack's mod list or loader may have changed. build.gradle's checkPackMods says what it can't catch.

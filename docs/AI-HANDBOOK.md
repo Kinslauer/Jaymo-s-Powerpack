@@ -129,6 +129,15 @@ units and signs, checking poses before Java, controllers).
 - Never commit `Serverfiles/` or `playit-secret.txt` (they hold secrets). Never accept API keys pasted in chat; ask
   Andy to revoke any that get pasted.
 
+### Seeing everyone's branches
+
+`python3 tools/branches.py` lists every branch with work that isn't on master, the ones with no PR first; `--find <word>`
+searches their names, commits and files. Claude Code sessions see the list when they start, the vault's `Live/Open PRs.md`
+has it under "Work with no PR", and the PR checks warn (never fail) when another unmerged branch changes the same files or
+master has changed them since. A finished branch still looks "ahead" of master, because PRs are squash merged: the tool
+knows by the PR's last commit instead. Old leftovers are described in `tools/branches_parked.txt`; take a line out when you
+pick that branch up again. Open a draft PR with your first push, so your work is on the list with a number.
+
 ### Before you open a PR
 
 Every tool (Claude, Hermes, Codex, Cursor, anyone) goes through this list. PR #1096 skipped it and broke three dagger

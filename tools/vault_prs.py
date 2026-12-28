@@ -12,7 +12,7 @@ Andy opens the vault with tools/open-vault.bat.
 Run it from any worktree: it finds the main checkout through git. Live/ there is a junction to E:/Jaymo Vault Live
 (outside git, so agents in worktrees can write to it).
 Uses `gh api` over REST (GraphQL is blocked here). For each open PR: title, branch, last update, its checks, and the
-agent note in Live/Agents/ that claims it (by `pr:`).
+agent note in Live/Agents/ that claims it (by `pr:`). Under them, the branches with unmerged work and no PR (tools/branches.py).
 """
 import json
 import os
@@ -86,6 +86,16 @@ def render(prs, notes):
     return "\n".join(lines)
 
 
+def no_pr_lines():
+    """Branches with unmerged work and no PR (tools/branches.py): nobody sees that work anywhere else."""
+    import branches
+    try:
+        found = [b for b in branches.unmerged() if b["pr"] is None]
+    except Exception as e:  # the PRs above are still worth writing
+        return ["", "## Work with no PR", "", f"Couldn't look this time ({type(e).__name__})."]
+    return ["", "## Work with no PR", "", *([branches.line(b) for b in found] or ["None."])]
+
+
 def hook_wants_refresh():
     """In --hook mode, Claude Code passes the event as JSON on stdin. Refresh on session start, and after a file
     edit only when the file is in a vault (any worktree's docs/vault, or the main checkout's Live/)."""
@@ -124,7 +134,7 @@ def main():
         if fresh_enough(os.path.join(live, "Open PRs.md"), seconds):
             return
     prs = gh(f"repos/{REPO}/pulls?state=open&per_page=100")
-    text = render(prs, agent_notes(live))
+    text = "\n".join([render(prs, agent_notes(live)).rstrip("\n"), *no_pr_lines(), ""])
     if "--print" in sys.argv:
         sys.stdout.reconfigure(encoding="utf-8")
         print(text)
