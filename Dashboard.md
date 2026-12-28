@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 14:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4352 Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes (Kingdoms, 2026-12-28)
 - [ ] #4350 Worlds burst, gravity turns over, and somebody's behind it (Powers, Kingdoms, 2026-12-28)
 - [ ] #4349 Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (Powers, 2026-12-28)
 - [ ] #4348 boxing ends in an uppercut, the kick is back on F + right click, and an F + left click tap always counts (Powers, 2026-12-28)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4273 a Solmeri's fists change as the gold climbs (Powers, 2026-12-27)
 - [ ] #4272 a Solmeri comes up to throw a punch in flight (Powers, Kingdoms, 2026-12-27)
 - [ ] #4271 the warrior who tests you remembers you (Powers, 2026-12-27)
-- [ ] #4270 a page that says what you can do (Powers, 2026-12-27)
-- …and 1613 older ones.
+- …and 1614 older ones.
 
 ## Health
 
