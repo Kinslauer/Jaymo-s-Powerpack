@@ -56,7 +56,7 @@ public final class GroundSeats {
 		double best = FREE_NEAR * FREE_NEAR;
 		for (Cushion c : level.getEntitiesOfClass(Cushion.class, m.getBoundingBox().inflate(FREE_NEAR), c -> c.isAlive() && !c.isVehicle())) {
 			double d = c.distanceToSqr(m);
-			if (d < best) {
+			if (d < best && !OffRoofs.onRoof(level, c.blockPosition())) {
 				best = d;
 				seat = c;
 			}
@@ -65,7 +65,7 @@ public final class GroundSeats {
 			BlockPos feet = m.blockPosition();
 			Vec3 at = new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
 			AABB box = EntityTypes.CUSHION.getSpawnAABB(at);
-			if (!Cushion.canBePlacedAt(level, box)) {
+			if (OffRoofs.onRoof(level, feet) || !Cushion.canBePlacedAt(level, box)) {
 				return false;
 			}
 			seat = EntityTypes.CUSHION.create(level, EntitySpawnReason.TRIGGERED);

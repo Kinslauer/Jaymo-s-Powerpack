@@ -466,6 +466,9 @@ public final class HailsClient {
 		if (TalkThreadsClient.pending(who.getId()) && inReach(who)) {
 			all.add(MATTER);
 		}
+		if ("introduce".equals(Hails.talk(who))) {
+			all.remove(Integer.valueOf(Act.ASK_LIKES.ordinal()));
+		}
 		if (talks(who)) {
 			all.add(TALK);
 		}
@@ -520,16 +523,22 @@ public final class HailsClient {
 	 * them lately, then what you said to anyone lately.
 	 */
 	private static int fit(LivingEntity who, int spoke) {
-		if (spoke >= ANSWER || spoke == REPLY_LINE || spoke == PARDON) {
+		if (spoke >= ANSWER) {
 			return 100;
+		}
+		if (spoke == REPLY_LINE || spoke == PARDON) {
+			return 80;
+		}
+		if (spoke == Act.GREET.ordinal()) {
+			return 90;
 		}
 		if (spoke == MATTER) {
 			// (a conversation of theirs left unfinished)
 			return 60;
 		}
 		if (spoke == TALK) {
-			// (Crimson Desert's first prompt is Talk: the plain right click, near enough)
-			return 50;
+			// Offer an introduction or bow first when close enough. Further away, greet them.
+			return "talk".equals(Hails.talk(who)) ? 50 : 95;
 		}
 		Topic topic = spoke >= TOPIC && spoke < TREE ? Topic.values()[spoke - TOPIC] : spoke >= 0 && spoke < TOPIC ? Act.values()[spoke].topic : null;
 		int score = 0;

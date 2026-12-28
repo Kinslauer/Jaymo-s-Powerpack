@@ -378,7 +378,15 @@ public final class GravitasActs {
 		if (Carry.isCarrying(player)) {
 			return Carry.throwChosen(player);
 		}
-		LivingEntity target = aimed(player, 3.0);
+		// A locked grab is aimed at the body, even if the crosshair has slipped onto the floor.
+		LivingEntity target = com.jaymospowers.core.LockOn.focus(player);
+		if (target != null) {
+			if (!target.isPickable() || target.getBoundingBox().distanceToSqr(player.getEyePosition()) > 9.0 || !player.hasLineOfSight(target)) {
+				return false;
+			}
+		} else {
+			target = aimed(player, 3.0);
+		}
 		boolean blood = HeavyBlood.is(player);
 		if (target == null) {
 			// (Andy's picks, 2026-12-26) nobody there, and the ground is: a piece of that; only the golden arms can

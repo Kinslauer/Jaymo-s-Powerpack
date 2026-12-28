@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * heaves them a little way ahead and sneak + right-click lifts them into the arms, one click each (Andy, 2026-12-04).
  * A head or a limb in the hand (Andy's picks, 2026-12-18) is thrown with plain right-click instead, a tap a short toss and
  * a hold harder, and set down with Shift + right-click; someone in the arms is set down with a tap and thrown with a hold,
- * and Shift + right-click opens the body menu on them, as it does on someone dragged (a tap lets go of them, a hold heaves).
+ * and Shift + right-click opens the body menu on them, while Shift + right-click lifts someone dragged.
  */
 @Mixin(Minecraft.class)
 abstract class CarryUseMixin {
@@ -87,6 +87,14 @@ abstract class CarryUseMixin {
 		return com.jaymospowers.fishing.LiveFish.inReach(player) != null;
 	}
 
+	// A release separates two presses even inside the normal repeat interval.
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void jaymospowers$releasedUse(CallbackInfo ci) {
+		if (!((Minecraft) (Object) this).options.keyUse.isDown()) {
+			jaymospowers$lastUse = Integer.MIN_VALUE / 2;
+		}
+	}
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$letGo(CallbackInfo ci) {
 		if (this.player == null) {
@@ -150,9 +158,11 @@ abstract class CarryUseMixin {
 		}
 		boolean toss = this.player.isShiftKeyDown();
 		if (toss && carrying != null && (carrying.hold() == Carry.DRAG || Carry.holdsInArms(this.player))) {
-			// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks, dragging too): Shift +
-			// right-click opens the body menu on them (set down, throw, drag instead; lift, throw, let go), once a press
-			ClientPlayNetworking.send(new Carry.OpenMenu());
+			if (carrying.hold() == Carry.DRAG) {
+				ClientPlayNetworking.send(new Carry.Release(true));
+			} else {
+				ClientPlayNetworking.send(new Carry.OpenMenu());
+			}
 			jaymospowers$swallow = true;
 			this.rightClickDelay = RELEASE_DELAY;
 			ci.cancel();
@@ -179,7 +189,7 @@ abstract class CarryUseMixin {
 		if (carrying != null && carrying.hold() == Carry.DRAG) {
 			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight". The hold
 			// charges the heave (each repeat goes to the server) and it goes when let go (CarryClient); (Andy's picks,
-			// 2026-12-18) a tap lets go of them instead, and Shift + right-click is the menu (above). A left click lets go too
+			// 2026-12-18) a tap lets go of them instead, and Shift + right-click lifts them (above). A left click lets go too
 			ClientPlayNetworking.send(new Carry.Release(false));
 			com.jaymospowers.client.CarryClient.tossHeld = false;
 			jaymospowers$windingUp = true;

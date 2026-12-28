@@ -375,7 +375,7 @@ public final class Emigrants {
 		if (!Loaded.made(level, at)) {
 			return null;
 		}
-		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+		BlockPos ground = OffRoofs.street(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at));
 		Entity there = level.getEntity(road.who());
 		Villager v;
 		if (there instanceof Villager mob && !mob.isRemoved()) {
@@ -419,7 +419,7 @@ public final class Emigrants {
 		}
 		dropCart(level, v.getUUID(), false);
 		Vec3 back = Vec3.directionFromRotation(0.0F, v.getYRot()).scale(-3.0);
-		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(v.position().add(back)));
+		BlockPos spot = OffRoofs.street(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(v.position().add(back))));
 		Faction lends = Factions.around(level.getServer(), level, v.blockPosition(), PLACE_RANGE * 3);
 		AbstractHorse horse;
 		Wagon wagon = null;
@@ -799,8 +799,7 @@ public final class Emigrants {
 		Vec3 ahead = Roads.ahead(level, here, road.goal(), WAYPOINT);
 		Vec3 next = ahead != null ? ahead : here.add(goal.subtract(here).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, WAYPOINT / d)));
 		if (now - (long)last[2] > STUCK_TICKS) {
-			Vec3 hop = here.add(next.subtract(here).multiply(1.0, 0.0, 1.0).normalize().scale(HOP));
-			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(hop));
+			BlockPos ground = OffRoofs.ahead(level, here, next.subtract(here).multiply(1.0, 0.0, 1.0).normalize(), HOP, HOP + 24.0);
 			UUID[] cart = CARTS.get(v.getUUID());
 			AbstractHorse horse = cart != null && level.getEntity(cart[0]) instanceof AbstractHorse h && h.getLeashHolder() == v ? h : null;
 			if (horse != null) {

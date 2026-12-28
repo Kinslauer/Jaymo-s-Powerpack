@@ -216,6 +216,20 @@ public final class DialogueCinematic {
 	private static @Nullable CameraType viewBefore;
 	/** The villager's reply, waiting for the player's turn on camera to end; the client tick it may show. */
 	private static @Nullable Speaker pending;
+	private static @Nullable Runnable openTrade;
+
+	/** Keep the conversation on screen until the player has finished asking to trade. */
+	public static boolean askTrade(Runnable open) {
+		if (!running || hailCut) {
+			return false;
+		}
+		if (openTrade == null) {
+			openTrade = open;
+			cue(Minecraft.getInstance(), villager, Speaker.PLAYER);
+			mine(Component.translatable("talk.jaymoskingdoms.ask_trade"));
+		}
+		return true;
+	}
 	private static int ticks, holdUntil;
 	/** The menu has shut after a pick: the reply plays out (from {@code replyFrom}) with no screen up. */
 	private static boolean replying;
@@ -385,6 +399,7 @@ public final class DialogueCinematic {
 	}
 
 	private static void stop(Minecraft minecraft, boolean tell) {
+		openTrade = null;
 		Component linger = lastShown != null ? lastShown : theirLast;
 		if (running && tell && villager >= 0 && linger != null) {
 			// (Andy's pick b5) their last words stay over their head a few seconds, as the talk had them
@@ -702,6 +717,12 @@ public final class DialogueCinematic {
 		}
 		if (LINE.acked()) {
 			ackedAt = ticks;
+			if (lineMine && openTrade != null) {
+				Runnable open = openTrade;
+				openTrade = null;
+				open.run();
+				return true;
+			}
 			Part next = QUEUE.poll();
 			if (next != null) {
 				showPart(next);

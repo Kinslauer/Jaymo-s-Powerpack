@@ -23,7 +23,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import org.jspecify.annotations.Nullable;
 
@@ -73,8 +76,8 @@ public final class OffRoofs {
 	/** How often (ticks) the castles' posts are gathered again. */
 	static final int POSTS_EVERY = 600;
 
-	/** Per mob on a roof: when it was first seen idle there, when it set off down (0: not yet), and the spot it walks to. */
-	private record Up(long since, long setOff, @Nullable BlockPos to) {
+	/** Per mob on a roof: when and where it was first seen idle there, when it set off down (0: not yet), and the spot it walks to. */
+	private record Up(long since, long setOff, @Nullable BlockPos to, BlockPos first) {
 	}
 
 	private static final Map<UUID, Up> UP = new HashMap<>();
@@ -113,7 +116,19 @@ public final class OffRoofs {
 			return false;
 		}
 		BlockPos floor = solid(level, feet) ? feet : feet.below();
-		if (!solid(level, floor) || !level.canSeeSky(floor.above()) || Grounded.solidUnder(level, floor)) {
+		if (!solid(level, floor)) {
+			return false;
+		}
+		// Market awnings can have a post directly underfoot or another roof above them.
+		if (level.getBlockState(floor).is(net.minecraft.tags.BlockTags.WOOL) && !SkyFolk.at(level, floor)) {
+			for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				BlockPos beside = floor.relative(side);
+				if (Loaded.made(level, beside) && solid(level, beside) && !solid(level, beside.below()) && !solid(level, beside.below(2))) {
+					return true;
+				}
+			}
+		}
+		if (!level.canSeeSky(floor.above()) || Grounded.solidUnder(level, floor)) {
 			return false;
 		}
 		if (SkyFolk.at(level, floor)) {
@@ -151,6 +166,9 @@ public final class OffRoofs {
 			|| mob instanceof com.jaymoskingdoms.primal.LogSnake snake && snake.justOut()
 			|| mob instanceof net.minecraft.world.entity.animal.golem.SnowGolem || OutlawLords.is(mob) || OutlawLords.man(mob)) {
 			return true;
+		}
+		if (!Downed.isGuard(mob)) {
+			return false;
 		}
 		for (BlockPos post : posts(level.getServer())) {
 			if (post.distToCenterSqr(feet.getX() + 0.5, feet.getY() + 0.5, feet.getZ() + 0.5) <= POST_NEAR * POST_NEAR) {
@@ -209,6 +227,40 @@ public final class OffRoofs {
 		return null;
 	}
 
+	/**
+	 * {@code at}, or if that's a roof the nearest open street to it: for carts and travelers set down on the top of a column.
+	 * Straight down off the roof would be a room of the house, too small for a horse. {@code at} itself if there's none near.
+	 */
+	static BlockPos street(ServerLevel level, BlockPos at) {
+		if (!onRoof(level, at)) {
+			return at;
+		}
+		BlockPos open = ground(level, at, FAR, p -> level.canSeeSky(p) && !onRoof(level, p));
+		return open == null ? at : open;
+	}
+
+	/**
+	 * The top of the column {@code step} blocks from {@code here} along {@code way}, or past the house there if that's a roof:
+	 * for a cart helped over what stops it. Always further on, never past {@code most}, so it can't be set back where it stuck.
+	 */
+	static BlockPos ahead(ServerLevel level, Vec3 here, Vec3 way, double step, double most) {
+		BlockPos first = null;
+		for (double d = Math.min(step, most); ; d = Math.min(d + 2.0, most)) {
+			BlockPos column = BlockPos.containing(here.add(way.scale(d)));
+			if (first != null && !Loaded.made(level, column)) {
+				return first;
+			}
+			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+			if (!onRoof(level, at)) {
+				return at;
+			}
+			first = first == null ? at : first;
+			if (d >= most || d >= step + 24.0) {
+				return first;
+			}
+		}
+	}
+
 	// ---- a spawn -----------------------------------------------------------------------------------------------------
 
 	/**
@@ -220,12 +272,70 @@ public final class OffRoofs {
 			return;
 		}
 		BlockPos feet = mob.blockPosition();
-		if (!onRoof(level, feet) || keptUp(level, mob, feet)) {
+		if ((!crowded(level, mob, feet) && !(mob instanceof AbstractHorse horse && level.getNearestPlayer(horse, 5.0) == null && cooped(level, horse, feet)) && !onRoof(level, feet))
+			|| keptUp(level, mob, feet)) {
 			return;
 		}
-		BlockPos to = ground(level, feet, NEAR, p -> true);
+		relocate(level, mob, feet);
+	}
+
+	/**
+	 * Whether {@code mob} arrives in a town on top of a crowd: two people or more there already. One alone may be who it was
+	 * made from (a villager turning) or a partner in a scene, and a child stays by its parents.
+	 */
+	private static boolean crowded(ServerLevel level, Mob mob, BlockPos feet) {
+		return NpcPace.humanoid(mob) && !mob.isBaby() && Factions.at(level.getServer(), level, feet) != null
+			&& level.getEntities(mob, mob.getBoundingBox().inflate(0.8, 0, 0.8),
+			e -> e instanceof Mob && e.isAlive() && NpcPace.humanoid(e)).size() >= 2;
+	}
+
+	/**
+	 * Whether {@code horse} is under a town's roof too low for it and a rider, and nobody keeps it there: not a foal,
+	 * ridden or tied, and no hay or gate near by, as every stable and pen has.
+	 */
+	private static boolean cooped(ServerLevel level, AbstractHorse horse, BlockPos feet) {
+		if (horse.isBaby() || horse.isVehicle() || horse.isLeashed() || level.canSeeSky(feet)
+			|| Factions.at(level.getServer(), level, feet) == null
+			|| level.noCollision(horse, horse.getBoundingBox().expandTowards(0, 1.5, 0))) {
+			return false;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-5, -1, -5), feet.offset(5, 2, 5))) {
+			if (Loaded.made(level, p) && (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.HAY_BLOCK)
+				|| level.getBlockState(p).is(net.minecraft.tags.BlockTags.FENCE_GATES))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Check the whole body, including a rider's headroom, before moving anyone. */
+	private static boolean room(ServerLevel level, Mob mob, BlockPos at, double spacing) {
+		var box = mob.getBoundingBox().move(Vec3.atBottomCenterOf(at).subtract(mob.position()));
+		if (mob instanceof AbstractHorse) {
+			box = box.expandTowards(0, 1.5, 0);
+		}
+		return level.noCollision(mob, box) && level.getEntities(mob, box.inflate(spacing, 0, spacing),
+			e -> e instanceof Mob && e.isAlive()).isEmpty();
+	}
+
+	private static void relocate(ServerLevel level, Mob mob, BlockPos feet) {
+		// Vary the street for each arrival so a crowd does not reform at the nearest doorway.
+		Faction town = Factions.at(level.getServer(), level, feet);
+		BlockPos to = null;
+		if (town != null && (NpcPace.humanoid(mob) || mob instanceof AbstractHorse)) {
+			for (int i = 0; i < 32; i++) {
+				BlockPos at = Grounded.groundAt(level, feet.offset(level.getRandom().nextInt(49) - 24, 0, level.getRandom().nextInt(49) - 24));
+				if (at != null && Math.abs(at.getY() - feet.getY()) <= DROP && level.canSeeSky(at)
+					&& Factions.at(level.getServer(), level, at) == town
+					&& !onRoof(level, at) && room(level, mob, at, 2.0)) {
+					to = at;
+					break;
+				}
+			}
+		}
 		if (to == null) {
-			to = ground(level, feet, FAR, p -> true);
+			to = ground(level, feet, FAR, at -> (!(mob instanceof AbstractHorse) || level.canSeeSky(at))
+				&& !onRoof(level, at) && room(level, mob, at, 0));
 		}
 		if (to != null) {
 			mob.snapTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, mob.getYRot(), mob.getXRot());
@@ -280,7 +390,14 @@ public final class OffRoofs {
 				if (resting != null && now < resting) {
 					continue;
 				}
-				if (!walks(m) || !level.canSeeSky(m.blockPosition()) && !level.canSeeSky(m.blockPosition().above())) {
+				// An earlier arrival can be wedged under a market stall.
+				if (m instanceof AbstractHorse horse && !horse.isTamed() && cooped(level, horse, m.blockPosition()) && idle(m)) {
+					relocate(level, m, m.blockPosition());
+					RESTING.put(id, now + REST_TICKS);
+					continue;
+				}
+				if (!walks(m) || !level.canSeeSky(m.blockPosition()) && !level.canSeeSky(m.blockPosition().above())
+					&& !level.getBlockState(m.blockPosition().below()).is(net.minecraft.tags.BlockTags.WOOL)) {
 					continue;
 				}
 				BlockPos feet = m.blockPosition();
@@ -288,10 +405,17 @@ public final class OffRoofs {
 					continue;
 				}
 				Up was = UP.get(id);
-				Up up = was != null ? was : new Up(now, 0L, null);
+				Up up = was != null ? was : new Up(now, 0L, null, feet);
 				if (now - up.since() >= IDLE_TICKS) {
+					BlockPos first = up.first();
 					up = walkDown(level, m, up, now);
 					if (up == null) {
+						// (stuck up there in a town, and not going about something: set down in the street)
+						if ((NpcPace.humanoid(m) || m instanceof AbstractHorse) && feet.closerThan(first, 2.0)
+							&& Factions.at(server, level, feet) != null) {
+							m.getNavigation().stop();
+							relocate(level, m, feet);
+						}
 						RESTING.put(id, now + REST_TICKS);
 						continue;
 					}
@@ -348,7 +472,7 @@ public final class OffRoofs {
 		if (m.getNavigation().isDone()) {
 			m.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, WALK_SPEED);
 		}
-		return new Up(up.since(), up.setOff() != 0L ? up.setOff() : now, to);
+		return new Up(up.since(), up.setOff() != 0L ? up.setOff() : now, to, up.first());
 	}
 
 	/** A ground spot near {@code m} it can walk to ({@code was} first, if it still can), or null. */
@@ -359,7 +483,7 @@ public final class OffRoofs {
 			tried.add(was);
 		}
 		for (int i = tried.size(); i < PATH_TRIES; i++) {
-			BlockPos next = ground(level, feet, NEAR, p -> !tried.contains(p));
+			BlockPos next = ground(level, feet, NEAR, p -> !tried.contains(p) && !onRoof(level, p) && room(level, m, p, 0.5));
 			if (next == null) {
 				break;
 			}
