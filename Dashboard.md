@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-27 21:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-27 23:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4340 the Far Shore - six worlds round the red sun (Powers, Kingdoms, 2026-12-28)
 - [ ] #4339 the Far Shore - a tear in the dark, and the galaxy past it (Powers, 2026-12-28)
 - [ ] #4326 A lost Overworld leaves the joined land (Powers, Kingdoms, 2026-12-27)
 - [ ] #4325 Oskar's way back (Powers, 2026-12-27)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4261 the Seacarver, and the Solmeri throw charged punches too (Powers, 2026-12-26)
 - [ ] #4260 the Solmeri's charged punch (Powers, 2026-12-26)
 - [ ] #4257 the sides of the Wroth raid each other (Powers, 2026-12-26)
-- [ ] #4256 eight other ways to live in the Wroth (Powers, Kitchen, 2026-12-26)
-- …and 1672 older ones.
+- …and 1673 older ones.
 
 ## Health
 
