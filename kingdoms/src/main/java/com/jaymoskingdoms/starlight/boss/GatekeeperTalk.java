@@ -11,6 +11,13 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Talking with the Gatekeeper: the server opens his talk screen ({@link Open}); the client tells it each line read
  * ({@link Talk}, he gestures) and what was chosen at the end ({@link Answer}). No chat text: it's all on the screen.
+ *
+ * <p>Where his power came from (Andy, 2026-12-28: "the gatekeeper should have achieved his power from the patron dieties", "he fooled
+ * some by faking fealty, or killed the others to take it"): he swore himself to each of the seven patrons, and each gave him a portion
+ * of theirs. The others, who saw through him, he killed: nobody remembers them now, and the shrines with no mark were theirs. He
+ * says whose he is to anyone who asks, and the rest once he's faced with what he did. The lines are in
+ * {@code lang/parts/gatekeeper-patrons.json}, what the faithful have heard of him in {@code sky-talk.json} ({@code SkyTalk#patrons}),
+ * the whole of it in {@code docs/Incursions-Plan.md}.
  */
 public final class GatekeeperTalk {
 	private GatekeeperTalk() {

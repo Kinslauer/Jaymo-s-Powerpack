@@ -18,12 +18,18 @@ import net.minecraft.util.FormattedCharSequence;
  * or never mind; and once worlds have met, face him with it, and, beaten for it, say what's to be done with him. Each line he says makes him gesture; whatever is chosen reaches him when the screen closes.
  */
 final class GatekeeperScreen extends Screen {
-	private static final int W = 260, PAD = 8, BUTTON_W = 120;
+	private static final int W = 260, PAD = 8, BUTTON_W = 120, GAP = 3;
+	/** The most answers in one column. */
+	private static final int ROWS = 7;
+	/** What he fights with, by the patron he had it from: the Anvil-Father, the Huntsman, the Hearthkeeper, the Deep Mother, the Warden, the Sun, the Whisperer. */
+	private static final List<String> PORTIONS = List.of("weapons", "bow", "rising", "gates", "watch", "root", "fire");
 
 	private final GatekeeperTalk.Open open;
 	private final int entity;
 	private final boolean permitted;
 	private Component line;
+	/** Where the panel starts, so that the line and every answer under it fit on the screen. */
+	private int top;
 	private int choice = TheGatekeeper.NOTHING;
 
 	GatekeeperScreen(GatekeeperTalk.Open open) {
@@ -50,11 +56,19 @@ final class GatekeeperScreen extends Screen {
 		this.line = line;
 		ClientPlayNetworking.send(new GatekeeperTalk.Talk(this.entity));
 		this.clearWidgets();
-		int x = (this.width - BUTTON_W) / 2;
+		// (one column, as wide as its longest answer; the seven patrons' portions two to a row)
+		int columns = choices.size() > ROWS ? 2 : 1;
+		int widest = choices.stream().mapToInt(c -> this.font.width(say(c.key()))).max().orElse(0) + PAD * 2;
+		int w = Math.clamp(widest, BUTTON_W, (W - (columns - 1) * GAP) / columns);
+		int rows = (choices.size() + columns - 1) / columns;
+		int tall = PAD * 3 + Ui.LINE + this.lines().size() * Ui.LINE + rows * (Ui.BUTTON_H + GAP);
+		this.top = Math.max(PAD, Math.min(this.height / 3, this.height - PAD - tall));
+		int left = (this.width - columns * w - (columns - 1) * GAP) / 2;
 		int y = this.textBottom() + PAD;
-		for (Choice c : choices) {
-			this.addRenderableWidget(FlatButton.builder(say(c.key()), b -> c.then().run()).bounds(x, y, BUTTON_W, Ui.BUTTON_H).build());
-			y += Ui.BUTTON_H + 3;
+		for (int i = 0; i < choices.size(); i++) {
+			Choice c = choices.get(i);
+			this.addRenderableWidget(FlatButton.builder(say(c.key()), b -> c.then().run())
+				.bounds(left + i % columns * (w + GAP), y + i / columns * (Ui.BUTTON_H + GAP), w, Ui.BUTTON_H).build());
 		}
 	}
 
@@ -78,10 +92,34 @@ final class GatekeeperScreen extends Screen {
 			new Choice("nothing", () -> this.show(say("farewell"), List.of(new Choice("confirm", () -> this.close(TheGatekeeper.NOTHING)))))));
 		if (this.open.wrong() != 0) {
 			choices.addFirst(new Choice("accuse", () -> this.show(say("accused"), List.of(
-				new Choice("why", () -> this.show(say("why_answer"), List.of(new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)), new Choice("not_yet", this::intro)))),
+				new Choice("why", () -> this.taken("why_answer")),
 				new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)), new Choice("not_yet", this::intro)))));
 		}
+		// (he says whose he is to anybody; what it means only comes out once he's faced with what he did)
+		choices.add(choices.size() - 2, new Choice("serve", () -> this.show(say("serve_answer"), List.of(new Choice("back", this::intro)))));
 		this.show(say("intro"), choices);
+	}
+
+	/** Faced with it, he says {@code key}, and can be asked how he took what he has from the patrons ({@link GatekeeperTalk}). */
+	private void taken(String key) {
+		this.show(say(key), List.of(
+			new Choice("how", () -> this.taken("how_answer")),
+			new Choice("portions", () -> this.portions("portions_answer")),
+			new Choice("killed", () -> this.taken("killed_answer")),
+			new Choice("know", () -> this.taken("know_answer")),
+			new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)),
+			new Choice("not_yet", this::intro)));
+	}
+
+	/** What each of the seven he fooled gave him, and the Truth, which he couldn't fool. */
+	private void portions(String key) {
+		List<Choice> choices = new ArrayList<>();
+		for (String of : PORTIONS) {
+			choices.add(new Choice("portion." + of, () -> this.portions("portion." + of + ".answer")));
+		}
+		choices.add(new Choice("portion.truth", () -> this.portions("portion.truth.answer")));
+		choices.add(new Choice("back", () -> this.taken("how_answer")));
+		this.show(say(key), choices);
 	}
 
 	/** Beaten in earnest: he undoes it, or is finished by whoever beat him. */
@@ -111,21 +149,17 @@ final class GatekeeperScreen extends Screen {
 		super.removed();
 	}
 
-	private int top() {
-		return this.height / 3;
-	}
-
 	private List<FormattedCharSequence> lines() {
 		return this.font.split(this.line, W - PAD * 2);
 	}
 
 	private int textBottom() {
-		return this.top() + PAD * 2 + Ui.LINE + this.lines().size() * Ui.LINE;
+		return this.top + PAD * 2 + Ui.LINE + this.lines().size() * Ui.LINE;
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		int x = (this.width - W) / 2, y = this.top();
+		int x = (this.width - W) / 2, y = this.top;
 		List<FormattedCharSequence> lines = this.lines();
 		Ui.panel(graphics, x, y, W, PAD * 2 + Ui.LINE + lines.size() * Ui.LINE + 2, Ui.GOLD);
 		Ui.line(graphics, this.font, this.title, x + PAD, y + PAD - 2, W - PAD * 2, Ui.GOLD);

@@ -34,7 +34,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the {@link Orchestrator} took from beyond the worlds, and whoever kills him has after him (Andy: "You can gain the ... world
+ * What the {@link Orchestrator} took from the patrons, and whoever kills him has after him (Andy: "You can gain the ... world
  * breaking/creating power by killing him"). Two sides of one thing, both on the ] wheel's Heritage slice, kept through death:
  * <ul>
  * <li><b>World Breaking.</b> A falling world that's closing in is cracked half through: twice, and it's in pieces. With none, the

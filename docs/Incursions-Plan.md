@@ -100,10 +100,24 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Built: the light, the ring, both worlds in blocks, the shaking and the wall of air (`Impact`, client `WorldsBurst`).
    - Built: the line you fall up from (`Crossing`), 200 blocks over the sea when people first lift and 45 as the worlds touch.
    - Built: the Gatekeeper behind it (`Orchestrator`; Kingdoms `TheGatekeeper`, `GatekeeperGate`), and what he took (`WorldPower`).
-   - Lore (new), for Andy to approve: **The Gatekeeper.** Past the end of every world there were things that made worlds, and they were letting all of it go
-     out. He went to them and took what they made worlds with. A broken world can't be mended with it, only made again out of pieces, so he breaks others for the
-     pieces: he lines them up and lets them fall, and means to end with one whole world made of all of them. The gates he sits by are where he watches
-     from; the trial is how he looks for anyone who could stop him. God Emperor Doom is where the shape comes from (Andy's own reference): none of its names or looks.
+   - Lore (new): **The Gatekeeper.** The patrons were letting every world go out, and quarrelling over the candles. He took what they make worlds with.
+     A broken world can't be mended with it, only made again out of pieces, so he breaks others for the pieces: he lines them up and lets them
+     fall, and means to end with one whole world made of all of them. The gates he sits by are where he watches from; the trial is how he looks for
+     anyone who could stop him. God Emperor Doom is where the shape comes from (Andy's own reference): none of its names or looks.
+   - **How he took it** (Andy, 2026-12-28: "for the incursion lore, the gatekeeper should have achieved his power from the patron dieties", "he fooled some
+     by faking fealty, or killed the others to take it", "He took it from them"). The rest is Claude's placement, for Andy to change:
+     - *Fooled:* the seven. He swore himself to each as theirs alone, and each gave him a portion of what they had. That's why there are seven
+       left, and they still hear prayers. Each thinks only they were fooled, and none will say so to the other six.
+     - *Killed:* the rest. There were many more patrons once, and the ones who saw through him are dead. Nobody can call their names to mind.
+       A shrine with no mark on it was one of theirs.
+     - *Neither:* the Truth. Its cleric told him he didn't mean it, and there was nobody there to kill.
+     - The seven portions are what he fights with: the Anvil-Father's weapons, the Green Huntsman's bow, getting up again (the Hearthkeeper), being
+       at every gate and the blink (the Deep Mother), never sleeping (the Lantern Warden), the golden carrots (the Crowned Sun), the fire (the Ash
+       Whisperer).
+     - Heard: "Whom do you serve?" from anybody ("All seven of them"); the rest once he's faced with what he did (Kingdoms `GatekeeperScreen`,
+       `lang/parts/gatekeeper-patrons.json`). Under a falling world, townsfolk asked "What do the patrons say about it?" have a tale of a man in a hood who
+       swore himself to theirs, each faith its own (`SkyTalk#patrons`), and where he's been seen since. Oskar has a line of it on the joined land.
+     - The Cradle still lets the worlds go (`docs/Far-Shore-Plan.md`), and nobody there meant it. He only chooses what's underneath. No line says so yet.
    - Invented along the way, for Andy to change: his gate is 420 blocks from the joined land's middle; every player who's on has to agree to the old land
      coming back; killing him takes his wares out of the world for good; a lost world is made whole for the asking once he's beaten; World Breaking cracks a falling
      world half through once in twenty minutes; World Making also mends lost worlds and raises land.
