@@ -1,9 +1,9 @@
 ---
-status: building
+status: in-review
 task: 
 branch: claude/sky-ships-solid
 with: 
-pr: 
+pr: 4338
 mods: Powers, Kingdoms
 versions: 
 started: 2026-12-27
@@ -19,12 +19,12 @@ owns:
 
 ## Notes
 - Page 1 (sky ships): https://claude.ai/artifact/LFMZfWvvTWCdSSu4ctDq7A . Page 2 (space ships): https://claude.ai/artifact/6DpegApZXxNkrU69XFg5d1 . Both private to Andy.
-- Worktree `C:/Users/toopo/wt/sky-ships`, not committed: Andy hasn't said yet whether he wants a pull request.
+- Worktree `C:/Users/toopo/wt/sky-ships`, pull request 4338 open (Andy asked for it).
 - Village ships are flown from Integrated Villages' own templates (`VillageShips`); Kingdoms' gametests now load that mod.
 - Other people's craft in the sky are `PodEntity` with a `PodLook`; the two new models come from `tools/gen_ships.py`.
 
 ## Done
-Solid decks, talk by place, all sky ship picks, all space ship picks. Not played.
+Solid decks, talk by place, all sky ship picks, all space ship picks. Not played. Powers: all 478 tests pass. Kingdoms: every ship test passes; full runs lose one to four other tests at random (the sixty-person battle and the snow for children fail the same way on clean master 5c0cbaeece). A captured raiders' big ship may enter worlds (Andy); she already could.
 
 ## Andy's picks
 
