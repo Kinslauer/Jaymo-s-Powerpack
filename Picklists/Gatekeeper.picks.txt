@@ -1,0 +1,55 @@
+PICKS v1 gatekeeper
+Where did this mod start?: Gemini wrote all of it for me from nothing
+Who is he in our world?: He kept the gates of the Lost Ender Empire
+    Note: he is also a nightborn turned Endborn mca for if that matters for talk or other interactions 
+Does he keep the name?: The Gatekeeper
+    Note: he name changes to Gatekeeper Kingslayer after acquiring the Patron Portion
+What do players get from him?: He’s a new power you can play
+    Note: the power is gotten from beating him and utilizing the Patron Power
+The green armour: What he wears when you meet him
+    Note: use the gatekeeper's current black cloak color scheme and remove the mask, use the gatekeeper's head and incorporate gemini's cloak for both the king's cape with no hood, and the gatekeeper's black cloak and cowl
+The green armour, model: Send back to Gemini to match our rigs
+The white armour: His second stage
+    Note: same mask removal, and all other implementations
+The white armour, model: Send back to Gemini to match our rigs
+The blue and gold armour: His last stage, once he has the throne
+    Note: color scheme is red white and gold instead, same previous changes
+The blue and gold armour, model: Send back to Gemini to match our rigs
+The purple robes: Robes for a master Mage
+    Note: this is closer to the color i want for the original suit, but it can all go into the costume table when this patron power is achieved
+The purple robes, model: Send back to Gemini to match our rigs
+The dark tech armour: A new finish for the Rig
+    Note: keep the cowl and cape, but nothing else
+The dark tech armour, model: Send back to Gemini to match our rigs
+The Servo-Guard: Guards in his hall
+    Note: replace the helmets
+The Servo-Guard, model: Send back to Gemini to match our rigs
+The Gatekeeper Bots: False Gatekeepers in his fight
+    Note: replace the helmets 
+The Gatekeeper Bots, model: Send back to Gemini to match our rigs
+Waygate: The portal rings in the lost castles
+Grimoire: His own book, won from him
+Spell wheel: Add only the favourites to our Magic wheel
+    Note: add to our skill bar
+Combining spells: He uses the ones you tick
+The cape: The tailor sells longer capes to anyone
+Villagers kneel to the armour: Towns he has taken kneel to him
+The King’s Tribute: He takes tribute from the towns
+His steel, core and other materials: One new material, dropped by him and his machines
+Flying in the armour: Whoever wins his boots can fly
+His death messages: Keep them for his kills
+    Note: remix them
+The spoken intro: Leave it out
+Extirpate: Seen once, in his film
+Oblivion: A scare during his last stage
+
+SPELLS
+The Gatekeeper’s own move: Blast, Force Field, Gripping Bands, Repulsor Wave, Sonic Disruptor, Gauntlet Missiles, Earthbreaker, Disintegration Ray, Eldritch Storm, Hellfire, Mystic Volley, Life Siphon, Shackles, Levitation, Vortex, Kneel, Passage, Gatekeeper Storm, Temporal Stasis, Domination, Force Cage, Power Absorber, Decree, Unmake, Edict, Petrify, Godsun, Ascension, Four Images
+Mage spell: Astral Form, Mind Swap, Rewrite, Seven Rings
+Warlock spell: Hex, Psionic Lash
+The Rig: Ion Cannon, Shockweave, Repulsor Barrage, Pulse
+Pocket Arsenal: Exile
+Gravity: Meteor
+Leave it out: Magnetic Seize, Chain Lightning, Sigil Trap, Iron Will, Power Gauntlet, Time Platform, Unbowed, Star Beam, Genesis, Hammer Host, Worldbreak, Seeing Eye, Fire Torrent, Crimson Chains, Shield of Light, Great Gale, Blinding Mist, Sick Vapours, Heavy Bolts, Unibeam, Thruster Dash, Drone Swarm, Proton Cannon, Overclock, Energy Lattice, Nano Blades, Flares
+
+COMBINATIONS: Storm Lance, Judgement, Thunder Passage, Dread Arrival, Storm Field, Lightning Bands, Legion Volley, Wrath of the Realm, Sovereign Field, Reckoning, Conquest, Hellstorm, Magnetar, Siegebreaker, Annihilation, Shatterpoint, Soul Reaver, Stormchain, Iron Tempest, Starfall, Gravewell, Binding Sigil, Witchfire, Missile Storm, Ruin Beam, Tyrant's Grasp, Frozen Hour, Total Dominion, Phantom Strike, Unbreakable, The Legion, Orbital Judgement, Event Horizon, Thunderhead, Skyfall, Life Thief, Sonic Boom, Cursed Ground, War Machine, Shackled Storm, Iron Magnet, Hex Volley, Runic Prison, Blink Strike, Lightning Sigil, Reckoning Engine, Armageddon, Gatekeeper Wrath, Sovereign, Entropy, Gravity Well
