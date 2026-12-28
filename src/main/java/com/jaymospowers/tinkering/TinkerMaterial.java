@@ -32,7 +32,7 @@ public final class TinkerMaterial {
 	/** Metals and bones of our own: their data is Powers'. */
 	private static final java.util.Set<String> OURS = java.util.Set.of("silver_steel", "pale_alloy", "rust_iron", "ice_iron", "cinder_bronze",
 		"void_shard", "amber_bronze", "star_metal", "bog_iron", "glimmer", "null_iron", "ember_dragon_bone", "rime_dragon_bone",
-		"venom_dragon_bone", "storm_dragon_bone", "deep_tooth");
+		"venom_dragon_bone", "storm_dragon_bone", "deep_tooth", "duskiron", "tidesteel", "twinsilver", "stormglass", "marrowsteel", "gearbrass");
 
 	public static final TinkerMaterial WOOD = get("wood"), WOOD_CRIMSON = get("wood_crimson"), WOOD_WARPED = get("wood_warped");
 	public static final TinkerMaterial ROCK_STONE = get("rock_stone"), ROCK_GRANITE = get("rock_granite"), ROCK_DIORITE = get("rock_diorite"),
@@ -46,6 +46,9 @@ public final class TinkerMaterial {
 	/** The far worlds' first metals, one each (Moon, Rustfall, Glacia, Cinder, Maw, Verdant; {@code power/zfighter/farworld}). */
 	public static final TinkerMaterial PALE_ALLOY = get("pale_alloy"), RUST_IRON = get("rust_iron"), ICE_IRON = get("ice_iron"),
 		CINDER_BRONZE = get("cinder_bronze"), VOID_SHARD = get("void_shard"), AMBER_BRONZE = get("amber_bronze");
+	/** The Far Shore's six ({@code power/zfighter/farshore}): Halfday's, Fathom's, Twain's, Cullet's, Longbone's and the Works'. */
+	public static final TinkerMaterial DUSKIRON = get("duskiron"), TIDESTEEL = get("tidesteel"), TWINSILVER = get("twinsilver"),
+		STORMGLASS = get("stormglass"), MARROWSTEEL = get("marrowsteel"), GEARBRASS = get("gearbrass");
 	/** From fallen stars, the ogres' swamps and the great crater ({@link StarMetals}). */
 	public static final TinkerMaterial STAR_METAL = get("star_metal"), BOG_IRON = get("bog_iron"), GLIMMER = get("glimmer"),
 		NULL_IRON = get("null_iron");
