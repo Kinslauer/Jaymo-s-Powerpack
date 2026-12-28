@@ -117,6 +117,7 @@ public final class Upfall {
 		Swept.init();
 		Impact.init();
 		WorldPower.init();
+		PatronPortion.init();
 	}
 
 	static void forget() {

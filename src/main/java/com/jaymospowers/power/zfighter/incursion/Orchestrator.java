@@ -101,10 +101,10 @@ public final class Orchestrator {
 		FarShore.closes(server);
 	}
 
-	/** {@code by} killed him: what he had is theirs. */
+	/** {@code by} killed him: what he had comes out of him, and goes to them ({@link PatronPortion}). */
 	public static void slain(ServerPlayer by) {
 		by.level().getServer().overworld().setAttached(GONE, true);
-		WorldPower.give(by);
+		PatronPortion.rises(by);
 	}
 
 	/** Where his gate is, or will be, on the joined land; null while there's none to be had. */
