@@ -167,6 +167,30 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.rightLeg.xRot += (0.15F - sway) * in;
 	}
 
+	ModelPart rootPart() {
+		return this.root;
+	}
+
+	ModelPart bodyPart() {
+		return this.body;
+	}
+
+	ModelPart rightArmPart() {
+		return this.rightArm;
+	}
+
+	ModelPart leftArmPart() {
+		return this.leftArm;
+	}
+
+	ModelPart rightLegPart() {
+		return this.rightLeg;
+	}
+
+	ModelPart leftLegPart() {
+		return this.leftLeg;
+	}
+
 	@Override
 	public void translateToHand(GatekeeperState state, HumanoidArm arm, PoseStack poseStack) {
 		this.root().translateAndRotate(poseStack);

@@ -16,6 +16,8 @@ Picks: `docs/vault/Live/Picklists/Farwatch-rings pick-list.md` (2026-12-28, 71 o
 - **Worn**: the wreath's powers work whenever it's worn. It hangs over the chest and turns, and the amulet's eye button hides it.
 - **The suit**: called and sent back from the skill bar. It protects (8 armour and 4 toughness, 60% beside a power) and drains the charge,
   about eight minutes from full. It goes back when the charge runs out. **No headgear on any of them.**
+- **The suits changed the same day** ("what if the wreath imbued the actual armor sets the watchers wear?"): each is now a Fantasy Armor set in the
+  wreath's colour with its trim alight (`client/wreaths/WreathFantasyArmor`). What the next line describes is drawn only without that mod.
 - All nine suits and wreaths are drawn and animated already (`client/wreaths/WreathSuitMesh`): earth's slabs from the ground, water pouring out,
   fire burning outward, five strikes of lightning, blood's veins then plates then thorns, a wind, crystal, ash, a climbing line of light.
 - So step 6's harness is done and needs no model from Gemini. Left of step 6 is the Shoulder Beam. In section 6 the ring icons and the

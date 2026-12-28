@@ -25,6 +25,6 @@ abstract class RigHandAvatarRendererMixin {
 		boolean hasSleeve, CallbackInfo ci) {
 		RigSuit.renderHand(poseStack, collector, lightCoords, arm, ((AvatarRenderer<?>)(Object)this).getModel());
 		// and the arm of a sigil wreath's suit
-		com.jaymospowers.client.wreaths.WreathLayer.renderHand(poseStack, collector, arm, ((AvatarRenderer<?>)(Object)this).getModel());
+		com.jaymospowers.client.wreaths.WreathLayer.renderHand(poseStack, collector, lightCoords, arm, ((AvatarRenderer<?>)(Object)this).getModel());
 	}
 }

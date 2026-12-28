@@ -39,7 +39,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A worn sigil wreath, hanging over its wearer's chest and turning, and the suit it becomes ({@link WreathSuitMesh}, {@link WreathSuit}).
+ * A worn sigil wreath, hanging over its wearer's chest and turning, and the suit it becomes ({@link WreathSuit}): {@link WreathFantasyArmor}, or
+ * {@link WreathSuitMesh} without that mod.
  * Put on, the wreath draws itself, its border round and then its mark; called, it flares and the suit comes together over the body, on
  * the bones as they're posed; put away, the same runs backwards. All of it is lit by itself. The wreath goes with the amulet's eye button;
  * the suit doesn't, as others should see it.
@@ -80,6 +81,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(WreathLayer::tick);
 		WreathShapesClient.init();
+		WreathFantasyArmor.init();
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -162,13 +164,16 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 				float over = leg ? state.feetEquipment.isEmpty() ? leggings : OVER_ARMOUR : Math.max(chest, bone == WreathSuitMesh.BODY ? leggings : 0.0F);
 				poseStack.pushPose();
 				part(model, bone).translateAndRotate(poseStack);
-				bone(poseStack, collector, shown, bone, slim, over);
+				bone(poseStack, collector, shown, bone, slim, over, lightCoords);
 				poseStack.popPose();
 			}
 		}
 		if (shown.wreath != null) {
 			model.body.translateAndRotate(poseStack);
-			collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, chest));
+			// (out over a suit's breastplate, as that comes together)
+			float plate = shown.suit == null ? 0.0F : WreathFantasyArmor.front(shown.suit) + 0.5F - WreathSuitMesh.CHEST_Z;
+			float out = chest + Math.max(0.0F, plate) * share(shown.clock / (UP * 0.45F));
+			collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 		}
 		poseStack.popPose();
 	}
@@ -194,7 +199,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 	}
 
 	/** First person, after the game draws your arm: the suit's own over it. */
-	public static void renderHand(PoseStack poseStack, SubmitNodeCollector collector, ModelPart arm, PlayerModel model) {
+	public static void renderHand(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, ModelPart arm, PlayerModel model) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		WreathSuit.State suit = player == null ? null : player.getAttached(WreathSuit.STATE);
@@ -210,14 +215,14 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		Shown shown = new Shown(null, 0.0F, SigilWreath.values()[suit.wreath()], clock, (float) (time % 72000.0 / 20.0));
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		bone(poseStack, collector, shown, right ? WreathSuitMesh.RIGHT_ARM : WreathSuitMesh.LEFT_ARM, BodyFit.slimHand(player, arm, right), 0.0F);
+		bone(poseStack, collector, shown, right ? WreathSuitMesh.RIGHT_ARM : WreathSuitMesh.LEFT_ARM, BodyFit.slimHand(player, arm, right), 0.0F, lightCoords);
 		poseStack.popPose();
 	}
 
 	// ---- drawing ------------------------------------------------------------------------------------------------------
 
 	/** One bone's part of the suit, {@code over} pixels further out than on bare skin. */
-	private static void bone(PoseStack poseStack, SubmitNodeCollector collector, Shown shown, int bone, boolean slim, float over) {
+	private static void bone(PoseStack poseStack, SubmitNodeCollector collector, Shown shown, int bone, boolean slim, float over, int lightCoords) {
 		if (over > 0.0F) {
 			// (spread about the limb's own middle, so its pixels stay joined up)
 			float[] box = WreathSuitMesh.LIMBS[bone], pivot = WreathSuitMesh.PIVOTS[bone];
@@ -226,7 +231,9 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			poseStack.scale(spread(box[3], over), spread(box[4], over), spread(box[5], over));
 			poseStack.translate(-x, -y, 0.0F);
 		}
-		collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> suit(to, pose, shown, bone, slim));
+		if (!WreathFantasyArmor.renderBone(poseStack, collector, shown.suit, bone, slim, shown.clock, shown.time, lightCoords)) {
+			collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> suit(to, pose, shown, bone, slim));
+		}
 	}
 
 	private static float spread(float size, float over) {

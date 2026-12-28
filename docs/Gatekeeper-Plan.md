@@ -262,6 +262,26 @@ The first answer to each is the suggestion.
 
 ## 6. For Gemini: the models
 
+**Changed 2026-12-28.** Andy turned down hand-built plates ("blocky panel issue, use the original or existing applicable outfit like the fantasy
+armor sets, and rigs") and approved these instead. Don't wait for `.bbmodel` files, there won't be any for sets 1 to 4.
+
+| Set | What it is now | State |
+|---|---|---|
+| 1. First suit | `GatekeeperOutfits.Look.DARK` (Eclipse Soldier) | Built, nothing puts it on him yet |
+| 2. Second suit | `Look.WHITE` (Redeemer) | Built, he and his false selves wear it |
+| 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, nothing puts it on him yet |
+| 4. Master mage | `Look.MAGE_ROBES` (Wandering Wizard) | Built, nothing uses it yet |
+| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak | Picture approved, not built |
+| 6. Guard machine | Our `android_mech_warden`, perhaps with a smooth steel hood and one lit slit | Picture approved, not built |
+| 7. False Gatekeeper | Whatever he wears, with step 1's `SplitHood` | Built |
+
+- To change his look by stage (step 3), pick the `Look` in `TheGatekeeperRenderer.Clothes`; it's fixed at `WHITE` today.
+- His hood and cloak are his own textures and are white. The dark and red looks need both in their colours, and the king's cape without a hood isn't built.
+- The black wreath's suit on him: `WreathFantasyArmor` (Powers) has it for players only, as Grave Sentinel. `GatekeeperOutfits` can take it as another `Look`.
+- All of it needs Fantasy Armor loaded. Without it he keeps his old clothes.
+
+What was first asked for:
+
 Paste this as it is:
 
 ```
