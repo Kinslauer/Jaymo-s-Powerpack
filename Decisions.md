@@ -1589,3 +1589,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-28 (Andy, boxing, T3 Code): punches get longer wind-ups and recoveries so the swing is seen, the recovery cut by any other action; "double punch damage" to go with the slower pace; a fist block shows both hands crossed before the POV; the Within string screen shows the attack like the executions page. Branch `codex/within-boxing`.
 
 - 2026-12-28 (Andy, boxing, T3 Code): "the kick should no longer be the default boxing finisher, the kick stays on f+m2"; "make sure the f+m1 ability fires on a tap as well as a hold". Branch `claude/no-kick-finisher`.
+
+- 2026-12-28 (Andy, boxing, T3 Code): the F + right click kick works with a weapon in hand too ("yes"). It hurts as a bare foot does, no weapon damage or wear (Claude's choice, not asked). Branch `claude/no-kick-finisher`.
