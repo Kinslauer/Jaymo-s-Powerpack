@@ -15,6 +15,7 @@
 			"com.jaymoskingdoms.LooterCocoonTests",
 			"com.jaymoskingdoms.LogHaulTests",
 			"com.jaymoskingdoms.CrouchOverlayTests",
+			"com.jaymoskingdoms.starlight.boss.GatekeeperTests",
 			"com.jaymoskingdoms.BoatCompanionTests",
 			"com.jaymoskingdoms.HomeTrapTests",
 			"com.jaymoskingdoms.StreetLifeTests",

@@ -62,6 +62,8 @@ It follows `docs/Incursions-Plan.md`: this replaces "losing the Overworld is the
   to them.
 - **The Wroth next door** stop all at once to look at you, get ordinary talk slightly wrong, and turn on you after one and a half to four minutes
   near their hold. Their raids always take somebody home.
+- **The other way back** (Andy, 2026-12-28): the Gatekeeper, beaten in earnest, takes the land apart again and Oskar lives. Oskar says so himself if asked, and
+  where the gate is. `docs/Incursions-Plan.md`, 10.
 - **Oskar** wants a lord's word from every world in the land but the Wroth, and every player's who is on. A lord is moved by the truth, by duty or by
   hope, a different one each; five raiders put down on their wall is worth more than any of it. People with no world to go home to are taken
   in by the Farwatch.

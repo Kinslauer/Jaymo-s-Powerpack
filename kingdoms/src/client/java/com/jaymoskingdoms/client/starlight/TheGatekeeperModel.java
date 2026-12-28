@@ -16,7 +16,7 @@ import net.minecraft.world.entity.HumanoidArm;
  * {@code tools/port_starlight_models.py}. Calm, he sits or leans on his wall, and gestures as he talks; fighting, he
  * runs and plays the move the server runs, or his parry between moves. He holds his weapons in his hands.
  */
-final class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
+class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand;
 	private final KeyframeAnimation sit, stand, talk, run, block;
 	private final KeyframeAnimation[] moves = new KeyframeAnimation[16];

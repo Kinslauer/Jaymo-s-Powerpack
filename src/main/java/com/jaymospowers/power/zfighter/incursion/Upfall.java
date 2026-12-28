@@ -115,6 +115,8 @@ public final class Upfall {
 		Upheaval.init();
 		Globe.init();
 		Swept.init();
+		Impact.init();
+		WorldPower.init();
 	}
 
 	static void forget() {
@@ -124,6 +126,7 @@ public final class Upfall {
 		Upheaval.forget();
 		Globe.forget();
 		Swept.forget();
+		Impact.forget();
 	}
 
 	/** The pull on {@code level}, or null where there is none. */
@@ -168,6 +171,8 @@ public final class Upfall {
 
 	static void tick(MinecraftServer running) {
 		server = server.on();
+		Impact.tick(running);
+		Orchestrator.tick(running);
 		Adrift.tick(running);
 		Footing.tick(running);
 		Upheaval.tick(running);

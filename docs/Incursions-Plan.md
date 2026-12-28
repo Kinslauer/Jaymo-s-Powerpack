@@ -92,3 +92,18 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - The last day, and too few seats: *what will you do*, *who'd you give a seat*.
    - It isn't the first: only said once one of our worlds is gone.
    Still to come, and hanging on Andy's Pangaea picks: the joined land's own talk (`docs/Pangaea-Talk.md`).
+10. **The meeting of worlds, and who's behind it** (Andy, 2026-12-28, with clips of worlds colliding: "The impact should be more extravagant in game and out, and
+   after the impact both, (or up to three planets) expand then implode then reconvene into pangeaea like it does"; "gravity reversing to entrr the approaching
+   planet to beat it back once it is close enough"; the hooded one who trades after a challenge "should be the incursion orchestrator, meaning finding him after
+   an incursion and defeating his challenege could free the world, without the chrono farwatch sacrifice"; "You can gain the god emperor world
+   breaking/creating power by killing him").
+   - Built: the light, the ring, both worlds in blocks, the shaking and the wall of air (`Impact`, client `WorldsBurst`).
+   - Built: the line you fall up from (`Crossing`), 200 blocks over the sea when people first lift and 45 as the worlds touch.
+   - Built: the Gatekeeper behind it (`Orchestrator`; Kingdoms `TheGatekeeper`, `GatekeeperGate`), and what he took (`WorldPower`).
+   - Lore (new), for Andy to approve: **The Gatekeeper.** Past the end of every world there were things that made worlds, and they were letting all of it go
+     out. He went to them and took what they made worlds with. A broken world can't be mended with it, only made again out of pieces, so he breaks others for the
+     pieces: he lines them up and lets them fall, and means to end with one whole world made of all of them. The gates he sits by are where he watches
+     from; the trial is how he looks for anyone who could stop him. God Emperor Doom is where the shape comes from (Andy's own reference): none of its names or looks.
+   - Invented along the way, for Andy to change: his gate is 420 blocks from the joined land's middle; every player who's on has to agree to the old land
+     coming back; killing him takes his wares out of the world for good; a lost world is made whole for the asking once he's beaten; World Breaking cracks a falling
+     world half through once in twenty minutes; World Making also mends lost worlds and raises land.

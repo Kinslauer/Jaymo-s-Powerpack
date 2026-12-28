@@ -123,6 +123,18 @@ final class Lifts {
 		}
 	}
 
+	/** {@code player} has fallen up across the {@link Crossing line}: in the other world's air, with a pod to come for them on the ground there. */
+	static void across(ServerPlayer player) {
+		ServerLevel level = player.level();
+		int x = player.getBlockX(), z = player.getBlockZ();
+		Way way = new Way(level.dimension(), new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z));
+		if (Landing.drop(player)) {
+			player.setAttached(WAY, way);
+			player.resetFallDistance();
+			dark(player);
+		}
+	}
+
 	/** Takes {@code rider} back where they got in; false if they weren't taken up. */
 	static boolean back(ServerPlayer rider) {
 		Way way = rider.removeAttached(WAY);

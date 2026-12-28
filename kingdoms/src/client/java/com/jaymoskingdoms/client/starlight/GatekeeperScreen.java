@@ -4,6 +4,7 @@ import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.jaymoskingdoms.starlight.boss.GatekeeperTalk;
 import com.jaymoskingdoms.starlight.boss.TheGatekeeper;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,21 +15,23 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * The Gatekeeper's talk (our own screen after Eternal Starlight's dialogue, MIT, LeoMinecraftModding): his line, and the
  * answers to it. Challenge (he asks you're sure), trade (only once he's let you pass), send him off (he asks you're sure),
- * or never mind. Each line he says makes him gesture; whatever is chosen reaches him when the screen closes.
+ * or never mind; and once worlds have met, face him with it, and, beaten for it, say what's to be done with him. Each line he says makes him gesture; whatever is chosen reaches him when the screen closes.
  */
 final class GatekeeperScreen extends Screen {
 	private static final int W = 260, PAD = 8, BUTTON_W = 120;
 
+	private final GatekeeperTalk.Open open;
 	private final int entity;
 	private final boolean permitted;
 	private Component line;
 	private int choice = TheGatekeeper.NOTHING;
 
-	GatekeeperScreen(int entity, boolean permitted) {
+	GatekeeperScreen(GatekeeperTalk.Open open) {
 		super(Component.translatable("entity.jaymoskingdoms.the_gatekeeper"));
-		this.entity = entity;
-		this.permitted = permitted;
-		this.line = say("intro");
+		this.open = open;
+		this.entity = open.entity();
+		this.permitted = open.permitted();
+		this.line = say(open.beaten() ? "beaten" : "intro");
 	}
 
 	private static Component say(String key) {
@@ -56,7 +59,11 @@ final class GatekeeperScreen extends Screen {
 	}
 
 	private void intro() {
-		this.show(say("intro"), List.of(
+		if (this.open.beaten()) {
+			this.beaten();
+			return;
+		}
+		List<Choice> choices = new ArrayList<>(List.of(
 			new Choice("challenge", () -> this.show(say(this.permitted ? "rematch" : "challenge_confirm"),
 				List.of(new Choice("challenge", () -> this.close(TheGatekeeper.CHALLENGE)), new Choice("do_not", this::intro)))),
 			new Choice("trade", () -> {
@@ -69,6 +76,28 @@ final class GatekeeperScreen extends Screen {
 			new Choice("leave", () -> this.show(say("leave_confirm"),
 				List.of(new Choice("leave", () -> this.close(TheGatekeeper.LEAVE)), new Choice("do_not", this::intro)))),
 			new Choice("nothing", () -> this.show(say("farewell"), List.of(new Choice("confirm", () -> this.close(TheGatekeeper.NOTHING)))))));
+		if (this.open.wrong() != 0) {
+			choices.addFirst(new Choice("accuse", () -> this.show(say("accused"), List.of(
+				new Choice("why", () -> this.show(say("why_answer"), List.of(new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)), new Choice("not_yet", this::intro)))),
+				new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)), new Choice("not_yet", this::intro)))));
+		}
+		this.show(say("intro"), choices);
+	}
+
+	/** Beaten in earnest: he undoes it, or is finished by whoever beat him. */
+	private void beaten() {
+		boolean joined = this.open.wrong() == 2, lost = this.open.wrong() == 1;
+		List<Choice> choices = new ArrayList<>();
+		if (joined || lost) {
+			choices.add(new Choice(joined ? "free_joined" : "free_lost", () -> this.close(TheGatekeeper.FREE)));
+		} else {
+			choices.add(new Choice("spare", () -> this.close(TheGatekeeper.FREE)));
+		}
+		if (this.open.mine()) {
+			choices.add(new Choice("slay", () -> this.show(say("slay_confirm"), List.of(new Choice("slay", () -> this.close(TheGatekeeper.SLAY)), new Choice("do_not", this::intro)))));
+		}
+		choices.add(new Choice("not_yet", () -> this.close(TheGatekeeper.NOTHING)));
+		this.show(say(joined ? "beaten_joined" : lost ? "beaten_lost" : "beaten"), choices);
 	}
 
 	private void close(int choice) {

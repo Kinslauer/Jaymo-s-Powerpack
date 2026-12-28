@@ -100,6 +100,24 @@ public final class Upheaval {
 		UP.clear();
 	}
 
+	/** (For {@link WorldPower}) about {@code many} blocks of the ground by {@code near} torn out at once; null where none may be. */
+	static @Nullable Clump tear(ServerLevel level, BlockPos near, int many) {
+		BlockPos top = top(level, near);
+		List<BlockPos> taken = top == null || !allowed(level) || ZFighterKingdoms.protectedLand(level, top, 0.0) ? List.of() : ground(level, top.above(), many);
+		return taken.isEmpty() ? null : take(level, taken, top);
+	}
+
+	/** The top block of the ground's own at or a little under {@code from}; null where something else is on it. */
+	static @Nullable BlockPos top(ServerLevel level, BlockPos from) {
+		for (BlockPos at = from; at.getY() > from.getY() - 14; at = at.below()) {
+			BlockState state = level.getBlockState(at);
+			if (!state.canBeReplaced()) {
+				return earth(level, at, state) ? at : null;
+			}
+		}
+		return null;
+	}
+
 	/** Whether {@code level}'s land may be changed. */
 	static boolean allowed(ServerLevel level) {
 		return level.getGameRules().get(GameRules.MOB_GRIEFING);

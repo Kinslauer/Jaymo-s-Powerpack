@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.power.zfighter.HomeMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.incursion.Impact;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.mixin.PangaeaChunkMapAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntitiesAccessor;
 import com.jaymospowers.power.zfighter.mixin.PangaeaEntityManagerAccessor;
@@ -55,8 +57,8 @@ public final class PangaeaSwitch {
 	private static @Nullable PangaeaSwitch going;
 
 	/** From space: how far off home's face everyone hangs (blocks), how long at least before the land turns, and after it, so it's seen (ticks). */
-	private static final double OFF = 46.0;
-	private static final int FALLING = 200, SEEN = 140, MAP = 600;
+	private static final double OFF = 520.0;
+	private static final int FALLING = 280, SEEN = 200, MAP = 600;
 
 	private final boolean back;
 	/** Whether it's watched from deep space, as when it comes about in play, or only waited out over the trial land. */
@@ -161,6 +163,7 @@ public final class PangaeaSwitch {
 		if (this.turned++ == 1) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (out(player)) {
+					Impact.tell(player, this.meet(Impact.JOINS));
 					player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.AMBIENT, 1.4F, 0.4F);
 					film(player);
 				}
@@ -191,6 +194,7 @@ public final class PangaeaSwitch {
 				float[] look = this.look(at);
 				player.teleportTo(aside, at.x, at.y, at.z, Set.of(), look[0], look[1], true);
 				if (this.seen) {
+					Impact.tell(player, this.meet(Impact.BURSTS));
 					player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false, false));
 					film(player);
 				}
@@ -224,6 +228,16 @@ public final class PangaeaSwitch {
 		}
 		Vec3 way = SpaceFlight.centre(SpaceFlight.HOME).subtract(at);
 		return new float[] {(float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)))};
+	}
+
+	/** What everyone out there is told is happening: up to three worlds, never the Nether, which hangs on ours already. */
+	private Impact.Meet meet(int stage) {
+		int third = Incursion.NONE;
+		for (World world : this.worlds) {
+			Integer index = PangaeaSource.LOSABLE.get(world);
+			third = index != null && third == Incursion.NONE ? index : third;
+		}
+		return new Impact.Meet(stage, (this.worlds.contains(World.WROTH) && !this.worlds.contains(World.FELL) ? Incursion.Kind.WROTH : Incursion.Kind.LIVING).ordinal(), third, this.back);
 	}
 
 	private static void film(ServerPlayer player) {
@@ -294,6 +308,7 @@ public final class PangaeaSwitch {
 				continue;
 			}
 			player.removeAttached(STOOD);
+			Impact.tell(player, new Impact.Meet(Impact.DONE, 0, Incursion.NONE, false));
 			if (player.level().dimension() != Pangaea.TRIAL && player.level().dimension() != SpaceFlight.DEEP_SPACE) {
 				continue;
 			}

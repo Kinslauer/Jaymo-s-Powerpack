@@ -344,6 +344,44 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Asks Powers' {@code incursion.Orchestrator}; {@code none} without Powers. */
+	private static @Nullable Object orchestrator(String method, Class<?> type, Object with, @Nullable Object none) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return none;
+		}
+		try {
+			return Class.forName("com.jaymospowers.power.zfighter.incursion.Orchestrator").getMethod(method, type).invoke(null, with);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The Gatekeeper couldn't ask Powers ({}; older Powers?)", method, e);
+			return none;
+		}
+	}
+
+	/** What of the Gatekeeper's incursions stands: 0 there never was one, 1 a world lost, 2 the lands joined, 3 it's past. */
+	public static int incursionsWrong(net.minecraft.server.MinecraftServer server) {
+		return (int)orchestrator("known", net.minecraft.server.MinecraftServer.class, server, 0);
+	}
+
+	/** Whether the Gatekeeper's been killed for good. */
+	public static boolean orchestratorGone(net.minecraft.server.MinecraftServer server) {
+		return (boolean)orchestrator("gone", net.minecraft.server.MinecraftServer.class, server, false);
+	}
+
+	/** {@code by} killed him for good. */
+	public static void orchestratorSlain(net.minecraft.server.level.ServerPlayer by) {
+		orchestrator("slain", net.minecraft.server.level.ServerPlayer.class, by, null);
+	}
+
+	/** Whether it's undone; if not, whose yes it still waits for. */
+	public record Asked(boolean done, net.minecraft.network.chat.@Nullable Component waits) {
+	}
+
+	/** {@code player} has him undo it. */
+	public static Asked incursionsFree(net.minecraft.server.level.ServerPlayer player) {
+		Object waits = orchestrator("frees", net.minecraft.server.level.ServerPlayer.class, player, Boolean.FALSE);
+		return new Asked(waits == null, waits instanceof net.minecraft.network.chat.Component who ? who : null);
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
 	private static boolean lookedForNaniteSealed;
 

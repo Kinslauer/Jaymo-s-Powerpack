@@ -321,7 +321,7 @@ public final class HighSkyClient {
 					}
 				}
 				// home's air and city lights over its picture, till its real land comes (then they're drawn after it, below)
-				if (!HomeMapClient.ready()) {
+				if (!HomeMapClient.ready() && !WorldsBurst.apart()) {
 					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, null, camera, shells[HOME_SHELL], alpha, true, true);
 					cities(buffer, pose, seenTo(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera), SpaceFlight.HOME_RADIUS, shells[HOME_SHELL] - 0.6F, spin, alpha);
 				}
@@ -377,7 +377,7 @@ public final class HighSkyClient {
 				}
 				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
 				// once its real land has come it's drawn after the rest (below), its air and lights over it
-				if (!HomeMapClient.ready()) {
+				if (!HomeMapClient.ready() && !WorldsBurst.apart()) {
 					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, shells[HOME_SHELL], alpha, false, true);
 				}
 			});
@@ -393,7 +393,10 @@ public final class HighSkyClient {
 				}
 			}
 		}
-		if (deep && !over && HomeMapClient.ready()) {
+		if (deep && !over) {
+			WorldsBurst.joining(context, poseStack, camera, shells[HOME_SHELL], partial);
+		}
+		if (deep && !over && HomeMapClient.ready() && !WorldsBurst.apart()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.ID),
 				(pose, buffer) -> land(buffer, pose, camera, shells[HOME_SHELL], alpha));

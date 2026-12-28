@@ -1,5 +1,9 @@
 package com.jaymoskingdoms.starlight.boss;
 
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.network.chat.Component;
+import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PackAdvancements;
 import java.util.ArrayDeque;
@@ -72,19 +76,34 @@ import org.jspecify.annotations.Nullable;
  * fireballs, a blink to a foe far off or when stuck, stepping back, and eating a golden carrot when hurt (struck from
  * afar while he eats, he drops it). Between moves he parries everything. "Slain" in a fair fight he lets his foe pass,
  * drops his haul and goes back to his post whole; he only truly dies to what nothing can parry.
+ *
+ * <p>He's also who throws the worlds together (Andy: he "should be the incursion orchestrator"; Jaymo's Powers'
+ * {@code incursion.Orchestrator}). Once one has struck he can be faced with it, and then he fights in earnest ({@link #earnest}):
+ * more in him, and all his cloak's tendrils at work. Beaten so, he can be let live to undo it, or finished.
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
 		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15;
-	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101;
+	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
 	/** His answers in the talk screen. */
-	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3;
+	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3, ACCUSE = 4, FREE = 5, SLAY = 6;
+	/** What's in him, and in earnest. */
+	static final double HEALTH = 175.0, EARNEST_HEALTH = 400.0;
+	/** His cloak's lash: how long it takes to reach its foe (ticks), how far it goes (blocks), how near where it was thrown they must still be to be caught. */
+	public static final int LASH_TICKS = 7;
+	private static final double LASH_RANGE = 10.0, LASH_CATCHES = 1.8;
+	/** How often, what it does and how hard it drags: in the usual trial, and in earnest. */
+	private static final int LASH_EVERY = 130, EARNEST_LASH_EVERY = 60;
+	private static final float LASH_HURTS = 3.0F, EARNEST_LASH_HURTS = 9.0F;
+	private static final double LASH_DRAGS = 0.45, EARNEST_LASH_DRAGS = 1.0;
 	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
 	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
 		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
 	/** The advancement of passing his trial (or of having slain the dragon), which lets one trade with him. */
 	static final String PERMITTED = "starlight/challenge_gatekeeper";
 	private static final EntityDataAccessor<Integer> STAND = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> EARNEST = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> LASHED = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
 	/** Ticks with no foe before he gives up the fight and goes back to his post. */
 	static final int GIVE_UP = 200;
 	static final int RESTOCK = 12000;
@@ -93,6 +112,16 @@ public class TheGatekeeper extends StarlightBoss {
 		move = new AnimationState();
 	/** The move the client's {@link #move} plays. */
 	public int playing;
+	/** (Client) when his cloak last lashed out (his age then), and at what. */
+	public float lashAt = -1000.0F;
+	public Vec3 lashTo = Vec3.ZERO;
+	private int lash = LASH_EVERY;
+	/** How often his cloak has lashed out since he was loaded. */
+	int lashes;
+	private @Nullable Vec3 lashing;
+	/** Who beat him in earnest, and hasn't yet said what's to be done with him. */
+	private @Nullable UUID beatenBy;
+	private boolean slain;
 
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
@@ -115,7 +144,7 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 175.0).add(Attributes.ARMOR, 15.0).add(Attributes.ATTACK_DAMAGE, 1.0)
+		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ARMOR, 15.0).add(Attributes.ATTACK_DAMAGE, 1.0)
 			.add(Attributes.FOLLOW_RANGE, 200.0).add(Attributes.MOVEMENT_SPEED, 0.6).add(Attributes.ARMOR_TOUGHNESS, 5.0)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
 	}
@@ -139,6 +168,22 @@ public class TheGatekeeper extends StarlightBoss {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(STAND, -1);
+		builder.define(EARNEST, false);
+		builder.define(LASHED, -1);
+	}
+
+	/** Whether he's fighting for what he took, and not to see if somebody may pass. */
+	public boolean earnest() {
+		return this.entityData.get(EARNEST);
+	}
+
+	private void setEarnest(boolean earnest) {
+		this.entityData.set(EARNEST, earnest);
+		AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.setBaseValue(earnest ? EARNEST_HEALTH : HEALTH);
+		}
+		this.setHealth(this.getMaxHealth());
 	}
 
 	/** The wall he leans against (null: he sits). */
@@ -207,6 +252,12 @@ public class TheGatekeeper extends StarlightBoss {
 			this.talk.start(this.tickCount);
 		} else if (event == EVENT_BLOCK) {
 			this.block.start(this.tickCount);
+		} else if (event == EVENT_LASH) {
+			Entity at = this.level().getEntity(this.entityData.get(LASHED));
+			if (at != null) {
+				this.lashAt = this.tickCount;
+				this.lashTo = at.getBoundingBox().getCenter();
+			}
 		} else {
 			super.handleEntityEvent(event);
 		}
@@ -223,10 +274,15 @@ public class TheGatekeeper extends StarlightBoss {
 			if (!permitted(sp) && done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))) {
 				PackAdvancements.awardOwn(sp, PERMITTED, "done");
 			}
-			this.talking = sp;
-			ServerPlayNetworking.send(sp, new GatekeeperTalk.Open(this.getId(), permitted(sp) || done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))));
+			this.talks(sp);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	private void talks(ServerPlayer player) {
+		this.talking = player;
+		ServerPlayNetworking.send(player, new GatekeeperTalk.Open(this.getId(), permitted(player) || done(player, Identifier.withDefaultNamespace("end/kill_dragon")),
+			PowersCompat.incursionsWrong(player.level().getServer()), this.beatenBy != null, player.getUUID().equals(this.beatenBy)));
 	}
 
 	private static boolean done(ServerPlayer player, Identifier id) {
@@ -250,6 +306,17 @@ public class TheGatekeeper extends StarlightBoss {
 			return;
 		}
 		this.talking = null;
+		if (choice == ACCUSE && this.beatenBy == null && PowersCompat.incursionsWrong(player.level().getServer()) != 0) {
+			this.setEarnest(true);
+			this.lash = EARNEST_LASH_EVERY;
+			choice = CHALLENGE;
+		} else if (choice == FREE && this.beatenBy != null) {
+			this.frees(player);
+			return;
+		} else if (choice == SLAY && player.getUUID().equals(this.beatenBy) && this.level() instanceof ServerLevel level) {
+			this.finished(level, player);
+			return;
+		}
 		if (choice == CHALLENGE) {
 			this.foe = player.getUUID();
 			this.setTarget(player);
@@ -265,6 +332,70 @@ public class TheGatekeeper extends StarlightBoss {
 			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 25, this.getBbWidth(), 0.5, this.getBbWidth(), 0.05);
 			this.discard();
 		}
+	}
+
+	/** Beaten in earnest and let live: he undoes what he did, once everyone who has a say has said so. */
+	private void frees(ServerPlayer player) {
+		PowersCompat.Asked asked = PowersCompat.incursionsFree(player);
+		if (!asked.done()) {
+			if (asked.waits() != null) {
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gatekeeper.waits", asked.waits()));
+			}
+			return;
+		}
+		this.beatenBy = null;
+		if (this.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 60, 0.4, 0.8, 0.4, 0.2);
+			this.playSound(SoundEvents.BEACON_ACTIVATE, 2.0F, 0.6F);
+		}
+	}
+
+	/** Beaten in earnest and finished: he's dead, here and wherever else he waited, and what he took is {@code by}'s. */
+	private void finished(ServerLevel level, ServerPlayer by) {
+		this.slain = true;
+		this.fighters.add(by.getUUID());
+		PowersCompat.orchestratorSlain(by);
+		this.setHealth(0.0F);
+		super.die(level.damageSources().playerAttack(by));
+	}
+
+	@Override
+	protected void leaveSpawner(ServerLevel level) {
+		if (!this.slain) {
+			super.leaveSpawner(level);
+		}
+	}
+
+	/** His cloak's tendrils go out at his foe, and catch them if they haven't got clear by the time they're there. */
+	private void lashes(ServerLevel level) {
+		LivingEntity target = this.getTarget();
+		if (this.lashing != null && this.lash <= -LASH_TICKS) {
+			Vec3 thrown = this.lashing;
+			this.lashing = null;
+			this.lash = this.earnest() ? EARNEST_LASH_EVERY : LASH_EVERY;
+			if (target != null && target.getBoundingBox().getCenter().distanceTo(thrown) <= LASH_CATCHES
+				&& target.hurtServer(level, level.damageSources().mobAttack(this), this.earnest() ? EARNEST_LASH_HURTS : LASH_HURTS)) {
+				Vec3 to = this.position().subtract(target.position());
+				shove(target, new Vec3(to.x, 0.0, to.z).normalize().scale(this.earnest() ? EARNEST_LASH_DRAGS : LASH_DRAGS).add(0.0, 0.25, 0.0));
+				target.syncVelocity = true;
+				this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, 0.6F);
+			}
+			return;
+		}
+		if (--this.lash > 0 || this.lashing != null) {
+			return;
+		}
+		int move = this.behaviorState();
+		// (his cloak's whole on him while he leaps)
+		if (target == null || this.distanceTo(target) > LASH_RANGE || move == STEP_BACK || move == JUMP_START || move == JUMP_TRANSITION || !this.hasLineOfSight(target)) {
+			this.lash = 1;
+			return;
+		}
+		this.lashing = target.getBoundingBox().getCenter();
+		this.lashes++;
+		this.entityData.set(LASHED, target.getId());
+		level.broadcastEntityEvent(this, EVENT_LASH);
+		this.playSound(SoundEvents.FISHING_BOBBER_THROW, 1.2F, 0.5F);
 	}
 
 	/** His wares, paid in emeralds (Eternal Starlight's silver coins are left out of the pack). */
@@ -323,12 +454,23 @@ public class TheGatekeeper extends StarlightBoss {
 			this.fighters.add(player.getUUID());
 		}
 		this.haul(level);
+		boolean earnest = this.earnest();
+		ServerPlayer winner = earnest && this.foe != null && level.getPlayerByUUID(this.foe) instanceof ServerPlayer player ? player : null;
 		this.abort();
+		if (winner != null) {
+			// he stays down where he was beaten, and asks what's to be done with him
+			this.beatenBy = winner.getUUID();
+			this.talks(winner);
+		} else {
+			this.goHome();
+		}
 	}
 
 	/** The fight's over: whole again, calm, back at his post. */
 	void abort() {
-		this.setHealth(this.getMaxHealth());
+		this.setEarnest(false);
+		this.lash = LASH_EVERY;
+		this.lashing = null;
 		this.foe = null;
 		this.setTarget(null);
 		this.setActivated(false);
@@ -336,6 +478,9 @@ public class TheGatekeeper extends StarlightBoss {
 		this.healInterruptedCount = 0;
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
+	}
+
+	private void goHome() {
 		Vec3 home = this.home();
 		if (home.distanceTo(this.position()) > 15.0) {
 			this.teleportTo(home.x, home.y, home.z);
@@ -399,6 +544,10 @@ public class TheGatekeeper extends StarlightBoss {
 				this.noTarget = 0;
 			} else if (++this.noTarget > GIVE_UP || this.foe == null) {
 				this.abort();
+				this.goHome();
+			}
+			if (this.activated()) {
+				this.lashes(level);
 			}
 			if (this.tickCount % 10 == 0) {
 				this.recent.add(this.blockPosition());
@@ -406,6 +555,12 @@ public class TheGatekeeper extends StarlightBoss {
 					this.recent.removeFirst();
 				}
 			}
+		}
+		if (this.tickCount % 100 == 0 && !this.slain && this.isAlive() && PowersCompat.orchestratorGone(level.getServer())) {
+			// (he was killed somewhere else)
+			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 25, this.getBbWidth(), 0.5, this.getBbWidth(), 0.05);
+			this.discard();
+			return;
 		}
 		if (--this.restock <= 0) {
 			this.restock = RESTOCK;
@@ -441,6 +596,10 @@ public class TheGatekeeper extends StarlightBoss {
 		if (this.foe != null) {
 			output.putString("foe", this.foe.toString());
 		}
+		if (this.beatenBy != null) {
+			output.putString("beaten_by", this.beatenBy.toString());
+		}
+		output.putBoolean("earnest", this.earnest());
 	}
 
 	@Override
@@ -448,6 +607,9 @@ public class TheGatekeeper extends StarlightBoss {
 		super.readAdditionalSaveData(input);
 		String foe = input.getStringOr("foe", "");
 		this.foe = foe.isEmpty() ? null : UUID.fromString(foe);
+		String beaten = input.getStringOr("beaten_by", "");
+		this.beatenBy = beaten.isEmpty() ? null : UUID.fromString(beaten);
+		this.entityData.set(EARNEST, input.getBooleanOr("earnest", false));
 		if (this.foe == null) {
 			this.setActivated(false);
 		}
