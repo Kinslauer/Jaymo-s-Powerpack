@@ -60,6 +60,22 @@ public final class GrabPick {
 		}
 	}
 
+	/** How long a press made in the middle of a stroke waits for it to be over (ticks). */
+	static final int KEEP = 12;
+
+	/** A press waiting for its fighter's stroke: the walk keys, the ticks left, and whether the button is up again (a tap). */
+	private static final class Waiting {
+		final int direction;
+		int left = KEEP;
+		boolean up;
+
+		Waiting(int direction) {
+			this.direction = direction;
+		}
+	}
+
+	private static final java.util.Map<ServerPlayer, Waiting> WAITING = new java.util.HashMap<>();
+
 	private GrabPick() {
 	}
 
@@ -69,6 +85,8 @@ public final class GrabPick {
 		PayloadTypeRegistry.serverboundPlay().register(Key.TYPE, Key.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, context) -> key(context.player(), payload.what(), payload.direction()));
 		Seize.init();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> tickAll());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> WAITING.clear());
 	}
 
 	/** The grab {@code player}'s F + left click does. Either side. */
@@ -84,6 +102,12 @@ public final class GrabPick {
 	}
 
 	static void key(ServerPlayer player, int what, int direction) {
+		Waiting waiting = WAITING.get(player);
+		if (waiting != null && what == Key.UP) {
+			waiting.up = true;
+			return;
+		}
+		WAITING.remove(player);
 		if (what != Key.DOWN) {
 			Hold.release(player); // (a riposte's button; nothing without one)
 			Seize.keyUp(player, what == Key.UP);
@@ -98,13 +122,40 @@ public final class GrabPick {
 			return;
 		}
 		Swing.cancelRecovery(player);
-		if (Stagger.reeling(player) || Swing.busy(player)) {
+		if (Stagger.reeling(player)) {
+			return;
+		}
+		if (Swing.busy(player)) {
+			Swing.of(player).queued = false; // (the grab comes next, not another blow)
+			WAITING.put(player, new Waiting(direction));
 			return;
 		}
 		if (of(player) == CARRY) {
 			GravitasKit.grab(player);
 		} else {
 			Seize.keyDown(player);
+		}
+	}
+
+	/** The presses waiting: each goes as its fighter's stroke is over, a tap as a tap and a hold as a hold. */
+	static void tickAll() {
+		if (WAITING.isEmpty()) {
+			return;
+		}
+		for (ServerPlayer player : java.util.List.copyOf(WAITING.keySet())) {
+			Waiting waiting = WAITING.get(player);
+			if (player.isRemoved() || !player.isAlive() || Stagger.reeling(player) || --waiting.left < 0) {
+				WAITING.remove(player);
+				continue;
+			}
+			Swing.cancelRecovery(player);
+			if (!Swing.busy(player)) {
+				WAITING.remove(player);
+				key(player, Key.DOWN, waiting.direction);
+				if (waiting.up) {
+					key(player, Key.UP, Strings.NONE);
+				}
+			}
 		}
 	}
 }

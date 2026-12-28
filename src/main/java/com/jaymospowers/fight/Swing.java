@@ -80,6 +80,8 @@ public final class Swing {
 	int paced, punches;
 	/** Whether this is a player's bare-handed blow of the string at their own tempo, not a rush's ({@link Fists#weight}). */
 	boolean measured;
+	/** Whether this is the kick off the guard key, which knocks a held guard aside ({@link FrontKick}). */
+	boolean guardKick;
 	/** How many punches of a rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
 	int rush;
 	private int rushing;
@@ -344,6 +346,18 @@ public final class Swing {
 		return style.moves[pick < 0 ? (number == 4 ? style.moves.length - 1 : (number - 1) % style.moves.length) : pick];
 	}
 
+	/** {@code player} throws the front kick, on no string. False while another stroke is under way (a boxing return gives way). */
+	static boolean kick(ServerPlayer player) {
+		cancelRecovery(player);
+		if (busy(player)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		swing.begin(Style.FIST.moves[Fists.FRONT_KICK]);
+		swing.guardKick = true;
+		return true;
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
 		press(player, Strings.NONE);
@@ -504,7 +518,7 @@ public final class Swing {
 	}
 
 	private void begin(Move next, boolean sprint, boolean string) {
-		this.holding = this.waited = this.let = this.airborne = this.bound = false;
+		this.holding = this.waited = this.let = this.airborne = this.bound = this.guardKick = false;
 		this.steered = Strings.NONE;
 		this.ahead = this.charge = 0.0F;
 		this.caughtFrom = -1.0F;

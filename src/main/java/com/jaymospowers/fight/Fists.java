@@ -163,8 +163,8 @@ public final class Fists {
 	 * The punch at {@code number} in the string: the hands in turn whatever way it's steered, the lead one first. A bare
 	 * hand and the Arrow Slit: jab, cross, lead hook, and the uppercut to finish; steered to a side the straight ones are
 	 * hooks, and forward or back straight. The Long Guard and the Bastion throw straight ones all the way, the Bastion
-	 * southpaw, off its main hand. Branching kicks: the lead roundhouse, the rear one, the back kick, and the tornado kick to
-	 * finish; steered, a front kick ahead, a roundhouse from the side held, a side kick back; off the ground, the flying one.
+	 * southpaw, off its main hand. Branching kicks: the lead roundhouse, the rear one, the back kick, and the uppercut to
+	 * finish (no style ends in a kick unless its owner sets one at the Within rack; {@link FrontKick} is on its own key); steered, a front kick ahead, a roundhouse from the side held, a side kick back; off the ground, the flying one.
 	 * A power's own art comes before any of it ({@link FistArt}), then a Solmeri's strings ({@link KinStrings}).
 	 */
 	static Move choose(LivingEntity body, int number, int direction) {
@@ -194,7 +194,10 @@ public final class Fists {
 		boolean steered = FightModules.STEERING && direction != Strings.NONE;
 		if (style == Boxing.Style.BRANCHING) {
 			boolean left = (direction == Strings.A) == (body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
-			return Style.FIST.moves[number == Strings.FINISH ? TORNADO_KICK : !body.onGround() ? FLYING_SIDE_KICK
+			if (number == Strings.FINISH) {
+				return punch(UPPERCUT, true);
+			}
+			return Style.FIST.moves[!body.onGround() ? FLYING_SIDE_KICK
 				: !steered ? number == 1 ? ROUNDHOUSE : number == 2 ? REAR_ROUNDHOUSE : BACK_KICK
 				: direction == Strings.W ? FRONT_KICK : direction == Strings.S ? SIDE_KICK : left ? ROUNDHOUSE : REAR_ROUNDHOUSE];
 		}

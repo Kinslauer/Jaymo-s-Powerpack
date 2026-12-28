@@ -134,6 +134,32 @@ public final class FistTests {
 		helper.succeed();
 	}
 
+	/** F + right click: a front kick that knocks a held guard aside, once a cooldown, and never in the middle of a punch. */
+	@GameTest
+	public void theKickKnocksAGuardAside(GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer player = boxer(helper);
+		com.jaymospowers.stamina.Feathers.fill(player);
+		ServerPlayer foe = ready(helper, someone(helper), new Vec3(4.5, 1.0, 3.9), 180.0F, stack(Style.SWORD));
+		Swing.press(player);
+		check(helper, !FrontKick.press(player), "not in the middle of a punch");
+		Swing.cut(player);
+		Guard.hold(foe, true, GuardStance.MIDDLE);
+		run(helper, 20, player, foe);
+		check(helper, Guard.up(foe) != null, "a guard held");
+		check(helper, FrontKick.press(player), "the kick goes");
+		Swing swing = Swing.of(player);
+		check(helper, swing.move.index() == Fists.FRONT_KICK && swing.beat == 0, "a front kick, on no string: %s", swing.move.index());
+		for (int t = 0; t < 8 && Guard.up(foe) != null; t++) {
+			run(helper, 1, player, foe);
+		}
+		check(helper, Guard.up(foe) == null, "the guard is knocked aside");
+		run(helper, 6, player, foe);
+		check(helper, !FrontKick.press(player), "and not again at once");
+		done(helper, player, foe);
+		helper.succeed();
+	}
+
 	/** A blow of the string lands twice as hard as the same blow thrown outside it. */
 	@GameTest
 	public void theStringHitsTwiceAsHard(GameTestHelper helper) {

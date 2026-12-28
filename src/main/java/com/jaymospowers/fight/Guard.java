@@ -603,8 +603,8 @@ public final class Guard {
 		}
 		boolean heavy = Unparryable.heavy(swing);
 		boolean parry = parries(heavy);
-		if (!parry && HeldBlow.of(swing) != null) {
-			// (the Killing Cleave goes through a held guard, and breaks it as it lands)
+		if (!parry && (HeldBlow.of(swing) != null || swing.guardKick)) {
+			// (the Killing Cleave and the kick go through a held guard, and break it as they land)
 			this.asideUntil = this.owner.tickCount + ASIDE_TICKS;
 			lower();
 			return false;

@@ -33,12 +33,12 @@ public final class KinStringsTests {
 			KinStrings.testReach = KinStrings.FOREARM;
 			check(helper, KinStrings.choose(player, 1, Strings.NONE) == null && KinStrings.choose(player, 2, Strings.NONE) == null, "it opens as anyone's does");
 			check(helper, KinStrings.choose(player, 3, Strings.NONE) == kin(Fists.LEAD_ELBOW), "then the lead elbow");
-			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(Fists.KNEE), "and a knee");
+			check(helper, Fists.choose(player, 4, Strings.NONE) == Fists.punch(Fists.UPPERCUT, true), "and an uppercut, no knee");
 			check(helper, KinStrings.choose(player, 1, Strings.A) == kin(Fists.BACKFIST) && KinStrings.choose(player, 2, Strings.D) == kin(Fists.REAR_ELBOW),
 				"steered, a backfist or an elbow");
 			check(helper, KinStrings.rush(player, 4, Strings.S) == 0, "no rush yet");
 			KinStrings.testReach = KinStrings.ARM;
-			check(helper, KinStrings.choose(player, 4, Strings.NONE) == kin(Fists.AXE_KICK), "the whole arm gold, an axe kick");
+			check(helper, Fists.choose(player, 4, Strings.NONE) == Fists.punch(Fists.UPPERCUT, true), "the whole arm gold, still an uppercut");
 			check(helper, KinStrings.rush(player, 4, Strings.S) == KinStrings.RUSH && KinStrings.rush(player, 3, Strings.S) == 0, "or, stepping back, the rush");
 		} finally {
 			KinStrings.testReach = -1;
