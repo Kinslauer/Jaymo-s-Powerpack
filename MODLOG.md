@@ -20710,3 +20710,10 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - `farshore/ShoreCamp`, `ShoreBladder`, `town/ShoreTongue`, `ShoreChatter`, `ShoreFolk`, `ShoreFolkTalk`, `ShoreLand`, `ShoreWorld`, `ShoreWeather`, `life/ShoreLife`, client `sky/FarShoreSky`;
   `tools/gen_shore_camps.py`, `gen_shore_bladder.py`.
 - Built; not played. Not checked by any test: how the camps and the sky look, how the talk reads in the game's window, and Merrin following you.
+
+## 0.39.83 (2026-12-28): attack tells - the red star is back over big blows (#4341)
+
+- **Attack tells**: the combat rebuild had dropped the cue Kingdoms asks Powers for (`AttackTells.glint`), so trolls, brutes,
+  frost giants, the Wither and others had only their old dust. A heavy blow shows the red star over its drum again; a light
+  one is only heard, in the striker's own voice. The star stands where the blow began and doesn't follow a striker who moves.
+- Built; not played.
