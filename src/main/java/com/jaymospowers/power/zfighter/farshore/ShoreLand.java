@@ -244,7 +244,7 @@ public final class ShoreLand {
 		int z = (int) ((b < 0.5 ? -1 : 1) * (2600 + 9000 * Math.abs(b - 0.5) * 2.0));
 		return switch (world) {
 			// (across the strip, with night down one side of it or noon down the other)
-			case HALFDAY -> new int[] {(int) (a * 700.0 - 350.0), z};
+			case HALFDAY -> new int[] {(int) (a * 300.0 - 150.0), z};
 			// (one of its two lands, clear of the hole in the middle and of the edge)
 			case TWAIN -> new int[] {(int) (Math.cos(a * Math.PI * 2.0) * 640.0), (int) (Math.sin(a * Math.PI * 2.0) * 640.0) + (b < 0.5 ? 0 : ShoreWorld.OTHER)};
 			// (its spine down the middle)
