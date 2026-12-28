@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -329,7 +330,7 @@ public final class ShoreFolk {
 	// ---------------------------------------------------------------- the one who goes between
 
 	/** Who {@link Who#BETWEEN} is going about with, and till when (the server's ticks). */
-	private static @Nullable java.util.UUID with;
+	private static @Nullable UUID with;
 	private static int until;
 	/** How long she'll come along, how near she has to be to say what somebody said, and how far she'll follow. */
 	private static final int ALONG = 12000;
@@ -346,7 +347,7 @@ public final class ShoreFolk {
 		with = null;
 	}
 
-	static boolean along(java.util.UUID player) {
+	static boolean along(UUID player) {
 		return player.equals(with);
 	}
 
