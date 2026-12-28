@@ -146,7 +146,12 @@ jobs:
   # built from this checkout and only the mods they need, every test run, red if one fails. Only when Kingdoms changed.
   # Doesn't wait for the builds either.
   kingdoms-gametests:
-    name: Kingdoms game tests
+    name: Kingdoms game tests ${{ matrix.n }}
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        n: [1, 2, 3, 4, 5]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
