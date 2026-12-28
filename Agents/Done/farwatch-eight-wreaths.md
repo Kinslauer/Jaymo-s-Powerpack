@@ -15,4 +15,7 @@ owns:
 Each wreath is a `WreathKit`; `SigilWreaths.cast` runs them all. Outside `wreaths/` it touches `Bonds.clinging`, `ZFighterRiteSkyMixin` and `LightTintMixin`
 (The Long Dark), and Kingdoms' `ForbiddenArts`, `ItemBonds` and `RelicCurses`.
 
-578 game tests pass. Lore approved by Andy; merged 2026-12-28. Not seen in game.
+578 game tests pass. Not seen in game. Waiting on Andy: his word to merge, and the lore paragraph "The nine wreaths".
+
+## Notes
+- 2026-12-28 17:37 PR #4354 is merged into master; moved to Agents/Done.
