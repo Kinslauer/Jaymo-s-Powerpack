@@ -31912,3 +31912,10 @@ Built; not played.
 - Pets whose villager dies are taken in by another. One whose owner is only out of sight waits about a day first.
 - Controls and the play checks are in `docs/Naturalist-Animals.md`. Needs Naturalist; without it these stay off.
 - Built; not played. The 30 crab watch hasn't been lag tested.
+
+## 0.26.90 (2026-12-28): Azure Hope's powers and suit on the skill bar (#4353)
+
+- Jaymo's Powers' new sigil wreath, Azure Hope, puts Mend, Sanctuary, Ward, Cleanse and its suit on the skill bar, with anything in hand
+  (`move_wreath_*`, waits of 5, 10, 8, 6 and 3 seconds). A wreath needs no words and no free hand, so it works gagged or bound, but not while
+  downed (`SpellParts.engineBlocked`).
+- Not played.
