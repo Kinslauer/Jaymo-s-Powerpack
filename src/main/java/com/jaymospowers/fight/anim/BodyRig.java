@@ -101,6 +101,8 @@ public final class BodyRig {
 	public final float[] kicking = new float[2];
 	/** Drawn for your own eyes in first person (fists only; a weapon's pose is raised by the client). */
 	public boolean ownView;
+	/** How far into a first-person bare-fist guard this pose is (0 to 1): locks both crossed forearms to the view. */
+	public float ownGuard;
 	/** In first person: how far a turning stroke has your view round now (radians), and how far your own body is in a kick (0 to 1). */
 	public float viewTurn;
 	private float viewKick;
@@ -314,17 +316,21 @@ public final class BodyRig {
 	private void fist(int which, Part arm, int side, float yaw, float lift, float reach, float flare, float look, float pitch, boolean slim) {
 		reach = Mth.clamp(reach, FIST_NEAR, FIST_FAR);
 		float extended = Mth.clamp((reach - 6.5F) / 3.0F, 0, 1);
-		float aim = Mth.lerp(extended, 0.35F, 1.0F);
+		float guard = this.ownView ? this.ownGuard : 0.0F;
+		float aim = Mth.lerp(Math.max(extended, guard), 0.35F, 1.0F);
 		Vector3f along = this.along[which].set(0, 0, -1).rotateX((pitch * aim - lift) * Mth.DEG_TO_RAD).rotateY((-side * yaw + look * aim) * Mth.DEG_TO_RAD);
 		float shoulder = side * (slim ? 5.25F : 5.5F);
 		Vector3f from = this.scratch.set(this.torso.m00, this.torso.m01, this.torso.m02).mul(shoulder).add(this.shoulders);
 		if (this.ownView) {
 			extended *= 1.0F - this.viewKick;
 			from.add(0, -VIEW_UP + KICK_HANDS * this.viewKick, -VIEW_AHEAD - VIEW_PUNCH * extended);
-			Vector3f to = this.offset.set(0, 0, -AIM_DISTANCE).rotateX(pitch * Mth.DEG_TO_RAD).rotateY(look * Mth.DEG_TO_RAD)
-				.add(0, EYE_Y + AIM_DROP, EYE_Z).sub(from).normalize();
-			// (a hook or a rising fist keeps its arc and is only drawn toward the middle)
-			along.lerp(to, extended * (1.0F - 0.55F * flare) * (1.0F - 0.6F * Math.min(1.0F, Math.abs(lift) / 45.0F))).normalize();
+			float pull = extended * (1.0F - guard);
+			if (pull > 0.0F) {
+				Vector3f to = this.offset.set(0, 0, -AIM_DISTANCE).rotateX(pitch * Mth.DEG_TO_RAD).rotateY(look * Mth.DEG_TO_RAD)
+					.add(0, EYE_Y + AIM_DROP, EYE_Z).sub(from).normalize();
+				// (a hook or a rising fist keeps its arc and is only drawn toward the middle)
+				along.lerp(to, pull * (1.0F - 0.55F * flare) * (1.0F - 0.6F * Math.min(1.0F, Math.abs(lift) / 45.0F))).normalize();
+			}
 		}
 		this.fist[which].set(along).mul(reach).add(from);
 		float x = from.x, y = from.y, z = from.z;

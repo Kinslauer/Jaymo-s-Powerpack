@@ -21,13 +21,17 @@ import net.minecraft.world.item.ItemStack;
  * turns, the fist and forearm swept as a blade is. Fist weapons too, worn (their damage is on the player already) or over the
  * fist in the hand. Off with {@code fists} in {@code fight.properties}: a bare hand hits as the game has it.
  *
- * <p>Andy's pace (2026-12-18, doubled 2026-12-22): a punch every {@link #SLOWEST} ticks with no Finesse to {@link #QUICKEST}
+ * <p>Punch tempo: a punch every {@link #SLOWEST} ticks with no Finesse to {@link #QUICKEST}
  * at 100, slowed by armour past a full set of leather unless there's Might to carry it, and half as quick out of stamina.
  */
 public final class Fists {
-	/** Ticks a punch takes at Finesse 0 and at Finesse 100; never quicker than two (one to go out, one to land). */
-	static final float SLOWEST = 3.5F, QUICKEST = 1.5F;
+	/** Ticks a punch takes at Finesse 0 and at Finesse 100; special rushes still use their own minimum. */
+	static final float SLOWEST = 9.0F, QUICKEST = 6.0F;
 	static final int LEAST = 2;
+	/** How many times harder a blow of the string lands, for its slower tempo; a rush, a launch or a plunge keeps its own pace and force. */
+	static final float STRING_DAMAGE = 2.0F;
+	/** World ticks per clip tick when drawing a blow back. */
+	public static final int RETURN_STRETCH = 2;
 	/** The Finesse taken without Kingdoms. */
 	static final int NO_ATTRIBUTES = 25;
 	/** Armour and toughness worn free of slowing, how much slower each point past it makes a punch, and the points a point of Might carries. */
@@ -53,7 +57,7 @@ public final class Fists {
 	static final float KICK_DAMAGE = 1.35F, KICK_PAST = 0.38F, KNEE_PAST = 0.25F, KICK_PACE = 1.25F, MID_KICK_POSTURE = 2.0F, BOOTS_DAMAGE = 1.15F, BOOTS_PACE = 1.1F;
 	/** How much armour makes boots heavy, and how low over the ground a kick is swept (blocks). */
 	static final double HEAVY_BOOTS = 2.0, SKIM = 0.06;
-	/** A gassed boxer's blows: this share lost, and never more than this much damage. */
+	/** A gassed boxer's blows: this share lost, and never more than this much damage (before {@link #weight}). */
 	static final float GASSED_CUT = 0.45F, GASSED_CAP = 2.0F;
 	/** The Arrow Slit's tight guard costs this many times the stamina a block takes. */
 	static final float ARROW_SLIT_BLOCK = 1.5F;
@@ -132,8 +136,13 @@ public final class Fists {
 		return (kick(swing.move) && heavyBoots(swing.owner) ? BOOTS_DAMAGE : 1.0F) * (swing.gassed ? 1.0F - GASSED_CUT : 1.0F);
 	}
 
+	/** What {@code swing}'s tempo makes of its damage (not of its strength in a clash). */
+	static float weight(Swing swing) {
+		return swing.measured ? STRING_DAMAGE : 1.0F;
+	}
+
 	static float capped(Swing swing, float damage) {
-		return swing.gassed ? Math.min(GASSED_CAP, damage) : damage;
+		return swing.gassed ? Math.min(GASSED_CAP * weight(swing), damage) : damage;
 	}
 
 	/** The punch of that {@code shape} by the main hand or the off. */
@@ -163,15 +172,24 @@ public final class Fists {
 		if (picked != null) {
 			return picked;
 		}
+		return automatic(body, number, direction, FightModules.BOXING && body instanceof Player player ? Boxing.boxing(player) : null);
+	}
+
+	/** At the rack the fighter may have a weapon out or combat mode off. */
+	public static Move preview(Player player, int slot) {
+		return automatic(player, slot == Strings.FINISH ? Strings.FINISH : 1, slot == Strings.FINISH ? Strings.NONE : slot,
+			FightModules.BOXING ? Boxing.style(player) : null);
+	}
+
+	private static Move automatic(LivingEntity body, int number, int direction, Boxing.@org.jspecify.annotations.Nullable Style style) {
 		Move art = body instanceof net.minecraft.server.level.ServerPlayer player ? FistArt.pick(player, number, direction) : null;
 		if (art != null) {
 			return art;
 		}
-		Move kin = KinStrings.choose(body, number, direction);
+		Move kin = style == null ? KinStrings.choose(body, number, direction) : null;
 		if (kin != null) {
 			return kin;
 		}
-		Boxing.Style style = FightModules.BOXING && body instanceof Player player ? Boxing.boxing(player) : null;
 		boolean second = number % 2 == 0, main = style == Boxing.Style.BASTION ? !second : second;
 		boolean steered = FightModules.STEERING && direction != Strings.NONE;
 		if (style == Boxing.Style.BRANCHING) {
@@ -188,7 +206,11 @@ public final class Fists {
 	/** The blow {@code player} set for that place of their string at the Within rack, as long as it's still theirs to throw; else null. */
 	static @org.jspecify.annotations.Nullable Move picked(net.minecraft.server.level.ServerPlayer player, int number, int direction) {
 		int pick = Strings.row(player, Style.FIST, player.getMainHandItem()).get(Strings.place(number, direction));
-		return pick < 0 || !FistArt.offers(player).contains(pick) ? null : pick < PUNCHES ? punch(shape(pick), number % 2 == 0) : Style.FIST.moves[pick];
+		return pick < 0 || !FistArt.offers(player).contains(pick) ? null : selected(pick, number);
+	}
+
+	public static Move selected(int pick, int number) {
+		return pick < PUNCHES ? punch(shape(pick), number % 2 == 0) : Style.FIST.moves[pick];
 	}
 
 	/** The style {@code entity} fights in with what is in hand, or null; a player's empty hand is a fist. */
@@ -222,18 +244,22 @@ public final class Fists {
 		return owner instanceof Player player ? HandPlace.main(player) : owner.getMainHandItem();
 	}
 
-	/** {@link #cycle}, for what a punch's stamina is set against. */
+	/** Keep the stamina cost per blow independent of the longer animation. */
 	public static float pace(Player player) {
-		return cycle(player);
+		return cycle(player, 3.5F, 1.5F);
 	}
 
 	/** Ticks {@code body}'s punches take, start to the next, before they're rounded ({@link #ticks}). */
 	static float cycle(LivingEntity body) {
+		return cycle(body, SLOWEST, QUICKEST);
+	}
+
+	private static float cycle(LivingEntity body, float slowest, float quickest) {
 		if (!(body instanceof Player player)) {
-			return SLOWEST;
+			return slowest;
 		}
 		int finesse = KingdomsCompat.finesse(player);
-		float ticks = Mth.lerp(Mth.clamp((finesse < 0 ? NO_ATTRIBUTES : finesse) / 100.0F, 0.0F, 1.0F), SLOWEST, QUICKEST);
+		float ticks = Mth.lerp(Mth.clamp((finesse < 0 ? NO_ATTRIBUTES : finesse) / 100.0F, 0.0F, 1.0F), slowest, quickest);
 		if (player.isCreative()) {
 			return ticks;
 		}
@@ -242,7 +268,7 @@ public final class Fists {
 		return Feathers.view(player).exhausted() ? ticks * GASSED : ticks;
 	}
 
-	/** Whole ticks for the punch numbered {@code count}, so that many of them come to {@code cycle} each (3.5 is three, four, three, four). */
+	/** Whole ticks for the punch numbered {@code count}, so that many of them come to {@code cycle} each (7.5 alternates seven and eight). */
 	static int ticks(float cycle, int count) {
 		return Math.max(LEAST, Mth.floor(cycle * (count + 1)) - Mth.floor(cycle * count));
 	}

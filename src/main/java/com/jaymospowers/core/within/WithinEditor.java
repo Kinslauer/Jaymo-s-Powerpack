@@ -2,6 +2,7 @@ package com.jaymospowers.core.within;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.fight.FightModules;
+import com.jaymospowers.fight.Fists;
 import com.jaymospowers.fight.Strings;
 import com.jaymospowers.fight.Style;
 import java.util.ArrayList;
@@ -44,6 +45,19 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<
 		return new WithinEditor(style, List.copyOf(picks), shadow, List.copyOf(offers));
 	});
 
+	/** Only the server supplies the display weapon and the style's automatic blows. */
+	public record Page(WithinEditor row, ItemStack weapon, List<Integer> defaults) implements CustomPacketPayload {
+		public static final Type<Page> TYPE = new Type<>(JaymosPowers.id("within_string_page"));
+		private static final StreamCodec<RegistryFriendlyByteBuf, Page> CODEC = StreamCodec.composite(
+			WithinEditor.CODEC, Page::row, ItemStack.OPTIONAL_STREAM_CODEC, Page::weapon,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT.apply(net.minecraft.network.codec.ByteBufCodecs.list(Strings.PLACES)), Page::defaults, Page::new);
+
+		@Override
+		public Type<Page> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: open that style's string instead ({@link Style}'s place). */
 	public record Ask(int style) implements CustomPacketPayload {
 		public static final Type<Ask> TYPE = new Type<>(JaymosPowers.id("within_string_ask"));
@@ -63,7 +77,7 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<
 
 	static void init() {
 		WithinExecutions.init();
-		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Page.TYPE, Page.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TYPE, (packet, context) -> packet.apply(context.player()));
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
@@ -93,11 +107,17 @@ public record WithinEditor(int style, List<Integer> picks, boolean shadow, List<
 
 	static void open(ServerPlayer player, Style style) {
 		if (near(player)) {
-			List<Integer> picks = new ArrayList<>(Strings.row(player, style, WithinRack.shown(player, style.name())));
+			ItemStack weapon = style == Style.FIST ? ItemStack.EMPTY : WithinRack.shown(player, style.name());
+			List<Integer> picks = new ArrayList<>(Strings.row(player, style, weapon));
 			while (picks.size() < Strings.PLACES * 2) {
 				picks.add(Strings.NONE);
 			}
-			ServerPlayNetworking.send(player, new WithinEditor(style.ordinal(), picks, false, style == Style.FIST ? com.jaymospowers.fight.FistArt.offers(player) : List.of()));
+			WithinEditor row = new WithinEditor(style.ordinal(), picks, false, style == Style.FIST ? com.jaymospowers.fight.FistArt.offers(player) : List.of());
+			List<Integer> defaults = new ArrayList<>();
+			for (int slot = 0; slot < Strings.PLACES; slot++) {
+				defaults.add(style == Style.FIST ? Fists.preview(player, slot).index() : Strings.usual(style, slot));
+			}
+			ServerPlayNetworking.send(player, new Page(row, weapon, defaults));
 		}
 	}
 

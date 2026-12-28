@@ -235,6 +235,12 @@ public final class ExecutionsScreen extends Screen {
 		} finally {
 			FinisherPose.Demo.shown = null;
 		}
+		drawFigure(graphics, player, state, this.page.weapon(), x, y, FIGURE_W, h);
+	}
+
+	static void drawFigure(GuiGraphicsExtractor graphics, LocalPlayer player, EntityRenderState state, net.minecraft.world.item.ItemStack weapon,
+			int x, int y, int width, int h) {
+		var minecraft = net.minecraft.client.Minecraft.getInstance();
 		state.shadowPieces.clear();
 		state.outlineColor = 0;
 		if (state instanceof LivingEntityRenderState living) {
@@ -246,13 +252,14 @@ public final class ExecutionsScreen extends Screen {
 			living.scale = 1.0F;
 		}
 		if (state instanceof ArmedEntityRenderState armed) {
-			armed.rightHandItemStack = this.page.weapon();
-			this.minecraft.getItemModelResolver().updateForLiving(armed.rightHandItemState, this.page.weapon(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, player);
-			armed.leftHandItemStack = net.minecraft.world.item.ItemStack.EMPTY;
-			this.minecraft.getItemModelResolver().updateForLiving(armed.leftHandItemState, armed.leftHandItemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, player);
+			boolean right = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+			armed.rightHandItemStack = right ? weapon : net.minecraft.world.item.ItemStack.EMPTY;
+			minecraft.getItemModelResolver().updateForLiving(armed.rightHandItemState, armed.rightHandItemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, player);
+			armed.leftHandItemStack = right ? net.minecraft.world.item.ItemStack.EMPTY : weapon;
+			minecraft.getItemModelResolver().updateForLiving(armed.leftHandItemState, armed.leftHandItemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, player);
 		}
 		Quaternionf camera = new Quaternionf().rotateX(-8.0F * (float) (Math.PI / 180.0));
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
-		graphics.entity(state, FIGURE_SCALE, new Vector3f(0.0F, 1.0F, 0.0F), rotation, camera, x + 1, y + 1, x + FIGURE_W - 1, y + h - 1);
+		graphics.entity(state, Math.min(FIGURE_SCALE, width * 0.42F), new Vector3f(0.0F, 1.0F, 0.0F), rotation, camera, x + 1, y + 1, x + width - 1, y + h - 1);
 	}
 }

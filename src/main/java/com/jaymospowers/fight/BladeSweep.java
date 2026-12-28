@@ -426,7 +426,7 @@ final class BladeSweep {
 		ItemStack weapon = fist ? Fists.weapon(owner) : swing.striker();
 		DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
 		float damage = owner.getAttribute(Attributes.ATTACK_DAMAGE) == null ? 1.0F : (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus * Hold.force(swing) * Fists.force(swing) * Wield.force(swing);
+		damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, damage) * swing.move.damage() * swing.bonus * Hold.force(swing) * Fists.force(swing) * Fists.weight(swing) * Wield.force(swing);
 		damage = Fists.capped(swing, damage) + swing.extra;
 		if (owner instanceof net.minecraft.world.entity.Mob person && ArmedHumanoids.ordered(person)) {
 			damage = com.jaymospowers.compat.KingdomsCompat.personDamage(person, target, damage);
