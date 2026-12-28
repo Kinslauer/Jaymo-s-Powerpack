@@ -25,7 +25,7 @@ STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "
 # ("solmeri": a warrior from Solmere, in their uniform: CameDown, and Jaymo's Powers)
 BODIES = {"villager", "fighter", "solmeri"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"portal", "mine", "manor", "hut", "jungle_temple", "sand_temple", "wreck", "home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
+PLACES = {"portal", "mine", "manor", "hut", "jungle_temple", "sand_temple", "wreck", "home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "goblins", "near", "written", "monolith", "monolith_town", "deep_town", "burnt", "wall", "hay"}
 # (BurntCity) the spots of the city the Solmeri left that a place "at": "burnt" can name as its "mark"
 BURNT = {"street", "hooks", "long_table", "rack", "bracket", "horse", "camp", "box", "tower"}
 # (DobsWall) and of the wall a place "at": "wall" can
@@ -76,7 +76,7 @@ STEP_FIELDS = {
 # (step kinds whose work is done by other code, which doesn't read the step's hour)
 UNGATED = {"slay", "wait", "await", "defend", "pack", "build", "blast", "stash", "lamps", "rescue", "capture", "use", "lesson"}
 # ("opens": gates of a written start's build that open once the step is done)
-COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens",
+COMMON = {"do", "goal", "journal", "then", "give", "mark", "pay", "hidden", "within", "late", "until", "clock", "when", "candle", "opens", "effects",
           "scene", "scene_talk", "scene_near", "scene_done"}
 # (Hails.java) what a "hail" move answers: a kind of hail, or one act
 HAIL_KEYS = {"friendly", "funny", "mean", "calm", "greet", "wave", "compliment", "thank", "encourage", "joke", "tease", "antagonize", "mock",
@@ -134,7 +134,11 @@ REQUIRED = {
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
 CRIMES = {"theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery"}
-ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma", "kills"}
+ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma", "kills", "story", "effects"}
+# (TaleWorld.java) what a step or an ending does to the places it's about, and the place each needs; (PlayerStory.Kind) the chapters an ending can write
+EFFECTS = {"goblins_burned": "goblins", "goblins_left": "goblins", "towns_friends": "other_town", "towns_rivals": "other_town"}
+CHAPTERS = {"truth_told", "truth_kept"}
+NEAR = {"goblins", "other_town"}
 KARMA_FIELDS = {"light", "malice", "blood"}
 REWARD_FIELDS = {"coins", "items", "relic", "book", "hearts", "reputation"}
 RETURNS = {"thanks", "warning", "recruit", "revenge"}
@@ -230,6 +234,10 @@ def check_condition(c, where, cond, tale):
             c.err(where, f"'{body}': no cutscene of this tale comes out as '{body[4:]}' (they give {sorted(given)})")
         return
     if body in ("night", "day", "evening", "human", "cursed", "companion", "moon:full", "moon:new", "moon:blood", "crouched") or COMPARE.match(body):
+        return
+    if body.startswith("near:"):
+        if body[5:] not in NEAR:
+            c.err(where, f"'{body}': near:<one of {sorted(NEAR)}>")
         return
     if body.startswith("has:"):
         if not ITEM.match(body[4:]):
@@ -477,6 +485,19 @@ def check_lie(c, where, lie, tale):
         c.err(where, "needs 'town' (what's said when it comes out)")
     else:
         check_text(c, where + ".town", lie["town"], tale)
+
+
+def check_effects(c, where, effects, tale):
+    """What it does to the places it's about (TaleWorld): each needs the tale to have that kind of place."""
+    if not isinstance(effects, list) or not effects:
+        c.err(where, f"effects is a list of {sorted(EFFECTS)}")
+        return
+    kinds = {p.get("at") for p in tale.get("places", {}).values()}
+    for what in effects:
+        if what not in EFFECTS:
+            c.err(where, f"'{what}' is not one of {sorted(EFFECTS)}")
+        elif EFFECTS[what] not in kinds:
+            c.err(where, f"'{what}' needs a place that is \"at\": \"{EFFECTS[what]}\"")
 
 
 def check_later(c, where, later, tale):
@@ -786,6 +807,8 @@ def check_tale(path):
             continue
         if "when" in step and do in UNGATED:
             c.err(where, f"a '{do}' step doesn't wait for its hour: put the 'when' on a 'go' before it")
+        if "effects" in step:
+            check_effects(c, where + ".effects", step["effects"], tale)
         unknown = set(step) - COMMON - STEP_FIELDS[do]
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)} for '{do}'")
@@ -1261,6 +1284,10 @@ def check_tale(path):
                 for role in (w if isinstance(w, list) else [w]):
                     if role not in tale.get("cast", {}) or "character" not in tale["cast"][role]:
                         c.err(where + ".kills", f"'{role}' is not one of the recurring cast in this tale")
+        if "effects" in ending:
+            check_effects(c, where + ".effects", ending["effects"], tale)
+        if "story" in ending and ending["story"] not in CHAPTERS:
+            c.err(where + ".story", f"story is one of {sorted(CHAPTERS)}")
         if "karma" in ending:
             # (what the ending weighs on the hidden meter, Tales#end through Karma)
             karma = ending["karma"]
