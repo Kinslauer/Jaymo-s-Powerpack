@@ -237,6 +237,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CastPose.register();
 		GunAimPose.register();
 		TalkPose.register();
+		com.jaymoskingdoms.client.scenes.ScenePose.register();
 		TalkMarks.register();
 		// a horde's dead: how they move (HordeKinds)
 		HordePoses.register();

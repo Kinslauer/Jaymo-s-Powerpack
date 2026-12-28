@@ -72,6 +72,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.WatchPose.extract(entity, state, partialTicks);
 		// down on one knee after Grimsby's glaive (Staggered)
 		com.jaymoskingdoms.client.spirits.KneePose.extract(entity, state, partialTicks);
+		// one acting in a cutscene: kneeling, falling, striking (SceneActs)
+		com.jaymoskingdoms.client.scenes.ScenePose.extract(entity, state, partialTicks);
 		VerdantLook.extract(entity, state);
 		com.jaymoskingdoms.client.EmberLook.extract(entity, state);
 		com.jaymoskingdoms.client.WrothLook.extract(entity, state);
@@ -153,6 +155,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.PastimePose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.sailing.DeckPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.spirits.KneePose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.scenes.ScenePose.rotate(state, poseStack, entityScale);
 		// a dog's trick: rolled over, on its side, a backflip, sat up begging (DogTricks)
 		com.jaymoskingdoms.client.dog.DogTricksClient.rotate(state, poseStack, entityScale);
 	}
@@ -175,6 +178,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.dog.DogTricksClient.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CastPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.GunAimPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.scenes.ScenePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.TalkPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HangPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HordePoses.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

@@ -25,6 +25,7 @@
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
+			"com.jaymoskingdoms.CutsceneTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.DeedWordsTests",
 			"com.jaymoskingdoms.StorefrontTests",

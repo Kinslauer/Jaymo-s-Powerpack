@@ -31,6 +31,10 @@ import org.jspecify.annotations.Nullable;
  * hold the right mouse button until the line is said ({@link #RITE_HOLD}); the first line not yet said is the one held.</li>
  * <li><b>The last line</b> of a scene shows what you were given over it, then the scene lets go.</li>
  * </ul>
+ * <p>
+ * While a piece is acted out ({@link StageClient}) the lines come and go by themselves and there's nothing to press but Esc
+ * or Backspace, which ends the piece where it would have ended.
+ * <p>
  * Esc leaves the scene (it can be met again). The microphone button (on a question or a rite) switches {@link VoiceEars} on
  * or off for good.
  */
@@ -44,6 +48,8 @@ public final class StorySceneScreen extends Screen {
 	/** The box: margin, width, padding, gap above the lower bar (GUI pixels); reply buttons' width. */
 	static final int MARGIN = 10, BOX_W = 220, PAD = 6, GAP = 8, REPLY_W = 170;
 	static final int YOUR_NAME = 0xFFB0C8FF;
+	/** Your answer stays up this long as a piece begins under it (ticks). */
+	static final int MINE_TICKS = 30;
 	/** What counts as a spoken yes and no. */
 	static final List<String> YES_WORDS = List.of("yes", "yes I will", "I will", "I do", "I accept"), NO_WORDS = List.of("no", "no I won't", "I won't", "never", "not tonight");
 
@@ -77,10 +83,13 @@ public final class StorySceneScreen extends Screen {
 
 	/** The server's next beat: shown now, or after your reply has had its moment. */
 	void beat(Shot next) {
-		if (this.mine != null && !this.mineAcked) {
+		if (next.kind() != Shot.STAGE && this.mine != null && !this.mineAcked) {
 			this.queued = next;
 		} else {
-			this.mine = null;
+			if (next.kind() != Shot.STAGE) {
+				// (a piece begins under your own answer: it goes when somebody else speaks, or after a moment)
+				this.mine = null;
+			}
 			show(next);
 		}
 	}
@@ -88,7 +97,9 @@ public final class StorySceneScreen extends Screen {
 	private void show(Shot next) {
 		this.beat = next;
 		this.queued = null;
-		this.letters = 0.0F;
+		if (next.kind() != Shot.STAGE) {
+			this.letters = 0.0F;
+		}
 		this.lineAge = 0;
 		this.sent = false;
 		this.answersUp = false;
@@ -278,6 +289,9 @@ public final class StorySceneScreen extends Screen {
 		this.lineAge++;
 		this.letters += CHARS_PER_TICK;
 		Shot b = this.beat;
+		if (b != null && b.kind() == Shot.STAGE && this.mine != null && (this.lineAge > MINE_TICKS || StageClient.line() != null)) {
+			this.mine = null;
+		}
 		if (b == null || this.mine != null) {
 			return;
 		}
@@ -320,6 +334,9 @@ public final class StorySceneScreen extends Screen {
 
 	/** A click or Space on a line: all of it at once, or (a plain line, or your reply) on to the next. */
 	private void goOn() {
+		if (this.beat != null && this.beat.kind() == Shot.STAGE) {
+			return;
+		}
 		if (this.mine != null) {
 			if (this.letters < this.mine.getString().length()) {
 				this.letters = this.mine.getString().length();
@@ -351,6 +368,13 @@ public final class StorySceneScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
+		if (StageClient.on() && (key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_BACKSPACE)) {
+			// (an acted scene is hurried on, never left halfway)
+			if (StageClient.playing()) {
+				StageClient.skip();
+			}
+			return true;
+		}
 		if (key == InputConstants.KEY_SPACE || key == InputConstants.KEY_RETURN) {
 			goOn();
 			return true;
@@ -418,6 +442,11 @@ public final class StorySceneScreen extends Screen {
 			if (this.mine != null) {
 				boolean out = this.letters >= this.mine.getString().length();
 				box(g, Component.translatable("story.jaymoskingdoms.scene.you"), YOUR_NAME, this.mine, (int)this.letters, bar, out && !this.mineAcked);
+			} else if (b.kind() == Shot.STAGE) {
+				com.jaymoskingdoms.Staging.Line line = StageClient.line();
+				if (line != null) {
+					box(g, line.speaker(), 0xFF000000 | line.color(), line.text(), Math.round((StageClient.into(line) + a) * CHARS_PER_TICK), bar, false);
+				}
 			} else if (!b.line().getString().isEmpty()) {
 				boolean waits = (b.kind() == Shot.LINE || b.kind() == Shot.LAST) && lineOut() && !this.sent;
 				box(g, b.speaker(), 0xFF000000 | b.color(), b.line(), (int)this.letters, bar, waits);
@@ -428,14 +457,15 @@ public final class StorySceneScreen extends Screen {
 			if (this.mine == null && b.kind() == Shot.RITE) {
 				rite(g, b);
 			}
-			if (b.kind() == Shot.LAST && !b.gifts().isEmpty()) {
+			if (!b.gifts().isEmpty()) {
 				gifts(g, b, bar);
 			}
 			if (b.kind() == Shot.ASK || b.kind() == Shot.RITE) {
 				micNote(g, bar);
 			}
 			warn(g, b, mouseX, mouseY);
-			Component hint = Component.translatable("story.jaymoskingdoms.scene.leave");
+			Component hint = !StageClient.on() ? Component.translatable("story.jaymoskingdoms.scene.leave")
+				: StageClient.playing() ? Component.translatable("story.jaymoskingdoms.scene.skip") : Component.empty();
 			g.text(this.font, hint, this.width - this.font.width(hint) - 8, this.height - bar / 2 - 4, 0xFF777777);
 		}
 		super.extractRenderState(g, mouseX, mouseY, a);
