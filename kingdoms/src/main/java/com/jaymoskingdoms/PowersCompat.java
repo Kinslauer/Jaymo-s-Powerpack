@@ -392,12 +392,12 @@ public final class PowersCompat {
 	}
 
 	private static java.lang.invoke.@Nullable MethodHandle wreathDrained;
-	private static boolean lookedForDrain;
+	private static boolean lookedForWreathDrain;
 
 	/** Takes {@code amount} (of a wreath's 1000) out of every sigil wreath {@code player} wears, seen going to {@code to}; how much there was to take (0 without Powers). */
 	public static int drainWreaths(net.minecraft.server.level.ServerPlayer player, int amount, net.minecraft.world.phys.Vec3 to) {
-		if (!lookedForDrain) {
-			lookedForDrain = true;
+		if (!lookedForWreathDrain) {
+			lookedForWreathDrain = true;
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
 					wreathDrained = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.wreaths.SigilWreaths"), "drained",
