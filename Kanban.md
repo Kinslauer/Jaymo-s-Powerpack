@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 16:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 17:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,7 +22,6 @@ kanban-plugin: board
 
 - [ ] [[Agents/chrono-tunnel-windows|chrono-tunnel-windows]] · 💻 Odysseus · in-review
 - [ ] [[Agents/combat-rebuild-cleave-air|combat-rebuild-cleave-air]] · 💻 Odysseus · #4125 · in-review
-- [ ] [[Agents/farwatch-eight-wreaths|farwatch-eight-wreaths]] · 💻 Odysseus · #4354 · in-review
 - [ ] [[Agents/gemini-ck-4|gemini-ck-4]] · 💻 Odysseus · #4164 · in-review
 - [ ] [[Agents/gemini-ck-5|gemini-ck-5]] · 💻 Odysseus · #4166 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
