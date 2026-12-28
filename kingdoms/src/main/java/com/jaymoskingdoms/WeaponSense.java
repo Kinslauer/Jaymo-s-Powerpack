@@ -149,7 +149,7 @@ public final class WeaponSense {
 	private static final class State {
 		/** Holding its blade because a foe rushed it (worked out from its hands each look). */
 		boolean rushed;
-		long swapUntil, nextBand, nextPotion, flipAt;
+		long swapUntil, keepBladeUntil, nextBand, nextPotion, flipAt;
 		boolean side, out;
 		Arm arm = Arm.MELEE;
 		/** The lean side this spot offers (0 none), looked at every step. */
@@ -302,7 +302,7 @@ public final class WeaponSense {
 	private static void release(ServerLevel level, Mob mob, @Nullable State s, boolean over) {
 		// (a close fight with no foe targeted, a spar's: the blade CloseBows drew stays out till it's over, then CloseBows puts
 		// the bow back)
-		boolean close = CloseBows.engaged(mob);
+		boolean close = CloseBows.engaged(mob) || s != null && level.getGameTime() < s.keepBladeUntil;
 		if (s != null) {
 			if (s.out || s.corner != 0) {
 				Lean.lean(mob, 0);
@@ -497,7 +497,10 @@ public final class WeaponSense {
 			// (a gunner steps back first, and keeps his shot for people, monsters and big beasts: s.handToHand)
 			boolean onTop = gunner ? s.handToHand
 				: (d < near || blade == MAIN && d <= CLEAR && !steppedClear(mob, foe, d)) && !RangedTactics.above(mob, foe);
-			s.rushed = onTop && blade != NONE;
+			if (!gunner && onTop && blade != NONE) {
+				s.keepBladeUntil = now + 40;
+			}
+			s.rushed = blade != NONE && (onTop || !gunner && blade == MAIN && now < s.keepBladeUntil);
 			want = s.rushed ? blade : ranged;
 		} else if (ranged != NONE) {
 			want = ranged;

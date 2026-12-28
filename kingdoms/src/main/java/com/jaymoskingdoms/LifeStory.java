@@ -1223,6 +1223,18 @@ public final class LifeStory {
 		}
 	}
 
+	private static boolean solmereReady(ServerPlayer player, HeritageVariants.@Nullable Variant variant) {
+		if (variant == HeritageVariants.Variant.STAYEDBLOOD) {
+			return true;
+		}
+		String problem = PowersCompat.solmereProblem(player.level().getServer());
+		if (problem == null) {
+			return true;
+		}
+		refuse(player, problem);
+		return false;
+	}
+
 	private LifeStory() {
 	}
 
@@ -1630,6 +1642,9 @@ public final class LifeStory {
 		Heritage.Kind bloodline = null;
 		if (road != null && road.start == Start.BLOODLINE) {
 			bloodline = BloodWakes.bloodlinePick(player, live.people());
+			if (bloodline == Heritage.Kind.SOLMERI && !solmereReady(player, HeritageVariants.at(bloodline, live.look()))) {
+				return;
+			}
 			if (bloodline == null) {
 				refuse(player, "road");
 				return;
@@ -1821,6 +1836,10 @@ public final class LifeStory {
 		Heritage.Kind bloodline = null;
 		if (road.start == Start.BLOODLINE) {
 			bloodline = BloodWakes.bloodlinePick(player, payload.people());
+			if (bloodline == Heritage.Kind.SOLMERI && !solmereReady(player, heritage == bloodline
+				? HeritageVariants.of(player) : HeritageVariants.at(bloodline, payload.look()))) {
+				return;
+			}
 			if (bloodline == null) {
 				refuse(player, "road");
 				return;

@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A top speed for each fight step. Andy (2026-12-18), of a starter foe darting about: "that movement speed should be reserved for
  * the absolute fastest buffed statted npc". His pick r5: no NPC's own moves (running, lunges, rolls, sidesteps, step-in blows,
- * archers' leaps) carry it faster than its {@link FightSkill} step allows: green {@link #TOP} 6 blocks a second (a player's sprint),
- * trained 9, veteran 11, master 14. A Speed potion or a power raises the cap by the same share ({@link #buff}). Being knocked back,
+ * archers' leaps) carry it faster than its {@link FightSkill} step allows: from a green fighter's walk to a master's sprint
+ * ({@link #TOP}). A Speed potion or a power raises the cap by the same share ({@link #buff}). Being knocked back,
  * thrown or blown away doesn't count.
  * <ul>
  * <li><b>Where</b> ({@code EntityTopSpeedMixin}): each of a person's ({@link FightStances#person}) own moves on the server, as the
@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  */
 public final class TopSpeeds {
-	/** The most a person's own move carries it, by {@link FightSkill} step (blocks a tick): 6, 9, 11 and 14 blocks a second. */
-	static final double[] TOP = {0.3, 0.45, 0.55, 0.7};
+	/** The most a person's own move carries it, by {@link FightSkill} step (blocks a tick): 4, 4.6, 5 and 5.6 blocks a second. */
+	static final double[] TOP = {0.2, 0.23, 0.25, 0.28};
 	/** An upward heave past this (blocks a tick) is a launch from outside, never its own (its own hops and jumps stay under). */
 	static final double FLUNG_UP = 0.5;
 	/** The game's sprint and our NPC sprint top-up ({@link NpcStamina}): a run is what the cap holds back, never a buff. */

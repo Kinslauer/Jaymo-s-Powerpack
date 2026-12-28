@@ -52,6 +52,14 @@ abstract class MinecraftUseMixin {
 	/** This hold heaved or lifted a body from a drag: the rest of it does nothing. */
 	private static boolean jaymoskitchen$swallow;
 
+	// A release separates two presses even inside the normal repeat interval.
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void jaymoskitchen$releasedUse(CallbackInfo ci) {
+		if (!((Minecraft) (Object) this).options.keyUse.isDown()) {
+			jaymoskitchen$lastUse = Integer.MIN_VALUE / 2;
+		}
+	}
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$dropCarried(CallbackInfo ci) {
 		// (0.5.1) lying limp, nothing can be used
@@ -120,7 +128,7 @@ abstract class MinecraftUseMixin {
 				return;
 			}
 			// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks, dragging matches) with
-			// Jaymo's Powers, Shift + right-click opens its menu (lift, throw, let go), a tap lets go, a hold heaves
+			// Jaymo's Powers, Shift + right-click lifts it into the arms, a tap lets go, a hold heaves
 			if (toss && CorpseEntity.menuPresent) {
 				ClientPlayNetworking.send(new Payloads.HeldMenu());
 				jaymoskitchen$swallow = true;
