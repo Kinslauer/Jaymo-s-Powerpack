@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The crews of Los Perrito's rooftops (Andy, 2026-12-18: "encampments on rooftops ... the intelligent and armed will clash
+ * The crews of Mosslorn's rooftops (Andy, 2026-12-18: "encampments on rooftops ... the intelligent and armed will clash
  * on rooftops"; his picks: three crews of survivors, each with its own trust, and the Frostborn troopers' outposts).
  * <ul>
  * <li>{@link Crew#HOLDOUT}: the holdouts, the city's people who keep their heads down and grow what they can. They only

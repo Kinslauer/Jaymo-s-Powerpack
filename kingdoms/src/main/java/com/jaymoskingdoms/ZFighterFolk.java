@@ -76,7 +76,7 @@ public final class ZFighterFolk {
 	 */
 	public static final String TROOPER_TAG = "jaymospowers_frostborn_trooper", TROOPER_KIND = "frostborn_trooper";
 	/**
-	 * Powers' survivors of the future (Los Perrito's people who never left, in their holdouts): people of MCA's own, in
+	 * Powers' survivors of the future (Mosslorn's people who never left, in their holdouts): people of MCA's own, in
 	 * their crew's clothes ({@link FutureWear}), who fight the dead, the troopers and the androids on Powers' say; they can be hurt and killed,
 	 * and stay in the world ({@link #survivor}).
 	 */

@@ -95,7 +95,7 @@ The new placement paragraph is at the end of this doc (and appended to Lore.md, 
 - **"You're a cyborg?!"** No villager of the medieval Overworld has that word; the canon says things are named "as the
   folk of the world would name them". Plain folk would say "Is any of you still flesh?" or "You're more Frostborn work
   than man!". The word could still be heard from those who'd know it: an android, the Mad Tinkerer, a Bio-built, a
-  Frostborn trooper, a future-folk (Los Perrito) speaker. Question 1.
+  Frostborn trooper, a future-folk (Mosslorn) speaker. Question 1.
 - **"Everyone loves having Frostborn tech."** So the default reaction to Frostborn work must be wonder and envy, not
   fear. Fear is only for the timid and for "more made than flesh". A Frostborn villager reacts differently: pride if
   you're Frostborn, "who fitted that?" if you're not.

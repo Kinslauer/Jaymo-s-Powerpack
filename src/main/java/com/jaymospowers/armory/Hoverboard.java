@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Hoverboard: the bomb glider's own hull (its model and texture, wings and burner left off) as the future's
- * courier board of Los Perrito, built at the Future Workbench ({@link FutureWorkbenchBlock}) and never found. One
+ * courier board of Mosslorn, built at the Future Workbench ({@link FutureWorkbenchBlock}) and never found. One
  * player rides it standing.
  * <ul>
  * <li>Powered, it hovers {@link #HOVER} blocks over ground and water at a steady height, climbs gentle slopes (up to

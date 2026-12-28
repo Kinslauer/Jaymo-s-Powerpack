@@ -322,6 +322,8 @@ it. Robbing a Frostborn trap is theft; a traveller who brings lichen for their h
 **The problem.** The Frostborn's home, Hail, is spoken of everywhere and seen nowhere. Andy wants it as a planet you
 can travel to, the whole of it theirs, with **Vein**, a high-tech city, built from the Los Perrito City map.
 
+> **2026-12-28:** Los Perrito is the Maw's city now (Andy: "los perrito should now be part of the maw"), so Vein needs another map.
+
 **What we have to build with** (seen):
 - `LosPerrito.java` (Powers): `PERRITO`, Uospag's **Los Perrito City** 2.0.1, CC BY 4.0 (credit kept in
   `message.jaymospowers.future.credit`). About 800 MB, so it is fetched from CurseForge the first time it's needed (or

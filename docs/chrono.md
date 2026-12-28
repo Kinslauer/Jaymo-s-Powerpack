@@ -497,7 +497,8 @@ long-range barrage with a close grab. Not yet compiled or seen in game.
 ## The future (0.10.111)
 
 Andy: "what if we made a new dimension, that was just this map, with feral zombies like the ones we made for corpses?
-I want to simulate going to the future in an apocalypse." The map is Los Perrito City by Uospag
+I want to simulate going to the future in an apocalypse." (Since 2026-12-28 the future's city is Mosslorn, by name too, and
+Los Perrito is the Maw's: `power/zfighter/perrito`, docs/Pangaea-Plan.md.) The map was Los Perrito City by Uospag
 (https://www.curseforge.com/minecraft/worlds/los-perrito), CC BY 4.0; its `licensing.txt` allows modpacks and changes
 as long as it's credited by name and link (we do, in chat on a player's first arrival, in MODLOG and in the marker
 file), never as if Uospag endorsed us.

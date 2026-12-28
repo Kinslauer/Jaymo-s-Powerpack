@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Future-era Anti-Symbiote Nano Suit & modular gear (models and item art ported from Symbiotes Unleashed by Sev
  * Champion / AiroSheanX64, with author permission; gated out of medieval creative tabs and JEI like TaCZ and
- * Butterfingers, reserved for Los Perrito's future). Right-clicking any module toggles it on/off on the wearer.
+ * Butterfingers, reserved for Mosslorn's future). Right-clicking any module toggles it on/off on the wearer.
  */
 public final class WebNanoGear {
 	public static final int BIT_SUIT = 1 << 0;

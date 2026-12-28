@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Chronokinesis's leap into the future: a lifetime on, the world is a ruined city overrun by feral dead
- * ({@code jaymospowers:future}, Los Perrito, built from a downloaded city map; see {@link LosPerrito}).
+ * ({@code jaymospowers:future}, Mosslorn, built from a downloaded city map; see {@link LosPerrito}).
  * <ul>
  * <li>Sneak+B (Fast Forward), for any Chrono user past the starter who has killed their echo for good (in the Nether,
  * since 0.10.111; {@link #ECHO_SLAIN}): a 3 s wind-up of rewind and spilling motes ({@link FutureWindUp}), then you

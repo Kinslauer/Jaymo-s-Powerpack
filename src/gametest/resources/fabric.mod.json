@@ -98,6 +98,7 @@
 "com.jaymospowers.power.zfighter.farshore.ShoreTownTests",
 			"com.jaymospowers.power.zfighter.farshore.life.ShoreLifeTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereRivalTests",
+			"com.jaymospowers.power.zfighter.perrito.PerritoTests",
 			"com.jaymospowers.power.zfighter.solmere.SolmereThrowTests",
 			"com.jaymospowers.power.zfighter.wroth.WrothTests",
 			"com.jaymospowers.power.zfighter.pangaea.PangaeaTests",

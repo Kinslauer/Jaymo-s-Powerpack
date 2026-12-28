@@ -37,7 +37,7 @@ truth waits for Legend.
   broken echoes draw him out.
 - "**How his echoes cheat death** ... The body falls like anyone's. A breath later one of his echoes steps out of the air where
   he fell ..." This is the combat outcome (Andy: "follow lore"); `TinkererEchoes` already does it.
-- "**His androids and mechs** ... **The bug that turned Los Perrito's androids was his.** Nobody knew it was him, nobody knows
+- "**His androids and mechs** ... **The bug that turned Mosslorn's androids was his.** Nobody knew it was him, nobody knows
   now, and he will never tell you." The interrogation must never give this up (see the sceptic).
 - "**The pods.** Nobody makes pods any more ... The drawings went with his big clock-machine when it vanished, and now he says
   he cannot remember how." Clashes with selling pod parts (see the sceptic). It also hands the quest its object: **the
@@ -82,7 +82,7 @@ New placement paragraph (also appended to Lore.md, marked new):
   (`ToxicCaves.HAZMAT`), `FutureCar` (future only).
 - **Places**: Moog's Voyager Structures is in the pack (`build.gradle:83`, MIT); its cartographer tower is a jigsaw
   (`mvs:cartographer_tower`, base 22x48x21 + top 22x10x21, glass and glowstone at the top). The Toxic Caves
-  (`alexscaves:toxic_caves`) sit mostly under Mohknee (`CaveBiomePlacementMixin`). The future is Los Perrito, a fixed
+  (`alexscaves:toxic_caves`) sit mostly under Mohknee (`CaveBiomePlacementMixin`). The future is Mosslorn, a fixed
   downloaded city (`Future`, `FutureRuins`, `FutureStart`, `FutureCities`).
 - **Tiers**: `WorldTiers.floor(server)` is the world's own tier, and `WorldTiers.of(player)` each player's.
 
@@ -105,7 +105,7 @@ New placement paragraph (also appended to Lore.md, marked new):
    drone survey, Octo Core salvage dig, car on the road (see the clash below). Each gets its own small scene.
 6. **The hints.** One vague line or parable per meeting, building over visits, about the echoes, the rewinds and the
    future. Every line goes to Andy for approval before it ships.
-7. **The quest.** In Los Perrito, his ruined workshop of the future (a fixed spot in the city, placed once): in it, a piece of
+7. **The quest.** In Mosslorn, his ruined workshop of the future (a fixed spot in the city, placed once): in it, a piece of
    his vanished clock-machine (and now and then a book of his drawings or a pocket watch instead). Anyone who goes with a
    Chrono and brings it back can, the next time they meet any copy of him, press him with a menu of questions. The answers
    go to Andy first.
@@ -173,7 +173,7 @@ New placement paragraph (also appended to Lore.md, marked new):
   sizes); `build.gradle:83`.
 - **Assumed**: that a cartographer tower template can be placed by code outside its own structure set (jigsaw base + top);
   that Alex's Caves' hazmat items are sellable; that `FutureWorky` can't be owned now.
-- **Not checked**: no game run; Los Perrito's map (where his future workshop would fit); how the life-story start room and
+- **Not checked**: no game run; Mosslorn's map (where his future workshop would fit); how the life-story start room and
   the tower would share him; whether gadgets work for a non-Tinkerer.
 
 ## Questions for Andy (recommended answer first)

@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 /**
  * The Lost Cities (MIT, by McJty; github.com/McJtyMods/LostCities; optional, shipped unchanged in the pack, read by
- * name, never linked): beyond Los Perrito the future goes on as endless ruined city instead of open sea. Each server
+ * name, never linked): beyond Mosslorn the future goes on as endless ruined city instead of open sea. Each server
  * start tells Lost Cities to build its {@link #PROFILE} profile in {@link Future#FUTURE} only (it forgets between
  * starts), and its city feature is added to the {@code future_ruins} biome alone, so no other overworld mod's features
  * or structures leak into the future. Its own bed-and-skulls trip to its {@code lostcities:lostcity} dimension is shut

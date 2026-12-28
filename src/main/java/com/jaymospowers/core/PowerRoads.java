@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The Xenoform's Road</b>: hear a star-reader out; set foot on the Pale Moon; have your band reforged; tear the
  * rival band off the band hunter, who leaves his orders behind ({@code hunter_orders}).</li>
  * <li><b>The Arsenal's Road</b>: claim a relic; mark a place to come back to; pull something from the future (once, a
- * handbill from Los Perrito comes through with it, {@code perrito_handbill}); pin a weapon, so it is you who says what
+ * handbill from Mosslorn comes through with it, {@code perrito_handbill}); pin a weapon, so it is you who says what
  * comes.</li>
  * </ul>
  */

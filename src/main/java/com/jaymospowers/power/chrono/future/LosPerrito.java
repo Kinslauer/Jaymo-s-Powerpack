@@ -22,8 +22,10 @@ import net.minecraft.world.level.storage.LevelResource;
 /**
  * The city the future is made of: Mosslorn by milkshake_mp3 ({@link #MOSSLORN}), a city slowly overgrown with moss,
  * used with the author's permission; older worlds may still have Los Perrito City by Uospag
- * (https://www.curseforge.com/minecraft/worlds/los-perrito, CC BY 4.0). Whichever map it is, in the world it is still Los Perrito. New futures are built from {@link #NEWEST}; a world
- * whose future was built from another map keeps it until an operator runs {@code /future swap} ({@link #requestSwap}).
+ * (https://www.curseforge.com/minecraft/worlds/los-perrito, CC BY 4.0). Whichever map it is, in the world the future's city is
+ * Mosslorn (Andy, 2026-12-28): Los Perrito is the Maw's city now ({@code power/zfighter/perrito}). New futures are built from
+ * {@link #NEWEST}; a world whose future was built from another map keeps it until an operator runs {@code /future swap}
+ * ({@link #requestSwap}).
  * <p>A map at half a gigabyte can't ride in a jar, so the first time anyone tries to leap forward the server fetches it
  * from CurseForge (or uses the zip if someone dropped it in the server or world folder), unpacks its region, entity and
  * POI files into the {@link Future#FUTURE} dimension's folder, and copies any map arts (billboards, posters) in above

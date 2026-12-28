@@ -29,7 +29,7 @@ import com.mojang.serialization.Codec;
  * Set when they come into a world ({@link #mark}), and checked again whenever the server names them.
  */
 public final class FutureLabels {
-	/** Powers' future (Los Perrito). */
+	/** Powers' future (Mosslorn). */
 	public static final ResourceKey<Level> FUTURE = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymospowers", "future"));
 	/** What they are: one of {@link #PERSON}, {@link #FROSTBORN}, {@link #ANDROID}. */
 	public static final String PERSON = "person", FROSTBORN = "frostborn", ANDROID = "android";

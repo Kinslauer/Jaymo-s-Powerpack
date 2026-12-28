@@ -7,7 +7,7 @@ Nothing is copied: no code or art from Fracture Point, TaCZ, TaCZ Additions or T
 ## What exists in the pack (verified against the code)
 
 - TaCZ is installed (refabricated port in the modpack). `src/main/java/com/jaymospowers/armory/TaczGuns.java` wraps it by reflection: a modern gun is `tacz:modern_kinetic_gun` with `GunId` (e.g. `tacz:ak47`) in custom data; a round is `tacz:ammo` with `AmmoId` (e.g. `tacz:9mm`). Helpers: `modernGun(name, rounds)`, `modernAmmo(id, count)`, `spendRound(stack)`, `loadRounds(stack, rounds)`, `ammo(stack)`, `fireMode(stack)`. Modern guns are kept out of creative tabs/JEI outside the future and are never craftable here.
-- `src/main/java/com/jaymospowers/power/chrono/future/FutureGuns.java`: the dead and echoes of Los Perrito carry modern guns with one magazine of rounds plus spares; dropped guns and loose rounds are lootable; `handgun()` = one modern handgun with one full magazine, no spares.
+- `src/main/java/com/jaymospowers/power/chrono/future/FutureGuns.java`: the dead and echoes of Mosslorn carry modern guns with one magazine of rounds plus spares; dropped guns and loose rounds are lootable; `handgun()` = one modern handgun with one full magazine, no spares.
 - `src/main/java/com/jaymospowers/power/arsenal/ArsenalFutureGun.java`: 1 Reach pull in 600 brings one future handgun with exactly one magazine; once empty it's done.
 - All gun FX go through typed FX (docs/MagicFx.md). The pack already has `MuzzleFlash` / `MuzzleFlashParticle` (gun muzzle burst, power/chrono/future/MuzzleFlash.java).
 
@@ -21,7 +21,7 @@ Nothing is copied: no code or art from Fracture Point, TaCZ, TaCZ Additions or T
 
 **Lang key.** `item.jaymospowers.plate_carrier` = "Plate Carrier" — lang/parts/gun_gear.json.
 
-**Lore.** "Worn on Los Perrito's east bridge, and taken off the fallen with their guns." (The Frostborn fight in whole Rigs, so the carrier is the city's own kit, not theirs: Lore.md, *The last stand's kit*.)
+**Lore.** "Worn on Mosslorn's east bridge, and taken off the fallen with their guns." (The Frostborn fight in whole Rigs, so the carrier is the city's own kit, not theirs: Lore.md, *The last stand's kit*.)
 
 **Visual references.** Fracture Point by Raiiiden (CurseForge, Modrinth): military-style 3D armour — plate carriers, backpacks, animated armour plates (Geckolib). Reference only: our own model at vanilla proportions, muted rig colours (coyote brown, olive drab, steel grey), no copied art or textures.
 
@@ -35,7 +35,7 @@ Nothing is copied: no code or art from Fracture Point, TaCZ, TaCZ Additions or T
 
 **Lang key.** `item.jaymospowers.tracer_round` = "Tracer Round" — lang/parts/gun_gear.json.
 
-**Lore.** "Every fourth round burns bright, so the dead can follow their own fire through Los Perrito's endless night."
+**Lore.** "Every fourth round burns bright, so the dead can follow their own fire through Mosslorn's endless night."
 
 **Visual references.** TaCZ Additions by Raiiiden (CurseForge gallery): muzzle flash when shooting, bullet trails — reference only. Extend the pack's own `MuzzleFlash` particle; the streak is a new typed FX quad trail; nothing copied from TaCZ Additions' art or code.
 

@@ -30,7 +30,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Los Perrito, a lifetime after the end: the first time each of the city's chunks loads in {@link Future#FUTURE}, it
+ * Mosslorn, a lifetime after the end: the first time each of the city's chunks loads in {@link Future#FUTURE}, it
  * decays. Most windows are smashed out, the lights are dead (lamps unlit, light blocks gone dark, lanterns and torches
  * gone), lawns have died back to dirt, flowers to dead bushes, moss creeps over the roads, vines hang down the walls,
  * cobwebs gather under ceilings, and the whole island turns to the {@code jaymospowers:future_ruins} biome (ashen sky,

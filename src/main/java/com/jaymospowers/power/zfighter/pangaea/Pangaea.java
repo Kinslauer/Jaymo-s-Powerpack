@@ -58,6 +58,7 @@ public final class Pangaea {
 		PangaeaSwitch.init();
 		PangaeaHolds.init();
 		PangaeaLanding.init();
+		PangaeaCuts.init();
 		PangaeaSky.init();
 	}
 
@@ -90,6 +91,12 @@ public final class Pangaea {
 		});
 		if (all) {
 			worlds.add(World.WROTH);
+		}
+		// the Maw was broken long ago, and has nothing left to be struck: what's left of it goes in with the rest, if it's been cut
+		for (World world : World.values()) {
+			if (world.maw() && PangaeaCuts.of(world) != null) {
+				worlds.add(world);
+			}
 		}
 		return worlds;
 	}
@@ -124,6 +131,11 @@ public final class Pangaea {
 			}
 			return laid.land;
 		}
+	}
+
+	/** The trial land is worked out afresh: there's more to go in it than there was. (What of it has been made stays as it is.) */
+	static void again() {
+		trial = null;
 	}
 
 	/** The trial land, worked out the first time it's asked for. */

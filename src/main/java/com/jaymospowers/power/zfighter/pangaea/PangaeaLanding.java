@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A world lost on the Far Shore after the lands have joined comes down on them as a new piece (Andy's pick), only ever where nobody has
  * been: on one of the Overworld's own pieces no part of which has been made yet, or, with none of those left, in the sea off the coast,
- * where it makes land. So nothing anybody built, or has so much as seen, is touched, and no ground has to be made twice.
+ * where it makes land. The Maw's two come the same way on lands that joined without them. So nothing anybody built, or has so much as seen, is touched, and no ground has to be made twice.
  */
 final class PangaeaLanding {
 	private static final int LOOKS_EVERY = 100;
@@ -61,10 +61,14 @@ final class PangaeaLanding {
 		});
 	}
 
-	/** The next world that's lost out there and hasn't come down yet, or null. */
+	/** The next world that's lost out there, or cut out of the Maw, and hasn't come down yet, or null. */
 	static @Nullable World next(MinecraftServer server, PangaeaJoined joined) {
 		for (World world : World.values()) {
 			if (world.shore() != null && LostWorlds.is(server, world.shore().dest()) && !joined.worlds().contains(world) && joined.landed().stream().noneMatch(l -> l.world() == world)) {
+				return world;
+			}
+			// (the Maw's two never were anybody's to lose: they come as soon as there's a cut of them, on lands that joined without)
+			if (world.maw() && PangaeaCuts.of(world) != null && !joined.worlds().contains(world) && joined.landed().stream().noneMatch(l -> l.world() == world)) {
 				return world;
 			}
 		}
@@ -110,7 +114,7 @@ final class PangaeaLanding {
 		}
 		made.addAll(((PangaeaChunkMapAccessor) level.getChunkSource().chunkMap).jaymospowers$visible().keySet());
 		made.addAll(joined.kept().chunks());
-		int[] cell = where(land.plan(), made);
+		int[] cell = where(land.plan(), made, coming);
 		if (cell != null) {
 			land(server, joined, new Landed(coming, cell[0], cell[1]));
 		} else {
@@ -119,7 +123,7 @@ final class PangaeaLanding {
 	}
 
 	/** The first piece for it that has none of the chunks in {@code made}, or null. */
-	static int @Nullable [] where(PangaeaPlan plan, LongArrayList made) {
+	static int @Nullable [] where(PangaeaPlan plan, LongArrayList made, World world) {
 		LongOpenHashSet known = new LongOpenHashSet();
 		for (LongIterator it = made.iterator(); it.hasNext();) {
 			long chunk = it.nextLong();
@@ -131,7 +135,19 @@ final class PangaeaLanding {
 			}
 		}
 		List<int[]> wild = plan.wild();
-		return wild.stream().filter(c -> !known.contains(PangaeaPlan.key(c[0], c[1]))).findFirst().orElse(null);
+		List<int[]> free = wild.stream().filter(c -> !known.contains(PangaeaPlan.key(c[0], c[1]))).toList();
+		if (world.maw()) {
+			// the ruins and the city side by side, if one of them is there already and there's room by it
+			for (int[] cell : free) {
+				for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+					World by = plan.pieces().get(PangaeaPlan.key(cell[0] + side[0], cell[1] + side[1]));
+					if (by != null && by != world && by.maw()) {
+						return cell;
+					}
+				}
+			}
+		}
+		return free.isEmpty() ? null : free.getFirst();
 	}
 
 	private static void land(MinecraftServer server, PangaeaJoined joined, Landed one) {

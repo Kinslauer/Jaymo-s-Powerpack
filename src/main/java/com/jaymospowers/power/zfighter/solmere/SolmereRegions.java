@@ -181,7 +181,7 @@ public final class SolmereRegions {
 	}
 
 	/** {@code chunk} in today's format, marked as old ground that new ground beside it must lean to meet. */
-	static CompoundTag blend(CompoundTag chunk) {
+	public static CompoundTag blend(CompoundTag chunk) {
 		int now = SharedConstants.getCurrentVersion().dataVersion().version();
 		CompoundTag context = new CompoundTag();
 		context.putString("dimension", Level.OVERWORLD.identifier().toString());
@@ -196,13 +196,13 @@ public final class SolmereRegions {
 		return today;
 	}
 
-	// ---- region files -----------------------------------------------------------------------------------------------
+	// ---- region files (Los Perrito's are worked through with these too: PerritoRegions) -----------------------------
 
-	private interface Visit {
+	public interface Visit {
 		void at(ChunkPos pos, DataInputStream in) throws IOException;
 	}
 
-	private static List<Path> files(Path dir) throws IOException {
+	public static List<Path> files(Path dir) throws IOException {
 		if (!Files.isDirectory(dir)) {
 			return List.of();
 		}
@@ -211,12 +211,12 @@ public final class SolmereRegions {
 		}
 	}
 
-	private static RegionFile open(RegionStorageInfo info, Path file) throws IOException {
+	public static RegionFile open(RegionStorageInfo info, Path file) throws IOException {
 		return new RegionFile(info, file, file.getParent(), false);
 	}
 
 	/** Every chunk in {@code file}, one at a time; one that can't be read is passed over (and so made afresh by our world). */
-	private static void each(RegionStorageInfo info, Path file, BooleanSupplier cancelled, Visit visit) throws IOException {
+	public static void each(RegionStorageInfo info, Path file, BooleanSupplier cancelled, Visit visit) throws IOException {
 		Matcher name = NAME.matcher(file.getFileName().toString());
 		if (!name.matches() || Files.size(file) == 0) {
 			return;
@@ -248,7 +248,7 @@ public final class SolmereRegions {
 		}
 	}
 
-	private static void write(RegionFile to, ChunkPos pos, CompoundTag chunk) {
+	public static void write(RegionFile to, ChunkPos pos, CompoundTag chunk) {
 		try (DataOutputStream out = to.getChunkDataOutputStream(pos)) {
 			NbtIo.write(chunk, out);
 		} catch (IOException e) {

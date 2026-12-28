@@ -102,7 +102,7 @@ public final class FutureHives {
 	/**
 	 * Where a world's hives may be: its squares' size and margin (blocks), the share of them with a hive, a salt for its spots,
 	 * whether a spot is clear of what keeps the dead off (a holdout, the workshop), and whether the ground round a spot's chunk is
-	 * ready to be built on. Los Perrito's ({@link #FUTURE_GRID}) and, with Z Fighter's Maw, the ground under the broken world's
+	 * ready to be built on. Mosslorn's ({@link #FUTURE_GRID}) and, with Z Fighter's Maw, the ground under the broken world's
 	 * ({@link MawHoldouts#HIVES}).
 	 */
 	record Grid(int cell, int margin, float chance, long salt, java.util.function.BiPredicate<ServerLevel, BlockPos> clear,
@@ -115,7 +115,7 @@ public final class FutureHives {
 		}
 	}
 
-	/** Los Perrito's: the holdouts' squares, never near a holdout's spot or the workshop, on ground the ruins have had. */
+	/** Mosslorn's: the holdouts' squares, never near a holdout's spot or the workshop, on ground the ruins have had. */
 	static final Grid FUTURE_GRID = new Grid(FutureHoldouts.CELL, FutureHoldouts.MARGIN, CHANCE, 0x48495645L, FutureHives::clearInFuture,
 		(level, pos) -> (FutureCities.LOADED || LosPerrito.covers(pos)) && FutureHoldouts.ready(level, pos));
 

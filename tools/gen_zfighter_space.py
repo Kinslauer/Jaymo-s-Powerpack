@@ -376,12 +376,18 @@ NOISE_MAX = 1.7976931348623157e308
 
 def maw_ground():
     """The wasteland under the Maw: a low rolling country (our own density function, the Aether's way) that the Lost Cities build
-    their ruins on (MawCities), dry, bare and scorched on top."""
+    their ruins on (MawCities), dry, bare and scorched on top. Beside Los Perrito, old ground laid from a map (power/zfighter/perrito),
+    it leans to meet the city's edge: the game's own blending, whose offset is a height as 128 + 128 * offset."""
     d = lambda *p: os.path.join(DATA, *p)
     write_json(d("worldgen", "noise", "maw", "rolling.json"), {"base_octave": -7, "octave_count": 3, "amplitude_modifiers": [1.0, 0.5, 0.25]})
     write_json(d("worldgen", "noise", "maw", "rough.json"), {"base_octave": -4, "octave_count": 2, "amplitude_modifiers": [1.0, 0.5]})
     surface = {"type": "minecraft:add", "left": MAW_GROUND, "right": {
         "type": "minecraft:mul", "left": {"type": "minecraft:noise", "noise": f"{NS}:maw/rolling", "xz_scale": 1.0, "y_scale": 0.0}, "right": MAW_ROLL}}
+    surface = {"type": "minecraft:cache", "input": {
+        "type": "minecraft:lerp", "alpha": {"type": "minecraft:blend_alpha"},
+        "first": {"type": "minecraft:add", "left": 128.0, "right": {
+            "type": "minecraft:mul", "left": {"type": "minecraft:blend_offset"}, "right": 128.0}},
+        "second": surface}}
     write_json(d("worldgen", "density_function", "maw", "ground.json"), {
         "type": "minecraft:add",
         "left": {"type": "minecraft:mul", "left": {"type": "minecraft:sub", "left": surface, "right": "minecraft:y"}, "right": MAW_FALLOFF},
@@ -475,16 +481,18 @@ def worldgen():
         carvers=["minecraft:nether_cave"], temperature=2.0))
     # the Maw's wasteland (the id is the old void's, so chunks saved under it keep their biome): no life, ash on the air, the
     # broken world groaning overhead, and the odd canyon torn through the ground
-    write_json(d("worldgen", "biome", "maw_void.json"), biome(
-        "#000000", MAW_FOG, "#1a0b2e", padded({}), carvers=["minecraft:canyon"], extra={
-            "minecraft:visual/ambient_particles": {"argument": [
-                {"particle": {"type": "minecraft:white_ash"}, "probability": 0.02},
-                {"particle": {"type": "minecraft:ash"}, "probability": 0.006}], "modifier": "append"},
-            "minecraft:audio/ambient_sounds": {
-                "additions": {"sound": "minecraft:ambient.basalt_deltas.additions", "tick_chance": 0.0111},
-                "loop": "minecraft:ambient.basalt_deltas.loop",
-                "mood": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000}},
-        }))
+    # (Los Perrito, the Maw's city, has the same air under its own name: the Lost Cities build in maw_void alone)
+    for wastes in ("maw_void", "los_perrito"):
+        write_json(d("worldgen", "biome", f"{wastes}.json"), biome(
+            "#000000", MAW_FOG, "#1a0b2e", padded({}), carvers=["minecraft:canyon"], extra={
+                "minecraft:visual/ambient_particles": {"argument": [
+                    {"particle": {"type": "minecraft:white_ash"}, "probability": 0.02},
+                    {"particle": {"type": "minecraft:ash"}, "probability": 0.006}], "modifier": "append"},
+                "minecraft:audio/ambient_sounds": {
+                    "additions": {"sound": "minecraft:ambient.basalt_deltas.additions", "tick_chance": 0.0111},
+                    "loop": "minecraft:ambient.basalt_deltas.loop",
+                    "mood": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000}},
+            }))
     ore("cinder_iron", "minecraft:iron_ore", 10, 16, 8, 118)
     ore("cinder_diamond", "minecraft:diamond_ore", 5, 5, 8, 100, discard=0.4)
     ore("cinder_emerald", "minecraft:emerald_ore", 2, 6, 8, 110, discard=0.2)

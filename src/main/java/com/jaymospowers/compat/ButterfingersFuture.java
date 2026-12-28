@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Butterfingers (mod id {@code vectorbots}) belongs to the Los Perrito survivors of the Chrono future
+ * Butterfingers (mod id {@code vectorbots}) belongs to the Mosslorn survivors of the Chrono future
  * (docs/Butterfingers-Faction-Plan.md). Andy, 2026-11-29: "make all this unnacessbile though creative like tacz guns":
  * its creative tab isn't shown and none of its items are in any other tab or the search, as with TaCZ
  * ({@code armory/TaczGuns#hideModern}); JEI is {@code client/jei/ButterfingersHiddenJei}. Its machines stay in the game.

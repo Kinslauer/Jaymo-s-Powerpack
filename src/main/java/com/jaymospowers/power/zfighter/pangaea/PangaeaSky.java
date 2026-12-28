@@ -120,6 +120,8 @@ public final class PangaeaSky {
 		out[World.CULLET.ordinal() + 1] = Look.of(0xA8B4C8, 0xC8D0DA, 0.0F);
 		out[World.LONGBONE.ordinal() + 1] = Look.of(0xB07A6A, 0xB88A74, 0.0F);
 		out[World.WORKS.ordinal() + 1] = Look.of(0x6A5A50, 0x7A6452, 0.0F);
+		out[World.MAW.ordinal() + 1] = Look.of(0x1E1612, 0x33251D, 0.7F);
+		out[World.PERRITO.ordinal() + 1] = Look.of(0x2A1E1A, 0x45322A, 0.45F);
 		return out;
 	}
 

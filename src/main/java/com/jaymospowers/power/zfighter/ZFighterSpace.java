@@ -294,6 +294,7 @@ public final class ZFighterSpace {
 		ZFighterPodTrip.init();
 		Solmere.init();
 		MawCities.init();
+		com.jaymospowers.power.zfighter.perrito.Perrito.init();
 	}
 
 	// ---------------------------------------------------------------- the pod

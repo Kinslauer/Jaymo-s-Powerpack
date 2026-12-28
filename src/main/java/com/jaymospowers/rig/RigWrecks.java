@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * Where the wrecks lie, placed at runtime as chunks are first seen (like {@code FutureRuins}), each chunk weighed once
  * ({@link #CHECKED}):
  * <ul>
- * <li><b>Dead Rigs</b> only in Los Perrito's ruins (the future, on the island): about one chunk in
+ * <li><b>Dead Rigs</b> only in Mosslorn's ruins (the future, on the island): about one chunk in
  * {@link #DEAD_CHANCE}, each guarded by androids ({@link #GUARDS}) and sometimes a mech ({@link #MECH_GUARD}).</li>
  * <li><b>Fallen Rigs</b> only in the Nether and the End, in freshly generated chunks: one in {@link #NETHER_CHANCE} /
  * {@link #END_CHANCE}.</li>

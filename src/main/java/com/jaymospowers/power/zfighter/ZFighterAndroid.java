@@ -601,7 +601,7 @@ public final class ZFighterAndroid {
 			options.add(owl);
 		}
 		options.add(filings);
-		// (Andy, 2026-11-11: the bug that turned Los Perrito's androids was his, and he will never tell you)
+		// (Andy, 2026-11-11: the bug that turned Mosslorn's androids was his, and he will never tell you)
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.turned", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.turned." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));

@@ -15,7 +15,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
  * Butterfingers isn't shown in JEI at all, like TaCZ (Andy, 2026-11-29: "make all this unnacessbile though creative like
- * tacz guns"): none of its items, and none of its recipes on any page. Its machines stay in the game for the Los Perrito
+ * tacz guns"): none of its items, and none of its recipes on any page. Its machines stay in the game for the Mosslorn
  * survivors; the creative tabs are {@link ButterfingersFuture#init}.
  */
 public final class ButterfingersHiddenJei implements IModPlugin {

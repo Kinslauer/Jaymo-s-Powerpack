@@ -11,7 +11,9 @@
 		"fabric-gametest": [
 			"com.jaymospowers.stacktest.WrothStackTests",
 			"com.jaymospowers.stacktest.PangaeaStackTests",
-			"com.jaymospowers.power.zfighter.pangaea.PangaeaWalkTests"
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaWalkTests",
+			"com.jaymospowers.power.zfighter.pangaea.PangaeaCutTests",
+			"com.jaymospowers.power.zfighter.perrito.PerritoLaidTests"
 		]
 	},
 	"depends": {

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * ceiling, underwater too, several faces of the same spot if you like. As bright as light gets, and their light is a
  * cool white, not the warm light of torches (see the client's CoolLight). Right-click one with an empty hand to dim it:
  * bright, medium, dim, off, and back to bright.
- * <p>A {@link #FAULTY} patch is a dead neon (Andy's pick Q10, after Mosslorn's): left a lifetime in Los Perrito's ruins
+ * <p>A {@link #FAULTY} patch is a dead neon (Andy's pick Q10, after Mosslorn's): left a lifetime in Mosslorn's ruins
  * or wired up badly in the Mad Tinkerer's lab, it stutters, buzzes and half works. Each one has its own habit, by where it
  * is: most sit on and blink off in bursts, some sit dim, and a few are all but dead and only now and then stutter on.
  * Nobody can work one by hand.
