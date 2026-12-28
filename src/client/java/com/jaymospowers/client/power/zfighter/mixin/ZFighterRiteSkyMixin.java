@@ -21,5 +21,7 @@ abstract class ZFighterRiteSkyMixin {
 		ZFighterRiteSky.apply(level, partialTick, state);
 		// (the wish orbs) the sky goes dark green while the dragon is up
 		com.jaymospowers.client.power.zfighter.ZFighterDragonSky.apply(partialTick, state);
+		// The Long Dark, a sigil wreath's
+		com.jaymospowers.client.wreaths.WreathShapesClient.sky(partialTick, state);
 	}
 }

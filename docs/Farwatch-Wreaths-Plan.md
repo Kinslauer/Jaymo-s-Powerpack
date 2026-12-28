@@ -1,7 +1,7 @@
 # The Farwatch wreaths: nine sigil wreaths, one for each element
 
 Status: **approved by Andy 2026-12-28** (the lore, and every suggestion in section 8), then changed by him the same day from rings to
-**sigil wreaths** (section 0). Step 1 is built with its suit (branch `claude/azure-hope-wreath`); the rest isn't.
+**sigil wreaths** (section 0). Step 1 is built with its suit (PR #4353), and step 2 (branch `claude/eight-wreaths`); the rest isn't.
 Picks: `docs/vault/Live/Picklists/Farwatch-rings pick-list.md` (2026-12-28, 71 of 73 rows, all 17 questions). Written against `origin/master` at 94ad6dfe76.
 
 ## 0. From rings to wreaths (Andy, 2026-12-28)
@@ -101,6 +101,14 @@ Each step is a PR of its own. "Check" is what proves it.
    (`sys-conviction`), and Resolve gaining charge near Hope, since there's no Resolve yet. A ring made in creative isn't the world's one
    until somebody wears it in survival.
 2. **The other eight and their powers**, by the table in section 5. *Check: a test for each power that friends are helped and foes hurt, never the other way round.*
+   **Built**, all eight and all their powers, with the ranks, the pull of one wreath on another, Wrath's curse and Dawn's rule. As built:
+   - Until steps 3 and 4, every one of them falls in stars, the villains' too. Dawn only falls while somebody who could wear it is on.
+   - Ranks go by hours worn (0, 1, 3, 8, 20), not deeds: +6% strength and -5% cost each. Crimson Wrath clings by Kingdoms' own clinging curse, so a
+     priest can lift it. Without Kingdoms it doesn't cling.
+   - Avarice's and Eclipse's powers are the forbidden arts' crime when seen, not wearing them.
+   - Mercy fills at a vanilla beacon for now. Its staff, and our own beacons, are step 8.
+   - `all-water` is in: any wreath lets you breathe under water, for a little charge.
+   - Left for later: Eclipse's call from the deep dark and `sys-hardcore` (step 3).
 3. **How a ring finds you.** Deeds, then the dream, then it flies in; take it out of the air or walk away. Falls in a star when nobody has it.
    Handing it to somebody moves it, never copies it. *Check: tests for accept, refuse, hand over, holder gone.*
 4. **Who has them to begin with.** The druid and mage of the Farwatch (Bryony and Cael, both new), and the four villains. The blood witch

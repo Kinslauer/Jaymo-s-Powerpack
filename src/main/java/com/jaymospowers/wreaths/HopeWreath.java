@@ -1,18 +1,10 @@
 package com.jaymospowers.wreaths;
 
-import com.jaymospowers.compat.KingdomsCompat;
-import com.jaymospowers.core.Roads;
-import com.jaymospowers.core.TeamTime;
 import com.jaymospowers.core.fx.MagicFx;
-import com.jaymospowers.core.wounds.BodyPlan;
-import com.jaymospowers.core.wounds.Downed;
-import com.jaymospowers.core.wounds.Mortality;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,8 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
@@ -48,8 +38,8 @@ import org.jspecify.annotations.Nullable;
  * One that would do nothing costs nothing. Beside a power of the wearer's own, each does {@link SigilWreaths#WITH_POWER} as much: a weaker
  * Mend, a shorter Sanctuary and Ward, a smaller Cleanse.
  */
-public final class HopeWreath {
-	public static final String MEND = "wreath_hope_mend", SANCTUARY = "wreath_hope_sanctuary", WARD = "wreath_hope_ward", CLEANSE = "wreath_hope_cleanse";
+final class HopeWreath implements WreathKit {
+	static final String MEND = "wreath_hope_mend", SANCTUARY = "wreath_hope_sanctuary", WARD = "wreath_hope_ward", CLEANSE = "wreath_hope_cleanse";
 	static final List<String> MOVES = List.of(MEND, SANCTUARY, WARD, CLEANSE);
 
 	// ---- tuning (each wait is the bar's: data/jaymoskingdoms/spell/move_wreath_hope_*.json) ----
@@ -73,88 +63,43 @@ public final class HopeWreath {
 
 	private static final List<Working> WORKINGS = new ArrayList<>();
 
-	private HopeWreath() {
+	@Override
+	public List<String> moves() {
+		return MOVES;
 	}
 
-	// ---- the bar ------------------------------------------------------------------------------------------------------
-
-	/** The powers {@code player}'s wreath puts on the skill bar (either side). */
-	public static List<String> moves(Player player) {
-		return SigilWreaths.worn(player, SigilWreath.HOPE).isEmpty() ? List.of() : MOVES;
-	}
-
-	public static boolean owns(String move) {
-		return MOVES.contains(move);
-	}
-
-	/** {@code move} cast from the bar; whether it went (if not, it costs nothing and the bar's wait doesn't start). */
-	public static boolean cast(ServerPlayer player, String move) {
-		ItemStack wreath = SigilWreaths.worn(player, SigilWreath.HOPE);
-		if (wreath.isEmpty() || !player.isAlive() || Downed.isDowned(player)) {
-			return false;
-		}
-		int cost = switch (move) {
+	@Override
+	public int cost(String move) {
+		return switch (move) {
 			case MEND -> MEND_COST;
 			case SANCTUARY -> SANCTUARY_COST;
 			case WARD -> WARD_COST;
 			default -> CLEANSE_COST;
 		};
-		if (!player.isCreative() && SigilWreaths.charge(wreath) < cost) {
-			SigilWreaths.tooLow(player, wreath);
-			return false;
-		}
-		ServerLevel level = player.level();
-		float strength = SigilWreaths.strength(player);
-		boolean went = switch (move) {
-			case MEND -> mend(level, player, strength);
-			case SANCTUARY -> sanctuary(level, player, strength);
-			case WARD -> ward(level, player, strength);
-			case CLEANSE -> cleanse(level, player, strength);
+	}
+
+	@Override
+	public String idle(String move) {
+		return "message.jaymospowers.sigil_wreath.no_need";
+	}
+
+	@Override
+	public boolean cast(Cast cast, String move) {
+		return switch (move) {
+			case MEND -> mend(cast.level(), cast.player(), cast.strength());
+			case SANCTUARY -> sanctuary(cast.level(), cast.player(), cast.strength());
+			case WARD -> ward(cast.level(), cast.player(), cast.strength());
+			case CLEANSE -> cleanse(cast.level(), cast.player(), cast.strength());
 			default -> false;
 		};
-		if (!went) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.no_need").withStyle(ChatFormatting.GRAY));
-			return false;
-		}
-		if (!player.isCreative()) {
-			SigilWreaths.addCharge(wreath, -cost);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.left", wreath.getHoverName(), SigilWreathItem.percent(wreath))
-				.withColor(SigilWreath.HOPE.color));
-		}
-		return true;
-	}
-
-	// ---- whose side ---------------------------------------------------------------------------------------------------
-
-	/** Whether {@code body} is on {@code wearer}'s side: themselves, a teammate or party member, their pet or mount, or a follower who takes their orders. */
-	static boolean friend(ServerPlayer wearer, Entity body) {
-		if (body instanceof ServerPlayer other) {
-			return TeamTime.allied(wearer, other);
-		}
-		return body instanceof LivingEntity living && (Roads.friend(wearer, living)
-			|| Boolean.TRUE.equals(KingdomsCompat.call("Followers", "takesOrders", new Class<?>[] {Entity.class, ServerPlayer.class}, false, body, wearer)));
-	}
-
-	/** Whether {@code body} is a foe of {@code wearer}'s: a monster or whoever has set on them, or a player not on their side. */
-	static boolean foe(ServerPlayer wearer, Entity body) {
-		return !friend(wearer, body) && (body instanceof Enemy || body instanceof Player
-			|| body instanceof Mob mob && mob.getTarget() != null && friend(wearer, mob.getTarget()));
-	}
-
-	private static List<LivingEntity> friends(ServerLevel level, ServerPlayer wearer, Vec3 at, double radius) {
-		return level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
-			e -> e.isAlive() && !e.isSpectator() && e.position().distanceToSqr(at) <= radius * radius && friend(wearer, e));
 	}
 
 	// ---- the powers ---------------------------------------------------------------------------------------------------
 
 	/** Every {@link #PASSIVE_EVERY} ticks a hurt wearer heals a little, while there's charge. */
-	static void passive(ServerPlayer player, int tick) {
-		if (tick % PASSIVE_EVERY != 0 || player.getHealth() >= player.getMaxHealth() || Downed.isDowned(player)) {
-			return;
-		}
-		ItemStack wreath = SigilWreaths.worn(player, SigilWreath.HOPE);
-		if (wreath.isEmpty() || SigilWreaths.charge(wreath) < PASSIVE_COST) {
+	@Override
+	public void passive(ServerPlayer player, ItemStack wreath, int tick) {
+		if (tick % PASSIVE_EVERY != 0 || player.getHealth() >= player.getMaxHealth() || SigilWreaths.charge(wreath) < PASSIVE_COST) {
 			return;
 		}
 		player.heal(PASSIVE_HEAL * SigilWreaths.strength(player));
@@ -165,7 +110,7 @@ public final class HopeWreath {
 	}
 
 	private static boolean mend(ServerLevel level, ServerPlayer player, float strength) {
-		List<LivingEntity> hurt = friends(level, player, player.position(), MEND_RADIUS);
+		List<LivingEntity> hurt = WreathWork.friends(level, player, player.position(), MEND_RADIUS);
 		hurt.removeIf(e -> e.getHealth() >= e.getMaxHealth());
 		if (hurt.isEmpty()) {
 			return false;
@@ -201,7 +146,7 @@ public final class HopeWreath {
 	private static boolean cleanse(ServerLevel level, ServerPlayer player, float strength) {
 		double radius = CLEANSE_RADIUS * strength;
 		boolean any = false;
-		for (LivingEntity body : friends(level, player, player.position(), radius)) {
+		for (LivingEntity body : WreathWork.friends(level, player, player.position(), radius)) {
 			boolean washed = body.isOnFire();
 			body.clearFire();
 			for (Holder<MobEffect> effect : WASHED) {
@@ -252,7 +197,7 @@ public final class HopeWreath {
 			keepOut(working.level, by, working.at);
 		}
 		if (left % BLESS_EVERY == 0) {
-			for (LivingEntity body : friends(working.level, by, working.at, SANCTUARY_RADIUS)) {
+			for (LivingEntity body : WreathWork.friends(working.level, by, working.at, SANCTUARY_RADIUS)) {
 				body.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, BLESS_EVERY * 2, working.whole ? 1 : 0, true, false, true), by);
 			}
 		}
@@ -260,7 +205,7 @@ public final class HopeWreath {
 	}
 
 	private static void keepOut(ServerLevel level, ServerPlayer by, Vec3 at) {
-		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(SANCTUARY_RADIUS), e -> e.isAlive() && foe(by, e) && !boss(e))) {
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(SANCTUARY_RADIUS), e -> e.isAlive() && WreathWork.foe(by, e) && !WreathWork.boss(e))) {
 			Vec3 out = mob.position().subtract(at).multiply(1.0, 0.0, 1.0);
 			if (out.lengthSqr() > SANCTUARY_RADIUS * SANCTUARY_RADIUS) {
 				continue;
@@ -272,10 +217,6 @@ public final class HopeWreath {
 		}
 	}
 
-	private static boolean boss(LivingEntity body) {
-		return body.getType().builtInRegistryHolder().is(BodyPlan.BOSSES) || Mortality.boss(body);
-	}
-
 	private static void turnShots(ServerLevel level, ServerPlayer by) {
 		Vec3 centre = by.getBoundingBox().getCenter();
 		// (a pearl or a fishing line isn't a shot, and a pearl turned would carry the wearer off)
@@ -283,7 +224,7 @@ public final class HopeWreath {
 			p -> p.isAlive() && !(p instanceof ThrownEnderpearl) && !(p instanceof FishingHook))) {
 			Vec3 way = shot.getDeltaMovement();
 			Entity owner = shot.getOwner();
-			if (owner == null || way.lengthSqr() < 0.01 || way.dot(centre.subtract(shot.position())) <= 0.0 || !foe(by, owner)) {
+			if (owner == null || way.lengthSqr() < 0.01 || way.dot(centre.subtract(shot.position())) <= 0.0 || !WreathWork.foe(by, owner)) {
 				continue;
 			}
 			shot.deflect((p, turner, random, blow) -> {
@@ -296,7 +237,7 @@ public final class HopeWreath {
 	}
 
 	private static void motes(ServerLevel level, LivingEntity body, int count) {
-		level.sendParticles(MagicFx.mote(SigilWreath.HOPE.color, 0.8F), body.getX(), body.getY(0.6), body.getZ(), count, 0.3, 0.45, 0.3, 0.02);
+		WreathWork.motes(level, body, MagicFx.mote(SigilWreath.HOPE.color, 0.8F), count);
 	}
 
 	private static void sound(ServerLevel level, ServerPlayer player, SoundEvent sound, float volume, float pitch) {

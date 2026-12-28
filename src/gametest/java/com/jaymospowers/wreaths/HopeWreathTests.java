@@ -106,9 +106,21 @@ public final class HopeWreathTests {
 		return player;
 	}
 
+	/** The powers on {@code player}'s bar from the wreath, its suit left out. */
+	private static List<String> moves(final ServerPlayer player) {
+		final List<String> moves = new ArrayList<>(SigilWreaths.moves(player));
+		moves.remove(WreathSuit.MOVE);
+		return moves;
+	}
+
 	private static Mob still(final GameTestHelper helper, final Mob mob) {
 		mob.removeFreeWill();
 		return mob;
+	}
+
+	/** The wreaths lying about {@code pos}. */
+	private static List<ItemEntity> lying(final ServerLevel level, final BlockPos pos) {
+		return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0), e -> e.getItem().getItem() instanceof SigilWreathItem);
 	}
 
 	@GameTest
@@ -120,10 +132,14 @@ public final class HopeWreathTests {
 			check(helper, SigilWreaths.available(server, SigilWreath.HOPE), "with none out a star may hold it");
 			check(helper, SigilWreaths.fall(level, pos, SigilWreath.HOPE), "the first should fall");
 			check(helper, !SigilWreaths.fall(level, pos, SigilWreath.HOPE), "a second shouldn't fall while the first is out");
+			for (final SigilWreath other : SigilWreath.values()) {
+				SigilWreaths.remember(server, other, UUID.randomUUID());
+			}
+			SigilWreaths.remember(server, SigilWreath.HOPE, SigilWreaths.idOf(lying(level, pos).get(0).getItem()));
 			for (int i = 0; i < 200; i++) {
 				check(helper, !SigilWreaths.fromStar(level, pos, level.getRandom()), "no star should hold another");
 			}
-			final List<ItemEntity> lying = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3.0), e -> e.getItem().getItem() instanceof SigilWreathItem);
+			final List<ItemEntity> lying = lying(level, pos);
 			check(helper, lying.size() == 1, "%s wreaths lie there, not one", lying.size());
 			// picked up (the stack taken, the entity gone) is not destroyed
 			final ItemEntity wreath = lying.get(0);
@@ -155,11 +171,11 @@ public final class HopeWreathTests {
 			Bonds.rest(other);
 			SigilWreaths.beat(holder, 1);
 			SigilWreaths.beat(other, 1);
-			check(helper, HopeWreath.moves(holder).size() == 4, "the one wreath should work");
-			check(helper, HopeWreath.moves(other).isEmpty(), "another shouldn't, while the one is out");
+			check(helper, moves(holder).size() == 4, "the one wreath should work");
+			check(helper, moves(other).isEmpty(), "another shouldn't, while the one is out");
 			SigilWreaths.remember(server, SigilWreath.HOPE, null);
 			SigilWreaths.beat(other, 1);
-			check(helper, HopeWreath.moves(other).size() == 4, "with the one gone, the other should become it");
+			check(helper, moves(other).size() == 4, "with the one gone, the other should become it");
 			check(helper, !SigilWreaths.available(server, SigilWreath.HOPE), "and the world should remember it");
 		});
 		done(helper);
@@ -174,13 +190,13 @@ public final class HopeWreathTests {
 		player.getInventory().add(wreath.copy());
 		check(helper, Takedowns.moves(player).isEmpty(), "carried, it should do nothing");
 		wear(player, wreath);
-		check(helper, HopeWreath.moves(player).isEmpty() && !HopeWreath.cast(player, HopeWreath.MEND), "worn but not bonded, it should do nothing");
-		HopeWreath.passive(player, HopeWreath.PASSIVE_EVERY);
+		check(helper, moves(player).isEmpty() && !SigilWreaths.cast(player, HopeWreath.MEND), "worn but not bonded, it should do nothing");
+		SigilWreaths.passive(player, HopeWreath.PASSIVE_EVERY);
 		check(helper, player.getHealth() == 10.0F, "nor heal");
 		Bonds.rest(player);
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
 		check(helper, Takedowns.moves(player).containsAll(HopeWreath.MOVES) && Takedowns.moves(player).contains(WreathSuit.MOVE), "bonded, its four powers and its suit should be on the bar, whatever's in hand: %s", Takedowns.moves(player));
-		HopeWreath.passive(player, HopeWreath.PASSIVE_EVERY);
+		SigilWreaths.passive(player, HopeWreath.PASSIVE_EVERY);
 		check(helper, player.getHealth() == 11.0F, "it should close a hurt slowly, not to %s", player.getHealth());
 		check(helper, SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY - HopeWreath.PASSIVE_COST, "and that takes charge");
 		check(helper, Takedowns.cast(player, HopeWreath.MEND) && player.getHealth() == 17.0F, "Mend from the bar should heal 6, to 17, not %s", player.getHealth());
@@ -194,7 +210,7 @@ public final class HopeWreathTests {
 		Powers.set(player, GravityPower.INSTANCE);
 		check(helper, SigilWreaths.strength(player) == SigilWreaths.WITH_POWER, "less beside a power");
 		player.setHealth(5.0F);
-		check(helper, HopeWreath.cast(player, HopeWreath.MEND), "but it should still work");
+		check(helper, SigilWreaths.cast(player, HopeWreath.MEND), "but it should still work");
 		check(helper, Math.abs(player.getHealth() - (5.0F + HopeWreath.MEND_HEAL * SigilWreaths.WITH_POWER)) < 0.01F, "Mend healed to %s", player.getHealth());
 		Powers.set(player, null);
 		done(helper);
@@ -213,7 +229,7 @@ public final class HopeWreathTests {
 			body.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 400));
 			body.igniteForSeconds(10.0F);
 		}
-		check(helper, HopeWreath.cast(player, HopeWreath.MEND) && HopeWreath.cast(player, HopeWreath.CLEANSE), "both should go");
+		check(helper, SigilWreaths.cast(player, HopeWreath.MEND) && SigilWreaths.cast(player, HopeWreath.CLEANSE), "both should go");
 		check(helper, wolf.getHealth() == 9.0F && !wolf.hasEffect(MobEffects.SLOWNESS) && !wolf.isOnFire(), "your wolf should be mended and washed");
 		check(helper, husk.getHealth() == 3.0F && husk.hasEffect(MobEffects.SLOWNESS), "a husk should be left as it was");
 		check(helper, cow.getHealth() == 3.0F && cow.hasEffect(MobEffects.SLOWNESS), "so should somebody's cow");
@@ -223,13 +239,13 @@ public final class HopeWreathTests {
 	@GameTest
 	public void whatDoesNothingCostsNothing(final GameTestHelper helper) {
 		final ServerPlayer player = wearer(helper);
-		check(helper, !HopeWreath.cast(player, HopeWreath.MEND) && !HopeWreath.cast(player, HopeWreath.CLEANSE), "nobody needs either");
+		check(helper, !SigilWreaths.cast(player, HopeWreath.MEND) && !SigilWreaths.cast(player, HopeWreath.CLEANSE), "nobody needs either");
 		check(helper, SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY, "so neither should cost");
 		player.setHealth(4.0F);
-		check(helper, HopeWreath.cast(player, HopeWreath.MEND) && SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY - HopeWreath.MEND_COST, "Mend should cost %s", HopeWreath.MEND_COST);
+		check(helper, SigilWreaths.cast(player, HopeWreath.MEND) && SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY - HopeWreath.MEND_COST, "Mend should cost %s", HopeWreath.MEND_COST);
 		SigilWreaths.addCharge(worn(player), -SigilWreaths.CAPACITY);
 		SigilWreaths.addCharge(worn(player), HopeWreath.MEND_COST - 1);
-		check(helper, !HopeWreath.cast(player, HopeWreath.MEND) && SigilWreaths.charge(worn(player)) == HopeWreath.MEND_COST - 1, "too low, it shouldn't go");
+		check(helper, !SigilWreaths.cast(player, HopeWreath.MEND) && SigilWreaths.charge(worn(player)) == HopeWreath.MEND_COST - 1, "too low, it shouldn't go");
 		done(helper);
 	}
 
@@ -257,7 +273,7 @@ public final class HopeWreathTests {
 		final ServerPlayer player = wearer(helper);
 		final Mob husk = still(helper, helper.spawn(EntityTypes.HUSK, new Vec3(6.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
 		final Mob cow = still(helper, helper.spawn(EntityTypes.COW, new Vec3(2.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
-		check(helper, HopeWreath.cast(player, HopeWreath.SANCTUARY), "it should be laid");
+		check(helper, SigilWreaths.cast(player, HopeWreath.SANCTUARY), "it should be laid");
 		final Vec3 middle = player.position();
 		final int[] ticks = {0};
 		helper.onEachTick(() -> {
@@ -284,7 +300,7 @@ public final class HopeWreathTests {
 		final Arrow theirs = shot(level, husk, middle.add(3.0, 0.0, 0.0), new Vec3(-1.0, 0.0, 0.0)),
 			ours = shot(level, wolf, middle.add(3.0, 0.0, 1.0), new Vec3(-1.0, 0.0, 0.0)),
 			away = shot(level, husk, middle.add(3.0, 0.0, -1.0), new Vec3(1.0, 0.0, 0.0));
-		check(helper, HopeWreath.cast(player, HopeWreath.WARD), "it should go up");
+		check(helper, SigilWreaths.cast(player, HopeWreath.WARD), "it should go up");
 		HopeWreath.tick(player);
 		check(helper, theirs.getDeltaMovement().x > 1.0 && theirs.getOwner() == player, "a foe's shot should fly back: %s", theirs.getDeltaMovement());
 		check(helper, ours.getDeltaMovement().x < 0.0 && ours.getOwner() == wolf, "a friend's should fly on");

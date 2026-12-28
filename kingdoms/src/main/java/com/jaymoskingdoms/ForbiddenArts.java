@@ -77,6 +77,14 @@ public final class ForbiddenArts {
 		com.jaymoskingdoms.spirits.Grue.darkAct(player);
 	}
 
+	/**
+	 * A power of the blood or death sigil wreath used by {@code player} (Jaymo's Powers' {@code wreaths/SigilWreaths} calls it): the crime if a
+	 * realm's people see it. The magic is the wreath's own, so it leaves no corruption on them.
+	 */
+	public static void wreath(ServerPlayer player, boolean blood) {
+		Theft.forbidden(player, player.level(), player.blockPosition(), blood);
+	}
+
 	/** (0.7.465) {@code player}'s spirit stops a forbidden cast before it's made (the Grue is near): true if it did, and the cast mustn't happen. */
 	static boolean stayed(Player player) {
 		// (or a pact that forbids it, the Lantern Warden's: refused, unless it's broken on purpose, {@link Vows})

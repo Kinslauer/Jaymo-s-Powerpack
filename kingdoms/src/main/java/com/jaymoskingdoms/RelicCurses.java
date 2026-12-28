@@ -87,7 +87,7 @@ public final class RelicCurses {
 
 	/** Whether {@code stack} clings to {@code player}: cursed so, and bonded to them. Nothing clings in creative. */
 	public static boolean clings(Player player, ItemStack stack) {
-		return !stack.isEmpty() && !player.isCreative() && "clinging".equals(ItemCurses.tag(stack)) && ItemBonds.bonded(player, stack);
+		return !stack.isEmpty() && !player.isCreative() && "clinging".equals(ItemCurses.tag(stack)) && ItemBonds.bonded(player, stack) && ItemBonds.clinging(player, stack);
 	}
 
 	private static void drink(ServerPlayer player) {
