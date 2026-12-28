@@ -31835,3 +31835,10 @@ Built; not played.
 - **Guards**: in a fight they put the lantern away and leave it for 3 seconds after, and once they draw a blade they keep it at least 2 seconds before going back to the bow. (`NightLights`, `GuardWatch`, `WeaponSense`)
 - **Roofs and houses**: caravans and families on the road are set down on an open street, not on top of a house or, with horse and cart, inside it. Arrivals on top of a crowd spread through the town. Awnings count as roofs, townsfolk don't pick a seat on one (a ruler keeps an open throne), and in a town whoever stands idle up there with no way down is moved to the street. Guards at castle posts stay. (`OffRoofs`, `Caravans`, `Emigrants`, `GroundSeats`)
 - Built; not played.
+
+## 0.26.84 (2026-12-28): civilian combat safety, crouch-only stealth HUD, and combat-safe area intros (#4343)
+
+- **Civilians pause work and flee fights**: villagers witnessing nearby fights (including fights involving players or other villagers) put work aside, drop work scenes, suppress closing-time warnings during combat, and flee while guards and fighters stand firm (`Frights`, `Panics`, `Bloodshed`, `Frontierfolk`, `Jobs`, `WorkScenes`, `Workers`).
+- **Top stealth HUD only while crouching**: the awareness eye and stealth meter at the top of the screen now only show in the ring's low stances, matching the stealth ring (`SensesClient`).
+- **Combat-safe, deduplicated area cutscenes**: area intros now wait while you are in combat, and a boss's entrance waits while you're fighting something else (`PlaceIntros`, `BossIntros`). After an area intro, no other place within 500 blocks gets one for 10 minutes; a kind of place passed over this way still gets its intro elsewhere.
+- Built; not played.

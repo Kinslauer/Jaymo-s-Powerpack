@@ -20725,3 +20725,8 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - **Search or spare**: with an empty hand, Shift + right-click on someone you can search only searches them, however long it's held. (`TakedownsClient`, `ContextHints`)
 - **Dragging someone**: hold right-click to throw, tap to set down, Shift + right-click to lift them into your arms. Two quick clicks are no longer taken for one hold. (`CarryUseMixin`)
 - Built; not played.
+
+## 0.39.85 (2026-12-28): slower rust and dirtiness buildup (#4343)
+
+- **Half-speed rust and grime**: armour dirtiness (`ArmourGrime`), gear rust (`Rust`), and wet iron block rusting (`RustingIron`) now build up at half their previous rates, taking twice as long to accumulate.
+- Built; not played.
