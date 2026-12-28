@@ -45,11 +45,29 @@ public final class HopeWreathTests {
 		}
 	}
 
+	/** Everybody these tests put in the world, taken out again as each test ends. */
+	private static final List<ServerPlayer> PLAYERS = new ArrayList<>();
+
+	/** The test passed: its players leave the world. */
+	private static void done(final GameTestHelper helper) {
+		PLAYERS.removeIf(player -> {
+			if (!helper.getBounds().inflate(1.0).contains(player.position())) {
+				return false;
+			}
+			player.discard();
+			return true;
+		});
+		helper.succeed();
+	}
+
 	private static ServerPlayer someone(final GameTestHelper helper) {
 		final UUID id = UUID.randomUUID();
 		final ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "hope" + id.toString().substring(0, 8)));
 		player.setGameMode(GameType.SURVIVAL);
 		player.setPos(helper.absoluteVec(new Vec3(4.0, 1.0, 4.0)));
+		// (in the world, as a real player is: the powers look round for whom they help, the wearer among them)
+		helper.getLevel().addNewPlayer(player);
+		PLAYERS.add(player);
 		return player;
 	}
 
@@ -122,7 +140,7 @@ public final class HopeWreathTests {
 			check(helper, SigilWreaths.available(server, SigilWreath.HOPE), "destroyed, it should be back among the stars");
 			check(helper, !SigilWreaths.bring(server, SigilWreath.HOPE).isEmpty(), "and able to fall again");
 		});
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -144,7 +162,7 @@ public final class HopeWreathTests {
 			check(helper, HopeWreath.moves(other).size() == 4, "with the one gone, the other should become it");
 			check(helper, !SigilWreaths.available(server, SigilWreath.HOPE), "and the world should remember it");
 		});
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -166,7 +184,7 @@ public final class HopeWreathTests {
 		check(helper, player.getHealth() == 11.0F, "it should close a hurt slowly, not to %s", player.getHealth());
 		check(helper, SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY - HopeWreath.PASSIVE_COST, "and that takes charge");
 		check(helper, Takedowns.cast(player, HopeWreath.MEND) && player.getHealth() == 17.0F, "Mend from the bar should heal 6, to 17, not %s", player.getHealth());
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -179,7 +197,7 @@ public final class HopeWreathTests {
 		check(helper, HopeWreath.cast(player, HopeWreath.MEND), "but it should still work");
 		check(helper, Math.abs(player.getHealth() - (5.0F + HopeWreath.MEND_HEAL * SigilWreaths.WITH_POWER)) < 0.01F, "Mend healed to %s", player.getHealth());
 		Powers.set(player, null);
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -199,7 +217,7 @@ public final class HopeWreathTests {
 		check(helper, wolf.getHealth() == 9.0F && !wolf.hasEffect(MobEffects.SLOWNESS) && !wolf.isOnFire(), "your wolf should be mended and washed");
 		check(helper, husk.getHealth() == 3.0F && husk.hasEffect(MobEffects.SLOWNESS), "a husk should be left as it was");
 		check(helper, cow.getHealth() == 3.0F && cow.hasEffect(MobEffects.SLOWNESS), "so should somebody's cow");
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -212,7 +230,7 @@ public final class HopeWreathTests {
 		SigilWreaths.addCharge(worn(player), -SigilWreaths.CAPACITY);
 		SigilWreaths.addCharge(worn(player), HopeWreath.MEND_COST - 1);
 		check(helper, !HopeWreath.cast(player, HopeWreath.MEND) && SigilWreaths.charge(worn(player)) == HopeWreath.MEND_COST - 1, "too low, it shouldn't go");
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest
@@ -224,14 +242,14 @@ public final class HopeWreathTests {
 		withNoneOut(helper, () -> {
 			SigilWreaths.beat(player, SigilWreaths.REST_EVERY);
 			check(helper, SigilWreaths.charge(worn(player)) == 300, "on their feet it shouldn't come back");
-			player.startSleeping(player.blockPosition());
+			player.setSleepingPos(player.blockPosition());
 			SigilWreaths.beat(player, SigilWreaths.REST_EVERY);
 			check(helper, SigilWreaths.charge(worn(player)) == 300 + SigilWreaths.REST_GAIN, "lying down it should, slowly");
-			player.stopSleeping();
+			player.clearSleepingPos();
 		});
 		SigilWreaths.slept(player);
 		check(helper, SigilWreaths.charge(worn(player)) == SigilWreaths.CAPACITY, "a night should fill it");
-		helper.succeed();
+		done(helper);
 	}
 
 	@GameTest(maxTicks = 100)
@@ -249,7 +267,7 @@ public final class HopeWreathTests {
 				check(helper, !husk.hasEffect(MobEffects.RESISTANCE), "a husk shouldn't");
 				check(helper, husk.position().subtract(middle).horizontalDistance() > 2.5, "the husk should be pushed out, not %s off", husk.position().subtract(middle).horizontalDistance());
 				check(helper, cow.position().subtract(middle).horizontalDistance() < 2.5, "the cow should be let be");
-				helper.succeed();
+				done(helper);
 			}
 		});
 	}
@@ -274,7 +292,7 @@ public final class HopeWreathTests {
 		for (final Arrow arrow : List.of(theirs, ours, away)) {
 			arrow.discard();
 		}
-		helper.succeed();
+		done(helper);
 	}
 
 	/** Runs {@code ticks} ticks of {@code player}'s suit, one each game tick, then {@code then}. */
@@ -304,7 +322,7 @@ public final class HopeWreathTests {
 			check(helper, SigilWreaths.charge(worn(player)) < SigilWreaths.CAPACITY - WreathSuit.CALL_COST, "and drain the wreath");
 			check(helper, Takedowns.cast(player, WreathSuit.MOVE) && !WreathSuit.on(player), "the bar should send it back");
 			check(helper, player.getAttributeValue(Attributes.ARMOR) == bare, "and its protection with it");
-			helper.succeed();
+			done(helper);
 		});
 	}
 
@@ -320,7 +338,7 @@ public final class HopeWreathTests {
 		after(helper, spent, WreathSuit.UP_TICKS + 25, () -> {
 			check(helper, SigilWreaths.charge(worn(spent)) == 0 && !WreathSuit.on(spent), "spent, it should go back too");
 			check(helper, !Takedowns.cast(spent, WreathSuit.MOVE) && !WreathSuit.on(spent), "and not come again with nothing left");
-			helper.succeed();
+			done(helper);
 		});
 	}
 
