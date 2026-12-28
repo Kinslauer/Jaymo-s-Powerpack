@@ -29,7 +29,8 @@ public class PangaeaWalkTests {
 		check(helper, level != null, "there should be a joined land to look over");
 		PangaeaLand land = Pangaea.trial();
 		Set<World> there = EnumSet.copyOf(land.there());
-		check(helper, there.containsAll(List.of(World.OVERWORLD, World.MOON, World.RUSTFALL, World.GLACIA, World.CINDER, World.VERDANT, World.SOLMERE, World.WROTH)),
+		check(helper, there.containsAll(List.of(World.OVERWORLD, World.MOON, World.RUSTFALL, World.GLACIA, World.CINDER, World.VERDANT, World.SOLMERE, World.WROTH, World.HALFDAY, World.FATHOM, World.TWAIN,
+			World.CULLET, World.LONGBONE, World.WORKS)),
 			"worlds whose ground couldn't be read: only %s", there);
 		java.util.ArrayDeque<int[]> seams = new java.util.ArrayDeque<>();
 		Set<World> done = EnumSet.noneOf(World.class);

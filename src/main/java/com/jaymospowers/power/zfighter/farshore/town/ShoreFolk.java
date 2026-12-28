@@ -2,12 +2,15 @@ package com.jaymospowers.power.zfighter.farshore.town;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.farshore.ShoreTown;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farshore.life.ShoreBeast;
 import com.jaymospowers.power.zfighter.incursion.Landing;
+import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.incursion.Raids;
+import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -117,7 +120,7 @@ public final class ShoreFolk {
 	/** On each of them; Kingdoms' {@code ShoreTownFolk} has the same. */
 	private static final String TAG = "jaymospowers_shore_folk";
 
-	/** On Halfday: when each empty place fell empty, how many have had each place before, and each one's face ("KEEPER.0"). */
+	/** On the Overworld: when each empty place fell empty, how many have had each place before, and each one's face ("KEEPER.0"). */
 	public static final AttachmentType<Map<String, Long>> FELL = AttachmentRegistry.create(JaymosPowers.id("shore_folk_fell"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 	public static final AttachmentType<Map<String, Integer>> BEFORE = AttachmentRegistry.create(JaymosPowers.id("shore_folk_before"),
@@ -155,9 +158,9 @@ public final class ShoreFolk {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Who who = entity instanceof PathfinderMob ? ABOUT.remove(entity) : null;
 			if (who != null && entity.level() instanceof ServerLevel level) {
-				Map<String, Long> fell = new HashMap<>(level.getAttachedOrElse(FELL, Map.of()));
+				Map<String, Long> fell = new HashMap<>(level.getServer().overworld().getAttachedOrElse(FELL, Map.of()));
 				fell.put(who.name(), level.getServer().overworld().getGameTime());
-				level.setAttached(FELL, Map.copyOf(fell));
+				level.getServer().overworld().setAttached(FELL, Map.copyOf(fell));
 			}
 		});
 	}
@@ -187,11 +190,17 @@ public final class ShoreFolk {
 			}
 			return true;
 		});
-		ServerLevel level = server.getLevel(ShoreWorld.HALFDAY.level());
+		ServerLevel level = server.getLevel(homeless(server) ? SpaceFlight.DEEP_SPACE : ShoreWorld.HALFDAY.level());
 		if (level == null || level.players().isEmpty() && ABOUT.isEmpty()) {
 			return;
 		}
-		ABOUT.keySet().removeIf(Entity::isRemoved);
+		ABOUT.keySet().removeIf(mob -> {
+			if (mob.level() != level) {
+				// (their world has gone from under them: they turn up at the Farwatch's post)
+				mob.discard();
+			}
+			return mob.isRemoved();
+		});
 		if (now % 40 == 0) {
 			comesAndGoes(level);
 		}
@@ -200,12 +209,33 @@ public final class ShoreFolk {
 		}
 	}
 
+	/** Whether Halfday has been lost, and the town with it. Those of {@link #GOT_OUT} are at the Farwatch's post by the tear from then on. */
+	static boolean homeless(MinecraftServer server) {
+		return LostWorlds.is(server, ShoreWorld.HALFDAY.dest());
+	}
+
+	/** Who got out again, and where each stands from the middle of the post's deck. */
+	private static final Map<Who, BlockPos> GOT_OUT = Map.of(Who.KEEPER, new BlockPos(-1, 1, 2), Who.READER, new BlockPos(3, 1, 2), Who.TRADER, new BlockPos(1, 1, -3));
+
+	private static BlockPos middle(ServerLevel level) {
+		return homeless(level.getServer()) ? BlockPos.containing(SpacePlaces.ALL.get(SpacePlaces.SHORE_WATCH).centre()) : ShoreTown.middle();
+	}
+
+	/** Where {@code who} belongs now; null for one who didn't get out. */
+	private static @Nullable BlockPos spot(ServerLevel level, Who who) {
+		if (!homeless(level.getServer())) {
+			return who.spot();
+		}
+		BlockPos off = GOT_OUT.get(who);
+		return off == null ? null : middle(level).offset(off);
+	}
+
 	private static void comesAndGoes(ServerLevel level) {
-		BlockPos middle = ShoreTown.middle();
+		BlockPos middle = middle(level);
 		double near = Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
 			if (!player.isSpectator()) {
-				near = Math.min(near, Math.hypot(player.getX() - middle.getX(), player.getZ() - middle.getZ()));
+				near = Math.min(near, Math.sqrt(player.blockPosition().distSqr(middle)));
 			}
 		}
 		if (near > GONE) {
@@ -213,14 +243,16 @@ public final class ShoreFolk {
 			ABOUT.clear();
 			return;
 		}
-		if (near > OUT || !level.isLoaded(middle)) {
+		// (the post is small, and raised only for somebody near)
+		if (near > (homeless(level.getServer()) ? 36.0 : OUT) || !level.isLoaded(middle)) {
 			return;
 		}
 		long time = level.getServer().overworld().getGameTime();
-		Map<String, Long> fell = level.getAttachedOrElse(FELL, Map.of());
-		Map<String, Integer> before = level.getAttachedOrElse(BEFORE, Map.of());
+		Map<String, Long> fell = level.getServer().overworld().getAttachedOrElse(FELL, Map.of());
+		Map<String, Integer> before = level.getServer().overworld().getAttachedOrElse(BEFORE, Map.of());
 		for (Who who : Who.values()) {
-			if (ABOUT.containsValue(who)) {
+			BlockPos spot = spot(level, who);
+			if (spot == null || ABOUT.containsValue(who)) {
 				continue;
 			}
 			Long when = fell.get(who.name());
@@ -231,37 +263,36 @@ public final class ShoreFolk {
 				Map<String, Long> less = new HashMap<>(fell);
 				less.remove(who.name());
 				fell = Map.copyOf(less);
-				level.setAttached(FELL, fell);
+				level.getServer().overworld().setAttached(FELL, fell);
 				Map<String, Integer> more = new HashMap<>(before);
 				more.merge(who.name(), 1, Integer::sum);
 				before = Map.copyOf(more);
-				level.setAttached(BEFORE, before);
+				level.getServer().overworld().setAttached(BEFORE, before);
 			}
-			BlockPos spot = who.spot();
 			if (!level.isLoaded(spot) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.containing(spot).pack())) {
 				continue;
 			}
-			come(level, who, before.getOrDefault(who.name(), 0));
+			come(level, who, spot, before.getOrDefault(who.name(), 0));
 			// (one at a time: MCA's people aren't cheap to make)
 			return;
 		}
 	}
 
-	private static void come(ServerLevel level, Who who, int before) {
+	private static void come(ServerLevel level, Who who, BlockPos spot, int before) {
 		String face = who.name() + "." + before;
-		CompoundTag look = level.getAttachedOrElse(FACES, Map.of()).getOrDefault(face, new CompoundTag());
+		CompoundTag look = level.getServer().overworld().getAttachedOrElse(FACES, Map.of()).getOrDefault(face, new CompoundTag());
 		// (whoever comes after may be anyone)
 		boolean female = before % 2 == 0 == who.female;
 		if (!(KingdomsCompat.call("ShoreTownFolk", "spawn",
-			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null, level, Vec3.atBottomCenterOf(who.spot()),
+			new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, String.class, CompoundTag.class}, null, level, Vec3.atBottomCenterOf(spot),
 			level.getRandom().nextFloat() * 360.0F, female, who.people.key(), who.name(before), look) instanceof PathfinderMob mob)) {
 			return;
 		}
 		ABOUT.put(mob, who);
 		if (look.isEmpty() && KingdomsCompat.call("ZFighterFolk", "look", new Class<?>[] {Entity.class}, null, mob) instanceof CompoundTag made) {
-			Map<String, CompoundTag> faces = new HashMap<>(level.getAttachedOrElse(FACES, Map.of()));
+			Map<String, CompoundTag> faces = new HashMap<>(level.getServer().overworld().getAttachedOrElse(FACES, Map.of()));
 			faces.put(face, made);
-			level.setAttached(FACES, Map.copyOf(faces));
+			level.getServer().overworld().setAttached(FACES, Map.copyOf(faces));
 		}
 		var health = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
@@ -292,11 +323,15 @@ public final class ShoreFolk {
 			return;
 		}
 		mob.setTarget(null);
-		BlockPos spot = who.spot();
+		BlockPos spot = spot(level, who);
+		if (spot == null) {
+			return;
+		}
 		double off = mob.position().distanceTo(Vec3.atBottomCenterOf(spot));
+		double strays = homeless(level.getServer()) ? 1.5 : STRAYS;
 		boolean throwing = who.does.equals("thrower") && ShoreThrowers.called(level);
 		Player near = level.getNearestPlayer(mob, 5.0);
-		if (near != null && !throwing && off < STRAYS + 3.0) {
+		if (near != null && !throwing && off < strays + 3.0) {
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(near, 30.0F, 30.0F);
 			return;
@@ -304,9 +339,9 @@ public final class ShoreFolk {
 		if (!mob.getNavigation().isDone()) {
 			return;
 		}
-		if (off > (throwing ? 1.6 : STRAYS)) {
+		if (off > (throwing ? 1.6 : strays)) {
 			mob.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, throwing ? 0.9 : 0.6);
-		} else if (!throwing && level.getRandom().nextInt(28) == 0) {
+		} else if (!throwing && strays > 2.0 && level.getRandom().nextInt(28) == 0) {
 			mob.getNavigation().moveTo(spot.getX() + level.getRandom().nextInt(7) - 3 + 0.5, spot.getY(), spot.getZ() + level.getRandom().nextInt(7) - 3 + 0.5, 0.5);
 		}
 	}

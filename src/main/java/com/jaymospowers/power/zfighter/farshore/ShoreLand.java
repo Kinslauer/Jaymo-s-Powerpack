@@ -232,6 +232,32 @@ public final class ShoreLand {
 		return (int) Math.round(h + 13.0 * ease((60.0 - from) / 60.0));
 	}
 
+	// ---------------------------------------------------------------- a piece of it, on the joined land ({@code pangaea.PangaeaSource})
+
+	/** What level of {@code world}'s comes to the joined land's sea. */
+	public static int seaOf(ShoreWorld world) {
+		return world == ShoreWorld.FATHOM ? SEA : RIVER + 1;
+	}
+
+	/** Which part of {@code world} a piece is taken from (its middle, x and z), by two rolls: well away from anything built there, and where it's most itself. */
+	public static int[] part(ShoreWorld world, double a, double b) {
+		int z = (int) ((b < 0.5 ? -1 : 1) * (2600 + 9000 * Math.abs(b - 0.5) * 2.0));
+		return switch (world) {
+			// (across the strip, with night down one side of it or noon down the other)
+			case HALFDAY -> new int[] {(int) (a * 700.0 - 350.0), z};
+			// (one of its two lands, clear of the hole in the middle and of the edge)
+			case TWAIN -> new int[] {(int) (Math.cos(a * Math.PI * 2.0) * 640.0), (int) (Math.sin(a * Math.PI * 2.0) * 640.0) + (b < 0.5 ? 0 : ShoreWorld.OTHER)};
+			// (its spine down the middle)
+			case LONGBONE -> new int[] {(int) Math.round(a * 8.0 - 4.0) * SPINE, z};
+			default -> new int[] {(int) ((a - 0.5) * 16000.0), z};
+		};
+	}
+
+	/** How high to look for what stands on ground at {@code ground}: Twain's other land isn't on it. */
+	public int over(int ground) {
+		return this.world == ShoreWorld.TWAIN ? ground + 14 : 300;
+	}
+
 	// ---------------------------------------------------------------- blocks
 
 	static BlockState block(String id) {

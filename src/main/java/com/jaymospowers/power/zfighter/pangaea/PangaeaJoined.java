@@ -26,9 +26,10 @@ import org.jspecify.annotations.Nullable;
  * looking in the old place again.
  *
  * @param round which joining of this world this is, from 1
+ * @param landed the worlds that came down on it since, and where
  * @param on    whether it's the joined land now, or has been put back
  */
-record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World> worlds, PangaeaKept kept) {
+record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World> worlds, PangaeaKept kept, List<PangaeaPlan.Landed> landed) {
 	private static final String FILE = "pangaea.dat";
 	/** The last joining of the world that's running, over or not; null if there never was one. Read by the disk's threads too. */
 	private static volatile @Nullable PangaeaJoined last;
@@ -49,7 +50,14 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 	}
 
 	PangaeaJoined over() {
-		return new PangaeaJoined(this.round, false, this.seed, this.x, this.z, this.worlds, this.kept);
+		return new PangaeaJoined(this.round, false, this.seed, this.x, this.z, this.worlds, this.kept, this.landed);
+	}
+
+	/** The same, with {@code one} come down on it. */
+	PangaeaJoined with(PangaeaPlan.Landed one) {
+		List<PangaeaPlan.Landed> all = new ArrayList<>(this.landed);
+		all.add(one);
+		return new PangaeaJoined(this.round, this.on, this.seed, this.x, this.z, this.worlds, this.kept, List.copyOf(all));
 	}
 
 	static void set(MinecraftServer server, PangaeaJoined joined) throws IOException {
@@ -61,6 +69,7 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 		tag.putInt("x", joined.x);
 		tag.putInt("z", joined.z);
 		tag.putString("worlds", String.join(" ", joined.worlds.stream().map(World::name).toList()));
+		tag.putString("landed", String.join(" ", joined.landed.stream().map(l -> l.world().name() + "," + l.cellX() + "," + l.cellZ()).toList()));
 		tag.putLongArray("kept", joined.kept.chunks().toLongArray());
 		Files.createDirectories(file.getParent());
 		Path fresh = file.resolveSibling(FILE + "_new");
@@ -82,8 +91,15 @@ record PangaeaJoined(int round, boolean on, long seed, int x, int z, List<World>
 			for (String name : tag.getStringOr("worlds", "").split(" ")) {
 				Arrays.stream(World.values()).filter(world -> world.name().equals(name)).forEach(worlds::add);
 			}
+			List<PangaeaPlan.Landed> landed = new ArrayList<>();
+			for (String one : tag.getStringOr("landed", "").split(" ")) {
+				String[] parts = one.split(",");
+				if (parts.length == 3) {
+					Arrays.stream(World.values()).filter(world -> world.name().equals(parts[0])).forEach(world -> landed.add(new PangaeaPlan.Landed(world, Integer.parseInt(parts[1]), Integer.parseInt(parts[2]))));
+				}
+			}
 			last = new PangaeaJoined(tag.getIntOr("round", 1), tag.getBooleanOr("on", false), tag.getLongOr("seed", 0L), tag.getIntOr("x", 0), tag.getIntOr("z", 0),
-				List.copyOf(worlds), new PangaeaKept(new LongOpenHashSet(tag.getLongArray("kept").orElseGet(() -> new long[0]))));
+				List.copyOf(worlds), new PangaeaKept(new LongOpenHashSet(tag.getLongArray("kept").orElseGet(() -> new long[0]))), List.copyOf(landed));
 		} catch (IOException e) {
 			throw new IllegalStateException("This world's joined land (" + file + ") can't be read; a copy of the world from before is needed", e);
 		}

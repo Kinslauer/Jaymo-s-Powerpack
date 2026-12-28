@@ -110,6 +110,9 @@ public final class ShoreFolkTalk {
 	private static Component first(ServerPlayer player, LivingEntity npc, ShoreFolk.Who who) {
 		MinecraftServer server = player.level().getServer();
 		Incursion.State state = Incursion.state(server);
+		if (ShoreFolk.homeless(server)) {
+			return Component.translatable(KEY + who.does + ".lost");
+		}
 		if (state.on() && state.target() == ShoreWorld.HALFDAY.dest()) {
 			return line(npc, state.closing() ? "ours.closing" : "ours.seen");
 		}
@@ -142,7 +145,7 @@ public final class ShoreFolkTalk {
 		}
 		switch (who.does) {
 			case "keeper" -> {
-				if (takenIn(player) && mine(player) < 0) {
+				if (takenIn(player) && mine(player) < 0 && !ShoreFolk.homeless(server)) {
 					options.add(ZFighterNpcs.Option.of(KEY + "opt.house", true, () -> house(player, npc, who)));
 				}
 				options.add(says(player, npc, who, "town", "keeper.town"));

@@ -41,6 +41,8 @@ public final class ShoreGenerator extends ChunkGenerator {
 
 	private final ShoreWorld world;
 	private final List<Holder<Biome>> biomes;
+	/** Its land, for whoever makes ground of it without a level round it: a piece of the joined land ({@code pangaea.PangaeaSource}). */
+	private volatile ShoreLand known;
 
 	private ShoreGenerator(String world, List<Holder<Biome>> biomes) {
 		super(new Biomes(ShoreWorld.valueOf(world.toUpperCase(java.util.Locale.ROOT)), biomes));
@@ -53,6 +55,17 @@ public final class ShoreGenerator extends ChunkGenerator {
 		return CODEC;
 	}
 
+	/** Said once, before any piece of it is made. */
+	public ShoreGenerator knows(ShoreLand land) {
+		this.known = land;
+		return this;
+	}
+
+	private ShoreLand knows() {
+		ShoreLand land = this.known;
+		return land == null ? ShoreLand.any(this.world) : land;
+	}
+
 	/** Left for {@link #buildTerrain}. */
 	@Override
 	public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structures, ChunkAccess chunk) {
@@ -63,7 +76,7 @@ public final class ShoreGenerator extends ChunkGenerator {
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structures,
 		BiomeManager manager, WorldGenRegion region, Set<Holder<Biome>> possibleBiomes) {
 		try {
-			ShoreLand.of(this.world, region.getSeed()).fill(chunk, (qx, qy, qz) -> this.biomes.get(biome(this.world, qx, qy, qz) % this.biomes.size()));
+			(region == null ? this.knows() : ShoreLand.of(this.world, region.getSeed())).fill(chunk, (qx, qy, qz) -> this.biomes.get(biome(this.world, qx, qy, qz) % this.biomes.size()));
 			return CompletableFuture.completedFuture(chunk);
 		} catch (RuntimeException | LinkageError e) {
 			JaymosPowers.LOGGER.error("{}'s chunk {} couldn't be made", this.world.key, chunk.getPos(), e);

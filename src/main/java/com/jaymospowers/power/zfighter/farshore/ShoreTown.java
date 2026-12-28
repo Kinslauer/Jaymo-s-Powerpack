@@ -93,7 +93,10 @@ public final class ShoreTown {
 		if (pos.getMaxBlockX() < X - HALF || pos.getMinBlockX() > X + HALF || pos.getMaxBlockZ() < Z - HALF || pos.getMinBlockZ() > Z + HALF) {
 			return;
 		}
-		StructureTemplate template = level.getLevel().getStructureManager().getOrCreate(JaymosPowers.id("far_shore/lastlight"));
+		StructureTemplate template = level.getLevel().getServer().getStructureTemplateManager().get(JaymosPowers.id("far_shore/lastlight")).orElse(null);
+		if (template == null) {
+			return;
+		}
 		BlockPos corner = new BlockPos(X - HALF, Y - GROUND, Z - HALF);
 		StructurePlaceSettings place = new StructurePlaceSettings().setKnownShape(true)
 			.setBoundingBox(new BoundingBox(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxY(), pos.getMaxBlockZ()));

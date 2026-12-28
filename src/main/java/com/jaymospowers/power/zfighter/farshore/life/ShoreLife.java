@@ -2,7 +2,9 @@ package com.jaymospowers.power.zfighter.farshore.life;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.farshore.ShoreLand;
+import com.jaymospowers.power.zfighter.farshore.ShoreTown;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.pangaea.PangaeaRules;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -92,6 +94,10 @@ public final class ShoreLife {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ShoreWorld world = ShoreWorld.of(player.level());
+				if (world == null) {
+					// (or a piece of one that came down at home)
+					world = PangaeaRules.shore(player);
+				}
 				if (world != null && player.isAlive() && !player.isSpectator()) {
 					comes(player.level(), player, world);
 				}
@@ -155,7 +161,7 @@ public final class ShoreLife {
 				grazers++;
 			}
 		}
-		if (world == ShoreWorld.TWAIN && level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(LETS_GO) == 0
+		if (world == ShoreWorld.of(level) && world == ShoreWorld.TWAIN && level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(LETS_GO) == 0
 			&& round.stream().noneMatch(b -> b instanceof ShoreHunter.Underling)) {
 			letsGo(level, player);
 		}
@@ -220,10 +226,13 @@ public final class ShoreLife {
 			return null;
 		}
 		ShoreWorld world = ShoreWorld.of(level);
+		if (world == null) {
+			return piece(level, kind, x, z);
+		}
 		switch (kind) {
 			case DUSKSTRIDER, SUNBACK, PALEHOUND -> {
 				double day = ShoreWorld.day(x);
-				if (kind == ShoreKind.DUSKSTRIDER ? day < 0.36 || day > 0.66 : kind == ShoreKind.SUNBACK ? day < 0.68 : day > 0.34) {
+				if (ShoreTown.in(x, z, 12) || kind == ShoreKind.DUSKSTRIDER ? day < 0.36 || day > 0.66 : kind == ShoreKind.SUNBACK ? day < 0.68 : day > 0.34) {
 					return null;
 				}
 			}
@@ -247,6 +256,19 @@ public final class ShoreLife {
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		boolean within = world == ShoreWorld.WORKS || player.getBlockY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - UNDER;
 		return within ? floor(level, x, player.getBlockY(), z) : stands(level, new BlockPos(x, top, z)) ? new BlockPos(x, top, z) : null;
+	}
+
+	/** The same on a piece of that world on the joined land: what walks, on the ground; the shoals in what's left of their sea; the rest didn't live through it. */
+	private static @Nullable BlockPos piece(ServerLevel level, ShoreKind kind, int x, int z) {
+		if (kind == ShoreKind.RAFTBACK || kind == ShoreKind.LAMPJAW || kind == ShoreKind.GAPWING || !PangaeaRules.shore(level, x, z, kind.world)) {
+			return null;
+		}
+		BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+		if (kind == ShoreKind.SKIMMER) {
+			BlockPos under = top.below(3);
+			return level.getFluidState(under).isEmpty() || level.getFluidState(under.below(3)).isEmpty() ? null : under;
+		}
+		return stands(level, top) ? top : null;
 	}
 
 	/** A floor with room over it near that height, or null. */

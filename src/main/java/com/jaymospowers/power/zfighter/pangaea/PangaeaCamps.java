@@ -53,7 +53,8 @@ final class PangaeaCamps {
 			case CINDER -> new Stuff("polished_basalt", "polished_blackstone", "blackstone_slab", "blackstone_stairs", "blackstone", "shroomlight", "black_wool", "chiseled_polished_blackstone");
 			case VERDANT -> new Stuff("stripped_mangrove_log", "mud_bricks", "mangrove_slab", "mangrove_stairs", "mossy_cobblestone", "verdant_froglight", "green_wool", "mangrove_planks");
 			case SOLMERE -> new Stuff("cut_sandstone", "smooth_sandstone", "smooth_sandstone_slab", "smooth_sandstone_stairs", "sandstone", "ochre_froglight", "yellow_wool", "jungle_planks");
-			case WROTH, OVERWORLD -> new Stuff("stripped_dark_oak_log", "cobbled_deepslate", "dark_oak_slab", "dark_oak_stairs", "blackstone", "ochre_froglight", "gray_wool",
+			// (and nobody of the Far Shore's has a hold)
+			case WROTH, OVERWORLD, HALFDAY, FATHOM, TWAIN, CULLET, LONGBONE, WORKS -> new Stuff("stripped_dark_oak_log", "cobbled_deepslate", "dark_oak_slab", "dark_oak_stairs", "blackstone", "ochre_froglight", "gray_wool",
 				"dark_oak_planks");
 		};
 	}

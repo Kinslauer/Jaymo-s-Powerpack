@@ -57,6 +57,7 @@ public final class Pangaea {
 		});
 		PangaeaSwitch.init();
 		PangaeaHolds.init();
+		PangaeaLanding.init();
 		PangaeaSky.init();
 	}
 
@@ -118,7 +119,7 @@ public final class Pangaea {
 		synchronized (Pangaea.class) {
 			if (laid == null || laid.joined != joined) {
 				Stacked.Ground own = Stacked.overworldGround(running.overworld());
-				laid = new Laid(joined, make(running, new PangaeaPlan(joined.seed(), joined.x(), joined.z(), joined.worlds()), joined.kept(), own.shift(),
+				laid = new Laid(joined, make(running, new PangaeaPlan(joined.seed(), joined.x(), joined.z(), joined.worlds(), joined.landed()), joined.kept(), own.shift(),
 					Stacked.own(running.overworld())));
 			}
 			return laid.land;
