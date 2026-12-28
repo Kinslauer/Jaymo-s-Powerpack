@@ -199,7 +199,9 @@ public final class GatekeeperTests {
 		helper.succeedWhen(() -> {
 			check(helper, most[0] == TheGatekeeper.CALLS, "he should have called %s of them, not %s (doing %s)", TheGatekeeper.CALLS, most[0], g.behaviorState());
 			check(helper, machines(helper, g, true).isEmpty(), "and what was left of the first should be gone");
-			check(helper, machines(helper, g, false).stream().allMatch(m -> m.getTarget() == player), "and they should be after the only one there");
+			// (the tests beside this one have players of their own, near enough for a machine to choose)
+			check(helper, machines(helper, g, false).stream().allMatch(m -> m.getTarget() instanceof ServerPlayer p && p.distanceTo(g) <= FalseGatekeeper.SEEKS + 8.0),
+				"and each should be after somebody near, not %s", machines(helper, g, false).stream().map(m -> String.valueOf(m.getTarget())).toList());
 			g.discard();
 		});
 	}

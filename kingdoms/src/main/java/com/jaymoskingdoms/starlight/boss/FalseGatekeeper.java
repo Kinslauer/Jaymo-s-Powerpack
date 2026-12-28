@@ -42,7 +42,7 @@ public class FalseGatekeeper extends TheGatekeeper {
 	static final int LASTS = 2400;
 	/** How long it takes to come apart (ticks), and how far off it finds somebody to fight (blocks, from him). */
 	public static final int FALLS = 46;
-	private static final double SEEKS = 32.0;
+	static final double SEEKS = 32.0;
 	/** Between two of its moves it stands a moment (ticks, and up to as many again). */
 	private static final int PAUSES = 24;
 	/** The wave from its palms: when, how far, what it does. */
