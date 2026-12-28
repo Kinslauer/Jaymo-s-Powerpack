@@ -20717,3 +20717,11 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
   frost giants, the Wither and others had only their old dust. A heavy blow shows the red star over its drum again; a light
   one is only heard, in the striker's own voice. The star stands where the blow began and doesn't follow a striker who moves.
 - Built; not played.
+
+## 0.39.84 (2026-12-28): Stickier lock-on, a grab that takes the locked foe, Search before Spare (#4344)
+
+- **Lock-on**: a quick turn away no longer drops it. In a fight you have 0.75 seconds to look back, and the zone it holds in is wider; it also lasts longer behind cover and a little past its range. Talking locks hold for 3 seconds. (`LockOnClient`, `LockOn`)
+- **Solmeri Grab and Carry**: it goes for the foe you are locked onto, and never takes the ground instead when they are blocked or out of reach. Torn-up ground starts at one block and grows to eight with practice. (`GravitasActs`, `Boulders`)
+- **Search or spare**: with an empty hand, Shift + right-click on someone you can search only searches them, however long it's held. (`TakedownsClient`, `ContextHints`)
+- **Dragging someone**: hold right-click to throw, tap to set down, Shift + right-click to lift them into your arms. Two quick clicks are no longer taken for one hold. (`CarryUseMixin`)
+- Built; not played.

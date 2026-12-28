@@ -5596,3 +5596,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 - **Snow**: a head counts double under Jaymo's Powers, which was reckoned after the snow's own limit, so a big ball to the
   head could put down someone already hurt. It leaves the last half heart now, as it always should have (`SnowBlow`, `SnowSparesMixin`).
 - Built; not played.
+
+## 0.10.36 (2026-12-28): Shift + right-click lifts a dragged body (#4344)
+
+- Dragging a body: hold right-click to throw it, tap to put it down, Shift + right-click to lift it into your arms (it opened a menu). Two quick clicks are no longer taken for one hold. (`JaymosKitchen`, `MinecraftUseMixin`)
+- Built; not played.
