@@ -24,6 +24,8 @@ final class AnimalTowns {
 		JaymosKingdoms.id("animal_town"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)));
 	private static final AttachmentType<Map<String, Long>> SEEN = AttachmentRegistry.create(
 		JaymosKingdoms.id("animal_town_seen"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
+	private static final AttachmentType<String> SCHOOL = AttachmentRegistry.create(
+		JaymosKingdoms.id("animal_school"), b -> b.persistent(Codec.STRING).copyOnDeath());
 	private static final AttachmentType<Long> VISIT = AttachmentRegistry.create(
 		JaymosKingdoms.id("animal_visit"), b -> {});
 	private static final List<String> TRADES = List.of("giraffe", "elephant", "tiger", "rat", "butterfly", "lion");
@@ -31,15 +33,56 @@ final class AnimalTowns {
 	private AnimalTowns() {}
 
 	/** Register the saved level data before any world is read. */
-	static void register() {}
+	static void register() { AnimalYards.register(); WildCountry.register(); }
 
-	private static String animal(Mob m) {
+	static String animal(Mob m) {
 		var type = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType());
 		return type.getNamespace().equals("naturalist") ? type.getPath() : "";
 	}
 
 	static String kind(ServerLevel level, Faction f) {
 		return level.getAttachedOrElse(KIND, Map.of()).getOrDefault(Integer.toString(f.id()), "");
+	}
+
+	static boolean specialist(ServerLevel level, ServerPlayer p, Mob pet) {
+		if (!p.hasAttached(SCHOOL)) {
+			Faction town = Factions.of(level.getServer(), p.getUUID());
+			var bed = p.getRespawnConfig();
+			if (town == null && bed != null && bed.respawnData().dimension() == level.dimension()) {
+				town = Factions.around(level.getServer(), level, bed.respawnData().pos(), 80);
+			}
+			var at = town != null ? town.seat() : bed != null && bed.respawnData().dimension() == level.dimension()
+				? bed.respawnData().pos() : p.blockPosition();
+			String school = town == null ? "" : kind(level.getServer().overworld(), town);
+			if (school.isEmpty()) {
+				if (!level.isPositionEntityTicking(at) || town != null && level != level.getServer().overworld()) return false;
+				school = localSchool(level, at);
+			}
+			p.setAttached(SCHOOL, school);
+			var species = BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("naturalist", school));
+			species.ifPresent(type -> p.sendSystemMessage(Component.translatable("trades.jaymoskingdoms.school", type.getDescription())));
+		}
+		return animal(pet).equals(p.getAttached(SCHOOL));
+	}
+
+	static String specialty(ServerLevel level, Faction f, Villager keeper) {
+		if (keeper.hasAttached(SCHOOL)) return keeper.getAttached(SCHOOL);
+		String craft = kind(level, f);
+		if (craft.isEmpty()) {
+			if (!level.isPositionEntityTicking(f.seat())) return "";
+			craft = localSchool(level, f.seat());
+		}
+		keeper.setAttached(SCHOOL, craft);
+		return craft;
+	}
+
+	private static String localSchool(ServerLevel level, net.minecraft.core.BlockPos at) {
+		var home = level.getBiome(at);
+		return home.is(net.minecraft.tags.BiomeTags.IS_JUNGLE) ? "tiger"
+			: home.is(net.minecraft.world.level.biome.Biomes.SAVANNA) ? "ostrich"
+			: home.is(net.minecraft.tags.BiomeTags.IS_FOREST) ? "hedgehog"
+			: home.is(net.minecraft.tags.BiomeTags.IS_RIVER) ? "capybara"
+			: home.is(net.minecraft.tags.BiomeTags.IS_BEACH) ? "crab" : (at.getX() & 1) == 0 ? "bird" : "rat";
 	}
 
 	static boolean allowed(ServerLevel level, Faction f) {
@@ -54,7 +97,7 @@ final class AnimalTowns {
 		boolean candidate = allowed(level, f);
 		List<Mob> local = level.getEntitiesOfClass(Mob.class, new AABB(f.seat()).inflate(72, 32, 72),
 			a -> a.isAlive() && !a.isNoAi() && !Druids.standIn(a) && !animal(a).isEmpty()
-				&& !a.entityTags().contains(Caravans.TAG) && !a.entityTags().contains(Couriers.HORSE_TAG)
+				&& !a.hasAttached(BigCats.KEEPER) && !a.entityTags().contains(Caravans.TAG) && !a.entityTags().contains(Couriers.HORSE_TAG)
 				&& (!(a instanceof TamableAnimal t) || !t.isTame() || t.getAttachedOrElse(Pets.VILLAGE_PET, -1) == f.id()));
 		Map<String, Mob> examples = new HashMap<>();
 		for (Mob a : local) {
@@ -63,7 +106,9 @@ final class AnimalTowns {
 		if (local.isEmpty() && previous.isEmpty() && !shore) {
 			return;
 		}
+		AnimalMeet.show(level, f, local);
 		Villager keeper = DruidHandoff.findOrPickDruid(level, f, null);
+		WildCountry.visit(level, f, local, keeper);
 		if (keeper != null && !Downed.isDowned(keeper) && !Frights.afraid(keeper.getUUID()) && !Raids.raided(f.id())) {
 			tend(level, f, keeper, local, examples);
 		}
@@ -97,6 +142,7 @@ final class AnimalTowns {
 		if (next.isEmpty() && previous.isEmpty()) {
 			return;
 		}
+		AnimalYards.establish(level, f, next);
 		if (last != day || !next.equals(previous)) {
 			var kinds = new HashMap<>(level.getAttachedOrElse(KIND, Map.of()));
 			if (next.isEmpty()) {
@@ -114,9 +160,59 @@ final class AnimalTowns {
 		}
 	}
 
+	/** The destination buys a second trained animal from a loaded market. Keep its identity, deeds and trainer. */
+	static void export(ServerLevel level, Faction from, Faction to) {
+		if (from.id() == to.id() || to.treasury() < 8 || !level.isPositionEntityTicking(from.seat())
+			|| !level.isPositionEntityTicking(to.seat()) || Raids.raided(from.id()) || Raids.raided(to.id())) return;
+		String trade = kind(level, from);
+		if (!List.of("giraffe", "elephant", "rat").contains(trade)) return;
+		List<TamableAnimal> stock = level.getEntitiesOfClass(TamableAnimal.class, new AABB(from.seat()).inflate(56),
+			t -> t.isAlive() && !t.isBaby() && !t.isVehicle() && !t.isPassenger() && !t.isLeashed() && !t.hasCustomName()
+				&& trade.equals(animal(t)) && t.getAttachedOrElse(Pets.VILLAGE_PET, -1) == from.id()
+				&& t.getOwner() instanceof Villager trainer && AnimalBonds.druid(trainer));
+		if (stock.size() < 2 || !level.getEntitiesOfClass(TamableAnimal.class, new AABB(to.seat()).inflate(56),
+			t -> trade.equals(animal(t)) && t.getAttachedOrElse(Pets.VILLAGE_PET, -1) == to.id()).isEmpty()) return;
+		Villager buyer = DruidHandoff.findOrPickDruid(level, to, null);
+		if (buyer == null || Downed.isDowned(buyer)) return;
+		TamableAnimal pet = stock.getLast();
+		for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			var at = buyer.blockPosition().relative(side, 4);
+			if (!level.isPositionEntityTicking(at) || !level.getBlockState(at.below()).isSolid()
+				|| !level.getFluidState(at).isEmpty()) continue;
+			var dest = net.minecraft.world.phys.Vec3.atBottomCenterOf(at);
+			if (!level.noCollision(pet, pet.getBoundingBox().move(dest.subtract(pet.position())))) continue;
+			NaturalistWork.follow(pet);
+			pet.getNavigation().stop();
+			pet.snapTo(dest.x, dest.y, dest.z, pet.getYRot(), 0);
+			Pets.keep(level, to, buyer, pet);
+			Factions.update(level.getServer(), from.id(), f -> f.withTreasury(f.treasury() + 8));
+			Factions.update(level.getServer(), to.id(), f -> f.withTreasury(f.treasury() - 8));
+			Overheard.gossip(level.getServer(), to.id(), List.of(Component.translatable("trades.jaymoskingdoms.import",
+				pet.getType().getDescription(), from.name()), word("reply")));
+			return;
+		}
+	}
+
 	private static void tend(ServerLevel level, Faction f, Villager druid, List<Mob> local, Map<String, Mob> examples) {
 		if (druid.isSleeping() || !Routines.idle(druid)) {
 			return;
+		}
+		String trade = kind(level, f).isEmpty() ? specialty(level, f, druid) : kind(level, f);
+		int students = 0;
+		for (Mob a : local) {
+			if (a instanceof TamableAnimal t && t.isOwnedBy(druid) && trade.equals(animal(a))) students++;
+		}
+		for (Mob a : local) {
+			if (students >= 3 || !(a instanceof TamableAnimal t) || !trade.equals(animal(t)) || t.isTame() || t.isLeashed()
+				|| t.isPassenger() || t.isVehicle() || t.isPersistenceRequired() || t.requiresCustomPersistence()
+				|| t.hasCustomName() || t.getOwnerReference() != null || t.hasAttached(BigCats.KEEPER) || BigCats.kind(t) != null
+				|| t.distanceToSqr(druid) > 24 * 24 || t.entityTags().contains("jaymoskingdoms_released")
+				|| !List.of("rat", "bird", "elephant", "giraffe", "ostrich", "hedgehog", "capybara").contains(trade)) continue;
+			if (Storage.take(level, f, t::isFood, 1).isEmpty()) break;
+			Pets.keep(level, f, druid, t);
+			if (t.isBaby()) AnimalBonds.raised(t, druid);
+			AnimalMeet.trained(t);
+			break;
 		}
 		Mob ant = examples.get("ant");
 		if (ant != null && druid.distanceToSqr(ant) < 24 * 24) {

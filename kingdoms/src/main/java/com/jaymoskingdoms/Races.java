@@ -123,12 +123,15 @@ public final class Races {
 			}
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
 			if (player == null || !player.isAlive() || player.level() != level) {
+				if (player != null) AnimalMeet.end(level, player);
 				it.remove();
 				continue;
 			}
 			long ticks = now - race.start;
+			AnimalMeet.progress(level, race.town, player, race.course, ticks, race.finish);
 			double distance = race.distance();
 			if (ticks > distance / LOST_PACE) {
+				AnimalMeet.end(level, player);
 				it.remove();
 				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.race.lost").withStyle(ChatFormatting.GRAY));
 				continue;
@@ -138,6 +141,7 @@ public final class Races {
 			Mob mount = mount(player);
 			if (left <= FINISH_REACH && mount != null && race.mount.equals(mount.getUUID())) {
 				AnimalMeet.result(level, race.town, player, mount, race.course, ticks);
+				AnimalMeet.end(level, player);
 				it.remove();
 				finish(level, player, race, ticks);
 				continue;

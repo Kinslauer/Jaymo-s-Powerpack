@@ -368,6 +368,11 @@ public final class Ferries {
 		if (!offers(player, v) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (!level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, v.getBoundingBox().inflate(32),
+			a -> AnimalTowns.animal(a).equals("hippo") && a.isInWater() && !Druids.standIn(a)
+				&& !(a instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame())).isEmpty()) {
+			Speech.tell(level, v, player, Component.translatable("trades.jaymoskingdoms.passage"), Speech.WHITE);
+		}
 		Dest dest;
 		if (island(level, v.blockPosition())) {
 			dest = back(level, player, v.blockPosition());

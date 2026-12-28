@@ -25,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.animal.feline.Cat;
@@ -114,20 +115,26 @@ final class Pets {
 		}
 		RandomSource random = level.getRandom();
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+			if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			AABB box = new AABB(f.seat()).inflate(WATCHED);
-			List<TamableAnimal> pets = level.getEntitiesOfClass(TamableAnimal.class, box, p -> p.isAlive() && villagePet(p));
+			List<TamableAnimal> pets = level.getEntitiesOfClass(TamableAnimal.class, box, p -> p.isAlive() && p.getAttachedOrElse(VILLAGE_PET, -1) == f.id());
 			if (now - LOOKED.getOrDefault(f.id(), -ADOPT_TICKS) >= ADOPT_TICKS) {
 				LOOKED.put(f.id(), now);
 				adopt(level, f, box, pets, now);
 			}
 			for (TamableAnimal pet : pets) {
+				if (pet.getOwner() instanceof Mob leader && AnimalTowns.animal(pet).equals("tiger")
+					&& f.leader().filter(leader.getUUID()::equals).isPresent() && !pet.isBaby() && leader.isAlive()) {
+					if (pet.distanceToSqr(leader) > 25) pet.getNavigation().moveTo(leader, 1.1);
+					if (leader.getLastHurtByMob() instanceof Mob attacker && leader.tickCount - leader.getLastHurtByMobTimestamp() < 120
+						&& pet.canAttack(attacker) && !leader.isAlliedTo(attacker)) pet.setTarget(attacker);
+				}
 				if (!(pet.getOwner() instanceof Villager owner) || !owner.isAlive()) {
 					continue;
 				}
-				if (local(pet)) {
+				if (local(pet) || BigCats.kind(pet) != null || AnimalTowns.animal(pet).equals("elephant")) {
 					AnimalMeet.tend(level, f, owner, pet);
 				}
 				if (random.nextFloat() < FUSS_CHANCE && !pet.isBaby() && owner.distanceTo(pet) <= FUSS_NEAR && Routines.free(owner, Royals.timeOfDay(level))
@@ -151,7 +158,8 @@ final class Pets {
 		int wanted = Math.min(MOST, grown.size() / GROWN_PER_PET);
 		// (an orphan first: its villager died, and another takes it in)
 		for (TamableAnimal pet : pets) {
-			if (!(pet.getOwner() instanceof Villager owner) || !owner.isAlive()) {
+			if (pet.getOwner() == null && pet.getOwnerReference() != null) continue;
+			if (pet.getOwner() == null || !pet.getOwner().isAlive()) {
 				Villager keeper = keeper(grown, pets, random);
 				if (keeper != null) {
 					keep(level, f, keeper, pet);
@@ -194,6 +202,7 @@ final class Pets {
 	}
 
 	static void keep(ServerLevel level, Faction f, Villager keeper, TamableAnimal pet) {
+		if (!pet.isTame()) WildCountry.change(level, pet, 1);
 		pet.setTame(true, true);
 		pet.setOwner(keeper);
 		pet.setOrderedToSit(false);
@@ -215,7 +224,7 @@ final class Pets {
 		BehaviorUtils.setWalkAndLookTargetMemories(owner, pet, 0.5F, 1);
 		owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getEyeY() + 0.3, pet.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
-		if (local(pet)) {
+		if (!(pet instanceof Cat || pet instanceof Wolf)) {
 			return;
 		}
 		level.playSound(null, pet.getX(), pet.getY(), pet.getZ(), pet instanceof Cat ? SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().value() : SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).adultSounds().pantSound().value(),

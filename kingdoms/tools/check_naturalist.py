@@ -1,9 +1,11 @@
 """Check the packaged Kingdoms and optional Naturalist hooks without starting a world."""
 import json
+import os
 import re
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -24,8 +26,12 @@ def api(name, *methods):
         assert signature in text, (name, signature)
 
 
+with tempfile.TemporaryDirectory() as classes:
+    subprocess.run(["javac", "-cp", str(jar), "-d", classes, str(ROOT / "tools/AnimalRulesCheck.java")], check=True)
+    subprocess.run(["java", "-ea", "-cp", classes + os.pathsep + str(jar), "com.jaymoskingdoms.AnimalRulesCheck"], check=True)
+
 with ZipFile(jar) as mod, ZipFile(naturalist) as animals:
-    for cls in ("CrabLegion", "ShorePost", "AnimalMeet", "AnimalBonds", "AnimalTowns", "ShapeMoves", "NaturalistWork", "client/ShorePaint"):
+    for cls in ("DruidAnimals", "WildCountry", "AnimalYards", "CrabLegion", "ShorePost", "AnimalMeet", "AnimalBonds", "AnimalTowns", "ShapeMoves", "NaturalistWork", "client/ShorePaint"):
         assert "com/jaymoskingdoms/" + cls + ".class" in mod.namelist(), cls
     mixins = json.loads(mod.read("jaymoskingdoms.naturalist.mixins.json"))
     for mixin in ("CrabDanceMixin", "LocalRiderMixin"):
@@ -33,11 +39,20 @@ with ZipFile(jar) as mod, ZipFile(naturalist) as animals:
         assert mixins["package"].replace(".", "/") + "/" + mixin + ".class" in mod.namelist()
     english = json.loads(mod.read("assets/jaymoskingdoms/lang/en_us.json"))
     count = 0
-    for name in ("animal-bonds", "animal-meet", "animal-towns", "crab-legion", "riders"):
+    for name in ("animal-trades", "animal-bonds", "animal-meet", "animal-towns", "crab-legion", "riders"):
         source = RES / "assets/jaymoskingdoms/lang/parts" / (name + ".json")
         for key, value in json.loads(source.read_text(encoding="utf8")).items():
             assert english.get(key) == value, key
             count += 1
+    for key in ("meet.jaymoskingdoms.summers", "meet.jaymoskingdoms.berrin", "shore.jaymoskingdoms.docks",
+                "shore.jaymoskingdoms.iron", "townanimals.jaymoskingdoms.pride.rat", "townanimals.jaymoskingdoms.wild.rhino"):
+        assert english[key].strip(), key
+    for name in ("AnimalMeet", "AnimalBonds", "AnimalTowns", "DruidAnimals", "WildCountry", "ShapeMoves", "Caravans", "Ferries"):
+        java = (ROOT / "src/main/java/com/jaymoskingdoms" / (name + ".java")).read_text(encoding="utf8")
+        for key in re.findall(r'"((?:trades|meet|bond|townanimals)\.jaymoskingdoms\.[a-z_0-9.]*[a-z_0-9])"', java):
+            assert key in english, (name, key)
+        for key in re.findall(r'\bline\("([a-z_]+)"', java) if name in ("AnimalMeet", "WildCountry") else ():
+            assert "trades.jaymoskingdoms." + key in english, (name, key)
     for topic in ("race", "shore"):
         for i in range(3):
             assert f"crier.jaymoskingdoms.town.{topic}.{i}" in english
@@ -58,6 +73,8 @@ for animal in ("Giraffe", "Ostrich", "Elephant"):
     api(prefix + animal.lower() + "." + animal, "void travel(net.minecraft.world.phys.Vec3)")
 for animal in ("Ostrich", "Elephant"):
     api(prefix + animal.lower() + "." + animal, "public void setSaddled(boolean)")
+api(prefix + "elephant.Elephant", "public void setChested(boolean)")
+api(prefix + "ostrich.Ostrich", "public boolean isSaddled()")
 api(prefix + "rat.Rat", "public void tryAssignWorkstation(net.minecraft.core.BlockPos)",
     "public void setWorkstation(net.minecraft.core.BlockPos)", "public void setFollowingOwner(boolean)",
     "public net.minecraft.core.BlockPos getWorkstationPos()")

@@ -103,11 +103,14 @@ public final class DruidHandoff {
 				continue;
 			}
 			Villager druid = findOrPickDruid(level, f, null);
-			if (druid == null || Downed.isDowned(druid) || Frights.afraid(druid.getUUID())) {
+			if (druid == null || Groves.is(druid)) continue;
+			if (Downed.isDowned(druid) || Frights.afraid(druid.getUUID())) {
+				DruidAnimals.town(level, f, druid, false);
 				continue;
 			}
 			AnimalBonds.confront(level, druid);
 			Task task = TASKS.get(druid.getUUID());
+			if (DruidAnimals.town(level, f, druid, task == null)) continue;
 			if (task != null) {
 				stepTask(level, druid, task, now);
 			} else if (now >= COOLDOWN.getOrDefault(druid.getUUID(), 0L) && Routines.idle(druid)) {
@@ -127,7 +130,7 @@ public final class DruidHandoff {
 		// Designate one herbalist/idle villager as the settlement's druid for a mine, tree farm or shore watch
 		boolean hasMineOrTrees = Mines.of(level.getServer(), f.id()) != null
 			|| Works.of(level.getServer(), f.id()).built().stream().anyMatch(b -> b.entry().equals("tree_farm"));
-		if (captain == null && !hasMineOrTrees) {
+		if (captain == null && !hasMineOrTrees && AnimalTowns.kind(level, f).isEmpty()) {
 			return null;
 		}
 		for (Villager v : villagers) {

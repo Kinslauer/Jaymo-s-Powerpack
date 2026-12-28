@@ -30,6 +30,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Intent comes from movement. The beast following the player remains a visual stand-in. */
 final class ShapeMoves {
+	private static final AttachmentType<List<ItemStack>> CARGO = AttachmentRegistry.create(
+		JaymosKingdoms.id("elephant_load"), b -> b.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath());
 	private static final Identifier REACH = JaymosKingdoms.id("giraffe_reach");
 	private static final AttachmentType<Motion> MOTION = AttachmentRegistry.create(JaymosKingdoms.id("shape_motion"), b -> {});
 	private static final class Motion {
@@ -42,6 +44,26 @@ final class ShapeMoves {
 	private ShapeMoves() {}
 
 	static void register() {
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((user, world, hand) -> {
+			if (!(user instanceof ServerPlayer p) || hand != InteractionHand.MAIN_HAND || !p.isShiftKeyDown()
+				|| p.isSpectator() || !p.getMainHandItem().is(net.minecraft.world.item.Items.CHEST)
+				|| !"mob:naturalist:elephant".equals(p.getAttached(Druids.FORM)) || !enabled(p)) return InteractionResult.PASS;
+			var load = new net.minecraft.world.SimpleContainer(9) {
+				@Override public void setChanged() {
+					super.setChanged();
+					p.setAttached(CARGO, getItems().stream().map(ItemStack::copy).toList());
+				}
+				@Override public boolean stillValid(net.minecraft.world.entity.player.Player who) {
+					return who == p && p.isAlive() && enabled(p) && "mob:naturalist:elephant".equals(p.getAttached(Druids.FORM));
+				}
+			};
+			List<ItemStack> saved = p.getAttachedOrElse(CARGO, List.of());
+			for (int i = 0; i < Math.min(9, saved.size()); i++) load.getItems().set(i, saved.get(i).copy());
+			p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) ->
+				new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1, id, inventory, load, 1),
+				Component.translatable("trades.jaymoskingdoms.load")));
+			return InteractionResult.SUCCESS;
+		});
 		UseEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
 			if (!(player instanceof ServerPlayer rider) || rider.isSpectator() || hand != InteractionHand.MAIN_HAND
 				|| !rider.getMainHandItem().isEmpty() || rider.isPassenger()) {
@@ -93,6 +115,8 @@ final class ShapeMoves {
 		if (reach != null) {
 			reach.removeModifier(REACH);
 		}
+		var height = p.getAttribute(Attributes.SCALE);
+		if (height != null) height.removeModifier(REACH);
 		p.removeAttached(MOTION);
 	}
 
@@ -113,14 +137,24 @@ final class ShapeMoves {
 				var reach = p.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
 				if (reach != null && !reach.hasModifier(REACH)) {
 					reach.addTransientModifier(new AttributeModifier(REACH, 3, AttributeModifier.Operation.ADD_VALUE));
+					var height = p.getAttribute(Attributes.SCALE);
+					if (height != null && !height.hasModifier(REACH)
+						&& level.noCollision(p, p.getBoundingBox().inflate(0.16, 0, 0.16).expandTowards(0, 1, 0)))
+						height.addTransientModifier(new AttributeModifier(REACH, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 				}
 			}
 			case "mob:naturalist:rhino", "mob:naturalist:tiger" -> {
 				boolean tiger = form.endsWith("tiger");
 				if (crouch && now >= m.ready) {
+					if (m.winding == 0) {
+						level.playSound(null, p.blockPosition(), tiger ? net.minecraft.sounds.SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().hissSound().value()
+							: net.minecraft.sounds.SoundEvents.HORSE_ANGRY, net.minecraft.sounds.SoundSource.PLAYERS, 0.45F, 0.65F);
+					}
+					if (tiger && now % 10 == 0) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 12, 0, false, false));
 					if (++m.winding >= 12) {
 						m.primed = now + 12;
 						if (m.winding == 12) {
+							ShapeFx.vines(p, false);
 							p.sendOverlayMessage(Component.translatable("meet.jaymoskingdoms.ready"));
 						}
 					}

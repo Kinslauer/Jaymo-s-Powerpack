@@ -95,6 +95,7 @@ public final class BigCats {
 				return InteractionResult.PASS;
 			}
 			ServerLevel server = (ServerLevel) level;
+			if (cat instanceof TamableAnimal owned && owned.isTame() && !owned.isOwnedBy(keeper)) return InteractionResult.PASS;
 			if (cat.isBaby() && Boolean.TRUE.equals(cat.getAttached(ORPHAN)) && keeperOf(cat) == null) {
 				return feedCub(server, keeper, cat);
 			}

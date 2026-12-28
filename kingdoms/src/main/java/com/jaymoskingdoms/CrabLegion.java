@@ -101,10 +101,10 @@ public final class CrabLegion {
 	private CrabLegion() {}
 
 	static void register() {
+		AnimalTowns.register();
 		if (!FabricLoader.getInstance().isModLoaded("naturalist")) {
 			return;
 		}
-		AnimalTowns.register();
 		ShorePost.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof TamableAnimal a && crab(a) && !a.isNoAi()
@@ -331,6 +331,7 @@ public final class CrabLegion {
 		TamableAnimal recruit;
 		if (!wild.isEmpty()) {
 			recruit = wild.getFirst();
+			WildCountry.change(level, recruit, 1);
 			ShorePost.establish(level, f, recruit.blockPosition());
 		} else {
 			// A depleted beach needs help. Two adults and a fish from the stores raise one juvenile.

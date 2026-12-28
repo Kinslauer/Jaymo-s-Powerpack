@@ -33,6 +33,7 @@ final class NaturalistWork {
 		}
 		try {
 			mount.getClass().getMethod("setSaddled", boolean.class).invoke(mount, true);
+			if (kind.equals("elephant")) mount.getClass().getMethod("setChested", boolean.class).invoke(mount, true);
 		} catch (ReflectiveOperationException ignored) {
 			return null;
 		}
@@ -48,6 +49,25 @@ final class NaturalistWork {
 			return null;
 		}
 		return mount;
+	}
+
+	static boolean saddle(ServerLevel level, TamableAnimal mount) {
+		if (AnimalTowns.animal(mount).equals("giraffe")) return true;
+		try {
+			if (Boolean.TRUE.equals(mount.getClass().getMethod("isSaddled").invoke(mount))) return true;
+			var equip = mount.getClass().getMethod("setSaddled", boolean.class);
+			Faction f = Factions.get(level.getServer(), mount.getAttachedOrElse(Pets.VILLAGE_PET, -1));
+			if (f == null || Storage.take(level, f, net.minecraft.world.item.Items.SADDLE, 1).isEmpty()) return false;
+			try {
+				equip.invoke(mount, true);
+				return true;
+			} catch (ReflectiveOperationException failure) {
+				Storage.put(level, f, net.minecraft.world.item.Items.SADDLE, 1);
+			}
+		} catch (ReflectiveOperationException ignored) {
+			return false;
+		}
+		return false;
 	}
 
 	private static Class<?> type(String name) {
@@ -96,6 +116,9 @@ final class NaturalistWork {
 	}
 
 	static void farm(ServerLevel level, Faction f, TamableAnimal a) {
+		BlockPos yard = AnimalYards.site(level, f, "rat");
+		if (yard != null && yard.distSqr(a.blockPosition()) <= 16 * 16 && level.isPositionEntityTicking(yard.north())
+			&& !Locks.barredTo(level, yard.north(), f) && assign(a, yard.north())) return;
 		for (BlockPos pos : f.holdings().storage()) {
 			if (pos.distSqr(a.blockPosition()) <= 16 * 16 && level.isPositionEntityTicking(pos)
 				&& !Locks.barredTo(level, pos, f) && assign(a, pos)) {

@@ -620,7 +620,8 @@ final class Caravans {
 		}
 		List<Map<String, Integer>> carts;
 		if (Storage.loaded(level, f)) {
-			carts = loadUp(level, f, x -> Focus.goods(focus, x), FIEF_KEEPS, MOST_CARTS * CART_LOAD);
+			int capacity = AnimalTowns.kind(level, f).equals("elephant") ? CART_LOAD + 3 * 64 : CART_LOAD;
+			carts = loadUp(level, f, x -> Focus.goods(focus, x), FIEF_KEEPS, MOST_CARTS * capacity, capacity);
 			Item flour = KitchenCompat.item("flour");
 			if (flour != null && Mills.has(server, f) && !Mills.has(server, lord) && carts.size() < MOST_CARTS) {
 				// ((Andy's mill picks b4) a town that mills sends its spare flour to a liege with no mill of its own)
@@ -995,6 +996,7 @@ final class Caravans {
 			// (Andy's A-Life pick w2) word of what it's brought in, and that it's going cheap there
 			if (!c.back()) {
 				RoadWord.caravanIn(level, home, lord, goal(server, c, home, lord), c.carts());
+				AnimalTowns.export(level, home, lord);
 			}
 		}
 		if (c.smuggle()) {
@@ -1821,6 +1823,25 @@ final class Caravans {
 	}
 
 	/** (A-Life c5, {@link RideAlong}) The caravan in the world that {@code e} is one of (a carter, horse, cart or guard), or -1. */
+	/** Read the wagon slot, including any losses since departure. The chest never holds a lootable copy. */
+	static void manifest(ServerLevel level, ServerPlayer player, Entity elephant) {
+		int id = liveOf(elephant);
+		Live live = LIVE.get(id);
+		Caravan c = get(level.getServer(), id);
+		if (live == null || c == null) return;
+		for (UUID[] team : live.carts) {
+			if (!elephant.getUUID().equals(team[1]) || !(level.getEntity(team[2]) instanceof Wagon wagon)
+				|| wagon.slot() < 0 || wagon.slot() >= c.carts().size()) continue;
+			var goods = c.carts().get(wagon.slot());
+			player.sendSystemMessage(Component.translatable("trades.jaymoskingdoms.goods", nameOf(level.getServer(), c.home()), sum(goods)));
+			for (var row : goods.entrySet()) {
+				var item = item(row.getKey());
+				if (item != null) player.sendSystemMessage(Component.translatable("trades.jaymoskingdoms.goods_row", row.getValue(), new ItemStack(item).getHoverName()));
+			}
+			return;
+		}
+	}
+
 	static int liveOf(Entity e) {
 		if (!e.entityTags().contains(TAG)) {
 			return -1;

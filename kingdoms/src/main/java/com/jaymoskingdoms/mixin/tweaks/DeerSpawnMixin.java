@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class DeerSpawnMixin {
 	@ModifyReturnValue(method = "checkSpawnRules", at = @At("RETURN"))
 	private static boolean jaymoskingdoms$fewerDeer(boolean ok, EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+		if (ok && reason == EntitySpawnReason.NATURAL && level instanceof net.minecraft.server.level.ServerLevel world
+			&& !com.jaymoskingdoms.WildCountry.canReturn(world, type, pos)) return false;
 		if (!ok || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION || !ShyDeer.shy(type)) {
 			return ok;
 		}

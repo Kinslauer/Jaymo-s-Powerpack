@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -30,9 +31,19 @@ public final class AnimalMeet {
 	private record Ride(Vec3 goal, long until, UUID challenger) {}
 	private static final AttachmentType<Ride> RIDE = AttachmentRegistry.create(JaymosKingdoms.id("local_ride"), b -> {});
 	private static final AttachmentType<UUID> RIVAL = AttachmentRegistry.create(JaymosKingdoms.id("race_opponent"), b -> {});
+	private static final AttachmentType<Map<String, Integer>> CUPS = AttachmentRegistry.create(
+		JaymosKingdoms.id("animal_cups"), b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	private record Bet(UUID local, UUID visitor) {}
+	private static final AttachmentType<Bet> BET = AttachmentRegistry.create(JaymosKingdoms.id("animal_bet"), b -> {});
+	private static final AttachmentType<Boolean> JOCKEY = AttachmentRegistry.create(
+		JaymosKingdoms.id("race_zebra"), b -> b.persistent(Codec.BOOL));
 	private static final AttachmentType<Component> FIRST = AttachmentRegistry.create(JaymosKingdoms.id("race_first"), b -> {});
 
 	private AnimalMeet() {}
+
+	static void trained(Mob animal) {
+		animal.setAttached(LESSONS, Math.min(3, animal.getAttachedOrElse(LESSONS, 0) + 1));
+	}
 
 	static boolean lesson(ServerLevel level, ServerPlayer p, Mob animal) {
 		if (!kind(animal).startsWith("naturalist:") || animal.getAttachedOrElse(LAST, -1L) == Festivals.day(level)
@@ -46,6 +57,17 @@ public final class AnimalMeet {
 	}
 
 	static void register() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.animal.equine.AbstractHorse zebra && zebra.hasAttached(JOCKEY)
+				&& !zebra.hasAttached(RIDE)) releaseZebra(zebra);
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.animal.equine.AbstractHorse zebra && zebra.hasAttached(JOCKEY))
+				releaseZebra(zebra);
+		});
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			if (handler.player.level() instanceof ServerLevel level) end(level, handler.player);
+		});
 		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((user, world, hand, target, hit) -> {
 			if (!(user instanceof ServerPlayer p) || !(world instanceof ServerLevel level) || !p.isShiftKeyDown()
 				|| hand != net.minecraft.world.InteractionHand.MAIN_HAND || p.isSpectator()
@@ -55,6 +77,13 @@ public final class AnimalMeet {
 			}
 			var book = level.getAttachedOrElse(BOOK, Map.of());
 			boolean any = false;
+			for (var row : level.getAttachedOrElse(CUPS, Map.of()).entrySet()) {
+				String[] parts = row.getKey().split("/");
+				if (parts[0].equals("score") && Integer.parseInt(parts[1]) == clerk.factionId()) {
+					p.sendSystemMessage(line("standing", parts[2], line(parts[3]), row.getValue()));
+					any = true;
+				}
+			}
 			for (var row : book.entrySet()) {
 				if (row.getKey().startsWith(clerk.factionId() + "/") && !row.getValue().isEmpty()) {
 					String[] parts = row.getKey().split("/");
@@ -69,6 +98,37 @@ public final class AnimalMeet {
 			}
 			return net.minecraft.world.InteractionResult.SUCCESS;
 		});
+	}
+
+	private static Component line(String key, Object... args) {
+		return Component.translatable("trades.jaymoskingdoms." + key, args);
+	}
+
+	static void show(ServerLevel level, Faction f, List<Mob> animals) {
+		if (!Festivals.keeping(level, f)) return;
+		List<Mob> birds = new java.util.ArrayList<>();
+		for (Mob animal : animals) {
+			if (kind(animal).equals("naturalist:bird") && animal.getVehicle() instanceof Villager
+				&& animal.getAttachedOrElse(SHOW, -1L) != Festivals.day(level)) birds.add(animal);
+		}
+		if (birds.size() < 2) return;
+		Mob winner = null;
+		int high = -1;
+		for (Mob bird : birds) {
+			bird.setAttached(SHOW, Festivals.day(level));
+			int marks = (int)(5 * bird.getHealth() / bird.getMaxHealth()) + bird.getAttachedOrElse(LESSONS, 0)
+				+ (bird.hasCustomName() ? 1 : 0) + level.getRandom().nextInt(4);
+			if (marks > high) {
+				high = marks;
+				winner = bird;
+			}
+		}
+		var keeper = (Villager)winner.getVehicle();
+		McaCompat.cheer(keeper, 20);
+		Component verdict = line("song", keeper.getName(), winner.getName(), high);
+		Speech.say(level, keeper, verdict, Speech.WHITE, 30);
+		Overheard.gossip(level.getServer(), f.id(), List.of(verdict, word("whistle")));
+		AnimalYards.board(level, f, line("show"), keeper.getName(), winner.getName(), Component.literal(Integer.toString(high)));
 	}
 
 	private static String kind(Mob animal) {
@@ -91,8 +151,25 @@ public final class AnimalMeet {
 			NaturalistWork.farm(level, f, pet);
 		}
 		String id = kind(pet);
+		if (id.equals("naturalist:ostrich") && level.getRandom().nextInt(30) == 0 && pet.canFallInLove()
+			&& !pet.isInLove() && !pet.isVehicle() && !pet.isLeashed() && !pet.isBaby() && pet.getAge() == 0) {
+			var herd = level.getEntitiesOfClass(TamableAnimal.class, pet.getBoundingBox().inflate(12),
+				a -> a.getType() == pet.getType() && a.getAttachedOrElse(Pets.VILLAGE_PET, -1) == f.id());
+			if (herd.size() < 5) {
+				for (TamableAnimal other : herd) {
+					if (other == pet || other.isInLove() || other.getAge() != 0 || !other.canFallInLove() || other.isVehicle() || other.isLeashed()) continue;
+					var feed = Storage.take(level, f, pet::isFood, 2);
+					if (feed.getCount() == 2) {
+						pet.setInLove(null);
+						other.setInLove(null);
+						Speech.say(level, owner, line("nest"), Speech.WHITE, 14);
+					} else if (!feed.isEmpty()) Storage.put(level, f, feed);
+					break;
+				}
+			}
+		}
 		if (id.equals("naturalist:tiger") && !pet.isBaby() && AnimalBonds.druid(owner) && f.leader().isPresent()
-			&& level.getEntity(f.leader().get()) instanceof Villager ruler && ruler.isAlive() && !Downed.isDowned(ruler)) {
+			&& level.getEntity(f.leader().get()) instanceof Mob ruler && ruler.isAlive() && !Downed.isDowned(ruler)) {
 			pet.setOwner(ruler);
 		}
 		if (id.equals("naturalist:bird")) {
@@ -108,6 +185,13 @@ public final class AnimalMeet {
 				Overheard.gossip(level.getServer(), f.id(), List.of(word("song"), word("whistle")));
 			}
 		}
+		if (id.equals("naturalist:giraffe") && !pet.isVehicle() && !Raids.raided(f.id()) && level.getRandom().nextInt(8) == 0) {
+			for (Mob scout : level.getEntitiesOfClass(Mob.class, pet.getBoundingBox().inflate(7),
+				v -> Downed.isGuard(v) && (!(v instanceof Worker w) || w.factionId() == f.id()) && !v.isPassenger() && v.getLastHurtByMob() == null)) {
+				BlockPos end = f.seat().relative(net.minecraft.core.Direction.from2DDataValue(level.getRandom().nextInt(4)), 36);
+				if (level.isPositionEntityTicking(end) && ride(level, scout, pet, Vec3.atCenterOf(end), 320, null)) return;
+			}
+		}
 		if ((id.equals("naturalist:giraffe") || id.equals("naturalist:ostrich")) && !owner.isPassenger() && !pet.isVehicle()
 			&& owner.distanceToSqr(pet) < 16 && !Raids.raided(f.id()) && Routines.idle(owner)
 			&& f.seat().distSqr(owner.blockPosition()) > 144 && level.getRandom().nextInt(15) == 0) {
@@ -115,9 +199,9 @@ public final class AnimalMeet {
 		}
 	}
 
-	private static boolean ride(ServerLevel level, Villager v, TamableAnimal a, Vec3 to, long ticks, UUID challenger) {
+	private static boolean ride(ServerLevel level, Mob v, TamableAnimal a, Vec3 to, long ticks, UUID challenger) {
 		if (a.isOrderedToSit() || a.isLeashed() || a.isBaby() || v.isSleeping() || v.isPassenger() || Downed.isDowned(v)
-			|| Frights.afraid(v.getUUID()) || !v.startRiding(a)) {
+			|| Frights.afraid(v.getUUID()) || !NaturalistWork.saddle(level, a) || !v.startRiding(a)) {
 			return false;
 		}
 		a.setAttached(RIDE, new Ride(to, level.getGameTime() + ticks, challenger));
@@ -133,10 +217,20 @@ public final class AnimalMeet {
 			guide(a, rider);
 			return;
 		}
-		if (!(rider instanceof Villager v) || !Pets.villagePet(a)) {
+		Mob v = rider;
+		if (!(v instanceof Villager) && !Downed.isGuard(v) || !Pets.villagePet(a)) {
 			return;
 		}
 		Ride ride = a.getAttached(RIDE);
+		if (ride != null && Downed.isGuard(v) && level.getGameTime() % 40 == 0) {
+			for (Mob foe : level.getEntitiesOfClass(Mob.class, a.getBoundingBox().inflate(24), m -> Raids.isRaider(m) && v.hasLineOfSight(m))) {
+				foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 100));
+				Speech.say(level, v, line("scout"), Speech.WHITE, 32);
+				a.removeAttached(RIDE);
+				ride = null;
+				break;
+			}
+		}
 		Vec3 delta = ride == null ? Vec3.ZERO : ride.goal.subtract(a.position());
 		boolean arrived = delta.horizontalDistanceSqr() <= Races.FINISH_REACH * Races.FINISH_REACH;
 		ServerPlayer challenger = ride == null || ride.challenger == null ? null : level.getServer().getPlayerList().getPlayer(ride.challenger);
@@ -161,7 +255,7 @@ public final class AnimalMeet {
 		guide(a, v);
 	}
 
-	private static void guide(TamableAnimal a, Mob v) {
+	private static void guide(Mob a, Mob v) {
 		var path = a.getNavigation().getPath();
 		v.xxa = 0;
 		v.zza = 0;
@@ -182,28 +276,100 @@ public final class AnimalMeet {
 			return;
 		}
 		var box = player.getBoundingBox().inflate(20);
+		Faction away = Factions.of(level.getServer(), player.getUUID());
+		if (away != null && level.getAttachedOrElse(CUPS, Map.of()).getOrDefault("rematch/" + away.id() + "/" + kind(animal), -1) == f.id()) {
+			animal.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 160, 0));
+			player.sendOverlayMessage(line("rematch", f.name()));
+		}
 		for (Villager trainer : level.getEntitiesOfClass(Villager.class, box,
 			v -> AnimalBonds.druid(v) && Routines.idle(v) && !AnimalBonds.remembers(level, v, player))) {
 			int lessons = animal.getAttachedOrElse(LESSONS, 0);
+			if (lessons > 0 && AnimalTowns.specialty(level, f, trainer).equals(AnimalTowns.animal(animal))) lessons++;
 			if (lessons > 0) {
 				animal.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 200 + 100 * lessons, 0));
 				Speech.say(level, trainer, word("coach"), Speech.WHITE, 16);
 			}
 			break;
 		}
-		for (Villager v : level.getEntitiesOfClass(Villager.class, box, v -> v.isAlive() && Routines.idle(v) && !v.isPassenger()).stream().limit(6).toList()) {
+		var crowd = level.getEntitiesOfClass(Villager.class, box,
+			v -> v.isAlive() && Routines.idle(v) && !v.isPassenger() && !v.isBaby()).stream().limit(6).toList();
+		player.removeAttached(BET);
+		var friends = crowd.stream().filter(v -> v.getInventory().countItem(net.minecraft.world.item.Items.BREAD) >= 2).limit(2).toList();
+		if (friends.size() == 2) player.setAttached(BET, new Bet(friends.getFirst().getUUID(), friends.getLast().getUUID()));
+		for (Villager v : crowd) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, player.blockPosition(), 0.6F, 4);
 			McaCompat.cheer(v, 8);
 		}
-		for (TamableAnimal mount : level.getEntitiesOfClass(TamableAnimal.class, player.getBoundingBox().inflate(7),
+		if (kind(animal).equals("naturalist:zebra")) {
+			for (var zebra : level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.AbstractHorse.class, player.getBoundingBox().inflate(8),
+				h -> h.getType() == animal.getType() && !h.isTamed() && !h.isBaby() && !h.isLeashed() && !h.isVehicle()
+					&& !h.hasCustomName() && h.getOwnerReference() == null && !h.isPersistenceRequired())) {
+				for (Villager v : level.getEntitiesOfClass(Villager.class, zebra.getBoundingBox().inflate(4),
+					r -> !r.isBaby() && Routines.idle(r) && !r.isPassenger() && !Downed.isDowned(r))) {
+					if (v.startRiding(zebra)) {
+						zebra.setAttached(JOCKEY, true);
+						zebra.setTamed(true);
+						zebra.setAttached(RIDE, new Ride(finish, level.getGameTime() + 2400, player.getUUID()));
+						player.setAttached(RIVAL, zebra.getUUID());
+						Speech.say(level, v, word("line"), Speech.WHITE, 24);
+						return;
+					}
+				}
+			}
+		}
+		for (TamableAnimal mount : level.getEntitiesOfClass(TamableAnimal.class, player.getBoundingBox().inflate(9),
 			a -> a.getType() == animal.getType() && a.getAttachedOrElse(Pets.VILLAGE_PET, -1) == f.id() && !a.isVehicle())) {
 			if (mount.getOwner() instanceof Villager rider && rider.distanceToSqr(mount) < 16
 				&& ride(level, rider, mount, finish, 2400, player.getUUID())) {
 				player.setAttached(RIVAL, mount.getUUID());
+				if (away != null && level.getAttachedOrElse(CUPS, Map.of()).getOrDefault("rematch/" + f.id() + "/" + kind(mount), -1) == away.id()) {
+					mount.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 160, 0));
+					Speech.say(level, rider, line("rematch", away.name()), Speech.WHITE, 24);
+				}
 				Speech.say(level, rider, word("line"), Speech.WHITE, 24);
 				break;
 			}
 		}
+	}
+
+	static void progress(ServerLevel level, int town, ServerPlayer p, int course, long ticks, Vec3 finish) {
+		UUID id = p.getAttached(RIVAL);
+		if (id == null || !(level.getEntity(id) instanceof Mob rival)) return;
+		if (rival instanceof net.minecraft.world.entity.animal.equine.AbstractHorse zebra
+			&& zebra.getFirstPassenger() instanceof Villager rider && zebra.hasAttached(RIDE)) {
+			Vec3 delta = finish.subtract(zebra.position());
+			if (delta.horizontalDistanceSqr() <= Races.FINISH_REACH * Races.FINISH_REACH) {
+				p.setAttached(FIRST, rider.getName());
+				releaseZebra(zebra);
+			} else if (ticks % 20 == 0) {
+				Vec3 step = delta.lengthSqr() > 400 ? zebra.position().add(delta.normalize().scale(20)) : finish;
+				if (level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(step)))
+					zebra.getNavigation().moveTo(step.x, step.y, step.z, 1.25);
+			}
+		}
+		if (!p.hasAttached(FIRST) && (!rival.isAlive() || !(rival.getFirstPassenger() instanceof Villager))) {
+			end(level, p);
+			return;
+		}
+		if (kind(rival).equals("naturalist:ostrich") && ticks % 80 == 0 && rival.onGround()) rival.getJumpControl().jump();
+		if (p.hasAttached(FIRST)) result(level, town, p, rival, course, ticks);
+	}
+
+	private static void releaseZebra(net.minecraft.world.entity.animal.equine.AbstractHorse zebra) {
+		if (zebra.getFirstPassenger() instanceof Villager rider) rider.stopRiding();
+		zebra.getNavigation().stop();
+		if (zebra.getOwnerReference() == null) zebra.setTamed(false);
+		zebra.removeAttached(RIDE);
+		zebra.removeAttached(JOCKEY);
+	}
+
+	static void end(ServerLevel level, ServerPlayer p) {
+		UUID id = p.getAttached(RIVAL);
+		if (id != null && level.getEntity(id) instanceof net.minecraft.world.entity.animal.equine.AbstractHorse zebra
+			&& zebra.hasAttached(RIDE)) releaseZebra(zebra);
+		p.removeAttached(RIVAL);
+		p.removeAttached(BET);
+		p.removeAttached(FIRST);
 	}
 
 	static void result(ServerLevel level, int town, ServerPlayer player, Mob mount, int course, long ticks) {
@@ -212,11 +378,12 @@ public final class AnimalMeet {
 			return;
 		}
 		Component rival = player.getAttached(FIRST);
+		if (rival != null && !mount.getUUID().equals(player.getAttached(RIVAL))) return;
 		Component winner = rival == null ? player.getName() : rival;
 		var book = new HashMap<>(level.getAttachedOrElse(BOOK, Map.of()));
 		String key = town + "/" + kind(mount) + "/" + course;
 		var entries = new java.util.ArrayList<>(book.getOrDefault(key, List.of()));
-		entries.add(winner.getString() + " / " + Festivals.day(level) + (rival == null ? " / " + Races.time(ticks) : ""));
+		entries.add(winner.getString() + " & " + mount.getName().getString() + " / " + Festivals.day(level) + " / " + Races.time(ticks));
 		if (entries.size() > 32) {
 			entries.removeFirst();
 		}
@@ -225,9 +392,39 @@ public final class AnimalMeet {
 		TownCrier.town(level, f, "race", winner, mount.getType().getDescription());
 		Overheard.townTalk(player, town, List.of(Component.translatable("meet.jaymoskingdoms.won", winner)), false);
 		Faction away = Factions.of(level.getServer(), player.getUUID());
+		String species = kind(mount).substring(11);
+		String title = "trial";
+		if (player.hasAttached(RIVAL)) {
+			Bet bet = player.getAttached(BET);
+			if (bet != null && level.getEntity(bet.local) instanceof Villager local && level.getEntity(bet.visitor) instanceof Villager guest
+				&& local.isAlive() && guest.isAlive() && local.distanceToSqr(guest) < 400) {
+				Villager loser = rival == null ? local : guest;
+				Villager paid = loser == local ? guest : local;
+				var bread = net.minecraft.world.item.Items.BREAD;
+				if (loser.getInventory().countItem(bread) >= 2 && paid.getInventory().canAddItem(new net.minecraft.world.item.ItemStack(bread))) {
+					paid.getInventory().addItem(loser.getInventory().removeItemType(bread, 1));
+					Speech.say(level, paid, line("wager", winner), Speech.WHITE, 18);
+				}
+			}
+			Faction team = rival == null && away != null && away.type() != FactionType.BARBARIAN ? away : f;
+			var cups = new HashMap<>(level.getAttachedOrElse(CUPS, Map.of()));
+			int realm = f.overlord() < 0 ? f.id() : f.overlord();
+			title = AnimalRules.win(cups, realm, species, team.id(), course);
+			level.setAttached(CUPS, Map.copyOf(cups));
+			player.sendSystemMessage(line("cup", line(title), team.name(), winner, mount.getName()));
+			if (title.equals("realm") && realm != town) {
+				Faction crown = Factions.get(level.getServer(), realm);
+				if (crown != null) TownCrier.town(level, crown, "race", winner, mount.getType().getDescription());
+			}
+		}
+		AnimalYards.board(level, f, line(title), winner, mount.getName(), Component.literal(Races.time(ticks)));
 		if (away != null && away.id() != town && player.hasAttached(RIVAL) && away.type() != FactionType.BARBARIAN) {
 			Faction won = rival == null ? away : f;
 			Faction lost = rival == null ? f : away;
+			var scores = new HashMap<>(level.getAttachedOrElse(CUPS, Map.of()));
+			scores.remove("rematch/" + won.id() + "/" + kind(mount));
+			scores.put("rematch/" + lost.id() + "/" + kind(mount), won.id());
+			level.setAttached(CUPS, Map.copyOf(scores));
 			Overheard.gossip(level.getServer(), won.id(), List.of(
 				Component.translatable("meet.jaymoskingdoms.rival", lost.name(), winner), word("proud")), 1);
 			Overheard.gossip(level.getServer(), lost.id(), List.of(
@@ -237,8 +434,8 @@ public final class AnimalMeet {
 		if (kind(mount).equals("naturalist:giraffe")) {
 			Overheard.gossip(level.getServer(), town, List.of(word("summers"), word("berrin")));
 		}
-		player.removeAttached(RIVAL);
-		player.removeAttached(FIRST);
+		if (rival == null) end(level, player);
+		else player.removeAttached(RIVAL);
 	}
 
 	private static Component word(String name) {

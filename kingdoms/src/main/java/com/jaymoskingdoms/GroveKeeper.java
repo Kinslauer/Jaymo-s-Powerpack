@@ -127,6 +127,12 @@ public final class GroveKeeper {
 		}
 		if (now >= nextCare) {
 			nextCare = now + 60;
+			String wild = DruidAnimals.field(level, v, null);
+			if (!wild.isEmpty()) {
+				shape(level, v, wild);
+				shedAt = now + 50;
+				return;
+			}
 			if (tend(level, v, home)) {
 				nextWalk = now + 60;
 				return;
@@ -204,7 +210,7 @@ public final class GroveKeeper {
 				v.setAttached(ELDER_DAY, day);
 			}
 			nextWalk = now;
-			form = elder ? WildShapes.TREANT : Druids.BEAR;
+			form = elder ? WildShapes.TREANT : DruidAnimals.battleForm(level, v, "");
 			shape(level, v, form);
 		}
 		shedAt = now + 60;
@@ -222,6 +228,7 @@ public final class GroveKeeper {
 		}
 		if ((v.tickCount + v.getId()) % 20 == 0) {
 			Druids.buffs(v, form);
+			DruidAnimals.strike(level, v, enemy, form);
 			if (form.equals(Druids.BEAR)) {
 				ShapeMoves.guard(level, v);
 			}
