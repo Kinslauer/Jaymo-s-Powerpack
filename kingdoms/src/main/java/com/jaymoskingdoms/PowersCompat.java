@@ -357,6 +357,40 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle wreathWorn;
+	private static Object @Nullable [] wreaths;
+	private static boolean lookedForWreaths;
+
+	/** Whether {@code player} wears a sigil wreath that works for them (Powers' {@code wreaths.SigilWreaths}); false without Powers. */
+	public static boolean wearsWreath(net.minecraft.world.entity.player.Player player) {
+		if (!lookedForWreaths) {
+			lookedForWreaths = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> wreath = Class.forName("com.jaymospowers.wreaths.SigilWreath");
+					wreathWorn = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.wreaths.SigilWreaths"), "worn",
+						java.lang.invoke.MethodType.methodType(net.minecraft.world.item.ItemStack.class, net.minecraft.world.entity.player.Player.class, wreath));
+					wreaths = wreath.getEnumConstants();
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' sigil wreaths aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (wreathWorn == null || wreaths == null) {
+			return false;
+		}
+		try {
+			for (Object wreath : wreaths) {
+				if (!((net.minecraft.world.item.ItemStack)wreathWorn.invoke(player, wreath)).isEmpty()) {
+					return true;
+				}
+			}
+		} catch (Throwable e) {
+			return false;
+		}
+		return false;
+	}
+
 	/** What of the Gatekeeper's incursions stands: 0 there never was one, 1 a world lost, 2 the lands joined, 3 it's past. */
 	public static int incursionsWrong(net.minecraft.server.MinecraftServer server) {
 		return (int)orchestrator("known", net.minecraft.server.MinecraftServer.class, server, 0);

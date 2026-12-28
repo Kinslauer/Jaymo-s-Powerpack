@@ -76,7 +76,7 @@ public final class BossBars {
 			// Bosses of Mass Destruction's (the Night Lich, the Obsidilith, the Nether Gauntlet, the Void Blossom)
 			|| entity instanceof com.jaymoskingdoms.bomd.BomdBoss
 			// Eternal Starlight's bosses (the Gatekeeper and those after him)
-			|| entity instanceof com.jaymoskingdoms.starlight.boss.StarlightBoss
+			|| entity instanceof com.jaymoskingdoms.starlight.boss.StarlightBoss starlight && starlight.great()
 			// The Graveyard's Corrupted Champion (folded in), once risen from its altar
 			|| entity instanceof com.jaymoskingdoms.graveyard.entities.LichEntity
 			// the great necromancer

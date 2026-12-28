@@ -108,9 +108,9 @@ public final class BossTurns {
 			|| OgreHolds.king(entity);
 	}
 
-	/** Foes that keep the death they have. */
+	/** Foes that keep the death they have, or have none: beaten, the Gatekeeper yields (held dying here, he could parry the last blow and be killed outright). */
 	static boolean ownDeath(Entity entity) {
-		return entity instanceof WindDragon || entity instanceof EnderDragon || entity instanceof WitherBoss;
+		return entity instanceof com.jaymoskingdoms.starlight.boss.TheGatekeeper || entity instanceof WindDragon || entity instanceof EnderDragon || entity instanceof WitherBoss;
 	}
 
 	private static void afterDamage(LivingEntity entity, DamageSource source, float base, float taken, boolean blocked) {

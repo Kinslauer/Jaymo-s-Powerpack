@@ -2,7 +2,9 @@
   "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.description": "Pass the gatekeeper's trial",
   "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.title": "Duke it out!",
   "block.jaymoskingdoms.the_gatekeeper_spawner": "The Gatekeeper Spawner",
+  "entity.jaymoskingdoms.false_gatekeeper": "False Gatekeeper",
   "entity.jaymoskingdoms.gatekeeper_fireball": "Gatekeeper Fireball",
+  "entity.jaymoskingdoms.gauntlet_missile": "Gauntlet Missile",
   "entity.jaymoskingdoms.the_gatekeeper": "The Gatekeeper",
   "gui.jaymoskingdoms.gatekeeper.accuse": "You threw the worlds together",
   "gui.jaymoskingdoms.gatekeeper.accused": "So you followed it back to me. Most only ever look up. Yes. I line them up, and I let them fall.",
@@ -31,6 +33,7 @@
   "gui.jaymoskingdoms.gatekeeper.why": "Why?",
   "gui.jaymoskingdoms.gatekeeper.why_answer": "The patrons were letting every world go out, and quarrelling over the candles. So I took what they make worlds with. You can't mend a broken world, I found. You can only break another and use the pieces. One whole world, out of all of them. I will not give that back for the asking.",
   "item.jaymoskingdoms.the_gatekeeper_spawn_egg": "The Gatekeeper Spawn Egg",
+  "message.jaymoskingdoms.gatekeeper.unmasked": "It was a machine.",
   "message.jaymoskingdoms.gatekeeper.waits": "He waits for %s to agree too.",
   "subtitles.jaymoskingdoms.the_gatekeeper_parry": "The Gatekeeper parries"
 }

@@ -1,13 +1,20 @@
 package com.jaymoskingdoms.starlight.boss;
 
+import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.SolmeriTests;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The Gatekeeper: his usual trial and his cloak's lash, that he's only faced with incursions there have been, and his gate. */
@@ -153,6 +160,140 @@ public final class GatekeeperTests {
 			check(helper, player.getHealth() < whole, "his burst should have hurt them, %s blocks off", g.distanceTo(player));
 			g.discard();
 		});
+	}
+
+	/** Fighting {@code player} in earnest, in a move (between them he parries). */
+	private static void means(final TheGatekeeper g, final ServerPlayer player) {
+		sets(g, player, TheGatekeeper.BOW);
+		g.setEarnest(true);
+	}
+
+	/** A blow from {@code player} far harder than all that's in him. */
+	private static void fells(final GameTestHelper helper, final LivingEntity foe, final ServerPlayer player) {
+		foe.damageCooldownTime = 0;
+		foe.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 5000.0F);
+	}
+
+	/** His that have come apart, or those that fight for him. */
+	private static List<FalseGatekeeper> machines(final GameTestHelper helper, final TheGatekeeper g, final boolean broken) {
+		return helper.getLevel().getEntitiesOfClass(FalseGatekeeper.class, new AABB(helper.absolutePos(new BlockPos(4, 1, 4))).inflate(24.0), m -> m.master == g && m.broken() == broken);
+	}
+
+	@GameTest(maxTicks = 200)
+	public void wasAMachineAllAlong(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		means(g, player);
+		fells(helper, g, player);
+		check(helper, g.unmasked && g.activated() && g.behaviorState() == TheGatekeeper.UNMASK, "in earnest the first to fall should be a machine (doing %s)", g.behaviorState());
+		check(helper, Math.abs(g.getHealth() - TheGatekeeper.EARNEST_HEALTH * TheGatekeeper.UNMASKS) < 0.5, "and two thirds of him left, not %s", g.getHealth());
+		check(helper, machines(helper, g, true).size() == 1, "its hood should have split where it stood");
+		final float left = g.getHealth();
+		fells(helper, g, player);
+		check(helper, g.getHealth() == left, "nothing should reach him while he steps out");
+		final int[] most = {0};
+		helper.onEachTick(() -> {
+			player.setHealth(player.getMaxHealth());
+			most[0] = Math.max(most[0], machines(helper, g, false).size());
+		});
+		helper.succeedWhen(() -> {
+			check(helper, most[0] == TheGatekeeper.CALLS, "he should have called %s of them, not %s (doing %s)", TheGatekeeper.CALLS, most[0], g.behaviorState());
+			check(helper, machines(helper, g, true).isEmpty(), "and what was left of the first should be gone");
+			// (the tests beside this one have players of their own, near enough for a machine to choose)
+			check(helper, machines(helper, g, false).stream().allMatch(m -> m.getTarget() instanceof ServerPlayer p && p.distanceTo(g) <= FalseGatekeeper.SEEKS + 8.0),
+				"and each should be after somebody near, not %s (and could strike them %s)", machines(helper, g, false).stream().map(m -> String.valueOf(m.getTarget())).toList(),
+				machines(helper, g, false).stream().map(m -> m.canAttack(player)).toList());
+			g.discard();
+		});
+	}
+
+	@GameTest
+	public void trialIsHimself(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		sets(g, player, TheGatekeeper.BOW);
+		fells(helper, g, player);
+		check(helper, !g.unmasked && !g.activated() && machines(helper, g, true).isEmpty(), "in the usual trial there should be no machines, and he should be beaten");
+		g.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tradesPlacesTwice(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		means(g, player);
+		g.unmasked = true;
+		// (past the halfway stop every great foe has, when nothing can hurt it: BossTurns)
+		g.addTag("jaymoskingdoms.turned");
+		for (int i = 1; i <= TheGatekeeper.TRADES; i++) {
+			final FalseGatekeeper m = g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
+			final Vec3 his = g.position(), its = m.position();
+			fells(helper, g, player);
+			check(helper, g.activated() && g.traded == i && g.getHealth() > 0.0F, "a machine should have stood in for him (%s times so far)", g.traded);
+			check(helper, m.broken() && m.position().distanceTo(his) < 0.1 && g.position().distanceTo(its) < 0.1, "and broken where he was, with him where it was");
+			g.teleportTo(his.x, his.y, his.z);
+			// (a blow that hard puts him on a knee as well, his eyes off them, and then he parries)
+			g.setTarget(player);
+		}
+		g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
+		fells(helper, g, player);
+		check(helper, !g.activated(), "the third time he should be beaten");
+		machines(helper, g, true).forEach(Entity::discard);
+		machines(helper, g, false).forEach(Entity::discard);
+		g.discard();
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 120)
+	public void machinesOnlyBreak(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		means(g, player);
+		g.unmasked = true;
+		final FalseGatekeeper beaten = g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
+		final FalseGatekeeper old = g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(2.5, 1.0, 6.5)), true);
+		check(helper, !BossBars.boss(beaten) && BossBars.boss(g), "a machine is no boss, and he is");
+		fells(helper, beaten, player);
+		check(helper, beaten.broken() && !beaten.isRemoved(), "beaten, its hood should split");
+		old.age = FalseGatekeeper.LASTS;
+		helper.succeedWhen(() -> {
+			player.setHealth(player.getMaxHealth());
+			check(helper, beaten.isRemoved() && old.isRemoved(), "both should have come apart, one beaten and one with its time up");
+			check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(beaten.blockPosition()).inflate(4.0)).isEmpty(), "with nothing to pick up");
+			check(helper, g.activated() && !TheGatekeeper.permitted(player), "and he shouldn't be beaten by it");
+			g.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void machinesHaveTheirOwnMoves(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		means(g, player);
+		g.unmasked = true;
+		final FalseGatekeeper m = g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(2.5, 1.0, 5.5)), true);
+		// (he keeps out of it)
+		g.setNoAi(true);
+		m.setTarget(player);
+		m.moves().start(FalseGatekeeper.SONIC);
+		helper.succeedWhen(() -> {
+			check(helper, player.hasEffect(MobEffects.NAUSEA), "its cry should have left them reeling (doing %s, %s in, %s off)", m.behaviorState(), m.behaviorTicks(), m.distanceTo(player));
+			m.discard();
+			g.discard();
+		});
+	}
+
+	@GameTest
+	public void goForWearersFirst(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer his = player(helper), near = SolmeriTests.visitor(helper, new Vec3(3.5, 1.0, 2.5)), wearer = SolmeriTests.visitor(helper, new Vec3(7.5, 1.0, 7.5));
+		final List<ServerPlayer> all = List.of(his, near, wearer);
+		check(helper, FalseGatekeeper.picks(all, g, p -> false, p -> p == wearer, p -> p == his) == wearer, "a wreath's wearer first, however far");
+		check(helper, FalseGatekeeper.picks(all, g, p -> p == wearer, p -> p == wearer, p -> p == his) == near, "one that's taken is left to the other, and his own foe to him");
+		check(helper, FalseGatekeeper.picks(List.of(his), g, p -> true, p -> false, p -> true) == his, "and with nobody else there, his foe");
+		g.discard();
+		helper.succeed();
 	}
 
 	@GameTest

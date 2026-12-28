@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client.starlight;
 
 import com.jaymoskingdoms.client.starlight.anim.TheGatekeeperAnimation;
+import com.jaymoskingdoms.starlight.boss.FalseGatekeeper;
 import com.jaymoskingdoms.starlight.boss.TheGatekeeper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.animation.AnimationDefinition;
@@ -19,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[19];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[24];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -51,6 +52,9 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.CAST_FIREBALL] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.TELEPORT] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.BURST] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[TheGatekeeper.CALL] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[FalseGatekeeper.SONIC] = bake(TheGatekeeperAnimation.MAGIC);
+		this.moves[FalseGatekeeper.MISSILES] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.EAT] = bake(TheGatekeeperAnimation.EAT);
 		this.moves[TheGatekeeper.EAT_FAIL] = bake(TheGatekeeperAnimation.EAT_FAIL);
 	}
@@ -71,7 +75,14 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.head.yRot = state.yRot * Mth.DEG_TO_RAD;
 		this.head.xRot = state.xRot * Mth.DEG_TO_RAD;
 		TheGatekeeper g = state.entity;
+		// (split open, a false one's hood and what's in it are drawn by {@link SplitHood})
+		boolean split = g instanceof FalseGatekeeper machine && machine.broken();
+		this.head.visible = !split;
 		if (g == null) {
+			return;
+		}
+		if (split) {
+			this.breaks(state.ageInTicks - ((FalseGatekeeper) g).brokeAt, state.ageInTicks);
 			return;
 		}
 		if (!g.activated()) {
@@ -85,6 +96,8 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 			}
 			if (move == TheGatekeeper.SEIZE) {
 				this.seizes(state.ageInTicks - g.moveAt);
+			} else if (move == FalseGatekeeper.REPULSE) {
+				this.palms(state.ageInTicks - g.moveAt);
 			} else if (move == TheGatekeeper.STALK) {
 				this.rides(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move > 0 && move < this.moves.length && this.moves[move] != null) {
@@ -112,6 +125,34 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.body.xRot += (out * 0.2F - (up - thrown) * 0.45F + thrown * 0.3F) * left;
 		this.leftLeg.xRot -= (0.3F * out + 0.2F * thrown) * left;
 		this.rightLeg.xRot += (0.35F * out + 0.15F * thrown) * left;
+	}
+
+	/** Both palms brought up to its chest, and out. */
+	private void palms(float t) {
+		float in = ease(0.0F, 8.0F, t), out = ease(FalseGatekeeper.REPULSE_OUT - 2, FalseGatekeeper.REPULSE_OUT + 1, t), left = 1.0F - ease(20.0F, 28.0F, t);
+		this.rightArm.xRot -= (in * 1.1F + out * 0.45F) * left;
+		this.leftArm.xRot -= (in * 1.1F + out * 0.45F) * left;
+		this.rightArm.yRot += (in * 0.55F - out * 0.5F) * left;
+		this.leftArm.yRot -= (in * 0.55F - out * 0.5F) * left;
+		this.body.xRot += (-in * 0.12F + out * 0.3F) * left;
+		this.leftLeg.xRot -= (in * 0.35F) * left;
+		this.rightLeg.xRot += (in * 0.45F) * left;
+	}
+
+	/** A false one coming apart: it jerks upright as its hood splits, then its strings go: its arms hang, its knees give and it folds over. */
+	private void breaks(float t, float age) {
+		float jerk = ease(0.0F, 3.0F, t) - ease(5.0F, 12.0F, t), folds = ease(12.0F, FalseGatekeeper.FALLS - 8, t);
+		float shakes = Mth.sin(age * 2.7F) * 0.05F * (1.0F - folds);
+		this.body.xRot += -jerk * 0.3F + folds * 0.75F;
+		this.body.zRot += shakes + folds * 0.12F;
+		this.rightArm.xRot += jerk * 0.5F - folds * 0.85F + shakes;
+		this.leftArm.xRot += jerk * 0.4F - folds * 0.65F - shakes;
+		this.rightArm.zRot += 0.12F + jerk * 0.5F;
+		this.leftArm.zRot -= 0.12F + jerk * 0.5F;
+		// (down on its knees: they're twelve long, and go under it)
+		this.root.y += folds * 6.5F;
+		this.leftLeg.xRot += folds * 1.05F;
+		this.rightLeg.xRot += folds * 0.98F;
 	}
 
 	/** Carried by his tendrils: he leans into it and his legs hang. */
