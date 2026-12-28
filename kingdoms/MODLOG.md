@@ -31766,3 +31766,39 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Five of the eight stalls in a trade city's market hall are kept by the city's own traders while nobody rents them: general goods, a tailor, an apothecary, a bookseller and a jeweller. Rent one of those stalls and its trader packs up.
 - Buying from a stall somebody rents opens the shop window. A price too big for a stack of coin still uses the old card.
 - Not tested: nobody has played this yet. Check the traders stand in a sensible place behind each stall, in all five kinds of trade city.
+
+## 0.26.75 (2026-12-28): The Caravan Hall, a great shop on wheels (#4333)
+
+- A shop as big as a house, on a wagon bed under a striped canvas roof, camps outside a town for three days, then turns up outside another a few days later. A deep bell sounds when it pulls in.
+- Climb the steps to four traders behind one long counter: general goods, arms, second-hand things and jewels. Each has a few things from far away that no town's shop sells.
+- Ask townsfolk the way to it. They'll also send you there for a trade their own town has no shop for.
+- It never digs or levels the ground, and takes only its own blocks when it leaves.
+- Not tested: nobody has seen it in the game yet.
+
+## 0.26.76 (2026-12-28): A few words when a deed weighs, and replies tinted by it (#4334)
+
+- After a deed that really weighs, one line comes up at the top with a gold or a red rule under it, then it's gone. There's no bar and no number. Small things still pass without a word.
+- A reply that will be felt has its whole row tinted, gold for kind and red for cruel, with a line above it while you point at it. Longer quests, freeing captives and the big street scenes all do this.
+- A plain "no" is no longer red.
+- When someone yields to you and nobody else is fighting you, the camera comes in and they ask you what you'll do: let them go, turn out their pockets, or finish it.
+- Not tested: nobody has played this yet. Check that the line isn't in the way of the bars at the top, and that the yielding scene never opens in the middle of a fight.
+
+## 0.26.77 (2026-12-28): Six people on the road, who come back about what you did (#4335)
+
+- Now and then somebody comes up to you with something only you can settle: a farmer's debt, a soldier who ran, a sick child's medicine, two old enemies, a family held at a toll, a dead man's ring. Each happens once, in a scene of its own.
+- You can help, walk on, or do well out of it. If you chose, somebody finds you again three to six days later. One you helped brings you something. One you wronged tells you what came of it, and the nearest town thinks less of you.
+- A new life starts clean.
+- Not tested: nobody has played this yet. Check that they reach you on rough ground, and that the scenes read well.
+
+## 0.26.78 (2026-12-28): Talking, greeting and learning a name tick a lesson (#4336)
+
+- With Jaymo's Powers installed, your first talks with people tick a small lesson on talking, greeting and names.
+- Not tested: nobody has played this yet.
+
+## 0.26.79 (2026-12-28): A guided first hour, offered when you skip the life story (#4337)
+
+- "On second thought..." in the life story now offers "A guided first hour". You make your character as with any skipped story, then wake in a keeper's house with a walled yard.
+- She teaches by having you do it: drink clean water, eat, raise your guard, block twice, parry, dodge, bind a wound. Then somebody is at her hens, and what you do about him is remembered.
+- She points you to the nearest town, and the last lesson is greeting somebody there. You can leave at the first talk, and no lesson keeps you waiting more than four minutes.
+- Tales can now have lesson steps, and hand-built starts can be marked as guided.
+- Not tested: nobody has woken there yet. Check that the house stands level, that the keeper drills you, and that the thief shows up.

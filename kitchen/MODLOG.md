@@ -5585,3 +5585,8 @@ Andy's pick: big schools show as dark patches moving under the water.
 - `LivingRagdolls.addFooting`: another mod says how well a player keeps their feet (Powers does, by Might and Solmeri plates).
 - Not changed: the fight Kitchen carries for playing without Powers (`pw`), which has its own knockdowns.
 - Built; not played.
+
+## 0.10.34 (2026-12-28): Drinking, eating and warming up tick a lesson (#4336)
+
+- With Jaymo's Powers installed, the first time you're thirsty, chilled or too warm, a small lesson says what to do, and ticks as you do it.
+- Not tested: nobody has played this yet.

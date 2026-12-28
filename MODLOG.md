@@ -20631,3 +20631,16 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 
 - The gesture wheel has Knock: a fist up and two raps on the door in front of you. Kingdoms' folk hear it.
 - Not tested: nobody has seen the pose in the game yet.
+
+## 0.39.78 (2026-12-28): Small lessons you do, ticked off one at a time (#4336)
+
+- The first time you're attacked, wounded, downed, thirsty, too hot or cold, given a power, or talk to somebody, a small box on the left gives you one to four things to try. Each is ticked as you do it.
+- It fades when nothing new happens and comes back when something does. Backspace waves it away. The key can be changed in Controls.
+- The menu's Notices page lists all six lessons with how far you are. Click one to bring it up again. Turning hints off hides them too.
+- The tip card about being downed is gone, since a lesson covers it. The cards that explain each power stay.
+- Not tested: nobody has played this yet. Check that the box and the goal box sit well together on a small screen.
+
+## 0.39.79 (2026-12-28): Lessons can be followed by other mods (#4337)
+
+- What a player does in a lesson is now told to Jaymo's Kingdoms too, so the guided first hour knows when you've parried.
+- Not tested: nobody has played this yet.
