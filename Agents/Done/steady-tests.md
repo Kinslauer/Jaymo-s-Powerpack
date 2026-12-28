@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: claude/steady-tests
 with: 
@@ -32,3 +32,6 @@ owns:
 Pull request 4341. Powers 496 and Kingdoms 309 tests pass, twice each. Not played.
 Left alone: Kingdoms still looks for `combat.Guard`, `Coaching`, `Learning`, `MasterStrike`, `RiposteChains`, `BladeBind`, `Shields` and others that the combat rebuild (#4118) took out on purpose; Andy hasn't said whether any should come back.
 - GitHub's first run failed the midwinter fight ("17.0 of 20.0, by null"): nobody was hurt. A villager now and then loads with a frail bloodline (-4 health) that then goes, and heals back slowly. Reproduced in bulk; SnowTownTests' people now start at full health.
+
+## Notes
+- 2026-12-28 00:59 PR #4341 is merged into master; moved to Agents/Done.
