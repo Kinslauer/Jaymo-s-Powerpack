@@ -100,6 +100,7 @@ public final class Endings {
 		Aftermath.write(server, state, Aftermath.LANDED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
 		server.overworld().removeAttached(Blows.DEEDS);
 		LostWorlds.strike(server, state.target());
+		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
 		over(server, state, true, 0.0F, "");
 	}

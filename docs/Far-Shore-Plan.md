@@ -47,11 +47,44 @@ side a place is on; `sun`, `toward` and `way` are what anything that asked about
 | Longbone | The body of something with weather on it: hide plains, ribs for mountains, red caves | Caves that aren't quite dead |
 | The Works | Halls, belts and furnaces to the horizon, their makers long gone | Machines still making something and guarding it |
 
-Each has a metal and beasts of its own. **Andy sees their names and looks before they're built** (promised on the page).
+Each has a metal and three beasts of its own, by the suggestions on the Far Shore worlds page (https://claude.ai/artifact/9ptZx7i7Up3fsTPot4uCNV):
+Andy, 2026-12-27 21:29 ET, "build it all i'll merge when done".
 
-## In parts, each merged on Andy's word
+| World | Metal | Beasts |
+|---|---|---|
+| Halfday | Duskiron | Duskstrider, Sunback, Palehound |
+| Fathom | Tidesteel | Raftback, Lampjaw, Skimmer |
+| Twain | Twinsilver | Twinhorn, Gapwing, Underling |
+| Cullet | Stormglass | Shardback, Glasswing, Chimer |
+| Longbone | Marrowsteel | Hidewalker, Gorgetick, Whitecell |
+| The Works | Gearbrass | Porter, Lamplegs, Dropforge |
 
-1. **The way there**: the tear, the red sun, the post, the talk, its closing. *Built, not played.*
-2. The worlds, one at a time, once Andy has seen each one's metal and beasts.
-3. The people who got out: camps of survivors, their talk, being taken in.
-4. Its incursions: the same clock, worlds lost there coming down on Pangaea, and being on the one that's struck.
+## Who got out: Lastlight
+
+A town on Halfday, in the strip of evening ("one long camp that has slowly become a town"), 112 blocks east of the middle (`ShoreTown`, drawn by
+`tools/gen_shore_town.py`). Three peoples who don't quite trust each other, one for each way a falling world can end:
+
+- **The Orrish**, of Orr, were struck. They never looked up. Round clay houses with turf on. They keep the well.
+- **The Veth**, of Vethis, were astronomers, and theirs was the world that fell. They sent the people under them their figures, to be helpful, and were
+  broken with them. Tall dark houses with good windows.
+- **The Sarn** came of the people who broke Vethis. Sixty years on another came for them, and nobody would fire. Longhouses under their own hulls.
+
+Everything's said by them if asked, the tear's closing included. Whoever saves a world out there is taken in: a house, half prices, mending.
+With Halfday lost, three of them turn up at the Farwatch's post.
+
+## What lets the worlds go
+
+The Cradle, in the Works (`ShoreCradle`): built to carry worlds away from dying suns, with another at the far end to catch them. The makers died, and
+it still lifts and lets go. Nobody meant it. Its brake takes a World Stay (all six metals round star metal), and while that's in no more worlds fall
+anywhere. It's never itself under a falling world till it's the last one left; if it's lost they still fall at home, so there was more than one.
+
+## Worlds falling there
+
+`Comings.shore`: one clock, half of them out there once somebody online has been, Halfday three times as likely as the rest. On Halfday its people
+throw three lights at it (`ShoreThrowers`), and you can lend your weight. A lost one, if the lands have joined, takes a piece of Pangaea no part of
+which has ever been made (`PangaeaLanding`), or makes land in the sea when there's none. Its beasts live there; nobody else does, so it has no lord.
+
+## In parts
+
+1. **The way there**: the tear, the red sun, the post, the talk, its closing. *Merged 2026-12-27, not played.*
+2. **All the rest**, in one: the six worlds, their metals and beasts, Lastlight, the Cradle and the falling. *Built, not played.*

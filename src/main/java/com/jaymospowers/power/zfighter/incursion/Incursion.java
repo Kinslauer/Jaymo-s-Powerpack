@@ -2,6 +2,8 @@ package com.jaymospowers.power.zfighter.incursion;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
 import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -15,7 +17,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
@@ -324,6 +328,7 @@ public final class Incursion {
 		set(server, new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F));
 		Landing.fresh(server);
 		toll(server, target, 0.5F);
+		word(server, target, "seen");
 		return true;
 	}
 
@@ -389,6 +394,7 @@ public final class Incursion {
 		}
 		if (!was && now.closing()) {
 			toll(server, now.target, 1.0F);
+			word(server, now.target, "closing");
 			FarwatchMeetings.closing(server);
 			tell(server, now);
 		} else if (server.getTickCount() % SYNC_EVERY == 0) {
@@ -400,6 +406,22 @@ public final class Incursion {
 		Sync sync = new Sync(state, LostWorlds.all(server));
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
+		}
+	}
+
+	/**
+	 * What's become of one of the Far Shore's worlds, told to everyone who has been out there, wherever they are now: it's too far off to
+	 * be seen from home.
+	 */
+	static void word(MinecraftServer server, int target, String what) {
+		if (!ShoreWorld.is(target)) {
+			return;
+		}
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (FarShore.been(player)) {
+				player.sendSystemMessage(Component.translatable("message.jaymospowers.incursion.shore." + what, Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[target].key()))
+					.withStyle(ChatFormatting.RED));
+			}
 		}
 	}
 
