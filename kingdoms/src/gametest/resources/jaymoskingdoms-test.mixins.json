@@ -3,7 +3,9 @@
 	"package": "com.jaymoskingdoms.testmixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"EveryWorldMixin"
+		"EveryWorldMixin",
+		"GrownDeadMixin",
+		"PlainDeadMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

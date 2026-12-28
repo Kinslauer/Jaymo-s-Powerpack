@@ -51,7 +51,7 @@ public final class SnowTownTests {
 		return person(helper, x, z, Temperaments.Temperament.CHEERFUL, true);
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 60, environment = "jaymoskingdoms-test:snow_town")
 	public void theGoodNaturedPlayAndTheRestDont(final GameTestHelper helper) {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 1.5));
@@ -72,7 +72,7 @@ public final class SnowTownTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:snow_town")
 	public void childrenPeltEachOtherAndNobodysHurt(final GameTestHelper helper) {
 		floor(helper);
 		final Villager a = child(helper, 1.5, 3.5), b = child(helper, 6.5, 3.5);
@@ -99,7 +99,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 40)
+	@GameTest(maxTicks = 40, environment = "jaymoskingdoms-test:snow_town")
 	public void clashesAreAnsweredBySkill(final GameTestHelper helper) {
 		floor(helper);
 		final Villager child = child(helper, 2.5, 2.5), grown = person(helper, 5.5, 5.5, Temperaments.Temperament.BRAVE, false);
@@ -113,7 +113,7 @@ public final class SnowTownTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 700, skyAccess = true)
+	@GameTest(maxTicks = 700, skyAccess = true, environment = "jaymoskingdoms-test:snow_town")
 	public void childrenBuildASnowman(final GameTestHelper helper) {
 		floor(helper);
 		snow(helper, 2);
@@ -140,7 +140,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 260, skyAccess = true)
+	@GameTest(maxTicks = 260, skyAccess = true, environment = "jaymoskingdoms-test:snow_town")
 	public void aChildMakesAnAngel(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		snow(helper, 2);
@@ -168,7 +168,7 @@ public final class SnowTownTests {
 		}));
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 60, environment = "jaymoskingdoms-test:snow_town")
 	public void lyingDownOnSnowMakesAnAngel(final GameTestHelper helper) {
 		floor(helper);
 		snow(helper, 2);
@@ -182,7 +182,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 500)
+	@GameTest(maxTicks = 500, environment = "jaymoskingdoms-test:snow_town")
 	public void theMidwinterFightPaysTheLastStanding(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -198,7 +198,9 @@ public final class SnowTownTests {
 			check(helper, MidwinterGames.standing() == -1, "not begun yet");
 		});
 		helper.runAfterDelay(ARRIVED + MidwinterGames.CALL_TICKS + 5, step(helper, () -> {
-			check(helper, MidwinterGames.standing() == 4, "three of them and the player are in it (%s)", MidwinterGames.standing());
+			check(helper, MidwinterGames.standing() == 4, "three of them and the player are in it (%s: %s)", MidwinterGames.standing(),
+				folk.stream().map(v -> MidwinterGames.playing(v) + " aware " + StreetFolk.aware(v, null) + " afraid " + Frights.afraid(v.getUUID()) + " panicking " + McaCompat.panicking(v) + " target "
+					+ Comrades.target(v) + " talking " + Conversations.busy(v) + " at " + v.position().subtract(player.position())).toList());
 			check(helper, !MidwinterGames.playing(folk.get(3)), "the dutiful one called it, and watches");
 			check(helper, MidwinterGames.pelted(player, folk.get(0)), "a throw in the ring is all in the game");
 			// (a ball two blocks across, between players of one game)
@@ -228,7 +230,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 80)
+	@GameTest(maxTicks = 80, environment = "jaymoskingdoms-test:snow_town")
 	public void theBestSnowmanWins(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -258,7 +260,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(maxTicks = 120, environment = "jaymoskingdoms-test:snow_town")
 	public void aSnowmanMeltsAsSnowDoes(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
@@ -284,7 +286,7 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:snow_town")
 	public void folkLendAHandWithABigBall(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(3.5, 1.0, 3.5));
@@ -312,14 +314,15 @@ public final class SnowTownTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60, skyAccess = true)
+	@GameTest(maxTicks = 60, skyAccess = true, environment = "jaymoskingdoms-test:snow_town")
 	public void aGiftedOneMakesSnowForChildren(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Villager child = child(helper, 3.5, 3.5), gifted = person(helper, 5.5, 5.5, Temperaments.Temperament.BRAVE, false);
 		final Method make = Class.forName("com.jaymospowers.power.cryo.CryoGift").getDeclaredMethod("snowForChildren", ServerLevel.class, PathfinderMob.class);
 		make.setAccessible(true);
 		helper.runAfterDelay(10, step(helper, () -> {
-			check(helper, (boolean) make.invoke(null, helper.getLevel(), gifted), "snow comes down round the child");
+			check(helper, (boolean) make.invoke(null, helper.getLevel(), gifted), "snow comes down round the child (dark %s, sky %s, near %s, on %s, baby %s, asleep %s)", helper.getLevel().isDarkOutside(),
+				helper.getLevel().canSeeSky(child.blockPosition()), child.distanceTo(gifted), helper.getLevel().getBlockState(child.blockPosition()), child.isBaby(), child.isSleeping());
 			check(helper, SnowPlayTests.layers(helper) > 20, "a good patch (%s)", SnowPlayTests.layers(helper));
 			check(helper, !(boolean) make.invoke(null, helper.getLevel(), gifted), "once is enough while it lies");
 			child.discard();

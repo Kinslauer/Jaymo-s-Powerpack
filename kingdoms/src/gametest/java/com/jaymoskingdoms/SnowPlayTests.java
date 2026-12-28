@@ -53,7 +53,7 @@ public final class SnowPlayTests {
 		}
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:snow_play")
 	public void anyonesBallStopsAtTwoBlocks(final GameTestHelper helper) throws ReflectiveOperationException {
 		final Class<?> kind = kitchen("entity.BigSnowballEntity");
 		final Object ball = kind.getConstructor(Level.class, double.class, double.class, double.class).newInstance(helper.getLevel(), 0.0, 0.0, 0.0);
@@ -66,7 +66,7 @@ public final class SnowPlayTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:snow_play")
 	public void anyonesSnowCoatsButNeverFreezes(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 1, 4));
@@ -81,20 +81,23 @@ public final class SnowPlayTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:snow_play")
 	public void aBigBallHurtsButNeverKills(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 1, 6));
 		husk.setHealth(6.0F);
 		final Player thrower = helper.makeMockPlayer(GameType.SURVIVAL);
 		final Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 2.0));
-		thrower.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
-		thrower.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husk.position().add(0.0, 1.0, 0.0));
-		kitchen("entity.BigSnowballEntity").getMethod("spawnThrown", ServerLevel.class, Player.class, float.class, float.class, boolean.class)
-			.invoke(null, helper.getLevel(), thrower, 2.0F, 1.0F, true);
+		helper.runAfterDelay(ARRIVED, step(helper, () -> {
+			place(helper, husk, 4.5, 6.5);
+			thrower.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			thrower.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husk.position().add(0.0, 1.0, 0.0));
+			kitchen("entity.BigSnowballEntity").getMethod("spawnThrown", ServerLevel.class, Player.class, float.class, float.class, boolean.class)
+				.invoke(null, helper.getLevel(), thrower, 2.0F, 1.0F, true);
+		}));
 		helper.succeedWhen(() -> {
 			check(helper, husk.isAlive(), "a snowball killed it");
-			check(helper, husk.getHealth() < 6.0F, "the ball hurts (still %s)", husk.getHealth());
+			check(helper, husk.getHealth() < 6.0F, "the ball hurts (still %s, baby %s)", husk.getHealth(), husk.isBaby());
 			check(helper, husk.getHealth() >= 1.0F, "and leaves half a heart (got %s)", husk.getHealth());
 		});
 	}
@@ -108,7 +111,7 @@ public final class SnowPlayTests {
 		return player;
 	}
 
-	@GameTest(maxTicks = 320)
+	@GameTest(maxTicks = 320, environment = "jaymoskingdoms-test:snow_play")
 	public void cryosSnowFreezesSolidAndNeverHurts(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 1, 5));
@@ -122,22 +125,23 @@ public final class SnowPlayTests {
 		}
 		check(helper, (boolean) solid.invoke(null, husk), "Cryo's snow freezes solid (points %s)",
 			frost.getMethod("points", LivingEntity.class).invoke(null, husk));
-		// it breaks out by itself (ten cracks, one every 15 ticks), unharmed, and stays out
+		// it breaks out by itself (ten cracks, one every 15 ticks), unharmed, and stays out. (Looked at within the seven
+		// seconds a body with no mind to walk off can stand in the powder snow the ice leaves before that hurts.)
 		helper.runAfterDelay(100, () -> check(helper, husk.getHealth() == whole, "the ice hurt it: %s of %s, by %s of %s", husk.getHealth(), whole, husk.getLastDamageSource(),
 			husk.getLastDamageSource() == null ? null : husk.getLastDamageSource().getEntity()));
-		helper.runAfterDelay(300, () -> {
+		helper.runAfterDelay(230, () -> {
 			try {
 				check(helper, !(boolean) solid.invoke(null, husk), "it got out");
 			} catch (final ReflectiveOperationException e) {
 				throw helper.assertionException(e.toString());
 			}
-			check(helper, husk.getHealth() == whole, "the cold hurt it: %s of %s", husk.getHealth(), whole);
+			check(helper, husk.getHealth() == whole, "the cold hurt it: %s of %s, by %s (baby %s)", husk.getHealth(), whole, husk.getLastDamageSource(), husk.isBaby());
 			thrower.discard();
 			helper.succeed();
 		});
 	}
 
-	@GameTest(maxTicks = 160)
+	@GameTest(maxTicks = 160, environment = "jaymoskingdoms-test:snow_play")
 	public void snowPacksACryosShell(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 1, 5));
@@ -193,7 +197,7 @@ public final class SnowPlayTests {
 		};
 	}
 
-	@GameTest(maxTicks = 160)
+	@GameTest(maxTicks = 160, environment = "jaymoskingdoms-test:snow_play")
 	public void cryosGiantBallDrawsOnSnowAndHurts(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		for (int x = 0; x < 4; x++) {
@@ -238,7 +242,7 @@ public final class SnowPlayTests {
 		}));
 	}
 
-	@GameTest(maxTicks = 160)
+	@GameTest(maxTicks = 160, environment = "jaymoskingdoms-test:snow_play")
 	public void aSoftGiantSwallowsAndNeverHurts(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
@@ -263,7 +267,7 @@ public final class SnowPlayTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 60, environment = "jaymoskingdoms-test:snow_play")
 	public void aSkaterDrivesABallAhead(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerPlayer skater = cryo(helper);
@@ -383,7 +387,7 @@ public final class SnowPlayTests {
 	}
 
 	/** Cryokinesis raises a snowman out of lying snow: it fights for whoever raised it, and a fresh awakening keeps one. */
-	@GameTest(maxTicks = 260)
+	@GameTest(maxTicks = 260, environment = "jaymoskingdoms-test:snow_play")
 	public void aSnowmanRisesAndFights(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		snow(helper, 4);
@@ -421,7 +425,7 @@ public final class SnowPlayTests {
 	}
 
 	/** A snowman someone built wakes with no pumpkin; ridden, it grows by a ball, and Sneak alone gets its rider down. */
-	@GameTest(maxTicks = 160)
+	@GameTest(maxTicks = 160, environment = "jaymoskingdoms-test:snow_play")
 	public void aBuiltSnowmanWakesAndGrows(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerPlayer maker = cryo(helper);
@@ -469,7 +473,7 @@ public final class SnowPlayTests {
 	}
 
 	/** The Blizzard raises snowmen of its own, and they go with it. */
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 200, environment = "jaymoskingdoms-test:snow_play")
 	public void theBlizzardRaisesSnowmen(final GameTestHelper helper) throws ReflectiveOperationException {
 		for (int x = -6; x < 14; x++) {
 			for (int z = -6; z < 14; z++) {
@@ -575,12 +579,11 @@ public final class SnowPlayTests {
 	}
 
 	/** Ice Slide packs thin snow into a track: quicker once it has set, and others go over on it. */
-	@GameTest(maxTicks = 160)
+	@GameTest(maxTicks = 160, environment = "jaymoskingdoms-test:snow_play")
 	public void aSlidePacksATrack(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		snow(helper, 1);
 		final ServerPlayer skater = cryo(helper);
-		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
 		final Method skate = cryoMove("CryoTracks", "skate", ServerPlayer.class, Vec3.class), glide = cryoMove("CryoTracks", "glide", Player.class);
 		final Method slip = cryoMove("CryoTracks", "slip", ServerLevel.class, LivingEntity.class, Vec3.class, long.class);
 		final Method packed = kitchen("SnowHooks").getMethod("packed", net.minecraft.world.level.block.state.BlockState.class);
@@ -601,16 +604,18 @@ public final class SnowPlayTests {
 			skater.setOnGround(true);
 			skate.invoke(null, skater, way);
 			check(helper, (double) glide.invoke(null, skater) > 1.0, "a set one is");
+			// (made only now, so nothing has had it off its feet before)
+			final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(6, 1, 6));
 			slip.invoke(null, helper.getLevel(), husk, way, helper.getLevel().getGameTime());
 			final Object down = Class.forName("com.jaymospowers.core.wounds.Tripped").getMethod("tripped", Entity.class).invoke(null, husk);
-			check(helper, (boolean) down, "whoever slips goes down");
+			check(helper, (boolean) down, "whoever slips goes down (baby %s, alive %s, of %s)", husk.isBaby(), husk.isAlive(), husk.getHealth());
 			skater.discard();
 			helper.succeed();
 		}));
 	}
 
 	/** An Ice Throw locks in the air with a giant ball coming at it, and with a fireball. */
-	@GameTest(maxTicks = 120)
+	@GameTest(maxTicks = 120, environment = "jaymoskingdoms-test:snow_play")
 	public void anIceThrowLocksInTheAir(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerPlayer one = cryo(helper);
@@ -643,7 +648,7 @@ public final class SnowPlayTests {
 	}
 
 	/** Two Frost Breaths meeting lock into a beam battle. */
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 100, environment = "jaymoskingdoms-test:snow_play")
 	public void frostBreathsLock(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final ServerPlayer one = cryo(helper), two = cryo(helper);
