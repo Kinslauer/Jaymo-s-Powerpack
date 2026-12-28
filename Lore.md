@@ -2266,3 +2266,5 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 
 **The red thread** (new) (Claude's placement for Andy's sharks, 2026-12-27, `docs/Sharks-Plan.md`). Coast folk say blood in the sea is a thread, and a shark is only the one who follows it to the end. A swimmer without a wound may pass a shark as they'd pass a stranger on the road. A bleeding one has sent it word. So a Tideborn hunter keeps close to the pack, and an old sailor who has cut a hand over the side throws a fish the other way. The Deep Mother's people don't call the shark wicked. It takes what the sea has already marked.
+
+**The shore watch** (new). In some beach towns the herbalist takes the young crabs down to the tide line for drill. The smith puts an edge on whatever iron the watch can spare. A visitor may laugh once at the little file of swords under the captain?s boots. The families who slept above the docks the night the raiders came call the roll by name.
