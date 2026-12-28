@@ -192,6 +192,10 @@ public final class BossIntros {
 		if (entity instanceof PatronChampion champion) {
 			return champion.decoy() ? null : type + "/" + champion.patron().name().toLowerCase(java.util.Locale.ROOT);
 		}
+		if (entity instanceof com.jaymoskingdoms.starlight.boss.StarlightBoss starlight && !starlight.great()) {
+			// (a false Gatekeeper, tagged a boss only so nothing knocks it out or takes it apart)
+			return null;
+		}
 		if (entity instanceof Folk folk) {
 			return folk.leader() ? type + "/leader" : null;
 		}

@@ -221,6 +221,8 @@ public final class GatekeeperTests {
 		final ServerPlayer player = player(helper);
 		means(g, player);
 		g.unmasked = true;
+		// (past the halfway stop every great foe has, when nothing can hurt it: BossTurns)
+		g.addTag("jaymoskingdoms.turned");
 		for (int i = 1; i <= TheGatekeeper.TRADES; i++) {
 			final FalseGatekeeper m = g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
 			final Vec3 his = g.position(), its = m.position();
@@ -228,6 +230,8 @@ public final class GatekeeperTests {
 			check(helper, g.activated() && g.traded == i && g.getHealth() > 0.0F, "a machine should have stood in for him (%s times so far)", g.traded);
 			check(helper, m.broken() && m.position().distanceTo(his) < 0.1 && g.position().distanceTo(its) < 0.1, "and broken where he was, with him where it was");
 			g.teleportTo(his.x, his.y, his.z);
+			// (a blow that hard puts him on a knee as well, his eyes off them, and then he parries)
+			g.setTarget(player);
 		}
 		g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
 		fells(helper, g, player);
