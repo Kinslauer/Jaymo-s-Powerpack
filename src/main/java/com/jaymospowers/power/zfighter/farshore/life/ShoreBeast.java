@@ -56,8 +56,9 @@ public abstract class ShoreBeast extends PathfinderMob implements GeoEntity {
 	public abstract ShoreKind kind();
 
 	static AttributeSupplier.Builder attributes(ShoreKind kind) {
+		// (the grazers follow held food, and a mob that does without a TEMPT_RANGE stops the server)
 		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, kind.health).add(Attributes.ATTACK_DAMAGE, kind.damage).add(Attributes.ARMOR, kind.armor)
-			.add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, 32.0).add(Attributes.STEP_HEIGHT, kind.wide > 1.2F ? 1.2 : 0.7)
+			.add(Attributes.MOVEMENT_SPEED, kind.speed).add(Attributes.FOLLOW_RANGE, 32.0).add(Attributes.TEMPT_RANGE, 10.0).add(Attributes.STEP_HEIGHT, kind.wide > 1.2F ? 1.2 : 0.7)
 			.add(Attributes.KNOCKBACK_RESISTANCE, kind.wide > 1.4F ? 0.8 : 0.2);
 	}
 
