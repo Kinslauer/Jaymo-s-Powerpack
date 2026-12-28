@@ -1,12 +1,9 @@
 ---
-updated: 2026-12-28 07:42
+updated: 2026-12-28 08:03
 ---
 # Open PRs
 
-1 open, as of 2026-12-28 07:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+0 open, as of 2026-12-28 08:03. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#4348](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4348) Boxing ends in an uppercut, the kick is back on F + right click, and a grab tap always counts
-- **Branch:** `claude/no-kick-finisher` · **Updated:** 2026-12-28 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
+Nothing open.
