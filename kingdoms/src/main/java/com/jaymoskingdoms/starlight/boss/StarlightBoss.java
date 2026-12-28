@@ -67,6 +67,11 @@ public abstract class StarlightBoss extends Monster {
 		this.xpReward = 50;
 	}
 
+	/** Whether it's a great foe, with a bar of its own (what fights beside one isn't). */
+	public boolean great() {
+		return true;
+	}
+
 	/** Its moves. */
 	protected abstract Behaviors<? extends StarlightBoss> behaviors();
 
@@ -132,7 +137,7 @@ public abstract class StarlightBoss extends Monster {
 			this.setBehaviorState(0);
 			this.setBehaviorTicks(0);
 		}
-		if (this.activated()) {
+		if (this.activated() && this.great()) {
 			this.bar.setName(this.getDisplayName());
 			this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 			BossBars.show(level, this, this.bar);

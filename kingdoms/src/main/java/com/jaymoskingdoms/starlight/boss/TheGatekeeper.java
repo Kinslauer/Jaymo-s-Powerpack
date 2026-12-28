@@ -8,6 +8,7 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PackAdvancements;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -36,6 +38,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,10 +86,15 @@ import org.jspecify.annotations.Nullable;
  * <p>He's also who throws the worlds together (Andy: he "should be the incursion orchestrator"; Jaymo's Powers'
  * {@code incursion.Orchestrator}). Once one has struck he can be faced with it, and then he fights in earnest ({@link #earnest}):
  * more in him, and all his cloak's tendrils at work. Beaten so, he can be let live to undo it, or finished.
+ *
+ * <p>In earnest it isn't him at first: at two thirds his hood splits, a machine is in it ({@link FalseGatekeeper}), and he steps out
+ * behind it ({@link #UNMASK}). From then on he calls two of them at a time ({@link #CALL}), and twice in a fight one stands in for a
+ * blow that would have beaten him ({@link #tradesPlaces}).
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
-		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18;
+		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18,
+		UNMASK = 19, CALL = 20;
 	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
 	/** His answers in the talk screen. */
 	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3, ACCUSE = 4, FREE = 5, SLAY = 6;
@@ -112,6 +120,15 @@ public class TheGatekeeper extends StarlightBoss {
 	public static final int BURST_OUT = 14;
 	public static final double BURST_RANGE = 5.0;
 	private static final float BURST_HURTS = 5.0F, EARNEST_BURST_HURTS = 12.0F;
+	/** The share of him left when his hood splits and it was a machine; how long he takes to step out (ticks). */
+	static final float UNMASKS = 2.0F / 3.0F;
+	private static final int UNMASKING = 50;
+	/** His false selves: how many he calls at once, when in the move they come (ticks), and how long after the last is gone he calls more. */
+	static final int CALLS = 2, COME = 16, CALLS_AGAIN = 500;
+	/** How often in a fight one stands in for him, how near it must be, and what's left in him then (of the whole). */
+	static final int TRADES = 2;
+	static final double TRADES_WITHIN = 16.0;
+	static final float TRADED = 0.08F;
 	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
 	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
 		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
@@ -144,11 +161,17 @@ public class TheGatekeeper extends StarlightBoss {
 	/** Who beat him in earnest, and hasn't yet said what's to be done with him. */
 	private @Nullable UUID beatenBy;
 	private boolean slain;
+	/** Whether this fight's first false self has been found out, and how often one has stood in for him since. */
+	boolean unmasked;
+	int traded;
+	/** Ticks till he may call more of them. */
+	int callRest;
+	private final List<FalseGatekeeper> machines = new ArrayList<>();
 
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
-		new EatFail(), new Seize(), new Stalk(), new Burst());
+		new EatFail(), new Seize(), new Stalk(), new Burst(), new Unmask(), new Call());
 	private @Nullable UUID foe;
 	private int noTarget, healCount, healInterruptedCount, restock;
 	boolean healInterrupted, healInterruptedIndirect;
@@ -200,7 +223,7 @@ public class TheGatekeeper extends StarlightBoss {
 		return this.entityData.get(EARNEST);
 	}
 
-	private void setEarnest(boolean earnest) {
+	void setEarnest(boolean earnest) {
 		this.entityData.set(EARNEST, earnest);
 		AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
@@ -478,8 +501,11 @@ public class TheGatekeeper extends StarlightBoss {
 			if (source.getEntity() == this) {
 				return false;
 			}
-			// between moves (or not fighting) he parries everything
-			if (source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0) {
+			// (his false selves are his own, and nothing reaches him while he steps out)
+			if (source.getEntity() instanceof FalseGatekeeper || this.behaviorState() == UNMASK) {
+				return false;
+			}
+			if (this.parries(source)) {
 				if (this.activated()) {
 					if (this.behaviorState() == 0 && source.getEntity() != null) {
 						level.broadcastEntityEvent(this, EVENT_BLOCK);
@@ -503,13 +529,109 @@ public class TheGatekeeper extends StarlightBoss {
 			this.letGo();
 			this.playSound(SoundEvents.SLIME_HURT, 1.2F, 0.6F);
 		}
+		if (hurt) {
+			this.unmasks(level);
+		}
 		return hurt;
+	}
+
+	/** Between moves (or not fighting) he parries everything. */
+	protected boolean parries(DamageSource source) {
+		return source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0;
+	}
+
+	/** In earnest, a third of him gone: his hood splits, and it was a machine all along. However hard the blow, it takes no more than that. */
+	private boolean unmasks(ServerLevel level) {
+		if (!this.earnest() || !this.activated() || this.unmasked || this.getHealth() > this.getMaxHealth() * UNMASKS) {
+			return false;
+		}
+		this.unmasked = true;
+		this.setHealth(this.getMaxHealth() * UNMASKS);
+		this.letGo();
+		this.behaviors.start(UNMASK);
+		return true;
+	}
+
+	/** Those of his false selves that still stand. */
+	List<FalseGatekeeper> machines() {
+		this.machines.removeIf(m -> !m.isAlive() || m.broken());
+		return this.machines;
+	}
+
+	/** A blow that would have beaten him: one of his false selves near by has traded places with him, and it's what breaks. */
+	private boolean tradesPlaces(ServerLevel level) {
+		if (!this.earnest() || this.traded >= TRADES) {
+			return false;
+		}
+		FalseGatekeeper near = this.machines().stream().filter(m -> m.level() == level && m.distanceTo(this) <= TRADES_WITHIN)
+			.min(Comparator.comparingDouble(m -> m.distanceToSqr(this))).orElse(null);
+		if (near == null) {
+			return false;
+		}
+		this.traded++;
+		Vec3 here = this.position(), there = near.position();
+		this.setHealth(this.getMaxHealth() * TRADED);
+		this.letGo();
+		near.teleportTo(here.x, here.y, here.z);
+		this.teleportTo(there.x, there.y, there.z);
+		steps(level, here);
+		steps(level, there);
+		near.breaks();
+		return true;
+	}
+
+	/** Where he (or one of his) goes or comes through. */
+	private static void steps(ServerLevel level, Vec3 at) {
+		level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1.0, at.z, 40, 0.4, 0.8, 0.4, 0.05);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.2F, 0.7F);
+	}
+
+	/** Room to stand {@code far} off him, {@code turn} degrees round from his foe or as near that as there is (else where he stands). */
+	private Vec3 beside(ServerLevel level, double far, float turn) {
+		LivingEntity target = this.getTarget();
+		Vec3 to = target == null ? this.getLookAngle() : target.position().subtract(this.position());
+		double facing = Math.atan2(to.z, to.x);
+		for (int i = 0; i < 8; i++) {
+			double a = facing + (turn + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 30.0F) * Mth.DEG_TO_RAD;
+			for (int up : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+				Vec3 at = this.position().add(Math.cos(a) * far, up, Math.sin(a) * far);
+				AABB box = this.getBoundingBox().move(at.subtract(this.position())).deflate(0.01);
+				if (level.noCollision(this, box) && !level.noCollision(this, box.move(0.0, -1.0, 0.0))) {
+					return at;
+				}
+			}
+		}
+		return this.position();
+	}
+
+	/** A false self at {@code at}, facing as he does; in the fight on his side, or (not {@code serving}) only what's left of the one just found out. */
+	@Nullable FalseGatekeeper falseSelf(ServerLevel level, Vec3 at, boolean serving) {
+		FalseGatekeeper m = StarlightBosses.FALSE_GATEKEEPER.create(level, EntitySpawnReason.EVENT);
+		if (m == null) {
+			return null;
+		}
+		m.snapTo(at.x, at.y, at.z, this.getYRot(), 0.0F);
+		m.setYHeadRot(this.getYRot());
+		m.yBodyRot = this.getYRot();
+		if (serving) {
+			m.serves(this);
+			this.machines.add(m);
+		} else {
+			m.master = this;
+			m.hold(this.getMainHandItem().copy(), ItemStack.EMPTY);
+			m.breaks();
+		}
+		level.addFreshEntity(m);
+		return m;
 	}
 
 	@Override
 	public void die(DamageSource source) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(this.level() instanceof ServerLevel level)) {
 			super.die(source);
+			return;
+		}
+		if (this.unmasks(level) || this.tradesPlaces(level)) {
 			return;
 		}
 		// beaten in a fair fight: he lets his foe pass, pays out and goes back to his post
@@ -545,6 +667,9 @@ public class TheGatekeeper extends StarlightBoss {
 		this.setActivated(false);
 		this.healCount = 0;
 		this.healInterruptedCount = 0;
+		this.unmasked = false;
+		this.traded = 0;
+		this.callRest = 0;
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
 	}
@@ -606,7 +731,16 @@ public class TheGatekeeper extends StarlightBoss {
 			}
 			return;
 		}
-		ServerLevel level = (ServerLevel) this.level();
+		this.watches((ServerLevel) this.level());
+	}
+
+	/** (Server) each tick: who he fights, his cloak, his post and his stall. */
+	protected void watches(ServerLevel level) {
+		if (!this.machines().isEmpty()) {
+			this.callRest = CALLS_AGAIN;
+		} else if (this.callRest > 0) {
+			this.callRest--;
+		}
 		if (this.activated()) {
 			ServerPlayer player = this.foe == null ? null : level.getPlayerByUUID(this.foe) instanceof ServerPlayer p ? p : null;
 			if (player != null && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
@@ -670,6 +804,8 @@ public class TheGatekeeper extends StarlightBoss {
 			output.putString("beaten_by", this.beatenBy.toString());
 		}
 		output.putBoolean("earnest", this.earnest());
+		output.putBoolean("unmasked", this.unmasked);
+		output.putInt("traded", this.traded);
 	}
 
 	@Override
@@ -680,6 +816,8 @@ public class TheGatekeeper extends StarlightBoss {
 		String beaten = input.getStringOr("beaten_by", "");
 		this.beatenBy = beaten.isEmpty() ? null : UUID.fromString(beaten);
 		this.entityData.set(EARNEST, input.getBooleanOr("earnest", false));
+		this.unmasked = input.getBooleanOr("unmasked", false);
+		this.traded = input.getIntOr("traded", 0);
 		if (this.foe == null) {
 			this.setActivated(false);
 		}
@@ -697,7 +835,7 @@ public class TheGatekeeper extends StarlightBoss {
 
 	// ---- his moves (upstream's phases, each by its id) ----
 
-	private abstract static class Move extends Behaviors.Phase<TheGatekeeper> {
+	abstract static class Move extends Behaviors.Phase<TheGatekeeper> {
 		Move(int id, int priority, int duration, int cooldown) {
 			super(id, priority, duration, cooldown);
 		}
@@ -845,7 +983,7 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	/** A swing (or two) with sword or greatsword, lunging after his foe. */
-	private static final class Melee extends Move {
+	static final class Melee extends Move {
 		private final int reach;
 		private final TagKey<Item> weapon;
 		private final Item fallback;
@@ -886,7 +1024,7 @@ public class TheGatekeeper extends StarlightBoss {
 		}
 	}
 
-	private static final class Hammer extends Move {
+	static final class Hammer extends Move {
 		Hammer() {
 			super(HAMMER, 1, 35, 100);
 		}
@@ -911,7 +1049,7 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	/** A dash past his foe, cutting all it meets once. */
-	private static final class Dash extends Move {
+	static final class Dash extends Move {
 		private final List<LivingEntity> hit = new ArrayList<>();
 		private float yaw;
 
@@ -1092,7 +1230,7 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	/** A blink to a foe far off, or when he's stuck. */
-	private static final class Teleport extends Move {
+	static final class Teleport extends Move {
 		Teleport() {
 			super(TELEPORT, 1, 37, 120);
 		}
@@ -1383,6 +1521,78 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
 			return g.reaches(5) ? -1 : SEIZE;
+		}
+	}
+
+	/** It was never him: what they fought comes apart where it stood, and he steps out behind it. */
+	private static final class Unmask extends Move {
+		Unmask() {
+			super(UNMASK, 1, UNMASKING, 0);
+			this.forced();
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			if (!(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			g.falseSelf(level, g.position(), false);
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.setDeltaMovement(Vec3.ZERO);
+			Vec3 out = g.beside(level, 4.0, 180.0F);
+			g.teleportTo(out.x, out.y, out.z);
+			steps(level, out);
+			for (ServerPlayer near : level.players()) {
+				if (near.distanceTo(g) <= 48.0F) {
+					near.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gatekeeper.unmasked"));
+				}
+			}
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return CALL;
+		}
+	}
+
+	/** Two of his false selves step out beside him. */
+	private static final class Call extends Move {
+		Call() {
+			super(CALL, 0, 37, 0);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return g.earnest() && g.unmasked && g.callRest <= 0 && g.getTarget() != null && g.machines().isEmpty();
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+			g.playSound(SoundEvents.BEACON_DEACTIVATE, 1.5F, 0.6F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == COME && g.level() instanceof ServerLevel level) {
+				for (int i = g.machines().size(); i < CALLS; i++) {
+					FalseGatekeeper m = g.falseSelf(level, g.beside(level, 3.5, i % 2 == 0 ? 80.0F : -80.0F), true);
+					if (m != null) {
+						steps(level, m.position());
+					}
+				}
+			}
 		}
 	}
 
