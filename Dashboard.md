@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 17:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 18:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
 - [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
 - [ ] #4353 Azure Hope, the first of the nine sigil wreaths (Powers, Kingdoms, 2026-12-28)
 - [ ] #4352 Naturalist animals at work: crab soldiers, races, specialities, companions and wild shapes (Kingdoms, 2026-12-28)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
 - [ ] #4275 an outlaw lord changes weapon however hard you press him (Kingdoms, 2026-12-27)
 - [ ] #4274 boxing practice pays off in your sleep too (Powers, 2026-12-27)
-- [ ] #4273 a Solmeri's fists change as the gold climbs (Powers, 2026-12-27)
-- …and 1616 older ones.
+- …and 1617 older ones.
 
 ## Health
 
