@@ -95,6 +95,7 @@ public final class BigCats {
 				return InteractionResult.PASS;
 			}
 			ServerLevel server = (ServerLevel) level;
+			if (cat instanceof TamableAnimal owned && owned.isTame() && !owned.isOwnedBy(keeper)) return InteractionResult.PASS;
 			if (cat.isBaby() && Boolean.TRUE.equals(cat.getAttached(ORPHAN)) && keeperOf(cat) == null) {
 				return feedCub(server, keeper, cat);
 			}
@@ -144,6 +145,7 @@ public final class BigCats {
 		level.sendParticles(ParticleTypes.HEART, cub.getX(), cub.getY() + 0.6, cub.getZ(), meals >= FEEDINGS ? 7 : 2, 0.3, 0.3, 0.3, 0.0);
 		if (meals >= FEEDINGS) {
 			cub.setAttached(KEEPER, keeper.getUUID().toString());
+			AnimalBonds.raised(cub, keeper);
 			cub.removeAttached(ORPHAN);
 		}
 		return InteractionResult.SUCCESS;

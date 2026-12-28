@@ -25,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.animal.feline.Cat;
@@ -75,6 +76,11 @@ final class Pets {
 	static final AttachmentType<Integer> VILLAGE_PET = AttachmentRegistry.create(JaymosKingdoms.id("village_pet"),
 		builder -> builder.persistent(Codec.INT));
 
+	/** Looks in a row ({@link #ADOPT_TICKS} apart, town loaded) that found a pet's owner nowhere about; at this many it's an orphan. */
+	static final int GIVEN_UP = 10;
+	private static final AttachmentType<Integer> ALONE = AttachmentRegistry.create(JaymosKingdoms.id("pet_alone"),
+		builder -> builder.persistent(Codec.INT));
+
 	/** Per realm: when it last looked to take in a pet, and when a stray last turned up. */
 	private static final Map<Integer, Long> LOOKED = new HashMap<>();
 	private static final Map<Integer, Long> STRAY = new HashMap<>();
@@ -83,6 +89,7 @@ final class Pets {
 	}
 
 	static void register() {
+		AnimalBonds.register();
 		ServerTickEvents.END_SERVER_TICK.register(Pets::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Pets::died);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Pets::allowDamage);
@@ -97,6 +104,14 @@ final class Pets {
 		return pet.hasAttached(VILLAGE_PET);
 	}
 
+	private static boolean local(TamableAnimal a) {
+		return switch (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()).toString()) {
+			case "naturalist:bird", "naturalist:capybara", "naturalist:tortoise", "naturalist:hedgehog", "naturalist:crab",
+				"naturalist:giraffe", "naturalist:ostrich", "naturalist:rat" -> true;
+			default -> false;
+		};
+	}
+
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
@@ -105,18 +120,27 @@ final class Pets {
 		}
 		RandomSource random = level.getRandom();
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+			if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			AABB box = new AABB(f.seat()).inflate(WATCHED);
-			List<TamableAnimal> pets = level.getEntitiesOfClass(TamableAnimal.class, box, p -> p.isAlive() && villagePet(p));
+			List<TamableAnimal> pets = level.getEntitiesOfClass(TamableAnimal.class, box, p -> p.isAlive() && p.getAttachedOrElse(VILLAGE_PET, -1) == f.id());
 			if (now - LOOKED.getOrDefault(f.id(), -ADOPT_TICKS) >= ADOPT_TICKS) {
 				LOOKED.put(f.id(), now);
 				adopt(level, f, box, pets, now);
 			}
 			for (TamableAnimal pet : pets) {
+				if (pet.getOwner() instanceof Mob leader && AnimalTowns.animal(pet).equals("tiger")
+					&& f.leader().filter(leader.getUUID()::equals).isPresent() && !pet.isBaby() && leader.isAlive()) {
+					if (pet.distanceToSqr(leader) > 25) pet.getNavigation().moveTo(leader, 1.1);
+					if (leader.getLastHurtByMob() instanceof Mob attacker && leader.tickCount - leader.getLastHurtByMobTimestamp() < 120
+						&& pet.canAttack(attacker) && !leader.isAlliedTo(attacker)) pet.setTarget(attacker);
+				}
 				if (!(pet.getOwner() instanceof Villager owner) || !owner.isAlive()) {
 					continue;
+				}
+				if (local(pet) || BigCats.kind(pet) != null || AnimalTowns.animal(pet).equals("elephant")) {
+					AnimalMeet.tend(level, f, owner, pet);
 				}
 				if (random.nextFloat() < FUSS_CHANCE && !pet.isBaby() && owner.distanceTo(pet) <= FUSS_NEAR && Routines.free(owner, Royals.timeOfDay(level))
 					&& !Routines.busy(owner) && !Festivals.going(owner)) {
@@ -139,7 +163,7 @@ final class Pets {
 		int wanted = Math.min(MOST, grown.size() / GROWN_PER_PET);
 		// (an orphan first: its villager died, and another takes it in)
 		for (TamableAnimal pet : pets) {
-			if (!(pet.getOwner() instanceof Villager owner) || !owner.isAlive()) {
+			if (orphaned(pet)) {
 				Villager keeper = keeper(grown, pets, random);
 				if (keeper != null) {
 					keep(level, f, keeper, pet);
@@ -155,7 +179,9 @@ final class Pets {
 			return;
 		}
 		List<TamableAnimal> strays = level.getEntitiesOfClass(TamableAnimal.class, box,
-			a -> a.isAlive() && !a.isTame() && !a.isBaby() && (a instanceof Cat || a instanceof Wolf w && !w.isAngry()));
+			a -> a.isAlive() && !a.isTame() && !a.isBaby() && (a instanceof Cat || a instanceof Wolf w && !w.isAngry()
+				|| local(a) && !a.isLeashed() && !a.isNoAi() && !a.isPassenger() && !a.hasCustomName()
+				&& !a.isPersistenceRequired() && !a.requiresCustomPersistence() && a.getOwnerReference() == null && a.getMainHandItem().isEmpty()));
 		TamableAnimal pet = strays.isEmpty() ? null : strays.get(random.nextInt(strays.size()));
 		if (pet == null) {
 			if (now - STRAY.getOrDefault(f.id(), -STRAY_TICKS) < STRAY_TICKS) {
@@ -172,6 +198,21 @@ final class Pets {
 		keep(level, f, keeper, pet);
 	}
 
+	/** Nobody's pet now. An owner out of sight may only be away, so they're given {@link #GIVEN_UP} looks to come home. */
+	private static boolean orphaned(TamableAnimal pet) {
+		LivingEntity owner = pet.getOwner();
+		if (owner != null) {
+			pet.removeAttached(ALONE);
+			return !owner.isAlive();
+		}
+		if (pet.getOwnerReference() == null) {
+			return true;
+		}
+		int looks = Math.min(GIVEN_UP, pet.getAttachedOrElse(ALONE, 0) + 1);
+		pet.setAttached(ALONE, looks);
+		return looks >= GIVEN_UP;
+	}
+
 	/** Someone grown without a pet of their own (and free to take one in). */
 	private static @Nullable Villager keeper(List<Villager> grown, List<TamableAnimal> pets, RandomSource random) {
 		List<Villager> without = grown.stream().filter(v -> Routines.free(v, Routines.WORK_TO)
@@ -179,9 +220,11 @@ final class Pets {
 		return without.isEmpty() ? null : without.get(random.nextInt(without.size()));
 	}
 
-	private static void keep(ServerLevel level, Faction f, Villager keeper, TamableAnimal pet) {
+	static void keep(ServerLevel level, Faction f, Villager keeper, TamableAnimal pet) {
+		if (!pet.isTame()) WildCountry.change(level, pet, 1);
 		pet.setTame(true, true);
 		pet.setOwner(keeper);
+		pet.removeAttached(ALONE);
 		pet.setOrderedToSit(false);
 		pet.setInSittingPose(false);
 		pet.setAttached(VILLAGE_PET, f.id());
@@ -201,6 +244,9 @@ final class Pets {
 		BehaviorUtils.setWalkAndLookTargetMemories(owner, pet, 0.5F, 1);
 		owner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getEyeY() + 0.3, pet.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
+		if (!(pet instanceof Cat || pet instanceof Wolf)) {
+			return;
+		}
 		level.playSound(null, pet.getX(), pet.getY(), pet.getZ(), pet instanceof Cat ? SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().value() : SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).adultSounds().pantSound().value(),
 			SoundSource.NEUTRAL, 0.6F, 1.0F);
 		if (random.nextInt(3) == 0) {
@@ -232,8 +278,15 @@ final class Pets {
 		return true;
 	}
 
-	/** A village pet dies: its villager mourns it. */
+	/** A village pet dies: its villager mourns it. A villager dies: their pets are free for another to take in. */
 	private static void died(LivingEntity dead, DamageSource source) {
+		if (dead instanceof Villager owner && dead.level() instanceof ServerLevel level) {
+			for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, owner.getBoundingBox().inflate(WATCHED),
+				p -> villagePet(p) && p.isOwnedBy(owner))) {
+				pet.setOwnerReference(null);
+			}
+			return;
+		}
 		if (!(dead instanceof TamableAnimal pet) || !villagePet(pet) || !(dead.level() instanceof ServerLevel level)) {
 			return;
 		}

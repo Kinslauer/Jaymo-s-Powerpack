@@ -131,6 +131,7 @@ public final class Druids {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SPRIG));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Druids::tick);
 		BeastForms.register();
+		ShapeMoves.register();
 		ShapeFx.register();
 		Spores.register();
 		BeastCall.register();
@@ -439,6 +440,7 @@ public final class Druids {
 		if (shape == null) {
 			return;
 		}
+		ShapeMoves.shed(player);
 		shape.beast.discard();
 		player.removeAttached(FORM);
 		AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
@@ -497,6 +499,7 @@ public final class Druids {
 					continue;
 				}
 				follow(player, beast);
+				ShapeMoves.step(level, player);
 				if ((level.getGameTime() + player.getId()) % 20 == 0) {
 					buffs(player, player.getAttachedOrElse(FORM, WOLF));
 				}

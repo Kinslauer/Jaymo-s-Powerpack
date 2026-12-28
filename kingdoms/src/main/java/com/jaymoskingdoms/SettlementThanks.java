@@ -97,6 +97,9 @@ public final class SettlementThanks {
 	/** From {@link Raids}: {@code camp}'s raid is over (beaten if {@code beaten}): whoever fought it at {@code target} is thanked. */
 	static void over(ServerLevel level, int camp, @Nullable Faction target, boolean beaten) {
 		Map<UUID, Integer> defenders = DEFENDERS.remove(camp);
+		if (beaten && target != null && target.type() != FactionType.BARBARIAN) {
+			CrabLegion.victory(level, target, defenders);
+		}
 		if (!beaten || defenders == null || target == null || target.type() == FactionType.BARBARIAN) {
 			return;
 		}

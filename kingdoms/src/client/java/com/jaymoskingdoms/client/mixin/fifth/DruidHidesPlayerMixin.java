@@ -48,17 +48,15 @@ abstract class DruidHidesPlayerMixin {
 			case WildShapes.TREANT -> EntityTypes.CREAKING;
 			case Druids.BEAR -> EntityTypes.POLAR_BEAR;
 			case WildShapes.FOX -> EntityTypes.FOX;
-			default -> null;
+			default -> com.jaymoskingdoms.BeastForms.typeOf(form);
 		};
 		if (type == null) {
 			return;
 		}
 		Mob model = v.getAttached(GroveKeeper.MODEL);
 		if (model == null || model.getType() != type) {
-			model = type.create(v.level(), EntitySpawnReason.LOAD);
-			if (model == null) {
-				return;
-			}
+			if (!(type.create(v.level(), EntitySpawnReason.LOAD) instanceof Mob animal)) return;
+			model = animal;
 			model.setId(-5000 - v.getId());
 			v.setAttached(GroveKeeper.MODEL, model);
 		}

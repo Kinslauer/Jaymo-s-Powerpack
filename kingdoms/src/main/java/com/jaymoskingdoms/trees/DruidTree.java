@@ -30,6 +30,7 @@ final class DruidTree {
 		ClassTrees.add(WildShapes.MOON, druid, 1, 3, 10, 3, 1, List.of(), List.of(WildShapes.LAND, Spores.KEY));
 		ClassTrees.add(WildShapes.LAND, druid, 1, 3, 10, 3, 3, List.of(), List.of(WildShapes.MOON, Spores.KEY));
 		ClassTrees.add(Spores.KEY, druid, 1, 3, 10, 3, 2, List.of(), List.of(WildShapes.MOON, WildShapes.LAND));
+		ClassTrees.add(WildShapes.INSTINCT, druid, 1, 1, 6, 4, 1, List.of(), List.of());
 		ClassTrees.add(WildShapes.PACK, druid, 1, 2, 12, 4, 2, List.of(), List.of());
 		ClassTrees.add(WildShapes.BARK, druid, 1, 2, 15, 5, 2, List.of(), List.of());
 		ClassTrees.add(WildShapes.ELDER, druid, 1, 3, 20, 6, 2, List.of(), List.of());

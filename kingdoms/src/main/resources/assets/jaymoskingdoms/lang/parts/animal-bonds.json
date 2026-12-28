@@ -1,0 +1,20 @@
+{
+  "bond.jaymoskingdoms.refuse": "I raised that little one. I will never trade with you again.",
+  "bond.jaymoskingdoms.grief": "%s, I remember what you did. Stay away from my animals.",
+  "bond.jaymoskingdoms.name": "%s the Steadfast",
+  "bond.jaymoskingdoms.full": "Choose one great animal, two midsize or four small ones.",
+  "bond.jaymoskingdoms.bound": "Bond formed. Crouch with a shield, feather or stick for orders. Use wheat on a chest for rats.",
+  "bond.jaymoskingdoms.unbound": "Bond ended. Your animal is still tame.",
+  "bond.jaymoskingdoms.study": "Learn Beast Tongue and study this animal first.",
+  "bond.jaymoskingdoms.guard": "Guard me.",
+  "bond.jaymoskingdoms.follow": "Come along.",
+  "bond.jaymoskingdoms.fetch": "Fetch loose items.",
+  "bond.jaymoskingdoms.farm": "Rats, to the fields.",
+  "bond.jaymoskingdoms.known": "I know %s! That one has brought down %s foes.",
+  "bond.jaymoskingdoms.trained": "Your companion knows your call now. Keep a lead handy.",
+  "bond.jaymoskingdoms.free": "Back to the wild.",
+  "bond.jaymoskingdoms.buy": "Eight silver and the animal goes home with you. Show me the emerald again to buy.",
+  "bond.jaymoskingdoms.lesson": "Three silver for training. Show me the emerald again to agree.",
+  "bond.jaymoskingdoms.practice": "Lesson %s of 3. Let the animal rest for ten seconds.",
+  "bond.jaymoskingdoms.trust": "It trusts you now. Use a lead while crouching to form a bond."
+}
