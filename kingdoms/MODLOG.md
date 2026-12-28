@@ -31726,3 +31726,43 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
   across, the new neighbours, who to stay clear of, and whether they'd have it all put back. Everybody remembers how it was.
 - Each has one thing to say to you about it unasked, by what sort of person they are.
 - Built; not played.
+
+## 0.26.70 (2026-12-28): Shopkeepers sell from a window of their own (#4321)
+
+- **Who:** a villager whose job site is in one of a settlement's shop buildings (smithy, mason, cookhouse, butcher, fishery, herbalist's or market stall, market, tavern, tannery, hunting lodge, infirmary, studio, library, stable). Farmers, road folk and everyone else keep the plain trade screen (`ShopWindow.shopOf`).
+- **The window (`ShopScreen`):** sits on the right, so the keeper stays in view. The shop's name and keeper, your purse, tabs for food, arms, wear and goods (number keys pick one), "For sale" and "They buy" side by side, how many are left, and the keeper's words along the bottom. A keeper you haven't met isn't named.
+- **Buying:** a click buys one, Shift + click as many as you can pay for. A price over a quarter of your purse asks for a second click.
+- **Haggling in the window:** Bargain, Lie and Threaten are the same three moves as in talk, at the same odds, each once a day, and prices change on the spot. A threat that works shuts the shop to you.
+- The game's own trade menu stays open underneath, so every price rule and the purse work as before. A nanite-ridden keeper's little cube shows at the window's corner.
+- Not tested in play: how the window looks at each GUI scale, and other mods' buttons on the trade screen, which won't show on this one.
+
+## 0.26.71 (2026-12-28): Storefronts: eight shops whose keepers open and shut them by hand (#4329)
+
+- Towns raise up to eight storefronts: a general store, baker, tailor, apothecary, armourer, pawnbroker, bookseller and jeweller. A capital gets all of them as it grows (the jeweller only in a wealthy one), a fiefdom three and a village two. Towns already in a world build what they're missing, a shop at a time.
+- The keeper walks over, unlocks the door, folds up the shutters, lights the lantern, turns the board and sets out the goods. At closing time they do it all the other way round and lock up.
+- Every trade keeps its own hours, and the board by the door gives them. A raid, a storm or a festival shuts the shops early. When a keeper dies, somebody else takes over the shop after three days.
+- The shelves fill each morning from the town's own stores and its caravans, so a poor, hungry or besieged town has little to sell. What's on the counter is for sale, and what sells out leaves it.
+- The jeweller buys and sells baubles and set gems. The pawnbroker buys nearly anything you carry for less than it's worth, and sells on what others gave up.
+- Shopkeepers only sell over their own counter, while the shop is open, in the new shop window.
+- Seven new trade signs: sack, shears, mortar, shield, coins, book and ring.
+- Not tested: nobody has played this yet. Look at how the shutters, awning and board sit on each land's shop, whether keepers always make it back behind the counter, and whether the prices feel right.
+
+## 0.26.72 (2026-12-28): Knock on a shut shop, and ask the way to one (#4330)
+
+- Knock on a locked door by using it with an empty hand, or with the new Knock gesture. To pick a lock with an empty hand, kneel first.
+- Knock on a shut storefront and a keeper who likes you comes over, opens it by hand and serves you for a while, a quarter dearer than by day. Anyone else is told when it opens.
+- Ask the Way has a page of shops: general store, bakery, tailor, apothecary, armourer, pawnbroker, bookshop and jeweller. They point or walk you there if they feel like it, as before.
+- Not tested: nobody has played this yet. Check a keeper who's asleep really gets up and comes, and that knocking doesn't get in the way of picking locks.
+
+## 0.26.73 (2026-12-28): Hatches and shutters for the old workplaces (#4331)
+
+- A town's builders give the smithy, mason, cookhouse, butcher, fishery, tannery, hunting lodge and studio a proper front, one at a time, for a few planks: shutters over an open counter, or a hatch cut beside the door, and a board with the hours.
+- Whoever works there opens and shuts it by hand and then gets on with their trade. Their doors no longer lock themselves at night.
+- An open forge with no counter stays as it is, and nobody touches a wall a player has built or changed.
+- Not tested: nobody has played this yet. Check the hatches look right on each land's buildings and on the borrowed designs.
+
+## 0.26.74 (2026-12-28): Trade city market halls have traders of their own (#4332)
+
+- Five of the eight stalls in a trade city's market hall are kept by the city's own traders while nobody rents them: general goods, a tailor, an apothecary, a bookseller and a jeweller. Rent one of those stalls and its trader packs up.
+- Buying from a stall somebody rents opens the shop window. A price too big for a stack of coin still uses the old card.
+- Not tested: nobody has played this yet. Check the traders stand in a sensible place behind each stall, in all five kinds of trade city.

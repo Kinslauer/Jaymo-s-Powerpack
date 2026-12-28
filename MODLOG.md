@@ -20622,3 +20622,12 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 
 - Jaymo's Kingdoms can now ask whether the lands have joined, for what townsfolk say.
 - Built; not played.
+
+## 0.39.76 (2026-12-28): The nanite cube shows on the shop window too (#4321)
+
+- A keeper with nanites in them still gives themselves away: Kingdoms' new shop window has the little cube at its top left corner, as the trade screen has by its title.
+
+## 0.39.77 (2026-12-28): A Knock gesture (#4330)
+
+- The gesture wheel has Knock: a fist up and two raps on the door in front of you. Kingdoms' folk hear it.
+- Not tested: nobody has seen the pose in the game yet.
