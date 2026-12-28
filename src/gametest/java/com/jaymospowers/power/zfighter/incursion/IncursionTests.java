@@ -326,4 +326,83 @@ public final class IncursionTests {
 		check(helper, one && !other, "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theLineComesDownAsItNears(final GameTestHelper helper) {
+		final double first = Crossing.over(Upfall.Stage.FOLK.from()), middle = Crossing.over((Upfall.Stage.FOLK.from() + 1.0F) / 2.0F), last = Crossing.over(1.0F);
+		check(helper, first == Crossing.HIGH && last == Crossing.LOW && middle < first && middle > last, "the line should come down from %s to %s, went %s, %s, %s",
+			Crossing.HIGH, Crossing.LOW, first, middle, last);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void worldsAreMendedOneAtATime(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final Integer was = server.overworld().getAttached(LostWorlds.LOST);
+		final Boolean seen = server.overworld().getAttached(Orchestrator.SEEN);
+		server.overworld().setAttached(LostWorlds.LOST, 1 << ZFighterSpace.GLACIA | 1 << ZFighterSpace.CINDER);
+		server.overworld().setAttached(Orchestrator.SEEN, true);
+		final int lost = Orchestrator.known(server);
+		LostWorlds.mend(server);
+		final int one = Integer.bitCount(LostWorlds.all(server));
+		LostWorlds.mend(server);
+		final int none = LostWorlds.all(server), past = Orchestrator.known(server);
+		if (was == null) {
+			server.overworld().removeAttached(LostWorlds.LOST);
+		} else {
+			server.overworld().setAttached(LostWorlds.LOST, was);
+		}
+		if (seen == null) {
+			server.overworld().removeAttached(Orchestrator.SEEN);
+		} else {
+			server.overworld().setAttached(Orchestrator.SEEN, seen);
+		}
+		check(helper, lost == Orchestrator.LOST && one == 1 && none == 0 && past == Orchestrator.PAST,
+			"two lost should be mended one at a time and then be past, was %s, %s, %s, %s", lost, one, none, past);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void groundComesUpWhereItsMade(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.DIRT);
+				helper.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+			}
+		}
+		check(helper, WorldPower.raise(helper.getLevel(), helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4))), "the ground should come up");
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.DIRT, 4, 3, 4);
+		int grass = 0;
+		for (int y = 4; y < 8; y++) {
+			grass += helper.getBlockState(new net.minecraft.core.BlockPos(4, y, 4)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) ? 1 : 0;
+		}
+		check(helper, grass == 1, "its own grass should be on top, %s blocks are", grass);
+		helper.succeed();
+	}
+
+	/** What the Gatekeeper took rises for whoever killed him, goes to them and nobody else, and gives them both sides of the power. */
+	@GameTest(maxTicks = 160)
+	public void portionGoesToWhoeverKilledHim(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerPlayer killer = helper.makeMockServerPlayerInLevel(), other = helper.makeMockServerPlayerInLevel();
+		final Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+		killer.teleportTo(at.x, at.y, at.z);
+		other.teleportTo(at.x + 1.0, at.y, at.z);
+		final PatronPortion.Loose loose = PatronPortion.rises(killer);
+		loose.playerTouch(killer);
+		check(helper, !WorldPower.has(killer), "it can't be had while it's still rising");
+		loose.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 1000.0F);
+		check(helper, !loose.isRemoved(), "nothing should harm it");
+		helper.runAfterDelay(60, () -> {
+			if (!loose.isRemoved()) {
+				loose.playerTouch(other);
+				check(helper, !WorldPower.has(other) && !loose.isRemoved(), "it's only for whoever killed him");
+				loose.playerTouch(killer);
+			}
+			check(helper, WorldPower.has(killer) && loose.isRemoved(), "whoever killed him should have the power, has it: %s, still lying there: %s", WorldPower.has(killer), !loose.isRemoved());
+			check(helper, !WorldPower.has(other), "nobody else should have it");
+			killer.discard();
+			other.discard();
+			helper.succeed();
+		});
+	}
 }

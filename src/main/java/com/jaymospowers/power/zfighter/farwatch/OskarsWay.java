@@ -130,6 +130,23 @@ public final class OskarsWay {
 		server.overworld().setAttached(WAY, way);
 	}
 
+	/** The old land came back some other way ({@code incursion.Orchestrator}): nobody has to ask him any more, and he lives. */
+	public static void freed(MinecraftServer server) {
+		winding = -1;
+		goes(Farwatch.ABOUT.get(Farwatch.Who.OSKAR));
+		set(server, way(server).finished());
+	}
+
+	/** Whether there's another way, and where: whoever threw the worlds together keeps a gate on the joined land. */
+	private static List<ZFighterNpcs.Option> other(ServerPlayer player, LivingEntity npc) {
+		int[] gate = com.jaymospowers.power.zfighter.incursion.Orchestrator.gate(player.level().getServer());
+		if (gate == null) {
+			return List.of();
+		}
+		return List.of(ZFighterNpcs.Option.of(KEY + "opt.other", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "other", gate[0], gate[1]), List.of(
+			ZFighterNpcs.Option.of(KEY + "opt.who", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "who"), List.of()))))));
+	}
+
 	// ---------------------------------------------------------------- the lords' part ({@code pangaea.PangaeaTalk})
 
 	/** Whether Oskar has been asked, and a lord of {@code world} hasn't given their word yet. */
@@ -286,10 +303,12 @@ public final class OskarsWay {
 
 	/** He can, once, and it'll kill him; and it isn't his to decide. */
 	private static void warns(ServerPlayer player, LivingEntity npc) {
-		ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "warns"), List.of(
+		List<ZFighterNpcs.Option> options = new ArrayList<>(List.of(
 			ZFighterNpcs.Option.of(KEY + "opt.die", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "die"), List.of(needs(player, npc)))),
 			ZFighterNpcs.Option.of(KEY + "opt.lose", true, () -> ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "lose"), List.of(needs(player, npc)))),
 			needs(player, npc)));
+		options.addAll(other(player, npc));
+		ZFighterNpcs.ask(player, npc, Component.translatable(KEY + "warns"), options);
 	}
 
 	private static ZFighterNpcs.Option needs(ServerPlayer player, LivingEntity npc) {
@@ -319,6 +338,7 @@ public final class OskarsWay {
 			set(server, way(server).player(player.getStringUUID(), !mine));
 			stands(player, npc);
 		}));
+		options.addAll(other(player, npc));
 		Component words;
 		if (!missing.isEmpty()) {
 			MutableComponent who = Component.empty();

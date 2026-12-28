@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "jaymospowers:item/patron_portion",
+    "model": {
+      "type": "jaymospowers:patron_portion"
+    }
+  }
+}

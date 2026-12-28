@@ -43,6 +43,9 @@ public final class SwingAnim {
 	final float[] second = new float[CHANNELS];
 	private final float[] secondFrom = new float[CHANNELS], clipPose = new float[CHANNELS], rest = new float[CHANNELS];
 	private int hands;
+	/** The guard key's kick over a weapon's carry: its own frame, the stance it starts from, and how the weapon was carried as it began. */
+	private final float[] kickPose = new float[CHANNELS], kickRest = new float[CHANNELS];
+	private Motion kickOver = Motion.IDLE;
 	/** How the weapon's held: its style's way, or the other grip. */
 	com.jaymospowers.fight.anim.BodyRig.Grip grip = com.jaymospowers.fight.anim.BodyRig.Grip.ONE;
 	/** How the weapon in hand fights, and how far from the grip it lands. */
@@ -213,7 +216,8 @@ public final class SwingAnim {
 		SwingAnim anim = get(player);
 		int tick = player.tickCount;
 		Style style = phase.style() >= 0 && phase.style() < Style.values().length ? Style.values()[phase.style()] : anim.style;
-		if (phase.state() != 0 && style != anim.style) {
+		boolean kick = style == Style.FIST && style != anim.style && Fists.kick(style, style.move(phase.move()));
+		if (phase.state() != 0 && style != anim.style && !kick) {
 			return; // (the hand has changed since)
 		}
 		Move next = style.move(phase.move());
@@ -234,7 +238,10 @@ public final class SwingAnim {
 		anim.state = phase.state();
 		anim.freeRecovery = !striking && Swing.freeRecovery(style, next, phase.recoil());
 		anim.move = next;
-		boolean fists = style == Style.FIST;
+		boolean fists = style == Style.FIST && !kick;
+		if (kick && striking) {
+			anim.kickOver = anim.style.clips.get(anim.movement) == null ? Motion.IDLE : anim.movement;
+		}
 		// (a linked stroke leaves from the last one's follow-through, further off than its end)
 		// (a stroke stopping to wait, or going on from there, is the same one: it only eases over what the wire was late by)
 		boolean on = striking && anim.waits && !phase.held() && anim.motion == clip;
@@ -334,8 +341,17 @@ public final class SwingAnim {
 		return anim;
 	}
 
+	/** Whether the clip playing is a kick thrown with a weapon in hand, or the foot coming back from one. */
+	boolean kicking() {
+		return this.style != Style.FIST && (this.motion == Motion.FRONT_KICK || this.motion == Motion.BARE_RECOVERY);
+	}
+
+	private @Nullable Clip clip() {
+		return (kicking() ? Style.FIST : this.style).clips.get(this.motion);
+	}
+
 	private void updateMovement(int tick) {
-		Clip clip = this.style.clips.get(this.motion);
+		Clip clip = clip();
 		if (clip == null) {
 			return;
 		}
@@ -363,7 +379,7 @@ public final class SwingAnim {
 	}
 
 	private void transition(Motion next, int tick, int elapsed, int blend) {
-		if (this.style.clips.get(this.motion) == null) {
+		if (clip() == null) {
 			blend = 0;
 		}
 		if (blend > 0) {
@@ -447,7 +463,7 @@ public final class SwingAnim {
 		if (this.heldAt >= 0 && age >= 0 && age < 2) {
 			tick = this.heldAt + Math.max(0, age - 1) * 2;
 		}
-		Clip clip = this.style.clips.get(this.motion);
+		Clip clip = clip();
 		if (clip == null) {
 			return null;
 		}
@@ -455,6 +471,9 @@ public final class SwingAnim {
 		float motionTime = strokeTime(tick);
 		if (this.guard != null) {
 			return guardPose(tick);
+		}
+		if (kicking()) {
+			return kickPose(clip, motionTime, limbSwing, tick);
 		}
 		clip.sample(sampleTime(this.motion, clip, motionTime, limbSwing), this.pose);
 		if (this.running && striking()) {
@@ -478,6 +497,24 @@ public final class SwingAnim {
 		hands(this.state == 0 ? 2 : this.hands);
 		return finish(tick);
 	}
+
+	/** The weapon carried as it was, and the kick's lean and legs over it: only how far the clip moves from the stance it starts in. */
+	private float[] kickPose(Clip clip, float time, float limbSwing, float tick) {
+		Clip carry = this.style.clips.get(this.kickOver);
+		if (carry == null) {
+			return this.pose;
+		}
+		carry.sample(sampleTime(this.kickOver, carry, time, limbSwing), this.pose);
+		hands(2);
+		clip.sample(0.0F, this.kickRest);
+		clip.sample(Math.min(time, clip.duration()), this.kickPose);
+		for (int channel : KICK) {
+			this.pose[channel] += this.kickPose[channel] - this.kickRest[channel];
+		}
+		return finish(tick);
+	}
+
+	private static final int[] KICK = {TWIST, LEAN, BANK, HEAD_YAW, HEAD_PITCH, STRIDE, MAIN_LEG, MAIN_LEG + 1, MAIN_LEG + 2, MAIN_LEG + 3, OFF_LEG, OFF_LEG + 1, OFF_LEG + 2, OFF_LEG + 3};
 
 	/** Lays the frame on both hands of a pair; at rest both are carried alike. */
 	private void hands(int hands) {

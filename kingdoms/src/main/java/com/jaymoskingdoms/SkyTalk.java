@@ -29,6 +29,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Everybody has a mind about it</b> ({@link Stand}), by their temperament, and keeps it.</li>
  * <li><b>Asked</b> ({@link AskTopics}, or typed): what they see, whether there are people on it, what they'd do, their last
  * day, who'd have a seat. Tell them what you'd do, and they remember it ({@link #MEANT_BREAK}, {@link #MEANT_SPARE}).</li>
+ * <li><b>What the patrons say</b>: nothing, but each faith has a tale of a man in a hood who swore himself to theirs
+ * ({@link #patrons}), and somebody has seen him since. It's the Gatekeeper, who threw the worlds together
+ * ({@code starlight/boss/GatekeeperTalk}).</li>
  * <li><b>A ruler</b> asks whether to tell the people what it takes to stop it. What you say is done in that realm ({@link #TOLD}).</li>
  * <li><b>Afterwards</b>, for {@link #DAYS}, those who know you had a hand in it say so, against what you'd told them.</li>
  * </ul>
@@ -172,6 +175,11 @@ public final class SkyTalk {
 		return Component.translatable(K + key + "." + v.getRandom().nextInt(lines));
 	}
 
+	/** What someone of {@code faith} has heard of the man who swore himself to every patron: the key after {@link #K}. */
+	static String patrons(@Nullable Patron faith) {
+		return "patrons." + (faith == null ? "none" : faith.key);
+	}
+
 	// ---- asked -----------------------------------------------------------------------------------------------------------
 
 	/** What {@code v} says first when asked about the sky. */
@@ -248,6 +256,12 @@ public final class SkyTalk {
 		}
 		if (sky.lost() > 0) {
 			ask(player, v, asked, choices, "others", () -> line(v, "others", REMARKS));
+		}
+		Patron faith = Faiths.of(v);
+		if (!asked.contains("patrons")) {
+			ask(player, v, asked, choices, "patrons", () -> Component.translatable(K + patrons(faith)));
+		} else if (faith != null) {
+			ask(player, v, asked, choices, "hood", () -> line(v, "hood", LINES));
 		}
 		if (sky.stage() >= 2) {
 			ask(player, v, asked, choices, "last", () -> line(v, "last." + (stand(v) == Stand.WORK ? "work" : kin(v) ? "kin" : "alone"), LINES));

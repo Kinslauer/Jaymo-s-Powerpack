@@ -1,5 +1,9 @@
 package com.jaymoskingdoms.starlight.boss;
 
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.network.chat.Component;
+import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PackAdvancements;
 import java.util.ArrayDeque;
@@ -72,19 +76,52 @@ import org.jspecify.annotations.Nullable;
  * fireballs, a blink to a foe far off or when stuck, stepping back, and eating a golden carrot when hurt (struck from
  * afar while he eats, he drops it). Between moves he parries everything. "Slain" in a fair fight he lets his foe pass,
  * drops his haul and goes back to his post whole; he only truly dies to what nothing can parry.
+ *
+ * <p>Three more are his cloak's: its tendrils seize his foe, lift them and throw them (a blow from them while they're held
+ * and he lets go); they carry him, over walls and up them, till he can drop on his foe; and they burst out all round him.
+ *
+ * <p>He's also who throws the worlds together (Andy: he "should be the incursion orchestrator"; Jaymo's Powers'
+ * {@code incursion.Orchestrator}). Once one has struck he can be faced with it, and then he fights in earnest ({@link #earnest}):
+ * more in him, and all his cloak's tendrils at work. Beaten so, he can be let live to undo it, or finished.
  */
 public class TheGatekeeper extends StarlightBoss {
 	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
-		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15;
-	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101;
+		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15, SEIZE = 16, STALK = 17, BURST = 18;
+	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101, EVENT_LASH = 102;
 	/** His answers in the talk screen. */
-	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3;
+	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3, ACCUSE = 4, FREE = 5, SLAY = 6;
+	/** What's in him, and in earnest. */
+	static final double HEALTH = 175.0, EARNEST_HEALTH = 400.0;
+	/** His cloak's lash: how long it takes to reach its foe (ticks), how far it goes (blocks), how near where it was thrown they must still be to be caught. */
+	public static final int LASH_TICKS = 7;
+	private static final double LASH_RANGE = 10.0, LASH_CATCHES = 1.8;
+	/** How often, what it does and how hard it drags: in the usual trial, and in earnest. */
+	private static final int LASH_EVERY = 130, EARNEST_LASH_EVERY = 60;
+	private static final float LASH_HURTS = 3.0F, EARNEST_LASH_HURTS = 9.0F;
+	private static final double LASH_DRAGS = 0.45, EARNEST_LASH_DRAGS = 1.0;
+	/**
+	 * Seizing: when the tendrils go out, when they're there, and when he throws who they caught (ticks into the move); what the
+	 * catch and the throw do, and how hard he throws, in the usual trial and in earnest.
+	 */
+	public static final int SEIZE_OUT = 12, SEIZE_CATCH = SEIZE_OUT + LASH_TICKS, SEIZE_THROW = SEIZE_CATCH + 19;
+	private static final float SEIZE_HURTS = 2.0F, EARNEST_SEIZE_HURTS = 5.0F, THROW_HURTS = 3.0F, EARNEST_THROW_HURTS = 7.0F;
+	private static final double THROWS = 1.3, EARNEST_THROWS = 1.9;
+	/** Carried by his tendrils: how high over what they stand on, and how fast he goes and climbs (blocks a tick). */
+	private static final double CARRIED = 2.6, STALKS = 0.30, CLIMBS = 0.34;
+	/** The burst: when it comes (ticks into the move, after he's crouched to it), how far it goes, and what it does. */
+	public static final int BURST_OUT = 14;
+	public static final double BURST_RANGE = 5.0;
+	private static final float BURST_HURTS = 5.0F, EARNEST_BURST_HURTS = 12.0F;
 	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
 	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
 		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
 	/** The advancement of passing his trial (or of having slain the dragon), which lets one trade with him. */
 	static final String PERMITTED = "starlight/challenge_gatekeeper";
 	private static final EntityDataAccessor<Integer> STAND = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> EARNEST = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> LASHED = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
+	/** Who his tendrils hold (an entity's id; -1: nobody). */
+	private static final EntityDataAccessor<Integer> SEIZED = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
 	/** Ticks with no foe before he gives up the fight and goes back to his post. */
 	static final int GIVE_UP = 200;
 	static final int RESTOCK = 12000;
@@ -93,11 +130,25 @@ public class TheGatekeeper extends StarlightBoss {
 		move = new AnimationState();
 	/** The move the client's {@link #move} plays. */
 	public int playing;
+	/** (Client) when his cloak last lashed out (his age then), and at what. */
+	public float lashAt = -1000.0F;
+	public Vec3 lashTo = Vec3.ZERO;
+	/** (Client) when his {@link #playing} move began (his age then), who his tendrils hold, and where those that carry him stand. */
+	public float moveAt = -1000.0F;
+	public @Nullable Entity holding;
+	public final TendrilFeet feet = new TendrilFeet();
+	private int lash = LASH_EVERY;
+	/** How often his cloak has lashed out since he was loaded. */
+	int lashes;
+	private @Nullable Vec3 lashing;
+	/** Who beat him in earnest, and hasn't yet said what's to be done with him. */
+	private @Nullable UUID beatenBy;
+	private boolean slain;
 
 	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
 		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
 			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
-		new EatFail());
+		new EatFail(), new Seize(), new Stalk(), new Burst());
 	private @Nullable UUID foe;
 	private int noTarget, healCount, healInterruptedCount, restock;
 	boolean healInterrupted, healInterruptedIndirect;
@@ -115,7 +166,7 @@ public class TheGatekeeper extends StarlightBoss {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 175.0).add(Attributes.ARMOR, 15.0).add(Attributes.ATTACK_DAMAGE, 1.0)
+		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ARMOR, 15.0).add(Attributes.ATTACK_DAMAGE, 1.0)
 			.add(Attributes.FOLLOW_RANGE, 200.0).add(Attributes.MOVEMENT_SPEED, 0.6).add(Attributes.ARMOR_TOUGHNESS, 5.0)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
 	}
@@ -139,6 +190,23 @@ public class TheGatekeeper extends StarlightBoss {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(STAND, -1);
+		builder.define(EARNEST, false);
+		builder.define(LASHED, -1);
+		builder.define(SEIZED, -1);
+	}
+
+	/** Whether he's fighting for what he took, and not to see if somebody may pass. */
+	public boolean earnest() {
+		return this.entityData.get(EARNEST);
+	}
+
+	private void setEarnest(boolean earnest) {
+		this.entityData.set(EARNEST, earnest);
+		AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.setBaseValue(earnest ? EARNEST_HEALTH : HEALTH);
+		}
+		this.setHealth(this.getMaxHealth());
 	}
 
 	/** The wall he leans against (null: he sits). */
@@ -192,6 +260,7 @@ public class TheGatekeeper extends StarlightBoss {
 		super.onSyncedDataUpdated(accessor);
 		if (this.level().isClientSide() && this.behaviorState() != this.playing) {
 			this.playing = this.behaviorState();
+			this.moveAt = this.tickCount;
 			this.move.stop();
 			if (this.playing != 0) {
 				this.talk.stop();
@@ -201,12 +270,41 @@ public class TheGatekeeper extends StarlightBoss {
 		}
 	}
 
+	/** (Client) keeps up with what his tendrils hold and stand on. */
+	private void tendrils() {
+		int id = this.entityData.get(SEIZED);
+		Entity held = id < 0 ? null : this.level().getEntity(id);
+		if (held == null && this.holding != null) {
+			// let go: they come back from where that was
+			this.lashAt = this.tickCount - LASH_TICKS;
+			this.lashTo = this.holding.getBoundingBox().getCenter();
+		}
+		this.holding = held;
+		if (this.behaviorState() == STALK) {
+			this.feet.tick(this);
+		} else {
+			this.feet.gather();
+		}
+	}
+
+	/** Nothing pulls him down while his tendrils carry him. */
+	@Override
+	public boolean isNoGravity() {
+		return this.behaviorState() == STALK || super.isNoGravity();
+	}
+
 	@Override
 	public void handleEntityEvent(byte event) {
 		if (event == EVENT_TALK) {
 			this.talk.start(this.tickCount);
 		} else if (event == EVENT_BLOCK) {
 			this.block.start(this.tickCount);
+		} else if (event == EVENT_LASH) {
+			Entity at = this.level().getEntity(this.entityData.get(LASHED));
+			if (at != null) {
+				this.lashAt = this.tickCount;
+				this.lashTo = at.getBoundingBox().getCenter();
+			}
 		} else {
 			super.handleEntityEvent(event);
 		}
@@ -223,10 +321,15 @@ public class TheGatekeeper extends StarlightBoss {
 			if (!permitted(sp) && done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))) {
 				PackAdvancements.awardOwn(sp, PERMITTED, "done");
 			}
-			this.talking = sp;
-			ServerPlayNetworking.send(sp, new GatekeeperTalk.Open(this.getId(), permitted(sp) || done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))));
+			this.talks(sp);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	private void talks(ServerPlayer player) {
+		this.talking = player;
+		ServerPlayNetworking.send(player, new GatekeeperTalk.Open(this.getId(), permitted(player) || done(player, Identifier.withDefaultNamespace("end/kill_dragon")),
+			PowersCompat.incursionsWrong(player.level().getServer()), this.beatenBy != null, player.getUUID().equals(this.beatenBy)));
 	}
 
 	private static boolean done(ServerPlayer player, Identifier id) {
@@ -250,6 +353,17 @@ public class TheGatekeeper extends StarlightBoss {
 			return;
 		}
 		this.talking = null;
+		if (choice == ACCUSE && this.beatenBy == null && PowersCompat.incursionsWrong(player.level().getServer()) != 0) {
+			this.setEarnest(true);
+			this.lash = EARNEST_LASH_EVERY;
+			choice = CHALLENGE;
+		} else if (choice == FREE && this.beatenBy != null) {
+			this.frees(player);
+			return;
+		} else if (choice == SLAY && player.getUUID().equals(this.beatenBy) && this.level() instanceof ServerLevel level) {
+			this.finished(level, player);
+			return;
+		}
 		if (choice == CHALLENGE) {
 			this.foe = player.getUUID();
 			this.setTarget(player);
@@ -265,6 +379,85 @@ public class TheGatekeeper extends StarlightBoss {
 			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 25, this.getBbWidth(), 0.5, this.getBbWidth(), 0.05);
 			this.discard();
 		}
+	}
+
+	/** Beaten in earnest and let live: he undoes what he did, once everyone who has a say has said so. */
+	private void frees(ServerPlayer player) {
+		PowersCompat.Asked asked = PowersCompat.incursionsFree(player);
+		if (!asked.done()) {
+			if (asked.waits() != null) {
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gatekeeper.waits", asked.waits()));
+			}
+			return;
+		}
+		this.beatenBy = null;
+		if (this.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0, this.getZ(), 60, 0.4, 0.8, 0.4, 0.2);
+			this.playSound(SoundEvents.BEACON_ACTIVATE, 2.0F, 0.6F);
+		}
+	}
+
+	/** Beaten in earnest and finished: he's dead, here and wherever else he waited, and what he took is {@code by}'s. */
+	private void finished(ServerLevel level, ServerPlayer by) {
+		this.slain = true;
+		this.fighters.add(by.getUUID());
+		PowersCompat.orchestratorSlain(by);
+		this.setHealth(0.0F);
+		super.die(level.damageSources().playerAttack(by));
+	}
+
+	@Override
+	protected void leaveSpawner(ServerLevel level) {
+		if (!this.slain) {
+			super.leaveSpawner(level);
+		}
+	}
+
+	/** His cloak's tendrils go out at his foe, and catch them if they haven't got clear by the time they're there. */
+	private void lashes(ServerLevel level) {
+		LivingEntity target = this.getTarget();
+		if (this.lashing != null && this.lash <= -LASH_TICKS) {
+			Vec3 thrown = this.lashing;
+			this.lashing = null;
+			this.lash = this.earnest() ? EARNEST_LASH_EVERY : LASH_EVERY;
+			if (target != null && target.getBoundingBox().getCenter().distanceTo(thrown) <= LASH_CATCHES
+				&& target.hurtServer(level, level.damageSources().mobAttack(this), this.earnest() ? EARNEST_LASH_HURTS : LASH_HURTS)) {
+				Vec3 to = this.position().subtract(target.position());
+				shove(target, new Vec3(to.x, 0.0, to.z).normalize().scale(this.earnest() ? EARNEST_LASH_DRAGS : LASH_DRAGS).add(0.0, 0.25, 0.0));
+				target.syncVelocity = true;
+				this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, 0.6F);
+			}
+			return;
+		}
+		if (--this.lash > 0 || this.lashing != null) {
+			return;
+		}
+		int move = this.behaviorState();
+		// (his cloak's whole on him while he leaps)
+		if (target == null || this.distanceTo(target) > LASH_RANGE || move == STEP_BACK || move == JUMP_START || move == JUMP_TRANSITION || move >= SEIZE || !this.hasLineOfSight(target)) {
+			this.lash = 1;
+			return;
+		}
+		this.lashing = target.getBoundingBox().getCenter();
+		this.lashes++;
+		this.throwOut(level, target);
+	}
+
+	/** Shows his tendrils going out at {@code target}. */
+	private void throwOut(ServerLevel level, LivingEntity target) {
+		this.entityData.set(LASHED, target.getId());
+		level.broadcastEntityEvent(this, EVENT_LASH);
+		this.playSound(SoundEvents.FISHING_BOBBER_THROW, 1.2F, 0.5F);
+	}
+
+	/** Who his tendrils hold (null: nobody). */
+	@Nullable LivingEntity seized() {
+		int id = this.entityData.get(SEIZED);
+		return id >= 0 && this.level().getEntity(id) instanceof LivingEntity held && held.isAlive() ? held : null;
+	}
+
+	private void letGo() {
+		this.entityData.set(SEIZED, -1);
 	}
 
 	/** His wares, paid in emeralds (Eternal Starlight's silver coins are left out of the pack). */
@@ -304,7 +497,13 @@ public class TheGatekeeper extends StarlightBoss {
 			this.healInterrupted = true;
 			this.healInterruptedIndirect = !source.isDirect();
 		}
-		return super.hurtServer(level, source, amount);
+		boolean hurt = super.hurtServer(level, source, amount);
+		LivingEntity held = hurt ? this.seized() : null;
+		if (held != null && source.getEntity() == held) {
+			this.letGo();
+			this.playSound(SoundEvents.SLIME_HURT, 1.2F, 0.6F);
+		}
+		return hurt;
 	}
 
 	@Override
@@ -323,12 +522,24 @@ public class TheGatekeeper extends StarlightBoss {
 			this.fighters.add(player.getUUID());
 		}
 		this.haul(level);
+		boolean earnest = this.earnest();
+		ServerPlayer winner = earnest && this.foe != null && level.getPlayerByUUID(this.foe) instanceof ServerPlayer player ? player : null;
 		this.abort();
+		if (winner != null) {
+			// he stays down where he was beaten, and asks what's to be done with him
+			this.beatenBy = winner.getUUID();
+			this.talks(winner);
+		} else {
+			this.goHome();
+		}
 	}
 
 	/** The fight's over: whole again, calm, back at his post. */
 	void abort() {
-		this.setHealth(this.getMaxHealth());
+		this.setEarnest(false);
+		this.letGo();
+		this.lash = LASH_EVERY;
+		this.lashing = null;
 		this.foe = null;
 		this.setTarget(null);
 		this.setActivated(false);
@@ -336,6 +547,9 @@ public class TheGatekeeper extends StarlightBoss {
 		this.healInterruptedCount = 0;
 		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
 		this.recent.clear();
+	}
+
+	private void goHome() {
 		Vec3 home = this.home();
 		if (home.distanceTo(this.position()) > 15.0) {
 			this.teleportTo(home.x, home.y, home.z);
@@ -379,6 +593,7 @@ public class TheGatekeeper extends StarlightBoss {
 			this.yHeadRot = this.yBodyRot + Mth.clamp(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), -50.0F, 50.0F);
 		}
 		if (this.level().isClientSide()) {
+			this.tendrils();
 			if (this.activated()) {
 				this.sit.stop();
 				this.stand.stop();
@@ -399,6 +614,10 @@ public class TheGatekeeper extends StarlightBoss {
 				this.noTarget = 0;
 			} else if (++this.noTarget > GIVE_UP || this.foe == null) {
 				this.abort();
+				this.goHome();
+			}
+			if (this.activated()) {
+				this.lashes(level);
 			}
 			if (this.tickCount % 10 == 0) {
 				this.recent.add(this.blockPosition());
@@ -406,6 +625,12 @@ public class TheGatekeeper extends StarlightBoss {
 					this.recent.removeFirst();
 				}
 			}
+		}
+		if (this.tickCount % 100 == 0 && !this.slain && this.isAlive() && PowersCompat.orchestratorGone(level.getServer())) {
+			// (he was killed somewhere else)
+			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 25, this.getBbWidth(), 0.5, this.getBbWidth(), 0.05);
+			this.discard();
+			return;
 		}
 		if (--this.restock <= 0) {
 			this.restock = RESTOCK;
@@ -441,6 +666,10 @@ public class TheGatekeeper extends StarlightBoss {
 		if (this.foe != null) {
 			output.putString("foe", this.foe.toString());
 		}
+		if (this.beatenBy != null) {
+			output.putString("beaten_by", this.beatenBy.toString());
+		}
+		output.putBoolean("earnest", this.earnest());
 	}
 
 	@Override
@@ -448,6 +677,9 @@ public class TheGatekeeper extends StarlightBoss {
 		super.readAdditionalSaveData(input);
 		String foe = input.getStringOr("foe", "");
 		this.foe = foe.isEmpty() ? null : UUID.fromString(foe);
+		String beaten = input.getStringOr("beaten_by", "");
+		this.beatenBy = beaten.isEmpty() ? null : UUID.fromString(beaten);
+		this.entityData.set(EARNEST, input.getBooleanOr("earnest", false));
 		if (this.foe == null) {
 			this.setActivated(false);
 		}
@@ -959,6 +1191,198 @@ public class TheGatekeeper extends StarlightBoss {
 		@Override
 		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
 			return g.reaches(3) ? GREATSWORD : g.reaches(18) ? BOW : BOW_COMBO;
+		}
+	}
+
+	/**
+	 * His tendrils go out at his foe, all of them, and hold whoever hasn't got clear by the time they're there: up over his head and
+	 * back, and then he throws them. A blow from who's held and he lets go; a shield keeps them off.
+	 */
+	private static final class Seize extends Move {
+		private Vec3 aimed = Vec3.ZERO, ahead = Vec3.ZERO;
+
+		Seize() {
+			super(SEIZE, 1, SEIZE_THROW + 14, 260);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && target != null && g.reaches(LASH_RANGE) && !g.reaches(2) && g.hasLineOfSight(target);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 2.0F, 0.6F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			int t = g.behaviorTicks();
+			if (target == null || !(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			if (t <= SEIZE_OUT) {
+				face(g);
+			}
+			if (t == SEIZE_OUT) {
+				this.aimed = target.getBoundingBox().getCenter();
+				g.throwOut(level, target);
+			} else if (t == SEIZE_CATCH) {
+				boolean caught = target.getBoundingBox().getCenter().distanceTo(this.aimed) <= LASH_CATCHES
+					&& target.hurtServer(level, level.damageSources().mobAttack(g), g.earnest() ? EARNEST_SEIZE_HURTS : SEIZE_HURTS);
+				if (caught && target.isAlive()) {
+					Vec3 to = target.position().subtract(g.position());
+					this.ahead = new Vec3(to.x, 0.0, to.z).normalize();
+					target.stopRiding();
+					g.entityData.set(SEIZED, target.getId());
+					g.playSound(SoundEvents.SLIME_ATTACK, 1.4F, 0.5F);
+				}
+			}
+			LivingEntity held = g.seized();
+			if (held == null) {
+				return;
+			}
+			held.resetFallDistance();
+			if (t >= SEIZE_THROW) {
+				g.letGo();
+				held.setDeltaMovement(this.ahead.scale(g.earnest() ? EARNEST_THROWS : THROWS).add(0.0, 0.45, 0.0));
+				held.syncVelocity = true;
+				held.hurtServer(level, level.damageSources().mobAttack(g), g.earnest() ? EARNEST_THROW_HURTS : THROW_HURTS);
+				g.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6F, 0.6F);
+				return;
+			}
+			// up, and back over his head
+			double p = (t - SEIZE_CATCH) / (double) (SEIZE_THROW - SEIZE_CATCH), up = Math.min(1.0, p * 1.7);
+			Vec3 to = g.position().add(this.ahead.scale(Mth.lerp(p * p, 3.0, -1.2))).add(0.0, Mth.lerp(up, 0.6, 3.6), 0.0).subtract(held.position());
+			if (to.length() > LASH_RANGE + 4.0) {
+				// (gone somewhere else out of their hold)
+				g.letGo();
+				return;
+			}
+			held.setDeltaMovement(to.scale(Math.min(0.45, 1.1 / Math.max(0.01, to.length()))));
+			held.syncVelocity = true;
+		}
+
+		/** With nobody caught he's soon done. */
+		@Override
+		public boolean canContinue(TheGatekeeper g) {
+			int t = g.behaviorTicks();
+			return t <= SEIZE_CATCH + 8 || t >= SEIZE_THROW || g.seized() != null;
+		}
+
+		@Override
+		public void onStop(TheGatekeeper g) {
+			g.letGo();
+		}
+	}
+
+	/** Four tendrils carry him after a foe far off or out of reach above, over what's in the way and up walls, and he drops on them. */
+	private static final class Stalk extends Move {
+		Stalk() {
+			super(STALK, 1, 110, 280);
+			this.forced();
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			LivingEntity target = g.getTarget();
+			return rested && target != null && g.reaches(26) && (!g.reachesXZ(8) || target.getY() - g.getY() > 3.0);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
+			g.playSound(SoundEvents.SLIME_BLOCK_PLACE, 2.0F, 0.4F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target == null) {
+				return;
+			}
+			face(g);
+			Vec3 to = target.position().subtract(g.position()), flat = new Vec3(to.x, 0.0, to.z);
+			Vec3 go = g.behaviorTicks() < 10 || flat.length() < 0.5 ? Vec3.ZERO : flat.normalize().scale(STALKS);
+			boolean walled = !g.level().noCollision(g, g.getBoundingBox().inflate(0.6, -0.1, 0.6));
+			double up;
+			if (walled && (g.horizontalCollision || to.y > -1.0)) {
+				up = CLIMBS;
+			} else {
+				// over the higher of what's under him and what's just ahead: at the lip of a wall it's the top of it that carries him on
+				Vec3 ahead = flat.length() < 0.5 ? Vec3.ZERO : flat.normalize().scale(1.2);
+				double stands = Math.max(ground(g, Vec3.ZERO), ground(g, ahead));
+				up = Mth.clamp((stands + CARRIED - g.getY()) * 0.25, -CLIMBS, CLIMBS);
+			}
+			g.setDeltaMovement(go.x, up, go.z);
+			g.needsSync = true;
+		}
+
+		/** How high the ground is this far from him (inside a wall, as high as he is). */
+		private static double ground(TheGatekeeper g, Vec3 off) {
+			Vec3 from = g.position().add(off);
+			BlockHitResult hit = g.level().clip(new ClipContext(from.add(0.0, 0.1, 0.0), from.subtract(0.0, 10.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, g));
+			return hit.getType() == HitResult.Type.MISS ? g.getY() - CARRIED - 1.0 : hit.getLocation().y;
+		}
+
+		/** Till he's over them. */
+		@Override
+		public boolean canContinue(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			return target != null && (g.behaviorTicks() < 20 || !g.reachesXZ(2.5) || g.getY() < target.getY() + 1.0);
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.getTarget() == null ? -1 : JUMP_TRANSITION;
+		}
+	}
+
+	/** He crouches to it, and then every tendril he has goes out at once, all round him. */
+	private static final class Burst extends Move {
+		Burst() {
+			super(BURST, 1, 32, 240);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(3.5);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 2.0F, 0.5F);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (!(g.level() instanceof ServerLevel level)) {
+				return;
+			}
+			int t = g.behaviorTicks();
+			if (t < BURST_OUT) {
+				// drawn in to him
+				double turn = t * 0.9;
+				level.sendParticles(ParticleTypes.SQUID_INK, g.getX() + Math.cos(turn) * 1.6, g.getY() + 0.2, g.getZ() + Math.sin(turn) * 1.6, 0, -Math.cos(turn), 0.5, -Math.sin(turn), 0.12);
+			} else if (t == BURST_OUT) {
+				g.playSound(SoundEvents.SLIME_ATTACK, 2.0F, 0.4F);
+				g.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.5F);
+				DamageSource source = level.damageSources().mobAttack(g);
+				for (LivingEntity e : g.strikeable(BURST_RANGE, true, 180.0F)) {
+					if (g.distanceTo(e) <= BURST_RANGE + e.getBbWidth() / 2.0F && g.hasLineOfSight(e) && e.hurtServer(level, source, g.earnest() ? EARNEST_BURST_HURTS : BURST_HURTS)) {
+						Vec3 out = away(g, e);
+						StarlightBoss.shove(e, new Vec3(out.x, 0.0, out.z).normalize().scale(1.1).add(0.0, 0.45, 0.0));
+						e.syncVelocity = true;
+					}
+				}
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(5) ? -1 : SEIZE;
 		}
 	}
 

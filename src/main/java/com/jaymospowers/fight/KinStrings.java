@@ -11,8 +11,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * How a Solmeri's bare hands string their blows together as the gold climbs (Andy's Solmeri picks, 2026-12-26): from the forearms on
- * the third blow is an elbow and the last a knee, and steered to a side they throw a backfist or an elbow; with the whole arm gold the
- * last is an axe kick, or, stepping back, five straight ones at once. Someone who boxes in a style ({@link Boxing}) keeps that style's
+ * the third blow is an elbow, and steered to a side they throw a backfist or an elbow; with the whole arm gold the last, stepping back,
+ * is five straight ones at once. A knee and an axe kick are theirs to set at the Within rack. Someone who boxes in a style ({@link Boxing}) keeps that style's
  * string.
  *
  * <p>The blows are the core's own: swept along the elbow, the knee or the leg as they are drawn, stopped by a guard, a wall or a
@@ -53,7 +53,7 @@ public final class KinStrings {
 			return null;
 		}
 		if (number == Strings.FINISH) {
-			return reach < ARM ? stroke(Fists.KNEE) : rush(body, number, direction) > 0 ? Fists.punch(Fists.STRAIGHT, false) : stroke(Fists.AXE_KICK);
+			return rush(body, number, direction) > 0 ? Fists.punch(Fists.STRAIGHT, false) : null;
 		}
 		boolean steered = FightModules.STEERING;
 		if (steered && direction == Strings.A) {

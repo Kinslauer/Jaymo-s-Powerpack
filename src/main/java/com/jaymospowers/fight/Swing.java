@@ -80,6 +80,8 @@ public final class Swing {
 	int paced, punches;
 	/** Whether this is a player's bare-handed blow of the string at their own tempo, not a rush's ({@link Fists#weight}). */
 	boolean measured;
+	/** Whether this is the kick off the guard key, which knocks a held guard aside ({@link FrontKick}). */
+	boolean guardKick;
 	/** How many punches of a rush are left with this one ({@link KinStrings#rush}), 0 outside one; and what the next stroke begun will have. */
 	int rush;
 	private int rushing;
@@ -344,6 +346,17 @@ public final class Swing {
 		return style.moves[pick < 0 ? (number == 4 ? style.moves.length - 1 : (number - 1) % style.moves.length) : pick];
 	}
 
+	/** {@code player} throws the front kick, on no string. False while another stroke is under way (a boxing return gives way). */
+	static boolean kick(ServerPlayer player) {
+		cancelRecovery(player);
+		if (busy(player)) {
+			return false;
+		}
+		Swing swing = LIVE.computeIfAbsent(player, Swing::new);
+		swing.begin(Style.FIST.moves[Fists.FRONT_KICK], false, false, true);
+		return true;
+	}
+
 	/** A click from {@code player}: a first stroke, the second queued or begun, or nothing while it can't be. */
 	static void press(ServerPlayer player) {
 		press(player, Strings.NONE);
@@ -358,7 +371,7 @@ public final class Swing {
 		if (style == null) {
 			return;
 		}
-		if (swing.state != State.IDLE && swing.style != style) {
+		if (swing.state != State.IDLE && swing.style != style && !swing.guardKick) {
 			swing.stop(); // (another weapon in the hand since)
 		}
 		int elapsed = swing.elapsed();
@@ -369,6 +382,14 @@ public final class Swing {
 				swing.open(style, air, direction);
 			}
 			case ATTACK -> {
+				if (swing.guardKick) {
+					// (a click late in the kick is kept: a string opens as the foot comes down)
+					if (FightModules.BUFFER && swing.move.duration() - elapsed <= Math.min(BUFFER, swing.move.duration() * 2 / 3)) {
+						swing.queued = true;
+						swing.queuedDirection = direction;
+					}
+					return;
+				}
 				if (swing.pressedAt < 0) {
 					swing.pressedAt = elapsed; // (the first click alone is judged, so mashing never links)
 					swing.pressedDirection = direction;
@@ -419,7 +440,7 @@ public final class Swing {
 	}
 
 	private @Nullable Move follow(int direction) {
-		if (this.move == null || this.recoil) {
+		if (this.move == null || this.recoil || this.guardKick) {
 			return null;
 		}
 		if (this.beat == 0) {
@@ -504,7 +525,13 @@ public final class Swing {
 	}
 
 	private void begin(Move next, boolean sprint, boolean string) {
+		begin(next, sprint, string, false);
+	}
+
+	/** {@code kick}: the guard key's kick, a bare body's blow whatever is in the hand. */
+	private void begin(Move next, boolean sprint, boolean string, boolean kick) {
 		this.holding = this.waited = this.let = this.airborne = this.bound = false;
+		this.guardKick = kick;
 		this.steered = Strings.NONE;
 		this.ahead = this.charge = 0.0F;
 		this.caughtFrom = -1.0F;
@@ -522,7 +549,7 @@ public final class Swing {
 		// A riposte picks up the very same clip closer to contact. Phase sends that offset to every viewer.
 		this.start = this.owner.tickCount - (this.riposteDepth > 0 ? Math.max(0, next.liveFrom() - 8) : 0);
 		this.weapon = this.owner.getMainHandItem();
-		this.style = style(this.owner);
+		this.style = kick ? Style.FIST : style(this.owner);
 		this.hands = this.throwing;
 		this.grip = Wield.grip(this.owner, this.style);
 		// (a flurry's punches go at the fighter's own pace; launches, air blows and plunges at their clips')
@@ -538,7 +565,7 @@ public final class Swing {
 			this.owed = 0;
 		}
 		this.gassed = this.style == Style.FIST && Fists.gassed(this.owner);
-		this.edgeTo = School.edgeTo(this.owner, this.style, striker()) + Fists.reach(this.style, next);
+		this.edgeTo = (kick ? Style.FIST.edgeTo(ItemStack.EMPTY) : School.edgeTo(this.owner, this.style, striker())) + Fists.reach(this.style, next);
 		this.queued = false;
 		this.sounded = false;
 		this.landed = false;
@@ -555,7 +582,9 @@ public final class Swing {
 		this.answered = null;
 		this.struck.clear();
 		this.last = this.lastOff = null;
-		KatanaSheath.draw(this);
+		if (!kick) {
+			KatanaSheath.draw(this);
+		}
 		AirFight.onBegin(this, next);
 		if (FightModules.HEAVIES && (School.heavy(next) || Drill.red(this.owner)) && this.owner.level() instanceof ServerLevel level) {
 			com.jaymospowers.combat.AttackTells.red(level, this.owner.getEyePosition().add(0.0, 0.5, 0.0), Math.max(1, (int) real(next.liveFrom())));
@@ -843,6 +872,15 @@ public final class Swing {
 				if (!this.landed && this.struck.isEmpty()) {
 					Coaching.missed(this);
 				}
+				if (this.guardKick) {
+					Style hand = this.queued ? Fists.style(this.owner) : null;
+					if (hand != null && this.owner instanceof ServerPlayer player) {
+						open(hand, AirFight.pickPress(player, hand), this.queuedDirection);
+					} else {
+						recover(false);
+					}
+					return;
+				}
 				// (a punch whose button was let go late ends late: the next is that much further on)
 				this.owed = flurry() && this.waited && this.charge == 0.0F ? Math.clamp(this.owner.tickCount - this.start - this.paced, 0, 1) : 0;
 				Move next = this.queued ? follow(this.queuedDirection) : null;
@@ -945,7 +983,7 @@ public final class Swing {
 		float headYaw = this.owner.getYHeadRot() - this.owner.yBodyRot;
 		float[] pose = this.pose;
 		this.rig.second = null;
-		if (Wield.pair(this.owner)) {
+		if (!this.guardKick && Wield.pair(this.owner)) {
 			if (this.pairRest == null) {
 				this.pairBody = new float[BodyClips.CHANNELS];
 				this.pairOff = new float[BodyClips.CHANNELS];
@@ -956,7 +994,7 @@ public final class Swing {
 			this.rig.second = this.pairOff;
 		}
 		this.rig.standing().apply(pose, hand, headYaw, this.owner.getXRot(), 0.0F, this.owner.onGround(), this.owner.isCrouching(),
-			this.owner.isPassenger(), false, School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
+			this.owner.isPassenger(), false, this.guardKick ? com.jaymospowers.fight.anim.BodyRig.Grip.FISTS : School.grip(this.owner, this.style), !this.owner.getOffhandItem().isEmpty());
 		if (this.style == Style.FIST) {
 			Fists.strikeWith(this.rig, this.move);
 		}

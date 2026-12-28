@@ -55,13 +55,10 @@ public final class FallingWorldClient {
 	/** How far it turns while you watch (radians a tick): once in about two days. */
 	static final double TURN = Math.PI * 2.0 / 48000.0;
 	/** Beaten, how long it's still seen (ticks), and pushed away, how fast it picks up (blocks a tick, each tick). */
-	static final int OVER_TICKS = 240;
+	static final int OVER_TICKS = 320;
 	static final double OFF = 0.35;
-	/** Broken, how many pieces it comes apart into, their size (of its own), how far each has gone at the end (of its radius). */
-	static final int PIECES = 34;
-	static final double PIECE_LEAST = 0.08, PIECE_MOST = 0.3, FLUNG = 5.0;
-	/** Its pieces are laid this much nearer than one another (blocks, in deep space), nearest first. */
-	static final float PIECE_STEP = 0.018F;
+	/** Broken, it comes apart over the land as if it were this far off (blocks). */
+	private static final double AWAY = 1000.0;
 	/** The three pictures' middles across, and half of one's width. */
 	private static final float LIVING = 1.0F / 8.0F, DEAD = 3.0F / 8.0F, CRACKS = 5.0F / 8.0F, WROTH = 7.0F / 8.0F, HALF_CELL = 1.0F / 8.0F;
 
@@ -83,6 +80,9 @@ public final class FallingWorldClient {
 			over = payload.state();
 			broken = payload.broken();
 			overFor = 0;
+			if (broken) {
+				struck(payload.state());
+			}
 			Upfall.seenOver(payload.state(), payload.broken());
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
@@ -92,6 +92,7 @@ public final class FallingWorldClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level != null && !minecraft.isPaused()) {
+				WorldsBurst.tick();
 				Incursion.drift();
 				Upfall.drift();
 				if (over != null && ++overFor >= OVER_TICKS) {
@@ -100,6 +101,30 @@ public final class FallingWorldClient {
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(FallingWorldClient::render);
+		WorldsBurst.init();
+	}
+
+	/** The world this {@code kind} of falling world is, to be drawn as blocks ({@link WorldsBurst}). */
+	static WorldsBurst.World picture(Incursion.Kind kind, Vec3 centre, double radius) {
+		float across = DISC * HighSkyClient.BALL_RIM;
+		return new WorldsBurst.World(centre, radius, PICTURE, middle(new Incursion.State(0, kind.ordinal(), 0.0, 0.0, 0.0F, 0.0F)), 0.5F, HALF_CELL * across, 0.5F * across, false);
+	}
+
+	/** It landed ({@code true}), or was broken on its way. */
+	private static boolean landed(Incursion.State state) {
+		return state.gap() <= 1.0;
+	}
+
+	/** The light of it, for whoever can see it: all white as it lands, less if it was broken far off. */
+	private static void struck(Incursion.State state) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || minecraft.player == null) {
+			return;
+		}
+		boolean space = minecraft.level.dimension() == SpaceFlight.DEEP_SPACE;
+		if (space || under(minecraft.level, minecraft.player.getEyeY(), state)) {
+			WorldsBurst.flash(landed(state) ? 1.0F : 0.45F);
+		}
 	}
 
 	/** Its picture's middle, across. */
@@ -145,25 +170,16 @@ public final class FallingWorldClient {
 			if (centre == null) {
 				return;
 			}
-			float mid = middle(was), gone = overFor / (float) OVER_TICKS;
-			Vec3[] at = new Vec3[PIECES];
-			double[] far = new double[PIECES];
-			for (int i = 0; i < PIECES; i++) {
-				Piece piece = Piece.of(i);
-				at[i] = centre.add(piece.way().scale(was.radius() * (0.45 + piece.pace() * flung(gone))));
-				far[i] = at[i].distanceToSqr(camera);
+			// both of them, if it landed; and the ring of it
+			float age = overFor + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			Vec3 struck = SpaceFlight.centre(was.target());
+			Vec3 toward = struck == null ? new Vec3(0.0, 1.0, 0.0) : struck.subtract(centre);
+			WorldsBurst.apart(context, poseStack, picture(was.what(), centre, was.radius()), toward, age, camera, shell);
+			WorldsBurst.World other = landed(was) && struck != null && was.target() != SpaceFlight.HOME ? WorldsBurst.world(was.target(), struck, SpaceFlight.size(was.target())) : null;
+			if (other != null) {
+				WorldsBurst.apart(context, poseStack, other, toward.scale(-1.0), age, camera, shell);
 			}
-			context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(PICTURE), (pose, buffer) -> {
-				for (int i = 0; i < PIECES; i++) {
-					Piece piece = Piece.of(i);
-					// each piece a little nearer than those behind it, so none flickers against another
-					int behind = 0;
-					for (double other : far) {
-						behind += other > far[i] ? 1 : 0;
-					}
-					ball(buffer, pose, at[i], was.radius() * piece.size() * (1.0F - gone), i % 3 == 0 ? CRACKS : mid, camera, shell - PIECE_STEP * behind, alpha, turn * piece.pace() * 40.0 + i);
-				}
-			});
+			WorldsBurst.ring(context, poseStack, landed(was) ? centre.add(toward.scale(0.5)) : centre, was.radius(), toward, age, camera, shell);
 		}
 	}
 
@@ -186,21 +202,6 @@ public final class FallingWorldClient {
 		HighSkyClient.ball(buffer, pose, centre, radius, mid, 0.5F, HALF_CELL * across, 0.5F * across, camera, shell, alpha, true, turn);
 	}
 
-	/** How far through its flight a piece is, {@code gone} (0-1) of the time after: quick at first, then slower. */
-	private static double flung(float gone) {
-		return FLUNG * (1.0 - (1.0 - gone) * (1.0 - gone));
-	}
-
-	/** One piece of a broken world: which way it goes, how fast (0-1) and how big it is (of the whole). */
-	private record Piece(Vec3 way, double pace, double size) {
-		static Piece of(int index) {
-			// spread evenly round the ball, then each a little its own
-			double y = 1.0 - 2.0 * (index + 0.5) / PIECES, round = index * 2.399963, flat = Math.sqrt(1.0 - y * y);
-			double own = (index * 0.618034) % 1.0;
-			return new Piece(new Vec3(Math.cos(round) * flat, y, Math.sin(round) * flat), 0.35 + 0.65 * own, Mth.lerp((index * 0.7548777) % 1.0, PIECE_LEAST, PIECE_MOST));
-		}
-	}
-
 	/** Whether the camera's {@code level} is the world it's falling on, somewhere with a sky. */
 	private static boolean under(ClientLevel level, double y, Incursion.State state) {
 		if (!state.on()) {
@@ -216,6 +217,10 @@ public final class FallingWorldClient {
 		// (a stacked world's bands under the ground have no sky)
 		ResourceKey<Level> realm = Stacked.realm(level, y);
 		return realm != Level.NETHER && realm != Level.END && !realm.identifier().getPath().equals("the_beneath");
+	}
+
+	private static Vec3 camera(LevelRenderContext context) {
+		return context.levelState().cameraRenderState.pos;
 	}
 
 	/** In the sky of the world it's falling on. */
@@ -246,17 +251,12 @@ public final class FallingWorldClient {
 		float mid = middle(state);
 		RenderType type = alpha >= 255 ? RenderTypes.entityCutout(PICTURE) : RenderTypes.entityTranslucent(PICTURE);
 		if (pieces) {
-			float gone = overFor / (float) OVER_TICKS;
-			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type, (pose, buffer) -> {
-				for (int i = 0; i < PIECES; i++) {
-					Piece piece = Piece.of(i);
-					double out = half * (0.45 + piece.pace() * flung(gone));
-					Vec3 at = to.add(side.scale(piece.way().x * Math.tan(Math.min(1.2, out)))).add(up.scale(piece.way().y * Math.tan(Math.min(1.2, out)))).normalize();
-					Vec3 across = at.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
-					disc(buffer, pose, at, across, across.cross(at).normalize(), half * piece.size() * (1.0F - gone), distance * (1.0F - 0.002F * i), i % 3 == 0 ? CRACKS : mid,
-						alpha << 24 | 0xFFFFFF);
-				}
-			});
+			// (as far off as makes it as wide as it hung, coming apart over your head)
+			double radius = AWAY * Math.sin(half);
+			Vec3 centre = camera(context).add(to.scale(AWAY));
+			float age = overFor + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			WorldsBurst.apart(context, context.poseStack(), picture(state.what(), centre, radius), to.scale(-1.0), age, camera(context), distance);
+			WorldsBurst.ring(context, context.poseStack(), centre, radius, to, age, camera(context), distance);
 			return;
 		}
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type, (pose, buffer) ->

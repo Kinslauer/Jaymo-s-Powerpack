@@ -184,6 +184,9 @@ public final class PlayerStoryTests {
 		check(helper, SkyTalk.verdict("pushed", true, false, SkyTalk.Stand.BREAK).equals("better"), "better than you said");
 		check(helper, SkyTalk.verdict("broken", false, false, SkyTalk.Stand.SPARE).equals("horror"), "a kind soul is horrified");
 		check(helper, SkyTalk.verdict("dead", false, true, SkyTalk.Stand.SPARE).equals("dead"), "nobody mourns a dead world");
+		v.setAttached(Faiths.FAITH, Patron.DEEP_MOTHER.key);
+		check(helper, SkyTalk.patrons(Faiths.of(v)).equals("patrons.deep_mother") && SkyTalk.patrons(null).equals("patrons.none"),
+			"the man in the hood is told of by the teller's own faith");
 		player.discard();
 		v.discard();
 		helper.succeed();
