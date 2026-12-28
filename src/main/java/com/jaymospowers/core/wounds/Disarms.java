@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link DroppedArms#knock}). It works on mobs and players alike, players more rarely. The chance climbs with the
  * damage that landed on the arm and falls with the armour over it ({@link Dismember#armourGuard}) and with boxing gear
  * (gauntlets, cestus, bracers) held in the other hand. A parry's disarm ({@code combat/Guard}) and the downed's
- * ({@code Downed}) are their own.
+ * ({@code Downed}) are their own. Nobody is disarmed in a lesson ({@link com.jaymospowers.fight.Drill#lesson}).
  */
 public final class Disarms {
 	/** A blow to the arm of less than this many health points never loosens a grip. */
@@ -49,6 +49,9 @@ public final class Disarms {
 		InteractionHand hand = Dismember.hand(victim, Breaks.limb(landed));
 		ItemStack held = victim.getItemInHand(hand);
 		if (!DroppedArms.weapon(held)) {
+			return;
+		}
+		if (source.getEntity() instanceof LivingEntity striker && com.jaymospowers.fight.Drill.lesson(victim, striker)) {
 			return;
 		}
 		long now = level.getGameTime();

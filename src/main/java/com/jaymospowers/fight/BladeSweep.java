@@ -425,10 +425,9 @@ final class BladeSweep {
 
 	/** {@code swing}'s blade lands on {@code target}'s {@code part}. */
 	private static void strike(Swing swing, LivingEntity target, int part, Vec3 at) {
-		Guard giving = Guard.up(target);
-		if (giving != null && Drill.gives(target)) {
-			// (whichever way it came: they're there to be struck at, and nobody's hurt)
-			giving.ring(swing, at);
+		if (Drill.gives(target)) {
+			// (whichever way it came, and between two guards too: they're there to be struck at, and nobody's hurt)
+			Guard.of(target).ring(swing, at);
 			return;
 		}
 		LivingEntity owner = swing.owner;
@@ -522,10 +521,10 @@ final class BladeSweep {
 		}
 	}
 
-	private static void land(LivingEntity owner, LivingEntity target, int part, ItemStack weapon, Runnable blow) {
+	static void land(LivingEntity owner, LivingEntity target, int part, ItemStack weapon, Runnable blow) {
 		if (!(owner instanceof com.jaymospowers.core.within.WithinShadow) && part != LimbBoxes.TORSO && Dismember.canLoseParts(target)) {
-			// (a blunt blow lands on the part too, but takes nothing off)
-			Dismember.cut(owner, target, part, Dismember.blade(weapon) ? Dismember.BLADE_CHANCE : 0.0F, blow);
+			// (a blunt blow lands on the part too, but takes nothing off; nor does a lesson's)
+			Dismember.cut(owner, target, part, Dismember.blade(weapon) && !Drill.between(owner, target) ? Dismember.BLADE_CHANCE : 0.0F, blow);
 		} else {
 			blow.run();
 		}

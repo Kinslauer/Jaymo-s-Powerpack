@@ -166,6 +166,17 @@ public final class Drill {
 		return of(body) != null;
 	}
 
+	/** Whether one of these two is training the other: their blades cut no limb off, however long the lesson. */
+	static boolean between(LivingEntity a, LivingEntity b) {
+		Orders ofA = of(a), ofB = of(b);
+		return ofA != null && ofA.student.equals(b.getUUID()) || ofB != null && ofB.student.equals(a.getUUID());
+	}
+
+	/** Whether one of these two teaches the other by orders, not in a spar: neither blow knocks a weapon from a hand. */
+	public static boolean lesson(LivingEntity a, LivingEntity b) {
+		return between(a, b) && (scripted(a) || scripted(b));
+	}
+
 	/** Whether {@code body} has a lesson's orders, not a spar's: it throws and holds only what it's told. */
 	static boolean scripted(LivingEntity body) {
 		Orders o = of(body);

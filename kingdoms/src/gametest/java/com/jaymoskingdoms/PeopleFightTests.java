@@ -799,8 +799,8 @@ public final class PeopleFightTests {
 						press();
 					}
 					if (this.seen.contains("steer.0")) {
-						check(this.helper, this.partner.getHealth() >= this.partner.getMaxHealth() - 0.01F, "a blow on their guard hurts nobody: %s of %s", this.partner.getHealth(),
-							this.partner.getMaxHealth());
+						check(this.helper, this.partner.getHealth() >= this.partner.getMaxHealth() - 0.01F, "a blow on their guard hurts nobody: %s of %s, by %s", this.partner.getHealth(),
+							this.partner.getMaxHealth(), this.partner.getLastDamageSource());
 						hail(Hails.Act.TRAIN_REPEAT);
 						check(this.helper, (TrainingPartners.offered(this.player, this.partner) & Hails.Act.TRAIN_RIPOSTE.hiBit()) != 0L, "and can be asked to riposte");
 						hail(Hails.Act.TRAIN_RIPOSTE);

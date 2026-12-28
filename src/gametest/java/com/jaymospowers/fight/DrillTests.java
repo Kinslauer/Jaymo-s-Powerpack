@@ -3,6 +3,7 @@ package com.jaymospowers.fight;
 import static com.jaymospowers.fight.GuardTests.*;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Dismember;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -211,7 +212,8 @@ public final class DrillTests {
 		floor(helper);
 		ServerPlayer player = fighter(helper, HERE, 0, stack(Style.SWORD));
 		helper.getLevel().addNewPlayer(player);
-		Mob partner = armed(helper, EntityTypes.ZOMBIE, THERE, 180, Style.SWORD);
+		// (living: a knock takes limbs off the undead, whoever's training)
+		Mob partner = armed(helper, EntityTypes.VINDICATOR, THERE, 180, Style.SWORD);
 		partner.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
 		partner.setHealth(1000);
 		Yard yard = new Yard(helper, player, partner);
@@ -350,7 +352,9 @@ public final class DrillTests {
 			for (int line = -1; line <= 1; line++) {
 				y.order("FIRM", line, 1.0F, false);
 				y.tick(12, true);
-				check(helper, Guard.up(y.partner) != null && Guard.up(y.partner).stance == Drill.stance(line), "holds the line it's told");
+				check(helper, Guard.up(y.partner) != null && Guard.up(y.partner).stance == Drill.stance(line), "holds the line it's told: %s, reeling %s, disabled %s, %s off, holding %s, stance %s, using %s, line %s", Guard.up(y.partner) != null,
+					Stagger.reeling(y.partner), ArmedHumanoids.disabled(y.partner), y.partner.distanceTo(y.player), y.partner.getMainHandItem(), Guard.of(y.partner).stance,
+					y.partner.isUsingItem(), line);
 				for (int direction : new int[] {Strings.W, Strings.A, Strings.D}) {
 					y.events.clear();
 					float health = y.partner.getHealth();
@@ -369,18 +373,39 @@ public final class DrillTests {
 		});
 	}
 
+	/** The blow that would cut a broken arm off, struck over and over: never in a lesson, soon enough out of one. */
+	@GameTest
+	public void aLessonCutsNoLimbOff(GameTestHelper helper) {
+		yard(helper, y -> {
+			var source = helper.getLevel().damageSources().playerAttack(y.player);
+			Runnable blow = () -> BladeSweep.land(y.player, y.partner, Dismember.RIGHT_ARM, y.player.getMainHandItem(),
+				() -> Dismember.severOnOverkill(y.partner, Dismember.RIGHT_ARM, source));
+			y.order("ANY", 0, 1.0F, false);
+			for (int n = 0; n < 300; n++) {
+				blow.run();
+			}
+			check(helper, Dismember.missing(y.partner) == 0, "a lesson cuts nothing off: %s", Dismember.missing(y.partner));
+			Drill.end(y.partner);
+			for (int n = 0; n < 300 && Dismember.missing(y.partner) == 0; n++) {
+				blow.run();
+			}
+			check(helper, Dismember.missing(y.partner) == Dismember.RIGHT_ARM, "a fight does: %s", Dismember.missing(y.partner));
+		});
+	}
+
 	@GameTest
 	public void redIsRedAndDodgingItCounts(GameTestHelper helper) {
 		yard(helper, y -> {
 			y.order("RED", 0, 1.0F, false);
 			Swing swing = y.blow();
 			check(helper, Unparryable.heavy(swing), "the partner's blow is a red one");
-			Vec3 off = helper.absoluteVec(new Vec3(4.5, 1, 0.5)).add(0, 0, -4);
+			Vec3 off = helper.absoluteVec(new Vec3(4.5, 1, -3.5));
 			y.player.snapTo(off.x, off.y, off.z, 0, 0);
 			for (int t = 0; t < 40 && Swing.busy(y.partner); t++) {
 				run(helper, 1, y.player, y.partner);
 			}
-			check(helper, y.events.contains("red_missed"), "and it found nobody: %s", y.events);
+			check(helper, y.events.contains("red_missed"), "and it found nobody: %s, move %s of %s ticks, state %s, recoil %s, struck %s, landed %s", y.events, swing.move, swing.paced, swing.state, swing.recoil,
+				swing.struck, swing.landed);
 		});
 	}
 
@@ -402,9 +427,9 @@ public final class DrillTests {
 			check(helper, y.cues.equals(List.of("open", "late")), "a guard that came too late: %s", y.cues);
 			y.rest();
 			run(helper, Coaching.LINE_EVERY, y.player, y.partner);
-			y.player.setYRot(180);
-			y.player.setYHeadRot(180);
-			y.player.yBodyRot = 180;
+			y.player.setYRot(turned(helper, 180));
+			y.player.setYHeadRot(turned(helper, 180));
+			y.player.yBodyRot = turned(helper, 180);
 			Swing.press(y.player);
 			run(helper, 40, y.player, y.partner);
 			check(helper, y.cues.equals(List.of("open", "late", "whiff")), "a swing at air: %s", y.cues);
@@ -431,7 +456,7 @@ public final class DrillTests {
 			y.partner.setTarget(y.player);
 			Coaching.look(y.player);
 			check(helper, y.cues.isEmpty(), "one before you needs no call: %s", y.cues);
-			y.player.setYHeadRot(180);
+			y.player.setYHeadRot(turned(helper, 180));
 			Coaching.look(y.player);
 			check(helper, y.cues.isEmpty(), "nor while you're training: %s", y.cues);
 			Coaching.done(y.player);
