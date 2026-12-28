@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: in-review
 task: 
 branch: claude/fight-craft
 with: 
-pr: 
+pr: 4345
 mods: Powers, Kingdoms
 versions: 
 started: 2026-12-28
