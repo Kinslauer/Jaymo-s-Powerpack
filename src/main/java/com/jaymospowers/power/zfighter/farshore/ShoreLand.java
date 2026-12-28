@@ -453,6 +453,11 @@ public final class ShoreLand {
 			}
 			pen.set(x, y, z, state);
 		}
+		// bladders of it, full of air: at the ends of what hangs, and here and there on the peaks
+		int tip = SEA - thick - hangs;
+		if (hangs > 0 ? tip > bed && this.at(18, x, z) < 0.12 : bed > -26 && bed < SEA - 6 && this.at(18, x, z) < 0.01) {
+			pen.set(x, hangs > 0 ? tip : bed + 1, z, ShoreBladder.CLUSTER.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+		}
 		double roll = this.at(17, x, z);
 		if (weed > 0.0 && roll < 0.3) {
 			pen.set(x, SEA + over + 1, z, roll < 0.1 ? Of.SHORT : roll < 0.16 ? Of.FERN : Of.MOSS_CARPET);
