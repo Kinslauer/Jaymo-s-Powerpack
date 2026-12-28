@@ -128,7 +128,8 @@ def metals():
 def ground():
     for i, (key, _, metal, _, _, (base, fleck)) in enumerate(WORLDS):
         block = key + "_rock"
-        far.png(far.stone(base, fleck, 200 + i), "block/farworld/" + block)
+        # (in few shades, as vanilla's stone is)
+        far.png(far.stone(base, fleck, 200 + i).convert("RGB").quantize(14, dither=Image.Dither.NONE).convert("RGBA"), "block/farworld/" + block)
         rocks.blockstate(block, "rocks", len(rocks.ROCKS), block)
         rocks.models(block, "rocks", len(rocks.ROCKS), f"{NS}:block/farworld/{block}")
         write(os.path.join(ASSETS, "items", block + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:block/ground/{block}_1"}})
