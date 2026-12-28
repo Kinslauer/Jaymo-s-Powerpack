@@ -11,6 +11,8 @@ owns:
   - crab-legion.json
 ---
 # Naturalist beach town
-First of Andy?s Naturalist picks. See [[Decisions]].
+First of Andy's Naturalist picks. See [[Decisions]].
 
 First increment built locally. Kingdoms build and packaged dialogue and hooks checked. See docs/Naturalist-Animals.md for remaining features and live tests, especially the 30-crab performance check. No deployment.
+
+Second increment on codex/naturalist-beach covers the watch post, veteran paint, festival dance, formations, town traditions, druid handling, companion orders, shapes, racing, pets and transport. See docs/Naturalist-Animals.md for the remaining parts. No playtest or lag measurement. The first check is the shore watch with 30 crabs, falling back to 12 only on a failed profile.

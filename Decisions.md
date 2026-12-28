@@ -1592,7 +1592,7 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-28 (Andy, boxing, T3 Code): the F + right click kick works with a weapon in hand too ("yes"). It hurts as a bare foot does, no weapon damage or wear (Claude's choice, not asked). Branch `claude/no-kick-finisher`.
 
-## Naturalist animals, Andy?s picks, 2026-12-28
+## Naturalist animals, Andy's picks, 2026-12-28
 Start with a complete beach town. All picks accepted except compulsory druid teaching, generic sanctuary building, elder animal teaching, ostrich town specialty, speed breeding and elephant processions.
 - Folk keep pets, birds on heads, ride local mounts, tend animals and fear dangerous ones. Player and town druids train, assign jobs, command groups, raise dangerous young, sell training and specialise locally. Never forgive any player or NPC killing an animal they raised.
 - Player, town and old druid shapes use natural gestures only with a skill enabled or wild spell casting. Crab weapons, rhino charge, tiger stalk and pounce, elephant passengers and cargo, giraffe view and reach, butterfly crops, rat harvest and carry, hippo capsize, vulture find dead, bear forage and guard, ostrich sprint and kick.
