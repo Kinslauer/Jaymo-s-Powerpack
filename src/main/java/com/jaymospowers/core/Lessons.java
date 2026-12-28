@@ -29,6 +29,9 @@ import net.minecraft.world.entity.LivingEntity;
 public final class Lessons {
 	/** A {@code BiConsumer<ServerPlayer, String>}: {@link #did}. */
 	public static final String SHARE = "jaymos:lesson";
+	/** A {@code List<BiConsumer<ServerPlayer, String>>}: told of every step anybody does (Kingdoms' teaching house counts them). */
+	public static final String HEARD = "jaymos:lesson_heard";
+	private static final java.util.List<BiConsumer<ServerPlayer, String>> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** The same step said again within this many ticks is one doing of it. */
 	private static final int GAP = 10;
 	private static final Map<UUID, Map<String, Integer>> LAST = new HashMap<>();
@@ -50,6 +53,7 @@ public final class Lessons {
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Did.TYPE, Did.CODEC);
 		FabricLoader.getInstance().getObjectShare().put(SHARE, (BiConsumer<ServerPlayer, String>)Lessons::did);
+		FabricLoader.getInstance().getObjectShare().put(HEARD, LISTENERS);
 		Dodge.onDodge((player, direction) -> did(player, "fight.dodge"));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
 			// (somebody's come at you: that's when a guard matters)
@@ -62,7 +66,7 @@ public final class Lessons {
 
 	/** {@code who} did {@code step}, or ran into what a lesson is about (its name alone). Nothing for a mob. */
 	public static void did(LivingEntity who, String step) {
-		if (!(who instanceof ServerPlayer player) || player.isSpectator() || !ServerPlayNetworking.canSend(player, Did.TYPE)) {
+		if (!(who instanceof ServerPlayer player) || player.isSpectator()) {
 			return;
 		}
 		Map<String, Integer> last = LAST.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
@@ -71,6 +75,11 @@ public final class Lessons {
 			return;
 		}
 		last.put(step, player.tickCount);
-		ServerPlayNetworking.send(player, new Did(step));
+		for (BiConsumer<ServerPlayer, String> listener : LISTENERS) {
+			listener.accept(player, step);
+		}
+		if (ServerPlayNetworking.canSend(player, Did.TYPE)) {
+			ServerPlayNetworking.send(player, new Did(step));
+		}
 	}
 }

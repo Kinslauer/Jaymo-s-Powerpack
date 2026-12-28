@@ -1,0 +1,402 @@
+{
+  "title": "On Your Feet",
+  "start": {
+    "by": "written"
+  },
+  "cast": {
+    "keeper": {
+      "name": [
+        "Maren Holt",
+        "Hesta Rook",
+        "Bridie Vane"
+      ],
+      "body": "fighter",
+      "female": true,
+      "heritage": "heartlander",
+      "at": {
+        "?mark:first_hour_up": "ring",
+        "?": "room"
+      },
+      "health": 80,
+      "damage": 3,
+      "armor": 8,
+      "hand": "minecraft:wooden_sword",
+      "chest": "minecraft:leather_chestplate"
+    },
+    "thief": {
+      "name": [
+        "Tam Whittle",
+        "Col Farrow",
+        "Jory Pitt"
+      ],
+      "body": "fighter",
+      "female": false,
+      "heritage": "heartlander",
+      "at": "hens",
+      "late": true,
+      "health": 18,
+      "damage": 2,
+      "armor": 0,
+      "hand": "minecraft:wooden_axe"
+    }
+  },
+  "places": {
+    "room": {
+      "at": "written",
+      "mark": "room",
+      "name": "the front room"
+    },
+    "yard": {
+      "at": "written",
+      "mark": "yard",
+      "name": "the yard"
+    },
+    "ring": {
+      "at": "written",
+      "mark": "ring",
+      "name": "the practice ring"
+    },
+    "hens": {
+      "at": "written",
+      "mark": "hens",
+      "name": "the hen run"
+    },
+    "gate": {
+      "at": "written",
+      "mark": "gate",
+      "name": "the south gate"
+    },
+    "town": {
+      "at": "other_town",
+      "name": "the nearest town"
+    }
+  },
+  "first": "wake",
+  "steps": {
+    "wake": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to the woman by the table",
+      "say": [
+        "Awake, are you? Two days you've slept in my spare bed. I'm {keeper}. I keep this house for whoever the road throws at it."
+      ],
+      "replies": [
+        {
+          "say": "Where am I?",
+          "i_say": "Where is this?",
+          "then": "where"
+        },
+        {
+          "say": "Thank you for the bed.",
+          "i_say": "Thank you. For the bed, and the two days.",
+          "then": "drink"
+        },
+        {
+          "say": "I should be going.",
+          "i_say": "I'm grateful, but I should be on my way.",
+          "then": "leaving"
+        }
+      ]
+    },
+    "where": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Hear {keeper} out",
+      "say": [
+        "A long walk from anywhere. There's a town past my gate, and you'll get to it, once I've seen that you can stand, eat and keep a blade off you."
+      ],
+      "replies": [
+        {
+          "say": "All right.",
+          "i_say": "All right. Where do we start?",
+          "then": "drink"
+        }
+      ]
+    },
+    "leaving": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Decide whether to stay for the lesson",
+      "say": [
+        "The gate isn't barred. But the last one I let go in your state came back on a cart. Give me an hour first."
+      ],
+      "replies": [
+        {
+          "say": "Stay for the lesson.",
+          "i_say": "An hour, then.",
+          "then": "drink"
+        },
+        {
+          "say": "Go now.",
+          "i_say": "I'll take my chances.",
+          "then": "road",
+          "journal": "The keeper offered to teach me. I didn't stay for it."
+        }
+      ]
+    },
+    "drink": {
+      "do": "lesson",
+      "lesson": "live.drink",
+      "wait": 150,
+      "goal": "Drink the water {keeper} gave you",
+      "give": [
+        {
+          "item": "jaymoskitchen:clean_water",
+          "count": 2
+        }
+      ],
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Water first. That's boiled, so it's safe. What's in a ditch isn't."
+        }
+      ],
+      "journal": "Clean water before anything. Boiled is safe, still ponds are not.",
+      "then": "eat"
+    },
+    "eat": {
+      "do": "lesson",
+      "lesson": "live.eat",
+      "wait": 120,
+      "goal": "Eat some of the bread",
+      "give": [
+        {
+          "item": "minecraft:bread",
+          "count": 3
+        }
+      ],
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Now bread. You mend while you're fed, and you don't when you aren't."
+        }
+      ],
+      "journal": "Then food. Nothing mends on an empty stomach.",
+      "mark": "first_hour_up",
+      "then": "ring"
+    },
+    "ring": {
+      "do": "go",
+      "to": "ring",
+      "radius": 5,
+      "goal": "Follow {keeper} out to {place:ring}",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "You'll do. Out to the ring with you, and take this stick."
+        }
+      ],
+      "give": [
+        {
+          "item": "minecraft:wooden_sword",
+          "name": "A Practice Sword",
+          "lore": [
+            "Chewed along one edge. Plenty of people have learned on it."
+          ]
+        }
+      ],
+      "then": "guard"
+    },
+    "guard": {
+      "do": "lesson",
+      "lesson": "fight.guard",
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Raise your guard with the practice sword in hand",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Get it up between us before you think of swinging it. I'll come slowly."
+        }
+      ],
+      "then": "block"
+    },
+    "block": {
+      "do": "lesson",
+      "lesson": "fight.block",
+      "count": 2,
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Block two of {keeper}'s blows",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Good. Now keep it there and let me hit it. Twice."
+        }
+      ],
+      "then": "parry"
+    },
+    "parry": {
+      "do": "lesson",
+      "lesson": "fight.parry",
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Parry {keeper}: raise your guard just before the blow lands",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Drop it. Now bring it up late, just as I land. That's a parry, and it'll save your life."
+        }
+      ],
+      "journal": "A guard held stops a blow. A guard raised late turns it.",
+      "then": "dodge"
+    },
+    "dodge": {
+      "do": "lesson",
+      "lesson": "fight.dodge",
+      "wait": 120,
+      "who": "keeper",
+      "at": "ring",
+      "goal": "Dodge out of {keeper}'s way",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Some things you can't stop with a stick. If I glow red, don't be there."
+        }
+      ],
+      "journal": "And some blows aren't for stopping at all.",
+      "then": "wounds"
+    },
+    "wounds": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Speak to {keeper}",
+      "say": [
+        "That'll do. One more thing. You'll bleed one day, so take these and bind the cut before you do anything clever.",
+        "Go down and you can still push yourself up, if you aren't too far gone. If you are, lie still and hope for a friend."
+      ],
+      "replies": [
+        {
+          "say": "Understood.",
+          "i_say": "Bind it first. Understood.",
+          "then": "thief"
+        }
+      ],
+      "give": [
+        {
+          "item": "jaymospowers:linen_bandage",
+          "count": 3
+        }
+      ]
+    },
+    "thief": {
+      "do": "foe",
+      "who": "thief",
+      "goal": "See who's in {place:hens}",
+      "scene": [
+        {
+          "op": "tell",
+          "who": "keeper",
+          "line": "Hush. Hear that? Somebody's at my hens. Go on, then. Let's see what you've learned."
+        }
+      ],
+      "taunt": "It's one hen! Stay back, I'll swing!",
+      "plea": "All right, all right! I've had nothing since Tuesday. Don't.",
+      "mercy": "Then ask next time. Go on.",
+      "thanks": "I... yes. I'll ask. I will.",
+      "yield_at": 0.5,
+      "slain": "after_slain",
+      "spared": "after_spared"
+    },
+    "after_spared": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_spared",
+      "say": [
+        "You had him, and you let him up. People hear about that sort of thing. They'll be easier with you for it."
+      ],
+      "replies": [
+        {
+          "say": "He was hungry.",
+          "i_say": "He was only hungry.",
+          "then": "parting"
+        },
+        {
+          "say": "It was one hen.",
+          "i_say": "It was one hen. It wasn't worth a life.",
+          "then": "parting"
+        }
+      ]
+    },
+    "after_slain": {
+      "do": "talk",
+      "who": "keeper",
+      "goal": "Speak to {keeper}",
+      "mark": "first_hour_slain",
+      "say": [
+        "Over a hen. Well. It's done, and I sent you. But people hear about that sort of thing too, and you'll see it in how they look at you."
+      ],
+      "replies": [
+        {
+          "say": "He swung first.",
+          "i_say": "He swung at me.",
+          "then": "parting"
+        },
+        {
+          "say": "I'm sorry.",
+          "i_say": "I didn't mean it to end like that.",
+          "then": "parting"
+        }
+      ]
+    },
+    "parting": {
+      "do": "talk",
+      "who": "keeper",
+      "speaks_up": true,
+      "goal": "Hear {keeper} out",
+      "say": [
+        "That's all I have to teach. The town is {way:town}. Greet people before you want something from them, and ask the way if you lose it.",
+        "Here's a little to spend. Keepers will bargain, if you're polite about it."
+      ],
+      "replies": [
+        {
+          "say": "Goodbye, {keeper}.",
+          "i_say": "I won't forget this.",
+          "then": "road"
+        }
+      ],
+      "give": [
+        {
+          "item": "minecraft:torch",
+          "count": 8
+        }
+      ]
+    },
+    "road": {
+      "do": "go",
+      "to": "town",
+      "radius": 40,
+      "goal": "Find {place:town} ({way:town})",
+      "pay": 12,
+      "journal": "I followed the road from the teaching house to {place:town}.",
+      "then": "meet"
+    },
+    "meet": {
+      "do": "lesson",
+      "lesson": "talk.greet",
+      "wait": 240,
+      "goal": "Greet somebody in {place:town}",
+      "journal": "I said good day to a stranger, and they said it back.",
+      "then": "end:arrived"
+    }
+  },
+  "endings": {
+    "arrived": {
+      "text": "I woke in {keeper}'s spare bed, learned to stand, and walked to town on my own feet.",
+      "marks": [
+        "first_hour_done"
+      ]
+    }
+  }
+}
