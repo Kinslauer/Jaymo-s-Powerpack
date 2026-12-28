@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 04:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 10:04). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4346 boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (Powers, 2026-12-28)
 - [ ] #4344 Stickier lock-on, a grab that takes the locked foe, Search before Spare (Powers, Kingdoms, Kitchen, 2026-12-28)
+- [ ] #4343 slower rust and dirtiness buildup (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4342 the Far Shore, by the saved picks: three tongues, five camps, a nearer night (Powers, Kingdoms, 2026-12-28)
 - [ ] #4341 attack tells - the red star is back over big blows (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4340 the Far Shore - six worlds round the red sun (Powers, Kingdoms, 2026-12-28)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4266 training pays off in your sleep (Kingdoms, 2026-12-27)
 - [ ] #4265 training pays off in your sleep (Powers, 2026-12-27)
 - [ ] #4264 the Solmeri take their foes by the neck (Powers, 2026-12-27)
-- [ ] #4263 the Solmeri tear up boulders, and Thunderclap sends shots back (Powers, 2026-12-27)
-- [ ] #4262 the Solmeri go after whoever they send flying (Powers, 2026-12-27)
-- …and 1606 older ones.
+- …and 1608 older ones.
 
 ## Health
 
