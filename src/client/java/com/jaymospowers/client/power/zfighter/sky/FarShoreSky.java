@@ -40,7 +40,7 @@ final class FarShoreSky {
 	/** Its dark, its middling and its bright, its rim, and the glow round it (this many times its size on the sky). */
 	private static final int DARK = 0x8E1C10, MIDDLE = 0xDA4826, BRIGHT = 0xFF9A48, RIM = 0x6A110B, GLOW = 0xFF5226;
 	/** With all six of its worlds gone the sun goes out (Andy's pick: "the galaxy goes dark"): what's left of its face, a few cracks in a cinder. */
-	private static final int CINDER = 0x0C0808, CRACKS = 0x7A2414;
+	private static final int BURNT = 0x0C0808, CRACKS = 0x7A2414;
 	private static final double GLOWS = 1.75;
 	/** Clouds of old light far behind it: a way (x, y, z), a size (blocks on the sky) and a colour, very faint. */
 	private static final float[][] CLOUDS = {{0.7F, 0.25F, 0.66F, 34.0F}, {0.4F, -0.2F, -0.9F, 40.0F}, {-0.8F, 0.35F, 0.5F, 30.0F}, {0.95F, -0.3F, 0.1F, 44.0F}};
@@ -127,11 +127,11 @@ final class FarShoreSky {
 				float n = HighSkyClient.cloudNoise(facing.x * GRAIN, facing.y * GRAIN + time * BOIL, facing.z * GRAIN);
 				int fire = n < 0.5F ? HighSkyClient.mix(DARK, MIDDLE, n * 2.0F) : HighSkyClient.mix(MIDDLE, BRIGHT, n * 2.0F - 1.0F);
 				if (dark) {
-					fire = HighSkyClient.mix(CINDER, CRACKS, Math.max(0.0F, 1.0F - Math.abs(n - 0.5F) * 22.0F));
+					fire = HighSkyClient.mix(BURNT, CRACKS, Math.max(0.0F, 1.0F - Math.abs(n - 0.5F) * 22.0F));
 				}
 				float edge = 1.0F - (float) Mth.clamp(-facing.dot(look), 0.0, 1.0);
 				at[r][g] = on(disc, a, b, disc.at());
-				colour[r][g] = 0xFF000000 | HighSkyClient.mix(fire, dark ? CINDER : RIM, edge * edge * 0.7F);
+				colour[r][g] = 0xFF000000 | HighSkyClient.mix(fire, dark ? BURNT : RIM, edge * edge * 0.7F);
 			}
 		}
 		for (int r = 0; r < RINGS; r++) {
