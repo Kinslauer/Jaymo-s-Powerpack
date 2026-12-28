@@ -2,8 +2,10 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.mineshafts.ShaftMiners;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -65,6 +67,8 @@ public final class DruidHandoff {
 
 	private static final Map<UUID, Task> TASKS = new HashMap<>();
 	private static final Map<UUID, Long> COOLDOWN = new HashMap<>();
+	/** Town druids seen to today, who may still wear a beast's form when the work day ends. */
+	private static final Set<UUID> SHAPED = new HashSet<>();
 
 	private DruidHandoff() {
 	}
@@ -75,6 +79,7 @@ public final class DruidHandoff {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TASKS.clear();
 			COOLDOWN.clear();
+			SHAPED.clear();
 		});
 	}
 
@@ -96,6 +101,7 @@ public final class DruidHandoff {
 		}
 		long tod = Royals.timeOfDay(level);
 		if (tod < Jobs.WORK_FROM || tod > Jobs.WORK_TO + 1500L) {
+			shed(level);
 			return;
 		}
 		for (Faction f : Factions.all(server)) {
@@ -104,6 +110,7 @@ public final class DruidHandoff {
 			}
 			Villager druid = findOrPickDruid(level, f, null);
 			if (druid == null || Groves.is(druid)) continue;
+			SHAPED.add(druid.getUUID());
 			if (Downed.isDowned(druid) || Frights.afraid(druid.getUUID())) {
 				DruidAnimals.town(level, f, druid, false);
 				continue;
@@ -117,6 +124,19 @@ public final class DruidHandoff {
 				startTask(level, f, druid, now);
 			}
 		}
+	}
+
+	/** The work day is over: whoever still wears a beast's form is themselves again. One out of the world waits their turn. */
+	private static void shed(ServerLevel level) {
+		SHAPED.removeIf(id -> {
+			if (!(level.getEntity(id) instanceof Villager druid)) {
+				return false;
+			}
+			if (!Groves.is(druid)) {
+				DruidAnimals.town(level, null, druid, false);
+			}
+			return true;
+		});
 	}
 
 	static @Nullable Villager findOrPickDruid(ServerLevel level, Faction f, @Nullable Mob captain) {

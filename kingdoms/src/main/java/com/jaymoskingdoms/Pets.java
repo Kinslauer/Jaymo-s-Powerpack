@@ -76,6 +76,11 @@ final class Pets {
 	static final AttachmentType<Integer> VILLAGE_PET = AttachmentRegistry.create(JaymosKingdoms.id("village_pet"),
 		builder -> builder.persistent(Codec.INT));
 
+	/** Looks in a row ({@link #ADOPT_TICKS} apart, town loaded) that found a pet's owner nowhere about; at this many it's an orphan. */
+	static final int GIVEN_UP = 10;
+	private static final AttachmentType<Integer> ALONE = AttachmentRegistry.create(JaymosKingdoms.id("pet_alone"),
+		builder -> builder.persistent(Codec.INT));
+
 	/** Per realm: when it last looked to take in a pet, and when a stray last turned up. */
 	private static final Map<Integer, Long> LOOKED = new HashMap<>();
 	private static final Map<Integer, Long> STRAY = new HashMap<>();
@@ -158,8 +163,7 @@ final class Pets {
 		int wanted = Math.min(MOST, grown.size() / GROWN_PER_PET);
 		// (an orphan first: its villager died, and another takes it in)
 		for (TamableAnimal pet : pets) {
-			if (pet.getOwner() == null && pet.getOwnerReference() != null) continue;
-			if (pet.getOwner() == null || !pet.getOwner().isAlive()) {
+			if (orphaned(pet)) {
 				Villager keeper = keeper(grown, pets, random);
 				if (keeper != null) {
 					keep(level, f, keeper, pet);
@@ -194,6 +198,21 @@ final class Pets {
 		keep(level, f, keeper, pet);
 	}
 
+	/** Nobody's pet now. An owner out of sight may only be away, so they're given {@link #GIVEN_UP} looks to come home. */
+	private static boolean orphaned(TamableAnimal pet) {
+		LivingEntity owner = pet.getOwner();
+		if (owner != null) {
+			pet.removeAttached(ALONE);
+			return !owner.isAlive();
+		}
+		if (pet.getOwnerReference() == null) {
+			return true;
+		}
+		int looks = Math.min(GIVEN_UP, pet.getAttachedOrElse(ALONE, 0) + 1);
+		pet.setAttached(ALONE, looks);
+		return looks >= GIVEN_UP;
+	}
+
 	/** Someone grown without a pet of their own (and free to take one in). */
 	private static @Nullable Villager keeper(List<Villager> grown, List<TamableAnimal> pets, RandomSource random) {
 		List<Villager> without = grown.stream().filter(v -> Routines.free(v, Routines.WORK_TO)
@@ -205,6 +224,7 @@ final class Pets {
 		if (!pet.isTame()) WildCountry.change(level, pet, 1);
 		pet.setTame(true, true);
 		pet.setOwner(keeper);
+		pet.removeAttached(ALONE);
 		pet.setOrderedToSit(false);
 		pet.setInSittingPose(false);
 		pet.setAttached(VILLAGE_PET, f.id());
@@ -258,8 +278,15 @@ final class Pets {
 		return true;
 	}
 
-	/** A village pet dies: its villager mourns it. */
+	/** A village pet dies: its villager mourns it. A villager dies: their pets are free for another to take in. */
 	private static void died(LivingEntity dead, DamageSource source) {
+		if (dead instanceof Villager owner && dead.level() instanceof ServerLevel level) {
+			for (TamableAnimal pet : level.getEntitiesOfClass(TamableAnimal.class, owner.getBoundingBox().inflate(WATCHED),
+				p -> villagePet(p) && p.isOwnedBy(owner))) {
+				pet.setOwnerReference(null);
+			}
+			return;
+		}
 		if (!(dead instanceof TamableAnimal pet) || !villagePet(pet) || !(dead.level() instanceof ServerLevel level)) {
 			return;
 		}
