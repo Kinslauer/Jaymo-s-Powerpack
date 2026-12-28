@@ -20793,3 +20793,33 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - `fight/FrontKick` (new), `Fists`, `KinStrings`, `Swing`, `Guard`, `BladeSweep`, `Hold`, `BodyRig`, `GrabPick`; client `GrabKeyClient`, `GuardKeyClient`, `SwingAnim`, `SwingPose`; `FistTests`, `HandsTests`, `KinStringsTests`,
   `GrabPickTests`.
 - Built; not played.
+
+## 0.39.91 (2026-12-28): Worlds burst, gravity turns over, and somebody's behind it (#4350)
+
+- **The impact.** When a falling world lands, everything goes white, a pale ring goes out, both worlds come apart in blocks, and the ground shakes for ten seconds. A few seconds after the light a wall of air throws whoever is in the open. One that's broken on its way comes apart the same way over your head (`Impact`, client `WorldsBurst`).
+- **The lands' joining.** Seen from space: up to three worlds come together, burst, hang there, fall in on one point, and come out of it as the one joined land. The way back shows it too. The Nether isn't one of them (`PangaeaSwitch`).
+- **The line.** Once a falling world is near enough to lift people, there's a height where its pull wins. Get over it and you fall up, onto that world's city, to beat it back from there. The line comes down as it nears (`Crossing`, `Footing`, `Lifts.across`).
+- **Who does it.** The Gatekeeper lines the worlds up (`Orchestrator`; he's in Kingdoms). Oskar can tell you where his gate is on the joined land. Beaten in earnest he can undo it, with nobody dying for it, once every player who's on agrees.
+- **World Breaking and World Making.** Whoever kills him has both, on the ] wheel's Heritage slice (`WorldPower`).
+
+Built; not played.
+
+## 0.39.92 (2026-12-28): Spear heads sit on their shafts (#4350)
+
+- The **Pillared Leaf Spear** and the **Primitive Spear** in the hand had a gap between head and shaft. The shaft now runs up into the head. Neither is any longer or shorter.
+
+Built; not seen in game.
+
+## 0.39.93 (2026-12-28): Oskar knows whose power it was (#4350)
+
+- Asked who's behind the joined land, Oskar says the Gatekeeper took what he has from the patrons.
+- Built; not played.
+
+## 0.39.94 (2026-12-28): The Patron Portion (#4350)
+
+- **It comes out of him.** Killing the Gatekeeper no longer just hands you what he took. A small world made of pieces of worlds rises out of him, wrapped in light, and drifts to whoever killed him (`PatronPortion`, client `PatronPortionClient`).
+- **It's yours alone.** Only whoever killed him can take it, nothing harms it, and it never goes out. If you're away it waits where it is.
+- **Taking it.** It fills your screen as a totem does, and World Breaking and World Making are yours.
+- `/give @s jaymospowers:patron_portion` gives one to hold; use it to take what's in it.
+
+Built, and its test passes; not seen in play. The name may still change (`lang/parts/patron_portion.json`).
