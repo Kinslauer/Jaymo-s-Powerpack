@@ -106,11 +106,10 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci_gradle.sh" build --no-daemon --stacktrace
 
   # (Nanotech Body pick Z4) The nanite body's game tests (src/gametest): a bare server with Powers and only the mods it
-  # needs, every test run, red if one fails. After the builds: no use testing what doesn't build. Kitchen is built from
-  # kitchen/ first, as the pack ships it.
+  # needs, every test run, red if one fails. Doesn't wait for the builds: it compiles all it needs itself, and waiting
+  # added about three minutes to every pull request. Kitchen is built from kitchen/ first, as the pack ships it.
   gametests:
     name: Nanite game tests
-    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -145,9 +144,9 @@ jobs:
 
   # Kingdoms' own game tests (kingdoms/src/gametest, carrying logs first): a bare server with Kingdoms, Powers and Kitchen
   # built from this checkout and only the mods they need, every test run, red if one fails. Only when Kingdoms changed.
+  # Doesn't wait for the builds either.
   kingdoms-gametests:
     name: Kingdoms game tests
-    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
