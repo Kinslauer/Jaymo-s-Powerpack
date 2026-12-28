@@ -1,0 +1,9 @@
+{
+  "item.jaymospowers.azure_hope": "Azure Hope",
+  "tooltip.jaymospowers.watch_ring.azure_hope": "Your hurts close slowly while you wear it. Its powers are on your skill bar, and strongest for someone with no power of their own.",
+  "tooltip.jaymospowers.watch_ring.charge": "Charge: %s%%",
+  "tooltip.jaymospowers.watch_ring.spare": "Only a likeness. There is one of these, and this isn't it.",
+  "message.jaymospowers.watch_ring.low": "%s has too little left. Sit a while, or sleep.",
+  "message.jaymospowers.watch_ring.left": "%s: %s%%",
+  "message.jaymospowers.watch_ring.no_need": "Nobody near you needs it."
+}

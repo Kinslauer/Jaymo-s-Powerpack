@@ -281,6 +281,7 @@ def ring(item, band, gem):
 ring('swiftfoot_ring', 'e6b83a', '6ae0e8')
 ring('delvers_ring', 'c8783a', 'a050e0')
 ring('gluttons_ring', 'e6b83a', 'e88aa0')
+ring('azure_hope', '575d6e', '3ba4ff')
 
 # ---- feet ------------------------------------------------------------------------------------------------------------
 

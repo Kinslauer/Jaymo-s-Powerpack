@@ -2463,6 +2463,69 @@
    }
   ]
  },
+ "jaymospowers:azure_hope": {
+  "texture": "jaymospowers:textures/entity/worn/azure_hope.png",
+  "width": 64,
+  "height": 16,
+  "hide_cape": false,
+  "parts": [
+   {
+    "bone": "right_arm",
+    "pivot": [
+     -1,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "boxes": [
+     {
+      "uv": [
+       0,
+       0
+      ],
+      "frm": [
+       -2,
+       9.0,
+       -2
+      ],
+      "size": [
+       4,
+       0.7,
+       4
+      ],
+      "inflate": 0.12,
+      "fit": true
+     },
+     {
+      "uv": [
+       16,
+       0
+      ],
+      "frm": [
+       -0.5,
+       8.7,
+       -2.5
+      ],
+      "size": [
+       1,
+       1,
+       0.6
+      ],
+      "inflate": 0.0,
+      "fit": false
+     }
+    ],
+    "swing": null,
+    "sides": "slot",
+    "armour": "chest",
+    "children": []
+   }
+  ]
+ },
  "jaymospowers:gluttons_ring": {
   "texture": "jaymospowers:textures/entity/worn/gluttons_ring.png",
   "width": 64,

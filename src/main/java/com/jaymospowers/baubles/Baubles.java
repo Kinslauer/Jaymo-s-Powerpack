@@ -185,6 +185,8 @@ public final class Baubles {
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
 		Wondrous.init();
+		// the Farwatch's star-iron rings (before the dead drop their baubles, below: a death costs a ring charge)
+		com.jaymospowers.rings.WatchRings.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> ITEMS.forEach(output::accept));
 		BaublesNet.init();
 		BaublesTrinkets.init();

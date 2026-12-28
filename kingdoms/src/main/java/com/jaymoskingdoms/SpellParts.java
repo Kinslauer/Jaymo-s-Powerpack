@@ -215,6 +215,11 @@ public final class SpellParts {
 		if (BruteSkills.ours(spell) || ForceSkills.ours(spell) || GraveSkills.ours(spell) || ArcherSkills.ours(spell) || RangedArts.ours(spell)) {
 			return HeldFast.locked(caster) || Nets.netted(caster) || Captives.bound(caster) || Downed.isDowned(caster);
 		}
+		// a Farwatch ring's powers (Powers' rings.HopeRing) come of the ring: no words, no hand, bound or not
+		String move = com.jaymoskingdoms.forms.FormSkills.moveOf(spell);
+		if (move != null && move.startsWith("ring_")) {
+			return Downed.isDowned(caster);
+		}
 		return !canSpeak(caster) || !handFree(caster, null);
 	}
 }
