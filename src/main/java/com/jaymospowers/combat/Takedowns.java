@@ -82,15 +82,15 @@ public final class Takedowns {
 		java.util.List<String> implants = com.jaymospowers.implant.ImplantMoves.moves(player);
 		// (and the held Soulslike weapon's ability and form switch: soulslike.SoulsBar)
 		java.util.List<String> souls = com.jaymospowers.soulslike.SoulsBar.moves(player);
-		// (and a worn Farwatch ring's powers, with anything in hand: rings.HopeRing)
-		java.util.List<String> ring = com.jaymospowers.rings.HopeRing.moves(player);
-		if (implants.isEmpty() && souls.isEmpty() && ring.isEmpty()) {
+		// (and a worn sigil wreath's powers and suit, with anything in hand: wreaths.SigilWreaths)
+		java.util.List<String> wreath = com.jaymospowers.wreaths.SigilWreaths.moves(player);
+		if (implants.isEmpty() && souls.isEmpty() && wreath.isEmpty()) {
 			return base;
 		}
 		java.util.List<String> out = new java.util.ArrayList<>(base);
 		out.addAll(implants);
 		out.addAll(souls);
-		out.addAll(ring);
+		out.addAll(wreath);
 		return out;
 	}
 
@@ -119,8 +119,8 @@ public final class Takedowns {
 		if (com.jaymospowers.soulslike.SoulsBar.owns(move)) {
 			return com.jaymospowers.soulslike.SoulsBar.cast(player, move);
 		}
-		if (com.jaymospowers.rings.HopeRing.owns(move)) {
-			return com.jaymospowers.rings.HopeRing.cast(player, move);
+		if (com.jaymospowers.wreaths.SigilWreaths.owns(move)) {
+			return com.jaymospowers.wreaths.SigilWreaths.cast(player, move);
 		}
 		LivingEntity target = com.jaymospowers.core.LockOn.target(player);
 		if (target == null) {

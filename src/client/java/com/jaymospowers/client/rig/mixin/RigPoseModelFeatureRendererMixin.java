@@ -14,5 +14,7 @@ abstract class RigPoseModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymospowers$rigPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		RigPose.applyModel(submit.model(), submit.state());
+		// and somebody's whose sigil wreath is turning into its suit
+		com.jaymospowers.client.wreaths.WreathPose.applyModel(submit.model(), submit.state());
 	}
 }

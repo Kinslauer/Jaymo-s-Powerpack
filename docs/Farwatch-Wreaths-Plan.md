@@ -1,8 +1,25 @@
-# The Farwatch rings: nine star-iron rings, one for each element
+# The Farwatch wreaths: nine sigil wreaths, one for each element
 
-Status: **approved by Andy 2026-12-28** (the lore, and every suggestion in section 8). Step 1 is built (branch `claude/farwatch-ring-hope`);
-the rest isn't. Picks: `docs/vault/Live/Picklists/Farwatch-rings pick-list.md`
-(2026-12-28, 71 of 73 rows, all 17 questions). Written against `origin/master` at 94ad6dfe76.
+Status: **approved by Andy 2026-12-28** (the lore, and every suggestion in section 8), then changed by him the same day from rings to
+**sigil wreaths** (section 0). Step 1 is built with its suit (branch `claude/azure-hope-wreath`); the rest isn't.
+Picks: `docs/vault/Live/Picklists/Farwatch-rings pick-list.md` (2026-12-28, 71 of 73 rows, all 17 questions). Written against `origin/master` at 94ad6dfe76.
+
+## 0. From rings to wreaths (Andy, 2026-12-28)
+
+> "I'd like to change the idea from rings to sigil wreaths, each in their own color, a small contained sigil, that when equipped as a bauble
+> materializes over the chest, and then materializes the energy suit at will."
+> "go with your suggestions and build the azure hope wreath but build all the suits without headgear, it should all just be the suit."
+
+**Wherever the rest of this plan says "ring", read "wreath".** What that settled:
+
+- **Slot**: the amulet slot, so one wreath at a time, and a wreath instead of an amulet. That drops `sys-two` (two at once).
+- **Worn**: the wreath's powers work whenever it's worn. It hangs over the chest and turns, and the amulet's eye button hides it.
+- **The suit**: called and sent back from the skill bar. It protects (8 armour and 4 toughness, 60% beside a power) and drains the charge,
+  about eight minutes from full. It goes back when the charge runs out. **No headgear on any of them.**
+- All nine suits and wreaths are drawn and animated already (`client/wreaths/WreathSuitMesh`): earth's slabs from the ground, water pouring out,
+  fire burning outward, five strikes of lightning, blood's veins then plates then thorns, a wind, crystal, ash, a climbing line of light.
+- So step 6's harness is done and needs no model from Gemini. Left of step 6 is the Shoulder Beam. In section 6 the ring icons and the
+  harness are no longer needed; the beacon still is.
 
 ## 1. What Andy wants
 

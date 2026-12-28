@@ -8,7 +8,6 @@
       "id": "#spell_engine:spell_ring",
       "required": false
     },
-    "jaymospowers:gluttons_ring",
-    "jaymospowers:azure_hope"
+    "jaymospowers:gluttons_ring"
   ]
 }

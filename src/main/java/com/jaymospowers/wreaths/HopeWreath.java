@@ -1,4 +1,4 @@
-package com.jaymospowers.rings;
+package com.jaymospowers.wreaths;
 
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Roads;
@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Azure Hope, the water ring: it mends, washes and wards. Worn, it slowly closes its wearer's hurts ({@link #passive}). Its four powers
+ * Azure Hope, the water wreath: it mends, washes and wards. Worn, it slowly closes its wearer's hurts ({@link #passive}). Its four powers
  * are on the skill bar ({@code combat/Takedowns}), whatever is in hand:
  * <ul>
  * <li><b>Mend</b>: heals everyone on your side near you.</li>
@@ -45,14 +45,14 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Ward</b>: for a moment, foes' shots coming at you go back the way they came. A friend's never do.</li>
  * <li><b>Cleanse</b>: puts out friends who burn, and washes off poison, wither, weakness, slowness and blindness.</li>
  * </ul>
- * One that would do nothing costs nothing. Beside a power of the wearer's own, each does {@link WatchRings#WITH_POWER} as much: a weaker
+ * One that would do nothing costs nothing. Beside a power of the wearer's own, each does {@link SigilWreaths#WITH_POWER} as much: a weaker
  * Mend, a shorter Sanctuary and Ward, a smaller Cleanse.
  */
-public final class HopeRing {
-	public static final String MEND = "ring_hope_mend", SANCTUARY = "ring_hope_sanctuary", WARD = "ring_hope_ward", CLEANSE = "ring_hope_cleanse";
+public final class HopeWreath {
+	public static final String MEND = "wreath_hope_mend", SANCTUARY = "wreath_hope_sanctuary", WARD = "wreath_hope_ward", CLEANSE = "wreath_hope_cleanse";
 	static final List<String> MOVES = List.of(MEND, SANCTUARY, WARD, CLEANSE);
 
-	// ---- tuning (each wait is the bar's: data/jaymoskingdoms/spell/move_ring_hope_*.json) ----
+	// ---- tuning (each wait is the bar's: data/jaymoskingdoms/spell/move_wreath_hope_*.json) ----
 	static final int MEND_COST = 26, SANCTUARY_COST = 42, WARD_COST = 32, CLEANSE_COST = 28;
 	static final float MEND_HEAL = 6.0F;
 	static final double MEND_RADIUS = 10.0, SANCTUARY_RADIUS = 8.0, WARD_RADIUS = 10.0, CLEANSE_RADIUS = 10.0;
@@ -73,14 +73,14 @@ public final class HopeRing {
 
 	private static final List<Working> WORKINGS = new ArrayList<>();
 
-	private HopeRing() {
+	private HopeWreath() {
 	}
 
 	// ---- the bar ------------------------------------------------------------------------------------------------------
 
-	/** The powers {@code player}'s ring puts on the skill bar (either side). */
+	/** The powers {@code player}'s wreath puts on the skill bar (either side). */
 	public static List<String> moves(Player player) {
-		return WatchRings.worn(player, WatchRing.HOPE).isEmpty() ? List.of() : MOVES;
+		return SigilWreaths.worn(player, SigilWreath.HOPE).isEmpty() ? List.of() : MOVES;
 	}
 
 	public static boolean owns(String move) {
@@ -89,8 +89,8 @@ public final class HopeRing {
 
 	/** {@code move} cast from the bar; whether it went (if not, it costs nothing and the bar's wait doesn't start). */
 	public static boolean cast(ServerPlayer player, String move) {
-		ItemStack ring = WatchRings.worn(player, WatchRing.HOPE);
-		if (ring.isEmpty() || !player.isAlive() || Downed.isDowned(player)) {
+		ItemStack wreath = SigilWreaths.worn(player, SigilWreath.HOPE);
+		if (wreath.isEmpty() || !player.isAlive() || Downed.isDowned(player)) {
 			return false;
 		}
 		int cost = switch (move) {
@@ -99,12 +99,12 @@ public final class HopeRing {
 			case WARD -> WARD_COST;
 			default -> CLEANSE_COST;
 		};
-		if (!player.isCreative() && WatchRings.charge(ring) < cost) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.watch_ring.low", ring.getHoverName()).withStyle(ChatFormatting.GRAY));
+		if (!player.isCreative() && SigilWreaths.charge(wreath) < cost) {
+			SigilWreaths.tooLow(player, wreath);
 			return false;
 		}
 		ServerLevel level = player.level();
-		float strength = WatchRings.strength(player);
+		float strength = SigilWreaths.strength(player);
 		boolean went = switch (move) {
 			case MEND -> mend(level, player, strength);
 			case SANCTUARY -> sanctuary(level, player, strength);
@@ -113,13 +113,13 @@ public final class HopeRing {
 			default -> false;
 		};
 		if (!went) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.watch_ring.no_need").withStyle(ChatFormatting.GRAY));
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.no_need").withStyle(ChatFormatting.GRAY));
 			return false;
 		}
 		if (!player.isCreative()) {
-			WatchRings.addCharge(ring, -cost);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.watch_ring.left", ring.getHoverName(), WatchRingItem.percent(ring))
-				.withColor(WatchRing.HOPE.color));
+			SigilWreaths.addCharge(wreath, -cost);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.left", wreath.getHoverName(), SigilWreathItem.percent(wreath))
+				.withColor(SigilWreath.HOPE.color));
 		}
 		return true;
 	}
@@ -153,13 +153,13 @@ public final class HopeRing {
 		if (tick % PASSIVE_EVERY != 0 || player.getHealth() >= player.getMaxHealth() || Downed.isDowned(player)) {
 			return;
 		}
-		ItemStack ring = WatchRings.worn(player, WatchRing.HOPE);
-		if (ring.isEmpty() || WatchRings.charge(ring) < PASSIVE_COST) {
+		ItemStack wreath = SigilWreaths.worn(player, SigilWreath.HOPE);
+		if (wreath.isEmpty() || SigilWreaths.charge(wreath) < PASSIVE_COST) {
 			return;
 		}
-		player.heal(PASSIVE_HEAL * WatchRings.strength(player));
+		player.heal(PASSIVE_HEAL * SigilWreaths.strength(player));
 		if (!player.isCreative()) {
-			WatchRings.addCharge(ring, -PASSIVE_COST);
+			SigilWreaths.addCharge(wreath, -PASSIVE_COST);
 		}
 		motes(player.level(), player, 2);
 	}
@@ -174,7 +174,7 @@ public final class HopeRing {
 			body.heal(MEND_HEAL * strength);
 			motes(level, body, 10);
 		}
-		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), (float) MEND_RADIUS, WatchRing.HOPE.color);
+		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), (float) MEND_RADIUS, SigilWreath.HOPE.color);
 		sound(level, player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.2F);
 		sound(level, player, SoundEvents.PLAYER_SPLASH, 0.4F, 1.5F);
 		return true;
@@ -184,8 +184,8 @@ public final class HopeRing {
 		int ticks = Math.round(SANCTUARY_TICKS * strength);
 		Vec3 at = player.position();
 		WORKINGS.add(new Working(player.getUUID(), level, at, level.getGameTime() + ticks, strength >= 1.0F));
-		MagicFx.sigil(level, at.add(0.0, 0.05, 0.0), (float) SANCTUARY_RADIUS, WatchRing.HOPE.color, ticks);
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float) SANCTUARY_RADIUS, WatchRing.HOPE.color);
+		MagicFx.sigil(level, at.add(0.0, 0.05, 0.0), (float) SANCTUARY_RADIUS, SigilWreath.HOPE.color, ticks);
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float) SANCTUARY_RADIUS, SigilWreath.HOPE.color);
 		sound(level, player, SoundEvents.CONDUIT_ACTIVATE, 1.0F, 1.2F);
 		return true;
 	}
@@ -193,7 +193,7 @@ public final class HopeRing {
 	private static boolean ward(ServerLevel level, ServerPlayer player, float strength) {
 		int ticks = Math.round(WARD_TICKS * strength);
 		WORKINGS.add(new Working(player.getUUID(), level, null, level.getGameTime() + ticks, false));
-		MagicFx.sigil(level, player.getEyePosition().add(player.getLookAngle().scale(1.5)), player.getLookAngle(), 1.4F, WatchRing.HOPE.color, ticks);
+		MagicFx.sigil(level, player.getEyePosition().add(player.getLookAngle().scale(1.5)), player.getLookAngle(), 1.4F, SigilWreath.HOPE.color, ticks);
 		sound(level, player, SoundEvents.BEACON_ACTIVATE, 0.7F, 1.8F);
 		return true;
 	}
@@ -213,7 +213,7 @@ public final class HopeRing {
 			}
 		}
 		if (any) {
-			MagicFx.pool(level, player.position().add(0.0, 0.05, 0.0), (float) radius, WatchRing.HOPE.color, 20);
+			MagicFx.pool(level, player.position().add(0.0, 0.05, 0.0), (float) radius, SigilWreath.HOPE.color, 20);
 			sound(level, player, SoundEvents.PLAYER_SPLASH, 0.8F, 1.1F);
 			sound(level, player, SoundEvents.FIRE_EXTINGUISH, 0.4F, 1.4F);
 		}
@@ -290,13 +290,13 @@ public final class HopeRing {
 				p.setDeltaMovement(way.scale(-TURNED));
 				p.needsSync = true;
 			}, by, EntityReference.of((Entity) by), false, 1.0);
-			MagicFx.blast(level, shot.position(), 0.5F, WatchRing.HOPE.color);
+			MagicFx.blast(level, shot.position(), 0.5F, SigilWreath.HOPE.color);
 			level.playSound(null, shot.getX(), shot.getY(), shot.getZ(), SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS, 0.8F, 1.3F);
 		}
 	}
 
 	private static void motes(ServerLevel level, LivingEntity body, int count) {
-		level.sendParticles(MagicFx.mote(WatchRing.HOPE.color, 0.8F), body.getX(), body.getY(0.6), body.getZ(), count, 0.3, 0.45, 0.3, 0.02);
+		level.sendParticles(MagicFx.mote(SigilWreath.HOPE.color, 0.8F), body.getX(), body.getY(0.6), body.getZ(), count, 0.3, 0.45, 0.3, 0.02);
 	}
 
 	private static void sound(ServerLevel level, ServerPlayer player, SoundEvent sound, float volume, float pitch) {

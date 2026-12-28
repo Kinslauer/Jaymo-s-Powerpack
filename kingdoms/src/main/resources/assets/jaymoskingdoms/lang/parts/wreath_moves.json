@@ -1,0 +1,12 @@
+{
+  "spell.jaymoskingdoms.move_wreath_hope_mend.name": "Mend",
+  "spell.jaymoskingdoms.move_wreath_hope_mend.description": "Azure Hope. Heals you and everyone on your side within 10 blocks.",
+  "spell.jaymoskingdoms.move_wreath_hope_sanctuary.name": "Sanctuary",
+  "spell.jaymoskingdoms.move_wreath_hope_sanctuary.description": "Azure Hope. A circle that stays where you lay it. Monsters are pushed out of it, though not the great ones, and your side is hurt less inside.",
+  "spell.jaymoskingdoms.move_wreath_hope_ward.name": "Ward",
+  "spell.jaymoskingdoms.move_wreath_hope_ward.description": "Azure Hope. For two seconds, foes' shots coming at you fly back at them.",
+  "spell.jaymoskingdoms.move_wreath_hope_cleanse.name": "Cleanse",
+  "spell.jaymoskingdoms.move_wreath_hope_cleanse.description": "Azure Hope. Puts out you and your side within 10 blocks, and washes off poison, wither, weakness, slowness and blindness.",
+  "spell.jaymoskingdoms.move_wreath_suit.name": "Wreath Suit",
+  "spell.jaymoskingdoms.move_wreath_suit.description": "Calls the suit out of the wreath you wear, or sends it back. It protects you while it's up, and slowly drains the wreath."
+}
