@@ -125,6 +125,7 @@
 		"ExplosionReturnMixin",
 		"DownedMobMixin",
 		"PredatorEatMixin",
+		"WreathTargetMixin",
 		"DownedHealMixin",
 		"DownedLimboMixin",
 		"GhostUnseenMixin",

@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ItemBonds {
 	private static boolean looked;
-	private static @Nullable MethodHandle needs, works, rest, carried, release, unknown, reveal, use, bonded, count, resync;
+	private static @Nullable MethodHandle needs, works, rest, carried, release, unknown, reveal, use, bonded, count, resync, clinging;
 
 	private ItemBonds() {
 	}
@@ -45,6 +45,7 @@ public final class ItemBonds {
 			needs = l.findStatic(bonds, "needs", MethodType.methodType(boolean.class, ItemStack.class));
 			works = l.findStatic(bonds, "works", MethodType.methodType(boolean.class, Player.class, ItemStack.class));
 			bonded = l.findStatic(bonds, "bonded", MethodType.methodType(boolean.class, Player.class, ItemStack.class));
+			clinging = l.findStatic(bonds, "clinging", MethodType.methodType(boolean.class, Player.class, ItemStack.class));
 			rest = l.findStatic(bonds, "rest", MethodType.methodType(int.class, ServerPlayer.class));
 			carried = l.findStatic(bonds, "carried", MethodType.methodType(List.class, ServerPlayer.class));
 			release = l.findStatic(bonds, "release", MethodType.methodType(void.class, ServerPlayer.class, ItemStack.class));
@@ -84,6 +85,11 @@ public final class ItemBonds {
 	/** Whether {@code player} is bonded to {@code stack}. */
 	public static boolean bonded(Player player, ItemStack stack) {
 		return flag(bonded, false, player, stack);
+	}
+
+	/** Whether a clinging {@code stack} holds on to {@code player} just now (Powers knows what makes one let go); yes without Powers. */
+	static boolean clinging(Player player, ItemStack stack) {
+		return flag(clinging, true, player, stack);
 	}
 
 	/** Whether {@code stack}'s powers are still hidden. */

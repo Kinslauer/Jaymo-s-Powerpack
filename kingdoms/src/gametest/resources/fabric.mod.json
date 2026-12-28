@@ -10,6 +10,7 @@
 		],
 		"fabric-gametest": [
 			"com.jaymoskingdoms.PeopleFightTests",
+			"com.jaymoskingdoms.WreathTests",
 			"com.jaymoskingdoms.PackWaterTests",
 			"com.jaymoskingdoms.IslesTests",
 			"com.jaymoskingdoms.SmithTakesApartTests",

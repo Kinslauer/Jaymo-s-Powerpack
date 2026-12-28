@@ -304,10 +304,11 @@ public final class Bonds {
 
 	/**
 	 * Whether {@code stack} won't come off {@code player}: it {@link #clinging clings}, and they aren't in creative, where
-	 * nothing clings (Andy's pick, 2026-12-18: curses still work there to be tried, but it always comes off).
+	 * nothing clings (Andy's pick, 2026-12-18: curses still work there to be tried, but it always comes off). Crimson Wrath lets go
+	 * with Azure Hope near.
 	 */
 	public static boolean clinging(Player player, ItemStack stack) {
-		return !player.isCreative() && clinging(stack);
+		return !player.isCreative() && clinging(stack) && !com.jaymospowers.wreaths.SigilWreaths.loosened(player, stack);
 	}
 
 	/** Lets go of the bond {@code id}. A clinging curse refuses. Returns whether it was let go. */

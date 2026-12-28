@@ -3,6 +3,7 @@ package com.jaymospowers.wreaths;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.Bonds;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.HeavyBlood;
 import com.jaymospowers.core.Meditate;
 import com.jaymospowers.core.Powers;
@@ -55,7 +56,9 @@ import org.jspecify.annotations.Nullable;
  * count is). While it's out, no star holds another. Destroyed, it goes back up, and a later star may hold it again. A wreath that isn't the
  * one the world remembers is only a copy ({@link #SPARE}) and does nothing.</li>
  * <li><b>Worn and bonded</b>, in the amulet slot, so one at a time. It works beside a power, but a wearer who has none gets all of it, and one who has gets
- * {@link #WITH_POWER} of it. The Solmeri's blood turns every wreath away but the white one.</li>
+ * {@link #WITH_POWER} of it. The Solmeri's blood turns every wreath away but the white one, and the white one asks more of anybody else
+ * ({@link WreathRanks#worthy}). What each does is its {@link WreathKit}.</li>
+ * <li><b>The longer it's worn</b> the stronger it is, and others' wreaths near bear on it ({@link WreathRanks}).</li>
  * <li><b>Charge</b>, on the wreath itself: spent by its powers, back slowly while its wearer sits, meditates or lies down out of a fight, full
  * after a good night, and {@link #DEATH_LOSS} of it gone when its wearer dies.</li>
  * </ul>
@@ -76,24 +79,44 @@ public final class SigilWreaths {
 	static final float DEATH_LOSS = 0.25F;
 	/** Chance a broken star holds a wreath, when one of ours is nowhere in the world. */
 	public static final float STAR_CHANCE = 0.25F;
+	/** How often the time a wreath has been worn is counted (ticks), and how often a friend's Azure Hope feeds Resolve, and by how much. */
+	static final int COUNT_EVERY = 200, FEED_EVERY = 100, FEED_GAIN = 4;
+	/** What a breath under water takes: one is needed about every seven seconds. */
+	static final int BREATH_COST = 2;
 
 	/** Custom data on a wreath: its own id, its charge (full when it has none written), and the mark of a copy. */
 	static final String ID = "jaymos_wreath", CHARGE = "jaymos_wreath_charge", SPARE = "jaymos_wreath_spare";
+	/** Custom data on Crimson Wrath: the bond it has clung for already, so one a priest has freed stays free till it's bonded afresh. */
+	private static final String CLUNG = "jaymos_wreath_clung";
 
 	/** On the overworld: the wreaths out in the world, each with the id of the one that counts (saved). */
 	public static final AttachmentType<Map<String, UUID>> OUT = AttachmentRegistry.create(JaymosPowers.id("sigil_wreaths"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, UUIDUtil.CODEC)));
 
 	private static final Map<SigilWreath, SigilWreathItem> ITEMS = new EnumMap<>(SigilWreath.class);
+	private static final Map<SigilWreath, WreathKit> KITS = new EnumMap<>(Map.of(SigilWreath.RESOLVE, new ResolveWreath(), SigilWreath.HOPE, new HopeWreath(),
+		SigilWreath.WRATH, new WrathWreath(), SigilWreath.DREAD, new DreadWreath(), SigilWreath.AVARICE, new AvariceWreath(),
+		SigilWreath.MERCY, new MercyWreath(), SigilWreath.DEVOTION, new DevotionWreath(), SigilWreath.ECLIPSE, new EclipseWreath(),
+		SigilWreath.DAWN, new DawnWreath()));
 
 	private SigilWreaths() {
 	}
 
 	/** Called before {@link Baubles} drops a dead player's baubles, so the charge a death costs is off the wreath first. */
 	public static void init() {
-		register(SigilWreath.HOPE);
+		for (SigilWreath wreath : SigilWreath.values()) {
+			register(wreath);
+		}
+		WreathShapes.init();
+		WreathHolds.init();
+		WreathAllies.init();
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
+			ResolveWreath.tick();
+			WrathWreath.tick();
+			WreathHolds.tick();
+			WreathAllies.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 			}
@@ -103,10 +126,18 @@ public final class SigilWreaths {
 				}
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HopeWreath.clear());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			HopeWreath.clear();
+			ResolveWreath.clear();
+			WrathWreath.clear();
+			AvariceWreath.clear();
+			WreathHolds.clear();
+			WreathAllies.clear();
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
 				died(player);
+				AvariceWreath.died(player);
 			}
 		});
 		// (one picked up leaves an emptied stack behind: not destroyed)
@@ -123,7 +154,7 @@ public final class SigilWreaths {
 			new SigilWreathItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC).fireResistant(), wreath))));
 	}
 
-	/** The item {@code wreath} is, or null while it isn't made yet. */
+	/** The item {@code wreath} is (null only before {@link #init}). */
 	public static @Nullable SigilWreathItem item(SigilWreath wreath) {
 		return ITEMS.get(wreath);
 	}
@@ -151,7 +182,7 @@ public final class SigilWreaths {
 		server.overworld().setAttached(OUT, Map.copyOf(out));
 	}
 
-	/** The one {@code wreath}, new and out in the world from now on; empty if it is out already or isn't made yet. */
+	/** The one {@code wreath}, new and out in the world from now on; empty if it is out already. */
 	public static ItemStack bring(MinecraftServer server, SigilWreath wreath) {
 		SigilWreathItem item = item(wreath);
 		if (item == null || !available(server, wreath)) {
@@ -194,7 +225,7 @@ public final class SigilWreaths {
 		});
 	}
 
-	private static @Nullable UUID idOf(ItemStack stack) {
+	static @Nullable UUID idOf(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		String id = data == null ? "" : data.copyTag().getStringOr(ID, "");
 		try {
@@ -221,11 +252,21 @@ public final class SigilWreaths {
 		}
 		List<SigilWreath> free = new ArrayList<>();
 		for (SigilWreath wreath : ITEMS.keySet()) {
-			if (available(level.getServer(), wreath)) {
+			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer()))) {
 				free.add(wreath);
 			}
 		}
 		return !free.isEmpty() && fall(level, pos, free.get(random.nextInt(free.size())));
+	}
+
+	/** Whether anybody is here for Starlight Dawn: it never falls where nobody could wear it. */
+	private static boolean awaited(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (WreathRanks.worthy(player)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Leaves the one {@code wreath} at {@code pos}; false if it's out in the world already. */
@@ -278,22 +319,63 @@ public final class SigilWreaths {
 		if (wreath == null) {
 			return List.of();
 		}
-		List<String> moves = new ArrayList<>(HopeWreath.moves(player));
+		List<String> moves = new ArrayList<>(KITS.get(wreath).moves());
 		moves.add(WreathSuit.MOVE);
 		return moves;
 	}
 
 	public static boolean owns(String move) {
-		return WreathSuit.MOVE.equals(move) || HopeWreath.owns(move);
+		if (WreathSuit.MOVE.equals(move)) {
+			return true;
+		}
+		for (WreathKit kit : KITS.values()) {
+			if (kit.moves().contains(move)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
-	/** {@code move} cast from the bar; whether it went. */
+	/**
+	 * {@code move} cast from the bar; whether it went (if not, it costs nothing and the bar's wait doesn't start). Blood and death are the
+	 * forbidden arts, so Avarice's and Eclipse's are a crime where a realm's people see them.
+	 */
 	public static boolean cast(ServerPlayer player, String move) {
-		if (!WreathSuit.MOVE.equals(move)) {
-			return HopeWreath.cast(player, move);
-		}
 		SigilWreath wreath = working(player);
-		return wreath != null && player.isAlive() && !Downed.isDowned(player) && WreathSuit.toggle(player, wreath, worn(player, wreath));
+		if (wreath == null || !player.isAlive() || Downed.isDowned(player) || WreathHolds.is(player, WreathHolds.Kind.CRYSTAL)) {
+			return false;
+		}
+		ItemStack stack = worn(player, wreath);
+		if (WreathSuit.MOVE.equals(move)) {
+			return WreathSuit.toggle(player, wreath, stack);
+		}
+		WreathKit kit = KITS.get(wreath);
+		if (!kit.moves().contains(move)) {
+			return false;
+		}
+		int price = price(player, wreath, kit.cost(move));
+		if (!player.isCreative() && charge(stack) < price) {
+			tooLow(player, stack);
+			return false;
+		}
+		if (!kit.cast(new WreathKit.Cast(player, player.level(), strength(player)), move)) {
+			player.sendOverlayMessage(Component.translatable(kit.idle(move)).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		if (!player.isCreative()) {
+			addCharge(stack, -price);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.left", stack.getHoverName(), SigilWreathItem.percent(stack))
+				.withColor(wreath.color));
+		}
+		if (wreath == SigilWreath.AVARICE || wreath == SigilWreath.ECLIPSE) {
+			KingdomsCompat.call("ForbiddenArts", "wreath", new Class<?>[] {ServerPlayer.class, boolean.class}, null, player, wreath == SigilWreath.AVARICE);
+		}
+		return true;
+	}
+
+	/** What a power of {@code wreath}'s that costs {@code cost} takes from {@code player}. */
+	static int price(Player player, SigilWreath wreath, int cost) {
+		return Mth.ceil(cost * WreathRanks.cheaper(player, wreath) * (wreath == SigilWreath.RESOLVE ? ResolveWreath.THRIFT : 1.0F) - 0.001F);
 	}
 
 	/** Tells {@code player} the wreath hasn't the charge for that. */
@@ -301,14 +383,40 @@ public final class SigilWreaths {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.low", stack.getHoverName()).withStyle(ChatFormatting.GRAY));
 	}
 
-	/** Whether {@code player}'s blood turns {@code wreath} away. */
+	/** Whether {@code wreath} won't have {@code player}: the Solmeri's blood turns all but the white one away, and that one asks them to be {@link WreathRanks#worthy}. */
 	static boolean refused(Player player, SigilWreath wreath) {
-		return wreath != SigilWreath.DAWN && HeavyBlood.is(player);
+		return wreath == SigilWreath.DAWN ? !player.isCreative() && !WreathRanks.worthy(player) : HeavyBlood.is(player);
 	}
 
-	/** How much of a wreath's strength {@code player} gets: all of it without a power, {@link #WITH_POWER} beside one. */
-	public static float strength(Player player) {
+	/** How much of a wreath {@code player} gets: all of it without a power, {@link #WITH_POWER} beside one. */
+	public static float share(Player player) {
 		return Powers.of(player) == null ? 1.0F : WITH_POWER;
+	}
+
+	/** How strong the wreath that works for {@code player} is: their {@link #share}, their rank with it, and who's near ({@link WreathRanks}). */
+	public static float strength(Player player) {
+		SigilWreath wreath = working(player);
+		return wreath == null ? share(player) : share(player) * WreathRanks.stronger(player, wreath) * WreathRanks.company(player, wreath);
+	}
+
+	/** Whether {@code stack} is Crimson Wrath with Azure Hope near its wearer, which makes it let go (either side). */
+	public static boolean loosened(Player player, ItemStack stack) {
+		return stack.getItem() instanceof SigilWreathItem item && item.wreath == SigilWreath.WRATH && WreathRanks.near(player, SigilWreath.HOPE, false);
+	}
+
+	/**
+	 * Crimson Wrath won't come off once it has bonded: the clinging curse, put on it once for each bond. A priest lifts it as they do any,
+	 * or Azure Hope near makes it let go ({@link #loosened}). Without Kingdoms there are no priests, and it doesn't cling.
+	 */
+	private static void cling(ServerPlayer player, ItemStack stack) {
+		UUID bond = KingdomsCompat.loaded() && Bonds.bonded(player, stack) ? Bonds.idOf(stack) : null;
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		if (bond != null && data != null && !bond.toString().equals(data.copyTag().getStringOr(CLUNG, ""))) {
+			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+				tag.putString(CLUNG, bond.toString());
+				tag.putString(Bonds.CURSE, "clinging");
+			});
+		}
 	}
 
 	/** Every {@link #BEAT} ticks, for each player. */
@@ -321,13 +429,36 @@ public final class SigilWreaths {
 				if (!player.isCreative()) {
 					// (a creative player tries wreaths out: theirs aren't the world's)
 					settle(player.level().getServer(), item.wreath, stack);
+					if (item.wreath == SigilWreath.WRATH) {
+						cling(player, stack);
+					}
 				}
 				if (tick % REST_EVERY == 0 && resting(player) && !WreathSuit.on(player)) {
 					addCharge(stack, REST_GAIN);
 				}
 			}
 		}
-		HopeWreath.passive(player, tick);
+		passive(player, tick);
+	}
+
+	/** What the wreath that works for {@code player} does by itself, and the time they've worn it. */
+	static void passive(ServerPlayer player, int tick) {
+		SigilWreath wreath = working(player);
+		if (wreath == null || Downed.isDowned(player)) {
+			return;
+		}
+		ItemStack stack = worn(player, wreath);
+		KITS.get(wreath).passive(player, stack, tick);
+		if (charge(stack) >= BREATH_COST && WreathWork.breathe(player) && !player.isCreative()) {
+			addCharge(stack, -BREATH_COST);
+		}
+		if (tick % COUNT_EVERY == 0 && !player.isCreative()) {
+			WreathRanks.worn(player, wreath, COUNT_EVERY / 20);
+		}
+		if (wreath == SigilWreath.RESOLVE && tick % FEED_EVERY == 0 && charge(stack) < CAPACITY && WreathRanks.near(player, SigilWreath.HOPE, true)) {
+			addCharge(stack, FEED_GAIN);
+			WreathWork.motes(player.level(), player, SigilWreath.HOPE.color, 2);
+		}
 	}
 
 	/** Sitting, meditating or lying down, and out of a fight. */

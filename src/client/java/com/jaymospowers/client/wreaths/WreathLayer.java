@@ -79,6 +79,7 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(WreathLayer::tick);
+		WreathShapesClient.init();
 	}
 
 	private static void tick(Minecraft minecraft) {

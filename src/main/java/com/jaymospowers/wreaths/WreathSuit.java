@@ -133,14 +133,14 @@ public final class WreathSuit {
 			return;
 		}
 		if (since == UP_TICKS) {
-			protect(player, SigilWreaths.strength(player));
+			protect(player, SigilWreaths.share(player));
 			WreathFx.closed(player.level(), player, wreath);
 		}
 		if (since % DRAIN_EVERY != 0) {
 			return;
 		}
 		// (looked at again now and then, as a power gained or lost changes how much it gives)
-		protect(player, SigilWreaths.strength(player));
+		protect(player, SigilWreaths.share(player));
 		if (!player.isCreative()) {
 			SigilWreaths.addCharge(stack, -DRAIN);
 			if (SigilWreaths.charge(stack) == 0) {

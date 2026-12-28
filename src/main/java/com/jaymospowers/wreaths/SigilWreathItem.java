@@ -37,7 +37,11 @@ public final class SigilWreathItem extends BaubleItem {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (SigilWreaths.refused(player, this.wreath)) {
 			if (player instanceof ServerPlayer server) {
-				HeavyBlood.tell(server);
+				if (this.wreath == SigilWreath.DAWN) {
+					server.sendOverlayMessage(Component.translatable("message.jaymospowers.sigil_wreath.not_yet", player.getItemInHand(hand).getHoverName()).withColor(this.wreath.color));
+				} else {
+					HeavyBlood.tell(server);
+				}
 			}
 			return InteractionResult.FAIL;
 		}
@@ -68,9 +72,14 @@ public final class SigilWreathItem extends BaubleItem {
 		}
 		if (!Bonds.hiddenInTooltip(stack)) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath." + this.wreath.id).withStyle(ChatFormatting.BLUE));
+			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.breath").withStyle(ChatFormatting.BLUE));
 			builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.suit").withStyle(ChatFormatting.BLUE));
 		}
 		builder.accept(Component.translatable("tooltip.jaymospowers.sigil_wreath.charge", percent(stack)).withStyle(ChatFormatting.GRAY));
+		Player looking = Bonds.viewer.get();
+		if (looking != null && Bonds.bonded(looking, stack)) {
+			builder.accept(Component.translatable(WreathRanks.name(looking, this.wreath)).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	/** The charge in hundredths of a full wreath, never 0 while there is any. */
