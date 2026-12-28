@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -69,6 +70,7 @@ public final class DruidHandoff {
 	}
 
 	static void register() {
+		CrabLegion.register();
 		ServerTickEvents.END_SERVER_TICK.register(DruidHandoff::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TASKS.clear();
@@ -100,7 +102,7 @@ public final class DruidHandoff {
 			if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			Villager druid = findOrPickDruid(level, f);
+			Villager druid = findOrPickDruid(level, f, null);
 			if (druid == null || Downed.isDowned(druid) || Frights.afraid(druid.getUUID())) {
 				continue;
 			}
@@ -113,18 +115,18 @@ public final class DruidHandoff {
 		}
 	}
 
-	private static @Nullable Villager findOrPickDruid(ServerLevel level, Faction f) {
+	static @Nullable Villager findOrPickDruid(ServerLevel level, Faction f, @Nullable Mob captain) {
 		List<Villager> villagers = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED),
-			v -> v.isAlive() && !v.isBaby() && !Downed.isGuard(v) && !Rulers.is(v) && !Visitors.is(v) && !Envoys.is(v));
+			v -> v != captain && v.isAlive() && !v.isBaby() && !Downed.isGuard(v) && !Rulers.is(v) && !Visitors.is(v) && !Envoys.is(v));
 		for (Villager v : villagers) {
 			if (v.getVillagerData().profession().value() == Professions.HERBALIST || v.entityTags().contains(DRUID_TAG)) {
 				return v;
 			}
 		}
-		// Designate one herbalist/idle villager as the settlement's druid if the town has a mine or tree farm
+		// Designate one herbalist/idle villager as the settlement's druid for a mine, tree farm or shore watch
 		boolean hasMineOrTrees = Mines.of(level.getServer(), f.id()) != null
 			|| Works.of(level.getServer(), f.id()).built().stream().anyMatch(b -> b.entry().equals("tree_farm"));
-		if (!hasMineOrTrees) {
+		if (captain == null && !hasMineOrTrees) {
 			return null;
 		}
 		for (Villager v : villagers) {
