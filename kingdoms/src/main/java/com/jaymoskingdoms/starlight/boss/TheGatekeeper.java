@@ -561,8 +561,11 @@ public class TheGatekeeper extends StarlightBoss {
 		return hurt;
 	}
 
-	/** Between moves (or not fighting) he parries everything. */
+	/** Between moves (or not fighting) he parries everything; planted for his Power Absorber or spent after it he can't, though whoever he fought is down. */
 	protected boolean parries(DamageSource source) {
+		if (this.behaviorState() == ABSORB) {
+			return source.getEntity() == null;
+		}
 		return source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0;
 	}
 

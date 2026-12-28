@@ -305,6 +305,7 @@ public final class GatekeeperTests {
 		final ServerPlayer player = player(helper);
 		absorbs(g, player);
 		final float[] seen = {-1.0F, -1.0F, -1.0F};
+		final String[] how = {""};
 		helper.onEachTick(() -> {
 			final int into = into(g);
 			if (into == 20 && seen[0] < 0.0F) {
@@ -317,15 +318,18 @@ public final class GatekeeperTests {
 				seen[1] = player.getHealth() / player.getMaxHealth();
 				final float left = g.getHealth();
 				g.damageCooldownTime = 0;
-				g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 8.0F);
+				// (whoever fed him may be down now: a friend steps in)
+				final ServerPlayer friend = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 2.5));
+				final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(friend), 8.0F);
 				seen[2] = left - g.getHealth();
+				how[0] = hurt + ", after " + g.getTarget() + ", " + left + " left, them " + player.entityTags() + ", " + player.getHealth();
 			}
 		});
 		helper.succeedWhen(() -> {
 			check(helper, seen[1] >= 0.0F, "wait for it (%s ticks in, doing %s)", into(g), g.behaviorState());
 			check(helper, seen[0] == TheGatekeeper.ABSORB_MOST, "one huge blow should fill him, and no more than that: %s", seen[0]);
 			check(helper, seen[1] < 1.0F && seen[1] > 0.0F, "what he lets out should hurt whoever fed him, and not kill them: %s of them left", seen[1]);
-			check(helper, seen[2] > 0.0F, "and then, spent, he should be hurt by a blow");
+			check(helper, seen[2] > 0.0F, "and then, spent, he should be hurt by a blow (%s)", how[0]);
 			g.discard();
 		});
 	}
