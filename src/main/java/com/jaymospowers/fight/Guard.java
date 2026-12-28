@@ -260,13 +260,13 @@ public final class Guard {
 		return BladeSweep.striking || Way.of(entity, source) != null;
 	}
 
-	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
 	/** {@link #broken}, for one whose guard may never have been up. */
 	static void aside(LivingEntity owner, int ticks) {
 		LIVE.computeIfAbsent(owner, Guard::new);
 		broken(owner, ticks);
 	}
 
+	/** {@code owner}'s guard is beaten down and can't come back up for {@code ticks}. */
 	public static void broken(LivingEntity owner, int ticks) {
 		Guard guard = LIVE.get(owner);
 		if (guard != null) {
@@ -585,7 +585,6 @@ public final class Guard {
 		return guard != null && owner.tickCount <= guard.riposteUntil;
 	}
 
-	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there. */
 	/** {@code swing} rings on this guard, which gives: it did what it came for, and carries on. */
 	void ring(Swing swing, Vec3 at) {
 		Contact.edges(swing.owner, this.owner, at, false);
@@ -594,6 +593,7 @@ public final class Guard {
 		Coaching.landed(swing, this.owner, false);
 	}
 
+	/** A blow of the core's own met by this guard at {@code at}: the stroke ends there, unless the guard is one that gives. */
 	boolean take(Swing swing, Vec3 at) {
 		if (Drill.gives(this.owner)) {
 			if (swing.struck.add(this.owner)) {

@@ -26,7 +26,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public final class ShoreTown {
 	/** Its middle, and its ground's top block; and how far out its wall is. */
-	public static final int X = 112, Z = 20, Y = 68, REACH = 46;
+	public static final int X = 0, Z = 130, Y = 68, REACH = 46;
 
 	/** Somewhere somebody stands: who (keeper, smith, trader, reader, thrower or folk), and where. */
 	public record Spot(String who, BlockPos at) {

@@ -20688,3 +20688,32 @@ Data packs can add breeding rules and mods can register inheritance handlers thr
 - **The star map** has a second side for whoever has been through the tear.
 - Code: `farshore/town/`, `ShoreTown`, `ShoreCradle`, `pangaea/PangaeaLanding`, `farshore/life/` (`ShoreKind` has every beast's numbers), `farshore/ShoreWorld`, `ShoreLand`, `ShoreGenerator`, `TwainWeight`, `ShoreWeather`, `ShoreSky`, `FarShoreSky`, `tinkering/ShoreTraits`; made by `tools/gen_far_shore.py`, `gen_shore_beasts.py`, `gen_shore_town.py` and `gen_shore_cradle.py`.
 - Built; not played. The test server has only the Overworld, so the worlds' skies, landings, weather and Twain's turning over are unchecked there.
+
+## 0.39.82 (2026-12-28): the Far Shore, by the saved picks: three tongues, five camps, a nearer night (#4342)
+
+- **Three tongues**: the Orrish, the Veth and the Sarn each speak their own now, and can't understand one another. What they say to you is in their
+  tongue but for the words you know, so at first you get names and prices. Talk to them, or stand near while they talk, and more of it comes clear, the short
+  words first; you're told as you go from the odd word to all of it. The options you pick from are always plain.
+- **They learn too**: each of them picks up your words from talking to you. Now and then two of different peoples try to say something to each other and
+  the answer is all wrong; every try teaches both of them a little, and one day it's right.
+- **Merrin**, by the well in Lastlight, grew up with all three. She'll come round the town with you and say it all over, or teach you some once a day.
+- **Words to carry**: once you can follow somebody well enough they may ask you to tell something to one of the others. It pays a little, and it's the
+  fastest way for them to learn from each other.
+- **A camp on every world**: Slackwater on Fathom's weed, Overway on Twain with the other land hanging over it, Rodfield inside its lightning rods on
+  Cullet, Ribstead under Longbone's ribs, and the Lamp Room in the Works. Three people in each, one of them with things to sell. Beasts keep off them, and
+  lightning goes to the rods. When a camp's world is lost its people come in to Lastlight.
+- **Halfday** goes from noon to midnight in about 600 blocks instead of 2,000: from the town you see the glow on one side and stars on the other. Ground
+  already seen there keeps its old shape and won't meet the new, and the town stands in a new place.
+- **Fathom's weed holds air**: clusters of bladders hang under the mats and grow on the drowned peaks. Break one, chew a bladder, and you can breathe
+  under water for half a minute.
+- Operators: `/farshore camp <world>`.
+- `farshore/ShoreCamp`, `ShoreBladder`, `town/ShoreTongue`, `ShoreChatter`, `ShoreFolk`, `ShoreFolkTalk`, `ShoreLand`, `ShoreWorld`, `ShoreWeather`, `life/ShoreLife`, client `sky/FarShoreSky`;
+  `tools/gen_shore_camps.py`, `gen_shore_bladder.py`.
+- Built; not played. Not checked by any test: how the camps and the sky look, how the talk reads in the game's window, and Merrin following you.
+
+## 0.39.83 (2026-12-28): attack tells - the red star is back over big blows (#4341)
+
+- **Attack tells**: the combat rebuild had dropped the cue Kingdoms asks Powers for (`AttackTells.glint`), so trolls, brutes,
+  frost giants, the Wither and others had only their old dust. A heavy blow shows the red star over its drum again; a light
+  one is only heard, in the striker's own voice. The star stands where the blow began and doesn't follow a striker who moves.
+- Built; not played.

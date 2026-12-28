@@ -632,6 +632,8 @@ def town():
     lamps()
     # who else is about, and where they'd stand
     spot("keeper", C + 3, C + 4, yaw=0)
+    spot("between", C - 4, C + 2, yaw=0)
+    assert g.get(C - 4, F, C + 2) == "air" and g.get(C - 4, F + 1, C + 2) == "air"
     for x, z in ((C - 5, C - 3), (C + 5, C - 6), (C + 6, C + 2), (C - 3, C + 7), (30, 48), (62, 48), (48, 62), (34, 30), (70, 50), (44, 66), (C + 1, C - 7), (56, 62)):
         if g.get(x, F, z) in ("air", "short_grass", "fern", "orange_tulip"):
             spot("folk", x, z)

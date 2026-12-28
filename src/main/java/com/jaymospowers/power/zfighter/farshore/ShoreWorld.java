@@ -35,8 +35,11 @@ public enum ShoreWorld {
 	public static final int OTHER = 1 << 20;
 	/** Twain: how high the middle is, where weight turns over. */
 	public static final int MIDDLE = 124;
-	/** Halfday: how far from the middle of the strip (blocks, east) full noon is, and (west) full night. */
-	public static final double STRIP = 1000.0;
+	/**
+	 * Halfday: how far from the middle of the strip (blocks, east) full noon is, and (west) full night; and how far either way it's evening
+	 * (Andy's pick: "about 600 blocks", noon to midnight, "You can stand in the middle and see both", with room for the towns).
+	 */
+	public static final double STRIP = 300.0, EVENING = 100.0;
 
 	public final String key;
 	private final double radius, out, height, begins;
@@ -96,8 +99,9 @@ public enum ShoreWorld {
 
 	/** Halfday: how far into the day it is at {@code x}: 0 full night, a half at the middle of the strip, 1 full noon. */
 	public static double day(double x) {
-		double t = Math.clamp((x + STRIP) / (STRIP * 2.0), 0.0, 1.0);
-		return t * t * (3.0 - 2.0 * t);
+		// (level over the evening, then quickly one or the other)
+		double off = Math.abs(x), past = 1.0 - Math.clamp((off - EVENING) / (STRIP - EVENING), 0.0, 1.0);
+		return 0.5 + Math.signum(x) * (0.15 * Math.min(1.0, off / EVENING) + 0.35 * (1.0 - past * past));
 	}
 
 	/** How high the red sun stands over someone at {@code x} here (radians over the edge of the world; under it when it's less than 0). */

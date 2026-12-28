@@ -5590,3 +5590,9 @@ Andy's pick: big schools show as dark patches moving under the water.
 
 - With Jaymo's Powers installed, the first time you're thirsty, chilled or too warm, a small lesson says what to do, and ticks as you do it.
 - Not tested: nobody has played this yet.
+
+## 0.10.35 (2026-12-28): a big snowball to the head never kills (#4341)
+
+- **Snow**: a head counts double under Jaymo's Powers, which was reckoned after the snow's own limit, so a big ball to the
+  head could put down someone already hurt. It leaves the last half heart now, as it always should have (`SnowBlow`, `SnowSparesMixin`).
+- Built; not played.

@@ -72,6 +72,7 @@ public final class ShoreWorldTests {
 			last = band;
 		}
 		check(helper, ShoreLand.band(-1400, 0) == 0 && ShoreLand.band(0, 0) == 2 && ShoreLand.band(1400, 0) == 4, "night, evening, noon");
+		check(helper, ShoreLand.band(-230, 0) == 0 && ShoreLand.band(230, 0) == 4 && ShoreWorld.day(-300.0) == 0.0 && ShoreWorld.day(300.0) == 1.0, "and all of it in 600 blocks");
 		check(helper, ShoreWorld.HALFDAY.sunHeight(-1400.0) < 0.0 && ShoreWorld.HALFDAY.sunHeight(1400.0) > 0.6, "and the sun with it");
 		helper.succeed();
 	}

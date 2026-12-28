@@ -84,6 +84,9 @@ public final class ShipLife {
 	private static final int GIVE_UP = 600;
 	/** How long (ticks) before one who's stopped short sets off again, and before one who couldn't get there is sent anywhere. */
 	private static final int AGAIN_AFTER = 40, STUCK = 400;
+	/** One on his way who's got no further than this (blocks) in this many ticks is held up (hands jam on a ladder or a step), and gives it up. */
+	private static final double HELD_UP = 1.0;
+	private static final int HELD_UP_TICKS = 100;
 	/** One idle hand in this many, each time he's free, finds something to be at rather than stroll. */
 	private static final float AT_SOMETHING = 0.65F;
 	/** How much more or less sail (a share) and how far round (degrees) she's to come before hands haul, how many, how often (ticks). */
@@ -123,6 +126,9 @@ public final class ShipLife {
 		/** When they may set off for it (again). */
 		long setOff;
 		boolean there;
+		/** Where they'd got to on the way, and when. */
+		@Nullable Vec3 got;
+		long gotAt;
 
 		Job(int doing, Vec3 stand, @Nullable Vec3 spot, float face, int length, long now) {
 			this.doing = doing;
@@ -350,7 +356,13 @@ public final class ShipLife {
 		}
 		if (!job.there) {
 			if (stage.walking(hand)) {
-				if (now - job.begun >= GIVE_UP) {
+				Vec3 at = stage.at(hand);
+				if (job.got == null || job.got.distanceToSqr(at) > HELD_UP * HELD_UP) {
+					job.got = at;
+					job.gotAt = now;
+				}
+				// (one after another, so that the rest get by)
+				if (now - job.begun >= GIVE_UP || now - job.gotAt >= HELD_UP_TICKS + Math.floorMod(hand.getId(), 4) * 30) {
 					life.stuck.put(hand.getUUID(), now + STUCK);
 					return false;
 				}

@@ -61,7 +61,7 @@ Andy, 2026-12-27 21:29 ET, "build it all i'll merge when done".
 
 ## Who got out: Lastlight
 
-A town on Halfday, in the strip of evening ("one long camp that has slowly become a town"), 112 blocks east of the middle (`ShoreTown`, drawn by
+A town on Halfday, in the strip of evening ("one long camp that has slowly become a town"), 130 blocks along it from the middle (`ShoreTown`, drawn by
 `tools/gen_shore_town.py`). Three peoples who don't quite trust each other, one for each way a falling world can end:
 
 - **The Orrish**, of Orr, were struck. They never looked up. Round clay houses with turf on. They keep the well.
@@ -71,6 +71,21 @@ A town on Halfday, in the strip of evening ("one long camp that has slowly becom
 
 Everything's said by them if asked, the tear's closing included. Whoever saves a world out there is taken in: a house, half prices, mending.
 With Halfday lost, three of them turn up at the Farwatch's post.
+
+## The camps, and three tongues
+
+Andy saved the Far Shore worlds page on 2026-12-27 after the rest was merged. All the metals and beasts were as built; what differed:
+
+- "A small camp on every world", with "the halfday camp is the furthest along": `ShoreCamp`, drawn by `tools/gen_shore_camps.py`, three people in each.
+  Slackwater (Fathom), Overway (Twain), Rodfield (Cullet, inside its lightning rods), Ribstead (Longbone), the Lamp Room (the Works). When one's world is
+  lost its people come in to Lastlight.
+- Halfday "about 600 blocks" from noon to midnight: "I want the towns and visibility of the day night effect" (`ShoreWorld.STRIP`, `FarShoreSky.sides`).
+- On Fathom "bladders of it hold air, and you can chew one for half a minute" (`ShoreBladder`).
+- "how can you handle npcs that speak differing languages from one another?", then "Yes, build it that way", "the npcs should be unable to understand
+  each other either", "and they can learn like you would too": `ShoreTongue`. Orrish, Vethi and Sarnish. What's said to you is in the speaker's tongue but
+  for the words you know; `FULL` words heard is all of one. They learn yours from you, and each other's from each other (`ShoreChatter`: they try, get it
+  wrong, and one day don't). One person in Lastlight, Merrin, has all three and will come round with you. Once you can follow two, people give you words to
+  carry between them, which is the fastest way for them to learn. Names, prices and the options you pick from are always plain.
 
 ## What lets the worlds go
 
@@ -87,4 +102,5 @@ which has ever been made (`PangaeaLanding`), or makes land in the sea when there
 ## In parts
 
 1. **The way there**: the tear, the red sun, the post, the talk, its closing. *Merged 2026-12-27, not played.*
-2. **All the rest**, in one: the six worlds, their metals and beasts, Lastlight, the Cradle and the falling. *Built, not played.*
+2. **All the rest**, in one: the six worlds, their metals and beasts, Lastlight, the Cradle and the falling. *Merged 2026-12-27, not played.*
+3. **His saved picks**: Halfday drawn in, the weed's air, the camps, the three tongues. *Built, not played.*

@@ -25,6 +25,11 @@ public final class ItemBonds {
 	private ItemBonds() {
 	}
 
+	static {
+		// (before the first call of any: a call hands its handle on before it could look for it)
+		look();
+	}
+
 	private static void look() {
 		if (looked) {
 			return;

@@ -31809,3 +31809,19 @@ you. The game put them down as far as 128 blocks off and most swam where no one 
 - Code: `ShoreTownFolk` (called by Powers' `farshore/town/ShoreFolk`), clothes drawn by `tools/gen_shore_clothes.py`.
 
 Built; not played.
+
+## 0.26.81 (2026-12-28): the survivors keep to their own tongues (#4342)
+
+- The people of the Far Shore no longer make villagers' small talk in plain words: all they say is in their own tongue (Jaymo's Powers), and their
+  window has only what belongs to them. They're "Of the Far Shore" now that some live outside Lastlight.
+- `ZFighterFolk`. Built; not played.
+
+## 0.26.82 (2026-12-28): steadier tests, the first smeltery's mould, crews that jam (#4341)
+
+- **Town smelteries**: the first casting table laid after each start of the game got no ingot cast (`TownSmelteries.Reach`
+  hadn't looked Powers' calls up yet). It has one now. The same slip in `ItemBonds` gave one wrong answer after a start.
+- **Ships' crews**: hands who jam against each other on a ladder or a step give up after some 5 to 10 seconds, one after
+  another, not after 30 (`ShipLife`).
+- **Game tests**: the ones that failed now and then no longer hang on the hour, on who stands in the next plot, on a
+  villager's build, or on a zombie that happened to rise with a coffin's lid. Each run starts in a new world.
+- Built; not played.

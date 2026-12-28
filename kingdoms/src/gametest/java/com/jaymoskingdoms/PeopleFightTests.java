@@ -285,6 +285,30 @@ public final class PeopleFightTests {
 		helper.succeed();
 	}
 
+	/** The red star over a heavy blow and the striker's call before a light one: each way of asking Powers for it still finds it. */
+	@GameTest
+	public void attackTellsAreFoundInPowers(GameTestHelper helper) throws ReflectiveOperationException {
+		if (!powersLoaded()) {
+			helper.succeed();
+			return;
+		}
+		floor(helper);
+		Folk f = soldier(helper, 4.5, 4.5, 0, 77, new ItemStack(Items.IRON_SWORD));
+		for (boolean heavy : new boolean[] {true, false}) {
+			check(helper, PowersCompat.tellGlint(helper.getLevel(), f.getEyePosition(), heavy), "a tell (heavy %s)", heavy);
+			check(helper, PowersCompat.tellGlint(helper.getLevel(), f.getEyePosition(), heavy, 20), "a held tell (heavy %s)", heavy);
+			check(helper, PowersCompat.tellGlint(helper.getLevel(), f.getEyePosition(), heavy, 20, f), "a tell of its owner's (heavy %s)", heavy);
+		}
+		// (each falls back on the one before it, so all three are looked at)
+		for (String name : new String[] {"tellGlint", "tellGlintHeld", "tellGlintOwned"}) {
+			Field found = PowersCompat.class.getDeclaredField(name);
+			found.setAccessible(true);
+			check(helper, found.get(null) != null, "Powers has no %s", name);
+		}
+		f.discard();
+		helper.succeed();
+	}
+
 	/** People and monsters against each other, no player in it: the guard meets the limb, the blade cuts, skill is Kingdoms' own. */
 	@GameTest
 	public void peopleFightMonstersBySkill(GameTestHelper helper) throws ReflectiveOperationException {
@@ -297,6 +321,8 @@ public final class PeopleFightTests {
 		var ghoul = (Mob) helper.spawn(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath("graveyard", "ghoul")).orElseThrow(), new Vec3(4.5, 1, 2.6), EntitySpawnReason.MOB_SUMMONED);
 		ghoul.setNoAi(true);
+		// (enough of it for both: one the first of them had put down is nobody's foe any more)
+		ghoul.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
 		Folk f = soldier(helper, 4.5, 4.1, 180, 77, new ItemStack(Items.IRON_SWORD));
 		Villager g = guard(helper, 4.5, 4.1, 180, new ItemStack(Items.IRON_SWORD));
 		try {
@@ -328,15 +354,18 @@ public final class PeopleFightTests {
 					BetterCombatBridge.fight(one, ghoul, false);
 					stepCore(helper.getLevel(), 1, one, ghoul);
 				}
-				check(helper, guardUp(one), "%s guards against it (ordinary %s, near %s, target %s, side %s/%s, gap %s)", one, BetterCombatBridge.ordinary(one, ghoul),
+				check(helper, guardUp(one), "%s guards against it (it is downed %s, ordinary %s, near %s, target %s, side %s/%s, gap %s)", one, Downed.isDowned(ghoul), BetterCombatBridge.ordinary(one, ghoul),
 					BetterCombatBridge.nearby(one), Comrades.target(one), Comrades.side(one), Comrades.side(ghoul), one.distanceTo(ghoul));
 				one.setHealth(one.getMaxHealth());
 				one.damageCooldownTime = 0;
 				check(helper, !one.hurtServer(helper.getLevel(), ghoul.damageSources().mobAttack(ghoul), 3) && one.getHealth() == one.getMaxHealth(),
 					"%s: the guard meets its claws", one);
-				BetterCombatBridge.fight(one, ghoul, true);
-				check(helper, swingBusy(one), "%s strikes back", one);
-				stepCore(helper.getLevel(), 20, one, ghoul);
+				// (a stroke of any kind they know, and a stab or a sweep can pass a stooped thing by: a few of them)
+				for (int stroke = 0; stroke < 4 && ghoul.getHealth() == ghoul.getMaxHealth(); stroke++) {
+					BetterCombatBridge.fight(one, ghoul, true);
+					check(helper, stroke > 0 || swingBusy(one), "%s strikes back", one);
+					stepCore(helper.getLevel(), 20, one, ghoul);
+				}
 				check(helper, ghoul.getHealth() < ghoul.getMaxHealth(), "%s: and cuts it", one);
 				ghoul.damageCooldownTime = 0;
 			}
@@ -1072,11 +1101,17 @@ public final class PeopleFightTests {
 				if (cA instanceof VillagerEntityMCA vm) {
 					vm.getGenetics().setGene(Genetics.SIZE, 0.5F);
 					vm.getGenetics().setGene(Genetics.WIDTH, 0.5F);
+					// (a dwarf's arm, or a broad one's, brings the blade by elsewhere)
+					List.copyOf(vm.getTraits().getTraits()).forEach(vm.getTraits()::removeTrait);
 					vm.refreshDimensions();
 				}
 				cA.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0);
 				cB.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0);
 				float hpA = cA.getHealth(), hpB = cB.getHealth();
+				// (each its weapon's first stroke and the usual grip, not whichever is theirs: a blade in both hands is slower
+				// and heavier, and passes the other by)
+				setFight("Fencer", "test", false);
+				setFight("Wield", "testHalf", false);
 				BetterCombatBridge.fight(cA, cB, true);
 				BetterCombatBridge.fight(cB, cA, true);
 				check(helper, swingBusy(cA) && swingBusy(cB), "both start clash strokes");
@@ -1086,6 +1121,8 @@ public final class PeopleFightTests {
 					"simultaneous strokes clash cleanly (recoil=%s/%s, hp=%s/%s vs %s/%s)",
 					swingRecoil(swA), swingRecoil(swB), cA.getHealth(), hpA, cB.getHealth(), hpB);
 			} finally {
+				setFight("Fencer", "test", null);
+				setFight("Wield", "testHalf", null);
 				cA.discard();
 				cB.discard();
 			}
@@ -1342,6 +1379,9 @@ public final class PeopleFightTests {
 		}
 		Leftovers.realmsAround(helper);
 		pen(helper, 8);
+		// (the plot can lie across a chunk's edge, and the last row past it must be awake as well)
+		BlockPos middle = helper.absolutePos(new BlockPos(4, 1, 4));
+		SolmeriTests.awake(helper.getLevel(), middle, 1, true);
 		// Keep a live creative watcher above the field so peopleNearby's hasNearbyAlivePlayer is true without being targeted.
 		ServerPlayer watcher = realPlayer(helper, new Vec3(4.5, 8, 4.5));
 		watcher.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
@@ -1364,6 +1404,7 @@ public final class PeopleFightTests {
 					if (phase == 1) {
 						setTestPeople(null);
 						removePlayer(helper, watcher);
+						SolmeriTests.awake(helper.getLevel(), middle, 1, false);
 						JaymosKingdoms.LOGGER.info("60 people field battle, mean whole-tick ns: off={}, on={}", means[0], means[1]);
 						check(helper, means[1] < 50_000_000L, "60 people whole server tick mean stays under 50ms: %s ns", means[1]);
 						helper.succeed();
@@ -1379,6 +1420,7 @@ public final class PeopleFightTests {
 				} catch (ReflectiveOperationException ignored) {
 				}
 				removePlayer(helper, watcher);
+				SolmeriTests.awake(helper.getLevel(), middle, 1, false);
 				if (e instanceof RuntimeException re) {
 					throw re;
 				}

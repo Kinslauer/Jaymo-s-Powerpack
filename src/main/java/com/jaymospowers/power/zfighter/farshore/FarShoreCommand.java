@@ -29,6 +29,8 @@ final class FarShoreCommand {
 			.then(Commands.literal("land").then(Commands.argument("world", StringArgumentType.word())
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(ShoreWorld.values()).map(w -> w.key), b)).executes(c -> land(c.getSource(), StringArgumentType.getString(c, "world")))))
 			.then(Commands.literal("town").executes(c -> to(c.getSource(), ShoreWorld.HALFDAY, ShoreTown.middle().offset(4, 0, 7))))
+			.then(Commands.literal("camp").then(Commands.argument("world", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(ShoreCamp.values()).map(w -> w.world.key), b)).executes(c -> camp(c.getSource(), StringArgumentType.getString(c, "world")))))
 			.then(Commands.literal("cradle").executes(c -> to(c.getSource(), ShoreWorld.WORKS, ShoreCradle.brake().offset(6, -1, 0))))
 			.then(Commands.literal("close").executes(c -> {
 				FarShore.closes(c.getSource().getServer());
@@ -70,6 +72,16 @@ final class FarShoreCommand {
 			return 0;
 		}
 		return to(source, world, world.landing(level));
+	}
+
+	/** By the fire of one of the survivors' camps. */
+	private static int camp(CommandSourceStack source, String key) throws CommandSyntaxException {
+		ShoreCamp camp = Arrays.stream(ShoreCamp.values()).filter(c -> c.world.key.equals(key)).findFirst().orElse(null);
+		if (camp == null) {
+			source.sendFailure(Component.literal("There's no camp on " + key + "."));
+			return 0;
+		}
+		return to(source, camp.world, camp.middle().offset(4, 0, 4));
 	}
 
 	private static int to(CommandSourceStack source, ShoreWorld world, BlockPos at) throws CommandSyntaxException {

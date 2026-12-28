@@ -3,6 +3,7 @@
 	"package": "com.jaymospowers.fight.testmixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"GrownDeadMixin",
 		"MeleeVetoMixin"
 	],
 	"injectors": {

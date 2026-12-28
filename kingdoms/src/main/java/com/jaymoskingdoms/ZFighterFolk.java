@@ -56,7 +56,7 @@ public final class ZFighterFolk {
 	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
-	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk", FarwatchFolk.KIND, WrothFolk.KIND, WrothSoul.TWIN_KIND, WrothFolk.DEFENDER_KIND, JoinedFolk.KIND, ShoreTownFolk.KIND);
+	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk", FarwatchFolk.KIND, WrothFolk.KIND, WrothSoul.TWIN_KIND, WrothFolk.DEFENDER_KIND, JoinedFolk.KIND);
 	static final Set<String> SMALL_TALK = Set.of("joke", "story");
 	/** How far they may be pushed from their post before they step back (blocks), and how far they look for someone to face. */
 	static final double POST_SLACK = 1.5, LOOK_RANGE = 8.0;
@@ -490,10 +490,14 @@ public final class ZFighterFolk {
 		if (SolmeriKin.courts(player, e)) {
 			return SolmeriKin.COURTING.contains(answer);
 		}
+		String kind = kind(e);
+		if (ShoreTownFolk.KIND.equals(kind)) {
+			// (they don't speak your tongue: MCA's own chat would give them yours. Powers has what they say)
+			return answer.equals(Careers.ANSWER);
+		}
 		if (KEPT.contains(answer)) {
 			return true;
 		}
-		String kind = kind(e);
 		return kind != null && SMALL_TALKERS.contains(kind) && SMALL_TALK.contains(answer);
 	}
 
