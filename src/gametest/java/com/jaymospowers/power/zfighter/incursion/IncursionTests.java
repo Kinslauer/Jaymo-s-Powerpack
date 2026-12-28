@@ -379,4 +379,30 @@ public final class IncursionTests {
 		check(helper, grass == 1, "its own grass should be on top, %s blocks are", grass);
 		helper.succeed();
 	}
+
+	/** What the Gatekeeper took rises for whoever killed him, goes to them and nobody else, and gives them both sides of the power. */
+	@GameTest(maxTicks = 160)
+	public void portionGoesToWhoeverKilledHim(final GameTestHelper helper) {
+		final net.minecraft.server.level.ServerPlayer killer = helper.makeMockServerPlayerInLevel(), other = helper.makeMockServerPlayerInLevel();
+		final Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+		killer.teleportTo(at.x, at.y, at.z);
+		other.teleportTo(at.x + 1.0, at.y, at.z);
+		final PatronPortion.Loose loose = PatronPortion.rises(killer);
+		loose.playerTouch(killer);
+		check(helper, !WorldPower.has(killer), "it can't be had while it's still rising");
+		loose.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 1000.0F);
+		check(helper, !loose.isRemoved(), "nothing should harm it");
+		helper.runAfterDelay(60, () -> {
+			if (!loose.isRemoved()) {
+				loose.playerTouch(other);
+				check(helper, !WorldPower.has(other) && !loose.isRemoved(), "it's only for whoever killed him");
+				loose.playerTouch(killer);
+			}
+			check(helper, WorldPower.has(killer) && loose.isRemoved(), "whoever killed him should have the power, has it: %s, still lying there: %s", WorldPower.has(killer), !loose.isRemoved());
+			check(helper, !WorldPower.has(other), "nobody else should have it");
+			killer.discard();
+			other.discard();
+			helper.succeed();
+		});
+	}
 }

@@ -121,3 +121,6 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Invented along the way, for Andy to change: his gate is 420 blocks from the joined land's middle; every player who's on has to agree to the old land
      coming back; killing him takes his wares out of the world for good; a lost world is made whole for the asking once he's beaten; World Breaking cracks a falling
      world half through once in twenty minutes; World Making also mends lost worlds and raises land.
+   - Built: the **Patron Portion** (Andy, 2026-12-28: "cloak the ball of worlds in light as it passes to give it more of a legendary pickup feel. and it should
+     also be an item animated like that in game when players are given the power. im still working on a name but maybe the "patron portion""). It rises out of him
+     when he's killed and goes to whoever killed him (`PatronPortion`). Its line, for Andy to approve: "What seven patrons gave him, and the rest never did."
