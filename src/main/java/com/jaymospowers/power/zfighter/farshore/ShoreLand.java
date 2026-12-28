@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The ground of the Far Shore's six worlds, worked out from the seed and a place alone: any column can be asked for without a
@@ -51,10 +52,13 @@ public final class ShoreLand {
 	private static final ShoreLand[] LAST = new ShoreLand[ShoreWorld.values().length];
 
 	private final ShoreWorld world;
+	/** The survivors' camp on it, whose ground is kept flat and empty (null on Halfday, which has the town). */
+	private final @Nullable ShoreCamp camp;
 	private final long seed;
 
 	private ShoreLand(ShoreWorld world, long seed) {
 		this.world = world;
+		this.camp = ShoreCamp.of(world);
 		this.seed = seed ^ (world.ordinal() + 1) * 0x9E3779B97F4A7C15L;
 	}
 
@@ -127,6 +131,16 @@ public final class ShoreLand {
 		return Math.min(1.0, Math.abs(this.soft(salt, x, z) * 0.7 + this.soft(salt + 1, x * 2.0, z * 2.0) * 0.3 - 0.5) / wide);
 	}
 
+	/** Ground {@code h} high there, brought down (or up) to the camp's as it nears it. */
+	private double level(double h, int x, int z) {
+		return h + (this.camp.y - h) * ease((ShoreCamp.REACH + 26.0 - this.camp.off(x, z)) / 24.0);
+	}
+
+	/** Whether that's in the camp, or within {@code more} blocks of it. */
+	private boolean camp(int x, int z, double more) {
+		return this.camp != null && this.camp.off(x, z) < ShoreCamp.REACH + more;
+	}
+
 	// ---------------------------------------------------------------- how high
 
 	/** The top block of the ground at a place (Fathom: of the sea's bed; Twain: of the land under it, or far down where there's none). */
@@ -193,7 +207,9 @@ public final class ShoreLand {
 
 	/** How thick the weed is there over the water: under 0 there's none. */
 	double weed(int x, int z) {
-		return (this.broad(11, x / 74.0, z / 74.0) - 0.585) * 40.0;
+		double weed = (this.broad(11, x / 74.0, z / 74.0) - 0.585) * 40.0;
+		// (thick, and level, under the camp)
+		return weed + (3.0 - weed) * ease((ShoreCamp.REACH + 10.0 - this.camp.off(x, z)) / 8.0);
 	}
 
 	/** One of Twain's lands ({@code which}: 0 the green, 1 the red) as it stands right way up. */
@@ -205,6 +221,9 @@ public final class ShoreLand {
 		double h = 56.0 + this.broad(1 + which * 10, x / 130.0, z / 130.0) * 30.0 + (this.broad(4 + which * 10, x / 38.0, z / 38.0) - 0.5) * 7.0;
 		// down in the middle: a flat to come in on
 		h += (62.0 - h) * ease((90.0 - off) / 60.0);
+		if (which == 0) {
+			h = this.level(h, x, z);
+		}
 		return (int) Math.round(h - ease((off - LAND + EDGE) / EDGE) * 26.0);
 	}
 
@@ -220,7 +239,7 @@ public final class ShoreLand {
 		double wave = along - Math.floor(along);
 		// slow up one side, quick down the other
 		double dune = wave < 0.74 ? smooth(wave / 0.74) : smooth((1.0 - wave) / 0.26);
-		return (int) Math.round(56.0 + wide + dune * (7.0 + 9.0 * this.soft(7, x / 170.0, z / 170.0)));
+		return (int) Math.round(this.level(56.0 + wide + dune * (7.0 + 9.0 * this.soft(7, x / 170.0, z / 170.0)), x, z));
 	}
 
 	private int hide(int x, int z) {
@@ -229,7 +248,7 @@ public final class ShoreLand {
 		h -= (1.0 - ease(this.line(4, x / 46.0, z / 46.0, 0.09))) * 4.0;
 		// it rises along the spine
 		double from = Math.abs(x - Math.rint((double) x / SPINE) * SPINE);
-		return (int) Math.round(h + 13.0 * ease((60.0 - from) / 60.0));
+		return (int) Math.round(this.level(h + 13.0 * ease((60.0 - from) / 60.0), x, z));
 	}
 
 	// ---------------------------------------------------------------- a piece of it, on the joined land ({@code pangaea.PangaeaSource})
@@ -244,7 +263,7 @@ public final class ShoreLand {
 		int z = (int) ((b < 0.5 ? -1 : 1) * (2600 + 9000 * Math.abs(b - 0.5) * 2.0));
 		return switch (world) {
 			// (across the strip, with night down one side of it or noon down the other)
-			case HALFDAY -> new int[] {(int) (a * 700.0 - 350.0), z};
+			case HALFDAY -> new int[] {(int) (a * 300.0 - 150.0), z};
 			// (one of its two lands, clear of the hole in the middle and of the edge)
 			case TWAIN -> new int[] {(int) (Math.cos(a * Math.PI * 2.0) * 640.0), (int) (Math.sin(a * Math.PI * 2.0) * 640.0) + (b < 0.5 ? 0 : ShoreWorld.OTHER)};
 			// (its spine down the middle)
@@ -453,8 +472,13 @@ public final class ShoreLand {
 			}
 			pen.set(x, y, z, state);
 		}
+		// bladders of it, full of air: at the ends of what hangs, and here and there on the peaks
+		int tip = SEA - thick - hangs;
+		if (hangs > 0 ? tip > bed && this.at(18, x, z) < 0.12 : bed > -26 && bed < SEA - 6 && this.at(18, x, z) < 0.01) {
+			pen.set(x, hangs > 0 ? tip : bed + 1, z, ShoreBladder.CLUSTER.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+		}
 		double roll = this.at(17, x, z);
-		if (weed > 0.0 && roll < 0.3) {
+		if (weed > 0.0 && roll < 0.3 && !this.camp(x, z, 1.0)) {
 			pen.set(x, SEA + over + 1, z, roll < 0.1 ? Of.SHORT : roll < 0.16 ? Of.FERN : Of.MOSS_CARPET);
 		}
 	}
@@ -478,7 +502,7 @@ public final class ShoreLand {
 		int cx = Math.floorDiv(x, 230), cz = Math.floorDiv(lz, 230);
 		if (this.at(51, cx, cz) < 0.7) {
 			double px = cx * 230 + 40 + 150 * this.at(52, cx, cz), pz = cz * 230 + 40 + 150 * this.at(53, cx, cz), off = Math.hypot(x - px, lz - pz);
-			if (off < 15.0 && Math.hypot(px, pz) < LAND - EDGE && Math.hypot(px, pz) > 120.0) {
+			if (off < 15.0 && Math.hypot(px, pz) < LAND - EDGE && Math.hypot(px, pz) > 120.0 && !this.camp((int) px, (int) pz, 18.0)) {
 				for (int y = this.twain(below, x, lz) + 1; y < ShoreWorld.MIDDLE * 2 - this.twain(1 - below, x, lz); y++) {
 					double from = Math.abs(y - ShoreWorld.MIDDLE) / 60.0, wide = 2.6 + 10.0 * from * from + this.solid(54, x / 5.0, y / 7.0, lz / 5.0) * 2.2;
 					if (off < wide) {
@@ -510,13 +534,13 @@ public final class ShoreLand {
 		for (int deep = 0; deep <= thick; deep++) {
 			int y = hung ? ShoreWorld.MIDDLE * 2 - top + deep : top - deep;
 			BlockState state = deep == 0 ? well != null && well[2] < 4.5 ? Of.CALCITE : skin : deep < 4 ? Of.DIRT : which == 0 ? Of.STONE : deep % 9 < 3 ? Of.GRANITE : Of.STONE;
-			if (deep > 1 && !hung && this.cave(x, y + which * 900, lz, top + which * 900, 0.003)) {
+			if (deep > (which == 0 && this.camp(x, lz, 2.0) ? 9 : 1) && !hung && this.cave(x, y + which * 900, lz, top + which * 900, 0.003)) {
 				state = Of.AIR;
 			}
 			pen.set(x, y, z, state);
 		}
 		double roll = this.at(56 + which, x, lz);
-		if (!hung && roll < 0.22 && (well == null || well[2] > 4.5)) {
+		if (!hung && roll < 0.22 && (well == null || well[2] > 4.5) && !(which == 0 && this.camp(x, lz, 1.0))) {
 			pen.set(x, top + 1, z, roll < 0.015 ? Of.POPPY : roll < 0.05 ? Of.FERN : Of.SHORT);
 		}
 	}
@@ -529,7 +553,7 @@ public final class ShoreLand {
 		}
 		// (the same place on both lands: up one and down onto the other's)
 		double px = cx * WELL + 20 + (WELL - 40) * this.at(62, cx, cz), pz = cz * WELL + 20 + (WELL - 40) * this.at(63, cx, cz);
-		return Math.hypot(px, pz) > LAND - EDGE ? null : new double[] {px, pz, Math.hypot(x + 0.5 - px, lz + 0.5 - pz)};
+		return Math.hypot(px, pz) > LAND - EDGE || this.camp((int) px, (int) pz, 10.0) ? null : new double[] {px, pz, Math.hypot(x + 0.5 - px, lz + 0.5 - pz)};
 	}
 
 	/** The same, for whoever's looking for one. */
@@ -571,7 +595,7 @@ public final class ShoreLand {
 			}
 			// where it went into the ground: pipes with glass walls
 			double a = this.solid(43, x / 27.0, y / 60.0, z / 27.0) - 0.5, b = this.solid(44, x / 27.0, y / 60.0, z / 27.0) - 0.5, pipe = a * a + b * b;
-			if (y > -58 && deep > 3 && pipe < 0.0052) {
+			if (y > -58 && deep > (this.camp(x, z, 2.0) ? 9 : 3) && pipe < 0.0052) {
 				state = pipe < 0.0032 ? y < -48 ? Of.WATER : Of.AIR : roll < 0.08 ? Of.FROG : this.at(45, x, y, z) < 0.5 ? Of.CYAN_GLASS : Of.PALE_GLASS;
 			}
 			pen.set(x, y, z, state);
@@ -594,7 +618,7 @@ public final class ShoreLand {
 			} else if (this.solid(45, x / 13.0, y / 9.0, z / 13.0) > 0.66) {
 				state = Of.WART;
 			}
-			if (deep > 2 && this.cave(x, y, z, top, 0.0066)) {
+			if (deep > (this.camp(x, z, 2.0) ? 9 : 2) && this.cave(x, y, z, top, 0.0066)) {
 				state = Of.AIR;
 			} else if (deep > 14 && this.at(46, x, y, z) < 0.0035) {
 				state = Of.SHROOM;
@@ -602,7 +626,7 @@ public final class ShoreLand {
 			pen.set(x, y, z, state);
 		}
 		this.bottom(pen, x, z);
-		if (roll < 0.34) {
+		if (roll < 0.34 && !this.camp(x, z, 1.0)) {
 			pen.set(x, top + 1, z, roll < 0.16 ? Of.TALL_DRY : Of.DRY);
 		}
 		// the ribs: hoops across the spine, sunk to their middles
@@ -678,13 +702,16 @@ public final class ShoreLand {
 
 	/** What stands on each block of the Works. */
 	enum Hall {
-		HALL, GEARS, STACKS, FURNACE, YARD, SQUARE, CRADLE
+		HALL, GEARS, STACKS, FURNACE, YARD, SQUARE, CRADLE, CAMP
 	}
 
 	/** What stands on block ({@code cx}, {@code cz}) of the Works. Round the middle there's a square to land on. */
 	Hall hall(int cx, int cz) {
 		if (cx == CRADLE_X && cz == CRADLE_Z) {
 			return Hall.CRADLE;
+		}
+		if (cx == 1 && cz == 0) {
+			return Hall.CAMP;
 		}
 		if (Math.floorMod(cx, 4) == 0 && Math.floorMod(cz, 4) == 0) {
 			return Hall.SQUARE;
@@ -840,6 +867,7 @@ public final class ShoreLand {
 				}
 			}
 			case CRADLE -> this.cradle(pen, x, z, mx, mz);
+			case CAMP -> pen.set(x, STREET, z, roll < 0.2 ? Of.CRACKED : roll < 0.6 ? Of.TILES : Of.TUFF_BRICKS);
 			case SQUARE -> {
 				double r = Math.hypot(mx, mz);
 				pen.set(x, STREET, z, r < 6.0 ? Of.CHISELED : r < 24.0 && Math.abs(r - 20.0) < 1.2 ? Of.WEATHERED : Of.TUFF_BRICKS);
@@ -878,7 +906,7 @@ public final class ShoreLand {
 			for (int cz = Math.floorDiv(pen.z0 - 6, 13); cz <= Math.floorDiv(pen.z0 + 21, 13); cz++) {
 				int x = cx * 13 + (int) (13 * this.at(21, cx, cz)), z = cz * 13 + (int) (13 * this.at(22, cx, cz));
 				double weed = this.weed(x, z), roll = this.at(24, cx, cz);
-				if (weed > 2.2 && roll < 0.6) {
+				if (weed > 2.2 && roll < 0.6 && !this.camp(x, z, 6.0)) {
 					this.tree(pen, x, this.mat(x, z), z, 1, Of.MANGROVE, roll < 0.12 ? Of.FLOWERING : roll < 0.3 ? Of.AZALEA : Of.MANGROVE_LEAF, 4 + (int) (5 * this.at(25, cx, cz)), 2.5 + this.at(26, cx, cz) * 1.3, 0.6);
 				}
 			}
@@ -894,7 +922,7 @@ public final class ShoreLand {
 					int x = cx * 12 + (int) (12 * this.at(21 + which, cx, cz)), z = cz * 12 + (int) (12 * this.at(23 + which, cx, cz));
 					double wood = this.broad(25 + which * 3, x / 70.0, z / 70.0), roll = this.at(32 + which, cx, cz), off = Math.hypot(x, z);
 					double[] well = this.well(which, x, z);
-					if (off > LAND - 60 || off < 50 || roll > (wood - 0.4) * 2.2 || well != null && well[2] < 9.0) {
+					if (off > LAND - 60 || off < 50 || roll > (wood - 0.4) * 2.2 || well != null && well[2] < 9.0 || which == 0 && this.camp(x, z, 6.0)) {
 						continue;
 					}
 					int top = this.twain(which, x, z), way = which == (other ? 1 : 0) ? 1 : -1;
@@ -951,6 +979,9 @@ public final class ShoreLand {
 				}
 				double px = cx * apart + 8 + (apart - 16) * this.at(22, cx, cz), pz = cz * apart + 8 + (apart - 16) * this.at(23, cx, cz), tall = 9.0 + 30.0 * Math.pow(this.at(24, cx, cz), 1.6);
 				double lx = (this.at(25, cx, cz) - 0.5) * 6.0, lz = (this.at(26, cx, cz) - 0.5) * 6.0, foot = 1.5 + tall * 0.1;
+				if (this.camp((int) px, (int) pz, 10.0)) {
+					continue;
+				}
 				int base = this.dunes((int) px, (int) pz) - 3;
 				for (int y = 0; y <= tall + 3; y++) {
 					double t = y / (tall + 3.0), wide = foot * (1.0 - t) + 0.45;
@@ -1028,7 +1059,7 @@ public final class ShoreLand {
 			low = Math.min(low, at);
 			high = Math.max(high, at);
 		}
-		if (high - low > 2) {
+		if (high - low > 2 || (this.world == ShoreWorld.HALFDAY ? ShoreTown.in(x, z, 3) : this.camp(x, z, 3.0))) {
 			return null;
 		}
 		boolean good = switch (this.world) {

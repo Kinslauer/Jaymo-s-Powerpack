@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter.farshore.life;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.farshore.ShoreLand;
+import com.jaymospowers.power.zfighter.farshore.ShoreCamp;
 import com.jaymospowers.power.zfighter.farshore.ShoreTown;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaRules;
@@ -228,6 +229,10 @@ public final class ShoreLife {
 		ShoreWorld world = ShoreWorld.of(level);
 		if (world == null) {
 			return piece(level, kind, x, z);
+		}
+		ShoreCamp camp = ShoreCamp.of(world);
+		if (camp != null && kind != ShoreKind.GAPWING && Math.hypot(x - camp.x, z - camp.z) < ShoreCamp.REACH + 14) {
+			return null;
 		}
 		switch (kind) {
 			case DUSKSTRIDER, SUNBACK, PALEHOUND -> {

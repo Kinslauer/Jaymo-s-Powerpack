@@ -39,6 +39,8 @@ public final class ShoreWeather {
 	private static final double NEAR = 5.0, FAR = 34.0;
 	/** One strike in this many leaves glass, and nothing built may be this near it. */
 	private static final int GLASS = 3, CLEAR = 7;
+	/** How many rods stand round Rodfield (tools/gen_shore_camps.py). */
+	private static final int RODS = 9;
 	/** Longbone's heart beats once in this many ticks; caves under this height are swept, this hard. */
 	private static final int BEAT = 4800, DEEP = 18;
 	private static final double SWEEPS = 1.1;
@@ -105,6 +107,20 @@ public final class ShoreWeather {
 		RandomSource random = level.getRandom();
 		double turn = random.nextDouble() * Math.PI * 2.0, off = NEAR + (FAR - NEAR) * random.nextDouble();
 		int x = (int) Math.floor(player.getX() + Math.cos(turn) * off), z = (int) Math.floor(player.getZ() + Math.sin(turn) * off);
+		ShoreCamp camp = ShoreCamp.CULLET;
+		if (camp.off(x, z) < ShoreCamp.REACH + 3) {
+			// (Rodfield: its rods have it, high over everyone's heads)
+			int rod = random.nextInt(RODS);
+			double way = Math.PI * 2.0 * rod / RODS + 0.2;
+			BlockPos top = new BlockPos(camp.x + (int) Math.rint(Math.cos(way) * 18.0), camp.y + 24, camp.z + (int) Math.rint(Math.sin(way) * 18.0));
+			LightningBolt bolt = level.isLoaded(top) ? EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED) : null;
+			if (bolt != null) {
+				bolt.snapTo(Vec3.atBottomCenterOf(top));
+				bolt.setVisualOnly(true);
+				level.addFreshEntity(bolt);
+			}
+			return;
+		}
 		if (level.isLoaded(new BlockPos(x, player.getBlockY(), z))) {
 			comes(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z));
 		}

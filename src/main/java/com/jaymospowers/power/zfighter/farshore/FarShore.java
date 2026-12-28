@@ -88,6 +88,7 @@ public final class FarShore {
 		TwainWeight.init();
 		ShoreWeather.init();
 		ShoreCradle.init();
+		ShoreBladder.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreFolk.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.init();
 		com.jaymospowers.power.zfighter.farshore.town.ShoreThrowers.init();

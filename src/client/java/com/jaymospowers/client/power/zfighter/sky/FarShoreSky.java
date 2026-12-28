@@ -266,7 +266,8 @@ final class FarShoreSky {
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		double high = world.sunHeight(camera.x);
-		if (high < -GROUND_SIZE * 1.8) {
+		boolean down = high < -GROUND_SIZE * 1.8;
+		if (down && world != ShoreWorld.HALFDAY) {
 			return;
 		}
 		float at = (float) Math.max(GROUND_LEAST, minecraft.options.getEffectiveRenderDistance() * 16.0 * GROUND_SHARE);
@@ -280,9 +281,64 @@ final class FarShoreSky {
 		float time = minecraft.level.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		PoseStack poseStack = context.poseStack();
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(HighSkyClient.ATLAS), (pose, buffer) -> {
-			glow(buffer, pose, disc);
-			face(buffer, pose, disc, time);
+			if (world == ShoreWorld.HALFDAY) {
+				sides(buffer, pose, at + 4.0F, (float) ShoreWorld.day(camera.x));
+			}
+			if (!down) {
+				glow(buffer, pose, disc);
+				face(buffer, pose, disc, time);
+			}
 		});
+	}
+
+	/** Halfday's two sides: how high up its sky they're laid (degrees) and how thick at each height, their colours, and how many stars are in the night. */
+	private static final float[] UP = {-14.0F, 0.0F, 9.0F, 22.0F, 40.0F, 64.0F}, THICK = {1.0F, 1.0F, 0.9F, 0.62F, 0.28F, 0.0F};
+	private static final int NOON = 0xFFC46A, NIGHT_SKY = 0x060A20, ROUND = 32, STARS = 110;
+
+	/**
+	 * Halfday: noon stands over the east and night over the west, with stars in it, wherever you are; which has more of the sky is how far you've
+	 * walked (Andy: "I want the towns and visibility of the day night effect").
+	 */
+	private static void sides(VertexConsumer buffer, PoseStack.Pose pose, float at, float day) {
+		for (int g = 0; g < ROUND; g++) {
+			double a = Math.PI * 2.0 * g / ROUND, b = Math.PI * 2.0 * (g + 1) / ROUND;
+			for (int i = 0; i + 1 < UP.length; i++) {
+				HighSkyClient.quad(buffer, pose, dome(a, UP[i], at), side(a, day, THICK[i]), HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, dome(b, UP[i], at), side(b, day, THICK[i]), HighSkyClient.WHITE_U,
+					HighSkyClient.WHITE_V, dome(b, UP[i + 1], at), side(b, day, THICK[i + 1]), HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, dome(a, UP[i + 1], at), side(a, day, THICK[i + 1]),
+					HighSkyClient.WHITE_U, HighSkyClient.WHITE_V);
+			}
+		}
+		for (int i = 0; i < STARS; i++) {
+			double turn = jag(i * 2 + 200) * Math.PI * 2.0;
+			float up = 2.0F + 58.0F * jag(i * 2 + 201), night = night(turn, day);
+			if (night < 0.35F) {
+				continue;
+			}
+			float wide = 0.12F + 0.16F * jag(i + 700);
+			int colour = (int) (0xB0 * (night - 0.35F) / 0.65F) << 24 | (i % 5 == 0 ? 0xFFD8B0 : 0xDCE8FF);
+			double step = Math.toRadians(wide) / Math.max(0.3, Math.cos(Math.toRadians(up)));
+			HighSkyClient.quad(buffer, pose, dome(turn - step, up - wide, at - 1.0F), colour, HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, dome(turn + step, up - wide, at - 1.0F), colour,
+				HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, dome(turn + step, up + wide, at - 1.0F), colour, HighSkyClient.WHITE_U, HighSkyClient.WHITE_V, dome(turn - step, up + wide, at - 1.0F), colour,
+				HighSkyClient.WHITE_U, HighSkyClient.WHITE_V);
+		}
+	}
+
+	/** Out in the sky, {@code turn} round from east and {@code up} degrees over the edge of the world. */
+	private static float[] dome(double turn, float up, float at) {
+		double high = Math.toRadians(up);
+		return new float[] {(float) (Math.cos(turn) * Math.cos(high) * at), (float) (Math.sin(high) * at), (float) (Math.sin(turn) * Math.cos(high) * at)};
+	}
+
+	/** How much of night is that way, 0 to 1. */
+	private static float night(double turn, float day) {
+		float t = Mth.clamp((float) (-Math.cos(turn) + (0.5 - day) * 1.5 - 0.1) / 0.75F, 0.0F, 1.0F);
+		return t * t * (3.0F - 2.0F * t);
+	}
+
+	private static int side(double turn, float day, float thick) {
+		float t = Mth.clamp((float) (Math.cos(turn) + (day - 0.5) * 1.5 - 0.15) / 0.75F, 0.0F, 1.0F), noon = t * t * (3.0F - 2.0F * t), night = night(turn, day);
+		// (the vertices thicken it: HighSkyClient's twice)
+		return night >= noon ? (int) (0xAC * night * thick) << 24 | NIGHT_SKY : (int) (0x58 * noon * thick) << 24 | NOON;
 	}
 
 	// ---------------------------------------------------------------- the tear
