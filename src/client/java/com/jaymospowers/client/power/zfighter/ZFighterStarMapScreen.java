@@ -49,6 +49,7 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final int PANEL_H = UiStyle.HEADER + MAP + 8;
 	private static final int ACCENT = 0xFF9FB8FF;
 	private static final int GOLD = 0xFFFFD866;
+	private static final int PARTHENON = 0xFFE0A060;
 	private static final int RED = 0xFFFF7060;
 	private static final int BUTTON_H = 16;
 	/** How far off the world it falls on an incursion's world starts on the map (pixels). */
