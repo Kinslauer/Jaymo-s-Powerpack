@@ -126,7 +126,13 @@ Each step is a PR of its own. "Check" is what proves it.
    - They hand it on after four meetings, to somebody who has helped to stop a world as one of the Farwatch or has the wreath's own deeds in them.
      Never to one who carries a wreath, nor to the Solmeri's blood.
    - They wear the wreath and its suit, and fight with Ground Slam and Mend.
-   - **Still to come: the four villains**, then their deeds, Eclipse's call from the deep dark and `sys-hardcore`.
+   **Built: the villains** (`WreathKeepers`, `VillainWreaths`). As built:
+   - Wrath: the tyrant who leads a raid on a kingdom, whichever he is, but never Hask. Dread: the ruler of the Wroth's most grown hold (`WrothLord`), while
+     they rule. Avarice: one blood witch at a haunted castle's court (Kingdoms' `CourtWitch`). The hill palace hasn't one: a wreath over somebody's chest
+     would give away a court that hides. Eclipse was the Gatekeeper's already.
+   - Only a player's win lets one out into the world. Killed by anybody else, whoever comes after has it. One a player has, or has had, never goes back.
+   - Two powers each, one close and one far, as strong as a player's and seen coming for about a second.
+   - **Still to come:** the villains' deeds, Eclipse's call from the deep dark and `sys-hardcore`.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).

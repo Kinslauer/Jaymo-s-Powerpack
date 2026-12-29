@@ -60,6 +60,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Being one of the crew</b> (the Vile soul's start): they leave you be as long as you go up a rung at a time. Kill one out of
  * your turn and they all turn on you.</li>
  * </ul>
+ * The ruler of the strongest of them has Amber Dread ({@link WrothLord}).
  * How a hold lives and grows is {@link WrothLife}'s, and what it puts up {@link WrothBuilds}'. One that's too full, and those who've lost
  * a fight over its ladder, go off and pitch a camp of their own ({@link #splits}), which grows the same way.
  * Their bodies are MCA villagers of Jaymo's Kingdoms ({@code WrothFolk}): without MCA the holds stand empty.
@@ -366,6 +367,11 @@ public final class WrothHolds {
 		return hold.crew().stream().skip(1).filter(m -> !m.player()).map(m -> ABOUT.get(m.id())).filter(m -> m != null && !WrothChores.trip(m)).toList();
 	}
 
+	/** The body {@code id} has just now, or null. */
+	static @Nullable PathfinderMob seen(String id) {
+		return ABOUT.get(id);
+	}
+
 	/** How many of them are about just now, all holds together. */
 	static int abouts() {
 		return ABOUT.size();
@@ -550,6 +556,7 @@ public final class WrothHolds {
 			if (!level.players().isEmpty()) {
 				pitched(level, time);
 			}
+			WrothLord.look(level);
 			for (BlockPos at : all(level).stream().map(Hold::at).toList()) {
 				// (one before it may have sent people there)
 				Hold hold = at(level, at);
@@ -856,6 +863,7 @@ public final class WrothHolds {
 			if (mob.getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
 				mob.setPose(net.minecraft.world.entity.Pose.STANDING);
 			}
+			com.jaymospowers.wreaths.WreathKeepers.against(mob, foe);
 			float up = up(rung, hold.crew().size());
 			ZFighterPatrol.brawl(level, mob, foe, rung == 0 ? RULER_BLOW : Mth.lerp(up, LEAST_BLOW, MOST_BLOW), Math.round(up * 4.0F));
 			return;

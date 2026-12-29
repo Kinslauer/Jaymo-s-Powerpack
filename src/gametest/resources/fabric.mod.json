@@ -95,6 +95,7 @@
 			"com.jaymospowers.wreaths.EightWreathTests",
 			"com.jaymospowers.wreaths.WreathCallsTests",
 			"com.jaymospowers.wreaths.WreathKeepersTests",
+			"com.jaymospowers.wreaths.VillainWreathsTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",

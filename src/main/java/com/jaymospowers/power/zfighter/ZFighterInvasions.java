@@ -678,6 +678,7 @@ public final class ZFighterInvasions {
 		inv.boss = tyrant.getUUID();
 		inv.invaders.add(tyrant.getUUID());
 		inv.level.addFreshEntity(tyrant);
+		ZFighterRaids.wreathed(tyrant);
 		if (inv.theme == Theme.ANDROID) {
 			// (the Tinkerer's Children, TC4) a runaway test unit let be at a farm near here turns on its own side at the end
 			ZFighterChildren.legion(inv.level, inv.seat, BOUNDARY, List.copyOf(inv.invaders));
