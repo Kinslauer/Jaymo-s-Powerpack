@@ -171,6 +171,8 @@ public final class ChargedPunchTests {
 		flier.snapTo(flier.getX(), flier.getY() + y - 1.0, flier.getZ(), 0.0F, pitch);
 		flier.setYHeadRot(0.0F);
 		flier.setOnGround(false);
+		// (with nothing to look at a mob levels its head every tick)
+		helper.onEachTick(() -> flier.setXRot(pitch));
 		return flier;
 	}
 
@@ -191,7 +193,10 @@ public final class ChargedPunchTests {
 		near.snapTo(near.getX() + 1.5, near.getY() + 1.0, near.getZ(), 180.0F, 0.0F);
 		check(helper, ChargedPunch.take(user) == ChargedPunch.OVERHAND, "aimed down from the air it goes over the top, not %s", ChargedPunch.take(user));
 		ChargedPunch.start(helper.getLevel(), user, 0.3F);
-		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes"));
+		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> {
+			user.setXRot(45.0F);
+			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
+		});
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 2, () -> {
 			helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 6));
 			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 1, 2));
@@ -202,7 +207,7 @@ public final class ChargedPunchTests {
 	}
 
 	/** From the air, aimed up at somebody overhead: thrown straight, and they go up. */
-	@GameTest(maxTicks = 90)
+	@GameTest(maxTicks = 90, padding = 16)
 	public void aimedUpItSendsThemUp(final GameTestHelper helper) {
 		floor(helper);
 		final Mob user = flier(helper, 2.0, 1.5, -60.0F), foe = flier(helper, 5.4, 3.0, 0.0F);
@@ -211,7 +216,10 @@ public final class ChargedPunchTests {
 		final double low = foe.getY();
 		final double[] top = {low};
 		helper.onEachTick(() -> top[0] = Math.max(top[0], foe.getY()));
-		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> ChargedPunch.release(helper.getLevel(), user));
+		helper.runAfterDelay(ChargedPunch.FULL + 2, () -> {
+			user.setXRot(-60.0F);
+			ChargedPunch.release(helper.getLevel(), user);
+		});
 		helper.runAfterDelay(ChargedPunch.FULL + 2 + ChargedPunch.HIT + 1, () -> check(helper,
 			Math.abs(lost(foe) - GravitasActs.BASE * ChargedPunch.FULL_HARM) < 1.5F, "it lands in full: %s", lost(foe)));
 		helper.runAfterDelay(ChargedPunch.FULL + 24, () -> {
@@ -229,6 +237,7 @@ public final class ChargedPunchTests {
 		ChargedPunch.TEST_CARVERS.add(user);
 		ChargedPunch.start(helper.getLevel(), user, 1.0F, ChargedPunch.CARVES);
 		helper.runAfterDelay(ChargedPunch.CARVES + 3, () -> {
+			user.setXRot(45.0F);
 			check(helper, ChargedPunch.release(helper.getLevel(), user), "it goes");
 			check(helper, user.getAttached(ChargedPunch.WIND).stage() == 2, "as the Seacarver");
 			ChargedPunch.TEST_CARVERS.remove(user);
