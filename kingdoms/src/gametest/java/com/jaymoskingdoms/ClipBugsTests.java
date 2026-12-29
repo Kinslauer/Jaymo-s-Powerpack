@@ -8,9 +8,12 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
 
-/** Andy's clips of 2026-12-29: a captive whose post is gone gets loose, and the future's people keep their own clothes. */
+/**
+ * Andy's clips of 2026-12-29: a captive whose post is gone gets loose, and the future's people keep their own clothes.
+ * In a batch of their own, so the other tests keep theirs.
+ */
 public final class ClipBugsTests {
-	@GameTest(maxTicks = 100)
+	@GameTest(environment = "jaymoskingdoms-test:clip_bugs", maxTicks = 100)
 	public void aCaptiveWhosePostIsGoneIsLoose(final GameTestHelper helper) {
 		final BlockPos post = new BlockPos(2, 1, 2);
 		helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
@@ -38,7 +41,7 @@ public final class ClipBugsTests {
 		});
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:clip_bugs")
 	public void aSurvivorKeepsTheirOwnClothes(final GameTestHelper helper) {
 		final Villager plain = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
 		final Villager survivor = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 3));
