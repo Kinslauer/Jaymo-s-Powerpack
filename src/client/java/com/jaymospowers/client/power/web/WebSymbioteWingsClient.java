@@ -40,7 +40,18 @@ final class WebSymbioteWingsClient {
 
 	/** Spread and in the air: the wings fly (the caller leaves everything else of the web movement alone). */
 	static boolean flying(LocalPlayer player) {
-		return out(player) && !player.onGround() && !player.isInWater() && !player.isInLava() && !player.onClimbable() && !player.isFallFlying();
+		// (spread in the water they only stay out till it's left, so a flap with the head out of it is the way up)
+		return out(player) && !player.onGround() && (!player.isInWater() || flapsOut(player)) && !player.isInLava() && !player.onClimbable() && !player.isFallFlying();
+	}
+
+	/** In the water, head out, Jump just pressed and a flap to spare. */
+	private static boolean flapsOut(LocalPlayer player) {
+		if (!player.input.keyPresses.jump()) {
+			// (tick, which watches the key, isn't run while the water has them)
+			jumpHeld = false;
+			return false;
+		}
+		return !player.isUnderWater() && !jumpHeld && used < WebSymbioteWings.FLAPS;
 	}
 
 	static void reset() {

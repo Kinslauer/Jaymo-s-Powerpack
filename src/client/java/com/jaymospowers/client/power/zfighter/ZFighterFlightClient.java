@@ -116,7 +116,7 @@ public final class ZFighterFlightClient {
 			return true;
 		}
 		if (pose == 0) {
-			if (!WindFlight.canFly(player) || player.isFallFlying()) {
+			if (!WindFlight.canTakeOff(player) || player.isFallFlying()) {
 				return true;
 			}
 			if (ZFighterPower.state(player).ki() < 5 && !player.isCreative()) {
@@ -140,6 +140,7 @@ public final class ZFighterFlightClient {
 	}
 
 	private static void takeOff(LocalPlayer player) {
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		owner = player;
 		cruising = false;
 		speed = 0.0;

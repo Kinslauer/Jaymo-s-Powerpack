@@ -21226,3 +21226,134 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 ## 0.40.33 (2026-12-29): The last incursion (#4407)
 
 Once four worlds have been lost, the next incursion targeting the Overworld before the lands join becomes the last incursion (`LastIncursion`; operators can also start it with `/incursion start home last`). It only begins with nothing else falling, no paired second incursion runs beside it, and its people know it is the last too: the world is tougher to push or break (1.4×), its champions have 1.6× health and call out on sight, more soldiers turn out in the streets, and raids come twice as fast with bombers and landing parties arriving together on the last day. Winning (pushing it away, breaking it, or stilling its heart) ends incursions for good. Losing seals the joined land permanently, closing both Oskar's way back and the Gatekeeper's / World Making's way back for that ending; World Making still raises hills there, and both still mend a lost world. Its beginning and its two endings come up as a title on the screen, not in chat. Once it's over, `Comings.offering` answers `ended`: a patron can still be fought and killed, and nothing falls for it. `/incursion restore` also lets others come again after an ending.
+
+## 0.40.34 (2026-12-29): Whoever can fly can take off from the water (#4419)
+
+- **The same press works in the water**: treading it, swimming, or right under. A flight used to end the moment its flyer went into the water, and that same rule refused one begun there. A flight begun in the water now lasts till you've been out of it for half a second (`WaterTakeOff`); after that, diving back in ends it as ever.
+- **From under water too**: Wind (R), the Z Fighter's ki flight (Z + scroll), the wreaths (double-tap Jump), Pyre's Flame Jet (G; water still burns it), and Smoke's Vapour Form (with it switched on, press Sprint; the sprint you dive in with doesn't throw you back out).
+- **Refused anywhere in water before**: the nanites' thrusters (and the limb thrusters), Arsenal's ridden blade, the Storm Hammer's flight, the symbiote's wings (spread them in the water, then flap with your head out).
+- **Jump held at the surface** now lifts Talon, Keen, a scattered Hive, and a gliding Wisp or Revenant out of the water.
+- **Flight like creative's** (Nadir, a Druid's hawk): the double tap works while you swim too; vanilla only took it from someone treading water.
+- **The Solmeri's jump bar** comes up in water you can wade in (with the Kingdoms change of the same day).
+- Swim burst, breach and fast swim stay out of the way while you fly out. The nanites' scout swarm and the Flame Avatar's fire feet are still stopped by water, as their own rules say.
+- Tests: `WaterTakeOffTests`. Built; not played.
+
+## 0.40.35 (2026-12-29): the Solmeri's charged punch lands where you aim (#4417)
+
+- **Where the crosshair is** (Andy, 2026-12-29: "the charged punch should cause the impact where the player's crosshair is, it only seems to work on the ground and straight forward"): all three ways of throwing it now go along your look, up, down or level, standing, crouched or in flight. Before, one thrown in the air was always bent downward, a crouched one always went flat ahead, and the impact was always drawn a step in front of you.
+- With nobody in the fist's reach, a full one goes on to what the crosshair is on, up to 9 blocks off however new you are to it: someone there takes the shockwave, and the ground or a wall breaks there, throwing whoever stands by it.
+- **In the air, looking up**, it's thrown straight and sends them up. Looking level or down it is still the one over the top that drives them into the ground.
+- **The Seacarver** starts its trench where the crosshair meets the ground; aimed at a wall, up, or through open air it tears straight along your look. Standing and looking about level, it still starts at your feet.
+- The Solmeri themselves throw it the same way, so one in the air can hit somebody above them.
+- `mortal.gravitas.ChargedPunch` (land, burst, met, carveFrom, take). Three more game tests. Reason only. Built by CI; not played.
+
+## 0.40.36 (2026-12-29): past days - every day of the Overworld is kept (#4404)
+
+- **Nothing to see yet.** This is the first part of going back in time (Andy, 2026-12-29): from the first start with it, every Minecraft day of the
+  Overworld (with the Aether and the Nether stacked on it) is written down, so it can be walked into once the next parts are in. Days before that can't be had.
+- **What's kept** (`past/PastDays`, `PastStore`, `PastSection`, in the world's `jaymospowers/past`): the day each chunk was first in a player's view (land
+  made ahead doesn't count; what was already lived in counts as found on the first day), a copy of each sixteen blocks cubed the first time something in
+  it changes on a new day, chests and all, and where players walked, twice a second.
+- **What isn't:** growing, melting, flowing and grass spreading aren't changes, so those may look like today's. Paintings, item frames and animals aren't kept.
+- **Room:** it stops at 5 GB, or with under 15 GB free on the disk. Each day's cost is in the server's log ("Day 12 is kept: ..."); `/past` says it now (operators).
+- Built and game-tested; not played, and not tried on the Deck.
+
+## 0.40.37 (2026-12-29): past days - one can be walked into (operators only, for now) (#4405)
+
+- **`/past go <day>` and `/past home`** (operators, for testing): the Overworld as it stood at the end of that day, where you're standing or on the nearest
+  ground there was. A door home stays open behind you. It only goes to days that have been kept (`past-days-kept`).
+- **Its edges:** a chunk nobody had found by then isn't there at all. Fall off the edge, or die, and you wake where you left from, with what you had.
+- **Two players** can be in the same day together, or in two different days (`dimension/past`, `past_too`). A third day has to wait until one is empty.
+- **How:** `past/PastLand` lays each chunk from the copies of that day where something has changed since, and from today's land where nothing has. `past/PastVisits`
+  is the going, the door and the way home. Each visit starts afresh; nothing done there reaches today yet.
+- Built and game-tested; not played.
+
+## 0.40.38 (2026-12-29): past days - what you change there reaches today (#4406)
+
+- **Where the ground is still the same** as it was that day, what's built or broken in a past day is so today too, and on every day between (Andy's pick,
+  2026-12-29). Where something else has been done since, that stands, and so it does on the days after it. It happens as the last visitor leaves the day.
+- **Never touched:** a chest or machine with something in it today. What's put in a chest there stays there; signs, banners and heads keep what they say.
+- **New gold blocks and the like** (`tags/block/past_stays_past`) placed there don't come through, or a trip would double them.
+- **How:** `past/PastChanges` notes what changes in a past day; `PastStore` keeps it as edits laid over the copies. Today's land is changed a little at a time, and
+  what's left to do outlives a restart.
+- Built and game-tested; not played.
+
+## 0.40.39 (2026-12-29): past days - the Waydial's second ring, a Chrono's leap, and one thing a trip (#4408)
+
+- **The Farwatch's Waydial has a second ring, for days gone by** (Andy's pick, 2026-12-29). Once you're one of them, sneak and use it: further out than the worlds,
+  the pointer turns a ring of days, and the mouse wheel one day at a time. A round gate opens in front of you for 20 seconds, and anybody can follow through it.
+  Without sneaking it opens on the day it was last turned to. It has the same wait as a door to a world.
+- **A Chrono can turn their leap to a day**: Sneak + B as ever, and while it winds up the mouse wheel goes back a day at a time (faster if you keep turning). Players
+  inside the motes come too. Left alone, it still goes to the ruined city. In a past day, Sneak + B brings you home. The hole a Chrono runs into is as it was.
+- **One thing a trip:** the stack in your hand as you go through the door home. Everything else from there turns to dust, also what's in your ender chest, worn, or in
+  a box you brought. A box you take comes empty. Fall or die there and nothing comes with you but what you brought.
+- **How:** `past/PastLuggage`; gates in `past/PastVisits`; `FutureWindUp` has the leap. Only players leave a past day.
+- Built and game-tested; not played.
+
+## 0.40.40 (2026-12-29): past days - the Farwatch want back what you brought home (#4409)
+
+- **A minute after you come home with something, one of the Farwatch comes down and asks for it** (Andy's pick, 2026-12-29), and again each day till they've had an
+  answer. Give it back and that's the end of it. Say you haven't got it on you, and they come back tomorrow.
+- **Keep it, and if you're one of them** you stand one world lower and your ring of days is shut for three days. **If you're not, they fight you for it:** fall, and they
+  take it; win, and it's yours, but they're dead for good.
+- They need MCA, as the Farwatch always have. Without it nobody asks.
+- **How:** `farwatch/FarwatchRecovers`. Built, not played.
+
+## 0.40.41 (2026-12-29): past days - who you meet there (#4410)
+
+- **The players as they were:** pale figures of you, walking where you walked that day at that time of day, your own skins half there. They can't be touched.
+- **The townspeople as they were:** with their own faces, clothes and names, going where they went. They can't be talked to, traded with or hurt. They're written down
+  from now on, every five seconds while a player is near, so a day from before this has none.
+- **Real monsters at night.** They come as they do today, can kill you, and drop nothing.
+- **How:** `past/PastFigures`, `PastShade`; `PastStore` keeps `folk/` and `faces.dat`. Needs the Kingdoms of the same day for the townspeople.
+- Built and game-tested; not played.
+
+## 0.40.42 (2026-12-29): past days - the Farwatch's case room, the four cases, and promotions (#4411)
+
+- **The Farwatch have work for you once you're one of them** (Andy's picks, 2026-12-29). There's a room off the hall in their rock with a board across the end wall and a
+  desk with your name over it. Use the board, or ask any of them "Have you anything for me?". Up to three cases at a time, new ones each day; you're on one at a time,
+  and nothing happens until you go.
+  - **Gone to ground:** somebody from another world hides on a day you've lived, where you walked that day. Find them and beat them.
+  - **Left behind:** a gun from the ruined city (without TaCZ, a recovery compass) is in a chest on that day. Get it out within five minutes of coming near and walk home. It
+    doesn't count as your one thing, and they keep it.
+  - **Hiding on another world:** the same, today, on the Hush or any world you've stood on, the Wroth and the planets too.
+  - **Your own face** (from the second standing): the evil you goes back to the first day your bed stood there, to burn the house round it. Beat them and it's undone. Fall or leave
+    with them still at it, and it's burnt today too.
+- **Promotions:** Runner (the ring turns back seven days), Warden at 2 cases (thirty days), Snuffer at 5 (every day), Keeper at 9. A Chrono's own leap isn't held to this.
+- A line over the hotbar says which way and how far while you're on one.
+- **How:** `past/Cases`, `past/CaseRoom`, `past/CaseBoardBlock`; `PastChanges.mark` and `undo`. To try: `/past case hides|left|worlds|self`, `/past case closed <many>`.
+- Built and game-tested; not played.
+
+## 0.40.43 (2026-12-29): past days - the snuffer and the Guttering (#4412)
+
+- **At your third standing with the Farwatch you're given a snuffer** (Andy's picks, 2026-12-29). A blow with it puts out something small at once, and anybody else once they're
+  under a third of their health: somebody in a case, a raider, another player where fighting is on. Lose it and any of them gives you another. It never works on
+  townspeople who aren't after you, pets, anybody named, or anything with more than 220 health.
+- **They go to the Guttering:** broken pieces of worlds that fell, hanging side by side with cracks to jump, and a moth the size of a house eating its way through after you.
+  What you've put out is there too.
+- **It happens to you as well.** Keep what you carried out of a day, without being one of them, and two Snuffers come with the one who asked. Whoever they beat isn't
+  dead but put out. One candle still burns, 130 to 180 blocks off, with a light over it and a line over the hotbar saying which way. Reach it and you're back where you were,
+  with all you had. Fall or be beaten and you're put back where you last stood; the third time one of the Farwatch walks you out.
+- **A snuffer taken off a Snuffer** (one in two lets go of theirs) removes something small outright, and does nothing else.
+- **How:** `past/Guttering`, `past/GutterLand` (its generator), `past/WorldMoth`, `past/Snuffer`; `client/past/WorldMothRenderer`, painted by `tools/gen_world_moth.py`. To
+  try: `/guttering`, `/guttering out`.
+- Built and game-tested; not played.
+
+## 0.40.44 (2026-12-29): past days - the Candlehall, at the end of time (#4413)
+
+- **Keepers can go to the Candlehall** (Andy's note, 2026-12-29: "The candlehall should be at the end of time with oskar there as well keeping"). At nine closed cases the
+  Waydial has it among the worlds. Anybody can follow through the door, and whoever has been there once can come again.
+- **A candle for every world** stands down the middle of a long hall, dark if that world's lost. Touch one and a door opens to it, if you could have opened one yourself.
+- **A candle for every day that's kept** burns on the steps along both walls, in order from the first. Touch one and a gate opens to that day, whatever your ring reaches.
+- **The old Oskar keeps it**, white-haired, whatever has become of him before then. He'll tell you what the place is and why he laughs, and he'll see you home.
+- At the far end the wall is open on the dark, with one huge candle in it: the one the others were lit from. It does nothing yet. The First Flame is to be lit there.
+- **How:** `past/Candlehall`, `past/CandleLand` (its generator).
+- Built and game-tested; not played.
+
+## 0.40.45 (2026-12-29): past days - the ruined city on the ring (#4414)
+
+- **The Waydial's second ring has the ruined city on it** (Andy's pick, 2026-12-29), at the top, past the last day. It opens a gate there in front of you as it does to a day, for
+  anybody to follow, once the city's in place. There the ring has one mark: back to where each of you came from. A Chrono's leap still goes there as it did.
+- What you bring out of the city is yours, as before: the one thing a trip is for the days.
+- **How:** `PastVisits.city`, `Future.through`. `PastVisits.TIMES` is for the times to come after it, each with a world of its own that's opened and left as a day's is.
+- Built and game-tested; not played.

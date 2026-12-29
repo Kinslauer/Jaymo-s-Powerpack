@@ -32,6 +32,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>Swim burst: a fresh press of Sprint while swimming surges you along your look ({@link SwimBurst}).</li>
  * <li>Breach: a fresh Jump while sprint-swimming at the surface throws you out of the water along your look ({@link Breach}); you
  * come down into a slide on the ground, or skip off the water if you land on it shallow and fast.</li>
+ * <li>Flight out of a swim: one who flies as in creative (a power's or a shape's {@code mayfly}) double-taps Jump while swimming too.</li>
  * <li>Leap into prone: the Crawl key, or Sneak + a scroll down, in the air within {@link Leap#WINDOW_TICKS} of a sprint jump ({@code CrawlTaps} and {@code StanceScroll} ask {@link #leap} first).</li>
  * <li>Air roll: a fresh Sprint press within {@link AirRoll#WINDOW_TICKS} of a sprint jump, with the Air Roll perk; after a
  * bullet jump, any time in the flight, keeping its speed (the momentum roll).</li>
@@ -59,6 +61,10 @@ import net.minecraft.world.phys.Vec3;
 public final class RunMovesClient {
 	/** The same tap length and double-tap window as {@code SneakZoom}'s and {@code AirFlipClient}'s. */
 	static final int TAP_HOLD_TICKS = 3, DOUBLE_TAP_TICKS = 6;
+	/** Double-tap Jump, for one who flies as in creative, within this many ticks: vanilla's own window. */
+	static final int FLY_TAP_TICKS = 7;
+	/** The deepest water (blocks) Jump still jumps in rather than swims up in, vanilla's: a flyer's jump bar comes up in it. */
+	static final double WADING = 0.4;
 	/** A fall this long (blocks) counts as a landing the safety tap is for. */
 	static final double SAFETY_FALL = 2.5;
 	/** The charge bar's orange peak (ARGB): still to fill, and filled. */
@@ -90,6 +96,8 @@ public final class RunMovesClient {
 	/** The fall of this run of air (blocks), and the tick a real fall last landed. */
 	private static double fall;
 	private static long landedAt = Long.MIN_VALUE / 2;
+	/** Client tick of the last Jump pressed while swimming. */
+	private static long swimJumpAt = Long.MIN_VALUE / 2;
 	/** Client ticks of the last swim burst (it lifts FastSwim's speed cap for {@link SwimBurst#SURGE_TICKS}) and of the last breach (or skip). */
 	private static long burstAt = Long.MIN_VALUE / 2, breachAt = Long.MIN_VALUE / 2;
 	/** A breach leap is in the air, and the skips it has made. */
@@ -309,7 +317,7 @@ public final class RunMovesClient {
 		boolean bothLetGo = charge > 0 && !jump && !sneak && sneakWas;
 		boolean still = onGround && (sneak && sneakHeld > ChargeJump.START_TICKS || bothLetGo) && !doubleTap && !input.forward() && !input.backward()
 			&& !input.left() && !input.right() && player.getDeltaMovement().horizontalDistance() < ChargeJump.MOVE_CANCEL
-			&& !player.isInWater() && ChargeJump.allowed(player);
+			&& (!player.isInWater() || player.getFluidHeight(FluidTags.WATER) <= WADING && KingdomsCompat.canTakeOff(player)) && ChargeJump.allowed(player);
 		armed = still && sneak && (!com.jaymospowers.client.jump.BulletJumpClient.chordReady(player) || KingdomsCompat.canTakeOff(player));
 		if (!armed && !(still && bothLetGo && KingdomsCompat.canTakeOff(player))) {
 			charge = 0;
@@ -426,8 +434,19 @@ public final class RunMovesClient {
 			tickBreach(player, now);
 		}
 		boolean swimming = player.isSwimming() && player.isInWater() && !player.isPassenger() && !player.isSpectator() && Freerun.canMove(player);
-		if (!swimming) {
+		if (!swimming || (jumpPressed || sprintPressed) && aloft(player)) {
+			// (flying, still on the way out of the water: the keys are the flight's)
 			return;
+		}
+		if (jumpPressed && player.getAbilities().mayfly) {
+			// vanilla won't take a swimmer's double tap for flying, though it takes one who only treads water
+			if (now - swimJumpAt <= FLY_TAP_TICKS) {
+				swimJumpAt = Long.MIN_VALUE / 2;
+				player.getAbilities().flying = true;
+				player.onUpdateAbilities();
+				return;
+			}
+			swimJumpAt = now;
 		}
 		if (sprintPressed && now - burstAt >= SwimBurst.COOLDOWN && SwimBurst.hasAir(player) && Feathers.canSpend(player, SwimBurst.COST)
 			&& com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.SWIM_BURST)) {
@@ -449,6 +468,11 @@ public final class RunMovesClient {
 			breachAt = now;
 			send(RunMoves.BREACH, 0L);
 		}
+	}
+
+	/** Whether {@code player} is flying, on whatever holds them up. */
+	private static boolean aloft(LocalPlayer player) {
+		return player.getAbilities().flying || com.jaymospowers.client.FlightRolls.flying(player) || KingdomsCompat.flying(player);
 	}
 
 	/** In the air from a breach: a landing on the ground slides (still sprinting), one on the water skips if shallow and fast enough, else swims on. */
@@ -481,7 +505,7 @@ public final class RunMovesClient {
 	}
 
 	private static void tickFastSwim(LocalPlayer player, long now) {
-		if (!FastSwim.active(player) || !player.isSwimming() || !player.isInWater()) {
+		if (!FastSwim.active(player) || !player.isSwimming() || !player.isInWater() || aloft(player)) {
 			return;
 		}
 		Vec3 v = player.getDeltaMovement().add(player.getLookAngle().scale(FastSwim.PUSH));
@@ -560,7 +584,7 @@ public final class RunMovesClient {
 
 	private static void reset() {
 		sneakWas = jumpWas = sprintWas = wasOnGround = breaching = leapt = airRolled = false;
-		sprintJumpAt = Long.MIN_VALUE / 2;
+		sprintJumpAt = swimJumpAt = Long.MIN_VALUE / 2;
 		sneakHeld = charge = skyCheck = hideTicks = keepSprint = 0;
 		skyDiving = longJumped = doubleTap = armed = false;
 		trickAt = -1L;

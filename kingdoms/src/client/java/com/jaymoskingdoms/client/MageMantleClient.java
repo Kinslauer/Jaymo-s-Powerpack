@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.MageMantle;
+import com.jaymoskingdoms.WaterTakeOff;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
 import com.jaymoskingdoms.spirits.ThessalyWings;
@@ -63,7 +64,7 @@ public final class MageMantleClient {
 		boolean jump = minecraft.options.keyJump.isDown() && minecraft.gui.screen() == null;
 		boolean pressed = jump && !wasJump;
 		wasJump = jump;
-		if (!can(player)) {
+		if (!can(player) || hovering && WaterTakeOff.ends(player)) {
 			stop(player);
 			return;
 		}
@@ -91,13 +92,14 @@ public final class MageMantleClient {
 	private static boolean can(LocalPlayer player) {
 		SpiritState state = Spirits.state(player);
 		return MageMantle.holds(player) && !(state != null && ThessalyWings.spread(state)) && !player.getAbilities().flying && !player.isFallFlying()
-			&& !player.isPassenger() && !player.isInWater() && !player.isInLava() && ClientPlayNetworking.canSend(MageMantle.Aloft.TYPE);
+			&& !player.isPassenger() && !player.isInLava() && ClientPlayNetworking.canSend(MageMantle.Aloft.TYPE);
 	}
 
 	private static void start(LocalPlayer player) {
 		hovering = true;
 		Vec3 v = player.getDeltaMovement();
-		velocity = player.onGround() ? new Vec3(v.x, LIFT, v.z) : v;
+		WaterTakeOff.begin(player);
+		velocity = player.onGround() || player.isInWater() ? new Vec3(v.x, LIFT, v.z) : v;
 		player.setDeltaMovement(velocity);
 		ClientPlayNetworking.send(new MageMantle.Aloft(true));
 	}
@@ -129,6 +131,10 @@ public final class MageMantleClient {
 		}
 		if (wishY == 0.0 && wishX * wishX + wishZ * wishZ < 1.0E-4) {
 			wishY = Math.cos(ticks * 0.1) * BOB;
+		}
+		if (player.isInWater() && !input.shift()) {
+			// taking off from the water: up out of it
+			wishY = MageMantle.RISE;
 		}
 		// no higher than the mantle holds above the ground (over a drop, it settles down to it)
 		double above = above(player, MageMantle.HEIGHT + 2.0);

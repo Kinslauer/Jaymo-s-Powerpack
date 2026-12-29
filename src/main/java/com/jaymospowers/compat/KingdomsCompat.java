@@ -750,6 +750,12 @@ public final class KingdomsCompat {
 		return top instanceof Float t && most instanceof Float m ? t * m : 0.0F;
 	}
 
+	/** Whether {@code player} is up on one of Kingdoms' own flights: the Solmeri's, or a Valor's wings. Works on both sides. False without Kingdoms. */
+	public static boolean flying(Player player) {
+		return Boolean.TRUE.equals(call("GravitasPlayers", "flying", new Class<?>[] {net.minecraft.world.entity.LivingEntity.class}, false, player))
+			|| Boolean.TRUE.equals(call("ValorWings", "flying", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player));
+	}
+
 	/**
 	 * Client: whether a charge jump let go in the orange now would launch {@code player} into the Solmeri's flight ({@code GravitasClient}).
 	 * False without Kingdoms.
