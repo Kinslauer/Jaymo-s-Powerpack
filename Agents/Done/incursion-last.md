@@ -1,5 +1,5 @@
 ---
-status: waiting
+status: done
 pr: 4407
 branch: claude/incursion-last
 updated: 2026-12-29
@@ -19,3 +19,6 @@ PR [#4407](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4407) — open, w
 
 ## Not checked
 - Not played in-game.
+
+## Notes
+- 2026-12-29 15:37 PR #4407 is merged into master; moved to Agents/Done.
