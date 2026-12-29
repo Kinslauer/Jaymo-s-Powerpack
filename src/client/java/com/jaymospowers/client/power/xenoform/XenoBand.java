@@ -302,7 +302,10 @@ public final class XenoBand {
 	public static void submitFirstPerson(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, PlayerModel model) {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		if (arm != model.leftArm || player == null || !com.jaymospowers.power.xenoform.XenoformPower.has(player)
-			|| com.jaymospowers.power.xenoform.XenoformState.transformed(player) || player.isInvisible()) {
+			|| com.jaymospowers.power.xenoform.XenoformState.transformed(player) || player.isInvisible()
+			|| com.jaymospowers.power.xenoform.XenoBands.wearing(player)
+				&& com.jaymospowers.baubles.Baubles.hidden(player, com.jaymospowers.baubles.Baubles.WRIST_SLOT)
+				&& XenoformSlamView.pop <= 0.02F) {
 			return;
 		}
 		poseStack.pushPose();

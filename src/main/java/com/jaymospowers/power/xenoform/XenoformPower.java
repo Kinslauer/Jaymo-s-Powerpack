@@ -766,6 +766,11 @@ public final class XenoformPower implements Power {
 	}
 
 	@Override
+	public boolean ultimateAnswers(Player player) {
+		return !XenoBands.besidePower(player) && Power.super.ultimateAnswers(player);
+	}
+
+	@Override
 	public void onLost(ServerPlayer player) {
 		Live live = live(player);
 		if (live.form != null) {
@@ -774,6 +779,27 @@ public final class XenoformPower implements Power {
 		LIVES.remove(player.getUUID());
 		KEPT.remove(player.getUUID());
 		XenoBands.unworn(player);
+		clearBandState(player, false);
+	}
+
+	/** Called by {@link XenoBands} when the band is taken off the wrist: reverts and clears state while keeping recharge. */
+	static void onBandRemoved(ServerPlayer player, boolean fx) {
+		Live live = LIVES.get(player.getUUID());
+		if (live != null && live.form != null) {
+			revert(player, false, fx);
+		}
+		Live gone = LIVES.remove(player.getUUID());
+		if (gone != null && (gone.recharge > 0 || gone.charge >= 0.0F)) {
+			KEPT.put(player.getUUID(), new int[] {gone.recharge, gone.rechargeTotal, Math.round(gone.charge)});
+		}
+		clearBandState(player, true);
+	}
+
+	private static void clearBandState(ServerPlayer player, boolean clearBand) {
+		if (clearBand) {
+			player.removeAttached(XenoformState.BAND);
+			player.removeAttached(BandUpgrades.UPGRADES);
+		}
 		player.removeAttached(XenoformState.RIVAL);
 		player.removeTag(XenoformState.RIVAL_TAG);
 		player.removeAttached(XenoformState.HUD);
@@ -847,7 +873,7 @@ public final class XenoformPower implements Power {
 				com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.dry", 1);
 				revert(player, false, true);
 			} else {
-				live.corrupted = com.jaymospowers.core.Fate.isCorrupted(player);
+				live.corrupted = !XenoBands.besidePower(player) && com.jaymospowers.core.Fate.isCorrupted(player);
 				live.body().tick(player, live);
 				syncAct(player, live);
 				if (live.corrupted && live.form != null) {
@@ -889,6 +915,8 @@ public final class XenoformPower implements Power {
 			if (!charged(player)) {
 				// (0.19.85) an unforged band holds no charge, only its recharge: kept full so it's ready once that's done
 				live.charge = capacity;
+			} else if (live.charge > capacity) {
+				live.charge = capacity;
 			}
 			boolean wasReady = live.recharge <= 0 && charge(player, live) >= SLAM_MIN;
 			if (live.recharge > 0) {
@@ -911,7 +939,9 @@ public final class XenoformPower implements Power {
 			}
 			tickScan(player, live);
 			tickAscension(player);
-			XenoVoices.tick(player);
+			if (!XenoBands.besidePower(player)) {
+				XenoVoices.tick(player);
+			}
 			// corrupted: now and then the band changes you without being asked
 			if (live.recharge <= 0 && !player.isCreative() && glitchy(player)
 				&& player.getRandom().nextInt(GLITCH_SELF_TICKS) == 0) {
@@ -1021,6 +1051,7 @@ public final class XenoformPower implements Power {
 			return;
 		}
 		player.setAttached(XenoformState.BAND, band.plus(form.id));
+		XenoBands.saveWorn(player);
 		Component name = form.name().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true));
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.xenoform.unlocked", name).withStyle(ChatFormatting.GREEN));
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.unlocked_overlay", name));
@@ -1067,7 +1098,7 @@ public final class XenoformPower implements Power {
 
 	/** (0.18.123) Whether the band glitches: corrupted (unless the Steady module holds it), or the Wild module forcing it. */
 	static boolean glitchy(Player player) {
-		return BandUpgrades.wild(player) || com.jaymospowers.core.Fate.isCorrupted(player) && !BandUpgrades.steady(player);
+		return BandUpgrades.wild(player) || !XenoBands.besidePower(player) && com.jaymospowers.core.Fate.isCorrupted(player) && !BandUpgrades.steady(player);
 	}
 
 	/** A glitch always shows: static on the screen, a sour note, and a line saying what the band did. */
@@ -1204,6 +1235,12 @@ public final class XenoformPower implements Power {
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
 		Live live = live(player);
+		if (XenoBands.besidePower(player)) {
+			if (down) {
+				hint(player, live, Component.translatable("message.jaymospowers.xenoform.ultimate_beside"));
+			}
+			return;
+		}
 		XenoForm form = live.form;
 		if (form == null) {
 			if (!down) {
@@ -1221,7 +1258,9 @@ public final class XenoformPower implements Power {
 		if (form.ultimateIsMove()) {
 			// (patch 6) a one-off move (Nadir's Three Worlds Film): no Ultimate form, no flash of its own
 			if (down && form.onUltimate(player, live)) {
-				Mastery.used(player);
+				if (!XenoBands.besidePower(player)) {
+					Mastery.used(player);
+				}
 			} else if (!down) {
 				form.onUltimateRelease(player, live);
 			}
@@ -1293,7 +1332,9 @@ public final class XenoformPower implements Power {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.5F, 1.6F);
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.ORBIT, ULT_FILM_TICKS, 0.0);
 		player.sendOverlayMessage(form.ultimateName().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true)));
-		Mastery.used(player);
+		if (!XenoBands.besidePower(player)) {
+			Mastery.used(player);
+		}
 	}
 
 	private static boolean slotReady(Live live, int slot, long now) {
@@ -1305,7 +1346,7 @@ public final class XenoformPower implements Power {
 	 * human; {@code Fate.ascend} then tells the player and turns C on.
 	 */
 	private static void tickAscension(ServerPlayer player) {
-		if (player.tickCount % ASCEND_CHECK_EVERY != 0 || com.jaymospowers.core.Fate.isAscended(player)) {
+		if (XenoBands.besidePower(player) || player.tickCount % ASCEND_CHECK_EVERY != 0 || com.jaymospowers.core.Fate.isAscended(player)) {
 			return;
 		}
 		if (XenoformState.band(player).unlocked().stream().filter(id -> XenoForms.get(id) != null && !XenoForms.get(id).hidden()).count() >= XenoForms.scannable()
@@ -1415,7 +1456,7 @@ public final class XenoformPower implements Power {
 		player.removeAttached(XenoformState.ENDING);
 		player.addTag(XenoformState.TAG);
 		player.addTag(XenoformState.TAG + ":" + form.id);
-		live.corrupted = com.jaymospowers.core.Fate.isCorrupted(player);
+		live.corrupted = !XenoBands.besidePower(player) && com.jaymospowers.core.Fate.isCorrupted(player);
 		apply(player, form);
 		player.setHealth(form.health);
 		player.removeEffect(MobEffects.LEVITATION);
@@ -1430,7 +1471,9 @@ public final class XenoformPower implements Power {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.4F, 1.8F);
 		player.sendOverlayMessage(form.name().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true)));
 		form.onEnter(player, live);
-		Mastery.used(player);
+		if (!XenoBands.besidePower(player)) {
+			Mastery.used(player);
+		}
 		com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.slam", 1);
 		com.jaymospowers.core.trials.PowerTrials.reach(player, "xenoform.forms", XenoformState.band(player).unlocked().size());
 		live.hudDirty = true;
@@ -1549,7 +1592,9 @@ public final class XenoformPower implements Power {
 			BandFlash.flash(player, at);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 			if (knockout) {
-				com.jaymospowers.core.Fate.addCorruption(player, KNOCKOUT_CORRUPTION);
+				if (!XenoBands.besidePower(player)) {
+					com.jaymospowers.core.Fate.addCorruption(player, KNOCKOUT_CORRUPTION);
+				}
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0, false, false));
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.xenoform.knocked_out").withStyle(ChatFormatting.RED));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 1.0F, 0.5F);
@@ -1611,7 +1656,9 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.core.UltimateFilm.shared(player, com.jaymospowers.core.UltimateFilm.MORPH, first ? ULT_FILM_FIRST : ULT_FILM_TICKS,
 			java.util.List.of(ult.morphParts()), first, ULT_FILM_WITNESS, ULT_FILM_COMBAT);
 		player.sendOverlayMessage(ult.name().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true)));
-		Mastery.used(player);
+		if (!XenoBands.besidePower(player)) {
+			Mastery.used(player);
+		}
 		return true;
 	}
 
@@ -1692,7 +1739,8 @@ public final class XenoformPower implements Power {
 	private static boolean lastStandReady(ServerPlayer player, Live live, DamageSource source) {
 		XenoForm form = live.form;
 		return form != null && live.ult == null && form.evolved() != null && !form.ultimateIsMove() && !live.ultBroken && !live.lastStandSpent
-			&& com.jaymospowers.core.Fate.isAscended(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && greatFoe(player, source);
+			&& !XenoBands.besidePower(player) && com.jaymospowers.core.Fate.isAscended(player)
+			&& !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && greatFoe(player, source);
 	}
 
 	/** (0.20.9) The last stand: the Ultimate comes on by itself, once per change. Returns whether it did (the caller then cancels the hit). */
@@ -1827,7 +1875,7 @@ public final class XenoformPower implements Power {
 	 * on themselves doesn't count).
 	 */
 	public static float grow(LivingEntity victim, DamageSource source, float damage) {
-		if (source.getEntity() instanceof ServerPlayer player && player != victim && formOf(player) != null) {
+		if (source.getEntity() instanceof ServerPlayer player && player != victim && formOf(player) != null && !XenoBands.besidePower(player)) {
 			return damage * (1.0F + DAMAGE_PER_UNLOCK * Mastery.unlocked(player));
 		}
 		return damage;
@@ -1851,10 +1899,13 @@ public final class XenoformPower implements Power {
 
 	// ---------------------------------------------------------------- (0.18.92) the band's charge
 
-	/** The band's full charge: mastery grows it from {@link #CHARGE_MIN} to {@link #CHARGE_MAX}. */
+	/** The band's full charge: mastery grows it from {@link #CHARGE_MIN} to {@link #CHARGE_MAX}, halved beside another power. */
 	public static int capacity(Player player) {
 		if (player.isCreative()) {
 			return CHARGE_MAX;
+		}
+		if (XenoBands.besidePower(player)) {
+			return Math.max(SLAM_MIN, Math.round(CHARGE_MIN * BandUpgrades.capacityFactor(player) * XenoBands.BESIDE_CHARGE));
 		}
 		float mastery = Mth.clamp(Mastery.unlocked(player) / (float)Mastery.ALL, 0.0F, 1.0F);
 		// (0.18.123) the Cell module and Bigger Charge
@@ -1869,10 +1920,11 @@ public final class XenoformPower implements Power {
 		return player.isCreative() || BandUpgrades.get(player).reforged();
 	}
 
-	/** (0.19.85) An unforged band's change: a random {@link #TIMER_MIN}-{@link #TIMER_MAX}, lengthened by Bigger Charge. */
+	/** (0.19.85) An unforged band's change: a random {@link #TIMER_MIN}-{@link #TIMER_MAX}, lengthened by Bigger Charge, halved beside another power. */
 	static int timer(Player player) {
 		int ticks = TIMER_MIN + player.getRandom().nextInt(TIMER_MAX - TIMER_MIN + 1);
-		return Math.max(SLAM_MIN, Math.round(ticks * (1.0F + BandUpgrades.CHARGE_PER_RANK * BandUpgrades.rank(player, BandUpgrades.Skill.CHARGE))));
+		float share = XenoBands.besidePower(player) ? XenoBands.BESIDE_CHARGE : 1.0F;
+		return Math.max(SLAM_MIN, Math.round(ticks * (1.0F + BandUpgrades.CHARGE_PER_RANK * BandUpgrades.rank(player, BandUpgrades.Skill.CHARGE)) * share));
 	}
 
 	/** (0.18.123) How long an empty band takes to fill as yourself: {@link #REFILL_TICKS}, cut by Faster Recharge. */

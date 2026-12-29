@@ -5,6 +5,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.breath.Breath;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
@@ -47,6 +48,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -64,8 +66,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Up and out.</b> Anyone in the air (power flight, wings, an elytra, a flying mount; not a pod) who climbs to the top of the
  * high sky ({@link #gateY}) comes out in deep space just off home's face, over the place they left ({@link #homeExit}), still
  * moving.</li>
- * <li><b>To a world.</b> Fly into a far world and you come down into its sky over a landing, slowed and kept from the fall. Each
- * world asks a vanilla experience level ({@link #LEVELS}); short of it, its air throws you back out. Arriving reads its chart.</li>
+ * <li><b>To a world.</b> Fly into a far world and you come down into its sky over a landing, slowed and kept from the fall,
+ * whatever your level (Andy: "remove the level required to touch down on planets"). Arriving reads its chart.</li>
  * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it, facing home. Fly back to home and
  * into its air, and you come down into the top of the high sky over the part of home you went in at ({@link #homeSpot}).</li>
  * <li><b>No air out there.</b> The Solmeri and those attuned to ki need no air ({@link #needsNoAir}). A Z Fighter breathes on ki ({@link #KI_AIR} a
@@ -74,7 +76,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Reentry burns.</b> For {@link #REENTRY_TICKS} after coming down into a world's air (a far world's, or home's), a body
  * with no ki to shell it is set alight and burned ({@link #REENTRY_DAMAGE} a second); a Z Fighter spends {@link #KI_SHELL} ki a
  * second to come through untouched. Fire resistance keeps the flames off as it does any fire. One of the Solmeri's blood is hardy
- * to it, and only their clothes char ({@link com.jaymospowers.core.wet.Charred}).</li>
+ * to it, and only their clothes char ({@link com.jaymospowers.core.wet.Charred}); the ki attuned are shelled from it for nothing.</li>
+ * <li><b>Heat and cold.</b> Neither the sun's heat nor the cold of space touches the Solmeri or the ki attuned ({@link #hardy},
+ * {@link #temperate}). The sun's light still throws them back.</li>
  * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
  * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}).</li>
  * </ul>
@@ -128,8 +132,6 @@ public final class SpaceFlight {
 	static final double REEF_RADIUS = 60.0;
 	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
 	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
-	/** Vanilla experience levels each far world asks, by destination index. */
-	public static final int[] LEVELS = {15, 25, 25, 35, 40, 30};
 	/** Every world a flyer can come down on: the six far worlds, and Solmere. */
 	private static final int[] OPEN_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW,
 		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
@@ -356,12 +358,6 @@ public final class SpaceFlight {
 		}
 		ShoreWorld shore = ShoreWorld.of(index);
 		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
-	}
-
-	/** The vanilla experience level a flyer needs to come down on destination {@code index}. */
-	public static int level(int index) {
-		// (whoever can get as far as the Far Shore can land there: Andy's pick)
-		return index == ZFighterSpace.SOLMERE ? Solmere.FLYER_LEVEL : index < LEVELS.length ? LEVELS[index] : 0;
 	}
 
 	/**
@@ -674,10 +670,6 @@ public final class SpaceFlight {
 			if (distance > size(world)) {
 				continue;
 			}
-			if (!player.isCreative() && player.experienceLevel < level(world)) {
-				throwBack(player, centre, world, now);
-				return;
-			}
 			Vec3 motion = player.getRootVehicle().getDeltaMovement();
 			APPROACH.remove(id);
 			move(player, level, landing, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, world, now);
@@ -708,16 +700,10 @@ public final class SpaceFlight {
 		return new Vec3(ground.getX() + 0.5, Math.min(ground.getY() + above, level.getMaxY() - 4), ground.getZ() + 0.5);
 	}
 
-	/** Too green for this world: its air throws you back out, and you're told what it asks. */
-	private static void throwBack(ServerPlayer player, Vec3 centre, int world, int now) {
-		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", level(world),
-			Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())), now);
-	}
-
 	/**
 	 * The sun's heat, near it: within {@link #SUN_HEAT} of its middle a body with no ki or suit to shell it burns ({@link
 	 * #SUN_BURN} a second; fire resistance keeps the flames off, as any fire), and within {@link #SUN_RADIUS} its light throws
-	 * anyone back out. True when thrown back.
+	 * anyone back out. It doesn't burn the {@link #hardy}. True when thrown back.
 	 */
 	private static boolean sunHeat(ServerPlayer player, ServerLevel space, Vec3 at, int now) {
 		Vec3 sun = FarShore.sun(at);
@@ -726,7 +712,7 @@ public final class SpaceFlight {
 			throwBack(player, sun, Component.translatable("message.jaymospowers.space_flight.sun"), now);
 			return true;
 		}
-		if (near >= FarShore.sunHeat(at) || now % 20 != 0 || player.isCreative() || kiPays(player, KI_SHELL)
+		if (near >= FarShore.sunHeat(at) || now % 20 != 0 || player.isCreative() || hardy(player) || kiPays(player, KI_SHELL)
 			|| com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player)) {
 			return false;
 		}
@@ -760,7 +746,24 @@ public final class SpaceFlight {
 	 * Solmeri's blood, or one attuned to ki in Jaymo's Kingdoms (a Z Fighter with no such attuning breathes on their ki instead).
 	 */
 	public static boolean needsNoAir(ServerPlayer player) {
-		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaSwitch.out(player);
+		return hardy(player) || com.jaymospowers.power.zfighter.pangaea.PangaeaSwitch.out(player);
+	}
+
+	/**
+	 * Whether space's heat and cold can't touch {@code player} (Andy: "the heat and cold shouldnt affect ki attuned or solmeri in
+	 * space"): the Solmeri's blood, or one attuned to ki in Jaymo's Kingdoms.
+	 */
+	public static boolean hardy(Player player) {
+		return KingdomsCompat.solmeriBlood(player) || KingdomsCompat.kiAttuned(player);
+	}
+
+	/**
+	 * Whether {@code player} is {@link #hardy} and out in space: deep space, the high sky, or a world with no air to hold any
+	 * warmth ({@link Breath#airless}). Jaymo's Kitchen's body heat is held comfortable there. The weather of a world with air
+	 * (Glacia's cold, Cinder's heat) is its own.
+	 */
+	public static boolean temperate(Player player) {
+		return (player.level().dimension() == DEEP_SPACE || ZFighterHighSky.in(player) || Breath.airless(player.level())) && hardy(player);
 	}
 
 	/** A second out in the dark: a fighter breathes on ki, the Sky Mask gives breath, anyone else chokes. */
@@ -904,7 +907,8 @@ public final class SpaceFlight {
 			return;
 		}
 		reentry.next = now + 20;
-		boolean kiShelled = player.isCreative() || kiPays(player, KI_SHELL);
+		// (the Solmeri are done with above, so the hardy here are the ki attuned, whose shell costs them nothing)
+		boolean kiShelled = player.isCreative() || hardy(player) || kiPays(player, KI_SHELL);
 		boolean suitShelled = !kiShelled && com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player);
 		boolean shelled = kiShelled || suitShelled;
 		ServerPlayNetworking.send(player, new Heat(shelled));

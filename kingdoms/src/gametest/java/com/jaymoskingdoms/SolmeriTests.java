@@ -1217,13 +1217,16 @@ public final class SolmeriTests {
 	}
 
 	/** Up on their back nobody goes for them, the warriors have their say, and home is worth leave to stay where the gate isn't. */
-	@GameTest(maxTicks = 600)
+	@GameTest(maxTicks = 1200)
 	public void theChildWhoFellGoesHome(final GameTestHelper helper) {
 		floor(helper);
 		final ServerLevel level = helper.getLevel();
 		final ServerPlayer home = visitor(helper, new Vec3(1.5, 1.0, 1.5)), gate = visitor(helper, new Vec3(2.5, 1.0, 5.5));
 		final VillagerEntityMCA him = helper.spawn(net.conczin.mca.registry.EntitiesMCA.MALE_VILLAGER, new BlockPos(4, 1, 4));
 		HayYard.keep(level, new HayYard.Yard(him.blockPosition(), him.blockPosition(), false, true, false));
+		// (she only comes where the ground is awake (Tales#ground), and on a slow machine this plot's wasn't in time)
+		final BlockPos farm = him.blockPosition();
+		awake(level, farm, 2, true);
 		final Tale tale = Tale.get(HayYard.TALE);
 		check(helper, tale != null, "there is no such tale");
 		for (final ServerPlayer p : List.of(home, gate)) {
@@ -1236,14 +1239,16 @@ public final class SolmeriTests {
 		final java.util.Set<ServerPlayer> met = new java.util.HashSet<>();
 		helper.succeedWhen(() -> {
 			for (final ServerPlayer p : List.of(home, gate)) {
-				if (level.getServer().getTickCount() % 20 == 0 || p.getHealth() < 20.0F && level.getServer().getTickCount() % 5 == 0) {
-					JaymosKingdoms.LOGGER.info("[probe] {} t{}: at {} health {} with {} met {} farmer {}", p == home ? "home" : "gate", level.getServer().getTickCount(),
-						p.position().subtract(helper.absoluteVec(Vec3.ZERO)), p.getHealth(), p.getAttached(with), met.contains(p), him.position().subtract(helper.absoluteVec(Vec3.ZERO)));
+				if (level.getServer().getTickCount() % 20 == 0) {
+					JaymosKingdoms.LOGGER.info("[probe] {} t{}: at {} health {} with {} met {} ground awake {}", p == home ? "home" : "gate", level.getServer().getTickCount(),
+						p.position().subtract(helper.absoluteVec(Vec3.ZERO)), p.getHealth(), p.getAttached(with), met.contains(p), level.isPositionEntityTicking(farm));
 				}
 				if (met.contains(p)) {
 					continue;
 				}
-				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with %s: %s", p == home ? "home" : "gate", whyNot(p, him));
+				check(helper, (boolean)powers(CHILD_FELL, "carries", p), "she isn't with them (the ground awake %s, at step %s, alive %s, %s blocks from the farm, she %s)",
+					level.isPositionEntityTicking(farm), Tales.runOf(p, HayYard.TALE) == null ? "none" : Tales.runOf(p, HayYard.TALE).step, p.isAlive(),
+					Math.round(Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(farm)))), String.valueOf(CameDown.who(p, HayYard.TALE, "tavi")));
 				final PathfinderMob tavi = (PathfinderMob)((Map<?, ?>)field(CHILD_FELL, "BODIES")).get(p.getUUID());
 				check(helper, tavi != null && tavi.getVehicle() == p && tavi.isBaby(), "she isn't on their back");
 				check(helper, tavi.getName().getString().equals("Tavi"), "she is called %s", tavi.getName().getString());
@@ -1259,28 +1264,11 @@ public final class SolmeriTests {
 			check(helper, (boolean)powers(SOLMERE + "SolmereVisitors", "earned", home), "no leave to stay");
 			check(helper, !(boolean)powers(SOLMERE + "SolmereVisitors", "earned", gate), "leave to stay for nothing");
 			check(helper, !home.hasAttached(with) && !gate.hasAttached(with), "she is still with them");
+			awake(level, farm, 2, false);
 			him.discard();
 			home.discard();
 			gate.discard();
 		});
-	}
-
-	/** What Tavi being taken up waits on, for {@code p}. */
-	private static String whyNot(final ServerPlayer p, final VillagerEntityMCA him) {
-		final ServerLevel level = p.level();
-		final Tales.Run run = Tales.runOf(p, HayYard.TALE);
-		if (run == null) {
-			return "no run, alive " + p.isAlive();
-		}
-		final BlockPos home = BlockPos.of(run.home);
-		final net.minecraft.world.entity.Entity tavi = TaleScenes.who(level, p, run, "tavi");
-		return "step " + run.step + ", taken " + run.taken + ", scratch " + run.scratch + ", cast " + run.cast + ", alive " + p.isAlive() + " health " + p.getHealth()
-			+ ", removed " + p.isRemoved() + ", spectator " + p.isSpectator() + ", sleeping " + p.isSleeping()
-			+ ", carried " + powers("com.jaymospowers.core.Carry", "isCarried", p) + ", vehicle " + p.getVehicle()
-			+ ", in players " + level.players().contains(p) + ", world " + (level == Factions.level(level.getServer()))
-			+ ", from farm " + p.position().distanceTo(Vec3.atCenterOf(home)) + ", yard " + HayYard.of(level, home)
-			+ ", ticking " + level.isPositionEntityTicking(home) + ", farmer " + him.isAlive() + " at " + him.blockPosition() + ", home " + home
-			+ ", tavi " + tavi + (tavi == null ? "" : " alive " + tavi.isAlive() + " off " + tavi.distanceTo(p));
 	}
 
 	/** The warriors come, and she lifts one of them over her head. */
@@ -1620,5 +1608,34 @@ public final class SolmeriTests {
 			check(helper, went < 0.5, "they walked %s blocks off in the middle of a talk", went);
 			helper.succeed();
 		});
+	}
+
+	/** Out in space neither the sun's heat nor the cold reaches the Solmeri or the ki attuned; anyone else feels both, and home's weather is everyone's. */
+	@GameTest
+	public void spaceNeitherBurnsNorChillsThem(final GameTestHelper helper) {
+		final String flight = "com.jaymospowers.power.zfighter.SpaceFlight", heat = "com.jaymoskitchen.climate.BodyHeat";
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final ServerLevel space = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "deep_space")));
+		check(helper, space != null, "there is no deep space");
+		// (inside the sun's heat, outside the light that throws a body back)
+		final Vec3 hot = new Vec3(0.0, 0.0, 260.0);
+		for (final String who : List.of("anyone", "attuned", "solmeri")) {
+			final boolean hardy = !who.equals("anyone");
+			Heritage.set(player, who.equals("solmeri") ? Heritage.Kind.SOLMERI : Heritage.Kind.HEARTLANDER);
+			player.setAttached(Mana.ATTUNED, who.equals("attuned"));
+			check(helper, !(boolean)powers(heat, "temperate", player), "%s: home's weather doesn't reach them", who);
+			player.teleportTo(space, hot.x, hot.y, hot.z, java.util.Set.of(), 0.0F, 0.0F, true);
+			player.clearFire();
+			powers(flight, "sunHeat", player, space, hot, 0);
+			check(helper, player.getRemainingFireTicks() > 0 != hardy, "%s by the sun: alight for %s ticks", who, player.getRemainingFireTicks());
+			check(helper, (boolean)powers(heat, "temperate", player) == hardy, "%s: the cold of space is wrong", who);
+			player.clearFire();
+			final Vec3 back = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+			player.teleportTo(helper.getLevel(), back.x, back.y, back.z, java.util.Set.of(), 0.0F, 0.0F, true);
+		}
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
 	}
 }

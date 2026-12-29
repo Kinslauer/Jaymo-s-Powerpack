@@ -54,6 +54,7 @@ import org.jspecify.annotations.Nullable;
  * Kingdoms and MCA, an alien smith ({@link #SMITH_TAG}) who keeps it. A band not yet reforged hums toward the forge while
  * you're on its world ({@link #TUG_EVERY}). Bring {@link #METAL} star metal, a wreck core and {@link #DUST} of Bulwark's dust
  * (any metal) and the forge, or the smith, reforges your own band: it then has {@link BandUpgrades#SLOTS} module slots.
+ * The smith, an Ocellan, also takes off a band that won't come off yet ({@link XenoBands#stuck}), for nothing.
  */
 public final class BandForge {
 	// ---- tuning ----
@@ -99,7 +100,10 @@ public final class BandForge {
 		ServerTickEvents.END_SERVER_TICK.register(BandForge::tick);
 	}
 
-	/** The Star Forge: use it with the makings in your pack and it reforges your band. Can't be broken or moved. */
+	/**
+	 * The Star Forge: use it with the makings in your pack and it reforges your band. Can't be broken or moved. Where there
+	 * can be no smith (no Kingdoms or MCA), sneak and use it to have the band off.
+	 */
 	public static final class StarForgeBlock extends Block {
 		public StarForgeBlock(Properties properties) {
 			super(properties);
@@ -107,7 +111,8 @@ public final class BandForge {
 
 		@Override
 		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-			if (player instanceof ServerPlayer server) {
+			if (player instanceof ServerPlayer server
+				&& !(server.isSecondaryUseActive() && !ZFighterNpcs.villagers() && XenoBands.freed(server))) {
 				reforge(server, Vec3.atCenterOf(pos));
 			}
 			return InteractionResult.SUCCESS;
@@ -272,6 +277,7 @@ public final class BandForge {
 			dust -= n;
 		}
 		player.setAttached(BandUpgrades.UPGRADES, BandUpgrades.get(player).reforge());
+		XenoBands.saveWorn(player);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 1.3F);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.6, at.z, 12, 0.3, 0.2, 0.3, 0.0);
@@ -337,6 +343,10 @@ public final class BandForge {
 			}
 			boolean made = reforge(player, smith.position());
 			ZFighterNpcs.ask(player, smith, Component.translatable(made ? "talk.jaymospowers.star_smith.made" : "talk.jaymospowers.star_smith.not_now"), backOnly);
+		}));
+		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.star_smith.opt.take_off", XenoBands.wearing(player), () -> {
+			boolean off = XenoBands.freed(player);
+			ZFighterNpcs.ask(player, smith, Component.translatable(off ? "talk.jaymospowers.star_smith.taken_off" : "talk.jaymospowers.star_smith.no_band"), backOnly);
 		}));
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.star_smith.opt.modules", true,
 			() -> ZFighterNpcs.ask(player, smith, Component.translatable("talk.jaymospowers.star_smith.modules"), backOnly)));

@@ -196,8 +196,8 @@ public final class Training {
 	}
 
 	/** Puts {@code player}'s rank perks on them as they stand (none without a power or a rank). Cheap; called now and then. */
-	static void applyPerks(ServerPlayer player) {
-		Power power = Powers.of(player);
+	public static void applyPerks(ServerPlayer player) {
+		Power power = com.jaymospowers.power.xenoform.XenoBands.besidePower(player) ? null : Powers.of(player);
 		int rank = power == null ? 0 : Mastery.rank(player);
 		Map<Holder<Attribute>, Perk> wanted = new HashMap<>();
 		if (rank > 0) {

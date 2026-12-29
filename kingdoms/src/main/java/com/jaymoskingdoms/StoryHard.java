@@ -352,6 +352,14 @@ public final class StoryHard {
 			// (Andy's wake rule, h2) carried in out cold on a captor's shoulder (Powers' WakeUp): the chain waits till they're put down
 			return;
 		}
+		if (now % 20L == 0L && player.level() == level) {
+			Shackles.Tether tether = player.getAttached(Shackles.TETHER);
+			if (tether != null && !Shackles.standing(level, tether.stake())) {
+				// (burnt, blown up or broken by someone: a chain to nothing holds nobody)
+				free(player, "post");
+				return;
+			}
+		}
 		Vec3 anchor = Vec3.atBottomCenterOf(shackle.at());
 		// ((Andy, 2026-12-03) cut short for a day for working at it: CaptiveConduct)
 		double over = player.level() != level ? Double.MAX_VALUE : player.position().distanceTo(anchor) - CaptiveConduct.reach(player);
@@ -452,7 +460,8 @@ public final class StoryHard {
 	}
 
 	/**
-	 * The shackle comes off ({@code how}: "picked", "slipped", (0.7.584) "cut" or "broken", {@link Shackles}). (Andy,
+	 * The shackle comes off ({@code how}: "picked", "slipped", (0.7.584) "cut", "broken" or "post" (the post they were tied to
+	 * is down), {@link Shackles}). (Andy,
 	 * 2026-11-19: "the camp shouldnt be instantly alerted until they see you gone") the camp hunts them for the day only once
 	 * one of its people sees them loose or sees the empty chain ({@link #loose}).
 	 */

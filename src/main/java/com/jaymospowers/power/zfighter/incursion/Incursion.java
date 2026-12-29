@@ -199,6 +199,7 @@ public final class Incursion {
 		Landing.init();
 		HeartShard.init();
 		Footprint.init();
+		WorldBomb.init();
 		Ferry.init();
 		StarGun.init();
 		Raids.init();

@@ -23,6 +23,9 @@ final class McaLookModels {
 
 	private static @Nullable VillagerEntityModelMCA marks, glow;
 	private static @Nullable PlayerEntityExtendedModel<?> playerMarks, playerGlow;
+	/** The coats' bodies, bare and over a chestplate ({@link #coat}). */
+	private static final @Nullable VillagerEntityModelMCA[] COATS = new VillagerEntityModelMCA[2];
+	private static final @Nullable PlayerEntityExtendedModel<?>[] PLAYER_COATS = new PlayerEntityExtendedModel<?>[2];
 
 	private McaLookModels() {
 	}
@@ -132,6 +135,29 @@ final class McaLookModels {
 			playerGlow = createPlayer(GLOW_INFLATE);
 		}
 		return pose(player, playerGlow);
+	}
+
+	/**
+	 * MCA's own body grown to where a Valor's coat or a Solmeri's Gravitas sits ({@link ValorLook#BARE}, or
+	 * {@link ValorLook#ARMOURED} over a chestplate), a player's or a villager's: it takes MCA's pose and build as the skin,
+	 * clothes and hair do, so the coat stays on the arms however they lie. Null when MCA isn't drawing them.
+	 */
+	static @Nullable HumanoidModel<?> coat(HumanoidModel<?> parent, boolean armoured) {
+		int i = armoured ? 1 : 0;
+		float grow = armoured ? ValorLook.ARMOURED : ValorLook.BARE;
+		if (parent instanceof PlayerEntityExtendedModel<?> player) {
+			if (PLAYER_COATS[i] == null) {
+				PLAYER_COATS[i] = createPlayer(grow);
+			}
+			return pose(player, PLAYER_COATS[i]);
+		}
+		if (parent instanceof VillagerEntityModelMCA villager) {
+			if (COATS[i] == null) {
+				COATS[i] = create(grow);
+			}
+			return pose(villager, COATS[i]);
+		}
+		return null;
 	}
 
 	/** (0.7.609) Whether MCA draws this player (its body is MCA's), so their face, eyes and all, is MCA's. */

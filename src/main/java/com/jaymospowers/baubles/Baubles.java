@@ -128,6 +128,8 @@ public final class Baubles {
 	static final TagKey<Item> HIP_SHOWN = TagKey.create(Registries.ITEM, JaymosPowers.id("hip_shown"));
 	/** The belt and body slots, for {@link #SHOWN}. */
 	public static final int BELT_SLOT = 3;
+	/** The wrist slot (bracelets and the Xeno-Band). */
+	public static final int WRIST_SLOT = 7;
 	/** The back slot (a weapon or tool carried on the back). */
 	public static final int BACK_SLOT = 9;
 	/** The two ring slots. */
@@ -377,6 +379,7 @@ public final class Baubles {
 		}
 		show(player, worn);
 		mirror(player, worn);
+		com.jaymospowers.power.xenoform.XenoBands.sync(player);
 	}
 
 	/**
@@ -595,6 +598,7 @@ public final class Baubles {
 
 	/** Drops everything worn where the player fell (on death, without keepInventory). */
 	private static void dropAll(ServerPlayer player) {
+		com.jaymospowers.power.xenoform.XenoBands.saveWorn(player);
 		List<ItemStack> worn = worn(player);
 		// (Trinkets keeps these slots through death, so they are emptied here, before the respawn copies them)
 		for (int i = 0; i < SIZE; i++) {

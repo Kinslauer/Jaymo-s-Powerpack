@@ -118,7 +118,9 @@ public final class XenoformClient {
 		}
 		state.setData(FORM, form);
 		state.setData(XenoformSlap.KEY, XenoformSlap.extract(entity, form, partialTicks));
-		state.setData(XenoBand.KEY, form == null && player != null && XenoformPower.has(player));
+		boolean bandHidden = player != null && com.jaymospowers.power.xenoform.XenoBands.wearing(player)
+			&& com.jaymospowers.baubles.Baubles.hidden(player, com.jaymospowers.baubles.Baubles.WRIST_SLOT);
+		state.setData(XenoBand.KEY, form == null && player != null && XenoformPower.has(player) && !bandHidden);
 		state.setData(ENDING, form != null && XenoformState.ending(player));
 		state.setData(DARK, player != null && XenoformState.rival(player));
 		if (player != null && XenoformPower.has(player)) {

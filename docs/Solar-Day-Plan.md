@@ -21,7 +21,7 @@ The length of each world's day should come from the sizes and distances in the d
 and it should be real game time (sky light, mobs, beds), not a shader effect.
 
 ### Who it's for
-Anyone who leaves home: Z Fighters and other flyers (deep space, mid to late game, from level 15 for the Pale Moon), pod
+Anyone who leaves home: Z Fighters and other flyers (deep space, at any level), pod
 pilots (`ZFighterPodTrip`), and anyone born on a far world. It is Act III of the Retaking ("Lights in the Sky": the pods,
 the Maw and the far worlds). The Verdant (fed by the sun) and the Warrior-born (quickened by the night and the full moon)
 feel it most.
@@ -203,8 +203,7 @@ Sun size seen from each world (against home's, by the star map's distances): Cin
 **Must stay:**
 - Flying up out of home comes out over the place you left, with home below you (`SpaceFlight.homeExit`,
   `homeFacing`, `homeSpot`). The seamless crossing (`Seamless`).
-- Every world's place in deep space and its experience level (`DISTANCE`, `RADIUS`, `LEVELS`, Andy 2026-12-03 "keep the
-  xp req").
+- Every world's place in deep space (`DISTANCE`, `RADIUS`). The experience levels they asked are gone (Andy, 2026-12-29).
 - The worlds' sky lights and the telescope hunt (`PodScope.RA_DEC`, `SkyPlanets`), except Cinder if Andy moves it.
 - The star map's look and order (`ZFighterStarMapScreen`).
 - Home's 24,000-tick day and everything on it (Seasons, Timelapse, Nightfalls, CoffinRest, ChronoWindDay).

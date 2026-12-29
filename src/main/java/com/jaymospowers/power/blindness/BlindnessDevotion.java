@@ -157,7 +157,7 @@ public final class BlindnessDevotion {
 			if (!Powers.has(player, ResonancePower.INSTANCE)) {
 				player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLINDFOLD_BLIND_TICKS, 0, true, false, false));
 			}
-			if (player.getAttached(Powers.POWER) != null || player.isCreative() || player.isSpectator() || KEPT.contains(player.getUUID())) {
+			if (Powers.activeId(player) != null || player.isCreative() || player.isSpectator() || KEPT.contains(player.getUUID())) {
 				continue;
 			}
 			int seconds = VIGIL.merge(player.getUUID(), 1, Integer::sum);
