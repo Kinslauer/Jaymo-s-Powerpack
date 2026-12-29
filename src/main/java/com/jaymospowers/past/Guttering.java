@@ -65,6 +65,8 @@ public final class Guttering {
 	// ---- tuning ----
 	/** Every visit has ground of its own, this far apart (blocks). */
 	static final int PIECE = 2048;
+	/** Every visit's ground is south of this; north of it is {@link #edge the edge}. */
+	public static final int EDGE = -PIECE;
 	/** How far off the candle is, least and most, and the moth, as you wake (blocks). */
 	private static final double OFF_LEAST = 130.0, OFF_MOST = 180.0, BEHIND = 75.0, OUT = 2.6;
 	/** How long it can take to get you there and the moth waits (ticks), how light you are there, and how often it's found you before you're fetched. */
@@ -111,7 +113,7 @@ public final class Guttering {
 			if (!(entity instanceof ServerPlayer player)) {
 				return true;
 			}
-			if (in(player)) {
+			if (in(player) && !edge(player)) {
 				player.setHealth(player.getMaxHealth() * 0.6F);
 				player.clearFire();
 				found(player);
@@ -132,6 +134,14 @@ public final class Guttering {
 
 	public static boolean in(ServerPlayer player) {
 		return player.level().dimension() == LEVEL;
+	}
+
+	/**
+	 * Whether {@code player} is on its edge, which somebody else has the keeping of (Jaymo's Kingdoms, where the Spared's prison hangs): no candle,
+	 * no moth, and nothing here has a say in what becomes of them.
+	 */
+	static boolean edge(ServerPlayer player) {
+		return in(player) && player.getZ() < EDGE;
 	}
 
 	// ---------------------------------------------------------------- put out
@@ -190,7 +200,7 @@ public final class Guttering {
 			return;
 		}
 		for (ServerPlayer player : List.copyOf(there.players())) {
-			if (!IN.containsKey(player.getUUID())) {
+			if (!IN.containsKey(player.getUUID()) && !edge(player)) {
 				// (they were there when the server stopped)
 				begins(there, player);
 			}
