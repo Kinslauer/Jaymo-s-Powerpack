@@ -143,6 +143,11 @@ public final class LongDefence {
 	/** Called by Powers (by name) as the way there opens and its land is laid afresh. */
 	public static void open(ServerLevel level) {
 		night = new Night();
+		hold(level);
+	}
+
+	private static void hold(ServerLevel level) {
+		level.getChunkSource().addTicketWithRadius(HELD, new ChunkPos(0, 2), WOOD);
 	}
 
 	/** (Tests) which part of the night it is: 0 the host, 1 the dead, 2 the run, 3 over; -1 if nobody's been. */
@@ -171,16 +176,21 @@ public final class LongDefence {
 			night = new Night();
 		}
 		Night n = night;
-		if (server.getTickCount() % 40 == 0 || !n.mustered && n.time == 0) {
-			level.getChunkSource().addTicketWithRadius(HELD, new ChunkPos(0, 2), WOOD);
+		if (server.getTickCount() % 40 == 0) {
+			hold(level);
 		}
-		boolean ground = level.isPositionEntityTicking(at(level, 14.0, 0.0)) && level.isPositionEntityTicking(at(level, SORCERER[0], SORCERER[1]));
-		n.time++;
-		if (!ground) {
-			// (nothing begins before there's ground for it)
-			n.time = n.mustered ? n.time : 1;
+		boolean ford = level.isPositionEntityTicking(at(level, 14.0, 0.0)), wood = level.isPositionEntityTicking(at(level, SORCERER[0], SORCERER[1]));
+		if (!ford) {
 			return;
 		}
+		// (the line stands to as soon as there's ground for it; nobody comes before there's a wood to come from)
+		if (!wood && n.phase == Phase.HOST && n.wave == 0 && n.sent == 0 && n.time >= QUIET_BEFORE - EVERY) {
+			if (server.getTickCount() % EVERY == 0) {
+				think(level, n);
+			}
+			return;
+		}
+		n.time++;
 		bolts(level, n);
 		if (n.time % EVERY == 0) {
 			think(level, n);
@@ -268,7 +278,7 @@ public final class LongDefence {
 				}
 			}
 		}
-		if (sorcerer == null && n.phase != Phase.OVER) {
+		if (sorcerer == null && n.phase != Phase.OVER && level.isPositionEntityTicking(at(level, SORCERER[0], SORCERER[1]))) {
 			Vec3 at = stand(level, SORCERER[0], SORCERER[1]);
 			up(level, Kind.SORCERER, at, at);
 		}
