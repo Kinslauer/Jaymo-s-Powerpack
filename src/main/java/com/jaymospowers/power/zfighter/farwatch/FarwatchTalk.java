@@ -98,6 +98,9 @@ public final class FarwatchTalk {
 				menu(player, npc, who, Component.translatable(ANY + "again"));
 			}));
 		}
+		if (FarwatchJoining.joined(player)) {
+			options.add(ZFighterNpcs.Option.of(ANY + "opt.days", true, () -> menu(player, npc, who, Component.translatable(ANY + "days"))));
+		}
 		// (they'll say where home is to one of their own, or to somebody they've come to know)
 		if ((FarwatchJoining.joined(player) || Farwatch.met(player, who) >= TRUSTED) && !FarwatchStation.inside(player)) {
 			options.add(ZFighterNpcs.Option.of(ANY + "opt.home", true,

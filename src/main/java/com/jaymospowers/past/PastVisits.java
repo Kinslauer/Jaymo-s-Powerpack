@@ -50,6 +50,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -61,6 +62,8 @@ import org.jspecify.annotations.Nullable;
  * for as long as the day does.</li>
  * <li>Land nobody had found by then isn't there: there's only the dark past its edge. Fall into it, or die, and you wake where you
  * left from, with what you had.</li>
+ * <li>The way in is a gate ({@link #gate}) anybody can follow through, or straight there ({@link #go}, a Chrono's leap). One thing a trip can be
+ * brought home ({@link PastLuggage}).</li>
  * <li>What they did there reaches the days after it once everybody is out ({@link PastChanges}).</li>
  * <li>Once nobody is left in it the day is put away, and the next visit starts it afresh in folders of its own on the disk
  * ({@link PangaeaDisk}); the old ones are cleared as the server starts.</li>
@@ -73,10 +76,14 @@ public final class PastVisits {
 	// ---- tuning ----
 	/** How long ground is waited for, and a day stays open with nobody in it (ticks). */
 	private static final int LATEST = 900, STAYS = 100;
+	/** How long a gate stands, from when the far side is ready (ticks). */
+	private static final int STANDS = 400;
 	/** How far under the lowest land counts as fallen (blocks), and how long the door home waits after you come out of it (ticks). */
 	private static final int FALLEN = 24, DOOR_WAITS = 60;
 	/** How near the door home takes you, and how far it's seen (blocks). */
 	private static final double DOOR = 0.7, SEEN = 96.0;
+	/** The light of a day gone by. */
+	private static final int LIGHT = 0xFFD9A0;
 	/** What's left to somebody who dies there. */
 	private static final float WAKES_WITH = 6.0F;
 	private static final int KEEPS = 40;
@@ -101,6 +108,27 @@ public final class PastVisits {
 	}
 
 	private static final Slot[] SLOTS = {new Slot(), new Slot()};
+	/** A gate from today into world {@code slot}: this side of it, and the far side once there's ground for it. */
+	private static final class Gate {
+		final int slot, began;
+		final long opened;
+		final ArsenalStanding.End near;
+		final Vec3 want;
+		final float yaw;
+		ArsenalStanding.@Nullable End far;
+		int shuts;
+
+		Gate(int slot, int began, long opened, ArsenalStanding.End near, Vec3 want, float yaw) {
+			this.slot = slot;
+			this.began = began;
+			this.opened = opened;
+			this.near = near;
+			this.want = want;
+			this.yaw = yaw;
+		}
+	}
+
+	private static final List<Gate> GATES = new ArrayList<>();
 	private static final Map<UUID, Going> GOING = new HashMap<>();
 	private static final Map<UUID, Integer> CAME = new HashMap<>();
 	private static volatile @Nullable ServerLevel home;
@@ -109,6 +137,7 @@ public final class PastVisits {
 	}
 
 	static void init() {
+		PastLuggage.init();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
@@ -123,6 +152,7 @@ public final class PastVisits {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			home = null;
 			GOING.clear();
+			GATES.clear();
 			CAME.clear();
 			for (int i = 0; i < SLOTS.length; i++) {
 				SLOTS[i] = new Slot();
@@ -176,6 +206,12 @@ public final class PastVisits {
 
 	/** The doors home that {@code player} can see. */
 	public static void doors(ServerPlayer player, long time, List<WorldDoors.Seen> seen) {
+		for (Gate gate : GATES) {
+			if (gate.near.dimension() == player.level().dimension() && gate.near.pos().distanceToSqr(player.position()) < SEEN * SEEN) {
+				long shuts = gate.far == null ? 0L : time + gate.shuts - player.level().getServer().getTickCount();
+				seen.add(new WorldDoors.Seen(gate.near.pos(), gate.near.yaw(), WorldDoors.DIAL, LIGHT, gate.opened, shuts));
+			}
+		}
 		int slot = LEVELS.indexOf(player.level().dimension());
 		if (slot >= 0) {
 			for (ArsenalStanding.End end : SLOTS[slot].doors) {
@@ -191,20 +227,11 @@ public final class PastVisits {
 	/** {@code player} sets out for {@code day}. False if there's no such day, they can't from here, or both worlds are taken by other days. */
 	public static boolean go(ServerPlayer player, int day) {
 		MinecraftServer server = player.level().getServer();
-		if (day < PastDays.first() || day >= PastDays.today() || in(player) || GOING.containsKey(player.getUUID()) || !player.isAlive()) {
+		if (GOING.containsKey(player.getUUID())) {
 			return false;
 		}
-		Vec3 want = player.level().dimension() == Level.OVERWORLD ? player.position() : Vec3.atBottomCenterOf(server.overworld().getRespawnData().pos());
-		// (heights are the Overworld's own there)
-		want = want.add(0.0, -16.0 * PastLand.shift(server.overworld()), 0.0);
-		long near = PastDays.nearest(ChunkPos.pack(Mth.floor(want.x) >> 4, Mth.floor(want.z) >> 4), day);
-		if (near == PastDays.NOWHERE) {
-			return false;
-		}
-		if (ChunkPos.getX(near) != Mth.floor(want.x) >> 4 || ChunkPos.getZ(near) != Mth.floor(want.z) >> 4) {
-			want = new Vec3(ChunkPos.getX(near) * 16 + 8.5, want.y, ChunkPos.getZ(near) * 16 + 8.5);
-		}
-		int slot = open(server, day);
+		Vec3 want = want(player, day);
+		int slot = want == null ? -1 : open(server, day);
 		if (slot < 0) {
 			return false;
 		}
@@ -212,6 +239,43 @@ public final class PastVisits {
 		keep(server.getLevel(LEVELS.get(slot)), want);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.6F);
 		return true;
+	}
+
+	/** A gate to {@code day} opens at {@code near}, in front of {@code player}: anybody can follow through it. False as for {@link #go}. */
+	public static boolean gate(ServerPlayer player, ArsenalStanding.End near, int day) {
+		MinecraftServer server = player.level().getServer();
+		Vec3 want = want(player, day);
+		int slot = want == null ? -1 : open(server, day);
+		if (slot < 0) {
+			return false;
+		}
+		GATES.add(new Gate(slot, server.getTickCount(), server.overworld().getGameTime(), near, want, player.getYRot()));
+		keep(server.getLevel(LEVELS.get(slot)), want);
+		return true;
+	}
+
+	/** The days {@code player} could go to from here: the first and the last, or the last before the first if there are none. */
+	public static int[] days(ServerPlayer player) {
+		return in(player) ? new int[] {1, 0} : new int[] {PastDays.first(), PastDays.today() - 1};
+	}
+
+	/** Where in {@code day} {@code player} should come out, at that world's own heights. Null if they can't go. */
+	private static @Nullable Vec3 want(ServerPlayer player, int day) {
+		MinecraftServer server = player.level().getServer();
+		if (day < PastDays.first() || day >= PastDays.today() || in(player) || !player.isAlive()) {
+			return null;
+		}
+		Vec3 want = player.level().dimension() == Level.OVERWORLD ? player.position() : Vec3.atBottomCenterOf(server.overworld().getRespawnData().pos());
+		// (heights are the Overworld's own there)
+		want = want.add(0.0, -16.0 * PastLand.shift(server.overworld()), 0.0);
+		long near = PastDays.nearest(ChunkPos.pack(Mth.floor(want.x) >> 4, Mth.floor(want.z) >> 4), day);
+		if (near == PastDays.NOWHERE) {
+			return null;
+		}
+		if (ChunkPos.getX(near) != Mth.floor(want.x) >> 4 || ChunkPos.getZ(near) != Mth.floor(want.z) >> 4) {
+			want = new Vec3(ChunkPos.getX(near) * 16 + 8.5, want.y, ChunkPos.getZ(near) * 16 + 8.5);
+		}
+		return want;
 	}
 
 	/** The world where it's {@code day}: the one where it is already, or one that's free. -1 if there's neither. */
@@ -255,27 +319,68 @@ public final class PastVisits {
 			}
 			return false;
 		}
-		ArsenalStanding.End door = WayOut.find(level, level.getMinY(), level.getMaxY() + 1, false, going.at, going.yaw);
-		Vec3 at;
-		if (door != null) {
-			at = door.pos().add(door.normal().scale(1.2));
-		} else {
+		enter(player, level, door(going.slot, level, going.at, going.yaw), new Future.Return(player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
+		return true;
+	}
+
+	/** The door home by {@code want}, whose land is there: one that stands there already, or a new one. */
+	private static ArsenalStanding.End door(int slot, ServerLevel level, Vec3 want, float yaw) {
+		ArsenalStanding.End found = WayOut.find(level, level.getMinY(), level.getMaxY() + 1, false, want, yaw);
+		if (found == null) {
 			// (all sea: on top of it)
-			at = new Vec3(going.at.x, Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), level.getMinY() + 1) + 0.2, going.at.z);
-			door = new ArsenalStanding.End(level.dimension(), at.add(0.0, 0.0, -1.2), 0.0F);
+			double top = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, Mth.floor(want.x), Mth.floor(want.z)), level.getMinY() + 1) + 0.2;
+			found = new ArsenalStanding.End(level.dimension(), new Vec3(want.x, top, want.z - 1.2), 0.0F);
 		}
-		Slot slot = SLOTS[going.slot];
-		ArsenalStanding.End out = door;
-		if (slot.doors.stream().noneMatch(other -> other.pos().distanceToSqr(out.pos()) < 9.0)) {
-			slot.doors.add(out);
+		for (ArsenalStanding.End other : SLOTS[slot].doors) {
+			if (other.pos().distanceToSqr(found.pos()) < 9.0) {
+				return other;
+			}
 		}
-		player.setAttached(LEFT, new Future.Return(player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
+		SLOTS[slot].doors.add(found);
+		return found;
+	}
+
+	/** {@code player} comes out of {@code out}, in the past; {@code left}: where they'll wake, or walk out. */
+	private static void enter(ServerPlayer player, ServerLevel level, ArsenalStanding.End out, Future.Return left) {
+		Vec3 at = out.pos().add(out.normal().scale(1.2));
 		player.stopRiding();
-		CAME.put(player.getUUID(), now);
+		PastLuggage.packs(player);
+		player.setAttached(LEFT, left);
+		CAME.put(player.getUUID(), level.getServer().getTickCount());
 		player.teleportTo(level, at.x, at.y, at.z, Set.of(), out.yaw(), 0.0F, true);
 		player.resetFallDistance();
 		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, false, false));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.8F);
+	}
+
+	/** One gate, for one tick. False once it's shut. */
+	private static boolean stands(MinecraftServer server, Gate gate, int now) {
+		ServerLevel here = server.getLevel(gate.near.dimension()), there = server.getLevel(LEVELS.get(gate.slot));
+		if (here == null || there == null || SLOTS[gate.slot].day == NONE) {
+			return false;
+		}
+		if ((now - gate.began) % KEEPS == 0) {
+			keep(there, gate.want);
+		}
+		if (gate.far == null) {
+			int x = Mth.floor(gate.want.x), z = Mth.floor(gate.want.z), round = WayOut.NEAR + 2;
+			if (!Loaded.made(there, x - round, z - round, x + round, z + round)) {
+				return now - gate.began < LATEST;
+			}
+			gate.far = door(gate.slot, there, gate.want, gate.yaw);
+			gate.shuts = now + STANDS;
+		}
+		if (now >= gate.shuts) {
+			here.playSound(null, gate.near.pos().x, gate.near.pos().y, gate.near.pos().z, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
+			return false;
+		}
+		Vec3 p = gate.near.pos();
+		for (ServerPlayer player : here.getEntitiesOfClass(ServerPlayer.class, new AABB(p.x - DOOR, p.y - 0.3, p.z - DOOR, p.x + DOOR, p.y + 2.3, p.z + DOOR))) {
+			if (player.isAlive() && !player.isSpectator() && now - CAME.getOrDefault(player.getUUID(), -DOOR_WAITS) >= DOOR_WAITS) {
+				Vec3 back = p.add(gate.near.normal().scale(1.2));
+				enter(player, there, gate.far, new Future.Return(gate.near.dimension(), back, gate.near.yaw(), 0.0F));
+			}
+		}
 		return true;
 	}
 
@@ -292,7 +397,8 @@ public final class PastVisits {
 			at = Vec3.atBottomCenterOf(to.getRespawnData().pos());
 		}
 		player.removeAttached(LEFT);
-		CAME.remove(player.getUUID());
+		CAME.put(player.getUUID(), server.getTickCount());
+		PastLuggage.home(player, day(player), !asleep);
 		player.stopRiding();
 		player.setDeltaMovement(Vec3.ZERO);
 		player.teleportTo(to, at.x, at.y, at.z, Set.of(), left == null ? 0.0F : left.yaw(), left == null ? 0.0F : left.pitch(), true);
@@ -301,8 +407,15 @@ public final class PastVisits {
 		to.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.6F);
 	}
 
+	/** The day {@code player} is in; {@link #NONE} if they're in none. */
+	static int day(ServerPlayer player) {
+		int slot = LEVELS.indexOf(player.level().dimension());
+		return slot < 0 ? NONE : SLOTS[slot].day;
+	}
+
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
+		GATES.removeIf(gate -> !stands(server, gate, now));
 		for (UUID id : List.copyOf(GOING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null || arrives(server, player, GOING.get(id))) {
@@ -312,12 +425,17 @@ public final class PastVisits {
 		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
 			int slot = LEVELS.indexOf(player.level().dimension());
 			if (slot < 0) {
+				if (player.hasAttached(LEFT) && player.isAlive()) {
+					// (out of it by another way than the door: what's from there is dust all the same)
+					player.removeAttached(LEFT);
+					PastLuggage.home(player, NONE, false);
+				}
 				continue;
 			}
 			// (one who was in a day when the server stopped comes back to nothing)
 			if (SLOTS[slot].day == NONE || player.getY() < player.level().getMinY() - FALLEN) {
 				back(player, true);
-			} else if (now - CAME.getOrDefault(player.getUUID(), 0) > DOOR_WAITS && !player.isSpectator()
+			} else if (now - CAME.getOrDefault(player.getUUID(), -DOOR_WAITS) > DOOR_WAITS && !player.isSpectator()
 				&& SLOTS[slot].doors.stream().anyMatch(door -> door.pos().distanceToSqr(player.position()) < DOOR * DOOR)) {
 				back(player, false);
 			}
@@ -329,7 +447,7 @@ public final class PastVisits {
 			}
 			ServerLevel level = server.getLevel(LEVELS.get(i));
 			int number = i;
-			boolean empty = level == null || level.players().isEmpty() && GOING.values().stream().noneMatch(going -> going.slot == number);
+			boolean empty = level == null || level.players().isEmpty() && GOING.values().stream().noneMatch(going -> going.slot == number) && GATES.stream().noneMatch(gate -> gate.slot == number);
 			slot.alone = empty ? slot.alone + 1 : 0;
 			slot.used |= level != null && !level.players().isEmpty();
 			if (slot.alone == 1 && slot.used) {

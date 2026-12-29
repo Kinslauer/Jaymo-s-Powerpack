@@ -1,5 +1,10 @@
 package com.jaymospowers.past;
 
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.component.DataComponents;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -137,6 +142,36 @@ public final class PastDaysTests {
 			helper.assertTrue(held.join().holders().stream().anyMatch(tag -> tag.toString().contains("diamond") && tag.getIntOr("x", 0) == box.getX() && tag.getIntOr("z", 0) == box.getZ()),
 				"nothing in yesterday's chest: " + held.join().holders());
 		});
+	}
+
+	/** One thing comes home from a day, the rest is dust; and what was brought there is still there. */
+	@GameTest
+	public void oneThingComesHome(GameTestHelper helper) {
+		UUID id = UUID.randomUUID();
+		ServerPlayer player = FakePlayer.get(helper.getLevel(), new GameProfile(id, "past" + id.toString().substring(0, 8)));
+		var bag = player.getInventory();
+		ItemStack box = new ItemStack(Items.SHULKER_BOX);
+		box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.APPLE))));
+		bag.setItem(1, new ItemStack(Items.TORCH, 20));
+		bag.setItem(2, box.copy());
+		bag.setItem(3, new ItemStack(Items.IRON_SWORD));
+		PastLuggage.packs(player);
+		// (nine torches used, five more found in another slot; the box filled with diamonds; the sword worn; diamonds in hand and in the bag)
+		bag.setItem(1, new ItemStack(Items.TORCH, 11));
+		bag.setItem(4, new ItemStack(Items.TORCH, 5));
+		bag.getItem(2).set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 64))));
+		bag.getItem(3).setDamageValue(30);
+		bag.setItem(5, new ItemStack(Items.DIAMOND, 9));
+		bag.setItem(bag.getSelectedSlot(), new ItemStack(Items.DIAMOND, 7));
+		PastLuggage.home(player, 3, true);
+		helper.assertTrue(player.getMainHandItem().is(Items.DIAMOND) && player.getMainHandItem().getCount() == 7, "what was in hand: " + player.getMainHandItem());
+		helper.assertTrue(bag.countItem(Items.DIAMOND) == 7, bag.countItem(Items.DIAMOND) + " diamonds");
+		helper.assertTrue(bag.countItem(Items.TORCH) == 16, bag.countItem(Items.TORCH) + " torches, of the twenty brought and nine used");
+		helper.assertTrue(ItemStack.isSameItemSameComponents(bag.getItem(2), box), "the box has something else in it: " + bag.getItem(2).getComponents());
+		helper.assertTrue(bag.getItem(3).is(Items.IRON_SWORD) && bag.getItem(3).getDamageValue() == 30, "the sword: " + bag.getItem(3));
+		PastLuggage.Taken taken = player.getAttached(PastLuggage.TAKEN);
+		helper.assertTrue(taken != null && taken.what().getCount() == 7 && taken.day() == 3, "nothing written down as taken: " + taken);
+		helper.succeed();
 	}
 
 	private static CompletableFuture<PastSection> stood(BlockPos pos, int day) {

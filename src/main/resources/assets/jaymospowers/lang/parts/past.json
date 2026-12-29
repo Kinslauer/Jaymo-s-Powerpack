@@ -1,0 +1,14 @@
+{
+  "world_door.jaymospowers.day": "Day %s",
+  "message.jaymospowers.past.opens": "A gate opens on day %s.",
+  "message.jaymospowers.past.busy": "Two other days stand open already. One has to empty first.",
+  "message.jaymospowers.past.winding": "Time winds back... (Scroll for a day gone by, Sneak+B to let it go)",
+  "message.jaymospowers.past.turned": "Day %s (days ago: %s)",
+  "message.jaymospowers.past.future": "The future",
+  "message.jaymospowers.past.dust": "What you picked up there turns to dust in your hands.",
+  "message.jaymospowers.past.dust.but": "All you picked up there turns to dust but the %s in your hand.",
+  "screen.jaymospowers.past.yesterday": "Yesterday. Click and the gate opens.",
+  "screen.jaymospowers.past.ago": "%s days ago. Click and the gate opens. Scroll for the next.",
+  "talk.jaymospowers.farwatch.opt.days": "My Waydial has a second ring now.",
+  "talk.jaymospowers.farwatch.days": "We fitted it. Days gone by. Sneak, use it, and turn the outer ring: you'll walk into that day as it was, as far as anyone had been by then. Mind the edge. What you change there stays changed. And one thing comes home with you, no more. We'll want it back."
+}
