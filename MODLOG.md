@@ -21022,3 +21022,11 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - **They're people you know.** Each has the name and face of somebody your players have been near at home, and has led another life. This needs Kingdoms and MCA; without them they're the old fighters, who hold off until struck but can't be talked to.
 - A falling world's soldiers no longer hurt its own champions, or the people running for your ship, and the Farwatch leave both alone.
 - Built; not played.
+
+## 0.40.11 (2026-12-29): the ground no longer stutters for the planet map (#4379)
+
+- **Home's real map** (the ball you see from deep space) was sent to the graphics card again every few seconds, whenever a
+  newly loaded chunk changed a spot on it, even with nobody in space. Andy's spark profile of 2026-12-28 had the game's
+  thread wait 1.8 s of 95 on it. Explored land is still painted in as it comes, but it's sent only when the ball is about
+  to be drawn (`client/power/zfighter/sky/HomeMapClient#sheet`, used by `HighSkyClient` and `WorldsBurst`). It looks the same.
+- Checked by the PR build only; not played.
