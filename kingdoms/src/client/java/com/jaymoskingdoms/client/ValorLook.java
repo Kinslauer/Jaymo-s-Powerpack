@@ -68,10 +68,11 @@ public final class ValorLook {
 	/**
 	 * A coating up: its look, rank, bent (-1 before Tempered), origin, whether King's, its soul colour, how far its plates have grown in
 	 * (0-1). A Solmeri's {@link Gravitas} is one too: its {@code shape} (-1: a Valor), its reach the rank, its ruler's lines the
-	 * King's, and whether the plates {@code glint} now; a lodestone's ({@code lode}) has dark red bands through its gold (Andy's pick,
+	 * King's, and whether the plates {@code glint} now; {@code whole}: how far the gold has spread over the rest of the body (0-1,
+	 * {@link Gravitas#GOLDEN}); a lodestone's ({@code lode}) has dark red bands through its gold (Andy's pick,
 	 * 2026-12-24).
 	 */
-	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow, int shape, boolean glint, boolean lode) {
+	public record Coat(int look, int rank, int bent, int origin, boolean kings, int soul, float grow, int shape, boolean glint, boolean lode, float whole) {
 		Identifier coat() {
 			return this.gravitas() ? solmeri((lode ? "lode_" : "") + rank) : texture(look, "_" + rank);
 		}
@@ -91,7 +92,7 @@ public final class ValorLook {
 
 		/** The plates' rims' colour now (0: none lit): the lines', or a glint's. */
 		int rims(float age) {
-			return kings ? this.glow(age) : glint ? GLINT : 0;
+			return kings ? this.glow(age) : whole > 0.0F ? ValorLook.glow(SOLMERI_LINES, age) : glint ? GLINT : 0;
 		}
 
 		@Nullable Identifier bentMark() {
@@ -150,13 +151,13 @@ public final class ValorLook {
 		float grow = ValorPlates.grow(entity, up || left >= 0);
 		if (left >= 0) {
 			return new Coat(0, left, -1, -1, (shows & Gravitas.RULES) != 0, SOLMERI_LINES, grow, gravitas.kind().ordinal(), (shows & Gravitas.GLINTS) != 0,
-				Gravitas.lodestone(entity));
+				Gravitas.lodestone(entity), ValorPlates.whole(entity, Gravitas.golden(entity)));
 		}
 		if (!up) {
 			return null;
 		}
 		return new Coat(data.look(), Mth.clamp(data.rank(), 0, 4), data.rank() >= Valor.TEMPERED ? data.bent() : -1, data.origin(),
-			(bits & Valor.KINGS) != 0, data.soulColor(), grow, -1, false, false);
+			(bits & Valor.KINGS) != 0, data.soulColor(), grow, -1, false, false, 0.0F);
 	}
 
 	/** The King's lines' colour now: the soul colour, lifted so a dark one still glows, beating. */
@@ -256,6 +257,14 @@ public final class ValorLook {
 			HumanoidModel model = mca != null ? mca : this.shell(armoured, slim);
 			collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(coat.coat()), lightCoords, OverlayTexture.NO_OVERLAY, -1,
 				null, state.outlineColor);
+			if (coat.whole() > 0.0F) {
+				// the gold over all the rest of them, its edges alight
+				collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(solmeri((coat.lode() ? "lode_" : "") + "whole")), lightCoords,
+					OverlayTexture.NO_OVERLAY, ARGB.white(coat.whole()), null, state.outlineColor);
+				int lit = glow(SOLMERI_LINES, state.ageInTicks);
+				collector.order(3).submitModel(model, state, poseStack, RenderTypes.eyes(solmeri("whole_glow")), lightCoords, OverlayTexture.NO_OVERLAY,
+					ARGB.scaleRGB(lit, coat.whole() * 0.6F), null, state.outlineColor);
+			}
 			Identifier bent = coat.bentMark();
 			if (bent != null) {
 				collector.order(2).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(bent), lightCoords, OverlayTexture.NO_OVERLAY,
