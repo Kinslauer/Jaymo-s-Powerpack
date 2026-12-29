@@ -136,6 +136,11 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      champions, put a great blast into it, or ask for a fight. One deal goes for all three: push together, or a day for their people to leave,
      after which they stand aside. They have the names and faces of townsfolk your players have been near while it was on its way, those they
      know first, and the one at home can be told. Without Kingdoms and MCA they're the old fighters, who hold off but can't be talked round.
+   - Built: what they do back. `Charge`: on the last day one of a living world's champions comes down and sets a charge by the star gun; stopped by killing,
+     beating or talking, or else the gun and the time it bought are gone for that fall. `Survivor`: break a living world and one champion may get out,
+     and come for whoever broke it weeks later.
+   - Invented along the way, for Andy to change: three minutes on the charge, and only while somebody is within 96 blocks of the gun; it never leaves less than
+     about five minutes; a survivor half the time, after 14 to 21 days, who gives you 35 seconds; karma of 25 turns either of them back.
    - Invented along the way, for Andy to change: each champion standing makes a push count for a quarter more; all the people are away in a day of
      play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the

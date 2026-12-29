@@ -52,6 +52,9 @@ FAMILIES = [
 	('talk.jaymoskingdoms.sky.double.life.{0}{1}', [['0', '1', '2', '3', '4', '5'], ['', '.i_say']]),
 	('talk.jaymoskingdoms.sky.double.offer{0}', [['', '.i_say']]),
 	('talk.jaymospowers.parley.{0}.{1}', [['hail', 'first', 'known', 'together', 'leaving', 'busy', 'fights', 'struck', 'betrayed', 'goes', 'agreed.push', 'agreed.leave'], ['0', '1', '2']]),
+	# Charge and Survivor (LINES = 3)
+	('talk.jaymospowers.charge.{0}.{1}', [['comes', 'sets', 'asks', 'refused', 'agreed', 'sees', 'going', 'busy', 'struck', 'yields', 'called', 'gone', 'off'], ['0', '1', '2']]),
+	('talk.jaymospowers.survivor.{0}.{1}', [['comes', 'asks', 'carried', 'forgives', 'refuses', 'draws', 'beaten', 'won', 'going', 'busy', 'others'], ['0', '1', '2']]),
 	('talk.jaymospowers.parley.life.{0}', [['0', '1', '2', '3', '4', '5']]),
 	('dialogue.chat.jaymoskingdoms.zfighter_opening.falling_champion.{0}', [['0', '1', '2']]),
 	('zfighter.jaymoskingdoms.{0}.falling_champion', [['part', 'bearing']]),

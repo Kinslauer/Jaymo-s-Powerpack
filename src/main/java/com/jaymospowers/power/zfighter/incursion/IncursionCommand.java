@@ -14,7 +14,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent> [world]} (how much of its
- * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code restore} (the worlds that were lost) and {@code status}.
+ * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code restore} (the worlds that were lost), {@code charge} (one of a
+ * living world's champions comes for the gun near you), {@code survivor} (one who got out of a broken world comes for you) and {@code status}.
  */
 final class IncursionCommand {
 	/** The worlds one can fall on, by name. The Maw is broken already. */
@@ -62,6 +63,22 @@ final class IncursionCommand {
 			}))
 			.then(Commands.literal("raid").then(Commands.literal("bombers").executes(c -> raid(c.getSource(), true)))
 				.then(Commands.literal("party").executes(c -> raid(c.getSource(), false))))
+			.then(Commands.literal("charge").executes(c -> {
+				Falls.Fall fall = Falls.on(c.getSource().getServer(), Incursion.on(c.getSource().getPlayerOrException().level()).target());
+				if (fall == null || fall.state().what() != Incursion.Kind.LIVING || !Charge.comes(c.getSource().getServer(), fall)) {
+					c.getSource().sendFailure(Component.literal("It takes a living world falling on this one, a star gun standing near you, and a champion left up there."));
+					return 0;
+				}
+				return 1;
+			}))
+			.then(Commands.literal("survivor").executes(c -> {
+				net.minecraft.server.level.ServerPlayer player = c.getSource().getPlayerOrException();
+				if (!Survivor.comes(player, new Survivor.Grudge(player.getUUID(), 0L, "Maren", new net.minecraft.nbt.CompoundTag(), true, "wind", 0))) {
+					c.getSource().sendFailure(Component.literal("Stand under the open sky on the Overworld, in survival, with nothing closing in."));
+					return 0;
+				}
+				return 1;
+			}))
 			.then(Commands.literal("restore").executes(c -> {
 				LostWorlds.restore(c.getSource().getServer());
 				Incursion.tell(c.getSource().getServer());

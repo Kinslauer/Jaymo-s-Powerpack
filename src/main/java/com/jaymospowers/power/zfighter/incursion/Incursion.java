@@ -418,7 +418,7 @@ public final class Incursion {
 			return false;
 		}
 		double turn = (server.overworld().getRandom().nextDouble() * 2.0 - 1.0) * MOST_TURN;
-		Falls.add(server, new Falls.Fall(new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F), Landing.fresh(server), Map.of(), Map.of(), 0, Parley.Talks.NONE));
+		Falls.add(server, new Falls.Fall(new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F), Landing.fresh(server), Map.of(), Map.of(), 0, Parley.Talks.NONE, Map.of()));
 		tell(server);
 		toll(server, target, 0.5F);
 		word(server, target, "seen");
@@ -466,6 +466,8 @@ public final class Incursion {
 		LostWorlds.tick(server);
 		Landing.tick(server);
 		Parley.tick(server);
+		Charge.tick(server);
+		Survivor.tick(server);
 		Raids.tick(server);
 		Answer.tick(server);
 		all(server).forEach(s -> Lifts.tick(server, s));

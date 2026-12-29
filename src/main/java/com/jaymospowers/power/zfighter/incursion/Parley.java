@@ -96,20 +96,25 @@ public final class Parley {
 		}
 	}
 
-	/** How it stands with the champions of one falling world: the deal, how long their people still need, and who they are at home (the first is the first champion's...). */
-	record Talks(int deal, int left, List<Other> doubles) {
-		static final Talks NONE = new Talks(QUIET, 0, List.of());
+	/** How it stands with the champions of one falling world: the deal, how long their people still need, who they are at home (the first is the first champion's...), and whether one has been down with a {@link Charge}. */
+	record Talks(int deal, int left, List<Other> doubles, boolean sent) {
+		static final Talks NONE = new Talks(QUIET, 0, List.of(), false);
 		static final Codec<Talks> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("deal", QUIET).forGetter(Talks::deal),
 			Codec.INT.optionalFieldOf("left", 0).forGetter(Talks::left),
-			Other.CODEC.listOf().optionalFieldOf("doubles", List.of()).forGetter(Talks::doubles)).apply(i, Talks::new));
+			Other.CODEC.listOf().optionalFieldOf("doubles", List.of()).forGetter(Talks::doubles),
+			Codec.BOOL.optionalFieldOf("sent", false).forGetter(Talks::sent)).apply(i, Talks::new));
 
 		Talks deal(int deal) {
-			return new Talks(deal, deal == LEAVE ? LEAVING : 0, this.doubles);
+			return new Talks(deal, deal == LEAVE ? LEAVING : 0, this.doubles, this.sent);
 		}
 
 		Talks doubles(List<Other> doubles) {
-			return new Talks(this.deal, this.left, List.copyOf(doubles));
+			return new Talks(this.deal, this.left, List.copyOf(doubles), this.sent);
+		}
+
+		Talks sent(boolean sent) {
+			return new Talks(this.deal, this.left, this.doubles, sent);
 		}
 	}
 
@@ -263,7 +268,7 @@ public final class Parley {
 		// (some may have been got off by ship already)
 		int more = Math.min((LEAVING - left) / ONE_AWAY - (LEAVING - was) / ONE_AWAY, Ferry.ALL - fall.lifted());
 		Falls.change(server, world, f -> {
-			Falls.Fall next = f.with(new Talks(LEAVE, left, f.talks().doubles()));
+			Falls.Fall next = f.with(new Talks(LEAVE, left, f.talks().doubles(), f.talks().sent()));
 			for (int i = 0; i < more; i++) {
 				next = next.lift();
 			}
@@ -302,7 +307,8 @@ public final class Parley {
 		}
 	}
 
-	private static void off(PathfinderMob mob) {
+	/** {@code mob} is gone. */
+	static void off(PathfinderMob mob) {
 		if (mob.level() instanceof ServerLevel level) {
 			level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + 1.0, mob.getZ(), 24, 0.4, 0.8, 0.4, 0.03);
 		}
@@ -370,14 +376,24 @@ public final class Parley {
 		Other of = index < fall.talks().doubles().size() ? fall.talks().doubles().get(index) : null;
 		CompoundTag look = of == null ? new CompoundTag() : of.look();
 		boolean female = of == null ? level.getRandom().nextBoolean() : look.getBooleanOr("female", false);
-		if (!(KingdomsCompat.call("FallingFolk", "champion", new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, CompoundTag.class}, null,
-			level, at, level.getRandom().nextFloat() * 360.0F, female, of == null ? name.getString() : of.name(), look) instanceof PathfinderMob mob)) {
-			return null;
+		PathfinderMob mob = person(level, at, female, of == null ? name.getString() : of.name(), look);
+		if (mob != null) {
+			stout(mob, HEALTH);
 		}
-		set(mob, Attributes.MAX_HEALTH, HEALTH);
+		return mob;
+	}
+
+	/** Somebody of another world at {@code at} and in {@code level}, by that name and look (empty: a face of their own). Null without Kingdoms and MCA. */
+	static @Nullable PathfinderMob person(ServerLevel level, Vec3 at, boolean female, String name, CompoundTag look) {
+		return KingdomsCompat.call("FallingFolk", "champion", new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, String.class, CompoundTag.class}, null,
+			level, at, level.getRandom().nextFloat() * 360.0F, female, name, look) instanceof PathfinderMob mob ? mob : null;
+	}
+
+	/** {@code mob} can take {@code health}, all of it whole. */
+	static void stout(PathfinderMob mob, double health) {
+		set(mob, Attributes.MAX_HEALTH, health);
 		set(mob, Attributes.ARMOR, ARMOUR);
 		mob.setHealth(mob.getMaxHealth());
-		return mob;
 	}
 
 	private static void set(PathfinderMob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> what, double to) {
@@ -399,6 +415,29 @@ public final class Parley {
 	/** Champion {@code index} of {@code fall} is about, as {@code mob}. */
 	static void about(Falls.Fall fall, int index, PathfinderMob mob) {
 		BODIES.put(fall.site().stretch() + "|" + index, mob);
+	}
+
+	/** A champion of {@code fall} still standing, one who isn't about if there is one; or -1. */
+	static int spare(Falls.Fall fall) {
+		int found = -1;
+		for (int i = 0; i < Landing.CHAMPIONS; i++) {
+			if ((fall.site().fallen() & 1 << i) == 0) {
+				PathfinderMob mob = BODIES.get(fall.site().stretch() + "|" + i);
+				if (mob == null || mob.isRemoved()) {
+					return i;
+				}
+				found = found < 0 ? i : found;
+			}
+		}
+		return found;
+	}
+
+	/** Champion {@code index} of {@code fall} has gone from it for a while. */
+	static void away(Falls.Fall fall, int index) {
+		PathfinderMob mob = BODIES.remove(fall.site().stretch() + "|" + index);
+		if (mob != null && !mob.isRemoved()) {
+			off(mob);
+		}
 	}
 
 	private static List<PathfinderMob> bodies(Falls.@Nullable Fall fall) {
@@ -465,16 +504,20 @@ public final class Parley {
 			}
 		}
 		// (one of the old fighters has a head of their own)
-		if (foe == null || mob instanceof ZFighterRogue) {
-			return;
+		if (foe != null && !(mob instanceof ZFighterRogue)) {
+			fight(level, mob, foe, BLOW);
 		}
+	}
+
+	/** {@code mob} draws, and goes for {@code foe}. */
+	static void fight(ServerLevel level, PathfinderMob mob, ServerPlayer foe, float blow) {
 		if (mob.getMainHandItem().isEmpty()) {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 			mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
 			mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 			mob.setDropChance(EquipmentSlot.CHEST, 0.0F);
 		}
-		ZFighterPatrol.champion(level, mob, foe, BLOW, false);
+		ZFighterPatrol.champion(level, mob, foe, blow, false);
 	}
 
 	// ---------------------------------------------------------------- talking
@@ -496,7 +539,20 @@ public final class Parley {
 	/** {@code player} has met {@code champion}: the one at home can be told. */
 	static void met(ServerPlayer player, Entity champion) {
 		Falls.Fall fall = of(champion);
-		Other other = fall == null ? null : other(fall, champion);
+		if (fall != null) {
+			met(player, fall, other(fall, champion));
+		}
+	}
+
+	/** {@code player} has met champion {@code index} of the one falling on {@code world}, down here. */
+	static void met(ServerPlayer player, int world, int index) {
+		Falls.Fall fall = Falls.on(player.level().getServer(), world);
+		if (fall != null && index < fall.talks().doubles().size()) {
+			met(player, fall, fall.talks().doubles().get(index));
+		}
+	}
+
+	private static void met(ServerPlayer player, Falls.Fall fall, @Nullable Other other) {
 		if (other != null && !other.met().contains(player.getUUID())) {
 			List<UUID> met = new ArrayList<>(other.met());
 			met.add(player.getUUID());
