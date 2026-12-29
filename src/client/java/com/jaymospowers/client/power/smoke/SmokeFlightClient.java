@@ -181,6 +181,7 @@ public final class SmokeFlightClient {
 	}
 
 	private static void takeOff(LocalPlayer player) {
+		com.jaymospowers.core.WaterTakeOff.begin(player);
 		owner = player;
 		flying = true;
 		wholeWanted = false;

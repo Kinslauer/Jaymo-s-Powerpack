@@ -435,7 +435,8 @@ public final class GravitasPlayers {
 			long now = player.level().getGameTime();
 			if (live.flying) {
 				fly(player, live);
-			} else if (live.tired && player.onGround()) {
+			} else if (live.tired && (player.onGround() || player.isInWater())) {
+				// (come down on the water, they've come down: out at sea there's no ground to touch)
 				live.tired = false;
 			}
 			if (live.all != 0L && now >= live.all) {
@@ -519,7 +520,7 @@ public final class GravitasPlayers {
 		return (e.getAttachedOrElse(Gravitas.STATE, 0) & Gravitas.FLIES) != 0;
 	}
 
-	private static void toggle(ServerPlayer player) {
+	static void toggle(ServerPlayer player) {
 		if (Gravitas.of(player) == null || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
@@ -528,9 +529,10 @@ public final class GravitasPlayers {
 			land(player, live, false);
 			return;
 		}
-		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.isInWater() || player.getAbilities().mayfly || Downed.isDowned(player)) {
+		if (Scourge.failing(player) || live.tired || player.onGround() || player.isPassenger() || player.isFallFlying() || player.getAbilities().mayfly || Downed.isDowned(player)) {
 			return;
 		}
+		WaterTakeOff.begin(player);
 		live.flying = true;
 		live.flown = 0;
 		live.grounded = 0;
@@ -541,7 +543,7 @@ public final class GravitasPlayers {
 	/** Whether {@code player} stands where, and as, one who flies by it could take off from the ground (either side). */
 	public static boolean mayTakeOff(Player player) {
 		return Gravitas.of(player) != null && player.isAlive() && !player.isSpectator() && !Scourge.failing(player) && player.onGround() && !player.isPassenger()
-			&& !player.isFallFlying() && !player.isInWater() && !player.getAbilities().mayfly && !Downed.isDowned(player);
+			&& !player.isFallFlying() && !player.getAbilities().mayfly && !Downed.isDowned(player);
 	}
 
 	/**
@@ -557,6 +559,7 @@ public final class GravitasPlayers {
 		if (live.flying) {
 			return false;
 		}
+		WaterTakeOff.begin(player);
 		live.flying = true;
 		live.tired = false;
 		live.flown = 0;
@@ -578,7 +581,7 @@ public final class GravitasPlayers {
 		if (player.level().getGameTime() % 20L == 0L) {
 			SolmeriFlight.learn(player);
 		}
-		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
+		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || WaterTakeOff.ends(player) || player.isInLava()) {
 			land(player, live, false);
 		} else if (limit > 0.0F && !talking(player) && ++live.flown >= limit) {
 			land(player, live, true);
@@ -589,7 +592,7 @@ public final class GravitasPlayers {
 		}
 	}
 
-	/** Out of the air: stopped, or {@code tired} (they must touch the ground before the next). */
+	/** Out of the air: stopped, or {@code tired} (they must touch the ground, or the water, before the next). */
 	private static void land(ServerPlayer player, Live live, boolean tired) {
 		live.flying = false;
 		live.tired = SolmeriFlight.limit(player, Gravitas.steady(player)) > 0.0F && !player.onGround();

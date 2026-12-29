@@ -281,6 +281,7 @@ final class StormHammer {
 			if (now - h.lastJump <= DOUBLE_TAP) {
 				h.spinning = false;
 				h.flying = true;
+				com.jaymospowers.core.WaterTakeOff.begin(player);
 				h.flyLeft = FLY_TICKS;
 				h.lastJump = -1000L;
 				StormNet.hardFall(player, HARD_FALL_TICKS);
@@ -296,7 +297,7 @@ final class StormHammer {
 	private static void flyTick(ServerPlayer player, ServerLevel level, Hold h, long now) {
 		boolean hungry = !player.isCreative() && player.getFoodData().getFoodLevel() < MIN_FOOD;
 		boolean landed = player.onGround() && h.flyLeft < FLY_TICKS - 4;
-		if (--h.flyLeft <= 0 || hungry || landed || player.isInWater() || player.horizontalCollision && h.flyLeft < FLY_TICKS - 4) {
+		if (--h.flyLeft <= 0 || hungry || landed || com.jaymospowers.core.WaterTakeOff.ends(player) || player.horizontalCollision && h.flyLeft < FLY_TICKS - 4) {
 			HOLDS.remove(player.getUUID());
 			endSpin(player, h);
 			return;

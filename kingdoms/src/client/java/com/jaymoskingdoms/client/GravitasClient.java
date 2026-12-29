@@ -6,6 +6,7 @@ import com.jaymoskingdoms.HeritagePaths;
 import com.jaymoskingdoms.SolmeriFlight;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
+import com.jaymoskingdoms.WaterTakeOff;
 import com.jaymoskingdoms.client.scenes.StorySceneClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -59,6 +60,7 @@ public final class GravitasClient {
 			return false;
 		}
 		ClientPlayNetworking.send(new SolmeriFlight.Takeoff());
+		WaterTakeOff.begin(player);
 		lift = SolmeriFlight.TAKEOFF_TICKS;
 		lastTap = -100;
 		SolmeriView.kick(0.8F);
@@ -79,6 +81,9 @@ public final class GravitasClient {
 			if (!player.getAbilities().mayfly && !player.isPassenger() && player.tickCount - lastTap <= ValorClient.DOUBLE_TAP) {
 				if ((flying || !player.onGround()) && ClientPlayNetworking.canSend(GravitasPlayers.Fly.TYPE)) {
 					ClientPlayNetworking.send(new GravitasPlayers.Fly());
+					if (!flying) {
+						WaterTakeOff.begin(player);
+					}
 				}
 				lastTap = -100;
 			} else {
@@ -86,6 +91,7 @@ public final class GravitasClient {
 			}
 		}
 		jumpWas = jump;
+		boolean rising = WaterTakeOff.rising(player);
 		boolean sneakPressed = sneak && !sneakWas;
 		sneakWas = sneak;
 		if (lift > 0) {
@@ -135,7 +141,7 @@ public final class GravitasClient {
 		if (lift > 0 || player.onGround() && !jump) {
 			return;
 		}
-		// hovering
+		// hovering (or taking off from the water: up out of it by themselves)
 		Vec2 move = player.input.getMoveVector();
 		float speed = GravitasPlayers.SPEED[Mth.clamp(Gravitas.steady(player), 0, GravitasPlayers.SPEED.length - 1)] * HeritagePaths.sails(player);
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
@@ -143,7 +149,7 @@ public final class GravitasClient {
 		if (want.lengthSqr() > 1.0) {
 			want = want.normalize();
 		}
-		want = want.scale(speed).add(0.0, jump ? GravitasPlayers.CLIMB : sneak ? -GravitasPlayers.CLIMB : 0.0, 0.0);
+		want = want.scale(speed).add(0.0, jump || rising && !sneak ? GravitasPlayers.CLIMB : sneak ? -GravitasPlayers.CLIMB : 0.0, 0.0);
 		Vec3 now = player.getDeltaMovement();
 		player.setDeltaMovement(new Vec3(now.x, SolmeriFlight.unweighed(now.y, player.getGravity()), now.z).lerp(want, ValorClient.FLY_EASE));
 	}

@@ -91,7 +91,7 @@ public final class ValorWings {
 			land(sp, live, false);
 			return;
 		}
-		if (!canFly(data) || sp.isPassenger() || sp.isFallFlying() || sp.isInWater() || sp.getAbilities().flying) {
+		if (!canFly(data) || sp.isPassenger() || sp.isFallFlying() || sp.getAbilities().flying) {
 			return;
 		}
 		long now = sp.level().getGameTime();
@@ -100,6 +100,7 @@ public final class ValorWings {
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
 			return;
 		}
+		WaterTakeOff.begin(sp);
 		live.flying = true;
 		live.grounded = 0;
 		ServerLevel level = sp.level();
@@ -131,7 +132,7 @@ public final class ValorWings {
 	static void tick(ServerPlayer sp, Valor.Data data, Valor.Live live) {
 		if (live.flying) {
 			sp.resetFallDistance();
-			if (!canFly(data) || !sp.isAlive() || Downed.isDowned(sp) || sp.isSpectator() || sp.isPassenger() || sp.isInWater() || sp.isInLava()) {
+			if (!canFly(data) || !sp.isAlive() || Downed.isDowned(sp) || sp.isSpectator() || sp.isPassenger() || WaterTakeOff.ends(sp) || sp.isInLava()) {
 				land(sp, live, true);
 			} else if (sp.onGround()) {
 				if (++live.grounded >= LAND_TICKS) {
