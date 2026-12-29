@@ -100,8 +100,9 @@ public final class BlackShell {
 
 	/** How much of the sky is shut (0 to 1). */
 	public static float over(MinecraftServer server) {
+		// (its sky is asked for once while the Overworld itself is still being made)
 		ServerLevel home = server.overworld();
-		Long since = home.getAttached(SINCE);
+		Long since = home == null ? null : home.getAttached(SINCE);
 		return since == null ? 0.0F : (float) Mth.clamp((home.getGameTime() - since) / (double) CLOSES, 0.02, 1.0);
 	}
 
