@@ -223,6 +223,11 @@ public final class StoryScenes {
 	}
 
 	private static Map<String, Scene> all = Map.of();
+
+	/** Every scene there is, by its id (for the game tests). */
+	static Map<String, Scene> scenes() {
+		return all;
+	}
 	private static final Map<String, Outcome> OUTCOMES = new HashMap<>();
 	private static final Map<UUID, Playing> PLAYING = new HashMap<>();
 

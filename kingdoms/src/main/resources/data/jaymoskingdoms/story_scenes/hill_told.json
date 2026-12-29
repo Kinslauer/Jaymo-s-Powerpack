@@ -1,0 +1,273 @@
+{
+  "speaker": "story.jaymoskingdoms.hill.neighbour",
+  "color": "C9B98E",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -7,
+      "side": 0,
+      "face": 0
+    },
+    "mid": {
+      "ahead": -1.8,
+      "side": 0,
+      "face": 0
+    },
+    "second": {
+      "ahead": -3.4,
+      "side": -1.4,
+      "face": 0
+    },
+    "ours": {
+      "ahead": 1,
+      "side": -1.7,
+      "face": 80
+    },
+    "theirs": {
+      "ahead": 1,
+      "side": 1.7,
+      "face": -80
+    },
+    "behind": {
+      "ahead": 4.5,
+      "side": 0.4,
+      "face": 180
+    },
+    "west": {
+      "ahead": 3,
+      "side": -9,
+      "face": -90
+    },
+    "east": {
+      "ahead": 3,
+      "side": 9,
+      "face": 90
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "asker": {
+      "at": "ours",
+      "name": "story.jaymoskingdoms.hill.neighbour"
+    },
+    "widow": {
+      "at": "theirs",
+      "name": "story.jaymoskingdoms.hill.widow",
+      "female": true
+    },
+    "reeve": {
+      "at": "behind",
+      "name": "story.jaymoskingdoms.hill.reeve"
+    }
+  },
+  "nodes": {
+    "open": {
+      "result": "told",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "asker",
+          "with": "widow"
+        },
+        {
+          "do": "act",
+          "who": "widow",
+          "pose": "laugh"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "mid",
+          "face": "asker"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "asker"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.never",
+          "names": [
+            "reeve"
+          ],
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "asker",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "asker",
+          "pose": "shake"
+        },
+        {
+          "do": "say",
+          "who": "asker",
+          "line": "story.jaymoskingdoms.hill.coat",
+          "gesture": "shake"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "widow",
+          "with": "reeve"
+        },
+        {
+          "do": "face",
+          "who": "widow",
+          "at": "reeve"
+        },
+        {
+          "do": "say",
+          "who": "widow",
+          "line": "story.jaymoskingdoms.hill.cups",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "reeve",
+          "with": "widow"
+        },
+        {
+          "do": "walk",
+          "who": "reeve",
+          "to": "widow",
+          "near": 2.4
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.look_at_you"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "asker",
+          "with": "widow"
+        },
+        {
+          "do": "face",
+          "who": "asker",
+          "at": "widow"
+        },
+        {
+          "do": "say",
+          "who": "asker",
+          "line": "story.jaymoskingdoms.hill.stone",
+          "gesture": "point"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "widow",
+          "with": "asker"
+        },
+        {
+          "do": "face",
+          "who": "widow",
+          "at": "asker"
+        },
+        {
+          "do": "say",
+          "who": "widow",
+          "line": "story.jaymoskingdoms.hill.his_name",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "widow",
+          "with": "asker"
+        },
+        {
+          "do": "walk",
+          "who": "widow",
+          "to": "asker",
+          "near": 1.2
+        },
+        {
+          "do": "act",
+          "who": "widow",
+          "pose": "push"
+        },
+        {
+          "do": "act",
+          "who": "asker",
+          "pose": "stagger",
+          "wait": -10
+        },
+        {
+          "do": "pause",
+          "ticks": 16
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "leave",
+          "who": "asker",
+          "to": "west"
+        },
+        {
+          "do": "leave",
+          "who": "widow",
+          "to": "east",
+          "together": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "reeve",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.there",
+          "still": true
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "hang_head"
+        },
+        {
+          "do": "dark",
+          "ticks": 30
+        }
+      ],
+      "end": true
+    }
+  }
+}

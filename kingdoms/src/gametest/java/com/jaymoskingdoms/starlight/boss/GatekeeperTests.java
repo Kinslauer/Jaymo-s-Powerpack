@@ -17,6 +17,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -383,6 +385,202 @@ public final class GatekeeperTests {
 			check(helper, !far.hasEffect(MobEffects.WITHER) && !far.hasEffect(MobEffects.DARKNESS), "and nobody %s blocks off", far.distanceTo(g));
 			helper.getLevel().setBlockAndUpdate(off, Blocks.AIR.defaultBlockState());
 			g.discard();
+		});
+	}
+
+	/** One of his spells begun in his real fight, and nothing else after it: once it's done he only stands there. */
+	private static void casts(final GameTestHelper helper, final TheGatekeeper g, final ServerPlayer player, final int spell) {
+		means(g, player);
+		g.setOnGround(true);
+		g.setTarget(player);
+		g.behaviors().start(spell);
+		helper.onEachTick(() -> {
+			if (!g.isRemoved() && g.behaviorState() != spell && (spell != TheGatekeeper.FIELD || g.behaviorState() != TheGatekeeper.REEL)) {
+				g.setBehaviorState(TheGatekeeper.REEL);
+				g.setBehaviorTicks(0);
+			}
+		});
+	}
+
+	/** Whether {@code player} has been hurt since last asked; they're whole again after, and can be hurt again at once. */
+	private static boolean struck(final ServerPlayer player) {
+		final boolean hurt = player.getHealth() < player.getMaxHealth();
+		player.setHealth(player.getMaxHealth());
+		player.damageCooldownTime = 0;
+		return hurt;
+	}
+
+	@GameTest
+	public void spellsAreForHisRealFight(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(6.2, 1.0, 6.2));
+		sets(g, player, TheGatekeeper.BOW);
+		g.setOnGround(true);
+		final int[] spells = {TheGatekeeper.BLAST, TheGatekeeper.STORM, TheGatekeeper.FIELD, TheGatekeeper.DECREE};
+		for (final int spell : spells) {
+			check(helper, !g.behaviors().get(spell).canStart(g, true), "he shouldn't have %s in his usual trial", spell);
+		}
+		g.setEarnest(true);
+		for (final int spell : spells) {
+			check(helper, g.behaviors().get(spell).canStart(g, true) && !g.behaviors().get(spell).canStart(g, false), "but %s in his real fight, once it's rested (them %s off)", spell, g.distanceTo(player));
+		}
+		g.unmasked = true;
+		g.guardRest = 1;
+		check(helper, !g.behaviors().get(TheGatekeeper.FIELD).canStart(g, true) && !g.behaviors().get(TheGatekeeper.ABSORB).canStart(g, true), "nothing keeps him from harm twice running");
+		g.guardRest = 0;
+		check(helper, g.behaviors().get(TheGatekeeper.ABSORB).canStart(g, true), "till he's been open a while");
+		g.setStage(TheGatekeeper.KING);
+		check(helper, !g.behaviors().get(TheGatekeeper.FIELD).canStart(g, true), "nor does anything as the Kingslayer");
+		g.discard();
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 80)
+	public void blastGoesWhereItWasAimed(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper), other = SolmeriTests.visitor(helper, new Vec3(1.5, 1.0, 6.5));
+		other.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		casts(helper, g, player, TheGatekeeper.BLAST);
+		final boolean[] hit = new boolean[2];
+		helper.onEachTick(() -> {
+			hit[0] |= struck(player);
+			hit[1] |= struck(other);
+		});
+		helper.runAfterDelay(TheGatekeeper.BLAST_OUT + 8, () -> {
+			check(helper, hit[0], "it should have hit who stood in its line (%s ticks in, them at %s)", g.behaviorTicks(), helper.relativeVec(player.position()));
+			check(helper, !hit[1], "and nobody beside it");
+			g.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 80)
+	public void blastMissesWhoStepsAside(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		casts(helper, g, player, TheGatekeeper.BLAST);
+		final boolean[] did = new boolean[2];
+		helper.onEachTick(() -> {
+			if (g.behaviorState() == TheGatekeeper.BLAST && g.behaviorTicks() == TheGatekeeper.BLAST_AIMED + 4) {
+				final Vec3 aside = helper.absoluteVec(new Vec3(3.5, 1.0, 6.8));
+				player.teleportTo(aside.x, aside.y, aside.z);
+				did[0] = true;
+			}
+			did[1] |= struck(player);
+		});
+		helper.runAfterDelay(TheGatekeeper.BLAST_OUT + 8, () -> {
+			check(helper, did[0] && !did[1], "stepping out of its line once it's drawn should be enough (stepped %s, hit %s)", did[0], did[1]);
+			g.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 160)
+	public void volleyClosesOnThem(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final Vec3 at = helper.absoluteVec(new Vec3(0.6, 1.0, 0.6));
+		g.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		final ServerPlayer player = SolmeriTests.visitor(helper, new Vec3(7.2, 1.0, 7.2));
+		casts(helper, g, player, TheGatekeeper.VOLLEY);
+		final java.util.Set<Integer> bolts = new java.util.HashSet<>();
+		final int[] hits = {0, 0};
+		helper.onEachTick(() -> {
+			final List<MysticBolt> now = helper.getLevel().getEntitiesOfClass(MysticBolt.class, new AABB(at, at).inflate(40.0), b -> b.getOwner() == g);
+			now.forEach(b -> bolts.add(b.getId()));
+			hits[1] = now.size();
+			hits[0] += struck(player) ? 1 : 0;
+		});
+		helper.succeedWhen(() -> {
+			check(helper, bolts.size() == TheGatekeeper.BOLTS && hits[1] == 0, "%s bolts, and every one gone at the end: %s seen, %s left", TheGatekeeper.BOLTS, bolts.size(), hits[1]);
+			check(helper, hits[0] >= 4, "who stands still should be hit by most of them: %s", hits[0]);
+			g.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 240)
+	public void stormStrikesOnlyWhereItsMarked(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper), other = SolmeriTests.visitor(helper, new Vec3(0.7, 1.0, 6.5));
+		other.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		casts(helper, g, player, TheGatekeeper.STORM);
+		final int[] hits = new int[2];
+		final boolean[] began = new boolean[1];
+		helper.onEachTick(() -> {
+			began[0] |= !g.strikes.isEmpty();
+			hits[0] += struck(player) ? 1 : 0;
+			hits[1] += struck(other) ? 1 : 0;
+		});
+		helper.succeedWhen(() -> {
+			check(helper, began[0] && g.stormLeft == 0 && g.strikes.isEmpty(), "it should come, and end: %s more, %s marked", g.stormLeft, g.strikes.size());
+			check(helper, hits[0] >= TheGatekeeper.STRIKES - 1, "each strike should hit who never moves: %s", hits[0]);
+			check(helper, hits[1] == 0, "and nobody %s blocks from there: %s", other.distanceTo(player), hits[1]);
+			g.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 120)
+	public void fieldBreaksAndLeavesHimReeling(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		casts(helper, g, player, TheGatekeeper.FIELD);
+		helper.runAfterDelay(TheGatekeeper.FIELD_UP + 10, () -> {
+			check(helper, g.fielded(), "it should be up (%s, %s)", g.behaviorState(), g.behaviorTicks());
+			g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 20.0F);
+			check(helper, g.getHealth() == g.getMaxHealth() && g.field < TheGatekeeper.FIELD_STRENGTH && g.fielded(), "a blow should only wear it (%s left in it, %s in him)", g.field, g.getHealth());
+			fells(helper, g, player);
+			check(helper, g.getHealth() == g.getMaxHealth() && g.behaviorState() == TheGatekeeper.REEL, "the one that breaks it leaves him reeling, and no worse (%s, doing %s)", g.getHealth(), g.behaviorState());
+		});
+		helper.runAfterDelay(TheGatekeeper.FIELD_UP + 16, () -> {
+			g.damageCooldownTime = 0;
+			g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
+			check(helper, g.getHealth() < g.getMaxHealth(), "and then he should be hurt by a blow");
+			check(helper, g.guardRest > 0, "and not be kept from harm again for a while");
+			g.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 220)
+	public void fieldBurstsAndIsGone(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		casts(helper, g, player, TheGatekeeper.FIELD);
+		final boolean[] hit = new boolean[2];
+		helper.onEachTick(() -> {
+			final boolean struck = struck(player);
+			hit[g.behaviorTicks() < TheGatekeeper.FIELD_UP + TheGatekeeper.FIELD_TICKS ? 0 : 1] |= struck;
+		});
+		helper.runAfterDelay(TheGatekeeper.FIELD_UP + TheGatekeeper.FIELD_TICKS + 8, () -> {
+			check(helper, !hit[0] && hit[1], "nobody %s off should be hurt till it bursts, and then they should (%s, %s)", g.distanceTo(player), hit[0], hit[1]);
+			g.damageCooldownTime = 0;
+			// (whoever it burst on may be down now: a friend steps in)
+			final ServerPlayer friend = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 2.5));
+			final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(friend), 10.0F);
+			check(helper, !g.fielded() && g.getHealth() < g.getMaxHealth(), "and it's gone: a blow should land (%s, %s left, doing %s, %s ticks in, after %s, them %s)", hurt, g.getHealth(),
+				g.behaviorState(), g.behaviorTicks(), g.getTarget(), player.entityTags());
+			g.discard();
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void decreeIsHeardOnlyNear(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		final BlockPos off = helper.absolutePos(new BlockPos(2, 0, 21));
+		helper.getLevel().setBlockAndUpdate(off, Blocks.STONE.defaultBlockState());
+		final ServerPlayer far = SolmeriTests.visitor(helper, new Vec3(2.5, 1.0, 21.5));
+		far.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		final Mob beast = helper.spawn(EntityTypes.COW, new BlockPos(6, 1, 2));
+		casts(helper, g, player, TheGatekeeper.DECREE);
+		helper.runAfterDelay(TheGatekeeper.DECREE_SAID + 6, () -> {
+			check(helper, player.hasEffect(MobEffects.WEAKNESS) && player.hasEffect(MobEffects.SLOWNESS), "who hears it should be weakened (%s ticks in)", g.behaviorTicks());
+			check(helper, !far.hasEffect(MobEffects.WEAKNESS), "and nobody %s blocks off", far.distanceTo(g));
+			check(helper, g.cowed.contains(beast), "and a beast should run from it (%s off)", beast.distanceTo(g));
+			helper.getLevel().setBlockAndUpdate(off, Blocks.AIR.defaultBlockState());
+			beast.discard();
+			g.discard();
+			helper.succeed();
 		});
 	}
 

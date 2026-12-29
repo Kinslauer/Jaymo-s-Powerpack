@@ -126,6 +126,11 @@ public final class Recollections {
 		/** {@link Tales}: saw them kill a foe who had yielded (%2$s: who); told how they let a beaten foe go (%2$s: who). */
 		CUT_DOWN(-4, 90, true, true, "You saw %1$s kill %2$s, who had yielded to them.", "%3$s saw %1$s kill %2$s, who had yielded."),
 		MERCY(3, 120, true, true, "%1$s had %2$s beaten, while about your trouble, and let them go.", "%3$s says %1$s had %2$s beaten and let them go."),
+		/** {@link LastHour}: got them and an old friend (%2$s) to stop, the hour a world fell; or walked past while one of the two killed the other. */
+		MADE_PEACE(5, 0, true, true, "%1$s got you and your oldest friend, %2$s, to stop fighting in the last hour before a world fell.",
+			"%1$s got %3$s and %2$s to stop fighting in the last hour before a world fell."),
+		WALKED_BY(-4, 0, true, true, "%1$s walked past while you and your oldest friend, %2$s, were fighting, and %2$s died of it.",
+			"%1$s walked past while %3$s and %2$s were fighting, and %2$s died of it."),
 		/** {@link HollowSighting}: saw them walking after death, one of the Hollow. */
 		SAW_TURNED(-3, 0, true, true, "You saw that %1$s had died and got up again, one of the Hollow: the walking dead.",
 			"%3$s saw that %1$s had died and got up again, one of the Hollow."),

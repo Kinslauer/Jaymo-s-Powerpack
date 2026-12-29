@@ -1,0 +1,449 @@
+{
+  "speaker": "story.jaymoskingdoms.hill.reeve",
+  "color": "C9B98E",
+  "start": "open",
+  "marks": {
+    "here": {
+      "ahead": -8,
+      "side": -1,
+      "face": 0
+    },
+    "by": {
+      "ahead": -2.6,
+      "side": -1,
+      "face": 20
+    },
+    "beside": {
+      "ahead": -4,
+      "side": -2.2,
+      "face": 20
+    },
+    "grave": {
+      "ahead": -0.4,
+      "side": 1.3,
+      "face": -60
+    },
+    "road": {
+      "ahead": -9,
+      "side": -3,
+      "face": 180
+    },
+    "high": {
+      "ahead": 6,
+      "side": 5,
+      "face": 200
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "here"
+    },
+    "ally": {
+      "at": "beside",
+      "maybe": true
+    },
+    "reeve": {
+      "at": "grave",
+      "name": "story.jaymoskingdoms.hill.reeve"
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "kneel"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "by",
+          "face": "reeve"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.perrin",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.been_up",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hold_out"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.left_feet",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "you"
+        },
+        {
+          "do": "rest",
+          "who": "reeve"
+        },
+        {
+          "do": "face",
+          "who": "reeve",
+          "at": "you"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.luck"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.thirty",
+          "still": true
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "hang_head"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.three",
+          "still": true
+        },
+        {
+          "do": "pause",
+          "ticks": 16
+        },
+        {
+          "do": "rest",
+          "who": "reeve"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "reeve",
+          "with": "you"
+        }
+      ],
+      "by": "reeve",
+      "say": "story.jaymoskingdoms.hill.loaf",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.hill.r.told",
+          "to": "told"
+        },
+        {
+          "text": "story.jaymoskingdoms.hill.r.kept",
+          "to": "kept"
+        },
+        {
+          "text": "story.jaymoskingdoms.hill.r.move",
+          "to": "move"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "reeve",
+      "say": "story.jaymoskingdoms.hill.torn",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.hill.r.told",
+          "to": "told"
+        },
+        {
+          "text": "story.jaymoskingdoms.hill.r.kept",
+          "to": "kept"
+        },
+        {
+          "text": "story.jaymoskingdoms.hill.r.move",
+          "to": "move"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "told": {
+      "result": "told",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.mine",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "sit"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.loaf_too",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "road"
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "reeve",
+          "from": "high",
+          "up": 3
+        },
+        {
+          "do": "pause",
+          "ticks": 40
+        },
+        {
+          "do": "dark",
+          "ticks": 20
+        }
+      ],
+      "end": true
+    },
+    "kept": {
+      "result": "kept",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.burn_it",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "break_down"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.swear",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "rest",
+          "who": "you"
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "road"
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "reeve",
+          "from": "high",
+          "up": 3
+        },
+        {
+          "do": "rest",
+          "who": "reeve"
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "kneel"
+        },
+        {
+          "do": "pause",
+          "ticks": 40
+        },
+        {
+          "do": "dark",
+          "ticks": 20
+        }
+      ],
+      "end": true
+    },
+    "move": {
+      "result": "move",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.nobody_burns"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.what_then"
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "reeve"
+        },
+        {
+          "do": "say",
+          "who": "you",
+          "line": "story.jaymoskingdoms.hill.they_ran",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "reeve",
+          "with": "you"
+        },
+        {
+          "do": "act",
+          "who": "reeve",
+          "pose": "bow"
+        },
+        {
+          "do": "say",
+          "who": "reeve",
+          "line": "story.jaymoskingdoms.hill.twelve",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "back",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "road"
+        },
+        {
+          "do": "dark",
+          "ticks": 20
+        }
+      ],
+      "end": true
+    }
+  }
+}

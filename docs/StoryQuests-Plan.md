@@ -124,7 +124,7 @@ Each role is a person or a creature of the tale. The asker is always the role `g
 
 - `at`: `home` (where the asker stood), `town` (their town's seat), `other_town` (the nearest other settlement),
   `wild` (open ground), `road` (on a road out of town, else wild), `ruin` (the nearest ruin or buried treasure, else
-  wild), `camp` (the nearest raider camp, else wild), `near` (a few dozen blocks from `from`), `monolith` (the nearest
+  wild), `camp` (the nearest raider camp, else wild), `goblins` (the nearest goblin village no player leads, else wild: gate the start with `near:goblins`), `near` (a few dozen blocks from `from`), `monolith` (the nearest
   sleeper's stone, `Monoliths`), `monolith_town` (the settlement nearest that stone), `burnt` (the city the Solmeri left, `BurntCity`; `mark` says which spot of it:
   `street`, `hooks`, `long_table`, `rack`, `bracket`, `horse`, `tower`, `camp`, `box`), `wall` (a barn and a wall put up near the asker, `DobsWall`; `mark`: `wall`, in front of it, or `top`), `hay` (a haystack, a barn, a low wall and a hay cart put up near the asker, `HayYard`; `mark`: `hay`, `cart`, `calf`, `wall`, `barn`), and with Jaymo's Powers
   `zf:shrine`, `zf:tower`, `zf:lookout` (the nearest sky shrine, the white Tower, the Lookout: `ZFighterTales.place`).
@@ -200,6 +200,12 @@ Every step has `do`, and may have:
   proud or suspicious: a warning; brave or dutiful: asking to join; the rest: thanks). Nobody comes back from the
   dead, and only a fighter comes back armed or to join (otherwise revenge becomes a warning, joining becomes thanks).
 - `failed`: true writes it in the journal's Past page as failed.
+- `story`: a chapter of the player's own story (`PlayerStory`), which every villager can read: `truth_told` (they told people a
+  truth that cost them something; folk speak of it for good) or `truth_kept` (they found one out and said nothing: nobody ever
+  knows). Any later tale about a lie uses the same two.
+- `effects` (also on a step, done as it opens): what it does to the places it's about (`TaleWorld`): `goblins_burned`,
+  `goblins_left` (the tale's `goblins` place stands empty), `towns_friends`, `towns_rivals` (the tale's town and its
+  `other_town`; never a player's own realm, a lord and vassal, or two at war).
 
 ### conditions and switches
 
@@ -399,6 +405,7 @@ Anywhere a condition goes (`if`, `needs`, `bars`, a switch's `?` key), besides `
 | `since:<tale>>=N` | that tale ended at least N days ago (false if it never has) |
 | `met:<role>` | they've spoken with, or stood near, that one of the cast |
 | `companion`, `companion:<belief>` | a companion is with them (one who holds that belief) |
+| `near:goblins`, `near:other_town` | a goblin village, or another settlement, lies within a tale's reach of the player (`TaleWorld`) |
 | `exists:<item id>` | that item is in the game (a path that needs something another of the pack's mods makes) |
 | `zfighter`, `zf:<key>` | (Jaymo's Powers) they fight with ki; `zf:active`, `zf:form`, `zf:band`, `zf:ward`, `zf:done:<saga>`, `zf:saga:<saga>`, `zf:fate:<foe>:<how>`, `zf:why:<answer>`, `zf:rival:<saved\|lost\|dead>`, `zf:chamber:N` (been into the Time Chamber N times or more), `zf:moon_seen` (a villager saw the ape the night it took them), `zf:step>=N` |
 

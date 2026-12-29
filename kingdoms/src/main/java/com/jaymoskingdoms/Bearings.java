@@ -134,6 +134,8 @@ public final class Bearings {
 		deed(Recollections.Kind.BROKE_WORD, -25, -5, -12);
 		deed(Recollections.Kind.TALKED, 0, 0, 0);
 		deed(Recollections.Kind.LED_YOU, 0, 0, 0);
+		deed(Recollections.Kind.MADE_PEACE, 10, 8, 10);
+		deed(Recollections.Kind.WALKED_BY, -8, -10, -8);
 		deed(Recollections.Kind.HALTED_YOU, 0, 0, 0);
 		for (Recollections.Kind k : Recollections.Kind.values()) {
 			if (!DEEDS.containsKey(k)) {
