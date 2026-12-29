@@ -16,4 +16,4 @@ owns:
 
 ## Notes
 - 2026-12-28 Idea from Andy, not asked to be built yet: upsetting a patron, or killing one as the Gatekeeper did, should be another cause of an incursion. Today only the champions can be fought; the colossus and the shade take no damage. Offered: the colossus's hunt brings the next incursion sooner (small); a fight to kill a patron starts one at once (big).
-- 2026-12-28 23:09 PR #4375 is merged into master; moved to Agents/Done.
+- 2026-12-28 23:17 PR #4375 is merged into master; moved to Agents/Done.
