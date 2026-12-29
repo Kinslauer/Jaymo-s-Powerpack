@@ -13,8 +13,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Gatekeeper's cloak (Andy: "The long defense film shows a white cloak with a tendril cape. The gatekeeper should fight with a
- * similar one", and "the tendrils stay black"). Made as the film's is ({@code films.FilmActorRenderer}): whole and white on
- * his back while he's calm, and whenever he leaps; in a fight all but its shoulders is apart, in black tendrils that move by themselves, and cords
+ * similar one", and of its tendrils: "when the gatekeeper's suit goes white so too should the tendrils"). Made as the film's is
+ * ({@code films.FilmActorRenderer}): whole and white on his back while he's calm, and whenever he leaps; in a fight all but its shoulders is apart,
+ * in tendrils as white as it is that move by themselves, and cords
  * of the same run out from his shoulders to whoever he lashes at ({@link TheGatekeeper#EVENT_LASH}) or holds; four thick ones
  * carry him ({@link TheGatekeeper#STALK}), and a ring of them goes out when he bursts ({@link TheGatekeeper#BURST}). It's his own model with only
  * the cloak on it, so it goes with every move he makes.

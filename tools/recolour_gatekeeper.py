@@ -33,7 +33,7 @@ def recolour(img, skin):
 
 
 def cloak():
-	"""Left half: white cloth, frayed darker at the hem. Right half: the black of the tendrils, a little wet light on it."""
+	"""Left half: white cloth, frayed darker at the hem. Right half: the tendrils, white as the Quiet One's, with grey strands wound round them."""
 	rnd = random.Random(7)
 	out = Image.new("RGBA", (64, 64))
 	for y in range(64):
@@ -42,8 +42,9 @@ def cloak():
 				v = 226 - (y % 32) // 2 - (10 if x % 5 == 0 else 0) + rnd.randint(-4, 4)
 				c = (v, v - 2, v - 9)
 			else:
-				v = 13 + rnd.randint(-4, 4) + (22 if (x + y // 2) % 9 == 0 else 0)
-				c = (v, v, v + 4)
+				strand = (x + y // 2) % 9
+				v = 222 + rnd.randint(-4, 4) - (46 if strand == 0 else 20 if strand == 1 else 0)
+				c = (v, v - 2, v - 8)
 			out.putpixel((x, y), (*c, 255))
 	return out
 
