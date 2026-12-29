@@ -260,6 +260,19 @@ public final class PowersCompat {
 		}
 	}
 
+	/** A patron's hunt, stamp or defeat, or a temple offering. */
+	public static String patronOffering(net.minecraft.server.MinecraftServer server, String cause) {
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				return (String) Class.forName("com.jaymospowers.power.zfighter.incursion.Comings")
+					.getMethod("offering", net.minecraft.server.MinecraftServer.class, String.class).invoke(null, server, cause);
+			} catch (ReflectiveOperationException e) {
+				JaymosKingdoms.LOGGER.warn("Could not call a falling world from a temple", e);
+			}
+		}
+		return "unavailable";
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle worldFalling;
 	private static boolean lookedForWorldFalling;
 

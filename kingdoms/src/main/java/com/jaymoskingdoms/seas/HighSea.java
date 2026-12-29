@@ -40,6 +40,9 @@ public final class HighSea {
 	/** The Overworld's raised sea level on this server ({@link Integer#MIN_VALUE}: no higher sea). */
 	private static volatile int top = Integer.MIN_VALUE;
 
+	/** The Cascades world type's Overworld settings (tools/cascades.py makes them; there only when that jar is installed). */
+	public static final ResourceKey<NoiseGeneratorSettings> CASCADES = ResourceKey.create(Registries.NOISE_SETTINGS, JaymosKingdoms.id("cascades"));
+
 	private HighSea() {
 	}
 
@@ -76,7 +79,7 @@ public final class HighSea {
 		Registry<NoiseGeneratorSettings> settings = server.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
 		synchronized (RAISED) {
 			for (ResourceKey<NoiseGeneratorSettings> key : java.util.List.of(NoiseGeneratorSettings.OVERWORLD, NoiseGeneratorSettings.LARGE_BIOMES,
-				NoiseGeneratorSettings.AMPLIFIED)) {
+				NoiseGeneratorSettings.AMPLIFIED, CASCADES)) {
 				settings.getOptional(key).ifPresent(RAISED::add);
 			}
 		}

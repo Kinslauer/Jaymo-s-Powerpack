@@ -34,7 +34,7 @@ public final class Footprint {
 		}
 	}
 
-	/** Ticks already trimmed since the last incursion began, and total big uses ever seen on this world. */
+	/** Ticks already trimmed since the last incursion began (a patron's hunts count too), and total big uses ever seen on this world. */
 	record State(int used, int total) {
 		static final State NONE = new State(0, 0);
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -71,6 +71,15 @@ public final class Footprint {
 	 * pulling the clock below {@link #FLOOR}. Returns the ticks actually trimmed off {@link Comings#DUE}.
 	 */
 	public static int nudge(MinecraftServer server, int ticks) {
+		return nudge(server, ticks, 1);
+	}
+
+	/** As {@link #nudge(MinecraftServer, int)} and out of the same cap, for what isn't a big power's doing: the Farwatch has no word on it. */
+	static int hasten(MinecraftServer server, int ticks) {
+		return nudge(server, ticks, 0);
+	}
+
+	private static int nudge(MinecraftServer server, int ticks, int uses) {
 		if (ticks <= 0 || ShoreCradle.stayed(server)) {
 			return 0;
 		}
@@ -87,7 +96,7 @@ public final class Footprint {
 				home.setAttached(Comings.DUE, next);
 			}
 		}
-		home.setAttached(STATE, new State(s.used() + cut, s.total() + 1));
+		home.setAttached(STATE, new State(s.used() + cut, s.total() + uses));
 		return cut;
 	}
 

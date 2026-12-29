@@ -130,10 +130,10 @@ public final class Mohknee {
 		return false;
 	}
 
-	/** {@code generator} is the Overworld's own (the game's overworld settings, large biomes and amplified included). */
+	/** {@code generator} is the Overworld's own (the game's overworld settings, large biomes, amplified and Cascades included). */
 	public static boolean overworld(ChunkGenerator generator) {
 		return generator instanceof NoiseBasedChunkGenerator noise && (noise.stable(NoiseGeneratorSettings.OVERWORLD)
-			|| noise.stable(NoiseGeneratorSettings.LARGE_BIOMES) || noise.stable(NoiseGeneratorSettings.AMPLIFIED));
+			|| noise.stable(NoiseGeneratorSettings.LARGE_BIOMES) || noise.stable(NoiseGeneratorSettings.AMPLIFIED) || noise.stable(HighSea.CASCADES));
 	}
 
 	/** {@code x, z} is out on the crossing: the open sea between the home world and the land. */
