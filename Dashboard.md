@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 01:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4280 trees' leaves know how far their trunk is from the start (Kingdoms, 2026-12-27)
 - [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
 - [ ] #4278 snow, stray cats and patrols no longer make the server wait for new land (Kitchen, 2026-12-27)
-- …and 1621 older ones.
+- …and 1585 older ones.
 
 ## Health
 

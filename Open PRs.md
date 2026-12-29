@@ -35,3 +35,7 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/steady-game-tests` · **Updated:** 2026-12-29 (today)
 - **Checks:** ⏳ 1 of 9 running
 - **Agent:** no agent note
+
+## Work with no PR
+
+None.
