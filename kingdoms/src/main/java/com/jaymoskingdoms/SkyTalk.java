@@ -36,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Afterwards</b>, for {@link #DAYS}, those who know you had a hand in it say so, against what you'd told them.</li>
  * </ul>
  * <p>
+ * Now and then a second falls on another world while the first is still coming at ours, and they can be asked about that.
+ * <p>
  * They come sooner after each that lands, and people have noticed. With the Gatekeeper dead they still come, half as often, and
  * whoever's asked has heard why: it never was him that let them go (Powers' {@code farshore.ShoreCradle}). That's said until its
  * brake is held.
@@ -77,7 +79,7 @@ public final class SkyTalk {
 	}
 
 	/** How the sky stands ({@link PowersCompat#skyWord}). */
-	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined, int left, int step, boolean gone) {
+	record Sky(int stage, int target, int kind, int lost, int how, int lastTarget, int lastKind, int since, boolean joined, int left, int step, boolean gone, int many) {
 		/** Another world is falling on ours. */
 		boolean falling() {
 			return this.stage > 0 && this.target == HOME;
@@ -122,7 +124,8 @@ public final class SkyTalk {
 	static @Nullable Sky sky(ServerLevel level) {
 		int[] w = PowersCompat.skyWord(level.getServer());
 		return w == null || w.length < 8 ? null : new Sky(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w.length > 8 && w[8] != 0,
-			w.length > 9 ? w[9] : 0, w.length > 10 ? w[10] : 0, w.length > 11 && w[11] != 0);
+			w.length > 9 ? w[9] : 0, w.length > 10 ? w[10] : 0, w.length > 11 && w[11] != 0,
+			w.length > 12 ? w[12] : w[0] > 0 ? 1 : 0);
 	}
 
 	/** The sky as {@code who} could speak of it: they live under it, and something is falling or lately was; else null. */
@@ -264,6 +267,9 @@ public final class SkyTalk {
 		ask(player, v, asked, choices, "people", () -> line(v, "people." + (sky.kind() == LIVING ? "living" : "dead"), LINES));
 		if (!asked.contains("do")) {
 			choices.add(Menus.Choice.of(Component.translatable(K + "q.do"), p -> views(p, v, asked)));
+		}
+		if (sky.many() > 1) {
+			ask(player, v, asked, choices, "two", () -> line(v, "two", LINES));
 		}
 		if (sky.lost() > 0) {
 			ask(player, v, asked, choices, "others", () -> line(v, "others", REMARKS));

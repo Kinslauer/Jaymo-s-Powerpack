@@ -106,7 +106,7 @@ public class RaidBomber extends Mob {
 		this.discard();
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, at.x, at.y, at.z, 3, 1.0, 1.0, 1.0, 0.0);
 		level.explode(null, at.x, at.y, at.z, BURST, Level.ExplosionInteraction.MOB);
-		Blows.remember(level.getServer(), by instanceof ServerPlayer player ? player : null, DEED);
+		Blows.remember(level.getServer(), Incursion.on(level).target(), by instanceof ServerPlayer player ? player : null, DEED);
 	}
 
 	@Override

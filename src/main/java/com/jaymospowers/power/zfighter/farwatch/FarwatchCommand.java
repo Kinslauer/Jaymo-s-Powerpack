@@ -95,7 +95,7 @@ final class FarwatchCommand {
 			source.sendFailure(Component.literal("Nothing is falling, or none of those is one of them."));
 			return 0;
 		}
-		FarwatchMeetings.come(source.getServer(), there);
+		FarwatchMeetings.come(source.getServer(), Incursion.state(source.getServer()).target(), there);
 		source.sendSuccess(() -> Component.literal("At the falling world: " + String.join(", ", there)), true);
 		return there.size();
 	}

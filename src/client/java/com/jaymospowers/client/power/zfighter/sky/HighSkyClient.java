@@ -123,8 +123,8 @@ public final class HighSkyClient {
 	 * inside the sun. No two ever share one, so none cuts into or flickers against another, whatever stands near what.
 	 */
 	static final float FAR_NEAR = 48.0F;
-	/** The shells' order in {@link #shells}: the six, those reached by pod, then home, and the world falling on one of them. */
-	static final int HOME_SHELL = FAR_CELLS.length + POD_WORLDS.length, FALLING_SHELL = HOME_SHELL + 1, SHELLS = FALLING_SHELL + 1;
+	/** The shells' order in {@link #shells}: the six, those reached by pod, then home, and those falling on them. */
+	static final int HOME_SHELL = FAR_CELLS.length + POD_WORLDS.length, FALLING_SHELL = HOME_SHELL + 1, SHELLS = FALLING_SHELL + FallingWorldClient.AT_ONCE;
 	/** The sun's glare: how long its spikes reach (blocks on the sky) and how thin they are. */
 	static final float GLARE_LONG = 9.0F, GLARE_THIN = 0.12F;
 	/**
@@ -355,9 +355,7 @@ public final class HighSkyClient {
 			// (theirs, and one falling on one of them)
 			float[] laid = FarShoreSky.shells(camera);
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> FarShoreSky.worlds(buffer, pose, camera, laid, level.getGameTime() + partial));
-			if (FallingWorldClient.falling() != null && com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(FallingWorldClient.falling().target())) {
-				FallingWorldClient.deep(context, poseStack, camera, laid[laid.length - 1], alpha);
-			}
+			FallingWorldClient.deep(context, poseStack, camera, laid, laid.length - FallingWorldClient.AT_ONCE, alpha, true);
 		}
 		if (deep && !over) {
 			// the worlds with only their painted pictures, solid, so nothing behind them shows through
@@ -381,8 +379,8 @@ public final class HighSkyClient {
 					far(buffer, pose, SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, HOME_CELL, camera, shells[HOME_SHELL], alpha, false, true);
 				}
 			});
-			// the world falling on one of them
-			FallingWorldClient.deep(context, poseStack, camera, shells[FALLING_SHELL], alpha);
+			// the worlds falling on them
+			FallingWorldClient.deep(context, poseStack, camera, shells, FALLING_SHELL, alpha, false);
 			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
 			for (int world : FarMap.WORLDS) {
 				if (FarMapClient.ready(world) && !LostWorlds.seen(world)) {
@@ -734,9 +732,7 @@ public final class HighSkyClient {
 			far[FAR_CELLS.length + i] = depth(SpaceFlight.centre(POD_WORLDS[i]), SpaceFlight.size(POD_WORLDS[i]), camera);
 		}
 		far[HOME_SHELL] = depth(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS, camera);
-		com.jaymospowers.power.zfighter.incursion.Incursion.State falling = FallingWorldClient.falling();
-		far[FALLING_SHELL] = falling == null ? Double.MAX_VALUE
-			: depth(com.jaymospowers.power.zfighter.incursion.Incursion.centre(falling), falling.radius(), camera);
+		FallingWorldClient.far(camera, far, FALLING_SHELL);
 		float[] shells = new float[SHELLS];
 		float step = (BODY_R - 0.5F - FAR_NEAR) / (SHELLS - 1);
 		for (int i = 0; i < SHELLS; i++) {

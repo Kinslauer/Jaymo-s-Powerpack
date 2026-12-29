@@ -77,12 +77,14 @@ public final class FarwatchMeetings {
 	private static final double STEADIES = 24.0, STANDS = 72.0;
 	private static final int TOWN_EVERY = 100;
 
-	/** Those at the world that's falling now, and how much longer Ondric is holding it (ticks). */
-	record Fall(List<String> there, int held, boolean wound) {
+	/** Those at a falling world, how much longer Ondric is holding it (ticks), and which it is (the world it's falling on). With two falling they're at the one or the other. */
+	record Fall(List<String> there, int held, boolean wound, int world) {
 		static final Codec<Fall> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.listOf().optionalFieldOf("there", List.of()).forGetter(Fall::there),
 			Codec.INT.optionalFieldOf("held", 0).forGetter(Fall::held),
-			Codec.BOOL.optionalFieldOf("wound", false).forGetter(Fall::wound)).apply(i, Fall::new));
+			Codec.BOOL.optionalFieldOf("wound", false).forGetter(Fall::wound),
+			// (an older save's are at the only one there was)
+			Codec.INT.optionalFieldOf("world", Incursion.NONE).forGetter(Fall::world)).apply(i, Fall::new));
 
 		boolean has(Farwatch.Who who) {
 			return this.there.contains(who.key());
@@ -226,13 +228,25 @@ public final class FarwatchMeetings {
 	// ---------------------------------------------------------------- at a falling world
 
 	private static Fall at(MinecraftServer server) {
-		return server.overworld().getAttachedOrElse(FALL, new Fall(List.of(), 0, false));
+		return server.overworld().getAttachedOrElse(FALL, new Fall(List.of(), 0, false, Incursion.NONE));
 	}
 
-	/** A world is closing in: whether any of them have come. */
-	public static void closing(MinecraftServer server) {
+	/** The same, as it is for the one falling on {@code world}: nobody, if it's the other they're at. */
+	private static Fall at(MinecraftServer server, int world) {
+		Fall fall = at(server);
+		return fall.world() == world || fall.world() == Incursion.NONE ? fall : new Fall(List.of(), 0, false, world);
+	}
+
+	/** Whether they're at another than the one falling on {@code world}. */
+	private static boolean elsewhere(MinecraftServer server, int world) {
+		Fall fall = at(server);
+		return fall.world() != world && fall.world() != Incursion.NONE && (!fall.there().isEmpty() || fall.held() > 0);
+	}
+
+	/** The one falling on {@code world} is closing in: whether any of them have come. */
+	public static void closing(MinecraftServer server, int world) {
 		RandomSource random = server.overworld().getRandom();
-		if (random.nextFloat() >= AT_A_FALL) {
+		if (elsewhere(server, world) || random.nextFloat() >= AT_A_FALL) {
 			return;
 		}
 		FarwatchStation.empty();
@@ -245,25 +259,25 @@ public final class FarwatchMeetings {
 				there.add(one.key());
 			}
 		}
-		come(server, List.copyOf(there));
+		come(server, world, List.copyOf(there));
 	}
 
-	/** Those of them called {@code there} are at the world that's falling (operators' {@code /farwatch fall} too). */
-	static void come(MinecraftServer server, List<String> there) {
-		server.overworld().setAttached(FALL, new Fall(there, 0, false));
+	/** Those of them called {@code there} are at the one falling on {@code world} (operators' {@code /farwatch fall} too). */
+	static void come(MinecraftServer server, int world, List<String> there) {
+		server.overworld().setAttached(FALL, new Fall(there, 0, false, world));
 		HAILED.clear();
 	}
 
-	/** The last day of a fall begins: Dunna may come, for all that they hate an open sky. */
-	public static void lastDay(MinecraftServer server) {
-		Fall fall = at(server);
-		if (Incursion.state(server).target() != SpaceFlight.HOME || fall.has(Farwatch.Who.DUNNA) || !Farwatch.free(server).contains(Farwatch.Who.DUNNA)
+	/** The last day of the one falling on {@code world} begins: Dunna may come, for all that they hate an open sky. */
+	public static void lastDay(MinecraftServer server, int world) {
+		Fall fall = at(server, world);
+		if (world != SpaceFlight.HOME || elsewhere(server, world) || fall.has(Farwatch.Who.DUNNA) || !Farwatch.free(server).contains(Farwatch.Who.DUNNA)
 			|| server.overworld().getRandom().nextFloat() >= DUNNA_COMES) {
 			return;
 		}
 		List<String> there = new ArrayList<>(fall.there());
 		there.add(Farwatch.Who.DUNNA.key());
-		server.overworld().setAttached(FALL, new Fall(List.copyOf(there), fall.held(), fall.wound()));
+		server.overworld().setAttached(FALL, new Fall(List.copyOf(there), fall.held(), fall.wound(), world));
 	}
 
 	/** Whether Dunna is near enough to {@code at} to keep everything there on the ground. */
@@ -295,12 +309,12 @@ public final class FarwatchMeetings {
 		return false;
 	}
 
-	/** How fast it falls with them there (1 its own pace, 0 held), over the next {@code ticks}. */
-	public static double pace(MinecraftServer server, float near, int ticks) {
-		Fall fall = at(server);
+	/** How fast the one on {@code world} falls with them there (1 its own pace, 0 held), over the next {@code ticks}. */
+	public static double pace(MinecraftServer server, int world, float near, int ticks) {
+		Fall fall = at(server, world);
 		if (fall.held() > 0) {
 			int left = fall.held() - ticks;
-			server.overworld().setAttached(FALL, new Fall(fall.there(), Math.max(0, left), fall.wound()));
+			server.overworld().setAttached(FALL, new Fall(fall.there(), Math.max(0, left), fall.wound(), world));
 			if (left <= 0 && Farwatch.roll(server).spent().getOrDefault(Farwatch.Who.ONDRIC.key(), 0) >= ONDRIC_CAN) {
 				// the end of the rope
 				PathfinderMob ondric = Farwatch.ABOUT.get(Farwatch.Who.ONDRIC);
@@ -316,7 +330,7 @@ public final class FarwatchMeetings {
 			Farwatch.set(server, Farwatch.roll(server).spend(Farwatch.Who.ONDRIC));
 			List<String> left = new ArrayList<>(fall.there());
 			left.remove(Farwatch.Who.ONDRIC.key());
-			server.overworld().setAttached(FALL, new Fall(List.copyOf(left), ONDRIC_HOLDS, fall.wound()));
+			server.overworld().setAttached(FALL, new Fall(List.copyOf(left), ONDRIC_HOLDS, fall.wound(), world));
 			return 0.0;
 		}
 		double pace = 1.0;
@@ -327,26 +341,26 @@ public final class FarwatchMeetings {
 	}
 
 	/** How far Oskar winds it back now (a share of its whole way), the once he does. */
-	public static double woundBack(MinecraftServer server, float near) {
-		Fall fall = at(server);
+	public static double woundBack(MinecraftServer server, int world, float near) {
+		Fall fall = at(server, world);
 		if (near < OSKAR_AT || fall.wound() || !fall.has(Farwatch.Who.OSKAR) || Farwatch.roll(server).holder(Farwatch.Who.OSKAR) != 0) {
 			return 0.0;
 		}
-		server.overworld().setAttached(FALL, new Fall(fall.there(), fall.held(), true));
+		server.overworld().setAttached(FALL, new Fall(fall.there(), fall.held(), true, world));
 		return OSKAR_BACK;
 	}
 
 	/** What they add to the chance of its being stopped with nobody's help. */
-	public static float chance(MinecraftServer server) {
-		return EACH * at(server).there().size();
+	public static float chance(MinecraftServer server, int world) {
+		return EACH * at(server, world).there().size();
 	}
 
-	/** It's over, lost or won, with help from a player or not. */
-	public static void over(MinecraftServer server, boolean lost, boolean helped, boolean whole) {
+	/** The one that was falling on {@code world} is over, lost or won, with help from a player or not. */
+	public static void over(MinecraftServer server, int world, boolean lost, boolean helped, boolean whole) {
 		List<Farwatch.Who> lived = new ArrayList<>();
 		RandomSource random = server.overworld().getRandom();
 		float dies = lost ? DIES_LOST : helped ? 0.0F : DIES_ALONE;
-		for (String key : at(server).there()) {
+		for (String key : at(server, world).there()) {
 			Farwatch.Who who = Farwatch.Who.byKey(key);
 			PathfinderMob mob = who == null ? null : Farwatch.ABOUT.get(who);
 			if (mob != null) {
@@ -359,8 +373,10 @@ public final class FarwatchMeetings {
 				lived.add(who);
 			}
 		}
-		server.overworld().removeAttached(FALL);
-		FarwatchJoining.over(server, lived, lost, whole);
+		if (at(server).world() == world || at(server).world() == Incursion.NONE) {
+			server.overworld().removeAttached(FALL);
+		}
+		FarwatchJoining.over(server, world, lived, lost, whole);
 	}
 
 	private static void fall(MinecraftServer server, int now) {
@@ -368,15 +384,15 @@ public final class FarwatchMeetings {
 		if (fall.there().isEmpty()) {
 			return;
 		}
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = fall.world() == Incursion.NONE ? Incursion.state(server) : Incursion.state(server, fall.world());
 		if (!state.on()) {
 			// (stopped by an operator)
-			over(server, true, true, false);
+			over(server, fall.world(), true, true, false);
 			return;
 		}
-		ServerLevel city = Landing.level(server), space = server.getLevel(SpaceFlight.DEEP_SPACE);
+		ServerLevel city = Landing.level(server, state), space = server.getLevel(SpaceFlight.DEEP_SPACE);
 		Vec3 centre = Incursion.centre(state);
-		ServerPlayer landed = city == null ? null : city.players().stream().filter(p -> p.isAlive() && !p.isSpectator()).findFirst().orElse(null);
+		ServerPlayer landed = city == null ? null : Landing.there(city, state).stream().filter(p -> p.isAlive() && !p.isSpectator()).findFirst().orElse(null);
 		boolean seen = landed == null && space != null && centre != null
 			&& space.players().stream().anyMatch(p -> p.position().distanceTo(centre) < state.radius() + SEEN);
 		int i = 0;
@@ -439,7 +455,7 @@ public final class FarwatchMeetings {
 			}
 			space.sendParticles(ParticleTypes.EXPLOSION, true, false, face.x, face.y, face.z, 3, 1.5, 1.5, 1.5, 0.0);
 			space.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.NEUTRAL, 2.0F, 1.4F);
-			Blows.lend(space.getServer(), STRIKE);
+			Blows.lend(space.getServer(), state.target(), STRIKE);
 			if (space.getRandom().nextInt(12) == 0) {
 				FarwatchTalk.bark(mob, who);
 			}

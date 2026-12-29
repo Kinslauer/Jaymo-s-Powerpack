@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.jaymospowers.power.zfighter.ZFighterTraining;
 import com.jaymospowers.tinkering.Tinkering;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -53,10 +54,10 @@ public final class Endings {
 		public static final Type<Over> TYPE = new Type<>(JaymosPowers.id("incursion_over"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state, 0, 0));
+				Incursion.State.STREAM.encode(buf, p.state);
 				buf.writeBoolean(p.broken);
 			},
-			buf -> new Over(Incursion.Sync.CODEC.decode(buf).state(), buf.readBoolean()));
+			buf -> new Over(Incursion.State.STREAM.decode(buf), buf.readBoolean()));
 
 		@Override
 		public Type<Over> type() {
@@ -64,8 +65,8 @@ public final class Endings {
 		}
 	}
 
-	/** The world star metal is falling on, and for how much longer (ticks). A world left before it's done has had its rain. */
-	private static int rainOn = Incursion.NONE, rainLeft;
+	/** The worlds star metal is falling on, and for how much longer (ticks). A world left before it's done has had its rain. */
+	private static final Map<Integer, Integer> RAINS = new HashMap<>();
 
 	private Endings() {
 	}
@@ -73,52 +74,49 @@ public final class Endings {
 	static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Over.TYPE, Over.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(Endings::rain);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> rainLeft = 0);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RAINS.clear());
 	}
 
 	/** Back out into the dark it came from. */
 	static void pushedAway(MinecraftServer server, Incursion.State state) {
-		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), true);
-		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
+		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
+		Answer.over(server, state.target(), false, !deeds.isEmpty(), true);
 		Aftermath.write(server, state, Aftermath.PUSHED, deeds.keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
-		over(server, state, false, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
+		over(server, state, false, deeds, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
 	}
 
 	/** In pieces. */
 	static void broken(MinecraftServer server, Incursion.State state) {
-		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), false);
-		Aftermath.write(server, state, Aftermath.BROKEN, Aftermath.breakers(server));
+		Map<UUID, Float> deeds = Falls.deeds(server, state.target());
+		Answer.over(server, state.target(), false, !deeds.isEmpty(), false);
+		Aftermath.write(server, state, Aftermath.BROKEN, Aftermath.breakers(server, state.target()));
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
 		if (living) {
 			Pace.broken(server);
 		}
-		over(server, state, true, living ? Aftermath.breaking(server) : server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()), living ? KILLED * Ferry.left(server) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
-		rainOn = state.target();
-		rainLeft = RAIN_TICKS;
+		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		RAINS.put(state.target(), RAIN_TICKS);
 	}
 
 	/** It landed. Both are broken, and nobody has earned anything. */
 	static void struck(MinecraftServer server, Incursion.State state) {
-		Answer.over(server, true, true, false);
-		Aftermath.write(server, state, Aftermath.LANDED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
-		server.overworld().removeAttached(Blows.DEEDS);
+		Answer.over(server, state.target(), true, true, false);
+		Aftermath.write(server, state, Aftermath.LANDED, Falls.deeds(server, state.target()).keySet());
 		LostWorlds.strike(server, state.target());
 		Pace.landed(server, state.target());
 		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");
-		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
-		over(server, state, true, Map.of(), 0.0F, "");
+		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true, state.what() == Incursion.Kind.WROTH);
+		over(server, state, true, Map.of(), Map.of(), 0.0F, "");
 		Impact.struck(state);
 	}
 
-	/** It's over. The prize is shared by {@link Blows#DEEDS}; {@code karma} weighs on those in {@code judged}, by their share of it. */
-	private static void over(MinecraftServer server, Incursion.State state, boolean broken, Map<UUID, Float> judged, float karma, String line) {
-		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
-		Incursion.end(server);
+	/** It's over. The prize is shared by {@code deeds}; {@code karma} weighs on those in {@code judged}, by their share of it. */
+	private static void over(MinecraftServer server, Incursion.State state, boolean broken, Map<UUID, Float> deeds, Map<UUID, Float> judged, float karma, String line) {
+		Incursion.end(server, state.target());
 		server.overworld().setAttached(Orchestrator.SEEN, true);
-		server.overworld().removeAttached(Ferry.LIFTED);
 		Upfall.over(state, broken);
 		Over told = new Over(state, broken);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -169,16 +167,22 @@ public final class Endings {
 		return own <= 0.0F ? 0.0F : Math.min(1.0F, Math.max(LEAST_SHARE, own / all) / WHOLE_SHARE);
 	}
 
-	/** Star metal out of the sky, round everyone on the world that was saved. */
 	private static void rain(MinecraftServer server) {
-		if (rainLeft <= 0 || --rainLeft % RAIN_EVERY != 0) {
+		if (RAINS.isEmpty()) {
 			return;
 		}
-		ServerLevel level = Incursion.level(server, rainOn);
-		if (level == null) {
-			rainLeft = 0;
-			return;
-		}
+		RAINS.replaceAll((world, left) -> left - 1);
+		RAINS.forEach((world, left) -> {
+			ServerLevel level = left % RAIN_EVERY == 0 ? Incursion.level(server, world) : null;
+			if (level != null) {
+				rain(level);
+			}
+		});
+		RAINS.values().removeIf(left -> left <= 0);
+	}
+
+	/** Star metal out of the sky, round everyone on a world that was saved. */
+	private static void rain(ServerLevel level) {
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : List.copyOf(level.players())) {
 			if (player.isSpectator() || !level.canSeeSky(player.blockPosition())) {
