@@ -228,16 +228,21 @@ public final class GatekeeperSpellTests {
 	public void siphonMendsHimTillHesStruck(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 5.5, 5.5);
 		final TheGatekeeper g = keeper(helper, player, 2.5, 2.5);
+		// (past the halfway stop every great foe has: BossTurns)
+		g.addTag("jaymoskingdoms.turned");
 		g.setHealth(200.0F);
 		casts(helper, g, TheGatekeeper.SIPHON);
 		helper.runAfterDelay(36, () -> {
 			check(helper, g.behaviorState() == TheGatekeeper.SIPHON && g.getHealth() > 200.0F && player.getHealth() < player.getMaxHealth(), "it should go from them to him (doing %s, %s in him, %s in them)",
 				g.behaviorState(), g.getHealth(), player.getHealth());
 			g.damageCooldownTime = 0;
-			g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 6.0F);
+			final float had = g.getHealth();
+			final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 6.0F);
+			check(helper, hurt && g.getHealth() < had && g.spells.struck, "a blow should reach him (%s, %s of %s left, after %s, them %s)", hurt, g.getHealth(), had, g.getTarget(), player.entityTags());
 		});
-		helper.runAfterDelay(39, () -> {
-			check(helper, g.behaviorState() != TheGatekeeper.SIPHON, "a blow should end it");
+		// (it ends as he next thinks)
+		helper.runAfterDelay(50, () -> {
+			check(helper, g.behaviorState() != TheGatekeeper.SIPHON, "and end it (%s in)", g.behaviorTicks());
 			g.discard();
 			helper.succeed();
 		});
