@@ -149,3 +149,11 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the
      constellations' own stars never go; twelve strokes at first, one fewer every two hours; what people say of his death.
+   - Built: the trail to him (`HeartShard`; Kingdoms `GatekeeperGate#nearest`, `GatekeeperScreen` / `gatekeeper-patrons.json`). Breaking a
+     falling world while the Gatekeeper still lives gives each breaker who doesn't already carry one a Heart Shard (`jaymospowers:heart_shard`).
+     Used on the Overworld, it hums, streams motes, and pulls toward his gate on the joined land or the nearest of his five ruined portals
+     (via `Scout` over `jaymoskingdoms:portal_ruins`, with zero chunk generation); once he's dead it goes cold and quiet. When faced with the
+     incursions, he can now be asked why he broke worlds and claims he did it to stop something worse, with a follow-up asking if he's lying
+     that leaves the answer open.
+   - Invented along the way, for Andy to change: 16 structure-spacing rings of reach on the Overworld (cached per 8×8-chunk cell), a 2-second
+     use cooldown, "right here" within 48 blocks and "close now" within 250 blocks.

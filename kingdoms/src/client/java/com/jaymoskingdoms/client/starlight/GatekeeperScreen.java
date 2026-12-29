@@ -100,7 +100,7 @@ final class GatekeeperScreen extends Screen {
 		this.show(say("intro"), choices);
 	}
 
-	/** Faced with it, he says {@code key}, and can be asked how he took what he has from the patrons ({@link GatekeeperTalk}). */
+	/** Faced with it, he says {@code key}, and can be asked how he took what he has from the patrons ({@link GatekeeperTalk}) or pressed on why he breaks worlds. */
 	private void taken(String key) {
 		this.show(say(key), List.of(
 			new Choice("how", () -> this.taken("how_answer")),
@@ -108,6 +108,7 @@ final class GatekeeperScreen extends Screen {
 			// (once he's told of those he killed, what he had from them)
 			key.equals("killed_answer") ? new Choice("theirs", () -> this.taken("theirs_answer")) : new Choice("killed", () -> this.taken("killed_answer")),
 			new Choice("know", () -> this.taken("know_answer")),
+			key.equals("worse_answer") ? new Choice("lying", () -> this.taken("lying_answer")) : new Choice("worse", () -> this.taken("worse_answer")),
 			new Choice("fight", () -> this.close(TheGatekeeper.ACCUSE)),
 			new Choice("not_yet", this::intro)));
 	}
