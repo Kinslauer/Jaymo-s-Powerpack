@@ -2010,3 +2010,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-29 far-shore-art-pass: Eighteen beasts, three peoples' clothes, and six rocks are drawn by scripts for the Far Shore.
 - 2026-12-29 far-shore-art-pass: The six bladders remain on PR #4342 until merged.
 - 2026-12-29 far-shore-art-pass: Generators must be updated to avoid overwriting hand-made pictures.
+- 2026-12-29 divided-land: Merged nine items including shut eyes, scout drones, the land, people and laws, the Fall Line, flying suns, the foundry, home rulers, and the ending.
+- 2026-12-29 divided-land: Open items awaiting merge include silence, the talks, the Roll's calls, the ones under the line, and the ending.
+- 2026-12-29 divided-land: Next tasks are the prison on the Guttering's edge and the piece on Pangaea.
