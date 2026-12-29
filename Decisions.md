@@ -1638,3 +1638,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-29 (Andy, T3 Code) Go ahead with the Runic Gods expansion, killing patrons and playable MCA Conversations activities. Also check Hybrid Beta. Separate fresh-world test planned because the pack overlaps Kingdoms terrain and village definitions.
 
 - 2026-12-29 (Andy, rings of power, Claude Duet): "Can these be incorporated as new baubles?" (The Rings of Power by Hummel009), then "I've saved my picks". So all twenty are built, one of each in the world, under our names and with the mod's art and credit: Picklists/Rings of power picks.md, PR #4388. The lore paragraph "The twenty rings" waits for his approval; merging has not been said.
+
+- 2026-12-29 (Andy, rings of power, Claude Duet): "Merge the rings". PR #4388 merged 07:13 ET. The lore paragraph "The twenty rings" has not been answered yet.
