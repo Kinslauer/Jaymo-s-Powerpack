@@ -186,7 +186,7 @@ public final class ChargedPunchTests {
 	}
 
 	/** From the air, aimed at the ground well past the fist, by one still new to it: the ground breaks there, not in front of them. */
-	@GameTest(maxTicks = 80)
+	@GameTest(maxTicks = 80, padding = 16)
 	public void fromTheAirItLandsWhereItIsAimed(final GameTestHelper helper) {
 		dirt(helper);
 		final Mob user = flier(helper, 5.0, 1.5, 45.0F), near = husk(helper, 6.2, 180.0F);
