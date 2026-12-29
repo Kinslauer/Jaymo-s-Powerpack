@@ -3,7 +3,7 @@ status: in-progress
 task: 
 branch: claude/incursion-bomb
 with: 
-pr: 
+pr: 4386
 mods: powers
 versions: 
 started: 2026-12-29
