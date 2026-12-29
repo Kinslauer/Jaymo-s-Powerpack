@@ -215,12 +215,14 @@ public final class ScoutDrone extends PathfinderMob {
 
 	/** Broken by a blow, there's only scrap: whatever it knew went with it. */
 	@Override
-	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
-		super.dropCustomDeathLoot(level, source, killedByPlayer);
-		this.spawnAtLocation(level, new ItemStack(Items.COPPER_INGOT, 1 + this.random.nextInt(2)));
-		if (this.random.nextBoolean()) {
-			this.spawnAtLocation(level, new ItemStack(Items.REDSTONE));
+	public void die(DamageSource source) {
+		if (!this.dead && this.level() instanceof ServerLevel level) {
+			this.spawnAtLocation(level, new ItemStack(Items.COPPER_INGOT, 1 + this.random.nextInt(2)));
+			if (this.random.nextBoolean()) {
+				this.spawnAtLocation(level, new ItemStack(Items.REDSTONE));
+			}
 		}
+		super.die(source);
 	}
 
 	// ---- a machine ---------------------------------------------------------------------------------------------------------

@@ -123,9 +123,10 @@ public final class ScoutDroneTests {
 		check(helper, drone != null, "no drone");
 		drone.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
 		check(helper, drone.isDeadOrDying(), "a hard blow should break it");
-		final List<ItemStack> left = lying(helper);
-		check(helper, left.stream().anyMatch(s -> s.is(Items.COPPER_INGOT)), "it should leave copper: %s", left);
-		check(helper, left.stream().noneMatch(s -> s.is(ScoutDrones.CORE)), "its core should be broken with it");
-		helper.succeed();
+		helper.succeedWhen(() -> {
+			final List<ItemStack> left = lying(helper);
+			check(helper, left.stream().anyMatch(s -> s.is(Items.COPPER_INGOT)), "it should leave copper: %s", left);
+			check(helper, left.stream().noneMatch(s -> s.is(ScoutDrones.CORE)), "its core should be broken with it");
+		});
 	}
 }
