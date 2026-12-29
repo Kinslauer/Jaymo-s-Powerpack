@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 11:04
+updated: 2026-12-29 11:20
 ---
 # Open PRs
 
-13 open, as of 2026-12-29 11:04. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-29 11:20. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -46,16 +46,6 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** [[wreath-blocks]]
 
-## [#4393](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4393) Other Overworlds: the Hush, the Latchlight and the Waydial
-- **Branch:** `claude/other-overworlds` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
-## [#4394](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4394) The Gatekeeper's combinations
-- **Branch:** `claude/gatekeeper-combinations` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
-
 ## [#4395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4395) Incursions step 8: Big power footprints bring the next incursion nearer
 - **Branch:** `claude/incursion-footprints` · **Updated:** 2026-12-29 (today)
 - **Checks:** ⏳ 1 of 9 running
@@ -65,11 +55,6 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `gemini/xeno-band-bauble` · **Updated:** 2026-12-29 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** [[xeno-band-bauble]]
-
-## [#4397](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4397) Three clips: people stop to talk, golden arms hover, space by eye (draft)
-- **Branch:** `claude/clip-bugs-talk-solmeri-space` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
 
 ## Work with no PR
 
