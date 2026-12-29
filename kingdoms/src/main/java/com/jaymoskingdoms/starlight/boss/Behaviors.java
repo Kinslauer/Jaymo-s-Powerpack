@@ -48,6 +48,11 @@ public final class Behaviors<T extends StarlightBoss> {
 				this.boss.setBehaviorTicks(this.boss.behaviorTicks() + 1);
 			}
 		}
+		this.rest();
+	}
+
+	/** Every move a tick nearer to rested: called beside {@link #tick}, they rest half as long. */
+	public void rest() {
 		this.cooldowns.replaceAll((id, left) -> Math.max(0, left - 1));
 	}
 

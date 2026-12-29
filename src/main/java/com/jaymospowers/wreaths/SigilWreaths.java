@@ -10,6 +10,7 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.power.zfighter.incursion.Orchestrator;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -252,11 +253,16 @@ public final class SigilWreaths {
 		}
 		List<SigilWreath> free = new ArrayList<>();
 		for (SigilWreath wreath : ITEMS.keySet()) {
-			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer()))) {
+			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer())) && (wreath != SigilWreath.ECLIPSE || !gatekeepers(level.getServer()))) {
 				free.add(wreath);
 			}
 		}
 		return !free.isEmpty() && fall(level, pos, free.get(random.nextInt(free.size())));
+	}
+
+	/** Whether Ashen Eclipse is the Gatekeeper's (Jaymo's Kingdoms, {@code starlight.boss.TheGatekeeper}) till somebody beats him for it: no star holds it while he lives. */
+	static boolean gatekeepers(MinecraftServer server) {
+		return KingdomsCompat.loaded() && !Orchestrator.gone(server);
 	}
 
 	/** Whether anybody is here for Starlight Dawn: it never falls where nobody could wear it. */
@@ -481,6 +487,45 @@ public final class SigilWreaths {
 				addCharge(stack, -Mth.ceil(charge(stack) * DEATH_LOSS));
 			}
 		}
+	}
+
+	/**
+	 * Something takes {@code amount} of the charge out of every wreath {@code player} wears, and it's seen going to {@code to} (the Gatekeeper
+	 * of Jaymo's Kingdoms, {@code starlight.boss.TheGatekeeper}, who asks by name). A suit whose wreath runs dry goes back at once. Returns how
+	 * much there was to take: nothing from a creative player, or one who wears none.
+	 */
+	public static int drained(ServerPlayer player, int amount, Vec3 to) {
+		if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+			return 0;
+		}
+		int taken = 0;
+		for (ItemStack stack : Baubles.worn(player)) {
+			if (!(stack.getItem() instanceof SigilWreathItem item)) {
+				continue;
+			}
+			int was = charge(stack);
+			addCharge(stack, -amount);
+			int left = charge(stack);
+			if (left == was) {
+				continue;
+			}
+			taken += was - left;
+			MagicFx.stroke(player.level(), WreathWork.chest(player), to, new Vec3(0.0, 1.2, 0.0), 0.2F, item.wreath.color, 16);
+			player.sendOverlayMessage(Component.translatable(left > 0 ? "message.jaymospowers.sigil_wreath.left" : "message.jaymospowers.sigil_wreath.drained",
+				stack.getHoverName(), SigilWreathItem.percent(stack)).withColor(item.wreath.color));
+		}
+		if (taken > 0) {
+			SigilWreath wreath = working(player);
+			if (WreathSuit.on(player) && (wreath == null || charge(worn(player, wreath)) == 0)) {
+				WreathSuit.putAway(player);
+			}
+		}
+		return taken;
+	}
+
+	/** The Long Dark, called by somebody who wears Ashen Eclipse and is no player (the Gatekeeper, who asks by name, and does the withering himself): only what's seen and heard of it. */
+	public static void darkens(ServerLevel level, Vec3 at, double radius, int ticks) {
+		EclipseWreath.falls(level, at, radius, ticks);
 	}
 
 	// ---- charge --------------------------------------------------------------------------------------------------------

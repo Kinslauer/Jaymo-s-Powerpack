@@ -31946,3 +31946,39 @@ Built; not played.
   killed outright, with no choice of what's done with him. Now he yields at once.
 - Drawn: `SplitHood` and the seam in `TheGatekeeperRenderer`, pictures from `tools/gen_false_gatekeeper.py`. Gemini's model can take their place later.
 - Step 1 of `docs/Gatekeeper-Plan.md`. Not played.
+
+## 0.26.94 (2026-12-28): the Gatekeeper wears sculpted armour (#4359)
+
+- **The Gatekeeper**, and his false selves, wear Fantasy Armor's Redeemer in white and pale grey under his own hood and cloak, where that mod is
+  loaded. Without it he looks as he did.
+- Three more looks are ready for later steps and nothing puts them on him yet: dark steel and silver, red, white and gold, and purple mage's robes.
+- Code: `client/starlight/GatekeeperOutfits` (`Look`), drawn by `TheGatekeeperRenderer`. Nothing of Fantasy Armor is copied: it's read as the game
+  has it loaded and recoloured in memory.
+- Cost: two draws a bone at most and 132 quads, for him and each false one in view.
+- The plates and colours were drawn outside the game from the built classes and looked at from three sides. Not played: his moves in it, the split
+  hood over it, shaders and low-end mode haven't been seen.
+
+## 0.26.95 (2026-12-29): The Gatekeeper's Power Absorber (#4357)
+
+- Once the real Gatekeeper has stepped out, he can plant his feet and open a dark ring 8 blocks wide round him for 8 seconds (`TheGatekeeper.ABSORB`).
+  Nothing hurts him in that time: every blow goes into him, and he lets it all out at the end at whoever is still in the ring.
+- Leave him alone and nothing comes. Out of the ring, or behind something, it doesn't reach you. It takes 16 damage at the most, and never more
+  than 70% of your whole health, so nobody is killed outright by their own power.
+- Sigil wreaths within 16 blocks lose 8% of their charge a second to him while it's open.
+- Afterwards he's spent for two seconds and doesn't parry. 45 seconds from one to the next.
+- Never in his usual trial, and never a false Gatekeeper: it's one way to tell the real one.
+- Step 2 of `docs/Gatekeeper-Plan.md`. Not played.
+
+## 0.26.96 (2026-12-29): the Gatekeeper in three stages, the black wreath on him, and Gatekeeper Kingslayer (#4365)
+
+- **His colours** (Andy: "the red white and gold is the most powerful, he discards the wreath for it, so make that kingslayer suit the final one"): black with silver trim at his gates, in his trial
+  and till his hood splits, then white. Each has its own hood, cloak and Fantasy Armor set.
+- **The black wreath** hangs over his chest from the start of his real fight. With a third of him left he goes down on a knee, everything slows, and Ashen Eclipse's suit closes over him. In it he
+  calls **the Long Dark**: fourteen blocks round where he stood the sky goes out for ten seconds, and whoever stays in it withers. Step out of it.
+- **Gatekeeper Kingslayer:** the blow that would have beaten him breaks that suit. He tears the wreath off, throws it away, and gets up in red, white and gold with a fresh bar (120 health): harder,
+  quicker, with less rest between moves, and with no machines, no Power Absorber and no carrots.
+- **The wreath** lies where he threw it, and can be taken once he's beaten. If somebody has Ashen Eclipse already, his is only its shadow.
+- **His bar** in the real fight is in three parts, with the stage's name.
+- **Fixed:** brought down on a knee, he still parried, so the riposte that's for could never land. It does now, in his trial too.
+- `TheGatekeeper` (`stage`, `WREATHE`, `CROWN`, `LONG_DARK`), client `GatekeeperWreath`, `TheGatekeeperRenderer.Dress`, `tools/gatekeeper_looks.py`. Game tests: the stages in order, the Long Dark, saved
+  and loaded as the Kingslayer. Not played.
