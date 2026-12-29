@@ -297,6 +297,21 @@ public final class Bonds {
 		return made;
 	}
 
+	/** {@code player} and {@code stack}, worn by them, are bonded at once, with no rest. False if it needs no bond, has one, or they've {@link #MOST} already. */
+	public static boolean bond(ServerPlayer player, ItemStack stack) {
+		List<Bond> bonds = new ArrayList<>(bonds(player));
+		if (bonds.size() >= MOST || !needs(stack) || bonded(player, stack)) {
+			return false;
+		}
+		UUID id = UUID.randomUUID();
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(BOND, id.toString()));
+		bonds.add(new Bond(id, stack.copyWithCount(1)));
+		player.setAttached(BONDS, List.copyOf(bonds));
+		// (the stack changed in place; the worn list is set again so it syncs)
+		Baubles.setWorn(player, Baubles.worn(player));
+		return true;
+	}
+
 	/** Whether the thing bonded as {@code id} clings: it is cursed to, and cannot be let go. Kingdoms sets the tag. */
 	public static boolean clinging(ItemStack stack) {
 		return "clinging".equals(curse(stack)) && has(stack, BOND);
