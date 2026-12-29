@@ -32333,3 +32333,9 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 ## 0.27.44 (2026-12-29): past days - the Tinkerer's long years (#4416)
 
 - What the people of the Tinkerer's city wear (six outfits, `tools/gen_years_clothes.py`), and how he looks in his long years (`farwatch_looks.json`, `FarwatchFolk.dressed`).
+
+## 0.27.45 (2026-12-29): the shut eye against charms and songs (#4433)
+
+- Whoever wears Jaymo's Powers' **Shut Eye** can't be charmed, commanded, scried on, sung to by a harpy or taken over by a blade
+  with a will (`Saves#chance`), a mage's Seer's Sight passes over them and Read the Weakness finds nothing.
+- Built and game-tested (`ShutMindTests`); not played.
