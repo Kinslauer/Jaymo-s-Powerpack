@@ -349,6 +349,7 @@ public final class Roots {
 			strike(server, level, star);
 			return;
 		}
+		Copies.tick(server, level, star);
 		for (int i = 0; i < at(server).roots.size(); i++) {
 			// (each may change the site)
 			Root root = at(server).roots.get(i);
@@ -370,6 +371,7 @@ public final class Roots {
 		}
 		if (site.world != Parthenon.NONE) {
 			set(server, Site.NONE, true);
+			Copies.over(server);
 		}
 	}
 

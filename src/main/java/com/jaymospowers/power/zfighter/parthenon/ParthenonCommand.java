@@ -42,6 +42,10 @@ final class ParthenonCommand {
 				GreyLand.green(c.getSource().getServer());
 				return status(c.getSource());
 			}))
+			.then(Commands.literal("copy").executes(c -> {
+				Copies.send(c.getSource().getServer(), c.getSource().getLevel(), c.getSource().getPlayerOrException(), Copies.Fight.NONE);
+				return 1;
+			}))
 			.then(Commands.literal("roots").executes(c -> roots(c.getSource())))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
 	}

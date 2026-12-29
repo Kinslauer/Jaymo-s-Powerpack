@@ -12,6 +12,7 @@
 			"com.jaymospowers.power.zfighter.CraftTests",
 			"com.jaymospowers.power.zfighter.parthenon.ParthenonTests",
 			"com.jaymospowers.power.zfighter.parthenon.RootsTests",
+			"com.jaymospowers.power.zfighter.parthenon.CopiesTests",
 			"com.jaymospowers.power.chrono.future.StrikePodTests",
 			"com.jaymospowers.power.xenoform.forms.ultimate.TitanShotTests",
 			"com.jaymospowers.power.chrono.ChronoGlimpseTests",

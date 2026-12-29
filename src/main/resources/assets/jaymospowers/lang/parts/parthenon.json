@@ -13,5 +13,12 @@
   "entity.jaymospowers.lamp_soldier": "Lamp Soldier",
   "message.jaymospowers.parthenon.root_down": "Root broken: %1$s of %2$s",
   "message.jaymospowers.parthenon.root_last": "Three roots are down. The last one is the way up.",
-  "message.jaymospowers.parthenon.root_mended": "A broken root has mended itself."
+  "message.jaymospowers.parthenon.root_mended": "A broken root has mended itself.",
+  "entity.jaymospowers.iron_copy": "Copy of the Iron-Master",
+  "message.jaymospowers.parthenon.copy_learned": "It has learned that one: %s",
+  "message.jaymospowers.parthenon.copy_knows": "%s does nothing to it now",
+  "message.jaymospowers.parthenon.move_key": "the move on %s",
+  "message.jaymospowers.parthenon.move_low": "the crouched move on %s",
+  "message.jaymospowers.parthenon.move_fists": "your fists",
+  "message.jaymospowers.parthenon.move_other": "what you did there"
 }

@@ -1,0 +1,4 @@
+# The Parthenon, part 3: the copies and the ridge
+Break a root, or stay near one late in its stay, and a copy of the Iron-Master comes down at you: his shape in ships' plating, flying and fighting as he did. Beat it and it falls to pieces, then puts itself together, and whichever move hurt it most does nothing to it from then on. A power's key, a crouched key, the weapon in your hand, your fists and each thing you shoot all count as moves of their own. It gets up twice.
+Arms and legs come off it in the fight and fly back on. Blink about too often near one (Instant Step, a rift, a time hop) and it's standing where you come out.
+Beat one for good and a row of them stands up along the ridge. They keep coming down off it, more at once each time, up to six. You can't win on the ground: the way is up.
