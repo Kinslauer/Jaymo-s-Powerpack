@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 12:42
+updated: 2026-12-29 12:53
 ---
 # Open PRs
 
-4 open, as of 2026-12-29 12:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2026-12-29 12:53. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
@@ -23,7 +23,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4399](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4399) Space: land at any level, no heat or cold for the ki attuned and the Solmeri
 - **Branch:** `claude/free-landings-space-weather` · **Updated:** 2026-12-29 (today)
-- **Checks:** ❌ failing: Kingdoms game tests
+- **Checks:** ⏳ 1 of 9 running
+- **Agent:** no agent note
+
+## [#4401](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4401) Clip bugs: captive posts, camp fires, Gravitas arms, a city Maw, the trash tab (draft)
+- **Branch:** `claude/clip-bugs-post-gravitas-maw` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## Work with no PR
