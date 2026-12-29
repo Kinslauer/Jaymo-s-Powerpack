@@ -1,0 +1,15 @@
+---
+status: in-progress
+task: 
+branch: claude/what-they-do-back
+with: 
+pr: 
+mods: powers, kingdoms
+versions: 
+started: 2026-12-28
+owns:
+  - src/main/java/com/jaymospowers/power/zfighter/incursion/
+---
+# What they do back
+
+**Task:** step 4 of `Picklists/Incursions-SecretWars-Plan.md`: on the last day one of their champions comes down with a charge for the star gun, and one may get out of a world you broke and come for you weeks later.
