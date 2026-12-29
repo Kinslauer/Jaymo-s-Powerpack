@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Wreaths step 4c, the four villains' wreaths call players once free, Eclipse's deep-dark call, and its rising in hardcore worlds
 branch: claude/wreath-villain-calls
 mods: powers
