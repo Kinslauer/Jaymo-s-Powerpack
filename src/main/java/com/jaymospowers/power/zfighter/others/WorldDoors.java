@@ -95,7 +95,7 @@ public final class WorldDoors {
 
 	/** Where no door goes: rooms outside the world, the dark between worlds, a falling one, a trial, and other times. */
 	private static final Set<String> SHUT = Set.of("jaymospowers:arsenal_pocket", "jaymospowers:time_chamber", "jaymospowers:deep_space", "jaymospowers:falling_world",
-		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
+		"jaymospowers:pangaea_trial", "jaymospowers:future", "jaymospowers:past", "jaymospowers:past_too", "jaymospowers:guttering", "jaymospowers:tinkerer_years", "jaymoskingdoms:long_defence", "jaymospowers:high_sky", "jaymoskingdoms:pocket", "jaymoskingdoms:proving_grounds");
 
 	/** On a player: every world they've stood in, by its id, and where they last did. Kept through death. */
 	public static final AttachmentType<Map<String, Vec3>> STOOD = AttachmentRegistry.create(JaymosPowers.id("world_stood"),
@@ -388,7 +388,8 @@ public final class WorldDoors {
 			return List.of();
 		}
 		List<String> times = new ArrayList<>(PastVisits.times(player.level().getServer()));
-		times.add(CITY);
+		// (the city after its people, and the oldest last)
+		times.add(times.contains("tink") ? 1 : 0, CITY);
 		return times.stream().map(TIME::concat).toList();
 	}
 

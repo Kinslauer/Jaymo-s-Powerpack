@@ -111,6 +111,28 @@ public class PastVisitTests {
 		});
 	}
 
+	/** The Tinkerer's city stands: ground to come out on, a berth for each ship, his yard's roof, and it's on the ring. */
+	@GameTest(maxTicks = 4000)
+	public void theTinkerersCityStands(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel(), city = level.getServer().getLevel(TinkererYears.LEVEL);
+		helper.assertTrue(city != null, "there's no city");
+		helper.assertTrue(PastVisits.times(level.getServer()).contains("tink"), "it isn't on the ring");
+		Vec3 out = PastVisits.time("tink").at();
+		BlockPos berth = YearsLand.berth(3);
+		helper.onEachTick(() -> {
+			if (level.getGameTime() % 20 == 0) {
+				PastVisits.keep(city, out);
+				PastVisits.keep(city, Vec3.atCenterOf(berth));
+			}
+		});
+		helper.succeedWhen(() -> {
+			for (BlockPos pos : List.of(BlockPos.containing(out), berth)) {
+				helper.assertTrue(city.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null, "not laid yet");
+				helper.assertTrue(!city.getBlockState(pos.below()).isAir() && city.getBlockState(pos).isAir() && city.getBlockState(pos.above()).isAir(), "nowhere to stand at " + pos);
+			}
+		});
+	}
+
 	/** The Candlehall stands: ground to come out on, steps for the days, a stand for each world, and the great candle at the end. */
 	@GameTest(maxTicks = 4000)
 	public void theCandlehallStands(GameTestHelper helper) {

@@ -77,4 +77,19 @@ public final class FarwatchFolk {
 		}
 		return mob;
 	}
+
+	/**
+	 * Called by Powers (by name): somebody with a name and a face of MCA's own, in the clothes drawn at {@code skins/clothing/<clothes>.png} (Powers' {@code
+	 * past.TinkererYears}). Null without MCA.
+	 */
+	public static @Nullable LivingEntity dressed(ServerLevel level, Vec3 at, float yaw, boolean female, String clothes) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		PathfinderMob mob = McaBridge.tagged(level, at, yaw, female, TAG);
+		if (mob instanceof Villager v) {
+			McaCompat.look(v, java.util.Map.of(), "jaymoskingdoms:skins/clothing/" + clothes + ".png");
+		}
+		return mob;
+	}
 }

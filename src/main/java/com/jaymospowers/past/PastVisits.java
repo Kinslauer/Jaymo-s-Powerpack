@@ -83,6 +83,7 @@ public final class PastVisits {
 
 	/** Those times: the far ones first, then the old. The long defence is Kingdoms' ({@code longdefence.LongDefence}). */
 	static final List<Time> TIMES = List.of(
+		new Time("tink", TinkererYears.LEVEL, Integer.MIN_VALUE + 2, new Vec3(0.5, 64.0, -14.5), TinkererYears::open),
 		new Time("long", ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymoskingdoms", "long_defence")), Integer.MIN_VALUE + 1, new Vec3(0.5, 64.0, -17.5),
 			level -> KingdomsCompat.call("longdefence.LongDefence", "open", new Class<?>[] {ServerLevel.class}, null, level)));
 	/** The two worlds the days are in, and then each of the {@link #TIMES}'. */
@@ -163,6 +164,7 @@ public final class PastVisits {
 		Snuffer.init();
 		Guttering.init();
 		Candlehall.init();
+		TinkererYears.init();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
@@ -515,6 +517,7 @@ public final class PastVisits {
 		Snuffer.tick(server);
 		Guttering.tick(server);
 		Candlehall.tick(server);
+		TinkererYears.tick(server);
 		GATES.removeIf(gate -> !stands(server, gate, now));
 		for (UUID id : List.copyOf(GOING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);
