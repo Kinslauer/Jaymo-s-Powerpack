@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
@@ -67,7 +68,7 @@ public final class GutterLand extends ChunkGenerator {
 		Off.of(Blocks.CRIMSON_NYLIUM, Blocks.NETHERRACK, Blocks.NETHERRACK, Blocks.NETHER_BRICKS, Blocks.CRIMSON_STEM),
 		Off.of(Blocks.END_STONE, Blocks.END_STONE, Blocks.END_STONE, Blocks.END_STONE_BRICKS, Blocks.PURPUR_PILLAR),
 		Off.of(Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.TERRACOTTA, Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE),
-		Off.of(Blocks.GRAY_CONCRETE, Blocks.LIGHT_GRAY_CONCRETE, Blocks.ANDESITE, Blocks.LIGHT_GRAY_CONCRETE, Blocks.IRON_BLOCK),
+		Off.of(Blocks.CONCRETE.pick(DyeColor.GRAY), Blocks.CONCRETE.pick(DyeColor.LIGHT_GRAY), Blocks.ANDESITE, Blocks.CONCRETE.pick(DyeColor.LIGHT_GRAY), Blocks.IRON_BLOCK),
 		Off.of(Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT, Blocks.TUFF, Blocks.MOSSY_STONE_BRICKS, Blocks.JUNGLE_LOG),
 		Off.of(Blocks.CALCITE, Blocks.CALCITE, Blocks.SMOOTH_BASALT, Blocks.TUFF_BRICKS, Blocks.AMETHYST_BLOCK)};
 
