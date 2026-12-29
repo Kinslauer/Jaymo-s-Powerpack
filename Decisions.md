@@ -1634,3 +1634,5 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 
 - 2026-12-29 (Andy, T3 Code): Runic Gods revisit, a way to start an incursion with a patron fight or kill. The temple offering is a proposed implementation. Permanent death of a patron remains undecided.
 - 2026-12-29 (Andy, RPG ports, T3 Code): "Go". So patch 3 of Picklists/RpgPorts-Plan.md, the four relics to find, is being built. The lore paragraph "Four things worth finding" waits for his approval; merging has not been said.
+
+- 2026-12-29 (Andy, T3 Code) Go ahead with the Runic Gods expansion, killing patrons and playable MCA Conversations activities. Also check Hybrid Beta. Separate fresh-world test planned because the pack overlaps Kingdoms terrain and village definitions.
