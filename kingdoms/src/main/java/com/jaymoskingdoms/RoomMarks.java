@@ -291,6 +291,14 @@ public final class RoomMarks {
 	}
 
 	/** Writes this instance's marks to {@link #file}, sorted so the file reads the same each time. */
+	/** A built {@code entry} drawn as {@code from} is drawn as {@code to} now, room for room the same: its marks go with it. */
+	static void carry(String entry, long from, long to) {
+		Map<BlockPos, Rooms.Kind> marks = all().get("built:" + entry + "#" + from);
+		if (marks != null && !marks.isEmpty() && local().putIfAbsent("built:" + entry + "#" + to, new LinkedHashMap<>(marks)) == null) {
+			save();
+		}
+	}
+
 	private static void save() {
 		Map<String, Map<BlockPos, Rooms.Kind>> mine = local();
 		JsonObject out = new JsonObject();

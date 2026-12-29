@@ -579,6 +579,9 @@ final class TavernTrips {
 			float named = 1.0F + TavernGuild.PAY_SHARE * TavernGuild.tier(server, a.order());
 			TavernRooms.take(level, a.home(), (long)((SHARE + SHARE_EACH * (party.size() + fallen.size())) * named));
 			TavernGuild.done(server, a.order(), kind == Kind.CAMP ? TavernGuild.RAID : TavernGuild.TRIP);
+			// (a raid is the Watch's sort of work, a trip the Compass's: GuildHouses)
+			GuildHouses.worked(server, a.owner(), kind == Kind.CAMP ? GuildHouses.House.WATCH : GuildHouses.House.COMPASS,
+				kind == Kind.CAMP ? TavernGuild.RAID : TavernGuild.TRIP);
 		}
 		// ---- the fallen, carried home
 		List<String> names = new ArrayList<>();
