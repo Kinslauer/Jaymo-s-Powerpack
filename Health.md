@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 21:14). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 21:26). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**15 problems.**
+**16 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -14,6 +14,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/naturalist-beach|naturalist-beach]]: `status: built` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/talk-hails-quieter-draft|talk-hails-quieter-draft]]: `status: waiting-on-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
+- [[Agents/two-worlds|two-worlds]]: `status: working` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Missing PR numbers
 
