@@ -282,7 +282,7 @@ public final class SkyTalk {
 		if (sky.many() > 1) {
 			ask(player, v, asked, choices, "two", () -> line(v, "two", LINES));
 		}
-		if (sky.lastOne() == 1 || sky.lost() >= 4) {
+		if (sky.lastOne() == 1) {
 			ask(player, v, asked, choices, "last_one", () -> line(v, "last_one", LINES));
 		}
 		if (sky.lost() > 0) {
@@ -376,7 +376,7 @@ public final class SkyTalk {
 			ask(player, v, asked, choices, "again", () -> line(v, "again.done", REMARKS));
 		} else if (sky.gone()) {
 			ask(player, v, asked, choices, "still", () -> line(v, "gone.why", LINES));
-		} else {
+		} else if (sky.lastOne() != 3) {
 			ask(player, v, asked, choices, "again", () -> line(v, sky.step() > 0 ? "again.sooner" : "again", REMARKS));
 		}
 		if (ended.equals("broken")) {

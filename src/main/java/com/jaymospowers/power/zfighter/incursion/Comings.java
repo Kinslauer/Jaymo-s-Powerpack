@@ -58,9 +58,15 @@ public final class Comings {
 	private Comings() {
 	}
 
-	/** A temple victory brings the next fall forward, with its full warning and no second world. */
+	/**
+	 * A temple victory brings the next fall forward, with its full warning and no second world. {@code ended} once the last incursion is
+	 * over ({@link LastIncursion}): nothing falls for it any more, and nothing is taken, but a patron can be fought and killed all the same.
+	 */
 	public static String offering(MinecraftServer server, String cause) {
-		if (Incursion.falling(server) || ShoreCradle.stayed(server) || LastIncursion.over(server) || !quiet(server)) {
+		if (LastIncursion.over(server)) {
+			return "ended";
+		}
+		if (Incursion.falling(server) || ShoreCradle.stayed(server) || !quiet(server)) {
 			return "busy";
 		}
 		ServerLevel home = server.overworld();
@@ -158,7 +164,16 @@ public final class Comings {
 
 	/** One comes, over one of those it may that nothing falls on yet. Returns which, or {@link Incursion#NONE}. */
 	private static int comes(MinecraftServer server, RandomSource random) {
-		List<Integer> worlds = worlds(server), shore = shore(server);
+		return comes(server, random, worlds(server), shore(server));
+	}
+
+	/** As {@link #comes(MinecraftServer, RandomSource)}, over one of {@code worlds} or of {@code shore}'s. */
+	static int comes(MinecraftServer server, RandomSource random, List<Integer> worlds, List<Integer> shore) {
+		// (the last one comes alone: it waits for what's falling now, and nothing else takes its place over the Overworld meanwhile)
+		boolean last = LastIncursion.due(server);
+		if (last && Incursion.falling(server)) {
+			worlds.removeIf(w -> w == SpaceFlight.HOME);
+		}
 		worlds.removeIf(w -> Incursion.state(server, w).on());
 		shore.removeIf(w -> Incursion.state(server, w).on());
 		// (one clock for both, and half of them out there once somebody's been)
@@ -169,7 +184,7 @@ public final class Comings {
 			return Incursion.NONE;
 		}
 		int target = worlds.get(random.nextInt(worlds.size()));
-		if (target == SpaceFlight.HOME && LastIncursion.due(server)) {
+		if (last && target == SpaceFlight.HOME) {
 			if (!Incursion.begin(server, target, Incursion.Kind.LIVING)) {
 				return Incursion.NONE;
 			}

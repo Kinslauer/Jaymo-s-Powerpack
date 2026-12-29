@@ -82,8 +82,11 @@ final class IncursionCommand {
 			}))
 			.then(Commands.literal("restore").executes(c -> {
 				LostWorlds.restore(c.getSource().getServer());
+				if (!LastIncursion.active(c.getSource().getServer())) {
+					LastIncursion.forget(c.getSource().getServer());
+				}
 				Incursion.tell(c.getSource().getServer());
-				c.getSource().sendSuccess(() -> Component.literal("Every lost world is whole again."), true);
+				c.getSource().sendSuccess(() -> Component.literal("Every lost world is whole again, and if the last incursion was over, others can come again."), true);
 				return 1;
 			}))
 			.then(Commands.literal("pace").then(Commands.argument("step", IntegerArgumentType.integer(0, Pace.MOST)).executes(c -> {

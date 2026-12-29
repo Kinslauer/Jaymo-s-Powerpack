@@ -1220,7 +1220,10 @@ public final class IncursionTests {
 			Endings.pushedAway(server, Incursion.state(server, SpaceFlight.HOME));
 			check(helper, !LastIncursion.active(server) && LastIncursion.won(server) && LastIncursion.over(server), "winning should mark the last incursion won and over");
 			check(helper, Aftermath.word(server)[13] == 2, "Aftermath word should report won last incursion");
-			check(helper, "busy".equals(Comings.offering(server, "last_incursion_test")), "no offering should bring another incursion after winning");
+			for (final String cause : new String[] {"challenge", "deity", "offering", "stamp", "hunt"}) {
+				check(helper, "ended".equals(Comings.offering(server, cause)) && !Incursion.falling(server), "after winning, a patron's %s should bring nothing and say it's ended, not %s",
+					cause, Comings.offering(server, cause));
+			}
 
 			// lose: seals the joined land permanently, closing both ways back
 			home.removeAttached(LastIncursion.STATE);
@@ -1229,8 +1232,45 @@ public final class IncursionTests {
 			check(helper, !LastIncursion.active(server) && LastIncursion.sealed(server) && LastIncursion.over(server), "losing should seal the joined land and end future incursions");
 			check(helper, Aftermath.word(server)[13] == 3, "Aftermath word should report sealed last incursion");
 			check(helper, !com.jaymospowers.power.zfighter.farwatch.OskarsWay.asking(server, "nether"), "Oskar's way back should be closed when sealed");
-			check(helper, Orchestrator.wrong(server) != Orchestrator.JOINED, "the Gatekeeper's joined-land offer should be closed when sealed");
+			check(helper, Orchestrator.wrong(server) == Orchestrator.LOST, "the worlds lost before can still be mended, says %s", Orchestrator.wrong(server));
+			check(helper, "ended".equals(Comings.offering(server, "challenge")) && "ended".equals(Comings.offering(server, "deity")), "a patron can still be fought and killed after losing");
+
+			// an operator's fresh start leaves the last ending behind
+			check(helper, LastIncursion.start(server) && !LastIncursion.over(server), "started again, the ending before it shouldn't hold");
+			Incursion.end(server);
+			check(helper, !LastIncursion.active(server) && !LastIncursion.over(server), "stopped by an operator, it's neither won nor lost");
 		});
+		helper.succeed();
+	}
+
+	/** The last incursion is never the second of a pair, and no ordinary one takes the Overworld while it's due. */
+	@GameTest
+	public void theLastIncursionWaitsTillNothingElseFalls(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.util.RandomSource random = server.overworld().getRandom();
+		keeping(server, () -> {
+			for (final int world : new int[] {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER}) {
+				LostWorlds.strike(server, world);
+			}
+			check(helper, Incursion.begin(server, ZFighterSpace.VERDANT, Incursion.Kind.DEAD), "one should fall on the Verdant World");
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME), only()) == Incursion.NONE, "nothing should come over the Overworld beside it");
+			check(helper, !LastIncursion.active(server) && !Incursion.state(server, SpaceFlight.HOME).on(), "the last incursion shouldn't start while another world falls");
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME, ZFighterSpace.SOLMERE), only()) == ZFighterSpace.SOLMERE, "a second may still come over another world");
+			Incursion.end(server);
+			check(helper, Comings.comes(server, random, only(SpaceFlight.HOME), only()) == SpaceFlight.HOME && LastIncursion.active(server), "with nothing falling, the next over the Overworld is the last");
+			check(helper, Incursion.all(server).size() == 1, "and it should be alone, %s fall", Incursion.all(server).size());
+		});
+		helper.succeed();
+	}
+
+	private static java.util.List<Integer> only(final Integer... worlds) {
+		return new java.util.ArrayList<>(java.util.List.of(worlds));
+	}
+
+	/** Two things kept on the Overworld under one name would overwrite each other in the save. */
+	@GameTest
+	public void theLastIncursionIsKeptUnderItsOwnName(final GameTestHelper helper) {
+		check(helper, !LastIncursion.STATE.identifier().equals(Aftermath.LAST.identifier()), "both are kept as %s", Aftermath.LAST.identifier());
 		helper.succeed();
 	}
 }
