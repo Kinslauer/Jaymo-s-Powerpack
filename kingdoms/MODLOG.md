@@ -32250,3 +32250,8 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 - **Gravitas and Valor**: the coat and its plates are drawn on MCA's own body, in MCA's pose, so they stay on the arms when someone is down or fighting (`ValorLook`, `McaLookModels#coat`).
 - **The future's people**: survivors and the Maw's holdouts, and a planet's people in uniform, no longer get shirts, hose, hoods and cloaks over their own clothes; those already dressed that way have them taken off (`Everyday`).
 - Game tests for the post and the clothes (`ClipBugsTests`). Built; not played.
+
+## 0.27.32 (2026-12-29): Xeno-Band wearers count as powered (#4396)
+
+- With Powers' Xeno-Band now a bauble, Kingdoms asks whether it's worn (`PowersCompat.power`): a wearer keeps Ability Power, and the Cordon and townsfolk still take them for someone with a power.
+- Built; not played.
