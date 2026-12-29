@@ -21375,3 +21375,8 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
   day hold: one thing home, and dying wakes you where you left. It's laid afresh for each visit. The land and the night are Kingdoms'.
 - **How:** `PastVisits.TIMES`, a world of its own (`jaymoskingdoms:long_defence`) opened as a day's is.
 - Built and game-tested; not played.
+
+## 0.40.49 (2026-12-29): The Solmeri's full punch reaches where you aim, up to 64 blocks (#4423)
+
+- **Full charged punch**: lands on whoever or whatever the crosshair is on, up to 64 blocks away, and breaks the ground or wall there.
+- It hits half as hard past arm's reach and a quarter as hard at the far end. A half-drawn one stays short, and the Solmeri's own warriors still throw it close.
