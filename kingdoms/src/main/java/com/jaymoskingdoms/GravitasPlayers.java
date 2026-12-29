@@ -567,6 +567,15 @@ public final class GravitasPlayers {
 		}
 	}
 
+	/** {@code player} is down on their feet at once ({@link SolmeriFlight#slam}), and the fall doesn't hurt them. */
+	static void down(ServerPlayer player) {
+		Live live = live(player);
+		if (live.flying) {
+			land(player, live, false);
+			live.tired = false;
+		}
+	}
+
 	/** Out of the air: stopped, or {@code tired} (they must touch the ground, or the water, before the next). */
 	private static void land(ServerPlayer player, Live live, boolean tired) {
 		live.flying = false;
