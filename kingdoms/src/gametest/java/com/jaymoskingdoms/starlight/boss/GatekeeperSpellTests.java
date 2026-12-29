@@ -228,6 +228,9 @@ public final class GatekeeperSpellTests {
 	public void siphonMendsHimTillHesStruck(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 5.5, 5.5);
 		final TheGatekeeper g = keeper(helper, player, 2.5, 2.5);
+		// (their eyes on him: hurt from behind while at ease, they'd be too startled to strike back, Surprise)
+		player.setYRot(135.0F);
+		player.setYHeadRot(135.0F);
 		// (past the halfway stop every great foe has: BossTurns)
 		g.addTag("jaymoskingdoms.turned");
 		g.setHealth(200.0F);
