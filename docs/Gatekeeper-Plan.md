@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 4 are in the game
-(PRs #4355, #4357, #4365 and #4367) and step 5 is built (branch `claude/gatekeeper-second-spells`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 5 are in the game
+(PRs #4355, #4357, #4365, #4367 and #4370) and step 6 is built (branch `claude/gatekeeper-last-spells`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -138,15 +138,20 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 6: His spells, last stage
 
-*Can start now.*
+*Built.* From the black wreath's suit on he has Disintegration Ray, Unmake, and one of Temporal Stasis, Edict and Petrify. The Kingslayer has Godsun and Ascension too (`GatekeeperLastSpells`).
 
-**In play:** Disintegration Ray, Temporal Stasis, Edict, Petrify, Unmake, Godsun and Ascension.
+- They come before anything else he could do, and never within seven seconds of each other.
+- **Disintegration Ray:** a thin line follows his foe for 1.7 seconds, stops, and 0.9 seconds later it's a ray. It takes a third of anybody's whole life whatever they wear, over 32 blocks. A wall stops it, and it breaks nothing.
+- **Temporal Stasis:** a mark three and a half blocks round, shown for 1.2 seconds. Whoever's on it stops, and so does any arrow there. 6 as time comes back.
+- **Edict:** three bells, 0.7 seconds apart. Whoever still moves a quarter of a second after the third is stopped, for 4. Every arrow in the air falls.
+- **Petrify:** 13 blocks, 30 degrees to each side, shown along the ground 0.9 seconds before. In his sight and before him, they're stone. 6 as it breaks.
+- Those three hold by step 5's rule: a second and a half, never two at once, and none for ten seconds after.
+- **Unmake:** a wild monster within 20 blocks, or a false self of his. Gone 1.7 seconds after it's marked, with 12 to whoever's within four blocks and 20 to him. Killed first, he gets nothing.
+  Never a player, pet, villager, golem, horse, named or led or ridden one, great foe, or one that's there to stay (it may have somebody's things).
+- **Godsun:** eight seconds, seven blocks over where he stood. 3 and a moment's fire each second to whoever it can see within 14 blocks. Anything solid is shade, and it lights no block.
+- **Ascension:** the first thing the Kingslayer does, if there's room. Six tenths taller and a third harder for 15 seconds, and he can't turn a blow aside till it's over.
 
-- The ray takes a third of your life, so it gets a long, plain warning and can be blocked by a wall.
-- Unmake only ever takes monsters and his own machines. Never a player, pet, villager or horse.
-- Temporal Stasis, Edict and Petrify all freeze you, so a fight draws one of the three.
-
-*Check:* Game tests: a wall stops the ray, Unmake refuses everything on the safe list, only one freeze in a fight.
+*Check:* `GatekeeperLastSpellTests`: a wall stops the ray, Unmake refuses everything on the safe list, only one that stops them in a fight, and that each ends.
 
 ### Step 7: His combinations
 
