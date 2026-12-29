@@ -294,8 +294,38 @@ public final class ChargedPunchTests {
 		check(helper, ChargedPunch.last(helper.getLevel(), user, 90.0F), "it can't go");
 		check(helper, !ChargedPunch.last(helper.getLevel(), user, 90.0F), "it goes twice");
 		helper.runAfterDelay(3, () -> check(helper, ChargedPunch.release(helper.getLevel(), user) && lost(foe) == 0.0F, "let go early it went"));
-		helper.runAfterDelay(ChargedPunch.LAST_DRAWS + ChargedPunch.HIT + 3, () -> {
+		helper.runAfterDelay(ChargedPunch.NPC_LAST_DRAWS + ChargedPunch.HIT + 3, () -> {
 			check(helper, Math.abs(lost(foe) - 90.0F) < 2.5F, "it takes %s", lost(foe));
+			foe.discard();
+			user.discard();
+			helper.succeed();
+		});
+	}
+
+	/** The ruler, below half: their arms glow first, then the gold covers them, and it comes once in a fight. */
+	@GameTest(maxTicks = 500)
+	public void theRulerCallsOnAllOfItOnce(final GameTestHelper helper) {
+		floor(helper);
+		final int ruler = com.jaymospowers.power.zfighter.solmere.Solmeri.RULER;
+		final Mob user = husk(helper, 1.5, 0.0F), foe = husk(helper, 6.5, 180.0F);
+		check(helper, !WholeGold.npc(helper.getLevel(), user, foe, ruler), "unhurt they call on it");
+		user.setHealth(user.getMaxHealth() * 0.4F);
+		check(helper, !WholeGold.npc(helper.getLevel(), user, foe, ruler - 1), "a warrior calls on it");
+		// (as the fight's steps go: a few ticks apart)
+		helper.onEachTick(() -> {
+			if (foe.isAlive()) {
+				WholeGold.npc(helper.getLevel(), user, foe, ruler);
+			}
+		});
+		helper.runAfterDelay(WholeGold.NPC_GLOWS / 2, () -> check(helper, !WholeGold.npcOn(user), "it came without a warning"));
+		helper.runAfterDelay(WholeGold.NPC_GLOWS + 5, () -> {
+			check(helper, WholeGold.npcOn(user), "it never came");
+			check(helper, user.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1.0, "and they can be thrown");
+		});
+		helper.runAfterDelay(WholeGold.NPC_GLOWS + WholeGold.TICKS + 40, () -> {
+			check(helper, !WholeGold.npcOn(user), "it never ends");
+			check(helper, lost(foe) > 30.0F, "their last punch took only %s", lost(foe));
+			check(helper, user.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0, "nothing throws them after either");
 			foe.discard();
 			user.discard();
 			helper.succeed();

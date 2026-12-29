@@ -4,12 +4,14 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.AirFx;
 import com.jaymospowers.power.zfighter.solmere.SolmereArms;
+import com.jaymospowers.power.zfighter.solmere.Solmeri;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,6 +20,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +28,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,6 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * It is their ninth and last: once all eight moves are theirs and the gold is over the shoulder it wakes in a fight as they did
  * ({@link Waking}). A lodestone keeps the pole on a tap of C, and has this by holding it ({@link #HOLD}).
+ * <p>
+ * Solmere's ruler has it too, once in a fight, below half their health ({@link #npc}): they stand with their arms alight for
+ * {@link #NPC_GLOWS} first, so whoever fights them sees it coming, and their arms are bare after it as anyone's.
  */
 public final class WholeGold {
 	/** What the key by the crosshair is told it is ({@link Waking.Moment}), and the slot that stands for C. */
@@ -46,6 +56,12 @@ public final class WholeGold {
 	static final int HOLD = 8;
 	/** The last punch's harm (half hearts): with all of it left, and with next to nothing (an ordinary full punch's). */
 	static final float LAST_MOST = 90.0F, LAST_LEAST = GravitasActs.BASE * ChargedPunch.FULL_HARM;
+	/** The ruler's: how long their arms glow first, how little is left (ticks) when they throw the last punch at a foe this near, how long after a fight it can come again. */
+	static final int NPC_GLOWS = 50, NPC_LAST = 60, NPC_AGAIN = 1200;
+	static final double NPC_LAST_NEAR = 6.0;
+	/** How long the arms are bare after it (ticks; Kingdoms counts a player's own). */
+	static final int BARE = 1200;
+	private static final Identifier FIRM = JaymosPowers.id("whole_gold_firm");
 	/** Where the gold has to reach before it wakes: over the shoulder. */
 	private static final int SHOULDER = 4;
 
@@ -56,12 +72,24 @@ public final class WholeGold {
 	/** A lodestone's C, down since when (game time). */
 	private static final Map<UUID, Long> HELD = new HashMap<>();
 
+	/** One of the Solmeri's own: their last fighting step, when their arms began to glow, till when the gold covers them and till when they are bare (game times; 0: not yet). */
+	private static final class Npc {
+		long fought, glows, golden, bare;
+		/** When the light next runs up their arms. */
+		long pulse;
+	}
+
+	private static final Map<Mob, Npc> NPCS = new WeakHashMap<>();
+
 	private WholeGold() {
 	}
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(WholeGold::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HELD.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HELD.clear();
+			NPCS.clear();
+		});
 	}
 
 	// ---- either side --------------------------------------------------------------------------------------------------
@@ -170,7 +198,100 @@ public final class WholeGold {
 	static void spent(LivingEntity user) {
 		if (user instanceof ServerPlayer player) {
 			SolmereArms.wholeSpent(player);
+		} else if (user instanceof Mob mob && NPCS.get(mob) instanceof Npc npc && npc.golden > 0L) {
+			npc.golden = mob.level().getGameTime();
 		}
+	}
+
+	// ---- the ruler of Solmere -----------------------------------------------------------------------------------------
+
+	/** On a fighting step of one of the Solmeri against {@code foe}: true while the ruler stands with their arms alight, or draws the last punch, and nothing else of theirs goes. */
+	public static boolean npc(ServerLevel level, Mob mob, LivingEntity foe, int standing) {
+		if (standing != Solmeri.RULER) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Npc npc = NPCS.computeIfAbsent(mob, m -> new Npc());
+		if (npc.glows > 0L && npc.golden == 0L && npc.bare == 0L && now - npc.fought > NPC_GLOWS || npc.bare > 0L && now >= npc.bare && now - npc.fought > NPC_AGAIN) {
+			// (another fight, or this one broke off before it began)
+			npc.glows = npc.golden = npc.bare = 0L;
+		}
+		npc.fought = now;
+		if (npc.glows == 0L) {
+			if (mob.getHealth() >= mob.getMaxHealth() * 0.5F || !mob.isAlive() || SolmereArms.failing(mob) || ChargedPunch.busy(mob)) {
+				return false;
+			}
+			npc.glows = now;
+			Vec3 at = mob.position();
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2.0F, 0.6F);
+		}
+		if (npc.golden == 0L && npc.bare == 0L) {
+			glow(level, mob, foe, npc, now);
+			if (now - npc.glows >= NPC_GLOWS) {
+				npc.golden = now + TICKS;
+				SolmereArms.golden(mob, TICKS);
+				firm(mob, true);
+				shown(level, mob);
+			}
+			return true;
+		}
+		if (npc.golden > now && npc.golden - now <= NPC_LAST && mob.distanceTo(foe) <= NPC_LAST_NEAR && mob.hasLineOfSight(foe) && !ChargedPunch.busy(mob)) {
+			mob.lookAt(foe, 180.0F, 180.0F);
+			return ChargedPunch.last(level, mob, harm((npc.golden - now) / (float)TICKS));
+		}
+		return false;
+	}
+
+	/** They stand still, facing {@code foe}, the light running up their arms. */
+	private static void glow(ServerLevel level, Mob mob, LivingEntity foe, Npc npc, long now) {
+		long since = now - npc.glows;
+		mob.getNavigation().stop();
+		mob.setDeltaMovement(mob.getDeltaMovement().multiply(0.5, 1.0, 0.5));
+		mob.getLookControl().setLookAt(foe, 60.0F, 60.0F);
+		if (now >= npc.pulse) {
+			npc.pulse = now + 10L;
+			SolmereArms.glint(mob);
+			Vec3 at = mob.position().add(0.0, mob.getBbHeight() * 0.55, 0.0);
+			AirFx.ring(level, at, new Vec3(0.0, 1.0, 0.0), 1.0F + 1.6F * since / NPC_GLOWS);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 1.0F, 0.5F + 0.6F * since / NPC_GLOWS);
+			Shakes.around(level, at, 16.0, 0.2F + 0.3F * since / NPC_GLOWS);
+		}
+	}
+
+	private static void firm(Mob mob, boolean on) {
+		AttributeInstance firm = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+		if (firm != null) {
+			firm.removeModifier(FIRM);
+			if (on) {
+				firm.addTransientModifier(new AttributeModifier(FIRM, 1.0, AttributeModifier.Operation.ADD_VALUE));
+			}
+		}
+	}
+
+	/** The ruler's gold runs out, and comes back to their arms in its own time. */
+	private static void npcs() {
+		for (Map.Entry<Mob, Npc> entry : NPCS.entrySet()) {
+			Mob mob = entry.getKey();
+			Npc npc = entry.getValue();
+			if (mob.isRemoved()) {
+				continue;
+			}
+			long now = mob.level().getGameTime();
+			if (npc.golden > 0L && now >= npc.golden) {
+				npc.golden = 0L;
+				npc.bare = now + BARE;
+				firm(mob, false);
+				SolmereArms.golden(mob, 0);
+				mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.4F, 0.7F);
+			} else if (npc.bare > 0L && now == npc.bare) {
+				SolmereArms.golden(mob, -1);
+			}
+		}
+	}
+
+	/** (For the tests) whether {@code mob}'s gold covers them now, as this keeps it. */
+	static boolean npcOn(Mob mob) {
+		return NPCS.get(mob) instanceof Npc npc && npc.golden > 0L;
 	}
 
 	// ---- waking -------------------------------------------------------------------------------------------------------
@@ -187,6 +308,9 @@ public final class WholeGold {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!NPCS.isEmpty()) {
+			npcs();
+		}
 		if (HELD.isEmpty()) {
 			return;
 		}

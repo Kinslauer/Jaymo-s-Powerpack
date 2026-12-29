@@ -273,7 +273,7 @@ public final class SolmereArms {
 		call(show, e, ticks);
 	}
 
-	static void glint(LivingEntity e) {
+	public static void glint(LivingEntity e) {
 		call(glint, e);
 	}
 
