@@ -43,8 +43,11 @@ public final class ShoreThrowers {
 
 	/** Whether they've gone to the lights. */
 	static boolean called(ServerLevel level) {
-		Incursion.State state = Incursion.state(level.getServer());
-		return state.closing() && state.target() == ShoreWorld.HALFDAY.dest();
+		return falling(level.getServer()).closing();
+	}
+
+	private static Incursion.State falling(MinecraftServer server) {
+		return Incursion.state(server, ShoreWorld.HALFDAY.dest());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -53,7 +56,7 @@ public final class ShoreThrowers {
 		if (level == null || level.players().isEmpty() || !called(level)) {
 			return;
 		}
-		Vec3 way = Incursion.sky(Incursion.state(server));
+		Vec3 way = Incursion.sky(falling(server));
 		List<ShoreFolk.Who> theirs = List.of(ShoreFolk.Who.THROWS_ORR, ShoreFolk.Who.THROWS_VETH, ShoreFolk.Who.THROWS_SARN);
 		for (int i = 0; i < ShoreTown.THROWERS.size(); i++) {
 			BlockPos mouth = ShoreTown.THROWERS.get(i);
@@ -83,11 +86,11 @@ public final class ShoreThrowers {
 				level.playSound(null, mouth, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.6F, 0.5F + i * 0.12F);
 			}
 			if (by != null) {
-				Blows.push(by, THROW * HELPED * (one ? 1.0F : 0.8F));
+				Blows.pushThrown(level, by, THROW * HELPED * (one ? 1.0F : 0.8F));
 			} else {
-				Blows.lend(server, THROW);
+				Blows.lend(server, ShoreWorld.HALFDAY.dest(), THROW);
 			}
-			if (!Incursion.state(server).on()) {
+			if (!falling(server).on()) {
 				return;
 			}
 		}

@@ -242,7 +242,7 @@ public final class WrothWorlds {
 	/** Whether {@code player} may go and take {@code world}: it's still there, nothing's falling on it, and it isn't theirs. */
 	static boolean open(ServerPlayer player, int world) {
 		MinecraftServer server = player.level().getServer();
-		return level(server, world) != null && !LostWorlds.is(server, world) && Incursion.state(server).target() != world
+		return level(server, world) != null && !LostWorlds.is(server, world) && !Incursion.state(server, world).on()
 			&& (world != ZFighterSpace.SOLMERE || player.getAttachedOrElse(com.jaymospowers.power.zfighter.solmere.Solmere.CHARTED, false))
 			&& kept(server).stream().noneMatch(k -> k.world() == world && k.owner().equals(player.getStringUUID()));
 	}
@@ -666,10 +666,10 @@ public final class WrothWorlds {
 
 	// ---------------------------------------------------------------- the Wroth has fallen on one
 
-	/** (From {@code incursion.Endings}) what was falling on {@code world} has landed, or ({@code landed} false) hasn't. */
-	public static void over(MinecraftServer server, int world, boolean landed) {
-		String by = server.overworld().getAttached(BROUGHT);
-		server.overworld().removeAttached(BROUGHT);
+	/** (From {@code incursion.Endings}) what was falling on {@code world} has landed, or ({@code landed} false) hasn't; {@code wroth}: whether it was the Wroth. */
+	public static void over(MinecraftServer server, int world, boolean landed, boolean wroth) {
+		// (one that wasn't is nobody's doing, and the Wroth may be falling still)
+		String by = wroth ? server.overworld().removeAttached(BROUGHT) : null;
 		if (!landed) {
 			return;
 		}

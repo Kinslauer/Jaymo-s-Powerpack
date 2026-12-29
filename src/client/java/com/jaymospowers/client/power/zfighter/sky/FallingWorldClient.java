@@ -6,12 +6,16 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.Endings;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Upfall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.jaymospowers.power.zfighter.pangaea.PangaeaSky;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -64,30 +68,41 @@ public final class FallingWorldClient {
 
 	static final Identifier PICTURE = JaymosPowers.id("textures/environment/falling_world.png");
 
-	/** The last one, beaten: as it stood, whether it was broken, and how long ago (ticks); null once it's gone. */
-	private static Incursion.@Nullable State over;
-	private static boolean broken;
-	private static int overFor;
+	/** One to be seen: as it stands, or as it stood if it's been beaten, how long ago that was (ticks; -1 while it falls), and whether it was broken. */
+	record Seen(Incursion.State state, int overFor, boolean broken) {
+		private boolean falls() {
+			return this.overFor < 0;
+		}
+
+		/** Where it is now: pushed away, that's further off. */
+		private Incursion.State now() {
+			return this.falls() || this.broken ? this.state : new Incursion.State(this.state.target(), this.state.kind(),
+				this.state.gap() + OFF * this.overFor * this.overFor, this.state.turn(), this.state.pushed(), this.state.cracked());
+		}
+	}
+
+	/** Those that were beaten and aren't gone yet, the last of them first. */
+	private static List<Seen> over = List.of();
+	/** The most of them seen in deep space at once, each on a shell of its own ({@link HighSkyClient}): two falling, and one that's just been beaten. */
+	static final int AT_ONCE = 3;
 
 	private FallingWorldClient() {
 	}
 
 	static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.state(), payload.lost(), payload.out()));
+		ClientPlayNetworking.registerGlobalReceiver(Incursion.Sync.TYPE, (payload, ctx) -> Incursion.seen(payload.states(), payload.lost(), payload.out()));
 		ClientPlayNetworking.registerGlobalReceiver(PangaeaSky.Over.TYPE, (payload, ctx) -> PangaeaSky.seen(payload.world()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PangaeaSky.forget());
 		ClientPlayNetworking.registerGlobalReceiver(Endings.Over.TYPE, (payload, ctx) -> {
-			over = payload.state();
-			broken = payload.broken();
-			overFor = 0;
-			if (broken) {
+			over = Stream.concat(Stream.of(new Seen(payload.state(), 0, payload.broken())), over.stream()).toList();
+			if (payload.broken()) {
 				struck(payload.state());
 			}
 			Upfall.seenOver(payload.state(), payload.broken());
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
-			Incursion.seen(Incursion.State.QUIET, 0, 0);
-			over = null;
+			Incursion.seen(List.of(), 0, 0);
+			over = List.of();
 			Upfall.unseen();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -95,8 +110,8 @@ public final class FallingWorldClient {
 				WorldsBurst.tick();
 				Incursion.drift();
 				Upfall.drift();
-				if (over != null && ++overFor >= OVER_TICKS) {
-					over = null;
+				if (!over.isEmpty()) {
+					over = over.stream().map(s -> new Seen(s.state(), s.overFor() + 1, s.broken())).filter(s -> s.overFor() < OVER_TICKS).toList();
 				}
 			}
 		});
@@ -136,42 +151,60 @@ public final class FallingWorldClient {
 		};
 	}
 
-	/** Pushed away, where it has got to by now. */
-	private static Incursion.State off(Incursion.State state) {
-		return new Incursion.State(state.target(), state.kind(), state.gap() + OFF * overFor * overFor, state.turn(), state.pushed(), state.cracked());
-	}
-
 	/** How strongly its cracks show (0-1). */
 	private static float cracks(Incursion.State state) {
 		return state.cracked() <= 0.0F ? 0.0F : 0.2F + 0.8F * state.cracked();
 	}
 
-	/** The one to be seen in deep space now: falling, or beaten and going; null for none. */
-	static Incursion.@Nullable State falling() {
-		Incursion.State state = Incursion.seen();
-		return state.on() ? state : over == null || broken ? over : off(over);
+	/** Those to be seen in deep space now, falling or beaten and going; {@link #AT_ONCE} at most. */
+	static List<Seen> falling() {
+		List<Incursion.State> falling = Incursion.seen();
+		if (falling.isEmpty() && over.isEmpty()) {
+			return List.of();
+		}
+		List<Seen> all = new ArrayList<>();
+		falling.forEach(state -> all.add(new Seen(state, -1, false)));
+		// (told it's over before it's told what's falling: never both of the same)
+		over.stream().filter(s -> falling.stream().noneMatch(f -> f.target() == s.state().target())).forEach(all::add);
+		return all.size() > AT_ONCE ? all.subList(0, AT_ONCE) : all;
 	}
 
-	/** In deep space: its ball, lit by the sun as the others are, or what's left of it. */
-	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, float shell, int alpha) {
+	/** How far off each of {@link #falling} is from {@code camera}, as the shells are ordered (less its size, the squares of both), in {@code far} from {@code first} on. */
+	static void far(Vec3 camera, double[] far, int first) {
+		List<Seen> all = falling();
+		for (int i = 0; i < AT_ONCE; i++) {
+			Incursion.State state = i < all.size() ? all.get(i).now() : Incursion.State.QUIET;
+			Vec3 centre = Incursion.centre(state);
+			far[first + i] = centre == null ? Double.MAX_VALUE : centre.distanceToSqr(camera) - state.radius() * state.radius();
+		}
+	}
+
+	/** In deep space: their balls, lit by the sun as the others are, or what's left of them, on {@code shells} from {@code first} on. {@code shore}: only those by the far shore's worlds. */
+	static void deep(LevelRenderContext context, PoseStack poseStack, Vec3 camera, float[] shells, int first, int alpha, boolean shore) {
+		List<Seen> all = falling();
+		for (int i = 0; i < all.size(); i++) {
+			if (!shore || ShoreWorld.is(all.get(i).state().target())) {
+				deep(context, poseStack, all.get(i), camera, shells[first + i], alpha);
+			}
+		}
+	}
+
+	private static void deep(LevelRenderContext context, PoseStack poseStack, Seen seen, Vec3 camera, float shell, int alpha) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {
 			return;
 		}
 		double turn = level.getGameTime() * TURN % (Math.PI * 2.0);
-		Incursion.State state = Incursion.seen();
-		if (state.on()) {
-			whole(context, poseStack, state, camera, shell, alpha, turn);
-		} else if (over != null && !broken) {
-			whole(context, poseStack, off(over), camera, shell, alpha, turn);
-		} else if (over != null) {
-			Incursion.State was = over;
+		if (seen.falls() || !seen.broken()) {
+			whole(context, poseStack, seen.now(), camera, shell, alpha, turn);
+		} else {
+			Incursion.State was = seen.state();
 			Vec3 centre = Incursion.centre(was);
 			if (centre == null) {
 				return;
 			}
 			// both of them, if it landed; and the ring of it
-			float age = overFor + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			float age = seen.overFor() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			Vec3 struck = SpaceFlight.centre(was.target());
 			Vec3 toward = struck == null ? new Vec3(0.0, 1.0, 0.0) : struck.subtract(centre);
 			WorldsBurst.apart(context, poseStack, picture(was.what(), centre, was.radius()), toward, age, camera, shell);
@@ -223,6 +256,21 @@ public final class FallingWorldClient {
 		return context.levelState().cameraRenderState.pos;
 	}
 
+	/** The one in the sky of {@code level}, falling on it or just beaten; null for none. */
+	private static @Nullable Seen above(ClientLevel level, double y) {
+		for (Incursion.State state : Incursion.seen()) {
+			if (under(level, y, state)) {
+				return new Seen(state, -1, false);
+			}
+		}
+		for (Seen seen : over) {
+			if (under(level, y, seen.state())) {
+				return seen;
+			}
+		}
+		return null;
+	}
+
 	/** In the sky of the world it's falling on. */
 	private static void render(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -230,19 +278,16 @@ public final class FallingWorldClient {
 		if (level == null) {
 			return;
 		}
-		Incursion.State state = Incursion.seen(), was = over;
-		boolean pieces = !state.on() && was != null && broken;
-		if (!state.on() && was != null) {
-			state = broken ? was : off(was);
-		}
 		double y = context.levelState().cameraRenderState.pos.y;
-		if (!under(level, y, state)) {
+		Seen seen = above(level, y);
+		if (seen == null) {
 			return;
 		}
+		Incursion.State state = seen.now();
 		boolean high = Stacked.realm(level, y) == ZFighterHighSky.HIGH_SKY;
 		float distance = high ? HIGH_SKY_DISTANCE : Math.max(LEAST_DISTANCE, minecraft.options.getEffectiveRenderDistance() * 16.0F * DISTANCE_SHARE);
 		// (pushed off, it goes straight out from where it hung)
-		Vec3 to = Incursion.sky(!Incursion.seen().on() && was != null ? was : state);
+		Vec3 to = Incursion.sky(seen.state());
 		Vec3 side = to.cross(new Vec3(0.0, 1.0, 0.0)).normalize(), up = side.cross(to).normalize();
 		double half = Math.min(Incursion.halfWidth(state), Math.toRadians(MOST_DEGREES));
 		// by that world's own day: paler while its sun is up
@@ -250,11 +295,11 @@ public final class FallingWorldClient {
 		int alpha = Math.round(255.0F * Mth.lerp(Mth.clamp(sun * 2.0F + 0.5F, 0.0F, 1.0F), 1.0F, DAY_ALPHA));
 		float mid = middle(state);
 		RenderType type = alpha >= 255 ? RenderTypes.entityCutout(PICTURE) : RenderTypes.entityTranslucent(PICTURE);
-		if (pieces) {
+		if (!seen.falls() && seen.broken()) {
 			// (as far off as makes it as wide as it hung, coming apart over your head)
 			double radius = AWAY * Math.sin(half);
 			Vec3 centre = camera(context).add(to.scale(AWAY));
-			float age = overFor + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			float age = seen.overFor() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			WorldsBurst.apart(context, context.poseStack(), picture(state.what(), centre, radius), to.scale(-1.0), age, camera(context), distance);
 			WorldsBurst.ring(context, context.poseStack(), centre, radius, to, age, camera(context), distance);
 			return;

@@ -9,8 +9,9 @@ import com.jaymospowers.power.zfighter.wroth.Wroth;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -49,6 +51,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link Answer}). Operators bring one with {@code /incursion}. The client is told of it
  * now and then ({@link Sync}) and works out the rest itself ({@link #seen}). All the while its pull turns gravity over on
  * the world under it, a little more each day ({@link Upfall}).
+ * Now and then a second one falls while the first still does ({@link Pace#two}), on another of ours: each has its own clock and its
+ * own end ({@link Falls}).
  */
 public final class Incursion {
 	// ---- tuning ----
@@ -107,6 +111,17 @@ public final class Incursion {
 			Codec.DOUBLE.optionalFieldOf("turn", 0.0).forGetter(State::turn),
 			Codec.FLOAT.optionalFieldOf("pushed", 0.0F).forGetter(State::pushed),
 			Codec.FLOAT.optionalFieldOf("cracked", 0.0F).forGetter(State::cracked)).apply(i, State::new));
+		static final StreamCodec<RegistryFriendlyByteBuf, State> STREAM = StreamCodec.of(
+			(buf, s) -> {
+				// (none of ours is under NONE, so from there up it's never negative)
+				buf.writeVarInt(s.target - NONE);
+				buf.writeVarInt(s.kind);
+				buf.writeDouble(s.gap);
+				buf.writeDouble(s.turn);
+				buf.writeFloat(s.pushed);
+				buf.writeFloat(s.cracked);
+			},
+			buf -> new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()));
 
 		public boolean on() {
 			return this.target != NONE;
@@ -141,22 +156,24 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: the falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
-	public record Sync(State state, int lost, int out) implements CustomPacketPayload {
+	/** Server → client: every falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
+	public record Sync(List<State> states, int lost, int out) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				// (none of ours is under NONE, so from there up it's never negative)
-				buf.writeVarInt(p.state.target - NONE);
-				buf.writeVarInt(p.state.kind);
-				buf.writeDouble(p.state.gap);
-				buf.writeDouble(p.state.turn);
-				buf.writeFloat(p.state.pushed);
-				buf.writeFloat(p.state.cracked);
+				buf.writeVarInt(p.states.size());
+				p.states.forEach(s -> State.STREAM.encode(buf, s));
 				buf.writeInt(p.lost);
 				buf.writeVarInt(p.out);
 			},
-			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()), buf.readInt(), buf.readVarInt()));
+			buf -> {
+				int many = buf.readVarInt();
+				List<State> states = new ArrayList<>();
+				for (int i = 0; i < many; i++) {
+					states.add(State.STREAM.decode(buf));
+				}
+				return new Sync(List.copyOf(states), buf.readInt(), buf.readVarInt());
+			});
 
 		@Override
 		public Type<Sync> type() {
@@ -164,14 +181,11 @@ public final class Incursion {
 		}
 	}
 
-	/** Kept with the world (on the Overworld). */
-	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("incursion"), b -> b.persistent(State.CODEC));
-
 	/** The client's: what the server last said, moved on by itself between times. */
-	private static volatile State seen = State.QUIET;
+	private static volatile List<State> seen = List.of();
 	/** The server's, for {@link #now}. */
-	private static volatile State live = State.QUIET;
-	/** Whether it has been fought since the clients were last told. */
+	private static volatile List<State> live = List.of();
+	/** Whether any has been fought since the clients were last told. */
 	private static boolean fought;
 
 	private Incursion() {
@@ -189,10 +203,12 @@ public final class Incursion {
 		Answer.init();
 		Lifts.init();
 		Wroth.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server), Pace.out(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(all(server), LostWorlds.all(server), Pace.out(server))));
+		ServerLifecycleEvents.SERVER_STARTED.register(Falls::old);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			seen = State.QUIET;
-			live = State.QUIET;
+			seen = List.of();
+			live = List.of();
+			fought = false;
 			Upfall.forget();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> IncursionCommand.register(dispatcher));
@@ -205,44 +221,117 @@ public final class Incursion {
 		return server.overworld().getAttachedOrElse(Comings.DUE, Integer.MAX_VALUE);
 	}
 
-	/** The falling world as the server has it. */
-	public static State state(MinecraftServer server) {
-		return server.overworld().getAttachedOrElse(STATE, State.QUIET);
+	/** Every falling world as the server has it. */
+	public static List<State> all(MinecraftServer server) {
+		return Falls.all(server).stream().map(Falls.Fall::state).toList();
 	}
 
+	/** The one that will be here soonest; {@link State#QUIET} with none falling. */
+	public static State state(MinecraftServer server) {
+		State found = State.QUIET;
+		for (Falls.Fall fall : Falls.all(server)) {
+			if (!found.on() || fall.state().gap < found.gap) {
+				found = fall.state();
+			}
+		}
+		return found;
+	}
+
+	/** The one falling on {@code world}, or {@link State#QUIET}. */
+	public static State state(MinecraftServer server, int world) {
+		Falls.Fall fall = Falls.on(server, world);
+		return fall == null ? State.QUIET : fall.state();
+	}
+
+	/** The one falling on {@code level}, or {@link State#QUIET}. */
+	public static State on(ServerLevel level) {
+		// (asked for every body on it every tick: nothing is made)
+		for (Falls.Fall fall : Falls.all(level.getServer())) {
+			if (level(level.getServer(), fall.state().target) == level) {
+				return fall.state();
+			}
+		}
+		return State.QUIET;
+	}
+
+	/** The one that whoever is at {@code at} in {@code level} has to do with: they're on it, or under it, or out in the dark with it the nearest; else {@link State#QUIET}. */
+	public static State about(ServerLevel level, Vec3 at) {
+		if (Landing.on(level)) {
+			return Landing.at(level, at);
+		}
+		if (level.dimension() != SpaceFlight.DEEP_SPACE) {
+			return on(level);
+		}
+		State found = State.QUIET;
+		double best = Double.MAX_VALUE;
+		for (State state : all(level.getServer())) {
+			Vec3 centre = centre(state);
+			double off = centre == null ? Double.MAX_VALUE : at.distanceTo(centre) - state.radius();
+			if (off < best) {
+				best = off;
+				found = state;
+			}
+		}
+		return found;
+	}
+
+	/** {@code state} is how the one falling on its world stands now. */
 	static void set(MinecraftServer server, State state) {
-		server.overworld().setAttached(STATE, state);
-		tell(server, state);
+		Falls.change(server, state.target, f -> f.with(state));
+		tell(server);
 	}
 
 	/** It's been fought: kept, and told to the clients soon ({@link #FOUGHT_EVERY}). */
 	static void fought(MinecraftServer server, State state) {
-		server.overworld().setAttached(STATE, state);
+		Falls.change(server, state.target, f -> f.with(state));
 		fought = true;
 	}
 
-	/** The falling world as whichever side is asking last had it: the server's once a second, or the client's ({@code pod.SpacePlaces}, which both read). */
-	public static State now() {
-		return seen.on() ? seen : live;
+	/** Every falling world as whichever side is asking last had them: the server's once a second, or the client's ({@code pod.SpacePlaces}, which both read). */
+	public static List<State> now() {
+		return seen.isEmpty() ? live : seen;
 	}
 
-	/** The client's falling world. */
-	public static State seen() {
+	/** The one falling on {@code world}, as {@link #now()} has it. */
+	public static State now(int world) {
+		return of(now(), world);
+	}
+
+	/** The client's falling worlds. */
+	public static List<State> seen() {
 		return seen;
 	}
 
-	/** (Client) What the server says of it, of the worlds gone, and of the stars. */
-	public static void seen(State state, int lost, int out) {
-		seen = state;
+	/** The client's, falling on {@code level}; or {@link State#QUIET}. */
+	public static State seen(Level level) {
+		for (State state : seen) {
+			if (FallingSky.on(level, state.target)) {
+				return state;
+			}
+		}
+		return State.QUIET;
+	}
+
+	private static State of(List<State> states, int world) {
+		for (State state : states) {
+			if (state.target == world) {
+				return state;
+			}
+		}
+		return State.QUIET;
+	}
+
+	/** (Client) What the server says of them, of the worlds gone, and of the stars. */
+	public static void seen(List<State> states, int lost, int out) {
+		seen = states;
 		Pace.seen(out);
 		LostWorlds.seenAll(lost);
 	}
 
 	/** (Client, every tick the game runs) On a little further, as the server has it. */
 	public static void drift() {
-		State s = seen;
-		if (s.on()) {
-			seen = s.at(Math.max(0.0, s.gap - PACE));
+		if (!seen.isEmpty()) {
+			seen = seen.stream().map(s -> s.at(Math.max(0.0, s.gap - PACE))).toList();
 		}
 	}
 
@@ -321,46 +410,55 @@ public final class Incursion {
 
 	// ---------------------------------------------------------------- its clock
 
-	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one is on already or there's no such world. */
+	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one falls there already or there's no such world, when there are {@link Falls#MOST}, or for a second Wroth: there's only the one. */
 	public static boolean begin(MinecraftServer server, int target, Kind kind) {
-		if (state(server).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)) {
+		List<State> all = all(server);
+		if (all.size() >= Falls.MOST || state(server, target).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)
+			|| kind == Kind.WROTH && all.stream().anyMatch(s -> s.what() == Kind.WROTH)) {
 			return false;
 		}
 		double turn = (server.overworld().getRandom().nextDouble() * 2.0 - 1.0) * MOST_TURN;
-		set(server, new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F));
-		Landing.fresh(server);
+		Falls.add(server, new Falls.Fall(new State(target, kind.ordinal(), FAR, turn, 0.0F, 0.0F), Landing.fresh(server), Map.of(), Map.of(), 0));
+		tell(server);
 		toll(server, target, 0.5F);
 		word(server, target, "seen");
 		return true;
 	}
 
-	/** The Wroth is brought down on {@code target} by somebody who's beaten it ({@code wroth.WrothWorlds}): the days of warning are gone already. */
+	/** The Wroth is brought down on {@code target} by somebody who's beaten it ({@code wroth.WrothWorlds}): the days of warning are gone already. Never while another falls. */
 	public static boolean bring(MinecraftServer server, int target) {
-		if (!begin(server, target, Kind.WROTH)) {
+		if (falling(server) || !begin(server, target, Kind.WROTH)) {
 			return false;
 		}
-		unwarned(server);
+		unwarned(server, target);
 		return true;
 	}
 
-	/** The one that has just come is all but closing in: nobody saw it in time ({@link Pace#sudden}). */
-	static void unwarned(MinecraftServer server) {
-		set(server, state(server).at(CLOSING + PACE * EVERY));
+	/** The one that has just come over {@code target} is all but closing in: nobody saw it in time ({@link Pace#sudden}). */
+	static void unwarned(MinecraftServer server, int target) {
+		set(server, state(server, target).at(CLOSING + PACE * EVERY));
 	}
 
 	/** Whether a world is falling on one of ours (Jaymo's Kingdoms asks, by name). */
 	public static boolean falling(MinecraftServer server) {
-		return state(server).on();
+		return !Falls.all(server).isEmpty();
 	}
 
-	/** It's gone. */
-	static void end(MinecraftServer server) {
-		int target = state(server).target();
-		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false);
-		server.overworld().removeAttached(Blows.DEEDS);
-		server.overworld().removeAttached(Aftermath.BREAKERS);
-		set(server, State.QUIET);
+	/** The one falling on {@code target} is gone. */
+	static void end(MinecraftServer server, int target) {
+		State state = state(server, target);
+		if (!state.on()) {
+			return;
+		}
+		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, target, false, state.what() == Kind.WROTH);
+		Falls.remove(server, target);
+		tell(server);
 		StarGun.rest(server, target);
+	}
+
+	/** Every one of them is gone. */
+	static void end(MinecraftServer server) {
+		all(server).forEach(s -> end(server, s.target));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -369,23 +467,31 @@ public final class Incursion {
 		Landing.tick(server);
 		Raids.tick(server);
 		Answer.tick(server);
-		Lifts.tick(server, state(server));
+		all(server).forEach(s -> Lifts.tick(server, s));
 		Comings.tick(server);
 		if (fought && server.getTickCount() % FOUGHT_EVERY == 0) {
 			fought = false;
-			tell(server, state(server));
+			tell(server);
 		}
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
-		State s = state(server);
-		live = s;
-		if (!s.on() || server.getPlayerList().getPlayers().isEmpty()) {
-			return;
+		live = all(server);
+		if (!server.getPlayerList().getPlayers().isEmpty()) {
+			for (State s : live) {
+				// (the end of one never touches the other, but an operator's may have taken it)
+				if (state(server, s.target).on()) {
+					nearer(server, state(server, s.target));
+				}
+			}
 		}
+	}
+
+	/** One of them, on by another second. */
+	private static void nearer(MinecraftServer server, State s) {
 		boolean was = s.closing();
 		// (the Farwatch may slow it, hold it, or wind it back)
-		State now = s.at(Math.clamp(s.gap - PACE * EVERY * FarwatchMeetings.pace(server, s.near(), EVERY) + FarwatchMeetings.woundBack(server, s.near()) * FAR, 0.0, FAR));
+		State now = s.at(Math.clamp(s.gap - PACE * EVERY * FarwatchMeetings.pace(server, s.target, s.near(), EVERY) + FarwatchMeetings.woundBack(server, s.target, s.near()) * FAR, 0.0, FAR));
 		if (now.gap <= 0.0) {
 			if (Answer.holds(server, now)) {
 				// the empowered stopped it by themselves, at the last
@@ -395,22 +501,22 @@ public final class Incursion {
 			}
 			return;
 		}
-		server.overworld().setAttached(STATE, now);
+		Falls.change(server, now.target, f -> f.with(now));
 		if (s.near() < Upfall.Stage.FOLK.from && now.near() >= Upfall.Stage.FOLK.from) {
-			FarwatchMeetings.lastDay(server);
+			FarwatchMeetings.lastDay(server, now.target);
 		}
 		if (!was && now.closing()) {
 			toll(server, now.target, 1.0F);
 			word(server, now.target, "closing");
-			FarwatchMeetings.closing(server);
-			tell(server, now);
+			FarwatchMeetings.closing(server, now.target);
+			tell(server);
 		} else if (server.getTickCount() % SYNC_EVERY == 0) {
-			tell(server, now);
+			tell(server);
 		}
 	}
 
-	private static void tell(MinecraftServer server, State state) {
-		Sync sync = new Sync(state, LostWorlds.all(server), Pace.out(server));
+	static void tell(MinecraftServer server) {
+		Sync sync = new Sync(all(server), LostWorlds.all(server), Pace.out(server));
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}

@@ -87,7 +87,7 @@ public final class ZFighterRaids {
 		if (now % 600 != 0 || !ZFighterKingdoms.present()) {
 			return;
 		}
-		if (com.jaymospowers.power.zfighter.incursion.Incursion.state(server).on() && !ZFighterInvasions.about(server)) {
+		if (com.jaymospowers.power.zfighter.incursion.Incursion.falling(server) && !ZFighterInvasions.about(server)) {
 			// (no tyrant sets out while another world is falling)
 			return;
 		}

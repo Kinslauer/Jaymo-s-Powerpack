@@ -122,11 +122,11 @@ public final class WorldPower {
 	private static int breaks(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = player.level();
-		Incursion.State state = Incursion.state(server);
-		if (state.closing() && (level.dimension() == SpaceFlight.DEEP_SPACE || level == Incursion.level(server, state.target()))) {
+		Incursion.State state = Incursion.about(level, player.position());
+		if (state.closing() && !Landing.on(level)) {
 			level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 4.0F, 0.4F);
 			Shakes.around(level, player.position(), 96.0, 3.0F);
-			Blows.crack(server, player, Blows.BREAK * Blows.among(server) * CRACKS);
+			Blows.crack(server, state.target(), player, Blows.BREAK * Blows.among(server) * CRACKS);
 			return WORLD_WAIT;
 		}
 		Vec3 at = aimed(player);

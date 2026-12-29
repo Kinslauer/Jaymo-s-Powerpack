@@ -1,15 +1,7 @@
 package com.jaymospowers.power.zfighter.incursion;
 
-import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
-import com.mojang.serialization.Codec;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>From the ground</b> of the world it's falling on, once it's closing in, a wave or a Spirit Bomb thrown at it in the sky
  * reaches it, for less.</li>
  * </ul>
- * The more of you there are the more it takes. What each player did is kept ({@link #DEEDS}), for the sharing out after
+ * The more of you there are the more it takes. What each player did is kept ({@link Falls.Fall#deeds}), for the sharing out after
  * ({@link Endings}).
  */
 public final class Blows {
@@ -49,10 +41,6 @@ public final class Blows {
 	/** Pushed all the way out, it was thrown back this much of its whole way along with it. */
 	private static final double THROWN = 0.35;
 
-	/** What each player has done to it: shares of the whole (kept with the world, on the Overworld). */
-	public static final AttachmentType<Map<UUID, Float>> DEEDS = AttachmentRegistry.create(JaymosPowers.id("incursion_deeds"),
-		b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.FLOAT)));
-
 	/** While a beam's own burst goes off on it: that pushes, and doesn't break. */
 	private static boolean gently;
 
@@ -61,14 +49,19 @@ public final class Blows {
 
 	// ---------------------------------------------------------------- where it's met
 
-	/** Where something going from {@code from} to {@code to} in {@code level}, {@code reach} ahead of its middle, meets the falling world's face; or null. */
+	/** Where something going from {@code from} to {@code to} in {@code level}, {@code reach} ahead of its middle, meets a falling world's face, the nearest if there are two in the way; or null. */
 	public static @Nullable Vec3 meets(ServerLevel level, Vec3 from, Vec3 to, double reach) {
 		if (level.dimension() != SpaceFlight.DEEP_SPACE) {
 			return null;
 		}
-		Incursion.State state = Incursion.state(level.getServer());
-		Vec3 centre = Incursion.centre(state);
-		return centre == null ? null : meets(centre, state.radius() + reach, from, to);
+		Vec3 found = null;
+		for (Falls.Fall fall : Falls.all(level.getServer())) {
+			Vec3 centre = Incursion.centre(fall.state()), at = centre == null ? null : meets(centre, fall.state().radius() + reach, from, to);
+			if (at != null && (found == null || at.distanceToSqr(from) < found.distanceToSqr(from))) {
+				found = at;
+			}
+		}
+		return found;
 	}
 
 	/** Where the way from {@code from} to {@code to} first comes within {@code radius} of {@code centre}, or null. */
@@ -88,8 +81,8 @@ public final class Blows {
 
 	/** Whether something going {@code way} from {@code at} is on its way to the falling world in the sky of the world it's falling on. */
 	public static boolean aimedAt(ServerLevel level, Vec3 at, Vec3 way) {
-		Incursion.State state = Incursion.state(level.getServer());
-		if (!state.closing() || Incursion.level(level.getServer(), state.target()) != level || way.lengthSqr() < 1.0E-9) {
+		Incursion.State state = Incursion.on(level);
+		if (!state.closing() || way.lengthSqr() < 1.0E-9) {
 			return false;
 		}
 		return way.normalize().dot(Incursion.sky(state)) >= Math.cos(Incursion.halfWidth(state));
@@ -103,24 +96,31 @@ public final class Blows {
 		if (gently || level.dimension() != SpaceFlight.DEEP_SPACE) {
 			return;
 		}
-		Incursion.State state = Incursion.state(level.getServer());
-		if (on(state, explosion.center())) {
+		int world = at(level, explosion.center());
+		if (world != Incursion.NONE) {
 			float size = Math.min(MOST_BLAST, explosion.radius());
 			Entity by = explosion.getIndirectSourceEntity();
-			crack(level.getServer(), by instanceof ServerPlayer player ? player : null, size * size);
+			crack(level.getServer(), world, by instanceof ServerPlayer player ? player : null, size * size);
 		}
 	}
 
 	/** (From a Meteor's landing, over what its blast does) on its face, a blow by the square of its {@code charge} (0-1). */
 	public static void meteor(ServerLevel level, @Nullable ServerPlayer by, Vec3 at, float charge) {
-		if (level.dimension() == SpaceFlight.DEEP_SPACE && on(Incursion.state(level.getServer()), at)) {
-			crack(level.getServer(), by, METEOR * charge * charge);
+		int world = level.dimension() == SpaceFlight.DEEP_SPACE ? at(level, at) : Incursion.NONE;
+		if (world != Incursion.NONE) {
+			crack(level.getServer(), world, by, METEOR * charge * charge);
 		}
 	}
 
-	private static boolean on(Incursion.State state, Vec3 at) {
-		Vec3 centre = Incursion.centre(state);
-		return centre != null && at.distanceTo(centre) <= state.radius() + NEAR;
+	/** Whose face {@code at} out in deep space is on (the world that one is falling on), or {@link Incursion#NONE}. */
+	private static int at(ServerLevel space, Vec3 at) {
+		for (Falls.Fall fall : Falls.all(space.getServer())) {
+			Vec3 centre = Incursion.centre(fall.state());
+			if (centre != null && at.distanceTo(centre) <= fall.state().radius() + NEAR) {
+				return fall.state().target();
+			}
+		}
+		return Incursion.NONE;
 	}
 
 	/** Runs {@code burst} without its blasts cracking the falling world. */
@@ -134,19 +134,24 @@ public final class Blows {
 		}
 	}
 
-	/** A blast thrown at it from the ground gets there, worth {@code weight} before the distance takes its share. */
-	public static void fromGround(ServerPlayer by, float weight) {
-		crack(by.level().getServer(), by, weight * FROM_GROUND);
+	/** A blast thrown from the ground at the one falling on {@code level} gets there, worth {@code weight} before the distance takes its share. */
+	public static void fromGround(ServerLevel level, ServerPlayer by, float weight) {
+		crack(level.getServer(), Incursion.on(level).target(), by, weight * FROM_GROUND);
 	}
 
-	/** A tick of {@code by}'s beam on its face, {@code power} behind it (1 a plain fighter's). */
-	public static void push(ServerPlayer by, float power) {
-		push(by.level().getServer(), by, Math.min(MOST_PUSH, power));
+	/** A tick of {@code by}'s beam in deep space, on whose face {@code at} is, {@code power} behind it (1 a plain fighter's). */
+	public static void push(ServerLevel space, Vec3 at, ServerPlayer by, float power) {
+		push(space.getServer(), at(space, at), by, Math.min(MOST_PUSH, power));
 	}
 
-	/** The same from the ground. */
-	public static void pushFromGround(ServerPlayer by, float power) {
-		push(by.level().getServer(), by, Math.min(MOST_PUSH, power) * FROM_GROUND);
+	/** The same from the ground, at the one falling on {@code level}. */
+	public static void pushFromGround(ServerLevel level, ServerPlayer by, float power) {
+		push(level.getServer(), Incursion.on(level).target(), by, Math.min(MOST_PUSH, power) * FROM_GROUND);
+	}
+
+	/** {@code by} at one of Halfday's lights ({@code town.ShoreThrowers}), throwing at the one falling on {@code level}: the light loses nothing on the way. */
+	public static void pushThrown(ServerLevel level, ServerPlayer by, float power) {
+		push(level.getServer(), Incursion.on(level).target(), by, Math.min(MOST_PUSH, power));
 	}
 
 	/** How much more it takes with this many on the server. */
@@ -154,15 +159,16 @@ public final class Blows {
 		return 1.0F + EACH_MORE * Math.max(0, server.getPlayerList().getPlayerCount() - 1);
 	}
 
-	static void push(MinecraftServer server, @Nullable ServerPlayer by, float weight) {
-		Incursion.State state = Incursion.state(server);
+	/** {@code weight} of pushing at the one falling on {@code world}. */
+	static void push(MinecraftServer server, int world, @Nullable ServerPlayer by, float weight) {
+		Incursion.State state = Incursion.state(server, world);
 		if (!state.on() || weight <= 0.0F) {
 			return;
 		}
 		float share = weight / (PUSH * among(server));
-		remember(server, by, share);
+		remember(server, world, by, share);
 		if (by != null) {
-			FarwatchJoining.struck(by, share, true);
+			FarwatchJoining.struck(by, world, share, true);
 		}
 		Incursion.State now = state.at(Math.min(Incursion.FAR, state.gap() + share * THROWN * Incursion.FAR)).fought(Math.min(1.0F, state.pushed() + share), state.cracked());
 		if (now.pushed() >= 1.0F) {
@@ -172,21 +178,22 @@ public final class Blows {
 		}
 	}
 
-	/** One of the Farwatch hits it (farwatch.FarwatchMeetings): a push. */
-	public static void lend(MinecraftServer server, float weight) {
-		push(server, null, weight);
+	/** Somebody who's nobody's player hits the one falling on {@code world} (farwatch.FarwatchMeetings): a push. */
+	public static void lend(MinecraftServer server, int world, float weight) {
+		push(server, world, null, weight);
 	}
 
-	static void crack(MinecraftServer server, @Nullable ServerPlayer by, float weight) {
-		Incursion.State state = Incursion.state(server);
+	/** {@code weight} of breaking at the one falling on {@code world}. */
+	static void crack(MinecraftServer server, int world, @Nullable ServerPlayer by, float weight) {
+		Incursion.State state = Incursion.state(server, world);
 		if (!state.on() || weight <= 0.0F) {
 			return;
 		}
 		float share = weight / (BREAK * among(server));
-		remember(server, by, share);
+		remember(server, world, by, share);
 		if (by != null) {
-			Aftermath.breaks(server, by.getUUID(), share);
-			FarwatchJoining.struck(by, share, false);
+			Aftermath.breaks(server, world, by.getUUID(), share);
+			FarwatchJoining.struck(by, world, share, false);
 		}
 		Incursion.State now = state.fought(state.pushed(), Math.min(1.0F, state.cracked() + share));
 		if (now.cracked() >= 1.0F) {
@@ -196,12 +203,10 @@ public final class Blows {
 		}
 	}
 
-	static void remember(MinecraftServer server, @Nullable ServerPlayer by, float share) {
-		if (by == null) {
-			return;
+	/** {@code by} has done {@code share} of the whole toward stopping the one falling on {@code world}. */
+	static void remember(MinecraftServer server, int world, @Nullable ServerPlayer by, float share) {
+		if (by != null) {
+			Falls.change(server, world, f -> f.deed(by.getUUID(), share));
 		}
-		Map<UUID, Float> deeds = new HashMap<>(server.overworld().getAttachedOrElse(DEEDS, Map.of()));
-		deeds.merge(by.getUUID(), share, Float::sum);
-		server.overworld().setAttached(DEEDS, deeds);
 	}
 }

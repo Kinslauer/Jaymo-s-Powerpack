@@ -315,7 +315,7 @@ public final class PodSpace {
 		double best = Double.MAX_VALUE;
 		for (SpaceBody world : this.worlds) {
 			double off = world.pos().distanceTo(shipPos()) - world.r;
-			if (world.ore != SUN_ORE && world.ore != SpacePlaces.FALLING && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
+			if (world.ore != SUN_ORE && !SpacePlaces.falls(world.ore) && world.ore != ZFighterSpace.MAW && off < best && this.gate.apply(world.ore) == null) {
 				found = world.ore;
 				best = off;
 			}
@@ -589,25 +589,30 @@ public final class PodSpace {
 		return m == null || m.pos().distanceTo(new Vec3(x, y, z)) >= m.r * MAW_SKIM;
 	}
 
-	/** The worlds and the posts where they are now: they go round the sun while the pod flies. */
 	/** A world falling on one of ours is a world in the way, and can be landed on, for as long as it's there. */
 	private void falling() {
-		com.jaymospowers.power.zfighter.incursion.Incursion.State state = com.jaymospowers.power.zfighter.incursion.Incursion.now();
-		boolean there = this.worlds.stream().anyMatch(w -> w.ore == SpacePlaces.FALLING);
-		Vec3 at = state.on() ? SpacePlaces.centre(SpacePlaces.FALLING) : null;
-		if (at != null && !there) {
-			SpaceBody world = own(PodFlight.PLANET, at.x, at.y, at.z, state.radius());
-			world.ore = SpacePlaces.FALLING;
-			this.worlds.add(world);
-		} else if (at == null && there) {
-			this.worlds.removeIf(w -> w.ore == SpacePlaces.FALLING);
-			this.own.removeIf(w -> w.kind == PodFlight.PLANET && w.ore == SpacePlaces.FALLING);
-			if (this.to == SpacePlaces.FALLING) {
-				course(ZFighterSpace.HOME_INDEX);
+		for (com.jaymospowers.power.zfighter.incursion.Incursion.State state : com.jaymospowers.power.zfighter.incursion.Incursion.now()) {
+			int index = SpacePlaces.falling(state.target());
+			Vec3 at = SpacePlaces.centre(index);
+			if (at != null && this.worlds.stream().noneMatch(w -> w.ore == index)) {
+				SpaceBody world = own(PodFlight.PLANET, at.x, at.y, at.z, state.radius());
+				world.ore = index;
+				this.worlds.add(world);
 			}
+		}
+		this.worlds.removeIf(PodSpace::over);
+		this.own.removeIf(w -> w.kind == PodFlight.PLANET && over(w));
+		if (SpacePlaces.falls(this.to) && SpacePlaces.centre(this.to) == null) {
+			course(ZFighterSpace.HOME_INDEX);
 		}
 	}
 
+	/** Whether {@code world} is one that was falling, and is gone. */
+	private static boolean over(SpaceBody world) {
+		return SpacePlaces.falls(world.ore) && SpacePlaces.centre(world.ore) == null;
+	}
+
+	/** The worlds and the posts where they are now: they go round the sun while the pod flies. */
 	private void worldsMove() {
 		if (this.tick % 20 == 0) {
 			falling();

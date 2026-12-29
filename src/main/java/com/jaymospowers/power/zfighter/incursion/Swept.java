@@ -137,7 +137,7 @@ final class Swept {
 
 	/** Who near {@code player} it takes hold of, this time. */
 	private static void look(MinecraftServer server, ServerLevel level, ServerPlayer player, Pull pull, int now) {
-		float risk = Footing.surging() ? RISK_SURGE : Mth.lerp(pull.into(Stage.FOLK), RISK, RISK_LATE);
+		float risk = Footing.surging(pull) ? RISK_SURGE : Mth.lerp(pull.into(Stage.FOLK), RISK, RISK_LATE);
 		RandomSource random = level.getRandom();
 		for (Mob who : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR, 24.0, NEAR), Swept::person)) {
 			if (TAKEN.size() >= MOST * server.getPlayerList().getPlayers().size()) {
@@ -238,7 +238,7 @@ final class Swept {
 				if (gentle) {
 					one.how = How.SETTLES;
 				}
-				steer(who, gentle ? -SETTLES : Footing.surging() ? RISE * 1.8 : RISE);
+				steer(who, gentle ? -SETTLES : Footing.surging(pull) ? RISE * 1.8 : RISE);
 				return true;
 			}
 			case SETTLES -> {

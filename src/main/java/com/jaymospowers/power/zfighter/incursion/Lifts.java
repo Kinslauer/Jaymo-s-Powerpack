@@ -83,9 +83,9 @@ final class Lifts {
 			&& under.getEntitiesOfClass(PodEntity.class, new AABB(gun.at()).inflate(MOST * 2.0), p -> p.entityTags().contains(LIFT)).isEmpty()) {
 			call(under, gun.at(), LEAST, MOST);
 		}
-		ServerLevel there = Landing.level(server);
+		ServerLevel there = Landing.level(server, state);
 		if (there != null) {
-			for (ServerPlayer player : List.copyOf(there.players())) {
+			for (ServerPlayer player : Landing.there(there, state)) {
 				if (player.hasAttached(WAY) && player.onGround()
 					&& there.getEntitiesOfClass(PodEntity.class, player.getBoundingBox().inflate(THERE), p -> p.entityTags().contains(LIFT)).isEmpty()) {
 					call(there, player.blockPosition(), BESIDE, BESIDE * 2.0);
@@ -115,7 +115,7 @@ final class Lifts {
 	private static void go(ServerPlayer rider) {
 		Way way = new Way(rider.level().dimension(), rider.blockPosition());
 		rider.level().playSound(null, rider.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.5F);
-		if (Landing.drop(rider)) {
+		if (Landing.drop(rider, Incursion.on(rider.level()))) {
 			rider.setAttached(WAY, way);
 			dark(rider);
 		} else {
@@ -128,7 +128,7 @@ final class Lifts {
 		ServerLevel level = player.level();
 		int x = player.getBlockX(), z = player.getBlockZ();
 		Way way = new Way(level.dimension(), new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z));
-		if (Landing.drop(player)) {
+		if (Landing.drop(player, Incursion.on(level))) {
 			player.setAttached(WAY, way);
 			player.resetFallDistance();
 			dark(player);

@@ -5,6 +5,7 @@ import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterPodTrip;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -380,7 +381,7 @@ public final class Wayfarers {
 			return;
 		}
 		Vec3 toward = SpaceFlight.centre(home ? ZFighterSpace.MOON : ZFighterSpace.HOME_INDEX);
-		Vec3 at = falling ? Landing.out(server) : SpaceFlight.podStart(home ? SpaceFlight.HOME : world, toward, ship.getX(), ship.getZ());
+		Vec3 at = falling ? Landing.out(level, ship.position()) : SpaceFlight.podStart(home ? SpaceFlight.HOME : world, toward, ship.getX(), ship.getZ());
 		if (now % READY_EVERY == 0) {
 			ready(space, at);
 		}
@@ -391,7 +392,7 @@ public final class Wayfarers {
 		if (people.isEmpty()) {
 			return;
 		}
-		int from = falling ? SpacePlaces.FALLING : home ? SpaceFlight.HOME : world;
+		int from = falling ? SpacePlaces.falling(Landing.at(level, ship.position()).target()) : home ? SpaceFlight.HOME : world;
 		for (ServerPlayer player : people) {
 			SpaceFlight.seamless(player, home ? SpaceFlight.HOME : falling ? SpaceFlight.NONE : world, SpaceFlight.SPACE);
 		}
@@ -400,7 +401,7 @@ public final class Wayfarers {
 		Vec3 centre = SpacePlaces.centre(from), out = centre == null ? new Vec3(0.0, 1.0, 0.0) : at.subtract(centre).normalize();
 		at = at.add(out.scale(Math.max(size.x, size.z)));
 		Vec3 way = toward.subtract(at).normalize();
-		Voyage voyage = new Voyage(from == SpacePlaces.FALLING ? SpaceFlight.HOME : from);
+		Voyage voyage = new Voyage(falling ? SpaceFlight.HOME : from);
 		ServerPlayer pilot = pilot(ship);
 		voyage.captain = pilot == null ? people.get(0).getUUID() : pilot.getUUID();
 		Entity there = cross(ship, space, at.subtract(0.0, size.y * 0.5, 0.0), yaw(way), Vec3.ZERO);
@@ -550,7 +551,7 @@ public final class Wayfarers {
 
 	/** Why world {@code index} won't have her, or null when it will: as for a pod with the best fuel, and none with a roof over it. */
 	private static @Nullable Component refused(ServerPlayer player, int index) {
-		if (index != ZFighterSpace.HOME_INDEX && index != SpacePlaces.FALLING) {
+		if (index != ZFighterSpace.HOME_INDEX && !SpacePlaces.falls(index)) {
 			ServerLevel level = player.level().getServer().getLevel(ZFighterSpace.DESTS[index].level());
 			if (level != null && level.dimensionType().hasCeiling()) {
 				return Component.translatable("message.jaymospowers.wayfarer.no_sky");
@@ -586,12 +587,13 @@ public final class Wayfarers {
 
 	/** Where she comes into world {@code index}'s sky from {@code at}, heading {@code nose}. */
 	private static @Nullable Sky sky(MinecraftServer server, Voyage voyage, int index, Vec3 at, Vec3 nose, Vec3 size, ServerPlayer captain) {
-		if (index == SpacePlaces.FALLING) {
-			ServerLevel level = Landing.level(server);
+		if (SpacePlaces.falls(index)) {
+			Incursion.State state = Incursion.state(server, SpacePlaces.under(index));
+			ServerLevel level = state.on() ? Landing.level(server, state) : null;
 			if (level == null) {
 				return null;
 			}
-			Vec3 in = Landing.arrival(server, nose);
+			Vec3 in = Landing.arrival(server, state, nose);
 			return new Sky(level, new Vec3(in.x, Math.min(in.y, SpaceFlight.exitY(level) - UNDER_TOP - size.y), in.z));
 		}
 		if (index == ZFighterSpace.HOME_INDEX) {
@@ -625,7 +627,7 @@ public final class Wayfarers {
 		for (ServerPlayer player : people) {
 			ServerPlayNetworking.send(player, PodSpace.end());
 			PodFlight.forget(player);
-			SpaceFlight.seamless(player, SpaceFlight.SPACE, index == SpacePlaces.FALLING ? SpaceFlight.NONE : index == ZFighterSpace.HOME_INDEX ? SpaceFlight.HOME : index);
+			SpaceFlight.seamless(player, SpaceFlight.SPACE, SpacePlaces.falls(index) ? SpaceFlight.NONE : index == ZFighterSpace.HOME_INDEX ? SpaceFlight.HOME : index);
 		}
 		Vec3 flat = new Vec3(nose.x, 0.0, nose.z);
 		Vec3 way = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize().scale(KEEPS);
@@ -637,7 +639,7 @@ public final class Wayfarers {
 		if (lost) {
 			ask("falls", SHIP, null, there);
 		}
-		if (index != SpacePlaces.FALLING) {
+		if (!SpacePlaces.falls(index)) {
 			for (ServerPlayer player : people) {
 				SpaceFlight.broughtDown(player, index);
 			}

@@ -7,7 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 
-/** The world an incursion brings: where its clock puts it, that only one falls at a time, and what beats it. */
+/** The world an incursion brings: where its clock puts it, that two at most fall at a time and each has its own end, and what beats it. */
 public final class IncursionTests {
 	private static final int[] WORLDS = {SpaceFlight.HOME, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER,
 		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
@@ -198,7 +198,7 @@ public final class IncursionTests {
 			last = off;
 		}
 		check(helper, Math.abs(Footing.lighter(new Upfall.Pull(0.94F, 0.5F)) - last / 2.0) < 1.0E-6, "half let go of, half your weight should be back");
-		check(helper, !Footing.surging(), "it shouldn't surge with no world falling");
+		check(helper, !Footing.surging(new Upfall.Pull(1.0F, 1.0F)), "it shouldn't surge with no world falling");
 		helper.succeed();
 	}
 
@@ -270,25 +270,23 @@ public final class IncursionTests {
 	}
 
 	@GameTest
-	public void onlyOneFalls(final GameTestHelper helper) {
+	public void isBeatenOrLands(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
 		Incursion.end(server);
 		try {
 			check(helper, Incursion.centre(Incursion.state(server)) == null, "nothing should be falling to begin with");
 			check(helper, Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.LIVING), "one should come over Rustfall");
-			check(helper, !Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING), "a second shouldn't come while the first is on");
-			check(helper, Incursion.state(server).target() == ZFighterSpace.RUSTFALL, "the first should still be the one falling");
 			// blasts break it and beams push it away, each by its own count
 			final float all = Blows.among(server);
-			Blows.crack(server, null, Blows.BREAK * all * 0.5F);
+			Blows.crack(server, ZFighterSpace.RUSTFALL, null, Blows.BREAK * all * 0.5F);
 			check(helper, Math.abs(Incursion.state(server).cracked() - 0.5F) < 0.01F, "half the blasts should break it half way, not %s", Incursion.state(server).cracked());
-			Blows.crack(server, null, Blows.BREAK * all * 0.6F);
+			Blows.crack(server, ZFighterSpace.RUSTFALL, null, Blows.BREAK * all * 0.6F);
 			check(helper, !Incursion.state(server).on(), "all the blasts should break it");
 			check(helper, Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD), "another should come once the first is gone");
 			Incursion.set(server, Incursion.state(server).at(500.0));
-			Blows.push(server, null, Blows.PUSH * all * 0.5F);
+			Blows.push(server, ZFighterSpace.GLACIA, null, Blows.PUSH * all * 0.5F);
 			check(helper, Incursion.state(server).pushed() > 0.49F && Incursion.state(server).gap() > 500.0, "a push should count and throw it back");
-			Blows.push(server, null, Blows.PUSH * all * 0.6F);
+			Blows.push(server, ZFighterSpace.GLACIA, null, Blows.PUSH * all * 0.6F);
 			check(helper, !Incursion.state(server).on(), "all the pushing should send it away");
 			// nobody stops this one
 			check(helper, Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "another should come");
@@ -307,23 +305,17 @@ public final class IncursionTests {
 	@GameTest
 	public void isRememberedAfterItEnds(final GameTestHelper helper) {
 		final MinecraftServer server = helper.getLevel().getServer();
-		final Aftermath.Last was = server.overworld().getAttached(Aftermath.LAST);
 		final java.util.UUID broke = java.util.UUID.randomUUID(), pushed = java.util.UUID.randomUUID();
-		Aftermath.breaks(server, broke, 0.6F);
-		Aftermath.breaks(server, pushed, 0.01F);
-		final java.util.List<java.util.UUID> breakers = Aftermath.breakers(server);
-		Aftermath.write(server, new Incursion.State(SpaceFlight.HOME, Incursion.Kind.LIVING.ordinal(), 100.0, 0.0, 0.0F, 1.0F), Aftermath.BROKEN, breakers);
-		final int[] word = Aftermath.word(server);
-		final boolean one = Aftermath.hand(server, broke), other = Aftermath.hand(server, pushed);
-		server.overworld().removeAttached(Aftermath.BREAKERS);
-		if (was == null) {
-			server.overworld().removeAttached(Aftermath.LAST);
-		} else {
-			server.overworld().setAttached(Aftermath.LAST, was);
-		}
-		check(helper, word.length == 12 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0,
-			"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
-		check(helper, one && !other, "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
+		keeping(server, () -> {
+			Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+			Aftermath.breaks(server, SpaceFlight.HOME, broke, 0.6F);
+			Aftermath.breaks(server, SpaceFlight.HOME, pushed, 0.01F);
+			Endings.broken(server, Incursion.state(server));
+			final int[] word = Aftermath.word(server);
+			check(helper, word.length == 13 && word[4] == Aftermath.BROKEN && word[5] == SpaceFlight.HOME && word[6] == 0 && word[7] == 0 && word[12] == 0,
+				"it should say a living world was broken over the Overworld just now, says %s", java.util.Arrays.toString(word));
+			check(helper, Aftermath.hand(server, broke) && !Aftermath.hand(server, pushed), "whoever broke it had a hand in it, and somebody who barely scratched it didn't");
+		});
 		helper.succeed();
 	}
 
@@ -412,13 +404,16 @@ public final class IncursionTests {
 		final Pace.Count count = home.getAttached(Pace.COUNT);
 		final Integer due = home.getAttached(Comings.DUE), lost = home.getAttached(LostWorlds.LOST);
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
-		final Aftermath.Last last = home.getAttached(Aftermath.LAST);
+		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
+		final Integer second = home.getAttached(Comings.SECOND);
 		Incursion.end(server);
 		try {
 			home.removeAttached(Pace.COUNT);
 			home.removeAttached(LostWorlds.LOST);
 			home.removeAttached(Orchestrator.GONE);
 			home.removeAttached(Orchestrator.SEEN);
+			home.removeAttached(Aftermath.OURS);
+			home.removeAttached(Comings.SECOND);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -428,6 +423,8 @@ public final class IncursionTests {
 			back(home, Orchestrator.GONE, gone);
 			back(home, Orchestrator.SEEN, seen);
 			back(home, Aftermath.LAST, last);
+			back(home, Aftermath.OURS, ours);
+			back(home, Comings.SECOND, second);
 		}
 	}
 
@@ -482,7 +479,7 @@ public final class IncursionTests {
 			}
 			check(helper, sudden > 400 && sudden < 600, "about one in eight should come suddenly, %s of 4000 did", sudden);
 			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
-			Incursion.unwarned(server);
+			Incursion.unwarned(server, ZFighterSpace.GLACIA);
 			final double left = Incursion.state(server).gap() / Incursion.PACE;
 			check(helper, !Incursion.state(server).closing() && left > 48_000 && left < 48_100, "it should have two days left and be about to close in, has %s ticks", left);
 		});
@@ -523,12 +520,12 @@ public final class IncursionTests {
 			keeping(server, () -> {
 				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
 				final float all = Blows.among(server);
-				Blows.push(server, pushes, Blows.PUSH * all * 0.5F);
-				Blows.crack(server, breaks, Blows.BREAK * all * 0.5F);
-				final java.util.Map<java.util.UUID, Float> breaking = Aftermath.breaking(server);
+				Blows.push(server, ZFighterSpace.GLACIA, pushes, Blows.PUSH * all * 0.5F);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaks, Blows.BREAK * all * 0.5F);
+				final java.util.Map<java.util.UUID, Float> breaking = Aftermath.breaking(server, ZFighterSpace.GLACIA);
 				check(helper, breaking.containsKey(breaks.getUUID()) && !breaking.containsKey(pushes.getUUID()), "only the one who cracked it should be among its breakers: %s", breaking);
 				final float before = com.jaymospowers.core.wounds.Karma.of(pushes), other = com.jaymospowers.core.wounds.Karma.of(breaks);
-				Blows.crack(server, breaks, Blows.BREAK * all);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaks, Blows.BREAK * all);
 				check(helper, com.jaymospowers.core.wounds.Karma.of(pushes) == before, "whoever pushed shouldn't lose karma, went %s to %s", before, com.jaymospowers.core.wounds.Karma.of(pushes));
 				check(helper, com.jaymospowers.core.wounds.Karma.of(breaks) < other, "whoever broke it should, went %s to %s", other, com.jaymospowers.core.wounds.Karma.of(breaks));
 			});
@@ -536,6 +533,124 @@ public final class IncursionTests {
 			pushes.discard();
 			breaks.discard();
 		}
+		helper.succeed();
+	}
+
+	/** Two of ours fallen on at once: which may, and that what's done to one is nothing to the other. */
+	@GameTest
+	public void twoFallAndEachHasItsOwnEnd(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final java.util.UUID breaks = java.util.UUID.randomUUID();
+		keeping(server, () -> {
+			check(helper, Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.WROTH), "one should come over Glacia");
+			check(helper, !Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING), "never two on one world");
+			check(helper, !Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.WROTH), "there's only the one Wroth");
+			check(helper, !Incursion.bring(server, ZFighterSpace.RUSTFALL), "nobody should bring it down while anything falls");
+			check(helper, Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.LIVING), "a second should come over Rustfall");
+			check(helper, !Incursion.begin(server, ZFighterSpace.CINDER, Incursion.Kind.LIVING), "but not a third");
+			Incursion.set(server, Incursion.state(server, ZFighterSpace.GLACIA).at(500.0));
+			check(helper, Incursion.state(server).target() == ZFighterSpace.GLACIA && Incursion.state(server, ZFighterSpace.RUSTFALL).gap() == Incursion.FAR, "the soonest should be the one that's asked for, and only it be nearer");
+			check(helper, Aftermath.word(server)[12] == 2, "it should be said there are two");
+			final float all = Blows.among(server);
+			Blows.push(server, ZFighterSpace.RUSTFALL, null, Blows.PUSH * all * 0.5F);
+			Aftermath.breaks(server, ZFighterSpace.GLACIA, breaks, 0.9F);
+			check(helper, Incursion.state(server, ZFighterSpace.GLACIA).pushed() == 0.0F && Aftermath.breakers(server, ZFighterSpace.RUSTFALL).isEmpty(), "what's done to one shouldn't be done to the other");
+			Blows.crack(server, ZFighterSpace.GLACIA, null, Blows.BREAK * all * 1.1F);
+			check(helper, !Incursion.state(server, ZFighterSpace.GLACIA).on() && !LostWorlds.is(server, ZFighterSpace.GLACIA), "Glacia's should be broken");
+			check(helper, Incursion.state(server, ZFighterSpace.RUSTFALL).pushed() > 0.49F, "and Rustfall's still falling, half pushed away");
+			Endings.struck(server, Incursion.state(server, ZFighterSpace.RUSTFALL));
+			check(helper, LostWorlds.is(server, ZFighterSpace.RUSTFALL) && !Incursion.falling(server), "Rustfall should be gone, and nothing left falling");
+		});
+		helper.succeed();
+	}
+
+	/** Each comes down on a stretch of its own, and it's known which one somebody stands on. */
+	@GameTest
+	public void eachHasItsOwnGround(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			Incursion.begin(server, ZFighterSpace.RUSTFALL, Incursion.Kind.LIVING);
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+			final Vec3 one = Landing.arrival(server, Incursion.state(server, ZFighterSpace.RUSTFALL), new Vec3(1.0, 0.0, 0.0)), other = Landing.arrival(server, Incursion.state(server, ZFighterSpace.GLACIA), new Vec3(1.0, 0.0, 0.0));
+			check(helper, Math.abs(one.x - other.x) == Landing.APART * 16.0, "they should be a stretch apart, are at %s and %s", one, other);
+			final net.minecraft.server.level.ServerLevel level = server.getLevel(Landing.WORLD);
+			if (level != null) {
+				check(helper, Landing.at(level, one).target() == ZFighterSpace.RUSTFALL && Landing.at(level, other).target() == ZFighterSpace.GLACIA, "it should be known which is which");
+				Incursion.end(server, ZFighterSpace.RUSTFALL);
+				check(helper, !Landing.at(level, one).on() && Landing.at(level, other).on(), "the ground of the one that's over should be nobody's");
+			}
+		});
+		for (final int world : WORLDS) {
+			final int course = com.jaymospowers.power.zfighter.pod.SpacePlaces.falling(world);
+			check(helper, com.jaymospowers.power.zfighter.pod.SpacePlaces.falls(course) && com.jaymospowers.power.zfighter.pod.SpacePlaces.under(course) == world, "a course to the one over %s should lead back to it", world);
+		}
+		helper.succeed();
+	}
+
+	/** Never with the first three, and then with about one in six; and it comes over another world. */
+	@GameTest
+	public void aSecondComesNowAndThen(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11L);
+		keeping(server, () -> {
+			int twos = 0;
+			for (int come = 1; come <= Pace.ALONE; come++) {
+				Pace.came(server);
+				for (int i = 0; i < 200; i++) {
+					twos += Pace.two(server, random) ? 1 : 0;
+				}
+			}
+			check(helper, twos == 0, "the first three should always come alone");
+			Pace.came(server);
+			for (int i = 0; i < 6000; i++) {
+				twos += Pace.two(server, random) ? 1 : 0;
+			}
+			check(helper, twos > 850 && twos < 1150, "about one in six should have a second with it, %s of 6000 did", twos);
+			Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.LIVING);
+			server.overworld().setAttached(Comings.SECOND, 100_000);
+			Comings.second(server, random);
+			final Integer left = server.overworld().getAttached(Comings.SECOND);
+			check(helper, left != null && left < 100_000 && Incursion.all(server).size() == 1, "it should be on its way, and not here yet: %s", left);
+		});
+		helper.succeed();
+	}
+
+	/** The lands join by how ours ended, whatever ends elsewhere the day after. */
+	@GameTest
+	public void oursIsRememberedWhenAnotherEnds(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			Aftermath.write(server, new Incursion.State(SpaceFlight.HOME, Incursion.Kind.WROTH.ordinal(), 0.0, 0.0, 0.0F, 0.0F), Aftermath.LANDED, java.util.List.of());
+			Aftermath.write(server, new Incursion.State(ZFighterSpace.GLACIA, Incursion.Kind.DEAD.ordinal(), 100.0, 0.0, 1.0F, 0.0F), Aftermath.PUSHED, java.util.List.of());
+			final int[] word = Aftermath.word(server);
+			check(helper, Aftermath.struck(server) && Aftermath.wroth(server), "ours should still have been struck, by the Wroth");
+			check(helper, word[4] == Aftermath.LANDED && word[5] == SpaceFlight.HOME, "and be what's talked of, says %s", java.util.Arrays.toString(word));
+		});
+		helper.succeed();
+	}
+
+	/** What was falling in a save from when only one could is still falling, with all that was kept of it. */
+	@GameTest
+	public void anOlderSavesIsKept(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerLevel home = server.overworld();
+		final Landing.Site was = home.getAttached(Landing.SITE);
+		final java.util.UUID who = java.util.UUID.randomUUID();
+		keeping(server, () -> {
+			home.setAttached(Falls.OLD_STATE, new Incursion.State(ZFighterSpace.GLACIA, 0, 700.0, 0.1, 0.25F, 0.5F));
+			home.setAttached(Falls.OLD_DEEDS, java.util.Map.of(who, 0.75F));
+			home.setAttached(Falls.OLD_BREAKERS, java.util.Map.of(who, 0.5F));
+			home.setAttached(Falls.OLD_LIFTED, 3);
+			home.setAttached(Landing.SITE, new Landing.Site(4, true, 3, 1));
+			Falls.old(server);
+			final Falls.Fall fall = Falls.on(server, ZFighterSpace.GLACIA);
+			check(helper, fall != null && fall.state().gap() == 700.0 && fall.state().cracked() == 0.5F && fall.site().equals(new Landing.Site(4, true, 3, 1)) && fall.lifted() == 3
+				&& fall.deeds().getOrDefault(who, 0.0F) == 0.75F && fall.breaking().getOrDefault(who, 0.0F) == 0.5F, "all of it should be there, is %s", fall);
+			check(helper, !home.hasAttached(Falls.OLD_STATE) && !home.hasAttached(Falls.OLD_DEEDS), "and be kept the new way from now on");
+			Falls.old(server);
+			check(helper, Incursion.all(server).size() == 1, "once");
+		});
+		back(home, Landing.SITE, was);
 		helper.succeed();
 	}
 }

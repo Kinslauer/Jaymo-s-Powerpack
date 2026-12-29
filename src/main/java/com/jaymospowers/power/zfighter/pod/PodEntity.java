@@ -86,6 +86,8 @@ public class PodEntity extends Entity {
 	static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BOOLEAN);
 	/** People taken off a falling world, in its seats and its hold ({@code incursion.Ferry}). Server only, saved. */
 	private int people;
+	/** The world that the one they came off was falling on ({@code incursion.Incursion}). */
+	private int peopleFrom = com.jaymospowers.power.zfighter.incursion.Incursion.NONE;
 	/** How far it leans in the air, in steps of {@link #BANK_STEP} degrees (its left side down when more than 0). Not saved. */
 	static final EntityDataAccessor<Byte> BANK = SynchedEntityData.defineId(PodEntity.class, EntityDataSerializers.BYTE);
 	static final float BANK_STEP = 1.0F;
@@ -266,7 +268,12 @@ public class PodEntity extends Entity {
 		return this.people;
 	}
 
-	public void setPeople(int people) {
+	public int peopleFrom() {
+		return this.peopleFrom;
+	}
+
+	public void setPeople(int people, int from) {
+		this.peopleFrom = from;
 		this.people = Math.max(0, people);
 	}
 
@@ -572,6 +579,7 @@ public class PodEntity extends Entity {
 		setLook(PodLook.of(input.getIntOr("look", 0)));
 		setOpen(input.getBooleanOr("open", false));
 		this.people = input.getIntOr("people", 0);
+		this.peopleFrom = input.getIntOr("people_from", com.jaymospowers.power.zfighter.incursion.Incursion.NONE);
 		entityData.set(GRADE, Mth.clamp(input.getIntOr("grade", 0), 0, PodGrades.MAX_GRADE));
 		entityData.set(FILLED, input.getIntOr("filled", 0));
 		entityData.set(DAMAGED, input.getIntOr("damaged", 0));
@@ -599,6 +607,7 @@ public class PodEntity extends Entity {
 		output.putInt("look", entityData.get(LOOK));
 		output.putBoolean("open", entityData.get(OPEN));
 		output.putInt("people", this.people);
+		output.putInt("people_from", this.peopleFrom);
 		output.putInt("grade", entityData.get(GRADE));
 		output.putBoolean("finished", entityData.get(FINISHED));
 		output.putInt("filled", entityData.get(FILLED));
@@ -891,7 +900,7 @@ public class PodEntity extends Entity {
 	// ---------------------------------------------------------------- what a trip carries
 
 	/** What a trip must carry from one pod to the pod that lands: what it is, the sockets and modules, the forging, the hold and whoever is in it. */
-	public record Extras(ShipHull hull, int sockets, int modules, long forged, List<ItemStack> hold, int people) {
+	public record Extras(ShipHull hull, int sockets, int modules, long forged, List<ItemStack> hold, int people, int peopleFrom) {
 	}
 
 	public Extras extras() {
@@ -899,12 +908,13 @@ public class PodEntity extends Entity {
 		for (int i = 0; i < HOLD_SLOTS; i++) {
 			held.add(hold.getItem(i).copy());
 		}
-		return new Extras(hull(), sockets(), entityData.get(MODULES), entityData.get(FORGED), held, this.people);
+		return new Extras(hull(), sockets(), entityData.get(MODULES), entityData.get(FORGED), held, this.people, this.peopleFrom);
 	}
 
 	public void applyExtras(Extras extras) {
 		setHull(extras.hull());
 		this.people = extras.people();
+		this.peopleFrom = extras.peopleFrom();
 		entityData.set(SOCKETS, extras.sockets());
 		entityData.set(MODULES, extras.modules());
 		entityData.set(FORGED, extras.forged());
