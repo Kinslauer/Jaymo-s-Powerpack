@@ -81,7 +81,7 @@ final class SwordSchool implements FarSites.Keeper {
 	/** A katana of {@code metal} where the pack has them, or a sword. */
 	static Item katana(String metal) {
 		return BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("weaponmod", "katana." + metal))
-			.orElse(metal.equals("netherite") ? Items.NETHERITE_SWORD : metal.equals("diamond") ? Items.DIAMOND_SWORD : Items.IRON_SWORD);
+			.orElse(metal.equals("netherite") ? Items.NETHERITE_SWORD : Items.IRON_SWORD);
 	}
 
 	static int bested(ServerPlayer p, String school) {

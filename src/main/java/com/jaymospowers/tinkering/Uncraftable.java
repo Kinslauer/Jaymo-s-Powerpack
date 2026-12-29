@@ -153,10 +153,13 @@ public final class Uncraftable {
 	 */
 	static final Set<String> STRUCK_NOT_MADE = Set.of("minecraft:flint_and_steel");
 
+	/** No diamond swords anywhere ({@code armory/RetiredGear}), so nothing makes one, whoever's recipe it is. */
+	static final Set<String> RETIRED = Set.of("minecraft:diamond_sword");
+
 	public static boolean keeps(Holder.Reference<Recipe<?>> recipe) {
 		String id = recipe.key().identifier().toString();
 		String made = result(recipe.value());
-		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))) {
+		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made) || RETIRED.contains(made))) {
 			return false;
 		}
 		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !AIRCRAFT_CUT.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)

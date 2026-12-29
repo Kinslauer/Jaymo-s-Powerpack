@@ -73,7 +73,6 @@ public final class ArsenalPool {
 		vanilla(entries, Items.IRON_SWORD, 80, Kind.PLAIN);
 		vanilla(entries, Items.IRON_AXE, 60, Kind.PLAIN);
 		vanilla(entries, Items.IRON_SPEAR, 40, Kind.PLAIN);
-		vanilla(entries, Items.DIAMOND_SWORD, 20, Kind.PLAIN);
 		vanilla(entries, Items.DIAMOND_AXE, 15, Kind.PLAIN);
 		vanilla(entries, Items.DIAMOND_SPEAR, 12, Kind.PLAIN);
 		vanilla(entries, Items.NETHERITE_SWORD, 5, Kind.PLAIN);
@@ -85,7 +84,7 @@ public final class ArsenalPool {
 		vanilla(entries, Items.CROSSBOW, 35, Kind.CROSSBOW);
 		// the Echo Bow: a rare pull, dressed like any bow (Infinity and one arrow)
 		vanilla(entries, EchoBow.ITEM, EchoBow.POOL_WEIGHT, Kind.BOW);
-		bladeItems.addAll(List.of(Items.IRON_SWORD, Items.DIAMOND_SWORD, Items.IRON_AXE, Items.IRON_SPEAR, Items.DIAMOND_SPEAR, Items.TRIDENT));
+		bladeItems.addAll(List.of(Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_SPEAR, Items.DIAMOND_SPEAR, Items.TRIDENT));
 
 		// Balkon's WeaponMod: Legacy, whatever its ids look like
 		List<Identifier> ammoIds = new ArrayList<>();

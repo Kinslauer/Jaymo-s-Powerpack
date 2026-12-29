@@ -1124,7 +1124,7 @@ public final class Foes {
 				wear(mob, EquipmentSlot.FEET, Items.IRON_BOOTS);
 			}
 			if (!BladeClash.armed(mob) || n >= 2) {
-				mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(n >= 3 ? Items.DIAMOND_SWORD : Items.IRON_SWORD));
+				mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(n >= 3 ? Items.NETHERITE_SWORD : Items.IRON_SWORD));
 				mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 			}
 		}

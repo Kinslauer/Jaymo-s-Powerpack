@@ -5,6 +5,8 @@ import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -12,14 +14,19 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,14 +35,19 @@ import org.jspecify.annotations.Nullable;
  * The mod is linked untouched, so its items are still registered (old saves load, and its client code expects them):
  * <ul>
  * <li>none of the four is in a creative tab (the mod's tab shows its long sword instead of the helmet,
- * {@code mixin/RetiredKnightTabIconMixin}), the search tab or JEI ({@code client/jei/RetiredKnightArmourJei}); their
+ * {@code mixin/RetiredKnightTabIconMixin}), the search tab or JEI ({@code client/jei/RetiredGearJei}); their
  * grid recipes were already switched off in data ({@code data/knightarmorweapons/recipe});</li>
  * <li>a piece that's still somewhere becomes the iron piece for the same slot, keeping its wear (as a share of its
  * durability), enchantments, name and trim: in a player's inventory, armour slots and ender chest, in any container a
  * player opens, worn or held by any mob or villager when it loads or comes near a player, and lying on the ground.</li>
  * </ul>
+ *
+ * <p>Andy, 2026-12-29: "remove all diamond swords everywhere". Vanilla's diamond sword goes the same way: out of the creative
+ * tabs and JEI, and any that turns up (another mod's or vanilla's loot, a trade, a mob's hand, an item frame, an old save) becomes
+ * an iron sword with its enchantments, name and share of wear. No recipe makes one ({@code tinkering/Uncraftable}); what was
+ * smithed from it (the netherite sword, the Sealing Sword, the Bloomreaver) starts from an iron sword.
  */
-public final class RetiredKnightArmour {
+public final class RetiredGear {
 	/** Knight Armor and Weapons' mod id (and item namespace). */
 	public static final String MOD = "knightarmorweapons";
 	static final boolean LOADED = FabricLoader.getInstance().isModLoaded(MOD);
@@ -60,16 +72,13 @@ public final class RetiredKnightArmour {
 	/** How far (blocks) from a player mobs are looked over. */
 	static final double SWEEP_RANGE = 48.0;
 
-	private RetiredKnightArmour() {
+	private RetiredGear() {
 	}
 
 	public static void init() {
-		if (!LOADED) {
-			return;
-		}
 		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((tab, output) -> {
-			output.getDisplayStacks().removeIf(RetiredKnightArmour::retired);
-			output.getSearchTabStacks().removeIf(RetiredKnightArmour::retired);
+			output.getDisplayStacks().removeIf(RetiredGear::retired);
+			output.getSearchTabStacks().removeIf(RetiredGear::retired);
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof LivingEntity living) {
@@ -79,9 +88,25 @@ public final class RetiredKnightArmour {
 				if (instead != null) {
 					item.setItem(instead);
 				}
+			} else if (entity instanceof ItemFrame frame) {
+				ItemStack instead = replacement(frame.getItem());
+				if (instead != null) {
+					frame.setItem(instead, false);
+				}
 			}
 		});
-		ServerTickEvents.END_SERVER_TICK.register(RetiredKnightArmour::sweep);
+		// what a chest, a mob or anything else is about to give
+		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> drops.replaceAll(stack -> {
+			ItemStack instead = replacement(stack);
+			return instead == null ? stack : instead;
+		}));
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (!level.isClientSide() && entity instanceof AbstractVillager trader) {
+				replaceSold(trader.getOffers());
+			}
+			return InteractionResult.PASS;
+		});
+		ServerTickEvents.END_SERVER_TICK.register(RetiredGear::sweep);
 	}
 
 	/** The icon {@code tab} shows instead of its own (the long sword on the mod's tab), or null to keep its own. */
@@ -95,13 +120,19 @@ public final class RetiredKnightArmour {
 		return tabIcon;
 	}
 
-	/** Whether {@code stack} is one of the retired Knight armour pieces. */
+	/** Whether {@code stack} is one of the retired Knight armour pieces, or a diamond sword. */
 	public static boolean retired(ItemStack stack) {
 		return replacementItem(stack) != null;
 	}
 
 	private static @Nullable Item replacementItem(ItemStack stack) {
 		if (stack.isEmpty()) {
+			return null;
+		}
+		if (stack.is(Items.DIAMOND_SWORD)) {
+			return Items.IRON_SWORD;
+		}
+		if (!LOADED) {
 			return null;
 		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -133,6 +164,20 @@ public final class RetiredKnightArmour {
 			ItemStack instead = replacement(living.getItemBySlot(slot));
 			if (instead != null) {
 				living.setItemSlot(slot, instead);
+			}
+		}
+	}
+
+	/** Offers that sell a retired piece sell what it becomes instead, at the same price and with the same uses left. */
+	public static void replaceSold(MerchantOffers offers) {
+		for (int i = 0; i < offers.size(); i++) {
+			MerchantOffer old = offers.get(i);
+			ItemStack instead = replacement(old.getResult());
+			if (instead != null) {
+				MerchantOffer offer = new MerchantOffer(old.getItemCostA(), old.getItemCostB(), instead, old.getUses(), old.getMaxUses(), old.getXp(),
+					old.getPriceMultiplier(), old.getDemand());
+				offer.setSpecialPriceDiff(old.getSpecialPriceDiff());
+				offers.set(i, offer);
 			}
 		}
 	}

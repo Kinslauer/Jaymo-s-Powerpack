@@ -1370,7 +1370,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 	/**
 	 * Nano tools: with an empty hand, digging stone turns the forearm into a pickaxe (stone breaks as fast as
 	 * with a diamond pickaxe, and drops cobblestone), a log into an axe, dirt into a shovel, and hitting a
-	 * zombie into a blade that hits like a diamond sword.
+	 * zombie into a blade that hits like an iron sword.
 	 */
 	private static void tools(final ClientGameTestContext context, final TestServerContext server) {
 		setFormEverywhere(server, NanoForm.HUMAN);
@@ -4673,12 +4673,12 @@ public class ActionScreenshots implements FabricClientGameTest {
 		waitOutOf(context, server, NanoForm.CUSHION, 40, null); // (the cushion's splat after a fall has no hands)
 		context.waitTicks(5);
 		System.out.println("[nanotech-test] energy: the blade with no sword along: " + blade.get() + " (a stone sword: 5, 1.6)");
-		server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:netherite_sword");
 		server.runCommand("enchant @p minecraft:sharpness 5");
 		server.runCommand("item replace entity @p inventory.0 from entity @p weapon.mainhand");
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
 		context.waitTicks(5);
-		System.out.println("[nanotech-test] energy: the blade carrying a diamond sword (Sharpness V): " + blade.get() + " (7, 1.6)");
+		System.out.println("[nanotech-test] energy: the blade carrying a netherite sword (Sharpness V): " + blade.get() + " (8, 1.6)");
 		server.runCommand("summon minecraft:zombie " + x + " " + GROUND + " 2.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"energyblade\"],"
 			+ "attributes:[{id:\"minecraft:max_health\",base:60.0}],Health:60.0f}");
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 20");

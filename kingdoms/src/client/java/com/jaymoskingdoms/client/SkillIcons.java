@@ -39,7 +39,7 @@ final class SkillIcons {
 			case WILL -> Items.GOAT_HORN;
 			case COMBAT_ARTS -> Items.IRON_SWORD;
 			case WARFARE -> Items.SHIELD;
-			case WEAPON_FORMS -> Items.DIAMOND_SWORD;
+			case WEAPON_FORMS -> Items.NETHERITE_SWORD;
 			case MIGHT -> Items.IRON_AXE;
 			case FORAGING -> Items.SWEET_BERRIES;
 			case TRADES -> Items.ANVIL;
@@ -233,7 +233,7 @@ final class SkillIcons {
 		put(Skills.Perk.THROW_NET, Items.FISHING_ROD);
 		put(Skills.Perk.WARRIOR_CHARGE, Items.IRON_BOOTS);
 		put(Skills.Perk.WARRIOR_LAST_STAND, Items.IRON_HELMET);
-		put(Skills.Perk.MORTAL_STRIKE, Items.DIAMOND_SWORD);
+		put(Skills.Perk.MORTAL_STRIKE, Items.NETHERITE_SWORD);
 		put(Skills.Perk.SHEATH_DRAW, Items.STONE_SWORD);
 		put(Skills.Perk.CRESCENT_SWEEP, Items.GOLDEN_SWORD);
 		put(Skills.Perk.RAIN_OF_CUTS, Items.NETHERITE_AXE);

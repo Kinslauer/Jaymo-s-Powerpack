@@ -548,7 +548,7 @@ public final class WrothWorlds {
 
 	static void champion(PathfinderMob mob, String gift, double health) {
 		health(mob, health);
-		arm(mob, Items.DIAMOND_SWORD, Items.IRON_CHESTPLATE);
+		arm(mob, Items.IRON_SWORD, Items.IRON_CHESTPLATE);
 		if (Gifted.giftable().contains(gift)) {
 			Gifted.give(mob, gift, Gifted.BOLD, true, true);
 		}

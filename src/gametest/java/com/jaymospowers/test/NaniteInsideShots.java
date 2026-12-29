@@ -68,7 +68,7 @@ public class NaniteInsideShots implements FabricClientGameTest {
 			this.outside();
 
 			// crouch and the suit key, a sword in hand: it breaks into cubes and goes in
-			this.server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_sword[enchantments={sharpness:5}]");
+			this.server.runCommand("item replace entity @a weapon.mainhand with minecraft:netherite_sword[enchantments={sharpness:5}]");
 			game.waitTicks(20);
 			this.shot("inside-0-holding");
 			this.key();

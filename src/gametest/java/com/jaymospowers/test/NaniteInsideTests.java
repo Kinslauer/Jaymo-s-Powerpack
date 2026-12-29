@@ -109,10 +109,10 @@ public final class NaniteInsideTests {
 		final ServerPlayer player = host(helper);
 		takeIn(player, new ItemStack(Items.IRON_SWORD));
 		check(helper, inside(player, InsideKind.SWORD).is(Items.IRON_SWORD) && player.getMainHandItem().isEmpty(), "the sword went in");
-		takeIn(player, new ItemStack(Items.DIAMOND_SWORD));
-		check(helper, inside(player, InsideKind.SWORD).is(Items.DIAMOND_SWORD) && player.getMainHandItem().is(Items.IRON_SWORD), "swapped for the better one");
+		takeIn(player, new ItemStack(Items.NETHERITE_SWORD));
+		check(helper, inside(player, InsideKind.SWORD).is(Items.NETHERITE_SWORD) && player.getMainHandItem().is(Items.IRON_SWORD), "swapped for the better one");
 		InsideServer.takeOut(player, InsideKind.SWORD);
-		check(helper, Inside.of(player).isEmpty() && player.getInventory().countItem(Items.DIAMOND_SWORD) == 1, "and out for real");
+		check(helper, Inside.of(player).isEmpty() && player.getInventory().countItem(Items.NETHERITE_SWORD) == 1, "and out for real");
 		takeIn(player, new ItemStack(Items.BREAD));
 		check(helper, Inside.of(player).isEmpty() && player.getMainHandItem().is(Items.BREAD), "bread stays in the hand");
 		// a full inventory: it stays in rather than dropping

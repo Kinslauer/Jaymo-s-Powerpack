@@ -105,6 +105,8 @@ public final class Melting {
 		Items.LIGHTNING_ROD, Items.COPPER_DOOR, Items.COPPER_TRAPDOOR, Items.COPPER_LANTERN, Items.COPPER_GRATE,
 		Items.COPPER_BULB, Items.COPPER_CHEST);
 	private static final Map<Fluid, Integer> NONE = Map.of();
+	/** Rare blades raised from an iron sword: they aren't iron any more, so they don't melt back into it (nor does anything of netherite). */
+	private static final java.util.Set<String> RAISED = java.util.Set.of("jaymospowers:sealing_sword", "jaymoskingdoms:bloomreaver");
 
 	/** What our code lists: the liquid and how much. */
 	private static final Map<Item, Form> LISTED = new IdentityHashMap<>();
@@ -527,6 +529,9 @@ public final class Melting {
 			return false;
 		}
 		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+		if (path.startsWith("netherite_") || RAISED.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
+			return false;
+		}
 		if (path.endsWith("_ingot") || path.endsWith("_nugget") || path.startsWith("raw_")) {
 			return false;
 		}
