@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 10:16
+updated: 2026-12-29 10:18
 ---
 # Open PRs
 
-9 open, as of 2026-12-29 10:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-29 10:18. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -18,12 +18,12 @@ Andy merges only on "merge", one at a time.
 
 ## [#4384](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4384) Relics to find: storm compass, gaze lens, rift shard and tide diadem (draft)
 - **Branch:** `claude/relics-to-find` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 4 of 9 running
+- **Checks:** ⏳ 2 of 9 running
 - **Agent:** no agent note
 
 ## [#4385](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4385) The Gatekeeper's Rig finish, with his cowl and cloak (draft)
 - **Branch:** `claude/gatekeeper-rig-finish` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4386) A bomb you can build: star-metal world-breaking bomb for a falling world's heart
@@ -50,6 +50,11 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `gemini/wreath-blocks` · **Updated:** 2026-12-29 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** [[wreath-blocks]]
+
+## [#4393](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4393) Other Overworlds: the Hush, the Latchlight and the Waydial (draft)
+- **Branch:** `claude/other-overworlds` · **Updated:** 2026-12-29 (today)
+- **Checks:** ⏳ 7 of 7 running
+- **Agent:** no agent note
 
 ## Work with no PR
 

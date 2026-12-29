@@ -1642,3 +1642,4 @@ Start with a complete beach town. All picks accepted except compulsory druid tea
 - 2026-12-29 (Andy, rings of power, Claude Duet): "Merge the rings". PR #4388 merged 07:13 ET. The lore paragraph "The twenty rings" has not been answered yet.
 
 - 2026-12-29 (Andy, rings of power, Claude Duet): "Mark it as lore". So the lore paragraph "The twenty rings" is approved as written and stands in Lore.md.
+- 2026-12-29 (Andy, RPG ports, T3 Code): "approved" to the lore paragraph "Four things worth finding" (it stands in Lore.md), and "yes" to merging PR #4384 (patch 3, the relics) once its checks pass. Patch 4 has not been asked for.
