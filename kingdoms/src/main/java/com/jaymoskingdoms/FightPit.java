@@ -239,6 +239,19 @@ public final class FightPit {
 	public static final AttachmentType<Boxer> BOXER = AttachmentRegistry.create(JaymosKingdoms.id("pit_boxer"),
 		builder -> builder.syncWith(Boxer.STREAM_CODEC, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
+	/** The guard Powers can show between blows. A style alone never raises the hands. */
+	public static int recentBoxer(LivingEntity body, int linger) {
+		Boxer boxer = body.getAttached(BOXER);
+		if (boxer == null) {
+			return -1;
+		}
+		long now = body.level().getGameTime();
+		boolean recent = boxer.punch() >= 0 && now - boxer.punchAt() < PIT_WINDUP + linger
+			|| boxer.move() >= 0 && now - boxer.moveAt() < linger
+			|| boxer.coverAt() > 0 && now - boxer.coverAt() < COVER_TICKS + linger;
+		return recent ? boxer.style() : -1;
+	}
+
 	/** When a fighter's last bout ended (game time), saved: he'll speak of his style for {@link #ASK_TICKS} after. */
 	public static final AttachmentType<Long> LAST_BOUT = AttachmentRegistry.create(JaymosKingdoms.id("pit_last_bout"),
 		builder -> builder.persistent(Codec.LONG));

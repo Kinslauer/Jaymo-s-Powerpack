@@ -21,6 +21,7 @@ public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 	/** Kingdoms' rules for a fighter, looked up once as this is first used (each null without Kingdoms, or with one too old). */
 	private static final class Fight {
+		static final @Nullable MethodHandle BOXER = find("FightPit", "recentBoxer", MethodType.methodType(int.class, LivingEntity.class, int.class));
 		static final @Nullable MethodHandle DAMAGE = find("BetterCombatBridge", "damage", MethodType.methodType(float.class, Mob.class, LivingEntity.class, float.class));
 		static final @Nullable MethodHandle LANDED = find("BetterCombatBridge", "landed", MethodType.methodType(void.class, Mob.class, LivingEntity.class));
 		static final @Nullable MethodHandle BOUND = find("Captives", "bound", MethodType.methodType(boolean.class, Entity.class));
@@ -40,6 +41,18 @@ public final class KingdomsCompat {
 			} catch (ReflectiveOperationException | LinkageError e) {
 				return null;
 			}
+		}
+	}
+
+	/** The pit or street boxer's style during a recent exchange, or -1 while relaxed. */
+	public static int recentBoxer(LivingEntity body, int linger) {
+		if (Fight.BOXER == null) {
+			return -1;
+		}
+		try {
+			return (int) Fight.BOXER.invokeExact(body, linger);
+		} catch (Throwable ignored) {
+			return -1;
 		}
 	}
 
