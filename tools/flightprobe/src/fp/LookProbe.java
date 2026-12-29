@@ -25,8 +25,11 @@ public final class LookProbe implements ModInitializer {
 	static void say(String s) { System.out.println("[fp] " + s); }
 	ServerPlayer player; EmbeddedChannel channel; int t = -1; boolean joined;
 	String[] keys = System.getProperty("fp.times", "long,tink").split(","); int which = -1, slot; ServerLevel level; Object time; Vec3 stand;
+	static volatile long beat; static volatile Thread main;
+	static void watch() { Thread w = new Thread(() -> { int told = 0; long last = 0; while (told < 14) { try { Thread.sleep(700); } catch (InterruptedException e) { return; } long b = beat; if (b == 0 || System.nanoTime() - b < 1_500_000_000L) continue; told++; StringBuilder o = new StringBuilder("[fp] STALL " + (System.nanoTime() - b) / 1_000_000 + " ms"); int i = 0; for (StackTraceElement e : main.getStackTrace()) { if (i++ > 34) break; o.append("\n[fp]    ").append(e); } System.out.println(o); try { Thread.sleep(b == last ? 5000 : 0); } catch (InterruptedException e) { return; } last = b; } }, "watch"); w.setDaemon(true); w.start(); }
 	@Override public void onInitialize() {
-		ServerTickEvents.END_SERVER_TICK.register(s -> { try { if (!joined) { joined = true; join(s); } else tick(s); } catch (Throwable x) { for (Throwable c = x; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(14, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } });
+		watch();
+		ServerTickEvents.END_SERVER_TICK.register(s -> { try { if (!joined) { joined = true; join(s); } else tick(s); main = Thread.currentThread(); beat = System.nanoTime(); } catch (Throwable x) { for (Throwable c = x; c != null; c = c.getCause()) { say("FAIL " + c); for (int i = 0; i < Math.min(14, c.getStackTrace().length); i++) say("  " + c.getStackTrace()[i]); } s.halt(false); } });
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.INIT.register((handler, server) -> { try { channels(handler); } catch (Throwable x) { say("channels " + x); } });
 	}
 	static void channels(ServerGamePacketListenerImpl handler) throws Throwable {
@@ -72,6 +75,7 @@ public final class LookProbe implements ModInitializer {
 		if (t % 200 == 0) { Map<String, Integer> n = new TreeMap<>(); StringBuilder who = new StringBuilder();
 			for (Entity e : level.getAllEntities()) { String id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(); if (id.equals("long_defence_fighter")) { String k = ask("com.jaymoskingdoms.longdefence.LongDefenceFighter", "kind", new Class<?>[0], e).toString(); id = k + ((boolean) ask("com.jaymoskingdoms.longdefence.LongDefenceFighter", "foe", new Class<?>[0], e) ? "-" : "+"); if (k.length() > 4 && !k.equals("SOLDIER") && !k.equals("WARRIOR")) who.append(' ').append(k).append(String.format("(%.0f,%.0f,%.0f h%.0f)", e.getX(), e.getY(), e.getZ(), ((LivingEntity) e).getHealth())); }
 				n.merge(id, 1, Integer::sum); }
+			if (war) for (int z : new int[] {14, 88}) { var p = new net.minecraft.core.BlockPos(0, 64, z); say("ground " + z + " ticking " + level.isPositionEntityTicking(p) + " entities " + level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(p)) + " chunk " + (level.getChunkSource().getChunkNow(0, z >> 4) != null)); }
 			say(t + " part " + (war ? ask("com.jaymoskingdoms.longdefence.LongDefence", "part", new Class<?>[0], null) : "-") + " mspt " + server.getAverageTickTimeNanos() / 1000000 + " " + n + who); }
 		if (t == 400) { if (war) { draw("ford", new Vec3(26, 92, -34), new Vec3(0, 66, 22)); draw("keep", new Vec3(-22, 84, -14), new Vec3(4, 78, -70)); draw("yard", new Vec3(16, 92, -58), new Vec3(-4, 74, -80)); draw("host", new Vec3(0, 70, 40), new Vec3(0, 66, 0)); } else { draw("plaza", new Vec3(-6, 67, -20), new Vec3(8, 78, 40)); draw("over", new Vec3(-90, 170, -90), new Vec3(20, 70, 60)); draw("street", new Vec3(32, 67, -40), new Vec3(31, 74, 60)); } }
 		if (!war && t == 1100) { draw("berths", new Vec3(0, 70, 42), new Vec3(0, 68, 110)); draw("ship", new Vec3(-20, 78, 100), new Vec3(0, 74, 130)); }

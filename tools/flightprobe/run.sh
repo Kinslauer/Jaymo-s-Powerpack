@@ -9,7 +9,8 @@ fly() { # name legs view sim extra
 rep() { for f in fp/$1; do [ -f "$f" ] || continue; echo "----- $f"; python3 -I $P/report.py $f ${2:-1.5} ${3:-tree} $4; done; }
 nproc; free -g | head -2
 logs() { grep -a -E "Can't keep up|\[functions\]|Executor Parallelism|Paused Chunky|Country ?Roads" run-$1.log | cut -c1-400 | head -${2:-25}; grep -a -A40 "\[stall\]" run-$1.log | cut -c1-200 | head -${3:-90}; }
-T=1800 fly look "" 8 8 "-Dfp.times=long,tink"
-grep -a -iE "error|exception" run-look.log | grep -aiE "jaymo|past|long|tinker" | cut -c1-300 | sort | uniq -c | sort -rn | head -20
+T=700 fly look "" 8 8 "-Dfp.times=tink"
+T=1200 fly long "" 8 8 "-Dfp.times=long"
+grep -a -iE "error|exception" run-look.log run-long.log | grep -aiE "jaymo|past|long|tinker" | cut -c1-300 | sort | uniq -c | sort -rn | head -20
 tail -5 run-look.log | cut -c1-300
 for f in crash-reports/*.txt; do [ -f "$f" ] && head -40 "$f" | cut -c1-240; done
