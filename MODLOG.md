@@ -21364,3 +21364,7 @@ Once four worlds have been lost, the next incursion targeting the Overworld befo
 - **How far**: up to 40 blocks fully practised, a third of that for a new Solmeri. It is as practised as Dash, and every launch held to the full practises it.
 - It smashes through what Dash breaks, never anything that holds items, and the fall from it never hurts you.
 - Tap Jump once on the way and you fly. Looking level it still lifts you off the ground.
+
+## 0.40.47 (2026-12-29): Solmeri: holding Jump in a fall flies, so no sky dive (#4428)
+
+- Whoever flies by the Solmeri's gold no longer spreads out into a sky dive: its key catches the fall and flies instead. Everyone else keeps it.

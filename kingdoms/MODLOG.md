@@ -32311,3 +32311,9 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 
 - Stand still, hold Sneak, hold Jump, and let go whenever you like: no orange to hit. Tap Jump once on the way and you fly; don't, and you come down.
 - The ground breaks up under you more the longer you held it, and never takes anything that holds items.
+
+## 0.27.42 (2026-12-29): Solmeri: easier take-offs (#4426)
+
+- **A slower double tap counts**: just over half a second between the two presses of Jump, not a third.
+- **From a run**: double-tap Jump while sprinting and you go straight into a cruise, rising clear of the ground, for as long as you hold Forward or Sprint.
+- **Out of a fall**: hold Jump while falling and you fly. It takes the sky dive's key, so whoever flies by the gold no longer has the sky dive.
