@@ -27,14 +27,15 @@ public final class SealedLand {
 		final ServerLevel home = server.overworld();
 		final Integer lost = home.getAttached(LostWorlds.LOST);
 		final LastIncursion.State ending = home.getAttached(LastIncursion.STATE);
+		// (low down: a hill is looked for from five blocks over the ground, and the test's own roof is eight up)
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
-				helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
-				helper.setBlock(new BlockPos(x, 2, z), Blocks.GRASS_BLOCK);
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
 			}
 		}
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		final Vec3 at = helper.absoluteVec(new Vec3(4.5, 3.0, 4.5));
+		final Vec3 at = helper.absoluteVec(new Vec3(4.5, 2.0, 4.5));
 		player.snapTo(at.x, at.y, at.z, 0.0F, 90.0F);
 		try {
 			check(helper, PangaeaWay.open(), "the joined land should be open");
@@ -47,7 +48,7 @@ public final class SealedLand {
 			check(helper, Orchestrator.frees(player) == null && LostWorlds.all(server) == 0, "and so should the Gatekeeper");
 			check(helper, Orchestrator.wrong(server) == Orchestrator.NOTHING && Orchestrator.frees(player) == null, "with none lost there's nothing left to undo");
 			check(helper, WorldPower.make(player) > 0, "World Making should raise a hill");
-			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 4, 4));
+			helper.assertBlockPresent(Blocks.DIRT, new BlockPos(4, 3, 4));
 			check(helper, PangaeaWay.open(), "and the lands should still be joined");
 		} finally {
 			server.getPlayerList().remove(player);
