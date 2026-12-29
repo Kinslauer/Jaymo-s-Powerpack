@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 23:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4297 a Solmeri's grab no longer crashes the game; the narrator's hotkey stays off (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4296 Solmeri take off with the charge jump (Powers, Kingdoms, 2026-12-27)
 - [ ] #4294 the Pyre Keeper no longer crashes the game on joining (Kingdoms, 2026-12-27)
-- …and 1633 older ones.
+- …and 1597 older ones.
 
 ## Health
 
