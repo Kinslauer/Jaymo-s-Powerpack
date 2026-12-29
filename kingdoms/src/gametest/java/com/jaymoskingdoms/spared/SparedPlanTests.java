@@ -43,7 +43,7 @@ public final class SparedPlanTests {
 		for (final Place place : Place.values()) {
 			SparedDraw.of(place);
 			for (final SparedDraw.Stands one : SparedDraw.buildings(place)) {
-				check(helper, helper.getLevel().getStructureManager().get(JaymosKingdoms.id(one.template())).isPresent(), "no template %s", one.template());
+				check(helper, helper.getLevel().getServer().getStructureTemplateManager().get(JaymosKingdoms.id(one.template())).isPresent(), "no template %s", one.template());
 			}
 		}
 		check(helper, SparedSketch.unknown().isEmpty(), "there are no such blocks as %s", SparedSketch.unknown());
