@@ -123,6 +123,12 @@ final class WrathWreath implements WreathKit {
 				WreathWork.push(body, WreathWork.away(at, body, player.getLookAngle()).scale(0.7).add(0.0, 0.3, 0.0));
 			}
 		}
+		erupts(level, at);
+		return true;
+	}
+
+	/** What's seen and heard of an eruption at {@code at}, whoever's it is. */
+	static void erupts(ServerLevel level, Vec3 at) {
 		MagicFx.ring(level, at.add(0.0, 0.15, 0.0), (float) ERUPTION_RADIUS, COLOR);
 		MagicFx.ring(level, at.add(0.0, 0.3, 0.0), null, (float) ERUPTION_RADIUS * 0.7F, HOT, 18);
 		MagicFx.scorch(level, at.add(0.0, 0.03, 0.0), null, (float) ERUPTION_RADIUS * 0.6F, HOT, 0x1A0E0A, 90);
@@ -134,7 +140,6 @@ final class WrathWreath implements WreathKit {
 		Shakes.around(level, at, 14.0, 1.4F);
 		WreathWork.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 0.9F);
 		WreathWork.sound(level, at, SoundEvents.BLAZE_SHOOT, 1.0F, 0.6F);
-		return true;
 	}
 
 	private static boolean charge(Cast cast) {
@@ -160,13 +165,18 @@ final class WrathWreath implements WreathKit {
 				WreathWork.push(body, WreathWork.away(at, body, player.getLookAngle()).scale(0.4).add(0.0, 0.25, 0.0));
 			}
 		}
+		bursts(level, from, at);
+		return true;
+	}
+
+	/** What's seen and heard of a burst at {@code at}, thrown from {@code from}, whoever's it is. */
+	static void bursts(ServerLevel level, Vec3 from, Vec3 at) {
 		MagicFx.beam(level, from, at, 0.07F, HOT, 5);
 		MagicFx.orb(level, at, 1.0F, 0xFFF3C4, 6);
 		MagicFx.blast(level, at, (float) BURST_RADIUS, COLOR, 14);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 12, 0.8, 0.5, 0.8, 0.0);
 		Shakes.around(level, at, 14.0, 1.2F);
 		WreathWork.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 1.1F);
-		return true;
 	}
 
 	/** Every tick: whoever is charging. */

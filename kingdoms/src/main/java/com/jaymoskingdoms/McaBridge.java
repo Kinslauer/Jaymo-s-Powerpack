@@ -1497,6 +1497,27 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link CourtWitch}: a grown woman, a blood witch of {@code faction}'s, tagged {@code tag}, in the world at {@code at} and keeping within
+	 * {@code radius} of {@code home}; out of MCA's family tree, and not on the realm's roster. {@code known} hears who she is before she's in the world.
+	 */
+	static @Nullable PathfinderMob courtWitch(ServerLevel level, int faction, Vec3 at, BlockPos home, int radius, String tag, java.util.function.Consumer<java.util.UUID> known) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.FEMALE)
+			.withProfession(Professions.of(Sorcery.BLOOD_WITCH)).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		villager.addTag(tag);
+		known.accept(villager.getUUID());
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		takeOffice(villager, Sorcery.BLOOD_WITCH, faction, home, radius);
+		return villager;
+	}
+
+	/**
 	 * {@link WrothSoul#twin}: a grown villager with {@code player}'s own look, gender and name at {@code at}. With a {@code tag}
 	 * they're Powers' to move, of no settlement and out of MCA's family tree; without one they live there like anybody.
 	 */
@@ -2810,7 +2831,7 @@ final class McaBridge {
 				return true;
 			}
 			// given another trade (MCA's menu, a guard's post), or their settlement's gone: they're let go, a place to fill
-			if (f != null) {
+			if (f != null && !CourtWitch.is(villager)) {
 				Economy.lost(server, f.id(), e.role());
 			}
 			e.discharge();

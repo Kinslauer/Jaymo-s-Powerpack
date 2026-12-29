@@ -113,6 +113,12 @@ final class DreadWreath implements WreathKit {
 				WreathWork.push(body, new Vec3(0.0, 0.7, 0.0));
 			}
 		}
+		risen(level, at);
+		return true;
+	}
+
+	/** What's seen and heard of the spikes coming up at {@code at}, whoever's they are. */
+	static void risen(ServerLevel level, Vec3 at) {
 		WreathShapes.at(level, WreathShapes.SPIKES, at, SPIKES_RADIUS, 2.4, COLOR, 26);
 		MagicFx.scorch(level, at.add(0.0, 0.03, 0.0), null, (float) SPIKES_RADIUS, COLOR, 0x2A2206, 70);
 		for (int i = 0; i < 3; i++) {
@@ -122,7 +128,6 @@ final class DreadWreath implements WreathKit {
 		Shakes.around(level, at, 12.0, 1.0F);
 		WreathWork.sound(level, at, SoundEvents.POINTED_DRIPSTONE_LAND, 1.4F, 0.6F);
 		WreathWork.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 0.35F, 1.5F);
-		return true;
 	}
 
 	private static boolean sear(Cast cast) {
@@ -132,7 +137,6 @@ final class DreadWreath implements WreathKit {
 			return false;
 		}
 		ServerLevel level = cast.level();
-		Vec3 from = WreathWork.chest(player), to = mark.getBoundingBox().getCenter();
 		int ticks = Math.round(SEAR_TICKS * cast.strength());
 		if (mark.hurtServer(level, player.damageSources().source(DamageTypes.LIGHTNING_BOLT, player), SEAR_DAMAGE * cast.strength())) {
 			mark.igniteForSeconds(4.0F);
@@ -141,10 +145,16 @@ final class DreadWreath implements WreathKit {
 				WreathHolds.scare(player, mark, ticks);
 			}
 		}
+		seared(level, WreathWork.chest(player), mark);
+		return true;
+	}
+
+	/** What's seen and heard of the bolt from {@code from} at {@code mark}, whoever's it is. */
+	static void seared(ServerLevel level, Vec3 from, LivingEntity mark) {
+		Vec3 to = mark.getBoundingBox().getCenter();
 		MagicFx.bolt(level, from, to, 0.22F, COLOR, 7);
 		MagicFx.blast(level, to, 1.2F, COLOR);
 		WreathWork.motes(level, mark, MagicFx.spark(COLOR, 1.0F), 8);
 		WreathWork.sound(level, to, SoundEvents.TRIDENT_THUNDER.value(), 0.5F, 1.4F);
-		return true;
 	}
 }

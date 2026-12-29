@@ -156,6 +156,7 @@ public final class Casters {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(staff));
 		}
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		CourtWitch.fights(mob, foe);
 		double d = mob.distanceTo(foe);
 		if (!mob.getSensing().hasLineOfSight(foe) || d > Sorcery.RANGE) {
 			mob.getNavigation().moveTo(foe, FIGHT_SPEED);
@@ -295,7 +296,7 @@ public final class Casters {
 			return false;
 		}
 		if (realm(w)) {
-			return CourtWizards.foe(w, e);
+			return CourtWizards.foe(w, e) || CourtWitch.hunts(mob, e);
 		}
 		if (e == mob.getLastHurtByMob() && mob.tickCount - mob.getLastHurtByMobTimestamp() < HIT_MEMORY) {
 			return true;
