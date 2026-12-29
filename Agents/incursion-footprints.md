@@ -1,6 +1,6 @@
 ---
 branch: claude/incursion-footprints
-pr:
+pr: 4395
 status: open
 updated: 2026-12-29
 ---
