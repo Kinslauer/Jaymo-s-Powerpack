@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
 - [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
+- [ ] #4415 past days - the night of the long defence (Powers, Kingdoms, 2026-12-29)
 - [ ] #4414 past days - the ruined city on the ring (Powers, 2026-12-29)
 - [ ] #4413 past days - the Candlehall, at the end of time (Powers, Kingdoms, 2026-12-29)
 - [ ] #4412 past days - the snuffer and the Guttering (Powers, 2026-12-29)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4344 Stickier lock-on, a grab that takes the locked foe, Search before Spare (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4343 slower rust and dirtiness buildup (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4342 the Far Shore, by the saved picks: three tongues, five camps, a nearer night (Powers, Kingdoms, 2026-12-28)
-- [ ] #4341 attack tells - the red star is back over big blows (Powers, Kingdoms, Kitchen, 2026-12-28)
-- …and 1628 older ones.
+- …and 1629 older ones.
 
 ## Health
 
