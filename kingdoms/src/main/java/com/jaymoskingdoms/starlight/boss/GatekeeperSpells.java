@@ -6,6 +6,8 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Four of them hold whoever they catch, and so do his tendrils. A hold lasts {@link #HELD} ticks, there's never a second while one's on, and none
  * for {@link #HOLD_REST} after it ({@link #mayHold}). Held, they can still strike, guard and eat.
  */
-final class GatekeeperSpells {
+public final class GatekeeperSpells {
 	static final int IMAGES = TheGatekeeper.IMAGES, KNEEL = TheGatekeeper.KNEEL, SHACKLES = TheGatekeeper.SHACKLES, CAGE = TheGatekeeper.CAGE, VORTEX = TheGatekeeper.VORTEX,
 		LEVITATE = TheGatekeeper.LEVITATE, SIPHON = TheGatekeeper.SIPHON, HELLFIRE = TheGatekeeper.HELLFIRE, TEMPEST = TheGatekeeper.TEMPEST, DOMINATE = TheGatekeeper.DOMINATE;
 	/** Those that hold somebody, of which he has two, and the rest, of which he has three. */
@@ -399,6 +401,15 @@ final class GatekeeperSpells {
 			.sorted(Comparator.comparingDouble(m -> m.distanceToSqr(this.g))).limit(Dominate.MOST).toList();
 	}
 
+	/** Every monster a Gatekeeper has turned just now, and which one's it is. */
+	private static final Map<Mob, TheGatekeeper> TURNED = new WeakHashMap<>();
+
+	/** (From {@code ThrallTargetMixin}) One he's turned goes for nobody but his foe, whoever else it would pick by itself. */
+	public static boolean spares(LivingEntity attacker, LivingEntity target) {
+		TheGatekeeper his = TURNED.isEmpty() || !(attacker instanceof Mob) ? null : TURNED.get(attacker);
+		return his != null && !his.isRemoved() && his.getTarget() != null && his.getTarget() != target;
+	}
+
 	/** Those he's turned keep at his foe. */
 	private void commands(ServerLevel level) {
 		if (this.turned.isEmpty() || this.g.tickCount % 10 != 0) {
@@ -408,7 +419,13 @@ final class GatekeeperSpells {
 			this.frees();
 			return;
 		}
-		this.turned.removeIf(m -> !m.isAlive() || m.level() != level);
+		this.turned.removeIf(m -> {
+			boolean gone = !m.isAlive() || m.level() != level;
+			if (gone) {
+				TURNED.remove(m);
+			}
+			return gone;
+		});
 		LivingEntity foe = this.g.getTarget();
 		for (Mob m : this.turned) {
 			if (foe != null && m.getTarget() != foe) {
@@ -420,6 +437,7 @@ final class GatekeeperSpells {
 
 	private void frees() {
 		this.turned.forEach(m -> {
+			TURNED.remove(m);
 			m.setTarget(null);
 			m.removeEffect(MobEffects.GLOWING);
 		});
@@ -862,6 +880,7 @@ final class GatekeeperSpells {
 			g.spells.turned.addAll(g.spells.near(level));
 			g.spells.turnedUntil = g.tickCount + TICKS;
 			for (Mob m : g.spells.turned) {
+				TURNED.put(m, g);
 				m.addEffect(new MobEffectInstance(MobEffects.GLOWING, TICKS, 0, false, false, false), g);
 				m.setTarget(g.getTarget());
 			}

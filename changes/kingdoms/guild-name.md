@@ -6,4 +6,5 @@
 - **Seals** (`GuildSeals`): a charm from a house that trusts you (300 standing), one house's at a time. Gilded Compass: traders ask 8% less (1 at least). Ashborne Watch: your own people within 32 blocks take 15% less harm. Thornward Syndicate: your steps carry a quarter less far. It goes dull, and does nothing, while the house doesn't trust you, once you take another's, or on anyone else.
 - The guild ledger's page on the three houses starts with your rank. Icons are ours (`tools/guild_name_art.py`).
 - Costs one look at each player's bauble slots a second; nothing per frame.
+- **The Gatekeeper's Domination**: a monster he has turned goes for nobody but his foe. It could pick somebody else, a villager beside it say, for up to half a second at a time (`GatekeeperSpells.spares`).
 - Game tests: `GuildNameTests`. Built; not played.
