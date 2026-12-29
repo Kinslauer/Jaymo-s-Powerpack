@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 task: Find and fix the cause of two Kingdoms game tests that fail at random (honour duel, lone Tideborn)
 branch: claude/random-tests
 pr: 4369
@@ -16,3 +16,6 @@ owns:
 - Ten Parries: the veteran stepped in too close. Held to his ground.
 - Andy, 2026-12-28: merge it once the checks pass.
 - Still random, not fixed here: Cryo's snow freezes solid, cassowary rivals. The Gatekeeper's machines are #4368's.
+
+## Notes
+- 2026-12-28 21:08 PR #4369 is merged into master; moved to Agents/Done.
