@@ -269,33 +269,24 @@ public final class HopeWreathTests {
 		done(helper);
 	}
 
-	/** (Room round it: the circle reaches 8 blocks, over the rooms next door, and what goes on in those reached the cow.) */
+	/** (Room round it: the circle reaches 8 blocks, over the rooms next door.) */
 	@GameTest(maxTicks = 100, padding = 16)
 	public void monstersCantStayInASanctuary(final GameTestHelper helper) {
 		final ServerPlayer player = wearer(helper);
 		final Mob husk = still(helper, helper.spawn(EntityTypes.HUSK, new Vec3(6.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
 		final Mob cow = still(helper, helper.spawn(EntityTypes.COW, new Vec3(2.0, 1.0, 4.0), EntitySpawnReason.MOB_SUMMONED));
+		// (now and then the cow walked off by itself, five blocks by the end; a push from the circle still moves one that can't walk)
+		cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
 		check(helper, SigilWreaths.cast(player, HopeWreath.SANCTUARY), "it should be laid");
 		final Vec3 middle = player.position();
 		final int[] ticks = {0};
-		final StringBuilder path = new StringBuilder();
-		final Vec3[] last = {cow.position()};
 		helper.onEachTick(() -> {
 			HopeWreath.tick(player);
-			if (cow.position().subtract(last[0]).horizontalDistance() > 0.02 && path.length() < 1500) {
-				path.append(String.format(" | %d: %.2f %.2f %.2f v %.2f %.2f %.2f hp %.1f by %s goals", ticks[0], cow.getX() - middle.x, cow.getY() - middle.y, cow.getZ() - middle.z,
-					cow.getDeltaMovement().x, cow.getDeltaMovement().y, cow.getDeltaMovement().z, cow.getHealth(), cow.getLastHurtByMob()));
-				((com.jaymospowers.mixin.MobGoalsAccessor) cow).jaymospowers$goals().getAvailableGoals().forEach(g -> path.append(' ').append(g.getGoal().getClass().getSimpleName()).append(g.isRunning() ? "+" : ""));
-				for (final net.minecraft.world.entity.Entity e : helper.getLevel().getEntities(cow, cow.getBoundingBox().inflate(6.0))) {
-					path.append(" near ").append(e.getType().toShortString()).append(String.format("%.0f", e.distanceTo(cow)));
-				}
-			}
-			last[0] = cow.position();
 			if (++ticks[0] == 45) {
 				check(helper, player.hasEffect(MobEffects.RESISTANCE), "its maker should be hurt less in it");
 				check(helper, !husk.hasEffect(MobEffects.RESISTANCE), "a husk shouldn't");
 				check(helper, husk.position().subtract(middle).horizontalDistance() > 2.5, "the husk should be pushed out, not %s off", husk.position().subtract(middle).horizontalDistance());
-				check(helper, cow.position().subtract(middle).horizontalDistance() < 2.5, "the cow should be let be, not %s off:%s", cow.position().subtract(middle), path);
+				check(helper, cow.position().subtract(middle).horizontalDistance() < 2.5, "the cow should be let be, not %s off", cow.position().subtract(middle));
 				done(helper);
 			}
 		});
