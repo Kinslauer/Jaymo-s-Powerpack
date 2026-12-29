@@ -39,7 +39,21 @@ public final class SparedTalk {
 			tell(level, player, speaker, post.side() == Side.EAST ? "wanted" : "hunted");
 			return;
 		}
+		if (road(level, player, speaker, now, post)) {
+			return;
+		}
 		switch (post.role()) {
+			case GUARD, CAPTAIN -> {
+				if (post.place() == SparedPlan.Place.CITY && !SparedGate.papers(player, now) && com.jaymoskingdoms.ForgedPapers.pass(player)) {
+					menu(player, speaker, words("papers"), List.of(new Answer(you("papers"), () -> tell(level, player, speaker, SparedGate.show(level, player, speaker) ? "papers.held" : "papers.spotted")),
+						new Answer(you("no_papers"), () -> tell(level, player, speaker, "papers.none"))));
+				} else {
+					line(level, player, speaker, post);
+				}
+			}
+			case SEER -> tell(level, player, speaker, "seer");
+			case BUYER, SELLER -> trade(level, player, speaker, now, post.side());
+			case ROBBER -> robber(level, player, speaker);
 			case CLERK -> clerk(level, player, speaker, now);
 			case LORD -> lord(level, player, speaker, now);
 			case HEAD -> head(level, player, speaker, now);
@@ -56,8 +70,76 @@ public final class SparedTalk {
 				}
 			}
 			case OTHER -> other(level, player, speaker, now);
-			default -> tell(level, player, speaker, post.role().name().toLowerCase(java.util.Locale.ROOT) + "." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 4));
+			default -> line(level, player, speaker, post);
 		}
+	}
+
+	private static void line(ServerLevel level, ServerPlayer player, LivingEntity speaker, Post post) {
+		tell(level, player, speaker, post.role().name().toLowerCase(java.util.Locale.ROOT) + "." + Math.floorMod(speaker.getUUID().hashCode() + SparedLaw.day(level), 4));
+	}
+
+	// ---------------------------------------------------------------- the road
+
+	/** The robber's been brought to somebody who wants them, or word that they're dead. Whether that was it. */
+	private static boolean road(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Post post) {
+		boolean clerk = post.role() == SparedFolk.Role.CLERK, head = post.role() == SparedFolk.Role.HEAD;
+		if ((clerk || head) && SparedRoad.brings(player, speaker.position())) {
+			menu(player, speaker, words(clerk ? "clerk.sees_robber" : "head.sees_robber"), List.of(new Answer(you(clerk ? "robber_sell" : "robber_give"), () -> {
+				if (!SparedRoad.brings(player, speaker.position())) {
+					return;
+				}
+				SparedRoad.gone(level, level.getGameTime());
+				if (clerk) {
+					SparedRoad.paid(player, true);
+				} else {
+					SparedRoad.taken(player);
+				}
+				tell(level, player, speaker, clerk ? "clerk.robber" : "head.robber");
+			}), new Answer(you("not_yet"), () -> {
+			})));
+			return true;
+		}
+		if (clerk && SparedRoad.dead(now)) {
+			SparedRoad.paid(player, false);
+			tell(level, player, speaker, "clerk.robber_dead");
+			return true;
+		}
+		return false;
+	}
+
+	private static void robber(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
+		if (!SparedRoad.caught()) {
+			menu(player, speaker, words("robber"), List.of(new Answer(you("robber_who"), () -> tell(level, player, speaker, "robber.who")),
+				new Answer(you("robber_come"), () -> {
+					SparedFolk.provoke(player);
+					tell(level, player, speaker, "robber.no");
+				}), new Answer(you("bye"), () -> {
+				})));
+			return;
+		}
+		menu(player, speaker, words("robber.beaten"), List.of(new Answer(you("robber_walk"), () -> {
+			SparedRoad.walk();
+			tell(level, player, speaker, "robber.walks");
+		}), new Answer(you("robber_go"), () -> {
+			tell(level, player, speaker, "robber.goes");
+			SparedRoad.gone(level, level.getGameTime());
+		})));
+	}
+
+	private static void trade(ServerLevel level, ServerPlayer player, LivingEntity speaker, Standing now, Side side) {
+		String who = side == Side.EAST ? "buyer" : "seller";
+		if (SparedRoad.sell(player, side) > 0) {
+			tell(level, player, speaker, who + ".sold");
+			return;
+		}
+		if (SparedRoad.left(level, now) == 0) {
+			tell(level, player, speaker, who + ".none");
+			return;
+		}
+		menu(player, speaker, words(who), List.of(new Answer(you("crate", com.jaymoskingdoms.money.Money.text(player, com.jaymoskingdoms.money.Money.worth(SparedRoad.COST))), () ->
+			tell(level, player, speaker, SparedRoad.buy(level, player, side) ? who + ".bought" : who + ".short")), new Answer(you("why_short"), () -> tell(level, player, speaker, who + ".why")),
+			new Answer(you("bye"), () -> {
+			})));
 	}
 
 	// ---------------------------------------------------------------- the east

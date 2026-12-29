@@ -31,6 +31,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -54,6 +55,8 @@ public final class SparedFolk {
 	private static final long REPLACED = 48000L;
 	/** Whoever strikes one of them is their side's foe for this long (ticks). */
 	private static final int ANGRY = 1200;
+	/** How long somebody who's come for you keeps at it, and how long one who's robbed you can be caught (ticks). */
+	private static final int HUNT = 3600, RUNS = 320;
 
 	/** The two in charge, and the other you's prefix. */
 	static final String LORD = "lord", HEAD = "head", OTHER = "other_";
@@ -66,7 +69,9 @@ public final class SparedFolk {
 		CLERK(Side.EAST, "clerk", 0, null, 20.0, 0.0F, 0), LORD(Side.EAST, "lord", 0, Items.IRON_SWORD, 60.0, 7.0F, 3), EAST(Side.EAST, "east", 4, null, 20.0, 0.0F, 0),
 		HAND(Side.EAST, "hand", 2, null, 24.0, 0.0F, 0), FOREMAN(Side.EAST, "hand", 2, null, 28.0, 0.0F, 0),
 		HEAD(Side.WEST, "head", 0, Items.IRON_AXE, 60.0, 7.0F, 3), GREETER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), HEALER(Side.WEST, "west", 4, null, 24.0, 0.0F, 0),
-		HUNTER(Side.WEST, "hunter", 2, Items.IRON_AXE, 38.0, 6.0F, 3), WEST(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), OTHER(null, "", 0, Items.IRON_SWORD, 40.0, 6.0F, 3);
+		HUNTER(Side.WEST, "hunter", 2, Items.IRON_AXE, 38.0, 6.0F, 3), WEST(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), OTHER(null, "", 0, Items.IRON_SWORD, 40.0, 6.0F, 3),
+		SEER(Side.EAST, "seer", 0, null, 20.0, 0.0F, 0), BUYER(Side.EAST, "east", 4, null, 20.0, 0.0F, 0), SELLER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0),
+		ROBBER(null, "robber", 2, Items.IRON_SWORD, 56.0, 6.0F, 4), BANDIT(null, "robber", 2, Items.STONE_SWORD, 24.0, 4.0F, 1);
 
 		final @Nullable Side side;
 		final String clothes;
@@ -94,12 +99,26 @@ public final class SparedFolk {
 		boolean one() {
 			return this == LORD || this == HEAD || this == OTHER;
 		}
+
+		/** On nobody's side. */
+		boolean outlaw() {
+			return this == ROBBER || this == BANDIT;
+		}
 	}
 
 	/** One of them: where they belong (from the middle of their place) and how far from there they go about. */
 	record Post(String id, Role role, Place place, int x, int z, int roams) {
 		Side side() {
 			return this.role.side != null ? this.role.side : this.place.dx > 0 ? Side.EAST : Side.WEST;
+		}
+
+		/** The middle of where they belong, on {@code level}'s ground: their place's, or the crossroads for the robber there. */
+		BlockPos middle(ServerLevel level, Country land) {
+			if (this.role == Role.ROBBER) {
+				BlockPos cross = land.cross();
+				return cross.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cross.getX(), cross.getZ()) - 1);
+			}
+			return land.at(this.place).atY(ground(level, land, this.place));
 		}
 	}
 
@@ -111,6 +130,12 @@ public final class SparedFolk {
 	private static final Map<String, Long> ANGER = new HashMap<>();
 	private static final Map<Place, Integer> GROUND = new HashMap<>();
 	private static final List<Entity> STALE = new ArrayList<>();
+	/** Those who've come for somebody ({@link #loose}): who, and until when; and when any of them ran with what they took. */
+	private static final Map<String, After> AFTER = new HashMap<>();
+	private static final Map<String, Long> FLED = new HashMap<>();
+
+	private record After(java.util.UUID prey, long until) {
+	}
 
 	private SparedFolk() {
 	}
@@ -123,6 +148,9 @@ public final class SparedFolk {
 		all.add(new Post("gate_0", Role.GUARD, Place.CITY, gx - 5, gz - 5, 0));
 		all.add(new Post("gate_1", Role.GUARD, Place.CITY, gx - 5, gz + 5, 0));
 		all.add(new Post("gate_2", Role.GUARD, Place.CITY, gx + 7, gz + 4, 1));
+		all.add(new Post("seer", Role.SEER, Place.CITY, gx + 6, gz, 1));
+		all.add(new Post("buyer", Role.BUYER, Place.CITY, gx + 20, gz + 8, 2));
+		all.add(new Post(SparedRoad.ROBBER, Role.ROBBER, Place.FIELD, 9, 6, 7));
 		all.add(new Post(LORD, Role.LORD, Place.CITY, -60, -76, 3));
 		for (int i = 0; i < 4; i++) {
 			all.add(new Post("city_guard_" + i, Role.GUARD, Place.CITY, -56 + i % 2 * 16, -66 + i / 2 * 16, 22));
@@ -137,6 +165,7 @@ public final class SparedFolk {
 		all.add(new Post("foreman", Role.FOREMAN, Place.FOUNDRY, -22, -10, 4));
 		all.add(new Post(HEAD, Role.HEAD, Place.TOWN, 0, -33, 2));
 		all.add(new Post("greeter", Role.GREETER, Place.TOWN, 46, -4, 2));
+		all.add(new Post("seller", Role.SELLER, Place.TOWN, 13, 9, 3));
 		all.add(new Post("healer", Role.HEALER, Place.TOWN, -13, 12, 5));
 		for (int i = 0; i < 3; i++) {
 			all.add(new Post("hunter_" + i, Role.HUNTER, Place.TOWN, i * 14 - 14, 18, 24));
@@ -164,6 +193,8 @@ public final class SparedFolk {
 		ANGER.clear();
 		GROUND.clear();
 		STALE.clear();
+		AFTER.clear();
+		FLED.clear();
 	}
 
 	// ---------------------------------------------------------------- who's out
@@ -209,6 +240,8 @@ public final class SparedFolk {
 	static void home() {
 		ABOUT.values().forEach(Entity::discard);
 		ABOUT.clear();
+		AFTER.clear();
+		FLED.clear();
 	}
 
 	private static void rollcall(ServerLevel level, Country land, long time) {
@@ -223,9 +256,10 @@ public final class SparedFolk {
 		}
 		for (Post post : all) {
 			PathfinderMob mob = ABOUT.get(post.id());
-			double near = nearest(level, land.at(post.place()));
+			boolean abed = post.role() == Role.SEER && !SparedGate.seerUp(level);
+			double near = abed ? Double.MAX_VALUE : nearest(level, post.role() == Role.ROBBER ? land.cross() : land.at(post.place()));
 			if (mob != null) {
-				if (near > SLEEPS && nearest(level, mob.blockPosition()) > SLEEPS) {
+				if (abed || near > SLEEPS && nearest(level, mob.blockPosition()) > SLEEPS) {
 					mob.discard();
 					ABOUT.remove(post.id());
 				}
@@ -254,9 +288,13 @@ public final class SparedFolk {
 		CompoundTag from = fresh ? SparedKnown.from(level, post.id()) : kept;
 		RandomSource random = RandomSource.create(level.getSeed() ^ post.id().hashCode() * 31L ^ time * (fresh ? 1L : 0L));
 		BlockPos at = stand(level, land, post, random);
-		if (at == null) {
-			return;
+		if (at != null) {
+			put(level, post, at, from, fresh, random);
 		}
+	}
+
+	/** {@code post} at {@code at}, as {@code from} has them, or somebody new for an empty one. Whether they're there. */
+	private static boolean put(ServerLevel level, Post post, BlockPos at, CompoundTag from, boolean fresh, RandomSource random) {
 		PathfinderMob mob;
 		boolean female = from.isEmpty() ? random.nextBoolean() : from.getBooleanOr("female", false);
 		if (post.role() == Role.OTHER) {
@@ -267,7 +305,7 @@ public final class SparedFolk {
 			mob = SparedPeople.spawn(level, Vec3.atBottomCenterOf(at), random.nextFloat() * 360.0F, female, clothes, from.getStringOr("name", ""), from.getCompoundOrEmpty("look"));
 		}
 		if (mob == null) {
-			return;
+			return false;
 		}
 		mob.addTag(ID + post.id());
 		AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
@@ -285,18 +323,77 @@ public final class SparedFolk {
 			mob.setDropChance(EquipmentSlot.HEAD, 0.05F);
 			mob.setDropChance(EquipmentSlot.CHEST, 0.05F);
 		}
-		if (post.role() == Role.HUNTER) {
-			PowersCompat.give(mob, HUNTS[Math.floorMod(post.id().hashCode(), HUNTS.length)], 0);
+		if (post.role() == Role.HUNTER || post.role() == Role.ROBBER) {
+			PowersCompat.give(mob, post.role() == Role.ROBBER ? "wind" : HUNTS[Math.floorMod(post.id().hashCode(), HUNTS.length)], 0);
 		}
 		ABOUT.put(post.id(), mob);
 		WHO.put(post.id(), post);
-		if (fresh && post.role() != Role.OTHER) {
+		if (fresh && post.role() != Role.OTHER && !AFTER.containsKey(post.id())) {
 			CompoundTag who = new CompoundTag();
 			who.putString("name", mob.getName().getString());
 			who.putBoolean("female", female);
 			who.put("look", SparedPeople.look(mob));
 			who.putBoolean("known", !from.isEmpty());
 			SparedBook.person(level, post.id(), who);
+		}
+		return true;
+	}
+
+	// ---------------------------------------------------------------- those who come for you
+
+	/** Somebody of {@code role} comes for {@code prey} from {@code at}, for a few minutes. False with no room for more of them. */
+	static boolean loose(ServerLevel level, String id, Role role, BlockPos at, ServerPlayer prey) {
+		if (ABOUT.size() >= MOST || about(id) != null) {
+			return false;
+		}
+		AFTER.put(id, new After(prey.getUUID(), level.getGameTime() + HUNT));
+		FLED.remove(id);
+		if (!put(level, new Post(id, role, Place.TOWN, 0, 0, 0), at, new CompoundTag(), true, level.getRandom())) {
+			AFTER.remove(id);
+			return false;
+		}
+		return true;
+	}
+
+	/** {@code id} has what they came for, and runs. */
+	static void flee(String id, long time) {
+		FLED.putIfAbsent(id, time);
+	}
+
+	/** Nobody has {@code id}'s place until {@code time}. */
+	static void away(ServerLevel level, String id, long time) {
+		CompoundTag who = SparedBook.person(level, id).copy();
+		who.putLong("back", time);
+		SparedBook.person(level, id, who);
+	}
+
+	/** The ground at (x, z), to stand on; null where it isn't loaded or is under water. */
+	static @Nullable BlockPos top(ServerLevel level, double x, double z) {
+		BlockPos at = BlockPos.containing(x, 0.0, z);
+		if (!level.isLoaded(at)) {
+			return null;
+		}
+		return floor(level, at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ())), 2);
+	}
+
+	/** One who's come for somebody goes after them, or runs with what they took, and is gone when it's over. */
+	private static void chase(ServerLevel level, Post post, PathfinderMob mob, After after, long time) {
+		ServerPlayer prey = level.getServer().getPlayerList().getPlayer(after.prey());
+		Long fled = FLED.get(post.id());
+		boolean over = prey == null || prey.level() != level || !prey.isAlive() || time > after.until() || mob.distanceToSqr(prey) > 90.0 * 90.0 || post.role() == Role.HUNTER && !SparedBook.of(prey).hunted
+			|| fled != null && time - fled > RUNS;
+		if (over) {
+			mob.discard();
+			ABOUT.remove(post.id());
+			AFTER.remove(post.id());
+			FLED.remove(post.id());
+		} else if (fled != null) {
+			if (mob.getNavigation().isDone()) {
+				Vec3 to = mob.position().subtract(prey.position()).multiply(1.0, 0.0, 1.0).normalize().scale(16.0).add(mob.position());
+				mob.getNavigation().moveTo(to.x, to.y, to.z, 1.15);
+			}
+		} else {
+			PowersCompat.brawl(level, mob, prey, post.role().blow, post.role().rank);
 		}
 	}
 
@@ -310,7 +407,7 @@ public final class SparedFolk {
 
 	/** Somewhere to stand at {@code post}'s own spot, or near it for those who go about; null while its land isn't there. */
 	private static @Nullable BlockPos stand(ServerLevel level, Country land, Post post, RandomSource random) {
-		BlockPos middle = land.at(post.place()).atY(ground(level, land, post.place()));
+		BlockPos middle = post.middle(level, land);
 		for (int i = 0; i < 12; i++) {
 			int wide = post.roams() == 0 ? i / 4 : Math.max(1, post.roams());
 			BlockPos feet = floor(level, middle.offset(post.x() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide), 1, post.z() + (wide == 0 ? 0 : random.nextInt(wide * 2 + 1) - wide)), 3);
@@ -347,11 +444,26 @@ public final class SparedFolk {
 		if (post == null) {
 			return;
 		}
+		After after = AFTER.get(post.id());
+		if (after != null) {
+			chase(level, post, mob, after, time);
+			return;
+		}
+		if (post.role() == Role.ROBBER && SparedRoad.caught()) {
+			mob.setTarget(null);
+			ServerPlayer leader = SparedRoad.leader(level);
+			if (leader != null && mob.distanceToSqr(leader) > 16.0) {
+				mob.getNavigation().moveTo(leader, 1.0);
+			} else {
+				mob.getNavigation().stop();
+			}
+			return;
+		}
 		if (post.role().fights()) {
 			LivingEntity foe = foe(level, land, post, mob, time);
 			if (foe != null) {
 				if (mob.getTarget() == null && foe instanceof ServerPlayer player) {
-					Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.spared." + (post.side() == Side.EAST ? "halt" : "hunt") + "." + mob.getRandom().nextInt(3)), Speech.RED, 24.0);
+					Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.spared." + (post.role().outlaw() ? "rob" : post.side() == Side.EAST ? "halt" : "hunt") + "." + mob.getRandom().nextInt(3)), Speech.RED, 24.0);
 				}
 				PowersCompat.brawl(level, mob, foe, post.role().blow, post.role().rank);
 				return;
@@ -366,7 +478,7 @@ public final class SparedFolk {
 		if (!mob.getNavigation().isDone()) {
 			return;
 		}
-		BlockPos middle = land.at(post.place()).atY(ground(level, land, post.place())), home = middle.offset(post.x(), 1, post.z());
+		BlockPos middle = post.middle(level, land), home = middle.offset(post.x(), 1, post.z());
 		double off = Math.hypot(mob.getX() - home.getX() - 0.5, mob.getZ() - home.getZ() - 0.5);
 		if (off > post.roams() + 1.5) {
 			mob.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.7);
@@ -383,12 +495,12 @@ public final class SparedFolk {
 
 	/** Whoever {@code mob} should be going for, or null: those its side's angry with or wants, whatever would hurt anybody, and the other side's fighters. */
 	private static @Nullable LivingEntity foe(ServerLevel level, Country land, Post post, PathfinderMob mob, long time) {
-		BlockPos home = land.at(post.place());
+		BlockPos home = post.middle(level, land);
 		LivingEntity best = null;
 		double least = SEES * SEES;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES), e -> e != mob && e.isAlive())) {
 			double d = e.distanceToSqr(mob);
-			if (d >= least || !hates(level, post.side(), e, time) || Math.hypot(e.getX() - home.getX(), e.getZ() - home.getZ()) > post.place().clear + CHASES || !mob.hasLineOfSight(e)) {
+			if (d >= least || !(post.role().outlaw() ? robs(e, time) : hates(level, post.side(), e, time)) || Math.hypot(e.getX() - home.getX(), e.getZ() - home.getZ()) > post.place().clear + CHASES || !mob.hasLineOfSight(e)) {
 				continue;
 			}
 			best = e;
@@ -404,9 +516,20 @@ public final class SparedFolk {
 		}
 		Post post = post(e);
 		if (post != null) {
-			return post.side() != side && post.role().fights();
+			return post.role().outlaw() ? !(post.role() == Role.ROBBER && SparedRoad.caught()) : post.side() != side && post.role().fights();
 		}
 		return e instanceof Enemy && e instanceof Mob mob && !(mob instanceof net.minecraft.world.entity.monster.Creeper);
+	}
+
+	/** Whether the robber on the road goes for {@code e}: whoever has a crate, or has struck them. */
+	private static boolean robs(LivingEntity e, long time) {
+		return e instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()
+			&& (SparedRoad.carries(player) || ANGER.getOrDefault(SparedRoad.ROBBER + ":" + player.getUUID(), 0L) > time);
+	}
+
+	/** The robber's been asked nicely. */
+	static void provoke(ServerPlayer player) {
+		ANGER.put(SparedRoad.ROBBER + ":" + player.getUUID(), player.level().getGameTime() + ANGRY);
 	}
 
 	static boolean angry(Side side, ServerPlayer player, long time) {
@@ -423,6 +546,21 @@ public final class SparedFolk {
 
 	private static void struck(LivingEntity hurt, DamageSource source) {
 		Post post = post(hurt);
+		if (hurt instanceof ServerPlayer robbed && source.getEntity() instanceof PathfinderMob robber && robbed.level() instanceof ServerLevel level) {
+			Post by = post(robber);
+			if (by != null && by.role().outlaw()) {
+				SparedRoad.snatch(level, robbed, robber, by.id());
+			}
+		}
+		if (post != null && post.role().outlaw()) {
+			if (source.getEntity() instanceof ServerPlayer player) {
+				provoke(player);
+				if (post.role() == Role.ROBBER && !SparedRoad.caught() && hurt.isAlive() && hurt.getHealth() < hurt.getMaxHealth() * SparedRoad.GIVES_UP && hurt.level() instanceof ServerLevel level) {
+					SparedRoad.yield_(level, hurt, player);
+				}
+			}
+			return;
+		}
 		if (post != null && source.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
 			anger(post.side(), player, hurt.level().getGameTime() + ANGRY);
 		}
@@ -434,6 +572,14 @@ public final class SparedFolk {
 			return;
 		}
 		ABOUT.remove(post.id(), dead);
+		if (!dead.getOffhandItem().isEmpty() && post.role().outlaw()) {
+			dead.spawnAtLocation(level, dead.getOffhandItem().copy());
+			dead.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		}
+		if (AFTER.remove(post.id()) != null) {
+			FLED.remove(post.id());
+			return;
+		}
 		CompoundTag who = SparedBook.person(level, post.id()).copy();
 		if (post.role().one()) {
 			who.putBoolean("dead", true);
@@ -441,7 +587,11 @@ public final class SparedFolk {
 			who.putLong("back", level.getGameTime() + REPLACED);
 		}
 		SparedBook.person(level, post.id(), who);
-		if (source.getEntity() instanceof ServerPlayer player) {
+		if (post.role() == Role.ROBBER) {
+			if (source.getEntity() instanceof ServerPlayer player) {
+				SparedRoad.killed(level, player);
+			}
+		} else if (source.getEntity() instanceof ServerPlayer player) {
 			SparedLaw.killed(level, player, dead, post);
 		}
 	}
