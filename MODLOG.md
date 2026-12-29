@@ -21448,3 +21448,8 @@ When it lets go of a world its soldiers drop and its roots fall, and the ground 
 - **The last punch**: press C again to put what is left into one punch where you aim, up to 45 hearts. A line under the crosshair shows what is left. Then your arms are bare for a minute.
 - **Getting it**: once all eight moves are yours and the gold is over your shoulder, it wakes in a fight as the others did: when you are badly hurt, or with three of them on you. The Gravitas page (H) says so.
 - A lodestone keeps the pole on a tap of C and holds C for this. /unlockall gives it.
+
+## 0.40.58 (2026-12-29): Solmere's ruler calls on All of It (#4431)
+
+- Once in a fight, below half their health, Solmere's ruler stands still with their arms alight for two and a half seconds, and then the gold covers them for 15 seconds: nothing throws them, their punches are drawn twice as fast and their moves come twice as often.
+- Near its end they put the rest of it into one last punch, with the usual yellow warning. Their arms are bare for a minute after.
