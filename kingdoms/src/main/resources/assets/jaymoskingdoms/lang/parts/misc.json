@@ -13,6 +13,8 @@
   "moon.jaymoskingdoms.super_blood": "Super Blood Moon",
   "moon.jaymoskingdoms.harvest": "Harvest Moon",
   "moon.jaymoskingdoms.blue": "Blue Moon",
+  "death.attack.jaymoskingdoms.disintegration": "%1$s was taken apart by %2$s",
+  "death.attack.jaymoskingdoms.disintegration.player": "%1$s was taken apart by %2$s",
   "death.attack.jaymoskingdoms.old_age": "%1$s died peacefully of old age",
   "death.attack.jaymoskingdoms.old_age.player": "%1$s died peacefully of old age",
   "faction_type.jaymoskingdoms.kingdom": "kingdom",

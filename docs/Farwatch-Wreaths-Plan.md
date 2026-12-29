@@ -140,6 +140,7 @@ Each step is a PR of its own. "Check" is what proves it.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).
+   **Built** (`WreathBeam`, `move_wreath_beam`): the harness/suit was already done in section 0; the Shoulder Beam toggles from the skill bar, reaches 48 blocks in the wreath's own `MagicFx.beam` colour for ~25 seconds from full charge, joins `BeamClash`, and merges either solo (sneaking with the wreath suit up) or with an allied wreath bearer firing nearby along the same aim.
 7. **The Gatekeeper's ring.** He wears one when he fights in earnest, his Power Absorber drains yours, his false Gatekeepers go for ring
    bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
    He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.

@@ -129,4 +129,10 @@ public final class Aftermath {
 		Last last = talked(server);
 		return last != null && last.hands().contains(player);
 	}
+
+	/** (Jaymo's Kingdoms, by name) Whether any player has acted on the world falling on the Overworld. */
+	public static boolean acted(MinecraftServer server) {
+		Falls.Fall fall = Falls.on(server, SpaceFlight.HOME);
+		return fall != null && (!fall.deeds().isEmpty() || fall.lifted() > 0 || fall.talks().deal() != Parley.QUIET);
+	}
 }

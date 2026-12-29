@@ -964,7 +964,7 @@ public final class RigOcto {
 		ServerLevel level = player.level();
 		RigMoves.start(player, MOVE_SKEWER);
 		target.hurtServer(level, level.damageSources().playerAttack(player), STAB_DAMAGE * RigActives.levelDamage(player));
-		MagicFx.stroke(level, player.getEyePosition().subtract(0.0, 0.4, 0.0), target.getBoundingBox().getCenter(), 0.12F, FX);
+		MagicFx.stroke(level, player.getEyePosition().subtract(0.0, 0.4, 0.0), target.getBoundingBox().getCenter(), 0.12F, RigFinish.fx(player, FX));
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.2F, 0.8F);
 		servo(player, 1.0F);
 		HOISTS.put(player.getUUID(), new Hoist(target.getUUID()));
@@ -1006,7 +1006,7 @@ public final class RigOcto {
 					launchAway(o, at, 0.9, 0.5);
 				}
 			}
-			MagicFx.ring(level, at.add(0.0, 0.2, 0.0), (float)SPLASH_REACH, FX);
+			MagicFx.ring(level, at.add(0.0, 0.2, 0.0), (float)SPLASH_REACH, RigFinish.fx(player, FX));
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.7F, 0.8F);
 		}
 	}
@@ -1109,8 +1109,8 @@ public final class RigOcto {
 			e.hurtServer(level, level.damageSources().playerAttack(player), damage);
 			launchAway(e, at, 1.1, 0.7);
 		}
-		MagicFx.ring(level, at.add(0.0, 0.2, 0.0), (float)DIVE_REACH, FX);
-		MagicFx.blast(level, at.add(0.0, 0.5, 0.0), 1.2F, FX);
+		MagicFx.ring(level, at.add(0.0, 0.2, 0.0), (float)DIVE_REACH, RigFinish.fx(player, FX));
+		MagicFx.blast(level, at.add(0.0, 0.5, 0.0), 1.2F, RigFinish.fx(player, FX));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
@@ -1131,15 +1131,15 @@ public final class RigOcto {
 			Vec3 pull = eye.subtract(caught.position()).normalize().scale(ANCHOR_PULL);
 			caught.setDeltaMovement(pull.x, Math.max(0.3, pull.y), pull.z);
 			caught.syncVelocity = true;
-			MagicFx.beam(level, from, caught.getBoundingBox().getCenter(), 0.05F, FX, 8);
+			MagicFx.beam(level, from, caught.getBoundingBox().getCenter(), 0.05F, RigFinish.fx(player, FX), 8);
 		} else if (block.getType() != HitResult.Type.MISS) {
 			Vec3 pull = block.getLocation().subtract(player.position()).normalize().scale(ANCHOR_PULL);
 			player.setDeltaMovement(pull.x, Math.max(0.35, pull.y + 0.2), pull.z);
 			player.syncVelocity = true;
 			player.resetFallDistance();
-			MagicFx.beam(level, from, block.getLocation(), 0.05F, FX, 8);
+			MagicFx.beam(level, from, block.getLocation(), 0.05F, RigFinish.fx(player, FX), 8);
 		} else {
-			MagicFx.beam(level, from, end, 0.05F, FX, 4);
+			MagicFx.beam(level, from, end, 0.05F, RigFinish.fx(player, FX), 4);
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
 		servo(player, 1.1F);
@@ -1205,7 +1205,7 @@ public final class RigOcto {
 						launchAway(e, target.position(), 0.8, 0.5);
 					}
 				}
-				MagicFx.ring(level, target.position().add(0.0, 0.2, 0.0), 2.5F, FX);
+				MagicFx.ring(level, target.position().add(0.0, 0.2, 0.0), 2.5F, RigFinish.fx(player, FX));
 				level.playSound(null, hitAt.x, hitAt.y, hitAt.z, SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, 1.0F, 1.1F);
 			}
 		}
@@ -1296,9 +1296,9 @@ public final class RigOcto {
 		}
 		// from where the claws meet, a little ahead of the chest
 		Vec3 from = eye.add(look.scale(1.6)).subtract(0.0, 0.3, 0.0);
-		MagicFx.beam(level, from, end, 0.14F, FX, 6);
-		MagicFx.blast(level, end, 0.9F, FX);
-		MagicFx.ring(level, from, 0.8F, FX);
+		MagicFx.beam(level, from, end, 0.14F, RigFinish.fx(player, FX), 6);
+		MagicFx.blast(level, end, 0.9F, RigFinish.fx(player, FX));
+		MagicFx.ring(level, from, 0.8F, RigFinish.fx(player, FX));
 		com.jaymospowers.core.Shakes.send(player, BLAST_SHAKE, end);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.2F);
 		level.playSound(null, end.x, end.y, end.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
