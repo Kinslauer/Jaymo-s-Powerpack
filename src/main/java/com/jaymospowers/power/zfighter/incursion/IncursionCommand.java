@@ -77,7 +77,26 @@ final class IncursionCommand {
 				c.getSource().sendSuccess(() -> Component.literal("Every lost world is whole again."), true);
 				return 1;
 			}))
+			.then(Commands.literal("pace").then(Commands.argument("step", IntegerArgumentType.integer(0, Pace.MOST)).executes(c -> {
+				Pace.step(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "step"));
+				return pace(c.getSource());
+			})).executes(c -> pace(c.getSource())))
+			.then(Commands.literal("stars").then(Commands.argument("broken", IntegerArgumentType.integer(0, 10)).executes(c -> {
+				Pace.broken(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "broken"));
+				Incursion.set(c.getSource().getServer(), Incursion.state(c.getSource().getServer()));
+				return pace(c.getSource());
+			})))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	/** How often they come now, how long till the next, and how many worlds' stars are out. */
+	private static int pace(CommandSourceStack source) {
+		net.minecraft.server.MinecraftServer server = source.getServer();
+		int due = Incursion.due(server);
+		source.sendSuccess(() -> Component.literal(String.format("One comes about every %d days (step %d of %d%s). %s The stars of %d worlds are out.",
+			Pace.wait(server), Pace.count(server).step(), Pace.MOST, Orchestrator.gone(server) ? ", the Gatekeeper dead" : "",
+			due == Integer.MAX_VALUE ? "Nobody has been to another planet, so none will yet." : "The next is due in " + due / 24000 + " days.", Pace.out(server))), false);
+		return 1;
 	}
 
 	private static int raid(CommandSourceStack source, boolean bombs) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

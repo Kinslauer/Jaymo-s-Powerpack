@@ -50,9 +50,16 @@ public final class Aftermath {
 		server.overworld().setAttached(BREAKERS, Map.copyOf(next));
 	}
 
+	/** How much of the breaking each of {@link #breakers} did. */
+	static Map<UUID, Float> breaking(MinecraftServer server) {
+		Map<UUID, Float> kept = new HashMap<>(server.overworld().getAttachedOrElse(BREAKERS, Map.of()));
+		kept.values().removeIf(share -> share < A_HAND);
+		return kept;
+	}
+
 	/** Whoever broke it: those who only pushed at it, or fought on it, didn't. */
 	static List<UUID> breakers(MinecraftServer server) {
-		return server.overworld().getAttachedOrElse(BREAKERS, Map.of()).entrySet().stream().filter(e -> e.getValue() >= A_HAND).map(Map.Entry::getKey).toList();
+		return List.copyOf(breaking(server).keySet());
 	}
 
 	/** {@code state}'s world is done with, {@code how}; {@code hands} did it. */
@@ -65,8 +72,9 @@ public final class Aftermath {
 	/**
 	 * (Jaymo's Kingdoms, by name) How the sky stands: {how far on the falling world is (0 none, 1 seen, 2 closing in, 3 the last
 	 * day), the world it's falling on, what it is, how many of ours are gone, how the last one ended (0: none has), the world
-	 * that one fell on, what it was, how long ago (ticks), and whether the
-	 * lands have joined (1)}. The worlds are pod destinations, the Overworld -1.
+	 * that one fell on, what it was, how long ago (ticks), whether the
+	 * lands have joined (1), how long the falling one has left (ticks of play), how many steps faster they come than at first
+	 * ({@link Pace}), and whether the Gatekeeper is dead and they come all the same, the Cradle's brake not being held (1)}. The worlds are pod destinations, the Overworld -1.
 	 */
 	public static int[] word(MinecraftServer server) {
 		Incursion.State s = Incursion.state(server);
@@ -74,11 +82,13 @@ public final class Aftermath {
 		Last last = server.overworld().getAttached(LAST);
 		int lost = Integer.bitCount(LostWorlds.all(server));
 		int joined = com.jaymospowers.power.zfighter.pangaea.Pangaea.joined() ? 1 : 0;
+		int left = s.on() ? (int) (s.gap() / Incursion.PACE) : 0, step = Pace.count(server).step();
+		int gone = Orchestrator.gone(server) && !com.jaymospowers.power.zfighter.farshore.ShoreCradle.stayed(server) ? 1 : 0;
 		if (last == null) {
-			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0, joined};
+			return new int[] {stage, s.target(), s.kind(), lost, 0, Incursion.NONE, 0, 0, joined, left, step, gone};
 		}
 		long since = Math.clamp(server.overworld().getGameTime() - last.at(), 0L, (long) Integer.MAX_VALUE);
-		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined};
+		return new int[] {stage, s.target(), s.kind(), lost, last.how(), last.target(), last.kind(), (int) since, joined, left, step, gone};
 	}
 
 	/** Whether the last one to end struck the Overworld: the lands join three days after. */

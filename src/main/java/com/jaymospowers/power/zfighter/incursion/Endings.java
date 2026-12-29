@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * How a falling world ends when it's beaten ({@link Blows}): pushed back into the dark, its people alive, or broken, which
  * rains star metal on the world it was falling on and, if it was a living one, is killing everyone on it (Andy's pick). The
  * prize goes to whoever fought it, shared by what each did, as at a siege: training for a Z Fighter or experience for anyone
- * else, and coin.
+ * else, and coin. A living world's people are on whoever broke it, and on nobody who only pushed.
  */
 public final class Endings {
 	// ---- tuning ----
@@ -53,7 +53,7 @@ public final class Endings {
 		public static final Type<Over> TYPE = new Type<>(JaymosPowers.id("incursion_over"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Over> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
-				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state, 0));
+				Incursion.Sync.CODEC.encode(buf, new Incursion.Sync(p.state, 0, 0));
 				buf.writeBoolean(p.broken);
 			},
 			buf -> new Over(Incursion.Sync.CODEC.decode(buf).state(), buf.readBoolean()));
@@ -79,9 +79,11 @@ public final class Endings {
 	/** Back out into the dark it came from. */
 	static void pushedAway(MinecraftServer server, Incursion.State state) {
 		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), true);
-		Aftermath.write(server, state, Aftermath.PUSHED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
+		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
+		Aftermath.write(server, state, Aftermath.PUSHED, deeds.keySet());
 		boolean living = state.what() == Incursion.Kind.LIVING;
-		over(server, state, false, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
+		Pace.stopped(server);
+		over(server, state, false, deeds, living ? SAVED : STOPPED, living ? "message.jaymospowers.incursion.pushed" : "message.jaymospowers.incursion.pushed_dead");
 	}
 
 	/** In pieces. */
@@ -89,7 +91,11 @@ public final class Endings {
 		Answer.over(server, false, !server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).isEmpty(), false);
 		Aftermath.write(server, state, Aftermath.BROKEN, Aftermath.breakers(server));
 		boolean living = state.what() == Incursion.Kind.LIVING;
-		over(server, state, true, living ? KILLED * Ferry.left(server) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
+		Pace.stopped(server);
+		if (living) {
+			Pace.broken(server);
+		}
+		over(server, state, true, living ? Aftermath.breaking(server) : server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()), living ? KILLED * Ferry.left(server) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");
 		rainOn = state.target();
 		rainLeft = RAIN_TICKS;
 	}
@@ -100,13 +106,15 @@ public final class Endings {
 		Aftermath.write(server, state, Aftermath.LANDED, server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of()).keySet());
 		server.overworld().removeAttached(Blows.DEEDS);
 		LostWorlds.strike(server, state.target());
+		Pace.landed(server, state.target());
 		Incursion.word(server, state.target(), java.util.Arrays.stream(com.jaymospowers.power.zfighter.farshore.ShoreWorld.values()).allMatch(w -> LostWorlds.is(server, w.dest())) ? "dark" : "lost");
 		com.jaymospowers.power.zfighter.wroth.WrothWorlds.over(server, state.target(), true);
-		over(server, state, true, 0.0F, "");
+		over(server, state, true, Map.of(), 0.0F, "");
 		Impact.struck(state);
 	}
 
-	private static void over(MinecraftServer server, Incursion.State state, boolean broken, float karma, String line) {
+	/** It's over. The prize is shared by {@link Blows#DEEDS}; {@code karma} weighs on those in {@code judged}, by their share of it. */
+	private static void over(MinecraftServer server, Incursion.State state, boolean broken, Map<UUID, Float> judged, float karma, String line) {
 		Map<UUID, Float> deeds = server.overworld().getAttachedOrElse(Blows.DEEDS, Map.of());
 		Incursion.end(server);
 		server.overworld().setAttached(Orchestrator.SEEN, true);
@@ -134,7 +142,10 @@ public final class Endings {
 				continue;
 			}
 			float share = Math.max(LEAST_SHARE, deed.getValue() / all);
-			Karma.add(player, karma * Math.min(1.0F, share / WHOLE_SHARE));
+			float weighs = weighs(judged, deed.getKey());
+			if (weighs > 0.0F) {
+				Karma.add(player, karma * weighs);
+			}
 			long coin = KingdomsMoney.worth(Math.round(EMERALDS * share));
 			KingdomsMoney.pay(player, coin);
 			if (Powers.has(player, ZFighterPower.INSTANCE)) {
@@ -147,6 +158,15 @@ public final class Endings {
 				com.jaymospowers.power.zfighter.farshore.town.ShoreFolkTalk.saved(player);
 			}
 		}
+	}
+
+	/** How much of what was done is on {@code who} (0-1), by their share of {@code judged}: all of it from {@link #WHOLE_SHARE} up, none if they're not in it. */
+	static float weighs(Map<UUID, Float> judged, UUID who) {
+		float all = 0.0F, own = judged.getOrDefault(who, 0.0F);
+		for (float share : judged.values()) {
+			all += share;
+		}
+		return own <= 0.0F ? 0.0F : Math.min(1.0F, Math.max(LEAST_SHARE, own / all) / WHOLE_SHARE);
 	}
 
 	/** Star metal out of the sky, round everyone on the world that was saved. */

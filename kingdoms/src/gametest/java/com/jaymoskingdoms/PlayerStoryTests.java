@@ -191,4 +191,17 @@ public final class PlayerStoryTests {
 		v.discard();
 		helper.succeed();
 	}
+
+	/** The last day's bells: twelve strokes as it begins, one fewer every two hours, and one at the last. */
+	@GameTest
+	public void bellsCountTheLastDayDown(final GameTestHelper helper) {
+		check(helper, SkyBells.strokes(24000) == SkyBells.MOST, "the last day should begin with twelve, not " + SkyBells.strokes(24000));
+		int was = SkyBells.MOST + 1;
+		for (int left = 24000; left > 0; left -= SkyBells.APART) {
+			check(helper, SkyBells.strokes(left) == was - 1, "with " + left + " to go it should be one fewer than " + was);
+			was = SkyBells.strokes(left);
+		}
+		check(helper, was == 1 && SkyBells.strokes(1) == 1, "the last should be one stroke");
+		helper.succeed();
+	}
 }

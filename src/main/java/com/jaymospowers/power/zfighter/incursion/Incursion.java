@@ -141,8 +141,8 @@ public final class Incursion {
 		}
 	}
 
-	/** Server → client: the falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each). */
-	public record Sync(State state, int lost) implements CustomPacketPayload {
+	/** Server → client: the falling world as it stands, and the worlds that are gone ({@link LostWorlds}, a bit each), and how many worlds' stars are out ({@link Pace#out}). */
+	public record Sync(State state, int lost, int out) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosPowers.id("incursion"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -154,8 +154,9 @@ public final class Incursion {
 				buf.writeFloat(p.state.pushed);
 				buf.writeFloat(p.state.cracked);
 				buf.writeInt(p.lost);
+				buf.writeVarInt(p.out);
 			},
-			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()), buf.readInt()));
+			buf -> new Sync(new State(buf.readVarInt() + NONE, buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()), buf.readInt(), buf.readVarInt()));
 
 		@Override
 		public Type<Sync> type() {
@@ -188,7 +189,7 @@ public final class Incursion {
 		Answer.init();
 		Lifts.init();
 		Wroth.init();
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server))));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(state(server), LostWorlds.all(server), Pace.out(server))));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			seen = State.QUIET;
 			live = State.QUIET;
@@ -230,9 +231,10 @@ public final class Incursion {
 		return seen;
 	}
 
-	/** (Client) What the server says of it, and of the worlds gone. */
-	public static void seen(State state, int lost) {
+	/** (Client) What the server says of it, of the worlds gone, and of the stars. */
+	public static void seen(State state, int lost, int out) {
 		seen = state;
+		Pace.seen(out);
 		LostWorlds.seenAll(lost);
 	}
 
@@ -337,8 +339,13 @@ public final class Incursion {
 		if (!begin(server, target, Kind.WROTH)) {
 			return false;
 		}
-		set(server, state(server).at(CLOSING + PACE * EVERY));
+		unwarned(server);
 		return true;
+	}
+
+	/** The one that has just come is all but closing in: nobody saw it in time ({@link Pace#sudden}). */
+	static void unwarned(MinecraftServer server) {
+		set(server, state(server).at(CLOSING + PACE * EVERY));
 	}
 
 	/** Whether a world is falling on one of ours (Jaymo's Kingdoms asks, by name). */
@@ -403,7 +410,7 @@ public final class Incursion {
 	}
 
 	private static void tell(MinecraftServer server, State state) {
-		Sync sync = new Sync(state, LostWorlds.all(server));
+		Sync sync = new Sync(state, LostWorlds.all(server), Pace.out(server));
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, sync);
 		}

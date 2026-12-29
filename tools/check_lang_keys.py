@@ -41,6 +41,10 @@ TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
 # (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
 # it (purist and noble tyrant speak their own lines), nextInt(4).
 FAMILIES = [
+	# SkyTalk: what's said of the pace (nextInt(REMARKS = 2)) and of the Gatekeeper's death (nextInt(LINES = 3))
+	('talk.jaymoskingdoms.sky.again.sooner.{0}', [['0', '1']]),
+	('talk.jaymoskingdoms.sky.gone.{0}.{1}', [['first', 'hood', 'why'], ['0', '1', '2']]),
+	('talk.jaymoskingdoms.sky.q.still{0}', [['', '.i_say']]),
 	# PlayerStory.wordings: each Kind's lines for who was there, who heard it with your name and who heard it without (3 each)
 	('story.jaymoskingdoms.told.{0}.{1}.{2}', [['raid', 'siege', 'rescue', 'escape', 'rescuer', 'outlaw', 'broke_out', 'ate_dead', 'pit', 'aim', 'truth_told'], ['there', 'heard', 'far'], ['0', '1', '2']]),
 	('story.jaymoskingdoms.told.aim_broken.{0}.{1}', [['heard', 'far'], ['0', '1', '2']]),

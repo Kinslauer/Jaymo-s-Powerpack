@@ -124,3 +124,10 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
    - Built: the **Patron Portion** (Andy, 2026-12-28: "cloak the ball of worlds in light as it passes to give it more of a legendary pickup feel. and it should
      also be an item animated like that in game when players are given the power. im still working on a name but maybe the "patron portion""). It rises out of him
      when he's killed and goes to whoever killed him (`PatronPortion`). Its line, for Andy to approve: "What seven patrons gave him, and the rest never did."
+11. **Closer to the comics** (Andy's picks, 2026-12-28, all nineteen of `Incursions-SecretWars pick-list`; the steps are in the vault's
+   `Picklists/Incursions-SecretWars-Plan.md`). This replaces "about every 40 days" and "one at a time" above.
+   - Built: the pace (`Pace`): a landing brings the next one sooner, one stopped wins some of it back, half as often with the Gatekeeper dead,
+     about one in eight with no warning; stars go out for worlds lost, and for worlds broken with people on them (Kingdoms `StarsOut`); town bells
+     count down the last day (Kingdoms `SkyBells`); only whoever broke a living world answers for its people.
+   - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the
+     constellations' own stars never go; twelve strokes at first, one fewer every two hours; what people say of his death.
