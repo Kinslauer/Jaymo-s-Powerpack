@@ -15,6 +15,8 @@
 	"item.jaymospowers.living_blade.desc": "Keener for every life it takes. Don't let it go hungry.",
 	"item.jaymospowers.living_blade.fed": "Fed: %s of %s",
 	"entity.jaymospowers.reef_drake": "Reef Drake",
+	"entity.jaymospowers.great_drake": "Great Drake",
+	"message.jaymospowers.reef.crossed": "The Reef felt that. It knows you now",
 	"boss.jaymospowers.reef_king": "The Reef King",
 	"message.jaymospowers.reef.charted": "The Hollow will let you through now. What's past it is on your star map.",
 	"message.jaymospowers.living_blade.dull": "The blade grows dull in your hand. It is hungry.",

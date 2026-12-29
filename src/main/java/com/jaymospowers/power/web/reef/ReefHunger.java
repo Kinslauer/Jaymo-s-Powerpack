@@ -38,6 +38,8 @@ public final class ReefHunger {
 	/** How often it looks (ticks), how many blocks it takes a look at the most, and how near a player it takes dropped things. */
 	private static final int LOOKS = 40, GULPS = 6;
 	private static final double NEAR = 48.0;
+	/** How near a lamp has to be to count towards the light somebody is making (blocks). */
+	private static final int LIT = 24;
 	private static final int VIOLET = 0x3A2A58;
 
 	/** A block put down there, and when it goes (the game's time). */
@@ -74,6 +76,39 @@ public final class ReefHunger {
 		laid.add(new Morsel(at.immutable(), level.getGameTime() + LEAST + level.getRandom().nextInt(MOST - LEAST)));
 		chunk.setAttached(LAID, List.copyOf(laid));
 		CHUNKS.add(chunk.getPos().pack());
+	}
+
+	/** Whether somebody put down what stands at {@code at}. */
+	public static boolean laidAt(ServerLevel level, BlockPos at) {
+		LevelChunk chunk = level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4);
+		if (chunk == null) {
+			return false;
+		}
+		for (Morsel morsel : chunk.getAttachedOrElse(LAID, List.<Morsel>of())) {
+			if (morsel.at.equals(at)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** How much light has been laid out near {@code at}: what every lamp within {@link #LIT} blocks gives, together. */
+	public static int glare(ServerLevel level, BlockPos at) {
+		int glare = 0;
+		for (int x = at.getX() - LIT >> 4; x <= at.getX() + LIT >> 4; x++) {
+			for (int z = at.getZ() - LIT >> 4; z <= at.getZ() + LIT >> 4; z++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+				if (chunk == null) {
+					continue;
+				}
+				for (Morsel morsel : chunk.getAttachedOrElse(LAID, List.<Morsel>of())) {
+					if (morsel.at.closerThan(at, LIT)) {
+						glare += level.getBlockState(morsel.at).getLightEmission();
+					}
+				}
+			}
+		}
+		return glare;
 	}
 
 	private static void tick(MinecraftServer server) {

@@ -137,6 +137,33 @@ final class XenoformDebugCommand {
 						com.jaymospowers.power.web.ReefWorld.spawnDrakeAt(player.level(), player.position().add(look.scale(12.0)).add(0.0, 8.0, 0.0));
 						c.getSource().sendSuccess(() -> Component.literal("A Reef drake is overhead."), false);
 						return 1;
+					}))
+					.then(Commands.literal("great").executes(c -> {
+						// the great drake, coming in from a way off
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						boolean came = com.jaymospowers.power.web.ReefWorld.spawnGreat(player.level(), player.position().add(80.0, 50.0, 0.0)) != null;
+						c.getSource().sendSuccess(() -> Component.literal(came ? "The great drake is out there." : "The great drake couldn't come."), false);
+						return 1;
+					}))
+					.then(Commands.literal("lost").executes(c -> {
+						// one of the lost, 8 blocks ahead: beat them down to cut them free
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						Vec3 look = player.getLookAngle().horizontal();
+						look = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize();
+						com.jaymospowers.power.web.ReefWorld.spawnLost(player.level(), net.minecraft.core.BlockPos.containing(player.position().add(look.scale(8.0))));
+						c.getSource().sendSuccess(() -> Component.literal("Somebody lost is walking towards you."), false);
+						return 1;
+					}))
+					.then(Commands.literal("belly").executes(c -> {
+						// (on the Reef) down by the throne
+						ServerPlayer player = c.getSource().getPlayerOrException();
+						if (!com.jaymospowers.power.web.ReefWorld.is(player.level())) {
+							c.getSource().sendFailure(Component.literal("Only on the Black Reef."));
+							return 0;
+						}
+						net.minecraft.core.BlockPos seat = com.jaymospowers.power.web.reef.ReefLand.seat();
+						player.teleportTo(seat.getX() + 0.5, seat.getY() + 1.0, seat.getZ() + 34.5);
+						return 1;
 					})))
 				.then(Commands.literal("unlock")
 					.then(Commands.argument("alien", StringArgumentType.word())
