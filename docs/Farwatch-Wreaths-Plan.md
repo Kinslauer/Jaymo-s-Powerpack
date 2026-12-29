@@ -16,6 +16,8 @@ Picks: `docs/vault/Live/Picklists/Farwatch-rings pick-list.md` (2026-12-28, 71 o
 - **Worn**: the wreath's powers work whenever it's worn. It hangs over the chest and turns, and the amulet's eye button hides it.
 - **The suit**: called and sent back from the skill bar. It protects (8 armour and 4 toughness, 60% beside a power) and drains the charge,
   about eight minutes from full. It goes back when the charge runs out. **No headgear on any of them.**
+- **The suits changed the same day** ("what if the wreath imbued the actual armor sets the watchers wear?"): each is now a Fantasy Armor set in the
+  wreath's colour with its trim alight (`client/wreaths/WreathFantasyArmor`). What the next line describes is drawn only without that mod.
 - All nine suits and wreaths are drawn and animated already (`client/wreaths/WreathSuitMesh`): earth's slabs from the ground, water pouring out,
   fire burning outward, five strikes of lightning, blood's veins then plates then thorns, a wind, crystal, ash, a climbing line of light.
 - So step 6's harness is done and needs no model from Gemini. Left of step 6 is the Shoulder Beam. In section 6 the ring icons and the
@@ -117,7 +119,8 @@ Each step is a PR of its own. "Check" is what proves it.
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).
 7. **The Gatekeeper's ring.** He wears one when he fights in earnest, his Power Absorber drains yours, his false Gatekeepers go for ring
-   bearers first, and the swap key. **Waits on the Gatekeeper's own plan**, since Power Absorber and the false Gatekeepers aren't in the game yet.
+   bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
+   He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.
 8. **Beacons, the Citadel Core, the staff and the gilding**, each with a way to get it.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
 

@@ -72,6 +72,15 @@ public abstract class StarlightBoss extends Monster {
 		return true;
 	}
 
+	/** How much of its bar is full. */
+	protected float barShare() {
+		return this.getHealth() / this.getMaxHealth();
+	}
+
+	/** Its bar has just gone to everyone who should see it. */
+	protected void shown(ServerBossEvent bar) {
+	}
+
 	/** Its moves. */
 	protected abstract Behaviors<? extends StarlightBoss> behaviors();
 
@@ -139,8 +148,9 @@ public abstract class StarlightBoss extends Monster {
 		}
 		if (this.activated() && this.great()) {
 			this.bar.setName(this.getDisplayName());
-			this.bar.setProgress(this.getHealth() / this.getMaxHealth());
+			this.bar.setProgress(Math.clamp(this.barShare(), 0.0F, 1.0F));
 			BossBars.show(level, this, this.bar);
+			this.shown(this.bar);
 		} else {
 			this.bar.removeAllPlayers();
 		}

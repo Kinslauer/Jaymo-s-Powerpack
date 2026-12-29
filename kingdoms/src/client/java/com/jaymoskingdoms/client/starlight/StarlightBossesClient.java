@@ -12,6 +12,7 @@ public final class StarlightBossesClient {
 	}
 
 	static void register() {
+		GatekeeperOutfits.init();
 		EntityRenderers.register(StarlightBosses.THE_GATEKEEPER, TheGatekeeperRenderer::new);
 		EntityRenderers.register(StarlightBosses.FALSE_GATEKEEPER, TheGatekeeperRenderer::new);
 		EntityRenderers.register(StarlightBosses.GAUNTLET_MISSILE, context -> new ThrownItemRenderer<>(context, 0.55F, true));
