@@ -176,7 +176,7 @@ final class DeadMansBargain {
 	}
 
 	/** The nearest piece of another world's with people on it, and whose hold isn't without its lord: where it is, or null. */
-	private static @Nullable Map.Entry<String, BlockPos> other(ServerLevel level, Hold hold) {
+	private static Map.@Nullable Entry<String, BlockPos> other(ServerLevel level, Hold hold) {
 		PangaeaLand land = Pangaea.land(level);
 		if (land == null) {
 			return null;
