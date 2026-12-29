@@ -7,6 +7,7 @@ import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.power.web.reef.ReefShape;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -57,10 +58,11 @@ final class HollowSky {
 
 	// ---------------------------------------------------------------- the dark on the other side
 
-	/** From the Reef's own ground: the same few smudges in a black sky. */
+	/** From the Reef's own ground, or Dimmet's: the same few smudges in a black sky. */
 	private static void overTheReef(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || !ReefWorld.is(minecraft.level) || context.levelState().cameraRenderState.pos.y < ReefShape.BELLY_Y + ReefShape.BELLY_HIGH) {
+		boolean dimmet = minecraft.level != null && Dimmet.is(minecraft.level);
+		if (minecraft.level == null || !dimmet && (!ReefWorld.is(minecraft.level) || context.levelState().cameraRenderState.pos.y < ReefShape.BELLY_Y + ReefShape.BELLY_HIGH)) {
 			return;
 		}
 		// (laid out past the land, so its ridges stand in front of them)
@@ -69,6 +71,10 @@ final class HollowSky {
 		poseStack.pushPose();
 		poseStack.scale(spread, spread, spread);
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HighSkyClient.ATLAS), (pose, buffer) -> galaxies(buffer, pose));
+		if (dimmet) {
+			// (and the Reef, half over the edge of the land)
+			reef(context, poseStack, Dimmet.CENTRE, minecraft.level.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		}
 		poseStack.popPose();
 	}
 

@@ -5,6 +5,8 @@ import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.chrono.future.Future;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
+import com.jaymospowers.power.zfighter.dimmet.DimmetLand;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.pod.PodPart;
@@ -107,12 +109,12 @@ public final class ZFighterSpace {
 	/** (0.18.6) The fuel a pod holds at most, and how long the way to each world is (leagues from home), by destination index. */
 	public static final int MAX_FUEL = 12;
 	public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, MAX_FUEL);
-	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8, 10, 10, 10, 10, 10, 10};
+	public static final int[] COSTS = {1, 3, 3, 4, 6, 2, 0, 3, 8, 8, 10, 10, 10, 10, 10, 10, 8};
 	/**
 	 * What lifting a pod off a world burns, by index (Andy, 2026-12-26: "pay for taking off and boosting; cruising free"): the heavier
 	 * the world, the more. {@link #LIFT_HOME} from home and anywhere that isn't a far world.
 	 */
-	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4, 3, 3, 2, 2, 3, 3};
+	public static final int[] LIFTS = {1, 4, 3, 3, 2, 3, 2, 2, 3, 4, 3, 3, 2, 2, 3, 3, 2};
 	public static final int LIFT_HOME = 2;
 	/** The blue giant's ring from its own moon, the Verdant World, and back: a short hop. */
 	public static final int GIANT_HOP_COST = 1;
@@ -174,6 +176,8 @@ public final class ZFighterSpace {
 	public static final int MOON = 0, RUSTFALL = 1, GLACIA = 2, CINDER = 3, MAW = 4, VERDANT = 5, FUTURE = 6, GIANT = 7, REEF = 8, SOLMERE = 9;
 	/** The Far Shore's six, by the red sun ({@code farshore/ShoreWorld}, in its order). */
 	public static final int HALFDAY = 10, FATHOM = 11, TWAIN = 12, CULLET = 13, LONGBONE = 14, WORKS = 15;
+	/** The one world still alive by the Black Reef ({@code dimmet/Dimmet}). */
+	public static final int DIMMET = 16;
 
 	private static ResourceKey<Level> dimension(String name) {
 		return ResourceKey.create(Registries.DIMENSION, JaymosPowers.id(name));
@@ -196,6 +200,8 @@ public final class ZFighterSpace {
 		new Dest("cullet", dimension("cullet"), Kind.SURFACE, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("longbone", dimension("longbone"), Kind.SURFACE, Blocks.CALCITE, Blocks.SHROOMLIGHT),
 		new Dest("works", dimension("works"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
+		// (not a lamp on it: they'd see)
+		new Dest("dimmet", dimension("dimmet"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE),
 	};
 
 	/** Where a player came from before the far places, kept through death: the dimension and the pod he used. */
@@ -293,6 +299,7 @@ public final class ZFighterSpace {
 		ZFighterPlanetBeats.init();
 		ZFighterPodTrip.init();
 		Solmere.init();
+		Dimmet.register();
 		MawCities.init();
 		com.jaymospowers.power.zfighter.perrito.Perrito.init();
 	}
@@ -392,7 +399,8 @@ public final class ZFighterSpace {
 	/** (0.18.53) The worlds {@code player} may fly to: the charts he has read (a creative pilot has them all). */
 	public static int readCharts(ServerPlayer player) {
 		return (player.isCreative() ? Charts.ALL : Charts.readMask(player)) | (player.isCreative() || com.jaymospowers.power.web.ReefWorld.charted(player) ? 1 << REEF : 0)
-			| (Solmere.charted(player) ? 1 << SOLMERE : 0) | (player.isCreative() || com.jaymospowers.power.zfighter.farshore.FarShore.been(player) ? SHORE : 0);
+			| (Solmere.charted(player) ? 1 << SOLMERE : 0) | (player.isCreative() || com.jaymospowers.power.zfighter.farshore.FarShore.been(player) ? SHORE : 0)
+			| (player.isCreative() || Dimmet.charted(player) ? 1 << DIMMET : 0);
 	}
 
 	/** The Far Shore's six, a bit each. */
@@ -412,7 +420,7 @@ public final class ZFighterSpace {
 	/** A trip from world {@code from} to world {@code to} (indices; {@link #HOME_INDEX} for home) passes the Hollow and is dragged off course. */
 	public static boolean skirtsHollow(int from, int to) {
 		// (one to the Black Reef or back goes through it)
-		return from != REEF && to != REEF && pastHollow(from) != pastHollow(to);
+		return from != REEF && to != REEF && from != DIMMET && to != DIMMET && pastHollow(from) != pastHollow(to);
 	}
 
 	/** The index of the far world {@code level} is, or {@link #HOME_INDEX}. */
@@ -460,7 +468,10 @@ public final class ZFighterSpace {
 			// (from one of the Far Shore's to another: near neighbours)
 			return SHORE_HOP_COST;
 		}
-		if (index == REEF || at == REEF && !shore) {
+		if (index == DIMMET && at == REEF || index == REEF && at == DIMMET) {
+			return SHORE_HOP_COST;
+		}
+		if (index == REEF || index == DIMMET || (at == REEF || at == DIMMET) && !shore) {
 			// (through the Hollow, which stands still)
 			return COSTS[REEF];
 		}
@@ -504,14 +515,14 @@ public final class ZFighterSpace {
 		return null;
 	}
 
-	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring, the Black Reef and Solmere. */
+	/** Whether {@code level} is one of the places the pod made new (not the Verdant World or the future): five, the giant's ring, the Black Reef, Dimmet and Solmere. */
 	static boolean far(ResourceKey<Level> level) {
 		for (int i = MOON; i <= MAW; i++) {
 			if (DESTS[i].level() == level) {
 				return true;
 			}
 		}
-		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level
+		return DESTS[GIANT].level() == level || DESTS[REEF].level() == level || DESTS[SOLMERE].level() == level || DESTS[DIMMET].level() == level
 			|| com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(indexOf(level));
 	}
 
@@ -851,7 +862,8 @@ public final class ZFighterSpace {
 				return saved;
 			}
 		}
-		BlockPos spot = fixed != null ? fixed : saved != null ? saved : dest == DESTS[REEF] ? com.jaymospowers.power.web.reef.ReefLand.landing(level) : find(level, dest);
+		BlockPos spot = fixed != null ? fixed : saved != null ? saved : dest == DESTS[REEF] ? com.jaymospowers.power.web.reef.ReefLand.landing(level)
+			: dest == DESTS[DIMMET] ? DimmetLand.landing(level) : find(level, dest);
 		build(level, dest, spot, withPod);
 		level.setAttached(PAD, spot);
 		if (dest.kind() == Kind.WRECKS) {

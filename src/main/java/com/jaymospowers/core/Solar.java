@@ -2,6 +2,8 @@ package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -253,6 +255,7 @@ public final class Solar {
 		return switch (index) {
 			case ZFighterSpace.MAW -> seen(SKY[ZFighterSpace.MAW][0], MAW_ORBIT, false);
 			case ZFighterSpace.REEF -> new double[] {0.0, 0.0};
+			case ZFighterSpace.DIMMET -> new double[] {(Dimmet.CENTRE.x - Hollow.REEF.x) / SCALE, (Dimmet.CENTRE.z - Hollow.REEF.z) / SCALE};
 			case ZFighterSpace.SOLMERE -> seen(SOLMERE_RA, SOLMERE_ORBIT, false);
 			case HOLLOW -> seen(HOLLOW_RA, HOLLOW_ORBIT, false);
 			default -> null;
@@ -361,7 +364,7 @@ public final class Solar {
 			case ZFighterSpace.SOLMERE -> Math.PI * 2.0 * (Math.floorMod(clock, SOLMERE_DAY) + partial) / SOLMERE_DAY;
 			case ZFighterSpace.MOON, ZFighterSpace.VERDANT -> Math.atan2(towardsX, towardsZ);
 			case ZFighterSpace.CINDER, ZFighterSpace.MAW,
-				ZFighterSpace.REEF -> 0.0;
+				ZFighterSpace.REEF, ZFighterSpace.DIMMET -> 0.0;
 			default -> Double.NaN;
 		};
 	}

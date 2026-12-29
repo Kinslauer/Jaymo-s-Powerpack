@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.web.ReefHeart;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -80,6 +81,7 @@ final class DeadWorlds {
 			return;
 		}
 		float beat = ReefHeart.glow(minecraft.level.getGameTime(), 0.5);
+		dark(context, minecraft, camera, beat);
 		for (int i = 0; i < SpacePlaces.ALL.size(); i++) {
 			SpacePlaces.Place place = SpacePlaces.ALL.get(i);
 			if (place.kind() != SpacePlaces.Kind.DEAD) {
@@ -96,6 +98,36 @@ final class DeadWorlds {
 			Vec3 middle = rel.scale(at / far), reef = Hollow.REEF.subtract(centre).normalize();
 			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(HighSkyClient.ATLAS), (pose, buffer) -> ball(buffer, pose, shape, middle, size, reef, beat));
 		}
+	}
+
+	/** Dimmet: a round black thing you'd only see for what it hides, or when the Reef's heart beats and catches the edge of it. */
+	private static void dark(LevelRenderContext context, Minecraft minecraft, Vec3 camera, float beat) {
+		Vec3 rel = Dimmet.CENTRE.subtract(camera);
+		double far = rel.length();
+		if (far > SEEN || far <= Dimmet.RADIUS + 1.0 || FarShoreSky.hidden(camera, Dimmet.CENTRE, far)) {
+			return;
+		}
+		double at = Math.min(far, minecraft.options.getEffectiveRenderDistance() * 16.0 * LAID), size = Dimmet.RADIUS * at / far;
+		Vec3 middle = rel.scale(at / far), reef = Hollow.REEF.subtract(Dimmet.CENTRE).normalize();
+		int rings = LowEndMode.on() ? RINGS : RINGS * 2, pieces = LowEndMode.on() ? PIECES : PIECES * 2;
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(HighSkyClient.ATLAS), (pose, buffer) -> {
+			for (int r = 0; r < rings; r++) {
+				for (int p = 0; p < pieces; p++) {
+					Vec3 a = round(r, p, rings, pieces), b = round(r, p + 1, rings, pieces), c = round(r + 1, p + 1, rings, pieces), d = round(r + 1, p, rings, pieces);
+					quad(buffer, pose, middle.add(a.scale(size)), dusk(a, reef, beat), middle.add(b.scale(size)), dusk(b, reef, beat), middle.add(c.scale(size)), dusk(c, reef, beat),
+						middle.add(d.scale(size)), dusk(d, reef, beat));
+				}
+			}
+		});
+	}
+
+	private static Vec3 round(int r, int p, int rings, int pieces) {
+		double down = Math.PI * r / rings, turn = Math.PI * 2.0 * p / pieces;
+		return new Vec3(Math.sin(down) * Math.cos(turn), Math.cos(down), Math.sin(down) * Math.sin(turn));
+	}
+
+	private static int dusk(Vec3 n, Vec3 reef, float beat) {
+		return ARGB.srgbLerp(0.05F + beat * (float) Math.max(0.0, n.dot(reef)) * 0.75F, 0xFF060608, 0xFF000000 | RED);
 	}
 
 	private static void ball(VertexConsumer buffer, PoseStack.Pose pose, Shape shape, Vec3 middle, double size, Vec3 reef, float beat) {

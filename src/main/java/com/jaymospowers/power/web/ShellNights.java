@@ -468,7 +468,7 @@ public final class ShellNights {
 
 	/** A drake out here has struck {@code body}: somebody it can take may get up his. */
 	static void struck(ServerLevel level, LivingEntity body) {
-		if (!(body instanceof Mob mob) || !takeable(mob) || !BlackShell.here(level.getServer()) || level.getRandom().nextFloat() > TAKES) {
+		if (!(body instanceof Mob mob) || !takeable(mob) || !BlackShell.here(level.getServer()) && !com.jaymospowers.power.zfighter.dimmet.Dimmet.is(level) || level.getRandom().nextFloat() > TAKES) {
 			return;
 		}
 		if (level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(64.0), Taken::is).size() < MOST_TAKEN) {

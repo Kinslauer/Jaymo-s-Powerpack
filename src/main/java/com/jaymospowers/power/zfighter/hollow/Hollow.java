@@ -4,6 +4,7 @@ import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.dimmet.Dimmet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -59,9 +60,9 @@ public final class Hollow {
 		return at.z > EDGE;
 	}
 
-	/** Whether {@code entity} is there: out in its dark, or on the Reef. */
+	/** Whether {@code entity} is there: out in its dark, on the Reef, or on Dimmet. */
 	public static boolean there(net.minecraft.world.entity.Entity entity) {
-		return ReefWorld.is(entity.level()) || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
+		return ReefWorld.is(entity.level()) || Dimmet.is(entity.level()) || entity.level().dimension() == SpaceFlight.DEEP_SPACE && over(entity.position());
 	}
 
 	/** The end of it on {@code at}'s side. */
