@@ -81,7 +81,7 @@ public final class PoolPick {
 			return null;
 		}
 		long seed = state.getLevelSeed();
-		List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(set.structures());
+		List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(RegionalStyles.weighted(state, chunk, realm, set.structures()));
 		if (options.size() == 1) {
 			return stands(registries, templates, ground, climate, seed, chunk, options.getFirst().structure(), realm) ? options.getFirst().structure() : null;
 		}
