@@ -20953,3 +20953,34 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - A test's plot lands anywhere in its chunk, and only the plot's own chunks were kept awake. Whoever stepped a few blocks over the edge could be in
   a sleeping one, frozen or not to be found. Now the ground a chunk out is awake before a test begins (`PlotGroundMixin`, `PlotWaitMixin`), and
   `PlotGroundTests` fails if it ever isn't. This is the likely cause of the Mercy wreath's Exchange failing now and then.
+
+## 0.40.6 (2026-12-29): Incursions keep a pace, and the stars go out (#4366)
+
+- **The pace**: a world that lands brings the next one sooner (40 days between them at first, down to 10), and one you stop wins some of that back. With the Gatekeeper dead they come half as often.
+- **No warning**: about one in eight is only seen once it's closing in, with 40 minutes left. Never your first.
+- **Stars go out** for every world lost, or broken with people on it. A lost world made whole again has its stars back.
+- **Karma**: when a living world breaks, only those who broke it answer for its people. Pushing it away no longer costs you karma if somebody else breaks it.
+- Operators: `/incursion pace [0-5]`, `/incursion stars <0-10>`.
+- `incursion.Pace` (new), `Comings`, `Endings`, `Aftermath`, `FallingSky`. Game tests in `IncursionTests`; not played.
+
+## 0.40.7 (2026-12-29): How a sigil wreath finds you (#4371)
+
+- **Deeds draw it.** What you do counts, unseen and unsaid, toward the wreath of its element: Verdant Resolve (earth: a hard fall lived through,
+  crops and saplings planted, blows met on a shield, stone dug, an iron golem built), Azure Hope (water: the sick cured, the downed raised, somebody
+  carried up out of drowning, fishing, swimming, the drowned slain), Indigo Mercy (air: flying, lightning lived through, somebody caught as they fall,
+  phantoms, bees bred, great heights), Violet Devotion (ice: a night spent freezing, a companion kept warm by a fire, taming and breeding in the
+  cold, strays, snow golems) and Starlight Dawn (curing, raising, slaying the dead, a night watched through, a raid won). One kind of deed only
+  counts for so much in a day, so no one kind brings it in under three.
+- **The dream.** With enough in you, you dream of it as you sleep, in its own colour. The next day, awake under the open sky and out of a fight,
+  it comes down and hangs before you. Use it to take it. Walk 16 blocks off, or leave it three minutes, and it goes, and starts counting afresh.
+  Log out, die or be drawn into a fight and it comes again.
+- It only calls while nobody has it, and never somebody who already carries a wreath (but for Starlight Dawn). No star holds one that's on its way.
+- **Handing one over**: sneak and use it on another player. The wreath moves, never a copy, and your bond with it ends.
+- **Whoever stays away loses it.** 14 days offline, counted only while the server runs, and the wreath is back among the stars; the one they had is
+  gone when next it's carried. The gamerule `jaymospowers:wreath_days_away` sets the days (0: never).
+- Crimson Wrath, Amber Dread, Ochre Avarice and Ashen Eclipse call nobody until their villains are in the game. They still fall in stars.
+- A night a wreath comes in a dream, no power's dream or nightmare does.
+- Code: `wreaths/WreathDeeds` (what counts), `WreathCalls` (the dream, the hand over, who has been away), `CallingWreath` (the one in the air),
+  `DreamCall`/`DreamView` (the dream shown), four mixins on the game's own advancement triggers (tamed, bred, built, cured).
+- Cost: on the server a look at each player a second, the game's own counts read every 10 seconds, and carriers once a minute.
+- Game tests: `WreathCallsTests`. Not played: how the dream and the coming look and feel hasn't been seen.

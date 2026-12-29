@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 3 are in the game
-(PRs #4355, #4357 and #4365) and step 4 is built (branch `claude/gatekeeper-spells`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 4 are in the game
+(PRs #4355, #4357, #4365 and #4367) and step 5 is built (branch `claude/gatekeeper-second-spells`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -124,15 +124,17 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 5: His spells, second stage
 
-*Can start now.*
+*Built.* From the time his hood splits. He draws five of the ten for each fight: two of the four that hold, and three of the other six (`GatekeeperSpells.has`).
 
-**In play:** Four Images, Kneel, Shackles, Force Cage, Vortex, Levitation, Life Siphon, Hellfire, Gatekeeper Storm and Domination.
+- **Hold:** Kneel (nine blocks, in sight of him, 4 damage), Shackles (5), Force Cage (6 as it breaks) and Levitation (6 as they're thrown down). The last three mark the spot 0.8 seconds before.
+- A hold is 1.5 seconds. Nothing else may hold anybody while one's on or for ten seconds after, his Seize included. Who's held can still strike, guard and eat.
+- **Vortex** draws in within seven blocks for 3.5 seconds, then 10 within three. **Hellfire** is 9 where it lands, then 2 every half second for five seconds, and no block burns.
+- **Gatekeeper Storm:** 28 strikes of 8 round him within 14 blocks, each marked like Eldritch Storm's, none of them aimed. The two never run together.
+- **Life Siphon:** 2 from them and 6 to him every half second for up to three seconds. A blow, eleven blocks or a wall ends it, and it never mends him past where his stage began.
+- **Domination** turns up to five wild monsters within 17 blocks for 15 seconds. Never pets, guards, villagers, players, named monsters, great foes, or anything on somebody's side.
+- **Four Images:** `GatekeeperImage`, three of them for ten seconds. They take his poses and do nothing.
 
-- Anything that holds a player lasts about a second and a half, never twice running, and a second hold can't start while one is on.
-- Domination turns wild monsters only. Never pets, guards, villagers or players.
-- He uses a handful in each fight, not all ten, so no two fights are alike.
-
-*Check:* Game tests on the hold limit and on who Domination can reach.
+*Check:* `GatekeeperSpellTests`: the hold limit, whom Domination can reach, and that each does what it shows and ends.
 
 ### Step 6: His spells, last stage
 

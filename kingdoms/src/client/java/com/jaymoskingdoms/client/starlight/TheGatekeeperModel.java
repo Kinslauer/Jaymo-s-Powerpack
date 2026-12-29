@@ -20,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedModel<GatekeeperState> {
 	private final ModelPart root, body, head, leftArm, rightArm, leftHand, rightHand, leftLeg, rightLeg;
 	private final KeyframeAnimation sit, stand, talk, run, block;
-	private final KeyframeAnimation[] moves = new KeyframeAnimation[34];
+	private final KeyframeAnimation[] moves = new KeyframeAnimation[44];
 
 	TheGatekeeperModel(ModelPart mesh) {
 		super(mesh);
@@ -55,6 +55,10 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.moves[TheGatekeeper.CALL] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.LONG_DARK] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.VOLLEY] = bake(TheGatekeeperAnimation.MAGIC);
+		for (int spell : new int[] {TheGatekeeper.IMAGES, TheGatekeeper.SHACKLES, TheGatekeeper.CAGE, TheGatekeeper.VORTEX, TheGatekeeper.LEVITATE, TheGatekeeper.HELLFIRE,
+			TheGatekeeper.DOMINATE}) {
+			this.moves[spell] = bake(TheGatekeeperAnimation.MAGIC);
+		}
 		this.moves[FalseGatekeeper.SONIC] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[FalseGatekeeper.MISSILES] = bake(TheGatekeeperAnimation.MAGIC);
 		this.moves[TheGatekeeper.EAT] = bake(TheGatekeeperAnimation.EAT);
@@ -106,6 +110,13 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 				this.aims(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.STORM) {
 				this.storms(state.ageInTicks - g.moveAt, state.ageInTicks);
+			} else if (move == TheGatekeeper.TEMPEST) {
+				// (called a little longer than the other)
+				this.storms(state.ageInTicks - g.moveAt - 3.0F, state.ageInTicks);
+			} else if (move == TheGatekeeper.KNEEL) {
+				this.commands(state.ageInTicks - g.moveAt);
+			} else if (move == TheGatekeeper.SIPHON) {
+				this.draws(state.ageInTicks - g.moveAt, state.ageInTicks);
 			} else if (move == TheGatekeeper.FIELD) {
 				this.wards(state.ageInTicks - g.moveAt);
 			} else if (move == TheGatekeeper.REEL) {
@@ -204,6 +215,30 @@ class TheGatekeeperModel extends EntityModel<GatekeeperState> implements ArmedMo
 		this.leftArm.zRot -= back * 1.1F;
 		this.leftLeg.xRot -= bent * 0.2F;
 		this.rightLeg.xRot += bent * 0.25F + back * 0.3F;
+	}
+
+	/** Kneel: a flat hand held high, then brought down as if on their heads. */
+	private void commands(float t) {
+		float said = ease(23.0F, 27.0F, t), left = 1.0F - ease(33.0F, 42.0F, t), up = ease(0.0F, 12.0F, t) * (1.0F - said);
+		this.rightArm.xRot -= (up * 2.7F + said * 0.75F) * left;
+		this.rightArm.zRot -= up * 0.3F * left;
+		this.leftArm.xRot += (up * 0.2F + said * 0.35F) * left;
+		this.leftArm.zRot -= said * 0.25F * left;
+		this.body.xRot += (-up * 0.12F + said * 0.18F) * left;
+		this.head.xRot += (-up * 0.15F + said * 0.3F) * left;
+	}
+
+	/** Life Siphon: one hand out to them, and the other drawing it in to his chest. */
+	private void draws(float t, float age) {
+		float on = ease(0.0F, 10.0F, t) * (1.0F - ease(63.0F, 72.0F, t)), pulls = Mth.sin(age * 0.5F) * 0.12F * on;
+		this.rightArm.xRot -= on * 1.45F + pulls;
+		this.rightArm.yRot -= on * 0.15F;
+		this.leftArm.xRot -= on * 0.95F - pulls;
+		this.leftArm.yRot += on * 0.8F;
+		this.body.xRot -= on * 0.14F + pulls * 0.3F;
+		this.head.xRot += on * 0.12F;
+		this.leftLeg.xRot -= on * 0.3F;
+		this.rightLeg.xRot += on * 0.3F;
 	}
 
 	/** Decree: one hand raised, then thrown out toward whoever's to go. */
