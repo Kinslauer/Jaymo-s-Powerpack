@@ -13,6 +13,8 @@ mkdir -p /tmp/client && (cd /tmp/client && get client)
 find /tmp/client/mods -iname "*sway*" -o -iname "*foliage*" -o -iname "distanthorizons*" -o -iname "weather*glass*" | tee /dev/stderr | xargs -d "\n" rm -f
 cp -n /tmp/client/mods/*.jar mods/; rm -rf /tmp/client
 mkdir -p /tmp/mods && cp mods/*.jar /tmp/mods/ && touch /tmp/mods/done; fi
+ls mods | grep -iE "powers"; ls $OLDPWD/build/libs
+rm -f $(ls mods/*.jar | grep -iE "/jaymo.*powers"); cp $(ls $OLDPWD/build/libs/*.jar | grep -v -E "sources|dev") mods/
 ls mods/*.jar | wc -l
 echo eula=false > eula.txt
 mkdir -p hold && mv mods hold/ && (timeout 200 java -jar server.jar nogui > /tmp/first.log 2>&1 || true); rm -rf mods; mv hold/mods mods; tail -3 /tmp/first.log

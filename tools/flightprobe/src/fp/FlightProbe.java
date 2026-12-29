@@ -68,6 +68,11 @@ public final class FlightProbe implements ModInitializer {
 		player.setGameMode(GameType.CREATIVE);
 		player.getAbilities().flying = true;
 		player.setNoGravity(true);
+		if (Boolean.getBoolean("fp.village")) {
+			BlockPos v = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, BlockPos.ZERO, 60, false);
+			say("village " + v);
+			if (v != null) legs.replaceAll(l -> new Leg(l.name, l.speed, l.ticks, v.getX(), v.getZ(), l.dx, l.jump));
+		}
 		next(server);
 		Thread sampler = new Thread(this::sample, "fp-sampler"); sampler.setDaemon(true); sampler.setPriority(Thread.MAX_PRIORITY); sampler.start();
 	}
@@ -112,10 +117,11 @@ public final class FlightProbe implements ModInitializer {
 			// waits for the view round the start to be there, and for things to calm down
 			settle++;
 			if (settle % 400 == 0) say("settling " + l.name + " " + settle + " view " + view(level)[0] + "% mspt " + server.getAverageTickTimeNanos() / 1000000);
-			if ((view(level)[0] >= 100 && settle > 300) || settle > Integer.getInteger("fp.settle", 3600)) { say("start " + l.name + " after " + settle + " ticks, view " + view(level)[0] + "%"); begin(); t = 1; }
+			if ((view(level)[0] >= 100 && settle > 300) || settle > Integer.getInteger("fp.settle", 3600)) { say("start " + l.name + " after " + settle + " ticks, view " + view(level)[0] + "%"); begin(); t = 1; if (Boolean.getBoolean("fp.sprint")) server.tickRateManager().requestGameToSprint(l.ticks); }
 			return;
 		}
 		t++;
+		if (t % 6000 == 0) { say("tick " + t + " at " + server.getAverageTickTimeNanos() / 1000000 + " ms"); server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "past"); samples.clear(); ticks.clear(); workTimes.clear(); }
 		if (t % 10 == 0) { int[] v = view(level); viewSum += v[0]; aheadSum += v[1]; viewN++; if (v[2] == 0) noGround++; }
 		if (t >= l.ticks) { end(server, l); next(server); }
 	}

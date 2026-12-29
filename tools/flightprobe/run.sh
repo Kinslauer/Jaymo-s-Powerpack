@@ -9,14 +9,8 @@ fly() { # name legs view sim extra
 rep() { for f in fp/$1; do [ -f "$f" ] || continue; echo "----- $f"; python3 -I $P/report.py $f ${2:-1.5} ${3:-tree} $4; done; }
 nproc; free -g | head -2
 logs() { grep -a -E "Can't keep up|\[functions\]|Executor Parallelism|Paused Chunky|Country ?Roads" run-$1.log | cut -c1-400 | head -${2:-25}; grep -a -A40 "\[stall\]" run-$1.log | cut -c1-200 | head -${3:-90}; }
-T=2100 fly new "new20,2.4,700,0,0,1" 12 8 "-Dfp.settle=14000"
-logs new
-fly saved "saved48,2.4,440,0,0,1" 12 8
-logs saved
-du -sh world
-ls config | head -400 | tr '\n' ' '; echo; echo "== c2me"; cat config/c2me.toml | grep -v "^\s*#" | grep -v "^$" | head -200
-rep "new-new20-server.txt" 1.5; rep "new-new20-server.txt" 1 flat 60
-rep "saved-saved48-server.txt" 1.5; rep "saved-saved48-server.txt" 1 flat 60
-rep "new-new20-workers.txt" 2 flat 60; rep "saved-saved48-workers.txt" 2 flat 40
-rep "saved-*tick0*" 5; rep "saved-*tick1*" 5; rep "new-*tick0*" 5; rep "new-*tick1*" 5; rep "new-*tick2*" 5
-[ -d fp ] || tail -80 run-new.log
+T=2700 fly town "stand,0,90000,0,0,1" 12 8 "-Dfp.settle=9000 -Dfp.village=true -Dfp.sprint=true -Dfp.y=110"
+grep -a -E "is kept|chunks found|past" run-town.log | cut -c1-400 | tail -60
+du -sh world/jaymospowers/past world/region world/dimensions/minecraft/overworld/region 2>/dev/null; ls -la world/jaymospowers/past world/jaymospowers/past/land | head -40
+rep "town-stand-server.txt" 1 flat 70 | grep -iE "past|frames|mod" | head
+tail -5 run-town.log | cut -c1-300
