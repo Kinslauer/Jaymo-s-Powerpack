@@ -21453,3 +21453,12 @@ When it lets go of a world its soldiers drop and its roots fall, and the ground 
 
 - Once in a fight, below half their health, Solmere's ruler stands still with their arms alight for two and a half seconds, and then the gold covers them for 15 seconds: nothing throws them, their punches are drawn twice as fast and their moves come twice as often.
 - Near its end they put the rest of it into one last punch, with the usual yellow warning. Their arms are bare for a minute after.
+
+## 0.40.59 (2026-12-29): the Black Reef's own galaxy, through the Hollow (#4438)
+
+- **The Black Reef is alone in the dark now** (Andy, 2026-12-29: "much larger, and within its own galaxy, with no star, as it devoured it"). It has left our star map: it hangs in a galaxy of its own, 1,800 blocks across (it was 120), with no sun, no stars and a few far galaxies as faint smudges. It's black and ridged, split red and orange where the star it swallowed shows through. Every half minute its heart beats and red light climbs its veins (`ReefHeart`; the land itself follows in a later part).
+- **The way in is the Hollow.** The black hole out past the last of our orbits is a real place in deep space now, with what it has caught going round it. It draws at whoever comes near. Fly into it, in a pod, a ship, or with anything of your own that flies, and you come out in the Reef's galaxy with the Reef ahead of you. Only somebody who was there when a hive's red symbiote was beaten gets through; it throws anyone else back. The hole on the other side always brings you home.
+- **Anybody who can fly in space can come down on the Reef**, not only pods. There's still no air.
+- **The star map has a third page**, "Past the Hollow", for whoever has the way. A pod's course and autopilot go by the Hollow by themselves; a trip there and back costs the same whatever the day. No raiders and no signals out there.
+- Classes: `power/zfighter/hollow/Hollow`, `FarShore` (three galaxies), `SpaceFlight`, `PodSpace`, `SpacePlaces` (two more, at the end), client `HollowSky`, `ZFighterStarMapScreen`; pictures from `tools/gen_black_reef_sky.py`; tests `HollowTests`.
+- Built; not played.
