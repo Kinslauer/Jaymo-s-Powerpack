@@ -92,6 +92,7 @@ public final class ChronoPowerClient implements PowerClient {
 		ChronoKillShot.init();
 		ClientPlayNetworking.registerGlobalReceiver(ChronoSync.TYPE, (payload, ctx) -> INSTANCE.accept(payload));
 		EntityRendererRegistry.register(ChronoEchoes.ECHO, ChronoEchoRenderer::new);
+		EntityRendererRegistry.register(com.jaymospowers.past.PastShade.TYPE, com.jaymospowers.client.past.PastShadeRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.ANDROID, FutureAndroidRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.MECH, FutureMechRenderer::war);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.ANDROID_MECH, FutureMechRenderer::android);

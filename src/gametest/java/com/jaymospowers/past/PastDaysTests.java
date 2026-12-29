@@ -144,6 +144,41 @@ public final class PastDaysTests {
 		});
 	}
 
+	/** Whoever was about that day comes back out of the files as they went in, with the face they had then; and is where they were. */
+	@GameTest
+	public void everybodyIsWhereTheyWere(GameTestHelper helper) throws IOException {
+		Path folder = Files.createTempDirectory("past-days");
+		UUID player = new UUID(1L, 2L), one = new UUID(3L, 4L);
+		CompoundTag young = new CompoundTag(), old = new CompoundTag();
+		young.putString("name", "Wenna");
+		old.putString("name", "Old Wenna");
+		try (PastStore store = PastStore.open(folder)) {
+			store.walked(5, player, List.of(step(1000, 0.0F), step(1010, 4.0F), step(9000, 8.0F)));
+			store.folk(5, java.util.Map.of(one, step(1200, 2.0F)));
+			store.folk(5, java.util.Map.of(one, step(1300, 3.0F)));
+			store.face(one, 4, young);
+			store.face(one, 6, young.copy());
+			store.face(one, 7, old);
+		}
+		try (PastStore store = PastStore.open(folder)) {
+			PastStore.Cast cast = store.cast(5).join(), later = store.cast(8).join();
+			helper.assertTrue(cast.players().keySet().equals(java.util.Set.of(player)) && cast.players().get(player).size() == 3, "players: " + cast.players());
+			helper.assertTrue(cast.folk().get(one).equals(List.of(step(1200, 2.0F), step(1300, 3.0F))), "folk: " + cast.folk());
+			helper.assertTrue(young.equals(cast.faces().get(one)), "the face they had that day: " + cast.faces());
+			helper.assertTrue(later.players().isEmpty() && later.folk().isEmpty(), "nobody was about on day 8");
+			List<PastStore.Step> steps = cast.players().get(player);
+			helper.assertTrue(PastFigures.where(steps, 0, 1005, 60).x == 2.0, "halfway: " + PastFigures.where(steps, 0, 1005, 60));
+			helper.assertTrue(PastFigures.where(steps, 1, 8000, 60).x == 4.0, "stood still: " + PastFigures.where(steps, 1, 8000, 60));
+			helper.assertTrue(PastFigures.where(steps, 1, 8970, 60).x == 6.0, "off again: " + PastFigures.where(steps, 1, 8970, 60));
+			helper.assertTrue(PastFigures.where(steps, 2, 12000, 60) == null && PastFigures.where(steps, -1, 10, 60) == null, "there before or after they were");
+		}
+		helper.succeed();
+	}
+
+	private static PastStore.Step step(int time, float x) {
+		return new PastStore.Step(time, x, 64.0F, 0.0F, (byte) 0, (byte) 0, (byte) PastDays.GROUND);
+	}
+
 	/** One thing comes home from a day, the rest is dust; and what was brought there is still there. */
 	@GameTest
 	public void oneThingComesHome(GameTestHelper helper) {

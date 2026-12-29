@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * found. In a world older than this, whatever anybody had been near counts as found on the first day kept.</li>
  * <li><b>What stood there</b>: the first time anything in sixteen blocks cubed changes on a new day, they're copied as they stood
  * till then ({@link PastSection}). What has never changed since is still there to be read.</li>
- * <li><b>Where players went</b>, twice a second.</li>
+ * <li><b>Where players went</b>, twice a second, and townspeople near them ({@link PastFigures}).</li>
  * </ul>
  * Only copying is done on the server's own thread; packing and writing are {@link PastStore}'s. Growing, melting and flowing
  * don't count as changes ({@link #weather}), or every wood and river would be copied every day.
@@ -66,7 +66,7 @@ public final class PastDays {
 	private static final double MOVED = 0.05;
 	private static final long DAY = 24000L;
 	/** What a step was ({@link PastStore.Step#how}). */
-	static final int SNEAKS = 1, SPRINTS = 2, SWIMS = 4, GLIDES = 8, RIDES = 16, GROUND = 32;
+	static final int SNEAKS = 1, SPRINTS = 2, SWIMS = 4, GLIDES = 8, RIDES = 16, GROUND = 32, SLEEPS = 64;
 
 	private static volatile @Nullable PastStore store;
 	private static Path folder = Path.of(".");
@@ -89,6 +89,7 @@ public final class PastDays {
 	public static void init() {
 		PastVisits.init();
 		PastChanges.init();
+		PastFigures.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(PastDays::open);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> shut());
 		ServerTickEvents.END_SERVER_TICK.register(PastDays::tick);
@@ -173,6 +174,7 @@ public final class PastDays {
 	private static void shut() {
 		if (store != null) {
 			PastChanges.shut();
+			PastFigures.forget();
 			flush();
 			store.close();
 			store = null;
@@ -220,6 +222,9 @@ public final class PastDays {
 		if (now % STEP_EVERY == 0) {
 			server.getPlayerList().getPlayers().forEach(PastDays::step);
 		}
+		if (!full) {
+			PastFigures.note(server, store, today);
+		}
 		if (now % LOOKS_EVERY == 0) {
 			int day = clock(server);
 			if (day > today) {
@@ -245,6 +250,7 @@ public final class PastDays {
 
 	static void turn(int day) {
 		today = day;
+		PastFigures.turn();
 		copies = 0;
 		nanos = worst = 0L;
 		BYTES.set(0L);
@@ -300,8 +306,8 @@ public final class PastDays {
 			return;
 		}
 		int how = (player.isShiftKeyDown() ? SNEAKS : 0) | (player.isSprinting() ? SPRINTS : 0) | (player.isSwimming() ? SWIMS : 0)
-			| (player.isFallFlying() ? GLIDES : 0) | (player.isPassenger() ? RIDES : 0) | (player.onGround() ? GROUND : 0);
-		steps.add(new PastStore.Step((int) player.level().getGameTime(), (float) player.getX(), (float) player.getY(), (float) player.getZ(),
+			| (player.isFallFlying() ? GLIDES : 0) | (player.isPassenger() ? RIDES : 0) | (player.onGround() ? GROUND : 0) | (player.isSleeping() ? SLEEPS : 0);
+		steps.add(new PastStore.Step((int) player.level().getOverworldClockTime(), (float) player.getX(), (float) player.getY(), (float) player.getZ(),
 			(byte) Mth.floor(player.getYRot() * 256.0F / 360.0F), (byte) Mth.floor(player.getXRot() * 256.0F / 360.0F), (byte) how));
 		if (steps.size() >= STEPS) {
 			store.walked(today, player.getUUID(), steps);
@@ -336,6 +342,12 @@ public final class PastDays {
 	/** {@link PastStore#change}, up to yesterday. */
 	static CompletableFuture<List<PastStore.Change>> change(long chunk, int section, int day, List<PastStore.Change> changes) {
 		return store == null ? CompletableFuture.completedFuture(List.of()) : store.change(chunk, section, day, today - 1, changes);
+	}
+
+	/** Everybody who was about on {@code day}. */
+	static CompletableFuture<PastStore.Cast> cast(int day) {
+		PastStore from = store;
+		return from == null ? CompletableFuture.completedFuture(new PastStore.Cast(Map.of(), Map.of(), Map.of())) : from.cast(day);
 	}
 
 	static Path folder() {

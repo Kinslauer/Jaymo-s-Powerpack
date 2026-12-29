@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code land/r.X.Z.edits}: what visitors to a past day changed there, and from which day to which it's so ({@link #change}). It's laid
  * over the copies as they're read, which stay as they were.</li>
  * <li>{@code walks/DAY/PLAYER}: where each player went.</li>
+ * <li>{@code folk/DAY}: where townspeople went, and {@code faces.dat}: what each looked like, from which day.</li>
  * </ul>
  * Files are only ever added to. One cut short by a crash is mended as it's next opened: whatever is whole stays.
  */
@@ -169,40 +171,148 @@ final class PastStore implements AutoCloseable {
 
 	// ---------------------------------------------------------------- where everybody went
 
-	/** One place somebody was: the game's time, where, which way they looked (256ths of a turn) and how they went ({@link PastDays}). */
+	/** One place somebody was: the Overworld's clock, where, which way they looked (256ths of a turn) and how they went ({@link PastDays}). */
 	record Step(int time, float x, float y, float z, byte yaw, byte pitch, byte how) {
+		static final int SIZE = 19;
+
+		void write(DataOutputStream out) throws IOException {
+			out.writeInt(this.time);
+			out.writeFloat(this.x);
+			out.writeFloat(this.y);
+			out.writeFloat(this.z);
+			out.writeByte(this.yaw);
+			out.writeByte(this.pitch);
+			out.writeByte(this.how);
+		}
+
+		static Step read(DataInputStream in) throws IOException {
+			return new Step(in.readInt(), in.readFloat(), in.readFloat(), in.readFloat(), in.readByte(), in.readByte(), in.readByte());
+		}
 	}
 
 	void walked(int day, UUID player, List<Step> steps) {
 		this.append(this.folder.resolve("walks").resolve(Integer.toString(day)).resolve(player.toString()), out -> {
 			for (Step step : steps) {
-				out.writeInt(step.time);
-				out.writeFloat(step.x);
-				out.writeFloat(step.y);
-				out.writeFloat(step.z);
-				out.writeByte(step.yaw);
-				out.writeByte(step.pitch);
-				out.writeByte(step.how);
+				step.write(out);
 			}
 		});
+	}
+
+	/** What {@code who} looks like, on {@code day}: only written if it isn't what they looked like last. */
+	void face(UUID who, int day, CompoundTag face) {
+		this.thread.execute(() -> {
+			try {
+				List<Face> known = this.faces().computeIfAbsent(who, id -> new ArrayList<>(1));
+				if (!known.isEmpty() && known.getLast().face.equals(face)) {
+					return;
+				}
+				known.add(new Face(day, face));
+				CompoundTag tag = new CompoundTag();
+				tag.putLong("a", who.getMostSignificantBits());
+				tag.putLong("b", who.getLeastSignificantBits());
+				tag.putInt("day", day);
+				tag.put("face", face);
+				Path file = this.folder.resolve("faces.dat");
+				byte[] bytes = framed(tag);
+				Files.write(file, bytes, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				this.size += bytes.length;
+			} catch (IOException e) {
+				JaymosPowers.LOGGER.warn("Couldn't keep a face", e);
+			}
+		});
+	}
+
+	private record Face(int day, CompoundTag face) {
+	}
+
+	/** Everybody's faces, in the order they had them; null until they're read. */
+	private @Nullable Map<UUID, List<Face>> faces;
+
+	private Map<UUID, List<Face>> faces() throws IOException {
+		if (this.faces == null) {
+			Map<UUID, List<Face>> all = new HashMap<>();
+			for (CompoundTag tag : unframed(this.folder.resolve("faces.dat"))) {
+				all.computeIfAbsent(new UUID(tag.getLongOr("a", 0L), tag.getLongOr("b", 0L)), id -> new ArrayList<>(1)).add(new Face(tag.getIntOr("day", 0), tag.getCompoundOrEmpty("face")));
+			}
+			this.faces = all;
+		}
+		return this.faces;
+	}
+
+	/** Where townspeople are, on {@code day}. */
+	void folk(int day, Map<UUID, Step> steps) {
+		this.append(this.folder.resolve("folk").resolve(Integer.toString(day)), out -> {
+			for (Map.Entry<UUID, Step> one : steps.entrySet()) {
+				out.writeLong(one.getKey().getMostSignificantBits());
+				out.writeLong(one.getKey().getLeastSignificantBits());
+				one.getValue().write(out);
+			}
+		});
+	}
+
+	/** Everybody who was about on a day: players, townspeople, and the faces those had. */
+	record Cast(Map<UUID, List<Step>> players, Map<UUID, List<Step>> folk, Map<UUID, CompoundTag> faces) {
+	}
+
+	CompletableFuture<Cast> cast(int day) {
+		return CompletableFuture.supplyAsync(() -> {
+			Map<UUID, List<Step>> players = new HashMap<>(), folk = new HashMap<>();
+			Map<UUID, CompoundTag> faces = new HashMap<>();
+			try {
+				Path walks = this.folder.resolve("walks").resolve(Integer.toString(day)), about = this.folder.resolve("folk").resolve(Integer.toString(day));
+				if (Files.isDirectory(walks)) {
+					try (Stream<Path> files = Files.list(walks)) {
+						for (Path file : files.toList()) {
+							List<Step> steps = steps(file);
+							if (!steps.isEmpty()) {
+								players.put(UUID.fromString(file.getFileName().toString()), steps);
+							}
+						}
+					}
+				}
+				if (Files.isRegularFile(about)) {
+					try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(about)))) {
+						for (long left = Files.size(about) / (16 + Step.SIZE); left > 0; left--) {
+							folk.computeIfAbsent(new UUID(in.readLong(), in.readLong()), id -> new ArrayList<>()).add(Step.read(in));
+						}
+					}
+				}
+				for (UUID who : folk.keySet()) {
+					List<Face> known = this.faces().getOrDefault(who, List.of());
+					for (Face face : known) {
+						if (face.day <= day || !faces.containsKey(who)) {
+							faces.put(who, face.face);
+						}
+					}
+				}
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+			return new Cast(players, folk, faces);
+		}, this.thread);
 	}
 
 	/** Where {@code player} went on {@code day}, in order. */
 	CompletableFuture<List<Step>> walk(int day, UUID player) {
 		return CompletableFuture.supplyAsync(() -> {
-			List<Step> steps = new ArrayList<>();
-			Path file = this.folder.resolve("walks").resolve(Integer.toString(day)).resolve(player.toString());
-			if (Files.isRegularFile(file)) {
-				try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
-					for (long left = Files.size(file) / 19; left > 0; left--) {
-						steps.add(new Step(in.readInt(), in.readFloat(), in.readFloat(), in.readFloat(), in.readByte(), in.readByte(), in.readByte()));
-					}
-				} catch (IOException e) {
-					throw new UncheckedIOException(e);
+			try {
+				return steps(this.folder.resolve("walks").resolve(Integer.toString(day)).resolve(player.toString()));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}, this.thread);
+	}
+
+	private static List<Step> steps(Path file) throws IOException {
+		List<Step> steps = new ArrayList<>();
+		if (Files.isRegularFile(file)) {
+			try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
+				for (long left = Files.size(file) / Step.SIZE; left > 0; left--) {
+					steps.add(Step.read(in));
 				}
 			}
-			return steps;
-		}, this.thread);
+		}
+		return steps;
 	}
 
 	// ---------------------------------------------------------------- what stood
@@ -338,18 +448,23 @@ final class PastStore implements AutoCloseable {
 		tag.putInt("key", key(place(chunk), section));
 		tag.putInt("from", day);
 		tag.put("edits", list);
-		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-		NbtIo.writeCompressed(tag, bytes);
-		java.nio.ByteBuffer all = java.nio.ByteBuffer.allocate(4 + bytes.size());
-		all.putInt(bytes.size()).put(bytes.toByteArray());
-		Files.write(this.edits(chunk), all.array(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-		this.size += all.capacity();
+		byte[] bytes = framed(tag);
+		Files.write(this.edits(chunk), bytes, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+		this.size += bytes.length;
 	}
 
-	private void readEdits(long chunk, Region region) throws IOException {
-		Path file = this.edits(chunk);
+	/** {@code tag} packed, with its length before it, to go on the end of a file. */
+	private static byte[] framed(CompoundTag tag) throws IOException {
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		NbtIo.writeCompressed(tag, bytes);
+		return java.nio.ByteBuffer.allocate(4 + bytes.size()).putInt(bytes.size()).put(bytes.toByteArray()).array();
+	}
+
+	/** Everything {@link #framed} in {@code file}; what a crash cut short at the end of it is taken off. */
+	private static List<CompoundTag> unframed(Path file) throws IOException {
+		List<CompoundTag> all = new ArrayList<>();
 		if (!Files.isRegularFile(file)) {
-			return;
+			return all;
 		}
 		java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(Files.readAllBytes(file));
 		int whole = 0;
@@ -361,7 +476,18 @@ final class PastStore implements AutoCloseable {
 			byte[] bytes = new byte[length];
 			in.get(bytes);
 			whole = in.position();
-			CompoundTag tag = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap());
+			all.add(NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap()));
+		}
+		if (whole < in.capacity()) {
+			try (RandomAccessFile torn = new RandomAccessFile(file.toFile(), "rw")) {
+				torn.setLength(whole);
+			}
+		}
+		return all;
+	}
+
+	private void readEdits(long chunk, Region region) throws IOException {
+		for (CompoundTag tag : unframed(this.edits(chunk))) {
 			List<Edit> edits = region.edits.computeIfAbsent(tag.getIntOr("key", 0), k -> new ArrayList<>());
 			for (var one : tag.getListOrEmpty("edits")) {
 				if (one instanceof CompoundTag edit) {
@@ -370,12 +496,8 @@ final class PastStore implements AutoCloseable {
 				}
 			}
 		}
-		if (whole < in.capacity()) {
-			try (RandomAccessFile torn = new RandomAccessFile(file.toFile(), "rw")) {
-				torn.setLength(whole);
-			}
-		}
 	}
+
 
 	private static short place(long chunk) {
 		return (short) ((ChunkPos.getZ(chunk) & 31) << 5 | ChunkPos.getX(chunk) & 31);
