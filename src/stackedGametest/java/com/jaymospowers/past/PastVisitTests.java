@@ -95,6 +95,9 @@ public class PastVisitTests {
 		int before = there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size();
 		ItemStack snuffer = new ItemStack(Snuffer.ITEM), taken = new ItemStack(Snuffer.TAKEN);
 		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
+		helper.assertTrue(!zombie.isRemoved(), "a zombie that isn't beaten was put out");
+		zombie.setHealth(1.0F);
+		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
 		helper.assertTrue(zombie.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "the zombie wasn't put out");
 		taken.getItem().hurtEnemy(taken, cow, cow);
 		helper.assertTrue(cow.isRemoved() && there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size() == Math.min(40, before + 1), "a taken snuffer puts things out for good, and nowhere else");
