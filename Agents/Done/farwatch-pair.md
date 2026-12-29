@@ -16,4 +16,4 @@ owns:
 - Built and tested in game tests; not played. Andy: merge once the checks pass. Then step 4b, the villains.
 
 ## Notes
-- 2026-12-28 22:11 PR #4373 is merged into master; moved to Agents/Done.
+- 2026-12-28 22:18 PR #4373 is merged into master; moved to Agents/Done.
