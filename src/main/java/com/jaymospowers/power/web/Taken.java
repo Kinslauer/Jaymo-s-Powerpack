@@ -131,7 +131,7 @@ public final class Taken {
 		if (where == LOST) {
 			// they sit and get their breath, and give up what they still had on them
 			mob.setAttached(GOES, level.getGameTime() + RESTS);
-			mob.setInvulnerable(true);
+			mob.setPermanentlyInvulnerable(true);
 			mob.getNavigation().stop();
 			mob.spawnAtLocation(level, keepsake(mob));
 		} else {

@@ -1,5 +1,0 @@
-# The Parthenon, part 5: what you keep
-When its heart stops, everybody inside comes away with ingots of mendsteel, the metal its works are held together with, and its soldiers and copies sometimes drop one. It melts, casts and forges like any metal. A tool or a piece of armour with any of it in mends itself slowly, worn or carried, as long as you're not in a fight, even once it's broken.
-Whoever's nearest the heart also comes away with the one small part it all grew from. In a chest it does nothing. Set it down with four blocks of scrap metal by it (iron, copper, raw metal or old anvils) and it starts to grow again: a block of scrap a minute, up to a hull a dozen blocks across. It only takes scrap and never touches what you've built, but by night it sends out soldiers of its own. Full grown, it turns each block of scrap into an ingot of mendsteel.
-To stop it, dig in and take the part out.
-And the people you free from the cells can tell you what it has to do with the Black Reef: nothing.
