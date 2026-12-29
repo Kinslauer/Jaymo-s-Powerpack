@@ -32255,3 +32255,28 @@ Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`Ga
 
 - With Powers' Xeno-Band now a bauble, Kingdoms asks whether it's worn (`PowersCompat.power`): a wearer keeps Ability Power, and the Cordon and townsfolk still take them for someone with a power.
 - Built; not played.
+
+## 0.27.33 (2026-12-29): the Cascades world type (#4398)
+
+- Kingdoms knows the Cascades world type (jaymoskingdoms:cascades): the raised sea, Mohknee and its lands are there as in our own Overworld (HighSea, Mohknee), and its biomes and type are named (lang part cascades).
+- The jar itself is made at build time by tools/cascades.py for the private pack only; its author asks that it isn't passed on, so it's in no public export or release.
+- Checked offline: the preset loads through the game's own registry loader. Not played.
+
+## 0.27.34 (2026-12-29): every continent builds its own way (#4398)
+
+- **Continents**: from shore to shore a continent has one way of building, drawn from the seed: Overhauled Village's, Towns and Towers', Integrated Villages', Hearthstead's, or an old country of Repurposed Structures, Villages Unbound and Dungeons and Taverns. That style's mods build most of the villages and outposts that aren't Epic towns. The home continent alone keeps every mod's own weights. Mohknee, islands and the open sea are as they were. See Continents and RegionalStyles.
+- **Epic towns** are two in three of the village draws wherever one can stand, on every continent, so kingdoms rise everywhere.
+- **Hearthstead's** full villages, towns and walled towns now stand in the plains, desert, savanna, taiga and snow too, but only on a distant continent built Hearthstead's way. Elsewhere those lands still get only its hamlets.
+- Dungeons and Taverns' villages join the shared village pool (its dappled town hall had kept them out).
+- Moog's Paths' roads, the town searches and world generation all draw with the same weights (PoolPick, PathsSharedPoolMixin).
+- New chunks only. Checked offline against the world's own noise (three seeds, and two in Cascades) and the mods' village data; not played.
+
+## 0.27.35 (2026-12-29): Oaths, games and the death of a patron (#4398)
+
+- A sworn player can bring the right offering, find a witness through a game, perform their order's deed, hold the two-fire ceremony and defeat their champion. Three ranks strengthen that patron's weapon. A ruler or lord can dedicate a settlement. See Orders, Shrine, Patrons and RealmFaiths.
+- Familiar adult villagers sometimes offer chess or dice. Hold paper when making small talk to ask. Finishing a game wins friendship once a day. Leaving early costs nothing. The server checks chess moves. Pawns promote to queens. See TableGames, VillageChess and ChessScreen.
+- Crouch with a Star Metal Ingot in your off hand as you land the final blow on a temple champion to call an incursion. A refused offering costs nothing. Hunts and decoys do not count.
+- After a temple victory, use a Nether Star at that patron's shrine to learn the cost. Use it again with obsidian in the off hand to face the colossus. Dodge its stamps and strike the mark at its feet. A victory that starts an incursion kills that patron permanently for the whole save, releases the sworn and grants its killer a lasting gift. The Truth cannot die. See DivineDuel and PatronChampions.
+- In a hunt for broken commandments, the march draws the next incursion a day closer (out of the same five days as the big powers' footprints, never under a day) and a fatal stamp can start it. Villagers mention the angered patron.
+- CloudDecks gives nearby storm cells their own rising crowns, with room for the eye and a downwind anvil. Low-end mode skips them. The existing shader exclusion still applies.
+- Original gameplay informed by Otectus's Runic Gods and MCA Conversations. No upstream code or assets included. Not played.

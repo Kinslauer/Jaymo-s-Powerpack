@@ -21217,3 +21217,8 @@ Chrono leaps to the future (or the Wroth), World Breaking, and World Making now 
 - Someone who already has another power can now wear the band too, at half its charge and without Ultimates; taking it off returns their own power with its mastery and fate untouched.
 - Aliens, reforges, modules, skills and looks are kept on the band item itself as they change, so taking the band off, swapping it, dropping it on death or tearing it off a downed wearer always keeps everything the band learned. Existing wearers from older saves are moved into the wrist slot on join.
 - Whoever wears the band counts as having its power everywhere: the Xenoform costume, tips, dodges and the Tuning Fork ask `Powers.activeId`. A power that comes to someone while they wear it no longer loses what the band had learned.
+
+## 0.40.32 (2026-12-29): Incursions called at a shrine or on the hunt (#4398)
+
+- Comings brings the next fall forward on a temple offering or a patron's death. A hunt brings it a day nearer, out of the same five days as the big powers' footprints. A stamp can skip the warning. One triggered incursion between natural falls, subject to the travel, world and crisis checks.
+- Not played.
