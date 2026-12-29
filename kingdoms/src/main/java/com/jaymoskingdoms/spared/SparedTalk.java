@@ -108,7 +108,29 @@ public final class SparedTalk {
 			tell(level, player, speaker, "clerk.robber_dead");
 			return true;
 		}
+		if ((clerk || head) && SparedRoll.has(player)) {
+			menu(player, speaker, words(clerk ? "clerk.sees_roll" : "head.sees_roll"), List.of(new Answer(you(clerk ? "roll_back" : "roll_burn"), () -> {
+				if (SparedRoll.has(player)) {
+					if (clerk) {
+						SparedRoll.back(player);
+					} else {
+						SparedRoll.burn(player);
+					}
+					tell(level, player, speaker, clerk ? "clerk.roll" : "head.roll");
+				}
+			}), new Answer(you("not_yet"), () -> {
+			})));
+			return true;
+		}
 		return false;
+	}
+
+	/** One of the watch, to somebody whose name's come up. */
+	static void called(ServerLevel level, ServerPlayer player, LivingEntity watch) {
+		menu(player, watch, words("called"), List.of(new Answer(you("called_go"), () -> {
+			SparedRoll.goes(player);
+			tell(level, player, watch, "called.goes");
+		}), new Answer(you("called_no"), () -> tell(level, player, watch, SparedRoll.refuses(player) ? "called.struck" : "called.no"))));
 	}
 
 	private static void robber(ServerLevel level, ServerPlayer player, LivingEntity speaker) {
