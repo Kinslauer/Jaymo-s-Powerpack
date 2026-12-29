@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,9 +24,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4421 past days - days before a Pangaea joining (Powers, 2026-12-29)
 - [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
+- [ ] #4418 past days - older days are thinned when it's all full (Powers, 2026-12-29)
 - [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
+- [ ] #4416 past days - the Tinkerer's long years (Powers, Kingdoms, 2026-12-29)
 - [ ] #4415 past days - the night of the long defence (Powers, Kingdoms, 2026-12-29)
 - [ ] #4414 past days - the ruined city on the ring (Powers, 2026-12-29)
 - [ ] #4413 past days - the Candlehall, at the end of time (Powers, Kingdoms, 2026-12-29)
@@ -81,10 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4348 boxing ends in an uppercut, the kick is back on F + right click, and an F + left click tap always counts (Powers, 2026-12-28)
 - [ ] #4346 boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (Powers, 2026-12-28)
 - [ ] #4345 blade binds, coaching and drill lessons on the new fight (Powers, Kingdoms, 2026-12-28)
-- [ ] #4344 Stickier lock-on, a grab that takes the locked foe, Search before Spare (Powers, Kingdoms, Kitchen, 2026-12-28)
-- [ ] #4343 slower rust and dirtiness buildup (Powers, Kingdoms, Kitchen, 2026-12-28)
-- [ ] #4342 the Far Shore, by the saved picks: three tongues, five camps, a nearer night (Powers, Kingdoms, 2026-12-28)
-- …and 1629 older ones.
+- …and 1632 older ones.
 
 ## Health
 
