@@ -101,7 +101,7 @@ def last_stand(w, h, mask):
 GUNMETAL, GUNMETAL_2, GUNMETAL_LO = (60, 65, 75), (50, 55, 64), (34, 37, 44)
 EDGE_TOP, EDGE_LOW, GROOVE = (98, 106, 119), (27, 29, 35), (20, 22, 27)
 WEAVE, WEAVE_RIB = (27, 28, 35), (22, 23, 29)
-SEAM_LIT, SEAM_SOFT, EYES = (70, 214, 242), (38, 128, 152), (244, 250, 255)
+SEAM_LIT, SEAM_SOFT, EYES = (232, 238, 246), (146, 152, 163), (244, 250, 255)
 # which row of a plate's sides is lit
 SEAM_ROWS = {("chest", "plate"): 10, ("pauldron", "plate"): 3, ("gauntlet", "plate"): 5, ("thigh", "plate2"): 8, ("shin", "plate"): 4}
 JETS = ("repulsor", "sole", "nozzle")
@@ -114,9 +114,9 @@ def keeper_texel(plate, right, kind, face, x, y, w, h):
     if kind == "under":
         return (WEAVE_RIB if y % 6 == 5 else WEAVE), False
     if kind in JETS:
-        # what pushes him along still burns
+        # what pushes him along still burns, white as the rest
         c, lit = gen_rig.suit_texel(kind, face, x, y, w, h)
-        return (tuple(c), True) if lit else (GROOVE, False)
+        return ((max(c),) * 3, True) if lit else (GROOVE, False)
     if kind == "helm_face" and face == "front":
         # two slits for eyes in a dark face, as his own are
         if y in (5, 6) and (3 <= x <= 6 or w - 7 <= x <= w - 4):
