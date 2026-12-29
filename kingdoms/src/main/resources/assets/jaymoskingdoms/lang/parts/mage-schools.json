@@ -12,6 +12,7 @@
   "message.jaymoskingdoms.school.sight": "Seer's Sight: %1$s creatures outlined.",
   "message.jaymoskingdoms.school.ore": "Ore near: %1$s. Nearest %2$s blocks off.",
   "message.jaymoskingdoms.school.ore_none": "No ore within reach.",
+  "message.jaymoskingdoms.school.read_shut": "Their mind is shut. There's nothing to read.",
   "message.jaymoskingdoms.school.read": "%1$s: health %2$s of %3$s, armour %4$s. Marked and weakened.",
   "class.jaymoskingdoms.option.spectral_steed": "Spectral Steed",
   "class.jaymoskingdoms.option.dimension_door": "Dimension Door",
