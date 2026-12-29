@@ -1,5 +1,6 @@
 ---
-status: in-progress
+status: in-review
+pr: 4396
 task: Wreaths step 9, Xeno-Band as a wearable wrist bauble (put on and take off, half charge and no Ultimates beside a power)
 branch: gemini/xeno-band-bauble
 mods: powers
