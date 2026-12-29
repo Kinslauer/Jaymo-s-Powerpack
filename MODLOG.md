@@ -21453,3 +21453,32 @@ When it lets go of a world its soldiers drop and its roots fall, and the ground 
 
 - Once in a fight, below half their health, Solmere's ruler stands still with their arms alight for two and a half seconds, and then the gold covers them for 15 seconds: nothing throws them, their punches are drawn twice as fast and their moves come twice as often.
 - Near its end they put the rest of it into one last punch, with the usual yellow warning. Their arms are bare for a minute after.
+
+## 0.40.59 (2026-12-29): the Black Reef's own galaxy, through the Hollow (#4438)
+
+- **The Black Reef is alone in the dark now** (Andy, 2026-12-29: "much larger, and within its own galaxy, with no star, as it devoured it"). It has left our star map: it hangs in a galaxy of its own, 1,800 blocks across (it was 120), with no sun, no stars and a few far galaxies as faint smudges. It's black and ridged, split red and orange where the star it swallowed shows through. Every half minute its heart beats and red light climbs its veins (`ReefHeart`; the land itself follows in a later part).
+- **The way in is the Hollow.** The black hole out past the last of our orbits is a real place in deep space now, with what it has caught going round it. It draws at whoever comes near. Fly into it, in a pod, a ship, or with anything of your own that flies, and you come out in the Reef's galaxy with the Reef ahead of you. Only somebody who was there when a hive's red symbiote was beaten gets through; it throws anyone else back. The hole on the other side always brings you home.
+- **Anybody who can fly in space can come down on the Reef**, not only pods. There's still no air.
+- **The star map has a third page**, "Past the Hollow", for whoever has the way. A pod's course and autopilot go by the Hollow by themselves; a trip there and back costs the same whatever the day. No raiders and no signals out there.
+- Classes: `power/zfighter/hollow/Hollow`, `FarShore` (three galaxies), `SpaceFlight`, `PodSpace`, `SpacePlaces` (two more, at the end), client `HollowSky`, `ZFighterStarMapScreen`; pictures from `tools/gen_black_reef_sky.py`; tests `HollowTests`.
+- Built; not played.
+
+## 0.40.60 (2026-12-29): The Parthenon, part 3: the copies and the ridge (#4437)
+
+Break a root, or stay near one late in its stay, and a copy of the Iron-Master comes down at you: his shape in ships' plating, flying and fighting as he did. Beat it and it falls to pieces, then puts itself together, and whichever move hurt it most does nothing to it from then on. A power's key, a crouched key, the weapon in your hand, your fists and each thing you shoot all count as moves of their own. It gets up twice.
+Arms and legs come off it in the fight and fly back on. Blink about too often near one (Instant Step, a rift, a time hop) and it's standing where you come out.
+Beat one for good and a row of them stands up along the ridge. They keep coming down off it, more at once each time, up to six. You can't win on the ground: the way is up.
+
+## 0.40.61 (2026-12-29): The Parthenon, part 4: inside it, the heart and the way out (#4440)
+
+Climb the last root and you're inside: ships welded into ships, one winding hall, and everybody its soldiers took shut in the cells. Get to them and they're away. You can also bring a pod in slow against its side out in space and break straight in, without touching a root.
+Beaten down by one of its own, you may wake wired to the heart instead. Heave yourself off the wires; your things are in crates in the room down the hall.
+The heart hangs on six cables. Break their clamps one by one from the two walks round it, or give it more power than it can hold: any power, spell, lightning or ultimate counts, blades and fists don't. Every root and cable gone and it holds less. Over half full it flares, so watch for it drawing in.
+When it stops, every soldier and copy drops where it stands and you have two minutes to get out before the whole thing goes, and anyone still in the cells goes with it.
+
+## 0.40.62 (2026-12-29): the Spared: a door to it (#4439)
+
+- The Latchlight and the Waydial open on **the Spared** (Jaymo's Kingdoms) once you've stood there, on the very spot you're on, as with
+  the Wroth. The way to get there first, by its own sun, is the next part.
+- Op test: `/otherworld spared`.
+- Built; not played.

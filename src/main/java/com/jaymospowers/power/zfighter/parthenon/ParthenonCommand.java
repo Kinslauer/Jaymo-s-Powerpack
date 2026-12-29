@@ -8,8 +8,10 @@ import java.util.Arrays;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * An operator's {@code /parthenon}, for testing: {@code start <world>} (it's over that world, coming in), {@code day <1-20>} (that day of
@@ -42,6 +44,30 @@ final class ParthenonCommand {
 				GreyLand.green(c.getSource().getServer());
 				return status(c.getSource());
 			}))
+			.then(Commands.literal("inside").executes(c -> {
+				ServerLevel inside = c.getSource().getServer().getLevel(Inside.LEVEL);
+				if (inside == null || !Parthenon.at(c.getSource().getServer()).holds()) {
+					c.getSource().sendFailure(Component.literal("It has to have hold of a world first: /parthenon start, then /parthenon day 1."));
+					return 0;
+				}
+				Inside.enter(inside, c.getSource().getPlayerOrException(), new BlockPos(0, HullLand.FLOOR + 1, 3), 0.0F);
+				return 1;
+			}))
+			.then(Commands.literal("copy").executes(c -> {
+				Copies.send(c.getSource().getServer(), c.getSource().getLevel(), c.getSource().getPlayerOrException(), Copies.Fight.NONE);
+				return 1;
+			}))
+			.then(Commands.literal("keep").executes(c -> {
+				SmallStar.left(c.getSource().getLevel(), c.getSource().getPosition(), 0);
+				return 1;
+			}))
+			.then(Commands.literal("grow").then(Commands.argument("size", IntegerArgumentType.integer(0, SmallStar.FULL)).executes(c -> {
+				if (SmallStar.grow(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), IntegerArgumentType.getInteger(c, "size"))) {
+					return 1;
+				}
+				c.getSource().sendFailure(Component.literal("There's no part set down near you."));
+				return 0;
+			})))
 			.then(Commands.literal("roots").executes(c -> roots(c.getSource())))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
 	}

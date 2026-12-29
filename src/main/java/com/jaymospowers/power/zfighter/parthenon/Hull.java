@@ -34,7 +34,7 @@ public final class Hull {
 	/** What has settled on a plate, by the world it stands in: nothing, rust, frost, soot, moss. */
 	public static final int BARE = 0, RUST = 1, FROST = 2, SOOT = 3, MOSS = 4;
 
-	public static Block PLATE, WELD, RUNGS, KNOT;
+	public static Block PLATE, WELD, RUNGS, KNOT, CABLE, CLAMP;
 	private static List<Block> all = List.of();
 
 	private Hull() {
@@ -45,11 +45,14 @@ public final class Hull {
 		WELD = add("hot_weld", Block::new, metal(4.0F, 9.0F).lightLevel(s -> 9));
 		RUNGS = add("hull_rungs", Rungs::new, metal(1.5F, 6.0F).noOcclusion());
 		KNOT = add("root_knot", Knot::new, metal(22.0F, 60.0F).noLootTable().lightLevel(s -> s.getValue(Knot.SHUT) ? 5 : 13));
-		all = List.of(PLATE, WELD, RUNGS, KNOT);
+		CABLE = add("heart_cable", Block::new, metal(9.0F, 40.0F));
+		CLAMP = add("heart_clamp", Block::new, metal(16.0F, 60.0F).noLootTable().lightLevel(s -> 12));
+		all = List.of(PLATE, WELD, RUNGS, KNOT, CABLE, CLAMP);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
 			output.accept(PLATE);
 			output.accept(WELD);
 			output.accept(RUNGS);
+			output.accept(CABLE);
 		});
 	}
 

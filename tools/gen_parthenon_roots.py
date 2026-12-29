@@ -126,6 +126,29 @@ def knot(shut):
     return img
 
 
+def cable():
+    rng = random.Random(9)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            # strands wound round each other, a hot one among them
+            strand = (x + y) // 3 % 5
+            edge = (x + y) % 3
+            img.putpixel((x, y), (FIRE[1 + (edge == 1)] if strand == 2 and rng.random() < 0.8 else STEEL[max(0, 1 + (edge == 1) - (edge == 2) - (rng.random() < 0.15))]) + (255,))
+    return img
+
+
+def clamp():
+    img = knot(False)
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                img.putpixel((x, y), RUST[3 if x == 0 or y == 0 else 1] + (255,))
+            elif (x in (1, 14)) and y % 4 == 2 or (y in (1, 14)) and x % 4 == 2:
+                img.putpixel((x, y), STEEL[4] + (255,))
+    return img
+
+
 # part, u, v, x, y, z, w, h, d, colours; from the part's own pivot, y down
 CUBES = [
     ("body", 0, 0, -5.5, -2, -3.5, 11, 8, 7, PAINT),
@@ -242,7 +265,12 @@ def blocks():
         cube(name)
     write("assets/jaymospowers/blockstates/root_knot.json", {"variants": {"shut=false": {"model": "jaymospowers:block/root_knot"}, "shut=true": {"model": "jaymospowers:block/root_knot_shut"}}})
     item("root_knot", "jaymospowers:block/root_knot")
-    for name in ("wreck_plating", "hot_weld", "hull_rungs"):
+    for name, img in (("heart_cable", cable()), ("heart_clamp", clamp())):
+        img.save(os.path.join(out, name + ".png"))
+        cube(name)
+        write(f"assets/jaymospowers/blockstates/{name}.json", {"variants": {"": {"model": f"jaymospowers:block/{name}"}}})
+        item(name, f"jaymospowers:block/{name}")
+    for name in ("wreck_plating", "hot_weld", "hull_rungs", "heart_cable"):
         loot(name)
 
 

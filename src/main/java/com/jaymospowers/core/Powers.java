@@ -366,6 +366,9 @@ public final class Powers {
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
 		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, key);
+		}
 		Power power = of(player);
 		// (0.17.108) no power of their own: R is a swallowed one's
 		if (power == null && key == PowerKey.ABILITY_1 && SwallowedPower.key(player, down)) {
@@ -440,6 +443,9 @@ public final class Powers {
 		if (down) {
 			com.jaymospowers.fight.Swing.cancelRecovery(player);
 		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, "mode");
+		}
 		// Z again calls a Wind user's spirit home
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			if (down) {
@@ -475,6 +481,9 @@ public final class Powers {
 		}
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
 			return;
+		}
+		if (down) {
+			com.jaymospowers.power.zfighter.parthenon.Moves.pressed(player, "ultimate");
 		}
 		Power power = of(player);
 		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {

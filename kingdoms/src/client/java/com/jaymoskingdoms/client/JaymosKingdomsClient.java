@@ -134,6 +134,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.GoblinRobot.ROBOT, ClockworkGolemRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.SACK, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.9F, false));
 		EntityRenderers.register(com.jaymoskingdoms.GoblinDecoy.DUMMY, net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.ScoutDrones.DRONE, ScoutDroneRenderer::new);
 		// (0.7.529) town golems
 		EntityRenderers.register(com.jaymoskingdoms.TownGolem.TYPE, TownGolemRenderer::new);
 		// RPG classes patch 7: an earth Sorcerer's golem

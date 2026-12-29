@@ -185,6 +185,9 @@ public final class Parthenon {
 		PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.CODEC);
 		GreyLand.init();
 		Roots.init();
+		Copies.init();
+		Inside.init();
+		SmallStar.init();
 		ServerTickEvents.END_SERVER_TICK.register(Parthenon::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerPlayNetworking.send(handler.player, new Sync(at(server))));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> live = at(server));
@@ -193,6 +196,8 @@ public final class Parthenon {
 			live = Star.QUIET;
 			GreyLand.forget();
 			Roots.forget();
+			Copies.forget();
+			Inside.forget();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> ParthenonCommand.register(dispatcher));
 	}
@@ -350,6 +355,7 @@ public final class Parthenon {
 	private static void tick(MinecraftServer server) {
 		GreyLand.tick(server, live);
 		Roots.tick(server, live);
+		Inside.tick(server);
 		if (server.getTickCount() % EVERY != 0 || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
@@ -363,6 +369,10 @@ public final class Parthenon {
 		if (LostWorlds.is(server, star.world)) {
 			// (an operator's doing: nothing left to hold)
 			leave(server);
+			return;
+		}
+		if (Inside.ending(server)) {
+			// (nothing's running it any more: it has two minutes)
 			return;
 		}
 		Star now = star.held(star.held + EVERY);
