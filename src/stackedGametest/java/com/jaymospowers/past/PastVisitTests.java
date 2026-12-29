@@ -90,8 +90,8 @@ public class PastVisitTests {
 	public void theGutteringHoldsWhatsPutOut(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel(), there = level.getServer().getLevel(Guttering.LEVEL);
 		helper.assertTrue(there != null, "there's no Guttering");
-		var zombie = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-		var cow = helper.spawn(net.minecraft.world.entity.EntityType.COW, new BlockPos(3, 2, 1));
+		var zombie = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		var cow = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(3, 2, 1));
 		int before = there.getAttachedOrElse(Guttering.PUT_OUT, List.of()).size();
 		ItemStack snuffer = new ItemStack(Snuffer.ITEM), taken = new ItemStack(Snuffer.TAKEN);
 		snuffer.getItem().hurtEnemy(snuffer, zombie, cow);
