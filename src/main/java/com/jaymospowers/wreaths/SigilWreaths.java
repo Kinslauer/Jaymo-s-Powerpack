@@ -113,6 +113,7 @@ public final class SigilWreaths {
 		WreathAllies.init();
 		WreathCalls.init();
 		WreathKeepers.init();
+		WreathBeam.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -122,6 +123,7 @@ public final class SigilWreaths {
 			WreathAllies.tick(server);
 			WreathCalls.tick(server);
 			WreathKeepers.tick(server);
+			WreathBeam.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 			}
@@ -140,6 +142,7 @@ public final class SigilWreaths {
 			WreathAllies.clear();
 			WreathCalls.clear();
 			WreathKeepers.clear();
+			WreathBeam.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -340,11 +343,12 @@ public final class SigilWreaths {
 		}
 		List<String> moves = new ArrayList<>(KITS.get(wreath).moves());
 		moves.add(WreathSuit.MOVE);
+		moves.add(WreathBeam.MOVE);
 		return moves;
 	}
 
 	public static boolean owns(String move) {
-		if (WreathSuit.MOVE.equals(move)) {
+		if (WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move)) {
 			return true;
 		}
 		for (WreathKit kit : KITS.values()) {
@@ -367,6 +371,9 @@ public final class SigilWreaths {
 		ItemStack stack = worn(player, wreath);
 		if (WreathSuit.MOVE.equals(move)) {
 			return WreathSuit.toggle(player, wreath, stack);
+		}
+		if (WreathBeam.MOVE.equals(move)) {
+			return WreathBeam.toggle(player, wreath, stack);
 		}
 		WreathKit kit = KITS.get(wreath);
 		if (!kit.moves().contains(move)) {
