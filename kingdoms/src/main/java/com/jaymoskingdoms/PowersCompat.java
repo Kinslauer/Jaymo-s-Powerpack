@@ -75,6 +75,16 @@ public final class PowersCompat {
 			// (no Powers, or an older one without it)
 		}
 		try {
+			// the last shot hidden on a prisoner breaks a camp's shackle or a cell's lock
+			@SuppressWarnings("unchecked")
+			java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>> locks =
+				(java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos>>) Class
+					.forName("com.jaymospowers.gear.LastShot").getField("LOCKS").get(null);
+			locks.add(StoryHard::shotLoose);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
 			// ...and a dead player's body in Kitchen is "Zalo's corpse", never the account name's
 			java.lang.reflect.Field field = Class.forName("com.jaymoskitchen.corpse.PlayerCorpses").getField("names");
 			java.util.function.Function<net.minecraft.server.level.ServerPlayer, String> real = sp -> Identities.trueName(sp).getString();

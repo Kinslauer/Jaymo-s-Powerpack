@@ -32339,3 +32339,9 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - Whoever wears Jaymo's Powers' **Shut Eye** can't be charmed, commanded, scried on, sung to by a harpy or taken over by a blade
   with a will (`Saves#chance`), a mage's Seer's Sight passes over them and Read the Weakness finds nothing.
 - Built and game-tested (`ShutMindTests`); not played.
+
+## 0.27.46 (2026-12-29): the last shot breaks a shackle or a cell's lock (#4435)
+
+- Jaymo's Powers' **Last Shot**, fired with nobody in its way, breaks a camp's shackle, or the lock of the cell you're kept in if
+  you fire at its door. Out that way you're a fugitive, as if you had picked it (`StoryHard#shotLoose`).
+- Built and game-tested for the shackle (`LastShotTests`); the cell door isn't tested, and none of it is played.

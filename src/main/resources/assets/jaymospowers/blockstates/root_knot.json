@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "shut=false": {
+      "model": "jaymospowers:block/root_knot"
+    },
+    "shut=true": {
+      "model": "jaymospowers:block/root_knot_shut"
+    }
+  }
+}
