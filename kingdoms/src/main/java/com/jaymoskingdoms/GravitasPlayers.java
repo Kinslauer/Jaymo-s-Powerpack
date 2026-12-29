@@ -48,7 +48,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Flight</b>: jump double-tapped in the air, held in a fall, or tapped once on the way up in a launch ({@link SolmeriFlight}). Short at first, then you must land; free once the plates cover the forearm.</li>
  * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
  * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
- * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
+ * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.
+ * Once a player's last move wakes in Powers ({@code mortal.gravitas.WholeGold}) it is their ultimate, on C: fifteen seconds, over the
+ * whole body ({@link #whole}).</li>
  * </ul>
  */
 public final class GravitasPlayers {
@@ -440,7 +442,7 @@ public final class GravitasPlayers {
 			if (live.all != 0L && now >= live.all) {
 				// spent: bare arms till it may be again
 				live.all = 0L;
-				Gravitas.set(player, Gravitas.WHOLE, false);
+				Gravitas.set(player, Gravitas.WHOLE | Gravitas.GOLDEN, false);
 				Gravitas.set(player, Gravitas.GONE, true);
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.4F, 0.7F);
 				Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 0.0, AttributeModifier.Operation.ADD_VALUE);
@@ -612,24 +614,52 @@ public final class GravitasPlayers {
 
 	// ---- All of It ---------------------------------------------------------------------------------------------------------
 
-	/** Ticks till {@code player} can call on All of It again. */
-	static int wait(ServerPlayer player) {
+	/** Ticks till {@code player} can call on All of It again. Called by Powers too (reflection). */
+	public static int wait(ServerPlayer player) {
 		Live live = LIVE.get(player.getUUID());
 		return live == null ? 0 : (int)Math.max(0L, live.ready - player.level().getGameTime());
 	}
 
+	/** From the heritage wheel: ten seconds of it, or the whole of it once that has woken in them. */
 	static void all(ServerPlayer player) {
-		if (Gravitas.of(player) == null || !player.isAlive() || Downed.isDowned(player) || wait(player) > 0) {
-			return;
+		if (!PowersCompat.sprintMove("com.jaymospowers.mortal.gravitas.WholeGold", "wheel", player)) {
+			begin(player, ALL, false);
+		}
+	}
+
+	/** Called by Powers (reflection): the gold covers {@code player}'s whole body for {@code ticks}. False if it can't now. */
+	public static boolean whole(ServerPlayer player, int ticks) {
+		return begin(player, ticks, true);
+	}
+
+	/** How many ticks of the whole gold {@code player} has left (0: none on). Called by Powers (reflection). */
+	public static int wholeLeft(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		return live == null || live.all == 0L || !Gravitas.golden(player) ? 0 : (int)Math.max(0L, live.all - player.level().getGameTime());
+	}
+
+	/** Called by Powers (reflection): {@code player} has put what was left of it into one blow, and it's over. */
+	public static void wholeSpent(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null && live.all != 0L) {
+			live.all = player.level().getGameTime();
+			live.ready = live.all + SPENT;
+		}
+	}
+
+	private static boolean begin(ServerPlayer player, int ticks, boolean golden) {
+		if (Gravitas.of(player) == null || !player.isAlive() || Downed.isDowned(player) || wait(player) > 0 || Scourge.failing(player)) {
+			return false;
 		}
 		Live live = live(player);
 		long now = player.level().getGameTime();
-		live.all = now + ALL;
-		live.ready = now + ALL + SPENT;
-		Gravitas.set(player, Gravitas.WHOLE, true);
-		Gravitas.show(player, ALL);
+		live.all = now + ticks;
+		live.ready = now + ticks + SPENT;
+		Gravitas.set(player, Gravitas.WHOLE | (golden ? Gravitas.GOLDEN : 0), true);
+		Gravitas.show(player, ticks);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "gravitas_firm", 1.0, AttributeModifier.Operation.ADD_VALUE);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.2F, 0.5F);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.6F, 1.2F);
+		return true;
 	}
 }

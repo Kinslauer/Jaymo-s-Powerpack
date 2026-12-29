@@ -108,12 +108,13 @@ public final class Gravitas {
 	static final AttachmentType<Broken> BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_broken"), builder -> builder.persistent(Broken.CODEC).copyOnDeath());
 	/**
 	 * What shows right now, packed (synced to all, not saved): {@link #UP}, {@link #RULES}, {@link #GLINTS}, a
-	 * player's {@link #FLIES}, {@link #WHOLE} and {@link #GONE} ({@link GravitasPlayers}); the steps cracked off in bits 4-7, those a
+	 * player's {@link #FLIES}, {@link #WHOLE} and {@link #GONE} ({@link GravitasPlayers}), {@link #GOLDEN}: the gold over the whole body
+	 * (the ultimate, Powers' {@code mortal.gravitas.WholeGold}); the steps cracked off in bits 4-7, those a
 	 * player is set back in bits 8-11.
 	 */
 	public static final AttachmentType<Integer> STATE = AttachmentRegistry.create(JaymosKingdoms.id("gravitas_state"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
-	public static final int UP = 1, RULES = 2, GLINTS = 4, FLIES = 8, WHOLE = 1 << 12, GONE = 1 << 13;
+	public static final int UP = 1, RULES = 2, GLINTS = 4, FLIES = 8, WHOLE = 1 << 12, GONE = 1 << 13, GOLDEN = 1 << 14;
 	private static final int CRACKED_AT = 4, BACK_AT = 8, STEPS_MASK = 0xF;
 
 	/** Whose plates are out: until when, and until when they glint (server ticks). */
@@ -285,6 +286,23 @@ public final class Gravitas {
 			if (left(e) >= 0) {
 				play(level, e, true);
 			}
+		}
+	}
+
+	/** Whether the gold covers {@code e}'s whole body now. Called by Powers (reflection); works on both sides. */
+	public static boolean golden(LivingEntity e) {
+		return (e.getAttachedOrElse(STATE, 0) & GOLDEN) != 0;
+	}
+
+	/** Called by Powers (reflection), for one of the Solmeri's own (a player's is {@link GravitasPlayers#whole}): the gold over the whole body for {@code ticks}, or with 0 their arms bare, or with less their own again. */
+	public static void golden(LivingEntity e, int ticks) {
+		if (of(e) == null) {
+			return;
+		}
+		set(e, WHOLE | GOLDEN, ticks > 0);
+		set(e, GONE, ticks == 0);
+		if (ticks > 0) {
+			show(e, ticks);
 		}
 	}
 

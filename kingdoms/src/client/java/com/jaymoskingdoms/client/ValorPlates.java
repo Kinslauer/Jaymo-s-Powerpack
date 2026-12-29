@@ -84,21 +84,30 @@ public final class ValorPlates {
 
 	private static final Map<Integer, Set> SETS = new HashMap<>(), SOLMERI = new HashMap<>();
 	/** When each one's coat went up (their tickCount), while it stays up. */
-	private static final Map<Integer, Integer> SINCE = new HashMap<>();
+	private static final Map<Integer, Integer> SINCE = new HashMap<>(), WHOLE = new HashMap<>();
 
 	private ValorPlates() {
 	}
 
 	/** How far {@code entity}'s plates have grown in (0-1); forgets them once the coat is down. */
 	static float grow(LivingEntity entity, boolean up) {
+		return grow(SINCE, entity, up);
+	}
+
+	/** How far the Solmeri's gold has spread over {@code entity}'s whole body (0-1). */
+	static float whole(LivingEntity entity, boolean golden) {
+		return grow(WHOLE, entity, golden);
+	}
+
+	private static float grow(Map<Integer, Integer> began, LivingEntity entity, boolean up) {
 		if (!up) {
-			SINCE.remove(entity.getId());
+			began.remove(entity.getId());
 			return 0.0F;
 		}
-		int since = SINCE.computeIfAbsent(entity.getId(), id -> entity.tickCount);
+		int since = began.computeIfAbsent(entity.getId(), id -> entity.tickCount);
 		if (since > entity.tickCount) {
 			// (the id taken by someone else since)
-			SINCE.put(entity.getId(), entity.tickCount);
+			began.put(entity.getId(), entity.tickCount);
 			since = entity.tickCount;
 		}
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);

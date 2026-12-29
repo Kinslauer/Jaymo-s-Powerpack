@@ -284,6 +284,32 @@ public final class SolmeriTests {
 		});
 	}
 
+	/** The whole gold, as Powers calls on it: over the whole body, spent at once by the last blow, bare arms after, and not again for a minute. */
+	@GameTest
+	public void theWholeGoldIsSpent(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		check(helper, !GravitasPlayers.whole(player, 300), "a stranger has it");
+		GravitasPlayers.wake(player);
+		check(helper, GravitasPlayers.whole(player, 300) && Gravitas.golden(player) && Gravitas.left(player) == Gravitas.SHOULDER, "it doesn't cover them");
+		check(helper, GravitasPlayers.wholeLeft(player) == 300 && !GravitasPlayers.whole(player, 300), "%s left, and it could begin again", GravitasPlayers.wholeLeft(player));
+		GravitasPlayers.wholeSpent(player);
+		helper.runAfterDelay(3, () -> {
+			check(helper, !Gravitas.golden(player) && Gravitas.left(player) == -1 && GravitasPlayers.wholeLeft(player) == 0, "spent, %s of it is left", Gravitas.left(player));
+			check(helper, GravitasPlayers.wait(player) > GravitasPlayers.SPENT - 20 && GravitasPlayers.wait(player) <= GravitasPlayers.SPENT, "the next waits %s", GravitasPlayers.wait(player));
+			final PathfinderMob ruler = make(helper, new Vec3(5.5, 1.0, 2.5), RULER);
+			Gravitas.golden(ruler, 100);
+			check(helper, Gravitas.golden(ruler), "the ruler's gold doesn't cover them");
+			Gravitas.golden(ruler, 0);
+			check(helper, !Gravitas.golden(ruler) && Gravitas.left(ruler) == -1, "the ruler's arms aren't bare after");
+			Gravitas.golden(ruler, -1);
+			check(helper, Gravitas.left(ruler) >= 0, "the ruler's arms stay bare");
+			ruler.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+			helper.succeed();
+		});
+	}
+
 	/** Their blood: whom you may court, whose children have golden hands, how far the gold climbs, and who minds seeing it. */
 	@GameTest
 	public void theirBloodIsCourtedAndPassedOn(final GameTestHelper helper) {
