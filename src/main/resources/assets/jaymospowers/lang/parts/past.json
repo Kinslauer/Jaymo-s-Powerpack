@@ -14,8 +14,8 @@
   "talk.jaymospowers.farwatch.back.hail.0": "You came back from a day gone by with something in your hand.",
   "talk.jaymospowers.farwatch.back.hail.1": "That %s isn't from today.",
   "talk.jaymospowers.farwatch.back.hail.2": "A word, about what you brought home.",
-  "talk.jaymospowers.farwatch.back.asks": "The %s. You carried it out of day %s, and it was never yours to carry. There are two of it now, and time minds that. Give it here.",
-  "talk.jaymospowers.farwatch.back.asks.joined": "The %s, out of day %s. You know the rule: one thing, and it comes back to us. I'd sooner not write this down.",
+  "talk.jaymospowers.farwatch.back.asks": "The %s. You carried it out of %s, and it was never yours to carry. There are two of it now, and time minds that. Give it here.",
+  "talk.jaymospowers.farwatch.back.asks.joined": "The %s, out of %s. You know the rule: one thing, and it comes back to us. I'd sooner not write this down.",
   "talk.jaymospowers.farwatch.back.opt.give": "Here. Take it.",
   "talk.jaymospowers.farwatch.back.opt.later": "I haven't got it on me.",
   "talk.jaymospowers.farwatch.back.opt.keep": "I'm keeping it. (They'll fight you for it)",
@@ -119,5 +119,14 @@
   "talk.jaymospowers.candlehall.boy": "The one with the coils? Don't tell him. He'd be so upset, and then he'd try to fix me. He's a good boy. He gets there. I'd know.",
   "talk.jaymospowers.candlehall.opt.great": "What's the one at the end?",
   "talk.jaymospowers.candlehall.great": "That's the one the others were lit from. It was taller. No, I don't know what happens after. I rather hope to be asleep.",
-  "talk.jaymospowers.candlehall.opt.home": "See me home."
+  "talk.jaymospowers.candlehall.opt.home": "See me home.",
+  "world_door.jaymospowers.time.city": "The ruined city",
+  "world_door.jaymospowers.time.back": "Back to your own time",
+  "past.jaymospowers.day": "day %s",
+  "message.jaymospowers.past.opens.time": "A gate opens: %s.",
+  "message.jaymospowers.past.opens.back": "A gate opens, back to your own time.",
+  "screen.jaymospowers.past.time.city": "Far ahead, after everything fell. Click and the gate opens.",
+  "screen.jaymospowers.past.time.back": "Where you came from. Click and the gate opens.",
+  "past.jaymospowers.time.long": "the night of the long defence",
+  "past.jaymospowers.time.tink": "the Tinkerer's long years"
 }

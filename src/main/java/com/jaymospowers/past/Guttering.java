@@ -364,7 +364,7 @@ public final class Guttering {
 		Future.Return left = player.getAttached(LEFT);
 		ServerLevel to = left == null ? null : server.getLevel(left.dimension());
 		Vec3 at = left == null ? null : left.pos();
-		if (to == null || PastVisits.LEVELS.contains(to.dimension()) || to.dimension() == LEVEL) {
+		if (to == null || PastVisits.gone(to.dimension()) || to.dimension() == LEVEL) {
 			to = server.overworld();
 			at = Vec3.atBottomCenterOf(to.getRespawnData().pos());
 		}

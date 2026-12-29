@@ -108,7 +108,7 @@ public final class FarwatchRecovers {
 				keeps(player, npc, who);
 			}
 		}));
-		ZFighterNpcs.ask(player, npc, Component.translatable(ANY + (FarwatchJoining.joined(player) ? "asks.joined" : "asks"), taken.what().getHoverName(), taken.day()), options);
+		ZFighterNpcs.ask(player, npc, Component.translatable(ANY + (FarwatchJoining.joined(player) ? "asks.joined" : "asks"), taken.what().getHoverName(), PastVisits.when(taken.day())), options);
 	}
 
 	private static void ends(ServerPlayer player) {

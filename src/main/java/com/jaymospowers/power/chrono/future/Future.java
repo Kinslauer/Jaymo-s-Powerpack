@@ -486,6 +486,20 @@ public final class Future {
 		return list;
 	}
 
+	/** Whether the city's in place for {@code player} to go to; if it isn't, they're told how far along it is. */
+	public static boolean stands(ServerPlayer player) {
+		return ready(player);
+	}
+
+	/** {@code player} goes through a gate to the city ({@code past.PastVisits}), or, there, through one back to where they came from. */
+	public static void through(ServerPlayer player) {
+		if (player.level().dimension() == FUTURE) {
+			goBack(player);
+		} else {
+			goForward(player, 0, 1);
+		}
+	}
+
 	static void goForward(ServerPlayer player, int index, int of) {
 		goForward(player, index, of, null);
 	}
