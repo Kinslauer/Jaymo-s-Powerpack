@@ -519,7 +519,7 @@ public final class NanoServer {
 				// the swarm...), and from the key or the wheel on the ground (your game hops you up first)
 				// (the limb thrusters: a new host's scout swarm lights them too, until the real ones open; see ThrustRules)
 				if (startsFrom(player, state, NanoForm.THRUST) && ThrustRules.usable(player, state) && (!player.onGround() || state.form() != NanoForm.HUMAN)
-					&& !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying && !player.isInWater()
+					&& !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying
 					&& !FormRules.hasRealGlider(player)) {
 					if (!affords(player, EnergyRules.THRUST_START) || !mayLeave(player, state, NanoForm.THRUST)) {
 						return;
@@ -531,6 +531,7 @@ public final class NanoServer {
 					counters.thrustTicks = 0;
 					counters.thrustGround = 0;
 					if (switchTo(player, state, state.withForm(NanoForm.THRUST))) {
+						com.jaymospowers.core.WaterTakeOff.begin(player);
 						spend(player, EnergyRules.THRUST_START);
 						if (player.onGround()) {
 							// (still standing, in a shape that can't hop: the jets lift you, so they don't just land)
@@ -1369,9 +1370,10 @@ public final class NanoServer {
 		}
 
 		// Water: at the surface the body becomes a boat (this beats a block disguise or a squeeze). A giant (or a tiny
-		// you) swims instead, and stays that size.
+		// you) swims instead, and stays that size. Thrusters lit in the water carry you out of it first.
+		final boolean jetsRising = form == NanoForm.THRUST && com.jaymospowers.core.WaterTakeOff.rising(player);
 		if (state.feature(NanoFeatures.BOAT) && floating && !diving && form != NanoForm.BOAT && form != NanoForm.GLIDER && form != NanoForm.MOB
-			&& !counters.boatOff && player.tickCount >= counters.boatRetry
+			&& !jetsRising && !counters.boatOff && player.tickCount >= counters.boatRetry
 			&& com.jaymospowers.power.nanite.form.SizeRules.size(player) == com.jaymospowers.power.nanite.form.SizeRules.NORMAL) {
 			counters.dryTicks = 0;
 			counters.boatUnder = 0;
