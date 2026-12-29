@@ -64,7 +64,7 @@ final class FarwatchCommand {
 				})))
 			.then(Commands.literal("whole").executes(c -> {
 				Farwatch.set(c.getSource().getServer(), Farwatch.Roll.FULL);
-				c.getSource().sendSuccess(() -> Component.literal("All fourteen of the Farwatch are alive again."), true);
+				c.getSource().sendSuccess(() -> Component.literal("Everyone of the Farwatch is alive again."), true);
 				return 1;
 			})));
 	}

@@ -157,6 +157,12 @@ final class ResolveWreath implements WreathKit {
 				WreathWork.push(body, WreathWork.away(at, body, player.getLookAngle()).scale(0.25).add(0.0, 0.75, 0.0));
 			}
 		}
+		breaks(level, at);
+		return true;
+	}
+
+	/** The ground breaking up at {@code at}, as it's seen, felt and heard. */
+	static void breaks(ServerLevel level, Vec3 at) {
 		for (int i = 0; i < 9; i++) {
 			double a = Math.PI * 2.0 * i / 9.0 + level.getRandom().nextDouble() * 0.4, r = SLAM_RADIUS * (0.3 + 0.6 * level.getRandom().nextDouble());
 			Vec3 base = at.add(Math.cos(a) * r, -0.5, Math.sin(a) * r);
@@ -167,7 +173,6 @@ final class ResolveWreath implements WreathKit {
 		Shakes.around(level, at, 16.0, 1.6F);
 		WreathWork.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 0.7F);
 		WreathWork.sound(level, at, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.5F);
-		return true;
 	}
 
 	/** Every tick: the domes still up. */

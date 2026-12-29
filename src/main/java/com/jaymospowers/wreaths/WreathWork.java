@@ -189,7 +189,7 @@ final class WreathWork {
 	}
 
 	/** Where a power leaves {@code player}: over the breastbone, where the wreath hangs. */
-	static Vec3 chest(ServerPlayer player) {
+	static Vec3 chest(LivingEntity player) {
 		return player.position().add(0.0, player.getBbHeight() * 0.7, 0.0).add(Vec3.directionFromRotation(0.0F, player.getYRot()).scale(0.35));
 	}
 

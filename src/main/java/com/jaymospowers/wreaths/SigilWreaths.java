@@ -120,6 +120,7 @@ public final class SigilWreaths {
 			WreathHolds.tick();
 			WreathAllies.tick(server);
 			WreathCalls.tick(server);
+			WreathKeepers.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 			}
@@ -137,6 +138,7 @@ public final class SigilWreaths {
 			WreathHolds.clear();
 			WreathAllies.clear();
 			WreathCalls.clear();
+			WreathKeepers.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -188,6 +190,7 @@ public final class SigilWreaths {
 		} else {
 			out.put(wreath.id, id);
 		}
+		WreathKeepers.parted(server, wreath);
 		server.overworld().setAttached(OUT, Map.copyOf(out));
 	}
 
@@ -261,7 +264,7 @@ public final class SigilWreaths {
 		}
 		List<SigilWreath> free = new ArrayList<>();
 		for (SigilWreath wreath : ITEMS.keySet()) {
-			if (available(level.getServer(), wreath) && !WreathCalls.onItsWay(level.getServer(), wreath)
+			if (available(level.getServer(), wreath) && !WreathCalls.onItsWay(level.getServer(), wreath) && !WreathKeepers.has(level.getServer(), wreath)
 				&& (wreath != SigilWreath.DAWN || awaited(level.getServer())) && (wreath != SigilWreath.ECLIPSE || !gatekeepers(level.getServer()))) {
 				free.add(wreath);
 			}
