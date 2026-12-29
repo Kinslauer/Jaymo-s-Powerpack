@@ -57,6 +57,8 @@ public final class SparedFolk {
 	private static final int ANGRY = 1200;
 	/** How long somebody who's come for you keeps at it, and how long one who's robbed you can be caught (ticks). */
 	private static final int HUNT = 3600, RUNS = 320;
+	/** How long the free town's band goes along with you (ticks). */
+	private static final int ALONG = 12000;
 
 	/** The two in charge, and the other you's prefix. */
 	static final String LORD = "lord", HEAD = "head", OTHER = "other_";
@@ -70,7 +72,7 @@ public final class SparedFolk {
 		HAND(Side.EAST, "hand", 2, null, 24.0, 0.0F, 0), FOREMAN(Side.EAST, "hand", 2, null, 28.0, 0.0F, 0),
 		HEAD(Side.WEST, "head", 0, Items.IRON_AXE, 60.0, 7.0F, 3), GREETER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), HEALER(Side.WEST, "west", 4, null, 24.0, 0.0F, 0),
 		HUNTER(Side.WEST, "hunter", 2, Items.IRON_AXE, 38.0, 6.0F, 3), WEST(Side.WEST, "west", 4, null, 20.0, 0.0F, 0), OTHER(null, "", 0, Items.IRON_SWORD, 40.0, 6.0F, 3),
-		SEER(Side.EAST, "seer", 0, null, 20.0, 0.0F, 0), BUYER(Side.EAST, "east", 4, null, 20.0, 0.0F, 0), SELLER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0),
+		BOSS(Side.EAST, "boss", 0, null, 50.0, 0.0F, 0), SEER(Side.EAST, "seer", 0, null, 20.0, 0.0F, 0), BUYER(Side.EAST, "east", 4, null, 20.0, 0.0F, 0), SELLER(Side.WEST, "west", 4, null, 20.0, 0.0F, 0),
 		ROBBER(null, "robber", 2, Items.IRON_SWORD, 56.0, 6.0F, 4), BANDIT(null, "robber", 2, Items.STONE_SWORD, 24.0, 4.0F, 1);
 
 		final @Nullable Side side;
@@ -97,7 +99,7 @@ public final class SparedFolk {
 
 		/** Killed, nobody else is ever in their place. */
 		boolean one() {
-			return this == LORD || this == HEAD || this == OTHER;
+			return this == LORD || this == HEAD || this == OTHER || this == BOSS;
 		}
 
 		/** On nobody's side. */
@@ -134,7 +136,8 @@ public final class SparedFolk {
 	private static final Map<String, After> AFTER = new HashMap<>();
 	private static final Map<String, Long> FLED = new HashMap<>();
 
-	private record After(java.util.UUID prey, long until) {
+	/** Come for {@code prey}, or with them ({@code friend}), until then. */
+	private record After(java.util.UUID prey, long until, boolean friend) {
 	}
 
 	private SparedFolk() {
@@ -162,6 +165,7 @@ public final class SparedFolk {
 			all.add(new Post("foundry_guard_" + i, Role.GUARD, Place.FOUNDRY, i < 2 ? -43 : -6, i % 2 == 0 ? -7 : 8, i < 2 ? 0 : 9));
 			all.add(new Post("hand_" + i, Role.HAND, Place.FOUNDRY, -34 + i * 5, -18, 7));
 		}
+		all.add(new Post(SparedFoundry.BOSS, Role.BOSS, Place.FOUNDRY, -20, -9, 1));
 		all.add(new Post("foreman", Role.FOREMAN, Place.FOUNDRY, -22, -10, 4));
 		all.add(new Post(HEAD, Role.HEAD, Place.TOWN, 0, -33, 2));
 		all.add(new Post("greeter", Role.GREETER, Place.TOWN, 46, -4, 2));
@@ -343,10 +347,19 @@ public final class SparedFolk {
 
 	/** Somebody of {@code role} comes for {@code prey} from {@code at}, for a few minutes. False with no room for more of them. */
 	static boolean loose(ServerLevel level, String id, Role role, BlockPos at, ServerPlayer prey) {
+		return loose(level, id, role, at, prey, false);
+	}
+
+	/** Somebody of {@code role} goes along with {@code leader} for a while, and fights what they'd fight. */
+	static boolean friend(ServerLevel level, String id, Role role, BlockPos at, ServerPlayer leader) {
+		return loose(level, id, role, at, leader, true);
+	}
+
+	private static boolean loose(ServerLevel level, String id, Role role, BlockPos at, ServerPlayer prey, boolean friend) {
 		if (ABOUT.size() >= MOST || about(id) != null) {
 			return false;
 		}
-		AFTER.put(id, new After(prey.getUUID(), level.getGameTime() + HUNT));
+		AFTER.put(id, new After(prey.getUUID(), level.getGameTime() + (friend ? ALONG : HUNT), friend));
 		FLED.remove(id);
 		if (!put(level, new Post(id, role, Place.TOWN, 0, 0, 0), at, new CompoundTag(), true, level.getRandom())) {
 			AFTER.remove(id);
@@ -380,7 +393,7 @@ public final class SparedFolk {
 	private static void chase(ServerLevel level, Post post, PathfinderMob mob, After after, long time) {
 		ServerPlayer prey = level.getServer().getPlayerList().getPlayer(after.prey());
 		Long fled = FLED.get(post.id());
-		boolean over = prey == null || prey.level() != level || !prey.isAlive() || time > after.until() || mob.distanceToSqr(prey) > 90.0 * 90.0 || post.role() == Role.HUNTER && !SparedBook.of(prey).hunted
+		boolean over = prey == null || prey.level() != level || !prey.isAlive() || time > after.until() || mob.distanceToSqr(prey) > 90.0 * 90.0 || !after.friend() && post.role() == Role.HUNTER && !SparedBook.of(prey).hunted
 			|| fled != null && time - fled > RUNS;
 		if (over) {
 			mob.discard();
@@ -391,6 +404,21 @@ public final class SparedFolk {
 			if (mob.getNavigation().isDone()) {
 				Vec3 to = mob.position().subtract(prey.position()).multiply(1.0, 0.0, 1.0).normalize().scale(16.0).add(mob.position());
 				mob.getNavigation().moveTo(to.x, to.y, to.z, 1.15);
+			}
+		} else if (after.friend()) {
+			LivingEntity foe = null;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEES), e -> e != mob && e != prey && e.isAlive() && !(e instanceof ServerPlayer))) {
+				if ((hates(level, post.side(), e, time) || e instanceof SparedArms) && (foe == null || e.distanceToSqr(mob) < foe.distanceToSqr(mob)) && mob.hasLineOfSight(e)) {
+					foe = e;
+				}
+			}
+			if (foe != null) {
+				PowersCompat.brawl(level, mob, foe, post.role().blow, post.role().rank);
+			} else {
+				mob.setTarget(null);
+				if (mob.distanceToSqr(prey) > 25.0) {
+					mob.getNavigation().moveTo(prey, 1.15);
+				}
 			}
 		} else {
 			PowersCompat.brawl(level, mob, prey, post.role().blow, post.role().rank);
@@ -442,6 +470,9 @@ public final class SparedFolk {
 
 	private static void think(ServerLevel level, Country land, @Nullable Post post, PathfinderMob mob, long time) {
 		if (post == null) {
+			return;
+		}
+		if (post.role() == Role.BOSS && SparedFoundry.carried()) {
 			return;
 		}
 		After after = AFTER.get(post.id());

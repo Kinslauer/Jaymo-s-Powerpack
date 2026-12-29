@@ -40,7 +40,7 @@ public final class SparedLaw {
 	/** Whether {@code side} goes for {@code player} on sight. */
 	static boolean wants(Side side, ServerPlayer player) {
 		Standing now = SparedBook.of(player);
-		if (side == Side.WEST ? !now.hunted : !now.wanted && !late(player, now)) {
+		if (side == Side.WEST ? !now.hunted : !now.wanted && !late(player, now) || SparedFoundry.covered(player, now)) {
 			return false;
 		}
 		LivingEntity asks = SparedFolk.about(side == Side.EAST ? "clerk" : SparedFolk.HEAD);
@@ -142,7 +142,7 @@ public final class SparedLaw {
 
 	/** How much of {@code job} is still to do. */
 	static int left(Standing now) {
-		return now.job.startsWith("road") ? Math.max(0, CLEARS - now.done) : now.done > 0 ? 0 : 1;
+		return now.job.equals("foundry") ? SparedFoundry.WANTS : now.job.startsWith("road") ? Math.max(0, CLEARS - now.done) : now.done > 0 ? 0 : 1;
 	}
 
 	/** {@code player} has done what they said they would, for {@code side}: paid in the east, thanked in the west. */

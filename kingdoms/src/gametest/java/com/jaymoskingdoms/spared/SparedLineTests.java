@@ -77,4 +77,39 @@ public final class SparedLineTests {
 		player.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aFalseNameHoldsOnlyAtTheFoundry(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		final Standing now = SparedBook.of(player);
+		now.wanted = true;
+		now.save(player);
+		SparedFoundry.hire(player);
+		check(helper, SparedFoundry.named(player, SparedBook.of(player)), "they should have a name");
+		check(helper, SparedLaw.wants(Spared.Side.EAST, player), "and it should do them no good anywhere else");
+		check(helper, SparedFoundry.loads(SparedBook.of(player)) == 0, "with the day's work before them");
+		SparedFoundry.wage(player);
+		check(helper, SparedFoundry.loads(SparedBook.of(player)) < 0, "and one day's work a day");
+		SparedFoundry.blown(helper.getLevel(), player);
+		check(helper, !SparedFoundry.named(player, SparedBook.of(player)), "found out, it's gone");
+		player.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theArmsSwingAtWhoeversInFront(final GameTestHelper helper) {
+		final SparedArms arms = new SparedArms(SparedFoundry.ARMS_TYPE, helper.getLevel());
+		final Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 2.5));
+		arms.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		arms.setYBodyRot(0.0F);
+		helper.getLevel().addFreshEntity(arms);
+		final var front = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 5.0));
+		final var behind = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, new net.minecraft.world.phys.Vec3(4.5, 1.0, 0.5));
+		arms.setYBodyRot(net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-(front.getX() - arms.getX()), front.getZ() - arms.getZ()))));
+		arms.swing(helper.getLevel());
+		check(helper, front.getHealth() < front.getMaxHealth(), "whoever's in front should be hit");
+		check(helper, behind.getHealth() == behind.getMaxHealth(), "and nobody behind");
+		arms.discard();
+		helper.succeed();
+	}
 }
