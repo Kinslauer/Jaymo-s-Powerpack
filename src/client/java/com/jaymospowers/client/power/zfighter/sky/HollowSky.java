@@ -3,6 +3,8 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.power.web.ReefHeart;
+import com.jaymospowers.power.web.ReefWorld;
+import com.jaymospowers.power.web.reef.ReefShape;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
@@ -50,9 +52,25 @@ final class HollowSky {
 
 	static void init() {
 		LevelRenderEvents.COLLECT_SUBMITS.register(HollowSky::hole);
+		LevelRenderEvents.COLLECT_SUBMITS.register(HollowSky::overTheReef);
 	}
 
 	// ---------------------------------------------------------------- the dark on the other side
+
+	/** From the Reef's own ground: the same few smudges in a black sky. */
+	private static void overTheReef(LevelRenderContext context) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || !ReefWorld.is(minecraft.level) || context.levelState().cameraRenderState.pos.y < ReefShape.BELLY_Y + ReefShape.BELLY_HIGH) {
+			return;
+		}
+		// (laid out past the land, so its ridges stand in front of them)
+		float spread = Math.max(1.0F, HighSkyClient.DEEP_SKY_SHARE * minecraft.options.getEffectiveRenderDistance() * 16.0F / HighSkyClient.DOME);
+		PoseStack poseStack = context.poseStack();
+		poseStack.pushPose();
+		poseStack.scale(spread, spread, spread);
+		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HighSkyClient.ATLAS), (pose, buffer) -> galaxies(buffer, pose));
+		poseStack.popPose();
+	}
 
 	/** The few things to see there besides the Reef. */
 	static void galaxies(VertexConsumer buffer, PoseStack.Pose pose) {

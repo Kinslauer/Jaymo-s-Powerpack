@@ -188,7 +188,7 @@ public final class ZFighterSpace {
 		new Dest("verdant", ZFighterSites.VERDANT_WORLD, Kind.SURFACE, Blocks.MOSSY_STONE_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("future", Future.FUTURE, Kind.FUTURE, Blocks.STONE_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("giant", dimension("giant_ring"), Kind.SURFACE, Blocks.CALCITE, Blocks.SEA_LANTERN),
-		new Dest("reef", dimension("black_reef"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
+		new Dest("reef", dimension("deep_reef"), Kind.SURFACE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SHROOMLIGHT),
 		new Dest("solmere", Solmere.LEVEL, Kind.SURFACE, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("halfday", dimension("halfday"), Kind.SURFACE, Blocks.STONE_BRICKS, Blocks.SEA_LANTERN),
 		new Dest("fathom", dimension("fathom"), Kind.SURFACE, Blocks.MOSSY_STONE_BRICKS, Blocks.SEA_LANTERN),
@@ -851,14 +851,11 @@ public final class ZFighterSpace {
 				return saved;
 			}
 		}
-		BlockPos spot = fixed != null ? fixed : saved != null ? saved : find(level, dest);
+		BlockPos spot = fixed != null ? fixed : saved != null ? saved : dest == DESTS[REEF] ? com.jaymospowers.power.web.reef.ReefLand.landing(level) : find(level, dest);
 		build(level, dest, spot, withPod);
 		level.setAttached(PAD, spot);
 		if (dest.kind() == Kind.WRECKS) {
 			MawWorld.build(level);
-		}
-		if (dest == DESTS[REEF]) {
-			com.jaymospowers.power.web.ReefWorld.build(level, spot);
 		}
 		return spot;
 	}

@@ -1,6 +1,8 @@
 {
   "item.jaymospowers.pod_spirit": "Pod Spirit",
   "item.jaymospowers.pod_spirit.tooltip": "Grade 2 pod fuel.",
+  "item.jaymospowers.star_piece": "Star Piece",
+  "item.jaymospowers.star_piece.tooltip": "Grade 3 pod fuel. One fills a tank.",
   "item.jaymospowers.cinder_ember": "Cinder Ember",
   "item.jaymospowers.cinder_ember.tooltip": "Grade 3 pod fuel.",
   "item.jaymospowers.air_skin": "Hide Air Skin",

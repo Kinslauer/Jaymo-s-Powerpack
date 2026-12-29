@@ -1161,6 +1161,9 @@ public final class ZFighterPodTrip {
 		if (shore != null) {
 			return shore.landing(level);
 		}
+		if (com.jaymospowers.power.web.ReefWorld.is(level)) {
+			return com.jaymospowers.power.web.reef.ReefLand.landing(level);
+		}
 		int[] made = {ZFighterSpace.NEW_CHUNKS};
 		for (int i = 0; i < LAND_TRIES; i++) {
 			int x = random.nextInt(LAND_RANGE * 2 + 1) - LAND_RANGE;
