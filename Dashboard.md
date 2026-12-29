@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 13:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
 - [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
 - [ ] #4397 the Solmeri say why they came, and space by eye (Powers, Kingdoms, 2026-12-29)
 - [ ] #4394 the Gatekeeper's combinations (Kingdoms, 2026-12-29)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4312 the wroth stacked - our world's double, all the way up and down (Powers, Kingdoms, 2026-12-27)
 - [ ] #4311 deep space - worlds that hold still, no end to it, breath and burnt clothes (Powers, Kingdoms, Kitchen, 2026-12-27)
 - [ ] #4310 Stonewings - the Sylvan's god-tier Gravity ultimate (Powers, Kingdoms, 2026-12-27)
-- [ ] #4309 Deepbore - the Worldmaw's and Earth sorcery's god-tier ultimate (Powers, Kingdoms, 2026-12-27)
-- …and 1611 older ones.
+- …and 1612 older ones.
 
 ## Health
 
