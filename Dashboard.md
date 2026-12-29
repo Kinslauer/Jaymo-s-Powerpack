@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,16 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
 - [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
+- [ ] #4414 past days - the ruined city on the ring (Powers, 2026-12-29)
+- [ ] #4413 past days - the Candlehall, at the end of time (Powers, Kingdoms, 2026-12-29)
+- [ ] #4412 past days - the snuffer and the Guttering (Powers, 2026-12-29)
+- [ ] #4411 past days - the Farwatch's case room, the four cases, and promotions (Powers, 2026-12-29)
+- [ ] #4410 past days - who you meet there (Powers, Kingdoms, 2026-12-29)
+- [ ] #4409 past days - the Farwatch want back what you brought home (Powers, 2026-12-29)
+- [ ] #4408 past days - the Waydial's second ring, a Chrono's leap, and one thing a trip (Powers, 2026-12-29)
+- [ ] #4406 past days - what you change there reaches today (Powers, 2026-12-29)
+- [ ] #4405 past days - one can be walked into (operators only, for now) (Powers, 2026-12-29)
+- [ ] #4404 past days - every day of the Overworld is kept (Powers, 2026-12-29)
 - [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
 - [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
 - [ ] #4398 Incursions called at a shrine or on the hunt (Powers, Kingdoms, 2026-12-29)
@@ -74,17 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4343 slower rust and dirtiness buildup (Powers, Kingdoms, Kitchen, 2026-12-28)
 - [ ] #4342 the Far Shore, by the saved picks: three tongues, five camps, a nearer night (Powers, Kingdoms, 2026-12-28)
 - [ ] #4341 attack tells - the red star is back over big blows (Powers, Kingdoms, Kitchen, 2026-12-28)
-- [ ] #4340 the Far Shore - six worlds round the red sun (Powers, Kingdoms, 2026-12-28)
-- [ ] #4339 the Far Shore - a tear in the dark, and the galaxy past it (Powers, 2026-12-28)
-- [ ] #4338 Whose ship is whose, and Solmeri say what they're doing here (Powers, Kingdoms, 2026-12-28)
-- [ ] #4326 A lost Overworld leaves the joined land (Powers, Kingdoms, 2026-12-27)
-- [ ] #4325 Oskar's way back (Powers, 2026-12-27)
-- [ ] #4323 Lords of the joined land (Powers, Kingdoms, 2026-12-27)
-- [ ] #4322 Each piece of the joined land keeps its own world's rules (Powers, 2026-12-27)
-- [ ] #4320 The lands can join in the Overworld's place, and come apart again (operators, test worlds) (Powers, 2026-12-27)
-- [ ] #4319 Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (Powers, Kingdoms, 2026-12-27)
-- [ ] #4317 The joined land, to look over before it can happen (Powers, 2026-12-27)
-- …and 1618 older ones.
+- …and 1628 older ones.
 
 ## Health
 
