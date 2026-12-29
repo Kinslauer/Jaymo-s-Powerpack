@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
@@ -178,7 +179,7 @@ public final class CandleLand extends ChunkGenerator {
 				return of(Blocks.CRAFTING_TABLE);
 			}
 			if (ax <= 5 && az <= 4) {
-				return of(Blocks.GREEN_CARPET);
+				return of(Blocks.CARPET.pick(DyeColor.GREEN));
 			}
 		}
 		if (up == 2 && x == 0 && az == 1) {
