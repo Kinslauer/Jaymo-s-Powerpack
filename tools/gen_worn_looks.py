@@ -281,6 +281,18 @@ def ring(item, band, gem):
 ring('swiftfoot_ring', 'e6b83a', '6ae0e8')
 ring('delvers_ring', 'c8783a', 'a050e0')
 ring('gluttons_ring', 'e6b83a', 'e88aa0')
+# the rings of power: a gold band for the patrons' seven, silver for the dead kings' nine (stones by eye from their icons)
+ring('unseen_band', 'e1a818', 'ffea61')
+ring('emberheart_ring', 'e1a818', 'ce4242')
+ring('calm_sea_ring', 'b0babe', 'ebefef')
+ring('high_wind_ring', 'c0c0c0', '426ecf')
+for patron, stone in (('hearthkeepers', 'ff7575'), ('anvil_fathers', '75ffba'), ('deep_mothers', '75d1ff'), ('green_huntsmans', 'a3ff75'),
+                      ('lantern_wardens', '8c75ff'), ('crowned_suns', 'ffe875'), ('ash_whisperers', 'ff75ff')):
+    ring(patron + '_ring', 'e1a818', stone)
+for king, stone in (('first_king', '7575ff'), ('frost_king', '75ffd1'), ('blind_king', 'ffd175'), ('red_queen', 'ff7575'),
+                    ('plague_king', '75ff75'), ('shadow_king', '75d1ff'), ('horse_king', 'ff75d1'), ('mad_king', 'd175ff'),
+                    ('hound_king', 'd1ff75')):
+    ring('ring_of_the_' + king, 'c0c0c0', stone)
 
 # ---- feet ------------------------------------------------------------------------------------------------------------
 

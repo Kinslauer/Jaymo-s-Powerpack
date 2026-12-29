@@ -429,6 +429,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle ringFallen;
+	private static boolean lookedForRings;
+
+	/**
+	 * One who may have had a ring of power has fallen at {@code at} by a player's hand: a patron's champion ({@link Patron#key}), a barrow's lord
+	 * ({@code "barrow"}) or the great necromancer, for good ({@code "necromancer"}). Powers' {@code baubles.rings.PowerRings} says whether one is
+	 * left there; false without Powers.
+	 */
+	public static boolean ringFalls(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, String who) {
+		if (!lookedForRings) {
+			lookedForRings = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					ringFallen = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.baubles.rings.PowerRings"), "fallen",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' rings of power aren't there (older Powers?)", e);
+				}
+			}
+		}
+		if (ringFallen == null) {
+			return false;
+		}
+		try {
+			return (boolean)ringFallen.invokeExact(level, at, who);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers couldn't leave a ring of power ({})", who, e);
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle wreathWorn;
 	private static Object @Nullable [] wreaths;
 	private static boolean lookedForWreaths;

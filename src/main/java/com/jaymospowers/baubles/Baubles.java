@@ -130,6 +130,8 @@ public final class Baubles {
 	public static final int BELT_SLOT = 3;
 	/** The back slot (a weapon or tool carried on the back). */
 	public static final int BACK_SLOT = 9;
+	/** The two ring slots. */
+	public static final int[] RING_SLOTS = {1, 2};
 	static final int BODY_SLOT = 5;
 
 	public static MenuType<BaublesMenu> MENU;
@@ -185,6 +187,8 @@ public final class Baubles {
 		ClingingCoil.init();
 		// the boots of long strides and the cloak of the depths
 		Wondrous.init();
+		// the twenty rings of power, one of each in the world
+		com.jaymospowers.baubles.rings.PowerRings.init();
 		// the Farwatch's sigil wreaths (before the dead drop their baubles, below: a death costs a wreath charge)
 		com.jaymospowers.wreaths.SigilWreaths.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> ITEMS.forEach(output::accept));
@@ -300,7 +304,7 @@ public final class Baubles {
 	}
 
 	/** The live stack in {@code slot}, as {@link #live} has it, without building the list (it is asked often), or empty. */
-	static ItemStack at(Player player, int slot) {
+	public static ItemStack at(Player player, int slot) {
 		if (!player.level().isClientSide()) {
 			return BaublesTrinkets.get(player, slot);
 		}
