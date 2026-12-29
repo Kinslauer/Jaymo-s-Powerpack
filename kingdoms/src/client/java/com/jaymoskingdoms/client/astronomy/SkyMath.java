@@ -90,6 +90,20 @@ public final class SkyMath {
             cosDec * cosHa * SIN_LAT - sinDec * COS_LAT);
     }
 
+    /**
+     * The sine of the declination the direction {@code dir} ({@link #direction}'s frame) points at: the inverse of the
+     * formula above, so a loop can pass over every star too far north or south of it without working out where each one is.
+     */
+    static double declinationSine(Vec3 dir) {
+        return Mth.clamp(dir.y * SIN_LAT - dir.z * COS_LAT, -1.0, 1.0);
+    }
+
+    /** Each star's declination sine, by its index in {@code stars}. */
+    static double[] declinationSines(List<Star> stars) {
+        table(stars);
+        return sinDecs;
+    }
+
     private static void table(List<Star> stars) {
         int n = stars.size();
         if (stars == tabled && sinDecs.length == n) {

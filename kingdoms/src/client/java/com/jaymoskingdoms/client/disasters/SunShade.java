@@ -146,6 +146,8 @@ public final class SunShade {
 	private static boolean shaders;
 	private static int clock, cursor;
 	private static final int[] ROOF = new int[CAST + 2];
+	/** Whether the last {@link #blocked} met leaves or a part block, so its answer holds for its own square across the light only. */
+	private static boolean across;
 
 	private SunShade() {
 	}
@@ -325,6 +327,11 @@ public final class SunShade {
 			double faceX = x + (way > 0 ? 1 : 0) + way * 0.02;
 			for (int row = 0; row < WALL_CELLS; row++) {
 				for (int cell = 0; cell < WALL_CELLS; cell++) {
+					if (cell > 0 && !across) {
+						// only air and whole blocks on the way: every square along this row sees the same
+						bits |= (bits >> row * WALL_CELLS & 1) << row * WALL_CELLS + cell;
+						continue;
+					}
 					boolean dapple = Math.floorMod(Mth.murmurHash3Mixer((y * WALL_CELLS + row) * 73428767 ^ (z * WALL_CELLS + cell) * 912931), 100) < LEAF_SHADE * 100.0F;
 					if (blocked(level, at, x, z, faceX, y + (row + 0.5) / WALL_CELLS, (cell + 0.5) / WALL_CELLS, light.x, light.y, way, dapple)) {
 						bits |= 1 << row * WALL_CELLS + cell;
@@ -377,9 +384,16 @@ public final class SunShade {
 			return 0L;
 		}
 		long shade = 0L;
-		for (int row = 0; row < CELLS; row++) {
-			double fz = (row + 0.5) / CELLS;
-			for (int cell = 0; cell < CELLS; cell++) {
+		// a square looks along its own row, so where only air and whole blocks stand in its way the other rows' squares beside it
+		// see just the same, and one look does for all eight (Andy's spark profile of 2026-12-28: these looks were most of the
+		// shadows' cost)
+		for (int cell = 0; cell < CELLS; cell++) {
+			for (int row = 0; row < CELLS; row++) {
+				if (row > 0 && !across) {
+					shade |= (shade >>> cell & 1L) << row * CELLS + cell;
+					continue;
+				}
+				double fz = (row + 0.5) / CELLS;
 				// leaves let some of the light through, the same squares each time
 				boolean dapple = Math.floorMod(Mth.murmurHash3Mixer((x * CELLS + cell) * 73428767 ^ (z * CELLS + row) * 912931), 100) < LEAF_SHADE * 100.0F;
 				if (blocked(level, at, x, z, x + (cell + 0.5) / CELLS, top + 0.01, fz, sun.x, sun.y, way, dapple)) {
@@ -390,9 +404,10 @@ public final class SunShade {
 		return shade;
 	}
 
-	/** Walks from ({@code ox}, {@code oy}) toward the Sun through the blocks of row {@code z}; true once something solid is in the way. */
+	/** Walks from ({@code ox}, {@code oy}) toward the Sun through the blocks of row {@code z}; true once something solid is in the way (and {@link #across} set). */
 	private static boolean blocked(ClientLevel level, BlockPos.MutableBlockPos at, int x0, int z, double ox, double oy, double fz, double dx, double dy, int way,
 		boolean dapple) {
+		across = false;
 		int ix = Mth.floor(ox), iy = Mth.floor(oy);
 		boolean level0 = Math.abs(dx) < 1.0E-6;
 		double stepX = level0 ? Double.MAX_VALUE : 1.0 / Math.abs(dx), stepY = 1.0 / dy;
@@ -410,11 +425,13 @@ public final class SunShade {
 					return true;
 				}
 				if (state.is(BlockTags.LEAVES)) {
+					across = true;
 					if (dapple) {
 						return true;
 					}
 				} else if (state.canOcclude()) {
 					// slabs, stairs, fences, walls: by the box round their shape, where the look passes through the block
+					across = true;
 					VoxelShape shape = state.getCollisionShape(level, at);
 					if (!shape.isEmpty()) {
 						double mid = (t + next) * 0.5;

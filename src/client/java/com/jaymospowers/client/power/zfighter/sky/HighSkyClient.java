@@ -396,7 +396,7 @@ public final class HighSkyClient {
 		}
 		if (deep && !over && HomeMapClient.ready() && !WorldsBurst.apart()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
-			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.ID),
+			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityCutout(HomeMapClient.sheet()),
 				(pose, buffer) -> land(buffer, pose, camera, shells[HOME_SHELL], alpha));
 			double drift = level.getGameTime() + partial;
 			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
