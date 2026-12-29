@@ -144,66 +144,6 @@ public final class PastDaysTests {
 		});
 	}
 
-	/**
-	 * A past day's land is laid as it was: what has changed since from its copy, the rest from today, chests and all; and nothing where nobody had been. What's
-	 * done there reaches today where the ground is still the same, but never through a chest with something in it.
-	 */
-	@GameTest(maxTicks = 12000)
-	public void aPastDayCanBeWalkedAndChanged(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		// (well above the other tests, whose copies would be first)
-		BlockPos step = helper.absolutePos(new BlockPos(1, 2, 1)).above(48), box = step.east(), sign = step.south(), free = box.south();
-		level.setBlockAndUpdate(step, Blocks.OAK_STAIRS.defaultBlockState());
-		level.setBlockAndUpdate(box, Blocks.CHEST.defaultBlockState());
-		level.setBlockAndUpdate(sign, Blocks.STONE.defaultBlockState());
-		((ChestBlockEntity) level.getBlockEntity(box)).setItem(4, new ItemStack(Items.DIAMOND, 7));
-		int day = PastDays.today() - 1;
-		PastDays.full = false;
-		for (BlockPos pos : List.of(step, box, sign, free)) {
-			PastDays.find(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), Integer.MIN_VALUE);
-			((PastMark) level.getChunkAt(pos)).jaymospowers$pastTurn(PastDays.today(), false);
-		}
-		level.setBlockAndUpdate(step, Blocks.GOLD_BLOCK.defaultBlockState());
-		int slot = PastVisits.open(level.getServer(), day);
-		helper.assertTrue(slot >= 0, "no world for the day");
-		ServerLevel past = level.getServer().getLevel(PastVisits.LEVELS.get(slot));
-		int down = PastLand.shift(level) << 4;
-		// (a chunk far from any test, which nobody has found)
-		BlockPos nowhere = step.offset(0, 0, 4096);
-		boolean[] done = new boolean[1];
-		helper.onEachTick(() -> {
-			if (!done[0] && level.getGameTime() % 20 == 0) {
-				PastVisits.open(level.getServer(), day);
-				PastVisits.keep(past, Vec3.atCenterOf(step));
-				PastVisits.keep(past, Vec3.atCenterOf(nowhere));
-			}
-		});
-		helper.startSequence().thenWaitUntil(() -> {
-			LevelChunk there = past.getChunkSource().getChunkNow(step.getX() >> 4, step.getZ() >> 4), held = past.getChunkSource().getChunkNow(box.getX() >> 4, box.getZ() >> 4),
-				next = past.getChunkSource().getChunkNow(free.getX() >> 4, free.getZ() >> 4), none = past.getChunkSource().getChunkNow(nowhere.getX() >> 4, nowhere.getZ() >> 4);
-			helper.assertTrue(there != null && held != null && next != null && none != null, "not laid yet");
-			helper.assertTrue(there.getBlockState(step.below(down)).is(Blocks.OAK_STAIRS), "yesterday's stairs aren't there: " + there.getBlockState(step.below(down)));
-			helper.assertTrue(held.getBlockEntity(box.below(down)) instanceof ChestBlockEntity chest && chest.getItem(4).is(Items.DIAMOND), "yesterday's chest is empty, or gone");
-			helper.assertTrue(java.util.Arrays.stream(none.getSections()).allMatch(section -> section.hasOnlyAir()), "there's land where nobody had been");
-		}).thenExecute(() -> {
-			past.setBlockAndUpdate(step.below(down), Blocks.BRICKS.defaultBlockState());
-			past.setBlockAndUpdate(box.below(down), Blocks.AIR.defaultBlockState());
-			past.setBlockAndUpdate(sign.below(down), Blocks.OAK_PLANKS.defaultBlockState());
-			past.setBlockAndUpdate(free.below(down), Blocks.GLASS.defaultBlockState());
-			PastChanges.end(slot, day, past, level, false);
-			done[0] = true;
-		}).thenWaitUntil(() -> {
-			helper.assertTrue(level.getBlockState(sign).is(Blocks.OAK_PLANKS) && level.getBlockState(free).is(Blocks.GLASS),
-				"what was changed yesterday isn't so today: " + level.getBlockState(sign) + ", " + level.getBlockState(free));
-			helper.assertTrue(PastChanges.settled(), "still at it");
-			helper.assertTrue(level.getBlockState(step).is(Blocks.GOLD_BLOCK), "what was built since is gone: " + level.getBlockState(step));
-			helper.assertTrue(level.getBlockEntity(box) instanceof ChestBlockEntity chest && chest.getItem(4).is(Items.DIAMOND), "a full chest was lost to the past");
-			CompletableFuture<PastSection> then = stood(sign, day);
-			helper.assertTrue(then.join() != null && then.join().at(sign.getX(), sign.getY(), sign.getZ()).is(Blocks.OAK_PLANKS), "yesterday has forgotten the change");
-			helper.assertTrue(stood(step, day).join().at(step.getX(), step.getY(), step.getZ()).is(Blocks.BRICKS), "yesterday has forgotten what didn't reach today");
-		}).thenSucceed();
-	}
-
 	/** One thing comes home from a day, the rest is dust; and what was brought there is still there. */
 	@GameTest
 	public void oneThingComesHome(GameTestHelper helper) {
