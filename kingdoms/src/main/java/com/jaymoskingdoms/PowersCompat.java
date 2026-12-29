@@ -417,6 +417,52 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Asks Powers' {@code wreaths.SigilWreaths} something of the black wreath, Ashen Eclipse; {@code none} without Powers. */
+	private static @Nullable Object eclipse(String method, net.minecraft.server.MinecraftServer server, @Nullable Object none) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return none;
+		}
+		try {
+			Class<?> wreath = Class.forName("com.jaymospowers.wreaths.SigilWreath");
+			return Class.forName("com.jaymospowers.wreaths.SigilWreaths").getMethod(method, net.minecraft.server.MinecraftServer.class, wreath)
+				.invoke(null, server, wreath.getField("ECLIPSE").get(null));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The Gatekeeper couldn't ask after his wreath ({}; older Powers?)", method, e);
+			return none;
+		}
+	}
+
+	/** Whether nobody has Ashen Eclipse, so the one the Gatekeeper wears is the one there is. */
+	public static boolean eclipseFree(net.minecraft.server.MinecraftServer server) {
+		return (boolean)eclipse("available", server, false);
+	}
+
+	/** The one Ashen Eclipse, out in the world from now on; empty if it already was, or without Powers. */
+	public static net.minecraft.world.item.ItemStack eclipseWon(net.minecraft.server.MinecraftServer server) {
+		return (net.minecraft.world.item.ItemStack)eclipse("bring", server, net.minecraft.world.item.ItemStack.EMPTY);
+	}
+
+	/** Ashen Eclipse to look at, and no more (empty without Powers). */
+	public static net.minecraft.world.item.ItemStack eclipseLook() {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "ashen_eclipse"))
+			.map(net.minecraft.world.item.ItemStack::new).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+	}
+
+	/** Shows the Long Dark over {@code radius} blocks round {@code at} for {@code ticks} (Powers' {@code SigilWreaths#darkens}); false without Powers. */
+	public static boolean eclipseDarkens(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, double radius, int ticks) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return false;
+		}
+		try {
+			Class.forName("com.jaymospowers.wreaths.SigilWreaths").getMethod("darkens", net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class,
+				double.class, int.class).invoke(null, level, at, radius, ticks);
+			return true;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The Gatekeeper couldn't call the Long Dark (older Powers?)", e);
+			return false;
+		}
+	}
+
 	/** What of the Gatekeeper's incursions stands: 0 there never was one, 1 a world lost, 2 the lands joined, 3 it's past. */
 	public static int incursionsWrong(net.minecraft.server.MinecraftServer server) {
 		return (int)orchestrator("known", net.minecraft.server.MinecraftServer.class, server, 0);

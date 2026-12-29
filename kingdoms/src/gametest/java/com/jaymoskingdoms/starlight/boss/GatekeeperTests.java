@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.starlight.boss;
 
 import com.jaymoskingdoms.BossBars;
+import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.SolmeriTests;
 import com.jaymoskingdoms.WreathTests;
 import java.util.List;
@@ -10,12 +11,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -226,6 +232,7 @@ public final class GatekeeperTests {
 		final ServerPlayer player = player(helper);
 		means(g, player);
 		g.unmasked = true;
+		g.setStage(TheGatekeeper.THIRD);
 		// (past the halfway stop every great foe has, when nothing can hurt it: BossTurns)
 		g.addTag("jaymoskingdoms.turned");
 		for (int i = 1; i <= TheGatekeeper.TRADES; i++) {
@@ -240,7 +247,8 @@ public final class GatekeeperTests {
 		}
 		g.falseSelf(helper.getLevel(), helper.absoluteVec(new Vec3(6.5, 1.0, 2.5)), true);
 		fells(helper, g, player);
-		check(helper, !g.activated(), "the third time he should be beaten");
+		check(helper, g.traded == TheGatekeeper.TRADES && g.behaviorState() == TheGatekeeper.CROWN && machines(helper, g, false).isEmpty(),
+			"the third time nothing should stand in for him, and the last of them should come apart (doing %s)", g.behaviorState());
 		machines(helper, g, true).forEach(Entity::discard);
 		machines(helper, g, false).forEach(Entity::discard);
 		g.discard();
@@ -282,6 +290,98 @@ public final class GatekeeperTests {
 		helper.succeedWhen(() -> {
 			check(helper, player.hasEffect(MobEffects.NAUSEA), "its cry should have left them reeling (doing %s, %s in, %s off)", m.behaviorState(), m.behaviorTicks(), m.distanceTo(player));
 			m.discard();
+			g.discard();
+		});
+	}
+
+	/** What lies about him that a black wreath is seen in: the one he threw, which nobody can take up, or the one that's been won. */
+	private static List<ItemEntity> wreaths(final TheGatekeeper g, final boolean won) {
+		return g.level().getEntitiesOfClass(ItemEntity.class, g.getBoundingBox().inflate(16.0),
+			e -> e.isAlive() && !e.getItem().isEmpty() && ItemStack.isSameItem(e.getItem(), PowersCompat.eclipseLook()) && e.hasGlowingTag() == won);
+	}
+
+	/** (Off by themselves: there's one black wreath in a world.) */
+	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:kingslayer")
+	public void threeStagesAndTheKingslayer(final GameTestHelper helper) {
+		final boolean powers = FabricLoader.getInstance().isModLoaded("jaymospowers");
+		if (powers) {
+			check(helper, !WreathTests.out(helper, "ECLIPSE", true) && WreathTests.gatekeepers(helper), "with nobody wearing it, the black wreath should be his, and no star's");
+		}
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		check(helper, g.stage() == TheGatekeeper.FIRST && !g.wreathed(), "waiting at his gate he should be in black, with no wreath");
+		means(g, player);
+		check(helper, g.stage() == TheGatekeeper.FIRST && g.wreathed(), "and so when it starts, with the wreath on");
+		// (past the halfway stop every great foe has: BossTurns)
+		g.addTag("jaymoskingdoms.turned");
+		fells(helper, g, player);
+		check(helper, g.stage() == TheGatekeeper.SECOND && !g.suited(), "stepped out, he should be in white");
+		g.behaviors().start(TheGatekeeper.BOW);
+		g.setTarget(player);
+		fells(helper, g, player);
+		check(helper, g.stage() == TheGatekeeper.THIRD && g.suited() && g.behaviorState() == TheGatekeeper.WREATHE, "then he should call the wreath's suit (stage %s, doing %s)", g.stage(), g.behaviorState());
+		check(helper, Math.abs(g.getHealth() - TheGatekeeper.EARNEST_HEALTH * TheGatekeeper.WREATHES) < 0.5, "with a third of him left, not %s", g.getHealth());
+		final float left = g.getHealth();
+		fells(helper, g, player);
+		check(helper, g.getHealth() == left, "nothing should reach him while it closes");
+		g.traded = TheGatekeeper.TRADES;
+		g.behaviors().start(TheGatekeeper.BOW);
+		g.setTarget(player);
+		fells(helper, g, player);
+		check(helper, g.activated() && g.behaviorState() == TheGatekeeper.CROWN && !g.suited(), "the blow that would have beaten him should break the suit (doing %s, %s left)", g.behaviorState(), g.getHealth());
+		final boolean[] beaten = new boolean[1];
+		helper.onEachTick(() -> player.setHealth(player.getMaxHealth()));
+		helper.succeedWhen(() -> {
+			if (!beaten[0]) {
+				check(helper, g.stage() == TheGatekeeper.KING && g.behaviorState() != TheGatekeeper.CROWN, "wait for it (stage %s, doing %s, %s in)", g.stage(), g.behaviorState(), g.behaviorTicks());
+				check(helper, Math.abs(g.getHealth() - TheGatekeeper.EARNEST_HEALTH * TheGatekeeper.KING_HEALTH) < 0.5 && g.barShare() > 0.99F, "he should have got up with his bar full, not %s", g.getHealth());
+				check(helper, !g.wreathed() && !g.getDisplayName().equals(g.getType().getDescription()), "with the wreath gone and another name (%s)", g.getDisplayName());
+				if (powers) {
+					check(helper, g.thrownAt != null && wreaths(g, false).size() == 1 && wreaths(g, false).get(0).hasPickUpDelay(), "the wreath should lie there, and not be theirs yet (%s of them, at %s)",
+						wreaths(g, false).size(), g.thrownAt);
+				}
+				check(helper, !g.behaviors().get(TheGatekeeper.CALL).canStart(g, true) && !g.behaviors().get(TheGatekeeper.ABSORB).canStart(g, true), "and he should need no machines now");
+				// what's saved of him mid-fight
+				final TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+				g.addAdditionalSaveData(out);
+				final TheGatekeeper again = StarlightBosses.THE_GATEKEEPER.create(helper.getLevel(), EntitySpawnReason.LOAD);
+				again.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
+				check(helper, again.stage() == TheGatekeeper.KING && again.earnest() && java.util.Objects.equals(again.thrownAt, g.thrownAt), "loaded again he should be as he was, not at stage %s", again.stage());
+				g.behaviors().start(TheGatekeeper.BOW);
+				g.setTarget(player);
+				fells(helper, g, player);
+				check(helper, !g.activated() && !g.earnest(), "and now he should be beaten (doing %s, %s left)", g.behaviorState(), g.getHealth());
+				beaten[0] = true;
+			}
+			if (powers) {
+				check(helper, wreaths(g, false).isEmpty() && wreaths(g, true).size() == 1 && WreathTests.out(helper, "ECLIPSE", false), "the wreath itself should be there for them, once (%s to take, %s not)",
+					wreaths(g, true).size(), wreaths(g, false).size());
+				wreaths(g, true).forEach(Entity::discard);
+				WreathTests.out(helper, "ECLIPSE", true);
+			}
+			machines(helper, g, true).forEach(Entity::discard);
+			g.discard();
+		});
+	}
+
+	@GameTest(maxTicks = 160)
+	public void onlyWithersWhoStaysInTheDark(final GameTestHelper helper) {
+		final TheGatekeeper g = keeper(helper);
+		final ServerPlayer player = player(helper);
+		means(g, player);
+		g.unmasked = true;
+		check(helper, !g.behaviors().get(TheGatekeeper.LONG_DARK).canStart(g, true), "it's the wreath's: he shouldn't have it without the suit");
+		g.setStage(TheGatekeeper.THIRD);
+		final BlockPos off = helper.absolutePos(new BlockPos(2, 0, 21));
+		helper.getLevel().setBlockAndUpdate(off, Blocks.STONE.defaultBlockState());
+		final ServerPlayer far = SolmeriTests.visitor(helper, new Vec3(2.5, 1.0, 21.5));
+		g.setTarget(player);
+		g.behaviors().start(TheGatekeeper.LONG_DARK);
+		helper.onEachTick(() -> player.setHealth(player.getMaxHealth()));
+		helper.succeedWhen(() -> {
+			check(helper, player.hasEffect(MobEffects.WITHER) && player.hasEffect(MobEffects.DARKNESS), "who's in it should wither (it's at %s, them %s)", g.darkAt, player.position());
+			check(helper, !far.hasEffect(MobEffects.WITHER) && !far.hasEffect(MobEffects.DARKNESS), "and nobody %s blocks off", far.distanceTo(g));
+			helper.getLevel().setBlockAndUpdate(off, Blocks.AIR.defaultBlockState());
 			g.discard();
 		});
 	}

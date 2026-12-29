@@ -63,6 +63,30 @@ public final class WreathTests {
 		}
 	}
 
+	/** Whether the world has {@code wreath} (its enum name) out; first, with {@code forget}, it's told it hasn't. */
+	public static boolean out(final GameTestHelper helper, final String wreath, final boolean forget) {
+		final var server = helper.getLevel().getServer();
+		try {
+			final Class<?> kind = Class.forName("com.jaymospowers.wreaths.SigilWreath");
+			final Object which = kind.getField(wreath).get(null);
+			if (forget) {
+				method("wreaths.SigilWreaths", "remember", net.minecraft.server.MinecraftServer.class, kind, java.util.UUID.class).invoke(null, server, which, null);
+			}
+			return !(boolean) method("wreaths.SigilWreaths", "available", net.minecraft.server.MinecraftServer.class, kind).invoke(null, server, which);
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Whether no star will hold Ashen Eclipse, as it's the Gatekeeper's. */
+	public static boolean gatekeepers(final GameTestHelper helper) {
+		try {
+			return (boolean) method("wreaths.SigilWreaths", "gatekeepers", net.minecraft.server.MinecraftServer.class).invoke(null, helper.getLevel().getServer());
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	private static void leave(final GameTestHelper helper, final ServerPlayer player) {
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}

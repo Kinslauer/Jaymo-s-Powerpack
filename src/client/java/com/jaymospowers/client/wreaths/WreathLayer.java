@@ -170,12 +170,34 @@ public final class WreathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		if (shown.wreath != null) {
 			model.body.translateAndRotate(poseStack);
-			// (out over a suit's breastplate, as that comes together)
-			float plate = shown.suit == null ? 0.0F : WreathFantasyArmor.front(shown.suit) + 0.5F - WreathSuitMesh.CHEST_Z;
-			float out = chest + Math.max(0.0F, plate) * share(shown.clock / (UP * 0.45F));
+			float out = chest + plate(shown);
 			collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 		}
 		poseStack.popPose();
+	}
+
+	/** How much further out (pixels) the wreath hangs over a suit's breastplate, as that comes together. */
+	private static float plate(Shown shown) {
+		float plate = shown.suit == null ? 0.0F : WreathFantasyArmor.front(shown.suit) + 0.5F - WreathSuitMesh.CHEST_Z;
+		return Math.max(0.0F, plate) * share(shown.clock / (UP * 0.45F));
+	}
+
+	// ---- on somebody who's no player (Jaymo's Kingdoms' Gatekeeper, client.starlight.GatekeeperWreath, which calls these by name) -------------------
+
+	/**
+	 * One bone (0 the body, 1 the right arm, 2 the left, 3 the right leg, 4 the left) of the suit of the {@link SigilWreath} with this ordinal, {@code clock} seconds into
+	 * its forming, with the pose at that bone's pivot ({@link WreathSuitMesh#PIVOTS}: the body's is the neck).
+	 */
+	public static void suitOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, int bone, float clock, float time, int lightCoords) {
+		bone(poseStack, collector, new Shown(null, 0.0F, SigilWreath.values()[wreath], clock, time), bone, false, 0.0F, lightCoords);
+	}
+
+	/** The wreath itself over the chest, with the pose at the neck; {@code clock} as for {@link #suitOn}, or under 0 with no suit. */
+	public static void hangOn(PoseStack poseStack, SubmitNodeCollector collector, int wreath, float clock, float time) {
+		SigilWreath which = SigilWreath.values()[wreath];
+		Shown shown = new Shown(which, 60.0F, clock < 0.0F ? null : which, clock, time);
+		float out = plate(shown);
+		collector.submitCustomGeometry(poseStack, TYPE, (pose, to) -> sigil(to, pose, shown, out));
 	}
 
 	private static ModelPart part(HumanoidModel<?> model, int bone) {
