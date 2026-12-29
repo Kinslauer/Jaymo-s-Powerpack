@@ -213,6 +213,10 @@ public final class SnowTownTests {
 			check(helper, MidwinterGames.call(level, -102, helper.absolutePos(new BlockPos(3, 1, 3)), folk, level.getGameTime()), "a fight is called");
 			check(helper, MidwinterGames.standing() == -1, "not begun yet");
 		});
+		// (whatever other tests left in the world may be heard or seen from here, and the frightened don't play: that's not what this asks)
+		for (int t = 0; t < MidwinterGames.CALL_TICKS + 5; t++) {
+			helper.runAfterDelay(ARRIVED + t, () -> folk.forEach(v -> Frights.calm(v.getUUID())));
+		}
 		helper.runAfterDelay(ARRIVED + MidwinterGames.CALL_TICKS + 5, step(helper, () -> {
 			check(helper, MidwinterGames.standing() == 4, "three of them and the player are in it (%s: %s)", MidwinterGames.standing(),
 				folk.stream().map(v -> MidwinterGames.playing(v) + " aware " + StreetFolk.aware(v, null) + " afraid " + Frights.afraid(v.getUUID()) + " panicking " + McaCompat.panicking(v) + " target "
