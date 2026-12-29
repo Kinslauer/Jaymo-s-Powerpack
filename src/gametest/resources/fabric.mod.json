@@ -68,6 +68,7 @@
 			"com.jaymospowers.fight.GrabPickTests",
 			"com.jaymospowers.fight.ShieldTests",
 			"com.jaymospowers.armory.ToolbeltTests",
+			"com.jaymospowers.foundrelics.FoundRelicsTests",
 			"com.jaymospowers.fight.FencerTests",
 			"com.jaymospowers.fight.SchoolTests",
 			"com.jaymospowers.fight.MonsterBlowTests",

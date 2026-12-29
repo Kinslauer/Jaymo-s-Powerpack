@@ -32216,3 +32216,22 @@ Built; not played.
 ## 0.27.26 (2026-12-29): The Gatekeeper's gates and defence (#4391)
 
 Added a `portal_ruins` structure tag and zero-chunk-gen nearest-gate lookup (`GatekeeperGate#nearest`) for the Heart Shard trail. When accused of causing the incursions, you can now hear his claim that he did it to stop something worse, and press him on whether he's lying.
+
+## 0.27.27 (2026-12-29): server crash when a guard wouldn't join a sortie (#4400)
+
+- **Crash fixed**: when one or two guards went at a crowd of foes they called idle guards near them, and counted each one
+  in even if he wouldn't take up the fight (asleep at a camp's night, a drummer nobody has come at, one keeping a captive,
+  or one who had let that player live). If he was then picked to lead, the server stopped with a null foe. Only guards who
+  do take up the fight join the band now (`Sorties.band`).
+- Built; not reproduced in game.
+
+## 0.27.28 (2026-12-29): Storms can be found by a compass (#4384)
+
+- `Storms.nearestThunder` tells Jaymo's Powers' new Storm Compass where the nearest thunderstorm or supercell is. A plain rain cell doesn't count.
+- Not played.
+
+## 0.27.29 (2026-12-29): Nobody's arrested for guarding the star gun (#4380)
+
+- Striking whoever has come down to blow up a town's star gun is no crime (`Crooks.fairGame`).
+- A falling world's champion opens with a plain "I'm listening.", as you may now meet them on your own world.
+- Built; not played.

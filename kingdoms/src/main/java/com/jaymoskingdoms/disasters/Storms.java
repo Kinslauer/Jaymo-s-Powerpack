@@ -501,6 +501,26 @@ public final class Storms {
 		return best;
 	}
 
+	/**
+	 * The middle of the thunderstorm or supercell nearest (x, z) in {@code level}, however far, at sea level; null if there is
+	 * none. A plain rain cell doesn't count. Jaymo's Powers' storm compass asks this (by reflection).
+	 */
+	public static @Nullable BlockPos nearestThunder(Level level, double x, double z) {
+		if (!stormy(level)) {
+			return null;
+		}
+		Storm best = null;
+		double bestSq = Double.MAX_VALUE;
+		for (Storm s : cells(level)) {
+			double dx = s.x - x, dz = s.z - z, d = dx * dx + dz * dz;
+			if (s.kind != Storm.RAIN && d < bestSq) {
+				best = s;
+				bestSq = d;
+			}
+		}
+		return best == null ? null : BlockPos.containing(best.x, level.getSeaLevel(), best.z);
+	}
+
 	/** Which way (x, z) lies from (fromX, fromZ), as a compass word for messages. */
 	public static Component direction(double fromX, double fromZ, double x, double z) {
 		double angle = Math.toDegrees(Math.atan2(z - fromZ, x - fromX));

@@ -178,8 +178,11 @@ public final class Sorties {
 			for (Villager v : List.copyOf(idle)) {
 				if (band.size() < FEW && v.distanceToSqr(first) < BAND * BAND && v.getHealth() > v.getMaxHealth() * 0.5F) {
 					Comrades.aim(v, aim);
-					idle.remove(v);
-					band.add(v);
+					// (aim leaves alone one who's asleep or spares that foe: he isn't coming, and has no foe to lead the band at)
+					if (Comrades.target(v) == aim) {
+						idle.remove(v);
+						band.add(v);
+					}
 				}
 			}
 		}
