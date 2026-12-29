@@ -3,6 +3,7 @@ package com.jaymospowers.freerun.moves;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.freerun.Freerun;
+import com.jaymospowers.power.zfighter.solmere.SolmereArms;
 import com.jaymospowers.stamina.Feathers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -55,7 +56,12 @@ public final class SkyDive {
 
 	/** Whether the body is free for a sky dive (both sides). */
 	public static boolean free(Player player) {
-		return !player.onGround() && Ledge.canHang(player) && Freerun.canMove(player);
+		return !flies(player) && !player.onGround() && Ledge.canHang(player) && Freerun.canMove(player);
+	}
+
+	/** Whoever flies by the Solmeri's gold holds Jump in a fall to fly (Andy's pick, 2026-12-29), so they have no sky dive; one whose gold fails them does. */
+	private static boolean flies(Player player) {
+		return SolmereArms.reach(player) >= 0 && !SolmereArms.failing(player);
 	}
 
 	static void start(ServerPlayer player) {
