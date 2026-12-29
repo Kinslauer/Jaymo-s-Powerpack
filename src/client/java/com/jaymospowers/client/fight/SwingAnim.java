@@ -90,6 +90,21 @@ public final class SwingAnim {
 	private int guardAt, bashAt = Integer.MIN_VALUE / 2;
 	/** How far a boxer at rest has settled into their style's stance (0 to 1), and when that was last asked. */
 	private float settled, settledAt;
+	private int fistsUntil;
+
+	/** A charged blow or a grab by this fighter, excluding the person being held. */
+	static boolean usingHands(net.minecraft.world.entity.LivingEntity fighter) {
+		var hands = fighter.getAttached(com.jaymospowers.mortal.gravitas.Hands.HANDS);
+		return hands != null && hands.doing() != com.jaymospowers.mortal.gravitas.Hands.CHOKED
+			|| fighter.hasAttached(com.jaymospowers.mortal.gravitas.ChargedPunch.WIND);
+	}
+
+	/** Keep accepting strokes even while normal locomotion owns the body. */
+	public static boolean fistsUp(Player player) {
+		SwingAnim anim = of(player);
+		return anim != null && anim.style == Style.FIST && (anim.state != 0 || anim.guard != null
+			|| player.tickCount < anim.fistsUntil || FightMode.recentCast(player));
+	}
 
 	private SwingAnim(int tick, Style style) {
 		this.started = tick;
@@ -119,7 +134,7 @@ public final class SwingAnim {
 
 	/** Whether {@code entity}'s strokes and guard are the fight core's to draw now, so a power's own poses for them stand aside. */
 	public static boolean draws(Entity entity) {
-		return entity instanceof Player player && animates(player);
+		return entity instanceof Player player && animates(player) && (style(player) != Style.FIST || fistsUp(player));
 	}
 
 	static boolean animates(Player player) {
@@ -172,6 +187,11 @@ public final class SwingAnim {
 				continue;
 			}
 			SwingAnim anim = get(player);
+			if (anim.style == Style.FIST && (anim.state != 0 || anim.guard != null || player.isSwinging() || player.isBlocking()
+				|| EvadePose.boxer(player, 0.0F) != null || GrapplePose.poses(player)
+				|| usingHands(player))) {
+				anim.fistsUntil = player.tickCount + FightMode.FIST_TICKS;
+			}
 			anim.movement = locomotion(player);
 			if (anim.state == 0 && anim.guard == null) {
 				anim.updateMovement(player.tickCount);
@@ -219,6 +239,9 @@ public final class SwingAnim {
 		boolean kick = style == Style.FIST && style != anim.style && Fists.kick(style, style.move(phase.move()));
 		if (phase.state() != 0 && style != anim.style && !kick) {
 			return; // (the hand has changed since)
+		}
+		if (anim.style == Style.FIST && (phase.state() != 0 || anim.state != 0)) {
+			anim.fistsUntil = tick + FightMode.FIST_TICKS;
 		}
 		Move next = style.move(phase.move());
 		if (phase.state() == 0 || next == null) {
@@ -309,6 +332,9 @@ public final class SwingAnim {
 	private void setGuard(@Nullable GuardStance to, int tick) {
 		if (this.guard == to || to != null && this.state == 1) {
 			return;
+		}
+		if (this.style == Style.FIST) {
+			this.fistsUntil = tick + FightMode.FIST_TICKS;
 		}
 		GuardStance was = this.guard;
 		if (to == null) {

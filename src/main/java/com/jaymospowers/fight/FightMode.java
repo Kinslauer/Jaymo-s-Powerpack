@@ -39,6 +39,20 @@ public final class FightMode {
 	public static final AttachmentType<Boolean> MODE = AttachmentRegistry.create(JaymosPowers.id("combat_mode"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+	/** Only the pose expires. Targeting and combat inputs stay live while the arms relax. */
+	public static final int FIST_TICKS = 40;
+	private static final AttachmentType<Long> CAST_UNTIL = AttachmentRegistry.create(JaymosPowers.id("fist_cast_until"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+
+	public static void cast(Player player) {
+		player.setAttached(CAST_UNTIL, player.level().getGameTime() + FIST_TICKS);
+	}
+
+	public static boolean recentCast(Player player) {
+		Long until = player.getAttached(CAST_UNTIL);
+		return until != null && player.level().getGameTime() < until;
+	}
+
 	/** Client to server: combat mode went on or off. */
 	public record Mode(boolean on) implements CustomPacketPayload {
 		public static final Type<Mode> TYPE = new Type<>(JaymosPowers.id("combat_mode"));

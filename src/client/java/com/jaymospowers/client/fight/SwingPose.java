@@ -118,7 +118,8 @@ public final class SwingPose {
 			return; // (the hands are on somebody)
 		}
 		SwingAnim anim = SwingAnim.of(player);
-		if (anim == null) {
+		if (anim == null || anim.style == com.jaymospowers.fight.Style.FIST && !SwingAnim.fistsUp(player)
+			&& EvadePose.boxer(player, partialTicks) == null) {
 			return;
 		}
 		if (anim.state == 0 && anim.guard == null && com.jaymospowers.client.freerun.CoreMotionClient.playing(player, "katana")) {
