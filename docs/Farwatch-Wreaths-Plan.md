@@ -132,7 +132,11 @@ Each step is a PR of its own. "Check" is what proves it.
      would give away a court that hides. Eclipse was the Gatekeeper's already.
    - Only a player's win lets one out into the world. Killed by anybody else, whoever comes after has it. One a player has, or has had, never goes back.
    - Two powers each, one close and one far, as strong as a player's and seen coming for about a second.
-   - **Still to come:** the villains' deeds, Eclipse's call from the deep dark and `sys-hardcore`.
+   **Built: the villains' calls** (`WreathDeeds`, `WreathCalls`). As built:
+   - All nine call now, each only while nobody has it. The four's deeds are fire, lightning, blood and death, and are never told.
+   - Eclipse calls only those who died in the deep dark or were left for dead there.
+   - `sys-hardcore`: in a hardcore world, the death that would be the last is a coin toss (`WreathCalls.raises`). It is asked where a heart crystal would be,
+     after one, so an execution, lava, the void or a beheading is still the end.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).

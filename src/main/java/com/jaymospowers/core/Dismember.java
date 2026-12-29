@@ -802,6 +802,11 @@ public final class Dismember {
 		}
 	}
 
+	/** {@code target}, cut in two, was made whole: it doesn't bleed out of it any more. */
+	public static void unhalve(LivingEntity target) {
+		HALVED.remove(target);
+	}
+
 	/** Whether {@code target} is cut in two and bleeding out of it ({@link #halvedDown}). Server side. */
 	public static boolean halved(LivingEntity target) {
 		return HALVED.containsKey(target);
