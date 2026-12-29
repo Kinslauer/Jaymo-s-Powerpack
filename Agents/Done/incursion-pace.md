@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: 
 branch: claude/incursion-pace
 with: 
@@ -17,3 +17,6 @@ owns:
 # Incursion pace
 
 **Task:** step 1 of `Picklists/Incursions-SecretWars-Plan.md`: the changing pace, sudden incursions, stars going out, bells, and karma only for those who broke it.
+
+## Notes
+- 2026-12-28 21:27 PR #4366 is merged into master; moved to Agents/Done.
