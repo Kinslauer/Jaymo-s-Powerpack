@@ -1,0 +1,15 @@
+{
+  "space.jaymospowers.dest.hush": "The Hush",
+  "space.jaymospowers.dest.wroth": "The Wroth",
+  "space.jaymospowers.dest.spared": "The Spared",
+  "space.jaymospowers.place.hush_tear": "A quiet tear",
+  "space.jaymospowers.place.hush_home": "The tear, and home",
+  "space.jaymospowers.place.wroth_tear": "A bruised tear",
+  "space.jaymospowers.place.wroth_home": "The tear, and home",
+  "space.jaymospowers.place.spared_tear": "A bright tear",
+  "space.jaymospowers.place.spared_home": "The tear, and home",
+  "message.jaymospowers.other_sun.there": "%s, by its own sun",
+  "screen.jaymospowers.zfighter_space.hush_sun": "The Hush's sun",
+  "screen.jaymospowers.zfighter_space.wroth_sun": "The Wroth's sun",
+  "screen.jaymospowers.zfighter_space.spared_sun": "The Spared's sun"
+}

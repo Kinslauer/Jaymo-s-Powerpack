@@ -9,6 +9,7 @@ import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.hollow.Hollow;
+import com.jaymospowers.power.zfighter.others.OtherSun;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -276,7 +277,8 @@ public final class HighSkyClient {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		boolean deep = level.dimension() == SpaceFlight.DEEP_SPACE;
 		// (out by the Far Shore, another sky, another sun, and none of our worlds in it; through the Hollow, no sun at all)
-		boolean dark = deep && Hollow.over(camera), over = dark || deep && FarShore.over(camera);
+		OtherSun other = deep ? OtherSun.at(camera) : null;
+		boolean dark = deep && Hollow.over(camera), over = dark || other != null || deep && FarShore.over(camera);
 		// how far up the high sky: how dark overhead (air), and how much of the planet below (fade)
 		float up = deep ? BAND : above(level, camera.y, BAND);
 		float air = deep ? 1.0F : ease(up / AIR_SPAN), fade = deep ? 1.0F : ease((up - FADE_FROM) / FADE_OVER);
@@ -335,6 +337,13 @@ public final class HighSkyClient {
 				HollowSky.galaxies(buffer, pose);
 				return;
 			}
+			if (other != null) {
+				// (each of them has its own way round of the same stars)
+				double way = 1.1 + other.ordinal() * 1.7;
+				stars(buffer, pose, (float) Math.cos(way), (float) Math.sin(way), 1.0F, 1.0F);
+				OtherSky.sun(buffer, pose, other, camera, level.getGameTime() + partial);
+				return;
+			}
 			if (over) {
 				stars(buffer, pose, FarShoreSky.TURN_C, FarShoreSky.TURN_S, 1.0F, 1.0F);
 				FarShoreSky.sky(buffer, pose, camera, level.getGameTime() + partial);
@@ -386,6 +395,11 @@ public final class HighSkyClient {
 		}
 		if (dark) {
 			HollowSky.reef(context, poseStack, camera, level.getGameTime() + partial);
+		} else if (other != null) {
+			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> {
+				OtherSky.world(buffer, pose, other, camera, level.getGameTime() + partial);
+				OtherSky.left(buffer, pose, other, camera, level.getGameTime() + partial);
+			});
 		} else if (over) {
 			// (theirs, and one falling on one of them)
 			float[] laid = FarShoreSky.shells(camera);
