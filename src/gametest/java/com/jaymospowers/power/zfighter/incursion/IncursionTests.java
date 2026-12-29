@@ -515,6 +515,10 @@ public final class IncursionTests {
 		final MinecraftServer server = helper.getLevel().getServer();
 		final net.minecraft.server.level.ServerPlayer pushes = helper.makeMockServerPlayerInLevel(), breaks = helper.makeMockServerPlayerInLevel();
 		try {
+			// (nobody in creative has any karma to lose)
+			pushes.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			breaks.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			check(helper, !pushes.isCreative() && !breaks.isCreative(), "both should be in survival");
 			final java.util.Map<java.util.UUID, Float> judged = java.util.Map.of(breaks.getUUID(), 0.9F);
 			check(helper, Endings.weighs(judged, breaks.getUUID()) == 1.0F, "all of it should be on whoever broke it");
 			check(helper, Endings.weighs(judged, pushes.getUUID()) == 0.0F, "none of it on whoever only pushed");
