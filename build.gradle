@@ -2014,7 +2014,8 @@ loom {
 			name "Game Test"
 			source sourceSets.gametest
 			runDir "build/gametest"
-			vmArg "-Xmx1536M"
+			// (past about 640 tests, 1536M ran out: ticks slowed to a crawl, the job hung, or it died of it)
+			vmArg "-Xmx3G"
 			property "fabric-api.gametest"
 			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
 		}
