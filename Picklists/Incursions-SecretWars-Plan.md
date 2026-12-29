@@ -1,6 +1,6 @@
 # Incursions, closer to the comics: build plan
 
-Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is merged (#4375). Step 4 is being built (branch claude/what-they-do-back). Step 5 on hasn't been asked for. Steps 12 and 13 were added on 2026-12-28.
+Status: **approved by Andy 2026-12-28** ("start building, go with your suggestions"). Step 1 is merged (#4366). Step 2 is merged (#4372). Step 3 is merged (#4375). Step 4 is open (#4380, branch claude/what-they-do-back), waiting on CI and Andy's merge. Step 5 on hasn't been asked for. Steps 12 and 13 were added on 2026-12-28.
 Picks: all 19 rows and 3 answers, 2026-12-28, in `Incursions-SecretWars pick-list.md`.
 Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the code. Nothing was played.
 
