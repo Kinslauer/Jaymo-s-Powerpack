@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-28 18:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 19:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4357 Sigil wreaths can be drained (Powers, Kingdoms, 2026-12-29)
+- [ ] #4359 the sigil wreaths' suits are real armour (Powers, Kingdoms, 2026-12-28)
 - [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
 - [ ] #4354 The other eight sigil wreaths and their powers (Powers, Kingdoms, 2026-12-28)
 - [ ] #4353 Azure Hope, the first of the nine sigil wreaths (Powers, Kingdoms, 2026-12-28)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4278 snow, stray cats and patrols no longer make the server wait for new land (Kitchen, 2026-12-27)
 - [ ] #4277 fast flight into new land no longer stops the server (Powers, 2026-12-27)
 - [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
-- [ ] #4275 an outlaw lord changes weapon however hard you press him (Kingdoms, 2026-12-27)
-- [ ] #4274 boxing practice pays off in your sleep too (Powers, 2026-12-27)
-- …and 1617 older ones.
+- …and 1619 older ones.
 
 ## Health
 
