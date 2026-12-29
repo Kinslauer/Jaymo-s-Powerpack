@@ -32378,3 +32378,8 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - **Flare**: heading down, let go of Sprint within 8 blocks of the ground and you slow by yourself and end on your feet.
 - **Sink**: hold Sneak in a hover to come down three times as fast, then gently for the last few blocks.
 - **Hard landing**: press Sneak in a fast dive and you stop at the ground in a crouch; it cracks, and whoever is near is hurt and thrown. Without Sneak you still drill in. Anywhere but in a fast dive, Sneak still holds your speed.
+
+## 0.27.50 (2026-12-29): Solmeri: the gold can cover the whole body (#4429)
+
+- The look and the rules for the Solmeri's ultimate: plates over the whole body with their edges alight, the face bare, and dark red bands for a lodestone. Afterwards the arms are bare for a minute.
+- The heritage wheel's All of It stays ten seconds until the ultimate has woken, and is the ultimate after that.
