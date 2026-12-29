@@ -210,7 +210,8 @@ public final class Orders {
 		return town == null ? null : dedication(server, town);
 	}
 
-	public static void fallen(ServerPlayer killer, Patron p) {
+	/** {@code killer} has killed {@code p}, for good; {@code falls}: a world falls for it. */
+	public static void fallen(ServerPlayer killer, Patron p, boolean falls) {
 		var server = killer.level().getServer();
 		if (!p.seven || dead(server, p)) {
 			return;
@@ -222,7 +223,7 @@ public final class Orders {
 		record(killer, "portion/" + p.key, 1);
 		for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
 			release(sp);
-			sp.sendSystemMessage(Component.translatable(KEY + "fallen", killer.getDisplayName(), Patrons.coloured(p)));
+			sp.sendSystemMessage(Component.translatable(KEY + (falls ? "fallen" : "fallen_ended"), killer.getDisplayName(), Patrons.coloured(p)));
 		}
 		tell(killer, p, "portion." + p.key);
 	}
