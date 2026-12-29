@@ -192,7 +192,7 @@ public final class DoorThings {
 						return InteractionResult.SUCCESS_SERVER;
 					}
 				}
-				if (set.startsWith(WorldDoors.DAY) && WorldDoors.day(server, set)) {
+				if ((set.startsWith(WorldDoors.DAY) || set.startsWith(WorldDoors.TIME)) && WorldDoors.day(server, set)) {
 					return InteractionResult.SUCCESS_SERVER;
 				}
 				// (you're in the world it's turned to, or that one's gone: turn it)

@@ -35,6 +35,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -72,6 +73,17 @@ import org.jspecify.annotations.Nullable;
 public final class PastVisits {
 	public static final List<ResourceKey<Level>> LEVELS = List.of(ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("past")),
 		ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("past_too")));
+	/**
+	 * A time outside the days that are kept, with a place of its own: what it's called on the ring, its world, the number that stands for it in place of a
+	 * day, and where a gate comes out. It's opened, left and laid afresh as a day is, but nothing done there reaches any other.
+	 */
+	public record Time(String key, ResourceKey<Level> level, int day, Vec3 at) {
+	}
+
+	/** Those times, in the order they were. */
+	static final List<Time> TIMES = List.of();
+	/** The two worlds the days are in, and then each of the {@link #TIMES}'. */
+	private static final List<ResourceKey<Level>> ALL = java.util.stream.Stream.concat(LEVELS.stream(), TIMES.stream().map(Time::level)).toList();
 	static final int NONE = Integer.MIN_VALUE;
 	// ---- tuning ----
 	/** How long ground is waited for, and a day stays open with nobody in it (ticks). */
@@ -87,6 +99,8 @@ public final class PastVisits {
 	/** What's left to somebody who dies there. */
 	private static final float WAKES_WITH = 6.0F;
 	private static final int KEEPS = 40;
+	/** In place of a world's number, a gate to the ruined city, which has a world and rules of its own ({@link Future}). */
+	private static final int CITY = -1;
 
 	/** On a player in a past day: where they left from. */
 	public static final AttachmentType<Future.Return> LEFT = AttachmentRegistry.create(JaymosPowers.id("past_left"), b -> b.persistent(Future.Return.CODEC).copyOnDeath());
@@ -107,7 +121,7 @@ public final class PastVisits {
 	private record Going(int slot, Vec3 at, float yaw, int began, int tries) {
 	}
 
-	private static final Slot[] SLOTS = {new Slot(), new Slot()};
+	private static final Slot[] SLOTS = java.util.stream.Stream.generate(Slot::new).limit(ALL.size()).toArray(Slot[]::new);
 	/** A gate from today into world {@code slot}: this side of it, and the far side once there's ground for it. */
 	private static final class Gate {
 		final int slot, began;
@@ -164,7 +178,9 @@ public final class PastVisits {
 			CAME.clear();
 			for (int i = 0; i < SLOTS.length; i++) {
 				SLOTS[i] = new Slot();
-				PastLand.forget(i);
+				if (i < LEVELS.size()) {
+					PastLand.forget(i);
+				}
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(PastVisits::tick);
@@ -198,12 +214,12 @@ public final class PastVisits {
 
 	/** Which visit's folder {@code level}'s chunks are in ({@link PangaeaDisk}); 0 for any level but these two. */
 	public static int folder(ResourceKey<Level> level) {
-		int slot = LEVELS.indexOf(level);
+		int slot = ALL.indexOf(level);
 		return slot < 0 ? 0 : SLOTS[slot].visit;
 	}
 
 	public static boolean in(ServerPlayer player) {
-		return LEVELS.contains(player.level().dimension());
+		return ALL.contains(player.level().dimension());
 	}
 
 	/** Whether any day is open. */
@@ -219,7 +235,7 @@ public final class PastVisits {
 				seen.add(new WorldDoors.Seen(gate.near.pos(), gate.near.yaw(), WorldDoors.DIAL, LIGHT, gate.opened, shuts));
 			}
 		}
-		int slot = LEVELS.indexOf(player.level().dimension());
+		int slot = ALL.indexOf(player.level().dimension());
 		if (slot >= 0) {
 			for (ArsenalStanding.End end : SLOTS[slot].doors) {
 				if (end.pos().distanceToSqr(player.position()) < SEEN * SEEN) {
@@ -243,7 +259,7 @@ public final class PastVisits {
 			return false;
 		}
 		GOING.put(player.getUUID(), new Going(slot, want, player.getYRot(), server.getTickCount(), 0));
-		keep(server.getLevel(LEVELS.get(slot)), want);
+		keep(server.getLevel(ALL.get(slot)), want);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.6F);
 		return true;
 	}
@@ -257,7 +273,7 @@ public final class PastVisits {
 			return false;
 		}
 		GATES.add(new Gate(slot, server.getTickCount(), server.overworld().getGameTime(), near, want, player.getYRot()));
-		keep(server.getLevel(LEVELS.get(slot)), want);
+		keep(server.getLevel(ALL.get(slot)), want);
 		return true;
 	}
 
@@ -269,6 +285,10 @@ public final class PastVisits {
 	/** Where in {@code day} {@code player} should come out, at that world's own heights. Null if they can't go. */
 	private static @Nullable Vec3 want(ServerPlayer player, int day) {
 		MinecraftServer server = player.level().getServer();
+		Time time = time(day);
+		if (time != null) {
+			return in(player) || Guttering.in(player) || !player.isAlive() ? null : time.at();
+		}
 		if (day < PastDays.first() || day >= PastDays.today() || in(player) || Guttering.in(player) || !player.isAlive()) {
 			return null;
 		}
@@ -288,25 +308,55 @@ public final class PastVisits {
 	/** The world where it's {@code day}: the one where it is already, or one that's free. -1 if there's neither. */
 	static int open(MinecraftServer server, int day) {
 		int slot = -1;
-		for (int i = SLOTS.length - 1; i >= 0; i--) {
+		Time time = time(day);
+		int from = time == null ? LEVELS.size() - 1 : LEVELS.size() + TIMES.indexOf(time), to = time == null ? 0 : from;
+		for (int i = from; i >= to; i--) {
 			if (SLOTS[i].day == day && !SLOTS[i].closing) {
 				SLOTS[i].alone = 0;
 				return i;
 			}
-			if (SLOTS[i].day == NONE && server.getLevel(LEVELS.get(i)) != null) {
+			if (SLOTS[i].day == NONE && server.getLevel(ALL.get(i)) != null) {
 				slot = i;
 			}
 		}
 		if (slot >= 0) {
-			Slot to = SLOTS[slot];
-			forget(server.getLevel(LEVELS.get(slot)));
-			to.visit++;
-			to.alone = 0;
-			to.closing = false;
-			to.day = day;
-			PastFigures.open(server, slot, day);
+			Slot opened = SLOTS[slot];
+			forget(server.getLevel(ALL.get(slot)));
+			opened.visit++;
+			opened.alone = 0;
+			opened.closing = false;
+			opened.day = day;
+			if (time == null) {
+				PastFigures.open(server, slot, day);
+			}
 		}
 		return slot;
+	}
+
+	/** The time that {@code day} stands for, or null if it's a day. */
+	static @Nullable Time time(int day) {
+		return TIMES.stream().filter(time -> time.day() == day).findFirst().orElse(null);
+	}
+
+	/** The time called {@code key} on the ring, or null. */
+	public static @Nullable Time time(String key) {
+		return TIMES.stream().filter(time -> time.key().equals(key)).findFirst().orElse(null);
+	}
+
+	/** Those {@code server} has a place for. */
+	public static List<String> times(MinecraftServer server) {
+		return TIMES.stream().filter(time -> server.getLevel(time.level()) != null).map(Time::key).toList();
+	}
+
+	/** Whether {@code level} is a day gone by, or one of the {@link #TIMES}: only players leave it. */
+	public static boolean gone(ResourceKey<Level> level) {
+		return ALL.contains(level);
+	}
+
+	/** What {@code day} is called, in the middle of a sentence. */
+	public static Component when(int day) {
+		Time time = time(day);
+		return time == null ? Component.translatable("past.jaymospowers.day", day) : Component.translatable("past.jaymospowers.time." + time.key());
 	}
 
 	static void keep(ServerLevel level, Vec3 at) {
@@ -315,7 +365,7 @@ public final class PastVisits {
 
 	/** Whether {@code player}, on their way, is done with it: there, or there's no going. */
 	private static boolean arrives(MinecraftServer server, ServerPlayer player, Going going) {
-		ServerLevel level = server.getLevel(LEVELS.get(going.slot));
+		ServerLevel level = server.getLevel(ALL.get(going.slot));
 		int now = server.getTickCount();
 		if (level == null || !player.isAlive() || now - going.began > LATEST) {
 			return true;
@@ -361,9 +411,41 @@ public final class PastVisits {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.8F);
 	}
 
+	/** A gate at {@code near}, in front of {@code player}, to the ruined city, or from it back to where each came from. */
+	public static void city(ServerPlayer player, ArsenalStanding.End near) {
+		MinecraftServer server = player.level().getServer();
+		Gate gate = new Gate(CITY, server.getTickCount(), server.overworld().getGameTime(), near, near.pos(), player.getYRot());
+		gate.far = near;
+		gate.shuts = gate.began + STANDS;
+		GATES.add(gate);
+	}
+
+	/** The gate to the city, for one tick. */
+	private static boolean leads(MinecraftServer server, Gate gate, int now) {
+		ServerLevel here = server.getLevel(gate.near.dimension());
+		if (here == null || now >= gate.shuts) {
+			return false;
+		}
+		for (ServerPlayer player : through(here, gate.near.pos())) {
+			if (now - CAME.getOrDefault(player.getUUID(), -DOOR_WAITS) >= DOOR_WAITS) {
+				CAME.put(player.getUUID(), now);
+				Future.through(player);
+			}
+		}
+		return true;
+	}
+
+	/** Whoever's in the gate at {@code p}. */
+	private static List<ServerPlayer> through(ServerLevel here, Vec3 p) {
+		return here.getEntitiesOfClass(ServerPlayer.class, new AABB(p.x - DOOR, p.y - 0.3, p.z - DOOR, p.x + DOOR, p.y + 2.3, p.z + DOOR), one -> one.isAlive() && !one.isSpectator());
+	}
+
 	/** One gate, for one tick. False once it's shut. */
 	private static boolean stands(MinecraftServer server, Gate gate, int now) {
-		ServerLevel here = server.getLevel(gate.near.dimension()), there = server.getLevel(LEVELS.get(gate.slot));
+		if (gate.slot == CITY) {
+			return leads(server, gate, now);
+		}
+		ServerLevel here = server.getLevel(gate.near.dimension()), there = server.getLevel(ALL.get(gate.slot));
 		if (here == null || there == null || SLOTS[gate.slot].day == NONE) {
 			return false;
 		}
@@ -383,8 +465,8 @@ public final class PastVisits {
 			return false;
 		}
 		Vec3 p = gate.near.pos();
-		for (ServerPlayer player : here.getEntitiesOfClass(ServerPlayer.class, new AABB(p.x - DOOR, p.y - 0.3, p.z - DOOR, p.x + DOOR, p.y + 2.3, p.z + DOOR))) {
-			if (player.isAlive() && !player.isSpectator() && now - CAME.getOrDefault(player.getUUID(), -DOOR_WAITS) >= DOOR_WAITS) {
+		for (ServerPlayer player : through(here, p)) {
+			if (now - CAME.getOrDefault(player.getUUID(), -DOOR_WAITS) >= DOOR_WAITS) {
 				Vec3 back = p.add(gate.near.normal().scale(1.2));
 				enter(player, there, gate.far, new Future.Return(gate.near.dimension(), back, gate.near.yaw(), 0.0F));
 			}
@@ -400,7 +482,7 @@ public final class PastVisits {
 		Future.Return left = player.getAttached(LEFT);
 		ServerLevel to = left == null ? null : server.getLevel(left.dimension());
 		Vec3 at = left == null ? null : left.pos();
-		if (to == null || LEVELS.contains(to.dimension())) {
+		if (to == null || ALL.contains(to.dimension())) {
 			to = server.overworld();
 			at = Vec3.atBottomCenterOf(to.getRespawnData().pos());
 		}
@@ -418,7 +500,7 @@ public final class PastVisits {
 
 	/** The day {@code player} is in; {@link #NONE} if they're in none. */
 	static int day(ServerPlayer player) {
-		int slot = LEVELS.indexOf(player.level().dimension());
+		int slot = ALL.indexOf(player.level().dimension());
 		return slot < 0 ? NONE : SLOTS[slot].day;
 	}
 
@@ -436,7 +518,7 @@ public final class PastVisits {
 			}
 		}
 		for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-			int slot = LEVELS.indexOf(player.level().dimension());
+			int slot = ALL.indexOf(player.level().dimension());
 			if (slot < 0) {
 				if (player.hasAttached(LEFT) && player.isAlive()) {
 					// (out of it by another way than the door: what's from there is dust all the same)
@@ -458,11 +540,13 @@ public final class PastVisits {
 			if (slot.day == NONE) {
 				continue;
 			}
-			ServerLevel level = server.getLevel(LEVELS.get(i));
+			ServerLevel level = server.getLevel(ALL.get(i));
 			int number = i;
 			boolean empty = level == null || level.players().isEmpty() && GOING.values().stream().noneMatch(going -> going.slot == number) && GATES.stream().noneMatch(gate -> gate.slot == number);
 			if (level != null && !level.players().isEmpty()) {
-				PastFigures.tick(level, i, PastLand.shift(server.overworld()));
+				if (i < LEVELS.size()) {
+					PastFigures.tick(level, i, PastLand.shift(server.overworld()));
+				}
 			}
 			slot.alone = empty ? slot.alone + 1 : 0;
 			slot.used |= level != null && !level.players().isEmpty();
@@ -477,17 +561,19 @@ public final class PastVisits {
 				slot.day = NONE;
 				slot.closing = false;
 				slot.doors.clear();
-				PastLand.forget(i);
-				PastChanges.forget(i);
-				PastFigures.forget(i);
+				if (i < LEVELS.size()) {
+					PastLand.forget(i);
+					PastChanges.forget(i);
+					PastFigures.forget(i);
+				}
 			}
 		}
 	}
 
 	/** The last visitor to world {@code slot} is out of it. */
 	private static void left(int slot, MinecraftServer server, boolean stopping) {
-		ServerLevel level = server.getLevel(LEVELS.get(slot));
-		if (level != null) {
+		ServerLevel level = server.getLevel(ALL.get(slot));
+		if (level != null && slot < LEVELS.size()) {
 			PastChanges.end(slot, SLOTS[slot].day, level, server.overworld(), stopping);
 		}
 	}
@@ -511,7 +597,7 @@ public final class PastVisits {
 
 	/** The folders of visits before this start go: nothing but these two worlds' own chunks is ever in them. */
 	private static void clear(MinecraftServer server) {
-		for (ResourceKey<Level> key : LEVELS) {
+		for (ResourceKey<Level> key : ALL) {
 			Path folder = DimensionType.getStorageFolder(key, server.getWorldPath(LevelResource.ROOT));
 			for (String kind : List.of("region", "entities", "poi")) {
 				try (var all = Files.newDirectoryStream(folder, kind + PangaeaDisk.FOLDER + "*")) {
