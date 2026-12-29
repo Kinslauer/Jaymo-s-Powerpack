@@ -115,6 +115,7 @@ public final class FarwatchMeetings {
 		STALE.clear();
 		HAILED.clear();
 		FarwatchJoining.forget();
+		FarwatchRecovers.forget();
 		FarwatchStation.forget();
 		ShoreWatch.forget();
 	}
@@ -132,6 +133,7 @@ public final class FarwatchMeetings {
 		}
 		besides(server, now);
 		FarwatchJoining.tick(server);
+		FarwatchRecovers.tick(server);
 		FarwatchStation.tick(server);
 		ShoreWatch.tick(server);
 		StarIronToken.tick(server);

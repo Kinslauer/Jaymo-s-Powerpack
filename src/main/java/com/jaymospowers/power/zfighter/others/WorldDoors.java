@@ -12,6 +12,7 @@ import com.jaymospowers.power.arsenal.ArsenalStanding;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchJoining;
+import com.jaymospowers.power.zfighter.farwatch.FarwatchRecovers;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
@@ -353,7 +354,7 @@ public final class WorldDoors {
 
 	/** The first and last day the second ring of {@code player}'s Waydial turns to (none, the last before the first): the Farwatch fit one for their own. */
 	private static int[] days(ServerPlayer player) {
-		return FarwatchJoining.joined(player) && !SHUT.contains(Stacked.realm(player).identifier().toString()) ? PastVisits.days(player) : new int[] {1, 0};
+		return FarwatchJoining.joined(player) && !FarwatchRecovers.barred(player) && !SHUT.contains(Stacked.realm(player).identifier().toString()) ? PastVisits.days(player) : new int[] {1, 0};
 	}
 
 	/** A gate to a day gone by, in front of {@code player}. False if there's no such day for them (any other reason, they're told). */

@@ -46,6 +46,10 @@ public final class FarwatchTalk {
 		if (who == null) {
 			return;
 		}
+		if (FarwatchRecovers.asks(player, who)) {
+			FarwatchRecovers.talk(player, npc, who);
+			return;
+		}
 		if (FarwatchJoining.asks(player, who)) {
 			menu(player, npc, who, spoken(player, who));
 			return;

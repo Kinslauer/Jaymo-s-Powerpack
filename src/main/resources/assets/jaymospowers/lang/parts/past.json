@@ -10,5 +10,18 @@
   "screen.jaymospowers.past.yesterday": "Yesterday. Click and the gate opens.",
   "screen.jaymospowers.past.ago": "%s days ago. Click and the gate opens. Scroll for the next.",
   "talk.jaymospowers.farwatch.opt.days": "My Waydial has a second ring now.",
-  "talk.jaymospowers.farwatch.days": "We fitted it. Days gone by. Sneak, use it, and turn the outer ring: you'll walk into that day as it was, as far as anyone had been by then. Mind the edge. What you change there stays changed. And one thing comes home with you, no more. We'll want it back."
+  "talk.jaymospowers.farwatch.days": "We fitted it. Days gone by. Sneak, use it, and turn the outer ring: you'll walk into that day as it was, as far as anyone had been by then. Mind the edge. What you change there stays changed. And one thing comes home with you, no more. We'll want it back.",
+  "talk.jaymospowers.farwatch.back.hail.0": "You came back from a day gone by with something in your hand.",
+  "talk.jaymospowers.farwatch.back.hail.1": "That %s isn't from today.",
+  "talk.jaymospowers.farwatch.back.hail.2": "A word, about what you brought home.",
+  "talk.jaymospowers.farwatch.back.asks": "The %s. You carried it out of day %s, and it was never yours to carry. There are two of it now, and time minds that. Give it here.",
+  "talk.jaymospowers.farwatch.back.asks.joined": "The %s, out of day %s. You know the rule: one thing, and it comes back to us. I'd sooner not write this down.",
+  "talk.jaymospowers.farwatch.back.opt.give": "Here. Take it.",
+  "talk.jaymospowers.farwatch.back.opt.later": "I haven't got it on me.",
+  "talk.jaymospowers.farwatch.back.opt.keep": "I'm keeping it. (They'll fight you for it)",
+  "talk.jaymospowers.farwatch.back.opt.keep.joined": "I'm keeping it. (You'll stand lower, and your ring of days shuts for three days)",
+  "talk.jaymospowers.farwatch.back.given": "Good. That's all it takes.",
+  "talk.jaymospowers.farwatch.back.later": "Then find it. One of us will be back tomorrow.",
+  "talk.jaymospowers.farwatch.back.kept": "Then I'll write it down. Your ring stays shut till they've cooled off up there.",
+  "talk.jaymospowers.farwatch.back.fight": "I hoped you wouldn't say that."
 }
