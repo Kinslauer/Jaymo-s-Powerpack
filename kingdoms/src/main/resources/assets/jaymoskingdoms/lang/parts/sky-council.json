@@ -1,0 +1,112 @@
+{
+  "message.jaymoskingdoms.sky_council.called.0": "Word from the sea: the rulers have been summoned out of turn to the island cathedral over the world in the sky.",
+  "message.jaymoskingdoms.sky_council.called.1": "Crowns are putting to sea ahead of their thirty days. An emergency sitting has opened on the island.",
+  "message.jaymoskingdoms.sky_council.called.2": "The island bells are ringing out of season. The rulers sit now to choose what their realms will do about the sky.",
+  "message.jaymoskingdoms.sky_council.voted.push": "Word from the island: the rulers voted %1$s to %2$s to push the falling world away. Their realms will lend what weight they can.",
+  "message.jaymoskingdoms.sky_council.voted.break": "Word from the island: the rulers voted %2$s to %1$s to break the falling world. Their realms are turning their siege-craft to the sky.",
+  "message.jaymoskingdoms.sky_council.button_warn": "Word from %s: their ruler means to shatter the world in the sky. Three minutes to stop them.",
+  "message.jaymoskingdoms.sky_council.button_soon": "%s's ruler is moments from shattering the world in the sky. Stop them now, or take it in hand yourself.",
+  "message.jaymoskingdoms.sky_council.button_done": "%s shattered the world in the sky. Our world stands, and the other realms have turned their backs on them.",
+  "message.jaymoskingdoms.sky_council.stood_down": "You took it in hand. %s has stood down.",
+  "message.jaymoskingdoms.sky_council.stayed": "%s's hand has been stayed.",
+
+  "menu.jaymoskingdoms.sky_council.push": "Speak for pushing the other world away",
+  "menu.jaymoskingdoms.sky_council.push.i_say": "There are people up there. Put your realms behind pushing it off, not killing it.",
+  "menu.jaymoskingdoms.sky_council.break": "Speak for breaking the other world",
+  "menu.jaymoskingdoms.sky_council.break.i_say": "It is them or us. Put your realms behind breaking it before it lands.",
+  "menu.jaymoskingdoms.sky_council.confront": "Tell them to stand down — don't break that world",
+  "menu.jaymoskingdoms.sky_council.confront.i_say": "Hold your hand. Don't shatter that world — leave it to us.",
+
+  "talk.jaymoskingdoms.sky_council.won.push": "The hall is counted: %1$s to push, %2$s to break. You carried them — our people will put their weight behind pushing it off.",
+  "talk.jaymoskingdoms.sky_council.won.break": "The hall is counted: %2$s to break, %1$s to push. You carried them — the realms will turn what they have to breaking it.",
+  "talk.jaymoskingdoms.sky_council.lost.push": "The hall heard you and went the other way: %1$s to push, %2$s to break. You are free to do what you will, but our realms will push.",
+  "talk.jaymoskingdoms.sky_council.lost.break": "The hall heard you and went the other way: %2$s to break, %1$s to push. You are free to do what you will, but our realms mean to break it.",
+
+  "talk.jaymoskingdoms.sky_council.confront.yields.0": "Fine. Take the sky on your own back, then. If it falls, its weight is yours.",
+  "talk.jaymoskingdoms.sky_council.confront.yields.1": "I'll hold my hand. Don't make a fool of me by waiting till it touches the roofs.",
+  "talk.jaymoskingdoms.sky_council.confront.yields.2": "Have it your way. Stand down, all of you — let them try.",
+  "talk.jaymoskingdoms.sky_council.confront.refuses.0": "Who are you to tell a crown to wait and die? Stop the sky yourself, or get out of my hall.",
+  "talk.jaymoskingdoms.sky_council.confront.refuses.1": "Nobody else moved a finger. I won't let my town be crushed to keep your conscience clean.",
+  "talk.jaymoskingdoms.sky_council.confront.refuses.2": "Talk is cheap under a falling roof. Stand aside.",
+
+  "talk.jaymoskingdoms.sky_council.heard.sitting.0": "The crowns are out on the island right now, shouting over whether to push it or smash it.",
+  "talk.jaymoskingdoms.sky_council.heard.sitting.1": "They didn't wait for the thirty days. Every ruler who could get to a boat is at the cathedral.",
+  "talk.jaymoskingdoms.sky_council.heard.sitting.2": "No word from the island yet. If you mean to speak to them, go before it closes in.",
+  "talk.jaymoskingdoms.sky_council.heard.push.0": "Word came back from the island: %1$s to %2$s for pushing it away. Not everyone liked it.",
+  "talk.jaymoskingdoms.sky_council.heard.push.1": "The council voted to push it off — %1$s against %2$s. Our crews are helping where they can.",
+  "talk.jaymoskingdoms.sky_council.heard.push.2": "They voted to spare the folk up there, %1$s to %2$s. Let's hope pushing is fast enough.",
+  "talk.jaymoskingdoms.sky_council.heard.break.0": "Word came back from the island: %2$s to %1$s for breaking it. Half the court has been pale since.",
+  "talk.jaymoskingdoms.sky_council.heard.break.1": "The crowns voted to shatter it — %2$s against %1$s. Nobody's proud of it, least of all the ones who raised a hand.",
+  "talk.jaymoskingdoms.sky_council.heard.break.2": "They chose our roofs over theirs, %2$s to %1$s. Doesn't stop you trying another way, if you've got one.",
+
+  "talk.jaymoskingdoms.sky_council.after_culprit.0": "It was %s that broke it. Nobody else would push the button, so their ruler did. Half the realms won't speak to them now.",
+  "talk.jaymoskingdoms.sky_council.after_culprit.1": "%s's crown shattered it at the last hour. We're still breathing because of them, and everyone's tearing up their treaties all the same.",
+  "talk.jaymoskingdoms.sky_council.after_culprit.2": "Lay that one at %s's door, not yours. Their ruler did the deed, and the other crowns have turned cold on them for it.",
+
+  "talk.jaymoskingdoms.sky.q.vote": "What did the rulers decide at the island?",
+  "talk.jaymoskingdoms.sky.q.vote.i_say": "Have you heard how the rulers' sitting at the island went?",
+  "talk.jaymoskingdoms.sky.q.who_broke": "Who broke it?",
+  "talk.jaymoskingdoms.sky.q.who_broke.i_say": "Word is one of the rulers broke that world. Was it true?",
+
+  "message.jaymoskingdoms.forgotten.rumour": "Word from %s's court: an adviser who spoke against the council has gone strangely quiet since returning home.",
+  "talk.jaymoskingdoms.forgotten.unnamed": "the adviser",
+  "talk.jaymoskingdoms.forgotten.argued.push": "push the world away",
+  "talk.jaymoskingdoms.forgotten.argued.break": "break the world",
+
+  "talk.jaymoskingdoms.forgotten.q.court": "Ask about the adviser who spoke against the council",
+  "talk.jaymoskingdoms.forgotten.q.court.i_say": "I heard somebody in this court spoke against the vote and hasn't been right since.",
+  "talk.jaymoskingdoms.forgotten.q.adviser": "Ask what they argued at the council sitting",
+  "talk.jaymoskingdoms.forgotten.q.adviser.i_say": "You spoke at the council over the world in the sky. What happened in there?",
+  "talk.jaymoskingdoms.forgotten.q.clue": "Ask who saw %s after the sitting",
+  "talk.jaymoskingdoms.forgotten.q.clue.i_say": "Who was with %s right after they argued against the crown?",
+  "talk.jaymoskingdoms.forgotten.q.confront": "Ask what was done to %s's memory",
+  "talk.jaymoskingdoms.forgotten.q.confront.i_say": "%s doesn't remember the council at all. What did you do to them?",
+  "talk.jaymoskingdoms.forgotten.q.restore": "Tell them what was taken from them",
+  "talk.jaymoskingdoms.forgotten.q.restore.i_say": "I found out who took that sitting out of your head.",
+
+  "talk.jaymoskingdoms.forgotten.opt.press": "Tell me how to undo it",
+  "talk.jaymoskingdoms.forgotten.opt.press.i_say": "Give me the way to put it back. Now.",
+  "talk.jaymoskingdoms.forgotten.opt.give_back": "Give them back their memory",
+  "talk.jaymoskingdoms.forgotten.opt.give_back.i_say": "Listen to me. Remember the hall, the vote, and what you stood up to say.",
+  "talk.jaymoskingdoms.forgotten.opt.bury": "Leave it buried — they're safer not knowing",
+  "talk.jaymoskingdoms.forgotten.opt.bury.i_say": "Never mind. You're better off with the quiet.",
+
+  "talk.jaymoskingdoms.forgotten.court.0": "Keep your voice down. %1$s stood up and argued to %2$s when the crown wanted the opposite. Since this morning they don't remember the sitting at all.",
+  "talk.jaymoskingdoms.forgotten.court.1": "It was %1$s. Argued till their voice broke to %2$s, got marched out of the chamber, and now they swear they were at home the whole time.",
+  "talk.jaymoskingdoms.forgotten.court.2": "Go ask %1$s yourself. Yesterday they were begging the hall to %2$s; today they blink if you mention the island.",
+
+  "talk.jaymoskingdoms.forgotten.clue.0": "The crown called their mage into the side chamber with %s after the doors shut. %s walked out an hour later smiling like nothing had happened.",
+  "talk.jaymoskingdoms.forgotten.clue.1": "Ask the ruler or the court's mage. Nobody else went behind that curtain with %s.",
+  "talk.jaymoskingdoms.forgotten.clue.2": "Guards kept us off the stair while the crown and the court caster spoke with %s. They didn't come out shouting.",
+
+  "talk.jaymoskingdoms.forgotten.blank.0": "What sitting? I was checking the stores all morning... wasn't I? Why does everyone keep looking at my face?",
+  "talk.jaymoskingdoms.forgotten.blank.1": "The island? No, I didn't go. My head's been ringing since dawn and I'm missing half an afternoon, that's all.",
+  "talk.jaymoskingdoms.forgotten.blank.2": "You're the third person to ask me what I said. I didn't say anything — I wasn't even there. Was I?",
+
+  "talk.jaymoskingdoms.forgotten.caster.admits.0": "The crown of %s ordered it. One loud voice would have split the court in two while a world hung over our roofs. I took an hour, nothing more.",
+  "talk.jaymoskingdoms.forgotten.caster.admits.1": "They wouldn't stop talking, and the ruler wouldn't have a mutiny in %s. Better a blank hour than a block in the yard.",
+  "talk.jaymoskingdoms.forgotten.caster.admits.2": "Yes, I lifted it out of them, on %s's seal. It isn't gone — only locked behind a quiet word.",
+
+  "talk.jaymoskingdoms.forgotten.caster.word.0": "Take the counter-word, then — and don't tell the crown I gave it you. A soul lantern's light would have called the echo back anyway.",
+  "talk.jaymoskingdoms.forgotten.caster.word.1": "Speak the seal backwards and name the island. That breaks it. Keep a soul lantern handy if you ever run into my work again.",
+  "talk.jaymoskingdoms.forgotten.caster.word.2": "Here — the unbinding word. I didn't enjoy doing it. Give it back to them if you think they can bear it.",
+
+  "talk.jaymoskingdoms.forgotten.ruler.admits.0": "I had their mind cleared, yes. %s needed one voice, not an argument while the sky fell. Talk to the court caster if you mean to meddle — or bring a soul lantern, if the old tales are true.",
+  "talk.jaymoskingdoms.forgotten.ruler.admits.1": "What else was I to do? Put them in irons? The court's mage gave %s a quiet morning instead. Leave it alone.",
+  "talk.jaymoskingdoms.forgotten.ruler.admits.2": "They would have turned half of %s against the throne. I ordered the silence, and I'd order it again.",
+
+  "talk.jaymoskingdoms.forgotten.ruler.admits_plain.0": "I hired a hedge-mage to lift the sitting out of their head, yes. %s needed one voice. You know every word they said now — go tell them, if you want to stir the pot.",
+  "talk.jaymoskingdoms.forgotten.ruler.admits_plain.1": "It was my order, for %s's sake. There's no mage left here to undo it, only the plain truth of what they argued in that hall.",
+  "talk.jaymoskingdoms.forgotten.ruler.admits_plain.2": "I had them made to forget rather than throw them in a cell. If you're bound to remind them, I won't stop you.",
+
+  "talk.jaymoskingdoms.forgotten.needs_key": "I'm listening, and I still can't reach it — like a name on the tip of my tongue. The caster who did it must hold the word to undo it, or maybe a soul lantern would pull the echo back.",
+  "talk.jaymoskingdoms.forgotten.ready": "Something's right behind my eyes... If you know what they took from me, say it.",
+
+  "talk.jaymoskingdoms.forgotten.restored.0": "Oh — gods, I remember all of it. I stood up and told them to %s, and they dragged me behind the curtain. Thank you. I won't let them take my own head again.",
+  "talk.jaymoskingdoms.forgotten.restored.1": "It's all back, like cold water. I argued to %s, and the crown had it wiped clean. Take this — it's little enough for my own mind.",
+  "talk.jaymoskingdoms.forgotten.restored.2": "I remember the bells, the table, and saying we had to %s. They thought nobody would notice. Thank you for noticing.",
+
+  "talk.jaymoskingdoms.forgotten.buried.0": "Alright. If you say it's nothing, I'll leave it alone. Still feels like I left a door open somewhere.",
+  "talk.jaymoskingdoms.forgotten.buried.1": "Maybe it was just a bad night's sleep after all. I've got work to get back to.",
+  "talk.jaymoskingdoms.forgotten.buried.2": "You looked like you were about to tell me something awful. Thank you for not, I suppose."
+}

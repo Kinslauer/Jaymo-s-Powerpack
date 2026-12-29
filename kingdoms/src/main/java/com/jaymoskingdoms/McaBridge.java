@@ -2305,6 +2305,23 @@ final class McaBridge {
 	}
 
 	/**
+	 * (Andy, 2026-12-29: a Solmeri came to visit, and "didnt address why he came, nor could i ask".) One of Powers' Z Fighter characters
+	 * who came to see {@code player} about something ({@link ZFighterFolk#opensTalk}): their own talk at once, before anything else
+	 * they might open with. True if so.
+	 */
+	static boolean visitOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || !ZFighterFolk.is(villager) || !ZFighterFolk.opensTalk(player, villager)) {
+			return false;
+		}
+		met(villager, player);
+		Introductions.learn(player, villager);
+		Conversations.begin(player, villager, true);
+		villager.getInteractions().stopInteracting();
+		ZFighterFolk.talk(player, villager);
+		return true;
+	}
+
+	/**
 	 * (0.7.405) Andy: "the judge shouldnt say this" (MCA's "What's the deal, stranger? What's the reason for your visit to
 	 * our humble village?"). MCA's menu opening on one of Powers' Z Fighter characters ({@link ZFighterFolk}: the Judge,
 	 * the Keeper, the Hermit...): a line of their own for their part, and on to the main menu, never MCA's stranger's

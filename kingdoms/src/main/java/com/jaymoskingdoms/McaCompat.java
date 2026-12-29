@@ -1083,6 +1083,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.druidOpening(villager, player);
 	}
 
+	/** One of Powers' Z Fighter characters who came to see them: what they came for, first ({@link McaBridge#visitOpening}). */
+	public static boolean visitOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.visitOpening(villager, player);
+	}
+
 	/** (0.7.405) A Z Fighter character's own opening, never MCA's stranger's welcome ({@link McaBridge#zfighterOpening}). */
 	public static boolean zfighterOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.zfighterOpening(villager, player);

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:portal_ruins_cold",
+    "jaymoskingdoms:portal_ruins_common",
+    "jaymoskingdoms:portal_ruins_desert",
+    "jaymoskingdoms:portal_ruins_forest",
+    "jaymoskingdoms:portal_ruins_jungle"
+  ]
+}

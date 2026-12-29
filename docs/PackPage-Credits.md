@@ -87,3 +87,12 @@ their name in the credits (`licenses/viltrumite/PERMISSION.md`).
 > by davit (Davitotty1), with their permission. Thank you, davit!
 
 Why: the mod is All Rights Reserved. Its developer gave Andy full permission to spin it off (`licenses/incursions/PERMISSION.md`).
+
+## Hummel009 and Iliamakar/Kenddie
+
+> **Rings of power after The Rings of Power by Hummel009.** The twenty rings' pictures, and what three of them do, come from
+> [The Rings of Power](https://www.curseforge.com/minecraft/mc-mods/the-rings-of-power) by Hummel009, with textures by Hummel009
+> and Iliamakar/Kenddie. The pictures stay under its licence, the GNU GPL v3.
+
+Why: the mod is GPL v3, which lets its art be used with credit and under the same licence. Andy asked for its rings as baubles and
+picked its own art with credit (2026-12-29). The licence and the list of pictures are in `src/main/resources/licenses/rings-of-power/`.

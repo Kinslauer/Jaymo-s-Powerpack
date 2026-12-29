@@ -141,27 +141,37 @@ final class MercyWreath implements WreathKit {
 	}
 
 	private static boolean blink(Cast cast) {
-		ServerPlayer player = cast.player();
-		Vec3 to = landing(player, BLINK_REACH * Math.min(1.0F, cast.strength()));
+		return blinkFor(cast.player(), cast.strength());
+	}
+
+	/** Blink shared with {@link WayfarerStaffItem}. */
+	static boolean blinkFor(ServerPlayer player, float strength) {
+		ServerLevel level = player.level();
+		Vec3 to = landing(player, BLINK_REACH * Math.min(1.0F, strength));
 		if (to == null) {
 			return false;
 		}
 		Vec3 from = player.position();
-		puff(cast.level(), player, from);
+		puff(level, player, from);
 		move(player, to);
-		puff(cast.level(), player, to);
-		MagicFx.beam(cast.level(), from.add(0.0, 1.0, 0.0), to.add(0.0, 1.0, 0.0), 0.08F, PALE, 6);
-		WreathWork.sound(cast.level(), to, SoundEvents.BREEZE_JUMP, 0.8F, 1.2F);
+		puff(level, player, to);
+		MagicFx.beam(level, from.add(0.0, 1.0, 0.0), to.add(0.0, 1.0, 0.0), 0.08F, PALE, 6);
+		WreathWork.sound(level, to, SoundEvents.BREEZE_JUMP, 0.8F, 1.2F);
 		return true;
 	}
 
 	private static boolean exchange(Cast cast) {
 		ServerPlayer player = cast.player();
-		ServerLevel level = cast.level();
 		LivingEntity mark = WreathWork.aimed(player, EXCHANGE_REACH * Math.min(1.0F, cast.strength()), e -> !WreathWork.boss(e) && (WreathWork.friend(player, e) || WreathWork.fair(player, e)));
-		if (mark == null) {
+		return mark != null && exchangeWith(player, mark);
+	}
+
+	/** Exchange shared with {@link WayfarerStaffItem}. */
+	static boolean exchangeWith(ServerPlayer player, LivingEntity mark) {
+		if (WreathWork.boss(mark) || !(WreathWork.friend(player, mark) || WreathWork.fair(player, mark))) {
 			return false;
 		}
+		ServerLevel level = player.level();
 		Vec3 here = player.position(), there = mark.position();
 		if (!fits(level, player, there) || !fits(level, mark, here)) {
 			return false;
@@ -207,18 +217,23 @@ final class MercyWreath implements WreathKit {
 	}
 
 	private static boolean solace(Cast cast) {
-		ServerPlayer player = cast.player();
+		return solaceFor(cast.player(), cast.strength());
+	}
+
+	/** Solace shared with {@link WayfarerStaffItem}. */
+	static boolean solaceFor(ServerPlayer player, float strength) {
+		ServerLevel level = player.level();
 		LivingEntity mark = WreathWork.aimed(player, SOLACE_REACH, e -> WreathWork.friend(player, e) && e.getHealth() < e.getMaxHealth());
 		LivingEntity body = mark == null ? player : mark;
-		if (!WreathWork.heal(body, SOLACE_HEAL * cast.strength())) {
+		if (!WreathWork.heal(body, SOLACE_HEAL * strength)) {
 			return false;
 		}
 		if (body != player) {
-			MagicFx.beam(cast.level(), WreathWork.chest(player), body.getBoundingBox().getCenter(), 0.07F, PALE, 12);
+			MagicFx.beam(level, WreathWork.chest(player), body.getBoundingBox().getCenter(), 0.07F, PALE, 12);
 		}
-		WreathWork.motes(cast.level(), body, PALE, 14);
-		MagicFx.ring(cast.level(), body.position().add(0.0, 0.1, 0.0), 1.4F, COLOR);
-		WreathWork.sound(cast.level(), body.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.0F);
+		WreathWork.motes(level, body, PALE, 14);
+		MagicFx.ring(level, body.position().add(0.0, 0.1, 0.0), 1.4F, COLOR);
+		WreathWork.sound(level, body.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.0F);
 		return true;
 	}
 }

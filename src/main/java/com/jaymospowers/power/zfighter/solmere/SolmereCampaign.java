@@ -203,6 +203,11 @@ public final class SolmereCampaign {
 
 	// ---- what the rest ask --------------------------------------------------------------------------------------------------
 
+	/** Whether {@code npc} is the one who came to warn {@code player}, or one of those out conquering (who have their own word for everybody). */
+	public static boolean visits(ServerPlayer player, LivingEntity npc) {
+		return is(npc) || defector(npc) && friend.player.equals(player.getUUID());
+	}
+
 	/** Whether {@code e} is the one who warns, and may strike their own. */
 	static boolean defector(@Nullable Entity e) {
 		return friend != null && friend.mob == e;
@@ -273,6 +278,8 @@ public final class SolmereCampaign {
 			f.until = now + WAITS;
 			Solmeri.say(mob, words(mob, "warn", 3, f.kingdom));
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.solmere.warned", f.kingdom));
+		} else if (Solmeri.aloft(player)) {
+			Solmeri.beside(mob, player);
 		} else if (!Brawl.flying(mob)) {
 			mob.getNavigation().stop();
 		}

@@ -184,6 +184,31 @@ public final class Blows {
 		push(server, world, null, weight);
 	}
 
+	/**
+	 * (Jaymo's Kingdoms, by name) The realms' people help against the world falling on the Overworld, pushing it off or
+	 * cracking it ({@code breakIt}; on a living world, capped short of breaking it so none breaks silently without warning).
+	 */
+	public static boolean rulerHelp(MinecraftServer server, boolean breakIt, float weight) {
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		if (!state.on() || weight <= 0.0F) {
+			return false;
+		}
+		if (!breakIt) {
+			push(server, SpaceFlight.HOME, null, weight);
+			return true;
+		}
+		if (state.what() == Incursion.Kind.LIVING) {
+			float share = weight / (BREAK * among(server));
+			float next = Math.min(0.85F, state.cracked() + share);
+			if (next > state.cracked()) {
+				Incursion.fought(server, state.fought(state.pushed(), next));
+			}
+			return true;
+		}
+		crack(server, SpaceFlight.HOME, null, weight);
+		return true;
+	}
+
 	/** {@code weight} of breaking at the one falling on {@code world}. */
 	static void crack(MinecraftServer server, int world, @Nullable ServerPlayer by, float weight) {
 		Incursion.State state = Incursion.state(server, world);

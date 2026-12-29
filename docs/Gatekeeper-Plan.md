@@ -1,7 +1,7 @@
 # The Gatekeeper: his real fight, his false selves and his power
 
-Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 4 are in the game
-(PRs #4355, #4357, #4365 and #4367) and step 5 is built (branch `claude/gatekeeper-second-spells`); the rest isn't.
+Status: **approved by Andy 2026-12-28** ("Start building", then his picks: all twelve steps, and section 0's changes). Steps 1 to 6 are in the game
+(PRs #4355, #4357, #4365, #4367, #4370 and #4390) and step 7 is built (branch `claude/gatekeeper-combinations`); the rest isn't.
 Picks: `Picklists/Gatekeeper.picks.txt` on `vault-live` (2026-12-28) and rows `gk-drain`, `gk-wears`, `gk-hunt` and `gk-swap` of the Farwatch list.
 Checked against `origin/master` at 52ab87c77 (Powers 0.39.95, Kingdoms 0.26.90).
 
@@ -138,26 +138,37 @@ Each is its own pull request, and each waits for Andy's "merge". Numbers such as
 
 ### Step 6: His spells, last stage
 
-*Can start now.*
+*Built.* From the black wreath's suit on he has Disintegration Ray, Unmake, and one of Temporal Stasis, Edict and Petrify. The Kingslayer has Godsun and Ascension too (`GatekeeperLastSpells`).
 
-**In play:** Disintegration Ray, Temporal Stasis, Edict, Petrify, Unmake, Godsun and Ascension.
+- They come before anything else he could do, and never within seven seconds of each other.
+- **Disintegration Ray:** a thin line follows his foe for 1.7 seconds, stops, and 0.9 seconds later it's a ray. It takes a third of anybody's whole life whatever they wear, over 32 blocks (a fifth in Hearth, by Andy's rule there, and a little less for whoever has Toughness). A wall stops it, and it breaks nothing.
+- **Temporal Stasis:** a mark three and a half blocks round, shown for 1.2 seconds. Whoever's on it stops, and so does any arrow there. 6 as time comes back.
+- **Edict:** three bells, 0.7 seconds apart. Whoever still moves a quarter of a second after the third is stopped, for 4. Every arrow in the air falls.
+- **Petrify:** 13 blocks, 30 degrees to each side, shown along the ground 0.9 seconds before. In his sight and before him, they're stone. 6 as it breaks.
+- Those three hold by step 5's rule: a second and a half, never two at once, and none for ten seconds after.
+- **Unmake:** a wild monster within 20 blocks, or a false self of his. Gone 1.7 seconds after it's marked, with 12 to whoever's within four blocks and 20 to him. Killed first, he gets nothing.
+  Never a player, pet, villager, golem, horse, named or led or ridden one, great foe, or one that's there to stay (it may have somebody's things).
+- **Godsun:** eight seconds, seven blocks over where he stood. 3 and a moment's fire each second to whoever it can see within 14 blocks. Anything solid is shade, and it lights no block.
+- **Ascension:** the first thing the Kingslayer does, if there's room. Six tenths taller and a third harder for 15 seconds, and he can't turn a blow aside till it's over.
 
-- The ray takes a third of your life, so it gets a long, plain warning and can be blocked by a wall.
-- Unmake only ever takes monsters and his own machines. Never a player, pet, villager or horse.
-- Temporal Stasis, Edict and Petrify all freeze you, so a fight draws one of the three.
-
-*Check:* Game tests: a wall stops the ray, Unmake refuses everything on the safe list, only one freeze in a fight.
+*Check:* `GatekeeperLastSpellTests`: a wall stops the ray, Unmake refuses everything on the safe list, only one that stops them in a fight, and that each ends.
 
 ### Step 7: His combinations
 
-*27 can start once the spells are in.*
+*Built, the 27 he has every part of* (`GatekeeperCombinations`). Of Andy's 51, 13 more need a spell he gave to a class, the Rig or the Arsenal (they come once those exist), and 11 one he left out.
 
-**In play:** Late in the fight his moves run into each other: Storm Lance, Thunder Passage, Siegebreaker and the rest.
+**In play:** From the black wreath's suit on, two or three of his moves run straight into one another: Storm Lance, Thunder Passage, Siegebreaker and the rest.
 
-- Of your 51, 27 use only spells he has. 13 need a spell you gave to a class, the Rig or the Arsenal. 11 need one you left out.
-- Three or four are drawn for each fight.
+- He draws four for each fight, only from those whose every part he has in it, and no more than one he can only sometimes begin (Force Field, his machines, Domination).
+- 16 seconds from the start of one's last part to the next (8 as the Kingslayer), and never the same twice running if he has another.
+- As it begins his foe reads its name and its parts in order ("Conquest: Passage, Kneel, Eldritch Storm"), over two circles at his feet. Then each part's own name, and all that part always shows.
+- He's never idle between parts, so he parries nothing from the first to the last.
+- **It breaks off** if his foe is out of reach or sight of the next part, isn't where his tendrils reached, or brings him to a knee.
+- Only one part of each holds anybody. In Tyrant's Grasp the shackles only bite. What follows a hold lands once they're free.
+- The real one uses his machines' wave, cry and missiles here and nowhere else (Repulsor Wave, Sonic Disruptor and Gauntlet Missiles were in Andy's list as his own).
+- In Legion Volley the machines he calls loose their missiles as he looses his Blast.
 
-*Check:* A test that every combination's parts are his, so none can be picked that he can't cast.
+*Check:* `GatekeeperCombinationTests`: every part of every one is his, all 27 run through in their order, and getting clear breaks one off.
 
 ### Step 8: His film, his words and the scare
 
@@ -294,7 +305,7 @@ armor sets, and rigs") and approved these instead. Don't wait for `.bbmodel` fil
 | 2. Second suit | `Look.WHITE` (Redeemer) | Built, his second stage, and what his false selves wear |
 | 3. Last suit, the Kingslayer's | `Look.THRONE` (Dawncrest) | Built, his end |
 | 4. Master mage | `Look.MAGE_ROBES` (Wandering Wizard) | Built, nothing uses it yet |
-| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak | Picture approved, not built (its own PR, after the guard's) |
+| 5. Dark powered suit | Our Rig in gunmetal, with his cowl and cloak: the Rig Forge's "Gatekeeper" finish (`RigFinish.GATEKEEPER`, client `RigKeeperCloak`) | Built, for whoever beats him in earnest |
 | 6. Guard machine | `servo_guard`: our `android_mech_warden` in dark steel, with a smooth steel hood and one lit slit (`kingdoms/art/servo_guard.bbmodel`) | Model, glow and moves built (`idle`, `walk`, `attack`, `cast`, `hurt`, `death`); step 11 makes it a mob |
 | 7. False Gatekeeper | Whatever he wears, with step 1's `SplitHood` | Built |
 

@@ -43,8 +43,8 @@ public final class RigLanding {
 		Vec3 at = player.position();
 		RigMoves.start(player, RigMoves.KNEE);
 		// the pack's one landing look (cracks, shockwave ring, dust, shake), in the Rig's flame; the Rig's own blast on top
-		LandingFx.land(player, Mth.clamp((damage - MIN_FALL_DAMAGE) / (FULL_LOOK_DAMAGE - MIN_FALL_DAMAGE), 0.0F, 1.0F), RigActives.FLAME_COLOR);
-		MagicFx.blast(level, at.add(0.0, 0.3, 0.0), 1.2F, RigActives.FLAME_HOT);
+		LandingFx.land(player, Mth.clamp((damage - MIN_FALL_DAMAGE) / (FULL_LOOK_DAMAGE - MIN_FALL_DAMAGE), 0.0F, 1.0F), RigFinish.fx(player, RigActives.FLAME_COLOR));
+		MagicFx.blast(level, at.add(0.0, 0.3, 0.0), 1.2F, RigFinish.fx(player, RigActives.FLAME_HOT));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 		float shock = Math.min(SHOCK_DAMAGE_MAX, damage * SHOCK_DAMAGE_SHARE);
 		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SHOCK_RADIUS), e -> e != player && e.isAlive())) {

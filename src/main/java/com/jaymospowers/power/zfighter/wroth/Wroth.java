@@ -179,7 +179,8 @@ public final class Wroth {
 
 	/** Whether {@code player} stays there whatever hangs in our sky. */
 	public static boolean stays(ServerPlayer player) {
-		return player.isCreative() || player.isSpectator() || player.getAttachedOrElse(OF_IT, false) || player.hasAttached(WORMHOLE_HOME);
+		return player.isCreative() || player.isSpectator() || player.getAttachedOrElse(OF_IT, false) || player.hasAttached(WORMHOLE_HOME)
+			|| com.jaymospowers.power.zfighter.others.WorldDoors.visiting(player);
 	}
 
 	// ---------------------------------------------------------------- who goes for whom
