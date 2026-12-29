@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: 
 branch: claude/incursion-pace
 with: 
-pr: 
+pr: 4366
 mods: powers, kingdoms
 versions: 
 started: 2026-12-28

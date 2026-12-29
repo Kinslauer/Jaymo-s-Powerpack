@@ -33,6 +33,7 @@ Checked against `origin/master` at dc5316f3e5 (Kingdoms 0.26.93), by reading the
 Each is its own pull request. Order: small and noticeable first, then the groundwork the big ones stand on.
 
 ### Step 1: The pace, and the bells `S`
+*Built, PR #4366: open, not played.*
 Rows: sooner, stars go out, bells; answers: winning slows it, half as often, a sudden one. Plus the karma fix above.
 - `Comings` gets the changing wait and the sudden start (the Wroth's `Incursion.bring` already starts one at 40 minutes).
 - `SkyTalk` gets lines for the pace, and for the Gatekeeper's death pointing to the Cradle.
