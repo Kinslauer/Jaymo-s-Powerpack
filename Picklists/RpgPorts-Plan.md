@@ -56,15 +56,15 @@ Written against `origin/master` at 640ec75367 (Powers 0.40.6, Kingdoms 0.27.6, K
 ## Order
 1 then 2 (2 needs standing). 3, 4, 5 and 6 don't depend on each other or on 1. Patches 1, 2, 5 and 6 are all Kingdoms: one merge at a time.
 
-## Lore (new), for Andy to approve before patches 1 and 6
+## Lore (Andy approved 2026-12-28; both stand in Lore.md)
 
-> **The three houses** (new). The adventurers' guild has one name on the road and three tempers under its roofs. The Gilded Compass
+> **The three houses**. The adventurers' guild has one name on the road and three tempers under its roofs. The Gilded Compass
 > pays for what lies over the next hill: roads, ruins, a good price at the end of it. The Ashborne Watch began with those who stood
 > guard over burned villages, and takes the work that needs a blade. The Thornward Syndicate sells what other people would rather
 > keep quiet. Every guild tavern flies the colours of one. They drink together and bury each other's dead, and they keep careful
 > count of who took whose work.
 
-> **The lake oath** (new). At Glassmere a hunter's last lesson was given at the water. They stood in it to the knee, in the cold,
+> **The lake oath**. At Glassmere a hunter's last lesson was given at the water. They stood in it to the knee, in the cold,
 > and said aloud what they would hunt and what they would not, and the silver was put in their hand only after. The lodge is a ruin
 > and nobody is left to hear it. The lake is still there, and hunters who have read the manual still go.
 
