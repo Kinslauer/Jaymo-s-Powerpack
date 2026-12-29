@@ -79,6 +79,10 @@ public final class Saves {
 		if ((kind == Kind.FEAR || kind == Kind.POISON) && HeroesFeast.fed(who)) {
 			return 1.0F;
 		}
+		// the shut eye (Powers' charm): nobody gets into a mind that is closed
+		if ((kind == Kind.CHARM || kind == Kind.ILLUSION || kind == Kind.POSSESSION) && PowersCompat.mindClosed(who)) {
+			return 1.0F;
+		}
 		float chance;
 		if (who instanceof Player player) {
 			chance = PLAYER_LEAST + (PLAYER_MOST - PLAYER_LEAST) * share(player, kind.stat);

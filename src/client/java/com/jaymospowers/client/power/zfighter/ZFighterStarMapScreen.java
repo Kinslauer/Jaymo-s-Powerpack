@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.PodClass;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
@@ -48,6 +49,7 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final int PANEL_H = UiStyle.HEADER + MAP + 8;
 	private static final int ACCENT = 0xFF9FB8FF;
 	private static final int GOLD = 0xFFFFD866;
+	private static final int PARTHENON = 0xFFE0A060;
 	private static final int RED = 0xFFFF7060;
 	private static final int BUTTON_H = 16;
 	/** How far off the world it falls on an incursion's world starts on the map (pixels). */
@@ -412,6 +414,7 @@ public class ZFighterStarMapScreen extends Screen {
 			}
 		}
 		falling(graphics);
+		parthenon(graphics);
 		graphics.disableScissor();
 		if (turns()) {
 			int[] box = turnBox();
@@ -455,6 +458,21 @@ public class ZFighterStarMapScreen extends Screen {
 		ZFighterSpaceArt.disc(graphics, x, y, 1.5F, RED);
 	}
 
+	/** The world the Parthenon is over, ringed, and the Parthenon beside it with its roots down. */
+	private void parthenon(GuiGraphicsExtractor graphics) {
+		Parthenon.Star star = Parthenon.seen();
+		if (!star.on() || this.shore || !shown(star.world())) {
+			return;
+		}
+		float[] p = at(star.world());
+		float x = p[0] + p[2] + 5.0F + 14.0F * (1.0F - star.near()), y = p[1] - p[2] - 3.0F - 8.0F * (1.0F - star.near());
+		if (star.holds()) {
+			ZFighterSpaceArt.ring(graphics, p[0], p[1], p[2] + 1.5F, PARTHENON, 1);
+		}
+		ZFighterSpaceArt.disc(graphics, x, y, 3.5F, 0xFF3A332E);
+		ZFighterSpaceArt.disc(graphics, x, y, 1.5F, PARTHENON);
+	}
+
 	private void card(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my, boolean dark) {
 		int x = cardX(), y = UiStyle.HEADER, w = CARD_W;
 		int index = this.picked;
@@ -476,6 +494,12 @@ public class ZFighterStarMapScreen extends Screen {
 		// (Andy's menu picks, 2026-12-03) what the world is like is the hover box over its picture and name, not a block of text
 		this.aboutHovered = mx >= x && mx < x + w && my >= y && my < y + 46;
 		int ty = y + 52;
+		Parthenon.Star star = Parthenon.seen();
+		if (star.on() && star.world() == index) {
+			UiStyle.line(graphics, this.font, star.holds() ? Component.translatable("screen.jaymospowers.zfighter_space.parthenon", star.day(), Parthenon.HOLD_DAYS)
+				: Component.translatable("screen.jaymospowers.zfighter_space.parthenon_coming"), x + 2, ty, w - 6, PARTHENON);
+			ty += 11;
+		}
 		int planet = index == ZFighterSpace.HOME_INDEX ? -1 : ZFighterSpaceMissions.planetAt(index);
 		if (planet >= 0) {
 			UiStyle.line(graphics, this.font, status(index, data), x + 2, ty, w - 6, GOLD);
