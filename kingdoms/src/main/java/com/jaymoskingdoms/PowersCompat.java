@@ -5989,6 +5989,36 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ZFighterPatrol.brawl(ServerLevel, PathfinderMob, LivingEntity, float, int)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle brawl;
+	private static boolean lookedForBrawl;
+
+	/** {@code mob} closes on {@code foe} and fights with what's in their hand, {@code damage} a blow, as well as {@code rank} (0-4) does. False without Powers. */
+	public static boolean brawl(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.PathfinderMob mob, LivingEntity foe, float damage, int rank) {
+		if (!lookedForBrawl) {
+			lookedForBrawl = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					brawl = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterPatrol"), "brawl",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.PathfinderMob.class,
+							LivingEntity.class, float.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no brawl", e);
+				}
+			}
+		}
+		if (brawl == null) {
+			return false;
+		}
+		try {
+			brawl.invokeExact(level, mob, foe, damage, rank);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers couldn't fight for {}", mob, e);
+			return false;
+		}
+	}
+
 	/** The id path of {@code entity}'s gift ("wind"...), or null (none, or no Powers). Either side. */
 	public static @Nullable String gift(net.minecraft.world.entity.Entity entity) {
 		lookForGifts();
