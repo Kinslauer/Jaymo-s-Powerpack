@@ -111,7 +111,8 @@ public final class SnowPlayTests {
 		return player;
 	}
 
-	@GameTest(maxTicks = 320, environment = "jaymoskingdoms-test:snow_play")
+	// (by itself: a Cryo of another of these tests sometimes caught it in their cold)
+	@GameTest(maxTicks = 320, environment = "jaymoskingdoms-test:cryo_ice")
 	public void cryosSnowFreezesSolidAndNeverHurts(final GameTestHelper helper) throws ReflectiveOperationException {
 		floor(helper);
 		final Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 1, 5));

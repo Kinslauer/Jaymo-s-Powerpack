@@ -11,6 +11,7 @@ import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
 import com.jaymospowers.power.arsenal.ArsenalSurface;
 import com.jaymospowers.power.arsenal.ArsenalTravel;
+import com.jaymospowers.power.zfighter.others.WorldDoors;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,8 @@ public final class ArsenalTravelScreen extends Screen implements com.jaymospower
 	private static final int SLOT_MARK = 2;
 	private static final int SLOT_SURFACE = 3;
 	private static final int SLOT_EMBER = 4;
+	/** A door to another world with bare hands, once learned ({@link WorldDoors#learned}). */
+	private static final int SLOT_WORLDS = 5;
 
 	/** Z's state: ticks held so far (-1: not being held), a press let straight through, the wheel's key still down. */
 	private static int held = -1;
@@ -126,6 +129,9 @@ public final class ArsenalTravelScreen extends Screen implements com.jaymospower
 		if (ArsenalEmber.emberborn(player) && ArsenalEmber.escaped(player)) {
 			list.add(SLOT_EMBER);
 		}
+		if (WorldDoors.learned(player)) {
+			list.add(SLOT_WORLDS);
+		}
 		return list;
 	}
 
@@ -136,6 +142,7 @@ public final class ArsenalTravelScreen extends Screen implements com.jaymospower
 			case SLOT_MARK -> Items.LODESTONE;
 			case SLOT_SURFACE -> Items.FEATHER;
 			case SLOT_EMBER -> Items.BLAZE_POWDER;
+			case SLOT_WORLDS -> com.jaymospowers.power.zfighter.others.DoorThings.LATCHLIGHT;
 			default -> Items.ENDER_PEARL;
 		};
 	}
@@ -148,6 +155,7 @@ public final class ArsenalTravelScreen extends Screen implements com.jaymospower
 			case SLOT_MARK -> "mark";
 			case SLOT_SURFACE -> "surface";
 			case SLOT_EMBER -> ArsenalEmber.netherMode(player) ? "ember_pocket" : "ember_nether";
+			case SLOT_WORLDS -> "worlds";
 			default -> "pocket";
 		};
 	}
@@ -235,6 +243,11 @@ public final class ArsenalTravelScreen extends Screen implements com.jaymospower
 			case SLOT_MARK -> send(ArsenalTravel.MARK);
 			case SLOT_SURFACE -> send(ArsenalTravel.SURFACE);
 			case SLOT_EMBER -> send(ArsenalTravel.EMBER_FLIP);
+			case SLOT_WORLDS -> {
+				if (ClientPlayNetworking.canSend(WorldDoors.Pick.TYPE)) {
+					ClientPlayNetworking.send(new WorldDoors.Pick(WorldDoors.HANDS, ""));
+				}
+			}
 			default -> {
 			}
 		}
