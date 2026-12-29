@@ -21077,3 +21077,7 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - **Every ring wakes** when you're hurt to below a quarter health: four more hearts and quick healing for 10 seconds, once a Minecraft day.
 - Emberheart in bastion treasure, Calm Sea in sunken palaces and buried treasure, High Wind in harpy nests and End city treasure (1 chest in 12); the rest come with Jaymo's Kingdoms.
 - `baubles/rings/` (PowerRing, PowerRingItem, PowerRings, RingEffects, three mixins), `Baubles.RING_SLOTS`; docs/Power-Rings.md; credits screen, LICENSE and pack page. Game tests in `PowerRingTests`. Not played: the look on the hand, the chest rates and the balance are unseen.
+
+## 0.40.16 (2026-12-29): the Gatekeeper's ray on a body (#4390)
+
+- His Disintegration Ray (Kingdoms) takes its share of the whole body and no one part, and isn't halved for players: it's a share of their life already. Tags `jaymospowers:spreads` and `keeps_pace`.
