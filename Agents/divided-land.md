@@ -27,3 +27,8 @@ with a list and the west with two rules. All 21 Warzone rows, less the friend th
   (Solmeri and the Xeno-Band spared); only one device; no craftable one.
 - Small PRs, one per piece, each named claude/divided-land-<piece>.
 - 2026-12-29 18:17 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+
+## Where it stands (Dec 29, 23:25 UTC)
+- Merged: #4433 Shut Eye, #4435 Last Shot, #4434 scout drones, #4439 the land.
+- Open: #4441 people and laws, #4444 the Fall Line. Being written: flying to the Hush, the Wroth and the Spared.
+- Lore: Andy's two approved paragraphs are in Lore.md.

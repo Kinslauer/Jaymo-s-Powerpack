@@ -2290,6 +2290,10 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 **The lights between worlds** (new) (Claude's placement, 2026-12-29). Every world has a light of its own, and a little of it goes with those who live there. Send a falling world home whole and one of its people will put theirs in your hands. Kill the one who carries it and it falls just the same. Set in brass, that light remembers it is not from here and will show the way out: a Latchlight throws a door on the air, and a Waydial turns to one world and holds to it. No door is ever shut on the Hush, because nobody was there to shut it.
 
+**The Spared, and the Fall Line** (new). A world came down on them, as one comes down on everybody. Somebody gifted went up and broke it first. What was left of it fell in a line from the north coast to the south, and it fell on people. West of the Fall Line they say the gifted saved the world. East of it they say look what the gifted did, and they keep a list called the Roll with every gifted name on it. The west has two rules instead: hurt nobody, and help when you can. They’ve been at war for six years.
+
+**Who the war is for** (new). The changelings there had their groves where the line fell. Neither side counted them among the dead. So a few of them put on faces, one here and one there, and whenever the two halves come near to peace, somebody who ought to know better does something that can’t be forgiven. They don’t want either side to win. They want the woods back, and nobody in them.
+
 
 (new) The elves trace their descent to a homeland apart from the Sylvan woods. In the Overworld a Hollow still keeps the knock her family used, and an orc guarding a crossing keeps faith with the ferryman who saved him. Either can take service with someone who spared them.
 
