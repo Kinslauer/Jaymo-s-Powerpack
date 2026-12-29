@@ -116,4 +116,26 @@ public final class SparedLineTests {
 		arms.discard();
 		helper.succeed();
 	}
+
+	@GameTest
+	public void somebodyInTheWayOfTheShotIsHit(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		final Vec3 to = helper.absoluteVec(new Vec3(3.5, 2.0, 3.5)), from = to.add(-90.0, 12.0, -70.0);
+		final Vec3 between = to.add(from.subtract(to).normalize().scale(1.4));
+		player.snapTo(between.x, between.y - 1.1, between.z);
+		check(helper, SparedParley.between(java.util.List.of(player), from, to) == player, "whoever stands between should be hit");
+		player.snapTo(to.x + 2.5, to.y - 1.0, to.z - 2.5);
+		check(helper, SparedParley.between(java.util.List.of(player), from, to) == null, "and whoever stands aside shouldn't");
+		for (int i = 0; i < 5; i++) {
+			check(helper, Language.getInstance().has("speech.jaymoskingdoms.spared.talks." + i), "nothing said at the table: %s", i);
+		}
+		final Standing now = SparedBook.of(player);
+		now.east = SparedParley.TRUST;
+		check(helper, !SparedParley.may(helper.getLevel(), now), "one side's trust isn't enough");
+		now.west = 1;
+		check(helper, SparedParley.may(helper.getLevel(), now), "both sides' is");
+		player.discard();
+		helper.succeed();
+	}
 }
