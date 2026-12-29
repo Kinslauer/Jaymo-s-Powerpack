@@ -55,9 +55,6 @@ public final class Comings {
 	/** One offering between natural falls, shared by every temple and kept across restarts. */
 	private static final AttachmentType<Boolean> OFFERED = AttachmentRegistry.create(JaymosPowers.id("incursion_offered"), b -> b.persistent(Codec.BOOL));
 
-	/** Days taken off the natural clock by pursuing colossi. */
-	private static final AttachmentType<Integer> HASTENED = AttachmentRegistry.create(JaymosPowers.id("incursion_hastened"), b -> b.persistent(Codec.INT));
-
 	private Comings() {
 	}
 
@@ -78,14 +75,11 @@ public final class Comings {
 		}
 		RandomSource random = home.getRandom();
 		if ("hunt".equals(cause)) {
-			int taken = home.getAttachedOrElse(HASTENED, 0);
-			if (taken >= 5) {
-				return "spent";
+			if (!home.hasAttached(DUE)) {
+				home.setAttached(DUE, FIRST_DAYS * DAY);
 			}
-			int due = home.getAttachedOrElse(DUE, FIRST_DAYS * DAY);
-			home.setAttached(DUE, Math.max(COUNT, due - DAY));
-			home.setAttached(HASTENED, taken + 1);
-			return "nearer";
+			// (one cap for all that brings it nearer: a patron's hunts and the big powers' footprints)
+			return Footprint.hasten(server, DAY) > 0 ? "nearer" : "spent";
 		}
 		int target = comes(server, random);
 		if (target == Incursion.NONE) {
@@ -97,6 +91,7 @@ public final class Comings {
 		home.setAttached(OFFERED, true);
 		home.removeAttached(SECOND);
 		home.setAttached(DUE, days(random, Pace.wait(server)));
+		Footprint.reset(server);
 		return "called";
 	}
 
@@ -133,7 +128,6 @@ public final class Comings {
 		int target = comes(server, random);
 		if (target != Incursion.NONE) {
 			home.removeAttached(OFFERED);
-			home.removeAttached(HASTENED);
 			if (sudden) {
 				Incursion.unwarned(server, target);
 			}

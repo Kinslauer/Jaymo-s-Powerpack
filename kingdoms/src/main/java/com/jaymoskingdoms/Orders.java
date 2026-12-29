@@ -122,9 +122,6 @@ public final class Orders {
 			return;
 		}
 		record(sp, "victory/" + p.key, 1);
-		if (p.seven) {
-			tell(sp, p, "challenge");
-		}
 		if (Patrons.of(sp) == p && read(sp, p.key) == 3) {
 			record(sp, p.key, 4);
 			report(sp, p);

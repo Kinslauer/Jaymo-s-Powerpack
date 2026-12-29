@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.TableGames;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -59,7 +60,7 @@ final class ChessScreen extends Screen {
 		int cell = size();
 		int x = (int)event.x() - (width / 2 - 4 * cell);
 		int y = (int)event.y() - (height / 2 - 4 * cell);
-		if (event.button() != 0 || x < 0 || y < 0 || x >= 8 * cell || y >= 8 * cell) {
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || x < 0 || y < 0 || x >= 8 * cell || y >= 8 * cell) {
 			selected = -1;
 			return true;
 		}

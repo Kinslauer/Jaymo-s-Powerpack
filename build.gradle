@@ -272,13 +272,13 @@ def packMods = [
 	// (the Deck sends 12), so explored land stays in sight further out. Nothing for land nobody has visited yet; works
 	// with Sodium and Iris. Client-only: the server ignores it.
 	[dep: "maven.modrinth:bobby:J7YnfCss", cf: [409301, 9077335], dev: false],
-	// Distant Horizons 3.5.0 (LGPL-3.0, James Seibel and the DH team; shipped unchanged): far terrain drawn as simplified
+	// Distant Horizons 3.3.4 (LGPL-3.0, James Seibel and the DH team; shipped unchanged): far terrain drawn as simplified
 	// chunks well past the render distance, through Iris and Complementary Unbound (which supports it). Back at Andy's
 	// request (2026-12-01, a stronger PC). Client-only in this pack: kept off the Deck server (notOnServer), where in
 	// 0.8.118 its server-side world-gen queue beside Chunky hung a new world at "Selecting global world spawn". On the
 	// friends' server it only keeps land players have already seen; in single player it builds its own far terrain.
 	// Low-end mode turns its drawing off (client/LowEndMode).
-	[dep: "maven.modrinth:distanthorizons:XaC1n3Jz", cf: [508933, 10567609], dev: false],
+	[dep: "maven.modrinth:distanthorizons:TGgEbP9A", cf: [508933, 9005667], dev: false],
 	// Shoulder Surfing Reloaded (MIT, by Exopandora): the third-person camera for everyone, over the shoulder with a
 	// crosshair, free look (Right Alt), swap shoulder (O) and adaptive see-through when the view is blocked. Replaced Camera
 	// Utils (it refuses to load beside it) and our own power-only shoulder view in 0.10.57. Jaymo's Powers sets Andy's
@@ -1402,7 +1402,7 @@ dependencies {
 	compileOnly "maven.modrinth:shoulder-surfing-reloaded:N8UWreTM"
 	// (2026-12-03) compiled against for its fog event only: client/DhWeatherFog draws its far land into our rain, sea and
 	// dust fog. Loaded only when the mod is there (DhWeatherFogEvent); the pack ships the jar itself (packMods, dev: false)
-	compileOnly "maven.modrinth:distanthorizons:XaC1n3Jz"
+	compileOnly "maven.modrinth:distanthorizons:TGgEbP9A"
 	// compiled against so mixin/customchunks can read a band's top from the chunk being spawned (BandSpawnSurfaceMixin,
 	// an optional mixin config); the pack ships the jar itself (packMods, dev: false)
 	compileOnly "curse.maven:customchunks-1727847:9101536"

@@ -380,11 +380,6 @@ public class PatronChampion extends Monster {
 			PatronChampions.wakeSound(level, this);
 			level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 1.5, this.getZ(), 60, 0.6, 1.2, 0.6, 0.1);
 			this.speak("wake");
-			if (this.templeId >= 0 && !this.hunting() && !this.decoy() && !Spoils.powers("star_metal_ingot").isEmpty()) {
-				for (ServerPlayer fighter : this.counted(level)) {
-					fighter.sendSystemMessage(Component.translatable("message.jaymoskingdoms.patron_fall.hint"));
-				}
-			}
 		}
 		level.broadcastEntityEvent(this, WAKE);
 	}

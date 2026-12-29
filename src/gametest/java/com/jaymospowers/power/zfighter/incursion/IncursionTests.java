@@ -1095,4 +1095,20 @@ public final class IncursionTests {
 		}
 		helper.succeed();
 	}
+
+	/** A patron's hunts bring the next one nearer out of the same cap as the big powers, not one of their own. */
+	@GameTest
+	public void aPatronsHuntsShareTheFootprintsCap(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		keeping(server, () -> {
+			server.overworld().setAttached(Comings.DUE, 400_000);
+			check(helper, Footprint.nudge(server, Footprint.CAP - Footprint.STEP) == Footprint.CAP - Footprint.STEP, "the big powers should use up most of the cap");
+			final boolean seen = Footprint.seen(server);
+			check(helper, Footprint.hasten(server, Footprint.STEP * 2) == Footprint.STEP && Footprint.atCap(server) && Incursion.due(server) == 400_000 - Footprint.CAP,
+				"a hunt should take only what's left of the cap: used=%s due=%s", Footprint.used(server), Incursion.due(server));
+			check(helper, Footprint.hasten(server, Footprint.STEP * 2) == 0 && Incursion.due(server) == 400_000 - Footprint.CAP && Footprint.seen(server) == seen,
+				"another hunt should bring it no nearer: due=%s", Incursion.due(server));
+		});
+		helper.succeed();
+	}
 }
