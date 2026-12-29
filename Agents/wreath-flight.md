@@ -1,8 +1,9 @@
 ---
-status: in-progress
+status: in-review
 task: Wreaths step 5, flight with gears (top gears in deep space), sonic boom, hero landing and craters
 branch: gemini/wreath-flight
 mods: powers
+pr: 4387
 started: 2026-12-29
 owns:
   - src/main/java/com/jaymospowers/wreaths/WreathFlight.java
