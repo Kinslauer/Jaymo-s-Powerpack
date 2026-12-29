@@ -12,5 +12,5 @@ owns:
 ---
 # The druid and the mage of the Farwatch
 - Andy: "merge it, then start on step 4" (docs/Farwatch-Wreaths-Plan.md). Split in two: this pair first, the four villains after.
-- Lore paragraph "The druid and the mage" is `(new)`: waiting for Andy.
-- Built and tested in game tests; not played. Waiting for Andy's word to merge. Then step 4b, the villains.
+- Lore paragraph "The druid and the mage": Andy approved 2026-12-28.
+- Built and tested in game tests; not played. Andy: merge once the checks pass. Then step 4b, the villains.
