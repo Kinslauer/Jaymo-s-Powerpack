@@ -3,6 +3,7 @@ package com.jaymospowers.power.zfighter.pod;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.mojang.serialization.Codec;
@@ -49,23 +50,30 @@ public final class SpacePlaces {
 		DERELICT,
 		/** An end of the tear to the Far Shore ({@code farshore.FarShore}): flown into, not stopped at. */
 		TEAR,
+		/** An end of the Hollow ({@code hollow.Hollow}), the way to the Black Reef's galaxy and back: flown into. */
+		HOLLOW,
 		/** The Farwatch's post at the Far Shore: a stop of theirs, in a lump of rock ({@link SpaceStops}). */
 		WATCH
 	}
 
 	/**
 	 * One place: its lang key's end, how far round the sun and off it (degrees, blocks), how high, how big it is itself (blocks; a
-	 * belt has no body), whose ores its rocks hold, and whether it's the Far Shore's sun it lies round.
+	 * belt has no body), whose ores its rocks hold, and what it lies round: our sun, the Far Shore's, or the Black Reef.
 	 */
-	public record Place(Kind kind, String key, double angle, double off, double y, double r, int ore, boolean over) {
+	public record Place(Kind kind, String key, double angle, double off, double y, double r, int ore, Vec3 round) {
 		Place(Kind kind, String key, double angle, double off, double y, double r, int ore) {
-			this(kind, key, angle, off, y, r, ore, false);
+			this(kind, key, angle, off, y, r, ore, Vec3.ZERO);
+		}
+
+		/** One lying {@code at}, of {@code round}'s galaxy. */
+		static Place at(Kind kind, String key, Vec3 at, Vec3 round) {
+			Vec3 off = at.subtract(round);
+			return new Place(kind, key, Math.toDegrees(Math.atan2(off.x, off.z)), Math.hypot(off.x, off.z), off.y, 0.0, ZFighterSpace.HOME_INDEX, round);
 		}
 
 		public Vec3 centre() {
 			double a = Math.toRadians(this.angle);
-			Vec3 at = new Vec3(Math.sin(a) * this.off, this.y, Math.cos(a) * this.off);
-			return this.over ? at.add(FarShore.SUN) : at;
+			return this.round.add(Math.sin(a) * this.off, this.y, Math.cos(a) * this.off);
 		}
 
 		/** Whether it's built of blocks, with somewhere to set down and air to walk about in ({@link SpaceStops}). */
@@ -75,7 +83,7 @@ public final class SpacePlaces {
 
 		/** How near its middle a ship on its way there stops (blocks). */
 		double stand() {
-			return this.kind == Kind.TEAR ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
+			return this.kind == Kind.TEAR || this.kind == Kind.HOLLOW ? 0.0 : this.kind == Kind.BELT ? 120.0 : this.r + (decked() ? 30.0 : 60.0);
 		}
 	}
 
@@ -92,10 +100,17 @@ public final class SpacePlaces {
 		new Place(Kind.DERELICT, "first_wayfarer", 345.0, 2160.0, 80.0, 28.0, ZFighterSpace.HOME_INDEX),
 		// (the tear's ends are where FarShore has them)
 		new Place(Kind.TEAR, "far_tear", 90.0, FarShore.NEAR.x, FarShore.NEAR.y, 0.0, ZFighterSpace.HOME_INDEX),
-		new Place(Kind.TEAR, "shore_tear", 270.0, FarShore.SUN.x - FarShore.FAR.x, FarShore.FAR.y, 0.0, ZFighterSpace.HOME_INDEX, true),
-		new Place(Kind.WATCH, "shore_watch", 262.0, 3180.0, 60.0, 28.0, ZFighterSpace.HOME_INDEX, true));
-	/** Which of them the tear's two ends are, and the post at the Far Shore. */
-	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11;
+		new Place(Kind.TEAR, "shore_tear", 270.0, FarShore.SUN.x - FarShore.FAR.x, FarShore.FAR.y, 0.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
+		new Place(Kind.WATCH, "shore_watch", 262.0, 3180.0, 60.0, 28.0, ZFighterSpace.HOME_INDEX, FarShore.SUN),
+		Place.at(Kind.HOLLOW, "hollow", Hollow.NEAR, Vec3.ZERO),
+		Place.at(Kind.HOLLOW, "hollow_home", Hollow.FAR, Hollow.REEF));
+	/** Which of them the tear's two ends are, the post at the Far Shore, and the Hollow's two ends. */
+	public static final int TEAR = 9, SHORE_TEAR = 10, SHORE_WATCH = 11, HOLLOW = 12, HOLLOW_HOME = 13;
+
+	/** Whichever of them {@code gate} is: an end of the tear or of the Hollow, as {@link FarShore#toward} has the way go. */
+	public static int gate(Vec3 gate) {
+		return gate == FarShore.NEAR ? TEAR : gate == FarShore.FAR ? SHORE_TEAR : gate == Hollow.NEAR ? HOLLOW : HOLLOW_HOME;
+	}
 
 	/** What has been taken from place {@code place}: which of its things, and since when (home's game time). */
 	record Spent(int place, List<Integer> slots, long since) {
@@ -237,7 +252,7 @@ public final class SpacePlaces {
 				hulk.maxHp = hulk.hp = 1.0;
 				hulk.done = gone.contains(0);
 			}
-			case TEAR, STOP, WATCH -> {
+			case TEAR, HOLLOW, STOP, WATCH -> {
 				// (nothing loose there: a stop is built of blocks, SpaceStops)
 			}
 			case HIDEOUT, DERELICT -> {

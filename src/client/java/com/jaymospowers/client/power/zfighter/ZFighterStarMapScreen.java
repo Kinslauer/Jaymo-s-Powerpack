@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterAtlas;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.fuel.PodFuel;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.PodClass;
@@ -54,23 +55,24 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final double FALLING_FROM = 34.0;
 	/** Each world's size on the map (pixels), by destination index (the Verdant World is the small moon round its giant). */
 	private static final float[] SIZES = {3, 6, 6, 5, 8, 4};
-	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 6.0F, SOLMERE_SIZE = 6.0F;
+	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 26.0F, SOLMERE_SIZE = 6.0F;
 	/**
 	 * The map is the solar system as {@link Solar#mapPlace} lays it out (deep space's way round, x east and z south), turned
-	 * this far (degrees) so every world and the Black Reef fit inside the square map. Only the picture turns: bearings from
+	 * this far (degrees) so every world and the Hollow fit inside the square map. Only the picture turns: bearings from
 	 * home stay true.
 	 */
 	private static final double MAP_TURN = -155.0;
 	/** The map's order of worlds: Home first, then the destinations (the future left off). */
 	private static final int[] BODIES = {ZFighterSpace.HOME_INDEX, ZFighterSpace.CINDER, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA,
-		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.REEF,
-		ZFighterSpace.SOLMERE};
+		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.SOLMERE};
 	/** The other map: the Far Shore's six, round the red sun. */
 	private static final int[] SHORE = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
+	/** And the last: what's through the Hollow, the Black Reef and nothing else. */
+	private static final int[] REEF = {ZFighterSpace.REEF};
 	private static final int SHORE_SUN = 0xFFDA4826, SHORE_ORBIT = 0x40FF8A5A;
 
-	/** Whether the map up is the Far Shore's (for whoever has been there: {@link #turnBox}). */
-	private boolean shore;
+	/** Whether the map up isn't our own sun's (for whoever has been, or may go, anywhere else: {@link #turnBox}): the Far Shore's, or if {@link #reef} the Black Reef's. */
+	private boolean shore, reef;
 
 	private final int fuel;
 	/** The tank's size, the return stages packed, the pod's class, the worlds with a remembered landing, and whether the next landing is to be somewhere new. */
@@ -114,7 +116,8 @@ public class ZFighterStarMapScreen extends Screen {
 		this.oy = Math.round((this.height - PANEL_H * this.scale) / 2.0F);
 		LocalPlayer player = this.minecraft.player;
 		ZFighterSpace.Dest here = player == null ? null : ZFighterSpace.here(player.level());
-		this.shore = player != null && ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) && com.jaymospowers.power.zfighter.farshore.FarShore.there(player);
+		this.reef = player != null && ZFighterSpace.charted(this.read, ZFighterSpace.REEF) && Hollow.there(player);
+		this.shore = this.reef || player != null && ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) && com.jaymospowers.power.zfighter.farshore.FarShore.there(player);
 		first();
 		if (here != null) {
 			for (int i = 0; i < ZFighterSpace.DESTS.length; i++) {
@@ -137,17 +140,25 @@ public class ZFighterStarMapScreen extends Screen {
 	}
 
 	private int[] bodies() {
-		return this.shore ? SHORE : BODIES;
+		return this.reef ? REEF : this.shore ? SHORE : BODIES;
 	}
 
-	/** The button that turns the map over to the other sun's, in its corner. */
+	/** The button that turns the map over to the next galaxy's, in its corner. */
 	private int[] turnBox() {
 		return new int[] {8, UiStyle.HEADER + 2, 92, 13};
 	}
 
 	private boolean turns() {
-		return ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY);
+		return ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY) || ZFighterSpace.charted(this.read, ZFighterSpace.REEF);
 	}
+
+	/** Which map is next: the Far Shore's after ours, the Reef's after that, then ours again; those not known passed over. */
+	private int next() {
+		boolean far = ZFighterSpace.charted(this.read, ZFighterSpace.HALFDAY), dark = ZFighterSpace.charted(this.read, ZFighterSpace.REEF);
+		return !this.shore ? far ? 1 : 2 : this.reef || !dark ? 0 : 2;
+	}
+
+	private static final String[] NEXT = {"our_sun", "far_shore", "reef_dark"};
 
 	@Override
 	public boolean isPauseScreen() {
@@ -182,6 +193,10 @@ public class ZFighterStarMapScreen extends Screen {
 		float size = index == ZFighterSpace.HOME_INDEX ? HOME_SIZE : index == ZFighterSpace.GIANT ? GIANT_SIZE : index == ZFighterSpace.REEF ? REEF_SIZE
 			: index == ZFighterSpace.SOLMERE ? SOLMERE_SIZE : index > ZFighterSpace.SOLMERE ? (float) (SpaceFlight.size(index) / 22.0)
 			: index == Solar.HOLLOW ? HOLLOW_SIZE : SIZES[index];
+		if (index == Solar.HOLLOW && this.reef) {
+			// (its other end)
+			p = new double[] {(Hollow.FAR.x - Hollow.REEF.x) / Solar.SCALE, (Hollow.FAR.z - Hollow.REEF.z) / Solar.SCALE};
+		}
 		return new float[] {cx + (float)(p[0] * c - p[1] * s), cy + (float)(p[0] * s + p[1] * c), size};
 	}
 
@@ -352,7 +367,10 @@ public class ZFighterStarMapScreen extends Screen {
 	private void map(GuiGraphicsExtractor graphics, LocalPlayer player, double mx, double my, boolean dark) {
 		int x0 = 6, y0 = UiStyle.HEADER;
 		graphics.fill(x0, y0, x0 + MAP, y0 + MAP, 0xFF05060E);
-		ZFighterSpaceArt.stars(graphics, x0, y0, MAP, MAP, 90, 4242);
+		if (this.reef && !dark) {
+			graphics.fill(x0, y0, x0 + MAP, y0 + MAP, 0xFF020204);
+		}
+		ZFighterSpaceArt.stars(graphics, x0, y0, MAP, MAP, this.reef && !dark ? 5 : 90, 4242);
 		float cx = x0 + MAP / 2.0F, cy = y0 + MAP / 2.0F;
 		if (dark) {
 			// a lifetime on: the sun gone cold, nothing on the orbits
@@ -360,7 +378,7 @@ public class ZFighterStarMapScreen extends Screen {
 			return;
 		}
 		graphics.enableScissor(x0, y0, x0 + MAP, y0 + MAP);
-		if (this.shore) {
+		if (this.shore && !this.reef) {
 			for (int index : SHORE) {
 				float[] p = at(index);
 				ZFighterSpaceArt.orbit(graphics, cx, cy, (float) Math.hypot(p[0] - cx, p[1] - cy), SHORE_ORBIT);
@@ -379,6 +397,8 @@ public class ZFighterStarMapScreen extends Screen {
 		float[] hollow = at(Solar.HOLLOW);
 		if (!this.shore) {
 			ZFighterSpaceArt.sun(graphics, cx, cy, 9);
+		}
+		if (!this.shore || this.reef) {
 			ZFighterSpaceArt.hollow(graphics, hollow[0], hollow[1], HOLLOW_SIZE, time() * 60.0F);
 		}
 		int hover = bodyAt(mx, my);
@@ -415,7 +435,7 @@ public class ZFighterStarMapScreen extends Screen {
 		graphics.disableScissor();
 		if (turns()) {
 			int[] box = turnBox();
-			button(graphics, box, Component.translatable(this.shore ? "screen.jaymospowers.zfighter_space.our_sun" : "screen.jaymospowers.zfighter_space.far_shore"), true,
+			button(graphics, box, Component.translatable("screen.jaymospowers.zfighter_space." + NEXT[next()]), true,
 				UiStyle.over((int) mx, (int) my, box[0], box[1], box[2], box[3]));
 		}
 		if (this.read == 0) {
@@ -424,7 +444,7 @@ public class ZFighterStarMapScreen extends Screen {
 				UiStyle.HINT);
 		}
 		double hdx = mx - hollow[0], hdy = my - hollow[1];
-		if (!this.shore && hover == Integer.MIN_VALUE && hdx * hdx + hdy * hdy < (HOLLOW_SIZE + 5.0F) * (HOLLOW_SIZE + 5.0F)) {
+		if ((!this.shore || this.reef) && hover == Integer.MIN_VALUE && hdx * hdx + hdy * hdy < (HOLLOW_SIZE + 5.0F) * (HOLLOW_SIZE + 5.0F)) {
 			UiStyle.lineCentred(graphics, this.font, Component.translatable("space.jaymospowers.hollow"), Math.round(hollow[0]),
 				Math.round(hollow[1] + HOLLOW_SIZE + 6.0F), 90, UiStyle.TEXT);
 		}
@@ -442,7 +462,7 @@ public class ZFighterStarMapScreen extends Screen {
 
 	private void falling(GuiGraphicsExtractor graphics, Incursion.State state) {
 		Vec3 from = Incursion.centre(state), to = state.on() ? SpaceFlight.centre(state.target()) : null;
-		if (from == null || to == null || !shown(state.target()) || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
+		if (from == null || to == null || !shown(state.target()) || this.reef || com.jaymospowers.power.zfighter.farshore.ShoreWorld.is(state.target()) != this.shore) {
 			return;
 		}
 		float[] p = at(state.target());
@@ -575,7 +595,9 @@ public class ZFighterStarMapScreen extends Screen {
 		double mx = (event.x() - this.ox) / this.scale, my = (event.y() - this.oy) / this.scale;
 		int[] turn = turnBox();
 		if (turns() && !inFuture(player) && UiStyle.over((int) mx, (int) my, turn[0], turn[1], turn[2], turn[3])) {
-			this.shore = !this.shore;
+			int next = next();
+			this.shore = next != 0;
+			this.reef = next == 2;
 			first();
 			click(1.2F);
 			return true;

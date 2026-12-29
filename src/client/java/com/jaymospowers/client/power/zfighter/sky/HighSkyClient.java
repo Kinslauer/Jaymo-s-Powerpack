@@ -8,6 +8,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -104,9 +105,9 @@ public final class HighSkyClient {
 	 */
 	static final int[][] FAR_CELLS = {{2, 0}, {3, 0}, {2, 1}, {2, 2}, {3, 2}, {2, 3}};
 	static final int[] HOME_CELL = {3, 3};
-	/** The worlds beside the six (the Blue Giant, the Black Reef, Solmere), by destination index, and each one's atlas cell. */
-	static final int[] POD_WORLDS = {ZFighterSpace.GIANT, ZFighterSpace.REEF, ZFighterSpace.SOLMERE};
-	static final int[][] POD_CELLS = {{1, 2}, {0, 3}, {1, 3}};
+	/** The worlds beside the six (the Blue Giant, Solmere), by destination index, and each one's atlas cell. */
+	static final int[] POD_WORLDS = {ZFighterSpace.GIANT, ZFighterSpace.SOLMERE};
+	static final int[][] POD_CELLS = {{1, 2}, {1, 3}};
 	/**
 	 * In deep space the sky is spread out to this share of the render distance (but never nearer than {@link #DOME}), so the rocks,
 	 * wrecks and raiders a pod flies past are drawn in front of it however far off they are, and the fog never reaches it.
@@ -184,7 +185,7 @@ public final class HighSkyClient {
 			int[] cells = new int[PICTURE * PICTURE];
 			try (InputStream in = Minecraft.getInstance().getResourceManager().open(ATLAS); NativeImage image = NativeImage.read(in)) {
 				for (int i = 0; i < cells.length; i++) {
-					cells[i] = image.getPixel(POD_CELLS[2][0] * PICTURE + i % PICTURE, POD_CELLS[2][1] * PICTURE + i / PICTURE);
+					cells[i] = image.getPixel(POD_CELLS[1][0] * PICTURE + i % PICTURE, POD_CELLS[1][1] * PICTURE + i / PICTURE);
 				}
 			} catch (IOException | RuntimeException e) {
 				JaymosPowers.LOGGER.warn("Solmere's picture couldn't be read", e);
@@ -273,8 +274,8 @@ public final class HighSkyClient {
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		boolean deep = level.dimension() == SpaceFlight.DEEP_SPACE;
-		// (out by the Far Shore: another sky, another sun, and none of our worlds in it)
-		boolean over = deep && FarShore.over(camera);
+		// (out by the Far Shore, another sky, another sun, and none of our worlds in it; through the Hollow, no sun at all)
+		boolean dark = deep && Hollow.over(camera), over = dark || deep && FarShore.over(camera);
 		// how far up the high sky: how dark overhead (air), and how much of the planet below (fade)
 		float up = deep ? BAND : above(level, camera.y, BAND);
 		float air = deep ? 1.0F : ease(up / AIR_SPAN), fade = deep ? 1.0F : ease((up - FADE_FROM) / FADE_OVER);
@@ -329,6 +330,10 @@ public final class HighSkyClient {
 		}
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, sky, alpha, deep);
+			if (dark) {
+				HollowSky.galaxies(buffer, pose);
+				return;
+			}
 			if (over) {
 				stars(buffer, pose, FarShoreSky.TURN_C, FarShoreSky.TURN_S, 1.0F, 1.0F);
 				FarShoreSky.sky(buffer, pose, camera, level.getGameTime() + partial);
@@ -378,7 +383,9 @@ public final class HighSkyClient {
 		if (!deep && alpha >= 255) {
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> planet(buffer, pose, slideX, slideZ, sunY, alpha));
 		}
-		if (over) {
+		if (dark) {
+			HollowSky.reef(context, poseStack, camera, level.getGameTime() + partial);
+		} else if (over) {
 			// (theirs, and one falling on one of them)
 			float[] laid = FarShoreSky.shells(camera);
 			context.submitNodeCollector().submitCustomGeometry(poseStack, solid, (pose, buffer) -> FarShoreSky.worlds(buffer, pose, camera, laid, level.getGameTime() + partial));
@@ -626,8 +633,8 @@ public final class HighSkyClient {
 	static final float BALL_RIM = 0.8F;
 
 	/**
-	 * A world in deep space that has only its painted picture (one of the six before its real land comes, the Blue Giant, the
-	 * Black Reef, Solmere), drawn as a whole ball as big as it looks from {@code camera} ({@link #seenTo}). The round picture is
+	 * A world in deep space that has only its painted picture (one of the six before its real land comes, the Blue Giant,
+	 * Solmere), drawn as a whole ball as big as it looks from {@code camera} ({@link #seenTo}). The round picture is
 	 * its face, laid straight on the half of the ball that faces out along its turn ({@code turn}, radians, {@link Solar#spin}: the
 	 * Pale Moon's face toward home), and the other half is the same picture mirrored, so the two meet along the picture's rim
 	 * with no seam, and as the ball turns with its day the picture goes round with it. (The picture used to be slid across a flat

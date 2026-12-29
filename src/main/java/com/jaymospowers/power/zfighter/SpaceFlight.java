@@ -4,10 +4,12 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Solar;
+import com.jaymospowers.power.web.ReefWorld;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.breath.Breath;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -80,7 +82,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Heat and cold.</b> Neither the sun's heat nor the cold of space touches the Solmeri or the ki attuned ({@link #hardy},
  * {@link #temperate}). The sun's light still throws them back.</li>
  * <li><b>No end to it.</b> Deep space goes on up, down and every other way: nothing turns a body back or hurts it for being far out
- * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}).</li>
+ * ({@code DeepSpaceNoFloorMixin}). Far enough out, by a tear in the dark, is another galaxy ({@link FarShore}), and through the
+ * black hole past the last of our orbits a third, with no star in it, where the Black Reef is ({@link Hollow}).</li>
  * </ul>
  * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
  * With no high sky (a world that isn't stacked), the way up is {@link #OPEN_SKY_ABOVE} over the Overworld's build height.
@@ -118,25 +121,26 @@ public final class SpaceFlight {
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
 	/**
 	 * How high each far world hangs (blocks, by destination index; the Pale Moon over home, the Verdant World {@link #GIANT_RISE}
-	 * under its giant), and the blue giant, the Black Reef and Solmere. Their ways round the sun cross, so they are kept apart by
+	 * under its giant), and the blue giant and Solmere. Their ways round the sun cross, so they are kept apart by
 	 * height: whatever the day, no two worlds ever touch ({@code SpaceRoomTests} runs the clock on to see).
 	 */
 	static final double[] HEIGHT = {230.0, 490.0, 258.0, 490.0, 340.0, 620.0};
-	static final double GIANT_HEIGHT = 680.0, REEF_HEIGHT = 90.0;
+	static final double GIANT_HEIGHT = 680.0;
 	public static final double SOLMERE_HEIGHT = 210.0;
 	/**
-	 * The two places only a pod goes: the blue giant, with the Verdant World going round it (this far out from it, the giant this
-	 * much higher, this big), and the Black Reef, alone out past the Hollow (how big).
+	 * The one place only a pod goes: the blue giant, with the Verdant World going round it (this far out from it, the giant this
+	 * much higher, this big).
 	 */
 	static final double GIANT_BEYOND = 420.0, GIANT_RISE = GIANT_HEIGHT - HEIGHT[ZFighterSpace.VERDANT], GIANT_RADIUS = 170.0;
-	static final double REEF_RADIUS = 60.0;
 	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
-	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
+	static final int[] POD_ONLY = {ZFighterSpace.GIANT};
 	/** Every world a flyer can come down on: the six far worlds, and Solmere. */
 	private static final int[] OPEN_WORLDS = {ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.CINDER, ZFighterSpace.MAW,
 		ZFighterSpace.VERDANT, ZFighterSpace.SOLMERE};
 	/** The same by the other sun. */
 	private static final int[] SHORE_WORLDS = {ZFighterSpace.HALFDAY, ZFighterSpace.FATHOM, ZFighterSpace.TWAIN, ZFighterSpace.CULLET, ZFighterSpace.LONGBONE, ZFighterSpace.WORKS};
+	/** And through the Hollow. */
+	private static final int[] HOLLOW_WORLDS = {ZFighterSpace.REEF};
 	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
 	static final float KI_AIR = 1.0F, VACUUM_DAMAGE = 2.0F;
 	/** Reentry: how long it burns (ticks), the burn a second, how long the flames hang on (ticks), and the ki a second that shells you from it. */
@@ -339,7 +343,7 @@ public final class SpaceFlight {
 			return onMap(ZFighterSpace.GIANT, time, GIANT_HEIGHT);
 		}
 		if (index == ZFighterSpace.REEF) {
-			return onMap(ZFighterSpace.REEF, time, REEF_HEIGHT);
+			return Hollow.REEF;
 		}
 		if (index == ZFighterSpace.SOLMERE) {
 			return Solmere.centre();
@@ -357,7 +361,7 @@ public final class SpaceFlight {
 			return RADIUS[index];
 		}
 		ShoreWorld shore = ShoreWorld.of(index);
-		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
+		return shore != null ? shore.radius() : index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? Hollow.REEF_RADIUS : index == ZFighterSpace.SOLMERE ? Solmere.RADIUS : 0.0;
 	}
 
 	/**
@@ -370,7 +374,7 @@ public final class SpaceFlight {
 		if (from == HOME || centre == null) {
 			return homeExit(x, z);
 		}
-		Vec3 out = toward.subtract(centre);
+		Vec3 out = FarShore.toward(centre, toward).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
 		return centre.add(out.scale(size(from) + EXIT_OFF));
 	}
@@ -498,7 +502,7 @@ public final class SpaceFlight {
 				continue;
 			}
 			FarWorld here = FarWorld.of(level);
-			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : NONE;
+			int world = here != null ? here.dest : level.dimension() == Solmere.LEVEL ? ZFighterSpace.SOLMERE : ReefWorld.is(level) ? ZFighterSpace.REEF : NONE;
 			if (world != NONE && player.getY() >= exitY(level) && airborne(player)) {
 				fromFarWorld(player, world, now);
 			}
@@ -543,8 +547,8 @@ public final class SpaceFlight {
 			return;
 		}
 		Vec3 centre = centre(world);
-		// (off one of the Far Shore's, toward the tear)
-		Vec3 out = (ShoreWorld.is(world) ? FarShore.FAR : homeCentre()).subtract(centre);
+		// (off one of the Far Shore's, toward the tear; off the Reef, toward the Hollow)
+		Vec3 out = FarShore.toward(centre, homeCentre()).subtract(centre);
 		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
 		Vec3 at = centre.add(out.scale(size(world) + EXIT_OFF));
 		keep(space, at);
@@ -586,6 +590,13 @@ public final class SpaceFlight {
 			intoWorlds(player, space, at, now, SHORE_WORLDS);
 			return;
 		}
+		if (hollow(player, space, at, going, now)) {
+			return;
+		}
+		if (Hollow.over(at)) {
+			intoWorlds(player, space, at, now, HOLLOW_WORLDS);
+			return;
+		}
 		double home = at.distanceTo(homeCentre());
 		if (home < HOME_RADIUS + READY_OFF) {
 			Vec3 below = homeArrival(server, at);
@@ -625,6 +636,36 @@ public final class SpaceFlight {
 			}
 		}
 		intoWorlds(player, space, at, now, OPEN_WORLDS);
+	}
+
+	/** Near the Hollow it draws them in; in it, they come out of its other end, or it throws them back. True when either has happened. */
+	private static boolean hollow(ServerPlayer player, ServerLevel space, Vec3 at, Vec3 going, int now) {
+		Hollow.ready(space, at, now);
+		Vec3 out = Hollow.through(at, going);
+		if (out == null) {
+			Vec3 pull = Hollow.pull(at);
+			if (pull != Vec3.ZERO && !player.getAbilities().flying) {
+				Entity body = player.getRootVehicle();
+				body.setDeltaMovement(body.getDeltaMovement().add(pull));
+				body.syncVelocity = true;
+				player.syncVelocity = true;
+			}
+			return false;
+		}
+		if (!Hollow.lets(player, at)) {
+			throwBack(player, Hollow.end(at), Hollow.refused(), now);
+			return true;
+		}
+		Vec3 on = Hollow.onward(at, going);
+		Entity body = player.getRootVehicle();
+		if (body == player) {
+			// (facing it, whatever way they fell in)
+			player.setYRot((float) Math.toDegrees(Math.atan2(-on.x, on.z)));
+			player.setXRot(0.0F);
+		}
+		cross(player, space, out, on, now);
+		Hollow.came(player, out);
+		return true;
 	}
 
 	/** Into the air of whichever of {@code worlds} they've come to, its landing made ready as they near it. */

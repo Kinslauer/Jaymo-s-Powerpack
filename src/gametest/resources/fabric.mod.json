@@ -107,6 +107,7 @@
 			"com.jaymospowers.wreaths.WreathBlocksTests",
 			"com.jaymospowers.wreaths.WreathFlightTests",
 			"com.jaymospowers.power.zfighter.farshore.FarShoreTests",
+			"com.jaymospowers.power.zfighter.hollow.HollowTests",
 			"com.jaymospowers.power.zfighter.farshore.ShoreWorldTests",
 			"com.jaymospowers.power.zfighter.farshore.town.ShoreTongueTests",
 "com.jaymospowers.power.zfighter.farshore.ShoreTownTests",
