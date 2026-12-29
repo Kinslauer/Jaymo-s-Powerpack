@@ -1,7 +1,7 @@
 ---
 branch: claude/incursion-trail
 pr: 4391
-status: open
+status: done
 updated: 2026-12-29
 ---
 
@@ -16,3 +16,6 @@ Step 7b (the women in black / order serving his other name) is held back for And
 ## Files touched
 - Powers: `HeartShard.java`, `Incursion.java`, `Endings.java`, `incursion.json`, `heart_shard.png`, `items/heart_shard.json`, `models/item/heart_shard.json`, `IncursionTests.java`, `changes/powers/incursion-trail.md`, `docs/Incursions-Plan.md`, `tools/check_lang_keys.py`
 - Kingdoms: `GatekeeperGate.java`, `portal_ruins.json`, `GatekeeperScreen.java`, `gatekeeper-patrons.json`, `PlayerStoryTests.java`, `changes/kingdoms/incursion-trail.md`
+
+## Notes
+- 2026-12-29 12:02 PR #4391 is merged into master; moved to Agents/Done.
