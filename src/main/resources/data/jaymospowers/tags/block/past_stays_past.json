@@ -1,0 +1,11 @@
+{
+  "values": [
+    { "id": "#c:storage_blocks", "required": false },
+    "minecraft:beacon",
+    "minecraft:conduit",
+    "minecraft:dragon_egg",
+    "minecraft:enchanting_table",
+    "minecraft:lodestone",
+    "minecraft:heavy_core"
+  ]
+}

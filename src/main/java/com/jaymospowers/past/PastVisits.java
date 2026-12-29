@@ -61,6 +61,7 @@ import org.jspecify.annotations.Nullable;
  * for as long as the day does.</li>
  * <li>Land nobody had found by then isn't there: there's only the dark past its edge. Fall into it, or die, and you wake where you
  * left from, with what you had.</li>
+ * <li>What they did there reaches the days after it once everybody is out ({@link PastChanges}).</li>
  * <li>Once nobody is left in it the day is put away, and the next visit starts it afresh in folders of its own on the disk
  * ({@link PangaeaDisk}); the old ones are cleared as the server starts.</li>
  * </ul>
@@ -90,6 +91,8 @@ public final class PastVisits {
 		volatile int visit;
 		int alone;
 		boolean closing;
+		/** Somebody is, or has been, in it. */
+		boolean used;
 		final List<ArsenalStanding.End> doors = new ArrayList<>();
 	}
 
@@ -109,6 +112,14 @@ public final class PastVisits {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			for (int i = 0; i < SLOTS.length; i++) {
+				if (SLOTS[i].used) {
+					SLOTS[i].used = false;
+					left(i, server, true);
+				}
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			home = null;
 			GOING.clear();
@@ -320,6 +331,11 @@ public final class PastVisits {
 			int number = i;
 			boolean empty = level == null || level.players().isEmpty() && GOING.values().stream().noneMatch(going -> going.slot == number);
 			slot.alone = empty ? slot.alone + 1 : 0;
+			slot.used |= level != null && !level.players().isEmpty();
+			if (slot.alone == 1 && slot.used) {
+				slot.used = false;
+				left(i, server, false);
+			}
 			if (slot.alone > STAYS) {
 				slot.closing = true;
 			}
@@ -328,7 +344,16 @@ public final class PastVisits {
 				slot.closing = false;
 				slot.doors.clear();
 				PastLand.forget(i);
+				PastChanges.forget(i);
 			}
+		}
+	}
+
+	/** The last visitor to world {@code slot} is out of it. */
+	private static void left(int slot, MinecraftServer server, boolean stopping) {
+		ServerLevel level = server.getLevel(LEVELS.get(slot));
+		if (level != null) {
+			PastChanges.end(slot, SLOTS[slot].day, level, server.overworld(), stopping);
 		}
 	}
 

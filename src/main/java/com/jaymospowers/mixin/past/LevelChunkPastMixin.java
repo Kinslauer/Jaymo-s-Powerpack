@@ -1,5 +1,6 @@
 package com.jaymospowers.mixin.past;
 
+import com.jaymospowers.past.PastChanges;
 import com.jaymospowers.past.PastDays;
 import com.jaymospowers.past.PastMark;
 import java.util.Arrays;
@@ -47,5 +48,6 @@ abstract class LevelChunkPastMixin implements PastMark {
 	@Inject(method = "setBlockState", at = @At("HEAD"))
 	private void jaymospowers$keepPast(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> cir) {
 		PastDays.changing((LevelChunk) (Object) this, pos, state);
+		PastChanges.changing((LevelChunk) (Object) this, pos, state);
 	}
 }

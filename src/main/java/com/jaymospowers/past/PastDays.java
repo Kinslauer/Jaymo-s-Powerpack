@@ -88,6 +88,7 @@ public final class PastDays {
 
 	public static void init() {
 		PastVisits.init();
+		PastChanges.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(PastDays::open);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> shut());
 		ServerTickEvents.END_SERVER_TICK.register(PastDays::tick);
@@ -149,6 +150,7 @@ public final class PastDays {
 			}
 			found = Long2IntMaps.synchronize(opened.found());
 			store = opened;
+			PastChanges.open();
 			note(looked);
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.error("Past days can't be kept: {} can't be read or written", folder, e);
@@ -170,6 +172,7 @@ public final class PastDays {
 
 	private static void shut() {
 		if (store != null) {
+			PastChanges.shut();
 			flush();
 			store.close();
 			store = null;
@@ -212,6 +215,7 @@ public final class PastDays {
 		if (store == null) {
 			return;
 		}
+		PastChanges.tick(server);
 		int now = server.getTickCount();
 		if (now % STEP_EVERY == 0) {
 			server.getPlayerList().getPlayers().forEach(PastDays::step);
@@ -319,6 +323,23 @@ public final class PastDays {
 		if (!weather(chunk.getBlockState(pos), to)) {
 			copy(level, chunk, index);
 		}
+	}
+
+	/** The section round height {@code y} of the Overworld's {@code chunk} gets its copy now, if it's still to have one today. */
+	static void keep(ServerLevel level, LevelChunk chunk, int y) {
+		int index = chunk.getSectionIndex(y);
+		if (store != null && !kept(chunk, index)) {
+			copy(level, chunk, index);
+		}
+	}
+
+	/** {@link PastStore#change}, up to yesterday. */
+	static CompletableFuture<List<PastStore.Change>> change(long chunk, int section, int day, List<PastStore.Change> changes) {
+		return store == null ? CompletableFuture.completedFuture(List.of()) : store.change(chunk, section, day, today - 1, changes);
+	}
+
+	static Path folder() {
+		return folder;
 	}
 
 	/** What {@code holder} holds is about to change, or may be. */
