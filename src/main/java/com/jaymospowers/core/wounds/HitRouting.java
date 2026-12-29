@@ -1,12 +1,16 @@
 package com.jaymospowers.core.wounds;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BlastGore;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.LimbBoxes;
 import com.jaymospowers.core.LockOnRegions;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,6 +42,8 @@ final class HitRouting {
 	static final double FRONT_SHARE = 0.2;
 	/** Anything small or spiderlike: below this share of the height is its legs, above {@link #SMALL_HEAD_FROM} its head. */
 	static final double LEGS_BELOW = 0.35, SMALL_HEAD_FROM = 0.7;
+	/** Harm from somebody that still lands on the whole of a body and no one part ({@code data/jaymospowers/tags/damage_type/spreads.json}). */
+	static final TagKey<DamageType> SPREADS = TagKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("spreads"));
 	/** How far a mob's blow wanders up and down the body, as a share of the height either way. */
 	static final double MOB_AIM_SPREAD = 0.25;
 	/** (Survival picks, lso-headshot) A shot to the head with no helmet (or a Ranger's arrow through one) does this many times the damage. */
@@ -67,7 +73,7 @@ final class HitRouting {
 			}
 		} else if (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypes.IN_WALL)
 			|| source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)
-			|| source.is(DamageTypes.LIGHTNING_BOLT)) {
+			|| source.is(DamageTypes.LIGHTNING_BOLT) || source.is(SPREADS)) {
 			spread(victim, plan, points, loss, source.is(DamageTypeTags.IS_EXPLOSION) ? BlastGore.exposure(victim, source) : -1);
 		} else if (source.getDirectEntity() != null || source.getEntity() != null) {
 			// a player locked onto it lands where the lock aims (LockOnRegions), else where the blow came
