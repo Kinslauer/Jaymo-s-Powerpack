@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 00:59). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-28 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4365 Ashen Eclipse is the Gatekeeper's (Powers, Kingdoms, 2026-12-29)
+- [ ] #4360 Boxing and bare-hand stances relax two seconds after a fight's last action (Powers, Kingdoms, 2026-12-29)
 - [ ] #4357 Sigil wreaths can be drained (Powers, Kingdoms, 2026-12-29)
 - [ ] #4359 the sigil wreaths' suits are real armour (Powers, Kingdoms, 2026-12-28)
 - [ ] #4355 The false Gatekeepers: in earnest, it wasn't him (Kingdoms, 2026-12-28)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4280 trees' leaves know how far their trunk is from the start (Kingdoms, 2026-12-27)
 - [ ] #4279 flying over saved land no longer freezes the server on a structure (Powers, 2026-12-27)
 - [ ] #4278 snow, stray cats and patrols no longer make the server wait for new land (Kitchen, 2026-12-27)
-- [ ] #4277 fast flight into new land no longer stops the server (Powers, 2026-12-27)
-- [ ] #4276 New towns no longer hold the server up while they look for a site (Kingdoms, 2026-12-27)
-- …and 1583 older ones.
+- …and 1621 older ones.
 
 ## Health
 
