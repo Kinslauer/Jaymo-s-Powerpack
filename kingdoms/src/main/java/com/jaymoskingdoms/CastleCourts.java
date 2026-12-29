@@ -393,6 +393,9 @@ final class CastleCourts {
 				}
 			}
 		}
+		if (c.castle().equals(HAUNTED)) {
+			CourtWitch.tend(level, f);
+		}
 		long day = Production.day(level.getServer());
 		if (night && c.castle().equals(HAUNTED) && day - c.gift() >= GIFT_DAYS && give(level, f, now)) {
 			put(level.getServer(), f.id(), x -> x.withGift(day));
@@ -655,7 +658,7 @@ final class CastleCourts {
 			if (now != null && now.leader().map(mob.getUUID()::equals).orElse(false)) {
 				Factions.update(server, f.id(), x -> x.withLeader(Optional.empty()).withSuccessionAt(level.getGameTime() + KingdomEvents.SUCCESSION_TICKS));
 			} else {
-				if (mob instanceof Worker w && w.role() >= 0) {
+				if (mob instanceof Worker w && w.role() >= 0 && !CourtWitch.is(mob)) {
 					KingdomEvents.departed(server, f, w.role());
 				}
 			}

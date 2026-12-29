@@ -646,7 +646,7 @@ public final class KingdomEvents {
 			WarParties.soldierDied(w);
 			// (0.7.439) a border clash's man was never on a roster either; and cutting one down takes a side
 			boolean clash = BorderClashes.died(level, w, killer);
-			lostHand(server, faction, w.role(), killer, !Caravans.isCaravanFolk(w) && !clash);
+			lostHand(server, faction, w.role(), killer, !Caravans.isCaravanFolk(w) && !clash && !CourtWitch.is(w.mob()));
 		}
 	}
 

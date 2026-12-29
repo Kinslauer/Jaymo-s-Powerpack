@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AM",
+    " BA",
+    "I  "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "M": "jaymospowers:meteoric_iron",
+    "B": "minecraft:breeze_rod",
+    "I": "jaymospowers:star_metal_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:wayfarer_staff",
+    "count": 1
+  }
+}

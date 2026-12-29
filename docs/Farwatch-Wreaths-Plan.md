@@ -126,14 +126,35 @@ Each step is a PR of its own. "Check" is what proves it.
    - They hand it on after four meetings, to somebody who has helped to stop a world as one of the Farwatch or has the wreath's own deeds in them.
      Never to one who carries a wreath, nor to the Solmeri's blood.
    - They wear the wreath and its suit, and fight with Ground Slam and Mend.
-   - **Still to come: the four villains**, then their deeds, Eclipse's call from the deep dark and `sys-hardcore`.
+   **Built: the villains** (`WreathKeepers`, `VillainWreaths`). As built:
+   - Wrath: the tyrant who leads a raid on a kingdom, whichever he is, but never Hask. Dread: the ruler of the Wroth's most grown hold (`WrothLord`), while
+     they rule. Avarice: one blood witch at a haunted castle's court (Kingdoms' `CourtWitch`). The hill palace hasn't one: a wreath over somebody's chest
+     would give away a court that hides. Eclipse was the Gatekeeper's already.
+   - Only a player's win lets one out into the world. Killed by anybody else, whoever comes after has it. One a player has, or has had, never goes back.
+   - Two powers each, one close and one far, as strong as a player's and seen coming for about a second.
+   **Built: the villains' calls** (`WreathDeeds`, `WreathCalls`). As built:
+   - All nine call now, each only while nobody has it. The four's deeds are fire, lightning, blood and death, and are never told.
+   - Eclipse calls only those who died in the deep dark or were left for dead there.
+   - `sys-hardcore`: in a hardcore world, the death that would be the last is a coin toss (`WreathCalls.raises`). It is asked where a heart crystal would be,
+     after one, so an execution, lava, the void or a beheading is still the end.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
+   **Built** (`WreathFlight`, `WreathFlightClient`). As built:
+   - Double-tap Jump in mid-air to hover (gear 0); Sprint to cruise (gear 1); Sprint + scroll to shift gears (1-3 in air, 4-5 only in `DEEP_SPACE`).
+   - Breaks the sound barrier on gear 3 in atmosphere with Wind's sonic boom and `Shakes.heavy` (silent in deep space's vacuum).
+   - Hard landings throw nearby foes back (sparing friends and bosses); full-speed crashes dig a crater via `GravityMeteorCrater` (leaving towns and claimed land alone).
+   - A charged wreath also keeps its wearer breathing in deep space, and `TerrainAhead` skips its 20-tick render-section throttle in deep space so top gears can open up.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).
+   **Built** (`WreathBeam`, `move_wreath_beam`): the harness/suit was already done in section 0; the Shoulder Beam toggles from the skill bar, reaches 48 blocks in the wreath's own `MagicFx.beam` colour for ~25 seconds from full charge, joins `BeamClash`, and merges either solo (sneaking with the wreath suit up) or with an allied wreath bearer firing nearby along the same aim.
 7. **The Gatekeeper's ring.** He wears one when he fights in earnest, his Power Absorber drains yours, his false Gatekeepers go for ring
    bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
    He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.
 8. **Beacons, the Citadel Core, the staff and the gilding**, each with a way to get it.
+   **Built** (`WreathBlocks`, `WreathBeaconBlock`, `CitadelCoreBlock`, `WayfarerStaffItem`, `tools/gen_wreath_blocks.py`). As built:
+   - Nine knee-high star-iron brazier beacons crafted from star metal, amethyst and an elemental focus; refill matching wreaths within 8 blocks in ~5 s (Indigo Mercy at any beacon).
+   - Star-Iron Citadel Core crafted from meteoric iron, star metal and a nether star, and placed at the centre of the Farwatch Station's round table; refills every wreath within 16 blocks and empowers nearby beacons.
+   - Wayfarer's Conduit Staff crafted from star metal, meteoric iron, a breeze rod and amethyst; casts Blink, Solace (Sneak + use) and Exchange (use on a creature), refilling at any beacon or drawing at half cost from Indigo Mercy.
+   - Solmeri Gilding crafted from gold ingots and star metal (8 per craft), in 16px Reason-style art.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
 
 ## 5. Every row picked

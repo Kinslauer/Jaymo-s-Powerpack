@@ -105,6 +105,25 @@ public final class WrothTests {
 		helper.succeed();
 	}
 
+	/** (The wreaths' own tests: {@code wreaths.VillainWreathsTests}.) */
+	@GameTest
+	public void theStrongestLordHasTheWreath(final GameTestHelper helper) {
+		final RandomSource random = RandomSource.create(3L);
+		final java.util.List<WrothHolds.Hold> holds = new java.util.ArrayList<>();
+		check(helper, WrothLord.strongest(holds) == null, "with no holds there's no lord");
+		for (int i = 0; i < 3; i++) {
+			holds.add(WrothHolds.Hold.founded(new BlockPos(i * 200, 64, 0), random, 0L, WrothSides.Side.HUMAN, false, 40));
+		}
+		final WrothHolds.Hold middle = holds.get(1);
+		final WrothHolds.Life life = middle.life();
+		holds.set(1, middle.living(life.day(life.step() + 2, life.drink(), life.food(), life.herd())));
+		check(helper, middle.ruler().id().equals(WrothLord.strongest(holds)), "the hold that's grown the furthest has the strongest lord");
+		holds.set(1, holds.get(1).with(java.util.List.of(new WrothHolds.Member(UUID.randomUUID().toString(), "somebody", false, new net.minecraft.nbt.CompoundTag(), true, ""))));
+		holds.set(2, holds.get(2).living(holds.get(2).life().more(5)));
+		check(helper, holds.get(2).ruler().id().equals(WrothLord.strongest(holds)), "a player's hold is never it, and then it's the one with the most in it");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void everythingTheyPutUpIsThere(final GameTestHelper helper) {
 		for (final boolean human : new boolean[] {true, false}) {

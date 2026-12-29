@@ -136,6 +136,15 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      champions, put a great blast into it, or ask for a fight. One deal goes for all three: push together, or a day for their people to leave,
      after which they stand aside. They have the names and faces of townsfolk your players have been near while it was on its way, those they
      know first, and the one at home can be told. Without Kingdoms and MCA they're the old fighters, who hold off but can't be talked round.
+   - Built: the rulers (`SkyCouncil`, `ForgottenAdviser`, `Council`; Powers `Endings#rulerBreaks`, `Blows#rulerHelp`, `Aftermath#acted`). When a world
+     falls on the Overworld, the rulers meet out of turn at the island cathedral without touching the 30-day sitting and vote to push or break it; you
+     can speak and lose, and the vote only decides what their people help with. If a living world gets within 10 minutes with no player having acted, a
+     hard NPC ruler warns everyone (3 minutes) before shattering it; stopping them by acting, confronting them, or downing them cancels it, otherwise
+     our world is saved with zero karma on any player and other realms turn on the culprit. After a vote, an adviser in an attending court who argued
+     the other way forgets the sitting; a short court quest lets you find out who did it and give the memory back (townsfolk only).
+   - Invented along the way, for Andy to change: 10 minutes left before a hard ruler warns, 3 minutes warning countdown (with a 1-minute follow-up),
+     realms' help capped at 85% cracking on a living world so none breaks silently, +50 tension and rival status from other realms, 20 days before an
+     untouched adviser quest fades, and a Soul Lantern (Lantern Echoes) as a backup way to restore the memory alongside the caster's counter-word.
    - Built: what they do back. `Charge`: on the last day one of a living world's champions comes down and sets a charge by the star gun; stopped by killing,
      beating or talking, or else the gun and the time it bought are gone for that fall. `Survivor`: break a living world and one champion may get out,
      and come for whoever broke it weeks later.
@@ -145,3 +154,12 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      play, and it still comes nearer meanwhile; the soldiers hold off as long as the champions do; the six lives they may have led.
    - Invented along the way, for Andy to change: a tenth of the stars for each world, a mended world has its stars back, and the
      constellations' own stars never go; twelve strokes at first, one fewer every two hours; what people say of his death.
+   - Built: the trail to him (`HeartShard`; Kingdoms `GatekeeperGate#nearest`, `GatekeeperScreen` / `gatekeeper-patrons.json`). Breaking a
+     falling world while the Gatekeeper still lives gives each breaker who doesn't already carry one a Heart Shard (`jaymospowers:heart_shard`).
+     Used on the Overworld, it hums, streams motes, and pulls toward his gate on the joined land or the nearest of his five ruined portals
+     (via `Scout` over `jaymoskingdoms:portal_ruins`, with zero chunk generation); once he's dead it goes cold and quiet. When faced with the
+     incursions, he can now be asked why he broke worlds and claims he did it to stop something worse, with a follow-up asking if he's lying
+     that leaves the answer open.
+   - Invented along the way, for Andy to change: 16 structure-spacing rings of reach on the Overworld (cached per 8×8-chunk cell), a 2-second
+     use cooldown, "right here" within 48 blocks and "close now" within 250 blocks.
+   - Built: big power footprints (`Footprint`, wired from `Future#go`, `FutureWindUp#leap`, `ChronoWormhole#cross`, `WorldPower#use`, reset in `Comings`, explained in `FarwatchTalk`). Each future/Wroth wormhole leap, World Breaking, or World Making use trims half a day off the wait until the next incursion, capped at 5 days per wait and never trimming below a 1-day floor; short same-world wormhole hops don't count. A Farwatch member warns you once unprompted after you leave a footprint and can be asked about it.

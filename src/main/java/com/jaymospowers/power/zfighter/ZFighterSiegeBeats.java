@@ -647,6 +647,7 @@ public final class ZFighterSiegeBeats {
 			hold.putString("tyrant", tyrant.getUUID().toString());
 			level.setAttached(HOLD, hold);
 			level.addFreshEntity(tyrant);
+			ZFighterRaids.wreathed(tyrant);
 		} else {
 			invaders.remove(tyrant.getUUID());
 			tyrant.removeTag(ZFighterInvasions.TAG);

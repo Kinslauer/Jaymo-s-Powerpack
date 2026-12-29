@@ -125,7 +125,7 @@ public final class RigFlightFeel {
 		for (int i = 0; i < STREAKS; i++) {
 			Vec3 at = eye.add(along.scale(STREAK_AHEAD)).add((player.getRandom().nextDouble() - 0.5) * 2.0 * STREAK_SPREAD,
 				(player.getRandom().nextDouble() - 0.5) * 2.0 * STREAK_SPREAD, (player.getRandom().nextDouble() - 0.5) * 2.0 * STREAK_SPREAD);
-			player.level().addParticle(MagicFx.spark(RigForgeBlock.FX_COLOR, 0.5F), at.x, at.y, at.z, -motion.x, -motion.y, -motion.z);
+			player.level().addParticle(MagicFx.spark(com.jaymospowers.rig.RigFinish.fx(player, RigForgeBlock.FX_COLOR), 0.5F), at.x, at.y, at.z, -motion.x, -motion.y, -motion.z);
 		}
 	}
 

@@ -92,7 +92,7 @@ public final class RigWoven {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && entity != player
 				&& RigCloak.ambushReady(player) && RigCloak.tryAmbush(player, entity, source, amount)) {
-				shred(player.level(), entity);
+				shred(player, player.level(), entity);
 				return false;
 			}
 			return true;
@@ -122,7 +122,7 @@ public final class RigWoven {
 			player.setAttached(KINETIC, now);
 		}
 		Vec3 chest = player.position().add(0.0, 1.1, 0.0);
-		player.level().sendParticles(MagicFx.spark(WEAVE, 0.6F), chest.x, chest.y, chest.z, 3 + now / 25, 0.3, 0.5, 0.3, 0.04);
+		player.level().sendParticles(MagicFx.spark(RigFinish.fx(player, WEAVE), 0.6F), chest.x, chest.y, chest.z, 3 + now / 25, 0.3, 0.5, 0.3, 0.04);
 		if (before < RESIST_FROM && now >= RESIST_FROM) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9F, 0.8F);
 		}
@@ -168,9 +168,9 @@ public final class RigWoven {
 		float damage = RELEASE_DAMAGE_MIN + (RELEASE_DAMAGE_MAX - RELEASE_DAMAGE_MIN) * share;
 		ServerLevel level = player.level();
 		Vec3 at = player.position();
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float)radius, WEAVE);
-		MagicFx.ring(level, at.add(0.0, 1.0, 0.0), (float)radius * 0.7F, WEAVE_HOT);
-		MagicFx.blast(level, at.add(0.0, 1.0, 0.0), 1.2F + share, WEAVE_HOT);
+		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), (float)radius, RigFinish.fx(player, WEAVE));
+		MagicFx.ring(level, at.add(0.0, 1.0, 0.0), (float)radius * 0.7F, RigFinish.fx(player, WEAVE_HOT));
+		MagicFx.blast(level, at.add(0.0, 1.0, 0.0), 1.2F + share, RigFinish.fx(player, WEAVE_HOT));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.6F + share * 0.6F, 1.4F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
 		Shakes.heavy(player, at, SHAKE_RANGE, RELEASE_SHAKE * share);
@@ -184,7 +184,7 @@ public final class RigWoven {
 	}
 
 	/** The ambush's crit strips the foe's armour a while. */
-	private static void shred(ServerLevel level, LivingEntity target) {
+	private static void shred(ServerPlayer player, ServerLevel level, LivingEntity target) {
 		AttributeInstance armour = target.getAttribute(Attributes.ARMOR);
 		if (armour == null) {
 			return;
@@ -193,7 +193,7 @@ public final class RigWoven {
 		armour.addTransientModifier(new AttributeModifier(SHRED_ID, -SHRED_ARMOR, AttributeModifier.Operation.ADD_VALUE));
 		SHREDS.removeIf(s -> s.target() == target);
 		SHREDS.add(new Shred(target, level.getGameTime() + SHRED_TICKS));
-		MagicFx.burst(level, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), WEAVE, 0.4F, 10, 0.3, 0.4, 0.3);
+		MagicFx.burst(level, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), RigFinish.fx(player, WEAVE), 0.4F, 10, 0.3, 0.4, 0.3);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
 	}
 

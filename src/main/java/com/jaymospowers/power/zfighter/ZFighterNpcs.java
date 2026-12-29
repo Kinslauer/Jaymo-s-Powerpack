@@ -267,6 +267,11 @@ public final class ZFighterNpcs {
 		return true;
 	}
 
+	/** Called by Kingdoms (reflection): whether {@code npc} has come to see {@code player} about something, so their talk opens on it. */
+	public static boolean visits(ServerPlayer player, LivingEntity npc) {
+		return com.jaymospowers.power.zfighter.solmere.SolmereTesters.visits(player, npc) || com.jaymospowers.power.zfighter.solmere.SolmereCampaign.visits(player, npc);
+	}
+
 	/** (0.19.33) Whether the talk screen is there (Kingdoms and MCA), so a choice can be put to a player. */
 	public static boolean canAsk() {
 		return ASK != null;

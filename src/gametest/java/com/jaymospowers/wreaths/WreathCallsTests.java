@@ -1,18 +1,33 @@
 package com.jaymospowers.wreaths;
 
+import com.jaymospowers.armory.Lodged;
+import com.jaymospowers.baubles.BaubleItem;
+import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.Bonds;
+import com.jaymospowers.core.Dismember;
+import com.jaymospowers.core.wounds.Afflictions;
+import com.jaymospowers.core.wounds.Breaks;
+import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.wreaths.WreathDeeds.Deed;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,18 +36,25 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * How a wreath finds somebody ({@link WreathCalls}): its deeds draw it and no villain's comes, it's taken out of the air or walked away from,
+ * How a wreath finds somebody ({@link WreathCalls}): its deeds draw it, it's taken out of the air or walked away from,
  * it's handed over whole, and it leaves whoever stays away. A batch of its own by day, a wreath to each test, so none sees another's.
  */
 public final class WreathCallsTests {
@@ -80,16 +102,30 @@ public final class WreathCallsTests {
 	}
 
 	@GameTest(environment = DAY)
-	public void deedsDrawTheirOwnAndNoVillains(final GameTestHelper helper) {
+	public void deedsDrawTheirOwn(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, new Vec3(4.0, 1.0, 4.0));
 		try {
 			for (final Deed deed : Deed.values()) {
 				check(helper, WreathCalls.CALLERS.containsAll(deed.wreaths), "%s counts for a wreath that calls nobody", deed);
 			}
-			for (final SigilWreath wreath : List.of(SigilWreath.WRATH, SigilWreath.DREAD, SigilWreath.AVARICE, SigilWreath.ECLIPSE)) {
-				ready(player, wreath);
-				check(helper, WreathCalls.calls(player) == null, "%s shouldn't call anybody", wreath);
+			for (final SigilWreath wreath : SigilWreath.values()) {
+				int most = 0;
+				for (final Deed deed : Deed.values()) {
+					most += deed.wreaths.contains(wreath) ? WreathDeeds.A_DAY : 0;
+				}
+				check(helper, most >= WreathDeeds.ENOUGH, "%s has too few deeds ever to call", wreath);
 			}
+			// (nobody of Kingdoms' has them here, so they're free from the start)
+			for (final SigilWreath wreath : List.of(SigilWreath.WRATH, SigilWreath.DREAD, SigilWreath.AVARICE)) {
+				ready(player, wreath);
+				check(helper, WreathCalls.calls(player) == wreath, "%s should call, once it's free", wreath);
+			}
+			ready(player, SigilWreath.ECLIPSE);
+			check(helper, WreathCalls.calls(player) == null, "Eclipse shouldn't call somebody who hasn't died in the deep dark");
+			WreathDeeds.fell(player);
+			check(helper, !player.hasAttached(WreathDeeds.DARK), "dying anywhere else isn't that");
+			player.setAttached(WreathDeeds.DARK, true);
+			check(helper, WreathCalls.calls(player) == SigilWreath.ECLIPSE, "and should call one who has");
 			player.removeAttached(WreathDeeds.COUNT);
 			for (int i = 0; i < 20; i++) {
 				WreathDeeds.did(player, Deed.TAMED);
@@ -133,6 +169,160 @@ public final class WreathCallsTests {
 			leave(player);
 		}
 		helper.succeed();
+	}
+
+	/** Killed by {@code player}'s own hand, as the game says it. */
+	private static void kills(final GameTestHelper helper, final ServerPlayer player, final LivingEntity body, final DamageSource how) {
+		ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(body, how);
+		body.discard();
+	}
+
+	private static void adds(final GameTestHelper helper, final ServerPlayer player, final SigilWreath wreath, final int more, final String what, final Runnable deed) {
+		final int was = WreathDeeds.count(player, wreath);
+		deed.run();
+		check(helper, WreathDeeds.count(player, wreath) - was == more, "%s should add %s, not %s", what, more, WreathDeeds.count(player, wreath) - was);
+	}
+
+	/** What draws the four that villains had first. */
+	@GameTest(environment = DAY)
+	public void theVillainsDeedsCount(final GameTestHelper helper) {
+		final ServerPlayer player = visitor(helper, new Vec3(4.0, 1.0, 4.0));
+		final BlockPos at = new BlockPos(2, 1, 2);
+		final DamageSource hand = player.damageSources().playerAttack(player);
+		try {
+			WreathDeeds.read(player);
+			adds(helper, player, SigilWreath.WRATH, Deed.BLAZE.worth, "a blaze", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.BLAZE, at), hand));
+			adds(helper, player, SigilWreath.WRATH, Deed.BURNT.worth, "a foe on fire", () -> {
+				final var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, at);
+				husk.igniteForSeconds(5.0F);
+				kills(helper, player, husk, hand);
+			});
+			adds(helper, player, SigilWreath.DREAD, Deed.BOLT.worth, "a foe struck down by lightning", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.HUSK, at),
+				player.damageSources().source(DamageTypes.LIGHTNING_BOLT, player)));
+			adds(helper, player, SigilWreath.AVARICE, Deed.PERSON.worth, "somebody killed", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, at), hand));
+			adds(helper, player, SigilWreath.AVARICE, Deed.SLAUGHTER.worth, "a cow killed", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.COW, at), hand));
+			adds(helper, player, SigilWreath.ECLIPSE, Deed.WITHER_SKELETON.worth, "a wither skeleton", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.WITHER_SKELETON, at), hand));
+			adds(helper, player, SigilWreath.WRATH, 0, "a cow killed by nobody", () -> kills(helper, player, helper.spawnWithNoFreeWill(EntityTypes.COW, at), player.damageSources().generic()));
+			adds(helper, player, SigilWreath.AVARICE, 2 * Deed.RAW.worth, "raw meat eaten twice", () -> {
+				player.awardStat(Stats.ITEM_USED.get(Items.BEEF), 2);
+				WreathDeeds.read(player);
+			});
+			adds(helper, player, SigilWreath.ECLIPSE, 2 * Deed.SLAIN.worth, "twenty-five killed", () -> {
+				player.awardStat(Stats.MOB_KILLS, 25);
+				WreathDeeds.read(player);
+			});
+			adds(helper, player, SigilWreath.DREAD, Deed.LIGHTNING.worth, "being struck by lightning", () ->
+				ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(player, player.damageSources().source(DamageTypes.LIGHTNING_BOLT), 5.0F, 5.0F, false));
+			player.setHealth(3.0F);
+			adds(helper, player, SigilWreath.AVARICE, Deed.BLED.worth, "losing nearly all their blood", () ->
+				ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(player, hand, 5.0F, 5.0F, false));
+			helper.setBiome(Biomes.DEEP_DARK);
+			WreathDeeds.fell(player);
+			check(helper, player.hasAttached(WreathDeeds.DARK), "dying in the deep dark should be remembered");
+		} finally {
+			leave(player);
+		}
+		helper.succeed();
+	}
+
+	/** In a hardcore world Eclipse may answer a last death: they get up wearing it, whole, at half their health. */
+	@GameTest(environment = DAY)
+	public void eclipseRaisesOneWhoseDeathWasTheirLast(final GameTestHelper helper) throws ReflectiveOperationException {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final ServerPlayer player = visitor(helper, new Vec3(4.0, 1.0, 4.0));
+		final Predicate<ServerPlayer> was = WreathCalls.answers;
+		final Class<?> mortality = Class.forName("com.jaymospowers.core.wounds.Mortality");
+		final Method lets = mortality.getDeclaredMethod("lets", ServerPlayer.class, DamageSource.class);
+		lets.setAccessible(true);
+		final DamageSource blow = player.damageSources().generic();
+		try {
+			check(helper, !WreathCalls.raises(player), "it raises nobody where the world isn't hardcore");
+			WreathCalls.answers = p -> p == player;
+			SigilWreaths.bring(server, SigilWreath.ECLIPSE);
+			check(helper, !WreathCalls.raises(player), "nor while somebody has it");
+			SigilWreaths.remember(server, SigilWreath.ECLIPSE, null);
+			player.getInventory().setItem(3, new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
+			check(helper, !WreathCalls.raises(player), "nor somebody who carries another");
+			player.getInventory().clearContent();
+			player.containerMenu.setCarried(new ItemStack(SigilWreaths.item(SigilWreath.MERCY)));
+			check(helper, !WreathCalls.raises(player), "nor somebody moving another about on a screen");
+			player.containerMenu.setCarried(ItemStack.EMPTY);
+
+			// an injury still open since they were last left for dead: this death is the end, whatever dealt it
+			player.setAttached(Mortality.SURVIVOR, true);
+			player.setAttached(Mortality.WOKEN, 9);
+			player.setAttached(Breaks.BROKEN, 1 << 2);
+			check(helper, Mortality.openInjury(player), "the test should have them hurt");
+			check(helper, (boolean) lets.invoke(null, player, player.damageSources().fellOutOfWorld()), "the void keeps whoever it takes");
+			player.removeAttached(Mortality.FINAL);
+			check(helper, SigilWreaths.available(server, SigilWreath.ECLIPSE), "so the wreath isn't spent on it");
+			clearFate(player);
+
+			// executed, by whatever: that's the end
+			final Method executed = mortality.getDeclaredMethod("executed", LivingEntity.class, boolean.class), done = mortality.getDeclaredMethod("doneExecuting", LivingEntity.class);
+			executed.setAccessible(true);
+			done.setAccessible(true);
+			executed.invoke(null, player, false);
+			check(helper, (boolean) lets.invoke(null, player, blow) && SigilWreaths.available(server, SigilWreath.ECLIPSE), "nobody gets up from an execution");
+			done.invoke(null, player);
+			player.removeAttached(Mortality.FINAL);
+			clearFate(player);
+
+			// three bonds, one of them the amulet's; a dream of another; cut in two; and the bauble screen open
+			final List<ItemStack> wears = new ArrayList<>(Baubles.worn(player));
+			final ItemStack amulet = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> !(i instanceof SigilWreathItem) && i instanceof BaubleItem
+				&& Bonds.needs(new ItemStack(i)) && Baubles.fits(0, new ItemStack(i))).findFirst().orElseThrow());
+			wears.set(0, amulet);
+			Baubles.setWorn(player, wears);
+			check(helper, Bonds.bond(player, amulet), "the amulet should bond");
+			final List<Bonds.Bond> bonds = new ArrayList<>(Bonds.bonds(player));
+			while (bonds.size() < Bonds.MOST) {
+				bonds.add(new Bonds.Bond(UUID.randomUUID(), new ItemStack(Items.STICK)));
+			}
+			player.setAttached(Bonds.BONDS, List.copyOf(bonds));
+			player.setAttached(WreathCalls.DREAMT, SigilWreath.MERCY.id);
+			Dismember.halvedDown(player, blow);
+			check(helper, Lodged.lodge(player, new ItemStack(Items.TRIDENT)), "the test should have a trident in them");
+			player.openMenu(new SimpleMenuProvider((id, pack, who) -> ChestMenu.threeRows(id, pack), Component.literal("open")));
+			player.setHealth(1.0F);
+			check(helper, !(boolean) lets.invoke(null, player, blow), "they shouldn't die");
+			check(helper, player.containerMenu == player.inventoryMenu, "whatever they had open should close");
+			check(helper, !Dismember.halved(player), "they shouldn't bleed out of it after all");
+			check(helper, Lodged.stuck(player).isEmpty() && !helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(2.0), e -> e.getItem().is(Items.TRIDENT)).isEmpty(),
+				"the trident that was in them should lie at their feet");
+			check(helper, !player.hasAttached(WreathCalls.DREAMT), "Mercy shouldn't come to them now");
+			check(helper, player.getInventory().contains(new ItemStack(amulet.getItem())) || player.getInventory().hasAnyMatching(s -> s.is(amulet.getItem())), "the amulet should be in their pack");
+			check(helper, Bonds.bonds(player).size() == Bonds.MOST, "with three bonds still, not %s", Bonds.bonds(player).size());
+			check(helper, !Mortality.waking(player) && !Mortality.isFinal(player) && !Downed.isDowned(player), "nor be left for dead: they're on their feet");
+			check(helper, Math.abs(player.getHealth() - player.getMaxHealth() * 0.5F) < 0.1F && Breaks.unset(player) == 0, "whole, at half their health, not %s", player.getHealth());
+			final ItemStack worn = SigilWreaths.worn(player, SigilWreath.ECLIPSE);
+			check(helper, !worn.isEmpty() && Bonds.bonded(player, worn) && SigilWreaths.idOf(worn).equals(SigilWreaths.one(server, SigilWreath.ECLIPSE)), "with the one there is on them, and theirs");
+			check(helper, !WreathCalls.raises(player), "and only the once");
+
+			// a venom that runs its course is a last death as well
+			player.getInventory().clearContent();
+			player.removeAttached(Bonds.BONDS);
+			Baubles.setWorn(player, List.of());
+			SigilWreaths.remember(server, SigilWreath.ECLIPSE, null);
+			player.setAttached(Afflictions.CARRIED, Map.of("venom", 0L));
+			final Method succumb = mortality.getDeclaredMethod("succumb", ServerPlayer.class, Mortality.Cause.class);
+			succumb.setAccessible(true);
+			succumb.invoke(null, player, Mortality.Cause.VENOM);
+			check(helper, player.isAlive() && !Mortality.isFinal(player) && !player.hasAttached(Afflictions.CARRIED), "they should be up, and the venom gone");
+			check(helper, !SigilWreaths.worn(player, SigilWreath.ECLIPSE).isEmpty(), "with the wreath on");
+		} finally {
+			WreathCalls.answers = was;
+			leave(player);
+			SigilWreaths.remember(server, SigilWreath.ECLIPSE, null);
+		}
+		helper.succeed();
+	}
+
+	/** What a death weighed them as, forgotten. */
+	private static void clearFate(final ServerPlayer player) throws ReflectiveOperationException {
+		final Field fate = Class.forName("com.jaymospowers.core.wounds.Karma").getDeclaredField("FATE");
+		fate.setAccessible(true);
+		player.removeAttached((AttachmentType<?>) fate.get(null));
 	}
 
 	/** Somebody ready for it, sound asleep, dreams of it; and once only. */

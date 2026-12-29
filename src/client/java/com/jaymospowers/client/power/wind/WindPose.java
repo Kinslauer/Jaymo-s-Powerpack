@@ -232,6 +232,10 @@ public final class WindPose {
 		if (com.jaymospowers.client.rig.RigPose.cruising(player)) {
 			return true;
 		}
+		// and a sigil wreath bearer cruising at speed
+		if (com.jaymospowers.client.wreaths.WreathFlightClient.cruising(player)) {
+			return true;
+		}
 		if (player == minecraft.player) {
 			return WindPowerClient.INSTANCE.flight().state().fast() && WindPowerClient.isActive(minecraft.player);
 		}

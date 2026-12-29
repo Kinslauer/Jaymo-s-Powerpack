@@ -99,6 +99,16 @@ public class FalseGatekeeper extends TheGatekeeper {
 		return this.broken() || this.behaviorState() == 0 && this.pause > 0 ? this.still : this.own;
 	}
 
+	/** What's in its gauntlets: he has the same, for his combinations. */
+	static List<TheGatekeeper.Move> gadgets() {
+		return List.of(new Repulse(), new Sonic(), new Missiles());
+	}
+
+	@Override
+	boolean geared() {
+		return true;
+	}
+
 	/** Its own moves, whether or not it's standing a moment (the tests start one). */
 	Behaviors<TheGatekeeper> moves() {
 		return this.own;
@@ -244,7 +254,7 @@ public class FalseGatekeeper extends TheGatekeeper {
 
 		@Override
 		public boolean canStart(TheGatekeeper g, boolean rested) {
-			return rested && g.reaches(4.5);
+			return rested && g.geared() && g.reaches(4.5);
 		}
 
 		@Override
@@ -280,7 +290,7 @@ public class FalseGatekeeper extends TheGatekeeper {
 		@Override
 		public boolean canStart(TheGatekeeper g, boolean rested) {
 			LivingEntity target = g.getTarget();
-			return rested && target != null && g.reaches(10) && !g.reaches(1.5) && g.hasLineOfSight(target);
+			return rested && g.geared() && target != null && g.reaches(10) && !g.reaches(1.5) && g.hasLineOfSight(target);
 		}
 
 		@Override
@@ -318,7 +328,7 @@ public class FalseGatekeeper extends TheGatekeeper {
 		@Override
 		public boolean canStart(TheGatekeeper g, boolean rested) {
 			LivingEntity target = g.getTarget();
-			return rested && target != null && !g.reaches(6) && g.reaches(24) && g.hasLineOfSight(target);
+			return rested && g.geared() && target != null && !g.reaches(6) && g.reaches(24) && g.hasLineOfSight(target);
 		}
 
 		@Override

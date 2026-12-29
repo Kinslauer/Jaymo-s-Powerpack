@@ -118,7 +118,7 @@ public final class TerrainAhead {
 			}
 			return new Vec3(0, delta.y, 0);
 		}
-		if (speed <= FREE_SPEED || mc.levelRenderer == null) {
+		if (speed <= FREE_SPEED || mc.levelRenderer == null || level.dimension() == com.jaymospowers.power.zfighter.SpaceFlight.DEEP_SPACE) {
 			return delta;
 		}
 		double reach = Math.min(speed * LEAD_TICKS, loaded);

@@ -332,6 +332,10 @@ public class ZFighterRogue extends Monster {
 			}
 			this.resetFallDistance();
 		}
+		if (tyrant) {
+			// (the one who leads a raid may have Crimson Wrath on)
+			com.jaymospowers.wreaths.WreathKeepers.against(this, target);
+		}
 		// the fighter brain: flight round a foe in the air, dashes and sidesteps, the vanish dodge, guard and parry
 		Brawl.tick(level, this, target, tyrant ? TYRANT_BRAWL : raider() ? RAIDER_BRAWL : ZFighterTourneyBeats.kiStyle(this) ? KI_CHAMPION_BRAWL : CHAMPION_BRAWL, ZFighterStrings.engaged(this),
 			ZFighterStrings.rushing(this) || ZFighterHighSky.airborne(this));

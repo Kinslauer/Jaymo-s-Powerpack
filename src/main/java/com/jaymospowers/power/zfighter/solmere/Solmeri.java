@@ -108,6 +108,9 @@ public final class Solmeri {
 	static final double REACH = 2.6, FLY_FROM = 10.0;
 	/** Homes are filled when a player is this near, looked at this often; they only move with a player this near. */
 	static final double FILL_NEAR = 112.0, AWAKE = 96.0;
+	/** One come to see somebody hovers this far off them in the air, and stays up this long (ticks) after it was last asked for. */
+	static final double BESIDE = 2.5;
+	static final int BESIDE_HOLD = 20;
 	static final int STEP = 4, FILL_EVERY = 40, FILL_MOST = 4;
 	/** A child is born to an empty home this often (ticks), somewhere in the homeland, and is grown this long after. */
 	static final long BIRTH_EVERY = 10 * 24000L, GROWN_AFTER = 20 * 24000L;
@@ -790,6 +793,18 @@ public final class Solmeri {
 				}
 			}
 		}
+	}
+
+	/** Whether {@code player} is up in the air, flying or on their way down. */
+	static boolean aloft(ServerPlayer player) {
+		return !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.onClimbable();
+	}
+
+	/** {@code mob} hovers in the air close by {@code player}, turned to them, on the side they are on now: near enough to be spoken to. */
+	static void beside(PathfinderMob mob, ServerPlayer player) {
+		Vec3 off = mob.position().subtract(player.position()).horizontal();
+		off = off.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : off.normalize();
+		Brawl.flyOver(mob, player.position().add(off.scale(BESIDE)), BESIDE_HOLD, player);
 	}
 
 	/** One of {@code n} ways {@code mob} says {@code key}. */

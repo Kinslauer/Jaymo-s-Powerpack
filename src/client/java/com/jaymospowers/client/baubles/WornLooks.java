@@ -155,6 +155,20 @@ public final class WornLooks {
 		state.setData(KEY, slots == null ? null : new Shown(slots));
 	}
 
+	/** Whether one of the looks worn takes a cape's place on the back (after {@link #extract}). */
+	public static boolean capes(AvatarRenderState state) {
+		List<Identifier> worn = state.getData(WORN);
+		if (worn != null) {
+			for (int i = 0; i < worn.size(); i++) {
+				Look look = LOOKS.get(worn.get(i));
+				if (look != null && look.hideCape) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	// ---- loading and building -----------------------------------------------------------------------------------
 
 	private static void load() {

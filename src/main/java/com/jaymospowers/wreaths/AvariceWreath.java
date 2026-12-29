@@ -139,13 +139,18 @@ final class AvariceWreath implements WreathKit {
 		take(player, mark);
 		mark.hurtServer(level, WreathWork.magic(player), PLUNDER_DAMAGE * cast.strength());
 		WreathWork.give(mark, player, MobEffects.WEAKNESS, Math.round(100 * cast.strength()), 0);
-		Vec3 from = mark.getBoundingBox().getCenter(), to = WreathWork.chest(player);
+		plundered(level, WreathWork.chest(player), mark);
+		return true;
+	}
+
+	/** What's seen and heard of something taken off {@code mark} and gone to {@code to}, whoever's hands those are. */
+	static void plundered(ServerLevel level, Vec3 to, LivingEntity mark) {
+		Vec3 from = mark.getBoundingBox().getCenter();
 		MagicFx.stroke(level, from, to, new Vec3(0.0, 0.8, 0.0), 0.2F, BLOOD, 12);
 		MagicFx.stroke(level, from, to, new Vec3(0.0, -0.4, 0.0), 0.12F, COLOR, 12);
 		WreathWork.motes(level, mark, COLOR, 8);
 		WreathWork.sound(level, from, SoundEvents.PLAYER_ATTACK_CRIT, 0.8F, 0.7F);
 		WreathWork.sound(level, to, SoundEvents.CHAIN_BREAK, 0.7F, 1.4F);
-		return true;
 	}
 
 	/** Something out of {@code mark}'s pockets (Kingdoms' people, by its own thieving and its own law), or else what a mob holds. */
@@ -189,18 +194,22 @@ final class AvariceWreath implements WreathKit {
 		if (mark == null) {
 			return false;
 		}
-		ServerLevel level = cast.level();
-		Vec3 off = player.position().subtract(mark.position());
-		double far = off.horizontalDistance(), pull = Math.min(2.4, 0.35 + far * 0.16) * (0.5 + 0.5 * Math.min(1.0F, cast.strength()));
+		haul(cast.level(), WreathWork.chest(player), player.position(), mark, cast.strength());
+		return true;
+	}
+
+	/** The rope from {@code from} hauls {@code mark} to {@code feet}, whoever holds the end of it. */
+	static void haul(ServerLevel level, Vec3 from, Vec3 feet, LivingEntity mark, float strength) {
+		Vec3 off = feet.subtract(mark.position());
+		double far = off.horizontalDistance(), pull = Math.min(2.4, 0.35 + far * 0.16) * (0.5 + 0.5 * Math.min(1.0F, strength));
 		Vec3 way = far < 0.1 ? Vec3.ZERO : off.multiply(1.0, 0.0, 1.0).normalize();
 		mark.stopRiding();
 		mark.setDeltaMovement(way.x * pull, Math.clamp(0.25 + off.y * 0.1, 0.2, 0.9), way.z * pull);
 		mark.syncVelocity = true;
-		Vec3 from = WreathWork.chest(player), to = mark.getBoundingBox().getCenter();
+		Vec3 to = mark.getBoundingBox().getCenter();
 		MagicFx.stroke(level, from, to, new Vec3(0.0, 0.5, 0.0), 0.24F, BLOOD, 12);
 		MagicFx.beam(level, from, to, 0.06F, COLOR, 9);
 		WreathWork.sound(level, from, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.0F, 0.5F);
 		WreathWork.sound(level, to, SoundEvents.CHAIN_HIT, 1.0F, 0.7F);
-		return true;
 	}
 }

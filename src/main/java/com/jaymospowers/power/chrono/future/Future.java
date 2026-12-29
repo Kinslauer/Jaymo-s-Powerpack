@@ -234,7 +234,8 @@ public final class Future {
 	 */
 	public static void go(ServerPlayer leader, List<ServerPlayer> going) {
 		long now = leader.level().getServer().getTickCount();
-		if (leader.level().dimension() == FUTURE) {
+		ServerLevel origin = leader.level();
+		if (origin.dimension() == FUTURE) {
 			for (ServerPlayer other : going) {
 				goBack(other);
 			}
@@ -242,6 +243,9 @@ public final class Future {
 			for (int i = 0; i < going.size(); i++) {
 				goForward(going.get(i), i, going.size());
 			}
+		}
+		if (leader.level() != origin) {
+			com.jaymospowers.power.zfighter.incursion.Footprint.leave(leader, com.jaymospowers.power.zfighter.incursion.Footprint.Kind.WORMHOLE);
 		}
 		READY_AT.put(leader.getUUID(), now + LEAP_COOLDOWN);
 	}

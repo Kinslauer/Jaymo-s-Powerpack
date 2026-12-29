@@ -171,9 +171,10 @@ public final class RigBank {
 			return;
 		}
 		Vec3 unit = step.scale(1.0 / length);
+		var mote = MagicFx.mote(RigFinish.fx(player, LINE_COLOR), LINE_SIZE);
 		for (double d = 0.0; d < length; d += LINE_STEP) {
 			Vec3 at = from.add(unit.scale(d));
-			level.sendParticles(player, MagicFx.mote(LINE_COLOR, LINE_SIZE), true, false, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, mote, true, false, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 
@@ -211,7 +212,7 @@ public final class RigBank {
 				aim(p, wall, target, speed);
 				track.stage = 1;
 				track.target = target.getId();
-				MagicFx.ring(level, wall, normal(hit.getDirection()), 0.5F, LINE_COLOR, 8);
+				MagicFx.ring(level, wall, normal(hit.getDirection()), 0.5F, RigFinish.fx(owner, LINE_COLOR), 8);
 				level.playSound(null, wall.x, wall.y, wall.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 1.8F);
 			} else if (level.getEntity(track.target) instanceof LivingEntity first && first.isAlive()) {
 				Vec3 centre = first.getBoundingBox().getCenter();
@@ -229,7 +230,7 @@ public final class RigBank {
 				Vec3 past = centre.add(dir.scale(first.getBbWidth() * 0.5 + CLEAR_PAST));
 				p.setPos(past.x, past.y, past.z);
 				aim(p, past, second, speed);
-				MagicFx.ring(level, centre, dir, 0.6F, LINE_COLOR, 8);
+				MagicFx.ring(level, centre, dir, 0.6F, RigFinish.fx(owner, LINE_COLOR), 8);
 			} else {
 				track.stage = 2;
 			}

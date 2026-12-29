@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.Event;
@@ -48,12 +49,18 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Left lying.</b> Whoever last carried it and stays away {@link #DAYS_AWAY} days (of the server running) loses it: it's back among the
  * stars, and the one they had is gone when next anybody carries it.</li>
  * </ul>
- * The villains' four call nobody ({@link #CALLERS}), nor does one that somebody of the Farwatch still has ({@link WreathKeepers}).
+ * One that somebody of the Farwatch, or a villain, still has calls nobody ({@link #free}). Ashen Eclipse calls only those who have died in the
+ * deep dark ({@link WreathDeeds#DARK}), and in a hardcore world it may come sooner, to raise somebody from their last death ({@link #raises}).
  */
 public final class WreathCalls {
 	// ---- tuning ----
-	/** The wreaths that call. */
-	static final List<SigilWreath> CALLERS = List.of(SigilWreath.DAWN, SigilWreath.RESOLVE, SigilWreath.HOPE, SigilWreath.MERCY, SigilWreath.DEVOTION);
+	/** The wreaths that call: all of them, and of two that have counted as much, the first here. */
+	static final List<SigilWreath> CALLERS = List.of(SigilWreath.DAWN, SigilWreath.RESOLVE, SigilWreath.HOPE, SigilWreath.MERCY, SigilWreath.DEVOTION,
+		SigilWreath.WRATH, SigilWreath.DREAD, SigilWreath.AVARICE, SigilWreath.ECLIPSE);
+	/** How likely Ashen Eclipse is to raise somebody in a hardcore world, and how far round the dark falls as it does (blocks), for how long (ticks). */
+	private static final float RAISES = 0.5F;
+	private static final double RAISE_DARK = 6.0;
+	private static final int RAISE_TICKS = 60;
 	/** The dream: how long the view lifts, and how long it lasts (ticks). */
 	static final int PAN = 70, DREAM = 200;
 	/** How often a dreamer is looked at by day, and how long one it couldn't reach is left alone (ticks). */
@@ -157,12 +164,17 @@ public final class WreathCalls {
 		SigilWreath best = null;
 		for (SigilWreath wreath : CALLERS) {
 			if (WreathDeeds.count(player, wreath) >= WreathDeeds.ENOUGH && (best == null || WreathDeeds.count(player, wreath) > WreathDeeds.count(player, best))
-				&& SigilWreaths.available(server, wreath) && !onItsWay(server, wreath) && !WreathKeepers.has(server, wreath) && !SigilWreaths.refused(player, wreath)
-				&& (wreath == SigilWreath.DAWN || !carriesAny(player))) {
+				&& free(server, wreath) && !onItsWay(server, wreath) && !SigilWreaths.refused(player, wreath)
+				&& (wreath != SigilWreath.ECLIPSE || player.hasAttached(WreathDeeds.DARK)) && (wreath == SigilWreath.DAWN || !carriesAny(player))) {
 				best = wreath;
 			}
 		}
 		return best;
+	}
+
+	/** Whether nobody at all has {@code wreath}: no player, nobody of the Farwatch, no villain, and not the Gatekeeper. */
+	static boolean free(MinecraftServer server, SigilWreath wreath) {
+		return SigilWreaths.available(server, wreath) && !WreathKeepers.has(server, wreath) && (wreath != SigilWreath.ECLIPSE || !SigilWreaths.gatekeepers(server));
 	}
 
 	private static void night(ServerPlayer player) {
@@ -277,6 +289,64 @@ public final class WreathCalls {
 		}
 	}
 
+	// ---- raised -------------------------------------------------------------------------------------------------------
+
+	/** Whether a death of {@code player}'s is one Ashen Eclipse answers: in a hardcore world, on the toss of a coin. (Set by tests.) */
+	static Predicate<ServerPlayer> answers = player -> player.level().getLevelData().isHardcore() && player.getRandom().nextFloat() < RAISES;
+
+	/**
+	 * {@code player} is dying for good ({@code core.wounds.Mortality}, who stands them up again): whether Ashen Eclipse raises them. It does only
+	 * if nobody has it, nor is it on its way to somebody else, and they carry no wreath and could wear it. It's on them, and theirs, as they get up.
+	 */
+	public static boolean raises(ServerPlayer player) {
+		ServerLevel level = player.level();
+		SigilWreath wreath = SigilWreath.ECLIPSE;
+		if (!answers.test(player) || !free(level.getServer(), wreath) || SigilWreaths.refused(player, wreath) || carriesAny(player)
+			|| !wreath.id.equals(player.getAttached(DREAMT)) && onItsWay(level.getServer(), wreath)) {
+			return false;
+		}
+		ItemStack stack = SigilWreaths.bring(level.getServer(), wreath);
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (dreamt(player) != SigilWreath.DAWN) {
+			// (whatever else was coming to them doesn't, now they've one: only the white comes to somebody who has another)
+			player.removeAttached(DREAMT);
+			if (COMING.remove(player.getUUID()) instanceof CallingWreath it) {
+				it.leave();
+			}
+		}
+		WreathDeeds.forget(player, wreath);
+		// (alive before a screen closes on them, or it drops what's in it; and an open bauble screen would write the slot back as it was)
+		player.setHealth(Math.max(1.0F, player.getHealth()));
+		player.closeContainer();
+		List<ItemStack> worn = new ArrayList<>(Baubles.worn(player));
+		int slot = 0;
+		while (slot < Baubles.SIZE && !Baubles.fits(slot, stack)) {
+			slot++;
+		}
+		ItemStack was = slot < Baubles.SIZE ? worn.get(slot) : ItemStack.EMPTY;
+		if (slot == Baubles.SIZE || Bonds.clinging(player, was)) {
+			// (what's there won't come off for anything)
+			give(player, stack);
+		} else {
+			worn.set(slot, stack);
+			Baubles.setWorn(player, worn);
+			if (Bonds.bonds(player).size() >= Bonds.MOST) {
+				// (its place goes to the wreath; with three others they choose for themselves which to let go)
+				Bonds.release(player, was);
+			}
+			Bonds.bond(player, stack);
+			if (!was.isEmpty()) {
+				player.getInventory().placeItemBackInInventory(was, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+		}
+		carried(player);
+		SigilWreaths.darkens(level, player.position(), RAISE_DARK, RAISE_TICKS);
+		MagicFx.ring(level, WreathWork.chest(player), 2.0F, wreath.color);
+		return true;
+	}
+
 	// ---- handed over --------------------------------------------------------------------------------------------------
 
 	/** The wreath in {@code giver}'s hand becomes {@code taker}'s; false (and why, to the giver) if it can't. */
@@ -306,13 +376,15 @@ public final class WreathCalls {
 
 	// ---- left lying ---------------------------------------------------------------------------------------------------
 
-	/** Every wreath {@code player} carries or wears (the live stacks). */
+	/** Every wreath {@code player} carries or wears, or has in hand on an open screen (the live stacks). */
 	private static List<ItemStack> wreathsOf(ServerPlayer player) {
 		List<ItemStack> all = new ArrayList<>();
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 			all.add(player.getInventory().getItem(i));
 		}
 		all.addAll(Baubles.worn(player));
+		all.add(player.containerMenu.getCarried());
+		all.addAll(player.inventoryMenu.getCraftSlots().getItems());
 		all.removeIf(stack -> !(stack.getItem() instanceof SigilWreathItem));
 		return all;
 	}

@@ -406,7 +406,7 @@ public final class IncursionTests {
 		final Boolean gone = home.getAttached(Orchestrator.GONE), seen = home.getAttached(Orchestrator.SEEN);
 		final Aftermath.Last last = home.getAttached(Aftermath.LAST), ours = home.getAttached(Aftermath.OURS);
 		final Integer second = home.getAttached(Comings.SECOND);
-		final java.util.List<Survivor.Grudge> survivors = home.getAttached(Survivor.GRUDGES);
+		final Footprint.State foot = home.getAttached(Footprint.STATE);
 		Incursion.end(server);
 		try {
 			home.removeAttached(Survivor.GRUDGES);
@@ -416,6 +416,7 @@ public final class IncursionTests {
 			home.removeAttached(Orchestrator.SEEN);
 			home.removeAttached(Aftermath.OURS);
 			home.removeAttached(Comings.SECOND);
+			home.removeAttached(Footprint.STATE);
 			test.run();
 		} finally {
 			Incursion.end(server);
@@ -427,7 +428,7 @@ public final class IncursionTests {
 			back(home, Aftermath.LAST, last);
 			back(home, Aftermath.OURS, ours);
 			back(home, Comings.SECOND, second);
-			back(home, Survivor.GRUDGES, survivors);
+			back(home, Footprint.STATE, foot);
 		}
 	}
 
@@ -782,6 +783,102 @@ public final class IncursionTests {
 			check(helper, Incursion.all(server).size() == 1, "once");
 		});
 		back(home, Landing.SITE, was);
+		helper.succeed();
+	}
+
+	/** Realms' help pushes or weakens without counting as player action; a hard ruler breaking a living world costs no player karma. */
+	@GameTest
+	public void aRulerBreakingItCostsNoPlayerKarma(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.DEAD);
+				check(helper, !Endings.rulerBreaks(server), "a dead world isn't broken through the living-world button");
+				Incursion.end(server);
+
+				Incursion.begin(server, SpaceFlight.HOME, Incursion.Kind.LIVING);
+				check(helper, !Aftermath.acted(server), "nobody has acted yet");
+				check(helper, Blows.rulerHelp(server, false, 120.0F), "realms' people can lend a push");
+				check(helper, Incursion.state(server, SpaceFlight.HOME).pushed() > 0.0F && !Aftermath.acted(server), "realms' help shouldn't count as a player acting");
+				check(helper, Blows.rulerHelp(server, true, Blows.BREAK * Blows.among(server) * 2.0F), "realms' people can weaken a living world");
+				final Incursion.State weakened = Incursion.state(server, SpaceFlight.HOME);
+				check(helper, weakened.on() && weakened.cracked() <= 0.851F && !Aftermath.acted(server), "cracking help should cap short of silently breaking a living world: %s", weakened);
+
+				// even if a player poked at it, a ruler pushing the button puts zero karma and zero blame on the player
+				final float before = com.jaymospowers.core.wounds.Karma.of(player);
+				Blows.crack(server, SpaceFlight.HOME, player, Blows.BREAK * Blows.among(server) * 0.1F);
+				check(helper, Aftermath.acted(server), "a player cracking it counts as acting");
+				check(helper, Endings.rulerBreaks(server), "the ruler should break the living world");
+				check(helper, !Incursion.state(server, SpaceFlight.HOME).on(), "the falling world should be gone");
+				check(helper, Pace.out(server) == 1, "a broken living world should still put out its stars, %s are out", Pace.out(server));
+				check(helper, com.jaymospowers.core.wounds.Karma.of(player) == before, "no player should pay karma for a ruler's act: was %s, is %s", before, com.jaymospowers.core.wounds.Karma.of(player));
+				check(helper, !Aftermath.hand(server, player.getUUID()), "no player should be blamed in Aftermath for a ruler's act");
+			});
+		} finally {
+			player.discard();
+		}
+		helper.succeed();
+	}
+
+	/** Breaking a falling world while the Gatekeeper lives drops a heart shard, which points by bearing and goes quiet once he is dead. */
+	@GameTest
+	public void aHeartShardDropsFromBrokenWorldsAndGoesQuietWhenHesDead(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer breaker = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			check(helper, HeartShard.ITEM != null, "the heart shard item should be registered");
+			final net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.ZERO;
+			check(helper, "north".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, -50))), "bearing north");
+			check(helper, "east".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(50, 0, 0))), "bearing east");
+			check(helper, "south".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(0, 0, 50))), "bearing south");
+			check(helper, "southwest".equals(HeartShard.bearing(o, new net.minecraft.core.BlockPos(-50, 0, 50))), "bearing southwest");
+			keeping(server, () -> {
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, HeartShard.has(breaker), "breaking a falling world while he lives should leave a heart shard");
+				breaker.getInventory().clearContent();
+				server.overworld().setAttached(Orchestrator.GONE, true);
+				check(helper, HeartShard.target(server.overworld(), o) == null, "once he is dead the shard should have no target");
+				Incursion.begin(server, ZFighterSpace.GLACIA, Incursion.Kind.DEAD);
+				Blows.crack(server, ZFighterSpace.GLACIA, breaker, Blows.BREAK * Blows.among(server) * 1.1F);
+				check(helper, !HeartShard.has(breaker), "breaking a world after he is dead should not drop another shard");
+			});
+		} finally {
+			server.getPlayerList().remove(breaker);
+		}
+		helper.succeed();
+	}
+
+	/** Big powers (future wormholes, World Breaking, World Making) pull the next incursion nearer up to the per-wait cap, and the Farwatch warns once. */
+	@GameTest
+	public void bigPowerFootprintsBringItSoonerUpToTheCap(final GameTestHelper helper) {
+		final MinecraftServer server = helper.getLevel().getServer();
+		final net.minecraft.server.level.ServerPlayer player = com.jaymospowers.fight.MonsterBlowTests.real(helper);
+		try {
+			keeping(server, () -> {
+				server.overworld().setAttached(Comings.DUE, 400_000);
+				check(helper, !Footprint.seen(server) && Footprint.warn(player) == null, "no footprint to begin with");
+				final int first = Footprint.leave(player, Footprint.Kind.WORMHOLE);
+				check(helper, first == Footprint.STEP && Incursion.due(server) == 400_000 - Footprint.STEP && Footprint.seen(server) && !Footprint.atCap(server),
+					"one big use should trim half a day: cut=%s due=%s", first, Incursion.due(server));
+				for (int i = 0; i < 25; i++) {
+					Footprint.leave(player, i % 2 == 0 ? Footprint.Kind.BREAKING : Footprint.Kind.MAKING);
+				}
+				check(helper, Footprint.atCap(server) && Footprint.used(server) == Footprint.CAP && Incursion.due(server) == 400_000 - Footprint.CAP,
+					"however many uses, the cap holds at 5 days: used=%s due=%s", Footprint.used(server), Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.WORMHOLE) == 0, "past the cap, another use trims nothing");
+				check(helper, "both".equals(Footprint.warn(player)) && Footprint.warn(player) == null, "Farwatch warns once about both kinds");
+				Footprint.reset(server);
+				check(helper, !Footprint.atCap(server) && Footprint.used(server) == 0 && Footprint.seen(server), "reset clears the wait cap but remembers seen");
+				server.overworld().setAttached(Comings.DUE, Footprint.FLOOR + 4_000);
+				final int clipped = Footprint.leave(player, Footprint.Kind.MAKING);
+				check(helper, clipped == 4_000 && Incursion.due(server) == Footprint.FLOOR, "never trims below the one-day floor: clipped=%s due=%s", clipped, Incursion.due(server));
+				check(helper, Footprint.leave(player, Footprint.Kind.BREAKING) == 0 && Incursion.due(server) == Footprint.FLOOR, "at the floor, trims nothing");
+			});
+		} finally {
+			server.getPlayerList().remove(player);
+		}
 		helper.succeed();
 	}
 

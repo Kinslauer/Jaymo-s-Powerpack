@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MIM",
+    "INI",
+    "MIM"
+  ],
+  "key": {
+    "M": "jaymospowers:meteoric_iron",
+    "I": "jaymospowers:star_metal_ingot",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "jaymospowers:citadel_core",
+    "count": 1
+  }
+}

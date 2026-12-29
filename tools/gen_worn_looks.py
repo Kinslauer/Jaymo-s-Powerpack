@@ -125,6 +125,14 @@ look('divers_circlet', dict(gold='e3b33c', gem='4fd4c4'),
      hat_part([box((-4, -7.2, -4), (8, 1, 8), 'gold', 'metal', inflate=0.45),
                box((-0.5, -7.8, -4.9), (1, 1, 1), 'gem', 'gem')]))
 
+look('tide_callers_diadem', dict(gold='c98f26', weed='3f8a5a', pearl='7fe6da'),
+     hat_part([box((-4, -7.0, -4), (8, 1, 8), 'gold', 'metal', inflate=0.45),
+               box((-1, -9.4, -4.9), (2, 2, 1), 'pearl', 'gem'),
+               box((-0.5, -7.6, -4.9), (1, 1, 1), 'gold', 'metal'),
+               box((-4.4, -8.6, -4.8), (1, 2, 1), 'gold', 'metal'),
+               box((3.4, -8.6, -4.8), (1, 2, 1), 'gold', 'metal'),
+               box((-4, -6.4, -4), (8, 1, 8), 'weed', 'leather', inflate=0.4)]))
+
 look('scouter_eyepiece', dict(steel='8d9299', brass='d6a846', red='d83834', lens='48d474'),
      hat_part([box((4.0, -6.0, -2.0), (1, 3, 3), 'steel', 'metal', inflate=0.15),
                box((4.2, -6.5, -1.5), (1, 1, 2), 'brass', 'metal'),
@@ -281,6 +289,18 @@ def ring(item, band, gem):
 ring('swiftfoot_ring', 'e6b83a', '6ae0e8')
 ring('delvers_ring', 'c8783a', 'a050e0')
 ring('gluttons_ring', 'e6b83a', 'e88aa0')
+# the rings of power: a gold band for the patrons' seven, silver for the dead kings' nine (stones by eye from their icons)
+ring('unseen_band', 'e1a818', 'ffea61')
+ring('emberheart_ring', 'e1a818', 'ce4242')
+ring('calm_sea_ring', 'b0babe', 'ebefef')
+ring('high_wind_ring', 'c0c0c0', '426ecf')
+for patron, stone in (('hearthkeepers', 'ff7575'), ('anvil_fathers', '75ffba'), ('deep_mothers', '75d1ff'), ('green_huntsmans', 'a3ff75'),
+                      ('lantern_wardens', '8c75ff'), ('crowned_suns', 'ffe875'), ('ash_whisperers', 'ff75ff')):
+    ring(patron + '_ring', 'e1a818', stone)
+for king, stone in (('first_king', '7575ff'), ('frost_king', '75ffd1'), ('blind_king', 'ffd175'), ('red_queen', 'ff7575'),
+                    ('plague_king', '75ff75'), ('shadow_king', '75d1ff'), ('horse_king', 'ff75d1'), ('mad_king', 'd175ff'),
+                    ('hound_king', 'd1ff75')):
+    ring('ring_of_the_' + king, 'c0c0c0', stone)
 
 # ---- feet ------------------------------------------------------------------------------------------------------------
 

@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
  * body blacking out and severing come from blows that many times as hard as before; a cut opens ({@link Bleeding#onHit})
  * and a body is halved or blown apart ({@code Dismember.halvable}, {@code BlastGore.gibs}) on the blow as {@link #felt}.</li>
  * <li>Harm on its own clock keeps its pace ({@link #KEEPS_PACE}: bleeding, hunger, thirst, drowning, cold, heat, parasites,
- * old age, being crushed in a wall), as does anything that passes invulnerability (the void, {@code /kill}) and Wounds'
+ * old age, being crushed in a wall) or takes a share of the whole life by itself (the Gatekeeper's ray), as does anything that passes invulnerability (the void, {@code /kill}) and Wounds'
  * own finishing step. Falls, fire, lava, poison, blasts, powers and every blow are divided.</li>
  * <li>Once a player is down, nothing changes ({@link Downed}): the downed health, the killing blow, the third blow,
  * executions and burning are as they were.</li>
