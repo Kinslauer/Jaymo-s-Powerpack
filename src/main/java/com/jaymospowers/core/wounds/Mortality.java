@@ -442,6 +442,8 @@ public final class Mortality {
 			net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 
 	static final Identifier PHASE = JaymosPowers.id("mortality");
+	/** The share of their health one raised by Ashen Eclipse gets up with. */
+	private static final float RAISED_HEALTH = 0.5F;
 	private static final TicketType WAKING = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING);
 
 	/** What downed each one who is dying now ({@link Downed} hands it over before it forgets), and who was executed. */
@@ -894,6 +896,10 @@ public final class Mortality {
 		}
 		DamageSource felled = FELLED.remove(player);
 		Boolean executed = EXECUTED.remove(player);
+		if (!on() && !player.isCreative() && !player.isSpectator() && !isFinal(player) && !Karma.pending(player)
+			&& !ZFighterAfterlife.among(player) && !com.jaymospowers.baubles.WornTotems.ready(player) && !unturnable(executed, cause(player, source, felled)) && raised(player)) {
+			return false;
+		}
 		if (!on() || player.isCreative() || player.isSpectator() || isFinal(player) || ZFighterAfterlife.among(player)
 			|| Karma.pending(player)
 			|| com.jaymospowers.baubles.WornTotems.ready(player)) {
@@ -908,7 +914,7 @@ public final class Mortality {
 		Cause cause = cause(player, source, felled);
 		Entity by = (felled != null ? felled : source).getEntity();
 		// (0.20.27) the dead, a witch, a vampire may make one of their own of them instead
-		boolean unturnable = Boolean.TRUE.equals(executed) || cause == Cause.LAVA || cause == Cause.VOID || cause == Cause.BEHEADED;
+		boolean unturnable = unturnable(executed, cause);
 		// already lying out cold on their way to waking (or rising turned): this death doesn't begin it all again
 		Wake waking = WAKES.get(player.getUUID());
 		if (waking != null && !unturnable) {
@@ -959,6 +965,9 @@ public final class Mortality {
 			leftForDead(player, cause, sub(source, felled), by, null, null);
 			return false;
 		}
+		if (ends && !unturnable && raised(player)) {
+			return false;
+		}
 		JaymosPowers.LOGGER.info("{} fell to {} ({}): {}{}", player.getScoreboardName(), cause.key(), source.getMsgId(),
 			ends ? "final" : "left for dead", sure ? " (sure wake " + (woken + 1) + " of " + SURE_WAKES + ")" : "");
 		if (ends) {
@@ -967,6 +976,42 @@ public final class Mortality {
 		}
 		leftForDead(player, cause, sub(source, felled), by, null, null);
 		return false;
+	}
+
+	/** A death nothing turns away: a deliberate execution, lava, the void, or no head. */
+	private static boolean unturnable(@Nullable Boolean executed, Cause cause) {
+		return Boolean.TRUE.equals(executed) || cause == Cause.LAVA || cause == Cause.VOID || cause == Cause.BEHEADED;
+	}
+
+	/**
+	 * In a hardcore world Ashen Eclipse may raise {@code player} from a death that would have been their last: up where they fell, whole, at half
+	 * their health, with nothing left on them that was killing them. Never from an execution, whoever's.
+	 */
+	private static boolean raised(ServerPlayer player) {
+		if (executing(player) || !com.jaymospowers.wreaths.WreathCalls.raises(player)) {
+			return false;
+		}
+		Dismember.unhalve(player);
+		Afflictions.clear(player);
+		// (what was stuck in them falls at their feet, as it would off a body: it's somebody's weapon)
+		for (Lodged.Pulled pulled : Lodged.takeAll(player)) {
+			player.spawnAtLocation(player.level(), pulled.stack());
+		}
+		if (Downed.isDowned(player)) {
+			Downed.undo(player.level(), player);
+		}
+		// (limbs too)
+		Wounds.undoAll(player);
+		Wounds.healAll(player);
+		player.setHealth(Math.max(1.0F, player.getMaxHealth() * RAISED_HEALTH));
+		Wounds.reconcile(player);
+		player.clearFire();
+		player.setAirSupply(player.getMaxAirSupply());
+		player.resetFallDistance();
+		player.removeEffect(MobEffects.POISON);
+		player.removeEffect(MobEffects.WITHER);
+		JaymosPowers.LOGGER.info("{} was raised by Ashen Eclipse", player.getScoreboardName());
+		return true;
 	}
 
 	/** (0.21.42) What finishes {@code player}'s turning, and the colour of its vignette ({@link #MID_TURNS}), or null. */
@@ -1159,6 +1204,7 @@ public final class Mortality {
 	private static void leftForDead(ServerPlayer player, Cause cause, @Nullable String sub, @Nullable Entity by, @Nullable Runnable turn,
 		@Nullable Integer tint, @Nullable String ownFading, @Nullable String ownWake) {
 		ServerLevel level = player.level();
+		com.jaymospowers.wreaths.WreathDeeds.fell(player);
 		boolean midTurn = tint != null && turn != null;
 		if (!midTurn) {
 			player.setAttached(WOKEN, player.getAttachedOrElse(WOKEN, 0) + 1);
@@ -1806,6 +1852,10 @@ public final class Mortality {
 	 */
 	static void succumb(ServerPlayer player, Cause cause) {
 		if (!player.isAlive()) {
+			return;
+		}
+		if (!player.isCreative() && !player.isSpectator() && !isFinal(player) && !Karma.below(player) && !Karma.pending(player) && !waking(player)
+			&& !ZFighterAfterlife.among(player) && !com.jaymospowers.baubles.WornTotems.ready(player) && raised(player)) {
 			return;
 		}
 		ended(player, cause);
