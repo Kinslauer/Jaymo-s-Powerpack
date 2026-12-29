@@ -22,7 +22,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The seven spells the Gatekeeper keeps for last ({@link GatekeeperLastSpells}). The far-reaching ones each run by themselves, so they can't reach another test's players. */
+/** The seven spells the Gatekeeper keeps for last ({@link GatekeeperLastSpells}). The far-reaching ones each run by themselves, so they can't reach another test's players, and none is in the batches everything else shares. */
 public final class GatekeeperLastSpellTests {
 	private static TheGatekeeper late(final GameTestHelper helper, final ServerPlayer player, final double x, final double z, final int stage) {
 		final TheGatekeeper g = keeper(helper, player, x, z);
@@ -33,7 +33,7 @@ public final class GatekeeperLastSpellTests {
 		return g;
 	}
 
-	@GameTest
+	@GameTest(environment = "jaymoskingdoms-test:gatekeeper_last")
 	public void hasOneThatStopsThem(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 6.2, 6.2);
 		final TheGatekeeper g = late(helper, player, 2.5, 2.5, TheGatekeeper.THIRD);
@@ -113,7 +113,7 @@ public final class GatekeeperLastSpellTests {
 		}
 	}
 
-	@GameTest(maxTicks = 140)
+	@GameTest(maxTicks = 140, environment = "jaymoskingdoms-test:gatekeeper_last")
 	public void stasisHolds(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 5.5, 5.5);
 		final TheGatekeeper g = late(helper, player, 2.5, 2.5, TheGatekeeper.THIRD);
@@ -213,7 +213,12 @@ public final class GatekeeperLastSpellTests {
 		final float had = g.getHealth();
 		casts(helper, g, TheGatekeeper.UNMAKE);
 		final boolean[] hurt = new boolean[1];
+		final String[] left = {""};
 		helper.onEachTick(() -> {
+			if (!wild.isRemoved() && g.behaviorState() != TheGatekeeper.UNMAKE && left[0].isEmpty()) {
+				left[0] = "it at " + helper.relativeVec(wild.position()) + ", " + wild.getHealth() + " in it, no AI " + wild.isNoAi() + ", rides " + wild.getVehicle() + ", under " + wild.getPassengers()
+					+ ", stays " + wild.isPersistenceRequired();
+			}
 			if (wild.isRemoved()) {
 				hurt[0] |= player.getHealth() < player.getMaxHealth();
 			} else {
@@ -221,7 +226,7 @@ public final class GatekeeperLastSpellTests {
 			}
 		});
 		helper.runAfterDelay(60, () -> {
-			check(helper, wild.isRemoved(), "it should be gone");
+			check(helper, wild.isRemoved(), "it should be gone (he left off with %s)", left[0]);
 			check(helper, g.getHealth() > had, "and what it was in him (%s, from %s)", g.getHealth(), had);
 			check(helper, hurt[0], "and whoever stood near it hurt (%s off it)", player.position().distanceTo(wild.position()));
 			// (MCA puts one of its own in a plain villager's place)
@@ -262,7 +267,7 @@ public final class GatekeeperLastSpellTests {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
+	@GameTest(maxTicks = 120, environment = "jaymoskingdoms-test:gatekeeper_last")
 	public void ascendsAndCantParry(final GameTestHelper helper) {
 		final ServerPlayer player = visitor(helper, 5.5, 5.5);
 		final TheGatekeeper g = late(helper, player, 2.5, 2.5, TheGatekeeper.KING);

@@ -392,6 +392,11 @@ public final class GatekeeperLastSpells {
 			return g.level() instanceof ServerLevel level && picks(g, level) != null;
 		}
 
+		/** Whether one he's chosen is still his to take: alive, and nobody's since (what else it does meanwhile doesn't save it). */
+		private static boolean stays(Mob m) {
+			return m.isAlive() && (m instanceof FalseGatekeeper machine ? !machine.broken() : !m.hasCustomName() && !m.isPersistenceRequired() && !m.isLeashed());
+		}
+
 		/** The one nearest his foe. */
 		private static @Nullable Mob picks(TheGatekeeper g, ServerLevel level) {
 			LivingEntity target = g.getTarget();
@@ -407,7 +412,7 @@ public final class GatekeeperLastSpells {
 
 		@Override
 		public boolean canContinue(TheGatekeeper g) {
-			return g.behaviorTicks() > UNMAKE_OUT || this.prey != null && this.prey.level() == g.level() && unmakes(g, this.prey);
+			return g.behaviorTicks() > UNMAKE_OUT || this.prey != null && this.prey.level() == g.level() && stays(this.prey);
 		}
 
 		@Override
