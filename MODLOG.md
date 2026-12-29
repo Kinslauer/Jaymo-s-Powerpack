@@ -20953,3 +20953,12 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - A test's plot lands anywhere in its chunk, and only the plot's own chunks were kept awake. Whoever stepped a few blocks over the edge could be in
   a sleeping one, frozen or not to be found. Now the ground a chunk out is awake before a test begins (`PlotGroundMixin`, `PlotWaitMixin`), and
   `PlotGroundTests` fails if it ever isn't. This is the likely cause of the Mercy wreath's Exchange failing now and then.
+
+## 0.40.6 (2026-12-29): Incursions keep a pace, and the stars go out (#4366)
+
+- **The pace**: a world that lands brings the next one sooner (40 days between them at first, down to 10), and one you stop wins some of that back. With the Gatekeeper dead they come half as often.
+- **No warning**: about one in eight is only seen once it's closing in, with 40 minutes left. Never your first.
+- **Stars go out** for every world lost, or broken with people on it. A lost world made whole again has its stars back.
+- **Karma**: when a living world breaks, only those who broke it answer for its people. Pushing it away no longer costs you karma if somebody else breaks it.
+- Operators: `/incursion pace [0-5]`, `/incursion stars <0-10>`.
+- `incursion.Pace` (new), `Comings`, `Endings`, `Aftermath`, `FallingSky`. Game tests in `IncursionTests`; not played.
