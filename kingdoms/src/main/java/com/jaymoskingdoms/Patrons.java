@@ -201,10 +201,14 @@ public final class Patrons {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(OpenShrine.TYPE, OpenShrine.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CallBoon.TYPE, CallBoon.CODEC);
+		Orders.register();
 		Turning.register();
 		ServerPlayNetworking.registerGlobalReceiver(CallBoon.TYPE, (payload, context) -> callBoon(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Patrons::tick);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> storyStart(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			Orders.release(handler.player);
+			storyStart(handler.player);
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			AT_SEA.remove(handler.player.getUUID());
 			Blessings.forget(handler.player.getUUID());
@@ -420,6 +424,7 @@ public final class Patrons {
 		}
 		if (shrine.key.equals(s.patron)) {
 			gain(sp, FAVOUR_PRAYER);
+			Orders.report(sp, shrine);
 		} else {
 			// (0.7.513) praying your way to another patron: the streak counts toward them, and your own patron notices each day
 			Patron mine = s.patronOf();
@@ -455,6 +460,9 @@ public final class Patrons {
 
 	/** (0.7.513) Turned to {@code p}: sworn with {@code favour}, the marks in {@code marks}, the old patron's timed boons ended. */
 	static void swornTurned(ServerPlayer sp, Patron p, int favour, long today, List<Mark> marks) {
+		if (Orders.dead(sp.level().getServer(), p)) {
+			return;
+		}
 		set(sp, state(sp).sworn(p, favour, today).withMarks(marks));
 		learn(sp, p);
 		Commandments.sworn(sp, p);
@@ -470,6 +478,9 @@ public final class Patrons {
 	}
 
 	static void swear(ServerPlayer sp, Patron p, int favour, long today) {
+		if (Orders.dead(sp.level().getServer(), p)) {
+			return;
+		}
 		// (a demon's Warlock is sworn to no god; rpg-classes-6: nor a grave knight)
 		if (Warlocks.despised(sp) || GraveKnight.sworn(sp)) {
 			return;
@@ -508,6 +519,7 @@ public final class Patrons {
 		}
 		set(sp, s.withDaily(new Daily(d.day, d.deeds, true)));
 		gain(sp, FAVOUR_OFFERING);
+		Orders.offered(sp, p);
 		sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.offered", coloured(p)));
 		// (temperament picks) a devout one of that god standing by sets aside the blood they minded
 		TemperamentWays.offered(sp, p);
@@ -524,6 +536,7 @@ public final class Patrons {
 		if (!s.sworn() || !p.key.equals(s.patron)) {
 			return;
 		}
+		Orders.deed(sp, p, kind);
 		long today = today(sp.level().getServer());
 		Daily d = s.daily.day == today ? s.daily : new Daily(today, 0, false);
 		int room = DEEDS_DAILY_MOST - d.deeds;
@@ -580,6 +593,8 @@ public final class Patrons {
 			if (!sp.isAlive()) {
 				continue;
 			}
+			Orders.release(sp);
+			Orders.tick(sp);
 			State s = state(sp);
 			if (s.sworn()) {
 				if (s.daily.day != today) {
@@ -654,6 +669,7 @@ public final class Patrons {
 	/** Puts back the state {@code sp} had before their story was told (the story was gone back into, {@link LifeStory}). */
 	static void restore(ServerPlayer sp, State state) {
 		set(sp, state);
+		Orders.release(sp);
 	}
 
 	/** The road came after the first start: the patron of the blood and the temperament may have changed, so seed again. */

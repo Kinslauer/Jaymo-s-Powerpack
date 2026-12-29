@@ -1,0 +1,8 @@
+{
+  "message.jaymoskingdoms.patron_fall.hint": "To call an incursion, crouch as you deal the killing blow with a Star Metal Ingot in your off hand. A world may be lost.",
+  "message.jaymoskingdoms.patron_fall.called": "%s takes the star metal. Another world begins to fall.",
+  "message.jaymoskingdoms.patron_fall.spent": "The patrons will take no more star metal until a world falls of its own accord. You keep the ingot.",
+  "message.jaymoskingdoms.patron_fall.busy": "%s refuses the offering. The skies must be clear. You keep the ingot.",
+  "message.jaymoskingdoms.patron_fall.travel": "%s waits for someone to reach another planet. You keep the ingot.",
+  "message.jaymoskingdoms.patron_fall.unavailable": "The altar is silent. You keep the ingot."
+}

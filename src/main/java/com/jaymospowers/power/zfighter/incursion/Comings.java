@@ -29,7 +29,7 @@ import net.minecraft.util.RandomSource;
  * Nothing is counted toward the next while one falls, but now and then a second comes over another world a few hours to a day after the
  * first ({@link #SECOND}, {@link Pace#two}), if the first is still on its way.
  */
-final class Comings {
+public final class Comings {
 	// ---- tuning ----
 	private static final int DAY = 24000, FIRST_DAYS = 20;
 	/** Give or take this part of the wait. */
@@ -52,7 +52,52 @@ final class Comings {
 	/** The second comes this long after the first, and up to this much more. */
 	private static final int SECOND_LEAST = DAY / 4, SECOND_MORE = DAY * 3 / 4;
 
+	/** One offering between natural falls, shared by every temple and kept across restarts. */
+	private static final AttachmentType<Boolean> OFFERED = AttachmentRegistry.create(JaymosPowers.id("incursion_offered"), b -> b.persistent(Codec.BOOL));
+
+	/** Days taken off the natural clock by pursuing colossi. */
+	private static final AttachmentType<Integer> HASTENED = AttachmentRegistry.create(JaymosPowers.id("incursion_hastened"), b -> b.persistent(Codec.INT));
+
 	private Comings() {
+	}
+
+	/** A temple victory brings the next fall forward, with its full warning and no second world. */
+	public static String offering(MinecraftServer server, String cause) {
+		if (Incursion.falling(server) || ShoreCradle.stayed(server) || !quiet(server)) {
+			return "busy";
+		}
+		ServerLevel home = server.overworld();
+		if (home.getAttachedOrElse(OFFERED, false)) {
+			return "spent";
+		}
+		if (!home.hasAttached(DUE) && !travelled(server)) {
+			return "travel";
+		}
+		if ("challenge".equals(cause)) {
+			return "ready";
+		}
+		RandomSource random = home.getRandom();
+		if ("hunt".equals(cause)) {
+			int taken = home.getAttachedOrElse(HASTENED, 0);
+			if (taken >= 5) {
+				return "spent";
+			}
+			int due = home.getAttachedOrElse(DUE, FIRST_DAYS * DAY);
+			home.setAttached(DUE, Math.max(COUNT, due - DAY));
+			home.setAttached(HASTENED, taken + 1);
+			return "nearer";
+		}
+		int target = comes(server, random);
+		if (target == Incursion.NONE) {
+			return "busy";
+		}
+		if ("stamp".equals(cause)) {
+			Incursion.unwarned(server, target);
+		}
+		home.setAttached(OFFERED, true);
+		home.removeAttached(SECOND);
+		home.setAttached(DUE, days(random, Pace.wait(server)));
+		return "called";
 	}
 
 	static void tick(MinecraftServer server) {
@@ -86,6 +131,8 @@ final class Comings {
 		boolean sudden = Pace.sudden(server, random);
 		int target = comes(server, random);
 		if (target != Incursion.NONE) {
+			home.removeAttached(OFFERED);
+			home.removeAttached(HASTENED);
 			if (sudden) {
 				Incursion.unwarned(server, target);
 			}

@@ -58,11 +58,14 @@ public final class SmallTalk {
 			// (Andy's picks k3, k8: a grievance hinted at, or one you know a hit on senses it; their own rarity, not small talk's)
 			return true;
 		}
-		if (v.getRandom().nextFloat() >= CHANCE) {
-			return false;
-		}
 		if (SharedHistory.canThank(player, v) || Menus.askedBy(player, v) || Quests.matter(player, v) || Introductions.wary(player, v)) {
 			// (a matter between you comes first: BubbleTalk's opening on it; and one wary of you makes no small talk)
+			return false;
+		}
+		if (TableGames.invite(player, v, first)) {
+			return true;
+		}
+		if (v.getRandom().nextFloat() >= CHANCE) {
 			return false;
 		}
 		long today = Deeds.today(player.level().getServer());

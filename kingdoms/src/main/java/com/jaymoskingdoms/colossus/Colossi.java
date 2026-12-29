@@ -211,7 +211,7 @@ public final class Colossi {
 	}
 
 	/** The foot landing: the blast, the rings and the sound. */
-	private static void thud(ServerLevel level, Vec3 spot, int colour) {
+	static void thud(ServerLevel level, Vec3 spot, int colour) {
 		Fx.blast(level, spot.add(0.0, 0.5, 0.0), (float) STRIKE_RADIUS, colour);
 		Fx.ring(level, spot.add(0.0, 0.1, 0.0), (float) STRIKE_RADIUS, colour);
 		Fx.ring(level, spot.add(0.0, 0.1, 0.0), (float) STRIKE_RADIUS * 2.5F, colour);
@@ -298,6 +298,7 @@ public final class Colossi {
 		sp.setAttached(HAUNT, new Haunt(now + (hunt ? HUNT_GAP : omenGap(broken)), hunt ? h.walks + 1 : h.walks, h.struck));
 		sound(sp, SoundEvents.BELL_RESONATE, sp.position(), 1.0F, hunt ? 0.3F : 0.45F);
 		if (hunt) {
+			com.jaymoskingdoms.Orders.wrath(sp, "hunt");
 			sound(sp, SoundEvents.WARDEN_EMERGE, at, 4.0F, 0.5F);
 		}
 	}
@@ -334,6 +335,9 @@ public final class Colossi {
 				c.leave();
 			}
 			return true;
+		}
+		if (Patrons.of(sp) != c.patron()) {
+			return false;
 		}
 		// the hunt
 		if (c.stamping()) {
@@ -397,6 +401,7 @@ public final class Colossi {
 
 	/** The colossus reached {@code sp}: they die, and the patron has had its due. */
 	private static void caught(ServerPlayer sp, ServerLevel level) {
+		com.jaymoskingdoms.Orders.wrath(sp, "stamp");
 		Commandments.forgive(sp, Commandments.COUNT);
 		sp.setAttached(HAUNT, new Haunt(0L, 0, haunt(sp).struck));
 		sp.kill(level);

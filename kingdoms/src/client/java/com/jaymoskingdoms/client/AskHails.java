@@ -70,6 +70,7 @@ public final class AskHails {
 	}
 
 	static void register() {
+		ChessScreen.register();
 		ClientPlayNetworking.registerGlobalReceiver(TalkNet.Ask.TYPE, (payload, context) -> {
 			// (a new question from them: anything of theirs held from a cut talk is over)
 			HELD.remove(payload.entityId());

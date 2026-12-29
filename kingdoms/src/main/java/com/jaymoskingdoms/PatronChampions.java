@@ -432,8 +432,27 @@ public final class PatronChampions {
 				FrontierWear.drop(level, c, FrontierWear.juggernautPiece(level));
 			}
 		}
-		if (c.templeId() >= 0) {
+		if (c.templeId() >= 0 && !Orders.dead(server, p)) {
 			Temples.slain(server, c.templeId(), Patrons.today(server));
+			for (ServerPlayer fighter : fighters) {
+				Orders.victory(fighter, p);
+			}
+			if (source.getEntity() instanceof ServerPlayer finisher && !fighters.contains(finisher)
+				&& finisher.level() == level && finisher.distanceTo(c) <= WorldTiers.CREDIT_RANGE) {
+				Orders.victory(finisher, p);
+			}
+			// The death callback can precede recording the last hit, including a one-hit victory.
+			if (source.getEntity() instanceof ServerPlayer killer && killer.level() == level && killer.isAlive()
+				&& !killer.isSpectator() && killer.distanceTo(c) <= WorldTiers.CREDIT_RANGE && killer.isShiftKeyDown()) {
+				ItemStack offering = killer.getOffhandItem();
+				if (!offering.isEmpty() && offering.getItem() == Spoils.powers("star_metal_ingot").getItem()) {
+					String outcome = PowersCompat.patronOffering(server, "offering");
+					if ("called".equals(outcome)) {
+						offering.shrink(1);
+					}
+					killer.sendSystemMessage(Component.translatable("message.jaymoskingdoms.patron_fall." + outcome, Patrons.coloured(p)));
+				}
+			}
 		}
 	}
 
@@ -521,7 +540,7 @@ public final class PatronChampions {
 			}
 			Patron p = null;
 			for (Patron h : Patrons.hunters(sp)) {
-				if (Turning.trial(sp, h) == 0.0F) {
+				if (!Orders.dead(server, h) && Turning.trial(sp, h) == 0.0F) {
 					p = h;
 					break;
 				}

@@ -245,6 +245,9 @@ public final class Temples {
 	 * their own near {@code spot}. */
 	private static @Nullable Patron draw(MinecraftServer server, ServerLevel level, BlockPos spot, BlockPos playerPos, String world) {
 		for (Patron p : Patron.values()) {
+			if (Orders.dead(server, p)) {
+				continue;
+			}
 			boolean taken = false;
 			for (Temple t : all(server)) {
 				if (t.patron().equals(p.key) && t.world().equals(world) && t.center().closerThan(spot, SAME_SPACING)) {
@@ -287,7 +290,7 @@ public final class Temples {
 		for (Temple t : List.copyOf(all(server))) {
 			ServerLevel level = world(server, t);
 			Patron p = t.patronOf();
-			if (level == null || p == null || !level.isPositionEntityTicking(t.altar())) {
+			if (level == null || p == null || Orders.dead(server, p) || !level.isPositionEntityTicking(t.altar())) {
 				continue;
 			}
 			boolean there = championThere(level, t);

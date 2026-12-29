@@ -147,7 +147,8 @@ public final class Shrine extends Block {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
-			return Patrons.offeringFor(stack) != null || Alms.coin(stack) && state.getValue(DEDICATION) != Dedication.NONE ? InteractionResult.SUCCESS
+			return Patrons.offeringFor(stack) != null || stack.getItem() == net.minecraft.world.item.Items.NETHER_STAR
+				|| stack.getItem() == net.minecraft.world.item.Items.TORCH || Alms.coin(stack) && state.getValue(DEDICATION) != Dedication.NONE ? InteractionResult.SUCCESS
 				: InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		long now = server.getGameTime();
@@ -163,6 +164,13 @@ public final class Shrine extends Block {
 			return InteractionResult.SUCCESS;
 		}
 		Dedication given = state.getValue(DEDICATION);
+		if (Orders.silent(sp, pos, state)) {
+			return InteractionResult.SUCCESS;
+		}
+		if (given != Dedication.NONE && Orders.use(sp, pos, given.patron(), stack)) {
+			OFFERING.put(sp.getUUID(), new Offer(pos.immutable(), now));
+			return InteractionResult.SUCCESS;
+		}
 		if (given != Dedication.NONE && Alms.coin(stack)) {
 			// coins go in the offering box: alms
 			Alms.give(sp, server, pos, given.patron(), stack);
@@ -172,6 +180,10 @@ public final class Shrine extends Block {
 		Patron p = Patrons.offeringFor(stack);
 		if (p == null) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (Orders.dead(server.getServer(), p)) {
+			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.order.silent", p.named()));
+			return InteractionResult.SUCCESS;
 		}
 		if (given == Dedication.NONE) {
 			server.setBlock(pos, state.setValue(DEDICATION, Dedication.of(p)), 3);
@@ -195,6 +207,9 @@ public final class Shrine extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
+			return InteractionResult.SUCCESS;
+		}
+		if (Orders.silent(sp, pos, state)) {
 			return InteractionResult.SUCCESS;
 		}
 		if (sp.isShiftKeyDown()) {

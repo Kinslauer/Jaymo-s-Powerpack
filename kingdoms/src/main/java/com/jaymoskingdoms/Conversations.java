@@ -907,7 +907,7 @@ public final class Conversations {
 	}
 
 	/** The villager stands where they are, turned to the player. */
-	private static void still(Mob mob, ServerPlayer player) {
+	static void still(Mob mob, ServerPlayer player) {
 		mob.getNavigation().stop();
 		Vec3 motion = mob.getDeltaMovement();
 		mob.setDeltaMovement(0.0, Math.min(motion.y, 0.0), 0.0);
