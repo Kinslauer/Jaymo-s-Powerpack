@@ -2284,6 +2284,11 @@ The Solmeri keep their own eye on the gold. About one day in eight that one of t
 
 **The four near galaxies** (new) (Andy, 2026-12-26). The four nearest galaxies each lead to a universe of their own. Our sun is yellow. The Wroth is our world's double under a sun that has always been red, and the people who grew up in its light learned cruelty. Under the small white sun lies Hail. Its days pass to a different beat, and the Frostborn stabilize the crossing so their ships can keep faith with both clocks. The fourth sun is blue.
 
+**The Hush** (new) (Claude's placement for Andy's other Overworlds, 2026-12-29, `docs/Other-Overworlds-Plan.md`). It is our own land, hill for hill, where people never came. No patron ever answered a prayer there because nobody made one, and nobody has ever died in it. The oaks were never cut. The deer look up at a stranger and go back to eating, since nothing on two legs has taught them otherwise. Those who go say the quiet is hard for the first hour and hard to leave after the second.
+
+**The lights between worlds** (new) (Claude's placement, 2026-12-29). Every world has a light of its own, and a little of it goes with those who live there. Send a falling world home whole and one of its people will put theirs in your hands. Kill the one who carries it and it falls just the same. Set in brass, that light remembers it is not from here and will show the way out: a Latchlight throws a door on the air, and a Waydial turns to one world and holds to it. No door is ever shut on the Hush, because nobody was there to shut it.
+
+
 (new) The elves trace their descent to a homeland apart from the Sylvan woods. In the Overworld a Hollow still keeps the knock her family used, and an orc guarding a crossing keeps faith with the ferryman who saved him. Either can take service with someone who spared them.
 
 (new) Sovren Mere still calls the ninth watch at the broken gate. Issen Pennant keeps a place at dinner. Branik Sedge, Veska Flint, Keth Orven and Dovel Marran each have their own reasons to take the road with someone who heard them out.
