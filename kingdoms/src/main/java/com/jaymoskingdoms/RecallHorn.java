@@ -104,7 +104,6 @@ public final class RecallHorn {
 		}
 		// (class trees) an order given: the Warlord's
 		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
-		long now = level.getGameTime();
 		int heard = 0;
 		Villager only = null;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(RANGE),
@@ -113,13 +112,7 @@ public final class RecallHorn {
 			if (!answers(v, player)) {
 				continue;
 			}
-			Followers.take(v, player, Followers.FOLLOW);
-			QuickOrders.close(v, player, QuickOrders.CLOSE_TICKS);
-			LeaningDrift.ordered(v, QuickOrders.COME);
-			double far = Math.sqrt(v.distanceToSqr(player));
-			if (far > ARRIVED) {
-				ON_THE_WAY.put(v.getUUID(), new Answering(v, player.getUUID(), now + MOST_TICKS, far));
-			}
+			call(level, v, player);
 			heard++;
 			only = v;
 		}
@@ -132,12 +125,23 @@ public final class RecallHorn {
 		}
 	}
 
+	/** {@code v} heard {@code player}'s horn (this one, or {@link GuildHorn}): they leave their post and make their way over. */
+	static void call(ServerLevel level, Villager v, ServerPlayer player) {
+		Followers.take(v, player, Followers.FOLLOW);
+		QuickOrders.close(v, player, QuickOrders.CLOSE_TICKS);
+		LeaningDrift.ordered(v, QuickOrders.COME);
+		double far = Math.sqrt(v.distanceToSqr(player));
+		if (far > ARRIVED) {
+			ON_THE_WAY.put(v.getUUID(), new Answering(v, player.getUUID(), level.getGameTime() + MOST_TICKS, far));
+		}
+	}
+
 	/**
 	 * Whether {@code v} answers {@code player}'s call: not one who won't follow by their commandments, doesn't share a
 	 * tongue with them (a thrall or a fledgling at night knows their master's will without one), has turned on them or is
 	 * far gone with the Murmur, and not a hand aboard a ship under way (one aboard a ship lying still steps off).
 	 */
-	private static boolean answers(Villager v, ServerPlayer player) {
+	static boolean answers(Villager v, ServerPlayer player) {
 		if (Commandments.refusesCommand(v, player, "follow")) {
 			return false;
 		}

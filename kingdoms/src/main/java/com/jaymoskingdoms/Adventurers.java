@@ -164,7 +164,7 @@ public final class Adventurers {
 		Identifier first = JaymosKingdoms.id("adventurer_talk");
 		UseEntityCallback.EVENT.addPhaseOrdering(first, Event.DEFAULT_PHASE);
 		UseEntityCallback.EVENT.register(first, (player, level, hand, entity, hit) -> {
-			if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || sp.isSpectator() || sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty()
+			if (!(player instanceof ServerPlayer sp) || hand != InteractionHand.MAIN_HAND || sp.isSpectator() || sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() && !sp.getMainHandItem().is(GuildRank.MARK)
 				|| !(entity instanceof VillagerEntityMCA v) || !is(v) || Downed.isDowned(v) || PowersCompat.outOfPlay(sp) || FOES.containsKey(v.getUUID())) {
 				return InteractionResult.PASS;
 			}
@@ -741,8 +741,10 @@ public final class Adventurers {
 		v.setPersistenceRequired();
 		v.setHomeTo(table, 12);
 		// (a guild with a name draws better ones: TavernGuild)
-		AdventurerClasses.make(v, cls, AdventurerClasses.roll(level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null, random)
-			+ TavernGuild.RECRUIT_LEVELS * TavernGuild.tierAt(level.getServer(), seat));
+		// (and so does a player with one, if they're about: GuildRank)
+		ServerPlayer near = level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null;
+		AdventurerClasses.make(v, cls, AdventurerClasses.roll(near, random) + TavernGuild.RECRUIT_LEVELS * TavernGuild.tierAt(level.getServer(), seat)
+			+ GuildRank.hireLevels(near));
 		v.setAttached(LEAVES, now + STAY + random.nextInt(STAY_MORE));
 		LOADED.add(v);
 		if (!first) {
@@ -773,6 +775,10 @@ public final class Adventurers {
 		if (forHouse != null) {
 			words = forHouse;
 		}
+		if (house != null && !cold) {
+			// (their own mark, seen on them: GuildRank)
+			words = GuildRank.greeting(player, v, words, forHouse == null && !own && talks < KNOWN);
+		}
 		Classes.PlayerClass cls = AdventurerClasses.of(v);
 		if (cls != null) {
 			words = TavernMembers.card(v, Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v),
@@ -791,6 +797,11 @@ public final class Adventurers {
 		boolean fresh = had == 0L || had % 100000L != today % 100000L;
 		int usual = AdventurerClasses.price(v), price = GuildHouses.price(player, house, usual);
 		List<Menus.Choice> choices = new ArrayList<>();
+		Quest done = Quests.doneFor(player, v);
+		if (done != null) {
+			// (the guild's harder work, back with whoever gave it: GuildRank)
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.done", Quests.title(done)), p -> Quests.bringBack(p, v, done)));
+		}
 		choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.story"), fresh, p -> story(p, v, today)));
 		if (own) {
 			// (one of your guild's: they live here; what you lent them, and letting them go: TavernMembers)
@@ -823,6 +834,10 @@ public final class Adventurers {
 					members < places && (sign == 0 || Money.canPay(player, Money.worth(sign))), p -> TavernMembers.signOn(p, v, mine, sign)));
 			}
 		}
+		if (house != null && !cold && !Introductions.wary(player, v)) {
+			// (Andy's RPG ports picks ga-rank, ga-mark, ga-horn and rg-seal: their own name in the guild, and what it can have)
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.rank"), p -> GuildRank.ask(p, v, house)));
+		}
 		if (v.level() instanceof ServerLevel level) {
 			// (Andy's Taverns & Adventurers picks r4 and h4: a rumour, cheaper from the map room's teller; what they'd want here)
 			int rumour = TavernRooms.teller(level, v) ? RUMOUR_TOLD : RUMOUR;
@@ -854,6 +869,14 @@ public final class Adventurers {
 			Speech.GOLD);
 		// (pointed there by someone: if they go, the place's film may say its name)
 		com.jaymoskingdoms.films.PlaceIntros.toldOf(player, at);
+	}
+
+	/** {@code v} stays on a while yet, for someone with business with them (a guild member lives here, and isn't leaving). */
+	static void stayOn(ServerLevel level, Villager v) {
+		if (is(v) && !TavernMembers.is(v)) {
+			v.setAttached(LEAVES, Math.max(v.getAttachedOrElse(LEAVES, 0L), level.getGameTime() + STAY_TALKED));
+			GOING.remove(v.getUUID());
+		}
 	}
 
 	private static void story(ServerPlayer player, VillagerEntityMCA v, long today) {

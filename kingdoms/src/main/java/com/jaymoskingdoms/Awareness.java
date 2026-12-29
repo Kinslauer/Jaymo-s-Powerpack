@@ -187,9 +187,9 @@ public final class Awareness {
 		Hearing.noise(level, at, reach, who, kind);
 	}
 
-	/** How far {@code player}'s own noise carries, as a share: less sneaking, and less with Quiet Step or Muffled boots. */
+	/** How far {@code player}'s own noise carries, as a share: less sneaking, and less with Quiet Step, Muffled boots or the Syndicate's seal ({@link GuildSeals}). */
 	static double noise(ServerPlayer player) {
-		return Rangers.quiet(player) * TinkerPerks.footfall(player) * WildShapes.quiet(player) * baseNoise(player);
+		return Rangers.quiet(player) * TinkerPerks.footfall(player) * WildShapes.quiet(player) * GuildSeals.steps(player) * baseNoise(player);
 	}
 
 	private static double baseNoise(ServerPlayer player) {

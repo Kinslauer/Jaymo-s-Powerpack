@@ -40,6 +40,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.Storefronts.offers((Villager)(Object)this, player);
 		// (0.7.519) and a trade charter partner's people pay less
 		com.jaymoskingdoms.Treaties.prices((Villager)(Object)this, player);
+		// the Gilded Compass's seal, worn: a little off everywhere
+		com.jaymoskingdoms.GuildSeals.prices((Villager)(Object)this, player);
 		// (0.7.523) and how they feel about you: fond ones charge less, sour ones more
 		com.jaymoskingdoms.Bearings.prices((Villager)(Object)this, player);
 		// (Andy's pick E3) a frightened trader haggles your way, and one who finds you attractive is kinder

@@ -131,10 +131,10 @@ public final class Fear {
 		return who instanceof Villager || who instanceof WanderingTrader || who instanceof Folk || Temperaments.humanoid(who) && !(who instanceof Enemy);
 	}
 
-	/** Whether {@code who} can be frightened at all: not a player out of play, nor one fed at a heroes' feast, fearless or bold with wine (a boss shrugs off the first frights, {@link Legendary}). */
+	/** Whether {@code who} can be frightened at all: not a player out of play, nor one fed at a heroes' feast, fearless, bold with wine or steadied by the guild's horn (a boss shrugs off the first frights, {@link Legendary}). */
 	static boolean can(LivingEntity who) {
 		return (!(who instanceof Player p) || !p.isSpectator() && !p.isCreative()) && !HeroesFeast.fed(who) && !Paladins.fearless(who)
-			&& !OliveLands.bold(who);
+			&& !OliveLands.bold(who) && !GuildHorn.steadied(who);
 	}
 
 	/** Whether {@code e} is something dreadful that frightens by being seen. */
