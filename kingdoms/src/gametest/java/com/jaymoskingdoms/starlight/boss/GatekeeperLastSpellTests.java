@@ -198,10 +198,13 @@ public final class GatekeeperLastSpellTests {
 		final Vec3 at = helper.absoluteVec(new Vec3(6.5, 1.0, 4.5));
 		wild.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		helper.getLevel().addFreshEntity(wild);
+		// (set down after: the third to arrive in a crowd on a floor with nothing under it is put on the ground somewhere near, OffRoofs)
+		wild.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
 		final Mob named = EntityTypes.HUSK.create(helper.getLevel(), EntitySpawnReason.NATURAL);
 		named.setCustomName(net.minecraft.network.chat.Component.literal("Harl"));
 		named.snapTo(at.x, at.y, at.z + 2.0, 0.0F, 0.0F);
 		helper.getLevel().addFreshEntity(named);
+		named.snapTo(at.x, at.y, at.z + 2.0, 0.0F, 0.0F);
 		final List<Mob> safe = List.of(named, helper.spawn(EntityTypes.HUSK, new BlockPos(1, 1, 6)), helper.spawn(EntityTypes.WOLF, new BlockPos(3, 1, 6)),
 			helper.spawn(EntityTypes.VILLAGER, new BlockPos(6, 1, 2)), helper.spawn(EntityTypes.HORSE, new BlockPos(1, 1, 4)), helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1)));
 		for (final Mob m : safe) {
