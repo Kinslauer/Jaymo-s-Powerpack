@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 16:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,7 +24,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
+- [ ] #4417 the Solmeri's charged punch lands where you aim (Powers, 2026-12-29)
 - [ ] #4401 The trash tab matches the powers tab and takes a drop anywhere on it, and the Maw is city (Powers, Kingdoms, 2026-12-29)
 - [ ] #4399 space - land at any level, and no heat or cold for the ki attuned and the Solmeri (Powers, Kingdoms, 2026-12-29)
 - [ ] #4398 Incursions called at a shrine or on the hunt (Powers, Kingdoms, 2026-12-29)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4320 The lands can join in the Overworld's place, and come apart again (operators, test worlds) (Powers, 2026-12-27)
 - [ ] #4319 Porbeagle, oceanic whitetip, tiger shark, shark bites and pups in buckets (Powers, Kingdoms, 2026-12-27)
 - [ ] #4317 The joined land, to look over before it can happen (Powers, 2026-12-27)
-- [ ] #4316 falling worlds are remembered, and the Farwatch on breaking them (Powers, Kingdoms, 2026-12-27)
-- [ ] #4315 stronger guards, and players keep their feet (Powers, Kingdoms, Kitchen, 2026-12-27)
-- …and 1616 older ones.
+- …and 1618 older ones.
 
 ## Health
 
