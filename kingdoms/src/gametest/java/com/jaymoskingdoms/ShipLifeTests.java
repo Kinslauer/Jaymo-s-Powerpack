@@ -71,7 +71,8 @@ public final class ShipLifeTests {
 	}
 
 	/** (in a batch of its own: pillagers would frighten the other tests' villagers) */
-	@GameTest(maxTicks = 600, environment = "jaymoskingdoms-test:apart")
+	// (time enough for those who get in each other's way on so small a deck to give up, wait and be sent somewhere else: ShipLife.STUCK)
+	@GameTest(maxTicks = 1500, environment = "jaymoskingdoms-test:apart")
 	public void illagersOnAShipAtAnchorFindThingsToDo(final GameTestHelper helper) {
 		final BlockPos helm = DeckTests.ship(helper);
 		// (walls round her decks that aren't hers, so nobody's over the side)
