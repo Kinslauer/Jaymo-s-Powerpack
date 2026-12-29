@@ -31,6 +31,7 @@ public final class ModelPoses {
 		HandHoldPose.apply(model, state);
 		CastPose.apply(model, state);
 		GunAimPose.apply(model, state);
+		com.jaymoskingdoms.client.scenes.ScenePose.apply(model, state);
 		TalkPose.apply(model, state);
 		HangPose.apply(model, state);
 		HordePoses.apply(model, state);

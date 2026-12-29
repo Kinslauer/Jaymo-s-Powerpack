@@ -124,7 +124,7 @@ Each role is a person or a creature of the tale. The asker is always the role `g
 
 - `at`: `home` (where the asker stood), `town` (their town's seat), `other_town` (the nearest other settlement),
   `wild` (open ground), `road` (on a road out of town, else wild), `ruin` (the nearest ruin or buried treasure, else
-  wild), `camp` (the nearest raider camp, else wild), `near` (a few dozen blocks from `from`), `monolith` (the nearest
+  wild), `camp` (the nearest raider camp, else wild), `goblins` (the nearest goblin village no player leads, else wild: gate the start with `near:goblins`), `near` (a few dozen blocks from `from`), `monolith` (the nearest
   sleeper's stone, `Monoliths`), `monolith_town` (the settlement nearest that stone), `burnt` (the city the Solmeri left, `BurntCity`; `mark` says which spot of it:
   `street`, `hooks`, `long_table`, `rack`, `bracket`, `horse`, `tower`, `camp`, `box`), `wall` (a barn and a wall put up near the asker, `DobsWall`; `mark`: `wall`, in front of it, or `top`), `hay` (a haystack, a barn, a low wall and a hay cart put up near the asker, `HayYard`; `mark`: `hay`, `cart`, `calf`, `wall`, `barn`), and with Jaymo's Powers
   `zf:shrine`, `zf:tower`, `zf:lookout` (the nearest sky shrine, the white Tower, the Lookout: `ZFighterTales.place`).
@@ -158,6 +158,7 @@ Every step has `do`, and may have:
 | `wait` | `days`, `wake`, `letter` | The tale rests `[least, most]` days. `wake`: `giver` (their **!** returns; talking to them goes on), `letter` (a runner brings `letter`: `{ "from", "lines" }`; opening it goes on), `none` (it just goes on). |
 | `defend` | `at`, `waves`, `foes`, `stars`, `from` | Hold the town through so many waves after dark. `from`: a place the waves come from the side of (the sleeper's stone). |
 | `zfighter` | `op`, `arg` | A Z Fighter's beat, asked of Jaymo's Powers (`ZFighterTales`). Begun once, then checked each second until it says how it came out; that answer is the roll `zf` (`"?zf=begun"`). `saga` (`arg` a saga's key: asks how hard, begins it; `begun`/`none`), `pass` (`<saga>:<step>`: that talking step is done), `wait` (`<saga>:<step>`: until the fighter is past it; `done`/`lost`), `fate` (`arg` a story foe: `spared`/`killed`/`left`/`home`), and the beats `palm`, `lesson`, `pillars` (`world`/`strength`/`curious`), `chamber_door`, `show_form`, `pulse`, `scar`, `band`, `home`, and the Rival's Road's (`ZFighterRival`): `rival_trains` (`found`), `rival_challenge` (`accepted`/`refused`), `rival_duel` (`won`/`lost`/`killed`/`missed`), `rival_tourney` (`final_won`/`final_lost`/`bitter`/`went_on`/`alone`), `rival_camp` (`saved`/`lost`/`dead`), and The Chamber-Worn's Years' (`ZFighterChamberWorn`): `cw_marks` (`found`), `cw_ask` (`quiet`), `cw_story` (`told`), `cw_trial` (`stopped`/`met`), and Under the Full Moon's (`ZFighterFullMoon`): `fm_trail` (`found`), `fm_rebuild` (`arg` `lied` if the fighter lied to the family; `rebuilt`), `fm_walk` (`gone`), `fm_elder` (`noticed`), `fm_fire` (`passed`), `fm_night` (`mastered`), and The Tinkerer's Children's (`ZFighterChildren`): `tc_spot` (`found`), `tc_follow` (`home`), `tc_meet` (`bring`/`leave`), `tc_bring` (`brought`/`lost`), `tc_leave` (`left`), and The Unanswered Letter's (`SolmereHearing`): `letter_sky` (`done` once they can get out into deep space, `over` if the letter has ended for them), `letter` (`read`/`given`/`burnt`), and The One Who Came Down's (`SolmereCameDown`): `dob_fight` (`won`/`lost`), `dob_end` (`arg` `hid`/`handed`/`won`/`let`/`lost`; `done`), and The Child Who Fell's (`SolmereChild`): `child_sky` (`done` once they can get out past the sky; the condition `zf:child:sky` is the same), `child_fly` (she is on their back; `landed` once the warriors have met them on Solmere), `child_home` (`home`/`gate`), `child_end` (`arg` `home`/`gate`/`stay`; `done`), and The Ones Who Carved the Sea's (`SolmereBell`): `bell_asked` (`done` at once), `bell_up` (the bell is out of the water), `bell_told` (Harrod has said what it is), `bell_say` (`across`/`square`/`left`), `bell_end` (`done` once that has been seen to). Those that are played on Solmere (`Tales.ON_SOLMERE`) go on while the player is there; every other step waits till they are home. An `arg` of `{pos:<place>}` is handed over as that place's "x y z". |
+| `cutscene` | `play`, `at`, `near`, `cast` | An acted scene (`docs/Cutscenes.md`): `play` its file in `story_scenes/`, `cast` which of the tale's roles play which of its. Begins within `near` blocks of `at` (left out: where the player stands). How it came out is `cut` (`"?cut=told"`). |
 | `escort` | `who`, `to` | Walk `who` to the place alive. `"with": ["role", ...]`: others of the cast who keep up with them (set out for the walk even if they're `"late": true`; their own `if` still counts). |
 | `pack` | `at`, `foes`, `count`, `stars` | A pack waits at the place; kill them all. |
 | `build` | `at`, `blocks`, `count` | Place so many blocks (`minecraft:oak_fence`, `#minecraft:fences`) at the place. |
@@ -199,6 +200,12 @@ Every step has `do`, and may have:
   proud or suspicious: a warning; brave or dutiful: asking to join; the rest: thanks). Nobody comes back from the
   dead, and only a fighter comes back armed or to join (otherwise revenge becomes a warning, joining becomes thanks).
 - `failed`: true writes it in the journal's Past page as failed.
+- `story`: a chapter of the player's own story (`PlayerStory`), which every villager can read: `truth_told` (they told people a
+  truth that cost them something; folk speak of it for good) or `truth_kept` (they found one out and said nothing: nobody ever
+  knows). Any later tale about a lie uses the same two.
+- `effects` (also on a step, done as it opens): what it does to the places it's about (`TaleWorld`): `goblins_burned`,
+  `goblins_left` (the tale's `goblins` place stands empty), `towns_friends`, `towns_rivals` (the tale's town and its
+  `other_town`; never a player's own realm, a lord and vassal, or two at war).
 
 ### conditions and switches
 
@@ -398,6 +405,7 @@ Anywhere a condition goes (`if`, `needs`, `bars`, a switch's `?` key), besides `
 | `since:<tale>>=N` | that tale ended at least N days ago (false if it never has) |
 | `met:<role>` | they've spoken with, or stood near, that one of the cast |
 | `companion`, `companion:<belief>` | a companion is with them (one who holds that belief) |
+| `near:goblins`, `near:other_town` | a goblin village, or another settlement, lies within a tale's reach of the player (`TaleWorld`) |
 | `exists:<item id>` | that item is in the game (a path that needs something another of the pack's mods makes) |
 | `zfighter`, `zf:<key>` | (Jaymo's Powers) they fight with ki; `zf:active`, `zf:form`, `zf:band`, `zf:ward`, `zf:done:<saga>`, `zf:saga:<saga>`, `zf:fate:<foe>:<how>`, `zf:why:<answer>`, `zf:rival:<saved\|lost\|dead>`, `zf:chamber:N` (been into the Time Chamber N times or more), `zf:moon_seen` (a villager saw the ape the night it took them), `zf:step>=N` |
 

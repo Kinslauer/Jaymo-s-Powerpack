@@ -214,6 +214,10 @@ final class TaleWays {
 			Patron patron = Patrons.of(player);
 			return c.substring(7).equals("none") ? patron == null : patron != null && patron.key.equals(c.substring(7));
 		}
+		if (c.startsWith("near:")) {
+			// (somewhere of that kind lies near enough to be part of it: TaleWorld)
+			return TaleWorld.near(player, c.substring(5));
+		}
 		if (c.startsWith("dress:")) {
 			return dress(player).contains(c.substring(6));
 		}

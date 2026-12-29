@@ -1,0 +1,671 @@
+{
+  "speaker": "story.jaymoskingdoms.bread.vesna",
+  "color": "B8C8E0",
+  "start": "open",
+  "marks": {
+    "door": {
+      "ahead": -9,
+      "side": 0,
+      "face": 0
+    },
+    "yours": {
+      "ahead": -6.4,
+      "side": -1.5,
+      "face": 0
+    },
+    "second": {
+      "ahead": -6.4,
+      "side": 1.5,
+      "face": 0
+    },
+    "hers": {
+      "ahead": 2.5,
+      "side": -6.4,
+      "face": 90
+    },
+    "beside": {
+      "ahead": 0.4,
+      "side": -7.2,
+      "face": 80
+    },
+    "his": {
+      "ahead": 2.5,
+      "side": 6.4,
+      "face": -90
+    },
+    "by_him": {
+      "ahead": 0.4,
+      "side": 7.2,
+      "face": -80
+    },
+    "far": {
+      "ahead": 6.6,
+      "side": 0,
+      "face": 180
+    },
+    "karrows": {
+      "ahead": 5.4,
+      "side": 3.8,
+      "face": -135
+    },
+    "up": {
+      "ahead": -4,
+      "side": -8,
+      "face": 45
+    },
+    "out": {
+      "ahead": -11,
+      "side": 0,
+      "face": 180
+    }
+  },
+  "cast": {
+    "you": {
+      "at": "door"
+    },
+    "ally": {
+      "at": "second",
+      "maybe": true
+    },
+    "vesna": {
+      "at": "hers",
+      "name": "story.jaymoskingdoms.bread.vesna",
+      "female": true
+    },
+    "ondric": {
+      "at": "his",
+      "name": "story.jaymoskingdoms.bread.ondric"
+    },
+    "karrow": {
+      "at": "karrows",
+      "name": "story.jaymoskingdoms.bread.karrow",
+      "maybe": true
+    },
+    "serrat": {
+      "at": "far",
+      "name": "story.jaymoskingdoms.bread.serrat",
+      "maybe": true
+    }
+  },
+  "nodes": {
+    "open": {
+      "play": [
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "pause",
+          "ticks": 10
+        },
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "yours",
+          "face": "vesna"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.pass",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.you_have",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.bakery"
+        },
+        {
+          "do": "shot",
+          "kind": "wide",
+          "on": "serrat",
+          "with": "karrow"
+        },
+        {
+          "do": "face",
+          "who": "serrat",
+          "at": "karrow"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "karrow",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.look_at_me"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "vesna",
+          "with": "karrow"
+        },
+        {
+          "do": "face",
+          "who": "vesna",
+          "at": "karrow"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.not_you",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "face",
+          "who": "vesna",
+          "at": "ondric"
+        }
+      ],
+      "by": "vesna",
+      "say": "story.jaymoskingdoms.bread.stand",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.bread.r.stand",
+          "to": "stood"
+        },
+        {
+          "text": "story.jaymoskingdoms.bread.r.sit",
+          "to": "sat"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "torn": {
+      "by": "vesna",
+      "say": "story.jaymoskingdoms.bread.torn",
+      "shot": "shoulder",
+      "replies": [
+        {
+          "text": "story.jaymoskingdoms.bread.r.stand",
+          "to": "stood"
+        },
+        {
+          "text": "story.jaymoskingdoms.bread.r.sit",
+          "to": "sat"
+        }
+      ],
+      "both": true,
+      "torn": "torn"
+    },
+    "stood": {
+      "result": "stood",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "track",
+          "on": "you"
+        },
+        {
+          "do": "walk",
+          "who": "you",
+          "to": "beside",
+          "face": "ondric"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "vesna",
+          "with": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 14
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.it_was_you",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "pause",
+          "ticks": 26
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.yes",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.held",
+          "still": true
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.nodded",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "karrow",
+          "with": "ondric"
+        },
+        {
+          "do": "face",
+          "who": "karrow",
+          "at": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.pushed",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "ondric",
+          "with": "karrow"
+        },
+        {
+          "do": "face",
+          "who": "ondric",
+          "at": "karrow"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.last_thing",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "karrow",
+          "with": "ondric"
+        },
+        {
+          "do": "act",
+          "who": "karrow",
+          "pose": "hang_head"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.hear_it",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "karrow"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.another_way",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "face",
+          "who": "ondric",
+          "at": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.no_night",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.why_bread",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.only_thing",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "vesna",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "vesna",
+          "at": "you"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.somewhere_else",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "ondric",
+          "from": "up",
+          "up": 3
+        },
+        {
+          "do": "leave",
+          "who": "vesna",
+          "to": "out"
+        },
+        {
+          "do": "act",
+          "who": "ondric",
+          "pose": "sit",
+          "wait": -20
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    },
+    "sat": {
+      "result": "sat",
+      "play": [
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "you",
+          "with": "vesna"
+        },
+        {
+          "do": "act",
+          "who": "you",
+          "pose": "hang_head"
+        },
+        {
+          "do": "pause",
+          "ticks": 20
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "karrow",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.ill_stand"
+        },
+        {
+          "do": "walk",
+          "who": "karrow",
+          "to": "beside",
+          "face": "ondric"
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "vesna",
+          "with": "karrow"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.it_was_you_2",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "pause",
+          "ticks": 26
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.yes",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.held",
+          "still": true
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.nodded",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "karrow",
+          "with": "ondric"
+        },
+        {
+          "do": "face",
+          "who": "karrow",
+          "at": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.pushed",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "two",
+          "on": "ondric",
+          "with": "karrow"
+        },
+        {
+          "do": "face",
+          "who": "ondric",
+          "at": "karrow"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.last_thing",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "karrow",
+          "with": "ondric"
+        },
+        {
+          "do": "act",
+          "who": "karrow",
+          "pose": "hang_head"
+        },
+        {
+          "do": "say",
+          "who": "karrow",
+          "line": "story.jaymoskingdoms.bread.hear_it",
+          "still": true
+        },
+        {
+          "do": "rest",
+          "who": "karrow"
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "vesna",
+          "with": "ondric"
+        },
+        {
+          "do": "say",
+          "who": "vesna",
+          "line": "story.jaymoskingdoms.bread.another_way",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "over",
+          "on": "ondric",
+          "with": "vesna"
+        },
+        {
+          "do": "face",
+          "who": "ondric",
+          "at": "vesna"
+        },
+        {
+          "do": "say",
+          "who": "ondric",
+          "line": "story.jaymoskingdoms.bread.no_night",
+          "still": true
+        },
+        {
+          "do": "shot",
+          "kind": "close",
+          "on": "vesna",
+          "with": "you"
+        },
+        {
+          "do": "face",
+          "who": "vesna",
+          "at": "you"
+        },
+        {
+          "do": "pause",
+          "ticks": 24
+        },
+        {
+          "do": "shot",
+          "kind": "still",
+          "on": "ondric",
+          "from": "up",
+          "up": 3
+        },
+        {
+          "do": "leave",
+          "who": "vesna",
+          "to": "out"
+        },
+        {
+          "do": "act",
+          "who": "ondric",
+          "pose": "sit",
+          "wait": -20
+        },
+        {
+          "do": "pause",
+          "ticks": 30
+        },
+        {
+          "do": "dark",
+          "ticks": 24
+        }
+      ],
+      "end": true
+    }
+  }
+}

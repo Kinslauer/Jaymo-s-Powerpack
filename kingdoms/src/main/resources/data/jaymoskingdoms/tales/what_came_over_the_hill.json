@@ -1,0 +1,683 @@
+{
+  "title": "What Came Over The Hill",
+  "start": {
+    "by": "giver",
+    "jobs": [
+      "farmer",
+      "shepherd",
+      "mason",
+      "fletcher",
+      "butcher",
+      "leatherworker"
+    ],
+    "weight": 2,
+    "needs": [
+      "near:goblins",
+      "near:other_town"
+    ]
+  },
+  "cast": {
+    "reeve": {
+      "name": "Wystan Orrell",
+      "body": "villager",
+      "job": "mason",
+      "female": false,
+      "at": "graves",
+      "hours": "evening"
+    },
+    "widow": {
+      "name": "Edda Thack",
+      "body": "villager",
+      "job": "baker",
+      "female": true,
+      "at": "over"
+    },
+    "nub": {
+      "name": "Old Nub",
+      "body": "villager",
+      "heritage": "goblin",
+      "variant": "cavegrub",
+      "female": false,
+      "at": "hedge"
+    }
+  },
+  "places": {
+    "cote": {
+      "at": "wild",
+      "from": "home",
+      "dist": [
+        90,
+        170
+      ],
+      "name": "the sheepcote on the hill"
+    },
+    "over": {
+      "at": "other_town",
+      "name": "the village over the hill"
+    },
+    "goblins": {
+      "at": "goblins",
+      "name": "the goblins' village"
+    },
+    "hedge": {
+      "at": "near",
+      "from": "goblins",
+      "dist": [
+        80,
+        110
+      ],
+      "name": "the thorn hedge below the goblins' village"
+    },
+    "graves": {
+      "at": "near",
+      "from": "home",
+      "dist": [
+        40,
+        70
+      ],
+      "name": "the grave under the thorn tree"
+    },
+    "home": {
+      "at": "home",
+      "name": "where I was asked"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Did you see those two on the road just now, sharing a loaf? One's ours and one's from over the hill. A month ago they'd have thrown it at each other. We've been at it for thirty years.",
+        "Then the goblins came over in the night and killed three people up at the sheepcote. One of ours, two of theirs. We buried them all on the same day. Nobody even argued about where to stand.",
+        "In five days we march, both villages, everyone who can hold something. We're going to burn the goblins out. But {reeve} wants somebody who can read ground to go up to the cote first and see which way they came."
+      ],
+      "replies": [
+        {
+          "say": "I'll look at the ground.",
+          "i_say": "All right. I'll go up there and see what they left behind.",
+          "then": "to_cote",
+          "journal": "Goblins killed three people at {place:cote}, and it ended a feud thirty years old. {town} and the village over the hill march together in five days to burn the goblins out. {giver} asked me to go up first and see which way they came."
+        },
+        {
+          "say": "Who's {reeve}?",
+          "i_say": "Who's this {reeve}, then?",
+          "then": "ask_more"
+        },
+        {
+          "say": "You don't need me for this.",
+          "i_say": "You don't need my help to set fire to something.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "ask_more": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "He's the reeve here. He was reeve before I could walk. He buried both his boys out of this feud, Perrin and then Hob, a year apart. After Hob he stopped shouting at the meetings. He just used to sit there.",
+        "And he was the first one to walk over the hill and shake their hands. So if he can do it, I can. I even like some of them. Don't tell my mother."
+      ],
+      "replies": [
+        {
+          "say": "I'll go up to the cote.",
+          "i_say": "I'll go up and have a look for him.",
+          "then": "to_cote",
+          "journal": "Goblins killed three people at {place:cote}, and it ended a feud thirty years old. {town} and the village over the hill march together in five days to burn the goblins out. {reeve}, the old reeve, who lost two sons to the feud, wants somebody to see which way they came."
+        },
+        {
+          "say": "Leave me out of it.",
+          "i_say": "This one isn't for me. I'm sorry.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "to_cote": {
+      "do": "go",
+      "to": "cote",
+      "goal": "Go up to {place:cote}",
+      "clock": {
+        "march": 5
+      },
+      "within": "march",
+      "late": "end:marched",
+      "until": "before the villages march",
+      "effects": [
+        "towns_friends"
+      ],
+      "scene_near": {
+        "at": "cote",
+        "range": 16,
+        "do": [
+          {
+            "op": "glimpse",
+            "at": "cote",
+            "ticks": 60
+          }
+        ]
+      },
+      "then": "search_cote"
+    },
+    "search_cote": {
+      "do": "search",
+      "at": "cote",
+      "goal": "See which way the goblins came",
+      "within": "march",
+      "late": "end:marched",
+      "until": "before the villages march",
+      "clues": [
+        {
+          "name": "A goblin footprint",
+          "item": "minecraft:clay_ball",
+          "lore": [
+            "Small and flat, pressed deep. There are dozens, all round the door.",
+            "Every one of them is a left foot."
+          ],
+          "journal": "There are goblin footprints all round the sheepcote. Every one of them is a left foot."
+        },
+        {
+          "name": "A goblin arrow",
+          "item": "minecraft:arrow",
+          "lore": [
+            "Bent, with chewed feathers. It was sticking out of the doorpost.",
+            "It comes away in two fingers. It was pushed in by hand."
+          ],
+          "journal": "The goblin arrow in the doorpost was never shot. Somebody pushed it in by hand."
+        },
+        {
+          "name": "Four cups",
+          "item": "minecraft:bowl",
+          "lore": [
+            "On the bench inside, with the ale dried in the bottoms.",
+            "Three people died here."
+          ],
+          "journal": "Three people died at the cote. Four had been drinking there."
+        }
+      ],
+      "then": "widow"
+    },
+    "widow": {
+      "do": "talk",
+      "who": "widow",
+      "goal": "Speak with {widow}, who lost her husband at the cote",
+      "within": "march",
+      "late": "end:marched",
+      "until": "before the villages march",
+      "say": [
+        "You've come about the cote. My Cam was one of the three. He hated {town} all his life, and he went up there that night to have a drink with a man from it.",
+        "Old {reeve.first} asked them up. He wanted to settle the boundary stone before he died, he said. He carried the jug up himself. He'd gone home by the time they came. He sat in my kitchen after, and he cried so hard I had to hold the cup for him."
+      ],
+      "replies": [
+        {
+          "say": "How many cups did they take up?",
+          "i_say": "Do you know how many cups they had with them?",
+          "then": "widow_cups"
+        },
+        {
+          "say": "Will you march with them?",
+          "i_say": "Are you going too, when they march?",
+          "then": "widow_march"
+        }
+      ]
+    },
+    "widow_cups": {
+      "do": "talk",
+      "who": "widow",
+      "say": [
+        "Four. They're my cups. I haven't been up there for them. I've got three left in the house, and it's only two of us, so."
+      ],
+      "replies": [
+        {
+          "say": "All four had been used.",
+          "i_say": "All four of them had been drunk from.",
+          "mark": "hill_widow_cups",
+          "then": "widow_quiet"
+        },
+        {
+          "say": "It doesn't matter.",
+          "i_say": "No reason. I only wondered.",
+          "then": "widow_march"
+        }
+      ]
+    },
+    "widow_quiet": {
+      "do": "talk",
+      "who": "widow",
+      "say": [
+        "Don't. Whatever that is, don't. My girl's walking out with a boy from {town}. They hold hands on the road, where people can see. Do you know what would've happened to her for that, last month?",
+        "If you want {reeve.first}, he's at his boys' grave. He goes every evening, when it gets dark."
+      ],
+      "journal": "{widow} told me that four cups went up to the cote, and then she asked me not to say any more. {reeve} is at his sons' grave every evening.",
+      "then": "to_hedge"
+    },
+    "widow_march": {
+      "do": "talk",
+      "who": "widow",
+      "say": [
+        "I've sharpened Cam's hay knife. I've never hit anything in my life. My girl's coming too, with her boy from {town}. They're so happy, the pair of them. It's awful. It's the nicest this place has ever been.",
+        "If you want {reeve.first}, he's at his boys' grave. He goes every evening, when it gets dark."
+      ],
+      "journal": "{widow} says {reeve} asked all three of them up to the cote, and carried the jug himself. He's at his sons' grave every evening.",
+      "then": "to_hedge"
+    },
+    "to_hedge": {
+      "do": "go",
+      "to": "hedge",
+      "goal": "See what the goblins say, from {place:hedge}",
+      "within": "march",
+      "late": "end:marched",
+      "until": "before the villages march",
+      "then": "nub"
+    },
+    "nub": {
+      "do": "talk",
+      "who": "nub",
+      "goal": "Speak with the old goblin picking sloes",
+      "within": "march",
+      "late": "end:marched",
+      "until": "before the villages march",
+      "say": [
+        "No stab! Old Nub only old. Old Nub pick sloes. You want sloe? It taste bad.",
+        "Dead people? Up at sheep house? Not us. Dat was mushroom night. Everybody sick. King sick in him own hat. Nobody walk nowhere.",
+        "Only one come here was da old man, day before. Him give shinies for bad arrows! And him buy da foot off Old Nub's door. Wooden foot. It for luck. Good man. Him cry a bit. Him ask how many little ones us got."
+      ],
+      "replies": [
+        {
+          "say": "How many have you got?",
+          "i_say": "And how many little ones do you have?",
+          "then": "nub_twelve"
+        },
+        {
+          "say": "What did the old man look like?",
+          "i_say": "This old man. Tell me what he looked like.",
+          "then": "nub_button"
+        }
+      ]
+    },
+    "nub_twelve": {
+      "do": "talk",
+      "who": "nub",
+      "say": [
+        "Twelve! Twelve if you count Snot. Why you make dat face? Him make same face.",
+        "Here. Him drop dis. You give it back. Old Nub honest, mostly."
+      ],
+      "give": [
+        {
+          "item": "minecraft:brown_dye",
+          "count": 1,
+          "name": "A horn button",
+          "lore": [
+            "Cut from ram's horn, by somebody patient.",
+            "There's grey thread still in it."
+          ]
+        }
+      ],
+      "journal": "The goblins were all sick the night the three were killed. The day before, an old man had bought arrows from them, and a wooden foot. He asked how many children they had. There are twelve.",
+      "then": "to_grave"
+    },
+    "nub_button": {
+      "do": "talk",
+      "who": "nub",
+      "say": [
+        "White beard. Good coat. Buttons! Here, him drop one. You give it back. Old Nub honest, mostly.",
+        "And tell him twelve. Him went before Old Nub done counting. Twelve little ones. Twelve if you count Snot."
+      ],
+      "give": [
+        {
+          "item": "minecraft:brown_dye",
+          "count": 1,
+          "name": "A horn button",
+          "lore": [
+            "Cut from ram's horn, by somebody patient.",
+            "There's grey thread still in it."
+          ]
+        }
+      ],
+      "journal": "The goblins were all sick the night the three were killed. The day before, an old man with a white beard had bought arrows from them, and a wooden foot. He dropped a button. There are twelve children in that village.",
+      "then": "to_grave"
+    },
+    "to_grave": {
+      "do": "go",
+      "to": "graves",
+      "radius": 18,
+      "when": "evening",
+      "goal": "Find {reeve} at {place:graves}",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "scene_near": {
+        "at": "graves",
+        "range": 30,
+        "do": [
+          {
+            "op": "block",
+            "at": "graves",
+            "block": "minecraft:mossy_cobblestone_wall"
+          }
+        ]
+      },
+      "then": "truth"
+    },
+    "truth": {
+      "do": "cutscene",
+      "play": "hill_truth",
+      "at": "graves",
+      "near": 14,
+      "cast": {
+        "reeve": "reeve"
+      },
+      "goal": "Go to {reeve} at {place:graves}",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "then": {
+        "?cut=told": "tell",
+        "?cut=move": "nub_go",
+        "?": "keep"
+      }
+    },
+    "tell": {
+      "do": "go",
+      "to": "home",
+      "radius": 10,
+      "goal": "Go back to {giver} and say who did it",
+      "journal": "It was {reeve}. He asked three people up to the cote and he killed them, and he walked a wooden foot round the door, so that both villages would have something else to hate. I told him I'd tell them.",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "then": "told"
+    },
+    "told": {
+      "do": "cutscene",
+      "play": "hill_told",
+      "at": "home",
+      "near": 14,
+      "cast": {
+        "asker": "giver",
+        "widow": "widow",
+        "reeve": "reeve"
+      },
+      "goal": "Tell them what you know",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "then": "end:told"
+    },
+    "keep": {
+      "do": "wait",
+      "days": [
+        2,
+        3
+      ],
+      "wake": "none",
+      "journal": "It was {reeve}. He asked three people up to the cote and he killed them, so that both villages would have something else to hate. It worked. I told him I'd never seen the foot.",
+      "then": "end:kept"
+    },
+    "nub_go": {
+      "do": "talk",
+      "who": "nub",
+      "goal": "Get the goblins to leave before the villages come",
+      "journal": "It was {reeve}. He killed three people at the cote so that both villages would have something else to hate. He'll say nothing, and I'll say nothing, if I can get the goblins away before the villages come to burn them.",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "say": [
+        "You again. You got dat face again.",
+        "Go? Go where? Us live here. King made da gate him self. It not a good gate. But him made it."
+      ],
+      "replies": [
+        {
+          "say": "They're coming with fire. It won't matter that it wasn't you.",
+          "i_say": "Two villages are coming with torches. They won't stop to ask if you did it.",
+          "then": "nub_yes",
+          "try": {
+            "how": "persuade",
+            "odds": 0,
+            "helps": [
+              "mark:hill_widow_cups"
+            ],
+            "fail": "nub_no",
+            "refuse": "King say no. King say us did no thing, so nobody come. Old Nub told him dat not how it work."
+          }
+        },
+        {
+          "say": "Here's bread for the road. Twelve loaves.",
+          "i_say": "Take this. There's a loaf for each of the little ones. Walk tonight.",
+          "needs_item": {
+            "item": "minecraft:bread",
+            "count": 12
+          },
+          "then": "nub_yes"
+        },
+        {
+          "say": "Forget it. I was never here.",
+          "i_say": "Never mind. You didn't see me.",
+          "then": "keep_silent"
+        }
+      ]
+    },
+    "nub_no": {
+      "do": "bring",
+      "who": "nub",
+      "item": "minecraft:bread",
+      "count": 12,
+      "goal": "Bring {nub} twelve loaves, for twelve children to walk on",
+      "within": "march",
+      "late": "end:marched_knew",
+      "until": "before the villages march",
+      "say": "King like him gate. But little ones hungry. You bring bread, one each, and Old Nub say da walk is for bread. Dem follow bread anywhere.",
+      "then": "nub_yes"
+    },
+    "nub_yes": {
+      "do": "talk",
+      "who": "nub",
+      "say": [
+        "Old Nub go tell king it was king's idea. Him like dat better.",
+        "You funny. You say sorry a lot for somebody who did no thing. Tell da old man him can keep da foot. Us no got a door now."
+      ],
+      "then": "lie"
+    },
+    "lie": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Tell {giver} the goblins are gone",
+      "effects": [
+        "goblins_left"
+      ],
+      "say": [
+        "Gone? What, all of them? Even the king?",
+        "They heard us. They must have! They heard two villages were coming, and they ran! Oh, I wish I'd seen it. Wait till I tell them. Did you see them go?"
+      ],
+      "replies": [
+        {
+          "say": "They ran. You frightened them off.",
+          "i_say": "I saw the last of them go. They were running. You did that, the lot of you.",
+          "then": "end:moved"
+        },
+        {
+          "say": "It was never them, {giver}. It was {reeve}.",
+          "i_say": "Listen to me. They never did it. It was {reeve}.",
+          "then": "told"
+        }
+      ]
+    },
+    "keep_silent": {
+      "do": "wait",
+      "days": [
+        1,
+        2
+      ],
+      "wake": "none",
+      "journal": "I went all the way back to the hedge to warn them, and then I didn't.",
+      "then": "end:kept"
+    }
+  },
+  "endings": {
+    "refused": {
+      "text": "I left the march to those who were marching."
+    },
+    "told": {
+      "text": "I told them it was {reeve}. By dark the wall road was empty again. Somebody found him under the thorn tree in the morning, and nobody has asked who left him there. The goblins never knew that anybody was coming.",
+      "story": "truth_told",
+      "effects": [
+        "towns_rivals"
+      ],
+      "karma": {
+        "light": 4
+      },
+      "reward": {
+        "reputation": -5
+      },
+      "marks": [
+        "hill_told"
+      ],
+      "town": [
+        "They found {reeve.first} under the thorn tree. We put him in with his boys. Only six of us came.",
+        "The baker's girl from over the hill used to wave to me. I crossed the road today, before she could.",
+        "You did right to tell us. I'd give anything not to know it."
+      ],
+      "later": [
+        {
+          "days": [
+            14,
+            22
+          ],
+          "letter": {
+            "from": "{widow}",
+            "lines": [
+              "Somebody burned the gate on the wall road. We know who, and they know that we know.",
+              "My girl's not allowed to say his name in the house. That's my rule. I made it, and I hate it.",
+              "I'd still rather know. I'm writing it down so that I'll believe it."
+            ]
+          }
+        }
+      ]
+    },
+    "kept": {
+      "text": "I said nothing. They marched, singing, and they burned the goblins' village to the ground. {widow} came back with her hay knife clean. There were twelve children in that village, and nobody has said anything about them to me.",
+      "story": "truth_kept",
+      "effects": [
+        "goblins_burned"
+      ],
+      "karma": {
+        "malice": 8
+      },
+      "against": [
+        "mercy"
+      ],
+      "reward": {
+        "coins": 24,
+        "reputation": 15
+      },
+      "marks": [
+        "hill_kept"
+      ],
+      "town": [
+        "We did it together, both villages. You should've heard the singing.",
+        "I've got a cousin over the hill now. I've always had him, I mean. I just know his name now.",
+        "{reeve.first} didn't come to the feast. He said he was tired."
+      ],
+      "later": [
+        {
+          "days": [
+            16,
+            26
+          ],
+          "letter": {
+            "from": "{widow}",
+            "lines": [
+              "The goblins came again, on a night with no moon. Two dead this time, one from each village, so nobody could say it wasn't fair.",
+              "The wall's going up another yard. Everybody came. Everybody sang.",
+              "I went and counted my cups. I had three. Now I've got two."
+            ]
+          }
+        }
+      ]
+    },
+    "moved": {
+      "text": "The goblins walked away in the night with their children and a cartload of bread. I told {giver} that they'd run from us, and I'll have to go on telling it. Both villages have made up a song about it. I'm in the second verse.",
+      "story": "truth_kept",
+      "karma": {
+        "light": 6
+      },
+      "reward": {
+        "coins": 12,
+        "reputation": 15
+      },
+      "marks": [
+        "hill_moved"
+      ],
+      "town": [
+        "They ran! Two villages came over the hill and they ran. There's a song. Do you want to hear the song?",
+        "My lad's marrying a girl from over the hill in the spring. He asked me if I minded. I said, minded what?",
+        "{reeve.first} doesn't sing it. He moves his mouth, but he doesn't sing it."
+      ],
+      "later": [
+        {
+          "days": [
+            20,
+            30
+          ],
+          "letter": {
+            "from": "{reeve}",
+            "lines": [
+              "They want me to say a few words at the wall every year, on the day. I said that I would.",
+              "It was quiet this month. People had started to argue again about the stone. So I went up to the cote last night, with the foot under my coat, and I stood there a long time.",
+              "Then I went home. I thought that somebody ought to know I went home."
+            ]
+          }
+        }
+      ]
+    },
+    "marched": {
+      "failed": true,
+      "text": "I took too long. Both villages went over the hill without me, singing, and burned the goblins out. I never did find out which way they'd come.",
+      "effects": [
+        "goblins_burned"
+      ],
+      "reward": {
+        "reputation": -3
+      },
+      "town": [
+        "You missed it. It doesn't matter. We did it together, both villages.",
+        "It's a funny thing, there weren't many of them that fought. Most of them were hiding."
+      ]
+    },
+    "marched_knew": {
+      "failed": true,
+      "text": "I knew that it wasn't the goblins, and I let five days go by. They marched without me, singing. I could see the smoke from the road.",
+      "story": "truth_kept",
+      "effects": [
+        "goblins_burned"
+      ],
+      "karma": {
+        "malice": 5
+      },
+      "reward": {
+        "reputation": -3
+      },
+      "marks": [
+        "hill_kept"
+      ],
+      "town": [
+        "You missed it. It doesn't matter. We did it together, both villages.",
+        "{reeve.first} asked after you. He wanted to know if you'd said anything."
+      ],
+      "later": [
+        {
+          "days": [
+            16,
+            26
+          ],
+          "letter": {
+            "from": "{widow}",
+            "lines": [
+              "The goblins came again, on a night with no moon. Two dead this time, one from each village, so nobody could say it wasn't fair.",
+              "I went and counted my cups. I had three. Now I've got two."
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

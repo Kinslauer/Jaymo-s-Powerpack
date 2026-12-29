@@ -20910,3 +20910,46 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - `SigilWreaths.drained` takes charge out of every wreath somebody wears, seen as a stroke in its colour going to who takes it. Kingdoms' Gatekeeper
   uses it for his Power Absorber.
 - A suit goes back at once when its wreath runs dry that way.
+
+## 0.40.0 (2026-12-29): Ashen Eclipse is the Gatekeeper's (#4365)
+
+- With Jaymo's Kingdoms, no star holds the black wreath while the Gatekeeper lives. He wears it in his real fight, and it's there to be won from him.
+- `WreathLayer.suitOn` and `hangOn` draw a wreath and its suit on somebody who's no player, and `SigilWreaths.darkens` shows the Long Dark for him.
+- Not played.
+
+## 0.40.1 (2026-12-29): Boxing and bare-hand stances relax two seconds after a fight's last action (#4360)
+
+- **Fists come down**: with bare hands or boxing gear, the fighting stance holds for 2 seconds after an attack, guard, evade, grapple, charged punch
+  or power key, then the normal idle, walk and run take over. Each new action starts the 2 seconds again. No more torsos floating over their legs
+  as fighters close a long distance.
+- Combat mode, targeting and the fight's keys stay on while the arms are down (`FightMode.FIST_TICKS`, `SwingAnim.fistsUp`).
+- **NPCs** do the same after their bare-hand strokes and guards (`MobSwingPose`). With Kingdoms, pit and street boxers hold their own style's guard
+  in and just after an exchange (`KingdomsCompat.recentBoxer`).
+- **Fang Gauntlets**: the raised arms come down with the same timer.
+- Built, and the timing checked outside the game. Not played.
+
+## 0.40.2 (2026-12-29): the great gun - one great shot, and slower with one pair of hands (#4362)
+
+- The great gun can let off one great shot, and fires half as often for the rest of a fall when one of the two who work it is dead (`StarGun.great`, `StarGun.slowed`), for Kingdoms' The Last Hour.
+
+## 0.40.3 (2026-12-29): pass the bread - who broke Vesna's world (#4363)
+
+- **Pass the Bread** (Andy's comic story picks, first batch): once Vesna trusts you, ask which of the Farwatch broke her world. She'll tell you, and ask you to be at the station's table when she says it to all of them. Go, ask her to wait till the next fall is over, or go and warn him.
+- It plays out at the round table as an acted scene. Who did it and why are Andy's: Ondric, so that Karrow wouldn't have to.
+- After it the Farwatch is split for 20 days (8 if she waited): two sides who won't stand together at a fall, and when you call, only those on the side you took come, and those who took none. Vesna goes away, for 6 days if you stood up with her, 20 if you didn't, 60 if you told him. The three of them have something to say about it afterwards.
+- Try it: `/farwatch bread will`, then sit down at the station's table. Not seen in the game itself.
+
+## 0.40.4 (2026-12-29): the dead man's bargain - a quest between two holds on Pangaea (#4364)
+
+- **The Dead Man's Bargain** (Andy's comic story picks, first batch): a lord on the joined land asks you to bring his brother home from the next hold, and sends a man, Jory, who knows the way. Talk to him on the road, and listen to what he says about the brother.
+- At the other hold it plays out as an acted scene: hear their lord out, or cut them down. Then there's the one who sent you: say it in front of all their people, settle it between the two of you, or strike.
+- What changes: a hold can get a new lord, fall to the one who sent you, or make peace with its neighbour (they don't raid each other any more). Both holds have something to say to you about it from then on.
+- One at a time, once for each hold, and never the Wroth's.
+- Try it: `/pangaea walk glacia`, stand by its lord, `/pangaea bargain`. Not seen in the game itself.
+
+## 0.40.5 (2026-12-29): Game tests no longer pass or fail by where they land (#4368)
+
+- Nothing changes in the game: this is only the tests that run on every pull request.
+- A test's plot lands anywhere in its chunk, and only the plot's own chunks were kept awake. Whoever stepped a few blocks over the edge could be in
+  a sleeping one, frozen or not to be found. Now the ground a chunk out is awake before a test begins (`PlotGroundMixin`, `PlotWaitMixin`), and
+  `PlotGroundTests` fails if it ever isn't. This is the likely cause of the Mercy wreath's Exchange failing now and then.

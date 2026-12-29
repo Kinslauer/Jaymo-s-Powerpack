@@ -55,6 +55,9 @@ public final class StarGun {
 	/** What one shot of star metal pushes ({@link Blows#PUSH} is the whole way, for one player), and how often it fires (ticks). */
 	private static final float SHOT = 240.0F;
 	private static final int FIRES_EVERY = 100;
+	/** The one great shot two old friends can get out of it, and how often it fires for the rest of a fall with only one of them left ({@link #great}, {@link #slowed}). */
+	private static final float GREAT = 750.0F;
+	private static final int SLOW_EVERY = 200;
 	/** How much star metal it holds. */
 	static final int HOLDS = 16;
 	/** Its hull, what one iron ingot mends of it, what a raider at it does to it a second, and the most a bomb does. */
@@ -71,24 +74,25 @@ public final class StarGun {
 	/** How far up its shot is drawn (blocks). */
 	private static final int STREAK = 60, FLASH = 0xFFBA92E8;
 
-	/** One world's gun: where it stands, how much star metal is in it, its hull, and who loaded it last. */
-	record Gun(BlockPos at, int loaded, float hull, Optional<UUID> by) {
+	/** One world's gun: where it stands, how much star metal is in it, its hull, who loaded it last, and whether it's slow for want of hands. */
+	record Gun(BlockPos at, int loaded, float hull, Optional<UUID> by, boolean slow) {
 		static final Codec<Gun> CODEC = RecordCodecBuilder.create(i -> i.group(
 			BlockPos.CODEC.fieldOf("at").forGetter(Gun::at),
 			Codec.INT.optionalFieldOf("loaded", 0).forGetter(Gun::loaded),
 			Codec.FLOAT.optionalFieldOf("hull", WHOLE).forGetter(Gun::hull),
-			UUIDUtil.CODEC.optionalFieldOf("by").forGetter(Gun::by)).apply(i, Gun::new));
+			UUIDUtil.CODEC.optionalFieldOf("by").forGetter(Gun::by),
+			Codec.BOOL.optionalFieldOf("slow", false).forGetter(Gun::slow)).apply(i, Gun::new));
 
 		Gun hurt(float by) {
-			return new Gun(this.at, this.loaded, Math.clamp(this.hull - by, 0.0F, WHOLE), this.by);
+			return new Gun(this.at, this.loaded, Math.clamp(this.hull - by, 0.0F, WHOLE), this.by, this.slow);
 		}
 
 		Gun load(int more, UUID who) {
-			return new Gun(this.at, this.loaded + more, this.hull, Optional.of(who));
+			return new Gun(this.at, this.loaded + more, this.hull, Optional.of(who), this.slow);
 		}
 
 		Gun shot() {
-			return new Gun(this.at, this.loaded - 1, this.hull, this.by);
+			return new Gun(this.at, this.loaded - 1, this.hull, this.by, this.slow);
 		}
 
 		boolean fires() {
@@ -165,7 +169,7 @@ public final class StarGun {
 		arm(level, gun.at(), there, true);
 		raiders(server, level, state.target(), gun);
 		gun = of(server, state.target());
-		if (gun != null && gun.fires() && now % FIRES_EVERY == 0) {
+		if (gun != null && gun.fires() && now % (gun.slow() ? SLOW_EVERY : FIRES_EVERY) == 0) {
 			fire(server, level, state, gun);
 		}
 	}
@@ -174,6 +178,10 @@ public final class StarGun {
 	static void rest(MinecraftServer server, int world) {
 		ServerLevel level = Incursion.level(server, world);
 		Gun gun = of(server, world);
+		if (gun != null && gun.slow()) {
+			gun = new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), false);
+			set(server, world, gun);
+		}
 		if (level != null && gun != null && level.isLoaded(gun.at()) && level.getBlockState(gun.at()).is(BLOCK)) {
 			arm(level, gun.at(), level.getBlockState(gun.at()), false);
 			Lifts.leave(level, gun.at());
@@ -206,7 +214,7 @@ public final class StarGun {
 				}
 			}
 			level.setBlockAndUpdate(at, BLOCK.defaultBlockState().setValue(StarGunBlock.ARMED, true));
-			set(server, world, new Gun(at, 0, WHOLE, Optional.empty()));
+			set(server, world, new Gun(at, 0, WHOLE, Optional.empty(), false));
 			return;
 		}
 	}
@@ -226,16 +234,56 @@ public final class StarGun {
 		return true;
 	}
 
+	// ---------------------------------------------------------------- the last hour (Jaymo's Kingdoms' LastHour, by name)
+
+	/** Where the Overworld's gun stands while a world is falling on it, and how near that is (0 as it first shows, 1 as they touch); null with none standing. */
+	public static double @Nullable [] hour(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server);
+		Gun gun = state.on() && state.target() == SpaceFlight.HOME ? of(server, state.target()) : null;
+		return gun == null || gun.hull() <= 0.0F ? null : new double[] {gun.at().getX(), gun.at().getY(), gun.at().getZ(), state.near()};
+	}
+
+	/** One great shot, with nothing loaded: far more than a shot of star metal, laid to {@code by}. */
+	public static void great(MinecraftServer server, @Nullable ServerPlayer by) {
+		Incursion.State state = Incursion.state(server);
+		ServerLevel level = state.on() ? Incursion.level(server, state.target()) : null;
+		Gun gun = level == null ? null : of(server, state.target());
+		if (gun == null || gun.hull() <= 0.0F) {
+			return;
+		}
+		if (level.isLoaded(gun.at())) {
+			Vec3 from = streak(level, state, gun, 6, 2.0F);
+			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 8.0F, 0.5F);
+		}
+		Blows.push(server, by, GREAT);
+	}
+
+	/** One of the two who work it is dead: slower for the rest of this fall. */
+	public static void slowed(MinecraftServer server) {
+		Incursion.State state = Incursion.state(server);
+		Gun gun = state.on() ? of(server, state.target()) : null;
+		if (gun != null) {
+			set(server, state.target(), new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), true));
+		}
+	}
+
 	private static void fire(MinecraftServer server, ServerLevel level, Incursion.State state, Gun gun) {
 		set(server, state.target(), gun.shot());
+		streak(level, state, gun, 2, 1.3F);
+		Blows.push(server, gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
+	}
+
+	/** Its shot, drawn up the sky {@code thick} sparks to the block. Returns its mouth. */
+	private static Vec3 streak(ServerLevel level, Incursion.State state, Gun gun, int thick, float pitch) {
 		Vec3 from = Vec3.atBottomCenterOf(gun.at()).add(0.0, 2.0, 0.0), way = Incursion.sky(state);
 		for (int i = 0; i < STREAK; i++) {
 			Vec3 at = from.add(way.scale(i));
-			level.sendParticles(i % 4 == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.END_ROD, true, false, at.x, at.y, at.z, 2, 0.08, 0.08, 0.08, 0.0);
+			level.sendParticles(i % 4 == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.END_ROD, true, false, at.x, at.y, at.z, thick, 0.04 * thick, 0.04 * thick, 0.04 * thick, 0.0);
 		}
 		level.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, FLASH), true, false, from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
-		level.playSound(null, from.x, from.y, from.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 6.0F, 1.3F);
-		Blows.push(server, gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
+		level.playSound(null, from.x, from.y, from.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 6.0F, pitch);
+		return from;
 	}
 
 	// ---------------------------------------------------------------- what's done to it

@@ -6,6 +6,7 @@ import com.jaymoskingdoms.sailing.ShipCannonBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,7 +71,8 @@ public final class ShipLifeTests {
 	}
 
 	/** (in a batch of its own: pillagers would frighten the other tests' villagers) */
-	@GameTest(maxTicks = 600, environment = "jaymoskingdoms-test:apart")
+	// (time enough for those who get in each other's way on so small a deck to give up, wait and be sent somewhere else: ShipLife.STUCK)
+	@GameTest(maxTicks = 1500, environment = "jaymoskingdoms-test:apart")
 	public void illagersOnAShipAtAnchorFindThingsToDo(final GameTestHelper helper) {
 		final BlockPos helm = DeckTests.ship(helper);
 		// (walls round her decks that aren't hers, so nobody's over the side)
@@ -86,6 +88,8 @@ public final class ShipLifeTests {
 		final BlockPos gun = helper.absolutePos(new BlockPos(5, 4, 4));
 		SeaSites.record(helper.getLevel(), "test:" + helm.asLong(), new SeaSites.Rig(Optional.of(helm), List.of(gun.asLong())));
 		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// (their character's made: a newcomer's held up in the sky till it is, StoryStasis, and nobody aboard does anything with no player by)
+		PlayerSaveData.get(player).setEntityDataSet(true);
 		final Vec3 by = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 4, 2)));
 		// (kept there: a new player's taken to the world's start)
 		helper.onEachTick(() -> player.setPos(by.x, by.y, by.z));
@@ -95,7 +99,7 @@ public final class ShipLifeTests {
 		}
 		helper.succeedWhen(() -> {
 			check(helper, hands.stream().anyMatch(h -> h.getAttachedOrElse(ShipLife.DOING, 0) > 0 || CampNights.asleep(h)),
-				"one of them is at something: %s", MooredLife.tell(helper.getLevel(), helm));
+				"one of them is at something, with a player at %s, helm at %s: %s", player.position(), helm, MooredLife.tell(helper.getLevel(), helm));
 			hands.forEach(Pillager::discard);
 		});
 	}

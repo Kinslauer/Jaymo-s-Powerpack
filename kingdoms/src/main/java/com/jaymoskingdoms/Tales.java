@@ -696,6 +696,11 @@ public final class Tales {
 				Faction camp = nearest(server, from, own, true);
 				at = camp == null ? null : camp.seat();
 			}
+			case "goblins" -> {
+				// (a goblin village nobody's sworn to: TaleWorld)
+				Faction goblins = TaleWorld.goblins(server, from);
+				at = goblins == null ? null : goblins.seat();
+			}
 			case "road" -> {
 				Faction other = otherTown(server, from, own);
 				Vec3 on = other == null ? null : Roads.ahead(level, Vec3.atCenterOf(from), other.seat(), dist);
@@ -726,7 +731,7 @@ public final class Tales {
 	}
 
 	/** The kinds of place that are a settlement found nearest the run's start, and so lie in its realm. */
-	private static final Set<String> NEAREST_TOWN = Set.of("other_town", "camp", "road");
+	private static final Set<String> NEAREST_TOWN = Set.of("other_town", "camp", "goblins", "road");
 
 	/**
 	 * Whether {@code at}, kept for place {@code p}, is a settlement in another band of a stacked world than the run's
@@ -1808,6 +1813,7 @@ public final class Tales {
 			take(level, player, run, tale);
 		}
 		TaleWays.entered(level, run, step);
+		TaleWorld.run(level, run, step);
 		// (what's seen as it opens: TaleScenes)
 		TaleScenes.entered(level, player, run, tale, step);
 		for (JsonObject give : Tale.objects(step.get("give"))) {
@@ -3076,6 +3082,11 @@ public final class Tales {
 				}
 			}
 			case "wait" -> rest(level, player, run, step, today);
+			case "cutscene" -> {
+				if (now && run.taken) {
+					TaleCutscenes.watch(level, player, run, tale, step);
+				}
+			}
 			case "zfighter" -> {
 				if (now) {
 					zfighter(level, player, run, step);
@@ -3467,6 +3478,12 @@ public final class Tales {
 		Karma.light(player, Tale.number(karma, "light", 0), why);
 		Karma.malice(player, Tale.number(karma, "malice", 0), why);
 		Karma.blood(player, Tale.number(karma, "blood", 0), why);
+		// (Andy's comic story picks, "adds") what was done with a truth is a chapter of their story; and what it does to the places in it
+		PlayerStory.Kind chapter = PlayerStory.Kind.of(Tale.string(ending, "story", ""));
+		if (chapter != null) {
+			PlayerStory.add(player, chapter, tale.id, faction(player, run));
+		}
+		TaleWorld.run(level, run, ending);
 		// (Andy's pick C1) news to tell
 		News.tale(player, tale.title(), tale.id + "/" + id);
 		JsonObject reward = Tale.object(ending, "reward");

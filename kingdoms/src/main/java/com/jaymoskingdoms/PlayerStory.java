@@ -84,7 +84,11 @@ public final class PlayerStory {
 		/** What they set out to do, done ({@code about}: the aim). */
 		AIM(0, 3, 3, 3),
 		/** What they set out to do, thrown over. Those about the start have their own say ({@code LifeAims}' scorn). */
-		AIM_BROKEN(21, 0, 3, 3);
+		AIM_BROKEN(21, 0, 3, 3),
+		/** They told people a truth that cost them something ({@code about}: the tale). */
+		TRUTH_TOLD(0, 3, 3, 3),
+		/** They found one out and kept it to themselves ({@code about}: the tale). Nobody knows: it's only theirs. */
+		TRUTH_KEPT(0, 0, 0, 0);
 
 		final int days, there, heard, far;
 
@@ -245,7 +249,7 @@ public final class PlayerStory {
 	static @Nullable Step knows(ServerLevel level, ServerPlayer player, LivingEntity who, Chapter chapter) {
 		Kind kind = chapter.type();
 		long age = level.getGameTime() - chapter.time();
-		if (kind == null || age < 0L || Identities.hiddenFrom(player, who) || !level.dimension().identifier().toString().equals(chapter.dimension())) {
+		if (kind == null || kind == Kind.TRUTH_KEPT || age < 0L || Identities.hiddenFrom(player, who) || !level.dimension().identifier().toString().equals(chapter.dimension())) {
 			return null;
 		}
 		if (kind.days > 0 && age > kind.days * DAY) {

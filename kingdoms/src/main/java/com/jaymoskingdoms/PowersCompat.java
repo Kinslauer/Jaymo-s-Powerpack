@@ -344,6 +344,37 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Where the Overworld's great gun stands while a world is falling on it, and how near that is (0-1): x, y, z, near; null without one. */
+	static double @Nullable [] gunHour(net.minecraft.server.MinecraftServer server) {
+		return starGun("hour", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server) instanceof double[] hour ? hour : null;
+	}
+
+	/** The great gun's one great shot, laid to {@code by}. */
+	static void gunGreat(net.minecraft.server.MinecraftServer server, net.minecraft.server.level.@Nullable ServerPlayer by) {
+		starGun("great", new Class<?>[] {net.minecraft.server.MinecraftServer.class, net.minecraft.server.level.ServerPlayer.class}, server, by);
+	}
+
+	/** One of the two who work the great gun is dead. */
+	static void gunSlowed(net.minecraft.server.MinecraftServer server) {
+		starGun("slowed", new Class<?>[] {net.minecraft.server.MinecraftServer.class}, server);
+	}
+
+	private static boolean noStarGun;
+
+	/** Asks Powers' {@code incursion.StarGun}; null without Powers. */
+	private static @Nullable Object starGun(String method, Class<?>[] types, @Nullable Object... with) {
+		if (noStarGun || !FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return null;
+		}
+		try {
+			return Class.forName("com.jaymospowers.power.zfighter.incursion.StarGun").getMethod(method, types).invoke(null, with);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			noStarGun = true;
+			JaymosKingdoms.LOGGER.warn("The great gun couldn't be asked ({}; older Powers?)", method, e);
+			return null;
+		}
+	}
+
 	/** Asks Powers' {@code incursion.Orchestrator}; {@code none} without Powers. */
 	private static @Nullable Object orchestrator(String method, Class<?> type, Object with, @Nullable Object none) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
@@ -414,6 +445,52 @@ public final class PowersCompat {
 			return (int)wreathDrained.invokeExact(player, amount, to);
 		} catch (Throwable e) {
 			return 0;
+		}
+	}
+
+	/** Asks Powers' {@code wreaths.SigilWreaths} something of the black wreath, Ashen Eclipse; {@code none} without Powers. */
+	private static @Nullable Object eclipse(String method, net.minecraft.server.MinecraftServer server, @Nullable Object none) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return none;
+		}
+		try {
+			Class<?> wreath = Class.forName("com.jaymospowers.wreaths.SigilWreath");
+			return Class.forName("com.jaymospowers.wreaths.SigilWreaths").getMethod(method, net.minecraft.server.MinecraftServer.class, wreath)
+				.invoke(null, server, wreath.getField("ECLIPSE").get(null));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The Gatekeeper couldn't ask after his wreath ({}; older Powers?)", method, e);
+			return none;
+		}
+	}
+
+	/** Whether nobody has Ashen Eclipse, so the one the Gatekeeper wears is the one there is. */
+	public static boolean eclipseFree(net.minecraft.server.MinecraftServer server) {
+		return (boolean)eclipse("available", server, false);
+	}
+
+	/** The one Ashen Eclipse, out in the world from now on; empty if it already was, or without Powers. */
+	public static net.minecraft.world.item.ItemStack eclipseWon(net.minecraft.server.MinecraftServer server) {
+		return (net.minecraft.world.item.ItemStack)eclipse("bring", server, net.minecraft.world.item.ItemStack.EMPTY);
+	}
+
+	/** Ashen Eclipse to look at, and no more (empty without Powers). */
+	public static net.minecraft.world.item.ItemStack eclipseLook() {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "ashen_eclipse"))
+			.map(net.minecraft.world.item.ItemStack::new).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+	}
+
+	/** Shows the Long Dark over {@code radius} blocks round {@code at} for {@code ticks} (Powers' {@code SigilWreaths#darkens}); false without Powers. */
+	public static boolean eclipseDarkens(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, double radius, int ticks) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return false;
+		}
+		try {
+			Class.forName("com.jaymospowers.wreaths.SigilWreaths").getMethod("darkens", net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class,
+				double.class, int.class).invoke(null, level, at, radius, ticks);
+			return true;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("The Gatekeeper couldn't call the Long Dark (older Powers?)", e);
+			return false;
 		}
 	}
 

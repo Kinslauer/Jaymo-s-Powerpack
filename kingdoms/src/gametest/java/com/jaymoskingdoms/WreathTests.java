@@ -63,6 +63,30 @@ public final class WreathTests {
 		}
 	}
 
+	/** Whether the world has {@code wreath} (its enum name) out; first, with {@code forget}, it's told it hasn't. */
+	public static boolean out(final GameTestHelper helper, final String wreath, final boolean forget) {
+		final var server = helper.getLevel().getServer();
+		try {
+			final Class<?> kind = Class.forName("com.jaymospowers.wreaths.SigilWreath");
+			final Object which = kind.getField(wreath).get(null);
+			if (forget) {
+				method("wreaths.SigilWreaths", "remember", net.minecraft.server.MinecraftServer.class, kind, java.util.UUID.class).invoke(null, server, which, null);
+			}
+			return !(boolean) method("wreaths.SigilWreaths", "available", net.minecraft.server.MinecraftServer.class, kind).invoke(null, server, which);
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Whether no star will hold Ashen Eclipse, as it's the Gatekeeper's. */
+	public static boolean gatekeepers(final GameTestHelper helper) {
+		try {
+			return (boolean) method("wreaths.SigilWreaths", "gatekeepers", net.minecraft.server.MinecraftServer.class).invoke(null, helper.getLevel().getServer());
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	private static void leave(final GameTestHelper helper, final ServerPlayer player) {
 		helper.getLevel().getServer().getPlayerList().remove(player);
 	}
@@ -107,17 +131,20 @@ public final class WreathTests {
 		final Faction realm = Faction.create(Factions.nextId(server), FactionType.KINGDOM, "Wreathmark", DyeColor.ORANGE, helper.absolutePos(new BlockPos(4, 1, 4)), List.of()).withTreasury(500L);
 		Factions.put(server, realm);
 		final ServerPlayer player = wearer(helper, new Vec3(4.5, 1.0, 1.5), "ochre_avarice");
-		final Vec3 to = helper.absoluteVec(new Vec3(4.5, 1.0, 5.5));
+		final Vec3 to = helper.absoluteVec(new Vec3(4.5, 1.0, 4.5));
 		final var mark = net.conczin.mca.entity.VillagerFactory.newVillager(helper.getLevel()).withPosition(to).withAge(0).build(net.minecraft.world.entity.EntitySpawnReason.EVENT);
 		helper.getLevel().addFreshEntity(mark);
 		mark.snapTo(to.x, to.y, to.z, 180.0F, 0.0F);
+		// (whoever is farther off than Theft.HEAR_RANGE sees only what they face, and a new villager's head is turned any way)
+		mark.setYHeadRot(180.0F);
 		// (villagers come in all sizes: a level look goes over a short one's head)
 		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mark.getBoundingBox().getCenter());
 		((Villager) mark).getInventory().addItem(new ItemStack(Items.EMERALD, 8));
 		final int had = things(player);
 		check(helper, (boolean) method("wreaths.SigilWreaths", "cast", ServerPlayer.class, String.class).invoke(null, player, "wreath_avarice_plunder"), "Plunder should go");
 		check(helper, things(player) > had, "and take something out of their pockets");
-		check(helper, Hearings.sheet(player, realm).stream().anyMatch(c -> c.cry().equals(Theft.Crime.BLOOD_MAGIC.cry)), "seen, it should be blood magic on the realm's sheet: %s", Hearings.sheet(player, realm));
+		check(helper, Hearings.sheet(player, realm).stream().anyMatch(c -> c.cry().equals(Theft.Crime.BLOOD_MAGIC.cry)), "seen, it should be blood magic on the realm's sheet: %s (the law there %s, seen by %s, them alive %s, %s off, in sight %s)", Hearings.sheet(player, realm),
+			Theft.lawAt(helper.getLevel(), player.blockPosition()), Theft.witnesses(helper.getLevel(), realm, player), mark.isAlive(), mark.distanceTo(player), mark.hasLineOfSight(player));
 		mark.discard();
 		leave(helper, player);
 		Factions.update(server, realm.id(), f -> f.withFallen(true));

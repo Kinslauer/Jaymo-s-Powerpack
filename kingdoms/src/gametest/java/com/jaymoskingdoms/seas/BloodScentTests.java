@@ -297,6 +297,12 @@ public final class BloodScentTests {
 		return folk;
 	}
 
+	/** How {@code folk} is, for a failure's words. */
+	private static String how(Folk folk) {
+		return (folk.isAlive() ? folk.getHealth() + " health" : "dead") + (folk.isInWater() ? "" : " out of the water") + (BloodScent.isTideborn(folk) ? "" : " not Tideborn")
+			+ (folk.isRemoved() ? " gone " + folk.getRemovalReason() : "") + " at " + folk.position();
+	}
+
 	/** Step 5: a lone Tideborn is hunted when wounded in water, but once three swim together the shark leaves them alone. */
 	@GameTest(maxTicks = 400, environment = "jaymoskingdoms-test:sharks_tideborn")
 	public void aLoneTidebornIsHuntedButThreeAreLeftAlone(final GameTestHelper helper) {
@@ -312,19 +318,19 @@ public final class BloodScentTests {
 			check(helper, BloodScent.rankOf(lone) == Rank.MID, "lone Tideborn is MID prey");
 			check(helper, lone.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(by), 1.0F), "blow lands on lone Tideborn");
 		});
-		// Wait for the wisp to arrive and the shark to hunt the lone Tideborn, then bring in two more Tideborn
-		helper.runAfterDelay(60, () -> {
-			check(helper, BloodScent.hunting(shark, lone), "a lone bleeding Tideborn should be hunted");
-			Folk mate1 = tideborn(helper, new BlockPos(4, 2, 5));
-			Folk mate2 = tideborn(helper, new BlockPos(5, 2, 4));
-			helper.runAfterDelay(5, () -> {
-				check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack");
-				check(helper, BloodScent.rankOf(lone) == Rank.NONE, "a Tideborn pack of three is left alone");
-				check(helper, BloodScent.inTidebornPack(mate1) && BloodScent.inTidebornPack(mate2), "packmates are safe too");
-			});
-		});
-		helper.runAfterDelay(85, () -> helper.succeedWhen(() -> check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null,
-			"shark should back off once three Tideborn are together")));
+		// (each waited for, not looked for at one tick: how long the scent takes to reach the shark isn't the same every time)
+		final Folk[] mates = new Folk[2];
+		helper.runAfterDelay(12, () -> helper.succeedWhen(() -> {
+			if (mates[0] == null) {
+				check(helper, BloodScent.hunting(shark, lone), "a lone bleeding Tideborn should be hunted");
+				mates[0] = tideborn(helper, new BlockPos(4, 2, 5));
+				mates[1] = tideborn(helper, new BlockPos(5, 2, 4));
+			}
+			check(helper, BloodScent.inTidebornPack(lone), "three Tideborn in water form a pack: " + how(lone) + ", " + how(mates[0]) + ", " + how(mates[1]));
+			check(helper, BloodScent.rankOf(lone) == Rank.NONE, "a Tideborn pack of three is left alone");
+			check(helper, BloodScent.inTidebornPack(mates[0]) && BloodScent.inTidebornPack(mates[1]), "packmates are safe too");
+			check(helper, !BloodScent.hunting(shark, lone) && shark.getTarget() == null, "shark should back off once three Tideborn are together");
+		}));
 	}
 
 	/** Step 5: Greyfins see blood scent from 64 blocks instead of 32. */

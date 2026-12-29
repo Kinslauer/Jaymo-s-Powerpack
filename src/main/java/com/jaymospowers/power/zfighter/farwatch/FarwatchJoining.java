@@ -361,7 +361,7 @@ public final class FarwatchJoining {
 		if (joined == null || time - joined.called() < CALL_EVERY) {
 			return false;
 		}
-		List<Farwatch.Who> free = Farwatch.free(server).stream().filter(Farwatch.Who::fights).toList();
+		List<Farwatch.Who> free = Farwatch.free(server).stream().filter(Farwatch.Who::fights).filter(who -> PassTheBread.comes(server, who)).toList();
 		if (free.isEmpty() || !visit(player, free.get(player.getRandom().nextInt(free.size())), true)) {
 			return false;
 		}

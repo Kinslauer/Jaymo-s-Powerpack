@@ -9,6 +9,7 @@
 			"com.jaymoskingdoms.CloseWatch"
 		],
 		"fabric-gametest": [
+			"com.jaymoskingdoms.PlotGroundTests",
 			"com.jaymoskingdoms.PeopleFightTests",
 			"com.jaymoskingdoms.WreathTests",
 			"com.jaymoskingdoms.PackWaterTests",
@@ -25,6 +26,7 @@
 			"com.jaymoskingdoms.StreetLifeTests",
 			"com.jaymoskingdoms.PeopleLedgerTests",
 			"com.jaymoskingdoms.PlayerStoryTests",
+			"com.jaymoskingdoms.CutsceneTests",
 			"com.jaymoskingdoms.ShopWindowTests",
 			"com.jaymoskingdoms.DeedWordsTests",
 			"com.jaymoskingdoms.StorefrontTests",

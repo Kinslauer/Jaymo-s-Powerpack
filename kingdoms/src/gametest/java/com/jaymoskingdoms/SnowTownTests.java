@@ -49,6 +49,17 @@ public final class SnowTownTests {
 		return v;
 	}
 
+	/** Broad, clear day, now: the clock their environment sets is everybody's, and what another test left behind can turn it to night or storm. */
+	private static void day(final ServerLevel level) {
+		level.dimensionType().defaultClock().ifPresent(clock -> level.getServer().clockManager().setTotalTicks(clock, 2000L));
+		level.getWeatherData().setRaining(false);
+		level.getWeatherData().setThundering(false);
+		level.setRainLevel(0.0F);
+		level.setThunderLevel(0.0F);
+		level.environmentAttributes().invalidateTickCache();
+		level.updateSkyBrightness();
+	}
+
 	private static Villager child(final GameTestHelper helper, final double x, final double z) {
 		return person(helper, x, z, Temperaments.Temperament.CHEERFUL, true);
 	}
@@ -151,8 +162,11 @@ public final class SnowTownTests {
 		// (they may take a few steps of their own first)
 		final Vec3[] spot = {child.position()};
 		helper.runAfterDelay(20, () -> {
-			spot[0] = child.position();
-			check(helper, SnowYards.lieDown(helper.getLevel(), child, helper.getLevel().getGameTime()), "they lie down");
+			// (back in the middle: those steps can take them to the snow's edge, where there's no room to lie)
+			child.snapTo(spot[0]);
+			child.setOnGround(true);
+			check(helper, SnowYards.lieDown(helper.getLevel(), child, helper.getLevel().getGameTime()), "they lie down (at %s, in the open %s)", helper.relativeVec(child.position()),
+				helper.getLevel().canSeeSky(child.blockPosition().above()));
 		});
 		helper.runAfterDelay(60, () -> {
 			check(helper, SnowYards.lying(child) && child.getPose() == Pose.SLEEPING, "on their back (%s)", child.getPose());
@@ -323,6 +337,7 @@ public final class SnowTownTests {
 		final Method make = Class.forName("com.jaymospowers.power.cryo.CryoGift").getDeclaredMethod("snowForChildren", ServerLevel.class, PathfinderMob.class);
 		make.setAccessible(true);
 		helper.runAfterDelay(10, step(helper, () -> {
+			day(helper.getLevel());
 			check(helper, (boolean) make.invoke(null, helper.getLevel(), gifted), "snow comes down round the child (dark %s, sky %s, near %s, on %s)", helper.getLevel().isDarkOutside(),
 				helper.getLevel().canSeeSky(child.blockPosition()), child.distanceTo(gifted), helper.getLevel().getBlockState(child.blockPosition()));
 			check(helper, SnowPlayTests.layers(helper) > 20, "a good patch (%s)", SnowPlayTests.layers(helper));

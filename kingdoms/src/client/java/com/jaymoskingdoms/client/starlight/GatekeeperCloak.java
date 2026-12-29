@@ -136,7 +136,8 @@ final class GatekeeperCloak extends TheGatekeeperModel {
 			return;
 		}
 		int move = g.behaviorState();
-		boolean apart = g.activated() && move != TheGatekeeper.STEP_BACK && move != TheGatekeeper.JUMP_START && move != TheGatekeeper.JUMP_TRANSITION;
+		// (the Kingslayer's is a king's cape: it stays whole, and what he throws out comes from under it)
+		boolean apart = g.activated() && g.stage() != TheGatekeeper.KING && move != TheGatekeeper.STEP_BACK && move != TheGatekeeper.JUMP_START && move != TheGatekeeper.JUMP_TRANSITION;
 		float age = state.ageInTicks, pace = Math.min(1.0F, state.walkAnimationSpeed);
 		// (apart, the fold on his shoulders stays white and whole over where they come out)
 		this.folds[1].visible = !apart;

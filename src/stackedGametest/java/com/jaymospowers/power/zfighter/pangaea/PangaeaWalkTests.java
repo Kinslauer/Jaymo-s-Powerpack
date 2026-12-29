@@ -59,7 +59,18 @@ public class PangaeaWalkTests {
 				LevelChunk chunk = level.getChunk(x >> 4, seam[1] >> 4);
 				int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, seam[1] & 15);
 				World world = World.values()[seam[2]];
-				check(helper, top > land.sea() - 40 && top < land.sea() + 90, "%s's seam at %s %s: the ground is at %s", world, x, seam[1], top);
+				BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, top, seam[1]);
+				String hangs = level.getBlockState(at).toString();
+				while (top >= land.sea() + 90 && top > level.getMinY()) {
+					// (something of the Aether's hanging over it, an isle's edge or a cloud, which chunk's made first decides: the ground's under that)
+					while (top > level.getMinY() && !level.getBlockState(at.setY(top)).isAir()) {
+						top--;
+					}
+					while (top > level.getMinY() && level.getBlockState(at.setY(top)).isAir()) {
+						top--;
+					}
+				}
+				check(helper, top > land.sea() - 40 && top < land.sea() + 90, "%s's seam at %s %s: the ground is at %s, under %s", world, x, seam[1], top, hangs);
 				check(helper, level.getBlockState(new BlockPos(x, level.getMinY(), seam[1])).is(Blocks.BEDROCK), "%s: it should stand on bedrock", world);
 				if (last != Integer.MIN_VALUE && land.plan().gape(x, seam[1]) == 0.0 && land.plan().gape(x - 1, seam[1]) == 0.0) {
 					// (a tree on one side can stand over the seam)

@@ -162,6 +162,11 @@ final class Tale {
 		return child(object(json, "places"), key);
 	}
 
+	/** The key of every place it has. */
+	java.util.Set<String> places() {
+		return object(json, "places").keySet();
+	}
+
 	/** What's rolled when it starts: each key gets one of its values. */
 	Map<String, String> roll(RandomSource random) {
 		Map<String, String> out = new LinkedHashMap<>();
