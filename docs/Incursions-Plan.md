@@ -157,3 +157,4 @@ chat. No player commands; operators have `/incursion`. Reason only (Vanilla+ has
      that leaves the answer open.
    - Invented along the way, for Andy to change: 16 structure-spacing rings of reach on the Overworld (cached per 8×8-chunk cell), a 2-second
      use cooldown, "right here" within 48 blocks and "close now" within 250 blocks.
+   - Built: big power footprints (`Footprint`, wired from `Future#go`, `FutureWindUp#leap`, `ChronoWormhole#cross`, `WorldPower#use`, reset in `Comings`, explained in `FarwatchTalk`). Each future/Wroth wormhole leap, World Breaking, or World Making use trims half a day off the wait until the next incursion, capped at 5 days per wait and never trimming below a 1-day floor; short same-world wormhole hops don't count. A Farwatch member warns you once unprompted after you leave a footprint and can be asked about it.

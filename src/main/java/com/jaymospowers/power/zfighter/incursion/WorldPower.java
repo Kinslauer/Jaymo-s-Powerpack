@@ -110,6 +110,7 @@ public final class WorldPower {
 		}
 		int wait = make ? make(player) : breaks(player);
 		if (wait > 0) {
+			Footprint.leave(player, make ? Footprint.Kind.MAKING : Footprint.Kind.BREAKING);
 			List<Long> all = new ArrayList<>(player.getAttachedOrElse(READY, List.of(0L, 0L)));
 			all.set(side, now + wait);
 			player.setAttached(READY, List.copyOf(all));
