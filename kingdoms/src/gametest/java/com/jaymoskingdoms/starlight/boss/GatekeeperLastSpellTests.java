@@ -205,14 +205,24 @@ public final class GatekeeperLastSpellTests {
 		named.snapTo(at.x, at.y, at.z + 2.0, 0.0F, 0.0F);
 		helper.getLevel().addFreshEntity(named);
 		named.snapTo(at.x, at.y, at.z + 2.0, 0.0F, 0.0F);
+		// (one of MCA's own: it puts one in a plain villager's place, and that one isn't there to look at)
+		final Villager villager = net.conczin.mca.entity.VillagerFactory.newVillager(helper.getLevel()).withPosition(at).withAge(0).build(EntitySpawnReason.EVENT);
+		villager.setPersistenceRequired();
+		helper.getLevel().addFreshEntity(villager);
 		final List<Mob> safe = List.of(named, helper.spawn(EntityTypes.HUSK, new BlockPos(1, 1, 6)), helper.spawn(EntityTypes.WOLF, new BlockPos(3, 1, 6)),
-			helper.spawn(EntityTypes.VILLAGER, new BlockPos(6, 1, 2)), helper.spawn(EntityTypes.HORSE, new BlockPos(1, 1, 4)), helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1)));
+			villager, helper.spawn(EntityTypes.HORSE, new BlockPos(1, 1, 4)), helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1)));
 		for (final Mob m : safe) {
 			check(helper, !GatekeeperLastSpells.unmakes(g, m), "never %s", m);
 		}
 		check(helper, GatekeeperLastSpells.unmakes(g, wild), "a wild monster, yes");
 		// (or the golem would have it first)
 		safe.forEach(m -> m.setNoAi(true));
+		// (all where he could have them, wherever they were put as they came in)
+		final Vec3[] spots = {new Vec3(6.5, 1.0, 6.5), new Vec3(6.5, 1.0, 2.5), new Vec3(1.5, 1.0, 6.5), new Vec3(3.5, 1.0, 6.5), new Vec3(1.5, 1.0, 4.5), new Vec3(4.5, 1.0, 1.5)};
+		for (int i = 0; i < spots.length; i++) {
+			final Vec3 to = helper.absoluteVec(spots[i]);
+			safe.get(i).snapTo(to.x, to.y, to.z, 0.0F, 0.0F);
+		}
 		final float had = g.getHealth();
 		casts(helper, g, TheGatekeeper.UNMAKE);
 		final boolean[] hurt = new boolean[1];
@@ -232,13 +242,9 @@ public final class GatekeeperLastSpellTests {
 			check(helper, wild.isRemoved(), "it should be gone (he left off with %s)", left[0]);
 			check(helper, g.getHealth() > had, "and what it was in him (%s, from %s)", g.getHealth(), had);
 			check(helper, hurt[0], "and whoever stood near it hurt (%s off it)", player.position().distanceTo(wild.position()));
-			// (MCA puts one of its own in a plain villager's place)
-			final List<Villager> folk = helper.getLevel().getEntitiesOfClass(Villager.class, helper.getBounds());
-			check(helper, !folk.isEmpty() && folk.stream().noneMatch(v -> GatekeeperLastSpells.unmakes(g, v)), "the villager should still be there (%s)", folk.size());
 			for (final Mob m : safe) {
-				check(helper, m instanceof Villager || !m.isRemoved(), "and still never %s", m);
+				check(helper, !m.isRemoved(), "and still never %s (%s)", m, m.getRemovalReason());
 			}
-			folk.forEach(Entity::discard);
 			safe.forEach(Entity::discard);
 			g.discard();
 			helper.succeed();
