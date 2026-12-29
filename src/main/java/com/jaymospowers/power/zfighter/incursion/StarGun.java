@@ -134,8 +134,8 @@ public final class StarGun {
 	/** The gun a raid may go for within {@code reach} of {@code from}, on the world being fallen on. */
 	static @Nullable BlockPos near(ServerLevel level, Vec3 from, double reach) {
 		MinecraftServer server = level.getServer();
-		Incursion.State state = Incursion.state(server);
-		Gun gun = state.on() && Incursion.level(server, state.target()) == level ? of(server, state.target()) : null;
+		Incursion.State state = Incursion.on(level);
+		Gun gun = state.on() ? of(server, state.target()) : null;
 		return gun != null && gun.hull() > 0.0F && Vec3.atCenterOf(gun.at()).distanceTo(from) < reach ? gun.at() : null;
 	}
 
@@ -238,14 +238,14 @@ public final class StarGun {
 
 	/** Where the Overworld's gun stands while a world is falling on it, and how near that is (0 as it first shows, 1 as they touch); null with none standing. */
 	public static double @Nullable [] hour(MinecraftServer server) {
-		Incursion.State state = Incursion.state(server);
-		Gun gun = state.on() && state.target() == SpaceFlight.HOME ? of(server, state.target()) : null;
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
+		Gun gun = state.on() ? of(server, state.target()) : null;
 		return gun == null || gun.hull() <= 0.0F ? null : new double[] {gun.at().getX(), gun.at().getY(), gun.at().getZ(), state.near()};
 	}
 
-	/** One great shot, with nothing loaded: far more than a shot of star metal, laid to {@code by}. */
+	/** One great shot out of the Overworld's, with nothing loaded: far more than a shot of star metal, laid to {@code by}. */
 	public static void great(MinecraftServer server, @Nullable ServerPlayer by) {
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
 		ServerLevel level = state.on() ? Incursion.level(server, state.target()) : null;
 		Gun gun = level == null ? null : of(server, state.target());
 		if (gun == null || gun.hull() <= 0.0F) {
@@ -256,12 +256,12 @@ public final class StarGun {
 			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, from.x, from.y, from.z, 1, 0.0, 0.0, 0.0, 0.0);
 			level.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 8.0F, 0.5F);
 		}
-		Blows.push(server, by, GREAT);
+		Blows.push(server, state.target(), by, GREAT);
 	}
 
 	/** One of the two who work it is dead: slower for the rest of this fall. */
 	public static void slowed(MinecraftServer server) {
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = Incursion.state(server, SpaceFlight.HOME);
 		Gun gun = state.on() ? of(server, state.target()) : null;
 		if (gun != null) {
 			set(server, state.target(), new Gun(gun.at(), gun.loaded(), gun.hull(), gun.by(), true));
@@ -271,7 +271,7 @@ public final class StarGun {
 	private static void fire(MinecraftServer server, ServerLevel level, Incursion.State state, Gun gun) {
 		set(server, state.target(), gun.shot());
 		streak(level, state, gun, 2, 1.3F);
-		Blows.push(server, gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
+		Blows.push(server, state.target(), gun.by().map(id -> server.getPlayerList().getPlayer(id)).orElse(null), SHOT);
 	}
 
 	/** Its shot, drawn up the sky {@code thick} sparks to the block. Returns its mouth. */
@@ -318,7 +318,7 @@ public final class StarGun {
 	static void shaken(ServerLevel level, Vec3 at) {
 		BlockPos gun = near(level, at, BOMB_REACH);
 		if (gun != null) {
-			int world = Incursion.state(level.getServer()).target();
+			int world = Incursion.on(level).target();
 			double off = Vec3.atCenterOf(gun).distanceTo(at) / BOMB_REACH;
 			hurt(level.getServer(), level, world, of(level.getServer(), world), BOMB * (float)(1.0 - off));
 		}
@@ -343,8 +343,8 @@ public final class StarGun {
 	static void touched(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.level();
 		MinecraftServer server = level.getServer();
-		Incursion.State state = Incursion.state(server);
-		Gun gun = state.on() && Incursion.level(server, state.target()) == level ? of(server, state.target()) : null;
+		Incursion.State state = Incursion.on(level);
+		Gun gun = state.on() ? of(server, state.target()) : null;
 		if (gun == null || !gun.at().equals(pos)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.star_gun.quiet"));
 			return;

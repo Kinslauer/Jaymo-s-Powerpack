@@ -32046,3 +32046,54 @@ Built; not played.
   of the snow. The one Ochre Avarice robs stands close and faces who robs them, and a failure there says who saw what.
 - The smith's round at the smeltery runs in a batch of its own, clear of other tests' people and blocks, and says which step it stuck at if it
   ever runs out of time.
+
+## 0.27.5 (2026-12-29): a duellist minds the duel, and tests that failed now and then (#4369)
+
+- **A duel no longer stalls when someone lies downed nearby.** Whoever you fought (an honour duel, a drill, a lesson or a spar)
+  could be called over to tend them, and stopped striking while the bout went on. They mind the bout now, and somebody else
+  goes (`Downed`, `ValorFolk`).
+- Tests: every batch begins with nothing left of the one before, realms, players or anyone else (`EmptyBatchMixin`,
+  `Leftovers.everything`); the veteran of Ten Parries keeps to his ground.
+- Tested in game tests (`aDuellistIsNotCalledToTheDowned`); not played.
+
+## 0.27.6 (2026-12-29): Bells count down the last day, and people talk of the pace (#4366)
+
+- **Bells**: on the last day under a falling world every town bell near you tolls, twelve strokes and then one fewer every two hours, down to one.
+- **The real stars** go out one by one as worlds are lost, each fading in its turn. The stars the constellations are made of always stay.
+- **Talk**: people notice when worlds come sooner. With the Gatekeeper dead, ask about the sky and they'll tell you why worlds still fall, and where to look.
+- `SkyBells` and client `StarsOut` (new), `SkyTalk`, `SkyClient`. Game test for the count; the bells and the sky were not seen or heard in the game.
+
+## 0.27.7 (2026-12-29): the Gatekeeper's spells once it's himself (#4370)
+
+- **Ten more spells** (Andy's picks) from the time his hood splits. He has **five of the ten** in any one fight, two that hold you and three others, so no two fights are alike. You read each one's name, and each shows
+  where it'll land first.
+  - **Kneel:** out of his gold ring, or out of his sight, and it isn't said to you.
+  - **Shackles**, **Force Cage** and **Levitation** mark where you stand and take you 0.8 seconds later. Step off the mark. The cage breaks on you, and Levitation throws you down.
+  - **Vortex:** a whirl where you stood that drags everybody in and bursts after three and a half seconds. Run.
+  - **Life Siphon:** he drinks your life along a red line till you hit him, get eleven blocks off, or get behind something.
+  - **Hellfire:** a ball of soul fire lobbed at you, and the ground burns for five seconds. It sets no blocks alight.
+  - **Gatekeeper Storm:** lightning all round him, two places at a time. It isn't aimed, so watch the ground.
+  - **Domination:** up to five wild monsters near him go for you for fifteen seconds. Never pets, guards, villagers, named ones or anything that fights on somebody's side.
+  - **Four Images:** three images of him step out round you and he's any one of the four. A blow breaks an image. Only his own spells are real.
+- **Nothing of his holds you for more than a second and a half**, there's never a second hold at once, and none for ten seconds after one. His tendrils' grip counts too in that fight. You can still strike, guard and eat.
+- `GatekeeperSpells`, `GatekeeperImage`, poses in `TheGatekeeperModel`, `GatekeeperSpellTests`. Not played.
+
+## 0.27.8 (2026-12-29): People have heard there's a second one (#4372)
+
+- With two worlds falling at once and one of them on yours, ask about the sky and you can ask about the other.
+- `SkyTalk`, `lang/parts/two-worlds.json`. Not seen in the game.
+
+## 0.27.9 (2026-12-29): looks for Bryony and Cael of the Farwatch (#4373)
+
+- Two new fixed looks for the Farwatch's druid and mage (`farwatch_looks.json`, clothes by `tools/gen_farwatch_looks.py`): Bryony in moss green and bark
+  brown with a grey braid, Cael in a deep blue robe with a pale edge. Both wear the star-iron pin.
+- Game test: `FarwatchFolkTests` brings all sixteen, and checks each has their look and the two have their wreaths on. Not seen in the game yet.
+
+## 0.27.10 (2026-12-29): the three houses - every guild tavern flies one's colours, and each has its own opinion of you (#4374)
+
+- **The houses** (`GuildHouses`): the Gilded Compass (yellow and brown, a globe), the Ashborne Watch (grey and ember) and the Thornward Syndicate (green, a flower and thorns). Every guild tavern and adventurers' lodge flies one house's banners instead of the realm's, chosen from its place and kept for good. The four smaller tiers had no banners at all, so every tier now has a pair either side of the hall's door (`tools/library_import.py`, `ta_banners`). Taverns and lodges already standing get theirs the next time someone comes near; one you take down stays down. A banner with a name or a design of its own is let be.
+- **Your own tavern**: the steward's menu for it has "The guild's colours". The first pick is free; a change after that costs 200 standing with the house you leave. A tavern grown a tier keeps its house.
+- **Standing**: each house keeps its own count of you, from -500 to 1000, through death. Trips after talk of treasure, and deliveries and other peaceful work, count with the Compass; camp raids, bounties and fighting or rescue work with the Watch; the fixer's work, breakouts and grudges with the Syndicate. The other two lose three tenths of what the first gains. A mask has a standing of its own.
+- **Where it shows**: how adventurers in that house's tavern greet you (cold, as before, or warm), what they ask to be hired or signed on (half as much again where you're unwelcome, down to 65% where you're one of their own), and a page in the guild ledger. A friend in a house that's cold to you asks the usual price instead of coming for nothing. Nobody attacks you over it.
+- Costs a look at each tavern's few banners every 5 seconds while a player is within 64 blocks, and one read of a lodge's drawing the first time it's visited; nothing per frame.
+- Game tests: `GuildHousesTests`. Built; not played.

@@ -20953,3 +20953,63 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - A test's plot lands anywhere in its chunk, and only the plot's own chunks were kept awake. Whoever stepped a few blocks over the edge could be in
   a sleeping one, frozen or not to be found. Now the ground a chunk out is awake before a test begins (`PlotGroundMixin`, `PlotWaitMixin`), and
   `PlotGroundTests` fails if it ever isn't. This is the likely cause of the Mercy wreath's Exchange failing now and then.
+
+## 0.40.6 (2026-12-29): Incursions keep a pace, and the stars go out (#4366)
+
+- **The pace**: a world that lands brings the next one sooner (40 days between them at first, down to 10), and one you stop wins some of that back. With the Gatekeeper dead they come half as often.
+- **No warning**: about one in eight is only seen once it's closing in, with 40 minutes left. Never your first.
+- **Stars go out** for every world lost, or broken with people on it. A lost world made whole again has its stars back.
+- **Karma**: when a living world breaks, only those who broke it answer for its people. Pushing it away no longer costs you karma if somebody else breaks it.
+- Operators: `/incursion pace [0-5]`, `/incursion stars <0-10>`.
+- `incursion.Pace` (new), `Comings`, `Endings`, `Aftermath`, `FallingSky`. Game tests in `IncursionTests`; not played.
+
+## 0.40.7 (2026-12-29): How a sigil wreath finds you (#4371)
+
+- **Deeds draw it.** What you do counts, unseen and unsaid, toward the wreath of its element: Verdant Resolve (earth: a hard fall lived through,
+  crops and saplings planted, blows met on a shield, stone dug, an iron golem built), Azure Hope (water: the sick cured, the downed raised, somebody
+  carried up out of drowning, fishing, swimming, the drowned slain), Indigo Mercy (air: flying, lightning lived through, somebody caught as they fall,
+  phantoms, bees bred, great heights), Violet Devotion (ice: a night spent freezing, a companion kept warm by a fire, taming and breeding in the
+  cold, strays, snow golems) and Starlight Dawn (curing, raising, slaying the dead, a night watched through, a raid won). One kind of deed only
+  counts for so much in a day, so no one kind brings it in under three.
+- **The dream.** With enough in you, you dream of it as you sleep, in its own colour. The next day, awake under the open sky and out of a fight,
+  it comes down and hangs before you. Use it to take it. Walk 16 blocks off, or leave it three minutes, and it goes, and starts counting afresh.
+  Log out, die or be drawn into a fight and it comes again.
+- It only calls while nobody has it, and never somebody who already carries a wreath (but for Starlight Dawn). No star holds one that's on its way.
+- **Handing one over**: sneak and use it on another player. The wreath moves, never a copy, and your bond with it ends.
+- **Whoever stays away loses it.** 14 days offline, counted only while the server runs, and the wreath is back among the stars; the one they had is
+  gone when next it's carried. The gamerule `jaymospowers:wreath_days_away` sets the days (0: never).
+- Crimson Wrath, Amber Dread, Ochre Avarice and Ashen Eclipse call nobody until their villains are in the game. They still fall in stars.
+- A night a wreath comes in a dream, no power's dream or nightmare does.
+- Code: `wreaths/WreathDeeds` (what counts), `WreathCalls` (the dream, the hand over, who has been away), `CallingWreath` (the one in the air),
+  `DreamCall`/`DreamView` (the dream shown), four mixins on the game's own advancement triggers (tamed, bred, built, cured).
+- Cost: on the server a look at each player a second, the game's own counts read every 10 seconds, and carriers once a minute.
+- Game tests: `WreathCallsTests`. Not played: how the dream and the coming look and feel hasn't been seen.
+
+## 0.40.8 (2026-12-29): Two worlds can fall at once (#4372)
+
+- **A second incursion**: after your first three, about one in six brings another down on a different world, a few hours to a day later. Never two on one world, and never two Wroths.
+- **Each is its own**: its own clock, city, champions, heart, raids, star gun, prize and karma. What you do to one does nothing to the other. The Farwatch can only be at one of them.
+- **In space** both are drawn, marked, on the star map and in the pod's courses. The pull and the red sky are only on the worlds being fallen on.
+- A save with a world falling carries on as it was.
+- Operators: `/incursion near <percent> [world]`, `/incursion stop [world]`; `status` lists both.
+- `incursion.Falls` (new) holds them; `Incursion`, `Landing`, `Blows`, `Endings` and the rest go by the world one falls on. Game tests in `IncursionTests`; not played.
+
+## 0.40.9 (2026-12-29): the druid and the mage of the Farwatch - Bryony, Cael and their wreaths (#4373)
+
+- **Two new members of the Farwatch**, sixteen now: **Bryony**, a druid who kept a grove for forty years, and **Cael**, a mage who gave up his tower to
+  mend people. They turn up as the others do: out flying, at falling worlds, at your call, and at the station's table. Each has their own talk,
+  their own reason to speak for you (Bryony: a world pushed away whole, with a good part of the pushing yours. Cael: people saved), and two who may come after them.
+- **They have Verdant Resolve and Azure Hope to begin with.** While they do, no star holds either and neither calls anybody in a dream. If a player already
+  has one, or had one, it stays that player's or the stars': it never goes back to Bryony or Cael.
+- **How it leaves them.** They die, seen or not, and it's free: it falls in stars and calls by its deeds again. Or they hand it on. Ask about the light they
+  wear. Meet one of them four times, and have either helped to stop a world as one of the Farwatch or done enough of the wreath's own deeds, and they offer
+  it. You can say no and ask again. They won't give it to somebody who carries a wreath already, nor to one of Solmeri blood.
+- **They wear it and use it.** The wreath hangs over their chest where everyone sees it, and the suit comes on when they fight and goes back after. Beside you
+  Bryony breaks the ground under a foe every few seconds, and Cael heals you and yours when you're hurt, and puts you out if you burn. Neither harms a player.
+- **The station's table is set for sixteen.** One raised before this gets its seats and lamps moved round the next time somebody comes near. Only the station's own
+  seats and pillars move; anything a player put there stays.
+- Without Jaymo's Kingdoms and MCA nobody meets the Farwatch, so there both wreaths fall in stars and call as before.
+- Code: `wreaths/WreathKeepers` (whose they are, handing on, fighting), `client/wreaths/KeeperWreathLayer` (drawn on a villager's body), `Farwatch.Who`,
+  `FarwatchTalk` (the offer), `FarwatchStation.reset`. `WreathSuit` and `WreathFx` now take anybody who wears one, not only a player.
+- Cost: nothing while neither is about; one check a tick for each who is. Drawn for two people at most.
+- Game tests: `WreathKeepersTests`, `FarwatchTests`. Not played: how the wreath and suit sit on an MCA body hasn't been seen in the game.

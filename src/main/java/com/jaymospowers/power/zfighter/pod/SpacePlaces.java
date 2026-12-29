@@ -28,7 +28,7 @@ public final class SpacePlaces {
 	// ---- tuning ----
 	/** A course for place n is this and n (the worlds' indexes are all below it). */
 	public static final int COURSE = 100;
-	/** The course number of a world that's falling on one of ours ({@code incursion.Incursion}). */
+	/** The course numbers of the worlds that are falling on ours ({@code incursion.Incursion}) are this and up ({@link #falling}). */
 	public static final int FALLING = 300;
 	/** A course for the Patrol's post by world n is this and n. */
 	public static final int POSTS = 200;
@@ -126,6 +126,21 @@ public final class SpacePlaces {
 		return ALL.get(index - COURSE);
 	}
 
+	/** The course to the one that's falling on {@code world}. */
+	public static int falling(int world) {
+		return FALLING + world - Incursion.NONE;
+	}
+
+	/** Whether course {@code index} is to a falling world. */
+	public static boolean falls(int index) {
+		return index >= FALLING;
+	}
+
+	/** The world that the one course {@code index} goes to is falling on. */
+	public static int under(int index) {
+		return index - FALLING + Incursion.NONE;
+	}
+
 	/** Whether course {@code index} is a Patrol post. */
 	public static boolean post(int index) {
 		return index >= POSTS && index < FALLING;
@@ -138,12 +153,12 @@ public final class SpacePlaces {
 
 	/** The middle of course {@code index}: a world, a place or a post (null for a world that isn't out there). */
 	public static @Nullable Vec3 centre(int index) {
-		return index == FALLING ? Incursion.centre(Incursion.now()) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
+		return falls(index) ? Incursion.centre(Incursion.now(under(index))) : post(index) ? PodSpace.postAt(index - POSTS) : is(index) ? at(index).centre() : SpaceFlight.centre(index);
 	}
 
 	/** How big course {@code index} is, itself (blocks). */
 	public static double size(int index) {
-		return index == FALLING ? Incursion.now().radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
+		return falls(index) ? Incursion.now(under(index)).radius() : post(index) ? PodSpace.POST_R : is(index) ? at(index).r() : SpaceFlight.size(index);
 	}
 
 	/** How far from its middle course {@code index} is reached (blocks): a world's air, or as near anything else as a ship stops. */

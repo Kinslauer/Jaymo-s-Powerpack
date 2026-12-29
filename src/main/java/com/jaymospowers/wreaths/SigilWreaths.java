@@ -111,6 +111,7 @@ public final class SigilWreaths {
 		WreathShapes.init();
 		WreathHolds.init();
 		WreathAllies.init();
+		WreathCalls.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -118,6 +119,8 @@ public final class SigilWreaths {
 			WrathWreath.tick();
 			WreathHolds.tick();
 			WreathAllies.tick(server);
+			WreathCalls.tick(server);
+			WreathKeepers.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
 			}
@@ -134,6 +137,8 @@ public final class SigilWreaths {
 			AvariceWreath.clear();
 			WreathHolds.clear();
 			WreathAllies.clear();
+			WreathCalls.clear();
+			WreathKeepers.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -167,6 +172,11 @@ public final class SigilWreaths {
 		return out == null ? Map.of() : out;
 	}
 
+	/** The id of the one {@code wreath} that's out in the world, or null. */
+	static @Nullable UUID one(MinecraftServer server, SigilWreath wreath) {
+		return out(server).get(wreath.id);
+	}
+
 	/** Whether {@code wreath} is nowhere in the world, so a star may hold it. */
 	public static boolean available(MinecraftServer server, SigilWreath wreath) {
 		return !out(server).containsKey(wreath.id);
@@ -180,6 +190,7 @@ public final class SigilWreaths {
 		} else {
 			out.put(wreath.id, id);
 		}
+		WreathKeepers.parted(server, wreath);
 		server.overworld().setAttached(OUT, Map.copyOf(out));
 	}
 
@@ -253,7 +264,8 @@ public final class SigilWreaths {
 		}
 		List<SigilWreath> free = new ArrayList<>();
 		for (SigilWreath wreath : ITEMS.keySet()) {
-			if (available(level.getServer(), wreath) && (wreath != SigilWreath.DAWN || awaited(level.getServer())) && (wreath != SigilWreath.ECLIPSE || !gatekeepers(level.getServer()))) {
+			if (available(level.getServer(), wreath) && !WreathCalls.onItsWay(level.getServer(), wreath) && !WreathKeepers.has(level.getServer(), wreath)
+				&& (wreath != SigilWreath.DAWN || awaited(level.getServer())) && (wreath != SigilWreath.ECLIPSE || !gatekeepers(level.getServer()))) {
 				free.add(wreath);
 			}
 		}
@@ -434,6 +446,10 @@ public final class SigilWreaths {
 			if (stack.getItem() instanceof SigilWreathItem item) {
 				if (!player.isCreative()) {
 					// (a creative player tries wreaths out: theirs aren't the world's)
+					if (WreathCalls.left(player.level().getServer(), stack)) {
+						WreathCalls.vanish(player, stack, item.wreath);
+						continue;
+					}
 					settle(player.level().getServer(), item.wreath, stack);
 					if (item.wreath == SigilWreath.WRATH) {
 						cling(player, stack);

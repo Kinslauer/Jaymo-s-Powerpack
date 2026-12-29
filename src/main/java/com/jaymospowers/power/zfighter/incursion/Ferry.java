@@ -47,16 +47,13 @@ public final class Ferry {
 	/** This many off, breaking it weighs only {@link #LEAST_LEFT} of what it would. */
 	private static final int ENOUGH = 18;
 	private static final float LEAST_LEFT = 0.25F;
-	/** For each brought to safety: on your life, coin (emeralds' worth) and toward the prize ({@link Blows#DEEDS}). */
+	/** For each brought to safety: on your life, coin (emeralds' worth) and toward the prize ({@link Falls.Fall#deeds}). */
 	private static final float KARMA = 1.5F, DEED = 0.02F;
 	private static final int EMERALDS = 4;
 	private static final double WALK = 0.75;
 
 	/** On those running for a ship. */
 	private static final String TAG = "jaymospowers_falling_refugee";
-
-	/** How many have been got off the world that's falling now (kept on the Overworld). */
-	static final AttachmentType<Integer> LIFTED = AttachmentRegistry.create(JaymosPowers.id("falling_world_lifted"), b -> b.persistent(Codec.INT));
 
 	private Ferry() {
 	}
@@ -65,9 +62,15 @@ public final class Ferry {
 		ServerTickEvents.END_SERVER_TICK.register(Ferry::tick);
 	}
 
-	/** The share of its people still on it, as breaking it weighs. */
-	static float left(MinecraftServer server) {
-		return Math.max(LEAST_LEFT, 1.0F - server.overworld().getAttachedOrElse(LIFTED, 0) / (float) ENOUGH);
+	/** The share of its people still on the one falling on {@code world}, as breaking it weighs. */
+	static float left(MinecraftServer server, int world) {
+		return Math.max(LEAST_LEFT, 1.0F - lifted(server, world) / (float) ENOUGH);
+	}
+
+	/** How many have been got off the one falling on {@code world}. */
+	private static int lifted(MinecraftServer server, int world) {
+		Falls.Fall fall = Falls.on(server, world);
+		return fall == null ? 0 : fall.lifted();
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -80,7 +83,8 @@ public final class Ferry {
 			}
 			ServerLevel level = player.level();
 			boolean falling = Landing.on(level);
-			if (level.dimension() == SpaceFlight.DEEP_SPACE || falling && Incursion.state(server).what() != Incursion.Kind.LIVING) {
+			Incursion.State on = Landing.at(level, player.position());
+			if (level.dimension() == SpaceFlight.DEEP_SPACE || falling && (!on.on() || on.what() != Incursion.Kind.LIVING)) {
 				continue;
 			}
 			PodEntity ship = ship(player);
@@ -88,7 +92,7 @@ public final class Ferry {
 				continue;
 			}
 			if (falling) {
-				aboard(server, level, player, ship);
+				aboard(server, level, player, ship, on.target());
 			} else if (ship.people() > 0) {
 				out(server, level, player, ship);
 			}
@@ -105,15 +109,15 @@ public final class Ferry {
 
 	// ---------------------------------------------------------------- off it
 
-	private static void aboard(MinecraftServer server, ServerLevel level, ServerPlayer player, PodEntity ship) {
+	private static void aboard(MinecraftServer server, ServerLevel level, ServerPlayer player, PodEntity ship, int world) {
 		int room = ship.peopleMost() - ship.people();
 		List<Mob> running = level.getEntitiesOfClass(Mob.class, ship.getBoundingBox().inflate(FAR * 2.0), m -> m.isAlive() && m.entityTags().contains(TAG));
 		for (Mob one : running) {
 			if (room > 0 && one.distanceTo(ship) < GETS_IN) {
 				level.playSound(null, ship.getX(), ship.getY(), ship.getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.NEUTRAL, 0.8F, 1.2F);
 				one.discard();
-				ship.setPeople(ship.people() + 1);
-				server.overworld().setAttached(LIFTED, server.overworld().getAttachedOrElse(LIFTED, 0) + 1);
+				ship.setPeople(ship.people() + 1, world);
+				Falls.change(server, world, Falls.Fall::lift);
 				room--;
 				player.sendOverlayMessage(Component.translatable(room > 0 ? "message.jaymospowers.ferry.aboard" : "message.jaymospowers.ferry.full", ship.people())
 					.withStyle(ChatFormatting.GOLD));
@@ -121,7 +125,7 @@ public final class Ferry {
 				one.getNavigation().moveTo(ship, room > 0 ? WALK * 1.4 : WALK);
 			}
 		}
-		int gone = server.overworld().getAttachedOrElse(LIFTED, 0) + running.size();
+		int gone = lifted(server, world) + running.size();
 		if (running.size() < Math.min(room, AT_ONCE) && gone < ALL) {
 			comes(level, ship);
 		}
@@ -166,8 +170,8 @@ public final class Ferry {
 
 	/** They get out here, and stay. */
 	private static void out(MinecraftServer server, ServerLevel level, ServerPlayer player, PodEntity ship) {
-		int n = ship.people();
-		ship.setPeople(0);
+		int n = ship.people(), from = ship.peopleFrom();
+		ship.setPeople(0, Incursion.NONE);
 		for (int i = 0; i < n; i++) {
 			double a = Math.PI * 2.0 * i / n;
 			BlockPos spot = ZFighterSpace.surface(level, Mth.floor(ship.getX() + Math.cos(a) * 4.0), Mth.floor(ship.getZ() + Math.sin(a) * 4.0));
@@ -177,9 +181,8 @@ public final class Ferry {
 		level.playSound(null, ship.getX(), ship.getY(), ship.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		Karma.add(player, KARMA * n);
 		KingdomsMoney.pay(player, KingdomsMoney.worth(EMERALDS * n));
-		if (Incursion.state(server).on()) {
-			Blows.remember(server, player, DEED * n);
-		}
+		// (toward the one they were got off, if it's still falling; an older save's ship doesn't say)
+		Blows.remember(server, from == Incursion.NONE ? Incursion.state(server).target() : from, player, DEED * n);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.ferry.safe", n).withStyle(ChatFormatting.GREEN));
 	}
 }

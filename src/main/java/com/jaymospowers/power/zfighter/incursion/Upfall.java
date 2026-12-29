@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.power.gravity.GravityTrainingField;
 import com.jaymospowers.power.zfighter.farwatch.FarwatchMeetings;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -89,18 +91,13 @@ public final class Upfall {
 
 	/** The world still being let go of, how near the other had come, and how much longer (ticks). */
 	private record Ease(int world, float near, int left) {
-		static final Ease DONE = new Ease(Incursion.NONE, 0.0F, 0);
-
-		Ease on() {
-			return this.left <= 1 ? DONE : new Ease(this.world, this.near, this.left - 1);
-		}
 	}
 
 	/** A drop on its way up, and a grain of dust; only clients make them. */
 	public static final SimpleParticleType DROP = particle("rising_drop"), DUST = particle("rising_dust");
 
 	/** Each side's own (in one player's game both sides are here at once). */
-	private static volatile Ease server = Ease.DONE, client = Ease.DONE;
+	private static volatile List<Ease> server = List.of(), client = List.of();
 
 	private Upfall() {
 	}
@@ -121,7 +118,7 @@ public final class Upfall {
 	}
 
 	static void forget() {
-		server = Ease.DONE;
+		server = List.of();
 		Adrift.forget();
 		Footing.forget();
 		Upheaval.forget();
@@ -132,12 +129,16 @@ public final class Upfall {
 
 	/** The pull on {@code level}, or null where there is none. */
 	public static @Nullable Pull on(Level level) {
-		Incursion.State state = level instanceof ServerLevel here ? Incursion.state(here.getServer()) : Incursion.seen();
+		Incursion.State state = level instanceof ServerLevel here ? Incursion.on(here) : Incursion.seen(level);
 		if (state.on()) {
-			return FallingSky.on(level, state.target()) ? new Pull(state.near(), 1.0F) : null;
+			return new Pull(state.near(), 1.0F);
 		}
-		Ease ease = level.isClientSide() ? client : server;
-		return ease.left() > 0 && FallingSky.on(level, ease.world()) ? new Pull(ease.near(), ease.left() / (float) SETTLE) : null;
+		for (Ease ease : level.isClientSide() ? client : server) {
+			if (FallingSky.on(level, ease.world())) {
+				return new Pull(ease.near(), ease.left() / (float) SETTLE);
+			}
+		}
+		return null;
 	}
 
 	/** Whether the pull reaches the height {@code y} of {@code level}: in a stacked world, the Overworld's band and no other. */
@@ -156,22 +157,33 @@ public final class Upfall {
 		return pull == null || !reaches(level, y) ? 1.0 : 1.0 - SHOT_LIFT * pull.near() * pull.left();
 	}
 
-	private static Ease after(Incursion.State state, boolean atOnce) {
-		return atOnce || !state.on() ? Ease.DONE : new Ease(state.target(), state.near(), SETTLE);
+	/** {@code now}, and what's left of {@code state}'s once it's over. */
+	private static List<Ease> after(List<Ease> now, Incursion.State state, boolean atOnce) {
+		List<Ease> next = new ArrayList<>(now);
+		next.removeIf(e -> e.world() == state.target());
+		if (!atOnce && state.on()) {
+			next.add(new Ease(state.target(), state.near(), SETTLE));
+		}
+		return List.copyOf(next);
+	}
+
+	/** A tick less of each. */
+	private static List<Ease> less(List<Ease> now) {
+		return now.isEmpty() ? now : now.stream().filter(e -> e.left() > 1).map(e -> new Ease(e.world(), e.near(), e.left() - 1)).toList();
 	}
 
 	/** (Server) It's over: the pull goes {@code atOnce}, or gently. */
 	static void over(Incursion.State state, boolean atOnce) {
-		server = after(state, atOnce);
+		server = after(server, state, atOnce);
 	}
 
 	/** (Client) The same, as the server said it. */
 	public static void seenOver(Incursion.State state, boolean atOnce) {
-		client = after(state, atOnce);
+		client = after(client, state, atOnce);
 	}
 
 	static void tick(MinecraftServer running) {
-		server = server.on();
+		server = less(server);
 		Impact.tick(running);
 		Orchestrator.tick(running);
 		Adrift.tick(running);
@@ -183,11 +195,11 @@ public final class Upfall {
 
 	/** (Client, every tick the game runs) A little less of it left. */
 	public static void drift() {
-		client = client.on();
+		client = less(client);
 	}
 
 	/** (Client) Left the world: nothing is being let go of. */
 	public static void unseen() {
-		client = Ease.DONE;
+		client = List.of();
 	}
 }

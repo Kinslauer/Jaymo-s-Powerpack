@@ -12,6 +12,7 @@ import org.joml.Vector3f;
 /**
  * The red sky under an {@link Incursion}: from when the falling world starts closing in, the sky and the far haze of the
  * world it falls on go redder until the two meet. Only what's seen changes, not the light mobs go by.
+ * And everywhere, for good, the stars are fainter for every world that's gone ({@link Pace#dark()}).
  */
 public final class FallingSky {
 	/** The sky's red and the haze's, and how much of each there is as the worlds touch (0-1). */
@@ -26,8 +27,8 @@ public final class FallingSky {
 		if (!level.isClientSide()) {
 			return 0.0F;
 		}
-		Incursion.State state = Incursion.seen();
-		if (!state.closing() || !on(level, state.target())) {
+		Incursion.State state = Incursion.seen(level);
+		if (!state.closing()) {
 			return 0.0F;
 		}
 		return (float) Mth.clamp(1.0 - state.gap() / Incursion.CLOSING, 0.0, 1.0);
@@ -46,6 +47,7 @@ public final class FallingSky {
 		if (!level.isClientSide()) {
 			return;
 		}
+		builder.addTimeBasedLayer(EnvironmentAttributes.STAR_BRIGHTNESS, (stars, tick) -> stars * (1.0F - Pace.dark()));
 		Vector3f red = ARGB.vector3fFromRGB24(RED), haze = ARGB.vector3fFromRGB24(HAZE);
 		builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (sky, tick) -> {
 			float r = red(level) * MOST_SKY;

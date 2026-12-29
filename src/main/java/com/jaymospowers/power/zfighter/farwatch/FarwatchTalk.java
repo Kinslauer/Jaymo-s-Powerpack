@@ -7,6 +7,8 @@ import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreCradle;
 import com.jaymospowers.power.zfighter.incursion.LostWorlds;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
+import com.jaymospowers.wreaths.SigilWreath;
+import com.jaymospowers.wreaths.WreathKeepers;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 public final class FarwatchTalk {
 	/** They'll say what's on their mind from this many meetings. */
 	static final int TRUSTED = 2;
+	/** Bryony and Cael hand their wreath on to somebody they've met this often, who has helped to stop a world as one of them, or whom the wreath itself wants. */
+	static final int HANDS_ON = 4;
 	private static final String ANY = "talk.jaymospowers.farwatch.", SHORE = ANY + "shore.";
 	private static final int HELLOS = 2, BARKS = 2, COLOR = 0xFFEEDCFF;
 
@@ -64,6 +68,9 @@ public final class FarwatchTalk {
 			options.add(asks(player, npc, who, "world", true));
 			options.add(asks(player, npc, who, "choice", true));
 			options.add(asks(player, npc, who, "trouble", Farwatch.met(player, who) >= TRUSTED));
+			if (who.wreath() != null) {
+				options.add(ZFighterNpcs.Option.of(ANY + "opt.wreath", true, () -> wreath(player, npc, who, who.wreath())));
+			}
 		}
 		if (FarwatchJoining.asks(player, who)) {
 			options.addFirst(ZFighterNpcs.Option.of(ANY + "opt.join", true, () -> {
@@ -99,6 +106,30 @@ public final class FarwatchTalk {
 		}
 		options.addAll(0, PassTheBread.options(player, npc, who));
 		ZFighterNpcs.ask(player, npc, words, options);
+	}
+
+	/** Whether {@code who} would give their wreath to {@code player}. */
+	static boolean handsOn(ServerPlayer player, Farwatch.Who who) {
+		return who.wreath() != null && first(player, who) && Farwatch.met(player, who) >= HANDS_ON
+			&& (FarwatchJoining.rank(player) >= 1 || WreathKeepers.wants(player, who.wreath()));
+	}
+
+	/** About the wreath they wear: what it is, that it's gone, or, to somebody they'd trust with it, that it's theirs if they want it. */
+	private static void wreath(ServerPlayer player, LivingEntity npc, Farwatch.Who who, SigilWreath wreath) {
+		String says = !WreathKeepers.has(player.level().getServer(), wreath) ? "wreath.gone" : !handsOn(player, who) ? "wreath"
+			: switch (WreathKeepers.hands(player, wreath)) {
+				case BLOOD -> "wreath.blood";
+				case FULL -> "wreath.full";
+				case OPEN -> "wreath.offer";
+			};
+		if (!says.equals("wreath.offer")) {
+			menu(player, npc, who, Component.translatable(key(who, says)));
+			return;
+		}
+		ZFighterNpcs.ask(player, npc, Component.translatable(key(who, says)), List.of(
+			ZFighterNpcs.Option.of(ANY + "opt.wreath.take", true, () -> menu(player, npc, who,
+				Component.translatable(key(who, npc.isAlive() && WreathKeepers.hand(npc, player, wreath) ? "wreath.given" : "wreath.gone")))),
+			ZFighterNpcs.Option.of(ANY + "opt.wreath.leave", true, () -> menu(player, npc, who, Component.translatable(key(who, "wreath.kept"))))));
 	}
 
 	/** About the tear, and the Far Shore on the other side of it: where it is (and it's marked on their glass from then on), or that it's closing, or that it's gone. */

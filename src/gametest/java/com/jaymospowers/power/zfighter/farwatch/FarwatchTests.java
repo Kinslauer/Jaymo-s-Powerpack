@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter.farwatch;
 
 import com.jaymospowers.core.gifted.Gifted;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -38,12 +39,13 @@ public final class FarwatchTests {
 		final Farwatch.Roll was = Farwatch.roll(server);
 		try {
 			Farwatch.set(server, Farwatch.Roll.FULL);
-			FarwatchMeetings.come(server, java.util.List.of("dunna", "ondric", "oskar"));
-			final double slowed = FarwatchMeetings.pace(server, 0.6F, 20);
+			FarwatchMeetings.come(server, SpaceFlight.HOME, java.util.List.of("dunna", "ondric", "oskar"));
+			check(helper, FarwatchMeetings.pace(server, com.jaymospowers.power.zfighter.ZFighterSpace.GLACIA, 0.6F, 20) == 1.0, "the other one falling shouldn't be slowed by them");
+			final double slowed = FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.6F, 20);
 			check(helper, slowed > 0.8 && slowed < 0.9, "Dunna should slow it, to %s", slowed);
-			check(helper, FarwatchMeetings.woundBack(server, 0.8F) > 0.0, "Oskar should wind it back when it's near");
-			check(helper, FarwatchMeetings.woundBack(server, 0.8F) == 0.0, "but only once");
-			check(helper, FarwatchMeetings.pace(server, 0.95F, 20) == 0.0 && FarwatchMeetings.pace(server, 0.95F, 20) == 0.0, "Ondric should hold it");
+			check(helper, FarwatchMeetings.woundBack(server, SpaceFlight.HOME, 0.8F) > 0.0, "Oskar should wind it back when it's near");
+			check(helper, FarwatchMeetings.woundBack(server, SpaceFlight.HOME, 0.8F) == 0.0, "but only once");
+			check(helper, FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.95F, 20) == 0.0 && FarwatchMeetings.pace(server, SpaceFlight.HOME, 0.95F, 20) == 0.0, "Ondric should hold it");
 			check(helper, !Farwatch.roll(server).gone(Farwatch.Who.ONDRIC), "the first time shouldn't kill him");
 		} finally {
 			server.overworld().removeAttached(FarwatchMeetings.FALL);
@@ -59,6 +61,8 @@ public final class FarwatchTests {
 		check(helper, FarwatchJoining.won(Farwatch.Who.KARROW, blow, false) && !FarwatchJoining.won(Farwatch.Who.KARROW, push, false), "Karrow should want one great blow");
 		check(helper, FarwatchJoining.won(Farwatch.Who.TOBIN, saves, false) && !FarwatchJoining.won(Farwatch.Who.TOBIN, blow, false), "Tobin should want somebody saved");
 		check(helper, FarwatchJoining.won(Farwatch.Who.VESNA, push, true) && !FarwatchJoining.won(Farwatch.Who.VESNA, push, false), "Vesna should want it pushed away whole");
+		check(helper, FarwatchJoining.won(Farwatch.Who.BRYONY, push, true) && !FarwatchJoining.won(Farwatch.Who.BRYONY, push, false), "Bryony should want it pushed away with its soil on");
+		check(helper, FarwatchJoining.won(Farwatch.Who.CAEL, saves, false) && !FarwatchJoining.won(Farwatch.Who.CAEL, push, true), "Cael should want somebody saved");
 		for (final Farwatch.Who who : Farwatch.Who.values()) {
 			check(helper, !FarwatchJoining.won(who, FarwatchJoining.Work.NONE, true), "%s shouldn't speak for somebody who did nothing", who);
 		}
@@ -73,6 +77,16 @@ public final class FarwatchTests {
 		helper.succeed();
 	}
 
+	/** There are {@code many} seats and lamps in the station at {@code c}. */
+	private static void placed(final GameTestHelper helper, final net.minecraft.server.level.ServerLevel level, final net.minecraft.core.BlockPos c, final int many) {
+		int lamps = 0, seats = 0;
+		for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-15, -2, -15), c.offset(15, 1, 15))) {
+			lamps += at.getY() == c.getY() + 1 && level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.SHROOMLIGHT) ? 1 : 0;
+			seats += level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILE_STAIRS) ? 1 : 0;
+		}
+		check(helper, lamps == many && seats == many, "there should be a seat and a lamp for each of %s, not %s and %s", many, seats, lamps);
+	}
+
 	@GameTest(maxTicks = 200)
 	public void theStationStands(final GameTestHelper helper) {
 		// (high over the test world: deep space isn't there on this server)
@@ -82,11 +96,17 @@ public final class FarwatchTests {
 		try {
 			check(helper, level.getBlockState(c.offset(0, -4, 6)).isSolidRender(), "the hall should have rock under its floor");
 			check(helper, level.getBlockState(c.offset(0, 0, -16)).isAir() && level.getBlockState(c.offset(0, 0, -10)).isAir(), "the doorway should be open");
-			int lamps = 0;
-			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-15, 1, -15), c.offset(15, 1, 15))) {
-				lamps += level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.SHROOMLIGHT) ? 1 : 0;
-			}
-			check(helper, lamps == 14, "there should be a lamp for each of them, not %s", lamps);
+			final int all = Farwatch.Who.values().length;
+			placed(helper, level, c, all);
+			// (one raised when there were fourteen of them, with something of a player's where a new pillar would go, under its lamp)
+			FarwatchStation.reset(level, c, all, 14);
+			placed(helper, level, c, 14);
+			final net.minecraft.core.BlockPos theirs = c.offset(-12, 0, 2);
+			check(helper, level.getBlockState(theirs).isAir(), "nothing should be there with fourteen places");
+			level.setBlockAndUpdate(theirs, net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
+			FarwatchStation.reset(level, c, 14, all);
+			placed(helper, level, c, all);
+			check(helper, level.getBlockState(theirs).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK), "what a player put there should stay");
 		} finally {
 			for (final net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(c.offset(-26, -16, -26), c.offset(26, 16, 26))) {
 				if (!level.getBlockState(at).isAir()) {

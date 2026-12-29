@@ -142,7 +142,7 @@ public final class ShoreFolkTalk {
 
 	private static Component first(ServerPlayer player, LivingEntity npc, ShoreFolk.Who who) {
 		MinecraftServer server = player.level().getServer();
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = theirs(server);
 		if (who == ShoreFolk.Who.BETWEEN) {
 			return Component.translatable(KEY + (state.on() && state.target() == ShoreWorld.HALFDAY.dest() ? "between.ours" : ShoreFolk.along(player.getUUID()) ? "between.along" : "between.first"));
 		}
@@ -150,7 +150,7 @@ public final class ShoreFolkTalk {
 			if (LostWorlds.is(server, who.home.dest())) {
 				return line(npc, "camp.lost");
 			}
-			if (state.on() && state.target() == who.home.dest()) {
+			if (Incursion.state(server, who.home.dest()).on()) {
 				return line(npc, "camp.falling");
 			}
 			return Component.translatable(KEY + "camp." + who.home.key + "." + who.does);
@@ -173,6 +173,12 @@ public final class ShoreFolkTalk {
 		return takenIn(player) ? line(npc, "first.ours") : line(npc, who.people.key() + ".first");
 	}
 
+	/** The one they talk of: over Halfday if there is one, else over another of theirs, else whatever's falling anywhere. */
+	private static Incursion.State theirs(MinecraftServer server) {
+		Incursion.State ours = Incursion.state(server, ShoreWorld.HALFDAY.dest());
+		return ours.on() ? ours : Incursion.all(server).stream().filter(s -> ShoreWorld.is(s.target())).findFirst().orElse(Incursion.state(server));
+	}
+
 	private static Component world(int dest) {
 		return Component.translatable("space.jaymospowers.dest." + com.jaymospowers.power.zfighter.ZFighterSpace.DESTS[dest].key());
 	}
@@ -182,7 +188,7 @@ public final class ShoreFolkTalk {
 			return;
 		}
 		MinecraftServer server = player.level().getServer();
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = theirs(server);
 		String people = who.people.key();
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		if (state.on() && ShoreWorld.is(state.target())) {
@@ -291,7 +297,7 @@ public final class ShoreFolkTalk {
 	private static void between(ServerPlayer player, LivingEntity npc, ShoreFolk.Who who, Component words) {
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		MinecraftServer server = player.level().getServer();
-		Incursion.State state = Incursion.state(server);
+		Incursion.State state = theirs(server);
 		if (state.on() && ShoreWorld.is(state.target())) {
 			String help = state.target() == ShoreWorld.HALFDAY.dest() ? "help.ours" : "help.theirs";
 			options.add(ZFighterNpcs.Option.of(KEY + "opt.help", true, () -> between(player, npc, who, Component.translatable(KEY + help))));

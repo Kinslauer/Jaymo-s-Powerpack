@@ -21,15 +21,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
 /**
- * When another world comes, and over which of ours (Andy's picks): about every {@link #EVERY_DAYS} days of play, beginning after
+ * When another world comes, and over which of ours (Andy's picks): after so many days of play ({@link Pace#wait}), beginning after
  * somebody's first trip to another planet. The Pale Moon, Rustfall, Glacia, Cinder and the Verdant World may be under it, Solmere
  * once somebody has found it, and the Overworld once somebody there has reached the Dread tier; never the Maw, nor a world that's
  * gone. Half of them fall on the Far Shore's worlds instead, once somebody's been there ({@link #shore}), and none fall anywhere while
  * the cradle's brake is held ({@code farshore.ShoreCradle}). It waits while a tyrant's siege, a Solmeri conquest or the world's ending is on.
+ * Nothing is counted toward the next while one falls, but now and then a second comes over another world a few hours to a day after the
+ * first ({@link #SECOND}, {@link Pace#two}), if the first is still on its way.
  */
 final class Comings {
 	// ---- tuning ----
-	private static final int DAY = 24000, EVERY_DAYS = 40, GIVE_DAYS = 8, FIRST_DAYS = 20;
+	private static final int DAY = 24000, FIRST_DAYS = 20;
+	/** Give or take this part of the wait. */
+	private static final int GIVE = 5;
 	/** How often it's counted (ticks). */
 	private static final int COUNT = 200;
 	/** The Overworld is at risk from this world tier (Dread). */
@@ -43,15 +47,26 @@ final class Comings {
 	/** How long till the next (ticks somebody plays); not there until somebody has been to another planet. */
 	public static final AttachmentType<Integer> DUE = AttachmentRegistry.create(JaymosPowers.id("incursion_due"), b -> b.persistent(Codec.INT));
 
+	/** With one falling, how long till a second does (ticks somebody plays); not there when none will. */
+	static final AttachmentType<Integer> SECOND = AttachmentRegistry.create(JaymosPowers.id("incursion_second"), b -> b.persistent(Codec.INT));
+	/** The second comes this long after the first, and up to this much more. */
+	private static final int SECOND_LEAST = DAY / 4, SECOND_MORE = DAY * 3 / 4;
+
 	private Comings() {
 	}
 
 	static void tick(MinecraftServer server) {
-		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || Incursion.state(server).on() || server.getPlayerList().getPlayers().isEmpty()) {
+		if (server.getTickCount() % COUNT != 0 || ShoreCradle.stayed(server) || server.getPlayerList().getPlayers().isEmpty()) {
 			return;
 		}
 		ServerLevel home = server.overworld();
 		RandomSource random = home.getRandom();
+		if (Incursion.falling(server)) {
+			second(server, random);
+			return;
+		}
+		// (the first ended before it came: it doesn't)
+		home.removeAttached(SECOND);
 		Integer due = home.getAttached(DUE);
 		if (due == null) {
 			if (travelled(server)) {
@@ -67,19 +82,59 @@ final class Comings {
 		if (!quiet(server)) {
 			return;
 		}
+		home.setAttached(DUE, days(random, Pace.wait(server)));
+		boolean sudden = Pace.sudden(server, random);
+		int target = comes(server, random);
+		if (target != Incursion.NONE) {
+			if (sudden) {
+				Incursion.unwarned(server, target);
+			}
+			if (Pace.two(server, random)) {
+				home.setAttached(SECOND, SECOND_LEAST + random.nextInt(SECOND_MORE));
+			}
+		}
+	}
+
+	/** With one falling: on toward the second, if there's to be one. */
+	static void second(MinecraftServer server, RandomSource random) {
+		ServerLevel home = server.overworld();
+		Integer in = home.getAttached(SECOND);
+		if (in == null) {
+			return;
+		}
+		if (in > COUNT) {
+			home.setAttached(SECOND, in - COUNT);
+		} else if (quiet(server)) {
+			home.removeAttached(SECOND);
+			comes(server, random);
+		}
+	}
+
+	/** One comes, over one of those it may that nothing falls on yet. Returns which, or {@link Incursion#NONE}. */
+	private static int comes(MinecraftServer server, RandomSource random) {
 		List<Integer> worlds = worlds(server), shore = shore(server);
+		worlds.removeIf(w -> Incursion.state(server, w).on());
+		shore.removeIf(w -> Incursion.state(server, w).on());
 		// (one clock for both, and half of them out there once somebody's been)
 		if (!shore.isEmpty() && (worlds.isEmpty() || random.nextBoolean())) {
 			worlds = shore;
 		}
-		home.setAttached(DUE, days(random, EVERY_DAYS));
-		if (!worlds.isEmpty()) {
-			Incursion.begin(server, worlds.get(random.nextInt(worlds.size())), random.nextInt(WROTH) == 0 && worlds != shore ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD);
+		if (worlds.isEmpty()) {
+			return Incursion.NONE;
 		}
+		int target = worlds.get(random.nextInt(worlds.size()));
+		// (there's only the one Wroth)
+		boolean wroth = random.nextInt(WROTH) == 0 && worlds != shore && Incursion.all(server).stream().noneMatch(s -> s.what() == Incursion.Kind.WROTH);
+		if (!Incursion.begin(server, target, wroth ? Incursion.Kind.WROTH : random.nextBoolean() ? Incursion.Kind.LIVING : Incursion.Kind.DEAD)) {
+			return Incursion.NONE;
+		}
+		Pace.came(server);
+		return target;
 	}
 
 	private static int days(RandomSource random, int about) {
-		return (about + random.nextInt(GIVE_DAYS * 2 + 1) - GIVE_DAYS) * DAY;
+		int give = about / GIVE;
+		return (about + random.nextInt(give * 2 + 1) - give) * DAY;
 	}
 
 	private static boolean travelled(MinecraftServer server) {
@@ -108,7 +163,7 @@ final class Comings {
 	 */
 	static List<Integer> shore(MinecraftServer server) {
 		if (!FarShore.open() || server.getPlayerList().getPlayers().stream().noneMatch(FarShore::been)) {
-			return List.of();
+			return new ArrayList<>();
 		}
 		List<Integer> worlds = new ArrayList<>();
 		for (ShoreWorld world : ShoreWorld.values()) {

@@ -14,8 +14,10 @@ import com.jaymospowers.power.zfighter.solmere.SolmereCampaign;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -84,14 +86,21 @@ public final class Answer {
 	/** On their pods in deep space. */
 	private static final String POD = "jaymospowers_incursion_defender";
 
-	/** One who went up: who, all of them, where from, and what became of them (null-ish until it's over). */
-	record Up(UUID id, CompoundTag body, ResourceKey<Level> level, BlockPos home, boolean fell) {
+	/** One who went up: who, all of them, where from, what became of them, and which one they went up to (the world it's falling on). */
+	record Up(UUID id, CompoundTag body, ResourceKey<Level> level, BlockPos home, boolean fell, int world) {
 		static final Codec<Up> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.fieldOf("id").forGetter(Up::id),
 			CompoundTag.CODEC.fieldOf("body").forGetter(Up::body),
 			Level.RESOURCE_KEY_CODEC.fieldOf("level").forGetter(Up::level),
 			BlockPos.CODEC.fieldOf("home").forGetter(Up::home),
-			Codec.BOOL.optionalFieldOf("fell", false).forGetter(Up::fell)).apply(i, Up::new));
+			Codec.BOOL.optionalFieldOf("fell", false).forGetter(Up::fell),
+			// (an older save's went up to the only one there was)
+			Codec.INT.optionalFieldOf("world", Incursion.NONE).forGetter(Up::world)).apply(i, Up::new));
+
+		/** Whether it's the one falling on {@code world} they went up to. */
+		boolean at(int world) {
+			return this.world == world || this.world == Incursion.NONE;
+		}
 	}
 
 	/** Everyone who's up there, or not yet brought home. */
@@ -99,7 +108,8 @@ public final class Answer {
 
 	/** Being fetched, or brought home, just now. */
 	private static final Set<UUID> BUSY = new HashSet<>();
-	private static final List<PodEntity> PODS = new ArrayList<>();
+	/** Their pods in deep space, by the world the one they're at is falling on. */
+	private static final Map<Integer, List<PodEntity>> PODS = new HashMap<>();
 	private static final List<Entity> STALE = new ArrayList<>();
 
 	private Answer() {
@@ -108,7 +118,7 @@ public final class Answer {
 	static void init() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// a pod left over from before a restart, or a body whose owner is up there (the world was saved in between)
-			if (entity instanceof PodEntity && entity.entityTags().contains(POD) && !PODS.contains(entity)
+			if (entity instanceof PodEntity && entity.entityTags().contains(POD) && PODS.values().stream().noneMatch(pods -> pods.contains(entity))
 				|| entity instanceof PathfinderMob && !BUSY.contains(entity.getUUID()) && up(level.getServer()).stream().anyMatch(u -> u.id().equals(entity.getUUID()))) {
 				STALE.add(entity);
 			}
@@ -124,6 +134,11 @@ public final class Answer {
 		return server.overworld().getAttachedOrElse(UP, List.of());
 	}
 
+	/** How many went up to the one falling on {@code world}. */
+	private static int up(MinecraftServer server, int world) {
+		return (int) up(server).stream().filter(u -> u.at(world)).count();
+	}
+
 	private static void set(MinecraftServer server, List<Up> up) {
 		server.overworld().setAttached(UP, List.copyOf(up));
 	}
@@ -137,27 +152,30 @@ public final class Answer {
 		if (now % 20 != 0) {
 			return;
 		}
-		Incursion.State state = Incursion.state(server);
-		if (!state.on()) {
-			PODS.forEach(Entity::discard);
-			PODS.clear();
-			if (now % 40 == 0) {
-				home(server);
+		PODS.entrySet().removeIf(pods -> {
+			boolean over = !Incursion.state(server, pods.getKey()).on();
+			if (over) {
+				pods.getValue().forEach(Entity::discard);
 			}
-			return;
+			return over;
+		});
+		if (now % 40 == 0) {
+			home(server);
 		}
-		if (state.closing()) {
-			if (now % GOES_EVERY == 0) {
-				goesUp(server);
+		for (Incursion.State state : Incursion.all(server)) {
+			if (state.closing()) {
+				if (now % GOES_EVERY == 0) {
+					goesUp(server, state.target());
+				}
+				pods(server, state);
 			}
-			pods(server, state);
 		}
 	}
 
 	// ---------------------------------------------------------------- going up
 
-	/** A pod comes for the next of them. */
-	private static void goesUp(MinecraftServer server) {
+	/** A pod comes for the next of them, up to the one falling on {@code world}. */
+	private static void goesUp(MinecraftServer server, int world) {
 		if (up(server).size() + BUSY.size() >= MOST_UP) {
 			return;
 		}
@@ -168,7 +186,7 @@ public final class Answer {
 			return;
 		}
 		PathfinderMob goes = may.stream().filter(mob -> "zfighter".equals(plain(Gifted.power(mob)))).findAny().orElse(may.get(level.getRandom().nextInt(may.size())));
-		if (lift(goes, () -> mayGo(goes) && Incursion.state(server).on(), () -> take(server, level, goes))) {
+		if (lift(goes, () -> mayGo(goes) && Incursion.state(server, world).on(), () -> take(server, level, goes, world))) {
 			ZFighterKingdoms.say(goes, Component.translatable("talk.jaymospowers.incursion.going." + level.getRandom().nextInt(LINES)), WORD_COLOR, 24.0);
 		}
 	}
@@ -215,13 +233,13 @@ public final class Answer {
 			&& KingdomsCompat.call("StarMuster", "mayGo", new Class<?>[] {PathfinderMob.class}, false, mob) instanceof Boolean may && may;
 	}
 
-	private static void take(MinecraftServer server, ServerLevel level, PathfinderMob mob) {
+	private static void take(MinecraftServer server, ServerLevel level, PathfinderMob mob, int world) {
 		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
 		if (!mob.saveAsPassenger(out)) {
 			return;
 		}
 		List<Up> up = new ArrayList<>(up(server));
-		up.add(new Up(mob.getUUID(), out.buildResult(), level.dimension(), mob.blockPosition(), false));
+		up.add(new Up(mob.getUUID(), out.buildResult(), level.dimension(), mob.blockPosition(), false, world));
 		set(server, up);
 		mob.discard();
 	}
@@ -234,17 +252,18 @@ public final class Answer {
 		if (space == null || centre == null || target == null) {
 			return;
 		}
-		PODS.removeIf(Entity::isRemoved);
+		List<PodEntity> pods = PODS.computeIfAbsent(state.target(), w -> new ArrayList<>());
+		pods.removeIf(Entity::isRemoved);
 		boolean seen = false;
 		for (ServerPlayer player : space.players()) {
 			seen |= player.position().distanceTo(centre) < state.radius() + SEEN;
 		}
 		if (!seen) {
-			PODS.forEach(Entity::discard);
-			PODS.clear();
+			pods.forEach(Entity::discard);
+			pods.clear();
 			return;
 		}
-		int many = Math.max(LEAST_PODS, up(server).size());
+		int many = Math.max(LEAST_PODS, up(server, state.target()));
 		// between it and the world behind them, side by side
 		Vec3 way = target.subtract(centre).normalize(), side = way.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
 		for (int i = 0; i < many; i++) {
@@ -253,12 +272,12 @@ public final class Answer {
 			if (!space.isLoaded(BlockPos.containing(at))) {
 				continue;
 			}
-			if (i >= PODS.size()) {
+			if (i >= pods.size()) {
 				PodEntity pod = ZFighterPatrol.guardPod(space, at);
 				pod.addTag(POD);
-				PODS.add(pod);
+				pods.add(pod);
 			}
-			PodEntity pod = PODS.get(i);
+			PodEntity pod = pods.get(i);
 			pod.setPos(at);
 			pod.setYRot((float)Math.toDegrees(Math.atan2(way.x, -way.z)));
 			if (server.getTickCount() % FIRES_EVERY == 0) {
@@ -268,8 +287,8 @@ public final class Answer {
 					space.sendParticles(ParticleTypes.END_ROD, true, false, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
 				}
 				space.sendParticles(ParticleTypes.EXPLOSION, true, false, face.x, face.y, face.z, 2, 1.0, 1.0, 1.0, 0.0);
-				Blows.push(server, null, SHOT);
-				if (!Incursion.state(server).on()) {
+				Blows.push(server, state.target(), null, SHOT);
+				if (!Incursion.state(server, state.target()).on()) {
 					return;
 				}
 			}
@@ -282,26 +301,27 @@ public final class Answer {
 	static boolean holds(MinecraftServer server, Incursion.State state) {
 		UUID throne = SolmereCampaign.holder(server);
 		boolean solmeri = throne != null || state.target() == ZFighterSpace.SOLMERE;
-		return server.overworld().getRandom().nextFloat() < Math.min(MOST, chance(up(server).size(), solmeri, Math.max(state.pushed(), state.cracked())) + FarwatchMeetings.chance(server));
+		return server.overworld().getRandom().nextFloat() < Math.min(MOST, chance(up(server, state.target()), solmeri, Math.max(state.pushed(), state.cracked())) + FarwatchMeetings.chance(server, state.target()));
 	}
 
 	static float chance(int up, boolean solmeri, float done) {
 		return Math.min(MOST, LEAST + EACH_UP * up + (solmeri ? SOLMERI : 0.0F) + DONE * done);
 	}
 
-	/** It's over, lost or won, {@code helped} by a player or not: who of them comes back. */
-	static void over(MinecraftServer server, boolean lost, boolean helped, boolean whole) {
-		FarwatchMeetings.over(server, lost, helped, whole);
+	/** The one that was falling on {@code world} is over, lost or won, {@code helped} by a player or not: who of them comes back. */
+	static void over(MinecraftServer server, int world, boolean lost, boolean helped, boolean whole) {
+		FarwatchMeetings.over(server, world, lost, helped, whole);
 		RandomSource random = server.overworld().getRandom();
 		float falls = lost ? FALLS_LOST : helped ? FALLS_HELPED : FALLS_ALONE;
-		set(server, up(server).stream().map(u -> new Up(u.id(), u.body(), u.level(), u.home(), u.fell() || random.nextFloat() < falls)).toList());
+		set(server, up(server).stream().map(u -> u.at(world) ? new Up(u.id(), u.body(), u.level(), u.home(), u.fell() || random.nextFloat() < falls, world) : u).toList());
 	}
 
-	/** Brings home whoever's home somebody is near. */
+	/** Brings home whoever's home somebody is near, once what they went up to is over. */
 	private static void home(MinecraftServer server) {
 		for (Up up : up(server)) {
 			ServerLevel level = server.getLevel(up.level());
-			if (level == null || BUSY.contains(up.id()) || !level.isLoaded(up.home())
+			boolean still = up.world() == Incursion.NONE ? Incursion.falling(server) : Incursion.state(server, up.world()).on();
+			if (still || level == null || BUSY.contains(up.id()) || !level.isLoaded(up.home())
 				|| level.getNearestPlayer(up.home().getX(), up.home().getY(), up.home().getZ(), HOME_NEAR, false) == null) {
 				continue;
 			}

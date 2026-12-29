@@ -13,8 +13,8 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
 /**
- * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent>} (how much of its
- * way it has come; 100 brings it down), {@code stop}, {@code restore} (the worlds that were lost) and {@code status}.
+ * An operator's {@code /incursion}, for testing: {@code start <world> [living|dead]}, {@code near <percent> [world]} (how much of its
+ * way it has come; 100 brings it down; the soonest if no world is named), {@code stop [world]} (or all of them), {@code restore} (the worlds that were lost) and {@code status}.
  */
 final class IncursionCommand {
 	/** The worlds one can fall on, by name. The Maw is broken already. */
@@ -43,27 +43,18 @@ final class IncursionCommand {
 				.then(Commands.literal("living").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.LIVING)))
 				.then(Commands.literal("dead").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.DEAD)))
 				.then(Commands.literal("wroth").executes(c -> start(c.getSource(), StringArgumentType.getString(c, "world"), Incursion.Kind.WROTH)))))
-			.then(Commands.literal("near").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> {
-				Incursion.State s = Incursion.state(c.getSource().getServer());
-				if (!s.on()) {
-					c.getSource().sendFailure(Component.literal("Nothing is falling."));
-					return 0;
-				}
-				double gap = Incursion.FAR * (1.0 - IntegerArgumentType.getInteger(c, "percent") / 100.0);
-				if (gap <= 0.0) {
-					// (all the way is all the way: nobody stops this one)
-					Endings.struck(c.getSource().getServer(), s.at(0.0));
-					return 1;
-				}
-				Incursion.set(c.getSource().getServer(), s.at(gap));
+			.then(Commands.literal("near").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+				.then(world().executes(c -> near(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), named(c))))
+				.executes(c -> near(c.getSource(), IntegerArgumentType.getInteger(c, "percent"), Incursion.state(c.getSource().getServer())))))
+			.then(Commands.literal("stop").then(world().executes(c -> {
+				Incursion.end(c.getSource().getServer(), named(c).target());
 				return status(c.getSource());
-			})))
-			.then(Commands.literal("stop").executes(c -> {
+			})).executes(c -> {
 				Incursion.end(c.getSource().getServer());
 				return status(c.getSource());
 			}))
 			.then(Commands.literal("land").executes(c -> {
-				if (!Landing.drop(c.getSource().getPlayerOrException())) {
+				if (!Landing.drop(c.getSource().getPlayerOrException(), Incursion.state(c.getSource().getServer()))) {
 					c.getSource().sendFailure(Component.literal("Nothing is falling."));
 					return 0;
 				}
@@ -73,17 +64,59 @@ final class IncursionCommand {
 				.then(Commands.literal("party").executes(c -> raid(c.getSource(), false))))
 			.then(Commands.literal("restore").executes(c -> {
 				LostWorlds.restore(c.getSource().getServer());
-				Incursion.set(c.getSource().getServer(), Incursion.state(c.getSource().getServer()));
+				Incursion.tell(c.getSource().getServer());
 				c.getSource().sendSuccess(() -> Component.literal("Every lost world is whole again."), true);
 				return 1;
 			}))
+			.then(Commands.literal("pace").then(Commands.argument("step", IntegerArgumentType.integer(0, Pace.MOST)).executes(c -> {
+				Pace.step(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "step"));
+				return pace(c.getSource());
+			})).executes(c -> pace(c.getSource())))
+			.then(Commands.literal("stars").then(Commands.argument("broken", IntegerArgumentType.integer(0, 10)).executes(c -> {
+				Pace.broken(c.getSource().getServer(), IntegerArgumentType.getInteger(c, "broken"));
+				Incursion.tell(c.getSource().getServer());
+				return pace(c.getSource());
+			})))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
+	}
+
+	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> world() {
+		return Commands.argument("world", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(WORLDS.keySet(), b));
+	}
+
+	/** The one falling on the world that was named. */
+	private static Incursion.State named(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c) {
+		return Incursion.state(c.getSource().getServer(), WORLDS.getOrDefault(StringArgumentType.getString(c, "world"), Incursion.NONE));
+	}
+
+	private static int near(CommandSourceStack source, int percent, Incursion.State s) {
+		if (!s.on()) {
+			source.sendFailure(Component.literal("Nothing is falling."));
+			return 0;
+		}
+		double gap = Incursion.FAR * (1.0 - percent / 100.0);
+		if (gap <= 0.0) {
+			// (all the way is all the way: nobody stops this one)
+			Endings.struck(source.getServer(), s.at(0.0));
+			return 1;
+		}
+		Incursion.set(source.getServer(), s.at(gap));
+		return status(source);
+	}
+
+	/** How often they come now, how long till the next, and how many worlds' stars are out. */
+	private static int pace(CommandSourceStack source) {
+		net.minecraft.server.MinecraftServer server = source.getServer();
+		int due = Incursion.due(server);
+		source.sendSuccess(() -> Component.literal(String.format("One comes about every %d days (step %d of %d%s). %s The stars of %d worlds are out.",
+			Pace.wait(server), Pace.count(server).step(), Pace.MOST, Orchestrator.gone(server) ? ", the Gatekeeper dead" : "",
+			due == Integer.MAX_VALUE ? "Nobody has been to another planet, so none will yet." : "The next is due in " + due / 24000 + " days.", Pace.out(server))), false);
+		return 1;
 	}
 
 	private static int raid(CommandSourceStack source, boolean bombs) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		net.minecraft.server.level.ServerPlayer player = source.getPlayerOrException();
-		Incursion.State s = Incursion.state(source.getServer());
-		if (!s.on() || Incursion.level(source.getServer(), s.target()) != player.level()) {
+		if (!Incursion.on(player.level()).on()) {
 			source.sendFailure(Component.literal("Stand on the world something is falling on."));
 			return 0;
 		}
@@ -98,23 +131,26 @@ final class IncursionCommand {
 			return 0;
 		}
 		if (!Incursion.begin(source.getServer(), world, kind)) {
-			source.sendFailure(Component.literal("One is falling already, or that world is gone (/incursion restore brings lost worlds back)."));
+			source.sendFailure(Component.literal("Two are falling already, or one is on that world, or it's the Wroth and it's falling, or that world is gone (/incursion restore brings lost worlds back)."));
 			return 0;
 		}
 		return status(source);
 	}
 
 	private static int status(CommandSourceStack source) {
-		Incursion.State s = Incursion.state(source.getServer());
-		if (!s.on()) {
+		java.util.List<Incursion.State> all = Incursion.all(source.getServer());
+		if (all.isEmpty()) {
 			source.sendSuccess(() -> Component.literal("Nothing is falling."), false);
-			return 0;
 		}
+		all.forEach(s -> status(source, s));
+		return all.size();
+	}
+
+	private static void status(CommandSourceStack source, Incursion.State s) {
 		String on = WORLDS.entrySet().stream().filter(e -> e.getValue() == s.target()).map(Map.Entry::getKey).findFirst().orElse("?");
 		long minutes = Math.round(s.gap() / Incursion.PACE / 1200.0);
 		source.sendSuccess(() -> Component.literal(String.format("A %s world is falling on %s: %d%% of the way, %d blocks off, about %d minutes left%s.",
 			s.what().name().toLowerCase(java.util.Locale.ROOT), on, Math.round(s.near() * 100.0F), Math.round(s.gap()), minutes,
 			s.closing() ? ", closing in" : "")), false);
-		return 1;
 	}
 }

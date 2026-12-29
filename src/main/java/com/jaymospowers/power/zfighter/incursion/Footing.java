@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A player's own weight under a falling world ({@link Upfall}; Andy's pick, "you surges"). From the third day you're lighter:
@@ -60,9 +61,9 @@ final class Footing {
 		TURNED.clear();
 	}
 
-	/** Whether it's surging now. */
-	static boolean surging() {
-		return until >= 0;
+	/** Whether it's surging now, under a {@code pull} that's come that far (one clock does for them all). */
+	static boolean surging(@Nullable Pull pull) {
+		return until >= 0 && pull != null && pull.has(Stage.SURGES);
 	}
 
 	static void tick(MinecraftServer server) {
@@ -77,10 +78,9 @@ final class Footing {
 		}
 	}
 
-	/** On with the surges' clock: it only runs in the last few minutes. */
+	/** On with the surges' clock: it only runs in the last few minutes of any. */
 	private static void surge(MinecraftServer server, int now) {
-		Incursion.State state = Incursion.state(server);
-		if (!state.on() || state.near() < Stage.SURGES.from) {
+		if (Incursion.state(server).near() < Stage.SURGES.from) {
 			next = until = -1;
 			return;
 		}
@@ -94,7 +94,8 @@ final class Footing {
 			until = now + LASTS;
 		} else if (until < 0 && now >= next - HEARD && now < next - HEARD + EVERY) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (Upfall.on(player.level()) != null && Upfall.reaches(player.level(), player.getY())) {
+				Pull pull = Upfall.on(player.level());
+				if (pull != null && pull.has(Stage.SURGES) && Upfall.reaches(player.level(), player.getY())) {
 					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.AMBIENT, 0.8F, 0.5F);
 				}
 			}
@@ -106,7 +107,7 @@ final class Footing {
 		Pull pull = Upfall.on(level);
 		boolean light = pull != null && pull.has(Stage.GATHERING) && player.isAlive() && !player.isSpectator() && !own(player) && Adrift.open(level, player);
 		boolean over = light && player.getY() > Crossing.line(level, pull);
-		boolean lifts = light && (surging() || over) && pull.left() >= 1.0F && !player.isPassenger() && !player.isInWater() && !player.isSleeping() && !flies(player);
+		boolean lifts = light && (surging(pull) || over) && pull.left() >= 1.0F && !player.isPassenger() && !player.isInWater() && !player.isSleeping() && !flies(player);
 		boolean grips = lifts && (player.onGround() && player.isShiftKeyDown() || player.onClimbable());
 		grip(player, grips && !player.onClimbable());
 		if (over && lifts && !grips) {

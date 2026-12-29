@@ -29,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * The real night sky over the overworld: the HYG catalog's stars down to magnitude 6.5, turning with the world's time
  * and the observer's position, plus the 88 constellation figures whose lines connect as their stars are discovered
  * ({@link Discovery}), and the constellations the player has lit by killing a staged boss, in that boss's colour
- * ({@link BossConstellations}). Stars dim near settlements (light pollution) and in rain.
+ * ({@link BossConstellations}). Stars dim near settlements (light pollution) and in rain, and some go out
+ * for good with every world that's lost ({@link StarsOut}).
  * <p>
  * Drawn as camera-centred geometry during the world render, so the vanilla sky renderer is never replaced and shader
  * packs keep their own sky. The dome is only {@link #DOME} blocks out, so terrain farther than that would otherwise sit
@@ -75,6 +76,7 @@ public final class SkyClient {
 		ClientTickEvents.END_CLIENT_TICK.register(SkyClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			Discovery.clear();
+			StarsOut.clear();
 			pollution = 0.0F;
 			java.util.Arrays.fill(HORIZON, -1.0F);
 		});
@@ -171,7 +173,7 @@ public final class SkyClient {
 				if (Math.abs(nx) > 1.05 || Math.abs(ny) > 1.05) {
 					continue; // outside the field of view
 				}
-				float brightness = starBrightness(star.mag()) * night * scale * twinkle(star.hip());
+				float brightness = starBrightness(star.mag()) * night * scale * twinkle(star.hip()) * StarsOut.left(i);
 				int alpha = Math.round(255.0F * brightness);
 				if (alpha < 6) {
 					continue;
@@ -243,6 +245,7 @@ public final class SkyClient {
 			return;
 		}
 		ticks++;
+		StarsOut.tick();
 		if (ticks % HORIZON_EVERY == 0) {
 			horizon(minecraft, level, player);
 		}

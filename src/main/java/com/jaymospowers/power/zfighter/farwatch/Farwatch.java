@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.power.zfighter.solmere.Solmeri;
+import com.jaymospowers.wreaths.SigilWreath;
+import com.jaymospowers.wreaths.WreathKeepers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -33,8 +35,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Farwatch (Andy, 2026-12-25: "a single group of Solmeri went around gathering the strongest warriors, and they protect the
- * universe from things like these, there is a small chance you can meet them"). Fourteen of them, each here for a reason of
- * their own: three Solmeri founders, and people of our worlds with powers of theirs, and one with none.
+ * universe from things like these, there is a small chance you can meet them"). Sixteen of them, each here for a reason of
+ * their own: three Solmeri founders, people of our worlds with powers of theirs, a druid and a mage who each wear one of the sigil
+ * wreaths ({@link WreathKeepers}), and one with nothing at all.
  * <p>
  * There's one of each. Whoever dies is gone for good, and {@link #HEIR_DAYS} days later somebody new has their place ({@link
  * Roll}). They're met out flying and at falling worlds ({@link FarwatchMeetings}), and talked to ({@link FarwatchTalk}). Their
@@ -66,14 +69,28 @@ public final class Farwatch {
 		LOWEN("resonance", "", false, 1),
 		IDRIS("smoke", "", false, 1),
 		OSKAR(null, "earthling", false, 1),
-		VESNA(null, "", true, 1);
+		VESNA(null, "", true, 1),
+		// (new ones go last: their places at the table and their days away go by their number)
+		BRYONY(SigilWreath.RESOLVE, true),
+		CAEL(SigilWreath.HOPE, false);
 
+		private final @Nullable SigilWreath wreath;
 		final @Nullable String gift;
 		final String blood;
 		final boolean female;
 		final int often;
 
+		/** One with a wreath in place of a gift. */
+		Who(SigilWreath wreath, boolean female) {
+			this(wreath, null, "", female, 1);
+		}
+
 		Who(@Nullable String gift, String blood, boolean female, int often) {
+			this(null, gift, blood, female, often);
+		}
+
+		Who(@Nullable SigilWreath wreath, @Nullable String gift, String blood, boolean female, int often) {
+			this.wreath = wreath;
 			this.gift = gift;
 			this.blood = blood;
 			this.female = female;
@@ -91,6 +108,11 @@ public final class Farwatch {
 				}
 			}
 			return null;
+		}
+
+		/** The sigil wreath they have to begin with, or null ({@link WreathKeepers} knows whether they have it still). */
+		public @Nullable SigilWreath wreath() {
+			return this.wreath;
 		}
 
 		boolean solmeri() {
@@ -171,6 +193,9 @@ public final class Farwatch {
 			Who who = who(entity);
 			if (who != null && entity.level() instanceof ServerLevel level) {
 				ABOUT.remove(who);
+				if (who.wreath() != null) {
+					WreathKeepers.died(entity, who.wreath());
+				}
 				died(level.getServer(), who);
 			}
 		});
@@ -220,6 +245,12 @@ public final class Farwatch {
 		if (!roll.gone(who)) {
 			set(server, roll.fell(who, server.overworld().getGameTime()));
 		}
+	}
+
+	/** Whether {@code who} themselves is alive: not dead, and nobody else in their place. */
+	public static boolean first(MinecraftServer server, Who who) {
+		Roll roll = roll(server);
+		return !roll.gone(who) && roll.holder(who) == 0;
 	}
 
 	/** Which of them {@code e} is, or null. */
@@ -285,6 +316,9 @@ public final class Farwatch {
 		}
 		if (gift != null) {
 			Gifted.give(mob, gift, Gifted.BOLD, true, true);
+		}
+		if (who.wreath() != null) {
+			WreathKeepers.wear(mob, who.wreath());
 		}
 		if (who.fights()) {
 			var health = mob.getAttribute(Attributes.MAX_HEALTH);

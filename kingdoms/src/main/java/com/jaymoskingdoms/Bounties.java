@@ -1043,6 +1043,8 @@ public final class Bounties {
 	private static void pay(ServerLevel level, ServerPlayer player, LivingEntity ruler, Faction court, Bounty b, int emeralds, String how) {
 		// (a job for the guild a player holds: TavernGuild)
 		TavernGuild.doneBy(player, TavernGuild.BOUNTY);
+		// (and the Watch hears of it: GuildHouses)
+		GuildHouses.worked(player, GuildHouses.House.WATCH, TavernGuild.BOUNTY);
 		remove(level.getServer(), b.key());
 		tearUp(player, b.key());
 		unpinAll(level, b.key());

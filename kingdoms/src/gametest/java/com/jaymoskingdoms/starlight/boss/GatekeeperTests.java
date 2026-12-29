@@ -553,7 +553,7 @@ public final class GatekeeperTests {
 		helper.runAfterDelay(TheGatekeeper.FIELD_UP + TheGatekeeper.FIELD_TICKS + 8, () -> {
 			check(helper, !hit[0] && hit[1], "nobody %s off should be hurt till it bursts, and then they should (%s, %s)", g.distanceTo(player), hit[0], hit[1]);
 			g.damageCooldownTime = 0;
-			// (whoever it burst on may be down now: a friend steps in)
+			// (whoever it burst on may be startled still, Surprise: a friend steps in)
 			final ServerPlayer friend = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 2.5));
 			final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(friend), 10.0F);
 			check(helper, !g.fielded() && g.getHealth() < g.getMaxHealth(), "and it's gone: a blow should land (%s, %s left, doing %s, %s ticks in, after %s, them %s)", hurt, g.getHealth(),
@@ -616,7 +616,7 @@ public final class GatekeeperTests {
 				seen[1] = player.getHealth() / player.getMaxHealth();
 				final float left = g.getHealth();
 				g.damageCooldownTime = 0;
-				// (whoever fed him may be down now: a friend steps in)
+				// (whoever fed him may be startled still, Surprise: a friend steps in)
 				final ServerPlayer friend = SolmeriTests.visitor(helper, new Vec3(6.5, 1.0, 2.5));
 				final boolean hurt = g.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(friend), 8.0F);
 				seen[2] = left - g.getHealth();

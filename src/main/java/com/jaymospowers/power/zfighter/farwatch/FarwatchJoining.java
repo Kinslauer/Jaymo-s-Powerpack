@@ -11,6 +11,7 @@ import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.incursion.Landing;
 import com.jaymospowers.power.zfighter.incursion.Raids;
 import com.jaymospowers.power.zfighter.solmere.Solmeri;
+import com.jaymospowers.wreaths.WreathKeepers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Being one of the {@link Farwatch} (Andy's picks: you can't ask, somebody has to speak for you).
  * <ul>
- * <li><b>What they see.</b> While a world's falling, what each player does about it is kept ({@link Work}). Each of the fourteen
+ * <li><b>What they see.</b> While a world's falling, what each player does about it is kept ({@link Work}). Each of them
  * warms to something of their own ({@link #won}): Karrow to one great blow, Tobin, Ondric and Idris to somebody saved, Vesna
  * only to a world pushed away whole.</li>
  * <li><b>They speak for you.</b> If one who was there saw it, they come and find you afterwards, a day at a time until you
@@ -80,9 +81,9 @@ public final class FarwatchJoining {
 			Codec.BOOL.optionalFieldOf("heart", false).forGetter(Work::heart)).apply(i, Work::new));
 	}
 
-	/** On the Overworld: every player's {@link Work} at the world that's falling. */
-	public static final AttachmentType<Map<UUID, Work>> WORK = AttachmentRegistry.create(JaymosPowers.id("farwatch_work"),
-		b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Work.CODEC)));
+	/** On the Overworld: every player's {@link Work} at each falling world ({@link #key}). */
+	public static final AttachmentType<Map<String, Work>> WORK = AttachmentRegistry.create(JaymosPowers.id("farwatch_work"),
+		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Work.CODEC)));
 
 	/** On a player: who has spoken for them (their place and which holder of it), and when they'll next come. */
 	record Spoken(String who, int holder, long comes) {
@@ -130,7 +131,7 @@ public final class FarwatchJoining {
 					LivingEntity after = mob.getTarget();
 					boolean saved = after != null && after != player && after.isAlive();
 					boolean champion = Landing.champion(mob);
-					work(player, w -> new Work(w.hard, w.pushed, w.kills + 1, w.saves + (saved ? 1 : 0), w.champions + (champion ? 1 : 0), w.heart));
+					work(player, Incursion.about((ServerLevel) mob.level(), mob.position()).target(), w -> new Work(w.hard, w.pushed, w.kills + 1, w.saves + (saved ? 1 : 0), w.champions + (champion ? 1 : 0), w.heart));
 				}
 			}
 		});
@@ -142,45 +143,56 @@ public final class FarwatchJoining {
 
 	// ---------------------------------------------------------------- what they see
 
-	private static void work(ServerPlayer player, UnaryOperator<Work> more) {
+	/** Whose and where: the one falling on {@code world}, and the player. A save from when only one could fall has only the player. */
+	private static String key(int world, UUID player) {
+		return world + "|" + player;
+	}
+
+	private static void work(ServerPlayer player, int world, UnaryOperator<Work> more) {
+		if (world == Incursion.NONE) {
+			return;
+		}
 		MinecraftServer server = player.level().getServer();
-		Map<UUID, Work> all = new HashMap<>(server.overworld().getAttachedOrElse(WORK, Map.of()));
-		all.put(player.getUUID(), more.apply(all.getOrDefault(player.getUUID(), Work.NONE)));
+		Map<String, Work> all = new HashMap<>(server.overworld().getAttachedOrElse(WORK, Map.of()));
+		Work old = all.remove(player.getStringUUID());
+		all.put(key(world, player.getUUID()), more.apply(all.getOrDefault(key(world, player.getUUID()), old == null ? Work.NONE : old)));
 		server.overworld().setAttached(WORK, Map.copyOf(all));
 	}
 
-	/** {@code player} has struck the falling world, for {@code share} of what it takes, pushing it or breaking it. */
-	public static void struck(ServerPlayer player, float share, boolean push) {
-		work(player, w -> new Work(Math.max(w.hard, share), w.pushed + (push ? share : 0.0F), w.kills, w.saves, w.champions, w.heart));
+	/** {@code player} has struck the one falling on {@code world}, for {@code share} of what it takes, pushing it or breaking it. */
+	public static void struck(ServerPlayer player, int world, float share, boolean push) {
+		work(player, world, w -> new Work(Math.max(w.hard, share), w.pushed + (push ? share : 0.0F), w.kills, w.saves, w.champions, w.heart));
 	}
 
-	/** {@code player} has stopped its heart, one way or the other. */
-	public static void heart(ServerPlayer player) {
-		work(player, w -> new Work(w.hard, w.pushed, w.kills, w.saves, w.champions, true));
+	/** {@code player} has stopped the heart of the one falling on {@code world}, one way or the other. */
+	public static void heart(ServerPlayer player, int world) {
+		work(player, world, w -> new Work(w.hard, w.pushed, w.kills, w.saves, w.champions, true));
 	}
 
 	/** Whether {@code work} is what {@code who} looks for in somebody, at a world that went away {@code whole} or in pieces. */
 	static boolean won(Farwatch.Who who, Work work, boolean whole) {
 		return switch (who) {
 			case SERRAT, HALLA, SISSEL -> work.champions() > 0;
-			case ONDRIC, TOBIN, IDRIS -> work.saves() >= SAVES;
+			case ONDRIC, TOBIN, IDRIS, CAEL -> work.saves() >= SAVES;
 			case TARROW, NERIN, PELL -> work.kills() >= KILLS;
 			case KARROW -> work.hard() >= HARD;
 			case DUNNA -> work.pushed() >= PUSHED;
 			case LOWEN, OSKAR -> work.heart();
+			case BRYONY -> whole && work.pushed() >= PUSHED;
 			case VESNA -> whole && (work.pushed() >= PUSHED || work.heart());
 		};
 	}
 
 	/** It's over: the world was stopped, {@code whole} or in pieces, or it wasn't. {@code there}: those of them who saw it, and lived. */
-	static void over(MinecraftServer server, List<Farwatch.Who> there, boolean lost, boolean whole) {
-		Map<UUID, Work> all = server.overworld().getAttachedOrElse(WORK, Map.of());
-		server.overworld().removeAttached(WORK);
+	static void over(MinecraftServer server, int world, List<Farwatch.Who> there, boolean lost, boolean whole) {
+		Map<String, Work> all = new HashMap<>(), left = new HashMap<>();
+		server.overworld().getAttachedOrElse(WORK, Map.of()).forEach((key, work) -> (key.contains("|") && !key.startsWith(world + "|") ? left : all).put(key, work));
+		server.overworld().setAttached(WORK, Map.copyOf(left));
 		if (lost) {
 			return;
 		}
-		for (Map.Entry<UUID, Work> one : all.entrySet()) {
-			ServerPlayer player = server.getPlayerList().getPlayer(one.getKey());
+		for (Map.Entry<String, Work> one : all.entrySet()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(UUID.fromString(one.getKey().substring(one.getKey().indexOf('|') + 1)));
 			if (player == null || one.getValue().equals(Work.NONE)) {
 				continue;
 			}
@@ -326,6 +338,7 @@ public final class FarwatchJoining {
 
 	/** One of them for a moment at {@code player}'s side: at {@code foe}, or keeping near. */
 	static void beside(ServerLevel level, ServerPlayer player, Farwatch.Who who, PathfinderMob mob, @Nullable Mob foe, double keeps, double lost) {
+		WreathKeepers.beside(level, player, mob, foe);
 		if (foe != null) {
 			if (who.solmeri()) {
 				Solmeri.champion(level, mob, foe);

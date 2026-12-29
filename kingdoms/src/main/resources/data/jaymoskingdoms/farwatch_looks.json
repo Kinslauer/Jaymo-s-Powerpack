@@ -580,5 +580,89 @@
       "boots": "#4a2a22",
       "boot_height": 1
     }
+  },
+  "bryony": {
+    "about": "An old grove-keeper, sun-browned and sturdy: a grey braid, moss green and bark brown, soil on the hem. The green wreath hangs at her chest.",
+    "genes": {
+      "size": 0.45,
+      "width": 0.6,
+      "breast": 0.1,
+      "melanin": 0.55,
+      "hemoglobin": 0.5,
+      "skin": 0.85,
+      "face": 0.6,
+      "eye_brightness": 0.6,
+      "voice": 0.3,
+      "voice_tone": 0.35
+    },
+    "hair": {
+      "style": "long_4",
+      "length": 7.0,
+      "tie": "braid",
+      "structure": "wavy",
+      "comb": 0,
+      "colour": "#a39a86",
+      "beard": 0.0,
+      "pose": "bottom",
+      "bangs": 0
+    },
+    "outfit": {
+      "shirt": "#cdbf96",
+      "sleeves": "long",
+      "over": {
+        "kind": "tunic",
+        "colour": "#4f6b3a",
+        "trim": "#8a6a42"
+      },
+      "belt": "#4a3522",
+      "legs": {
+        "kind": "skirt",
+        "colour": "#5c4830"
+      },
+      "boots": "#3a2a1c",
+      "boot_height": 3,
+      "pattern": "earth_hem",
+      "pouch": "#8a6a42"
+    }
+  },
+  "cael": {
+    "about": "A tower mage who took up mending: tired, dark-skinned, close dark hair and a short beard, a deep blue robe edged pale, sleeves that have been wet. The blue wreath hangs at his chest.",
+    "genes": {
+      "size": 0.65,
+      "width": 0.35,
+      "breast": 0.0,
+      "melanin": 0.8,
+      "hemoglobin": 0.5,
+      "skin": 0.35,
+      "face": 0.55,
+      "eye_brightness": 0.8,
+      "voice": 0.4,
+      "voice_tone": 0.6
+    },
+    "hair": {
+      "style": "short_3",
+      "length": 0.0,
+      "tie": "untied",
+      "structure": "afro",
+      "comb": 0,
+      "colour": "#26221f",
+      "beard": 5.0
+    },
+    "outfit": {
+      "shirt": "#dfe8ee",
+      "sleeves": "long",
+      "over": {
+        "kind": "robe",
+        "colour": "#2f4f86",
+        "trim": "#a9c8e2"
+      },
+      "belt": "#b9a26a",
+      "legs": {
+        "kind": "robe",
+        "colour": "#2f4f86"
+      },
+      "boots": "#2a2f3a",
+      "boot_height": 1
+    }
   }
 }

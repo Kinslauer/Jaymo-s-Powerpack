@@ -110,11 +110,23 @@ Each step is a PR of its own. "Check" is what proves it.
    - Avarice's and Eclipse's powers are the forbidden arts' crime when seen, not wearing them.
    - Mercy fills at a vanilla beacon for now. Its staff, and our own beacons, are step 8.
    - `all-water` is in: any wreath lets you breathe under water, for a little charge.
-   - Left for later: Eclipse's call from the deep dark and `sys-hardcore` (step 3).
+   - Left for later: Eclipse's call from the deep dark and `sys-hardcore` (step 4, with the villains).
 3. **How a ring finds you.** Deeds, then the dream, then it flies in; take it out of the air or walk away. Falls in a star when nobody has it.
    Handing it to somebody moves it, never copies it. *Check: tests for accept, refuse, hand over, holder gone.*
+   **Built** for Resolve, Hope, Mercy, Devotion and Dawn. As built:
+   - 27 deeds, never told, worth 100 to be called, and at most 40 from one kind in a day (`WreathDeeds`). No one kind can do it in under three days.
+   - A wreath calls nobody who already carries one, but for Dawn. It is made only as it's taken, so a crash can't lose it.
+   - The 14 days count only while the server runs (gamerule `jaymospowers:wreath_days_away`, 0 for never).
+   - Andy: "keep the villains' wreaths silent until the villains exist". So Wrath's, Dread's, Avarice's and Eclipse's deeds, Eclipse's call from
+     the deep dark and `sys-hardcore` come with step 4. Those four still fall in stars.
 4. **Who has them to begin with.** The druid and mage of the Farwatch (Bryony and Cael, both new), and the four villains. The blood witch
    with Avarice spawns in one of the vampire holds: the haunted castle (`CastleCourts`) or the hill palace (`HiddenCourt`).
+   **Built: the druid and the mage** (`WreathKeepers`). As built:
+   - Nobody else can have Resolve or Hope while Bryony and Cael live and have them. One a player has, or has had, never goes back to them.
+   - They hand it on after four meetings, to somebody who has helped to stop a world as one of the Farwatch or has the wreath's own deeds in them.
+     Never to one who carries a wreath, nor to the Solmeri's blood.
+   - They wear the wreath and its suit, and fight with Ground Slam and Mend.
+   - **Still to come: the four villains**, then their deeds, Eclipse's call from the deep dark and `sys-hardcore`.
 5. **Flight.** Gears, the boom, landings and craters. **Top gears open only in deep space.** Near ground it stays under `TerrainAhead`, which
    already stops fast flyers outrunning the world. Craters use `GravityMeteorCrater` and leave towns' ground alone.
 6. **The Starlight Harness and the Shoulder Beam**, with the merged beam. Needs Gemini's model (section 6).

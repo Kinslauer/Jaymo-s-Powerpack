@@ -64,7 +64,7 @@ final class FarwatchCommand {
 				})))
 			.then(Commands.literal("whole").executes(c -> {
 				Farwatch.set(c.getSource().getServer(), Farwatch.Roll.FULL);
-				c.getSource().sendSuccess(() -> Component.literal("All fourteen of the Farwatch are alive again."), true);
+				c.getSource().sendSuccess(() -> Component.literal("Everyone of the Farwatch is alive again."), true);
 				return 1;
 			})));
 	}
@@ -95,7 +95,7 @@ final class FarwatchCommand {
 			source.sendFailure(Component.literal("Nothing is falling, or none of those is one of them."));
 			return 0;
 		}
-		FarwatchMeetings.come(source.getServer(), there);
+		FarwatchMeetings.come(source.getServer(), Incursion.state(source.getServer()).target(), there);
 		source.sendSuccess(() -> Component.literal("At the falling world: " + String.join(", ", there)), true);
 		return there.size();
 	}
