@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-28 19:56
+updated: 2026-12-29 00:58
 ---
 # Open PRs
 
-7 open, as of 2026-12-28 19:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-29 00:58. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4358](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4358) The cutscene engine: story scenes that act you out
@@ -26,9 +26,9 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
-## [#4363](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4363) Pass the Bread: who broke Vesna's world (draft)
+## [#4363](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4363) Pass the Bread: who broke Vesna's world
 - **Branch:** `claude/pass-the-bread` · **Updated:** 2026-12-29 (today)
-- **Checks:** ⏳ 1 of 9 running
+- **Checks:** ✅ 9 passed
 - **Agent:** no agent note
 
 ## [#4364](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4364) The Dead Man's Bargain: a quest between two holds on Pangaea (draft)
