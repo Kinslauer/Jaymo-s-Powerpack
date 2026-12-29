@@ -32298,3 +32298,11 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - **Thessaly's mana wings** lift you out as you spread them, or by Jump once your head is out (`ManaWings`).
 - A flight begun in the water lasts till you've been out of it for half a second (`WaterTakeOff`); after that, going back in ends it as ever.
 - Tests: `SolmeriTests.theyTakeOffFromTheWater`. Built; not played.
+
+## 0.27.39 (2026-12-29): past days - townspeople as they were (#4410)
+
+- `PastFolk`: what somebody looks like, and a figure of them with their face, clothes and name and nothing else of them, for Jaymo's Powers' past days. Game-tested; not played.
+
+## 0.27.40 (2026-12-29): past days - the old Oskar's look (#4413)
+
+- `farwatch_looks.json` has a seventeenth: `oskar_old`, who keeps the Candlehall at the end of time (Powers `past/Candlehall`). His clothes are drawn by `tools/gen_farwatch_looks.py`.
