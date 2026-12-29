@@ -113,6 +113,7 @@ public final class SigilWreaths {
 		WreathAllies.init();
 		WreathCalls.init();
 		WreathKeepers.init();
+		WreathBlocks.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -462,6 +463,7 @@ public final class SigilWreaths {
 			}
 		}
 		passive(player, tick);
+		WreathBlocks.recharge(player);
 	}
 
 	/** What the wreath that works for {@code player} does by itself, and the time they've worn it. */
