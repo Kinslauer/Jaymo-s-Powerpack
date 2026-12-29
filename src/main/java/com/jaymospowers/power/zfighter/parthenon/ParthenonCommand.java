@@ -57,6 +57,17 @@ final class ParthenonCommand {
 				Copies.send(c.getSource().getServer(), c.getSource().getLevel(), c.getSource().getPlayerOrException(), Copies.Fight.NONE);
 				return 1;
 			}))
+			.then(Commands.literal("keep").executes(c -> {
+				SmallStar.left(c.getSource().getLevel(), c.getSource().getPosition(), 0);
+				return 1;
+			}))
+			.then(Commands.literal("grow").then(Commands.argument("size", IntegerArgumentType.integer(0, SmallStar.FULL)).executes(c -> {
+				if (SmallStar.grow(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), IntegerArgumentType.getInteger(c, "size"))) {
+					return 1;
+				}
+				c.getSource().sendFailure(Component.literal("There's no part set down near you."));
+				return 0;
+			})))
 			.then(Commands.literal("roots").executes(c -> roots(c.getSource())))
 			.then(Commands.literal("status").executes(c -> status(c.getSource()))));
 	}

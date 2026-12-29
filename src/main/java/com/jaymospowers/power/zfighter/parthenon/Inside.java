@@ -635,6 +635,7 @@ public final class Inside {
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, centre.getX(), centre.getY(), centre.getZ(), 6, 3.0, 3.0, 3.0, 0.0);
 		letGo(server, level);
+		SmallStar.left(level, Vec3.atCenterOf(centre), star.visits());
 		for (ServerPlayer player : level.players()) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_DEATH, SoundSource.HOSTILE, 4.0F, 0.5F);
 			Shakes.send(player, 2.5F, Vec3.atCenterOf(centre));
@@ -702,7 +703,8 @@ public final class Inside {
 			for (ServerPlayer player : world.players()) {
 				world.playSound(null, player.getX(), player.getY() + 12.0, player.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 6.0F, 0.4F);
 				Shakes.send(player, 2.5F, player.position().add(0.0, 40.0, 0.0));
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.parthenon.gone"));
+				player.sendOverlayMessage(Component.translatable(player.getInventory().contains(s -> s.is(SmallStar.PART.asItem()))
+					? "message.jaymospowers.parthenon.part" : "message.jaymospowers.parthenon.gone"));
 			}
 		}
 		set(server, Run.NONE);
