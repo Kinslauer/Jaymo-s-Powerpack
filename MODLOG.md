@@ -21149,3 +21149,31 @@ Breaking a falling world while the Gatekeeper still lives now leaves a Heart Sha
 - **Sonic boom**: crossing upward past Mach speed (gear 3) in atmosphere plays Wind's sonic boom (sound, particles, wreath-coloured ring and `Shakes.heavy` within 48 blocks). Silent in the vacuum of deep space.
 - **Hero landings and craters**: diving into the ground at speed ends flight without fall damage, throws nearby foes back and hurts them (sparing friends and bosses), and at full Mach speed carves a crater through `GravityMeteorCrater` (leaving towns, kingdoms and claimed land alone; Crimson Wrath lights fires).
 - Built and tested (`WreathFlightTests`); not played in game yet.
+
+## 0.40.25 (2026-12-29): Four relics to find: storm compass, gaze lens, rift shard, tide diadem (#4384)
+
+- For anybody, gifted or not (`foundrelics`). None can be made; each has a long wait after use, which leaving the game or dying doesn't clear.
+- **Storm Compass** (shipwrecks, buried treasure): the needle turns to the nearest thunderstorm. Lightning striking within 24 blocks fills it, one
+  strike at a time (the bolt still hurts whoever is under it). Use lets it go where you look, up to 48 blocks, on whoever stands there, you too (but no player you can't fight). It sets no blocks alight. Wait: a minute. Without
+  Kingdoms' storms the needle wanders.
+- **Guardian's Gaze Lens** (elder guardians, one in four): hold use on a foe within 24 blocks and the beam builds for 3 seconds, then burns them.
+  Out of sight, out of reach or looking away breaks it. Wait: 45 seconds, or 2 if it broke.
+- **Void-Rift Shard** (End cities, also Enderscape's and Stellarity's): steps you up to 16 blocks to the furthest safe place to stand along your look. Never
+  into a block, over a drop, into a liquid or onto what burns; with nowhere safe, or snuffed, nothing happens and nothing is spent. 24 steps wear it out. Wait: 20 seconds.
+- **Tide-Caller's Diadem** (ocean ruins, their chests and brushed blocks): a head bauble, bonded by a rest. When a friend within 8 blocks is under 60%
+  health it mends every hurt friend there and you by 5, or 10 if you're in rain or water. Never a foe. No key. Wait: a minute.
+- Tested in game tests (`FoundRelicsTests`); not played.
+
+## 0.40.26 (2026-12-29): Big powers leave a footprint (#4395)
+
+Chrono leaps to the future (or the Wroth), World Breaking, and World Making now pull the next incursion about half a day nearer per use, capped at five days between two incursions (and never below one day left). Short wormhole hops in the same world do not count. The Farwatch notices and warns you about the footprint, and can be asked about it in conversation.
+
+## 0.40.27 (2026-12-29): What they do back: a charge for the star gun, and one who got out (#4380)
+
+- **They have the same plan as you.** On the last day of a living world's fall, one of its champions comes down by the star gun while you're near it, walks up and sets a charge: three minutes, shown to everybody near (`Charge`). They fight nobody who leaves them be. Kill them and it goes out, but their world has one fewer. Beat them to a quarter of their health and they give up and go home. Or talk: they'll believe you if nobody has been breaking their world, if you've carried people off it, or if your karma is good; "push it away together" makes the deal there and then.
+- If it goes off, the gun is gone for the rest of that fall, and the time its shots had won is gone too (never leaving less than about five minutes). The world itself isn't touched. The next fall has a new gun.
+- It comes once a fall, and never from a world you have a deal with.
+- **One who won't forgive you.** Break a living world with a champion still standing and, half the time, that one gets off it (`Survivor`). Two to three weeks later they walk up to whoever did most of the breaking, by name. They wait about half a minute for an answer. The people you carried off that world, or good karma, turn them back; "sorry" by itself doesn't. Otherwise they fight till one of you is beaten, and it's settled either way. Get away and they try again three days later.
+- Killing the survivor while they're fighting you costs no innocent's karma. Killing them once they've stopped does.
+- `/incursion charge` and `/incursion survivor` bring each on, for testing. Neither comes without Kingdoms and MCA.
+- Built; not played.

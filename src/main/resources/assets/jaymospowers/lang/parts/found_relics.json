@@ -1,0 +1,16 @@
+{
+  "item.jaymospowers.storm_compass": "Storm Compass",
+  "item.jaymospowers.guardians_gaze_lens": "Guardian's Gaze Lens",
+  "item.jaymospowers.void_rift_shard": "Void-Rift Shard",
+  "item.jaymospowers.tide_callers_diadem": "Tide-Caller's Diadem",
+  "tooltip.jaymospowers.storm_compass": "Points to the nearest storm. Lightning striking near fills it, and it can let one strike go where you look.",
+  "tooltip.jaymospowers.storm_compass.full": "It hums: a strike is in it.",
+  "tooltip.jaymospowers.storm_compass.empty": "Quiet and empty.",
+  "tooltip.jaymospowers.guardians_gaze_lens": "Hold use and keep it on a foe: the beam builds, then burns. Lose sight of them and it breaks.",
+  "tooltip.jaymospowers.void_rift_shard": "Steps you to a safe place to stand where you look. Each step wears it.",
+  "tooltip.jaymospowers.tide_callers_diadem": "When a friend near you is badly hurt, a tide mends your side, more in rain or water. Then it needs a while.",
+  "message.jaymospowers.found_relic.storm.empty": "The compass is empty. Lightning has to strike near you first.",
+  "message.jaymospowers.found_relic.storm.nowhere": "There's nothing there for it to strike.",
+  "message.jaymospowers.found_relic.lens.broken": "The beam broke.",
+  "message.jaymospowers.found_relic.shard.nowhere": "There's nowhere safe to step to."
+}

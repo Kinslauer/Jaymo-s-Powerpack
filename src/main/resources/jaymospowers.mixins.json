@@ -89,6 +89,7 @@
 		"ConjoinedTwinVillagerMixin",
 		"ConjoinedTwinZombieMixin",
 		"BlightSpawnMixin",
+		"LightningBoltAccess",
 		"MobPersistenceAccess",
 		"BackpackExplosionMixin",
 		"BlastGoreMixin",

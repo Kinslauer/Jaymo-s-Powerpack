@@ -96,6 +96,7 @@ public final class Endings {
 		boolean living = state.what() == Incursion.Kind.LIVING;
 		Pace.stopped(server);
 		if (living) {
+			Survivor.broken(server, state);
 			Pace.broken(server);
 		}
 		over(server, state, true, deeds, living ? Aftermath.breaking(server, state.target()) : deeds, living ? KILLED * Ferry.left(server, state.target()) : STOPPED, living ? "message.jaymospowers.incursion.broken" : "message.jaymospowers.incursion.broken_dead");

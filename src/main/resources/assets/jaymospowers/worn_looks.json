@@ -5021,5 +5021,140 @@
     "children": []
    }
   ]
+ },
+ "jaymospowers:tide_callers_diadem": {
+  "texture": "jaymospowers:textures/entity/worn/tide_callers_diadem.png",
+  "width": 64,
+  "height": 16,
+  "hide_cape": false,
+  "parts": [
+   {
+    "bone": "head",
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "boxes": [
+     {
+      "uv": [
+       0,
+       0
+      ],
+      "frm": [
+       -4,
+       -7.0,
+       -4
+      ],
+      "size": [
+       8,
+       1,
+       8
+      ],
+      "inflate": 0.45,
+      "fit": false
+     },
+     {
+      "uv": [
+       0,
+       9
+      ],
+      "frm": [
+       -1,
+       -9.4,
+       -4.9
+      ],
+      "size": [
+       2,
+       2,
+       1
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       14,
+       9
+      ],
+      "frm": [
+       -0.5,
+       -7.6,
+       -4.9
+      ],
+      "size": [
+       1,
+       1,
+       1
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       6,
+       9
+      ],
+      "frm": [
+       -4.4,
+       -8.6,
+       -4.8
+      ],
+      "size": [
+       1,
+       2,
+       1
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       10,
+       9
+      ],
+      "frm": [
+       3.4,
+       -8.6,
+       -4.8
+      ],
+      "size": [
+       1,
+       2,
+       1
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       32,
+       0
+      ],
+      "frm": [
+       -4,
+       -6.4,
+       -4
+      ],
+      "size": [
+       8,
+       1,
+       8
+      ],
+      "inflate": 0.4,
+      "fit": false
+     }
+    ],
+    "swing": null,
+    "sides": "right",
+    "armour": "head",
+    "children": []
+   }
+  ]
  }
 }

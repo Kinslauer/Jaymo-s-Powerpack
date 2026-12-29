@@ -20,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 public final class FallingFolk {
 	/** On each of them, and which character {@link ZFighterFolk} takes them for. */
 	static final String TAG = "jaymospowers_falling_champion", KIND = "falling_champion";
+	/** On whichever of them has come down to blow up a town's star gun ({@code incursion.Charge}). */
+	static final String CHARGE_TAG = "jaymospowers_falling_charge";
 	/** How near a player somebody is to have been seen (blocks), and how many are named at once. */
 	private static final double NEAR = 24.0;
 	private static final int MOST = 3;
