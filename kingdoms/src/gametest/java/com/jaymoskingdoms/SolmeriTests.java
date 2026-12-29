@@ -1599,4 +1599,33 @@ public final class SolmeriTests {
 			helper.succeed();
 		});
 	}
+
+	/** Out in space neither the sun's heat nor the cold reaches the Solmeri or the ki attuned; anyone else feels both, and home's weather is everyone's. */
+	@GameTest
+	public void spaceNeitherBurnsNorChillsThem(final GameTestHelper helper) {
+		final String flight = "com.jaymospowers.power.zfighter.SpaceFlight", heat = "com.jaymoskitchen.climate.BodyHeat";
+		floor(helper);
+		final ServerPlayer player = visitor(helper, new Vec3(2.5, 1.0, 2.5));
+		final ServerLevel space = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "deep_space")));
+		check(helper, space != null, "there is no deep space");
+		// (inside the sun's heat, outside the light that throws a body back)
+		final Vec3 hot = new Vec3(0.0, 0.0, 260.0);
+		for (final String who : List.of("anyone", "attuned", "solmeri")) {
+			final boolean hardy = !who.equals("anyone");
+			Heritage.set(player, who.equals("solmeri") ? Heritage.Kind.SOLMERI : Heritage.Kind.HEARTLANDER);
+			player.setAttached(Mana.ATTUNED, who.equals("attuned"));
+			check(helper, !(boolean)powers(heat, "temperate", player), "%s: home's weather doesn't reach them", who);
+			player.teleportTo(space, hot.x, hot.y, hot.z, java.util.Set.of(), 0.0F, 0.0F, true);
+			player.clearFire();
+			powers(flight, "sunHeat", player, space, hot, 0);
+			check(helper, player.getRemainingFireTicks() > 0 != hardy, "%s by the sun: alight for %s ticks", who, player.getRemainingFireTicks());
+			check(helper, (boolean)powers(heat, "temperate", player) == hardy, "%s: the cold of space is wrong", who);
+			player.clearFire();
+			final Vec3 back = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+			player.teleportTo(helper.getLevel(), back.x, back.y, back.z, java.util.Set.of(), 0.0F, 0.0F, true);
+		}
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.succeed();
+	}
 }

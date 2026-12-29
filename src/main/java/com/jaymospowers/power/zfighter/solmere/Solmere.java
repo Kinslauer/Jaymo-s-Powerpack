@@ -61,8 +61,6 @@ public final class Solmere {
 	// ---- tuning ----
 	/** Its place in deep space: right ascension and declination (degrees; the first is the star map's too), how far out, how big. */
 	public static final double RA = Solar.SOLMERE_RA, DEC = 30.0, RADIUS = 80.0;
-	/** A flyer needs this vanilla experience level to come down through its air. */
-	public static final int FLYER_LEVEL = 40;
 	/** Its pull (share of home's), and the jump that still climbs a whole block under it. */
 	public static final double GRAVITY = 1.5, JUMP = 0.15;
 	/** Uncharted, it begins to show this far off its face (blocks), is plain this near, and is charted this near. */

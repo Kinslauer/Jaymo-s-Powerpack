@@ -941,7 +941,8 @@ public final class KitchenCompat {
 	/**
 	 * (0.20.46, Andy: "you should not freeze or overheat in heaven") Kitchen's body heat is held neutral at the Other World
 	 * (the Judge's hall, road, pavilion and ring: {@link com.jaymospowers.power.zfighter.ZFighterAfterlife#inOtherWorld}), however
-	 * high the platform stands; the rest of the Aether keeps its weather.
+	 * high the platform stands; the rest of the Aether keeps its weather. The same out in space for the Solmeri and the ki attuned
+	 * ({@link com.jaymospowers.power.zfighter.SpaceFlight#temperate}).
 	 */
 	public static void registerTemperate() {
 		if (!LOADED) {
@@ -949,9 +950,12 @@ public final class KitchenCompat {
 		}
 		try {
 			java.util.function.Predicate<Player> heaven = com.jaymospowers.power.zfighter.ZFighterAfterlife::inOtherWorld;
-			Class.forName("com.jaymoskitchen.climate.BodyHeat").getMethod("addTemperate", java.util.function.Predicate.class).invoke(null, heaven);
+			java.util.function.Predicate<Player> space = com.jaymospowers.power.zfighter.SpaceFlight::temperate;
+			java.lang.reflect.Method add = Class.forName("com.jaymoskitchen.climate.BodyHeat").getMethod("addTemperate", java.util.function.Predicate.class);
+			add.invoke(null, heaven);
+			add.invoke(null, space);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-			// an older Kitchen: the Other World has the Aether's weather
+			// an older Kitchen: the Other World has the Aether's weather, and space its cold
 		}
 	}
 
