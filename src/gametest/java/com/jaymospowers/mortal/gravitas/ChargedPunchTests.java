@@ -282,4 +282,23 @@ public final class ChargedPunchTests {
 			helper.succeed();
 		});
 	}
+
+	/** The whole gold's last punch: it draws itself, goes by itself, and hits as hard as it was given; /unlockall gives the ultimate. */
+	@GameTest(maxTicks = 60)
+	public void theLastPunchGoesByItself(final GameTestHelper helper) {
+		floor(helper);
+		check(helper, WholeGold.harm(1.0F) == 90.0F && WholeGold.harm(0.0F) == GravitasActs.BASE * ChargedPunch.FULL_HARM, "with all of it left it's %s, with none %s", WholeGold.harm(1.0F),
+			WholeGold.harm(0.0F));
+		final Mob user = husk(helper, 2.0, 0.0F), foe = husk(helper, 4.0, 180.0F);
+		ChargedPunch.start(helper.getLevel(), user, 0.1F);
+		check(helper, ChargedPunch.last(helper.getLevel(), user, 90.0F), "it can't go");
+		check(helper, !ChargedPunch.last(helper.getLevel(), user, 90.0F), "it goes twice");
+		helper.runAfterDelay(3, () -> check(helper, ChargedPunch.release(helper.getLevel(), user) && lost(foe) == 0.0F, "let go early it went"));
+		helper.runAfterDelay(ChargedPunch.LAST_DRAWS + ChargedPunch.HIT + 3, () -> {
+			check(helper, Math.abs(lost(foe) - 90.0F) < 2.5F, "it takes %s", lost(foe));
+			foe.discard();
+			user.discard();
+			helper.succeed();
+		});
+	}
 }

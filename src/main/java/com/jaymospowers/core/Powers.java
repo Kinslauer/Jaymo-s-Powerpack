@@ -478,11 +478,11 @@ public final class Powers {
 		}
 		Power power = of(player);
 		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
-			// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood: C is Lodestar's pole, once the gold is over the shoulder
+			// (Andy's picks, 2026-12-24) the Solmeri blood: C is All of It once it has woken, and a lodestone's is Lodestar's pole
 			if (down) {
 				com.jaymospowers.fight.FightMode.cast(player);
 			}
-			com.jaymospowers.mortal.gravitas.Lodestones.ultimate(player, down);
+			com.jaymospowers.mortal.gravitas.WholeGold.key(player, down);
 			return;
 		}
 		// (hold, wait, release) a single-press ultimate can be held charged and loosed on release

@@ -43,7 +43,8 @@ public final class SolmereArms {
 	/** How often the lesser one picks a quarrel instead of looking away. */
 	static final float SOUR = 0.35F;
 
-	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward, flying, lodestone, failing;
+	private static @Nullable Method reach, show, glint, rules, cracked, steady, wake, won, welcome, kindWord, setBack, measured, ringward, flying, lodestone, failing,
+		golden, gild, whole, wholeLeft, wholeSpent, wholeWait;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
@@ -68,6 +69,17 @@ public final class SolmereArms {
 				reach = gravitas.getMethod("reach", LivingEntity.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosPowers.LOGGER.warn("The Solmeri's arms can't be reached", e);
+			}
+			try {
+				Class<?> gravitas = Class.forName("com.jaymoskingdoms.Gravitas"), players = Class.forName("com.jaymoskingdoms.GravitasPlayers");
+				golden = gravitas.getMethod("golden", LivingEntity.class);
+				gild = gravitas.getMethod("golden", LivingEntity.class, int.class);
+				whole = players.getMethod("whole", ServerPlayer.class, int.class);
+				wholeLeft = players.getMethod("wholeLeft", ServerPlayer.class);
+				wholeSpent = players.getMethod("wholeSpent", ServerPlayer.class);
+				wholeWait = players.getMethod("wait", ServerPlayer.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosPowers.LOGGER.debug("The Solmeri's gold covers no whole body (older Kingdoms?)", e);
 			}
 			try {
 				failing = Class.forName("com.jaymoskingdoms.Scourge").getMethod("failing", LivingEntity.class);
@@ -121,6 +133,35 @@ public final class SolmereArms {
 	 */
 	public static boolean failing(LivingEntity e) {
 		return Boolean.TRUE.equals(call(failing, e));
+	}
+
+	/** Whether the gold covers {@code e}'s whole body now ({@code mortal.gravitas.WholeGold}). Works on both sides. */
+	public static boolean golden(LivingEntity e) {
+		return golden != null && Boolean.TRUE.equals(call(golden, e));
+	}
+
+	/** The gold covers one of the Solmeri's own for {@code ticks}; with 0 their arms are bare, with less they have their own again. */
+	public static void golden(LivingEntity e, int ticks) {
+		call(gild, e, ticks);
+	}
+
+	/** The gold covers {@code player}'s whole body for {@code ticks}; false if it can't now. */
+	public static boolean whole(ServerPlayer player, int ticks) {
+		return Boolean.TRUE.equals(call(whole, player, ticks));
+	}
+
+	/** Ticks of that left to {@code player} (0: it isn't on), and ticks till it can be again. */
+	public static int wholeLeft(ServerPlayer player) {
+		return call(wholeLeft, player) instanceof Integer i ? i : 0;
+	}
+
+	public static int wholeWait(ServerPlayer player) {
+		return call(wholeWait, player) instanceof Integer i ? i : 0;
+	}
+
+	/** {@code player} put the rest of it into one blow: it's over. */
+	public static void wholeSpent(ServerPlayer player) {
+		call(wholeSpent, player);
 	}
 
 	/** Whether {@code e}, a player, is up in Gravitas flight now. Works on both sides. */

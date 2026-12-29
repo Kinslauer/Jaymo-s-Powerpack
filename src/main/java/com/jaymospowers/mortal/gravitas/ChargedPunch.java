@@ -86,6 +86,9 @@ import org.jspecify.annotations.Nullable;
  * The Solmeri's warriors and their ruler throw it at whoever they fight ({@link #npc}), the ruler the Seacarver too; the arm goes back
  * in plain sight, with time to step out of the way, meet it or hit them out of it.
  * <p>
+ * With the gold over the whole body ({@link WholeGold}) the arm goes back twice as fast, and what is left of that goes into one last
+ * punch ({@link #last}): it draws itself, hits as hard as it is given, and loses only half of it at the far end.
+ * <p>
  * It is as practised as Sonic Punch and practises it. The motions are ours ({@code tools/gen_charged_punch.py}), drawn by
  * {@code client.fight.ChargedPunchPose} from {@link #WIND}.
  */
@@ -114,6 +117,9 @@ public final class ChargedPunch {
 	static final double PACE = -0.5;
 	/** Fully practised the arm goes back this much faster: a third off every wait of it. */
 	static final float PRACTISED = 1.5F;
+	/** The whole gold's: this many times as fast again. Its last punch draws itself in this long (ticks), breaks and throws this much wider, and keeps this share at the far end. */
+	static final float GOLDEN = 2.0F, LAST_WIDE = 1.6F, LAST_FAR = 0.5F;
+	static final int LAST_DRAWS = 8;
 	/** The Seacarver: how far up the arm the gold must be, the ticks at which the feet lock and it's ready, and its wait after. */
 	static final int ARM = 3, LOCKS = 40, CARVES = 72, CARVE_WAIT = 200;
 	/** Its harm to everyone in the trench: 30 hearts at full strength. */
@@ -163,6 +169,8 @@ public final class ChargedPunch {
 		boolean struck, locked;
 		/** One of the Solmeri's: the way they mean to throw it (-1: as they stand), and how far they mean to draw it. */
 		int as = -1, until;
+		/** The whole gold's last punch: its harm (0: an ordinary one). */
+		float last;
 
 		Live(float strength) {
 			this.strength = strength;
@@ -245,7 +253,25 @@ public final class ChargedPunch {
 		LIVE.put(user, live);
 		long now = level.getGameTime();
 		int take = take(user);
-		user.setAttached(WIND, new Wind(now, take, take, now, -1L, 0, GravitasKit.perfected(user, GravitasMove.SONIC_PUNCH) ? PRACTISED : 1.0F));
+		user.setAttached(WIND, new Wind(now, take, take, now, -1L, 0, (GravitasKit.perfected(user, GravitasMove.SONIC_PUNCH) ? PRACTISED : 1.0F) * (WholeGold.on(user) ? GOLDEN : 1.0F)));
+		return true;
+	}
+
+	/** What is left of {@code user}'s whole gold in one punch as hard as {@code harm}: the arm goes back, and it lets itself go where they aim then. False if they can't now. */
+	static boolean last(ServerLevel level, LivingEntity user, float harm) {
+		Live had = LIVE.get(user);
+		if (had != null && (had.let >= 0 || had.last > 0.0F)) {
+			return false;
+		}
+		stop(user);
+		if (!start(level, user, 1.0F)) {
+			return false;
+		}
+		LIVE.get(user).last = harm;
+		long drawn = level.getGameTime() - (FULL - LAST_DRAWS);
+		int take = take(user);
+		user.setAttached(WIND, new Wind(drawn, take, take, drawn, -1L, 0, 1.0F));
+		sound(level, user.getEyePosition(), SoundEvents.WARDEN_SONIC_CHARGE, 1.2F, 1.4F);
 		return true;
 	}
 
@@ -257,6 +283,10 @@ public final class ChargedPunch {
 			return false;
 		}
 		long now = level.getGameTime(), drawn = wind.drawn(now);
+		if (live.last > 0.0F && drawn < FULL) {
+			// (another key let go: this one goes by itself)
+			return true;
+		}
 		if (drawn < TAP) {
 			stop(user);
 			return false;
@@ -397,6 +427,10 @@ public final class ChargedPunch {
 		} else if (drawn > FULL && drawn % 6 == 0) {
 			Vec3 at = fist(user, take);
 			level.sendParticles(MagicFx.mote(VIOLET, 0.8F), at.x, at.y, at.z, 2, 0.12, 0.12, 0.12, 0.01);
+		}
+		if (live.last > 0.0F && drawn >= FULL) {
+			release(level, user);
+			return;
 		}
 		if (drawn >= LOCKS && carver(user) && (user instanceof Player || live.until > FULL)) {
 			gather(level, user, live, (int)drawn, drawn >= CARVES && was < CARVES);
@@ -592,7 +626,11 @@ public final class ChargedPunch {
 	 */
 	private static void land(ServerLevel level, LivingEntity user, Live live) {
 		boolean full = live.stage > 0;
-		float harm = GravitasActs.BASE * (full ? FULL_HARM : HALF_HARM) * live.strength;
+		boolean last = live.last > 0.0F;
+		float harm = last ? live.last : GravitasActs.BASE * (full ? FULL_HARM : HALF_HARM) * live.strength;
+		if (last) {
+			WholeGold.spent(user);
+		}
 		double grown = GravitasActs.reach(live.strength), reach = full ? FULL_REACH : REACH;
 		Vec3 from = user.getEyePosition(), way = live.way;
 		LivingEntity first = nearest(level, user, from, way, reach);
@@ -645,7 +683,11 @@ public final class ChargedPunch {
 		Vec3 fist = from.add(way.scale(1.6)), at = seen != null ? seen.getBoundingBox().getCenter() : wall ? hit.getLocation() : fist;
 		if (full) {
 			double off = at.distanceTo(from);
-			float share = share(off);
+			float share = last ? (float)Mth.clampedMap(off, FULL_REACH, FAR_REACH, 1.0F, LAST_FAR) : share(off);
+			double wide = last ? LAST_WIDE : 1.0;
+			if (last) {
+				ZFighterSenses.impactFrame(level, at);
+			}
 			Set<LivingEntity> behind = new LinkedHashSet<>(GravitasActs.cone(level, user, from, way, WAVE_REACH * grown, 1.0));
 			if (seen != null) {
 				behind.add(seen);
@@ -660,11 +702,11 @@ public final class ChargedPunch {
 				}
 			}
 			if (wall) {
-				landed |= burst(level, user, at.add(hit.getDirection().getUnitVec3().scale(0.3)), harm * share, grown, behind);
+				landed |= burst(level, user, at.add(hit.getDirection().getUnitVec3().scale(0.3)), harm * share, grown * wide, behind);
 				BlockState struck = level.getBlockState(hit.getBlockPos());
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, struck), true, false, at.x, at.y, at.z, 40, 0.6, 0.6, 0.6, 0.3);
 				// (it breaks from there on in: a block back, since the first of a cone is a block on)
-				GravitasActs.breakCone(level, user, at.subtract(way), way, WAVE_REACH * (0.25 + 0.5 * share) * grown, live.strength);
+				GravitasActs.breakCone(level, user, at.subtract(way), way, WAVE_REACH * (0.25 + 0.5 * share) * grown * wide, live.strength);
 				Spectacle.impact(level, at, 0.4F + 0.5F * live.strength);
 			} else {
 				GravitasActs.breakCone(level, user, from, way, WAVE_REACH * 0.5 * grown, live.strength);
@@ -770,7 +812,7 @@ public final class ChargedPunch {
 		if (live.held.isEmpty()) {
 			return;
 		}
-		float harm = GravitasActs.BASE * FULL_HARM * live.strength;
+		float harm = live.last > 0.0F ? live.last : GravitasActs.BASE * FULL_HARM * live.strength;
 		live.held.forEach((target, motion) -> {
 			if (target.isAlive() && !target.isRemoved()) {
 				send(user, target, motion, harm);
