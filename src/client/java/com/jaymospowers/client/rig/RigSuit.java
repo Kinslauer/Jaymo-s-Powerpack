@@ -535,10 +535,13 @@ public final class RigSuit {
 			state.legsEquipment = ItemStack.EMPTY;
 			state.feetEquipment = ItemStack.EMPTY;
 		}
-		if (finish == RigFinish.GATEKEEPER && lights < 0) {
-			lights = RigFinish.KEEPER_LIGHTS;
-		}
 		boolean preview = previewFrame != null && player == net.minecraft.client.Minecraft.getInstance().player;
+		// the Gatekeeper's finish: white lights, unless the Forge gave it others (a strapped or implanted Core's too)
+		int keeper = preview ? -1 : RigFinish.lights(player);
+		if (lights < 0) {
+			lights = finish == RigFinish.GATEKEEPER && keeper < 0 ? RigFinish.KEEPER_LIGHTS : keeper;
+		}
+		state.setData(RigBackClient.LIT, finish == RigFinish.GATEKEEPER || keeper >= 0 ? lights : null);
 		// an Octo Core under a chestplate (strapped on in the back slot, or a chestplate built into it): the reactor shows on
 		// the front, over the chestplate; built in, the chestplate is drawn in the Core's plates' place
 		boolean through = !preview && !state.isInvisible && RigOctoClient.throughChest(player);

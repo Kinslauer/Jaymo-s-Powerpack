@@ -93,7 +93,7 @@ public final class RigDrones {
 
 			@Override
 			public void draw(ServerPlayer player, ServerLevel level, Vec3 at, long t, int i) {
-				RigDrones.draw(level, at, t, i, RigFinish.fx(player, CYAN));
+				RigDrones.draw(level, at, t, i, RigFinish.fx(player, CYAN), RigFinish.fx(player, LENS));
 			}
 
 			@Override
@@ -261,7 +261,7 @@ public final class RigDrones {
 				Vec3 at = HiveSwarm.freeAt(KIT, player, i);
 				if (at != null && at.distanceToSqr(player.position()) <= MEND_RANGE * MEND_RANGE) {
 					near++;
-					player.level().sendParticles(MagicFx.spark(LENS, 0.3F), at.x, at.y - 0.2, at.z, 1, 0.1, 0.1, 0.1, 0.0);
+					player.level().sendParticles(MagicFx.spark(RigFinish.fx(player, LENS), 0.3F), at.x, at.y - 0.2, at.z, 1, 0.1, 0.1, 0.1, 0.0);
 				}
 			}
 			if (near > 0) {
@@ -391,17 +391,17 @@ public final class RigDrones {
 	 * then, and a glyph.
 	 */
 	public static void draw(ServerLevel level, Vec3 at, long t, int i) {
-		draw(level, at, t, i, CYAN);
+		draw(level, at, t, i, CYAN, LENS);
 	}
 
-	private static void draw(ServerLevel level, Vec3 at, long t, int i, int color) {
+	private static void draw(ServerLevel level, Vec3 at, long t, int i, int color, int lens) {
 		level.sendParticles(MagicFx.mote(color, 0.55F), at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
 		double spin = t * 0.9 + i;
 		double rx = Math.cos(spin) * 0.24, rz = Math.sin(spin) * 0.24;
 		level.sendParticles(MagicFx.mote(HULL_DARK, 0.3F), at.x + rx, at.y + 0.12, at.z + rz, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(MagicFx.mote(HULL_DARK, 0.3F), at.x - rx, at.y + 0.12, at.z - rz, 1, 0.0, 0.0, 0.0, 0.0);
 		if ((t + i) % 4 == 0) {
-			level.sendParticles(MagicFx.spark(LENS, 0.3F), at.x, at.y - 0.1, at.z, 1, 0.04, 0.04, 0.04, 0.0);
+			level.sendParticles(MagicFx.spark(lens, 0.3F), at.x, at.y - 0.1, at.z, 1, 0.04, 0.04, 0.04, 0.0);
 		}
 		if ((t + i * 5L) % 20 == 0) {
 			level.sendParticles(MagicFx.rune(color, 0.35F), at.x, at.y + 0.3, at.z, 1, 0.05, 0.05, 0.05, 0.0);

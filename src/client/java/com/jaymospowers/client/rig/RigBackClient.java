@@ -3,7 +3,6 @@ package com.jaymospowers.client.rig;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigBack;
-import com.jaymospowers.rig.RigFinish;
 import com.jaymospowers.rig.RigMoves;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
@@ -47,6 +46,8 @@ public final class RigBackClient {
 	static final Identifier GLOW = JaymosPowers.id("textures/entity/rig/back_glow.png");
 	/** Its lights in white, for the Gatekeeper's finish to light in the suit's own colour. */
 	static final Identifier LIGHTS = JaymosPowers.id("textures/entity/rig/back_lights.png");
+	/** On the render state: the colour (rgb) of {@link #LIGHTS} on a suit in that finish, else null. */
+	static final RenderStateDataKey<Integer> LIT = RenderStateDataKey.create(() -> "jaymospowers:rig_back_lit");
 	/** On the render state: {spread, spears out, pincers out, time}; null when the Core isn't worn. */
 	static final RenderStateDataKey<float[]> BACK = RenderStateDataKey.create(() -> "jaymospowers:rig_back");
 
@@ -145,10 +146,9 @@ public final class RigBackClient {
 		poseStack.pushPose();
 		parent.body.translateAndRotate(poseStack);
 		collector.submitModelPart(root, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null, 0xFFFFFFFF);
-		Integer finish = state.getData(RigSuit.FINISH), lights = state.getData(RigSuit.LIGHTS);
-		boolean keeper = finish != null && finish == RigFinish.GATEKEEPER && lights != null;
-		collector.submitModelPart(root, poseStack, RenderTypes.eyes(keeper ? LIGHTS : GLOW), light, OverlayTexture.NO_OVERLAY, null,
-			keeper ? RigSuit.tint(lights) : 0xFFFFFFFF);
+		Integer lit = state.getData(LIT);
+		collector.submitModelPart(root, poseStack, RenderTypes.eyes(lit != null ? LIGHTS : GLOW), light, OverlayTexture.NO_OVERLAY, null,
+			lit != null ? RigSuit.tint(lit) : 0xFFFFFFFF);
 		poseStack.popPose();
 	}
 }

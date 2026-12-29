@@ -1661,7 +1661,6 @@ public final class RigOctoClient {
 			return;
 		}
 		int paint = -1, lights = -1;
-		boolean keeper = false;
 		for (Rig.Piece piece : Rig.Piece.values()) {
 			if (piece.item() == null) {
 				continue;
@@ -1679,10 +1678,9 @@ public final class RigOctoClient {
 			if (lit != null && (lights < 0 || piece == Rig.Piece.CORE)) {
 				lights = lit & 0xFFFFFF;
 			}
-			keeper |= RigFinish.of(stack) == RigFinish.GATEKEEPER;
 		}
-		if (keeper && lights < 0) {
-			lights = RigFinish.KEEPER_LIGHTS;
+		if (lights < 0) {
+			lights = RigFinish.lights(player);
 		}
 		if (paint < 0) {
 			DyedItemColor dye = player.getItemBySlot(Rig.Piece.CORE.slot).get(DataComponents.DYED_COLOR);

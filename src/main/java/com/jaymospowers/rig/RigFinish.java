@@ -84,26 +84,39 @@ public final class RigFinish {
 		return lights < 0 ? color : lights;
 	}
 
-	/** The colour of the lights on {@code wearer}'s Rig (rgb) in the Gatekeeper's finish, the parked one's if none is worn; -1 for any other. */
-	private static int lights(LivingEntity wearer) {
-		List<ItemStack> parked = wearer instanceof Player player && !wearsAny(player) ? player.getAttachedOrElse(RigCall.PARKED, List.of()) : null;
-		boolean keeper = false;
-		int lights = -1;
+	/**
+	 * The colour of the lights on {@code wearer}'s Rig (rgb) in the Gatekeeper's finish, -1 for any other: the Rig worn, else the one
+	 * parked, with a Core strapped on the back or implanted counted as the suit's.
+	 */
+	public static int lights(LivingEntity wearer) {
+		Player player = wearer instanceof Player p ? p : null;
+		List<ItemStack> parked = player != null && !wearsAny(player) ? player.getAttachedOrElse(RigCall.PARKED, List.of()) : null;
+		int finish = NONE, lights = -1;
 		for (int i = 0; i < PIECES.length; i++) {
-			ItemStack stack = parked == null ? wearer.getItemBySlot(PIECES[i].slot) : i < parked.size() ? parked.get(i) : ItemStack.EMPTY;
-			if (PIECES[i].item() == null || !stack.is(PIECES[i].item())) {
+			Rig.Piece piece = PIECES[i];
+			if (piece.item() == null) {
 				continue;
 			}
-			keeper |= of(stack) == GATEKEEPER;
+			ItemStack stack = parked == null ? wearer.getItemBySlot(piece.slot) : i < parked.size() ? parked.get(i) : ItemStack.EMPTY;
+			if (piece == Rig.Piece.CORE && player != null && !stack.is(piece.item())) {
+				stack = Rig.core(player);
+			}
+			if (!stack.is(piece.item())) {
+				continue;
+			}
+			// (as the suit takes them, client RigSuit#extract: the Core's first, else any piece's)
+			if (finish == NONE || piece == Rig.Piece.CORE) {
+				finish = Math.max(finish, of(stack));
+			}
 			Integer lit = stack.get(Rig.LIGHTS);
-			// (as the suit takes them: the Core's first, else any piece's)
-			if (lit != null && (lights < 0 || PIECES[i] == Rig.Piece.CORE)) {
+			if (lit != null && (lights < 0 || piece == Rig.Piece.CORE)) {
 				lights = lit & 0xFFFFFF;
 			}
 		}
-		return !keeper ? -1 : lights < 0 ? KEEPER_LIGHTS : lights;
+		return finish != GATEKEEPER ? -1 : lights < 0 ? KEEPER_LIGHTS : lights;
 	}
 
+	/** Whether any piece is in its own slot (an implanted Core stays in while the rest is parked). */
 	private static boolean wearsAny(Player player) {
 		for (Rig.Piece piece : PIECES) {
 			if (Rig.wears(player, piece)) {

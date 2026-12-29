@@ -291,7 +291,7 @@ public final class RigGuns {
         Vec3 eye = player.getEyePosition(); Vec3 look = player.getLookAngle();
         double angleRad = Math.toRadians(SONIC_CONE_DEG);
         Vec3 right = new Vec3(-look.z, 0.0, look.x).normalize();
-        for (int i = 0; i < 3; i++) { double spread = (i - 1) * angleRad * 0.5; Vec3 dir = look.scale(Math.cos(spread)).add(right.scale(Math.sin(spread))); MagicFx.wave(level, eye.add(dir.scale(1.0)), dir, SONIC_LENGTH, (float)(SONIC_LENGTH * Math.sin(angleRad) * 2.0), 0xA0D0FF, 6); }
+        for (int i = 0; i < 3; i++) { double spread = (i - 1) * angleRad * 0.5; Vec3 dir = look.scale(Math.cos(spread)).add(right.scale(Math.sin(spread))); MagicFx.wave(level, eye.add(dir.scale(1.0)), dir, SONIC_LENGTH, (float)(SONIC_LENGTH * Math.sin(angleRad) * 2.0), RigFinish.fx(player, 0xA0D0FF), 6); }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.7F, 1.2F);
         DamageSource source = level.damageSources().playerAttack(player);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye.add(look.scale(SONIC_LENGTH))).inflate(SONIC_LENGTH * Math.sin(angleRad) + 1.0), e -> e != player && e.isAlive() && !e.isSpectator() && !e.isAlliedTo(player))) {
