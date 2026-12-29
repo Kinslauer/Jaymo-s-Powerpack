@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * What a flyer sees of {@link SpaceFlight}. A crossing between worlds the server calls seamless has no loading screen
  * ({@link #takeSeamless}, read by {@code ZFighterSeamlessMixin}): the view dims for a moment and comes back on the far side,
  * with "Leaving Home" (or the world left) going out into deep space and the world's name coming down into it. Out in deep
- * space every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
+ * space, for someone with instruments to tell them by ({@link SpaceInstruments}; anyone else has only their eyes), every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
  * how far off it is, and home too, with how far off it is, so you can find your way back. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
  * burning, the ki's pale blue when a fighter's ki is holding it off.
  */
@@ -121,7 +121,7 @@ public final class SpaceFlightClient {
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		heat(graphics, partial);
-		if (minecraft.level.dimension() == SpaceFlight.DEEP_SPACE && minecraft.gui.screen() == null) {
+		if (minecraft.level.dimension() == SpaceFlight.DEEP_SPACE && minecraft.gui.screen() == null && SpaceInstruments.has(minecraft.player)) {
 			marks(minecraft, graphics);
 		}
 		crossing(minecraft, graphics, partial);

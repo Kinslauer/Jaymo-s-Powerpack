@@ -113,6 +113,9 @@ public final class SigilWreaths {
 		WreathAllies.init();
 		WreathCalls.init();
 		WreathKeepers.init();
+		WreathBeam.init();
+		WreathBlocks.init();
+		WreathFlight.init();
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && DawnWreath.saves(player, source)));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			HopeWreath.tick(server);
@@ -122,8 +125,10 @@ public final class SigilWreaths {
 			WreathAllies.tick(server);
 			WreathCalls.tick(server);
 			WreathKeepers.tick(server);
+			WreathBeam.tick(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				WreathSuit.tick(player);
+				WreathFlight.tick(player);
 			}
 			if (server.getTickCount() % BEAT == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -140,6 +145,8 @@ public final class SigilWreaths {
 			WreathAllies.clear();
 			WreathCalls.clear();
 			WreathKeepers.clear();
+			WreathBeam.clear();
+			WreathFlight.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -320,8 +327,27 @@ public final class SigilWreaths {
 		return stack;
 	}
 
+	/** Whether {@code player}'s worn wreath keeps them breathing in deep space (spending a little charge every few seconds). */
+	public static boolean breathesInSpace(ServerPlayer player) {
+		SigilWreath wreath = working(player);
+		if (wreath == null) {
+			return false;
+		}
+		if (player.isCreative()) {
+			return true;
+		}
+		ItemStack stack = worn(player, wreath);
+		if (charge(stack) < BREATH_COST) {
+			return false;
+		}
+		if (player.level().getServer().getTickCount() % 100 == 0) {
+			addCharge(stack, -BREATH_COST);
+		}
+		return true;
+	}
+
 	/** The wreath that works for {@code player} now, or null (either side, as {@link #worn}). */
-	static @Nullable SigilWreath working(Player player) {
+	public static @Nullable SigilWreath working(Player player) {
 		for (SigilWreath wreath : ITEMS.keySet()) {
 			if (!worn(player, wreath).isEmpty()) {
 				return wreath;
@@ -340,11 +366,12 @@ public final class SigilWreaths {
 		}
 		List<String> moves = new ArrayList<>(KITS.get(wreath).moves());
 		moves.add(WreathSuit.MOVE);
+		moves.add(WreathBeam.MOVE);
 		return moves;
 	}
 
 	public static boolean owns(String move) {
-		if (WreathSuit.MOVE.equals(move)) {
+		if (WreathSuit.MOVE.equals(move) || WreathBeam.MOVE.equals(move)) {
 			return true;
 		}
 		for (WreathKit kit : KITS.values()) {
@@ -367,6 +394,9 @@ public final class SigilWreaths {
 		ItemStack stack = worn(player, wreath);
 		if (WreathSuit.MOVE.equals(move)) {
 			return WreathSuit.toggle(player, wreath, stack);
+		}
+		if (WreathBeam.MOVE.equals(move)) {
+			return WreathBeam.toggle(player, wreath, stack);
 		}
 		WreathKit kit = KITS.get(wreath);
 		if (!kit.moves().contains(move)) {
@@ -462,6 +492,7 @@ public final class SigilWreaths {
 			}
 		}
 		passive(player, tick);
+		WreathBlocks.recharge(player);
 	}
 
 	/** What the wreath that works for {@code player} does by itself, and the time they've worn it. */

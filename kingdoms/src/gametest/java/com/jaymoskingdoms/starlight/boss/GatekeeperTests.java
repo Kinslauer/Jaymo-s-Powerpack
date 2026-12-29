@@ -184,6 +184,18 @@ public final class GatekeeperTests {
 		foe.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 5000.0F);
 	}
 
+	/** Whether {@code player} has earned his finish at Powers' Rig Forge ({@code rig.RigFinish}); a creative player may wear any, so what's earned is asked. */
+	@SuppressWarnings("unchecked")
+	private static boolean finish(final ServerPlayer player) {
+		try {
+			final Class<?> finishes = Class.forName("com.jaymospowers.rig.RigFinish");
+			final var earned = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<Integer>) finishes.getField("EARNED").get(null);
+			return (player.getAttachedOrElse(earned, 0) & 1 << finishes.getField("GATEKEEPER").getInt(null)) != 0;
+		} catch (final ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	/** His that have come apart, or those that fight for him. */
 	private static List<FalseGatekeeper> machines(final GameTestHelper helper, final TheGatekeeper g, final boolean broken) {
 		return helper.getLevel().getEntitiesOfClass(FalseGatekeeper.class, new AABB(helper.absolutePos(new BlockPos(4, 1, 4))).inflate(24.0), m -> m.master == g && m.broken() == broken);
@@ -351,8 +363,10 @@ public final class GatekeeperTests {
 				check(helper, again.stage() == TheGatekeeper.KING && again.earnest() && java.util.Objects.equals(again.thrownAt, g.thrownAt), "loaded again he should be as he was, not at stage %s", again.stage());
 				g.behaviors().start(TheGatekeeper.BOW);
 				g.setTarget(player);
+				check(helper, !powers || !finish(player), "his Rig finish shouldn't be theirs before he's beaten");
 				fells(helper, g, player);
 				check(helper, !g.activated() && !g.earnest(), "and now he should be beaten (doing %s, %s left)", g.behaviorState(), g.getHealth());
+				check(helper, !powers || finish(player), "and his Rig finish theirs");
 				beaten[0] = true;
 			}
 			if (powers) {

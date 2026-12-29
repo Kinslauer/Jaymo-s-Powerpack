@@ -70,10 +70,15 @@ final class Council {
 		return server.overworld().getAttachedOrElse(STATE, State.NONE);
 	}
 
-	/** The rulers are met today. */
-	static boolean sitting(MinecraftServer server) {
+	/** The usual thirty-day sitting is on today. */
+	static boolean regularSitting(MinecraftServer server) {
 		long day = Production.day(server);
 		return day >= EVERY && day % EVERY < DAYS;
+	}
+
+	/** The rulers are met today, either for their usual sitting or an emergency one ({@link SkyCouncil}). */
+	static boolean sitting(MinecraftServer server) {
+		return regularSitting(server) || SkyCouncil.sitting(server);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -82,8 +87,8 @@ final class Council {
 			return;
 		}
 		long day = Production.day(server), meeting = day / EVERY;
-		boolean sitting = sitting(server);
-		if (sitting && !Factions.all(server).isEmpty()) {
+		boolean regular = regularSitting(server);
+		if (regular && !Factions.all(server).isEmpty()) {
 			State s = state(server);
 			if (s.meeting() != meeting) {
 				s = new State(meeting, 0, List.of());
@@ -97,7 +102,7 @@ final class Council {
 				level.setAttached(STATE, s);
 			}
 		}
-		guests(level, sitting);
+		guests(level, regular || SkyCouncil.sitting(server));
 	}
 
 	/** What comes of day {@code today} of the meeting by itself. */
@@ -191,32 +196,40 @@ final class Council {
 
 	// ---- the floor -----------------------------------------------------------------------------------------------------
 
-	/** A visiting ruler (or a priest of the cathedral) spoken to: one who wears a crown may have the floor. */
+	/** A visiting ruler (or a priest of the cathedral) spoken to: one who wears a crown may have the floor; in an emergency sitting anyone may speak on the sky. */
 	static void talk(ServerLevel level, ServerPlayer p, Villager who, String role) {
 		MinecraftServer server = level.getServer();
-		Faction mine = Crowns.crownOf(server, p.getUUID());
-		if (!sitting(server)) {
+		boolean regular = regularSitting(server), emergency = SkyCouncil.sitting(server);
+		if (!regular && !emergency) {
 			Speech.sayTo(level, who, p, Component.translatable("talk.jaymoskingdoms.council.later", (int)(EVERY - Production.day(server) % EVERY)), Speech.WHITE);
 			return;
 		}
-		if (mine == null) {
-			Speech.sayTo(level, who, p, Component.translatable("talk.jaymoskingdoms.council.crownless." + level.getRandom().nextInt(LINES)), Speech.WHITE);
-			return;
-		}
-		State s = state(server);
-		String id = p.getStringUUID();
+		Faction mine = Crowns.crownOf(server, p.getUUID());
 		List<Menus.Choice> choices = new ArrayList<>();
-		if (!s.spoken().contains("peace:" + id)) {
-			for (War war : WarData.book(server).wars().stream().limit(4).toList()) {
-				choices.add(Menus.Choice.of(Component.translatable("menu.jaymoskingdoms.council.peace", Wars.name(server, war.attacker().principal()),
-					Wars.name(server, war.defender().principal())), q -> speakPeace(level, q, who, war)));
-			}
+		if (emergency) {
+			SkyCouncil.offer(level, p, who, choices);
 		}
-		if (!s.spoken().contains("pact:" + id)) {
-			Faction hall = Factions.at(server, level, who.blockPosition());
-			for (Faction f : hall == null ? List.<Faction>of() : attending(server, hall)) {
-				if (f.id() != mine.id() && mine.relation(f.id()) != Relation.ALLIED && Wars.between(server, mine.id(), f.id()) == null && choices.size() < 8) {
-					choices.add(Menus.Choice.of(Component.translatable("menu.jaymoskingdoms.council.pact", f.name()), q -> speakPact(level, q, who, f.id())));
+		if (regular) {
+			if (mine == null && choices.isEmpty()) {
+				Speech.sayTo(level, who, p, Component.translatable("talk.jaymoskingdoms.council.crownless." + level.getRandom().nextInt(LINES)), Speech.WHITE);
+				return;
+			}
+			if (mine != null) {
+				State s = state(server);
+				String id = p.getStringUUID();
+				if (!s.spoken().contains("peace:" + id)) {
+					for (War war : WarData.book(server).wars().stream().limit(4).toList()) {
+						choices.add(Menus.Choice.of(Component.translatable("menu.jaymoskingdoms.council.peace", Wars.name(server, war.attacker().principal()),
+							Wars.name(server, war.defender().principal())), q -> speakPeace(level, q, who, war)));
+					}
+				}
+				if (!s.spoken().contains("pact:" + id)) {
+					Faction hall = Factions.at(server, level, who.blockPosition());
+					for (Faction f : hall == null ? List.<Faction>of() : attending(server, hall)) {
+						if (f.id() != mine.id() && mine.relation(f.id()) != Relation.ALLIED && Wars.between(server, mine.id(), f.id()) == null && choices.size() < 8) {
+							choices.add(Menus.Choice.of(Component.translatable("menu.jaymoskingdoms.council.pact", f.name()), q -> speakPact(level, q, who, f.id())));
+						}
+					}
 				}
 			}
 		}
@@ -246,7 +259,7 @@ final class Council {
 	}
 
 	private static boolean may(MinecraftServer server, ServerPlayer p, String word) {
-		return sitting(server) && Crowns.crownOf(server, p.getUUID()) != null && !state(server).spoken().contains(word + p.getStringUUID());
+		return regularSitting(server) && Crowns.crownOf(server, p.getUUID()) != null && !state(server).spoken().contains(word + p.getStringUUID());
 	}
 
 	static void speakPeace(ServerLevel level, ServerPlayer p, LivingEntity who, War asked) {

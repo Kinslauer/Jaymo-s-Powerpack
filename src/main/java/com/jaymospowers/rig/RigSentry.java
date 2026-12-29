@@ -113,7 +113,7 @@ public final class RigSentry {
 		stand.setAttached(OWNER, player.getUUID());
 		level.addFreshEntity(stand);
 		player.setAttached(POST, stand.getUUID());
-		MagicFx.ring(level, stand.position().add(0.0, 0.1, 0.0), 1.4F, SHOT_COLOR);
+		MagicFx.ring(level, stand.position().add(0.0, 0.1, 0.0), 1.4F, RigFinish.fx(stand, SHOT_COLOR));
 		level.playSound(null, stand.getX(), stand.getY(), stand.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.3F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.sentry_set"));
 	}
@@ -173,8 +173,8 @@ public final class RigSentry {
 			return;
 		}
 		stand.setAttached(LAST_SHOT, now);
-		MagicFx.beam(level, from, to, SHOT_RADIUS, SHOT_COLOR, SHOT_TICKS);
-		MagicFx.blast(level, to, 0.5F, SHOT_COLOR);
+		MagicFx.beam(level, from, to, SHOT_RADIUS, RigFinish.fx(stand, SHOT_COLOR), SHOT_TICKS);
+		MagicFx.blast(level, to, 0.5F, RigFinish.fx(stand, SHOT_COLOR));
 		target.hurtServer(level, level.damageSources().playerAttack(owner), SHOT_DAMAGE);
 		level.playSound(null, stand.getX(), stand.getY(), stand.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.9F);
 	}

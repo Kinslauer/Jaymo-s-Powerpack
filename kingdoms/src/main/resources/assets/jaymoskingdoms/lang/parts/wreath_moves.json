@@ -9,6 +9,8 @@
   "spell.jaymoskingdoms.move_wreath_hope_cleanse.description": "Azure Hope. Puts out you and your side within 10 blocks, and washes off poison, wither, weakness, slowness and blindness.",
   "spell.jaymoskingdoms.move_wreath_suit.name": "Wreath Suit",
   "spell.jaymoskingdoms.move_wreath_suit.description": "Calls the suit out of the wreath you wear, or sends it back. It protects you while it's up, and slowly drains the wreath.",
+  "spell.jaymoskingdoms.move_wreath_beam.name": "Shoulder Beam",
+  "spell.jaymoskingdoms.move_wreath_beam.description": "A 48-block beam of the wreath's light from your shoulder, draining charge while it runs. Sneak with your suit up, or fire beside an allied bearer, for a stronger merged beam.",
   "spell.jaymoskingdoms.move_wreath_resolve_steadfast.name": "Steadfast",
   "spell.jaymoskingdoms.move_wreath_resolve_steadfast.description": "Verdant Resolve. Shakes off everything bad laid on you, and for 8 seconds you're much harder to hurt.",
   "spell.jaymoskingdoms.move_wreath_resolve_blast.name": "Force Blast",

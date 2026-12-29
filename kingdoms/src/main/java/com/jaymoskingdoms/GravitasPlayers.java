@@ -566,6 +566,11 @@ public final class GravitasPlayers {
 		return true;
 	}
 
+	/** Whether {@code player} is in a talk or a scene: a short flight doesn't run out in the middle of one. */
+	private static boolean talking(ServerPlayer player) {
+		return Conversations.busy(player) || StoryScenes.playing(player) || Menus.asking(player);
+	}
+
 	private static void fly(ServerPlayer player, Live live) {
 		player.resetFallDistance();
 		int step = Gravitas.steady(player);
@@ -575,7 +580,7 @@ public final class GravitasPlayers {
 		}
 		if (!player.isAlive() || Downed.isDowned(player) || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
 			land(player, live, false);
-		} else if (limit > 0.0F && ++live.flown >= limit) {
+		} else if (limit > 0.0F && !talking(player) && ++live.flown >= limit) {
 			land(player, live, true);
 		} else if (!player.onGround() || player.level().getGameTime() < live.lift) {
 			live.grounded = 0;

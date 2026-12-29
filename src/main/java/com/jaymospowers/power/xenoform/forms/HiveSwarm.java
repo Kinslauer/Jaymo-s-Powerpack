@@ -73,7 +73,12 @@ public final class HiveSwarm {
 		@Nullable Vec3 idle(ServerPlayer player, int i, Vec3 pos, long t);
 
 		/** Draws flyer {@code i} at {@code at} (the hook's own look). */
-		void draw(ServerLevel level, Vec3 at, long t, int i);
+		void draw(ServerPlayer player, ServerLevel level, Vec3 at, long t, int i);
+
+		/** The colour of this player's swarm and its shots, of the kit's own {@code color}. */
+		default int color(ServerPlayer player, int color) {
+			return color;
+		}
 	}
 
 	/** One power's swarm: its own flyers per player, colours, sounds, damage, share of blows and the words it says. */
@@ -85,6 +90,10 @@ public final class HiveSwarm {
 		final float damage, share, shellShare;
 		final String messages;
 		@Nullable Hook hook;
+
+		int color(ServerPlayer player) {
+			return this.hook == null ? this.color : this.hook.color(player, this.color);
+		}
 
 		/** {@code messages}: the lang prefix, with {@code form.0..3}, {@code shell_on} and {@code shell_off} under it. */
 		public Kit(int color, int dark, boolean venom, SoundEvent hum, SoundEvent sting, float damage, float share, float shellShare, String messages,
@@ -269,7 +278,7 @@ public final class HiveSwarm {
 		for (int i = 0; i < kit.count(player); i++) {
 			if (swarm.backAt[i] <= now && swarm.flight[i] == 0) {
 				swarm.backAt[i] = now + SHELL_DOWN;
-				puff(kit, player.level(), swarm.pos[i]);
+				puff(kit, player, player.level(), swarm.pos[i]);
 				pass(player, source, amount * kit.shellShare);
 				return false;
 			}
@@ -287,8 +296,8 @@ public final class HiveSwarm {
 		}
 	}
 
-	private static void puff(Kit kit, ServerLevel level, Vec3 at) {
-		MagicFx.burst(level, at.x, at.y, at.z, kit.color, 0.6F, 6, 0.2, 0.2, 0.2);
+	private static void puff(Kit kit, ServerPlayer player, ServerLevel level, Vec3 at) {
+		MagicFx.burst(level, at.x, at.y, at.z, kit.color(player), 0.6F, 6, 0.2, 0.2, 0.2);
 	}
 
 	private static boolean foe(ServerPlayer player, Entity e) {
@@ -361,7 +370,7 @@ public final class HiveSwarm {
 				shot(kit, player, level, swarm, i, now);
 			}
 			if (kit.hook != null) {
-				kit.hook.draw(level, pos, t, i);
+				kit.hook.draw(player, level, pos, t, i);
 			} else {
 				draw(kit, level, pos, t, i);
 			}
@@ -456,7 +465,7 @@ public final class HiveSwarm {
 
 	private static void down(Kit kit, ServerPlayer player, ServerLevel level, Swarm swarm, int i, long now, DamageSource source, float amount) {
 		swarm.backAt[i] = now + DOWN_TICKS;
-		puff(kit, level, swarm.pos[i]);
+		puff(kit, player, level, swarm.pos[i]);
 		pass(player, source, amount * kit.share);
 	}
 
@@ -473,7 +482,7 @@ public final class HiveSwarm {
 		swarm.pos[i] = next;
 		swarm.flight[i]--;
 		if (swarm.flight[i] % 2 == 0) {
-			MagicFx.beam(level, from, next, 0.06F, kit.color, 4);
+			MagicFx.beam(level, from, next, 0.06F, kit.color(player), 4);
 		}
 		boolean spent = swarm.flight[i] <= 0 || !level.getBlockState(BlockPos.containing(next)).getCollisionShape(level, BlockPos.containing(next)).isEmpty();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(next, next).inflate(1.0), e -> foe(player, e))) {
@@ -487,7 +496,7 @@ public final class HiveSwarm {
 		if (spent) {
 			swarm.flight[i] = 0;
 			swarm.backAt[i] = now + MISSILE_RETURN;
-			MagicFx.blast(level, next, 1.2F, kit.color);
+			MagicFx.blast(level, next, 1.2F, kit.color(player));
 			level.playSound(null, next.x, next.y, next.z, kit.sting, SoundSource.PLAYERS, 1.0F, 0.8F);
 		}
 	}

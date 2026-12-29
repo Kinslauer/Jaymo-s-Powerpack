@@ -1,0 +1,6 @@
+{
+  "parent": "jaymospowers:block/wreath_beacon_base",
+  "textures": {
+    "core": "jaymospowers:block/wreath_beacon_core_starlight_dawn"
+  }
+}

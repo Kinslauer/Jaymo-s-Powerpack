@@ -32160,3 +32160,50 @@ Built; not played.
 
 - **Who has them** (Jaymo's Powers' rings of power): a patron's champion may leave that patron's ring (1 in 3), a cryptbound revenant one of the nine dead kings' (1 in 4, always cursed), and Halvard the Hollow the Unseen Band when he falls for good. The first two only for a player's kill, and all only while that ring isn't out in the world.
 - `PowersCompat.ringFalls`, called from `PatronChampions`, `barrow/Revenant` and `GreatNecromancer`; a loading hint. Game test `PowerRingTests` (the call, the shares and the curses). Not played.
+
+## 0.27.19 (2026-12-29): the Gatekeeper's last seven spells (#4390)
+
+- **From the black wreath's suit on** (Andy's picks) he has the Disintegration Ray, Unmake, and **one of three that stop you**: Temporal Stasis, Edict or Petrify. **The Kingslayer** has Godsun and Ascension too. You read each one's name, and never two within seven seconds.
+  - **Disintegration Ray:** a red line follows you, then stops. Step out of it, or put a wall between you: it takes a third of your whole life whatever you wear (a fifth in Hearth).
+  - **Temporal Stasis:** a wide mark where you stand. Off it in 1.2 seconds, or you and every arrow there stop.
+  - **Edict:** three bells. Be still at the third, and it isn't meant for you.
+  - **Petrify:** it's drawn on the ground before him. Out of it, behind him, or behind something.
+  - **Unmake:** he erases a monster near you, or a false self of his. It mends him and hurts whoever's within four blocks, so kill it first or get away from it. Never a pet, a villager, a horse, a golem, or anything named.
+  - **Godsun:** a small sun over him burns whoever it can see for eight seconds. Find shade, or fire resistance. It lights no blocks.
+  - **Ascension:** he grows, and hits a third harder for 15 seconds, but he can't parry while he's that big.
+- What holds you still holds you for no more than a second and a half, and you can still strike, guard and eat.
+- `GatekeeperLastSpells`, poses in `TheGatekeeperModel`, `GatekeeperLastSpellTests`. Not played.
+
+## 0.27.20 (2026-12-29): Beating the Gatekeeper in earnest gives his Rig finish (#4385)
+
+- **Beat him when he fights in earnest** and his finish is yours at Powers' Rig Forge, before you say whether he lives (`TheGatekeeper.die`, `PowersCompat.gatekeeperBeaten`). His usual trial doesn't give it. Without Powers nothing changes.
+- Checked in `GatekeeperTests`, at the end of his real fight.
+
+## 0.27.21 (2026-12-29): the Gatekeeper's combinations (#4394)
+
+- **From the black wreath's suit on, two or three of his moves run straight into one another** (Andy's picks): Storm Lance is Blast into Eldritch Storm, Blink Strike is Passage into Earthbreaker. 27 are in, and he has four of them in any one fight.
+  - As one begins you read its name and what's in it, in order ("Conquest: Passage, Kneel, Eldritch Storm"), and two circles light at his feet. Each part still shows where it'll land.
+  - **It's your opening:** he can't parry from the first part to the last. Get out of reach or out of sight, step clear of his tendrils, or bring him to a knee, and it breaks off.
+  - No part holds you while another does, and what comes after a hold lands once you're free.
+- The real one uses the machines' wave, cry and missiles here, and only here. In Legion Volley the machines he calls fire along with him.
+- `GatekeeperCombinations`, `GatekeeperCombinationTests`. Not played.
+
+## 0.27.22 (2026-12-29): people who come to talk stop, and golden arms hover (#4397)
+
+- **Someone who comes up to you on the road** (the gravedigger and the other five, and their return visits) stops in front of you and stays there facing you till the scene is over. They used to walk on past while you talked to nobody.
+- **A Solmeri who came to see you opens with why.** So does any Solmeri you meet away from Solmere, whom you can ask what they are doing here. One you may court keeps the usual menu, unless they came to see you.
+- **Flying with golden arms, you hover** with no key held: you used to sink about 3.5 blocks a second. A talk or scene stops a cruise in a hover, and a short flight's time doesn't run out during one.
+- `Crossroads`, `Conversations.still` and `hold` (each tick only for someone in a road scene), `McaBridge.visitOpening`, `ZFighterFolk.opensTalk`, `GravitasClient`, `GravitasPlayers`, `SolmeriFlight.unweighed`. Game tests in `SolmeriTests`. Not played.
+
+## 0.27.23 (2026-12-29): the Hush's animals (#4393)
+
+- In the Hush (Powers' other Overworld where people never came) nothing undead and nobody who lives as people do spawns by
+  itself, and its deer don't run from you until a player hurts one (`wild/Hush`, `ShyDeer.trusts`). Whatever you bring through a
+  door is let be. Built; not played.
+
+## 0.27.24 (2026-12-29): The rulers' vote, somebody else pushing the button, and the adviser made to forget (#4382)
+
+- **Emergency sitting (`SkyCouncil`):** When a world falls on the Overworld, the rulers sit out of turn at the island cathedral without touching the usual 30-day `Council` cycle. Anyone can speak for pushing it away or breaking it, and you can lose the vote. If nobody speaks before it closes in, the hall counts its own votes. The vote decides what their people help with, never what players may do.
+- **Somebody else pushes the button (`SkyCouncil`):** If a living world reaches the last ten minutes over the Overworld and no player has acted, a hard NPC ruler (Tyrant, Paranoid, Warlord, or Purist) warns everyone (three-minute countdown) before shattering it. Stop them by acting on the world yourself, confronting them at court, or downing/killing them. If they go through with it, the Overworld is saved, no player pays karma, and other free realms tear up treaties, turn rival, and grow tense toward the culprit.
+- **The one who said no is made to forget (`ForgottenAdviser`):** After a vote on a living world, an adviser in one of the attending NPC courts who argued against the room forgets the sitting. Talk to townsfolk and the adviser, confront the court caster or ruler to learn who did it, and give the memory back (with the caster's counter-word or a Soul Lantern) or leave it buried. Townsfolk only; never touches a player's memory.
+- Built; not played.

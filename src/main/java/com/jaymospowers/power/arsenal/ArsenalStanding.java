@@ -289,7 +289,7 @@ public final class ArsenalStanding {
 	 * Your end: {@link #NEAR_DISTANCE} in front of you at your feet, facing you. Null when that spot is in a wall or what
 	 * comes out of it would be.
 	 */
-	private static @Nullable End near(ServerPlayer player) {
+	public static @Nullable End near(ServerPlayer player) {
 		double rad = Math.toRadians(player.getYRot());
 		Vec3 ahead = new Vec3(-Math.sin(rad), 0.0, Math.cos(rad));
 		Vec3 at = player.position().add(ahead.scale(NEAR_DISTANCE));
@@ -317,17 +317,25 @@ public final class ArsenalStanding {
 						if (!safe(level, feet)) {
 							continue;
 						}
-						Vec3 base = Vec3.atBottomCenterOf(feet);
-						// the way it was facing first, then the other three
-						for (int turn = 0; turn < 4; turn++) {
-							End end = new End(level.dimension(), base, yaw + turn * 90.0F);
-							if (roomAhead(level, end)) {
-								return end;
-							}
+						End end = facing(level, feet, yaw);
+						if (end != null) {
+							return end;
 						}
 						// no facing has room: keep looking elsewhere
 					}
 				}
+			}
+		}
+		return null;
+	}
+
+	/** A portal stood at {@code feet}, facing {@code yaw} or, with no room in front of it that way, one of the other three; null when none has. */
+	public static @Nullable End facing(ServerLevel level, BlockPos feet, float yaw) {
+		Vec3 base = Vec3.atBottomCenterOf(feet);
+		for (int turn = 0; turn < 4; turn++) {
+			End end = new End(level.dimension(), base, yaw + turn * 90.0F);
+			if (roomAhead(level, end)) {
+				return end;
 			}
 		}
 		return null;
@@ -388,6 +396,11 @@ public final class ArsenalStanding {
 	private static void serverTick(MinecraftServer server) {
 		List<Pair> pairs = pairs(server);
 		if (pairs.isEmpty()) {
+			if (!LAST_PASS.isEmpty() && server.getTickCount() % 200 == 0) {
+				// (a world's door, power.zfighter.others.WorldDoors, passes things too)
+				long since = server.getTickCount();
+				LAST_PASS.values().removeIf(at -> since - at > 200);
+			}
 			return;
 		}
 		long now = server.overworld().getGameTime();
@@ -434,7 +447,16 @@ public final class ArsenalStanding {
 		if (tick % HUM_EVERY == 0) {
 			level.playSound(null, p.x, p.y + 1.1, p.z, SoundEvents.PORTAL_AMBIENT, SoundSource.BLOCKS, 0.3F, 1.5F);
 		}
-		// the far side may have changed since the pair opened: nothing goes through into a wall, a drop or lava
+		through(level, end, to, other, tick);
+	}
+
+	/**
+	 * Whatever stands in {@code end} goes out of {@code other}, in {@code to}: who went (as they were on this side). Nothing goes
+	 * into a wall, a drop or lava, or land that isn't there yet: the far side may have changed since the pair opened.
+	 */
+	public static List<Entity> through(ServerLevel level, End end, ServerLevel to, End other, long tick) {
+		Vec3 p = end.pos();
+		List<Entity> went = new ArrayList<>();
 		Boolean exitOk = null;
 		AABB box = new AABB(p.x - CATCH_RADIUS, p.y - CATCH_BOTTOM, p.z - CATCH_RADIUS, p.x + CATCH_RADIUS, p.y + CATCH_HEIGHT, p.z + CATCH_RADIUS);
 		for (Entity entity : level.getEntitiesOfClass(Entity.class, box)) {
@@ -448,12 +470,14 @@ public final class ArsenalStanding {
 						&& roomAhead(to, other);
 				}
 				if (!exitOk) {
-					return;
+					return went;
 				}
 				LAST_PASS.put(entity.getUUID(), tick);
 				pass(entity, end, other, to);
+				went.add(entity);
 			}
 		}
+		return went;
 	}
 
 	/** Players, mobs (not bosses), items and thrown things; nothing riding or ridden, nothing in spectator. */

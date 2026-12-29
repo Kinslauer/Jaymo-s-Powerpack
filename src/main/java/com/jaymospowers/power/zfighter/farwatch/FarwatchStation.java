@@ -240,7 +240,8 @@ public final class FarwatchStation {
 		for (int x = -3; x <= 3; x++) {
 			for (int z = -3; z <= 3; z++) {
 				if (x * x + z * z <= 10) {
-					set(level, c.offset(x, FLOOR + 1, z), (x == 0 && z == 0 ? Blocks.SEA_LANTERN : (x == 0 || z == 0) && Math.abs(x + z) < 3 ? Blocks.AMETHYST_BLOCK : Blocks.POLISHED_BLACKSTONE).defaultBlockState());
+					Block centerBlock = com.jaymospowers.wreaths.WreathBlocks.CITADEL_CORE != null ? com.jaymospowers.wreaths.WreathBlocks.CITADEL_CORE : Blocks.SEA_LANTERN;
+					set(level, c.offset(x, FLOOR + 1, z), (x == 0 && z == 0 ? centerBlock : (x == 0 || z == 0) && Math.abs(x + z) < 3 ? Blocks.AMETHYST_BLOCK : Blocks.POLISHED_BLACKSTONE).defaultBlockState());
 				}
 			}
 		}

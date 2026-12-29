@@ -9,6 +9,7 @@ import com.jaymospowers.power.web.WebTendrilCombos;
 import com.jaymospowers.power.web.WebTendrils;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.rig.Rig;
+import com.jaymospowers.rig.RigFinish;
 import com.jaymospowers.rig.RigMoves;
 import com.jaymospowers.rig.RigImplant;
 import com.jaymospowers.rig.RigOcto;
@@ -1677,6 +1678,9 @@ public final class RigOctoClient {
 			if (lit != null && (lights < 0 || piece == Rig.Piece.CORE)) {
 				lights = lit & 0xFFFFFF;
 			}
+		}
+		if (lights < 0) {
+			lights = RigFinish.lights(player);
 		}
 		if (paint < 0) {
 			DyedItemColor dye = player.getItemBySlot(Rig.Piece.CORE.slot).get(DataComponents.DYED_COLOR);
