@@ -32329,3 +32329,7 @@ Townsfolk on the Overworld now recognize when four worlds have been lost and the
 - **How:** `films/LongDefenceGround` (the film's ground, moved out of the client's `LongDefenceSet`, which plays on it still), `longdefence/LongDefenceLand` (the generator),
   `LongDefence` (the night) and `LongDefenceFighter`, in the film's skins.
 - Built and game-tested; not played.
+
+## 0.27.44 (2026-12-29): past days - the Tinkerer's long years (#4416)
+
+- What the people of the Tinkerer's city wear (six outfits, `tools/gen_years_clothes.py`), and how he looks in his long years (`farwatch_looks.json`, `FarwatchFolk.dressed`).
