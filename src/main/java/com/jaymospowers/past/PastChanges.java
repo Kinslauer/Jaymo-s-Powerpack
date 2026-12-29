@@ -148,6 +148,37 @@ public final class PastChanges {
 		}
 	}
 
+	/** What had been done in a day by some moment: each block that had been changed, as it was then. */
+	record Mark(Map<BlockPos, BlockState> then) {
+	}
+
+	static Mark mark(int slot) {
+		Map<BlockPos, BlockState> then = new HashMap<>();
+		OPEN.get(slot).values().forEach(here -> here.forEach((pos, change) -> then.put(pos, change.now)));
+		return new Mark(then);
+	}
+
+	/** Whatever has been done since {@code before} within {@code wide} of {@code round} is undone. */
+	static void undo(ServerLevel level, int slot, Mark before, BlockPos round, int wide) {
+		Map<BlockPos, BlockState> back = new HashMap<>();
+		OPEN.get(slot).values().forEach(here -> here.forEach((pos, change) -> {
+			BlockState then = before.then.getOrDefault(pos, change.was);
+			if (change.now != then && pos.distManhattan(round) <= wide * 2) {
+				back.put(pos, then);
+			}
+		}));
+		back.forEach((pos, then) -> level.setBlock(pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+	}
+
+	/** The block at {@code pos} was only put there for a while: it stays in its day. */
+	static void unnote(ServerLevel level, BlockPos pos) {
+		int slot = PastVisits.LEVELS.indexOf(level.dimension());
+		Map<BlockPos, Change> here = slot < 0 ? null : OPEN.get(slot).get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
+		if (here != null && here.remove(pos) != null) {
+			MANY[slot]--;
+		}
+	}
+
 	/** As if nothing had been done there: the day in world {@code slot} goes back to how it was. */
 	static void forget(int slot) {
 		OPEN.get(slot).clear();

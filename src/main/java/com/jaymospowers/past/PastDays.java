@@ -121,7 +121,7 @@ public final class PastDays {
 					PastVisits.back(player, false);
 				}
 				return 1;
-			}))));
+			})).then(Cases.command())));
 	}
 
 	// ---------------------------------------------------------------- opening and shutting

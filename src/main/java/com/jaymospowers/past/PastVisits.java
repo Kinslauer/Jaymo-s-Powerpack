@@ -138,6 +138,8 @@ public final class PastVisits {
 
 	static void init() {
 		PastLuggage.init();
+		Cases.init();
+		CaseRoom.init();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, JaymosPowers.id("past"), PastLand.CODEC);
 		ServerLifecycleEvents.SERVER_STARTING.register(PastVisits::clear);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> home = server.overworld());
@@ -399,6 +401,7 @@ public final class PastVisits {
 		}
 		player.removeAttached(LEFT);
 		CAME.put(player.getUUID(), server.getTickCount());
+		Cases.leaves(player, !asleep);
 		PastLuggage.home(player, day(player), !asleep);
 		player.stopRiding();
 		player.setDeltaMovement(Vec3.ZERO);
@@ -416,6 +419,7 @@ public final class PastVisits {
 
 	private static void tick(MinecraftServer server) {
 		int now = server.getTickCount();
+		Cases.tick(server);
 		GATES.removeIf(gate -> !stands(server, gate, now));
 		for (UUID id : List.copyOf(GOING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);

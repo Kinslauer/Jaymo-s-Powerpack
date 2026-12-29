@@ -212,4 +212,23 @@ public final class PastDaysTests {
 	private static CompletableFuture<PastSection> stood(BlockPos pos, int day) {
 		return PastDays.stood(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), SectionPos.blockToSectionCoord(pos.getY()), day);
 	}
+
+	/** The Farwatch's case room has a way in, its board, and a desk with your name; and the ring turns further as they promote you. */
+	@GameTest
+	public void theCaseRoomHasABoardAndADesk(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos floor = helper.absolutePos(BlockPos.ZERO).above(100);
+		CaseRoom.raise(level, floor);
+		ServerPlayer player = FakePlayer.get(level, new GameProfile(UUID.randomUUID(), "Runner"));
+		CaseRoom.desk(level, floor, 1, player);
+		helper.assertTrue(level.getBlockState(floor.offset(14, 1, 0)).isAir() && level.getBlockState(floor.offset(14, 3, 1)).isAir() && !level.getBlockState(floor.offset(14, 1, 3)).isAir(), "no door to the room");
+		helper.assertTrue(level.getBlockState(floor.offset(19, 2, 0)).is(CaseRoom.BOARD) && !level.getBlockState(floor.offset(20, 2, 0)).isAir(), "no board on the wall");
+		helper.assertTrue(level.getBlockState(floor.offset(15, 1, -3)).is(Blocks.BARREL) && level.getBlockState(floor.offset(15, 1, -2)).is(Blocks.DARK_OAK_STAIRS), "no desk by the wall");
+		helper.assertTrue(level.getBlockEntity(floor.offset(15, 2, -3)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity, "no name over the desk");
+		helper.assertTrue(Cases.rank(0) == 0 && Cases.rank(1) == 0 && Cases.rank(2) == 1 && Cases.rank(5) == 2 && Cases.rank(40) == 3, "promotions come at the wrong count");
+		for (BlockPos pos : BlockPos.betweenClosed(floor.offset(13, 0, -4), floor.offset(20, 5, 4))) {
+			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+		}
+		helper.succeed();
+	}
 }
