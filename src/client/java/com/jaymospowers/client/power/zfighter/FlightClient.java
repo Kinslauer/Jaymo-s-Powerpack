@@ -676,11 +676,11 @@ public final class FlightClient {
 		if (there == null) {
 			return;
 		}
-		// (bound for something by the other sun: it's the tear that's ahead)
+		// (bound for something in another galaxy: it's the tear or the Hollow that's ahead)
 		Vec3 centre = FarShore.toward(view.eye, there);
 		double size = centre == there ? SpacePlaces.size(s.to()) : 0.0;
 		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
-		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", centre == there ? place(s.to()) : place(SpacePlaces.COURSE + (FarShore.over(view.eye) ? SpacePlaces.SHORE_TEAR : SpacePlaces.TEAR)), far);
+		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", centre == there ? place(s.to()) : place(SpacePlaces.COURSE + SpacePlaces.gate(centre)), far);
 		float[] p = view.project(centre);
 		if (p != null && p[0] >= 0 && p[0] <= view.w && p[1] >= 0 && p[1] <= view.h) {
 			float r = (float) Mth.clamp(size * p[2] + 3.0, 7.0, view.h / 3.0);

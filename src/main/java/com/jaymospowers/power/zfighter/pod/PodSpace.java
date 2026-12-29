@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterPatrol;
 import com.jaymospowers.power.zfighter.ZFighterRaiders;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -148,6 +149,10 @@ public final class PodSpace {
 	static final int SKIM_MIN = 12, THROW_TICKS = 140;
 	public static final int SLING_SAVES = 1;
 	static final double THROW_SPEED = 4.4;
+	// ---- tuning: the Hollow ----
+	/** Thrown back out of it: how fast (blocks a tick), and for how long that holds (ticks). */
+	static final double HOLLOW_THROWS = 3.0;
+	static final int HOLLOW_THROWN = 60;
 	// ---- tuning: posts ----
 	/** How near (blocks, from its edge) and how slowly a pod docks at a Patrol post, and how big a post is. */
 	static final double DOCK_RANGE = 45.0, DOCK_SPEED = 1.2, POST_R = 16.0;
@@ -344,7 +349,7 @@ public final class PodSpace {
 
 	/** The middle of the course. */
 	Vec3 ahead() {
-		// (bound for something by the other sun, the way is by the tear)
+		// (bound for something in another galaxy, the way is by the tear or the Hollow)
 		return FarShore.toward(shipPos(), whole());
 	}
 
@@ -354,7 +359,7 @@ public final class PodSpace {
 		return centre == null ? SpaceFlight.homeCentre() : centre;
 	}
 
-	/** Whether the course is by the other sun, so what's ahead is the tear. */
+	/** Whether the course is in another galaxy, so what's ahead is the tear or the Hollow. */
 	private boolean byTear() {
 		return !FarShore.together(shipPos(), whole());
 	}
@@ -443,7 +448,7 @@ public final class PodSpace {
 
 	/** How many raiders wait on this way and haven't come yet (0: none). */
 	int snareBand() {
-		return this.raidSpawned ? 0 : this.band;
+		return this.raidSpawned || Hollow.over(shipPos()) ? 0 : this.band;
 	}
 
 	void burn(double much) {
@@ -805,6 +810,7 @@ public final class PodSpace {
 		if (maw != Result.FLYING) {
 			return maw;
 		}
+		hollowPull();
 		double vx = this.ship.vx + this.pullX, vy = this.ship.vy + this.pullY, vz = this.ship.vz + this.pullZ;
 		this.px += vx;
 		this.py += vy;
@@ -812,6 +818,7 @@ public final class PodSpace {
 		this.flown += Math.sqrt(vx * vx + vy * vy + vz * vz);
 		ServerLevel level = pod.level();
 		tear(player, level, guest);
+		hollow(player, level, guest);
 		if (touch(player, level)) {
 			return Result.ARRIVED;
 		}
@@ -1140,7 +1147,8 @@ public final class PodSpace {
 				case PodFlight.ROCK -> b.r + 16.0;
 				case PodFlight.WRECK -> b.r + 20.0;
 				case PodFlight.HAULER -> b.r + 20.0;
-				case PodFlight.PLACE -> b.r > 0.0 && this.to != SpacePlaces.COURSE + b.ore ? b.r + 30.0 : 0.0;
+				case PodFlight.PLACE -> SpacePlaces.ALL.get(b.ore).kind() == SpacePlaces.Kind.HOLLOW ? ahead().distanceTo(b.pos()) < 1.0 ? 0.0 : Hollow.PULL
+					: b.r > 0.0 && this.to != SpacePlaces.COURSE + b.ore ? b.r + 30.0 : 0.0;
 				case PodFlight.MAW -> b.r * MAW_SKIM * 1.2;
 				case PodFlight.PLANET -> b.r + WORLD_ROOM;
 				default -> 0.0;
@@ -1387,6 +1395,55 @@ public final class PodSpace {
 		} else {
 			course(this.to);
 		}
+	}
+
+	/** Through the Hollow, if it has flown into it: out of its other end, still going. It throws back a pilot the Reef doesn't know. */
+	private void hollow(ServerPlayer player, ServerLevel level, List<ServerPlayer> guests) {
+		Vec3 ship = shipPos();
+		Hollow.ready(level, ship, this.tick);
+		Vec3 out = Hollow.through(ship, velocity());
+		if (out == null) {
+			return;
+		}
+		if (!Hollow.lets(player, ship)) {
+			Vec3 away = ship.subtract(Hollow.end(ship)), off = away.lengthSqr() < 1.0E-3 ? new Vec3(0.0, 1.0, 0.0) : away.normalize();
+			Vec3 at = Hollow.end(ship).add(off.scale(Hollow.MOUTH + 6.0));
+			// (hard enough to be clear of its pull)
+			put(at, off.scale(HOLLOW_THROWS));
+			this.throwTicks = Math.max(this.throwTicks, HOLLOW_THROWN);
+			byHand();
+			if (this.tick >= this.nextBounce) {
+				this.nextBounce = this.tick + 60;
+				player.sendOverlayMessage(Hollow.refused().copy().withStyle(ChatFormatting.GRAY));
+				Shakes.send(player, 0.9F, at);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.35F);
+			}
+			return;
+		}
+		boolean there = !byTear();
+		Vec3 on = Hollow.onward(ship, velocity());
+		put(out, on);
+		this.ship.yaw = Math.toDegrees(Math.atan2(on.x, on.z));
+		this.ship.pitch = Math.toDegrees(Math.asin(Mth.clamp(on.y / on.length(), -1.0, 1.0)));
+		worldsMove();
+		for (ServerPlayer each : aboard(player, guests)) {
+			Hollow.came(each, out);
+		}
+		if (there || byTear() && !FarShore.over(whole())) {
+			// (it was the Hollow itself they were bound for, or something they've just left)
+			course(Hollow.over(out) ? ZFighterSpace.REEF : ZFighterSpace.HOME_INDEX);
+			byHand();
+		} else {
+			course(this.to);
+		}
+	}
+
+	/** The Hollow draws at a ship near it. */
+	private void hollowPull() {
+		Vec3 pull = Hollow.pull(shipPos());
+		this.pullX += pull.x;
+		this.pullY += pull.y;
+		this.pullZ += pull.z;
 	}
 
 	boolean wanted() {
@@ -1752,7 +1809,8 @@ public final class PodSpace {
 	/** The band on this way: it comes when it comes, and then it's beaten or it has lost the ship. What they do is {@link SpaceField}'s. */
 	private void raiders(ServerPlayer player) {
 		Vec3 ship = shipPos();
-		if (!this.raidSpawned && this.band > 0 && this.flown >= this.raidAt * Math.max(LONG_WAY * 0.5, this.route)) {
+		// (nobody hunts out in the Reef's dark)
+		if (!this.raidSpawned && !Hollow.over(ship) && this.band > 0 && this.flown >= this.raidAt * Math.max(LONG_WAY * 0.5, this.route)) {
 			band(ship, forward().scale(-RAID_BEHIND), this.band);
 			notice(N_RAIDERS, this.band);
 			SpaceField.FIELD.traffic.raided(this, player);

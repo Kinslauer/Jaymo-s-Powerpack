@@ -6,6 +6,7 @@ import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
+import com.jaymospowers.power.zfighter.hollow.Hollow;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
 import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
@@ -64,6 +65,8 @@ public final class SpaceFlightClient {
 	/** The tear and the post are marked for a flyer this near (blocks), in this colour. */
 	private static final double SHORE_SEEN = 2600.0;
 	private static final int SHORE_RGB = 0xFF8A5A;
+	/** The Hollow's colour, and the Black Reef's. */
+	private static final int HOLLOW_RGB = 0xC8B0FF, REEF_RGB = 0xFF4A3A;
 
 	private SpaceFlightClient() {
 	}
@@ -74,6 +77,7 @@ public final class SpaceFlightClient {
 		FallingWorldClient.init();
 		ParthenonSky.init();
 		FarShoreSky.init();
+		HollowSky.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
@@ -148,6 +152,13 @@ public final class SpaceFlightClient {
 		boolean podded = FlightClient.inSpace();
 		if (!podded) {
 			shore(minecraft, graphics, view);
+		}
+		if (Hollow.over(eye)) {
+			int[] reef = view.place(Hollow.REEF, Hollow.REEF_RADIUS);
+			if (reef != null) {
+				mark(minecraft, graphics, ZFighterSpace.REEF, REEF_RGB, reef);
+			}
+			return;
 		}
 		if (FarShore.over(eye)) {
 			// (none of ours is anywhere near: theirs)
@@ -231,23 +242,25 @@ public final class SpaceFlightClient {
 		}
 	}
 
-	/** The tear, for a flyer near it (a pod has it on its glass), and the Farwatch's post on the other side. */
+	/** The tear and the Hollow, for a flyer near them (a pod has them on its glass), and the Farwatch's post on the other side. */
 	private static void shore(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
 		if (FarShore.seenOpen()) {
-			shore(minecraft, graphics, view, FarShore.over(view.eye()) ? SpacePlaces.SHORE_TEAR : SpacePlaces.TEAR, FarShore.TEAR);
+			shore(minecraft, graphics, view, FarShore.over(view.eye()) ? SpacePlaces.SHORE_TEAR : SpacePlaces.TEAR, FarShore.TEAR, SHORE_RGB);
 		}
 		if (FarShore.over(view.eye())) {
-			shore(minecraft, graphics, view, SpacePlaces.SHORE_WATCH, 14.0);
+			shore(minecraft, graphics, view, SpacePlaces.SHORE_WATCH, 14.0, SHORE_RGB);
+		} else {
+			shore(minecraft, graphics, view, Hollow.over(view.eye()) ? SpacePlaces.HOLLOW_HOME : SpacePlaces.HOLLOW, Hollow.MOUTH, HOLLOW_RGB);
 		}
 	}
 
-	private static void shore(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view, int place, double radius) {
+	private static void shore(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view, int place, double radius, int rgb) {
 		Vec3 at = SpacePlaces.ALL.get(place).centre();
 		int[] spot = view.eye().distanceTo(at) > SHORE_SEEN ? null : view.place(at, radius);
 		if (spot != null) {
-			bracket(graphics, spot[0], spot[1], spot[2], colour(SHORE_RGB, 0.85F));
-			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.place." + SpacePlaces.ALL.get(place).key()), spot[0], spot[1] + spot[2] + 4, colour(SHORE_RGB, 1.0F));
-			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14, colour(SHORE_RGB, 0.85F));
+			bracket(graphics, spot[0], spot[1], spot[2], colour(rgb, 0.85F));
+			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.place." + SpacePlaces.ALL.get(place).key()), spot[0], spot[1] + spot[2] + 4, colour(rgb, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14, colour(rgb, 0.85F));
 		}
 	}
 
