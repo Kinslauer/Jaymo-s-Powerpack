@@ -145,10 +145,14 @@ public final class SwallowedPower {
 		if (down && (!player.isAlive() || player.isSpectator() || Downed.isDowned(player) || Powers.silenced(player))) {
 			return true;
 		}
+		boolean wasHeld = HELD.contains(player.getUUID());
 		if (down) {
 			HELD.add(player.getUUID());
 		} else {
 			HELD.remove(player.getUUID());
+		}
+		if (down || wasHeld) {
+			com.jaymospowers.fight.FightMode.cast(player);
 		}
 		as(player, () -> power.onKey(player, PowerKey.ABILITY_1, down));
 		return true;

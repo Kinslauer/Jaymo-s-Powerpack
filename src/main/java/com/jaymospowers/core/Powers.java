@@ -378,6 +378,9 @@ public final class Powers {
 		if (refusedByLimbs(player, key.ordinal(), need, down)) {
 			return;
 		}
+		if (down || PowerInput.isDown(player, key)) {
+			com.jaymospowers.fight.FightMode.cast(player);
+		}
 		PowerInput.set(player, key, down);
 		if (power != null) {
 			// a power's key pressed or let go is a cast: in a fight no wind comes back for a moment (and none while it's held)
@@ -450,6 +453,9 @@ public final class Powers {
 		Power power = of(player);
 		if (power == null && com.jaymospowers.mortal.gravitas.GravitasKit.has(player)) {
 			// (Andy's picks, 2026-12-24) a lodestone of the Solmeri blood: C is Lodestar's pole, once the gold is over the shoulder
+			if (down) {
+				com.jaymospowers.fight.FightMode.cast(player);
+			}
 			com.jaymospowers.mortal.gravitas.Lodestones.ultimate(player, down);
 			return;
 		}
@@ -480,6 +486,9 @@ public final class Powers {
 			}
 			// (a cast: a moment's wait for the wind in a fight)
 			com.jaymospowers.stamina.Feathers.act(player, 0);
+			if (down) {
+				com.jaymospowers.fight.FightMode.cast(player);
+			}
 			LimbUse.aimed(player, need, () -> power.onUltimate(player, down));
 			if (down) {
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);
