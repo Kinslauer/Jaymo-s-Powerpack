@@ -21115,3 +21115,10 @@ Built, and its test passes; not seen in play. The name may still change (`lang/p
 - An **Arsenal** who has gone through three doors of their own can open one with bare hands, from the Travel wheel (hold Z).
 - Whoever goes to the Wroth by a door isn't thrown out of it.
 - To look (operators): `/otherworld light`, `/otherworld hush`. Built; not played.
+
+## 0.40.20 (2026-12-29): Hooks for the rulers' vote and hard rulers breaking a living world (#4382)
+
+- Added `Blows.rulerHelp` so Kingdoms' realms can lend weight toward pushing a falling world away or weakening it (capped short of silently breaking a living world without warning).
+- Added `Endings.rulerBreaks` so a hard ruler can shatter a living world falling on the Overworld: the Overworld is saved, star metal rains down and its stars go out, while no player pays karma or is blamed in `Aftermath`.
+- Added `Aftermath.acted` so Kingdoms knows whether any player has acted on the Overworld's falling world.
+- Built; not played.

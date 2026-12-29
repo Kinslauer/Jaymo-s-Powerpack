@@ -32200,3 +32200,10 @@ Built; not played.
 - In the Hush (Powers' other Overworld where people never came) nothing undead and nobody who lives as people do spawns by
   itself, and its deer don't run from you until a player hurts one (`wild/Hush`, `ShyDeer.trusts`). Whatever you bring through a
   door is let be. Built; not played.
+
+## 0.27.24 (2026-12-29): The rulers' vote, somebody else pushing the button, and the adviser made to forget (#4382)
+
+- **Emergency sitting (`SkyCouncil`):** When a world falls on the Overworld, the rulers sit out of turn at the island cathedral without touching the usual 30-day `Council` cycle. Anyone can speak for pushing it away or breaking it, and you can lose the vote. If nobody speaks before it closes in, the hall counts its own votes. The vote decides what their people help with, never what players may do.
+- **Somebody else pushes the button (`SkyCouncil`):** If a living world reaches the last ten minutes over the Overworld and no player has acted, a hard NPC ruler (Tyrant, Paranoid, Warlord, or Purist) warns everyone (three-minute countdown) before shattering it. Stop them by acting on the world yourself, confronting them at court, or downing/killing them. If they go through with it, the Overworld is saved, no player pays karma, and other free realms tear up treaties, turn rival, and grow tense toward the culprit.
+- **The one who said no is made to forget (`ForgottenAdviser`):** After a vote on a living world, an adviser in one of the attending NPC courts who argued against the room forgets the sitting. Talk to townsfolk and the adviser, confront the court caster or ruler to learn who did it, and give the memory back (with the caster's counter-word or a Soul Lantern) or leave it buried. Townsfolk only; never touches a player's memory.
+- Built; not played.
