@@ -67,6 +67,7 @@ public final class Spared {
 			SparedFoundry.home();
 			return;
 		}
+		level.players().forEach(SparedBook::came);
 		SparedPlan.keep(level);
 		SparedPlan.Country land = SparedPlan.now();
 		if (land != null) {

@@ -995,6 +995,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Wars.register();
 		// (0.7.519) treaties, envoys, the ruler's desk, elections and regencies
 		Treaties.register();
+		RealmLaws.register();
 		Envoys.register();
 		DiplomacyNet.register();
 		Elections.register();
