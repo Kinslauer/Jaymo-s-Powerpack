@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 
 /** The Overworld's days are kept as they were ({@link PastDays}, {@link PastStore}, {@link PastSection}). */
 public final class PastDaysTests {
@@ -169,8 +170,8 @@ public final class PastDaysTests {
 		helper.onEachTick(() -> {
 			if (!done[0] && level.getGameTime() % 20 == 0) {
 				PastVisits.open(level.getServer(), day);
-				PastVisits.keep(past, step.getCenter());
-				PastVisits.keep(past, nowhere.getCenter());
+				PastVisits.keep(past, Vec3.atCenterOf(step));
+				PastVisits.keep(past, Vec3.atCenterOf(nowhere));
 			}
 		});
 		helper.startSequence().thenWaitUntil(() -> {
@@ -195,7 +196,7 @@ public final class PastDaysTests {
 			helper.assertTrue(level.getBlockEntity(box) instanceof ChestBlockEntity chest && chest.getItem(4).is(Items.DIAMOND), "a full chest was lost to the past");
 			CompletableFuture<PastSection> then = stood(sign, day);
 			helper.assertTrue(then.join() != null && then.join().at(sign.getX(), sign.getY(), sign.getZ()).is(Blocks.OAK_PLANKS), "yesterday has forgotten the change");
-			helper.assertTrue(then.join().at(step.getX(), step.getY(), step.getZ()).is(Blocks.BRICKS), "yesterday has forgotten what didn't reach today");
+			helper.assertTrue(stood(step, day).join().at(step.getX(), step.getY(), step.getZ()).is(Blocks.BRICKS), "yesterday has forgotten what didn't reach today");
 		}).thenSucceed();
 	}
 
