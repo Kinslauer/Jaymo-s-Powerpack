@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-29 17:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #4433 the shut eye - a charm that keeps other minds out of yours (Powers, Kingdoms, 2026-12-29)
+- [ ] #4432 The Parthenon: a star of wrecks that takes hold of a world (Powers, 2026-12-29)
 - [ ] #4421 past days - days before a Pangaea joining (Powers, 2026-12-29)
 - [ ] #4420 The Solmeri, and the rest who fly here, take off from the water (Kingdoms, 2026-12-29)
 - [ ] #4419 Whoever can fly can take off from the water (Powers, 2026-12-29)
@@ -82,9 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #4350 Worlds burst, gravity turns over, and somebody's behind it (Powers, Kingdoms, 2026-12-28)
 - [ ] #4349 Z Fighter: Sword Technique hits, the ki ward is back, and the ape's tail breaks blocks (Powers, 2026-12-28)
 - [ ] #4348 boxing ends in an uppercut, the kick is back on F + right click, and an F + left click tap always counts (Powers, 2026-12-28)
-- [ ] #4346 boxing you can see - slower, heavier punches, a crossed-arm block, and the string screen's preview (Powers, 2026-12-28)
-- [ ] #4345 blade binds, coaching and drill lessons on the new fight (Powers, Kingdoms, 2026-12-28)
-- …and 1632 older ones.
+- …and 1634 older ones.
 
 ## Health
 
