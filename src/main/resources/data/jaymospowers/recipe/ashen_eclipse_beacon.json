@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "F": "minecraft:echo_shard",
+    "I": "jaymospowers:star_metal_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:ashen_eclipse_beacon",
+    "count": 1
+  }
+}

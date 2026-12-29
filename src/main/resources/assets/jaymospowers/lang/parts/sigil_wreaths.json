@@ -46,5 +46,20 @@
   "tooltip.jaymospowers.sigil_wreath.hand_over": "To give it to somebody, sneak and use it on them.",
   "entity.jaymospowers.calling_wreath": "Sigil wreath",
   "gamerule.jaymospowers.wreath_days_away": "Days before a wreath leaves someone away",
-  "gamerule.jaymospowers.wreath_days_away.description": "A sigil wreath goes back to the stars once whoever last carried it has been offline for this many days of the server running. 0: never."
+  "gamerule.jaymospowers.wreath_days_away.description": "A sigil wreath goes back to the stars once whoever last carried it has been offline for this many days of the server running. 0: never.",
+  "block.jaymospowers.verdant_resolve_beacon": "Verdant Resolve Beacon",
+  "block.jaymospowers.azure_hope_beacon": "Azure Hope Beacon",
+  "block.jaymospowers.crimson_wrath_beacon": "Crimson Wrath Beacon",
+  "block.jaymospowers.amber_dread_beacon": "Amber Dread Beacon",
+  "block.jaymospowers.ochre_avarice_beacon": "Ochre Avarice Beacon",
+  "block.jaymospowers.indigo_mercy_beacon": "Indigo Mercy Beacon",
+  "block.jaymospowers.violet_devotion_beacon": "Violet Devotion Beacon",
+  "block.jaymospowers.ashen_eclipse_beacon": "Ashen Eclipse Beacon",
+  "block.jaymospowers.starlight_dawn_beacon": "Starlight Dawn Beacon",
+  "block.jaymospowers.citadel_core": "Star-Iron Citadel Core",
+  "block.jaymospowers.solmeri_gilding": "Solmeri Gilding",
+  "item.jaymospowers.wayfarer_staff": "Wayfarer's Conduit Staff",
+  "tooltip.jaymospowers.wayfarer_staff.use": "Use to Blink, Sneak and use for Solace, or use on somebody to Exchange places.",
+  "tooltip.jaymospowers.wayfarer_staff.refill": "Refills near any lit beacon or Citadel Core. Draws at half cost from Indigo Mercy.",
+  "message.jaymospowers.wayfarer_staff.low": "The Wayfarer's Conduit Staff has too little charge. Stand near a lit beacon."
 }

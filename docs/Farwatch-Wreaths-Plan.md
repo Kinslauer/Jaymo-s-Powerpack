@@ -145,6 +145,11 @@ Each step is a PR of its own. "Check" is what proves it.
    bearers first, and the swap key. **Built in steps 1 to 3 of `docs/Gatekeeper-Plan.md`**, all but the swap key, which comes with his power in its step 9.
    He has Ashen Eclipse till somebody beats him for it, and no star holds it while he lives.
 8. **Beacons, the Citadel Core, the staff and the gilding**, each with a way to get it.
+   **Built** (`WreathBlocks`, `WreathBeaconBlock`, `CitadelCoreBlock`, `WayfarerStaffItem`, `tools/gen_wreath_blocks.py`). As built:
+   - Nine knee-high star-iron brazier beacons crafted from star metal, amethyst and an elemental focus; refill matching wreaths within 8 blocks in ~5 s (Indigo Mercy at any beacon).
+   - Star-Iron Citadel Core crafted from meteoric iron, star metal and a nether star, and placed at the centre of the Farwatch Station's round table; refills every wreath within 16 blocks and empowers nearby beacons.
+   - Wayfarer's Conduit Staff crafted from star metal, meteoric iron, a breeze rod and amethyst; casts Blink, Solace (Sneak + use) and Exchange (use on a creature), refilling at any beacon or drawing at half cost from Indigo Mercy.
+   - Solmeri Gilding crafted from gold ingots and star metal (8 per craft), in 16px Reason-style art.
 9. **The Xeno-Band as something you put on and take off** (its own PR; see question 1).
 
 ## 5. Every row picked
