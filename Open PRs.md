@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-29 16:07
+updated: 2026-12-29 16:20
 ---
 # Open PRs
 
-11 open, as of 2026-12-29 16:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+10 open, as of 2026-12-29 16:20. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#4380](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4380) What they do back: a charge for the star gun, and one who got out
@@ -45,11 +45,6 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `gemini/wreath-blocks` · **Updated:** 2026-12-29 (today)
 - **Checks:** ✅ 9 passed
 - **Agent:** [[wreath-blocks]]
-
-## [#4393](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4393) Other Overworlds: the Hush, the Latchlight and the Waydial
-- **Branch:** `claude/other-overworlds` · **Updated:** 2026-12-29 (today)
-- **Checks:** ✅ 9 passed
-- **Agent:** no agent note
 
 ## [#4395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/4395) Incursions step 8: Big power footprints bring the next incursion nearer
 - **Branch:** `claude/incursion-footprints` · **Updated:** 2026-12-29 (today)
