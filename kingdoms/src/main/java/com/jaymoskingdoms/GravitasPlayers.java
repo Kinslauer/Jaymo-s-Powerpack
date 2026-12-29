@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * hands to the shoulder ({@link #STEPS}), fewer against the strong. With help a win counts for little.</li>
  * <li><b>It slips</b> a step for a day when you go down or run from a fight, and a step at a time once you have been away from
  * heavy ground for long ({@link #AWAY}); never below the hands, and heavy ground puts that right.</li>
- * <li><b>Flight</b>: jump double-tapped in the air, or tapped once on the way up in a launch ({@link SolmeriFlight}). Short at first, then you must land; free once the plates cover the forearm.</li>
+ * <li><b>Flight</b>: jump double-tapped in the air, held in a fall, or tapped once on the way up in a launch ({@link SolmeriFlight}). Short at first, then you must land; free once the plates cover the forearm.</li>
  * <li><b>The body</b>: on ordinary ground you jump two blocks and fall from twice as high unhurt; whoever you land on takes the
  * fall for you; you mend once a fight is over; fighting makes you hungry.</li>
  * <li><b>All of It</b> (the heritage wheel): ten seconds of the whole of it, when nothing throws you back; then a minute of none.</li>
