@@ -216,7 +216,7 @@ public class ZFighterRogue extends Monster {
 	}
 
 	/** Makes him a tyrant (named, Super, a boss bar) or a champion. */
-	void become(int kind, Component name) {
+	protected void become(int kind, Component name) {
 		this.entityData.set(DATA_KIND, kind);
 		boolean tyrant = kind == TYRANT;
 		this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tyrant ? TYRANT_HEALTH : CHAMPION_HEALTH);
@@ -228,6 +228,16 @@ public class ZFighterRogue extends Monster {
 		this.setCustomName(name);
 		this.setCustomNameVisible(true);
 		this.setPersistenceRequired();
+	}
+
+	/** Whether he's a thing made in his likeness, and not a man (parthenon.IronCopy): no Super 2 at half his health, no gold about him, no prize for beating him. */
+	protected boolean made() {
+		return false;
+	}
+
+	/** Whether his bar's up for those near him. */
+	protected boolean showsBar() {
+		return true;
 	}
 
 	/**
@@ -310,11 +320,11 @@ public class ZFighterRogue extends Monster {
 			if (ZFighterLookoutBoss.holding(this)) {
 				return;
 			}
-			if (this.tickCount % 4 == 0) {
+			if (this.tickCount % 4 == 0 && !made()) {
 				level.sendParticles(MagicFx.wisp(form() >= 2 ? 0xFFF080 : TYRANT_COLOR, 1.5F), this.getX(), this.getY() + 1.0, this.getZ(), 3,
 					0.4, 0.8, 0.4, 0.0);
 			}
-			if (form() < 2 && this.getHealth() < this.getMaxHealth() * 0.5F && com.jaymospowers.core.brawl.PowerUp.ready(this)) {
+			if (!made() && form() < 2 && this.getHealth() < this.getMaxHealth() * 0.5F && com.jaymospowers.core.brawl.PowerUp.ready(this)) {
 				// Super 2 at half health, once he has built up to it (he backs off and flares first): a roar, a flash, faster and harder
 				this.entityData.set(DATA_FORM, 2);
 				this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.42);
@@ -408,8 +418,9 @@ public class ZFighterRogue extends Monster {
 			this.bar = new ServerBossEvent(this.getUUID(), this.getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
+		boolean shows = showsBar();
 		for (ServerPlayer player : level.players()) {
-			boolean near = player.distanceToSqr(this) <= BOSS_SEEN * BOSS_SEEN;
+			boolean near = shows && player.distanceToSqr(this) <= BOSS_SEEN * BOSS_SEEN;
 			if (near && !this.bar.getPlayers().contains(player)) {
 				this.bar.addPlayer(player);
 			} else if (!near && this.bar.getPlayers().contains(player)) {
@@ -441,7 +452,7 @@ public class ZFighterRogue extends Monster {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
-		if (this.level() instanceof ServerLevel level && tyrant()) {
+		if (this.level() instanceof ServerLevel level && tyrant() && !made()) {
 			ZFighterRaids.defeated(level, this);
 		}
 	}

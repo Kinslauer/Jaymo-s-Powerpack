@@ -344,11 +344,17 @@ public final class Roots {
 		if (level == null || level.players().isEmpty()) {
 			return;
 		}
+		if (Inside.ending(server)) {
+			// (its heart has stopped: they stand till the whole of it goes)
+			return;
+		}
 		if (at(server).hold != star.hold()) {
 			over(server);
 			strike(server, level, star);
 			return;
 		}
+		Copies.tick(server, level, star);
+		Inside.climbed(server, level, at(server));
 		for (int i = 0; i < at(server).roots.size(); i++) {
 			// (each may change the site)
 			Root root = at(server).roots.get(i);
@@ -370,6 +376,7 @@ public final class Roots {
 		}
 		if (site.world != Parthenon.NONE) {
 			set(server, Site.NONE, true);
+			Copies.over(server);
 		}
 	}
 
@@ -910,7 +917,7 @@ public final class Roots {
 	}
 
 	/** One of the world's people, from out of sight: Kingdoms' makes them, or without it a villager. */
-	private static @Nullable Mob person(ServerLevel level, Vec3 at, BlockPos home) {
+	static @Nullable Mob person(ServerLevel level, Vec3 at, BlockPos home) {
 		if (KingdomsCompat.call("OrbHunt", "keeper", new Class<?>[] {ServerLevel.class, Vec3.class, float.class, boolean.class, boolean.class, boolean.class, BlockPos.class,
 			String.class}, null, level, at, 0.0F, level.getRandom().nextBoolean(), false, false, home, FOLK) instanceof Mob person) {
 			return person;

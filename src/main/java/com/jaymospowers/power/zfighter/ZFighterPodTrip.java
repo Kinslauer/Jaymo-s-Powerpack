@@ -858,6 +858,13 @@ public final class ZFighterPodTrip {
 		PodFlight.forget(player);
 		switch (result) {
 			case DOCKED -> {
+				if (sim != null && sim.rams() && player.level() instanceof ServerLevel space) {
+					PodEntity left = left(space, trip);
+					if (left != null) {
+						com.jaymospowers.power.zfighter.parthenon.Inside.breached(server, left, guest == null ? List.of(player) : List.of(player, guest));
+					}
+					return;
+				}
 				if (sim != null && sim.boards() != null && player.level() instanceof ServerLevel space) {
 					boarded(space, player, guest, trip, sim.boards());
 					return;
@@ -921,14 +928,13 @@ public final class ZFighterPodTrip {
 		beginDescent(player, trip);
 	}
 
-	/** Alongside a ship of blocks: in through her side if she's the raiders', or onto her deck, and the pod is left by her (or put away behind one of her hatches). */
-	private static void boarded(ServerLevel space, ServerPlayer player, @Nullable ServerPlayer guest, Trip trip, Entity ship) {
+	/** The trip's over with its pod hanging where it is, nobody in it and its engines out: that pod, or null if it's gone. */
+	private static @Nullable PodEntity left(ServerLevel space, Trip trip) {
 		trip.over = true;
 		PodEntity pod = trip.pod;
 		if (pod == null) {
-			return;
+			return null;
 		}
-		List<ServerPlayer> who = guest == null ? List.of(player) : List.of(player, guest);
 		pod.ejectPassengers();
 		pod.setFuel(trip.fuelLeft());
 		pod.setDeltaMovement(Vec3.ZERO);
@@ -940,6 +946,16 @@ public final class ZFighterPodTrip {
 			PodTow.land(space, pod.position().add(6.0, 0.0, 0.0), trip.towed);
 			trip.towed = null;
 		}
+		return pod;
+	}
+
+	/** Alongside a ship of blocks: in through her side if she's the raiders', or onto her deck, and the pod is left by her (or put away behind one of her hatches). */
+	private static void boarded(ServerLevel space, ServerPlayer player, @Nullable ServerPlayer guest, Trip trip, Entity ship) {
+		PodEntity pod = left(space, trip);
+		if (pod == null) {
+			return;
+		}
+		List<ServerPlayer> who = guest == null ? List.of(player) : List.of(player, guest);
 		if (com.jaymospowers.power.zfighter.pod.Wayfarers.comeAboard(space, ship, pod, who)) {
 			pod.discard();
 		}
