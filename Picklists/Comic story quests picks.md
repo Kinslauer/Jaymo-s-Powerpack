@@ -10,4 +10,4 @@ Page: https://claude.ai/artifact/Ea3evRFcg1xGSwWXLFzGK8 (17 ideas; shapes only, 
 - **His note on A Page in Oskar's Hand:** "It was one of his echoes that he didnt find and kill. it now seeks to ruin him from afar forever" (the shape of a comic villain he named; none of that goes in the game).
 - **He also asked for:** "a reliable in game cutscene engine for things like this, so your character can act things out without your direct input, and there are scripted scenes that play out reliably because of?"
 
-Built as draft PRs, stacked in this order: #4358 (the engine, `docs/Cutscenes.md`), #4361, #4362, #4363, #4364. None merged yet.
+Merged 2026-12-28: #4358 (the engine, `docs/Cutscenes.md`), #4361, #4362, #4363, #4364. Names and lines approved as lore the same day. The "after that" list is still to build.
