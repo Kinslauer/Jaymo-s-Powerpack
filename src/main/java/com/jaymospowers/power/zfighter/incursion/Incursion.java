@@ -415,10 +415,10 @@ public final class Incursion {
 
 	// ---------------------------------------------------------------- its clock
 
-	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False when one falls there already or there's no such world, when there are {@link Falls#MOST}, or for a second Wroth: there's only the one. */
+	/** One comes, over {@code target} (a pod destination, or {@link SpaceFlight#HOME}). False while the Parthenon has hold of a world, when one falls there already or there's no such world, when there are {@link Falls#MOST}, or for a second Wroth: there's only the one. */
 	public static boolean begin(MinecraftServer server, int target, Kind kind) {
 		List<State> all = all(server);
-		if (all.size() >= Falls.MOST || LastIncursion.active(server) || state(server, target).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)
+		if (all.size() >= Falls.MOST || com.jaymospowers.power.zfighter.parthenon.Parthenon.holding(server) || LastIncursion.active(server) || state(server, target).on() || SpaceFlight.centre(target) == null || LostWorlds.is(server, target)
 			|| kind == Kind.WROTH && all.stream().anyMatch(s -> s.what() == Kind.WROTH)) {
 			return false;
 		}

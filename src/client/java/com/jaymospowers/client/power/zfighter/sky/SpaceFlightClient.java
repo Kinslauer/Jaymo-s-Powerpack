@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.farshore.FarShore;
 import com.jaymospowers.power.zfighter.farshore.ShoreWorld;
 import com.jaymospowers.power.zfighter.incursion.Incursion;
+import com.jaymospowers.power.zfighter.parthenon.Parthenon;
 import com.jaymospowers.power.zfighter.pod.SpacePlaces;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.solmere.Solmere;
@@ -71,6 +72,7 @@ public final class SpaceFlightClient {
 		HomeMapClient.init();
 		FarMapClient.init();
 		FallingWorldClient.init();
+		ParthenonSky.init();
 		FarShoreSky.init();
 		com.jaymospowers.client.power.zfighter.farshore.ShoreBeastRenderer.init();
 		com.jaymospowers.client.power.zfighter.wroth.WrothTakenClient.register();
@@ -181,6 +183,7 @@ public final class SpaceFlightClient {
 				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
 		}
 		falling(minecraft, graphics, view, false);
+		parthenon(minecraft, graphics, view);
 		int[] home = view.place(SpaceFlight.homeCentre(), SpaceFlight.HOME_RADIUS);
 		if (home != null) {
 			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
@@ -212,6 +215,19 @@ public final class SpaceFlightClient {
 				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.incursion.fought", (int) (falling.pushed() * 100.0F),
 					(int) (falling.cracked() * 100.0F)), other[0], other[1] + other[2] + 24, 0xFFFFD866);
 			}
+		}
+	}
+
+	/** The Parthenon, and the world it's over. */
+	private static void parthenon(Minecraft minecraft, GuiGraphicsExtractor graphics, Projection view) {
+		Parthenon.Star star = Parthenon.seen();
+		Vec3 centre = Parthenon.centre(star);
+		int[] spot = centre == null ? null : view.place(centre, star.radius());
+		if (spot != null) {
+			bracket(graphics, spot[0], spot[1], spot[2], colour(ParthenonSky.RGB, 0.85F));
+			graphics.centeredText(minecraft.font, Component.translatable("space.jaymospowers.parthenon"), spot[0], spot[1] + spot[2] + 4, colour(ParthenonSky.RGB, 1.0F));
+			graphics.centeredText(minecraft.font, star.holds() ? Component.translatable("hud.jaymospowers.parthenon.holds", place(star.world()), star.day(), Parthenon.HOLD_DAYS)
+				: Component.translatable("hud.jaymospowers.parthenon.coming", place(star.world())), spot[0], spot[1] + spot[2] + 14, colour(ParthenonSky.RGB, 0.85F));
 		}
 	}
 
