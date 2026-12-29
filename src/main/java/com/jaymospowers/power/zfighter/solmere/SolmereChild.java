@@ -273,6 +273,7 @@ public final class SolmereChild {
 	/** {@code player}, by the farm, takes her up on their back. */
 	private static void take(ServerPlayer player, String instance) {
 		PathfinderMob tavi = SolmereCameDown.needed(player, TALE, "tavi", "hay");
+		com.jaymospowers.JaymosPowers.LOGGER.info("[probe] take {} t{}: tavi {} off {} rides {}", instance, player.level().getServer().getTickCount(), tavi, tavi == null ? -1 : tavi.distanceTo(player), rides(player));
 		if (tavi != null && tavi.level() == player.level() && tavi.distanceTo(player) < TAKEN && rides(player)) {
 			With w = new With(instance, tavi.getName().getString(), Solmeri.look(tavi), SET_OFF, Optional.empty(), Optional.empty());
 			KingdomsCompat.call("CameDown", "taken", new Class<?>[] {PathfinderMob.class}, null, tavi);
@@ -313,6 +314,7 @@ public final class SolmereChild {
 			}
 		}
 		if (has != null) {
+			com.jaymospowers.JaymosPowers.LOGGER.info("[probe] WITH ended {} for {}", how, w);
 			has.removeAttached(WITH);
 			UUID id = has.getUUID();
 			SCENES.remove(id);
@@ -816,6 +818,7 @@ public final class SolmereChild {
 			}
 			if (!SolmereCameDown.told(player, TALE, "instance").equals(w.instance())) {
 				// (the tale is over without them)
+				com.jaymospowers.JaymosPowers.LOGGER.info("[probe] WITH dropped: told {} has {}", SolmereCameDown.told(player, TALE, "instance"), w);
 				player.removeAttached(WITH);
 				forget(player.getUUID());
 				continue;

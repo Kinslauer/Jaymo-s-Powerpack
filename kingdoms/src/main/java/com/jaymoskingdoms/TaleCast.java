@@ -238,6 +238,10 @@ final class TaleCast {
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob) {
+				Cast probe = mob.getAttached(CAST);
+				if (probe != null && probe.role().equals("tavi")) {
+					JaymosKingdoms.LOGGER.info("[probe] tavi unloaded {} at {} reason {}", probe.instance(), mob.position(), mob.getRemovalReason(), new Throwable("probe"));
+				}
 				LOADED.remove(mob);
 				HELD.remove(mob);
 			}
@@ -437,6 +441,9 @@ final class TaleCast {
 		// (one of the recurring cast: the one person, brought: Characters)
 		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, run.names.getOrDefault(role, ""), at, false)
 			: Characters.appear(level, player, run.instance, role, body, character, at);
+		if (role.equals("tavi")) {
+			JaymosKingdoms.LOGGER.info("[probe] set out {} t{}: ground {} at {} mob {} in level {}", run.instance, level.getServer().getTickCount(), ground, at, mob, mob != null && level.getEntity(mob.getUUID()) == mob);
+		}
 		if (mob == null) {
 			return null;
 		}

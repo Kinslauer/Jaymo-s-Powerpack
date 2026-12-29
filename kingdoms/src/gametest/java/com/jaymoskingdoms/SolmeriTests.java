@@ -1236,6 +1236,10 @@ public final class SolmeriTests {
 		final java.util.Set<ServerPlayer> met = new java.util.HashSet<>();
 		helper.succeedWhen(() -> {
 			for (final ServerPlayer p : List.of(home, gate)) {
+				if (level.getServer().getTickCount() % 20 == 0 || p.getHealth() < 20.0F && level.getServer().getTickCount() % 5 == 0) {
+					JaymosKingdoms.LOGGER.info("[probe] {} t{}: at {} health {} with {} met {} farmer {}", p == home ? "home" : "gate", level.getServer().getTickCount(),
+						p.position().subtract(helper.absoluteVec(Vec3.ZERO)), p.getHealth(), p.getAttached(with), met.contains(p), him.position().subtract(helper.absoluteVec(Vec3.ZERO)));
+				}
 				if (met.contains(p)) {
 					continue;
 				}
