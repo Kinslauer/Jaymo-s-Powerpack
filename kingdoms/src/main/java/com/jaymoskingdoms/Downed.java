@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.forms.FriendlyBouts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -673,10 +674,16 @@ public final class Downed {
 	private static boolean canHelp(Villager v, LivingEntity body) {
 		// ((0.7.453) a rider may come too: he gets down at their side)
 		// (a vampire at night never tends the downed: Morven knelt by the one he'd fed on, got them up and fed again)
-		return v.isAlive() && v != body && !v.isBaby() && sameSide(v, body) && !FieldMedics.busy(v)
+		// (one in a bout has no target, but is fighting all the same: called to someone downed, they stopped striking)
+		return v.isAlive() && v != body && !v.isBaby() && !bout(v) && sameSide(v, body) && !FieldMedics.busy(v)
 			&& !(Vampires.isVampire(v) && Vampires.night(v.level().getOverworldClockTime())) && !VampireAlarm.defending(v) && !isDowned(v) && !v.isSleeping() && (!v.isPassenger() || Cavalry.mounted(v)) && !v.isNoAi() && v.getTarget() == null
 			&& (!Frights.afraid(v.getUUID()) || Temperaments.fearless(v)) && !McaCompat.panicking(v) && v.level() == body.level()
 			&& v.distanceToSqr(body) < Temperaments.helpRange(v) * Temperaments.helpRange(v) * 1.5;
+	}
+
+	/** Whether {@code v} is in a bout nobody means harm in: a duel, a drill, a lesson or a spar. */
+	private static boolean bout(Villager v) {
+		return FriendlyBouts.in(v.getUUID()) || TrainingPartners.busy(v.getUUID()) || ValorFolk.sparring(v);
 	}
 
 	private static void untend(LivingEntity body) {
