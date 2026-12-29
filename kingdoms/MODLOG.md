@@ -32173,3 +32173,8 @@ Built; not played.
   - **Ascension:** he grows, and hits a third harder for 15 seconds, but he can't parry while he's that big.
 - What holds you still holds you for no more than a second and a half, and you can still strike, guard and eat.
 - `GatekeeperLastSpells`, poses in `TheGatekeeperModel`, `GatekeeperLastSpellTests`. Not played.
+
+## 0.27.20 (2026-12-29): Beating the Gatekeeper in earnest gives his Rig finish (#4385)
+
+- **Beat him when he fights in earnest** and his finish is yours at Powers' Rig Forge, before you say whether he lives (`TheGatekeeper.die`, `PowersCompat.gatekeeperBeaten`). His usual trial doesn't give it. Without Powers nothing changes.
+- Checked in `GatekeeperTests`, at the end of his real fight.
