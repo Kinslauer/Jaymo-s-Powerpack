@@ -69,6 +69,7 @@ public final class Aftermath {
 	static void write(MinecraftServer server, Incursion.State state, int how, Iterable<UUID> hands) {
 		List<UUID> kept = new java.util.ArrayList<>();
 		hands.forEach(kept::add);
+		Parley.over(server, state, how);
 		Last last = new Last(state.target(), state.kind(), how, server.overworld().getGameTime(), List.copyOf(kept));
 		server.overworld().setAttached(LAST, last);
 		if (last.target() == SpaceFlight.HOME) {

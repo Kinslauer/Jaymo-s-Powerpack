@@ -165,7 +165,8 @@ public final class Blows {
 		if (!state.on() || weight <= 0.0F) {
 			return;
 		}
-		float share = weight / (PUSH * among(server));
+		// (its own champions may be pushing with them)
+		float share = weight * Parley.help(server, world) / (PUSH * among(server));
 		remember(server, world, by, share);
 		if (by != null) {
 			FarwatchJoining.struck(by, world, share, true);
@@ -192,6 +193,7 @@ public final class Blows {
 		float share = weight / (BREAK * among(server));
 		remember(server, world, by, share);
 		if (by != null) {
+			Parley.cracked(server, world, weight);
 			Aftermath.breaks(server, world, by.getUUID(), share);
 			FarwatchJoining.struck(by, world, share, false);
 		}

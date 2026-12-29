@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -58,7 +59,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Coming down on a falling world (Andy's pick: "fly down onto it and break its heart"). Fly into it in deep space and you're in
  * its air, over a broken city. Its people's soldiers, or its tyrant's army, are in the streets, and its {@link #CHAMPIONS} hold
- * the ground round the square: on a living world three with powers of their own, on a dead one three tyrants. While one of them
+ * the ground round the square: on a living world three people with powers of their own, who let you come and talk until
+ * somebody strikes them ({@link Parley}), on a dead one three tyrants. While one of them
  * lives the {@link HeartBlock heart} over the square is sealed. Once they're down it can be broken, and the world with it, or
  * stilled, which takes {@link #STILL} ticks at its side with everyone left coming for you, and sends the world back whole.
  * <p>
@@ -111,6 +113,11 @@ public final class Landing {
 			Codec.INT.optionalFieldOf("shown", 0).forGetter(Site::shown),
 			Codec.INT.optionalFieldOf("fallen", 0).forGetter(Site::fallen)).apply(i, Site::new));
 
+		/** Nobody holds the heart any more. */
+		Site opened() {
+			return new Site(this.stretch, this.heart, (1 << CHAMPIONS) - 1, (1 << CHAMPIONS) - 1);
+		}
+
 		/** Whether every champion is down and the heart open. */
 		boolean open() {
 			return this.fallen == (1 << CHAMPIONS) - 1;
@@ -140,6 +147,7 @@ public final class Landing {
 		HEART = Registry.register(BuiltInRegistries.BLOCK, key, new HeartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(30.0F, 60.0F)
 			.lightLevel(s -> s.getValue(HeartBlock.SEALED) ? 6 : 15).noLootTable().sound(SoundType.SCULK_SHRIEKER).setId(key)));
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("falling_world"), FallingWorldFeature.CODEC);
+		Parley.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> fell(entity, source.getEntity()));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (state.is(HEART) && player instanceof ServerPlayer breaker) {
@@ -320,6 +328,10 @@ public final class Landing {
 			return;
 		}
 		champions(server, level, state, there);
+		Falls.Fall now = Falls.on(server, state.target());
+		if (now != null) {
+			Parley.step(level, now, there);
+		}
 		if (server.getTickCount() % SOLDIERS_EVERY == 0) {
 			for (ServerPlayer player : there) {
 				soldiers(level, player, state);
@@ -411,6 +423,16 @@ public final class Landing {
 		return entity.entityTags().stream().anyMatch(tag -> tag.startsWith(CHAMPION));
 	}
 
+	/** Whether {@code entity} is champion {@code index}. */
+	static boolean champion(Entity entity, int index) {
+		return entity.entityTags().contains(CHAMPION + index);
+	}
+
+	/** Whether {@code entity} fights for a falling world, and isn't one who'd sooner talk ({@link Parley}). */
+	public static boolean foe(Entity entity) {
+		return entity.entityTags().contains(TAG) && !entity.entityTags().contains(Ferry.TAG) && !Parley.holds(entity);
+	}
+
 	private static void champions(MinecraftServer server, ServerLevel level, Incursion.State state, List<ServerPlayer> there) {
 		Site site = site(server, state.target());
 		BlockPos heart = heart(server, state);
@@ -432,7 +454,8 @@ public final class Landing {
 			if (near == null || !level.isLoaded(new BlockPos(x, floor, z))) {
 				continue;
 			}
-			if ((site.shown() & bit) != 0 && champion(level, near, i) != null) {
+			if ((site.shown() & bit) != 0 && champion(level, near, i) instanceof PathfinderMob mob) {
+				Parley.about(Falls.on(server, state.target()), i, mob);
 				continue;
 			}
 			show(level, state, i, x, z);
@@ -443,32 +466,57 @@ public final class Landing {
 
 	/** Champion {@code index}, if they're anywhere near. */
 	private static @Nullable Entity champion(ServerLevel level, ServerPlayer near, int index) {
-		List<ZFighterRogue> found = level.getEntitiesOfClass(ZFighterRogue.class, near.getBoundingBox().inflate(160.0), e -> e.isAlive() && e.entityTags().contains(CHAMPION + index));
+		List<PathfinderMob> found = level.getEntitiesOfClass(PathfinderMob.class, near.getBoundingBox().inflate(160.0), e -> e.isAlive() && champion(e, index));
 		return found.isEmpty() ? null : found.getFirst();
 	}
 
 	private static void show(ServerLevel level, Incursion.State state, int index, int x, int z) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		boolean living = state.what() != Incursion.Kind.DEAD;
-		int name = Math.floorMod(site(level.getServer(), state.target()).stretch() * CHAMPIONS + index, NAMES);
-		ZFighterRogue champion = ZFighterRogue.foe(level, new Vec3(x + 0.5, y, z + 0.5),
-			Component.translatable("entity.jaymospowers.falling_world." + (state.what() == Incursion.Kind.WROTH ? "wroth." : living ? "champion." : "tyrant.") + name));
-		if (champion == null) {
+		if (champion(level, state, index, new Vec3(x + 0.5, y, z + 0.5)) == null) {
 			return;
 		}
-		champion.addTag(TAG);
-		champion.addTag(CHAMPION + index);
-		if (living) {
-			Gifted.give(champion, GIFTS[Math.floorMod(name + index, GIFTS.length)], Gifted.BOLD, true, true);
+		if (Parley.quiet(level.getServer(), state.target())) {
+			// (they walk out to meet you)
+			level.sendParticles(ParticleTypes.CLOUD, x + 0.5, y + 1.0, z + 0.5, 16, 0.4, 0.8, 0.4, 0.02);
+			return;
 		}
-		level.addFreshEntity(champion);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, x + 0.5, y + 1.0, z + 0.5, 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, x, y, z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 4.0F, 0.7F);
 	}
 
+	/** Champion {@code index} of {@code state}'s world, stood at {@code at}: a person on a living one ({@link Parley#person}), else a fighter. */
+	static @Nullable PathfinderMob champion(ServerLevel level, Incursion.State state, int index, Vec3 at) {
+		Falls.Fall fall = Falls.on(level.getServer(), state.target());
+		if (fall == null) {
+			return null;
+		}
+		int name = Math.floorMod(fall.site().stretch() * CHAMPIONS + index, NAMES);
+		Component called = Component.translatable("entity.jaymospowers.falling_world." + switch (state.what()) {
+			case WROTH -> "wroth.";
+			case LIVING -> "champion.";
+			case DEAD -> "tyrant.";
+		} + name);
+		PathfinderMob person = state.what() == Incursion.Kind.LIVING ? Parley.person(level, fall, index, at, called) : null;
+		PathfinderMob champion = person != null ? person : ZFighterRogue.foe(level, at, called);
+		if (champion == null) {
+			return null;
+		}
+		champion.addTag(TAG);
+		champion.addTag(CHAMPION + index);
+		Parley.mark(champion, fall);
+		if (state.what() != Incursion.Kind.DEAD) {
+			Gifted.give(champion, GIFTS[Math.floorMod(name + index, GIFTS.length)], Gifted.BOLD, true, true);
+		}
+		if (person == null) {
+			level.addFreshEntity(champion);
+		}
+		Parley.about(fall, index, champion);
+		return champion;
+	}
+
 	/** A few more of its soldiers for {@code player}, out of the streets round them. */
 	private static void soldiers(ServerLevel level, ServerPlayer player, Incursion.State state) {
-		if (player.isSpectator() || player.isCreative() || player.getY() > floor(level.getServer(), state) + 40) {
+		if (player.isSpectator() || player.isCreative() || Parley.quiet(level.getServer(), state.target()) || player.getY() > floor(level.getServer(), state) + 40) {
 			return;
 		}
 		int here = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SOLDIERS_FAR * 2.0), e -> e.isAlive() && e.entityTags().contains(TAG)).size();
@@ -515,13 +563,17 @@ public final class Landing {
 	}
 
 	private static void fell(LivingEntity dead, @Nullable Entity by) {
-		if (!(dead instanceof ZFighterRogue) || !dead.entityTags().contains(TAG) || !(dead.level() instanceof ServerLevel level)) {
+		if (!champion(dead) || !(dead.level() instanceof ServerLevel level)) {
 			return;
 		}
 		MinecraftServer server = level.getServer();
 		Incursion.State state = at(level, dead.position());
 		if (!state.on()) {
 			return;
+		}
+		if (by instanceof ServerPlayer player) {
+			// (killed at one blow)
+			Parley.struck(dead, player);
 		}
 		Site site = site(server, state.target());
 		for (int i = 0; i < CHAMPIONS; i++) {
