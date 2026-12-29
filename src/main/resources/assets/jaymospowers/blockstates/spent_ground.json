@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymospowers:block/spent_ground"
+      },
+      {
+        "model": "jaymospowers:block/spent_ground",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/spent_ground",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/spent_ground",
+        "y": 270
+      },
+      {
+        "model": "jaymospowers:block/spent_ground1"
+      },
+      {
+        "model": "jaymospowers:block/spent_ground1",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/spent_ground1",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/spent_ground1",
+        "y": 270
+      },
+      {
+        "model": "jaymospowers:block/spent_ground2"
+      },
+      {
+        "model": "jaymospowers:block/spent_ground2",
+        "y": 90
+      },
+      {
+        "model": "jaymospowers:block/spent_ground2",
+        "y": 180
+      },
+      {
+        "model": "jaymospowers:block/spent_ground2",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -725,6 +725,9 @@ public final class ZFighterPodTrip {
 			// (anyone may set down on a falling world)
 			return null;
 		}
+		if (index == SpacePlaces.STAR) {
+			return Component.translatable("message.jaymospowers.parthenon.hull");
+		}
 		if (com.jaymospowers.power.zfighter.incursion.LostWorlds.is(server, index)) {
 			return Component.translatable("message.jaymospowers.incursion.gone");
 		}
