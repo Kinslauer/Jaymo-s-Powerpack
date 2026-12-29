@@ -201,9 +201,8 @@ public final class RigSuit {
 		JaymosPowers.id("textures/entity/rig/suit_glow_woven.png")};
 	/** A finish's painted layer ({@link RigFinish}'s order; none for the first), and which of them are drawn lit. */
 	static final Identifier[] FINISH_TEXTURES = {null, JaymosPowers.id("textures/entity/rig/finish_deepwalker.png"),
-		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png"),
-		JaymosPowers.id("textures/entity/rig/finish_gatekeeper.png")};
-	static final boolean[] FINISH_LIT = {false, true, false, false, true};
+		JaymosPowers.id("textures/entity/rig/finish_skybreaker.png"), JaymosPowers.id("textures/entity/rig/finish_last_stand.png")};
+	static final boolean[] FINISH_LIT = {false, true, false, false};
 	static final Identifier TRIM_TEXTURE = JaymosPowers.id("textures/entity/rig/suit_trim.png");
 	/**
 	 * The paintable sheets ({@code tools/gen_rig_paint.py}): each frame's plates in light greys for a plates paint to tint
